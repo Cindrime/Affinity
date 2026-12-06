@@ -77,6 +77,49 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
     }
   }
 
+  /// Lingue (dicembre 2026): la lingua del gioco. All'inizio segue quella del telefono.
+  Widget _lingua() => Material(
+        color: const Color(0xFF1B1738),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFF3F3578))),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          leading: const Icon(Icons.translate, color: kOro),
+          title: Text(tr('Lingua'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+          subtitle: Text(
+              Lingua.sceltaAMano ? tr('Menu, enigmi e parole in questa lingua') : tr('Come il telefono: menu, enigmi e parole in questa lingua'),
+              style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(Lingua.nomi[Lingua.codice.value]!, style: const TextStyle(color: kOroChiaro)),
+            const Icon(Icons.chevron_right, color: kSmorto),
+          ]),
+          onTap: _scegliLingua,
+        ),
+      );
+
+  Future<void> _scegliLingua() async {
+    final scelta = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: const Color(0xFF15122E),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (c) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(padding: const EdgeInsets.fromLTRB(20, 18, 20, 8), child: Text(tr('Lingua'), style: serif(20))),
+          for (final l in Lingua.supportate)
+            ListTile(
+              title: Text(Lingua.nomi[l]!, style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+              subtitle: Lingua.beta.contains(l) ? const Text('beta', style: TextStyle(color: kSmorto, fontSize: 12)) : null,
+              trailing: l == Lingua.codice.value ? const Icon(Icons.check, color: kOro) : null,
+              onTap: () => Navigator.pop(c, l),
+            ),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+    if (scelta == null || scelta == Lingua.codice.value) return;
+    await Lingua.scegli(scelta);
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
         body: Cosmo(scena: 'carte',
@@ -88,6 +131,8 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                 Expanded(child: Text(tr('Impostazioni'), style: serif(24))),
               ])),
               const SizedBox(height: 6),
+              _lingua(),
+              const SizedBox(height: 10),
               Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(tr('Qualità grafica'), style: serif(18)),
                 const SizedBox(height: 6),
