@@ -30,7 +30,7 @@ class _SchermataAltreModalitaState extends State<SchermataAltreModalita> {
       return;
     }
     await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => SchermataPartita(gioco: g, enigma: enigma, modo: Modo.daily, titolo: 'DAILY'),
+      builder: (_) => SchermataPartita(gioco: g, enigma: enigma, modo: Modo.daily, titolo: g.titoloDaily),
     ));
     if (mounted) setState(() {});
   }
@@ -49,7 +49,7 @@ class _SchermataAltreModalitaState extends State<SchermataAltreModalita> {
         ])),
         Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 28), children: [
           CartaDestinazione(titolo: 'Daily', principale: true,
-            descrizione: iniziale ? Gioco.avvisoPercorsoSolo : completata ? 'La parola di oggi è completata. Un nuovo enigma ti aspetta domani.' : 'Una parola al giorno, lo stesso enigma per tutta la community.',
+            descrizione: iniziale ? Gioco.avvisoPercorsoSolo : completata ? 'La parola di oggi è completata. Un nuovo enigma ti aspetta domani.' : 'Una parola al giorno, lo stesso enigma per tutta la community.${g.temaDaily == null ? '' : '\nQuesta settimana: ${g.temaDaily}.'}',
             arte: kImgArte('orizzonte'), icona: Icons.wb_twilight_rounded,
             azione: iniziale ? 'Dopo il Solo' : completata ? 'Completata' : 'Gioca il Daily',
             onTap: iniziale || completata ? null : _daily),

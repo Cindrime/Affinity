@@ -5,6 +5,7 @@ import * as Avventure from './avventure.js';
 // (qErrori/qEliminati). L'unico passaggio verso Surrexi è «invia a Surrexi», che usa lo stesso rifaiEnigma di sempre.
 import { TAGLIE, PREZZI_ESPANSIONI, PREZZO_MIN, PREZZO_MAX } from "./config.js";
 import * as Parole from "./parole.js";
+import { LINGUE, parolaValida, controllaLingua } from "./proposte_lingue.js";
 
 const pad9 = (n) => String(n).padStart(9, "0");
 const iso = (t) => new Date(t).toISOString();
@@ -319,20 +320,32 @@ const STATI_APERTI = new Set(["in_attesa_admin"]);
 const chiaveP = (id) => { const t = String(id || ""); if (!t.startsWith("prop-")) return null; const n = +t.slice(5); return n > 0 ? "pr:" + pad9(n) : null; };
 export const ePropostaId = (id) => !!chiaveP(id);
 
+// la parola di una proposta in un'altra lingua non deve scontrarsi con una parola italiana uguale («vela»)
+const chiaveParola = (p) => (!p.lingua || p.lingua === "it" ? "" : p.lingua + ":") + p.parola;
+const ERRORI_PROPOSTA = { "contiene la parola o la sua radice": "Un indizio contiene la parola: riscrivilo.", "niente cifre": "Niente numeri negli indizi: riscrivili a parole senza cifre.",
+  "niente numeri scritti in lettere": "Niente numeri negli indizi, nemmeno scritti in lettere.", "vuoto": "Un indizio è vuoto." };
 export async function proponi(st, x, ora) {
+  // dicembre 2026: si può proporre in una qualsiasi delle 6 lingue; il resto lo prepara il server
+  const lingua = LINGUE.includes(x.lingua) ? x.lingua : "it";
   const parola = String(x.parola || "").toLowerCase().trim().slice(0, 40);
   const indizi = (Array.isArray(x.indizi) ? x.indizi : []).map((t) => pulisci(t, 160)).filter((t) => t.length >= 1).slice(0, 5);
-  if (!/^[a-zà-ÿ' -]{2,40}$/.test(parola) || indizi.length < 5) return { errore: "Servono la parola e 5 indizi.", status: 400 };
+  if (!parolaValida(parola, lingua) || indizi.length < 5) return { errore: "Servono la parola e 5 indizi.", status: 400 };
   if (indizi.some((t) => t.toLowerCase().includes(parola.slice(0, Math.max(4, parola.length - 2))))) return { errore: "Un indizio contiene la parola: riscrivilo.", status: 400 };
+  const c = controllaLingua(lingua, [parola, ...(Array.isArray(x.forme) ? x.forme : [])], indizi);
+  if (c.errori.length) {
+    const t = c.errori[0], chiave = Object.keys(ERRORI_PROPOSTA).find((k) => t.includes(k));
+    return { errore: chiave ? ERRORI_PROPOSTA[chiave] : "Controlla gli indizi: " + t + ".", status: 400 };
+  }
+  const chiaveP0 = chiaveParola({ lingua, parola });
   return st.transaction(async (txn) => {
-    if ((await txn.get("qd:" + parola)) || (await txn.get("prd:" + parola))) return { errore: "Esiste già un enigma con questa parola: provane un'altra.", status: 409 };
+    if ((lingua === "it" && (await txn.get("qd:" + parola))) || (await txn.get("prd:" + chiaveP0))) return { errore: "Esiste già un enigma con questa parola: provane un'altra.", status: 409 };
     const autoreId = String(x.autoreId || "").slice(0, 40);
     const ck = "qp:" + autoreId + ":" + new Date(ora).toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" }), n0 = (await txn.get(ck)) || 0;
     if (n0 >= 5) return { errore: "Puoi proporre al massimo 5 enigmi al giorno.", status: 429 };
     const n = ((await txn.get("prN")) || 0) + 1, id = "prop-" + n;
-    const p = { id, parola, indizi, originale: { parola, indizi }, autore: String(x.autore || "").slice(0, 20), autoreId, stato: "in_attesa_admin", creato: iso(ora),
-      storia: [{ t: iso(ora), azione: "proposta", da: "autore" }] };
-    await txn.put("pr:" + pad9(n), p); await txn.put("prN", n); await txn.put("prd:" + parola, id); await txn.put(ck, n0 + 1);
+    const p = { id, parola, indizi, lingua, originale: { parola, indizi, lingua }, autore: String(x.autore || "").slice(0, 20), autoreId, stato: "in_attesa_admin", creato: iso(ora),
+      storia: [{ t: iso(ora), azione: "proposta", da: "autore" }], ...(c.avvisi.length ? { avvisi: c.avvisi } : {}) };
+    await txn.put("pr:" + pad9(n), p); await txn.put("prN", n); await txn.put("prd:" + chiaveP0, id); await txn.put(ck, n0 + 1);
     await txn.put("pra:" + autoreId + ":" + pad9(n), 1);
     return { ok: true, id, stato: p.stato };
   });
@@ -347,7 +360,10 @@ export async function elencoProposte(st, filtro = "in_attesa_admin") {
 }
 // Proposta in attesa come la vede la vecchia schermata admin (rotta gestione/enigmi): stesse chiavi di un enigma
 export function comeEnigma(p) {
-  return { id: p.id, parola: p.parola, indizi: p.indizi, difficolta: "normal", origine: "giocatore", autore: p.autore, creato: p.creato, stato: "nuovo", proposta: true, statoProposta: p.stato };
+  const s = p.schede || {};
+  return { id: p.id, parola: p.parola, indizi: p.indizi, difficolta: s.difficolta || "normal", origine: "giocatore", autore: p.autore, creato: p.creato, stato: "nuovo", proposta: true, statoProposta: p.stato,
+    lingua: p.lingua || "it", ...(s.portata ? { portata: s.portata, motivoPortata: s.motivoPortata } : {}), ...(s.lingue ? { lingue: s.lingue, madre: s.madre } : {}),
+    ...(s.semaforo ? { semaforoLingue: s.semaforo } : {}), ...(p.avvisi ? { avvisi: p.avvisi } : {}) };
 }
 // azione: approva | invia_aethra | rifiuta | cancella
 export async function decidi(rac, id, b, chi, ora) {
@@ -369,22 +385,32 @@ export async function decidi(rac, id, b, chi, ora) {
     p.storia = [...p.storia, voce];
     if (azione === "rifiuta") {
       p.stato = "rifiutata"; p.motivoPubblico = [codice ? MOTIVI[codice] : "", motivo].filter(Boolean).join(": "); p.decisione = voce;
-      await txn.delete("prd:" + p.parola);
+      await txn.delete("prd:" + chiaveParola(p));
       await txn.put(k, p);
       return { ok: true, proposta: p };
     }
     if (azione === "cancella") {
       p.stato = "cancellata"; p.decisione = voce; p.motivoPubblico = motivo || "Proposta rimossa dall'admin.";
-      await txn.delete("prd:" + p.parola);
+      await txn.delete("prd:" + chiaveParola(p));
       await txn.put(k, p);
       return { ok: true, proposta: p };
     }
-    if (await txn.get("qd:" + p.parola)) return { errore: "Nel frattempo è entrato un enigma con la stessa parola: rifiutala come duplicato.", status: 409 };
+    // la versione nella lingua del gioco (oggi l'italiano): quella del giocatore se ha scritto in italiano,
+    // altrimenti quella preparata dal server; le altre lingue e l'etichetta viaggiano con l'enigma
+    const sch = p.schede || null, itPronto = sch && sch.lingue && sch.lingue.it;
+    const straniera = !!p.lingua && p.lingua !== "it", locale = straniera && sch && sch.portata === p.lingua;
+    if (straniera && !itPronto && !locale) return { errore: "La proposta è ancora in preparazione nelle 6 lingue: riprova tra un minuto.", status: 409 };
+    const base = straniera && !locale ? { parola: String(itPronto.accettate[0] || "").toLowerCase(), indizi: itPronto.indizi } : { parola: p.parola, indizi: p.indizi };
+    if (!base.parola) return { errore: "La versione italiana non è pronta.", status: 409 };
+    const chiaveQd = "qd:" + (locale ? p.lingua + ":" : "") + base.parola;
+    if (await txn.get(chiaveQd)) return { errore: "Nel frattempo è entrato un enigma con la stessa parola: rifiutala come duplicato.", status: 409 };
     // approva o invia a Surrexi: entra nella coda degli enigmi come oggi (stesso formato dei record q:)
     const n = ((await txn.get("qN")) || 0) + 1, eid = "aehtra-" + n;
-    const v = { parola: p.parola, indizi: [...p.indizi], difficolta: "normal", id: eid, creato: iso(ora), origine: "giocatore", autore: p.autore, autoreId: p.autoreId, propostaId: p.id };
+    const v = { parola: base.parola, indizi: [...base.indizi], difficolta: (sch && sch.difficolta) || "normal", id: eid, creato: iso(ora), origine: "giocatore", autore: p.autore, autoreId: p.autoreId, propostaId: p.id,
+      ...(sch ? { portata: sch.portata, motivoPortata: sch.motivoPortata, lingue: sch.lingue, ...(sch.categoria ? { categoria: sch.categoria } : {}) } : {}),
+      ...(itPronto && (p.lingua !== "it" || JSON.stringify(itPronto.indizi) === JSON.stringify(p.indizi)) && itPronto.spiegazioni?.length === 5 ? { spiegazioni: itPronto.spiegazioni } : {}) };
     if (azione === "approva") { v.stato = "ok"; v.revisionato = iso(ora); v.premiato = true; }
-    await txn.put("q:" + pad9(n), v); await txn.put("qN", n); await txn.put("qd:" + p.parola, 1); await txn.delete("prd:" + p.parola);
+    await txn.put("q:" + pad9(n), v); await txn.put("qN", n); await txn.put(chiaveQd, 1); await txn.delete("prd:" + chiaveParola(p));
     p.enigmaId = eid; p.stato = azione === "approva" ? "approvata" : "inviata_ad_aethra";
     if (azione === "approva") p.decisione = voce;
     await txn.put(k, p);
@@ -415,7 +441,7 @@ export async function annullaDaAutore(st, id, autoreId, ora) {
     if (!p || p.autoreId !== autoreId) return { errore: "Proposta non trovata.", status: 404 };
     if (p.stato !== "in_attesa_admin") return { errore: "Puoi ritirarla solo finché l'admin non ha deciso.", status: 409 };
     p.stato = "cancellata"; p.motivoPubblico = "Ritirata da te."; p.storia = [...p.storia, { t: iso(ora), azione: "ritirata", da: "autore" }];
-    await txn.delete("prd:" + p.parola); await txn.put(k, p);
+    await txn.delete("prd:" + chiaveParola(p)); await txn.put(k, p);
     return { ok: true };
   });
 }
@@ -601,3 +627,13 @@ export async function premioAutore(rac, token, v) {
   } catch (e) {}
 }
 export { TAGLIE as TAGLIE_ESP };
+
+// Salva le schede preparate (scheda madre, 6 lingue, etichetta, semaforo) dentro la proposta
+export async function salvaSchede(st, id, schede) {
+  const k = chiaveP(id);
+  if (!k) return;
+  const p = await st.get(k);
+  if (!p || p.stato !== "in_attesa_admin") return;
+  p.schede = schede; p.storia = [...p.storia, { t: new Date().toISOString(), azione: "preparata in 6 lingue", da: "server" }];
+  await st.put(k, p);
+}

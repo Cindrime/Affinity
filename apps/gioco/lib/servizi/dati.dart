@@ -717,6 +717,12 @@ class Gioco {
   Enigma? _dailyServer;
   DateTime get oggiDaily => (giornoServer == null ? null : DateTime.tryParse(giornoServer!)) ?? DateTime.now();
 
+  /// Il tema della settimana del Daily (es. «🚀 Settimana dello spazio»), deciso dal server.
+  late String? temaDaily = prefs.getString('affinity-daily-tema');
+
+  /// Il titolo della partita Daily, con il tema della settimana se c'è.
+  String get titoloDaily => temaDaily == null ? 'DAILY' : 'DAILY · ${temaDaily!.toUpperCase()}';
+
   /// Il Daily di oggi: un enigma nuovo di Surrexi approvato e mai visto, se il server lo dà;
   /// altrimenti (senza rete) quello del catalogo sul telefono.
   Future<Enigma> dailyDiOggi() async {
@@ -725,6 +731,11 @@ class Gioco {
       if (r.statusCode == 200) {
         final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
         giornoServer = j['giorno'] as String?;
+        final t = j['temaSettimana'];
+        if (t is Map && t['nome'] is String) {
+          temaDaily = '${t['emoji'] ?? ''} ${t['nome']}'.trim();
+          await prefs.setString('affinity-daily-tema', temaDaily!);
+        }
         final e = j['enigma'];
         if (e is Map) {
           _dailyServer = Enigma.daJson({...Map<String, dynamic>.from(e), 'autore': 'aehtra', 'daily': true});

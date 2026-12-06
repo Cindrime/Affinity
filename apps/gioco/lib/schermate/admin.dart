@@ -1370,6 +1370,11 @@ class _CartaEnigma extends StatelessWidget {
       if ((e['rivisto'] as num? ?? 0) > 0) 'rivisto da Surrexi ${e['rivisto']}×',
       if ((e['rifatto'] as num? ?? 0) > 0) 'rifatto ${e['rifatto']}×',
       if (e['origine'] == 'giocatore') 'proposto da @${e['autore']}',
+      if (e['lingua'] is String && e['lingua'] != 'it') 'scritto in ${Enigma.nomiLingue[e['lingua']] ?? e['lingua']}',
+      if (e['semaforoLingue'] is Map)
+        'lingue ${switch ((e['semaforoLingue'] as Map)['tutto']) { 'verde' => '🟢 tutte a posto', 'giallo' => '🟡 da guardare', _ => '🔴 qualcosa non va' }}'
+      else if (e['proposta'] == true)
+        'lingue in preparazione',
     ];
     final voti = e['voti'] is Map ? e['voti'] as Map : null;
     final tornato = e['tornato'] == true && stato == 'nuovo';

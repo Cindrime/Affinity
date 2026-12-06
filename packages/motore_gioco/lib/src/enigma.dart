@@ -49,6 +49,9 @@ class Enigma {
   /// così due giocatori di lingue diverse hanno sempre lo stesso enigma.
   bool get internazionale => portata == null || portata == 'internazionale';
 
+  /// Si può giocare in questa lingua? Gli internazionali ovunque, i locali solo nella loro.
+  bool giocabileIn(String lingua) => internazionale || portata == lingua;
+
   static const nomiLingue = {
     'it': 'italiano', 'en': 'inglese', 'es': 'spagnolo', 'pt': 'portoghese', 'fr': 'francese', 'de': 'tedesco',
   };

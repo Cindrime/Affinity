@@ -1,4 +1,6 @@
 import * as Rivali from "./eco/rivali.js";
+import { temaSettimana, adattoAlTema } from './eco/tema_settimana.js';
+import { preparaSchede, scriviSpiegazioni } from './eco/proposte_lingue.js';
 import { percorsi, scegliDuello, percorsoUtente, registraSolo, registraVittoria, rispostaEsatta, internazionale, enigmi as catalogoEditoriale } from './eco/percorsi.js';
 import { accendiGiorno, atlanteClub } from "./eco/cielo_club.js";
 import { rivincita } from "./eco/rivincita.js";
@@ -757,17 +759,30 @@ export class Raccolta extends DurableObject {
     return { voci, dopo: voci.length ? voci[voci.length - 1][0] : null, finito: voci.length < opz.limit };
   }
   // Tiene da parte 3 enigmi approvati di Aethra mai giocati da nessuno: i prossimi Daily.
-  async riempiCodaDaily(usati) {
+  // Proposta di un giocatore → scheda madre + 6 lingue + etichetta + semaforo, salvate nella proposta
+  async preparaProposta(id) {
+    try {
+      const st = this.ctx.storage, k = "pr:" + String(+String(id).replace("prop-", "")).padStart(9, "0"), p = await st.get(k);
+      if (!p || p.stato !== "in_attesa_admin") return { errore: "Proposta non trovata o già decisa." };
+      if (!this.env.AI) return { errore: "Workers AI non disponibile." };
+      const schede = await preparaSchede(this.env.AI, p);
+      await EcoR.salvaSchede(st, p.id, schede);
+      return { schede };
+    } catch (e) { return { errore: "Preparazione non riuscita: " + String(e && e.message || e).slice(0, 200) }; }
+  }
+  async riempiCodaDaily(usati, tema = temaSettimana()) {
     const st = this.ctx.storage, coda = ((await st.get("dyCoda")) || []).filter((x) => !usati.has(x));
     if (coda.length >= 3) return coda;
-    const m = await st.list({ prefix: "q:" }), nuovi = [], vecchi = [], ris = await EcoR.idsRiservati(st);
+    const m = await st.list({ prefix: "q:" }), nuovi = [], vecchi = [], temaNuovi = [], temaVecchi = [], ris = await EcoR.idsRiservati(st);
     for (const [, v] of m) {
       if (v.stato !== "ok" || usati.has(v.id) || coda.includes(v.id) || ris.has(v.id)) continue;
       if (!internazionale(v)) continue; // il Daily è uguale in tutte le lingue
-      const pd = await st.get("pd:" + String(v.parola).toLowerCase());
-      (pd && pd.g > 0 ? vecchi : nuovi).push(v.id);
+      const pd = await st.get("pd:" + String(v.parola).toLowerCase()), giocato = pd && pd.g > 0;
+      // tema della settimana: prima gli enigmi del tema, poi tutti gli altri
+      if (adattoAlTema(v, tema)) (giocato ? temaVecchi : temaNuovi).push(v.id);
+      else (giocato ? vecchi : nuovi).push(v.id);
     }
-    for (const x of [...nuovi, ...vecchi]) { if (coda.length >= 3) break; coda.push(x); }
+    for (const x of [...temaNuovi, ...temaVecchi, ...nuovi, ...vecchi]) { if (coda.length >= 3) break; coda.push(x); }
     return coda;
   }
   // ---- Mappa universale: ogni parola degli enigmi si accende per tutti dopo SOGLIA_MAPPA scoperte o usi
@@ -1152,7 +1167,18 @@ export class Raccolta extends DurableObject {
       let id = await st.get("dy:" + g);
       if (!id) {
         const usati = new Set((await st.get("dyUsati")) || []);
-        let coda = await this.riempiCodaDaily(usati);
+        const tema = temaSettimana();
+        let coda = await this.riempiCodaDaily(usati, tema);
+        // la coda si riempie giorni prima: quando cambia il tema, si passa avanti un enigma del tema se c'è
+        const delTema = [];
+        for (const c of coda) { const v = await st.get("q:" + String(+c.replace("aehtra-", "")).padStart(9, "0")); if (adattoAlTema(v, tema)) delTema.push(c); }
+        if (!delTema.length) {
+          const ris = await EcoR.idsRiservati(st);
+          for (const [, v] of await st.list({ prefix: "q:" })) {
+            if (v.stato === "ok" && !usati.has(v.id) && !coda.includes(v.id) && !ris.has(v.id) && internazionale(v) && adattoAlTema(v, tema)) { delTema.push(v.id); break; }
+          }
+        }
+        coda = [...delTema, ...coda.filter((c) => !delTema.includes(c))];
         while (coda.length && !id) {
           const c = coda.shift(), v = await st.get("q:" + String(+c.replace("aehtra-", "")).padStart(9, "0"));
           if (v && v.stato === "ok") id = c;
@@ -1163,8 +1189,20 @@ export class Raccolta extends DurableObject {
         await st.put("dyCoda", coda);
       }
       let enigma = null;
-      if (id) { const v = await st.get("q:" + String(+id.replace("aehtra-", "")).padStart(9, "0")); if (v) { const { segnalati, storia, ...pulito } = v; enigma = { ...pulito, daily: true }; } }
-      return Response.json({ giorno: g, enigma });
+      if (id) {
+        const kd = "q:" + String(+id.replace("aehtra-", "")).padStart(9, "0"), v = await st.get(kd);
+        // «Perché questi indizi?»: se il Daily non ha ancora le spiegazioni, le scrive Workers AI una volta sola
+        if (v && !Array.isArray(v.spiegazioni) && Array.isArray(v.indizi) && this.env.AI && !v.spiegazioniTentate) {
+          v.spiegazioniTentate = true; await st.put(kd, v);
+          // in sottofondo: il telefono non aspetta (le prende alla prossima apertura del Daily)
+          this.ctx.waitUntil((async () => {
+            try { const sp = await scriviSpiegazioni(this.env.AI, v); if (sp) { const w = await st.get(kd); if (w) { w.spiegazioni = sp; await st.put(kd, w); } } } catch (e) {}
+          })());
+        }
+        if (v) { const { segnalati, storia, spiegazioniTentate, ...pulito } = v; enigma = { ...pulito, daily: true }; }
+      }
+      const t = temaSettimana();
+      return Response.json({ giorno: g, enigma, temaSettimana: { id: t.id, nome: t.nome, emoji: t.emoji, dal: t.dal } });
     }
     if (pth === "/api/daily/esito" && req.method === "POST") {
       // idea 80: anti-trucchi. Il giorno lo decide il server, un solo risultato a testa, controlli sui numeri impossibili
@@ -1399,7 +1437,15 @@ export class Raccolta extends DurableObject {
       // dicembre 2026: le proposte dei giocatori vanno in una coda separata (pr:) e restano lì finché l'admin non decide
       let x; try { x = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
       const r = await EcoR.proponi(this.ctx.storage, x, Date.now());
+      // in sottofondo: scheda madre italiana, 6 lingue, controlli ed etichetta (Workers AI)
+      if (r.ok && this.env.AI) this.ctx.waitUntil(this.preparaProposta(r.id));
       return Response.json(r.errore ? { errore: r.errore } : r, { status: r.errore ? r.status : 200 });
+    }
+    // l'admin può rifare la preparazione nelle 6 lingue di una proposta
+    if (pth === "/api/proposta-prepara" && req.method === "POST") {
+      let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
+      const esito = await this.preparaProposta(String(b.id || ""));
+      return Response.json(esito.errore ? esito : { ok: true, ...esito }, { status: esito.errore ? 400 : 200 });
     }
     if (pth === "/api/catalogo-segnala" && req.method === "POST") {
       const st = this.ctx.storage; let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
@@ -1452,6 +1498,15 @@ export class Raccolta extends DurableObject {
       const st = this.ctx.storage; let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
       const portata = String(b.portata || "").toLowerCase(), motivo = String(b.motivo || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 200);
       if (!["internazionale", "it", "en", "es", "pt", "fr", "de"].includes(portata)) return Response.json({ errore: "Etichetta non valida." }, { status: 400 });
+      const scelta0 = { portata, motivo: motivo || "cambiata dall'admin" };
+      if (EcoR.ePropostaId(b.id)) {
+        // proposta di un giocatore ancora in coda: l'etichetta si salva nelle sue schede e segue l'enigma all'approvazione
+        const kp = "pr:" + String(+String(b.id).slice(5)).padStart(9, "0"), pp = await st.get(kp);
+        if (!pp) return Response.json({ errore: "Proposta non trovata." }, { status: 404 });
+        pp.schede = { ...(pp.schede || {}), portata, motivoPortata: scelta0.motivo };
+        await st.put(kp, pp);
+        return Response.json({ ok: true, ...scelta0 });
+      }
       const k = chiaveEnigma(b.id);
       if (!k) return Response.json({ errore: "dati" }, { status: 400 });
       const scelta = { portata, motivo: motivo || "cambiata dall'admin", chi: String(b.chi || "admin").slice(0, 30), quando: new Date().toISOString() };
@@ -6396,7 +6451,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (!chi || !chi.profilo) return J({ errore: "Serve un account per proporre enigmi." }, 401);
       let b; try { b = await req.json(); } catch (e) { return J({ errore: "json" }, 400); }
       return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/enigmi-proposta", { method: "POST",
-        body: JSON.stringify({ parola: b.parola, indizi: b.indizi, autore: chi.profilo.nick, autoreId: chi.profilo.id || chi.profilo.nick }) }));
+        body: JSON.stringify({ parola: b.parola, indizi: b.indizi, lingua: b.lingua, autore: chi.profilo.nick, autoreId: chi.profilo.id || chi.profilo.nick }) }));
     }
     if (u.pathname.startsWith("/api/gestione/")) {
       // pannello admin dentro l'app: serve un account con il ruolo admin (dato dalla pagina /api/admin)
@@ -6464,6 +6519,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "evento" && req.method === "POST") return rac.fetch(new Request("https://x/api/evento", { method: "POST", body: await req.text() }));
       if (cosa === "programmati") return ut.fetch(new Request("https://x/api/acc/admin-programmati", { method: "POST", body: req.method === "POST" ? await req.text() : "{}", headers: { "x-admin": TOKEN } }));
       if (cosa === "catalogo") return rac.fetch(new Request("https://x/api/catalogo-revisione"));
+      if (cosa === "proposta-prepara" && req.method === "POST") return rac.fetch(new Request("https://x/api/proposta-prepara", { method: "POST", body: await req.text() }));
       if (cosa === "portata" && req.method === "POST") {
         let corpo = {}; try { corpo = JSON.parse((await req.text()) || "{}"); } catch (e) { return J({ errore: "json" }, 400); }
         registraAzioneAdmin(rac, ctx, chiAdmin, "etichetta " + corpo.id + " → " + corpo.portata);

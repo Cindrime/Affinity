@@ -30,4 +30,11 @@ void main() {
       expect(cat.daily(DateTime(2026, 1, g)).id, 'b');
     }
   });
+
+  test('gli enigmi di un\'altra lingua non entrano nel gioco italiano', () {
+    final cat = Catalogo([enigma('base')]);
+    final n = cat.aggiungiAehtra([enigma('x', portata: 'de'), enigma('y', portata: 'it'), enigma('z')]);
+    expect(n, 2);
+    expect(cat.aehtra.map((e) => e.id), ['y', 'z']);
+  });
 }
