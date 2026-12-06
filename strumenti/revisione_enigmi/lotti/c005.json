@@ -1,47 +1,664 @@
 [
- {"id":"gen-198874bede4fafe75f11","parola":"violoncello","esito":"corretto","difficolta":"normal",
-  "motivo":"Il primo indizio conteneva un numero («quattro corde»); l'ultimo diceva «violino», della stessa radice della risposta.",
-  "lingue":{
-  "it":{"accettate":["violoncello","violoncelli","cello"],"indizi":["Ha corde tese su un corpo di legno.","Si suona generalmente stando seduti.","Si suona con un archetto.","Poggia a terra su un puntale e ha un suono più grave della viola.","Strumento ad arco grande, suonato tenendolo tra le ginocchia."]},
-  "en":{"accettate":["cello","cellos","violoncello"],"indizi":["It has strings stretched over a wooden body.","It is usually played sitting down.","It is played with a bow.","It rests on the floor on a spike and sounds lower than the viola.","A large bowed instrument, played held between the knees."]},
-  "es":{"accettate":["violonchelo","chelo","violoncelo"],"indizi":["Tiene cuerdas tensadas sobre un cuerpo de madera.","Normalmente se toca sentado.","Se toca con un arco.","Se apoya en el suelo con una pica y suena más grave que la viola.","Instrumento de arco grande que se toca sujeto entre las rodillas."]},
-  "pt":{"accettate":["violoncelo","violoncelos"],"indizi":["Tem cordas esticadas sobre um corpo de madeira.","Em geral, quem toca fica sentado.","Toca-se com um arco.","Apoia-se no chão com um espigão e soa mais grave que a viola.","Instrumento de arco grande, tocado entre os joelhos."]},
-  "fr":{"accettate":["violoncelle","violoncelles"],"indizi":["Des cordes sont tendues sur une caisse en bois.","On en joue généralement assis.","On en joue avec un archet.","Cela repose au sol sur une pique et sonne plus grave que l'alto.","Grand instrument à archet, joué tenu entre les genoux."]},
-  "de":{"accettate":["Cello","Celli","Violoncello"],"indizi":["Saiten sind über einen Holzkörper gespannt.","Man spielt es meist im Sitzen.","Man spielt es mit einem Bogen.","Es steht mit einem Stachel auf dem Boden und klingt tiefer als die Bratsche.","Ein großes Streichinstrument, das man zwischen den Knien hält."]}}},
- {"id":"gen-198ab01e782d7167afa9","parola":"formaggio","esito":"corretto","difficolta":"easy",
-  "motivo":"Il latte compariva sia nel terzo sia nel quinto indizio; «fresco o stagionato» al maschile tradiva il genere. Nuovo primo indizio più ampio.",
-  "lingue":{
-  "it":{"accettate":["formaggio","formaggi"],"indizi":["Si mangia in tutto il mondo in moltissime varietà.","Può avere una crosta.","Si ottiene dal latte.","Parmigiano, mozzarella e gorgonzola ne sono esempi.","Alimento ottenuto facendo cagliare il latte e lasciandolo maturare."]},
-  "en":{"accettate":["cheese","cheeses"],"indizi":["It is eaten all over the world in a huge number of varieties.","It can have a rind.","It is made from milk.","Parmesan, mozzarella and gorgonzola are examples of it.","A food made by curdling milk and letting it mature."]},
-  "es":{"accettate":["queso","quesos"],"indizi":["Se come en todo el mundo en muchísimas variedades.","Puede tener corteza.","Se obtiene de la leche.","El parmesano, la mozzarella y el gorgonzola son ejemplos.","Alimento que se obtiene cuajando la leche y dejándola madurar."]},
-  "pt":{"accettate":["queijo","queijos"],"indizi":["Existe no mundo todo em muitíssimas variedades.","Pode ter casca.","Vem do leite.","Parmesão, muçarela e gorgonzola são exemplos.","Alimento obtido coalhando o leite e deixando-o maturar."]},
-  "fr":{"accettate":["fromage","fromages"],"indizi":["On en mange partout dans le monde, sous d'innombrables variétés.","Cela peut avoir une croûte.","Cela s'obtient à partir du lait.","Le parmesan, la mozzarella et le gorgonzola en sont des exemples.","Aliment obtenu en faisant cailler le lait puis en le laissant mûrir."]},
-  "de":{"accettate":["Käse"],"indizi":["Man isst es weltweit in unzähligen Sorten.","Es kann eine Rinde haben.","Es wird aus Milch hergestellt.","Parmesan, Mozzarella und Gorgonzola sind Beispiele dafür.","Ein Lebensmittel aus geronnener Milch, das man reifen lässt."]}}},
- {"id":"gen-198ff17bdb320a2daaf6","parola":"sassofono","esito":"corretto","difficolta":"normal",
-  "motivo":"Il primo indizio conteneva una data («metà Ottocento») e un luogo che, così presto, restringe troppo; era il più specifico di tutti. Scala rifatta.",
-  "lingue":{
-  "it":{"accettate":["sassofono","sassofoni","sax"],"indizi":["Mi si trova spesso nelle bande e nelle orchestre.","Per suonarmi bisogna soffiare.","Il mio corpo è di metallo, di solito ottone.","Ho un bocchino con un'ancia, anche se sono di metallo.","Sono uno strumento a fiato curvo, simbolo del jazz."]},
-  "en":{"accettate":["saxophone","sax"],"indizi":["I am often found in bands and orchestras.","To play me, you have to blow.","My body is made of metal, usually brass.","I have a mouthpiece with a reed, even though I am made of metal.","I am a curved wind instrument, a symbol of jazz."]},
-  "es":{"accettate":["saxofón","saxófono","saxo"],"indizi":["Me encuentras a menudo en bandas y orquestas.","Para tocarme hay que soplar.","Mi cuerpo es de metal, normalmente latón.","Tengo una boquilla con caña, aunque soy de metal.","Soy un instrumento de viento curvado, símbolo del jazz."]},
-  "pt":{"accettate":["saxofone","sax"],"indizi":["Apareço muito em bandas e orquestras.","Para me tocar é preciso soprar.","Meu corpo é de metal, geralmente latão.","Tenho uma boquilha com palheta, mesmo sendo de metal.","Sou um instrumento de sopro curvo, símbolo do jazz."]},
-  "fr":{"accettate":["saxophone","saxo"],"indizi":["On me trouve souvent dans les fanfares et les orchestres.","Pour jouer de moi, il faut souffler.","Mon corps est en métal, le plus souvent en laiton.","J'ai un bec avec une anche, bien que je sois en métal.","Je suis un instrument à vent courbé, symbole du jazz."]},
-  "de":{"accettate":["Saxophon","Saxofon","Sax"],"indizi":["Man findet mich oft in Blaskapellen und Orchestern.","Um mich zu spielen, muss man hineinblasen.","Mein Körper ist aus Metall, meist aus Messing.","Ich habe ein Mundstück mit einem Rohrblatt, obwohl ich aus Metall bin.","Ich bin ein gebogenes Blasinstrument, ein Symbol des Jazz."]}}},
- {"id":"gen-1c9a2cb1ef0bb67273ad","parola":"gorilla","esito":"corretto","difficolta":"normal",
-  "motivo":"Il dorso argentato al terzo indizio lasciava già una sola risposta, e gli ultimi due erano entrambi definizioni. Nuovo indizio 3 (foreste dell'Africa, mangia piante).",
-  "lingue":{
-  "it":{"accettate":["gorilla"],"indizi":["Vive in gruppi sociali.","Ha braccia molto robuste.","Vive nelle foreste dell'Africa e mangia soprattutto piante.","Il maschio adulto può avere il dorso argentato.","È la più grande scimmia antropomorfa vivente."]},
-  "en":{"accettate":["gorilla","gorillas"],"indizi":["It lives in social groups.","It has very strong arms.","It lives in African forests and eats mostly plants.","The adult male can have a silver back.","It is the largest living great ape."]},
-  "es":{"accettate":["gorila","gorilas"],"indizi":["Vive en grupos sociales.","Tiene brazos muy fuertes.","Vive en los bosques de África y come sobre todo plantas.","El macho adulto puede tener la espalda plateada.","Es el mayor simio antropoide vivo."]},
-  "pt":{"accettate":["gorila","gorilas"],"indizi":["Vive em grupos sociais.","Tem braços muito fortes.","Vive nas florestas da África e come principalmente plantas.","O macho adulto pode ter as costas prateadas.","É o maior macaco antropoide vivo."]},
-  "fr":{"accettate":["gorille","gorilles"],"indizi":["Cet animal vit en groupes sociaux.","Les bras sont très puissants.","Cet animal vit dans les forêts d'Afrique et mange surtout des plantes.","Le mâle adulte peut avoir le dos argenté.","C'est le plus grand singe anthropoïde vivant."]},
-  "de":{"accettate":["Gorilla","Gorillas"],"indizi":["Es lebt in sozialen Gruppen.","Es hat sehr kräftige Arme.","Es lebt in Afrikas Wäldern und frisst vor allem Pflanzen.","Das erwachsene Männchen kann einen silbernen Rücken haben.","Der größte lebende Menschenaffe."]}}},
- {"id":"gen-1d5a9c73d0c7eea83eb7","parola":"elicottero","esito":"corretto","difficolta":"easy",
-  "motivo":"«Fermo» e «usato» al maschile tradivano il genere; restare fermo in aria al primo indizio lasciava pochissime risposte. In tedesco evitate «Schraube» e «heben» (Hubschrauber).",
-  "lingue":{
-  "it":{"accettate":["elicottero","elicotteri"],"indizi":["Può trasportare persone e merci.","Si vede spesso nei soccorsi in montagna e in mare.","Può restare immobile in aria e decollare in verticale.","Ha grandi pale rotanti sopra la cabina.","Aeromobile sostenuto e mosso da rotori."]},
-  "en":{"accettate":["helicopter","helicopters","chopper"],"indizi":["It can carry people and goods.","It is often seen in mountain and sea rescues.","It can stay still in the air and take off vertically.","It has large rotating blades above the cabin.","An aircraft lifted and moved by rotors."]},
-  "es":{"accettate":["helicóptero","helicópteros"],"indizi":["Puede transportar personas y mercancías.","Se ve a menudo en rescates en la montaña y en el mar.","Puede quedarse inmóvil en el aire y despegar en vertical.","Tiene grandes palas giratorias sobre la cabina.","Aeronave sostenida y movida por rotores."]},
-  "pt":{"accettate":["helicóptero","helicópteros"],"indizi":["Pode transportar pessoas e cargas.","Aparece muito em resgates na montanha e no mar.","Pode ficar imóvel no ar e decolar na vertical.","Tem grandes pás giratórias acima da cabine.","Aeronave sustentada e movida por rotores."]},
-  "fr":{"accettate":["hélicoptère","hélicoptères","hélico"],"indizi":["Cela peut transporter des personnes et des marchandises.","On en voit souvent lors des secours en montagne et en mer.","Cela peut rester immobile en l'air et décoller à la verticale.","De grandes pales tournent au-dessus de la cabine.","Aéronef porté et propulsé par des rotors."]},
-  "de":{"accettate":["Hubschrauber","Helikopter"],"indizi":["Damit kann man Menschen und Güter befördern.","Man sieht so etwas oft bei Rettungen in den Bergen und auf See.","Es kann in der Luft stillstehen und senkrecht starten.","Über der Kabine drehen sich große Rotorblätter.","Ein Luftfahrzeug, das von Rotoren getragen und bewegt wird."]}}}
+ {
+  "id": "gen-198874bede4fafe75f11",
+  "parola": "violoncello",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il primo indizio conteneva un numero («quattro corde»); l'ultimo diceva «violino», della stessa radice della risposta.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "violoncello",
+     "violoncelli",
+     "cello"
+    ],
+    "indizi": [
+     "Ha corde tese su un corpo di legno.",
+     "Si suona generalmente stando seduti.",
+     "Si suona con un archetto.",
+     "Poggia a terra su un puntale e ha un suono più grave della viola.",
+     "Strumento ad arco grande, suonato tenendolo tra le ginocchia."
+    ],
+    "spiegazioni": [
+     "Il violoncello ha quattro corde tese su una cassa di legno.",
+     "Il violoncellista suona stando seduto.",
+     "Le corde del violoncello si sfregano con un archetto.",
+     "Il violoncello poggia a terra su un puntale e ha un suono profondo.",
+     "Il violoncello è il grande strumento ad arco tenuto tra le ginocchia."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "cello",
+     "cellos",
+     "violoncello"
+    ],
+    "indizi": [
+     "It has strings stretched over a wooden body.",
+     "It is usually played sitting down.",
+     "It is played with a bow.",
+     "It rests on the floor on a spike and sounds lower than the viola.",
+     "A large bowed instrument, played held between the knees."
+    ],
+    "spiegazioni": [
+     "The cello has four strings stretched over a wooden body.",
+     "A cellist plays sitting down.",
+     "The cello's strings are played with a bow.",
+     "The cello rests on the floor on an endpin and has a deep sound.",
+     "The cello is the large bowed instrument held between the knees."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "violonchelo",
+     "chelo",
+     "violoncelo"
+    ],
+    "indizi": [
+     "Tiene cuerdas tensadas sobre un cuerpo de madera.",
+     "Normalmente se toca sentado.",
+     "Se toca con un arco.",
+     "Se apoya en el suelo con una pica y suena más grave que la viola.",
+     "Instrumento de arco grande que se toca sujeto entre las rodillas."
+    ],
+    "spiegazioni": [
+     "El violonchelo tiene cuatro cuerdas tensadas sobre una caja de madera.",
+     "El violonchelista toca sentado.",
+     "Las cuerdas del violonchelo se frotan con un arco.",
+     "El violonchelo se apoya en el suelo con una pica y suena grave.",
+     "El violonchelo es el gran instrumento de arco que se sujeta entre las rodillas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "violoncelo",
+     "violoncelos"
+    ],
+    "indizi": [
+     "Tem cordas esticadas sobre um corpo de madeira.",
+     "Em geral, quem toca fica sentado.",
+     "Toca-se com um arco.",
+     "Apoia-se no chão com um espigão e soa mais grave que a viola.",
+     "Instrumento de arco grande, tocado entre os joelhos."
+    ],
+    "spiegazioni": [
+     "O violoncelo tem quatro cordas esticadas sobre uma caixa de madeira.",
+     "O violoncelista toca sentado.",
+     "As cordas do violoncelo são tocadas com um arco.",
+     "O violoncelo se apoia no chão por um espigão e tem som grave.",
+     "O violoncelo é o grande instrumento de arco seguro entre os joelhos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "violoncelle",
+     "violoncelles"
+    ],
+    "indizi": [
+     "Des cordes sont tendues sur une caisse en bois.",
+     "On en joue généralement assis.",
+     "On en joue avec un archet.",
+     "Cela repose au sol sur une pique et sonne plus grave que l'alto.",
+     "Grand instrument à archet, joué tenu entre les genoux."
+    ],
+    "spiegazioni": [
+     "Le violoncelle a quatre cordes tendues sur une caisse en bois.",
+     "Le violoncelliste joue assis.",
+     "On frotte les cordes du violoncelle avec un archet.",
+     "Le violoncelle repose au sol sur une pique et a un son grave.",
+     "Le violoncelle est le grand instrument à archet tenu entre les genoux."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Cello",
+     "Celli",
+     "Violoncello"
+    ],
+    "indizi": [
+     "Saiten sind über einen Holzkörper gespannt.",
+     "Man spielt es meist im Sitzen.",
+     "Man spielt es mit einem Bogen.",
+     "Es steht mit einem Stachel auf dem Boden und klingt tiefer als die Bratsche.",
+     "Ein großes Streichinstrument, das man zwischen den Knien hält."
+    ],
+    "spiegazioni": [
+     "Das Cello hat vier Saiten über einem Holzkörper.",
+     "Man spielt das Cello im Sitzen.",
+     "Die Saiten des Cellos streicht man mit einem Bogen.",
+     "Das Cello steht mit einem Stachel auf dem Boden und klingt tief.",
+     "Das Cello ist das große Streichinstrument zwischen den Knien."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Strumento conosciuto in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-198ab01e782d7167afa9",
+  "parola": "formaggio",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il latte compariva sia nel terzo sia nel quinto indizio; «fresco o stagionato» al maschile tradiva il genere. Nuovo primo indizio più ampio.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "formaggio",
+     "formaggi"
+    ],
+    "indizi": [
+     "Si mangia in tutto il mondo in moltissime varietà.",
+     "Può avere una crosta.",
+     "Si ottiene dal latte.",
+     "Parmigiano, mozzarella e gorgonzola ne sono esempi.",
+     "Alimento ottenuto facendo cagliare il latte e lasciandolo maturare."
+    ],
+    "spiegazioni": [
+     "Nel mondo esistono migliaia di tipi di formaggio.",
+     "Molti formaggi stagionati hanno una crosta esterna.",
+     "Il formaggio si fa con latte di mucca, pecora, capra o bufala.",
+     "Parmigiano, mozzarella e gorgonzola sono formaggi italiani famosi.",
+     "Il formaggio nasce dal latte cagliato e lasciato stagionare."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "cheese",
+     "cheeses"
+    ],
+    "indizi": [
+     "It is eaten all over the world in a huge number of varieties.",
+     "It can have a rind.",
+     "It is made from milk.",
+     "Parmesan, mozzarella and gorgonzola are examples of it.",
+     "A food made by curdling milk and letting it mature."
+    ],
+    "spiegazioni": [
+     "There are thousands of kinds of cheese in the world.",
+     "Many aged cheeses have an outer rind.",
+     "Cheese is made with milk from cows, sheep, goats or buffalo.",
+     "Parmesan, mozzarella and gorgonzola are famous Italian cheeses.",
+     "Cheese comes from curdled milk left to mature."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "queso",
+     "quesos"
+    ],
+    "indizi": [
+     "Se come en todo el mundo en muchísimas variedades.",
+     "Puede tener corteza.",
+     "Se obtiene de la leche.",
+     "El parmesano, la mozzarella y el gorgonzola son ejemplos.",
+     "Alimento que se obtiene cuajando la leche y dejándola madurar."
+    ],
+    "spiegazioni": [
+     "En el mundo hay miles de tipos de queso.",
+     "Muchos quesos curados tienen corteza.",
+     "El queso se hace con leche de vaca, oveja, cabra o búfala.",
+     "Parmesano, mozzarella y gorgonzola son quesos italianos famosos.",
+     "El queso nace de la leche cuajada y madurada."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "queijo",
+     "queijos"
+    ],
+    "indizi": [
+     "Existe no mundo todo em muitíssimas variedades.",
+     "Pode ter casca.",
+     "Vem do leite.",
+     "Parmesão, muçarela e gorgonzola são exemplos.",
+     "Alimento obtido coalhando o leite e deixando-o maturar."
+    ],
+    "spiegazioni": [
+     "No mundo existem milhares de tipos de queijo.",
+     "Muitos queijos curados têm casca.",
+     "O queijo se faz com leite de vaca, ovelha, cabra ou búfala.",
+     "Parmesão, muçarela e gorgonzola são queijos italianos famosos.",
+     "O queijo nasce do leite coalhado e deixado para curar."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "fromage",
+     "fromages"
+    ],
+    "indizi": [
+     "On en mange partout dans le monde, sous d'innombrables variétés.",
+     "Cela peut avoir une croûte.",
+     "Cela s'obtient à partir du lait.",
+     "Le parmesan, la mozzarella et le gorgonzola en sont des exemples.",
+     "Aliment obtenu en faisant cailler le lait puis en le laissant mûrir."
+    ],
+    "spiegazioni": [
+     "Il existe des milliers de sortes de fromages dans le monde.",
+     "Beaucoup de fromages affinés ont une croûte.",
+     "Le fromage se fait avec du lait de vache, brebis, chèvre ou bufflonne.",
+     "Parmesan, mozzarella et gorgonzola sont des fromages italiens célèbres.",
+     "Le fromage naît du lait caillé puis affiné."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Käse"
+    ],
+    "indizi": [
+     "Man isst es weltweit in unzähligen Sorten.",
+     "Es kann eine Rinde haben.",
+     "Es wird aus Milch hergestellt.",
+     "Parmesan, Mozzarella und Gorgonzola sind Beispiele dafür.",
+     "Ein Lebensmittel aus geronnener Milch, das man reifen lässt."
+    ],
+    "spiegazioni": [
+     "Weltweit gibt es Tausende Käsesorten.",
+     "Viele gereifte Käse haben eine Rinde.",
+     "Käse macht man aus Kuh-, Schafs-, Ziegen- oder Büffelmilch.",
+     "Parmesan, Mozzarella und Gorgonzola sind berühmte italienische Käse.",
+     "Käse entsteht aus geronnener Milch, die man reifen lässt."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Alimento conosciuto in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-198ff17bdb320a2daaf6",
+  "parola": "sassofono",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il primo indizio conteneva una data («metà Ottocento») e un luogo che, così presto, restringe troppo; era il più specifico di tutti. Scala rifatta.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "sassofono",
+     "sassofoni",
+     "sax"
+    ],
+    "indizi": [
+     "Mi si trova spesso nelle bande e nelle orchestre.",
+     "Per suonarmi bisogna soffiare.",
+     "Il mio corpo è di metallo, di solito ottone.",
+     "Ho un bocchino con un'ancia, anche se sono di metallo.",
+     "Sono uno strumento a fiato curvo, simbolo del jazz."
+    ],
+    "spiegazioni": [
+     "Il sassofono suona nelle bande, nelle orchestre e nei gruppi jazz.",
+     "Il sassofono è uno strumento a fiato.",
+     "Il sassofono è fatto di ottone lucido.",
+     "Pur essendo di metallo, il sassofono ha un'ancia di canna nel bocchino.",
+     "Il sassofono, curvo come una pipa, è il simbolo del jazz."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "saxophone",
+     "sax"
+    ],
+    "indizi": [
+     "I am often found in bands and orchestras.",
+     "To play me, you have to blow.",
+     "My body is made of metal, usually brass.",
+     "I have a mouthpiece with a reed, even though I am made of metal.",
+     "I am a curved wind instrument, a symbol of jazz."
+    ],
+    "spiegazioni": [
+     "The saxophone plays in bands, orchestras and jazz groups.",
+     "The saxophone is a wind instrument.",
+     "The saxophone is made of shiny brass.",
+     "Though made of metal, the saxophone has a cane reed in its mouthpiece.",
+     "The saxophone, curved like a pipe, is the symbol of jazz."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "saxofón",
+     "saxófono",
+     "saxo"
+    ],
+    "indizi": [
+     "Me encuentras a menudo en bandas y orquestas.",
+     "Para tocarme hay que soplar.",
+     "Mi cuerpo es de metal, normalmente latón.",
+     "Tengo una boquilla con caña, aunque soy de metal.",
+     "Soy un instrumento de viento curvado, símbolo del jazz."
+    ],
+    "spiegazioni": [
+     "El saxofón suena en bandas, orquestas y grupos de jazz.",
+     "El saxofón es un instrumento de viento.",
+     "El saxofón es de latón brillante.",
+     "Aunque es de metal, el saxofón lleva una lengüeta de caña en la boquilla.",
+     "El saxofón, curvo como una pipa, es el símbolo del jazz."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "saxofone",
+     "sax"
+    ],
+    "indizi": [
+     "Apareço muito em bandas e orquestras.",
+     "Para me tocar é preciso soprar.",
+     "Meu corpo é de metal, geralmente latão.",
+     "Tenho uma boquilha com palheta, mesmo sendo de metal.",
+     "Sou um instrumento de sopro curvo, símbolo do jazz."
+    ],
+    "spiegazioni": [
+     "O saxofone toca em bandas, orquestras e grupos de jazz.",
+     "O saxofone é um instrumento de sopro.",
+     "O saxofone é feito de latão brilhante.",
+     "Mesmo sendo de metal, o saxofone tem uma palheta de cana na boquilha.",
+     "O saxofone, curvo como um cachimbo, é o símbolo do jazz."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "saxophone",
+     "saxo"
+    ],
+    "indizi": [
+     "On me trouve souvent dans les fanfares et les orchestres.",
+     "Pour jouer de moi, il faut souffler.",
+     "Mon corps est en métal, le plus souvent en laiton.",
+     "J'ai un bec avec une anche, bien que je sois en métal.",
+     "Je suis un instrument à vent courbé, symbole du jazz."
+    ],
+    "spiegazioni": [
+     "Le saxophone joue dans les fanfares, les orchestres et les groupes de jazz.",
+     "Le saxophone est un instrument à vent.",
+     "Le saxophone est en laiton brillant.",
+     "Bien qu'en métal, le saxophone a une anche en roseau sur le bec.",
+     "Le saxophone, courbé comme une pipe, est le symbole du jazz."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Saxophon",
+     "Saxofon",
+     "Sax"
+    ],
+    "indizi": [
+     "Man findet mich oft in Blaskapellen und Orchestern.",
+     "Um mich zu spielen, muss man hineinblasen.",
+     "Mein Körper ist aus Metall, meist aus Messing.",
+     "Ich habe ein Mundstück mit einem Rohrblatt, obwohl ich aus Metall bin.",
+     "Ich bin ein gebogenes Blasinstrument, ein Symbol des Jazz."
+    ],
+    "spiegazioni": [
+     "Das Saxophon spielt in Blaskapellen, Orchestern und Jazzbands.",
+     "Das Saxophon ist ein Blasinstrument.",
+     "Das Saxophon besteht aus glänzendem Messing.",
+     "Obwohl aus Metall, hat das Saxophon ein Rohrblatt am Mundstück.",
+     "Das Saxophon, gebogen wie eine Pfeife, ist das Symbol des Jazz."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Strumento conosciuto in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-1c9a2cb1ef0bb67273ad",
+  "parola": "gorilla",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il dorso argentato al terzo indizio lasciava già una sola risposta, e gli ultimi due erano entrambi definizioni. Nuovo indizio 3 (foreste dell'Africa, mangia piante).",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "gorilla"
+    ],
+    "indizi": [
+     "Vive in gruppi sociali.",
+     "Ha braccia molto robuste.",
+     "Vive nelle foreste dell'Africa e mangia soprattutto piante.",
+     "Il maschio adulto può avere il dorso argentato.",
+     "È la più grande scimmia antropomorfa vivente."
+    ],
+    "spiegazioni": [
+     "I gorilla vivono in famiglie guidate da un maschio adulto.",
+     "Il gorilla ha braccia fortissime, più lunghe delle gambe.",
+     "I gorilla vivono nelle foreste africane e mangiano foglie e frutti.",
+     "Il maschio anziano di gorilla ha il dorso grigio-argento.",
+     "Il gorilla è la scimmia più grande del mondo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "gorilla",
+     "gorillas"
+    ],
+    "indizi": [
+     "It lives in social groups.",
+     "It has very strong arms.",
+     "It lives in African forests and eats mostly plants.",
+     "The adult male can have a silver back.",
+     "It is the largest living great ape."
+    ],
+    "spiegazioni": [
+     "Gorillas live in families led by an adult male.",
+     "A gorilla has very strong arms, longer than its legs.",
+     "Gorillas live in African forests and eat leaves and fruit.",
+     "The older male gorilla has a silver-grey back.",
+     "The gorilla is the largest ape in the world."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "gorila",
+     "gorilas"
+    ],
+    "indizi": [
+     "Vive en grupos sociales.",
+     "Tiene brazos muy fuertes.",
+     "Vive en los bosques de África y come sobre todo plantas.",
+     "El macho adulto puede tener la espalda plateada.",
+     "Es el mayor simio antropoide vivo."
+    ],
+    "spiegazioni": [
+     "Los gorilas viven en familias guiadas por un macho adulto.",
+     "El gorila tiene brazos fortísimos, más largos que las piernas.",
+     "Los gorilas viven en selvas africanas y comen hojas y frutas.",
+     "El macho mayor de gorila tiene la espalda gris plateada.",
+     "El gorila es el simio más grande del mundo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "gorila",
+     "gorilas"
+    ],
+    "indizi": [
+     "Vive em grupos sociais.",
+     "Tem braços muito fortes.",
+     "Vive nas florestas da África e come principalmente plantas.",
+     "O macho adulto pode ter as costas prateadas.",
+     "É o maior macaco antropoide vivo."
+    ],
+    "spiegazioni": [
+     "Os gorilas vivem em famílias lideradas por um macho adulto.",
+     "O gorila tem braços fortíssimos, mais longos que as pernas.",
+     "Os gorilas vivem nas florestas africanas e comem folhas e frutas.",
+     "O macho mais velho de gorila tem as costas cinza-prateadas.",
+     "O gorila é o maior macaco do mundo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "gorille",
+     "gorilles"
+    ],
+    "indizi": [
+     "Cet animal vit en groupes sociaux.",
+     "Les bras sont très puissants.",
+     "Cet animal vit dans les forêts d'Afrique et mange surtout des plantes.",
+     "Le mâle adulte peut avoir le dos argenté.",
+     "C'est le plus grand singe anthropoïde vivant."
+    ],
+    "spiegazioni": [
+     "Les gorilles vivent en familles menées par un mâle adulte.",
+     "Le gorille a des bras très puissants, plus longs que ses jambes.",
+     "Les gorilles vivent dans les forêts africaines et mangent feuilles et fruits.",
+     "Le vieux mâle gorille a le dos gris argenté.",
+     "Le gorille est le plus grand singe du monde."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Gorilla",
+     "Gorillas"
+    ],
+    "indizi": [
+     "Es lebt in sozialen Gruppen.",
+     "Es hat sehr kräftige Arme.",
+     "Es lebt in Afrikas Wäldern und frisst vor allem Pflanzen.",
+     "Das erwachsene Männchen kann einen silbernen Rücken haben.",
+     "Der größte lebende Menschenaffe."
+    ],
+    "spiegazioni": [
+     "Gorillas leben in Familien, die ein erwachsenes Männchen führt.",
+     "Der Gorilla hat sehr starke Arme, länger als die Beine.",
+     "Gorillas leben in afrikanischen Wäldern und fressen Blätter und Früchte.",
+     "Das ältere Gorillamännchen hat einen silbergrauen Rücken.",
+     "Der Gorilla ist der größte Menschenaffe der Welt."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Animale conosciuto in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-1d5a9c73d0c7eea83eb7",
+  "parola": "elicottero",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Fermo» e «usato» al maschile tradivano il genere; restare fermo in aria al primo indizio lasciava pochissime risposte. In tedesco evitate «Schraube» e «heben» (Hubschrauber).",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "elicottero",
+     "elicotteri"
+    ],
+    "indizi": [
+     "Può trasportare persone e merci.",
+     "Si vede spesso nei soccorsi in montagna e in mare.",
+     "Può restare immobile in aria e decollare in verticale.",
+     "Ha grandi pale rotanti sopra la cabina.",
+     "Aeromobile sostenuto e mosso da rotori."
+    ],
+    "spiegazioni": [
+     "L'elicottero trasporta passeggeri, feriti o carichi pesanti.",
+     "L'elicottero è indispensabile nei soccorsi in montagna e in mare.",
+     "L'elicottero può restare fermo in aria e decollare senza pista.",
+     "Sopra la cabina dell'elicottero girano grandi pale.",
+     "L'elicottero vola grazie ai rotori invece che alle ali."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "helicopter",
+     "helicopters",
+     "chopper"
+    ],
+    "indizi": [
+     "It can carry people and goods.",
+     "It is often seen in mountain and sea rescues.",
+     "It can stay still in the air and take off vertically.",
+     "It has large rotating blades above the cabin.",
+     "An aircraft lifted and moved by rotors."
+    ],
+    "spiegazioni": [
+     "A helicopter carries passengers, injured people or heavy loads.",
+     "The helicopter is essential for mountain and sea rescues.",
+     "A helicopter can hover and take off without a runway.",
+     "Large blades spin above the helicopter's cabin.",
+     "A helicopter flies thanks to rotors instead of wings."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "helicóptero",
+     "helicópteros"
+    ],
+    "indizi": [
+     "Puede transportar personas y mercancías.",
+     "Se ve a menudo en rescates en la montaña y en el mar.",
+     "Puede quedarse inmóvil en el aire y despegar en vertical.",
+     "Tiene grandes palas giratorias sobre la cabina.",
+     "Aeronave sostenida y movida por rotores."
+    ],
+    "spiegazioni": [
+     "El helicóptero lleva pasajeros, heridos o cargas pesadas.",
+     "El helicóptero es imprescindible en los rescates en montaña y en el mar.",
+     "El helicóptero puede quedarse quieto en el aire y despegar sin pista.",
+     "Sobre la cabina del helicóptero giran grandes palas.",
+     "El helicóptero vuela gracias a rotores en lugar de alas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "helicóptero",
+     "helicópteros"
+    ],
+    "indizi": [
+     "Pode transportar pessoas e cargas.",
+     "Aparece muito em resgates na montanha e no mar.",
+     "Pode ficar imóvel no ar e decolar na vertical.",
+     "Tem grandes pás giratórias acima da cabine.",
+     "Aeronave sustentada e movida por rotores."
+    ],
+    "spiegazioni": [
+     "O helicóptero leva passageiros, feridos ou cargas pesadas.",
+     "O helicóptero é indispensável nos resgates na montanha e no mar.",
+     "O helicóptero pode ficar parado no ar e decolar sem pista.",
+     "Acima da cabine do helicóptero giram grandes pás.",
+     "O helicóptero voa graças a rotores em vez de asas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "hélicoptère",
+     "hélicoptères",
+     "hélico"
+    ],
+    "indizi": [
+     "Cela peut transporter des personnes et des marchandises.",
+     "On en voit souvent lors des secours en montagne et en mer.",
+     "Cela peut rester immobile en l'air et décoller à la verticale.",
+     "De grandes pales tournent au-dessus de la cabine.",
+     "Aéronef porté et propulsé par des rotors."
+    ],
+    "spiegazioni": [
+     "L'hélicoptère transporte passagers, blessés ou lourdes charges.",
+     "L'hélicoptère est indispensable aux secours en montagne et en mer.",
+     "L'hélicoptère peut rester immobile en l'air et décoller sans piste.",
+     "De grandes pales tournent au-dessus de la cabine de l'hélicoptère.",
+     "L'hélicoptère vole grâce à des rotors au lieu d'ailes."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Hubschrauber",
+     "Helikopter"
+    ],
+    "indizi": [
+     "Damit kann man Menschen und Güter befördern.",
+     "Man sieht so etwas oft bei Rettungen in den Bergen und auf See.",
+     "Es kann in der Luft stillstehen und senkrecht starten.",
+     "Über der Kabine drehen sich große Rotorblätter.",
+     "Ein Luftfahrzeug, das von Rotoren getragen und bewegt wird."
+    ],
+    "spiegazioni": [
+     "Der Hubschrauber transportiert Passagiere, Verletzte oder schwere Lasten.",
+     "Der Hubschrauber ist bei Rettungen in Bergen und auf See unverzichtbar.",
+     "Der Hubschrauber kann in der Luft stehen und ohne Piste starten.",
+     "Über der Kabine des Hubschraubers drehen sich große Rotorblätter.",
+     "Der Hubschrauber fliegt mit Rotoren statt mit Flügeln."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Mezzo di trasporto conosciuto in tutti i paesi delle sei lingue."
+ }
 ]

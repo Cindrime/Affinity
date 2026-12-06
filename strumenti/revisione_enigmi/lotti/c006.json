@@ -1,47 +1,665 @@
 [
- {"id":"gen-21548bbda9d80674bda6","parola":"aeroporto","esito":"corretto","difficolta":"easy",
-  "motivo":"L'ultimo indizio diceva «aeromobili», della stessa radice della risposta; i terminal al primo indizio restringevano troppo presto. In tedesco evitati «Flug» e «Hafen» (Flughafen).",
-  "lingue":{
-  "it":{"accettate":["aeroporto","aeroporti"],"indizi":["Ha controlli di sicurezza.","Ci si va con le valigie.","Gestisce partenze e arrivi da diversi terminal.","Possiede piste per il decollo e l'atterraggio.","Infrastruttura dove decollano e atterrano i voli di linea."]},
-  "en":{"accettate":["airport","airports"],"indizi":["It has security checks.","People go there with suitcases.","It manages departures and arrivals from several terminals.","It has runways for take-off and landing.","A facility where scheduled flights take off and land."]},
-  "es":{"accettate":["aeropuerto","aeropuertos"],"indizi":["Tiene controles de seguridad.","Se va allí con maletas.","Gestiona salidas y llegadas desde varias terminales.","Tiene pistas para el despegue y el aterrizaje.","Instalación donde despegan y aterrizan los vuelos regulares."]},
-  "pt":{"accettate":["aeroporto","aeroportos"],"indizi":["Tem controles de segurança.","As pessoas vão até lá com malas.","Administra partidas e chegadas em vários terminais.","Tem pistas para decolagem e pouso.","Instalação onde decolam e pousam os voos regulares."]},
-  "fr":{"accettate":["aéroport","aéroports"],"indizi":["On y passe des contrôles de sécurité.","On y va avec des valises.","Cela gère les départs et les arrivées de plusieurs terminaux.","Des pistes y servent au décollage et à l'atterrissage.","Installation où décollent et atterrissent les vols réguliers."]},
-  "de":{"accettate":["Flughafen","Flughäfen","Airport"],"indizi":["Es gibt dort Sicherheitskontrollen.","Man fährt mit Koffern dorthin.","Mehrere Terminals regeln Ankünfte und Abreisen.","Es hat Bahnen für Start und Landung.","Ein Ort, an dem Passagiermaschinen starten und landen."]}}},
- {"id":"gen-21abfdcfb553b1460128","parola":"telefono","esito":"corretto","difficolta":"easy",
-  "motivo":"Squillare da solo al primo indizio e la cornetta col filo al secondo lasciavano già pochissime risposte. Nuovi primi indizi più ampi.",
-  "lingue":{
-  "it":{"accettate":["telefono","telefoni","cellulare","telefonino"],"indizi":["Mi trovi in quasi tutte le case e le tasche.","Mi porti spesso con te quando esci.","Posso squillare senza che nessuno mi tocchi.","Un tempo avevo una cornetta e un filo.","Sono il dispositivo con cui chiami una persona lontana."]},
-  "en":{"accettate":["telephone","phone","mobile","cellphone","smartphone"],"indizi":["You find me in almost every home and pocket.","You often take me with you when you go out.","I can ring without anyone touching me.","I used to have a receiver and a cord.","I am the device you use to call someone far away."]},
-  "es":{"accettate":["teléfono","móvil","celular"],"indizi":["Me encuentras en casi todas las casas y bolsillos.","Sueles llevarme contigo cuando sales.","Puedo sonar sin que nadie me toque.","Antes tenía un auricular y un cable.","Soy el aparato con el que llamas a alguien que está lejos."]},
-  "pt":{"accettate":["telefone","celular"],"indizi":["Estou em quase todas as casas e bolsos.","Você costuma me levar quando sai.","Posso tocar sem que ninguém me toque.","Antigamente eu tinha um fone e um fio.","Sou o aparelho com que você liga para alguém distante."]},
-  "fr":{"accettate":["téléphone","portable","smartphone"],"indizi":["On me trouve dans presque toutes les maisons et les poches.","Tu m'emportes souvent quand tu sors.","Je peux sonner sans que personne me touche.","Autrefois, j'avais un combiné et un fil.","Je suis l'appareil qui sert à appeler quelqu'un de loin."]},
-  "de":{"accettate":["Telefon","Handy","Smartphone"],"indizi":["Man findet mich in fast jedem Haus und jeder Tasche.","Du nimmst mich oft mit, wenn du hinausgehst.","Ich kann klingeln, ohne dass mich jemand berührt.","Früher hatte ich einen Hörer und ein Kabel.","Ich bin das Gerät, mit dem du jemanden in der Ferne anrufst."]}}},
- {"id":"gen-231dede6d33d8037e6f0","parola":"farina","esito":"corretto","difficolta":"easy",
-  "motivo":"Gli indizi 4 e 5 dicevano la stessa cosa (macinare i cereali); «mescolata» al femminile tradiva il genere.",
-  "lingue":{
-  "it":{"accettate":["farina","farine"],"indizi":["Si trova in quasi ogni dispensa.","Si usa per addensare salse e creme.","Con l'acqua forma impasti.","Ne esistono tipi bianchi e tipi integrali.","Polvere ottenuta macinando cereali o altri vegetali."]},
-  "en":{"accettate":["flour"],"indizi":["It is found in almost every pantry.","It is used to thicken sauces and creams.","Mixed with water, it forms a dough.","There are white and wholemeal types.","A powder made by grinding cereals or other plants."]},
-  "es":{"accettate":["harina","harinas"],"indizi":["Está en casi todas las despensas.","Se usa para espesar salsas y cremas.","Con agua forma masas.","Hay tipos blancos e integrales.","Polvo obtenido moliendo cereales u otros vegetales."]},
-  "pt":{"accettate":["farinha","farinhas"],"indizi":["Está em quase toda despensa.","Serve para engrossar molhos e cremes.","Com água forma massas.","Existem tipos brancos e integrais.","Pó obtido moendo cereais ou outros vegetais."]},
-  "fr":{"accettate":["farine","farines"],"indizi":["On en trouve dans presque tous les placards de cuisine.","Cela sert à épaissir les sauces et les crèmes.","Avec de l'eau, cela forme une pâte.","Il en existe des types blancs et des types complets.","Poudre obtenue en moulant des céréales ou d'autres végétaux."]},
-  "de":{"accettate":["Mehl"],"indizi":["Man findet es in fast jeder Speisekammer.","Damit bindet man Soßen und Cremes.","Mit Wasser ergibt es einen Teig.","Es gibt helle Sorten und Vollkornsorten.","Ein Pulver aus gemahlenem Getreide oder anderen Pflanzen."]}}},
- {"id":"gen-26992d46e70221b2017c","parola":"penisola","esito":"corretto","difficolta":"normal",
-  "motivo":"L'Italia al terzo indizio faceva arrivare subito alla risposta: spostata al quarto (con la Spagna). «Unita» al femminile tradiva il genere. In tedesco evitata «Insel» (Halbinsel).",
-  "lingue":{
-  "it":{"accettate":["penisola","penisole"],"indizi":["Può avere una forma allungata.","Ha coste su più lati.","Un lato tocca ancora la terraferma.","L'Italia e la Spagna ne sono esempi.","Terra circondata dal mare su gran parte del contorno ma unita al continente."]},
-  "en":{"accettate":["peninsula","peninsulas"],"indizi":["It can have a long, narrow shape.","It has coasts on several sides.","One side still touches the mainland.","Italy and Spain are examples of it.","Land surrounded by sea along most of its outline but joined to the mainland."]},
-  "es":{"accettate":["península","penínsulas"],"indizi":["Puede tener forma alargada.","Tiene costas en varios lados.","Un lado sigue tocando tierra firme.","Italia y España son ejemplos.","Tierra rodeada por el mar en casi todo su contorno pero unida al continente."]},
-  "pt":{"accettate":["península","penínsulas"],"indizi":["Pode ter forma alongada.","Tem costas em vários lados.","Um lado ainda toca o continente.","A Itália e a Espanha são exemplos.","Terra cercada pelo mar em quase todo o contorno, mas ligada ao continente."]},
-  "fr":{"accettate":["péninsule","presqu'île"],"indizi":["Cela peut avoir une forme allongée.","Les côtes se trouvent sur plusieurs côtés.","Un côté touche encore la terre ferme.","L'Italie et l'Espagne en sont des exemples.","Terre entourée par la mer sur presque tout son contour, mais reliée au continent."]},
-  "de":{"accettate":["Halbinsel","Halbinseln"],"indizi":["Es kann eine lange, schmale Form haben.","Es hat Küsten auf mehreren Seiten.","Eine Seite berührt noch das Festland.","Italien und Spanien sind Beispiele dafür.","Land, das fast ringsum vom Meer umgeben, aber mit dem Festland verbunden ist."]}}},
- {"id":"gen-279731de7b2dff4594ef","parola":"risotto","esito":"corretto","difficolta":"normal",
-  "motivo":"L'ultimo indizio diceva «riso», la radice della risposta. Zafferano al secondo e «mantecare» al terzo erano troppo rivelatori così presto.",
-  "lingue":{
-  "it":{"accettate":["risotto","risotti"],"indizi":["È tipico della cucina italiana.","Si serve come primo piatto.","Si prepara aggiungendo brodo poco per volta e mescolando.","Alla fine si manteca; può essere allo zafferano.","Piatto di chicchi di cereale cotti nel brodo fino a diventare cremosi."]},
-  "en":{"accettate":["risotto","risottos"],"indizi":["It is typical of Italian cooking.","It is served as a first course.","It is made by adding broth a little at a time and stirring.","At the end butter and cheese are stirred in; it can be made with saffron.","A dish of cereal grains cooked in broth until creamy."]},
-  "es":{"accettate":["risotto","rissotto"],"indizi":["Es típico de la cocina italiana.","Se sirve como primer plato.","Se prepara añadiendo caldo poco a poco y removiendo.","Al final se manteca; puede llevar azafrán.","Plato de granos de cereal cocidos en caldo hasta quedar cremosos."]},
-  "pt":{"accettate":["risoto","risotos","risotto"],"indizi":["É típico da cozinha italiana.","Costuma abrir a refeição como primeiro prato.","Prepara-se acrescentando caldo aos poucos e mexendo.","No fim recebe manteiga e queijo; pode levar açafrão.","Prato de grãos de cereal cozidos no caldo até ficarem cremosos."]},
-  "fr":{"accettate":["risotto","risottos"],"indizi":["C'est typique de la cuisine italienne.","On le sert comme premier plat.","On le prépare en ajoutant le bouillon peu à peu et en remuant.","À la fin, on ajoute beurre et fromage ; cela peut être au safran.","Plat de grains de céréale cuits dans le bouillon jusqu'à devenir crémeux."]},
-  "de":{"accettate":["Risotto","Risottos"],"indizi":["Es ist typisch für die italienische Küche.","Man serviert es als ersten Gang.","Man gibt nach und nach Brühe dazu und rührt dabei.","Zum Schluss kommen Butter und Käse hinein; es gibt es auch mit Safran.","Ein Gericht aus Getreidekörnern, die in Brühe cremig gegart werden."]}}}
+ {
+  "id": "gen-21548bbda9d80674bda6",
+  "parola": "aeroporto",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "L'ultimo indizio diceva «aeromobili», della stessa radice della risposta; i terminal al primo indizio restringevano troppo presto. In tedesco evitati «Flug» e «Hafen» (Flughafen).",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "aeroporto",
+     "aeroporti"
+    ],
+    "indizi": [
+     "Ha controlli di sicurezza.",
+     "Ci si va con le valigie.",
+     "Gestisce partenze e arrivi da diversi terminal.",
+     "Possiede piste per il decollo e l'atterraggio.",
+     "Infrastruttura dove decollano e atterrano i voli di linea."
+    ],
+    "spiegazioni": [
+     "In aeroporto si passa ai controlli di sicurezza prima di partire.",
+     "All'aeroporto si arriva con valigie e passaporto.",
+     "Un aeroporto ha terminal per le partenze e gli arrivi.",
+     "Le piste dell'aeroporto servono per decollare e atterrare.",
+     "L'aeroporto è il luogo da cui partono e arrivano gli aerei."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "airport",
+     "airports"
+    ],
+    "indizi": [
+     "It has security checks.",
+     "People go there with suitcases.",
+     "It manages departures and arrivals from several terminals.",
+     "It has runways for take-off and landing.",
+     "A facility where scheduled flights take off and land."
+    ],
+    "spiegazioni": [
+     "At the airport you go through security before leaving.",
+     "People arrive at the airport with suitcases and passports.",
+     "An airport has terminals for departures and arrivals.",
+     "An airport's runways are for taking off and landing.",
+     "The airport is where planes leave and arrive."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "aeropuerto",
+     "aeropuertos"
+    ],
+    "indizi": [
+     "Tiene controles de seguridad.",
+     "Se va allí con maletas.",
+     "Gestiona salidas y llegadas desde varias terminales.",
+     "Tiene pistas para el despegue y el aterrizaje.",
+     "Instalación donde despegan y aterrizan los vuelos regulares."
+    ],
+    "spiegazioni": [
+     "En el aeropuerto se pasa el control de seguridad antes de salir.",
+     "Al aeropuerto se llega con maletas y pasaporte.",
+     "Un aeropuerto tiene terminales de salidas y llegadas.",
+     "Las pistas del aeropuerto sirven para despegar y aterrizar.",
+     "El aeropuerto es el lugar del que salen y llegan los aviones."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "aeroporto",
+     "aeroportos"
+    ],
+    "indizi": [
+     "Tem controles de segurança.",
+     "As pessoas vão até lá com malas.",
+     "Administra partidas e chegadas em vários terminais.",
+     "Tem pistas para decolagem e pouso.",
+     "Instalação onde decolam e pousam os voos regulares."
+    ],
+    "spiegazioni": [
+     "No aeroporto se passa pela segurança antes de embarcar.",
+     "Chega-se ao aeroporto com malas e passaporte.",
+     "Um aeroporto tem terminais de partidas e chegadas.",
+     "As pistas do aeroporto servem para decolar e pousar.",
+     "O aeroporto é o lugar de onde partem e chegam os aviões."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "aéroport",
+     "aéroports"
+    ],
+    "indizi": [
+     "On y passe des contrôles de sécurité.",
+     "On y va avec des valises.",
+     "Cela gère les départs et les arrivées de plusieurs terminaux.",
+     "Des pistes y servent au décollage et à l'atterrissage.",
+     "Installation où décollent et atterrissent les vols réguliers."
+    ],
+    "spiegazioni": [
+     "À l'aéroport on passe les contrôles de sécurité avant de partir.",
+     "On arrive à l'aéroport avec valises et passeport.",
+     "Un aéroport a des terminaux pour les départs et les arrivées.",
+     "Les pistes de l'aéroport servent à décoller et atterrir.",
+     "L'aéroport est le lieu d'où partent et où arrivent les avions."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Flughafen",
+     "Flughäfen",
+     "Airport"
+    ],
+    "indizi": [
+     "Es gibt dort Sicherheitskontrollen.",
+     "Man fährt mit Koffern dorthin.",
+     "Mehrere Terminals regeln Ankünfte und Abreisen.",
+     "Es hat Bahnen für Start und Landung.",
+     "Ein Ort, an dem Passagiermaschinen starten und landen."
+    ],
+    "spiegazioni": [
+     "Am Flughafen geht man vor dem Abflug durch die Sicherheitskontrolle.",
+     "Zum Flughafen kommt man mit Koffer und Pass.",
+     "Ein Flughafen hat Terminals für Abflug und Ankunft.",
+     "Die Pisten des Flughafens dienen zum Starten und Landen.",
+     "Der Flughafen ist der Ort, an dem Flugzeuge starten und landen."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Luogo conosciuto in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-21abfdcfb553b1460128",
+  "parola": "telefono",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Squillare da solo al primo indizio e la cornetta col filo al secondo lasciavano già pochissime risposte. Nuovi primi indizi più ampi.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "telefono",
+     "telefoni",
+     "cellulare",
+     "telefonino"
+    ],
+    "indizi": [
+     "Mi trovi in quasi tutte le case e le tasche.",
+     "Mi porti spesso con te quando esci.",
+     "Posso squillare senza che nessuno mi tocchi.",
+     "Un tempo avevo una cornetta e un filo.",
+     "Sono il dispositivo con cui chiami una persona lontana."
+    ],
+    "spiegazioni": [
+     "Quasi tutti hanno un telefono in casa o in tasca.",
+     "Il telefono cellulare si porta sempre con sé.",
+     "Il telefono squilla quando qualcuno ci chiama.",
+     "I vecchi telefoni fissi avevano una cornetta collegata da un filo.",
+     "Il telefono serve a parlare con chi è lontano."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "telephone",
+     "phone",
+     "mobile",
+     "cellphone",
+     "smartphone"
+    ],
+    "indizi": [
+     "You find me in almost every home and pocket.",
+     "You often take me with you when you go out.",
+     "I can ring without anyone touching me.",
+     "I used to have a receiver and a cord.",
+     "I am the device you use to call someone far away."
+    ],
+    "spiegazioni": [
+     "Almost everyone has a telephone at home or in their pocket.",
+     "A mobile phone is always carried around.",
+     "The telephone rings when someone calls us.",
+     "Old landline phones had a receiver attached by a cord.",
+     "The telephone lets us talk to people far away."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "teléfono",
+     "móvil",
+     "celular"
+    ],
+    "indizi": [
+     "Me encuentras en casi todas las casas y bolsillos.",
+     "Sueles llevarme contigo cuando sales.",
+     "Puedo sonar sin que nadie me toque.",
+     "Antes tenía un auricular y un cable.",
+     "Soy el aparato con el que llamas a alguien que está lejos."
+    ],
+    "spiegazioni": [
+     "Casi todos tienen un teléfono en casa o en el bolsillo.",
+     "El teléfono móvil se lleva siempre encima.",
+     "El teléfono suena cuando alguien nos llama.",
+     "Los viejos teléfonos fijos tenían un auricular unido por un cable.",
+     "El teléfono sirve para hablar con quien está lejos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "telefone",
+     "celular"
+    ],
+    "indizi": [
+     "Estou em quase todas as casas e bolsos.",
+     "Você costuma me levar quando sai.",
+     "Posso tocar sem que ninguém me toque.",
+     "Antigamente eu tinha um fone e um fio.",
+     "Sou o aparelho com que você liga para alguém distante."
+    ],
+    "spiegazioni": [
+     "Quase todo mundo tem um telefone em casa ou no bolso.",
+     "O telefone celular vai sempre com a gente.",
+     "O telefone toca quando alguém liga para nós.",
+     "Os velhos telefones fixos tinham um fone ligado por um fio.",
+     "O telefone serve para falar com quem está longe."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "téléphone",
+     "portable",
+     "smartphone"
+    ],
+    "indizi": [
+     "On me trouve dans presque toutes les maisons et les poches.",
+     "Tu m'emportes souvent quand tu sors.",
+     "Je peux sonner sans que personne me touche.",
+     "Autrefois, j'avais un combiné et un fil.",
+     "Je suis l'appareil qui sert à appeler quelqu'un de loin."
+    ],
+    "spiegazioni": [
+     "Presque tout le monde a un téléphone à la maison ou dans la poche.",
+     "Le téléphone portable nous suit partout.",
+     "Le téléphone sonne quand quelqu'un nous appelle.",
+     "Les vieux téléphones fixes avaient un combiné relié par un fil.",
+     "Le téléphone sert à parler avec quelqu'un qui est loin."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Telefon",
+     "Handy",
+     "Smartphone"
+    ],
+    "indizi": [
+     "Man findet mich in fast jedem Haus und jeder Tasche.",
+     "Du nimmst mich oft mit, wenn du hinausgehst.",
+     "Ich kann klingeln, ohne dass mich jemand berührt.",
+     "Früher hatte ich einen Hörer und ein Kabel.",
+     "Ich bin das Gerät, mit dem du jemanden in der Ferne anrufst."
+    ],
+    "spiegazioni": [
+     "Fast jeder hat ein Telefon zu Hause oder in der Tasche.",
+     "Das Handy trägt man immer bei sich.",
+     "Das Telefon klingelt, wenn uns jemand anruft.",
+     "Alte Festnetztelefone hatten einen Hörer an einer Schnur.",
+     "Mit dem Telefon spricht man mit Menschen in der Ferne."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-231dede6d33d8037e6f0",
+  "parola": "farina",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi 4 e 5 dicevano la stessa cosa (macinare i cereali); «mescolata» al femminile tradiva il genere.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "farina",
+     "farine"
+    ],
+    "indizi": [
+     "Si trova in quasi ogni dispensa.",
+     "Si usa per addensare salse e creme.",
+     "Con l'acqua forma impasti.",
+     "Ne esistono tipi bianchi e tipi integrali.",
+     "Polvere ottenuta macinando cereali o altri vegetali."
+    ],
+    "spiegazioni": [
+     "La farina è nella dispensa di quasi ogni cucina.",
+     "Un cucchiaio di farina rende più dense salse e besciamella.",
+     "Farina e acqua formano l'impasto di pane, pasta e pizza.",
+     "C'è farina bianca raffinata e farina integrale più scura.",
+     "La farina è una polvere ottenuta macinando grano o altri cereali."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "flour"
+    ],
+    "indizi": [
+     "It is found in almost every pantry.",
+     "It is used to thicken sauces and creams.",
+     "Mixed with water, it forms a dough.",
+     "There are white and wholemeal types.",
+     "A powder made by grinding cereals or other plants."
+    ],
+    "spiegazioni": [
+     "Flour is in the pantry of almost every kitchen.",
+     "A spoonful of flour thickens sauces and gravies.",
+     "Flour and water make the dough for bread, pasta and pizza.",
+     "There is refined white flour and darker wholemeal flour.",
+     "Flour is a powder made by grinding wheat or other grains."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "harina",
+     "harinas"
+    ],
+    "indizi": [
+     "Está en casi todas las despensas.",
+     "Se usa para espesar salsas y cremas.",
+     "Con agua forma masas.",
+     "Hay tipos blancos e integrales.",
+     "Polvo obtenido moliendo cereales u otros vegetales."
+    ],
+    "spiegazioni": [
+     "La harina está en la despensa de casi todas las cocinas.",
+     "Una cucharada de harina espesa salsas y bechamel.",
+     "Harina y agua forman la masa del pan, la pasta y la pizza.",
+     "Hay harina blanca refinada y harina integral más oscura.",
+     "La harina es un polvo que se obtiene moliendo trigo u otros cereales."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "farinha",
+     "farinhas"
+    ],
+    "indizi": [
+     "Está em quase toda despensa.",
+     "Serve para engrossar molhos e cremes.",
+     "Com água forma massas.",
+     "Existem tipos brancos e integrais.",
+     "Pó obtido moendo cereais ou outros vegetais."
+    ],
+    "spiegazioni": [
+     "A farinha está na despensa de quase toda cozinha.",
+     "Uma colher de farinha engrossa molhos e bechamel.",
+     "Farinha e água formam a massa do pão, do macarrão e da pizza.",
+     "Há farinha branca refinada e farinha integral mais escura.",
+     "A farinha é um pó obtido moendo trigo ou outros cereais."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "farine",
+     "farines"
+    ],
+    "indizi": [
+     "On en trouve dans presque tous les placards de cuisine.",
+     "Cela sert à épaissir les sauces et les crèmes.",
+     "Avec de l'eau, cela forme une pâte.",
+     "Il en existe des types blancs et des types complets.",
+     "Poudre obtenue en moulant des céréales ou d'autres végétaux."
+    ],
+    "spiegazioni": [
+     "La farine est dans le placard de presque toutes les cuisines.",
+     "Une cuillère de farine épaissit sauces et béchamel.",
+     "Farine et eau forment la pâte du pain, des pâtes et de la pizza.",
+     "Il y a la farine blanche raffinée et la farine complète plus foncée.",
+     "La farine est une poudre obtenue en moulant du blé ou d'autres céréales."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Mehl"
+    ],
+    "indizi": [
+     "Man findet es in fast jeder Speisekammer.",
+     "Damit bindet man Soßen und Cremes.",
+     "Mit Wasser ergibt es einen Teig.",
+     "Es gibt helle Sorten und Vollkornsorten.",
+     "Ein Pulver aus gemahlenem Getreide oder anderen Pflanzen."
+    ],
+    "spiegazioni": [
+     "Mehl steht in fast jeder Küche im Vorratsschrank.",
+     "Ein Löffel Mehl bindet Soßen und weiße Soße.",
+     "Mehl und Wasser ergeben den Teig für Brot, Nudeln und Pizza.",
+     "Es gibt helles Weißmehl und dunkleres Vollkornmehl.",
+     "Mehl ist ein Pulver aus gemahlenem Weizen oder anderem Getreide."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Alimento comune in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-26992d46e70221b2017c",
+  "parola": "penisola",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "L'Italia al terzo indizio faceva arrivare subito alla risposta: spostata al quarto (con la Spagna). «Unita» al femminile tradiva il genere. In tedesco evitata «Insel» (Halbinsel).",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "penisola",
+     "penisole"
+    ],
+    "indizi": [
+     "Può avere una forma allungata.",
+     "Ha coste su più lati.",
+     "Un lato tocca ancora la terraferma.",
+     "L'Italia e la Spagna ne sono esempi.",
+     "Terra circondata dal mare su gran parte del contorno ma unita al continente."
+    ],
+    "spiegazioni": [
+     "Molte penisole hanno una forma lunga e stretta.",
+     "Una penisola è bagnata dal mare su più lati.",
+     "Da un lato la penisola resta attaccata alla terraferma.",
+     "L'Italia e la Spagna sono grandi penisole.",
+     "La penisola è una terra quasi circondata dall'acqua ma unita al continente."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "peninsula",
+     "peninsulas"
+    ],
+    "indizi": [
+     "It can have a long, narrow shape.",
+     "It has coasts on several sides.",
+     "One side still touches the mainland.",
+     "Italy and Spain are examples of it.",
+     "Land surrounded by sea along most of its outline but joined to the mainland."
+    ],
+    "spiegazioni": [
+     "Many peninsulas have a long, narrow shape.",
+     "A peninsula is washed by the sea on several sides.",
+     "On one side a peninsula stays attached to the mainland.",
+     "Italy and Spain are large peninsulas.",
+     "A peninsula is land almost surrounded by water but joined to the mainland."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "península",
+     "penínsulas"
+    ],
+    "indizi": [
+     "Puede tener forma alargada.",
+     "Tiene costas en varios lados.",
+     "Un lado sigue tocando tierra firme.",
+     "Italia y España son ejemplos.",
+     "Tierra rodeada por el mar en casi todo su contorno pero unida al continente."
+    ],
+    "spiegazioni": [
+     "Muchas penínsulas tienen forma larga y estrecha.",
+     "Una península está bañada por el mar por varios lados.",
+     "Por un lado la península sigue unida a tierra firme.",
+     "Italia y España son grandes penínsulas.",
+     "La península es una tierra casi rodeada de agua pero unida al continente."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "península",
+     "penínsulas"
+    ],
+    "indizi": [
+     "Pode ter forma alongada.",
+     "Tem costas em vários lados.",
+     "Um lado ainda toca o continente.",
+     "A Itália e a Espanha são exemplos.",
+     "Terra cercada pelo mar em quase todo o contorno, mas ligada ao continente."
+    ],
+    "spiegazioni": [
+     "Muitas penínsulas têm forma longa e estreita.",
+     "Uma península é banhada pelo mar em vários lados.",
+     "De um lado a península continua ligada ao continente.",
+     "A Itália e a Espanha são grandes penínsulas.",
+     "A península é uma terra quase cercada de água, mas ligada ao continente."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "péninsule",
+     "presqu'île"
+    ],
+    "indizi": [
+     "Cela peut avoir une forme allongée.",
+     "Les côtes se trouvent sur plusieurs côtés.",
+     "Un côté touche encore la terre ferme.",
+     "L'Italie et l'Espagne en sont des exemples.",
+     "Terre entourée par la mer sur presque tout son contour, mais reliée au continent."
+    ],
+    "spiegazioni": [
+     "Beaucoup de péninsules ont une forme longue et étroite.",
+     "Une péninsule est baignée par la mer sur plusieurs côtés.",
+     "D'un côté la péninsule reste attachée à la terre ferme.",
+     "L'Italie et l'Espagne sont de grandes péninsules.",
+     "La péninsule est une terre presque entourée d'eau mais reliée au continent."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Halbinsel",
+     "Halbinseln"
+    ],
+    "indizi": [
+     "Es kann eine lange, schmale Form haben.",
+     "Es hat Küsten auf mehreren Seiten.",
+     "Eine Seite berührt noch das Festland.",
+     "Italien und Spanien sind Beispiele dafür.",
+     "Land, das fast ringsum vom Meer umgeben, aber mit dem Festland verbunden ist."
+    ],
+    "spiegazioni": [
+     "Viele Halbinseln sind lang und schmal.",
+     "Eine Halbinsel ist auf mehreren Seiten vom Meer umgeben.",
+     "Auf einer Seite hängt die Halbinsel am Festland.",
+     "Italien und Spanien sind große Halbinseln.",
+     "Eine Halbinsel ist Land, fast ganz von Wasser umgeben, aber mit dem Festland verbunden."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Concetto geografico universale in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-279731de7b2dff4594ef",
+  "parola": "risotto",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "L'ultimo indizio diceva «riso», la radice della risposta. Zafferano al secondo e «mantecare» al terzo erano troppo rivelatori così presto.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "risotto",
+     "risotti"
+    ],
+    "indizi": [
+     "È tipico della cucina italiana.",
+     "Si serve come primo piatto.",
+     "Si prepara aggiungendo brodo poco per volta e mescolando.",
+     "Alla fine si manteca; può essere allo zafferano.",
+     "Piatto di chicchi di cereale cotti nel brodo fino a diventare cremosi."
+    ],
+    "spiegazioni": [
+     "Il risotto è uno dei piatti più tipici del Nord Italia.",
+     "Il risotto si serve come primo, prima della carne o del pesce.",
+     "Per il risotto si aggiunge brodo caldo un mestolo alla volta.",
+     "Alla fine il risotto si manteca con burro e parmigiano.",
+     "Il risotto è riso cotto nel brodo fino a diventare cremoso."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "risotto",
+     "risottos"
+    ],
+    "indizi": [
+     "It is typical of Italian cooking.",
+     "It is served as a first course.",
+     "It is made by adding broth a little at a time and stirring.",
+     "At the end butter and cheese are stirred in; it can be made with saffron.",
+     "A dish of cereal grains cooked in broth until creamy."
+    ],
+    "spiegazioni": [
+     "Risotto is one of the most typical dishes of northern Italy.",
+     "Risotto is served as a first course, before meat or fish.",
+     "For risotto, hot broth is added one ladle at a time.",
+     "At the end risotto is stirred with butter and parmesan.",
+     "Risotto is rice cooked in broth until creamy."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "risotto",
+     "rissotto"
+    ],
+    "indizi": [
+     "Es típico de la cocina italiana.",
+     "Se sirve como primer plato.",
+     "Se prepara añadiendo caldo poco a poco y removiendo.",
+     "Al final se manteca; puede llevar azafrán.",
+     "Plato de granos de cereal cocidos en caldo hasta quedar cremosos."
+    ],
+    "spiegazioni": [
+     "El risotto es uno de los platos más típicos del norte de Italia.",
+     "El risotto se sirve de primero, antes de la carne o el pescado.",
+     "Para el risotto se añade caldo caliente cucharón a cucharón.",
+     "Al final el risotto se liga con mantequilla y parmesano.",
+     "El risotto es arroz cocido en caldo hasta quedar cremoso."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "risoto",
+     "risotos",
+     "risotto"
+    ],
+    "indizi": [
+     "É típico da cozinha italiana.",
+     "Costuma abrir a refeição como primeiro prato.",
+     "Prepara-se acrescentando caldo aos poucos e mexendo.",
+     "No fim recebe manteiga e queijo; pode levar açafrão.",
+     "Prato de grãos de cereal cozidos no caldo até ficarem cremosos."
+    ],
+    "spiegazioni": [
+     "O risoto é um dos pratos mais típicos do norte da Itália.",
+     "O risoto se serve como entrada, antes da carne ou do peixe.",
+     "Para o risoto se junta caldo quente uma concha por vez.",
+     "No fim o risoto é finalizado com manteiga e parmesão.",
+     "O risoto é arroz cozido no caldo até ficar cremoso."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "risotto",
+     "risottos"
+    ],
+    "indizi": [
+     "C'est typique de la cuisine italienne.",
+     "On le sert comme premier plat.",
+     "On le prépare en ajoutant le bouillon peu à peu et en remuant.",
+     "À la fin, on ajoute beurre et fromage ; cela peut être au safran.",
+     "Plat de grains de céréale cuits dans le bouillon jusqu'à devenir crémeux."
+    ],
+    "spiegazioni": [
+     "Le risotto est l'un des plats les plus typiques du nord de l'Italie.",
+     "Le risotto se sert en entrée, avant la viande ou le poisson.",
+     "Pour le risotto on ajoute le bouillon chaud louche par louche.",
+     "À la fin on lie le risotto avec du beurre et du parmesan.",
+     "Le risotto est du riz cuit dans le bouillon jusqu'à devenir crémeux."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Risotto",
+     "Risottos"
+    ],
+    "indizi": [
+     "Es ist typisch für die italienische Küche.",
+     "Man serviert es als ersten Gang.",
+     "Man gibt nach und nach Brühe dazu und rührt dabei.",
+     "Zum Schluss kommen Butter und Käse hinein; es gibt es auch mit Safran.",
+     "Ein Gericht aus Getreidekörnern, die in Brühe cremig gegart werden."
+    ],
+    "spiegazioni": [
+     "Risotto ist eines der typischsten Gerichte Norditaliens.",
+     "Risotto serviert man als ersten Gang vor Fleisch oder Fisch.",
+     "Beim Risotto gießt man heiße Brühe kellenweise an.",
+     "Zum Schluss rührt man Butter und Parmesan in das Risotto.",
+     "Risotto ist Reis, in Brühe gekocht, bis er cremig ist."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Piatto italiano conosciuto con lo stesso nome nei paesi delle sei lingue."
+ }
 ]

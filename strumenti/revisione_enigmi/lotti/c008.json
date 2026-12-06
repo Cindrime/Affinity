@@ -1,47 +1,656 @@
 [
- {"id":"gen-3192f9a0f13176755649","parola":"paura","esito":"corretto","difficolta":"normal",
-  "motivo":"L'ordine era rovesciato: il primo indizio era più preciso del terzo (battito accelerato). «Sono legata» al femminile tradiva il genere.",
-  "lingue":{
-  "it":{"accettate":["paura","paure","timore"],"indizi":["Posso accelerare il battito del cuore.","Posso prepararti a reagire prima che tu abbia ragionato.","A volte mi attiva un pericolo soltanto immaginato.","Ti spingo a fuggire o a difenderti.","Sono l'emozione che nasce quando percepisci una minaccia."]},
-  "en":{"accettate":["fear","fright"],"indizi":["I can speed up your heartbeat.","I can make you react before you have thought.","Sometimes a merely imagined danger triggers me.","I push you to run away or defend yourself.","I am the emotion that arises when you sense a threat."]},
-  "es":{"accettate":["miedo","temor"],"indizi":["Puedo acelerar el latido del corazón.","Puedo hacerte reaccionar antes de que lo hayas pensado.","A veces me despierta un peligro solo imaginado.","Te empujo a huir o a defenderte.","Soy la emoción que nace cuando percibes una amenaza."]},
-  "pt":{"accettate":["medo","temor"],"indizi":["Posso acelerar as batidas do coração.","Posso fazer você reagir antes de pensar.","Às vezes um perigo apenas imaginado me desperta.","Levo você a fugir ou a se defender.","Sou a emoção que surge quando você percebe uma ameaça."]},
-  "fr":{"accettate":["peur","crainte"],"indizi":["Je peux accélérer les battements du cœur.","Je peux te faire réagir avant même que tu aies réfléchi.","Parfois, un danger seulement imaginé me déclenche.","Je te pousse à fuir ou à te défendre.","Je suis l'émotion qui naît quand tu perçois une menace."]},
-  "de":{"accettate":["Angst","Furcht"],"indizi":["Ich kann den Herzschlag beschleunigen.","Ich kann dich reagieren lassen, bevor du nachgedacht hast.","Manchmal löst mich eine nur eingebildete Gefahr aus.","Ich treibe dich zur Flucht oder zur Verteidigung.","Ich bin das Gefühl, das entsteht, wenn du eine Bedrohung wahrnimmst."]}}},
- {"id":"gen-319969cacb04e85614a2","parola":"cuffie","esito":"corretto","difficolta":"easy",
-  "motivo":"La riduzione del rumore al secondo indizio restringeva troppo presto, e gli indizi 4 e 5 dicevano quasi la stessa cosa. Nelle lingue: «écouter» (écouteurs), «hören» (Kopfhörer) e «ouvido» (fones de ouvido) sono radici della risposta, quindi le ho evitate.",
-  "lingue":{
-  "it":{"accettate":["cuffie","cuffia","auricolari"],"indizi":["Esistono modelli senza fili.","Si collegano al telefono o al computer.","Permettono di ascoltare senza disturbare gli altri.","Alcuni modelli riducono il rumore esterno; si indossano sulle orecchie.","Dispositivi audio che si indossano e riproducono suoni vicino alle orecchie."]},
-  "en":{"accettate":["headphones","headset"],"indizi":["There are wireless models.","They connect to a phone or computer.","They let you listen without disturbing others.","Some models block outside noise; they are worn on the ears.","Wearable audio devices that play sound close to your ears."]},
-  "es":{"accettate":["auriculares","auricular","cascos"],"indizi":["Hay modelos inalámbricos.","Se conectan al teléfono o al ordenador.","Permiten escuchar sin molestar a los demás.","Algunos modelos reducen el ruido exterior; se llevan en las orejas.","Aparatos de audio que se llevan puestos y reproducen sonido cerca de las orejas."]},
-  "pt":{"accettate":["fone","fones","headphone"],"indizi":["Há modelos sem fio.","Conectam-se ao celular ou ao computador.","Permitem escutar sem incomodar os outros.","Alguns modelos reduzem o barulho externo; ficam sobre as orelhas.","Aparelhos de áudio vestíveis que reproduzem som perto das orelhas."]},
-  "fr":{"accettate":["casque","écouteurs","écouteur"],"indizi":["Il existe des modèles sans fil.","Cela se branche au téléphone ou à l'ordinateur.","Cela permet d'entendre sans déranger les autres.","Certains modèles réduisent le bruit extérieur ; cela se porte sur les oreilles.","Appareils audio portés sur soi, qui diffusent le son près des oreilles."]},
-  "de":{"accettate":["Kopfhörer"],"indizi":["Es gibt kabellose Modelle.","Man verbindet sie mit Handy oder Computer.","Damit kann man Musik genießen, ohne andere zu stören.","Manche Modelle dämpfen Außenlärm; man trägt sie an den Ohren.","Tragbare Audiogeräte, die Klang direkt an die Ohren bringen."]}}},
- {"id":"gen-361ad48ecfbaa420118a","parola":"microfono","esito":"corretto","difficolta":"easy",
-  "motivo":"Il primo indizio («dinamico o a condensatore») era il più tecnico e il più rivelatore di tutti: spostato via, scala rifatta dal vago al preciso.",
-  "lingue":{
-  "it":{"accettate":["microfono","microfoni"],"indizi":["Si usa nelle registrazioni.","Sta spesso su un palco o in uno studio.","Capta le variazioni di pressione del suono.","Ci si parla davanti per far sentire la voce a tutta una sala.","Dispositivo che trasforma il suono in segnale elettrico."]},
-  "en":{"accettate":["microphone","mic"],"indizi":["It is used in recordings.","It is often on a stage or in a studio.","It picks up changes in sound pressure.","You speak into it so a whole room can hear your voice.","A device that turns sound into an electrical signal."]},
-  "es":{"accettate":["micrófono","micro"],"indizi":["Se usa en las grabaciones.","Suele estar en un escenario o en un estudio.","Capta las variaciones de presión del sonido.","Se habla delante para que toda una sala oiga la voz.","Dispositivo que convierte el sonido en una señal eléctrica."]},
-  "pt":{"accettate":["microfone","microfones"],"indizi":["Usa-se em gravações.","Costuma ficar num palco ou num estúdio.","Capta as variações de pressão do som.","Quem fala na frente consegue ser ouvido por uma sala inteira.","Dispositivo que transforma o som em sinal elétrico."]},
-  "fr":{"accettate":["micro","microphone"],"indizi":["Cela sert pour les enregistrements.","On en trouve sur scène ou en studio.","Cela capte les variations de pression du son.","On parle devant pour qu'une salle entière entende la voix.","Appareil qui transforme le son en signal électrique."]},
-  "de":{"accettate":["Mikrofon","Mikro"],"indizi":["Man verwendet es bei Aufnahmen.","Oft steht es auf einer Bühne oder in einem Studio.","Es erfasst Schwankungen des Schalldrucks.","Man spricht hinein, damit ein ganzer Saal die Stimme hört.","Ein Gerät, das Schall in ein elektrisches Signal umwandelt."]}}},
- {"id":"gen-368396d518a9a7978214","parola":"modem","esito":"corretto","difficolta":"normal",
-  "motivo":"L'indizio 4 («modula e demodula») contiene proprio i pezzi della parola. «Usato» e «integrato» al maschile tradivano il genere. L'idea del nome fatto da due operazioni resta, ma senza dirle.",
-  "lingue":{
-  "it":{"accettate":["modem"],"indizi":["Serve per le connessioni dati.","Spesso sta nello stesso apparecchio insieme ad altri.","Si trova in casa vicino alla presa del telefono o della fibra.","Il suo nome unisce le sillabe di operazioni opposte fatte sui segnali.","Dispositivo che trasforma i segnali per far viaggiare i dati su una linea."]},
-  "en":{"accettate":["modem"],"indizi":["It is used for data connections.","It often sits in the same box as other devices.","At home, it sits near the phone or fibre socket.","Its name joins syllables from opposite operations performed on signals.","A device that converts signals so data can travel over a line."]},
-  "es":{"accettate":["módem","modem"],"indizi":["Sirve para las conexiones de datos.","A menudo va en el mismo aparato junto con otros.","En casa está junto a la toma del teléfono o de la fibra.","Su nombre une sílabas de operaciones opuestas sobre las señales.","Dispositivo que transforma las señales para que los datos viajen por una línea."]},
-  "pt":{"accettate":["modem"],"indizi":["Serve para conexões de dados.","Muitas vezes fica no mesmo aparelho junto com outros.","Em casa fica perto da tomada do telefone ou da fibra.","Seu nome une sílabas de operações opostas sobre os sinais.","Dispositivo que transforma sinais para que os dados viajem por uma linha."]},
-  "fr":{"accettate":["modem"],"indizi":["Cela sert aux connexions de données.","Cela se trouve souvent dans le même boîtier que d'autres appareils.","À la maison, cela se trouve près de la prise du téléphone ou de la fibre.","Le nom réunit des syllabes d'opérations opposées sur les signaux.","Appareil qui convertit les signaux pour que les données circulent sur une ligne."]},
-  "de":{"accettate":["Modem"],"indizi":["Es dient Datenverbindungen.","Oft steckt es mit anderen Geräten im selben Gehäuse.","Zu Hause steht es nahe der Telefon- oder Glasfaserdose.","Der Name verbindet Silben gegensätzlicher Vorgänge an Signalen.","Ein Gerät, das Signale umwandelt, damit Daten über eine Leitung reisen."]}}},
- {"id":"gen-3865bc91ac0c6af5e7d5","parola":"libellula","esito":"corretto","difficolta":"normal",
-  "motivo":"L'indizio 4 conteneva un numero («due paia di ali»); l'ultimo usava «odonato», parola tecnica che quasi nessuno conosce. In inglese evitato «fly» (dragonfly).",
-  "lingue":{
-  "it":{"accettate":["libellula","libellule"],"indizi":["È un predatore di insetti.","Le larve vivono in acqua.","Ha grandi occhi composti.","Ha ali lunghe e trasparenti che restano aperte quando si posa.","Insetto dal corpo lungo e sottile che vola veloce sopra stagni e ruscelli."]},
-  "en":{"accettate":["dragonfly","dragonflies"],"indizi":["It hunts other insects.","Its larvae live in water.","It has large compound eyes.","Its long, clear wings stay open when it lands.","A long, slender insect that darts quickly over ponds and streams."]},
-  "es":{"accettate":["libélula","libélulas"],"indizi":["Caza otros insectos.","Sus larvas viven en el agua.","Tiene grandes ojos compuestos.","Sus alas largas y transparentes quedan abiertas cuando se posa.","Insecto de cuerpo largo y fino que vuela rápido sobre estanques y arroyos."]},
-  "pt":{"accettate":["libélula","libélulas"],"indizi":["Caça outros insetos.","Suas larvas vivem na água.","Tem grandes olhos compostos.","Suas asas longas e transparentes ficam abertas quando pousa.","Inseto de corpo longo e fino que voa rápido sobre lagoas e riachos."]},
-  "fr":{"accettate":["libellule","libellules"],"indizi":["Cet insecte chasse d'autres insectes.","Les larves vivent dans l'eau.","Les yeux composés sont très grands.","Les ailes longues et transparentes restent ouvertes au repos.","Insecte au corps long et fin qui vole vite au-dessus des mares et des ruisseaux."]},
-  "de":{"accettate":["Libelle","Libellen"],"indizi":["Es jagt andere Insekten.","Die Larven leben im Wasser.","Es hat große Facettenaugen.","Die langen, durchsichtigen Flügel bleiben in Ruhe ausgebreitet.","Ein Insekt mit langem, schlankem Körper, das schnell über Teiche und Bäche fliegt."]}}}
+ {
+  "id": "gen-3192f9a0f13176755649",
+  "parola": "paura",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "L'ordine era rovesciato: il primo indizio era più preciso del terzo (battito accelerato). «Sono legata» al femminile tradiva il genere.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "paura",
+     "paure",
+     "timore"
+    ],
+    "indizi": [
+     "Posso accelerare il battito del cuore.",
+     "Posso prepararti a reagire prima che tu abbia ragionato.",
+     "A volte mi attiva un pericolo soltanto immaginato.",
+     "Ti spingo a fuggire o a difenderti.",
+     "Sono l'emozione che nasce quando percepisci una minaccia."
+    ],
+    "spiegazioni": [
+     "Quando abbiamo paura il cuore batte più forte.",
+     "La paura fa reagire il corpo prima ancora di pensare.",
+     "A volte la paura nasce da un pericolo che è solo nella nostra testa.",
+     "La paura spinge a scappare o a difendersi.",
+     "La paura è l'emozione che proviamo davanti a una minaccia."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "fear",
+     "fright"
+    ],
+    "indizi": [
+     "I can speed up your heartbeat.",
+     "I can make you react before you have thought.",
+     "Sometimes a merely imagined danger triggers me.",
+     "I push you to run away or defend yourself.",
+     "I am the emotion that arises when you sense a threat."
+    ],
+    "spiegazioni": [
+     "When we are afraid the heart beats faster.",
+     "Fear makes the body react before we even think.",
+     "Sometimes fear comes from a danger that exists only in our head.",
+     "Fear pushes us to run away or defend ourselves.",
+     "Fear is the emotion we feel in the face of a threat."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "miedo",
+     "temor"
+    ],
+    "indizi": [
+     "Puedo acelerar el latido del corazón.",
+     "Puedo hacerte reaccionar antes de que lo hayas pensado.",
+     "A veces me despierta un peligro solo imaginado.",
+     "Te empujo a huir o a defenderte.",
+     "Soy la emoción que nace cuando percibes una amenaza."
+    ],
+    "spiegazioni": [
+     "Cuando tenemos miedo el corazón late más rápido.",
+     "El miedo hace reaccionar al cuerpo antes de pensar.",
+     "A veces el miedo nace de un peligro que solo está en nuestra cabeza.",
+     "El miedo empuja a huir o a defenderse.",
+     "El miedo es la emoción que sentimos ante una amenaza."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "medo",
+     "temor"
+    ],
+    "indizi": [
+     "Posso acelerar as batidas do coração.",
+     "Posso fazer você reagir antes de pensar.",
+     "Às vezes um perigo apenas imaginado me desperta.",
+     "Levo você a fugir ou a se defender.",
+     "Sou a emoção que surge quando você percebe uma ameaça."
+    ],
+    "spiegazioni": [
+     "Quando temos medo o coração bate mais rápido.",
+     "O medo faz o corpo reagir antes mesmo de pensar.",
+     "Às vezes o medo nasce de um perigo que só existe na nossa cabeça.",
+     "O medo leva a fugir ou a se defender.",
+     "O medo é a emoção que sentimos diante de uma ameaça."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "peur",
+     "crainte"
+    ],
+    "indizi": [
+     "Je peux accélérer les battements du cœur.",
+     "Je peux te faire réagir avant même que tu aies réfléchi.",
+     "Parfois, un danger seulement imaginé me déclenche.",
+     "Je te pousse à fuir ou à te défendre.",
+     "Je suis l'émotion qui naît quand tu perçois une menace."
+    ],
+    "spiegazioni": [
+     "Quand on a peur, le cœur bat plus vite.",
+     "La peur fait réagir le corps avant même de réfléchir.",
+     "Parfois la peur vient d'un danger qui n'existe que dans notre tête.",
+     "La peur pousse à fuir ou à se défendre.",
+     "La peur est l'émotion ressentie face à une menace."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Angst",
+     "Furcht"
+    ],
+    "indizi": [
+     "Ich kann den Herzschlag beschleunigen.",
+     "Ich kann dich reagieren lassen, bevor du nachgedacht hast.",
+     "Manchmal löst mich eine nur eingebildete Gefahr aus.",
+     "Ich treibe dich zur Flucht oder zur Verteidigung.",
+     "Ich bin das Gefühl, das entsteht, wenn du eine Bedrohung wahrnimmst."
+    ],
+    "spiegazioni": [
+     "Wenn wir Angst haben, schlägt das Herz schneller.",
+     "Angst lässt den Körper reagieren, bevor wir nachdenken.",
+     "Manchmal entsteht Angst aus einer Gefahr, die nur im Kopf existiert.",
+     "Angst treibt uns zur Flucht oder zur Verteidigung.",
+     "Angst ist das Gefühl, das wir bei einer Bedrohung empfinden."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Emozione universale in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-319969cacb04e85614a2",
+  "parola": "cuffie",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "La riduzione del rumore al secondo indizio restringeva troppo presto, e gli indizi 4 e 5 dicevano quasi la stessa cosa. Nelle lingue: «écouter» (écouteurs), «hören» (Kopfhörer) e «ouvido» (fones de ouvido) sono radici della risposta, quindi le ho evitate.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cuffie",
+     "cuffia",
+     "auricolari"
+    ],
+    "indizi": [
+     "Esistono modelli senza fili.",
+     "Si collegano al telefono o al computer.",
+     "Permettono di ascoltare senza disturbare gli altri.",
+     "Alcuni modelli riducono il rumore esterno; si indossano sulle orecchie.",
+     "Dispositivi audio che si indossano e riproducono suoni vicino alle orecchie."
+    ],
+    "spiegazioni": [
+     "Molte cuffie sono senza fili e si collegano con il Bluetooth.",
+     "Le cuffie si attaccano a telefono, computer o televisore.",
+     "Con le cuffie si ascolta musica senza disturbare nessuno.",
+     "Le cuffie con cancellazione del rumore isolano dai suoni intorno.",
+     "Le cuffie si indossano sulle orecchie per ascoltare suoni da vicino."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "headphones",
+     "headset"
+    ],
+    "indizi": [
+     "There are wireless models.",
+     "They connect to a phone or computer.",
+     "They let you listen without disturbing others.",
+     "Some models block outside noise; they are worn on the ears.",
+     "Wearable audio devices that play sound close to your ears."
+    ],
+    "spiegazioni": [
+     "Many headphones are wireless and connect by Bluetooth.",
+     "Headphones plug into phones, computers or TVs.",
+     "With headphones you listen to music without disturbing anyone.",
+     "Noise-cancelling headphones block out the sounds around you.",
+     "Headphones are worn over the ears to hear sound up close."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "auriculares",
+     "auricular",
+     "cascos"
+    ],
+    "indizi": [
+     "Hay modelos inalámbricos.",
+     "Se conectan al teléfono o al ordenador.",
+     "Permiten escuchar sin molestar a los demás.",
+     "Algunos modelos reducen el ruido exterior; se llevan en las orejas.",
+     "Aparatos de audio que se llevan puestos y reproducen sonido cerca de las orejas."
+    ],
+    "spiegazioni": [
+     "Muchos auriculares son inalámbricos y se conectan por Bluetooth.",
+     "Los auriculares se conectan al teléfono, al ordenador o a la tele.",
+     "Con auriculares se escucha música sin molestar a nadie.",
+     "Los auriculares con cancelación de ruido aíslan de los sonidos de alrededor.",
+     "Los auriculares se llevan en las orejas para oír el sonido de cerca."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "fone",
+     "fones",
+     "headphone"
+    ],
+    "indizi": [
+     "Há modelos sem fio.",
+     "Conectam-se ao celular ou ao computador.",
+     "Permitem escutar sem incomodar os outros.",
+     "Alguns modelos reduzem o barulho externo; ficam sobre as orelhas.",
+     "Aparelhos de áudio vestíveis que reproduzem som perto das orelhas."
+    ],
+    "spiegazioni": [
+     "Muitos fones são sem fio e se conectam por Bluetooth.",
+     "O fone se liga ao celular, ao computador ou à TV.",
+     "Com fone de ouvido se escuta música sem incomodar ninguém.",
+     "Os fones com cancelamento de ruído isolam dos sons em volta.",
+     "O fone de ouvido se usa nas orelhas para ouvir o som de perto."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "casque",
+     "écouteurs",
+     "écouteur"
+    ],
+    "indizi": [
+     "Il existe des modèles sans fil.",
+     "Cela se branche au téléphone ou à l'ordinateur.",
+     "Cela permet d'entendre sans déranger les autres.",
+     "Certains modèles réduisent le bruit extérieur ; cela se porte sur les oreilles.",
+     "Appareils audio portés sur soi, qui diffusent le son près des oreilles."
+    ],
+    "spiegazioni": [
+     "Beaucoup de casques sont sans fil et se connectent en Bluetooth.",
+     "Le casque se branche au téléphone, à l'ordinateur ou à la télé.",
+     "Avec un casque on écoute de la musique sans déranger personne.",
+     "Les casques à réduction de bruit isolent des sons alentour.",
+     "Le casque se porte sur les oreilles pour entendre le son de près."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kopfhörer"
+    ],
+    "indizi": [
+     "Es gibt kabellose Modelle.",
+     "Man verbindet sie mit Handy oder Computer.",
+     "Damit kann man Musik genießen, ohne andere zu stören.",
+     "Manche Modelle dämpfen Außenlärm; man trägt sie an den Ohren.",
+     "Tragbare Audiogeräte, die Klang direkt an die Ohren bringen."
+    ],
+    "spiegazioni": [
+     "Viele Kopfhörer sind kabellos und verbinden sich per Bluetooth.",
+     "Kopfhörer schließt man an Handy, Computer oder Fernseher an.",
+     "Mit Kopfhörern hört man Musik, ohne andere zu stören.",
+     "Kopfhörer mit Geräuschunterdrückung blenden Umgebungslärm aus.",
+     "Kopfhörer trägt man auf den Ohren, um Töne aus der Nähe zu hören."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-361ad48ecfbaa420118a",
+  "parola": "microfono",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il primo indizio («dinamico o a condensatore») era il più tecnico e il più rivelatore di tutti: spostato via, scala rifatta dal vago al preciso.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "microfono",
+     "microfoni"
+    ],
+    "indizi": [
+     "Si usa nelle registrazioni.",
+     "Sta spesso su un palco o in uno studio.",
+     "Capta le variazioni di pressione del suono.",
+     "Ci si parla davanti per far sentire la voce a tutta una sala.",
+     "Dispositivo che trasforma il suono in segnale elettrico."
+    ],
+    "spiegazioni": [
+     "Il microfono serve per registrare canzoni, podcast e video.",
+     "Il microfono si vede sui palchi e negli studi di registrazione.",
+     "Dentro il microfono una membrana vibra con le onde sonore.",
+     "Parlando al microfono la voce arriva a tutta la sala dagli altoparlanti.",
+     "Il microfono trasforma il suono in un segnale elettrico."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "microphone",
+     "mic"
+    ],
+    "indizi": [
+     "It is used in recordings.",
+     "It is often on a stage or in a studio.",
+     "It picks up changes in sound pressure.",
+     "You speak into it so a whole room can hear your voice.",
+     "A device that turns sound into an electrical signal."
+    ],
+    "spiegazioni": [
+     "A microphone is used to record songs, podcasts and videos.",
+     "Microphones are seen on stages and in recording studios.",
+     "Inside a microphone a membrane vibrates with sound waves.",
+     "Speaking into a microphone sends the voice to the whole hall via speakers.",
+     "A microphone turns sound into an electrical signal."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "micrófono",
+     "micro"
+    ],
+    "indizi": [
+     "Se usa en las grabaciones.",
+     "Suele estar en un escenario o en un estudio.",
+     "Capta las variaciones de presión del sonido.",
+     "Se habla delante para que toda una sala oiga la voz.",
+     "Dispositivo que convierte el sonido en una señal eléctrica."
+    ],
+    "spiegazioni": [
+     "El micrófono sirve para grabar canciones, pódcasts y vídeos.",
+     "El micrófono se ve en escenarios y estudios de grabación.",
+     "Dentro del micrófono una membrana vibra con las ondas sonoras.",
+     "Hablando al micrófono la voz llega a toda la sala por los altavoces.",
+     "El micrófono convierte el sonido en una señal eléctrica."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "microfone",
+     "microfones"
+    ],
+    "indizi": [
+     "Usa-se em gravações.",
+     "Costuma ficar num palco ou num estúdio.",
+     "Capta as variações de pressão do som.",
+     "Quem fala na frente consegue ser ouvido por uma sala inteira.",
+     "Dispositivo que transforma o som em sinal elétrico."
+    ],
+    "spiegazioni": [
+     "O microfone serve para gravar músicas, podcasts e vídeos.",
+     "O microfone aparece em palcos e estúdios de gravação.",
+     "Dentro do microfone uma membrana vibra com as ondas sonoras.",
+     "Falando ao microfone a voz chega a todo o salão pelos alto-falantes.",
+     "O microfone transforma o som em sinal elétrico."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "micro",
+     "microphone"
+    ],
+    "indizi": [
+     "Cela sert pour les enregistrements.",
+     "On en trouve sur scène ou en studio.",
+     "Cela capte les variations de pression du son.",
+     "On parle devant pour qu'une salle entière entende la voix.",
+     "Appareil qui transforme le son en signal électrique."
+    ],
+    "spiegazioni": [
+     "Le micro sert à enregistrer chansons, podcasts et vidéos.",
+     "On voit des micros sur les scènes et dans les studios.",
+     "Dans le micro une membrane vibre avec les ondes sonores.",
+     "En parlant au micro, la voix atteint toute la salle par les haut-parleurs.",
+     "Le micro transforme le son en signal électrique."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Mikrofon",
+     "Mikro"
+    ],
+    "indizi": [
+     "Man verwendet es bei Aufnahmen.",
+     "Oft steht es auf einer Bühne oder in einem Studio.",
+     "Es erfasst Schwankungen des Schalldrucks.",
+     "Man spricht hinein, damit ein ganzer Saal die Stimme hört.",
+     "Ein Gerät, das Schall in ein elektrisches Signal umwandelt."
+    ],
+    "spiegazioni": [
+     "Mit dem Mikrofon nimmt man Lieder, Podcasts und Videos auf.",
+     "Mikrofone sieht man auf Bühnen und in Tonstudios.",
+     "Im Mikrofon schwingt eine Membran mit den Schallwellen.",
+     "Spricht man ins Mikrofon, hört der ganze Saal die Stimme über Lautsprecher.",
+     "Das Mikrofon wandelt Schall in ein elektrisches Signal um."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-368396d518a9a7978214",
+  "parola": "modem",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "L'indizio 4 («modula e demodula») contiene proprio i pezzi della parola. «Usato» e «integrato» al maschile tradivano il genere. L'idea del nome fatto da due operazioni resta, ma senza dirle.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "modem"
+    ],
+    "indizi": [
+     "Serve per le connessioni dati.",
+     "Spesso sta nello stesso apparecchio insieme ad altri.",
+     "Si trova in casa vicino alla presa del telefono o della fibra.",
+     "Il suo nome unisce le sillabe di operazioni opposte fatte sui segnali.",
+     "Dispositivo che trasforma i segnali per far viaggiare i dati su una linea."
+    ],
+    "spiegazioni": [
+     "Il modem permette di collegarsi a internet.",
+     "Oggi il modem è spesso nello stesso apparecchio del router.",
+     "Il modem di casa si attacca alla presa del telefono o della fibra.",
+     "Modem viene da modulatore-demodulatore.",
+     "Il modem trasforma i segnali per far viaggiare i dati sulla linea."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "modem"
+    ],
+    "indizi": [
+     "It is used for data connections.",
+     "It often sits in the same box as other devices.",
+     "At home, it sits near the phone or fibre socket.",
+     "Its name joins syllables from opposite operations performed on signals.",
+     "A device that converts signals so data can travel over a line."
+    ],
+    "spiegazioni": [
+     "A modem lets you connect to the internet.",
+     "Today the modem is often in the same box as the router.",
+     "A home modem plugs into the phone or fibre socket.",
+     "Modem comes from modulator-demodulator.",
+     "A modem converts signals so data can travel down the line."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "módem",
+     "modem"
+    ],
+    "indizi": [
+     "Sirve para las conexiones de datos.",
+     "A menudo va en el mismo aparato junto con otros.",
+     "En casa está junto a la toma del teléfono o de la fibra.",
+     "Su nombre une sílabas de operaciones opuestas sobre las señales.",
+     "Dispositivo que transforma las señales para que los datos viajen por una línea."
+    ],
+    "spiegazioni": [
+     "El módem permite conectarse a internet.",
+     "Hoy el módem suele ir en el mismo aparato que el router.",
+     "El módem de casa se conecta a la toma del teléfono o de la fibra.",
+     "Módem viene de modulador-demodulador.",
+     "El módem convierte las señales para que los datos viajen por la línea."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "modem"
+    ],
+    "indizi": [
+     "Serve para conexões de dados.",
+     "Muitas vezes fica no mesmo aparelho junto com outros.",
+     "Em casa fica perto da tomada do telefone ou da fibra.",
+     "Seu nome une sílabas de operações opostas sobre os sinais.",
+     "Dispositivo que transforma sinais para que os dados viajem por uma linha."
+    ],
+    "spiegazioni": [
+     "O modem permite se conectar à internet.",
+     "Hoje o modem costuma vir no mesmo aparelho do roteador.",
+     "O modem de casa se liga na tomada do telefone ou da fibra.",
+     "Modem vem de modulador-demodulador.",
+     "O modem converte os sinais para os dados viajarem pela linha."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "modem"
+    ],
+    "indizi": [
+     "Cela sert aux connexions de données.",
+     "Cela se trouve souvent dans le même boîtier que d'autres appareils.",
+     "À la maison, cela se trouve près de la prise du téléphone ou de la fibre.",
+     "Le nom réunit des syllabes d'opérations opposées sur les signaux.",
+     "Appareil qui convertit les signaux pour que les données circulent sur une ligne."
+    ],
+    "spiegazioni": [
+     "Le modem permet de se connecter à internet.",
+     "Aujourd'hui le modem est souvent dans le même boîtier que le routeur.",
+     "Le modem de la maison se branche sur la prise téléphone ou fibre.",
+     "Modem vient de modulateur-démodulateur.",
+     "Le modem convertit les signaux pour faire voyager les données sur la ligne."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Modem"
+    ],
+    "indizi": [
+     "Es dient Datenverbindungen.",
+     "Oft steckt es mit anderen Geräten im selben Gehäuse.",
+     "Zu Hause steht es nahe der Telefon- oder Glasfaserdose.",
+     "Der Name verbindet Silben gegensätzlicher Vorgänge an Signalen.",
+     "Ein Gerät, das Signale umwandelt, damit Daten über eine Leitung reisen."
+    ],
+    "spiegazioni": [
+     "Das Modem verbindet mit dem Internet.",
+     "Heute steckt das Modem oft im selben Gerät wie der Router.",
+     "Das Modem zu Hause hängt an der Telefon- oder Glasfaserdose.",
+     "Modem kommt von Modulator-Demodulator.",
+     "Das Modem wandelt Signale um, damit Daten über die Leitung reisen."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Apparecchio conosciuto con lo stesso nome in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-3865bc91ac0c6af5e7d5",
+  "parola": "libellula",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "L'indizio 4 conteneva un numero («due paia di ali»); l'ultimo usava «odonato», parola tecnica che quasi nessuno conosce. In inglese evitato «fly» (dragonfly).",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "libellula",
+     "libellule"
+    ],
+    "indizi": [
+     "È un predatore di insetti.",
+     "Le larve vivono in acqua.",
+     "Ha grandi occhi composti.",
+     "Ha ali lunghe e trasparenti che restano aperte quando si posa.",
+     "Insetto dal corpo lungo e sottile che vola veloce sopra stagni e ruscelli."
+    ],
+    "spiegazioni": [
+     "La libellula caccia zanzare e altri insetti in volo.",
+     "Le larve della libellula crescono sott'acqua per mesi.",
+     "La libellula ha occhi enormi che vedono quasi a trecentosessanta gradi.",
+     "Le ali della libellula sono trasparenti e restano aperte da ferma.",
+     "La libellula vola veloce sopra stagni, laghi e ruscelli."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "dragonfly",
+     "dragonflies"
+    ],
+    "indizi": [
+     "It hunts other insects.",
+     "Its larvae live in water.",
+     "It has large compound eyes.",
+     "Its long, clear wings stay open when it lands.",
+     "A long, slender insect that darts quickly over ponds and streams."
+    ],
+    "spiegazioni": [
+     "The dragonfly hunts mosquitoes and other insects in flight.",
+     "Dragonfly larvae grow underwater for months.",
+     "The dragonfly has huge eyes that see almost all around.",
+     "Dragonfly wings are transparent and stay open at rest.",
+     "The dragonfly flies fast over ponds, lakes and streams."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "libélula",
+     "libélulas"
+    ],
+    "indizi": [
+     "Caza otros insectos.",
+     "Sus larvas viven en el agua.",
+     "Tiene grandes ojos compuestos.",
+     "Sus alas largas y transparentes quedan abiertas cuando se posa.",
+     "Insecto de cuerpo largo y fino que vuela rápido sobre estanques y arroyos."
+    ],
+    "spiegazioni": [
+     "La libélula caza mosquitos y otros insectos en vuelo.",
+     "Las larvas de la libélula crecen bajo el agua durante meses.",
+     "La libélula tiene ojos enormes que ven casi todo a su alrededor.",
+     "Las alas de la libélula son transparentes y quedan abiertas en reposo.",
+     "La libélula vuela rápido sobre charcas, lagos y arroyos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "libélula",
+     "libélulas"
+    ],
+    "indizi": [
+     "Caça outros insetos.",
+     "Suas larvas vivem na água.",
+     "Tem grandes olhos compostos.",
+     "Suas asas longas e transparentes ficam abertas quando pousa.",
+     "Inseto de corpo longo e fino que voa rápido sobre lagoas e riachos."
+    ],
+    "spiegazioni": [
+     "A libélula caça mosquitos e outros insetos em pleno voo.",
+     "As larvas da libélula crescem debaixo d'água por meses.",
+     "A libélula tem olhos enormes que veem quase tudo em volta.",
+     "As asas da libélula são transparentes e ficam abertas em repouso.",
+     "A libélula voa rápido sobre lagoas, lagos e riachos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "libellule",
+     "libellules"
+    ],
+    "indizi": [
+     "Cet insecte chasse d'autres insectes.",
+     "Les larves vivent dans l'eau.",
+     "Les yeux composés sont très grands.",
+     "Les ailes longues et transparentes restent ouvertes au repos.",
+     "Insecte au corps long et fin qui vole vite au-dessus des mares et des ruisseaux."
+    ],
+    "spiegazioni": [
+     "La libellule chasse moustiques et autres insectes en vol.",
+     "Les larves de libellule grandissent sous l'eau pendant des mois.",
+     "La libellule a d'énormes yeux qui voient presque tout autour.",
+     "Les ailes de la libellule sont transparentes et restent ouvertes au repos.",
+     "La libellule vole vite au-dessus des mares, lacs et ruisseaux."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Libelle",
+     "Libellen"
+    ],
+    "indizi": [
+     "Es jagt andere Insekten.",
+     "Die Larven leben im Wasser.",
+     "Es hat große Facettenaugen.",
+     "Die langen, durchsichtigen Flügel bleiben in Ruhe ausgebreitet.",
+     "Ein Insekt mit langem, schlankem Körper, das schnell über Teiche und Bäche fliegt."
+    ],
+    "spiegazioni": [
+     "Die Libelle jagt Mücken und andere Insekten im Flug.",
+     "Libellenlarven wachsen monatelang unter Wasser.",
+     "Die Libelle hat riesige Augen, die fast rundum sehen.",
+     "Die Flügel der Libelle sind durchsichtig und bleiben in Ruhe offen.",
+     "Die Libelle fliegt schnell über Teiche, Seen und Bäche."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Insetto conosciuto in tutti i paesi delle sei lingue."
+ }
 ]

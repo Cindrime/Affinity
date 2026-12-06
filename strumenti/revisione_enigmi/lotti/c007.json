@@ -16,6 +16,13 @@
      "Cresce in grappoli.",
      "È la materia prima del vino.",
      "Insieme di acini prodotti dalla vite."
+    ],
+    "spiegazioni": [
+     "La vendemmia, la raccolta dell'uva, si fa tra fine estate e autunno.",
+     "Esiste uva bianca, verde chiaro, e uva nera, viola scuro.",
+     "L'uva cresce in grappoli appesi alla vite.",
+     "Dal succo dell'uva fermentato si ottiene il vino.",
+     "L'uva è l'insieme degli acini prodotti dalla vite."
     ]
    },
    "en": {
@@ -29,6 +36,13 @@
      "It grows in bunches.",
      "It is the raw material of wine.",
      "The berries produced by the vine."
+    ],
+    "spiegazioni": [
+     "The grape harvest takes place between late summer and autumn.",
+     "There are white grapes, pale green, and black grapes, dark purple.",
+     "Grapes grow in bunches hanging from the vine.",
+     "Wine is made from fermented grape juice.",
+     "Grapes are the berries produced by the vine."
     ]
    },
    "es": {
@@ -42,6 +56,13 @@
      "Crece en racimos.",
      "Es la materia prima del vino.",
      "Conjunto de bayas que produce la vid."
+    ],
+    "spiegazioni": [
+     "La vendimia, la recogida de la uva, se hace entre finales de verano y otoño.",
+     "Hay uva blanca, verde claro, y uva negra, morada oscura.",
+     "La uva crece en racimos colgados de la vid.",
+     "Del zumo de uva fermentado se obtiene el vino.",
+     "La uva es el conjunto de granos que produce la vid."
     ]
    },
    "pt": {
@@ -55,6 +76,13 @@
      "Cresce em cachos.",
      "É a matéria-prima do vinho.",
      "Conjunto de bagos produzidos pela videira."
+    ],
+    "spiegazioni": [
+     "A vindima, a colheita da uva, acontece entre o fim do verão e o outono.",
+     "Há uva branca, verde-clara, e uva preta, roxo-escura.",
+     "A uva cresce em cachos pendurados na videira.",
+     "Do suco de uva fermentado se faz o vinho.",
+     "A uva é o conjunto de bagos produzidos pela videira."
     ]
    },
    "fr": {
@@ -68,6 +96,13 @@
      "Cela pousse en grappes.",
      "C'est la matière première du vin.",
      "Ensemble des baies produites par la vigne."
+    ],
+    "spiegazioni": [
+     "Les vendanges, la récolte du raisin, ont lieu entre fin d'été et automne.",
+     "Il y a du raisin blanc, vert clair, et du raisin noir, violet foncé.",
+     "Le raisin pousse en grappes suspendues à la vigne.",
+     "Le vin s'obtient à partir du jus de raisin fermenté.",
+     "Le raisin est l'ensemble des grains produits par la vigne."
     ]
    },
    "de": {
@@ -81,9 +116,18 @@
      "Es wächst in Büscheln.",
      "Es ist der Rohstoff für Wein.",
      "Die Beeren, die der Rebstock trägt."
+    ],
+    "spiegazioni": [
+     "Die Weinlese, die Traubenernte, findet zwischen Spätsommer und Herbst statt.",
+     "Es gibt helle, hellgrüne Trauben und dunkle, violette Trauben.",
+     "Trauben wachsen in Büscheln am Weinstock.",
+     "Aus vergorenem Traubensaft macht man Wein.",
+     "Trauben sind die Beeren des Weinstocks."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Frutto comune in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-294b4296ea60c7684637",
@@ -105,6 +149,13 @@
      "Di solito poggia su gambe e può essere pieghevole.",
      "Ha uno schienale per appoggiare la schiena.",
      "Mobile con schienale su cui sta una persona sola."
+    ],
+    "spiegazioni": [
+     "Le sedie sono di legno, plastica, metallo o vimini.",
+     "Ci sono sedie in cucina, in sala da pranzo e in ufficio.",
+     "La sedia ha di solito quattro gambe, e alcune si richiudono.",
+     "Lo schienale della sedia sostiene la schiena.",
+     "La sedia è il mobile con schienale per una sola persona."
     ]
    },
    "en": {
@@ -118,6 +169,13 @@
      "It usually stands on legs and can be folding.",
      "It has a back to lean against.",
      "A piece of furniture with a backrest, for one person."
+    ],
+    "spiegazioni": [
+     "Chairs are made of wood, plastic, metal or wicker.",
+     "There are chairs in kitchens, dining rooms and offices.",
+     "A chair usually has four legs, and some fold up.",
+     "The back of a chair supports your back.",
+     "A chair is the piece of furniture with a back for one person."
     ]
    },
    "es": {
@@ -131,6 +189,13 @@
      "Normalmente se apoya en patas y puede ser plegable.",
      "Tiene respaldo para apoyar la espalda.",
      "Mueble con respaldo pensado para una persona."
+    ],
+    "spiegazioni": [
+     "Las sillas son de madera, plástico, metal o mimbre.",
+     "Hay sillas en la cocina, el comedor y la oficina.",
+     "La silla suele tener cuatro patas, y algunas se pliegan.",
+     "El respaldo de la silla sostiene la espalda.",
+     "La silla es el mueble con respaldo para una sola persona."
     ]
    },
    "pt": {
@@ -144,6 +209,13 @@
      "Geralmente se apoia em pernas e pode ser dobrável.",
      "Tem encosto para apoiar as costas.",
      "Móvel com encosto pensado para uma pessoa."
+    ],
+    "spiegazioni": [
+     "As cadeiras são de madeira, plástico, metal ou vime.",
+     "Há cadeiras na cozinha, na sala de jantar e no escritório.",
+     "A cadeira costuma ter quatro pés, e algumas dobram.",
+     "O encosto da cadeira apoia as costas.",
+     "A cadeira é o móvel com encosto para uma só pessoa."
     ]
    },
    "fr": {
@@ -157,6 +229,13 @@
      "Cela repose généralement sur des pieds et peut être pliant.",
      "Un dossier permet d'y appuyer le dos.",
      "Meuble à dossier prévu pour une personne."
+    ],
+    "spiegazioni": [
+     "Les chaises sont en bois, plastique, métal ou osier.",
+     "Il y a des chaises dans la cuisine, la salle à manger et le bureau.",
+     "La chaise a en général quatre pieds, et certaines se plient.",
+     "Le dossier de la chaise soutient le dos.",
+     "La chaise est le meuble à dossier pour une seule personne."
     ]
    },
    "de": {
@@ -170,9 +249,18 @@
      "Meist steht es auf Beinen und kann klappbar sein.",
      "Es hat eine Lehne für den Rücken.",
      "Ein Möbelstück mit Lehne für eine Person."
+    ],
+    "spiegazioni": [
+     "Stühle sind aus Holz, Plastik, Metall oder Korbgeflecht.",
+     "Stühle stehen in Küche, Esszimmer und Büro.",
+     "Ein Stuhl hat meist vier Beine, manche kann man zusammenklappen.",
+     "Die Lehne des Stuhls stützt den Rücken.",
+     "Der Stuhl ist das Möbel mit Lehne für eine Person."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Mobile comune in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-2eec504c4ee87e4fe264",
@@ -193,6 +281,13 @@
      "Posso avere una parte snodata.",
      "Trasporto molti passeggeri lungo le strade.",
      "Sono un grande veicolo del trasporto pubblico su gomma."
+    ],
+    "spiegazioni": [
+     "Sull'autobus si sale con un biglietto o un abbonamento.",
+     "L'autobus si ferma alle fermate segnate sul percorso.",
+     "Gli autobus snodati hanno una parte centrale che si piega in curva.",
+     "L'autobus porta decine di passeggeri per le strade della città.",
+     "L'autobus è il grande mezzo pubblico su ruote."
     ]
    },
    "en": {
@@ -207,6 +302,13 @@
      "I can have a bendy middle section.",
      "I carry many passengers along the roads.",
      "I am a large public transport vehicle running on tyres."
+    ],
+    "spiegazioni": [
+     "You get on a bus with a ticket or a pass.",
+     "A bus stops at the stops marked on its route.",
+     "Articulated buses have a middle section that bends on corners.",
+     "A bus carries dozens of passengers through the city streets.",
+     "The bus is the big public vehicle on wheels."
     ]
    },
    "es": {
@@ -222,6 +324,13 @@
      "Puedo tener una parte articulada.",
      "Llevo a muchos pasajeros por las calles.",
      "Soy un gran vehículo de transporte público sobre ruedas."
+    ],
+    "spiegazioni": [
+     "Al autobús se sube con billete o abono.",
+     "El autobús para en las paradas marcadas en su recorrido.",
+     "Los autobuses articulados tienen una parte central que se dobla en las curvas.",
+     "El autobús lleva decenas de pasajeros por las calles.",
+     "El autobús es el gran vehículo público sobre ruedas."
     ]
    },
    "pt": {
@@ -235,6 +344,13 @@
      "Posso ter uma parte articulada.",
      "Levo muitos passageiros pelas ruas.",
      "Sou um grande veículo de transporte público sobre rodas."
+    ],
+    "spiegazioni": [
+     "No ônibus se entra com passagem ou cartão.",
+     "O ônibus para nos pontos marcados no trajeto.",
+     "Os ônibus articulados têm uma parte central que dobra nas curvas.",
+     "O ônibus leva dezenas de passageiros pelas ruas.",
+     "O ônibus é o grande veículo público sobre rodas."
     ]
    },
    "fr": {
@@ -250,6 +366,13 @@
      "Je peux avoir une partie articulée.",
      "Je transporte beaucoup de passagers sur les routes.",
      "Je suis un grand véhicule de transport public sur pneus."
+    ],
+    "spiegazioni": [
+     "On monte dans le bus avec un ticket ou un abonnement.",
+     "Le bus s'arrête aux arrêts indiqués sur son trajet.",
+     "Les bus articulés ont une partie centrale qui plie dans les virages.",
+     "Le bus transporte des dizaines de passagers dans les rues.",
+     "Le bus est le grand véhicule public sur roues."
     ]
    },
    "de": {
@@ -264,9 +387,18 @@
      "Ich kann einen Gelenkteil haben.",
      "Ich befördere viele Fahrgäste über die Straßen.",
      "Ich bin ein großes Fahrzeug des öffentlichen Nahverkehrs auf Rädern."
+    ],
+    "spiegazioni": [
+     "In den Bus steigt man mit Fahrschein oder Monatskarte.",
+     "Der Bus hält an den Haltestellen seiner Linie.",
+     "Gelenkbusse haben ein Mittelteil, das sich in Kurven biegt.",
+     "Der Bus bringt Dutzende Fahrgäste durch die Straßen.",
+     "Der Bus ist das große öffentliche Fahrzeug auf Rädern."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Mezzo di trasporto conosciuto in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-301e2d6fae9a9942b203",
@@ -286,6 +418,13 @@
      "Ha uno scafo.",
      "Attraversa il mare da un porto all'altro.",
      "Grande imbarcazione per viaggiare per mare."
+    ],
+    "spiegazioni": [
+     "Le navi portano container, petrolio, auto e altre merci.",
+     "Una nave può attraversare interi oceani.",
+     "Lo scafo è il corpo della nave che sta in acqua.",
+     "La nave va da un porto all'altro attraverso il mare.",
+     "La nave è una grande imbarcazione per viaggiare per mare."
     ]
    },
    "en": {
@@ -299,6 +438,13 @@
      "It has a hull.",
      "It crosses the sea from one port to another.",
      "A large vessel for travelling by sea."
+    ],
+    "spiegazioni": [
+     "Ships carry containers, oil, cars and other goods.",
+     "A ship can cross whole oceans.",
+     "The hull is the body of the ship that sits in the water.",
+     "A ship goes from one port to another across the sea.",
+     "A ship is a large vessel for travelling by sea."
     ]
    },
    "es": {
@@ -313,6 +459,13 @@
      "Tiene un casco.",
      "Cruza el mar de un puerto a otro.",
      "Gran embarcación para viajar por mar."
+    ],
+    "spiegazioni": [
+     "Los barcos llevan contenedores, petróleo, coches y otras mercancías.",
+     "Un barco puede cruzar océanos enteros.",
+     "El casco es el cuerpo del barco que está en el agua.",
+     "El barco va de un puerto a otro por el mar.",
+     "El barco es una gran embarcación para viajar por mar."
     ]
    },
    "pt": {
@@ -327,6 +480,13 @@
      "Tem um casco.",
      "Atravessa o mar de um porto a outro.",
      "Grande embarcação para viajar pelo mar."
+    ],
+    "spiegazioni": [
+     "Os navios levam contêineres, petróleo, carros e outras cargas.",
+     "Um navio pode atravessar oceanos inteiros.",
+     "O casco é o corpo do navio que fica na água.",
+     "O navio vai de um porto a outro pelo mar.",
+     "O navio é uma grande embarcação para viajar pelo mar."
     ]
    },
    "fr": {
@@ -341,6 +501,13 @@
      "Cela possède une coque.",
      "Cela traverse la mer d'un port à l'autre.",
      "Grande embarcation pour voyager en mer."
+    ],
+    "spiegazioni": [
+     "Les navires transportent conteneurs, pétrole, voitures et autres marchandises.",
+     "Un navire peut traverser des océans entiers.",
+     "La coque est le corps du navire qui est dans l'eau.",
+     "Le navire va d'un port à l'autre par la mer.",
+     "Le navire est un grand bateau pour voyager en mer."
     ]
    },
    "de": {
@@ -354,9 +521,18 @@
      "Es hat einen Rumpf.",
      "Es überquert das Meer von Hafen zu Hafen.",
      "Ein großes Wasserfahrzeug für Reisen auf See."
+    ],
+    "spiegazioni": [
+     "Schiffe transportieren Container, Öl, Autos und andere Waren.",
+     "Ein Schiff kann ganze Ozeane überqueren.",
+     "Der Rumpf ist der Teil des Schiffes, der im Wasser liegt.",
+     "Das Schiff fährt über das Meer von Hafen zu Hafen.",
+     "Das Schiff ist ein großes Wasserfahrzeug für Seereisen."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Mezzo di trasporto conosciuto in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-3172eee1073f180411a4",
@@ -376,6 +552,13 @@
      "È un agrume.",
      "Il suo succo è molto acido e si mette sul pesce.",
      "Agrume giallo dal succo aspro."
+    ],
+    "spiegazioni": [
+     "Il limone si usa in cucina per condire, marinare e nei dolci.",
+     "Il limone cresce su un albero che resta verde tutto l'anno.",
+     "Il limone è un agrume, come arancia e mandarino.",
+     "Il succo di limone è molto acido e si spreme sul pesce.",
+     "Il limone è un agrume giallo dal succo aspro."
     ]
    },
    "en": {
@@ -389,6 +572,13 @@
      "It is a citrus fruit.",
      "Its juice is very sour and is put on fish.",
      "A yellow citrus fruit with tart juice."
+    ],
+    "spiegazioni": [
+     "Lemon is used in cooking for dressings, marinades and desserts.",
+     "Lemons grow on a tree that stays green all year.",
+     "The lemon is a citrus fruit, like orange and mandarin.",
+     "Lemon juice is very sour and is squeezed over fish.",
+     "The lemon is a yellow citrus fruit with sour juice."
     ]
    },
    "es": {
@@ -402,6 +592,13 @@
      "Es un cítrico.",
      "Su zumo es muy ácido y se echa sobre el pescado.",
      "Cítrico amarillo de zumo agrio."
+    ],
+    "spiegazioni": [
+     "El limón se usa en la cocina para aliñar, marinar y en postres.",
+     "El limón crece en un árbol que está verde todo el año.",
+     "El limón es un cítrico, como la naranja y la mandarina.",
+     "El zumo de limón es muy ácido y se exprime sobre el pescado.",
+     "El limón es un cítrico amarillo de zumo ácido."
     ]
    },
    "pt": {
@@ -416,6 +613,13 @@
      "É uma fruta cítrica.",
      "Seu suco é muito ácido e vai bem com peixe.",
      "Fruta cítrica amarela de suco azedo."
+    ],
+    "spiegazioni": [
+     "O limão se usa na cozinha para temperar, marinar e em doces.",
+     "O limão cresce numa árvore que fica verde o ano todo.",
+     "O limão é uma fruta cítrica, como a laranja e a tangerina.",
+     "O suco de limão é muito azedo e se espreme no peixe.",
+     "O limão é uma fruta cítrica de suco azedo."
     ]
    },
    "fr": {
@@ -429,6 +633,13 @@
      "C'est un agrume.",
      "Le jus est très acide et on en met sur le poisson.",
      "Agrume jaune au jus acide."
+    ],
+    "spiegazioni": [
+     "Le citron s'utilise en cuisine pour assaisonner, mariner et dans les desserts.",
+     "Le citron pousse sur un arbre qui reste vert toute l'année.",
+     "Le citron est un agrume, comme l'orange et la mandarine.",
+     "Le jus de citron est très acide et se presse sur le poisson.",
+     "Le citron est un agrume jaune au jus acide."
     ]
    },
    "de": {
@@ -442,8 +653,17 @@
      "Es gehört zur selben Familie wie Orange und Mandarine.",
      "Der Saft ist sehr sauer und kommt gern auf Fisch.",
      "Eine gelbe Frucht mit sehr saurem Saft."
+    ],
+    "spiegazioni": [
+     "Zitrone nutzt man in der Küche für Dressings, Marinaden und Desserts.",
+     "Die Zitrone wächst an einem Baum, der das ganze Jahr grün bleibt.",
+     "Die Zitrone ist eine Zitrusfrucht wie Orange und Mandarine.",
+     "Zitronensaft ist sehr sauer und wird über Fisch geträufelt.",
+     "Die Zitrone ist eine gelbe Zitrusfrucht mit saurem Saft."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Frutto comune in tutti i paesi delle sei lingue."
  }
 ]
