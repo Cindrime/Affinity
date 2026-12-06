@@ -1,0 +1,445 @@
+[
+ {
+  "id": "gen-4f4fa5e3b9ecc0ab4101",
+  "parola": "router",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi 4 e 5 dicevano entrambi «instrada pacchetti», che in inglese, francese, spagnolo e portoghese è la radice della risposta (route, ruta, rota). Riscritti.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "router"
+    ],
+    "indizi": [
+     "Ha spesso delle lucine che lampeggiano.",
+     "Può avere antenne.",
+     "Crea una rete senza fili in casa.",
+     "Smista i pacchetti di dati tra reti diverse.",
+     "Dispositivo che collega la rete di casa a internet e smista il traffico."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "router",
+     "routers"
+    ],
+    "indizi": [
+     "It often has little blinking lights.",
+     "It can have antennas.",
+     "It creates a wireless network at home.",
+     "It sorts data packets between different networks.",
+     "A device that links the home network to the internet and directs traffic."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "router",
+     "enrutador",
+     "rúter"
+    ],
+    "indizi": [
+     "Suele tener lucecitas que parpadean.",
+     "Puede tener antenas.",
+     "Crea una red inalámbrica en casa.",
+     "Reparte los paquetes de datos entre redes distintas.",
+     "Aparato que conecta la red de casa a internet y dirige el tráfico."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "roteador",
+     "router"
+    ],
+    "indizi": [
+     "Costuma ter luzinhas que piscam.",
+     "Pode ter antenas.",
+     "Cria uma rede sem fio em casa.",
+     "Distribui os pacotes de dados entre redes diferentes.",
+     "Aparelho que liga a rede de casa à internet e dirige o tráfego."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "routeur",
+     "box"
+    ],
+    "indizi": [
+     "Cela a souvent de petits voyants qui clignotent.",
+     "Cela peut avoir des antennes.",
+     "Cela crée un réseau sans fil à la maison.",
+     "Cela répartit les paquets de données entre différents réseaux.",
+     "Appareil qui relie le réseau de la maison à internet et dirige le trafic."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Router"
+    ],
+    "indizi": [
+     "Es hat oft kleine blinkende Lämpchen.",
+     "Es kann Antennen haben.",
+     "Es erzeugt zu Hause ein kabelloses Netz.",
+     "Es verteilt Datenpakete zwischen verschiedenen Netzen.",
+     "Ein Gerät, das das Heimnetz mit dem Internet verbindet und den Verkehr lenkt."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-4f6fe19eb0c9771630e3",
+  "parola": "foresta",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi 4 e 5 erano la stessa definizione («area coperta da alberi»). Nuovo indizio 4 sugli animali; l'ultimo ora la distingue dal bosco.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "foresta",
+     "foreste",
+     "selva"
+    ],
+    "indizi": [
+     "Ospita numerose specie.",
+     "Influenza il ciclo dell'acqua.",
+     "Può essere tropicale.",
+     "Vi vivono lupi, cervi e uccelli tra tronchi e sottobosco.",
+     "Vasta area coperta da alberi, più grande e fitta di un bosco."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "forest",
+     "forests",
+     "woods",
+     "jungle"
+    ],
+    "indizi": [
+     "It is home to many species.",
+     "It affects the water cycle.",
+     "It can be tropical.",
+     "Wolves, deer and birds live there among trunks and undergrowth.",
+     "A vast area covered in trees, larger and denser than a wood."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "bosque",
+     "selva",
+     "bosques"
+    ],
+    "indizi": [
+     "Alberga numerosas especies.",
+     "Influye en el ciclo del agua.",
+     "Puede ser tropical.",
+     "Allí viven lobos, ciervos y aves entre troncos y matorrales.",
+     "Extensa área cubierta de árboles, grande y densa."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "floresta",
+     "florestas",
+     "mata"
+    ],
+    "indizi": [
+     "Abriga numerosas espécies.",
+     "Influencia o ciclo da água.",
+     "Pode ser tropical.",
+     "Ali vivem lobos, cervos e aves entre troncos e vegetação rasteira.",
+     "Extensa área coberta de árvores, maior e mais densa que um arvoredo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "forêt",
+     "forêts",
+     "jungle"
+    ],
+    "indizi": [
+     "Cela abrite de nombreuses espèces.",
+     "Cela influence le cycle de l'eau.",
+     "Cela peut être tropical.",
+     "Loups, cerfs et oiseaux y vivent parmi les troncs et les sous-bois.",
+     "Vaste étendue couverte d'arbres, plus grande et plus dense qu'un bois."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Wald",
+     "Wälder",
+     "Forst",
+     "Urwald"
+    ],
+    "indizi": [
+     "Dort leben zahlreiche Arten.",
+     "Es beeinflusst den Wasserkreislauf.",
+     "Es kann tropisch sein.",
+     "Wölfe, Hirsche und Vögel leben dort zwischen Stämmen und Unterholz.",
+     "Ein weites, dicht mit Bäumen bewachsenes Gebiet."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-52bb2f5417e44c402edc",
+  "parola": "tennis",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Singolare o doppio» al primo indizio restringeva più della rete al terzo: ordine sistemato. Gli ultimi due indizi dicevano quasi la stessa cosa (racchetta, palla); il quinto ora aggiunge le superfici.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "tennis"
+    ],
+    "indizi": [
+     "Prevede una rete.",
+     "Il servizio inizia il punto.",
+     "Si gioca in singolare o in doppio.",
+     "Si usa una racchetta per colpire una pallina gialla su un campo con le righe.",
+     "Sport di racchette in cui la palla passa sopra una rete, su terra, erba o cemento."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "tennis"
+    ],
+    "indizi": [
+     "It involves a net.",
+     "The serve starts each point.",
+     "It is played as singles or doubles.",
+     "A racket is used to hit a yellow ball on a court with lines.",
+     "A racket sport where the ball crosses a net, on clay, grass or hard courts."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "tenis"
+    ],
+    "indizi": [
+     "Hay una red.",
+     "El saque inicia cada punto.",
+     "Se juega en individuales o en dobles.",
+     "Se usa una raqueta para golpear una pelota amarilla en una pista con líneas.",
+     "Deporte de raqueta en el que la pelota pasa sobre una red, en tierra, hierba o cemento."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "tênis",
+     "ténis"
+    ],
+    "indizi": [
+     "Tem uma rede.",
+     "O saque começa cada ponto.",
+     "Joga-se em simples ou em duplas.",
+     "Usa-se uma raquete para bater numa bola amarela numa quadra com linhas.",
+     "Esporte de raquete em que a bola passa sobre uma rede, no saibro, na grama ou no cimento."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "tennis"
+    ],
+    "indizi": [
+     "Il y a un filet.",
+     "Le service lance chaque point.",
+     "Cela se joue en simple ou en double.",
+     "On frappe une balle jaune avec une raquette sur un court tracé de lignes.",
+     "Sport de raquette où la balle passe au-dessus d'un filet, sur terre battue, gazon ou dur."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Tennis"
+    ],
+    "indizi": [
+     "Es gibt ein Netz.",
+     "Der Aufschlag eröffnet jeden Punkt.",
+     "Man spielt es im Einzel oder im Doppel.",
+     "Mit einem Schläger schlägt man einen gelben Ball auf einem Platz mit Linien.",
+     "Ein Schlägersport, bei dem der Ball über ein Netz geht, auf Sand, Rasen oder Hartplatz."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-52ec8ce504b0af2c4709",
+  "parola": "fungo",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Scala buona; l'ultimo indizio usava parole tecniche («eucariote», «miceti») che non aiutano. «Champignon» è la risposta in francese, quindi negli esempi l'ho sostituito con altri tipi.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "fungo",
+     "funghi"
+    ],
+    "indizi": [
+     "Non appartiene al regno delle piante.",
+     "Alcune specie crescono nel bosco.",
+     "Alcune specie sono commestibili.",
+     "Porcini e finferli ne sono esempi.",
+     "Organismo con cappello e gambo che nasce dopo la pioggia, né pianta né animale."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "mushroom",
+     "mushrooms",
+     "fungus",
+     "fungi"
+    ],
+    "indizi": [
+     "It does not belong to the plant kingdom.",
+     "Some species grow in the woods.",
+     "Some species are edible.",
+     "Porcini and chanterelles are examples.",
+     "A living thing with a cap and a stem that springs up after rain; neither plant nor animal."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "seta",
+     "hongo",
+     "setas",
+     "hongos"
+    ],
+    "indizi": [
+     "No pertenece al reino de las plantas.",
+     "Algunas especies crecen en el bosque.",
+     "Algunas especies son comestibles.",
+     "El boleto y el rebozuelo son ejemplos.",
+     "Organismo con sombrero y pie que brota tras la lluvia; ni planta ni animal."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cogumelo",
+     "fungo",
+     "cogumelos"
+    ],
+    "indizi": [
+     "Não pertence ao reino das plantas.",
+     "Algumas espécies crescem no bosque.",
+     "Algumas espécies são comestíveis.",
+     "O porcini e o shiitake são exemplos.",
+     "Organismo com chapéu e pé que nasce depois da chuva; nem planta nem animal."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "champignon",
+     "champignons"
+    ],
+    "indizi": [
+     "Cela n'appartient pas au règne végétal.",
+     "Certaines espèces poussent dans les bois.",
+     "Certaines espèces se mangent.",
+     "Le cèpe et la girolle en sont des exemples.",
+     "Organisme à chapeau et à pied qui surgit après la pluie ; ni plante ni animal."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Pilz",
+     "Pilze"
+    ],
+    "indizi": [
+     "Es gehört nicht zum Pflanzenreich.",
+     "Manche Arten wachsen im Wald.",
+     "Manche Arten sind essbar.",
+     "Pfifferlinge und Morcheln sind Beispiele dafür.",
+     "Ein Lebewesen mit Hut und Stiel, das nach Regen sprießt; weder Pflanze noch Tier."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-52ef50599277fabdc8e4",
+  "parola": "canoa",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Ricavata» e «usata» al femminile tradivano il genere già dal primo indizio; il tronco scavato al primo indizio restringeva troppo.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "canoa",
+     "canoe"
+    ],
+    "indizi": [
+     "Mi spingono a forza di braccia.",
+     "Mi si usa nelle gare sui fiumi e sui laghi.",
+     "Gli antichi mi ricavavano da un tronco.",
+     "Chi mi conduce guarda avanti e usa una pagaia.",
+     "Sono una piccola imbarcazione stretta e leggera, mossa a pagaia."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "canoe",
+     "canoes"
+    ],
+    "indizi": [
+     "People push me along with the strength of their arms.",
+     "I am used in races on rivers and lakes.",
+     "In ancient times people carved me out of a tree trunk.",
+     "Whoever steers me faces forward and uses a paddle.",
+     "I am a small, narrow, light boat moved with a paddle."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "canoa",
+     "piragua"
+    ],
+    "indizi": [
+     "Me mueven a fuerza de brazos.",
+     "Me usan en carreras por ríos y lagos.",
+     "Antiguamente me sacaban de un tronco.",
+     "Quien me guía mira hacia delante y usa un canalete.",
+     "Soy una embarcación pequeña, estrecha y ligera que se mueve con canalete."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "canoa",
+     "canoas"
+    ],
+    "indizi": [
+     "Me fazem andar com a força dos braços.",
+     "Me usam em corridas em rios e lagos.",
+     "Antigamente me tiravam de um tronco.",
+     "Quem me conduz olha para a frente e usa um remo de pá única.",
+     "Sou uma embarcação pequena, estreita e leve, movida a remo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "canoë",
+     "canoe",
+     "canot"
+    ],
+    "indizi": [
+     "On me fait avancer à la force des bras.",
+     "On m'utilise pour des courses sur les rivières et les lacs.",
+     "Autrefois, on me creusait dans un tronc.",
+     "Qui me dirige regarde vers l'avant et utilise une pagaie.",
+     "Je suis une petite embarcation étroite et légère, menée à la pagaie."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kanu",
+     "Kanus"
+    ],
+    "indizi": [
+     "Man bewegt mich mit der Kraft der Arme.",
+     "Man benutzt mich bei Rennen auf Flüssen und Seen.",
+     "Früher höhlte man mich aus einem Baumstamm.",
+     "Wer mich lenkt, schaut nach vorn und benutzt ein Paddel.",
+     "Ich bin ein kleines, schmales, leichtes Boot, das man mit einem Paddel bewegt."
+    ]
+   }
+  }
+ }
+]
