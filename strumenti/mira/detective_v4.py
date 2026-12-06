@@ -211,6 +211,33 @@ def ripara_parole(testo, rec, dove):
     return testo
 
 
+CORREZIONI = """Sei una correttrice di bozze italiana molto precisa. Trova SOLO errori veri: accordi sbagliati (genere, numero,
+articoli, preposizioni articolate), participi, verbi sbagliati, parole storpiate o inesistenti, parole di altre lingue.
+Non toccare lo stile, i nomi propri, la punteggiatura né le scelte di parole corrette.
+Per ogni errore copia ESATTAMENTE il pezzo sbagliato (2-6 parole, identico al testo) e scrivi il pezzo corretto.
+Se non ci sono errori restituisci una lista vuota.
+Rispondi SOLO con JSON: {"correzioni": [{"sbagliato": "", "giusto": ""}]}"""
+
+
+def rifinisci(testo, rec, dove, parola=""):
+    """Correzioni minime: si sostituisce solo il pezzo sbagliato, mai la frase intera (così non si creano errori nuovi)."""
+    for giro in range(3):
+        r = mira(CORREZIONI, testo, pensa=True).get("correzioni", []) or []
+        fatte = []
+        for c in r:
+            a, b = str(c.get("sbagliato", "")), str(c.get("giusto", ""))
+            if not a or not b or a == b or testo.count(a) != 1 or len(b.split()) > len(a.split()) + 3:
+                continue
+            if STRANI.search(b) or (parola and conta(b, parola)[0] + conta(b, parola)[1] > 0):
+                continue
+            testo = testo.replace(a, b)
+            fatte.append([a, b])
+        rec.setdefault("rifinitura", []).append({"dove": dove, "giro": giro + 1, "correzioni": fatte})
+        if not fatte:
+            break
+    return testo
+
+
 def scheda_pubblica(b):
     return {"fatto": b["fatto"], "luoghi": b.get("luoghi"), "cronologia": b.get("cronologia"),
             "sospettati": [{k: s.get(k) for k in ("id", "nome", "ruolo", "descrizione", "alibi_dichiarato")} for s in b["sospettati"]]}
@@ -462,7 +489,7 @@ def storia(o, parole, buone, rec, t0):
             intro = mira(SCRIVI_CORTO % (760, ""), intro, testo=True)
         if len(intro) <= 800:
             break
-    intro = ripara_parole(intro, rec, "introduzione")
+    intro = rifinisci(ripara_parole(intro, rec, "introduzione"), rec, "introduzione")
     capitoli = []
     for n, cap in enumerate(o["capitoli"], 1):
         elenco_ind = "; ".join(ti[i] for i in cap["indizi"])
@@ -478,7 +505,7 @@ def storia(o, parole, buone, rec, t0):
             if es == 1 and altre == 0 and len(testo) <= 3000:
                 break
             nota = "\nATTENZIONE: nella versione precedente la parola «%s» compariva %d volte (più %d forme simili) e il testo era lungo %d caratteri." % (pw[n - 1], es, altre, len(testo))
-        capitoli.append(ripara_parole(testo, rec, "capitolo %d" % n))
+        capitoli.append(rifinisci(ripara_parole(testo, rec, "capitolo %d" % n), rec, "capitolo %d" % n, pw[n - 1]))
     rec["tempi"]["storia"] = round(time.time() - t0)
     salva()
     for giro in range(3):
@@ -489,12 +516,12 @@ def storia(o, parole, buone, rec, t0):
         for dove in {str(p.get("dove")) for p in rev["problemi"]}:
             desc = "; ".join(p["descrizione"] for p in rev["problemi"] if str(p.get("dove")) == dove)
             if dove.lower().startswith("intro"):
-                nuova = ripara_parole(pulisci(mira(v3.CORREGGI % desc, intro, testo=True)), rec, dove)
+                nuova = rifinisci(ripara_parole(pulisci(mira(v3.CORREGGI % desc, intro, testo=True)), rec, dove), rec, dove)
                 if len(nuova) <= 800:
                     intro = nuova
             elif re.sub(r"\D", "", dove) and 1 <= int(re.sub(r"\D", "", dove)[:1]) <= 4:
                 k = int(re.sub(r"\D", "", dove)[:1]) - 1
-                nuovo = ripara_parole(pulisci(mira(v3.CORREGGI % desc + "\nLa parola «%s» deve restare esattamente una volta." % pw[k], capitoli[k], testo=True)), rec, dove)
+                nuovo = rifinisci(ripara_parole(pulisci(mira(v3.CORREGGI % desc + "\nLa parola «%s» deve restare esattamente una volta." % pw[k], capitoli[k], testo=True)), rec, dove), rec, dove, pw[k])
                 if (not pw[k] or conta(nuovo, pw[k]) == (1, 0)) and len(nuovo) <= 3000:
                     capitoli[k] = nuovo
     rec["tempi"]["revisione"] = round(time.time() - t0)
