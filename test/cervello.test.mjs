@@ -17,6 +17,7 @@ function ambiente({ mira = { provider: "thunder", id: "0b8f3a2c-1d2e-4f50-9a6b-7
     chiamate.push({ url: u, corpo: opz.body ? JSON.parse(opz.body) : null, h: opz.headers || {} });
     if (u.startsWith("https://api.runpod.io")) return new Response("{}", { status: 500 });
     if (u.endsWith("/salute")) return surrexi ? Response.json({ pronto: true }) : new Response("no", { status: 503 });
+    if (u.endsWith("/v1/audio/speech")) return new Response(new Uint8Array([82, 73, 70, 70]), { headers: { "content-type": "audio/wav" } });
     return Response.json(RISPOSTA);
   };
   const a = crea({ AEHTRA_CHATPOD: { attuale: async () => (mira ? { ...mira, token: "tok-mira" } : null) } });
@@ -96,4 +97,21 @@ test("cervello: le istruzioni di sistema del gioco arrivano a Mira dentro l'ulti
   assert.equal(c.messages[0].content, "prima");
   assert.match(c.messages[2].content[0].text, /^Istruzioni del gioco Allusive[\s\S]*Sei Surrexi[\s\S]*Richiesta:\ncosa vedi\?$/);
   assert.equal(c.messages[2].content[1].type, "image_url");
+});
+
+test("cervello: la voce segue Mira (su Thunder dal suo percorso d'ingresso, su RunPod diretta)", async () => {
+  const a = ambiente({ mira: { provider: "thunder", id: "0b8f3a2c-1d2e-4f50-9a6b-7c8d9e0f1a2b", accesso: "percorso-segreto-1234" } });
+  const r = await a.chiama("/api/aehtra/voce", { corpo: { testo: "Ciao" } });
+  assert.equal(r.status, 200);
+  assert.ok(a.chiamate.some((x) => x.url === "https://0b8f3a2c-1d2e-4f50-9a6b-7c8d9e0f1a2b-8000.thundercompute.net/percorso-segreto-1234/v1/audio/speech"));
+
+  const b = ambiente({ mira: { provider: "runpod", id: "abc123pod" } });
+  assert.equal((await b.chiama("/api/aehtra/voce", { corpo: { testo: "Ciao" } })).status, 200);
+  assert.ok(b.chiamate.some((x) => x.url === "https://abc123pod-8000.proxy.runpod.net/v1/audio/speech"));
+
+  // Thunder senza percorso (server di Mira non ancora aggiornato) e nessuna Surrexi: voce spenta, niente indirizzi a caso
+  const c = ambiente({ mira: { provider: "thunder", id: "0b8f3a2c-1d2e-4f50-9a6b-7c8d9e0f1a2b" } });
+  const rc = await c.chiama("/api/aehtra/voce", { corpo: { testo: "Ciao" } });
+  assert.equal(rc.status, 503);
+  assert.ok(!c.chiamate.some((x) => x.url.includes("audio/speech")));
 });

@@ -18,7 +18,10 @@ export async function miraOra(env) {
   const thunder = pod.provider === "thunder" && UUID.test(String(pod.id));
   if (!thunder && !/^[a-z0-9]{1,40}$/.test(String(pod.id))) return null;
   const host = thunder ? pod.id + "-8000.thundercompute.net" : pod.id + "-8000.proxy.runpod.net";
-  return { base: "https://" + host, token: String(pod.token), dove: thunder ? "Thunder" : "RunPod" };
+  // Le rotte classiche (voce) su Thunder stanno dietro un percorso segreto che il server di Mira passa come «accesso».
+  const accesso = typeof pod.accesso === "string" && /^[\w-]{8,80}$/.test(pod.accesso) ? pod.accesso : "";
+  const classica = thunder ? (accesso ? "https://" + host + "/" + accesso : "") : "https://" + host;
+  return { base: "https://" + host, token: String(pod.token), dove: thunder ? "Thunder" : "RunPod", classica };
 }
 
 /** Indirizzo della vecchia Surrexi se è accesa e pronta (controllo ricordato per 30 secondi). */
@@ -107,4 +110,22 @@ export async function chiediCervello(env, rac, token, corpo, { timeout = 60000, 
     signal: AbortSignal.timeout(timeout),
   });
   return { r, cervello: d.cervello };
+}
+
+/**
+ * Dove chiedere la voce (Qwen3-TTS, /v1/audio/speech): la stessa macchina del cervello scelto, con ripiego sull'altra.
+ * Con Mira serve la sua entrata classica (su Thunder arriva dal server di Mira); con Surrexi l'indirizzo registrato.
+ */
+export async function voceBase(env, rac, token) {
+  const scelto = await sceltaCervello(rac, token);
+  const mira = async () => ((await miraOra(env)) || {}).classica || "";
+  const surrexi = async () => {
+    try { const u = String((await (await rac.fetch(new Request("https://x/api/aehtra/pod"))).json()).url || ""); return /^https:\/\//.test(u) ? u : ""; }
+    catch (e) { return ""; }
+  };
+  for (const prova of scelto === "surrexi" ? [surrexi, mira] : [mira, surrexi]) {
+    const u = await prova();
+    if (u) return u;
+  }
+  return "";
 }

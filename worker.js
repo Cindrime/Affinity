@@ -6193,8 +6193,9 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       let b; try { b = await req.json(); } catch (e) { return J({ errore: "json" }, 400); }
       const testo = String(b.testo || "").replace(/\s+/g, " ").trim().slice(0, 600);
       if (!testo) return J({ errore: "Testo vuoto." }, 400);
-      const info = await (await stub.fetch(new Request("https://x/api/aehtra/pod"))).json();
-      if (!info.url) return J({ errore: "Aethra è spenta." }, 503);
+      // Cervello unico: la voce segue Mira (o la vecchia Surrexi, se è lei la scelta).
+      const info = { url: await Cervello.voceBase(env, stub, TOKEN) };
+      if (!info.url) return J({ errore: "La voce è spenta in questo momento." }, 503);
       ctx.waitUntil(stub.fetch(new Request("https://x/api/aehtra/usato", { method: "POST" })).catch(() => {}));
       try {
         const r = await fetch(info.url + "/v1/audio/speech/flusso", {
@@ -6219,8 +6220,9 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       let b; try { b = await req.json(); } catch (e) { return J({ errore: "json" }, 400); }
       const testo = String(b.testo || "").replace(/\s+/g, " ").trim().slice(0, 600);
       if (!testo) return J({ errore: "Testo vuoto." }, 400);
-      const info = await (await stub.fetch(new Request("https://x/api/aehtra/pod"))).json();
-      if (!info.url) return J({ errore: "Aethra è spenta." }, 503);
+      // Cervello unico: la voce segue Mira (o la vecchia Surrexi, se è lei la scelta).
+      const info = { url: await Cervello.voceBase(env, stub, TOKEN) };
+      if (!info.url) return J({ errore: "La voce è spenta in questo momento." }, 503);
       ctx.waitUntil(stub.fetch(new Request("https://x/api/aehtra/usato", { method: "POST" })).catch(() => {}));
       try {
         const r = await fetch(info.url + "/v1/audio/speech", {
@@ -6244,7 +6246,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
     // (pod/voce_aehtra.wav) e usare la stessa voce su tutti i pod.
     if (u.pathname === "/api/aehtra/voce-riferimento.wav" || u.pathname === "/api/aehtra/voce-riferimento.txt") {
       const stub = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
-      const info = await (await stub.fetch(new Request("https://x/api/aehtra/pod"))).json();
+      const info = { url: await Cervello.voceBase(env, stub, TOKEN) };
       if (!info.url) return new Response("spento", { status: 503 });
       const r = await fetch(info.url + "/voce/riferimento." + (u.pathname.endsWith(".wav") ? "wav" : "txt"), { signal: AbortSignal.timeout(20000) }).catch(() => null);
       if (!r || !r.ok) return new Response("non ancora", { status: 404 });
