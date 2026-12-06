@@ -1,0 +1,633 @@
+[
+ {
+  "id": "enc-G002",
+  "parola": "napoli",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Considerata» tradiva il genere femminile, la pizza al terzo indizio e il vulcano al secondo erano troppo presto: indizi riordinati, con i luoghi (Campania, Vesuvio) solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Città conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "napoli"
+    ],
+    "indizi": [
+     "È una città.",
+     "Si affaccia sul mare.",
+     "La sua cucina è famosa in tutto il mondo.",
+     "Le è vicino un vulcano e ha un golfo celebre.",
+     "È la città della pizza, ai piedi del Vesuvio."
+    ],
+    "spiegazioni": [
+     "Napoli è la città più grande del Sud Italia.",
+     "Napoli è una città di mare, con un porto antichissimo.",
+     "La cucina di Napoli è tra le più amate al mondo.",
+     "Il golfo di Napoli è dominato da un vulcano ancora attivo.",
+     "Napoli è la patria della pizza ed è all'ombra del Vesuvio."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "naples"
+    ],
+    "indizi": [
+     "It is a city.",
+     "It faces the sea.",
+     "Its food is famous all over the world.",
+     "A volcano is nearby and it has a famous bay.",
+     "It is the city of pizza, at the foot of Vesuvius."
+    ],
+    "spiegazioni": [
+     "Naples is the largest city in southern Italy.",
+     "Naples is a seaside city with a very old port.",
+     "The food of Naples is among the best loved in the world.",
+     "The Bay of Naples is overlooked by a still active volcano.",
+     "Naples is the home of pizza and lies in the shadow of Vesuvius."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "nápoles",
+     "napoles"
+    ],
+    "indizi": [
+     "Es una ciudad.",
+     "Mira al mar.",
+     "Su cocina es famosa en todo el mundo.",
+     "Tiene un volcán cerca y un golfo célebre.",
+     "Es la ciudad de la pizza, al pie del Vesubio."
+    ],
+    "spiegazioni": [
+     "Nápoles es la ciudad más grande del sur de Italia.",
+     "Nápoles es una ciudad costera con un puerto antiquísimo.",
+     "La cocina de Nápoles es de las más queridas del mundo.",
+     "El golfo de Nápoles está dominado por un volcán aún activo.",
+     "Nápoles es la cuna de la pizza y está a la sombra del Vesubio."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "nápoles",
+     "napoles"
+    ],
+    "indizi": [
+     "É uma cidade.",
+     "Fica de frente para o mar.",
+     "Sua cozinha é famosa no mundo todo.",
+     "Tem um vulcão perto e um golfo célebre.",
+     "É a cidade da pizza, ao pé do Vesúvio."
+    ],
+    "spiegazioni": [
+     "Nápoles é a maior cidade do sul da Itália.",
+     "Nápoles é uma cidade litorânea com um porto antiquíssimo.",
+     "A cozinha de Nápoles é uma das mais amadas do mundo.",
+     "O golfo de Nápoles é dominado por um vulcão ainda ativo.",
+     "Nápoles é o berço da pizza e fica à sombra do Vesúvio."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "naples"
+    ],
+    "indizi": [
+     "C'est une ville.",
+     "Cela donne sur la mer.",
+     "Sa cuisine est célèbre dans le monde entier.",
+     "Un volcan est tout proche et son golfe est célèbre.",
+     "La pizza y est née, au pied du Vésuve."
+    ],
+    "spiegazioni": [
+     "Naples est la plus grande ville du sud de l'Italie.",
+     "Naples est une ville portuaire très ancienne.",
+     "La cuisine de Naples est parmi les plus aimées au monde.",
+     "Le golfe de Naples est dominé par un volcan encore actif.",
+     "Naples est la patrie de la pizza, à l'ombre du Vésuve."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "neapel"
+    ],
+    "indizi": [
+     "Es ist eine Stadt.",
+     "Es liegt am Meer.",
+     "Seine Küche ist weltberühmt.",
+     "Ein Vulkan ist nah, und es hat einen berühmten Golf.",
+     "Es ist die Stadt der Pizza, am Fuß des Vesuv."
+    ],
+    "spiegazioni": [
+     "Neapel ist die größte Stadt Süditaliens.",
+     "Neapel ist eine Hafenstadt mit uraltem Hafen.",
+     "Die Küche Neapels gehört zu den beliebtesten der Welt.",
+     "Über dem Golf von Neapel thront ein noch aktiver Vulkan.",
+     "Neapel ist die Heimat der Pizza und liegt im Schatten des Vesuv."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G003",
+  "parola": "firenze",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi citavano persone (Michelangelo, Botticelli, Brunelleschi), non ammesse, e «famosa» tradiva il genere: indizi riscritti senza nomi di persona, con i luoghi (Ponte Vecchio, Toscana) solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Città conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "firenze"
+    ],
+    "indizi": [
+     "È una città.",
+     "Nel Rinascimento era tra i centri culturali più importanti d'Europa.",
+     "Custodisce capolavori di pittura e scultura.",
+     "Ha un ponte pieno di botteghe d'oro sul fiume Arno.",
+     "È il capoluogo della Toscana, con una grande cupola rossa."
+    ],
+    "spiegazioni": [
+     "Firenze è una città d'arte nell'Italia centrale.",
+     "Firenze è considerata la culla del Rinascimento.",
+     "Firenze ospita musei celebri come gli Uffizi.",
+     "Il Ponte Vecchio di Firenze è pieno di gioiellerie e attraversa l'Arno.",
+     "Firenze è il capoluogo toscano, famoso per la cupola del Duomo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "florence"
+    ],
+    "indizi": [
+     "It is a city.",
+     "In the Renaissance it was one of Europe's main cultural centres.",
+     "It holds masterpieces of painting and sculpture.",
+     "It has a bridge full of gold shops over the Arno.",
+     "It is the capital of Tuscany, with a great red dome."
+    ],
+    "spiegazioni": [
+     "Florence is an art city in central Italy.",
+     "Florence is considered the cradle of the Renaissance.",
+     "Florence has famous museums like the Uffizi.",
+     "The Ponte Vecchio in Florence is lined with jewellers and crosses the Arno.",
+     "Florence is the capital of Tuscany, famous for its cathedral dome."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "florencia"
+    ],
+    "indizi": [
+     "Es una ciudad.",
+     "En el Renacimiento fue uno de los centros culturales de Europa.",
+     "Guarda obras maestras de pintura y escultura.",
+     "Tiene un puente lleno de joyerías sobre el Arno.",
+     "Es la capital de la Toscana, con una gran cúpula roja."
+    ],
+    "spiegazioni": [
+     "Florencia es una ciudad de arte en el centro de Italia.",
+     "Florencia es considerada la cuna del Renacimiento.",
+     "Florencia tiene museos famosos como los Uffizi.",
+     "El Ponte Vecchio de Florencia está lleno de joyerías y cruza el Arno.",
+     "Florencia es la capital de la Toscana, famosa por la cúpula de su catedral."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "florença",
+     "florenca"
+    ],
+    "indizi": [
+     "É uma cidade.",
+     "No Renascimento foi um dos centros culturais da Europa.",
+     "Guarda obras-primas de pintura e escultura.",
+     "Tem uma ponte cheia de joalherias sobre o Arno.",
+     "É a capital da Toscana, com uma grande cúpula vermelha."
+    ],
+    "spiegazioni": [
+     "Florença é uma cidade de arte no centro da Itália.",
+     "Florença é considerada o berço do Renascimento.",
+     "Florença tem museus famosos como a Galleria degli Uffizi.",
+     "A Ponte Vecchio de Florença é cheia de joalherias e cruza o Arno.",
+     "Florença é a capital da Toscana, famosa pela cúpula da catedral."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "florence"
+    ],
+    "indizi": [
+     "C'est une ville.",
+     "À la Renaissance ce fut l'un des grands centres culturels d'Europe.",
+     "On y garde des chefs-d'œuvre de peinture et de sculpture.",
+     "Un pont couvert de bijouteries y enjambe l'Arno.",
+     "C'est le chef-lieu de la Toscane, avec une grande coupole rouge."
+    ],
+    "spiegazioni": [
+     "Florence est une ville d'art au centre de l'Italie.",
+     "Florence est considérée comme le berceau de la Renaissance.",
+     "Florence abrite des musées célèbres comme les Offices.",
+     "Le Ponte Vecchio de Florence est bordé de bijoutiers et traverse l'Arno.",
+     "Florence est le chef-lieu de la Toscane, célèbre pour la coupole de sa cathédrale."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "florenz"
+    ],
+    "indizi": [
+     "Es ist eine Stadt.",
+     "In der Renaissance war es eines der Kulturzentren Europas.",
+     "Es bewahrt Meisterwerke der Malerei und Bildhauerei.",
+     "Es hat eine Brücke voller Goldläden über dem Arno.",
+     "Es ist die Hauptstadt der Toskana, mit einer großen roten Kuppel."
+    ],
+    "spiegazioni": [
+     "Florenz ist eine Kunststadt in Mittelitalien.",
+     "Florenz gilt als Wiege der Renaissance.",
+     "Florenz hat berühmte Museen wie die Uffizien.",
+     "Der Ponte Vecchio in Florenz ist voller Juweliere und überquert den Arno.",
+     "Florenz ist die Hauptstadt der Toskana, berühmt für seine Domkuppel."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G004",
+  "parola": "torino",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Associata» tradiva il genere femminile e le Alpi e il Po comparivano al terzo indizio: indizi resi neutri, con i luoghi (Po, Piemonte, Mole) solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Città conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "torino"
+    ],
+    "indizi": [
+     "È una città.",
+     "Ha strade dritte e larghe, ad angolo retto.",
+     "Ha una lunga storia legata alle automobili.",
+     "Fu la prima capitale d'Italia e ci passa il Po.",
+     "È il capoluogo del Piemonte, con la Mole Antonelliana."
+    ],
+    "spiegazioni": [
+     "Torino è una grande città del Nord Italia.",
+     "Le vie del centro di Torino formano una griglia regolare.",
+     "Torino è la patria storica dell'industria automobilistica italiana.",
+     "Torino fu la prima capitale del Regno d'Italia, sulle rive del Po.",
+     "Torino è il capoluogo piemontese e il suo simbolo è la Mole Antonelliana."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "turin",
+     "torino"
+    ],
+    "indizi": [
+     "It is a city.",
+     "It has straight, wide streets at right angles.",
+     "It has a long history tied to cars.",
+     "It was Italy's first capital and the Po flows through it.",
+     "It is the capital of Piedmont, with the Mole Antonelliana."
+    ],
+    "spiegazioni": [
+     "Turin is a large city in northern Italy.",
+     "The streets of central Turin form a regular grid.",
+     "Turin is the historic home of Italy's car industry.",
+     "Turin was the first capital of the Kingdom of Italy, on the Po.",
+     "Turin is the capital of Piedmont and its symbol is the Mole Antonelliana."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "turín",
+     "turin"
+    ],
+    "indizi": [
+     "Es una ciudad.",
+     "Tiene calles rectas y anchas, en ángulo recto.",
+     "Tiene una larga historia ligada a los coches.",
+     "Fue la primera capital de Italia y la cruza el Po.",
+     "Es la capital del Piamonte, con la Mole Antonelliana."
+    ],
+    "spiegazioni": [
+     "Turín es una gran ciudad del norte de Italia.",
+     "Las calles del centro de Turín forman una cuadrícula regular.",
+     "Turín es la cuna histórica de la industria automovilística italiana.",
+     "Turín fue la primera capital del Reino de Italia, a orillas del Po.",
+     "Turín es la capital del Piamonte y su símbolo es la Mole Antonelliana."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "turim"
+    ],
+    "indizi": [
+     "É uma cidade.",
+     "Tem ruas retas e largas, em ângulo reto.",
+     "Tem uma longa história ligada aos carros.",
+     "Foi a primeira capital da Itália e o Pó a atravessa.",
+     "É a capital do Piemonte, com a Mole Antonelliana."
+    ],
+    "spiegazioni": [
+     "Turim é uma grande cidade do norte da Itália.",
+     "As ruas do centro de Turim formam uma grade regular.",
+     "Turim é o berço histórico da indústria automobilística italiana.",
+     "Turim foi a primeira capital do Reino da Itália, às margens do Pó.",
+     "Turim é a capital do Piemonte e seu símbolo é a Mole Antonelliana."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "turin"
+    ],
+    "indizi": [
+     "C'est une ville.",
+     "Ses rues sont droites et larges, à angle droit.",
+     "Son histoire est très liée aux voitures.",
+     "Ce fut la première capitale de l'Italie, et le Pô la traverse.",
+     "C'est le chef-lieu du Piémont, avec la Mole Antonelliana."
+    ],
+    "spiegazioni": [
+     "Turin est une grande ville du nord de l'Italie.",
+     "Les rues du centre de Turin forment un quadrillage régulier.",
+     "Turin est le berceau historique de l'industrie automobile italienne.",
+     "Turin fut la première capitale du Royaume d'Italie, au bord du Pô.",
+     "Turin est le chef-lieu du Piémont et son symbole est la Mole Antonelliana."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "turin"
+    ],
+    "indizi": [
+     "Es ist eine Stadt.",
+     "Es hat gerade, breite Straßen im rechten Winkel.",
+     "Seine Geschichte ist eng mit Autos verbunden.",
+     "Es war Italiens erste Hauptstadt, und der Po fließt hindurch.",
+     "Es ist die Hauptstadt des Piemont, mit der Mole Antonelliana."
+    ],
+    "spiegazioni": [
+     "Turin ist eine große Stadt in Norditalien.",
+     "Die Straßen im Zentrum Turins bilden ein regelmäßiges Raster.",
+     "Turin ist die historische Heimat der italienischen Autoindustrie.",
+     "Turin war die erste Hauptstadt des Königreichs Italien, am Po.",
+     "Turin ist die Hauptstadt des Piemont, sein Wahrzeichen ist die Mole Antonelliana."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G005",
+  "parola": "parigi",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Associata» tradiva il genere femminile, il quarto indizio conteneva un numero (trecento metri) e il museo con la piramide arrivava al terzo: indizi resi neutri, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Città conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "parigi"
+    ],
+    "indizi": [
+     "È una città.",
+     "Si associa a moda, arte e buona cucina.",
+     "La attraversa un fiume con tanti ponti.",
+     "Ha un museo con una piramide di vetro e la Senna.",
+     "È la capitale della Francia, con la torre Eiffel."
+    ],
+    "spiegazioni": [
+     "Parigi è una delle città più visitate al mondo.",
+     "Parigi è famosa per la moda, i musei e i bistrot.",
+     "A Parigi la Senna scorre sotto decine di ponti.",
+     "Il Louvre di Parigi ha un ingresso a forma di piramide di vetro.",
+     "Parigi è la capitale francese e il suo simbolo è la torre Eiffel."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "paris"
+    ],
+    "indizi": [
+     "It is a city.",
+     "It is linked to fashion, art and fine food.",
+     "A river with many bridges runs through it.",
+     "It has a museum with a glass pyramid and the Seine.",
+     "It is the capital of France, with the Eiffel Tower."
+    ],
+    "spiegazioni": [
+     "Paris is one of the most visited cities in the world.",
+     "Paris is famous for fashion, museums and bistros.",
+     "In Paris the Seine flows under dozens of bridges.",
+     "The Louvre in Paris has a glass pyramid entrance.",
+     "Paris is the French capital and its symbol is the Eiffel Tower."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "parís",
+     "paris"
+    ],
+    "indizi": [
+     "Es una ciudad.",
+     "Se asocia a la moda, el arte y la buena cocina.",
+     "La cruza un río con muchos puentes.",
+     "Tiene un museo con una pirámide de cristal y el Sena.",
+     "Es la capital de Francia, con la torre Eiffel."
+    ],
+    "spiegazioni": [
+     "París es una de las ciudades más visitadas del mundo.",
+     "París es famosa por la moda, los museos y los bistrós.",
+     "En París el Sena pasa bajo decenas de puentes.",
+     "El Louvre de París tiene una entrada en forma de pirámide de cristal.",
+     "París es la capital francesa y su símbolo es la torre Eiffel."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "paris"
+    ],
+    "indizi": [
+     "É uma cidade.",
+     "Associa-se à moda, à arte e à boa cozinha.",
+     "Um rio com muitas pontes a atravessa.",
+     "Tem um museu com uma pirâmide de vidro e o Sena.",
+     "É a capital da França, com a torre Eiffel."
+    ],
+    "spiegazioni": [
+     "Paris é uma das cidades mais visitadas do mundo.",
+     "Paris é famosa pela moda, pelos museus e pelos bistrôs.",
+     "Em Paris o Sena passa sob dezenas de pontes.",
+     "O Louvre de Paris tem uma entrada em forma de pirâmide de vidro.",
+     "Paris é a capital francesa e seu símbolo é a torre Eiffel."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "paris"
+    ],
+    "indizi": [
+     "C'est une ville.",
+     "On l'associe à la mode, à l'art et à la gastronomie.",
+     "Un fleuve aux nombreux ponts la traverse.",
+     "On y trouve un musée avec une pyramide de verre et la Seine.",
+     "C'est la capitale de la France, avec la tour Eiffel."
+    ],
+    "spiegazioni": [
+     "Paris est l'une des villes les plus visitées au monde.",
+     "Paris est célèbre pour la mode, les musées et les bistrots.",
+     "À Paris la Seine passe sous des dizaines de ponts.",
+     "Le Louvre à Paris a une entrée en forme de pyramide de verre.",
+     "Paris est la capitale française et son symbole est la tour Eiffel."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "paris"
+    ],
+    "indizi": [
+     "Es ist eine Stadt.",
+     "Man verbindet es mit Mode, Kunst und gutem Essen.",
+     "Ein Fluss mit vielen Brücken fließt hindurch.",
+     "Es hat ein Museum mit einer Glaspyramide und die Seine.",
+     "Es ist die Hauptstadt Frankreichs, mit dem Eiffelturm."
+    ],
+    "spiegazioni": [
+     "Paris ist eine der meistbesuchten Städte der Welt.",
+     "Paris ist berühmt für Mode, Museen und Bistros.",
+     "In Paris fließt die Seine unter Dutzenden Brücken.",
+     "Der Louvre in Paris hat einen Eingang in Form einer Glaspyramide.",
+     "Paris ist die französische Hauptstadt, ihr Wahrzeichen ist der Eiffelturm."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G006",
+  "parola": "londra",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Attraversata» e «famosa» tradivano il genere femminile e il Big Ben compariva al secondo indizio: indizi resi neutri, con i luoghi (Tamigi, Big Ben, Regno Unito) solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Città conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "londra"
+    ],
+    "indizi": [
+     "È una città.",
+     "Esiste fin dai tempi dei Romani.",
+     "Ha la metropolitana più antica del mondo.",
+     "Ci passa il Tamigi e ha il Big Ben.",
+     "È la capitale del Regno Unito, con gli autobus rossi."
+    ],
+    "spiegazioni": [
+     "Londra è una delle metropoli più grandi d'Europa.",
+     "Londra fu fondata dai Romani con il nome di Londinium.",
+     "La metropolitana di Londra è la più antica del mondo.",
+     "Il Tamigi attraversa Londra e accanto al Parlamento c'è il Big Ben.",
+     "Londra è la capitale britannica, famosa per gli autobus rossi a due piani."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "london"
+    ],
+    "indizi": [
+     "It is a city.",
+     "It has existed since Roman times.",
+     "It has the oldest underground railway in the world.",
+     "The Thames flows through it and it has Big Ben.",
+     "It is the capital of the United Kingdom, with red buses."
+    ],
+    "spiegazioni": [
+     "London is one of the largest cities in Europe.",
+     "London was founded by the Romans as Londinium.",
+     "The London Underground is the oldest in the world.",
+     "The Thames crosses London, and Big Ben stands by Parliament.",
+     "London is the British capital, famous for its red double-decker buses."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "londres"
+    ],
+    "indizi": [
+     "Es una ciudad.",
+     "Existe desde la época romana.",
+     "Tiene el metro más antiguo del mundo.",
+     "La cruza el Támesis y tiene el Big Ben.",
+     "Es la capital del Reino Unido, con autobuses rojos."
+    ],
+    "spiegazioni": [
+     "Londres es una de las mayores ciudades de Europa.",
+     "Londres fue fundada por los romanos con el nombre de Londinium.",
+     "El metro de Londres es el más antiguo del mundo.",
+     "El Támesis cruza Londres y junto al Parlamento está el Big Ben.",
+     "Londres es la capital británica, famosa por sus autobuses rojos de dos pisos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "londres"
+    ],
+    "indizi": [
+     "É uma cidade.",
+     "Existe desde a época romana.",
+     "Tem o metrô mais antigo do mundo.",
+     "O Tâmisa a atravessa e tem o Big Ben.",
+     "É a capital do Reino Unido, com ônibus vermelhos."
+    ],
+    "spiegazioni": [
+     "Londres é uma das maiores cidades da Europa.",
+     "Londres foi fundada pelos romanos com o nome de Londinium.",
+     "O metrô de Londres é o mais antigo do mundo.",
+     "O Tâmisa atravessa Londres e ao lado do Parlamento fica o Big Ben.",
+     "Londres é a capital britânica, famosa pelos ônibus vermelhos de dois andares."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "londres"
+    ],
+    "indizi": [
+     "C'est une ville.",
+     "Cela existe depuis l'époque romaine.",
+     "On y trouve le plus vieux métro du monde.",
+     "La Tamise la traverse et on y voit Big Ben.",
+     "C'est la capitale du Royaume-Uni, avec des bus rouges."
+    ],
+    "spiegazioni": [
+     "Londres est l'une des plus grandes villes d'Europe.",
+     "Londres fut fondée par les Romains sous le nom de Londinium.",
+     "Le métro de Londres est le plus ancien du monde.",
+     "La Tamise traverse Londres et Big Ben se dresse près du Parlement.",
+     "Londres est la capitale britannique, célèbre pour ses bus rouges à impériale."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "london"
+    ],
+    "indizi": [
+     "Es ist eine Stadt.",
+     "Es existiert seit der Römerzeit.",
+     "Es hat die älteste U-Bahn der Welt.",
+     "Die Themse fließt hindurch, und dort steht Big Ben.",
+     "Es ist die Hauptstadt des Vereinigten Königreichs, mit roten Bussen."
+    ],
+    "spiegazioni": [
+     "London ist eine der größten Städte Europas.",
+     "London wurde von den Römern als Londinium gegründet.",
+     "Die Londoner U-Bahn ist die älteste der Welt.",
+     "Die Themse fließt durch London, und Big Ben steht am Parlament.",
+     "London ist die britische Hauptstadt, berühmt für rote Doppeldeckerbusse."
+    ]
+   }
+  }
+ }
+]
