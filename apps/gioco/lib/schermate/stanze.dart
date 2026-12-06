@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:motore_gioco/motore_gioco.dart';
+import '../servizi/ritmo.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import 'negozio.dart' show Intestazione;
@@ -57,7 +58,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
 
   void _segui() {
     _t?.cancel();
-    _t = Timer.periodic(const Duration(seconds: 2), (_) => _chiama('stanza-stato'));
+    _t = Timer.periodic(const Duration(seconds: 2), (_) { if (Ritmo.inPrimoPiano) _chiama('stanza-stato'); });
   }
 
   Future<void> _chiama(String rotta, [Map<String, dynamic>? extra]) async {
@@ -346,7 +347,7 @@ class _BarraStanzaState extends State<_BarraStanza> {
   @override
   void initState() {
     super.initState();
-    _t = Timer.periodic(const Duration(seconds: 3), (_) => _leggi());
+    _t = Timer.periodic(const Duration(seconds: 3), (_) { if (Ritmo.inPrimoPiano) _leggi(); });
     _leggi();
   }
 

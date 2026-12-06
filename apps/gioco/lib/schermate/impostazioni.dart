@@ -90,14 +90,22 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
               Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Qualità grafica', style: serif(18)),
                 const SizedBox(height: 6),
-                const Text('Standard (consigliata): animazioni leggere a 30 fotogrammi al secondo. Eco: niente effetti animati, il telefono resta più fresco e la batteria dura di più. Ultra e Cinematic: 60 fotogrammi e più particelle, scaldano di più. Rispetta Riduci movimento del dispositivo.', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+                const Text('Standard (consigliata): animazioni leggere a 30 fotogrammi al secondo. Eco: niente effetti animati, il telefono resta più fresco e la batteria dura di più (si accende da sola col Risparmio energetico o col telefono caldo). Ultra e Cinematic: 60 fotogrammi e più particelle, scaldano di più. Rispetta Riduci movimento del dispositivo.', style: TextStyle(color: kSmorto, fontSize: 12.5)),
                 const SizedBox(height: 8),
                 ValueListenableBuilder<QualitaVfx>(
-                  valueListenable: GraficaVfx.qualita,
+                  valueListenable: GraficaVfx.scelta,
                   builder: (context, q, _) => Wrap(spacing: 8, runSpacing: 4, children: [
                     for (final (valore, titolo) in const [(QualitaVfx.eco, 'Eco'), (QualitaVfx.standard, 'Standard'), (QualitaVfx.ultra, 'Ultra'), (QualitaVfx.cinematic, 'Cinematic')])
                       ChoiceChip(label: Text(titolo, style: const TextStyle(fontFamily: 'AffinitySans')), selected: q == valore, onSelected: (_) => GraficaVfx.imposta(valore)),
                   ]),
+                ),
+                ValueListenableBuilder<String?>(
+                  valueListenable: GraficaVfx.protezione,
+                  builder: (context, motivo, _) => motivo == null ? const SizedBox.shrink() : Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text('Adesso Allusive usa la grafica Eco perché $motivo: torna alla tua scelta appena passa.',
+                      style: const TextStyle(color: kOroChiaro, fontSize: 12.5)),
+                  ),
                 ),
               ])),
               const SizedBox(height: 10),

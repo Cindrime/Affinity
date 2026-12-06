@@ -8,14 +8,36 @@ import 'qualita_vfx.dart';
 /// sugli iPhone ProMotion sono 120 volte al secondo, e il telefono scaldava. Adesso battono tutte insieme
 /// a 30 fotogrammi al secondo (60 con grafica Ultra o Cinematic), e si fermano del tutto quando l'app
 /// non è in primo piano.
+///
+/// Si fermano anche dopo [riposo] senza tocchi (il telefono sul tavolo o un giocatore che pensa):
+/// ripartono al primo tocco, dal punto in cui si erano fermate.
 class Ritmo with WidgetsBindingObserver {
   Ritmo._();
   static final _io = Ritmo._();
   static final _ascoltatori = <VoidCallback>[];
   static final _orologio = Stopwatch()..start();
+  static final _daUltimoTocco = Stopwatch()..start();
   static Timer? _timer;
   static int _fpsAttivi = 0;
-  static bool _inPrimoPiano = true, _pronto = false;
+  static bool _inPrimoPiano = true, _pronto = false, _aRiposo = false;
+
+  /// Dopo quanto tempo senza tocchi le animazioni d'ambiente si fermano.
+  static const riposo = Duration(seconds: 15);
+
+  /// L'app è aperta davanti al giocatore (non in secondo piano, non coperta dal Centro di controllo).
+  static bool get inPrimoPiano => _inPrimoPiano;
+
+  /// Da chiamare all'avvio: da lì in poi [inPrimoPiano] segue lo stato dell'app.
+  static void avvia() => _aggiorna();
+
+  /// Da chiamare a ogni tocco sullo schermo: rimette in moto le animazioni se erano a riposo.
+  static void tocco() {
+    _daUltimoTocco.reset();
+    if (_aRiposo) {
+      _aRiposo = false;
+      _aggiorna();
+    }
+  }
 
   static double get secondi => _orologio.elapsedMicroseconds / 1e6;
 
@@ -37,14 +59,25 @@ class Ritmo with WidgetsBindingObserver {
       WidgetsBinding.instance.addObserver(_io);
       GraficaVfx.qualita.addListener(_aggiorna);
     }
-    final serve = _ascoltatori.isNotEmpty && _inPrimoPiano;
+    final serve = _ascoltatori.isNotEmpty && _inPrimoPiano && !_aRiposo;
     if (!serve || _fpsAttivi != fps) {
       _timer?.cancel();
       _timer = null;
     }
+    // l'orologio delle animazioni si ferma con loro: alla ripresa non fanno salti
+    if (serve) {
+      _orologio.start();
+    } else {
+      _orologio.stop();
+    }
     if (serve && _timer == null) {
       _fpsAttivi = fps;
       _timer = Timer.periodic(Duration(microseconds: 1000000 ~/ _fpsAttivi), (_) {
+        if (_daUltimoTocco.elapsed > riposo) {
+          _aRiposo = true;
+          _aggiorna();
+          return;
+        }
         for (final f in List.of(_ascoltatori)) {
           f();
         }
@@ -55,19 +88,26 @@ class Ritmo with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState stato) {
     _inPrimoPiano = stato == AppLifecycleState.resumed;
+    // chi riapre l'app la ritrova animata, anche senza toccare
+    if (_inPrimoPiano) _daUltimoTocco.reset();
+    _aRiposo = false;
     _aggiorna();
   }
 }
 
 /// Un'animazione ciclica che batte col [Ritmo]. Si usa al posto di un AnimationController che gira
 /// all'infinito: ha gli stessi metodi usati qui (repeat, stop, dispose, isAnimating, duration).
+///
+/// Con [fpsMassimi] si ridisegna meno spesso del Ritmo comune: serve alle animazioni lentissime
+/// (la nebulosa fa un giro in 40 secondi), dove 10 fotogrammi al secondo bastano e a vista non cambia nulla.
 class CicloRitmo extends Animation<double> {
   double _durata;
   bool _avantiIndietro = false, _fermo = false, _registrato = false;
-  double _valoreFermo = 0;
+  double _valoreFermo = 0, _ultimoBattito = -1;
+  int? fpsMassimi;
   final _miei = <VoidCallback>[];
 
-  CicloRitmo(double secondi) : _durata = secondi;
+  CicloRitmo(double secondi, {this.fpsMassimi}) : _durata = secondi;
 
   set duration(Duration? d) {
     if (d != null && d.inMicroseconds > 0) _durata = d.inMicroseconds / 1e6;
@@ -105,6 +145,13 @@ class CicloRitmo extends Animation<double> {
   AnimationStatus get status => AnimationStatus.forward;
 
   void _batti() {
+    final limite = fpsMassimi;
+    if (limite != null && limite > 0) {
+      final ora = Ritmo.secondi;
+      // piccolo margine perché i battiti del Ritmo non arrivano mai perfettamente puntuali
+      if (_ultimoBattito >= 0 && ora >= _ultimoBattito && ora - _ultimoBattito < 1 / limite - .004) return;
+      _ultimoBattito = ora;
+    }
     for (final f in List.of(_miei)) {
       f();
     }

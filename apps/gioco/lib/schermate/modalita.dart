@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
+import '../servizi/ritmo.dart';
 import '../servizi/aehtra_gioco.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
@@ -471,7 +472,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     var leggendo = false;
     final intervallo = Duration(seconds: widget.classificata ? 2 : 1);
     _attesa = Timer.periodic(intervallo, (t) async {
-      if (leggendo) return;
+      if (leggendo || !Ritmo.inPrimoPiano) return; // niente richieste al server in secondo piano
       leggendo = true;
       final (s, errore) = await account.acc('duello-stato', {'codice': d['codice']});
       leggendo = false;
@@ -503,6 +504,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     setState(() => _d = Map<String, dynamic>.from(j!['duello'] as Map));
     // aspetta che l'altro entri, poi parte
     _attesa = Timer.periodic(const Duration(seconds: 2), (_) async {
+      if (!Ritmo.inPrimoPiano) return;
       final (s, _) = await g.account.acc('duello-stato', {'codice': _d!['codice']});
       if (!mounted || s == null) return;
       final d = Map<String, dynamic>.from(s['duello'] as Map);
@@ -545,6 +547,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
         t.cancel();
         return;
       }
+      if (!Ritmo.inPrimoPiano) return;
       setState(() => _secondi += 2);
       final (s, _) = await g.account.acc('duello-stato', {'codice': codiceInvitato});
       if (!mounted || !t.isActive || s == null) return;
@@ -1029,7 +1032,7 @@ class _BarraDuelloState extends State<_BarraDuello> {
     super.initState();
     _d = widget.iniziale;
     _leggi();
-    _t = Timer.periodic(const Duration(seconds: 2), (_) => _leggi());
+    _t = Timer.periodic(const Duration(seconds: 2), (_) { if (Ritmo.inPrimoPiano) _leggi(); });
   }
 
   bool _legge = false;

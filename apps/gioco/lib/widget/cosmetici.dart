@@ -187,7 +187,8 @@ class _ScieDitoState extends State<ScieDito> with SingleTickerProviderStateMixin
         Positioned.fill(
           child: IgnorePointer(
             child: AnimatedBuilder(
-              animation: _a,
+              // ferma quando la schermata è coperta da un'altra
+              animation: TickerMode.of(context) ? _a : kAlwaysDismissedAnimation,
               builder: (_, __) {
                 final ora = DateTime.now().millisecondsSinceEpoch;
                 final vita = (650 / widget.scia!.velocita).round();
@@ -265,7 +266,7 @@ class _TitoloVittoriaState extends State<TitoloVittoria> {
     final v = widget.vittoria;
     if (v == null) return Text(widget.testo, textAlign: TextAlign.center, style: widget.stile);
     return AnimatedBuilder(
-      animation: _a,
+      animation: TickerMode.of(context) ? _a : kAlwaysDismissedAnimation,
       builder: (_, __) {
         final k = Curves.easeInOut.transform(_a.value);
         return Transform.scale(

@@ -1,0 +1,15 @@
+name: calore_telefono
+description: Dice ad Allusive se l'iPhone è in Risparmio energetico o si sta scaldando (canale allusive/calore).
+publish_to: none
+version: 0.1.0
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+  flutter: ">=3.3.0"
+dependencies:
+  flutter:
+    sdk: flutter
+flutter:
+  plugin:
+    platforms:
+      ios:
+        pluginClass: CaloreTelefonoPlugin
