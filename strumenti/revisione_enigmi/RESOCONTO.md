@@ -1,4 +1,42 @@
-# Allusive: revisione degli enigmi, campione di prova
+# Allusive: revisione degli enigmi
+
+## Catalogo completo (aggiornato la sera del 6 dicembre 2026)
+
+- Rivisti **tutti i 390 enigmi** del catalogo: i 20 del campione qui sotto più 370 nei file `lotti/c001.json` … `lotti/c074.json`.
+- **6 approvati** così come erano, **384 corretti**, **0 scartati**.
+- Ogni enigma ha le **6 lingue** (italiano come scheda madre, inglese, spagnolo, portoghese del Brasile, francese, tedesco), con gli stessi indizi nello stesso ordine.
+- Ogni lingua ha anche **5 spiegazioni brevi**, una per indizio, da mostrare a fine partita.
+- Ogni enigma ha la **portata**:
+  - «internazionale» per 385 enigmi;
+  - «it» (solo italiano) per 5 enigmi: larice, estuario, appennini, po, tevere. Sono parole poco note all'estero o troppo tecniche. Meglio non usarle in 1v1, tornei e Daily internazionali.
+  - Estuario è confermato da Andrei; per gli altri 4 la scelta va ancora confermata.
+- **Difficoltà corretta in 210 enigmi.** Prima quasi tutto era «media» (344 su 390). Ora sono:
+  - 205 facili;
+  - 164 medi;
+  - 14 difficili;
+  - 5 esperti;
+  - 2 leggendari.
+  È una stima: quando gli enigmi saranno nel gioco va controllata con i dati dei giocatori (`confronta_difficolta.py`).
+- Correzioni più frequenti:
+  - aggettivi e participi che tradivano il genere della risposta;
+  - quinto indizio uguale a una definizione da dizionario;
+  - luoghi negli indizi iniziali (ora solo negli ultimi due);
+  - numeri e date;
+  - nomi di persona;
+  - parole con la stessa radice della risposta, anche tradotte (per esempio Moscova per Mosca, Brasilia per Brasile, «ice» per Iceland);
+  - primi indizi troppo rivelatori.
+- Tutti i file superano:
+  - `controlla.py`: 0 problemi;
+  - `prova_vettori.py`: nessun enigma «troppo facile», cioè con la soluzione tra le 10 parole più vicine dopo 2 indizi.
+- Il file del gioco `apps/gioco/assets/dati/enigmi.json` **non è stato toccato**. Per usare la revisione bisogna:
+  1. unire i lotti in un nuovo file;
+  2. aggiornare il formato che legge l'app (lingue, spiegazioni, portata);
+  3. fare una nuova build.
+- Ancora da fare: gli enigmi in attesa nel pannello admin. Si fanno appena arriva il file dal pulsante «Esporta».
+
+---
+
+# Campione di prova (i primi 20 enigmi)
 
 Data: 6 dicembre 2026. Lavoro fatto da Claude, senza usare Mira e senza toccare il gioco pubblicato.
 
