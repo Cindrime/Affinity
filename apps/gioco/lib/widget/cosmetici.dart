@@ -146,7 +146,9 @@ class IngressoCosmetico extends StatelessWidget {
   const IngressoCosmetico({super.key, required this.ingresso});
   @override
   Widget build(BuildContext context) =>
-      ingresso == null ? const SizedBox.shrink() : Positioned.fill(child: EffettoVittoriaAnimato.di(ingresso!, centroY: .42));
+      // Va messo direttamente in uno Stack: il Positioned deve restare il primo widget, sennò in release
+      // la partita diventa una schermata bianca (ParentData non è StackParentData). Non blocca i tocchi.
+      ingresso == null ? const SizedBox.shrink() : Positioned.fill(child: IgnorePointer(child: EffettoVittoriaAnimato.di(ingresso!, centroY: .42)));
 }
 
 /// Scia (Studio 6): dove passa il dito resta una scia luminosa che svanisce. Non blocca i tocchi.

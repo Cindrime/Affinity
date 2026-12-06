@@ -1048,7 +1048,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                 parola: _parolaRecord, stella: _stellaRecord,
               )),
             if (_p.tentativi.isEmpty)
-              IgnorePointer(child: IngressoCosmetico(ingresso: sceltaCosmetica(pr, 'ingressi'))),
+              IngressoCosmetico(ingresso: sceltaCosmetica(pr, 'ingressi')),
           ]),
         ),
       ),
