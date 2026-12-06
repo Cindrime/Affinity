@@ -110,13 +110,13 @@ class _SchermataModalitaState extends State<SchermataModalita> {
           // Classica e i minigiochi restano tutti, ma raccolti in sezioni da aprire.
           SezionePortale(titolo: 'Modalità principali', figli: [
             CartaPortale(titolo: 'Classica', descrizione: 'Indovina la parola', icona: Icons.blur_circular_rounded, accento: kOroChiaro, larghezza: _w,
-              immagine: 'assets/studio/banner/classica.webp', onTap: () => _partita(g.enigmaDuello(), classica: true)),
+              immagine: kImgArte('carta_classica'), onTap: () => _partita(g.enigmaDuello(), classica: true)),
             CartaPortale(titolo: 'Detective', descrizione: 'Un giallo di Surrexi: trova il colpevole', icona: Icons.manage_search_rounded, accento: const Color(0xFFFFA86A), larghezza: _w,
-              immagine: 'assets/studio/banner/impostore.webp', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataDetective(gioco: g)))),
+              immagine: kImgArte('carta_detective'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataDetective(gioco: g)))),
             CartaPortale(titolo: 'Avventura', descrizione: 'Mondi e costellazioni', icona: Icons.explore_rounded, accento: const Color(0xFF8FE5BE), larghezza: _w,
               immagine: 'assets/grafica/arte/avventura.webp', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataAvventura(gioco: g)))),
             CartaPortale(titolo: 'Infinito', descrizione: 'Scegli un tema e continua', icona: Icons.all_inclusive_rounded, accento: const Color(0xFFBBA6FF), larghezza: _w,
-              immagine: 'assets/studio/banner/infinity.webp', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataInfinito(gioco: g)))),
+              immagine: kImgArte('carta_infinito'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataInfinito(gioco: g)))),
           ]),
           _SezioneApribile(titolo: 'Altri modi di giocare', descrizione: 'Categorie, Lampo, Allenamento e altro', figli: [
             CartaPortale(titolo: 'Categorie', descrizione: '${g.categorie.tassonomia.length} argomenti', icona: Icons.category_rounded, accento: kCiano, larghezza: _w,
@@ -131,7 +131,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
             CartaPortale(titolo: 'Enigma della settimana', descrizione: 'Creato da un giocatore', icona: Icons.star_rounded, accento: const Color(0xFFFFC2E8), larghezza: _w,
               onTap: _settimana),
             CartaPortale(titolo: 'Al contrario', descrizione: 'Dai gli indizi: Surrexi indovina', icona: Icons.swap_horiz_rounded, accento: const Color(0xFFC7AEFF), larghezza: _w,
-              immagine: 'assets/studio/banner/telepatia.webp', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataContrario(gioco: g)))),
+              immagine: kImgArte('carta_contrario'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataContrario(gioco: g)))),
           ]),
           _SezioneApribile(titolo: 'Minigiochi', descrizione: 'Filo, Catena, Intruso, Ponte, Ordina, Svela', figli: [
             CartaPortale(titolo: 'Filo', descrizione: 'Scopri il tema nascosto', icona: Icons.linear_scale_rounded, accento: kCiano, larghezza: _w,
