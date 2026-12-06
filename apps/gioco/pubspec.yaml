@@ -35,6 +35,8 @@ dependencies:
       path: packages/aehtra_core
       ref: main
   in_app_purchase: ^3.2.3
+  # widget Daily sulla Home dell'iPhone (F7), parte iOS in ios_extra/AllusiveWidget
+  home_widget: ^0.10.0
 dev_dependencies:
   integration_test:
     sdk: flutter
