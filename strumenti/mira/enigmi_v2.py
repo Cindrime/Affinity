@@ -75,8 +75,9 @@ def chiama(sistema, utente, pensa=False, temperatura=0.4, json_out=True):
 
 
 def _estrai(t):
+    """Primo oggetto JSON della risposta (a volte Mira ne scrive due di fila: «Extra data»)."""
     t = re.sub(r"<think>.*?</think>", "", t, flags=re.S)
-    return json.loads(t[t.find("{"):t.rfind("}") + 1])
+    return json.JSONDecoder().raw_decode(t[t.find("{"):])[0]
 
 
 # ---------------------------------------------------------------- testo
@@ -190,8 +191,16 @@ def prova_giocatore(p, l, indizi):
         (5, lambda x: x == 0, 4, "non abbastanza chiaro: dopo tutti gli indizi la soluzione non è il primo tentativo; questo indizio deve essere la definizione che porta a una sola risposta"),
     ]
     for k, regola, idx, problema in regole:
-        g = chiama(GIOCATORE.format(lingua=NOMI[l]), "\n".join(f"{i + 1}. {s}" for i, s in enumerate(indizi[:k])), temperatura=0.2)
-        tent = [str(x) for x in g.get("tentativi", [])][:5]
+        tent = []
+        for prova in range(3):  # a volte la risposta torna vuota o illeggibile: non è un tentativo sbagliato
+            try:
+                g = chiama(GIOCATORE.format(lingua=NOMI[l]), "\n".join(f"{i + 1}. {s}" for i, s in enumerate(indizi[:k])),
+                           temperatura=0.2 + 0.2 * prova)
+                tent = [str(x).strip() for x in g.get("tentativi", []) if str(x).strip()][:5]
+            except (ValueError, KeyError, AttributeError):
+                tent = []
+            if tent:
+                break
         pos = indovinata(p, l, tent)
         esito[f"dopo_{k}"] = {"tentativi": tent, "posizione": None if pos is None else pos + 1, "ok": regola(pos)}
         if not regola(pos):
@@ -265,7 +274,7 @@ Rispondi SOLO con JSON: {{"indizi": ["...","...","...","...","..."]}}"""
 EQUIVALENZA = """Ricevi la scheda madre italiana di un enigma e la sua versione in {lingua}.
 1. Ritraduci in italiano ogni indizio della versione in {lingua}, fedelmente.
 2. Per ogni indizio di' se dice la stessa cosa della madre (stesso fatto, stesso livello di precisione: né più facile né più difficile).
-3. Per ogni indizio di' se in {lingua} il genere grammaticale (articoli, aggettivi, pronomi, participi) fa capire la soluzione «{parola}».
+3. Per ogni indizio di' se in {lingua} il genere grammaticale fa capire la soluzione «{parola}». Rispondi true SOLO se un articolo, aggettivo, pronome o participio si riferisce alla soluzione sottintesa e il suo genere esclude molte risposte che altrimenti andrebbero bene. Se il genere dipende da un nome generico scritto nella frase (per esempio «animale», «strumento», «oggetto»), è false.
 Rispondi SOLO con JSON: {{"ritraduzione": ["..."x5], "equivalente": [true/false x5], "genere_tradisce": [true/false x5], "note": ["breve nota per ogni indizio non equivalente, altrimenti stringa vuota" x5]}}"""
 
 CORREZIONE = """Correggi SOLO il valore testuale indicato qui sotto, mantenendo intatto il significato e la struttura. Non inserire parole di altre lingue o caratteri estranei. Non aggiungere informazioni nuove e mantieni una lunghezza simile. Restituisci SOLO la stringa corretta.
@@ -401,6 +410,7 @@ def main():
                 madre = it["indizi"]
                 rec["madre"] = madre
                 for l in LINGUE[1:]:
+                  try:
                     log(f"{chiave}: resa in {NOMI[l]}")
                     forme = ", ".join(p.accettate(l)) or p.per_lingua[l]["parola"]
                     for _ in range(3):
@@ -411,6 +421,9 @@ def main():
                     v = ciclo(p, l, list(resa), madre=madre)
                     v["prima_resa"] = resa
                     rec["versioni"][l] = v
+                  except Exception as ex:
+                    rec["versioni"][l] = {"lingua": l, "giri": [], "scartata": True, "motivo": f"errore: {ex}"}
+                    log(f"  errore in {l}: {ex}")
                 rec["scartata"] = False
         except Exception as ex:
             rec.update(scartata=True, motivo=f"errore: {ex}")

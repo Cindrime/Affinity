@@ -56,7 +56,7 @@ def main():
                 continue
             stato = "scartata" if x.get("scartata") else f"approvata dai controlli, difficoltà {LIV.get(x.get('difficolta'), '?')}"
             righe += [f"### {nome}: {stato}", ""]
-            righe += [f"{i}. {s}" for i, s in enumerate(x.get("indizi") or x["giri"][-1]["indizi"], 1)] + [""]
+            righe += [f"{i}. {s}" for i, s in enumerate(x.get("indizi") or (x["giri"][-1]["indizi"] if x["giri"] else []), 1)] + [""]
             if x.get("scartata"):
                 righe += [f"Motivo: {x.get('motivo')}", ""]
             for g in x["giri"]:
