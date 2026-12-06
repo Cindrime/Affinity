@@ -1,47 +1,655 @@
 [
- {"id":"gen-0081176623181d6a7881","parola":"candela","esito":"corretto","difficolta":"easy",
-  "motivo":"Fatti belli, ordine sbagliato: il primo indizio (si accorcia lavorando) restringeva più del terzo (rito o compleanno). Scala rimessa in ordine dal vago al preciso.",
-  "lingue":{
-  "it":{"accettate":["candela","candele"],"indizi":["Posso accompagnare un rito, una cena o un compleanno.","La mia vita si accorcia mentre svolgo il mio compito.","Il calore trasforma parte del mio corpo in liquido.","Una piccola fibra alimenta la mia fiamma.","Sono una fonte di luce fatta di cera e stoppino."]},
-  "en":{"accettate":["candle","candles"],"indizi":["I can accompany a ceremony, a dinner or a birthday.","My life gets shorter while I do my job.","Heat turns part of my body into liquid.","A small fibre feeds my flame.","I am a source of light made of wax and a wick."]},
-  "es":{"accettate":["vela","velas"],"indizi":["Puedo acompañar un rito, una cena o un cumpleaños.","Mi vida se acorta mientras cumplo mi tarea.","El calor convierte parte de mi cuerpo en líquido.","Una pequeña fibra alimenta mi llama.","Soy una fuente de luz hecha de cera y mecha."]},
-  "pt":{"accettate":["vela","velas"],"indizi":["Posso acompanhar um ritual, um jantar ou um aniversário.","Minha vida encurta enquanto faço meu trabalho.","O calor transforma parte do meu corpo em líquido.","Uma pequena fibra alimenta minha chama.","Sou uma fonte de luz feita de cera e pavio."]},
-  "fr":{"accettate":["bougie","bougies","chandelle"],"indizi":["Je peux accompagner un rite, un dîner ou un anniversaire.","Ma vie raccourcit pendant que je fais mon travail.","La chaleur transforme une partie de mon corps en liquide.","Une petite fibre nourrit ma flamme.","Je suis une source de lumière faite de cire et d'une mèche."]},
-  "de":{"accettate":["Kerze","Kerzen"],"indizi":["Ich kann ein Ritual, ein Abendessen oder einen Geburtstag begleiten.","Mein Leben wird kürzer, während ich meine Arbeit tue.","Hitze verwandelt einen Teil meines Körpers in Flüssigkeit.","Eine kleine Faser nährt meine Flamme.","Ich bin eine Lichtquelle aus Wachs und Docht."]}}},
- {"id":"gen-018acaf235bbb7368a9c","parola":"sorpresa","esito":"corretto","difficolta":"normal",
-  "motivo":"L'indizio 2 e il 5 dicevano la stessa cosa («qualcosa di inatteso»), quindi la risposta arrivava già al secondo. Nuovo indizio 4 (la festa organizzata di nascosto).",
-  "lingue":{
-  "it":{"accettate":["sorpresa","sorprese","stupore"],"indizi":["Può essere piacevole o spiacevole.","Può durare pochi istanti.","Spesso si legge sul viso: occhi spalancati e bocca aperta.","Si può organizzare di nascosto per una festa.","Reazione emotiva a qualcosa di inatteso."]},
-  "en":{"accettate":["surprise","surprises"],"indizi":["It can be pleasant or unpleasant.","It can last just a few moments.","It often shows on the face: wide eyes and an open mouth.","It can be organised in secret for a party.","An emotional reaction to something unexpected."]},
-  "es":{"accettate":["sorpresa","sorpresas"],"indizi":["Puede ser agradable o desagradable.","Puede durar unos pocos instantes.","A menudo se nota en la cara: ojos muy abiertos y boca abierta.","Se puede organizar en secreto para una fiesta.","Reacción emocional ante algo inesperado."]},
-  "pt":{"accettate":["surpresa","surpresas"],"indizi":["Pode ser agradável ou desagradável.","Pode durar poucos instantes.","Muitas vezes aparece no rosto: olhos arregalados e boca aberta.","Dá para organizar em segredo para uma festa.","Reação emocional a algo inesperado."]},
-  "fr":{"accettate":["surprise","surprises"],"indizi":["Cela peut être agréable ou désagréable.","Cela peut durer quelques instants.","Cela se lit souvent sur le visage : yeux écarquillés et bouche ouverte.","On peut l'organiser en secret pour une fête.","Réaction émotionnelle face à quelque chose d'inattendu."]},
-  "de":{"accettate":["Überraschung","Überraschungen"],"indizi":["Es kann angenehm oder unangenehm sein.","Es kann nur wenige Augenblicke dauern.","Oft sieht man es im Gesicht: weit offene Augen und offener Mund.","Man kann so etwas heimlich für eine Feier vorbereiten.","Eine Gefühlsreaktion auf etwas Unerwartetes."]}}},
- {"id":"gen-01b569a9993053bf381b","parola":"forchetta","esito":"approvato","difficolta":"easy",
-  "motivo":"Indizi corti ma corretti: la scala funziona (metallo, tavola, manico, punte, definizione) e non c'è nulla che tradisca la parola. Testo italiano lasciato com'è.",
-  "lingue":{
-  "it":{"accettate":["forchetta","forchette"],"indizi":["È spesso di metallo.","Si usa a tavola.","Ha un manico.","Ha punte con cui infilzare il cibo.","Posata dotata di rebbi per prendere il cibo."]},
-  "en":{"accettate":["fork","forks"],"indizi":["It is often made of metal.","It is used at the table.","It has a handle.","It has points for spearing food.","A piece of cutlery with prongs for picking up food."]},
-  "es":{"accettate":["tenedor","tenedores"],"indizi":["Suele ser de metal.","Se usa en la mesa.","Tiene un mango.","Tiene puntas para pinchar la comida.","Cubierto con dientes para tomar la comida."]},
-  "pt":{"accettate":["garfo","garfos"],"indizi":["Costuma ser de metal.","Usa-se à mesa.","Tem um cabo.","Tem pontas para espetar a comida.","Talher com dentes para pegar a comida."]},
-  "fr":{"accettate":["fourchette","fourchettes"],"indizi":["C'est souvent en métal.","Cela s'utilise à table.","Cela a un manche.","Des pointes permettent de piquer les aliments.","Couvert muni de dents pour prendre les aliments."]},
-  "de":{"accettate":["Gabel","Gabeln"],"indizi":["Oft ist es aus Metall.","Man benutzt es bei Tisch.","Es hat einen Griff.","Mit den Spitzen spießt man Essen auf.","Ein Besteckteil mit Zinken, um Essen aufzunehmen."]}}},
- {"id":"gen-0743d2ce2c51e1a524e3","parola":"pioggia","esito":"corretto","difficolta":"easy",
-  "motivo":"Le pozzanghere al secondo indizio e la spiegazione delle gocce al terzo lasciavano già pochissime risposte. Attenzione nelle lingue: «ombrello» in portoghese e francese contiene la risposta (guarda-chuva, parapluie), quindi lì ho usato altre parole.",
-  "lingue":{
-  "it":{"accettate":["pioggia","piogge"],"indizi":["Posso cambiare i programmi di una giornata.","Arrivo più spesso in alcune stagioni che in altre.","Lascio pozzanghere sulle strade.","Un ombrello protegge da me.","Sono acqua che cade dal cielo in gocce."]},
-  "en":{"accettate":["rain"],"indizi":["I can change a day's plans.","I come more often in some seasons than in others.","I leave puddles on the roads.","An umbrella protects you from me.","I am water falling from the sky in drops."]},
-  "es":{"accettate":["lluvia","lluvias"],"indizi":["Puedo cambiar los planes de un día.","Llego más a menudo en unas estaciones que en otras.","Dejo charcos en las calles.","Un paraguas protege de mí.","Soy agua que cae del cielo en gotas."]},
-  "pt":{"accettate":["chuva","chuvas"],"indizi":["Posso mudar os planos de um dia.","Chego mais vezes em certas estações do que em outras.","Deixo poças nas ruas.","Uma sombrinha protege de mim.","Sou água que cai do céu em gotas."]},
-  "fr":{"accettate":["pluie","pluies"],"indizi":["Je peux changer les projets d'une journée.","Je viens plus souvent à certaines saisons qu'à d'autres.","Je laisse des flaques sur les routes.","Un abri en toile qu'on tient à la main protège de moi.","Je suis de l'eau qui tombe du ciel en gouttes."]},
-  "de":{"accettate":["Regen"],"indizi":["Ich kann die Pläne eines Tages ändern.","In manchen Jahreszeiten komme ich häufiger als in anderen.","Ich hinterlasse Pfützen auf den Straßen.","Ein Schirm schützt vor mir.","Ich bin Wasser, das in Tropfen vom Himmel fällt."]}}},
- {"id":"gen-07860c7f35b56f6edf4b","parola":"musica","esito":"corretto","difficolta":"easy",
-  "motivo":"L'indizio 3 e il 5 erano identici («arte di organizzare suoni e silenzi»), così la risposta arrivava al terzo. «Eseguita» al femminile tradiva il genere.",
-  "lingue":{
-  "it":{"accettate":["musica","musiche"],"indizi":["Può accompagnare una festa, un viaggio o un momento di riposo.","Può suscitare emozioni forti anche senza parole.","Si ascolta dal vivo o da una registrazione.","Ha melodia, armonia e ritmo.","Arte di organizzare suoni e silenzi nel tempo."]},
-  "en":{"accettate":["music"],"indizi":["It can go with a party, a journey or a moment of rest.","It can stir strong emotions even without words.","You can hear it live or from a recording.","It has melody, harmony and rhythm.","The art of arranging sounds and silences in time."]},
-  "es":{"accettate":["música","músicas"],"indizi":["Puede acompañar una fiesta, un viaje o un momento de descanso.","Puede despertar emociones fuertes incluso sin palabras.","Se escucha en directo o en una grabación.","Tiene melodía, armonía y ritmo.","Arte de organizar sonidos y silencios en el tiempo."]},
-  "pt":{"accettate":["música","músicas"],"indizi":["Pode acompanhar uma festa, uma viagem ou um momento de descanso.","Pode despertar emoções fortes mesmo sem palavras.","Ouve-se ao vivo ou numa gravação.","Tem melodia, harmonia e ritmo.","Arte de organizar sons e silêncios no tempo."]},
-  "fr":{"accettate":["musique","musiques"],"indizi":["Cela peut accompagner une fête, un voyage ou un moment de repos.","Cela peut éveiller de fortes émotions, même sans paroles.","On l'écoute en concert ou grâce à un enregistrement.","Mélodie, harmonie et rythme en font partie.","Art d'organiser les sons et les silences dans le temps."]},
-  "de":{"accettate":["Musik"],"indizi":["Es kann ein Fest, eine Reise oder eine Ruhepause begleiten.","Es kann starke Gefühle wecken, sogar ohne Worte.","Man hört es live oder als Aufnahme.","Dazu gehören Melodie, Harmonie und Rhythmus.","Die Kunst, Klänge und Stille in der Zeit zu ordnen."]}}}
+ {
+  "id": "gen-0081176623181d6a7881",
+  "parola": "candela",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Fatti belli, ordine sbagliato: il primo indizio (si accorcia lavorando) restringeva più del terzo (rito o compleanno). Scala rimessa in ordine dal vago al preciso.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "candela",
+     "candele"
+    ],
+    "indizi": [
+     "Posso accompagnare un rito, una cena o un compleanno.",
+     "La mia vita si accorcia mentre svolgo il mio compito.",
+     "Il calore trasforma parte del mio corpo in liquido.",
+     "Una piccola fibra alimenta la mia fiamma.",
+     "Sono una fonte di luce fatta di cera e stoppino."
+    ],
+    "spiegazioni": [
+     "Le candele si accendono a messa, a cena e sulle torte di compleanno.",
+     "La candela si consuma e diventa più corta mentre fa luce.",
+     "Il calore della fiamma scioglie la cera della candela.",
+     "Lo stoppino, un filo di cotone, porta la cera alla fiamma.",
+     "La candela è fatta di cera con uno stoppino al centro."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "candle",
+     "candles"
+    ],
+    "indizi": [
+     "I can accompany a ceremony, a dinner or a birthday.",
+     "My life gets shorter while I do my job.",
+     "Heat turns part of my body into liquid.",
+     "A small fibre feeds my flame.",
+     "I am a source of light made of wax and a wick."
+    ],
+    "spiegazioni": [
+     "Candles are lit at church, at dinner and on birthday cakes.",
+     "A candle burns down and gets shorter as it gives light.",
+     "The heat of the flame melts the wax of a candle.",
+     "The wick, a cotton thread, carries the wax to the flame.",
+     "A candle is made of wax with a wick in the middle."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "vela",
+     "velas"
+    ],
+    "indizi": [
+     "Puedo acompañar un rito, una cena o un cumpleaños.",
+     "Mi vida se acorta mientras cumplo mi tarea.",
+     "El calor convierte parte de mi cuerpo en líquido.",
+     "Una pequeña fibra alimenta mi llama.",
+     "Soy una fuente de luz hecha de cera y mecha."
+    ],
+    "spiegazioni": [
+     "Las velas se encienden en misa, en cenas y en tartas de cumpleaños.",
+     "La vela se consume y se acorta mientras alumbra.",
+     "El calor de la llama derrite la cera de la vela.",
+     "La mecha, un hilo de algodón, lleva la cera a la llama.",
+     "La vela es de cera con una mecha en el centro."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "vela",
+     "velas"
+    ],
+    "indizi": [
+     "Posso acompanhar um ritual, um jantar ou um aniversário.",
+     "Minha vida encurta enquanto faço meu trabalho.",
+     "O calor transforma parte do meu corpo em líquido.",
+     "Uma pequena fibra alimenta minha chama.",
+     "Sou uma fonte de luz feita de cera e pavio."
+    ],
+    "spiegazioni": [
+     "As velas se acendem na missa, no jantar e no bolo de aniversário.",
+     "A vela se gasta e fica menor enquanto ilumina.",
+     "O calor da chama derrete a cera da vela.",
+     "O pavio, um fio de algodão, leva a cera até a chama.",
+     "A vela é feita de cera com um pavio no meio."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "bougie",
+     "bougies",
+     "chandelle"
+    ],
+    "indizi": [
+     "Je peux accompagner un rite, un dîner ou un anniversaire.",
+     "Ma vie raccourcit pendant que je fais mon travail.",
+     "La chaleur transforme une partie de mon corps en liquide.",
+     "Une petite fibre nourrit ma flamme.",
+     "Je suis une source de lumière faite de cire et d'une mèche."
+    ],
+    "spiegazioni": [
+     "On allume des bougies à l'église, au dîner et sur les gâteaux d'anniversaire.",
+     "La bougie se consume et raccourcit en éclairant.",
+     "La chaleur de la flamme fait fondre la cire de la bougie.",
+     "La mèche, un fil de coton, amène la cire à la flamme.",
+     "La bougie est faite de cire avec une mèche au centre."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kerze",
+     "Kerzen"
+    ],
+    "indizi": [
+     "Ich kann ein Ritual, ein Abendessen oder einen Geburtstag begleiten.",
+     "Mein Leben wird kürzer, während ich meine Arbeit tue.",
+     "Hitze verwandelt einen Teil meines Körpers in Flüssigkeit.",
+     "Eine kleine Faser nährt meine Flamme.",
+     "Ich bin eine Lichtquelle aus Wachs und Docht."
+    ],
+    "spiegazioni": [
+     "Kerzen zündet man in der Kirche, beim Essen und auf Geburtstagstorten an.",
+     "Die Kerze brennt herunter und wird beim Leuchten kürzer.",
+     "Die Hitze der Flamme schmilzt das Wachs der Kerze.",
+     "Der Docht, ein Baumwollfaden, leitet das Wachs zur Flamme.",
+     "Die Kerze besteht aus Wachs mit einem Docht in der Mitte."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-018acaf235bbb7368a9c",
+  "parola": "sorpresa",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "L'indizio 2 e il 5 dicevano la stessa cosa («qualcosa di inatteso»), quindi la risposta arrivava già al secondo. Nuovo indizio 4 (la festa organizzata di nascosto).",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "sorpresa",
+     "sorprese",
+     "stupore"
+    ],
+    "indizi": [
+     "Può essere piacevole o spiacevole.",
+     "Può durare pochi istanti.",
+     "Spesso si legge sul viso: occhi spalancati e bocca aperta.",
+     "Si può organizzare di nascosto per una festa.",
+     "Reazione emotiva a qualcosa di inatteso."
+    ],
+    "spiegazioni": [
+     "Una sorpresa può essere un bel regalo o una brutta notizia.",
+     "Lo stupore della sorpresa dura di solito pochi secondi.",
+     "Chi è sorpreso spalanca gli occhi e apre la bocca.",
+     "La festa a sorpresa si prepara senza che il festeggiato lo sappia.",
+     "La sorpresa è la reazione a qualcosa che non ci si aspettava."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "surprise",
+     "surprises"
+    ],
+    "indizi": [
+     "It can be pleasant or unpleasant.",
+     "It can last just a few moments.",
+     "It often shows on the face: wide eyes and an open mouth.",
+     "It can be organised in secret for a party.",
+     "An emotional reaction to something unexpected."
+    ],
+    "spiegazioni": [
+     "A surprise can be a lovely gift or bad news.",
+     "The shock of a surprise usually lasts a few seconds.",
+     "Someone surprised opens their eyes wide and their mouth.",
+     "A surprise party is planned without the guest of honour knowing.",
+     "Surprise is the reaction to something unexpected."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "sorpresa",
+     "sorpresas"
+    ],
+    "indizi": [
+     "Puede ser agradable o desagradable.",
+     "Puede durar unos pocos instantes.",
+     "A menudo se nota en la cara: ojos muy abiertos y boca abierta.",
+     "Se puede organizar en secreto para una fiesta.",
+     "Reacción emocional ante algo inesperado."
+    ],
+    "spiegazioni": [
+     "Una sorpresa puede ser un buen regalo o una mala noticia.",
+     "El asombro de la sorpresa suele durar pocos segundos.",
+     "Quien se sorprende abre mucho los ojos y la boca.",
+     "La fiesta sorpresa se prepara sin que el homenajeado lo sepa.",
+     "La sorpresa es la reacción ante algo inesperado."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "surpresa",
+     "surpresas"
+    ],
+    "indizi": [
+     "Pode ser agradável ou desagradável.",
+     "Pode durar poucos instantes.",
+     "Muitas vezes aparece no rosto: olhos arregalados e boca aberta.",
+     "Dá para organizar em segredo para uma festa.",
+     "Reação emocional a algo inesperado."
+    ],
+    "spiegazioni": [
+     "Uma surpresa pode ser um presente bom ou uma notícia ruim.",
+     "O espanto da surpresa costuma durar poucos segundos.",
+     "Quem se surpreende arregala os olhos e abre a boca.",
+     "A festa surpresa se prepara sem o aniversariante saber.",
+     "A surpresa é a reação a algo inesperado."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "surprise",
+     "surprises"
+    ],
+    "indizi": [
+     "Cela peut être agréable ou désagréable.",
+     "Cela peut durer quelques instants.",
+     "Cela se lit souvent sur le visage : yeux écarquillés et bouche ouverte.",
+     "On peut l'organiser en secret pour une fête.",
+     "Réaction émotionnelle face à quelque chose d'inattendu."
+    ],
+    "spiegazioni": [
+     "Une surprise peut être un beau cadeau ou une mauvaise nouvelle.",
+     "L'étonnement d'une surprise dure en général quelques secondes.",
+     "Quand on est surpris, on écarquille les yeux et on ouvre la bouche.",
+     "La fête surprise se prépare sans que l'invité d'honneur le sache.",
+     "La surprise est la réaction à quelque chose d'inattendu."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Überraschung",
+     "Überraschungen"
+    ],
+    "indizi": [
+     "Es kann angenehm oder unangenehm sein.",
+     "Es kann nur wenige Augenblicke dauern.",
+     "Oft sieht man es im Gesicht: weit offene Augen und offener Mund.",
+     "Man kann so etwas heimlich für eine Feier vorbereiten.",
+     "Eine Gefühlsreaktion auf etwas Unerwartetes."
+    ],
+    "spiegazioni": [
+     "Eine Überraschung kann ein schönes Geschenk oder eine schlechte Nachricht sein.",
+     "Das Staunen dauert meist nur wenige Sekunden.",
+     "Wer überrascht ist, reißt Augen und Mund auf.",
+     "Eine Überraschungsparty plant man, ohne dass die Hauptperson es weiß.",
+     "Überraschung ist die Reaktion auf etwas Unerwartetes."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Emozione universale, con la stessa parola o quasi in tutte le lingue."
+ },
+ {
+  "id": "gen-01b569a9993053bf381b",
+  "parola": "forchetta",
+  "esito": "approvato",
+  "difficolta": "easy",
+  "motivo": "Indizi corti ma corretti: la scala funziona (metallo, tavola, manico, punte, definizione) e non c'è nulla che tradisca la parola. Testo italiano lasciato com'è.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "forchetta",
+     "forchette"
+    ],
+    "indizi": [
+     "È spesso di metallo.",
+     "Si usa a tavola.",
+     "Ha un manico.",
+     "Ha punte con cui infilzare il cibo.",
+     "Posata dotata di rebbi per prendere il cibo."
+    ],
+    "spiegazioni": [
+     "La forchetta di solito è d'acciaio, a volte di plastica o legno.",
+     "La forchetta si mette sulla tavola accanto al piatto.",
+     "La forchetta ha un manico per tenerla in mano.",
+     "Le punte della forchetta servono a infilzare il cibo.",
+     "La forchetta è la posata con i rebbi, accanto a coltello e cucchiaio."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "fork",
+     "forks"
+    ],
+    "indizi": [
+     "It is often made of metal.",
+     "It is used at the table.",
+     "It has a handle.",
+     "It has points for spearing food.",
+     "A piece of cutlery with prongs for picking up food."
+    ],
+    "spiegazioni": [
+     "A fork is usually steel, sometimes plastic or wood.",
+     "A fork is laid on the table next to the plate.",
+     "A fork has a handle to hold it.",
+     "The prongs of a fork are for spearing food.",
+     "The fork is the piece of cutlery with tines, next to knife and spoon."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "tenedor",
+     "tenedores"
+    ],
+    "indizi": [
+     "Suele ser de metal.",
+     "Se usa en la mesa.",
+     "Tiene un mango.",
+     "Tiene puntas para pinchar la comida.",
+     "Cubierto con dientes para tomar la comida."
+    ],
+    "spiegazioni": [
+     "El tenedor suele ser de acero, a veces de plástico o madera.",
+     "El tenedor se pone en la mesa junto al plato.",
+     "El tenedor tiene un mango para sujetarlo.",
+     "Las puntas del tenedor sirven para pinchar la comida.",
+     "El tenedor es el cubierto con dientes, junto al cuchillo y la cuchara."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "garfo",
+     "garfos"
+    ],
+    "indizi": [
+     "Costuma ser de metal.",
+     "Usa-se à mesa.",
+     "Tem um cabo.",
+     "Tem pontas para espetar a comida.",
+     "Talher com dentes para pegar a comida."
+    ],
+    "spiegazioni": [
+     "O garfo costuma ser de aço, às vezes de plástico ou madeira.",
+     "O garfo fica na mesa ao lado do prato.",
+     "O garfo tem um cabo para segurar.",
+     "As pontas do garfo servem para espetar a comida.",
+     "O garfo é o talher com dentes, ao lado da faca e da colher."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "fourchette",
+     "fourchettes"
+    ],
+    "indizi": [
+     "C'est souvent en métal.",
+     "Cela s'utilise à table.",
+     "Cela a un manche.",
+     "Des pointes permettent de piquer les aliments.",
+     "Couvert muni de dents pour prendre les aliments."
+    ],
+    "spiegazioni": [
+     "La fourchette est souvent en acier, parfois en plastique ou en bois.",
+     "La fourchette se pose sur la table à côté de l'assiette.",
+     "La fourchette a un manche pour la tenir.",
+     "Les dents de la fourchette servent à piquer la nourriture.",
+     "La fourchette est le couvert à dents, avec le couteau et la cuillère."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Gabel",
+     "Gabeln"
+    ],
+    "indizi": [
+     "Oft ist es aus Metall.",
+     "Man benutzt es bei Tisch.",
+     "Es hat einen Griff.",
+     "Mit den Spitzen spießt man Essen auf.",
+     "Ein Besteckteil mit Zinken, um Essen aufzunehmen."
+    ],
+    "spiegazioni": [
+     "Die Gabel ist meist aus Stahl, manchmal aus Plastik oder Holz.",
+     "Die Gabel liegt auf dem Tisch neben dem Teller.",
+     "Die Gabel hat einen Griff zum Halten.",
+     "Mit den Zinken der Gabel spießt man das Essen auf.",
+     "Die Gabel ist das Besteck mit Zinken, neben Messer und Löffel."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Posata comune in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-0743d2ce2c51e1a524e3",
+  "parola": "pioggia",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Le pozzanghere al secondo indizio e la spiegazione delle gocce al terzo lasciavano già pochissime risposte. Attenzione nelle lingue: «ombrello» in portoghese e francese contiene la risposta (guarda-chuva, parapluie), quindi lì ho usato altre parole.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "pioggia",
+     "piogge"
+    ],
+    "indizi": [
+     "Posso cambiare i programmi di una giornata.",
+     "Arrivo più spesso in alcune stagioni che in altre.",
+     "Lascio pozzanghere sulle strade.",
+     "Un ombrello protegge da me.",
+     "Sono acqua che cade dal cielo in gocce."
+    ],
+    "spiegazioni": [
+     "Con la pioggia si rimandano gite, partite e picnic.",
+     "In autunno e in primavera la pioggia è più frequente.",
+     "Dopo la pioggia restano pozzanghere sulle strade.",
+     "Contro la pioggia si apre l'ombrello.",
+     "La pioggia è acqua che cade dalle nuvole in gocce."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "rain"
+    ],
+    "indizi": [
+     "I can change a day's plans.",
+     "I come more often in some seasons than in others.",
+     "I leave puddles on the roads.",
+     "An umbrella protects you from me.",
+     "I am water falling from the sky in drops."
+    ],
+    "spiegazioni": [
+     "Rain makes people put off trips, matches and picnics.",
+     "Rain is more frequent in autumn and spring.",
+     "Puddles stay on the streets after the rain.",
+     "People open an umbrella against the rain.",
+     "Rain is water falling from the clouds in drops."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "lluvia",
+     "lluvias"
+    ],
+    "indizi": [
+     "Puedo cambiar los planes de un día.",
+     "Llego más a menudo en unas estaciones que en otras.",
+     "Dejo charcos en las calles.",
+     "Un paraguas protege de mí.",
+     "Soy agua que cae del cielo en gotas."
+    ],
+    "spiegazioni": [
+     "Con la lluvia se aplazan excursiones, partidos y pícnics.",
+     "En otoño y primavera la lluvia es más frecuente.",
+     "Después de la lluvia quedan charcos en las calles.",
+     "Contra la lluvia se abre el paraguas.",
+     "La lluvia es agua que cae de las nubes en gotas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "chuva",
+     "chuvas"
+    ],
+    "indizi": [
+     "Posso mudar os planos de um dia.",
+     "Chego mais vezes em certas estações do que em outras.",
+     "Deixo poças nas ruas.",
+     "Uma sombrinha protege de mim.",
+     "Sou água que cai do céu em gotas."
+    ],
+    "spiegazioni": [
+     "Com a chuva se adiam passeios, jogos e piqueniques.",
+     "No outono e na primavera a chuva é mais frequente.",
+     "Depois da chuva ficam poças nas ruas.",
+     "Contra a chuva se abre o guarda-chuva.",
+     "A chuva é água que cai das nuvens em gotas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "pluie",
+     "pluies"
+    ],
+    "indizi": [
+     "Je peux changer les projets d'une journée.",
+     "Je viens plus souvent à certaines saisons qu'à d'autres.",
+     "Je laisse des flaques sur les routes.",
+     "Un abri en toile qu'on tient à la main protège de moi.",
+     "Je suis de l'eau qui tombe du ciel en gouttes."
+    ],
+    "spiegazioni": [
+     "Avec la pluie on reporte sorties, matchs et pique-niques.",
+     "En automne et au printemps la pluie est plus fréquente.",
+     "Après la pluie il reste des flaques dans les rues.",
+     "Contre la pluie on ouvre son parapluie.",
+     "La pluie est de l'eau qui tombe des nuages en gouttes."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Regen"
+    ],
+    "indizi": [
+     "Ich kann die Pläne eines Tages ändern.",
+     "In manchen Jahreszeiten komme ich häufiger als in anderen.",
+     "Ich hinterlasse Pfützen auf den Straßen.",
+     "Ein Schirm schützt vor mir.",
+     "Ich bin Wasser, das in Tropfen vom Himmel fällt."
+    ],
+    "spiegazioni": [
+     "Bei Regen verschiebt man Ausflüge, Spiele und Picknicks.",
+     "Im Herbst und Frühling regnet es häufiger.",
+     "Nach dem Regen bleiben Pfützen auf den Straßen.",
+     "Gegen den Regen spannt man einen Schirm auf.",
+     "Regen ist Wasser, das in Tropfen aus den Wolken fällt."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Fenomeno universale in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-07860c7f35b56f6edf4b",
+  "parola": "musica",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "L'indizio 3 e il 5 erano identici («arte di organizzare suoni e silenzi»), così la risposta arrivava al terzo. «Eseguita» al femminile tradiva il genere.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "musica",
+     "musiche"
+    ],
+    "indizi": [
+     "Può accompagnare una festa, un viaggio o un momento di riposo.",
+     "Può suscitare emozioni forti anche senza parole.",
+     "Si ascolta dal vivo o da una registrazione.",
+     "Ha melodia, armonia e ritmo.",
+     "Arte di organizzare suoni e silenzi nel tempo."
+    ],
+    "spiegazioni": [
+     "La musica accompagna feste, viaggi in auto e momenti di relax.",
+     "Anche un brano senza parole può far piangere o ballare.",
+     "La musica si ascolta ai concerti, alla radio o in cuffia.",
+     "Melodia, armonia e ritmo sono gli ingredienti della musica.",
+     "La musica è l'arte di mettere insieme suoni e silenzi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "music"
+    ],
+    "indizi": [
+     "It can go with a party, a journey or a moment of rest.",
+     "It can stir strong emotions even without words.",
+     "You can hear it live or from a recording.",
+     "It has melody, harmony and rhythm.",
+     "The art of arranging sounds and silences in time."
+    ],
+    "spiegazioni": [
+     "Music goes with parties, car trips and moments of rest.",
+     "Even a piece with no words can make people cry or dance.",
+     "Music is heard at concerts, on the radio or on headphones.",
+     "Melody, harmony and rhythm are the ingredients of music.",
+     "Music is the art of putting sounds and silences together."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "música",
+     "músicas"
+    ],
+    "indizi": [
+     "Puede acompañar una fiesta, un viaje o un momento de descanso.",
+     "Puede despertar emociones fuertes incluso sin palabras.",
+     "Se escucha en directo o en una grabación.",
+     "Tiene melodía, armonía y ritmo.",
+     "Arte de organizar sonidos y silencios en el tiempo."
+    ],
+    "spiegazioni": [
+     "La música acompaña fiestas, viajes en coche y ratos de descanso.",
+     "Incluso una pieza sin letra puede hacer llorar o bailar.",
+     "La música se escucha en conciertos, en la radio o con auriculares.",
+     "Melodía, armonía y ritmo son los ingredientes de la música.",
+     "La música es el arte de combinar sonidos y silencios."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "música",
+     "músicas"
+    ],
+    "indizi": [
+     "Pode acompanhar uma festa, uma viagem ou um momento de descanso.",
+     "Pode despertar emoções fortes mesmo sem palavras.",
+     "Ouve-se ao vivo ou numa gravação.",
+     "Tem melodia, harmonia e ritmo.",
+     "Arte de organizar sons e silêncios no tempo."
+    ],
+    "spiegazioni": [
+     "A música acompanha festas, viagens de carro e momentos de descanso.",
+     "Mesmo uma peça sem letra pode fazer chorar ou dançar.",
+     "A música se ouve em shows, no rádio ou no fone de ouvido.",
+     "Melodia, harmonia e ritmo são os ingredientes da música.",
+     "A música é a arte de combinar sons e silêncios."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "musique",
+     "musiques"
+    ],
+    "indizi": [
+     "Cela peut accompagner une fête, un voyage ou un moment de repos.",
+     "Cela peut éveiller de fortes émotions, même sans paroles.",
+     "On l'écoute en concert ou grâce à un enregistrement.",
+     "Mélodie, harmonie et rythme en font partie.",
+     "Art d'organiser les sons et les silences dans le temps."
+    ],
+    "spiegazioni": [
+     "La musique accompagne les fêtes, les trajets en voiture et les moments de repos.",
+     "Même un morceau sans paroles peut faire pleurer ou danser.",
+     "La musique s'écoute en concert, à la radio ou au casque.",
+     "Mélodie, harmonie et rythme sont les ingrédients de la musique.",
+     "La musique est l'art d'assembler sons et silences."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Musik"
+    ],
+    "indizi": [
+     "Es kann ein Fest, eine Reise oder eine Ruhepause begleiten.",
+     "Es kann starke Gefühle wecken, sogar ohne Worte.",
+     "Man hört es live oder als Aufnahme.",
+     "Dazu gehören Melodie, Harmonie und Rhythmus.",
+     "Die Kunst, Klänge und Stille in der Zeit zu ordnen."
+    ],
+    "spiegazioni": [
+     "Musik begleitet Feste, Autofahrten und ruhige Momente.",
+     "Auch ein Stück ohne Worte kann zum Weinen oder Tanzen bringen.",
+     "Musik hört man im Konzert, im Radio oder mit Kopfhörern.",
+     "Melodie, Harmonie und Rhythmus sind die Zutaten der Musik.",
+     "Musik ist die Kunst, Töne und Pausen zusammenzufügen."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Concetto universale in tutti i paesi delle sei lingue."
+ }
 ]

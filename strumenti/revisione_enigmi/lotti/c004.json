@@ -17,6 +17,13 @@
      "Talvolta un fiume entra ed esce da me.",
      "Posso occupare il cratere di un vulcano.",
      "Sono una distesa d'acqua circondata da terra, senza sbocco diretto sul mare."
+    ],
+    "spiegazioni": [
+     "Ci sono laghi naturali e laghi artificiali creati con una diga.",
+     "Sulle rive di molti laghi ci sono spiagge e lidi.",
+     "Molti laghi sono attraversati da un fiume che entra ed esce.",
+     "Alcuni laghi riempiono il cratere di un vulcano spento.",
+     "Il lago è una distesa d'acqua circondata dalla terra."
     ]
    },
    "en": {
@@ -30,6 +37,13 @@
      "Sometimes a river flows into me and out again.",
      "I can fill the crater of a volcano.",
      "I am a body of water surrounded by land, with no direct outlet to the sea."
+    ],
+    "spiegazioni": [
+     "There are natural lakes and artificial lakes made by a dam.",
+     "The shores of many lakes have beaches.",
+     "Many lakes have a river flowing in and out.",
+     "Some lakes fill the crater of an extinct volcano.",
+     "A lake is a body of water surrounded by land."
     ]
    },
    "es": {
@@ -43,6 +57,13 @@
      "A veces un río entra y sale de mí.",
      "Puedo ocupar el cráter de un volcán.",
      "Soy una extensión de agua rodeada de tierra, sin salida directa al mar."
+    ],
+    "spiegazioni": [
+     "Hay lagos naturales y lagos artificiales creados con una presa.",
+     "En las orillas de muchos lagos hay playas.",
+     "Muchos lagos tienen un río que entra y sale.",
+     "Algunos lagos llenan el cráter de un volcán apagado.",
+     "El lago es una masa de agua rodeada de tierra."
     ]
    },
    "pt": {
@@ -56,6 +77,13 @@
      "Às vezes um rio entra e sai de mim.",
      "Posso ocupar a cratera de um vulcão.",
      "Sou uma extensão de água cercada de terra, sem saída direta para o mar."
+    ],
+    "spiegazioni": [
+     "Há lagos naturais e lagos artificiais feitos por uma represa.",
+     "Nas margens de muitos lagos há praias.",
+     "Muitos lagos têm um rio que entra e sai.",
+     "Alguns lagos enchem a cratera de um vulcão extinto.",
+     "O lago é uma porção de água cercada de terra."
     ]
    },
    "fr": {
@@ -69,6 +97,13 @@
      "Parfois une rivière entre en moi et en ressort.",
      "Je peux occuper le cratère d'un volcan.",
      "Je suis une étendue d'eau entourée de terre, sans débouché direct sur la mer."
+    ],
+    "spiegazioni": [
+     "Il y a des lacs naturels et des lacs artificiels créés par un barrage.",
+     "Les rives de beaucoup de lacs ont des plages.",
+     "Beaucoup de lacs sont traversés par une rivière qui entre et sort.",
+     "Certains lacs remplissent le cratère d'un volcan éteint.",
+     "Le lac est une étendue d'eau entourée de terre."
     ]
    },
    "de": {
@@ -82,9 +117,18 @@
      "Manchmal fließt ein Fluss in mich hinein und wieder hinaus.",
      "Ich kann den Krater eines Vulkans füllen.",
      "Ich bin eine von Land umgebene Wasserfläche ohne direkten Zugang zum Meer."
+    ],
+    "spiegazioni": [
+     "Es gibt natürliche Seen und künstliche, durch einen Damm gestaute Seen.",
+     "An den Ufern vieler Seen gibt es Strände.",
+     "Durch viele Seen fließt ein Fluss hinein und hinaus.",
+     "Manche Seen füllen den Krater eines erloschenen Vulkans.",
+     "Ein See ist eine von Land umgebene Wasserfläche."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Concetto universale in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-137c37e2f716947e1b9c",
@@ -104,6 +148,13 @@
      "Ha un coperchio e contiene acqua o brodo.",
      "Ci si fa bollire l'acqua per la pasta.",
      "Recipiente da cucina a pareti relativamente alte utilizzato per cuocere alimenti."
+    ],
+    "spiegazioni": [
+     "Le pentole sono di acciaio inox, alluminio o ghisa.",
+     "La pentola si lava dopo aver cucinato.",
+     "La pentola ha il coperchio e contiene acqua, brodo o sugo.",
+     "Nella pentola si fa bollire l'acqua per la pasta.",
+     "La pentola è un recipiente alto per cuocere sul fuoco."
     ]
    },
    "en": {
@@ -118,6 +169,13 @@
      "It has a lid and holds water or broth.",
      "You boil the water for pasta in it.",
      "A kitchen container with fairly high sides, used for cooking food."
+    ],
+    "spiegazioni": [
+     "Pots are made of stainless steel, aluminium or cast iron.",
+     "A pot is washed after cooking.",
+     "A pot has a lid and holds water, broth or sauce.",
+     "Water for pasta is boiled in a pot.",
+     "A pot is a tall container for cooking on the stove."
     ]
    },
    "es": {
@@ -133,6 +191,13 @@
      "Tiene tapa y contiene agua o caldo.",
      "Ahí se hierve el agua para la pasta.",
      "Recipiente de cocina de paredes bastante altas que se usa para cocinar alimentos."
+    ],
+    "spiegazioni": [
+     "Las ollas son de acero inoxidable, aluminio o hierro fundido.",
+     "La olla se lava después de cocinar.",
+     "La olla tiene tapa y contiene agua, caldo o salsa.",
+     "En la olla se hierve el agua para la pasta.",
+     "La olla es un recipiente alto para cocinar al fuego."
     ]
    },
    "pt": {
@@ -146,6 +211,13 @@
      "Tem tampa e contém água ou caldo.",
      "É onde se ferve a água do macarrão.",
      "Recipiente de cozinha com paredes bem altas, usado para cozinhar alimentos."
+    ],
+    "spiegazioni": [
+     "As panelas são de aço inox, alumínio ou ferro fundido.",
+     "A panela se lava depois de cozinhar.",
+     "A panela tem tampa e leva água, caldo ou molho.",
+     "Na panela se ferve a água do macarrão.",
+     "A panela é um recipiente alto para cozinhar no fogo."
     ]
    },
    "fr": {
@@ -160,6 +232,13 @@
      "Cela a un couvercle et contient de l'eau ou du bouillon.",
      "On y fait bouillir l'eau des pâtes.",
      "Récipient de cuisine aux bords assez hauts, servant à cuire les aliments."
+    ],
+    "spiegazioni": [
+     "Les casseroles sont en inox, en aluminium ou en fonte.",
+     "La casserole se lave après avoir cuisiné.",
+     "La casserole a un couvercle et contient eau, bouillon ou sauce.",
+     "Dans la casserole on fait bouillir l'eau des pâtes.",
+     "La casserole est un récipient haut pour cuire sur le feu."
     ]
    },
    "de": {
@@ -173,9 +252,18 @@
      "Es hat einen Deckel und enthält Wasser oder Brühe.",
      "Darin bringt man das Nudelwasser zum Sieden.",
      "Ein Küchengefäß mit recht hohen Wänden, in dem man Speisen gart."
+    ],
+    "spiegazioni": [
+     "Töpfe sind aus Edelstahl, Aluminium oder Gusseisen.",
+     "Den Topf spült man nach dem Kochen.",
+     "Der Topf hat einen Deckel und enthält Wasser, Brühe oder Soße.",
+     "Im Topf kocht man das Wasser für die Nudeln.",
+     "Der Topf ist ein hohes Gefäß zum Kochen auf dem Herd."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Utensile comune in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-16c7ae40cedb67f35488",
@@ -196,6 +284,13 @@
      "Si vende spesso in tavolette e si scioglie al calore.",
      "Esiste al latte, fondente o bianco.",
      "Prodotto dolce ottenuto dai semi di cacao."
+    ],
+    "spiegazioni": [
+     "Il cioccolato si usa in torte, biscotti e creme.",
+     "Una scatola di cioccolatini è un regalo classico.",
+     "Il cioccolato si vende in tavolette e si scioglie col caldo.",
+     "Il cioccolato può essere al latte, fondente o bianco.",
+     "Il cioccolato si fa con i semi di cacao tostati e macinati."
     ]
    },
    "en": {
@@ -209,6 +304,13 @@
      "It is often sold in bars and melts in the heat.",
      "It comes in milk, dark or white varieties.",
      "A sweet product made from cocoa beans."
+    ],
+    "spiegazioni": [
+     "Chocolate is used in cakes, biscuits and creams.",
+     "A box of chocolates is a classic gift.",
+     "Chocolate is sold in bars and melts in the heat.",
+     "Chocolate can be milk, dark or white.",
+     "Chocolate is made from roasted, ground cocoa beans."
     ]
    },
    "es": {
@@ -222,6 +324,13 @@
      "Se vende a menudo en tabletas y se derrite con el calor.",
      "Hay variedades con leche, negras y blancas.",
      "Producto dulce que se obtiene de las semillas de cacao."
+    ],
+    "spiegazioni": [
+     "El chocolate se usa en tartas, galletas y cremas.",
+     "Una caja de bombones es un regalo clásico.",
+     "El chocolate se vende en tabletas y se derrite con el calor.",
+     "El chocolate puede ser con leche, negro o blanco.",
+     "El chocolate se hace con semillas de cacao tostadas y molidas."
     ]
    },
    "pt": {
@@ -235,6 +344,13 @@
      "Costuma vir em barras e derrete com o calor.",
      "Há variedades ao leite, amargas e brancas.",
      "Produto doce obtido das sementes de cacau."
+    ],
+    "spiegazioni": [
+     "O chocolate se usa em bolos, biscoitos e cremes.",
+     "Uma caixa de bombons é um presente clássico.",
+     "O chocolate se vende em barras e derrete no calor.",
+     "O chocolate pode ser ao leite, meio amargo ou branco.",
+     "O chocolate é feito de sementes de cacau torradas e moídas."
     ]
    },
    "fr": {
@@ -248,6 +364,13 @@
      "Cela se vend souvent en tablettes et fond à la chaleur.",
      "Il existe des variétés au lait, noires et blanches.",
      "Produit sucré obtenu à partir des fèves de cacao."
+    ],
+    "spiegazioni": [
+     "Le chocolat s'utilise dans les gâteaux, biscuits et crèmes.",
+     "Une boîte de chocolats est un cadeau classique.",
+     "Le chocolat se vend en tablettes et fond à la chaleur.",
+     "Le chocolat peut être au lait, noir ou blanc.",
+     "Le chocolat se fait avec des fèves de cacao torréfiées et broyées."
     ]
    },
    "de": {
@@ -260,9 +383,18 @@
      "Oft wird es in Tafeln verkauft und schmilzt bei Wärme.",
      "Es gibt Sorten mit Milch, dunkle und weiße.",
      "Ein süßes Produkt aus Kakaobohnen."
+    ],
+    "spiegazioni": [
+     "Schokolade kommt in Kuchen, Kekse und Cremes.",
+     "Eine Schachtel Pralinen ist ein klassisches Geschenk.",
+     "Schokolade gibt es als Tafel, und sie schmilzt bei Wärme.",
+     "Schokolade gibt es als Milch-, Zartbitter- oder weiße Schokolade.",
+     "Schokolade macht man aus gerösteten, gemahlenen Kakaobohnen."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Alimento conosciuto in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-17f065f87d096ef31450",
@@ -282,6 +414,13 @@
      "Il mio legno robusto si usa anche per le botti del vino.",
      "Molte mie specie hanno foglie dai bordi lobati.",
      "I miei frutti sono le ghiande."
+    ],
+    "spiegazioni": [
+     "La quercia è uno degli alberi più diffusi nei boschi europei.",
+     "Una quercia può vivere centinaia di anni e diventare gigantesca.",
+     "Il legno di quercia è usato per le botti del vino e i mobili.",
+     "Le foglie della quercia hanno il bordo a onde arrotondate.",
+     "Le ghiande sono i frutti della quercia."
     ]
    },
    "en": {
@@ -295,6 +434,13 @@
      "My strong wood is also used for wine barrels.",
      "Many of my species have leaves with lobed edges.",
      "My fruits are acorns."
+    ],
+    "spiegazioni": [
+     "The oak is one of the most common trees in European woods.",
+     "An oak can live hundreds of years and grow huge.",
+     "Oak wood is used for wine barrels and furniture.",
+     "Oak leaves have edges with rounded waves.",
+     "Acorns are the fruit of the oak."
     ]
    },
    "es": {
@@ -309,6 +455,13 @@
      "Mi madera resistente se usa también para las barricas de vino.",
      "Muchas de mis especies tienen hojas de bordes lobulados.",
      "Mis frutos son las bellotas."
+    ],
+    "spiegazioni": [
+     "El roble es uno de los árboles más comunes en los bosques europeos.",
+     "Un roble puede vivir cientos de años y hacerse gigantesco.",
+     "La madera de roble se usa para barricas de vino y muebles.",
+     "Las hojas del roble tienen el borde con ondas redondeadas.",
+     "Las bellotas son los frutos del roble."
     ]
    },
    "pt": {
@@ -322,6 +475,13 @@
      "Minha madeira resistente também é usada em barris de vinho.",
      "Muitas das minhas espécies têm folhas de bordas lobadas.",
      "Meus frutos são as bolotas."
+    ],
+    "spiegazioni": [
+     "O carvalho é uma das árvores mais comuns nas florestas europeias.",
+     "Um carvalho pode viver centenas de anos e ficar gigantesco.",
+     "A madeira de carvalho é usada em barris de vinho e móveis.",
+     "As folhas do carvalho têm a borda com ondas arredondadas.",
+     "As bolotas são os frutos do carvalho."
     ]
    },
    "fr": {
@@ -335,6 +495,13 @@
      "Mon bois solide sert aussi à fabriquer les tonneaux de vin.",
      "Beaucoup de mes espèces ont des feuilles aux bords lobés.",
      "Mes fruits sont les glands."
+    ],
+    "spiegazioni": [
+     "Le chêne est l'un des arbres les plus courants des forêts européennes.",
+     "Un chêne peut vivre des centaines d'années et devenir gigantesque.",
+     "Le bois de chêne sert aux tonneaux de vin et aux meubles.",
+     "Les feuilles du chêne ont un bord à ondulations arrondies.",
+     "Les glands sont les fruits du chêne."
     ]
    },
    "de": {
@@ -348,9 +515,18 @@
      "Mein festes Holz wird auch für Weinfässer verwendet.",
      "Viele meiner Arten haben Blätter mit gelappten Rändern.",
      "Meine Früchte sind kleine Nüsse, die in einem Hütchen sitzen."
+    ],
+    "spiegazioni": [
+     "Die Eiche ist einer der häufigsten Bäume in europäischen Wäldern.",
+     "Eine Eiche kann Hunderte Jahre alt und riesig werden.",
+     "Eichenholz nutzt man für Weinfässer und Möbel.",
+     "Eichenblätter haben einen Rand mit runden Buchten.",
+     "Eicheln sind die Früchte der Eiche."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Albero comune in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-190dcc80f9fe89241275",
@@ -370,6 +546,13 @@
      "Può circolare in strada.",
      "Si muove su binari urbani.",
      "Veicolo ferroviario destinato soprattutto al trasporto urbano su rotaie."
+    ],
+    "spiegazioni": [
+     "Il tram si ferma a fermate fisse lungo il percorso.",
+     "Il tram prende la corrente da un filo aereo.",
+     "Il tram corre in mezzo alle strade insieme alle auto.",
+     "Il tram viaggia su binari posati nell'asfalto della città.",
+     "Il tram è un veicolo su rotaie per muoversi in città."
     ]
    },
    "en": {
@@ -385,6 +568,13 @@
      "It can travel along the street.",
      "It moves on rails through the city.",
      "A rail vehicle meant mainly for transport within cities."
+    ],
+    "spiegazioni": [
+     "A tram stops at fixed stops along its route.",
+     "A tram takes power from an overhead wire.",
+     "A tram runs in the middle of the street with the cars.",
+     "A tram travels on rails set into the city's roads.",
+     "A tram is a rail vehicle for getting around the city."
     ]
    },
    "es": {
@@ -398,6 +588,13 @@
      "Puede circular por la calle.",
      "Se mueve sobre raíles urbanos.",
      "Vehículo sobre carriles destinado sobre todo al transporte dentro de la ciudad."
+    ],
+    "spiegazioni": [
+     "El tranvía para en paradas fijas a lo largo del recorrido.",
+     "El tranvía toma la corriente de un cable aéreo.",
+     "El tranvía circula por la calle junto a los coches.",
+     "El tranvía va sobre raíles colocados en las calles de la ciudad.",
+     "El tranvía es un vehículo sobre raíles para moverse por la ciudad."
     ]
    },
    "pt": {
@@ -412,6 +609,13 @@
      "Pode circular pela rua.",
      "Anda sobre trilhos urbanos.",
      "Veículo sobre trilhos destinado sobretudo ao transporte dentro da cidade."
+    ],
+    "spiegazioni": [
+     "O bonde para em pontos fixos ao longo do trajeto.",
+     "O bonde pega a energia de um fio aéreo.",
+     "O bonde anda no meio da rua junto com os carros.",
+     "O bonde corre sobre trilhos instalados nas ruas da cidade.",
+     "O bonde é um veículo sobre trilhos para circular na cidade."
     ]
    },
    "fr": {
@@ -426,6 +630,13 @@
      "Cela peut circuler dans la rue.",
      "Cela avance sur des rails en ville.",
      "Véhicule sur rails destiné surtout au transport à l'intérieur des villes."
+    ],
+    "spiegazioni": [
+     "Le tramway s'arrête à des arrêts fixes sur son trajet.",
+     "Le tramway prend le courant d'une ligne aérienne.",
+     "Le tramway roule au milieu de la rue avec les voitures.",
+     "Le tramway circule sur des rails posés dans les rues de la ville.",
+     "Le tramway est un véhicule sur rails pour se déplacer en ville."
     ]
    },
    "de": {
@@ -440,8 +651,17 @@
      "Es kann mitten im Stadtverkehr fahren.",
      "Es rollt auf Schienen durch die Stadt.",
      "Ein Schienenfahrzeug, das vor allem Menschen innerhalb der Stadt befördert."
+    ],
+    "spiegazioni": [
+     "Die Straßenbahn hält an festen Haltestellen auf ihrer Strecke.",
+     "Die Straßenbahn bezieht Strom aus einer Oberleitung.",
+     "Die Straßenbahn fährt mitten auf der Straße zwischen Autos.",
+     "Die Straßenbahn fährt auf Schienen in den Straßen der Stadt.",
+     "Die Straßenbahn ist ein Schienenfahrzeug für den Stadtverkehr."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Mezzo di trasporto conosciuto in tutti i paesi delle sei lingue."
  }
 ]
