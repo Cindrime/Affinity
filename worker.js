@@ -4,6 +4,7 @@ import { accendiGiorno, atlanteClub } from "./eco/cielo_club.js";
 import { rivincita } from "./eco/rivincita.js";
 import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
 import * as EcoR from "./eco/raccolta.js";
+import * as Semaforo from "./eco/semaforo.js";
 import * as EcoU from "./eco/utenti.js";
 import * as EcoL from "./eco/ledger.js";
 import * as EcoC from "./eco/config.js";
@@ -507,6 +508,37 @@ const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers
 // Manda al DO il log di un'azione fatta dal pannello admin (idea "registro
 // di chi fa cosa nel pannello"). Mai critico: se fallisce non blocca l'azione
 // vera e propria, che è già stata fatta a questo punto.
+// Modelli di testo di Workers AI per la correzione rapida degli indizi: si prova il primo, poi il successivo se non risponde.
+const MODELLI_INDIZI = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.1-8b-instruct"];
+
+/** 2-3 versioni nuove dell'indizio `i` che passano i controlli rossi del semaforo; null se Workers AI non risponde. */
+async function alternativeIndizio(env, e, i, motivo) {
+  if (!env.AI) return null;
+  const sistema = "Scrivi indizi per Allusive, un gioco in cui si indovina una parola nascosta leggendo 5 indizi, dal più vago al più preciso. "
+    + "Regole: italiano naturale; una sola frase che finisce con il punto; al massimo 18 parole; mai la parola nascosta, sue forme, parole della stessa radice o sue traduzioni; "
+    + "niente numeri (né cifre né in lettere); nomi di luoghi, persone, formule o simboli chimici solo negli indizi 4 e 5; "
+    + "il genere grammaticale non deve tradire la soluzione (usa frasi impersonali o soggetti generici); non ripetere ciò che dicono gli altri indizi. "
+    + 'Rispondi SOLO con JSON: {"alternative": ["...", "...", "..."]}';
+  const utente = JSON.stringify({ parola_nascosta: e.parola, indizi: e.indizi, da_riscrivere: "indizio " + (i + 1), testo_attuale: e.indizi[i],
+    posizione: i < 2 ? "è uno dei primi indizi: deve restare vago" : i === 4 ? "è l'ultimo indizio: può essere preciso" : "è un indizio di mezzo", ...(motivo ? { problema: motivo } : {}) });
+  let testo = null;
+  for (const modello of MODELLI_INDIZI) {
+    try {
+      const r = await env.AI.run(modello, { messages: [{ role: "system", content: sistema }, { role: "user", content: utente }], max_tokens: 400, temperature: 0.7 });
+      testo = typeof r === "string" ? r : r && (typeof r.response === "string" ? r.response : r.response ? JSON.stringify(r.response) : null);
+      if (testo) break;
+    } catch (err) { /* modello non disponibile: si prova il successivo */ }
+  }
+  if (!testo) return null;
+  let lista = [];
+  try { const m = testo.match(/\{[\s\S]*\}/); lista = (JSON.parse(m ? m[0] : testo).alternative || []).map(String); } catch (err) { lista = []; }
+  const traduzioni = new Set(Semaforo.LINGUE.flatMap((l) => Semaforo.accettate(e, l)).map(Semaforo.norm));
+  const proprie = Semaforo.accettate(e, "it");
+  return [...new Set(lista.map((x) => x.replace(/\s+/g, " ").trim()))]
+    .filter((x) => x.length >= 8 && x !== e.indizi[i] && !Semaforo.controllaIndizio(x, i, "it", proprie, traduzioni).some((p) => p.grave))
+    .slice(0, 3);
+}
+
 const registraAzioneAdmin = (stub, ctx, chi, azione) => {
   ctx.waitUntil(stub.fetch(new Request("https://x/api/aehtra/log-azione", {
     method: "POST",
@@ -1324,6 +1356,33 @@ export class Raccolta extends DurableObject {
       for (const [, v] of await st.list({ prefix: "cb:" })) if (v.stato === "revisione") out.push(v);
       return Response.json({ enigmi: out, errori: ((await st.get("qErrori")) || []).slice(-40), eliminati: ((await st.get("qEliminati")) || []).slice(-20) });
     }
+    // ---- dicembre 2026: revisione rapida dall'admin (semaforo, correzione di un indizio con un tocco)
+    if (pth === "/api/enigmi-uno") {
+      const k = chiaveEnigma(new URL(req.url).searchParams.get("id")), v = k && k.startsWith("q:") && (await this.ctx.storage.get(k));
+      if (!v) return Response.json({ errore: "Enigma non trovato." }, { status: 404 });
+      return Response.json({ enigma: { ...v, semaforo: Semaforo.valuta(v) } });
+    }
+    if (pth === "/api/enigmi-indizio" && req.method === "POST") {
+      const st = this.ctx.storage; let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
+      const k = chiaveEnigma(b.id), v = k && k.startsWith("q:") && (await st.get(k));
+      if (!v) return Response.json({ errore: "Si possono correggere così solo gli enigmi di Surrexi." }, { status: 404 });
+      if ((v.stato || "nuovo") !== "nuovo") return Response.json({ errore: "L'enigma non è più da approvare." }, { status: 409 });
+      const i = Math.floor(+b.indice), testo = String(b.testo || "").replace(/[<>\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 240);
+      if (!(i >= 0 && i < (v.indizi || []).length)) return Response.json({ errore: "Indizio non valido." }, { status: 400 });
+      if (testo.length < 8) return Response.json({ errore: "Indizio troppo corto." }, { status: 400 });
+      const prima = v.indizi[i];
+      v.indizi[i] = testo;
+      if (v.lingue && v.lingue.it && Array.isArray(v.lingue.it.indizi)) {
+        v.lingue.it.indizi[i] = testo;
+        v.daRitradurre = [...new Set([...(v.daRitradurre || []), i])].sort();
+      }
+      v.segnalati = (v.segnalati || []).filter((x) => x.indice !== i);
+      v.correzioni = [...(v.correzioni || []), { indice: i, prima, dopo: testo, chi: String(b.chi || "admin").slice(0, 40), quando: new Date().toISOString() }].slice(-20);
+      await st.put(k, v);
+      // Surrexi impara dalla correzione come da una segnalazione
+      await this.evento({ tipo: "indizio_corretto_admin", enigma: v.id, parola: v.parola, indice: i, prima, dopo: testo, motivo: String(b.motivo || "").slice(0, 200) });
+      return Response.json({ ok: true, enigma: { ...v, semaforo: Semaforo.valuta(v) } });
+    }
     if (pth === "/api/enigmi-segnala" && req.method === "POST") {
       const st = this.ctx.storage; let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
       const n = +String(b.id || "").replace("aehtra-", ""), k = "q:" + String(n).padStart(9, "0"), v = n && (await st.get(k));
@@ -1540,7 +1599,10 @@ export class Raccolta extends DurableObject {
       return Response.json({ ok: true });
     }
     if (pth === "/api/enigmi-revisione") {
-      const st = this.ctx.storage, f = new URL(req.url).searchParams.get("filtro") || "nuovi";
+      const qs = new URL(req.url).searchParams, st = this.ctx.storage, f = qs.get("filtro") || "nuovi";
+      // dicembre 2026: semaforo e ordine per qualità sugli enigmi da decidere (prima i verdi più sicuri)
+      const perQualita = qs.get("ordine") !== "recenti" && (f === "nuovi" || f === "tornati" || f === "proposte");
+      const limite = perQualita ? 2000 : 300;
       const m = await st.list({ prefix: "q:", reverse: true, limit: 2000 });
       const out = [], voti = {};
       for (const [, x] of await st.list({ prefix: "ev:" })) voti[x.id] = { su: x.tsu || 0, giu: x.tgiu || 0, inviati: x.inviati || 0 };
@@ -1551,11 +1613,11 @@ export class Raccolta extends DurableObject {
         const v0 = pd ? { ...v1, stat: pd } : v1;
         const v = voti[v0.id] ? { ...v0, voti: voti[v0.id] } : v0;
         const s = v.stato || "nuovo";
-        if ((f === "tornati" && s === "nuovo" && v.tornato) || (f === "bocciati" && v.voti && v.voti.giu > 0)) { out.push({ ...v, stato: s }); if (out.length >= 300) break; continue; }
+        if ((f === "tornati" && s === "nuovo" && v.tornato) || (f === "bocciati" && v.voti && v.voti.giu > 0)) { out.push({ ...v, stato: s }); if (out.length >= limite) break; continue; }
         // «rimandati»: tutti quelli mai mandati ad Aethra per un indizio sbagliato (in revisione, riscritti o già decisi)
         const rimandato = s === "revisione" || (v.rivisto || 0) > 0 || (v.storia || []).length > 0;
         if (f === "tutti" || (f === "nuovi" && s === "nuovo") || (f === "tenuti" && s === "ok") || (f === "scartati" && s === "no") || (f === "revisione" && s === "revisione") || (f === "rimandati" && rimandato)) out.push({ ...v, stato: s });
-        if (out.length >= 300) break;
+        if (out.length >= limite) break;
       }
       let conta = { nuovo: 0, ok: 0, no: 0, revisione: 0 };
       conta.rimandati = 0; conta.tornati = 0; conta.bocciati = 0;
@@ -1570,7 +1632,11 @@ export class Raccolta extends DurableObject {
       const prop = (await EcoR.elencoProposte(st, "in_attesa_admin")).proposte;
       conta.nuovo += prop.length; conta.proposte = prop.length;
       if (f === "nuovi" || f === "tutti" || f === "proposte") out.unshift(...prop.map(EcoR.comeEnigma));
-      return Response.json({ enigmi: out, conta });
+      for (const x of out) x.semaforo = Semaforo.valuta(x);
+      let lista = out;
+      if (perQualita) lista = Semaforo.ordinaPerQualita(out).slice(0, 300);
+      conta.verdi = lista.filter((x) => x.semaforo.colore === "verde" && (x.stato || "nuovo") === "nuovo" && !x.proposta && x.origine !== "giocatore").length;
+      return Response.json({ enigmi: lista, conta, ordine: perQualita ? "qualita" : "recenti" });
     }
     if (pth === "/api/enigmi-stato" && req.method === "POST") {
       const st = this.ctx.storage; let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
@@ -6516,7 +6582,39 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         registraAzioneAdmin(rac, ctx, chiAdmin, cosa === "caso" ? "caso " + corpo.id + " → " + corpo.stato : "caso " + corpo.id + " segnalato");
         return rac.fetch(new Request("https://x/api/" + (cosa === "caso" ? "casi-stato" : "casi-segnala"), { method: "POST", body: JSON.stringify({ ...corpo, chi: chiAdmin }) }));
       }
-      if (cosa === "enigmi") return rac.fetch(new Request("https://x/api/enigmi-revisione?filtro=" + encodeURIComponent(u.searchParams.get("filtro") || "nuovi")));
+      if (cosa === "enigmi") return rac.fetch(new Request("https://x/api/enigmi-revisione?filtro=" + encodeURIComponent(u.searchParams.get("filtro") || "nuovi")
+        + "&ordine=" + encodeURIComponent(u.searchParams.get("ordine") || "qualita")));
+      // Approva in blocco i verdi: il server ricontrolla il semaforo, approva solo quelli ancora verdi (mai le proposte dei giocatori).
+      if (cosa === "enigmi-approva-verdi" && req.method === "POST") {
+        const b = await req.json().catch(() => ({}));
+        const chiesti = Array.isArray(b.ids) ? new Set(b.ids.map(String)) : null;
+        const lista = (await (await rac.fetch(new Request("https://x/api/enigmi-revisione?filtro=nuovi&ordine=qualita"))).json()).enigmi || [];
+        const verdi = lista.filter((x) => x.semaforo && x.semaforo.colore === "verde" && (x.stato || "nuovo") === "nuovo" && !x.proposta && x.origine !== "giocatore"
+          && String(x.id).startsWith("aehtra-") && (!chiesti || chiesti.has(String(x.id)))).slice(0, 150);
+        const approvati = [];
+        for (const x of verdi) {
+          const r = await rac.fetch(new Request("https://x/api/enigmi-stato", { method: "POST", body: JSON.stringify({ id: x.id, stato: "ok", chi: chiAdmin }) }));
+          if (r.ok) approvati.push(x.id);
+        }
+        if (approvati.length) registraAzioneAdmin(rac, ctx, chiAdmin, "approvati in blocco " + approvati.length + " enigmi verdi");
+        return J({ ok: true, approvati, saltati: chiesti ? [...chiesti].filter((id) => !approvati.includes(id)) : [] });
+      }
+      // Correzione con un tocco: 2-3 versioni pronte di un indizio, scritte da Workers AI e ricontrollate con il semaforo.
+      if (cosa === "indizio-alternative" && req.method === "POST") {
+        const b = await req.json().catch(() => ({}));
+        const r = await rac.fetch(new Request("https://x/api/enigmi-uno?id=" + encodeURIComponent(String(b.id || ""))));
+        if (!r.ok) return J({ errore: "Si possono correggere così solo gli enigmi di Surrexi." }, 404);
+        const e = (await r.json()).enigma, i = Math.floor(+b.indice);
+        if (!(i >= 0 && i < (e.indizi || []).length)) return J({ errore: "Indizio non valido." }, 400);
+        const alternative = await alternativeIndizio(env, e, i, String(b.motivo || "").slice(0, 200));
+        if (alternative === null) return J({ errore: "Il servizio che scrive le versioni non risponde. Riprova tra poco." }, 503);
+        return J({ alternative });
+      }
+      if (cosa === "indizio-sostituisci" && req.method === "POST") {
+        const b = await req.json().catch(() => ({}));
+        registraAzioneAdmin(rac, ctx, chiAdmin, "indizio " + (+b.indice + 1) + " corretto in " + b.id);
+        return rac.fetch(new Request("https://x/api/enigmi-indizio", { method: "POST", body: JSON.stringify({ ...b, chi: chiAdmin }) }));
+      }
       if (cosa === "enigma" && req.method === "POST") return rac.fetch(new Request("https://x/api/enigmi-stato", { method: "POST", body: await req.text() }));
       if (cosa === "segnala" && req.method === "POST") return rac.fetch(new Request("https://x/api/enigmi-segnala", { method: "POST", body: await req.text() }));
       if ((cosa === "rifai" || cosa === "elimina") && req.method === "POST") return rac.fetch(new Request("https://x/api/enigmi-" + cosa, { method: "POST", body: await req.text() }));
