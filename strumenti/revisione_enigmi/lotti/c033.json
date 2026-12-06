@@ -1,0 +1,672 @@
+[
+ {
+  "id": "gen-c8c8d10b03329288752b",
+  "parola": "chitarra",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Acustica o elettrica» tradiva il genere femminile, «sei corde» conteneva un numero e il quinto era una definizione: indizi riscritti, quinto su flamenco e rock.",
+  "portata": "internazionale",
+  "motivoPortata": "Strumento comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "chitarra",
+     "chitarre"
+    ],
+    "indizi": [
+     "Ne esistono versioni acustiche ed elettriche.",
+     "Ha un manico.",
+     "Le sue corde si accordano con le chiavette.",
+     "Si suona pizzicando le corde, spesso con un plettro.",
+     "È lo strumento simbolo del flamenco e del rock."
+    ],
+    "spiegazioni": [
+     "Esistono chitarre classiche, acustiche ed elettriche.",
+     "Il manico è la parte lunga dove si premono le corde.",
+     "Girando le chiavette sulla paletta si accordano le corde.",
+     "La chitarra si suona pizzicando le corde con le dita o con il plettro.",
+     "Flamenco e rock sono generi in cui la chitarra è protagonista."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "guitar",
+     "guitars"
+    ],
+    "indizi": [
+     "It comes in acoustic and electric versions.",
+     "It has a neck.",
+     "Its strings are tuned with pegs.",
+     "You play it by plucking the strings, often with a pick.",
+     "It is the signature instrument of flamenco and rock."
+    ],
+    "spiegazioni": [
+     "There are classical, acoustic and electric guitars.",
+     "The neck is the long part where you press the strings.",
+     "Turning the pegs on the headstock tunes the strings.",
+     "The guitar is played by plucking the strings with fingers or a pick.",
+     "Flamenco and rock are genres where the guitar takes centre stage."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "guitarra",
+     "guitarras"
+    ],
+    "indizi": [
+     "Existe en versión acústica y eléctrica.",
+     "Tiene un mástil.",
+     "Sus cuerdas se afinan con clavijas.",
+     "Se toca pulsando las cuerdas, a menudo con una púa.",
+     "Es el instrumento emblema del flamenco y del rock."
+    ],
+    "spiegazioni": [
+     "Hay guitarras clásicas, acústicas y eléctricas.",
+     "El mástil es la parte larga donde se pisan las cuerdas.",
+     "Girando las clavijas del clavijero se afinan las cuerdas.",
+     "La guitarra se toca pulsando las cuerdas con los dedos o con púa.",
+     "Flamenco y rock son géneros donde la guitarra es protagonista."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "violão",
+     "violões",
+     "guitarra",
+     "guitarras"
+    ],
+    "indizi": [
+     "Existe em versão acústica e elétrica.",
+     "Tem um braço.",
+     "Suas cordas se afinam com tarraxas.",
+     "Toca-se dedilhando as cordas, muitas vezes com palheta.",
+     "É o instrumento símbolo do flamenco e do rock."
+    ],
+    "spiegazioni": [
+     "Há violões clássicos e acústicos, e guitarras elétricas.",
+     "O braço é a parte longa onde se apertam as cordas.",
+     "Girando as tarraxas da mão se afinam as cordas.",
+     "Toca-se dedilhando as cordas com os dedos ou a palheta.",
+     "Flamenco e rock são gêneros em que o violão e a guitarra são protagonistas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "guitare",
+     "guitares"
+    ],
+    "indizi": [
+     "Cela existe en version acoustique et électrique.",
+     "Cela a un manche.",
+     "Ses cordes s'accordent avec des mécaniques.",
+     "On en joue en pinçant les cordes, souvent avec un médiator.",
+     "C'est l'instrument emblème du flamenco et du rock."
+    ],
+    "spiegazioni": [
+     "Il existe des guitares classiques, acoustiques et électriques.",
+     "Le manche est la partie longue où l'on appuie sur les cordes.",
+     "En tournant les mécaniques de la tête, on accorde les cordes.",
+     "On joue de la guitare en pinçant les cordes avec les doigts ou un médiator.",
+     "Le flamenco et le rock sont des genres où la guitare est reine."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Gitarre",
+     "Gitarren"
+    ],
+    "indizi": [
+     "Es gibt es akustisch und elektrisch.",
+     "Es hat einen Hals.",
+     "Seine Saiten stimmt man mit Wirbeln.",
+     "Man spielt es durch Zupfen der Saiten, oft mit einem Plektrum.",
+     "Es ist das Symbolinstrument von Flamenco und Rock."
+    ],
+    "spiegazioni": [
+     "Es gibt klassische, akustische und elektrische Gitarren.",
+     "Der Hals ist der lange Teil, auf dem man die Saiten drückt.",
+     "Mit den Wirbeln an der Kopfplatte stimmt man die Saiten.",
+     "Gitarre spielt man durch Zupfen mit den Fingern oder dem Plektrum.",
+     "Flamenco und Rock sind Stile, in denen die Gitarre die Hauptrolle spielt."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-ca22f74cb491569a25ba",
+  "parola": "biblioteca",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il primo indizio (sale di lettura) restringeva troppo presto e il quinto era una definizione lunga: indizi riordinati, quinto sulla biblioteca di Alessandria.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "biblioteca",
+     "biblioteche"
+    ],
+    "indizi": [
+     "È spesso un luogo silenzioso.",
+     "Può avere sale di lettura.",
+     "Organizza materiali in cataloghi.",
+     "Permette spesso di prendere libri in prestito.",
+     "Quella di Alessandria d'Egitto era la più famosa dell'antichità."
+    ],
+    "spiegazioni": [
+     "Nelle biblioteche si parla sottovoce per non disturbare chi legge.",
+     "Le sale di lettura servono a studiare e consultare i libri sul posto.",
+     "Il catalogo permette di trovare ogni libro sullo scaffale.",
+     "Con la tessera della biblioteca si prendono libri in prestito gratis.",
+     "La biblioteca di Alessandria d'Egitto custodiva i testi più importanti dell'antichità."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "library",
+     "libraries"
+    ],
+    "indizi": [
+     "It is often a quiet place.",
+     "It may have reading rooms.",
+     "It organises materials in catalogues.",
+     "It usually lets you borrow books.",
+     "The one in Alexandria was the most famous of the ancient world."
+    ],
+    "spiegazioni": [
+     "In libraries people speak softly so as not to disturb readers.",
+     "Reading rooms are for studying and consulting books on site.",
+     "The catalogue helps you find every book on the shelves.",
+     "With a library card you borrow books for free.",
+     "The Library of Alexandria held the most important texts of antiquity."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "biblioteca",
+     "bibliotecas"
+    ],
+    "indizi": [
+     "Suele ser un lugar silencioso.",
+     "Puede tener salas de lectura.",
+     "Organiza materiales en catálogos.",
+     "Suele permitir llevarse libros en préstamo.",
+     "La de Alejandría fue la más famosa de la Antigüedad."
+    ],
+    "spiegazioni": [
+     "En las bibliotecas se habla en voz baja para no molestar a quien lee.",
+     "Las salas de lectura sirven para estudiar y consultar libros allí.",
+     "El catálogo permite encontrar cada libro en las estanterías.",
+     "Con el carné de la biblioteca se toman libros prestados gratis.",
+     "La Biblioteca de Alejandría guardaba los textos más importantes de la Antigüedad."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "biblioteca",
+     "bibliotecas"
+    ],
+    "indizi": [
+     "Costuma ser um lugar silencioso.",
+     "Pode ter salas de leitura.",
+     "Organiza materiais em catálogos.",
+     "Costuma emprestar livros.",
+     "A de Alexandria foi a mais famosa da Antiguidade."
+    ],
+    "spiegazioni": [
+     "Nas bibliotecas se fala baixo para não atrapalhar quem lê.",
+     "As salas de leitura servem para estudar e consultar livros no local.",
+     "O catálogo ajuda a achar cada livro nas estantes.",
+     "Com a carteirinha da biblioteca se pegam livros emprestados de graça.",
+     "A Biblioteca de Alexandria guardava os textos mais importantes da Antiguidade."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "bibliothèque",
+     "bibliothèques",
+     "médiathèque"
+    ],
+    "indizi": [
+     "C'est souvent un lieu silencieux.",
+     "Cela peut avoir des salles de lecture.",
+     "Cela classe des documents dans des catalogues.",
+     "Cela permet souvent d'emprunter des livres.",
+     "Celle d'Alexandrie était la plus célèbre de l'Antiquité."
+    ],
+    "spiegazioni": [
+     "Dans les bibliothèques, on parle bas pour ne pas déranger les lecteurs.",
+     "Les salles de lecture servent à étudier et consulter sur place.",
+     "Le catalogue permet de trouver chaque livre sur les rayons.",
+     "Avec une carte de bibliothèque, on emprunte des livres gratuitement.",
+     "La bibliothèque d'Alexandrie gardait les textes majeurs de l'Antiquité."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Bibliothek",
+     "Bibliotheken",
+     "Bücherei"
+    ],
+    "indizi": [
+     "Es ist oft ein stiller Ort.",
+     "Es kann Lesesäle haben.",
+     "Es ordnet Bestände in Katalogen.",
+     "Meist kann man dort Werke ausleihen.",
+     "Die von Alexandria war die berühmteste der Antike."
+    ],
+    "spiegazioni": [
+     "In Bibliotheken spricht man leise, um Lesende nicht zu stören.",
+     "In Lesesälen lernt man und schlägt Bücher vor Ort nach.",
+     "Der Katalog hilft, jedes Buch im Regal zu finden.",
+     "Mit dem Bibliotheksausweis leiht man Bücher kostenlos aus.",
+     "Die Bibliothek von Alexandria bewahrte die wichtigsten Texte der Antike."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-cbcbfebb301d5dfb70b0",
+  "parola": "attrito",
+  "esito": "corretto",
+  "difficolta": "hard",
+  "motivo": "Buon enigma; scambiati secondo e terzo indizio perché «energia meccanica in calore» restringeva troppo presto.",
+  "portata": "internazionale",
+  "motivoPortata": "Concetto di fisica noto in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "attrito",
+     "attriti",
+     "frizione"
+    ],
+    "indizi": [
+     "Mi oppongo allo scorrimento senza essere un ostacolo visibile.",
+     "Senza di me camminare sarebbe molto difficile.",
+     "Posso trasformare energia meccanica in calore.",
+     "Un lubrificante può ridurre il mio effetto.",
+     "Sono la resistenza al moto relativo tra superfici a contatto."
+    ],
+    "spiegazioni": [
+     "L'attrito frena gli oggetti che scivolano, anche se non lo vediamo.",
+     "Le scarpe non scivolano sul pavimento grazie all'attrito; sul ghiaccio ce n'è poco.",
+     "Sfregando le mani si scaldano: l'attrito produce calore.",
+     "Olio e grasso riducono l'attrito tra le parti di un motore.",
+     "In fisica l'attrito è la forza che si oppone al moto tra superfici a contatto."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "friction"
+    ],
+    "indizi": [
+     "I oppose sliding without being a visible obstacle.",
+     "Without me, walking would be very hard.",
+     "I can turn mechanical energy into heat.",
+     "A lubricant can reduce my effect.",
+     "I am the resistance to motion between surfaces in contact."
+    ],
+    "spiegazioni": [
+     "Friction slows sliding objects, even though we can't see it.",
+     "Shoes grip the floor thanks to friction; on ice there is little of it.",
+     "Rub your hands and they warm up: friction makes heat.",
+     "Oil and grease reduce friction between engine parts.",
+     "In physics, friction is the force opposing motion between surfaces in contact."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "rozamiento",
+     "fricción"
+    ],
+    "indizi": [
+     "Me opongo al deslizamiento sin ser un obstáculo visible.",
+     "Sin mí, caminar sería muy difícil.",
+     "Puedo transformar energía mecánica en calor.",
+     "Un lubricante puede reducir mi efecto.",
+     "Soy la resistencia al movimiento entre superficies en contacto."
+    ],
+    "spiegazioni": [
+     "El rozamiento frena lo que se desliza, aunque no lo veamos.",
+     "Los zapatos no resbalan gracias al rozamiento; en el hielo hay poco.",
+     "Al frotarte las manos se calientan: el rozamiento produce calor.",
+     "El aceite y la grasa reducen el rozamiento entre las piezas de un motor.",
+     "En física, el rozamiento es la fuerza que se opone al movimiento entre superficies en contacto."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "atrito",
+     "fricção"
+    ],
+    "indizi": [
+     "Me oponho ao deslizamento sem ser um obstáculo visível.",
+     "Sem mim, andar seria muito difícil.",
+     "Posso transformar energia mecânica em calor.",
+     "Um lubrificante pode reduzir meu efeito.",
+     "Sou a resistência ao movimento entre superfícies em contato."
+    ],
+    "spiegazioni": [
+     "O atrito freia o que desliza, mesmo sem a gente ver.",
+     "Os sapatos não escorregam graças ao atrito; no gelo há pouco.",
+     "Esfregando as mãos elas esquentam: o atrito produz calor.",
+     "Óleo e graxa reduzem o atrito entre as peças de um motor.",
+     "Na física, o atrito é a força que se opõe ao movimento entre superfícies em contato."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "frottement",
+     "frottements",
+     "friction"
+    ],
+    "indizi": [
+     "Je m'oppose au glissement sans être un obstacle visible.",
+     "Sans moi, marcher serait très difficile.",
+     "Je peux transformer l'énergie mécanique en chaleur.",
+     "Un lubrifiant peut réduire mon effet.",
+     "Je suis la résistance au mouvement entre des surfaces en contact."
+    ],
+    "spiegazioni": [
+     "Le frottement freine ce qui glisse, même si on ne le voit pas.",
+     "Les chaussures adhèrent au sol grâce au frottement ; sur la glace, il y en a peu.",
+     "En se frottant les mains, elles chauffent : le frottement produit de la chaleur.",
+     "L'huile et la graisse réduisent le frottement entre les pièces d'un moteur.",
+     "En physique, le frottement est la force qui s'oppose au mouvement entre surfaces en contact."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Reibung"
+    ],
+    "indizi": [
+     "Ich wirke gegen das Gleiten, ohne ein sichtbares Hindernis zu sein.",
+     "Ohne mich wäre Gehen sehr schwer.",
+     "Ich kann Bewegungsenergie in Wärme umwandeln.",
+     "Ein Schmiermittel kann meine Wirkung verringern.",
+     "Ich bin der Widerstand gegen Bewegung zwischen sich berührenden Flächen."
+    ],
+    "spiegazioni": [
+     "Reibung bremst Gleitendes, auch wenn man sie nicht sieht.",
+     "Schuhe rutschen dank Reibung nicht; auf Eis gibt es wenig davon.",
+     "Reibt man die Hände, werden sie warm: Reibung erzeugt Wärme.",
+     "Öl und Fett verringern die Reibung zwischen Motorteilen.",
+     "In der Physik ist Reibung die Kraft, die Bewegung zwischen Flächen hemmt."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-ce9a19b30b5847015ef4",
+  "parola": "schermo",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il secondo indizio (sensibile al tocco) restringeva troppo presto e il quinto ripeteva il quarto: indizi riordinati, quinto sul telo del cinema.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "schermo",
+     "schermi",
+     "monitor",
+     "display"
+    ],
+    "indizi": [
+     "Può avere dimensioni diverse.",
+     "È presente su molti dispositivi elettronici.",
+     "Può essere sensibile al tocco.",
+     "Mostra testo e immagini.",
+     "Al cinema è un grande telo bianco."
+    ],
+    "spiegazioni": [
+     "Gli schermi vanno da pochi centimetri, come negli orologi, a metri, come al cinema.",
+     "Telefoni, computer, televisori e orologi hanno uno schermo.",
+     "Lo schermo touch reagisce al tocco delle dita.",
+     "Lo schermo serve a mostrare testi, foto e video.",
+     "Al cinema lo schermo è un grande telo bianco su cui si proietta il film."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "screen",
+     "screens",
+     "monitor",
+     "display"
+    ],
+    "indizi": [
+     "It comes in different sizes.",
+     "It is found on many electronic devices.",
+     "It can be touch-sensitive.",
+     "It shows text and images.",
+     "At the cinema it is a big white sheet."
+    ],
+    "spiegazioni": [
+     "Screens range from a few centimetres on watches to metres in cinemas.",
+     "Phones, computers, TVs and watches all have a screen.",
+     "A touchscreen reacts to your fingers.",
+     "A screen shows text, photos and video.",
+     "At the cinema the screen is a big white sheet the film is projected on."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "pantalla",
+     "pantallas",
+     "monitor"
+    ],
+    "indizi": [
+     "Puede tener tamaños distintos.",
+     "Está en muchos aparatos electrónicos.",
+     "Puede ser táctil.",
+     "Muestra textos e imágenes.",
+     "En el cine es un gran lienzo blanco."
+    ],
+    "spiegazioni": [
+     "Las pantallas van de pocos centímetros en relojes a metros en cines.",
+     "Móviles, ordenadores, televisores y relojes tienen pantalla.",
+     "La pantalla táctil reacciona al toque de los dedos.",
+     "La pantalla sirve para mostrar textos, fotos y vídeos.",
+     "En el cine la pantalla es una gran tela blanca donde se proyecta la película."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "tela",
+     "telas",
+     "monitor"
+    ],
+    "indizi": [
+     "Pode ter tamanhos diferentes.",
+     "Está em muitos aparelhos eletrônicos.",
+     "Pode ser sensível ao toque.",
+     "Mostra textos e imagens.",
+     "No cinema é um grande pano branco."
+    ],
+    "spiegazioni": [
+     "As telas vão de poucos centímetros nos relógios a metros nos cinemas.",
+     "Celulares, computadores, televisores e relógios têm tela.",
+     "A tela sensível ao toque reage aos dedos.",
+     "A tela serve para mostrar textos, fotos e vídeos.",
+     "No cinema a tela é um grande pano branco onde se projeta o filme."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "écran",
+     "écrans",
+     "moniteur"
+    ],
+    "indizi": [
+     "Cela existe en différentes tailles.",
+     "Cela se trouve sur beaucoup d'appareils électroniques.",
+     "Cela peut être tactile.",
+     "Cela affiche du texte et des images.",
+     "Au cinéma, c'est une grande toile blanche."
+    ],
+    "spiegazioni": [
+     "Les écrans vont de quelques centimètres sur les montres à des mètres au cinéma.",
+     "Téléphones, ordinateurs, télévisions et montres ont un écran.",
+     "L'écran tactile réagit au toucher des doigts.",
+     "L'écran sert à afficher textes, photos et vidéos.",
+     "Au cinéma, l'écran est une grande toile blanche où l'on projette le film."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Bildschirm",
+     "Bildschirme",
+     "Display",
+     "Monitor"
+    ],
+    "indizi": [
+     "Es gibt es in verschiedenen Größen.",
+     "Es steckt in vielen elektronischen Geräten.",
+     "Es kann berührungsempfindlich sein.",
+     "Es zeigt Texte und Bilder.",
+     "Im Kino ist es eine große weiße Leinwand."
+    ],
+    "spiegazioni": [
+     "Bildschirme reichen von wenigen Zentimetern an Uhren bis zu Metern im Kino.",
+     "Handys, Computer, Fernseher und Uhren haben einen Bildschirm.",
+     "Ein Touchscreen reagiert auf Berührung mit den Fingern.",
+     "Der Bildschirm zeigt Texte, Fotos und Videos.",
+     "Im Kino ist die Leinwand ein großes weißes Tuch, auf das der Film projiziert wird."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-d204680823c1a7f58442",
+  "parola": "trattore",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il primo indizio (grandi ruote posteriori) lo rivelava subito, «è utilizzato» era maschile e il quinto era una definizione: indizi riordinati e riscritti.",
+  "portata": "internazionale",
+  "motivoPortata": "Mezzo comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "trattore",
+     "trattori"
+    ],
+    "indizi": [
+     "Si muove lentamente sulle strade di campagna.",
+     "Lavora nei campi.",
+     "Ha spesso grandi ruote posteriori.",
+     "Può trainare un aratro.",
+     "Lo guida il contadino, a volte in una cabina chiusa."
+    ],
+    "spiegazioni": [
+     "Sulle strade di campagna i trattori procedono lenti, spesso seguiti da code.",
+     "Il trattore è la macchina principale del lavoro agricolo.",
+     "Le grandi ruote posteriori danno presa sul terreno morbido.",
+     "Il trattore traina l'aratro per arare i campi.",
+     "Il contadino guida il trattore, che oggi ha spesso una cabina."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "tractor",
+     "tractors"
+    ],
+    "indizi": [
+     "It moves slowly on country roads.",
+     "It works in the fields.",
+     "It often has big rear wheels.",
+     "It can pull a plough.",
+     "Farmers drive it, sometimes in a closed cab."
+    ],
+    "spiegazioni": [
+     "On country roads tractors go slowly, often with a queue behind.",
+     "The tractor is the main machine of farm work.",
+     "Big rear wheels grip soft ground.",
+     "The tractor pulls the plough to till the fields.",
+     "The farmer drives the tractor, which today often has a cab."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "tractor",
+     "tractores"
+    ],
+    "indizi": [
+     "Circula despacio por los caminos rurales.",
+     "Trabaja en los campos.",
+     "Suele tener grandes ruedas traseras.",
+     "Puede tirar de un arado.",
+     "Lo conduce el agricultor, a veces en una cabina cerrada."
+    ],
+    "spiegazioni": [
+     "Por los caminos rurales los tractores van despacio, a menudo con cola detrás.",
+     "El tractor es la máquina principal del trabajo agrícola.",
+     "Las grandes ruedas traseras se agarran al terreno blando.",
+     "El tractor tira del arado para labrar los campos.",
+     "El agricultor conduce el tractor, que hoy suele tener cabina."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "trator",
+     "tratores"
+    ],
+    "indizi": [
+     "Anda devagar pelas estradas rurais.",
+     "Trabalha nos campos.",
+     "Costuma ter rodas traseiras grandes.",
+     "Pode puxar um arado.",
+     "O agricultor o dirige, às vezes numa cabine fechada."
+    ],
+    "spiegazioni": [
+     "Nas estradas rurais os tratores andam devagar, muitas vezes com fila atrás.",
+     "O trator é a principal máquina do trabalho agrícola.",
+     "As grandes rodas traseiras dão aderência no terreno mole.",
+     "O trator puxa o arado para arar os campos.",
+     "O agricultor dirige o trator, que hoje costuma ter cabine."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "tracteur",
+     "tracteurs"
+    ],
+    "indizi": [
+     "Cela roule lentement sur les routes de campagne.",
+     "Cela travaille dans les champs.",
+     "Cela a souvent de grandes roues arrière.",
+     "Cela peut tirer une charrue.",
+     "L'agriculteur le conduit, parfois dans une cabine fermée."
+    ],
+    "spiegazioni": [
+     "Sur les routes de campagne, les tracteurs roulent lentement, souvent suivis d'une file.",
+     "Le tracteur est la machine principale du travail agricole.",
+     "Les grandes roues arrière adhèrent au sol meuble.",
+     "Le tracteur tire la charrue pour labourer les champs.",
+     "L'agriculteur conduit le tracteur, qui a souvent une cabine aujourd'hui."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Traktor",
+     "Traktoren",
+     "Trecker",
+     "Schlepper"
+    ],
+    "indizi": [
+     "Es fährt langsam über Landstraßen.",
+     "Es arbeitet auf den Feldern.",
+     "Es hat oft große Hinterräder.",
+     "Es kann einen Pflug ziehen.",
+     "Der Landwirt fährt es, manchmal in einer geschlossenen Kabine."
+    ],
+    "spiegazioni": [
+     "Auf Landstraßen fahren Traktoren langsam, oft mit Schlange dahinter.",
+     "Der Traktor ist die wichtigste Maschine der Landwirtschaft.",
+     "Große Hinterräder greifen auf weichem Boden.",
+     "Der Traktor zieht den Pflug, um die Felder zu pflügen.",
+     "Der Landwirt fährt den Traktor, der heute oft eine Kabine hat."
+    ]
+   }
+  }
+ }
+]
