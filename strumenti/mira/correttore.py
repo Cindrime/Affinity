@@ -12,7 +12,7 @@ Uso nel codice:
 import glob, json, os, re, shutil, subprocess, time, urllib.parse, urllib.request
 
 CARTELLA = os.environ.get("CORRETTORE_DIR", os.path.expanduser("~/.cache/allusive_lt"))
-PORTA = int(os.environ.get("CORRETTORE_PORTA", "8081"))
+PORTA = int(os.environ.get("CORRETTORE_PORTA", "8099"))
 URL_JRE = "https://api.adoptium.net/v3/binary/latest/17/ga/linux/x64/jre/hotspot/normal/eclipse"
 URL_LT = "https://languagetool.org/download/LanguageTool-stable.zip"
 LINGUE = {"it": "it", "en": "en-US", "es": "es", "pt": "pt-PT", "fr": "fr", "de": "de-DE"}
@@ -55,8 +55,8 @@ def _java():
 
 def _pronto():
     try:
-        urllib.request.urlopen("http://127.0.0.1:%d/v2/languages" % PORTA, timeout=3).read()
-        return True
+        r = json.load(urllib.request.urlopen("http://127.0.0.1:%d/v2/languages" % PORTA, timeout=3))
+        return isinstance(r, list) and any(x.get("longCode", "").startswith("it") for x in r)
     except Exception:
         return False
 
