@@ -1,0 +1,674 @@
+[
+ {
+  "id": "enc-AFF-00096",
+  "parola": "treno",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Utilizzato» e «composto» tradivano il genere maschile, gli indizi erano lunghi e vaghi: indizi riordinati dal generale (porta molte persone) al particolare (stazione e biglietto).",
+  "portata": "internazionale",
+  "motivoPortata": "Mezzo di trasporto comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "treno",
+     "treni"
+    ],
+    "indizi": [
+     "Trasporta molte persone.",
+     "Si usa per andare al lavoro o in vacanza.",
+     "Ha tanti vagoni collegati.",
+     "Corre sui binari.",
+     "Si prende in stazione con il biglietto."
+    ],
+    "spiegazioni": [
+     "Un treno può portare centinaia di passeggeri in un solo viaggio.",
+     "Il treno serve ai pendolari ogni giorno e ai turisti in vacanza.",
+     "Il treno è formato da una locomotiva e da molti vagoni agganciati.",
+     "Il treno viaggia su rotaie d'acciaio, i binari.",
+     "Prima di salire sul treno si compra il biglietto e si aspetta al binario."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "train",
+     "trains"
+    ],
+    "indizi": [
+     "It carries many people.",
+     "It is used to go to work or on holiday.",
+     "It has many linked carriages.",
+     "It runs on rails.",
+     "You catch it at the station with a ticket."
+    ],
+    "spiegazioni": [
+     "A train can carry hundreds of passengers in one trip.",
+     "Trains serve commuters every day and tourists on holiday.",
+     "A train is made of a locomotive and many coupled carriages.",
+     "A train travels on steel tracks.",
+     "Before boarding a train you buy a ticket and wait on the platform."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "tren",
+     "trenes"
+    ],
+    "indizi": [
+     "Transporta a muchas personas.",
+     "Se usa para ir al trabajo o de vacaciones.",
+     "Tiene muchos vagones unidos.",
+     "Circula sobre raíles.",
+     "Se coge en la estación con billete."
+    ],
+    "spiegazioni": [
+     "Un tren puede llevar cientos de pasajeros en un solo viaje.",
+     "El tren sirve a quien va a trabajar cada día y a los turistas.",
+     "El tren está formado por una locomotora y muchos vagones enganchados.",
+     "El tren viaja sobre vías de acero.",
+     "Antes de subir al tren se compra el billete y se espera en el andén."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "trem",
+     "trens"
+    ],
+    "indizi": [
+     "Transporta muitas pessoas.",
+     "Usa-se para ir ao trabalho ou viajar nas férias.",
+     "Tem muitos vagões ligados.",
+     "Anda sobre trilhos.",
+     "Pega-se na estação com passagem."
+    ],
+    "spiegazioni": [
+     "Um trem pode levar centenas de passageiros numa só viagem.",
+     "O trem serve a quem vai trabalhar todo dia e aos turistas.",
+     "O trem é formado por uma locomotiva e muitos vagões engatados.",
+     "O trem anda sobre trilhos de aço.",
+     "Antes de embarcar no trem se compra a passagem e se espera na plataforma."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "train",
+     "trains"
+    ],
+    "indizi": [
+     "Cela transporte beaucoup de monde.",
+     "Cela sert pour aller au travail ou en vacances.",
+     "Cela a de nombreux wagons reliés.",
+     "Cela roule sur des rails.",
+     "On le prend à la gare avec un billet."
+    ],
+    "spiegazioni": [
+     "Un train peut transporter des centaines de passagers en un seul trajet.",
+     "Le train sert aux travailleurs chaque jour et aux vacanciers.",
+     "Le train est formé d'une locomotive et de nombreux wagons attelés.",
+     "Le train roule sur des rails en acier.",
+     "Avant de monter dans le train, on achète un billet et on attend sur le quai."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Zug",
+     "Züge",
+     "Eisenbahn",
+     "Bahn"
+    ],
+    "indizi": [
+     "Es befördert viele Menschen.",
+     "Man nutzt es für den Weg zur Arbeit oder in den Urlaub.",
+     "Es hat viele verbundene Wagen.",
+     "Es fährt auf Schienen.",
+     "Man steigt an der Station mit einer Fahrkarte ein."
+    ],
+    "spiegazioni": [
+     "Ein Zug kann Hunderte Fahrgäste auf einer Fahrt befördern.",
+     "Der Zug dient Pendlern jeden Tag und Urlaubern.",
+     "Ein Zug besteht aus einer Lokomotive und vielen gekuppelten Wagen.",
+     "Der Zug fährt auf Gleisen aus Stahl.",
+     "Vor dem Einsteigen kauft man eine Fahrkarte und wartet am Gleis."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00097",
+  "parola": "semaforo",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Programmato» e «installato» tradivano il genere maschile, gli indizi erano lunghi e vaghi: indizi riordinati dal generale (in città) al particolare (rosso, giallo e verde).",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "semaforo",
+     "semafori"
+    ],
+    "indizi": [
+     "Si trova in città.",
+     "Regola il passaggio.",
+     "Sta spesso agli incroci.",
+     "Cambia colore a tempo.",
+     "Ha luci rosse, gialle e verdi."
+    ],
+    "spiegazioni": [
+     "Il semaforo si trova soprattutto nelle strade cittadine.",
+     "Il semaforo decide chi passa e chi aspetta.",
+     "Il semaforo si mette agli incroci per evitare incidenti.",
+     "Il semaforo passa da un colore all'altro dopo un certo tempo.",
+     "Al semaforo rosso ci si ferma, al verde si passa, al giallo si rallenta."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "traffic light",
+     "traffic lights",
+     "stoplight"
+    ],
+    "indizi": [
+     "It is found in towns.",
+     "It regulates who goes.",
+     "It often stands at crossroads.",
+     "It changes colour on a timer.",
+     "It has red, amber and green lamps."
+    ],
+    "spiegazioni": [
+     "Traffic lights are found mostly on city streets.",
+     "A traffic light decides who goes and who waits.",
+     "Traffic lights are placed at crossroads to avoid accidents.",
+     "A traffic light switches colour after a set time.",
+     "At red you stop, at green you go, at amber you slow down."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "semáforo",
+     "semáforos"
+    ],
+    "indizi": [
+     "Está en la ciudad.",
+     "Regula el paso.",
+     "Suele estar en los cruces.",
+     "Cambia de color cada cierto tiempo.",
+     "Tiene luces rojas, amarillas y verdes."
+    ],
+    "spiegazioni": [
+     "El semáforo está sobre todo en las calles de la ciudad.",
+     "El semáforo decide quién pasa y quién espera.",
+     "El semáforo se pone en los cruces para evitar accidentes.",
+     "El semáforo pasa de un color a otro tras un tiempo fijo.",
+     "Con el rojo se para, con el verde se pasa y con el ámbar se frena."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "semáforo",
+     "semáforos",
+     "sinal",
+     "farol"
+    ],
+    "indizi": [
+     "Fica na cidade.",
+     "Regula a passagem.",
+     "Costuma ficar nos cruzamentos.",
+     "Muda de cor de tempos em tempos.",
+     "Tem luzes vermelhas, amarelas e verdes."
+    ],
+    "spiegazioni": [
+     "O semáforo fica sobretudo nas ruas da cidade.",
+     "O semáforo decide quem passa e quem espera.",
+     "O semáforo é colocado nos cruzamentos para evitar acidentes.",
+     "O semáforo muda de uma cor para outra depois de um tempo.",
+     "No vermelho se para, no verde se passa e no amarelo se reduz."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "feu",
+     "feux",
+     "feu tricolore"
+    ],
+    "indizi": [
+     "Cela se trouve en ville.",
+     "Cela règle le passage.",
+     "C'est souvent aux carrefours.",
+     "Cela change de couleur à intervalles réguliers.",
+     "Cela a des lampes rouges, orange et vertes."
+    ],
+    "spiegazioni": [
+     "Le feu tricolore se trouve surtout dans les rues des villes.",
+     "Le feu décide qui passe et qui attend.",
+     "On installe des feux aux carrefours pour éviter les accidents.",
+     "Le feu passe d'une couleur à l'autre après un temps fixe.",
+     "Au rouge on s'arrête, au vert on passe, à l'orange on ralentit."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Ampel",
+     "Ampeln"
+    ],
+    "indizi": [
+     "Es steht in der Stadt.",
+     "Es regelt, wer fahren darf.",
+     "Es steht oft an Kreuzungen.",
+     "Es wechselt nach Zeit die Farbe.",
+     "Es hat rote, gelbe und grüne Lichter."
+    ],
+    "spiegazioni": [
+     "Ampeln stehen vor allem an Straßen in der Stadt.",
+     "Die Ampel entscheidet, wer fährt und wer wartet.",
+     "Ampeln stehen an Kreuzungen, um Unfälle zu vermeiden.",
+     "Die Ampel wechselt nach einer bestimmten Zeit die Farbe.",
+     "Bei Rot hält man, bei Grün fährt man, bei Gelb bremst man."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00098",
+  "parola": "ascensore",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano lunghi e vaghi e il quinto era una definizione: indizi riordinati dal generale (nei palazzi) al particolare (evita le scale).",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "ascensore",
+     "ascensori"
+    ],
+    "indizi": [
+     "Si trova nei palazzi.",
+     "Va su e giù.",
+     "Ha una cabina con i pulsanti dei piani.",
+     "Indica il numero massimo di persone ammesse.",
+     "Evita di fare le scale."
+    ],
+    "spiegazioni": [
+     "L'ascensore si trova in condomini, uffici, ospedali e hotel.",
+     "L'ascensore sale e scende lungo un vano verticale.",
+     "Nella cabina dell'ascensore si preme il pulsante del piano desiderato.",
+     "Dentro l'ascensore c'è una targa con la portata massima.",
+     "L'ascensore porta ai piani alti senza fatica."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "lift",
+     "lifts",
+     "elevator",
+     "elevators"
+    ],
+    "indizi": [
+     "It is found in buildings.",
+     "It goes up and down.",
+     "It has a cabin with floor buttons.",
+     "It shows the maximum number of people allowed.",
+     "It saves you from taking the stairs."
+    ],
+    "spiegazioni": [
+     "Lifts are found in blocks of flats, offices, hospitals and hotels.",
+     "A lift goes up and down a vertical shaft.",
+     "In the lift cabin you press the button for the floor you want.",
+     "Inside the lift a plate shows the maximum load.",
+     "A lift takes you to the upper floors with no effort."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "ascensor",
+     "ascensores"
+    ],
+    "indizi": [
+     "Está en los edificios.",
+     "Sube y baja.",
+     "Tiene una cabina con los botones de los pisos.",
+     "Indica el número máximo de personas permitidas.",
+     "Evita subir por las escaleras."
+    ],
+    "spiegazioni": [
+     "El ascensor está en bloques de pisos, oficinas, hospitales y hoteles.",
+     "El ascensor sube y baja por un hueco vertical.",
+     "En la cabina del ascensor se pulsa el botón del piso deseado.",
+     "Dentro del ascensor hay una placa con la carga máxima.",
+     "El ascensor lleva a los pisos altos sin esfuerzo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "elevador",
+     "elevadores"
+    ],
+    "indizi": [
+     "Fica nos prédios.",
+     "Sobe e desce.",
+     "Tem uma cabine com os botões dos andares.",
+     "Indica o número máximo de pessoas permitidas.",
+     "Evita subir pelas escadas."
+    ],
+    "spiegazioni": [
+     "O elevador fica em prédios, escritórios, hospitais e hotéis.",
+     "O elevador sobe e desce por um poço vertical.",
+     "Na cabine do elevador se aperta o botão do andar desejado.",
+     "Dentro do elevador há uma placa com a carga máxima.",
+     "O elevador leva aos andares altos sem esforço."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "ascenseur",
+     "ascenseurs"
+    ],
+    "indizi": [
+     "Cela se trouve dans les immeubles.",
+     "Cela monte et descend.",
+     "Cela a une cabine avec les boutons des étages.",
+     "Cela indique le nombre maximal de personnes admises.",
+     "Cela évite de prendre l'escalier."
+    ],
+    "spiegazioni": [
+     "L'ascenseur se trouve dans les immeubles, bureaux, hôpitaux et hôtels.",
+     "L'ascenseur monte et descend dans une gaine verticale.",
+     "Dans la cabine de l'ascenseur, on appuie sur le bouton de l'étage voulu.",
+     "Dans l'ascenseur, une plaque indique la charge maximale.",
+     "L'ascenseur mène aux étages élevés sans effort."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Aufzug",
+     "Aufzüge",
+     "Fahrstuhl",
+     "Lift"
+    ],
+    "indizi": [
+     "Es ist in Gebäuden.",
+     "Es fährt hoch und runter.",
+     "Es hat eine Kabine mit Knöpfen für die Stockwerke.",
+     "Es zeigt die höchste erlaubte Personenzahl an.",
+     "Es erspart einem die Treppe."
+    ],
+    "spiegazioni": [
+     "Aufzüge gibt es in Wohnhäusern, Büros, Krankenhäusern und Hotels.",
+     "Der Aufzug fährt in einem senkrechten Schacht auf und ab.",
+     "In der Kabine drückt man den Knopf für das gewünschte Stockwerk.",
+     "Im Aufzug zeigt ein Schild die zulässige Höchstlast.",
+     "Der Aufzug bringt einen mühelos in die oberen Stockwerke."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00099",
+  "parola": "bicicletta",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Utilizzata» tradiva il genere femminile, il quinto conteneva il numero «due» ed era una definizione: indizi riscritti, quinto su manubrio, sella e catena.",
+  "portata": "internazionale",
+  "motivoPortata": "Mezzo conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "bicicletta",
+     "biciclette",
+     "bici"
+    ],
+    "indizi": [
+     "Si usa per sport, svago o per spostarsi.",
+     "Richiede equilibrio.",
+     "Non inquina.",
+     "Si spinge con i pedali.",
+     "Ha un manubrio, una sella e una catena."
+    ],
+    "spiegazioni": [
+     "La bicicletta serve per allenarsi, passeggiare o andare al lavoro.",
+     "Per andare in bicicletta bisogna imparare a stare in equilibrio.",
+     "La bicicletta non consuma benzina e non fa rumore.",
+     "Premendo i pedali si fa girare la catena e la ruota posteriore.",
+     "La bicicletta ha due ruote, un manubrio per sterzare e una sella."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "bicycle",
+     "bicycles",
+     "bike",
+     "bikes"
+    ],
+    "indizi": [
+     "It is used for sport, leisure or getting around.",
+     "It requires balance.",
+     "It does not pollute.",
+     "You push it along with pedals.",
+     "It has handlebars, a saddle and a chain."
+    ],
+    "spiegazioni": [
+     "A bicycle is used for training, riding for fun or going to work.",
+     "To ride a bicycle you must learn to keep your balance.",
+     "A bicycle uses no petrol and makes no noise.",
+     "Pushing the pedals turns the chain and the back wheel.",
+     "A bicycle has two wheels, handlebars for steering and a saddle."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "bicicleta",
+     "bicicletas",
+     "bici"
+    ],
+    "indizi": [
+     "Se usa para deporte, ocio o para moverse.",
+     "Requiere equilibrio.",
+     "No contamina.",
+     "Se impulsa con los pedales.",
+     "Tiene manillar, sillín y cadena."
+    ],
+    "spiegazioni": [
+     "La bicicleta sirve para entrenar, pasear o ir al trabajo.",
+     "Para ir en bicicleta hay que aprender a mantener el equilibrio.",
+     "La bicicleta no gasta gasolina y no hace ruido.",
+     "Al pedalear se mueve la cadena y la rueda trasera.",
+     "La bicicleta tiene dos ruedas, manillar para girar y sillín."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "bicicleta",
+     "bicicletas",
+     "bike"
+    ],
+    "indizi": [
+     "Usa-se para esporte, lazer ou para se locomover.",
+     "Exige equilíbrio.",
+     "Não polui.",
+     "Move-se com os pedais.",
+     "Tem guidão, selim e corrente."
+    ],
+    "spiegazioni": [
+     "A bicicleta serve para treinar, passear ou ir ao trabalho.",
+     "Para andar de bicicleta é preciso aprender a se equilibrar.",
+     "A bicicleta não gasta gasolina e não faz barulho.",
+     "Pedalando se move a corrente e a roda de trás.",
+     "A bicicleta tem duas rodas, guidão para virar e selim."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "vélo",
+     "vélos",
+     "bicyclette"
+    ],
+    "indizi": [
+     "Cela sert pour le sport, les loisirs ou se déplacer.",
+     "Cela demande de l'équilibre.",
+     "Cela ne pollue pas.",
+     "Cela avance grâce aux pédales.",
+     "Cela a un guidon, une selle et une chaîne."
+    ],
+    "spiegazioni": [
+     "Le vélo sert à s'entraîner, se promener ou aller au travail.",
+     "Pour faire du vélo, il faut apprendre à garder l'équilibre.",
+     "Le vélo ne consomme pas d'essence et ne fait pas de bruit.",
+     "En pédalant, on fait tourner la chaîne et la roue arrière.",
+     "Le vélo a deux roues, un guidon pour tourner et une selle."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Fahrrad",
+     "Fahrräder",
+     "Rad"
+    ],
+    "indizi": [
+     "Man nutzt es für Sport, Freizeit oder als Fortbewegung.",
+     "Es erfordert Gleichgewicht.",
+     "Es verschmutzt die Luft nicht.",
+     "Man bewegt es mit Pedalen vorwärts.",
+     "Es hat einen Lenker, einen Sattel und eine Kette."
+    ],
+    "spiegazioni": [
+     "Das Fahrrad dient zum Training, zum Ausflug oder für den Weg zur Arbeit.",
+     "Zum Fahrradfahren muss man lernen, das Gleichgewicht zu halten.",
+     "Das Fahrrad braucht kein Benzin und macht keinen Lärm.",
+     "Tritt man in die Pedale, drehen sich Kette und Hinterrad.",
+     "Das Fahrrad hat zwei Räder, einen Lenker und einen Sattel."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00100",
+  "parola": "faro",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Renderlo» e «situato» tradivano il genere maschile, gli indizi erano lunghi e il quinto era una definizione: indizi riordinati dal generale (si vede da lontano) al particolare (le navi e gli scogli).",
+  "portata": "internazionale",
+  "motivoPortata": "Costruzione conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "faro",
+     "fari"
+    ],
+    "indizi": [
+     "Si vede da lontano.",
+     "Ha la forma di una torre.",
+     "Si trova sulla costa.",
+     "Di notte manda lampi di luce.",
+     "Aiuta le navi a non finire sugli scogli."
+    ],
+    "spiegazioni": [
+     "Il faro è costruito per essere visto a chilometri di distanza.",
+     "Il faro è una torre alta, spesso dipinta a strisce.",
+     "Il faro sorge su promontori, scogli o all'ingresso dei porti.",
+     "Ogni faro lampeggia con un ritmo suo, così i marinai lo riconoscono.",
+     "Il faro segnala coste e scogli pericolosi alle navi di notte."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "lighthouse",
+     "lighthouses"
+    ],
+    "indizi": [
+     "It can be seen from far away.",
+     "It is shaped like a tower.",
+     "It stands on the coast.",
+     "At night it sends out flashes.",
+     "It helps ships avoid the rocks."
+    ],
+    "spiegazioni": [
+     "A lighthouse is built to be seen from miles away.",
+     "A lighthouse is a tall tower, often painted in stripes.",
+     "Lighthouses stand on headlands, rocks or at harbour entrances.",
+     "Each lighthouse flashes with its own rhythm so sailors recognise it.",
+     "A lighthouse warns ships of dangerous coasts and rocks at night."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "faro",
+     "faros"
+    ],
+    "indizi": [
+     "Se ve desde lejos.",
+     "Tiene forma de torre.",
+     "Está en la costa.",
+     "De noche lanza destellos de luz.",
+     "Ayuda a los barcos a no chocar contra las rocas."
+    ],
+    "spiegazioni": [
+     "El faro se construye para verse a kilómetros.",
+     "El faro es una torre alta, a menudo pintada a rayas.",
+     "El faro está en cabos, rocas o a la entrada de los puertos.",
+     "Cada faro destella con su propio ritmo para que lo reconozcan.",
+     "El faro avisa a los barcos de costas y rocas peligrosas de noche."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "farol",
+     "faróis"
+    ],
+    "indizi": [
+     "Vê-se de longe.",
+     "Tem forma de torre.",
+     "Fica no litoral.",
+     "À noite solta clarões de luz.",
+     "Ajuda os navios a não baterem nas pedras."
+    ],
+    "spiegazioni": [
+     "O farol é construído para ser visto a quilômetros.",
+     "O farol é uma torre alta, muitas vezes pintada em listras.",
+     "O farol fica em cabos, rochedos ou na entrada dos portos.",
+     "Cada farol pisca num ritmo próprio para ser reconhecido.",
+     "O farol avisa os navios de costas e pedras perigosas à noite."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "phare",
+     "phares"
+    ],
+    "indizi": [
+     "Cela se voit de loin.",
+     "Cela a la forme d'une tour.",
+     "Cela se trouve sur la côte.",
+     "La nuit, cela envoie des éclats de lumière.",
+     "Cela aide les navires à éviter les rochers."
+    ],
+    "spiegazioni": [
+     "Le phare est construit pour être vu à des kilomètres.",
+     "Le phare est une haute tour, souvent peinte à rayures.",
+     "Le phare se dresse sur des caps, des rochers ou à l'entrée des ports.",
+     "Chaque phare clignote à son propre rythme pour être reconnu.",
+     "Le phare signale aux navires les côtes et rochers dangereux la nuit."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Leuchtturm",
+     "Leuchttürme"
+    ],
+    "indizi": [
+     "Man sieht es von weitem.",
+     "Es hat die Form eines Turms.",
+     "Es steht an der Küste.",
+     "Nachts sendet es Lichtblitze aus.",
+     "Es hilft Schiffen, nicht auf Felsen aufzulaufen."
+    ],
+    "spiegazioni": [
+     "Ein Leuchtturm ist so gebaut, dass man ihn kilometerweit sieht.",
+     "Der Leuchtturm ist ein hoher Turm, oft gestreift bemalt.",
+     "Leuchttürme stehen auf Landzungen, Felsen oder an Hafeneinfahrten.",
+     "Jeder Leuchtturm blinkt in seinem eigenen Rhythmus.",
+     "Der Leuchtturm warnt Schiffe nachts vor gefährlichen Küsten und Felsen."
+    ]
+   }
+  }
+ }
+]
