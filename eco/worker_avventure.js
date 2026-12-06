@@ -4,7 +4,9 @@ import { percorsoUtente } from './percorsi.js';
 import { percentualiHttp, taraturaPrivata } from './affinita.js';
 import principale, { Utenti as Account } from '../worker.js';
 import { progresso, registraTappa } from './avventure.js';
+import { rotteAspetto } from './aspetto.js';
 export { Raccolta, Archivio, Verifica } from '../worker.js';
+export { Aspetto } from './aspetto.js';
 
 const admin = new Map([
   ['/api/gestione/avventura-anteprima', ['GET', 'avventura-anteprima']],
@@ -77,7 +79,11 @@ export default {
     const percorso = url.pathname;
     if (percorso === '/api/affinita/disponibilita') return Response.json({privata:!!taraturaPrivata(env)}, {headers:{'cache-control':'no-store'}});
     if (percorso === '/api/affinita/riga') return percentualiHttp(req,env);
-    const risposta = admin.has(percorso)
+    // «Modifica aspetto» dal pannello admin: immagini e scritte cambiate senza nuova build
+    const aspetto = percorso === '/api/aspetto' || percorso.startsWith('/api/aspetto/') || /^\/api\/gestione\/aspetto(?:-|$)/.test(percorso);
+    if (aspetto && percorso.startsWith('/api/aspetto')) return rotteAspetto(req, env, ctx);
+    const risposta = aspetto ? await rotteAspetto(req, env, ctx)
+      : admin.has(percorso)
       ? await env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req)
       : await principale.fetch(req, env, ctx);
     if (!/^\/api\/(acc|gestione|aehtra|admin)(?:\/|$)/.test(percorso) &&

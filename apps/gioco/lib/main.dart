@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'schermate/benvenuto.dart';
 import 'schermate/home.dart';
 import 'schermate/intro.dart';
+import 'servizi/aspetto_remoto.dart';
 import 'servizi/diagnostica.dart';
 import 'servizi/dati.dart';
 import 'tema.dart';
@@ -12,6 +13,7 @@ import 'widget/intro_animata.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   Diagnostica.avvia();
+  AspettoRemoto.avvia(); // immagini e scritte cambiate dal pannello admin
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(const AffinityApp());
@@ -22,7 +24,11 @@ class AffinityApp extends StatelessWidget {
   final Future<Gioco>? gioco;
   const AffinityApp({super.key, this.gioco});
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+      // «Modifica aspetto»: le immagini approvate dall'admin passano dal bundle degli asset
+      valueListenable: AspettoRemoto.versione,
+      builder: (_, __, app) => DefaultAssetBundle(bundle: BundleAspetto(), child: app!),
+      child: MaterialApp(
         title: 'Allusive',
         debugShowCheckedModeBanner: false,
         theme: temaAffinity,
@@ -41,7 +47,7 @@ class AffinityApp extends StatelessWidget {
           },
         ),
         home: _Avvio(gioco: gioco),
-      );
+      ));
 }
 
 /// Carica dati e percentuali (un secondo circa), poi apre la home
