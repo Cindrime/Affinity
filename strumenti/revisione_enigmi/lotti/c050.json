@@ -1,0 +1,682 @@
+[
+ {
+  "id": "enc-AFF-00077",
+  "parola": "romanzo",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi erano lunghi e vaghi e il quinto era una definizione: indizi riordinati dal generale (si legge) al particolare (Guerra e pace).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "romanzo",
+     "romanzi"
+    ],
+    "indizi": [
+     "Si legge.",
+     "Racconta una storia.",
+     "Ha personaggi, una trama e molti capitoli.",
+     "Ha centinaia di pagine scritte in prosa.",
+     "«Guerra e pace» ne è un esempio celebre."
+    ],
+    "spiegazioni": [
+     "Il romanzo è uno dei generi di libri più letti.",
+     "Il romanzo racconta una vicenda inventata o ispirata a fatti veri.",
+     "Nel romanzo ci sono protagonisti, una trama e tanti capitoli.",
+     "Il romanzo è lungo e scritto in prosa, non in versi.",
+     "«Guerra e pace» di Tolstoj è uno dei romanzi più famosi del mondo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "novel",
+     "novels"
+    ],
+    "indizi": [
+     "It is read.",
+     "It tells a story.",
+     "It has characters, a plot and many chapters.",
+     "It has hundreds of pages written in prose.",
+     "«War and Peace» is a famous example."
+    ],
+    "spiegazioni": [
+     "The novel is one of the most read kinds of book.",
+     "A novel tells an invented story or one inspired by real events.",
+     "A novel has main characters, a plot and many chapters.",
+     "A novel is long and written in prose, not in verse.",
+     "Tolstoy's «War and Peace» is one of the most famous novels in the world."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "novela",
+     "novelas"
+    ],
+    "indizi": [
+     "Se lee.",
+     "Cuenta una historia.",
+     "Tiene personajes, una trama y muchos capítulos.",
+     "Tiene cientos de páginas escritas en prosa.",
+     "«Guerra y paz» es un ejemplo célebre."
+    ],
+    "spiegazioni": [
+     "La novela es uno de los géneros de libros más leídos.",
+     "La novela cuenta una historia inventada o inspirada en hechos reales.",
+     "En la novela hay protagonistas, una trama y muchos capítulos.",
+     "La novela es larga y está escrita en prosa, no en verso.",
+     "«Guerra y paz» de Tolstói es una de las novelas más famosas del mundo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "romance",
+     "romances"
+    ],
+    "indizi": [
+     "Lê-se.",
+     "Conta uma história.",
+     "Tem personagens, um enredo e muitos capítulos.",
+     "Tem centenas de páginas escritas em prosa.",
+     "«Guerra e paz» é um exemplo célebre."
+    ],
+    "spiegazioni": [
+     "O romance é um dos gêneros de livro mais lidos.",
+     "O romance conta uma história inventada ou inspirada em fatos reais.",
+     "No romance há protagonistas, um enredo e muitos capítulos.",
+     "O romance é longo e escrito em prosa, não em versos.",
+     "«Guerra e paz», de Tolstói, é um dos romances mais famosos do mundo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "roman",
+     "romans"
+    ],
+    "indizi": [
+     "Cela se lit.",
+     "Cela raconte une histoire.",
+     "Cela a des personnages, une intrigue et de nombreux chapitres.",
+     "Cela compte des centaines de pages écrites en prose.",
+     "«Guerre et Paix» en est un exemple célèbre."
+    ],
+    "spiegazioni": [
+     "Le roman est l'un des genres de livres les plus lus.",
+     "Le roman raconte une histoire inventée ou inspirée de faits réels.",
+     "Dans le roman il y a des héros, une intrigue et de nombreux chapitres.",
+     "Le roman est long et écrit en prose, pas en vers.",
+     "«Guerre et Paix» de Tolstoï est l'un des romans les plus célèbres au monde."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Roman",
+     "Romane"
+    ],
+    "indizi": [
+     "Man liest es.",
+     "Es erzählt eine Geschichte.",
+     "Es hat Figuren, eine Handlung und viele Kapitel.",
+     "Es hat Hunderte Seiten in Prosa.",
+     "«Krieg und Frieden» ist ein berühmtes Beispiel."
+    ],
+    "spiegazioni": [
+     "Der Roman ist eine der meistgelesenen Buchgattungen.",
+     "Ein Roman erzählt eine erfundene oder von wahren Ereignissen inspirierte Geschichte.",
+     "Im Roman gibt es Hauptfiguren, eine Handlung und viele Kapitel.",
+     "Ein Roman ist lang und in Prosa geschrieben, nicht in Versen.",
+     "Tolstois «Krieg und Frieden» ist einer der berühmtesten Romane der Welt."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00079",
+  "parola": "orchestra",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Guidata» tradiva il genere femminile, gli indizi erano lunghi e vaghi e il quinto era una definizione: indizi riordinati dal generale (lavora in gruppo) al particolare (il direttore con la bacchetta).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "orchestra",
+     "orchestre"
+    ],
+    "indizi": [
+     "Lavora in gruppo.",
+     "Si esibisce davanti a un pubblico.",
+     "Ha molti strumenti diversi.",
+     "Ha archi, fiati e percussioni divisi in sezioni.",
+     "Un direttore con la bacchetta ne dà il tempo."
+    ],
+    "spiegazioni": [
+     "L'orchestra funziona solo se tutti suonano insieme.",
+     "L'orchestra suona nei teatri e nelle sale da concerto.",
+     "In un'orchestra ci sono violini, flauti, trombe, timpani e molto altro.",
+     "L'orchestra è divisa in sezioni: archi, legni, ottoni e percussioni.",
+     "Il direttore d'orchestra indica il tempo e l'intensità con la bacchetta."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "orchestra",
+     "orchestras"
+    ],
+    "indizi": [
+     "It works as a group.",
+     "It performs in front of an audience.",
+     "It has many different instruments.",
+     "It has strings, winds and percussion divided into sections.",
+     "A conductor with a baton sets its tempo."
+    ],
+    "spiegazioni": [
+     "An orchestra works only if everyone plays together.",
+     "An orchestra plays in theatres and concert halls.",
+     "An orchestra has violins, flutes, trumpets, timpani and much more.",
+     "An orchestra is divided into strings, woodwinds, brass and percussion.",
+     "The conductor sets tempo and volume with a baton."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "orquesta",
+     "orquestas"
+    ],
+    "indizi": [
+     "Trabaja en grupo.",
+     "Actúa ante un público.",
+     "Tiene muchos instrumentos distintos.",
+     "Tiene cuerdas, vientos y percusión divididos en secciones.",
+     "Un director con la batuta le marca el tiempo."
+    ],
+    "spiegazioni": [
+     "La orquesta solo funciona si todos tocan juntos.",
+     "La orquesta toca en teatros y salas de conciertos.",
+     "En una orquesta hay violines, flautas, trompetas, timbales y mucho más.",
+     "La orquesta se divide en cuerdas, maderas, metales y percusión.",
+     "El director de orquesta marca el tiempo y la intensidad con la batuta."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "orquestra",
+     "orquestras"
+    ],
+    "indizi": [
+     "Trabalha em grupo.",
+     "Apresenta-se para um público.",
+     "Tem muitos instrumentos diferentes.",
+     "Tem cordas, sopros e percussão divididos em seções.",
+     "Um maestro com a batuta marca o tempo."
+    ],
+    "spiegazioni": [
+     "A orquestra só funciona se todos tocam juntos.",
+     "A orquestra toca em teatros e salas de concerto.",
+     "Numa orquestra há violinos, flautas, trompetes, tímpanos e muito mais.",
+     "A orquestra se divide em cordas, madeiras, metais e percussão.",
+     "O maestro marca o tempo e a intensidade com a batuta."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "orchestre",
+     "orchestres"
+    ],
+    "indizi": [
+     "Cela travaille en groupe.",
+     "Cela se produit devant un public.",
+     "Cela a beaucoup d'instruments différents.",
+     "Cela a des cordes, des vents et des percussions répartis en pupitres.",
+     "Un chef avec une baguette en donne le tempo."
+    ],
+    "spiegazioni": [
+     "L'orchestre ne fonctionne que si tous jouent ensemble.",
+     "L'orchestre joue dans les théâtres et les salles de concert.",
+     "Dans un orchestre il y a violons, flûtes, trompettes, timbales et bien plus.",
+     "L'orchestre se divise en cordes, bois, cuivres et percussions.",
+     "Le chef d'orchestre donne le tempo et les nuances avec sa baguette."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Orchester"
+    ],
+    "indizi": [
+     "Es arbeitet als Gruppe.",
+     "Es tritt vor Publikum auf.",
+     "Es hat viele verschiedene Instrumente.",
+     "Es hat Streicher, Bläser und Schlagwerk in Gruppen.",
+     "Ein Dirigent mit Taktstock gibt das Tempo vor."
+    ],
+    "spiegazioni": [
+     "Ein Orchester funktioniert nur, wenn alle zusammen spielen.",
+     "Das Orchester spielt in Theatern und Konzertsälen.",
+     "Im Orchester gibt es Geigen, Flöten, Trompeten, Pauken und mehr.",
+     "Das Orchester teilt sich in Streicher, Holzbläser, Blechbläser und Schlagwerk.",
+     "Der Dirigent gibt mit dem Taktstock Tempo und Lautstärke vor."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00080",
+  "parola": "fotografia",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Realizzata» tradiva il genere femminile, gli indizi erano lunghi e tecnici e il quinto era una definizione: indizi riordinati dal generale (ricorda un momento) al particolare (si scatta).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "fotografia",
+     "fotografie",
+     "foto"
+    ],
+    "indizi": [
+     "Può ricordare un momento.",
+     "Si può appendere al muro.",
+     "Può essere a colori o in bianco e nero.",
+     "Si fa con una macchina apposita o con il telefono.",
+     "Si scatta premendo un pulsante e si conserva in un album."
+    ],
+    "spiegazioni": [
+     "Una fotografia ferma per sempre un istante della nostra vita.",
+     "Le fotografie incorniciate decorano pareti e mensole.",
+     "Le prime fotografie erano in bianco e nero, oggi sono quasi tutte a colori.",
+     "Oggi la maggior parte delle fotografie si fa con lo smartphone.",
+     "Le fotografie si scattano con un clic e si raccolgono in album."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "photograph",
+     "photographs",
+     "photo",
+     "photos",
+     "picture"
+    ],
+    "indizi": [
+     "It can recall a moment.",
+     "It can be hung on the wall.",
+     "It can be in colour or in black and white.",
+     "It is taken with a camera or with a phone.",
+     "You press a button to take it and keep it in an album."
+    ],
+    "spiegazioni": [
+     "A photograph freezes a moment of our life forever.",
+     "Framed photographs decorate walls and shelves.",
+     "The first photographs were black and white; today almost all are in colour.",
+     "Today most photographs are taken with a smartphone.",
+     "Photos are taken with a click and collected in albums."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "fotografía",
+     "fotografías",
+     "foto",
+     "fotos"
+    ],
+    "indizi": [
+     "Puede recordar un momento.",
+     "Se puede colgar en la pared.",
+     "Puede ser en color o en blanco y negro.",
+     "Se hace con una cámara o con el teléfono.",
+     "Se toma pulsando un botón y se guarda en un álbum."
+    ],
+    "spiegazioni": [
+     "Una fotografía detiene para siempre un instante de nuestra vida.",
+     "Las fotografías enmarcadas decoran paredes y estantes.",
+     "Las primeras fotografías eran en blanco y negro; hoy casi todas son en color.",
+     "Hoy la mayoría de las fotografías se hacen con el móvil.",
+     "Las fotos se toman con un clic y se guardan en álbumes."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "fotografia",
+     "fotografias",
+     "foto",
+     "fotos"
+    ],
+    "indizi": [
+     "Pode lembrar um momento.",
+     "Dá para pendurar na parede.",
+     "Existe em cores ou em preto e branco.",
+     "Faz-se com uma câmera ou com o celular.",
+     "Tira-se apertando um botão e guarda-se num álbum."
+    ],
+    "spiegazioni": [
+     "Uma fotografia congela para sempre um instante da nossa vida.",
+     "Fotografias emolduradas enfeitam paredes e estantes.",
+     "As primeiras fotografias eram em preto e branco; hoje quase todas são coloridas.",
+     "Hoje a maioria das fotografias é feita com o celular.",
+     "As fotos se tiram com um clique e se guardam em álbuns."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "photographie",
+     "photographies",
+     "photo",
+     "photos"
+    ],
+    "indizi": [
+     "Cela peut rappeler un moment.",
+     "Cela peut s'accrocher au mur.",
+     "Cela peut être en couleur ou en noir et blanc.",
+     "Cela se fait avec un appareil ou avec le téléphone.",
+     "On appuie sur un bouton pour cela, puis on range le résultat dans un album."
+    ],
+    "spiegazioni": [
+     "Une photographie fige pour toujours un instant de notre vie.",
+     "Les photographies encadrées décorent murs et étagères.",
+     "Les premières photographies étaient en noir et blanc ; aujourd'hui presque toutes sont en couleur.",
+     "Aujourd'hui la plupart des photographies se prennent avec un smartphone.",
+     "Les photos se prennent d'un clic et se rangent dans des albums."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Fotografie",
+     "Fotografien",
+     "Foto",
+     "Fotos",
+     "Bild"
+    ],
+    "indizi": [
+     "Es kann an einen Moment erinnern.",
+     "Man kann es an die Wand hängen.",
+     "Es kann farbig oder schwarz-weiß sein.",
+     "Man macht es mit einer Kamera oder dem Handy.",
+     "Man drückt einen Knopf dafür und bewahrt es im Album auf."
+    ],
+    "spiegazioni": [
+     "Eine Fotografie hält einen Augenblick unseres Lebens für immer fest.",
+     "Gerahmte Fotos schmücken Wände und Regale.",
+     "Die ersten Fotografien waren schwarz-weiß, heute sind fast alle farbig.",
+     "Heute macht man die meisten Fotos mit dem Smartphone.",
+     "Fotos macht man mit einem Klick und sammelt sie in Alben."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00081",
+  "parola": "frigorifero",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano lunghi e vaghi e il quinto era una definizione con «elettrodomestico»: indizi riordinati dal generale (in ogni cucina) al particolare (latte, burro, verdure).",
+  "portata": "internazionale",
+  "motivoPortata": "Elettrodomestico comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "frigorifero",
+     "frigoriferi",
+     "frigo"
+    ],
+    "indizi": [
+     "Si trova in ogni cucina.",
+     "Funziona giorno e notte.",
+     "Ha ripiani e cassetti all'interno.",
+     "Tiene il cibo al freddo per conservarlo.",
+     "Ci si mettono latte, burro e verdure, e spesso ha un congelatore."
+    ],
+    "spiegazioni": [
+     "Il frigorifero è presente in quasi tutte le cucine.",
+     "Il frigorifero resta acceso sempre, anche quando si dorme.",
+     "Dentro il frigorifero ci sono ripiani, cassetti per la verdura e spazi nello sportello.",
+     "Il freddo del frigorifero rallenta la crescita dei batteri.",
+     "Nel frigorifero si conservano latte, formaggi, verdure e avanzi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "fridge",
+     "fridges",
+     "refrigerator"
+    ],
+    "indizi": [
+     "It is found in every kitchen.",
+     "It runs day and night.",
+     "It has shelves and drawers inside.",
+     "It keeps food cold to preserve it.",
+     "Milk, butter and vegetables go in it, and it often has a freezer."
+    ],
+    "spiegazioni": [
+     "The fridge is found in almost every kitchen.",
+     "The fridge is always on, even while we sleep.",
+     "Inside the fridge there are shelves, vegetable drawers and door space.",
+     "The cold in a fridge slows the growth of bacteria.",
+     "The fridge keeps milk, cheese, vegetables and leftovers."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "nevera",
+     "neveras",
+     "frigorífico",
+     "refrigerador",
+     "heladera"
+    ],
+    "indizi": [
+     "Está en todas las cocinas.",
+     "Funciona día y noche.",
+     "Tiene estantes y cajones dentro.",
+     "Mantiene la comida fría para conservarla.",
+     "Se ponen leche, mantequilla y verduras, y a menudo tiene congelador."
+    ],
+    "spiegazioni": [
+     "La nevera está en casi todas las cocinas.",
+     "La nevera está siempre encendida, incluso mientras dormimos.",
+     "Dentro de la nevera hay estantes, cajones para verdura y huecos en la puerta.",
+     "El frío de la nevera frena el crecimiento de las bacterias.",
+     "En la nevera se guardan leche, quesos, verduras y sobras."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "geladeira",
+     "geladeiras",
+     "refrigerador"
+    ],
+    "indizi": [
+     "Está em toda cozinha.",
+     "Funciona dia e noite.",
+     "Tem prateleiras e gavetas por dentro.",
+     "Mantém a comida fria para conservá-la.",
+     "Coloca-se leite, manteiga e verduras, e muitas vezes tem freezer."
+    ],
+    "spiegazioni": [
+     "A geladeira está em quase todas as cozinhas.",
+     "A geladeira fica sempre ligada, até enquanto dormimos.",
+     "Dentro da geladeira há prateleiras, gavetas para verduras e espaço na porta.",
+     "O frio da geladeira freia o crescimento das bactérias.",
+     "Na geladeira se guardam leite, queijos, verduras e sobras."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "réfrigérateur",
+     "réfrigérateurs",
+     "frigo",
+     "frigos",
+     "frigidaire"
+    ],
+    "indizi": [
+     "Cela se trouve dans chaque cuisine.",
+     "Cela marche jour et nuit.",
+     "Cela a des clayettes et des bacs à l'intérieur.",
+     "Cela garde la nourriture au froid pour la conserver.",
+     "On y met lait, beurre et légumes, et cela a souvent un congélateur."
+    ],
+    "spiegazioni": [
+     "Le réfrigérateur est présent dans presque toutes les cuisines.",
+     "Le réfrigérateur reste allumé tout le temps, même la nuit.",
+     "Dans le réfrigérateur il y a des clayettes, des bacs à légumes et la porte.",
+     "Le froid du réfrigérateur ralentit la croissance des bactéries.",
+     "Le réfrigérateur garde lait, fromages, légumes et restes."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kühlschrank",
+     "Kühlschränke"
+    ],
+    "indizi": [
+     "Es ist in jeder Küche.",
+     "Es läuft Tag und Nacht.",
+     "Es hat innen Fächer und Schubladen.",
+     "Es hält Lebensmittel kalt, damit sie länger halten.",
+     "Man legt Milch, Butter und Gemüse hinein, oft hat es ein Gefrierfach."
+    ],
+    "spiegazioni": [
+     "Der Kühlschrank steht in fast jeder Küche.",
+     "Der Kühlschrank läuft ständig, auch wenn wir schlafen.",
+     "Im Kühlschrank gibt es Fächer, Gemüseschubladen und Platz in der Tür.",
+     "Die Kälte im Kühlschrank bremst das Wachstum von Bakterien.",
+     "Im Kühlschrank bewahrt man Milch, Käse, Gemüse und Reste auf."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00082",
+  "parola": "lavatrice",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano lunghi e vaghi e il quinto era una definizione con «lavare», radice della parola: indizi riscritti senza la radice, quinto sui vestiti sporchi.",
+  "portata": "internazionale",
+  "motivoPortata": "Elettrodomestico comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "lavatrice",
+     "lavatrici"
+    ],
+    "indizi": [
+     "Si trova in quasi ogni casa.",
+     "Va a corrente e usa acqua.",
+     "Ha diversi programmi e temperature.",
+     "Ha un cestello che gira veloce.",
+     "Ci si mettono i vestiti sporchi con il detersivo."
+    ],
+    "spiegazioni": [
+     "La lavatrice si trova in bagno, in cucina o in lavanderia.",
+     "La lavatrice ha bisogno della presa elettrica e del rubinetto dell'acqua.",
+     "Sulla lavatrice si sceglie il programma: delicati, cotone, lana, rapido.",
+     "Il cestello della lavatrice gira e centrifuga per strizzare i panni.",
+     "Nella lavatrice si mettono i panni sporchi, il detersivo e l'ammorbidente."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "washing machine",
+     "washing machines",
+     "washer"
+    ],
+    "indizi": [
+     "It is found in almost every home.",
+     "It runs on electricity and uses water.",
+     "It has different programmes and temperatures.",
+     "It has a drum that spins fast.",
+     "Dirty clothes go in it with detergent."
+    ],
+    "spiegazioni": [
+     "The washing machine is in the bathroom, kitchen or laundry room.",
+     "A washing machine needs a power socket and a water tap.",
+     "On a washing machine you pick the programme: delicates, cotton, wool, quick.",
+     "The drum spins to wring out the clothes.",
+     "You put dirty clothes, detergent and softener in the washing machine."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "lavadora",
+     "lavadoras",
+     "lavarropas"
+    ],
+    "indizi": [
+     "Está en casi todas las casas.",
+     "Funciona con electricidad y usa agua.",
+     "Tiene distintos programas y temperaturas.",
+     "Tiene un tambor que gira rápido.",
+     "Se mete la ropa sucia con detergente."
+    ],
+    "spiegazioni": [
+     "La lavadora está en el baño, la cocina o el lavadero.",
+     "La lavadora necesita un enchufe y una toma de agua.",
+     "En la lavadora se elige el programa: delicada, algodón, lana, rápido.",
+     "El tambor de la lavadora gira y centrifuga para escurrir la ropa.",
+     "En la lavadora se mete la ropa sucia, el detergente y el suavizante."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "máquina de lavar",
+     "máquinas de lavar",
+     "lavadora"
+    ],
+    "indizi": [
+     "Está em quase toda casa.",
+     "Funciona com eletricidade e usa água.",
+     "Tem vários programas e temperaturas.",
+     "Tem um cesto que gira rápido.",
+     "Coloca-se a roupa suja com sabão em pó."
+    ],
+    "spiegazioni": [
+     "A máquina de lavar fica na área de serviço, no banheiro ou na cozinha.",
+     "A máquina de lavar precisa de tomada e torneira de água.",
+     "Na máquina se escolhe o programa: delicadas, algodão, lã, rápido.",
+     "O cesto da máquina gira e centrifuga para torcer a roupa.",
+     "Na máquina de lavar se colocam a roupa suja, o sabão e o amaciante."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "lave-linge",
+     "machine à laver",
+     "machines à laver"
+    ],
+    "indizi": [
+     "Cela se trouve dans presque toutes les maisons.",
+     "Cela marche à l'électricité et utilise de l'eau.",
+     "Cela a différents programmes et températures.",
+     "Cela a un tambour qui tourne vite.",
+     "On y met les vêtements sales avec de la lessive."
+    ],
+    "spiegazioni": [
+     "Le lave-linge se trouve dans la salle de bain, la cuisine ou la buanderie.",
+     "Le lave-linge a besoin d'une prise et d'une arrivée d'eau.",
+     "Sur le lave-linge on choisit le programme : délicat, coton, laine, rapide.",
+     "Le tambour tourne vite et essore le linge.",
+     "Dans le lave-linge on met le linge sale, la lessive et l'adoucissant."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Waschmaschine",
+     "Waschmaschinen"
+    ],
+    "indizi": [
+     "Es ist in fast jedem Haushalt.",
+     "Es läuft mit Strom und braucht Wasser.",
+     "Es hat verschiedene Programme und Temperaturen.",
+     "Es hat eine Trommel, die sich schnell dreht.",
+     "Man steckt schmutzige Kleidung mit Pulver hinein."
+    ],
+    "spiegazioni": [
+     "Die Waschmaschine steht im Bad, in der Küche oder im Keller.",
+     "Die Waschmaschine braucht eine Steckdose und einen Wasseranschluss.",
+     "An der Waschmaschine wählt man das Programm: Feinwäsche, Baumwolle, Wolle.",
+     "Die Trommel dreht sich und schleudert die Kleidung.",
+     "In die Waschmaschine kommen schmutzige Kleidung, Waschmittel und Weichspüler."
+    ]
+   }
+  }
+ }
+]
