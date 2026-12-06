@@ -1,0 +1,671 @@
+[
+ {
+  "id": "gen-a4501cfb7ba5d19647f4",
+  "parola": "torta",
+  "esito": "approvato",
+  "difficolta": "easy",
+  "motivo": "Enigma già buono: scala degli indizi corretta, nessun numero né genere che tradisce.",
+  "portata": "internazionale",
+  "motivoPortata": "Dolce comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "torta",
+     "torte"
+    ],
+    "indizi": [
+     "Può essere a strati.",
+     "Si può decorare.",
+     "Si divide in fette.",
+     "Nelle feste di compleanno spesso porta candeline.",
+     "Preparazione dolce o salata cotta generalmente in uno stampo."
+    ],
+    "spiegazioni": [
+     "Molte torte, come la millefoglie, sono fatte di strati.",
+     "Panna, glassa e frutta servono a decorare le torte.",
+     "La torta si taglia a fette per dividerla.",
+     "La torta di compleanno con le candeline è una tradizione diffusa.",
+     "Le torte si cuociono in forno dentro uno stampo; ne esistono anche salate."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "cake",
+     "cakes"
+    ],
+    "indizi": [
+     "It can have layers.",
+     "It can be decorated.",
+     "It is cut into slices.",
+     "At birthday parties it often carries candles.",
+     "A sweet or savoury bake, usually cooked in a tin."
+    ],
+    "spiegazioni": [
+     "Many cakes are made of stacked layers.",
+     "Cream, icing and fruit are used to decorate cakes.",
+     "A cake is cut into slices to share it.",
+     "A birthday cake with candles is a widespread tradition.",
+     "Cakes are baked in a tin; there are savoury ones too."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "tarta",
+     "tartas",
+     "pastel",
+     "pasteles",
+     "torta"
+    ],
+    "indizi": [
+     "Puede tener capas.",
+     "Se puede decorar.",
+     "Se corta en porciones.",
+     "En los cumpleaños suele llevar velas.",
+     "Preparación dulce o salada que se hornea en un molde."
+    ],
+    "spiegazioni": [
+     "Muchas tartas están hechas de capas.",
+     "Nata, glaseado y fruta sirven para decorar las tartas.",
+     "La tarta se corta en porciones para repartirla.",
+     "La tarta de cumpleaños con velas es una tradición muy extendida.",
+     "Las tartas se hornean en un molde; también las hay saladas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "bolo",
+     "bolos",
+     "torta"
+    ],
+    "indizi": [
+     "Pode ter camadas.",
+     "Dá para decorar.",
+     "Corta-se em fatias.",
+     "Nos aniversários costuma ter velinhas.",
+     "Preparação doce ou salgada assada numa forma."
+    ],
+    "spiegazioni": [
+     "Muitos bolos são feitos de camadas.",
+     "Chantili, cobertura e frutas servem para decorar.",
+     "O bolo se corta em fatias para dividir.",
+     "O bolo de aniversário com velinhas é uma tradição muito comum.",
+     "Os bolos são assados numa forma; também existem salgados."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "gâteau",
+     "gâteaux"
+    ],
+    "indizi": [
+     "Cela peut avoir plusieurs couches.",
+     "Cela se décore.",
+     "Cela se coupe en parts.",
+     "Aux anniversaires, cela porte souvent des bougies.",
+     "Préparation sucrée ou salée cuite dans un moule."
+    ],
+    "spiegazioni": [
+     "Beaucoup de gâteaux sont faits de couches superposées.",
+     "Crème, glaçage et fruits servent à décorer les gâteaux.",
+     "Le gâteau se coupe en parts pour le partager.",
+     "Le gâteau d'anniversaire avec bougies est une tradition répandue.",
+     "Les gâteaux cuisent dans un moule ; il en existe aussi des salés."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kuchen",
+     "Torte",
+     "Torten"
+    ],
+    "indizi": [
+     "Es kann Schichten haben.",
+     "Man kann es verzieren.",
+     "Man schneidet es in Stücke.",
+     "Bei Geburtstagen trägt es oft Kerzen.",
+     "Süß oder herzhaft, meist in einer Form gebacken."
+    ],
+    "spiegazioni": [
+     "Viele Torten bestehen aus mehreren Schichten.",
+     "Sahne, Glasur und Obst dienen zum Verzieren.",
+     "Kuchen schneidet man zum Teilen in Stücke.",
+     "Der Geburtstagskuchen mit Kerzen ist eine weit verbreitete Tradition.",
+     "Kuchen backt man in einer Form; es gibt auch herzhafte."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-a4a1f7e70b802474478e",
+  "parola": "proiettore",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il primo indizio (parete trasformata in schermo) lo rivelava subito: spostato al quarto, nuovo secondo sulle luci spente.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "proiettore",
+     "proiettori",
+     "videoproiettore"
+    ],
+    "indizi": [
+     "Mi usano nelle sale riunioni.",
+     "Mi accendono quando si spengono le luci.",
+     "Una lente dirige la mia luce verso una superficie.",
+     "Posso trasformare una parete in uno schermo.",
+     "Mostro film o diapositive in grande formato."
+    ],
+    "spiegazioni": [
+     "Il proiettore si usa in riunioni, lezioni e conferenze per mostrare slide.",
+     "Per vedere bene l'immagine proiettata bisogna abbassare le luci.",
+     "L'obiettivo del proiettore mette a fuoco la luce sul muro o sul telo.",
+     "Basta un muro bianco per avere uno schermo enorme.",
+     "Con il proiettore si vedono film e presentazioni in grande."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "projector",
+     "projectors"
+    ],
+    "indizi": [
+     "People use me in meeting rooms.",
+     "People switch me on when the lights go off.",
+     "A lens aims my light at a surface.",
+     "I can turn a wall into a screen.",
+     "I show films or slides in a large format."
+    ],
+    "spiegazioni": [
+     "Projectors are used in meetings, lessons and talks to show slides.",
+     "To see the image well, the lights must be dimmed.",
+     "The lens focuses the light onto the wall or screen.",
+     "A white wall is enough for a huge screen.",
+     "With a projector you see films and presentations big."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "proyector",
+     "proyectores"
+    ],
+    "indizi": [
+     "Me usan en las salas de reuniones.",
+     "Me encienden cuando se apagan las luces.",
+     "Una lente dirige mi luz hacia una superficie.",
+     "Puedo convertir una pared en una pantalla.",
+     "Muestro películas o diapositivas en gran formato."
+    ],
+    "spiegazioni": [
+     "El proyector se usa en reuniones, clases y conferencias para mostrar diapositivas.",
+     "Para ver bien la imagen hay que bajar las luces.",
+     "El objetivo enfoca la luz sobre la pared o la pantalla.",
+     "Basta una pared blanca para tener una pantalla enorme.",
+     "Con el proyector se ven películas y presentaciones en grande."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "projetor",
+     "projetores",
+     "datashow"
+    ],
+    "indizi": [
+     "Me usam nas salas de reunião.",
+     "Me ligam quando as luzes se apagam.",
+     "Uma lente dirige minha luz para uma superfície.",
+     "Posso transformar uma parede numa tela.",
+     "Mostro filmes ou slides em tamanho grande."
+    ],
+    "spiegazioni": [
+     "O projetor é usado em reuniões, aulas e palestras para mostrar slides.",
+     "Para ver bem a imagem é preciso apagar as luzes.",
+     "A lente foca a luz na parede ou na tela.",
+     "Basta uma parede branca para ter uma tela enorme.",
+     "Com o projetor se veem filmes e apresentações em tamanho grande."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "projecteur",
+     "projecteurs",
+     "vidéoprojecteur"
+    ],
+    "indizi": [
+     "On m'utilise dans les salles de réunion.",
+     "On m'allume quand on éteint les lumières.",
+     "Une lentille dirige ma lumière vers une surface.",
+     "Je peux transformer un mur en écran.",
+     "Je montre des films ou des diapositives en grand format."
+    ],
+    "spiegazioni": [
+     "Le projecteur sert en réunion, en cours et en conférence pour montrer des diapositives.",
+     "Pour bien voir l'image, il faut baisser la lumière.",
+     "L'objectif fait la mise au point de la lumière sur le mur ou la toile.",
+     "Un mur blanc suffit pour avoir un écran immense.",
+     "Avec un projecteur, on voit films et présentations en grand."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Projektor",
+     "Projektoren",
+     "Beamer"
+    ],
+    "indizi": [
+     "Man nutzt mich in Besprechungsräumen.",
+     "Man schaltet mich ein, wenn das Licht ausgeht.",
+     "Eine Linse lenkt mein Licht auf eine Fläche.",
+     "Ich kann eine Wand in eine Leinwand verwandeln.",
+     "Ich zeige Filme oder Dias in großem Format."
+    ],
+    "spiegazioni": [
+     "Projektoren nutzt man in Besprechungen, Unterricht und Vorträgen.",
+     "Damit man das Bild gut sieht, dimmt man das Licht.",
+     "Das Objektiv bündelt das Licht auf Wand oder Leinwand.",
+     "Eine weiße Wand reicht für ein riesiges Bild.",
+     "Mit dem Projektor sieht man Filme und Präsentationen groß."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-a52f5e1dee23072a1363",
+  "parola": "nuoto",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Può essere praticato» era maschile e il quinto ripeteva il quarto: indizi riordinati, quinto con i quattro stili.",
+  "portata": "internazionale",
+  "motivoPortata": "Sport noto in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "nuoto"
+    ],
+    "indizi": [
+     "È una disciplina olimpica.",
+     "Si pratica anche in piscina.",
+     "Prevede diversi stili.",
+     "Consiste nello spostarsi in acqua usando il corpo.",
+     "Stile libero, rana, dorso e farfalla sono le sue specialità."
+    ],
+    "spiegazioni": [
+     "Il nuoto è presente in tutte le Olimpiadi moderne.",
+     "Si nuota in piscina, ma anche in mare e nei laghi.",
+     "Nel nuoto ci sono stili diversi, ognuno con le sue gare.",
+     "Nuotare vuol dire muoversi nell'acqua con braccia e gambe.",
+     "Stile libero, rana, dorso e farfalla sono i quattro stili del nuoto."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "swimming"
+    ],
+    "indizi": [
+     "It is an Olympic discipline.",
+     "It can be done in a pool.",
+     "It has several styles.",
+     "It means moving through water using your body.",
+     "Freestyle, breaststroke, backstroke and butterfly are its events."
+    ],
+    "spiegazioni": [
+     "Swimming has been part of every modern Olympics.",
+     "People swim in pools, but also in the sea and lakes.",
+     "Swimming has different strokes, each with its own races.",
+     "Swimming means moving through water with arms and legs.",
+     "Freestyle, breaststroke, backstroke and butterfly are the four strokes."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "natación"
+    ],
+    "indizi": [
+     "Es una disciplina olímpica.",
+     "Se practica también en piscina.",
+     "Tiene varios estilos.",
+     "Consiste en desplazarse en el agua usando el cuerpo.",
+     "Libre, braza, espalda y mariposa son sus especialidades."
+    ],
+    "spiegazioni": [
+     "La natación está en todos los Juegos Olímpicos modernos.",
+     "Se nada en piscina, pero también en el mar y en lagos.",
+     "La natación tiene estilos distintos, cada uno con sus pruebas.",
+     "Nadar es moverse en el agua con brazos y piernas.",
+     "Libre, braza, espalda y mariposa son los cuatro estilos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "natação"
+    ],
+    "indizi": [
+     "É uma modalidade olímpica.",
+     "Pratica-se também em piscina.",
+     "Tem vários estilos.",
+     "Consiste em se deslocar na água usando o corpo.",
+     "Livre, peito, costas e borboleta são suas provas."
+    ],
+    "spiegazioni": [
+     "A natação está em todos os Jogos Olímpicos modernos.",
+     "Nada-se em piscina, mas também no mar e em lagos.",
+     "A natação tem estilos diferentes, cada um com suas provas.",
+     "Nadar é se mover na água com braços e pernas.",
+     "Livre, peito, costas e borboleta são os quatro estilos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "natation"
+    ],
+    "indizi": [
+     "C'est une discipline olympique.",
+     "Cela se pratique aussi en piscine.",
+     "Cela comprend plusieurs styles.",
+     "Cela consiste à se déplacer dans l'eau avec son corps.",
+     "Crawl, brasse, dos et papillon en sont les épreuves."
+    ],
+    "spiegazioni": [
+     "La natation figure à tous les Jeux olympiques modernes.",
+     "On nage en piscine, mais aussi en mer et dans les lacs.",
+     "La natation a plusieurs styles, chacun avec ses épreuves.",
+     "Nager, c'est se déplacer dans l'eau avec bras et jambes.",
+     "Crawl, brasse, dos et papillon sont les quatre nages."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schwimmen"
+    ],
+    "indizi": [
+     "Es ist eine olympische Disziplin.",
+     "Man betreibt es auch im Hallenbad.",
+     "Es gibt verschiedene Stile.",
+     "Man bewegt sich dabei mit dem Körper durchs Wasser.",
+     "Kraul, Brust, Rücken und Schmetterling sind die Lagen."
+    ],
+    "spiegazioni": [
+     "Schwimmen gehört zu allen modernen Olympischen Spielen.",
+     "Man schwimmt im Bad, aber auch im Meer und in Seen.",
+     "Beim Schwimmen gibt es verschiedene Stile mit eigenen Rennen.",
+     "Schwimmen heißt, sich mit Armen und Beinen durchs Wasser zu bewegen.",
+     "Kraul, Brust, Rücken und Schmetterling sind die vier Lagen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-a68e9060928e3c0f633c",
+  "parola": "terremoto",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Viene registrato» era maschile e anticipava troppo («sismici»); il quinto era una definizione: secondo indizio sulle scale di intensità, quinto su sismografo e tsunami.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "terremoto",
+     "terremoti",
+     "sisma",
+     "scossa"
+    ],
+    "indizi": [
+     "Può durare pochi secondi.",
+     "Si misura con apposite scale di intensità.",
+     "Può avvenire vicino a faglie.",
+     "Fa tremare il terreno.",
+     "Il sismografo ne registra le onde; può causare crolli e tsunami."
+    ],
+    "spiegazioni": [
+     "Molte scosse durano solo pochi secondi, ma possono fare grandi danni.",
+     "La forza di un terremoto si misura con scale come Richter e Mercalli.",
+     "Le faglie sono fratture della crosta dove le rocce si muovono.",
+     "Il terremoto fa vibrare e tremare il terreno.",
+     "Il sismografo registra le onde sismiche; i terremoti in mare possono generare tsunami."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "earthquake",
+     "earthquakes",
+     "quake",
+     "tremor"
+    ],
+    "indizi": [
+     "It can last a few seconds.",
+     "It is measured on special intensity scales.",
+     "It can happen near faults.",
+     "It makes the ground shake.",
+     "A seismograph records its waves; it can cause collapses and tsunamis."
+    ],
+    "spiegazioni": [
+     "Many shocks last only seconds but can cause great damage.",
+     "Its strength is measured on scales such as Richter and Mercalli.",
+     "Faults are cracks in the crust where rocks move.",
+     "An earthquake makes the ground vibrate and shake.",
+     "Seismographs record seismic waves; undersea quakes can cause tsunamis."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "terremoto",
+     "terremotos",
+     "sismo",
+     "temblor"
+    ],
+    "indizi": [
+     "Puede durar pocos segundos.",
+     "Se mide con escalas de intensidad especiales.",
+     "Puede ocurrir cerca de fallas.",
+     "Hace que el suelo se sacuda.",
+     "Un aparato registra sus ondas; puede causar derrumbes y tsunamis."
+    ],
+    "spiegazioni": [
+     "Muchos sacuden solo unos segundos, pero causan grandes daños.",
+     "Su fuerza se mide con escalas como Richter y Mercalli.",
+     "Las fallas son grietas de la corteza donde se mueven las rocas.",
+     "El terremoto hace vibrar y temblar el suelo.",
+     "El sismógrafo registra las ondas; los terremotos en el mar pueden causar tsunamis."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "terremoto",
+     "terremotos",
+     "sismo",
+     "abalo sísmico"
+    ],
+    "indizi": [
+     "Pode durar poucos segundos.",
+     "Mede-se com escalas de intensidade especiais.",
+     "Pode ocorrer perto de falhas.",
+     "Faz o chão tremer.",
+     "Um aparelho registra suas ondas; pode causar desabamentos e tsunamis."
+    ],
+    "spiegazioni": [
+     "Muitos duram só alguns segundos, mas causam grandes estragos.",
+     "Sua força se mede com escalas como Richter e Mercalli.",
+     "Falhas são rachaduras da crosta onde as rochas se movem.",
+     "O terremoto faz o chão vibrar e tremer.",
+     "O sismógrafo registra as ondas; terremotos no mar podem causar tsunamis."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "tremblement de terre",
+     "tremblements de terre",
+     "séisme",
+     "séismes"
+    ],
+    "indizi": [
+     "Cela peut durer quelques secondes.",
+     "Cela se mesure avec des échelles d'intensité.",
+     "Cela peut se produire près des failles.",
+     "Cela fait trembler le sol.",
+     "Le sismographe enregistre ses ondes ; cela peut causer effondrements et tsunamis."
+    ],
+    "spiegazioni": [
+     "Beaucoup de secousses durent quelques secondes mais font de gros dégâts.",
+     "Sa force se mesure avec des échelles comme Richter et Mercalli.",
+     "Les failles sont des fractures de la croûte où les roches bougent.",
+     "Le séisme fait vibrer et trembler le sol.",
+     "Le sismographe enregistre les ondes ; les séismes en mer peuvent causer des tsunamis."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Erdbeben",
+     "Beben"
+    ],
+    "indizi": [
+     "Es kann wenige Sekunden dauern.",
+     "Man misst es mit speziellen Stärkeskalen.",
+     "Es kann nahe an Verwerfungen auftreten.",
+     "Es lässt den Boden zittern.",
+     "Der Seismograf zeichnet seine Wellen auf; es kann Einstürze und Tsunamis auslösen."
+    ],
+    "spiegazioni": [
+     "Viele Erdstöße dauern nur Sekunden, richten aber große Schäden an.",
+     "Die Stärke misst man auf Skalen wie Richter und Mercalli.",
+     "Verwerfungen sind Risse in der Erdkruste, an denen sich Gestein bewegt.",
+     "Ein Erdbeben lässt den Boden vibrieren und zittern.",
+     "Seismografen zeichnen die Wellen auf; Seebeben können Tsunamis auslösen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-a83166a9fc1ecbd92c84",
+  "parola": "spaghetti",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "La carbonara al secondo indizio restringeva troppo presto e il quinto era una definizione: nuovo secondo (tanti sughi), carbonara e vongole al quinto.",
+  "portata": "internazionale",
+  "motivoPortata": "Piatto noto in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "spaghetti",
+     "spaghetto"
+    ],
+    "indizi": [
+     "Si cuociono in acqua bollente.",
+     "Si condiscono con tanti sughi diversi.",
+     "Si arrotolano sulla forchetta.",
+     "Sono fili lunghi e sottili di pasta, a sezione tonda.",
+     "Alla carbonara o con le vongole, sono un simbolo della cucina italiana."
+    ],
+    "spiegazioni": [
+     "Come tutta la pasta secca, gli spaghetti si cuociono in acqua bollente salata.",
+     "Pomodoro, aglio e olio, ragù: gli spaghetti vanno con tantissimi sughi.",
+     "Si mangiano arrotolandoli sulla forchetta.",
+     "Gli spaghetti sono lunghi, sottili e tondi.",
+     "Carbonara e spaghetti alle vongole sono piatti italiani famosi nel mondo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "spaghetti"
+    ],
+    "indizi": [
+     "They are cooked in boiling water.",
+     "They go with many different sauces.",
+     "You twirl them around a fork.",
+     "They are long, thin strands of pasta, round in section.",
+     "Carbonara or with clams, they are a symbol of Italian cooking."
+    ],
+    "spiegazioni": [
+     "Like all dried pasta, they are cooked in salted boiling water.",
+     "Tomato, garlic and oil, meat sauce: they go with countless sauces.",
+     "They are eaten by twirling them on a fork.",
+     "They are long, thin and round.",
+     "Carbonara and spaghetti with clams are Italian dishes famous worldwide."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "espaguetis",
+     "espagueti",
+     "spaghetti"
+    ],
+    "indizi": [
+     "Se cuecen en agua hirviendo.",
+     "Se aliñan con muchas salsas distintas.",
+     "Se enrollan en el tenedor.",
+     "Son hilos largos y finos de pasta, de sección redonda.",
+     "A la carbonara o con almejas, son un símbolo de la cocina italiana."
+    ],
+    "spiegazioni": [
+     "Como toda la pasta seca, se cuecen en agua hirviendo con sal.",
+     "Tomate, ajo y aceite, ragú: van con muchísimas salsas.",
+     "Se comen enrollándolos en el tenedor.",
+     "Son largos, finos y redondos.",
+     "La carbonara y los espaguetis con almejas son platos italianos famosos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "espaguete",
+     "espaguetes",
+     "spaghetti"
+    ],
+    "indizi": [
+     "Cozinham-se em água fervente.",
+     "Combinam com muitos molhos diferentes.",
+     "Enrolam-se no garfo.",
+     "São fios longos e finos de massa, de seção redonda.",
+     "À carbonara ou com vôngoles, são um símbolo da cozinha italiana."
+    ],
+    "spiegazioni": [
+     "Como toda massa seca, cozinham em água fervente com sal.",
+     "Tomate, alho e óleo, ragu: vão com muitíssimos molhos.",
+     "Comem-se enrolando no garfo.",
+     "São longos, finos e redondos.",
+     "A carbonara e o espaguete com vôngoles são pratos italianos famosos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "spaghetti",
+     "spaghettis"
+    ],
+    "indizi": [
+     "Cela se cuit dans l'eau bouillante.",
+     "Cela s'accommode de nombreuses sauces.",
+     "Cela s'enroule sur la fourchette.",
+     "Ce sont de longs fils fins de pâtes, de section ronde.",
+     "À la carbonara ou aux palourdes, c'est un symbole de la cuisine italienne."
+    ],
+    "spiegazioni": [
+     "Comme toutes les pâtes sèches, ils cuisent dans l'eau bouillante salée.",
+     "Tomate, ail et huile, ragù : ils vont avec d'innombrables sauces.",
+     "On les mange en les enroulant sur la fourchette.",
+     "Ils sont longs, fins et ronds.",
+     "Carbonara et spaghetti aux palourdes sont des plats italiens célèbres."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Spaghetti",
+     "Spagetti"
+    ],
+    "indizi": [
+     "Man kocht sie in sprudelndem Wasser.",
+     "Sie passen zu vielen Soßen.",
+     "Man wickelt sie um die Gabel.",
+     "Lange, dünne Nudelfäden mit rundem Querschnitt.",
+     "Carbonara oder mit Venusmuscheln: ein Symbol der italienischen Küche."
+    ],
+    "spiegazioni": [
+     "Wie alle Trockennudeln kocht man sie in gesalzenem, sprudelndem Wasser.",
+     "Tomate, Knoblauch und Öl, Ragout: Sie passen zu unzähligen Soßen.",
+     "Man isst sie, indem man sie um die Gabel wickelt.",
+     "Sie sind lang, dünn und rund.",
+     "Carbonara und Spaghetti mit Venusmuscheln sind weltbekannte italienische Gerichte."
+    ]
+   }
+  }
+ }
+]
