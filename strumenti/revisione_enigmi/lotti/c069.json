@@ -1,0 +1,636 @@
+[
+ {
+  "id": "enc-G028",
+  "parola": "grecia",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Considerata» tradiva il genere femminile e il quinto indizio era una definizione: indizi resi neutri, con i luoghi (Egeo, Ionio, Atene) solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Paese conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "grecia"
+    ],
+    "indizi": [
+     "È un paese.",
+     "Ha migliaia di isole e un mare limpidissimo.",
+     "Lì nacquero la filosofia occidentale e i Giochi olimpici.",
+     "Si affaccia sul mar Egeo e sul mar Ionio.",
+     "La sua capitale è Atene."
+    ],
+    "spiegazioni": [
+     "La Grecia è uno stato dell'Europa sud-orientale.",
+     "La Grecia ha più di seimila isole, tra cui Creta e Santorini.",
+     "Nell'antica Grecia nacquero la democrazia, la filosofia e le Olimpiadi.",
+     "La Grecia è bagnata dal mar Egeo a est e dal mar Ionio a ovest.",
+     "Atene è la capitale della Grecia."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "greece"
+    ],
+    "indizi": [
+     "It is a country.",
+     "It has thousands of islands and crystal-clear sea.",
+     "Western philosophy and the Olympic Games were born there.",
+     "It faces the Aegean Sea and the Ionian Sea.",
+     "Its capital is Athens."
+    ],
+    "spiegazioni": [
+     "Greece is a country in south-eastern Europe.",
+     "Greece has more than six thousand islands, including Crete and Santorini.",
+     "Democracy, philosophy and the Olympics were born in ancient Greece.",
+     "Greece is washed by the Aegean to the east and the Ionian to the west.",
+     "Athens is the capital of Greece."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "grecia"
+    ],
+    "indizi": [
+     "Es un país.",
+     "Tiene miles de islas y un mar cristalino.",
+     "Allí nacieron la filosofía occidental y los Juegos Olímpicos.",
+     "Da al mar Egeo y al mar Jónico.",
+     "Su capital es Atenas."
+    ],
+    "spiegazioni": [
+     "Grecia es un país del sureste de Europa.",
+     "Grecia tiene más de seis mil islas, entre ellas Creta y Santorini.",
+     "En la antigua Grecia nacieron la democracia, la filosofía y los Juegos Olímpicos.",
+     "Grecia está bañada por el Egeo al este y el Jónico al oeste.",
+     "Atenas es la capital de Grecia."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "grécia",
+     "grecia"
+    ],
+    "indizi": [
+     "É um país.",
+     "Tem milhares de ilhas e um mar cristalino.",
+     "Ali nasceram a filosofia ocidental e os Jogos Olímpicos.",
+     "Dá para o mar Egeu e o mar Jônico.",
+     "Sua capital é Atenas."
+    ],
+    "spiegazioni": [
+     "A Grécia é um país do sudeste da Europa.",
+     "A Grécia tem mais de seis mil ilhas, entre elas Creta e Santorini.",
+     "Na Grécia antiga nasceram a democracia, a filosofia e as Olimpíadas.",
+     "A Grécia é banhada pelo Egeu a leste e pelo Jônico a oeste.",
+     "Atenas é a capital da Grécia."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "grèce",
+     "grece"
+    ],
+    "indizi": [
+     "C'est un pays.",
+     "Cela compte des milliers d'îles et une mer limpide.",
+     "La philosophie occidentale et les Jeux olympiques y sont nés.",
+     "Cela donne sur la mer Égée et la mer Ionienne.",
+     "Sa capitale est Athènes."
+    ],
+    "spiegazioni": [
+     "La Grèce est un pays d'Europe du Sud-Est.",
+     "La Grèce compte plus de six mille îles, dont la Crète et Santorin.",
+     "Dans la Grèce antique sont nées la démocratie, la philosophie et les Jeux olympiques.",
+     "La Grèce est baignée par la mer Égée à l'est et la mer Ionienne à l'ouest.",
+     "Athènes est la capitale de la Grèce."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "griechenland"
+    ],
+    "indizi": [
+     "Es ist ein Land.",
+     "Es hat Tausende Inseln und glasklares Meer.",
+     "Die westliche Philosophie und die Olympischen Spiele entstanden dort.",
+     "Es liegt an der Ägäis und am Ionischen Meer.",
+     "Seine Hauptstadt ist Athen."
+    ],
+    "spiegazioni": [
+     "Griechenland ist ein Land in Südosteuropa.",
+     "Griechenland hat über sechstausend Inseln, darunter Kreta und Santorini.",
+     "Im alten Griechenland entstanden Demokratie, Philosophie und Olympische Spiele.",
+     "Griechenland liegt an der Ägäis im Osten und am Ionischen Meer im Westen.",
+     "Athen ist die Hauptstadt Griechenlands."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G029",
+  "parola": "svizzera",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il primo indizio conteneva un numero («quattro lingue») e «famosa» tradiva il genere femminile: indizi senza numeri e resi neutri, con i luoghi (Alpi, Berna) solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Paese conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "svizzera"
+    ],
+    "indizi": [
+     "È un paese.",
+     "È in gran parte montuoso e senza mare.",
+     "È celebre per orologi, cioccolato e banche.",
+     "Ci si parlano diverse lingue e non fa parte dell'Unione europea.",
+     "È la confederazione delle Alpi con il governo a Berna."
+    ],
+    "spiegazioni": [
+     "La Svizzera è uno stato dell'Europa centrale.",
+     "La Svizzera non ha sbocchi sul mare ed è coperta di montagne.",
+     "Gli orologi e il cioccolato svizzeri sono famosi in tutto il mondo.",
+     "In Svizzera si parlano tedesco, francese, italiano e romancio.",
+     "Berna è la sede del governo della Svizzera, paese delle Alpi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "switzerland"
+    ],
+    "indizi": [
+     "It is a country.",
+     "It is mostly mountainous with no sea.",
+     "It is famous for watches, chocolate and banks.",
+     "Several languages are spoken there and it is not in the European Union.",
+     "It is the Alpine confederation governed from Bern."
+    ],
+    "spiegazioni": [
+     "Switzerland is a country in central Europe.",
+     "Switzerland has no coastline and is covered in mountains.",
+     "Swiss watches and chocolate are famous all over the world.",
+     "German, French, Italian and Romansh are spoken in Switzerland.",
+     "Bern is the seat of government of Switzerland, the Alpine country."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "suiza"
+    ],
+    "indizi": [
+     "Es un país.",
+     "Es casi todo montañoso y sin mar.",
+     "Es célebre por sus relojes, su chocolate y sus bancos.",
+     "Se hablan varias lenguas y no está en la Unión Europea.",
+     "Es la confederación alpina gobernada desde Berna."
+    ],
+    "spiegazioni": [
+     "Suiza es un país de Europa central.",
+     "Suiza no tiene salida al mar y está cubierta de montañas.",
+     "Los relojes y el chocolate suizos son famosos en todo el mundo.",
+     "En Suiza se hablan alemán, francés, italiano y romanche.",
+     "Berna es la sede del gobierno de Suiza, país de los Alpes."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "suíça",
+     "suica"
+    ],
+    "indizi": [
+     "É um país.",
+     "É quase todo montanhoso e sem mar.",
+     "É célebre por relógios, chocolate e bancos.",
+     "Falam-se várias línguas e não faz parte da União Europeia.",
+     "É a confederação alpina governada a partir de Berna."
+    ],
+    "spiegazioni": [
+     "A Suíça é um país da Europa central.",
+     "A Suíça não tem saída para o mar e é coberta de montanhas.",
+     "Os relógios e o chocolate suíços são famosos no mundo todo.",
+     "Na Suíça se falam alemão, francês, italiano e romanche.",
+     "Berna é a sede do governo da Suíça, país dos Alpes."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "suisse"
+    ],
+    "indizi": [
+     "C'est un pays.",
+     "C'est surtout montagneux et sans mer.",
+     "C'est célèbre pour ses montres, son chocolat et ses banques.",
+     "On y parle plusieurs langues et cela ne fait pas partie de l'Union européenne.",
+     "C'est la confédération alpine gouvernée depuis Berne."
+    ],
+    "spiegazioni": [
+     "La Suisse est un pays d'Europe centrale.",
+     "La Suisse n'a pas d'accès à la mer et est couverte de montagnes.",
+     "Les montres et le chocolat suisses sont célèbres dans le monde entier.",
+     "En Suisse on parle allemand, français, italien et romanche.",
+     "Berne est le siège du gouvernement de la Suisse, pays des Alpes."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "schweiz"
+    ],
+    "indizi": [
+     "Es ist ein Land.",
+     "Es ist größtenteils gebirgig und ohne Meer.",
+     "Es ist berühmt für Uhren, Schokolade und Banken.",
+     "Dort spricht man mehrere Sprachen, und es ist nicht in der EU.",
+     "Es ist die Alpen-Eidgenossenschaft mit Regierungssitz Bern."
+    ],
+    "spiegazioni": [
+     "Die Schweiz ist ein Land in Mitteleuropa.",
+     "Die Schweiz hat keinen Meerzugang und ist voller Berge.",
+     "Schweizer Uhren und Schokolade sind weltberühmt.",
+     "In der Schweiz spricht man Deutsch, Französisch, Italienisch und Rätoromanisch.",
+     "Bern ist der Regierungssitz der Schweiz, des Alpenlandes."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G030",
+  "parola": "argentina",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "La Patagonia e le Ande comparivano al terzo indizio e il quinto era una definizione: indizi riordinati, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Paese conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "argentina"
+    ],
+    "indizi": [
+     "È un paese.",
+     "La sua cultura è legata al tango.",
+     "È famoso per la carne alla griglia e il calcio.",
+     "Arriva fino all'estremo sud del continente, con la Patagonia e le Ande.",
+     "È il paese sudamericano con capitale Buenos Aires."
+    ],
+    "spiegazioni": [
+     "L'Argentina è uno stato dell'America del Sud.",
+     "Il tango è nato nei quartieri di Buenos Aires, in Argentina.",
+     "In Argentina l'asado, la grigliata di carne, è un rito.",
+     "L'Argentina comprende la Patagonia e parte della cordigliera delle Ande.",
+     "Buenos Aires è la capitale dell'Argentina."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "argentina"
+    ],
+    "indizi": [
+     "It is a country.",
+     "Its culture is tied to the tango.",
+     "It is famous for grilled meat and football.",
+     "It reaches the far south of the continent, with Patagonia and the Andes.",
+     "It is the South American country whose capital is Buenos Aires."
+    ],
+    "spiegazioni": [
+     "Argentina is a country in South America.",
+     "Tango was born in the neighbourhoods of Buenos Aires, in Argentina.",
+     "In Argentina the asado, a meat barbecue, is a ritual.",
+     "Argentina includes Patagonia and part of the Andes range.",
+     "Buenos Aires is the capital of Argentina."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "argentina"
+    ],
+    "indizi": [
+     "Es un país.",
+     "Su cultura está unida al tango.",
+     "Es famoso por la carne a la parrilla y el fútbol.",
+     "Llega hasta el extremo sur del continente, con la Patagonia y los Andes.",
+     "Es el país sudamericano con capital en Buenos Aires."
+    ],
+    "spiegazioni": [
+     "Argentina es un país de América del Sur.",
+     "El tango nació en los barrios de Buenos Aires, en Argentina.",
+     "En Argentina el asado es todo un ritual.",
+     "Argentina incluye la Patagonia y parte de la cordillera de los Andes.",
+     "Buenos Aires es la capital de Argentina."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "argentina"
+    ],
+    "indizi": [
+     "É um país.",
+     "Sua cultura está ligada ao tango.",
+     "É famoso pela carne na brasa e pelo futebol.",
+     "Chega ao extremo sul do continente, com a Patagônia e os Andes.",
+     "É o país sul-americano com capital em Buenos Aires."
+    ],
+    "spiegazioni": [
+     "A Argentina é um país da América do Sul.",
+     "O tango nasceu nos bairros de Buenos Aires, na Argentina.",
+     "Na Argentina o churrasco, chamado asado, é um ritual.",
+     "A Argentina inclui a Patagônia e parte da cordilheira dos Andes.",
+     "Buenos Aires é a capital da Argentina."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "argentine"
+    ],
+    "indizi": [
+     "C'est un pays.",
+     "Sa culture est liée au tango.",
+     "C'est célèbre pour la viande grillée et le football.",
+     "Cela s'étend jusqu'à l'extrême sud du continent, avec la Patagonie et les Andes.",
+     "C'est le pays sud-américain dont la capitale est Buenos Aires."
+    ],
+    "spiegazioni": [
+     "L'Argentine est un pays d'Amérique du Sud.",
+     "Le tango est né dans les quartiers de Buenos Aires, en Argentine.",
+     "En Argentine l'asado, le barbecue de viande, est un rituel.",
+     "L'Argentine comprend la Patagonie et une partie de la cordillère des Andes.",
+     "Buenos Aires est la capitale de l'Argentine."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "argentinien"
+    ],
+    "indizi": [
+     "Es ist ein Land.",
+     "Seine Kultur ist mit dem Tango verbunden.",
+     "Es ist berühmt für gegrilltes Fleisch und Fußball.",
+     "Es reicht bis in den äußersten Süden des Kontinents, mit Patagonien und den Anden.",
+     "Es ist das südamerikanische Land mit der Hauptstadt Buenos Aires."
+    ],
+    "spiegazioni": [
+     "Argentinien ist ein Land in Südamerika.",
+     "Der Tango entstand in den Vierteln von Buenos Aires in Argentinien.",
+     "In Argentinien ist das Asado, das Fleischgrillen, ein Ritual.",
+     "Argentinien umfasst Patagonien und einen Teil der Anden.",
+     "Buenos Aires ist die Hauptstadt Argentiniens."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G031",
+  "parola": "islanda",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il Circolo polare artico compariva al terzo indizio e il quinto era una definizione: indizi riordinati, con i luoghi solo negli ultimi due. In inglese si evita «ice» e in spagnolo «isla», radici della risposta.",
+  "portata": "internazionale",
+  "motivoPortata": "Paese conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "islanda"
+    ],
+    "indizi": [
+     "È un paese.",
+     "Ha vulcani attivi e geyser.",
+     "Unisce ghiacciai e sorgenti calde.",
+     "D'inverno ci si vedono le aurore boreali, vicino al Circolo polare.",
+     "Sta nel nord dell'Atlantico e la capitale è Reykjavik."
+    ],
+    "spiegazioni": [
+     "L'Islanda è uno stato dell'Europa del Nord.",
+     "In Islanda ci sono vulcani attivi e geyser che sparano acqua bollente.",
+     "In Islanda grandi ghiacciai stanno vicino a lagune di acqua calda.",
+     "Le aurore boreali illuminano spesso le notti invernali dell'Islanda.",
+     "Reykjavik, capitale dell'Islanda, è la capitale più a nord del mondo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "iceland"
+    ],
+    "indizi": [
+     "It is a country.",
+     "It has active volcanoes and geysers.",
+     "It combines glaciers and hot springs.",
+     "In winter you can see the northern lights there, near the Arctic Circle.",
+     "It lies in the North Atlantic and its capital is Reykjavik."
+    ],
+    "spiegazioni": [
+     "Iceland is a country in northern Europe.",
+     "Iceland has active volcanoes and geysers that shoot out boiling water.",
+     "In Iceland large glaciers lie close to hot water lagoons.",
+     "The northern lights often light up Iceland's winter nights.",
+     "Reykjavik, capital of Iceland, is the northernmost capital in the world."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "islandia"
+    ],
+    "indizi": [
+     "Es un país.",
+     "Tiene volcanes activos y géiseres.",
+     "Une glaciares y fuentes termales.",
+     "En invierno se ven auroras boreales, cerca del círculo polar ártico.",
+     "Está en el Atlántico Norte y su capital es Reikiavik."
+    ],
+    "spiegazioni": [
+     "Islandia es un país del norte de Europa.",
+     "En Islandia hay volcanes activos y géiseres que lanzan agua hirviendo.",
+     "En Islandia grandes glaciares están junto a lagunas de agua caliente.",
+     "Las auroras boreales iluminan a menudo las noches de invierno de Islandia.",
+     "Reikiavik, capital de Islandia, es la capital más al norte del mundo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "islândia",
+     "islandia"
+    ],
+    "indizi": [
+     "É um país.",
+     "Tem vulcões ativos e gêiseres.",
+     "Une geleiras e fontes termais.",
+     "No inverno se veem auroras boreais, perto do Círculo Polar Ártico.",
+     "Fica no Atlântico Norte e a capital é Reykjavik."
+    ],
+    "spiegazioni": [
+     "A Islândia é um país do norte da Europa.",
+     "Na Islândia há vulcões ativos e gêiseres que jorram água fervendo.",
+     "Na Islândia grandes geleiras ficam perto de lagoas de água quente.",
+     "As auroras boreais iluminam muitas vezes as noites de inverno da Islândia.",
+     "Reykjavik, capital da Islândia, é a capital mais ao norte do mundo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "islande"
+    ],
+    "indizi": [
+     "C'est un pays.",
+     "Cela possède des volcans actifs et des geysers.",
+     "Cela mêle glaciers et sources chaudes.",
+     "En hiver on y voit des aurores boréales, près du cercle polaire.",
+     "Cela se trouve dans l'Atlantique Nord et la capitale est Reykjavik."
+    ],
+    "spiegazioni": [
+     "L'Islande est un pays d'Europe du Nord.",
+     "En Islande il y a des volcans actifs et des geysers d'eau bouillante.",
+     "En Islande de grands glaciers côtoient des lagons d'eau chaude.",
+     "Les aurores boréales illuminent souvent les nuits d'hiver en Islande.",
+     "Reykjavik, capitale de l'Islande, est la capitale la plus au nord du monde."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "island"
+    ],
+    "indizi": [
+     "Es ist ein Land.",
+     "Es hat aktive Vulkane und Geysire.",
+     "Es verbindet Gletscher und heiße Quellen.",
+     "Im Winter sieht man dort Polarlichter, nahe dem Polarkreis.",
+     "Es liegt im Nordatlantik, die Hauptstadt ist Reykjavik."
+    ],
+    "spiegazioni": [
+     "Island ist ein Land in Nordeuropa.",
+     "In Island gibt es aktive Vulkane und Geysire mit kochendem Wasser.",
+     "In Island liegen große Gletscher neben Lagunen mit heißem Wasser.",
+     "Polarlichter erhellen oft die Winternächte in Island.",
+     "Reykjavik, die Hauptstadt Islands, ist die nördlichste Hauptstadt der Welt."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G032",
+  "parola": "kenya",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il secondo indizio era confuso (citava il Kilimangiaro, che è in Tanzania, per indicare il monte Kenya, che ha la stessa radice della risposta) e «famoso» tradiva il genere maschile: indizi riscritti, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Paese conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "kenya",
+     "kenia"
+    ],
+    "indizi": [
+     "È un paese.",
+     "Ci passa la linea dell'equatore.",
+     "È famoso per i safari tra leoni, elefanti e giraffe.",
+     "Si trova nell'Africa orientale, sull'oceano Indiano.",
+     "La sua capitale è Nairobi."
+    ],
+    "spiegazioni": [
+     "Il Kenya è uno stato dell'Africa.",
+     "L'equatore attraversa il Kenya da una parte all'altra.",
+     "Nei parchi del Kenya si fanno safari per vedere i grandi animali.",
+     "Il Kenya si affaccia sull'oceano Indiano e confina con la Tanzania.",
+     "Nairobi è la capitale del Kenya."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "kenya"
+    ],
+    "indizi": [
+     "It is a country.",
+     "The equator passes through it.",
+     "It is famous for safaris among lions, elephants and giraffes.",
+     "It is in East Africa, on the Indian Ocean.",
+     "Its capital is Nairobi."
+    ],
+    "spiegazioni": [
+     "Kenya is a country in Africa.",
+     "The equator crosses Kenya from side to side.",
+     "In Kenya's parks people go on safari to see the big animals.",
+     "Kenya faces the Indian Ocean and borders Tanzania.",
+     "Nairobi is the capital of Kenya."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "kenia",
+     "kenya"
+    ],
+    "indizi": [
+     "Es un país.",
+     "Por allí pasa la línea del ecuador.",
+     "Es famoso por los safaris entre leones, elefantes y jirafas.",
+     "Está en África oriental, junto al océano Índico.",
+     "Su capital es Nairobi."
+    ],
+    "spiegazioni": [
+     "Kenia es un país de África.",
+     "El ecuador atraviesa Kenia de lado a lado.",
+     "En los parques de Kenia se hacen safaris para ver grandes animales.",
+     "Kenia da al océano Índico y limita con Tanzania.",
+     "Nairobi es la capital de Kenia."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "quênia",
+     "quenia",
+     "kenya"
+    ],
+    "indizi": [
+     "É um país.",
+     "A linha do equador passa por ali.",
+     "É famoso pelos safáris entre leões, elefantes e girafas.",
+     "Fica na África oriental, no oceano Índico.",
+     "Sua capital é Nairóbi."
+    ],
+    "spiegazioni": [
+     "O Quênia é um país da África.",
+     "O equador atravessa o Quênia de lado a lado.",
+     "Nos parques do Quênia se fazem safáris para ver os grandes animais.",
+     "O Quênia dá para o oceano Índico e faz fronteira com a Tanzânia.",
+     "Nairóbi é a capital do Quênia."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "kenya"
+    ],
+    "indizi": [
+     "C'est un pays.",
+     "L'équateur passe par là.",
+     "C'est célèbre pour les safaris parmi lions, éléphants et girafes.",
+     "Cela se trouve en Afrique de l'Est, sur l'océan Indien.",
+     "Sa capitale est Nairobi."
+    ],
+    "spiegazioni": [
+     "Le Kenya est un pays d'Afrique.",
+     "L'équateur traverse le Kenya de part en part.",
+     "Dans les parcs du Kenya on fait des safaris pour voir les grands animaux.",
+     "Le Kenya donne sur l'océan Indien et touche la Tanzanie.",
+     "Nairobi est la capitale du Kenya."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "kenia",
+     "kenya"
+    ],
+    "indizi": [
+     "Es ist ein Land.",
+     "Der Äquator verläuft hindurch.",
+     "Es ist berühmt für Safaris zwischen Löwen, Elefanten und Giraffen.",
+     "Es liegt in Ostafrika, am Indischen Ozean.",
+     "Seine Hauptstadt ist Nairobi."
+    ],
+    "spiegazioni": [
+     "Kenia ist ein Land in Afrika.",
+     "Der Äquator durchquert Kenia von einer Seite zur anderen.",
+     "In den Parks von Kenia macht man Safaris zu den großen Tieren.",
+     "Kenia liegt am Indischen Ozean und grenzt an Tansania.",
+     "Nairobi ist die Hauptstadt Kenias."
+    ]
+   }
+  }
+ }
+]
