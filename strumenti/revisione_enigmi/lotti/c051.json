@@ -1,0 +1,676 @@
+[
+ {
+  "id": "enc-AFF-00084",
+  "parola": "scala",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Fissa» e «costituita» tradivano il genere femminile, gli indizi erano lunghi e il quinto era una definizione: indizi riscritti in modo neutro; accettate sia la scala a pioli sia quella fissa in ogni lingua.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune ovunque; in ogni lingua accettate sia la scala portatile sia quella tra i piani.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "scala",
+     "scale",
+     "scalinata"
+    ],
+    "indizi": [
+     "Si trova in casa e nei cantieri.",
+     "Serve per andare più in alto.",
+     "Bisogna stare attenti a non cadere.",
+     "Ha gradini o pioli.",
+     "Può essere portatile oppure collegare i piani di un palazzo."
+    ],
+    "spiegazioni": [
+     "La scala si usa in casa, in giardino e sui cantieri.",
+     "Con la scala si arriva agli scaffali alti o al piano di sopra.",
+     "Su una scala instabile si rischia di cadere e farsi male.",
+     "La scala fissa ha gradini, quella portatile ha pioli.",
+     "La scala a pioli si sposta, quella in muratura collega i piani."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "ladder",
+     "ladders",
+     "stairs",
+     "staircase",
+     "stairway"
+    ],
+    "indizi": [
+     "It is found at home and on building sites.",
+     "It is used to get higher.",
+     "You must be careful not to fall.",
+     "It has steps or rungs.",
+     "It can be portable or connect the floors of a building."
+    ],
+    "spiegazioni": [
+     "Ladders are used at home, in the garden and on building sites.",
+     "With a ladder you reach high shelves; with stairs, the floor above.",
+     "On an unsteady ladder you risk falling and getting hurt.",
+     "Stairs have steps, while a portable ladder has rungs.",
+     "A ladder can be moved, while a staircase links the floors."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "escalera",
+     "escaleras",
+     "escalinata"
+    ],
+    "indizi": [
+     "Está en casa y en las obras.",
+     "Sirve para subir más alto.",
+     "Hay que tener cuidado de no caerse.",
+     "Tiene peldaños o travesaños.",
+     "Puede ser portátil o unir los pisos de un edificio."
+    ],
+    "spiegazioni": [
+     "La escalera se usa en casa, en el jardín y en las obras.",
+     "Con la escalera se llega a estantes altos o al piso de arriba.",
+     "En una escalera inestable se corre el riesgo de caer.",
+     "La escalera fija tiene peldaños; la portátil, travesaños.",
+     "La escalera de mano se mueve; la de obra une los pisos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "escada",
+     "escadas",
+     "escadaria"
+    ],
+    "indizi": [
+     "Fica em casa e nas obras.",
+     "Serve para subir mais alto.",
+     "É preciso cuidado para não cair.",
+     "Tem degraus.",
+     "Pode ser portátil ou ligar os andares de um prédio."
+    ],
+    "spiegazioni": [
+     "A escada se usa em casa, no quintal e nas obras.",
+     "Com a escada se alcança prateleiras altas ou o andar de cima.",
+     "Numa escada instável há risco de cair e se machucar.",
+     "A escada fixa tem degraus largos; a portátil, degraus estreitos.",
+     "A escada de mão se move; a de alvenaria liga os andares."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "échelle",
+     "échelles",
+     "escalier",
+     "escaliers"
+    ],
+    "indizi": [
+     "Cela se trouve à la maison et sur les chantiers.",
+     "Cela sert à monter plus haut.",
+     "Il faut faire attention à ne pas tomber.",
+     "Cela a des marches ou des barreaux.",
+     "Cela peut être portatif ou relier les étages d'un immeuble."
+    ],
+    "spiegazioni": [
+     "L'échelle sert à la maison, au jardin et sur les chantiers.",
+     "Avec une échelle on atteint les étagères hautes ; l'escalier mène à l'étage.",
+     "Sur une échelle instable, on risque de tomber.",
+     "L'escalier a des marches, l'échelle a des barreaux.",
+     "L'échelle se déplace, l'escalier relie les étages."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Leiter",
+     "Leitern",
+     "Treppe",
+     "Treppen"
+    ],
+    "indizi": [
+     "Man findet es zu Hause und auf Baustellen.",
+     "Es dient dazu, höher zu kommen.",
+     "Man muss aufpassen, nicht zu fallen.",
+     "Es hat Stufen oder Sprossen.",
+     "Es kann tragbar sein oder die Stockwerke eines Hauses verbinden."
+    ],
+    "spiegazioni": [
+     "Leitern benutzt man zu Hause, im Garten und auf Baustellen.",
+     "Mit der Leiter erreicht man hohe Regale, mit der Treppe das obere Stockwerk.",
+     "Auf einer wackeligen Leiter kann man stürzen.",
+     "Die Treppe hat Stufen, die Leiter hat Sprossen.",
+     "Die Leiter kann man tragen, die Treppe verbindet die Stockwerke."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00085",
+  "parola": "tenda",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Realizzata», «aperta» e «chiusa» tradivano il genere femminile, gli indizi erano lunghi e il quinto era una definizione: indizi riscritti in modo neutro.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto di casa comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "tenda",
+     "tende",
+     "tendina"
+    ],
+    "indizi": [
+     "Si trova in casa.",
+     "Fa parte dell'arredamento.",
+     "Cambia la luce di una stanza.",
+     "Si apre e si chiude scorrendo.",
+     "È un tessuto appeso davanti alla finestra."
+    ],
+    "spiegazioni": [
+     "La tenda si trova in quasi ogni stanza della casa.",
+     "La tenda si sceglie anche per il colore e lo stile dell'arredamento.",
+     "Una tenda spessa fa buio, una leggera lascia passare la luce.",
+     "La tenda scorre su un binario o su un bastone.",
+     "La tenda copre la finestra e ripara dagli sguardi da fuori."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "curtain",
+     "curtains",
+     "drape",
+     "drapes"
+    ],
+    "indizi": [
+     "It is found at home.",
+     "It is part of the furnishings.",
+     "It changes the light in a room.",
+     "It opens and closes by sliding.",
+     "It is a fabric hung in front of the window."
+    ],
+    "spiegazioni": [
+     "Curtains are found in almost every room of the house.",
+     "Curtains are chosen also for their colour and style.",
+     "A thick curtain makes it dark, a light one lets light through.",
+     "A curtain slides along a track or a rod.",
+     "A curtain covers the window and blocks views from outside."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cortina",
+     "cortinas"
+    ],
+    "indizi": [
+     "Está en casa.",
+     "Forma parte de la decoración.",
+     "Cambia la luz de una habitación.",
+     "Se abre y se cierra deslizándose.",
+     "Es una tela colgada delante de la ventana."
+    ],
+    "spiegazioni": [
+     "La cortina está en casi todas las habitaciones de la casa.",
+     "La cortina se elige también por el color y el estilo.",
+     "Una cortina gruesa oscurece, una ligera deja pasar la luz.",
+     "La cortina se desliza por un riel o una barra.",
+     "La cortina cubre la ventana y protege de las miradas de fuera."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cortina",
+     "cortinas"
+    ],
+    "indizi": [
+     "Fica em casa.",
+     "Faz parte da decoração.",
+     "Muda a luz de um cômodo.",
+     "Abre e fecha deslizando.",
+     "É um tecido pendurado na frente da janela."
+    ],
+    "spiegazioni": [
+     "A cortina está em quase todos os cômodos da casa.",
+     "A cortina é escolhida também pela cor e pelo estilo.",
+     "Uma cortina grossa escurece, uma leve deixa a luz passar.",
+     "A cortina corre num trilho ou num varão.",
+     "A cortina cobre a janela e protege dos olhares de fora."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "rideau",
+     "rideaux",
+     "voilage"
+    ],
+    "indizi": [
+     "Cela se trouve à la maison.",
+     "Cela fait partie de la décoration.",
+     "Cela change la lumière d'une pièce.",
+     "Cela s'ouvre et se ferme en glissant.",
+     "C'est un tissu suspendu devant la fenêtre."
+    ],
+    "spiegazioni": [
+     "Le rideau se trouve dans presque toutes les pièces de la maison.",
+     "Le rideau se choisit aussi pour sa couleur et son style.",
+     "Un rideau épais fait le noir, un léger laisse passer la lumière.",
+     "Le rideau glisse sur un rail ou une tringle.",
+     "Le rideau couvre la fenêtre et protège des regards extérieurs."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Vorhang",
+     "Vorhänge",
+     "Gardine",
+     "Gardinen"
+    ],
+    "indizi": [
+     "Es ist im Haus.",
+     "Es gehört zur Einrichtung.",
+     "Es verändert das Licht in einem Zimmer.",
+     "Es öffnet und schließt sich durch Schieben.",
+     "Es ist ein Stoff, der vor dem Fenster hängt."
+    ],
+    "spiegazioni": [
+     "Vorhänge gibt es in fast jedem Zimmer.",
+     "Den Vorhang wählt man auch nach Farbe und Stil.",
+     "Ein dicker Vorhang verdunkelt, ein leichter lässt Licht durch.",
+     "Der Vorhang gleitet auf einer Schiene oder Stange.",
+     "Der Vorhang bedeckt das Fenster und schützt vor Blicken von draußen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00086",
+  "parola": "rubinetto",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Azionato» e «collegato» tradivano il genere maschile, gli indizi erano lunghi e il quinto era una definizione: indizi riordinati dal generale (in casa) al particolare (se gocciola spreca acqua).",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto di casa comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "rubinetto",
+     "rubinetti"
+    ],
+    "indizi": [
+     "Si trova in casa.",
+     "Si apre e si chiude.",
+     "Può dare acqua calda o fredda.",
+     "Si trova sopra il lavandino.",
+     "Se gocciola spreca acqua."
+    ],
+    "spiegazioni": [
+     "Il rubinetto c'è in cucina, in bagno e in giardino.",
+     "Girando o alzando la leva il rubinetto si apre e si chiude.",
+     "Il miscelatore del rubinetto unisce acqua calda e fredda.",
+     "Il rubinetto sporge sopra il lavandino o il lavello.",
+     "Un rubinetto che perde può sprecare migliaia di litri d'acqua all'anno."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "tap",
+     "taps",
+     "faucet",
+     "faucets"
+    ],
+    "indizi": [
+     "It is found at home.",
+     "It opens and closes.",
+     "It can give hot or cold water.",
+     "It is above the sink.",
+     "If it drips it wastes water."
+    ],
+    "spiegazioni": [
+     "There are taps in the kitchen, the bathroom and the garden.",
+     "Turning or lifting the lever opens and closes the tap.",
+     "A mixer tap blends hot and cold water.",
+     "The tap sticks out above the sink or basin.",
+     "A leaking tap can waste thousands of litres of water a year."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "grifo",
+     "grifos",
+     "canilla"
+    ],
+    "indizi": [
+     "Está en casa.",
+     "Se abre y se cierra.",
+     "Puede dar agua caliente o fría.",
+     "Está sobre el lavabo.",
+     "Si gotea, desperdicia agua."
+    ],
+    "spiegazioni": [
+     "Hay grifos en la cocina, en el baño y en el jardín.",
+     "Girando o subiendo la palanca el grifo se abre y se cierra.",
+     "El grifo monomando mezcla agua caliente y fría.",
+     "El grifo sobresale encima del lavabo o del fregadero.",
+     "Un grifo que gotea puede desperdiciar miles de litros de agua al año."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "torneira",
+     "torneiras"
+    ],
+    "indizi": [
+     "Fica em casa.",
+     "Abre e fecha.",
+     "Pode dar água quente ou fria.",
+     "Fica em cima da pia.",
+     "Se pinga, desperdiça água."
+    ],
+    "spiegazioni": [
+     "Há torneiras na cozinha, no banheiro e no quintal.",
+     "Girando ou levantando a alavanca a torneira abre e fecha.",
+     "A torneira misturadora junta água quente e fria.",
+     "A torneira fica em cima da pia do banheiro ou da cozinha.",
+     "Uma torneira pingando pode desperdiçar milhares de litros de água por ano."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "robinet",
+     "robinets"
+    ],
+    "indizi": [
+     "Cela se trouve à la maison.",
+     "Cela s'ouvre et se ferme.",
+     "Cela peut donner de l'eau chaude ou froide.",
+     "Cela se trouve au-dessus de l'évier.",
+     "S'il goutte, cela gaspille de l'eau."
+    ],
+    "spiegazioni": [
+     "Il y a des robinets dans la cuisine, la salle de bain et le jardin.",
+     "En tournant ou en levant la manette, le robinet s'ouvre et se ferme.",
+     "Le mitigeur mélange eau chaude et eau froide.",
+     "Le robinet dépasse au-dessus du lavabo ou de l'évier.",
+     "Un robinet qui fuit peut gaspiller des milliers de litres d'eau par an."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Wasserhahn",
+     "Wasserhähne",
+     "Hahn"
+    ],
+    "indizi": [
+     "Es ist im Haus.",
+     "Man kann es auf- und zudrehen.",
+     "Es kann warme oder kalte Flüssigkeit liefern.",
+     "Es befindet sich über dem Waschbecken.",
+     "Wenn es tropft, verschwendet es Trinkflüssigkeit."
+    ],
+    "spiegazioni": [
+     "Wasserhähne gibt es in Küche, Bad und Garten.",
+     "Durch Drehen oder Heben des Hebels öffnet und schließt man den Hahn.",
+     "Ein Mischhahn mischt warmes und kaltes Wasser.",
+     "Der Wasserhahn ragt über das Waschbecken oder die Spüle.",
+     "Ein tropfender Wasserhahn kann Tausende Liter Wasser im Jahr verschwenden."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00087",
+  "parola": "spugna",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«È utilizzata» tradiva il genere femminile, gli indizi erano lunghi e il quinto era una definizione: indizi riordinati dal generale (in cucina e in bagno) al particolare (l'animale marino omonimo).",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "spugna",
+     "spugne"
+    ],
+    "indizi": [
+     "Si trova in cucina e in bagno.",
+     "Ha una consistenza morbida.",
+     "È piena di piccoli buchi.",
+     "Assorbe l'acqua e la rilascia quando si strizza.",
+     "Si usa per i piatti, e c'è anche un animale marino con lo stesso nome."
+    ],
+    "spiegazioni": [
+     "La spugna si usa in cucina per i piatti e in bagno per lavarsi.",
+     "La spugna è morbida e si schiaccia facilmente.",
+     "La spugna è piena di pori che trattengono l'acqua.",
+     "Strizzando la spugna l'acqua esce tutta insieme.",
+     "Le spugne naturali sono animali marini che vivono attaccati agli scogli."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "sponge",
+     "sponges"
+    ],
+    "indizi": [
+     "It is found in the kitchen and bathroom.",
+     "It has a soft texture.",
+     "It is full of little holes.",
+     "It soaks up water and releases it when squeezed.",
+     "It is used for dishes, and a sea animal has the same name."
+    ],
+    "spiegazioni": [
+     "A sponge is used in the kitchen for dishes and in the bathroom for washing.",
+     "A sponge is soft and squashes easily.",
+     "A sponge is full of pores that hold water.",
+     "Squeezing a sponge makes all the water come out.",
+     "Natural sponges are sea animals that live attached to rocks."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "esponja",
+     "esponjas"
+    ],
+    "indizi": [
+     "Está en la cocina y en el baño.",
+     "Tiene una consistencia blanda.",
+     "Está llena de agujeritos.",
+     "Absorbe el agua y la suelta al escurrirla.",
+     "Se usa para los platos, y un animal marino tiene el mismo nombre."
+    ],
+    "spiegazioni": [
+     "La esponja se usa en la cocina para los platos y en el baño para lavarse.",
+     "La esponja es blanda y se aplasta con facilidad.",
+     "La esponja está llena de poros que retienen el agua.",
+     "Al escurrir la esponja sale toda el agua.",
+     "Las esponjas naturales son animales marinos que viven pegados a las rocas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "esponja",
+     "esponjas",
+     "bucha"
+    ],
+    "indizi": [
+     "Fica na cozinha e no banheiro.",
+     "Tem uma consistência macia.",
+     "É cheia de buraquinhos.",
+     "Absorve a água e solta quando se espreme.",
+     "Usa-se para lavar a louça, e um animal marinho tem o mesmo nome."
+    ],
+    "spiegazioni": [
+     "A esponja se usa na cozinha para a louça e no banheiro para se lavar.",
+     "A esponja é macia e se amassa fácil.",
+     "A esponja é cheia de poros que seguram a água.",
+     "Espremendo a esponja a água sai toda.",
+     "As esponjas naturais são animais marinhos que vivem presos às pedras."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "éponge",
+     "éponges"
+    ],
+    "indizi": [
+     "Cela se trouve dans la cuisine et la salle de bain.",
+     "Cela a une texture moelleuse.",
+     "C'est plein de petits trous.",
+     "Cela absorbe l'eau et la relâche quand on presse.",
+     "Cela sert pour la vaisselle, et un animal marin porte le même nom."
+    ],
+    "spiegazioni": [
+     "L'éponge sert à la cuisine pour la vaisselle et à la salle de bain pour se laver.",
+     "L'éponge est moelleuse et s'écrase facilement.",
+     "L'éponge est pleine de pores qui retiennent l'eau.",
+     "En pressant l'éponge, toute l'eau sort.",
+     "Les éponges naturelles sont des animaux marins fixés aux rochers."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schwamm",
+     "Schwämme"
+    ],
+    "indizi": [
+     "Es ist in Küche und Bad.",
+     "Es fühlt sich weich an.",
+     "Es ist voller kleiner Löcher.",
+     "Es saugt Wasser auf und gibt es beim Ausdrücken ab.",
+     "Man spült damit Geschirr, und ein Meerestier heißt genauso."
+    ],
+    "spiegazioni": [
+     "Den Schwamm benutzt man in der Küche zum Spülen und im Bad zum Waschen.",
+     "Ein Schwamm ist weich und lässt sich leicht zusammendrücken.",
+     "Ein Schwamm ist voller Poren, die Wasser halten.",
+     "Drückt man den Schwamm aus, kommt das ganze Wasser heraus.",
+     "Natürliche Schwämme sind Meerestiere, die auf Felsen festsitzen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00089",
+  "parola": "bambù",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Utilizzato» tradiva il genere maschile, «graminacee» era troppo tecnico e gli indizi erano lunghi: indizi riordinati dal generale (è una pianta) al particolare (il panda).",
+  "portata": "internazionale",
+  "motivoPortata": "Pianta conosciuta da tutti nelle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "bambù"
+    ],
+    "indizi": [
+     "È una pianta.",
+     "Cresce molto in fretta.",
+     "Il fusto è diviso in segmenti.",
+     "Si usa per mobili, canne e costruzioni leggere.",
+     "È il cibo preferito del panda gigante."
+    ],
+    "spiegazioni": [
+     "Il bambù è una pianta, parente dell'erba anche se sembra un albero.",
+     "Alcuni bambù crescono di quasi un metro in un giorno.",
+     "Il fusto del bambù è cavo e diviso da nodi.",
+     "Con il bambù si fanno mobili, impalcature, cannucce e flauti.",
+     "Il panda gigante mangia quasi solo bambù, molti chili al giorno."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "bamboo",
+     "bamboos"
+    ],
+    "indizi": [
+     "It is a plant.",
+     "It grows very fast.",
+     "Its stem is divided into segments.",
+     "It is used for furniture, canes and light structures.",
+     "It is the favourite food of the giant panda."
+    ],
+    "spiegazioni": [
+     "Bamboo is a plant, related to grass even though it looks like a tree.",
+     "Some bamboos grow almost a metre in a day.",
+     "The bamboo stem is hollow and divided by nodes.",
+     "Bamboo is used for furniture, scaffolding, straws and flutes.",
+     "The giant panda eats almost only bamboo, many kilos a day."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "bambú",
+     "bambúes"
+    ],
+    "indizi": [
+     "Es una planta.",
+     "Crece muy deprisa.",
+     "El tallo está dividido en segmentos.",
+     "Se usa para muebles, cañas y construcciones ligeras.",
+     "Es el alimento preferido del panda gigante."
+    ],
+    "spiegazioni": [
+     "El bambú es una planta, pariente de la hierba aunque parezca un árbol.",
+     "Algunos bambúes crecen casi un metro en un día.",
+     "El tallo del bambú es hueco y está dividido por nudos.",
+     "Con bambú se hacen muebles, andamios, pajitas y flautas.",
+     "El panda gigante come casi solo bambú, muchos kilos al día."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "bambu",
+     "bambus"
+    ],
+    "indizi": [
+     "É uma planta.",
+     "Cresce muito rápido.",
+     "O caule é dividido em segmentos.",
+     "Usa-se para móveis, varas e construções leves.",
+     "É o alimento preferido do panda-gigante."
+    ],
+    "spiegazioni": [
+     "O bambu é uma planta, parente do capim mesmo parecendo uma árvore.",
+     "Alguns bambus crescem quase um metro num dia.",
+     "O caule do bambu é oco e dividido por nós.",
+     "Com bambu se fazem móveis, andaimes, canudos e flautas.",
+     "O panda-gigante come quase só bambu, muitos quilos por dia."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "bambou",
+     "bambous"
+    ],
+    "indizi": [
+     "C'est une plante.",
+     "Cela pousse très vite.",
+     "La tige est divisée en segments.",
+     "Cela sert pour des meubles, des cannes et des constructions légères.",
+     "C'est la nourriture préférée du panda géant."
+    ],
+    "spiegazioni": [
+     "Le bambou est une plante, cousine de l'herbe même s'il ressemble à un arbre.",
+     "Certains bambous poussent de presque un mètre en un jour.",
+     "La tige du bambou est creuse et divisée par des nœuds.",
+     "Avec le bambou on fait des meubles, des échafaudages, des pailles et des flûtes.",
+     "Le panda géant mange presque uniquement du bambou, des kilos par jour."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Bambus"
+    ],
+    "indizi": [
+     "Es ist eine Pflanze.",
+     "Es wächst sehr schnell.",
+     "Sein Stängel ist in Abschnitte geteilt.",
+     "Man nutzt es für Möbel, Stöcke und leichte Bauten.",
+     "Es ist die Lieblingsnahrung des Großen Pandas."
+    ],
+    "spiegazioni": [
+     "Bambus ist eine Pflanze, mit Gras verwandt, obwohl er wie ein Baum aussieht.",
+     "Manche Bambusarten wachsen fast einen Meter am Tag.",
+     "Der Bambushalm ist hohl und durch Knoten geteilt.",
+     "Aus Bambus macht man Möbel, Gerüste, Strohhalme und Flöten.",
+     "Der Große Panda frisst fast nur Bambus, viele Kilo am Tag."
+    ]
+   }
+  }
+ }
+]
