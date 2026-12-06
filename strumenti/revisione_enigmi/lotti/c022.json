@@ -1,0 +1,677 @@
+[
+ {
+  "id": "gen-8c4ad73438109cf79f29",
+  "parola": "cacciavite",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il primo indizio (manico isolante) restringeva troppo presto e il quinto era una definizione: nuovo primo (cassetta degli attrezzi), nuovo quinto (punte a taglio e a croce).",
+  "portata": "internazionale",
+  "motivoPortata": "Attrezzo comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cacciavite",
+     "cacciaviti"
+    ],
+    "indizi": [
+     "Si tiene in una cassetta degli attrezzi.",
+     "Ha spesso un manico isolante.",
+     "Può avere punte intercambiabili e richiede una rotazione.",
+     "Serve per stringere e allentare viti.",
+     "Le sue punte più comuni sono a taglio e a croce."
+    ],
+    "spiegazioni": [
+     "Il cacciavite è uno degli attrezzi base di ogni cassetta.",
+     "Il manico isolante protegge dalle scosse elettriche.",
+     "Ci sono cacciaviti con punte da cambiare; si usano ruotando il polso.",
+     "Girandolo in un senso stringi la vite, nell'altro la allenti.",
+     "Le punte più diffuse sono a taglio, cioè piatte, e a croce."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "screwdriver",
+     "screwdrivers"
+    ],
+    "indizi": [
+     "It is kept in a toolbox.",
+     "It often has an insulated handle.",
+     "It can have interchangeable tips and needs twisting.",
+     "It is used to tighten and loosen screws.",
+     "Its most common tips are flat and cross-shaped."
+    ],
+    "spiegazioni": [
+     "The screwdriver is one of the basic tools in any toolbox.",
+     "The insulated handle protects against electric shocks.",
+     "Some have swappable tips; you use them by turning your wrist.",
+     "Turn it one way to tighten a screw, the other way to loosen it.",
+     "The most common tips are flat and cross-shaped."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "destornillador",
+     "destornilladores"
+    ],
+    "indizi": [
+     "Se guarda en la caja de herramientas.",
+     "A menudo tiene un mango aislante.",
+     "Puede tener puntas intercambiables y requiere girar.",
+     "Sirve para apretar y aflojar tornillos.",
+     "Sus puntas más comunes son planas y de estrella."
+    ],
+    "spiegazioni": [
+     "El destornillador es una herramienta básica de cualquier caja.",
+     "El mango aislante protege de las descargas eléctricas.",
+     "Algunos tienen puntas cambiables; se usan girando la muñeca.",
+     "Girándolo en un sentido aprietas el tornillo, en el otro lo aflojas.",
+     "Las puntas más comunes son planas y de estrella."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "chave de fenda",
+     "chaves de fenda",
+     "chave de fendas"
+    ],
+    "indizi": [
+     "Fica na caixa de ferramentas.",
+     "Muitas vezes tem um cabo isolante.",
+     "Pode ter pontas intercambiáveis e exige girar.",
+     "Serve para apertar e soltar parafusos.",
+     "Suas pontas mais comuns são chatas e em cruz."
+    ],
+    "spiegazioni": [
+     "É uma das ferramentas básicas de qualquer caixa.",
+     "O cabo isolante protege contra choques elétricos.",
+     "Algumas têm pontas trocáveis; usam-se girando o pulso.",
+     "Girando para um lado você aperta o parafuso, para o outro solta.",
+     "As pontas mais comuns são chatas e em cruz, chamada Phillips."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "tournevis"
+    ],
+    "indizi": [
+     "Cela se range dans la boîte à outils.",
+     "Cela a souvent un manche isolant.",
+     "Cela peut avoir des embouts interchangeables et demande une rotation.",
+     "Cela sert à serrer et desserrer des vis.",
+     "Ses embouts les plus courants sont plats ou cruciformes."
+    ],
+    "spiegazioni": [
+     "Le tournevis est un outil de base de toute boîte à outils.",
+     "Le manche isolant protège des décharges électriques.",
+     "Certains ont des embouts amovibles ; on s'en sert en tournant le poignet.",
+     "Dans un sens on serre la vis, dans l'autre on la desserre.",
+     "Les embouts les plus courants sont plats ou cruciformes."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schraubenzieher",
+     "Schraubendreher"
+    ],
+    "indizi": [
+     "Man bewahrt es im Werkzeugkasten auf.",
+     "Es hat oft einen isolierten Griff.",
+     "Es kann Wechselspitzen haben, und man muss es drehen.",
+     "Damit zieht man Schrauben fest und löst sie.",
+     "Die häufigsten Spitzen sind flach oder kreuzförmig."
+    ],
+    "spiegazioni": [
+     "Der Schraubenzieher gehört in jeden Werkzeugkasten.",
+     "Der isolierte Griff schützt vor Stromschlägen.",
+     "Manche haben Wechselspitzen; man dreht sie aus dem Handgelenk.",
+     "In die eine Richtung zieht man die Schraube fest, in die andere löst man sie.",
+     "Am häufigsten sind Schlitz- und Kreuzspitzen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-8de0eb820da404de78c9",
+  "parola": "cavolfiore",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il primo indizio (brassicacee) era troppo tecnico e stretto, «cotto» era maschile e il quinto citava il colore già implicito: indizi riordinati e riscritti.",
+  "portata": "internazionale",
+  "motivoPortata": "Ortaggio comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cavolfiore",
+     "cavolfiori"
+    ],
+    "indizi": [
+     "Sono un ortaggio invernale.",
+     "Appartengo alla famiglia delle brassicacee.",
+     "Le foglie circondano la parte che si mangia.",
+     "La mia testa è una infiorescenza compatta, spesso bianca.",
+     "Somiglio al broccolo, ed esistono anche versioni arancioni e viola."
+    ],
+    "spiegazioni": [
+     "Il cavolfiore si raccoglie soprattutto in autunno e inverno.",
+     "Le brassicacee comprendono cavoli, broccoli, rape e rucola.",
+     "Grandi foglie verdi avvolgono e proteggono la testa bianca.",
+     "La parte che mangiamo è un insieme di fiori non ancora sbocciati.",
+     "È parente stretto del broccolo; esistono varietà arancioni e viola."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "cauliflower",
+     "cauliflowers"
+    ],
+    "indizi": [
+     "I am a winter vegetable.",
+     "I belong to the Brassicaceae family.",
+     "My leaves surround the part you eat.",
+     "My head is a compact cluster of flowers, often white.",
+     "I look like broccoli, and there are orange and purple versions."
+    ],
+    "spiegazioni": [
+     "Cauliflower is harvested mainly in autumn and winter.",
+     "The Brassicaceae include cabbages, broccoli, turnips and rocket.",
+     "Large green leaves wrap and protect the white head.",
+     "The part we eat is a mass of flowers that have not yet opened.",
+     "It is a close relative of broccoli; orange and purple kinds exist."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "coliflor",
+     "coliflores"
+    ],
+    "indizi": [
+     "Soy una hortaliza de invierno.",
+     "Pertenezco a la familia de las brasicáceas.",
+     "Mis hojas rodean la parte que se come.",
+     "Mi cabeza es una inflorescencia compacta, a menudo blanca.",
+     "Me parezco al brócoli y hay versiones naranja y morada."
+    ],
+    "spiegazioni": [
+     "La coliflor se cosecha sobre todo en otoño e invierno.",
+     "Las brasicáceas incluyen coles, brócoli, nabos y rúcula.",
+     "Grandes hojas verdes envuelven y protegen la cabeza blanca.",
+     "Lo que comemos es un conjunto de flores que aún no se han abierto.",
+     "Es pariente cercana del brócoli; hay variedades naranjas y moradas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "couve-flor",
+     "couves-flores",
+     "couve flor"
+    ],
+    "indizi": [
+     "Sou uma hortaliça de inverno.",
+     "Pertenço à família das brassicáceas.",
+     "Minhas folhas envolvem a parte que se come.",
+     "Minha cabeça é uma inflorescência compacta, muitas vezes branca.",
+     "Pareço com o brócolis, e existem versões laranja e roxa."
+    ],
+    "spiegazioni": [
+     "A couve-flor é colhida sobretudo no outono e no inverno.",
+     "As brassicáceas incluem couves, brócolis, nabos e rúcula.",
+     "Grandes folhas verdes envolvem e protegem a cabeça branca.",
+     "O que comemos é um conjunto de flores que ainda não abriram.",
+     "É parente próxima do brócolis; existem variedades laranja e roxas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "chou-fleur",
+     "choux-fleurs",
+     "chou fleur"
+    ],
+    "indizi": [
+     "Je suis un légume d'hiver.",
+     "J'appartiens à la famille des brassicacées.",
+     "Mes feuilles entourent la partie qu'on mange.",
+     "Ma tête est une inflorescence compacte, souvent blanche.",
+     "Je ressemble au brocoli, et il existe des versions orange et violette."
+    ],
+    "spiegazioni": [
+     "Le chou-fleur se récolte surtout en automne et en hiver.",
+     "Les brassicacées regroupent choux, brocolis, navets et roquette.",
+     "De grandes feuilles vertes enveloppent et protègent la tête blanche.",
+     "La partie qu'on mange est un ensemble de fleurs pas encore ouvertes.",
+     "C'est un proche parent du brocoli ; il existe des variétés orange et violettes."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Blumenkohl",
+     "Karfiol"
+    ],
+    "indizi": [
+     "Ich bin ein Wintergemüse.",
+     "Ich gehöre zur Familie der Kreuzblütler.",
+     "Meine Blätter umgeben den essbaren Teil.",
+     "Mein Kopf ist ein kompakter Blütenstand, oft weiß.",
+     "Ich ähnle dem Brokkoli, und es gibt mich auch orange und lila."
+    ],
+    "spiegazioni": [
+     "Blumenkohl wird vor allem im Herbst und Winter geerntet.",
+     "Zu den Kreuzblütlern gehören Kohl, Brokkoli, Rüben und Rucola.",
+     "Große grüne Blätter umhüllen und schützen den weißen Kopf.",
+     "Was wir essen, sind viele noch nicht geöffnete Blüten.",
+     "Er ist ein naher Verwandter des Brokkolis; es gibt orange und lila Sorten."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-8ec8e8c6e760933021d9",
+  "parola": "altoparlante",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il primo indizio (membrana mobile) restringeva troppo presto e quarto e quinto dicevano la stessa cosa: indizi riordinati, nuovo quinto (telefoni, radio, televisori).",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "altoparlante",
+     "altoparlanti",
+     "speaker"
+    ],
+    "indizi": [
+     "Può essere piccolissimo o grande come un armadio.",
+     "È presente negli impianti audio.",
+     "Ha una membrana che vibra.",
+     "Trasforma un segnale elettrico in suono.",
+     "Lo trovi in telefoni, radio e televisori."
+    ],
+    "spiegazioni": [
+     "Esistono altoparlanti minuscoli negli auricolari e giganti nei concerti.",
+     "Ogni impianto audio ha almeno un altoparlante per far uscire il suono.",
+     "La membrana, spinta avanti e indietro, muove l'aria e crea il suono.",
+     "Il segnale elettrico della musica diventa vibrazione e quindi suono.",
+     "Telefoni, radio e televisori hanno altoparlanti incorporati."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "loudspeaker",
+     "loudspeakers",
+     "speaker",
+     "speakers"
+    ],
+    "indizi": [
+     "It can be tiny or as big as a wardrobe.",
+     "It is part of sound systems.",
+     "It has a membrane that vibrates.",
+     "It turns an electrical signal into sound.",
+     "You find it in phones, radios and televisions."
+    ],
+    "spiegazioni": [
+     "There are tiny ones in earbuds and huge ones at concerts.",
+     "Every sound system has at least one to let the sound out.",
+     "The membrane moves back and forth, pushing air and making sound.",
+     "The electrical music signal becomes vibration and then sound.",
+     "Phones, radios and televisions have built-in loudspeakers."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "altavoz",
+     "altavoces",
+     "parlante",
+     "parlantes",
+     "bocina"
+    ],
+    "indizi": [
+     "Su tamaño va de diminuto a enorme.",
+     "Forma parte de los equipos de sonido.",
+     "Tiene una membrana que vibra.",
+     "Convierte una señal eléctrica en sonido.",
+     "Lo encuentras en móviles, radios y televisores."
+    ],
+    "spiegazioni": [
+     "Hay altavoces diminutos en los auriculares y gigantes en los conciertos.",
+     "Todo equipo de sonido tiene al menos un altavoz para sacar el sonido.",
+     "La membrana va adelante y atrás, mueve el aire y crea el sonido.",
+     "La señal eléctrica de la música se vuelve vibración y luego sonido.",
+     "Móviles, radios y televisores llevan altavoces incorporados."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "alto-falante",
+     "alto-falantes",
+     "caixa de som"
+    ],
+    "indizi": [
+     "Seu tamanho vai de minúsculo a enorme.",
+     "Faz parte dos aparelhos de som.",
+     "Tem uma membrana que vibra.",
+     "Transforma um sinal elétrico em som.",
+     "Você o encontra em celulares, rádios e televisores."
+    ],
+    "spiegazioni": [
+     "Há alto-falantes minúsculos nos fones e gigantes nos shows.",
+     "Todo aparelho de som tem pelo menos um para o som sair.",
+     "A membrana vai e volta, move o ar e cria o som.",
+     "O sinal elétrico da música vira vibração e depois som.",
+     "Celulares, rádios e televisores têm alto-falantes embutidos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "haut-parleur",
+     "haut-parleurs",
+     "enceinte"
+    ],
+    "indizi": [
+     "Sa taille va du minuscule à l'énorme.",
+     "Cela fait partie des chaînes hi-fi.",
+     "Cela a une membrane qui vibre.",
+     "Cela transforme un signal électrique en son.",
+     "On le trouve dans les téléphones, radios et téléviseurs."
+    ],
+    "spiegazioni": [
+     "Il en existe de minuscules dans les écouteurs et d'énormes dans les concerts.",
+     "Toute chaîne hi-fi en a au moins un pour faire sortir le son.",
+     "La membrane va et vient, pousse l'air et crée le son.",
+     "Le signal électrique de la musique devient vibration, puis son.",
+     "Téléphones, radios et téléviseurs ont des haut-parleurs intégrés."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Lautsprecher",
+     "Box",
+     "Boxen"
+    ],
+    "indizi": [
+     "Es gibt es winzig oder schrankgroß.",
+     "Es gehört zu jeder Musikanlage.",
+     "Es hat eine Membran, die schwingt.",
+     "Es macht aus einem elektrischen Signal Schall.",
+     "Man findet es in Handys, Radios und Fernsehern."
+    ],
+    "spiegazioni": [
+     "Es gibt winzige in Ohrhörern und riesige bei Konzerten.",
+     "Jede Musikanlage hat mindestens einen, damit der Ton herauskommt.",
+     "Die Membran schwingt vor und zurück, bewegt Luft und erzeugt Schall.",
+     "Das elektrische Musiksignal wird zu Schwingung und dann zu Schall.",
+     "Handys, Radios und Fernseher haben eingebaute Lautsprecher."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-8ece0ff49ce84e29fd72",
+  "parola": "telescopio",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Può essere installato» era maschile e il quinto ripeteva il terzo: indizi in prima persona, nuovo quinto sui telescopi in orbita.",
+  "portata": "internazionale",
+  "motivoPortata": "Strumento comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "telescopio",
+     "telescopi",
+     "cannocchiale"
+    ],
+    "indizi": [
+     "Mi usi soprattutto di notte.",
+     "Posso usare specchi o lenti.",
+     "Raccolgo luce da oggetti lontani.",
+     "Mi usano per osservare pianeti e galassie.",
+     "Alcuni di noi orbitano attorno alla Terra, fuori dall'atmosfera."
+    ],
+    "spiegazioni": [
+     "Il cielo stellato si osserva di notte, quando è buio.",
+     "I telescopi rifrattori usano lenti, i riflettori usano specchi.",
+     "Più luce raccoglie, più oggetti deboli e lontani mostra.",
+     "Pianeti, nebulose e galassie si studiano con il telescopio.",
+     "Telescopi spaziali come Hubble e James Webb orbitano fuori dall'atmosfera."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "telescope",
+     "telescopes"
+    ],
+    "indizi": [
+     "You use me mostly at night.",
+     "I can use mirrors or lenses.",
+     "I gather light from distant objects.",
+     "People use me to observe planets and galaxies.",
+     "Some of us orbit the Earth, beyond the atmosphere."
+    ],
+    "spiegazioni": [
+     "The starry sky is watched at night, when it is dark.",
+     "Refractors use lenses, reflectors use mirrors.",
+     "The more light it gathers, the fainter and farther the objects it shows.",
+     "Planets, nebulae and galaxies are studied with telescopes.",
+     "Space telescopes like Hubble and James Webb orbit above the atmosphere."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "telescopio",
+     "telescopios"
+    ],
+    "indizi": [
+     "Me usas sobre todo de noche.",
+     "Puedo usar espejos o lentes.",
+     "Recojo la luz de objetos lejanos.",
+     "Me usan para observar planetas y galaxias.",
+     "Algunos estamos en órbita alrededor de la Tierra, fuera de la atmósfera."
+    ],
+    "spiegazioni": [
+     "El cielo estrellado se observa de noche, cuando está oscuro.",
+     "Los refractores usan lentes; los reflectores, espejos.",
+     "Cuanta más luz recoge, más objetos débiles y lejanos muestra.",
+     "Planetas, nebulosas y galaxias se estudian con el telescopio.",
+     "Telescopios espaciales como Hubble y James Webb orbitan fuera de la atmósfera."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "telescópio",
+     "telescópios",
+     "luneta"
+    ],
+    "indizi": [
+     "Você me usa sobretudo à noite.",
+     "Posso usar espelhos ou lentes.",
+     "Recolho a luz de objetos distantes.",
+     "Me usam para observar planetas e galáxias.",
+     "Alguns de nós ficam em órbita da Terra, fora da atmosfera."
+    ],
+    "spiegazioni": [
+     "O céu estrelado se observa à noite, quando está escuro.",
+     "Os refratores usam lentes; os refletores, espelhos.",
+     "Quanto mais luz recolhe, mais objetos fracos e distantes mostra.",
+     "Planetas, nebulosas e galáxias são estudados com o telescópio.",
+     "Telescópios espaciais como o Hubble e o James Webb orbitam fora da atmosfera."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "télescope",
+     "télescopes",
+     "lunette"
+    ],
+    "indizi": [
+     "On m'utilise surtout la nuit.",
+     "Je peux utiliser des miroirs ou des lentilles.",
+     "Je recueille la lumière d'objets lointains.",
+     "On m'utilise pour observer planètes et galaxies.",
+     "Certains d'entre nous sont en orbite autour de la Terre, hors de l'atmosphère."
+    ],
+    "spiegazioni": [
+     "Le ciel étoilé s'observe la nuit, quand il fait sombre.",
+     "Les lunettes utilisent des lentilles, les télescopes des miroirs.",
+     "Plus il recueille de lumière, plus il montre d'objets faibles et lointains.",
+     "Planètes, nébuleuses et galaxies s'étudient au télescope.",
+     "Des télescopes spatiaux comme Hubble et James Webb orbitent hors de l'atmosphère."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Teleskop",
+     "Teleskope",
+     "Fernrohr"
+    ],
+    "indizi": [
+     "Man benutzt mich vor allem nachts.",
+     "Ich kann Spiegel oder Linsen nutzen.",
+     "Ich sammle Licht von fernen Objekten.",
+     "Man beobachtet mit mir Planeten und Galaxien.",
+     "Manche von uns kreisen um die Erde, außerhalb der Atmosphäre."
+    ],
+    "spiegazioni": [
+     "Den Sternenhimmel beobachtet man nachts, wenn es dunkel ist.",
+     "Linsenteleskope nutzen Linsen, Spiegelteleskope Spiegel.",
+     "Je mehr Licht es sammelt, desto schwächere und fernere Objekte zeigt es.",
+     "Planeten, Nebel und Galaxien erforscht man mit dem Teleskop.",
+     "Weltraumteleskope wie Hubble und James Webb kreisen außerhalb der Atmosphäre."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-8fc8d3b28afa2001f2a8",
+  "parola": "padella",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il primo indizio (antiaderente) restringeva troppo presto, «è adatta» era femminile e il quinto era una definizione: indizi riordinati e riscritti.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "padella",
+     "padelle"
+    ],
+    "indizi": [
+     "Si trova in cucina.",
+     "Si mette sul fuoco.",
+     "Può essere antiaderente e si usa per rosolare.",
+     "Ha un manico lungo e serve a friggere e saltare i cibi.",
+     "Fondo largo e bordi bassi: ci cuoci le uova al tegamino."
+    ],
+    "spiegazioni": [
+     "La padella è uno degli strumenti più usati in cucina.",
+     "Si appoggia sul fornello per cuocere i cibi.",
+     "Il rivestimento antiaderente evita che il cibo si attacchi mentre rosola.",
+     "Il manico lungo permette di saltare i cibi senza scottarsi.",
+     "Le uova al tegamino si cuociono in padella, che ha bordi bassi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "frying pan",
+     "frying pans",
+     "pan",
+     "pans",
+     "skillet",
+     "skillets"
+    ],
+    "indizi": [
+     "It is found in the kitchen.",
+     "It goes on the stove.",
+     "It can be non-stick and is used for browning.",
+     "It has a long handle and is used to fry and toss food.",
+     "Wide base and low sides: perfect for fried eggs."
+    ],
+    "spiegazioni": [
+     "The frying pan is one of the most used tools in the kitchen.",
+     "It sits on the hob to cook food.",
+     "A non-stick coating stops food from sticking while it browns.",
+     "The long handle lets you toss food without burning yourself.",
+     "Fried eggs are cooked in a pan, which has low sides."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "sartén",
+     "sartenes"
+    ],
+    "indizi": [
+     "Está en la cocina.",
+     "Se pone al fuego.",
+     "Puede ser antiadherente y sirve para dorar.",
+     "Tiene un mango largo y sirve para freír y saltear.",
+     "Base ancha y bordes bajos: ideal para huevos fritos."
+    ],
+    "spiegazioni": [
+     "La sartén es uno de los utensilios más usados en la cocina.",
+     "Se pone sobre el fuego para cocinar.",
+     "El antiadherente evita que la comida se pegue al dorarse.",
+     "El mango largo permite saltear sin quemarse.",
+     "Los huevos fritos se hacen en sartén, que tiene bordes bajos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "frigideira",
+     "frigideiras"
+    ],
+    "indizi": [
+     "Fica na cozinha.",
+     "Vai ao fogo.",
+     "Pode ser antiaderente e serve para dourar.",
+     "Tem cabo longo e serve para fritar e saltear.",
+     "Fundo largo e bordas baixas: ideal para ovo frito."
+    ],
+    "spiegazioni": [
+     "A frigideira é um dos utensílios mais usados na cozinha.",
+     "Vai sobre a boca do fogão para cozinhar.",
+     "O antiaderente evita que a comida grude enquanto doura.",
+     "O cabo longo permite saltear sem se queimar.",
+     "O ovo frito se faz na frigideira, que tem bordas baixas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "poêle",
+     "poêles"
+    ],
+    "indizi": [
+     "Cela se trouve dans la cuisine.",
+     "Cela va sur le feu.",
+     "Cela peut être antiadhésif et sert à faire dorer.",
+     "Cela a un long manche et sert à frire et à sauter.",
+     "Fond large et bords bas : idéal pour les œufs au plat."
+    ],
+    "spiegazioni": [
+     "La poêle est l'un des ustensiles les plus utilisés en cuisine.",
+     "On la pose sur le feu pour cuire les aliments.",
+     "Le revêtement antiadhésif empêche les aliments d'attacher en dorant.",
+     "Le long manche permet de faire sauter sans se brûler.",
+     "Les œufs au plat se cuisent à la poêle, aux bords bas."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Pfanne",
+     "Pfannen",
+     "Bratpfanne"
+    ],
+    "indizi": [
+     "Man findet es in der Küche.",
+     "Es kommt auf den Herd.",
+     "Es kann beschichtet sein und dient zum Anbraten.",
+     "Es hat einen langen Stiel und dient zum Braten und Schwenken.",
+     "Breiter Boden, niedriger Rand: ideal für Spiegeleier."
+    ],
+    "spiegazioni": [
+     "Die Pfanne gehört zu den meistbenutzten Küchengeräten.",
+     "Sie kommt zum Garen auf die Herdplatte.",
+     "Die Beschichtung verhindert, dass Essen beim Anbraten anklebt.",
+     "Mit dem langen Stiel kann man schwenken, ohne sich zu verbrennen.",
+     "Spiegeleier brät man in der Pfanne, die einen niedrigen Rand hat."
+    ]
+   }
+  }
+ }
+]
