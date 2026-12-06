@@ -381,7 +381,8 @@ void main() {
         for (var n = 1; n < g.catalogo.base.first.indizi.length; n++) {
           await tester.tap(find.text('Indizio'));
           await tester.pump(const Duration(milliseconds: 350));
-          await tester.tap(find.text('Sblocca'));
+          // Doppio tocco (PR 11): il primo arma il pulsante, il secondo sblocca.
+          await tester.tap(find.text('Tocca ancora'));
           await tester.pump(const Duration(milliseconds: 650));
         }
         await tester.tap(find.byTooltip('Indizi già letti'));
