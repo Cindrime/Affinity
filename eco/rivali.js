@@ -3,7 +3,7 @@ import * as L from './ledger.js';
 import {nuovoRating, RATING_INIZIALE} from './config.js';
 import lessico from "./lessico_rivali.json" with {type:"json"};
 import legami from '../apps/gioco/assets/dati/relazioni.json' with {type:'json'};
-import {enigmi, percorsi, rispostaEsatta} from './percorsi.js';
+import {enigmi, percorsi, rispostaEsatta, internazionale} from './percorsi.js';
 import {percentualeTorneo} from './affinita.js';
 
 const definizioni = [
@@ -276,7 +276,7 @@ export async function incontroCircuito(st,env,ora) {
   if (tutti.length<2) return;
   const a=tutti[slot%tutti.length];
   const b=scegli(tutti.filter(p=>p.id!==a.id));
-  const e=enigmi.get(scegli(percorsi.classificata));
+  const e=enigmi.get(scegli(percorsi.classificata.filter(internazionale).length ? percorsi.classificata.filter(internazionale) : percorsi.classificata));
   const pa=pianoRivale(e,a), pb=pianoRivale(e,b);
   const fine=Math.min(...[...pa,...pb].filter(m=>m.esatta).map(m=>m.secondi));
   const percorso=async passi=>valutaMosse(env,e,passi.filter(m=>m.secondi<=fine));

@@ -990,6 +990,10 @@ class _SchermataCreaEnigmaState extends State<SchermataCreaEnigma> {
   final _indizi = List.generate(5, (_) => TextEditingController());
   bool _invio = false;
 
+  /// La lingua in cui il giocatore scrive l'enigma: le altre 5 le prepara il server.
+  String _lingua = 'it';
+  static const _lingue = {'it': '🇮🇹 Italiano', 'en': '🇬🇧 English', 'es': '🇪🇸 Español', 'pt': '🇧🇷 Português', 'fr': '🇫🇷 Français', 'de': '🇩🇪 Deutsch'};
+
   @override
   void dispose() {
     _parola.dispose();
@@ -1001,12 +1005,13 @@ class _SchermataCreaEnigmaState extends State<SchermataCreaEnigma> {
 
   Future<void> _manda() async {
     final g = widget.gioco;
-    final parola = normalizza(_parola.text.trim());
+    final italiano = _lingua == 'it';
+    final parola = italiano ? normalizza(_parola.text.trim()) : _parola.text.trim().toLowerCase();
     final indizi = [for (final c in _indizi) c.text.trim()];
     String? err;
     if (!g.account.registrato) {
       err = 'Serve un account per proporre enigmi.';
-    } else if (parola.isEmpty || !g.sasd.conosce(parola)) {
+    } else if (parola.isEmpty || (italiano && !g.sasd.conosce(parola))) {
       err = 'Non conosco la parola «$parola»: scegline un\'altra.';
     } else if (indizi.any((t) => t.isEmpty)) {
       err = 'Scrivi tutti e 5 gli indizi.';
@@ -1020,7 +1025,7 @@ class _SchermataCreaEnigmaState extends State<SchermataCreaEnigma> {
       return;
     }
     setState(() => _invio = true);
-    final (_, e) = await g.account.proponiEnigma(parola, indizi);
+    final (_, e) = await g.account.proponiEnigma(parola, indizi, lingua: _lingua);
     if (!mounted) return;
     setState(() => _invio = false);
     if (e != null) {
@@ -1056,6 +1061,18 @@ class _SchermataCreaEnigmaState extends State<SchermataCreaEnigma> {
                       'Scegli una parola e scrivi 5 indizi, dal più difficile (il primo) al più facile (l\'ultimo, quasi una definizione). '
                       'Non usare la parola negli indizi.',
                       style: TextStyle(color: kSmorto, height: 1.4)),
+                  const SizedBox(height: 12),
+                  Wrap(spacing: 6, runSpacing: 6, children: [
+                    for (final l in _lingue.entries)
+                      ChoiceChip(
+                        label: Text(l.value),
+                        selected: _lingua == l.key,
+                        onSelected: (_) => setState(() => _lingua = l.key),
+                      ),
+                  ]),
+                  const SizedBox(height: 6),
+                  const Text('Scrivi nella tua lingua: le altre le prepariamo noi. Se la parola esiste solo nella tua lingua, l\'enigma resta in quella.',
+                      style: TextStyle(color: kSmorto, fontSize: 12.5, height: 1.35)),
                   const SizedBox(height: 14),
                   TextField(controller: _parola, style: const TextStyle(color: kTesto, fontSize: 18), decoration: _stile('La parola segreta')),
                   const SizedBox(height: 12),

@@ -1,0 +1,2931 @@
+{
+ "nota": "Parole nuove per Allusive: concetti, emozioni, mestieri, luoghi, natura e cultura. La difficoltà è una stima: quella vera arriva dai dati dei giocatori.",
+ "riepilogo": {
+  "totale": 179,
+  "difficolta": {
+   "easy": 34,
+   "normal": 95,
+   "hard": 42,
+   "expert": 8
+  },
+  "quota_difficili": 0.28,
+  "categorie": {
+   "concetti": 22,
+   "mestieri": 22,
+   "emozioni": 17,
+   "luoghi": 16,
+   "cucina": 14,
+   "natura": 13,
+   "spazio": 9,
+   "scienza": 8,
+   "arte": 7,
+   "musica": 6,
+   "animali": 6,
+   "miti": 6,
+   "corpo": 5,
+   "viaggio": 5,
+   "giochi": 4,
+   "meteo": 3,
+   "natale": 3,
+   "tecnologia": 3,
+   "oggetti": 2,
+   "trasporti": 2,
+   "sport": 2,
+   "inverno": 2,
+   "città": 2
+  },
+  "locali": 11
+ },
+ "parole": [
+  {
+   "parole": {
+    "it": "felicità",
+    "en": "happiness",
+    "es": "felicidad",
+    "pt": "felicidade",
+    "fr": "bonheur",
+    "de": "Glück"
+   },
+   "categoria": "emozioni",
+   "difficolta": "easy",
+   "temi": [
+    "emozioni"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "tristezza",
+    "en": "sadness",
+    "es": "tristeza",
+    "pt": "tristeza",
+    "fr": "tristesse",
+    "de": "Traurigkeit"
+   },
+   "categoria": "emozioni",
+   "difficolta": "easy",
+   "temi": [
+    "emozioni"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "noia",
+    "en": "boredom",
+    "es": "aburrimiento",
+    "pt": "tédio",
+    "fr": "ennui",
+    "de": "Langeweile"
+   },
+   "categoria": "emozioni",
+   "difficolta": "normal",
+   "temi": [
+    "emozioni"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "orgoglio",
+    "en": "pride",
+    "es": "orgullo",
+    "pt": "orgulho",
+    "fr": "fierté",
+    "de": "Stolz"
+   },
+   "categoria": "emozioni",
+   "difficolta": "normal",
+   "temi": [
+    "emozioni"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "gratitudine",
+    "en": "gratitude",
+    "es": "gratitud",
+    "pt": "gratidão",
+    "fr": "gratitude",
+    "de": "Dankbarkeit"
+   },
+   "categoria": "emozioni",
+   "difficolta": "normal",
+   "temi": [
+    "emozioni"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "sollievo",
+    "en": "relief",
+    "es": "alivio",
+    "pt": "alívio",
+    "fr": "soulagement",
+    "de": "Erleichterung"
+   },
+   "categoria": "emozioni",
+   "difficolta": "normal",
+   "temi": [
+    "emozioni"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "malinconia",
+    "en": "melancholy",
+    "es": "melancolía",
+    "pt": "melancolia",
+    "fr": "mélancolie",
+    "de": "Melancholie"
+   },
+   "categoria": "emozioni",
+   "difficolta": "normal",
+   "temi": [
+    "emozioni"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "entusiasmo",
+    "en": "enthusiasm",
+    "es": "entusiasmo",
+    "pt": "entusiasmo",
+    "fr": "enthousiasme",
+    "de": "Begeisterung"
+   },
+   "categoria": "emozioni",
+   "difficolta": "normal",
+   "temi": [
+    "emozioni"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "timidezza",
+    "en": "shyness",
+    "es": "timidez",
+    "pt": "timidez",
+    "fr": "timidité",
+    "de": "Schüchternheit"
+   },
+   "categoria": "emozioni",
+   "difficolta": "normal",
+   "temi": [
+    "emozioni"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "euforia",
+    "en": "euphoria",
+    "es": "euforia",
+    "pt": "euforia",
+    "fr": "euphorie",
+    "de": "Euphorie"
+   },
+   "categoria": "emozioni",
+   "difficolta": "normal",
+   "temi": [
+    "emozioni"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "imbarazzo",
+    "en": "embarrassment",
+    "es": "bochorno",
+    "pt": "constrangimento",
+    "fr": "gêne",
+    "de": "Verlegenheit"
+   },
+   "categoria": "emozioni",
+   "difficolta": "hard",
+   "temi": [
+    "emozioni"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "rimorso",
+    "en": "remorse",
+    "es": "remordimiento",
+    "pt": "remorso",
+    "fr": "remords",
+    "de": "Reue"
+   },
+   "categoria": "emozioni",
+   "difficolta": "hard",
+   "temi": [
+    "emozioni"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "rancore",
+    "en": "grudge",
+    "es": "rencor",
+    "pt": "rancor",
+    "fr": "rancune",
+    "de": "Groll"
+   },
+   "categoria": "emozioni",
+   "difficolta": "hard",
+   "temi": [
+    "emozioni"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "stupore",
+    "en": "amazement",
+    "es": "asombro",
+    "pt": "espanto",
+    "fr": "étonnement",
+    "de": "Staunen"
+   },
+   "categoria": "emozioni",
+   "difficolta": "hard",
+   "temi": [
+    "emozioni"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "promessa",
+    "en": "promise",
+    "es": "promesa",
+    "pt": "promessa",
+    "fr": "promesse",
+    "de": "Versprechen"
+   },
+   "categoria": "concetti",
+   "difficolta": "normal",
+   "temi": [
+    "emozioni"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "segreto",
+    "en": "secret",
+    "es": "secreto",
+    "pt": "segredo",
+    "fr": "secret",
+    "de": "Geheimnis"
+   },
+   "categoria": "concetti",
+   "difficolta": "normal",
+   "temi": [
+    "giochi"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "destino",
+    "en": "fate",
+    "es": "destino",
+    "pt": "destino",
+    "fr": "destin",
+    "de": "Schicksal"
+   },
+   "categoria": "concetti",
+   "difficolta": "normal",
+   "temi": [
+    "miti"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "giustizia",
+    "en": "justice",
+    "es": "justicia",
+    "pt": "justiça",
+    "fr": "justice",
+    "de": "Gerechtigkeit"
+   },
+   "categoria": "concetti",
+   "difficolta": "normal",
+   "temi": [
+    "città"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "silenzio",
+    "en": "silence",
+    "es": "silencio",
+    "pt": "silêncio",
+    "fr": "silence",
+    "de": "Stille"
+   },
+   "categoria": "concetti",
+   "difficolta": "easy",
+   "temi": [
+    "musica"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "abitudine",
+    "en": "habit",
+    "es": "hábito",
+    "pt": "hábito",
+    "fr": "habitude",
+    "de": "Gewohnheit"
+   },
+   "categoria": "concetti",
+   "difficolta": "normal",
+   "temi": [
+    "corpo"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "orizzonte",
+    "en": "horizon",
+    "es": "horizonte",
+    "pt": "horizonte",
+    "fr": "horizon",
+    "de": "Horizont"
+   },
+   "categoria": "concetti",
+   "difficolta": "normal",
+   "temi": [
+    "mare",
+    "viaggio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "labirinto",
+    "en": "labyrinth",
+    "es": "laberinto",
+    "pt": "labirinto",
+    "fr": "labyrinthe",
+    "de": "Labyrinth"
+   },
+   "categoria": "concetti",
+   "difficolta": "normal",
+   "temi": [
+    "giochi",
+    "miti"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "illusione",
+    "en": "illusion",
+    "es": "ilusión",
+    "pt": "ilusão",
+    "fr": "illusion",
+    "de": "Illusion"
+   },
+   "categoria": "concetti",
+   "difficolta": "normal",
+   "temi": [
+    "arte"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "eredità",
+    "en": "inheritance",
+    "es": "herencia",
+    "pt": "herança",
+    "fr": "héritage",
+    "de": "Erbe"
+   },
+   "categoria": "concetti",
+   "difficolta": "normal",
+   "temi": [
+    "città"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "sogno",
+    "en": "dream",
+    "es": "sueño",
+    "pt": "sonho",
+    "fr": "rêve",
+    "de": "Traum"
+   },
+   "categoria": "concetti",
+   "difficolta": "easy",
+   "temi": [
+    "corpo"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "incubo",
+    "en": "nightmare",
+    "es": "pesadilla",
+    "pt": "pesadelo",
+    "fr": "cauchemar",
+    "de": "Albtraum"
+   },
+   "categoria": "concetti",
+   "difficolta": "normal",
+   "temi": [
+    "corpo"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "coincidenza",
+    "en": "coincidence",
+    "es": "coincidencia",
+    "pt": "coincidência",
+    "fr": "coïncidence",
+    "de": "Zufall"
+   },
+   "categoria": "concetti",
+   "difficolta": "hard",
+   "temi": [
+    "giochi"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "ironia",
+    "en": "irony",
+    "es": "ironía",
+    "pt": "ironia",
+    "fr": "ironie",
+    "de": "Ironie"
+   },
+   "categoria": "concetti",
+   "difficolta": "hard",
+   "temi": [
+    "arte"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "utopia",
+    "en": "utopia",
+    "es": "utopía",
+    "pt": "utopia",
+    "fr": "utopie",
+    "de": "Utopie"
+   },
+   "categoria": "concetti",
+   "difficolta": "hard",
+   "temi": [
+    "città"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "compromesso",
+    "en": "compromise",
+    "es": "compromiso",
+    "pt": "meio-termo",
+    "fr": "compromis",
+    "de": "Kompromiss"
+   },
+   "categoria": "concetti",
+   "difficolta": "hard",
+   "temi": [
+    "città"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "infinito",
+    "en": "infinity",
+    "es": "infinito",
+    "pt": "infinito",
+    "fr": "infini",
+    "de": "Unendlichkeit"
+   },
+   "categoria": "concetti",
+   "difficolta": "hard",
+   "temi": [
+    "spazio",
+    "scienza"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "serendipità",
+    "en": "serendipity",
+    "es": "serendipia",
+    "pt": "serendipidade",
+    "fr": "sérendipité",
+    "de": "Serendipität"
+   },
+   "categoria": "concetti",
+   "difficolta": "expert",
+   "temi": [
+    "scienza"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "simmetria",
+    "en": "symmetry",
+    "es": "simetría",
+    "pt": "simetria",
+    "fr": "symétrie",
+    "de": "Symmetrie"
+   },
+   "categoria": "scienza",
+   "difficolta": "hard",
+   "temi": [
+    "arte",
+    "scienza"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "ruggine",
+    "en": "rust",
+    "es": "óxido",
+    "pt": "ferrugem",
+    "fr": "rouille",
+    "de": "Rost"
+   },
+   "categoria": "scienza",
+   "difficolta": "normal",
+   "temi": [
+    "scienza"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "vapore",
+    "en": "steam",
+    "es": "vapor",
+    "pt": "vapor",
+    "fr": "vapeur",
+    "de": "Dampf"
+   },
+   "categoria": "scienza",
+   "difficolta": "normal",
+   "temi": [
+    "scienza",
+    "cucina"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "fossile",
+    "en": "fossil",
+    "es": "fósil",
+    "pt": "fóssil",
+    "fr": "fossile",
+    "de": "Fossil"
+   },
+   "categoria": "scienza",
+   "difficolta": "normal",
+   "temi": [
+    "scienza",
+    "natura"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "vaccino",
+    "en": "vaccine",
+    "es": "vacuna",
+    "pt": "vacina",
+    "fr": "vaccin",
+    "de": "Impfstoff"
+   },
+   "categoria": "scienza",
+   "difficolta": "normal",
+   "temi": [
+    "corpo",
+    "scienza"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "cristallo",
+    "en": "crystal",
+    "es": "cristal",
+    "pt": "cristal",
+    "fr": "cristal",
+    "de": "Kristall"
+   },
+   "categoria": "scienza",
+   "difficolta": "normal",
+   "temi": [
+    "scienza",
+    "inverno"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "neurone",
+    "en": "neuron",
+    "es": "neurona",
+    "pt": "neurônio",
+    "fr": "neurone",
+    "de": "Neuron"
+   },
+   "categoria": "scienza",
+   "difficolta": "hard",
+   "temi": [
+    "corpo",
+    "scienza"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "lente",
+    "en": "lens",
+    "es": "lente",
+    "pt": "lente",
+    "fr": "lentille",
+    "de": "Linse"
+   },
+   "categoria": "scienza",
+   "difficolta": "hard",
+   "temi": [
+    "scienza"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "stella",
+    "en": "star",
+    "es": "estrella",
+    "pt": "estrela",
+    "fr": "étoile",
+    "de": "Stern"
+   },
+   "categoria": "spazio",
+   "difficolta": "easy",
+   "temi": [
+    "spazio",
+    "natale"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "sole",
+    "en": "sun",
+    "es": "sol",
+    "pt": "sol",
+    "fr": "soleil",
+    "de": "Sonne"
+   },
+   "categoria": "spazio",
+   "difficolta": "easy",
+   "temi": [
+    "spazio",
+    "mare"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "pianeta",
+    "en": "planet",
+    "es": "planeta",
+    "pt": "planeta",
+    "fr": "planète",
+    "de": "Planet"
+   },
+   "categoria": "spazio",
+   "difficolta": "easy",
+   "temi": [
+    "spazio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "orbita",
+    "en": "orbit",
+    "es": "órbita",
+    "pt": "órbita",
+    "fr": "orbite",
+    "de": "Umlaufbahn"
+   },
+   "categoria": "spazio",
+   "difficolta": "normal",
+   "temi": [
+    "spazio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "galassia",
+    "en": "galaxy",
+    "es": "galaxia",
+    "pt": "galáxia",
+    "fr": "galaxie",
+    "de": "Galaxie"
+   },
+   "categoria": "spazio",
+   "difficolta": "normal",
+   "temi": [
+    "spazio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "meteorite",
+    "en": "meteorite",
+    "es": "meteorito",
+    "pt": "meteorito",
+    "fr": "météorite",
+    "de": "Meteorit"
+   },
+   "categoria": "spazio",
+   "difficolta": "normal",
+   "temi": [
+    "spazio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "costellazione",
+    "en": "constellation",
+    "es": "constelación",
+    "pt": "constelação",
+    "fr": "constellation",
+    "de": "Sternbild"
+   },
+   "categoria": "spazio",
+   "difficolta": "normal",
+   "temi": [
+    "spazio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "nebulosa",
+    "en": "nebula",
+    "es": "nebulosa",
+    "pt": "nebulosa",
+    "fr": "nébuleuse",
+    "de": "Nebel"
+   },
+   "categoria": "spazio",
+   "difficolta": "hard",
+   "temi": [
+    "spazio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "supernova",
+    "en": "supernova",
+    "es": "supernova",
+    "pt": "supernova",
+    "fr": "supernova",
+    "de": "Supernova"
+   },
+   "categoria": "spazio",
+   "difficolta": "expert",
+   "temi": [
+    "spazio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "tramonto",
+    "en": "sunset",
+    "es": "atardecer",
+    "pt": "pôr do sol",
+    "fr": "coucher de soleil",
+    "de": "Sonnenuntergang"
+   },
+   "categoria": "natura",
+   "difficolta": "normal",
+   "temi": [
+    "mare",
+    "natura"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "aurora",
+    "en": "aurora",
+    "es": "aurora",
+    "pt": "aurora",
+    "fr": "aurore",
+    "de": "Polarlicht"
+   },
+   "categoria": "natura",
+   "difficolta": "hard",
+   "temi": [
+    "spazio",
+    "inverno"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "falegname",
+    "en": "carpenter",
+    "es": "carpintero",
+    "pt": "carpinteiro",
+    "fr": "menuisier",
+    "de": "Tischler"
+   },
+   "categoria": "mestieri",
+   "difficolta": "normal",
+   "temi": [
+    "mestieri"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "idraulico",
+    "en": "plumber",
+    "es": "fontanero",
+    "pt": "encanador",
+    "fr": "plombier",
+    "de": "Klempner"
+   },
+   "categoria": "mestieri",
+   "difficolta": "normal",
+   "temi": [
+    "mestieri"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "infermiere",
+    "en": "nurse",
+    "es": "enfermero",
+    "pt": "enfermeiro",
+    "fr": "infirmier",
+    "de": "Pfleger"
+   },
+   "categoria": "mestieri",
+   "difficolta": "normal",
+   "temi": [
+    "mestieri",
+    "corpo"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "giardiniere",
+    "en": "gardener",
+    "es": "jardinero",
+    "pt": "jardineiro",
+    "fr": "jardinier",
+    "de": "Gärtner"
+   },
+   "categoria": "mestieri",
+   "difficolta": "easy",
+   "temi": [
+    "mestieri",
+    "natura"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "pescatore",
+    "en": "fisherman",
+    "es": "pescador",
+    "pt": "pescador",
+    "fr": "pêcheur",
+    "de": "Fischer"
+   },
+   "categoria": "mestieri",
+   "difficolta": "easy",
+   "temi": [
+    "mestieri",
+    "mare"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "fornaio",
+    "en": "baker",
+    "es": "panadero",
+    "pt": "padeiro",
+    "fr": "boulanger",
+    "de": "Bäcker"
+   },
+   "categoria": "mestieri",
+   "difficolta": "easy",
+   "temi": [
+    "mestieri",
+    "cucina"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "sarto",
+    "en": "tailor",
+    "es": "sastre",
+    "pt": "alfaiate",
+    "fr": "tailleur",
+    "de": "Schneider"
+   },
+   "categoria": "mestieri",
+   "difficolta": "normal",
+   "temi": [
+    "mestieri"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "giornalista",
+    "en": "journalist",
+    "es": "periodista",
+    "pt": "jornalista",
+    "fr": "journaliste",
+    "de": "Journalist"
+   },
+   "categoria": "mestieri",
+   "difficolta": "normal",
+   "temi": [
+    "mestieri"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "postino",
+    "en": "postman",
+    "es": "cartero",
+    "pt": "carteiro",
+    "fr": "facteur",
+    "de": "Briefträger"
+   },
+   "categoria": "mestieri",
+   "difficolta": "easy",
+   "temi": [
+    "mestieri",
+    "città"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "chirurgo",
+    "en": "surgeon",
+    "es": "cirujano",
+    "pt": "cirurgião",
+    "fr": "chirurgien",
+    "de": "Chirurg"
+   },
+   "categoria": "mestieri",
+   "difficolta": "normal",
+   "temi": [
+    "mestieri",
+    "corpo"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "astronomo",
+    "en": "astronomer",
+    "es": "astrónomo",
+    "pt": "astrônomo",
+    "fr": "astronome",
+    "de": "Astronom"
+   },
+   "categoria": "mestieri",
+   "difficolta": "normal",
+   "temi": [
+    "mestieri",
+    "spazio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "archeologo",
+    "en": "archaeologist",
+    "es": "arqueólogo",
+    "pt": "arqueólogo",
+    "fr": "archéologue",
+    "de": "Archäologe"
+   },
+   "categoria": "mestieri",
+   "difficolta": "normal",
+   "temi": [
+    "mestieri",
+    "scienza"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "veterinario",
+    "en": "vet",
+    "es": "veterinario",
+    "pt": "veterinário",
+    "fr": "vétérinaire",
+    "de": "Tierarzt"
+   },
+   "categoria": "mestieri",
+   "difficolta": "normal",
+   "temi": [
+    "mestieri",
+    "animali"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "pilota",
+    "en": "pilot",
+    "es": "piloto",
+    "pt": "piloto",
+    "fr": "pilote",
+    "de": "Pilot"
+   },
+   "categoria": "mestieri",
+   "difficolta": "easy",
+   "temi": [
+    "mestieri",
+    "viaggio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "giocoliere",
+    "en": "juggler",
+    "es": "malabarista",
+    "pt": "malabarista",
+    "fr": "jongleur",
+    "de": "Jongleur"
+   },
+   "categoria": "mestieri",
+   "difficolta": "normal",
+   "temi": [
+    "mestieri",
+    "giochi"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "orologiaio",
+    "en": "watchmaker",
+    "es": "relojero",
+    "pt": "relojoeiro",
+    "fr": "horloger",
+    "de": "Uhrmacher"
+   },
+   "categoria": "mestieri",
+   "difficolta": "hard",
+   "temi": [
+    "mestieri"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "apicoltore",
+    "en": "beekeeper",
+    "es": "apicultor",
+    "pt": "apicultor",
+    "fr": "apiculteur",
+    "de": "Imker"
+   },
+   "categoria": "mestieri",
+   "difficolta": "hard",
+   "temi": [
+    "mestieri",
+    "natura"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "fabbro",
+    "en": "blacksmith",
+    "es": "herrero",
+    "pt": "ferreiro",
+    "fr": "forgeron",
+    "de": "Schmied"
+   },
+   "categoria": "mestieri",
+   "difficolta": "hard",
+   "temi": [
+    "mestieri"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "mimo",
+    "en": "mime",
+    "es": "mimo",
+    "pt": "mímico",
+    "fr": "mime",
+    "de": "Pantomime"
+   },
+   "categoria": "mestieri",
+   "difficolta": "hard",
+   "temi": [
+    "mestieri",
+    "arte"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "sommelier",
+    "en": "sommelier",
+    "es": "sumiller",
+    "pt": "sommelier",
+    "fr": "sommelier",
+    "de": "Sommelier"
+   },
+   "categoria": "mestieri",
+   "difficolta": "hard",
+   "temi": [
+    "mestieri",
+    "cucina"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "cartografo",
+    "en": "cartographer",
+    "es": "cartógrafo",
+    "pt": "cartógrafo",
+    "fr": "cartographe",
+    "de": "Kartograf"
+   },
+   "categoria": "mestieri",
+   "difficolta": "expert",
+   "temi": [
+    "mestieri",
+    "viaggio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "restauratore",
+    "en": "restorer",
+    "es": "restaurador",
+    "pt": "restaurador",
+    "fr": "restaurateur",
+    "de": "Restaurator"
+   },
+   "categoria": "mestieri",
+   "difficolta": "expert",
+   "temi": [
+    "mestieri",
+    "arte"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "mercato",
+    "en": "market",
+    "es": "mercado",
+    "pt": "mercado",
+    "fr": "marché",
+    "de": "Markt"
+   },
+   "categoria": "luoghi",
+   "difficolta": "easy",
+   "temi": [
+    "città",
+    "cucina"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "porto",
+    "en": "harbour",
+    "es": "puerto",
+    "pt": "porto",
+    "fr": "port",
+    "de": "Hafen"
+   },
+   "categoria": "luoghi",
+   "difficolta": "easy",
+   "temi": [
+    "mare",
+    "città"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "piazza",
+    "en": "square",
+    "es": "plaza",
+    "pt": "praça",
+    "fr": "place",
+    "de": "Platz"
+   },
+   "categoria": "luoghi",
+   "difficolta": "normal",
+   "temi": [
+    "città"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "castello",
+    "en": "castle",
+    "es": "castillo",
+    "pt": "castelo",
+    "fr": "château",
+    "de": "Burg"
+   },
+   "categoria": "luoghi",
+   "difficolta": "easy",
+   "temi": [
+    "città",
+    "miti"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "prigione",
+    "en": "prison",
+    "es": "cárcel",
+    "pt": "prisão",
+    "fr": "prison",
+    "de": "Gefängnis"
+   },
+   "categoria": "luoghi",
+   "difficolta": "normal",
+   "temi": [
+    "città"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "cimitero",
+    "en": "cemetery",
+    "es": "cementerio",
+    "pt": "cemitério",
+    "fr": "cimetière",
+    "de": "Friedhof"
+   },
+   "categoria": "luoghi",
+   "difficolta": "normal",
+   "temi": [
+    "città"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "acquario",
+    "en": "aquarium",
+    "es": "acuario",
+    "pt": "aquário",
+    "fr": "aquarium",
+    "de": "Aquarium"
+   },
+   "categoria": "luoghi",
+   "difficolta": "easy",
+   "temi": [
+    "mare",
+    "animali"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "serra",
+    "en": "greenhouse",
+    "es": "invernadero",
+    "pt": "estufa",
+    "fr": "serre",
+    "de": "Gewächshaus"
+   },
+   "categoria": "luoghi",
+   "difficolta": "normal",
+   "temi": [
+    "natura"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "soffitta",
+    "en": "attic",
+    "es": "desván",
+    "pt": "sótão",
+    "fr": "grenier",
+    "de": "Dachboden"
+   },
+   "categoria": "luoghi",
+   "difficolta": "normal",
+   "temi": [
+    "città"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "mulino",
+    "en": "mill",
+    "es": "molino",
+    "pt": "moinho",
+    "fr": "moulin",
+    "de": "Mühle"
+   },
+   "categoria": "luoghi",
+   "difficolta": "normal",
+   "temi": [
+    "cucina",
+    "natura"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "pozzo",
+    "en": "well",
+    "es": "pozo",
+    "pt": "poço",
+    "fr": "puits",
+    "de": "Brunnen"
+   },
+   "categoria": "luoghi",
+   "difficolta": "normal",
+   "temi": [
+    "natura"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "vicolo",
+    "en": "alley",
+    "es": "callejón",
+    "pt": "beco",
+    "fr": "ruelle",
+    "de": "Gasse"
+   },
+   "categoria": "luoghi",
+   "difficolta": "normal",
+   "temi": [
+    "città"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "oasi",
+    "en": "oasis",
+    "es": "oasis",
+    "pt": "oásis",
+    "fr": "oasis",
+    "de": "Oase"
+   },
+   "categoria": "luoghi",
+   "difficolta": "normal",
+   "temi": [
+    "natura",
+    "viaggio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "osservatorio",
+    "en": "observatory",
+    "es": "observatorio",
+    "pt": "observatório",
+    "fr": "observatoire",
+    "de": "Sternwarte"
+   },
+   "categoria": "luoghi",
+   "difficolta": "hard",
+   "temi": [
+    "spazio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "anfiteatro",
+    "en": "amphitheatre",
+    "es": "anfiteatro",
+    "pt": "anfiteatro",
+    "fr": "amphithéâtre",
+    "de": "Amphitheater"
+   },
+   "categoria": "luoghi",
+   "difficolta": "hard",
+   "temi": [
+    "arte",
+    "città"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "monastero",
+    "en": "monastery",
+    "es": "monasterio",
+    "pt": "mosteiro",
+    "fr": "monastère",
+    "de": "Kloster"
+   },
+   "categoria": "luoghi",
+   "difficolta": "hard",
+   "temi": [
+    "città"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "palude",
+    "en": "swamp",
+    "es": "pantano",
+    "pt": "pântano",
+    "fr": "marais",
+    "de": "Sumpf"
+   },
+   "categoria": "natura",
+   "difficolta": "normal",
+   "temi": [
+    "natura"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "savana",
+    "en": "savanna",
+    "es": "sabana",
+    "pt": "savana",
+    "fr": "savane",
+    "de": "Savanne"
+   },
+   "categoria": "natura",
+   "difficolta": "normal",
+   "temi": [
+    "natura",
+    "animali"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "laguna",
+    "en": "lagoon",
+    "es": "laguna",
+    "pt": "lagoa",
+    "fr": "lagune",
+    "de": "Lagune"
+   },
+   "categoria": "natura",
+   "difficolta": "normal",
+   "temi": [
+    "mare",
+    "natura"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "canyon",
+    "en": "canyon",
+    "es": "cañón",
+    "pt": "cânion",
+    "fr": "canyon",
+    "de": "Schlucht"
+   },
+   "categoria": "natura",
+   "difficolta": "normal",
+   "temi": [
+    "natura",
+    "viaggio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "iceberg",
+    "en": "iceberg",
+    "es": "iceberg",
+    "pt": "iceberg",
+    "fr": "iceberg",
+    "de": "Eisberg"
+   },
+   "categoria": "natura",
+   "difficolta": "normal",
+   "temi": [
+    "mare",
+    "inverno"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "valanga",
+    "en": "avalanche",
+    "es": "avalancha",
+    "pt": "avalanche",
+    "fr": "avalanche",
+    "de": "Lawine"
+   },
+   "categoria": "natura",
+   "difficolta": "normal",
+   "temi": [
+    "inverno",
+    "natura"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "tsunami",
+    "en": "tsunami",
+    "es": "tsunami",
+    "pt": "tsunami",
+    "fr": "tsunami",
+    "de": "Tsunami"
+   },
+   "categoria": "natura",
+   "difficolta": "normal",
+   "temi": [
+    "mare",
+    "natura"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "siccità",
+    "en": "drought",
+    "es": "sequía",
+    "pt": "seca",
+    "fr": "sécheresse",
+    "de": "Dürre"
+   },
+   "categoria": "natura",
+   "difficolta": "normal",
+   "temi": [
+    "natura",
+    "meteo"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "fiordo",
+    "en": "fjord",
+    "es": "fiordo",
+    "pt": "fiorde",
+    "fr": "fjord",
+    "de": "Fjord"
+   },
+   "categoria": "natura",
+   "difficolta": "hard",
+   "temi": [
+    "mare",
+    "viaggio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "geyser",
+    "en": "geyser",
+    "es": "géiser",
+    "pt": "gêiser",
+    "fr": "geyser",
+    "de": "Geysir"
+   },
+   "categoria": "natura",
+   "difficolta": "hard",
+   "temi": [
+    "natura"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "miraggio",
+    "en": "mirage",
+    "es": "espejismo",
+    "pt": "miragem",
+    "fr": "mirage",
+    "de": "Luftspiegelung"
+   },
+   "categoria": "natura",
+   "difficolta": "hard",
+   "temi": [
+    "natura",
+    "viaggio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "grandine",
+    "en": "hail",
+    "es": "granizo",
+    "pt": "granizo",
+    "fr": "grêle",
+    "de": "Hagel"
+   },
+   "categoria": "meteo",
+   "difficolta": "normal",
+   "temi": [
+    "meteo"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "rugiada",
+    "en": "dew",
+    "es": "rocío",
+    "pt": "orvalho",
+    "fr": "rosée",
+    "de": "Tau"
+   },
+   "categoria": "meteo",
+   "difficolta": "hard",
+   "temi": [
+    "meteo",
+    "natura"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "brina",
+    "en": "frost",
+    "es": "escarcha",
+    "pt": "geada",
+    "fr": "givre",
+    "de": "Raureif"
+   },
+   "categoria": "meteo",
+   "difficolta": "hard",
+   "temi": [
+    "meteo",
+    "inverno"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "clessidra",
+    "en": "hourglass",
+    "es": "reloj de arena",
+    "pt": "ampulheta",
+    "fr": "sablier",
+    "de": "Sanduhr"
+   },
+   "categoria": "oggetti",
+   "difficolta": "normal",
+   "temi": [
+    "giochi"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "mongolfiera",
+    "en": "hot-air balloon",
+    "es": "globo aerostático",
+    "pt": "balão",
+    "fr": "montgolfière",
+    "de": "Heißluftballon"
+   },
+   "categoria": "trasporti",
+   "difficolta": "normal",
+   "temi": [
+    "viaggio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "timone",
+    "en": "rudder",
+    "es": "timón",
+    "pt": "leme",
+    "fr": "gouvernail",
+    "de": "Ruder"
+   },
+   "categoria": "trasporti",
+   "difficolta": "hard",
+   "temi": [
+    "mare"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "caleidoscopio",
+    "en": "kaleidoscope",
+    "es": "caleidoscopio",
+    "pt": "caleidoscópio",
+    "fr": "kaléidoscope",
+    "de": "Kaleidoskop"
+   },
+   "categoria": "oggetti",
+   "difficolta": "hard",
+   "temi": [
+    "arte",
+    "giochi"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "arpa",
+    "en": "harp",
+    "es": "arpa",
+    "pt": "harpa",
+    "fr": "harpe",
+    "de": "Harfe"
+   },
+   "categoria": "musica",
+   "difficolta": "normal",
+   "temi": [
+    "musica"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "fisarmonica",
+    "en": "accordion",
+    "es": "acordeón",
+    "pt": "sanfona",
+    "fr": "accordéon",
+    "de": "Akkordeon"
+   },
+   "categoria": "musica",
+   "difficolta": "normal",
+   "temi": [
+    "musica"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "flauto",
+    "en": "flute",
+    "es": "flauta",
+    "pt": "flauta",
+    "fr": "flûte",
+    "de": "Flöte"
+   },
+   "categoria": "musica",
+   "difficolta": "easy",
+   "temi": [
+    "musica"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "sinfonia",
+    "en": "symphony",
+    "es": "sinfonía",
+    "pt": "sinfonia",
+    "fr": "symphonie",
+    "de": "Sinfonie"
+   },
+   "categoria": "musica",
+   "difficolta": "normal",
+   "temi": [
+    "musica"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "ritmo",
+    "en": "rhythm",
+    "es": "ritmo",
+    "pt": "ritmo",
+    "fr": "rythme",
+    "de": "Rhythmus"
+   },
+   "categoria": "musica",
+   "difficolta": "normal",
+   "temi": [
+    "musica",
+    "corpo"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "metronomo",
+    "en": "metronome",
+    "es": "metrónomo",
+    "pt": "metrônomo",
+    "fr": "métronome",
+    "de": "Metronom"
+   },
+   "categoria": "musica",
+   "difficolta": "hard",
+   "temi": [
+    "musica"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "maschera",
+    "en": "mask",
+    "es": "máscara",
+    "pt": "máscara",
+    "fr": "masque",
+    "de": "Maske"
+   },
+   "categoria": "arte",
+   "difficolta": "easy",
+   "temi": [
+    "arte"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "mosaico",
+    "en": "mosaic",
+    "es": "mosaico",
+    "pt": "mosaico",
+    "fr": "mosaïque",
+    "de": "Mosaik"
+   },
+   "categoria": "arte",
+   "difficolta": "normal",
+   "temi": [
+    "arte"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "origami",
+    "en": "origami",
+    "es": "origami",
+    "pt": "origami",
+    "fr": "origami",
+    "de": "Origami"
+   },
+   "categoria": "arte",
+   "difficolta": "normal",
+   "temi": [
+    "arte",
+    "giochi"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "burattino",
+    "en": "puppet",
+    "es": "marioneta",
+    "pt": "marionete",
+    "fr": "marionnette",
+    "de": "Marionette"
+   },
+   "categoria": "arte",
+   "difficolta": "normal",
+   "temi": [
+    "arte",
+    "giochi"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "ritratto",
+    "en": "portrait",
+    "es": "retrato",
+    "pt": "retrato",
+    "fr": "portrait",
+    "de": "Porträt"
+   },
+   "categoria": "arte",
+   "difficolta": "normal",
+   "temi": [
+    "arte"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "affresco",
+    "en": "fresco",
+    "es": "fresco",
+    "pt": "afresco",
+    "fr": "fresque",
+    "de": "Fresko"
+   },
+   "categoria": "arte",
+   "difficolta": "hard",
+   "temi": [
+    "arte"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "coreografia",
+    "en": "choreography",
+    "es": "coreografía",
+    "pt": "coreografia",
+    "fr": "chorégraphie",
+    "de": "Choreografie"
+   },
+   "categoria": "arte",
+   "difficolta": "hard",
+   "temi": [
+    "arte",
+    "musica"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "balena",
+    "en": "whale",
+    "es": "ballena",
+    "pt": "baleia",
+    "fr": "baleine",
+    "de": "Wal"
+   },
+   "categoria": "animali",
+   "difficolta": "easy",
+   "temi": [
+    "mare",
+    "animali"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "gufo",
+    "en": "owl",
+    "es": "búho",
+    "pt": "coruja",
+    "fr": "hibou",
+    "de": "Eule"
+   },
+   "categoria": "animali",
+   "difficolta": "easy",
+   "temi": [
+    "animali"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "lucciola",
+    "en": "firefly",
+    "es": "luciérnaga",
+    "pt": "vaga-lume",
+    "fr": "luciole",
+    "de": "Glühwürmchen"
+   },
+   "categoria": "animali",
+   "difficolta": "normal",
+   "temi": [
+    "animali",
+    "natura"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "bradipo",
+    "en": "sloth",
+    "es": "perezoso",
+    "pt": "preguiça",
+    "fr": "paresseux",
+    "de": "Faultier"
+   },
+   "categoria": "animali",
+   "difficolta": "normal",
+   "temi": [
+    "animali"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "ornitorinco",
+    "en": "platypus",
+    "es": "ornitorrinco",
+    "pt": "ornitorrinco",
+    "fr": "ornithorynque",
+    "de": "Schnabeltier"
+   },
+   "categoria": "animali",
+   "difficolta": "hard",
+   "temi": [
+    "animali"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "drago",
+    "en": "dragon",
+    "es": "dragón",
+    "pt": "dragão",
+    "fr": "dragon",
+    "de": "Drache"
+   },
+   "categoria": "miti",
+   "difficolta": "easy",
+   "temi": [
+    "miti"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "unicorno",
+    "en": "unicorn",
+    "es": "unicornio",
+    "pt": "unicórnio",
+    "fr": "licorne",
+    "de": "Einhorn"
+   },
+   "categoria": "miti",
+   "difficolta": "easy",
+   "temi": [
+    "miti"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "fenice",
+    "en": "phoenix",
+    "es": "fénix",
+    "pt": "fênix",
+    "fr": "phénix",
+    "de": "Phönix"
+   },
+   "categoria": "miti",
+   "difficolta": "normal",
+   "temi": [
+    "miti"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "sirena",
+    "en": "mermaid",
+    "es": "sirena",
+    "pt": "sereia",
+    "fr": "sirène",
+    "de": "Meerjungfrau"
+   },
+   "categoria": "miti",
+   "difficolta": "normal",
+   "temi": [
+    "miti",
+    "mare"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "minotauro",
+    "en": "minotaur",
+    "es": "minotauro",
+    "pt": "minotauro",
+    "fr": "minotaure",
+    "de": "Minotaurus"
+   },
+   "categoria": "miti",
+   "difficolta": "expert",
+   "temi": [
+    "miti"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "cannella",
+    "en": "cinnamon",
+    "es": "canela",
+    "pt": "canela",
+    "fr": "cannelle",
+    "de": "Zimt"
+   },
+   "categoria": "cucina",
+   "difficolta": "normal",
+   "temi": [
+    "cucina",
+    "natale"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "vaniglia",
+    "en": "vanilla",
+    "es": "vainilla",
+    "pt": "baunilha",
+    "fr": "vanille",
+    "de": "Vanille"
+   },
+   "categoria": "cucina",
+   "difficolta": "normal",
+   "temi": [
+    "cucina"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "pepe",
+    "en": "pepper",
+    "es": "pimienta",
+    "pt": "pimenta",
+    "fr": "poivre",
+    "de": "Pfeffer"
+   },
+   "categoria": "cucina",
+   "difficolta": "easy",
+   "temi": [
+    "cucina"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "sale",
+    "en": "salt",
+    "es": "sal",
+    "pt": "sal",
+    "fr": "sel",
+    "de": "Salz"
+   },
+   "categoria": "cucina",
+   "difficolta": "easy",
+   "temi": [
+    "cucina",
+    "mare"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "zucchero",
+    "en": "sugar",
+    "es": "azúcar",
+    "pt": "açúcar",
+    "fr": "sucre",
+    "de": "Zucker"
+   },
+   "categoria": "cucina",
+   "difficolta": "easy",
+   "temi": [
+    "cucina"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "popcorn",
+    "en": "popcorn",
+    "es": "palomitas",
+    "pt": "pipoca",
+    "fr": "pop-corn",
+    "de": "Popcorn"
+   },
+   "categoria": "cucina",
+   "difficolta": "easy",
+   "temi": [
+    "cucina",
+    "arte"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "sushi",
+    "en": "sushi",
+    "es": "sushi",
+    "pt": "sushi",
+    "fr": "sushi",
+    "de": "Sushi"
+   },
+   "categoria": "cucina",
+   "difficolta": "easy",
+   "temi": [
+    "cucina"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "marmellata",
+    "en": "jam",
+    "es": "mermelada",
+    "pt": "geleia",
+    "fr": "confiture",
+    "de": "Marmelade"
+   },
+   "categoria": "cucina",
+   "difficolta": "normal",
+   "temi": [
+    "cucina"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "zafferano",
+    "en": "saffron",
+    "es": "azafrán",
+    "pt": "açafrão",
+    "fr": "safran",
+    "de": "Safran"
+   },
+   "categoria": "cucina",
+   "difficolta": "hard",
+   "temi": [
+    "cucina"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "mattarello",
+    "en": "rolling pin",
+    "es": "rodillo",
+    "pt": "rolo de massa",
+    "fr": "rouleau à pâtisserie",
+    "de": "Nudelholz"
+   },
+   "categoria": "cucina",
+   "difficolta": "hard",
+   "temi": [
+    "cucina"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "fermentazione",
+    "en": "fermentation",
+    "es": "fermentación",
+    "pt": "fermentação",
+    "fr": "fermentation",
+    "de": "Gärung"
+   },
+   "categoria": "cucina",
+   "difficolta": "expert",
+   "temi": [
+    "cucina",
+    "scienza"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "domino",
+    "en": "dominoes",
+    "es": "dominó",
+    "pt": "dominó",
+    "fr": "dominos",
+    "de": "Domino"
+   },
+   "categoria": "giochi",
+   "difficolta": "easy",
+   "temi": [
+    "giochi"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "boomerang",
+    "en": "boomerang",
+    "es": "bumerán",
+    "pt": "bumerangue",
+    "fr": "boomerang",
+    "de": "Bumerang"
+   },
+   "categoria": "giochi",
+   "difficolta": "normal",
+   "temi": [
+    "giochi",
+    "sport"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "trampolino",
+    "en": "trampoline",
+    "es": "cama elástica",
+    "pt": "cama elástica",
+    "fr": "trampoline",
+    "de": "Trampolin"
+   },
+   "categoria": "giochi",
+   "difficolta": "normal",
+   "temi": [
+    "giochi",
+    "sport"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "biliardo",
+    "en": "billiards",
+    "es": "billar",
+    "pt": "sinuca",
+    "fr": "billard",
+    "de": "Billard"
+   },
+   "categoria": "giochi",
+   "difficolta": "normal",
+   "temi": [
+    "giochi"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "maratona",
+    "en": "marathon",
+    "es": "maratón",
+    "pt": "maratona",
+    "fr": "marathon",
+    "de": "Marathon"
+   },
+   "categoria": "sport",
+   "difficolta": "normal",
+   "temi": [
+    "sport"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "surf",
+    "en": "surfing",
+    "es": "surf",
+    "pt": "surfe",
+    "fr": "surf",
+    "de": "Surfen"
+   },
+   "categoria": "sport",
+   "difficolta": "normal",
+   "temi": [
+    "sport",
+    "mare"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "sbadiglio",
+    "en": "yawn",
+    "es": "bostezo",
+    "pt": "bocejo",
+    "fr": "bâillement",
+    "de": "Gähnen"
+   },
+   "categoria": "corpo",
+   "difficolta": "normal",
+   "temi": [
+    "corpo"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "singhiozzo",
+    "en": "hiccup",
+    "es": "hipo",
+    "pt": "soluço",
+    "fr": "hoquet",
+    "de": "Schluckauf"
+   },
+   "categoria": "corpo",
+   "difficolta": "normal",
+   "temi": [
+    "corpo"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "lacrima",
+    "en": "tear",
+    "es": "lágrima",
+    "pt": "lágrima",
+    "fr": "larme",
+    "de": "Träne"
+   },
+   "categoria": "corpo",
+   "difficolta": "easy",
+   "temi": [
+    "corpo",
+    "emozioni"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "cicatrice",
+    "en": "scar",
+    "es": "cicatriz",
+    "pt": "cicatriz",
+    "fr": "cicatrice",
+    "de": "Narbe"
+   },
+   "categoria": "corpo",
+   "difficolta": "normal",
+   "temi": [
+    "corpo"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "respiro",
+    "en": "breath",
+    "es": "respiración",
+    "pt": "respiração",
+    "fr": "souffle",
+    "de": "Atem"
+   },
+   "categoria": "corpo",
+   "difficolta": "normal",
+   "temi": [
+    "corpo"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "slitta",
+    "en": "sled",
+    "es": "trineo",
+    "pt": "trenó",
+    "fr": "traîneau",
+    "de": "Schlitten"
+   },
+   "categoria": "inverno",
+   "difficolta": "easy",
+   "temi": [
+    "inverno",
+    "natale"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "camino",
+    "en": "fireplace",
+    "es": "chimenea",
+    "pt": "lareira",
+    "fr": "cheminée",
+    "de": "Kamin"
+   },
+   "categoria": "inverno",
+   "difficolta": "easy",
+   "temi": [
+    "inverno",
+    "natale"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "renna",
+    "en": "reindeer",
+    "es": "reno",
+    "pt": "rena",
+    "fr": "renne",
+    "de": "Rentier"
+   },
+   "categoria": "animali",
+   "difficolta": "normal",
+   "temi": [
+    "inverno",
+    "natale",
+    "animali"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "presepe",
+    "en": "nativity scene",
+    "es": "belén",
+    "pt": "presépio",
+    "fr": "crèche",
+    "de": "Krippe"
+   },
+   "categoria": "natale",
+   "difficolta": "normal",
+   "temi": [
+    "natale"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "vischio",
+    "en": "mistletoe",
+    "es": "muérdago",
+    "pt": "visco",
+    "fr": "gui",
+    "de": "Mistel"
+   },
+   "categoria": "natale",
+   "difficolta": "hard",
+   "temi": [
+    "natale",
+    "natura"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "ghirlanda",
+    "en": "wreath",
+    "es": "corona",
+    "pt": "guirlanda",
+    "fr": "couronne",
+    "de": "Kranz"
+   },
+   "categoria": "natale",
+   "difficolta": "hard",
+   "temi": [
+    "natale"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "passaporto",
+    "en": "passport",
+    "es": "pasaporte",
+    "pt": "passaporte",
+    "fr": "passeport",
+    "de": "Reisepass"
+   },
+   "categoria": "viaggio",
+   "difficolta": "easy",
+   "temi": [
+    "viaggio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "souvenir",
+    "en": "souvenir",
+    "es": "recuerdo",
+    "pt": "lembrança",
+    "fr": "souvenir",
+    "de": "Andenken"
+   },
+   "categoria": "viaggio",
+   "difficolta": "normal",
+   "temi": [
+    "viaggio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "nomade",
+    "en": "nomad",
+    "es": "nómada",
+    "pt": "nômade",
+    "fr": "nomade",
+    "de": "Nomade"
+   },
+   "categoria": "viaggio",
+   "difficolta": "normal",
+   "temi": [
+    "viaggio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "dogana",
+    "en": "customs",
+    "es": "aduana",
+    "pt": "alfândega",
+    "fr": "douane",
+    "de": "Zoll"
+   },
+   "categoria": "viaggio",
+   "difficolta": "hard",
+   "temi": [
+    "viaggio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "pellegrinaggio",
+    "en": "pilgrimage",
+    "es": "peregrinación",
+    "pt": "peregrinação",
+    "fr": "pèlerinage",
+    "de": "Pilgerfahrt"
+   },
+   "categoria": "viaggio",
+   "difficolta": "expert",
+   "temi": [
+    "viaggio"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "grattacielo",
+    "en": "skyscraper",
+    "es": "rascacielos",
+    "pt": "arranha-céu",
+    "fr": "gratte-ciel",
+    "de": "Wolkenkratzer"
+   },
+   "categoria": "città",
+   "difficolta": "easy",
+   "temi": [
+    "città"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "marciapiede",
+    "en": "sidewalk",
+    "es": "acera",
+    "pt": "calçada",
+    "fr": "trottoir",
+    "de": "Gehweg"
+   },
+   "categoria": "città",
+   "difficolta": "normal",
+   "temi": [
+    "città"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "robot",
+    "en": "robot",
+    "es": "robot",
+    "pt": "robô",
+    "fr": "robot",
+    "de": "Roboter"
+   },
+   "categoria": "tecnologia",
+   "difficolta": "easy",
+   "temi": [
+    "tecnologia"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "emoji",
+    "en": "emoji",
+    "es": "emoji",
+    "pt": "emoji",
+    "fr": "émoji",
+    "de": "Emoji"
+   },
+   "categoria": "tecnologia",
+   "difficolta": "normal",
+   "temi": [
+    "tecnologia"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "ologramma",
+    "en": "hologram",
+    "es": "holograma",
+    "pt": "holograma",
+    "fr": "hologramme",
+    "de": "Hologramm"
+   },
+   "categoria": "tecnologia",
+   "difficolta": "hard",
+   "temi": [
+    "tecnologia",
+    "scienza"
+   ],
+   "portata": "internazionale"
+  },
+  {
+   "parole": {
+    "it": "panettone"
+   },
+   "categoria": "cucina",
+   "difficolta": "normal",
+   "temi": [
+    "natale",
+    "cucina"
+   ],
+   "portata": "it",
+   "motivoPortata": "fuori dall'Italia non c'è una parola comune: si usa il nome italiano"
+  },
+  {
+   "parole": {
+    "it": "befana"
+   },
+   "categoria": "miti",
+   "difficolta": "normal",
+   "temi": [
+    "natale"
+   ],
+   "portata": "it",
+   "motivoPortata": "personaggio e festa solo italiani"
+  },
+  {
+   "parole": {
+    "it": "ferragosto"
+   },
+   "categoria": "concetti",
+   "difficolta": "normal",
+   "temi": [
+    "mare"
+   ],
+   "portata": "it",
+   "motivoPortata": "festa solo italiana, nelle altre lingue non esiste"
+  },
+  {
+   "parole": {
+    "en": "Thanksgiving"
+   },
+   "categoria": "concetti",
+   "difficolta": "normal",
+   "temi": [
+    "cucina"
+   ],
+   "portata": "en",
+   "motivoPortata": "festa nordamericana, nelle altre lingue resta il nome inglese"
+  },
+  {
+   "parole": {
+    "es": "churros"
+   },
+   "categoria": "cucina",
+   "difficolta": "normal",
+   "temi": [
+    "cucina"
+   ],
+   "portata": "es",
+   "motivoPortata": "dolce tipico spagnolo, altrove poco conosciuto"
+  },
+  {
+   "parole": {
+    "es": "sobremesa"
+   },
+   "categoria": "concetti",
+   "difficolta": "hard",
+   "temi": [
+    "cucina"
+   ],
+   "portata": "es",
+   "motivoPortata": "il tempo a tavola dopo pranzo: nelle altre lingue non c'è una parola"
+  },
+  {
+   "parole": {
+    "pt": "saudade"
+   },
+   "categoria": "emozioni",
+   "difficolta": "hard",
+   "temi": [
+    "emozioni"
+   ],
+   "portata": "pt",
+   "motivoPortata": "sentimento senza una traduzione esatta nelle altre lingue"
+  },
+  {
+   "parole": {
+    "pt": "feijoada"
+   },
+   "categoria": "cucina",
+   "difficolta": "normal",
+   "temi": [
+    "cucina"
+   ],
+   "portata": "pt",
+   "motivoPortata": "piatto tipico brasiliano, altrove poco conosciuto"
+  },
+  {
+   "parole": {
+    "fr": "dépaysement"
+   },
+   "categoria": "emozioni",
+   "difficolta": "expert",
+   "temi": [
+    "viaggio"
+   ],
+   "portata": "fr",
+   "motivoPortata": "il disorientamento di chi è lontano da casa: nessuna parola nelle altre lingue"
+  },
+  {
+   "parole": {
+    "de": "Feierabend"
+   },
+   "categoria": "concetti",
+   "difficolta": "normal",
+   "temi": [
+    "città"
+   ],
+   "portata": "de",
+   "motivoPortata": "la fine della giornata di lavoro: nelle altre lingue serve una frase"
+  },
+  {
+   "parole": {
+    "de": "Gemütlichkeit"
+   },
+   "categoria": "emozioni",
+   "difficolta": "hard",
+   "temi": [
+    "inverno"
+   ],
+   "portata": "de",
+   "motivoPortata": "parola tedesca senza traduzione esatta"
+  }
+ ]
+}

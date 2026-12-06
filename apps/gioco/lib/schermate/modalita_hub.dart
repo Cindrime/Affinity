@@ -48,7 +48,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('La Daily di oggi è già completata.')));
       return;
     }
-    await _partita(e, modo: Modo.daily, titolo: 'DAILY');
+    await _partita(e, modo: Modo.daily, titolo: g.titoloDaily);
   }
 
   Future<void> _settimana() async {

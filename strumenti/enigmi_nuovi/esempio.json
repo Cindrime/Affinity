@@ -1,0 +1,48 @@
+[
+ {
+  "id": "esempio-pettine",
+  "parola": "pettine",
+  "difficolta": "normal",
+  "categoria": "oggetti",
+  "portata": "internazionale",
+  "lingue": {
+   "it": {
+    "accettate": ["pettine", "pettini"],
+    "indizi": [
+     "Ogni mattina faccio ordine dove c'è confusione.",
+     "Lavoro in fila, uno accanto all'altro.",
+     "Ho più denti di quanti ne usi.",
+     "Sui capelli ho la meglio, sui nodi no.",
+     "Passo tra i capelli per sistemarli."
+    ],
+    "tipi": ["fatto", "immagine", "immagine", "gioco", "fatto"],
+    "spiegazioni": [
+     "Il pettine mette in ordine i capelli spettinati.",
+     "I suoi denti stanno tutti in fila, uno accanto all'altro.",
+     "Si chiamano denti anche quelli del pettine, e sono tantissimi.",
+     "Gioco di parole: «avere la meglio» e i nodi che lo fanno fermare.",
+     "È la definizione: lo strumento per sistemare i capelli."
+    ]
+   },
+   "en": {
+    "accettate": ["comb", "combs"],
+    "indizi": [
+     "Every morning I bring order where there is chaos.",
+     "I work in a row, side by side.",
+     "I have more teeth than I use.",
+     "I can part the waters on your head.",
+     "I pass through hair to tidy it."
+    ],
+    "tipi": ["fatto", "immagine", "immagine", "gioco", "fatto"],
+    "ritraduzioni": ["", "", "", "So aprire le acque sulla tua testa (fare la riga).", ""],
+    "spiegazioni": [
+     "A comb tidies messy hair.",
+     "Its teeth stand in a row, side by side.",
+     "A comb's prongs are called teeth, and there are lots of them.",
+     "Pun: to part hair is to make a parting, like parting the sea.",
+     "The definition: the tool for tidying hair."
+    ]
+   }
+  }
+ }
+]

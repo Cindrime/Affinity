@@ -194,8 +194,9 @@ class Account {
       _richiesta('/api/gestione/$rotta', dati);
 
   /// Idea 1: un enigma scritto dal giocatore va all'admin (se approvato entra nel gioco, +50 monete all'autore).
-  Future<(Map<String, dynamic>?, String?)> proponiEnigma(String parola, List<String> indizi) =>
-      _richiesta('/api/enigma-proponi', {'parola': parola, 'indizi': indizi});
+  /// Si può proporre in italiano, inglese, spagnolo, portoghese, francese o tedesco: il server prepara le altre lingue.
+  Future<(Map<String, dynamic>?, String?)> proponiEnigma(String parola, List<String> indizi, {String lingua = 'it'}) =>
+      _richiesta('/api/enigma-proponi', {'parola': parola, 'indizi': indizi, 'lingua': lingua});
 
   /// Una rotta del server fuori da /api/acc/ (con la sessione dell'account), per esempio la chat con Surrexi.
   Future<(Map<String, dynamic>?, String?)> richiestaLibera(String percorso, Map<String, dynamic>? dati) => _richiesta(percorso, dati);

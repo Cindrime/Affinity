@@ -16,6 +16,9 @@ class Catalogo {
       [...base.where((e) => _gratuiti.contains(e.id)), ...extra, ...aehtra];
   final math.Random _rnd;
 
+  /// La lingua del gioco: oggi solo italiano. Gli enigmi «solo tedesco» e simili non entrano.
+  String lingua = 'it';
+
   Catalogo(this.base, {this.ordineDaily = const [], this.solo = const [], this.classica = const [],
       this.classificata = const [], this.weekend = const [], this.extra = const [], this.aethraAssegnati = const {}, math.Random? rnd}) : _rnd = rnd ?? math.Random();
 
@@ -42,7 +45,7 @@ class Catalogo {
     final paroleBase = {for (final e in [...base, ...extra]) e.parola};
     aehtra
       ..clear()
-      ..addAll(approvati.where((e) => e.indizi.length >= 3 && !aethraAssegnati.contains(e.id) && !paroleBase.contains(e.parola)));
+      ..addAll(approvati.where((e) => e.indizi.length >= 3 && e.giocabileIn(lingua) && !aethraAssegnati.contains(e.id) && !paroleBase.contains(e.parola)));
     return aehtra.where((e) => !prima.contains(e.id)).length;
   }
 
@@ -66,7 +69,7 @@ class Catalogo {
     final parole = {for (final e in tutti) e.parola};
     var n = 0;
     for (final e in nuovi) {
-      if (e.indizi.length < 3 || aethraAssegnati.contains(e.id) || parole.contains(e.parola)) continue;
+      if (e.indizi.length < 3 || !e.giocabileIn(lingua) || aethraAssegnati.contains(e.id) || parole.contains(e.parola)) continue;
       aehtra.add(e);
       parole.add(e.parola);
       n++;
@@ -78,7 +81,12 @@ class Catalogo {
   Enigma daily(DateTime giorno) {
     final lista = ordineDaily.isEmpty ? base.map((e) => e.id).toList() : ordineDaily;
     final n = DateTime.utc(giorno.year, giorno.month, giorno.day).difference(DateTime.utc(2026, 1, 1)).inDays;
-    return perId(lista[n % lista.length]) ?? base.first;
+    // il Daily è uguale in tutte le lingue: si saltano gli enigmi di una lingua sola
+    for (var k = 0; k < lista.length; k++) {
+      final e = perId(lista[(n + k) % lista.length]);
+      if (e != null && e.internazionale) return e;
+    }
+    return base.first;
   }
 
   /// Un enigma Classic non ancora risolto, scelto a caso tra quelli adatti al livello.
