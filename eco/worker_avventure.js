@@ -79,8 +79,8 @@ export default {
     const percorso = url.pathname;
     if (percorso === '/api/affinita/disponibilita') return Response.json({privata:!!taraturaPrivata(env)}, {headers:{'cache-control':'no-store'}});
     if (percorso === '/api/affinita/riga') return percentualiHttp(req,env);
-    // «Modifica aspetto» dal pannello admin: immagini e scritte cambiate senza nuova build
-    const aspetto = percorso === '/api/aspetto' || percorso.startsWith('/api/aspetto/') || /^\/api\/gestione\/aspetto(?:-|$)/.test(percorso);
+    // «Modifica aspetto» dal pannello admin: immagini, scritte, premi, skin e bundle senza nuova build
+    const aspetto = percorso === '/api/aspetto' || percorso.startsWith('/api/aspetto/') || /^\/api\/gestione\/(?:aspetto(?:-|$)|studio-)/.test(percorso);
     if (aspetto && percorso.startsWith('/api/aspetto')) return rotteAspetto(req, env, ctx);
     const risposta = aspetto ? await rotteAspetto(req, env, ctx)
       : admin.has(percorso)

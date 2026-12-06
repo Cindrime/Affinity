@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../servizi/ritmo.dart';
+import '../servizi/dati.dart';
 import '../servizi/premi.dart';
 import '../tema.dart';
 import 'ritratto_vivo.dart';
@@ -60,20 +61,32 @@ class Cornice {
 /// Un titolo da mostrare sotto il nome.
 class Titolo {
   final String id, testo;
+  /// Prezzo di un tempo: dal 6/12/2026 i titoli non si comprano più (si meritano), resta solo
+  /// per chi li aveva già comprati e per i regali dell'admin.
   final int prezzo;
-  const Titolo(this.id, this.testo, this.prezzo);
+  /// Il merito che lo sblocca (null = solo a fine stagione o in regalo).
+  final Misura? misura;
+  final int soglia;
+  const Titolo(this.id, this.testo, this.prezzo, [this.misura, this.soglia = 0]);
+
+  /// Tuo se l'hai già (comprato prima, vinto o regalato) oppure se hai raggiunto il merito.
+  bool sbloccato(Progressi p) => p.posseduti.contains(id) || (misura != null && valoreMisura(p, misura!) >= soglia);
+  double avanzamento(Progressi p) => misura == null ? 0 : (valoreMisura(p, misura!) / soglia).clamp(0, 1).toDouble();
+  String get come => misura == null ? 'Si vince a fine stagione' : PremioStudio(id, '', testo, '', misura!, soglia).come;
+
+  /// Titoli da meritare (6/12/2026, scelta di Andrei: i titoli non si comprano).
   static const tutti = [
-    Titolo('cacciatore', 'Cacciatore di parole', 120),
-    Titolo('brillante', 'Mente brillante', 200),
-    Titolo('poeta', 'Poeta delle parole', 250),
-    Titolo('cosmico', 'Esploratore cosmico', 300),
-    Titolo('stratega', 'Stratega del lessico', 350),
-    Titolo('connessioni', 'Re delle connessioni', 450),
-    Titolo('oracolo', 'Oracolo', 600),
-    Titolo('leggenda', 'Leggenda di Allusive', 800),
+    Titolo('cacciatore', 'Cacciatore di parole', 120, Misura.risolti, 50),
+    Titolo('brillante', 'Mente brillante', 200, Misura.perfetti, 10),
+    Titolo('poeta', 'Poeta delle parole', 250, Misura.pochiIndizi, 25),
+    Titolo('cosmico', 'Esploratore cosmico', 300, Misura.livello, 15),
+    Titolo('stratega', 'Stratega del lessico', 350, Misura.grado, 5),
+    Titolo('connessioni', 'Re delle connessioni', 450, Misura.risolti, 500),
+    Titolo('oracolo', 'Oracolo', 600, Misura.perfetti, 50),
+    Titolo('leggenda', 'Leggenda di Allusive', 800, Misura.grado, 9),
   ];
 
-  /// Titoli che non si comprano: si vincono a fine stagione (classifica del mese).
+  /// Titoli che si vincono a fine stagione (classifica del mese).
   static const premi = [
     Titolo('stagione_campione', 'Campione di stagione', 0),
     Titolo('stagione_elite', 'Élite di stagione', 0),
