@@ -1,0 +1,661 @@
+[
+ {
+  "id": "enc-AFF-00031",
+  "parola": "marea",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi erano lunghi e tecnici e il quinto era una definizione con «mare», radice della parola: indizi riscritti senza la radice, quinto sull'acqua che sale e scende ogni giorno.",
+  "portata": "internazionale",
+  "motivoPortata": "Fenomeno conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "marea",
+     "maree"
+    ],
+    "indizi": [
+     "Si può prevedere con molto anticipo.",
+     "Interessa pescatori e marinai.",
+     "Si vede bene sulle coste dell'oceano.",
+     "Dipende dall'attrazione della Luna e del Sole.",
+     "Fa alzare e abbassare il livello dell'acqua ogni giorno."
+    ],
+    "spiegazioni": [
+     "Le tabelle delle maree indicano gli orari con mesi di anticipo.",
+     "I pescatori escono o rientrano in porto seguendo la marea.",
+     "Sulle coste dell'oceano la marea può spostare l'acqua di molti metri.",
+     "La Luna attira l'acqua degli oceani e crea l'alta e la bassa marea.",
+     "Con l'alta marea l'acqua sale, con la bassa marea si ritira."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "tide",
+     "tides"
+    ],
+    "indizi": [
+     "It can be predicted far in advance.",
+     "It matters to fishermen and sailors.",
+     "It is easy to see on ocean coasts.",
+     "It depends on the pull of the Moon and the Sun.",
+     "It makes the water level rise and fall every day."
+    ],
+    "spiegazioni": [
+     "Tide tables give the times months in advance.",
+     "Fishermen leave or return to port following the tide.",
+     "On ocean coasts the tide can move the water by many metres.",
+     "The Moon pulls the ocean water and creates high and low tide.",
+     "At high tide the water rises, at low tide it withdraws."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "marea",
+     "mareas"
+    ],
+    "indizi": [
+     "Se puede prever con mucha antelación.",
+     "Interesa a pescadores y marineros.",
+     "Se ve bien en las costas del océano.",
+     "Depende de la atracción de la Luna y del Sol.",
+     "Hace subir y bajar el nivel del agua cada día."
+    ],
+    "spiegazioni": [
+     "Las tablas de mareas indican los horarios con meses de antelación.",
+     "Los pescadores salen o vuelven a puerto según la marea.",
+     "En las costas del océano la marea puede mover el agua muchos metros.",
+     "La Luna atrae el agua de los océanos y crea la pleamar y la bajamar.",
+     "Con la marea alta el agua sube; con la baja, se retira."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "maré",
+     "marés"
+    ],
+    "indizi": [
+     "Dá para prever com muita antecedência.",
+     "Interessa a pescadores e marinheiros.",
+     "Vê-se bem nas costas do oceano.",
+     "Depende da atração da Lua e do Sol.",
+     "Faz o nível da água subir e descer todo dia."
+    ],
+    "spiegazioni": [
+     "As tábuas de maré indicam os horários com meses de antecedência.",
+     "Os pescadores saem ou voltam ao porto seguindo a maré.",
+     "Nas costas do oceano a maré pode mover a água por muitos metros.",
+     "A Lua atrai a água dos oceanos e cria a maré alta e a baixa.",
+     "Na maré alta a água sobe; na maré baixa, recua."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "marée",
+     "marées"
+    ],
+    "indizi": [
+     "Cela peut se prévoir longtemps à l'avance.",
+     "Cela intéresse pêcheurs et marins.",
+     "Cela se voit bien sur les côtes de l'océan.",
+     "Cela dépend de l'attraction de la Lune et du Soleil.",
+     "Cela fait monter et descendre le niveau de l'eau chaque jour."
+    ],
+    "spiegazioni": [
+     "Les tables des marées donnent les horaires des mois à l'avance.",
+     "Les pêcheurs sortent ou rentrent au port selon la marée.",
+     "Sur les côtes de l'océan, la marée peut déplacer l'eau de plusieurs mètres.",
+     "La Lune attire l'eau des océans et crée la marée haute et la marée basse.",
+     "À marée haute l'eau monte, à marée basse elle se retire."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Gezeiten",
+     "Tide",
+     "Flut",
+     "Ebbe"
+    ],
+    "indizi": [
+     "Man kann es lange im Voraus berechnen.",
+     "Es ist wichtig für Fischer und Seeleute.",
+     "Man sieht es gut an Ozeanküsten.",
+     "Es hängt von der Anziehung von Mond und Sonne ab.",
+     "Es lässt den Wasserstand jeden Tag steigen und sinken."
+    ],
+    "spiegazioni": [
+     "Gezeitentabellen nennen die Zeiten Monate im Voraus.",
+     "Fischer fahren je nach Gezeiten aus oder kehren zurück.",
+     "An Ozeanküsten können die Gezeiten das Wasser um viele Meter verschieben.",
+     "Der Mond zieht das Meerwasser an und erzeugt Ebbe und Flut.",
+     "Bei Flut steigt das Wasser, bei Ebbe zieht es sich zurück."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00036",
+  "parola": "pinguino",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano lunghi e vaghi («condizioni ambientali particolari») e il quinto era una definizione: indizi riordinati dal generale (vive vicino al mare) al particolare (bianco e nero).",
+  "portata": "internazionale",
+  "motivoPortata": "Animale conosciuto da tutti nelle sei lingue; in francese accettati manchot e pingouin.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "pinguino",
+     "pinguini"
+    ],
+    "indizi": [
+     "Vive vicino al mare.",
+     "È un uccello.",
+     "Non sa volare.",
+     "Nuota benissimo usando le ali come pinne.",
+     "Ha il piumaggio bianco e nero e cammina dondolando."
+    ],
+    "spiegazioni": [
+     "Il pinguino vive sulle coste e passa molto tempo in mare.",
+     "Il pinguino è un uccello, anche se non sembra.",
+     "Il pinguino ha ali troppo piccole e rigide per volare.",
+     "Sott'acqua il pinguino usa le ali come pinne e sfreccia veloce.",
+     "Il pinguino ha la schiena nera e la pancia bianca, come un frac."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "penguin",
+     "penguins"
+    ],
+    "indizi": [
+     "It lives near the sea.",
+     "It is a bird.",
+     "It cannot fly.",
+     "It swims very well using its wings as flippers.",
+     "It has black and white feathers and waddles."
+    ],
+    "spiegazioni": [
+     "Penguins live on coasts and spend a lot of time at sea.",
+     "A penguin is a bird, even if it does not look like one.",
+     "Penguin wings are too small and stiff to fly.",
+     "Underwater a penguin uses its wings as flippers and darts fast.",
+     "A penguin has a black back and a white belly, like a tuxedo."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "pingüino",
+     "pingüinos"
+    ],
+    "indizi": [
+     "Vive cerca del mar.",
+     "Es un ave.",
+     "No sabe volar.",
+     "Nada muy bien usando las alas como aletas.",
+     "Tiene plumaje blanco y negro y camina balanceándose."
+    ],
+    "spiegazioni": [
+     "El pingüino vive en las costas y pasa mucho tiempo en el mar.",
+     "El pingüino es un ave, aunque no lo parezca.",
+     "Las alas del pingüino son demasiado pequeñas y rígidas para volar.",
+     "Bajo el agua el pingüino usa las alas como aletas y va muy rápido.",
+     "El pingüino tiene la espalda negra y la barriga blanca, como un frac."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "pinguim",
+     "pinguins"
+    ],
+    "indizi": [
+     "Vive perto do mar.",
+     "É uma ave.",
+     "Não sabe voar.",
+     "Nada muito bem usando as asas como nadadeiras.",
+     "Tem plumagem branca e preta e anda se balançando."
+    ],
+    "spiegazioni": [
+     "O pinguim vive nas costas e passa muito tempo no mar.",
+     "O pinguim é uma ave, mesmo que não pareça.",
+     "As asas do pinguim são pequenas e rígidas demais para voar.",
+     "Debaixo d'água o pinguim usa as asas como nadadeiras e vai rápido.",
+     "O pinguim tem as costas pretas e a barriga branca, como um fraque."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "manchot",
+     "manchots",
+     "pingouin",
+     "pingouins"
+    ],
+    "indizi": [
+     "Cela vit près de la mer.",
+     "C'est un oiseau.",
+     "Cela ne sait pas voler.",
+     "Cela nage très bien en se servant des ailes comme de nageoires.",
+     "Cela a un plumage blanc et noir et marche en se dandinant."
+    ],
+    "spiegazioni": [
+     "Le manchot vit sur les côtes et passe beaucoup de temps en mer.",
+     "Le manchot est un oiseau, même s'il n'en a pas l'air.",
+     "Les ailes du manchot sont trop petites et raides pour voler.",
+     "Sous l'eau, le manchot se sert de ses ailes comme de nageoires.",
+     "Le manchot a le dos noir et le ventre blanc, comme un smoking."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Pinguin",
+     "Pinguine"
+    ],
+    "indizi": [
+     "Es lebt in der Nähe des Meeres.",
+     "Es ist ein Vogel.",
+     "Es kann nicht fliegen.",
+     "Es schwimmt sehr gut und benutzt die Flügel als Flossen.",
+     "Es hat schwarz-weißes Gefieder und watschelt."
+    ],
+    "spiegazioni": [
+     "Der Pinguin lebt an Küsten und verbringt viel Zeit im Meer.",
+     "Der Pinguin ist ein Vogel, auch wenn er nicht so aussieht.",
+     "Die Flügel des Pinguins sind zu klein und steif zum Fliegen.",
+     "Unter Wasser benutzt der Pinguin die Flügel als Flossen und ist sehr schnell.",
+     "Der Pinguin hat einen schwarzen Rücken und einen weißen Bauch, wie ein Frack."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00037",
+  "parola": "giraffa",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Africano» al secondo indizio era un luogo troppo presto (ammessi solo negli ultimi), «più alto» tradiva il genere e il quinto era una definizione: indizi riscritti, quinto sul collo.",
+  "portata": "internazionale",
+  "motivoPortata": "Animale conosciuto da tutti nelle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "giraffa",
+     "giraffe"
+    ],
+    "indizi": [
+     "Vive allo stato selvatico.",
+     "Vive nella savana.",
+     "Mangia le foglie più alte degli alberi.",
+     "Ha zampe lunghissime e un mantello a macchie.",
+     "Ha il collo più lungo di tutti i mammiferi."
+    ],
+    "spiegazioni": [
+     "La giraffa vive libera in natura e negli zoo.",
+     "La giraffa vive nelle savane dell'Africa.",
+     "Con la sua altezza la giraffa arriva alle foglie che gli altri non raggiungono.",
+     "Il mantello della giraffa ha macchie marroni diverse in ogni esemplare.",
+     "Il collo della giraffa può superare i due metri di lunghezza."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "giraffe",
+     "giraffes"
+    ],
+    "indizi": [
+     "It lives in the wild.",
+     "It lives in the savannah.",
+     "It eats the highest leaves of trees.",
+     "It has very long legs and a spotted coat.",
+     "It has the longest neck of all mammals."
+    ],
+    "spiegazioni": [
+     "Giraffes live free in nature and in zoos.",
+     "Giraffes live in the savannahs of Africa.",
+     "Thanks to its height a giraffe reaches leaves others cannot.",
+     "A giraffe's coat has brown patches that differ in each animal.",
+     "A giraffe's neck can be over two metres long."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "jirafa",
+     "jirafas"
+    ],
+    "indizi": [
+     "Vive en estado salvaje.",
+     "Vive en la sabana.",
+     "Come las hojas más altas de los árboles.",
+     "Tiene patas larguísimas y un pelaje con manchas.",
+     "Tiene el cuello más largo de todos los mamíferos."
+    ],
+    "spiegazioni": [
+     "La jirafa vive libre en la naturaleza y en los zoos.",
+     "La jirafa vive en las sabanas de África.",
+     "Gracias a su altura la jirafa llega a hojas que otros no alcanzan.",
+     "El pelaje de la jirafa tiene manchas marrones distintas en cada ejemplar.",
+     "El cuello de la jirafa puede superar los dos metros."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "girafa",
+     "girafas"
+    ],
+    "indizi": [
+     "Vive em estado selvagem.",
+     "Vive na savana.",
+     "Come as folhas mais altas das árvores.",
+     "Tem patas compridíssimas e uma pelagem com manchas.",
+     "Tem o pescoço mais longo de todos os mamíferos."
+    ],
+    "spiegazioni": [
+     "A girafa vive livre na natureza e nos zoológicos.",
+     "A girafa vive nas savanas da África.",
+     "Com sua altura a girafa alcança folhas que outros não alcançam.",
+     "A pelagem da girafa tem manchas marrons diferentes em cada animal.",
+     "O pescoço da girafa pode passar de dois metros."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "girafe",
+     "girafes"
+    ],
+    "indizi": [
+     "Cela vit à l'état sauvage.",
+     "Cela vit dans la savane.",
+     "Cela mange les feuilles les plus hautes des arbres.",
+     "Cela a des pattes très longues et un pelage tacheté.",
+     "Cela a le cou le plus long de tous les mammifères."
+    ],
+    "spiegazioni": [
+     "La girafe vit en liberté dans la nature et dans les zoos.",
+     "La girafe vit dans les savanes d'Afrique.",
+     "Grâce à sa taille, la girafe atteint des feuilles inaccessibles aux autres.",
+     "Le pelage de la girafe a des taches brunes différentes chez chaque animal.",
+     "Le cou de la girafe peut dépasser deux mètres."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Giraffe",
+     "Giraffen"
+    ],
+    "indizi": [
+     "Es lebt in freier Wildbahn.",
+     "Es lebt in der Savanne.",
+     "Es frisst die höchsten Blätter der Bäume.",
+     "Es hat sehr lange Beine und ein geflecktes Fell.",
+     "Es hat den längsten Hals aller Säugetiere."
+    ],
+    "spiegazioni": [
+     "Die Giraffe lebt frei in der Natur und in Zoos.",
+     "Die Giraffe lebt in den Savannen Afrikas.",
+     "Dank ihrer Größe erreicht die Giraffe Blätter, an die andere nicht kommen.",
+     "Das Fell der Giraffe hat braune Flecken, die bei jedem Tier anders sind.",
+     "Der Hals der Giraffe kann über zwei Meter lang sein."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00038",
+  "parola": "pipistrello",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano lunghi e tecnici e il quinto era una definizione con «ali membranose»: indizi riordinati dal generale (esce di notte) al particolare (unico mammifero che vola).",
+  "portata": "internazionale",
+  "motivoPortata": "Animale conosciuto da tutti nelle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "pipistrello",
+     "pipistrelli"
+    ],
+    "indizi": [
+     "Esce soprattutto di notte.",
+     "Mangia insetti.",
+     "Si orienta al buio con gli ultrasuoni.",
+     "Dorme appeso a testa in giù.",
+     "Tra i mammiferi, nessun altro sa volare davvero."
+    ],
+    "spiegazioni": [
+     "Il pipistrello di giorno riposa e di notte va a caccia.",
+     "Un pipistrello può mangiare migliaia di zanzare in una notte.",
+     "Il pipistrello emette suoni acutissimi e ascolta l'eco per orientarsi.",
+     "Il pipistrello dorme appeso ai soffitti delle grotte, a testa in giù.",
+     "Il pipistrello è l'unico mammifero con ali vere, fatte di pelle sottile."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "bat",
+     "bats"
+    ],
+    "indizi": [
+     "It comes out mostly at night.",
+     "It eats insects.",
+     "It finds its way in the dark with ultrasound.",
+     "It sleeps hanging upside down.",
+     "Among mammals, no other can truly fly."
+    ],
+    "spiegazioni": [
+     "Bats rest by day and hunt at night.",
+     "A bat can eat thousands of mosquitoes in one night.",
+     "Bats make very high sounds and listen to the echo to find their way.",
+     "Bats sleep hanging from cave ceilings, upside down.",
+     "The bat is the only mammal with true wings, made of thin skin."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "murciélago",
+     "murciélagos"
+    ],
+    "indizi": [
+     "Sale sobre todo de noche.",
+     "Come insectos.",
+     "Se orienta en la oscuridad con ultrasonidos.",
+     "Duerme colgado boca abajo.",
+     "Entre los mamíferos, ningún otro sabe volar de verdad."
+    ],
+    "spiegazioni": [
+     "El murciélago descansa de día y caza de noche.",
+     "Un murciélago puede comer miles de mosquitos en una noche.",
+     "El murciélago emite sonidos agudísimos y escucha el eco para orientarse.",
+     "El murciélago duerme colgado del techo de las cuevas, boca abajo.",
+     "El murciélago es el único mamífero con alas de verdad, de piel fina."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "morcego",
+     "morcegos"
+    ],
+    "indizi": [
+     "Sai sobretudo à noite.",
+     "Come insetos.",
+     "Orienta-se no escuro com ultrassom.",
+     "Dorme pendurado de cabeça para baixo.",
+     "Entre os mamíferos, nenhum outro sabe voar de verdade."
+    ],
+    "spiegazioni": [
+     "O morcego descansa de dia e caça à noite.",
+     "Um morcego pode comer milhares de mosquitos numa noite.",
+     "O morcego emite sons agudíssimos e ouve o eco para se orientar.",
+     "O morcego dorme pendurado no teto das cavernas, de cabeça para baixo.",
+     "O morcego é o único mamífero com asas de verdade, feitas de pele fina."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "chauve-souris",
+     "chauves-souris"
+    ],
+    "indizi": [
+     "Cela sort surtout la nuit.",
+     "Cela mange des insectes.",
+     "Cela s'oriente dans le noir grâce aux ultrasons.",
+     "Pour dormir, cela se pend la tête en bas.",
+     "Parmi les mammifères, aucun autre ne sait vraiment voler."
+    ],
+    "spiegazioni": [
+     "La chauve-souris se repose le jour et chasse la nuit.",
+     "Une chauve-souris peut manger des milliers de moustiques en une nuit.",
+     "La chauve-souris émet des sons très aigus et écoute l'écho pour s'orienter.",
+     "La chauve-souris dort accrochée au plafond des grottes, la tête en bas.",
+     "La chauve-souris est le seul mammifère aux vraies ailes, faites de peau fine."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Fledermaus",
+     "Fledermäuse"
+    ],
+    "indizi": [
+     "Es kommt vor allem nachts heraus.",
+     "Es frisst Insekten.",
+     "Es orientiert sich im Dunkeln mit Ultraschall.",
+     "Es schläft kopfüber hängend.",
+     "Unter den Säugetieren kann kein anderes wirklich fliegen."
+    ],
+    "spiegazioni": [
+     "Die Fledermaus ruht tagsüber und jagt nachts.",
+     "Eine Fledermaus kann in einer Nacht Tausende Mücken fressen.",
+     "Die Fledermaus stößt sehr hohe Töne aus und hört auf das Echo.",
+     "Die Fledermaus schläft kopfüber an der Decke von Höhlen.",
+     "Die Fledermaus ist das einzige Säugetier mit echten Flügeln aus dünner Haut."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00039",
+  "parola": "camaleonte",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano lunghi e vaghi e il quinto era una definizione che ripeteva occhi e colore: indizi riordinati dal generale (vive sugli alberi) al particolare (cambia colore).",
+  "portata": "internazionale",
+  "motivoPortata": "Animale conosciuto da tutti nelle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "camaleonte",
+     "camaleonti"
+    ],
+    "indizi": [
+     "Vive sugli alberi.",
+     "È un rettile.",
+     "Muove gli occhi in direzioni diverse.",
+     "Cattura gli insetti con una lingua lunghissima.",
+     "Cambia il colore della pelle."
+    ],
+    "spiegazioni": [
+     "Il camaleonte vive sui rami, a cui si aggrappa con zampe e coda.",
+     "Il camaleonte è un rettile, parente di lucertole e iguane.",
+     "Ogni occhio del camaleonte si muove da solo, così vede in due direzioni.",
+     "La lingua del camaleonte può essere lunga quanto il suo corpo.",
+     "Il camaleonte cambia colore per comunicare, per la temperatura o per l'umore."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "chameleon",
+     "chameleons"
+    ],
+    "indizi": [
+     "It lives in trees.",
+     "It is a reptile.",
+     "It moves its eyes in different directions.",
+     "It catches insects with a very long tongue.",
+     "It changes the colour of its skin."
+    ],
+    "spiegazioni": [
+     "The chameleon lives on branches, gripping them with feet and tail.",
+     "The chameleon is a reptile, related to lizards and iguanas.",
+     "Each chameleon eye moves on its own, so it sees in two directions.",
+     "A chameleon's tongue can be as long as its body.",
+     "Chameleons change colour to communicate, for temperature or mood."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "camaleón",
+     "camaleones"
+    ],
+    "indizi": [
+     "Vive en los árboles.",
+     "Es un reptil.",
+     "Mueve los ojos en direcciones distintas.",
+     "Atrapa insectos con una lengua larguísima.",
+     "Cambia el color de la piel."
+    ],
+    "spiegazioni": [
+     "El camaleón vive en las ramas, a las que se agarra con patas y cola.",
+     "El camaleón es un reptil, pariente de lagartijas e iguanas.",
+     "Cada ojo del camaleón se mueve solo, así ve en dos direcciones.",
+     "La lengua del camaleón puede ser tan larga como su cuerpo.",
+     "El camaleón cambia de color para comunicarse, por la temperatura o el humor."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "camaleão",
+     "camaleões"
+    ],
+    "indizi": [
+     "Vive nas árvores.",
+     "É um réptil.",
+     "Move os olhos em direções diferentes.",
+     "Pega insetos com uma língua compridíssima.",
+     "Muda a cor da pele."
+    ],
+    "spiegazioni": [
+     "O camaleão vive nos galhos, onde se agarra com patas e cauda.",
+     "O camaleão é um réptil, parente de lagartixas e iguanas.",
+     "Cada olho do camaleão se move sozinho, por isso vê em duas direções.",
+     "A língua do camaleão pode ser tão longa quanto o corpo.",
+     "O camaleão muda de cor para se comunicar, pela temperatura ou pelo humor."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "caméléon",
+     "caméléons"
+    ],
+    "indizi": [
+     "Cela vit dans les arbres.",
+     "C'est un reptile.",
+     "Cela bouge les yeux dans des directions différentes.",
+     "Cela attrape les insectes avec une langue très longue.",
+     "Cela change la couleur de sa peau."
+    ],
+    "spiegazioni": [
+     "Le caméléon vit sur les branches, qu'il agrippe avec pattes et queue.",
+     "Le caméléon est un reptile, cousin des lézards et des iguanes.",
+     "Chaque œil du caméléon bouge seul, il voit donc dans deux directions.",
+     "La langue du caméléon peut être aussi longue que son corps.",
+     "Le caméléon change de couleur pour communiquer, selon la température ou l'humeur."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Chamäleon",
+     "Chamäleons"
+    ],
+    "indizi": [
+     "Es lebt auf Bäumen.",
+     "Es ist ein Reptil.",
+     "Es bewegt die Augen in verschiedene Richtungen.",
+     "Es fängt Insekten mit einer sehr langen Zunge.",
+     "Es ändert die Farbe seiner Haut."
+    ],
+    "spiegazioni": [
+     "Das Chamäleon lebt auf Ästen und hält sich mit Füßen und Schwanz fest.",
+     "Das Chamäleon ist ein Reptil, verwandt mit Eidechsen und Leguanen.",
+     "Jedes Auge des Chamäleons bewegt sich allein, so sieht es in zwei Richtungen.",
+     "Die Zunge des Chamäleons kann so lang sein wie sein Körper.",
+     "Das Chamäleon wechselt die Farbe zur Verständigung, je nach Temperatur oder Stimmung."
+    ]
+   }
+  }
+ }
+]
