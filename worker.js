@@ -1165,6 +1165,22 @@ export class Raccolta extends DurableObject {
       if (id) { const v = await st.get("q:" + String(+id.replace("aehtra-", "")).padStart(9, "0")); if (v) { const { segnalati, storia, ...pulito } = v; enigma = { ...pulito, daily: true }; } }
       return Response.json({ giorno: g, enigma });
     }
+    if (pth === "/api/daily/archivio") {
+      // F3 (6/12/2026): i Daily degli ultimi 30 giorni (oggi escluso), per recuperare un giorno saltato.
+      // Solo i giorni già passati: il Daily di domani e la coda restano nascosti.
+      const st = this.ctx.storage, oggi = new Date(oggiRoma() + "T12:00:00Z"), giorni = [];
+      for (let i = 1; i <= 30; i++) giorni.push(new Date(oggi.getTime() - i * 86400000).toISOString().slice(0, 10));
+      const ids = await st.get(giorni.map((g) => "dy:" + g)), chiavi = {};
+      for (const g of giorni) { const id = ids.get("dy:" + g); if (id) chiavi[g] = "q:" + String(+String(id).replace("aehtra-", "")).padStart(9, "0"); }
+      const enigmi = Object.keys(chiavi).length ? await st.get(Object.values(chiavi)) : new Map(), out = [];
+      for (const g of giorni) {
+        const v = chiavi[g] && enigmi.get(chiavi[g]);
+        if (!v) continue;
+        const { segnalati, storia, ...pulito } = v;
+        out.push({ giorno: g, enigma: { ...pulito, daily: true } });
+      }
+      return Response.json({ oggi: oggiRoma(), giorni: out });
+    }
     if (pth === "/api/daily/esito" && req.method === "POST") {
       // idea 80: anti-trucchi. Il giorno lo decide il server, un solo risultato a testa, controlli sui numeri impossibili
       const st = this.ctx.storage, g = oggiRoma(); let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
@@ -5329,7 +5345,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (u.searchParams.get("ricalcola") === "1" && u.searchParams.get("k") === TOKEN) q.set("ricalcola", "1");
       return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/difficolta?" + q));
     }
-    if (u.pathname === "/api/daily" || u.pathname === "/api/catalogo-modifiche" || u.pathname === "/api/enigma-settimana") {
+    if (u.pathname === "/api/daily" || u.pathname === "/api/daily/archivio" || u.pathname === "/api/catalogo-modifiche" || u.pathname === "/api/enigma-settimana") {
       return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x" + u.pathname));
     }
     if (u.pathname === "/api/daily/esito" && req.method === "POST") {

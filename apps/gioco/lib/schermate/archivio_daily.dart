@@ -1,0 +1,133 @@
+import 'package:flutter/material.dart';
+import 'package:motore_gioco/motore_gioco.dart';
+import '../servizi/dati.dart';
+import '../tema.dart';
+import 'partita.dart';
+
+/// Archivio dei Daily (proposta F3, 6/12/2026): i Daily degli ultimi 30 giorni.
+/// Un giorno saltato si può recuperare: conta per la serie (così non si spezza per sbaglio),
+/// ma senza i premi del Daily (niente bonus di 40 monete, niente classifica del giorno).
+class SchermataArchivioDaily extends StatefulWidget {
+  final Gioco gioco;
+  const SchermataArchivioDaily({super.key, required this.gioco});
+  @override
+  State<SchermataArchivioDaily> createState() => _SchermataArchivioDailyState();
+}
+
+class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
+  Gioco get g => widget.gioco;
+  List<(String, Enigma)>? _giorni;
+  bool _inCorso = false;
+
+  static const _mesi = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+  static const _settimana = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'];
+
+  @override
+  void initState() {
+    super.initState();
+    _carica();
+  }
+
+  Future<void> _carica() async {
+    final x = await g.archivioDaily();
+    if (mounted) setState(() => _giorni = x);
+  }
+
+  String _data(String giorno, {bool lunga = false}) {
+    final d = DateTime.parse(giorno);
+    final breve = '${d.day} ${_mesi[d.month - 1]}';
+    return lunga ? '${_settimana[d.weekday - 1]} $breve' : breve;
+  }
+
+  Future<void> _gioca(String giorno, Enigma e) async {
+    if (_inCorso) return;
+    _inCorso = true;
+    Partita? finita;
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => SchermataPartita(
+        gioco: g, enigma: e, modo: Modo.classic,
+        titolo: 'DAILY · ${_data(giorno).toUpperCase()}',
+        onFine: (p) => finita = p,
+      ),
+    ));
+    _inCorso = false;
+    if (finita == null) {
+      if (mounted) setState(() {});
+      return;
+    }
+    final serie = await g.progressi.recuperaDaily(giorno, g.oggiDaily);
+    if (!mounted) return;
+    setState(() {});
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(serie > 0
+        ? 'Daily del ${_data(giorno)} recuperato. Serie: $serie ${serie == 1 ? 'giorno' : 'giorni'}.'
+        : 'Daily del ${_data(giorno)} giocato.')));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final giorni = _giorni;
+    final pr = g.progressi;
+    final mancanti = giorni == null ? 0 : giorni.where((x) => !pr.dailyGiocato(x.$1)).length;
+    return Scaffold(
+      backgroundColor: kInchiostro,
+      body: Cosmo(scena: 'atlante', child: SafeArea(child: Column(children: [
+        TestataScena(arte: 'atlante', child: Row(children: [
+          IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
+          Expanded(child: Text('Archivio Daily', style: serif(23, color: kOroTitolo))),
+        ])),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 10, 18, 6),
+          child: Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Serie attuale: ${pr.serieDaily} ${pr.serieDaily == 1 ? 'giorno' : 'giorni'}', style: serif(17, color: kOroChiaro)),
+            const SizedBox(height: 4),
+            Text(
+              giorni == null
+                  ? 'Carico gli ultimi 30 giorni…'
+                  : mancanti == 0
+                      ? 'Hai giocato tutti i Daily degli ultimi 30 giorni.'
+                      : 'Hai saltato $mancanti Daily: recuperali per tenere viva la serie. '
+                          'Valgono per la serie, ma senza bonus del Daily e senza classifica.',
+              style: const TextStyle(color: kSmorto, fontSize: 12.5),
+            ),
+          ])),
+        ),
+        Expanded(child: giorni == null
+            ? const Center(child: CircularProgressIndicator(color: kOroChiaro))
+            : ListView.separated(
+                padding: const EdgeInsets.fromLTRB(18, 6, 18, 24),
+                itemCount: giorni.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 8),
+                itemBuilder: (_, i) {
+                  final (giorno, e) = giorni[i];
+                  final fatto = pr.dailyGiocato(giorno);
+                  return Material(
+                    color: const Color(0xCC15122C),
+                    borderRadius: BorderRadius.circular(14),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: fatto ? null : () => _gioca(giorno, e),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: fatto ? const Color(0x667169A3) : kBordoOro),
+                        ),
+                        child: Row(children: [
+                          Icon(fatto ? Icons.check_circle : Icons.history_rounded,
+                              color: fatto ? const Color(0xFF8EE6B0) : kOroChiaro, size: 24),
+                          const SizedBox(width: 12),
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(_data(giorno, lunga: true), style: TextStyle(color: fatto ? kSmorto : kTesto, fontSize: 15, fontWeight: FontWeight.w700)),
+                            Text(fatto ? 'Giocato' : 'Da recuperare', style: const TextStyle(color: kSmorto, fontSize: 12)),
+                          ])),
+                          if (!fatto) const Icon(Icons.play_circle_fill_rounded, color: kOroChiaro, size: 26),
+                        ]),
+                      ),
+                    ),
+                  );
+                },
+              )),
+      ]))),
+    );
+  }
+}
