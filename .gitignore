@@ -22,3 +22,6 @@ apps/gioco/test/foto/
 
 # Risorse condivise ricostruite da Wrangler.
 /gioco/assets/assets/
+
+# il plugin iOS del calore (Risparmio energetico / telefono caldo) va tenuto
+!packages/calore_telefono/ios/
