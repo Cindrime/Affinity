@@ -13,6 +13,7 @@ import 'account.dart';
 import 'acquisti.dart';
 import 'acquisti_plus.dart';
 import 'aehtra_gioco.dart';
+import 'disponibilita_aethra.dart';
 import 'categorie.dart';
 import 'missioni.dart';
 import 'pubblicita.dart';
@@ -562,6 +563,21 @@ class Gioco {
     try {
       final r = await server.get('/api/affinita/disponibilita', attesa: const Duration(seconds: 5));
       if (r.statusCode == 200) affinitaPrivataAttiva = (jsonDecode(r.body) as Map)['privata'] == true;
+    } catch (_) {}
+  }
+
+  /// Chat con Surrexi e «Monete e Plus»: come li ha impostati l'admin (vedi disponibilita_aethra.dart).
+  /// Prima vale l'ultima scelta salvata sul telefono, poi arriva quella del server.
+  Future<void> aggiornaServiziSurrexi() async {
+    const chiave = 'surrexi-servizi';
+    final salvati = ServiziSurrexi.leggi(prefs.getString(chiave));
+    if (salvati != null && serviziSurrexi.value == ServiziSurrexi.spenti) serviziSurrexi.value = salvati;
+    try {
+      final r = await server.get('/api/surrexi-giocatori', attesa: const Duration(seconds: 6));
+      if (r.statusCode != 200) return;
+      final nuovi = ServiziSurrexi.da(jsonDecode(utf8.decode(r.bodyBytes)) as Map);
+      serviziSurrexi.value = nuovi;
+      await prefs.setString(chiave, jsonEncode(nuovi.json));
     } catch (_) {}
   }
 

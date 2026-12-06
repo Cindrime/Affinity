@@ -10,6 +10,11 @@ const attiva = async (a, admin) => {
   assert.equal(r.status, 200, JSON.stringify(r.j)); assert.equal(r.j.scritture, true);
 };
 const saldo = async (a, g) => (await a.chiama("/api/acc/economia", { token: g.token })).j;
+// Surrexi per i giocatori: di base è spenta («in viaggio»); l'admin la accende a monete o a soldi veri
+const apriSurrexi = async (a, admin, corpo = { chat: "monete" }) => {
+  const r = await a.chiama("/api/gestione/surrexi-giocatori", { token: admin.token, corpo });
+  assert.equal(r.status, 200, JSON.stringify(r.j)); return r.j;
+};
 const eventiAddestramento = async (a) => [...a.R.ctx.storage.mem.keys()].filter((k) => /^(e:|l:)/.test(k) || k === "qErrori" || k === "qEliminati").length;
 
 // ---------------- MIGRAZIONE ----------------
@@ -648,6 +653,7 @@ test("Surrexi dal gioco: pass di stagione, messaggi, tempo, regali admin, messag
   const a = crea();
   const admin = await a.giocatore("admin1", { admin: true });
   const g = await a.giocatore("ines", { monete: 9000 });
+  await apriSurrexi(a, admin);
   const stato = async () => (await a.chiama("/api/acc/aethra-stato", { token: g.token })).j;
   const compra = (offerta, chiave) => a.chiama("/api/acc/aethra-acquista", { token: g.token, corpo: { offerta, chiave: chiave || "acq-" + Math.random().toString(36).slice(2) } });
   const usa = (chiave) => usoAethraInterno(a, g.token, "consuma", chiave);
@@ -759,6 +765,7 @@ test("AFFINITY Plus comprende Surrexi finché Apple conferma l’abbonamento", a
   const a = crea({ APPLE_IAP_KEY_ID: "KEY123", APPLE_IAP_ISSUER_ID: "iss", APPLE_IAP_PRIVATE_KEY: pem, APPLE_BUNDLE_ID: app, APPLE_FETCH });
   const admin = await a.giocatore("plusadmin", { admin: true });
   const g = await a.giocatore("plusutente", { monete: 300 }), altro = await a.giocatore("plusaltro");
+  await apriSurrexi(a, admin);
   const st = a.U.ctx.storage, ora = a.orologio.ora;
   const giorno = 86400000;
   for (const [id, durata] of [[originale, 1], [rinnovo, 2]]) {
@@ -985,6 +992,7 @@ test("Surrexi fuori servizio: l'admin la spegne con un tasto, nessun messaggio c
   const a = crea();
   const admin = await a.giocatore("admin1", { admin: true });
   const g = await a.giocatore("lia");
+  await apriSurrexi(a, admin);
   const sv = (corpo, t = admin) => a.chiama("/api/gestione/aethra-servizio", { token: t.token, corpo });
   assert.equal((await sv({ fuori: true }, g)).status, 403);
   assert.equal((await sv({ fuori: true, messaggio: "Torniamo alle 22" })).status, 200);
@@ -1029,6 +1037,7 @@ test("Surrexi come servizio: il gioco chiama solo la sua API con la chiave, senz
   const a = crea({ AETHRA_API_URL: "https://aethra.prova", AETHRA_API_KEY: "chiave-servizio" });
   const admin = await a.giocatore("admin1", { admin: true });
   const g = await a.giocatore("nina");
+  await apriSurrexi(a, admin);
   await a.chiama("/api/gestione/aethra-regala", { token: admin.token, corpo: { nick: "nina", pass: true, crediti: 5 } });
   const stato = async () => (await a.chiama("/api/acc/aethra-stato", { token: g.token })).j;
   const parla = (n) => a.chiama("/api/aethra-gioco/parla", { token: g.token, corpo: { chiave: "msg-api-" + n + "000", messaggi: [{ role: "user", content: "ciao" }] } });
@@ -1651,4 +1660,62 @@ test("lega a divisioni: a fine settimana i primi 5 salgono e gli ultimi 5 scendo
   assert.equal(((await ut.get("r:q4")) || []).length, 0);
   // fuori orario non si può mandare un esito
   if (!s.j.attivo) assert.equal((await a.chiama("/api/acc/serale-esito", { token: io.token, corpo: { sera: s.j.sera, indice: 0 } })).status >= 400, true);
+});
+
+test("Surrexi per i giocatori: l'admin sceglie spenta, monete o soldi veri per la chat e per «Monete e Plus»", async () => {
+  const a = crea();
+  const admin = await a.giocatore("admin1", { admin: true });
+  const g = await a.giocatore("teo", { monete: 9000 });
+  await attiva(a, admin);
+  const pub = async () => (await a.chiama("/api/surrexi-giocatori")).j;
+  const parla = (n) => a.chiama("/api/aethra-gioco/parla", { token: g.token, corpo: { chiave: "msg-modo-" + n + "000", messaggi: [{ role: "user", content: "ciao" }] } });
+  const compra = (offerta) => a.chiama("/api/acc/aethra-acquista", { token: g.token, corpo: { offerta, chiave: "acq-" + Math.random().toString(36).slice(2) } });
+  const plus = () => a.chiama("/api/acc/plus-acquista", { token: g.token, corpo: { chiave: "plus-" + Math.random().toString(36).slice(2) } });
+  // di base: spenta, come le build di oggi
+  let p = await pub();
+  assert.equal(p.chat, "spenta"); assert.equal(p.plus, "spenta"); assert.equal(p.soldiPronti, false); assert.match(p.messaggio, /stella più lontana/);
+  let r = await parla(1);
+  assert.equal(r.status, 503); assert.equal(r.j.viaggio, true); assert.match(r.j.errore, /stella più lontana/);
+  assert.equal((await compra("pass")).status, 503);
+  assert.equal((await plus()).status, 503);
+  // solo l'admin cambia; «soldi» rifiutato finché l'App Store non è pronto
+  assert.equal((await a.chiama("/api/gestione/surrexi-giocatori", { token: g.token, corpo: { chat: "monete" } })).status, 403);
+  assert.equal((await a.chiama("/api/gestione/surrexi-giocatori", { token: admin.token, corpo: { chat: "boh" } })).status, 400);
+  assert.equal((await a.chiama("/api/gestione/surrexi-giocatori", { token: admin.token, corpo: { chat: "soldi" } })).status, 409);
+  // chat a monete: si compra il pass con le monete e si parla (Mira spenta: risposta pronta, messaggio restituito)
+  await apriSurrexi(a, admin, { chat: "monete" });
+  assert.equal((await pub()).chat, "monete");
+  assert.equal((await compra("pass")).status, 200);
+  r = await parla(2);
+  assert.equal(r.status, 200); assert.equal(r.j.restituito, true);
+  const st = (await a.chiama("/api/acc/aethra-stato", { token: g.token })).j;
+  assert.equal(st.modi.chat, "monete"); assert.equal(st.prodottiApple.pass, "aethra_pass");
+  // Plus a monete: 30 giorni, Surrexi inclusa
+  assert.equal((await plus()).status, 503, "Plus ancora spento");
+  await apriSurrexi(a, admin, { plus: "monete" });
+  const prima = (await saldo(a, g)).saldo.monete;
+  r = await plus();
+  assert.equal(r.status, 200, JSON.stringify(r.j));
+  assert.equal((await saldo(a, g)).saldo.monete, prima - C.PLUS_MONETE.monete);
+  const sp = (await a.chiama("/api/acc/aethra-stato", { token: g.token })).j;
+  assert.equal(sp.inclusoInPlus, true); assert.equal(sp.plusConMonete, true); assert.equal(sp.tettoGiorno, 50);
+  const { statoPlus } = await import("../eco/pagamenti.js");
+  assert.ok(await statoPlus(a.U.ctx.storage, g.id, a.orologio.ora + 29 * 86400000), "vale ancora dopo 29 giorni");
+  assert.equal(await statoPlus(a.U.ctx.storage, g.id, a.orologio.ora + 31 * 86400000), null, "scade dopo 30 giorni");
+  // spenta di nuovo: in viaggio, anche per chi ha pagato (non consuma nulla)
+  await apriSurrexi(a, admin, { chat: "spenta" });
+  assert.equal((await parla(3)).j.viaggio, true);
+});
+
+test("Surrexi a soldi veri: si sceglie solo con l'App Store pronto, e le monete non comprano più i messaggi", async () => {
+  const a = crea({ APPLE_IAP_KEY_ID: "K", APPLE_IAP_ISSUER_ID: "i", APPLE_IAP_PRIVATE_KEY: "x", APPLE_BUNDLE_ID: "com.affinityla.affinity" });
+  const admin = await a.giocatore("admin1", { admin: true });
+  const g = await a.giocatore("ugo", { monete: 9000 });
+  await attiva(a, admin);
+  assert.equal((await a.chiama("/api/gestione/surrexi-giocatori", { token: admin.token, corpo: { chat: "soldi" } })).status, 409, "pagamenti ancora spenti");
+  await a.chiama("/api/gestione/pagamenti", { token: admin.token, corpo: { attivi: true, conferma: "ATTIVA PAGAMENTI" } });
+  const p = await apriSurrexi(a, admin, { chat: "soldi", plus: "soldi" });
+  assert.equal(p.soldiPronti, true); assert.equal(p.chat, "soldi"); assert.equal(p.plus, "soldi");
+  assert.equal((await a.chiama("/api/acc/aethra-acquista", { token: g.token, corpo: { offerta: "pass", chiave: "acq-soldi-0001" } })).status, 409);
+  assert.equal((await a.chiama("/api/acc/plus-acquista", { token: g.token, corpo: { chiave: "plus-soldi-0001" } })).status, 409);
 });
