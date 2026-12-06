@@ -1,0 +1,673 @@
+[
+ {
+  "id": "enc-N084",
+  "parola": "altalena",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Diffusa», «utilizzata» e «sospesa» tradivano il genere femminile e il quinto indizio era una definizione: indizi resi neutri, dal generale (al parco) al particolare (seduta appesa che va avanti e indietro).",
+  "portata": "internazionale",
+  "motivoPortata": "Gioco presente nei parchi di tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "altalena",
+     "altalene"
+    ],
+    "indizi": [
+     "Si trova all'aperto.",
+     "Piace ai bambini.",
+     "Si muove come un pendolo.",
+     "Ha corde o catene appese a una struttura.",
+     "Ci si siede e si va avanti e indietro, sempre più in alto."
+    ],
+    "spiegazioni": [
+     "L'altalena si trova nei parchi giochi e nei giardini.",
+     "L'altalena è tra i giochi preferiti dei bambini.",
+     "L'altalena oscilla avanti e indietro come un pendolo.",
+     "L'altalena è appesa con corde o catene a una trave.",
+     "Sull'altalena ci si siede e ci si dà la spinta con le gambe."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "swing",
+     "swings"
+    ],
+    "indizi": [
+     "It is found outdoors.",
+     "Children like it.",
+     "It moves like a pendulum.",
+     "It has ropes or chains hung from a frame.",
+     "You sit on it and go back and forth, higher and higher."
+    ],
+    "spiegazioni": [
+     "A swing is found in playgrounds and gardens.",
+     "The swing is one of children's favourite games.",
+     "A swing moves back and forth like a pendulum.",
+     "A swing hangs from a beam on ropes or chains.",
+     "On a swing you sit and push yourself with your legs."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "columpio",
+     "columpios"
+    ],
+    "indizi": [
+     "Está al aire libre.",
+     "Gusta a los niños.",
+     "Se mueve como un péndulo.",
+     "Tiene cuerdas o cadenas colgadas de una estructura.",
+     "Te sientas y vas adelante y atrás, cada vez más alto."
+    ],
+    "spiegazioni": [
+     "El columpio está en los parques infantiles y jardines.",
+     "El columpio es uno de los juegos favoritos de los niños.",
+     "El columpio se mueve adelante y atrás como un péndulo.",
+     "El columpio cuelga de una barra con cuerdas o cadenas.",
+     "En el columpio te sientas y te impulsas con las piernas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "balanço",
+     "balanços"
+    ],
+    "indizi": [
+     "Fica ao ar livre.",
+     "As crianças gostam.",
+     "Move-se como um pêndulo.",
+     "Tem cordas ou correntes penduradas numa estrutura.",
+     "Você senta e vai para a frente e para trás, cada vez mais alto."
+    ],
+    "spiegazioni": [
+     "O balanço fica em parquinhos e quintais.",
+     "O balanço é uma das brincadeiras preferidas das crianças.",
+     "O balanço vai para a frente e para trás como um pêndulo.",
+     "O balanço fica pendurado numa barra com cordas ou correntes.",
+     "No balanço você senta e toma impulso com as pernas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "balançoire",
+     "balançoires",
+     "escarpolette"
+    ],
+    "indizi": [
+     "Cela se trouve en plein air.",
+     "Les enfants aiment cela.",
+     "Cela bouge comme un pendule.",
+     "Cela a des cordes ou des chaînes pendues à une structure.",
+     "On s'y assoit et on va d'avant en arrière, toujours plus haut."
+    ],
+    "spiegazioni": [
+     "La balançoire se trouve dans les aires de jeux et les jardins.",
+     "La balançoire est l'un des jeux préférés des enfants.",
+     "La balançoire va d'avant en arrière comme un pendule.",
+     "La balançoire est suspendue à une poutre par des cordes ou des chaînes.",
+     "Sur la balançoire on s'assoit et on prend de l'élan avec les jambes."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schaukel",
+     "Schaukeln"
+    ],
+    "indizi": [
+     "Es ist draußen.",
+     "Kinder mögen es.",
+     "Es bewegt sich wie ein Pendel.",
+     "Es hängt an Seilen oder Ketten an einem Gestell.",
+     "Man sitzt darauf und schwingt vor und zurück, immer höher."
+    ],
+    "spiegazioni": [
+     "Die Schaukel steht auf Spielplätzen und in Gärten.",
+     "Die Schaukel gehört zu den liebsten Spielen der Kinder.",
+     "Die Schaukel schwingt vor und zurück wie ein Pendel.",
+     "Die Schaukel hängt mit Seilen oder Ketten an einem Balken.",
+     "Auf der Schaukel sitzt man und holt mit den Beinen Schwung."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N085",
+  "parola": "ancora",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Collegata» tradiva il genere femminile e il quinto indizio era una definizione: indizi resi neutri. Nota: in italiano «ancora» è anche un avverbio, ma gli indizi parlano chiaramente di mare.",
+  "portata": "internazionale",
+  "motivoPortata": "Attrezzo marinaro conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "ancora",
+     "ancore"
+    ],
+    "indizi": [
+     "È molto pesante.",
+     "Ha a che fare con il mare.",
+     "Si attacca a una catena o a una cima.",
+     "Si cala in acqua quando ci si vuole fermare.",
+     "Si aggrappa al fondale e tiene ferma la barca."
+    ],
+    "spiegazioni": [
+     "L'ancora deve essere pesante per fare il suo lavoro.",
+     "L'ancora fa parte dell'attrezzatura di barche e navi.",
+     "L'ancora è legata all'imbarcazione con una catena o una corda.",
+     "L'ancora si getta in acqua quando si vuole sostare.",
+     "L'ancora si incastra sul fondo e impedisce alla barca di andare alla deriva."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "anchor",
+     "anchors"
+    ],
+    "indizi": [
+     "It is very heavy.",
+     "It has to do with the sea.",
+     "It is attached to a chain or a rope.",
+     "It is dropped into the water to stop.",
+     "It grips the seabed and holds the boat still."
+    ],
+    "spiegazioni": [
+     "An anchor must be heavy to do its job.",
+     "An anchor is part of the gear of boats and ships.",
+     "An anchor is tied to the boat with a chain or a rope.",
+     "An anchor is thrown into the water when you want to stop.",
+     "An anchor digs into the bottom and stops the boat drifting."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "ancla",
+     "anclas"
+    ],
+    "indizi": [
+     "Pesa mucho.",
+     "Tiene que ver con el mar.",
+     "Se une a una cadena o un cabo.",
+     "Se baja al agua para detenerse.",
+     "Se agarra al fondo y mantiene quieto el barco."
+    ],
+    "spiegazioni": [
+     "El ancla tiene que pesar mucho para hacer su trabajo.",
+     "El ancla forma parte del equipo de barcos y buques.",
+     "El ancla está unida al barco con una cadena o un cabo.",
+     "El ancla se echa al agua cuando se quiere parar.",
+     "El ancla se clava en el fondo e impide que el barco se vaya a la deriva."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "âncora",
+     "âncoras"
+    ],
+    "indizi": [
+     "Pesa muito.",
+     "Tem a ver com o mar.",
+     "Prende-se a uma corrente ou um cabo.",
+     "Desce na água quando se quer parar.",
+     "Agarra no fundo e segura o barco parado."
+    ],
+    "spiegazioni": [
+     "A âncora precisa pesar muito para fazer seu trabalho.",
+     "A âncora faz parte do equipamento de barcos e navios.",
+     "A âncora é presa ao barco por uma corrente ou um cabo.",
+     "A âncora é lançada na água quando se quer parar.",
+     "A âncora se crava no fundo e impede o barco de ficar à deriva."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "ancre",
+     "ancres"
+    ],
+    "indizi": [
+     "Cela pèse très lourd.",
+     "Cela a un rapport avec la mer.",
+     "Cela s'attache à une chaîne ou un cordage.",
+     "On jette cela à l'eau pour s'arrêter.",
+     "Cela s'accroche au fond et tient le bateau immobile."
+    ],
+    "spiegazioni": [
+     "L'ancre doit être lourde pour faire son travail.",
+     "L'ancre fait partie de l'équipement des bateaux et navires.",
+     "L'ancre est reliée au bateau par une chaîne ou un cordage.",
+     "On jette l'ancre à l'eau quand on veut s'arrêter.",
+     "L'ancre s'accroche au fond et empêche le bateau de dériver."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Anker"
+    ],
+    "indizi": [
+     "Es ist sehr schwer.",
+     "Es hat mit dem Meer zu tun.",
+     "Es hängt an einer Kette oder einem Tau.",
+     "Man lässt es ins Wasser, um anzuhalten.",
+     "Es krallt sich am Grund fest und hält das Boot."
+    ],
+    "spiegazioni": [
+     "Der Anker muss schwer sein, um seine Arbeit zu tun.",
+     "Der Anker gehört zur Ausrüstung von Booten und Schiffen.",
+     "Der Anker ist mit einer Kette oder einem Tau am Boot befestigt.",
+     "Den Anker wirft man ins Wasser, wenn man halten will.",
+     "Der Anker hakt sich am Grund fest, damit das Boot nicht abtreibt."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N086",
+  "parola": "paracadute",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Utilizzato» e «formato» tradivano il genere maschile, il quinto indizio era una definizione e conteneva «caduta», radice della parola: indizi riscritti senza radice.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "paracadute"
+    ],
+    "indizi": [
+     "Serve quando si scende dall'alto.",
+     "Si usa per sport o in emergenza.",
+     "Si apre all'improvviso con uno strappo.",
+     "È un grande telo con tante corde.",
+     "Rallenta chi si lancia da un aereo."
+    ],
+    "spiegazioni": [
+     "Il paracadute serve a scendere piano da grandi altezze.",
+     "Il paracadute si usa nel paracadutismo sportivo e per salvarsi in emergenza.",
+     "Il paracadute si apre tirando una maniglia o da solo.",
+     "Il paracadute è una grande vela di tessuto con molti cavi.",
+     "Il paracadute frena chi si lancia da un aereo e lo fa atterrare piano."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "parachute",
+     "parachutes",
+     "chute"
+    ],
+    "indizi": [
+     "It is needed when coming down from high up.",
+     "It is used for sport or in emergencies.",
+     "It opens suddenly with a pull.",
+     "It is a big canopy with many cords.",
+     "It slows down whoever jumps from a plane."
+    ],
+    "spiegazioni": [
+     "A parachute is used to come down slowly from great heights.",
+     "A parachute is used in skydiving and to escape in emergencies.",
+     "A parachute opens by pulling a handle or by itself.",
+     "A parachute is a big fabric canopy with many lines.",
+     "A parachute brakes people who jump from a plane so they land softly."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "paracaídas"
+    ],
+    "indizi": [
+     "Sirve cuando se baja desde lo alto.",
+     "Se usa para deporte o en emergencias.",
+     "Se abre de repente con un tirón.",
+     "Es una gran tela con muchas cuerdas.",
+     "Frena a quien se lanza desde un avión."
+    ],
+    "spiegazioni": [
+     "El paracaídas sirve para bajar despacio desde grandes alturas.",
+     "El paracaídas se usa en deporte y para salvarse en emergencias.",
+     "El paracaídas se abre tirando de una anilla o solo.",
+     "El paracaídas es una gran vela de tela con muchos cordones.",
+     "El paracaídas frena a quien salta de un avión para que aterrice suave."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "paraquedas",
+     "pára-quedas"
+    ],
+    "indizi": [
+     "Serve para descer de lugares altos.",
+     "Usa-se no esporte ou em emergências.",
+     "Abre de repente com um puxão.",
+     "É um grande pano com muitas cordas.",
+     "Freia quem pula de um avião."
+    ],
+    "spiegazioni": [
+     "O paraquedas serve para descer devagar de grandes alturas.",
+     "O paraquedas se usa no esporte e para se salvar em emergências.",
+     "O paraquedas abre puxando uma alça ou sozinho.",
+     "O paraquedas é uma grande vela de tecido com muitos cabos.",
+     "O paraquedas freia quem pula de um avião para pousar devagar."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "parachute",
+     "parachutes"
+    ],
+    "indizi": [
+     "Cela sert quand on descend de très haut.",
+     "Cela s'utilise pour le sport ou en urgence.",
+     "Cela s'ouvre d'un coup en tirant.",
+     "C'est une grande toile avec beaucoup de cordes.",
+     "Cela freine celui qui saute d'un avion."
+    ],
+    "spiegazioni": [
+     "Le parachute sert à descendre lentement de très haut.",
+     "Le parachute s'utilise en sport et pour se sauver en urgence.",
+     "Le parachute s'ouvre en tirant une poignée ou tout seul.",
+     "Le parachute est une grande voile de tissu avec beaucoup de suspentes.",
+     "Le parachute freine celui qui saute d'un avion pour qu'il atterrisse doucement."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Fallschirm",
+     "Fallschirme"
+    ],
+    "indizi": [
+     "Man braucht es, wenn man von hoch oben kommt.",
+     "Man nutzt es beim Sport oder im Notfall.",
+     "Es öffnet sich plötzlich mit einem Ruck.",
+     "Es ist ein großes Tuch mit vielen Leinen.",
+     "Es bremst, wer aus einem Flugzeug springt."
+    ],
+    "spiegazioni": [
+     "Der Fallschirm dient dazu, langsam aus großer Höhe herunterzukommen.",
+     "Den Fallschirm nutzt man beim Sport und zur Rettung im Notfall.",
+     "Der Fallschirm öffnet sich per Griff oder von selbst.",
+     "Der Fallschirm ist ein großer Stoffschirm mit vielen Leinen.",
+     "Der Fallschirm bremst Springer aus dem Flugzeug, damit sie sanft landen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N088",
+  "parola": "astronauta",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il quinto indizio era una definizione e il secondo citava la Terra troppo presto: indizi riordinati e resi neutri, dal generale (mestiere con lungo addestramento) al particolare (vive in orbita e cammina nel vuoto).",
+  "portata": "internazionale",
+  "motivoPortata": "Mestiere conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "astronauta",
+     "astronauti",
+     "astronaute",
+     "cosmonauta"
+    ],
+    "indizi": [
+     "È un mestiere.",
+     "Richiede un addestramento molto lungo.",
+     "Si lavora lontano da casa per mesi.",
+     "Si indossa una tuta speciale con il casco.",
+     "Si vive in una stazione che gira intorno alla Terra."
+    ],
+    "spiegazioni": [
+     "L'astronauta è una persona che fa un mestiere molto raro.",
+     "Per diventare astronauta servono anni di studio e allenamento.",
+     "L'astronauta può restare via da casa anche per mesi.",
+     "Per uscire nel vuoto l'astronauta indossa una tuta pressurizzata.",
+     "L'astronauta vive e lavora a bordo di una stazione spaziale."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "astronaut",
+     "astronauts",
+     "cosmonaut"
+    ],
+    "indizi": [
+     "It is a job.",
+     "It needs very long training.",
+     "You work far from home for months.",
+     "You wear a special suit with a helmet.",
+     "You live in a station that circles the Earth."
+    ],
+    "spiegazioni": [
+     "An astronaut has a very rare job.",
+     "Becoming an astronaut takes years of study and training.",
+     "An astronaut can be away from home for months.",
+     "To go out into the void an astronaut wears a pressurised suit.",
+     "An astronaut lives and works aboard a space station."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "astronauta",
+     "astronautas",
+     "cosmonauta"
+    ],
+    "indizi": [
+     "Es un oficio.",
+     "Exige un entrenamiento muy largo.",
+     "Se trabaja lejos de casa durante meses.",
+     "Se lleva un traje especial con casco.",
+     "Se vive en una estación que gira alrededor de la Tierra."
+    ],
+    "spiegazioni": [
+     "Astronauta es un oficio muy poco común.",
+     "Para ser astronauta hacen falta años de estudio y entrenamiento.",
+     "Un astronauta puede pasar meses lejos de casa.",
+     "Para salir al vacío, el astronauta lleva un traje presurizado.",
+     "El astronauta vive y trabaja a bordo de una estación espacial."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "astronauta",
+     "astronautas",
+     "cosmonauta"
+    ],
+    "indizi": [
+     "É uma profissão.",
+     "Exige um treinamento muito longo.",
+     "Trabalha-se longe de casa por meses.",
+     "Usa-se uma roupa especial com capacete.",
+     "Vive-se numa estação que gira em volta da Terra."
+    ],
+    "spiegazioni": [
+     "Astronauta é uma profissão muito rara.",
+     "Para ser astronauta são precisos anos de estudo e treino.",
+     "Quem é astronauta pode ficar meses longe de casa.",
+     "Para sair no vácuo, usa-se um traje pressurizado.",
+     "O astronauta vive e trabalha a bordo de uma estação espacial."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "astronaute",
+     "astronautes",
+     "cosmonaute",
+     "spationaute"
+    ],
+    "indizi": [
+     "C'est un métier.",
+     "Cela demande un entraînement très long.",
+     "On travaille loin de chez soi pendant des mois.",
+     "On porte une combinaison spéciale avec un casque.",
+     "On vit dans une station qui tourne autour de la Terre."
+    ],
+    "spiegazioni": [
+     "Astronaute est un métier très rare.",
+     "Pour devenir astronaute il faut des années d'études et d'entraînement.",
+     "Un astronaute peut rester loin de chez soi pendant des mois.",
+     "Pour sortir dans le vide, on porte une combinaison pressurisée.",
+     "L'astronaute vit et travaille à bord d'une station spatiale."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Astronaut",
+     "Astronautin",
+     "Astronauten",
+     "Kosmonaut"
+    ],
+    "indizi": [
+     "Es ist ein Beruf.",
+     "Es braucht ein sehr langes Training.",
+     "Man arbeitet monatelang fern von zu Hause.",
+     "Man trägt einen besonderen Anzug mit Helm.",
+     "Man lebt in einer Station, die um die Erde kreist."
+    ],
+    "spiegazioni": [
+     "Dieser Beruf ist sehr selten.",
+     "Für diesen Beruf braucht es jahrelanges Lernen und Training.",
+     "Man kann monatelang fern von zu Hause sein.",
+     "Für den Ausstieg ins All trägt man einen Druckanzug.",
+     "Man lebt und arbeitet an Bord einer Raumstation."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N089",
+  "parola": "lumaca",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi passavano dalla terza alla prima persona («posso», «sono») e il quinto era una definizione: indizi uniformati alla terza persona e resi neutri, dal generale (giardino umido) al particolare (casetta a spirale sulla schiena).",
+  "portata": "internazionale",
+  "motivoPortata": "Animale comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "lumaca",
+     "lumache",
+     "chiocciola",
+     "chiocciole"
+    ],
+    "indizi": [
+     "È un animale.",
+     "Ama l'umidità e la pioggia.",
+     "Si muove molto piano.",
+     "Lascia una scia lucida dove passa.",
+     "Porta sulla schiena un guscio a spirale."
+    ],
+    "spiegazioni": [
+     "La lumaca è un piccolo mollusco di terra.",
+     "La lumaca esce soprattutto dopo la pioggia, quando è tutto umido.",
+     "La lumaca è famosa per essere lentissima.",
+     "La lumaca lascia dietro di sé una bava lucida.",
+     "La chiocciola si ritira nel guscio a spirale quando ha paura."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "snail",
+     "snails",
+     "slug"
+    ],
+    "indizi": [
+     "It is an animal.",
+     "It loves damp and rain.",
+     "It moves very slowly.",
+     "It leaves a shiny trail behind.",
+     "It carries a spiral shell on its back."
+    ],
+    "spiegazioni": [
+     "A snail is a small land mollusc.",
+     "A snail comes out mostly after rain, when everything is damp.",
+     "A snail is famous for being very slow.",
+     "A snail leaves a shiny slime trail behind.",
+     "A snail hides in its spiral shell when frightened."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "caracol",
+     "caracoles",
+     "babosa"
+    ],
+    "indizi": [
+     "Es un animal.",
+     "Le gustan la humedad y la lluvia.",
+     "Se mueve muy despacio.",
+     "Deja un rastro brillante por donde pasa.",
+     "Lleva a la espalda una concha en espiral."
+    ],
+    "spiegazioni": [
+     "El caracol es un pequeño molusco de tierra.",
+     "El caracol sale sobre todo después de la lluvia.",
+     "El caracol es famoso por ser lentísimo.",
+     "El caracol deja detrás un rastro de baba brillante.",
+     "El caracol se esconde en su concha en espiral cuando tiene miedo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "caracol",
+     "caramujo",
+     "lesma",
+     "caracóis"
+    ],
+    "indizi": [
+     "É um animal.",
+     "Gosta de umidade e chuva.",
+     "Anda muito devagar.",
+     "Deixa um rastro brilhante por onde passa.",
+     "Leva nas costas uma concha em espiral."
+    ],
+    "spiegazioni": [
+     "O caracol é um pequeno molusco terrestre.",
+     "O caracol aparece sobretudo depois da chuva.",
+     "O caracol é famoso por ser lentíssimo.",
+     "O caracol deixa para trás um rastro de gosma brilhante.",
+     "O caracol se esconde na concha em espiral quando se assusta."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "escargot",
+     "escargots",
+     "limace"
+    ],
+    "indizi": [
+     "C'est un animal.",
+     "Cela aime l'humidité et la pluie.",
+     "Cela avance très lentement.",
+     "Cela laisse une trace brillante en passant.",
+     "Cela porte sur le dos une coquille en spirale."
+    ],
+    "spiegazioni": [
+     "L'escargot est un petit mollusque terrestre.",
+     "L'escargot sort surtout après la pluie.",
+     "L'escargot est célèbre pour sa lenteur.",
+     "L'escargot laisse derrière lui une bave brillante.",
+     "L'escargot se cache dans sa coquille en spirale quand il a peur."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schnecke",
+     "Schnecken",
+     "Weinbergschnecke"
+    ],
+    "indizi": [
+     "Es ist ein Tier.",
+     "Es liebt Feuchtigkeit und Regen.",
+     "Es bewegt sich sehr langsam.",
+     "Es hinterlässt eine glänzende Spur.",
+     "Es trägt ein spiralförmiges Gehäuse auf dem Rücken."
+    ],
+    "spiegazioni": [
+     "Die Schnecke ist ein kleines Weichtier an Land.",
+     "Die Schnecke kommt vor allem nach dem Regen heraus.",
+     "Die Schnecke ist für ihre Langsamkeit bekannt.",
+     "Die Schnecke hinterlässt eine glänzende Schleimspur.",
+     "Die Schnecke zieht sich bei Gefahr in ihr spiralförmiges Haus zurück."
+    ]
+   }
+  }
+ }
+]
