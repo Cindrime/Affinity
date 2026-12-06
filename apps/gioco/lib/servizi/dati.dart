@@ -18,6 +18,7 @@ import 'missioni.dart';
 import 'pubblicita.dart';
 import 'effetti.dart';
 import 'qualita_vfx.dart';
+import 'widget_home.dart';
 import 'stagioni.dart';
 import 'missioni_stagione.dart';
 import '../tema.dart';
@@ -826,7 +827,14 @@ class Gioco {
         }
       } catch (_) {}
     }
+    aggiornaWidget();
     return _dailyServer ?? catalogo.daily(oggiDaily);
+  }
+
+  /// Widget Daily della Home dell'iPhone: si ridisegna solo se serie, giorno o tema cambiano.
+  void aggiornaWidget() {
+    final p = progressi;
+    WidgetHome.aggiorna(serie: p.serieDaily, ultimaDaily: p.ultimaDaily, scudi: p.scudi, tema: temaDaily);
   }
 
   /// Archivio dei Daily (F3): i giorni degli ultimi 30 (oggi escluso), dal più recente.
@@ -1288,6 +1296,7 @@ class Gioco {
       });
     }
     final r = await progressi.registra(p, tema: temaDi(p.enigma), difficolta: difficoltaDi(p.enigma), oggiDaily: oggiDaily, saldoServer: account.economiaAttiva);
+    if (p.modo == Modo.daily) aggiornaWidget();
     // economia sul server: le monete della partita le calcola il server, una volta per enigma (ID stabile della partita)
     account.partitaEsito({
       'partita': '${p.enigma.id}-${p.inizio.microsecondsSinceEpoch}',

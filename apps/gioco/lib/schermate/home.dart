@@ -88,12 +88,15 @@ class _SchermataHomeState extends State<SchermataHome> {
     if (mounted && _percorsoInScena == percorso) setState(() => _percorsoInScena = null);
   }
 
-  /// Link affinity://amico/AFF-… (QR del profilo) e affinity://enigma/<id> (enigmi condivisi).
+  /// Link affinity://amico/AFF-… (QR del profilo), affinity://enigma/<id> (enigmi condivisi)
+  /// e affinity://daily (widget Daily della Home dell'iPhone).
   StreamSubscription<Uri>? _link;
   String? _ultimoLink;
 
   Future<void> _apriLink(Uri u) async {
     final testo = u.toString();
+    // affinity://daily arriva dal widget della Home dell'iPhone: si può toccare più volte
+    if (u.host == 'daily') return _apriDailyDalWidget();
     if (testo == _ultimoLink || !mounted) return;
     _ultimoLink = testo;
     final valore = Uri.decodeComponent(u.pathSegments.isNotEmpty ? u.pathSegments.first : '');
@@ -117,6 +120,30 @@ class _SchermataHomeState extends State<SchermataHome> {
         builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: 'ENIGMA CONDIVISO'),
       ));
       if (mounted) setState(() {});
+    }
+  }
+
+  /// Tocco sul widget Daily: apre la partita del Daily, se la Home è in primo piano.
+  bool _dailyInApertura = false;
+  Future<void> _apriDailyDalWidget() async {
+    if (!mounted || _dailyInApertura) return;
+    // se si è già dentro un'altra schermata (magari a metà partita) non la si chiude
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    if (g.prossimoSolo != null) { _avvisa('Completa prima i dieci enigmi in Solo.'); return; }
+    _dailyInApertura = true;
+    try {
+      final e = await g.dailyDiOggi();
+      if (!mounted) return;
+      if (g.progressi.dailyFatta(g.oggiDaily)) {
+        _avvisa('Daily di oggi già fatto · serie di ${g.progressi.serieDaily} giorni. Torna domani!');
+        return;
+      }
+      await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.daily, titolo: g.titoloDaily),
+      ));
+      if (mounted) setState(() {});
+    } finally {
+      _dailyInApertura = false;
     }
   }
 
