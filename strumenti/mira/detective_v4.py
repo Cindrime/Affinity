@@ -149,6 +149,17 @@ def carica_lessico():
         pass
 
 
+def forma_verbale_nota(lw):
+    """«compareva», «staccò»: forme di verbi il cui infinito è nel lessico."""
+    for fine in ("avano", "evano", "ivano", "arono", "erono", "irono", "ava", "eva", "iva", "ato", "ata", "ati", "ate",
+                 "ito", "ita", "iti", "ite", "uto", "uta", "ò", "ì", "è"):
+        if lw.endswith(fine) and len(lw) > len(fine) + 2:
+            radice = lw[: -len(fine)]
+            if any(radice + inf in LESSICO for inf in ("are", "ere", "ire")):
+                return True
+    return False
+
+
 def candidati(testo):
     out = []
     for m in re.finditer(r"[A-Za-zÀ-ÿ]+", testo):
@@ -156,7 +167,7 @@ def candidati(testo):
         if w[0].isupper() or len(w) < 4:
             continue
         lw = w.lower()
-        if lw not in LESSICO and lw not in out:
+        if lw not in LESSICO and lw not in out and not forma_verbale_nota(lw):
             out.append(lw)
     return out
 
@@ -524,6 +535,12 @@ def storia(o, parole, buone, rec, t0):
                 nuovo = rifinisci(ripara_parole(pulisci(mira(v3.CORREGGI % desc + "\nLa parola «%s» deve restare esattamente una volta." % pw[k], capitoli[k], testo=True)), rec, dove), rec, dove, pw[k])
                 if (not pw[k] or conta(nuovo, pw[k]) == (1, 0)) and len(nuovo) <= 3000:
                     capitoli[k] = nuovo
+    for _ in range(2):
+        if len(intro) <= 800:
+            break
+        corta = mira(SCRIVI_CORTO % (740, ""), intro, testo=True).strip()
+        if corta and len(corta) < len(intro) and not STRANI.search(corta):
+            intro = corta
     rec["tempi"]["revisione"] = round(time.time() - t0)
     ultima = rec.get("revisione_2", rec.get("revisione_1", {}))
     # i problemi «ossatura» qui non si riscrivono: la logica è garantita dal programma; si registrano
