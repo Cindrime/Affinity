@@ -122,29 +122,60 @@ SCRIVI_CORTO = """Accorcia questo testo sotto i %d caratteri senza togliere fatt
 Rispondi solo con il testo."""
 
 LESSICO = set()
+INGLESE = set()
+GIOCO = set()
+
+VERIFICA_PAROLE = """Queste parole compaiono in un testo italiano. Quali NON sono parole italiane corrette (inventate, storpiate,
+con accento sbagliato, oppure parole inglesi o di altre lingue)? Le parole italiane vere ma rare (es. «farista», «svenne») vanno bene.
+Rispondi SOLO con JSON: {"sbagliate": ["..."]}"""
 
 
 def carica_lessico():
-    for f in ("vocabolario_gioco.txt", "vocabolario_leipzig_it.txt"):
+    if LESSICO:
+        return
+    for f in ("vocabolario_gioco.txt", "vocabolario_leipzig_it.txt", "lessico_ita.txt"):
         try:
             LESSICO.update(w.strip().lower() for w in open(f) if w.strip())
         except OSError:
             pass
+    try:
+        INGLESE.update(w.strip().lower() for w in open("lessico_eng.txt") if w.strip())
+    except OSError:
+        pass
+    INGLESE.difference_update(LESSICO)
+    try:
+        GIOCO.update(w.strip().lower() for w in open("vocabolario_gioco.txt") if w.strip())
+    except OSError:
+        pass
 
 
-def parole_strane(testo):
-    """Parole minuscole che non esistono né nel vocabolario del gioco né nelle frasi dei giornali (es. «scalinicida»)."""
-    strane = []
-    if not LESSICO:
-        return strane
+def candidati(testo):
+    out = []
     for m in re.finditer(r"[A-Za-zÀ-ÿ]+", testo):
         w = m.group(0)
         if w[0].isupper() or len(w) < 4:
             continue
         lw = w.lower()
-        if lw not in LESSICO and lw.rstrip("aeio") + "o" not in LESSICO and lw not in strane:
-            strane.append(lw)
-    return strane
+        if lw not in LESSICO and lw not in out:
+            out.append(lw)
+    return out
+
+
+def parole_strane(testo):
+    """Parole che non esistono (es. «scalinicida») o inglesi: il lessico propone i sospetti, Mira decide."""
+    c = candidati(testo)
+    if not c:
+        return []
+    r = mira(VERIFICA_PAROLE, ", ".join(c), pensa=True).get("sbagliate", []) or []
+    return [w.lower() for w in r if isinstance(w, str) and w.lower() in c]
+
+
+def frase_buona(prima, dopo):
+    """Una correzione si accetta solo se è una frase italiana di lunghezza simile, senza inglese né caratteri strani."""
+    if not dopo or STRANI.search(dopo) or not (0.6 <= len(dopo) / max(1, len(prima)) <= 1.6):
+        return False
+    inglesi = [w for w in re.findall(r"[a-z]+", dopo.lower()) if w in INGLESE and len(w) > 3]
+    return len(inglesi) < 2
 
 
 def varianti(parola):
@@ -164,16 +195,19 @@ def metti_buco(testo, parola):
 
 
 def ripara_parole(testo, rec, dove):
-    for _ in range(2):
-        strane = parole_strane(testo)
-        if not strane:
-            return testo
-        rec.setdefault("parole_inesistenti", []).append({"dove": dove, "parole": strane})
-        for frase in re.split(r"(?<=[.!?…])\s+", testo):
-            sbagliate = [w for w in strane if re.search(r"(?i)(?<![\wÀ-ÿ])" + re.escape(w) + r"(?![\wÀ-ÿ])", frase)]
-            if sbagliate:
-                nuova = mira(v3.CORREGGI_FRASE % ("parole inesistenti o sbagliate: " + ", ".join(sbagliate)), frase, testo=True)
+    strane = parole_strane(testo)
+    if not strane:
+        return testo
+    rec.setdefault("parole_inesistenti", []).append({"dove": dove, "parole": strane})
+    for frase in re.split(r"(?<=[.!?…])\s+", testo):
+        sbagliate = [w for w in strane if re.search(r"(?i)(?<![\wÀ-ÿ])" + re.escape(w) + r"(?![\wÀ-ÿ])", frase)]
+        if not sbagliate:
+            continue
+        for _ in range(2):
+            nuova = mira(v3.CORREGGI_FRASE % ("parole inesistenti, sbagliate o non italiane: " + ", ".join(sbagliate)), frase, testo=True).strip()
+            if frase_buona(frase, nuova):
                 testo = testo.replace(frase, nuova)
+                break
     return testo
 
 
@@ -414,7 +448,7 @@ def storia(o, parole, buone, rec, t0):
         for _ in range(3):
             scelta = mira(SCEGLI_PAROLA % (", ".join(x for x in pw if x) or "nessuna"), veri[0] if len(veri) == 1 else " / ".join(veri))
             w = str(scelta.get("parola", "")).strip().lower()
-            if w and w not in pw and w in LESSICO and conta(" ".join(veri), w)[0] >= 1 and not contiene(scelta.get("aiuto", ""), w, []):
+            if w and w not in pw and w in GIOCO and conta(" ".join(veri), w)[0] >= 1 and not contiene(scelta.get("aiuto", ""), w, []):
                 break
             w = ""
         # senza una parola valida il capitolo si legge subito (il gioco lo prevede: parola null)
@@ -477,10 +511,11 @@ def storia(o, parole, buone, rec, t0):
     rec["investigatore_A"] = dict(a, giusto=a.get("colpevole") == nome_c)
     rec["investigatore_cieco"] = dict(b, troppo_facile=b.get("colpevole") == nome_c and (b.get("sicurezza") or 0) > SOGLIA_CIECO)
     rec["controlli_auto"] = [f"capitolo {k + 1}: la parola «{pw[k]}» non compare esattamente una volta" for k in range(4) if pw[k] and conta(capitoli[k], pw[k]) != (1, 0)]
-    rec["controlli_auto"] += [f"capitolo {k + 1}: parola «{pw[k]}» sconosciuta al gioco" for k in range(4) if pw[k] and pw[k] not in LESSICO]
+    rec["controlli_auto"] += [f"capitolo {k + 1}: parola «{pw[k]}» sconosciuta al gioco" for k in range(4) if pw[k] and pw[k] not in GIOCO]
     rec["controlli_auto"] += ["più di un capitolo senza parola nascosta"] if sum(1 for w in pw if not w) > 1 else []
     rec["controlli_auto"] += ["caratteri non latini nel testo"] if STRANI.search(intro + "".join(capitoli)) else []
-    rec["controlli_auto"] += ["parole inesistenti: " + ", ".join(parole_strane(intro + " " + " ".join(capitoli)))] if parole_strane(intro + " " + " ".join(capitoli)) else []
+    finali = parole_strane(intro + " " + " ".join(capitoli))
+    rec["controlli_auto"] += ["parole inesistenti: " + ", ".join(finali)] if finali else []
     rec["controlli_auto"] += ["introduzione troppo lunga"] if len(intro) > 800 else []
     rec["controlli_auto"] += [f"capitolo {k + 1} troppo lungo" for k in range(4) if len(capitoli[k]) > 3000]
     rec["caso_gioco"] = formato_gioco(o, rec, intro, capitoli, pw, aiuti)

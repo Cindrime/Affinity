@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Traduzione inglese di un caso Detective già scritto in italiano (dopo detective_v4).
+Mira traduce un pezzo alla volta; la parola nascosta inglese compare una sola volta e diventa ___;
+ogni capitolo viene ritradotto in italiano e confrontato con l'originale; le parole inesistenti si correggono.
+Uso: python3 detective_en.py detective_v4_avanzamento.json [indice_tentativo] > (scrive caso_en.json e caso_en.md)
+"""
+import json, re, sys
+import detective_v3 as v3
+from detective_v3 import mira, STRANI
+
+TRAD = """Translate this passage of a detective game from Italian into natural, correct English for players. Same facts, same names,
+same times, nothing added or removed. Keep proper names of people and places as they are.%s
+Reply only with the translated text."""
+
+PAROLA_EN = """The Italian hidden word of a chapter is «%s» (hint: «%s»), used in this sentence: «%s».
+Give the single most common English noun for the same object in that context (singular, lowercase), and translate the hint
+(max 6 words, it must not contain the word or its root). Reply ONLY with JSON: {"word":"","hint":""}"""
+
+EQUIV = """Confronta il testo inglese con l'originale italiano. Ci sono differenze di contenuto (fatti, orari, nomi, indizi in più,
+in meno o cambiati)? Ignora le differenze di stile. Rispondi SOLO con JSON: {"equivalenti": true/false, "differenze": ["..."]}"""
+
+CORREGGI_EN = """Correct ONLY the problems listed below in this English passage, changing nothing else (same facts, same names).
+Problems: %s
+Reply only with the corrected text."""
+
+LESSICO = set()
+try:
+    LESSICO.update(w.strip().lower() for w in open("lessico_eng.txt") if w.strip())
+except OSError:
+    pass
+
+
+def strane(testo):
+    if not LESSICO:
+        return []
+    out = []
+    for m in re.finditer(r"[A-Za-z]+", testo):
+        w = m.group(0)
+        if w[0].isupper() or len(w) < 4:
+            continue
+        lw = w.lower()
+        if lw not in LESSICO and lw.rstrip("s") not in LESSICO and lw.rstrip("ed") not in LESSICO and lw not in out:
+            out.append(lw)
+    return out
+
+
+def conta(testo, w):
+    t = testo.lower()
+    es = len(re.findall(r"(?<![a-z])" + re.escape(w) + r"(?![a-z])", t))
+    altre = len(re.findall(r"(?<![a-z])" + re.escape(w) + r"(s|es)(?![a-z])", t))
+    return es, altre
+
+
+def traduci(testo, nota=""):
+    return mira(TRAD % nota, testo, testo=True).strip()
+
+
+def main():
+    log = json.load(open(sys.argv[1]))
+    rec = log["tentativi"][int(sys.argv[2]) if len(sys.argv) > 2 else -1]
+    g = rec["caso_gioco"]
+    out = {"titolo": traduci(g["titolo"]), "intro": traduci(g["intro"]),
+           "sospettati": [{"nome": s["nome"], "ruolo": traduci(s["ruolo"])} for s in g["sospettati"]],
+           "colpevole": g["colpevole"], "movente": traduci(g["movente"]),
+           "moventiFalsi": [traduci(m) for m in g["moventiFalsi"]], "finale": traduci(g["finale"]), "capitoli": []}
+    esiti = []
+    for k, cap in enumerate(g["capitoli"]):
+        it_pieno = cap["testo"].replace("___", cap["parola"]) if cap.get("parola") else cap["testo"]
+        word, hint = None, ""
+        if cap.get("parola"):
+            frase = next((f for f in re.split(r"(?<=[.!?…])\s+", cap["testo"]) if "___" in f), "").replace("___", cap["parola"])
+            pe = mira(PAROLA_EN % (cap["parola"], cap.get("aiuto", ""), frase), "")
+            word, hint = str(pe.get("word", "")).strip().lower(), str(pe.get("hint", "")).strip()
+        testo, nota = "", ""
+        for _ in range(3):
+            regola = (' The English word "%s" must appear EXACTLY ONCE, where the Italian «%s» is, and nowhere else (not even in plural).' % (word, cap["parola"])) if word else ""
+            testo = traduci(it_pieno, regola + nota)
+            ok_parola = (not word) or conta(testo, word) == (1, 0)
+            sbagli = strane(testo) + (["non-Latin characters"] if STRANI.search(testo) else [])
+            if ok_parola and not sbagli:
+                break
+            if ok_parola and sbagli:
+                testo2 = mira(CORREGGI_EN % ("non-existent or misspelled words: " + ", ".join(sbagli)), testo, testo=True).strip()
+                if (not word) or conta(testo2, word) == (1, 0):
+                    testo = testo2
+                    break
+            nota = " Previous attempt was wrong: " + ("the word appeared %s times. " % (conta(testo, word),) if word and not ok_parola else "") + ("misspelled: " + ", ".join(sbagli) if sbagli else "")
+        eq = mira(EQUIV, json.dumps({"italiano": it_pieno, "inglese": testo}, ensure_ascii=False), pensa=True)
+        if not eq.get("equivalenti") and eq.get("differenze"):
+            corr = mira(CORREGGI_EN % ("differences from the Italian original: " + "; ".join(eq["differenze"])), testo, testo=True).strip()
+            if (not word) or conta(corr, word) == (1, 0):
+                testo = corr
+                eq = mira(EQUIV, json.dumps({"italiano": it_pieno, "inglese": testo}, ensure_ascii=False), pensa=True)
+        buco = re.sub(r"(?i)(?<![a-z])" + re.escape(word) + r"(?![a-z])", "___", testo, count=1) if word else testo
+        out["capitoli"].append({"testo": buco, "parola": word, "aiuto": hint,
+                                "indizi": [{"testo": traduci(i["testo"]), "vero": i["vero"]} for i in cap["indizi"]]})
+        esiti.append({"capitolo": k + 1, "parola": word, "una_volta": (not word) or conta(testo, word) == (1, 0),
+                      "parole_strane": strane(testo), "equivalenza": eq})
+    out["intro_parole_strane"] = strane(out["intro"])
+    json.dump({"caso_en": out, "esiti": esiti}, open("caso_en.json", "w"), ensure_ascii=False, indent=1)
+    L = ["# " + out["titolo"], "", out["intro"], "", "**Suspects:** " + "; ".join("%s (%s)" % (s["nome"], s["ruolo"]) for s in out["sospettati"]), ""]
+    for k, c in enumerate(out["capitoli"]):
+        L += ["## Chapter %d (hidden word: %s — hint: %s)" % (k + 1, c["parola"] or "none", c["aiuto"] or "-"), "", c["testo"], ""]
+        L += ["- %s %s" % ("TRUE" if i["vero"] else "FALSE", i["testo"]) for i in c["indizi"]] + [""]
+    L += ["## Solution", "", "**Culprit:** " + out["colpevole"], "", "**Motive:** " + out["movente"], "", "**Big clue:** " + out["finale"], "",
+          "## Checks", ""] + ["- Chapter %d: word once %s, unknown words %s, same content as Italian: %s %s" % (
+              e["capitolo"], "yes" if e["una_volta"] else "NO", e["parole_strane"] or "none", "yes" if e["equivalenza"].get("equivalenti") else "NO",
+              "; ".join(e["equivalenza"].get("differenze") or [])) for e in esiti]
+    open("caso_en.md", "w").write("\n".join(L))
+    print(json.dumps(esiti, ensure_ascii=False)[:3000])
+
+
+if __name__ == "__main__":
+    main()
