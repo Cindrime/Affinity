@@ -5,14 +5,26 @@ import '../tema.dart';
 
 /// Introduzione animata: punti sparsi che si collegano e formano la «A»,
 /// poi compare Allusive e «100% Allusive».
+/// Con [animata] falso mostra subito l'ultimo fotogramma (logo già composto).
 class IntroAnimata extends StatefulWidget {
-  const IntroAnimata({super.key});
+  final bool animata;
+  const IntroAnimata({super.key, this.animata = true});
   @override
   State<IntroAnimata> createState() => _IntroAnimataState();
 }
 
 class _IntroAnimataState extends State<IntroAnimata> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))..forward();
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.animata) {
+      _c.forward();
+    } else {
+      _c.value = 1;
+    }
+  }
 
   @override
   void dispose() {
