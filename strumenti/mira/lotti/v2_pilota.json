@@ -1,0 +1,1102 @@
+[
+ {
+  "id": "mira-v2-ombrello",
+  "parola": "ombrello",
+  "difficolta": "normal",
+  "categoria": "Casa e oggetti",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune e indizi validi in tutte e 6 le lingue",
+  "origine": "mira-v2 (prova pilota, corretto da Claude)",
+  "esito": "corretto",
+  "motivo": "Mira metteva pioggia o cielo già nei primi due indizi: riscritti larghi (si dimentica, si cerca), immagini sullo scheletro e sul vento.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "ombrello",
+     "ombrelli",
+     "parapioggia"
+    ],
+    "indizi": [
+     "Per mesi nessuno ci pensa, poi all'improvviso tutti lo cercano.",
+     "Si porta fuori casa e spesso si dimentica in treno o al bar.",
+     "Ha uno scheletro di stecche sottili sotto una pelle di stoffa.",
+     "Una raffica forte di vento può rovesciarlo come un guanto.",
+     "Si apre sopra la testa per ripararsi dalla pioggia."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Nei mesi asciutti l'ombrello resta in un angolo, al primo acquazzone lo cercano tutti.",
+     "È tra gli oggetti più dimenticati su treni e tavolini dei bar.",
+     "Le stecche di metallo sono lo scheletro, la tela è la pelle.",
+     "Il vento forte capovolge l'ombrello, come un guanto rivoltato.",
+     "È la definizione: lo si apre sulla testa quando piove."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "umbrella",
+     "umbrellas",
+     "brolly"
+    ],
+    "indizi": [
+     "For months nobody thinks about it, then suddenly everyone is looking for it.",
+     "People take it out of the house and often leave it on a train or in a restaurant.",
+     "It has a skeleton of thin ribs under a skin of fabric.",
+     "A strong gust of wind can turn it inside out like a glove.",
+     "You open it above your head to keep the rain off."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "In dry months it sits in a corner; at the first downpour everyone wants it.",
+     "Umbrellas are among the things most often forgotten on trains and in restaurants.",
+     "The metal ribs are the skeleton, the fabric is the skin.",
+     "A strong wind flips an umbrella inside out, like a glove.",
+     "The definition: you open it over your head when it rains."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "paraguas"
+    ],
+    "indizi": [
+     "Durante meses nadie piensa en él, y de repente todos lo buscan.",
+     "Se saca de casa y a menudo se olvida en el tren o en un bar.",
+     "Tiene un esqueleto de varillas finas bajo una piel de tela.",
+     "Una ráfaga fuerte de viento puede darle la vuelta como a un guante.",
+     "Se abre sobre la cabeza para protegerse de la lluvia."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "En los meses secos se queda en un rincón; con el primer aguacero todos lo buscan.",
+     "Es uno de los objetos que más se olvidan en trenes y bares.",
+     "Las varillas de metal son el esqueleto y la tela es la piel.",
+     "El viento fuerte le da la vuelta, como a un guante.",
+     "La definición: se abre sobre la cabeza cuando llueve."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "guarda-chuva",
+     "guarda-chuvas",
+     "sombrinha",
+     "sombrinhas"
+    ],
+    "indizi": [
+     "Durante meses ninguém pensa nele, e de repente todo mundo o procura.",
+     "Levamos para fora de casa e muitas vezes o esquecemos no ônibus ou no bar.",
+     "Tem um esqueleto de varetas finas sob uma pele de tecido.",
+     "Uma rajada forte de vento pode virá-lo do avesso como uma luva.",
+     "Abre-se sobre a cabeça para se proteger da chuva."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Nos meses secos fica num canto; na primeira chuvarada todo mundo o procura.",
+     "É um dos objetos mais esquecidos em ônibus e bares.",
+     "As varetas de metal são o esqueleto e o tecido é a pele.",
+     "O vento forte vira o guarda-chuva do avesso, como uma luva.",
+     "A definição: abre-se sobre a cabeça quando chove."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "parapluie",
+     "parapluies",
+     "pépin"
+    ],
+    "indizi": [
+     "Pendant des mois, personne n'y pense, puis soudain tout le monde le cherche.",
+     "On l'emporte hors de chez soi et on l'oublie souvent dans le train ou au café.",
+     "Cache un squelette de tiges fines sous une peau de tissu.",
+     "Une forte rafale de vent peut le retourner comme un gant.",
+     "On l'ouvre au-dessus de la tête pour se protéger de la pluie."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Pendant les mois secs il reste dans un coin ; à la première averse, tout le monde le cherche.",
+     "C'est l'un des objets les plus oubliés dans les trains et les cafés.",
+     "Les baleines en métal sont le squelette, le tissu est la peau.",
+     "Un vent fort retourne le parapluie, comme un gant.",
+     "La définition : on l'ouvre au-dessus de la tête quand il pleut."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Regenschirm",
+     "Regenschirme",
+     "Schirm",
+     "Schirme"
+    ],
+    "indizi": [
+     "Monatelang denkt niemand daran, dann wird plötzlich überall danach gesucht.",
+     "Man nimmt das Ding mit aus dem Haus und vergisst es oft im Zug oder im Restaurant.",
+     "Unter einer Haut aus Stoff steckt ein Skelett aus dünnen Stäben.",
+     "Ein kräftiger Windstoß kann ihn umstülpen wie einen Handschuh.",
+     "Man spannt ihn über dem Kopf auf, um sich vor Regen zu schützen."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "In trockenen Monaten steht er in der Ecke, beim ersten Schauer suchen ihn alle.",
+     "Er gehört zu den Dingen, die am häufigsten in Zügen und Restaurants liegen bleiben.",
+     "Die Metallstreben sind das Skelett, der Stoff ist die Haut.",
+     "Starker Wind stülpt den Schirm um, wie einen Handschuh.",
+     "Die Definition: Man spannt ihn bei Regen über dem Kopf auf."
+    ]
+   }
+  }
+ },
+ {
+  "id": "mira-v2-termometro",
+  "parola": "termometro",
+  "difficolta": "normal",
+  "categoria": "Scienza",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune e indizi validi in tutte e 6 le lingue",
+  "origine": "mira-v2 (prova pilota, corretto da Claude)",
+  "esito": "corretto",
+  "motivo": "Il 2° indizio parlava sempre di temperatura: ora è un'immagine larga (risponde senza parlare); il mercurio è descritto senza nominarlo.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "termometro",
+     "termometri"
+    ],
+    "indizi": [
+     "Si trova sia in casa sia negli ospedali, spesso in un cassetto.",
+     "Dà una risposta senza parlare, e a volte non è quella che si sperava.",
+     "Una volta conteneva un metallo liquido e argenteo, oggi spesso ha uno schermo.",
+     "Sotto la lingua o sotto l'ascella, aspetta qualche minuto prima del verdetto.",
+     "Misura la temperatura, per esempio quando si ha la febbre."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Il termometro si tiene in casa e si usa in ogni ospedale.",
+     "Il numero che mostra può dire «febbre» quando si sperava di no.",
+     "I vecchi termometri avevano il mercurio, quelli nuovi sono digitali.",
+     "Il termometro clinico si tiene sotto la lingua o l'ascella per qualche minuto.",
+     "È la definizione: lo strumento che misura la temperatura."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "thermometer",
+     "thermometers"
+    ],
+    "indizi": [
+     "You find it both at home and in hospitals, often in a drawer.",
+     "It gives an answer without speaking, and sometimes not the one you hoped for.",
+     "It once held a silvery liquid metal; today it often has a screen.",
+     "Under the tongue or the arm, it waits a few minutes before its verdict.",
+     "It measures temperature, for example when you have a fever."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Thermometers are kept at home and used in every hospital.",
+     "The number it shows can say 'fever' when you hoped it wouldn't.",
+     "Old thermometers held mercury; new ones are digital.",
+     "A clinical thermometer stays under the tongue or arm for a few minutes.",
+     "The definition: the instrument that measures temperature."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "termómetro",
+     "termómetros"
+    ],
+    "indizi": [
+     "Se encuentra tanto en casa como en los hospitales, a menudo en un cajón.",
+     "Da una respuesta sin hablar, y a veces no es la que se esperaba.",
+     "Antes contenía un metal líquido y plateado; hoy a menudo tiene una pantalla.",
+     "Bajo la lengua o la axila, espera unos minutos antes de dar su veredicto.",
+     "Mide la temperatura, por ejemplo cuando se tiene fiebre."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "El termómetro se guarda en casa y se usa en todos los hospitales.",
+     "El número que muestra puede decir «fiebre» cuando se esperaba que no.",
+     "Los termómetros antiguos tenían mercurio; los nuevos son digitales.",
+     "El termómetro clínico se pone bajo la lengua o la axila unos minutos.",
+     "La definición: el instrumento que mide la temperatura."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "termômetro",
+     "termômetros",
+     "termómetro",
+     "termómetros"
+    ],
+    "indizi": [
+     "Fica tanto em casa quanto nos hospitais, muitas vezes numa gaveta.",
+     "Dá uma resposta sem falar, e às vezes não é a que se esperava.",
+     "Antes tinha um metal líquido e prateado; hoje muitas vezes tem uma tela.",
+     "Embaixo da língua ou do braço, espera alguns minutos antes de dar o veredito.",
+     "Mede a temperatura, por exemplo quando se está com febre."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "O termômetro fica em casa e é usado em todos os hospitais.",
+     "O número que ele mostra pode dizer «febre» quando se esperava que não.",
+     "Os termômetros antigos tinham mercúrio; os novos são digitais.",
+     "O termômetro clínico fica embaixo da língua ou do braço alguns minutos.",
+     "A definição: o instrumento que mede a temperatura."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "thermomètre",
+     "thermomètres"
+    ],
+    "indizi": [
+     "On le trouve à la maison comme à l'hôpital, souvent dans un tiroir.",
+     "Donne une réponse sans parler, et parfois pas celle qu'on espérait.",
+     "Contenait autrefois un métal liquide et argenté ; aujourd'hui, a souvent un écran.",
+     "Sous la langue ou sous le bras, attend quelques minutes avant de rendre son verdict.",
+     "Mesure la température, par exemple quand on a de la fièvre."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Le thermomètre se garde à la maison et sert dans tous les hôpitaux.",
+     "Le chiffre qu'il affiche peut dire « fièvre » quand on espérait le contraire.",
+     "Les anciens thermomètres contenaient du mercure ; les nouveaux sont numériques.",
+     "Le thermomètre médical reste quelques minutes sous la langue ou le bras.",
+     "La définition : l'instrument qui mesure la température."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Thermometer",
+     "Thermometern",
+     "Thermometers"
+    ],
+    "indizi": [
+     "Man findet es zu Hause wie im Krankenhaus, oft in einer Schublade.",
+     "Gibt eine Antwort, ohne zu sprechen, und manchmal nicht die erhoffte.",
+     "Früher enthielt es ein silbriges flüssiges Metall, heute hat es oft einen Bildschirm.",
+     "Unter der Zunge oder der Achsel wartet es einige Minuten, bevor es urteilt.",
+     "Misst die Temperatur, zum Beispiel wenn man Fieber hat."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Ein Thermometer hat man zu Hause, und jedes Krankenhaus benutzt es.",
+     "Die Zahl darauf kann «Fieber» sagen, obwohl man auf das Gegenteil gehofft hat.",
+     "Alte Thermometer enthielten Quecksilber, neue sind digital.",
+     "Das Fieberthermometer bleibt einige Minuten unter der Zunge oder der Achsel.",
+     "Die Definition: das Messgerät für die Temperatur."
+    ]
+   }
+  }
+ },
+ {
+  "id": "mira-v2-canguro",
+  "parola": "canguro",
+  "difficolta": "normal",
+  "categoria": "Natura",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune e indizi validi in tutte e 6 le lingue",
+  "origine": "mira-v2 (prova pilota, corretto da Claude)",
+  "esito": "corretto",
+  "motivo": "Corretti l'indizio 1 che si contraddiceva (notturno ma attivo all'alba) e la coda ripetuta due volte; Australia spostata al 5°.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "canguro",
+     "canguri"
+    ],
+    "indizi": [
+     "Vive allo stato selvatico e si nutre soprattutto di erba.",
+     "Riposa nelle ore calde e si muove di più all'alba e al tramonto.",
+     "Si sposta a grandi balzi sulle zampe posteriori, molto più lunghe delle anteriori.",
+     "La mamma porta il piccolo in una tasca sulla pancia, come in un marsupio.",
+     "È il più grande marsupiale dell'Australia e ne è un simbolo."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Il canguro è un animale selvatico erbivoro.",
+     "Come molti animali delle zone calde, è più attivo all'alba e al tramonto.",
+     "Le zampe posteriori lunghe e forti gli permettono salti enormi.",
+     "La femmina tiene il piccolo nel marsupio, la tasca sulla pancia.",
+     "È la definizione: il marsupiale più grande, simbolo dell'Australia."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "kangaroo",
+     "kangaroos",
+     "roo"
+    ],
+    "indizi": [
+     "It lives in the wild and feeds mostly on grass.",
+     "It rests during the hot hours and is most active at dawn and dusk.",
+     "It moves in big leaps on its hind legs, much longer than its front legs.",
+     "The mother carries her baby in a pouch on her belly.",
+     "It is the largest marsupial in Australia and one of its symbols."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "The kangaroo is a wild animal that eats grass.",
+     "Like many animals in hot places, it is most active at dawn and dusk.",
+     "Its long, strong hind legs let it make huge jumps.",
+     "The female keeps her joey in the pouch on her belly.",
+     "The definition: the largest marsupial, a symbol of Australia."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "canguro",
+     "canguros"
+    ],
+    "indizi": [
+     "Vive en estado salvaje y se alimenta sobre todo de hierba.",
+     "Descansa en las horas de calor y se mueve más al amanecer y al atardecer.",
+     "Se desplaza a grandes saltos con las patas traseras, mucho más largas que las delanteras.",
+     "La madre lleva a su cría en una bolsa sobre la barriga.",
+     "Es el marsupial más grande de Australia y uno de sus símbolos."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "El canguro es un animal salvaje que come hierba.",
+     "Como muchos animales de zonas cálidas, es más activo al amanecer y al atardecer.",
+     "Sus patas traseras largas y fuertes le permiten dar saltos enormes.",
+     "La hembra lleva a la cría en el marsupio, la bolsa de la barriga.",
+     "La definición: el marsupial más grande, símbolo de Australia."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "canguru",
+     "cangurus"
+    ],
+    "indizi": [
+     "Vive em estado selvagem e se alimenta sobretudo de capim.",
+     "Descansa nas horas quentes e se movimenta mais ao amanhecer e ao entardecer.",
+     "Desloca-se com grandes saltos sobre as patas traseiras, bem mais longas que as dianteiras.",
+     "A mãe carrega o filhote numa bolsa na barriga.",
+     "É o maior marsupial da Austrália e um de seus símbolos."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "O canguru é um animal selvagem que come capim.",
+     "Como muitos animais de lugares quentes, é mais ativo ao amanhecer e ao entardecer.",
+     "As patas traseiras longas e fortes permitem saltos enormes.",
+     "A fêmea leva o filhote no marsúpio, a bolsa da barriga.",
+     "A definição: o maior marsupial, símbolo da Austrália."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "kangourou",
+     "kangourous"
+    ],
+    "indizi": [
+     "Vit à l'état sauvage et se nourrit surtout d'herbe.",
+     "Se repose aux heures chaudes et bouge surtout à l'aube et au crépuscule.",
+     "Se déplace par grands bonds sur ses pattes arrière, bien plus longues que celles de devant.",
+     "La mère porte son petit dans une poche sur le ventre.",
+     "C'est le plus grand marsupial d'Australie et l'un de ses symboles."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Le kangourou est un animal sauvage qui mange de l'herbe.",
+     "Comme beaucoup d'animaux des pays chauds, il est plus actif à l'aube et au crépuscule.",
+     "Ses longues pattes arrière puissantes lui permettent des bonds énormes.",
+     "La femelle garde son petit dans la poche de son ventre.",
+     "La définition : le plus grand marsupial, symbole de l'Australie."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Känguru",
+     "Kängurus",
+     "Känguruh"
+    ],
+    "indizi": [
+     "Lebt in freier Wildbahn und frisst vor allem Gras.",
+     "Ruht in den heißen Stunden und ist morgens und abends am aktivsten.",
+     "Bewegt sich mit großen Sprüngen auf den Hinterbeinen, die viel länger als die Vorderbeine sind.",
+     "Die Mutter trägt ihr Junges in einem Beutel am Bauch.",
+     "Es ist das größte Beuteltier Australiens und eines seiner Symbole."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Das Känguru ist ein wildes Tier, das Gras frisst.",
+     "Wie viele Tiere heißer Gegenden ist es in der Dämmerung am aktivsten.",
+     "Die langen, kräftigen Hinterbeine erlauben riesige Sprünge.",
+     "Das Weibchen trägt das Junge im Beutel am Bauch.",
+     "Die Definition: das größte Beuteltier, ein Symbol Australiens."
+    ]
+   }
+  }
+ },
+ {
+  "id": "mira-v2-vulcano",
+  "parola": "vulcano",
+  "difficolta": "normal",
+  "categoria": "Geografia",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune e indizi validi in tutte e 6 le lingue",
+  "origine": "mira-v2 (prova pilota, corretto da Claude)",
+  "esito": "corretto",
+  "motivo": "Corretti «di questo» e «dagli interni» in italiano, «Fires fire» in inglese, «Oeffnung» in tedesco; rifatto il portoghese.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "vulcano",
+     "vulcani"
+    ],
+    "indizi": [
+     "Si trova in molte parti del mondo, perfino sotto il mare.",
+     "Può dormire per secoli e poi svegliarsi all'improvviso.",
+     "Dal fianco di una montagna sputa fuoco, fumo e cenere.",
+     "Un'eruzione antica ha dato all'isola di Santorini la forma di oggi.",
+     "È una montagna da cui esce la lava dall'interno della Terra."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "I vulcani sono in tutti i continenti e anche sul fondo degli oceani.",
+     "Un vulcano può restare quieto per secoli e poi eruttare di colpo.",
+     "Durante l'eruzione esce materiale incandescente, fumo e cenere.",
+     "La grande eruzione di Thera, più di tremila anni fa, ha disegnato Santorini.",
+     "È la definizione: la montagna da cui esce la lava."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "volcano",
+     "volcanoes",
+     "volcanos"
+    ],
+    "indizi": [
+     "It can be found in many parts of the world, even under the sea.",
+     "It can sleep for centuries and then suddenly wake up.",
+     "From the side of a mountain it spits fire, smoke and ash.",
+     "An ancient eruption gave the island of Santorini its present shape.",
+     "It is a mountain from which lava rises from deep inside the Earth."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Volcanoes exist on every continent and on the ocean floor.",
+     "A volcano can stay quiet for centuries and then erupt suddenly.",
+     "During an eruption it throws out glowing material, smoke and ash.",
+     "The great Thera eruption, over three thousand years ago, shaped Santorini.",
+     "The definition: the mountain that lava comes out of."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "volcán",
+     "volcanes"
+    ],
+    "indizi": [
+     "Se encuentra en muchas partes del mundo, incluso bajo el mar.",
+     "Puede dormir durante siglos y luego despertar de repente.",
+     "Desde la ladera de una montaña escupe fuego, humo y ceniza.",
+     "Una erupción antigua dio a la isla de Santorini su forma actual.",
+     "Es una montaña por la que sale la lava del interior de la Tierra."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Hay volcanes en todos los continentes y en el fondo del océano.",
+     "Un volcán puede estar tranquilo durante siglos y entrar en erupción de golpe.",
+     "En la erupción expulsa material incandescente, humo y ceniza.",
+     "La gran erupción de Thera, hace más de tres mil años, dio forma a Santorini.",
+     "La definición: la montaña por la que sale la lava."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "vulcão",
+     "vulcões"
+    ],
+    "indizi": [
+     "Existe em muitas partes do mundo, até debaixo do mar.",
+     "Pode dormir por séculos e depois acordar de repente.",
+     "Da encosta de uma montanha cospe fogo, fumaça e cinzas.",
+     "Uma erupção antiga deu à ilha de Santorini sua forma atual.",
+     "É uma montanha por onde sai a lava do interior da Terra."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Há vulcões em todos os continentes e no fundo do oceano.",
+     "Um vulcão pode ficar quieto por séculos e entrar em erupção de repente.",
+     "Na erupção ele lança material incandescente, fumaça e cinzas.",
+     "A grande erupção de Thera, há mais de três mil anos, deu forma a Santorini.",
+     "A definição: a montanha por onde sai a lava."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "volcan",
+     "volcans"
+    ],
+    "indizi": [
+     "On en trouve dans de nombreuses régions du monde, même sous la mer.",
+     "Peut dormir pendant des siècles, puis se réveiller soudain.",
+     "Depuis le flanc d'une montagne, crache du feu, de la fumée et des cendres.",
+     "Une éruption ancienne a donné à l'île de Santorin sa forme actuelle.",
+     "C'est une montagne d'où sort la lave venue de l'intérieur de la Terre."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Il y a des volcans sur tous les continents et au fond des océans.",
+     "Un volcan peut rester calme pendant des siècles puis entrer en éruption.",
+     "Pendant l'éruption, il rejette des matériaux brûlants, de la fumée et des cendres.",
+     "La grande éruption de Théra, il y a plus de trois mille ans, a dessiné Santorin.",
+     "La définition : la montagne d'où sort la lave."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Vulkan",
+     "Vulkane",
+     "Vulkans",
+     "Vulkanen"
+    ],
+    "indizi": [
+     "Man findet ihn in vielen Teilen der Welt, sogar unter dem Meer.",
+     "Kann jahrhundertelang schlafen und dann plötzlich erwachen.",
+     "Aus der Flanke eines Berges spuckt er Feuer, Rauch und Asche.",
+     "Ein uralter Ausbruch gab der Insel Santorini ihre heutige Form.",
+     "Ein Berg, aus dem Lava aus dem Inneren der Erde austritt."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Vulkane gibt es auf allen Kontinenten und am Meeresboden.",
+     "Ein Vulkan kann jahrhundertelang ruhig sein und dann plötzlich ausbrechen.",
+     "Beim Ausbruch schleudert er glühendes Gestein, Rauch und Asche heraus.",
+     "Der große Ausbruch von Thera vor über dreitausend Jahren formte Santorini.",
+     "Die Definition: der Berg, aus dem Lava austritt."
+    ]
+   }
+  }
+ },
+ {
+  "id": "mira-v2-cipolla",
+  "parola": "cipolla",
+  "difficolta": "easy",
+  "categoria": "Cibo e cucina",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune e indizi validi in tutte e 6 le lingue",
+  "origine": "mira-v2 (prova pilota, corretto da Claude)",
+  "esito": "corretto",
+  "motivo": "Tolti gli aggettivi al femminile che svelavano il genere (cruda, cotta, piena) e corretto il francese; indizi in inglese meno ripetitivi.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cipolla",
+     "cipolle"
+    ],
+    "indizi": [
+     "Si trova in quasi tutte le cucine del mondo.",
+     "Dà sapore a tantissimi piatti, dal sugo alla minestra.",
+     "Sotto una buccia sottile nasconde tanti strati, uno dentro l'altro.",
+     "Tagliarla fa piangere anche chi non è triste.",
+     "Bulbo dal gusto forte, base di soffritti e zuppe."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "La cipolla si usa nelle cucine di tutto il mondo.",
+     "È la base di sughi, minestre e tantissime ricette.",
+     "Sotto la buccia la cipolla è fatta di strati concentrici.",
+     "Tagliandola si libera una sostanza che fa lacrimare gli occhi.",
+     "È la definizione: il bulbo che sta alla base del soffritto."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "onion",
+     "onions"
+    ],
+    "indizi": [
+     "It is found in almost every kitchen in the world.",
+     "It adds flavour to countless dishes, from sauces to soups.",
+     "Under a thin skin it hides many layers, one inside another.",
+     "Cutting it makes even happy people cry.",
+     "A bulb with a strong taste, the base of many stews."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Onions are used in kitchens all over the world.",
+     "They are the base of sauces, soups and countless recipes.",
+     "Under its skin an onion is made of rings, one inside the other.",
+     "Cutting it releases a substance that makes your eyes water.",
+     "The definition: the bulb at the base of many stews."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cebolla",
+     "cebollas"
+    ],
+    "indizi": [
+     "Se encuentra en casi todas las cocinas del mundo.",
+     "Da sabor a muchísimos platos, de las salsas a las sopas.",
+     "Bajo una piel fina esconde muchas capas, una dentro de otra.",
+     "Cortarla hace llorar incluso a quien está contento.",
+     "Bulbo de sabor fuerte, base de muchos guisos."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "La cebolla se usa en las cocinas de todo el mundo.",
+     "Es la base de salsas, sopas e innumerables recetas.",
+     "Bajo la piel, la cebolla está hecha de capas, una dentro de otra.",
+     "Al cortarla suelta una sustancia que hace llorar los ojos.",
+     "La definición: el bulbo que es la base de muchos guisos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cebola",
+     "cebolas"
+    ],
+    "indizi": [
+     "Está presente em quase todas as cozinhas do mundo.",
+     "Dá sabor a muitíssimos pratos, dos molhos às sopas.",
+     "Sob uma casca fina esconde muitas camadas, uma dentro da outra.",
+     "Cortá-la faz chorar até quem está feliz.",
+     "Bulbo de sabor forte, base de muitos refogados."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "A cebola é usada em cozinhas do mundo inteiro.",
+     "É a base de molhos, sopas e inúmeras receitas.",
+     "Sob a casca, a cebola é feita de camadas, uma dentro da outra.",
+     "Ao cortá-la, ela solta uma substância que faz os olhos lacrimejarem.",
+     "A definição: o bulbo que é a base de muitos refogados."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "oignon",
+     "oignons",
+     "ognon"
+    ],
+    "indizi": [
+     "On le trouve dans presque toutes les cuisines du monde.",
+     "Donne du goût à d'innombrables plats, des sauces aux soupes.",
+     "Sous une peau fine, cache de nombreuses couches emboîtées.",
+     "Le couper fait pleurer même les gens heureux.",
+     "Bulbe au goût fort, base de nombreux ragoûts."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "L'oignon est utilisé dans les cuisines du monde entier.",
+     "Il est la base de sauces, de soupes et d'innombrables recettes.",
+     "Sous sa peau, l'oignon est fait de couches emboîtées les unes dans les autres.",
+     "En le coupant, il libère une substance qui fait pleurer les yeux.",
+     "La définition : le bulbe à la base de nombreux ragoûts."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Zwiebel",
+     "Zwiebeln"
+    ],
+    "indizi": [
+     "Fast jede Küche der Welt hat davon einen Vorrat.",
+     "Gibt unzähligen Gerichten Geschmack, von Soßen bis zu Suppen.",
+     "Unter einer dünnen Haut verbergen sich viele Schichten, eine in der anderen.",
+     "Wer sie schneidet, muss oft weinen, auch wenn er glücklich ist.",
+     "Ein Gemüse mit scharfem Geschmack, Grundlage vieler Eintöpfe."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Zwiebeln werden in Küchen auf der ganzen Welt verwendet.",
+     "Sie sind die Grundlage von Soßen, Suppen und unzähligen Rezepten.",
+     "Unter der Haut besteht die Zwiebel aus Schichten, eine in der anderen.",
+     "Beim Schneiden setzt sie einen Stoff frei, der die Augen tränen lässt.",
+     "Die Definition: das scharfe Gemüse, Grundlage vieler Eintöpfe."
+    ]
+   }
+  }
+ }
+]
