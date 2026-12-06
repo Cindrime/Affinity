@@ -124,7 +124,10 @@ class Obiettivi {
           final i = [...e.indizi];
           final primo = i.removeAt(0);
           i.insert(1, primo);
-          return Enigma(id: e.id, parola: e.parola, indizi: i, difficolta: e.difficolta, forme: e.forme, autore: e.autore, tema: e.tema);
+          final s = [...e.spiegazioni];
+          if (s.length == e.indizi.length) s.insert(1, s.removeAt(0));
+          return Enigma(id: e.id, parola: e.parola, indizi: i, difficolta: e.difficolta, forme: e.forme, autore: e.autore, tema: e.tema,
+              spiegazioni: s.length == i.length ? s : const [], portata: e.portata, motivoPortata: e.motivoPortata);
         }
       }
     }

@@ -897,6 +897,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
                               onScarta: () => _rifai(e),
                               onElimina: () => _elimina(e),
                               onSegnala: (k) => _segnala(e, k),
+                              onPortata: () => cambiaPortata(context, widget.gioco, e, () => setState(() {})),
                             );
                             if (_serie) {
                               final id = e['id'].toString(), si = _scelti.contains(id);
@@ -1003,8 +1004,10 @@ class _CatalogoState extends State<_Catalogo> with AutomaticKeepAliveClientMixin
     final g = widget.gioco;
     final srv = _server[e.id];
     final info = [g.temaDi(e), Enigma.nomiDifficolta[g.difficoltaDi(e)] ?? g.difficoltaDi(e)].whereType<String>().join(' · ');
-    if (srv != null) return {...srv, 'tema': info, 'stato': (srv['stato'] ?? 'nuovo').toString(), 'stat': _stat[e.parola]};
+    final portata = {'portata': e.portata, 'motivoPortata': e.motivoPortata};
+    if (srv != null) return {...portata, ...srv, 'tema': info, 'stato': (srv['stato'] ?? 'nuovo').toString(), 'stat': _stat[e.parola]};
     return {
+      ...portata,
       'id': e.id,
       'parola': e.parola,
       'indizi': e.indizi,
@@ -1176,6 +1179,11 @@ class _CatalogoState extends State<_Catalogo> with AutomaticKeepAliveClientMixin
                               onScarta: () => _rifai(e),
                               onElimina: () => _elimina(e),
                               onSegnala: (k) => _segnala(e, k),
+                              onPortata: () => cambiaPortata(context, widget.gioco, e, () async {
+                                // la scheda del catalogo si ricostruisce dal telefono: si riscarica l'etichetta nuova
+                                await widget.gioco.scaricaModificheCatalogo();
+                                if (mounted) setState(() {});
+                              }),
                             );
                           },
                         ),
@@ -1337,8 +1345,11 @@ class _CartaEnigma extends StatelessWidget {
 
   /// Per gli enigmi del catalogo dell'app: «Scarta» li toglie dal gioco, «Approva» accetta la correzione di Surrexi.
   final bool catalogo;
+
+  /// Tocco sull'etichetta 🌍/lingua: si sceglie un'altra etichetta.
+  final VoidCallback? onPortata;
   const _CartaEnigma(
-      {required this.e, required this.onTieni, required this.onScarta, required this.onElimina, required this.onSegnala, this.catalogo = false, this.onProva, this.onEspansione, this.onTornei, this.onGratis, this.nomeEspansione});
+      {required this.e, required this.onTieni, required this.onScarta, required this.onElimina, required this.onSegnala, this.catalogo = false, this.onProva, this.onEspansione, this.onTornei, this.onGratis, this.nomeEspansione, this.onPortata});
 
   @override
   Widget build(BuildContext context) {
@@ -1383,6 +1394,7 @@ class _CartaEnigma extends StatelessWidget {
             ),
         ]),
         if (extra.isNotEmpty) Text(extra.join(' · '), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+        EtichettaPortata(e: e, onTap: onPortata),
         if (onProva != null) TextButton.icon(onPressed: onProva, icon: const Icon(Icons.visibility_outlined), label: const Text('Prova alla cieca')),
         // idea 10: i numeri dell'enigma (partite, quanti lo trovano, indizi e tentativi medi)
         if (e['stat'] is Map && ((e['stat'] as Map)['g'] as num? ?? 0) > 0)
@@ -3457,4 +3469,83 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
       ]),
     );
   }
+}
+
+/// Etichetta dell'enigma: «🌍 Internazionale» (va anche in 1v1, tornei e Daily) oppure «Solo tedesco»
+/// (solo Solo e Infinito, in quella lingua), con il motivo in una riga. Con un tocco si cambia.
+class EtichettaPortata extends StatelessWidget {
+  final Map<String, dynamic> e;
+  final VoidCallback? onTap;
+  const EtichettaPortata({super.key, required this.e, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = e['portata'] as String?;
+    final inter = p == null || p == 'internazionale';
+    final nome = inter ? '🌍 Internazionale' : 'Solo ${Enigma.nomiLingue[p] ?? p}';
+    final motivo = (e['motivoPortata'] as String?) ?? (p == null ? 'non ancora controllato: per ora vale come internazionale' : '');
+    final colore = inter ? const Color(0xFF7BE0A0) : const Color(0xFFFFC46B);
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10), color: colore.withValues(alpha: .12), border: Border.all(color: colore.withValues(alpha: .5))),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Flexible(
+              child: Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: nome, style: TextStyle(color: colore, fontWeight: FontWeight.w800)),
+                    if (motivo.isNotEmpty) TextSpan(text: ' · $motivo', style: const TextStyle(color: kSmorto)),
+                  ]),
+                  style: const TextStyle(fontSize: 12.5)),
+            ),
+            if (onTap != null) ...[const SizedBox(width: 6), Icon(Icons.edit_outlined, size: 14, color: colore)],
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Sceglie un'altra etichetta per l'enigma e la manda al server.
+Future<void> cambiaPortata(BuildContext context, Gioco g, Map<String, dynamic> e, VoidCallback aggiorna) async {
+  final attuale = (e['portata'] as String?) ?? 'internazionale';
+  final scelta = await showModalBottomSheet<String>(
+    context: context,
+    backgroundColor: const Color(0xFF18152D),
+    builder: (c) => SafeArea(
+      child: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 18, 20, 6),
+            child: Text('Dove vale questo enigma?', style: TextStyle(color: kOroChiaro, fontSize: 17, fontWeight: FontWeight.w700)),
+          ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text('Solo gli internazionali escono in 1v1, tornei e Daily.', style: TextStyle(color: kSmorto, fontSize: 13)),
+          ),
+          for (final x in ['internazionale', ...Enigma.nomiLingue.keys])
+            ListTile(
+              leading: Icon(x == attuale ? Icons.radio_button_checked : Icons.radio_button_off, color: kOroChiaro),
+              title: Text(x == 'internazionale' ? '🌍 Internazionale' : 'Solo ${Enigma.nomiLingue[x]}', style: const TextStyle(color: kTesto)),
+              onTap: () => Navigator.pop(c, x),
+            ),
+        ]),
+      ),
+    ),
+  );
+  if (scelta == null || scelta == attuale) return;
+  final (j, err) = await g.account.gestione('portata', {'id': e['id'], 'portata': scelta});
+  if (!context.mounted) return;
+  if (err != null) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+    return;
+  }
+  e['portata'] = scelta;
+  e['motivoPortata'] = (j?['motivo'] as String?) ?? "cambiata dall'admin";
+  aggiorna();
 }

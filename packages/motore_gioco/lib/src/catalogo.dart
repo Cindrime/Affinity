@@ -78,7 +78,12 @@ class Catalogo {
   Enigma daily(DateTime giorno) {
     final lista = ordineDaily.isEmpty ? base.map((e) => e.id).toList() : ordineDaily;
     final n = DateTime.utc(giorno.year, giorno.month, giorno.day).difference(DateTime.utc(2026, 1, 1)).inDays;
-    return perId(lista[n % lista.length]) ?? base.first;
+    // il Daily è uguale in tutte le lingue: si saltano gli enigmi di una lingua sola
+    for (var k = 0; k < lista.length; k++) {
+      final e = perId(lista[(n + k) % lista.length]);
+      if (e != null && e.internazionale) return e;
+    }
+    return base.first;
   }
 
   /// Un enigma Classic non ancora risolto, scelto a caso tra quelli adatti al livello.

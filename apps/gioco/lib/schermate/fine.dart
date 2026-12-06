@@ -167,6 +167,7 @@ class _Fine extends StatelessWidget {
             ),
             child: Text(e.definizione, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, height: 1.4, color: kTesto)),
           ),
+          if (e.spiegazioni.isNotEmpty) PercheIndizi(enigma: e, usati: p.indiziUsati, aperto: !p.risolta),
           if (_statisticheDifficolta(g.difficoltaVere[e.parola]) case final descrizione?) ...[
             const SizedBox(height: 6),
             Text(descrizione,
@@ -327,6 +328,56 @@ class _Spiegazione extends StatelessWidget {
         ]),
         textAlign: TextAlign.center,
         style: const TextStyle(color: kTesto, fontSize: 14.5, fontStyle: FontStyle.italic, height: 1.35),
+      ),
+    );
+  }
+}
+
+/// «Perché questi indizi?»: una riga per indizio che spiega il legame con la parola.
+/// Così anche chi perde capisce che l'enigma era giusto, e impara qualcosa.
+/// Si apre da solo se la partita è persa; gli indizi non visti sono segnati.
+class PercheIndizi extends StatelessWidget {
+  final Enigma enigma;
+  final int usati;
+  final bool aperto;
+  const PercheIndizi({super.key, required this.enigma, required this.usati, this.aperto = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final e = enigma;
+    final n = e.indizi.length < e.spiegazioni.length ? e.indizi.length : e.spiegazioni.length;
+    return Theme(
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        initiallyExpanded: aperto,
+        tilePadding: const EdgeInsets.symmetric(horizontal: 4),
+        childrenPadding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+        iconColor: kOroChiaro,
+        collapsedIconColor: kOroChiaro,
+        title: const Text('Perché questi indizi?', style: TextStyle(color: kOroChiaro, fontSize: 15)),
+        children: [
+          for (var i = 0; i < n; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Container(
+                  width: 24, height: 24,
+                  alignment: Alignment.center,
+                  margin: const EdgeInsets.only(right: 10, top: 1),
+                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: i < usati ? kOro : kSmorto)),
+                  child: Text('${i + 1}', style: TextStyle(color: i < usati ? kOro : kSmorto, fontSize: 12, fontWeight: FontWeight.w700)),
+                ),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(e.indizi[i] + (i < usati ? '' : '  · non visto'),
+                        style: TextStyle(color: i < usati ? kTesto : kSmorto, fontSize: 13.5, fontStyle: FontStyle.italic, height: 1.3)),
+                    const SizedBox(height: 3),
+                    Text(e.spiegazioni[i], style: const TextStyle(color: kTesto, fontSize: 14.5, height: 1.35)),
+                  ]),
+                ),
+              ]),
+            ),
+        ],
       ),
     );
   }

@@ -1,4 +1,4 @@
-import { applicaRevisione, enigmi as base, soluzioneClassica, percorsi } from './percorsi.js';
+import { applicaRevisione, enigmi as base, soluzioneClassica, percorsi, internazionale } from './percorsi.js';
 import * as Avventure from './avventure.js';
 // Lato Raccolta (contenuti): espansioni di Surrexi e coda delle proposte dei giocatori.
 // Regola: niente di questo file scrive negli eventi di addestramento (e:), nelle lezioni (l:) o negli errori di Surrexi
@@ -481,11 +481,11 @@ export async function rotte(rac, pth, req, token, ora) {
           return esito;
         }));
       }
-      const tutti = percorsi.weekend.map(id => base.get(id));
+      const tutti = percorsi.weekend.filter(internazionale).map(id => base.get(id));
       for (const [k, r] of await st.list({ prefix: "ris:" })) {
         if (r.dest !== "torneo-party") continue;
         const v = await st.get(chiaveQ(k.slice(4)));
-        if (enigmaValido(v) && !soluzioneClassica(v)) tutti.push(v);
+        if (enigmaValido(v) && !soluzioneClassica(v) && internazionale(v)) tutti.push(v);
       }
       for (let i = tutti.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [tutti[i], tutti[j]] = [tutti[j], tutti[i]]; }
       return R({ enigmi: tutti.slice(0, n).map((v) => ({ id: v.id, parola: v.parola, indizi: v.indizi.slice(0, 5), difficolta: v.difficolta || "normal", ...(v.forme ? { forme: v.forme } : {}) })) });

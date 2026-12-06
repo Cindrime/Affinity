@@ -1,5 +1,5 @@
 import * as Rivali from "./eco/rivali.js";
-import { percorsi, scegliDuello, percorsoUtente, registraSolo, registraVittoria, rispostaEsatta, enigmi as catalogoEditoriale } from './eco/percorsi.js';
+import { percorsi, scegliDuello, percorsoUtente, registraSolo, registraVittoria, rispostaEsatta, internazionale, enigmi as catalogoEditoriale } from './eco/percorsi.js';
 import { accendiGiorno, atlanteClub } from "./eco/cielo_club.js";
 import { rivincita } from "./eco/rivincita.js";
 import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
@@ -763,6 +763,7 @@ export class Raccolta extends DurableObject {
     const m = await st.list({ prefix: "q:" }), nuovi = [], vecchi = [], ris = await EcoR.idsRiservati(st);
     for (const [, v] of m) {
       if (v.stato !== "ok" || usati.has(v.id) || coda.includes(v.id) || ris.has(v.id)) continue;
+      if (!internazionale(v)) continue; // il Daily è uguale in tutte le lingue
       const pd = await st.get("pd:" + String(v.parola).toLowerCase());
       (pd && pd.g > 0 ? vecchi : nuovi).push(v.id);
     }
@@ -1441,7 +1442,29 @@ export class Raccolta extends DurableObject {
         else if (v.stato === "ok") corretti.push({ id: v.id, indizi: v.indizi });
         else sospesi.push(v.id);
       }
-      return Response.json({ sospesi, tolti, corretti });
+      // etichette 🌍/lingua cambiate dall'admin sugli enigmi del catalogo
+      const portate = {};
+      for (const [k, x] of await this.ctx.storage.list({ prefix: "pt:" })) portate[k.slice(3)] = { portata: x.portata, motivo: x.motivo || "" };
+      return Response.json({ sospesi, tolti, corretti, portate });
+    }
+    // l'admin cambia con un tocco l'etichetta di un enigma: «internazionale» o la sola lingua in cui vale
+    if (pth === "/api/enigma-portata" && req.method === "POST") {
+      const st = this.ctx.storage; let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
+      const portata = String(b.portata || "").toLowerCase(), motivo = String(b.motivo || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 200);
+      if (!["internazionale", "it", "en", "es", "pt", "fr", "de"].includes(portata)) return Response.json({ errore: "Etichetta non valida." }, { status: 400 });
+      const k = chiaveEnigma(b.id);
+      if (!k) return Response.json({ errore: "dati" }, { status: 400 });
+      const scelta = { portata, motivo: motivo || "cambiata dall'admin", chi: String(b.chi || "admin").slice(0, 30), quando: new Date().toISOString() };
+      if (k.startsWith("q:")) {
+        const v = await st.get(k);
+        if (!v) return Response.json({ errore: "Enigma non trovato." }, { status: 404 });
+        v.portata = portata; v.motivoPortata = scelta.motivo; v.portataDa = scelta.chi;
+        await st.put(k, v);
+        // un enigma diventato «di una lingua sola» non può più essere il Daily
+        if (portata !== "internazionale") await st.put("dyCoda", ((await st.get("dyCoda")) || []).filter((x) => x !== v.id));
+      } else await st.put("pt:" + k.slice(3), scelta);
+      await st.put("qVersione", ((await st.get("qVersione")) || 0) + 1);
+      return Response.json({ ok: true, ...scelta });
     }
     if (pth === "/api/enigmi-rivisto" && req.method === "POST") {
       const st = this.ctx.storage; let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
@@ -3715,7 +3738,8 @@ export class Utenti extends DurableObject {
       const tn = await st.transaction(async tx=>{
         const gara=await tx.get(tk) || {membri:{}};
         if (!gara.enigmi) {
-          const liberi=[...percorsi.weekend];
+          let liberi=percorsi.weekend.filter(internazionale); // solo enigmi uguali in tutte le lingue
+          if (liberi.length<5) liberi=[...percorsi.weekend];
           gara.enigmi=[];
           while (gara.enigmi.length<5) {
             const i=crypto.getRandomValues(new Uint32Array(1))[0]%liberi.length;
@@ -6440,6 +6464,11 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "evento" && req.method === "POST") return rac.fetch(new Request("https://x/api/evento", { method: "POST", body: await req.text() }));
       if (cosa === "programmati") return ut.fetch(new Request("https://x/api/acc/admin-programmati", { method: "POST", body: req.method === "POST" ? await req.text() : "{}", headers: { "x-admin": TOKEN } }));
       if (cosa === "catalogo") return rac.fetch(new Request("https://x/api/catalogo-revisione"));
+      if (cosa === "portata" && req.method === "POST") {
+        let corpo = {}; try { corpo = JSON.parse((await req.text()) || "{}"); } catch (e) { return J({ errore: "json" }, 400); }
+        registraAzioneAdmin(rac, ctx, chiAdmin, "etichetta " + corpo.id + " → " + corpo.portata);
+        return rac.fetch(new Request("https://x/api/enigma-portata", { method: "POST", body: JSON.stringify({ ...corpo, chi: chiAdmin }) }));
+      }
       if (cosa === "catalogo-segnala" && req.method === "POST") return rac.fetch(new Request("https://x/api/catalogo-segnala", { method: "POST", body: await req.text() }));
       if (cosa === "segnalazioni") return rac.fetch(new Request("https://x/api/segnalazioni"));
       if (cosa === "pagella") return rac.fetch(new Request("https://x/api/pagella"));

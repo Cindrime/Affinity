@@ -4,6 +4,11 @@ import { PREZZI_ESPANSIONI, normalizza } from './config.js';
 
 export const percorsi = catalogo.percorsi;
 export const enigmi = new Map([...catalogo.enigmi, ...catalogo.classicaExtra].map(e => [e.id, e]));
+// Etichetta di ogni enigma (dicembre 2026): «internazionale» se esiste e regge in tutte e 6 le lingue,
+// altrimenti il codice della sola lingua in cui vale. Solo gli internazionali vanno in 1v1, tornei e Daily,
+// così due giocatori di lingue diverse hanno sempre lo stesso enigma. Senza etichetta vale come internazionale.
+export const internazionale = (x) => { const e = typeof x === 'string' ? enigmi.get(x) : x; return !e || !e.portata || e.portata === 'internazionale'; };
+const soloInternazionali = (lista) => { const f = lista.filter(internazionale); return f.length ? f : lista; };
 const formeClassiche = new Set([...percorsi.solo, ...percorsi.classica].flatMap(id => {
   const e = enigmi.get(id);
   return [e.parola, ...e.forme].map(normalizza);
@@ -17,8 +22,8 @@ export function soluzioneClassica(e) {
   return [e.parola, ...(e.forme || [])].some(f => formeClassiche.has(normalizza(f)));
 }
 export function scegliDuello(classica, proposto, esclusi = []) {
-  const candidati = classica ? percorsi.classica.filter(id => !esclusi.includes(id)) : percorsi.classificata;
-  const lista = candidati.length ? candidati : percorsi.classica;
+  const candidati = soloInternazionali(classica ? percorsi.classica.filter(id => !esclusi.includes(id)) : percorsi.classificata);
+  const lista = candidati.length ? candidati : soloInternazionali(percorsi.classica);
   return lista.includes(proposto) ? proposto : lista[crypto.getRandomValues(new Uint32Array(1))[0] % lista.length];
 }
 
