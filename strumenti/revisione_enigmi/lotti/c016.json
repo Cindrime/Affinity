@@ -1,0 +1,653 @@
+[
+ {
+  "id": "gen-65c42a7ed3b8a5952a35",
+  "parola": "stampante",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il quarto indizio valeva anche per fotocopiatrice e fax: ora parla del file trasformato in foglio; quinto più vivace.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "stampante",
+     "stampanti"
+    ],
+    "indizi": [
+     "Si usa spesso in ufficio.",
+     "Può ricevere dati da un computer.",
+     "Può usare toner o inchiostro.",
+     "Trasforma un file del computer in un foglio di carta.",
+     "Ne esistono a getto d'inchiostro, laser e anche per creare oggetti in plastica."
+    ],
+    "spiegazioni": [
+     "Le stampanti sono tra gli apparecchi più comuni negli uffici.",
+     "Il computer le invia il documento con un cavo o senza fili.",
+     "Le stampanti laser usano il toner, quelle a getto l'inchiostro.",
+     "Stampare vuol dire trasformare un file in un foglio di carta.",
+     "Oltre a quelle a getto e laser esistono le stampanti 3D, che creano oggetti."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "printer",
+     "printers"
+    ],
+    "indizi": [
+     "It is often used in offices.",
+     "It can receive data from a computer.",
+     "It can use toner or ink.",
+     "It turns a computer file into a sheet of paper.",
+     "There are inkjet and laser models, and even ones that build plastic objects."
+    ],
+    "spiegazioni": [
+     "Printers are among the most common machines in offices.",
+     "The computer sends it the document by cable or wirelessly.",
+     "Laser printers use toner, inkjet printers use ink.",
+     "Printing means turning a file into a sheet of paper.",
+     "Besides inkjet and laser there are 3D printers, which build objects."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "impresora",
+     "impresoras"
+    ],
+    "indizi": [
+     "Se usa a menudo en la oficina.",
+     "Puede recibir datos de un ordenador.",
+     "Puede usar tóner o tinta.",
+     "Convierte un archivo del ordenador en una hoja de papel.",
+     "Existen modelos de chorro de tinta, láser e incluso para crear objetos de plástico."
+    ],
+    "spiegazioni": [
+     "Las impresoras están entre los aparatos más comunes de las oficinas.",
+     "El ordenador le envía el documento por cable o sin cables.",
+     "Las impresoras láser usan tóner, las de chorro usan tinta.",
+     "Imprimir es convertir un archivo en una hoja de papel.",
+     "Además de las de chorro y láser existen las impresoras 3D, que crean objetos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "impressora",
+     "impressoras"
+    ],
+    "indizi": [
+     "Usa-se muito em escritórios.",
+     "Pode receber dados de um computador.",
+     "Pode usar toner ou tinta.",
+     "Transforma um arquivo do computador em uma folha de papel.",
+     "Existem modelos a jato de tinta, laser e até para criar objetos de plástico."
+    ],
+    "spiegazioni": [
+     "As impressoras estão entre os aparelhos mais comuns nos escritórios.",
+     "O computador manda o documento por cabo ou sem fio.",
+     "Impressoras a laser usam toner, as a jato usam tinta.",
+     "Imprimir é transformar um arquivo em uma folha de papel.",
+     "Além das a jato e laser existem impressoras 3D, que criam objetos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "imprimante",
+     "imprimantes"
+    ],
+    "indizi": [
+     "Cela sert souvent au bureau.",
+     "Cela peut recevoir des données d'un ordinateur.",
+     "Cela peut utiliser du toner ou de l'encre.",
+     "Cela transforme un fichier d'ordinateur en feuille de papier.",
+     "Il existe des modèles à jet d'encre, laser et même pour créer des objets en plastique."
+    ],
+    "spiegazioni": [
+     "Les imprimantes sont parmi les appareils les plus courants au bureau.",
+     "L'ordinateur lui envoie le document par câble ou sans fil.",
+     "Les imprimantes laser utilisent du toner, celles à jet de l'encre.",
+     "Imprimer, c'est transformer un fichier en feuille de papier.",
+     "En plus du jet d'encre et du laser, il existe des imprimantes 3D qui créent des objets."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Drucker"
+    ],
+    "indizi": [
+     "Man nutzt es oft im Büro.",
+     "Es kann Daten von einem Computer empfangen.",
+     "Es kann Toner oder Tinte verwenden.",
+     "Es macht aus einer Computerdatei ein Blatt Papier.",
+     "Es gibt Tintenstrahl- und Lasermodelle, sogar welche, die Plastikobjekte bauen."
+    ],
+    "spiegazioni": [
+     "Drucker gehören zu den häufigsten Geräten im Büro.",
+     "Der Computer schickt das Dokument per Kabel oder Funk.",
+     "Laserdrucker nutzen Toner, Tintenstrahldrucker Tinte.",
+     "Drucken heißt, eine Datei auf ein Blatt Papier zu bringen.",
+     "Neben Tintenstrahl und Laser gibt es 3D-Drucker, die Gegenstände bauen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-65c978c249f5d9537611",
+  "parola": "marte",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il monte Olimpo al primo indizio era un luogo troppo presto (e faceva pensare alla Grecia); indizi riordinati, tolto «quarto» (numero).",
+  "portata": "internazionale",
+  "motivoPortata": "Nome uguale o quasi in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "marte"
+    ],
+    "indizi": [
+     "Nessun essere umano ha ancora camminato su di me.",
+     "Diversi robot hanno percorso il mio suolo.",
+     "La mia superficie contiene ossidi di ferro.",
+     "Le mie lune si chiamano Fobos e Deimos.",
+     "Mi chiamano il pianeta rosso e porto il nome del dio della guerra."
+    ],
+    "spiegazioni": [
+     "Gli astronauti sono stati solo sulla Luna: su Marte nessuno ha ancora camminato.",
+     "Rover come Curiosity e Perseverance hanno esplorato il suolo marziano.",
+     "La ruggine, cioè ossido di ferro, dà a Marte il suo colore.",
+     "Fobos e Deimos sono le due piccole lune di Marte.",
+     "Marte è il pianeta rosso e porta il nome del dio romano della guerra."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "mars"
+    ],
+    "indizi": [
+     "No human has ever walked on me yet.",
+     "Several robots have travelled across my ground.",
+     "My surface contains iron oxides.",
+     "My moons are called Phobos and Deimos.",
+     "They call me the red planet, named after the god of war."
+    ],
+    "spiegazioni": [
+     "Astronauts have only been to the Moon; nobody has walked on Mars yet.",
+     "Rovers like Curiosity and Perseverance have explored the Martian ground.",
+     "Rust, that is iron oxide, gives Mars its colour.",
+     "Phobos and Deimos are the two small moons of Mars.",
+     "Mars is the red planet, named after the Roman god of war."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "marte"
+    ],
+    "indizi": [
+     "Ningún ser humano ha caminado todavía sobre mí.",
+     "Varios robots han recorrido mi suelo.",
+     "Mi superficie contiene óxidos de hierro.",
+     "Mis lunas se llaman Fobos y Deimos.",
+     "Me llaman el planeta rojo y llevo el nombre del dios de la guerra."
+    ],
+    "spiegazioni": [
+     "Los astronautas solo han estado en la Luna; nadie ha caminado aún por Marte.",
+     "Róveres como Curiosity y Perseverance han explorado el suelo marciano.",
+     "El óxido de hierro, es decir la herrumbre, da a Marte su color.",
+     "Fobos y Deimos son las dos pequeñas lunas de Marte.",
+     "Marte es el planeta rojo y lleva el nombre del dios romano de la guerra."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "marte"
+    ],
+    "indizi": [
+     "Nenhum ser humano caminhou sobre mim ainda.",
+     "Vários robôs já percorreram meu solo.",
+     "Minha superfície contém óxidos de ferro.",
+     "Minhas luas se chamam Fobos e Deimos.",
+     "Me chamam de planeta vermelho e tenho o nome do deus da guerra."
+    ],
+    "spiegazioni": [
+     "Os astronautas só estiveram na Lua; ninguém caminhou em Marte ainda.",
+     "Robôs como Curiosity e Perseverance exploraram o solo marciano.",
+     "A ferrugem, ou óxido de ferro, dá a Marte sua cor.",
+     "Fobos e Deimos são as duas pequenas luas de Marte.",
+     "Marte é o planeta vermelho e tem o nome do deus romano da guerra."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "mars"
+    ],
+    "indizi": [
+     "Aucun être humain n'a encore marché sur moi.",
+     "Plusieurs robots ont parcouru mon sol.",
+     "Ma surface contient des oxydes de fer.",
+     "Mes lunes s'appellent Phobos et Deimos.",
+     "On m'appelle la planète rouge et je porte le nom du dieu de la guerre."
+    ],
+    "spiegazioni": [
+     "Les astronautes ne sont allés que sur la Lune ; personne n'a encore marché sur Mars.",
+     "Des rovers comme Curiosity et Perseverance ont exploré le sol martien.",
+     "La rouille, c'est-à-dire l'oxyde de fer, donne à Mars sa couleur.",
+     "Phobos et Deimos sont les deux petites lunes de Mars.",
+     "Mars est la planète rouge et porte le nom du dieu romain de la guerre."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Mars"
+    ],
+    "indizi": [
+     "Noch kein Mensch ist auf mir gelaufen.",
+     "Mehrere Roboter sind über meinen Boden gefahren.",
+     "Meine Oberfläche enthält Eisenoxide.",
+     "Meine Monde heißen Phobos und Deimos.",
+     "Man nennt mich den roten Planeten, benannt nach dem Kriegsgott."
+    ],
+    "spiegazioni": [
+     "Astronauten waren nur auf dem Mond; auf dem Mars ist noch niemand gelaufen.",
+     "Rover wie Curiosity und Perseverance haben den Marsboden erkundet.",
+     "Rost, also Eisenoxid, gibt dem Mars seine Farbe.",
+     "Phobos und Deimos sind die beiden kleinen Monde des Mars.",
+     "Der Mars ist der rote Planet, benannt nach dem römischen Kriegsgott."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-6668a2fb3c9ff40d16b6",
+  "parola": "melanzana",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Cotto» ed «è usato» erano maschili; il terzo indizio (parmigiana) la rivelava troppo presto: spostata al quinto.",
+  "portata": "internazionale",
+  "motivoPortata": "Ortaggio comune in tutte e sei le lingue (in inglese anche «eggplant») e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "melanzana",
+     "melanzane"
+    ],
+    "indizi": [
+     "Di solito si mangia dopo la cottura.",
+     "Cresce in estate nell'orto.",
+     "Ha una polpa spugnosa che assorbe l'olio.",
+     "La varietà più nota ha buccia viola e lucida.",
+     "Ingrediente principale della parmigiana e della moussaka."
+    ],
+    "spiegazioni": [
+     "La melanzana cruda è amara e poco digeribile: si mangia quasi sempre cotta.",
+     "È un ortaggio estivo che si raccoglie fino a settembre.",
+     "La sua polpa piena d'aria assorbe molto olio quando si frigge.",
+     "La melanzana più comune è viola scuro, quasi nera, e lucida.",
+     "Parmigiana e moussaka greca si fanno entrambe con le melanzane."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "aubergine",
+     "aubergines",
+     "eggplant",
+     "eggplants"
+    ],
+    "indizi": [
+     "It is usually eaten cooked.",
+     "It grows in summer in the vegetable garden.",
+     "Its spongy flesh soaks up oil.",
+     "The best-known variety has shiny purple skin.",
+     "The main ingredient of parmigiana and moussaka."
+    ],
+    "spiegazioni": [
+     "Raw aubergine is bitter and hard to digest, so it is almost always cooked.",
+     "It is a summer vegetable picked until September.",
+     "Its airy flesh soaks up a lot of oil when fried.",
+     "The most common aubergine is dark purple, almost black, and shiny.",
+     "Italian parmigiana and Greek moussaka are both made with aubergines."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "berenjena",
+     "berenjenas"
+    ],
+    "indizi": [
+     "Normalmente se come después de la cocción.",
+     "Crece en verano en el huerto.",
+     "Su pulpa esponjosa absorbe el aceite.",
+     "La variedad más conocida tiene piel morada y brillante.",
+     "Ingrediente principal de la parmigiana y de la musaka."
+    ],
+    "spiegazioni": [
+     "La berenjena cruda es amarga y poco digestiva: casi siempre se come cocinada.",
+     "Es una hortaliza de verano que se recoge hasta septiembre.",
+     "Su pulpa llena de aire absorbe mucho aceite al freírla.",
+     "La berenjena más común es morada oscura, casi negra, y brillante.",
+     "La parmigiana italiana y la musaka griega se hacen con berenjenas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "berinjela",
+     "berinjelas"
+    ],
+    "indizi": [
+     "Normalmente se come depois de cozinhar.",
+     "Cresce no verão na horta.",
+     "Sua polpa esponjosa absorve o óleo.",
+     "A variedade mais conhecida tem casca roxa e brilhante.",
+     "Ingrediente principal da parmegiana e da musaca."
+    ],
+    "spiegazioni": [
+     "A berinjela crua é amarga e pouco digestiva: quase sempre se come cozida.",
+     "É um legume de verão colhido até setembro.",
+     "Sua polpa cheia de ar absorve muito óleo na fritura.",
+     "A berinjela mais comum é roxo-escura, quase preta, e brilhante.",
+     "A parmegiana italiana e a musaca grega levam berinjela."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "aubergine",
+     "aubergines"
+    ],
+    "indizi": [
+     "Cela se mange en général après cuisson.",
+     "Cela pousse en été au potager.",
+     "Sa chair spongieuse absorbe l'huile.",
+     "La variété la plus connue a une peau violette et brillante.",
+     "Ingrédient principal de la parmigiana et de la moussaka."
+    ],
+    "spiegazioni": [
+     "L'aubergine crue est amère et peu digeste : on la mange presque toujours cuite.",
+     "C'est un légume d'été récolté jusqu'en septembre.",
+     "Sa chair pleine d'air absorbe beaucoup d'huile à la friture.",
+     "L'aubergine la plus courante est violet foncé, presque noire, et brillante.",
+     "La parmigiana italienne et la moussaka grecque se font avec des aubergines."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Aubergine",
+     "Auberginen",
+     "Melanzani"
+    ],
+    "indizi": [
+     "Man isst es meist gekocht.",
+     "Es wächst im Sommer im Gemüsegarten.",
+     "Sein schwammiges Fruchtfleisch saugt Öl auf.",
+     "Die bekannteste Sorte hat eine glänzende, violette Schale.",
+     "Hauptzutat von Parmigiana und Moussaka."
+    ],
+    "spiegazioni": [
+     "Rohe Aubergine ist bitter und schwer verdaulich, daher isst man sie fast immer gegart.",
+     "Sie ist ein Sommergemüse, das bis September geerntet wird.",
+     "Ihr luftiges Fruchtfleisch saugt beim Braten viel Öl auf.",
+     "Die häufigste Aubergine ist dunkelviolett, fast schwarz, und glänzend.",
+     "Italienische Parmigiana und griechische Moussaka macht man mit Auberginen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-667e8729c70e0b14f5a2",
+  "parola": "forbici",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Due impugnature» conteneva un numero e i verbi al plurale tradivano la parola: ora parla in prima persona; quinto indizio ripeteva il quarto.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "forbici",
+     "forbice"
+    ],
+    "indizi": [
+     "Mi trovi in casa e in ufficio.",
+     "Ho una parte in metallo e spesso una in plastica.",
+     "Ho lame che ruotano attorno a un perno.",
+     "Infili le dita nei miei anelli per tagliare carta o stoffa.",
+     "Mi usa il parrucchiere, e un famoso gioco mi oppone a sasso e carta."
+    ],
+    "spiegazioni": [
+     "Le forbici si trovano in quasi ogni casa e ufficio.",
+     "Le lame sono di metallo, i manici spesso di plastica colorata.",
+     "Le due lame sono unite da un perno e si chiudono incrociandosi.",
+     "I manici ad anello servono a infilare le dita per tagliare.",
+     "Il parrucchiere taglia con le forbici, e c'è il gioco sasso, carta, forbici."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "scissors",
+     "scissor"
+    ],
+    "indizi": [
+     "You'll find me at home and in the office.",
+     "I have a metal part and often a plastic one.",
+     "My blades pivot around a pin.",
+     "You put your fingers in my rings to cut paper or fabric.",
+     "Hairdressers use me, and a famous game pits me against rock and paper."
+    ],
+    "spiegazioni": [
+     "Scissors are found in almost every home and office.",
+     "The blades are metal, the handles often coloured plastic.",
+     "The two blades are joined by a pin and close by crossing.",
+     "The ring handles are where you put your fingers to cut.",
+     "Hairdressers cut with scissors, and there is the game rock, paper, scissors."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "tijeras",
+     "tijera"
+    ],
+    "indizi": [
+     "Me encuentras en casa y en la oficina.",
+     "Tengo una parte de metal y a menudo otra de plástico.",
+     "Mis hojas giran alrededor de un perno.",
+     "Metes los dedos en mis anillas para cortar papel o tela.",
+     "Me usa el peluquero, y un juego famoso me enfrenta a piedra y papel."
+    ],
+    "spiegazioni": [
+     "Las tijeras están en casi todas las casas y oficinas.",
+     "Las hojas son de metal y los mangos a menudo de plástico de color.",
+     "Las dos hojas se unen con un perno y se cierran cruzándose.",
+     "Los mangos con anilla sirven para meter los dedos y cortar.",
+     "El peluquero corta con tijeras, y existe el juego piedra, papel o tijera."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "tesoura",
+     "tesouras"
+    ],
+    "indizi": [
+     "Você me encontra em casa e no escritório.",
+     "Tenho uma parte de metal e muitas vezes outra de plástico.",
+     "Minhas lâminas giram em torno de um pino.",
+     "Você põe os dedos nos meus aros para cortar papel ou tecido.",
+     "O cabeleireiro me usa, e um jogo famoso me opõe a pedra e papel."
+    ],
+    "spiegazioni": [
+     "A tesoura está em quase toda casa e escritório.",
+     "As lâminas são de metal e os cabos muitas vezes de plástico colorido.",
+     "As duas lâminas são unidas por um pino e fecham se cruzando.",
+     "Os cabos em aro servem para pôr os dedos e cortar.",
+     "O cabeleireiro corta com tesoura, e existe o jogo pedra, papel e tesoura."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "ciseaux",
+     "ciseau"
+    ],
+    "indizi": [
+     "On me trouve à la maison et au bureau.",
+     "J'ai une partie en métal et souvent une en plastique.",
+     "Mes lames pivotent autour d'un axe.",
+     "On glisse les doigts dans mes anneaux pour couper papier ou tissu.",
+     "Le coiffeur m'utilise, et un jeu célèbre m'oppose à la pierre et à la feuille."
+    ],
+    "spiegazioni": [
+     "On trouve des ciseaux dans presque toutes les maisons et tous les bureaux.",
+     "Les lames sont en métal, les poignées souvent en plastique coloré.",
+     "Les deux lames sont reliées par un axe et se ferment en se croisant.",
+     "Les poignées en anneau servent à glisser les doigts pour couper.",
+     "Le coiffeur coupe aux ciseaux, et il y a le jeu pierre, feuille, ciseaux."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schere",
+     "Scheren"
+    ],
+    "indizi": [
+     "Man findet mich zu Hause und im Büro.",
+     "Ich habe ein Teil aus Metall und oft eins aus Plastik.",
+     "Meine Klingen drehen sich um einen Bolzen.",
+     "Man steckt die Finger in meine Ringe, um Papier oder Stoff zu schneiden.",
+     "Der Friseur braucht mich, und ein bekanntes Spiel stellt mich gegen Stein und Papier."
+    ],
+    "spiegazioni": [
+     "Eine Schere gibt es in fast jedem Haushalt und Büro.",
+     "Die Klingen sind aus Metall, die Griffe oft aus buntem Plastik.",
+     "Die beiden Klingen sind mit einem Bolzen verbunden und schließen sich überkreuz.",
+     "In die Ringgriffe steckt man die Finger zum Schneiden.",
+     "Der Friseur schneidet mit der Schere, und es gibt das Spiel Schere, Stein, Papier."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-679269248c329deac3c8",
+  "parola": "libro",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Consultato» e «suddiviso» erano maschili: riscritti senza genere; quinto indizio più concreto.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "libro",
+     "libri"
+    ],
+    "indizi": [
+     "Posso trasportarti lontano senza spostare il tuo corpo.",
+     "Il mio contenuto può sopravvivere a chi lo ha scritto.",
+     "Esisto anche in formato digitale, da leggere su uno schermo.",
+     "Spesso mi dividono in capitoli.",
+     "Ho copertina, dorso e pagine, e mi trovi in biblioteca."
+    ],
+    "spiegazioni": [
+     "Leggere una storia ti porta in altri mondi stando fermo.",
+     "Molti libri vengono letti per secoli, dopo la morte dell'autore.",
+     "Gli e-book sono libri digitali, da leggere su tablet o lettori.",
+     "Romanzi e manuali sono divisi in capitoli.",
+     "Copertina, dorso e pagine sono le parti di un libro, che si prende in biblioteca."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "book",
+     "books"
+    ],
+    "indizi": [
+     "I can take you far away without moving your body.",
+     "My content can outlive the person who wrote it.",
+     "I also exist in digital form, to read on a screen.",
+     "I am often divided into chapters.",
+     "I have a cover, a spine and pages, and you find me in libraries."
+    ],
+    "spiegazioni": [
+     "Reading a story takes you to other worlds while sitting still.",
+     "Many books are read for centuries after their author dies.",
+     "E-books are digital books, read on tablets or e-readers.",
+     "Novels and manuals are divided into chapters.",
+     "Cover, spine and pages are the parts of a book, which you borrow at the library."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "libro",
+     "libros"
+    ],
+    "indizi": [
+     "Puedo llevarte lejos sin mover tu cuerpo.",
+     "Mi contenido puede sobrevivir a quien lo escribió.",
+     "También existo en formato digital, para leer en una pantalla.",
+     "A menudo me dividen en capítulos.",
+     "Tengo cubierta, lomo y páginas, y me encuentras en la biblioteca."
+    ],
+    "spiegazioni": [
+     "Leer una historia te lleva a otros mundos sin moverte.",
+     "Muchos libros se leen durante siglos tras la muerte del autor.",
+     "Los libros electrónicos se leen en tabletas o lectores.",
+     "Novelas y manuales se dividen en capítulos.",
+     "Cubierta, lomo y páginas son las partes de un libro, que se pide en la biblioteca."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "livro",
+     "livros"
+    ],
+    "indizi": [
+     "Posso te levar longe sem mover seu corpo.",
+     "Meu conteúdo pode sobreviver a quem o escreveu.",
+     "Também existo em formato digital, para ler numa tela.",
+     "Muitas vezes me dividem em capítulos.",
+     "Tenho capa, lombada e páginas, e você me encontra na biblioteca."
+    ],
+    "spiegazioni": [
+     "Ler uma história te leva a outros mundos sem sair do lugar.",
+     "Muitos livros são lidos por séculos depois da morte do autor.",
+     "Os livros digitais são lidos em tablets ou leitores.",
+     "Romances e manuais são divididos em capítulos.",
+     "Capa, lombada e páginas são as partes de um livro, que se pega na biblioteca."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "livre",
+     "livres"
+    ],
+    "indizi": [
+     "Je peux t'emmener loin sans que ton corps bouge.",
+     "Mon contenu peut survivre à celui qui l'a écrit.",
+     "J'existe aussi en format numérique, à lire sur un écran.",
+     "On me divise souvent en chapitres.",
+     "J'ai une couverture, un dos et des pages, et on me trouve en bibliothèque."
+    ],
+    "spiegazioni": [
+     "Lire une histoire t'emmène dans d'autres mondes sans bouger.",
+     "Beaucoup de livres sont lus pendant des siècles après la mort de l'auteur.",
+     "Les livres numériques se lisent sur tablette ou liseuse.",
+     "Romans et manuels sont divisés en chapitres.",
+     "Couverture, dos et pages sont les parties d'un livre, qu'on emprunte en bibliothèque."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Buch",
+     "Bücher"
+    ],
+    "indizi": [
+     "Ich kann dich weit wegbringen, ohne dass du dich bewegst.",
+     "Mein Inhalt kann den überleben, der ihn geschrieben hat.",
+     "Mich gibt es auch digital, zum Lesen auf einem Bildschirm.",
+     "Ich bin oft in Kapitel unterteilt.",
+     "Ich habe Einband, Rücken und Seiten, und man findet mich in der Bibliothek."
+    ],
+    "spiegazioni": [
+     "Eine Geschichte zu lesen bringt dich in andere Welten, ohne dich zu bewegen.",
+     "Viele Bücher werden noch Jahrhunderte nach dem Tod des Autors gelesen.",
+     "E-Books sind digitale Bücher für Tablet oder Lesegerät.",
+     "Romane und Sachbücher sind in Kapitel unterteilt.",
+     "Einband, Rücken und Seiten sind die Teile eines Buches, das man in der Bibliothek leiht."
+    ]
+   }
+  }
+ }
+]

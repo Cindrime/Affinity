@@ -89,6 +89,22 @@ def controlla(e):
         return prob
     tutte = {l: [w for a in e["lingue"][l]["accettate"] for w in [a]] for l in LINGUE}
     traduzioni = {norm(w) for l in LINGUE for w in tutte[l] if " " not in w}
+    if "portata" not in e:
+        prob.append("MANCA portata/spiegazioni (da completare nel secondo giro)")
+    else:
+        if e["portata"] not in ("internazionale", *LINGUE):
+            prob.append(f"portata non valida: {e['portata']}")
+        if not e.get("motivoPortata"):
+            prob.append("manca motivoPortata")
+        for l in LINGUE:
+            sp = e["lingue"][l].get("spiegazioni", [])
+            if len(sp) != 5:
+                prob.append(f"{l}: {len(sp)} spiegazioni invece di 5")
+            for i, x in enumerate(sp, 1):
+                if len(parole(x)) > 22:
+                    prob.append(f"{l} spiegazione {i}: {len(parole(x))} parole")
+                if not all(c.lower() in LETTERE[l] or c in PUNT or c.isdigit() for c in x):
+                    prob.append(f"{l} spiegazione {i}: caratteri non ammessi")
     for l in LINGUE:
         ind = e["lingue"][l]["indizi"]
         if len(ind) != 5:
@@ -127,7 +143,7 @@ def main():
         for e in json.load(open(f)):
             for p in controlla(e):
                 print(f"{e['parola']}: {p}")
-                tot += not p.startswith("AVVISO")
+                tot += not p.startswith(("AVVISO", "MANCA"))
     print(f"problemi trovati: {tot} (gli AVVISI non contano: vanno solo riletti)")
     sys.exit(1 if tot else 0)
 
