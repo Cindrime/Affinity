@@ -1,0 +1,667 @@
+[
+ {
+  "id": "enc-N074",
+  "parola": "aspirapolvere",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Dotato» tradiva il genere maschile, gli indizi erano lunghi e il quinto conteneva «aspira» e «polvere», radici della parola: indizi riscritti senza le radici.",
+  "portata": "internazionale",
+  "motivoPortata": "Elettrodomestico comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "aspirapolvere"
+    ],
+    "indizi": [
+     "Si trova in casa.",
+     "Fa rumore.",
+     "Ha un tubo e una spazzola.",
+     "Può essere a filo, senza filo o un robot.",
+     "Si usa per togliere lo sporco da pavimenti e tappeti."
+    ],
+    "spiegazioni": [
+     "L'aspirapolvere è uno degli elettrodomestici più comuni.",
+     "L'aspirapolvere fa un rumore forte mentre lavora.",
+     "L'aspirapolvere ha un tubo con una spazzola in fondo.",
+     "Esistono aspirapolvere con il filo, a batteria e robot che girano da soli.",
+     "L'aspirapolvere risucchia polvere, briciole e peli da terra."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "vacuum cleaner",
+     "vacuum",
+     "hoover"
+    ],
+    "indizi": [
+     "It is found at home.",
+     "It makes noise.",
+     "It has a hose and a brush.",
+     "It can be corded, cordless or a robot.",
+     "It is used to remove dirt from floors and rugs."
+    ],
+    "spiegazioni": [
+     "The vacuum cleaner is one of the most common appliances.",
+     "A vacuum cleaner makes a loud noise while it works.",
+     "A vacuum cleaner has a hose with a brush at the end.",
+     "There are corded, battery and robot vacuum cleaners that move alone.",
+     "A vacuum cleaner sucks up dust, crumbs and hair from the floor."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "aspiradora",
+     "aspiradoras"
+    ],
+    "indizi": [
+     "Está en casa.",
+     "Hace ruido.",
+     "Tiene un tubo y un cepillo.",
+     "Puede ser con cable, sin cable o un robot.",
+     "Se usa para quitar la suciedad de suelos y alfombras."
+    ],
+    "spiegazioni": [
+     "La aspiradora es uno de los electrodomésticos más comunes.",
+     "La aspiradora hace mucho ruido mientras funciona.",
+     "La aspiradora tiene un tubo con un cepillo al final.",
+     "Hay aspiradoras con cable, de batería y robots que se mueven solos.",
+     "La aspiradora aspira polvo, migas y pelos del suelo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "aspirador",
+     "aspiradores",
+     "aspirador de pó"
+    ],
+    "indizi": [
+     "Fica em casa.",
+     "Faz barulho.",
+     "Tem um tubo e uma escova.",
+     "Pode ser com fio, sem fio ou um robô.",
+     "Usa-se para tirar a sujeira do chão e dos tapetes."
+    ],
+    "spiegazioni": [
+     "O aspirador é um dos eletrodomésticos mais comuns.",
+     "O aspirador faz muito barulho enquanto funciona.",
+     "O aspirador tem um tubo com uma escova na ponta.",
+     "Há aspiradores com fio, a bateria e robôs que andam sozinhos.",
+     "O aspirador suga poeira, migalhas e pelos do chão."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "aspirateur",
+     "aspirateurs"
+    ],
+    "indizi": [
+     "Cela se trouve à la maison.",
+     "Cela fait du bruit.",
+     "Cela a un tuyau et une brosse.",
+     "Cela peut être filaire, sans fil ou un robot.",
+     "Cela sert à enlever la saleté des sols et des tapis."
+    ],
+    "spiegazioni": [
+     "L'aspirateur est l'un des appareils ménagers les plus courants.",
+     "L'aspirateur fait beaucoup de bruit quand il marche.",
+     "L'aspirateur a un tuyau avec une brosse au bout.",
+     "Il y a des aspirateurs filaires, sur batterie et des robots autonomes.",
+     "L'aspirateur aspire poussière, miettes et poils sur le sol."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Staubsauger"
+    ],
+    "indizi": [
+     "Es ist im Haus.",
+     "Es macht Lärm.",
+     "Es hat ein Rohr und eine Bürste.",
+     "Es kann mit Kabel, ohne Kabel oder ein Roboter sein.",
+     "Man entfernt damit Schmutz von Böden und Teppichen."
+    ],
+    "spiegazioni": [
+     "Der Staubsauger ist eines der häufigsten Haushaltsgeräte.",
+     "Der Staubsauger ist beim Arbeiten laut.",
+     "Der Staubsauger hat ein Rohr mit einer Bürste am Ende.",
+     "Es gibt Staubsauger mit Kabel, mit Akku und Saugroboter.",
+     "Der Staubsauger saugt Staub, Krümel und Haare vom Boden."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N075",
+  "parola": "frullatore",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Composto» tradiva il genere maschile, gli indizi erano lunghi e il quinto era una definizione: indizi riordinati dal generale (in cucina) al particolare (bevanda cremosa con frutta e latte).",
+  "portata": "internazionale",
+  "motivoPortata": "Elettrodomestico comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "frullatore",
+     "frullatori"
+    ],
+    "indizi": [
+     "Si trova in cucina.",
+     "Funziona con la corrente.",
+     "Ha lame che girano veloci.",
+     "Ha una caraffa sopra un motore.",
+     "Trasforma frutta e latte in una bevanda cremosa."
+    ],
+    "spiegazioni": [
+     "Il frullatore è un elettrodomestico da cucina.",
+     "Il frullatore si attacca alla presa elettrica.",
+     "Le lame del frullatore girano velocissime e tritano tutto.",
+     "Il frullatore ha una base con il motore e una caraffa con il coperchio.",
+     "Con il frullatore si fanno frullati, smoothie, salse e passati."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "blender",
+     "blenders"
+    ],
+    "indizi": [
+     "It is found in the kitchen.",
+     "It runs on electricity.",
+     "It has blades that spin fast.",
+     "It has a jug on top of a motor.",
+     "It turns fruit and milk into a creamy drink."
+    ],
+    "spiegazioni": [
+     "A blender is a kitchen appliance.",
+     "A blender plugs into the socket.",
+     "A blender's blades spin very fast and chop everything.",
+     "A blender has a motor base and a jug with a lid.",
+     "With a blender you make smoothies, milkshakes, sauces and soups."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "batidora",
+     "licuadora",
+     "batidoras",
+     "licuadoras"
+    ],
+    "indizi": [
+     "Está en la cocina.",
+     "Funciona con electricidad.",
+     "Tiene cuchillas que giran rápido.",
+     "Tiene una jarra sobre un motor.",
+     "Convierte fruta y leche en una bebida cremosa."
+    ],
+    "spiegazioni": [
+     "La batidora es un electrodoméstico de cocina.",
+     "La batidora se enchufa a la corriente.",
+     "Las cuchillas de la batidora giran muy rápido y lo trituran todo.",
+     "La batidora de vaso tiene una base con motor y una jarra con tapa.",
+     "Con la batidora se hacen batidos, salsas y cremas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "liquidificador",
+     "liquidificadores"
+    ],
+    "indizi": [
+     "Fica na cozinha.",
+     "Funciona com eletricidade.",
+     "Tem lâminas que giram rápido.",
+     "Tem uma jarra em cima de um motor.",
+     "Transforma fruta e leite numa bebida cremosa."
+    ],
+    "spiegazioni": [
+     "O liquidificador é um eletrodoméstico de cozinha.",
+     "O liquidificador se liga na tomada.",
+     "As lâminas do liquidificador giram muito rápido e trituram tudo.",
+     "O liquidificador tem uma base com motor e uma jarra com tampa.",
+     "Com o liquidificador se fazem vitaminas, sucos e molhos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "mixeur",
+     "blender",
+     "mixeurs"
+    ],
+    "indizi": [
+     "Cela se trouve dans la cuisine.",
+     "Cela marche à l'électricité.",
+     "Cela a des lames qui tournent vite.",
+     "Cela a un bol posé sur un moteur.",
+     "Cela transforme fruits et lait en boisson crémeuse."
+    ],
+    "spiegazioni": [
+     "Le mixeur est un appareil de cuisine.",
+     "Le mixeur se branche sur la prise.",
+     "Les lames du mixeur tournent très vite et broient tout.",
+     "Le blender a un socle avec moteur et un bol avec couvercle.",
+     "Avec le mixeur on fait des smoothies, des sauces et des soupes."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Mixer",
+     "Standmixer"
+    ],
+    "indizi": [
+     "Es steht in der Küche.",
+     "Es läuft mit Strom.",
+     "Es hat Messer, die sich schnell drehen.",
+     "Es hat einen Krug auf einem Motor.",
+     "Es macht aus Obst und Milch ein cremiges Getränk."
+    ],
+    "spiegazioni": [
+     "Der Mixer ist ein Küchengerät.",
+     "Der Mixer kommt in die Steckdose.",
+     "Die Messer des Mixers drehen sich sehr schnell und zerkleinern alles.",
+     "Der Standmixer hat einen Motorsockel und einen Krug mit Deckel.",
+     "Mit dem Mixer macht man Smoothies, Milchshakes, Soßen und Suppen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N076",
+  "parola": "coltello",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Impugnato» e «composto» tradivano il genere maschile, gli indizi erano lunghi e il quinto era una definizione: indizi riordinati dal generale (in cucina) al particolare (con la forchetta).",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "coltello",
+     "coltelli"
+    ],
+    "indizi": [
+     "Si trova in cucina.",
+     "Va usato con attenzione.",
+     "Ha una lama e un manico.",
+     "Si affila quando perde il taglio.",
+     "A tavola si usa insieme alla forchetta."
+    ],
+    "spiegazioni": [
+     "Il coltello è uno degli attrezzi più usati in cucina.",
+     "Il coltello taglia e può ferire: si maneggia con cura.",
+     "Il coltello ha una lama d'acciaio e un manico di legno o plastica.",
+     "Quando non taglia più bene, il coltello si passa sull'affilatoio.",
+     "A tavola il coltello sta a destra e la forchetta a sinistra."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "knife",
+     "knives"
+    ],
+    "indizi": [
+     "It is found in the kitchen.",
+     "It must be used with care.",
+     "It has a blade and a handle.",
+     "It is sharpened when it gets dull.",
+     "At the table it is used with the fork."
+    ],
+    "spiegazioni": [
+     "The knife is one of the most used kitchen tools.",
+     "A knife cuts and can injure: handle it with care.",
+     "A knife has a steel blade and a wooden or plastic handle.",
+     "When it no longer cuts well, a knife goes on the sharpener.",
+     "At the table the knife goes on the right and the fork on the left."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cuchillo",
+     "cuchillos"
+    ],
+    "indizi": [
+     "Está en la cocina.",
+     "Hay que usarlo con cuidado.",
+     "Tiene una hoja y un mango.",
+     "Se afila cuando pierde el filo.",
+     "En la mesa se usa junto al tenedor."
+    ],
+    "spiegazioni": [
+     "El cuchillo es uno de los utensilios más usados en la cocina.",
+     "El cuchillo corta y puede herir: se maneja con cuidado.",
+     "El cuchillo tiene una hoja de acero y un mango de madera o plástico.",
+     "Cuando ya no corta bien, el cuchillo se pasa por el afilador.",
+     "En la mesa el cuchillo va a la derecha y el tenedor a la izquierda."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "faca",
+     "facas"
+    ],
+    "indizi": [
+     "Fica na cozinha.",
+     "Deve ser usada com cuidado.",
+     "Tem uma lâmina e um cabo.",
+     "Afia-se quando perde o corte.",
+     "À mesa se usa junto com o garfo."
+    ],
+    "spiegazioni": [
+     "A faca é um dos utensílios mais usados na cozinha.",
+     "A faca corta e pode ferir: deve ser manuseada com cuidado.",
+     "A faca tem uma lâmina de aço e um cabo de madeira ou plástico.",
+     "Quando não corta mais bem, a faca vai para o amolador.",
+     "À mesa a faca fica à direita e o garfo à esquerda."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "couteau",
+     "couteaux"
+    ],
+    "indizi": [
+     "Cela se trouve dans la cuisine.",
+     "Il faut s'en servir avec prudence.",
+     "Cela a une lame et un manche.",
+     "On l'aiguise quand il ne coupe plus.",
+     "À table, on s'en sert avec la fourchette."
+    ],
+    "spiegazioni": [
+     "Le couteau est l'un des outils les plus utilisés en cuisine.",
+     "Le couteau coupe et peut blesser : on le manie avec soin.",
+     "Le couteau a une lame en acier et un manche en bois ou en plastique.",
+     "Quand il ne coupe plus bien, on passe le couteau sur l'aiguiseur.",
+     "À table, le couteau est à droite et la fourchette à gauche."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Messer"
+    ],
+    "indizi": [
+     "Es ist in der Küche.",
+     "Man muss es vorsichtig benutzen.",
+     "Es hat eine Klinge und einen Griff.",
+     "Man schleift es, wenn es stumpf wird.",
+     "Bei Tisch benutzt man es zusammen mit der Gabel."
+    ],
+    "spiegazioni": [
+     "Das Messer ist eines der meistgenutzten Küchenwerkzeuge.",
+     "Ein Messer schneidet und kann verletzen: vorsichtig damit umgehen.",
+     "Das Messer hat eine Stahlklinge und einen Griff aus Holz oder Kunststoff.",
+     "Wenn es nicht mehr gut schneidet, kommt das Messer auf den Schleifer.",
+     "Bei Tisch liegt das Messer rechts und die Gabel links."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N077",
+  "parola": "tazza",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Utilizzata» e «realizzata» tradivano il genere femminile, gli indizi erano lunghi e il quinto era una definizione: indizi riscritti in modo neutro.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "tazza",
+     "tazze",
+     "tazzina"
+    ],
+    "indizi": [
+     "Si trova in cucina.",
+     "Contiene bevande.",
+     "Ha un manico.",
+     "È spesso di ceramica o porcellana.",
+     "Si usa per il tè, il caffellatte o la cioccolata."
+    ],
+    "spiegazioni": [
+     "La tazza si trova nella credenza di ogni cucina.",
+     "Nella tazza si versano bevande calde o fredde.",
+     "Il manico della tazza permette di tenerla senza scottarsi.",
+     "Le tazze sono di ceramica, porcellana o vetro, spesso decorate.",
+     "Al mattino si beve il caffellatte o il tè nella tazza."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "cup",
+     "cups",
+     "mug",
+     "mugs"
+    ],
+    "indizi": [
+     "It is found in the kitchen.",
+     "It holds drinks.",
+     "It has a handle.",
+     "It is often made of ceramic or porcelain.",
+     "It is used for tea, milky coffee or hot chocolate."
+    ],
+    "spiegazioni": [
+     "A cup is found in every kitchen cupboard.",
+     "Hot or cold drinks are poured into a cup.",
+     "The handle lets you hold a cup without burning yourself.",
+     "Cups are ceramic, porcelain or glass, often decorated.",
+     "In the morning people drink milky coffee or tea from a cup."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "taza",
+     "tazas"
+    ],
+    "indizi": [
+     "Está en la cocina.",
+     "Contiene bebidas.",
+     "Tiene un asa.",
+     "Suele ser de cerámica o porcelana.",
+     "Se usa para el té, el café con leche o el chocolate."
+    ],
+    "spiegazioni": [
+     "La taza está en el armario de toda cocina.",
+     "En la taza se sirven bebidas calientes o frías.",
+     "El asa de la taza permite sujetarla sin quemarse.",
+     "Las tazas son de cerámica, porcelana o vidrio, a menudo decoradas.",
+     "Por la mañana se toma el café con leche o el té en taza."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "xícara",
+     "xícaras",
+     "caneca",
+     "canecas"
+    ],
+    "indizi": [
+     "Fica na cozinha.",
+     "Contém bebidas.",
+     "Tem uma asa.",
+     "Costuma ser de cerâmica ou porcelana.",
+     "Usa-se para o chá, o café com leite ou o chocolate."
+    ],
+    "spiegazioni": [
+     "A xícara fica no armário de toda cozinha.",
+     "Na xícara se servem bebidas quentes ou frias.",
+     "A asa da xícara permite segurar sem se queimar.",
+     "As xícaras são de cerâmica, porcelana ou vidro, muitas vezes decoradas.",
+     "De manhã se toma café com leite ou chá na xícara."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "tasse",
+     "tasses",
+     "mug"
+    ],
+    "indizi": [
+     "Cela se trouve dans la cuisine.",
+     "Cela contient des boissons.",
+     "Cela a une anse.",
+     "C'est souvent en céramique ou en porcelaine.",
+     "Cela sert pour le thé, le café au lait ou le chocolat."
+    ],
+    "spiegazioni": [
+     "La tasse se trouve dans le placard de chaque cuisine.",
+     "Dans la tasse on verse des boissons chaudes ou froides.",
+     "L'anse de la tasse permet de la tenir sans se brûler.",
+     "Les tasses sont en céramique, porcelaine ou verre, souvent décorées.",
+     "Le matin on boit le café au lait ou le thé dans une tasse."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Tasse",
+     "Tassen",
+     "Becher"
+    ],
+    "indizi": [
+     "Es ist in der Küche.",
+     "Es enthält Getränke.",
+     "Es hat einen Henkel.",
+     "Es ist oft aus Keramik oder Porzellan.",
+     "Man trinkt daraus Tee, Milchkaffee oder Kakao."
+    ],
+    "spiegazioni": [
+     "Die Tasse steht in jedem Küchenschrank.",
+     "In die Tasse gießt man heiße oder kalte Getränke.",
+     "Am Henkel hält man die Tasse, ohne sich zu verbrennen.",
+     "Tassen sind aus Keramik, Porzellan oder Glas, oft verziert.",
+     "Morgens trinkt man Milchkaffee oder Tee aus der Tasse."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N078",
+  "parola": "tappeto",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Scelto» tradiva il genere maschile, gli indizi erano lunghi e il quinto era una definizione: indizi riordinati dal generale (in casa) al particolare (il tappeto volante delle favole).",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "tappeto",
+     "tappeti"
+    ],
+    "indizi": [
+     "Si trova in casa.",
+     "Rende l'ambiente più accogliente.",
+     "Si stende sul pavimento.",
+     "Ha colori e disegni, a volte annodati a mano.",
+     "Nelle favole ce n'è uno che vola."
+    ],
+    "spiegazioni": [
+     "Il tappeto si trova in salotto, in camera o in corridoio.",
+     "Il tappeto rende la stanza più calda e piacevole.",
+     "Il tappeto si appoggia sul pavimento senza fissarlo.",
+     "I tappeti orientali hanno disegni annodati a mano, nodo per nodo.",
+     "Nelle Mille e una notte c'è un tappeto volante."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "rug",
+     "rugs",
+     "carpet",
+     "carpets"
+    ],
+    "indizi": [
+     "It is found at home.",
+     "It makes a room cosier.",
+     "It is laid on the floor.",
+     "It has colours and patterns, sometimes hand-knotted.",
+     "In fairy tales there is one that flies."
+    ],
+    "spiegazioni": [
+     "A rug is found in the living room, bedroom or hallway.",
+     "A rug makes the room warmer and more pleasant.",
+     "A rug lies on the floor without being fixed.",
+     "Oriental rugs have hand-knotted patterns, knot by knot.",
+     "In the Arabian Nights there is a flying carpet."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "alfombra",
+     "alfombras"
+    ],
+    "indizi": [
+     "Está en casa.",
+     "Hace el ambiente más acogedor.",
+     "Se extiende sobre el suelo.",
+     "Tiene colores y dibujos, a veces anudados a mano.",
+     "En los cuentos hay una que vuela."
+    ],
+    "spiegazioni": [
+     "La alfombra está en el salón, el dormitorio o el pasillo.",
+     "La alfombra hace la habitación más cálida y agradable.",
+     "La alfombra se apoya en el suelo sin fijarla.",
+     "Las alfombras orientales tienen dibujos anudados a mano.",
+     "En Las mil y una noches hay una alfombra voladora."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "tapete",
+     "tapetes"
+    ],
+    "indizi": [
+     "Fica em casa.",
+     "Deixa o ambiente mais aconchegante.",
+     "Estende-se no chão.",
+     "Tem cores e desenhos, às vezes feitos à mão.",
+     "Nos contos há um que voa."
+    ],
+    "spiegazioni": [
+     "O tapete fica na sala, no quarto ou no corredor.",
+     "O tapete deixa o cômodo mais quente e agradável.",
+     "O tapete fica no chão sem ser fixado.",
+     "Os tapetes orientais têm desenhos atados à mão, nó por nó.",
+     "Nas Mil e uma noites há um tapete voador."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "tapis"
+    ],
+    "indizi": [
+     "Cela se trouve à la maison.",
+     "Cela rend la pièce plus accueillante.",
+     "Cela s'étend sur le sol.",
+     "Cela a des couleurs et des motifs, parfois noués à la main.",
+     "Dans les contes, il y en a un qui vole."
+    ],
+    "spiegazioni": [
+     "Le tapis se trouve au salon, dans la chambre ou le couloir.",
+     "Le tapis rend la pièce plus chaude et agréable.",
+     "Le tapis se pose sur le sol sans être fixé.",
+     "Les tapis d'Orient ont des motifs noués à la main.",
+     "Dans les Mille et Une Nuits, il y a un tapis volant."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Teppich",
+     "Teppiche"
+    ],
+    "indizi": [
+     "Es ist im Haus.",
+     "Es macht den Raum gemütlicher.",
+     "Man legt es auf den Boden.",
+     "Es hat Farben und Muster, manchmal von Hand geknüpft.",
+     "Im Märchen gibt es eines, das fliegt."
+    ],
+    "spiegazioni": [
+     "Den Teppich findet man im Wohnzimmer, Schlafzimmer oder Flur.",
+     "Ein Teppich macht den Raum wärmer und gemütlicher.",
+     "Der Teppich liegt lose auf dem Boden.",
+     "Orientteppiche haben handgeknüpfte Muster, Knoten für Knoten.",
+     "In Tausendundeiner Nacht gibt es einen fliegenden Teppich."
+    ]
+   }
+  }
+ }
+]
