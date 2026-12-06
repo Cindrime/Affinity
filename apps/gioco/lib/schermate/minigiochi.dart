@@ -8,6 +8,8 @@ import '../tema.dart';
 import '../widget/tastiera.dart';
 import 'partita.dart';
 import 'avventura.dart' show SchermataSvela;
+import 'filo.dart';
+import '../servizi/modi.dart';
 import 'negozio.dart' show Intestazione;
 
 /// Parole del catalogo adatte ai minigiochi (una sola parola, conosciuta dal SASD), con il loro tema.
@@ -25,16 +27,20 @@ String _pct(double p) => formattaPct(p);
 Future<bool> _salvaRecord(Gioco g, String gioco, int punti) async {
   final r = g.progressi.recordMini[gioco] ?? 0;
   if (punti > r) g.progressi.recordMini[gioco] = punti;
-  await g.progressi.guadagna('minigioco', math.min(60, punti ~/ 10));
+  await g.progressi.guadagna('minigioco', moneteMinigioco(gioco, punti));
   return punti > r;
 }
+
+/// Monete di una partita a un minigioco: un decimo dei punti (al massimo 60), doppie se è il minigioco del giorno.
+int moneteMinigioco(String gioco, int punti) => math.min(60, punti ~/ 10) * MinigiocoDelGiorno.moltiplicatore(gioco);
 
 class _Fine extends StatelessWidget {
   final String titolo, testo;
   final int punti;
   final bool record;
   final VoidCallback onAncora;
-  const _Fine({required this.titolo, required this.testo, required this.punti, required this.record, required this.onAncora});
+  final String gioco;
+  const _Fine({required this.gioco, required this.titolo, required this.testo, required this.punti, required this.record, required this.onAncora});
   @override
   Widget build(BuildContext context) => Center(
         child: Padding(
@@ -46,7 +52,7 @@ class _Fine extends StatelessWidget {
               const SizedBox(height: 8),
               Text('$punti punti', style: serif(34, color: kOro)),
               if (record) const Text('Nuovo record!', style: TextStyle(color: kCiano, fontWeight: FontWeight.w800)),
-              Text('+${math.min(60, punti ~/ 10)} monete', style: const TextStyle(color: kOroChiaro)),
+              Text('+${moneteMinigioco(gioco, punti)} monete${MinigiocoDelGiorno.e(gioco) ? ' · ×2 minigioco del giorno' : ''}', style: const TextStyle(color: kOroChiaro)),
               const SizedBox(height: 10),
               Text(testo, textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
               const SizedBox(height: 16),
@@ -183,6 +189,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
           child: SafeArea(
             child: _fine
                 ? _Fine(
+                    gioco: 'catena',
                     titolo: 'Catena di ${_catena.length - 1}',
                     testo: _catena.map((x) => x.$1).join(' → '),
                     punti: _punti,
@@ -312,6 +319,7 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
           child: SafeArea(
             child: _fine
                 ? _Fine(
+                    gioco: 'intruso',
                     titolo: 'Intruso',
                     testo: '$_giuste intrusi scovati su 10.',
                     punti: _punti,
@@ -427,6 +435,7 @@ class _SchermataPonteState extends State<SchermataPonte> {
           child: SafeArea(
             child: _fine
                 ? _Fine(
+                    gioco: 'ponte',
                     titolo: 'Ponte',
                     testo: 'Cinque ponti costruiti.',
                     punti: _punti,
@@ -559,6 +568,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
           child: SafeArea(
             child: _fine
                 ? _Fine(
+                    gioco: 'ordina',
                     titolo: 'Ordina',
                     testo: 'Cinque manche completate.',
                     punti: _punti,
@@ -723,7 +733,17 @@ class SchermataMinigiochi extends StatelessWidget {
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               leading: Icon(icona, color: kOro, size: 32),
-              title: Text(titolo, style: serif(19)),
+              title: Row(children: [
+                Flexible(child: Text(titolo, style: serif(19))),
+                if (MinigiocoDelGiorno.e(id)) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    decoration: BoxDecoration(color: kOro, borderRadius: BorderRadius.circular(99)),
+                    child: const Text('OGGI ×2', style: TextStyle(color: Color(0xFF21132A), fontSize: 11, fontWeight: FontWeight.w800)),
+                  ),
+                ],
+              ]),
               subtitle: Text('$testo${(r[id] ?? 0) > 0 ? '\nRecord: ${r[id]}' : ''}', style: const TextStyle(color: kSmorto, fontSize: 13, height: 1.3)),
               onTap: () async {
                 await Navigator.of(context).push(MaterialPageRoute(builder: (_) => pagina));
@@ -739,11 +759,12 @@ class SchermataMinigiochi extends StatelessWidget {
             Intestazione(gioco: gioco, titolo: 'Minigiochi'),
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 20), children: [
+                voce('filo', 'Filo', 'Cinque parole legate da un tema nascosto: indovinalo prima che puoi.', Icons.linear_scale_rounded, SchermataFilo(gioco: gioco)),
                 voce('catena', 'Catena', '60 secondi: ogni parola legata alla precedente.', Icons.link, SchermataCatena(gioco: gioco)),
                 voce('intruso', 'Intruso', '5 parole, una non c\'entra. Più sei veloce, più punti.', Icons.person_search_outlined, SchermataIntruso(gioco: gioco)),
                 voce('ponte', 'Ponte', 'Una parola vicina a due parole lontane.', Icons.alt_route, SchermataPonte(gioco: gioco)),
                 voce('ordina', 'Ordina', 'Metti le parole in ordine di vicinanza.', Icons.format_list_numbered, SchermataOrdina(gioco: gioco)),
-                voce('svela', 'Svela', 'Un\'immagine coperta: ogni parola vicina apre altre tessere.', Icons.grid_view_rounded, SchermataSvela(gioco: gioco)),
+                voce('svela', 'Svela', 'Un\'immagine coperta e un indovinello: ogni parola vicina apre altre tessere.', Icons.grid_view_rounded, SchermataSvela(gioco: gioco)),
               ]),
             ),
           ]),

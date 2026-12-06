@@ -14,6 +14,8 @@ import '../widget/tastiera.dart';
 import 'negozio.dart' show Intestazione;
 import 'rivali.dart';
 import '../servizi/voci_classica.dart';
+import 'allenamento_temi.dart';
+import '../servizi/modi.dart';
 import 'partita.dart';
 
 void _avviso(BuildContext context, String t, {bool errore = false}) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -23,57 +25,120 @@ void _avviso(BuildContext context, String t, {bool errore = false}) => ScaffoldM
 
 // ---------------------------------------------------------------- idea 2: Lampo
 
-/// Lampo: 90 secondi per enigma; più tempo avanzi, più monete di bonus. Si continua finché si vuole.
+/// Lampo: sessioni da 5 enigmi, 90 secondi l'uno. Ogni parola trovata vale 10 punti più
+/// un bonus per il tempo avanzato e per la serie; a fine sessione il totale, il record
+/// personale e quello degli amici (dicembre 2026). Le monete restano il bonus di sempre.
 Future<void> giocaLampo(BuildContext context, Gioco g) async {
-  const limite = Duration(seconds: 90);
-  var avanti = true, serie = 0;
-  while (avanti && context.mounted) {
-    final e = g.enigmaPerTe(spostamento: -40);
-    var bonus = 0;
-    final r = await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => SchermataPartita(
-        gioco: g,
-        enigma: e,
-        modo: Modo.classic,
-        titolo: 'LAMPO${serie > 0 ? ' · ×${serie + 1}' : ''}',
-        limite: limite,
-        onFine: (p) {
-          if (!p.risolta) return;
-          bonus = ((limite.inSeconds - p.durata.inSeconds).clamp(0, 90) ~/ 3) + serie * 2;
-          g.progressi.guadagna('lampo', bonus);
-        },
-      ),
-    ));
-    if (!context.mounted) return;
-    if (bonus > 0) {
-      serie++;
-      _avviso(context, '⚡ Bonus lampo: +$bonus monete${serie > 1 ? ' · serie ×$serie' : ''}');
-    } else {
-      serie = 0;
+  const limite = Duration(seconds: 90), enigmi = 5;
+  final m = Modi(g.progressi);
+  var ancora = true;
+  while (ancora && context.mounted) {
+    var serie = 0, punti = 0, trovate = 0, giocate = 0, uscito = false;
+    while (giocate < enigmi && context.mounted) {
+      final e = g.enigmaPerTe(spostamento: -40);
+      var bonus = 0, risolta = false;
+      final r = await Navigator.of(context).push<bool>(MaterialPageRoute(
+        builder: (_) => SchermataPartita(
+          gioco: g,
+          enigma: e,
+          modo: Modo.classic,
+          titolo: 'LAMPO · ${giocate + 1}/$enigmi${serie > 0 ? ' · ×${serie + 1}' : ''}',
+          etichettaContinua: giocate + 1 < enigmi ? 'Prossimo enigma' : 'Vedi il risultato',
+          limite: limite,
+          onFine: (p) {
+            if (!p.risolta) return;
+            risolta = true;
+            bonus = ((limite.inSeconds - p.durata.inSeconds).clamp(0, 90) ~/ 3) + serie * 2;
+            g.progressi.guadagna('lampo', bonus);
+          },
+        ),
+      ));
+      if (!context.mounted) return;
+      giocate++;
+      if (risolta) {
+        trovate++;
+        punti += 10 + bonus;
+        serie++;
+      } else {
+        serie = 0;
+      }
+      if (r != true) {
+        uscito = true;
+        break;
+      }
     }
-    avanti = r == true;
+    if (!context.mounted || giocate == 0) return;
+    final record = await m.fineSessioneLampo(punti);
+    if (!context.mounted) return;
+    ancora = await showDialog<bool>(
+      context: context,
+      builder: (c) => _FineLampo(gioco: g, punti: punti, trovate: trovate, giocate: giocate, record: record,
+          migliore: m.recordLampo, incompleta: uscito && giocate < enigmi),
+    ) == true;
   }
+}
+
+/// Riepilogo di una sessione Lampo: punti, record personale e record degli amici.
+class _FineLampo extends StatelessWidget {
+  final Gioco gioco;
+  final int punti, trovate, giocate, migliore;
+  final bool record, incompleta;
+  const _FineLampo({required this.gioco, required this.punti, required this.trovate, required this.giocate,
+      required this.record, required this.migliore, required this.incompleta});
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        backgroundColor: const Color(0xFF14102C),
+        icon: const Icon(Icons.bolt_rounded, color: Color(0xFFFFD978), size: 44),
+        title: Text(record ? 'Nuovo record!' : 'Sessione finita', style: serif(22), textAlign: TextAlign.center),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text('$punti punti', style: serif(34, color: kOroChiaro)),
+          Text('$trovate trovate su $giocate${incompleta ? ' (sessione interrotta)' : ''}', style: const TextStyle(color: kSmorto)),
+          const SizedBox(height: 6),
+          Text('Il tuo record: $migliore', style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
+          if (gioco.account.registrato) ...[
+            const SizedBox(height: 14),
+            FutureBuilder<(Map<String, dynamic>?, String?)>(
+              future: gioco.account.acc('lampo-amici'),
+              builder: (c, snap) {
+                final amici = [for (final x in snap.data?.$1?['amici'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
+                if (snap.connectionState != ConnectionState.done) {
+                  return const SizedBox(height: 24, width: 24, child: CircularProgressIndicator(strokeWidth: 2, color: kOro));
+                }
+                if (amici.isEmpty) return const Text('Quando i tuoi amici giocano a Lampo, qui vedi i loro record.', textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 12.5));
+                final righe = [...amici, {'nick': 'Tu', 'record': migliore, 'io': true}]
+                  ..sort((a, b) => (b['record'] as num).compareTo(a['record'] as num));
+                return Column(mainAxisSize: MainAxisSize.min, children: [
+                  const Text('Record degli amici', style: TextStyle(color: kOro, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 4),
+                  for (final (i, x) in righe.take(6).indexed)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Row(children: [
+                        SizedBox(width: 24, child: Text('${i + 1}.', style: const TextStyle(color: kSmorto))),
+                        Expanded(child: Text(x['io'] == true ? 'Tu' : '@${x['nick']}',
+                            style: TextStyle(color: x['io'] == true ? kOroChiaro : kTesto, fontWeight: x['io'] == true ? FontWeight.w800 : FontWeight.w500))),
+                        Text('${x['record']}', style: const TextStyle(color: kTesto)),
+                      ]),
+                    ),
+                ]);
+              },
+            ),
+          ],
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Esci')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Altra sessione')),
+        ],
+      );
 }
 
 // ---------------------------------------------------------------- idea 6: allenamento sui punti deboli
 
 /// Allenamento: enigmi del tema in cui vai peggio, un po' sotto il tuo livello, per migliorare.
-Future<void> giocaAllenamento(BuildContext context, Gioco g) async {
-  final tema = g.temaDebole;
-  if (tema == null) {
-    _avviso(context, 'Gioca ancora qualche partita: poi capisco in che tema allenarti.');
-  }
-  var avanti = true;
-  while (avanti && context.mounted) {
-    final catalogo = g.catalogo.solo.map(g.catalogo.perId).whereType<Enigma>().where((e) => g.sasd.percentuali?.contiene(e.parola) == true).toList();
-    final e = catalogo.isEmpty ? g.enigmaPerTe(tema: tema, spostamento: -80) :
-        catalogo[DateTime.now().microsecondsSinceEpoch % catalogo.length];
-    final r = await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: 'ALLENAMENTO OFFLINE', allenamentoOffline:true),
-    ));
-    avanti = r == true;
-  }
-}
+/// Da dicembre 2026 ha una sua schermata, con i progressi del tema e l'enigma personale del giorno.
+Future<void> giocaAllenamento(BuildContext context, Gioco g) =>
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataAllenamento(gioco: g)));
 
 // ---------------------------------------------------------------- idea 3: parola al contrario
 
@@ -101,10 +166,14 @@ class _SchermataContrarioState extends State<SchermataContrario> {
     _nuova();
   }
 
+  /// Parola facile (più comune) o difficile (più rara, più monete): sceglie il giocatore.
+  bool _difficile = false;
+  double get _spostamento => _difficile ? 120 : -150;
+
   void _nuova() {
-    var e = g.enigmaPerTe(spostamento: -150);
+    var e = g.enigmaPerTe(spostamento: _spostamento);
     for (var i = 0; i < 20 && (!g.sasd.conosce(e.parola) || e.parola.contains(' ')); i++) {
-      e = g.enigmaPerTe(spostamento: -150);
+      e = g.enigmaPerTe(spostamento: _spostamento);
     }
     setState(() {
       _e = e;
@@ -154,7 +223,7 @@ class _SchermataContrarioState extends State<SchermataContrario> {
       _vinto = trovata;
     });
     if (trovata) {
-      final premio = 40 - 6 * (_giri.length - 1);
+      final premio = _difficile ? 60 - 8 * (_giri.length - 1) : 40 - 6 * (_giri.length - 1);
       await g.progressi.guadagna('ipotesi', premio);
       Effetti.suono('trovata');
       Effetti.vibra(3);
@@ -176,6 +245,22 @@ class _SchermataContrarioState extends State<SchermataContrario> {
                 child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 8), children: [
                   Pannello(
                     child: Column(children: [
+                      SegmentedButton<bool>(
+                        segments: const [
+                          ButtonSegment(value: false, label: Text('Facile'), icon: Icon(Icons.sentiment_satisfied_alt_rounded)),
+                          ButtonSegment(value: true, label: Text('Difficile'), icon: Icon(Icons.local_fire_department_rounded)),
+                        ],
+                        selected: {_difficile},
+                        showSelectedIcon: false,
+                        onSelectionChanged: _giri.isNotEmpty && !_finita || _pensa ? null : (x) {
+                          _difficile = x.first;
+                          _nuova();
+                        },
+                      ),
+                      const SizedBox(height: 4),
+                      Text(_difficile ? 'Parole più rare: fino a 60 monete' : 'Parole più comuni: fino a 40 monete',
+                          style: const TextStyle(color: kSmorto, fontSize: 12)),
+                      const SizedBox(height: 10),
                       const Text('LA TUA PAROLA SEGRETA', style: TextStyle(color: kSmorto, letterSpacing: 2, fontSize: 11)),
                       const SizedBox(height: 4),
                       Text(_e.parola.toUpperCase(), style: serif(32)),

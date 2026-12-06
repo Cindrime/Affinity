@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../servizi/effetti.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
+import '../servizi/modi.dart';
 import '../servizi/missioni.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
@@ -42,7 +43,7 @@ class _SchermataFiloState extends State<SchermataFilo> {
     if (f == null || _premiato) return;
     _premiato = true;
     if (f.bonus > 0) {
-      await g.progressi.aggiungiMonete(f.bonus, 'filo');
+      await g.progressi.aggiungiMonete(f.bonus * MinigiocoDelGiorno.moltiplicatore('filo'), 'filo');
       Effetti.vibra(2);
     }
     await Obiettivi.evento(g.progressi, 'filo');
@@ -143,8 +144,8 @@ class _SchermataFiloState extends State<SchermataFilo> {
                                 border: Border.all(color: kBordoOro),
                               ),
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                Monete(f.bonus, dimensione: 17),
-                                const Text('  bonus del filo', style: TextStyle(color: kOroChiaro, fontSize: 13)),
+                                Monete(f.bonus * MinigiocoDelGiorno.moltiplicatore('filo'), dimensione: 17),
+                                Text(MinigiocoDelGiorno.e('filo') ? '  bonus del filo · ×2 oggi' : '  bonus del filo', style: const TextStyle(color: kOroChiaro, fontSize: 13)),
                               ]),
                             ),
                           ),

@@ -1,3 +1,5 @@
+import 'allenamento_temi.dart' show ProgressiAllenamento;
+import 'raccolta.dart';
 import 'avventura_espansione.dart';
 import '../widget/scena_destinazione.dart';
 import 'package:flutter/material.dart';
@@ -18,7 +20,6 @@ import 'benvenuto.dart';
 import 'negozio.dart';
 import 'prova.dart';
 import 'impostazioni.dart';
-import 'costellazione_personale.dart';
 import 'modalita.dart';
 
 /// Il profilo: avatar con cornice, nome e titolo, livello con barra, statistiche,
@@ -465,7 +466,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                   arte: kImgArte('atlante'), icona: Icons.auto_awesome_rounded,
                   accento: kCiano, azione: 'Esplora le tue stelle',
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => CostellazionePersonale(gioco: g))),
+                    builder: (_) => SchermataRaccolta(gioco: g))),
                 ),
                 const SizedBox(height: 8),
                 ListTile(
@@ -524,6 +525,8 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                       ),
                   ],
                 ),
+                _sezione('I tuoi allenamenti'),
+                ProgressiAllenamento(gioco: g),
                 ],
                 if (_scheda == 2) ...[
                 _sezione('Medaglie'),

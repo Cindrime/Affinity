@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
+import '../servizi/modi.dart';
+import '../servizi/svela_dati.dart';
 import '../tema.dart';
 import '../widget/tastiera.dart';
 import 'negozio.dart' show Intestazione;
+import 'minigiochi.dart' show moneteMinigioco;
 import 'partita.dart';
 
 // ================================================================ idea 27: avventura a mondi
@@ -42,6 +45,20 @@ List<Mondo> mondiAvventura(Gioco g) {
 /// Stelle di un livello: 3 se trovata con al massimo 2 indizi, 2 con 3-4, 1 altrimenti.
 int stelleDa(Partita p) => !p.risolta ? 0 : p.indiziUsati <= 2 ? 3 : p.indiziUsati <= 4 ? 2 : 1;
 
+/// Livello boss di un mondo (dicembre 2026): l'enigma più difficile del tema fuori dai 10 livelli
+/// (o il più difficile dei 10), da risolvere in 2 minuti. Si apre quando tutti i livelli hanno una stella.
+Enigma bossDi(Gioco g, Mondo m) {
+  final dentro = {for (final e in m.livelli) e.id};
+  final fuori = g.catalogo.liberi.where((e) => g.temaDi(e) == m.tema && !dentro.contains(e.id) && !e.parola.contains(' ')).toList();
+  final pool = fuori.isNotEmpty ? fuori : m.livelli;
+  return pool.reduce((a, b) {
+    final d = Progressi.valoreDifficolta(g.difficoltaDi(a)).compareTo(Progressi.valoreDifficolta(g.difficoltaDi(b)));
+    return d > 0 || (d == 0 && a.id.compareTo(b.id) > 0) ? a : b;
+  });
+}
+
+const premioForziere = 100, premioBoss = 50, stelleForziere = 30;
+
 class SchermataAvventura extends StatefulWidget {
   final Gioco gioco;
   final bool riprendi;
@@ -53,6 +70,7 @@ class SchermataAvventura extends StatefulWidget {
 class _SchermataAvventuraState extends State<SchermataAvventura> {
   late final List<Mondo> _mondi = mondiAvventura(widget.gioco);
   int _aperto = 0;
+  late final Modi _modi = Modi(widget.gioco.progressi);
 
   Map<String, int> get _stelle => widget.gioco.progressi.avventura;
   int _stelleMondo(Mondo m) => m.livelli.fold(0, (t, e) => t + (_stelle[e.id] ?? 0));
@@ -106,6 +124,93 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
     if (mounted) setState(() {});
   }
 
+  bool _bossAperto(Mondo m) => m.livelli.every((e) => (_stelle[e.id] ?? 0) > 0);
+
+  Future<void> _apriForziere(Mondo m) async {
+    final g = widget.gioco;
+    if (_modi.forzieriAperti.contains(m.tema) || _stelleMondo(m) < stelleForziere) return;
+    await _modi.apriForziere(m.tema);
+    await g.progressi.guadagna('avventura-forziere', premioForziere, rif: m.tema);
+    Effetti.suono('trovata');
+    Effetti.vibra(3);
+    if (!mounted) return;
+    setState(() {});
+    await showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: const Color(0xFF14102C),
+        icon: const Icon(Icons.inventory_2_rounded, color: kOro, size: 48),
+        title: Text('Forziere di «${m.tema}»', style: serif(21), textAlign: TextAlign.center),
+        content: Text('Hai preso tutte le 30 stelle del mondo.\n+$premioForziere monete', textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
+        actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Grazie!'))],
+      ),
+    );
+  }
+
+  Future<void> _giocaBoss(Mondo m) async {
+    final g = widget.gioco, e = bossDi(g, m);
+    final prima = _modi.stelleBoss(m.tema);
+    var stelle = 0;
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => SchermataPartita(
+        gioco: g,
+        enigma: e,
+        modo: Modo.classic,
+        titolo: '👑 BOSS · ${m.tema.toUpperCase()}',
+        limite: const Duration(minutes: 2),
+        onFine: (p) => stelle = stelleDa(p),
+      ),
+    ));
+    if (stelle > 0) {
+      await _modi.salvaBoss(m.tema, stelle);
+      if (prima == 0) await g.progressi.guadagna('avventura-boss', premioBoss, rif: m.tema);
+      if (mounted && prima == 0) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Boss di «${m.tema}» battuto! +$premioBoss monete')));
+      }
+    }
+    if (mounted) setState(() {});
+  }
+
+  /// Riquadro sopra il sentiero: forziere a 30 stelle e livello boss.
+  Widget _premiMondo(Mondo m) {
+    final stelle = _stelleMondo(m), forziere = _modi.forzieriAperti.contains(m.tema);
+    final boss = _bossAperto(m), stelleBoss = _modi.stelleBoss(m.tema);
+    Widget riga(IconData icona, Color colore, String titolo, String testo, VoidCallback? onTap) => Expanded(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                color: onTap != null ? const Color(0x44E9C88D) : const Color(0xCC15122C),
+                border: Border.all(color: onTap != null ? kOro : const Color(0xFF3F3578)),
+              ),
+              child: Row(children: [
+                Icon(icona, color: colore, size: 26),
+                const SizedBox(width: 8),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(titolo, style: serif(14.5)),
+                  Text(testo, maxLines: 2, style: const TextStyle(color: kSmorto, fontSize: 11.5)),
+                ])),
+              ]),
+            ),
+          ),
+        );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+      child: Row(children: [
+        riga(Icons.inventory_2_rounded, forziere ? const Color(0xFF8EE6B0) : kOro, 'Forziere',
+            forziere ? 'Aperto' : stelle >= stelleForziere ? 'Tocca per aprirlo!' : '$stelle/$stelleForziere stelle',
+            !forziere && stelle >= stelleForziere ? () => _apriForziere(m) : null),
+        const SizedBox(width: 8),
+        riga(Icons.workspace_premium_rounded, stelleBoss > 0 ? const Color(0xFF8EE6B0) : const Color(0xFFFFA86A), 'Boss',
+            stelleBoss > 0 ? '${'★' * stelleBoss} · rigioca' : boss ? '2 minuti · +$premioBoss monete' : 'Una stella in ogni livello',
+            boss ? () => _giocaBoss(m) : null),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_mondi.isEmpty) {
@@ -147,6 +252,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                 },
               ),
             ),
+            if (apertoOk) _premiMondo(m),
             if (!apertoOk)
               Padding(
                 padding: const EdgeInsets.all(16),
@@ -182,7 +288,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
             ),
             const Padding(
               padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
-              child: Text('★★★ con 1-2 indizi · ★★ con 3-4 · ★ con 5. Ogni stella nuova vale 5 monete.',
+              child: Text('★★★ con 1-2 indizi · ★★ con 3-4 · ★ con 5. Ogni stella nuova vale 5 monete; 30 stelle aprono il forziere.',
                   textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 12)),
             ),
           ]),
@@ -446,7 +552,8 @@ class _SchermataSvelaState extends State<SchermataSvela> {
       _tentativi++;
       if (a.esatta) {
         _risolta = true;
-        final bonus = 20 + (_lato * _lato - _aperte.length) * 3;
+        // indovinare con righe dell'indovinello ancora nascoste vale 10 punti a riga
+        final bonus = 20 + (_lato * _lato - _aperte.length) * 3 + bonusIndovinello(_tentativi - 1);
         _punti += bonus;
         _aperte = {for (var i = 0; i < _lato * _lato; i++) i};
         _msg = 'Era «$_parola»! +$bonus';
@@ -469,7 +576,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
 
   Future<void> _avanti() async {
     if (_indice + 1 >= _parole.length) {
-      g.progressi.guadagna('minigioco', math.min(60, _punti ~/ 10));
+      g.progressi.guadagna('minigioco', moneteMinigioco('svela', _punti));
       if (_punti > (g.progressi.recordMini['svela'] ?? 0)) g.progressi.recordMini['svela'] = _punti;
       await g.progressi.salva();
       if (!mounted) return;
@@ -478,7 +585,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
         builder: (c) => AlertDialog(
           backgroundColor: const Color(0xFF1C1838),
           title: Text('$_punti punti', style: serif(24, color: kOro)),
-          content: Text('+${math.min(60, _punti ~/ 10)} monete', style: const TextStyle(color: kTesto)),
+          content: Text('+${moneteMinigioco('svela', _punti)} monete${MinigiocoDelGiorno.e('svela') ? ' (×2 oggi)' : ''}', style: const TextStyle(color: kTesto)),
           actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Chiudi', style: TextStyle(color: kOroChiaro)))],
         ),
       );
@@ -531,6 +638,8 @@ class _SchermataSvelaState extends State<SchermataSvela> {
               if (_msg != null) Text(_msg!, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700, fontSize: 16)),
               Expanded(
                 child: ListView(padding: const EdgeInsets.symmetric(horizontal: 24), children: [
+                  if (indovinelliSvela[_parola] case final righe?)
+                    _Indovinello(righe: righe, visibili: _risolta ? righe.length : righeVisibili(_tentativi), tentativi: _tentativi),
                   for (final (w, p) in _provate.take(4))
                     Text('$w · ${p.toStringAsFixed(0)}%', textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
                 ]),
@@ -562,5 +671,35 @@ class _SchermataSvelaState extends State<SchermataSvela> {
             ]),
           ),
         ),
+      );
+}
+
+/// L'indovinello sotto l'immagine di Svela: le righe nascoste dicono dopo quanti tentativi si vedono.
+class _Indovinello extends StatelessWidget {
+  final List<String> righe;
+  final int visibili, tentativi;
+  const _Indovinello({required this.righe, required this.visibili, required this.tentativi});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+        decoration: BoxDecoration(
+          color: const Color(0xCC15122C),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: kBordoOro),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('INDOVINELLO', style: TextStyle(color: kOro, letterSpacing: 2, fontSize: 10.5, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 2),
+          for (var i = 0; i < righe.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: i < visibili
+                  ? Text(righe[i], style: const TextStyle(color: kTesto, fontSize: 14.5, fontStyle: FontStyle.italic, height: 1.3))
+                  : Text('… dopo ${righeSvela[i]} tentativi (+10 punti se indovini prima)',
+                      style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+            ),
+        ]),
       );
 }

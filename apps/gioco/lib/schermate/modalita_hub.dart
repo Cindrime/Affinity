@@ -6,14 +6,15 @@ import '../widget/portale_affinity.dart';
 import 'avventura.dart';
 import 'bacheca.dart';
 import 'categorie.dart';
-import 'costellazione_personale.dart';
 import 'detective.dart';
 import 'diario.dart';
 import 'filo.dart';
 import 'mappa.dart';
 import 'minigiochi.dart';
 import 'infinito.dart';
-import 'modalita.dart' show SchermataParole, SchermataContrario, giocaAllenamento, giocaLampo;
+import 'modalita.dart' show SchermataContrario, giocaAllenamento, giocaLampo;
+import 'raccolta.dart';
+import '../servizi/modi.dart';
 import 'partita.dart';
 
 /// Catalogo intero delle modalità: Daily, solitaria, minigiochi e collezione.
@@ -133,7 +134,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
             CartaPortale(titolo: 'Al contrario', descrizione: 'Dai gli indizi: Surrexi indovina', icona: Icons.swap_horiz_rounded, accento: const Color(0xFFC7AEFF), larghezza: _w,
               immagine: 'assets/studio/banner/telepatia.webp', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataContrario(gioco: g)))),
           ]),
-          _SezioneApribile(titolo: 'Minigiochi', descrizione: 'Filo, Catena, Intruso, Ponte, Ordina, Svela', figli: [
+          _SezioneApribile(titolo: 'Minigiochi', descrizione: 'Oggi monete ×2 a ${MinigiocoDelGiorno.nomeOggi} · Filo, Catena, Intruso, Ponte, Ordina, Svela', figli: [
             CartaPortale(titolo: 'Filo', descrizione: 'Scopri il tema nascosto', icona: Icons.linear_scale_rounded, accento: kCiano, larghezza: _w,
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataFilo(gioco: g)))),
             CartaPortale(titolo: 'Catena', descrizione: '60 secondi', icona: Icons.link_rounded, accento: kCiano, larghezza: _w,
@@ -150,14 +151,10 @@ class _SchermataModalitaState extends State<SchermataModalita> {
           SezionePortale(titolo: 'Esplora e collezione', figli: [
             CartaPortale(titolo: 'Mappa', descrizione: 'Esplora le parole della community', icona: Icons.public_rounded, accento: const Color(0xFF8FE5BE), larghezza: _w,
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataMappa(gioco: g)))),
-            CartaPortale(titolo: 'Costellazione personale', descrizione: 'Il tuo universo di parole', icona: Icons.auto_awesome, accento: const Color(0xFF8DDCF2), larghezza: _w,
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CostellazionePersonale(gioco: g)))),
+            CartaPortale(titolo: 'Raccolta', descrizione: 'Le tue stelle, i temi e le parole', icona: Icons.auto_awesome, accento: const Color(0xFF8DDCF2), larghezza: _w,
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataRaccolta(gioco: g)))),
             CartaPortale(titolo: 'Bacheca', descrizione: 'Premi e traguardi', icona: Icons.workspace_premium_rounded, accento: kOroChiaro, larghezza: _w,
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataBacheca(gioco: g)))),
-            CartaPortale(titolo: 'Parole', descrizione: 'La tua raccolta personale', icona: Icons.collections_bookmark_rounded, accento: kCiano, larghezza: _w,
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataParole(gioco: g)))),
-            CartaPortale(titolo: 'Costellazioni', descrizione: 'Temi e connessioni', icona: Icons.auto_awesome_rounded, accento: const Color(0xFFC9AEFF), larghezza: _w,
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataCostellazioni(gioco: g)))),
             CartaPortale(titolo: 'Diario di Surrexi', descrizione: 'Ricordi di gioco', icona: Icons.menu_book_rounded, accento: const Color(0xFFFFC2E8), larghezza: _w,
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataDiario(gioco: g)))),
           ]),

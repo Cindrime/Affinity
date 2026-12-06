@@ -227,7 +227,8 @@ class _SchermataMappaState extends State<SchermataMappa> {
       ]),
       const SizedBox(height: 6),
       Text(
-          s.chi.isNotEmpty ? 'Accesa da @${s.chi}${quando(s.quando)} · Scopritore' : 'Accesa${quando(s.quando)} da un giocatore anonimo',
+          s.chi.isNotEmpty ? 'Accesa da @${s.chi}${quando(s.quando)} · Scopritore'
+              : (s.quando ?? '').isEmpty ? 'Accesa dalla community' : 'Accesa${quando(s.quando)} da un giocatore anonimo',
           style: const TextStyle(color: kOro, fontSize: 14, fontWeight: FontWeight.w600)),
       Text('Scoperta o usata ${s.conta} volte', style: const TextStyle(color: kSmorto, fontSize: 13)),
       const SizedBox(height: 16),
