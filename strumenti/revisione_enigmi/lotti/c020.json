@@ -1,0 +1,696 @@
+[
+ {
+  "id": "gen-7aadaedf1115487092eb",
+  "parola": "zaino",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Due spallacci» conteneva un numero e il quinto ripeteva il quarto: riscritti (schiena al quarto, spallacci regolabili e cintura al quinto).",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "zaino",
+     "zaini",
+     "zainetto"
+    ],
+    "indizi": [
+     "Può avere molte tasche.",
+     "Si usa a scuola o in montagna.",
+     "Lascia le mani libere.",
+     "Si porta sulla schiena.",
+     "Ha spallacci regolabili; quello da escursionismo può avere anche una cintura in vita."
+    ],
+    "spiegazioni": [
+     "Gli zaini hanno spesso tasche esterne e scomparti interni.",
+     "Studenti ed escursionisti sono i grandi utilizzatori di zaini.",
+     "Portandolo sulle spalle hai le mani libere.",
+     "Lo zaino si porta sulla schiena, a differenza della borsa.",
+     "Gli zaini da trekking hanno spallacci regolabili e una cintura per scaricare il peso."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "backpack",
+     "backpacks",
+     "rucksack",
+     "rucksacks"
+    ],
+    "indizi": [
+     "It can have many pockets.",
+     "It is used at school or in the mountains.",
+     "It leaves your hands free.",
+     "You carry it on your back.",
+     "It has adjustable straps; hiking ones may also have a hip belt."
+    ],
+    "spiegazioni": [
+     "Backpacks often have outer pockets and inner compartments.",
+     "Students and hikers are the biggest users of backpacks.",
+     "Carried on your shoulders, it leaves your hands free.",
+     "Unlike a bag, it is carried on the back.",
+     "Hiking backpacks have adjustable straps and a hip belt to spread the weight."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "mochila",
+     "mochilas"
+    ],
+    "indizi": [
+     "Puede tener muchos bolsillos.",
+     "Se usa en el colegio o en la montaña.",
+     "Deja las manos libres.",
+     "Se lleva a la espalda.",
+     "Tiene correas regulables; la de excursión puede tener también un cinturón."
+    ],
+    "spiegazioni": [
+     "Las mochilas suelen tener bolsillos exteriores y compartimentos interiores.",
+     "Estudiantes y excursionistas son quienes más usan mochilas.",
+     "Al llevarla sobre los hombros tienes las manos libres.",
+     "A diferencia del bolso, se lleva a la espalda.",
+     "Las mochilas de montaña tienen correas regulables y un cinturón para repartir el peso."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "mochila",
+     "mochilas"
+    ],
+    "indizi": [
+     "Pode ter muitos bolsos.",
+     "Usa-se na escola ou na montanha.",
+     "Deixa as mãos livres.",
+     "Leva-se nas costas.",
+     "Tem alças reguláveis; a de trilha pode ter também um cinto na cintura."
+    ],
+    "spiegazioni": [
+     "As mochilas costumam ter bolsos externos e compartimentos internos.",
+     "Estudantes e trilheiros são os que mais usam mochilas.",
+     "Levando-a nos ombros, você fica com as mãos livres.",
+     "Ao contrário da bolsa, ela vai nas costas.",
+     "Mochilas de trilha têm alças reguláveis e um cinto para distribuir o peso."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "sac à dos",
+     "sac-à-dos",
+     "sacs à dos"
+    ],
+    "indizi": [
+     "Cela peut avoir beaucoup de poches.",
+     "Cela sert à l'école ou en montagne.",
+     "Cela laisse les mains libres.",
+     "Cela se porte derrière, sur les épaules.",
+     "Bretelles réglables ; celui de randonnée a parfois aussi une ceinture."
+    ],
+    "spiegazioni": [
+     "Les sacs à dos ont souvent des poches extérieures et des compartiments.",
+     "Élèves et randonneurs sont les plus grands utilisateurs de sacs à dos.",
+     "Porté sur les épaules, il laisse les mains libres.",
+     "Contrairement au sac à main, il se porte sur le dos.",
+     "Les sacs de randonnée ont des bretelles réglables et une ceinture pour répartir le poids."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Rucksack",
+     "Rucksäcke"
+    ],
+    "indizi": [
+     "Es kann viele Taschen haben.",
+     "Man braucht es in der Schule oder in den Bergen.",
+     "Es lässt die Hände frei.",
+     "Man trägt es auf dem Rücken.",
+     "Es hat verstellbare Träger; beim Wandern oft auch einen Hüftgurt."
+    ],
+    "spiegazioni": [
+     "Rucksäcke haben oft Außentaschen und Innenfächer.",
+     "Schüler und Wanderer benutzen Rucksäcke am meisten.",
+     "Auf den Schultern getragen, lässt er die Hände frei.",
+     "Anders als eine Tasche trägt man ihn auf dem Rücken.",
+     "Wanderrucksäcke haben verstellbare Träger und einen Hüftgurt, der das Gewicht verteilt."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-7b4509fcad471dbb7c92",
+  "parola": "batteria",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il primo indizio (ricaricabile) restringeva troppo presto e il quinto era una definizione tecnica: nuovo primo («si può scaricare»), nuovo quinto sull'auto.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "batteria",
+     "batterie",
+     "pila",
+     "pile"
+    ],
+    "indizi": [
+     "Si può scaricare.",
+     "Ha una capacità misurabile.",
+     "Ha un polo positivo e un polo negativo.",
+     "Può essere ricaricabile e alimenta molti dispositivi portatili.",
+     "Quella dell’auto si trova sotto il cofano."
+    ],
+    "spiegazioni": [
+     "Una batteria si scarica man mano che fornisce energia.",
+     "La capacità di una batteria si misura in milliampere-ora o wattora.",
+     "Ogni batteria ha due poli, positivo e negativo.",
+     "Telefoni, portatili e auto elettriche funzionano con batterie ricaricabili.",
+     "La batteria dell'auto, sotto il cofano, serve ad avviare il motore."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "battery",
+     "batteries"
+    ],
+    "indizi": [
+     "It can go flat.",
+     "Its capacity can be measured.",
+     "It has a positive and a negative pole.",
+     "It can be rechargeable and powers many portable devices.",
+     "In a car, you find it in the engine compartment."
+    ],
+    "spiegazioni": [
+     "A battery runs down as it supplies energy.",
+     "A battery's capacity is measured in milliamp-hours or watt-hours.",
+     "Every battery has two poles, positive and negative.",
+     "Phones, laptops and electric cars run on rechargeable batteries.",
+     "The car battery, in the engine compartment, starts the engine."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "batería",
+     "baterías",
+     "pila",
+     "pilas"
+    ],
+    "indizi": [
+     "Se puede descargar.",
+     "Su capacidad se puede medir.",
+     "Tiene polo positivo y polo negativo.",
+     "Puede ser recargable y alimenta aparatos portátiles.",
+     "En el coche está en el compartimento del motor."
+    ],
+    "spiegazioni": [
+     "Una batería se descarga a medida que da energía.",
+     "La capacidad de una batería se mide en miliamperios hora o vatios hora.",
+     "Toda batería tiene dos polos, positivo y negativo.",
+     "Móviles, portátiles y coches eléctricos funcionan con baterías recargables.",
+     "La batería del coche, junto al motor, sirve para arrancarlo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "bateria",
+     "baterias",
+     "pilha",
+     "pilhas"
+    ],
+    "indizi": [
+     "Pode descarregar.",
+     "Sua capacidade pode ser medida.",
+     "Tem polo positivo e polo negativo.",
+     "Pode ser recarregável e alimenta aparelhos portáteis.",
+     "No carro, fica no compartimento do motor."
+    ],
+    "spiegazioni": [
+     "Uma bateria descarrega à medida que fornece energia.",
+     "A capacidade de uma bateria se mede em miliampere-hora ou watt-hora.",
+     "Toda bateria tem dois polos, positivo e negativo.",
+     "Celulares, notebooks e carros elétricos funcionam com baterias recarregáveis.",
+     "A bateria do carro, junto ao motor, serve para dar a partida."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "batterie",
+     "batteries",
+     "pile",
+     "piles"
+    ],
+    "indizi": [
+     "Cela peut se décharger.",
+     "Sa capacité se mesure.",
+     "Cela a un pôle positif et un pôle négatif.",
+     "Cela peut être rechargeable et alimente les appareils portables.",
+     "Dans une voiture, cela se trouve dans le compartiment moteur."
+    ],
+    "spiegazioni": [
+     "Une batterie se décharge à mesure qu'elle fournit de l'énergie.",
+     "La capacité d'une batterie se mesure en milliampères-heures ou wattheures.",
+     "Toute batterie a deux pôles, positif et négatif.",
+     "Téléphones, ordinateurs portables et voitures électriques fonctionnent sur batterie rechargeable.",
+     "La batterie de la voiture, près du moteur, sert à le démarrer."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Batterie",
+     "Batterien",
+     "Akku",
+     "Akkus"
+    ],
+    "indizi": [
+     "Es kann sich entladen.",
+     "Seine Kapazität lässt sich messen.",
+     "Es hat einen Plus- und einen Minuspol.",
+     "Es kann aufladbar sein und versorgt tragbare Geräte.",
+     "Im Auto sitzt es im Motorraum."
+    ],
+    "spiegazioni": [
+     "Eine Batterie entlädt sich, während sie Energie liefert.",
+     "Die Kapazität misst man in Milliamperestunden oder Wattstunden.",
+     "Jede Batterie hat zwei Pole, Plus und Minus.",
+     "Handys, Laptops und Elektroautos laufen mit wiederaufladbaren Akkus.",
+     "Die Autobatterie im Motorraum startet den Motor."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-7cab609bdf67f05184d4",
+  "parola": "insegnante",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il primo indizio restringeva troppo presto e il quinto era una definizione: nuovo primo indizio generico, lezioni e voti uniti al terzo; accettato anche «docente».",
+  "portata": "internazionale",
+  "motivoPortata": "Mestiere comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "insegnante",
+     "insegnanti",
+     "docente",
+     "docenti"
+    ],
+    "indizi": [
+     "Lavora con molte persone ogni giorno.",
+     "Può assegnare esercizi.",
+     "Prepara lezioni e valuta i progressi.",
+     "Lavora spesso in un'aula, davanti alla lavagna.",
+     "Il suo mestiere è far imparare gli altri, dalla scuola all'università."
+    ],
+    "spiegazioni": [
+     "Un insegnante passa le giornate con classi di molti studenti.",
+     "Gli insegnanti assegnano esercizi e compiti per casa.",
+     "Preparare le lezioni e dare voti sono parte del suo lavoro.",
+     "L'aula con la lavagna è il luogo tipico dell'insegnante.",
+     "Maestri e professori sono insegnanti: aiutano gli altri a imparare."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "teacher",
+     "teachers"
+    ],
+    "indizi": [
+     "They work with many people every day.",
+     "They can set exercises.",
+     "They prepare lessons and assess progress.",
+     "They often work in a classroom, in front of the board.",
+     "Their job is to help others learn, at school or college."
+    ],
+    "spiegazioni": [
+     "A teacher spends the day with classes full of students.",
+     "Teachers set exercises and homework.",
+     "Preparing lessons and giving marks are part of the job.",
+     "The classroom with its board is the teacher's typical place.",
+     "Primary and secondary teachers alike help others learn."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "profesor",
+     "profesora",
+     "profesores",
+     "maestro",
+     "maestra",
+     "docente"
+    ],
+    "indizi": [
+     "Trabaja con mucha gente cada día.",
+     "Puede poner ejercicios.",
+     "Prepara clases y evalúa los progresos.",
+     "A menudo trabaja en un aula, frente a la pizarra.",
+     "Su oficio es hacer que los demás aprendan."
+    ],
+    "spiegazioni": [
+     "Un profesor pasa el día con clases de muchos alumnos.",
+     "Los profesores ponen ejercicios y deberes.",
+     "Preparar clases y poner notas es parte de su trabajo.",
+     "El aula con la pizarra es el lugar típico del profesor.",
+     "Maestros y profesores ayudan a los demás a aprender."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "professor",
+     "professora",
+     "professores",
+     "professoras",
+     "docente"
+    ],
+    "indizi": [
+     "Trabalha com muita gente todo dia.",
+     "Pode passar exercícios.",
+     "Prepara aulas e avalia o progresso.",
+     "Muitas vezes trabalha numa sala de aula, diante do quadro.",
+     "Seu ofício é fazer os outros aprenderem."
+    ],
+    "spiegazioni": [
+     "Um professor passa o dia com turmas de muitos alunos.",
+     "Os professores passam exercícios e lição de casa.",
+     "Preparar aulas e dar notas faz parte do trabalho.",
+     "A sala de aula com o quadro é o lugar típico do professor.",
+     "Professores ajudam os outros a aprender."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "enseignant",
+     "enseignante",
+     "enseignants",
+     "professeur",
+     "professeure",
+     "prof",
+     "instituteur",
+     "institutrice"
+    ],
+    "indizi": [
+     "Travaille avec beaucoup de gens chaque jour.",
+     "Peut donner des exercices.",
+     "Prépare des cours et évalue les progrès.",
+     "Travaille souvent dans une salle de classe, devant le tableau.",
+     "Son métier est de faire apprendre les autres."
+    ],
+    "spiegazioni": [
+     "Un enseignant passe ses journées avec des classes de nombreux élèves.",
+     "Les enseignants donnent des exercices et des devoirs.",
+     "Préparer les cours et mettre des notes fait partie du métier.",
+     "La salle de classe avec son tableau est le lieu typique de l'enseignant.",
+     "Instituteurs et professeurs aident les autres à apprendre."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Lehrer",
+     "Lehrerin",
+     "Lehrerinnen",
+     "Lehrkraft"
+    ],
+    "indizi": [
+     "Arbeitet jeden Tag mit vielen Menschen.",
+     "Kann Übungen aufgeben.",
+     "Bereitet Unterricht vor und bewertet Fortschritte.",
+     "Arbeitet oft in einem Klassenzimmer vor der Tafel.",
+     "Der Beruf besteht darin, andere lernen zu lassen."
+    ],
+    "spiegazioni": [
+     "Lehrkräfte verbringen den Tag mit Klassen voller Schüler.",
+     "Lehrer geben Übungen und Hausaufgaben auf.",
+     "Unterricht vorbereiten und Noten geben gehört zum Beruf.",
+     "Das Klassenzimmer mit Tafel ist der typische Ort von Lehrern.",
+     "Lehrerinnen und Lehrer helfen anderen beim Lernen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-7db8843fa8cb8d0d2ed8",
+  "parola": "aereo",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il quinto indizio ripeteva il terzo (ali fisse): sostituito con imbarco, controllo bagagli e pilota.",
+  "portata": "internazionale",
+  "motivoPortata": "Mezzo comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "aereo",
+     "aerei",
+     "aeroplano",
+     "aeroplani"
+    ],
+    "indizi": [
+     "Si usa per lunghi viaggi.",
+     "Ha bisogno di portanza.",
+     "Ha ali fisse.",
+     "Decolla normalmente da una pista.",
+     "Ci sali dopo il controllo dei bagagli e un pilota ti porta in quota."
+    ],
+    "spiegazioni": [
+     "L'aereo è il mezzo più usato per viaggi lunghi e intercontinentali.",
+     "La portanza è la spinta verso l'alto che le ali creano con l'aria.",
+     "Le ali dell'aereo sono fisse, a differenza delle pale dell'elicottero.",
+     "Per decollare l'aereo prende velocità su una lunga pista.",
+     "Imbarco, controllo bagagli e pilota: è il viaggio in aereo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "plane",
+     "planes",
+     "airplane",
+     "airplanes",
+     "aeroplane",
+     "aeroplanes",
+     "aircraft"
+    ],
+    "indizi": [
+     "It is used for long journeys.",
+     "It needs lift.",
+     "It has fixed wings.",
+     "It usually takes off from a runway.",
+     "You board it after the baggage check, and a pilot takes you up high."
+    ],
+    "spiegazioni": [
+     "The plane is the most common way to travel long and intercontinental distances.",
+     "Lift is the upward push the wings create with the air.",
+     "A plane's wings are fixed, unlike a helicopter's blades.",
+     "To take off, the plane speeds up along a long runway.",
+     "Boarding, baggage checks and a pilot: that's a plane trip."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "avión",
+     "aviones"
+    ],
+    "indizi": [
+     "Se usa para viajes largos.",
+     "Necesita sustentación.",
+     "Tiene alas fijas.",
+     "Normalmente despega desde una pista.",
+     "Subes tras el control de equipaje y un piloto te lleva a gran altura."
+    ],
+    "spiegazioni": [
+     "El avión es el medio más usado para viajes largos e intercontinentales.",
+     "La sustentación es el empuje hacia arriba que las alas crean con el aire.",
+     "Las alas del avión son fijas, a diferencia de las palas del helicóptero.",
+     "Para despegar, el avión toma velocidad en una pista larga.",
+     "Embarque, control de equipaje y piloto: es el viaje en avión."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "avião",
+     "aviões"
+    ],
+    "indizi": [
+     "Usa-se para viagens longas.",
+     "Precisa de sustentação.",
+     "Tem asas fixas.",
+     "Normalmente decola de uma pista.",
+     "Você embarca depois do controle de bagagem e um piloto te leva lá para cima."
+    ],
+    "spiegazioni": [
+     "O avião é o meio mais usado para viagens longas e intercontinentais.",
+     "A sustentação é o empurrão para cima que as asas criam com o ar.",
+     "As asas do avião são fixas, ao contrário das pás do helicóptero.",
+     "Para decolar, o avião ganha velocidade numa pista longa.",
+     "Embarque, controle de bagagem e piloto: é a viagem de avião."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "avion",
+     "avions"
+    ],
+    "indizi": [
+     "Cela sert aux longs voyages.",
+     "Cela a besoin de portance.",
+     "Cela a des ailes fixes.",
+     "Cela décolle normalement d'une piste.",
+     "On y monte après le contrôle des bagages, et un pilote t'emmène en altitude."
+    ],
+    "spiegazioni": [
+     "L'avion est le moyen le plus utilisé pour les longs voyages intercontinentaux.",
+     "La portance est la poussée vers le haut que les ailes créent avec l'air.",
+     "Les ailes de l'avion sont fixes, contrairement aux pales de l'hélicoptère.",
+     "Pour décoller, l'avion prend de la vitesse sur une longue piste.",
+     "Embarquement, contrôle des bagages et pilote : c'est le voyage en avion."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Flugzeug",
+     "Flugzeuge"
+    ],
+    "indizi": [
+     "Man nutzt es für lange Reisen.",
+     "Es braucht Auftrieb.",
+     "Es hat feste Tragflächen.",
+     "Es startet normalerweise von einer Startbahn.",
+     "Nach der Gepäckkontrolle steigst du ein, und ein Pilot bringt dich in die Höhe."
+    ],
+    "spiegazioni": [
+     "Das Flugzeug ist das häufigste Verkehrsmittel für lange Reisen.",
+     "Auftrieb ist die Kraft nach oben, die die Flügel mit der Luft erzeugen.",
+     "Die Flügel sind fest, anders als die Rotorblätter des Hubschraubers.",
+     "Zum Abheben nimmt das Flugzeug auf einer langen Bahn Fahrt auf.",
+     "Einsteigen, Gepäckkontrolle und Pilot: Das ist eine Flugreise."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-7ea02e7929f4776bafb6",
+  "parola": "tavolo",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il quinto indizio conteneva un numero («uno o più appoggi») ed era una definizione: riscritti quarto e quinto.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "tavolo",
+     "tavoli",
+     "tavola"
+    ],
+    "indizi": [
+     "Può essere rotondo.",
+     "Si usa durante i pasti.",
+     "Può avere cassetti.",
+     "Ha un piano sostenuto da gambe, e ci si siede intorno.",
+     "Ti ci raduni intorno per giocare a carte o per apparecchiare."
+    ],
+    "spiegazioni": [
+     "I tavoli possono essere rotondi, quadrati o rettangolari.",
+     "A colazione, pranzo e cena si mangia seduti al tavolo.",
+     "Alcuni tavoli, come quelli da cucina, hanno cassetti per le posate.",
+     "Il tavolo è un piano sostenuto da gambe, con sedie intorno.",
+     "Al tavolo si gioca a carte e lo si apparecchia per mangiare."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "table",
+     "tables"
+    ],
+    "indizi": [
+     "It can be round.",
+     "It is used during meals.",
+     "It can have drawers.",
+     "It has a top held up by legs, and people sit around it.",
+     "You gather round it to play cards or lay it for dinner."
+    ],
+    "spiegazioni": [
+     "Tables can be round, square or rectangular.",
+     "Breakfast, lunch and dinner are eaten sitting at a table.",
+     "Some tables, like kitchen ones, have drawers for cutlery.",
+     "A table is a top held up by legs, with chairs around it.",
+     "People play cards at a table and lay it for meals."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "mesa",
+     "mesas"
+    ],
+    "indizi": [
+     "Su forma puede ser redonda.",
+     "Se usa durante las comidas.",
+     "Puede tener cajones.",
+     "Tiene un tablero sobre patas y la gente se sienta alrededor.",
+     "Te reúnes alrededor para jugar a las cartas o poner los platos."
+    ],
+    "spiegazioni": [
+     "Las mesas pueden ser redondas, cuadradas o rectangulares.",
+     "Desayuno, comida y cena se toman sentados a la mesa.",
+     "Algunas mesas, como las de cocina, tienen cajones para los cubiertos.",
+     "La mesa es un tablero sobre patas, con sillas alrededor.",
+     "En la mesa se juega a las cartas y se pone para comer."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "mesa",
+     "mesas"
+    ],
+    "indizi": [
+     "Seu formato pode ser redondo.",
+     "Usa-se durante as refeições.",
+     "Pode ter gavetas.",
+     "Tem um tampo sobre pernas, e as pessoas se sentam em volta.",
+     "Você se reúne em volta para jogar cartas ou pôr os pratos."
+    ],
+    "spiegazioni": [
+     "As mesas podem ser redondas, quadradas ou retangulares.",
+     "Café da manhã, almoço e jantar se comem sentados à mesa.",
+     "Algumas mesas, como as de cozinha, têm gavetas para talheres.",
+     "A mesa é um tampo sobre pernas, com cadeiras em volta.",
+     "Na mesa se joga cartas e se põe os pratos para comer."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "table",
+     "tables"
+    ],
+    "indizi": [
+     "Cela peut être rond.",
+     "Cela sert pendant les repas.",
+     "Cela peut avoir des tiroirs.",
+     "Cela a un plateau posé sur des pieds, et on s'assoit autour.",
+     "On se réunit autour pour jouer aux cartes ou mettre le couvert."
+    ],
+    "spiegazioni": [
+     "Les tables peuvent être rondes, carrées ou rectangulaires.",
+     "Petit-déjeuner, déjeuner et dîner se prennent assis à table.",
+     "Certaines tables, comme celles de cuisine, ont des tiroirs à couverts.",
+     "La table est un plateau posé sur des pieds, entouré de chaises.",
+     "À table, on joue aux cartes et on met le couvert pour manger."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Tisch",
+     "Tische"
+    ],
+    "indizi": [
+     "Es kann rund sein.",
+     "Man braucht es beim Essen.",
+     "Es kann Schubladen haben.",
+     "Es hat eine Platte auf Beinen, und man sitzt drumherum.",
+     "Man sitzt daran zum Kartenspielen oder deckt es zum Essen."
+    ],
+    "spiegazioni": [
+     "Tische können rund, quadratisch oder rechteckig sein.",
+     "Frühstück, Mittag- und Abendessen nimmt man am Tisch ein.",
+     "Manche Tische, etwa in der Küche, haben Schubladen für Besteck.",
+     "Ein Tisch ist eine Platte auf Beinen, mit Stühlen drumherum.",
+     "Am Tisch spielt man Karten und deckt ihn zum Essen."
+    ]
+   }
+  }
+ }
+]
