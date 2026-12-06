@@ -1,0 +1,678 @@
+[
+ {
+  "id": "gen-f418c9026d370bafe3b6",
+  "parola": "acqua",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano in prima persona e i primi due (scavare la roccia, densità del solido) erano troppo difficili per l'inizio: indizi riordinati dal generale al particolare, H2O lasciato al quinto come voleva Andrei. Difficoltà abbassata a facile.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola di base comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "acqua",
+     "acque"
+    ],
+    "indizi": [
+     "Ogni essere vivente ne ha bisogno.",
+     "Esiste allo stato liquido, solido e di vapore.",
+     "Copre gran parte della superficie della Terra.",
+     "Scorre nei fiumi e cade come pioggia.",
+     "La sua formula è H2O."
+    ],
+    "spiegazioni": [
+     "Senza acqua nessuna pianta, animale o persona può sopravvivere.",
+     "L'acqua diventa ghiaccio sotto zero e vapore quando bolle.",
+     "L'acqua copre circa il 71% della superficie della Terra.",
+     "L'acqua scorre nei fiumi, evapora, forma le nuvole e torna giù come pioggia.",
+     "Una molecola d'acqua ha due atomi di idrogeno e uno di ossigeno: H2O."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "water",
+     "waters"
+    ],
+    "indizi": [
+     "Every living being needs it.",
+     "It exists as a liquid, a solid and a vapour.",
+     "It covers most of the Earth's surface.",
+     "It flows in rivers and falls as rain.",
+     "Its formula is H2O."
+    ],
+    "spiegazioni": [
+     "Without water no plant, animal or person can survive.",
+     "Water turns to ice below zero and to steam when it boils.",
+     "Water covers about 71% of the Earth's surface.",
+     "Water flows in rivers, evaporates, forms clouds and falls back as rain.",
+     "A water molecule has two hydrogen atoms and one oxygen atom: H2O."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "agua",
+     "aguas"
+    ],
+    "indizi": [
+     "Todo ser vivo la necesita.",
+     "Existe en estado líquido, sólido y de vapor.",
+     "Cubre gran parte de la superficie de la Tierra.",
+     "Corre por los ríos y cae como lluvia.",
+     "Su fórmula es H2O."
+    ],
+    "spiegazioni": [
+     "Sin agua ninguna planta, animal o persona puede sobrevivir.",
+     "El agua se vuelve hielo bajo cero y vapor cuando hierve.",
+     "El agua cubre cerca del 71% de la superficie de la Tierra.",
+     "El agua corre por los ríos, se evapora, forma nubes y vuelve como lluvia.",
+     "Una molécula de agua tiene dos átomos de hidrógeno y uno de oxígeno: H2O."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "água",
+     "águas"
+    ],
+    "indizi": [
+     "Todo ser vivo precisa disso.",
+     "Existe no estado líquido, sólido e de vapor.",
+     "Cobre grande parte da superfície da Terra.",
+     "Corre nos rios e cai como chuva.",
+     "Sua fórmula é H2O."
+    ],
+    "spiegazioni": [
+     "Sem água nenhuma planta, animal ou pessoa sobrevive.",
+     "A água vira gelo abaixo de zero e vapor quando ferve.",
+     "A água cobre cerca de 71% da superfície da Terra.",
+     "A água corre nos rios, evapora, forma nuvens e volta como chuva.",
+     "Uma molécula de água tem dois átomos de hidrogênio e um de oxigênio: H2O."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "eau",
+     "eaux"
+    ],
+    "indizi": [
+     "Tout être vivant en a besoin.",
+     "Cela existe à l'état liquide, solide et de vapeur.",
+     "Cela couvre une grande partie de la surface de la Terre.",
+     "Cela coule dans les rivières et tombe en pluie.",
+     "Sa formule est H2O."
+    ],
+    "spiegazioni": [
+     "Sans eau, aucune plante, aucun animal ni personne ne peut survivre.",
+     "L'eau devient glace sous zéro et vapeur quand elle bout.",
+     "L'eau couvre environ 71% de la surface de la Terre.",
+     "L'eau coule dans les rivières, s'évapore, forme les nuages et retombe en pluie.",
+     "Une molécule d'eau a deux atomes d'hydrogène et un d'oxygène : H2O."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Wasser",
+     "Gewässer"
+    ],
+    "indizi": [
+     "Jedes Lebewesen braucht es.",
+     "Es gibt es flüssig, fest und als Dampf.",
+     "Es bedeckt einen großen Teil der Erdoberfläche.",
+     "Es fließt in Flüssen und fällt als Regen.",
+     "Seine Formel ist H2O."
+    ],
+    "spiegazioni": [
+     "Ohne Wasser kann keine Pflanze, kein Tier und kein Mensch überleben.",
+     "Wasser wird unter null zu Eis und beim Kochen zu Dampf.",
+     "Wasser bedeckt etwa 71% der Erdoberfläche.",
+     "Wasser fließt in Flüssen, verdunstet, bildet Wolken und fällt als Regen.",
+     "Ein Wassermolekül hat zwei Wasserstoffatome und ein Sauerstoffatom: H2O."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-f5e7b8d5ee77afee8674",
+  "parola": "pianoforte",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Un indizio era in prima persona, uno conteneva il numero 88 e il quinto era una definizione: indizi riordinati dal generale (musica) al particolare (verticale o a coda).",
+  "portata": "internazionale",
+  "motivoPortata": "Strumento conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "pianoforte",
+     "pianoforti",
+     "piano"
+    ],
+    "indizi": [
+     "Produce musica.",
+     "Si impara spesso da bambini, con tanta pratica.",
+     "Ha una tastiera con tasti bianchi e neri.",
+     "Dentro, martelletti di feltro colpiscono le corde.",
+     "Esiste in versione verticale o a coda."
+    ],
+    "spiegazioni": [
+     "Il pianoforte è uno degli strumenti musicali più suonati al mondo.",
+     "Il pianoforte si suona premendo i tasti della tastiera.",
+     "Il pianoforte moderno ha 88 tasti, 52 bianchi e 36 neri.",
+     "Premendo un tasto, un martelletto colpisce le corde del pianoforte.",
+     "Il pianoforte a coda si usa nei concerti, quello verticale nelle case."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "piano",
+     "pianos",
+     "pianoforte"
+    ],
+    "indizi": [
+     "It makes music.",
+     "It is often learned as a child, with lots of practice.",
+     "It has a keyboard with black and white keys.",
+     "Inside, felt hammers strike the strings.",
+     "It comes in upright or grand versions."
+    ],
+    "spiegazioni": [
+     "The piano is one of the most played instruments in the world.",
+     "The piano is played by pressing the keys of the keyboard.",
+     "A modern piano has 88 keys, 52 white and 36 black.",
+     "Pressing a key makes a hammer strike the piano strings.",
+     "Grand pianos are used in concerts, upright pianos in homes."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "piano",
+     "pianos",
+     "pianoforte"
+    ],
+    "indizi": [
+     "Produce música.",
+     "Se aprende a menudo de niño, con mucha práctica.",
+     "Tiene un teclado con teclas blancas y negras.",
+     "Dentro, martillos de fieltro golpean las cuerdas.",
+     "Existe en versión vertical o de cola."
+    ],
+    "spiegazioni": [
+     "El piano es uno de los instrumentos más tocados del mundo.",
+     "El piano se toca pulsando las teclas del teclado.",
+     "El piano moderno tiene 88 teclas, 52 blancas y 36 negras.",
+     "Al pulsar una tecla, un martillo golpea las cuerdas del piano.",
+     "El piano de cola se usa en conciertos y el vertical en las casas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "piano",
+     "pianos"
+    ],
+    "indizi": [
+     "Produz música.",
+     "Aprende-se muitas vezes na infância, com muita prática.",
+     "Tem um teclado com teclas brancas e pretas.",
+     "Por dentro, martelos de feltro batem nas cordas.",
+     "Existe em versão vertical ou de cauda."
+    ],
+    "spiegazioni": [
+     "O piano é um dos instrumentos mais tocados do mundo.",
+     "O piano se toca apertando as teclas do teclado.",
+     "O piano moderno tem 88 teclas, 52 brancas e 36 pretas.",
+     "Ao apertar uma tecla, um martelo bate nas cordas do piano.",
+     "O piano de cauda é usado em concertos e o vertical nas casas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "piano",
+     "pianos"
+    ],
+    "indizi": [
+     "Cela produit de la musique.",
+     "On l'apprend souvent enfant, avec beaucoup de pratique.",
+     "Cela a un clavier aux touches blanches et noires.",
+     "À l'intérieur, des marteaux en feutre frappent les cordes.",
+     "Cela existe en version droite ou à queue."
+    ],
+    "spiegazioni": [
+     "Le piano est l'un des instruments les plus joués au monde.",
+     "Le piano se joue en appuyant sur les touches du clavier.",
+     "Le piano moderne a 88 touches, 52 blanches et 36 noires.",
+     "Quand on appuie sur une touche, un marteau frappe les cordes du piano.",
+     "Le piano à queue sert en concert, le piano droit à la maison."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Klavier",
+     "Klaviere",
+     "Flügel",
+     "Piano"
+    ],
+    "indizi": [
+     "Es macht Musik.",
+     "Man lernt es oft als Kind, mit viel Übung.",
+     "Es hat eine Tastatur mit schwarzen und weißen Tasten.",
+     "Innen schlagen Filzhämmer auf die Saiten.",
+     "Es gibt es aufrecht oder als großes liegendes Modell."
+    ],
+    "spiegazioni": [
+     "Das Klavier ist eines der meistgespielten Instrumente der Welt.",
+     "Klavier spielt man, indem man die Tasten drückt.",
+     "Ein modernes Klavier hat 88 Tasten, 52 weiße und 36 schwarze.",
+     "Drückt man eine Taste, schlägt ein Hammer auf die Saiten.",
+     "Den Flügel spielt man im Konzert, das aufrechte Klavier zu Hause."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-f7700dd55ac6d45bba02",
+  "parola": "rana",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Anuro» nel quinto era troppo tecnico ed era una definizione: indizi riordinati dal generale (vicino all'acqua) al particolare, quinto sul principe delle fiabe.",
+  "portata": "internazionale",
+  "motivoPortata": "Animale comune ovunque; in portoghese accettati rã e sapo.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "rana",
+     "rane",
+     "ranocchio",
+     "ranocchia"
+    ],
+    "indizi": [
+     "Vive vicino all'acqua.",
+     "La sua pelle è sempre umida.",
+     "I suoi piccoli si chiamano girini.",
+     "Salta con le lunghe zampe posteriori e gracida.",
+     "Nelle fiabe, con un bacio, torna a essere un principe."
+    ],
+    "spiegazioni": [
+     "La rana vive in stagni, fossi e paludi.",
+     "La rana respira anche attraverso la pelle, che deve restare umida.",
+     "Le uova della rana diventano girini, che vivono in acqua con la coda.",
+     "Le zampe posteriori della rana sono lunghe e forti per saltare.",
+     "Nella fiaba il principe trasformato in rana torna umano con un bacio."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "frog",
+     "frogs"
+    ],
+    "indizi": [
+     "It lives near water.",
+     "Its skin is always moist.",
+     "Its young are called tadpoles.",
+     "It jumps with long back legs and croaks.",
+     "In fairy tales a kiss turns it back into a prince."
+    ],
+    "spiegazioni": [
+     "Frogs live in ponds, ditches and marshes.",
+     "A frog also breathes through its skin, which must stay moist.",
+     "Frog eggs become tadpoles, which live in water with a tail.",
+     "A frog's back legs are long and strong for jumping.",
+     "In the fairy tale the prince turned into a frog becomes human with a kiss."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "rana",
+     "ranas"
+    ],
+    "indizi": [
+     "Vive cerca del agua.",
+     "Su piel siempre está húmeda.",
+     "Sus crías se llaman renacuajos.",
+     "Salta con sus largas patas traseras y croa.",
+     "En los cuentos, con un beso, vuelve a ser un príncipe."
+    ],
+    "spiegazioni": [
+     "La rana vive en charcas, acequias y pantanos.",
+     "La rana también respira por la piel, que debe estar húmeda.",
+     "Los huevos de la rana se vuelven renacuajos, que viven en el agua.",
+     "Las patas traseras de la rana son largas y fuertes para saltar.",
+     "En el cuento, el príncipe convertido en rana vuelve a ser humano con un beso."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "rã",
+     "rãs",
+     "sapo",
+     "sapos"
+    ],
+    "indizi": [
+     "Vive perto da água.",
+     "Sua pele está sempre úmida.",
+     "Seus filhotes se chamam girinos.",
+     "Pula com as longas patas traseiras e coaxa.",
+     "Nos contos de fadas, com um beijo, volta a ser príncipe."
+    ],
+    "spiegazioni": [
+     "A rã vive em lagoas, valas e brejos.",
+     "A rã respira também pela pele, que precisa ficar úmida.",
+     "Os ovos da rã viram girinos, que vivem na água com cauda.",
+     "As patas traseiras da rã são longas e fortes para pular.",
+     "No conto, o príncipe transformado em sapo volta a ser humano com um beijo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "grenouille",
+     "grenouilles"
+    ],
+    "indizi": [
+     "Cela vit près de l'eau.",
+     "Sa peau est toujours humide.",
+     "Ses petits s'appellent des têtards.",
+     "Cela saute avec de longues pattes arrière et coasse.",
+     "Dans les contes, un baiser change cet animal en prince."
+    ],
+    "spiegazioni": [
+     "La grenouille vit dans les mares, les fossés et les marais.",
+     "La grenouille respire aussi par la peau, qui doit rester humide.",
+     "Les œufs de grenouille deviennent des têtards, qui vivent dans l'eau.",
+     "Les pattes arrière de la grenouille sont longues et fortes pour sauter.",
+     "Dans le conte, le prince changé en grenouille redevient humain grâce à un baiser."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Frosch",
+     "Frösche"
+    ],
+    "indizi": [
+     "Es lebt in der Nähe von Wasser.",
+     "Seine Haut ist immer feucht.",
+     "Seine Jungen heißen Kaulquappen.",
+     "Es springt mit langen Hinterbeinen und quakt.",
+     "Im Märchen wird es durch einen Kuss wieder zum Prinzen."
+    ],
+    "spiegazioni": [
+     "Frösche leben in Teichen, Gräben und Sümpfen.",
+     "Der Frosch atmet auch über die Haut, die feucht bleiben muss.",
+     "Aus Froschlaich werden Kaulquappen, die mit Schwanz im Wasser leben.",
+     "Die Hinterbeine des Froschs sind lang und kräftig zum Springen.",
+     "Im Märchen wird der Froschkönig durch einen Kuss wieder ein Prinz."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-fd1a0df7490c5bc2795b",
+  "parola": "isola",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Può essere vulcanica» e «circondata» tradivano il genere femminile, l'arcipelago al terzo indizio rivelava già la risposta e il quinto era una definizione: indizi riscritti in modo neutro.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola di base comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "isola",
+     "isole"
+    ],
+    "indizi": [
+     "Si trova sulle carte geografiche.",
+     "Può trovarsi in un lago o nel mare.",
+     "Ci si arriva spesso in nave o in aereo.",
+     "Ha acqua tutto intorno, su ogni lato.",
+     "Un arcipelago ne è un gruppo."
+    ],
+    "spiegazioni": [
+     "Le isole sono disegnate su ogni carta geografica, grandi o piccolissime.",
+     "Esistono isole in mezzo ai laghi, ai fiumi e soprattutto nei mari.",
+     "Per raggiungere un'isola si prende il traghetto o l'aereo.",
+     "Un'isola è una terra circondata dall'acqua da ogni parte.",
+     "Un arcipelago è un gruppo di isole vicine, come le Eolie."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "island",
+     "islands",
+     "isle"
+    ],
+    "indizi": [
+     "It is found on maps.",
+     "It can be in a lake or in the sea.",
+     "People often reach it by ship or by plane.",
+     "It has water all around, on every side.",
+     "An archipelago is a group of them."
+    ],
+    "spiegazioni": [
+     "Islands appear on every map, large or tiny.",
+     "There are islands in lakes, in rivers and above all in seas.",
+     "To reach an island you take a ferry or a plane.",
+     "An island is land surrounded by water on every side.",
+     "An archipelago is a group of nearby islands, like the Aeolian Islands."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "isla",
+     "islas"
+    ],
+    "indizi": [
+     "Aparece en los mapas.",
+     "Puede estar en un lago o en el mar.",
+     "Se llega a menudo en barco o en avión.",
+     "Tiene agua alrededor, por todos lados.",
+     "Un archipiélago es un grupo de ellas."
+    ],
+    "spiegazioni": [
+     "Las islas aparecen en todos los mapas, grandes o diminutas.",
+     "Hay islas en lagos, en ríos y sobre todo en el mar.",
+     "Para llegar a una isla se toma el ferri o el avión.",
+     "Una isla es tierra rodeada de agua por todas partes.",
+     "Un archipiélago es un grupo de islas cercanas, como las Canarias."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "ilha",
+     "ilhas"
+    ],
+    "indizi": [
+     "Aparece nos mapas.",
+     "Pode ficar num lago ou no mar.",
+     "Chega-se muitas vezes de barco ou de avião.",
+     "Tem água ao redor, por todos os lados.",
+     "Um arquipélago é um grupo delas."
+    ],
+    "spiegazioni": [
+     "As ilhas aparecem em todos os mapas, grandes ou minúsculas.",
+     "Há ilhas em lagos, em rios e sobretudo no mar.",
+     "Para chegar a uma ilha se pega a balsa ou o avião.",
+     "Uma ilha é terra cercada de água por todos os lados.",
+     "Um arquipélago é um grupo de ilhas próximas, como Fernando de Noronha."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "île",
+     "îles"
+    ],
+    "indizi": [
+     "Cela se trouve sur les cartes.",
+     "Cela peut être dans un lac ou dans la mer.",
+     "On y arrive souvent en bateau ou en avion.",
+     "Cela a de l'eau tout autour, de chaque côté.",
+     "Un archipel en est un groupe."
+    ],
+    "spiegazioni": [
+     "Les îles figurent sur toutes les cartes, grandes ou minuscules.",
+     "Il y a des îles dans les lacs, les fleuves et surtout dans la mer.",
+     "Pour rejoindre une île, on prend le ferry ou l'avion.",
+     "Une île est une terre entourée d'eau de tous les côtés.",
+     "Un archipel est un groupe d'îles proches, comme les Antilles."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Insel",
+     "Inseln",
+     "Eiland"
+    ],
+    "indizi": [
+     "Man findet es auf Landkarten.",
+     "Es kann in einem See oder im Meer liegen.",
+     "Man erreicht es oft mit dem Schiff oder Flugzeug.",
+     "Es hat ringsum Wasser, auf jeder Seite.",
+     "Ein Archipel ist eine Gruppe davon."
+    ],
+    "spiegazioni": [
+     "Inseln sind auf jeder Landkarte zu sehen, große und winzige.",
+     "Es gibt Inseln in Seen, in Flüssen und vor allem im Meer.",
+     "Um eine Insel zu erreichen, nimmt man die Fähre oder das Flugzeug.",
+     "Eine Insel ist Land, das auf allen Seiten von Wasser umgeben ist.",
+     "Ein Archipel ist eine Gruppe naher Inseln, wie die Kanaren."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-fd9616e3ac6035180f14",
+  "parola": "metropolitana",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il quinto era una definizione che ripeteva il quarto: indizi rivisti, quinto sulla rete più antica del mondo a Londra.",
+  "portata": "internazionale",
+  "motivoPortata": "Mezzo di trasporto conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "metropolitana",
+     "metropolitane",
+     "metro",
+     "metrò"
+    ],
+    "indizi": [
+     "Si trova nelle grandi città.",
+     "È un mezzo di trasporto pubblico.",
+     "Viaggia su rotaie.",
+     "Molte sue linee passano sotto terra.",
+     "La rete più antica del mondo è a Londra."
+    ],
+    "spiegazioni": [
+     "Le grandi città hanno la metropolitana per muovere milioni di persone.",
+     "La metropolitana è un trasporto pubblico: si paga il biglietto e si sale.",
+     "La metropolitana viaggia su binari, come il treno e il tram.",
+     "Gran parte delle linee della metropolitana corre in gallerie sotterranee.",
+     "La metropolitana di Londra, aperta nel 1863, è la più antica del mondo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "underground",
+     "subway",
+     "metro",
+     "tube"
+    ],
+    "indizi": [
+     "It is found in big cities.",
+     "It is a means of public transport.",
+     "It runs on rails.",
+     "Many of its lines run below ground.",
+     "The oldest network in the world is in London."
+    ],
+    "spiegazioni": [
+     "Big cities have an underground railway to move millions of people.",
+     "The metro is public transport: you pay for a ticket and get on.",
+     "The subway runs on rails, like trains and trams.",
+     "Most metro lines run in tunnels below the streets.",
+     "London's Underground, opened in 1863, is the oldest in the world."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "metro",
+     "metros",
+     "subte",
+     "metropolitano"
+    ],
+    "indizi": [
+     "Está en las grandes ciudades.",
+     "Es un medio de transporte público.",
+     "Circula sobre raíles.",
+     "Muchas de sus líneas van bajo tierra.",
+     "La red más antigua del mundo está en Londres."
+    ],
+    "spiegazioni": [
+     "Las grandes ciudades tienen metro para mover a millones de personas.",
+     "El metro es transporte público: se paga el billete y se sube.",
+     "El metro circula sobre vías, como el tren y el tranvía.",
+     "La mayoría de las líneas de metro van por túneles bajo las calles.",
+     "El metro de Londres, abierto en 1863, es el más antiguo del mundo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "metrô",
+     "metrôs",
+     "metropolitano"
+    ],
+    "indizi": [
+     "Fica nas grandes cidades.",
+     "É um meio de transporte público.",
+     "Anda sobre trilhos.",
+     "Muitas de suas linhas passam embaixo da terra.",
+     "A rede mais antiga do mundo fica em Londres."
+    ],
+    "spiegazioni": [
+     "As grandes cidades têm metrô para levar milhões de pessoas.",
+     "O metrô é transporte público: se paga a passagem e se embarca.",
+     "O metrô anda sobre trilhos, como o trem e o bonde.",
+     "A maioria das linhas de metrô corre em túneis sob as ruas.",
+     "O metrô de Londres, aberto em 1863, é o mais antigo do mundo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "métro",
+     "métros",
+     "métropolitain"
+    ],
+    "indizi": [
+     "Cela se trouve dans les grandes villes.",
+     "C'est un moyen de transport public.",
+     "Cela roule sur des rails.",
+     "Beaucoup de ses lignes passent sous terre.",
+     "Le réseau le plus ancien du monde est à Londres."
+    ],
+    "spiegazioni": [
+     "Les grandes villes ont un métro pour transporter des millions de gens.",
+     "Le métro est un transport public : on paie le ticket et on monte.",
+     "Le métro roule sur des rails, comme le train et le tramway.",
+     "La plupart des lignes de métro passent dans des tunnels sous les rues.",
+     "Le métro de Londres, ouvert en 1863, est le plus ancien du monde."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "U-Bahn",
+     "U-Bahnen",
+     "Untergrundbahn",
+     "Metro"
+    ],
+    "indizi": [
+     "Es gibt es in Großstädten.",
+     "Es ist ein öffentliches Verkehrsmittel.",
+     "Es fährt auf Schienen.",
+     "Viele seiner Linien verlaufen unter der Erde.",
+     "Das älteste Netz der Welt ist in London."
+    ],
+    "spiegazioni": [
+     "Großstädte haben eine U-Bahn, um Millionen Menschen zu befördern.",
+     "Die U-Bahn ist öffentlicher Verkehr: Man kauft ein Ticket und steigt ein.",
+     "Die U-Bahn fährt auf Schienen, wie Zug und Straßenbahn.",
+     "Die meisten U-Bahn-Linien fahren in Tunneln unter den Straßen.",
+     "Die Londoner U-Bahn, eröffnet 1863, ist die älteste der Welt."
+    ]
+   }
+  }
+ }
+]
