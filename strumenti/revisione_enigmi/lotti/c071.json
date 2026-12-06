@@ -1,0 +1,657 @@
+[
+ {
+  "id": "enc-G038",
+  "parola": "amazzonia",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Coperta» e «attraversata» tradivano il genere femminile e il quinto indizio era una definizione: indizi resi neutri. Il fiume non è chiamato per nome perché ha la stessa radice della risposta.",
+  "portata": "internazionale",
+  "motivoPortata": "Regione conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "amazzonia"
+    ],
+    "indizi": [
+     "È un luogo naturale.",
+     "Ci vivono specie animali e vegetali in numero incredibile.",
+     "È quasi tutto foresta fittissima e umida.",
+     "Un fiume lunghissimo e larghissimo la percorre.",
+     "È la grande foresta pluviale del Sud America, soprattutto in Brasile."
+    ],
+    "spiegazioni": [
+     "L'Amazzonia è la foresta tropicale più grande del mondo.",
+     "In Amazzonia vive una parte enorme di tutte le specie del pianeta.",
+     "L'Amazzonia è chiamata il polmone verde della Terra.",
+     "Il Rio delle Amazzoni attraversa l'Amazzonia fino all'oceano.",
+     "L'Amazzonia si estende in Brasile, Perù, Colombia e altri paesi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "amazonia",
+     "amazon"
+    ],
+    "indizi": [
+     "It is a natural place.",
+     "An incredible number of plant and animal species live there.",
+     "It is almost all thick, humid forest.",
+     "A very long, very wide river runs through it.",
+     "It is the great rainforest of South America, mostly in Brazil."
+    ],
+    "spiegazioni": [
+     "Amazonia is the largest tropical forest in the world.",
+     "A huge share of all the planet's species live in Amazonia.",
+     "Amazonia is called the green lung of the Earth.",
+     "The Amazon river crosses Amazonia all the way to the ocean.",
+     "Amazonia spreads over Brazil, Peru, Colombia and other countries."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "amazonia",
+     "amazonía"
+    ],
+    "indizi": [
+     "Es un lugar natural.",
+     "Allí viven especies animales y vegetales en número increíble.",
+     "Es casi toda selva espesa y húmeda.",
+     "Un río larguísimo y anchísimo la recorre.",
+     "Es la gran selva tropical de Sudamérica, sobre todo en Brasil."
+    ],
+    "spiegazioni": [
+     "La Amazonia es la selva tropical más grande del mundo.",
+     "En la Amazonia vive una parte enorme de las especies del planeta.",
+     "La Amazonia es llamada el pulmón verde de la Tierra.",
+     "El río Amazonas atraviesa la Amazonia hasta el océano.",
+     "La Amazonia se extiende por Brasil, Perú, Colombia y otros países."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "amazônia",
+     "amazonia"
+    ],
+    "indizi": [
+     "É um lugar natural.",
+     "Ali vivem espécies animais e vegetais em número incrível.",
+     "É quase toda floresta densa e úmida.",
+     "Um rio longuíssimo e larguíssimo a percorre.",
+     "É a grande floresta tropical da América do Sul, sobretudo no Brasil."
+    ],
+    "spiegazioni": [
+     "A Amazônia é a maior floresta tropical do mundo.",
+     "Na Amazônia vive uma parte enorme das espécies do planeta.",
+     "A Amazônia é chamada de pulmão verde da Terra.",
+     "O rio Amazonas atravessa a Amazônia até o oceano.",
+     "A Amazônia se estende pelo Brasil, Peru, Colômbia e outros países."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "amazonie"
+    ],
+    "indizi": [
+     "C'est un lieu naturel.",
+     "Un nombre incroyable d'espèces animales et végétales y vivent.",
+     "C'est presque entièrement une forêt dense et humide.",
+     "Un fleuve très long et très large la parcourt.",
+     "C'est la grande forêt tropicale d'Amérique du Sud, surtout au Brésil."
+    ],
+    "spiegazioni": [
+     "L'Amazonie est la plus grande forêt tropicale du monde.",
+     "Une part énorme des espèces de la planète vit en Amazonie.",
+     "L'Amazonie est appelée le poumon vert de la Terre.",
+     "Le fleuve Amazone traverse l'Amazonie jusqu'à l'océan.",
+     "L'Amazonie s'étend sur le Brésil, le Pérou, la Colombie et d'autres pays."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "amazonien",
+     "amazonas-regenwald",
+     "amazonasgebiet"
+    ],
+    "indizi": [
+     "Es ist ein Ort in der Natur.",
+     "Dort leben unglaublich viele Tier- und Pflanzenarten.",
+     "Es ist fast nur dichter, feuchter Wald.",
+     "Ein sehr langer, sehr breiter Fluss durchzieht es.",
+     "Es ist der große Regenwald Südamerikas, vor allem in Brasilien."
+    ],
+    "spiegazioni": [
+     "Amazonien ist der größte tropische Regenwald der Welt.",
+     "In Amazonien lebt ein riesiger Teil aller Arten der Erde.",
+     "Amazonien wird die grüne Lunge der Erde genannt.",
+     "Der Amazonas durchfließt Amazonien bis zum Ozean.",
+     "Amazonien erstreckt sich über Brasilien, Peru, Kolumbien und weitere Länder."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G039",
+  "parola": "sahara",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il primo indizio confrontava la superficie con gli Stati Uniti, un luogo troppo presto, e il quinto era una definizione: indizi riordinati, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Deserto conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "sahara"
+    ],
+    "indizi": [
+     "È un luogo naturale.",
+     "È immenso e quasi senza acqua.",
+     "Di giorno fa caldissimo e di notte può fare freddo.",
+     "Ha dune altissime, oasi e carovane di cammelli.",
+     "È il più grande deserto caldo del mondo, nel nord dell'Africa."
+    ],
+    "spiegazioni": [
+     "Il Sahara è una regione enorme e arida.",
+     "Nel Sahara può non piovere per anni.",
+     "Nel Sahara la temperatura cambia moltissimo tra giorno e notte.",
+     "Nel Sahara si viaggia in cammello tra dune e oasi.",
+     "Il Sahara copre gran parte del Nord Africa."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "sahara"
+    ],
+    "indizi": [
+     "It is a natural place.",
+     "It is immense and almost without water.",
+     "By day it is scorching and at night it can be cold.",
+     "It has towering dunes, oases and camel caravans.",
+     "It is the largest hot desert in the world, in North Africa."
+    ],
+    "spiegazioni": [
+     "The Sahara is a huge, dry region.",
+     "In the Sahara it may not rain for years.",
+     "In the Sahara the temperature changes hugely between day and night.",
+     "In the Sahara people travel by camel between dunes and oases.",
+     "The Sahara covers much of North Africa."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "sahara",
+     "sáhara"
+    ],
+    "indizi": [
+     "Es un lugar natural.",
+     "Es inmenso y casi sin agua.",
+     "De día hace muchísimo calor y de noche puede hacer frío.",
+     "Tiene dunas altísimas, oasis y caravanas de camellos.",
+     "Es el mayor desierto cálido del mundo, en el norte de África."
+    ],
+    "spiegazioni": [
+     "El Sahara es una región enorme y árida.",
+     "En el Sahara puede no llover durante años.",
+     "En el Sahara la temperatura cambia muchísimo entre el día y la noche.",
+     "En el Sahara se viaja en camello entre dunas y oasis.",
+     "El Sahara cubre gran parte del norte de África."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "saara",
+     "sahara"
+    ],
+    "indizi": [
+     "É um lugar natural.",
+     "É imenso e quase sem água.",
+     "De dia faz um calor terrível e à noite pode fazer frio.",
+     "Tem dunas altíssimas, oásis e caravanas de camelos.",
+     "É o maior deserto quente do mundo, no norte da África."
+    ],
+    "spiegazioni": [
+     "O Saara é uma região enorme e árida.",
+     "No Saara pode não chover durante anos.",
+     "No Saara a temperatura muda muito entre o dia e a noite.",
+     "No Saara se viaja de camelo entre dunas e oásis.",
+     "O Saara cobre grande parte do norte da África."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "sahara"
+    ],
+    "indizi": [
+     "C'est un lieu naturel.",
+     "C'est immense et presque sans eau.",
+     "Le jour il fait torride et la nuit il peut faire froid.",
+     "On y trouve des dunes immenses, des oasis et des caravanes de chameaux.",
+     "C'est le plus grand désert chaud du monde, en Afrique du Nord."
+    ],
+    "spiegazioni": [
+     "Le Sahara est une région immense et aride.",
+     "Au Sahara il peut ne pas pleuvoir pendant des années.",
+     "Au Sahara la température change énormément entre le jour et la nuit.",
+     "Au Sahara on voyage à dos de chameau entre dunes et oasis.",
+     "Le Sahara couvre une grande partie de l'Afrique du Nord."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "sahara",
+     "die sahara"
+    ],
+    "indizi": [
+     "Es ist ein Ort in der Natur.",
+     "Es ist riesig und fast ohne Wasser.",
+     "Tagsüber ist es glühend heiß, nachts kann es kalt sein.",
+     "Es hat riesige Dünen, Oasen und Kamelkarawanen.",
+     "Es ist die größte heiße Wüste der Welt, in Nordafrika."
+    ],
+    "spiegazioni": [
+     "Die Sahara ist ein riesiges, trockenes Gebiet.",
+     "In der Sahara kann es jahrelang nicht regnen.",
+     "In der Sahara schwankt die Temperatur zwischen Tag und Nacht stark.",
+     "In der Sahara reist man mit Kamelen zwischen Dünen und Oasen.",
+     "Die Sahara bedeckt einen großen Teil Nordafrikas."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G040",
+  "parola": "himalaya",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il quinto indizio era una definizione e il primo («vette più alte del pianeta») era troppo rivelatore: indizi riordinati, con i luoghi (Everest, Nepal, Tibet) solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Catena montuosa conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "himalaya",
+     "himalaia"
+    ],
+    "indizi": [
+     "È un luogo naturale.",
+     "Le sue cime sono coperte di neve quasi tutto l'anno.",
+     "Si estende tra diversi paesi asiatici.",
+     "Ci vivono gli sherpa e ci sono Nepal e Tibet.",
+     "È la catena montuosa dell'Everest, la più alta della Terra."
+    ],
+    "spiegazioni": [
+     "L'Himalaya è una catena di montagne enormi.",
+     "Le vette dell'Himalaya hanno nevi e ghiacci perenni.",
+     "L'Himalaya attraversa India, Nepal, Bhutan, Cina e Pakistan.",
+     "Gli sherpa del Nepal accompagnano gli alpinisti sull'Himalaya.",
+     "L'Himalaya ha tutte le vette sopra gli ottomila metri, Everest compreso."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "himalayas",
+     "himalaya",
+     "the himalayas"
+    ],
+    "indizi": [
+     "It is a natural place.",
+     "Its peaks are covered in snow almost all year.",
+     "It stretches across several Asian countries.",
+     "Sherpas live there, and it includes Nepal and Tibet.",
+     "It is the mountain range of Everest, the highest on Earth."
+    ],
+    "spiegazioni": [
+     "The Himalayas are a range of enormous mountains.",
+     "The peaks of the Himalayas have permanent snow and ice.",
+     "The Himalayas cross India, Nepal, Bhutan, China and Pakistan.",
+     "Nepal's Sherpas guide climbers in the Himalayas.",
+     "The Himalayas hold all the peaks over eight thousand metres, Everest included."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "himalaya",
+     "el himalaya"
+    ],
+    "indizi": [
+     "Es un lugar natural.",
+     "Sus cumbres están nevadas casi todo el año.",
+     "Se extiende por varios países asiáticos.",
+     "Allí viven los sherpas y están Nepal y el Tíbet.",
+     "Es la cordillera del Everest, la más alta de la Tierra."
+    ],
+    "spiegazioni": [
+     "El Himalaya es una cordillera de montañas enormes.",
+     "Las cumbres del Himalaya tienen nieves y hielos perpetuos.",
+     "El Himalaya cruza India, Nepal, Bután, China y Pakistán.",
+     "Los sherpas de Nepal guían a los alpinistas en el Himalaya.",
+     "El Himalaya tiene todas las cumbres de más de ocho mil metros, Everest incluido."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "himalaia",
+     "himalaya",
+     "o himalaia"
+    ],
+    "indizi": [
+     "É um lugar natural.",
+     "Seus picos ficam nevados quase o ano todo.",
+     "Estende-se por vários países asiáticos.",
+     "Ali vivem os sherpas e ficam o Nepal e o Tibete.",
+     "É a cordilheira do Everest, a mais alta da Terra."
+    ],
+    "spiegazioni": [
+     "O Himalaia é uma cordilheira de montanhas enormes.",
+     "Os picos do Himalaia têm neve e gelo eternos.",
+     "O Himalaia atravessa Índia, Nepal, Butão, China e Paquistão.",
+     "Os sherpas do Nepal guiam os alpinistas no Himalaia.",
+     "O Himalaia tem todos os picos acima de oito mil metros, Everest incluído."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "himalaya",
+     "l'himalaya"
+    ],
+    "indizi": [
+     "C'est un lieu naturel.",
+     "Ses sommets sont enneigés presque toute l'année.",
+     "Cela s'étend sur plusieurs pays d'Asie.",
+     "Les sherpas y vivent, et on y trouve le Népal et le Tibet.",
+     "C'est la chaîne de l'Everest, la plus haute de la Terre."
+    ],
+    "spiegazioni": [
+     "L'Himalaya est une chaîne de montagnes immenses.",
+     "Les sommets de l'Himalaya ont des neiges et des glaces éternelles.",
+     "L'Himalaya traverse l'Inde, le Népal, le Bhoutan, la Chine et le Pakistan.",
+     "Les sherpas du Népal guident les alpinistes dans l'Himalaya.",
+     "L'Himalaya réunit tous les sommets de plus de huit mille mètres, Everest compris."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "himalaya",
+     "der himalaya"
+    ],
+    "indizi": [
+     "Es ist ein Ort in der Natur.",
+     "Seine Gipfel sind fast das ganze Jahr verschneit.",
+     "Es erstreckt sich über mehrere asiatische Länder.",
+     "Dort leben die Sherpas, und es umfasst Nepal und Tibet.",
+     "Es ist das Gebirge des Everest, das höchste der Erde."
+    ],
+    "spiegazioni": [
+     "Der Himalaya ist ein Gebirge aus gewaltigen Bergen.",
+     "Die Gipfel des Himalaya tragen ewigen Schnee und Eis.",
+     "Der Himalaya zieht sich durch Indien, Nepal, Bhutan, China und Pakistan.",
+     "Die Sherpas aus Nepal führen Bergsteiger im Himalaya.",
+     "Im Himalaya liegen alle Achttausender, auch der Everest."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G041",
+  "parola": "mediterraneo",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Circondato» tradiva il genere maschile e il quinto indizio era una definizione: indizi resi neutri, con i luoghi (Gibilterra, Italia) solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Mare conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "mediterraneo",
+     "mar mediterraneo"
+    ],
+    "indizi": [
+     "È uno specchio d'acqua.",
+     "È quasi tutto chiuso tra le terre.",
+     "Sulle sue coste sono nate grandi civiltà antiche.",
+     "Comunica con l'oceano attraverso lo stretto di Gibilterra.",
+     "Bagna l'Italia e separa l'Europa dall'Africa."
+    ],
+    "spiegazioni": [
+     "Il Mediterraneo è un mare tra tre continenti.",
+     "Il Mediterraneo è circondato quasi del tutto da terre.",
+     "Egizi, Greci, Fenici e Romani vivevano intorno al Mediterraneo.",
+     "Lo stretto di Gibilterra collega il Mediterraneo all'Atlantico.",
+     "Il Mediterraneo bagna Italia, Spagna, Grecia, Egitto e molti altri paesi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "mediterranean",
+     "mediterranean sea",
+     "the mediterranean"
+    ],
+    "indizi": [
+     "It is a body of water.",
+     "It is almost entirely enclosed by land.",
+     "Great ancient civilisations were born on its shores.",
+     "It connects to the ocean through the Strait of Gibraltar.",
+     "It washes Italy and separates Europe from Africa."
+    ],
+    "spiegazioni": [
+     "The Mediterranean is a sea between three continents.",
+     "The Mediterranean is almost entirely surrounded by land.",
+     "Egyptians, Greeks, Phoenicians and Romans lived around the Mediterranean.",
+     "The Strait of Gibraltar links the Mediterranean to the Atlantic.",
+     "The Mediterranean washes Italy, Spain, Greece, Egypt and many other countries."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "mediterráneo",
+     "mediterraneo",
+     "mar mediterráneo"
+    ],
+    "indizi": [
+     "Es una masa de agua.",
+     "Está casi totalmente cerrado por tierras.",
+     "En sus costas nacieron grandes civilizaciones antiguas.",
+     "Se comunica con el océano por el estrecho de Gibraltar.",
+     "Baña Italia y separa Europa de África."
+    ],
+    "spiegazioni": [
+     "El Mediterráneo es un mar entre tres continentes.",
+     "El Mediterráneo está casi rodeado de tierra.",
+     "Egipcios, griegos, fenicios y romanos vivían en torno al Mediterráneo.",
+     "El estrecho de Gibraltar une el Mediterráneo con el Atlántico.",
+     "El Mediterráneo baña Italia, España, Grecia, Egipto y muchos países más."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "mediterrâneo",
+     "mediterraneo",
+     "mar mediterrâneo"
+    ],
+    "indizi": [
+     "É uma massa de água.",
+     "É quase todo fechado por terras.",
+     "Em suas costas nasceram grandes civilizações antigas.",
+     "Liga-se ao oceano pelo estreito de Gibraltar.",
+     "Banha a Itália e separa a Europa da África."
+    ],
+    "spiegazioni": [
+     "O Mediterrâneo é um mar entre três continentes.",
+     "O Mediterrâneo é quase todo cercado por terra.",
+     "Egípcios, gregos, fenícios e romanos viviam em volta do Mediterrâneo.",
+     "O estreito de Gibraltar liga o Mediterrâneo ao Atlântico.",
+     "O Mediterrâneo banha Itália, Espanha, Grécia, Egito e muitos outros países."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "méditerranée",
+     "mediterranee",
+     "mer méditerranée"
+    ],
+    "indizi": [
+     "C'est une étendue d'eau.",
+     "C'est presque entièrement entouré de terres.",
+     "De grandes civilisations antiques sont nées sur ses rives.",
+     "Cela communique avec l'océan par le détroit de Gibraltar.",
+     "Cela baigne l'Italie et sépare l'Europe de l'Afrique."
+    ],
+    "spiegazioni": [
+     "La Méditerranée est une mer entre trois continents.",
+     "La Méditerranée est presque entièrement entourée de terres.",
+     "Égyptiens, Grecs, Phéniciens et Romains vivaient autour de la Méditerranée.",
+     "Le détroit de Gibraltar relie la Méditerranée à l'Atlantique.",
+     "La Méditerranée baigne l'Italie, l'Espagne, la Grèce, l'Égypte et bien d'autres pays."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "mittelmeer",
+     "das mittelmeer"
+    ],
+    "indizi": [
+     "Es ist ein Gewässer.",
+     "Es ist fast ganz von Land umschlossen.",
+     "An seinen Küsten entstanden große alte Kulturen.",
+     "Es ist durch die Straße von Gibraltar mit dem Ozean verbunden.",
+     "Es umspült Italien und trennt Europa von Afrika."
+    ],
+    "spiegazioni": [
+     "Das Mittelmeer liegt zwischen drei Kontinenten.",
+     "Das Mittelmeer ist fast ganz von Land umgeben.",
+     "Ägypter, Griechen, Phönizier und Römer lebten rund um das Mittelmeer.",
+     "Die Straße von Gibraltar verbindet das Mittelmeer mit dem Atlantik.",
+     "Das Mittelmeer umspült Italien, Spanien, Griechenland, Ägypten und viele andere Länder."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G042",
+  "parola": "atlantico",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi contenevano un numero («secondo oceano»), una data (1492) e un nome di persona (Cristoforo Colombo), non ammessi, e il quinto era una definizione: indizi riscritti, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Oceano conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "atlantico",
+     "oceano atlantico"
+    ],
+    "indizi": [
+     "È uno specchio d'acqua.",
+     "È immenso e molto profondo.",
+     "Le prime navi europee lo attraversarono per scoprire nuove terre.",
+     "Ha una lunga catena di montagne sottomarine al centro.",
+     "È l'oceano tra l'Europa, l'Africa e le Americhe."
+    ],
+    "spiegazioni": [
+     "L'Atlantico è uno dei grandi oceani della Terra.",
+     "L'Atlantico è il secondo oceano per estensione dopo il Pacifico.",
+     "Nel Quattrocento le caravelle attraversarono l'Atlantico verso l'America.",
+     "La dorsale medio-atlantica corre sul fondo dell'oceano da nord a sud.",
+     "L'Atlantico separa l'Europa e l'Africa dalle Americhe."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "atlantic"
+    ],
+    "indizi": [
+     "It is a body of water.",
+     "It is immense and very deep.",
+     "Early European ships crossed it to discover new lands.",
+     "It has a long underwater mountain chain in the middle.",
+     "It is the ocean between Europe, Africa and the Americas."
+    ],
+    "spiegazioni": [
+     "The Atlantic is one of the great oceans of the Earth.",
+     "The Atlantic is the second largest ocean after the Pacific.",
+     "In the fifteenth century caravels crossed the Atlantic to America.",
+     "The Mid-Atlantic Ridge runs along the ocean floor from north to south.",
+     "The Atlantic separates Europe and Africa from the Americas."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "atlántico",
+     "atlantico"
+    ],
+    "indizi": [
+     "Es una masa de agua.",
+     "Es inmenso y muy profundo.",
+     "Los primeros barcos europeos lo cruzaron para descubrir nuevas tierras.",
+     "Tiene una larga cadena de montañas submarinas en el centro.",
+     "Es el océano entre Europa, África y las Américas."
+    ],
+    "spiegazioni": [
+     "El Atlántico es uno de los grandes océanos de la Tierra.",
+     "El Atlántico es el segundo océano más grande después del Pacífico.",
+     "En el siglo quince las carabelas cruzaron el Atlántico hacia América.",
+     "La dorsal mesoatlántica recorre el fondo del océano de norte a sur.",
+     "El Atlántico separa Europa y África de las Américas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "atlântico",
+     "atlantico"
+    ],
+    "indizi": [
+     "É uma massa de água.",
+     "É imenso e muito profundo.",
+     "Os primeiros navios europeus o cruzaram para descobrir novas terras.",
+     "Tem uma longa cadeia de montanhas submarinas no meio.",
+     "É o oceano entre a Europa, a África e as Américas."
+    ],
+    "spiegazioni": [
+     "O Atlântico é um dos grandes oceanos da Terra.",
+     "O Atlântico é o segundo maior oceano depois do Pacífico.",
+     "No século quinze as caravelas cruzaram o Atlântico rumo à América.",
+     "A dorsal mesoatlântica percorre o fundo do oceano de norte a sul.",
+     "O Atlântico separa a Europa e a África das Américas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "atlantique",
+     "océan atlantique"
+    ],
+    "indizi": [
+     "C'est une étendue d'eau.",
+     "C'est immense et très profond.",
+     "Les premiers navires européens l'ont traversé pour découvrir de nouvelles terres.",
+     "Cela a une longue chaîne de montagnes sous-marines au milieu.",
+     "C'est l'océan entre l'Europe, l'Afrique et les Amériques."
+    ],
+    "spiegazioni": [
+     "L'Atlantique est l'un des grands océans de la Terre.",
+     "L'Atlantique est le deuxième océan après le Pacifique.",
+     "Au quinzième siècle les caravelles traversèrent l'Atlantique vers l'Amérique.",
+     "La dorsale médio-atlantique parcourt le fond de l'océan du nord au sud.",
+     "L'Atlantique sépare l'Europe et l'Afrique des Amériques."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "atlantik"
+    ],
+    "indizi": [
+     "Es ist ein Gewässer.",
+     "Es ist riesig und sehr tief.",
+     "Die ersten europäischen Schiffe überquerten es, um neue Länder zu entdecken.",
+     "In der Mitte hat es eine lange Unterwasser-Bergkette.",
+     "Es ist der Ozean zwischen Europa, Afrika und Amerika."
+    ],
+    "spiegazioni": [
+     "Der Atlantik ist einer der großen Ozeane der Erde.",
+     "Der Atlantik ist nach dem Pazifik der zweitgrößte Ozean.",
+     "Im fünfzehnten Jahrhundert überquerten Karavellen den Atlantik nach Amerika.",
+     "Der Mittelatlantische Rücken verläuft am Meeresgrund von Nord nach Süd.",
+     "Der Atlantik trennt Europa und Afrika von Amerika."
+    ]
+   }
+  }
+ }
+]
