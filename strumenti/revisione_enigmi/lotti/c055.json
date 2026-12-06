@@ -1,0 +1,656 @@
+[
+ {
+  "id": "enc-AFF-00106",
+  "parola": "eco",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano lunghi e tecnici e il quinto era una definizione: indizi riordinati dal generale (non si tocca) al particolare (ripete le parole gridate).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "eco",
+     "echi"
+    ],
+    "indizi": [
+     "Non si può toccare.",
+     "Si sente con le orecchie.",
+     "Si sente bene in montagna o nelle grotte.",
+     "Nasce quando il suono rimbalza su una parete.",
+     "Ripete le ultime parole che gridiamo."
+    ],
+    "spiegazioni": [
+     "L'eco non è un oggetto: è un fenomeno del suono.",
+     "L'eco si percepisce con l'udito, come un suono che torna.",
+     "Tra le montagne o in una grotta l'eco è forte e chiara.",
+     "Il suono colpisce una parete lontana e torna indietro: è l'eco.",
+     "Gridando «ciao» in una valle, l'eco risponde «ciao»."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "echo",
+     "echoes"
+    ],
+    "indizi": [
+     "You cannot touch it.",
+     "It is heard with the ears.",
+     "It is easy to hear in the mountains or in caves.",
+     "It is born when sound bounces off a wall.",
+     "It repeats the last words we shout."
+    ],
+    "spiegazioni": [
+     "An echo is not an object: it is a sound phenomenon.",
+     "An echo is perceived by hearing, as a sound coming back.",
+     "Among mountains or in a cave the echo is loud and clear.",
+     "Sound hits a distant wall and comes back: that is an echo.",
+     "Shouting «hello» in a valley, the echo answers «hello»."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "eco",
+     "ecos"
+    ],
+    "indizi": [
+     "No se puede tocar.",
+     "Se oye con los oídos.",
+     "Se oye bien en la montaña o en las cuevas.",
+     "Nace cuando el sonido rebota en una pared.",
+     "Repite las últimas palabras que gritamos."
+    ],
+    "spiegazioni": [
+     "El eco no es un objeto: es un fenómeno del sonido.",
+     "El eco se percibe con el oído, como un sonido que vuelve.",
+     "Entre montañas o en una cueva el eco es fuerte y claro.",
+     "El sonido choca con una pared lejana y vuelve: es el eco.",
+     "Si gritas «hola» en un valle, el eco responde «hola»."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "eco",
+     "ecos"
+    ],
+    "indizi": [
+     "Não se pode tocar.",
+     "Ouve-se com os ouvidos.",
+     "Ouve-se bem na montanha ou nas cavernas.",
+     "Nasce quando o som bate numa parede e volta.",
+     "Repete as últimas palavras que gritamos."
+    ],
+    "spiegazioni": [
+     "O eco não é um objeto: é um fenômeno do som.",
+     "O eco se percebe pela audição, como um som que volta.",
+     "Entre montanhas ou numa caverna o eco é forte e claro.",
+     "O som bate numa parede distante e volta: é o eco.",
+     "Gritando «oi» num vale, o eco responde «oi»."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "écho",
+     "échos"
+    ],
+    "indizi": [
+     "On ne peut pas toucher cela.",
+     "Cela s'entend avec les oreilles.",
+     "Cela s'entend bien en montagne ou dans les grottes.",
+     "Cela naît quand le son rebondit sur une paroi.",
+     "Cela répète les derniers mots qu'on crie."
+    ],
+    "spiegazioni": [
+     "L'écho n'est pas un objet : c'est un phénomène sonore.",
+     "L'écho se perçoit par l'ouïe, comme un son qui revient.",
+     "Entre les montagnes ou dans une grotte, l'écho est fort et net.",
+     "Le son frappe une paroi lointaine et revient : c'est l'écho.",
+     "Si l'on crie «salut» dans une vallée, l'écho répond «salut»."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Echo",
+     "Echos",
+     "Widerhall"
+    ],
+    "indizi": [
+     "Man kann es nicht anfassen.",
+     "Man hört es mit den Ohren.",
+     "Man hört es gut in den Bergen oder in Höhlen.",
+     "Es entsteht, wenn Schall von einer Wand zurückprallt.",
+     "Es wiederholt die letzten Worte, die wir rufen."
+    ],
+    "spiegazioni": [
+     "Das Echo ist kein Gegenstand, sondern eine Schallerscheinung.",
+     "Das Echo nimmt man mit dem Gehör wahr, als zurückkommenden Ton.",
+     "Zwischen Bergen oder in einer Höhle ist das Echo laut und klar.",
+     "Der Schall trifft eine ferne Wand und kommt zurück: das ist das Echo.",
+     "Ruft man «hallo» in ein Tal, antwortet das Echo «hallo»."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00107",
+  "parola": "ombra",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Costituita» tradiva il genere femminile, gli indizi erano lunghi e il quinto era una definizione: indizi riordinati dal generale (non si raccoglie) al particolare (riparo sotto gli alberi).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola di base comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "ombra",
+     "ombre"
+    ],
+    "indizi": [
+     "Non si può raccogliere.",
+     "Cambia durante il giorno.",
+     "Si allunga al tramonto.",
+     "Si forma quando un oggetto blocca la luce.",
+     "D'estate sotto gli alberi se ne trova un po' per ripararsi dal caldo."
+    ],
+    "spiegazioni": [
+     "L'ombra non è fatta di materia: è solo assenza di luce.",
+     "L'ombra si sposta e cambia forma mentre il sole si muove.",
+     "Al mattino e al tramonto le ombre diventano lunghissime.",
+     "L'ombra compare dietro un corpo che ferma la luce.",
+     "Nelle giornate calde si cerca l'ombra degli alberi o degli ombrelloni."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "shadow",
+     "shadows",
+     "shade"
+    ],
+    "indizi": [
+     "You cannot pick it up.",
+     "It changes during the day.",
+     "It grows longer at sunset.",
+     "It forms when an object blocks the light.",
+     "In summer you find some under the trees to escape the heat."
+    ],
+    "spiegazioni": [
+     "A shadow is not made of matter: it is just an absence of light.",
+     "A shadow moves and changes shape as the sun moves.",
+     "In the morning and at sunset shadows become very long.",
+     "A shadow appears behind a body that stops the light.",
+     "On hot days people look for the shade of trees or umbrellas."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "sombra",
+     "sombras"
+    ],
+    "indizi": [
+     "No se puede recoger.",
+     "Cambia durante el día.",
+     "Se alarga al atardecer.",
+     "Se forma cuando un objeto bloquea la luz.",
+     "En verano se busca bajo los árboles para protegerse del calor."
+    ],
+    "spiegazioni": [
+     "La sombra no está hecha de materia: es solo ausencia de luz.",
+     "La sombra se desplaza y cambia de forma mientras el sol se mueve.",
+     "Por la mañana y al atardecer las sombras se vuelven larguísimas.",
+     "La sombra aparece detrás de un cuerpo que detiene la luz.",
+     "En los días de calor se busca la sombra de los árboles o las sombrillas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "sombra",
+     "sombras"
+    ],
+    "indizi": [
+     "Não se pode recolher.",
+     "Muda durante o dia.",
+     "Fica mais comprida ao entardecer.",
+     "Forma-se quando um objeto bloqueia a luz.",
+     "No verão se procura debaixo das árvores para fugir do calor."
+    ],
+    "spiegazioni": [
+     "A sombra não é feita de matéria: é só ausência de luz.",
+     "A sombra se desloca e muda de forma enquanto o sol se move.",
+     "De manhã e ao entardecer as sombras ficam compridíssimas.",
+     "A sombra aparece atrás de um corpo que bloqueia a luz.",
+     "Nos dias quentes se procura a sombra das árvores ou dos guarda-sóis."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "ombre",
+     "ombres"
+    ],
+    "indizi": [
+     "On ne peut pas ramasser cela.",
+     "Cela change pendant la journée.",
+     "Cela s'allonge au coucher du soleil.",
+     "Cela se forme quand un objet bloque la lumière.",
+     "En été on en cherche sous les arbres pour fuir la chaleur."
+    ],
+    "spiegazioni": [
+     "L'ombre n'est pas faite de matière : c'est juste une absence de lumière.",
+     "L'ombre se déplace et change de forme quand le soleil bouge.",
+     "Le matin et au coucher du soleil, les ombres deviennent très longues.",
+     "L'ombre apparaît derrière un corps qui arrête la lumière.",
+     "Par temps chaud, on cherche l'ombre des arbres ou des parasols."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schatten"
+    ],
+    "indizi": [
+     "Man kann es nicht aufheben.",
+     "Es verändert sich im Lauf des Tages.",
+     "Es wird bei Sonnenuntergang länger.",
+     "Es entsteht, wenn ein Gegenstand das Licht abhält.",
+     "Im Sommer sucht man es unter Bäumen gegen die Hitze."
+    ],
+    "spiegazioni": [
+     "Der Schatten ist nicht aus Materie: Er ist nur fehlendes Licht.",
+     "Der Schatten wandert und ändert seine Form, wenn die Sonne sich bewegt.",
+     "Morgens und bei Sonnenuntergang werden Schatten sehr lang.",
+     "Der Schatten erscheint hinter einem Körper, der das Licht abhält.",
+     "An heißen Tagen sucht man den Schatten von Bäumen oder Sonnenschirmen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00108",
+  "parola": "evaporazione",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi erano lunghi e tecnici e il quinto era quasi una definizione: indizi riordinati dal generale (avviene in natura) al particolare (i panni stesi che si asciugano).",
+  "portata": "internazionale",
+  "motivoPortata": "Concetto di base studiato a scuola in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "evaporazione",
+     "evaporazioni"
+    ],
+    "indizi": [
+     "Avviene in natura.",
+     "Riguarda l'acqua.",
+     "È più veloce con il caldo e il vento.",
+     "Un liquido passa allo stato di gas dalla superficie.",
+     "Fa asciugare i panni stesi al sole."
+    ],
+    "spiegazioni": [
+     "L'evaporazione avviene ogni giorno su mari, laghi e pozzanghere.",
+     "L'evaporazione porta l'acqua in cielo, dove forma le nuvole.",
+     "Con il caldo e il vento l'evaporazione è molto più rapida.",
+     "Nell'evaporazione le particelle del liquido scappano dalla superficie come vapore.",
+     "I panni stesi si asciugano grazie all'evaporazione dell'acqua."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "evaporation"
+    ],
+    "indizi": [
+     "It happens in nature.",
+     "It concerns water.",
+     "It is faster with heat and wind.",
+     "A liquid turns into a gas from its surface.",
+     "It makes washing hung out in the sun dry."
+    ],
+    "spiegazioni": [
+     "Evaporation happens every day on seas, lakes and puddles.",
+     "Evaporation carries water into the sky, where it forms clouds.",
+     "With heat and wind evaporation is much faster.",
+     "In evaporation liquid particles escape from the surface as vapour.",
+     "Washing on the line dries thanks to evaporation."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "evaporación"
+    ],
+    "indizi": [
+     "Ocurre en la naturaleza.",
+     "Tiene que ver con el agua.",
+     "Es más rápida con calor y viento.",
+     "Un líquido pasa a gas desde la superficie.",
+     "Hace que se seque la ropa tendida al sol."
+    ],
+    "spiegazioni": [
+     "La evaporación ocurre cada día en mares, lagos y charcos.",
+     "La evaporación lleva el agua al cielo, donde forma las nubes.",
+     "Con calor y viento la evaporación es mucho más rápida.",
+     "En la evaporación las partículas del líquido escapan de la superficie como vapor.",
+     "La ropa tendida se seca gracias a la evaporación del agua."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "evaporação"
+    ],
+    "indizi": [
+     "Acontece na natureza.",
+     "Tem a ver com a água.",
+     "É mais rápida com calor e vento.",
+     "Um líquido vira gás a partir da superfície.",
+     "Faz secar a roupa estendida no sol."
+    ],
+    "spiegazioni": [
+     "A evaporação acontece todo dia em mares, lagos e poças.",
+     "A evaporação leva a água para o céu, onde forma as nuvens.",
+     "Com calor e vento a evaporação é muito mais rápida.",
+     "Na evaporação as partículas do líquido escapam da superfície como vapor.",
+     "A roupa no varal seca graças à evaporação da água."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "évaporation"
+    ],
+    "indizi": [
+     "Cela se produit dans la nature.",
+     "Cela concerne l'eau.",
+     "C'est plus rapide avec la chaleur et le vent.",
+     "Un liquide devient gaz à partir de sa surface.",
+     "Cela fait sécher le linge étendu au soleil."
+    ],
+    "spiegazioni": [
+     "L'évaporation se produit chaque jour sur les mers, les lacs et les flaques.",
+     "L'évaporation emporte l'eau dans le ciel, où elle forme les nuages.",
+     "Avec la chaleur et le vent, l'évaporation est bien plus rapide.",
+     "Dans l'évaporation, les particules du liquide s'échappent en vapeur.",
+     "Le linge étendu sèche grâce à l'évaporation de l'eau."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Verdunstung",
+     "Verdampfung"
+    ],
+    "indizi": [
+     "Es geschieht in der Natur.",
+     "Es betrifft das Wasser.",
+     "Bei Hitze und Wind geht es schneller.",
+     "Eine Flüssigkeit wird an der Oberfläche zu Gas.",
+     "Es lässt Wäsche in der Sonne trocknen."
+    ],
+    "spiegazioni": [
+     "Verdunstung findet täglich über Meeren, Seen und Pfützen statt.",
+     "Die Verdunstung bringt Wasser in den Himmel, wo es Wolken bildet.",
+     "Bei Hitze und Wind ist die Verdunstung viel schneller.",
+     "Bei der Verdunstung entweichen Teilchen der Flüssigkeit als Dampf.",
+     "Wäsche auf der Leine trocknet dank der Verdunstung des Wassers."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00109",
+  "parola": "alba",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Accompagnata» tradiva il genere femminile, gli indizi erano lunghi e il quinto era una definizione: indizi riordinati dal generale (succede ogni giorno) al particolare (il Sole all'orizzonte).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "alba",
+     "albe",
+     "aurora"
+    ],
+    "indizi": [
+     "Succede ogni giorno.",
+     "Il cielo cambia colore.",
+     "Gli uccelli cominciano a cantare.",
+     "Segna la fine della notte.",
+     "È il momento in cui il Sole spunta all'orizzonte."
+    ],
+    "spiegazioni": [
+     "L'alba arriva ogni mattina, a orari diversi durante l'anno.",
+     "All'alba il cielo passa dal blu scuro al rosa e all'arancione.",
+     "All'alba gli uccelli si svegliano e iniziano a cantare.",
+     "L'alba chiude la notte e apre il giorno.",
+     "All'alba il Sole compare sopra l'orizzonte a est."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "dawn",
+     "daybreak",
+     "sunrise"
+    ],
+    "indizi": [
+     "It happens every day.",
+     "The sky changes colour.",
+     "Birds start singing.",
+     "It marks the end of the night.",
+     "It is when the daytime star appears on the horizon."
+    ],
+    "spiegazioni": [
+     "Dawn comes every morning, at different times through the year.",
+     "At dawn the sky turns from dark blue to pink and orange.",
+     "At dawn birds wake up and start singing.",
+     "Dawn closes the night and opens the day.",
+     "At dawn the Sun appears above the horizon in the east."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "amanecer",
+     "alba",
+     "aurora"
+    ],
+    "indizi": [
+     "Ocurre cada día.",
+     "El cielo cambia de color.",
+     "Los pájaros empiezan a cantar.",
+     "Marca el final de la noche.",
+     "Es el momento en que el Sol asoma por el horizonte."
+    ],
+    "spiegazioni": [
+     "El amanecer llega cada mañana, a horas distintas según la época.",
+     "Al amanecer el cielo pasa del azul oscuro al rosa y al naranja.",
+     "Al amanecer los pájaros se despiertan y empiezan a cantar.",
+     "El amanecer cierra la noche y abre el día.",
+     "Al amanecer el Sol aparece sobre el horizonte, por el este."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "amanhecer",
+     "alvorada",
+     "aurora",
+     "alba"
+    ],
+    "indizi": [
+     "Acontece todo dia.",
+     "O céu muda de cor.",
+     "Os pássaros começam a cantar.",
+     "Marca o fim da noite.",
+     "É o momento em que o Sol aparece no horizonte."
+    ],
+    "spiegazioni": [
+     "O amanhecer chega toda manhã, em horários diferentes ao longo do ano.",
+     "No amanhecer o céu passa do azul-escuro ao rosa e ao laranja.",
+     "No amanhecer os pássaros acordam e começam a cantar.",
+     "O amanhecer fecha a noite e abre o dia.",
+     "No amanhecer o Sol aparece no horizonte, a leste."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "aube",
+     "aubes",
+     "aurore"
+    ],
+    "indizi": [
+     "Cela arrive chaque jour.",
+     "Le ciel change de couleur.",
+     "Les oiseaux commencent à chanter.",
+     "Cela marque la fin de la nuit.",
+     "C'est le moment où le Soleil apparaît à l'horizon."
+    ],
+    "spiegazioni": [
+     "L'aube arrive chaque matin, à des heures différentes selon la saison.",
+     "À l'aube, le ciel passe du bleu sombre au rose et à l'orange.",
+     "À l'aube, les oiseaux se réveillent et commencent à chanter.",
+     "L'aube ferme la nuit et ouvre le jour.",
+     "À l'aube, le Soleil apparaît au-dessus de l'horizon, à l'est."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Morgendämmerung",
+     "Sonnenaufgang",
+     "Tagesanbruch",
+     "Morgengrauen"
+    ],
+    "indizi": [
+     "Es passiert jeden Tag.",
+     "Der Himmel wechselt die Farbe.",
+     "Die Vögel beginnen zu singen.",
+     "Es markiert das Ende der Nacht.",
+     "Es ist der Moment, in dem das Tagesgestirn am Horizont erscheint."
+    ],
+    "spiegazioni": [
+     "Die Morgendämmerung kommt jeden Tag, zu verschiedenen Zeiten im Jahr.",
+     "In der Morgendämmerung wechselt der Himmel von Dunkelblau zu Rosa und Orange.",
+     "In der Morgendämmerung wachen die Vögel auf und singen.",
+     "Die Morgendämmerung beendet die Nacht und beginnt den Tag.",
+     "Beim Sonnenaufgang erscheint die Sonne im Osten über dem Horizont."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00111",
+  "parola": "scacchi",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il quarto conteneva il numero «sessantaquattro» e il quinto «scacco matto», con la radice della parola: indizi riscritti senza numeri né radice, quinto sul re bloccato.",
+  "portata": "internazionale",
+  "motivoPortata": "Gioco conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "scacchi"
+    ],
+    "indizi": [
+     "È un gioco.",
+     "È un gioco di strategia.",
+     "Ogni pezzo si muove in modo diverso.",
+     "Ci sono re, regina, torri e cavalli.",
+     "Si vince bloccando il re dell'avversario."
+    ],
+    "spiegazioni": [
+     "Gli scacchi sono un gioco da tavolo antichissimo.",
+     "Negli scacchi non conta la fortuna, solo il ragionamento.",
+     "Negli scacchi l'alfiere va in diagonale, la torre in linea retta.",
+     "Ogni giocatore di scacchi ha sedici pezzi, bianchi o neri.",
+     "Negli scacchi si vince con lo scacco matto al re avversario."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "chess"
+    ],
+    "indizi": [
+     "It is a game.",
+     "It is a strategy game.",
+     "Each piece moves in a different way.",
+     "There are kings, queens, rooks and knights.",
+     "You win by trapping the opponent's king."
+    ],
+    "spiegazioni": [
+     "Chess is a very old board game.",
+     "In chess luck does not count, only reasoning.",
+     "In chess the bishop moves diagonally, the rook in straight lines.",
+     "Each chess player has sixteen pieces, white or black.",
+     "In chess you win with checkmate on the opponent's king."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "ajedrez"
+    ],
+    "indizi": [
+     "Es un juego.",
+     "Es un juego de estrategia.",
+     "Cada pieza se mueve de forma distinta.",
+     "Hay reyes, reinas, torres y caballos.",
+     "Se gana bloqueando al rey del adversario."
+    ],
+    "spiegazioni": [
+     "El ajedrez es un juego de mesa antiquísimo.",
+     "En el ajedrez no cuenta la suerte, solo el razonamiento.",
+     "En el ajedrez el alfil va en diagonal y la torre en línea recta.",
+     "Cada jugador de ajedrez tiene dieciséis piezas, blancas o negras.",
+     "En el ajedrez se gana con jaque mate al rey rival."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "xadrez"
+    ],
+    "indizi": [
+     "É um jogo.",
+     "É um jogo de estratégia.",
+     "Cada peça se move de um jeito diferente.",
+     "Há reis, rainhas, torres e cavalos.",
+     "Vence-se encurralando o rei do adversário."
+    ],
+    "spiegazioni": [
+     "O xadrez é um jogo de tabuleiro antiquíssimo.",
+     "No xadrez não conta a sorte, só o raciocínio.",
+     "No xadrez o bispo anda na diagonal e a torre em linha reta.",
+     "Cada jogador de xadrez tem dezesseis peças, brancas ou pretas.",
+     "No xadrez se vence com xeque-mate no rei adversário."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "échecs"
+    ],
+    "indizi": [
+     "C'est un jeu.",
+     "C'est un jeu de stratégie.",
+     "Chaque pièce se déplace différemment.",
+     "Il y a des rois, des dames, des tours et des cavaliers.",
+     "On gagne en bloquant le roi de l'adversaire."
+    ],
+    "spiegazioni": [
+     "Les échecs sont un très ancien jeu de plateau.",
+     "Aux échecs la chance ne compte pas, seulement le raisonnement.",
+     "Aux échecs, le fou va en diagonale, la tour en ligne droite.",
+     "Chaque joueur d'échecs a seize pièces, blanches ou noires.",
+     "Aux échecs on gagne par échec et mat au roi adverse."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schach"
+    ],
+    "indizi": [
+     "Es ist ein Spiel.",
+     "Es ist ein Strategiespiel.",
+     "Jede Figur bewegt sich anders.",
+     "Es gibt Könige, Damen, Türme und Springer.",
+     "Man gewinnt, indem man den König des Gegners einsperrt."
+    ],
+    "spiegazioni": [
+     "Schach ist ein sehr altes Brettspiel.",
+     "Beim Schach zählt kein Glück, nur das Denken.",
+     "Beim Schach zieht der Läufer diagonal, der Turm gerade.",
+     "Jeder Schachspieler hat sechzehn Figuren, weiß oder schwarz.",
+     "Beim Schach gewinnt man mit Schachmatt gegen den gegnerischen König."
+    ]
+   }
+  }
+ }
+]
