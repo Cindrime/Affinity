@@ -1,0 +1,666 @@
+[
+ {
+  "id": "gen-e4189a8612099459ecff",
+  "parola": "arrampicata",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Indoor» è una parola inglese, il quarto ripeteva la soluzione con «si sale» e il quinto era una definizione: indizi riscritti, quinto su scarpette e magnesite.",
+  "portata": "internazionale",
+  "motivoPortata": "Sport conosciuto in tutti i paesi delle sei lingue, anche olimpico.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "arrampicata",
+     "arrampicate",
+     "arrampicata sportiva"
+    ],
+    "indizi": [
+     "Si può fare all'aperto o al chiuso.",
+     "Richiede forza nelle braccia e nelle dita.",
+     "Si usano corda e imbracatura.",
+     "Si sale una parete aggrappandosi agli appigli.",
+     "Scarpette strette e magnesite sulle mani aiutano la presa."
+    ],
+    "spiegazioni": [
+     "L'arrampicata si pratica su rocce vere o in palestra su pareti finte.",
+     "Nell'arrampicata servono dita forti per tenersi alle prese piccole.",
+     "Corda e imbracatura proteggono chi arrampica in caso di caduta.",
+     "Nell'arrampicata si sale una parete usando appigli per mani e piedi.",
+     "La magnesite asciuga il sudore e le scarpette fanno aderire i piedi alla roccia."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "climbing",
+     "rock climbing",
+     "sport climbing"
+    ],
+    "indizi": [
+     "It can be done outdoors or indoors.",
+     "It requires strength in the arms and fingers.",
+     "A rope and harness are used.",
+     "You go up a wall gripping the holds.",
+     "Tight shoes and chalk on the hands help the grip."
+    ],
+    "spiegazioni": [
+     "Climbing is done on real rock or on artificial walls in a gym.",
+     "Climbing needs strong fingers to hold small holds.",
+     "Rope and harness protect the climber in case of a fall.",
+     "In climbing you go up a wall using holds for hands and feet.",
+     "Chalk dries sweat and tight shoes help feet stick to the rock."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "escalada",
+     "escalada deportiva"
+    ],
+    "indizi": [
+     "Se puede hacer al aire libre o bajo techo.",
+     "Requiere fuerza en los brazos y en los dedos.",
+     "Se usan cuerda y arnés.",
+     "Se sube una pared agarrándose a las presas.",
+     "Pies de gato ajustados y magnesio en las manos ayudan a agarrarse."
+    ],
+    "spiegazioni": [
+     "La escalada se practica en roca natural o en rocódromos.",
+     "La escalada exige dedos fuertes para sujetarse a presas pequeñas.",
+     "La cuerda y el arnés protegen en caso de caída.",
+     "En la escalada se sube una pared usando presas para manos y pies.",
+     "El magnesio seca el sudor y los pies de gato se adhieren a la roca."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "escalada",
+     "escalada esportiva"
+    ],
+    "indizi": [
+     "Pode ser feita ao ar livre ou em local fechado.",
+     "Exige força nos braços e nos dedos.",
+     "Usam-se corda e cadeirinha.",
+     "Sobe-se uma parede segurando nas agarras.",
+     "Sapatilhas justas e magnésio nas mãos ajudam a pegada."
+    ],
+    "spiegazioni": [
+     "A escalada se pratica em rocha de verdade ou em muros artificiais de academia.",
+     "A escalada exige dedos fortes para segurar agarras pequenas.",
+     "A corda e a cadeirinha protegem em caso de queda.",
+     "Na escalada se sobe uma parede usando agarras para mãos e pés.",
+     "O magnésio seca o suor e as sapatilhas grudam os pés na rocha."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "escalade",
+     "escalade sportive"
+    ],
+    "indizi": [
+     "Cela peut se faire en plein air ou en salle.",
+     "Cela demande de la force dans les bras et les doigts.",
+     "On utilise une corde et un baudrier.",
+     "On monte une paroi en s'agrippant aux prises.",
+     "Des chaussons serrés et de la magnésie sur les mains aident à tenir."
+    ],
+    "spiegazioni": [
+     "L'escalade se pratique sur de vrais rochers ou sur des murs en salle.",
+     "L'escalade demande des doigts forts pour tenir les petites prises.",
+     "La corde et le baudrier protègent en cas de chute.",
+     "En escalade, on monte une paroi en utilisant des prises pour mains et pieds.",
+     "La magnésie sèche la sueur et les chaussons collent les pieds au rocher."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Klettern",
+     "Sportklettern",
+     "Bouldern"
+    ],
+    "indizi": [
+     "Man kann es draußen oder in der Halle machen.",
+     "Es braucht Kraft in Armen und Fingern.",
+     "Man benutzt Seil und Gurt.",
+     "Man steigt eine Wand hoch und hält sich an Griffen fest.",
+     "Enge Schuhe und Magnesia an den Händen helfen beim Halten."
+    ],
+    "spiegazioni": [
+     "Klettern betreibt man am echten Fels oder an künstlichen Wänden in der Halle.",
+     "Beim Klettern braucht man starke Finger für kleine Griffe.",
+     "Seil und Gurt schützen bei einem Sturz.",
+     "Beim Klettern steigt man mit Griffen und Tritten eine Wand hinauf.",
+     "Magnesia trocknet den Schweiß, und enge Schuhe haften am Fels."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-e4d177f07a22dee72451",
+  "parola": "carota",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Si può mangiare cruda» tradiva il genere femminile, «carotenoidi» conteneva la radice della parola e il quinto era una definizione: indizi riscritti, quinto su vista e conigli.",
+  "portata": "internazionale",
+  "motivoPortata": "Verdura comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "carota",
+     "carote"
+    ],
+    "indizi": [
+     "Si trova nell'orto.",
+     "Si mangia a crudo o nelle zuppe.",
+     "Cresce sotto terra.",
+     "Ha un colore arancione e una forma allungata e appuntita.",
+     "Si dice che faccia bene alla vista e piaccia ai conigli."
+    ],
+    "spiegazioni": [
+     "La carota è una delle verdure più coltivate negli orti.",
+     "La carota si mangia cruda grattugiata, cotta o nelle zuppe.",
+     "La parte che si mangia della carota è la radice, che cresce sotto terra.",
+     "La carota più comune è arancione, ma ne esistono anche viola e gialle.",
+     "La carota contiene vitamina A, utile per gli occhi, e i conigli la adorano."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "carrot",
+     "carrots"
+    ],
+    "indizi": [
+     "It grows in the vegetable garden.",
+     "It is eaten raw or in soups.",
+     "It grows underground.",
+     "It is orange and has a long, pointed shape.",
+     "It is said to be good for eyesight and loved by rabbits."
+    ],
+    "spiegazioni": [
+     "The carrot is one of the most grown vegetables in gardens.",
+     "Carrots are eaten grated raw, cooked or in soups.",
+     "The part of the carrot we eat is the root, which grows underground.",
+     "The most common carrot is orange, but purple and yellow ones exist.",
+     "Carrots contain vitamin A, good for the eyes, and rabbits love them."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "zanahoria",
+     "zanahorias"
+    ],
+    "indizi": [
+     "Se encuentra en el huerto.",
+     "Se come en crudo o en sopas.",
+     "Crece bajo tierra.",
+     "Tiene color naranja y forma alargada y puntiaguda.",
+     "Se dice que es buena para la vista y que les gusta a los conejos."
+    ],
+    "spiegazioni": [
+     "La zanahoria es una de las verduras más cultivadas en los huertos.",
+     "La zanahoria se come rallada en crudo, cocida o en sopas.",
+     "La parte que se come de la zanahoria es la raíz, que crece bajo tierra.",
+     "La zanahoria más común es naranja, pero también las hay moradas y amarillas.",
+     "La zanahoria tiene vitamina A, buena para los ojos, y a los conejos les encanta."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cenoura",
+     "cenouras"
+    ],
+    "indizi": [
+     "Está na horta.",
+     "Come-se ao natural ou em sopas.",
+     "Cresce embaixo da terra.",
+     "Tem cor laranja e forma comprida e pontuda.",
+     "Dizem que faz bem para a vista e que os coelhos adoram."
+    ],
+    "spiegazioni": [
+     "A cenoura é uma das verduras mais cultivadas nas hortas.",
+     "A cenoura se come ralada crua, cozida ou em sopas.",
+     "A parte que se come da cenoura é a raiz, que cresce embaixo da terra.",
+     "A cenoura mais comum é laranja, mas existem roxas e amarelas.",
+     "A cenoura tem vitamina A, boa para os olhos, e os coelhos adoram."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "carotte",
+     "carottes"
+    ],
+    "indizi": [
+     "Cela pousse au potager.",
+     "Cela se mange cru ou en soupe.",
+     "Cela pousse sous terre.",
+     "Cela a une couleur orange et une forme allongée et pointue.",
+     "On dit que c'est bon pour la vue et que les lapins adorent ça."
+    ],
+    "spiegazioni": [
+     "La carotte est l'un des légumes les plus cultivés au potager.",
+     "La carotte se mange râpée crue, cuite ou en soupe.",
+     "La partie de la carotte qu'on mange est la racine, qui pousse sous terre.",
+     "La carotte la plus courante est orange, mais il en existe des violettes et des jaunes.",
+     "La carotte contient de la vitamine A, bonne pour les yeux, et les lapins l'adorent."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Karotte",
+     "Karotten",
+     "Möhre",
+     "Möhren",
+     "Mohrrübe",
+     "Mohrrüben"
+    ],
+    "indizi": [
+     "Es wächst im Gemüsegarten.",
+     "Man isst es roh oder in Suppen.",
+     "Es wächst unter der Erde.",
+     "Es ist orange und hat eine lange, spitze Form.",
+     "Es soll gut für die Augen sein, und Kaninchen lieben es."
+    ],
+    "spiegazioni": [
+     "Die Karotte ist eines der meistangebauten Gemüse im Garten.",
+     "Karotten isst man roh geraspelt, gekocht oder in Suppen.",
+     "Der essbare Teil der Karotte ist die Wurzel, die unter der Erde wächst.",
+     "Die häufigste Karotte ist orange, es gibt aber auch lila und gelbe.",
+     "Karotten enthalten Vitamin A, gut für die Augen, und Kaninchen lieben sie."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-e554d9610f134922a5e2",
+  "parola": "vulcano",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Inattivo» tradiva il genere maschile, «magma» al terzo indizio rendeva già ovvia la risposta e il quinto era una definizione: indizi riscritti, quinto su Etna e Vesuvio.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "vulcano",
+     "vulcani"
+    ],
+    "indizi": [
+     "Si può vedere da molto lontano.",
+     "Ha la forma di una montagna.",
+     "In cima ha un cratere.",
+     "Durante un'eruzione emette lava e cenere.",
+     "L'Etna e il Vesuvio ne sono esempi famosi."
+    ],
+    "spiegazioni": [
+     "Un vulcano è spesso così alto che si vede da chilometri di distanza.",
+     "Il vulcano ha la forma di un cono, come una montagna.",
+     "Il cratere del vulcano è l'apertura da cui escono gas e lava.",
+     "Nell'eruzione il vulcano lancia lava, lapilli e nubi di cenere.",
+     "L'Etna in Sicilia e il Vesuvio vicino a Napoli sono vulcani attivi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "volcano",
+     "volcanoes",
+     "volcanos"
+    ],
+    "indizi": [
+     "It can be seen from very far away.",
+     "It is shaped like a mountain.",
+     "At the top it has a crater.",
+     "During an eruption it releases lava and ash.",
+     "Etna and Vesuvius are famous examples."
+    ],
+    "spiegazioni": [
+     "A volcano is often so tall it can be seen from miles away.",
+     "A volcano is shaped like a cone, like a mountain.",
+     "The crater of a volcano is the opening where gas and lava come out.",
+     "In an eruption a volcano throws out lava, rocks and clouds of ash.",
+     "Etna in Sicily and Vesuvius near Naples are active volcanoes."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "volcán",
+     "volcanes"
+    ],
+    "indizi": [
+     "Se puede ver desde muy lejos.",
+     "Tiene forma de montaña.",
+     "En la cima tiene un cráter.",
+     "Durante una erupción expulsa lava y ceniza.",
+     "El Etna y el Vesubio son ejemplos famosos."
+    ],
+    "spiegazioni": [
+     "Un volcán suele ser tan alto que se ve a kilómetros.",
+     "El volcán tiene forma de cono, como una montaña.",
+     "El cráter del volcán es la abertura por donde salen gases y lava.",
+     "En la erupción el volcán lanza lava, piedras y nubes de ceniza.",
+     "El Etna en Sicilia y el Vesubio cerca de Nápoles son volcanes activos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "vulcão",
+     "vulcões"
+    ],
+    "indizi": [
+     "Pode ser visto de muito longe.",
+     "Tem forma de montanha.",
+     "No topo tem uma cratera.",
+     "Durante uma erupção solta lava e cinzas.",
+     "O Etna e o Vesúvio são exemplos famosos."
+    ],
+    "spiegazioni": [
+     "Um vulcão costuma ser tão alto que se vê a quilômetros.",
+     "O vulcão tem forma de cone, como uma montanha.",
+     "A cratera do vulcão é a abertura por onde saem gases e lava.",
+     "Na erupção o vulcão lança lava, pedras e nuvens de cinzas.",
+     "O Etna na Sicília e o Vesúvio perto de Nápoles são vulcões ativos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "volcan",
+     "volcans"
+    ],
+    "indizi": [
+     "Cela peut se voir de très loin.",
+     "Cela a la forme d'une montagne.",
+     "Au sommet, cela a un cratère.",
+     "Pendant une éruption, cela rejette de la lave et des cendres.",
+     "L'Etna et le Vésuve en sont des exemples célèbres."
+    ],
+    "spiegazioni": [
+     "Un volcan est souvent si haut qu'on le voit à des kilomètres.",
+     "Le volcan a la forme d'un cône, comme une montagne.",
+     "Le cratère du volcan est l'ouverture d'où sortent gaz et lave.",
+     "Lors d'une éruption, le volcan projette lave, pierres et nuages de cendres.",
+     "L'Etna en Sicile et le Vésuve près de Naples sont des volcans actifs."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Vulkan",
+     "Vulkane"
+    ],
+    "indizi": [
+     "Man kann es von sehr weit sehen.",
+     "Es hat die Form eines Berges.",
+     "Oben hat es einen Krater.",
+     "Bei einem Ausbruch stößt es Lava und Asche aus.",
+     "Der Ätna und der Vesuv sind berühmte Beispiele."
+    ],
+    "spiegazioni": [
+     "Ein Vulkan ist oft so hoch, dass man ihn kilometerweit sieht.",
+     "Der Vulkan hat die Form eines Kegels, wie ein Berg.",
+     "Der Krater des Vulkans ist die Öffnung, aus der Gas und Lava kommen.",
+     "Beim Ausbruch schleudert der Vulkan Lava, Steine und Aschewolken.",
+     "Der Ätna auf Sizilien und der Vesuv bei Neapel sind aktive Vulkane."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-e56502dab7e465d88ead",
+  "parola": "scultura",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Può essere astratta» tradiva il genere femminile e il quinto era una definizione: indizi riscritti in modo neutro, quinto su scalpello e martello.",
+  "portata": "internazionale",
+  "motivoPortata": "Arte conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "scultura",
+     "sculture"
+    ],
+    "indizi": [
+     "Si vede nei musei.",
+     "Ci sono opere astratte e realistiche.",
+     "Si fa con marmo, bronzo o legno.",
+     "Si guarda girandoci intorno, da ogni lato.",
+     "Scalpello e martello sono i suoi attrezzi classici."
+    ],
+    "spiegazioni": [
+     "Nei musei ci sono sale intere dedicate alla scultura.",
+     "Una scultura può rappresentare una persona o essere una forma astratta.",
+     "Marmo, bronzo e legno sono i materiali più usati per la scultura.",
+     "A differenza di un quadro, la scultura ha tre dimensioni.",
+     "Lo scultore toglie pezzi di marmo con scalpello e martello."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "sculpture",
+     "sculptures"
+    ],
+    "indizi": [
+     "It is seen in museums.",
+     "There are abstract and realistic works.",
+     "It is made with marble, bronze or wood.",
+     "You look at it by walking around it, from every side.",
+     "Chisel and hammer are its classic tools."
+    ],
+    "spiegazioni": [
+     "Museums have whole rooms devoted to sculpture.",
+     "A sculpture can depict a person or be an abstract shape.",
+     "Marble, bronze and wood are the most used materials for sculpture.",
+     "Unlike a painting, a sculpture has three dimensions.",
+     "The sculptor removes pieces of marble with chisel and hammer."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "escultura",
+     "esculturas"
+    ],
+    "indizi": [
+     "Se ve en los museos.",
+     "Hay obras abstractas y realistas.",
+     "Se hace con mármol, bronce o madera.",
+     "Se mira dando vueltas alrededor, desde cada lado.",
+     "El cincel y el martillo son sus herramientas clásicas."
+    ],
+    "spiegazioni": [
+     "En los museos hay salas enteras dedicadas a la escultura.",
+     "Una escultura puede representar a una persona o ser una forma abstracta.",
+     "Mármol, bronce y madera son los materiales más usados en escultura.",
+     "A diferencia de un cuadro, la escultura tiene tres dimensiones.",
+     "El escultor quita trozos de mármol con cincel y martillo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "escultura",
+     "esculturas"
+    ],
+    "indizi": [
+     "Vê-se nos museus.",
+     "Há obras abstratas e realistas.",
+     "Faz-se com mármore, bronze ou madeira.",
+     "Olha-se dando a volta ao redor, de todos os lados.",
+     "O cinzel e o martelo são suas ferramentas clássicas."
+    ],
+    "spiegazioni": [
+     "Nos museus há salas inteiras dedicadas à escultura.",
+     "Uma escultura pode representar uma pessoa ou ser uma forma abstrata.",
+     "Mármore, bronze e madeira são os materiais mais usados na escultura.",
+     "Diferente de um quadro, a escultura tem três dimensões.",
+     "O escultor tira pedaços de mármore com cinzel e martelo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "sculpture",
+     "sculptures"
+    ],
+    "indizi": [
+     "Cela se voit dans les musées.",
+     "Il y a des œuvres abstraites et réalistes.",
+     "Cela se fait avec du marbre, du bronze ou du bois.",
+     "On la regarde en tournant autour, de chaque côté.",
+     "Le ciseau et le marteau sont ses outils classiques."
+    ],
+    "spiegazioni": [
+     "Dans les musées, des salles entières sont consacrées à la sculpture.",
+     "Une sculpture peut représenter une personne ou être une forme abstraite.",
+     "Marbre, bronze et bois sont les matériaux les plus utilisés en sculpture.",
+     "Contrairement à un tableau, la sculpture a trois dimensions.",
+     "Le sculpteur enlève des morceaux de marbre au ciseau et au marteau."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Skulptur",
+     "Skulpturen",
+     "Bildhauerei",
+     "Plastik",
+     "Plastiken"
+    ],
+    "indizi": [
+     "Man sieht es in Museen.",
+     "Es gibt abstrakte und realistische Werke.",
+     "Man macht es aus Marmor, Bronze oder Holz.",
+     "Man betrachtet es, indem man darum herumgeht.",
+     "Meißel und Hammer sind die klassischen Werkzeuge dafür."
+    ],
+    "spiegazioni": [
+     "In Museen gibt es ganze Säle für Skulpturen.",
+     "Eine Skulptur kann einen Menschen darstellen oder abstrakt sein.",
+     "Marmor, Bronze und Holz sind die häufigsten Materialien.",
+     "Anders als ein Gemälde hat eine Skulptur drei Dimensionen.",
+     "Der Bildhauer schlägt mit Meißel und Hammer Stücke aus dem Marmor."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-eb9e239b99febd778dad",
+  "parola": "pattinaggio",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Può essere artistico» tradiva il genere maschile e il quinto era una definizione con la radice «pattini»: indizi riscritti, quinto su lama e rotelle.",
+  "portata": "internazionale",
+  "motivoPortata": "Sport conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "pattinaggio"
+    ],
+    "indizi": [
+     "Si pratica in tutto il mondo.",
+     "Ci sono gare di velocità e gare artistiche.",
+     "Si scivola su ghiaccio o su asfalto.",
+     "Si fanno salti e piroette, a volte in coppia.",
+     "Si indossano stivaletti con una lama o con rotelle sotto la suola."
+    ],
+    "spiegazioni": [
+     "Il pattinaggio si pratica nei palazzetti, sui laghi ghiacciati e nelle piste.",
+     "Nel pattinaggio ci sono gare di velocità e gare artistiche con la musica.",
+     "Il pattinaggio può essere su ghiaccio o a rotelle.",
+     "Nel pattinaggio artistico si fanno salti, trottole e passi di danza.",
+     "I pattini da ghiaccio hanno una lama, quelli a rotelle hanno ruote."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "skating"
+    ],
+    "indizi": [
+     "It is practised all over the world.",
+     "There are speed races and artistic events.",
+     "You glide on ice or on asphalt.",
+     "There are jumps and spins, sometimes in pairs.",
+     "You wear boots with a blade or with wheels under the sole."
+    ],
+    "spiegazioni": [
+     "Skating takes place in arenas, on frozen lakes and on rinks.",
+     "Skating has speed races and artistic events with music.",
+     "Skating can be on ice or on wheels.",
+     "In figure skating there are jumps, spins and dance steps.",
+     "Ice skates have a blade, roller skates have wheels."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "patinaje"
+    ],
+    "indizi": [
+     "Se practica en todo el mundo.",
+     "Hay carreras de velocidad y pruebas artísticas.",
+     "Se desliza sobre hielo o sobre asfalto.",
+     "Se hacen saltos y piruetas, a veces en pareja.",
+     "Se calzan botas con una cuchilla o con ruedas bajo la suela."
+    ],
+    "spiegazioni": [
+     "El patinaje se practica en pabellones, lagos helados y pistas.",
+     "El patinaje tiene carreras de velocidad y pruebas artísticas con música.",
+     "El patinaje puede ser sobre hielo o sobre ruedas.",
+     "En el patinaje artístico hay saltos, giros y pasos de baile.",
+     "Los patines de hielo tienen cuchilla y los de ruedas tienen ruedas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "patinação"
+    ],
+    "indizi": [
+     "Pratica-se no mundo todo.",
+     "Há provas de velocidade e provas artísticas.",
+     "Desliza-se no gelo ou no asfalto.",
+     "Fazem-se saltos e piruetas, às vezes em dupla.",
+     "Calçam-se botas com uma lâmina ou com rodinhas sob a sola."
+    ],
+    "spiegazioni": [
+     "A patinação se pratica em ginásios, lagos congelados e pistas.",
+     "A patinação tem provas de velocidade e provas artísticas com música.",
+     "A patinação pode ser no gelo ou sobre rodas.",
+     "Na patinação artística há saltos, giros e passos de dança.",
+     "Os patins de gelo têm lâmina e os de rodas têm rodinhas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "patinage"
+    ],
+    "indizi": [
+     "Cela se pratique dans le monde entier.",
+     "Il y a des courses de vitesse et des épreuves artistiques.",
+     "On glisse sur la glace ou sur l'asphalte.",
+     "On fait des sauts et des pirouettes, parfois en couple.",
+     "On chausse des bottines avec une lame ou des roulettes sous la semelle."
+    ],
+    "spiegazioni": [
+     "Le patinage se pratique en salle, sur les lacs gelés et sur les pistes.",
+     "Le patinage a des courses de vitesse et des épreuves artistiques en musique.",
+     "Le patinage peut se faire sur glace ou à roulettes.",
+     "En patinage artistique, il y a des sauts, des toupies et des pas de danse.",
+     "Les patins à glace ont une lame, les patins à roulettes ont des roues."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Eislauf",
+     "Eislaufen",
+     "Schlittschuhlaufen",
+     "Eiskunstlauf",
+     "Rollschuhlaufen"
+    ],
+    "indizi": [
+     "Man betreibt es auf der ganzen Welt.",
+     "Es gibt Geschwindigkeitsrennen und künstlerische Wettbewerbe.",
+     "Man gleitet auf Eis oder auf Asphalt.",
+     "Es gibt Sprünge und Pirouetten, manchmal zu zweit.",
+     "Man trägt Stiefel mit einer Kufe oder mit Rollen unter der Sohle."
+    ],
+    "spiegazioni": [
+     "Eislaufen betreibt man in Hallen, auf zugefrorenen Seen und auf Bahnen.",
+     "Es gibt Eisschnelllauf und Eiskunstlauf mit Musik.",
+     "Man kann auf Eis oder auf Rollen laufen.",
+     "Im Eiskunstlauf gibt es Sprünge, Pirouetten und Tanzschritte.",
+     "Schlittschuhe haben eine Kufe, Rollschuhe haben Rollen."
+    ]
+   }
+  }
+ }
+]
