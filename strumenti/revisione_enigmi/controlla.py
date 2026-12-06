@@ -52,7 +52,12 @@ FORMULA = re.compile(r"\b(?:[A-Z][a-z]?\d*){1,4}\b")
 
 
 def senza_formule(s):
-    return FORMULA.sub(lambda m: "" if re.search(r"\d", m.group()) or len(m.group()) <= 2 and m.group()[0].isupper() and m.start() > 0 else m.group(), s)
+    def via(m):
+        g = m.group()
+        if g in ("I", "A", "O", "E", "Y", "U"):  # pronomi e congiunzioni di una lettera, non simboli
+            return g
+        return "" if re.search(r"\d", g) or (len(g) <= 2 and m.start() > 0) else g
+    return FORMULA.sub(via, s)
 
 
 def controlla(e):
