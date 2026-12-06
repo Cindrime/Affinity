@@ -55,7 +55,7 @@ class _SchermataPartyState extends State<SchermataParty> {
   final _ritratti = <String>[Ritratto.tutti[0].id, Ritratto.tutti[1 % Ritratto.tutti.length].id];
 
   static const _tuttiRound = [
-    ('classic', 'Classic'),
+    ('classic', 'Classica'),
     ('telepatia', 'Telepatia'),
     ('bomba', 'Bomba'),
     ('impostore', 'Impostore'),
