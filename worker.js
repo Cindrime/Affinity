@@ -745,6 +745,15 @@ function weekendTorneo(d = new Date()) {
 }
 const PREMI_TORNEO = [200, 120, 80];
 
+// Torneo serale: ogni sera dalle 21:00 alle 21:30 (ora italiana), 5 enigmi uguali per tutti, premi ai primi 3.
+const SERALE_INIZIO = 21 * 60, SERALE_DURATA = 30, PREMI_SERALE = [80, 50, 30];
+function seraleTorneo(d = new Date()) {
+  const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d).split(":").map(Number);
+  const minuti = h * 60 + m;
+  return { chiave: oggiRoma(d), attivo: minuti >= SERALE_INIZIO && minuti < SERALE_INIZIO + SERALE_DURATA, finito: minuti >= SERALE_INIZIO + SERALE_DURATA,
+    mancano: minuti < SERALE_INIZIO ? SERALE_INIZIO - minuti : 0, restano: Math.max(0, SERALE_INIZIO + SERALE_DURATA - minuti) };
+}
+
 // chiave dello storage per un enigma: quelli di Aethra sono «q:000000123», quelli del catalogo dell'app «cb:<id>»
 function chiaveEnigma(id) {
   const t = String(id || "");
@@ -3253,7 +3262,7 @@ export class Utenti extends DurableObject {
     if (p === "percorso") return J(req.method === "POST"
       ? await registraSolo(st, s.id, b.soluzioni) : await percorsoUtente(st, s.id));
     if (["duello-cerca", "duello-classica-cerca", "duello-crea", "duello-invita", "duello-rivincita",
-         "torneo-crea", "qualificazione-iscriviti", "finale-iscriviti", "torneo-unisciti", "torneo-esito", "torneo-mossa", "sfida-crea", "sfida-esito",
+         "torneo-crea", "qualificazione-iscriviti", "finale-iscriviti", "torneo-unisciti", "torneo-esito", "serale-esito", "torneo-mossa", "sfida-crea", "sfida-esito",
          "stanza-crea", "stanza-entra", "stanza-avvia", "stanza-mossa", "club-enigma"].includes(p)) {
       const progressi = await percorsoUtente(st, s.id);
       if (progressi.solo.length < 10) return J({ errore: "Completa prima i dieci enigmi in Solo." }, 403);
@@ -3739,6 +3748,38 @@ export class Utenti extends DurableObject {
       return J({ tipo, ambito: amici ? "amici" : "tutti", classifica: out, mia: mia >= 0 ? { pos: mia + 1, valore: valori[mia][1] } : null, totale: valori.length });
     }
     // ---- torneo del weekend (idea 2): 5 enigmi uguali per tutti, sabato e domenica
+    if (p === "serale" || p === "serale-esito") {
+      await this.chiudiSerale();
+      const w = seraleTorneo(), tk = "tsr:" + w.chiave;
+      const tn = await st.transaction(async (tx) => {
+        const gara = (await tx.get(tk)) || { membri: {} };
+        if (!gara.enigmi) {
+          const liberi = [...percorsi.classica];
+          gara.enigmi = [];
+          while (gara.enigmi.length < 5 && liberi.length) gara.enigmi.push(liberi.splice(crypto.getRandomValues(new Uint32Array(1))[0] % liberi.length, 1)[0]);
+          await tx.put(tk, gara);
+        }
+        return gara;
+      });
+      if (p === "serale-esito") {
+        if (!w.attivo || b.sera !== w.chiave) return J({ errore: "Il torneo serale si gioca dalle 21:00 alle 21:30." }, 400);
+        const i = Math.floor(+b.indice), indizi = Math.floor(+b.indizi || 0), sec = Math.floor(+b.secondi || 0);
+        if (!(i >= 0 && i < 5) || b.enigma !== tn.enigmi[i] || !(indizi >= 1 && indizi <= 5)) return J({ errore: "dati" }, 400);
+        const punti = b.risolta && sec >= 4 && await this.rispostaGiusta(b.enigma, b.parola)
+          ? Math.max(20, 100 - 15 * (indizi - 1)) + (sec < 60 ? 10 : 0) : 0;
+        tn.membri = (await st.transaction(async (tx) => {
+          const c = await tx.get(tk), m = c.membri[s.id] || { p: 0, fatti: [] };
+          if (!m.fatti.includes(i)) { m.fatti.push(i); m.p += punti; c.membri[s.id] = m; await tx.put(tk, c); }
+          return c;
+        })).membri;
+      }
+      const out = [];
+      for (const [id, m] of Object.entries(tn.membri)) { const u = await st.get("u:" + id); if (u) out.push({ nick: u.nick, punti: m.p, fatti: m.fatti.length, io: id === s.id }); }
+      out.sort((a, b) => b.punti - a.punti || b.fatti - a.fatti);
+      const mio = tn.membri[s.id] || { p: 0, fatti: [] };
+      return J({ sera: w.chiave, attivo: w.attivo, finito: w.finito, mancano: w.mancano, restano: w.restano, inizio: "21:00", fine: "21:30",
+        enigmi: w.attivo || w.finito ? tn.enigmi : [], classifica: out.slice(0, 50), posizione: out.findIndex((x) => x.io) + 1, mio: { punti: mio.p, fatti: mio.fatti }, premi: PREMI_SERALE });
+    }
     if (p === "torneo" || p === "torneo-esito") {
       await this.chiudiTorneo();
       await this.chiudiMeseInfinity();
@@ -3974,6 +4015,20 @@ export class Utenti extends DurableObject {
     const lg = await st.get(scelta); lg.membri[id] = { p: 0, g: 0, elo }; await st.put(scelta, lg);
     await st.put("lgp:" + sett + ":" + id, scelta);
     return scelta;
+  }
+  async chiudiSerale() {
+    // premi del torneo serale ai primi 3, una volta sola: quello di ieri, e quello di oggi appena finito
+    const st = this.ctx.storage, w = seraleTorneo(), giorni = [oggiRoma(new Date(Date.now() - 86400000))];
+    if (w.finito) giorni.push(w.chiave);
+    for (const g of giorni) {
+      if (await st.get("tsrChiuso:" + g)) continue;
+      await st.put("tsrChiuso:" + g, true);
+      const gara = await st.get("tsr:" + g);
+      if (!gara) continue;
+      const ord = Object.entries(gara.membri).filter(([, m]) => m.p > 0).sort((a, b) => b[1].p - a[1].p);
+      for (let i = 0; i < Math.min(3, ord.length); i++)
+        await this.regalo(ord[i][0], { chiave: "tsr-premio:" + g + ":" + ord[i][0], monete: PREMI_SERALE[i], messaggio: (i + 1) + "° posto nel torneo serale: +" + PREMI_SERALE[i] + " monete!" });
+    }
   }
   async chiudiTorneo() {
     // il lunedì (o dopo) il torneo del weekend appena finito dà i premi ai primi 3, una volta sola

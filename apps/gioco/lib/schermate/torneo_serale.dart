@@ -1,0 +1,150 @@
+import 'package:flutter/material.dart';
+import 'package:motore_gioco/motore_gioco.dart';
+import '../servizi/dati.dart';
+import '../servizi/notifiche.dart';
+import '../tema.dart';
+import 'partita.dart';
+
+/// Torneo serale: ogni sera dalle 21:00 alle 21:30, 5 enigmi uguali per tutti, premi ai primi 3.
+/// Tutto il punteggio lo tiene il server; qui c'è anche l'avviso 10 minuti prima (notifica locale).
+class TorneoSerale extends StatefulWidget {
+  final Gioco gioco;
+  final Map<String, dynamic>? prova;
+  const TorneoSerale({super.key, required this.gioco, this.prova});
+  @override
+  State<TorneoSerale> createState() => _TorneoSeraleState();
+}
+
+class _TorneoSeraleState extends State<TorneoSerale> {
+  Map<String, dynamic>? _d;
+  String? _errore;
+  late bool _avviso = Notifiche.avvisoSerale(widget.gioco.prefs);
+
+  Gioco get g => widget.gioco;
+
+  @override
+  void initState() {
+    super.initState();
+    _aggiorna();
+  }
+
+  Future<void> _aggiorna() async {
+    if (widget.prova != null) {
+      setState(() => _d = widget.prova);
+      return;
+    }
+    if (!g.account.registrato) return;
+    final (j, e) = await g.account.acc('serale', {});
+    if (!mounted) return;
+    setState(() {
+      _d = j;
+      _errore = e;
+    });
+  }
+
+  Future<void> _cambiaAvviso(bool v) async {
+    final ok = await Notifiche.impostaSerale(g.prefs, v);
+    if (!mounted) return;
+    setState(() => _avviso = ok && v);
+    if (!ok && v) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Per l\'avviso servono le notifiche: attivale nelle Impostazioni dell\'iPhone.')));
+    }
+  }
+
+  Future<void> _gioca(int i, Enigma e) async {
+    final sera = _d!['sera'].toString();
+    Partita? fatta;
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: 'SERALE · ${i + 1}/5', onFine: (p) => fatta = p),
+    ));
+    final p = fatta;
+    if (p != null) {
+      final (j, errore) = await g.account.acc('serale-esito', {
+        'sera': sera, 'enigma': e.id, if (p.risolta) 'parola': p.tentativi.last.parola,
+        'indice': i, 'risolta': p.risolta, 'indizi': p.indiziUsati, 'secondi': p.durata.inSeconds,
+      });
+      if (!mounted) return;
+      if (errore != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errore)));
+      if (j != null) setState(() => _d = j);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = _d;
+    final attivo = d?['attivo'] == true, finito = d?['finito'] == true;
+    final mancano = (d?['mancano'] as num?)?.toInt() ?? 0, restano = (d?['restano'] as num?)?.toInt() ?? 0;
+    final fatti = {for (final x in (d?['mio'] as Map?)?['fatti'] as List? ?? const []) (x as num).toInt()};
+    final enigmi = [for (final id in (d?['enigmi'] as List? ?? const [])) g.catalogo.perId(id.toString())];
+    final lista = [for (final x in d?['classifica'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
+    final premi = (d?['premi'] as List? ?? const [80, 50, 30]).join(' · ');
+    String stato() {
+      if (attivo) return 'Aperto! Restano $restano minuti';
+      if (finito) return 'Finito per stasera: si rigioca domani alle 21:00';
+      if (mancano > 0 && mancano <= 90) return 'Apre tra $mancano minuti';
+      return 'Apre stasera alle 21:00';
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('Torneo serale', style: serif(21, color: kOroTitolo)),
+      const SizedBox(height: 8),
+      Pannello(
+        child: Column(children: [
+          const Icon(Icons.nights_stay_rounded, color: kOroChiaro, size: 40),
+          const SizedBox(height: 4),
+          Text(d == null ? 'Ogni sera alle 21:00' : stato(), style: serif(19), textAlign: TextAlign.center),
+          const SizedBox(height: 4),
+          Text('Mezz\'ora, 5 enigmi uguali per tutti. Meno indizi usi, più punti fai. Ai primi 3: $premi monete.',
+              textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
+          if (fatti.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text('I tuoi punti: ${(d!['mio'] as Map)['punti']}${(d['posizione'] as num? ?? 0) > 0 ? ' · ${d['posizione']}° posto' : ''}',
+                style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
+          ],
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _avviso,
+            onChanged: _cambiaAvviso,
+            title: const Text('Avvisami 10 minuti prima', style: TextStyle(color: kTesto)),
+            subtitle: const Text('Una notifica alle 20:50, solo se la vuoi.', style: TextStyle(color: kSmorto, fontSize: 12)),
+          ),
+        ]),
+      ),
+      if (d == null && _errore != null) ErroreCaricamento(_errore!, riprova: _aggiorna),
+      const SizedBox(height: 10),
+      for (var i = 0; i < enigmi.length; i++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Material(
+            color: const Color(0xFF1B1738),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: fatti.contains(i) ? kBordoOro : const Color(0xFF3F3578))),
+            child: ListTile(
+              enabled: attivo && !fatti.contains(i) && enigmi[i] != null,
+              leading: Text('${i + 1}', style: serif(22, color: kOro)),
+              title: Text(fatti.contains(i) || finito ? (enigmi[i]?.parola.toUpperCase() ?? 'Enigma ${i + 1}') : 'Enigma ${i + 1}',
+                  style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+              subtitle: Text(fatti.contains(i) ? 'giocato' : (attivo ? 'tocca per giocare' : 'chiuso'), style: const TextStyle(color: kSmorto)),
+              trailing: Icon(fatti.contains(i) ? Icons.check_circle : Icons.play_circle_outline,
+                  color: fatti.contains(i) ? const Color(0xFF7BE0A0) : kOroChiaro),
+              onTap: enigmi[i] == null ? null : () => _gioca(i, enigmi[i]!),
+            ),
+          ),
+        ),
+      if (lista.isNotEmpty) ...[
+        Text(finito ? 'Classifica di stasera' : 'Classifica in diretta', style: serif(18)),
+        const SizedBox(height: 6),
+        for (var k = 0; k < lista.length && k < 10; k++)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(children: [
+              SizedBox(width: 36, child: Text('${k + 1}°', style: const TextStyle(color: kOroChiaro))),
+              Expanded(child: Text('@${lista[k]['nick']}',
+                  style: TextStyle(color: lista[k]['io'] == true ? kOro : kTesto, fontWeight: FontWeight.w600))),
+              Text('${lista[k]['punti']} pt · ${lista[k]['fatti']}/5', style: const TextStyle(color: kSmorto)),
+            ]),
+          ),
+      ],
+      const SizedBox(height: 18),
+    ]);
+  }
+}

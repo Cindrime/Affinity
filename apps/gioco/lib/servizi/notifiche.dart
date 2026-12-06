@@ -68,4 +68,48 @@ class Notifiche {
       return false;
     }
   }
+
+  // ---- Torneo serale: avviso alle 20:50, ogni giorno, solo se il giocatore lo chiede (notifica 2).
+  static const _chiaveSerale = 'affinity-avviso-serale';
+
+  static bool avvisoSerale(SharedPreferences p) => p.getBool(_chiaveSerale) ?? false;
+
+  /// Accende o spegne l'avviso del torneo serale. Restituisce false se il permesso è negato.
+  static Future<bool> impostaSerale(SharedPreferences p, bool acceso) async {
+    if (kIsWeb) return false;
+    await p.setBool(_chiaveSerale, acceso);
+    if (_prova) return true;
+    try {
+      await _prepara();
+      await _plugin.cancel(2);
+      if (!acceso) return true;
+      final ios = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+      final okIos = await ios?.requestPermissions(alert: true, sound: true) ?? true;
+      final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      final okAndroid = await android?.requestNotificationsPermission() ?? true;
+      if (!okIos || !okAndroid) {
+        await p.setBool(_chiaveSerale, false);
+        return false;
+      }
+      final ora0 = tz.TZDateTime.now(tz.local);
+      var quando = tz.TZDateTime(tz.local, ora0.year, ora0.month, ora0.day, 20, 50);
+      if (!quando.isAfter(ora0)) quando = quando.add(const Duration(days: 1));
+      await _plugin.zonedSchedule(
+        2,
+        'Torneo serale',
+        'Tra 10 minuti si apre il torneo serale di Allusive: 5 enigmi, mezz\'ora, premi ai primi 3.',
+        quando,
+        const NotificationDetails(
+          android: AndroidNotificationDetails('serale', 'Torneo serale', channelDescription: 'Avviso 10 minuti prima del torneo serale'),
+          iOS: DarwinNotificationDetails(),
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+        matchDateTimeComponents: DateTimeComponents.time,
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 }

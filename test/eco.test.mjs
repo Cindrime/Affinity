@@ -1615,3 +1615,40 @@ test("modalità migliorate: record Lampo degli amici e mappa con la soglia adatt
   assert.equal(m.j.parole.faro.s, true);
   assert.equal(m.j.parole.ponte.s, undefined);
 });
+
+test("lega a divisioni: a fine settimana i primi 5 salgono e gli ultimi 5 scendono; torneo serale con premi ai primi 3", async () => {
+  const a = crea();
+  const io = await a.giocatore("lia");
+  const ut = a.U.ctx.storage;
+  const sett = (d) => {
+    const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+    const g = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - g);
+    const inizio = new Date(Date.UTC(x.getUTCFullYear(), 0, 1));
+    return x.getUTCFullYear() + "-" + String(Math.ceil(((x - inizio) / 86400000 + 1) / 7)).padStart(2, "0");
+  };
+  const prima = sett(new Date(Date.now() - 7 * 86400000));
+  const membri = {};
+  for (let i = 0; i < 12; i++) membri["p" + i] = { p: 1000 - i * 10, g: 5, elo: 1000 };
+  await ut.put("lg:" + prima + ":0001", { n: 1, div: 1, membri });
+  const r = await a.chiama("/api/acc/lega", { token: io.token, corpo: {} });
+  assert.equal(r.status, 200);
+  assert.equal(r.j.divisione, "Bronzo");
+  for (let i = 0; i < 5; i++) assert.equal(await ut.get("dv:p" + i), 2, "i primi salgono in Oro");
+  for (let i = 5; i < 7; i++) assert.equal(await ut.get("dv:p" + i), undefined, "chi sta in mezzo resta");
+  for (let i = 7; i < 12; i++) assert.equal(await ut.get("dv:p" + i), 0, "gli ultimi scendono in Bronzo");
+  // premi della divisione Argento: 1,5 volte quelli base
+  const regali = (await ut.get("r:p0")) || [];
+  assert.ok(regali.some((x) => x.monete === 225));
+  // torneo serale di ieri: premi ai primi 3, una volta sola
+  const ieri = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(new Date(Date.now() - 86400000));
+  await ut.put("tsr:" + ieri, { enigmi: ["a", "b", "c", "d", "e"], membri: { q1: { p: 300, fatti: [0] }, q2: { p: 200, fatti: [0] }, q3: { p: 100, fatti: [0] }, q4: { p: 50, fatti: [0] } } });
+  const s = await a.chiama("/api/acc/serale", { token: io.token, corpo: {} });
+  assert.equal(s.status, 200);
+  assert.equal(s.j.inizio, "21:00");
+  assert.equal(s.j.premi.length, 3);
+  await a.chiama("/api/acc/serale", { token: io.token, corpo: {} });
+  assert.equal(((await ut.get("r:q1")) || []).filter((x) => x.monete === 80).length, 1);
+  assert.equal(((await ut.get("r:q4")) || []).length, 0);
+  // fuori orario non si può mandare un esito
+  if (!s.j.attivo) assert.equal((await a.chiama("/api/acc/serale-esito", { token: io.token, corpo: { sera: s.j.sera, indice: 0 } })).status >= 400, true);
+});
