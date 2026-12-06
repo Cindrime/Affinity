@@ -1,0 +1,690 @@
+[
+ {
+  "id": "enc-AFF-00067",
+  "parola": "fotosintesi",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi erano lunghi e tecnici e il quinto era una definizione: indizi riordinati dal generale (avviene in natura) al particolare (ossigeno liberato dalle piante).",
+  "portata": "internazionale",
+  "motivoPortata": "Concetto di base studiato a scuola in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "fotosintesi"
+    ],
+    "indizi": [
+     "Avviene in natura.",
+     "Ha bisogno di luce.",
+     "Avviene nelle foglie.",
+     "Usa acqua e anidride carbonica per produrre zuccheri.",
+     "Grazie a questo processo le piante liberano ossigeno."
+    ],
+    "spiegazioni": [
+     "La fotosintesi avviene ogni giorno in piante, alghe e alcuni batteri.",
+     "Senza la luce del sole la fotosintesi si ferma.",
+     "La fotosintesi avviene nei cloroplasti delle foglie verdi.",
+     "Con la fotosintesi la pianta trasforma acqua e anidride carbonica in zuccheri.",
+     "L'ossigeno che respiriamo viene in gran parte dalla fotosintesi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "photosynthesis"
+    ],
+    "indizi": [
+     "It happens in nature.",
+     "It needs light.",
+     "It takes place in leaves.",
+     "It uses water and carbon dioxide to make sugars.",
+     "Thanks to this process plants release oxygen."
+    ],
+    "spiegazioni": [
+     "Photosynthesis happens every day in plants, algae and some bacteria.",
+     "Without sunlight photosynthesis stops.",
+     "Photosynthesis takes place in the chloroplasts of green leaves.",
+     "Through photosynthesis a plant turns water and carbon dioxide into sugars.",
+     "Much of the oxygen we breathe comes from photosynthesis."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "fotosíntesis"
+    ],
+    "indizi": [
+     "Ocurre en la naturaleza.",
+     "Necesita luz.",
+     "Ocurre en las hojas.",
+     "Usa agua y dióxido de carbono para producir azúcares.",
+     "Gracias a este proceso las plantas liberan oxígeno."
+    ],
+    "spiegazioni": [
+     "La fotosíntesis ocurre cada día en plantas, algas y algunas bacterias.",
+     "Sin la luz del sol la fotosíntesis se detiene.",
+     "La fotosíntesis ocurre en los cloroplastos de las hojas verdes.",
+     "Con la fotosíntesis la planta convierte agua y dióxido de carbono en azúcares.",
+     "Gran parte del oxígeno que respiramos viene de la fotosíntesis."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "fotossíntese"
+    ],
+    "indizi": [
+     "Acontece na natureza.",
+     "Precisa de luz.",
+     "Acontece nas folhas.",
+     "Usa água e gás carbônico para produzir açúcares.",
+     "Graças a esse processo as plantas liberam oxigênio."
+    ],
+    "spiegazioni": [
+     "A fotossíntese acontece todo dia em plantas, algas e algumas bactérias.",
+     "Sem a luz do sol a fotossíntese para.",
+     "A fotossíntese acontece nos cloroplastos das folhas verdes.",
+     "Com a fotossíntese a planta transforma água e gás carbônico em açúcares.",
+     "Grande parte do oxigênio que respiramos vem da fotossíntese."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "photosynthèse"
+    ],
+    "indizi": [
+     "Cela se produit dans la nature.",
+     "Cela a besoin de lumière.",
+     "Cela se passe dans les feuilles.",
+     "Cela utilise l'eau et le dioxyde de carbone pour produire des sucres.",
+     "Grâce à ce processus, les plantes libèrent de l'oxygène."
+    ],
+    "spiegazioni": [
+     "La photosynthèse se produit chaque jour chez les plantes, les algues et certaines bactéries.",
+     "Sans la lumière du soleil, la photosynthèse s'arrête.",
+     "La photosynthèse a lieu dans les chloroplastes des feuilles vertes.",
+     "Par la photosynthèse, la plante transforme eau et dioxyde de carbone en sucres.",
+     "Une grande partie de l'oxygène que nous respirons vient de la photosynthèse."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Photosynthese",
+     "Fotosynthese"
+    ],
+    "indizi": [
+     "Es geschieht in der Natur.",
+     "Es braucht Licht.",
+     "Es findet in den Blättern statt.",
+     "Es nutzt Wasser und Kohlendioxid, um Zucker herzustellen.",
+     "Dank dieses Vorgangs geben Pflanzen Sauerstoff ab."
+    ],
+    "spiegazioni": [
+     "Photosynthese findet täglich in Pflanzen, Algen und manchen Bakterien statt.",
+     "Ohne Sonnenlicht stoppt die Photosynthese.",
+     "Die Photosynthese findet in den Chloroplasten grüner Blätter statt.",
+     "Durch Photosynthese macht die Pflanze aus Wasser und Kohlendioxid Zucker.",
+     "Ein großer Teil des Sauerstoffs, den wir atmen, stammt aus der Photosynthese."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00073",
+  "parola": "bibliotecario",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi erano lunghi e vaghi e il quinto conteneva «biblioteca», radice della parola: indizi riscritti senza la radice e in modo neutro sul genere.",
+  "portata": "internazionale",
+  "motivoPortata": "Professione conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "bibliotecario",
+     "bibliotecari",
+     "bibliotecaria",
+     "bibliotecarie"
+    ],
+    "indizi": [
+     "Lavora in un luogo pubblico.",
+     "Aiuta le persone a cercare informazioni.",
+     "Mette in ordine e cataloga i libri.",
+     "Registra i prestiti e le restituzioni dei volumi.",
+     "Il suo posto di lavoro è pieno di scaffali e sale di lettura."
+    ],
+    "spiegazioni": [
+     "Il bibliotecario lavora in un servizio aperto a tutti.",
+     "Il bibliotecario consiglia libri e aiuta a trovare le fonti giuste.",
+     "Il bibliotecario dà a ogni libro un posto preciso sugli scaffali.",
+     "Il bibliotecario segna chi prende un libro e quando lo restituisce.",
+     "Il bibliotecario lavora in biblioteca, tra scaffali, schedari e sale di lettura."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "librarian",
+     "librarians"
+    ],
+    "indizi": [
+     "Their workplace is open to the public.",
+     "They help people look for information.",
+     "They sort and catalogue books.",
+     "They record loans and returns of volumes.",
+     "Their workplace is full of shelves and reading rooms."
+    ],
+    "spiegazioni": [
+     "A librarian works in a service open to everyone.",
+     "A librarian recommends books and helps find the right sources.",
+     "A librarian gives every book a precise place on the shelves.",
+     "A librarian notes who borrows a book and when it comes back.",
+     "A librarian works in a library, among shelves, catalogues and reading rooms."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "bibliotecario",
+     "bibliotecaria",
+     "bibliotecarios",
+     "bibliotecarias"
+    ],
+    "indizi": [
+     "Trabaja en un lugar público.",
+     "Ayuda a la gente a buscar información.",
+     "Ordena y cataloga los libros.",
+     "Registra los préstamos y las devoluciones de los volúmenes.",
+     "Su lugar de trabajo está lleno de estanterías y salas de lectura."
+    ],
+    "spiegazioni": [
+     "El bibliotecario trabaja en un servicio abierto a todos.",
+     "El bibliotecario recomienda libros y ayuda a encontrar fuentes.",
+     "El bibliotecario da a cada libro un lugar preciso en las estanterías.",
+     "El bibliotecario anota quién se lleva un libro y cuándo lo devuelve.",
+     "El bibliotecario trabaja en la biblioteca, entre estanterías y salas de lectura."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "bibliotecário",
+     "bibliotecária",
+     "bibliotecários",
+     "bibliotecárias"
+    ],
+    "indizi": [
+     "Trabalha num lugar público.",
+     "Ajuda as pessoas a procurar informações.",
+     "Organiza e cataloga os livros.",
+     "Registra os empréstimos e as devoluções dos volumes.",
+     "Seu local de trabalho é cheio de estantes e salas de leitura."
+    ],
+    "spiegazioni": [
+     "O bibliotecário trabalha num serviço aberto a todos.",
+     "O bibliotecário indica livros e ajuda a achar as fontes certas.",
+     "O bibliotecário dá a cada livro um lugar preciso nas estantes.",
+     "O bibliotecário anota quem pega um livro e quando o devolve.",
+     "O bibliotecário trabalha na biblioteca, entre estantes e salas de leitura."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "bibliothécaire",
+     "bibliothécaires"
+    ],
+    "indizi": [
+     "Cette personne travaille dans un lieu public.",
+     "Cette personne aide les gens à chercher des informations.",
+     "Cette personne range et catalogue les livres.",
+     "Cette personne enregistre les prêts et les retours des volumes.",
+     "Son lieu de travail est plein d'étagères et de salles de lecture."
+    ],
+    "spiegazioni": [
+     "Le bibliothécaire travaille dans un service ouvert à tous.",
+     "Le bibliothécaire conseille des livres et aide à trouver les bonnes sources.",
+     "Le bibliothécaire donne à chaque livre une place précise sur les rayons.",
+     "Le bibliothécaire note qui emprunte un livre et quand il le rend.",
+     "Le bibliothécaire travaille à la bibliothèque, entre rayons et salles de lecture."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Bibliothekar",
+     "Bibliothekarin",
+     "Bibliothekare",
+     "Bibliothekarinnen"
+    ],
+    "indizi": [
+     "Diese Person arbeitet an einem öffentlichen Ort.",
+     "Diese Person hilft Menschen bei der Suche nach Informationen.",
+     "Diese Person ordnet und katalogisiert Bücher.",
+     "Diese Person verbucht Ausleihen und Rückgaben von Bänden.",
+     "Ihr Arbeitsplatz ist voller Regale und Lesesäle."
+    ],
+    "spiegazioni": [
+     "Ein Bibliothekar arbeitet in einem Dienst, der allen offensteht.",
+     "Ein Bibliothekar empfiehlt Bücher und hilft, die richtigen Quellen zu finden.",
+     "Ein Bibliothekar gibt jedem Buch einen festen Platz im Regal.",
+     "Ein Bibliothekar notiert, wer ein Buch ausleiht und wann es zurückkommt.",
+     "Ein Bibliothekar arbeitet in der Bibliothek, zwischen Regalen und Lesesälen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00074",
+  "parola": "architetto",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi erano lunghi e il quinto conteneva «architettoniche», con la radice della parola: indizi riscritti senza la radice e in modo neutro sul genere.",
+  "portata": "internazionale",
+  "motivoPortata": "Professione conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "architetto",
+     "architetti",
+     "architetta",
+     "architette"
+    ],
+    "indizi": [
+     "Il suo lavoro unisce creatività e tecnica.",
+     "Disegna molto.",
+     "Pensa agli spazi in cui vivranno le persone.",
+     "Progetta case ed edifici.",
+     "Firma i progetti di grattacieli e musei famosi."
+    ],
+    "spiegazioni": [
+     "L'architetto deve avere fantasia ma anche conoscere calcoli e materiali.",
+     "L'architetto disegna schizzi, piante e prospetti, a mano o al computer.",
+     "L'architetto immagina come le persone useranno ogni stanza e ogni spazio.",
+     "L'architetto progetta abitazioni, scuole, uffici e interi quartieri.",
+     "Molti grattacieli e musei famosi portano la firma di grandi architetti."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "architect",
+     "architects"
+    ],
+    "indizi": [
+     "Their work combines creativity and technique.",
+     "They draw a lot.",
+     "They think about the spaces where people will live.",
+     "They design houses and buildings.",
+     "They sign the plans of famous skyscrapers and museums."
+    ],
+    "spiegazioni": [
+     "An architect needs imagination but also knowledge of calculations and materials.",
+     "An architect draws sketches, plans and elevations, by hand or on a computer.",
+     "An architect imagines how people will use every room and space.",
+     "An architect designs homes, schools, offices and whole districts.",
+     "Many famous skyscrapers and museums bear the signature of great architects."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "arquitecto",
+     "arquitecta",
+     "arquitectos",
+     "arquitectas"
+    ],
+    "indizi": [
+     "Su trabajo une creatividad y técnica.",
+     "Dibuja mucho.",
+     "Piensa en los espacios donde vivirá la gente.",
+     "Proyecta casas y edificios.",
+     "Firma los proyectos de rascacielos y museos famosos."
+    ],
+    "spiegazioni": [
+     "El arquitecto necesita imaginación pero también saber de cálculos y materiales.",
+     "El arquitecto dibuja bocetos, plantas y alzados, a mano o en ordenador.",
+     "El arquitecto imagina cómo la gente usará cada habitación y espacio.",
+     "El arquitecto proyecta viviendas, escuelas, oficinas y barrios enteros.",
+     "Muchos rascacielos y museos famosos llevan la firma de grandes arquitectos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "arquiteto",
+     "arquiteta",
+     "arquitetos",
+     "arquitetas"
+    ],
+    "indizi": [
+     "Seu trabalho une criatividade e técnica.",
+     "Desenha muito.",
+     "Pensa nos espaços onde as pessoas vão viver.",
+     "Projeta casas e prédios.",
+     "Assina os projetos de arranha-céus e museus famosos."
+    ],
+    "spiegazioni": [
+     "O arquiteto precisa de imaginação mas também saber de cálculos e materiais.",
+     "O arquiteto desenha esboços, plantas e fachadas, à mão ou no computador.",
+     "O arquiteto imagina como as pessoas vão usar cada cômodo e espaço.",
+     "O arquiteto projeta casas, escolas, escritórios e bairros inteiros.",
+     "Brasília foi desenhada por grandes arquitetos e urbanistas brasileiros."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "architecte",
+     "architectes"
+    ],
+    "indizi": [
+     "Le travail de cette personne allie créativité et technique.",
+     "Cette personne dessine beaucoup.",
+     "Cette personne pense aux espaces où les gens vivront.",
+     "Cette personne conçoit des maisons et des bâtiments.",
+     "Cette personne signe les plans de gratte-ciel et de musées célèbres."
+    ],
+    "spiegazioni": [
+     "L'architecte a besoin d'imagination mais aussi de connaître calculs et matériaux.",
+     "L'architecte dessine croquis, plans et façades, à la main ou sur ordinateur.",
+     "L'architecte imagine comment les gens utiliseront chaque pièce et chaque espace.",
+     "L'architecte conçoit logements, écoles, bureaux et quartiers entiers.",
+     "Beaucoup de gratte-ciel et de musées célèbres portent la signature de grands architectes."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Architekt",
+     "Architektin",
+     "Architekten",
+     "Architektinnen"
+    ],
+    "indizi": [
+     "Die Arbeit dieser Person verbindet Kreativität und Technik.",
+     "Diese Person zeichnet viel.",
+     "Diese Person denkt an die Räume, in denen Menschen leben werden.",
+     "Diese Person plant Häuser und Gebäude.",
+     "Diese Person unterschreibt die Pläne berühmter Wolkenkratzer und Museen."
+    ],
+    "spiegazioni": [
+     "Ein Architekt braucht Fantasie, aber auch Wissen über Berechnungen und Materialien.",
+     "Ein Architekt zeichnet Skizzen, Grundrisse und Ansichten, von Hand oder am Computer.",
+     "Ein Architekt stellt sich vor, wie Menschen jeden Raum nutzen werden.",
+     "Ein Architekt plant Wohnungen, Schulen, Büros und ganze Viertel.",
+     "Viele berühmte Wolkenkratzer und Museen tragen die Handschrift großer Architekten."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00075",
+  "parola": "arbitro",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi erano lunghi e vaghi e il quinto era una definizione: indizi riordinati dal generale (decide sotto pressione) al particolare (cartellini gialli e rossi).",
+  "portata": "internazionale",
+  "motivoPortata": "Figura conosciuta in tutti gli sport e in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "arbitro",
+     "arbitri",
+     "arbitra",
+     "arbitre"
+    ],
+    "indizi": [
+     "Deve decidere in fretta, anche sotto pressione.",
+     "Deve essere imparziale.",
+     "Fa rispettare le regole.",
+     "Usa il fischietto e può fermare il gioco.",
+     "Mostra i cartellini gialli e rossi ai giocatori."
+    ],
+    "spiegazioni": [
+     "L'arbitro prende decisioni in un attimo, con migliaia di persone che guardano.",
+     "L'arbitro non deve favorire nessuna delle due squadre.",
+     "L'arbitro controlla che i giocatori rispettino il regolamento.",
+     "Con il fischietto l'arbitro ferma il gioco, segnala falli e fa ripartire.",
+     "Nel calcio l'arbitro ammonisce con il giallo ed espelle con il rosso."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "referee",
+     "referees",
+     "umpire"
+    ],
+    "indizi": [
+     "They must decide quickly, even under pressure.",
+     "They must be impartial.",
+     "They enforce the rules.",
+     "They use a whistle and can stop the game.",
+     "They show yellow and red cards to players."
+    ],
+    "spiegazioni": [
+     "A referee makes decisions in an instant, with thousands of people watching.",
+     "A referee must not favour either team.",
+     "A referee makes sure players respect the rules.",
+     "With the whistle the referee stops play, signals fouls and restarts.",
+     "In football the referee cautions with yellow and sends off with red."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "árbitro",
+     "árbitra",
+     "árbitros",
+     "árbitras"
+    ],
+    "indizi": [
+     "Debe decidir rápido, incluso bajo presión.",
+     "Debe ser imparcial.",
+     "Hace respetar las reglas.",
+     "Usa el silbato y puede detener el juego.",
+     "Muestra las tarjetas amarillas y rojas a los jugadores."
+    ],
+    "spiegazioni": [
+     "El árbitro decide en un instante, con miles de personas mirando.",
+     "El árbitro no debe favorecer a ninguno de los dos equipos.",
+     "El árbitro controla que los jugadores respeten el reglamento.",
+     "Con el silbato el árbitro para el juego, señala faltas y reanuda.",
+     "En el fútbol el árbitro amonesta con la amarilla y expulsa con la roja."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "árbitro",
+     "árbitra",
+     "árbitros",
+     "árbitras",
+     "juiz",
+     "juíza"
+    ],
+    "indizi": [
+     "Deve decidir rápido, mesmo sob pressão.",
+     "Deve ser imparcial.",
+     "Faz cumprir as regras.",
+     "Usa o apito e pode parar o jogo.",
+     "Mostra os cartões amarelo e vermelho aos jogadores."
+    ],
+    "spiegazioni": [
+     "O árbitro decide num instante, com milhares de pessoas olhando.",
+     "O árbitro não pode favorecer nenhum dos dois times.",
+     "O árbitro controla se os jogadores respeitam as regras.",
+     "Com o apito o árbitro para o jogo, marca faltas e manda recomeçar.",
+     "No futebol o árbitro adverte com o amarelo e expulsa com o vermelho."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "arbitre",
+     "arbitres"
+    ],
+    "indizi": [
+     "Cette personne doit décider vite, même sous pression.",
+     "Cette personne doit être impartiale.",
+     "Cette personne fait respecter les règles.",
+     "Cette personne utilise un sifflet et peut arrêter le jeu.",
+     "Cette personne montre des cartons jaunes et rouges aux joueurs."
+    ],
+    "spiegazioni": [
+     "L'arbitre décide en un instant, sous les yeux de milliers de personnes.",
+     "L'arbitre ne doit favoriser aucune des deux équipes.",
+     "L'arbitre veille à ce que les joueurs respectent le règlement.",
+     "Avec le sifflet, l'arbitre arrête le jeu, signale les fautes et fait reprendre.",
+     "Au football, l'arbitre avertit avec le jaune et exclut avec le rouge."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schiedsrichter",
+     "Schiedsrichterin",
+     "Schiri"
+    ],
+    "indizi": [
+     "Diese Person muss schnell entscheiden, auch unter Druck.",
+     "Diese Person muss unparteiisch sein.",
+     "Diese Person sorgt dafür, dass die Regeln eingehalten werden.",
+     "Diese Person benutzt eine Pfeife und kann das Spiel unterbrechen.",
+     "Diese Person zeigt Spielern gelbe und rote Karten."
+    ],
+    "spiegazioni": [
+     "Der Schiedsrichter entscheidet in Sekunden, vor Tausenden Zuschauern.",
+     "Der Schiedsrichter darf keine der beiden Mannschaften bevorzugen.",
+     "Der Schiedsrichter achtet darauf, dass die Spieler das Regelwerk einhalten.",
+     "Mit der Pfeife unterbricht der Schiedsrichter das Spiel und zeigt Fouls an.",
+     "Im Fußball verwarnt der Schiedsrichter mit Gelb und stellt mit Rot vom Platz."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00076",
+  "parola": "pompiere",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano lunghi e vaghi e il quinto era una definizione: indizi riordinati dal generale (forza e squadra) al particolare (spegne gli incendi), senza «fuoco» che è radice di «vigile del fuoco».",
+  "portata": "internazionale",
+  "motivoPortata": "Professione conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "pompiere",
+     "pompieri",
+     "vigile del fuoco",
+     "vigili del fuoco"
+    ],
+    "indizi": [
+     "Il suo lavoro richiede forza fisica e lavoro di squadra.",
+     "Interviene quando c'è un pericolo.",
+     "Salva persone e animali in difficoltà.",
+     "Arriva con un camion rosso e la sirena.",
+     "Spegne gli incendi con l'acqua."
+    ],
+    "spiegazioni": [
+     "Il pompiere si allena ogni giorno per essere forte e lavorare in squadra.",
+     "I pompieri accorrono per incendi, crolli, alluvioni e incidenti.",
+     "I pompieri salvano persone intrappolate e anche gatti sugli alberi.",
+     "Il camion dei pompieri è rosso, con la scala e la sirena.",
+     "Il pompiere spegne le fiamme con idranti, acqua e schiuma."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "firefighter",
+     "firefighters",
+     "fireman",
+     "firemen"
+    ],
+    "indizi": [
+     "Their work demands physical strength and teamwork.",
+     "They step in when there is danger.",
+     "They rescue people and animals in trouble.",
+     "They arrive in a red truck with a siren.",
+     "They put out blazes with water."
+    ],
+    "spiegazioni": [
+     "Firefighters train every day to be strong and work as a team.",
+     "Firefighters rush to blazes, collapses, floods and accidents.",
+     "Firefighters rescue trapped people and even cats in trees.",
+     "The fire engine is red, with a ladder and a siren.",
+     "Firefighters put out flames with hydrants, water and foam."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "bombero",
+     "bombera",
+     "bomberos",
+     "bomberas"
+    ],
+    "indizi": [
+     "Su trabajo exige fuerza física y trabajo en equipo.",
+     "Interviene cuando hay un peligro.",
+     "Rescata a personas y animales en apuros.",
+     "Llega en un camión rojo con la sirena.",
+     "Apaga los incendios con agua."
+    ],
+    "spiegazioni": [
+     "El bombero entrena cada día para estar fuerte y trabajar en equipo.",
+     "Los bomberos acuden a incendios, derrumbes, inundaciones y accidentes.",
+     "Los bomberos rescatan a personas atrapadas y hasta gatos en los árboles.",
+     "El camión de bomberos es rojo, con escalera y sirena.",
+     "El bombero apaga las llamas con mangueras, agua y espuma."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "bombeiro",
+     "bombeira",
+     "bombeiros",
+     "bombeiras"
+    ],
+    "indizi": [
+     "Seu trabalho exige força física e trabalho em equipe.",
+     "Atua quando há perigo.",
+     "Salva pessoas e animais em apuros.",
+     "Chega num caminhão vermelho com sirene.",
+     "Apaga os incêndios com água."
+    ],
+    "spiegazioni": [
+     "O bombeiro treina todo dia para ser forte e trabalhar em equipe.",
+     "Os bombeiros atendem incêndios, desabamentos, enchentes e acidentes.",
+     "Os bombeiros salvam pessoas presas e até gatos em árvores.",
+     "O caminhão dos bombeiros é vermelho, com escada e sirene.",
+     "O bombeiro apaga as chamas com mangueiras, água e espuma."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "pompier",
+     "pompière",
+     "pompiers",
+     "sapeur-pompier"
+    ],
+    "indizi": [
+     "Le travail de cette personne demande force physique et esprit d'équipe.",
+     "Cette personne intervient quand il y a un danger.",
+     "Cette personne sauve des gens et des animaux en difficulté.",
+     "Cette personne arrive dans un camion rouge avec la sirène.",
+     "Cette personne éteint les incendies avec de l'eau."
+    ],
+    "spiegazioni": [
+     "Le pompier s'entraîne chaque jour pour être fort et travailler en équipe.",
+     "Les pompiers interviennent pour incendies, effondrements, inondations et accidents.",
+     "Les pompiers sauvent des personnes coincées et même des chats dans les arbres.",
+     "Le camion de pompiers est rouge, avec une échelle et une sirène.",
+     "Le pompier éteint les flammes avec lances, eau et mousse."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Feuerwehrmann",
+     "Feuerwehrfrau",
+     "Feuerwehrleute",
+     "Feuerwehr"
+    ],
+    "indizi": [
+     "Die Arbeit dieser Person erfordert Kraft und Teamarbeit.",
+     "Diese Person greift ein, wenn Gefahr besteht.",
+     "Diese Person rettet Menschen und Tiere in Not.",
+     "Diese Person kommt in einem roten Wagen mit Sirene.",
+     "Diese Person löscht Brände mit Wasser."
+    ],
+    "spiegazioni": [
+     "Feuerwehrleute trainieren täglich, um stark zu sein und im Team zu arbeiten.",
+     "Die Feuerwehr rückt bei Bränden, Einstürzen, Hochwasser und Unfällen aus.",
+     "Feuerwehrleute retten eingeschlossene Menschen und sogar Katzen auf Bäumen.",
+     "Das Feuerwehrauto ist rot, mit Leiter und Sirene.",
+     "Feuerwehrleute löschen Flammen mit Schläuchen, Wasser und Schaum."
+    ]
+   }
+  }
+ }
+]
