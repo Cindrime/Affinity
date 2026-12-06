@@ -1,0 +1,678 @@
+[
+ {
+  "id": "gen-b1907d5b0f4950a1c814",
+  "parola": "specchio",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Può essere appeso» era maschile e il quinto ripeteva il quarto (riflettere): nuovo quinto sulla regina della fiaba.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "specchio",
+     "specchi"
+    ],
+    "indizi": [
+     "Si appende spesso alla parete.",
+     "È comune in bagno.",
+     "Mostra un'immagine virtuale.",
+     "Permette di osservare il proprio riflesso.",
+     "In una fiaba, una regina gli chiede chi è la più bella del reame."
+    ],
+    "spiegazioni": [
+     "Gli specchi si appendono spesso al muro, in ingresso o in camera.",
+     "Lo specchio del bagno serve per lavarsi, pettinarsi e truccarsi.",
+     "L'immagine nello specchio sembra stare dietro il vetro: è un'immagine virtuale.",
+     "Guardandoti allo specchio vedi il tuo riflesso.",
+     "In Biancaneve la regina chiede allo specchio magico chi è la più bella."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "mirror",
+     "mirrors"
+    ],
+    "indizi": [
+     "It is often hung on the wall.",
+     "It is common in bathrooms.",
+     "It shows a virtual image.",
+     "It lets you see your own reflection.",
+     "In a fairy tale, a queen asks it who is the fairest of them all."
+    ],
+    "spiegazioni": [
+     "Mirrors are often hung on the wall, in halls or bedrooms.",
+     "The bathroom mirror is for washing, combing and make-up.",
+     "The image seems to be behind the glass: it is a virtual image.",
+     "Looking in the mirror you see your reflection.",
+     "In Snow White the queen asks the magic mirror who is the fairest."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "espejo",
+     "espejos"
+    ],
+    "indizi": [
+     "Se cuelga a menudo en la pared.",
+     "Es común en el baño.",
+     "Muestra una imagen virtual.",
+     "Permite ver el propio reflejo.",
+     "En un cuento, una reina le pregunta quién es la más bella del reino."
+    ],
+    "spiegazioni": [
+     "Los espejos se cuelgan a menudo en la pared, en la entrada o el dormitorio.",
+     "El espejo del baño sirve para lavarse, peinarse y maquillarse.",
+     "La imagen parece estar detrás del cristal: es una imagen virtual.",
+     "Al mirarte al espejo ves tu reflejo.",
+     "En Blancanieves la reina pregunta al espejo mágico quién es la más bella."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "espelho",
+     "espelhos"
+    ],
+    "indizi": [
+     "Pendura-se muitas vezes na parede.",
+     "É comum no banheiro.",
+     "Mostra uma imagem virtual.",
+     "Permite ver o próprio reflexo.",
+     "Num conto de fadas, uma rainha lhe pergunta quem é a mais bela do reino."
+    ],
+    "spiegazioni": [
+     "Os espelhos costumam ficar na parede, na entrada ou no quarto.",
+     "O espelho do banheiro serve para se lavar, pentear e maquiar.",
+     "A imagem parece estar atrás do vidro: é uma imagem virtual.",
+     "Olhando no espelho você vê seu reflexo.",
+     "Em Branca de Neve a rainha pergunta ao espelho mágico quem é a mais bela."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "miroir",
+     "miroirs",
+     "glace"
+    ],
+    "indizi": [
+     "Cela s'accroche souvent au mur.",
+     "C'est courant dans la salle de bain.",
+     "Cela montre une image virtuelle.",
+     "Cela permet de voir son propre reflet.",
+     "Dans un conte, une reine lui demande qui est la plus belle du royaume."
+    ],
+    "spiegazioni": [
+     "Les miroirs s'accrochent souvent au mur, dans l'entrée ou la chambre.",
+     "Le miroir de la salle de bain sert à se laver, se coiffer et se maquiller.",
+     "L'image semble derrière le verre : c'est une image virtuelle.",
+     "En te regardant dans le miroir, tu vois ton reflet.",
+     "Dans Blanche-Neige, la reine demande au miroir magique qui est la plus belle."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Spiegel"
+    ],
+    "indizi": [
+     "Man hängt es oft an die Wand.",
+     "Es ist im Bad üblich.",
+     "Es zeigt ein virtuelles Bild.",
+     "Damit sieht man sich selbst.",
+     "Im Märchen fragt eine Königin es, wer die Schönste im ganzen Land ist."
+    ],
+    "spiegazioni": [
+     "Spiegel hängen oft an der Wand, im Flur oder im Schlafzimmer.",
+     "Der Badezimmerspiegel dient zum Waschen, Kämmen und Schminken.",
+     "Das Bild scheint hinter dem Glas zu liegen: ein virtuelles Bild.",
+     "Im Spiegel siehst du dein Spiegelbild.",
+     "In Schneewittchen fragt die Königin den Zauberspiegel, wer die Schönste ist."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-b25152b324f7b042664d",
+  "parola": "stazione",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il quarto indizio («quella ferroviaria») tradiva il genere femminile e il quinto era una definizione lunga: indizi riscritti, quinto su autobus e stazione spaziale.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "stazione",
+     "stazioni"
+    ],
+    "indizi": [
+     "Ci passa ogni giorno tantissima gente.",
+     "Ha spesso una sala d'attesa.",
+     "Ha un tabellone con gli orari di arrivi e partenze.",
+     "Dai suoi binari partono i treni.",
+     "Esiste anche quella degli autobus, e perfino quella spaziale."
+    ],
+    "spiegazioni": [
+     "Le grandi stazioni sono tra i luoghi più affollati di una città.",
+     "Nella sala d'attesa si aspetta il proprio treno o autobus.",
+     "Il tabellone indica orari, ritardi e binari.",
+     "I treni partono e arrivano ai binari della stazione ferroviaria.",
+     "Esistono stazioni degli autobus, della metropolitana e la stazione spaziale."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "station",
+     "stations"
+    ],
+    "indizi": [
+     "Huge numbers of people pass through it every day.",
+     "It often has a waiting room.",
+     "It has a board with arrival and departure times.",
+     "Trains leave from its platforms.",
+     "There are bus ones too, and even space ones."
+    ],
+    "spiegazioni": [
+     "Big stations are among the busiest places in a city.",
+     "In the waiting room you wait for your train or bus.",
+     "The board shows times, delays and platforms.",
+     "Trains arrive and leave from the platforms of a railway station.",
+     "There are bus stations, underground stations and the space station."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "estación",
+     "estaciones"
+    ],
+    "indizi": [
+     "Cada día pasa muchísima gente por allí.",
+     "Suele tener sala de espera.",
+     "Tiene un panel con horarios de llegadas y salidas.",
+     "De sus andenes salen los trenes.",
+     "También las hay de autobuses, e incluso espaciales."
+    ],
+    "spiegazioni": [
+     "Las grandes estaciones están entre los lugares más concurridos de una ciudad.",
+     "En la sala de espera se espera el tren o el autobús.",
+     "El panel indica horarios, retrasos y andenes.",
+     "Los trenes llegan y salen de los andenes de la estación.",
+     "Hay estaciones de autobuses, de metro y la estación espacial."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "estação",
+     "estações",
+     "rodoviária"
+    ],
+    "indizi": [
+     "Todo dia passa muita gente por lá.",
+     "Costuma ter sala de espera.",
+     "Tem um painel com horários de chegadas e partidas.",
+     "Das suas plataformas partem os trens.",
+     "Também existe a de ônibus, e até a espacial."
+    ],
+    "spiegazioni": [
+     "As grandes estações estão entre os lugares mais movimentados de uma cidade.",
+     "Na sala de espera se aguarda o trem ou o ônibus.",
+     "O painel mostra horários, atrasos e plataformas.",
+     "Os trens chegam e partem das plataformas da estação.",
+     "Há estações de ônibus, de metrô e a estação espacial."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "gare",
+     "gares",
+     "station"
+    ],
+    "indizi": [
+     "Chaque jour, énormément de gens y passent.",
+     "Cela a souvent une salle d'attente.",
+     "Cela a un tableau des arrivées et des départs.",
+     "Les trains partent de ses quais.",
+     "Il en existe aussi pour les bus, et même dans l'espace."
+    ],
+    "spiegazioni": [
+     "Les grandes gares sont parmi les lieux les plus fréquentés d'une ville.",
+     "Dans la salle d'attente, on attend son train ou son bus.",
+     "Le tableau indique horaires, retards et voies.",
+     "Les trains arrivent et partent des quais de la gare.",
+     "Il existe des gares routières, des stations de métro et la station spatiale."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Bahnhof",
+     "Bahnhöfe",
+     "Station"
+    ],
+    "indizi": [
+     "Täglich kommen dort sehr viele Menschen durch.",
+     "Es hat oft einen Wartesaal.",
+     "Es hat eine Tafel mit Ankunfts- und Abfahrtszeiten.",
+     "Von seinen Gleisen fahren Züge ab.",
+     "Es gibt auch welche für Busse und sogar im Weltraum."
+    ],
+    "spiegazioni": [
+     "Große Bahnhöfe gehören zu den belebtesten Orten einer Stadt.",
+     "Im Wartesaal wartet man auf Zug oder Bus.",
+     "Die Anzeigetafel zeigt Zeiten, Verspätungen und Gleise.",
+     "Züge kommen an den Gleisen des Bahnhofs an und fahren ab.",
+     "Es gibt Busbahnhöfe, U-Bahn-Stationen und die Raumstation."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-b340fdc451c5b72398b1",
+  "parola": "camion",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il primo indizio (rimorchio) restringeva troppo presto e il quinto era una definizione: nuovo primo (motore potente), quinto sulla patente speciale.",
+  "portata": "internazionale",
+  "motivoPortata": "Mezzo comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "camion",
+     "autocarro",
+     "tir"
+    ],
+    "indizi": [
+     "Ha un motore molto potente.",
+     "Ha una cabina di guida.",
+     "Può trainare un rimorchio.",
+     "Trasporta carichi pesanti su strada.",
+     "Chi lo guida ha una patente speciale e fa lunghi viaggi."
+    ],
+    "spiegazioni": [
+     "I camion hanno motori grandi e potenti per tirare molto peso.",
+     "La cabina è il posto dove siede l'autista.",
+     "Molti camion agganciano un rimorchio per trasportare di più.",
+     "Il camion è il mezzo principale per trasportare merci su strada.",
+     "Per guidare un camion serve la patente C; i camionisti fanno lunghi viaggi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "truck",
+     "trucks",
+     "lorry",
+     "lorries"
+    ],
+    "indizi": [
+     "It has a very powerful engine.",
+     "It has a driver's cab.",
+     "It can pull a trailer.",
+     "It carries heavy loads by road.",
+     "Its driver needs a special licence and makes long trips."
+    ],
+    "spiegazioni": [
+     "Trucks have big, powerful engines to pull a lot of weight.",
+     "The cab is where the driver sits.",
+     "Many trucks hook up a trailer to carry more.",
+     "The truck is the main way to move goods by road.",
+     "Driving a truck needs a special licence; truckers make long trips."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "camión",
+     "camiones"
+    ],
+    "indizi": [
+     "Tiene un motor muy potente.",
+     "Tiene una cabina de conducción.",
+     "Puede arrastrar un remolque.",
+     "Transporta cargas pesadas por carretera.",
+     "Quien lo conduce necesita un carné especial y hace viajes largos."
+    ],
+    "spiegazioni": [
+     "Los camiones tienen motores grandes y potentes para arrastrar mucho peso.",
+     "La cabina es donde se sienta el conductor.",
+     "Muchos camiones enganchan un remolque para llevar más.",
+     "El camión es el medio principal para mover mercancías por carretera.",
+     "Para conducir un camión hace falta un carné especial; los camioneros viajan mucho."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "caminhão",
+     "caminhões",
+     "carreta"
+    ],
+    "indizi": [
+     "Tem um motor muito potente.",
+     "Tem uma cabine de direção.",
+     "Pode puxar um reboque.",
+     "Transporta cargas pesadas por estrada.",
+     "Quem o dirige precisa de habilitação especial e faz longas viagens."
+    ],
+    "spiegazioni": [
+     "Os caminhões têm motores grandes e potentes para puxar muito peso.",
+     "A cabine é onde o motorista se senta.",
+     "Muitos caminhões engatam um reboque para levar mais.",
+     "O caminhão é o principal meio de transportar mercadorias por estrada.",
+     "Para dirigir caminhão é preciso habilitação especial; os caminhoneiros viajam muito."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "camion",
+     "camions",
+     "poids lourd",
+     "poids lourds"
+    ],
+    "indizi": [
+     "Cela a un moteur très puissant.",
+     "Cela a une cabine de conduite.",
+     "Cela peut tirer une remorque.",
+     "Cela transporte des charges pesantes par la route.",
+     "Son conducteur a un permis spécial et fait de longs trajets."
+    ],
+    "spiegazioni": [
+     "Les camions ont de gros moteurs puissants pour tirer beaucoup de poids.",
+     "La cabine est l'endroit où s'assoit le chauffeur.",
+     "Beaucoup de camions accrochent une remorque pour transporter plus.",
+     "Le camion est le principal moyen de transporter des marchandises par la route.",
+     "Conduire un camion demande un permis spécial ; les routiers font de longs trajets."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Lastwagen",
+     "Lkw",
+     "Laster",
+     "Lastkraftwagen"
+    ],
+    "indizi": [
+     "Es hat einen sehr starken Motor.",
+     "Es hat ein Fahrerhaus.",
+     "Es kann einen Anhänger ziehen.",
+     "Es bringt schwere Güter über die Straße.",
+     "Wer es fährt, braucht einen besonderen Führerschein und fährt weite Strecken."
+    ],
+    "spiegazioni": [
+     "Lastwagen haben große, starke Motoren, um viel Gewicht zu ziehen.",
+     "Im Fahrerhaus sitzt der Fahrer.",
+     "Viele Lkw hängen einen Anhänger an, um mehr zu transportieren.",
+     "Der Lkw ist das wichtigste Transportmittel für Waren auf der Straße.",
+     "Für den Lkw braucht man einen besonderen Führerschein; Fernfahrer sind lange unterwegs."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-b3bacc8d9d543313cbc5",
+  "parola": "peperone",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Può essere verde, giallo o rosso» era maschile e «peperonata» conteneva la radice: indizi riscritti, nuovo quarto sulla forma a campana.",
+  "portata": "internazionale",
+  "motivoPortata": "Ortaggio comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "peperone",
+     "peperoni"
+    ],
+    "indizi": [
+     "Ha semi interni.",
+     "Ne esistono varietà verdi, gialle e rosse.",
+     "Ha una polpa croccante e una cavità interna.",
+     "Ha la forma di una campana e un sapore dolce.",
+     "Frutto di varietà non piccanti di Capsicum, usato come ortaggio."
+    ],
+    "spiegazioni": [
+     "Dentro il peperone ci sono tanti semi bianchi attaccati al centro.",
+     "Il colore cambia con la maturazione: verde, poi giallo o rosso.",
+     "Il peperone è vuoto dentro e ha polpa spessa e croccante.",
+     "Ha una forma a campana e, a differenza del peperoncino, è dolce.",
+     "Peperoni e peperoncini sono piante del genere Capsicum."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "pepper",
+     "peppers",
+     "bell pepper",
+     "bell peppers"
+    ],
+    "indizi": [
+     "It has seeds inside.",
+     "There are green, yellow and red varieties.",
+     "It has crisp flesh and a hollow inside.",
+     "It has a blocky shape and a sweet taste.",
+     "Fruit of non-spicy Capsicum varieties, used as a vegetable."
+    ],
+    "spiegazioni": [
+     "Inside there are many white seeds attached to the core.",
+     "The colour changes as it ripens: green, then yellow or red.",
+     "It is hollow inside, with thick, crunchy flesh.",
+     "It is bell-shaped and, unlike chilli, it is sweet.",
+     "Peppers and chillies are plants of the genus Capsicum."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "pimiento",
+     "pimientos",
+     "morrón"
+    ],
+    "indizi": [
+     "Tiene semillas dentro.",
+     "Hay variedades verdes, amarillas y rojas.",
+     "Tiene pulpa crujiente y un hueco interior.",
+     "Tiene forma de campana y sabor dulce.",
+     "Fruto de variedades no picantes de Capsicum, usado como hortaliza."
+    ],
+    "spiegazioni": [
+     "Dentro hay muchas semillas blancas pegadas al centro.",
+     "El color cambia al madurar: verde, luego amarillo o rojo.",
+     "Está hueco por dentro y tiene pulpa gruesa y crujiente.",
+     "Tiene forma de campana y, a diferencia de la guindilla, es dulce.",
+     "Pimientos y guindillas son plantas del género Capsicum."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "pimentão",
+     "pimentões"
+    ],
+    "indizi": [
+     "Tem sementes dentro.",
+     "Há variedades verdes, amarelas e vermelhas.",
+     "Tem polpa crocante e um espaço oco por dentro.",
+     "Tem forma de sino e sabor adocicado.",
+     "Fruto de variedades não picantes de Capsicum, usado como legume."
+    ],
+    "spiegazioni": [
+     "Por dentro há muitas sementes brancas presas no centro.",
+     "A cor muda ao amadurecer: verde, depois amarelo ou vermelho.",
+     "É oco por dentro e tem polpa grossa e crocante.",
+     "Tem forma de sino e, ao contrário da pimenta, é doce.",
+     "Pimentões e pimentas são plantas do gênero Capsicum."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "poivron",
+     "poivrons"
+    ],
+    "indizi": [
+     "Cela a des graines à l'intérieur.",
+     "Il en existe des variétés vertes, jaunes et rouges.",
+     "Cela a une chair croquante et un creux à l'intérieur.",
+     "Cela a une forme de cloche et un goût doux.",
+     "Fruit de variétés non piquantes de Capsicum, utilisé comme légume."
+    ],
+    "spiegazioni": [
+     "À l'intérieur, il y a beaucoup de graines blanches fixées au centre.",
+     "La couleur change en mûrissant : vert, puis jaune ou rouge.",
+     "Il est creux à l'intérieur, avec une chair épaisse et croquante.",
+     "Il a une forme de cloche et, contrairement au piment, il est doux.",
+     "Poivrons et piments sont des plantes du genre Capsicum."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Paprika",
+     "Paprikas",
+     "Paprikaschote"
+    ],
+    "indizi": [
+     "Es hat Samen im Inneren.",
+     "Es gibt grüne, gelbe und rote Sorten.",
+     "Es hat knackiges Fruchtfleisch und ist innen hohl.",
+     "Es hat eine Glockenform und schmeckt süß.",
+     "Frucht nicht scharfer Capsicum-Sorten, als Gemüse gegessen."
+    ],
+    "spiegazioni": [
+     "Innen sitzen viele weiße Samen am Kerngehäuse.",
+     "Die Farbe ändert sich beim Reifen: grün, dann gelb oder rot.",
+     "Er ist innen hohl und hat dickes, knackiges Fruchtfleisch.",
+     "Er ist glockenförmig und, anders als Chili, süß.",
+     "Paprika und Chili sind Pflanzen der Gattung Capsicum."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-b42207fdd0ae3524108a",
+  "parola": "fotocamera",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il primo indizio (sensore digitale) restringeva troppo presto e il quarto conteneva quasi la parola («fotografie»): nuovo primo (viaggi), quarto sul clic dello scatto, quinto con i tipi.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "fotocamera",
+     "fotocamere",
+     "macchina fotografica"
+    ],
+    "indizi": [
+     "Si porta spesso in viaggio.",
+     "Può avere un sensore digitale.",
+     "Usa un obiettivo e registra la luce.",
+     "Fa clic quando premi il pulsante di scatto.",
+     "Ne esistono reflex, compatte e istantanee."
+    ],
+    "spiegazioni": [
+     "In vacanza la fotocamera serve per ricordare i luoghi visitati.",
+     "Il sensore digitale ha sostituito la pellicola.",
+     "L'obiettivo raccoglie la luce, che viene registrata come immagine.",
+     "Premendo il pulsante di scatto si sente il clic e si fa la foto.",
+     "Reflex, compatte e istantanee sono tipi di fotocamera."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "camera",
+     "cameras"
+    ],
+    "indizi": [
+     "It is often taken on trips.",
+     "It can have a digital sensor.",
+     "It uses a lens and records light.",
+     "It clicks when you press the shutter button.",
+     "There are reflex, compact and instant models."
+    ],
+    "spiegazioni": [
+     "On holiday a camera helps you remember the places you visit.",
+     "Digital sensors have replaced film.",
+     "The lens gathers light, which is recorded as an image.",
+     "Pressing the shutter button makes a click and takes the photo.",
+     "Reflex, compact and instant are kinds of camera."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cámara",
+     "cámaras",
+     "cámara de fotos"
+    ],
+    "indizi": [
+     "Se lleva a menudo de viaje.",
+     "Puede tener un sensor digital.",
+     "Usa un objetivo y registra la luz.",
+     "Hace clic cuando pulsas el disparador.",
+     "Existen modelos réflex, compactos e instantáneos."
+    ],
+    "spiegazioni": [
+     "En vacaciones la cámara sirve para recordar los lugares visitados.",
+     "El sensor digital ha sustituido a la película.",
+     "El objetivo recoge la luz, que se registra como imagen.",
+     "Al pulsar el disparador suena el clic y se hace la foto.",
+     "Réflex, compactas e instantáneas son tipos de cámara."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "câmera",
+     "câmeras",
+     "máquina fotográfica"
+    ],
+    "indizi": [
+     "Costuma ir junto nas viagens.",
+     "Pode ter um sensor digital.",
+     "Usa uma lente e registra a luz.",
+     "Faz clique quando você aperta o disparador.",
+     "Existem modelos reflex, compactos e instantâneos."
+    ],
+    "spiegazioni": [
+     "Nas férias a câmera serve para lembrar os lugares visitados.",
+     "O sensor digital substituiu o filme.",
+     "A lente recolhe a luz, que é registrada como imagem.",
+     "Ao apertar o disparador se ouve o clique e a foto é feita.",
+     "Reflex, compactas e instantâneas são tipos de câmera."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "appareil photo",
+     "appareils photo",
+     "appareil photographique"
+    ],
+    "indizi": [
+     "On l'emporte souvent en voyage.",
+     "Cela peut avoir un capteur numérique.",
+     "Cela utilise un objectif et enregistre la lumière.",
+     "Cela fait clic quand on appuie sur le déclencheur.",
+     "Il en existe des reflex, des compacts et des instantanés."
+    ],
+    "spiegazioni": [
+     "En vacances, il sert à garder le souvenir des lieux visités.",
+     "Le capteur numérique a remplacé la pellicule.",
+     "L'objectif recueille la lumière, enregistrée comme image.",
+     "En appuyant sur le déclencheur, on entend le clic et la photo est prise.",
+     "Reflex, compacts et instantanés sont des types d'appareils photo."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kamera",
+     "Kameras",
+     "Fotoapparat",
+     "Fotokamera"
+    ],
+    "indizi": [
+     "Man nimmt es oft auf Reisen mit.",
+     "Es kann einen Digitalsensor haben.",
+     "Es nutzt ein Objektiv und zeichnet Licht auf.",
+     "Es klickt, wenn man den Auslöser drückt.",
+     "Es gibt Spiegelreflex-, Kompakt- und Sofortbildmodelle."
+    ],
+    "spiegazioni": [
+     "Im Urlaub hilft die Kamera, sich an besuchte Orte zu erinnern.",
+     "Der Digitalsensor hat den Film ersetzt.",
+     "Das Objektiv sammelt Licht, das als Bild gespeichert wird.",
+     "Beim Drücken des Auslösers klickt es, und das Foto ist gemacht.",
+     "Spiegelreflex-, Kompakt- und Sofortbildkameras sind Kameratypen."
+    ]
+   }
+  }
+ }
+]
