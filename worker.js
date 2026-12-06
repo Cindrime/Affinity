@@ -6,6 +6,7 @@ import { accendiGiorno, atlanteClub } from "./eco/cielo_club.js";
 import { rivincita } from "./eco/rivincita.js";
 import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
 import * as EcoR from "./eco/raccolta.js";
+import * as Cervello from "./eco/cervello.js";
 import * as Semaforo from "./eco/semaforo.js";
 import * as EcoU from "./eco/utenti.js";
 import * as EcoL from "./eco/ledger.js";
@@ -6101,8 +6102,6 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (u.pathname === "/api/bc/aehtra" && req.method === "POST") {
         if (+(req.headers.get("content-length") || 0) > 30000) return new Response("grande", { status: 413 });
         let b; try { b = await req.json(); } catch (e) { return J({ errore: "json" }, 400); }
-        const info = await (await stub.fetch(new Request("https://x/api/aehtra/pod"))).json();
-        if (!info.url) return J({ offline: true }, 503);
         const dati = JSON.stringify(b.dati || {}).slice(0, 12000);
         const COMPITI = {
           coach: "Sei il coach di Andrei. Analizza questa partita appena finita e dai 3 consigli pratici, brevi (massimo 22 parole ciascuno), specifici per le carte usate. Rispondi SOLO con JSON: {\"consigli\":[\"...\",\"...\",\"...\"]}",
@@ -6123,11 +6122,10 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
           { role: "user", content: compito + "\n\nDati:\n" + dati }
         ];
         try {
-          const r = await fetch(info.url + "/v1/chat/completions", {
-            method: "POST", headers: { "content-type": "application/json" },
-            body: JSON.stringify({ messages: messaggi, max_tokens: 700, temperature: 0.6 }),
-            signal: AbortSignal.timeout(45000),
-          });
+          // Cervello unico (dicembre 2026): Mira ovunque si trovi, oppure la vecchia Surrexi.
+          const c = await Cervello.chiediCervello(env, stub, TOKEN, { messages: messaggi, max_tokens: 700, temperature: 0.6 }, { timeout: 45000 });
+          if (!c) return J({ offline: true }, 503);
+          const r = c.r;
           if (!r.ok) return J({ offline: true, errore: "pod " + r.status }, 503);
           const o = await r.json();
           let t = String(testoDi(o) || "").replace(/<think>[\s\S]*?<\/think>/g, "");
@@ -6195,8 +6193,9 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       let b; try { b = await req.json(); } catch (e) { return J({ errore: "json" }, 400); }
       const testo = String(b.testo || "").replace(/\s+/g, " ").trim().slice(0, 600);
       if (!testo) return J({ errore: "Testo vuoto." }, 400);
-      const info = await (await stub.fetch(new Request("https://x/api/aehtra/pod"))).json();
-      if (!info.url) return J({ errore: "Aethra è spenta." }, 503);
+      // Cervello unico: la voce segue Mira (o la vecchia Surrexi, se è lei la scelta).
+      const info = { url: await Cervello.voceBase(env, stub, TOKEN) };
+      if (!info.url) return J({ errore: "La voce è spenta in questo momento." }, 503);
       ctx.waitUntil(stub.fetch(new Request("https://x/api/aehtra/usato", { method: "POST" })).catch(() => {}));
       try {
         const r = await fetch(info.url + "/v1/audio/speech/flusso", {
@@ -6221,8 +6220,9 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       let b; try { b = await req.json(); } catch (e) { return J({ errore: "json" }, 400); }
       const testo = String(b.testo || "").replace(/\s+/g, " ").trim().slice(0, 600);
       if (!testo) return J({ errore: "Testo vuoto." }, 400);
-      const info = await (await stub.fetch(new Request("https://x/api/aehtra/pod"))).json();
-      if (!info.url) return J({ errore: "Aethra è spenta." }, 503);
+      // Cervello unico: la voce segue Mira (o la vecchia Surrexi, se è lei la scelta).
+      const info = { url: await Cervello.voceBase(env, stub, TOKEN) };
+      if (!info.url) return J({ errore: "La voce è spenta in questo momento." }, 503);
       ctx.waitUntil(stub.fetch(new Request("https://x/api/aehtra/usato", { method: "POST" })).catch(() => {}));
       try {
         const r = await fetch(info.url + "/v1/audio/speech", {
@@ -6246,7 +6246,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
     // (pod/voce_aehtra.wav) e usare la stessa voce su tutti i pod.
     if (u.pathname === "/api/aehtra/voce-riferimento.wav" || u.pathname === "/api/aehtra/voce-riferimento.txt") {
       const stub = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
-      const info = await (await stub.fetch(new Request("https://x/api/aehtra/pod"))).json();
+      const info = { url: await Cervello.voceBase(env, stub, TOKEN) };
       if (!info.url) return new Response("spento", { status: 503 });
       const r = await fetch(info.url + "/voce/riferimento." + (u.pathname.endsWith(".wav") ? "wav" : "txt"), { signal: AbortSignal.timeout(20000) }).catch(() => null);
       if (!r || !r.ok) return new Response("non ancora", { status: 404 });
@@ -6456,12 +6456,16 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       // nessuna domanda per un'ora). waitUntil: continua anche dopo la
       // risposta, senza far aspettare chi ha scritto in chat.
       ctx.waitUntil(stub.fetch(new Request("https://x/api/aehtra/usato", { method: "POST" })).catch(() => {}));
-      const info = await (await stub.fetch(new Request("https://x/api/aehtra/pod"))).json();
-      if (!info.url) {
+      // Cervello unico (dicembre 2026): Mira, ovunque si trovi, oppure la vecchia Surrexi (scelta dal pannello admin).
+      const dest = await Cervello.destinazione(env, stub, TOKEN);
+      const info = { url: dest && dest.cervello === "surrexi" ? dest.url.replace(/\/v1\/chat\/completions$/, "") : "" };
+      if (!dest) {
         // Decisione di Andrei (30/11/2026): solo chi ha fatto accesso
         // nell'app (account password o Google) può far accendere il pod
         // scrivendo in chat. Da anonimi si resta comunque liberi di
         // chattare quando è già acceso: solo l'accensione è riservata.
+        // Mira si accende dal suo server: qui si prova ad accendere solo la vecchia Surrexi, se è lei la scelta.
+        if (await Cervello.sceltaCervello(stub, TOKEN) === "mira") return J({ errore: "Mira è spenta in questo momento: riprova più tardi." }, 503);
         const valida = await sessioneAehtraValida(stub, req);
         if (valida) {
           ctx.waitUntil(avviaPodSeSpento(stub).catch(() => {}));
@@ -6618,9 +6622,9 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         }
         // Streaming (30/11/2026): se l'app lo chiede, le parole passano man mano.
         if (corpo && corpo.stream === true && !gioco) {
-          const r = await fetch(info.url + "/v1/chat/completions", {
-            method: "POST", headers: { "content-type": "application/json" },
-            body: JSON.stringify(corpo), signal: AbortSignal.timeout(150000),
+          const r = await fetch(dest.url, {
+            method: "POST", redirect: "manual", headers: { "content-type": "application/json", ...dest.intestazioni },
+            body: JSON.stringify(dest.cervello === "mira" ? Cervello.corpoPerMira(corpo) : corpo), signal: AbortSignal.timeout(150000),
           });
           if (!(r.headers.get("content-type") || "").includes("event-stream") || !r.body) {
             return new Response(await r.text(), { status: r.status, headers: { "content-type": "application/json" } });
@@ -6629,9 +6633,9 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
             headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store" },
           });
         }
-        const r = await fetch(info.url + "/v1/chat/completions", {
-          method: "POST", headers: { "content-type": "application/json" },
-          body: corpo ? JSON.stringify(corpo) : await req.text(),
+        const r = await fetch(dest.url, {
+          method: "POST", redirect: "manual", headers: { "content-type": "application/json", ...dest.intestazioni },
+          body: dest.cervello === "mira" ? JSON.stringify(Cervello.corpoPerMira(corpo)) : corpo ? JSON.stringify(corpo) : await req.text(),
           // 30s era troppo vicino ai tempi reali di generazione di Aethra
           // (misurati 19-27s end-to-end il 30/11/2026 con Qwen3.5-9B):
           // bastava una risposta un filo più lunga per far scattare
@@ -6671,6 +6675,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         // Stesso criterio di sopra: il pod risultava acceso ma non risponde
         // (per esempio si è appena spento da solo); lo riaccendiamo solo se
         // chi scrive ha un account.
+        if (dest.cervello === "mira") return J({ errore: "Mira non risponde in questo momento: riprova tra poco." }, 503);
         const valida = await sessioneAehtraValida(stub, req);
         if (valida) ctx.waitUntil(avviaPodSeSpento(stub, info.url).catch(() => {}));
         return J(
@@ -6746,6 +6751,16 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         return rac.fetch(new Request("https://x/api/eco-int/" + percorso, corpo ? { method: "POST", body: JSON.stringify(corpo), headers: { "x-admin": TOKEN } } : { headers: { "x-admin": TOKEN } }));
       };
       if (cosa === "espansioni") return eco("espansioni-admin");
+      // Cervello unico dell'IA di Allusive: chi risponde (Mira o la vecchia Surrexi) e dove si trova adesso
+      if (cosa === "cervello") {
+        if (req.method === "POST") {
+          let corpo; try { corpo = JSON.parse((await req.text()) || "{}"); } catch (e) { return J({ errore: "json" }, 400); }
+          if (!Cervello.CERVELLI.includes(corpo.scelta)) return J({ errore: "Scelta non valida." }, 400);
+          await rac.fetch(new Request("https://x/api/eco-int/cervello", { method: "POST", body: JSON.stringify({ scelta: corpo.scelta, chi: chiAdmin }), headers: { "x-admin": TOKEN } }));
+          registraAzioneAdmin(rac, ctx, chiAdmin, "cervello dell'IA: " + corpo.scelta);
+        }
+        return J(await Cervello.statoCervello(env, rac, TOKEN));
+      }
       if (cosa === "tornei-pool") return eco("tornei-pool");
       if (cosa === "crea-ora-stato") return eco("crea-ora-stato");
       if (cosa === "aethra-servizio-stato") return eco("aethra-servizio-stato");
