@@ -19,9 +19,18 @@ class GiocatoreParty {
   String migliore = '';
   double migliorePct = 0;
   int bombe = 0, telepatia = 0;
+  /// Squadra (0 Sole, 1 Luna) quando si gioca a squadre; -1 tutti contro tutti.
+  int squadra = -1;
+  /// Dati per la pagella di fine serata.
+  int risposte = 0, trovate = 0;
+  double sommaPct = 0;
   GiocatoreParty(this.nome, this.ritratto);
 
+  double get media => risposte == 0 ? 0 : sommaPct / risposte;
+
   void segna(String parola, double pct) {
+    risposte++;
+    sommaPct += pct;
     if (pct > migliorePct && pct < 100) {
       migliorePct = pct;
       migliore = parola;
@@ -36,9 +45,21 @@ class ImpostazioniParty {
   int secondi = 20;
   double difficolta = 0; // spostamento sul livello: -150 facile, 0 normale, +150 difficile
   bool afterDark = false;
+  /// Due squadre (Sole e Luna) che si alternano: serve un numero pari di giocatori, almeno 4.
+  bool squadre = false;
   int intensita = 1;
   Set<String> categorie = {'confessioni', 'comiche', 'imbarazzo', 'provocazione'};
 }
+
+/// Nomi delle due squadre.
+const nomiSquadre = ['☀️ Sole', '🌙 Luna'];
+
+/// Punti di una squadra: la somma dei suoi giocatori.
+int puntiSquadra(ImpostazioniParty imp, int s) =>
+    imp.giocatori.where((g) => g.squadra == s).fold(0, (t, g) => t + g.punti);
+
+/// Squadre attive solo con 4 o 6 giocatori.
+bool squadrePossibili(int giocatori) => giocatori >= 4 && giocatori.isEven;
 
 // ================================================================ impostazione
 
@@ -129,6 +150,14 @@ class _SchermataPartyState extends State<SchermataParty> {
         GiocatoreParty(_nomi[i].text.trim().isEmpty ? 'Giocatore ${i + 1}' : _nomi[i].text.trim().substring(0, math.min(14, _nomi[i].text.trim().length)),
             _ritratti[i]),
     ];
+    // a squadre i giocatori si alternano (Sole, Luna, Sole...): così anche i turni si alternano
+    if (_imp.squadre && squadrePossibili(_imp.giocatori.length)) {
+      for (var i = 0; i < _imp.giocatori.length; i++) {
+        _imp.giocatori[i].squadra = i % 2;
+      }
+    } else {
+      _imp.squadre = false;
+    }
     final round = [for (final r in _tuttiRound) if (_imp.round.contains(r.$1)) r.$1];
     if (_imp.giocatori.length < 3) round.remove('impostore');
     if (round.isEmpty) round.add('classic');
@@ -242,6 +271,17 @@ class _SchermataPartyState extends State<SchermataParty> {
                     ChoiceChip(label:Text(nome),selected:_imp.difficolta==valore,
                       onSelected:(_)=>setState(()=>_imp.difficolta=valore)),
                 ]),
+                const Divider(color:kBordoTasto),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _imp.squadre && squadrePossibili(_nomi.length),
+                  title: const Text('A squadre: Sole contro Luna', style: TextStyle(color: kTesto)),
+                  subtitle: Text(squadrePossibili(_nomi.length)
+                      ? 'Giocatori 1, 3, 5 con il Sole · 2, 4, 6 con la Luna. Vince la squadra con più punti.'
+                      : 'Serve un numero pari di giocatori: 4 o 6.',
+                      style: const TextStyle(color: kSmorto, fontSize: 12)),
+                  onChanged: squadrePossibili(_nomi.length) ? (v) => setState(() => _imp.squadre = v) : null,
+                ),
               ]),
               Material(
                 color: const Color(0xFF1B1738),
@@ -771,6 +811,7 @@ class _RoundClassicState extends State<_RoundClassic> {
     }
     final risolto = a?.esatta == true;
     if (risolto) {
+      _chi.trovate++;
       punti += widget.finale ? 300 : 100;
       esito = '${_chi.nome} ha trovato «${_e.parola}»! +${widget.finale ? 300 : 100}';
       Effetti.suono('trovata');
@@ -1309,6 +1350,16 @@ class _Classifica extends StatelessWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text('Classifica', style: serif(26)),
             const SizedBox(height: 10),
+            if (imp.squadre) ...[
+              Row(children: [
+                for (final s in [0, 1])
+                  Expanded(child: Column(children: [
+                    Text(nomiSquadre[s], style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700)),
+                    Text('${puntiSquadra(imp, s)}', style: serif(24, color: kOro)),
+                  ])),
+              ]),
+              const Divider(color: kBordoTasto),
+            ],
             for (var i = 0; i < ord.length; i++)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
@@ -1316,7 +1367,8 @@ class _Classifica extends StatelessWidget {
                   SizedBox(width: 30, child: Text('${i + 1}°', style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700))),
                   AvatarCornice(cornice: 'nessuna', ritratto: ord[i].ritratto, dimensione: 34),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(ord[i].nome, style: const TextStyle(color: kTesto, fontSize: 16))),
+                  Expanded(child: Text(imp.squadre ? '${ord[i].nome} ${nomiSquadre[ord[i].squadra].characters.first}' : ord[i].nome,
+                      style: const TextStyle(color: kTesto, fontSize: 16))),
                   Text('${ord[i].punti}', style: serif(18, color: kOro)),
                 ]),
               ),
@@ -1339,13 +1391,23 @@ class _Podio extends StatelessWidget {
     final migliore = [...imp.giocatori]..sort((a, b) => b.migliorePct.compareTo(a.migliorePct));
     final telepate = [...imp.giocatori]..sort((a, b) => b.telepatia.compareTo(a.telepatia));
     final bombarolo = [...imp.giocatori]..sort((a, b) => b.bombe.compareTo(a.bombe));
+    final String vincitore;
+    if (imp.squadre) {
+      final a = puntiSquadra(imp, 0), b = puntiSquadra(imp, 1);
+      vincitore = a == b ? 'Pareggio tra Sole e Luna!' : 'Vince la squadra ${nomiSquadre[a > b ? 0 : 1]}!';
+    } else {
+      vincitore = 'Vince ${ord.first.nome}!';
+    }
     Effetti.suono('trovata');
     return Scaffold(
       body: Cosmo(scena: 'lanterne', 
         child: SafeArea(
           child: ListView(padding: const EdgeInsets.all(18), children: [
             Text('🏆', textAlign: TextAlign.center, style: const TextStyle(fontSize: 60)),
-            Text('Vince ${ord.first.nome}!', textAlign: TextAlign.center, style: serif(30)),
+            Text(vincitore, textAlign: TextAlign.center, style: serif(30)),
+            if (imp.squadre)
+              Text('${nomiSquadre[0]} ${puntiSquadra(imp, 0)} · ${puntiSquadra(imp, 1)} ${nomiSquadre[1]}',
+                  textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontSize: 16)),
             const SizedBox(height: 14),
             Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
               for (final (pos, h) in [(1, 90.0), (0, 130.0), (2, 70.0)])
@@ -1381,6 +1443,8 @@ class _Podio extends StatelessWidget {
                 for (var i = 0; i < ord.length; i++) Text('${i + 1}° ${ord[i].nome} · ${ord[i].punti} punti', style: const TextStyle(color: kSmorto, height: 1.5)),
               ]),
             ),
+            const SizedBox(height: 14),
+            PagellaParty(imp: imp),
             const SizedBox(height: 16),
             PulsanteOro('Fine serata (+30 monete)', onTap: () async {
               await gioco.progressi.guadagna('party-fine', 30);
@@ -1391,4 +1455,65 @@ class _Podio extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// Una riga della pagella: chi, quanto vale in media, e il suo titolo della serata.
+class VocePagella {
+  final GiocatoreParty g;
+  final String titolo, motivo;
+  const VocePagella(this.g, this.titolo, this.motivo);
+}
+
+/// Assegna a ciascuno un titolo diverso, partendo dal suo punto più forte.
+List<VocePagella> pagella(List<GiocatoreParty> giocatori) {
+  final liberi = [...giocatori];
+  final out = <VocePagella>[];
+  void dai(String titolo, String Function(GiocatoreParty) motivo, double Function(GiocatoreParty) valore, {double minimo = 0.0001}) {
+    if (liberi.isEmpty) return;
+    final c = [...liberi]..sort((a, b) => valore(b).compareTo(valore(a)));
+    if (valore(c.first) < minimo) return;
+    liberi.remove(c.first);
+    out.add(VocePagella(c.first, titolo, motivo(c.first)));
+  }
+  dai('Il Poeta', (g) => 'la parola più vicina: «${g.migliore}» (${formattaPct(g.migliorePct)})', (g) => g.migliorePct);
+  dai('Il Detective', (g) => '${g.trovate} parole trovate', (g) => g.trovate.toDouble());
+  dai('Il Costante', (g) => 'media del ${formattaPct(g.media)} in ${g.risposte} risposte', (g) => g.media);
+  dai('La Mente Telepatica', (g) => '${g.telepatia} punti in Telepatia', (g) => g.telepatia.toDouble());
+  dai('Il Chiacchierone', (g) => '${g.risposte} parole provate', (g) => g.risposte.toDouble());
+  dai('La Calamita per bombe', (g) => '${g.bombe} bombe esplose in mano', (g) => g.bombe.toDouble());
+  for (final g in liberi) {
+    out.add(VocePagella(g, 'Lo Spirito Libero', g.risposte == 0 ? 'ha giocato di stile' : 'media del ${formattaPct(g.media)}'));
+  }
+  // nell'ordine in cui sono seduti al tavolo
+  out.sort((a, b) => giocatori.indexOf(a.g).compareTo(giocatori.indexOf(b.g)));
+  return out;
+}
+
+/// La pagella di fine serata: un titolo e due numeri per ogni giocatore.
+class PagellaParty extends StatelessWidget {
+  final ImpostazioniParty imp;
+  const PagellaParty({super.key, required this.imp});
+  @override
+  Widget build(BuildContext context) => Pannello(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('📜 Pagella della serata', style: serif(20, color: kOroChiaro)),
+          const SizedBox(height: 8),
+          for (final v in pagella(imp.giocatori))
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Row(children: [
+                AvatarCornice(cornice: 'nessuna', ritratto: v.g.ritratto, dimensione: 36),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('${v.g.nome} · ${v.titolo}', style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700)),
+                    Text(v.motivo, style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+                  ]),
+                ),
+                Text(v.g.risposte == 0 ? '–' : formattaPct(v.g.media), style: serif(16, color: kOro)),
+              ]),
+            ),
+        ]),
+      );
 }
