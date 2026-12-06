@@ -45,6 +45,9 @@ def main():
     righe.append("")
     for p, v in d.items():
         righe += [f"## {p}", ""]
+        if v.get("portata"):
+            et = {"internazionale": "🌍 Internazionale", "it": "Solo italiano", "da_rivedere": "Da rivedere"}.get(v["portata"], v["portata"])
+            righe += [f"Etichetta: **{et}**. {v.get('motivoPortata', '')}", ""]
         if v.get("scartata") and v.get("motivo"):
             righe += [f"**Scartata.** {v['motivo']}", ""]
         if v.get("madre_prima_bozza"):
@@ -56,7 +59,14 @@ def main():
                 continue
             stato = "scartata" if x.get("scartata") else f"approvata dai controlli, difficoltà {LIV.get(x.get('difficolta'), '?')}"
             righe += [f"### {nome}: {stato}", ""]
-            righe += [f"{i}. {s}" for i, s in enumerate(x.get("indizi") or (x["giri"][-1]["indizi"] if x["giri"] else []), 1)] + [""]
+            tipi = x.get("tipi") or []
+            sp = x.get("spiegazioni") or []
+            for i, s in enumerate(x.get("indizi") or (x["giri"][-1]["indizi"] if x["giri"] else []), 1):
+                t = f" _({tipi[i - 1]})_" if i <= len(tipi) and tipi[i - 1] != "fatto" else ""
+                righe.append(f"{i}. {s}{t}")
+                if i <= len(sp):
+                    righe.append(f"   - Perché: {sp[i - 1]}")
+            righe.append("")
             if x.get("scartata"):
                 righe += [f"Motivo: {x.get('motivo')}", ""]
             for g in x["giri"]:
