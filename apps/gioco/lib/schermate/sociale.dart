@@ -130,7 +130,7 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> {
                             style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700)),
                       ]),
                       if ((d['club'] ?? '').toString().isNotEmpty)
-                        Center(child: Text('🛡 Club «${d['club']}»', style: const TextStyle(color: kCiano))),
+                        Center(child: Text(tr('🛡 Club «{club}»', {'club': d['club']}), style: const TextStyle(color: kCiano))),
                       const SizedBox(height: 14),
                       Pannello(
                         child: Column(children: [

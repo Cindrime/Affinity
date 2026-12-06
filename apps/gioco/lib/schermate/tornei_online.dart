@@ -31,17 +31,17 @@ class _QuoteTorneo extends StatelessWidget {
       if (dati['rivaliAmmessi']==true) Text(tr('Possono partecipare rivali simulati. Pagano la quota e concorrono agli stessi premi.')),
       if (quota > 0) ...[
         if (dati['incassato'] != null) ...[
-          Text("Quote già versate · ${dati['incassato']} monete"),
-          Text("Trattenuta del ${dati['commissionePercentuale']}% · ${dati['commissioneAttuale']} monete"),
+          Text(tr("Quote già versate · {incassato} monete", {'incassato': dati['incassato']})),
+          Text(tr("Trattenuta del {commissionePercentuale}% · {commissioneAttuale} monete", {'commissionePercentuale': dati['commissionePercentuale'], 'commissioneAttuale': dati['commissioneAttuale']})),
         ],
         if (dati['montepremiAttuale'] != null || dati['montepremi'] != null)
-          Text("Montepremi maturato · ${dati['montepremiAttuale'] ?? dati['montepremi']} monete", style: const TextStyle(color: kOroChiaro)),
-        if (premi.isNotEmpty) Text('Ripartizione attuale · ${[for (final (i, premio) in premi.indexed) "${i+1}° $premio"].join(" · ")}'),
+          Text(tr("Montepremi maturato · {montepremiAttuale} monete", {'montepremiAttuale': dati['montepremiAttuale'] ?? dati['montepremi']}), style: const TextStyle(color: kOroChiaro)),
+        if (premi.isNotEmpty) Text(tr('Ripartizione attuale · {indexed}', {'indexed': [for (final (i, premio) in premi.indexed) "${i+1}° $premio"].join(" · ")})),
         if (dati['montepremiMassimo'] != null && (dati['posti'] == null || dati['posti'] != dati['capienza']))
-          Text("A posti esauriti · ${dati['montepremiMassimo']} monete", style: const TextStyle(color: kSmorto)),
+          Text(tr("A posti esauriti · {montepremiMassimo} monete", {'montepremiMassimo': dati['montepremiMassimo']}), style: const TextStyle(color: kSmorto)),
       ],
       if (data.isNotEmpty) Text(tr('Chiusura iscrizioni · {data}', {'data': data})),
-      if (dati['minimo'] != null) Text("Parte appena è pieno o, alla scadenza, con almeno ${dati['minimo']} iscritti."),
+      if (dati['minimo'] != null) Text(tr("Parte appena è pieno o, alla scadenza, con almeno {minimo} iscritti.", {'minimo': dati['minimo']})),
       if (quota > 0 || (dati['costoCreazione'] as num? ?? 0) > 0)
         Text(tr('Se il torneo viene annullato per iscritti insufficienti, il server rimborsa le quote e il costo di creazione.')),
     ]);
@@ -194,7 +194,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     final mondiale = f['mondiale'] == true;
     final si = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
       scrollable: true, title: Text(mondiale ? tr('Torneo mondiale') : tr('Finale del circuito')),
-      content: Text(mondiale ? "${_dataFinale(f['inizio'] ?? f['iscrizioniFino'])}\n\nTabellone da 4 a 8 giocatori. Quarti al meglio di 5. Semifinali al meglio di 7 con 90 secondi di pausa dopo il quarto enigma. Finale al meglio di 10 con tre minuti di pausa dopo il quinto. Sul 5–5 contano indizi, tentativi e tempo totali, poi l’ordine di iscrizione. Anche i rivali simulati devono avere il ticket. Il ticket torna disponibile se esci prima dell’inizio o il torneo viene annullato." : '${_dataFinale(f['inizio'] ?? f['iscrizioniFino'])}\n\n'
+      content: Text(mondiale ? tr("{inizio}\n\nTabellone da 4 a 8 giocatori. Quarti al meglio di 5. Semifinali al meglio di 7 con 90 secondi di pausa dopo il quarto enigma. Finale al meglio di 10 con tre minuti di pausa dopo il quinto. Sul 5–5 contano indizi, tentativi e tempo totali, poi l’ordine di iscrizione. Anche i rivali simulati devono avere il ticket. Il ticket torna disponibile se esci prima dell’inizio o il torneo viene annullato.", {'inizio': _dataFinale(f['inizio'] ?? f['iscrizioniFino'])}) : '${_dataFinale(f['inizio'] ?? f['iscrizioniFino'])}\n\n'
         'Torneo a punteggio da 4 a 32 giocatori. A parità di punti contano soluzioni, tempo e ordine di iscrizione. '
         'Il podio richiede almeno una soluzione. Il primo vince il ticket mondiale e 30 giorni senza video. Il secondo ne vince 7, il terzo 3. '
         'I rivali simulati accedono con quattro ticket e concorrono agli stessi premi. I quattro ticket vengono restituiti se la finale viene annullata o se esci prima dell’inizio.'),
@@ -220,7 +220,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
       const Divider(),
       Text(tr('Qualificazioni settimanali'), style: serif(19)),
       if (scelto != null)
-        Text('Il tuo torneo · ${_dataFinale(scelto['iscrizioniFino'])}'),
+        Text(tr('Il tuo torneo · {scelto}', {'scelto': _dataFinale(scelto['iscrizioniFino'])})),
       if (scelto == null && fasce.isEmpty)
         Text(tr('Le prossime fasce saranno disponibili lunedì.')),
       if (scelto != null)
@@ -237,7 +237,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
       title: Text(scelto != null ? tr('Cambia fascia') : quota == 0 ? tr('Ingresso gratuito conquistato') : tr('Ingresso · {quota} monete', {'quota': quota})),
       children: [for (final f in fasce)
         SimpleDialogOption(onPressed: () => Navigator.pop(c, f), child: Text(
-          '${_dataFinale(f['inizio'])} · ${(f['tabelloni'] as List).fold<int>(0, (n,t) => n + (t['posti'] as int))} iscritti',
+          tr('{f} · {t} iscritti', {'f': _dataFinale(f['inizio']), 't': (f['tabelloni'] as List).fold<int>(0, (n,t) => n + (t['posti'] as int))}),
         )),
       ],
     ));
@@ -273,12 +273,12 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (mondiali > 0) Text(tr('Ticket mondiali conquistati · {mondiali}', {'mondiali': mondiali}), style: const TextStyle(color: kOroChiaro)),
       if (m != null && (m['disponibile'] == true || m['iscritto'] == true)) ...[
-        Text("Mondiale · ${_dataFinale(m['inizio'])}", style: serif(18)),
+        Text(tr("Mondiale · {m}", {'m': _dataFinale(m['inizio'])}), style: serif(18)),
         TextButton(onPressed: _occupato ? null : m['iscritto'] == true ? () => _apri(Map<String,dynamic>.from(m))
           : m['aperta'] == false ? null : () => _entra({...Map<String,dynamic>.from(m), 'mondiale':true}),
           child: Text(m['iscritto'] == true ? tr('Apri il Mondiale') : tr('Ingresso al Mondiale'))),
       ],
-      if (f['qualificati'] != null) Text("Qualificati · ${f['qualificati']}. Le iscrizioni aprono al quarto giocatore con quattro ticket.", style: const TextStyle(color:kSmorto)),
+      if (f['qualificati'] != null) Text(tr("Qualificati · {qualificati}. Le iscrizioni aprono al quarto giocatore con quattro ticket.", {'qualificati': f['qualificati']}), style: const TextStyle(color:kSmorto)),
       if ((pronto || iscritto) && f['id'] != null) ...[
         Semantics(label: tr('Sigillo della finale'), child: TweenAnimationBuilder<double>(
           tween: Tween(begin: 0.0, end: 1.0), duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 720),
@@ -374,9 +374,9 @@ class _TorneiOnlineState extends State<TorneiOnline> {
           '${t['formato'] == 'eliminazione' ? 'Eliminazione' : 'Torneo a punteggio'} · @${t['creatore']}',
           style: serif(24, color: kOroChiaro)),
         if (t != null) ...[
-          Text((t['mondiale'] == true || t['finaleCircuito'] == true || t['qualificazione'] == true) && t['stato'] == 'iscrizioni' ? 'Inizio · ${_dataFinale(t['iscrizioniFino'])}' : quando(t), style: const TextStyle(color: kTesto)),
-          Text(t['qualificazione'] == true ? tr("In palio · Ticket e prossimo ingresso gratuito") : t['mondiale'] == true ? tr("Ingresso · 1 ticket mondiale") : t['finaleCircuito'] == true ? "${t['posti']}/${t['capienza']} posti · 4 ticket" : "${t['posti']}/${t['capienza']} posti · Quota ${t['quota']} monete"),
-          if (t['mondiale'] != true && t['finaleCircuito'] != true && t['qualificazione'] != true && (t['quota'] as num? ?? 0) > 0) Text("Montepremi ${t['montepremi']} monete", style: const TextStyle(color: kOroChiaro)),
+          Text((t['mondiale'] == true || t['finaleCircuito'] == true || t['qualificazione'] == true) && t['stato'] == 'iscrizioni' ? tr('Inizio · {t}', {'t': _dataFinale(t['iscrizioniFino'])}) : quando(t), style: const TextStyle(color: kTesto)),
+          Text(t['qualificazione'] == true ? tr("In palio · Ticket e prossimo ingresso gratuito") : t['mondiale'] == true ? tr("Ingresso · 1 ticket mondiale") : t['finaleCircuito'] == true ? tr("{posti}/{capienza} posti · 4 ticket", {'posti': t['posti'], 'capienza': t['capienza']}) : tr("{posti}/{capienza} posti · Quota {quota} monete", {'posti': t['posti'], 'capienza': t['capienza'], 'quota': t['quota']})),
+          if (t['mondiale'] != true && t['finaleCircuito'] != true && t['qualificazione'] != true && (t['quota'] as num? ?? 0) > 0) Text(tr("Montepremi {montepremi} monete", {'montepremi': t['montepremi']}), style: const TextStyle(color: kOroChiaro)),
           const SizedBox(height: 8),
           PulsanteOro(guarda ? (finale(t) ? tr('Guarda la finale') : tr('Guarda live')) :
               t['iscritto'] == true ? tr('Rientra') : tr('Iscriviti'),
@@ -429,7 +429,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
             return Text(tr('Ticket e accessi verranno mostrati solo dopo la conferma del server.'),
               style: TextStyle(color: kSmorto, fontSize: 11.5));
           }
-          return Text('Ticket settimanali: ${c['ticket_settimanali']}' ,
+          return Text(tr('Ticket settimanali: {ticket_settimanali}', {'ticket_settimanali': c['ticket_settimanali']}) ,
             style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700));
         }),
         const SizedBox(height: 4),
@@ -541,16 +541,16 @@ class _TorneiOnlineState extends State<TorneiOnline> {
         if (torneiVisibili.isEmpty) Padding(padding: EdgeInsets.all(8), child: Text(tr('Nessun torneo da mostrare in questo elenco.'), style: TextStyle(color: kSmorto))),
         for (final t in torneiVisibili)
           Pannello(margin: const EdgeInsets.only(top: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t['qualificazione'] == true ? tr('Qualificazione settimanale') : t['mondiale'] == true ? tr('Torneo mondiale') : t['finaleCircuito'] == true ? tr('Finale del circuito') : '${t['visibilita'] == 'party' ? 'Party' : 'Torneo'} ${t['formato'] == 'eliminazione' ? 'a eliminazione' : 'a punteggio'} di @${t['creatore'] ?? ''}',
+            Text(t['qualificazione'] == true ? tr('Qualificazione settimanale') : t['mondiale'] == true ? tr('Torneo mondiale') : t['finaleCircuito'] == true ? tr('Finale del circuito') : tr('{testo} {testo2} di @{creatore}', {'testo': t['visibilita'] == 'party' ? tr('Party') : tr('Torneo'), 'testo2': t['formato'] == 'eliminazione' ? tr('a eliminazione') : tr('a punteggio'), 'creatore': t['creatore'] ?? ''}),
                 style: serif(18)),
-            Text('${t['posti'] ?? 0}/${t['capienza'] ?? 0} giocatori · ${_stati[t['stato']] ?? t['stato']}', style: const TextStyle(color: kSmorto)),
+            Text(tr('{posti}/{capienza} giocatori · {stato}', {'posti': t['posti'] ?? 0, 'capienza': t['capienza'] ?? 0, 'stato': _stati[t['stato']] ?? t['stato']}), style: const TextStyle(color: kSmorto)),
             if (t['qualificazione'] == true) Text(tr('In palio · Ticket e prossimo ingresso gratuito'))
             else if (t['mondiale'] == true) Text(tr('Ingresso · Ticket mondiale'))
             else if (t['finaleCircuito'] == true) Text(tr('Ingresso · 4 ticket'))
             else if (t['visibilita'] != 'party')
-              Text('Quota ${t['quota'] ?? 0} · Montepremi ${t['montepremi'] ?? 0} (fino a ${t['montepremiMassimo'] ?? 0})',
+              Text(tr('Quota {quota} · Montepremi {montepremi} (fino a {montepremiMassimo})', {'quota': t['quota'] ?? 0, 'montepremi': t['montepremi'] ?? 0, 'montepremiMassimo': t['montepremiMassimo'] ?? 0}),
                   style: const TextStyle(color: kOroChiaro)),
-            if (t['codice'] != null) Text('Codice per gli amici: ${t['codice']}', style: const TextStyle(color: kCiano, fontWeight: FontWeight.w800)),
+            if (t['codice'] != null) Text(tr('Codice per gli amici: {codice}', {'codice': t['codice']}), style: const TextStyle(color: kCiano, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             Row(children: [
               Expanded(
@@ -719,10 +719,10 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
   Widget _sala(Map serie) {
     final sala = serie['sala'] as Map;
     return Pannello(child: Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      Text("Sfida contro @${sala['avversario']}",style:serif(20)),
-      Text("Al meglio di ${serie['limite']} · ${serie['vinteA']}–${serie['vinteB']}"),
+      Text(tr("Sfida contro @{avversario}", {'avversario': sala['avversario']}),style:serif(20)),
+      Text(tr("Al meglio di {limite} · {vinteA}–{vinteB}", {'limite': serie['limite'], 'vinteA': serie['vinteA'], 'vinteB': serie['vinteB']})),
       if ((sala['pausaDopo'] as num) > 0)
-        Text("Pausa dopo l’enigma ${sala['pausaDopo']}"),
+        Text(tr("Pausa dopo l’enigma {pausaDopo}", {'pausaDopo': sala['pausaDopo']})),
       Text(sala['rivalePronto'] == true ? tr('Avversario presente') : tr('In attesa della conferma dell’avversario')),
       if (sala['pronto'] != true) TextButton(onPressed:_occupato || _inSospeso != null ? null : () => _mossa('pronto'),child:Text(tr('Ci sono')))
       else Text(tr('Presenza confermata'),style:TextStyle(color:kCiano)),
@@ -734,7 +734,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
     final a = serie['totaliA'] as Map, b = serie['totaliB'] as Map;
     final criterio = serie['motivo'];
     return Pannello(child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      Text("5–5 · Vince @${serie['vincitore']}",style:serif(22,color:kOroChiaro)),
+      Text(tr("5–5 · Vince @{vincitore}", {'vincitore': serie['vincitore']}),style:serif(22,color:kOroChiaro)),
       for (final (chiave, titolo, motivo) in [
         ('indizi',tr('Indizi'),tr('meno indizi totali')),('tentativi',tr('Tentativi'),tr('meno tentativi totali')),
         ('millisecondi',tr('Tempo'),tr('meno tempo totale')),
@@ -763,7 +763,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children:[
         if (concluse.isEmpty) Text(tr('Le tue parole appariranno alla fine della manche.')),
         for (final m in concluse) ...[
-          Text("Turno ${m['turno']} · Enigma ${m['manche']}", style:serif(18)),
+          Text(tr("Turno {turno} · Enigma {manche}", {'turno': m['turno'], 'manche': m['manche']}), style:serif(18)),
           _storico(m),
         ],
       ]),
@@ -777,10 +777,10 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
     final valutati = voci.where((t) => t['affinita'] is num);
     final record = valutati.isEmpty ? null : valutati.reduce((a,b) => a['affinita'] >= b['affinita'] ? a : b);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (record != null) Text("Record · ${record['parola']} · ${esito(record)} · ${temperaturaAffinita((record['affinita'] as num).toDouble()).$1}",
+      if (record != null) Text(tr("Record · {parola} · {record} · {toDouble}", {'parola': record['parola'], 'record': esito(record), 'toDouble': temperaturaAffinita((record['affinita'] as num).toDouble()).$1}),
           style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.bold)),
-      if (voci.isNotEmpty) Text("Ultimo · ${voci.last['parola']} · ${esito(voci.last)}"),
-      ExpansionTile(tilePadding: EdgeInsets.zero, title: Text("I tuoi tentativi · ${mano['tentativi']}"), children: [
+      if (voci.isNotEmpty) Text(tr("Ultimo · {parola} · {last}", {'parola': voci.last['parola'], 'last': esito(voci.last)})),
+      ExpansionTile(tilePadding: EdgeInsets.zero, title: Text(tr("I tuoi tentativi · {tentativi}", {'tentativi': mano['tentativi']})), children: [
         for (final t in voci.reversed) ListTile(dense: true, title: Text("${t['ordine']}. ${t['parola']}"), trailing: Text(esito(t))),
         if (voci.length < (mano['tentativi'] as num? ?? 0)) Text(tr('Alcune parole di questa partita precedente non sono disponibili.')),
       ]),
@@ -790,11 +790,11 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
   Widget _gioco(Map<String, dynamic> e, int? indice) {
     final indizi = [for (final x in e['indizi'] as List? ?? const []) x.toString()];
     final pausa = (e['pausaSecondi'] as num?)?.toInt() ?? 0;
-    if (pausa > 0) return Pannello(child: Text("Pausa ufficiale · ${pausa ~/ 60}:${(pausa % 60).toString().padLeft(2,'0')}", style: serif(21, color:kOroChiaro)));
+    if (pausa > 0) return Pannello(child: Text(tr("Pausa ufficiale · {pausa}:{padLeft}", {'pausa': pausa ~/ 60, 'padLeft': (pausa % 60).toString().padLeft(2,'0')}), style: serif(21, color:kOroChiaro)));
     final daAprire = e['stato'] == 'da_aprire' || (indizi.isEmpty && e['finito'] != true);
     return Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(indice != null ? tr('Enigma {indice}', {'indice': indice + 1}) : tr('La tua sfida'), style: serif(20)),
-      if (e['secondiRimasti'] != null) Text('Tempo rimasto: ${e['secondiRimasti']} s', style: const TextStyle(color: kArancio)),
+      if (e['secondiRimasti'] != null) Text(tr('Tempo rimasto: {secondiRimasti} s', {'secondiRimasti': e['secondiRimasti']}), style: const TextStyle(color: kArancio)),
       const SizedBox(height: 8),
       if (daAprire)
         PulsanteOro(tr('Apri l\'enigma (parte il cronometro)'), onTap: _occupato ? null : () => _mossa('apri', indice: indice))
@@ -845,10 +845,10 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
               else if (t['finaleCircuito'] == true) Text(tr('Podio · Ticket mondiale e giorni senza video'), style: TextStyle(color: kOroChiaro))
               else if (t['qualificazione'] == true) Text(tr('In palio · Ticket e prossimo ingresso gratuito'))
               else if (t['stato'] == 'iscrizioni') _QuoteTorneo(t)
-              else if (t['visibilita'] != 'party') Text('Montepremi: ${t['montepremi']} monete', style: const TextStyle(color: kOroChiaro)),
+              else if (t['visibilita'] != 'party') Text(tr('Montepremi: {montepremi} monete', {'montepremi': t['montepremi']}), style: const TextStyle(color: kOroChiaro)),
               const SizedBox(height: 10),
               if (t['stato'] == 'iscrizioni' && (t['mondiale'] == true || t['finaleCircuito'] == true || t['qualificazione'] == true))
-                Text("Inizio del torneo · ${_dataFinale(t['iscrizioniFino'])}"),
+                Text(tr("Inizio del torneo · {t}", {'t': _dataFinale(t['iscrizioniFino'])})),
               for (final serie in _mieSerie(t))
                 if (serie['vincitore'] == null && attuale != null) _sala(serie)
                 else if (t['mondiale'] == true && serie['limite'] == 10 && serie['vinteA'] == 5 && serie['vinteB'] == 5 && serie['totaliA'] is Map) _verdetto(serie),
@@ -870,10 +870,10 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
                 Text(tr('Hai finito per ora: aspetta gli altri giocatori o il prossimo turno.'), style: TextStyle(color: kTesto)),
               if (t['mio'] is Map) ...[
                 const SizedBox(height: 10),
-                Text('I tuoi punti: ${(t['mio'] as Map)['punti']} · risolti ${(t['mio'] as Map)['risolti']}', style: const TextStyle(color: kOroChiaro)),
+                Text(tr('I tuoi punti: {punti} · risolti {risolti}', {'punti': (t['mio'] as Map)['punti'], 'risolti': (t['mio'] as Map)['risolti']}), style: const TextStyle(color: kOroChiaro)),
                 for (final e in (t['mio'] as Map)['enigmi'] as List? ?? const [])
                   if ((e as Map)['soluzione'] != null) ...[
-                    Text('Enigma ${(e['indice'] as num) + 1}: ${e['soluzione']} · ${e['punti']} punti', style: const TextStyle(color: kSmorto)),
+                    Text(tr('Enigma {e}: {soluzione} · {punti} punti', {'e': (e['indice'] as num) + 1, 'soluzione': e['soluzione'], 'punti': e['punti']}), style: const TextStyle(color: kSmorto)),
                     if ((e['tentativi'] as num? ?? 0) > 0) _storico(e),
                   ],
               ],
@@ -881,7 +881,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
                 const SizedBox(height: 10),
                 Text(tr('Tabellone'), style: serif(18)),
                 if ((t['rivali'] as List? ?? const []).isNotEmpty)
-                  Text("Rivali simulati · ${(t['rivali'] as List).join(', ')}", style: const TextStyle(color: kSmorto)),
+                  Text(tr("Rivali simulati · {t}", {'t': (t['rivali'] as List).join(', ')}), style: const TextStyle(color: kSmorto)),
                 if (_mieSerie(t).isNotEmpty) TextButton.icon(onPressed:_apriStoricoSerie,
                   icon:const Icon(Icons.history),label:Text(tr('Le tue manche concluse'))),
                 for (final (i, turno) in ((t['tabellone'] as Map)['sfide'] as List? ?? const []).indexed) ...[
@@ -904,7 +904,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
                       style: const TextStyle(color: kTesto)),
               ],
               if (t['annullato'] is Map)
-                Text("Annullato: ${(t['annullato'] as Map)['motivo']}. ${(t['mondiale'] == true || t['finaleCircuito'] == true) ? 'Ticket restituiti' : 'Monete restituite'}.", style: const TextStyle(color: kArancio)),
+                Text(tr("Annullato: {motivo}. {testo}.", {'motivo': (t['annullato'] as Map)['motivo'], 'testo': (t['mondiale'] == true || t['finaleCircuito'] == true) ? tr('Ticket restituiti') : tr('Monete restituite')}), style: const TextStyle(color: kArancio)),
               const SizedBox(height: 14),
               if (_regole.isNotEmpty) ExpansionTile(
                 title: Text(tr('Regole'), style: TextStyle(color: kOroChiaro)),
@@ -1013,17 +1013,17 @@ class _CieloDuello extends StatelessWidget {
     final nome = delta > 0 ? primo['nick'] : secondo['nick'];
     String numero(num n) => n.toStringAsFixed(2).replaceAll('.', ',');
     return Pannello(margin: const EdgeInsets.only(bottom: 10), child: Column(children: [
-      Text(duello['chiusa'] == true ? (duello['vincitore'] == null ? tr("Enigma in parità") : "Vince ${duello['vincitore']}") :
+      Text(duello['chiusa'] == true ? (duello['vincitore'] == null ? tr("Enigma in parità") : tr("Vince {vincitore}", {'vincitore': duello['vincitore']})) :
         delta == 0 ? tr('Affinità in parità') : tr('{nome} avanti di {delta} punti di affinità', {'nome': nome, 'delta': numero(delta.abs())}), style: serif(17)),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         for (final g in giocatori) Expanded(child: Column(children: [
           Text(g['nick'].toString(), textAlign: TextAlign.center),
           FiguraAtlante(identita: "${duello['enigma']}:${g['nick']}", altezza: 64,
             accese: [for (var i = 0; i < ((g['tentativi'] as int) + 1).clamp(8, 201); i++) i < (g['tentativi'] as int)]),
-          Text("${numero(g['migliore'])}% · ${g['tentativi']} tent.", style: const TextStyle(color: kCiano)),
+          Text(tr("{g}% · {tentativi} tent.", {'g': numero(g['migliore']), 'tentativi': g['tentativi']}), style: const TextStyle(color: kCiano)),
         ])),
       ]),
-      if (duello['sorpasso'] != null) Text("Ultimo sorpasso · ${duello['sorpasso']}", style: const TextStyle(color: kOroChiaro)),
+      if (duello['sorpasso'] != null) Text(tr("Ultimo sorpasso · {sorpasso}", {'sorpasso': duello['sorpasso']}), style: const TextStyle(color: kOroChiaro)),
       if (duello['chiusa'] == true) ExpansionTile(title: Text(tr('Parole del duello')), children: [
         for (final g in giocatori) ListTile(title: Text(g['nick'].toString()),
           subtitle: Text((g['parole'] as List? ?? const []).join(' · '))),

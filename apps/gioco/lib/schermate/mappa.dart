@@ -207,7 +207,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
     String quando(String? iso) {
       final d = iso == null ? null : DateTime.tryParse(iso)?.toLocal();
       if (d == null) return '';
-      return ' il ${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+      return tr(' il {padLeft}/{padLeft2}/{year}', {'padLeft': d.day.toString().padLeft(2, '0'), 'padLeft2': d.month.toString().padLeft(2, '0'), 'year': d.year});
     }
 
     Widget chip(String t, {bool oro = false}) => Container(

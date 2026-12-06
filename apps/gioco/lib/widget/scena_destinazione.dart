@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../tema.dart';
 import 'vfx_cosmici.dart' show ApparizioneCosmica;
+import '../servizi/lingua.dart';
 
 /// Illustrazione e contenuto hanno spazi distinti, per mantenere leggibili i comandi.
 class ScenaDestinazione extends StatelessWidget {
@@ -56,7 +57,7 @@ class CartaDestinazione extends StatelessWidget {
   final VoidCallback? onTap;
   final bool principale;
   final Widget? sigillo;
-  CartaDestinazione({
+  const CartaDestinazione({
     super.key, required this.titolo, required this.descrizione, required this.arte,
     required this.icona, required this.onTap, this.azione = 'Apri',
     this.accento = kOro, this.principale = false, this.sigillo,
@@ -76,10 +77,10 @@ class CartaDestinazione extends StatelessWidget {
       Text(descrizione, style: const TextStyle(color: kSmorto, height: 1.4, fontSize: 13)),
       const SizedBox(height: 15),
       if (principale)
-        PulsanteOro(azione, onTap: onTap, dimensione: 15)
+        PulsanteOro(tr(azione), onTap: onTap, dimensione: 15)
       else
         Align(alignment: Alignment.centerRight, child: TextButton.icon(
-          onPressed: onTap, label: Text(azione),
+          onPressed: onTap, label: Text(tr(azione)),
           icon: const Icon(Icons.arrow_forward_rounded, size: 18),
           style: TextButton.styleFrom(foregroundColor: accento))),
     ]);

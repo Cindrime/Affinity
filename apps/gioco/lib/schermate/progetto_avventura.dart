@@ -211,7 +211,7 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
       ];
       if (ignote.isNotEmpty)
         throw FormatException(
-            'Soluzioni fuori dal dizionario di gioco: ${ignote.join(', ')}. Sostituiscile prima di importare.');
+            tr('Soluzioni fuori dal dizionario di gioco: {ignote}. Sostituiscile prima di importare.', {'ignote': ignote.join(', ')}));
       final (r, e) = await widget.gioco.account
           .gestione('avventura-importa', {'progetto': p});
       if (!mounted) return;
@@ -489,7 +489,7 @@ class _RevisioneState extends State<RevisioneAvventura> {
               if (p != null) ...[
                 Text(p['titolo'].toString(), style: serif(23)),
                 Text(
-                    '${enigmi.where((e) => _dati!['stati'][e['id']] == 'ok').length}/${enigmi.length} enigmi approvati · ${p['stato']}'),
+                    tr('{e}/{enigmi} enigmi approvati · {stato}', {'e': enigmi.where((e) => _dati!['stati'][e['id']] == 'ok').length, 'enigmi': enigmi.length, 'stato': p['stato']})),
                 Text(
                     tr('Prova gli indizi senza leggere la soluzione. Correggi le risposte alternative e controlla la continuità del racconto. La pubblicazione resta un’azione separata.')),
                 const SizedBox(height: 12),
@@ -514,9 +514,9 @@ class _RevisioneState extends State<RevisioneAvventura> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                             Text(
-                                'Tappa ${i + 1} · ${_dati!['avventura']['tappe'][i]['titolo']}',
+                                tr('Tappa {i} · {titolo}', {'i': i + 1, 'titolo': _dati!['avventura']['tappe'][i]['titolo']}),
                                 style: serif(21)),
-                            Text('Stato: ${_dati!['stati'][enigmi[i]['id']]}'),
+                            Text(tr('Stato: {i}', {'i': _dati!['stati'][enigmi[i]['id']]})),
                             TextButton(
                                 onPressed: _occupato
                                     ? null

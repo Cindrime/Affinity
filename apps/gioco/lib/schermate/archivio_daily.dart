@@ -60,7 +60,7 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
     if (!mounted) return;
     setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(serie > 0
-        ? 'Daily del ${_data(giorno)} recuperato. Serie: $serie ${serie == 1 ? 'giorno' : 'giorni'}.'
+        ? tr('Daily del {giorno} recuperato. Serie: {serie} {testo}.', {'giorno': _data(giorno), 'serie': serie, 'testo': serie == 1 ? 'giorno' : 'giorni'})
         : tr('Daily del {giorno} giocato.', {'giorno': _data(giorno)}))));
   }
 
@@ -79,7 +79,7 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 10, 18, 6),
           child: Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Serie attuale: ${pr.serieDaily} ${pr.serieDaily == 1 ? 'giorno' : 'giorni'}', style: serif(17, color: kOroChiaro)),
+            Text(tr('Serie attuale: {serieDaily} {testo}', {'serieDaily': pr.serieDaily, 'testo': pr.serieDaily == 1 ? 'giorno' : 'giorni'}), style: serif(17, color: kOroChiaro)),
             const SizedBox(height: 4),
             Text(
               giorni == null

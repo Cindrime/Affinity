@@ -33,7 +33,7 @@ class _SchermataPostaState extends State<SchermataPosta> {
     if (!mounted) return;
     setState(() {});
     if (monete == 0) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('+$monete monete${oggetto != null ? ' · $oggetto' : ''}')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('+{monete} monete{testo}', {'monete': monete, 'testo': oggetto != null ? ' · $oggetto' : ''}))));
   }
 
   Future<void> _elimina(Lettera lettera) async {

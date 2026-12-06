@@ -961,7 +961,7 @@ class _RoundBombaState extends State<_RoundBomba> {
     chi.bombe++;
     setState(() {
       _esplosa = true;
-      _esito = '💥 BOOM! La bomba è esplosa in mano a ${chi.nome}${chi.scudo ? ' (lo scudo lo salva)' : ' · −50'}';
+      _esito = tr('💥 BOOM! La bomba è esplosa in mano a {nome}{testo}', {'nome': chi.nome, 'testo': chi.scudo ? tr(' (lo scudo lo salva)') : ' · −50'});
     });
   }
 
@@ -987,7 +987,7 @@ class _RoundBombaState extends State<_RoundBomba> {
       return _Annuncio(
           sopra: 'BOMBA ${_bombe + 1} DI 3',
           titolo: '💥',
-          testo: '${_esito ?? ''}\nLa parola era «${widget.enigma.parola}».',
+          testo: tr('{esito}\nLa parola era «{parola}».', {'esito': _esito ?? '', 'parola': widget.enigma.parola}),
           pulsante: _bombe >= 2 ? tr('Classifica') : tr('Nuova bomba'),
           onTap: _avanti);
     }

@@ -69,7 +69,7 @@ class _SchermataFiloState extends State<SchermataFilo> {
         }
       }
     }
-    final tema = 'Il filo era «${f.tema}»: ${parole.join(', ')} sono tutte parole di questo tema.';
+    final tema = tr('Il filo era «{tema}»: {parole} sono tutte parole di questo tema.', {'tema': f.tema, 'parole': parole.join(', ')});
     if (a == null || meglio <= 0) return tema;
     return tr('{tema} Le più legate tra loro sono «{a}» e «{b}», con {meglio} di affinità.', {'tema': tema, 'a': a, 'b': b, 'meglio': formattaPct(meglio)});
   }

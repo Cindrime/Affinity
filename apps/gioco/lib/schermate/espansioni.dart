@@ -155,8 +155,8 @@ class _EspansioniNegozioState extends State<EspansioniNegozio> {
           if (pacchetto['racconto'] is Map) ...[
             const SizedBox(height: 10),
             Text(pacchetto['racconto']['prologo'].toString()),
-            for (final c in pacchetto['racconto']['capitoli'] as List) Text('✦ ${c['titolo']} · ${c['tappe']} tappe'),
-            Text('Ricordo finale: ${pacchetto['racconto']['premio']}'),
+            for (final c in pacchetto['racconto']['capitoli'] as List) Text(tr('✦ {titolo} · {tappe} tappe', {'titolo': c['titolo'], 'tappe': c['tappe']})),
+            Text(tr('Ricordo finale: {premio}', {'premio': pacchetto['racconto']['premio']})),
           ],
           const SizedBox(height: 6),
           Text(tr('{costo} monete · Gli enigmi resteranno nella tua collezione.', {'costo': costo}), style: const TextStyle(color: kOroChiaro)),

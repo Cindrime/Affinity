@@ -68,7 +68,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
     final ultima = fatte.last;
     var dopo = (ultima['dopo'] ?? '').toString().trim();
     if (dopo.length > 420) dopo = '${dopo.substring(0, 420).trimRight()}…';
-    return 'Eri arrivato a «${ultima['titolo']}» (tappa ${fatte.length} di ${_tappe.length}).\n\n$dopo';
+    return tr('Eri arrivato a «{titolo}» (tappa {fatte} di {tappe}).\n\n{dopo}', {'titolo': ultima['titolo'], 'fatte': fatte.length, 'tappe': _tappe.length, 'dopo': dopo});
   }
 
   void _applica(Map p) {

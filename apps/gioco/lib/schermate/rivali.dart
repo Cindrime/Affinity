@@ -110,12 +110,12 @@ class _RivaliClassicaState extends State<RivaliClassica> {
                         title: Text('@${p['nick']}',
                             style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700)),
                         subtitle: Text(
-                            "${p['punti']} pt · ${p['partite']} sfide · ${p['vinte']} vinte\n${widget.admin ? "Contro giocatori: ${p['umani']['vinte']} vinte su ${p['umani']['partite']}" : p['nome']}",
+                            tr("{punti} pt · {partite} sfide · {vinte} vinte\n{testo}", {'punti': p['punti'], 'partite': p['partite'], 'vinte': p['vinte'], 'testo': widget.admin ? tr("Contro giocatori: {vinte} vinte su {partite}", {'vinte': p['umani']['vinte'], 'partite': p['umani']['partite']}) : p['nome']}),
                             style: const TextStyle(color: kSmorto)),
                         onTap: () => mostraProfiloRivale(context, widget.gioco, p),
                         trailing: widget.admin
                             ? IconButton(
-                                tooltip: 'Calibra ${p['nome']}',
+                                tooltip: tr('Calibra {nome}', {'nome': p['nome']}),
                                 icon: const Icon(Icons.tune_rounded, color: kCiano),
                                 onPressed: () => modifica(p))
                             : null)),
@@ -129,7 +129,7 @@ class _RivaliClassicaState extends State<RivaliClassica> {
                     contentPadding: EdgeInsets.zero,
                     title: Text("${m['a']} · ${m['b']}", style: const TextStyle(color: kTesto)),
                     subtitle: Text(
-                        "${m['vincitore'] == null ? 'Pareggio' : "Vince ${m['vincitore']}"} · Tentativi ${m['tentativiA']}–${m['tentativiB']}",
+                        tr("{testo} · Tentativi {tentativiA}–{tentativiB}", {'testo': m['vincitore'] == null ? tr('Pareggio') : tr("Vince {vincitore}", {'vincitore': m['vincitore']}), 'tentativiA': m['tentativiA'], 'tentativiB': m['tentativiB']}),
                         style: const TextStyle(color: kSmorto))),
             ]));
   }
@@ -161,7 +161,7 @@ class _TaraturaState extends State<_Taratura> {
     final riattiva = widget.profilo['attivo'] == false;
     if (!riattiva) {
       final si = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
-        title: Text('Rimuovere @${widget.profilo['nick']}?'),
+        title: Text(tr('Rimuovere @{nick}?', {'nick': widget.profilo['nick']})),
         content: Text(tr('Il bot terminerà le partite già avviate. Potrai riattivarlo con i suoi punti e premi.')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c,false), child: Text(tr('Annulla'))),
@@ -205,7 +205,7 @@ class _TaraturaState extends State<_Taratura> {
   Widget build(BuildContext context) => AlertDialog(
           scrollable: true,
           backgroundColor: const Color(0xFF201B38),
-          title: Text(nuovo ? tr('Nuovo bot') : 'Calibra ${widget.profilo['nome']}', style: serif(21)),
+          title: Text(nuovo ? tr('Nuovo bot') : tr('Calibra {nome}', {'nome': widget.profilo['nome']}), style: serif(21)),
           content: SizedBox(
               width: 350,
               child: Column(

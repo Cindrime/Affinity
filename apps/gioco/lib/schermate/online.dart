@@ -133,7 +133,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                                       child: Row(children: [
                                         Text('Tu: ${mia['pos']}°', style: serif(20)),
                                         const Spacer(),
-                                        Text('${_valore(mia['valore'] as num)} · su ${_d!['totale']}',
+                                        Text(tr('{mia} · su {totale}', {'mia': _valore(mia['valore'] as num), 'totale': _d!['totale']}),
                                             style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
                                       ]),
                                     ),
@@ -275,7 +275,7 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
                                     style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                                 if ((d['mio'] as Map)['punti'] != null && fatti.isNotEmpty) ...[
                                   const SizedBox(height: 8),
-                                  Text('I tuoi punti: ${(d['mio'] as Map)['punti']}${(d['posizione'] as num? ?? 0) > 0 ? ' · ${d['posizione']}° posto' : ''}',
+                                  Text(tr('I tuoi punti: {punti}{testo}', {'punti': (d['mio'] as Map)['punti'], 'testo': (d['posizione'] as num? ?? 0) > 0 ? tr(' · {posizione}° posto', {'posizione': d['posizione']}) : ''}),
                                       style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700, fontSize: 15)),
                                 ],
                               ]),
@@ -314,7 +314,7 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
                                         child: Text('@${lista[k]['nick']}${lista[k]['simulato']==true ? ' · Rivale' : ''}',
                                             style: TextStyle(
                                                 color: lista[k]['io'] == true ? kOro : kTesto, fontWeight: FontWeight.w600))),
-                                    Text('${lista[k]['punti']} pt · ${lista[k]['fatti']}/5', style: const TextStyle(color: kSmorto)),
+                                    Text(tr('{punti} pt · {fatti}/5', {'punti': lista[k]['punti'], 'fatti': lista[k]['fatti']}), style: const TextStyle(color: kSmorto)),
                                   ]),
                                 ),
                             ],

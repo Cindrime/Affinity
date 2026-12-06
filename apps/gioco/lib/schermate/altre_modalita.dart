@@ -50,7 +50,7 @@ class _SchermataAltreModalitaState extends State<SchermataAltreModalita> {
         ])),
         Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 28), children: [
           CartaDestinazione(titolo: tr('Daily'), principale: true,
-            descrizione: iniziale ? Gioco.avvisoPercorsoSolo : completata ? tr('La parola di oggi è completata. Un nuovo enigma ti aspetta domani.') : 'Una parola al giorno, lo stesso enigma per tutta la community.${g.temaDaily == null ? '' : '\nQuesta settimana: ${g.temaDaily}.'}',
+            descrizione: iniziale ? Gioco.avvisoPercorsoSolo : completata ? tr('La parola di oggi è completata. Un nuovo enigma ti aspetta domani.') : tr('Una parola al giorno, lo stesso enigma per tutta la community.{testo}', {'testo': g.temaDaily == null ? '' : tr('\nQuesta settimana: {temaDaily}.', {'temaDaily': g.temaDaily})}),
             arte: kImgArte('orizzonte'), icona: Icons.wb_twilight_rounded,
             azione: iniziale ? tr('Dopo il Solo') : completata ? tr('Completata') : tr('Gioca il Daily'),
             onTap: iniziale || completata ? null : _daily),

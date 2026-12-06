@@ -99,7 +99,7 @@ class _TorneoSeraleState extends State<TorneoSerale> {
               textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
           if (fatti.isNotEmpty) ...[
             const SizedBox(height: 6),
-            Text('I tuoi punti: ${(d!['mio'] as Map)['punti']}${(d['posizione'] as num? ?? 0) > 0 ? ' · ${d['posizione']}° posto' : ''}',
+            Text(tr('I tuoi punti: {punti}{testo}', {'punti': (d!['mio'] as Map)['punti'], 'testo': (d['posizione'] as num? ?? 0) > 0 ? tr(' · {posizione}° posto', {'posizione': d['posizione']}) : ''}),
                 style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
           ],
           SwitchListTile(
@@ -141,7 +141,7 @@ class _TorneoSeraleState extends State<TorneoSerale> {
               SizedBox(width: 36, child: Text('${k + 1}°', style: const TextStyle(color: kOroChiaro))),
               Expanded(child: Text('@${lista[k]['nick']}',
                   style: TextStyle(color: lista[k]['io'] == true ? kOro : kTesto, fontWeight: FontWeight.w600))),
-              Text('${lista[k]['punti']} pt · ${lista[k]['fatti']}/5', style: const TextStyle(color: kSmorto)),
+              Text(tr('{punti} pt · {fatti}/5', {'punti': lista[k]['punti'], 'fatti': lista[k]['fatti']}), style: const TextStyle(color: kSmorto)),
             ]),
           ),
       ],

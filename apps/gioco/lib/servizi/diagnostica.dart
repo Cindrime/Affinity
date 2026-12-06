@@ -8,6 +8,7 @@ import '../tema.dart';
 import '../versione.dart';
 import 'dati.dart';
 import 'lingua.dart';
+import 'lingua.dart';
 
 /// Diagnostica dell’app: errori inviati da soli, statistiche d'uso, versione nuova, «Segnala un problema».
 class Diagnostica {
@@ -124,7 +125,7 @@ Future<void> segnalaProblema(BuildContext context, Gioco g, {String? dove}) asyn
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
-        Text('Versione ${versione?.completa ?? 'sconosciuta'} · ${Diagnostica._sistema}', style: const TextStyle(color: kSmorto, fontSize: 11.5)),
+        Text(tr('Versione {completa} · {sistema}', {'completa': versione?.completa ?? 'sconosciuta', 'sistema': Diagnostica._sistema}), style: const TextStyle(color: kSmorto, fontSize: 11.5)),
       ]),
       actions: [
         TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),

@@ -35,17 +35,17 @@ class _FinaleDemo extends StatelessWidget {
           if (capitoli.isNotEmpty)
             Padding(
                 padding: const EdgeInsets.only(top: 12),
-                child: Text('Prosegui in «${capitoli.first['titolo']}»',
+                child: Text(tr('Prosegui in «{titolo}»', {'titolo': capitoli.first['titolo']}),
                     style: serif(20))),
           if (capitoli.length > 1)
-            Text('Poi scoprirai «${capitoli[1]['titolo']}».',
+            Text(tr('Poi scoprirai «{titolo}».', {'titolo': capitoli[1]['titolo']}),
                 style: const TextStyle(color: kSmorto)),
           const SizedBox(height: 14),
           FilledButton(
               style: FilledButton.styleFrom(textStyle: const TextStyle(fontFamily: 'AffinitySans', fontSize: 15, fontWeight: FontWeight.w800)),
               onPressed: () => Navigator.pop(context, true),
               child: Text(
-                  'Sblocca le altre $altre tappe · ${p['prezzoMonete']} monete',
+                  tr('Sblocca le altre {altre} tappe · {prezzoMonete} monete', {'altre': altre, 'prezzoMonete': p['prezzoMonete']}),
                   textAlign: TextAlign.center)),
           TextButton(
               onPressed: () => Navigator.pop(context, false),
@@ -100,15 +100,15 @@ extension _PaginaStorie on _EspansioniNegozioState {
       vetrina = _CopertinaStoria(
           titolo: caso['caso']['titolo'].toString(),
           arte: 'cittadella',
-          riga: 'Detective · Capitolo ${(caso['capitolo'] as int) + 1}',
-          azione: "Riprendi dal capitolo ${(caso['capitolo'] as int) + 1}",
+          riga: tr('Detective · Capitolo {caso}', {'caso': (caso['capitolo'] as int) + 1}),
+          azione: tr("Riprendi dal capitolo {caso}", {'caso': (caso['capitolo'] as int) + 1}),
           onTap: detective);
     } else if (scegliMondo) {
       vetrina = _CopertinaStoria(
           titolo: mondo['tema'].toString(),
           arte: 'avventura',
-          riga: 'Avventura · Livello ${(mondo['livello'] as int) + 1}',
-          azione: "Continua dalla tappa ${(mondo['livello'] as int) + 1}",
+          riga: tr('Avventura · Livello {mondo}', {'mondo': (mondo['livello'] as int) + 1}),
+          azione: tr("Continua dalla tappa {mondo}", {'mondo': (mondo['livello'] as int) + 1}),
           onTap: () => avventura(riprendi: true));
     } else if (corrente != null) {
       final t = lette[corrente['id']]!;

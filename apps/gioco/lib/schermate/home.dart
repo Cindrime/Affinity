@@ -234,8 +234,8 @@ class _SchermataHomeState extends State<SchermataHome> {
           testo: [
             tr('🎮 {sett} partite in {giorni} giorni', {'sett': sett.length, 'giorni': giorni}),
             tr('🏆 {vinte} parole trovate ({length}%)', {'vinte': vinte.length, 'length': (100 * vinte.length / sett.length).round()}),
-            if (vinte.isNotEmpty) '💡 ${indizi.toStringAsFixed(1).replaceAll('.', ',')} indizi in media',
-            if (veloce != null) '⚡ La più veloce: «${veloce['p']}» in ${veloce['s']} s',
+            if (vinte.isNotEmpty) tr('💡 {replaceAll} indizi in media', {'replaceAll': indizi.toStringAsFixed(1).replaceAll('.', ',')}),
+            if (veloce != null) tr('⚡ La più veloce: «{p}» in {s} s', {'p': veloce['p'], 's': veloce['s']}),
             tr('Surrexi: «{frase}»', {'frase': frase}),
           ].join('\n'),
         ));
@@ -409,7 +409,7 @@ class _SchermataHomeState extends State<SchermataHome> {
       w = _Avviso(
           icona: g.evento!['tipo'] == 'punti' ? '✨' : '🪙',
           titolo: g.evento!['titolo'].toString(),
-          testo: 'Fino a ${_finoA(g.evento!['fino'].toString())}: ogni partita vale il doppio di ${g.evento!['tipo'] == 'punti' ? 'punti' : 'monete'}!');
+          testo: tr('Fino a {evento}: ogni partita vale il doppio di {testo}!', {'evento': _finoA(g.evento!['fino'].toString()), 'testo': g.evento!['tipo'] == 'punti' ? 'punti' : 'monete'}));
     } else if (Gioco.festa() != null && g.enigmiFesta().isNotEmpty) {
       final f = Gioco.festa()!;
       w = GestureDetector(
@@ -641,10 +641,10 @@ class _SchermataHomeState extends State<SchermataHome> {
                   if (_versioneNuova != null) ...[
                     _Avviso(
                       icona: '⬆️',
-                      titolo: 'Versione ${_versioneNuova!['nome']} disponibile',
+                      titolo: tr('Versione {nome} disponibile', {'nome': _versioneNuova!['nome']}),
                       testo: (_versioneNuova!['note'] ?? '').toString().isEmpty
                           ? tr('Installa la nuova versione per avere le ultime correzioni.')
-                          : 'Novità: ${_versioneNuova!['note']}',
+                          : tr('Novità: {note}', {'note': _versioneNuova!['note']}),
                     ),
                     const SizedBox(height: 12),
                   ],
@@ -1206,7 +1206,7 @@ String _finoA(String iso) {
   final d = DateTime.tryParse(iso)?.toLocal();
   if (d == null) return 'presto';
   const giorni = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'];
-  return '${giorni[d.weekday - 1]} alle ${d.hour}:${d.minute.toString().padLeft(2, '0')}';
+  return tr('{weekday} alle {hour}:{padLeft}', {'weekday': giorni[d.weekday - 1], 'hour': d.hour, 'padLeft': d.minute.toString().padLeft(2, '0')});
 }
 
 /// Riquadro in evidenza in Home (eventi a tempo, speciali delle feste).

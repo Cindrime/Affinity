@@ -90,10 +90,10 @@ class CostellazionePersonale extends StatelessWidget {
           if (e.definizione.isNotEmpty) Text(e.definizione),
           if (partita != null) ...[
             const SizedBox(height: 10),
-            Text('${partita['t']} tentativi · ${partita['i']} indizi'),
-            if (partita['s'] is num) Text('Durata: ${partita['s']} s'),
+            Text(tr('{t} tentativi · {i} indizi', {'t': partita['t'], 'i': partita['i']})),
+            if (partita['s'] is num) Text(tr('Durata: {s} s', {'s': partita['s']})),
             if (partita['q'] is String)
-              Text('Trovata il ${partita['q'].toString().split('T').first}'),
+              Text(tr('Trovata il {first}', {'first': partita['q'].toString().split('T').first})),
           ] else
             Text(tr('La parola è nella tua costellazione. Il dettaglio della partita non è più nello storico.'),
               style: TextStyle(color: kSmorto)),

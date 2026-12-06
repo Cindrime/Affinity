@@ -94,7 +94,7 @@ class _FineLampo extends StatelessWidget {
         title: Text(record ? tr('Nuovo record!') : tr('Sessione finita'), style: serif(22), textAlign: TextAlign.center),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text('$punti punti', style: serif(34, color: kOroChiaro)),
-          Text('$trovate trovate su $giocate${incompleta ? ' (sessione interrotta)' : ''}', style: const TextStyle(color: kSmorto)),
+          Text(tr('{trovate} trovate su {giocate}{testo}', {'trovate': trovate, 'giocate': giocate, 'testo': incompleta ? tr(' (sessione interrotta)') : ''}), style: const TextStyle(color: kSmorto)),
           const SizedBox(height: 6),
           Text(tr('Il tuo record: {migliore}', {'migliore': migliore}), style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
           if (gioco.account.registrato) ...[
@@ -289,7 +289,7 @@ class _SchermataContrarioState extends State<SchermataContrario> {
                             Text(
                                 _giri[i].$2.isEmpty
                                     ? tr('Surrexi non ha idee…')
-                                    : 'Surrexi pensa: ${_giri[i].$2.take(i + 1 >= 3 ? 3 : 1).join(', ')}',
+                                    : tr('Surrexi pensa: {testo}', {'testo': _giri[i].$2.take(i + 1 >= 3 ? 3 : 1).join(', ')}),
                                 style: const TextStyle(color: kCiano, fontSize: 14, fontStyle: FontStyle.italic)),
                           ]),
                         ),
@@ -813,7 +813,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                         const SizedBox(height: 6),
                         const CircularProgressIndicator(color: kOro),
                         const SizedBox(height: 14),
-                        Text('Ho invitato @${_d!['invitato']}', style: serif(20)),
+                        Text(tr('Ho invitato @{invitato}', {'invitato': _d!['invitato']}), style: serif(20)),
                         const SizedBox(height: 4),
                         Text(tr('Aspetto che accetti: il duello parte appena entra.'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
                         const SizedBox(height: 8),
@@ -1068,7 +1068,7 @@ class _BarraDuelloState extends State<_BarraDuello> {
           child: PistaDuello(mio: ((_d?['io'] as Map?)?['best'] as num?)?.toDouble() ?? 0,
           vinteIo: ((_d?['serie'] as Map?)?['io'] as num?)?.toInt(),
           vinteRivale: ((_d?['serie'] as Map?)?['rivale'] as num?)?.toInt(),
-          altro: (a?['best'] as num?)?.toDouble(), rivale: a == null ? tr('In attesa…') : a['simulato'] == true ? '@${a['nick']} · Circuito' : '@${a['nick']}')),
+          altro: (a?['best'] as num?)?.toDouble(), rivale: a == null ? tr('In attesa…') : a['simulato'] == true ? tr('@{nick} · Circuito', {'nick': a['nick']}) : '@${a['nick']}')),
         if (vincitore.isNotEmpty || a?['arreso'] == true)
           Text(vincitore == '-' ? tr('Nessun vincitore') : vincitore.isNotEmpty ? tr('Vince @{vincitore}', {'vincitore': vincitore}) : tr('Il rivale si è arreso'),
             style: const TextStyle(color: kOroChiaro)),
@@ -1187,7 +1187,7 @@ class _SchermataCreaEnigmaState extends State<SchermataCreaEnigma> {
                         maxLines: 2,
                         minLines: 1,
                         style: const TextStyle(color: kTesto),
-                        decoration: _stile('Indizio ${i + 1}${i == 0 ? ' · il più difficile' : i == 4 ? ' · il più facile' : ''}'),
+                        decoration: _stile(tr('Indizio {i}{testo}', {'i': i + 1, 'testo': i == 0 ? tr(' · il più difficile') : i == 4 ? tr(' · il più facile') : ''})),
                       ),
                     ),
                   _invio ? const Center(child: CircularProgressIndicator(color: kOro)) : PulsanteOro(tr('Manda all\'admin'), onTap: _manda),
@@ -1276,7 +1276,7 @@ class _SchermataMieProposteState extends State<SchermataMieProposte> {
                                 Text((_stati[p['stato']] ?? (p['stato'].toString(), kSmorto)).$1,
                                     style: TextStyle(color: (_stati[p['stato']] ?? ('', kSmorto)).$2, fontWeight: FontWeight.w800)),
                                 if ((p['motivo'] ?? '').toString().isNotEmpty)
-                                  Text('Motivo: ${p['motivo']}', style: const TextStyle(color: kTesto, height: 1.35)),
+                                  Text(tr('Motivo: {motivo}', {'motivo': p['motivo']}), style: const TextStyle(color: kTesto, height: 1.35)),
                                 const SizedBox(height: 4),
                                 for (final (i, t) in (p['indizi'] as List? ?? const []).indexed)
                                   Text('${i + 1}. $t', style: const TextStyle(color: kSmorto, fontSize: 12.5)),

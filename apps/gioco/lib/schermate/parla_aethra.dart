@@ -61,7 +61,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF211A45),
         title: Text(testoDellaGuida(o['nome'].toString()), style: serif(20)),
-        content: Text('Costo: ${o['monete']} monete.', style: const TextStyle(color: kTesto)),
+        content: Text(tr('Costo: {monete} monete.', {'monete': o['monete']}), style: const TextStyle(color: kTesto)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
           TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Conferma'), style: TextStyle(color: kOroChiaro))),
@@ -132,8 +132,8 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
             incluso
                 ? tr('Surrexi è inclusa in Allusive Plus. {s}. La quota si rinnova a mezzanotte, ora italiana.', {'s': _quotaPlus(s)})
                 : pass
-                ? 'Hai il pass di questa stagione. Messaggi: ${s['crediti']}${s['senzaLimitiFino'] != null ? ' · senza limiti fino al ${s['senzaLimitiFino'].toString().substring(0, 10)}' : ''}.'
-                : 'Per parlare con Surrexi serve il pass Surrexi di questa stagione (stagione ${s['stagione']}, fino al ${s['fineStagione'].toString().substring(0, 10)}).',
+                ? tr('Hai il pass di questa stagione. Messaggi: {crediti}{testo}.', {'crediti': s['crediti'], 'testo': s['senzaLimitiFino'] != null ? tr(' · senza limiti fino al {substring}', {'substring': s['senzaLimitiFino'].toString().substring(0, 10)}) : ''})
+                : tr('Per parlare con Surrexi serve il pass Surrexi di questa stagione (stagione {stagione}, fino al {substring}).', {'stagione': s['stagione'], 'substring': s['fineStagione'].toString().substring(0, 10)}),
             style: const TextStyle(color: kTesto, height: 1.4)),
         if (!incluso && s['scritture'] == false)
           Padding(

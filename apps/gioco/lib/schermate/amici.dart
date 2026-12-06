@@ -151,7 +151,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
         'punti': f.trovate * 20 + (f.indovinato ? (6 - (f.ipotesiDopo ?? 5)) * 10 : 0),
         'secondi': DateTime.now().difference(inizio).inSeconds,
         'risolta': f.trovate == f.enigmi.length,
-        'percorso': '${f.trovate}/${f.enigmi.length} trovate${f.indovinato ? ', tema indovinato dopo ${f.ipotesiDopo}' : ''}',
+        'percorso': tr('{trovate}/{enigmi} trovate{testo}', {'trovate': f.trovate, 'enigmi': f.enigmi.length, 'testo': f.indovinato ? tr(', tema indovinato dopo {ipotesiDopo}', {'ipotesiDopo': f.ipotesiDopo}) : ''}),
       };
     } else {
       final e = g.catalogo.perId(sf['enigma'].toString());
@@ -350,7 +350,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
                     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataProfiloPubblico(gioco: widget.gioco, nick: a['nick'].toString()))),
                     child: Text('@${a['nick']} ›', style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w700)),
                   ),
-                  Text('Livello ${a['livello']} · livello onesto ${a['elo']}', style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+                  Text(tr('Livello {livello} · livello onesto {elo}', {'livello': a['livello'], 'elo': a['elo']}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                 ]),
               ),
               SizedBox(width: 96, child: PulsanteOro(tr('Sfida'), altezza: 38, dimensione: 14, onTap: () => _sfida(a['nick'].toString()))),
@@ -373,9 +373,9 @@ class _SchermataAmiciState extends State<SchermataAmici> {
         : e['fatto'] == true
             ? tr('ha già giocato')
             : filo
-                ? '${e['percorso']} · ${e['punti']} punti'
+                ? tr('{percorso} · {punti} punti', {'percorso': e['percorso'], 'punti': e['punti']})
                 : e['risolta'] == true
-                    ? '${e['indizi']} indizi, ${e['tentativi']} tentativi'
+                    ? tr('{indizi} indizi, {tentativi} tentativi', {'indizi': e['indizi'], 'tentativi': e['tentativi']})
                     : tr('non trovata');
     return RefreshIndicator(
       color: kOro,
@@ -400,7 +400,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
                 Icon(s['tipo'] == 'filo' ? Icons.linear_scale : Icons.bolt, color: kOro, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
-                    child: Text('${s['tipo'] == 'filo' ? 'Filo condiviso' : 'Sfida'} con @${s['avversario']}',
+                    child: Text(tr('{testo} con @{avversario}', {'testo': s['tipo'] == 'filo' ? tr('Filo condiviso') : tr('Sfida'), 'avversario': s['avversario']}),
                         style: const TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w700))),
                 if (s['esito'] != null)
                   Text(
@@ -445,7 +445,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
           leading: Icon(x['premiato'] == true ? Icons.check_circle : Icons.hourglass_top,
               color: x['premiato'] == true ? const Color(0xFF7BE0A0) : kSmorto),
           title: Text('@${x['nick']}', style: const TextStyle(color: kTesto)),
-          subtitle: Text(x['premiato'] == true ? tr('Premio ricevuto') : '${x['partite']}/5 partite',
+          subtitle: Text(x['premiato'] == true ? tr('Premio ricevuto') : tr('{partite}/5 partite', {'partite': x['partite']}),
               style: const TextStyle(color: kSmorto, fontSize: 12.5)),
         ),
     ]);

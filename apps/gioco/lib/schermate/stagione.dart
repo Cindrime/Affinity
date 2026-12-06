@@ -69,7 +69,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
             const SizedBox(height: 14),
             Text(tr('Missioni della settimana'), style: serif(18)),
             const SizedBox(height: 4),
-            Text('Capitolo $sett${s != null && sett <= s.capitoli.length ? ' · ${s.capitoli[sett - 1].titolo}' : ''} · +${MissioniStagione.premio} punti stagione l\'una',
+            Text(tr('Capitolo {sett}{testo} · +{premio} punti stagione l\'una', {'sett': sett, 'testo': s != null && sett <= s.capitoli.length ? ' · ${s.capitoli[sett - 1].titolo}' : '', 'premio': MissioniStagione.premio}),
                 style: const TextStyle(color: kSmorto, fontSize: 12.5)),
             const SizedBox(height: 8),
             for (final m in MissioniStagione.di(g))
@@ -111,7 +111,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                         const SizedBox(width: 10),
                         Expanded(child: Text(
                             i == sett
-                                ? 'Capitolo ${i + 1}: si svela tra ${Stagioni.giorniAlCapitolo()} ${Stagioni.giorniAlCapitolo() == 1 ? 'giorno' : 'giorni'}'
+                                ? tr('Capitolo {i}: si svela tra {giorniAlCapitolo} {testo}', {'i': i + 1, 'giorniAlCapitolo': Stagioni.giorniAlCapitolo(), 'testo': Stagioni.giorniAlCapitolo() == 1 ? 'giorno' : 'giorni'})
                                 : tr('Capitolo {i}: settimana {i}', {'i': i + 1}),
                             style: const TextStyle(color: kSmorto))),
                       ]),
@@ -235,8 +235,8 @@ class SchermataArchivio extends StatelessWidget {
                           'bronzo' => const Color(0xFFD08A4E),
                           _ => const Color(0xFF3F3578),
                         }),
-                    title: Text('Stagione $n · ${s?.titolo ?? ''}', style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700)),
-                    subtitle: Text('Pass livello ${x['livello']}/20${med == null ? '' : ' · medaglia d\'$med'}',
+                    title: Text(tr('Stagione {n} · {titolo}', {'n': n, 'titolo': s?.titolo ?? ''}), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700)),
+                    subtitle: Text(tr('Pass livello {livello}/20{testo}', {'livello': x['livello'], 'testo': med == null ? '' : tr(' · medaglia d\'{med}', {'med': med})}),
                         style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                     childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
                     children: [

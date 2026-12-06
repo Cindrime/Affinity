@@ -97,8 +97,16 @@ def interpolazioni(t):
     valori = {}
 
     def nome(espr):
-        base = re.findall(r'[A-Za-z_]\w*', espr)
-        n = base[-1].lstrip('_') if base else 'v'
+        chiave = re.search(r"\[['\"](\w+)['\"]\]\s*(?:\?\?.*)?$", espr.strip())
+        if ' ? ' in espr or '?\n' in espr:
+            base_nome = 'testo'
+        elif chiave:
+            base_nome = chiave.group(1)
+        else:
+            base_nome = None
+        senza_frasi = re.sub(r"'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"", ' ', espr)
+        base = [w for w in re.findall(r'[A-Za-z_]\w*', senza_frasi) if w not in ('true', 'false', 'null', 'is', 'as', 'Map', 'List', 'String', 'num', 'int')]
+        n = base_nome or (base[-1].lstrip('_') if base else 'v')
         if n in ('length', 'toString', 'round', 'toInt', 'join', 'toStringAsFixed', 'abs'):
             n = base[-2].lstrip('_') if len(base) > 1 else 'v'
         n = n or 'v'
@@ -135,8 +143,13 @@ def interpolazioni(t):
 def avvolgi(src):
     lit = scansiona(src)
     sostituzioni = []
+    # zone da non toccare: tra «// no-tr: inizio» e «// no-tr: fine» (dati che il codice confronta;
+    # si traducono dove si mostrano)
+    zone = [(m.start(), src.find('// no-tr: fine', m.start())) for m in re.finditer(r'// no-tr: inizio', src)]
     for idx, (a, b, q, raw, t) in enumerate(lit):
         if raw or not sembra_testo(t):
+            continue
+        if any(z0 <= a <= (z1 if z1 >= 0 else len(src)) for z0, z1 in zone):
             continue
         riga_inizio = src.rfind('\n', 0, a) + 1
         riga_fine = src.find('\n', b)
@@ -157,9 +170,8 @@ def avvolgi(src):
         # pattern di uno switch: 'testo' => ...
         if dopo_tutto.startswith('=>') or re.match(r'\|\|?\s*[\'"]', dopo_tutto):
             continue
-        # interpolazioni con altre stringhe dentro: a mano
-        if re.search(r'\$\{[^}]*[\'"]', t):
-            continue
+        # interpolazioni con altre stringhe dentro: diventano un valore a parte
+        # (le frasi lì dentro si avvolgono al giro dopo)
         # valore predefinito di un parametro: {String x = 'testo'}
         if re.search(r'[\w>?]\s+\w+\s*=\s*$', prima) and _dentro_parametri(src, a):
             continue

@@ -10,14 +10,16 @@ import '../servizi/lingua.dart';
 
 /// Skin dell'orbe dell'affinità (si comprano nel negozio).
 class SkinOrbe {
-  final String id, nome;
+  final String id, _nome;
   final int prezzo;
-  const SkinOrbe(this.id, this.nome, this.prezzo);
+  const SkinOrbe(this.id, this._nome, this.prezzo);
+  String get nome => tr(_nome);
 
   /// Immagine intera (per il negozio) e trama rotonda (dentro l'orbe).
   String get immagine => id == 'classico' ? kImgSfondo : 'assets/grafica/skin/$id.webp';
   String get trama => id == 'classico' ? kImgSfondo : 'assets/grafica/skin/${id}_trama.webp';
 
+  // no-tr: inizio (nomi tradotti dove si mostrano)
   static const tutte = [
     SkinOrbe('classico', 'Orizzonte', 0),
     SkinOrbe('orbe_nebulosa', 'Nebulosa', 250),
@@ -27,23 +29,27 @@ class SkinOrbe {
     SkinOrbe('orbe_buco_nero', 'Buco nero', 550),
     SkinOrbe('orbe_sole', 'Sole d\'oro', 650),
   ];
+  // no-tr: fine
   static SkinOrbe per(String id) => tutte.firstWhere((s) => s.id == id, orElse: () => tutte.first);
 }
 
 /// Sfondi del gioco (dietro a tutte le schermate).
 class SfondoGioco {
-  final String id, nome;
+  final String id, _nome;
   final int prezzo;
-  const SfondoGioco(this.id, this.nome, this.prezzo);
+  const SfondoGioco(this.id, this._nome, this.prezzo);
+  String get nome => tr(_nome);
   String? get immagine => id == 'classico' ? null : 'assets/grafica/sfondi/$id.jpg';
   String get anteprima => immagine ?? kImgSfondo;
 
+  // no-tr: inizio (nomi tradotti dove si mostrano)
   static const tutti = [
     SfondoGioco('classico', 'Cosmo', 0),
     SfondoGioco('sfondo_orizzonte', 'Orizzonte', 300),
     SfondoGioco('sfondo_aurora', 'Aurora', 400),
     SfondoGioco('sfondo_nebulosa', 'Nebulosa', 500),
   ];
+  // no-tr: fine
   static SfondoGioco per(String id) => tutti.firstWhere((s) => s.id == id, orElse: () => tutti.first);
 }
 

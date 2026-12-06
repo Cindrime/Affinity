@@ -223,16 +223,16 @@ class _SchermataStanzeState extends State<SchermataStanze> {
           const SizedBox(height: 4),
           GestureDetector(
             onTap: () => Clipboard.setData(ClipboardData(text: '${s['codice']}')),
-            child: Text('Codice ${s['codice']}', style: serif(30, color: kOro, spacing: .3)),
+            child: Text(tr('Codice {codice}', {'codice': s['codice']}), style: serif(30, color: kOro, spacing: .3)),
           ),
           Text(
               round < 0
-                  ? 'Dai il codice agli altri. ${due ? 'Servono 4 giocatori.' : 'Da 3 a 10 giocatori.'}'
+                  ? tr('Dai il codice agli altri. {testo}', {'testo': due ? tr('Servono 4 giocatori.') : tr('Da 3 a 10 giocatori.')})
                   : s['finito'] == true
                       ? tr('Partita finita')
                       : (s['attesa'] as num) > 0
-                          ? 'Enigma ${round + 1} di ${s['totale']} tra ${s['attesa']} s…'
-                          : 'Enigma ${round + 1} di ${s['totale']} in corso · ${s['resta']} s',
+                          ? tr('Enigma {v} di {totale} tra {attesa} s…', {'v': round + 1, 'totale': s['totale'], 'attesa': s['attesa']})
+                          : tr('Enigma {v} di {totale} in corso · {resta} s', {'v': round + 1, 'totale': s['totale'], 'resta': s['resta']}),
               textAlign: TextAlign.center,
               style: const TextStyle(color: kSmorto)),
         ]),
@@ -243,8 +243,8 @@ class _SchermataStanzeState extends State<SchermataStanze> {
           padding: const EdgeInsets.only(bottom: 10),
           child: Text(
               due
-                  ? (s['vince'] == '-' ? tr('Pareggio!') : 'Vince la squadra ${s['vince']}!')
-                  : 'Vince @${s['vince']}!',
+                  ? (s['vince'] == '-' ? tr('Pareggio!') : tr('Vince la squadra {vince}!', {'vince': s['vince']}))
+                  : tr('Vince @{vince}!', {'vince': s['vince']}),
               textAlign: TextAlign.center,
               style: serif(26, color: kOro)),
         ),
@@ -254,7 +254,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
           child: Text(tr('Gli avversari hanno lasciato la partita: la vittoria va a chi è rimasto. Il premio è nella Posta.'),
               textAlign: TextAlign.center, style: TextStyle(color: kOroChiaro)),
         ),
-      if (due && round >= 0) Text('Squadra A ${squadra('A')}  ·  Squadra B ${squadra('B')}  (enigmi vinti)', textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
+      if (due && round >= 0) Text(tr('Squadra A {squadra}  ·  Squadra B {squadra2}  (enigmi vinti)', {'squadra': squadra('A'), 'squadra2': squadra('B')}), textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
       if (round < 0) _TavoloStellare(giocatori: presenti, posti: due ? 4 : 10),
       Text(round < 0 ? tr('Nella stanza') : tr('Classifica'), style: serif(18)),
       for (final x in round < 0 ? gioc : ord)
@@ -262,7 +262,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
       if (round < 0 && s['ioHost'] == true) ...[
         const SizedBox(height: 14),
         Text(mancanti == 0 ? tr('Il tavolo è pronto') :
-          'Mancano $mancanti ${mancanti == 1 ? 'giocatore' : 'giocatori'}. Se avvii ora, i bot completano il tavolo.',
+          tr('Mancano {mancanti} {testo}. Se avvii ora, i bot completano il tavolo.', {'mancanti': mancanti, 'testo': mancanti == 1 ? 'giocatore' : 'giocatori'}),
           textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
         const SizedBox(height: 7),
         PulsanteOro(tr('Avvia la partita'), onTap: () => _chiama('stanza-avvia')),
@@ -270,7 +270,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
       if (round < 0 && s['ioHost'] != true)
         Padding(
           padding: const EdgeInsets.only(top: 12),
-          child: Text('Aspetta che @${s['host']} avvii la partita.', textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
+          child: Text(tr('Aspetta che @{host} avvii la partita.', {'host': s['host']}), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
         ),
       if (!_inPartita && round >= 0 && s['finito'] != true && (s['attesa'] as num) == 0 && round == _roundGiocato)
         Padding(
@@ -280,7 +280,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
       for (final e in esiti.reversed) ...[
         const SizedBox(height: 12),
         Text(
-            'Enigma ${(e['round'] as num) + 1}${due ? ' · A ${e['A']} – B ${e['B']}${e['vince'] == '-' ? ' · pari' : ' · vince ${e['vince']}'}' : ''}',
+            tr('Enigma {e}{testo}', {'e': (e['round'] as num) + 1, 'testo': due ? ' · A ${e['A']} – B ${e['B']}${e['vince'] == '-' ? ' · pari' : ' · vince ${e['vince']}'}' : ''}),
             style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
         for (final r in e['righe'] as List)
           Text('@${(r as Map)['nick']}: ${r['valore'] >= 100 ? 'trovata' : '${r['valore']}%'}${due ? '' : ' · +${r['punti']}'}',

@@ -193,8 +193,8 @@ class _TicketMondialiState extends State<_TicketMondiali> {
         if (tickets.isEmpty) Pannello(child: Text(tr('Vinci la finale del circuito per conquistare il tuo primo ticket mondiale.'))),
         for (final t in tickets) Pannello(child: ExpansionTile(
           leading: const Icon(Icons.workspace_premium, color:kOroChiaro),
-          title: Text('Ticket mondiale · ${t['nome']}',style:serif(18)),
-          subtitle: Text('Finale del circuito · ${_data(t['data'])}\n${t['usatoPer'] == null ? 'Disponibile' : 'Usato per il Mondiale'}'),
+          title: Text(tr('Ticket mondiale · {nome}', {'nome': t['nome']}),style:serif(18)),
+          subtitle: Text(tr('Finale del circuito · {t}\n{testo}', {'t': _data(t['data']), 'testo': t['usatoPer'] == null ? tr('Disponibile') : tr('Usato per il Mondiale')})),
           children: [for (final g in (t['podio'] as List? ?? const []).whereType<Map>())
             ListTile(title:Text("${g['posizione']}° · ${g['nick']}"), trailing:Text("${g['punti'] ?? 0} punti"))])),
       ]);

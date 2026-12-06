@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:motore_gioco/motore_gioco.dart';
 import 'aehtra_gioco.dart';
 import 'dati.dart';
+import 'lingua.dart';
 
 /// Un indizio del giallo: vero se porta davvero al colpevole, falso se è una pista sbagliata.
 class IndizioGiallo {
@@ -256,7 +257,7 @@ class Creazioni {
       if (!_ok(titolo) || !_ok(intro)) continue;
       var finale = s(j['finale']);
       if (!_ok(finale) || _nomina(finale, colpevole.nome)) {
-        finale = 'Messi insieme: ${[for (final i in tutti.where((i) => i.vero)) i.testo.replaceAll(RegExp(r'[.!]+$'), '')].join('; ')}.';
+        finale = tr('Messi insieme: {r}.', {'r': [for (final i in tutti.where((i) => i.vero)) i.testo.replaceAll(RegExp(r'[.!]+$'), '')].join('; ')});
       }
       return Caso(titolo, intro, capitoli.take(5).toList(),
           sospettati: sospettati.take(5).toList(),

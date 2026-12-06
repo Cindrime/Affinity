@@ -77,7 +77,7 @@ class _SchermataLegaState extends State<SchermataLega> {
                   altezzaArte: 100,
                   child: Column(children: [
                     Text(tr('Divisione {divisione}', {'divisione': divisione}), style: serif(22, color: kOroChiaro), textAlign: TextAlign.center),
-                    Text(membri.isEmpty ? tr('Gioca una partita per entrare in una lega') : 'Lega ${d['lega']} · sei ${d['posizione']}° su ${membri.length}',
+                    Text(membri.isEmpty ? tr('Gioca una partita per entrare in una lega') : tr('Lega {lega} · sei {posizione}° su {membri}', {'lega': d['lega'], 'posizione': d['posizione'], 'membri': membri.length}),
                         style: serif(18), textAlign: TextAlign.center),
                     const SizedBox(height: 4),
                     Text(

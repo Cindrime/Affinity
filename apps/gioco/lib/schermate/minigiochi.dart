@@ -53,7 +53,7 @@ class _Fine extends StatelessWidget {
               const SizedBox(height: 8),
               Text('$punti punti', style: serif(34, color: kOro)),
               if (record) Text(tr('Nuovo record!'), style: TextStyle(color: kCiano, fontWeight: FontWeight.w800)),
-              Text('+${moneteMinigioco(gioco, punti)} monete${MinigiocoDelGiorno.e(gioco) ? ' · ×2 minigioco del giorno' : ''}', style: const TextStyle(color: kOroChiaro)),
+              Text(tr('+{punti} monete{testo}', {'punti': moneteMinigioco(gioco, punti), 'testo': MinigiocoDelGiorno.e(gioco) ? tr(' · ×2 minigioco del giorno') : ''}), style: const TextStyle(color: kOroChiaro)),
               const SizedBox(height: 10),
               Text(testo, textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
               const SizedBox(height: 16),
@@ -658,7 +658,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
                         ],
                       ),
                     ),
-                    if (_controllato) Text('Ordine giusto: ${_giusto.join(' › ')}', textAlign: TextAlign.center, style: const TextStyle(color: kCiano)),
+                    if (_controllato) Text(tr('Ordine giusto: {giusto}', {'giusto': _giusto.join(' › ')}), textAlign: TextAlign.center, style: const TextStyle(color: kCiano)),
                     Padding(
                       padding: const EdgeInsets.all(16),
                       child: PulsanteOro(_controllato ? tr('Avanti') : tr('Controlla'), onTap: _controllato ? _avanti : _controlla),

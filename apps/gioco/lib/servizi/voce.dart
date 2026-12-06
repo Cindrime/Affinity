@@ -4,6 +4,7 @@ import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import '../tema.dart';
 import 'lingua.dart';
+import 'lingua.dart';
 
 /// Dettatura: il riconoscimento vocale di iOS (sul telefono quando possibile) trasforma
 /// la voce in testo. Il gioco tiene solo la prima parola, in minuscolo.
@@ -144,7 +145,7 @@ class _AscoltoState extends State<_Ascolto> {
             if (_inviate.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text('Inviate: ${_inviate.take(6).join(' · ')}', style: const TextStyle(color: kSmorto, fontSize: 13)),
+                child: Text(tr('Inviate: {take}', {'take': _inviate.take(6).join(' · ')}), style: const TextStyle(color: kSmorto, fontSize: 13)),
               ),
             const SizedBox(height: 12),
             PulsanteOro(tr('Basta'), altezza: 44, dimensione: 15, onTap: _chiudi),

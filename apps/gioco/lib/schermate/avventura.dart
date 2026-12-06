@@ -206,7 +206,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
             !forziere && stelle >= stelleForziere ? () => _apriForziere(m) : null),
         const SizedBox(width: 8),
         riga(Icons.workspace_premium_rounded, stelleBoss > 0 ? const Color(0xFF8EE6B0) : const Color(0xFFFFA86A), tr('Boss'),
-            stelleBoss > 0 ? '${'★' * stelleBoss} · rigioca' : boss ? tr('2 minuti · +{premioBoss} monete', {'premioBoss': premioBoss}) : tr('Una stella in ogni livello'),
+            stelleBoss > 0 ? tr('{stelleBoss} · rigioca', {'stelleBoss': '★' * stelleBoss}) : boss ? tr('2 minuti · +{premioBoss} monete', {'premioBoss': premioBoss}) : tr('Una stella in ogni livello'),
             boss ? () => _giocaBoss(m) : null),
       ]),
     );
@@ -586,7 +586,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
         builder: (c) => AlertDialog(
           backgroundColor: const Color(0xFF1C1838),
           title: Text('$_punti punti', style: serif(24, color: kOro)),
-          content: Text('+${moneteMinigioco('svela', _punti)} monete${MinigiocoDelGiorno.e('svela') ? ' (×2 oggi)' : ''}', style: const TextStyle(color: kTesto)),
+          content: Text(tr('+{punti} monete{testo}', {'punti': moneteMinigioco('svela', _punti), 'testo': MinigiocoDelGiorno.e('svela') ? tr(' (×2 oggi)') : ''}), style: const TextStyle(color: kTesto)),
           actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Chiudi'), style: TextStyle(color: kOroChiaro)))],
         ),
       );

@@ -875,7 +875,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                       ),
                       if (migliore != null) _CaldoFreddo(motivo: _motivoRecord, migliore: migliore, apri: () => _mostraTentativi(evidenzia: migliore)),
                       if (widget.pistaAllenamento case final pista?)
-                        Text('☆ Da superare · ${pista.parola.isEmpty ? 'Prima prova' : pista.parola} · ${formattaPct(pista.percentuale)}',
+                        Text(tr('☆ Da superare · {testo} · {percentuale}', {'testo': pista.parola.isEmpty ? tr('Prima prova') : pista.parola, 'percentuale': formattaPct(pista.percentuale)}),
                           style: const TextStyle(color:kSmorto), maxLines:1, overflow:TextOverflow.ellipsis),
                       const SizedBox(height: 4),
                       if (!duello && indizi.isNotEmpty) _FasciaIndizi(indizi: indizi),
@@ -1441,7 +1441,7 @@ class _Variazione extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6),
         child: Text(
-          '+${delta.toStringAsFixed(2).replaceAll(".", ",")} punti',
+          tr('+{replaceAll} punti', {'replaceAll': delta.toStringAsFixed(2).replaceAll(".", ",")}),
           style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.bold, fontSize: 11),
         ),
       ),

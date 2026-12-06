@@ -6,6 +6,7 @@ import '../widget/orbi.dart';
 import '../widget/tastiera.dart';
 import '../servizi/lingua.dart';
 
+// no-tr: inizio (enigma del tutorial: ogni lingua avrà il suo, fase 3)
 const primoEnigma = Enigma(id: 'intro-spiaggia', parola: 'spiaggia', forme: [
   'spiaggia',
   'spiagge'
@@ -14,6 +15,7 @@ const primoEnigma = Enigma(id: 'intro-spiaggia', parola: 'spiaggia', forme: [
   'In estate mi copro di ombrelloni.',
   'Sono la distesa di sabbia sulla riva del mare.'
 ]);
+// no-tr: fine
 
 /// Una partita di prova usa la valutazione reale, senza accreditare premi per i replay.
 class Allenamento extends StatefulWidget {

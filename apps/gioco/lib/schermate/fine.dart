@@ -141,7 +141,7 @@ class _Fine extends StatelessWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Monete(r.totale, dimensione: 17),
                 Text(
-                    '  monete${r.bonusDaily > 0 ? ' · bonus Daily ${r.bonusDaily}' : ''}${r.bonusLivello > 0 ? ' · nuovo livello!' : ''}',
+                    tr('  monete{testo}{testo2}', {'testo': r.bonusDaily > 0 ? tr(' · bonus Daily {bonusDaily}', {'bonusDaily': r.bonusDaily}) : '', 'testo2': r.bonusLivello > 0 ? tr(' · nuovo livello!') : ''}),
                     style: const TextStyle(color: kOroChiaro, fontSize: 13)),
               ]),
             ),
@@ -212,7 +212,7 @@ class _Fine extends StatelessWidget {
 
           if (r.scudiUsati > 0) ...[
             const SizedBox(height: 8),
-            Text('🛡 ${r.scudiUsati == 1 ? 'Uno scudo ha salvato' : '${r.scudiUsati} scudi hanno salvato'} la tua serie Daily: ${g.progressi.serieDaily} giorni!',
+            Text(tr('🛡 {testo} la tua serie Daily: {serieDaily} giorni!', {'testo': r.scudiUsati == 1 ? tr('Uno scudo ha salvato') : tr('{scudiUsati} scudi hanno salvato', {'scudiUsati': r.scudiUsati}), 'serieDaily': g.progressi.serieDaily}),
                 textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFFB566), fontSize: 13.5, fontWeight: FontWeight.w600)),
           ],
           const SizedBox(height: 8),
@@ -415,16 +415,16 @@ class _ClassificaDailyState extends State<_ClassificaDaily> {
             child: Column(children: [
               Text(
                   (j['sospetto'] as String? ?? '').isNotEmpty
-                      ? 'Risultato non in classifica: ${j['sospetto']}'
+                      ? tr('Risultato non in classifica: {sospetto}', {'sospetto': j['sospetto']})
                       : pos == null
                           ? tr('Classifica del Daily: {su} giocatori oggi', {'su': su})
-                          : 'Oggi sei $pos° su $su${j['ripetuta'] == true ? ' (conta la prima partita)' : ''}',
+                          : tr('Oggi sei {pos}° su {su}{testo}', {'pos': pos, 'su': su, 'testo': j['ripetuta'] == true ? tr(' (conta la prima partita)') : ''}),
                   style: const TextStyle(color: kCiano, fontSize: 14, fontWeight: FontWeight.w700)),
               for (var i = 0; i < primi.length && i < 3; i++)
                 Padding(
                   padding: const EdgeInsets.only(top: 3),
                   child: Text(
-                      '${i + 1}. ${primi[i]['chi']} · ${primi[i]['risolta'] == true ? '${primi[i]['indizi']} indizi, ${primi[i]['tentativi']} tentativi' : 'non trovata'}',
+                      tr('{i}. {chi} · {testo}', {'i': i + 1, 'chi': primi[i]['chi'], 'testo': primi[i]['risolta'] == true ? tr('{indizi} indizi, {tentativi} tentativi', {'indizi': primi[i]['indizi'], 'tentativi': primi[i]['tentativi']}) : tr('non trovata')}),
                       style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                 ),
             ]),
@@ -476,7 +476,7 @@ class _RaccontoState extends State<_Racconto> {
       return 'Hai girato intorno a «$w»: il tentativo più vicino è stato «${migliore.parola}» (${_pct(migliore.percentuale)}). '
           'La prossima volta parti da lì.';
     }
-    if (t.length == 1) return 'Un colpo solo: hai letto ${p.indiziUsati == 1 ? 'il primo indizio' : '${p.indiziUsati} indizi'} e sei andato dritto a «$w».';
+    if (t.length == 1) return tr('Un colpo solo: hai letto {testo} e sei andato dritto a «{w}».', {'testo': p.indiziUsati == 1 ? tr('il primo indizio') : '${p.indiziUsati} indizi', 'w': w});
     return 'Sei partito da «${primo.parola}» (${_pct(primo.percentuale)})'
         '${chiave != null ? ', poi «${chiave.parola}» ti ha fatto salire al ${_pct(chiave.percentuale)}' : ''}, '
         'e in ${t.length} tentativi con ${p.indiziUsati} indizi hai trovato «$w».';
@@ -535,7 +535,7 @@ class _RaccontoState extends State<_Racconto> {
         for (var i = 0; i < nodi.length; i += 8) nodi.skip(i).take(8).join('─'),
       ];
       return [
-        'Allusive · Daily ${p.risolta ? 'risolto' : 'non risolto'}',
+        tr('Allusive · Daily {testo}', {'testo': p.risolta ? 'risolto' : tr('non risolto')}),
         tr('{tentativi} tentativi · {indiziUsati} indizi', {'tentativi': p.tentativi.length, 'indiziUsati': p.indiziUsati}),
         ...righe,
         _linkSfida(p.enigma),
@@ -547,7 +547,7 @@ class _RaccontoState extends State<_Racconto> {
       t = t.replaceAll(RegExp(RegExp.escape(f), caseSensitive: false), '★' * f.length);
     }
     final esito = p.risolta ? tr('✦ trovata in {tentativi} tentativi e {indiziUsati} indizi', {'tentativi': p.tentativi.length, 'indiziUsati': p.indiziUsati}) : tr('✦ non trovata');
-    return 'Allusive · ${p.modo == Modo.daily ? 'Daily' : 'una parola'} $esito\n\n$t';
+    return tr('Allusive · {testo} {esito}\n\n{t}', {'testo': p.modo == Modo.daily ? tr('Daily') : tr('una parola'), 'esito': esito, 't': t});
   }
 
   @override
