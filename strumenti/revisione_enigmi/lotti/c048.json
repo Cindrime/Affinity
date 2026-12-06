@@ -1,0 +1,661 @@
+[
+ {
+  "id": "enc-AFF-00049",
+  "parola": "password",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Scelta», «conservata», «condivisa» e «sostituita» tradivano il genere femminile, gli indizi erano lunghi e il quinto era una definizione: indizi riscritti in modo neutro.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola d'uso quotidiano in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "password",
+     "parola d'ordine",
+     "chiave d'accesso"
+    ],
+    "indizi": [
+     "Serve per proteggere qualcosa.",
+     "Non si dice a nessuno.",
+     "Si cambia quando c'è il sospetto di un furto.",
+     "Si inserisce per entrare in un account o in un sito.",
+     "Conviene usare lettere, numeri e simboli insieme, mai la data di nascita."
+    ],
+    "spiegazioni": [
+     "La password protegge i nostri dati da occhi indiscreti.",
+     "Una password detta ad altri non è più sicura.",
+     "Se qualcuno può aver rubato la password, va cambiata subito.",
+     "Per accedere alla posta o alla banca online si inserisce la password.",
+     "Una password forte mescola maiuscole, minuscole, numeri e simboli."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "password",
+     "passcode"
+    ],
+    "indizi": [
+     "It is used to protect something.",
+     "You do not tell it to anyone.",
+     "You change it when you suspect a theft.",
+     "You type it in to get into an account or a website.",
+     "Mix letters, numbers and symbols, never your date of birth."
+    ],
+    "spiegazioni": [
+     "A password protects our data from prying eyes.",
+     "A password told to others is no longer safe.",
+     "If someone may have stolen your password, change it at once.",
+     "To access email or online banking you enter your password.",
+     "A strong password mixes capitals, small letters, numbers and symbols."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "contraseña",
+     "contraseñas",
+     "clave"
+    ],
+    "indizi": [
+     "Sirve para proteger algo.",
+     "No se le dice a nadie.",
+     "Se cambia cuando se sospecha un robo.",
+     "Se escribe para entrar en una cuenta o en un sitio web.",
+     "Conviene mezclar letras, números y símbolos, nunca la fecha de nacimiento."
+    ],
+    "spiegazioni": [
+     "La contraseña protege nuestros datos de miradas ajenas.",
+     "Una contraseña que se cuenta a otros ya no es segura.",
+     "Si alguien pudo robar la contraseña, hay que cambiarla enseguida.",
+     "Para entrar en el correo o el banco en línea se escribe la contraseña.",
+     "Una contraseña fuerte mezcla mayúsculas, minúsculas, números y símbolos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "senha",
+     "senhas"
+    ],
+    "indizi": [
+     "Serve para proteger algo.",
+     "Não se conta para ninguém.",
+     "Troca-se quando há suspeita de roubo.",
+     "Digita-se para entrar numa conta ou num site.",
+     "Convém misturar letras, números e símbolos, nunca a data de nascimento."
+    ],
+    "spiegazioni": [
+     "A senha protege nossos dados de olhares curiosos.",
+     "Uma senha contada para outros já não é segura.",
+     "Se alguém pode ter roubado a senha, é preciso trocá-la na hora.",
+     "Para entrar no e-mail ou no banco pela internet se digita a senha.",
+     "Uma senha forte mistura maiúsculas, minúsculas, números e símbolos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "mot de passe",
+     "mots de passe"
+    ],
+    "indizi": [
+     "Cela sert à protéger quelque chose.",
+     "On ne le dit à personne.",
+     "On le change quand on soupçonne un vol.",
+     "On le tape pour entrer dans un compte ou sur un site.",
+     "Il vaut mieux mélanger lettres, chiffres et symboles, jamais la date de naissance."
+    ],
+    "spiegazioni": [
+     "Le mot de passe protège nos données des regards indiscrets.",
+     "Un mot de passe confié à d'autres n'est plus sûr.",
+     "Si quelqu'un a pu voler le mot de passe, il faut le changer tout de suite.",
+     "Pour accéder à sa messagerie ou à sa banque en ligne, on tape son mot de passe.",
+     "Un mot de passe solide mélange majuscules, minuscules, chiffres et symboles."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Passwort",
+     "Passwörter",
+     "Kennwort"
+    ],
+    "indizi": [
+     "Es dient dazu, etwas zu schützen.",
+     "Man verrät es niemandem.",
+     "Man ändert es, wenn man einen Diebstahl vermutet.",
+     "Man gibt es ein, um in ein Konto oder eine Website zu kommen.",
+     "Am besten Buchstaben, Zahlen und Symbole mischen, nie das Geburtsdatum."
+    ],
+    "spiegazioni": [
+     "Das Passwort schützt unsere Daten vor fremden Blicken.",
+     "Ein Passwort, das andere kennen, ist nicht mehr sicher.",
+     "Wenn jemand das Passwort gestohlen haben könnte, sofort ändern.",
+     "Für E-Mail oder Onlinebanking gibt man das Passwort ein.",
+     "Ein starkes Passwort mischt Groß- und Kleinbuchstaben, Zahlen und Symbole."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00052",
+  "parola": "drone",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Utilizzato» e «controllato» tradivano il genere maschile, gli indizi erano lunghi e il quinto era una definizione: indizi riscritti dal generale al particolare (eliche e videocamera).",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "drone",
+     "droni"
+    ],
+    "indizi": [
+     "Si usa per svago e per lavoro.",
+     "Si alza in volo.",
+     "Non ha nessuno a bordo.",
+     "Si guida a distanza con un telecomando o un'app.",
+     "Ha spesso eliche e una videocamera per fare riprese dall'alto."
+    ],
+    "spiegazioni": [
+     "Il drone si usa per divertimento, per fotografie e anche per lavoro.",
+     "Il drone vola sopra case, campi e spiagge.",
+     "Nel drone non c'è un pilota: chi lo guida resta a terra.",
+     "Il drone si comanda con un radiocomando o dal telefono.",
+     "Il drone con le sue eliche resta sospeso e filma dall'alto."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "drone",
+     "drones"
+    ],
+    "indizi": [
+     "It is used for fun and for work.",
+     "It takes to the air.",
+     "Nobody is on board.",
+     "It is steered remotely with a controller or an app.",
+     "It often has propellers and a camera for filming from above."
+    ],
+    "spiegazioni": [
+     "Drones are used for fun, for photos and also for work.",
+     "A drone flies over houses, fields and beaches.",
+     "There is no pilot in a drone: the person steering it stays on the ground.",
+     "A drone is controlled by a remote control or from a phone.",
+     "With its propellers a drone hovers and films from above."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "dron",
+     "drones"
+    ],
+    "indizi": [
+     "Se usa por diversión y por trabajo.",
+     "Se eleva en el aire.",
+     "No lleva a nadie a bordo.",
+     "Se maneja a distancia con un mando o una aplicación.",
+     "Suele tener hélices y una cámara para grabar desde arriba."
+    ],
+    "spiegazioni": [
+     "El dron se usa por diversión, para fotos y también para trabajar.",
+     "El dron vuela sobre casas, campos y playas.",
+     "En el dron no hay piloto: quien lo maneja se queda en tierra.",
+     "El dron se controla con un mando o desde el móvil.",
+     "Con sus hélices el dron se queda suspendido y graba desde arriba."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "drone",
+     "drones"
+    ],
+    "indizi": [
+     "Usa-se para diversão e para trabalho.",
+     "Sobe no ar.",
+     "Não leva ninguém a bordo.",
+     "Controla-se a distância com um controle ou um aplicativo.",
+     "Costuma ter hélices e uma câmera para filmar do alto."
+    ],
+    "spiegazioni": [
+     "O drone é usado para diversão, para fotos e também para trabalho.",
+     "O drone voa sobre casas, campos e praias.",
+     "No drone não há piloto: quem o controla fica em terra.",
+     "O drone é comandado por controle remoto ou pelo celular.",
+     "Com suas hélices o drone fica parado no ar e filma do alto."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "drone",
+     "drones"
+    ],
+    "indizi": [
+     "Cela sert pour le loisir et pour le travail.",
+     "Cela s'élève dans les airs.",
+     "Personne n'est à bord.",
+     "Cela se pilote à distance avec une télécommande ou une appli.",
+     "Cela a souvent des hélices et une caméra pour filmer d'en haut."
+    ],
+    "spiegazioni": [
+     "Le drone sert pour le loisir, la photo et aussi le travail.",
+     "Le drone vole au-dessus des maisons, des champs et des plages.",
+     "Dans un drone il n'y a pas de pilote : celui qui le guide reste au sol.",
+     "Le drone se commande avec une télécommande ou depuis le téléphone.",
+     "Grâce à ses hélices, le drone reste en vol stationnaire et filme d'en haut."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Drohne",
+     "Drohnen"
+    ],
+    "indizi": [
+     "Man benutzt es zum Spaß und für die Arbeit.",
+     "Es steigt in die Luft.",
+     "Niemand ist an Bord.",
+     "Man steuert es aus der Ferne mit Fernbedienung oder App.",
+     "Es hat oft Propeller und eine Kamera für Aufnahmen von oben."
+    ],
+    "spiegazioni": [
+     "Drohnen nutzt man zum Spaß, für Fotos und auch beruflich.",
+     "Die Drohne fliegt über Häuser, Felder und Strände.",
+     "In der Drohne sitzt kein Pilot: Wer sie steuert, bleibt am Boden.",
+     "Die Drohne steuert man mit einer Fernbedienung oder vom Handy aus.",
+     "Mit ihren Propellern schwebt die Drohne und filmt von oben."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00053",
+  "parola": "algoritmo",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Descritto» e «applicato» tradivano il genere maschile, gli indizi erano lunghi e simili e il quinto era una definizione: indizi riscritti, quinto su social e motori di ricerca.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "algoritmo",
+     "algoritmi"
+    ],
+    "indizi": [
+     "Si può scrivere anche su carta.",
+     "Segue passaggi in un ordine preciso.",
+     "Serve a risolvere un problema.",
+     "I programmi per computer ne sono pieni.",
+     "Decide cosa ti mostrano i social e i motori di ricerca."
+    ],
+    "spiegazioni": [
+     "Un algoritmo si può descrivere a parole, con un disegno o in codice.",
+     "L'algoritmo è una serie di passi da fare uno dopo l'altro.",
+     "Ogni algoritmo nasce per risolvere un compito preciso.",
+     "Ogni programma è fatto di tanti algoritmi che elaborano dati.",
+     "Gli algoritmi dei social scelgono quali post vedere per primi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "algorithm",
+     "algorithms"
+    ],
+    "indizi": [
+     "It can even be written on paper.",
+     "It follows steps in a precise order.",
+     "It is used to solve a problem.",
+     "Computer programs are full of them.",
+     "It decides what social networks and search engines show you."
+    ],
+    "spiegazioni": [
+     "An algorithm can be described in words, with a drawing or in code.",
+     "An algorithm is a series of steps to do one after another.",
+     "Every algorithm is made to solve a specific task.",
+     "Every program is made of many algorithms that process data.",
+     "Social media algorithms choose which posts you see first."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "algoritmo",
+     "algoritmos"
+    ],
+    "indizi": [
+     "Se puede escribir incluso en papel.",
+     "Sigue pasos en un orden preciso.",
+     "Sirve para resolver un problema.",
+     "Los programas informáticos están llenos de ellos.",
+     "Decide lo que te muestran las redes sociales y los buscadores."
+    ],
+    "spiegazioni": [
+     "Un algoritmo se puede describir con palabras, con un dibujo o en código.",
+     "El algoritmo es una serie de pasos que se hacen uno tras otro.",
+     "Cada algoritmo nace para resolver una tarea concreta.",
+     "Cada programa está hecho de muchos algoritmos que procesan datos.",
+     "Los algoritmos de las redes eligen qué publicaciones ves primero."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "algoritmo",
+     "algoritmos"
+    ],
+    "indizi": [
+     "Pode ser escrito até no papel.",
+     "Segue passos numa ordem precisa.",
+     "Serve para resolver um problema.",
+     "Os programas de computador estão cheios deles.",
+     "Decide o que as redes sociais e os buscadores mostram para você."
+    ],
+    "spiegazioni": [
+     "Um algoritmo pode ser descrito em palavras, com um desenho ou em código.",
+     "O algoritmo é uma série de passos feitos um depois do outro.",
+     "Cada algoritmo nasce para resolver uma tarefa específica.",
+     "Cada programa é feito de muitos algoritmos que processam dados.",
+     "Os algoritmos das redes escolhem quais posts você vê primeiro."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "algorithme",
+     "algorithmes"
+    ],
+    "indizi": [
+     "Cela peut même s'écrire sur papier.",
+     "Cela suit des étapes dans un ordre précis.",
+     "Cela sert à résoudre un problème.",
+     "Les programmes informatiques en sont pleins.",
+     "Cela décide ce que les réseaux sociaux et les moteurs de recherche te montrent."
+    ],
+    "spiegazioni": [
+     "Un algorithme peut se décrire avec des mots, un dessin ou du code.",
+     "Un algorithme est une suite d'étapes à faire l'une après l'autre.",
+     "Chaque algorithme est conçu pour une tâche précise.",
+     "Chaque programme est fait de nombreux algorithmes qui traitent des données.",
+     "Les algorithmes des réseaux choisissent les publications que tu vois en premier."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Algorithmus",
+     "Algorithmen"
+    ],
+    "indizi": [
+     "Man kann es sogar auf Papier schreiben.",
+     "Es folgt Schritten in genauer Reihenfolge.",
+     "Es dient dazu, ein Problem zu lösen.",
+     "Computerprogramme sind voll davon.",
+     "Es entscheidet, was soziale Netzwerke und Suchmaschinen dir zeigen."
+    ],
+    "spiegazioni": [
+     "Einen Algorithmus kann man in Worten, als Zeichnung oder als Code beschreiben.",
+     "Ein Algorithmus ist eine Folge von Schritten, einer nach dem anderen.",
+     "Jeder Algorithmus dient einer bestimmten Aufgabe.",
+     "Jedes Programm besteht aus vielen Algorithmen, die Daten verarbeiten.",
+     "Algorithmen sozialer Netzwerke wählen, welche Beiträge du zuerst siehst."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00065",
+  "parola": "atomo",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi erano lunghi e tecnici e il quinto era una definizione: indizi riordinati dal generale (non si vede) al particolare (nome greco «indivisibile»).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "atomo",
+     "atomi"
+    ],
+    "indizi": [
+     "Non si vede a occhio nudo.",
+     "Forma tutta la materia.",
+     "Ha un nucleo.",
+     "Intorno al nucleo girano gli elettroni.",
+     "Il suo nome greco significa «che non si può dividere»."
+    ],
+    "spiegazioni": [
+     "L'atomo è così piccolo che servono strumenti speciali per osservarlo.",
+     "Tutto ciò che esiste è fatto di atomi legati tra loro.",
+     "Al centro dell'atomo c'è il nucleo, con protoni e neutroni.",
+     "Gli elettroni si muovono intorno al nucleo dell'atomo.",
+     "I filosofi greci chiamarono atomo la parte più piccola, che non si può tagliare."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "atom",
+     "atoms"
+    ],
+    "indizi": [
+     "It cannot be seen with the naked eye.",
+     "All matter is made of it.",
+     "It has a nucleus.",
+     "Electrons move around its nucleus.",
+     "Its Greek name means «that cannot be divided»."
+    ],
+    "spiegazioni": [
+     "An atom is so small that special instruments are needed to observe it.",
+     "Everything that exists is made of atoms bound together.",
+     "At the centre of an atom is the nucleus, with protons and neutrons.",
+     "Electrons move around the nucleus of the atom.",
+     "Greek philosophers called the smallest uncuttable part an atom."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "átomo",
+     "átomos"
+    ],
+    "indizi": [
+     "No se ve a simple vista.",
+     "Forma toda la materia.",
+     "Tiene un núcleo.",
+     "Alrededor del núcleo giran los electrones.",
+     "Su nombre griego significa «que no se puede dividir»."
+    ],
+    "spiegazioni": [
+     "El átomo es tan pequeño que hacen falta instrumentos especiales para verlo.",
+     "Todo lo que existe está hecho de átomos unidos entre sí.",
+     "En el centro del átomo está el núcleo, con protones y neutrones.",
+     "Los electrones se mueven alrededor del núcleo del átomo.",
+     "Los filósofos griegos llamaron átomo a la parte más pequeña, que no se puede cortar."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "átomo",
+     "átomos"
+    ],
+    "indizi": [
+     "Não se vê a olho nu.",
+     "Forma toda a matéria.",
+     "Tem um núcleo.",
+     "Ao redor do núcleo giram os elétrons.",
+     "Seu nome grego significa «que não se pode dividir»."
+    ],
+    "spiegazioni": [
+     "O átomo é tão pequeno que são precisos instrumentos especiais para vê-lo.",
+     "Tudo o que existe é feito de átomos ligados entre si.",
+     "No centro do átomo fica o núcleo, com prótons e nêutrons.",
+     "Os elétrons se movem ao redor do núcleo do átomo.",
+     "Os filósofos gregos chamaram de átomo a menor parte, que não se pode cortar."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "atome",
+     "atomes"
+    ],
+    "indizi": [
+     "Cela ne se voit pas à l'œil nu.",
+     "Cela forme toute la matière.",
+     "Cela a un noyau.",
+     "Autour du noyau tournent les électrons.",
+     "Son nom grec veut dire «qu'on ne peut pas diviser»."
+    ],
+    "spiegazioni": [
+     "L'atome est si petit qu'il faut des instruments spéciaux pour l'observer.",
+     "Tout ce qui existe est fait d'atomes liés entre eux.",
+     "Au centre de l'atome se trouve le noyau, avec protons et neutrons.",
+     "Les électrons se déplacent autour du noyau de l'atome.",
+     "Les philosophes grecs ont appelé atome la plus petite partie, impossible à couper."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Atom",
+     "Atome"
+    ],
+    "indizi": [
+     "Man sieht es nicht mit bloßem Auge.",
+     "Alle Materie besteht daraus.",
+     "Es hat einen Kern.",
+     "Um den Kern kreisen die Elektronen.",
+     "Sein griechischer Name bedeutet «unteilbar»."
+    ],
+    "spiegazioni": [
+     "Ein Atom ist so klein, dass man spezielle Instrumente braucht, um es zu sehen.",
+     "Alles, was existiert, besteht aus miteinander verbundenen Atomen.",
+     "Im Zentrum des Atoms liegt der Kern mit Protonen und Neutronen.",
+     "Elektronen bewegen sich um den Atomkern.",
+     "Griechische Philosophen nannten den kleinsten, unteilbaren Teil Atom."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00066",
+  "parola": "eclissi",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi erano lunghi e tecnici e il quinto era quasi una definizione: indizi riscritti dal generale (si può prevedere) al particolare (la Luna davanti al Sole).",
+  "portata": "internazionale",
+  "motivoPortata": "Fenomeno conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "eclissi",
+     "eclisse"
+    ],
+    "indizi": [
+     "Si può prevedere con molto anticipo.",
+     "Si osserva in cielo.",
+     "Non si vede da tutta la Terra.",
+     "Un corpo celeste copre la luce di un altro.",
+     "Nella versione solare la Luna passa davanti al Sole."
+    ],
+    "spiegazioni": [
+     "Gli astronomi sanno calcolare le eclissi anche secoli prima.",
+     "L'eclissi è uno spettacolo che si guarda alzando gli occhi al cielo.",
+     "Un'eclissi si vede solo dalle zone della Terra in cui cade l'ombra.",
+     "Nell'eclissi un corpo celeste nasconde un altro o lo mette in ombra.",
+     "Nell'eclissi solare la Luna copre il Sole e di giorno si fa buio."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "eclipse",
+     "eclipses"
+    ],
+    "indizi": [
+     "It can be predicted far in advance.",
+     "It is observed in the sky.",
+     "It cannot be seen from the whole Earth.",
+     "One celestial body covers the light of another.",
+     "In the solar version the Moon passes in front of the Sun."
+    ],
+    "spiegazioni": [
+     "Astronomers can calculate eclipses even centuries ahead.",
+     "An eclipse is a spectacle you watch by looking up at the sky.",
+     "An eclipse is visible only from the areas where the shadow falls.",
+     "In an eclipse one celestial body hides another or puts it in shadow.",
+     "In a solar eclipse the Moon covers the Sun and it gets dark by day."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "eclipse",
+     "eclipses"
+    ],
+    "indizi": [
+     "Se puede prever con mucha antelación.",
+     "Se observa en el cielo.",
+     "No se ve desde toda la Tierra.",
+     "Un cuerpo celeste tapa la luz de otro.",
+     "En la versión solar la Luna pasa delante del Sol."
+    ],
+    "spiegazioni": [
+     "Los astrónomos calculan los eclipses incluso con siglos de antelación.",
+     "El eclipse es un espectáculo que se mira alzando la vista al cielo.",
+     "Un eclipse se ve solo desde las zonas donde cae la sombra.",
+     "En el eclipse un cuerpo celeste oculta a otro o lo deja en sombra.",
+     "En el eclipse solar la Luna tapa el Sol y de día se hace oscuro."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "eclipse",
+     "eclipses"
+    ],
+    "indizi": [
+     "Dá para prever com muita antecedência.",
+     "Observa-se no céu.",
+     "Não se vê de toda a Terra.",
+     "Um corpo celeste cobre a luz de outro.",
+     "Na versão solar a Lua passa na frente do Sol."
+    ],
+    "spiegazioni": [
+     "Os astrônomos calculam os eclipses até com séculos de antecedência.",
+     "O eclipse é um espetáculo que se vê olhando para o céu.",
+     "Um eclipse só é visível das regiões onde cai a sombra.",
+     "No eclipse um corpo celeste esconde outro ou o deixa na sombra.",
+     "No eclipse solar a Lua cobre o Sol e de dia fica escuro."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "éclipse",
+     "éclipses"
+    ],
+    "indizi": [
+     "Cela peut se prévoir longtemps à l'avance.",
+     "Cela s'observe dans le ciel.",
+     "Cela ne se voit pas depuis toute la Terre.",
+     "Un astre cache la lumière d'un autre.",
+     "Dans la version solaire, la Lune passe devant le Soleil."
+    ],
+    "spiegazioni": [
+     "Les astronomes calculent les éclipses même des siècles à l'avance.",
+     "Une éclipse est un spectacle qu'on regarde en levant les yeux au ciel.",
+     "Une éclipse n'est visible que des zones où tombe l'ombre.",
+     "Lors d'une éclipse, un astre en cache un autre ou le met dans l'ombre.",
+     "Lors d'une éclipse solaire, la Lune cache le Soleil et il fait sombre en plein jour."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Finsternis",
+     "Finsternisse",
+     "Eklipse"
+    ],
+    "indizi": [
+     "Man kann es lange im Voraus berechnen.",
+     "Man beobachtet es am Himmel.",
+     "Man sieht es nicht von der ganzen Erde aus.",
+     "Ein Himmelskörper verdeckt das Licht eines anderen.",
+     "In der Sonnenversion schiebt sich der Mond vor die Sonne."
+    ],
+    "spiegazioni": [
+     "Astronomen berechnen Finsternisse sogar Jahrhunderte im Voraus.",
+     "Eine Finsternis ist ein Schauspiel, das man am Himmel beobachtet.",
+     "Eine Finsternis sieht man nur dort, wo der Schatten hinfällt.",
+     "Bei einer Finsternis verdeckt ein Himmelskörper einen anderen.",
+     "Bei einer Sonnenfinsternis verdeckt der Mond die Sonne, und es wird tagsüber dunkel."
+    ]
+   }
+  }
+ }
+]
