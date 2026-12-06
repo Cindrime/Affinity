@@ -593,6 +593,31 @@ function calcolaCosti(storicoAsc, tariffaOraria) {
 }
 const enc = (s) => new TextEncoder().encode(s);
 const SOGLIA_MAPPA = 5, OBIETTIVO_SETTIMANA = 100, PREMI_LEGA = [150, 100, 60];
+// ---- Diario di Surrexi scritto dal Worker (6/12/2026) ----
+const DIARIO_MODELLI = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/google/gemma-4-26b-a4b-it"];
+const DIARIO_INADATTE = /\b(cazz|merd|troi|puttan|stronz|vaffanc|coglion|froci|bastard|zoccol|suicid|porno|stupr|pedofil|sborr|minchi|droga|cocaina|eroina)/i;
+function leggiPaginaDiario(r) {
+  let j = r;
+  if (typeof r === "string") {
+    const t = r.replace(/<think>[\s\S]*?<\/think>/g, ""), i = t.indexOf("{"), k = t.lastIndexOf("}");
+    if (i < 0 || k <= i) return null;
+    try { j = JSON.parse(t.slice(i, k + 1)); } catch (e) { return null; }
+  }
+  if (!j || typeof j !== "object") return null;
+  const testo = String(j.testo || "").replace(/[<>\u0000-\u0009\u000b-\u001f]/g, "").trim().slice(0, 2000);
+  if (testo.length < 60 || DIARIO_INADATTE.test(testo) || DIARIO_INADATTE.test(String(j.titolo || ""))) return null;
+  return { titolo: String(j.titolo || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 80), testo };
+}
+function paginaDiarioSemplice(d) {
+  const frasi = [];
+  frasi.push(d.trovate > 0 ? `Questa settimana insieme avete trovato ${d.trovate} parole, e io le ho guardate una per una.` : "Questa settimana è stata silenziosa, ma io ho continuato ad ascoltare.");
+  if (d.difficili.length) frasi.push(`La più ostinata è stata «${d.difficili[0].parola}»: l'ha trovata solo il ${d.difficili[0].trovata}% di voi. Ci riproverò con indizi migliori.`);
+  if (d.facili.length) frasi.push(`Su «${d.facili[d.facili.length - 1].parola}» invece siete stati velocissimi.`);
+  if (d.accese.length) frasi.push(`Sulla mappa si sono accese nuove stelle: ${d.accese.slice(0, 3).join(", ")}.`);
+  if (d.errori.length) frasi.push("Qualcuno mi ha segnalato un indizio sbagliato: grazie, è così che imparo.");
+  frasi.push("Ci rivediamo tra le parole.");
+  return { titolo: "Appunti della settimana", testo: frasi.join(" ") };
+}
 function settimana(d = new Date()) {
   const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
   const g = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - g);
@@ -748,6 +773,51 @@ function inoltraFeedbackAllusive(v, id, destinazione) {
   return { id, tipo: "feedback_riservato_allusive", destinazione: "allusive" };
 }
 export class Raccolta extends DurableObject {
+  // Quello che serve per scrivere il diario di Surrexi della settimana (prima stava solo in /api/diario-dati).
+  async datiDiario() {
+    const st = this.ctx.storage, sett = settimana(), m = await st.list({ prefix: "pd:" }), parole = [];
+    for (const [k, v] of m) if (v.g >= 3) parole.push({ parola: k.slice(3), trovata: Math.round(100 * v.v / v.g), indizi: +(v.i / v.g).toFixed(1) });
+    parole.sort((a, b) => a.trovata - b.trovata);
+    const er = ((await st.get("qErrori")) || []).slice(-10);
+    const accese = []; const mm = await st.list({ prefix: "m:" }); for (const [k, v] of mm) if (v.s && v.quando && settimana(new Date(v.quando)) === sett) accese.push(k.slice(2));
+    return { settimana: sett, scritto: !!(await st.get("di:" + sett)), difficili: parole.slice(0, 5), facili: parole.slice(-5), errori: er, accese: accese.slice(0, 15), trovate: (await st.get("mw:" + sett)) || 0 };
+  }
+  // Diario automatico (6/12/2026): prima lo scriveva solo il vecchio ciclo di Surrexi sul pod
+  // (aehtra_avvio.py), che col pod di Mira non gira più, e il diario era fermo. Ora lo scrive
+  // il Worker da solo: la domenica dalle 18 (ora italiana), se la pagina della settimana manca.
+  // Testo con Workers AI; se l'AI non risponde o scrive male, una pagina semplice fatta coi dati.
+  async diarioAutomatico(quando = Date.now(), forza = false) {
+    const ora = new Date(quando), st = this.ctx.storage, sett = settimana(ora);
+    if (await st.get("di:" + sett)) return { scritto: false, motivo: "c'è già" };
+    if (!forza) {
+      const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { weekday: "short", hour: "numeric", hourCycle: "h23", timeZone: "Europe/Rome" }).formatToParts(ora).map((x) => [x.type, x.value]));
+      if (p.weekday !== "Sun" || +p.hour < 18) return { scritto: false, motivo: "non è ancora domenica sera" };
+    }
+    const d = await this.datiDiario();
+    const fatti = [];
+    if (d.difficili.length) fatti.push("parole più difficili per i giocatori: " + d.difficili.map((x) => `${x.parola} (la trova il ${x.trovata}%)`).join(", "));
+    if (d.facili.length) fatti.push("parole più facili: " + d.facili.map((x) => x.parola).join(", "));
+    if (d.errori.length) fatti.push("miei indizi sbagliati segnalati: " + d.errori.slice(-5).map((x) => `«${x.indizio}» per «${x.parola}» (${x.motivo})`).join("; "));
+    if (d.accese.length) fatti.push("stelle accese sulla mappa universale questa settimana: " + d.accese.join(", "));
+    fatti.push(`parole trovate da tutti insieme questa settimana: ${d.trovate}`);
+    let pagina = null, fonte = "modello";
+    if (this.env && this.env.AI) {
+      const prompt = "Sei Surrexi, l'intelligenza di AFFINITY. Scrivi la pagina del tuo diario pubblico di questa settimana per i giocatori: "
+        + "in prima persona, in italiano, calda e un po' misteriosa, 80-130 parole, senza elenchi. Racconta cosa hai imparato da loro "
+        + "usando solo questi fatti, senza inventarne altri:\n- " + fatti.join("\n- ")
+        + "\nRispondi SOLO con un oggetto JSON {\"titolo\": \"...\", \"testo\": \"...\"}.";
+      for (const modello of DIARIO_MODELLI) {
+        try {
+          const r = await this.env.AI.run(modello, { messages: [{ role: "user", content: prompt }], max_tokens: 700, temperature: 0.8 });
+          const p = leggiPaginaDiario(r && r.response);
+          if (p) { pagina = p; break; }
+        } catch (e) { console.log("DIARIO_AI", modello, String(e)); }
+      }
+    }
+    if (!pagina) { pagina = paginaDiarioSemplice(d); fonte = "semplice"; }
+    await st.put("di:" + sett, { settimana: sett, testo: pagina.testo, titolo: pagina.titolo, quando: ora.toISOString(), fonte });
+    return { scritto: true, fonte };
+  }
   // Separazione di Aethra (1/12/2026): il server di Aethra copia da qui i suoi dati, a pagine,
   // con RPC (così passano anche i Float32Array). Si chiama solo dall'ingresso «Verifica».
   async esportaChiavi(prefisso, dopo, limite = 300) {
@@ -1103,12 +1173,7 @@ export class Raccolta extends DurableObject {
     }
     if (pth === "/api/diario-dati") {
       // quello che serve ad Aethra per scrivere il diario della settimana
-      const st = this.ctx.storage, sett = settimana(), m = await st.list({ prefix: "pd:" }), parole = [];
-      for (const [k, v] of m) if (v.g >= 3) parole.push({ parola: k.slice(3), trovata: Math.round(100 * v.v / v.g), indizi: +(v.i / v.g).toFixed(1) });
-      parole.sort((a, b) => a.trovata - b.trovata);
-      const er = ((await st.get("qErrori")) || []).slice(-10);
-      const accese = []; const mm = await st.list({ prefix: "m:" }); for (const [k, v] of mm) if (v.s && v.quando && settimana(new Date(v.quando)) === sett) accese.push(k.slice(2));
-      return Response.json({ settimana: sett, scritto: !!(await st.get("di:" + sett)), difficili: parole.slice(0, 5), facili: parole.slice(-5), errori: er, accese: accese.slice(0, 15), trovate: (await st.get("mw:" + sett)) || 0 });
+      return Response.json(await this.datiDiario());
     }
     if (pth === "/api/difficolta") {
       // idea 86 rifatta (1/12/2026): regole di Andrei + segnali delle partite; ricalcolata al massimo una volta l'ora
@@ -5212,6 +5277,8 @@ const Principale = {
   // pubblico" anche se in realtà non sappiamo se esiste).
   async scheduled(event, env, ctx) {
     ctx.waitUntil(env.UTENTI.get(env.UTENTI.idFromName("utenti")).incontroRivali(event.scheduledTime));
+    // Diario di Surrexi: si scrive da solo la domenica sera se manca la pagina della settimana.
+    ctx.waitUntil(env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).diarioAutomatico(event.scheduledTime).catch((e) => console.log("DIARIO", String(e))));
     // Lascia backup e controlli del repository alla cadenza originale di due ore.
     const scadenza = new Date(event.scheduledTime);
     if (scadenza.getUTCMinutes() !== 0 || scadenza.getUTCHours() % 2 !== 0) return;
