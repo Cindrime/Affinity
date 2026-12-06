@@ -1,0 +1,206 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+import 'package:aehtra_core/aehtra_core.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
+import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
+
+/// «Modifica aspetto» (6/12/2026): immagini e scritte del gioco cambiate dal pannello admin,
+/// senza una nuova build. Il server (GET /api/aspetto) dice quali immagini e scritte sono state
+/// sostituite; le immagini si scaricano una volta e restano sul telefono.
+///
+/// Le immagini passano da [BundleAspetto]: tutto il gioco usa `Image.asset` / `AssetImage`, che
+/// leggono dal bundle; se per quel percorso c'è una versione approvata si usa quella, altrimenti
+/// l'originale dentro l'app. Senza rete, o se qualcosa va storto, resta tutto com'era.
+/// Le voci con «dal»/«al» valgono solo in quel periodo (servirà ai temi delle feste).
+class AspettoRemoto {
+  static const _nomeManifesto = 'manifesto.json';
+  static final versione = ValueNotifier<int>(0);
+  static final Map<String, Uint8List> _immagini = {};
+  static Map<String, dynamic> _manifesto = const {};
+  static Directory? _cartella;
+  static Server? _server;
+  static bool get _prova => !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
+
+  /// Immagine approvata per quel percorso (null = si usa l'originale).
+  static Uint8List? immagine(String percorso) => _immagini[percorso];
+
+  /// Voce del manifesto (chi l'ha cambiata, quando, con che richiesta) o null.
+  static Map<String, dynamic>? voceImmagine(String percorso) => _attiva(_manifesto['immagini'], percorso);
+  static Map<String, dynamic>? voceScritta(String chiave) => _attiva(_manifesto['scritte'], chiave);
+
+  static Map<String, dynamic>? _attiva(Object? gruppo, String chiave) {
+    if (gruppo is! Map) return null;
+    final x = gruppo[chiave];
+    if (x is! Map) return null;
+    final ora = DateTime.now();
+    final dal = DateTime.tryParse('${x['dal'] ?? ''}'), al = DateTime.tryParse('${x['al'] ?? ''}');
+    if (dal != null && ora.isBefore(dal)) return null;
+    if (al != null && !ora.isBefore(al)) return null;
+    return Map<String, dynamic>.from(x);
+  }
+
+  /// All'avvio: prima quello che c'è già sul telefono (subito), poi il server (in sottofondo).
+  static Future<void> avvia() async {
+    if (_prova) return;
+    try {
+      _server = kIsWeb ? Server(base: Uri.base.origin) : Server();
+      if (!kIsWeb) {
+        _cartella = Directory('${(await getApplicationSupportDirectory()).path}/aspetto');
+        final f = File('${_cartella!.path}/$_nomeManifesto');
+        if (await f.exists()) await applica(jsonDecode(await f.readAsString()) as Map<String, dynamic>, salva: false);
+      }
+    } catch (_) {}
+    unawaited(aggiorna());
+  }
+
+  static Future<void> aggiorna() async {
+    final s = _server;
+    if (s == null) return;
+    try {
+      final r = await s.get('/api/aspetto', attesa: const Duration(seconds: 8));
+      if (r.statusCode != 200) return;
+      await applica(jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>);
+    } catch (_) {}
+  }
+
+  /// Applica un manifesto: scarica le immagini che mancano, poi rende effettive le modifiche.
+  static Future<void> applica(Map<String, dynamic> m, {bool salva = true}) async {
+    final nuove = <String, Uint8List>{};
+    final immagini = (m['immagini'] as Map?) ?? const {};
+    for (final percorso in immagini.keys.cast<String>()) {
+      if (_attiva(immagini, percorso) == null) continue; // fuori dal suo periodo (temi delle feste)
+      final v = '${(immagini[percorso] as Map)['v'] ?? ''}';
+      if (!RegExp(r'^[0-9a-f]{24}$').hasMatch(v)) continue;
+      final b = await _leggiImmagine(v);
+      if (b != null) nuove[percorso] = b;
+    }
+    _manifesto = m;
+    _immagini
+      ..clear()
+      ..addAll(nuove);
+    if (salva && _cartella != null) {
+      try {
+        await _cartella!.create(recursive: true);
+        await File('${_cartella!.path}/$_nomeManifesto').writeAsString(jsonEncode(m));
+        // le immagini non più usate si tolgono dal telefono
+        final usate = {for (final x in immagini.values) '${(x as Map)['v']}'};
+        await for (final f in _cartella!.list()) {
+          final nome = f.uri.pathSegments.last;
+          if (nome != _nomeManifesto && !usate.contains(nome)) await f.delete();
+        }
+      } catch (_) {}
+    }
+    // le immagini già in memoria vanno ricaricate dal bundle
+    PaintingBinding.instance.imageCache
+      ..clear()
+      ..clearLiveImages();
+    versione.value++;
+  }
+
+  static Future<Uint8List?> _leggiImmagine(String v) async {
+    final f = _cartella == null ? null : File('${_cartella!.path}/$v');
+    try {
+      if (f != null && await f.exists()) return await f.readAsBytes();
+    } catch (_) {}
+    final s = _server;
+    if (s == null) return null;
+    try {
+      final r = await s.get('/api/aspetto/img/$v', attesa: const Duration(seconds: 20));
+      if (r.statusCode != 200 || r.bodyBytes.isEmpty) return null;
+      if (f != null) {
+        await f.parent.create(recursive: true);
+        await f.writeAsBytes(r.bodyBytes);
+      }
+      return r.bodyBytes;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Solo per le prove.
+  @visibleForTesting
+  static void imposta({Map<String, Uint8List> immagini = const {}, Map<String, String> scritte = const {}}) {
+    _immagini
+      ..clear()
+      ..addAll(immagini);
+    _manifesto = {
+      'immagini': {for (final k in immagini.keys) k: {'v': 'prova'}},
+      'scritte': {for (final e in scritte.entries) e.key: {'testo': e.value}},
+    };
+    PaintingBinding.instance.imageCache.clear();
+    versione.value++;
+  }
+}
+
+/// Bundle degli asset che dà la versione approvata dall'admin quando c'è, altrimenti l'originale.
+class BundleAspetto extends AssetBundle {
+  final AssetBundle base;
+  BundleAspetto([AssetBundle? base]) : base = base ?? rootBundle;
+
+  @override
+  Future<ByteData> load(String key) async {
+    final b = AspettoRemoto.immagine(key);
+    if (b == null) return base.load(key);
+    return ByteData.sublistView(b);
+  }
+
+  @override
+  Future<ui.ImmutableBuffer> loadBuffer(String key) async {
+    final b = AspettoRemoto.immagine(key);
+    if (b == null) return base.loadBuffer(key);
+    return ui.ImmutableBuffer.fromUint8List(b);
+  }
+
+  @override
+  Future<String> loadString(String key, {bool cache = true}) => base.loadString(key, cache: cache);
+
+  @override
+  Future<T> loadStructuredData<T>(String key, Future<T> Function(String value) parser) => base.loadStructuredData(key, parser);
+
+  @override
+  Future<T> loadStructuredBinaryData<T>(String key, FutureOr<T> Function(ByteData data) parser) =>
+      base.loadStructuredBinaryData(key, parser);
+
+  @override
+  void evict(String key) => base.evict(key);
+
+  @override
+  void clear() => base.clear();
+}
+
+/// Una scritta che l'admin può cambiare: chiave stabile, dove si vede, testo originale, lunghezza massima.
+class VoceScritta {
+  final String chiave, dove, originale;
+  final int max;
+  const VoceScritta(this.chiave, this.dove, this.originale, this.max);
+}
+
+/// Scritte del gioco modificabili dal pannello admin. Per aggiungerne una: una voce qui e
+/// `Scritte.t('chiave', 'Originale')` nel punto del gioco dove compare.
+class Scritte {
+  static const catalogo = <VoceScritta>[
+    VoceScritta('home.orbe.classica', 'Home · titolo dell\'orbe grande (Classica)', 'CLASSICA', 14),
+    VoceScritta('home.orbe.classica.sotto', 'Home · sotto il titolo dell\'orbe (Classica)', 'ONLINE · 1 CONTRO 1', 24),
+    VoceScritta('home.orbe.classificata', 'Home · titolo dell\'orbe grande (Classificata)', 'CLASSIFICATA', 14),
+    VoceScritta('home.competizioni', 'Home · pulsante rotondo a sinistra', 'Competizioni', 14),
+    VoceScritta('home.competizioni.sotto', 'Home · sotto «Competizioni»', 'Tornei e leghe', 18),
+    VoceScritta('home.solo', 'Home · pulsante rotondo al centro', 'Solo Mode', 14),
+    VoceScritta('home.solo.sotto', 'Home · sotto «Solo Mode»', 'In singolo', 18),
+    VoceScritta('home.party', 'Home · pulsante rotondo a destra', 'Party Mode', 14),
+    VoceScritta('home.party.sotto', 'Home · sotto «Party Mode»', 'Con gli amici', 18),
+    VoceScritta('home.bloccata', 'Home · sotto i pulsanti ancora chiusi', 'Dopo il Solo', 16),
+    VoceScritta('home.storie', 'Home · pulsante in alto a sinistra', 'Storie', 12),
+    VoceScritta('home.prima', 'Home · titolo per chi inizia', 'La tua prima costellazione', 32),
+    VoceScritta('home.cielo', 'Home · titolo della sezione in fondo', 'Dal cielo di oggi', 28),
+  ];
+
+  /// Il testo da mostrare: quello approvato dall'admin, oppure l'originale.
+  static String t(String chiave, String originale) {
+    final v = AspettoRemoto.voceScritta(chiave)?['testo'];
+    return v is String && v.trim().isNotEmpty ? v : originale;
+  }
+}

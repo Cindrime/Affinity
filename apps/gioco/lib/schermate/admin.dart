@@ -1,4 +1,5 @@
 import 'progetto_avventura.dart';
+import 'admin_aspetto.dart';
 import '../widget/scena_destinazione.dart';
 import 'revisione_cieca.dart';
 import 'rivali.dart';
@@ -40,7 +41,7 @@ class SchermataAdmin extends StatefulWidget {
 }
 
 class _SchermataAdminState extends State<SchermataAdmin> {
-  static const _nomi = ['Enigmi', 'Catalogo', 'Segnalati', 'Categorie', 'Pagella', 'Numeri', 'Diagnostica', 'Giocatori e regali', 'Espansioni', 'Parole', 'Surrexi', 'Casi Detective', 'Rivali di Allusive'];
+  static const _nomi = ['Enigmi', 'Catalogo', 'Segnalati', 'Categorie', 'Pagella', 'Numeri', 'Diagnostica', 'Giocatori e regali', 'Espansioni', 'Parole', 'Surrexi', 'Casi Detective', 'Rivali di Allusive', 'Modifica aspetto'];
 
   List<Widget> get _pagine => [
     _Enigmi(gioco: widget.gioco, prova: widget.enigmiProva),
@@ -56,6 +57,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
     _RegaloAethra(gioco: widget.gioco),
     _CasiAdmin(gioco: widget.gioco),
     RivaliClassica(gioco: widget.gioco, admin: true),
+    AspettoAdmin(gioco: widget.gioco),
   ];
 
   Widget _voce(int indice, String descrizione, IconData icona, Color accento) {
@@ -161,6 +163,9 @@ class _SchermataAdminState extends State<SchermataAdmin> {
               _voce(8, 'Crea, rivedi e pubblica espansioni', Icons.inventory_2_rounded, kOroChiaro),
               _voce(10, 'Stato e accessi Surrexi', Icons.support_agent_rounded, const Color(0xFF8FE5BE)),
             ], kOroChiaro),
+            _gruppo('Aspetto del gioco', 'Immagini e scritte nuove senza aggiornare l’app', Icons.palette_rounded, [
+              _voce(13, 'Cambia immagini (FLUX) e scritte, con anteprima', Icons.brush_rounded, const Color(0xFFBBA6FF)),
+            ], const Color(0xFFBBA6FF)),
           ])),
       ]))),
     );

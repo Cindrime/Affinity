@@ -1,0 +1,626 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:ui' as ui;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../servizi/aspetto_remoto.dart';
+import '../servizi/dati.dart';
+import '../tema.dart';
+
+/// Pannello admin · «Modifica aspetto» (6/12/2026): scegli un'immagine o una scritta del gioco,
+/// scrivi cosa vuoi, guarda l'anteprima e, se ti piace, approvala: arriva a tutti i giocatori
+/// senza una nuova versione dell'app. Si può sempre tornare all'originale.
+class AspettoAdmin extends StatelessWidget {
+  final Gioco gioco;
+  const AspettoAdmin({super.key, required this.gioco});
+
+  @override
+  Widget build(BuildContext context) => DefaultTabController(
+        length: 3,
+        child: Column(children: [
+          const TabBar(tabs: [Tab(text: 'Immagini'), Tab(text: 'Scritte'), Tab(text: 'Registro')]),
+          Expanded(
+            child: TabBarView(children: [
+              _ElencoImmagini(gioco: gioco),
+              _ElencoScritte(gioco: gioco),
+              _Registro(gioco: gioco),
+            ]),
+          ),
+        ]),
+      );
+}
+
+/// Le cartelle di immagini che si possono cambiare, con un nome comprensibile.
+const _gruppiImmagini = <(String, String)>[
+  ('assets/grafica/arte/', 'Scene, copertine e pulsanti rotondi'),
+  ('assets/grafica/sfondi/', 'Sfondi delle schermate'),
+  ('assets/studio/banner/', 'Strisce delle modalità'),
+  ('assets/grafica/skin/', 'Orbi del negozio'),
+  ('assets/grafica/coppe/', 'Coppe'),
+  ('assets/grafica/emblemi/', 'Gradi'),
+  ('assets/grafica/avatar/', 'Avatar'),
+  ('assets/studio/profilo/', 'Sfondi del profilo'),
+];
+
+String _nomeBello(String percorso) {
+  final f = percorso.split('/').last.split('.').first.replaceAll('_', ' ');
+  return f.isEmpty ? percorso : f[0].toUpperCase() + f.substring(1);
+}
+
+Future<(Map<String, dynamic>?, String?)> _post(Gioco g, String rotta, Map<String, dynamic> dati, {int secondi = 60}) async {
+  try {
+    final r = await g.server.post('/api/gestione/$rotta', dati, intestazioni: g.account.auth, attesa: Duration(seconds: secondi));
+    final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+    if (r.statusCode >= 400 || j['errore'] != null) return (null, '${j['errore'] ?? 'Errore del server (${r.statusCode}).'}');
+    return (j..['_stato'] = r.statusCode, null);
+  } on TimeoutException {
+    return (null, 'Il server non ha risposto in tempo: riprova.');
+  } catch (_) {
+    return (null, 'Connessione non riuscita: controlla la rete e riprova.');
+  }
+}
+
+Future<bool> _conferma(BuildContext context, String titolo, String testo, String si) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(titolo),
+        content: Text(testo),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(si)),
+        ],
+      ),
+    ) ??
+    false;
+
+void _avviso(BuildContext context, String t) =>
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+
+// ------------------------------------------------------------------ immagini
+
+class _ElencoImmagini extends StatefulWidget {
+  final Gioco gioco;
+  const _ElencoImmagini({required this.gioco});
+  @override
+  State<_ElencoImmagini> createState() => _ElencoImmaginiState();
+}
+
+class _ElencoImmaginiState extends State<_ElencoImmagini> with AutomaticKeepAliveClientMixin {
+  Map<String, List<String>>? _gruppi;
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void initState() {
+    super.initState();
+    AspettoRemoto.versione.addListener(_cambiato);
+    _carica();
+  }
+
+  @override
+  void dispose() {
+    AspettoRemoto.versione.removeListener(_cambiato);
+    super.dispose();
+  }
+
+  void _cambiato() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _carica() async {
+    final tutti = (await AssetManifest.loadFromAssetBundle(rootBundle)).listAssets();
+    final g = <String, List<String>>{};
+    for (final (cartella, nome) in _gruppiImmagini) {
+      final l = tutti.where((a) => a.startsWith(cartella) && !a.substring(cartella.length).contains('/') && RegExp(r'\.(webp|png|jpe?g)$').hasMatch(a)).toList()..sort();
+      if (l.isNotEmpty) g[nome] = l;
+    }
+    if (mounted) setState(() => _gruppi = g);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final g = _gruppi;
+    if (g == null) return const Center(child: CircularProgressIndicator());
+    return ListView(padding: const EdgeInsets.fromLTRB(14, 12, 14, 30), children: [
+      const Text('Tocca un\'immagine, scrivi cosa vuoi e guarda l\'anteprima. Solo quando premi «Approva» la vedono tutti i giocatori, alla prossima apertura del gioco.',
+          style: TextStyle(color: kSmorto, height: 1.4)),
+      for (final e in g.entries) ...[
+        const SizedBox(height: 16),
+        Text(e.key, style: serif(19)),
+        const SizedBox(height: 8),
+        GridView.count(
+          crossAxisCount: 3,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          children: [for (final p in e.value) _Miniatura(percorso: p, onTap: () => _apri(p))],
+        ),
+      ],
+    ]);
+  }
+
+  void _apri(String p) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => EditorImmagine(gioco: widget.gioco, percorso: p)));
+}
+
+class _Miniatura extends StatelessWidget {
+  final String percorso;
+  final VoidCallback onTap;
+  const _Miniatura({required this.percorso, required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    final cambiata = AspettoRemoto.voceImmagine(percorso) != null;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: const Color(0xFF15122C),
+          border: Border.all(color: cambiata ? kCiano : kBordoOro, width: cambiata ? 2 : 1),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(fit: StackFit.expand, children: [
+          // passa dal bundle del gioco: mostra la versione attuale (approvata o originale)
+          Image.asset(percorso, fit: BoxFit.cover, cacheWidth: 240, errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: kSmorto)),
+          Positioned(
+            left: 0, right: 0, bottom: 0,
+            child: Container(
+              color: const Color(0xB0110D25),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+              child: Text(_nomeBello(percorso), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 11)),
+            ),
+          ),
+          if (cambiata)
+            const Positioned(top: 4, right: 4, child: Icon(Icons.auto_awesome, color: kCiano, size: 18)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Dimensioni da chiedere a FLUX: stessa forma dell'originale, lati multipli di 16 tra 256 e 1536.
+@visibleForTesting
+(int, int) misureFlux(int larghezza, int altezza) {
+  final lungo = larghezza > altezza ? larghezza : altezza, corto = larghezza > altezza ? altezza : larghezza;
+  var s = (lungo >= 900 ? 1344 : 1024) / lungo;
+  if (corto * s < 256) s = 256 / corto;
+  int m(double x) => ((x / 16).round() * 16).clamp(256, 1536);
+  return (m(larghezza * s), m(altezza * s));
+}
+
+class EditorImmagine extends StatefulWidget {
+  final Gioco gioco;
+  final String percorso;
+  const EditorImmagine({super.key, required this.gioco, required this.percorso});
+  @override
+  State<EditorImmagine> createState() => _EditorImmagineState();
+}
+
+class _EditorImmagineState extends State<EditorImmagine> {
+  final _prompt = TextEditingController();
+  bool _stile = true, _occupato = false;
+  String? _stato, _promptUsato;
+  Uint8List? _originale, _anteprima;
+  ui.Image? _imgOriginale;
+  bool _trasparente = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _caricaOriginale();
+  }
+
+  @override
+  void dispose() {
+    _prompt.dispose();
+    _imgOriginale?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _caricaOriginale() async {
+    final b = (await rootBundle.load(widget.percorso)).buffer.asUint8List();
+    final img = await _decodifica(b);
+    final px = await img.toByteData(format: ui.ImageByteFormat.rawRgba);
+    var trasparente = false;
+    if (px != null) {
+      for (var i = 3; i < px.lengthInBytes; i += 4 * 7) {
+        if (px.getUint8(i) < 250) { trasparente = true; break; }
+      }
+    }
+    if (!mounted) return;
+    setState(() { _originale = b; _imgOriginale = img; _trasparente = trasparente; });
+  }
+
+  static Future<ui.Image> _decodifica(Uint8List b) async {
+    final codec = await ui.instantiateImageCodec(b);
+    return (await codec.getNextFrame()).image;
+  }
+
+  /// Per le immagini con parti trasparenti (orbi, coppe, gradi) si tiene la forma dell'originale:
+  /// la nuova immagine viene ritagliata con la sagoma di quella vecchia.
+  Future<Uint8List> _conForma(Uint8List generata) async {
+    final o = _imgOriginale;
+    if (!_trasparente || o == null) return generata;
+    final n = await _decodifica(generata);
+    final w = o.width.toDouble(), h = o.height.toDouble();
+    final rec = ui.PictureRecorder();
+    final c = Canvas(rec, Rect.fromLTWH(0, 0, w, h));
+    // «cover»: riempie tutta l'area senza deformare
+    final s = (w / n.width) > (h / n.height) ? w / n.width : h / n.height;
+    final sw = w / s, sh = h / s;
+    c.drawImageRect(n, Rect.fromLTWH((n.width - sw) / 2, (n.height - sh) / 2, sw, sh), Rect.fromLTWH(0, 0, w, h), Paint()..filterQuality = FilterQuality.high);
+    c.drawImage(o, Offset.zero, Paint()..blendMode = BlendMode.dstIn);
+    final img = await rec.endRecording().toImage(o.width, o.height);
+    final png = await img.toByteData(format: ui.ImageByteFormat.png);
+    n.dispose();
+    img.dispose();
+    return png!.buffer.asUint8List();
+  }
+
+  Future<void> _genera() async {
+    final o = _imgOriginale;
+    final testo = _prompt.text.trim();
+    if (o == null) return;
+    if (testo.length < 3) return _avviso(context, 'Scrivi cosa vuoi nell\'immagine.');
+    FocusScope.of(context).unfocus();
+    final (w, h) = misureFlux(o.width, o.height);
+    setState(() { _occupato = true; _stato = 'FLUX sta disegnando… di solito 15-30 secondi, la prima volta anche 3 minuti.'; });
+    var (j, e) = await _post(widget.gioco, 'aspetto-genera-immagine',
+        {'prompt': testo, 'larghezza': w, 'altezza': h, 'stile': _stile, 'descrizione': _nomeBello(widget.percorso)}, secondi: 200);
+    final inizio = DateTime.now();
+    // GPU occupata (Mira o Allusive): l'immagine resta in coda sul pod, si richiede finché è pronta
+    while (e == null && j != null && j['_stato'] == 202 && DateTime.now().difference(inizio).inMinutes < 12) {
+      final lavoro = j['lavoro'];
+      final prompt = j['prompt'];
+      if (!mounted) return;
+      setState(() => _stato = 'La GPU è occupata: l\'immagine è in coda (${j!['davanti'] ?? 0} prima di lei) e parte appena c\'è posto.');
+      await Future<void>.delayed(const Duration(seconds: 15));
+      (j, e) = await _post(widget.gioco, 'aspetto-genera-immagine', {'lavoro': lavoro}, secondi: 200);
+      j?['prompt'] ??= prompt;
+    }
+    if (!mounted) return;
+    if (e != null || j == null || j['immagine'] is! String) {
+      setState(() { _occupato = false; _stato = null; });
+      return _avviso(context, e ?? 'L\'immagine non è arrivata: riprova.');
+    }
+    final finale = await _conForma(base64Decode(j['immagine'] as String));
+    if (!mounted) return;
+    setState(() { _anteprima = finale; _promptUsato = j!['prompt']?.toString(); _occupato = false; _stato = null; });
+  }
+
+  Future<void> _approva() async {
+    final a = _anteprima;
+    if (a == null) return;
+    if (!await _conferma(context, 'Pubblicare?', 'Tutti i giocatori vedranno questa immagine alla prossima apertura del gioco. Potrai sempre tornare all\'originale.', 'Approva')) return;
+    setState(() { _occupato = true; _stato = 'Pubblico…'; });
+    final (j, e) = await _post(widget.gioco, 'aspetto-approva',
+        {'tipo': 'immagine', 'chiave': widget.percorso, 'immagine': base64Encode(a), 'prompt': _prompt.text.trim()});
+    if (j?['manifesto'] is Map) await AspettoRemoto.applica(Map<String, dynamic>.from(j!['manifesto'] as Map));
+    if (!mounted) return;
+    setState(() { _occupato = false; _stato = null; if (e == null) _anteprima = null; });
+    _avviso(context, e ?? 'Fatto! L\'immagine nuova è pubblicata.');
+  }
+
+  Future<void> _ripristina() async {
+    if (!await _conferma(context, 'Tornare all\'originale?', 'Tutti i giocatori rivedranno l\'immagine originale del gioco.', 'Ripristina')) return;
+    setState(() => _occupato = true);
+    final (j, e) = await _post(widget.gioco, 'aspetto-ripristina', {'tipo': 'immagine', 'chiave': widget.percorso});
+    if (j?['manifesto'] is Map) await AspettoRemoto.applica(Map<String, dynamic>.from(j!['manifesto'] as Map));
+    if (!mounted) return;
+    setState(() => _occupato = false);
+    _avviso(context, e ?? 'Ripristinata l\'immagine originale.');
+  }
+
+  Widget _riquadro(String titolo, Uint8List? b, {Color bordo = kBordoOro}) {
+    final o = _imgOriginale;
+    final ratio = o == null ? 1.0 : o.width / o.height;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(titolo, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
+      const SizedBox(height: 6),
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 300),
+        child: AspectRatio(
+          aspectRatio: ratio,
+          child: Container(
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: bordo), color: const Color(0xFF15122C)),
+            clipBehavior: Clip.antiAlias,
+            child: b == null ? const Center(child: CircularProgressIndicator()) : Image.memory(b, fit: BoxFit.contain, gaplessPlayback: true),
+          ),
+        ),
+      ),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final voce = AspettoRemoto.voceImmagine(widget.percorso);
+    final attuale = AspettoRemoto.immagine(widget.percorso);
+    return Scaffold(
+      backgroundColor: kInchiostro,
+      appBar: AppBar(backgroundColor: kInchiostro, title: Text(_nomeBello(widget.percorso), style: serif(21))),
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 40), children: [
+        Text(widget.percorso, style: const TextStyle(color: kSmorto, fontSize: 11)),
+        const SizedBox(height: 12),
+        _riquadro('Originale', _originale),
+        if (voce != null && attuale != null) ...[
+          const SizedBox(height: 14),
+          _riquadro('Ora nel gioco (cambiata da @${voce['chi'] ?? '?'})', attuale, bordo: kCiano),
+          if ('${voce['prompt'] ?? ''}'.isNotEmpty)
+            Padding(padding: const EdgeInsets.only(top: 4), child: Text('Richiesta: ${voce['prompt']}', style: const TextStyle(color: kSmorto, fontSize: 12))),
+        ],
+        if (_trasparente)
+          const Padding(
+            padding: EdgeInsets.only(top: 10),
+            child: Text('Questa immagine ha parti trasparenti: la nuova verrà ritagliata con la stessa forma.', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+          ),
+        const SizedBox(height: 18),
+        TextField(
+          controller: _prompt,
+          minLines: 2,
+          maxLines: 5,
+          maxLength: 800,
+          enabled: !_occupato,
+          style: const TextStyle(color: kTesto),
+          decoration: const InputDecoration(
+            labelText: 'Cosa vuoi in questa immagine?',
+            hintText: 'Es. una cometa dorata sopra una città di cristallo, atmosfera natalizia',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: _stile,
+          onChanged: _occupato ? null : (v) => setState(() => _stile = v),
+          title: const Text('Mantieni lo stile del gioco', style: TextStyle(color: kTesto)),
+          subtitle: const Text('Colori indaco, viola e oro, niente scritte nell\'immagine', style: TextStyle(color: kSmorto, fontSize: 12)),
+        ),
+        const SizedBox(height: 6),
+        PulsanteOro(_anteprima == null ? 'Genera anteprima' : 'Rigenera', onTap: _occupato || _imgOriginale == null ? null : _genera),
+        if (_stato != null) ...[
+          const SizedBox(height: 14),
+          Row(children: [
+            const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)),
+            const SizedBox(width: 12),
+            Expanded(child: Text(_stato!, style: const TextStyle(color: kTesto))),
+          ]),
+        ],
+        if (_anteprima != null) ...[
+          const SizedBox(height: 18),
+          _riquadro('Anteprima (la vedi solo tu)', _anteprima, bordo: kViola),
+          if (_promptUsato != null)
+            Padding(padding: const EdgeInsets.only(top: 4), child: Text('Prompt inviato a FLUX: $_promptUsato', style: const TextStyle(color: kSmorto, fontSize: 11))),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: _occupato ? null : _approva,
+            icon: const Icon(Icons.check_circle_rounded),
+            label: const Text('Approva e pubblica a tutti'),
+          ),
+        ],
+        if (voce != null) ...[
+          const SizedBox(height: 20),
+          OutlinedButton.icon(
+            onPressed: _occupato ? null : _ripristina,
+            icon: const Icon(Icons.restore_rounded),
+            label: const Text('Ripristina l\'originale'),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+// ------------------------------------------------------------------ scritte
+
+class _ElencoScritte extends StatefulWidget {
+  final Gioco gioco;
+  const _ElencoScritte({required this.gioco});
+  @override
+  State<_ElencoScritte> createState() => _ElencoScritteState();
+}
+
+class _ElencoScritteState extends State<_ElencoScritte> {
+  @override
+  void initState() {
+    super.initState();
+    AspettoRemoto.versione.addListener(_cambiato);
+  }
+
+  @override
+  void dispose() {
+    AspettoRemoto.versione.removeListener(_cambiato);
+    super.dispose();
+  }
+
+  void _cambiato() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(14, 12, 14, 30), children: [
+        const Text('Le scritte che puoi cambiare senza aggiornare l\'app. Per aggiungerne altre serve una nuova versione del gioco.',
+            style: TextStyle(color: kSmorto, height: 1.4)),
+        const SizedBox(height: 10),
+        for (final v in Scritte.catalogo)
+          Card(
+            color: const Color(0xFF172036),
+            child: ListTile(
+              title: Text(Scritte.t(v.chiave, v.originale), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700)),
+              subtitle: Text(
+                  AspettoRemoto.voceScritta(v.chiave) != null ? '${v.dove}\nOriginale: ${v.originale}' : v.dove,
+                  style: const TextStyle(color: kSmorto, fontSize: 12)),
+              isThreeLine: AspettoRemoto.voceScritta(v.chiave) != null,
+              trailing: AspettoRemoto.voceScritta(v.chiave) != null
+                  ? const Icon(Icons.auto_awesome, color: kCiano)
+                  : const Icon(Icons.chevron_right_rounded, color: kOroChiaro),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => EditorScritta(gioco: widget.gioco, voce: v))),
+            ),
+          ),
+      ]);
+}
+
+class EditorScritta extends StatefulWidget {
+  final Gioco gioco;
+  final VoceScritta voce;
+  const EditorScritta({super.key, required this.gioco, required this.voce});
+  @override
+  State<EditorScritta> createState() => _EditorScrittaState();
+}
+
+class _EditorScrittaState extends State<EditorScritta> {
+  final _prompt = TextEditingController();
+  late final _finale = TextEditingController(text: Scritte.t(widget.voce.chiave, widget.voce.originale));
+  List<String> _proposte = const [];
+  bool _occupato = false;
+
+  @override
+  void dispose() {
+    _prompt.dispose();
+    _finale.dispose();
+    super.dispose();
+  }
+
+  Future<void> _proponi() async {
+    final v = widget.voce;
+    if (_prompt.text.trim().length < 3) return _avviso(context, 'Scrivi come vuoi cambiarla.');
+    FocusScope.of(context).unfocus();
+    setState(() => _occupato = true);
+    final (j, e) = await _post(widget.gioco, 'aspetto-genera-scritta', {
+      'originale': v.originale, 'attuale': Scritte.t(v.chiave, v.originale), 'prompt': _prompt.text.trim(), 'dove': v.dove, 'max': v.max,
+    });
+    if (!mounted) return;
+    setState(() { _occupato = false; _proposte = [for (final x in (j?['proposte'] as List? ?? const [])) '$x']; });
+    if (e != null) _avviso(context, e);
+  }
+
+  Future<void> _approva() async {
+    final t = _finale.text.trim();
+    if (t.isEmpty || t.length > widget.voce.max) return _avviso(context, 'La scritta deve avere da 1 a ${widget.voce.max} caratteri.');
+    if (!await _conferma(context, 'Pubblicare?', '«$t» comparirà a tutti i giocatori alla prossima apertura del gioco.', 'Approva')) return;
+    setState(() => _occupato = true);
+    final (j, e) = await _post(widget.gioco, 'aspetto-approva', {'tipo': 'scritta', 'chiave': widget.voce.chiave, 'testo': t, 'prompt': _prompt.text.trim()});
+    if (j?['manifesto'] is Map) await AspettoRemoto.applica(Map<String, dynamic>.from(j!['manifesto'] as Map));
+    if (!mounted) return;
+    setState(() => _occupato = false);
+    _avviso(context, e ?? 'Fatto! La scritta nuova è pubblicata.');
+  }
+
+  Future<void> _ripristina() async {
+    if (!await _conferma(context, 'Tornare all\'originale?', 'Tutti i giocatori rivedranno «${widget.voce.originale}».', 'Ripristina')) return;
+    setState(() => _occupato = true);
+    final (j, e) = await _post(widget.gioco, 'aspetto-ripristina', {'tipo': 'scritta', 'chiave': widget.voce.chiave});
+    if (j?['manifesto'] is Map) await AspettoRemoto.applica(Map<String, dynamic>.from(j!['manifesto'] as Map));
+    if (!mounted) return;
+    setState(() { _occupato = false; if (e == null) _finale.text = widget.voce.originale; });
+    _avviso(context, e ?? 'Ripristinata la scritta originale.');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final v = widget.voce;
+    final cambiata = AspettoRemoto.voceScritta(v.chiave);
+    return Scaffold(
+      backgroundColor: kInchiostro,
+      appBar: AppBar(backgroundColor: kInchiostro, title: Text('Scritta', style: serif(21))),
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 40), children: [
+        Text(v.dove, style: const TextStyle(color: kSmorto)),
+        const SizedBox(height: 10),
+        Text('Originale: ${v.originale}', style: const TextStyle(color: kTesto)),
+        if (cambiata != null)
+          Text('Ora nel gioco: ${cambiata['testo']} (da @${cambiata['chi'] ?? '?'})', style: const TextStyle(color: kCiano)),
+        const SizedBox(height: 18),
+        TextField(
+          controller: _prompt,
+          minLines: 1,
+          maxLines: 3,
+          maxLength: 500,
+          enabled: !_occupato,
+          style: const TextStyle(color: kTesto),
+          decoration: const InputDecoration(labelText: 'Come vuoi cambiarla?', hintText: 'Es. più invitante, tema natalizio', border: OutlineInputBorder()),
+        ),
+        PulsanteOro('Proponimi 3 versioni', onTap: _occupato ? null : _proponi),
+        if (_occupato) const Padding(padding: EdgeInsets.only(top: 14), child: LinearProgressIndicator()),
+        if (_proposte.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          const Text('Tocca una proposta per sceglierla:', style: TextStyle(color: kOroChiaro)),
+          const SizedBox(height: 6),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final p in _proposte)
+              ActionChip(label: Text(p), onPressed: () => setState(() => _finale.text = p)),
+          ]),
+        ],
+        const SizedBox(height: 20),
+        TextField(
+          controller: _finale,
+          maxLength: v.max,
+          enabled: !_occupato,
+          style: serif(20, spacing: 0),
+          decoration: const InputDecoration(labelText: 'Testo da pubblicare (puoi anche scriverlo tu)', border: OutlineInputBorder()),
+        ),
+        FilledButton.icon(
+          onPressed: _occupato ? null : _approva,
+          icon: const Icon(Icons.check_circle_rounded),
+          label: const Text('Approva e pubblica a tutti'),
+        ),
+        if (cambiata != null) ...[
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            onPressed: _occupato ? null : _ripristina,
+            icon: const Icon(Icons.restore_rounded),
+            label: const Text('Ripristina l\'originale'),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+// ------------------------------------------------------------------ registro
+
+class _Registro extends StatefulWidget {
+  final Gioco gioco;
+  const _Registro({required this.gioco});
+  @override
+  State<_Registro> createState() => _RegistroState();
+}
+
+class _RegistroState extends State<_Registro> {
+  List<Map<String, dynamic>>? _voci;
+  String? _errore;
+
+  @override
+  void initState() {
+    super.initState();
+    _carica();
+  }
+
+  Future<void> _carica() async {
+    final (j, e) = await widget.gioco.account.gestione('aspetto');
+    if (!mounted) return;
+    setState(() {
+      _errore = e;
+      _voci = [for (final x in (j?['registro'] as List? ?? const [])) Map<String, dynamic>.from(x as Map)];
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_errore != null) return Center(child: Text(_errore!, style: const TextStyle(color: kSmorto)));
+    final v = _voci;
+    if (v == null) return const Center(child: CircularProgressIndicator());
+    return RefreshIndicator(
+      onRefresh: _carica,
+      child: ListView(padding: const EdgeInsets.all(14), children: [
+        if (v.isEmpty) const Text('Ancora nessuna modifica.', style: TextStyle(color: kSmorto)),
+        for (final x in v)
+          ListTile(
+            title: Text('${x['azione']}', style: const TextStyle(color: kTesto)),
+            subtitle: Text('@${x['chi']} · ${'${x['quando']}'.replaceFirst('T', ' ').split('.').first}', style: const TextStyle(color: kSmorto, fontSize: 12)),
+          ),
+      ]),
+    );
+  }
+}

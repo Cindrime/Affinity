@@ -1,0 +1,271 @@
+// «Modifica aspetto» (6/12/2026): dal pannello admin si cambia un'immagine o una scritta del gioco
+// senza una nuova build. L'admin scrive cosa vuole, vede l'anteprima (immagini con FLUX sul pod,
+// scritte con Workers AI), e se approva la nuova versione arriva a tutti i giocatori.
+//
+// Il gioco chiede GET /api/aspetto all'avvio: è il «manifesto» delle modifiche attive. Le immagini
+// si scaricano da GET /api/aspetto/img/<impronta> (contenuto immutabile, si tiene in cache per sempre).
+// Se una voce manca, la rete non c'è o il file non arriva, il gioco usa l'originale dentro l'app.
+//
+// Ogni voce può avere «dal» e «al» (ISO): i temi delle feste useranno lo stesso manifesto, con le date.
+import { DurableObject } from "cloudflare:workers";
+
+const MODELLI_TESTO = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/google/gemma-4-26b-a4b-it"];
+const MAX_IMMAGINE = 1500000; // byte: un valore del Durable Object arriva a 2 MB
+const TIPI_IMMAGINE = new Set(["image/jpeg", "image/png", "image/webp"]);
+const CHIAVE_IMMAGINE = /^assets\/[a-z0-9_\/.-]{3,160}\.(webp|png|jpg|jpeg)$/;
+const CHIAVE_SCRITTA = /^[a-z0-9_.-]{2,80}$/;
+const STILE = "Painterly cosmic fantasy illustration for the mobile word game Allusive: deep indigo and violet night sky, warm gold highlights, soft glow, elegant and readable, no text, no letters, no watermark.";
+
+const J = (x, status = 200, extra = {}) => Response.json(x, { status, headers: { "cache-control": "no-store", ...extra } });
+
+/** Archivio delle modifiche: manifesto, immagini approvate e registro delle azioni. */
+export class Aspetto extends DurableObject {
+  async manifesto() {
+    return (await this.ctx.storage.get("manifesto")) || { versione: 0, immagini: {}, scritte: {} };
+  }
+
+  async fetch(req) {
+    const u = new URL(req.url), st = this.ctx.storage;
+    if (u.pathname === "/manifesto") return Response.json(await this.manifesto());
+    if (u.pathname === "/registro") return Response.json({ registro: (await st.get("registro")) || [] });
+    if (u.pathname.startsWith("/img/")) {
+      const v = await st.get("img:" + u.pathname.slice(5));
+      if (!v) return new Response("non trovata", { status: 404 });
+      return new Response(v.dati, { headers: { "content-type": v.tipo } });
+    }
+    if (req.method !== "POST") return new Response("no", { status: 405 });
+    // per le immagini i byte sono il corpo e il resto sta nell'intestazione x-meta
+    const meta = req.headers.get("x-meta");
+    const b = meta ? { ...JSON.parse(decodeURIComponent(meta)), dati: await req.arrayBuffer() } : await req.json();
+    const m = await this.manifesto(), ora = new Date().toISOString();
+    const finestra = {};
+    for (const k of ["dal", "al"]) if (typeof b[k] === "string" && !isNaN(Date.parse(b[k]))) finestra[k] = new Date(b[k]).toISOString();
+    let azione;
+    if (u.pathname === "/approva-immagine") {
+      // l'immagine arriva già decodificata (ArrayBuffer) dal Worker; l'impronta ne identifica il contenuto
+      await st.put("img:" + b.impronta, { dati: b.dati, tipo: b.tipo });
+      m.immagini[b.chiave] = { v: b.impronta, tipo: b.tipo, quando: ora, chi: b.chi, prompt: b.prompt || "", ...finestra };
+      azione = "immagine " + b.chiave;
+    } else if (u.pathname === "/approva-scritta") {
+      m.scritte[b.chiave] = { testo: b.testo, quando: ora, chi: b.chi, prompt: b.prompt || "", ...finestra };
+      azione = "scritta " + b.chiave + " → «" + b.testo + "»";
+    } else if (u.pathname === "/ripristina") {
+      const gruppo = b.tipo === "scritta" ? m.scritte : m.immagini;
+      if (!gruppo[b.chiave]) return Response.json({ ok: true, gia: true, manifesto: m });
+      delete gruppo[b.chiave];
+      azione = "ripristinato l'originale di " + b.chiave;
+    } else return new Response("no", { status: 404 });
+    m.versione = (m.versione || 0) + 1;
+    m.aggiornato = ora;
+    await st.put("manifesto", m);
+    // le immagini non più usate si cancellano (il registro tiene solo il testo)
+    const usate = new Set(Object.values(m.immagini).map((x) => x.v));
+    for (const [k] of await st.list({ prefix: "img:" })) if (!usate.has(k.slice(4))) await st.delete(k);
+    const registro = (await st.get("registro")) || [];
+    registro.unshift({ quando: ora, chi: b.chi, azione });
+    await st.put("registro", registro.slice(0, 60));
+    return Response.json({ ok: true, manifesto: m });
+  }
+}
+
+const archivio = (env) => env.ASPETTO.get(env.ASPETTO.idFromName("aspetto"));
+
+/** Voci del manifesto attive adesso (le altre restano salvate ma il gioco non le vede). */
+export function attive(m, ora = Date.now()) {
+  const filtra = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, x]) =>
+    (!x.dal || Date.parse(x.dal) <= ora) && (!x.al || Date.parse(x.al) > ora)));
+  return { versione: m.versione || 0, immagini: filtra(m.immagini), scritte: filtra(m.scritte) };
+}
+
+async function impronta(buf) {
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", buf));
+  return Array.from(h.slice(0, 12), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function daBase64(s) {
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+/** Il formato vero dell'immagine, dai primi byte (non ci si fida del nome). */
+function tipoDaByte(b) {
+  if (b[0] === 0xff && b[1] === 0xd8) return "image/jpeg";
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "image/png";
+  if (b[0] === 0x52 && b[1] === 0x49 && b[8] === 0x57 && b[9] === 0x45) return "image/webp";
+  return null;
+}
+
+/** Una risposta di Workers AI, qualunque sia la forma (vecchia «response» o stile chat). */
+function testoAI(r) {
+  if (!r) return "";
+  if (typeof r === "string") return r;
+  if (typeof r.response === "string") return r.response;
+  if (r.response && typeof r.response === "object") return JSON.stringify(r.response);
+  const c = r.choices && r.choices[0];
+  return (c && c.message && c.message.content) || "";
+}
+
+async function chiediAI(env, prompt, maxToken = 400) {
+  if (!env.AI) return null;
+  for (const modello of MODELLI_TESTO) {
+    try {
+      const r = await env.AI.run(modello, { messages: [{ role: "user", content: prompt }], max_tokens: maxToken, temperature: 0.8 });
+      const t = testoAI(r).trim();
+      if (t) return t;
+    } catch (e) { console.log("ASPETTO_AI", modello, String(e)); }
+  }
+  return null;
+}
+
+function json(testo) {
+  if (!testo) return null;
+  const a = testo.indexOf("{"), z = testo.lastIndexOf("}");
+  if (a < 0 || z < a) return null;
+  try { return JSON.parse(testo.slice(a, z + 1)); } catch (e) { return null; }
+}
+
+/** La richiesta dell'admin (in italiano) diventa un prompt inglese per FLUX, senza passare da Mira. */
+export async function promptImmagine(env, richiesta, { stile = true, descrizione = "" } = {}) {
+  const t = await chiediAI(env,
+    "You write prompts for the FLUX image model. Turn this request (it may be in Italian) into one English prompt, " +
+    "max 70 words, concrete visual description only, no text or letters in the image. " +
+    (descrizione ? "The image is used in the game as: " + descrizione + ". " : "") +
+    'Reply only with JSON {"prompt": "..."}.\nRequest: ' + richiesta, 300);
+  const p = (json(t)?.prompt || "").toString().trim() || richiesta;
+  return (stile ? p + " " + STILE : p).slice(0, 1400);
+}
+
+/** Tre proposte per una scritta del gioco. */
+export async function proposteScritta(env, { originale, attuale, richiesta, dove, max }) {
+  const lim = Math.max(4, Math.min(+max || 40, 200));
+  const t = await chiediAI(env,
+    "Sei l'autore dei testi di Allusive, un gioco di parole per iPhone in italiano (stile elegante, cosmico, caldo, mai volgare). " +
+    "Devi riscrivere una scritta del gioco.\n" +
+    "Dove appare: " + (dove || "nel gioco") + "\nTesto originale: «" + originale + "»\n" +
+    (attuale && attuale !== originale ? "Testo attuale: «" + attuale + "»\n" : "") +
+    "Cosa vuole l'admin: " + richiesta + "\n" +
+    "Regole: al massimo " + lim + " caratteri per proposta, stesso uso delle maiuscole dell'originale, niente virgolette, niente emoji se l'originale non ne ha.\n" +
+    'Rispondi solo con JSON {"proposte": ["...", "...", "..."]} con 3 proposte diverse.', 400);
+  const lista = json(t)?.proposte;
+  if (!Array.isArray(lista)) return [];
+  const viste = new Set();
+  return lista.map((x) => String(x || "").replace(/^[«"'“]+|[»"'”]+$/g, "").trim())
+    .filter((x) => x && x.length <= lim && !viste.has(x) && viste.add(x)).slice(0, 3);
+}
+
+/** Immagine da FLUX sul pod di Mira (stesso gateway delle immagini di Mira, coda a bassa priorità). */
+async function immaginePod(env, corpo) {
+  if (!env.AEHTRA_CHATPOD) return { errore: "Le immagini non sono collegate a questo server.", status: 503 };
+  let pod;
+  try { pod = await env.AEHTRA_CHATPOD.attuale(); } catch (e) { pod = null; }
+  if (!pod) return { errore: "Il pod è spento o in preparazione: le immagini non sono disponibili adesso.", status: 503 };
+  const thunder = pod.provider === "thunder" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(pod.id);
+  if (!thunder && !/^[a-z0-9]{1,40}$/.test(String(pod.id))) return { errore: "Pod non valido.", status: 503 };
+  if (!pod.token) return { errore: "Questo pod non accetta richieste di immagini dal gioco.", status: 503 };
+  const host = thunder ? pod.id + "-8000.thundercompute.net" : pod.id + "-8000.proxy.runpod.net";
+  let r;
+  try {
+    r = await (env.FETCH_POD || fetch)("https://" + host + "/v1/surrexi2/immagini", {
+      method: "POST", redirect: "manual", body: JSON.stringify(corpo),
+      headers: { "content-type": "application/json", "x-surrexi2-token": pod.token },
+      signal: AbortSignal.timeout(175000),
+    });
+  } catch (e) { return { errore: "Il pod non risponde: riprova tra poco.", status: 503 }; }
+  if (r.status === 404 && !corpo.lavoro) return { errore: "Le immagini non sono ancora attive su questo pod.", status: 503 };
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 202) return { lavoro: j.lavoro, davanti: j.davanti || 0, status: 202 };
+  if (!r.ok || !j.immagine) return { errore: j.errore || j.detail || "Immagine non riuscita: riprova.", status: r.status >= 400 ? r.status : 502 };
+  return { immagine: j.immagine, seme: j.seme, ms: j.ms, status: 200 };
+}
+
+const mult16 = (x) => Math.max(256, Math.min(1536, Math.round(x / 16) * 16));
+
+/** Rotte pubbliche (/api/aspetto) e del pannello admin (/api/gestione/aspetto*). */
+export async function rotteAspetto(req, env, ctx) {
+  const u = new URL(req.url), p = u.pathname;
+  if (!env.ASPETTO) return J({ errore: "Modifica aspetto non attiva su questo server." }, 503);
+  // ---- pubbliche: il gioco legge il manifesto e scarica le immagini
+  if (p === "/api/aspetto") {
+    const m = await (await archivio(env).fetch(new Request("https://x/manifesto"))).json();
+    return J(attive(m), 200, { "cache-control": "public, max-age=60" });
+  }
+  if (p.startsWith("/api/aspetto/img/")) {
+    const id = p.slice("/api/aspetto/img/".length);
+    if (!/^[0-9a-f]{24}$/.test(id)) return new Response("no", { status: 404 });
+    const cache = typeof caches !== "undefined" ? caches.default : null;
+    const k = new Request(u.origin + p);
+    const vista = cache && (await cache.match(k));
+    if (vista) return vista;
+    const r = await archivio(env).fetch(new Request("https://x/img/" + id));
+    if (!r.ok) return new Response("non trovata", { status: 404, headers: { "cache-control": "no-store" } });
+    const out = new Response(r.body, { headers: { "content-type": r.headers.get("content-type"), "cache-control": "public, max-age=31536000, immutable" } });
+    if (cache && ctx && ctx.waitUntil) ctx.waitUntil(cache.put(k, out.clone()));
+    return out;
+  }
+  // ---- admin
+  const io = await env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(new Request("https://x/api/acc/io", { headers: { authorization: req.headers.get("authorization") || "" } }));
+  const chi = io.ok ? await io.json() : null;
+  if (!chi || !chi.profilo || !chi.profilo.admin) return J({ errore: "Solo per gli admin." }, 403);
+  const admin = chi.profilo.nick;
+  const cosa = p.slice("/api/gestione/".length);
+  if (cosa === "aspetto" && req.method === "GET") {
+    const a = archivio(env);
+    const m = await (await a.fetch(new Request("https://x/manifesto"))).json();
+    const reg = await (await a.fetch(new Request("https://x/registro"))).json();
+    return J({ manifesto: m, registro: reg.registro });
+  }
+  if (req.method !== "POST") return J({ errore: "Usa POST." }, 405);
+  const testo = await req.text();
+  if (testo.length > 2200000) return J({ errore: "Immagine troppo grande." }, 413);
+  let b; try { b = JSON.parse(testo || "{}"); } catch (e) { return J({ errore: "Dati non validi." }, 400); }
+
+  if (cosa === "aspetto-genera-immagine") {
+    if (typeof b.lavoro === "string") {
+      if (!/^[0-9a-f]{12}$/.test(b.lavoro)) return J({ errore: "Lavoro non valido." }, 400);
+      const r = await immaginePod(env, { lavoro: b.lavoro });
+      return J(r, r.status);
+    }
+    const richiesta = String(b.prompt || "").trim();
+    if (richiesta.length < 3 || richiesta.length > 800) return J({ errore: "Scrivi cosa vuoi nell'immagine (da 3 a 800 caratteri)." }, 400);
+    const larghezza = mult16(+b.larghezza || 1024), altezza = mult16(+b.altezza || 1024);
+    const prompt = await promptImmagine(env, richiesta, { stile: b.stile !== false, descrizione: String(b.descrizione || "").slice(0, 200) });
+    // riscrivi:false = il prompt è già pronto, così la richiesta non passa da Mira (llama-server)
+    const corpo = { prompt, larghezza, altezza, riscrivi: false };
+    if (Number.isInteger(b.seme)) corpo.seme = b.seme;
+    const r = await immaginePod(env, corpo);
+    return J({ ...r, prompt }, r.status);
+  }
+  if (cosa === "aspetto-genera-scritta") {
+    const originale = String(b.originale || "").slice(0, 300), richiesta = String(b.prompt || "").trim();
+    if (!originale || richiesta.length < 3 || richiesta.length > 500) return J({ errore: "Scrivi cosa vuoi cambiare nella scritta." }, 400);
+    const proposte = await proposteScritta(env, { originale, attuale: String(b.attuale || ""), richiesta, dove: String(b.dove || "").slice(0, 200), max: b.max });
+    if (!proposte.length) return J({ errore: "Il modello non ha dato proposte valide: riprova o scrivila tu." }, 502);
+    return J({ proposte });
+  }
+  if (cosa === "aspetto-approva") {
+    const chiave = String(b.chiave || "");
+    const extra = { chi: admin, prompt: String(b.prompt || "").slice(0, 800), dal: b.dal, al: b.al };
+    if (b.tipo === "scritta") {
+      const t = String(b.testo || "").trim();
+      if (!CHIAVE_SCRITTA.test(chiave)) return J({ errore: "Scritta non valida." }, 400);
+      if (!t || t.length > 300) return J({ errore: "La scritta deve avere da 1 a 300 caratteri." }, 400);
+      const r = await archivio(env).fetch(new Request("https://x/approva-scritta", { method: "POST", body: JSON.stringify({ ...extra, chiave, testo: t }) }));
+      return J(await r.json(), r.status);
+    }
+    if (!CHIAVE_IMMAGINE.test(chiave) || chiave.includes("..")) return J({ errore: "Immagine non valida." }, 400);
+    let dati; try { dati = daBase64(String(b.immagine || "")); } catch (e) { return J({ errore: "Immagine non leggibile." }, 400); }
+    if (!dati.length || dati.length > MAX_IMMAGINE) return J({ errore: "Immagine vuota o troppo grande (massimo 1,5 MB)." }, 400);
+    const tipo = tipoDaByte(dati);
+    if (!tipo || !TIPI_IMMAGINE.has(tipo)) return J({ errore: "Formato non supportato (serve JPEG, PNG o WebP)." }, 400);
+    const meta = encodeURIComponent(JSON.stringify({ ...extra, chiave, tipo, impronta: await impronta(dati) }));
+    const r = await archivio(env).fetch(new Request("https://x/approva-immagine", { method: "POST", body: dati, headers: { "x-meta": meta } }));
+    return J(await r.json(), r.status);
+  }
+  if (cosa === "aspetto-ripristina") {
+    const r = await archivio(env).fetch(new Request("https://x/ripristina", { method: "POST", body: JSON.stringify({ tipo: b.tipo === "scritta" ? "scritta" : "immagine", chiave: String(b.chiave || ""), chi: admin }) }));
+    return J(await r.json(), r.status);
+  }
+  return J({ errore: "non trovato" }, 404);
+}
