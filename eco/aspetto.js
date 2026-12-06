@@ -41,6 +41,20 @@ export class Aspetto extends DurableObject {
       if (!v) return new Response("non trovata", { status: 404 });
       return new Response(v.dati, { headers: { "content-type": v.tipo } });
     }
+    // copertine e sfondi dei casi Detective (eco/copertine_casi.js): chiavi a parte, la pulizia delle img: non le tocca
+    if (u.pathname.startsWith("/caso/")) {
+      const v = await st.get("caso:" + u.pathname.slice(6));
+      if (!v) return new Response("non trovata", { status: 404 });
+      return new Response(v.dati, { headers: { "content-type": v.tipo } });
+    }
+    if (u.pathname === "/casi-indice" && req.method === "GET") return Response.json((await st.get("casiIndice")) || { fatte: {}, lavori: {} });
+    if (u.pathname === "/casi-indice" && req.method === "POST") { await st.put("casiIndice", await req.json()); return Response.json({ ok: true }); }
+    if (u.pathname === "/caso-salva" && req.method === "POST") {
+      const meta = JSON.parse(decodeURIComponent(req.headers.get("x-meta") || "{}"));
+      if (!/^[a-z0-9-]{1,40}:(copertina|sfondo)$/.test(meta.chiave || "")) return new Response("chiave", { status: 400 });
+      await st.put("caso:" + meta.chiave, { dati: await req.arrayBuffer(), tipo: meta.tipo, quando: Date.now(), prompt: meta.prompt || "" });
+      return Response.json({ ok: true });
+    }
     if (req.method !== "POST") return new Response("no", { status: 405 });
     // per le immagini i byte sono il corpo e il resto sta nell'intestazione x-meta
     const meta = req.headers.get("x-meta");
@@ -148,6 +162,8 @@ function json(testo) {
 }
 
 /** La richiesta dell'admin (in italiano) diventa un prompt inglese per FLUX, senza passare da Mira. */
+export { chiediAI, json as jsonAI, daBase64, tipoDaByte };
+
 export async function promptImmagine(env, richiesta, { stile = true, descrizione = "", oggetto = "", rarita = "" } = {}) {
   const t = await chiediAI(env,
     "You write prompts for the FLUX image model. Turn this request (it may be in Italian) into one English prompt, " +
@@ -179,7 +195,7 @@ export async function proposteScritta(env, { originale, attuale, richiesta, dove
 }
 
 /** Immagine da FLUX sul pod di Mira (stesso gateway delle immagini di Mira, coda a bassa priorità). */
-async function immaginePod(env, corpo) {
+export async function immaginePod(env, corpo) {
   if (!env.AEHTRA_CHATPOD) return { errore: "Le immagini non sono collegate a questo server.", status: 503 };
   let pod;
   try { pod = await env.AEHTRA_CHATPOD.attuale(); } catch (e) { pod = null; }
