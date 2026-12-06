@@ -15,6 +15,18 @@ String _colore(Map<String, dynamic> e) => (_semaforoDi(e)?['colore'] ?? '').toSt
 bool _verdeApprovabile(Map<String, dynamic> e) =>
     _colore(e) == 'verde' && (e['stato'] ?? 'nuovo') == 'nuovo' && e['origine'] != 'giocatore' && e['proposta'] != true && e['id'].toString().startsWith('aehtra-');
 
+/// I motivi del semaforo in una riga, da mettere già scritti quando si rimanda l'enigma a Surrexi.
+String _motiviSemaforo(Map<String, dynamic> e) {
+  final motivi = [for (final m in _semaforoDi(e)?['motivi'] as List? ?? const []) m.toString()];
+  return motivi.isEmpty ? '' : 'Semaforo: ${motivi.join('; ')}.';
+}
+
+/// I problemi trovati dal semaforo in un solo indizio (italiano), per la segnalazione di quell'indizio.
+String _motiviSemaforoIndizio(Map<String, dynamic> e, int indice) {
+  final p = (((_semaforoDi(e)?['perIndizio'] as Map?)?['it'] as Map?)?['$indice']) as List?;
+  return p == null || p.isEmpty ? '' : p.join('; ');
+}
+
 Color _tinta(String colore) => switch (colore) { 'verde' => _kVerde, 'giallo' => _kGiallo, 'rosso' => _kRosso, _ => kSmorto };
 
 /// Pallino del semaforo (anche sulle carte coperte della revisione alla cieca: non svela la parola).

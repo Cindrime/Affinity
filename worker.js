@@ -1468,7 +1468,7 @@ export class Raccolta extends DurableObject {
       const st = this.ctx.storage; let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
       const n = +String(b.id || "").replace("aehtra-", ""), k = "q:" + String(n).padStart(9, "0"), v = n && (await st.get(k));
       if (!v) return Response.json({ errore: "Enigma non trovato." }, { status: 404 });
-      const i = Math.floor(+b.indice), motivo = String(b.motivo || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 200);
+      const i = Math.floor(+b.indice), motivo = String(b.motivo || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 400);
       if (!(i >= 0 && i < (v.indizi || []).length)) return Response.json({ errore: "Indizio non valido." }, { status: 400 });
       if (motivo.length < 3) return Response.json({ errore: "Scrivi perché è sbagliato." }, { status: 400 });
       v.segnalati = (v.segnalati || []).filter((x) => x.indice !== i);
@@ -1491,7 +1491,7 @@ export class Raccolta extends DurableObject {
       if (!v && k && k.startsWith("cb:") && typeof e.parola === "string" && Array.isArray(e.indizi) && e.indizi.length >= 3)
         v = { id: String(b.id).slice(0, 80), parola: e.parola.toLowerCase().trim().slice(0, 60), difficolta: String(e.difficolta || "normal").slice(0, 20), indizi: e.indizi.slice(0, 8).map((x) => String(x).slice(0, 300)), originali: e.indizi.slice(0, 8).map((x) => String(x).slice(0, 300)), origine: "catalogo", creato: new Date().toISOString() };
       if (!v) return Response.json({ errore: "Enigma non trovato." }, { status: 404 });
-      const motivo = String(b.motivo || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 200) || "scartato dall'admin: rifallo meglio";
+      const motivo = String(b.motivo || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 600) || "scartato dall'admin: rifallo meglio";
       await this.rifaiEnigma(k, v, motivo);
       return Response.json({ ok: true });
     }
