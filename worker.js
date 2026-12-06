@@ -515,8 +515,8 @@ const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers
 const MODELLI_INDIZI = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.1-8b-instruct"];
 
 /** 2-3 versioni nuove dell'indizio `i` che passano i controlli rossi del semaforo; null se Workers AI non risponde. */
-async function alternativeIndizio(env, e, i, motivo) {
-  if (!env.AI) return null;
+async function alternativeIndizio(env, e, i, motivo, ai = env.AI) {
+  if (!ai) return null;
   const sistema = "Scrivi indizi per Allusive, un gioco in cui si indovina una parola nascosta leggendo 5 indizi, dal più vago al più preciso. "
     + "Regole: italiano naturale; una sola frase che finisce con il punto; al massimo 18 parole; mai la parola nascosta, sue forme, parole della stessa radice o sue traduzioni; "
     + "niente numeri (né cifre né in lettere); nomi di luoghi, persone, formule o simboli chimici solo negli indizi 4 e 5; "
@@ -527,7 +527,7 @@ async function alternativeIndizio(env, e, i, motivo) {
   let testo = null;
   for (const modello of MODELLI_INDIZI) {
     try {
-      const r = await env.AI.run(modello, { messages: [{ role: "system", content: sistema }, { role: "user", content: utente }], max_tokens: 400, temperature: 0.7 });
+      const r = await ai.run(modello, { messages: [{ role: "system", content: sistema }, { role: "user", content: utente }], max_tokens: 400, temperature: 0.7 });
       testo = typeof r === "string" ? r : r && (typeof r.response === "string" ? r.response : r.response ? JSON.stringify(r.response) : null);
       if (testo) break;
     } catch (err) { /* modello non disponibile: si prova il successivo */ }
@@ -842,7 +842,7 @@ export class Raccolta extends DurableObject {
   // Diario automatico (6/12/2026): prima lo scriveva solo il vecchio ciclo di Surrexi sul pod
   // (aehtra_avvio.py), che col pod di Mira non gira più, e il diario era fermo. Ora lo scrive
   // il Worker da solo: la domenica dalle 18 (ora italiana), se la pagina della settimana manca.
-  // Testo con Workers AI; se l'AI non risponde o scrive male, una pagina semplice fatta coi dati.
+  // Testo scritto da Mira (cervello unico); se non risponde si riprova, e solo all'ultimo giro una pagina semplice fatta coi dati.
   async diarioAutomatico(quando = Date.now(), forza = false) {
     const ora = new Date(quando), st = this.ctx.storage, sett = settimana(ora);
     if (await st.get("di:" + sett)) return { scritto: false, motivo: "c'è già" };
@@ -858,19 +858,26 @@ export class Raccolta extends DurableObject {
     if (d.accese.length) fatti.push("stelle accese sulla mappa universale questa settimana: " + d.accese.join(", "));
     fatti.push(`parole trovate da tutti insieme questa settimana: ${d.trovate}`);
     let pagina = null, fonte = "modello";
-    if (this.env && this.env.AI) {
+    // Cervello unico (dicembre 2026): la pagina la scrive Mira. Se è spenta si riprova al giro dopo del cron
+    // (ogni 15 minuti, tutta la domenica sera); solo all'ultimo giro (dopo le 23:30) si scrive la pagina semplice.
+    prendiSegreti(this.env);
+    const ai = Cervello.aiCervello(this.env, { fetch: (r) => this.fetch(r) }, TOKEN);
+    const oraRoma = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "numeric", hourCycle: "h23", timeZone: "Europe/Rome" }).formatToParts(ora).map((x) => [x.type, x.value]));
+    const ultimoGiro = forza || (+oraRoma.hour === 23 && +oraRoma.minute >= 30);
+    {
       const prompt = "Sei Surrexi, l'intelligenza di AFFINITY. Scrivi la pagina del tuo diario pubblico di questa settimana per i giocatori: "
         + "in prima persona, in italiano, calda e un po' misteriosa, 80-130 parole, senza elenchi. Racconta cosa hai imparato da loro "
         + "usando solo questi fatti, senza inventarne altri:\n- " + fatti.join("\n- ")
         + "\nRispondi SOLO con un oggetto JSON {\"titolo\": \"...\", \"testo\": \"...\"}.";
       for (const modello of DIARIO_MODELLI) {
         try {
-          const r = await this.env.AI.run(modello, { messages: [{ role: "user", content: prompt }], max_tokens: 700, temperature: 0.8 });
+          const r = await ai.run(modello, { messages: [{ role: "user", content: prompt }], max_tokens: 700, temperature: 0.8 });
           const p = leggiPaginaDiario(r && r.response);
-          if (p) { pagina = p; break; }
+          if (p) { pagina = p; fonte = r.cervello || fonte; break; }
         } catch (e) { console.log("DIARIO_AI", modello, String(e)); }
       }
     }
+    if (!pagina && !ultimoGiro) return { scritto: false, motivo: "Mira è spenta: riprovo al prossimo giro" };
     if (!pagina) { pagina = paginaDiarioSemplice(d); fonte = "semplice"; }
     await st.put("di:" + sett, { settimana: sett, testo: pagina.testo, titolo: pagina.titolo, quando: ora.toISOString(), fonte });
     return { scritto: true, fonte };
@@ -889,11 +896,28 @@ export class Raccolta extends DurableObject {
     try {
       const st = this.ctx.storage, k = "pr:" + String(+String(id).replace("prop-", "")).padStart(9, "0"), p = await st.get(k);
       if (!p || p.stato !== "in_attesa_admin") return { errore: "Proposta non trovata o già decisa." };
-      if (!this.env.AI) return { errore: "Workers AI non disponibile." };
-      const schede = await preparaSchede(this.env.AI, p);
+      // Cervello unico (dicembre 2026): scrive Mira. Se è spenta, il cron riprova (riprovaProposte).
+      prendiSegreti(this.env);
+      const schede = await preparaSchede(Cervello.aiCervello(this.env, { fetch: (r) => this.fetch(r) }, TOKEN), p);
       await EcoR.salvaSchede(st, p.id, schede);
       return { schede };
-    } catch (e) { return { errore: "Preparazione non riuscita: " + String(e && e.message || e).slice(0, 200) }; }
+    } catch (e) {
+      try { const st = this.ctx.storage, k = "pr:" + String(+String(id).replace("prop-", "")).padStart(9, "0"), p = await st.get(k); if (p && !p.schede) { p.schedeTentate = Date.now(); await st.put(k, p); } } catch (e2) {}
+      return { errore: "Mira è spenta o non ha risposto: riprovo da solo più tardi. (" + String(e && e.message || e).slice(0, 120) + ")" };
+    }
+  }
+  // Proposte rimaste senza le 6 lingue perché Mira era spenta: il cron (ogni 15 minuti) ne riprova al massimo 2, una volta ogni 30 minuti.
+  async riprovaProposte(quando = Date.now()) {
+    prendiSegreti(this.env);
+    const st = this.ctx.storage, rac = { fetch: (r) => this.fetch(r) };
+    const attese = [];
+    for (const [, p] of await st.list({ prefix: "pr:" })) {
+      if (p && p.stato === "in_attesa_admin" && !p.schede && quando - (p.schedeTentate || 0) > 30 * 60000) attese.push(p.id);
+      if (attese.length >= 2) break;
+    }
+    if (!attese.length || !(await Cervello.destinazione(this.env, rac, TOKEN))) return { riprovate: 0 };
+    for (const id of attese) await this.preparaProposta(id);
+    return { riprovate: attese.length };
   }
   async riempiCodaDaily(usati, tema = temaSettimana()) {
     const st = this.ctx.storage, coda = ((await st.get("dyCoda")) || []).filter((x) => !usati.has(x));
@@ -1331,11 +1355,12 @@ export class Raccolta extends DurableObject {
       if (id) {
         const kd = "q:" + String(+id.replace("aehtra-", "")).padStart(9, "0"), v = await st.get(kd);
         // «Perché questi indizi?»: se il Daily non ha ancora le spiegazioni, le scrive Workers AI una volta sola
-        if (v && !Array.isArray(v.spiegazioni) && Array.isArray(v.indizi) && this.env.AI && !v.spiegazioniTentate) {
-          v.spiegazioniTentate = true; await st.put(kd, v);
+        // Cervello unico: le scrive Mira; se era spenta si riprova dopo un'ora
+        if (v && !Array.isArray(v.spiegazioni) && Array.isArray(v.indizi) && Date.now() - (+v.spiegazioniTentate || 0) > 3600000) {
+          v.spiegazioniTentate = Date.now(); await st.put(kd, v);
           // in sottofondo: il telefono non aspetta (le prende alla prossima apertura del Daily)
           this.ctx.waitUntil((async () => {
-            try { const sp = await scriviSpiegazioni(this.env.AI, v); if (sp) { const w = await st.get(kd); if (w) { w.spiegazioni = sp; await st.put(kd, w); } } } catch (e) {}
+            try { prendiSegreti(this.env); const sp = await scriviSpiegazioni(Cervello.aiCervello(this.env, { fetch: (r) => this.fetch(r) }, TOKEN), v); if (sp) { const w = await st.get(kd); if (w) { w.spiegazioni = sp; await st.put(kd, w); } } } catch (e) {}
           })());
         }
         if (v) { const { segnalati, storia, spiegazioniTentate, ...pulito } = v; enigma = { ...pulito, daily: true }; }
@@ -1621,7 +1646,7 @@ export class Raccolta extends DurableObject {
       let x; try { x = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
       const r = await EcoR.proponi(this.ctx.storage, x, Date.now());
       // in sottofondo: scheda madre italiana, 6 lingue, controlli ed etichetta (Workers AI)
-      if (r.ok && this.env.AI) this.ctx.waitUntil(this.preparaProposta(r.id));
+      if (r.ok && this.ctx.waitUntil) this.ctx.waitUntil(this.preparaProposta(r.id));
       return Response.json(r.errore ? { errore: r.errore } : r, { status: r.errore ? r.status : 200 });
     }
     // l'admin può rifare la preparazione nelle 6 lingue di una proposta
@@ -5548,6 +5573,8 @@ const Principale = {
     ctx.waitUntil(env.UTENTI.get(env.UTENTI.idFromName("utenti")).incontroRivali(event.scheduledTime));
     // Diario di Surrexi: si scrive da solo la domenica sera se manca la pagina della settimana.
     ctx.waitUntil(env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).diarioAutomatico(event.scheduledTime).catch((e) => console.log("DIARIO", String(e))));
+    // Proposte dei giocatori rimaste senza le 6 lingue perché Mira era spenta: si riprova da soli.
+    ctx.waitUntil(env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).riprovaProposte(event.scheduledTime).catch((e) => console.log("PROPOSTE", String(e))));
     // Lascia backup e controlli del repository alla cadenza originale di due ore.
     const scadenza = new Date(event.scheduledTime);
     if (scadenza.getUTCMinutes() !== 0 || scadenza.getUTCHours() % 2 !== 0) return;
@@ -6823,8 +6850,9 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         if (!r.ok) return J({ errore: "Si possono correggere così solo gli enigmi di Surrexi." }, 404);
         const e = (await r.json()).enigma, i = Math.floor(+b.indice);
         if (!(i >= 0 && i < (e.indizi || []).length)) return J({ errore: "Indizio non valido." }, 400);
-        const alternative = await alternativeIndizio(env, e, i, String(b.motivo || "").slice(0, 200));
-        if (alternative === null) return J({ errore: "Il servizio che scrive le versioni non risponde. Riprova tra poco." }, 503);
+        // Cervello unico (dicembre 2026): le versioni le scrive Mira, non più Workers AI.
+        const alternative = await alternativeIndizio(env, e, i, String(b.motivo || "").slice(0, 200), Cervello.aiCervello(env, rac, TOKEN, { timeout: 60000 }));
+        if (alternative === null) return J({ errore: "Mira è spenta o non risponde: riprova tra poco." }, 503);
         return J({ alternative });
       }
       if (cosa === "indizio-sostituisci" && req.method === "POST") {

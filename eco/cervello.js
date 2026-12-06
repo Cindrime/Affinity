@@ -129,3 +129,25 @@ export async function voceBase(env, rac, token) {
   }
   return "";
 }
+
+/**
+ * Stessa forma di Workers AI (`run(modello, {messages, max_tokens})` → `{response}`), ma risponde il cervello unico.
+ * Le funzioni che prima usavano Llama/Gemma di Cloudflare (proposte nelle 6 lingue, versioni pronte degli indizi,
+ * spiegazioni del Daily, diario) passano così da Mira. Se il cervello è spento lancia un errore: chi chiama riprova più tardi.
+ * Dopo il primo «spento» le chiamate successive dello stesso giro falliscono subito, senza altre attese.
+ */
+export function aiCervello(env, rac, token, { timeout = 150000, fetchFn = fetch } = {}) {
+  let spento = false;
+  return {
+    async run(_modello, { messages, max_tokens } = {}) {
+      if (spento) throw new Error("cervello spento");
+      const c = await chiediCervello(env, rac, token, { messages, ...(Number.isInteger(max_tokens) ? { max_tokens } : {}) }, { timeout, fetchFn });
+      if (!c) { spento = true; throw new Error("cervello spento"); }
+      if (!c.r.ok) throw new Error("cervello " + c.cervello + " " + c.r.status);
+      const j = await c.r.json().catch(() => null);
+      const t = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+      if (typeof t !== "string" || !t.trim()) throw new Error("risposta vuota");
+      return { response: t.replace(/<think>[\s\S]*?<\/think>/g, "").trim(), cervello: c.cervello };
+    },
+  };
+}
