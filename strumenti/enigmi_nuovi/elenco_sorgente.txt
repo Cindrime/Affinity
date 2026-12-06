@@ -1,0 +1,180 @@
+# it | en | es | pt (Brasile) | fr | de | categoria | difficoltà | temi (virgole) | portata | motivo (solo se locale)
+felicità|happiness|felicidad|felicidade|bonheur|Glück|emozioni|easy|emozioni|internazionale|
+tristezza|sadness|tristeza|tristeza|tristesse|Traurigkeit|emozioni|easy|emozioni|internazionale|
+noia|boredom|aburrimiento|tédio|ennui|Langeweile|emozioni|normal|emozioni|internazionale|
+orgoglio|pride|orgullo|orgulho|fierté|Stolz|emozioni|normal|emozioni|internazionale|
+gratitudine|gratitude|gratitud|gratidão|gratitude|Dankbarkeit|emozioni|normal|emozioni|internazionale|
+sollievo|relief|alivio|alívio|soulagement|Erleichterung|emozioni|normal|emozioni|internazionale|
+malinconia|melancholy|melancolía|melancolia|mélancolie|Melancholie|emozioni|normal|emozioni|internazionale|
+entusiasmo|enthusiasm|entusiasmo|entusiasmo|enthousiasme|Begeisterung|emozioni|normal|emozioni|internazionale|
+timidezza|shyness|timidez|timidez|timidité|Schüchternheit|emozioni|normal|emozioni|internazionale|
+euforia|euphoria|euforia|euforia|euphorie|Euphorie|emozioni|normal|emozioni|internazionale|
+imbarazzo|embarrassment|bochorno|constrangimento|gêne|Verlegenheit|emozioni|hard|emozioni|internazionale|
+rimorso|remorse|remordimiento|remorso|remords|Reue|emozioni|hard|emozioni|internazionale|
+rancore|grudge|rencor|rancor|rancune|Groll|emozioni|hard|emozioni|internazionale|
+stupore|amazement|asombro|espanto|étonnement|Staunen|emozioni|hard|emozioni|internazionale|
+promessa|promise|promesa|promessa|promesse|Versprechen|concetti|normal|emozioni|internazionale|
+segreto|secret|secreto|segredo|secret|Geheimnis|concetti|normal|giochi|internazionale|
+destino|fate|destino|destino|destin|Schicksal|concetti|normal|miti|internazionale|
+giustizia|justice|justicia|justiça|justice|Gerechtigkeit|concetti|normal|città|internazionale|
+silenzio|silence|silencio|silêncio|silence|Stille|concetti|easy|musica|internazionale|
+abitudine|habit|hábito|hábito|habitude|Gewohnheit|concetti|normal|corpo|internazionale|
+orizzonte|horizon|horizonte|horizonte|horizon|Horizont|concetti|normal|mare,viaggio|internazionale|
+labirinto|labyrinth|laberinto|labirinto|labyrinthe|Labyrinth|concetti|normal|giochi,miti|internazionale|
+illusione|illusion|ilusión|ilusão|illusion|Illusion|concetti|normal|arte|internazionale|
+eredità|inheritance|herencia|herança|héritage|Erbe|concetti|normal|città|internazionale|
+sogno|dream|sueño|sonho|rêve|Traum|concetti|easy|corpo|internazionale|
+incubo|nightmare|pesadilla|pesadelo|cauchemar|Albtraum|concetti|normal|corpo|internazionale|
+coincidenza|coincidence|coincidencia|coincidência|coïncidence|Zufall|concetti|hard|giochi|internazionale|
+ironia|irony|ironía|ironia|ironie|Ironie|concetti|hard|arte|internazionale|
+utopia|utopia|utopía|utopia|utopie|Utopie|concetti|hard|città|internazionale|
+compromesso|compromise|compromiso|meio-termo|compromis|Kompromiss|concetti|hard|città|internazionale|
+infinito|infinity|infinito|infinito|infini|Unendlichkeit|concetti|hard|spazio,scienza|internazionale|
+serendipità|serendipity|serendipia|serendipidade|sérendipité|Serendipität|concetti|expert|scienza|internazionale|
+simmetria|symmetry|simetría|simetria|symétrie|Symmetrie|scienza|hard|arte,scienza|internazionale|
+ruggine|rust|óxido|ferrugem|rouille|Rost|scienza|normal|scienza|internazionale|
+vapore|steam|vapor|vapor|vapeur|Dampf|scienza|normal|scienza,cucina|internazionale|
+fossile|fossil|fósil|fóssil|fossile|Fossil|scienza|normal|scienza,natura|internazionale|
+vaccino|vaccine|vacuna|vacina|vaccin|Impfstoff|scienza|normal|corpo,scienza|internazionale|
+cristallo|crystal|cristal|cristal|cristal|Kristall|scienza|normal|scienza,inverno|internazionale|
+neurone|neuron|neurona|neurônio|neurone|Neuron|scienza|hard|corpo,scienza|internazionale|
+lente|lens|lente|lente|lentille|Linse|scienza|hard|scienza|internazionale|
+stella|star|estrella|estrela|étoile|Stern|spazio|easy|spazio,natale|internazionale|
+sole|sun|sol|sol|soleil|Sonne|spazio|easy|spazio,mare|internazionale|
+pianeta|planet|planeta|planeta|planète|Planet|spazio|easy|spazio|internazionale|
+orbita|orbit|órbita|órbita|orbite|Umlaufbahn|spazio|normal|spazio|internazionale|
+galassia|galaxy|galaxia|galáxia|galaxie|Galaxie|spazio|normal|spazio|internazionale|
+meteorite|meteorite|meteorito|meteorito|météorite|Meteorit|spazio|normal|spazio|internazionale|
+costellazione|constellation|constelación|constelação|constellation|Sternbild|spazio|normal|spazio|internazionale|
+nebulosa|nebula|nebulosa|nebulosa|nébuleuse|Nebel|spazio|hard|spazio|internazionale|
+supernova|supernova|supernova|supernova|supernova|Supernova|spazio|expert|spazio|internazionale|
+tramonto|sunset|atardecer|pôr do sol|coucher de soleil|Sonnenuntergang|natura|normal|mare,natura|internazionale|
+aurora|aurora|aurora|aurora|aurore|Polarlicht|natura|hard|spazio,inverno|internazionale|
+falegname|carpenter|carpintero|carpinteiro|menuisier|Tischler|mestieri|normal|mestieri|internazionale|
+idraulico|plumber|fontanero|encanador|plombier|Klempner|mestieri|normal|mestieri|internazionale|
+infermiere|nurse|enfermero|enfermeiro|infirmier|Pfleger|mestieri|normal|mestieri,corpo|internazionale|
+giardiniere|gardener|jardinero|jardineiro|jardinier|Gärtner|mestieri|easy|mestieri,natura|internazionale|
+pescatore|fisherman|pescador|pescador|pêcheur|Fischer|mestieri|easy|mestieri,mare|internazionale|
+fornaio|baker|panadero|padeiro|boulanger|Bäcker|mestieri|easy|mestieri,cucina|internazionale|
+sarto|tailor|sastre|alfaiate|tailleur|Schneider|mestieri|normal|mestieri|internazionale|
+giornalista|journalist|periodista|jornalista|journaliste|Journalist|mestieri|normal|mestieri|internazionale|
+postino|postman|cartero|carteiro|facteur|Briefträger|mestieri|easy|mestieri,città|internazionale|
+chirurgo|surgeon|cirujano|cirurgião|chirurgien|Chirurg|mestieri|normal|mestieri,corpo|internazionale|
+astronomo|astronomer|astrónomo|astrônomo|astronome|Astronom|mestieri|normal|mestieri,spazio|internazionale|
+archeologo|archaeologist|arqueólogo|arqueólogo|archéologue|Archäologe|mestieri|normal|mestieri,scienza|internazionale|
+veterinario|vet|veterinario|veterinário|vétérinaire|Tierarzt|mestieri|normal|mestieri,animali|internazionale|
+pilota|pilot|piloto|piloto|pilote|Pilot|mestieri|easy|mestieri,viaggio|internazionale|
+giocoliere|juggler|malabarista|malabarista|jongleur|Jongleur|mestieri|normal|mestieri,giochi|internazionale|
+orologiaio|watchmaker|relojero|relojoeiro|horloger|Uhrmacher|mestieri|hard|mestieri|internazionale|
+apicoltore|beekeeper|apicultor|apicultor|apiculteur|Imker|mestieri|hard|mestieri,natura|internazionale|
+fabbro|blacksmith|herrero|ferreiro|forgeron|Schmied|mestieri|hard|mestieri|internazionale|
+mimo|mime|mimo|mímico|mime|Pantomime|mestieri|hard|mestieri,arte|internazionale|
+sommelier|sommelier|sumiller|sommelier|sommelier|Sommelier|mestieri|hard|mestieri,cucina|internazionale|
+cartografo|cartographer|cartógrafo|cartógrafo|cartographe|Kartograf|mestieri|expert|mestieri,viaggio|internazionale|
+restauratore|restorer|restaurador|restaurador|restaurateur|Restaurator|mestieri|expert|mestieri,arte|internazionale|
+mercato|market|mercado|mercado|marché|Markt|luoghi|easy|città,cucina|internazionale|
+porto|harbour|puerto|porto|port|Hafen|luoghi|easy|mare,città|internazionale|
+piazza|square|plaza|praça|place|Platz|luoghi|normal|città|internazionale|
+castello|castle|castillo|castelo|château|Burg|luoghi|easy|città,miti|internazionale|
+prigione|prison|cárcel|prisão|prison|Gefängnis|luoghi|normal|città|internazionale|
+cimitero|cemetery|cementerio|cemitério|cimetière|Friedhof|luoghi|normal|città|internazionale|
+acquario|aquarium|acuario|aquário|aquarium|Aquarium|luoghi|easy|mare,animali|internazionale|
+serra|greenhouse|invernadero|estufa|serre|Gewächshaus|luoghi|normal|natura|internazionale|
+soffitta|attic|desván|sótão|grenier|Dachboden|luoghi|normal|città|internazionale|
+mulino|mill|molino|moinho|moulin|Mühle|luoghi|normal|cucina,natura|internazionale|
+pozzo|well|pozo|poço|puits|Brunnen|luoghi|normal|natura|internazionale|
+vicolo|alley|callejón|beco|ruelle|Gasse|luoghi|normal|città|internazionale|
+oasi|oasis|oasis|oásis|oasis|Oase|luoghi|normal|natura,viaggio|internazionale|
+osservatorio|observatory|observatorio|observatório|observatoire|Sternwarte|luoghi|hard|spazio|internazionale|
+anfiteatro|amphitheatre|anfiteatro|anfiteatro|amphithéâtre|Amphitheater|luoghi|hard|arte,città|internazionale|
+monastero|monastery|monasterio|mosteiro|monastère|Kloster|luoghi|hard|città|internazionale|
+palude|swamp|pantano|pântano|marais|Sumpf|natura|normal|natura|internazionale|
+savana|savanna|sabana|savana|savane|Savanne|natura|normal|natura,animali|internazionale|
+laguna|lagoon|laguna|lagoa|lagune|Lagune|natura|normal|mare,natura|internazionale|
+canyon|canyon|cañón|cânion|canyon|Schlucht|natura|normal|natura,viaggio|internazionale|
+iceberg|iceberg|iceberg|iceberg|iceberg|Eisberg|natura|normal|mare,inverno|internazionale|
+valanga|avalanche|avalancha|avalanche|avalanche|Lawine|natura|normal|inverno,natura|internazionale|
+tsunami|tsunami|tsunami|tsunami|tsunami|Tsunami|natura|normal|mare,natura|internazionale|
+siccità|drought|sequía|seca|sécheresse|Dürre|natura|normal|natura,meteo|internazionale|
+fiordo|fjord|fiordo|fiorde|fjord|Fjord|natura|hard|mare,viaggio|internazionale|
+geyser|geyser|géiser|gêiser|geyser|Geysir|natura|hard|natura|internazionale|
+miraggio|mirage|espejismo|miragem|mirage|Luftspiegelung|natura|hard|natura,viaggio|internazionale|
+grandine|hail|granizo|granizo|grêle|Hagel|meteo|normal|meteo|internazionale|
+rugiada|dew|rocío|orvalho|rosée|Tau|meteo|hard|meteo,natura|internazionale|
+brina|frost|escarcha|geada|givre|Raureif|meteo|hard|meteo,inverno|internazionale|
+clessidra|hourglass|reloj de arena|ampulheta|sablier|Sanduhr|oggetti|normal|giochi|internazionale|
+mongolfiera|hot-air balloon|globo aerostático|balão|montgolfière|Heißluftballon|trasporti|normal|viaggio|internazionale|
+timone|rudder|timón|leme|gouvernail|Ruder|trasporti|hard|mare|internazionale|
+caleidoscopio|kaleidoscope|caleidoscopio|caleidoscópio|kaléidoscope|Kaleidoskop|oggetti|hard|arte,giochi|internazionale|
+arpa|harp|arpa|harpa|harpe|Harfe|musica|normal|musica|internazionale|
+fisarmonica|accordion|acordeón|sanfona|accordéon|Akkordeon|musica|normal|musica|internazionale|
+flauto|flute|flauta|flauta|flûte|Flöte|musica|easy|musica|internazionale|
+sinfonia|symphony|sinfonía|sinfonia|symphonie|Sinfonie|musica|normal|musica|internazionale|
+ritmo|rhythm|ritmo|ritmo|rythme|Rhythmus|musica|normal|musica,corpo|internazionale|
+metronomo|metronome|metrónomo|metrônomo|métronome|Metronom|musica|hard|musica|internazionale|
+maschera|mask|máscara|máscara|masque|Maske|arte|easy|arte|internazionale|
+mosaico|mosaic|mosaico|mosaico|mosaïque|Mosaik|arte|normal|arte|internazionale|
+origami|origami|origami|origami|origami|Origami|arte|normal|arte,giochi|internazionale|
+burattino|puppet|marioneta|marionete|marionnette|Marionette|arte|normal|arte,giochi|internazionale|
+ritratto|portrait|retrato|retrato|portrait|Porträt|arte|normal|arte|internazionale|
+affresco|fresco|fresco|afresco|fresque|Fresko|arte|hard|arte|internazionale|
+coreografia|choreography|coreografía|coreografia|chorégraphie|Choreografie|arte|hard|arte,musica|internazionale|
+balena|whale|ballena|baleia|baleine|Wal|animali|easy|mare,animali|internazionale|
+gufo|owl|búho|coruja|hibou|Eule|animali|easy|animali|internazionale|
+lucciola|firefly|luciérnaga|vaga-lume|luciole|Glühwürmchen|animali|normal|animali,natura|internazionale|
+bradipo|sloth|perezoso|preguiça|paresseux|Faultier|animali|normal|animali|internazionale|
+ornitorinco|platypus|ornitorrinco|ornitorrinco|ornithorynque|Schnabeltier|animali|hard|animali|internazionale|
+drago|dragon|dragón|dragão|dragon|Drache|miti|easy|miti|internazionale|
+unicorno|unicorn|unicornio|unicórnio|licorne|Einhorn|miti|easy|miti|internazionale|
+fenice|phoenix|fénix|fênix|phénix|Phönix|miti|normal|miti|internazionale|
+sirena|mermaid|sirena|sereia|sirène|Meerjungfrau|miti|normal|miti,mare|internazionale|
+minotauro|minotaur|minotauro|minotauro|minotaure|Minotaurus|miti|expert|miti|internazionale|
+cannella|cinnamon|canela|canela|cannelle|Zimt|cucina|normal|cucina,natale|internazionale|
+vaniglia|vanilla|vainilla|baunilha|vanille|Vanille|cucina|normal|cucina|internazionale|
+pepe|pepper|pimienta|pimenta|poivre|Pfeffer|cucina|easy|cucina|internazionale|
+sale|salt|sal|sal|sel|Salz|cucina|easy|cucina,mare|internazionale|
+zucchero|sugar|azúcar|açúcar|sucre|Zucker|cucina|easy|cucina|internazionale|
+popcorn|popcorn|palomitas|pipoca|pop-corn|Popcorn|cucina|easy|cucina,arte|internazionale|
+sushi|sushi|sushi|sushi|sushi|Sushi|cucina|easy|cucina|internazionale|
+marmellata|jam|mermelada|geleia|confiture|Marmelade|cucina|normal|cucina|internazionale|
+zafferano|saffron|azafrán|açafrão|safran|Safran|cucina|hard|cucina|internazionale|
+mattarello|rolling pin|rodillo|rolo de massa|rouleau à pâtisserie|Nudelholz|cucina|hard|cucina|internazionale|
+fermentazione|fermentation|fermentación|fermentação|fermentation|Gärung|cucina|expert|cucina,scienza|internazionale|
+domino|dominoes|dominó|dominó|dominos|Domino|giochi|easy|giochi|internazionale|
+boomerang|boomerang|bumerán|bumerangue|boomerang|Bumerang|giochi|normal|giochi,sport|internazionale|
+trampolino|trampoline|cama elástica|cama elástica|trampoline|Trampolin|giochi|normal|giochi,sport|internazionale|
+biliardo|billiards|billar|sinuca|billard|Billard|giochi|normal|giochi|internazionale|
+maratona|marathon|maratón|maratona|marathon|Marathon|sport|normal|sport|internazionale|
+surf|surfing|surf|surfe|surf|Surfen|sport|normal|sport,mare|internazionale|
+sbadiglio|yawn|bostezo|bocejo|bâillement|Gähnen|corpo|normal|corpo|internazionale|
+singhiozzo|hiccup|hipo|soluço|hoquet|Schluckauf|corpo|normal|corpo|internazionale|
+lacrima|tear|lágrima|lágrima|larme|Träne|corpo|easy|corpo,emozioni|internazionale|
+cicatrice|scar|cicatriz|cicatriz|cicatrice|Narbe|corpo|normal|corpo|internazionale|
+respiro|breath|respiración|respiração|souffle|Atem|corpo|normal|corpo|internazionale|
+slitta|sled|trineo|trenó|traîneau|Schlitten|inverno|easy|inverno,natale|internazionale|
+camino|fireplace|chimenea|lareira|cheminée|Kamin|inverno|easy|inverno,natale|internazionale|
+renna|reindeer|reno|rena|renne|Rentier|animali|normal|inverno,natale,animali|internazionale|
+presepe|nativity scene|belén|presépio|crèche|Krippe|natale|normal|natale|internazionale|
+vischio|mistletoe|muérdago|visco|gui|Mistel|natale|hard|natale,natura|internazionale|
+ghirlanda|wreath|corona|guirlanda|couronne|Kranz|natale|hard|natale|internazionale|
+passaporto|passport|pasaporte|passaporte|passeport|Reisepass|viaggio|easy|viaggio|internazionale|
+souvenir|souvenir|recuerdo|lembrança|souvenir|Andenken|viaggio|normal|viaggio|internazionale|
+nomade|nomad|nómada|nômade|nomade|Nomade|viaggio|normal|viaggio|internazionale|
+dogana|customs|aduana|alfândega|douane|Zoll|viaggio|hard|viaggio|internazionale|
+pellegrinaggio|pilgrimage|peregrinación|peregrinação|pèlerinage|Pilgerfahrt|viaggio|expert|viaggio|internazionale|
+grattacielo|skyscraper|rascacielos|arranha-céu|gratte-ciel|Wolkenkratzer|città|easy|città|internazionale|
+marciapiede|sidewalk|acera|calçada|trottoir|Gehweg|città|normal|città|internazionale|
+robot|robot|robot|robô|robot|Roboter|tecnologia|easy|tecnologia|internazionale|
+emoji|emoji|emoji|emoji|émoji|Emoji|tecnologia|normal|tecnologia|internazionale|
+ologramma|hologram|holograma|holograma|hologramme|Hologramm|tecnologia|hard|tecnologia,scienza|internazionale|
+panettone|-|-|-|-|-|cucina|normal|natale,cucina|it|fuori dall'Italia non c'è una parola comune: si usa il nome italiano
+befana|-|-|-|-|-|miti|normal|natale|it|personaggio e festa solo italiani
+ferragosto|-|-|-|-|-|concetti|normal|mare|it|festa solo italiana, nelle altre lingue non esiste
+-|Thanksgiving|-|-|-|-|concetti|normal|cucina|en|festa nordamericana, nelle altre lingue resta il nome inglese
+-|-|churros|-|-|-|cucina|normal|cucina|es|dolce tipico spagnolo, altrove poco conosciuto
+-|-|sobremesa|-|-|-|concetti|hard|cucina|es|il tempo a tavola dopo pranzo: nelle altre lingue non c'è una parola
+-|-|-|saudade|-|-|emozioni|hard|emozioni|pt|sentimento senza una traduzione esatta nelle altre lingue
+-|-|-|feijoada|-|-|cucina|normal|cucina|pt|piatto tipico brasiliano, altrove poco conosciuto
+-|-|-|-|dépaysement|-|emozioni|expert|viaggio|fr|il disorientamento di chi è lontano da casa: nessuna parola nelle altre lingue
+-|-|-|-|-|Feierabend|concetti|normal|città|de|la fine della giornata di lavoro: nelle altre lingue serve una frase
+-|-|-|-|-|Gemütlichkeit|emozioni|hard|inverno|de|parola tedesca senza traduzione esatta
