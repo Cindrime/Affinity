@@ -1,0 +1,687 @@
+[
+ {
+  "id": "gen-fe92e4678893605ac4d1",
+  "parola": "aragosta",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi erano in prima persona, «dieci zampe» conteneva un numero e il quinto era una definizione: indizi riscritti dal generale (mare, guscio) al particolare (niente chele).",
+  "portata": "internazionale",
+  "motivoPortata": "Crostaceo conosciuto in tutti i paesi delle sei lingue; in inglese accettati lobster e spiny lobster.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "aragosta",
+     "aragoste"
+    ],
+    "indizi": [
+     "Vive nel mare.",
+     "Ha un guscio duro.",
+     "Ha lunghe antenne e molte zampe.",
+     "A differenza dell'astice non ha grandi chele.",
+     "Si cucina nei pranzi di festa ed è tra i crostacei più costosi."
+    ],
+    "spiegazioni": [
+     "L'aragosta vive sui fondali rocciosi del mare.",
+     "L'aragosta ha una corazza dura che cambia mentre cresce.",
+     "Le antenne dell'aragosta sono più lunghe del suo corpo.",
+     "L'astice ha due grandi chele, l'aragosta invece no.",
+     "L'aragosta alla catalana e con gli spaghetti è un piatto di lusso."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "lobster",
+     "lobsters",
+     "spiny lobster",
+     "rock lobster"
+    ],
+    "indizi": [
+     "It lives in the sea.",
+     "It has a hard shell.",
+     "It has long antennae and many legs.",
+     "Unlike its clawed cousins, it has no big pincers.",
+     "It is cooked for festive meals and is among the priciest crustaceans."
+    ],
+    "spiegazioni": [
+     "The spiny lobster lives on rocky sea floors.",
+     "A lobster has a hard shell that it changes as it grows.",
+     "Spiny lobster antennae are longer than its body.",
+     "Clawed lobsters have two big pincers, spiny lobsters do not.",
+     "Lobster is a luxury dish, often served on special occasions."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "langosta",
+     "langostas"
+    ],
+    "indizi": [
+     "Vive en el mar.",
+     "Tiene un caparazón duro.",
+     "Tiene antenas largas y muchas patas.",
+     "A diferencia del bogavante, no tiene grandes pinzas.",
+     "Se cocina en las comidas de fiesta y es de los crustáceos más caros."
+    ],
+    "spiegazioni": [
+     "La langosta vive en fondos marinos rocosos.",
+     "La langosta tiene un caparazón duro que cambia al crecer.",
+     "Las antenas de la langosta son más largas que su cuerpo.",
+     "El bogavante tiene dos grandes pinzas; la langosta no.",
+     "La langosta es un plato de lujo, típico de los días de fiesta."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "lagosta",
+     "lagostas"
+    ],
+    "indizi": [
+     "Vive no mar.",
+     "Tem uma carapaça dura.",
+     "Tem antenas longas e muitas patas.",
+     "Diferente do lavagante, não tem grandes pinças.",
+     "É preparada em almoços de festa e está entre os crustáceos mais caros."
+    ],
+    "spiegazioni": [
+     "A lagosta vive em fundos marinhos rochosos.",
+     "A lagosta tem uma carapaça dura que troca ao crescer.",
+     "As antenas da lagosta são mais compridas que o corpo.",
+     "O lavagante tem duas grandes pinças; a lagosta não.",
+     "A lagosta é um prato de luxo, comum em festas e no litoral do Nordeste."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "langouste",
+     "langoustes"
+    ],
+    "indizi": [
+     "Cela vit dans la mer.",
+     "Cela a une carapace dure.",
+     "Cela a de longues antennes et beaucoup de pattes.",
+     "Contrairement au homard, cela n'a pas de grosses pinces.",
+     "Cela se cuisine pour les repas de fête et c'est l'un des crustacés les plus chers."
+    ],
+    "spiegazioni": [
+     "La langouste vit sur les fonds marins rocheux.",
+     "La langouste a une carapace dure qu'elle change en grandissant.",
+     "Les antennes de la langouste sont plus longues que son corps.",
+     "Le homard a deux grosses pinces, la langouste non.",
+     "La langouste est un plat de luxe, souvent servi pour les fêtes."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Languste",
+     "Langusten"
+    ],
+    "indizi": [
+     "Es lebt im Meer.",
+     "Es hat einen harten Panzer.",
+     "Es hat lange Fühler und viele Beine.",
+     "Anders als der Hummer hat es keine großen Scheren.",
+     "Man kocht es zu Festessen, und es gehört zu den teuersten Krebstieren."
+    ],
+    "spiegazioni": [
+     "Die Languste lebt auf felsigem Meeresgrund.",
+     "Die Languste hat einen harten Panzer, den sie beim Wachsen wechselt.",
+     "Die Fühler der Languste sind länger als ihr Körper.",
+     "Der Hummer hat zwei große Scheren, die Languste nicht.",
+     "Languste ist ein Luxusgericht, oft an Festtagen serviert."
+    ]
+   }
+  }
+ },
+ {
+  "id": "p001",
+  "parola": "cane",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Quattro zampe» conteneva un numero, «canidi» la radice della parola e il quinto era una definizione: indizi riscritti, quinto sull'abbaiare. Tolto «cane domestico» dalle risposte accettate (ora vale anche «cagnolino»).",
+  "portata": "internazionale",
+  "motivoPortata": "Animale domestico comune ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cane",
+     "cani",
+     "cagna",
+     "cagnolino"
+    ],
+    "indizi": [
+     "Vive spesso con le persone.",
+     "Ne esistono tante razze di ogni taglia.",
+     "Si porta a passeggio al guinzaglio.",
+     "È detto il migliore amico dell'uomo.",
+     "Abbaia quando sente un rumore."
+    ],
+    "spiegazioni": [
+     "Il cane vive con l'uomo da migliaia di anni.",
+     "Il cane scodinzola con la coda quando è felice.",
+     "Il cane va portato fuori più volte al giorno con il guinzaglio.",
+     "Il cane è fedele e affettuoso: per questo è il migliore amico dell'uomo.",
+     "Il cane abbaia per avvisare, per giocare o per difendere la casa."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "dog",
+     "dogs",
+     "puppy",
+     "doggy"
+    ],
+    "indizi": [
+     "It often lives with people.",
+     "There are many breeds of every size.",
+     "It is walked on a lead.",
+     "It is called man's best friend.",
+     "It barks when it hears a noise."
+    ],
+    "spiegazioni": [
+     "Dogs have lived with humans for thousands of years.",
+     "A dog wags its tail when it is happy.",
+     "A dog needs to go out several times a day on a lead.",
+     "Dogs are loyal and affectionate: that is why they are man's best friend.",
+     "A dog barks to warn, to play or to guard the house."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "perro",
+     "perros",
+     "perra",
+     "perrito"
+    ],
+    "indizi": [
+     "Vive a menudo con las personas.",
+     "Hay muchas razas de todos los tamaños.",
+     "Se saca a pasear con correa.",
+     "Lo llaman el mejor amigo del hombre.",
+     "Ladra cuando oye un ruido."
+    ],
+    "spiegazioni": [
+     "El perro vive con el ser humano desde hace miles de años.",
+     "El perro mueve la cola cuando está contento.",
+     "Al perro hay que sacarlo varias veces al día con la correa.",
+     "El perro es fiel y cariñoso: por eso es el mejor amigo del hombre.",
+     "El perro ladra para avisar, para jugar o para defender la casa."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cachorro",
+     "cachorros",
+     "cão",
+     "cães",
+     "cadela"
+    ],
+    "indizi": [
+     "Vive muitas vezes com as pessoas.",
+     "Há muitas raças de todos os tamanhos.",
+     "Leva-se para passear na coleira.",
+     "Chamam de melhor amigo do homem.",
+     "Late quando ouve um barulho."
+    ],
+    "spiegazioni": [
+     "O cachorro vive com o ser humano há milhares de anos.",
+     "O cachorro abana o rabo quando está feliz.",
+     "O cachorro precisa passear várias vezes por dia na coleira.",
+     "O cachorro é fiel e carinhoso: por isso é o melhor amigo do homem.",
+     "O cachorro late para avisar, para brincar ou para proteger a casa."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "chien",
+     "chiens",
+     "chienne",
+     "chiot"
+    ],
+    "indizi": [
+     "Cela vit souvent avec les gens.",
+     "Il en existe de nombreuses races de toutes tailles.",
+     "On le promène en laisse.",
+     "On l'appelle le meilleur ami de l'homme.",
+     "Cela aboie quand cela entend un bruit."
+    ],
+    "spiegazioni": [
+     "Le chien vit avec l'homme depuis des milliers d'années.",
+     "Le chien remue la queue quand il est content.",
+     "Il faut sortir le chien plusieurs fois par jour en laisse.",
+     "Le chien est fidèle et affectueux : c'est le meilleur ami de l'homme.",
+     "Le chien aboie pour prévenir, pour jouer ou pour garder la maison."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Hund",
+     "Hunde",
+     "Hündin",
+     "Welpe"
+    ],
+    "indizi": [
+     "Es lebt oft mit Menschen zusammen.",
+     "Es gibt viele Rassen in jeder Größe.",
+     "Man führt es an der Leine spazieren.",
+     "Man nennt es den besten Freund des Menschen.",
+     "Es bellt, wenn es ein Geräusch hört."
+    ],
+    "spiegazioni": [
+     "Der Hund lebt seit Jahrtausenden mit dem Menschen.",
+     "Der Hund wedelt mit dem Schwanz, wenn er sich freut.",
+     "Mit dem Hund muss man mehrmals am Tag an der Leine raus.",
+     "Der Hund ist treu und anhänglich: der beste Freund des Menschen.",
+     "Der Hund bellt, um zu warnen, zu spielen oder das Haus zu bewachen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "p002",
+  "parola": "luna",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano in prima persona e il primo (stessa faccia alla Terra) era troppo stretto per l'inizio: indizi riordinati dal generale (si vede di notte) al particolare (gli astronauti).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola di base comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "luna"
+    ],
+    "indizi": [
+     "Si vede di notte.",
+     "Non ha luce propria.",
+     "Influisce sulle maree.",
+     "Ha fasi: nuova, crescente, piena e calante.",
+     "Gli astronauti dell'Apollo ci hanno camminato sopra."
+    ],
+    "spiegazioni": [
+     "La luna è l'oggetto più luminoso del cielo notturno.",
+     "La luna brilla perché riflette la luce del sole.",
+     "L'attrazione della luna solleva i mari e crea le maree.",
+     "Ogni mese circa la luna passa da nuova a piena e torna nuova.",
+     "Nel 1969 gli astronauti dell'Apollo 11 camminarono sulla luna."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "moon"
+    ],
+    "indizi": [
+     "It can be seen at night.",
+     "It has no light of its own.",
+     "It affects the tides.",
+     "It has phases: new, waxing, full and waning.",
+     "The Apollo astronauts walked on it."
+    ],
+    "spiegazioni": [
+     "The moon is the brightest object in the night sky.",
+     "The moon shines because it reflects sunlight.",
+     "The pull of the moon raises the seas and creates tides.",
+     "About every month the moon goes from new to full and back.",
+     "In 1969 the Apollo 11 astronauts walked on the moon."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "luna"
+    ],
+    "indizi": [
+     "Se ve de noche.",
+     "No tiene luz propia.",
+     "Influye en las mareas.",
+     "Tiene fases: nueva, creciente, llena y menguante.",
+     "Los astronautas del Apolo caminaron sobre ella."
+    ],
+    "spiegazioni": [
+     "La luna es el objeto más brillante del cielo nocturno.",
+     "La luna brilla porque refleja la luz del sol.",
+     "La atracción de la luna levanta los mares y crea las mareas.",
+     "Cada mes, más o menos, la luna pasa de nueva a llena y vuelve.",
+     "En 1969 los astronautas del Apolo 11 caminaron sobre la luna."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "lua"
+    ],
+    "indizi": [
+     "Vê-se à noite.",
+     "Não tem luz própria.",
+     "Influencia as marés.",
+     "Tem fases: nova, crescente, cheia e minguante.",
+     "Os astronautas da Apollo caminharam sobre ela."
+    ],
+    "spiegazioni": [
+     "A lua é o objeto mais brilhante do céu noturno.",
+     "A lua brilha porque reflete a luz do sol.",
+     "A atração da lua levanta os mares e cria as marés.",
+     "Mais ou menos todo mês a lua passa de nova a cheia e volta.",
+     "Em 1969 os astronautas da Apollo 11 caminharam na lua."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "lune"
+    ],
+    "indizi": [
+     "Cela se voit la nuit.",
+     "Cela n'a pas de lumière propre.",
+     "Cela influence les marées.",
+     "Cela a des phases : nouvelle, croissante, pleine et décroissante.",
+     "Les astronautes d'Apollo y ont marché."
+    ],
+    "spiegazioni": [
+     "La lune est l'objet le plus brillant du ciel nocturne.",
+     "La lune brille parce qu'elle reflète la lumière du soleil.",
+     "L'attraction de la lune soulève les mers et crée les marées.",
+     "Chaque mois environ, la lune passe de nouvelle à pleine et revient.",
+     "En 1969, les astronautes d'Apollo 11 ont marché sur la lune."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Mond"
+    ],
+    "indizi": [
+     "Man sieht es nachts.",
+     "Es hat kein eigenes Licht.",
+     "Es beeinflusst die Gezeiten.",
+     "Es hat Phasen: Neu, zunehmend, voll und abnehmend.",
+     "Die Apollo-Astronauten sind darauf gelaufen."
+    ],
+    "spiegazioni": [
+     "Der Mond ist das hellste Objekt am Nachthimmel.",
+     "Der Mond leuchtet, weil er das Sonnenlicht zurückwirft.",
+     "Die Anziehung des Mondes hebt die Meere und erzeugt die Gezeiten.",
+     "Etwa jeden Monat wechselt der Mond von Neumond zu Vollmond und zurück.",
+     "1969 liefen die Astronauten von Apollo 11 auf dem Mond."
+    ]
+   }
+  }
+ },
+ {
+  "id": "p003",
+  "parola": "automobile",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Quattro ruote» conteneva un numero, «privata o condivisa» tradiva il genere femminile e il quinto era una definizione: indizi riscritti dal generale al particolare.",
+  "portata": "internazionale",
+  "motivoPortata": "Mezzo di trasporto comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "automobile",
+     "auto",
+     "automobili",
+     "autovettura",
+     "autovetture",
+     "macchina",
+     "macchine",
+     "vettura",
+     "vetture"
+    ],
+    "indizi": [
+     "Si trova in quasi ogni città.",
+     "Serve per spostarsi.",
+     "Ha un volante e i pedali.",
+     "Funziona a benzina, a gasolio o con la batteria, e ha la targa.",
+     "È il mezzo privato più usato per andare al lavoro."
+    ],
+    "spiegazioni": [
+     "L'automobile è ovunque: in città ce ne sono migliaia.",
+     "L'automobile serve a spostare persone e bagagli da un posto all'altro.",
+     "Con il volante si sterza, con i pedali si accelera e si frena.",
+     "L'auto può avere un motore a benzina, a gasolio o elettrico, e ha la targa.",
+     "Moltissime persone vanno al lavoro ogni giorno in macchina."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "car",
+     "cars",
+     "automobile",
+     "automobiles",
+     "motor car"
+    ],
+    "indizi": [
+     "It is found in almost every city.",
+     "It is used to get around.",
+     "It has a steering wheel and pedals.",
+     "It runs on petrol, diesel or a battery, and has a number plate.",
+     "It is the private vehicle most used to get to work."
+    ],
+    "spiegazioni": [
+     "Cars are everywhere: cities have thousands of them.",
+     "A car carries people and luggage from one place to another.",
+     "You steer with the wheel and speed up or brake with the pedals.",
+     "A car can have a petrol, diesel or electric engine, and has a number plate.",
+     "Many people drive to work by car every day."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "coche",
+     "coches",
+     "carro",
+     "carros",
+     "automóvil",
+     "automóviles",
+     "auto"
+    ],
+    "indizi": [
+     "Está en casi todas las ciudades.",
+     "Sirve para desplazarse.",
+     "Tiene volante y pedales.",
+     "Funciona con gasolina, gasóleo o batería, y tiene matrícula.",
+     "Es el vehículo privado más usado para ir al trabajo."
+    ],
+    "spiegazioni": [
+     "El coche está en todas partes: en las ciudades hay miles.",
+     "El coche sirve para llevar personas y equipaje de un sitio a otro.",
+     "Con el volante se gira y con los pedales se acelera y se frena.",
+     "El coche puede tener motor de gasolina, diésel o eléctrico, y tiene matrícula.",
+     "Muchísima gente va al trabajo en coche cada día."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "carro",
+     "carros",
+     "automóvel",
+     "automóveis"
+    ],
+    "indizi": [
+     "Está em quase toda cidade.",
+     "Serve para se locomover.",
+     "Tem volante e pedais.",
+     "Funciona a gasolina, a diesel ou com bateria, e tem placa.",
+     "É o veículo particular mais usado para ir ao trabalho."
+    ],
+    "spiegazioni": [
+     "O carro está em todo lugar: nas cidades há milhares.",
+     "O carro serve para levar pessoas e bagagens de um lugar a outro.",
+     "Com o volante se vira e com os pedais se acelera e se freia.",
+     "O carro pode ter motor a gasolina, a etanol, a diesel ou elétrico, e tem placa.",
+     "Muita gente vai para o trabalho de carro todos os dias."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "voiture",
+     "voitures",
+     "automobile",
+     "automobiles",
+     "auto",
+     "autos"
+    ],
+    "indizi": [
+     "Cela se trouve dans presque toutes les villes.",
+     "Cela sert à se déplacer.",
+     "Cela a un volant et des pédales.",
+     "Cela marche à l'essence, au gazole ou sur batterie, et a une plaque d'immatriculation.",
+     "C'est le véhicule privé le plus utilisé pour aller au travail."
+    ],
+    "spiegazioni": [
+     "La voiture est partout : les villes en comptent des milliers.",
+     "La voiture sert à transporter personnes et bagages d'un endroit à l'autre.",
+     "Avec le volant on tourne, avec les pédales on accélère et on freine.",
+     "La voiture peut avoir un moteur essence, diesel ou électrique, et une plaque.",
+     "Beaucoup de gens vont au travail en voiture chaque jour."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Auto",
+     "Autos",
+     "Wagen",
+     "Pkw",
+     "Automobil"
+    ],
+    "indizi": [
+     "Man findet es in fast jeder Stadt.",
+     "Es dient zur Fortbewegung.",
+     "Es hat ein Lenkrad und Pedale.",
+     "Es fährt mit Benzin, Diesel oder Batterie und hat ein Kennzeichen.",
+     "Es ist das private Fahrzeug, mit dem die meisten zur Arbeit fahren."
+    ],
+    "spiegazioni": [
+     "Autos sind überall: In Städten gibt es Tausende davon.",
+     "Das Auto bringt Menschen und Gepäck von einem Ort zum anderen.",
+     "Mit dem Lenkrad lenkt man, mit den Pedalen gibt man Gas und bremst.",
+     "Ein Auto hat einen Benzin-, Diesel- oder Elektromotor und ein Kennzeichen.",
+     "Sehr viele Menschen fahren jeden Tag mit dem Auto zur Arbeit."
+    ]
+   }
+  }
+ },
+ {
+  "id": "p005",
+  "parola": "calcio",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Due squadre» conteneva un numero e il quinto era una definizione con «gol»: indizi riscritti, quinto sul Mondiale.",
+  "portata": "internazionale",
+  "motivoPortata": "Sport più seguito al mondo; in inglese accettati football e soccer.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "calcio"
+    ],
+    "indizi": [
+     "Si gioca in tutto il mondo.",
+     "Si gioca spesso all'aperto, su un prato.",
+     "Si gioca a squadre con un pallone.",
+     "Solo il portiere può toccare la palla con le mani.",
+     "Il Mondiale è il torneo più seguito di questo sport."
+    ],
+    "spiegazioni": [
+     "Il calcio è lo sport più praticato e seguito del pianeta.",
+     "Il calcio si gioca su un campo d'erba con due porte.",
+     "Nel calcio si sfidano due squadre di undici giocatori.",
+     "Nel calcio i giocatori usano i piedi, solo il portiere usa le mani.",
+     "Il Mondiale di calcio si gioca ogni quattro anni e lo guardano miliardi di persone."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "football",
+     "soccer"
+    ],
+    "indizi": [
+     "It is played all over the world.",
+     "It is often played outdoors, on grass.",
+     "It is played in teams with a ball.",
+     "Only the goalkeeper may touch the ball with the hands.",
+     "The World Cup is the most watched tournament of this sport."
+    ],
+    "spiegazioni": [
+     "Football is the most played and watched sport on the planet.",
+     "Football is played on a grass pitch with two goals.",
+     "In football two teams of eleven players face each other.",
+     "In football players use their feet; only the goalkeeper uses the hands.",
+     "The football World Cup is held every four years and watched by billions."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "fútbol",
+     "futbol"
+    ],
+    "indizi": [
+     "Se juega en todo el mundo.",
+     "Se juega a menudo al aire libre, sobre césped.",
+     "Se juega en equipos con un balón.",
+     "Solo el portero puede tocar el balón con las manos.",
+     "El Mundial es el torneo más seguido de este deporte."
+    ],
+    "spiegazioni": [
+     "El fútbol es el deporte más practicado y seguido del planeta.",
+     "El fútbol se juega en un campo de césped con dos porterías.",
+     "En el fútbol se enfrentan dos equipos de once jugadores.",
+     "En el fútbol se usan los pies; solo el portero usa las manos.",
+     "El Mundial de fútbol se juega cada cuatro años y lo ven miles de millones."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "futebol"
+    ],
+    "indizi": [
+     "Joga-se no mundo todo.",
+     "Joga-se muitas vezes ao ar livre, na grama.",
+     "Joga-se em equipes com uma bola.",
+     "Só o goleiro pode tocar a bola com as mãos.",
+     "A Copa do Mundo é o torneio mais assistido deste esporte."
+    ],
+    "spiegazioni": [
+     "O futebol é o esporte mais praticado e assistido do planeta.",
+     "O futebol se joga num campo de grama com dois gols.",
+     "No futebol se enfrentam dois times de onze jogadores.",
+     "No futebol se usam os pés; só o goleiro usa as mãos.",
+     "O Brasil é o país com mais títulos da Copa do Mundo de futebol."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "football",
+     "foot"
+    ],
+    "indizi": [
+     "Cela se joue dans le monde entier.",
+     "Cela se joue souvent en plein air, sur gazon.",
+     "Cela se joue en équipes avec un ballon.",
+     "Seul le gardien peut toucher le ballon avec les mains.",
+     "La Coupe du monde est le tournoi le plus suivi de ce sport."
+    ],
+    "spiegazioni": [
+     "Le football est le sport le plus pratiqué et suivi de la planète.",
+     "Le football se joue sur un terrain en herbe avec deux buts.",
+     "Au football, deux équipes de onze joueurs s'affrontent.",
+     "Au football on joue avec les pieds ; seul le gardien utilise les mains.",
+     "La Coupe du monde de football a lieu tous les quatre ans."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Fußball"
+    ],
+    "indizi": [
+     "Man spielt es auf der ganzen Welt.",
+     "Man spielt es oft draußen auf Rasen.",
+     "Man spielt es in Mannschaften mit einem Leder.",
+     "Nur der Torwart darf das Spielgerät mit den Händen berühren.",
+     "Die Weltmeisterschaft ist das meistgesehene Turnier dieses Sports."
+    ],
+    "spiegazioni": [
+     "Fußball ist die meistgespielte und meistgesehene Sportart der Welt.",
+     "Fußball spielt man auf einem Rasenplatz mit zwei Toren.",
+     "Beim Fußball treten zwei Mannschaften mit je elf Spielern an.",
+     "Beim Fußball spielt man mit den Füßen, nur der Torwart nimmt die Hände.",
+     "Die Fußball-Weltmeisterschaft findet alle vier Jahre statt."
+    ]
+   }
+  }
+ }
+]
