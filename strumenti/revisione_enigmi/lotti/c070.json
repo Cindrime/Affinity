@@ -1,0 +1,655 @@
+[
+ {
+  "id": "enc-G033",
+  "parola": "alpi",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il quarto indizio citava il Monte Bianco e il quinto era una definizione con altri luoghi: indizi riordinati, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Catena montuosa conosciuta in tutti i paesi delle sei lingue, che in parte la attraversa.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "alpi"
+    ],
+    "indizi": [
+     "È un luogo naturale.",
+     "D'inverno attira sciatori da tutto il mondo.",
+     "Ha cime altissime coperte di ghiacciai.",
+     "Fa un grande arco attraverso diversi paesi europei.",
+     "Ci sono il Monte Bianco, il Cervino e il Monte Rosa."
+    ],
+    "spiegazioni": [
+     "Le Alpi sono la catena montuosa più alta dell'Europa occidentale.",
+     "Le Alpi sono piene di piste da sci e rifugi.",
+     "Sulle Alpi ci sono centinaia di ghiacciai e nevi perenni.",
+     "Le Alpi attraversano Francia, Italia, Svizzera, Austria e altri paesi.",
+     "Il Monte Bianco è la vetta più alta delle Alpi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "alps",
+     "the alps"
+    ],
+    "indizi": [
+     "It is a natural place.",
+     "In winter it draws skiers from all over the world.",
+     "It has very high peaks covered in glaciers.",
+     "It forms a great arc across several European countries.",
+     "It includes Mont Blanc, the Matterhorn and Monte Rosa."
+    ],
+    "spiegazioni": [
+     "The Alps are the highest mountain range in western Europe.",
+     "The Alps are full of ski slopes and mountain huts.",
+     "The Alps have hundreds of glaciers and permanent snow.",
+     "The Alps cross France, Italy, Switzerland, Austria and other countries.",
+     "Mont Blanc is the highest peak of the Alps."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "alpes",
+     "los alpes"
+    ],
+    "indizi": [
+     "Es un lugar natural.",
+     "En invierno atrae esquiadores de todo el mundo.",
+     "Tiene cumbres altísimas cubiertas de glaciares.",
+     "Forma un gran arco a través de varios países europeos.",
+     "Allí están el Mont Blanc, el Cervino y el Monte Rosa."
+    ],
+    "spiegazioni": [
+     "Los Alpes son la cordillera más alta de Europa occidental.",
+     "Los Alpes están llenos de pistas de esquí y refugios.",
+     "En los Alpes hay cientos de glaciares y nieves perpetuas.",
+     "Los Alpes cruzan Francia, Italia, Suiza, Austria y otros países.",
+     "El Mont Blanc es la cima más alta de los Alpes."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "alpes",
+     "os alpes"
+    ],
+    "indizi": [
+     "É um lugar natural.",
+     "No inverno atrai esquiadores do mundo todo.",
+     "Tem picos altíssimos cobertos de geleiras.",
+     "Forma um grande arco por vários países europeus.",
+     "Ali ficam o Mont Blanc, o Matterhorn e o Monte Rosa."
+    ],
+    "spiegazioni": [
+     "Os Alpes são a cordilheira mais alta da Europa ocidental.",
+     "Os Alpes são cheios de pistas de esqui e abrigos.",
+     "Nos Alpes há centenas de geleiras e neves eternas.",
+     "Os Alpes atravessam França, Itália, Suíça, Áustria e outros países.",
+     "O Mont Blanc é o pico mais alto dos Alpes."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "alpes",
+     "les alpes"
+    ],
+    "indizi": [
+     "C'est un lieu naturel.",
+     "En hiver cela attire des skieurs du monde entier.",
+     "On y trouve de très hauts sommets couverts de glaciers.",
+     "Cela forme un grand arc à travers plusieurs pays européens.",
+     "On y trouve le mont Blanc, le Cervin et le mont Rose."
+    ],
+    "spiegazioni": [
+     "Les Alpes sont la plus haute chaîne de montagnes d'Europe de l'Ouest.",
+     "Les Alpes sont pleines de pistes de ski et de refuges.",
+     "Les Alpes comptent des centaines de glaciers et des neiges éternelles.",
+     "Les Alpes traversent la France, l'Italie, la Suisse, l'Autriche et d'autres pays.",
+     "Le mont Blanc est le plus haut sommet des Alpes."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "alpen",
+     "die alpen"
+    ],
+    "indizi": [
+     "Es ist ein Ort in der Natur.",
+     "Im Winter lockt es Skifahrer aus aller Welt an.",
+     "Es hat sehr hohe Gipfel mit Gletschern.",
+     "Es bildet einen großen Bogen durch mehrere europäische Länder.",
+     "Dazu gehören Mont Blanc, Matterhorn und Monte Rosa."
+    ],
+    "spiegazioni": [
+     "Die Alpen sind das höchste Gebirge Westeuropas.",
+     "Die Alpen sind voller Skipisten und Berghütten.",
+     "In den Alpen gibt es Hunderte Gletscher und ewigen Schnee.",
+     "Die Alpen ziehen sich durch Frankreich, Italien, die Schweiz, Österreich und weitere Länder.",
+     "Der Mont Blanc ist der höchste Gipfel der Alpen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G034",
+  "parola": "appennini",
+  "esito": "corretto",
+  "difficolta": "hard",
+  "motivo": "Il secondo indizio citava l'Abruzzo troppo presto e il terzo («il nostro paese») funzionava solo in italiano: indizi riscritti, con i luoghi (Gran Sasso, Italia) solo negli ultimi due.",
+  "portata": "it",
+  "motivoPortata": "Nome geografico italiano: chi gioca in Italia lo conosce bene, all'estero molto meno. Meglio non usarlo in 1v1, tornei e Daily internazionali.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "appennini",
+     "appennino"
+    ],
+    "indizi": [
+     "È un luogo naturale.",
+     "Ha boschi, borghi e cime meno alte delle Alpi.",
+     "Corre come una lunga spina dorsale da nord a sud.",
+     "La cima più alta è il Gran Sasso, in Abruzzo.",
+     "È la catena montuosa che percorre tutta l'Italia."
+    ],
+    "spiegazioni": [
+     "Gli Appennini sono una catena montuosa dell'Europa meridionale.",
+     "Gli Appennini hanno vette più basse e arrotondate delle Alpi.",
+     "Gli Appennini attraversano la penisola come una spina dorsale.",
+     "Il Corno Grande del Gran Sasso è la vetta più alta degli Appennini.",
+     "Gli Appennini vanno dalla Liguria fino alla Calabria."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "apennines",
+     "the apennines"
+    ],
+    "indizi": [
+     "It is a natural place.",
+     "It has woods, villages and peaks lower than the Alps.",
+     "It runs like a long backbone from north to south.",
+     "Its highest peak is the Gran Sasso, in Abruzzo.",
+     "It is the mountain range running the length of Italy."
+    ],
+    "spiegazioni": [
+     "The Apennines are a mountain range in southern Europe.",
+     "The Apennines have lower, rounder peaks than the Alps.",
+     "The Apennines cross the peninsula like a backbone.",
+     "Corno Grande on the Gran Sasso is the highest peak of the Apennines.",
+     "The Apennines run from Liguria down to Calabria."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "apeninos",
+     "los apeninos"
+    ],
+    "indizi": [
+     "Es un lugar natural.",
+     "Tiene bosques, pueblos y cimas más bajas que los Alpes.",
+     "Recorre de norte a sur como una larga columna vertebral.",
+     "Su cima más alta es el Gran Sasso, en los Abruzos.",
+     "Es la cordillera que recorre toda Italia."
+    ],
+    "spiegazioni": [
+     "Los Apeninos son una cordillera del sur de Europa.",
+     "Los Apeninos tienen cimas más bajas y redondeadas que los Alpes.",
+     "Los Apeninos recorren la península como una columna vertebral.",
+     "El Corno Grande del Gran Sasso es la cima más alta de los Apeninos.",
+     "Los Apeninos van de Liguria a Calabria."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "apeninos",
+     "os apeninos"
+    ],
+    "indizi": [
+     "É um lugar natural.",
+     "Tem bosques, vilarejos e picos mais baixos que os Alpes.",
+     "Corre de norte a sul como uma longa coluna vertebral.",
+     "O pico mais alto é o Gran Sasso, nos Abruzos.",
+     "É a cordilheira que percorre toda a Itália."
+    ],
+    "spiegazioni": [
+     "Os Apeninos são uma cordilheira do sul da Europa.",
+     "Os Apeninos têm picos mais baixos e arredondados que os Alpes.",
+     "Os Apeninos atravessam a península como uma coluna vertebral.",
+     "O Corno Grande do Gran Sasso é o pico mais alto dos Apeninos.",
+     "Os Apeninos vão da Ligúria até a Calábria."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "apennins",
+     "les apennins"
+    ],
+    "indizi": [
+     "C'est un lieu naturel.",
+     "On y trouve des forêts, des villages et des sommets plus bas que les Alpes.",
+     "Cela court du nord au sud comme une longue colonne vertébrale.",
+     "Le plus haut sommet est le Gran Sasso, dans les Abruzzes.",
+     "C'est la chaîne de montagnes qui parcourt toute l'Italie."
+    ],
+    "spiegazioni": [
+     "Les Apennins sont une chaîne de montagnes d'Europe du Sud.",
+     "Les Apennins ont des sommets plus bas et arrondis que les Alpes.",
+     "Les Apennins traversent la péninsule comme une colonne vertébrale.",
+     "Le Corno Grande du Gran Sasso est le plus haut sommet des Apennins.",
+     "Les Apennins vont de la Ligurie à la Calabre."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "apennin",
+     "apenninen"
+    ],
+    "indizi": [
+     "Es ist ein Ort in der Natur.",
+     "Es hat Wälder, Dörfer und niedrigere Gipfel als die Alpen.",
+     "Es zieht sich wie ein langes Rückgrat von Nord nach Süd.",
+     "Der höchste Gipfel ist der Gran Sasso in den Abruzzen.",
+     "Es ist das Gebirge, das ganz Italien durchzieht."
+    ],
+    "spiegazioni": [
+     "Der Apennin ist ein Gebirge in Südeuropa.",
+     "Der Apennin hat niedrigere, rundere Gipfel als die Alpen.",
+     "Der Apennin durchzieht die Halbinsel wie ein Rückgrat.",
+     "Der Corno Grande am Gran Sasso ist der höchste Gipfel des Apennin.",
+     "Der Apennin reicht von Ligurien bis Kalabrien."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G035",
+  "parola": "nilo",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il terzo indizio conteneva un numero («due rami») e un luogo (Khartoum) troppo presto, il quinto era una definizione: indizi senza numeri, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Fiume conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "nilo"
+    ],
+    "indizi": [
+     "È un fiume.",
+     "Attraversa diversi paesi africani.",
+     "Le sue piene rendevano fertili i campi intorno.",
+     "Sulle sue rive nacque la civiltà dei faraoni.",
+     "Attraversa l'Egitto e sfocia nel Mediterraneo."
+    ],
+    "spiegazioni": [
+     "Il Nilo è uno dei fiumi più lunghi del mondo.",
+     "Il Nilo scorre attraverso molti paesi dell'Africa orientale.",
+     "Ogni anno le piene del Nilo lasciavano un fango fertilissimo.",
+     "L'antico Egitto è nato e cresciuto lungo il Nilo.",
+     "Il Nilo attraversa il Cairo e finisce nel Mediterraneo con un grande delta."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "nile",
+     "the nile"
+    ],
+    "indizi": [
+     "It is a river.",
+     "It crosses several African countries.",
+     "Its floods made the fields around it fertile.",
+     "The civilisation of the pharaohs was born on its banks.",
+     "It crosses Egypt and flows into the Mediterranean."
+    ],
+    "spiegazioni": [
+     "The Nile is one of the longest rivers in the world.",
+     "The Nile flows through many countries in East Africa.",
+     "Every year the Nile floods left very fertile mud.",
+     "Ancient Egypt was born and grew along the Nile.",
+     "The Nile flows through Cairo and ends in the Mediterranean with a large delta."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "nilo",
+     "el nilo"
+    ],
+    "indizi": [
+     "Es un río.",
+     "Atraviesa varios países africanos.",
+     "Sus crecidas hacían fértiles los campos de alrededor.",
+     "En sus orillas nació la civilización de los faraones.",
+     "Atraviesa Egipto y desemboca en el Mediterráneo."
+    ],
+    "spiegazioni": [
+     "El Nilo es uno de los ríos más largos del mundo.",
+     "El Nilo pasa por muchos países de África oriental.",
+     "Cada año las crecidas del Nilo dejaban un barro muy fértil.",
+     "El antiguo Egipto nació y creció a lo largo del Nilo.",
+     "El Nilo cruza El Cairo y termina en el Mediterráneo con un gran delta."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "nilo",
+     "o nilo"
+    ],
+    "indizi": [
+     "É um rio.",
+     "Atravessa vários países africanos.",
+     "Suas cheias deixavam férteis os campos em volta.",
+     "Em suas margens nasceu a civilização dos faraós.",
+     "Atravessa o Egito e deságua no Mediterrâneo."
+    ],
+    "spiegazioni": [
+     "O Nilo é um dos rios mais longos do mundo.",
+     "O Nilo passa por muitos países da África oriental.",
+     "Todo ano as cheias do Nilo deixavam uma lama muito fértil.",
+     "O antigo Egito nasceu e cresceu ao longo do Nilo.",
+     "O Nilo atravessa o Cairo e termina no Mediterrâneo com um grande delta."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "nil",
+     "le nil"
+    ],
+    "indizi": [
+     "C'est un fleuve.",
+     "Cela traverse plusieurs pays africains.",
+     "Ses crues rendaient fertiles les champs alentour.",
+     "La civilisation des pharaons est née sur ses rives.",
+     "Cela traverse l'Égypte et se jette dans la Méditerranée."
+    ],
+    "spiegazioni": [
+     "Le Nil est l'un des plus longs fleuves du monde.",
+     "Le Nil coule à travers de nombreux pays d'Afrique de l'Est.",
+     "Chaque année les crues du Nil laissaient un limon très fertile.",
+     "L'Égypte antique est née et a grandi le long du Nil.",
+     "Le Nil traverse Le Caire et finit dans la Méditerranée par un grand delta."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "nil",
+     "der nil"
+    ],
+    "indizi": [
+     "Es ist ein Fluss.",
+     "Es fließt durch mehrere afrikanische Länder.",
+     "Seine Hochwasser machten die Felder ringsum fruchtbar.",
+     "An seinen Ufern entstand die Kultur der Pharaonen.",
+     "Es durchquert Ägypten und mündet ins Mittelmeer."
+    ],
+    "spiegazioni": [
+     "Der Nil ist einer der längsten Flüsse der Welt.",
+     "Der Nil fließt durch viele Länder Ostafrikas.",
+     "Jedes Jahr hinterließ das Nilhochwasser sehr fruchtbaren Schlamm.",
+     "Das alte Ägypten entstand und wuchs entlang des Nils.",
+     "Der Nil fließt durch Kairo und mündet mit einem großen Delta ins Mittelmeer."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G036",
+  "parola": "po",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il primo indizio citava la Francia troppo presto e il quinto era una definizione con «padana», legata al nome latino del fiume: indizi riordinati, con i luoghi solo negli ultimi due.",
+  "portata": "it",
+  "motivoPortata": "Nome geografico italiano: chi gioca in Italia lo conosce bene, all'estero molto meno. Meglio non usarlo in 1v1, tornei e Daily internazionali.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "po"
+    ],
+    "indizi": [
+     "È un fiume.",
+     "Attraversa una grande pianura fertile.",
+     "Sfocia nel mare con un ampio delta.",
+     "Nasce dal Monviso, vicino alla Francia, e passa per Torino.",
+     "È il fiume più lungo d'Italia."
+    ],
+    "spiegazioni": [
+     "Il Po è un fiume dell'Italia settentrionale.",
+     "Intorno al Po si coltivano riso, mais e frutta.",
+     "Il delta del Po è un parco pieno di uccelli e lagune.",
+     "Il Po nasce sul Monviso e attraversa Torino, Piacenza e Cremona.",
+     "Il Po è il fiume più lungo d'Italia e sfocia nell'Adriatico."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "po",
+     "the po"
+    ],
+    "indizi": [
+     "It is a river.",
+     "It crosses a large fertile plain.",
+     "It flows into the sea through a wide delta.",
+     "It rises on Monviso, near France, and passes Turin.",
+     "It is the longest river in Italy."
+    ],
+    "spiegazioni": [
+     "The Po is a river in northern Italy.",
+     "Rice, maize and fruit are grown around the Po.",
+     "The Po delta is a park full of birds and lagoons.",
+     "The Po rises on Monviso and flows through Turin, Piacenza and Cremona.",
+     "The Po is the longest river in Italy and flows into the Adriatic."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "po",
+     "el po"
+    ],
+    "indizi": [
+     "Es un río.",
+     "Atraviesa una gran llanura fértil.",
+     "Desemboca en el mar con un amplio delta.",
+     "Nace en el Monviso, cerca de Francia, y pasa por Turín.",
+     "Es el río más largo de Italia."
+    ],
+    "spiegazioni": [
+     "El Po es un río del norte de Italia.",
+     "Alrededor del Po se cultivan arroz, maíz y fruta.",
+     "El delta del Po es un parque lleno de aves y lagunas.",
+     "El Po nace en el Monviso y cruza Turín, Piacenza y Cremona.",
+     "El Po es el río más largo de Italia y desemboca en el Adriático."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "pó",
+     "po",
+     "rio pó"
+    ],
+    "indizi": [
+     "É um rio.",
+     "Atravessa uma grande planície fértil.",
+     "Deságua no mar com um amplo delta.",
+     "Nasce no Monviso, perto da França, e passa por Turim.",
+     "É o rio mais longo da Itália."
+    ],
+    "spiegazioni": [
+     "O Pó é um rio do norte da Itália.",
+     "Em volta do Pó se cultivam arroz, milho e frutas.",
+     "O delta do Pó é um parque cheio de aves e lagoas.",
+     "O Pó nasce no Monviso e atravessa Turim, Piacenza e Cremona.",
+     "O Pó é o rio mais longo da Itália e deságua no Adriático."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "pô",
+     "po",
+     "le pô"
+    ],
+    "indizi": [
+     "C'est un fleuve.",
+     "Cela traverse une grande plaine fertile.",
+     "Cela se jette dans la mer par un large delta.",
+     "Cela naît au Mont Viso, près de la France, et passe à Turin.",
+     "Aucun cours d'eau d'Italie n'est plus long."
+    ],
+    "spiegazioni": [
+     "Le Pô est un fleuve du nord de l'Italie.",
+     "Autour du Pô on cultive riz, maïs et fruits.",
+     "Le delta du Pô est un parc plein d'oiseaux et de lagunes.",
+     "Le Pô naît au Mont Viso et traverse Turin, Plaisance et Crémone.",
+     "Le Pô est le plus long fleuve d'Italie et se jette dans l'Adriatique."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "po"
+    ],
+    "indizi": [
+     "Es ist ein Fluss.",
+     "Es durchquert eine große, fruchtbare Ebene.",
+     "Es mündet mit einem breiten Delta ins Meer.",
+     "Es entspringt am Monte Viso nahe Frankreich und fließt durch Turin.",
+     "Es ist der längste Fluss Italiens."
+    ],
+    "spiegazioni": [
+     "Der Po ist ein Fluss in Norditalien.",
+     "Rund um den Po baut man Reis, Mais und Obst an.",
+     "Das Podelta ist ein Park voller Vögel und Lagunen.",
+     "Der Po entspringt am Monte Viso und fließt durch Turin, Piacenza und Cremona.",
+     "Der Po ist der längste Fluss Italiens und mündet in die Adria."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G037",
+  "parola": "tevere",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il secondo indizio citava Umbria e Lazio troppo presto e il quinto era una definizione: indizi riordinati, con i luoghi (Castel Sant'Angelo, Roma) solo negli ultimi due.",
+  "portata": "it",
+  "motivoPortata": "Nome geografico italiano: chi gioca in Italia lo conosce bene, all'estero molto meno. Meglio non usarlo in 1v1, tornei e Daily internazionali.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "tevere"
+    ],
+    "indizi": [
+     "È un fiume.",
+     "Nasce sull'Appennino e sfocia nel Tirreno.",
+     "Sulle sue rive nacque una delle città più importanti dell'antichità.",
+     "Ci passa sotto il ponte di Castel Sant'Angelo.",
+     "È il fiume che attraversa Roma."
+    ],
+    "spiegazioni": [
+     "Il Tevere è uno dei fiumi più lunghi d'Italia.",
+     "Il Tevere nasce in Emilia-Romagna e sfocia vicino a Ostia.",
+     "Secondo la leggenda, Romolo e Remo furono trovati sulle rive del Tevere.",
+     "Il ponte Sant'Angelo sul Tevere porta a Castel Sant'Angelo.",
+     "Il Tevere attraversa il centro di Roma con le sue anse."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "tiber",
+     "the tiber"
+    ],
+    "indizi": [
+     "It is a river.",
+     "It rises in the Apennines and flows into the Tyrrhenian Sea.",
+     "One of the most important cities of the ancient world grew on its banks.",
+     "The Castel Sant'Angelo bridge crosses it.",
+     "It is the river that runs through Rome."
+    ],
+    "spiegazioni": [
+     "The Tiber is one of the longest rivers in Italy.",
+     "The Tiber rises in Emilia-Romagna and reaches the sea near Ostia.",
+     "Legend says Romulus and Remus were found on the banks of the Tiber.",
+     "The Sant'Angelo bridge over the Tiber leads to Castel Sant'Angelo.",
+     "The Tiber winds through the centre of Rome."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "tíber",
+     "tiber",
+     "el tíber"
+    ],
+    "indizi": [
+     "Es un río.",
+     "Nace en los Apeninos y desemboca en el Tirreno.",
+     "En sus orillas nació una de las ciudades más importantes de la Antigüedad.",
+     "Lo cruza el puente de Castel Sant'Angelo.",
+     "Es el río que atraviesa Roma."
+    ],
+    "spiegazioni": [
+     "El Tíber es uno de los ríos más largos de Italia.",
+     "El Tíber nace en Emilia-Romaña y llega al mar cerca de Ostia.",
+     "Según la leyenda, Rómulo y Remo fueron hallados a orillas del Tíber.",
+     "El puente Sant'Angelo sobre el Tíber lleva al Castel Sant'Angelo.",
+     "El Tíber serpentea por el centro de Roma."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "tibre",
+     "o tibre"
+    ],
+    "indizi": [
+     "É um rio.",
+     "Nasce nos Apeninos e deságua no Tirreno.",
+     "Em suas margens nasceu uma das cidades mais importantes da Antiguidade.",
+     "A ponte de Castel Sant'Angelo passa sobre ele.",
+     "É o rio que atravessa Roma."
+    ],
+    "spiegazioni": [
+     "O Tibre é um dos rios mais longos da Itália.",
+     "O Tibre nasce na Emília-Romanha e chega ao mar perto de Óstia.",
+     "Segundo a lenda, Rômulo e Remo foram achados às margens do Tibre.",
+     "A ponte Sant'Angelo sobre o Tibre leva ao Castel Sant'Angelo.",
+     "O Tibre serpenteia pelo centro de Roma."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "tibre",
+     "le tibre"
+    ],
+    "indizi": [
+     "C'est un fleuve.",
+     "Cela naît dans l'Apennin et se jette dans la mer Tyrrhénienne.",
+     "Sur ses rives est née l'une des villes les plus importantes de l'Antiquité.",
+     "Le pont du château Saint-Ange l'enjambe.",
+     "Rome le voit passer en son centre."
+    ],
+    "spiegazioni": [
+     "Le Tibre est l'un des plus longs fleuves d'Italie.",
+     "Le Tibre naît en Émilie-Romagne et rejoint la mer près d'Ostie.",
+     "Selon la légende, Romulus et Rémus furent trouvés au bord du Tibre.",
+     "Le pont Saint-Ange sur le Tibre mène au château Saint-Ange.",
+     "Le Tibre serpente à travers le centre de Rome."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "tiber",
+     "der tiber"
+    ],
+    "indizi": [
+     "Es ist ein Fluss.",
+     "Es entspringt im Apennin und mündet ins Tyrrhenische Meer.",
+     "An seinen Ufern entstand eine der wichtigsten Städte der Antike.",
+     "Die Engelsbrücke vor der Engelsburg führt darüber.",
+     "Es ist der Fluss, der durch Rom fließt."
+    ],
+    "spiegazioni": [
+     "Der Tiber ist einer der längsten Flüsse Italiens.",
+     "Der Tiber entspringt in der Emilia-Romagna und mündet bei Ostia.",
+     "Der Sage nach wurden Romulus und Remus am Ufer des Tibers gefunden.",
+     "Die Engelsbrücke über den Tiber führt zur Engelsburg.",
+     "Der Tiber schlängelt sich durch das Zentrum Roms."
+    ]
+   }
+  }
+ }
+]
