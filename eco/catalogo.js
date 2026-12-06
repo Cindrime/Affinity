@@ -210,7 +210,7 @@ export async function traduci(chiediAI, campi) {
   const t = await chiediAI(
     "Traduci questi testi di un gioco di parole per iPhone (nomi di premi e oggetti, stile elegante e cosmico) " +
     "dall'italiano in: " + altre.map((l) => `${l} (${NOMI_LINGUE[l]})`).join(", ") + ". " +
-    "I nomi propri dei personaggi (Aehtra, Atlas, Echo, Loki, Nova, Nyx) e la parola Allusive restano uguali. " +
+    "I nomi propri dei personaggi (Surrexi, Atlas, Echo, Loki, Nova, Nyx) e la parola Allusive restano uguali. " +
     "Tieni la stessa lunghezza circa. Rispondi solo con JSON nella forma " +
     '{"campo": {"en": "...", "es": "...", "pt": "...", "fr": "...", "de": "..."}}.\n' +
     JSON.stringify(voci), 900);

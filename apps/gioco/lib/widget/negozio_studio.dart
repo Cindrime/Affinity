@@ -279,7 +279,7 @@ class _SkinPersonaggiState extends State<SkinPersonaggi> {
   }
 }
 
-String _nomePersonaggio(String? id) => id == null ? '' : id == 'aehtra' ? 'Aehtra' : id.toUpperCase();
+String _nomePersonaggio(String? id) => id == null ? '' : id == 'aehtra' ? 'SURREXI' : id.toUpperCase();
 
 class _CartaStudio extends StatelessWidget {
   final PremioRemoto x;
