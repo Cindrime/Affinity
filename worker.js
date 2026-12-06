@@ -593,6 +593,18 @@ function calcolaCosti(storicoAsc, tariffaOraria) {
 }
 const enc = (s) => new TextEncoder().encode(s);
 const SOGLIA_MAPPA = 5, OBIETTIVO_SETTIMANA = 100, PREMI_LEGA = [150, 100, 60];
+// divisioni della lega: a fine settimana i primi salgono e gli ultimi scendono
+const DIVISIONI = ["Bronzo", "Argento", "Oro", "Diamante"], SALGONO = 5, SCENDONO = 5;
+// chi sale e chi scende in una lega di n giocatori attivi (ordinati per punti): servono almeno 10 attivi,
+// così in una lega mezza vuota nessuno retrocede per caso
+function zoneLega(n, div) {
+  const z = [];
+  if (n < 10) return z;
+  if (div < DIVISIONI.length - 1) for (let i = 0; i < SALGONO; i++) z.push({ i, verso: 1 });
+  if (div > 0) for (let i = n - SCENDONO; i < n; i++) z.push({ i, verso: -1 });
+  return z;
+}
+const premiDivisione = (div) => PREMI_LEGA.map((m) => Math.round(m * (1 + 0.5 * div)));
 function settimana(d = new Date()) {
   const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
   const g = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - g);
@@ -3844,11 +3856,14 @@ export class Utenti extends DurableObject {
       await this.chiudiLeghe(); await this.chiudiMeseInfinity(); await this.chiudiStagione();
       const sett = settimana(), lk = await st.get("lgp:" + sett + ":" + s.id);
       const fine = new Date(); fine.setUTCDate(fine.getUTCDate() + ((7 - (fine.getUTCDay() || 7)) % 7)); const giornoFine = fine.toISOString().slice(0, 10);
-      if (!lk) return J({ settimana: sett, fine: giornoFine, membri: [], premi: PREMI_LEGA });
+      const div = (await st.get("dv:" + s.id)) || 0;
+      if (!lk) return J({ settimana: sett, fine: giornoFine, membri: [], premi: premiDivisione(div), divisione: DIVISIONI[div], livello: div });
       const lg = await st.get(lk), out = [];
       for (const [id, m] of Object.entries(lg.membri)) { const v = await st.get("u:" + id); out.push({ nick: v ? v.nick : "?", punti: m.p, partite: m.g, io: id === s.id }); }
       out.sort((a, b) => b.punti - a.punti);
-      return J({ settimana: sett, fine: giornoFine, lega: lg.n, membri: out, posizione: out.findIndex((x) => x.io) + 1, premi: PREMI_LEGA });
+      const ldiv = lg.div || 0, attivi = out.filter((x) => x.punti > 0).length, zone = zoneLega(attivi, ldiv);
+      return J({ settimana: sett, fine: giornoFine, lega: lg.n, membri: out, posizione: out.findIndex((x) => x.io) + 1, premi: premiDivisione(ldiv),
+        divisione: DIVISIONI[ldiv], livello: ldiv, salgono: zone.filter((z) => z.verso > 0).length, scendono: zone.filter((z) => z.verso < 0).length });
     }
     return J({ errore: "non trovato" }, 404);
   }
@@ -3947,14 +3962,15 @@ export class Utenti extends DurableObject {
   async legaDi(id, sett, elo) {
     const st = this.ctx.storage, gia = await st.get("lgp:" + sett + ":" + id);
     if (gia) return gia;
+    const div = (await st.get("dv:" + id)) || 0;
     const m = await st.list({ prefix: "lg:" + sett + ":" });
     let scelta = null, meglio = 1e9;
     for (const [k, lg] of m) {
-      const n = Object.keys(lg.membri).length; if (n >= 30) continue;
+      const n = Object.keys(lg.membri).length; if (n >= 30 || (lg.div || 0) !== div) continue;
       const media = Object.values(lg.membri).reduce((t, x) => t + x.elo, 0) / Math.max(1, n), d = Math.abs(media - elo);
       if (d <= 200 && d < meglio) { meglio = d; scelta = k; }
     }
-    if (!scelta) { const n = ((await st.get("lgN:" + sett)) || 0) + 1; await st.put("lgN:" + sett, n); scelta = "lg:" + sett + ":" + String(n).padStart(4, "0"); await st.put(scelta, { n, membri: {} }); }
+    if (!scelta) { const n = ((await st.get("lgN:" + sett)) || 0) + 1; await st.put("lgN:" + sett, n); scelta = "lg:" + sett + ":" + String(n).padStart(4, "0"); await st.put(scelta, { n, div, membri: {} }); }
     const lg = await st.get(scelta); lg.membri[id] = { p: 0, g: 0, elo }; await st.put(scelta, lg);
     await st.put("lgp:" + sett + ":" + id, scelta);
     return scelta;
@@ -4813,8 +4829,14 @@ export class Utenti extends DurableObject {
     await st.put("lgChiusa:" + prima, true);
     const m = await st.list({ prefix: "lg:" + prima + ":" });
     for (const [, lg] of m) {
+      const div = lg.div || 0, premi = premiDivisione(div);
       const ord = Object.entries(lg.membri).filter(([, x]) => x.p > 0).sort((a, b) => b[1].p - a[1].p);
-      for (let i = 0; i < Math.min(3, ord.length); i++) await this.regalo(ord[i][0], { monete: PREMI_LEGA[i], oggetto: ["coppa_lega_oro", "coppa_lega_argento", "coppa_lega_bronzo"][i], messaggio: (i + 1) + "° posto nella lega della settimana: complimenti!" });
+      for (let i = 0; i < Math.min(3, ord.length); i++) await this.regalo(ord[i][0], { monete: premi[i], oggetto: ["coppa_lega_oro", "coppa_lega_argento", "coppa_lega_bronzo"][i], messaggio: (i + 1) + "° posto nella lega " + DIVISIONI[div] + " della settimana: complimenti!" });
+      for (const z of zoneLega(ord.length, div)) {
+        const [id] = ord[z.i], nuova = div + z.verso;
+        await st.put("dv:" + id, nuova);
+        await this.regalo(id, { chiave: "lgdv:" + prima + ":" + id, messaggio: z.verso > 0 ? "Promosso! La prossima settimana giochi in lega " + DIVISIONI[nuova] + "." : "Questa settimana scendi in lega " + DIVISIONI[nuova] + ": la risalita parte da lunedì." });
+      }
     }
   }
 }

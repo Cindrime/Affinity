@@ -44,11 +44,8 @@ class ImpostazioniParty {
   List<String> round = ['classic', 'telepatia', 'bomba', 'caos', 'finale'];
   int secondi = 20;
   double difficolta = 0; // spostamento sul livello: -150 facile, 0 normale, +150 difficile
-  bool afterDark = false;
   /// Due squadre (Sole e Luna) che si alternano: serve un numero pari di giocatori, almeno 4.
   bool squadre = false;
-  int intensita = 1;
-  Set<String> categorie = {'confessioni', 'comiche', 'imbarazzo', 'provocazione'};
 }
 
 /// Nomi delle due squadre.
@@ -112,36 +109,6 @@ class _SchermataPartyState extends State<SchermataParty> {
       c.dispose();
     }
     super.dispose();
-  }
-
-  Future<void> _afterDark(bool v) async {
-    if (!v) {
-      setState(() => _imp.afterDark = false);
-      return;
-    }
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF1C1838),
-        title: Text('After Dark · 18+', style: serif(21)),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.asset('assets/studio/banner/afterdark.webp', height: 70, width: double.infinity, fit: BoxFit.cover),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-              'Domande personali, confessioni e sfide un po\' audaci. Riservato a maggiorenni: confermate che tutti i giocatori hanno almeno 18 anni. '
-              'Ognuno può sempre dire «passo» senza penalità.',
-              style: TextStyle(color: kSmorto, height: 1.4)),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('No', style: TextStyle(color: kSmorto))),
-          SizedBox(width: 150, child: PulsanteOro('Siamo tutti 18+', altezza: 42, dimensione: 14, onTap: () => Navigator.pop(c, true))),
-        ],
-      ),
-    );
-    if (ok == true) setState(() => _imp.afterDark = true);
   }
 
   void _inizia() {
@@ -283,58 +250,6 @@ class _SchermataPartyState extends State<SchermataParty> {
                   onChanged: squadrePossibili(_nomi.length) ? (v) => setState(() => _imp.squadre = v) : null,
                 ),
               ]),
-              Material(
-                color: const Color(0xFF1B1738),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFF6B2D5C))),
-                clipBehavior: Clip.antiAlias,
-                child: Column(children: [
-                  SwitchListTile(
-                    value: _imp.afterDark,
-                    activeColor: const Color(0xFFFF6FA8),
-                    secondary: const IconaAffinity(Icons.nightlife_rounded,colore:Color(0xFFFF9EC7),lato:32),
-                    title: const Text('After Dark · 18+', style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                    subtitle: const Text('Verità o obbligo per chi va peggio', style: TextStyle(color: kSmorto, fontSize: 12.5)),
-                    onChanged: _afterDark,
-                  ),
-                  if (_imp.afterDark)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Wrap(spacing: 8, children: [
-                          for (final (v, t) in const [(1, 'Light'), (2, 'Hot'), (3, 'Extreme')])
-                            ChoiceChip(
-                              label: Text(t, style: const TextStyle(fontFamily: 'AffinitySans')),
-                              selected: _imp.intensita == v,
-                              showCheckmark: false,
-                              selectedColor: const Color(0xFFFF6FA8),
-                              backgroundColor: const Color(0xFF221C45),
-                              labelStyle: TextStyle(color: _imp.intensita == v ? const Color(0xFF2A0F1F) : kTesto),
-                              onSelected: (_) => setState(() => _imp.intensita = v),
-                            ),
-                        ]),
-                        const SizedBox(height: 8),
-                        Wrap(spacing: 6, runSpacing: 6, children: [
-                          for (final (v, t) in const [
-                            ('confessioni', 'Confessioni'),
-                            ('comiche', 'Sfide comiche'),
-                            ('imbarazzo', 'Imbarazzo'),
-                            ('provocazione', 'Provocazione'),
-                            ('contatto', 'Contatto fisico'),
-                          ])
-                            FilterChip(
-                              label: Text(t, style: const TextStyle(fontFamily: 'AffinitySans')),
-                              selected: _imp.categorie.contains(v),
-                              showCheckmark: false,
-                              selectedColor: const Color(0x66FF6FA8),
-                              backgroundColor: const Color(0xFF221C45),
-                              labelStyle: const TextStyle(color: kTesto, fontSize: 13),
-                              onSelected: (s) => setState(() => s ? _imp.categorie.add(v) : _imp.categorie.remove(v)),
-                            ),
-                        ]),
-                      ]),
-                    ),
-                ]),
-              ),
               const SizedBox(height: 18),
               Pannello(child: Row(children: [
                 const Icon(Icons.route_outlined, color: kCiano, size: 25),
@@ -665,44 +580,6 @@ class _ScriviState extends State<_Scrivi> {
       ]);
 }
 
-/// Penitenza di After Dark: verità o obbligo per chi va peggio (si può sempre passare).
-Future<void> penitenza(BuildContext context, ImpostazioniParty imp, GiocatoreParty g, math.Random rnd) async {
-  if (!imp.afterDark) return;
-  if (g.scudo) {
-    g.scudo = false;
-    return;
-  }
-  final verita = await showDialog<bool>(
-    context: context,
-    barrierDismissible: false,
-    builder: (c) => AlertDialog(
-      backgroundColor: const Color(0xFF2A1430),
-      title: Text('${g.nome}: verità o obbligo?', style: serif(20, color: const Color(0xFFFFB3D1))),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Verità', style: TextStyle(color: Color(0xFFFFB3D1), fontSize: 16))),
-        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Obbligo', style: TextStyle(color: Color(0xFFFFB3D1), fontSize: 16))),
-      ],
-    ),
-  );
-  if (verita == null || !context.mounted) return;
-  final mazzo = carteAfterDark.where((c) => c.verita == verita && c.intensita <= imp.intensita && imp.categorie.contains(c.categoria)).toList();
-  if (mazzo.isEmpty) return;
-  final carta = mazzo[rnd.nextInt(mazzo.length)];
-  await showDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (c) => AlertDialog(
-      backgroundColor: const Color(0xFF2A1430),
-      title: Text(verita ? 'Verità' : 'Obbligo', style: serif(22, color: const Color(0xFFFFB3D1))),
-      content: Text(carta.testo, style: const TextStyle(color: kTesto, fontSize: 17, height: 1.4)),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(c), child: const Text('Passo', style: TextStyle(color: kSmorto))),
-        TextButton(onPressed: () => Navigator.pop(c), child: const Text('Fatto!', style: TextStyle(color: Color(0xFFFFB3D1), fontSize: 16))),
-      ],
-    ),
-  );
-}
-
 // ================================================================ Classic / Caos totale / Gran finale
 
 class _RoundClassic extends StatefulWidget {
@@ -845,13 +722,7 @@ class _RoundClassicState extends State<_RoundClassic> {
     });
   }
 
-  Future<void> _chiudi() async {
-    if (widget.imp.afterDark) {
-      final ultimo = ([..._g]..sort((x, y) => x.migliorePct.compareTo(y.migliorePct))).first;
-      if (ultimo.migliorePct < 60) await penitenza(context, widget.imp, ultimo, widget.rnd);
-    }
-    widget.onFine();
-  }
+  void _chiudi() => widget.onFine();
 
   @override
   Widget build(BuildContext context) {
@@ -928,7 +799,7 @@ class _RoundTelepatiaState extends State<_RoundTelepatia> {
   @override
   void initState() {
     super.initState();
-    final temi = [...temiTelepatia, if (widget.imp.afterDark) ...temiAfterDark];
+    const temi = temiTelepatia;
     _tema = temi[widget.rnd.nextInt(temi.length)];
   }
 
@@ -981,8 +852,6 @@ class _RoundTelepatiaState extends State<_RoundTelepatia> {
   }
 
   Future<void> _chiudi() async {
-    final ultimo = _punti!.entries.reduce((x, y) => x.value <= y.value ? x : y).key;
-    await penitenza(context, widget.imp, ultimo, widget.rnd);
     widget.onFine();
   }
 
@@ -1093,7 +962,6 @@ class _RoundBombaState extends State<_RoundBomba> {
       _esplosa = true;
       _esito = '💥 BOOM! La bomba è esplosa in mano a ${chi.nome}${chi.scudo ? ' (lo scudo lo salva)' : ' · −50'}';
     });
-    await penitenza(context, widget.imp, chi, widget.rnd);
   }
 
   void _avanti() {
@@ -1239,7 +1107,6 @@ class _RoundImpostoreState extends State<_RoundImpostore> {
   }
 
   Future<void> _chiudi() async {
-    if (_preso) await penitenza(context, widget.imp, _impostore, widget.rnd);
     widget.onFine();
   }
 
