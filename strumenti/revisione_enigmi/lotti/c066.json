@@ -1,0 +1,641 @@
+[
+ {
+  "id": "enc-G012",
+  "parola": "tokyo",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il terzo indizio citava un luogo (Edo) troppo presto: indizi riordinati, con i luoghi (Edo, Shibuya, Giappone) solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Città conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "tokyo",
+     "tokio"
+    ],
+    "indizi": [
+     "È una città.",
+     "La sua area urbana è tra le più popolose del mondo.",
+     "Unisce templi antichi e tecnologia avanzatissima.",
+     "Un tempo si chiamava Edo e ha il famoso incrocio di Shibuya.",
+     "È la capitale del Giappone."
+    ],
+    "spiegazioni": [
+     "Tokyo è una metropoli enorme dell'Asia orientale.",
+     "Nell'area di Tokyo vivono decine di milioni di persone.",
+     "A Tokyo santuari tradizionali stanno accanto a grattacieli e neon.",
+     "Fino all'Ottocento Tokyo si chiamava Edo; l'incrocio di Shibuya è celebre.",
+     "Tokyo è la capitale del Giappone."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "tokyo",
+     "tokio"
+    ],
+    "indizi": [
+     "It is a city.",
+     "Its urban area is among the most populous in the world.",
+     "It blends ancient temples and cutting-edge technology.",
+     "It was once called Edo and has the famous Shibuya crossing.",
+     "It is the capital of Japan."
+    ],
+    "spiegazioni": [
+     "Tokyo is a huge metropolis in East Asia.",
+     "Tens of millions of people live in the Tokyo area.",
+     "In Tokyo traditional shrines stand beside skyscrapers and neon lights.",
+     "Until the nineteenth century Tokyo was called Edo; the Shibuya crossing is famous.",
+     "Tokyo is the capital of Japan."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "tokio",
+     "tokyo"
+    ],
+    "indizi": [
+     "Es una ciudad.",
+     "Su área urbana es de las más pobladas del mundo.",
+     "Une templos antiguos y tecnología muy avanzada.",
+     "Antes se llamaba Edo y tiene el famoso cruce de Shibuya.",
+     "Es la capital de Japón."
+    ],
+    "spiegazioni": [
+     "Tokio es una enorme metrópoli de Asia oriental.",
+     "En el área de Tokio viven decenas de millones de personas.",
+     "En Tokio los santuarios tradicionales conviven con rascacielos y neones.",
+     "Hasta el siglo diecinueve Tokio se llamaba Edo; el cruce de Shibuya es famoso.",
+     "Tokio es la capital de Japón."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "tóquio",
+     "toquio",
+     "tokyo"
+    ],
+    "indizi": [
+     "É uma cidade.",
+     "Sua área urbana é uma das mais populosas do mundo.",
+     "Une templos antigos e tecnologia avançadíssima.",
+     "Antes se chamava Edo e tem o famoso cruzamento de Shibuya.",
+     "É a capital do Japão."
+    ],
+    "spiegazioni": [
+     "Tóquio é uma enorme metrópole do leste da Ásia.",
+     "Na região de Tóquio vivem dezenas de milhões de pessoas.",
+     "Em Tóquio santuários tradicionais ficam ao lado de arranha-céus e neons.",
+     "Até o século dezenove Tóquio se chamava Edo; o cruzamento de Shibuya é famoso.",
+     "Tóquio é a capital do Japão."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "tokyo",
+     "tokio"
+    ],
+    "indizi": [
+     "C'est une ville.",
+     "Son agglomération est parmi les plus peuplées du monde.",
+     "Cela mêle temples anciens et technologie de pointe.",
+     "Cela s'appelait autrefois Edo et possède le célèbre carrefour de Shibuya.",
+     "C'est la capitale du Japon."
+    ],
+    "spiegazioni": [
+     "Tokyo est une immense métropole d'Asie de l'Est.",
+     "Des dizaines de millions de personnes vivent dans la région de Tokyo.",
+     "À Tokyo les sanctuaires traditionnels côtoient gratte-ciel et néons.",
+     "Jusqu'au dix-neuvième siècle Tokyo s'appelait Edo ; le carrefour de Shibuya est célèbre.",
+     "Tokyo est la capitale du Japon."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "tokio",
+     "tokyo"
+    ],
+    "indizi": [
+     "Es ist eine Stadt.",
+     "Sein Ballungsraum gehört zu den bevölkerungsreichsten der Welt.",
+     "Es verbindet alte Tempel und modernste Technik.",
+     "Früher hieß es Edo und hat die berühmte Shibuya-Kreuzung.",
+     "Es ist die Hauptstadt Japans."
+    ],
+    "spiegazioni": [
+     "Tokio ist eine riesige Metropole in Ostasien.",
+     "Im Großraum Tokio leben Dutzende Millionen Menschen.",
+     "In Tokio stehen alte Schreine neben Wolkenkratzern und Neonlicht.",
+     "Bis ins neunzehnte Jahrhundert hieß Tokio Edo; die Shibuya-Kreuzung ist berühmt.",
+     "Tokio ist die Hauptstadt Japans."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G014",
+  "parola": "mosca",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il quarto indizio citava il fiume Moscova, che ha la stessa radice della risposta, e la piazza Rossa compariva al terzo: indizi riscritti senza radice, con i luoghi solo negli ultimi due. Nota: in italiano «mosca» è anche un insetto, ma gli indizi parlano chiaramente di una città.",
+  "portata": "internazionale",
+  "motivoPortata": "Città conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "mosca"
+    ],
+    "indizi": [
+     "È una città.",
+     "D'inverno fa un freddo intenso e nevica molto.",
+     "La metropolitana ha stazioni decorate come palazzi.",
+     "Il centro è dominato dal Cremlino, accanto alla piazza Rossa.",
+     "È la capitale della Russia."
+    ],
+    "spiegazioni": [
+     "Mosca è la città più grande d'Europa per abitanti.",
+     "A Mosca gli inverni sono lunghi, nevosi e gelidi.",
+     "Le stazioni della metropolitana di Mosca hanno lampadari e mosaici.",
+     "Il Cremlino e la cattedrale di San Basilio sono i simboli di Mosca.",
+     "Mosca è la capitale della Russia."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "moscow"
+    ],
+    "indizi": [
+     "It is a city.",
+     "Winter there is bitterly cold and very snowy.",
+     "Its underground has stations decorated like palaces.",
+     "Its centre is dominated by the Kremlin, beside Red Square.",
+     "It is the capital of Russia."
+    ],
+    "spiegazioni": [
+     "Moscow is the largest city in Europe by population.",
+     "In Moscow winters are long, snowy and freezing.",
+     "Moscow's metro stations have chandeliers and mosaics.",
+     "The Kremlin and Saint Basil's Cathedral are symbols of Moscow.",
+     "Moscow is the capital of Russia."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "moscú",
+     "moscu"
+    ],
+    "indizi": [
+     "Es una ciudad.",
+     "En invierno hace un frío intenso y nieva mucho.",
+     "Su metro tiene estaciones decoradas como palacios.",
+     "Su centro está dominado por el Kremlin, junto a la plaza Roja.",
+     "Es la capital de Rusia."
+    ],
+    "spiegazioni": [
+     "Moscú es la ciudad más poblada de Europa.",
+     "En Moscú los inviernos son largos, nevados y helados.",
+     "Las estaciones del metro de Moscú tienen lámparas y mosaicos.",
+     "El Kremlin y la catedral de San Basilio son símbolos de Moscú.",
+     "Moscú es la capital de Rusia."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "moscou",
+     "moscovo"
+    ],
+    "indizi": [
+     "É uma cidade.",
+     "No inverno faz um frio intenso e neva muito.",
+     "O metrô tem estações decoradas como palácios.",
+     "O centro é dominado pelo Kremlin, ao lado da Praça Vermelha.",
+     "É a capital da Rússia."
+    ],
+    "spiegazioni": [
+     "Moscou é a cidade mais populosa da Europa.",
+     "Em Moscou os invernos são longos, nevados e gelados.",
+     "As estações de metrô de Moscou têm lustres e mosaicos.",
+     "O Kremlin e a catedral de São Basílio são símbolos de Moscou.",
+     "Moscou é a capital da Rússia."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "moscou"
+    ],
+    "indizi": [
+     "C'est une ville.",
+     "L'hiver il y fait un froid intense et il neige beaucoup.",
+     "Son métro a des stations décorées comme des palais.",
+     "Son centre est dominé par le Kremlin, à côté de la place Rouge.",
+     "C'est la capitale de la Russie."
+    ],
+    "spiegazioni": [
+     "Moscou est la ville la plus peuplée d'Europe.",
+     "À Moscou les hivers sont longs, enneigés et glacials.",
+     "Les stations du métro de Moscou ont lustres et mosaïques.",
+     "Le Kremlin et la cathédrale Saint-Basile sont des symboles de Moscou.",
+     "Moscou est la capitale de la Russie."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "moskau"
+    ],
+    "indizi": [
+     "Es ist eine Stadt.",
+     "Im Winter ist es dort eisig kalt und es schneit viel.",
+     "Seine U-Bahn hat Stationen, die wie Paläste geschmückt sind.",
+     "Sein Zentrum wird vom Kreml beherrscht, neben dem Roten Platz.",
+     "Es ist die Hauptstadt Russlands."
+    ],
+    "spiegazioni": [
+     "Moskau ist die bevölkerungsreichste Stadt Europas.",
+     "In Moskau sind die Winter lang, schneereich und eisig.",
+     "Die Moskauer U-Bahn-Stationen haben Kronleuchter und Mosaike.",
+     "Der Kreml und die Basilius-Kathedrale sind Symbole Moskaus.",
+     "Moskau ist die Hauptstadt Russlands."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G015",
+  "parola": "istanbul",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il primo indizio conteneva un numero («due continenti») e Costantinopoli compariva al secondo: indizi senza numeri, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Città conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "istanbul"
+    ],
+    "indizi": [
+     "È una città.",
+     "Si estende su continenti diversi, separati da uno stretto.",
+     "Ha bazar enormi, cupole e minareti.",
+     "Un tempo si chiamava Costantinopoli e ha Santa Sofia.",
+     "È la città più grande della Turchia, sul Bosforo."
+    ],
+    "spiegazioni": [
+     "Istanbul è una delle metropoli più grandi del mondo.",
+     "Istanbul è metà in Europa e metà in Asia.",
+     "A Istanbul il Gran Bazar ha migliaia di botteghe.",
+     "Istanbul si chiamò Bisanzio e poi Costantinopoli; Santa Sofia ne è il simbolo.",
+     "Istanbul è la città più popolosa della Turchia, divisa dal Bosforo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "istanbul"
+    ],
+    "indizi": [
+     "It is a city.",
+     "It spreads across different continents, divided by a strait.",
+     "It has huge bazaars, domes and minarets.",
+     "It was once called Constantinople and has Hagia Sophia.",
+     "It is the largest city in Turkey, on the Bosphorus."
+    ],
+    "spiegazioni": [
+     "Istanbul is one of the largest cities in the world.",
+     "Istanbul is half in Europe and half in Asia.",
+     "Istanbul's Grand Bazaar has thousands of shops.",
+     "Istanbul was called Byzantium then Constantinople; Hagia Sophia is its symbol.",
+     "Istanbul is the most populous city in Turkey, split by the Bosphorus."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "estambul",
+     "istanbul"
+    ],
+    "indizi": [
+     "Es una ciudad.",
+     "Se extiende por continentes distintos, separados por un estrecho.",
+     "Tiene enormes bazares, cúpulas y minaretes.",
+     "Antes se llamaba Constantinopla y tiene Santa Sofía.",
+     "Es la ciudad más grande de Turquía, sobre el Bósforo."
+    ],
+    "spiegazioni": [
+     "Estambul es una de las metrópolis más grandes del mundo.",
+     "Estambul está mitad en Europa y mitad en Asia.",
+     "El Gran Bazar de Estambul tiene miles de tiendas.",
+     "Estambul se llamó Bizancio y luego Constantinopla; Santa Sofía es su símbolo.",
+     "Estambul es la ciudad más poblada de Turquía, dividida por el Bósforo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "istambul",
+     "istanbul"
+    ],
+    "indizi": [
+     "É uma cidade.",
+     "Estende-se por continentes diferentes, separados por um estreito.",
+     "Tem bazares enormes, cúpulas e minaretes.",
+     "Antes se chamava Constantinopla e tem a Santa Sofia.",
+     "É a maior cidade da Turquia, sobre o Bósforo."
+    ],
+    "spiegazioni": [
+     "Istambul é uma das maiores metrópoles do mundo.",
+     "Istambul fica metade na Europa e metade na Ásia.",
+     "O Grande Bazar de Istambul tem milhares de lojas.",
+     "Istambul se chamou Bizâncio e depois Constantinopla; a Santa Sofia é seu símbolo.",
+     "Istambul é a cidade mais populosa da Turquia, dividida pelo Bósforo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "istanbul"
+    ],
+    "indizi": [
+     "C'est une ville.",
+     "Cela s'étend sur des continents différents, séparés par un détroit.",
+     "On y trouve d'immenses bazars, des coupoles et des minarets.",
+     "Cela s'appelait autrefois Constantinople et possède Sainte-Sophie.",
+     "Le Bosphore la traverse, au cœur de la Turquie."
+    ],
+    "spiegazioni": [
+     "Istanbul est l'une des plus grandes métropoles du monde.",
+     "Istanbul est à moitié en Europe et à moitié en Asie.",
+     "Le Grand Bazar d'Istanbul compte des milliers de boutiques.",
+     "Istanbul s'appela Byzance puis Constantinople ; Sainte-Sophie en est le symbole.",
+     "Istanbul est la ville la plus peuplée de Turquie, coupée par le Bosphore."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "istanbul"
+    ],
+    "indizi": [
+     "Es ist eine Stadt.",
+     "Es erstreckt sich über verschiedene Kontinente, getrennt durch eine Meerenge.",
+     "Es hat riesige Basare, Kuppeln und Minarette.",
+     "Früher hieß es Konstantinopel und hat die Hagia Sophia.",
+     "Es ist die größte Stadt der Türkei, am Bosporus."
+    ],
+    "spiegazioni": [
+     "Istanbul ist eine der größten Metropolen der Welt.",
+     "Istanbul liegt halb in Europa und halb in Asien.",
+     "Der Große Basar von Istanbul hat Tausende Läden.",
+     "Istanbul hieß Byzanz, dann Konstantinopel; die Hagia Sophia ist sein Symbol.",
+     "Istanbul ist die größte Stadt der Türkei, geteilt durch den Bosporus."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G016",
+  "parola": "sydney",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il teatro con il tetto a vele compariva al terzo indizio e il quinto era una definizione: indizi riordinati, con i luoghi (Harbour Bridge, Opera House, Australia) solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Città conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "sydney"
+    ],
+    "indizi": [
+     "È una città.",
+     "Ha uno dei porti più belli del mondo.",
+     "Ha spiagge da surf a pochi passi dai grattacieli.",
+     "Un grande ponte ad arco, l'Harbour Bridge, attraversa il porto.",
+     "È la città australiana dell'Opera House a forma di vele."
+    ],
+    "spiegazioni": [
+     "Sydney è la città più popolosa dell'Australia.",
+     "Il porto naturale di Sydney è considerato uno dei più belli del pianeta.",
+     "A Sydney la spiaggia di Bondi è famosa per il surf.",
+     "L'Harbour Bridge di Sydney è soprannominato «l'attaccapanni».",
+     "Il teatro dell'opera di Sydney ha tetti bianchi che sembrano vele."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "sydney"
+    ],
+    "indizi": [
+     "It is a city.",
+     "It has one of the most beautiful harbours in the world.",
+     "It has surf beaches a short walk from skyscrapers.",
+     "A great arch bridge, the Harbour Bridge, spans the harbour.",
+     "It is the Australian city of the sail-shaped Opera House."
+    ],
+    "spiegazioni": [
+     "Sydney is the most populous city in Australia.",
+     "Sydney's natural harbour is thought to be one of the finest on the planet.",
+     "In Sydney, Bondi Beach is famous for surfing.",
+     "Sydney's Harbour Bridge is nicknamed the Coathanger.",
+     "Sydney Opera House has white roofs that look like sails."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "sídney",
+     "sydney"
+    ],
+    "indizi": [
+     "Es una ciudad.",
+     "Tiene uno de los puertos más bonitos del mundo.",
+     "Tiene playas de surf a pocos pasos de los rascacielos.",
+     "Un gran puente en arco, el Harbour Bridge, cruza el puerto.",
+     "Es la ciudad australiana de la Ópera con forma de velas."
+    ],
+    "spiegazioni": [
+     "Sídney es la ciudad más poblada de Australia.",
+     "El puerto natural de Sídney se considera uno de los más bonitos del planeta.",
+     "En Sídney la playa de Bondi es famosa por el surf.",
+     "El Harbour Bridge de Sídney tiene el apodo de la Percha.",
+     "La Ópera de Sídney tiene techos blancos que parecen velas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "sydney",
+     "sídnei"
+    ],
+    "indizi": [
+     "É uma cidade.",
+     "Tem um dos portos mais bonitos do mundo.",
+     "Tem praias de surfe a poucos passos dos arranha-céus.",
+     "Uma grande ponte em arco, a Harbour Bridge, cruza o porto.",
+     "É a cidade australiana da Ópera em forma de velas."
+    ],
+    "spiegazioni": [
+     "Sydney é a cidade mais populosa da Austrália.",
+     "O porto natural de Sydney é considerado um dos mais bonitos do planeta.",
+     "Em Sydney a praia de Bondi é famosa pelo surfe.",
+     "A Harbour Bridge de Sydney tem o apelido de Cabide.",
+     "A Ópera de Sydney tem telhados brancos que parecem velas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "sydney"
+    ],
+    "indizi": [
+     "C'est une ville.",
+     "Cela possède l'un des plus beaux ports du monde.",
+     "On y trouve des plages de surf tout près des gratte-ciel.",
+     "Un grand pont en arc, le Harbour Bridge, enjambe le port.",
+     "C'est la ville australienne de l'Opéra en forme de voiles."
+    ],
+    "spiegazioni": [
+     "Sydney est la ville la plus peuplée d'Australie.",
+     "Le port naturel de Sydney est l'un des plus beaux de la planète.",
+     "À Sydney la plage de Bondi est célèbre pour le surf.",
+     "Le Harbour Bridge de Sydney est surnommé le Cintre.",
+     "L'Opéra de Sydney a des toits blancs qui ressemblent à des voiles."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "sydney"
+    ],
+    "indizi": [
+     "Es ist eine Stadt.",
+     "Es hat einen der schönsten Häfen der Welt.",
+     "Es hat Surfstrände nur wenige Schritte von Hochhäusern.",
+     "Eine große Bogenbrücke, die Harbour Bridge, überspannt den Hafen.",
+     "Es ist die australische Stadt mit dem segelförmigen Opernhaus."
+    ],
+    "spiegazioni": [
+     "Sydney ist die bevölkerungsreichste Stadt Australiens.",
+     "Der Naturhafen von Sydney gilt als einer der schönsten der Welt.",
+     "In Sydney ist Bondi Beach berühmt fürs Surfen.",
+     "Die Harbour Bridge in Sydney hat den Spitznamen Kleiderbügel.",
+     "Das Opernhaus von Sydney hat weiße Dächer, die wie Segel aussehen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G017",
+  "parola": "italia",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il primo indizio (lo stivale) dava subito la risposta, il secondo conteneva un numero («due grandi isole») e il quarto elencava luoghi troppo presto: indizi riordinati, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Paese conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "italia"
+    ],
+    "indizi": [
+     "È un paese.",
+     "Ha tanto mare e tante montagne.",
+     "La sua storia ha lasciato opere d'arte in ogni regione.",
+     "Ha la forma di uno stivale nel Mediterraneo.",
+     "La sua capitale è Roma."
+    ],
+    "spiegazioni": [
+     "L'Italia è uno stato dell'Europa meridionale.",
+     "L'Italia ha migliaia di chilometri di coste, le Alpi e gli Appennini.",
+     "L'Italia ha più siti patrimonio dell'umanità di quasi ogni altro paese.",
+     "La penisola italiana ha la forma di uno stivale e comprende Sicilia e Sardegna.",
+     "Roma è la capitale d'Italia."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "italy"
+    ],
+    "indizi": [
+     "It is a country.",
+     "It has lots of sea and lots of mountains.",
+     "Its history left works of art in every region.",
+     "It is shaped like a boot in the Mediterranean.",
+     "Its capital is Rome."
+    ],
+    "spiegazioni": [
+     "Italy is a country in southern Europe.",
+     "Italy has thousands of kilometres of coast, the Alps and the Apennines.",
+     "Italy has more World Heritage sites than almost any other country.",
+     "The Italian peninsula is shaped like a boot and includes Sicily and Sardinia.",
+     "Rome is the capital of Italy."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "italia"
+    ],
+    "indizi": [
+     "Es un país.",
+     "Tiene mucho mar y muchas montañas.",
+     "Su historia dejó obras de arte en cada región.",
+     "Tiene forma de bota en el Mediterráneo.",
+     "Su capital es Roma."
+    ],
+    "spiegazioni": [
+     "Italia es un país del sur de Europa.",
+     "Italia tiene miles de kilómetros de costa, los Alpes y los Apeninos.",
+     "Italia tiene más sitios Patrimonio de la Humanidad que casi ningún otro país.",
+     "La península italiana tiene forma de bota e incluye Sicilia y Cerdeña.",
+     "Roma es la capital de Italia."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "itália",
+     "italia"
+    ],
+    "indizi": [
+     "É um país.",
+     "Tem muito mar e muitas montanhas.",
+     "Sua história deixou obras de arte em cada região.",
+     "Tem a forma de uma bota no Mediterrâneo.",
+     "Sua capital é Roma."
+    ],
+    "spiegazioni": [
+     "A Itália é um país do sul da Europa.",
+     "A Itália tem milhares de quilômetros de costa, os Alpes e os Apeninos.",
+     "A Itália tem mais sítios Patrimônio da Humanidade que quase qualquer país.",
+     "A península itálica tem forma de bota e inclui a Sicília e a Sardenha.",
+     "Roma é a capital da Itália."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "italie"
+    ],
+    "indizi": [
+     "C'est un pays.",
+     "Cela a beaucoup de mer et beaucoup de montagnes.",
+     "Son histoire a laissé des œuvres d'art dans chaque région.",
+     "Cela a la forme d'une botte dans la Méditerranée.",
+     "Sa capitale est Rome."
+    ],
+    "spiegazioni": [
+     "L'Italie est un pays d'Europe du Sud.",
+     "L'Italie a des milliers de kilomètres de côtes, les Alpes et les Apennins.",
+     "L'Italie compte plus de sites du patrimoine mondial que presque tout autre pays.",
+     "La péninsule italienne a la forme d'une botte et comprend la Sicile et la Sardaigne.",
+     "Rome est la capitale de l'Italie."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "italien"
+    ],
+    "indizi": [
+     "Es ist ein Land.",
+     "Es hat viel Meer und viele Berge.",
+     "Seine Geschichte hinterließ Kunstwerke in jeder Region.",
+     "Es hat die Form eines Stiefels im Mittelmeer.",
+     "Seine Hauptstadt ist Rom."
+    ],
+    "spiegazioni": [
+     "Italien ist ein Land in Südeuropa.",
+     "Italien hat Tausende Kilometer Küste, die Alpen und den Apennin.",
+     "Italien hat mehr Welterbestätten als fast jedes andere Land.",
+     "Die italienische Halbinsel hat die Form eines Stiefels und umfasst Sizilien und Sardinien.",
+     "Rom ist die Hauptstadt Italiens."
+    ]
+   }
+  }
+ }
+]
