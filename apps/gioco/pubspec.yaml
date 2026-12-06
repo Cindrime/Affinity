@@ -25,6 +25,9 @@ dependencies:
   timezone: ^0.10.0
   motore_gioco:
     path: ../../packages/motore_gioco
+  calore_telefono:
+    # stato termico e Risparmio energetico dell'iPhone (grafica Eco automatica)
+    path: ../../packages/calore_telefono
   aehtra_core:
     # Sta nella repo di Aehtra: Allusive lo usa da lì, senza copie.
     git:

@@ -308,7 +308,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
                         child: GestureDetector(
                           onTapUp: (d) => _tocca(d.localPosition),
                           child: AnimatedBuilder(
-                            animation: _battito,
+                            animation: TickerMode.of(context) ? _battito : kAlwaysDismissedAnimation,
                             builder: (_, __) => CustomPaint(
                               size: const Size(lato, lato),
                               painter: _PittoreMappa(_stelle, _linee, _battito.value, _soglia),

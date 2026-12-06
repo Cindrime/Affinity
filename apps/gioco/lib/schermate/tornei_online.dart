@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../servizi/ritmo.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
@@ -71,7 +72,8 @@ class _TorneiOnlineState extends State<TorneiOnline> {
   void initState() {
     super.initState();
     _carica();
-    _poll = Timer.periodic(const Duration(seconds: 12), (_) => _carica());
+    // niente richieste al server quando l'app è in secondo piano
+    _poll = Timer.periodic(const Duration(seconds: 12), (_) { if (Ritmo.inPrimoPiano) _carica(); });
   }
 
   @override
@@ -593,7 +595,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
       on FormatException { widget.gioco.prefs.remove(_chiaveInvio); }
     }
     _aggiorna();
-    _timer = Timer.periodic(const Duration(seconds: 4), (_) => _aggiorna());
+    _timer = Timer.periodic(const Duration(seconds: 4), (_) { if (Ritmo.inPrimoPiano) _aggiorna(); });
   }
 
   @override
@@ -933,7 +935,7 @@ class _SchermataSpettatoreTorneoState extends State<_SchermataSpettatoreTorneo> 
   void initState() {
     super.initState();
     _carica();
-    _poll = Timer.periodic(const Duration(seconds: 3), (_) => _carica());
+    _poll = Timer.periodic(const Duration(seconds: 3), (_) { if (Ritmo.inPrimoPiano) _carica(); });
   }
 
   @override

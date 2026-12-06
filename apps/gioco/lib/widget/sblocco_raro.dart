@@ -5,6 +5,7 @@ import '../tema.dart';
 import 'effetto_vittoria.dart';
 import 'portale_premio.dart';
 import '../servizi/qualita_vfx.dart';
+import '../servizi/ritmo.dart';
 
 /// Pacchetto Studio 6: lo sblocco di un premio Epico o più raro si vede a schermo intero,
 /// con raggi che girano, scintille del colore della rarità e il premio che entra in scena.
@@ -44,8 +45,9 @@ class _Sblocco extends StatefulWidget {
   State<_Sblocco> createState() => _SbloccoState();
 }
 
-class _SbloccoState extends State<_Sblocco> with SingleTickerProviderStateMixin {
-  late final AnimationController _a = AnimationController(vsync: this, duration: const Duration(seconds: 6));
+class _SbloccoState extends State<_Sblocco> {
+  // batte col Ritmo comune (30 al secondo) invece che a ogni fotogramma dello schermo (fino a 120)
+  late final CicloRitmo _a = CicloRitmo(6);
 
   @override
   void initState() {
