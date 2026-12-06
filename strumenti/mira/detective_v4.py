@@ -12,7 +12,7 @@ Ogni frammento da solo non deve scagionare nessuno; la coppia deve scagionare l'
 Poi storia, revisione, investigatori e inglese come nella v3.
 Uso: python3 detective_v4.py parole_comuni_tutte.json uscita.json "tema"
 """
-import json, random, sys, time
+import json, os, random, sys, time
 import detective_v3 as v3
 from detective_v3 import mira, contiene, pulisci, STRANI, SOGLIA_CIECO
 
@@ -138,7 +138,13 @@ def fai_falso(b, bersaglio, smontato_da, rec):
     for t in range(3):
         f = mira(FALSO % (s["nome"], bersaglio, " / ".join(smontato_da), nota), json.dumps(scheda_pubblica(b), ensure_ascii=False))
         testo = pulisci(f.get("fatto", ""))
-        sosp = mira(SOSPETTO, json.dumps({"scheda": scheda_pubblica(b), "indizio": testo}, ensure_ascii=False)).get("sospetto", {})
+        grezzo = mira(SOSPETTO, json.dumps({"scheda": scheda_pubblica(b), "indizio": testo}, ensure_ascii=False)).get("sospetto", {}) or {}
+        sosp = {}
+        for k, v in (grezzo.items() if isinstance(grezzo, dict) else []):
+            try:
+                sosp[k] = float(str(v).strip().rstrip("%"))
+            except ValueError:
+                sosp[k] = 0
         top = max(sosp, key=lambda k: sosp.get(k) or 0) if sosp else None
         prob = [] if (top == bersaglio and (sosp.get(bersaglio) or 0) >= 50) else ["la pista non fa sospettare abbastanza di %s (%s)" % (s["nome"], sosp)]
         prob += ["caratteri non latini"] if STRANI.search(testo) else []
@@ -149,7 +155,9 @@ def fai_falso(b, bersaglio, smontato_da, rec):
     return testo  # la migliore disponibile: lo decide poi la prova finale
 
 
-def ossatura(tema, rec):
+def ossatura(tema, rec, prima=None):
+    if prima and prima.get("base") and prima.get("segreto") and prima.get("colpevole_id"):
+        return ossatura_da(prima["base"], prima["segreto"], prima["colpevole_id"], rec, prima.get("coppie", {}))
     b = pulisci_tutto(mira(BASE % tema, "Prepara la base del caso.", pensa=True))
     rec["base"] = b
     ids = [s.get("id") for s in b.get("sospettati", [])]
@@ -163,10 +171,22 @@ def ossatura(tema, rec):
     random.shuffle(inn)
     nome_c = next(s["nome"] for s in b["sospettati"] if s["id"] == colp)
     segreto = pulisci_tutto(mira(SEGRETO % nome_c, json.dumps(b, ensure_ascii=False), pensa=True))
-    rec["segreto"], rec["colpevole_id"] = segreto, colp
+    return ossatura_da(b, segreto, colp, rec, {})
+
+
+def ossatura_da(b, segreto, colp, rec, gia):
+    rec["base"], rec["segreto"], rec["colpevole_id"] = b, segreto, colp
+    ids = [s["id"] for s in b["sospettati"]]
+    inn = [i for i in ids if i != colp]
+    buone = {i: v[-1] for i, v in gia.items() if v and not v[-1].get("problemi")}
+    inn.sort(key=lambda i: (i not in buone, random.random()))
     salva()
     coppie = []
     for i in inn:
+        if i in buone:
+            rec.setdefault("coppie", {})[i] = gia[i]
+            coppie.append((buone[i]["A"], buone[i]["B"], ""))
+            continue
         c = fai_coppia(b, segreto, i, colp, rec)
         if not c:
             return None, [f"impossibile costruire i frammenti per {i}"]
@@ -220,7 +240,13 @@ def un_caso(tema, parole, buone):
         t0 = time.time()
         rec = {"tempi": {}}
         log["tentativi"].append(rec)
-        o, prob = ossatura(tema, rec)
+        prima = None
+        if tentativo == 0 and os.environ.get("RIPRENDI"):
+            try:
+                prima = json.load(open(os.environ["RIPRENDI"]))["tentativi"][-1]
+            except Exception:
+                prima = None
+        o, prob = ossatura(tema, rec, prima)
         rec["tempi"]["ossatura"] = round(time.time() - t0)
         rec["ossatura"], rec["problemi_ossatura"] = o, prob
         if o and not prob:
