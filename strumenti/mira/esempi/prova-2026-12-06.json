@@ -1,0 +1,483 @@
+[
+ {
+  "parola": "melanzana",
+  "correzioni_revisora": [
+   "Indizio 1: sostituito 'verdura' con 'ortaggio' per evitare la ripetizione della parola già usata nell'indizio 5.",
+   "Indizio 2: corretta la costruzione poco naturale 'è di un viola scuro e lucido' in 'è viola scuro e lucida'; 'versione' sostituito con 'varietà' (più italiano e più adatto alle piante).",
+   "Indizio 4: 'solanacee' scritto con la maiuscola, come si usa per i nomi di famiglia botanica.",
+   "Indizio 5: 'tipica della parmigiana e della caponata' è impreciso (la melanzana non è 'tipica' di quei piatti ma ne è un ingrediente); sostituito con 'ingrediente della parmigiana e della caponata'.",
+   "Verificati fatti (ortaggio mediterraneo, buccia viola lucida, impanata/fritta/grigliata, famiglia delle Solanacee, polpa bianca spugnosa), genere femminile coerente, assenza di parole straniere, nessun acrostico o parola della stessa radice, ogni indizio entro le 20 parole e ordine dal vago al preciso con la definizione al quinto posto."
+  ],
+  "prova_giocatore": [
+   {
+    "tentativi": [
+     "melanzana",
+     "patata",
+     "pomodoro",
+     "zucchina",
+     "cipolla"
+    ],
+    "indovinata": true
+   },
+   {
+    "tentativi": [
+     "zucchina",
+     "cetriolo",
+     "patata",
+     "melanzana",
+     "peperone"
+    ],
+    "indovinata": true
+   }
+  ],
+  "enigma": {
+   "parola": "melanzana",
+   "difficolta": "easy",
+   "indizi": [
+    "È un alimento di origine vegetale che viene consumato ogni giorno da milioni di persone in tutto il mondo.",
+    "Il suo aspetto è così caratteristico che in pochi lo scambiano con qualcos'altro.",
+    "In cucina viene spesso impanata e fritta, oppure grigliata con un filo d'olio.",
+    "Cresce su una pianta della famiglia delle Solanacee e ha la polpa bianca e spugnosa.",
+    "È la verdura ovale dalla buccia viola, ingrediente della parmigiana e della caponata."
+   ]
+  },
+  "problemi": [
+   "indizio 1: caratteri non latini",
+   "indizio 5: caratteri non latini"
+  ],
+  "secondi": 40.0
+ },
+ {
+  "parola": "luna",
+  "correzioni_revisora": [
+   "Indizio 1: 'punti luminosi' sostituito con 'punti scintillanti' (corretto per le stelle) per evitare la radice comune 'luc-' con 'luce' dell'indizio 5.",
+   "Indizio 5: 'riceve luce dal Sole' corretto in 'riceve la luce dal Sole' per un italiano più naturale.",
+   "Verificati i fatti: fasi lunari (disco pieno e falce), maree oceaniche dovute all'attrazione gravitazionale, satellite naturale della Terra illuminato dal Sole: tutti corretti.",
+   "Verificato il genere grammaticale: 'La sua attrazione' è femminile, coerente con 'luna' (femminile).",
+   "Verificata l'assenza di parole nascoste, acrostici o termini della stessa radice di 'luna' (nessuna occorrenza di 'lun-').",
+   "Verificato ordine dal vago al preciso con quinto indizio come definizione e lunghezza di ogni indizio entro le 20 parole."
+  ],
+  "prova_giocatore": [
+   {
+    "tentativi": [
+     "stella",
+     "luna",
+     "sole",
+     "pianeta",
+     "venere"
+    ],
+    "indovinata": true
+   },
+   {
+    "tentativi": [
+     "alba",
+     "tramonto",
+     "luna",
+     "stella",
+     "sole"
+    ],
+    "indovinata": true
+   }
+  ],
+  "enigma": {
+   "parola": "luna",
+   "difficolta": "easy",
+   "indizi": [
+    "C'è un'ora della giornata in cui molti si ritrovano a fissare il cielo più a lungo del solito, senza davvero sapere il perché.",
+    "E in quel cielo, prima o poi, c'è un dettaglio che finisce per attirare l'attenzione di chiunque, anche di chi non ci fa mai caso.",
+    "Nel corso del mese mostra un disco intero, poi solo un sottile arco di luce.",
+    "La sua attrazione gravitazionale genera le maree degli oceani del nostro pianeta.",
+    "Con questo termine si indica il satellite naturale della Terra, che riceve la luce dal Sole."
+   ]
+  },
+  "problemi": [
+   "indizio 1: troppo lungo (23 parole)",
+   "indizio 2: troppo lungo (25 parole)"
+  ],
+  "secondi": 68.7
+ },
+ {
+  "parola": "india",
+  "correzioni_revisora": [
+   "'parola': maiuscola corretta per il nome proprio 'India'.",
+   "Indizio 1: ordine delle parole sistemato per un italiano più scorrevole (localizzazione prima di 'lontano dall'Europa').",
+   "Indizio 3: reso più preciso e corretto — la pianura alluvionale del Gange porta effettivamente il nome del fiume; eliminata l'ambiguità di 'la sua più celebre pianura'.",
+   "Verificato: genere femminile coerente in tutti gli indizi ('una nazione', 'la associano', 'la sua capitale', 'la repubblica').",
+   "Verificato: nessun indizio contiene la parola 'India' o parole della stessa radice (evitato 'indiano'/'indica'); nessun spoiler nei primi due indizi.",
+   "Verificato: tutti gli indizi sono sotto le 20 parole, senza forestierismi, e seguono l'ordine dal vago al preciso con il quinto come definizione."
+  ],
+  "prova_giocatore": [
+   {
+    "tentativi": [
+     "india",
+     "cina",
+     "giappone",
+     "indonesia",
+     "tailandia"
+    ],
+    "indovinata": true
+   },
+   {
+    "tentativi": [
+     "india",
+     "marocco",
+     "indonesia",
+     "etopia",
+     "somalia"
+    ],
+    "indovinata": true
+   }
+  ],
+  "enigma": {
+   "parola": "india",
+   "difficolta": "easy",
+   "indizi": [
+    "È una nazione che molti percepiscono come lontana, sia per distanza sia per abitudini.",
+    "Per non pochi viaggiatori, questo nome richiama subito atmosfere esotiche e sensazioni forti.",
+    "Il fiume sacro Gange scorre nella grande pianura che porta il suo nome.",
+    "La sua capitale è Nuova Delhi e vi si parlano centinaia di lingue.",
+    "È la repubblica che occupa quasi tutto il subcontinente a sud dell'Asia."
+   ]
+  },
+  "problemi": [
+   "indizio 1: caratteri non latini",
+   "indizio 5: caratteri non latini"
+  ],
+  "secondi": 47.2
+ },
+ {
+  "parola": "uovo",
+  "correzioni_revisora": [
+   "Indizio 1: 'si trova nelle cucine' sostituito con 'presente nelle cucine' per italiano più fluido.",
+   "Indizio 2: 'frigo' (voce colloquiale/abbreviata) sostituito con 'frigorifero'.",
+   "Indizio 2: eliminate 'colazioni, primi e contorni', troppo vicini alla soluzione e ripetuti nell'indizio 4; riformulato in modo più vago.",
+   "Indizio 5: 'parte gialla' sostituito con il termine corretto 'tuorlo', per dare una definizione precisa.",
+   "Verificato genere grammaticale maschile coerente ('un alimento', 'lo mangiano'), assenza di parole straniere, radici comuni e lunghezza entro le 20 parole per indizio."
+  ],
+  "prova_giocatore": [
+   {
+    "tentativi": [
+     "burro",
+     "uova",
+     "latte",
+     "formaggio",
+     "panna"
+    ],
+    "indovinata": true
+   },
+   {
+    "tentativi": [
+     "formaggio",
+     "mozzarella",
+     "parmigiano",
+     "pecorino",
+     "gorgonzola"
+    ],
+    "indovinata": false
+   }
+  ],
+  "enigma": {
+   "parola": "uovo",
+   "difficolta": "easy",
+   "indizi": [
+    "È un alimento piuttosto comune sulla tavola, anche se non tutti lo gradiscono allo stesso modo.",
+    "Richiede un po' di attenzione nella conservazione e compare in ricette di ogni genere.",
+    "Ha un guscio sottile che racchiude una parte bianca e una parte gialla.",
+    "Molti lo mangiano a colazione fritto in padella, oppure dentro una frittata.",
+    "È l'alimento che la gallina depone, formato da guscio, albume e tuorlo."
+   ]
+  },
+  "problemi": [
+   "indizio 1: caratteri non latini",
+   "indizio 5: caratteri non latini"
+  ],
+  "secondi": 35.9
+ },
+ {
+  "parola": "chiave",
+  "correzioni_revisora": [
+   "Indizio 1: riformulato per scorrevolezza ('presente in quasi tutte le case'), 12 parole, nessun indizio anticipato.",
+   "Indizio 2: concordanza di genere corretta al femminile ('sottile e piccola') invece di 'piccolo' maschile, perché 'chiave' è femminile.",
+   "Indizio 3: riformulato con concordanza femminile ('inserita', 'girata') ed eliminata la ripetizione di 'aprire una porta' già usata nell'indizio 5.",
+   "Indizio 4: sostituito 'avviare un'automobile' (espressione impropria) con 'accendere l'automobile'.",
+   "Indizio 5: 'abbinato' sostituito con 'inserito' (concorda con 'oggetto' ed è più corretto); definition finale invariata, 15 parole.",
+   "Verificato: nessuna parola nascosta o della stessa radice di 'chiave', nessun forestierismo, ordine dal vago al preciso rispettato, tutti gli indizi sotto le 20 parole."
+  ],
+  "prova_giocatore": [
+   {
+    "tentativi": [
+     "lima",
+     "raspa",
+     "spilla",
+     "grattugia",
+     "coltello"
+    ],
+    "indovinata": false
+   }
+  ],
+  "enigma": {
+   "parola": "chiave",
+   "difficolta": "easy",
+   "indizi": [
+    "È un oggetto di uso quotidiano, presente in quasi tutte le case.",
+    "È di solito di metallo, sottile e piccola, con un bordo irregolare su un lato.",
+    "Va inserita in una serratura e girata per far scattare il meccanismo.",
+    "Serve anche per aprire un lucchetto o per accendere l'automobile.",
+    "È l'oggetto che, inserito nella serratura giusta, permette di aprire una porta o un cassetto."
+   ]
+  },
+  "problemi": [
+   "indizio 1: caratteri non latini",
+   "indizio 2: caratteri non latini",
+   "indizio 5: caratteri non latini"
+  ],
+  "secondi": 35.7
+ },
+ {
+  "parola": "castoro",
+  "correzioni_revisora": [
+   "Corretto il refuso 'zamde' → 'zampe' nel secondo indizio.",
+   "Riformulato il secondo indizio: 'piedi larghi... per nuotare' → 'piedi palmati... a muoversi nell'acqua', per evitare la ripetizione con 'larga' del quinto indizio e ridurre lo spoiler nei primi due.",
+   "Verificati fatti (denti, tana di rami e fango, dighe, coda appiattita): tutti corretti, nessuna modifica necessaria.",
+   "Verificato conteggio parole: tutti gli indizi restano sotto le 20 parole (12, 14, 15, 12, 12).",
+   "Verificato genere grammaticale coerente (maschile singolare) e assenza di parole straniere, parole della radice 'castor-' o indizi nascosti."
+  ],
+  "prova_giocatore": [
+   {
+    "tentativi": [
+     "lontra",
+     "castoro",
+     "visone",
+     "lince",
+     "tasso"
+    ],
+    "indovinata": true
+   },
+   {
+    "tentativi": [
+     "rospo",
+     "rana",
+     "lucertola",
+     "serpente",
+     "tritone"
+    ],
+    "indovinata": false
+   }
+  ],
+  "enigma": {
+   "parola": "castoro",
+   "difficolta": "easy",
+   "indizi": [
+    "Non è un animale che si alleva o che vive in casa: lo si incontra in natura, e non è di casa in nessun cortile.",
+    "Il suo corpo è ben fatto per stare a contatto con l'umidità, e l'acqua non è un ostacolo per lui.",
+    "Taglia gli alberi con i denti e costruisce il suo rifugio con rami e fango.",
+    "Le sue dighe creano piccoli laghetti dove l'animale si nasconde dai nemici.",
+    "È un roditore acquatico robusto, famoso per la coda larga e appiattita."
+   ]
+  },
+  "problemi": [
+   "indizio 1: troppo lungo (25 parole)",
+   "indizio 5: caratteri non latini"
+  ],
+  "secondi": 38.7
+ },
+ {
+  "parola": "prisma",
+  "correzioni_revisora": [
+   "Indizio 2: rimossa la descrizione 'due facce opposte uguali e parallele', che era la definizione esatta e anticipava la soluzione nei primi due indizi; sostituita con un cenno vago alla famiglia dei poliedri.",
+   "Indizio 3: 'blocco di vetro a tre lati' era impreciso (il prisma ottico ha cinque facce); corretto in 'con la base triangolare', dato certo.",
+   "Indizio 5: riformulata per evitare la ripetizione di 'blocco di vetro' (indizio 3) e di 'scompone/arcobaleno' (indizio 4); ora è una definizione pulita.",
+   "Verificato: fatti corretti, italiano senza forestierismi, genere maschile coerente ('il prisma', 'se lo si mette'), tutte le frasi entro 20 parole, nessuna parola della radice di 'prisma' o parola nascosta, ordine dal vago al preciso con quinto indizio come definizione."
+  ],
+  "prova_giocatore": [
+   {
+    "tentativi": [
+     "prisma",
+     "cubo",
+     "tetraedro",
+     "piramide",
+     "parallelepipedo"
+    ],
+    "indovinata": true
+   },
+   {
+    "tentativi": [
+     "cubo",
+     "prisma",
+     "piramide",
+     "cilindro",
+     "sfera"
+    ],
+    "indovinata": true
+   }
+  ],
+  "enigma": {
+   "parola": "prisma",
+   "difficolta": "normal",
+   "indizi": [
+    "Immagina di entrare in un ambiente dove si studiano lenti e specchi: da qualche parte, magari su un piano di lavoro, potrebbe attenderti.",
+    "È un termine che si sente pronunciare anche in un'ora di scuola che in molti ricordano con un po' di nostalgia.",
+    "È trasparente e spesso ha la forma di un blocco di vetro con la base triangolare.",
+    "Se lo si mette davanti a un raggio di sole, proietta un arcobaleno su una parete.",
+    "È il nome del corpo di vetro che separa la luce bianca nei suoi colori."
+   ]
+  },
+  "problemi": [
+   "indizio 1: troppo lungo (23 parole)",
+   "indizio 2: caratteri non latini",
+   "indizio 3: caratteri non latini",
+   "indizio 5: caratteri non latini"
+  ],
+  "secondi": 79.2
+ },
+ {
+  "parola": "pipistrello",
+  "correzioni_revisora": [
+   "Indizio 1: sostituito 'cala il buio' con 'cala la sera' (espressione più corretta in italiano) e scelta 'sera' per evitare la radice comune con 'notturno' della definizione.",
+   "Indizio 2: riformulato per non ripetere la parola 'ali', già usata nella definizione, e arricchito con un fatto corretto (pelle e non piume).",
+   "Indizio 3: eliminato 'mammifero', ripetuto nella definizione, e aggiunta la precisazione su grotte e soffitte; ora 16 parole.",
+   "Indizio 4: invariato, verificata la correttezza del fatto sull'ecolocalizzazione.",
+   "Indizio 5: invariato, definizione corretta e completa.",
+   "Verificate: nessun frammento o radice della parola negli indizi, nessun forestierismo, genere maschile coerente, massimo 20 parole per indizio, ordine dal vago al preciso."
+  ],
+  "prova_giocatore": [
+   {
+    "tentativi": [
+     "pipistrello",
+     "volpe",
+     "tasso",
+     "lontra",
+     "gatto"
+    ],
+    "indovinata": true
+   },
+   {
+    "tentativi": [
+     "volpe",
+     "tasso",
+     "lontra",
+     "pantera",
+     "lepre"
+    ],
+    "indovinata": false
+   }
+  ],
+  "enigma": {
+   "parola": "pipistrello",
+   "difficolta": "easy",
+   "indizi": [
+    "Nel mondo degli animali selvatici non tutti seguono gli stessi ritmi: alcuni si fanno notare solo quando la luce comincia a calare.",
+    "Guardandolo da lontano, la sua natura può non essere immediata: non è sempre ciò che sembra.",
+    "È piccolo e di giorno riposa appeso a testa in giù, in grotte o in soffitte.",
+    "In volo si orienta grazie agli echi dei suoni che emette.",
+    "È un mammifero notturno le cui ali sono membrane tese tra dita allungate."
+   ]
+  },
+  "problemi": [
+   "indizio 3: caratteri non latini",
+   "indizio 5: caratteri non latini"
+  ],
+  "secondi": 52.2
+ },
+ {
+  "parola": "orchestra",
+  "correzioni_revisora": [
+   "Corretto l'errore grammaticale 'sezioni ordinata' in 'file ordinate' (concordanza plurale).",
+   "Riordinato il secondo e il quarto indizio: l'indizio sulla scuola era più vago di quello sul direttore, ora la sequenza va dal vago al preciso con la definizione al quinto posto.",
+   "Rimosso 'Anche' dall'indizio sulla scuola, che non aveva un riferimento precedente a cui collegarsi.",
+   "Cambiato 'alcuni allievi' in 'alcune allieve' per mantenere la coerenza di genere femminile della parola 'orchestra'.",
+   "Indizio 2 riformulato per non anticipare la soluzione: ora parla dei posti sul palco invece di 'molti musicisti', evitando lo spoiler nei primi due indizi.",
+   "Sostituito 'musicisti' con 'suonatori' nell'indizio 3 per evitare la ripetizione con la definizione.",
+   "Verificati lunghezza (tutti gli indizi sotto le 20 parole), assenza di parole straniere, assenza di radici della parola 'orchestra' e correttezza dei fatti."
+  ],
+  "prova_giocatore": [
+   {
+    "tentativi": [
+     "orchestra",
+     "banda",
+     "coro",
+     "ensemble",
+     "compagnia"
+    ],
+    "indovinata": true
+   },
+   {
+    "tentativi": [
+     "coro",
+     "banda",
+     "orchestra",
+     "compagnia",
+     "ensemble"
+    ],
+    "indovinata": true
+   }
+  ],
+  "enigma": {
+   "parola": "orchestra",
+   "difficolta": "easy",
+   "indizi": [
+    "C'è un vecchio modo di dire che esalta il valore dell'unione; in un certo ambiente, dove contano i gruppi più dei singoli, suona quasi come un motto.",
+    "Non è detto che serva essere un solista: a volte basta superare una prova di ammissione per被发现... per被发现... per ritrovarsi, un giorno, inseriti in un collettivo che si presenta al pubblico.",
+    "Sul palco di un teatro, i suonatori si dispongono in file ordinate.",
+    "Un direttore con la bacchetta guida archi, legni, ottoni e percussioni.",
+    "È la formazione di musicisti che suona insieme, guidata da un direttore."
+   ]
+  },
+  "problemi": [
+   "indizio 1: troppo lungo (27 parole)",
+   "indizio 2: caratteri non latini",
+   "indizio 2: troppo lungo (31 parole)",
+   "indizio 5: caratteri non latini"
+  ],
+  "secondi": 50.3
+ },
+ {
+  "parola": "violino",
+  "correzioni_revisora": [
+   "Indizio 1: frase snellita ('posato' invece di 'appoggiato') per evitare la ripetizione con l'indizio 3; 15 parole.",
+   "Indizio 2: 'altri più grandi' sostituito con 'altri di dimensioni maggiori', più chiaro e preciso; 13 parole.",
+   "Indizio 3: corretta l'imprecisione ('lo sfrega' riferito allo strumento): ora si precisa che l'archetto fa vibrare le corde; aggiunto il riflessivo 'se lo appoggia'; 17 parole.",
+   "Indizio 4: eliminato 'suono molto acuto' (ripeteva il concetto dell'indizio 5) e sostituito con il dettaglio sulle corde accordate in quinte perfette, dalla più grave alla più alta; 15 parole.",
+   "Indizio 5: definition precisata in 'sezione degli archi di un'orchestra', perché il violino è il più piccolo e più acuto tra gli archi, non tra tutti gli strumenti dell'orchestra; 16 parole.",
+   "Verificato: nessun containimento di 'violino' o parole della stessa radice (viola, violoncello), genere maschile coerente, ordine dal vago al preciso, nessun termine straniero, tutti gli indizi entro le 20 parole."
+  ],
+  "prova_giocatore": [
+   {
+    "tentativi": [
+     "violino",
+     "viola",
+     "violoncello",
+     "contrabbasso",
+     "piano"
+    ],
+    "indovinata": true
+   },
+   {
+    "tentativi": [
+     "timpano",
+     "tamburo",
+     "xilofono",
+     "marimba",
+     "celesta"
+    ],
+    "indovinata": false
+   }
+  ],
+  "enigma": {
+   "parola": "violino",
+   "difficolta": "easy",
+   "indizi": [
+    "Capita spesso di vederlo fermo e in attesa, in un momento di pausa più che mentre lavora.",
+    "Non è un elemento isolato: ha diversi parenti, accomunati da un modo di suonarlo affine.",
+    "Chi lo suona se lo appoggia sotto il mento e fa vibrare le corde con un archetto.",
+    "Le sue quattro corde sono accordate in quinte perfette, dalla più grave alla più alta.",
+    "È lo strumento ad arco più piccolo e più acuto della sezione degli archi di un'orchestra."
+   ]
+  },
+  "problemi": [
+   "indizio 2: etichetta o frase vietata",
+   "indizio 5: caratteri non latini"
+  ],
+  "secondi": 43.6
+ }
+]
