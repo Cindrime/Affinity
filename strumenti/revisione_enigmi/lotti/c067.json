@@ -1,0 +1,631 @@
+[
+ {
+  "id": "enc-G018",
+  "parola": "francia",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Famosa» tradiva il genere femminile, l'Atlantico e il Mediterraneo comparivano al primo indizio e la torre di ferro arrivava prima del simbolo: indizi resi neutri, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Paese conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "francia"
+    ],
+    "indizi": [
+     "È un paese.",
+     "È celebre per vini, formaggi e alta cucina.",
+     "Il suo simbolo nazionale è un gallo.",
+     "Si affaccia sull'Atlantico e sul Mediterraneo, e ha la torre Eiffel.",
+     "La sua capitale è Parigi."
+    ],
+    "spiegazioni": [
+     "La Francia è uno stato dell'Europa occidentale.",
+     "La Francia produce centinaia di formaggi e vini famosi.",
+     "Il gallo è il simbolo tradizionale della Francia.",
+     "La Francia ha coste su due mari e la torre Eiffel è il suo monumento più noto.",
+     "Parigi è la capitale della Francia."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "france"
+    ],
+    "indizi": [
+     "It is a country.",
+     "It is famous for wine, cheese and fine cuisine.",
+     "Its national symbol is a rooster.",
+     "It faces the Atlantic and the Mediterranean, and has the Eiffel Tower.",
+     "Its capital is Paris."
+    ],
+    "spiegazioni": [
+     "France is a country in western Europe.",
+     "France produces hundreds of famous cheeses and wines.",
+     "The rooster is the traditional symbol of France.",
+     "France has coasts on both seas and the Eiffel Tower is its best known monument.",
+     "Paris is the capital of France."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "francia"
+    ],
+    "indizi": [
+     "Es un país.",
+     "Es célebre por sus vinos, quesos y alta cocina.",
+     "Su símbolo nacional es un gallo.",
+     "Da al Atlántico y al Mediterráneo, y tiene la torre Eiffel.",
+     "Su capital es París."
+    ],
+    "spiegazioni": [
+     "Francia es un país de Europa occidental.",
+     "Francia produce cientos de quesos y vinos famosos.",
+     "El gallo es el símbolo tradicional de Francia.",
+     "Francia tiene costas en ambos mares y la torre Eiffel es su monumento más conocido.",
+     "París es la capital de Francia."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "frança",
+     "franca"
+    ],
+    "indizi": [
+     "É um país.",
+     "É célebre por vinhos, queijos e alta gastronomia.",
+     "Seu símbolo nacional é um galo.",
+     "Dá para o Atlântico e o Mediterrâneo, e tem a torre Eiffel.",
+     "Sua capital é Paris."
+    ],
+    "spiegazioni": [
+     "A França é um país da Europa ocidental.",
+     "A França produz centenas de queijos e vinhos famosos.",
+     "O galo é o símbolo tradicional da França.",
+     "A França tem costa nos dois mares e a torre Eiffel é seu monumento mais conhecido.",
+     "Paris é a capital da França."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "france"
+    ],
+    "indizi": [
+     "C'est un pays.",
+     "C'est célèbre pour ses vins, ses fromages et sa gastronomie.",
+     "Son symbole national est un coq.",
+     "Cela donne sur l'Atlantique et la Méditerranée, avec la tour Eiffel.",
+     "Sa capitale est Paris."
+    ],
+    "spiegazioni": [
+     "La France est un pays d'Europe de l'Ouest.",
+     "La France produit des centaines de fromages et de vins célèbres.",
+     "Le coq est le symbole traditionnel de la France.",
+     "La France a des côtes sur les deux mers et la tour Eiffel est son monument le plus connu.",
+     "Paris est la capitale de la France."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "frankreich"
+    ],
+    "indizi": [
+     "Es ist ein Land.",
+     "Es ist berühmt für Wein, Käse und feine Küche.",
+     "Sein Nationalsymbol ist ein Hahn.",
+     "Es liegt am Atlantik und am Mittelmeer und hat den Eiffelturm.",
+     "Seine Hauptstadt ist Paris."
+    ],
+    "spiegazioni": [
+     "Frankreich ist ein Land in Westeuropa.",
+     "Frankreich stellt Hunderte berühmte Käse und Weine her.",
+     "Der Hahn ist das traditionelle Symbol Frankreichs.",
+     "Frankreich hat Küsten an beiden Meeren, sein bekanntestes Bauwerk ist der Eiffelturm.",
+     "Paris ist die Hauptstadt Frankreichs."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G019",
+  "parola": "spagna",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Famosa» tradiva il genere femminile e Baleari e Canarie comparivano al secondo indizio: indizi resi neutri, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Paese conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "spagna"
+    ],
+    "indizi": [
+     "È un paese.",
+     "Ha estati calde e tanto sole.",
+     "È celebre per la paella e il flamenco.",
+     "Occupa quasi tutta la penisola iberica, con Baleari e Canarie.",
+     "La sua capitale è Madrid."
+    ],
+    "spiegazioni": [
+     "La Spagna è uno stato dell'Europa sud-occidentale.",
+     "La Spagna è una delle mete preferite per le vacanze al sole.",
+     "La paella e il flamenco sono simboli della Spagna.",
+     "La Spagna occupa gran parte della penisola iberica e ha arcipelaghi famosi.",
+     "Madrid è la capitale della Spagna."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "spain"
+    ],
+    "indizi": [
+     "It is a country.",
+     "It has hot summers and lots of sun.",
+     "It is famous for paella and flamenco.",
+     "It covers most of the Iberian peninsula, with the Balearics and Canaries.",
+     "Its capital is Madrid."
+    ],
+    "spiegazioni": [
+     "Spain is a country in south-western Europe.",
+     "Spain is one of the favourite destinations for sunny holidays.",
+     "Paella and flamenco are symbols of Spain.",
+     "Spain covers most of the Iberian peninsula and has famous archipelagos.",
+     "Madrid is the capital of Spain."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "españa",
+     "espana"
+    ],
+    "indizi": [
+     "Es un país.",
+     "Tiene veranos calurosos y mucho sol.",
+     "Es célebre por la paella y el flamenco.",
+     "Ocupa casi toda la península ibérica, con Baleares y Canarias.",
+     "Su capital es Madrid."
+    ],
+    "spiegazioni": [
+     "España es un país del suroeste de Europa.",
+     "España es uno de los destinos favoritos para vacaciones de sol.",
+     "La paella y el flamenco son símbolos de España.",
+     "España ocupa gran parte de la península ibérica y tiene archipiélagos famosos.",
+     "Madrid es la capital de España."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "espanha"
+    ],
+    "indizi": [
+     "É um país.",
+     "Tem verões quentes e muito sol.",
+     "É célebre pela paella e pelo flamenco.",
+     "Ocupa quase toda a península ibérica, com as Baleares e as Canárias.",
+     "Sua capital é Madri."
+    ],
+    "spiegazioni": [
+     "A Espanha é um país do sudoeste da Europa.",
+     "A Espanha é um dos destinos preferidos para férias de sol.",
+     "A paella e o flamenco são símbolos da Espanha.",
+     "A Espanha ocupa grande parte da península ibérica e tem arquipélagos famosos.",
+     "Madri é a capital da Espanha."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "espagne"
+    ],
+    "indizi": [
+     "C'est un pays.",
+     "Les étés y sont chauds et très ensoleillés.",
+     "C'est célèbre pour la paella et le flamenco.",
+     "Cela occupe presque toute la péninsule ibérique, avec les Baléares et les Canaries.",
+     "Sa capitale est Madrid."
+    ],
+    "spiegazioni": [
+     "L'Espagne est un pays du sud-ouest de l'Europe.",
+     "L'Espagne est l'une des destinations préférées pour les vacances au soleil.",
+     "La paella et le flamenco sont des symboles de l'Espagne.",
+     "L'Espagne occupe l'essentiel de la péninsule ibérique et possède des archipels célèbres.",
+     "Madrid est la capitale de l'Espagne."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "spanien"
+    ],
+    "indizi": [
+     "Es ist ein Land.",
+     "Es hat heiße Sommer und viel Sonne.",
+     "Es ist berühmt für Paella und Flamenco.",
+     "Es nimmt fast die ganze Iberische Halbinsel ein, mit Balearen und Kanaren.",
+     "Seine Hauptstadt ist Madrid."
+    ],
+    "spiegazioni": [
+     "Spanien ist ein Land in Südwesteuropa.",
+     "Spanien ist eines der beliebtesten Ziele für Sonnenurlaub.",
+     "Paella und Flamenco sind Symbole Spaniens.",
+     "Spanien nimmt den Großteil der Iberischen Halbinsel ein und hat berühmte Inselgruppen.",
+     "Madrid ist die Hauptstadt Spaniens."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G020",
+  "parola": "germania",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il primo e il quarto indizio contenevano numeri («due stati», «nove paesi») e «divisa»/«attraversata» tradivano il genere femminile: indizi senza numeri e resi neutri, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Paese conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "germania"
+    ],
+    "indizi": [
+     "È un paese.",
+     "Ha una delle economie più forti d'Europa.",
+     "Per decenni fu tagliato in stati separati, poi riunito.",
+     "Ci scorrono il Reno e l'Elba.",
+     "La sua capitale è Berlino."
+    ],
+    "spiegazioni": [
+     "La Germania è uno stato dell'Europa centrale.",
+     "La Germania è famosa per le sue industrie e le sue automobili.",
+     "Dal 1949 al 1990 la Germania fu divisa in Est e Ovest.",
+     "Il Reno e l'Elba sono tra i fiumi più importanti della Germania.",
+     "Berlino è la capitale della Germania."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "germany"
+    ],
+    "indizi": [
+     "It is a country.",
+     "It has one of the strongest economies in Europe.",
+     "For decades it was split into separate states, then reunited.",
+     "The Rhine and the Elbe flow through it.",
+     "Its capital is Berlin."
+    ],
+    "spiegazioni": [
+     "Germany is a country in central Europe.",
+     "Germany is famous for its industry and its cars.",
+     "From 1949 to 1990 Germany was divided into East and West.",
+     "The Rhine and the Elbe are among Germany's main rivers.",
+     "Berlin is the capital of Germany."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "alemania"
+    ],
+    "indizi": [
+     "Es un país.",
+     "Tiene una de las economías más fuertes de Europa.",
+     "Durante décadas estuvo partido en estados separados y luego se reunificó.",
+     "Lo cruzan el Rin y el Elba.",
+     "Su capital es Berlín."
+    ],
+    "spiegazioni": [
+     "Alemania es un país de Europa central.",
+     "Alemania es famosa por su industria y sus coches.",
+     "De 1949 a 1990 Alemania estuvo dividida en Este y Oeste.",
+     "El Rin y el Elba están entre los ríos principales de Alemania.",
+     "Berlín es la capital de Alemania."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "alemanha"
+    ],
+    "indizi": [
+     "É um país.",
+     "Tem uma das economias mais fortes da Europa.",
+     "Por décadas esteve partido em estados separados e depois se reunificou.",
+     "O Reno e o Elba passam por lá.",
+     "Sua capital é Berlim."
+    ],
+    "spiegazioni": [
+     "A Alemanha é um país da Europa central.",
+     "A Alemanha é famosa por sua indústria e seus carros.",
+     "De 1949 a 1990 a Alemanha foi dividida em Leste e Oeste.",
+     "O Reno e o Elba estão entre os principais rios da Alemanha.",
+     "Berlim é a capital da Alemanha."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "allemagne"
+    ],
+    "indizi": [
+     "C'est un pays.",
+     "Cela possède l'une des économies les plus fortes d'Europe.",
+     "Pendant des décennies cela fut coupé en États séparés, puis réunifié.",
+     "Le Rhin et l'Elbe y coulent.",
+     "Sa capitale est Berlin."
+    ],
+    "spiegazioni": [
+     "L'Allemagne est un pays d'Europe centrale.",
+     "L'Allemagne est célèbre pour son industrie et ses voitures.",
+     "De 1949 à 1990 l'Allemagne fut divisée entre Est et Ouest.",
+     "Le Rhin et l'Elbe sont parmi les grands fleuves d'Allemagne.",
+     "Berlin est la capitale de l'Allemagne."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "deutschland"
+    ],
+    "indizi": [
+     "Es ist ein Land.",
+     "Es hat eine der stärksten Wirtschaften Europas.",
+     "Jahrzehntelang war es in getrennte Staaten geteilt, dann wiedervereint.",
+     "Rhein und Elbe fließen hindurch.",
+     "Seine Hauptstadt ist Berlin."
+    ],
+    "spiegazioni": [
+     "Deutschland ist ein Land in Mitteleuropa.",
+     "Deutschland ist berühmt für seine Industrie und seine Autos.",
+     "Von 1949 bis 1990 war Deutschland in Ost und West geteilt.",
+     "Rhein und Elbe gehören zu den wichtigsten Flüssen Deutschlands.",
+     "Berlin ist die Hauptstadt Deutschlands."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G021",
+  "parola": "brasile",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il quinto indizio citava Brasilia, che ha la stessa radice della risposta, e «noto» tradiva il genere maschile: indizi riscritti senza radice, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Paese conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "brasile"
+    ],
+    "indizi": [
+     "È un paese.",
+     "È famoso per il calcio e il carnevale.",
+     "Ha gran parte della foresta pluviale più grande del mondo.",
+     "Ci si parla portoghese, non spagnolo, e ha l'Amazzonia.",
+     "È il paese più esteso del Sud America, con Rio de Janeiro."
+    ],
+    "spiegazioni": [
+     "Il Brasile è il paese più grande dell'America del Sud.",
+     "Il Brasile ha vinto più Mondiali di calcio di chiunque altro.",
+     "La foresta amazzonica si trova in gran parte in Brasile.",
+     "In Brasile si parla portoghese, unico caso in Sud America.",
+     "Rio de Janeiro, con il suo carnevale, è la città più famosa del Brasile."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "brazil"
+    ],
+    "indizi": [
+     "It is a country.",
+     "It is famous for football and carnival.",
+     "It holds most of the world's largest rainforest.",
+     "People speak Portuguese there, not Spanish, and it has the Amazon.",
+     "It is the largest country in South America, with Rio de Janeiro."
+    ],
+    "spiegazioni": [
+     "Brazil is the largest country in South America.",
+     "Brazil has won more football World Cups than anyone else.",
+     "The Amazon rainforest lies mostly in Brazil.",
+     "In Brazil people speak Portuguese, the only case in South America.",
+     "Rio de Janeiro, with its carnival, is Brazil's most famous city."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "brasil"
+    ],
+    "indizi": [
+     "Es un país.",
+     "Es famoso por el fútbol y el carnaval.",
+     "Tiene la mayor parte de la selva más grande del mundo.",
+     "Allí se habla portugués, no español, y tiene la Amazonia.",
+     "Es el país más extenso de Sudamérica, con Río de Janeiro."
+    ],
+    "spiegazioni": [
+     "Brasil es el país más grande de América del Sur.",
+     "Brasil ha ganado más Mundiales de fútbol que nadie.",
+     "La selva amazónica está en su mayor parte en Brasil.",
+     "En Brasil se habla portugués, caso único en Sudamérica.",
+     "Río de Janeiro, con su carnaval, es la ciudad más famosa de Brasil."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "brasil"
+    ],
+    "indizi": [
+     "É um país.",
+     "É famoso pelo futebol e pelo carnaval.",
+     "Tem a maior parte da maior floresta tropical do mundo.",
+     "Ali se fala português, não espanhol, e fica a Amazônia.",
+     "É o maior país da América do Sul, com o Rio de Janeiro."
+    ],
+    "spiegazioni": [
+     "O Brasil é o maior país da América do Sul.",
+     "O Brasil ganhou mais Copas do Mundo que qualquer outro país.",
+     "A floresta amazônica fica em grande parte no Brasil.",
+     "No Brasil se fala português, caso único na América do Sul.",
+     "O Rio de Janeiro, com seu carnaval, é a cidade mais famosa do Brasil."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "brésil",
+     "bresil"
+    ],
+    "indizi": [
+     "C'est un pays.",
+     "C'est célèbre pour le football et le carnaval.",
+     "Cela abrite l'essentiel de la plus grande forêt tropicale du monde.",
+     "On y parle portugais, pas espagnol, et on y trouve l'Amazonie.",
+     "C'est le plus grand pays d'Amérique du Sud, avec Rio de Janeiro."
+    ],
+    "spiegazioni": [
+     "Le Brésil est le plus grand pays d'Amérique du Sud.",
+     "Le Brésil a gagné plus de Coupes du monde que tout autre pays.",
+     "La forêt amazonienne se trouve en grande partie au Brésil.",
+     "Au Brésil on parle portugais, cas unique en Amérique du Sud.",
+     "Rio de Janeiro, avec son carnaval, est la ville la plus célèbre du Brésil."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "brasilien"
+    ],
+    "indizi": [
+     "Es ist ein Land.",
+     "Es ist berühmt für Fußball und Karneval.",
+     "Dort liegt der Großteil des größten Regenwaldes der Welt.",
+     "Man spricht dort Portugiesisch, nicht Spanisch, und es hat den Amazonas.",
+     "Es ist das größte Land Südamerikas, mit Rio de Janeiro."
+    ],
+    "spiegazioni": [
+     "Brasilien ist das größte Land Südamerikas.",
+     "Brasilien hat mehr Fußball-Weltmeisterschaften gewonnen als jedes andere Land.",
+     "Der Amazonas-Regenwald liegt größtenteils in Brasilien.",
+     "In Brasilien spricht man Portugiesisch, als einziges Land Südamerikas.",
+     "Rio de Janeiro mit seinem Karneval ist die berühmteste Stadt Brasiliens."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G022",
+  "parola": "india",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Attraversata» tradiva il genere femminile e il Gange compariva al terzo indizio: indizi resi neutri, con i luoghi (Gange, Taj Mahal, Nuova Delhi) solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Paese conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "india"
+    ],
+    "indizi": [
+     "È un paese.",
+     "Ci vivono moltissime persone.",
+     "Ci si parlano tantissime lingue diverse.",
+     "Ci scorre il Gange e c'è il Taj Mahal.",
+     "La sua capitale è Nuova Delhi."
+    ],
+    "spiegazioni": [
+     "L'India è un grande stato dell'Asia meridionale.",
+     "L'India è il paese più popoloso del mondo.",
+     "In India si parlano centinaia di lingue e dialetti.",
+     "Il Gange è il fiume sacro dell'India e il Taj Mahal il suo monumento più celebre.",
+     "Nuova Delhi è la capitale dell'India."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "india"
+    ],
+    "indizi": [
+     "It is a country.",
+     "A huge number of people live there.",
+     "Very many different languages are spoken there.",
+     "The Ganges flows through it and it has the Taj Mahal.",
+     "Its capital is New Delhi."
+    ],
+    "spiegazioni": [
+     "India is a large country in South Asia.",
+     "India is the most populous country in the world.",
+     "Hundreds of languages and dialects are spoken in India.",
+     "The Ganges is India's sacred river and the Taj Mahal its most famous monument.",
+     "New Delhi is the capital of India."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "india"
+    ],
+    "indizi": [
+     "Es un país.",
+     "Viven allí muchísimas personas.",
+     "Se hablan muchísimas lenguas distintas.",
+     "Lo recorre el Ganges y tiene el Taj Mahal.",
+     "Su capital es Nueva Delhi."
+    ],
+    "spiegazioni": [
+     "La India es un gran país del sur de Asia.",
+     "La India es el país más poblado del mundo.",
+     "En la India se hablan cientos de lenguas y dialectos.",
+     "El Ganges es el río sagrado de la India y el Taj Mahal su monumento más famoso.",
+     "Nueva Delhi es la capital de la India."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "índia",
+     "india"
+    ],
+    "indizi": [
+     "É um país.",
+     "Vive ali uma quantidade enorme de pessoas.",
+     "Falam-se muitíssimas línguas diferentes.",
+     "O Ganges passa por lá e tem o Taj Mahal.",
+     "Sua capital é Nova Délhi."
+    ],
+    "spiegazioni": [
+     "A Índia é um grande país do sul da Ásia.",
+     "A Índia é o país mais populoso do mundo.",
+     "Na Índia se falam centenas de línguas e dialetos.",
+     "O Ganges é o rio sagrado da Índia e o Taj Mahal seu monumento mais famoso.",
+     "Nova Délhi é a capital da Índia."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "inde"
+    ],
+    "indizi": [
+     "C'est un pays.",
+     "Un nombre énorme de personnes y vivent.",
+     "On y parle énormément de langues différentes.",
+     "Le Gange y coule et on y trouve le Taj Mahal.",
+     "Sa capitale est New Delhi."
+    ],
+    "spiegazioni": [
+     "L'Inde est un grand pays d'Asie du Sud.",
+     "L'Inde est le pays le plus peuplé du monde.",
+     "En Inde on parle des centaines de langues et dialectes.",
+     "Le Gange est le fleuve sacré de l'Inde et le Taj Mahal son monument le plus célèbre.",
+     "New Delhi est la capitale de l'Inde."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "indien"
+    ],
+    "indizi": [
+     "Es ist ein Land.",
+     "Dort leben unglaublich viele Menschen.",
+     "Dort spricht man sehr viele verschiedene Sprachen.",
+     "Der Ganges fließt hindurch, und es hat das Taj Mahal.",
+     "Seine Hauptstadt ist Neu-Delhi."
+    ],
+    "spiegazioni": [
+     "Indien ist ein großes Land in Südasien.",
+     "Indien ist das bevölkerungsreichste Land der Welt.",
+     "In Indien spricht man Hunderte Sprachen und Dialekte.",
+     "Der Ganges ist Indiens heiliger Fluss, das Taj Mahal sein berühmtestes Bauwerk.",
+     "Neu-Delhi ist die Hauptstadt Indiens."
+    ]
+   }
+  }
+ }
+]
