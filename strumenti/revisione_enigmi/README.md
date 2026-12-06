@@ -6,3 +6,9 @@
 
 Il catalogo del gioco non è stato modificato: questi file sono una proposta da approvare.
 I file `enigmi_v2_*` del pilota con Mira (ramo prova/mira-enigmi) sono separati e non vengono toccati.
+
+## Controlli aggiunti (approvati da Andrei il 6/12/2026)
+
+1. `controlla.py` ora segnala anche indizi che dicono quasi la stessa cosa e frasi dove il genere grammaticale potrebbe tradire la risposta (come AVVISO da rileggere a mano).
+2. `prova_vettori.py`: usa i vettori del gioco (`vettori.bin`, solo italiano). Se dopo i primi 2 indizi la soluzione è tra le 10 parole più vicine su 20.000, l'enigma è probabilmente troppo facile all'inizio.
+3. `confronta_difficolta.py`: confronta la difficoltà stimata con quella che il gioco calcola dalle partite vere (`/api/difficolta?dettagli=1`, pagina pubblica di sola lettura). Da usare quando gli enigmi corretti saranno nel gioco da qualche settimana.

@@ -1354,7 +1354,7 @@
   "id": "gen-29f0f9fdebf8afe84a72",
   "parola": "ferro",
   "esito": "corretto",
-  "motivo": "Usava il simbolo «Fe» già al quarto indizio: in italiano, portoghese e francese «Fe» è l'inizio della parola stessa (ferro, fer), quindi la svela. I simboli chimici vanno bene, ma non quando sono la radice della risposta. La ruggine al primo indizio lasciava già pochissime risposte. Era segnato «difficile» ma è di media difficoltà.",
+  "motivo": "Usava il simbolo «Fe» già al quarto indizio: in italiano, portoghese e francese «Fe» è l'inizio della parola stessa (ferro, fer), quindi la svela. I simboli chimici vanno bene, ma non quando sono la radice della risposta. La ruggine al primo indizio lasciava già pochissime risposte. Era segnato «difficile» ma è di media difficoltà. Prova vettori: con «metallo» nei primi due indizi la risposta era tra le parole più vicine; indizio 2 reso più vago.",
   "difficolta_prima": "hard",
   "difficolta": "normal",
   "daily": true,
@@ -1372,7 +1372,7 @@
     ],
     "indizi": [
      "Si estrae dalle miniere.",
-     "È un metallo presente anche nel nostro corpo.",
+     "Il nostro corpo ne ha bisogno in piccole quantità.",
      "Una calamita attira questo metallo con forza.",
      "All'umidità si copre di ruggine rossastra.",
      "Metallo che fa da base all'acciaio e porta l'ossigeno nel sangue."
@@ -1384,7 +1384,7 @@
     ],
     "indizi": [
      "It is extracted from mines.",
-     "It is a metal also found in our bodies.",
+     "Our bodies need it in small amounts.",
      "A magnet strongly attracts this metal.",
      "In damp conditions it becomes covered in reddish rust.",
      "The metal that forms the basis of steel and carries oxygen in the blood."
@@ -1397,7 +1397,7 @@
     ],
     "indizi": [
      "Se extrae de las minas.",
-     "Es un metal que también está en nuestro cuerpo.",
+     "Nuestro cuerpo necesita pequeñas cantidades de esto.",
      "Un imán atrae con fuerza este metal.",
      "Con la humedad se cubre de óxido rojizo.",
      "El metal que forma la base del acero y lleva el oxígeno en la sangre."
@@ -1409,7 +1409,7 @@
     ],
     "indizi": [
      "Extrai-se de minas.",
-     "É um metal que também está no nosso corpo.",
+     "Nosso corpo precisa disso em pequenas quantidades.",
      "Um ímã atrai este metal com força.",
      "Com a umidade, cria uma camada de óxido avermelhado.",
      "O metal que forma a base do aço e leva o oxigênio no sangue."
@@ -1421,7 +1421,7 @@
     ],
     "indizi": [
      "On l'extrait des mines.",
-     "C'est un métal présent aussi dans notre corps.",
+     "Notre corps en a besoin en petites quantités.",
      "Un aimant attire fortement ce métal.",
      "À l'humidité, cela se couvre de rouille rougeâtre.",
      "Le métal qui forme la base de l'acier et transporte l'oxygène dans le sang."
@@ -1433,7 +1433,7 @@
     ],
     "indizi": [
      "Man gewinnt es in Bergwerken.",
-     "Es ist ein Metall, das auch in unserem Körper vorkommt.",
+     "Unser Körper braucht es in kleinen Mengen.",
      "Ein Magnet zieht dieses Metall stark an.",
      "Bei Feuchtigkeit bildet sich darauf rötlicher Rost.",
      "Das Metall, das die Grundlage von Stahl bildet und im Blut Sauerstoff transportiert."

@@ -60,6 +60,29 @@ def senza_formule(s):
     return FORMULA.sub(via, s)
 
 
+# Genere che tradisce la risposta (controllo approssimativo, da rileggere a mano):
+# participi accordati dopo «è/viene/può essere» e pronomi soggetto con genere.
+GENERE = {
+    "it": re.compile(r"\b(è|viene|sono|resta|può essere)\s+(\w+(at|ut|it)[oa])\b", re.I),
+    "es": re.compile(r"\b(es|está|queda)\s+(\w+(ad|id)[oa])\b", re.I),
+    "pt": re.compile(r"\b(é|está|fica)\s+(\w+(ad|id)[oa])\b", re.I),
+    "fr": re.compile(r"^(il|elle)\s(?!y\b|existe|n'y|en existe|faut)", re.I),
+    "de": re.compile(r"^(er)\s", re.I),
+}
+
+
+def ripetuti(ind):
+    """Coppie di indizi quasi uguali (lo stesso fatto detto due volte)."""
+    out = []
+    for i in range(len(ind)):
+        for j in range(i + 1, len(ind)):
+            a = {norm(w) for w in parole(ind[i]) if len(w) >= 5}
+            b = {norm(w) for w in parole(ind[j]) if len(w) >= 5}
+            if len(a & b) >= 2 and len(a & b) / max(1, len(a | b)) >= 0.4:
+                out.append((i + 1, j + 1))
+    return out
+
+
 def controlla(e):
     prob = []
     if e["esito"] == "scartato":
@@ -74,7 +97,11 @@ def controlla(e):
         proprie = [w for w in tutte[l]]
         radici = {radice(p) for w in proprie for p in w.split() if len(norm(p)) > 3}
         corte = {norm(w) for w in proprie}
+        for a, b in ripetuti(ind):
+            prob.append(f"AVVISO {l}{a} e {l}{b}: dicono quasi la stessa cosa (da rileggere)")
         for i, s0 in enumerate(ind, 1):
+            if i < 5 and l in GENERE and GENERE[l].search(s0):
+                prob.append(f"AVVISO {l}{i}: il genere potrebbe tradire la risposta (da rileggere): {s0}")
             s = senza_formule(s0)
             if s != s0 and i < 4:
                 prob.append(f"{l}{i}: formula o simbolo chimico troppo presto (ammessi solo negli indizi 4 e 5)")
@@ -100,8 +127,8 @@ def main():
         for e in json.load(open(f)):
             for p in controlla(e):
                 print(f"{e['parola']}: {p}")
-                tot += 1
-    print(f"problemi trovati: {tot}")
+                tot += not p.startswith("AVVISO")
+    print(f"problemi trovati: {tot} (gli AVVISI non contano: vanno solo riletti)")
     sys.exit(1 if tot else 0)
 
 

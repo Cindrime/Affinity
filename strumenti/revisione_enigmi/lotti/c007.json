@@ -1,47 +1,449 @@
 [
- {"id":"gen-284b3a1befdc4a95f53c","parola":"uva","esito":"corretto","difficolta":"easy",
-  "motivo":"Enigma buono; cambiato solo l'indizio 2, dove «chiara o scura» al femminile tradiva il genere. In tedesco accetto «Traube» ma non «Weintraube», perché il vino è citato negli indizi.",
-  "lingue":{
-  "it":{"accettate":["uva"],"indizi":["Si raccoglie spesso a fine estate.","Ne esistono varietà chiare e scure.","Cresce in grappoli.","È la materia prima del vino.","Insieme di acini prodotti dalla vite."]},
-  "en":{"accettate":["grape","grapes"],"indizi":["It is often harvested at the end of summer.","There are light and dark varieties.","It grows in bunches.","It is the raw material of wine.","The berries produced by the vine."]},
-  "es":{"accettate":["uva","uvas"],"indizi":["Se suele cosechar a finales del verano.","Hay variedades claras y oscuras.","Crece en racimos.","Es la materia prima del vino.","Conjunto de bayas que produce la vid."]},
-  "pt":{"accettate":["uva","uvas"],"indizi":["A colheita costuma ser no fim do verão.","Existem variedades claras e escuras.","Cresce em cachos.","É a matéria-prima do vinho.","Conjunto de bagos produzidos pela videira."]},
-  "fr":{"accettate":["raisin","raisins"],"indizi":["On le récolte souvent à la fin de l'été.","Il en existe des variétés claires et foncées.","Cela pousse en grappes.","C'est la matière première du vin.","Ensemble des baies produites par la vigne."]},
-  "de":{"accettate":["Traube","Trauben"],"indizi":["Man erntet es oft am Ende des Sommers.","Es gibt helle und dunkle Sorten.","Es wächst in Büscheln.","Es ist der Rohstoff für Wein.","Die Beeren, die der Rebstock trägt."]}}},
- {"id":"gen-294b4296ea60c7684637","parola":"sedia","esito":"corretto","difficolta":"easy",
-  "motivo":"Conteneva un numero («quattro gambe») e le parole «sedersi» e «seduta», della stessa radice della risposta.",
-  "lingue":{
-  "it":{"accettate":["sedia","sedie","seggiola","seggiole"],"indizi":["Può essere pieghevole.","È comune a tavola.","Di solito poggia su gambe.","Ha uno schienale per appoggiare la schiena.","Mobile con schienale su cui sta una persona sola."]},
-  "en":{"accettate":["chair","chairs"],"indizi":["It can be folding.","It is common at the table.","It usually stands on legs.","It has a back to lean against.","A piece of furniture with a backrest, for one person."]},
-  "es":{"accettate":["silla","sillas"],"indizi":["Puede ser plegable.","Es habitual en la mesa.","Normalmente se apoya en patas.","Tiene respaldo para apoyar la espalda.","Mueble con respaldo pensado para una persona."]},
-  "pt":{"accettate":["cadeira","cadeiras"],"indizi":["Pode ser dobrável.","É comum à mesa.","Geralmente se apoia em pernas.","Tem encosto para apoiar as costas.","Móvel com encosto pensado para uma pessoa."]},
-  "fr":{"accettate":["chaise","chaises"],"indizi":["Cela peut être pliant.","C'est courant autour de la table.","Cela repose généralement sur des pieds.","Un dossier permet d'y appuyer le dos.","Meuble à dossier prévu pour une personne."]},
-  "de":{"accettate":["Stuhl","Stühle"],"indizi":["Es kann klappbar sein.","Man findet so etwas oft am Tisch.","Meist steht es auf Beinen.","Es hat eine Lehne für den Rücken.","Ein Möbelstück mit Lehne für eine Person."]}}},
- {"id":"gen-2eec504c4ee87e4fe264","parola":"autobus","esito":"corretto","difficolta":"easy",
-  "motivo":"Fatti buoni, solo l'ordine: le fermate fisse al primo indizio restringevano più del biglietto al secondo. Invertiti.",
-  "lingue":{
-  "it":{"accettate":["autobus","bus","pullman"],"indizi":["Spesso si sale con un biglietto.","Mi fermo in punti prestabiliti.","Posso avere una parte snodata.","Trasporto molti passeggeri lungo le strade.","Sono un grande veicolo del trasporto pubblico su gomma."]},
-  "en":{"accettate":["bus","buses","coach"],"indizi":["You often need a ticket to get on.","I stop at set points.","I can have a bendy middle section.","I carry many passengers along the roads.","I am a large public transport vehicle running on tyres."]},
-  "es":{"accettate":["autobús","bus","colectivo","guagua"],"indizi":["A menudo se sube con billete.","Paro en puntos fijos.","Puedo tener una parte articulada.","Llevo a muchos pasajeros por las calles.","Soy un gran vehículo de transporte público sobre ruedas."]},
-  "pt":{"accettate":["ônibus","autocarro"],"indizi":["Muitas vezes se entra com uma passagem.","Paro em pontos fixos.","Posso ter uma parte articulada.","Levo muitos passageiros pelas ruas.","Sou um grande veículo de transporte público sobre rodas."]},
-  "fr":{"accettate":["bus","autobus","autocar","car"],"indizi":["On monte souvent avec un ticket.","Je m'arrête à des points fixes.","Je peux avoir une partie articulée.","Je transporte beaucoup de passagers sur les routes.","Je suis un grand véhicule de transport public sur pneus."]},
-  "de":{"accettate":["Bus","Autobus","Busse"],"indizi":["Oft steigt man mit einer Fahrkarte ein.","Ich halte an festen Stellen.","Ich kann einen Gelenkteil haben.","Ich befördere viele Fahrgäste über die Straßen.","Ich bin ein großes Fahrzeug des öffentlichen Nahverkehrs auf Rädern."]}}},
- {"id":"gen-301e2d6fae9a9942b203","parola":"nave","esito":"corretto","difficolta":"easy",
-  "motivo":"Gli indizi 4 e 5 dicevano «naviga» e «navigazione», della stessa radice della risposta.",
-  "lingue":{
-  "it":{"accettate":["nave","navi"],"indizi":["Può trasportare merci.","Può percorrere lunghe distanze.","Ha uno scafo.","Attraversa il mare da un porto all'altro.","Grande imbarcazione per viaggiare per mare."]},
-  "en":{"accettate":["ship","ships"],"indizi":["It can carry goods.","It can travel long distances.","It has a hull.","It crosses the sea from one port to another.","A large vessel for travelling by sea."]},
-  "es":{"accettate":["barco","buque","navío"],"indizi":["Puede transportar mercancías.","Puede recorrer largas distancias.","Tiene un casco.","Cruza el mar de un puerto a otro.","Gran embarcación para viajar por mar."]},
-  "pt":{"accettate":["navio","navios","barco"],"indizi":["Pode transportar cargas.","Pode percorrer longas distâncias.","Tem um casco.","Atravessa o mar de um porto a outro.","Grande embarcação para viajar pelo mar."]},
-  "fr":{"accettate":["navire","navires","bateau"],"indizi":["Cela peut transporter des marchandises.","Cela peut parcourir de longues distances.","Cela possède une coque.","Cela traverse la mer d'un port à l'autre.","Grande embarcation pour voyager en mer."]},
-  "de":{"accettate":["Schiff","Schiffe"],"indizi":["Es kann Waren befördern.","Es kann weite Strecken zurücklegen.","Es hat einen Rumpf.","Es überquert das Meer von Hafen zu Hafen.","Ein großes Wasserfahrzeug für Reisen auf See."]}}},
- {"id":"gen-3172eee1073f180411a4","parola":"limone","esito":"corretto","difficolta":"easy",
-  "motivo":"Gli indizi 4 e 5 erano la stessa frase («agrume giallo»); «usato» al maschile tradiva il genere. In tedesco «Zitrus» è la radice della risposta (Zitrone): evitata.",
-  "lingue":{
-  "it":{"accettate":["limone","limoni"],"indizi":["Si usa spesso in cucina.","Cresce su un albero sempreverde.","È un agrume.","Il suo succo è molto acido e si mette sul pesce.","Agrume giallo dal succo aspro."]},
-  "en":{"accettate":["lemon","lemons"],"indizi":["It is often used in cooking.","It grows on an evergreen tree.","It is a citrus fruit.","Its juice is very sour and is put on fish.","A yellow citrus fruit with tart juice."]},
-  "es":{"accettate":["limón","limones"],"indizi":["Se usa mucho en la cocina.","Crece en un árbol de hoja perenne.","Es un cítrico.","Su zumo es muy ácido y se echa sobre el pescado.","Cítrico amarillo de zumo agrio."]},
-  "pt":{"accettate":["limão","limões","limão-siciliano"],"indizi":["Aparece muito na cozinha.","Cresce numa árvore sempre verde.","É uma fruta cítrica.","Seu suco é muito ácido e vai bem com peixe.","Fruta cítrica amarela de suco azedo."]},
-  "fr":{"accettate":["citron","citrons"],"indizi":["On s'en sert souvent en cuisine.","Cela pousse sur un arbre toujours vert.","C'est un agrume.","Le jus est très acide et on en met sur le poisson.","Agrume jaune au jus acide."]},
-  "de":{"accettate":["Zitrone","Zitronen"],"indizi":["Man verwendet es oft in der Küche.","Es wächst an einem immergrünen Baum.","Es gehört zur selben Familie wie Orange und Mandarine.","Der Saft ist sehr sauer und kommt gern auf Fisch.","Eine gelbe Frucht mit sehr saurem Saft."]}}}
+ {
+  "id": "gen-284b3a1befdc4a95f53c",
+  "parola": "uva",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Enigma buono; cambiato solo l'indizio 2, dove «chiara o scura» al femminile tradiva il genere. In tedesco accetto «Traube» ma non «Weintraube», perché il vino è citato negli indizi.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "uva"
+    ],
+    "indizi": [
+     "Si raccoglie spesso a fine estate.",
+     "Ne esistono varietà chiare e scure.",
+     "Cresce in grappoli.",
+     "È la materia prima del vino.",
+     "Insieme di acini prodotti dalla vite."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "grape",
+     "grapes"
+    ],
+    "indizi": [
+     "It is often harvested at the end of summer.",
+     "There are light and dark varieties.",
+     "It grows in bunches.",
+     "It is the raw material of wine.",
+     "The berries produced by the vine."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "uva",
+     "uvas"
+    ],
+    "indizi": [
+     "Se suele cosechar a finales del verano.",
+     "Hay variedades claras y oscuras.",
+     "Crece en racimos.",
+     "Es la materia prima del vino.",
+     "Conjunto de bayas que produce la vid."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "uva",
+     "uvas"
+    ],
+    "indizi": [
+     "A colheita costuma ser no fim do verão.",
+     "Existem variedades claras e escuras.",
+     "Cresce em cachos.",
+     "É a matéria-prima do vinho.",
+     "Conjunto de bagos produzidos pela videira."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "raisin",
+     "raisins"
+    ],
+    "indizi": [
+     "On le récolte souvent à la fin de l'été.",
+     "Il en existe des variétés claires et foncées.",
+     "Cela pousse en grappes.",
+     "C'est la matière première du vin.",
+     "Ensemble des baies produites par la vigne."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Traube",
+     "Trauben"
+    ],
+    "indizi": [
+     "Man erntet es oft am Ende des Sommers.",
+     "Es gibt helle und dunkle Sorten.",
+     "Es wächst in Büscheln.",
+     "Es ist der Rohstoff für Wein.",
+     "Die Beeren, die der Rebstock trägt."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-294b4296ea60c7684637",
+  "parola": "sedia",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Conteneva un numero («quattro gambe») e le parole «sedersi» e «seduta», della stessa radice della risposta. Prova vettori: «pieghevole» e «a tavola» insieme portavano subito alla risposta; indizi 1-3 rimescolati.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "sedia",
+     "sedie",
+     "seggiola",
+     "seggiole"
+    ],
+    "indizi": [
+     "Può essere di legno, plastica o metallo.",
+     "Si trova in quasi ogni stanza della casa.",
+     "Di solito poggia su gambe e può essere pieghevole.",
+     "Ha uno schienale per appoggiare la schiena.",
+     "Mobile con schienale su cui sta una persona sola."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "chair",
+     "chairs"
+    ],
+    "indizi": [
+     "It can be made of wood, plastic or metal.",
+     "It is found in almost every room of the house.",
+     "It usually stands on legs and can be folding.",
+     "It has a back to lean against.",
+     "A piece of furniture with a backrest, for one person."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "silla",
+     "sillas"
+    ],
+    "indizi": [
+     "Puede ser de madera, plástico o metal.",
+     "Está en casi todas las habitaciones de la casa.",
+     "Normalmente se apoya en patas y puede ser plegable.",
+     "Tiene respaldo para apoyar la espalda.",
+     "Mueble con respaldo pensado para una persona."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cadeira",
+     "cadeiras"
+    ],
+    "indizi": [
+     "Pode ser de madeira, plástico ou metal.",
+     "Está em quase todos os cômodos da casa.",
+     "Geralmente se apoia em pernas e pode ser dobrável.",
+     "Tem encosto para apoiar as costas.",
+     "Móvel com encosto pensado para uma pessoa."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "chaise",
+     "chaises"
+    ],
+    "indizi": [
+     "Cela peut être en bois, en plastique ou en métal.",
+     "On en trouve dans presque toutes les pièces de la maison.",
+     "Cela repose généralement sur des pieds et peut être pliant.",
+     "Un dossier permet d'y appuyer le dos.",
+     "Meuble à dossier prévu pour une personne."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Stuhl",
+     "Stühle"
+    ],
+    "indizi": [
+     "Es kann aus Holz, Kunststoff oder Metall sein.",
+     "So etwas steht in fast jedem Zimmer des Hauses.",
+     "Meist steht es auf Beinen und kann klappbar sein.",
+     "Es hat eine Lehne für den Rücken.",
+     "Ein Möbelstück mit Lehne für eine Person."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-2eec504c4ee87e4fe264",
+  "parola": "autobus",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Fatti buoni, solo l'ordine: le fermate fisse al primo indizio restringevano più del biglietto al secondo. Invertiti.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "autobus",
+     "bus",
+     "pullman"
+    ],
+    "indizi": [
+     "Spesso si sale con un biglietto.",
+     "Mi fermo in punti prestabiliti.",
+     "Posso avere una parte snodata.",
+     "Trasporto molti passeggeri lungo le strade.",
+     "Sono un grande veicolo del trasporto pubblico su gomma."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "bus",
+     "buses",
+     "coach"
+    ],
+    "indizi": [
+     "You often need a ticket to get on.",
+     "I stop at set points.",
+     "I can have a bendy middle section.",
+     "I carry many passengers along the roads.",
+     "I am a large public transport vehicle running on tyres."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "autobús",
+     "bus",
+     "colectivo",
+     "guagua"
+    ],
+    "indizi": [
+     "A menudo se sube con billete.",
+     "Paro en puntos fijos.",
+     "Puedo tener una parte articulada.",
+     "Llevo a muchos pasajeros por las calles.",
+     "Soy un gran vehículo de transporte público sobre ruedas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "ônibus",
+     "autocarro"
+    ],
+    "indizi": [
+     "Muitas vezes se entra com uma passagem.",
+     "Paro em pontos fixos.",
+     "Posso ter uma parte articulada.",
+     "Levo muitos passageiros pelas ruas.",
+     "Sou um grande veículo de transporte público sobre rodas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "bus",
+     "autobus",
+     "autocar",
+     "car"
+    ],
+    "indizi": [
+     "On monte souvent avec un ticket.",
+     "Je m'arrête à des points fixes.",
+     "Je peux avoir une partie articulée.",
+     "Je transporte beaucoup de passagers sur les routes.",
+     "Je suis un grand véhicule de transport public sur pneus."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Bus",
+     "Autobus",
+     "Busse"
+    ],
+    "indizi": [
+     "Oft steigt man mit einer Fahrkarte ein.",
+     "Ich halte an festen Stellen.",
+     "Ich kann einen Gelenkteil haben.",
+     "Ich befördere viele Fahrgäste über die Straßen.",
+     "Ich bin ein großes Fahrzeug des öffentlichen Nahverkehrs auf Rädern."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-301e2d6fae9a9942b203",
+  "parola": "nave",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi 4 e 5 dicevano «naviga» e «navigazione», della stessa radice della risposta.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "nave",
+     "navi"
+    ],
+    "indizi": [
+     "Può trasportare merci.",
+     "Può percorrere lunghe distanze.",
+     "Ha uno scafo.",
+     "Attraversa il mare da un porto all'altro.",
+     "Grande imbarcazione per viaggiare per mare."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "ship",
+     "ships"
+    ],
+    "indizi": [
+     "It can carry goods.",
+     "It can travel long distances.",
+     "It has a hull.",
+     "It crosses the sea from one port to another.",
+     "A large vessel for travelling by sea."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "barco",
+     "buque",
+     "navío"
+    ],
+    "indizi": [
+     "Puede transportar mercancías.",
+     "Puede recorrer largas distancias.",
+     "Tiene un casco.",
+     "Cruza el mar de un puerto a otro.",
+     "Gran embarcación para viajar por mar."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "navio",
+     "navios",
+     "barco"
+    ],
+    "indizi": [
+     "Pode transportar cargas.",
+     "Pode percorrer longas distâncias.",
+     "Tem um casco.",
+     "Atravessa o mar de um porto a outro.",
+     "Grande embarcação para viajar pelo mar."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "navire",
+     "navires",
+     "bateau"
+    ],
+    "indizi": [
+     "Cela peut transporter des marchandises.",
+     "Cela peut parcourir de longues distances.",
+     "Cela possède une coque.",
+     "Cela traverse la mer d'un port à l'autre.",
+     "Grande embarcation pour voyager en mer."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schiff",
+     "Schiffe"
+    ],
+    "indizi": [
+     "Es kann Waren befördern.",
+     "Es kann weite Strecken zurücklegen.",
+     "Es hat einen Rumpf.",
+     "Es überquert das Meer von Hafen zu Hafen.",
+     "Ein großes Wasserfahrzeug für Reisen auf See."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-3172eee1073f180411a4",
+  "parola": "limone",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi 4 e 5 erano la stessa frase («agrume giallo»); «usato» al maschile tradiva il genere. In tedesco «Zitrus» è la radice della risposta (Zitrone): evitata.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "limone",
+     "limoni"
+    ],
+    "indizi": [
+     "Si usa spesso in cucina.",
+     "Cresce su un albero sempreverde.",
+     "È un agrume.",
+     "Il suo succo è molto acido e si mette sul pesce.",
+     "Agrume giallo dal succo aspro."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "lemon",
+     "lemons"
+    ],
+    "indizi": [
+     "It is often used in cooking.",
+     "It grows on an evergreen tree.",
+     "It is a citrus fruit.",
+     "Its juice is very sour and is put on fish.",
+     "A yellow citrus fruit with tart juice."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "limón",
+     "limones"
+    ],
+    "indizi": [
+     "Se usa mucho en la cocina.",
+     "Crece en un árbol de hoja perenne.",
+     "Es un cítrico.",
+     "Su zumo es muy ácido y se echa sobre el pescado.",
+     "Cítrico amarillo de zumo agrio."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "limão",
+     "limões",
+     "limão-siciliano"
+    ],
+    "indizi": [
+     "Aparece muito na cozinha.",
+     "Cresce numa árvore sempre verde.",
+     "É uma fruta cítrica.",
+     "Seu suco é muito ácido e vai bem com peixe.",
+     "Fruta cítrica amarela de suco azedo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "citron",
+     "citrons"
+    ],
+    "indizi": [
+     "On s'en sert souvent en cuisine.",
+     "Cela pousse sur un arbre toujours vert.",
+     "C'est un agrume.",
+     "Le jus est très acide et on en met sur le poisson.",
+     "Agrume jaune au jus acide."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Zitrone",
+     "Zitronen"
+    ],
+    "indizi": [
+     "Man verwendet es oft in der Küche.",
+     "Es wächst an einem immergrünen Baum.",
+     "Es gehört zur selben Familie wie Orange und Mandarine.",
+     "Der Saft ist sehr sauer und kommt gern auf Fisch.",
+     "Eine gelbe Frucht mit sehr saurem Saft."
+    ]
+   }
+  }
+ }
 ]
