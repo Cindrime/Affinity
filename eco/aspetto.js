@@ -8,6 +8,7 @@
 //
 // Ogni voce può avere «dal» e «al» (ISO): i temi delle feste useranno lo stesso manifesto, con le date.
 import { DurableObject } from "cloudflare:workers";
+import { catalogoPubblico, immaginiCatalogo, operaCatalogo, traduci, STILE_PREMIO, STILE_OGGETTO, TIPI_PREMIO, RARITA } from "./catalogo.js";
 
 const MODELLI_TESTO = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/google/gemma-4-26b-a4b-it"];
 const MAX_IMMAGINE = 1500000; // byte: un valore del Durable Object arriva a 2 MB
@@ -16,12 +17,19 @@ const CHIAVE_IMMAGINE = /^assets\/[a-z0-9_\/.-]{3,160}\.(webp|png|jpg|jpeg)$/;
 const CHIAVE_SCRITTA = /^[a-z0-9_.-]{2,80}$/;
 const STILE = "Painterly cosmic fantasy illustration for the mobile word game Allusive: deep indigo and violet night sky, warm gold highlights, soft glow, elegant and readable, no text, no letters, no watermark.";
 
+/** Colore dominante per rarità, così un premio Leggendario si riconosce a colpo d'occhio. */
+const ACCENTI = {
+  "Comune": "Silver-grey and soft lilac tones. ", "Non comune": "Mint green accents. ", "Rara": "Bright cyan accents. ",
+  "Epica": "Rich purple accents. ", "Leggendaria": "Radiant gold accents. ", "Mitica": "Hot pink and magenta accents. ",
+  "Infinity": "Iridescent pearl-white and prismatic accents. ",
+};
+
 const J = (x, status = 200, extra = {}) => Response.json(x, { status, headers: { "cache-control": "no-store", ...extra } });
 
 /** Archivio delle modifiche: manifesto, immagini approvate e registro delle azioni. */
 export class Aspetto extends DurableObject {
   async manifesto() {
-    return (await this.ctx.storage.get("manifesto")) || { versione: 0, immagini: {}, scritte: {} };
+    return (await this.ctx.storage.get("manifesto")) || { versione: 0, immagini: {}, scritte: {}, premi: {}, bundle: {} };
   }
 
   async fetch(req) {
@@ -41,7 +49,18 @@ export class Aspetto extends DurableObject {
     const finestra = {};
     for (const k of ["dal", "al"]) if (typeof b[k] === "string" && !isNaN(Date.parse(b[k]))) finestra[k] = new Date(b[k]).toISOString();
     let azione;
-    if (u.pathname === "/approva-immagine") {
+    if (u.pathname === "/carica-immagine") {
+      // immagine del catalogo (premio, skin, bundle): si salva subito, la voce la userà al salvataggio
+      await st.put("img:" + b.impronta, { dati: b.dati, tipo: b.tipo, quando: Date.now() });
+      return Response.json({ ok: true, impronta: b.impronta });
+    }
+    let idCatalogo;
+    if (u.pathname.startsWith("/catalogo-")) {
+      const [a, errore, id] = operaCatalogo(m, u.pathname, b, ora);
+      if (errore) return Response.json({ errore }, { status: errore === "non trovato" ? 404 : 400 });
+      azione = a;
+      idCatalogo = id;
+    } else if (u.pathname === "/approva-immagine") {
       // l'immagine arriva già decodificata (ArrayBuffer) dal Worker; l'impronta ne identifica il contenuto
       await st.put("img:" + b.impronta, { dati: b.dati, tipo: b.tipo });
       m.immagini[b.chiave] = { v: b.impronta, tipo: b.tipo, quando: ora, chi: b.chi, prompt: b.prompt || "", ...finestra };
@@ -58,13 +77,15 @@ export class Aspetto extends DurableObject {
     m.versione = (m.versione || 0) + 1;
     m.aggiornato = ora;
     await st.put("manifesto", m);
-    // le immagini non più usate si cancellano (il registro tiene solo il testo)
-    const usate = new Set(Object.values(m.immagini).map((x) => x.v));
-    for (const [k] of await st.list({ prefix: "img:" })) if (!usate.has(k.slice(4))) await st.delete(k);
+    // le immagini non più usate si cancellano (il registro tiene solo il testo); quelle del catalogo
+    // appena caricate (meno di un giorno) restano, perché la bozza che le userà può ancora arrivare
+    const usate = new Set([...Object.values(m.immagini).map((x) => x.v), ...immaginiCatalogo(m)]);
+    const giorno = Date.now() - 86400000;
+    for (const [k, v] of await st.list({ prefix: "img:" })) if (!usate.has(k.slice(4)) && !(v.quando > giorno)) await st.delete(k);
     const registro = (await st.get("registro")) || [];
     registro.unshift({ quando: ora, chi: b.chi, azione });
     await st.put("registro", registro.slice(0, 60));
-    return Response.json({ ok: true, manifesto: m });
+    return Response.json({ ok: true, manifesto: m, id: idCatalogo });
   }
 }
 
@@ -74,7 +95,7 @@ const archivio = (env) => env.ASPETTO.get(env.ASPETTO.idFromName("aspetto"));
 export function attive(m, ora = Date.now()) {
   const filtra = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, x]) =>
     (!x.dal || Date.parse(x.dal) <= ora) && (!x.al || Date.parse(x.al) > ora)));
-  return { versione: m.versione || 0, immagini: filtra(m.immagini), scritte: filtra(m.scritte) };
+  return { versione: m.versione || 0, immagini: filtra(m.immagini), scritte: filtra(m.scritte), ...catalogoPubblico(m, ora) };
 }
 
 async function impronta(buf) {
@@ -127,13 +148,15 @@ function json(testo) {
 }
 
 /** La richiesta dell'admin (in italiano) diventa un prompt inglese per FLUX, senza passare da Mira. */
-export async function promptImmagine(env, richiesta, { stile = true, descrizione = "" } = {}) {
+export async function promptImmagine(env, richiesta, { stile = true, descrizione = "", oggetto = "", rarita = "" } = {}) {
   const t = await chiediAI(env,
     "You write prompts for the FLUX image model. Turn this request (it may be in Italian) into one English prompt, " +
     "max 70 words, concrete visual description only, no text or letters in the image. " +
     (descrizione ? "The image is used in the game as: " + descrizione + ". " : "") +
     'Reply only with JSON {"prompt": "..."}.\nRequest: ' + richiesta, 300);
   const p = (json(t)?.prompt || "").toString().trim() || richiesta;
+  // premi e bundle: sempre lo stesso modello (forma, sfondo nero da togliere, colori della rarità)
+  if (STILE_PREMIO[oggetto]) return (STILE_PREMIO[oggetto] + ": " + p + ". " + (ACCENTI[rarita] || "") + STILE_OGGETTO).slice(0, 1400);
   return (stile ? p + " " + STILE : p).slice(0, 1400);
 }
 
@@ -230,13 +253,22 @@ export async function rotteAspetto(req, env, ctx) {
     const richiesta = String(b.prompt || "").trim();
     if (richiesta.length < 3 || richiesta.length > 800) return J({ errore: "Scrivi cosa vuoi nell'immagine (da 3 a 800 caratteri)." }, 400);
     const larghezza = mult16(+b.larghezza || 1024), altezza = mult16(+b.altezza || 1024);
-    const prompt = await promptImmagine(env, richiesta, { stile: b.stile !== false, descrizione: String(b.descrizione || "").slice(0, 200) });
+    const oggetto = STILE_PREMIO[b.oggetto] ? b.oggetto : "";
+    const prompt = await promptImmagine(env, richiesta, { stile: b.stile !== false, descrizione: String(b.descrizione || "").slice(0, 200), oggetto, rarita: RARITA.includes(b.rarita) ? b.rarita : "" });
     // riscrivi:false = il prompt è già pronto, così la richiesta non passa da Mira (llama-server)
     const corpo = { prompt, larghezza, altezza, riscrivi: false };
     if (Number.isInteger(b.seme)) corpo.seme = b.seme;
+    // premi e skin: sfondo tolto sul pod (rembg); skin: si parte dall'immagine originale del personaggio
+    if (oggetto || b.trasparente === true) corpo.trasparente = true;
+    if (typeof b.base === "string" && b.base.length > 100) {
+      if (b.base.length > 1400000) return J({ errore: "Immagine di partenza troppo grande." }, 413);
+      corpo.base = b.base;
+      corpo.forza = Math.max(0.2, Math.min(0.95, +b.forza || 0.55));
+    }
     const r = await immaginePod(env, corpo);
     return J({ ...r, prompt }, r.status);
   }
+  if (cosa.startsWith("studio-")) return rotteCatalogo(env, cosa, b, admin);
   if (cosa === "aspetto-genera-scritta") {
     const originale = String(b.originale || "").slice(0, 300), richiesta = String(b.prompt || "").trim();
     if (!originale || richiesta.length < 3 || richiesta.length > 500) return J({ errore: "Scrivi cosa vuoi cambiare nella scritta." }, 400);
@@ -266,6 +298,39 @@ export async function rotteAspetto(req, env, ctx) {
   if (cosa === "aspetto-ripristina") {
     const r = await archivio(env).fetch(new Request("https://x/ripristina", { method: "POST", body: JSON.stringify({ tipo: b.tipo === "scritta" ? "scritta" : "immagine", chiave: String(b.chiave || ""), chi: admin }) }));
     return J(await r.json(), r.status);
+  }
+  return J({ errore: "non trovato" }, 404);
+}
+
+/** Pannello «Premi, skin e bundle»: carica immagini, salva bozze, pubblica, ritira, traduce. */
+async function rotteCatalogo(env, cosa, b, admin) {
+  const a = archivio(env);
+  const op = async (percorso, corpo) => {
+    const r = await a.fetch(new Request("https://x" + percorso, { method: "POST", body: JSON.stringify({ ...corpo, chi: admin }) }));
+    return J(await r.json(), r.status);
+  };
+  if (cosa === "studio-carica-immagine") {
+    let dati; try { dati = daBase64(String(b.immagine || "")); } catch (e) { return J({ errore: "Immagine non leggibile." }, 400); }
+    if (!dati.length || dati.length > MAX_IMMAGINE) return J({ errore: "Immagine vuota o troppo grande (massimo 1,5 MB)." }, 400);
+    const tipo = tipoDaByte(dati);
+    if (!tipo || !TIPI_IMMAGINE.has(tipo)) return J({ errore: "Formato non supportato (serve JPEG, PNG o WebP)." }, 400);
+    const meta = encodeURIComponent(JSON.stringify({ tipo, impronta: await impronta(dati) }));
+    const r = await a.fetch(new Request("https://x/carica-immagine", { method: "POST", body: dati, headers: { "x-meta": meta } }));
+    return J(await r.json(), r.status);
+  }
+  if (cosa === "studio-salva-premio") {
+    if (b.voce && TIPI_PREMIO[b.voce.tipo] === undefined) return J({ errore: "Tipo di premio non valido." }, 400);
+    return op("/catalogo-salva-premio", { id: b.id, voce: b.voce });
+  }
+  if (cosa === "studio-salva-bundle") return op("/catalogo-salva-bundle", { id: b.id, voce: b.voce });
+  if (cosa === "studio-stato") return op(b.bundle ? "/catalogo-stato-bundle" : "/catalogo-stato", { id: String(b.id || ""), stato: b.stato });
+  if (cosa === "studio-elimina") return op(b.bundle ? "/catalogo-elimina-bundle" : "/catalogo-elimina", { id: String(b.id || "") });
+  if (cosa === "studio-traduci") {
+    const campi = {};
+    for (const k of ["nome", "come", "descrizione"]) if (typeof b[k] === "string") campi[k] = b[k];
+    const t = await traduci((p, n) => chiediAI(env, p, n), campi);
+    if (!t) return J({ errore: "Traduzione non riuscita: riprova o scrivile tu." }, 502);
+    return J({ traduzioni: t });
   }
   return J({ errore: "non trovato" }, 404);
 }

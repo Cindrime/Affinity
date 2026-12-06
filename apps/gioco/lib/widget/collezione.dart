@@ -3,6 +3,7 @@ import 'cosmetici.dart' show sceltaCosmetica;
 import '../servizi/dati.dart';
 import '../servizi/premi.dart';
 import '../servizi/stagioni.dart';
+import '../servizi/studio_remoto.dart';
 import '../tema.dart';
 import 'premio_laterale.dart';
 import 'sblocco_raro.dart';
@@ -52,6 +53,7 @@ void applicaAspetto(Progressi pr) {
   Aspetto.sfondo = SfondoGioco.per(pr.sfondo).immagine;
   Aspetto.tema = sceltaCosmetica(pr, 'temi')?.colore;
   Aspetto.sfera = sceltaCosmetica(pr, 'sfere')?.colore;
+  StudioRemoto.applicaSkin(pr);
 }
 
 /// L'emblema del grado (dal più basso al più alto, come [Progressi.gradi]).
@@ -96,7 +98,8 @@ Future<void> annunciaTrofei(BuildContext context, Progressi p) async {
 String _titoloStudio(PremioStudio x) => switch (x.categoria) {
       'badge' => 'Nuovo badge!',
       'medaglie' => 'Nuova medaglia!',
-      'trofei' => 'Nuovo trofeo!',
+      'trofei' => x is PremioRemoto && x.tipo == 'coppa' ? 'Nuova coppa!' : x is PremioRemoto && x.tipo == 'traguardo' ? 'Nuovo traguardo!' : 'Nuovo trofeo!',
+      'skin' => 'Nuova skin!',
       'cornici' => 'Nuova cornice!',
       _ => 'Nuovo ritratto!',
     };

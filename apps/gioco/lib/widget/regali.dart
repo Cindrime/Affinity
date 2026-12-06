@@ -4,8 +4,11 @@ import '../tema.dart';
 import 'avatar.dart';
 import 'collezione.dart';
 import '../servizi/posta.dart';
+import '../servizi/studio_remoto.dart';
 
 String _nomeOggetto(String id) {
+  final r = StudioRemoto.premio(id);
+  if (r != null) return '${r.tipo == 'skin' ? 'Skin' : '🏆'} ${r.nome}';
   for (final c in Cornice.tutte) {
     if (c.id == id) return 'Cornice «${c.nome}»';
   }

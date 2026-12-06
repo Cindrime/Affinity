@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../servizi/aspetto_remoto.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
+import 'admin_studio.dart';
 
 /// Pannello admin · «Modifica aspetto» (6/12/2026): scegli un'immagine o una scritta del gioco,
 /// scrivi cosa vuoi, guarda l'anteprima e, se ti piace, approvala: arriva a tutti i giocatori
@@ -16,11 +17,13 @@ class AspettoAdmin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
-        length: 3,
+        length: 4,
         child: Column(children: [
-          const TabBar(tabs: [Tab(text: 'Immagini'), Tab(text: 'Scritte'), Tab(text: 'Registro')]),
+          const TabBar(isScrollable: true, tabs: [Tab(text: 'Studio'), Tab(text: 'Immagini'), Tab(text: 'Scritte'), Tab(text: 'Registro')]),
           Expanded(
             child: TabBarView(children: [
+              // premi, skin dei personaggi e bundle del negozio (catalogo Studio)
+              StudioAdmin(gioco: gioco),
               _ElencoImmagini(gioco: gioco),
               _ElencoScritte(gioco: gioco),
               _Registro(gioco: gioco),
