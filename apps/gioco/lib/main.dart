@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'schermate/benvenuto.dart';
 import 'schermate/home.dart';
 import 'schermate/intro.dart';
@@ -46,6 +47,10 @@ class AffinityApp extends StatelessWidget {
 
 /// Carica dati e percentuali (un secondo circa), poi apre la home
 /// (o il benvenuto con «Crea account · Entra · Ospite» se non hai fatto l'accesso).
+///
+/// L'animazione del logo si vede per intero (2,8 secondi) solo alla prima
+/// apertura; dalle successive il gioco entra appena i dati sono pronti e,
+/// nell'attesa, resta il logo già composto.
 class _Avvio extends StatefulWidget {
   final Future<Gioco>? gioco;
   const _Avvio({this.gioco});
@@ -54,9 +59,24 @@ class _Avvio extends StatefulWidget {
 }
 
 class _AvvioState extends State<_Avvio> {
-  // all'avvio vero l'animazione del logo dura almeno 2,8 secondi (nei test no)
-  late final Future<Gioco> _g = widget.gioco ??
-      Future.wait<Object>([Gioco.carica(), Future<void>.delayed(const Duration(milliseconds: 2800)).then((_) => 0)]).then((l) => l.first as Gioco);
+  static const _chiaveLogoVisto = 'avvio_logo_visto';
+
+  /// null finché non si sa se è la prima apertura (pochi millisecondi).
+  bool? _primaApertura;
+
+  // nei test il gioco arriva già caricato e non si aspetta nulla
+  late final Future<Gioco> _g = widget.gioco ?? _carica();
+
+  Future<Gioco> _carica() async {
+    final prefs = await SharedPreferences.getInstance();
+    final prima = !(prefs.getBool(_chiaveLogoVisto) ?? false);
+    if (mounted) setState(() => _primaApertura = prima);
+    final gioco = Gioco.carica();
+    if (!prima) return gioco;
+    final l = await Future.wait<Object>([gioco, Future<void>.delayed(const Duration(milliseconds: 2800)).then((_) => 0)]);
+    await prefs.setBool(_chiaveLogoVisto, true);
+    return l.first as Gioco;
+  }
 
   @override
   Widget build(BuildContext context) => FutureBuilder<Gioco>(
@@ -76,7 +96,11 @@ class _AvvioState extends State<_Avvio> {
                         padding: const EdgeInsets.all(24),
                         child: Text('Non riesco ad aprire il gioco:\n${s.error}', textAlign: TextAlign.center),
                       )
-                    : const IntroAnimata(),
+                    : switch (_primaApertura) {
+                        null => const SizedBox.shrink(),
+                        true => const IntroAnimata(),
+                        false => const IntroAnimata(animata: false),
+                      },
               ),
             ),
           );
