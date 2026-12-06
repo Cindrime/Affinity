@@ -12,7 +12,7 @@ Ogni frammento da solo non deve scagionare nessuno; la coppia deve scagionare l'
 Poi storia, revisione, investigatori e inglese come nella v3.
 Uso: python3 detective_v4.py parole_comuni_tutte.json uscita.json "tema"
 """
-import json, os, random, sys, time
+import json, os, random, re, sys, time, urllib.request
 import detective_v3 as v3
 from detective_v3 import mira, contiene, pulisci, STRANI, SOGLIA_CIECO
 
@@ -68,15 +68,28 @@ Più avanti sarà smontata da questi fatti: %s — quindi deve essere compatibil
 Non deve puntare a nessun altro sospettato. Puoi citare il suo nome.%s
 Rispondi SOLO con JSON: {"fatto":"","perche_sembra_vero":"","come_viene_smontata":""}"""
 
+ALIBI = """Scrivi un FALSO ALIBI per %s (id %s), il vero colpevole: un fatto che sembra vero (testimone, registro, scontrino, traccia)
+e che fa credere che all'ora del fatto fosse altrove o occupato. Deve essere credibile quanto un indizio vero e coerente con il suo
+alibi dichiarato e con la cronologia pubblica. In realtà è falso o frainteso, per il motivo indicato nel segreto del caso: sarà smontato
+SOLO dal grande indizio finale. Massimo 2 frasi, senza la parola "colpevole". Puoi citare il suo nome.%s
+Rispondi SOLO con JSON: {"fatto":"","perche_sembra_vero":"","come_viene_smontato":""}"""
+
 SUPPORTO = """Scrivi un fatto vero (massimo 2 frasi) legato al movente vero del colpevole, ma senza nomi di sospettati e senza ruoli
 che lo identifichino da solo: da solo deve poter riguardare almeno due sospettati. Rispondi SOLO con JSON: {"fatto":""}"""
 
 GRANDE = """Scrivi il GRANDE INDIZIO finale (2-3 frasi): la prova che, unita agli indizi veri, inchioda il colpevole e smonta il suo alibi
-dichiarato. Qui il nome si può fare. Rispondi SOLO con JSON: {"grande_indizio":"","spiegazione_finale":"ricostruzione completa con orari"}"""
+dichiarato e il falso alibi indicato (spiega perché quel falso alibi non regge). Qui il nome si può fare. Rispondi SOLO con JSON: {"grande_indizio":"","spiegazione_finale":"ricostruzione completa con orari"}"""
 
 PIANO = """Per ogni capitolo del giallo scrivi titolo (massimo 6 parole) e sintesi (2-3 frasi: dove si svolge, chi si interroga, cosa
 si scopre) che faccia emergere in modo naturale ESATTAMENTE gli indizi indicati, nell'ordine. Il colpevole non viene rivelato.
 Rispondi SOLO con JSON: {"capitoli":[{"titolo":"","sintesi":""}]}"""
+
+REVISORA_G = """Sei la revisora dei gialli di Allusive. Ricevi ossatura e testi. Controlla SOLO la scrittura (la logica è già verificata):
+1) contraddizioni di nomi, orari, luoghi o stato della vittima tra introduzione, capitoli e ossatura; 2) parole inesistenti, refusi,
+errori di grammatica; 3) indizi falsi raccontati come fatti certi dal narratore (devono essere testimonianze o tracce, non verità);
+4) colpevole rivelato prima della fine; 5) la parola nascosta di ogni capitolo deve comparire una sola volta nel suo capitolo.
+Ignora scelte di stile. Per ogni problema indica dove: "introduzione" oppure "capitolo N".
+Rispondi SOLO con JSON: {"ok": true/false, "problemi": [{"dove": "...", "descrizione": "..."}]}"""
 
 SCAGIONA = """Sei un investigatore rigoroso. Ricevi la scheda del caso (sospettati, luoghi, cronologia pubblica) e alcuni FATTI CERTI.
 Basandoti SOLO su questi fatti (e sulla scheda), quali sospettati sono SCAGIONATI CON CERTEZZA? Se nessuno, lista vuota.
@@ -84,6 +97,84 @@ Non scagionare per semplice probabilità. Rispondi SOLO con JSON: {"scagionati":
 
 SOSPETTO = """Sei un investigatore. Ricevi la scheda del caso e un indizio. Quanto fa sospettare di ciascun sospettato (0-100)?
 Rispondi SOLO con JSON: {"sospetto":{"id":0}}"""
+
+
+SCEGLI_PAROLA = """Dal testo di questo indizio scegli UNA parola che sarà la parola nascosta del capitolo (il giocatore la indovina
+dal contesto). Deve essere: un nome comune concreto al singolare, presente nel testo dell'indizio, chiaro (un solo senso),
+non un nome proprio, non un luogo, non un numero, indovinabile da una frase ben costruita. Evita: %s
+Dai anche un AIUTO breve (massimo 6 parole) che non contenga la parola né la sua radice.
+Rispondi SOLO con JSON: {"parola":"","aiuto":""}"""
+
+CAPITOLO_G = """Scrivi il capitolo %d del giallo in italiano corretto e scorrevole: 7-10 frasi, MASSIMO 2600 caratteri, solo testo
+(niente titolo). Fai emergere in modo naturale SOLO questi indizi, senza dire se sono veri o falsi: %s
+Il colpevole non va rivelato. Non aggiungere fatti che cambino la logica del caso.
+FATTI FISSI da rispettare sempre: %s
+PAROLA NASCOSTA: usa la parola «%s» ESATTAMENTE UNA VOLTA, nella frase dell'indizio, in un contesto che permetta di indovinarla;
+non usare mai altrove la stessa parola, il suo plurale o parole della stessa radice.
+Usa solo parole italiane vere e comuni. Nomi dei personaggi sempre uguali. Rispondi solo con il testo del capitolo."""
+
+INTRO_G = """Scrivi l'introduzione del giallo (4-6 frasi, MASSIMO 750 caratteri) in italiano corretto: luogo, momento, cosa è successo
+alla vittima, i sospettati con il loro ruolo. Non rivelare nulla sul colpevole e nessun indizio.
+FATTI FISSI da rispettare sempre: %s
+Usa solo parole italiane vere e comuni. Rispondi solo con il testo."""
+
+SCRIVI_CORTO = """Accorcia questo testo sotto i %d caratteri senza togliere fatti, indizi, nomi né la parola «%s» se presente.
+Rispondi solo con il testo."""
+
+LESSICO = set()
+
+
+def carica_lessico():
+    for f in ("vocabolario_gioco.txt", "vocabolario_leipzig_it.txt"):
+        try:
+            LESSICO.update(w.strip().lower() for w in open(f) if w.strip())
+        except OSError:
+            pass
+
+
+def parole_strane(testo):
+    """Parole minuscole che non esistono né nel vocabolario del gioco né nelle frasi dei giornali (es. «scalinicida»)."""
+    strane = []
+    if not LESSICO:
+        return strane
+    for m in re.finditer(r"[A-Za-zÀ-ÿ]+", testo):
+        w = m.group(0)
+        if w[0].isupper() or len(w) < 4:
+            continue
+        lw = w.lower()
+        if lw not in LESSICO and lw.rstrip("aeio") + "o" not in LESSICO and lw not in strane:
+            strane.append(lw)
+    return strane
+
+
+def varianti(parola):
+    r = parola[:-1] if parola[-1:] in "aeio" else parola
+    return {parola, r + "a", r + "e", r + "i", r + "o", r + "he", r + "hi", parola + "s"} - {""}
+
+
+def conta(testo, parola):
+    t = testo.lower()
+    esatte = len(re.findall(r"(?<![\wÀ-ÿ])" + re.escape(parola.lower()) + r"(?![\wÀ-ÿ])", t))
+    altre = sum(len(re.findall(r"(?<![\wÀ-ÿ])" + re.escape(v) + r"(?![\wÀ-ÿ])", t)) for v in varianti(parola.lower()) if v != parola.lower())
+    return esatte, altre
+
+
+def metti_buco(testo, parola):
+    return re.sub(r"(?<![\wÀ-ÿ])" + re.escape(parola) + r"(?![\wÀ-ÿ])", "___", testo, count=1, flags=re.I)
+
+
+def ripara_parole(testo, rec, dove):
+    for _ in range(2):
+        strane = parole_strane(testo)
+        if not strane:
+            return testo
+        rec.setdefault("parole_inesistenti", []).append({"dove": dove, "parole": strane})
+        for frase in re.split(r"(?<=[.!?…])\s+", testo):
+            sbagliate = [w for w in strane if re.search(r"(?i)(?<![\wÀ-ÿ])" + re.escape(w) + r"(?![\wÀ-ÿ])", frase)]
+            if sbagliate:
+                nuova = mira(v3.CORREGGI_FRASE % ("parole inesistenti o sbagliate: " + ", ".join(sbagliate)), frase, testo=True)
+                testo = testo.replace(frase, nuova)
+    return testo
 
 
 def scheda_pubblica(b):
@@ -155,6 +246,24 @@ def fai_falso(b, bersaglio, smontato_da, rec):
     return testo  # la migliore disponibile: lo decide poi la prova finale
 
 
+def fai_alibi(b, segreto, colp, rec):
+    nota = ""
+    s = next(x for x in b["sospettati"] if x["id"] == colp)
+    testo, come = "", ""
+    for t in range(3):
+        f = mira(ALIBI % (s["nome"], colp, nota), json.dumps({"scheda": b, "segreto": segreto}, ensure_ascii=False), pensa=True)
+        testo, come = pulisci(f.get("fatto", "")), f.get("come_viene_smontato", "")
+        sc, perche = scagionati(b, [testo])
+        prob = [] if colp in sc else ["il falso alibi non convince: deve sembrare che %s fosse davvero altrove" % s["nome"]]
+        prob += ["caratteri non latini"] if STRANI.search(testo) else []
+        rec.setdefault("alibi_prove", []).append({"fatto": testo, "scagionati": sorted(sc), "problemi": prob})
+        salva()
+        if not prob:
+            break
+        nota = "\nVersione precedente scartata: " + "; ".join(prob) + " — " + testo
+    return testo, come
+
+
 def ossatura(tema, rec, prima=None):
     if prima and prima.get("base") and prima.get("segreto") and prima.get("colpevole_id"):
         return ossatura_da(prima["base"], prima["segreto"], prima["colpevole_id"], rec, prima.get("coppie", {}))
@@ -172,6 +281,13 @@ def ossatura(tema, rec, prima=None):
     nome_c = next(s["nome"] for s in b["sospettati"] if s["id"] == colp)
     segreto = pulisci_tutto(mira(SEGRETO % nome_c, json.dumps(b, ensure_ascii=False), pensa=True))
     return ossatura_da(b, segreto, colp, rec, {})
+
+
+def testi(o):
+    t = v3.testi_indizi(o)
+    if o.get("falso_alibi"):
+        t["F5"] = o["falso_alibi"]["fatto"]
+    return t
 
 
 def ossatura_da(b, segreto, colp, rec, gia):
@@ -196,6 +312,7 @@ def ossatura_da(b, segreto, colp, rec, gia):
     f2 = fai_falso(b, inn[1], [v3_, v4], rec)
     f3 = fai_falso(b, inn[2], [v5, v6], rec)
     f4 = fai_falso(b, inn[2], [v5, v6], rec)
+    f5, come5 = fai_alibi(b, segreto, colp, rec)
     sup = ""
     for _ in range(3):
         sup = pulisci(mira(SUPPORTO, json.dumps({"scheda": b, "segreto": segreto}, ensure_ascii=False)).get("fatto", ""))
@@ -217,19 +334,25 @@ def ossatura_da(b, segreto, colp, rec, gia):
              {"id": "F2", "fatto": f2, "punta_a_id": inn[1], "smentito_da": "V4"},
              {"id": "F3", "fatto": f3, "punta_a_id": inn[2], "smentito_da": "V6"},
              {"id": "F4", "fatto": f4, "punta_a_id": inn[2], "smentito_da": "V6"}],
-         "capitoli": [{"numero": 1, "indizi": ["F1", "F2", "V1"]}, {"numero": 2, "indizi": ["V2", "V3", "F3"]},
+         "falso_alibi": {"id": "F5", "fatto": f5, "scagiona_id": colp, "smentito_da": "grande_indizio", "come": come5},
+         "capitoli": [{"numero": 1, "indizi": ["F1", "F2", "V1"]}, {"numero": 2, "indizi": ["V2", "V3", "F3", "F5"]},
                       {"numero": 3, "indizi": ["V4", "V5", "F4"]}, {"numero": 4, "indizi": ["V6", "V7"]}]}
-    g = mira(GRANDE, json.dumps({"ossatura": o, "segreto": segreto, "cronologia": b.get("cronologia")}, ensure_ascii=False), pensa=True)
+    g = mira(GRANDE, json.dumps({"ossatura": o, "segreto": segreto, "cronologia": b.get("cronologia"), "falso_alibi_da_smontare": o["falso_alibi"]}, ensure_ascii=False), pensa=True)
     o["grande_indizio"] = pulisci(g.get("grande_indizio", ""))
     o["spiegazione_finale"] = pulisci(g.get("spiegazione_finale", ""))
-    ti = v3.testi_indizi(o)
+    ti = testi(o)
     piano = mira(PIANO, json.dumps({"base": b, "capitoli": [[ti[i] for i in c["indizi"]] for c in o["capitoli"]]}, ensure_ascii=False)).get("capitoli", [])
     for c, p in zip(o["capitoli"], piano + [{}] * 4):
         c["titolo"], c["sintesi"] = pulisci(p.get("titolo", "")), pulisci(p.get("sintesi", ""))
     # le moventi «falsi» sono quelli apparenti degli innocenti
     o["moventi_apparenti"] = {s["id"]: s.get("movente_apparente", "") for s in b["sospettati"]}
     o["luoghi"], o["cronologia"] = b.get("luoghi"), b.get("cronologia")
-    prob = v3.controlla_ossatura(o)
+    copia = json.loads(json.dumps(o))
+    for c in copia["capitoli"]:
+        c["indizi"] = [i for i in c["indizi"] if i != "F5"]
+    prob = v3.controlla_ossatura(copia)
+    if not o["falso_alibi"]["fatto"] or nomi_in(o["falso_alibi"]["fatto"], b) != [v3.nome_di(o, colp)]:
+        prob.append("il falso alibi deve nominare solo il colpevole")
     return o, prob
 
 
@@ -246,17 +369,29 @@ def un_caso(tema, parole, buone):
                 prima = json.load(open(os.environ["RIPRENDI"]))["tentativi"][-1]
             except Exception:
                 prima = None
-        o, prob = ossatura(tema, rec, prima)
+        if prima and prima.get("ossatura") and not prima.get("problemi_ossatura") and os.environ.get("RIPRENDI_STORIA") == "1":
+            for k in ("base", "segreto", "colpevole_id", "coppie", "falsi_prove", "alibi_prove", "prova_difficolta_ossatura"):
+                if k in prima:
+                    rec[k] = prima[k]
+            o, prob = prima["ossatura"], []
+        else:
+            o, prob = ossatura(tema, rec, prima)
         rec["tempi"]["ossatura"] = round(time.time() - t0)
         rec["ossatura"], rec["problemi_ossatura"] = o, prob
-        if o and not prob:
-            ind = list(v3.testi_indizi(o).values())
+        if o and not prob and not rec.get("prova_difficolta_ossatura"):
+            ind = list(testi(o).values())
             random.shuffle(ind)
             rec["prova_difficolta_ossatura"] = mira(v3.INV_OSS, json.dumps({"sospettati": o["sospettati"], "indizi": ind}, ensure_ascii=False), pensa=True)
         salva()
         if prob or not o:
             continue
+        o["tema"] = tema
         esito = storia(o, parole, buone, rec, t0)
+        if esito and os.environ.get("INVIA") == "1":
+            try:
+                rec["invio"] = invia(rec["caso_gioco"])
+            except Exception as ex:
+                rec["invio"] = {"errore": repr(ex)}
         salva()
         if esito:
             log["esito"] = esito
@@ -266,40 +401,67 @@ def un_caso(tema, parole, buone):
 
 
 def storia(o, parole, buone, rec, t0):
-    """Parole nascoste, introduzione, capitoli, revisora, investigatori (come v3)."""
-    elenco = random.sample(buone, min(150, len(buone)))
-    pw = mira(v3.PAROLE % ", ".join(elenco), json.dumps(o["capitoli"], ensure_ascii=False)).get("parole", [])
-    pw = [p if p in parole else random.choice(elenco) for p in (pw + elenco)[:4]]
-    rec["parole"] = pw
-    ti = v3.testi_indizi(o)
-    intro = pulisci(mira(v3.INTRO, json.dumps({k: o[k] for k in ("titolo", "ambientazione", "vittima", "sospettati")}, ensure_ascii=False), testo=True))
+    """Parole nascoste prese dagli indizi, introduzione, capitoli con lo spazio ___, revisora, investigatori."""
+    carica_lessico()
+    ti = testi(o)
+    vit = o["vittima"]
+    fissi = "; ".join([rec["base"].get("fatto", ""), "vittima: %s (%s)" % (vit.get("nome"), vit.get("ruolo")),
+                       "cronologia pubblica: " + "; ".join("%s %s" % (c.get("orario"), c.get("evento")) for c in (rec["base"].get("cronologia") or [])[:10])])
+    pw, aiuti = [], []
+    for k, cap in enumerate(o["capitoli"]):
+        veri = [ti[i] for i in cap["indizi"] if i.startswith("V")] or [ti[i] for i in cap["indizi"]]
+        scelta, w = {}, ""
+        for _ in range(3):
+            scelta = mira(SCEGLI_PAROLA % (", ".join(x for x in pw if x) or "nessuna"), veri[0] if len(veri) == 1 else " / ".join(veri))
+            w = str(scelta.get("parola", "")).strip().lower()
+            if w and w not in pw and w in LESSICO and conta(" ".join(veri), w)[0] >= 1 and not contiene(scelta.get("aiuto", ""), w, []):
+                break
+            w = ""
+        # senza una parola valida il capitolo si legge subito (il gioco lo prevede: parola null)
+        pw.append(w)
+        aiuti.append(pulisci(str(scelta.get("aiuto", ""))) if w else "")
+    rec["parole"], rec["aiuti"] = pw, aiuti
+    intro = ""
+    for _ in range(3):
+        intro = pulisci(mira(INTRO_G % fissi, json.dumps({k: o[k] for k in ("titolo", "ambientazione", "vittima", "sospettati")}, ensure_ascii=False), testo=True))
+        if len(intro) > 800:
+            intro = mira(SCRIVI_CORTO % (760, ""), intro, testo=True)
+        if len(intro) <= 800:
+            break
+    intro = ripara_parole(intro, rec, "introduzione")
     capitoli = []
     for n, cap in enumerate(o["capitoli"], 1):
         elenco_ind = "; ".join(ti[i] for i in cap["indizi"])
-        forme = parole[pw[n - 1]]["it"].get("forme", [])
-        testo = ""
+        testo, nota = "", ""
         for _ in range(3):
-            testo = mira(v3.CAPITOLO % (n, elenco_ind, pw[n - 1], pw[n - 1]),
+            testo = mira((CAPITOLO_G % (n, elenco_ind, fissi, pw[n - 1]) if pw[n - 1] else (CAPITOLO_G % (n, elenco_ind, fissi, "-")).split("PAROLA NASCOSTA")[0]) + nota,
                          json.dumps({"ossatura": {k: v for k, v in o.items() if k not in ("colpevole_id", "movente", "spiegazione_finale", "grande_indizio")},
                                      "capitolo": cap, "capitoli_precedenti": capitoli}, ensure_ascii=False), testo=True)
-            if not contiene(testo, pw[n - 1], forme):
+            testo = pulisci(testo)
+            if len(testo) > 2900:
+                testo = mira(SCRIVI_CORTO % (2700, pw[n - 1]), testo, testo=True)
+            es, altre = conta(testo, pw[n - 1]) if pw[n - 1] else (1, 0)
+            if es == 1 and altre == 0 and len(testo) <= 3000:
                 break
-        capitoli.append(pulisci(testo))
+            nota = "\nATTENZIONE: nella versione precedente la parola «%s» compariva %d volte (più %d forme simili) e il testo era lungo %d caratteri." % (pw[n - 1], es, altre, len(testo))
+        capitoli.append(ripara_parole(testo, rec, "capitolo %d" % n))
     rec["tempi"]["storia"] = round(time.time() - t0)
     salva()
-    for giro in range(2):
-        rev = mira(v3.REVISORA, json.dumps({"ossatura": o, "parole_nascoste": pw, "introduzione": intro, "capitoli": capitoli}, ensure_ascii=False), pensa=True)
+    for giro in range(3):
+        rev = mira(REVISORA_G, json.dumps({"ossatura": o, "parole_nascoste": pw, "introduzione": intro, "capitoli": capitoli}, ensure_ascii=False), pensa=True)
         rec[f"revisione_{giro + 1}"] = rev
         if rev.get("ok") or not rev.get("problemi"):
             break
         for dove in {str(p.get("dove")) for p in rev["problemi"]}:
             desc = "; ".join(p["descrizione"] for p in rev["problemi"] if str(p.get("dove")) == dove)
             if dove.lower().startswith("intro"):
-                intro = pulisci(mira(v3.CORREGGI % desc, intro, testo=True))
-            elif dove.strip().isdigit() and 1 <= int(dove) <= 4:
-                k = int(dove) - 1
-                nuovo = pulisci(mira(v3.CORREGGI % desc, capitoli[k], testo=True))
-                if not contiene(nuovo, pw[k], parole[pw[k]]["it"].get("forme", [])):
+                nuova = ripara_parole(pulisci(mira(v3.CORREGGI % desc, intro, testo=True)), rec, dove)
+                if len(nuova) <= 800:
+                    intro = nuova
+            elif re.sub(r"\D", "", dove) and 1 <= int(re.sub(r"\D", "", dove)[:1]) <= 4:
+                k = int(re.sub(r"\D", "", dove)[:1]) - 1
+                nuovo = ripara_parole(pulisci(mira(v3.CORREGGI % desc + "\nLa parola «%s» deve restare esattamente una volta." % pw[k], capitoli[k], testo=True)), rec, dove)
+                if (not pw[k] or conta(nuovo, pw[k]) == (1, 0)) and len(nuovo) <= 3000:
                     capitoli[k] = nuovo
     rec["tempi"]["revisione"] = round(time.time() - t0)
     ultima = rec.get("revisione_2", rec.get("revisione_1", {}))
@@ -314,14 +476,44 @@ def storia(o, parole, buone, rec, t0):
     b = mira(v3.INV_B, json.dumps(dict(base, indizi=tutti), ensure_ascii=False), pensa=True)
     rec["investigatore_A"] = dict(a, giusto=a.get("colpevole") == nome_c)
     rec["investigatore_cieco"] = dict(b, troppo_facile=b.get("colpevole") == nome_c and (b.get("sicurezza") or 0) > SOGLIA_CIECO)
-    rec["controlli_auto"] = [f"capitolo {k + 1}: parola nascosta nel testo" for k in range(4)
-                             if contiene(capitoli[k], pw[k], parole[pw[k]]["it"].get("forme", []))]
+    rec["controlli_auto"] = [f"capitolo {k + 1}: la parola «{pw[k]}» non compare esattamente una volta" for k in range(4) if pw[k] and conta(capitoli[k], pw[k]) != (1, 0)]
+    rec["controlli_auto"] += [f"capitolo {k + 1}: parola «{pw[k]}» sconosciuta al gioco" for k in range(4) if pw[k] and pw[k] not in LESSICO]
+    rec["controlli_auto"] += ["più di un capitolo senza parola nascosta"] if sum(1 for w in pw if not w) > 1 else []
     rec["controlli_auto"] += ["caratteri non latini nel testo"] if STRANI.search(intro + "".join(capitoli)) else []
+    rec["controlli_auto"] += ["parole inesistenti: " + ", ".join(parole_strane(intro + " " + " ".join(capitoli)))] if parole_strane(intro + " " + " ".join(capitoli)) else []
+    rec["controlli_auto"] += ["introduzione troppo lunga"] if len(intro) > 800 else []
+    rec["controlli_auto"] += [f"capitolo {k + 1} troppo lungo" for k in range(4) if len(capitoli[k]) > 3000]
+    rec["caso_gioco"] = formato_gioco(o, rec, intro, capitoli, pw, aiuti)
     rec["caso_it"] = {"ossatura": o, "parole": pw, "introduzione": intro, "capitoli": capitoli}
     rec["tempi"]["investigatori"] = round(time.time() - t0)
     promosso = rev_ok and rec["investigatore_A"]["giusto"] and not rec["investigatore_cieco"]["troppo_facile"] and not rec["controlli_auto"]
     rec["promosso_it"] = bool(promosso)
     return "promosso in italiano" if promosso else None
+
+
+def formato_gioco(o, rec, intro, capitoli, pw, aiuti):
+    """Il caso nel formato di /api/casi (Raccolta.pulisciCaso): spazio ___ al posto della parola nascosta."""
+    ti = testi(o)
+    vero = {v["id"] for v in o["indizi_veri"]}
+    nomi = {s["id"]: s["nome"] for s in o["sospettati"]}
+    innocenti = [s for s in rec["base"]["sospettati"] if s["id"] != o["colpevole_id"]]
+    return {"titolo": o["titolo"][:80], "intro": intro, "tema": o.get("tema", "")[:60],
+            "sospettati": [{"nome": s["nome"], "ruolo": s["ruolo"][:80]} for s in o["sospettati"]],
+            "colpevole": nomi[o["colpevole_id"]], "movente": o["movente"][:300],
+            "moventiFalsi": [s.get("movente_apparente", "")[:300] for s in innocenti][:2],
+            "capitoli": [{"testo": metti_buco(capitoli[k], pw[k]) if pw[k] else capitoli[k], "parola": pw[k] or None, "aiuto": aiuti[k],
+                          "indizi": [{"testo": ti[i][:300], "vero": i in vero} for i in cap["indizi"]]} for k, cap in enumerate(o["capitoli"])],
+            "finale": o.get("grande_indizio", "")[:500],
+            "verifica": {"risposta": rec["investigatore_A"].get("colpevole", ""), "giusta": bool(rec["investigatore_A"].get("giusto"))}}
+
+
+def invia(caso):
+    """Manda un caso promosso nella coda «da approvare» del gioco (solo con INVIA=1)."""
+    import urllib.parse
+    url = "https://affinity.sascau1607.workers.dev/api/casi?k=" + urllib.parse.quote(os.environ["AFFINITY_TOKEN"])
+    req = urllib.request.Request(url, data=json.dumps([caso]).encode(), method="POST",
+                                 headers={"content-type": "application/json", "User-Agent": "AllusivePod/1.0"})
+    return json.load(urllib.request.urlopen(req, timeout=30))
 
 
 def main():
