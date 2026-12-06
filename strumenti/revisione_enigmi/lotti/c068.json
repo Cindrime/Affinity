@@ -1,0 +1,634 @@
+[
+ {
+  "id": "enc-G023",
+  "parola": "cina",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "La muraglia al terzo indizio dava la risposta troppo presto e il quinto era una definizione: indizi riordinati, con i luoghi (Grande Muraglia, Pechino) solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Paese conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cina"
+    ],
+    "indizi": [
+     "È un paese.",
+     "È tra i più popolosi del pianeta.",
+     "Lì sono nate la carta, la bussola e la polvere da sparo.",
+     "Ha una muraglia lunghissima e confina con tanti paesi asiatici.",
+     "La sua capitale è Pechino."
+    ],
+    "spiegazioni": [
+     "La Cina è un enorme stato dell'Asia orientale.",
+     "In Cina vive più di un miliardo di persone.",
+     "Molte invenzioni antiche, come la carta e la stampa, vengono dalla Cina.",
+     "La Grande Muraglia attraversa il nord della Cina per migliaia di chilometri.",
+     "Pechino è la capitale della Cina."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "china"
+    ],
+    "indizi": [
+     "It is a country.",
+     "It is among the most populous on the planet.",
+     "Paper, the compass and gunpowder were born there.",
+     "It has a very long wall and borders many Asian countries.",
+     "Its capital is Beijing."
+    ],
+    "spiegazioni": [
+     "China is a huge country in East Asia.",
+     "More than a billion people live in China.",
+     "Many ancient inventions, like paper and printing, come from China.",
+     "The Great Wall crosses northern China for thousands of kilometres.",
+     "Beijing is the capital of China."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "china"
+    ],
+    "indizi": [
+     "Es un país.",
+     "Es de los más poblados del planeta.",
+     "Allí nacieron el papel, la brújula y la pólvora.",
+     "Tiene una muralla larguísima y limita con muchos países asiáticos.",
+     "Su capital es Pekín."
+    ],
+    "spiegazioni": [
+     "China es un enorme país de Asia oriental.",
+     "En China viven más de mil millones de personas.",
+     "Muchos inventos antiguos, como el papel y la imprenta, vienen de China.",
+     "La Gran Muralla recorre el norte de China durante miles de kilómetros.",
+     "Pekín es la capital de China."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "china"
+    ],
+    "indizi": [
+     "É um país.",
+     "É um dos mais populosos do planeta.",
+     "Ali nasceram o papel, a bússola e a pólvora.",
+     "Tem uma muralha longuíssima e faz fronteira com muitos países asiáticos.",
+     "Sua capital é Pequim."
+    ],
+    "spiegazioni": [
+     "A China é um enorme país do leste da Ásia.",
+     "Na China vivem mais de um bilhão de pessoas.",
+     "Muitas invenções antigas, como o papel e a impressão, vêm da China.",
+     "A Grande Muralha atravessa o norte da China por milhares de quilômetros.",
+     "Pequim é a capital da China."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "chine"
+    ],
+    "indizi": [
+     "C'est un pays.",
+     "C'est l'un des plus peuplés de la planète.",
+     "Le papier, la boussole et la poudre y sont nés.",
+     "Cela possède une très longue muraille et touche beaucoup de pays d'Asie.",
+     "Sa capitale est Pékin."
+    ],
+    "spiegazioni": [
+     "La Chine est un immense pays d'Asie de l'Est.",
+     "Plus d'un milliard de personnes vivent en Chine.",
+     "Beaucoup d'inventions anciennes, comme le papier et l'imprimerie, viennent de Chine.",
+     "La Grande Muraille traverse le nord de la Chine sur des milliers de kilomètres.",
+     "Pékin est la capitale de la Chine."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "china"
+    ],
+    "indizi": [
+     "Es ist ein Land.",
+     "Es gehört zu den bevölkerungsreichsten der Erde.",
+     "Papier, Kompass und Schießpulver entstanden dort.",
+     "Es hat eine sehr lange Mauer und grenzt an viele asiatische Länder.",
+     "Seine Hauptstadt ist Peking."
+    ],
+    "spiegazioni": [
+     "China ist ein riesiges Land in Ostasien.",
+     "In China leben mehr als eine Milliarde Menschen.",
+     "Viele alte Erfindungen wie Papier und Buchdruck stammen aus China.",
+     "Die Große Mauer zieht sich Tausende Kilometer durch Nordchina.",
+     "Peking ist die Hauptstadt Chinas."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G024",
+  "parola": "russia",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il primo indizio (il paese più esteso del mondo) dava subito la risposta e la Siberia compariva al terzo: indizi riordinati, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Paese conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "russia"
+    ],
+    "indizi": [
+     "È un paese.",
+     "Ha inverni lunghissimi e gelidi.",
+     "Il suo territorio copre tanti fusi orari diversi.",
+     "È il paese più esteso del mondo e comprende la Siberia.",
+     "La sua capitale è Mosca."
+    ],
+    "spiegazioni": [
+     "La Russia è uno stato a cavallo tra Europa e Asia.",
+     "In molte zone della Russia l'inverno dura più di metà dell'anno.",
+     "Quando a Mosca è sera, all'altro capo della Russia è già mattina.",
+     "La Russia è il paese più grande del mondo e la Siberia ne occupa gran parte.",
+     "Mosca è la capitale della Russia."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "russia"
+    ],
+    "indizi": [
+     "It is a country.",
+     "It has very long, freezing winters.",
+     "Its land covers many different time zones.",
+     "It is the largest country in the world and includes Siberia.",
+     "Its capital is Moscow."
+    ],
+    "spiegazioni": [
+     "Russia is a country spanning Europe and Asia.",
+     "In many parts of Russia winter lasts more than half the year.",
+     "When it is evening in Moscow, the far end of Russia is already in the morning.",
+     "Russia is the largest country in the world and Siberia covers much of it.",
+     "Moscow is the capital of Russia."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "rusia"
+    ],
+    "indizi": [
+     "Es un país.",
+     "Tiene inviernos larguísimos y helados.",
+     "Su territorio abarca muchos husos horarios distintos.",
+     "Es el país más extenso del mundo e incluye Siberia.",
+     "Su capital es Moscú."
+    ],
+    "spiegazioni": [
+     "Rusia es un país entre Europa y Asia.",
+     "En muchas zonas de Rusia el invierno dura más de medio año.",
+     "Cuando en Moscú es de noche, en el otro extremo de Rusia ya es de mañana.",
+     "Rusia es el país más grande del mundo y Siberia ocupa gran parte.",
+     "Moscú es la capital de Rusia."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "rússia",
+     "russia"
+    ],
+    "indizi": [
+     "É um país.",
+     "Tem invernos longuíssimos e gelados.",
+     "Seu território abrange muitos fusos horários diferentes.",
+     "É o maior país do mundo e inclui a Sibéria.",
+     "Sua capital é Moscou."
+    ],
+    "spiegazioni": [
+     "A Rússia é um país entre a Europa e a Ásia.",
+     "Em muitas regiões da Rússia o inverno dura mais da metade do ano.",
+     "Quando é noite em Moscou, do outro lado da Rússia já é manhã.",
+     "A Rússia é o maior país do mundo e a Sibéria ocupa grande parte dela.",
+     "Moscou é a capital da Rússia."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "russie"
+    ],
+    "indizi": [
+     "C'est un pays.",
+     "Les hivers y sont très longs et glacials.",
+     "Son territoire couvre de nombreux fuseaux horaires.",
+     "C'est le plus grand pays du monde, avec la Sibérie.",
+     "Sa capitale est Moscou."
+    ],
+    "spiegazioni": [
+     "La Russie est un pays à cheval entre l'Europe et l'Asie.",
+     "Dans beaucoup de régions de Russie l'hiver dure plus de la moitié de l'année.",
+     "Quand c'est le soir à Moscou, c'est déjà le matin à l'autre bout de la Russie.",
+     "La Russie est le plus grand pays du monde et la Sibérie en occupe une grande partie.",
+     "Moscou est la capitale de la Russie."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "russland"
+    ],
+    "indizi": [
+     "Es ist ein Land.",
+     "Es hat sehr lange, eisige Winter.",
+     "Sein Gebiet umfasst viele verschiedene Zeitzonen.",
+     "Es ist das größte Land der Welt und umfasst Sibirien.",
+     "Seine Hauptstadt ist Moskau."
+    ],
+    "spiegazioni": [
+     "Russland ist ein Land zwischen Europa und Asien.",
+     "In vielen Teilen Russlands dauert der Winter mehr als ein halbes Jahr.",
+     "Wenn es in Moskau Abend ist, ist am anderen Ende Russlands schon Morgen.",
+     "Russland ist das größte Land der Welt, Sibirien nimmt einen Großteil ein.",
+     "Moskau ist die Hauptstadt Russlands."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G025",
+  "parola": "australia",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Circondata» tradiva il genere femminile, il canguro al secondo indizio era troppo presto e gli oceani comparivano al quarto: indizi riordinati e resi neutri, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Paese conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "australia"
+    ],
+    "indizi": [
+     "È un paese.",
+     "Gran parte del territorio è deserto.",
+     "È un paese e un continente allo stesso tempo.",
+     "Ci vivono canguri e koala, tra l'oceano Indiano e il Pacifico.",
+     "La sua capitale è Canberra, ma la città più famosa è Sydney."
+    ],
+    "spiegazioni": [
+     "L'Australia è uno stato dell'Oceania.",
+     "L'interno dell'Australia, chiamato outback, è quasi tutto deserto.",
+     "L'Australia è così grande da essere considerata un continente.",
+     "Canguri, koala e ornitorinchi vivono solo in Australia.",
+     "Canberra è la capitale dell'Australia, Sydney la città più grande."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "australia"
+    ],
+    "indizi": [
+     "It is a country.",
+     "Much of the land is desert.",
+     "It is a country and a continent at the same time.",
+     "Kangaroos and koalas live there, between the Indian Ocean and the Pacific.",
+     "Its capital is Canberra, but its most famous city is Sydney."
+    ],
+    "spiegazioni": [
+     "Australia is a country in Oceania.",
+     "The interior of Australia, called the outback, is almost all desert.",
+     "Australia is so big it is considered a continent.",
+     "Kangaroos, koalas and platypuses live only in Australia.",
+     "Canberra is the capital of Australia, Sydney is the biggest city."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "australia"
+    ],
+    "indizi": [
+     "Es un país.",
+     "Gran parte del territorio es desierto.",
+     "Es un país y un continente a la vez.",
+     "Allí viven canguros y koalas, entre el océano Índico y el Pacífico.",
+     "Su capital es Canberra, pero su ciudad más famosa es Sídney."
+    ],
+    "spiegazioni": [
+     "Australia es un país de Oceanía.",
+     "El interior de Australia, el outback, es casi todo desierto.",
+     "Australia es tan grande que se considera un continente.",
+     "Canguros, koalas y ornitorrincos viven solo en Australia.",
+     "Canberra es la capital de Australia y Sídney la ciudad más grande."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "austrália",
+     "australia"
+    ],
+    "indizi": [
+     "É um país.",
+     "Grande parte do território é deserto.",
+     "É um país e um continente ao mesmo tempo.",
+     "Ali vivem cangurus e coalas, entre o oceano Índico e o Pacífico.",
+     "Sua capital é Camberra, mas a cidade mais famosa é Sydney."
+    ],
+    "spiegazioni": [
+     "A Austrália é um país da Oceania.",
+     "O interior da Austrália, o outback, é quase todo deserto.",
+     "A Austrália é tão grande que é considerada um continente.",
+     "Cangurus, coalas e ornitorrincos vivem só na Austrália.",
+     "Camberra é a capital da Austrália e Sydney a maior cidade."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "australie"
+    ],
+    "indizi": [
+     "C'est un pays.",
+     "Une grande partie du territoire est désertique.",
+     "C'est à la fois un pays et un continent.",
+     "Kangourous et koalas y vivent, entre l'océan Indien et le Pacifique.",
+     "Sa capitale est Canberra, mais sa ville la plus connue est Sydney."
+    ],
+    "spiegazioni": [
+     "L'Australie est un pays d'Océanie.",
+     "L'intérieur de l'Australie, l'outback, est presque entièrement désertique.",
+     "L'Australie est si grande qu'on la considère comme un continent.",
+     "Kangourous, koalas et ornithorynques ne vivent qu'en Australie.",
+     "Canberra est la capitale de l'Australie, Sydney la plus grande ville."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "australien"
+    ],
+    "indizi": [
+     "Es ist ein Land.",
+     "Ein großer Teil ist Wüste.",
+     "Es ist Land und Kontinent zugleich.",
+     "Dort leben Kängurus und Koalas, zwischen Indischem Ozean und Pazifik.",
+     "Seine Hauptstadt ist Canberra, die bekannteste Stadt aber Sydney."
+    ],
+    "spiegazioni": [
+     "Australien ist ein Land in Ozeanien.",
+     "Das Landesinnere Australiens, das Outback, ist fast ganz Wüste.",
+     "Australien ist so groß, dass es als Kontinent gilt.",
+     "Kängurus, Koalas und Schnabeltiere leben nur in Australien.",
+     "Canberra ist die Hauptstadt Australiens, Sydney die größte Stadt."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G026",
+  "parola": "canada",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il secondo indizio conteneva un numero («due lingue ufficiali») e il quinto era una definizione: indizi senza numeri, con i luoghi (Stati Uniti, Ottawa) solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Paese conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "canada"
+    ],
+    "indizi": [
+     "È un paese.",
+     "È uno dei più estesi del pianeta.",
+     "Ci si parla inglese e francese.",
+     "Sulla sua bandiera c'è una foglia d'acero rossa.",
+     "Confina a sud con gli Stati Uniti e la capitale è Ottawa."
+    ],
+    "spiegazioni": [
+     "Il Canada è uno stato dell'America del Nord.",
+     "Il Canada è il secondo paese più grande del mondo.",
+     "In Canada inglese e francese sono entrambe lingue ufficiali.",
+     "La foglia d'acero rossa è il simbolo del Canada.",
+     "Il Canada confina con gli Stati Uniti e la sua capitale è Ottawa."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "canada"
+    ],
+    "indizi": [
+     "It is a country.",
+     "It is one of the largest on the planet.",
+     "People speak English and French there.",
+     "A red maple leaf is on its flag.",
+     "It borders the United States to the south and its capital is Ottawa."
+    ],
+    "spiegazioni": [
+     "Canada is a country in North America.",
+     "Canada is the second largest country in the world.",
+     "In Canada English and French are both official languages.",
+     "The red maple leaf is the symbol of Canada.",
+     "Canada borders the United States and its capital is Ottawa."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "canadá",
+     "canada"
+    ],
+    "indizi": [
+     "Es un país.",
+     "Es uno de los más extensos del planeta.",
+     "Allí se habla inglés y francés.",
+     "En su bandera hay una hoja de arce roja.",
+     "Limita al sur con Estados Unidos y su capital es Ottawa."
+    ],
+    "spiegazioni": [
+     "Canadá es un país de América del Norte.",
+     "Canadá es el segundo país más grande del mundo.",
+     "En Canadá el inglés y el francés son lenguas oficiales.",
+     "La hoja de arce roja es el símbolo de Canadá.",
+     "Canadá limita con Estados Unidos y su capital es Ottawa."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "canadá",
+     "canada"
+    ],
+    "indizi": [
+     "É um país.",
+     "É um dos mais extensos do planeta.",
+     "Ali se fala inglês e francês.",
+     "Na sua bandeira há uma folha de bordo vermelha.",
+     "Faz fronteira ao sul com os Estados Unidos e a capital é Ottawa."
+    ],
+    "spiegazioni": [
+     "O Canadá é um país da América do Norte.",
+     "O Canadá é o segundo maior país do mundo.",
+     "No Canadá o inglês e o francês são línguas oficiais.",
+     "A folha de bordo vermelha é o símbolo do Canadá.",
+     "O Canadá faz fronteira com os Estados Unidos e sua capital é Ottawa."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "canada"
+    ],
+    "indizi": [
+     "C'est un pays.",
+     "C'est l'un des plus vastes de la planète.",
+     "On y parle anglais et français.",
+     "Une feuille d'érable rouge figure sur son drapeau.",
+     "Cela touche les États-Unis au sud et sa capitale est Ottawa."
+    ],
+    "spiegazioni": [
+     "Le Canada est un pays d'Amérique du Nord.",
+     "Le Canada est le deuxième plus grand pays du monde.",
+     "Au Canada l'anglais et le français sont langues officielles.",
+     "La feuille d'érable rouge est le symbole du Canada.",
+     "Le Canada borde les États-Unis et sa capitale est Ottawa."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "kanada"
+    ],
+    "indizi": [
+     "Es ist ein Land.",
+     "Es ist eines der größten der Erde.",
+     "Man spricht dort Englisch und Französisch.",
+     "Auf seiner Flagge ist ein rotes Ahornblatt.",
+     "Es grenzt im Süden an die USA, seine Hauptstadt ist Ottawa."
+    ],
+    "spiegazioni": [
+     "Kanada ist ein Land in Nordamerika.",
+     "Kanada ist das zweitgrößte Land der Welt.",
+     "In Kanada sind Englisch und Französisch Amtssprachen.",
+     "Das rote Ahornblatt ist das Symbol Kanadas.",
+     "Kanada grenzt an die USA, seine Hauptstadt ist Ottawa."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G027",
+  "parola": "messico",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il quinto indizio era in prima persona («Sono»), «famoso» tradiva il genere maschile e Maya e Aztechi al primo indizio erano troppo rivelatori; la capitale non è citata perché contiene la parola: indizi riordinati, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Paese conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "messico"
+    ],
+    "indizi": [
+     "È un paese.",
+     "La sua cucina è piccante e famosa nel mondo.",
+     "Ci sono piramidi di antiche civiltà, come Maya e Aztechi.",
+     "Ci si mangiano tacos e si ascoltano i mariachi.",
+     "Confina a nord con gli Stati Uniti e a sud con il Guatemala."
+    ],
+    "spiegazioni": [
+     "Il Messico è uno stato dell'America del Nord.",
+     "La cucina del Messico usa tanto peperoncino, mais e fagioli.",
+     "In Messico Maya e Aztechi costruirono città e piramidi.",
+     "Tacos, tortillas e musica mariachi sono simboli del Messico.",
+     "Il Messico sta tra gli Stati Uniti e l'America Centrale."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "mexico"
+    ],
+    "indizi": [
+     "It is a country.",
+     "Its food is spicy and famous worldwide.",
+     "It has pyramids of ancient civilisations, like the Maya and Aztecs.",
+     "People eat tacos there and listen to mariachi bands.",
+     "It borders the United States to the north and Guatemala to the south."
+    ],
+    "spiegazioni": [
+     "Mexico is a country in North America.",
+     "Mexican cooking uses lots of chilli, maize and beans.",
+     "In Mexico the Maya and Aztecs built cities and pyramids.",
+     "Tacos, tortillas and mariachi music are symbols of Mexico.",
+     "Mexico lies between the United States and Central America."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "méxico",
+     "mexico",
+     "méjico"
+    ],
+    "indizi": [
+     "Es un país.",
+     "Su cocina es picante y famosa en el mundo.",
+     "Tiene pirámides de antiguas civilizaciones, como mayas y aztecas.",
+     "Allí se comen tacos y se escucha a los mariachis.",
+     "Limita al norte con Estados Unidos y al sur con Guatemala."
+    ],
+    "spiegazioni": [
+     "México es un país de América del Norte.",
+     "La cocina de México usa mucho chile, maíz y frijoles.",
+     "En México mayas y aztecas construyeron ciudades y pirámides.",
+     "Tacos, tortillas y mariachis son símbolos de México.",
+     "México está entre Estados Unidos y Centroamérica."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "méxico",
+     "mexico"
+    ],
+    "indizi": [
+     "É um país.",
+     "Sua culinária é apimentada e famosa no mundo.",
+     "Tem pirâmides de civilizações antigas, como maias e astecas.",
+     "Ali se comem tacos e se ouve mariachi.",
+     "Faz fronteira ao norte com os Estados Unidos e ao sul com a Guatemala."
+    ],
+    "spiegazioni": [
+     "O México é um país da América do Norte.",
+     "A culinária do México usa muita pimenta, milho e feijão.",
+     "No México maias e astecas construíram cidades e pirâmides.",
+     "Tacos, tortilhas e mariachis são símbolos do México.",
+     "O México fica entre os Estados Unidos e a América Central."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "mexique"
+    ],
+    "indizi": [
+     "C'est un pays.",
+     "Sa cuisine est épicée et célèbre dans le monde.",
+     "On y trouve des pyramides de civilisations anciennes, comme les Mayas et les Aztèques.",
+     "On y mange des tacos et on écoute des mariachis.",
+     "Cela touche les États-Unis au nord et le Guatemala au sud."
+    ],
+    "spiegazioni": [
+     "Le Mexique est un pays d'Amérique du Nord.",
+     "La cuisine du Mexique utilise beaucoup de piment, de maïs et de haricots.",
+     "Au Mexique Mayas et Aztèques ont bâti villes et pyramides.",
+     "Tacos, tortillas et mariachis sont des symboles du Mexique.",
+     "Le Mexique se trouve entre les États-Unis et l'Amérique centrale."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "mexiko"
+    ],
+    "indizi": [
+     "Es ist ein Land.",
+     "Seine Küche ist scharf und weltberühmt.",
+     "Es hat Pyramiden alter Kulturen wie der Maya und Azteken.",
+     "Man isst dort Tacos und hört Mariachi-Musik.",
+     "Es grenzt im Norden an die USA und im Süden an Guatemala."
+    ],
+    "spiegazioni": [
+     "Mexiko ist ein Land in Nordamerika.",
+     "Die Küche Mexikos nutzt viel Chili, Mais und Bohnen.",
+     "In Mexiko bauten Maya und Azteken Städte und Pyramiden.",
+     "Tacos, Tortillas und Mariachi-Musik sind Symbole Mexikos.",
+     "Mexiko liegt zwischen den USA und Mittelamerika."
+    ]
+   }
+  }
+ }
+]
