@@ -2,14 +2,17 @@ import 'progetto_avventura.dart';
 import '../widget/scena_destinazione.dart';
 import 'revisione_cieca.dart';
 import 'rivali.dart';
+import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
+
+part 'admin_revisione.dart';
 
 /// Pannello admin (solo account con il ruolo admin):
 /// revisione degli enigmi creati da Surrexi e regali ai giocatori.
@@ -487,6 +490,15 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
   bool _pausa = false;
   bool _pausaOccupato = false;
 
+  /// Ordine della coda: 'qualita' (prima i verdi più sicuri) o 'recenti'.
+  String _ordine = 'qualita';
+
+  /// Decisioni già fatte sullo schermo ma non ancora mandate: «Annulla» le ferma (vedi _programma).
+  final List<_Sospeso> _sospesi = [];
+
+  /// Vero mentre è aperta «Una alla volta»: lì «Annulla» è un tasto sempre visibile, non l'avviso in basso.
+  bool _silenzioso = false;
+
   @override
   bool get wantKeepAlive => true;
 
@@ -499,6 +511,53 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
     }
     _aggiorna();
   }
+
+  @override
+  void dispose() {
+    // uscendo dalla schermata le decisioni in attesa partono subito
+    for (final s in [..._sospesi]) {
+      s.timer.cancel();
+      s.invia();
+    }
+    _sospesi.clear();
+    super.dispose();
+  }
+
+  /// Mostra subito la decisione e la manda al server dopo qualche secondo: fino ad allora c'è «Annulla».
+  void _programma(Map<String, dynamic> e, String testo, Future<String?> Function() invia, {bool avviso = true, String? prima}) {
+    final s = _Sospeso(e, invia, prima);
+    s.timer = Timer(const Duration(seconds: 7), () async {
+      if (!_sospesi.remove(s)) return;
+      final err = await s.invia();
+      if (err != null && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err), backgroundColor: const Color(0xFF5A1F2A)));
+        _aggiorna();
+      }
+    });
+    _sospesi.add(s);
+    if (!avviso || _silenzioso || !mounted) return;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(testo),
+      duration: const Duration(seconds: 6),
+      backgroundColor: const Color(0xFF241C3A),
+      action: SnackBarAction(label: 'Annulla', textColor: kOroChiaro, onPressed: () {
+        if (_annullaUltimo(s)) _aggiorna();
+      }),
+    ));
+  }
+
+  /// Ferma una decisione non ancora mandata (l'ultima se non si dice quale). False se è già partita.
+  bool _annullaUltimo([_Sospeso? quale]) {
+    final s = quale ?? (_sospesi.isEmpty ? null : _sospesi.last);
+    if (s == null || !_sospesi.remove(s)) return false;
+    s.timer.cancel();
+    if (s.prima != null) s.e['stato'] = s.prima;
+    return true;
+  }
+
+  Future<String?> _invio(String rotta, Map<String, dynamic> dati) async =>
+      widget.prova != null ? null : (await widget.gioco.account.gestione(rotta, dati)).$2;
 
   Future<void> _caricaPausa() async {
     final (j, _) = await widget.gioco.account.gestione('pausa-enigmi-stato');
@@ -533,14 +592,16 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
       setState(() => _carica = false);
       return;
     }
-    final (j, e) = await widget.gioco.account.gestione('enigmi?filtro=${_filtro == 'giocatori' ? 'tutti' : _filtro}');
+    final (j, e) = await widget.gioco.account.gestione('enigmi?filtro=${_filtro == 'giocatori' ? 'tutti' : _filtro}&ordine=$_ordine');
     if (!mounted) return;
+    final inAttesa = {for (final s in _sospesi) s.e['id'].toString()};
     setState(() {
       _carica = false;
       _errore = e;
       if (j != null) {
         _enigmi = [for (final x in j['enigmi'] as List? ?? const [])
-          if (_filtro != 'giocatori' || ((x as Map)['origine'] == 'giocatore' && x['stato'] == 'nuovo')) Map<String, dynamic>.from(x as Map)];
+          if ((_filtro != 'giocatori' || ((x as Map)['origine'] == 'giocatore' && x['stato'] == 'nuovo')) && !inAttesa.contains((x as Map)['id'].toString()))
+            Map<String, dynamic>.from(x)];
         _conta = Map<String, dynamic>.from(j['conta'] as Map? ?? const {});
       }
     });
@@ -596,11 +657,12 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
     setState(() => _nomiEsp = {for (final x in j['pacchetti'] as List? ?? const []) (x as Map)['id'].toString(): x['titolo'].toString()});
   }
 
-  Future<void> _decidi(Map<String, dynamic> e, String stato, {bool espansioni = false, bool tornei = false, bool gratis = false}) async {
+  /// Approva (o rimette) un enigma. Torna false se si annulla la scelta dell'espansione.
+  Future<bool> _decidi(Map<String, dynamic> e, String stato, {bool espansioni = false, bool tornei = false, bool gratis = false}) async {
     String? espansione;
     if (espansioni) {
       espansione = await _scegliEspansione(e);
-      if (espansione == null) return;
+      if (espansione == null) return false;
     }
     final prima = _stato(e);
     setState(() {
@@ -609,34 +671,33 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
       _conta[prima] = ((_conta[prima] as num?) ?? 1) - 1;
       _conta[stato] = ((_conta[stato] as num?) ?? 0) + 1;
     });
-    if (widget.prova != null) return;
-    final (_, err) = await widget.gioco.account.gestione('enigma', {
-      'id': e['id'], 'stato': stato, if (espansioni) 'destinazione': 'espansioni', if (espansione != null) 'espansione': espansione, if (tornei) 'destinazione': 'tornei',
-      if (gratis) 'gratis': true,
+    final testo = tornei
+        ? 'Riservato ai tornei: non andrà mai sui telefoni.'
+        : espansioni
+            ? 'Messo nell\'espansione: non andrà gratis nel gioco.'
+            : gratis
+                ? 'Reso gratis: entra nel gioco normale.'
+                : stato == 'ok' && e['perEspansione'] != null
+                    ? 'Approvato in «${_nomiEsp[e['perEspansione']] ?? e['perEspansione']}».'
+                    : stato == 'ok' ? '«${e['parola']}» approvato.' : 'Fatto.';
+    _programma(e, testo, prima: prima, () async {
+      final err = await _invio('enigma', {
+        'id': e['id'], 'stato': stato, if (espansioni) 'destinazione': 'espansioni', if (espansione != null) 'espansione': espansione, if (tornei) 'destinazione': 'tornei',
+        if (gratis) 'gratis': true,
+      });
+      if (err == null && mounted && widget.prova == null && e['perEspansione'] != null) _caricaNomiEsp();
+      return err;
     });
-    if (err == null && mounted && stato == 'ok' && !espansioni && !tornei && e['perEspansione'] != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(gratis ? 'Reso gratis: entra nel gioco normale.' : 'Approvato in «${_nomiEsp[e['perEspansione']] ?? e['perEspansione']}».')));
-      _caricaNomiEsp();
-    }
-    if (err == null && (espansioni || tornei) && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(tornei ? 'Riservato ai tornei: non andrà mai sui telefoni.' : 'Messo nell\'espansione: non andrà gratis nel gioco.')));
-    }
-    if (err != null && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err), backgroundColor: const Color(0xFF5A1F2A)));
-      _aggiorna();
-    }
+    return true;
   }
 
-
   /// Rifai: tutto l'enigma torna a Surrexi; quando l'ha riscritto ricompare in «Tornati da Surrexi».
-  Future<void> _rifai(Map<String, dynamic> e, [String? segnalazione]) async {
+  Future<bool> _rifai(Map<String, dynamic> e, [String? segnalazione]) async {
     final motivo = segnalazione ?? await _chiediPerche(context,
         titolo: 'Rifare «${e['parola']}»?',
         spiega: 'Surrexi riscrive tutti gli indizi. Quando ha finito lo ritrovi in «Tornati da Surrexi».',
         pulsante: 'Manda a Surrexi');
-    if (motivo == null || !mounted) return;
+    if (motivo == null || !mounted) return false;
     final prima = _stato(e);
     setState(() {
       e['stato'] = 'revisione';
@@ -644,26 +705,25 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
       _conta[prima] = ((_conta[prima] as num?) ?? 1) - 1;
       _conta['revisione'] = ((_conta['revisione'] as num?) ?? 0) + 1;
     });
-    if (widget.prova != null) return;
-    final (_, err) = await widget.gioco.account.gestione('rifai', {'id': e['id'], 'motivo': motivo});
-    _esito(err, 'Mandato a Surrexi da rifare: lo ritrovi in «Tornati da Surrexi».');
+    _programma(e, 'Mandato a Surrexi da rifare: lo ritrovi in «Tornati da Surrexi».', prima: prima, () => _invio('rifai', {'id': e['id'], 'motivo': motivo}));
+    return true;
   }
 
   /// Elimina: via per sempre dalla bacheca; Surrexi riceve il perché e impara a non ripetere quella struttura.
-  Future<void> _elimina(Map<String, dynamic> e) async {
+  Future<bool> _elimina(Map<String, dynamic> e) async {
     final motivo = await _chiediPerche(context,
         titolo: 'Eliminare «${e['parola']}» per sempre?',
-        spiega: 'Sparisce dalla bacheca e dal gioco. Surrexi riceve l\'enigma con le sue revisioni e impara che quella struttura non va.',
+        spiega: 'Sparisce dalla bacheca e dal gioco. Surrexi riceve l\'enigma con le sue revisioni e impara che quella struttura non va. '
+            'Hai qualche secondo per annullare.',
         pulsante: 'Elimina');
-    if (motivo == null || !mounted) return;
+    if (motivo == null || !mounted) return false;
     final prima = _stato(e);
     setState(() {
       _enigmi.remove(e);
       _conta[prima] = ((_conta[prima] as num?) ?? 1) - 1;
     });
-    if (widget.prova != null) return;
-    final (_, err) = await widget.gioco.account.gestione('elimina', {'id': e['id'], 'motivo': motivo});
-    _esito(err, 'Eliminato. Surrexi ne terrà conto.');
+    _programma(e, 'Eliminato. Surrexi ne terrà conto.', () => _invio('elimina', {'id': e['id'], 'motivo': motivo}));
+    return true;
   }
 
   Future<void> _inSerie(String azione) async {
@@ -687,27 +747,98 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
       _scelti.clear();
     });
     if (widget.prova != null) return;
-    var errori = 0;
     for (final e in lista) {
-      final (_, err) = switch (azione) {
-        'ok' => await widget.gioco.account.gestione('enigma', {'id': e['id'], 'stato': 'ok'}),
-        'elimina' => await widget.gioco.account.gestione('elimina', {'id': e['id'], 'motivo': motivo}),
-        _ => await widget.gioco.account.gestione('rifai', {'id': e['id'], 'motivo': motivo}),
-      };
-      if (err != null) errori++;
+      _programma(e, '', () => switch (azione) {
+            'ok' => _invio('enigma', {'id': e['id'], 'stato': 'ok'}),
+            'elimina' => _invio('elimina', {'id': e['id'], 'motivo': motivo}),
+            _ => _invio('rifai', {'id': e['id'], 'motivo': motivo}),
+          }, avviso: false);
     }
-    _esito(errori == 0 ? null : '$errori non riusciti: riprova.',
-        '${lista.length} enigmi ${azione == 'ok' ? 'approvati' : azione == 'elimina' ? 'eliminati' : 'mandati a Surrexi'}.');
-    _aggiorna();
+    final miei = [..._sospesi.sublist(_sospesi.length - lista.length)];
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text('${lista.length} enigmi ${azione == 'ok' ? 'approvati' : azione == 'elimina' ? 'eliminati' : 'mandati a Surrexi'}.'),
+      duration: const Duration(seconds: 6),
+      backgroundColor: const Color(0xFF241C3A),
+      action: SnackBarAction(label: 'Annulla', textColor: kOroChiaro, onPressed: () {
+        var fermati = 0;
+        for (final s in miei) {
+          if (_annullaUltimo(s)) fermati++;
+        }
+        if (fermati > 0) _aggiorna();
+      }),
+    ));
   }
 
-  void _esito(String? err, String ok) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(err ?? ok),
-      backgroundColor: err == null ? const Color(0xFF241C3A) : const Color(0xFF5A1F2A),
-    ));
-    if (err != null) _aggiorna();
+  /// Gli enigmi verdi della coda che si possono approvare in blocco.
+  List<Map<String, dynamic>> get _verdi => [for (final e in _enigmi) if (_verdeApprovabile(e)) e];
+
+  /// Approva tutti i verdi con un tasto: il server ricontrolla il semaforo prima di approvare.
+  Future<void> _approvaVerdi() async {
+    final verdi = _verdi;
+    if (verdi.isEmpty) return;
+    final si = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: const Color(0xFF201941),
+        title: Text('Approvare ${verdi.length} enigmi verdi?', style: serif(20)),
+        content: const Text('Hanno superato tutti i controlli automatici. Il server li ricontrolla e salta quelli che nel frattempo sono cambiati. '
+            'Hai qualche secondo per annullare.', style: TextStyle(color: kTesto, height: 1.35)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla', style: TextStyle(color: kSmorto))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Approva tutti', style: TextStyle(color: _kVerde))),
+        ],
+      ),
+    );
+    if (si != true || !mounted) return;
+    HapticFeedback.mediumImpact();
+    setState(() {
+      for (final e in verdi) {
+        _enigmi.remove(e);
+      }
+      _conta['nuovo'] = ((_conta['nuovo'] as num?) ?? verdi.length) - verdi.length;
+      _conta['ok'] = ((_conta['ok'] as num?) ?? 0) + verdi.length;
+    });
+    if (widget.prova != null) return;
+    final ids = [for (final e in verdi) e['id'].toString()];
+    _programma({'id': 'verdi-${ids.length}-${DateTime.now().millisecondsSinceEpoch}', 'ids': ids}, '${verdi.length} enigmi verdi approvati.', () async {
+      final (j, err) = await widget.gioco.account.gestione('enigmi-approva-verdi', {'ids': ids});
+      if (err != null) return err;
+      final saltati = (j?['saltati'] as List? ?? const []).length;
+      if (saltati > 0) return '$saltati non approvati: nel frattempo non erano più verdi. Li ritrovi nella coda.';
+      return null;
+    });
+  }
+
+  /// Apre la revisione una carta alla volta, con la coda così com'è ordinata adesso.
+  Future<void> _unaAllaVolta() async {
+    final coda = [for (final e in _enigmi) if (_stato(e) == 'nuovo') e];
+    if (coda.isEmpty) return;
+    _silenzioso = true;
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => _UnaAllaVolta(
+          enigmi: coda,
+          nomiEsp: _nomiEsp,
+          approva: (e) => _decidi(e, 'ok'),
+          rimanda: (e) => _rifai(e),
+          elimina: _elimina,
+          annulla: () => _annullaUltimo(),
+          correggi: _correggi,
+        )));
+    _silenzioso = false;
+    if (mounted) _aggiorna();
+  }
+
+  /// Tocco sulla bandierina di un indizio: versioni pronte (enigmi di Surrexi da approvare) oppure Surrexi.
+  Future<void> _correggi(Map<String, dynamic> e, int indice) async {
+    final pronte = widget.prova == null && _stato(e) == 'nuovo' && e['id'].toString().startsWith('aehtra-');
+    if (!pronte) return _segnala(e, indice);
+    final r = await _correggiIndizio(context, widget.gioco, e, indice);
+    if (!mounted || r == null) return;
+    if (r == 'surrexi') return _segnala(e, indice);
+    if (r is Map<String, dynamic>) {
+      setState(() => e.addAll(r));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Indizio sostituito.')));
+    }
   }
 
   /// Segnala un indizio sbagliato: l'enigma torna a Surrexi, che lo riscrive e impara dall'errore.
@@ -794,6 +925,33 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
               showCheckmark: false,
             ),
           ),
+          if (_filtro == 'nuovi' || _filtro == 'tornati' || _filtro == 'giocatori') ...[
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ActionChip(
+                onPressed: _enigmi.isEmpty ? null : _unaAllaVolta,
+                avatar: const Icon(Icons.swipe_rounded, size: 18, color: kOroChiaro),
+                label: const Text('Una alla volta'),
+                labelStyle: const TextStyle(color: kTesto, fontWeight: FontWeight.w600),
+                backgroundColor: const Color(0xFF1B1738),
+                side: const BorderSide(color: Color(0xFF8A7049)),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ActionChip(
+                onPressed: () {
+                  _ordine = _ordine == 'qualita' ? 'recenti' : 'qualita';
+                  _aggiorna();
+                },
+                avatar: Icon(_ordine == 'qualita' ? Icons.workspace_premium_rounded : Icons.schedule_rounded, size: 18, color: kCiano),
+                label: Text(_ordine == 'qualita' ? 'Prima i migliori' : 'Prima i più recenti'),
+                labelStyle: const TextStyle(color: kTesto, fontWeight: FontWeight.w600),
+                backgroundColor: const Color(0xFF1B1738),
+                side: const BorderSide(color: Color(0xFF3A6E86)),
+              ),
+            ),
+          ],
           for (final f in _filtri)
             Padding(
               padding: const EdgeInsets.only(right: 8),
@@ -814,6 +972,16 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
             ),
         ]),
       ),
+      if (!_serie && _filtro == 'nuovi' && _verdi.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 4, 14, 4),
+          child: _Bottone(
+              testo: _verdi.length == 1 ? 'Approva l\'enigma verde' : 'Approva i ${_verdi.length} verdi',
+              icona: Icons.done_all_rounded,
+              colore: _kVerde,
+              attivo: true,
+              onTap: _approvaVerdi),
+        ),
       if (_serie)
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 2, 14, 4),
@@ -880,6 +1048,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
                             final e = _enigmi[i];
                             if (_cieca && !_serie && !_letteAllaCieca.contains(e['id'].toString()) && (_filtro == 'nuovi' || _filtro == 'giocatori')) {
                               return Card(child: ListTile(title: Text('Enigma ${i+1}'), subtitle: Text('${(e['indizi'] as List? ?? []).length} indizi'),
+                                leading: _colore(e).isEmpty ? null : _Pallino(_colore(e), lato: 14),
                                 trailing: const Icon(Icons.chevron_right), onTap: () async {
                                   final motivo = await Navigator.push<String>(context, MaterialPageRoute(builder: (_) => RevisioneCieca(enigma: e, gioco: widget.gioco)));
                                   if (!mounted) return;
@@ -896,7 +1065,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
                               onTornei: e['proposta'] == true ? null : () => _decidi(e, 'ok', tornei: true),
                               onScarta: () => _rifai(e),
                               onElimina: () => _elimina(e),
-                              onSegnala: (k) => _segnala(e, k),
+                              onSegnala: (k) => _correggi(e, k),
                             );
                             if (_serie) {
                               final id = e['id'].toString(), si = _scelti.contains(id);
@@ -1383,6 +1552,7 @@ class _CartaEnigma extends StatelessWidget {
             ),
         ]),
         if (extra.isNotEmpty) Text(extra.join(' · '), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+        if (!catalogo && e['semaforo'] is Map) _SemaforoEnigma(e: e),
         if (onProva != null) TextButton.icon(onPressed: onProva, icon: const Icon(Icons.visibility_outlined), label: const Text('Prova alla cieca')),
         // idea 10: i numeri dell'enigma (partite, quanti lo trovano, indizi e tentativi medi)
         if (e['stat'] is Map && ((e['stat'] as Map)['g'] as num? ?? 0) > 0)
@@ -1441,6 +1611,7 @@ class _CartaEnigma extends StatelessWidget {
                 ),
             ]),
           ),
+        if (!catalogo && e['semaforo'] is Map) _LingueAffiancate(e: e),
         const SizedBox(height: 12),
         if (stato == 'revisione')
           const Text('Surrexi sta riscrivendo gli indizi segnalati: appena ha finito l\'enigma torna in «Da approvare».',
@@ -1494,7 +1665,7 @@ class _CartaEnigma extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-                '🚩 un indizio = Surrexi riscrive solo quello · Rifai = Surrexi rifà tutto l\'enigma e te lo riporta · '
+                '${catalogo ? '🚩 un indizio = Surrexi riscrive solo quello' : '🚩 un indizio = versioni pronte da scegliere, oppure Surrexi lo riscrive'} · Rifai = Surrexi rifà tutto l\'enigma e te lo riporta · '
                 'Elimina = via per sempre, e Surrexi impara a non ripetere quella struttura',
                 style: const TextStyle(color: kSmorto, fontSize: 11.5)),
           ),

@@ -516,7 +516,7 @@ async function alternativeIndizio(env, e, i, motivo) {
   if (!env.AI) return null;
   const sistema = "Scrivi indizi per Allusive, un gioco in cui si indovina una parola nascosta leggendo 5 indizi, dal più vago al più preciso. "
     + "Regole: italiano naturale; una sola frase che finisce con il punto; al massimo 18 parole; mai la parola nascosta, sue forme, parole della stessa radice o sue traduzioni; "
-    + "niente numeri (né cifre né in lettere); niente nomi di luoghi, persone o formule nei primi due indizi; "
+    + "niente numeri (né cifre né in lettere); nomi di luoghi, persone, formule o simboli chimici solo negli indizi 4 e 5; "
     + "il genere grammaticale non deve tradire la soluzione (usa frasi impersonali o soggetti generici); non ripetere ciò che dicono gli altri indizi. "
     + 'Rispondi SOLO con JSON: {"alternative": ["...", "...", "..."]}';
   const utente = JSON.stringify({ parola_nascosta: e.parola, indizi: e.indizi, da_riscrivere: "indizio " + (i + 1), testo_attuale: e.indizi[i],
