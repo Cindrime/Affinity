@@ -161,7 +161,28 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :SKAdNetworkItems array" $P
           /usr/libexec/PlistBuddy -c "Add :SKAdNetworkItems:0 dict" $P
           /usr/libexec/PlistBuddy -c "Add :SKAdNetworkItems:0:SKAdNetworkIdentifier string cstr6suwn9.skadnetwork" $P
-          sed -i '' "s/^# platform :ios.*/platform :ios, '13.0'/" ios/Podfile 2>/dev/null || true
+          # iOS 14: lo chiede home_widget (widget Daily sulla Home)
+          sed -i '' "s/^# platform :ios.*/platform :ios, '14.0'/" ios/Podfile 2>/dev/null || true
+      - name: Widget Daily per la Home dell'iPhone
+        # Per una build senza widget: mettere SENZA_WIDGET a '1' qui sotto.
+        env: { SENZA_WIDGET: '0' }
+        run: |
+          set -e
+          if [ "$SENZA_WIDGET" = "1" ]; then echo "Widget saltato"; exit 0; fi
+          # Controllo veloce del codice Swift: se non compila, l'app si costruisce lo stesso, senza widget.
+          if ! xcrun -sdk iphoneos swiftc -typecheck -parse-as-library -application-extension \
+              -target arm64-apple-ios14.0 ios_extra/AllusiveWidget/AllusiveWidget.swift; then
+            echo "::warning::Il widget Daily non compila: build senza widget"; exit 0
+          fi
+          cp ios/Runner.xcodeproj/project.pbxproj "$RUNNER_TEMP/project-senza-widget.pbxproj"
+          base=$(sed -n 's/^version: .*+//p' pubspec.yaml)
+          V=$(sed -n 's/^version: *\([^+]*\)+.*/\1/p' pubspec.yaml)
+          rm -rf ios/AllusiveWidget && cp -R ios_extra/AllusiveWidget ios/AllusiveWidget
+          sed -i '' "s/VERSIONE_APP/$V/; s/BUILD_APP/$((base + GITHUB_RUN_NUMBER))/" ios/AllusiveWidget/Info.plist
+          cp ios_extra/Runner.entitlements ios/Runner/Runner.entitlements
+          gem list -i xcodeproj >/dev/null 2>&1 || gem install xcodeproj --no-document
+          ruby ios_extra/aggiungi_widget.rb
+          echo "CON_WIDGET=1" >> "$GITHUB_ENV"
       - run: flutter pub get
       - name: Icona e schermata di avvio
         run: |
@@ -173,9 +194,38 @@ jobs:
           build=$((base + GITHUB_RUN_NUMBER))
           echo "AFFINITY_BUILD=$build" >> "$GITHUB_ENV"
           flutter build ios --release --config-only --no-codesign --build-number="$build"
-          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
-            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/xcode \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
+          compila() {
+            xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
+              -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/xcode \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
+          }
+          if ! compila; then
+            # il widget non deve mai bloccare il gioco: si riprova senza
+            test "${CON_WIDGET:-0}" = 1 || exit 1
+            echo "::warning::Build con widget Daily fallita: riprovo senza widget"
+            cp "$RUNNER_TEMP/project-senza-widget.pbxproj" ios/Runner.xcodeproj/project.pbxproj
+            echo "CON_WIDGET=0" >> "$GITHUB_ENV"; CON_WIDGET=0
+            compila
+          fi
+          if [ "${CON_WIDGET:-0}" = 1 ]; then
+            # Firma provvisoria (ad hoc) solo per scrivere nel pacchetto il «gruppo condiviso» tra app e
+            # widget: chi installa il file .ipa lo rifirma col suo account e così vede che serve.
+            A=build/xcode/Build/Products/Release-iphoneos/Runner.app
+            cp -R "$A" "$RUNNER_TEMP/Runner-non-firmata.app"
+            firma() {
+              for f in "$A"/Frameworks/*; do codesign -f -s - "$f" || return 1; done
+              codesign -f -s - --entitlements ios_extra/AllusiveWidget/AllusiveWidget.entitlements "$A/PlugIns/AllusiveWidget.appex" || return 1
+              codesign -f -s - --entitlements ios_extra/Runner.entitlements "$A" || return 1
+              codesign -d --entitlements - "$A/PlugIns/AllusiveWidget.appex" 2>&1 | grep -q group.com.affinityla.affinity || return 1
+              codesign -d --entitlements - "$A" 2>&1 | grep -q group.com.affinityla.affinity
+            }
+            if firma; then
+              echo "Gruppo condiviso scritto in app e widget"
+            else
+              echo "::warning::Firma provvisoria non riuscita: pacchetto non firmato come prima (il widget mostrerà solo «Daily di oggi»)"
+              rm -rf "$A" && cp -R "$RUNNER_TEMP/Runner-non-firmata.app" "$A"
+            fi
+          fi
       - name: Verifica il pacchetto Allusive
         run: |
           mkdir -p Payload
@@ -183,6 +233,11 @@ jobs:
           plist=Payload/Runner.app/Info.plist
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$plist")" = Allusive
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")" = "$AFFINITY_BUILD"
+          # il widget Daily deve stare dentro l'app, altrimenti non compare tra i widget dell'iPhone
+          if [ "${CON_WIDGET:-0}" = 1 ]; then
+            test -f Payload/Runner.app/PlugIns/AllusiveWidget.appex/AllusiveWidget
+            echo "Widget presente: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' Payload/Runner.app/PlugIns/AllusiveWidget.appex/Info.plist) $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' Payload/Runner.app/PlugIns/AllusiveWidget.appex/Info.plist)"
+          fi
           zip -qr Allusive.ipa Payload
       - uses: actions/upload-artifact@v4
         with:

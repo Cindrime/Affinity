@@ -19,6 +19,7 @@ const leggiFirmato = (jws) => {
   return JSON.parse(daB64u(parti[1]));
 };
 const chiavePlus = (uid) => "plus:" + uid;
+export const chiavePlusMonete = (uid) => "plusm:" + uid;
 
 export function configurato(env) {
   return !!(env && env.APPLE_IAP_KEY_ID && env.APPLE_IAP_ISSUER_ID && env.APPLE_IAP_PRIVATE_KEY && env.APPLE_BUNDLE_ID);
@@ -51,7 +52,11 @@ async function transazioneApple(env, id, ora, chiama) {
 
 export async function statoPlus(st, uid, ora) {
   const p = await st.get(chiavePlus(uid));
-  if (!p || p.scade <= ora || p.sandbox && !(await st.get("cfg:pagamenti"))?.sandbox) return null;
+  if (!p || p.scade <= ora || p.sandbox && !(await st.get("cfg:pagamenti"))?.sandbox) {
+    // Plus pagato con le monete (non passa da Apple)
+    const m = await st.get(chiavePlusMonete(uid));
+    return m && m.scade > ora ? { ...m, monete: true } : null;
+  }
   return p;
 }
 

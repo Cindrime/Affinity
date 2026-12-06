@@ -7,6 +7,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../widget/pannello_cervello.dart';
+import '../widget/pannello_servizi_surrexi.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:motore_gioco/motore_gioco.dart';
@@ -1081,7 +1082,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
                     ? _Messaggio(
                         icona: Icons.task_alt,
                         testo: switch (_filtro) {
-                          'nuovi' => 'Nessun enigma da approvare.\nAehtra ne crea altri quando accendi il pod.',
+                          'nuovi' => 'Nessun enigma da approvare.\nSurrexi ne crea altri quando accendi il pod.',
                           'revisione' => 'Nessun enigma in revisione.\nQui vedi quelli che hai rimandato a Surrexi.',
                           'tornati' => 'Nessun enigma tornato da Surrexi.\nQui arrivano quelli che hai fatto rifare, appena Surrexi li riscrive.',
                           'bocciati' => 'Nessun enigma bocciato dai giocatori.\nCon troppi 👎 un enigma torna da solo a Surrexi.',
@@ -3330,6 +3331,8 @@ class _RegaloAethraState extends State<_RegaloAethra> {
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
         PannelloCervello(gioco: widget.gioco),
+        const SizedBox(height: 16),
+        PannelloServiziSurrexi(gioco: widget.gioco),
         const SizedBox(height: 16),
         Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(_fuori ? 'Surrexi è FUORI SERVIZIO' : 'Surrexi è in servizio', style: serif(20, color: _fuori ? const Color(0xFFFF8A8A) : kOroChiaro)),

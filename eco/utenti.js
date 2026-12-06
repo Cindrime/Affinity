@@ -7,7 +7,7 @@ import {QUOTA_QUALIFICAZIONE, POSTI_QUALIFICAZIONE, orariQualificazioni, prenota
 import {regolaSerie, riservaSerie, nuovaSerie, chiudiManche} from "./serie_torneo.js";
 import {leggiRivali, pianoRivale, portafoglioRivale, esisteRivale} from "./rivali.js";
 import * as C from "./config.js";
-import { aggiornaPlus, statoPlus } from "./pagamenti.js";
+import { aggiornaPlus, statoPlus, chiavePlusMonete, configurato as pagamentiConfigurati, attivi as pagamentiAttivi } from "./pagamenti.js";
 import * as L from "./ledger.js";
 
 const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "content-type": "application/json" } });
@@ -1316,12 +1316,43 @@ function vistaAethra(x, oggi = 0) {
     puoParlare: !!x.plus || x.passAttivo && (x.tempoAttivo || x.a.crediti > 0),
     oggi, tettoGiorno, rimastiOggi: Math.max(0, tettoGiorno - oggi) };
 }
+// Come l'admin ha impostato Surrexi per i giocatori (chat e «Monete e Plus»: spenta | monete | soldi)
+export async function modiSurrexi(cx) {
+  const j = cx.rac ? await cx.rac("surrexi-giocatori-stato").catch(() => ({})) : {};
+  const s = (j && j.servizi) || {};
+  const m = (v) => C.MODI_SURREXI.includes(v) ? v : "spenta";
+  return { chat: m(s.chat), plus: m(s.plus), soldiPronti: pagamentiConfigurati(cx.env) && await pagamentiAttivi(cx.st) };
+}
+// offerta Surrexi → prodotto App Store (per comprarla con soldi veri)
+const PRODOTTI_SURREXI = Object.fromEntries(Object.entries(C.PRODOTTI_APPSTORE).filter(([, p]) => p.aethra).map(([id, p]) => [p.aethra, id]));
 export async function aethraStato(cx) {
   const { st, uid, ora } = cx;
   await aggiornaPlus(cx);
   const x = await statoAethra(st, uid, ora);
   const oggi = (await st.get(chiaveGiornoAethra(uid, ora))) || 0;
-  return J({ ...vistaAethra(x, oggi), offerte: C.AETHRA_OFFERTE, scritture: await scrittureAttive(st), saldo: L.vista(await L.leggi(st, uid)) });
+  return J({ ...vistaAethra(x, oggi), offerte: C.AETHRA_OFFERTE, prodottiApple: PRODOTTI_SURREXI, plusMonete: C.PLUS_MONETE, plusConMonete: !!(x.plus && x.plus.monete),
+    modi: await modiSurrexi(cx), scritture: await scrittureAttive(st), saldo: L.vista(await L.leggi(st, uid)) });
+}
+// Allusive Plus pagato con le monete: solo se l'admin ha messo «Monete e Plus» su «monete».
+// Si somma ai giorni già pagati; non tocca un abbonamento App Store.
+export async function plusAcquista(cx, b) {
+  const { st, uid, ora } = cx;
+  const modi = await modiSurrexi(cx);
+  if (modi.plus === "spenta") return J({ errore: C.VIAGGIO_SURREXI, viaggio: true }, 503);
+  if (modi.plus !== "monete") return J({ errore: "Allusive Plus ora si attiva dall'App Store, non con le monete." }, 409);
+  if (!(await scrittureAttive(st))) return no(SPENTE, 503, { attivo: false });
+  const chiave = String(b.chiave || "").replace(/[^\w.:-]/g, "").slice(0, 80);
+  if (chiave.length < 8) return no("Acquisto senza identificativo.");
+  const o = C.PLUS_MONETE;
+  return st.transaction(async (txn) => {
+    if (await txn.get("lk:plusm:" + uid + ":" + chiave)) return J({ ok: true, duplicato: true, saldo: L.vista(await txn.get("eco:" + uid)) });
+    const m = await L.muoviTxn(txn, uid, { chiave: "plusm:" + uid + ":" + chiave, tipo: "plus-monete", monete: -o.monete, rif: "plus", nota: o.nome }, ora);
+    if (!m.ok) return J({ errore: m.errore, saldo: m.saldo }, 402);
+    const k = chiavePlusMonete(uid), p = (await txn.get(k)) || { scade: 0 };
+    p.scade = Math.max(p.scade || 0, ora) + o.giorni * 86400000;
+    await txn.put(k, p);
+    return J({ ok: true, plusFino: iso(p.scade), saldo: L.vista(m.eco) });
+  });
 }
 function applicaOfferta(a, o, x, ora) {
   if (o.tipo === "pass") { a.pass = x.stagione; a.crediti += o.crediti || 0; }
@@ -1333,6 +1364,9 @@ export async function aethraAcquista(cx, b) {
   await aggiornaPlus(cx);
   const id = String(b.offerta || ""), o = C.AETHRA_OFFERTE[id];
   if (!o) return no("Offerta non valida.");
+  const modi = await modiSurrexi(cx);
+  if (modi.chat === "spenta") return J({ errore: C.VIAGGIO_SURREXI, viaggio: true }, 503);
+  if (modi.chat !== "monete") return J({ errore: "Ora i messaggi con Surrexi si comprano dall'App Store, non con le monete." }, 409);
   if (!(await scrittureAttive(st))) return no(SPENTE, 503, { attivo: false });
   const chiave = String(b.chiave || "").replace(/[^\w.:-]/g, "").slice(0, 80);
   if (chiave.length < 8) return no("Acquisto senza identificativo.");

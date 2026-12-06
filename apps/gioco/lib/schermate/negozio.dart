@@ -3,6 +3,7 @@ import '../servizi/disponibilita_aethra.dart';
 import 'package:flutter/material.dart';
 import '../servizi/effetti.dart';
 import '../servizi/acquisti.dart';
+import '../servizi/account.dart';
 import '../servizi/dati.dart';
 import '../servizi/premi.dart';
 import '../tema.dart';
@@ -30,6 +31,35 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
   void initState() {
     super.initState();
     g.acquistiPlus.carica();
+    g.aggiornaServiziSurrexi().then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  /// Allusive Plus pagato con le monete (quando l'admin ha messo «Monete e Plus» su «monete»).
+  Future<void> _plusConMonete() async {
+    if (_occupato) return;
+    final si = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: const Color(0xFF211A45),
+        title: Text('Allusive Plus per 30 giorni', style: serif(20)),
+        content: const Text('Costo: $plusMonetePrezzo monete. Surrexi inclusa con 50 messaggi al giorno. Nessun rinnovo automatico.',
+            style: TextStyle(color: kTesto)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Conferma', style: TextStyle(color: kOroChiaro))),
+        ],
+      ),
+    );
+    if (si != true || !mounted) return;
+    setState(() => _occupato = true);
+    final (j, e) = await g.account.acc('plus-acquista', {'chiave': Account.nuovaChiave()});
+    if (!mounted) return;
+    setState(() => _occupato = false);
+    if (j != null) g.account.applicaSaldo(j['saldo']);
+    _avviso(e ?? 'Allusive Plus è attivo.');
+    await g.acquistiPlus.carica();
   }
 
   Gioco get g => widget.gioco;
@@ -374,7 +404,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
             Intestazione(gioco: g, titolo: 'Shop'),
             SingleChildScrollView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(children: [
-                for (final (i, nome) in const ['Vetrina', 'Aiuti', 'Aspetto', aethraDisponibile ? 'Monete e Plus' : 'Monete'].indexed)
+                for (final (i, nome) in ['Vetrina', 'Aiuti', 'Aspetto', plusDisponibile ? 'Monete e Plus' : 'Monete'].indexed)
                   Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(
                     selected: _reparto == i, label: Text(nome, style: const TextStyle(fontFamily: 'AffinitySans')), onSelected: (_) => setState(() => _reparto = i))),
               ])),
@@ -733,7 +763,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                   children: [for (final p in Acquisti.pacchetti) _CartaPacchetto(p: p, onTap: () => _compra(p))],
                 ),
                 ],
-                if (aethraDisponibile) ...[
+                if (plusDisponibile) ...[
                 _sezione('Allusive Plus'),
                 Pannello(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -756,7 +786,13 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                         final prodotto = plus.prodotto;
                         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                           if (plus.attivo)
-                            const Text('Abbonamento attivo', style: TextStyle(color: kCiano))
+                            const Text('Allusive Plus è attivo', style: TextStyle(color: kCiano))
+                          else if (serviziSurrexi.value.plus == 'monete') ...[
+                            PulsanteOro('Attiva per 30 giorni · $plusMonetePrezzo 🪙', dimensione: 14, onTap: _occupato ? null : _plusConMonete),
+                            const SizedBox(height: 8),
+                            const Text('Si paga con le monete del gioco. Nessun rinnovo automatico.', style: TextStyle(color: kSmorto)),
+                          ] else if (!serviziSurrexi.value.soldiPronti)
+                            const Text('Non disponibile finché l’App Store non è pronto.', style: TextStyle(color: kSmorto))
                           else if (plus.occupato)
                             const Text('In attesa della conferma…', style: TextStyle(color: kSmorto))
                           else if (prodotto != null) ...[

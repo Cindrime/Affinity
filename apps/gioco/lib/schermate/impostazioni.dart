@@ -195,7 +195,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                 borderRadius: BorderRadius.circular(16),
                 child: ListTile(
                   leading: const Icon(Icons.school_outlined, color: kOro),
-                  title: const Text('Rivedi il tutorial con NOVA', style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+                  title: const Text('Rivedi il tutorial con Surrexi', style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataTutorial(gioco: widget.gioco))),
                 ),
               ),
