@@ -618,7 +618,8 @@ void main() {
     await tester.tap(find.byIcon(Icons.lightbulb_outline));
     await tester.pump();
     await aspetta(200);
-    await tester.tap(find.text('Sblocca'));
+    // Secondo tocco entro 3 secondi: conferma leggera al posto della finestra.
+    await tester.tap(find.byIcon(Icons.lightbulb_outline));
     await tester.pump();
     await aspetta(200);
     await scrivi('lampada');
