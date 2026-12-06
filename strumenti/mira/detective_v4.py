@@ -308,8 +308,16 @@ def storia(o, parole, buone, rec, t0):
     elenco = random.sample(buone, min(150, len(buone)))
     pw = mira(v3.PAROLE % ", ".join(elenco), json.dumps(o["capitoli"], ensure_ascii=False)).get("parole", [])
     pw = [p if p in parole else random.choice(elenco) for p in (pw + elenco)[:4]]
-    rec["parole"] = pw
     ti = testi(o)
+    # la parola nascosta non può stare negli indizi del suo capitolo (che finiscono per forza nel testo)
+    for k, cap in enumerate(o["capitoli"]):
+        testo_ind = " ".join(ti[i] for i in cap["indizi"])
+        if contiene(testo_ind, pw[k], parole[pw[k]]["it"].get("forme", [])):
+            for alt in elenco:
+                if alt not in pw and not contiene(testo_ind, alt, parole[alt]["it"].get("forme", [])):
+                    pw[k] = alt
+                    break
+    rec["parole"] = pw
     intro = pulisci(mira(v3.INTRO, json.dumps({k: o[k] for k in ("titolo", "ambientazione", "vittima", "sospettati")}, ensure_ascii=False), testo=True))
     capitoli = []
     for n, cap in enumerate(o["capitoli"], 1):
