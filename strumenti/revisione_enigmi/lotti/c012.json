@@ -16,6 +16,13 @@
      "Crea una rete senza fili in casa.",
      "Smista i pacchetti di dati tra reti diverse.",
      "Dispositivo che collega la rete di casa a internet e smista il traffico."
+    ],
+    "spiegazioni": [
+     "Il router ha lucine che mostrano se la connessione funziona.",
+     "Molti router hanno antenne per il segnale senza fili.",
+     "Il router crea la rete Wi-Fi di casa.",
+     "Il router smista i pacchetti di dati tra reti diverse.",
+     "Il router collega la rete di casa a internet."
     ]
    },
    "en": {
@@ -29,6 +36,13 @@
      "It creates a wireless network at home.",
      "It sorts data packets between different networks.",
      "A device that links the home network to the internet and directs traffic."
+    ],
+    "spiegazioni": [
+     "A router has little lights that show if the connection works.",
+     "Many routers have antennas for the wireless signal.",
+     "The router creates the home Wi-Fi network.",
+     "A router directs data packets between different networks.",
+     "The router connects the home network to the internet."
     ]
    },
    "es": {
@@ -43,6 +57,13 @@
      "Crea una red inalámbrica en casa.",
      "Reparte los paquetes de datos entre redes distintas.",
      "Aparato que conecta la red de casa a internet y dirige el tráfico."
+    ],
+    "spiegazioni": [
+     "El router tiene lucecitas que muestran si la conexión funciona.",
+     "Muchos routers tienen antenas para la señal inalámbrica.",
+     "El router crea la red wifi de casa.",
+     "El router reparte los paquetes de datos entre redes distintas.",
+     "El router conecta la red de casa con internet."
     ]
    },
    "pt": {
@@ -56,6 +77,13 @@
      "Cria uma rede sem fio em casa.",
      "Distribui os pacotes de dados entre redes diferentes.",
      "Aparelho que liga a rede de casa à internet e dirige o tráfego."
+    ],
+    "spiegazioni": [
+     "O roteador tem luzinhas que mostram se a conexão funciona.",
+     "Muitos roteadores têm antenas para o sinal sem fio.",
+     "O roteador cria a rede wi-fi da casa.",
+     "O roteador distribui os pacotes de dados entre redes diferentes.",
+     "O roteador liga a rede da casa à internet."
     ]
    },
    "fr": {
@@ -69,6 +97,13 @@
      "Cela crée un réseau sans fil à la maison.",
      "Cela répartit les paquets de données entre différents réseaux.",
      "Appareil qui relie le réseau de la maison à internet et dirige le trafic."
+    ],
+    "spiegazioni": [
+     "Le routeur a de petits voyants qui montrent si la connexion marche.",
+     "Beaucoup de routeurs ont des antennes pour le signal sans fil.",
+     "Le routeur crée le réseau wifi de la maison.",
+     "Le routeur aiguille les paquets de données entre réseaux.",
+     "Le routeur relie le réseau de la maison à internet."
     ]
    },
    "de": {
@@ -81,9 +116,18 @@
      "Es erzeugt zu Hause ein kabelloses Netz.",
      "Es verteilt Datenpakete zwischen verschiedenen Netzen.",
      "Ein Gerät, das das Heimnetz mit dem Internet verbindet und den Verkehr lenkt."
+    ],
+    "spiegazioni": [
+     "Der Router hat Lämpchen, die zeigen, ob die Verbindung steht.",
+     "Viele Router haben Antennen für das Funksignal.",
+     "Der Router baut das WLAN zu Hause auf.",
+     "Der Router leitet Datenpakete zwischen Netzen weiter.",
+     "Der Router verbindet das Heimnetz mit dem Internet."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Apparecchio conosciuto in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-4f6fe19eb0c9771630e3",
@@ -104,6 +148,13 @@
      "Può essere tropicale.",
      "Vi vivono lupi, cervi e uccelli tra tronchi e sottobosco.",
      "Vasta area coperta da alberi, più grande e fitta di un bosco."
+    ],
+    "spiegazioni": [
+     "La foresta ospita migliaia di specie di piante e animali.",
+     "Le foreste trattengono l'acqua e portano umidità e piogge.",
+     "La foresta pluviale tropicale è la più ricca di vita.",
+     "Nella foresta vivono lupi, cervi e uccelli tra alberi e cespugli.",
+     "La foresta è una vasta area coperta di alberi, più grande di un bosco."
     ]
    },
    "en": {
@@ -119,6 +170,13 @@
      "It can be tropical.",
      "Wolves, deer and birds live there among trunks and undergrowth.",
      "A vast area covered in trees, larger and denser than a wood."
+    ],
+    "spiegazioni": [
+     "A forest is home to thousands of plant and animal species.",
+     "Forests hold water and bring moisture and rain.",
+     "The tropical rainforest is the richest in life.",
+     "Wolves, deer and birds live in the forest among trees and bushes.",
+     "A forest is a large area covered with trees, bigger than a wood."
     ]
    },
    "es": {
@@ -133,6 +191,13 @@
      "Puede ser tropical.",
      "Allí viven lobos, ciervos y aves entre troncos y matorrales.",
      "Extensa área cubierta de árboles, grande y densa."
+    ],
+    "spiegazioni": [
+     "El bosque alberga miles de especies de plantas y animales.",
+     "Los bosques retienen el agua y traen humedad y lluvias.",
+     "La selva tropical es la más rica en vida.",
+     "En el bosque viven lobos, ciervos y aves entre árboles y matorrales.",
+     "El bosque es una gran zona cubierta de árboles."
     ]
    },
    "pt": {
@@ -147,6 +212,13 @@
      "Pode ser tropical.",
      "Ali vivem lobos, cervos e aves entre troncos e vegetação rasteira.",
      "Extensa área coberta de árvores, maior e mais densa que um arvoredo."
+    ],
+    "spiegazioni": [
+     "A floresta abriga milhares de espécies de plantas e animais.",
+     "As florestas retêm a água e trazem umidade e chuva.",
+     "A floresta tropical é a mais rica em vida.",
+     "Na floresta vivem lobos, cervos e aves entre árvores e arbustos.",
+     "A floresta é uma grande área coberta de árvores."
     ]
    },
    "fr": {
@@ -161,6 +233,13 @@
      "Cela peut être tropical.",
      "Loups, cerfs et oiseaux y vivent parmi les troncs et les sous-bois.",
      "Vaste étendue couverte d'arbres, plus grande et plus dense qu'un bois."
+    ],
+    "spiegazioni": [
+     "La forêt abrite des milliers d'espèces de plantes et d'animaux.",
+     "Les forêts retiennent l'eau et apportent humidité et pluie.",
+     "La forêt tropicale est la plus riche en vie.",
+     "Dans la forêt vivent loups, cerfs et oiseaux entre arbres et buissons.",
+     "La forêt est une vaste étendue couverte d'arbres."
     ]
    },
    "de": {
@@ -176,9 +255,18 @@
      "Es kann tropisch sein.",
      "Wölfe, Hirsche und Vögel leben dort zwischen Stämmen und Unterholz.",
      "Ein weites, dicht mit Bäumen bewachsenes Gebiet."
+    ],
+    "spiegazioni": [
+     "Im Wald leben Tausende Pflanzen- und Tierarten.",
+     "Wälder speichern Wasser und bringen Feuchtigkeit und Regen.",
+     "Der tropische Regenwald ist am reichsten an Leben.",
+     "Im Wald leben Wölfe, Hirsche und Vögel zwischen Bäumen und Büschen.",
+     "Der Wald ist ein großes, mit Bäumen bedecktes Gebiet."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Concetto universale in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-52bb2f5417e44c402edc",
@@ -197,6 +285,13 @@
      "Si gioca in singolare o in doppio.",
      "Si usa una racchetta per colpire una pallina gialla su un campo con le righe.",
      "Sport di racchette in cui la palla passa sopra una rete, su terra, erba o cemento."
+    ],
+    "spiegazioni": [
+     "Nel tennis una rete divide il campo a metà.",
+     "Ogni punto del tennis comincia con il servizio.",
+     "Il tennis si gioca uno contro uno o in coppia, cioè in doppio.",
+     "Nel tennis si colpisce una pallina gialla con la racchetta.",
+     "Il tennis si gioca su terra rossa, erba o cemento."
     ]
    },
    "en": {
@@ -209,6 +304,13 @@
      "It is played as singles or doubles.",
      "A racket is used to hit a yellow ball on a court with lines.",
      "A racket sport where the ball crosses a net, on clay, grass or hard courts."
+    ],
+    "spiegazioni": [
+     "In tennis a net splits the court in half.",
+     "Every point in tennis starts with a serve.",
+     "Tennis is played one against one or in pairs, called doubles.",
+     "In tennis you hit a yellow ball with a racket.",
+     "Tennis is played on clay, grass or hard courts."
     ]
    },
    "es": {
@@ -221,6 +323,13 @@
      "Se juega en individuales o en dobles.",
      "Se usa una raqueta para golpear una pelota amarilla en una pista con líneas.",
      "Deporte de raqueta en el que la pelota pasa sobre una red, en tierra, hierba o cemento."
+    ],
+    "spiegazioni": [
+     "En el tenis una red divide la pista por la mitad.",
+     "Cada punto del tenis empieza con el saque.",
+     "El tenis se juega uno contra uno o en pareja, en dobles.",
+     "En el tenis se golpea una pelota amarilla con la raqueta.",
+     "El tenis se juega en tierra batida, hierba o pista dura."
     ]
    },
    "pt": {
@@ -234,6 +343,13 @@
      "Joga-se em simples ou em duplas.",
      "Usa-se uma raquete para bater numa bola amarela numa quadra com linhas.",
      "Esporte de raquete em que a bola passa sobre uma rede, no saibro, na grama ou no cimento."
+    ],
+    "spiegazioni": [
+     "No tênis uma rede divide a quadra ao meio.",
+     "Cada ponto do tênis começa com o saque.",
+     "O tênis se joga um contra um ou em duplas.",
+     "No tênis se bate numa bolinha amarela com a raquete.",
+     "O tênis se joga no saibro, na grama ou na quadra dura."
     ]
    },
    "fr": {
@@ -246,6 +362,13 @@
      "Cela se joue en simple ou en double.",
      "On frappe une balle jaune avec une raquette sur un court tracé de lignes.",
      "Sport de raquette où la balle passe au-dessus d'un filet, sur terre battue, gazon ou dur."
+    ],
+    "spiegazioni": [
+     "Au tennis un filet coupe le court en deux.",
+     "Chaque point au tennis commence par le service.",
+     "Le tennis se joue en simple ou en double.",
+     "Au tennis on frappe une balle jaune avec une raquette.",
+     "Le tennis se joue sur terre battue, gazon ou dur."
     ]
    },
    "de": {
@@ -258,9 +381,18 @@
      "Man spielt es im Einzel oder im Doppel.",
      "Mit einem Schläger schlägt man einen gelben Ball auf einem Platz mit Linien.",
      "Ein Schlägersport, bei dem der Ball über ein Netz geht, auf Sand, Rasen oder Hartplatz."
+    ],
+    "spiegazioni": [
+     "Beim Tennis teilt ein Netz den Platz in der Mitte.",
+     "Jeder Punkt beim Tennis beginnt mit dem Aufschlag.",
+     "Tennis spielt man im Einzel oder im Doppel.",
+     "Beim Tennis schlägt man einen gelben Ball mit dem Schläger.",
+     "Tennis spielt man auf Sand, Rasen oder Hartplatz."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Sport conosciuto in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-52ec8ce504b0af2c4709",
@@ -280,6 +412,13 @@
      "Alcune specie sono commestibili.",
      "Porcini e finferli ne sono esempi.",
      "Organismo con cappello e gambo che nasce dopo la pioggia, né pianta né animale."
+    ],
+    "spiegazioni": [
+     "I funghi non sono piante: formano un regno a parte.",
+     "Molti funghi crescono nei boschi, ai piedi degli alberi.",
+     "Alcuni funghi si mangiano, altri sono velenosissimi.",
+     "Porcini e finferli sono funghi ricercati in cucina.",
+     "Il fungo ha cappello e gambo e spunta dopo la pioggia."
     ]
    },
    "en": {
@@ -295,6 +434,13 @@
      "Some species are edible.",
      "Porcini and chanterelles are examples.",
      "A living thing with a cap and a stem that springs up after rain; neither plant nor animal."
+    ],
+    "spiegazioni": [
+     "Mushrooms are not plants: fungi form a kingdom of their own.",
+     "Many mushrooms grow in woods, at the foot of trees.",
+     "Some mushrooms can be eaten, others are deadly.",
+     "Porcini and chanterelles are prized mushrooms in cooking.",
+     "A mushroom has a cap and a stem and pops up after rain."
     ]
    },
    "es": {
@@ -310,6 +456,13 @@
      "Algunas especies son comestibles.",
      "El boleto y el rebozuelo son ejemplos.",
      "Organismo con sombrero y pie que brota tras la lluvia; ni planta ni animal."
+    ],
+    "spiegazioni": [
+     "Las setas no son plantas: los hongos forman un reino aparte.",
+     "Muchas setas crecen en el bosque, al pie de los árboles.",
+     "Algunas setas se comen, otras son muy venenosas.",
+     "Boletus y rebozuelos son setas apreciadas en la cocina.",
+     "La seta tiene sombrero y pie y sale después de la lluvia."
     ]
    },
    "pt": {
@@ -324,6 +477,13 @@
      "Algumas espécies são comestíveis.",
      "O porcini e o shiitake são exemplos.",
      "Organismo com chapéu e pé que nasce depois da chuva; nem planta nem animal."
+    ],
+    "spiegazioni": [
+     "Os cogumelos não são plantas: os fungos formam um reino à parte.",
+     "Muitos cogumelos crescem no bosque, ao pé das árvores.",
+     "Alguns cogumelos se comem, outros são venenosíssimos.",
+     "Porcini e cantarelos são cogumelos apreciados na cozinha.",
+     "O cogumelo tem chapéu e pé e brota depois da chuva."
     ]
    },
    "fr": {
@@ -337,6 +497,13 @@
      "Certaines espèces se mangent.",
      "Le cèpe et la girolle en sont des exemples.",
      "Organisme à chapeau et à pied qui surgit après la pluie ; ni plante ni animal."
+    ],
+    "spiegazioni": [
+     "Les champignons ne sont pas des plantes : ils forment un règne à part.",
+     "Beaucoup de champignons poussent en forêt, au pied des arbres.",
+     "Certains champignons se mangent, d'autres sont mortels.",
+     "Cèpes et girolles sont des champignons recherchés en cuisine.",
+     "Le champignon a un chapeau et un pied et pousse après la pluie."
     ]
    },
    "de": {
@@ -350,9 +517,18 @@
      "Manche Arten sind essbar.",
      "Pfifferlinge und Morcheln sind Beispiele dafür.",
      "Ein Lebewesen mit Hut und Stiel, das nach Regen sprießt; weder Pflanze noch Tier."
+    ],
+    "spiegazioni": [
+     "Pilze sind keine Pflanzen: sie bilden ein eigenes Reich.",
+     "Viele Pilze wachsen im Wald am Fuß der Bäume.",
+     "Manche Pilze sind essbar, andere tödlich giftig.",
+     "Steinpilze und Pfifferlinge sind in der Küche begehrt.",
+     "Der Pilz hat Hut und Stiel und sprießt nach dem Regen."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Organismo conosciuto in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-52ef50599277fabdc8e4",
@@ -372,6 +548,13 @@
      "Gli antichi mi ricavavano da un tronco.",
      "Chi mi conduce guarda avanti e usa una pagaia.",
      "Sono una piccola imbarcazione stretta e leggera, mossa a pagaia."
+    ],
+    "spiegazioni": [
+     "La canoa avanza solo con la forza delle braccia.",
+     "La canoa è uno sport olimpico su fiumi, laghi e canali.",
+     "Le prime canoe erano scavate in un unico tronco d'albero.",
+     "Chi va in canoa guarda avanti e rema con una pagaia.",
+     "La canoa è una barca stretta e leggera mossa con la pagaia."
     ]
    },
    "en": {
@@ -385,6 +568,13 @@
      "In ancient times people carved me out of a tree trunk.",
      "Whoever steers me faces forward and uses a paddle.",
      "I am a small, narrow, light boat moved with a paddle."
+    ],
+    "spiegazioni": [
+     "A canoe moves only by the strength of your arms.",
+     "Canoeing is an Olympic sport on rivers, lakes and canals.",
+     "The first canoes were dug out of a single tree trunk.",
+     "A canoeist faces forward and paddles.",
+     "A canoe is a narrow, light boat moved with a paddle."
     ]
    },
    "es": {
@@ -398,6 +588,13 @@
      "Antiguamente me sacaban de un tronco.",
      "Quien me guía mira hacia delante y usa un canalete.",
      "Soy una embarcación pequeña, estrecha y ligera que se mueve con canalete."
+    ],
+    "spiegazioni": [
+     "La canoa avanza solo con la fuerza de los brazos.",
+     "El piragüismo es un deporte olímpico en ríos, lagos y canales.",
+     "Las primeras canoas se excavaban en un solo tronco.",
+     "Quien va en canoa mira hacia delante y rema con una pala.",
+     "La canoa es una barca estrecha y ligera movida con pala."
     ]
    },
    "pt": {
@@ -411,6 +608,13 @@
      "Antigamente me tiravam de um tronco.",
      "Quem me conduz olha para a frente e usa um remo de pá única.",
      "Sou uma embarcação pequena, estreita e leve, movida a remo."
+    ],
+    "spiegazioni": [
+     "A canoa avança só com a força dos braços.",
+     "A canoagem é um esporte olímpico em rios, lagos e canais.",
+     "As primeiras canoas eram escavadas num único tronco.",
+     "Quem anda de canoa olha para a frente e rema com um remo.",
+     "A canoa é um barco estreito e leve movido a remo."
     ]
    },
    "fr": {
@@ -425,6 +629,13 @@
      "Autrefois, on me creusait dans un tronc.",
      "Qui me dirige regarde vers l'avant et utilise une pagaie.",
      "Je suis une petite embarcation étroite et légère, menée à la pagaie."
+    ],
+    "spiegazioni": [
+     "Le canoë avance uniquement à la force des bras.",
+     "Le canoë est un sport olympique sur rivières, lacs et canaux.",
+     "Les premiers canoës étaient creusés dans un seul tronc.",
+     "En canoë on regarde devant et on pagaie.",
+     "Le canoë est un bateau étroit et léger mû à la pagaie."
     ]
    },
    "de": {
@@ -438,8 +649,17 @@
      "Früher höhlte man mich aus einem Baumstamm.",
      "Wer mich lenkt, schaut nach vorn und benutzt ein Paddel.",
      "Ich bin ein kleines, schmales, leichtes Boot, das man mit einem Paddel bewegt."
+    ],
+    "spiegazioni": [
+     "Das Kanu bewegt sich nur durch Armkraft.",
+     "Kanusport ist olympisch, auf Flüssen, Seen und Kanälen.",
+     "Die ersten Kanus waren aus einem einzigen Baumstamm gehöhlt.",
+     "Im Kanu blickt man nach vorn und paddelt.",
+     "Das Kanu ist ein schmales, leichtes Boot, das man paddelt."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Imbarcazione conosciuta in tutti i paesi delle sei lingue."
  }
 ]
