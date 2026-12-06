@@ -103,7 +103,7 @@ def controlla(e):
             for i, x in enumerate(sp, 1):
                 if len(parole(x)) > 22:
                     prob.append(f"{l} spiegazione {i}: {len(parole(x))} parole")
-                if not all(c.lower() in LETTERE[l] or c in PUNT or c.isdigit() for c in x):
+                if not all(c.lower() in LETTERE[l] or c in PUNT or c.isdigit() or c == "%" for c in x):
                     prob.append(f"{l} spiegazione {i}: caratteri non ammessi")
     for l in LINGUE:
         ind = e["lingue"][l]["indizi"]
