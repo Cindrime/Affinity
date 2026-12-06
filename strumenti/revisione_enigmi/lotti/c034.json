@@ -1,0 +1,685 @@
+[
+ {
+  "id": "gen-d290eb845eba75bea12f",
+  "parola": "ragno",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Due regioni corporee» era troppo tecnico, «otto zampe» conteneva un numero e il quinto era una definizione: indizi riscritti dal generale (in casa, fa paura) al particolare (fili di seta).",
+  "portata": "internazionale",
+  "motivoPortata": "Animale comune ovunque e con un nome semplice in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "ragno",
+     "ragni"
+    ],
+    "indizi": [
+     "Non è un insetto.",
+     "Vive in quasi tutte le case.",
+     "Molte persone ne hanno paura.",
+     "Ha più zampe di un insetto e spesso molti occhi.",
+     "Tesse fili di seta per catturare le mosche."
+    ],
+    "spiegazioni": [
+     "Il ragno è un aracnide, non un insetto come la mosca o la formica.",
+     "Negli angoli delle case si trovano spesso piccoli ragni.",
+     "La paura dei ragni si chiama aracnofobia ed è molto diffusa.",
+     "Il ragno ha otto zampe, mentre gli insetti ne hanno sei.",
+     "Con la seta il ragno costruisce la ragnatela dove restano attaccate le prede."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "spider",
+     "spiders"
+    ],
+    "indizi": [
+     "It is not an insect.",
+     "It lives in almost every house.",
+     "Many people are afraid of it.",
+     "It has more legs than an insect and often many eyes.",
+     "It weaves silk threads to catch flies."
+    ],
+    "spiegazioni": [
+     "A spider is an arachnid, not an insect like a fly or an ant.",
+     "Small spiders are often found in the corners of houses.",
+     "Fear of spiders is called arachnophobia and is very common.",
+     "Spiders have eight legs, while insects have six.",
+     "With its silk the spider builds a web where prey gets stuck."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "araña",
+     "arañas"
+    ],
+    "indizi": [
+     "No es un insecto.",
+     "Vive en casi todas las casas.",
+     "Mucha gente le tiene miedo.",
+     "Tiene más patas que un insecto y a menudo muchos ojos.",
+     "Teje hilos de seda para atrapar moscas."
+    ],
+    "spiegazioni": [
+     "La araña es un arácnido, no un insecto como la mosca o la hormiga.",
+     "En los rincones de las casas suele haber pequeñas arañas.",
+     "El miedo a las arañas se llama aracnofobia y es muy común.",
+     "La araña tiene ocho patas, mientras que los insectos tienen seis.",
+     "Con la seda la araña construye la telaraña donde quedan pegadas sus presas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "aranha",
+     "aranhas"
+    ],
+    "indizi": [
+     "Não é um inseto.",
+     "Vive em quase todas as casas.",
+     "Muita gente tem medo disso.",
+     "Tem mais patas que um inseto e muitas vezes muitos olhos.",
+     "Tece fios de seda para pegar moscas."
+    ],
+    "spiegazioni": [
+     "A aranha é um aracnídeo, não um inseto como a mosca ou a formiga.",
+     "Nos cantos das casas é comum encontrar pequenas aranhas.",
+     "O medo de aranhas se chama aracnofobia e é muito comum.",
+     "A aranha tem oito patas, enquanto os insetos têm seis.",
+     "Com a seda a aranha constrói a teia onde as presas ficam grudadas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "araignée",
+     "araignées"
+    ],
+    "indizi": [
+     "Ce n'est pas un insecte.",
+     "Cela vit dans presque toutes les maisons.",
+     "Beaucoup de gens en ont peur.",
+     "Cela a plus de pattes qu'un insecte et souvent beaucoup d'yeux.",
+     "Cela tisse des fils de soie pour attraper les mouches."
+    ],
+    "spiegazioni": [
+     "L'araignée est un arachnide, pas un insecte comme la mouche ou la fourmi.",
+     "On trouve souvent de petites araignées dans les coins des maisons.",
+     "La peur des araignées s'appelle l'arachnophobie et elle est très répandue.",
+     "L'araignée a huit pattes, alors que les insectes en ont six.",
+     "Avec sa soie, l'araignée construit une toile où les proies restent collées."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Spinne",
+     "Spinnen"
+    ],
+    "indizi": [
+     "Es ist kein Insekt.",
+     "Es lebt in fast jedem Haus.",
+     "Viele Menschen haben Angst davor.",
+     "Es hat mehr Beine als ein Insekt und oft viele Augen.",
+     "Es webt Seidenfäden, um Fliegen zu fangen."
+    ],
+    "spiegazioni": [
+     "Die Spinne ist ein Spinnentier, kein Insekt wie Fliege oder Ameise.",
+     "In den Ecken von Häusern findet man oft kleine Spinnen.",
+     "Die Angst vor Spinnen heißt Arachnophobie und ist weit verbreitet.",
+     "Spinnen haben acht Beine, Insekten dagegen sechs.",
+     "Mit ihrer Seide baut die Spinne ein Netz, in dem die Beute kleben bleibt."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-d2ea81c6916d91034fe9",
+  "parola": "pane",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«È consumato» tradiva il genere maschile e il quinto era una definizione con gli ingredienti: indizi riscritti, quinto sulla baguette.",
+  "portata": "internazionale",
+  "motivoPortata": "Alimento di base in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "pane",
+     "pani"
+    ],
+    "indizi": [
+     "Si mangia in tutto il mondo.",
+     "Molti lo comprano ogni mattina.",
+     "Ha una crosta e una mollica.",
+     "Si fa con farina, acqua, sale e lievito.",
+     "La baguette ne è la forma francese più famosa."
+    ],
+    "spiegazioni": [
+     "Il pane è uno degli alimenti più antichi e diffusi al mondo.",
+     "In tante famiglie si compra il pane fresco ogni giorno.",
+     "La crosta del pane è croccante, la mollica è la parte morbida dentro.",
+     "Per fare il pane si impastano farina, acqua, sale e lievito, poi si cuoce.",
+     "La baguette è il pane lungo e sottile tipico della Francia."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "bread",
+     "breads",
+     "loaf",
+     "loaves"
+    ],
+    "indizi": [
+     "It is eaten all over the world.",
+     "Many people buy it every morning.",
+     "It has a crust and a soft inside.",
+     "It is made with flour, water, salt and yeast.",
+     "The baguette is its most famous French form."
+    ],
+    "spiegazioni": [
+     "Bread is one of the oldest and most widespread foods in the world.",
+     "In many families fresh bread is bought every day.",
+     "The crust of bread is crunchy, the crumb is the soft part inside.",
+     "To make bread you knead flour, water, salt and yeast, then bake it.",
+     "The baguette is the long, thin bread typical of France."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "pan",
+     "panes"
+    ],
+    "indizi": [
+     "Se come en todo el mundo.",
+     "Mucha gente lo compra cada mañana.",
+     "Tiene corteza y miga.",
+     "Se hace con harina, agua, sal y levadura.",
+     "La baguette es su forma francesa más famosa."
+    ],
+    "spiegazioni": [
+     "El pan es uno de los alimentos más antiguos y extendidos del mundo.",
+     "En muchas familias se compra pan fresco cada día.",
+     "La corteza del pan es crujiente y la miga es la parte blanda.",
+     "Para hacer pan se amasan harina, agua, sal y levadura, y luego se hornea.",
+     "La baguette es el pan largo y fino típico de Francia."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "pão",
+     "pães"
+    ],
+    "indizi": [
+     "Come-se no mundo todo.",
+     "Muita gente compra toda manhã.",
+     "Tem casca e miolo.",
+     "Leva farinha, água, sal e fermento.",
+     "A baguete é sua forma francesa mais famosa."
+    ],
+    "spiegazioni": [
+     "O pão é um dos alimentos mais antigos e difundidos do mundo.",
+     "Em muitas famílias se compra pão fresco todo dia na padaria.",
+     "A casca do pão é crocante e o miolo é a parte macia.",
+     "Para fazer pão se sovam farinha, água, sal e fermento, e depois se assa.",
+     "A baguete é o pão comprido e fino típico da França."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "pain",
+     "pains"
+    ],
+    "indizi": [
+     "Cela se mange dans le monde entier.",
+     "Beaucoup de gens en achètent chaque matin.",
+     "Cela a une croûte et une mie.",
+     "Cela se fait avec de la farine, de l'eau, du sel et de la levure.",
+     "La baguette en est la forme française la plus célèbre."
+    ],
+    "spiegazioni": [
+     "Le pain est l'un des aliments les plus anciens et répandus au monde.",
+     "Dans beaucoup de familles, on achète du pain frais chaque jour.",
+     "La croûte du pain est croustillante, la mie est la partie moelleuse.",
+     "Pour faire du pain, on pétrit farine, eau, sel et levure, puis on cuit.",
+     "La baguette est le pain long et fin typique de la France."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Brot",
+     "Brote"
+    ],
+    "indizi": [
+     "Man isst es auf der ganzen Welt.",
+     "Viele kaufen es jeden Morgen.",
+     "Es hat eine Kruste und eine Krume.",
+     "Man macht es aus Mehl, Wasser, Salz und Hefe.",
+     "Das Baguette ist seine berühmteste französische Form."
+    ],
+    "spiegazioni": [
+     "Brot ist eines der ältesten und verbreitetsten Lebensmittel der Welt.",
+     "In vielen Familien kauft man jeden Tag frisches Brot beim Bäcker.",
+     "Die Kruste ist knusprig, die Krume ist der weiche Teil innen.",
+     "Für Brot knetet man Mehl, Wasser, Salz und Hefe und backt es dann.",
+     "Das Baguette ist das lange, dünne Brot, typisch für Frankreich."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-d658dcbbd3ca913a66c5",
+  "parola": "notaio",
+  "esito": "corretto",
+  "difficolta": "hard",
+  "motivo": "Il quinto era una definizione e il quarto valeva solo per l'Italia: indizi riscritti in modo neutro sul genere e validi in più paesi, quinto su timbro e sigillo.",
+  "portata": "internazionale",
+  "motivoPortata": "Figura conosciuta in tutti i paesi delle sei lingue; negli Stati Uniti ha compiti più ridotti, ma la parola è comune.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "notaio",
+     "notai",
+     "notaia",
+     "notaie"
+    ],
+    "indizi": [
+     "Il suo lavoro ha valore pubblico.",
+     "Lavora soprattutto con documenti e firme.",
+     "Controlla l'identità di chi firma.",
+     "In molti paesi serve per comprare casa o fare testamento.",
+     "Mette timbro e sigillo su atti che diventano ufficiali."
+    ],
+    "spiegazioni": [
+     "Il notaio è un pubblico ufficiale: quello che certifica vale per lo Stato.",
+     "Il notaio passa le giornate tra contratti, documenti e firme.",
+     "Prima di una firma il notaio controlla i documenti d'identità delle parti.",
+     "In Italia per comprare una casa o fare un testamento si va dal notaio.",
+     "Con timbro e sigillo del notaio un atto diventa pubblico e ufficiale."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "notary",
+     "notaries"
+    ],
+    "indizi": [
+     "Their work has public value.",
+     "They work mostly with documents and signatures.",
+     "They check the identity of whoever signs.",
+     "In many countries you need one to buy a house or make a will.",
+     "They put a stamp and seal on papers that become official."
+    ],
+    "spiegazioni": [
+     "A notary is a public official: what they certify is valid for the state.",
+     "A notary spends the day among contracts, documents and signatures.",
+     "Before a signature the notary checks the identity documents of the parties.",
+     "In Italy, buying a house or making a will requires a notary.",
+     "With the notary's stamp and seal a document becomes official."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "notario",
+     "notaria",
+     "notarios",
+     "notarias"
+    ],
+    "indizi": [
+     "Su trabajo tiene valor público.",
+     "Trabaja sobre todo con documentos y firmas.",
+     "Comprueba la identidad de quien firma.",
+     "En muchos países hace falta para comprar casa o hacer testamento.",
+     "Pone sello y timbre en papeles que se vuelven oficiales."
+    ],
+    "spiegazioni": [
+     "El notario es un funcionario público: lo que certifica vale ante el Estado.",
+     "El notario pasa el día entre contratos, documentos y firmas.",
+     "Antes de firmar, el notario revisa los documentos de identidad.",
+     "En España para comprar una casa o testar se va al notario.",
+     "Con el sello del notario un documento se vuelve oficial."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "tabelião",
+     "tabeliã",
+     "tabeliães",
+     "notário",
+     "notária",
+     "notários"
+    ],
+    "indizi": [
+     "Seu trabalho tem valor público.",
+     "Trabalha sobretudo com documentos e assinaturas.",
+     "Confere a identidade de quem assina.",
+     "Em muitos países é preciso para comprar casa ou fazer testamento.",
+     "Põe carimbo e selo em papéis que se tornam oficiais."
+    ],
+    "spiegazioni": [
+     "O tabelião tem fé pública: o que ele certifica vale perante o Estado.",
+     "O tabelião passa o dia entre contratos, documentos e assinaturas.",
+     "Antes de uma assinatura, o tabelião confere os documentos de identidade.",
+     "No Brasil a escritura de uma casa é feita no cartório, pelo tabelião.",
+     "Com o carimbo e o selo do tabelião, um documento se torna oficial."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "notaire",
+     "notaires"
+    ],
+    "indizi": [
+     "Le travail de cette personne a une valeur publique.",
+     "Cette personne travaille surtout avec des documents et des signatures.",
+     "Cette personne vérifie l'identité de ceux qui signent.",
+     "Dans beaucoup de pays, il en faut pour acheter une maison ou faire un testament.",
+     "Cette personne appose tampon et sceau sur des actes qui deviennent officiels."
+    ],
+    "spiegazioni": [
+     "Le notaire est un officier public : ce qu'il certifie vaut devant l'État.",
+     "Le notaire passe ses journées entre contrats, documents et signatures.",
+     "Avant une signature, le notaire vérifie les pièces d'identité des parties.",
+     "En France, on passe chez le notaire pour acheter une maison ou faire un testament.",
+     "Avec le tampon et le sceau du notaire, un acte devient officiel."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Notar",
+     "Notarin",
+     "Notare",
+     "Notarinnen"
+    ],
+    "indizi": [
+     "Die Arbeit dieser Person hat öffentlichen Wert.",
+     "Diese Person arbeitet vor allem mit Dokumenten und Unterschriften.",
+     "Diese Person prüft die Identität derer, die unterschreiben.",
+     "In vielen Ländern braucht man sie für einen Hauskauf oder ein Testament.",
+     "Diese Person setzt Stempel und Siegel auf Urkunden, die so amtlich werden."
+    ],
+    "spiegazioni": [
+     "Ein Notar ist ein Träger eines öffentlichen Amtes: seine Beurkundung gilt vor dem Staat.",
+     "Ein Notar verbringt den Tag mit Verträgen, Dokumenten und Unterschriften.",
+     "Vor einer Unterschrift prüft der Notar die Ausweise der Beteiligten.",
+     "In Deutschland braucht man für einen Hauskauf einen Notar.",
+     "Mit Stempel und Siegel des Notars wird eine Urkunde amtlich."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-d6bb09e8d22c458495d0",
+  "parola": "cuscino",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«È spesso morbido» tradiva il genere maschile, «fodera» al primo indizio restringeva troppo e il quinto era una definizione: indizi riscritti, quinto sullo sprimacciare.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto di casa comune ovunque; accettati sia il cuscino per dormire sia quello da divano in ogni lingua.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cuscino",
+     "cuscini",
+     "guanciale",
+     "guanciali"
+    ],
+    "indizi": [
+     "Si trova in quasi ogni casa.",
+     "Di solito ha un'imbottitura morbida.",
+     "Si mette sul divano o sul letto.",
+     "Ci si appoggia la testa per dormire.",
+     "Si sprimaccia a colpetti per gonfiarne l'imbottitura."
+    ],
+    "spiegazioni": [
+     "Il cuscino è presente in quasi tutte le case del mondo.",
+     "Dentro il cuscino c'è un'imbottitura di piume, lana o gommapiuma.",
+     "Esistono cuscini per il letto e cuscini decorativi per il divano.",
+     "Il cuscino sostiene la testa e il collo mentre si dorme.",
+     "Sprimacciare il cuscino lo rende di nuovo gonfio e comodo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "pillow",
+     "pillows",
+     "cushion",
+     "cushions"
+    ],
+    "indizi": [
+     "It is found in almost every home.",
+     "It usually has soft stuffing.",
+     "It goes on the sofa or on the bed.",
+     "You rest your head on it to sleep.",
+     "You fluff it up with little pats."
+    ],
+    "spiegazioni": [
+     "Pillows are found in almost every home in the world.",
+     "Inside there is stuffing made of feathers, wool or foam.",
+     "There are pillows for the bed and decorative cushions for the sofa.",
+     "A pillow supports the head and neck while you sleep.",
+     "Fluffing a pillow makes it plump and comfortable again."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "almohada",
+     "almohadas",
+     "cojín",
+     "cojines"
+    ],
+    "indizi": [
+     "Se encuentra en casi todas las casas.",
+     "Suele tener un relleno blando.",
+     "Se pone en el sofá o en la cama.",
+     "Se apoya la cabeza encima para dormir.",
+     "Se mulle a golpecitos para hinchar el relleno."
+    ],
+    "spiegazioni": [
+     "La almohada está en casi todas las casas del mundo.",
+     "Dentro hay un relleno de plumas, lana o espuma.",
+     "Hay almohadas para la cama y cojines decorativos para el sofá.",
+     "La almohada sostiene la cabeza y el cuello mientras se duerme.",
+     "Mullir la almohada la deja otra vez esponjosa y cómoda."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "travesseiro",
+     "travesseiros",
+     "almofada",
+     "almofadas"
+    ],
+    "indizi": [
+     "Está em quase todas as casas.",
+     "Costuma ter um enchimento macio.",
+     "Fica no sofá ou na cama.",
+     "Apoia-se a cabeça em cima para dormir.",
+     "Afofa-se com tapinhas para encher o enchimento."
+    ],
+    "spiegazioni": [
+     "O travesseiro está em quase todas as casas do mundo.",
+     "Dentro há um enchimento de penas, lã ou espuma.",
+     "Há travesseiros para a cama e almofadas decorativas para o sofá.",
+     "O travesseiro apoia a cabeça e o pescoço enquanto se dorme.",
+     "Afofar o travesseiro deixa ele de novo fofo e confortável."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "oreiller",
+     "oreillers",
+     "coussin",
+     "coussins"
+    ],
+    "indizi": [
+     "Cela se trouve dans presque chaque maison.",
+     "Cela a souvent un rembourrage moelleux.",
+     "Cela se pose sur le canapé ou sur le lit.",
+     "On y pose la tête pour dormir.",
+     "On tapote dessus pour regonfler le rembourrage."
+    ],
+    "spiegazioni": [
+     "L'oreiller est présent dans presque toutes les maisons du monde.",
+     "À l'intérieur, il y a un rembourrage de plumes, de laine ou de mousse.",
+     "Il y a des oreillers pour le lit et des coussins décoratifs pour le canapé.",
+     "L'oreiller soutient la tête et la nuque pendant le sommeil.",
+     "Tapoter l'oreiller le rend de nouveau gonflé et confortable."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kissen",
+     "Kopfkissen",
+     "Sofakissen"
+    ],
+    "indizi": [
+     "Es ist in fast jedem Haus zu finden.",
+     "Es hat meist eine weiche Füllung.",
+     "Es liegt auf dem Sofa oder auf dem Bett.",
+     "Man legt den Kopf darauf, um zu schlafen.",
+     "Man schüttelt es auf, damit die Füllung wieder locker wird."
+    ],
+    "spiegazioni": [
+     "Kissen gibt es in fast jedem Haushalt der Welt.",
+     "Innen steckt eine Füllung aus Federn, Wolle oder Schaumstoff.",
+     "Es gibt Kopfkissen für das Bett und Zierkissen für das Sofa.",
+     "Das Kissen stützt Kopf und Nacken beim Schlafen.",
+     "Aufschütteln macht das Kissen wieder prall und bequem."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-d72c616f7f7b52021cb3",
+  "parola": "medusa",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«È composta» tradiva il genere femminile e il quinto era una definizione tecnica (cnidario): indizi riordinati dal generale al particolare, quinto sui tentacoli che pungono.",
+  "portata": "internazionale",
+  "motivoPortata": "Animale marino noto a tutti nelle sei lingue; in portoghese accettati sia água-viva sia medusa.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "medusa",
+     "meduse"
+    ],
+    "indizi": [
+     "Vive nell'acqua.",
+     "Non ha ossa.",
+     "Il suo corpo è trasparente e quasi tutto acqua.",
+     "Si sposta pulsando come un ombrello che si apre e si chiude.",
+     "I suoi tentacoli possono pungere e bruciare la pelle."
+    ],
+    "spiegazioni": [
+     "Le meduse vivono nei mari e negli oceani di tutto il mondo.",
+     "La medusa non ha scheletro: il suo corpo è molle.",
+     "Il corpo della medusa è fatto per circa il 95% di acqua.",
+     "La medusa nuota contraendo la sua campana, come un ombrello che pulsa.",
+     "Il contatto con i tentacoli della medusa provoca bruciore e arrossamento."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "jellyfish",
+     "jellyfishes",
+     "medusa",
+     "medusae"
+    ],
+    "indizi": [
+     "It lives in water.",
+     "It has no bones.",
+     "Its body is transparent and almost all water.",
+     "It moves by pulsing like an umbrella opening and closing.",
+     "Its tentacles can sting and burn the skin."
+    ],
+    "spiegazioni": [
+     "Jellyfish live in seas and oceans all over the world.",
+     "A jellyfish has no skeleton: its body is soft.",
+     "A jellyfish's body is about 95% water.",
+     "A jellyfish swims by contracting its bell, like a pulsing umbrella.",
+     "Touching jellyfish tentacles causes burning and redness."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "medusa",
+     "medusas",
+     "aguamala"
+    ],
+    "indizi": [
+     "Vive en el agua.",
+     "No tiene huesos.",
+     "Su cuerpo es transparente y casi todo agua.",
+     "Se desplaza latiendo como un paraguas que se abre y se cierra.",
+     "Sus tentáculos pueden picar y quemar la piel."
+    ],
+    "spiegazioni": [
+     "Las medusas viven en mares y océanos de todo el mundo.",
+     "La medusa no tiene esqueleto: su cuerpo es blando.",
+     "El cuerpo de la medusa es agua en un 95% aproximadamente.",
+     "La medusa nada contrayendo su campana, como un paraguas que late.",
+     "Tocar los tentáculos de una medusa causa ardor y enrojecimiento."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "água-viva",
+     "águas-vivas",
+     "medusa",
+     "medusas"
+    ],
+    "indizi": [
+     "Mora no mar.",
+     "Não tem ossos.",
+     "Seu corpo é transparente e quase todo líquido.",
+     "Desloca-se pulsando como um guarda-chuva que abre e fecha.",
+     "Seus tentáculos podem queimar a pele."
+    ],
+    "spiegazioni": [
+     "As águas-vivas moram nos mares e oceanos do mundo todo.",
+     "A água-viva não tem esqueleto: seu corpo é mole.",
+     "O corpo da água-viva é feito de cerca de 95% de água.",
+     "A água-viva nada contraindo o corpo em forma de sino, como um guarda-chuva.",
+     "Encostar nos tentáculos de uma água-viva causa ardor e vermelhidão."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "méduse",
+     "méduses"
+    ],
+    "indizi": [
+     "Cela vit dans l'eau.",
+     "Cela n'a pas d'os.",
+     "Son corps est transparent et presque entièrement fait d'eau.",
+     "Cela se déplace en pulsant comme un parapluie qui s'ouvre et se ferme.",
+     "Ses tentacules peuvent piquer et brûler la peau."
+    ],
+    "spiegazioni": [
+     "Les méduses vivent dans les mers et les océans du monde entier.",
+     "La méduse n'a pas de squelette : son corps est mou.",
+     "Le corps de la méduse est composé d'environ 95% d'eau.",
+     "La méduse nage en contractant son ombrelle, comme un parapluie qui bat.",
+     "Toucher les tentacules d'une méduse provoque brûlure et rougeur."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Qualle",
+     "Quallen"
+    ],
+    "indizi": [
+     "Es lebt im Wasser.",
+     "Es hat keine Knochen.",
+     "Sein Körper ist durchsichtig und fast nur Wasser.",
+     "Es bewegt sich pulsierend wie ein Schirm, der auf- und zugeht.",
+     "Seine Tentakel können die Haut verbrennen."
+    ],
+    "spiegazioni": [
+     "Quallen leben in Meeren und Ozeanen auf der ganzen Welt.",
+     "Die Qualle hat kein Skelett: ihr Körper ist weich.",
+     "Der Körper einer Qualle besteht zu etwa 95% aus Wasser.",
+     "Die Qualle schwimmt, indem sie ihren Schirm zusammenzieht.",
+     "Kontakt mit Quallententakeln verursacht Brennen und Rötung."
+    ]
+   }
+  }
+ }
+]
