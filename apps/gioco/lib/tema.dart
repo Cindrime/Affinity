@@ -80,7 +80,7 @@ String kImgPersonaggio(String id, String posa) => 'assets/grafica/personaggi/${i
 /// Titoli in Georgia, come nel web (su Android ripiega su un serif).
 TextStyle serif(double size, {Color color = kOroTitolo, double spacing = .06, FontWeight weight = FontWeight.w600}) => TextStyle(
       fontFamily: 'AffinitySerif',
-      fontFamilyFallback: [tr('Times New Roman'), 'serif'],
+      fontFamilyFallback: ['Times New Roman', 'serif'],
       fontSize: size,
       fontWeight: weight,
       color: color,

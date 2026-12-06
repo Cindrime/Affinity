@@ -13,8 +13,8 @@ Future<void> condividi(BuildContext context, String testo, {Future<Uint8List> Fu
   final messenger = ScaffoldMessenger.maybeOf(context);
   if (immagine != null) {
     try {
-      final png = XFile.fromData(await immagine(), mimeType: 'image/png', name: tr('Allusive.png'));
-      await Share.shareXFiles([png], fileNameOverrides: [tr('Allusive.png')], text: testo, sharePositionOrigin: origine);
+      final png = XFile.fromData(await immagine(), mimeType: 'image/png', name: 'Allusive.png');
+      await Share.shareXFiles([png], fileNameOverrides: ['Allusive.png'], text: testo, sharePositionOrigin: origine);
       return;
     } catch (_) { /* Il canale testuale resta disponibile anche senza allegati. */ }
   }

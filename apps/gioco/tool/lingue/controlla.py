@@ -15,7 +15,12 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from avvolgi import scansiona  # noqa: E402
+from avvolgi import scansiona, sembra_testo  # noqa: E402
+
+# Cataloghi scritti in italiano nel codice e tradotti dove si mostrano (nome, testo, rarità…):
+# ogni frase per il giocatore che contengono è una chiave da tradurre.
+CATALOGHI = ['lib/servizi/premi.dart', 'lib/schermate/party_dati.dart', 'lib/servizi/svela_dati.dart',
+             'lib/widget/avatar.dart']
 
 LINGUE = ['en', 'es', 'pt', 'fr', 'de']
 CARTELLA = 'assets/lingue'
@@ -57,6 +62,8 @@ def frasi_del_codice(radice='lib'):
                 continue
             p = os.path.join(cartella, f)
             src = open(p, encoding='utf8').read()
+            if p.endswith('lingua.dart'):
+                continue
             for m in re.finditer(r'\btr(N?)\(', src):
                 lits = [x for x in scansiona(src[m.end():m.end() + 2000])]
                 if not lits:
@@ -67,6 +74,28 @@ def frasi_del_codice(radice='lib'):
                         trovate.setdefault(valore(lit), p)
                 elif lits[0][0] == 0 or src[m.end():m.end() + lits[0][0]].strip() == '':
                     trovate.setdefault(valore(lits[0]), p)
+    for p in CATALOGHI:
+        src = open(p, encoding='utf8').read()
+        for lit in scansiona(src):
+            t = lit[4]
+            if lit[3] or '$' in t or not (sembra_testo(t) or re.fullmatch(r'[A-ZÀ-Ý][a-zà-ÿ]+', t)):
+                continue
+            riga = src[src.rfind('\n', 0, lit[0]) + 1:lit[0]]
+            if riga.lstrip().startswith(('import', '//')) or 'assets/' in t:
+                continue
+            trovate.setdefault(valore(lit), p)
+    # zone «no-tr» degli altri file (missioni, skin, pacchetti…)
+    for cartella, _, files in os.walk(radice):
+        for f in files:
+            pf = os.path.join(cartella, f)
+            if not f.endswith('.dart') or pf in CATALOGHI or 'allenamento.dart' in pf:
+                continue
+            src = open(pf, encoding='utf8').read()
+            for m in re.finditer(r'// no-tr: inizio', src):
+                fine = src.find('// no-tr: fine', m.start())
+                for lit in scansiona(src[m.start():fine]):
+                    if not lit[3] and '$' not in lit[4] and (sembra_testo(lit[4]) or re.fullmatch(r'[A-ZÀ-Ý][a-zà-ÿ]+', lit[4])):
+                        trovate.setdefault(valore(lit), pf)
     return trovate
 
 

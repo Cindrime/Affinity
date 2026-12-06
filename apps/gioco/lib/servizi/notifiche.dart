@@ -21,7 +21,7 @@ class Notifiche {
     if (_pronto) return;
     tzdata.initializeTimeZones();
     try {
-      tz.setLocalLocation(tz.getLocation(tr('Europe/Rome')));
+      tz.setLocalLocation(tz.getLocation('Europe/Rome'));
     } catch (_) {}
     await _plugin.initialize(const InitializationSettings(
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),

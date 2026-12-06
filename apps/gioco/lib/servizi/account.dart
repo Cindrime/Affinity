@@ -127,7 +127,7 @@ class Account {
     }
     await _p.setStringList(_kCodaEco, coda.sublist(i));
   }
-  Map<String, String> get auth => token == null ? const {} : {'authorization': tr('Bearer {token}', {'token': token})};
+  Map<String, String> get auth => token == null ? const {} : {'authorization': 'Bearer $token'};
 
   Future<void> _ricorda() => _p.setString(
       _k,

@@ -83,6 +83,8 @@ def sembra_testo(t):
         return False  # chiavi, percorsi, nomi tecnici
     if t.startswith(('http', 'assets/', '/api', 'package:', 'dart:')) or '://' in t:
         return False
+    if re.fullmatch(r'[A-Z][a-z]+/[A-Z][a-z_]+|[\w-]+\.(png|jpg|webp|json|txt|gz|bin|mp3|wav)|Times New Roman|Bearer .*', t):
+        return False  # fusi orari, nomi di file, caratteri
     if re.fullmatch(r'[A-Z0-9_]+', t) or re.fullmatch(r'[A-Za-z]+[a-z][A-Z]\w*', t):
         return False  # costanti e nomi tipo AffinitySans
     pulito = re.sub(r'\$\{[^}]*\}|\$\w+', '', t)
