@@ -1,0 +1,663 @@
+[
+ {
+  "id": "gen-973ad31adb61705c4dd7",
+  "parola": "pappagallo",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il becco per arrampicarsi al secondo indizio lo rivelava troppo presto e il quinto ripeteva il quarto (imitare la voce): indizi riordinati e riscritti.",
+  "portata": "internazionale",
+  "motivoPortata": "Animale noto in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "pappagallo",
+     "pappagalli"
+    ],
+    "indizi": [
+     "Spesso ho piume colorate.",
+     "Molte specie vivono in stormi chiassosi.",
+     "Vivo spesso nelle foreste tropicali e mangio semi e frutta.",
+     "Uso il becco ricurvo anche per arrampicarmi.",
+     "Alcuni di noi imitano la voce umana e ripetono parole."
+    ],
+    "spiegazioni": [
+     "Ara e cacatua sono famosi per i colori vivaci delle piume.",
+     "I pappagalli vivono in gruppi rumorosi che comunicano tra loro.",
+     "Abitano soprattutto le foreste tropicali e mangiano semi, noci e frutta.",
+     "Il becco forte e ricurvo li aiuta ad arrampicarsi sui rami.",
+     "Il pappagallo cenerino è tra i migliori imitatori di parole umane."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "parrot",
+     "parrots"
+    ],
+    "indizi": [
+     "I often have colourful feathers.",
+     "Many of my kind live in noisy flocks.",
+     "I often live in tropical forests and eat seeds and fruit.",
+     "I also use my curved beak to climb.",
+     "Some of us imitate the human voice and repeat words."
+    ],
+    "spiegazioni": [
+     "Macaws and cockatoos are famous for their bright feathers.",
+     "Parrots live in noisy groups that call to each other.",
+     "They live mostly in tropical forests and eat seeds, nuts and fruit.",
+     "Their strong, curved beak helps them climb branches.",
+     "The African grey is one of the best mimics of human words."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "loro",
+     "loros",
+     "papagayo",
+     "papagayos",
+     "cotorra"
+    ],
+    "indizi": [
+     "A menudo tengo plumas de colores.",
+     "Muchas especies viven en bandadas ruidosas.",
+     "Suelo vivir en selvas tropicales y como semillas y fruta.",
+     "También uso mi pico curvo para trepar.",
+     "Algunos imitamos la voz humana y repetimos palabras."
+    ],
+    "spiegazioni": [
+     "Guacamayos y cacatúas son famosos por los colores vivos de sus plumas.",
+     "Los loros viven en grupos ruidosos que se llaman entre sí.",
+     "Viven sobre todo en selvas tropicales y comen semillas, nueces y fruta.",
+     "Su pico fuerte y curvo les ayuda a trepar por las ramas.",
+     "El loro gris africano es de los mejores imitadores de palabras humanas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "papagaio",
+     "papagaios",
+     "arara",
+     "periquito"
+    ],
+    "indizi": [
+     "Muitas vezes tenho penas coloridas.",
+     "Muitas espécies vivem em bandos barulhentos.",
+     "Costumo viver em florestas tropicais e como sementes e frutas.",
+     "Também uso o bico curvo para escalar.",
+     "Alguns de nós imitam a voz humana e repetem palavras."
+    ],
+    "spiegazioni": [
+     "Araras e cacatuas são famosas pelas cores vivas das penas.",
+     "Os papagaios vivem em grupos barulhentos que se chamam entre si.",
+     "Vivem sobretudo em florestas tropicais e comem sementes, castanhas e frutas.",
+     "O bico forte e curvo os ajuda a subir nos galhos.",
+     "O papagaio-cinzento é um dos melhores imitadores de palavras humanas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "perroquet",
+     "perroquets",
+     "perruche"
+    ],
+    "indizi": [
+     "J'ai souvent des plumes colorées.",
+     "Beaucoup d'espèces vivent en groupes bruyants.",
+     "Je vis souvent dans les forêts tropicales et mange graines et fruits.",
+     "J'utilise aussi mon bec crochu pour grimper.",
+     "Certains d'entre nous imitent la voix humaine et répètent des mots."
+    ],
+    "spiegazioni": [
+     "Aras et cacatoès sont célèbres pour les couleurs vives de leurs plumes.",
+     "Les perroquets vivent en groupes bruyants qui s'appellent entre eux.",
+     "Ils vivent surtout dans les forêts tropicales et mangent graines, noix et fruits.",
+     "Leur bec fort et crochu les aide à grimper aux branches.",
+     "Le gris du Gabon est l'un des meilleurs imitateurs de mots humains."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Papagei",
+     "Papageien",
+     "Sittich"
+    ],
+    "indizi": [
+     "Ich habe oft bunte Federn.",
+     "Viele Arten leben in lauten Schwärmen.",
+     "Ich lebe oft in Tropenwäldern und fresse Samen und Früchte.",
+     "Mit meinem krummen Schnabel klettere ich auch.",
+     "Manche von uns ahmen die menschliche Stimme nach und wiederholen Wörter."
+    ],
+    "spiegazioni": [
+     "Aras und Kakadus sind für ihre leuchtenden Federn berühmt.",
+     "Papageien leben in lauten Gruppen, die sich zurufen.",
+     "Sie leben vor allem in Tropenwäldern und fressen Samen, Nüsse und Früchte.",
+     "Ihr kräftiger, gebogener Schnabel hilft beim Klettern.",
+     "Der Graupapagei ist einer der besten Nachahmer menschlicher Wörter."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-979b8d35aaff4e56237f",
+  "parola": "formica",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il quarto indizio (operaie e regina) valeva anche per api e termiti e il quinto era una definizione: nuovo quarto (file e antenne), quinto sulla favola della cicala.",
+  "portata": "internazionale",
+  "motivoPortata": "Insetto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "formica",
+     "formiche"
+    ],
+    "indizi": [
+     "Può trasportare carichi notevoli.",
+     "Vive spesso in colonie.",
+     "Comunica mediante segnali chimici.",
+     "Cammina in lunghe file e ha antenne piegate a gomito.",
+     "Nella favola con la cicala lavora tutta l'estate per l'inverno."
+    ],
+    "spiegazioni": [
+     "Una formica può sollevare molte volte il proprio peso.",
+     "Le formiche vivono in colonie, a volte di milioni di individui.",
+     "Lasciano tracce di feromoni per indicare la strada alle compagne.",
+     "Camminano in fila seguendo la traccia; le antenne sono piegate a gomito.",
+     "Nella favola di Esopo la formica lavora d'estate mentre la cicala canta."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "ant",
+     "ants"
+    ],
+    "indizi": [
+     "It can carry remarkable loads.",
+     "It often lives in colonies.",
+     "It communicates with chemical signals.",
+     "It marches in long lines and has elbowed feelers.",
+     "In the fable with the cicada, it works all summer for the winter."
+    ],
+    "spiegazioni": [
+     "An ant can lift many times its own weight.",
+     "Ants live in colonies, sometimes of millions.",
+     "They leave pheromone trails to show others the way.",
+     "They walk in lines following the trail; their feelers bend like elbows.",
+     "In Aesop's fable the ant works all summer while the cicada sings."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "hormiga",
+     "hormigas"
+    ],
+    "indizi": [
+     "Puede cargar pesos notables.",
+     "Suele vivir en colonias.",
+     "Se comunica mediante señales químicas.",
+     "Forma largas filas y tiene antenas acodadas.",
+     "En la fábula de la cigarra trabaja todo el verano para el invierno."
+    ],
+    "spiegazioni": [
+     "Una hormiga puede levantar muchas veces su propio peso.",
+     "Las hormigas viven en colonias, a veces de millones.",
+     "Dejan rastros de feromonas para indicar el camino a las demás.",
+     "Caminan en fila siguiendo el rastro; sus antenas se doblan como un codo.",
+     "En la fábula de Esopo la hormiga trabaja en verano mientras la cigarra canta."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "formiga",
+     "formigas"
+    ],
+    "indizi": [
+     "Pode carregar cargas notáveis.",
+     "Costuma viver em colônias.",
+     "Comunica-se por sinais químicos.",
+     "Anda em longas filas e tem antenas dobradas.",
+     "Na fábula da cigarra, trabalha o verão todo para o inverno."
+    ],
+    "spiegazioni": [
+     "Uma formiga pode levantar muitas vezes o próprio peso.",
+     "As formigas vivem em colônias, às vezes de milhões.",
+     "Deixam trilhas de feromônios para mostrar o caminho às outras.",
+     "Andam em fila seguindo a trilha; as antenas dobram como um cotovelo.",
+     "Na fábula de Esopo a formiga trabalha no verão enquanto a cigarra canta."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "fourmi",
+     "fourmis"
+    ],
+    "indizi": [
+     "Cela peut porter des charges remarquables.",
+     "Cela vit souvent en colonies.",
+     "Cela communique par signaux chimiques.",
+     "Cela avance en longues files et a des antennes coudées.",
+     "Dans la fable avec la cigale, elle travaille tout l'été pour l'hiver."
+    ],
+    "spiegazioni": [
+     "Une fourmi peut soulever bien plus que son propre poids.",
+     "Les fourmis vivent en colonies, parfois de millions d'individus.",
+     "Elles laissent des traces de phéromones pour guider les autres.",
+     "Elles marchent en file en suivant la trace ; leurs antennes sont coudées.",
+     "Dans la fable d'Ésope, la fourmi travaille l'été pendant que la cigale chante."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Ameise",
+     "Ameisen"
+    ],
+    "indizi": [
+     "Es kann erstaunliche Lasten tragen.",
+     "Es lebt oft in Kolonien.",
+     "Es verständigt sich mit chemischen Signalen.",
+     "Es läuft in langen Reihen und hat geknickte Fühler.",
+     "In der Fabel mit der Grille arbeitet es den ganzen Sommer für den Winter."
+    ],
+    "spiegazioni": [
+     "Eine Ameise kann ein Vielfaches ihres Gewichts heben.",
+     "Ameisen leben in Kolonien, manchmal mit Millionen Tieren.",
+     "Sie legen Duftspuren aus, um anderen den Weg zu zeigen.",
+     "Sie laufen der Spur nach in Reihen; ihre Fühler sind geknickt.",
+     "In Äsops Fabel arbeitet die Ameise im Sommer, während die Grille singt."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-982be257d406370e6fcd",
+  "parola": "microscopio",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il quinto indizio ripeteva il quarto (osservare cose piccolissime): sostituito con il microscopio elettronico.",
+  "portata": "internazionale",
+  "motivoPortata": "Strumento comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "microscopio",
+     "microscopi"
+    ],
+    "indizi": [
+     "Si usa in laboratorio.",
+     "Può avere lenti.",
+     "Ingrandisce piccoli campioni.",
+     "Permette di osservare cellule e microrganismi.",
+     "Ne esiste una versione che usa elettroni invece della luce."
+    ],
+    "spiegazioni": [
+     "Il microscopio è uno strumento tipico dei laboratori di biologia e medicina.",
+     "Il microscopio ottico usa una serie di lenti.",
+     "Ingrandisce campioni posti su un vetrino.",
+     "Con il microscopio si vedono cellule, batteri e altri microrganismi.",
+     "Il microscopio elettronico usa fasci di elettroni e ingrandisce molto di più."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "microscope",
+     "microscopes"
+    ],
+    "indizi": [
+     "It is used in laboratories.",
+     "It can have lenses.",
+     "It magnifies small samples.",
+     "It lets you see cells and microorganisms.",
+     "There is a version that uses electrons instead of light."
+    ],
+    "spiegazioni": [
+     "The microscope is a typical tool in biology and medical labs.",
+     "The light microscope uses a series of lenses.",
+     "It magnifies samples placed on a glass slide.",
+     "With a microscope you can see cells, bacteria and other microbes.",
+     "The electron microscope uses beams of electrons and magnifies far more."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "microscopio",
+     "microscopios"
+    ],
+    "indizi": [
+     "Se usa en el laboratorio.",
+     "Puede tener lentes.",
+     "Amplía muestras pequeñas.",
+     "Permite ver células y microorganismos.",
+     "Existe una versión que usa electrones en vez de luz."
+    ],
+    "spiegazioni": [
+     "El microscopio es típico de los laboratorios de biología y medicina.",
+     "El microscopio óptico usa una serie de lentes.",
+     "Amplía muestras colocadas sobre un portaobjetos.",
+     "Con el microscopio se ven células, bacterias y otros microorganismos.",
+     "El microscopio electrónico usa haces de electrones y amplía mucho más."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "microscópio",
+     "microscópios"
+    ],
+    "indizi": [
+     "Usa-se no laboratório.",
+     "Pode ter lentes.",
+     "Amplia pequenas amostras.",
+     "Permite ver células e microrganismos.",
+     "Existe uma versão que usa elétrons em vez de luz."
+    ],
+    "spiegazioni": [
+     "O microscópio é típico dos laboratórios de biologia e medicina.",
+     "O microscópio óptico usa uma série de lentes.",
+     "Amplia amostras colocadas numa lâmina de vidro.",
+     "Com o microscópio se veem células, bactérias e outros micróbios.",
+     "O microscópio eletrônico usa feixes de elétrons e amplia muito mais."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "microscope",
+     "microscopes"
+    ],
+    "indizi": [
+     "Cela sert au laboratoire.",
+     "Cela peut avoir des lentilles.",
+     "Cela grossit de petits échantillons.",
+     "Cela permet de voir cellules et micro-organismes.",
+     "Il en existe une version qui utilise des électrons au lieu de la lumière."
+    ],
+    "spiegazioni": [
+     "Le microscope est typique des laboratoires de biologie et de médecine.",
+     "Le microscope optique utilise une série de lentilles.",
+     "Il grossit des échantillons posés sur une lame de verre.",
+     "Au microscope, on voit cellules, bactéries et autres micro-organismes.",
+     "Le microscope électronique utilise des faisceaux d'électrons et grossit bien plus."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Mikroskop",
+     "Mikroskope"
+    ],
+    "indizi": [
+     "Man nutzt es im Labor.",
+     "Es kann Linsen haben.",
+     "Es vergrößert kleine Proben.",
+     "Damit sieht man Zellen und Mikroorganismen.",
+     "Es gibt eine Version, die Elektronen statt Licht nutzt."
+    ],
+    "spiegazioni": [
+     "Das Mikroskop ist typisch für Biologie- und Medizinlabore.",
+     "Das Lichtmikroskop nutzt mehrere Linsen.",
+     "Es vergrößert Proben auf einem Glasplättchen.",
+     "Mit dem Mikroskop sieht man Zellen, Bakterien und andere Mikroben.",
+     "Das Elektronenmikroskop nutzt Elektronenstrahlen und vergrößert viel stärker."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-985bd4292d28cf79f5f9",
+  "parola": "riso",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Risotto» conteneva la radice della parola e il quinto era una definizione: nuovo quarto (campi allagati e sushi), quinto con le varietà.",
+  "portata": "internazionale",
+  "motivoPortata": "Alimento comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "riso"
+    ],
+    "indizi": [
+     "È un alimento base in molte culture.",
+     "Si cucina spesso in acqua.",
+     "Ha chicchi di diverse varietà.",
+     "Cresce in campi allagati e si usa per il sushi.",
+     "Basmati, arborio e carnaroli ne sono varietà."
+    ],
+    "spiegazioni": [
+     "Il riso è il cibo principale di metà della popolazione mondiale.",
+     "Si cuoce bollito in acqua o assorbendo il brodo.",
+     "Esistono migliaia di varietà, a chicco lungo, medio o tondo.",
+     "Le risaie sono campi allagati; il riso è la base del sushi giapponese.",
+     "Basmati, arborio e carnaroli sono varietà di riso famose."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "rice"
+    ],
+    "indizi": [
+     "It is a staple food in many cultures.",
+     "It is often cooked in water.",
+     "Its grains come in many varieties.",
+     "It grows in flooded fields and is used for sushi.",
+     "Basmati, arborio and carnaroli are varieties of it."
+    ],
+    "spiegazioni": [
+     "Rice is the main food of half the world's population.",
+     "It is boiled in water or cooked by absorbing stock.",
+     "There are thousands of varieties, with long, medium or round grains.",
+     "Paddy fields are flooded; rice is the base of Japanese sushi.",
+     "Basmati, arborio and carnaroli are famous rice varieties."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "arroz"
+    ],
+    "indizi": [
+     "Es un alimento básico en muchas culturas.",
+     "Se cocina a menudo en agua.",
+     "Tiene granos de muchas variedades.",
+     "Crece en campos inundados y se usa para el sushi.",
+     "Basmati, arborio y carnaroli son variedades suyas."
+    ],
+    "spiegazioni": [
+     "El arroz es el alimento principal de la mitad de la población mundial.",
+     "Se cuece en agua o absorbiendo caldo, como en la paella.",
+     "Hay miles de variedades, de grano largo, medio o redondo.",
+     "Los arrozales son campos inundados; el arroz es la base del sushi.",
+     "Basmati, arborio y carnaroli son variedades de arroz famosas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "arroz"
+    ],
+    "indizi": [
+     "É um alimento básico em muitas culturas.",
+     "Cozinha-se muitas vezes em água.",
+     "Tem grãos de muitas variedades.",
+     "Cresce em campos alagados e se usa no sushi.",
+     "Basmati, arbório e carnaroli são variedades dele."
+    ],
+    "spiegazioni": [
+     "O arroz é o alimento principal de metade da população mundial.",
+     "Cozinha-se em água ou absorvendo caldo.",
+     "Há milhares de variedades, de grão longo, médio ou redondo.",
+     "Os arrozais são campos alagados; o arroz é a base do sushi.",
+     "Basmati, arbório e carnaroli são variedades de arroz famosas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "riz"
+    ],
+    "indizi": [
+     "C'est un aliment de base dans de nombreuses cultures.",
+     "Cela se cuit souvent dans l'eau.",
+     "Ses grains existent en nombreuses variétés.",
+     "Cela pousse dans des champs inondés et sert pour les sushis.",
+     "Basmati, arborio et carnaroli en sont des variétés."
+    ],
+    "spiegazioni": [
+     "Le riz est l'aliment principal de la moitié de la population mondiale.",
+     "On le cuit à l'eau ou en lui faisant absorber un bouillon.",
+     "Il existe des milliers de variétés, à grain long, moyen ou rond.",
+     "Les rizières sont des champs inondés ; le riz est la base des sushis.",
+     "Basmati, arborio et carnaroli sont des variétés de riz célèbres."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Reis"
+    ],
+    "indizi": [
+     "Es ist in vielen Kulturen ein Grundnahrungsmittel.",
+     "Man kocht es oft in Wasser.",
+     "Seine Körner gibt es in vielen Sorten.",
+     "Es wächst auf überfluteten Feldern und wird für Sushi gebraucht.",
+     "Basmati, Arborio und Carnaroli sind Sorten davon."
+    ],
+    "spiegazioni": [
+     "Reis ist das Hauptnahrungsmittel der halben Weltbevölkerung.",
+     "Man kocht ihn in Wasser oder lässt ihn Brühe aufsaugen.",
+     "Es gibt Tausende Sorten mit langem, mittlerem oder rundem Korn.",
+     "Reisfelder sind überflutet; Reis ist die Grundlage von Sushi.",
+     "Basmati, Arborio und Carnaroli sind bekannte Reissorten."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-996c9ca2ada1c005cf2f",
+  "parola": "tartaruga",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Depone uova» al terzo indizio valeva per troppi animali e il quinto ripeteva il quarto (guscio): uova nella sabbia al terzo, favola della lepre al quinto.",
+  "portata": "internazionale",
+  "motivoPortata": "Animale noto in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "tartaruga",
+     "tartarughe",
+     "testuggine"
+    ],
+    "indizi": [
+     "Alcune specie vivono a lungo.",
+     "Può abitare terra o acqua.",
+     "Depone le uova nella sabbia.",
+     "Il carapace protegge il suo corpo.",
+     "Nella favola batte la lepre in una gara, procedendo piano."
+    ],
+    "spiegazioni": [
+     "Le tartarughe giganti possono superare i cento anni di vita.",
+     "Esistono tartarughe di terra, d'acqua dolce e marine.",
+     "Le tartarughe marine scavano buche sulla spiaggia per deporre le uova.",
+     "Il carapace è il guscio osseo che copre il dorso della tartaruga.",
+     "Nella favola di Esopo la tartaruga, lenta ma costante, batte la lepre."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "turtle",
+     "turtles",
+     "tortoise",
+     "tortoises"
+    ],
+    "indizi": [
+     "Some species live very long.",
+     "It can live on land or in water.",
+     "It lays its eggs in the sand.",
+     "Its shell protects its body.",
+     "In the fable it beats the hare in a race by going slowly."
+    ],
+    "spiegazioni": [
+     "Giant tortoises can live more than a hundred years.",
+     "There are land, freshwater and sea turtles.",
+     "Sea turtles dig holes on beaches to lay their eggs.",
+     "The shell is the bony case that covers its back.",
+     "In Aesop's fable the slow but steady tortoise beats the hare."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "tortuga",
+     "tortugas"
+    ],
+    "indizi": [
+     "Algunas especies viven mucho.",
+     "Puede habitar en tierra o en agua.",
+     "Pone los huevos en la arena.",
+     "Su caparazón protege su cuerpo.",
+     "En la fábula gana una carrera a la liebre, avanzando despacio."
+    ],
+    "spiegazioni": [
+     "Las tortugas gigantes pueden superar los cien años.",
+     "Hay tortugas terrestres, de agua dulce y marinas.",
+     "Las tortugas marinas cavan hoyos en la playa para poner los huevos.",
+     "El caparazón es la coraza ósea que cubre su lomo.",
+     "En la fábula de Esopo la tortuga, lenta pero constante, gana a la liebre."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "tartaruga",
+     "tartarugas",
+     "jabuti",
+     "cágado"
+    ],
+    "indizi": [
+     "Algumas espécies vivem muito.",
+     "Pode viver em terra ou na água.",
+     "Põe os ovos na areia.",
+     "Seu casco protege o corpo.",
+     "Na fábula vence a lebre numa corrida, andando devagar."
+    ],
+    "spiegazioni": [
+     "As tartarugas gigantes podem passar dos cem anos.",
+     "Há tartarugas terrestres, como o jabuti, de água doce e marinhas.",
+     "As tartarugas marinhas cavam buracos na praia para pôr os ovos.",
+     "O casco é a carapaça óssea que cobre suas costas.",
+     "Na fábula de Esopo a tartaruga, lenta mas constante, vence a lebre."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "tortue",
+     "tortues"
+    ],
+    "indizi": [
+     "Certaines espèces vivent très longtemps.",
+     "Cela peut vivre sur terre ou dans l'eau.",
+     "Cela pond ses œufs dans le sable.",
+     "Sa carapace protège son corps.",
+     "Dans la fable, cela bat le lièvre à la course en avançant lentement."
+    ],
+    "spiegazioni": [
+     "Les tortues géantes peuvent dépasser cent ans.",
+     "Il existe des tortues terrestres, d'eau douce et marines.",
+     "Les tortues marines creusent des trous sur la plage pour pondre.",
+     "La carapace est l'enveloppe osseuse qui couvre son dos.",
+     "Dans la fable, la tortue, lente mais régulière, bat le lièvre."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schildkröte",
+     "Schildkröten"
+    ],
+    "indizi": [
+     "Manche Arten werden sehr alt.",
+     "Es kann an Land oder im Wasser leben.",
+     "Es legt seine Eier in den Sand.",
+     "Sein Panzer schützt den Körper.",
+     "In der Fabel schlägt es den Hasen im Wettlauf, obwohl es langsam ist."
+    ],
+    "spiegazioni": [
+     "Riesenschildkröten können über hundert Jahre alt werden.",
+     "Es gibt Land-, Süßwasser- und Meeresschildkröten.",
+     "Meeresschildkröten graben am Strand Löcher für ihre Eier.",
+     "Der Panzer ist die knöcherne Hülle, die den Rücken bedeckt.",
+     "In Äsops Fabel besiegt die langsame, aber beharrliche Schildkröte den Hasen."
+    ]
+   }
+  }
+ }
+]
