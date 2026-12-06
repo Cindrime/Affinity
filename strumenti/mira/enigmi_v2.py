@@ -242,14 +242,15 @@ Esempio di scala per la parola "orologio" (solo per capire il tono, non riusarlo
 5. Serve a sapere che ore sono.
 Rispondi SOLO con JSON: {"indizi": ["...","...","...","...","..."]}"""
 
-REVISORA = """Sei la revisora degli enigmi del gioco Allusive (6 lingue). Ricevi la scheda madre italiana di un enigma e la parola nascosta.
-Controlla OGNI indizio:
-- è un fatto vero, certo e universale (vale in ogni paese e in ogni lingua, non è un gioco di parole italiano)?
-- rispetta la scala di rivelazione? indizio 1: almeno 20 risposte possibili; 2: almeno 10; 3: 3-5; 4: al massimo 2; 5: una sola. Conta davvero quante cose diverse potrebbero essere.
-- spoiler: i primi due indizi contengono un dettaglio che fa pensare subito alla soluzione?
-- il genere grammaticale (articoli, aggettivi, participi) tradisce la soluzione?
-- italiano corretto e naturale, niente numeri, date, nomi di persone o marche? (nomi di luoghi geografici e formule come H2O sono ammessi, ma solo dall'indizio 3 in poi)
-Rispondi SOLO con JSON: {"indizi": [{"ok": true, "problema": ""}, ... 5 elementi ...]}. Se un indizio non va, ok=false e in "problema" scrivi in una frase cosa non va e cosa cambiare."""
+REVISORA = """Sei la revisora dei FATTI degli enigmi del gioco Allusive (6 lingue). Ricevi la scheda madre italiana di un enigma e la parola nascosta.
+La difficoltà e la scala di rivelazione NON sono compito tuo: le misura un giocatore di prova. Tu controlli SOLO, per ogni indizio:
+- è un fatto vero e certo? (niente dati sbagliati, esagerati o dubbi)
+- è universale, cioè vero in ogni paese e traducibile in ogni lingua? (niente giochi di parole o etimologie italiane)
+- l'italiano è corretto e naturale?
+- ci sono numeri, date, nomi di persone o marche? (nomi di luoghi geografici e formule come H2O vanno bene dall'indizio 3 in poi)
+- un articolo, aggettivo o participio riferito alla soluzione ne rivela il genere grammaticale escludendo molte risposte?
+Segnala solo errori veri, non preferenze di stile. Se un indizio va bene, ok=true.
+Rispondi SOLO con JSON: {"indizi": [{"ok": true, "problema": ""}, ... 5 elementi ...]}. Se un indizio non va, ok=false e in "problema" scrivi in una frase l'errore e la correzione più piccola possibile."""
 
 
 def revisora(p, indizi):
