@@ -3,6 +3,7 @@ import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import '../widget/portale_affinity.dart';
+import 'archivio_daily.dart';
 import 'avventura.dart';
 import 'bacheca.dart';
 import 'categorie.dart';
@@ -103,6 +104,31 @@ class _SchermataModalitaState extends State<SchermataModalita> {
                       color: dailyFatta ? const Color(0xFF8EE6B0) : kOroChiaro, size: 30),
                   ]),
                 ),
+              ),
+            ),
+          ),
+          // Archivio dei Daily (F3, 6/12/2026): recuperare i giorni saltati degli ultimi 30
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () async {
+                await Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataArchivioDaily(gioco: g)));
+                if (mounted) setState(() {});
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xCC15122C),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: kBordoOro),
+                ),
+                child: const Row(children: [
+                  Icon(Icons.history_rounded, color: kOroChiaro, size: 22),
+                  SizedBox(width: 10),
+                  Expanded(child: Text('Archivio Daily · recupera i giorni saltati', style: TextStyle(color: kTesto, fontSize: 13.5, fontWeight: FontWeight.w600))),
+                  Icon(Icons.chevron_right_rounded, color: kOroChiaro),
+                ]),
               ),
             ),
           ),

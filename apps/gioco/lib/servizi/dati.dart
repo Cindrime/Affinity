@@ -101,6 +101,9 @@ class Progressi {
   /// Personalizzazioni Studio 6 scelte: categoria (aure, vittorie, ingressi, scie, sfere, temi) → id.
   Map<String, String> cosmetiche = {};
   int serieDaily = 0, recordSerie = 0;
+  /// Archivio dei Daily (F3): giorno (aaaa-mm-gg) → serie raggiunta quel giorno, per gli ultimi 45 giorni.
+  /// Ci sono sia i Daily giocati nel giorno giusto sia quelli recuperati dall'archivio.
+  Map<String, int> giorniDaily = {};
   int monete = 120;
   String? ultimaDaily;
   String nome = 'Giocatore';
@@ -196,6 +199,7 @@ class Progressi {
     recordSerie = (j['record'] ?? 0) as int;
     monete = (j['monete'] ?? 120) as int;
     ultimaDaily = j['ultimaDaily'] as String?;
+    giorniDaily = {for (final e in ((j['giorniDaily'] as Map?) ?? {}).entries) e.key.toString(): (e.value as num).toInt()};
     nome = (j['nome'] as String?) ?? 'Giocatore';
     cornice = (j['cornice'] as String?) ?? 'nessuna';
     titolo = (j['titolo'] as String?) ?? '';
@@ -370,23 +374,17 @@ class Progressi {
     if (p.modo == Modo.daily && !dailyFatta(oggiDaily ?? DateTime.now())) {
       // il giorno del Daily lo dà il server: spostare l'orologio del telefono non serve (anti-trucchi)
       final oggi = oggiDaily ?? DateTime.now();
-      final ieri = giorno(oggi.subtract(const Duration(days: 1)));
-      // giorno di grazia: niente serie punitive; ogni scudo copre un giorno saltato
-      if (ultimaDaily == ieri) {
-        serieDaily++;
-      } else {
-        final ultima = ultimaDaily == null ? null : DateTime.tryParse(ultimaDaily!);
-        final saltati = ultima == null ? 999 : DateTime(oggi.year, oggi.month, oggi.day).difference(ultima).inDays - 1;
-        if (serieDaily > 0 && saltati >= 1 && saltati <= scudi) {
-          scudi -= saltati;
-          scudiUsati = saltati;
-          serieDaily++;
-        } else {
-          serieDaily = 1;
-        }
-      }
+      final g = giorno(oggi);
+      // giorno di grazia: niente serie punitive; ogni scudo copre un giorno saltato.
+      // Il giorno prima che conta è l'ultimo Daily giocato o recuperato dall'archivio.
+      final (serie, usati) = _serieDel(g);
+      scudi -= usati;
+      scudiUsati = usati;
+      serieDaily = serie;
+      giorniDaily[g] = serie;
+      _potaGiorniDaily(g);
       if (serieDaily > recordSerie) recordSerie = serieDaily;
-      ultimaDaily = giorno(oggi);
+      ultimaDaily = g;
       if (p.risolta) daily = 40;
     }
     for (var l = livelloPrima + 1; l <= livello; l++) {
@@ -405,6 +403,73 @@ class Progressi {
         scudiUsati: scudiUsati,
         deltaElo: deltaElo,
         provaSbloccata: !provaPrima && provaDisponibile);
+  }
+
+  /// Serie che si raggiunge giocando il Daily del giorno [g], e scudi che servono per arrivarci.
+  (int, int) _serieDel(String g) {
+    final ultima = ultimaDaily;
+    // chi giocava già prima dell'archivio: il suo ultimo Daily vale con la serie che aveva
+    if (ultima != null && serieDaily > 0 && ultima != g) giorniDaily.putIfAbsent(ultima, () => serieDaily);
+    String? prima;
+    for (final k in giorniDaily.keys) {
+      if (k.compareTo(g) < 0 && (prima == null || k.compareTo(prima) > 0)) prima = k;
+    }
+    if (prima == null) return (1, 0);
+    final base = giorniDaily[prima]!;
+    final saltati = DateTime.parse(g).difference(DateTime.parse(prima)).inDays - 1;
+    if (saltati <= 0) return (base + 1, 0);
+    if (base > 0 && saltati <= scudi) return (base + 1, saltati);
+    return (1, 0);
+  }
+
+  void _potaGiorniDaily(String oggi) {
+    final limite = giorno(DateTime.parse(oggi).subtract(const Duration(days: 45)));
+    giorniDaily.removeWhere((k, _) => k.compareTo(limite) < 0);
+  }
+
+  /// Il Daily del giorno [g] è già stato giocato (nel suo giorno o dall'archivio)?
+  bool dailyGiocato(String g) =>
+      giorniDaily.containsKey(g) || ultimaDaily == g ||
+      storico.any((x) => x['m'] == 'daily' && (x['q'] ?? '').toString().startsWith(g));
+
+  /// Archivio dei Daily (F3): un giorno saltato degli ultimi 30 si può recuperare, senza i premi del Daily
+  /// (niente bonus di 40 monete né classifica), ma conta per la serie. Se ricuce un buco, la serie riparte
+  /// da dove si era fermata; non scende mai. [oggi] è il giorno del server.
+  Future<int> recuperaDaily(String g, DateTime oggi) async {
+    final o = giorno(oggi);
+    if (g.compareTo(o) >= 0 || dailyGiocato(g)) return 0;
+    if (DateTime.parse(o).difference(DateTime.parse(g)).inDays > 30) return 0;
+    final (serie, usati) = _serieDel(g);
+    scudi -= usati;
+    final vecchi = Map<String, int>.from(giorniDaily);
+    // serie del giorno giocato prima di [g] (se c'era): serve per capire quali giorni dopo erano coperti da scudi
+    String? primaDiG;
+    for (final k in vecchi.keys) {
+      if (k.compareTo(g) < 0 && (primaDiG == null || k.compareTo(primaDiG) > 0)) primaDiG = k;
+    }
+    giorniDaily[g] = serie;
+    // i giorni dopo, già giocati, si ricalcolano: se erano attaccati (o coperti da scudi) proseguono la serie
+    final dopo = giorniDaily.keys.where((k) => k.compareTo(g) > 0).toList()..sort();
+    var prec = g, vecchioPrec = primaDiG == null ? -1 : vecchi[primaDiG]!, nuovoPrec = serie;
+    for (final k in dopo) {
+      final v = vecchi[k]!;
+      final attaccato = DateTime.parse(k).difference(DateTime.parse(prec)).inDays == 1 || v == vecchioPrec + 1;
+      final n = attaccato ? math.max(v, nuovoPrec + 1) : v;
+      giorniDaily[k] = n;
+      prec = k; vecchioPrec = v; nuovoPrec = n;
+    }
+    final ultimo = giorniDaily.keys.reduce((a, b) => a.compareTo(b) > 0 ? a : b);
+    final serieUltimo = giorniDaily[ultimo]!;
+    if (ultimaDaily == null || ultimo.compareTo(ultimaDaily!) > 0) {
+      ultimaDaily = ultimo;
+      serieDaily = serieUltimo;
+    } else if (ultimo == ultimaDaily) {
+      serieDaily = math.max(serieDaily, serieUltimo);
+    }
+    if (serieDaily > recordSerie) recordSerie = serieDaily;
+    _potaGiorniDaily(o);
+    await salva();
+    return serieDaily;
   }
 
   Map<String, dynamic> toJson() => {
@@ -435,6 +500,7 @@ class Progressi {
         'record': recordSerie,
         'monete': monete,
         'ultimaDaily': ultimaDaily,
+        'giorniDaily': giorniDaily,
         'nome': nome,
         'cornice': cornice,
         'titolo': titolo,
@@ -743,6 +809,34 @@ class Gioco {
       } catch (_) {}
     }
     return _dailyServer ?? catalogo.daily(oggiDaily);
+  }
+
+  /// Archivio dei Daily (F3): i giorni degli ultimi 30 (oggi escluso), dal più recente.
+  /// Per i giorni che il server non ha (o senza rete) usa il Daily del catalogo sul telefono.
+  Future<List<(String, Enigma)>> archivioDaily() async {
+    final dalServer = <String, Enigma>{};
+    try {
+      final r = await server.get('/api/daily/archivio', attesa: const Duration(seconds: 8));
+      if (r.statusCode == 200) {
+        final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+        if (j['oggi'] is String) giornoServer = j['oggi'] as String;
+        for (final x in (j['giorni'] as List? ?? const [])) {
+          if (x is Map && x['giorno'] is String && x['enigma'] is Map) {
+            dalServer[x['giorno'] as String] =
+                Enigma.daJson({...Map<String, dynamic>.from(x['enigma'] as Map), 'autore': 'aehtra', 'daily': true});
+          }
+        }
+      }
+    } catch (_) {}
+    final oggi = oggiDaily;
+    return [
+      for (var i = 1; i <= 30; i++)
+        () {
+          final d = DateTime(oggi.year, oggi.month, oggi.day - i);
+          final g = Progressi.giorno(d);
+          return (g, dalServer[g] ?? catalogo.daily(d));
+        }(),
+    ];
   }
 
   /// Codice anonimo del telefono (per la classifica del Daily degli ospiti).
