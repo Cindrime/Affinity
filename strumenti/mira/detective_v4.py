@@ -68,11 +68,17 @@ Più avanti sarà smontata da questi fatti: %s — quindi deve essere compatibil
 Non deve puntare a nessun altro sospettato. Puoi citare il suo nome.%s
 Rispondi SOLO con JSON: {"fatto":"","perche_sembra_vero":"","come_viene_smontata":""}"""
 
+ALIBI = """Scrivi un FALSO ALIBI per %s (id %s), il vero colpevole: un fatto che sembra vero (testimone, registro, scontrino, traccia)
+e che fa credere che all'ora del fatto fosse altrove o occupato. Deve essere credibile quanto un indizio vero e coerente con il suo
+alibi dichiarato e con la cronologia pubblica. In realtà è falso o frainteso, per il motivo indicato nel segreto del caso: sarà smontato
+SOLO dal grande indizio finale. Massimo 2 frasi, senza la parola "colpevole". Puoi citare il suo nome.%s
+Rispondi SOLO con JSON: {"fatto":"","perche_sembra_vero":"","come_viene_smontato":""}"""
+
 SUPPORTO = """Scrivi un fatto vero (massimo 2 frasi) legato al movente vero del colpevole, ma senza nomi di sospettati e senza ruoli
 che lo identifichino da solo: da solo deve poter riguardare almeno due sospettati. Rispondi SOLO con JSON: {"fatto":""}"""
 
 GRANDE = """Scrivi il GRANDE INDIZIO finale (2-3 frasi): la prova che, unita agli indizi veri, inchioda il colpevole e smonta il suo alibi
-dichiarato. Qui il nome si può fare. Rispondi SOLO con JSON: {"grande_indizio":"","spiegazione_finale":"ricostruzione completa con orari"}"""
+dichiarato e il falso alibi indicato (spiega perché quel falso alibi non regge). Qui il nome si può fare. Rispondi SOLO con JSON: {"grande_indizio":"","spiegazione_finale":"ricostruzione completa con orari"}"""
 
 PIANO = """Per ogni capitolo del giallo scrivi titolo (massimo 6 parole) e sintesi (2-3 frasi: dove si svolge, chi si interroga, cosa
 si scopre) che faccia emergere in modo naturale ESATTAMENTE gli indizi indicati, nell'ordine. Il colpevole non viene rivelato.
@@ -155,6 +161,24 @@ def fai_falso(b, bersaglio, smontato_da, rec):
     return testo  # la migliore disponibile: lo decide poi la prova finale
 
 
+def fai_alibi(b, segreto, colp, rec):
+    nota = ""
+    s = next(x for x in b["sospettati"] if x["id"] == colp)
+    testo, come = "", ""
+    for t in range(3):
+        f = mira(ALIBI % (s["nome"], colp, nota), json.dumps({"scheda": b, "segreto": segreto}, ensure_ascii=False), pensa=True)
+        testo, come = pulisci(f.get("fatto", "")), f.get("come_viene_smontato", "")
+        sc, perche = scagionati(b, [testo])
+        prob = [] if colp in sc else ["il falso alibi non convince: deve sembrare che %s fosse davvero altrove" % s["nome"]]
+        prob += ["caratteri non latini"] if STRANI.search(testo) else []
+        rec.setdefault("alibi_prove", []).append({"fatto": testo, "scagionati": sorted(sc), "problemi": prob})
+        salva()
+        if not prob:
+            break
+        nota = "\nVersione precedente scartata: " + "; ".join(prob) + " — " + testo
+    return testo, come
+
+
 def ossatura(tema, rec, prima=None):
     if prima and prima.get("base") and prima.get("segreto") and prima.get("colpevole_id"):
         return ossatura_da(prima["base"], prima["segreto"], prima["colpevole_id"], rec, prima.get("coppie", {}))
@@ -172,6 +196,13 @@ def ossatura(tema, rec, prima=None):
     nome_c = next(s["nome"] for s in b["sospettati"] if s["id"] == colp)
     segreto = pulisci_tutto(mira(SEGRETO % nome_c, json.dumps(b, ensure_ascii=False), pensa=True))
     return ossatura_da(b, segreto, colp, rec, {})
+
+
+def testi(o):
+    t = v3.testi_indizi(o)
+    if o.get("falso_alibi"):
+        t["F5"] = o["falso_alibi"]["fatto"]
+    return t
 
 
 def ossatura_da(b, segreto, colp, rec, gia):
@@ -196,6 +227,7 @@ def ossatura_da(b, segreto, colp, rec, gia):
     f2 = fai_falso(b, inn[1], [v3_, v4], rec)
     f3 = fai_falso(b, inn[2], [v5, v6], rec)
     f4 = fai_falso(b, inn[2], [v5, v6], rec)
+    f5, come5 = fai_alibi(b, segreto, colp, rec)
     sup = ""
     for _ in range(3):
         sup = pulisci(mira(SUPPORTO, json.dumps({"scheda": b, "segreto": segreto}, ensure_ascii=False)).get("fatto", ""))
@@ -217,19 +249,25 @@ def ossatura_da(b, segreto, colp, rec, gia):
              {"id": "F2", "fatto": f2, "punta_a_id": inn[1], "smentito_da": "V4"},
              {"id": "F3", "fatto": f3, "punta_a_id": inn[2], "smentito_da": "V6"},
              {"id": "F4", "fatto": f4, "punta_a_id": inn[2], "smentito_da": "V6"}],
-         "capitoli": [{"numero": 1, "indizi": ["F1", "F2", "V1"]}, {"numero": 2, "indizi": ["V2", "V3", "F3"]},
+         "falso_alibi": {"id": "F5", "fatto": f5, "scagiona_id": colp, "smentito_da": "grande_indizio", "come": come5},
+         "capitoli": [{"numero": 1, "indizi": ["F1", "F2", "V1"]}, {"numero": 2, "indizi": ["V2", "V3", "F3", "F5"]},
                       {"numero": 3, "indizi": ["V4", "V5", "F4"]}, {"numero": 4, "indizi": ["V6", "V7"]}]}
-    g = mira(GRANDE, json.dumps({"ossatura": o, "segreto": segreto, "cronologia": b.get("cronologia")}, ensure_ascii=False), pensa=True)
+    g = mira(GRANDE, json.dumps({"ossatura": o, "segreto": segreto, "cronologia": b.get("cronologia"), "falso_alibi_da_smontare": o["falso_alibi"]}, ensure_ascii=False), pensa=True)
     o["grande_indizio"] = pulisci(g.get("grande_indizio", ""))
     o["spiegazione_finale"] = pulisci(g.get("spiegazione_finale", ""))
-    ti = v3.testi_indizi(o)
+    ti = testi(o)
     piano = mira(PIANO, json.dumps({"base": b, "capitoli": [[ti[i] for i in c["indizi"]] for c in o["capitoli"]]}, ensure_ascii=False)).get("capitoli", [])
     for c, p in zip(o["capitoli"], piano + [{}] * 4):
         c["titolo"], c["sintesi"] = pulisci(p.get("titolo", "")), pulisci(p.get("sintesi", ""))
     # le moventi «falsi» sono quelli apparenti degli innocenti
     o["moventi_apparenti"] = {s["id"]: s.get("movente_apparente", "") for s in b["sospettati"]}
     o["luoghi"], o["cronologia"] = b.get("luoghi"), b.get("cronologia")
-    prob = v3.controlla_ossatura(o)
+    copia = json.loads(json.dumps(o))
+    for c in copia["capitoli"]:
+        c["indizi"] = [i for i in c["indizi"] if i != "F5"]
+    prob = v3.controlla_ossatura(copia)
+    if not o["falso_alibi"]["fatto"] or nomi_in(o["falso_alibi"]["fatto"], b) != [v3.nome_di(o, colp)]:
+        prob.append("il falso alibi deve nominare solo il colpevole")
     return o, prob
 
 
@@ -250,7 +288,7 @@ def un_caso(tema, parole, buone):
         rec["tempi"]["ossatura"] = round(time.time() - t0)
         rec["ossatura"], rec["problemi_ossatura"] = o, prob
         if o and not prob:
-            ind = list(v3.testi_indizi(o).values())
+            ind = list(testi(o).values())
             random.shuffle(ind)
             rec["prova_difficolta_ossatura"] = mira(v3.INV_OSS, json.dumps({"sospettati": o["sospettati"], "indizi": ind}, ensure_ascii=False), pensa=True)
         salva()
@@ -271,7 +309,7 @@ def storia(o, parole, buone, rec, t0):
     pw = mira(v3.PAROLE % ", ".join(elenco), json.dumps(o["capitoli"], ensure_ascii=False)).get("parole", [])
     pw = [p if p in parole else random.choice(elenco) for p in (pw + elenco)[:4]]
     rec["parole"] = pw
-    ti = v3.testi_indizi(o)
+    ti = testi(o)
     intro = pulisci(mira(v3.INTRO, json.dumps({k: o[k] for k in ("titolo", "ambientazione", "vittima", "sospettati")}, ensure_ascii=False), testo=True))
     capitoli = []
     for n, cap in enumerate(o["capitoli"], 1):
