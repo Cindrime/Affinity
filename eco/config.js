@@ -224,12 +224,17 @@ export const VOCI = {
   "daily-bonus": { tipo: "fisso", monete: 40, volteGiorno: 1 },
   "livello": { tipo: "tetto", max: 30, perChiave: true, giornoMax: 300 },
   "lampo": { tipo: "tetto", max: 60, giornoMax: 300 },
-  "ipotesi": { tipo: "tetto", max: 40, giornoMax: 200 },
-  "filo": { tipo: "tetto", max: 120, giornoMax: 300 },
+  "ipotesi": { tipo: "tetto", max: 60, giornoMax: 200 }, // Al contrario: 60 con le parole difficili (dicembre 2026)
+  "filo": { tipo: "tetto", max: 240, giornoMax: 300 }, // ×2 quando Filo è il minigioco del giorno
   "detective": { tipo: "tetto", max: 100, giornoMax: 300 },
   "prova": { tipo: "tetto", max: 100, volteGiorno: 1 },
-  "minigioco": { tipo: "tetto", max: 60, giornoMax: 300 },
+  "minigioco": { tipo: "tetto", max: 120, giornoMax: 300 }, // ×2 per il minigioco del giorno
   "avventura": { tipo: "tetto", max: 30, giornoMax: 300 },
+  // modalità migliorate (dicembre 2026)
+  "avventura-forziere": { tipo: "fisso", monete: 100, perChiave: true, giornoMax: 300 }, // 30 stelle in un mondo (rif = tema)
+  "avventura-boss": { tipo: "fisso", monete: 50, perChiave: true, giornoMax: 200 }, // primo boss battuto in un mondo (rif = tema)
+  "allenamento": { tipo: "tetto", max: 8, giornoMax: 120 },
+  "infinito": { tipo: "tetto", max: 5, giornoMax: 50 },
   "missione": { tipo: "fisso", monete: 20, perChiave: true, giornoMax: 60 },
   "stagione": { tipo: "tetto", max: 1000, perChiave: true, giornoMax: 3000 },
   "loki": { tipo: "tetto", max: 100, unaVolta: true },

@@ -823,6 +823,7 @@ export class Raccolta extends DurableObject {
       dvAggiungi(pd, e);
       await st.put(pk, pd);
       const chi = typeof e.giocatore === "string" && /^[a-z0-9_.]{3,16}$/.test(e.giocatore) ? e.giocatore : "";
+      const soglia = await this.sogliaMappa();
       const k = "m:" + p, v = (await st.get(k)) || { c: 0, f: 0, t: {} };
       if (e.risolta) { v.c++; v.f++; trovateSett++; }
       for (const x of (Array.isArray(e.tentativi) ? e.tentativi : []).slice(0, 40)) {
@@ -830,13 +831,31 @@ export class Raccolta extends DurableObject {
         if (!w || w === p || !/^[a-zàèéìòù' ]{2,30}$/.test(w)) continue;
         v.t[w] = (v.t[w] || 0) + 1;
         const ku = "m:" + w, u = await st.get(ku);
-        if (u) { u.c++; if (!u.s && u.c >= SOGLIA_MAPPA) { u.s = true; u.chi = chi; u.quando = ora; } await st.put(ku, u); }
+        if (u) { u.c++; if (!u.s && u.c >= soglia) { u.s = true; u.chi = chi; u.quando = ora; } await st.put(ku, u); }
       }
       const top = Object.entries(v.t).sort((a, b) => b[1] - a[1]).slice(0, 40); v.t = Object.fromEntries(top);
-      if (!v.s && v.c >= SOGLIA_MAPPA) { v.s = true; v.chi = chi; v.quando = ora; }
+      if (!v.s && v.c >= soglia) { v.s = true; v.chi = chi; v.quando = ora; }
       await st.put(k, v);
     }
     if (trovateSett) await st.put("mw:" + sett, ((await st.get("mw:" + sett)) || 0) + trovateSett);
+  }
+  // Soglia della mappa che si adatta alla community (dicembre 2026): con pochi giocatori
+  // bastano meno scoperte per accendere una parola, così la mappa non sembra vuota.
+  // Giocatori diversi negli ultimi 7 giorni: meno di 20 → 2, meno di 100 → 3, poi SOGLIA_MAPPA.
+  async sogliaMappa() {
+    if (this._sogliaMappa && Date.now() - this._sogliaMappa.t < 600000) return this._sogliaMappa.v;
+    const st = this.ctx.storage, chi = new Set();
+    let anonime = 0;
+    for (let i = 0; i < 7; i++) {
+      const s = await st.get("st:" + new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
+      if (!s) continue;
+      for (const g of s.g || []) chi.add(g);
+      anonime = Math.max(anonime, +s.a || 0);
+    }
+    const n = chi.size + Math.min(anonime, 50);
+    const v = n < 20 ? 2 : n < 100 ? 3 : SOGLIA_MAPPA;
+    this._sogliaMappa = { t: Date.now(), v };
+    return v;
   }
   // difficoltà di tutte le parole (cache di un'ora nello storage)
   async difficolta(subito) {
@@ -1227,9 +1246,10 @@ export class Raccolta extends DurableObject {
       return Response.json({ segnalazioni: out.slice(0, 200) });
     }
     if (pth === "/api/mappa") {
-      const st = this.ctx.storage, m = await st.list({ prefix: "m:" }), parole = {};
-      for (const [k, v] of m) parole[k.slice(2)] = v.s ? { c: v.c, s: true, chi: v.chi || "", quando: v.quando } : { c: v.c };
-      return Response.json({ soglia: SOGLIA_MAPPA, settimana: { trovate: (await st.get("mw:" + settimana())) || 0, obiettivo: OBIETTIVO_SETTIMANA }, parole });
+      const st = this.ctx.storage, m = await st.list({ prefix: "m:" }), parole = {}, soglia = await this.sogliaMappa();
+      // con la soglia abbassata, le parole che l'hanno già superata si vedono accese anche senza Scopritore
+      for (const [k, v] of m) parole[k.slice(2)] = v.s ? { c: v.c, s: true, chi: v.chi || "", quando: v.quando } : v.c >= soglia ? { c: v.c, s: true, chi: "", quando: "" } : { c: v.c };
+      return Response.json({ soglia, settimana: { trovate: (await st.get("mw:" + settimana())) || 0, obiettivo: OBIETTIVO_SETTIMANA }, parole });
     }
     if (pth === "/api/mappa/parola") {
       const p = String(new URL(req.url).searchParams.get("p") || "").toLowerCase().trim(), v = await this.ctx.storage.get("m:" + p);
@@ -3805,6 +3825,19 @@ export class Utenti extends DurableObject {
         coda.push({ id: s.id, nick: s.u.nick, elo, t: ora, codice }); await txn.put(kc, coda.slice(-50));
         return J({ ok: true, duello: this.vistaDuello(d, s.id) });
       });
+    }
+    // ---- Lampo (dicembre 2026): il record delle sessioni da 5 dei tuoi amici, letto dai loro progressi salvati
+    if (p === "lampo-amici") {
+      const out = [];
+      for (const id of ((await st.get("am:" + s.id)) || []).slice(0, 100)) {
+        const v = await st.get("u:" + id);
+        if (!v || v.bloccato) continue;
+        const d = await st.get("d:" + id), n = (d && d.dati && d.dati.nativa) || {};
+        const r = Math.floor(+(n.modi && n.modi.lampo && n.modi.lampo.record) || 0);
+        if (r > 0) out.push({ nick: v.nick, record: Math.min(r, 9999) });
+      }
+      out.sort((a, b) => b.record - a.record);
+      return J({ amici: out.slice(0, 20) });
     }
     if (p === "lega") {
       await this.chiudiLeghe(); await this.chiudiMeseInfinity(); await this.chiudiStagione();
