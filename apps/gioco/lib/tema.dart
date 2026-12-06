@@ -69,6 +69,11 @@ class Aspetto {
   static Color? tema, sfera;
 }
 String kImgArte(String nome) => 'assets/grafica/arte/$nome.webp';
+
+/// Scene che in arte/ hanno solo una miniatura: come sfondo a tutto schermo usano
+/// la versione grande in sfondi/, altrimenti su iPhone si vedono sfocate.
+const _scenaGrande = {'passaporto', 'trofei', 'avventura', 'carte', 'castello', 'neurale'};
+String kImgScena(String nome) => _scenaGrande.contains(nome) ? 'assets/grafica/sfondi/scena_$nome.webp' : kImgArte(nome);
 String kImgPersonaggio(String id, String posa) => 'assets/grafica/personaggi/${id}_$posa.png';
 
 /// Titoli in Georgia, come nel web (su Android ripiega su un serif).
@@ -222,7 +227,7 @@ class Cosmo extends StatelessWidget {
             gradient: RadialGradient(center: Alignment(-.76, .06), radius: .8, colors: [Color(0x774C257F), Color(0x004C257F)]),
           ),
         ),
-        Image.asset(Aspetto.sfondo ?? kImgArte(scena), fit: BoxFit.cover,
+        Image.asset(Aspetto.sfondo ?? kImgScena(scena), fit: BoxFit.cover,
           alignment: Alignment.topCenter),
         if (Aspetto.tema != null)
           DecoratedBox(
@@ -313,7 +318,7 @@ class Pannello extends StatelessWidget {
         Positioned.fill(
           child: Opacity(
             opacity: opaco ? .05 : .22,
-            child: Image.asset(kImgArte(context.findAncestorWidgetOfExactType<Cosmo>()?.scena ?? 'affinity_universo'), fit: BoxFit.cover, alignment: Alignment.topCenter),
+            child: Image.asset(kImgScena(context.findAncestorWidgetOfExactType<Cosmo>()?.scena ?? 'affinity_universo'), fit: BoxFit.cover, alignment: Alignment.topCenter),
           ),
         ),
         Positioned.fill(

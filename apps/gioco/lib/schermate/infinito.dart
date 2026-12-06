@@ -93,7 +93,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
                 onSubmitted: (_) => _gioca(),
                 style: const TextStyle(color: kTesto, fontSize: 17),
                 decoration: InputDecoration(
-                  hintText: 'Un tema: «i dinosauri», «Napoli», «il jazz»…',
+                  hintText: 'Un tema, es. «Napoli»',
                   filled: true,
                   fillColor: const Color(0xFF15122C),
                   prefixIcon: const Icon(Icons.auto_awesome, color: kOro),

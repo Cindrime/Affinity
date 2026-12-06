@@ -85,7 +85,7 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(c, style: serif(17)),
-                  Text(tot == 0 ? 'in arrivo' : '$tot enigmi · $liberi da risolvere', style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+                  Text(tot == 0 ? 'in arrivo' : '$tot ${tot == 1 ? 'enigma' : 'enigmi'} · $liberi da risolvere', style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                 ]),
               ),
               Icon(aperta ? Icons.expand_less : Icons.expand_more, color: kOroChiaro),
