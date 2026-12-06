@@ -13,7 +13,7 @@ import json, os, random, re, sys, time, urllib.request
 MIRA = os.environ.get("MIRA_URL", "http://127.0.0.1:8086/v1/chat/completions")
 
 
-def mira(sistema, utente, pensa=True, max_tokens=9000):
+def _chiama(sistema, utente, pensa, max_tokens):
     corpo = {"messages": [{"role": "system", "content": sistema}, {"role": "user", "content": utente}],
              "max_tokens": max_tokens, "temperature": 0.4}
     if not pensa:
@@ -22,6 +22,16 @@ def mira(sistema, utente, pensa=True, max_tokens=9000):
                                                                  headers={"content-type": "application/json"}), timeout=1200))
     t = r["choices"][0]["message"].get("content") or ""
     return json.loads(t[t.find("{"):t.rfind("}") + 1])
+
+
+def mira(sistema, utente, pensa=True, max_tokens=12000):
+    """Con il ragionamento; se il ragionamento esaurisce lo spazio, riprova senza."""
+    if pensa:
+        try:
+            return _chiama(sistema, utente, True, max_tokens)
+        except (ValueError, KeyError):
+            pass
+    return _chiama(sistema, utente, False, 9000)
 
 
 PIANO = """Sei Mira, autrice dei gialli del gioco Allusive. Progetta il PIANO LOGICO di un caso (non ancora la storia).
@@ -105,14 +115,14 @@ def main():
         t0, rec = time.time(), {"tema": tema, "tempi": {}}
         try:
             scelta = random.sample(buone, 30)
-            piano = mira(PIANO % ", ".join(scelta), "Tema del caso: " + tema)
+            piano = mira(PIANO % ", ".join(scelta), "Tema del caso: " + tema, pensa=False)
             rec["tempi"]["piano"] = round(time.time() - t0)
-            storia = mira(STORIA, json.dumps(piano, ensure_ascii=False))
+            storia = mira(STORIA, json.dumps(piano, ensure_ascii=False), pensa=False)
             rec["tempi"]["storia"] = round(time.time() - t0)
             rev = mira(REVISORA, json.dumps({"piano": piano, "storia": storia}, ensure_ascii=False))
             rec["revisione_1"] = rev
             if not rev.get("ok"):
-                nuovo = mira(RISCRIVI, json.dumps({"piano": piano, "storia": storia, "problemi": rev.get("problemi")}, ensure_ascii=False))
+                nuovo = mira(RISCRIVI, json.dumps({"piano": piano, "storia": storia, "problemi": rev.get("problemi")}, ensure_ascii=False), pensa=False)
                 piano, storia = nuovo.get("piano", piano), nuovo.get("storia", storia)
                 rec["revisione_2"] = mira(REVISORA, json.dumps({"piano": piano, "storia": storia}, ensure_ascii=False))
             rec["tempi"]["revisione"] = round(time.time() - t0)
@@ -123,7 +133,7 @@ def main():
             rec["investigatore_B"] = dict(b, accusa_sbagliata_sicura=bool(b.get("colpevole")) and b.get("colpevole") != piano["colpevole"] and (b.get("sicurezza") or 0) >= 70)
             rec["tempi"]["investigatori"] = round(time.time() - t0)
             parole_en = {c["parola_nascosta"]: parole.get(c["parola_nascosta"], {}).get("en", {}).get("parola") for c in piano["capitoli"]}
-            en = mira(INGLESE, json.dumps({"piano": piano, "storia": storia, "parole_en": parole_en}, ensure_ascii=False))
+            en = mira(INGLESE, json.dumps({"piano": piano, "storia": storia, "parole_en": parole_en}, ensure_ascii=False), pensa=False)
             rec["equivalenza_en"] = mira(EQUIV, json.dumps({"italiano": {"piano": piano, "storia": storia}, "inglese": en}, ensure_ascii=False))
             pen = en.get("piano", {})
             a_en = mira(INV_A, json.dumps({"storia": en.get("storia"), "sospettati": pen.get("sospettati"), "indizi_certi": indizi(pen, True)}, ensure_ascii=False))
