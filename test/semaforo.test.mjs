@@ -20,8 +20,11 @@ test("semaforo: verde se passa tutto, rosso con la parola o un numero, giallo co
   assert.equal(valuta({ parola: "deserto", indizi: [...BUONI.slice(0, 3), "Ci sono 3 tipi di dune.", BUONI[4]] }).colore, "rosso");
   assert.equal(valuta({ parola: "deserto", indizi: BUONI.slice(0, 4) }).colore, "rosso", "servono 5 indizi");
   const formula = valuta({ parola: "acqua", indizi: ["La sua formula è H2O.", ...BUONI.slice(1)] });
-  assert.ok(formula.motivi.some((m) => /formula o simbolo troppo presto/.test(m)));
-  assert.ok(!valuta({ parola: "acqua", indizi: [...BUONI.slice(0, 3), "La sua formula è H2O.", BUONI[4]] }).motivi.some((m) => /formula/.test(m)), "dal terzo indizio la formula va bene");
+  assert.ok(formula.motivi.some((m) => /formula o simbolo chimico troppo presto/.test(m)));
+  assert.ok(!valuta({ parola: "acqua", indizi: [...BUONI.slice(0, 3), "La sua formula è H2O.", BUONI[4]] }).motivi.some((m) => /formula/.test(m)), "nel quarto indizio la formula va bene");
+  assert.ok(valuta({ parola: "acqua", indizi: [...BUONI.slice(0, 2), "La sua formula è H2O.", ...BUONI.slice(3)] }).motivi.some((m) => /formula/.test(m)), "nel terzo ancora no");
+  assert.ok(valuta({ parola: "ruota", indizi: [...BUONI.slice(0, 3), "Si trova sotto ogni carrozza.", "Una volta fatta, gira."] }).colore === "verde");
+  assert.ok(valuta({ parola: "palla", indizi: ["È costruita in cuoio e si calcia.", ...BUONI.slice(1)] }).motivi.some((m) => /genere/.test(m)), "participio accordato");
   const giallo = valuta({ parola: "deserto", indizi: [BUONI[0], "Lo attraversò Napoleone con le sue truppe stanche.", ...BUONI.slice(2)], voti: { su: 0, giu: 2 } });
   assert.equal(giallo.colore, "giallo");
   assert.ok(giallo.motivi.some((m) => /nome proprio troppo presto/.test(m)));
