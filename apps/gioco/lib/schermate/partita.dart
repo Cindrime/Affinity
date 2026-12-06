@@ -102,6 +102,11 @@ class _SchermataPartitaState extends State<SchermataPartita> {
 
   bool _sbloccoInCorso = false;
   Timer? _pausaIndizio;
+  /// Conferma leggera: il primo tocco "arma" il pulsante per qualche secondo, il secondo tocco agisce.
+  /// Sostituisce le finestre di conferma su Indizio e "Chiedi a Surrexi".
+  String? _armato;
+  Timer? _timerArmato;
+  static const _attesaConferma = Duration(seconds: 3);
   final _vociClassica = VociClassica();
   final _segnalate = <String>{};
 
@@ -211,6 +216,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     _orologio?.cancel();
     _timerCommento?.cancel();
     _pausaIndizio?.cancel();
+    _timerArmato?.cancel();
     _input.dispose();
     super.dispose();
   }
@@ -222,16 +228,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
       _avvisaInput('Servono 30 monete per un indizio di Surrexi');
       return;
     }
-    if (widget.classica) {
-      if (_sbloccoInCorso) return;
-      _sbloccoInCorso = true;
-      try {
-        final ok = await _conferma('Chiedere un indizio a Surrexi?', 'Spendi 30 monete se ricevi un indizio.', 'Chiedi');
-        if (!mounted || !ok || _p.finita || pr.monete < 30) return;
-      } finally {
-        _sbloccoInCorso = false;
-      }
-    }
+    if (widget.classica && !_confermato('surrexi')) return;
     setState(() => _chiedendo = true);
     final visti = [for (var i = 0; i < _p.indiziVisibili; i++) e.indizi[i], ..._sussurri];
     final tentati = [for (final t in _p.classifica.take(5)) t.parola];
@@ -498,6 +495,12 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     return 'Base al prossimo tentativo\n${prima.punti} → ${dopo.punti} punti\n${prima.monete} → ${dopo.monete} monete';
   }
 
+  /// Mostrato sul pulsante armato: quanto costa in premio il prossimo indizio.
+  String get _costoIndizio {
+    final prima = _p.anteprimaPremio(), dopo = _p.anteprimaPremio(indiziInPiu: 1);
+    return '${prima.punti} → ${dopo.punti} punti';
+  }
+
   String _effettoPremio({bool extra = false}) {
     final prima = _p.anteprimaPremio();
     final dopo = _p.anteprimaPremio(indiziInPiu: extra ? 0 : 1, extraInPiu: extra ? 1 : 0);
@@ -519,10 +522,9 @@ class _SchermataPartitaState extends State<SchermataPartita> {
       Effetti.suono('tocco');
       return;
     }
+    if (!_confermato('indizio')) return;
     _sbloccoInCorso = true;
     try {
-      final confermato = await _conferma('Sbloccare un indizio?', _effettoPremio(), 'Sblocca');
-      if (!mounted || !confermato || !_p.altriIndizi || _p.finita) return;
       setState(() {
         _p.mostraIndizio();
         widget.salvaDuello?.call(_p);
@@ -534,6 +536,21 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     } finally {
       _sbloccoInCorso = false;
     }
+  }
+
+  /// Primo tocco: arma il pulsante e restituisce false. Secondo tocco entro [_attesaConferma]: true.
+  bool _confermato(String quale) {
+    _timerArmato?.cancel();
+    if (_armato == quale) {
+      setState(() => _armato = null);
+      return true;
+    }
+    setState(() => _armato = quale);
+    Effetti.suono('tocco');
+    _timerArmato = Timer(_attesaConferma, () {
+      if (mounted) setState(() => _armato = null);
+    });
+    return false;
   }
 
   Future<void> _segnalaTentativo(String parola, double? percentuale) async {
@@ -884,7 +901,11 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                         TextButton.icon(
                           onPressed: _chiedendo ? null : _sussurro,
                           icon: const Icon(Icons.auto_awesome, color: kCiano, size: 18),
-                          label: Text(_chiedendo ? 'Surrexi ci pensa…' : 'Chiedi un indizio a Surrexi · 30 🪙'),
+                          label: Text(_chiedendo
+                              ? 'Surrexi ci pensa…'
+                              : _armato == 'surrexi'
+                                  ? 'Tocca ancora per chiedere · 30 🪙'
+                                  : 'Chiedi un indizio a Surrexi · 30 🪙'),
                         ),
                     ];
                     final comandi = [
@@ -991,8 +1012,8 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                           child: _p.altriIndizi || !_p.altriExtra
                               ? PulsanteScuro(
                                   icona: Icons.lightbulb_outline,
-                                  testo: 'Indizio',
-                                  dettaglio: _dettaglioIndizio,
+                                  testo: _armato == 'indizio' ? 'Tocca ancora' : 'Indizio',
+                                  dettaglio: _armato == 'indizio' ? _costoIndizio : _dettaglioIndizio,
                                   evidenziato: _p.altriIndizi,
                                   onTap: _p.altriIndizi && !_p.finita ? _indizio : null)
                               : PulsanteScuro(
