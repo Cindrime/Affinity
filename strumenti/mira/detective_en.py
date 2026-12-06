@@ -25,7 +25,7 @@ Reply only with the corrected text."""
 
 LESSICO = set()
 try:
-    LESSICO.update(w.strip().lower() for w in open("vocabolario_leipzig_en.txt") if w.strip())
+    LESSICO.update(w.strip().lower() for w in open("lessico_eng.txt") if w.strip())
 except OSError:
     pass
 
