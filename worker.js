@@ -4642,7 +4642,7 @@ export class Utenti extends DurableObject {
         if (!cs.enigma[oggi] && b.enigma) cs.enigma[oggi] = {id: String(b.enigma).slice(0, 80), risolti: []};
         const e = cs.enigma[oggi];
         if (verificata && e?.id !== b.id) return {errore: "L’enigma del giorno è cambiato."};
-        let premia = false;
+        let premia = false, ultima = [];
         if (verificata && !e.risolti.includes(s.id)) {
           e.risolti.push(s.id);
           if (!e.bonus && e.risolti.length >= Math.ceil(club.membri.length / 2)) {
@@ -4650,13 +4650,19 @@ export class Utenti extends DurableObject {
             club.xp = (club.xp || 0) + 1;
             this.clubDiario(club, "Enigma del club risolto da metà dei membri");
             await txn.put(clubKey, club);
+          } else if (!e.bonus && !e.avvisoUltima && Math.ceil(club.membri.length / 2) - e.risolti.length === 1) {
+            // manca una sola stella (dicembre 2026): avviso nella posta a chi non l'ha ancora risolto
+            e.avvisoUltima = true;
+            ultima = club.membri.filter((id) => !e.risolti.includes(id));
           }
         }
         await txn.put(ck, cs);
-        return {club, premia};
+        return {club, premia, ultima};
       });
       if (esito.errore) return no(esito.errore, 409);
       c = this.clubNorm(esito.club);
+      for (const id of esito.ultima || []) await this.regalo(id, {chiave: "club-ultima:" + c.nome + ":" + oggi + ":" + id,
+        messaggio: "Al club «" + c.nome + "» manca una sola stella oggi: risolvi l'enigma del club e completate la figura!"});
       if (esito.premia) for (const id of c.membri) await this.regalo(id, {monete: 20, chiave: "club-enigma:" + c.creato + ":" + c.nome + ":" + oggi + ":" + id, messaggio: "Metà del club ha risolto l'enigma del giorno: +20 monete a tutti!"});
       if (verificata) await accendiGiorno(st, c, settimana(new Date(oggi + "T12:00:00Z")), oggi, s.id, s.u.nick);
       this.cache?.delete("club");

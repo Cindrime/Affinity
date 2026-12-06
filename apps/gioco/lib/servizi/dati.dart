@@ -19,6 +19,7 @@ import 'pubblicita.dart';
 import 'effetti.dart';
 import 'qualita_vfx.dart';
 import 'stagioni.dart';
+import 'missioni_stagione.dart';
 import '../tema.dart';
 import '../widget/collezione.dart';
 
@@ -1151,6 +1152,7 @@ class Gioco {
     ].take(150).toList();
     Obiettivi.partita(progressi, p);
     Stagioni.partita(progressi, p);
+    MissioniStagione.partita(this, p);
     if (!avventura && account.registrato) {
       // idea 33: la partita conta per la lega della settimana (il server controlla che sia credibile)
       account.accInCoda('lega-partita', {

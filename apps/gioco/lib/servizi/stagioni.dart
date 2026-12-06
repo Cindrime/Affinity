@@ -8,7 +8,9 @@ import 'dati.dart';
 /// pass di stagione a 20 livelli con premi estetici e aiuti, medaglia a fine stagione e archivio.
 class Capitolo {
   final String titolo, testo;
-  const Capitolo(this.titolo, this.testo);
+  /// Tema delle missioni della settimana (facoltativo, dicembre 2026).
+  final String? tema;
+  const Capitolo(this.titolo, this.testo, [this.tema]);
 }
 
 class Storia {
@@ -32,7 +34,7 @@ class Stagioni {
       storie = [
         for (final s in j['stagioni'] as List)
           Storia(s['titolo'] as String, s['colore'] as String? ?? '#E9C88D',
-              [for (final c in s['capitoli'] as List) Capitolo(c['titolo'] as String, c['testo'] as String)])
+              [for (final c in s['capitoli'] as List) Capitolo(c['titolo'] as String, c['testo'] as String, c['tema'] as String?)])
       ];
     } catch (_) {}
   }

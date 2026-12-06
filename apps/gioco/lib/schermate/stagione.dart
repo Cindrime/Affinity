@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
 import '../servizi/stagioni.dart';
+import '../servizi/missioni_stagione.dart';
 import '../tema.dart';
 import 'diario.dart';
 
@@ -64,6 +65,28 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                 Text('Settimana $sett di 4 · finisce tra ${Stagioni.giorniRimasti()} giorni', style: const TextStyle(color: kSmorto, fontSize: 13)),
               ]),
             ),
+            const SizedBox(height: 14),
+            Text('Missioni della settimana', style: serif(18)),
+            const SizedBox(height: 4),
+            Text('Capitolo $sett${s != null && sett <= s.capitoli.length ? ' · ${s.capitoli[sett - 1].titolo}' : ''} · +${MissioniStagione.premio} punti stagione l\'una',
+                style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+            const SizedBox(height: 8),
+            for (final m in MissioniStagione.di(g))
+              Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1B1738),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: m.completa ? colore.withValues(alpha: .8) : const Color(0xFF3F3578)),
+                ),
+                child: Row(children: [
+                  Icon(m.completa ? Icons.check_circle : Icons.flag_outlined, color: m.completa ? const Color(0xFF7BE0A0) : colore),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(m.testo, style: const TextStyle(color: kTesto, fontSize: 14.5))),
+                  Text('${m.fatto.clamp(0, m.serve)}/${m.serve}', style: TextStyle(color: m.completa ? const Color(0xFF7BE0A0) : kOroChiaro, fontWeight: FontWeight.w700)),
+                ]),
+              ),
             const SizedBox(height: 14),
             Text('Il mistero di Surrexi', style: serif(18)),
             const SizedBox(height: 8),
