@@ -107,61 +107,84 @@ void main() {
     });
   }
 
-  testWidgets('Rivali: profilo riconoscibile e taratura indipendente dal pannello admin', (tester) async {
+  testWidgets('Rivali admin: livello con un tocco, anteprima e valori su misura in Avanzate', (tester) async {
     final profilo = <String,dynamic>{'id':'nora','nick':'nora-di-carta','nome':'Nora',
       'bio':'Libraia di Orione.','punti':6,'partite':2,'vinte':2,'umani':{'partite':3,'vinte':1},
-      'ritmo':14,'pazienza':2,'precisione':75,'curiosita':18};
-    Map? salvato;
+      'ritmo':14,'pazienza':2,'precisione':75,'curiosita':18,'livello':'difficile','personalizzato':true};
+    const livelli = {'facile':{'ritmo':24,'pazienza':5,'precisione':35,'curiosita':80},
+      'medio':{'ritmo':15,'pazienza':3,'precisione':60,'curiosita':50},
+      'difficile':{'ritmo':10,'pazienza':2,'precisione':80,'curiosita':25},
+      'campione':{'ritmo':7,'pazienza':2,'precisione':92,'curiosita':8}};
+    final salvati = <Map>[];
     final g = await preparaGioco(tester,server:MockClient((req) async {
       if (req.url.path.endsWith('/profilo-pubblico')) return http.Response(jsonEncode({
         ...profilo,'simulato':true,'duello':1040,'pareggi':0,'vittorie':3,'partiteCircuito':2,'partiteControGiocatori':3,'puntiCircuito':6}),200);
       if (req.url.path.endsWith('/rivali-calibra') && req.method == 'POST') {
-        salvato = jsonDecode(req.body) as Map;
+        final b = (req.body.isEmpty ? null : jsonDecode(req.body) as Map?) ?? const {};
+        if (b['azione'] == 'anteprima') return http.Response(jsonEncode({'partite':60,'risolti':42,'secondiMedi':95,'indiziMedi':3.2}),200);
+        if (b['id'] != null) salvati.add(b);
       }
-      return http.Response(jsonEncode({'rivali':[profilo],'recenti':[]}),200);
+      return http.Response(jsonEncode({'rivali':[profilo],'recenti':[],'livelli':livelli}),200);
     }));
     g.account.token = 'sessione';
     await tester.pumpWidget(MaterialApp(theme: temaAffinity, home: Scaffold(body: RivaliClassica(gioco:g,admin:true))));
     await tester.pumpAndSettle();
+    expect(find.text('Bot attivi per livello'),findsOneWidget);
+    expect(find.textContaining('Su misura (vicino a Difficile)'),findsOneWidget);
     await tester.tap(find.text('@nora-di-carta'));
     await tester.pumpAndSettle();
     expect(find.text('Elo duelli'),findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Calibra Nora'));
+    await tester.tap(find.byTooltip('Imposta Nora'));
+    await tester.pumpAndSettle();
+    expect(find.text('Risolve circa 7 enigmi su 10, in media in 1 min e mezzo, di solito al 3° indizio.'),findsOneWidget);
+    expect(find.byType(Slider),findsNothing);
+    await tester.tap(find.text('Campione'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Salva'));
+    await tester.pumpAndSettle();
+    expect(salvati.last['livello'],'campione');
+    expect(salvati.last.containsKey('ritmo'),isFalse);
+    expect(salvati.last['revisione'],0);
+    await tester.tap(find.byTooltip('Imposta Nora'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Avanzate'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Avanzate'));
     await tester.pumpAndSettle();
     final sliders = find.byType(Slider);
     expect(sliders,findsNWidgets(4));
+    await tester.ensureVisible(sliders.first);
     await tester.tapAt(tester.getCenter(sliders.first));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Salva'));
     await tester.tap(find.text('Salva'));
     await tester.pumpAndSettle();
-    expect(salvato?['id'],'nora');
-    expect(salvato?['ritmo'],isNot(14));
-    expect(salvato?['precisione'],75);
-    expect(salvato?['revisione'],0);
+    expect(salvati.last.containsKey('livello'),isFalse);
+    expect(salvati.last['ritmo'],isNot(14));
+    expect(salvati.last['precisione'],75);
   });
 
-  testWidgets('La Classificata mostra il rivale insieme al giocatore e apre la scheda corretta', (tester) async {
+  testWidgets('In classifica un rivale simulato è una riga come le altre e apre un profilo normale', (tester) async {
     final g=await preparaGioco(tester,server:MockClient((req) async => http.Response(jsonEncode({
-      'nick':'milo-blu','id':'milo','nome':'Milo','bio':'Musicista delle Pleiadi.','simulato':true,
-      'duello':984,'partiteCircuito':0,'partiteControGiocatori':1,'vittorie':0,'pareggi':0,'puntiCircuito':0}),200)));
+      'nick':'milo-blu','livello':9,'elo':930,'settimana':21,'mese':140,'duello':984,'gradoIndice':2,
+      'ritratto':'avatar_pilota','cornice':'','titolo':'','partite':40,'vittorie':18,'serie':4,'club':'',
+      'amico':false,'io':false,'ultimo':'','da':''}),200)));
     g.account.token='sessione';
     final righe=[
-      {'nick':'luna','pos':1,'valore':1016,'io':true},
-      {'nick':'milo-blu','id':'milo','nome':'Milo','bio':'Musicista delle Pleiadi.',
-       'pos':2,'valore':984,'simulato':true}
+      {'nick':'luna','pos':1,'valore':1016,'io':true,'sigla':''},
+      {'nick':'milo-blu','pos':2,'valore':984,'io':false,'sigla':''}
     ];
     await tester.pumpWidget(MaterialApp(theme: temaAffinity,home: SchermataClassifica(gioco:g,prova:{'classifica':righe})));
     await tester.pump();
-    expect(find.text('@luna'),findsOneWidget);
-    final rivale=find.text('@milo-blu · Rivale');
-    expect(rivale,findsOneWidget);
-    await tester.tap(rivale);
+    expect(find.text('Circuito dei rivali'),findsNothing);
+    expect(find.textContaining('Rivale'),findsNothing);
+    await tester.tap(find.text('@milo-blu'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
-    expect(find.text('Elo duelli'),findsOneWidget);
-    expect(find.text('Musicista delle Pleiadi.'),findsOneWidget);
+    expect(find.text('livello onesto'),findsOneWidget);
+    expect(find.text('serie record'),findsOneWidget);
   });
 
   testWidgets('Percorso iniziale: dieci risposte distinte, salvataggio e Classica separata', (tester) async {

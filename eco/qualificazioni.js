@@ -30,12 +30,18 @@ export async function rimborsaQualificazione(txn, t, g, ora) {
   await txn.delete(prenotazione(t.qualificazione,g.id));
 }
 
-export async function premiaQualificazione(txn,t,classifica) {
+// Se vince un rivale simulato tiene il suo ticket (gli serve per la finale), ma ticket e ingresso
+// gratuito vanno comunque anche al primo giocatore vero: nessuno perde il premio per colpa di un rivale.
+export async function premiaQualificazione(txn,t,classifica,veri=classifica) {
   const vincitore = classifica.find(g=>g.punti>0);
-  if (!vincitore || !(await esisteRivale(txn,vincitore.id) || await txn.get("u:"+vincitore.id))) return;
-  const k = "ticket-weekend:"+vincitore.id;
-  const ticket = await txn.get(k) || [];
-  if (!ticket.includes(t.id)) await txn.put(k,[...ticket,t.id]);
-  await txn.put(ingressoGratis(vincitore.id),true);
-  vincitore.premioCircuito = "Ticket e prossimo ingresso gratuito";
+  const umano = veri.find(g=>g.punti>0);
+  for (const g of new Set([vincitore, umano].filter(Boolean))) {
+    if (!(await esisteRivale(txn,g.id) || await txn.get("u:"+g.id))) continue;
+    const k = "ticket-weekend:"+g.id;
+    const ticket = await txn.get(k) || [];
+    if (!ticket.includes(t.id)) await txn.put(k,[...ticket,t.id]);
+    await txn.put(ingressoGratis(g.id),true);
+    const riga = classifica.find(x=>x.id===g.id);
+    if (riga) riga.premioCircuito = "Ticket e prossimo ingresso gratuito";
+  }
 }

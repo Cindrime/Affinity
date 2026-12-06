@@ -3495,9 +3495,15 @@ export class Utenti extends DurableObject {
       if ((p === "duello-cerca" || p === "duello-crea" || p === "duello-invita" && !b.amichevole) && progressi.vittorie < 10)
         return J({ errore: "Vinci dieci duelli classici per sbloccare la Classificata." }, 403);
     }
-    if (p === "rivali-circuito") return J(await Rivali.quadro(st));
+    // I rivali simulati restano un dettaglio dell'admin: per i giocatori sono avversari come gli altri.
+    if (p === "rivali-circuito") return s.u.admin ? J(await Rivali.quadro(st,true)) : J({errore:"Solo per gli admin."},403);
     if (p === "rivali-calibra") {
       if (!s.u.admin) return J({errore:"Solo per gli admin."},403);
+      if (req.method === "POST" && b.azione === "suggerisci") return J(await Rivali.suggerisciRivale(st));
+      if (req.method === "POST" && b.azione === "anteprima") {
+        const v = Rivali.valoriDa(b);
+        return v ? J(Rivali.anteprimaRivale(v)) : J({errore:"Valori di calibrazione non validi."},400);
+      }
       if (req.method === "POST") {
         if (b.nick != null && PAROLE_VIETATE.test(String(b.nick).toLowerCase().replace(/[-._0-9]/g, ""))) return J({errore:"Nickname non permesso."},400);
         const r = await Rivali.calibra(st,b);
@@ -3852,7 +3858,7 @@ export class Utenti extends DurableObject {
       const nick = String(b.nick || u.searchParams.get("nick") || "").trim().toLowerCase().replace(/^@/, "");
       const id = !b.rivale && await st.get("n:" + nick);
       if (!id) {
-        const profilo = await Rivali.profiloGioco(st,nick,b.rivale);
+        const profilo = await Rivali.profiloGioco(st,nick,b.rivale,!!s.u.admin);
         return profilo ? J(profilo) : J({errore:"Giocatore non trovato."},404);
       }
       const v = id && await st.get("u:" + id);
@@ -3962,7 +3968,7 @@ export class Utenti extends DurableObject {
       for (let i = 0; i < valori.length && out.length < 100; i++) {
         const rivale = tipo === "duelli" && Rivali.profiloRivale(valori[i][0], profili);
         if (rivale) {
-          out.push({...rivale, pos:out.length+1, valore:valori[i][1], io:false, sigla:""});
+          out.push({...Rivali.comeGiocatore(rivale), pos:out.length+1, valore:valori[i][1], io:false, sigla:""});
           continue;
         }
         const u = await st.get("u:" + valori[i][0]); if (!u || u.bloccato) continue;
@@ -4045,7 +4051,7 @@ export class Utenti extends DurableObject {
       }
       const out = [];
       const profili = await Rivali.leggiRivali(st,{conArchiviati:true});
-      for (const [id, m] of Object.entries(tn.membri)) { const u = Rivali.profiloRivale(id, profili) || await st.get("u:" + id); if (u) out.push({ nick: u.nick, ...(u.simulato ? {simulato:true} : {}), punti: m.p, fatti: m.fatti.length, io: id === s.id }); }
+      for (const [id, m] of Object.entries(tn.membri)) { const u = Rivali.profiloRivale(id, profili) || await st.get("u:" + id); if (u) out.push({ nick: u.nick, punti: m.p, fatti: m.fatti.length, io: id === s.id }); }
       out.sort((a, b) => b.punti - a.punti || b.fatti - a.fatti);
       const mio = tn.membri[s.id] || { p: 0, fatti: [] };
       return J({ weekend: w.chiave, enigmi: tn.enigmi, attivo: w.attivo, classifica: out.slice(0, 50), posizione: out.findIndex((x) => x.io) + 1, mio: { punti: mio.p, fatti: mio.fatti }, premi: PREMI_TORNEO });
@@ -4195,7 +4201,7 @@ export class Utenti extends DurableObject {
     return { ...(d.serie && lui ? { serie: {
       io: d.serie[io.id] || 0, rivale: d.serie[lui.id] || 0,
     } } : {}), rivincitaDisponibile: !!(lui && !lui.bot), creato: d.t, codice: d.codice, enigma: d.enigma, iniziato: !!d.b, vincitore: d.vincitore || "", motivo: d.motivo || "", rifiutato: !!d.rifiutato, invitato: d.invitatoNick || "", io: { nick: io.nick, best: io.best || 0, tent: io.tent || 0, risolta: !!io.risolta },
-      avversario: lui ? { ...(lui.rivale ? {rivale:lui.rivale,nome:lui.nome,bio:lui.bio,simulato:true,ultima:lui.ultima} : {}), nick: lui.nick, best: lui.best || 0, tent: lui.tent || 0, risolta: !!lui.risolta, arreso: !!lui.arreso } : null };
+      avversario: lui ? { nick: lui.nick, best: lui.best || 0, tent: lui.tent || 0, risolta: !!lui.risolta, arreso: !!lui.arreso } : null };
   }
   async regalo(id, r) {
     if (String(id).startsWith("bot:")) return;
@@ -4276,12 +4282,11 @@ export class Utenti extends DurableObject {
       }
       return gara;
     }); if (!tn) return;
-    const ord = Object.entries(tn.membri).filter(([, m]) => m.p > 0).sort((a, b) => b[1].p - a[1].p || b[1].fatti.length - a[1].fatti.length);
+    // I rivali simulati restano in classifica, ma monete e coppe vanno ai primi tre giocatori veri.
+    const ord = Object.entries(tn.membri).filter(([id, m]) => m.p > 0 && !String(id).startsWith("bot:")).sort((a, b) => b[1].p - a[1].p || b[1].fatti.length - a[1].fatti.length);
     for (let i = 0; i < Math.min(3, ord.length); i++) {
       const id=ord[i][0], rif="weekend:"+w.chiave+":"+id;
-      if (await Rivali.esisteRivale(st,id))
-        await EcoL.muovi(st,id,{chiave:rif,tipo:"torneo-premio",monete:PREMI_TORNEO[i],rif},this.adesso());
-      else await this.regalo(id, { monete: PREMI_TORNEO[i], chiave:rif, oggetto: "coppa_torneo", messaggio: (i + 1) + "° posto nel torneo del weekend: ecco la tua coppa!" });
+      await this.regalo(id, { monete: PREMI_TORNEO[i], chiave:rif, oggetto: "coppa_torneo", messaggio: (i + 1) + "° posto nel torneo del weekend: ecco la tua coppa!" });
     }
   }
   // ---- Giocatori simulati anche nelle stanze: in sala d'attesa, dopo 20-35 secondi senza che la stanza
@@ -4379,7 +4384,7 @@ export class Utenti extends DurableObject {
       codice: sa.codice, modo: sa.modo, host: sa.giocatori.find((g) => g.id === sa.host)?.nick || "", ioHost: sa.host === mio,
       round: sa.round, totale: sa.enigmi.length, enigma: sa.round >= 0 && !sa.finito ? sa.enigmi[sa.round] : null,
       attesa: Math.max(0, Math.ceil((sa.inizio - Date.now()) / 1000)), resta: sa.round >= 0 ? Math.max(0, Math.ceil((sa.inizio + 120000 - Date.now()) / 1000)) : 0,
-      giocatori: sa.giocatori.map((g) => ({ nick: g.nick, bot: !!g.bot, squadra: g.squadra, punti: g.punti, io: g.id === mio, best: m[g.id] ? m[g.id].best : 0, risolta: !!(m[g.id] && m[g.id].risolta), uscito: !!(g.uscito || g.assente) })),
+      giocatori: sa.giocatori.map((g) => ({ nick: g.nick, squadra: g.squadra, punti: g.punti, io: g.id === mio, best: m[g.id] ? m[g.id].best : 0, risolta: !!(m[g.id] && m[g.id].risolta), uscito: !!(g.uscito || g.assente) })),
       esiti: sa.esiti, finito: sa.finito, vince: sa.vince || "", motivo: sa.motivo || "",
     };
   }

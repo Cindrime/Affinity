@@ -12,7 +12,7 @@ import '../servizi/effetti.dart';
 import '../tema.dart';
 import '../widget/tastiera.dart';
 import 'negozio.dart' show Intestazione;
-import 'rivali.dart';
+import 'sociale.dart' show SchermataProfiloPubblico;
 import '../servizi/voci_classica.dart';
 import 'allenamento_temi.dart';
 import '../servizi/modi.dart';
@@ -852,12 +852,12 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                         if (!widget.amichevole) ...[
                           Text(widget.classificata ? 'Sfida classificata' : 'Sfida classica', style: serif(21)),
                           const SizedBox(height: 6),
-                          Text(widget.classificata ? 'Prima cerchiamo un giocatore, poi un rivale simulato. Il risultato conta per il rating di entrambi.' : 'Cerchiamo prima un giocatore. Dopo cinque secondi può entrare un rivale simulato del circuito.',
+                          Text(widget.classificata ? 'Cerchiamo un avversario del tuo livello. Il risultato conta per il rating di entrambi.' : 'Cerchiamo un avversario per te.',
                               style: TextStyle(color: kSmorto, height: 1.35)),
                           const SizedBox(height: 12),
                           if (!widget.classificata && g.vittorieClassiche < 10)
                             Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(
-                              '${g.vittorieClassiche}/10 vittorie per la Classificata. Conta anche un enigma risolto contro un rivale del circuito.',
+                              '${g.vittorieClassiche}/10 vittorie per la Classificata. Conta ogni enigma risolto in un duello classico.',
                               style: const TextStyle(color: kOroChiaro))),
                           _occupato ? const SizedBox() : PulsanteOro('Cerca avversario', onTap: _cercaAvversario),
                           const SizedBox(height: 22),
@@ -1063,11 +1063,12 @@ class _BarraDuelloState extends State<_BarraDuello> {
         gradient: const LinearGradient(colors: [Color(0xFF37263A), Color(0xFF17162F), Color(0xFF163544)]),
         borderRadius: BorderRadius.circular(14), border: Border.all(color: kBordoOro)),
       child: Column(children: [
-        InkWell(onTap: a?['simulato'] == true ? () => mostraProfiloRivale(context, widget.gioco, a!) : null,
+        InkWell(onTap: a == null ? null : () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => SchermataProfiloPubblico(gioco: widget.gioco, nick: a['nick'].toString()))),
           child: PistaDuello(mio: ((_d?['io'] as Map?)?['best'] as num?)?.toDouble() ?? 0,
           vinteIo: ((_d?['serie'] as Map?)?['io'] as num?)?.toInt(),
           vinteRivale: ((_d?['serie'] as Map?)?['rivale'] as num?)?.toInt(),
-          altro: (a?['best'] as num?)?.toDouble(), rivale: a == null ? 'In attesa…' : a['simulato'] == true ? '@${a['nick']} · Circuito' : '@${a['nick']}')),
+          altro: (a?['best'] as num?)?.toDouble(), rivale: a == null ? 'In attesa…' : '@${a['nick']}')),
         if (vincitore.isNotEmpty || a?['arreso'] == true)
           Text(vincitore == '-' ? 'Nessun vincitore' : vincitore.isNotEmpty ? 'Vince @$vincitore' : 'Il rivale si è arreso',
             style: const TextStyle(color: kOroChiaro)),
