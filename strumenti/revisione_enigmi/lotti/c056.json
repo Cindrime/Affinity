@@ -1,0 +1,669 @@
+[
+ {
+  "id": "enc-AFF-00114",
+  "parola": "puzzle",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano lunghi e vaghi e il quinto era una definizione: indizi riordinati dal generale (si gioca da soli) al particolare (si ricompone un'immagine).",
+  "portata": "internazionale",
+  "motivoPortata": "Gioco conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "puzzle"
+    ],
+    "indizi": [
+     "Ci si gioca anche da soli.",
+     "Richiede pazienza.",
+     "Ha tanti pezzi da sistemare.",
+     "I pezzi hanno bordi sagomati che si incastrano.",
+     "Unendo i pezzi si ricompone un'immagine."
+    ],
+    "spiegazioni": [
+     "Il puzzle è un passatempo da fare da soli o in compagnia.",
+     "Un puzzle grande può richiedere giorni di pazienza.",
+     "Un puzzle può avere da poche decine a migliaia di pezzi.",
+     "Ogni pezzo del puzzle ha sporgenze e rientranze che si incastrano.",
+     "Finito il puzzle, appare l'immagine completa stampata sulla scatola."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "jigsaw",
+     "jigsaw puzzle",
+     "puzzle"
+    ],
+    "indizi": [
+     "You can play it alone.",
+     "It requires patience.",
+     "It has many pieces to fit together.",
+     "The pieces have shaped edges that interlock.",
+     "Joining the pieces rebuilds a picture."
+    ],
+    "spiegazioni": [
+     "A jigsaw is a pastime to do alone or with others.",
+     "A big jigsaw can take days of patience.",
+     "A jigsaw can have from a few dozen to thousands of pieces.",
+     "Each jigsaw piece has tabs and blanks that lock together.",
+     "Once finished, the jigsaw shows the full picture printed on the box."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "rompecabezas",
+     "puzle",
+     "puzzle"
+    ],
+    "indizi": [
+     "Se puede jugar solo.",
+     "Requiere paciencia.",
+     "Tiene muchas piezas que colocar.",
+     "Las piezas tienen bordes con formas que encajan.",
+     "Al unir las piezas se recompone una imagen."
+    ],
+    "spiegazioni": [
+     "El puzle es un pasatiempo para hacer solo o en compañía.",
+     "Un puzle grande puede requerir días de paciencia.",
+     "Un puzle puede tener desde unas decenas hasta miles de piezas.",
+     "Cada pieza del puzle tiene salientes y huecos que encajan.",
+     "Al terminar el puzle aparece la imagen completa de la caja."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "quebra-cabeça",
+     "quebra-cabeças",
+     "puzzle"
+    ],
+    "indizi": [
+     "Pode-se jogar sozinho.",
+     "Exige paciência.",
+     "Tem muitas peças para encaixar.",
+     "As peças têm bordas recortadas que se encaixam.",
+     "Juntando as peças se recompõe uma imagem."
+    ],
+    "spiegazioni": [
+     "O quebra-cabeça é um passatempo para fazer sozinho ou em grupo.",
+     "Um quebra-cabeça grande pode exigir dias de paciência.",
+     "Um quebra-cabeça pode ter de algumas dezenas a milhares de peças.",
+     "Cada peça do quebra-cabeça tem saliências e reentrâncias que se encaixam.",
+     "Terminado o quebra-cabeça, aparece a imagem completa da caixa."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "puzzle",
+     "puzzles"
+    ],
+    "indizi": [
+     "On peut y jouer seul.",
+     "Cela demande de la patience.",
+     "Cela a beaucoup de pièces à placer.",
+     "Les pièces ont des bords découpés qui s'emboîtent.",
+     "En assemblant les pièces, on reconstitue une image."
+    ],
+    "spiegazioni": [
+     "Le puzzle est un passe-temps à faire seul ou à plusieurs.",
+     "Un grand puzzle peut demander des jours de patience.",
+     "Un puzzle peut avoir de quelques dizaines à des milliers de pièces.",
+     "Chaque pièce du puzzle a des tenons et des creux qui s'emboîtent.",
+     "Une fois fini, le puzzle montre l'image complète de la boîte."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Puzzle",
+     "Puzzles"
+    ],
+    "indizi": [
+     "Man kann es allein spielen.",
+     "Es erfordert Geduld.",
+     "Es hat viele Teile zum Einsetzen.",
+     "Die Teile haben geformte Ränder, die ineinandergreifen.",
+     "Fügt man die Teile zusammen, entsteht ein Bild."
+    ],
+    "spiegazioni": [
+     "Das Puzzle ist ein Zeitvertreib allein oder in Gesellschaft.",
+     "Ein großes Puzzle kann tagelange Geduld erfordern.",
+     "Ein Puzzle kann einige Dutzend bis Tausende Teile haben.",
+     "Jedes Puzzleteil hat Nasen und Buchten, die ineinanderpassen.",
+     "Ist das Puzzle fertig, erscheint das ganze Bild vom Karton."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00115",
+  "parola": "dizionario",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Consultato» tradiva il genere maschile, gli indizi erano lunghi e il quinto era una definizione: indizi riordinati dal generale (si consulta) al particolare (tradurre da una lingua all'altra).",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "dizionario",
+     "dizionari",
+     "vocabolario"
+    ],
+    "indizi": [
+     "Si consulta.",
+     "Può essere di carta o digitale.",
+     "Ha voci in ordine alfabetico.",
+     "Spiega il significato delle parole.",
+     "Si usa per tradurre da una lingua all'altra."
+    ],
+    "spiegazioni": [
+     "Il dizionario si apre quando serve, non si legge dall'inizio alla fine.",
+     "Oggi il dizionario si trova anche in app e sui siti.",
+     "Nel dizionario le parole sono in ordine dalla A alla Z.",
+     "Il dizionario spiega cosa vuol dire ogni parola e come si scrive.",
+     "Il dizionario bilingue aiuta a tradurre da una lingua all'altra."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "dictionary",
+     "dictionaries"
+    ],
+    "indizi": [
+     "You consult it.",
+     "It can be on paper or digital.",
+     "Its entries are in alphabetical order.",
+     "It explains the meaning of words.",
+     "It is used to translate from one language to another."
+    ],
+    "spiegazioni": [
+     "You open a dictionary when needed; you do not read it cover to cover.",
+     "Today dictionaries also come as apps and websites.",
+     "In a dictionary words are in order from A to Z.",
+     "A dictionary explains what each word means and how it is spelled.",
+     "A bilingual dictionary helps translate from one language to another."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "diccionario",
+     "diccionarios"
+    ],
+    "indizi": [
+     "Se consulta.",
+     "Puede ser de papel o digital.",
+     "Tiene entradas en orden alfabético.",
+     "Explica el significado de las palabras.",
+     "Se usa para traducir de una lengua a otra."
+    ],
+    "spiegazioni": [
+     "El diccionario se abre cuando hace falta; no se lee de principio a fin.",
+     "Hoy el diccionario también está en aplicaciones y sitios web.",
+     "En el diccionario las palabras van de la A a la Z.",
+     "El diccionario explica qué significa cada palabra y cómo se escribe.",
+     "El diccionario bilingüe ayuda a traducir de una lengua a otra."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "dicionário",
+     "dicionários"
+    ],
+    "indizi": [
+     "Consulta-se.",
+     "Pode ser de papel ou digital.",
+     "Tem verbetes em ordem alfabética.",
+     "Explica o significado das palavras.",
+     "Usa-se para traduzir de uma língua para outra."
+    ],
+    "spiegazioni": [
+     "O dicionário se abre quando precisa; não se lê do começo ao fim.",
+     "Hoje o dicionário também existe em aplicativos e sites.",
+     "No dicionário as palavras vão de A a Z.",
+     "O dicionário explica o que cada palavra quer dizer e como se escreve.",
+     "O dicionário bilíngue ajuda a traduzir de uma língua para outra."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "dictionnaire",
+     "dictionnaires"
+    ],
+    "indizi": [
+     "On le consulte.",
+     "Cela peut être papier ou numérique.",
+     "Cela a des entrées par ordre alphabétique.",
+     "Cela explique le sens des mots.",
+     "Cela sert à traduire d'une langue à l'autre."
+    ],
+    "spiegazioni": [
+     "On ouvre le dictionnaire quand on en a besoin, sans le lire du début à la fin.",
+     "Aujourd'hui le dictionnaire existe aussi en appli et en ligne.",
+     "Dans le dictionnaire, les mots vont de A à Z.",
+     "Le dictionnaire explique ce que veut dire chaque mot et comment il s'écrit.",
+     "Le dictionnaire bilingue aide à traduire d'une langue à l'autre."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Wörterbuch",
+     "Wörterbücher",
+     "Lexikon"
+    ],
+    "indizi": [
+     "Man schlägt darin nach.",
+     "Es kann aus Papier oder digital sein.",
+     "Es hat Einträge in alphabetischer Reihenfolge.",
+     "Es erklärt die Bedeutung von Begriffen.",
+     "Man benutzt es zum Übersetzen von einer Sprache in eine andere."
+    ],
+    "spiegazioni": [
+     "Ein Wörterbuch schlägt man bei Bedarf auf, man liest es nicht durch.",
+     "Heute gibt es Wörterbücher auch als App und Website.",
+     "Im Wörterbuch stehen die Wörter von A bis Z.",
+     "Das Wörterbuch erklärt, was jedes Wort bedeutet und wie man es schreibt.",
+     "Ein zweisprachiges Wörterbuch hilft beim Übersetzen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00116",
+  "parola": "lettera",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Utilizzata» e «conservata» tradivano il genere femminile, gli indizi erano lunghi e il quinto era una definizione: indizi riordinati dal generale (si scrive) al particolare (inizia con «Caro»).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola di base comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "lettera",
+     "lettere",
+     "missiva"
+    ],
+    "indizi": [
+     "Si scrive.",
+     "Può essere personale o formale.",
+     "Ha un mittente e un destinatario.",
+     "Si chiude in una busta con il francobollo.",
+     "Comincia spesso con «Caro» e finisce con i saluti."
+    ],
+    "spiegazioni": [
+     "La lettera si scrive a mano, a macchina o al computer.",
+     "Una lettera può essere a un amico o a un ufficio.",
+     "Sulla lettera ci sono chi la manda e chi la riceve.",
+     "La lettera si mette nella busta, si affranca e si spedisce.",
+     "Le lettere iniziano spesso con «Caro» e chiudono con «Un abbraccio»."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "letter",
+     "letters"
+    ],
+    "indizi": [
+     "It is written.",
+     "It can be personal or formal.",
+     "It has a sender and a recipient.",
+     "It is sealed in an envelope with a stamp.",
+     "It often starts with «Dear» and ends with greetings."
+    ],
+    "spiegazioni": [
+     "A letter is written by hand, on a typewriter or on a computer.",
+     "A letter can go to a friend or to an office.",
+     "A letter shows who sends it and who receives it.",
+     "A letter goes in an envelope, gets a stamp and is posted.",
+     "Letters often start with «Dear» and close with «Best wishes»."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "carta",
+     "cartas",
+     "misiva"
+    ],
+    "indizi": [
+     "Se escribe.",
+     "Puede ser personal o formal.",
+     "Tiene un remitente y un destinatario.",
+     "Se cierra en un sobre con sello.",
+     "Suele empezar con «Querido» y terminar con saludos."
+    ],
+    "spiegazioni": [
+     "La carta se escribe a mano, a máquina o en el ordenador.",
+     "Una carta puede ir a un amigo o a una oficina.",
+     "En la carta figuran quien la envía y quien la recibe.",
+     "La carta se mete en un sobre, se le pone sello y se envía.",
+     "Las cartas suelen empezar con «Querido» y cerrar con «Un abrazo»."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "carta",
+     "cartas"
+    ],
+    "indizi": [
+     "Escreve-se.",
+     "Pode ser pessoal ou formal.",
+     "Tem um remetente e um destinatário.",
+     "Fecha-se num envelope com selo.",
+     "Costuma começar com «Querido» e terminar com saudações."
+    ],
+    "spiegazioni": [
+     "A carta se escreve à mão, à máquina ou no computador.",
+     "Uma carta pode ir para um amigo ou para um escritório.",
+     "Na carta aparecem quem envia e quem recebe.",
+     "A carta vai num envelope, recebe selo e é enviada.",
+     "As cartas costumam começar com «Querido» e terminar com «Um abraço»."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "lettre",
+     "lettres"
+    ],
+    "indizi": [
+     "Cela s'écrit.",
+     "Cela peut être personnel ou formel.",
+     "Cela a un expéditeur et un destinataire.",
+     "Cela se ferme dans une enveloppe avec un timbre.",
+     "Cela commence souvent par «Cher» et finit par des salutations."
+    ],
+    "spiegazioni": [
+     "La lettre s'écrit à la main, à la machine ou à l'ordinateur.",
+     "Une lettre peut aller à un ami ou à une administration.",
+     "Sur la lettre figurent l'expéditeur et le destinataire.",
+     "La lettre va dans une enveloppe, on la timbre et on l'envoie.",
+     "Les lettres commencent souvent par «Cher» et finissent par «Je t'embrasse»."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Brief",
+     "Briefe"
+    ],
+    "indizi": [
+     "Man schreibt es.",
+     "Es kann persönlich oder förmlich sein.",
+     "Es hat einen Absender und einen Empfänger.",
+     "Man steckt es in einen Umschlag mit Marke.",
+     "Es beginnt oft mit «Liebe» oder «Lieber» und endet mit Grüßen."
+    ],
+    "spiegazioni": [
+     "Einen Brief schreibt man von Hand, mit der Maschine oder am Computer.",
+     "Ein Brief kann an einen Freund oder an ein Amt gehen.",
+     "Auf dem Brief stehen Absender und Empfänger.",
+     "Der Brief kommt in einen Umschlag, bekommt eine Marke und wird verschickt.",
+     "Briefe beginnen oft mit «Liebe» und enden mit «Viele Grüße»."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00117",
+  "parola": "mappa",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Realizzata» tradiva il genere femminile, gli indizi erano lunghi e il quinto era una definizione: indizi riordinati dal generale (su carta o schermo) al particolare (orientarsi in viaggio).",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "mappa",
+     "mappe",
+     "cartina",
+     "carta geografica"
+    ],
+    "indizi": [
+     "Si può guardare su un foglio o sullo schermo.",
+     "Rappresenta uno spazio in piccolo.",
+     "Mostra strade, confini e città.",
+     "Ha una scala e una legenda.",
+     "Si consulta per orientarsi in un viaggio."
+    ],
+    "spiegazioni": [
+     "La mappa esiste stampata o sul telefono, nelle app di navigazione.",
+     "La mappa riduce un territorio grande a un foglio o a uno schermo.",
+     "Sulla mappa si vedono strade, fiumi, confini e nomi delle città.",
+     "La scala dice quanto è ridotta la mappa, la legenda spiega i simboli.",
+     "Con la mappa si trova la strada giusta in un posto sconosciuto."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "map",
+     "maps"
+    ],
+    "indizi": [
+     "You can look at it on paper or on a screen.",
+     "It shows a space in small size.",
+     "It shows roads, borders and cities.",
+     "It has a scale and a legend.",
+     "You check it to find your way on a trip."
+    ],
+    "spiegazioni": [
+     "A map exists in print or on the phone, in navigation apps.",
+     "A map shrinks a large area onto a sheet or a screen.",
+     "On a map you see roads, rivers, borders and city names.",
+     "The scale says how much the map is reduced; the legend explains symbols.",
+     "With a map you find the right way in an unknown place."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "mapa",
+     "mapas",
+     "plano"
+    ],
+    "indizi": [
+     "Se puede mirar en papel o en pantalla.",
+     "Representa un espacio en pequeño.",
+     "Muestra calles, fronteras y ciudades.",
+     "Tiene escala y leyenda.",
+     "Se consulta para orientarse en un viaje."
+    ],
+    "spiegazioni": [
+     "El mapa existe impreso o en el móvil, en las aplicaciones de navegación.",
+     "El mapa reduce un territorio grande a una hoja o una pantalla.",
+     "En el mapa se ven carreteras, ríos, fronteras y nombres de ciudades.",
+     "La escala dice cuánto se ha reducido el mapa; la leyenda explica los símbolos.",
+     "Con el mapa se encuentra el camino en un lugar desconocido."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "mapa",
+     "mapas"
+    ],
+    "indizi": [
+     "Pode-se olhar no papel ou na tela.",
+     "Representa um espaço em tamanho pequeno.",
+     "Mostra ruas, fronteiras e cidades.",
+     "Tem escala e legenda.",
+     "Consulta-se para se orientar numa viagem."
+    ],
+    "spiegazioni": [
+     "O mapa existe impresso ou no celular, nos aplicativos de navegação.",
+     "O mapa reduz um território grande a uma folha ou uma tela.",
+     "No mapa se veem estradas, rios, fronteiras e nomes de cidades.",
+     "A escala diz quanto o mapa foi reduzido; a legenda explica os símbolos.",
+     "Com o mapa se acha o caminho certo num lugar desconhecido."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "carte",
+     "cartes",
+     "plan"
+    ],
+    "indizi": [
+     "On peut regarder cela sur papier ou sur écran.",
+     "Cela représente un espace en petit.",
+     "Cela montre routes, frontières et villes.",
+     "Cela a une échelle et une légende.",
+     "On consulte cela pour s'orienter en voyage."
+    ],
+    "spiegazioni": [
+     "La carte existe imprimée ou sur le téléphone, dans les applis de navigation.",
+     "La carte réduit un grand territoire à une feuille ou un écran.",
+     "Sur la carte on voit routes, rivières, frontières et noms de villes.",
+     "L'échelle dit à quel point la carte est réduite ; la légende explique les symboles.",
+     "Avec une carte, on trouve son chemin dans un lieu inconnu."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Karte",
+     "Karten",
+     "Landkarte",
+     "Stadtplan"
+    ],
+    "indizi": [
+     "Man kann es auf Papier oder am Bildschirm ansehen.",
+     "Es stellt einen Raum verkleinert dar.",
+     "Es zeigt Straßen, Grenzen und Städte.",
+     "Es hat einen Maßstab und eine Legende.",
+     "Man schaut darauf, um sich auf Reisen zurechtzufinden."
+    ],
+    "spiegazioni": [
+     "Eine Landkarte gibt es gedruckt oder auf dem Handy in Navigations-Apps.",
+     "Die Karte verkleinert ein großes Gebiet auf ein Blatt oder einen Bildschirm.",
+     "Auf der Karte sieht man Straßen, Flüsse, Grenzen und Städtenamen.",
+     "Der Maßstab zeigt die Verkleinerung, die Legende erklärt die Symbole.",
+     "Mit der Karte findet man den Weg an einem unbekannten Ort."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00119",
+  "parola": "traduzione",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi erano lunghi e simili tra loro e il quinto era una definizione: indizi riordinati dal generale (attenzione al contesto) al particolare (interpreti e app).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "traduzione",
+     "traduzioni"
+    ],
+    "indizi": [
+     "Richiede attenzione al contesto.",
+     "Riguarda le parole.",
+     "A volte una parola non ha un equivalente esatto.",
+     "Rende un testo comprensibile a chi parla un'altra lingua.",
+     "È il lavoro di interpreti e di app sul telefono."
+    ],
+    "spiegazioni": [
+     "Una buona traduzione tiene conto di chi parla, a chi e in quale situazione.",
+     "La traduzione lavora con parole, frasi e significati.",
+     "Nella traduzione certe parole non hanno un corrispondente preciso.",
+     "Grazie alla traduzione possiamo leggere libri scritti in altre lingue.",
+     "Traduttori, interpreti e app fanno ogni giorno milioni di traduzioni."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "translation",
+     "translations"
+    ],
+    "indizi": [
+     "It requires attention to context.",
+     "It concerns words.",
+     "Sometimes a word has no exact equivalent.",
+     "It makes a text understandable to speakers of another language.",
+     "It is the work of interpreters and phone apps."
+    ],
+    "spiegazioni": [
+     "A good translation considers who speaks, to whom and in what situation.",
+     "Translation works with words, sentences and meanings.",
+     "In translation some words have no precise match.",
+     "Thanks to translation we can read books written in other languages.",
+     "Translators, interpreters and apps make millions of translations every day."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "traducción",
+     "traducciones"
+    ],
+    "indizi": [
+     "Requiere atención al contexto.",
+     "Tiene que ver con las palabras.",
+     "A veces una palabra no tiene un equivalente exacto.",
+     "Hace comprensible un texto para quien habla otra lengua.",
+     "Es el trabajo de intérpretes y de aplicaciones del móvil."
+    ],
+    "spiegazioni": [
+     "Una buena traducción tiene en cuenta quién habla, a quién y en qué situación.",
+     "La traducción trabaja con palabras, frases y significados.",
+     "En la traducción algunas palabras no tienen equivalente preciso.",
+     "Gracias a la traducción leemos libros escritos en otras lenguas.",
+     "Traductores, intérpretes y aplicaciones hacen millones de traducciones al día."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "tradução",
+     "traduções"
+    ],
+    "indizi": [
+     "Exige atenção ao contexto.",
+     "Tem a ver com as palavras.",
+     "Às vezes uma palavra não tem um equivalente exato.",
+     "Torna um texto compreensível para quem fala outra língua.",
+     "É o trabalho de intérpretes e de aplicativos no celular."
+    ],
+    "spiegazioni": [
+     "Uma boa tradução leva em conta quem fala, para quem e em que situação.",
+     "A tradução trabalha com palavras, frases e significados.",
+     "Na tradução algumas palavras não têm correspondente exato, como «saudade».",
+     "Graças à tradução lemos livros escritos em outras línguas.",
+     "Tradutores, intérpretes e aplicativos fazem milhões de traduções por dia."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "traduction",
+     "traductions"
+    ],
+    "indizi": [
+     "Cela demande de l'attention au contexte.",
+     "Cela concerne les mots.",
+     "Parfois un mot n'a pas d'équivalent exact.",
+     "Cela rend un texte compréhensible à qui parle une autre langue.",
+     "C'est le travail des interprètes et des applis sur le téléphone."
+    ],
+    "spiegazioni": [
+     "Une bonne traduction tient compte de qui parle, à qui et dans quelle situation.",
+     "La traduction travaille avec des mots, des phrases et des sens.",
+     "En traduction, certains mots n'ont pas d'équivalent précis.",
+     "Grâce à la traduction, on lit des livres écrits dans d'autres langues.",
+     "Traducteurs, interprètes et applis font chaque jour des millions de traductions."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Übersetzung",
+     "Übersetzungen"
+    ],
+    "indizi": [
+     "Es erfordert Aufmerksamkeit für den Zusammenhang.",
+     "Es betrifft Wörter.",
+     "Manchmal hat ein Wort keine genaue Entsprechung.",
+     "Es macht einen Text für Sprecher einer anderen Sprache verständlich.",
+     "Es ist die Arbeit von Dolmetschern und Handy-Apps."
+    ],
+    "spiegazioni": [
+     "Eine gute Übersetzung beachtet, wer spricht, zu wem und in welcher Lage.",
+     "Die Übersetzung arbeitet mit Wörtern, Sätzen und Bedeutungen.",
+     "Beim Übersetzen haben manche Wörter keine genaue Entsprechung.",
+     "Dank Übersetzungen lesen wir Bücher aus anderen Sprachen.",
+     "Übersetzer, Dolmetscher und Apps machen täglich Millionen Übersetzungen."
+    ]
+   }
+  }
+ }
+]
