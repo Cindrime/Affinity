@@ -559,12 +559,18 @@ test("movimenti dell'app: fissi decisi dal server, tetti, una volta, spese, ruot
   assert.equal((await a.chiama("/api/acc/economia-avvia", { token: g.token })).j.saldo.monete, 100);
   assert.equal((await mv("tutorial", { monete: 9999 })).j.monete, 20, "importo fisso deciso dal server");
   assert.equal((await mv("tutorial")).j.monete, 0, "una volta sola");
-  assert.equal((await mv("minigioco", { monete: 9999 })).j.monete, 60, "tetto per movimento");
+  assert.equal((await mv("minigioco", { monete: 9999 })).j.monete, 120, "tetto per movimento (×2 col minigioco del giorno)");
   for (let i = 0; i < 6; i++) await mv("minigioco", { monete: 60 });
   assert.equal((await saldo(a, g)).cronologia.filter((x) => x.tipo === "minigioco").reduce((s, x) => s + x.monete, 0), 300, "tetto al giorno");
   assert.equal((await mv("missione", { monete: 50 })).status, 400, "serve il riferimento");
   assert.equal((await mv("missione", { monete: 50, rif: "m1" })).j.monete, 20);
   assert.equal((await mv("missione", { monete: 50, rif: "m1" })).j.monete, 0, "stessa missione: niente");
+  // modalità migliorate (dicembre 2026)
+  assert.equal((await mv("avventura-forziere", { monete: 999, rif: "Mare" })).j.monete, 100, "forziere: importo fisso");
+  assert.equal((await mv("avventura-forziere", { monete: 999, rif: "Mare" })).j.monete, 0, "forziere: una volta per mondo");
+  assert.equal((await mv("avventura-boss", { monete: 999, rif: "Mare" })).j.monete, 50);
+  assert.equal((await mv("allenamento", { monete: 999 })).j.monete, 8, "allenamento: tetto per parola");
+  assert.equal((await mv("infinito", { monete: 999 })).j.monete, 5, "infinito: tetto per parola");
   const stessa = { voce: "video", chiave: "k-video-1" };
   await a.chiama("/api/acc/movimento", { token: g.token, corpo: stessa });
   assert.equal((await a.chiama("/api/acc/movimento", { token: g.token, corpo: stessa })).j.duplicato, true);
@@ -1589,4 +1595,60 @@ test("Rientro tornei: stessa ricevuta, stesse parole, percentuali e timer per il
     const finale=await api(io,"mossa",{...dati,parola:"bicchiere",invio:"prova-unica-0002"});
     assert.equal(partita(finale.j).storico[1].affinita,100);
   }
+});
+
+test("modalità migliorate: record Lampo degli amici e mappa con la soglia adattata ai pochi giocatori", async () => {
+  const a = crea();
+  const g = await a.giocatore("lia"), h = await a.giocatore("max"), z = await a.giocatore("zoe");
+  const ut = a.U.ctx.storage;
+  await ut.put("am:" + g.id, [h.id, z.id]);
+  await ut.put("d:" + h.id, { quando: new Date().toISOString(), dati: { nativa: { punti: 10, modi: { lampo: { record: 87 }, allenamento: { Mare: { p: 3 } } } } } });
+  const r = await a.chiama("/api/acc/lampo-amici", { token: g.token, corpo: {} });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.j.amici, [{ nick: "max", record: 87 }], "solo chi ha un record, e niente altri dati");
+  // mappa: con meno di 20 giocatori bastano 2 scoperte
+  await a.R.ctx.storage.put("st:" + new Date().toISOString().slice(0, 10), { p: 3, v: 3, g: ["lia"], a: 0 });
+  await a.R.ctx.storage.put("m:faro", { c: 2, f: 2, t: {} });
+  await a.R.ctx.storage.put("m:ponte", { c: 1, f: 1, t: {} });
+  const m = await a.chiama("/api/mappa");
+  assert.equal(m.j.soglia, 2);
+  assert.equal(m.j.parole.faro.s, true);
+  assert.equal(m.j.parole.ponte.s, undefined);
+});
+
+test("lega a divisioni: a fine settimana i primi 5 salgono e gli ultimi 5 scendono; torneo serale con premi ai primi 3", async () => {
+  const a = crea();
+  const io = await a.giocatore("lia");
+  const ut = a.U.ctx.storage;
+  const sett = (d) => {
+    const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+    const g = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - g);
+    const inizio = new Date(Date.UTC(x.getUTCFullYear(), 0, 1));
+    return x.getUTCFullYear() + "-" + String(Math.ceil(((x - inizio) / 86400000 + 1) / 7)).padStart(2, "0");
+  };
+  const prima = sett(new Date(Date.now() - 7 * 86400000));
+  const membri = {};
+  for (let i = 0; i < 12; i++) membri["p" + i] = { p: 1000 - i * 10, g: 5, elo: 1000 };
+  await ut.put("lg:" + prima + ":0001", { n: 1, div: 1, membri });
+  const r = await a.chiama("/api/acc/lega", { token: io.token, corpo: {} });
+  assert.equal(r.status, 200);
+  assert.equal(r.j.divisione, "Bronzo");
+  for (let i = 0; i < 5; i++) assert.equal(await ut.get("dv:p" + i), 2, "i primi salgono in Oro");
+  for (let i = 5; i < 7; i++) assert.equal(await ut.get("dv:p" + i), undefined, "chi sta in mezzo resta");
+  for (let i = 7; i < 12; i++) assert.equal(await ut.get("dv:p" + i), 0, "gli ultimi scendono in Bronzo");
+  // premi della divisione Argento: 1,5 volte quelli base
+  const regali = (await ut.get("r:p0")) || [];
+  assert.ok(regali.some((x) => x.monete === 225));
+  // torneo serale di ieri: premi ai primi 3, una volta sola
+  const ieri = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(new Date(Date.now() - 86400000));
+  await ut.put("tsr:" + ieri, { enigmi: ["a", "b", "c", "d", "e"], membri: { q1: { p: 300, fatti: [0] }, q2: { p: 200, fatti: [0] }, q3: { p: 100, fatti: [0] }, q4: { p: 50, fatti: [0] } } });
+  const s = await a.chiama("/api/acc/serale", { token: io.token, corpo: {} });
+  assert.equal(s.status, 200);
+  assert.equal(s.j.inizio, "21:00");
+  assert.equal(s.j.premi.length, 3);
+  await a.chiama("/api/acc/serale", { token: io.token, corpo: {} });
+  assert.equal(((await ut.get("r:q1")) || []).filter((x) => x.monete === 80).length, 1);
+  assert.equal(((await ut.get("r:q4")) || []).length, 0);
+  // fuori orario non si può mandare un esito
+  if (!s.j.attivo) assert.equal((await a.chiama("/api/acc/serale-esito", { token: io.token, corpo: { sera: s.j.sera, indice: 0 } })).status >= 400, true);
 });

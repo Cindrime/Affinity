@@ -1,3 +1,6 @@
+import 'allenamento_temi.dart' show ProgressiAllenamento;
+import 'raccolta.dart';
+import '../servizi/modi.dart';
 import 'avventura_espansione.dart';
 import '../widget/scena_destinazione.dart';
 import 'package:flutter/material.dart';
@@ -18,7 +21,6 @@ import 'benvenuto.dart';
 import 'negozio.dart';
 import 'prova.dart';
 import 'impostazioni.dart';
-import 'costellazione_personale.dart';
 import 'modalita.dart';
 
 /// Il profilo: avatar con cornice, nome e titolo, livello con barra, statistiche,
@@ -34,6 +36,15 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
   Gioco get g => widget.gioco;
   Progressi get pr => g.progressi;
   int _scheda = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await controllaCostellazioni(context, g);
+      if (mounted) setState(() {});
+    });
+  }
 
   static const _medaglie = [
     [1, 'Prima parola'],
@@ -465,7 +476,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                   arte: kImgArte('atlante'), icona: Icons.auto_awesome_rounded,
                   accento: kCiano, azione: 'Esplora le tue stelle',
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => CostellazionePersonale(gioco: g))),
+                    builder: (_) => SchermataRaccolta(gioco: g))),
                 ),
                 const SizedBox(height: 8),
                 ListTile(
@@ -524,6 +535,8 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                       ),
                   ],
                 ),
+                _sezione('I tuoi allenamenti'),
+                ProgressiAllenamento(gioco: g),
                 ],
                 if (_scheda == 2) ...[
                 _sezione('Medaglie'),
@@ -864,6 +877,24 @@ class _Personalizza extends StatelessWidget {
               },
             ),
         ]),
+        if (Modi(p).costellazioniComplete.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          const Text('Titoli delle costellazioni', style: TextStyle(color: kSmorto, fontSize: 13)),
+          const SizedBox(height: 6),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final t in Modi(p).costellazioniComplete.map(Modi.titoloCostellazione))
+              _Pillola(
+                testo: t,
+                colore: kCiano,
+                scelto: p.titolo == t,
+                bloccato: false,
+                onTap: () {
+                  p.titolo = p.titolo == t ? '' : t;
+                  onCambia();
+                },
+              ),
+          ]),
+        ],
       ]);
 
   static const _categorie = [

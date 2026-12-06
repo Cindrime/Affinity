@@ -44,12 +44,30 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
       _applica(confermato);
       _premio = confermato['premio'] == true;
       if (widget.gioco.account.registrato) _sincronizza();
-      if (widget.riprendi) WidgetsBinding.instance.addPostFrameCallback((_) {
+      final riassunto = _puntataPrecedente();
+      if (riassunto != null || widget.riprendi) WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
+        if (riassunto != null) await _scena('Nella puntata precedente…', riassunto);
+        if (!mounted || !widget.riprendi) return;
         final i = _tappe.indexWhere((t) => !_esplorate.contains(t['enigma']));
         if (i >= 0) _gioca(i, diretta: true);
       });
     }
+  }
+
+  /// «Nella puntata precedente…» (dicembre 2026): se riapri una storia lasciata a metà da
+  /// almeno 2 giorni, Surrexi ricorda dove eri arrivato con il finale dell'ultima tappa.
+  String? _puntataPrecedente() {
+    final prefs = widget.gioco.prefs, k = '$_chiave:visita', ora = DateTime.now();
+    final prima = DateTime.tryParse(prefs.getString(k) ?? '');
+    prefs.setString(k, ora.toIso8601String());
+    if (prima == null || ora.difference(prima).inDays < 2) return null;
+    final fatte = [for (final t in _tappe) if (_esplorate.contains(t['enigma'])) t];
+    if (fatte.isEmpty || fatte.length == _tappe.length) return null;
+    final ultima = fatte.last;
+    var dopo = (ultima['dopo'] ?? '').toString().trim();
+    if (dopo.length > 420) dopo = '${dopo.substring(0, 420).trimRight()}…';
+    return 'Eri arrivato a «${ultima['titolo']}» (tappa ${fatte.length} di ${_tappe.length}).\n\n$dopo';
   }
 
   void _applica(Map p) {

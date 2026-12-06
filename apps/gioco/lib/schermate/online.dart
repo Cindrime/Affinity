@@ -10,6 +10,7 @@ import 'rivali.dart';
 import 'negozio.dart' show Intestazione;
 import 'partita.dart';
 import 'tornei_online.dart';
+import 'torneo_serale.dart';
 
 // ---------------------------------------------------------------- idee 13 e 5: classifica globale e tra amici
 
@@ -253,6 +254,7 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
                       ? ListView(padding: const EdgeInsets.all(16), children: [TorneiOnline(gioco: g, soloParty: true)])
                       : ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 20), children: [
                           TorneiOnline(gioco: g),
+                          TorneoSerale(gioco: g),
                           Text('Torneo del weekend', style: serif(21, color: kOroTitolo)),
                           const SizedBox(height: 8),
                           if (d == null)

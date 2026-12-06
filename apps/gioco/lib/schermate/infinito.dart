@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/creazioni.dart';
 import '../servizi/dati.dart';
+import '../servizi/modi.dart';
 import '../tema.dart';
 import 'partita.dart';
 
@@ -21,6 +22,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
   bool _crea = false;
   String? _avviso;
   int _giocati = 0, _trovati = 0;
+  late final Modi _m = Modi(g.progressi);
 
   static const _idee = ['Il mare', 'La cucina italiana', 'Lo spazio', 'Il calcio', 'I castelli', 'La musica', 'Il bosco', 'I viaggi in treno'];
 
@@ -51,6 +53,8 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
       return;
     }
     _fatte.add(e.parola);
+    await _m.ricordaTemaInfinito(tema);
+    if (!mounted) return;
     var risolta = false;
     final ancora = await Navigator.of(context).push<bool>(MaterialPageRoute(
       builder: (_) => SchermataPartita(
@@ -61,6 +65,13 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
       _giocati++;
       if (risolta) _trovati++;
     });
+    if (risolta) {
+      final monete = await _m.premiaInfinito();
+      if (monete > 0 && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Infinito: +$monete monete')));
+      }
+    }
+    if (!mounted) return;
     if (ancora == true) _gioca();
   }
 
@@ -111,6 +122,29 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
                     onPressed: _crea ? null : () => setState(() => _tema.text = i),
                   ),
               ]),
+              if (_m.temiInfinito.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                const Text('I tuoi temi recenti', style: TextStyle(color: kSmorto, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 6),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  for (final t in _m.temiInfinito)
+                    ActionChip(
+                      avatar: const Icon(Icons.history_rounded, size: 16, color: kOroChiaro),
+                      label: Text(t, style: const TextStyle(fontFamily: 'AffinitySans')),
+                      labelStyle: const TextStyle(color: kTesto),
+                      backgroundColor: const Color(0xFF241C3A),
+                      side: const BorderSide(color: kBordoOro),
+                      onPressed: _crea ? null : () => setState(() => _tema.text = t),
+                    ),
+                ]),
+              ],
+              const SizedBox(height: 8),
+              Text(
+                _m.premiInfinitoOggi >= Modi.tettoInfinito
+                    ? 'Oggi hai già preso tutte le monete di Infinito: si gioca per il piacere di farlo.'
+                    : '+${Modi.premioInfinito} monete per ogni parola trovata, fino a ${Modi.tettoInfinito} al giorno (oggi ${_m.premiInfinitoOggi}).',
+                style: const TextStyle(color: kSmorto, fontSize: 12.5),
+              ),
               const SizedBox(height: 18),
               if (_crea)
                 const Column(children: [

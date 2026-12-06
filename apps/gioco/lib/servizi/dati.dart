@@ -19,6 +19,7 @@ import 'pubblicita.dart';
 import 'effetti.dart';
 import 'qualita_vfx.dart';
 import 'stagioni.dart';
+import 'missioni_stagione.dart';
 import '../tema.dart';
 import '../widget/collezione.dart';
 
@@ -141,6 +142,10 @@ class Progressi {
   Set<int> stagioneRitirati = {};
   List<Map<String, dynamic>> archivioStagioni = [];
 
+  /// Dati delle modalità migliorate (dicembre 2026): allenamento per tema, sessioni Lampo,
+  /// forzieri e boss dell'Avventura, temi recenti di Infinito. Vedi servizi/modi.dart.
+  Map<String, dynamic> modi = {};
+
   /// Sfida settimanale di LOKI.
   String? lokiSettimana, lokiEnigma;
   bool lokiFatta = false;
@@ -233,6 +238,7 @@ class Progressi {
     stagionePS = (j['stagionePS'] ?? 0) as int;
     stagioneRitirati = {for (final x in j['stagioneRitirati'] as List? ?? const []) (x as num).toInt()};
     archivioStagioni = [for (final x in j['archivioStagioni'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
+    modi = j['modi'] is Map ? jsonDecode(jsonEncode(j['modi'])) as Map<String, dynamic> : {};
   }
 
   /// Livello: 400 punti per livello, come una scala lenta.
@@ -530,6 +536,7 @@ class Progressi {
         'stagionePS': stagionePS,
         'stagioneRitirati': stagioneRitirati.toList(),
         'archivioStagioni': archivioStagioni,
+        'modi': modi,
       };
 
   Future<void> salva() async {
@@ -1265,6 +1272,7 @@ class Gioco {
     ].take(150).toList();
     Obiettivi.partita(progressi, p);
     Stagioni.partita(progressi, p);
+    MissioniStagione.partita(this, p);
     if (!avventura && account.registrato) {
       // idea 33: la partita conta per la lega della settimana (il server controlla che sia credibile)
       account.accInCoda('lega-partita', {

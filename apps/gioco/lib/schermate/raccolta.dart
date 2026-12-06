@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+
+import '../servizi/dati.dart';
+import '../servizi/modi.dart';
+import '../tema.dart';
+import 'avventura.dart' show SchermataCostellazioni;
+import 'costellazione_personale.dart';
+import 'modalita.dart' show SchermataParole;
+
+/// Raccolta (dicembre 2026): in un posto solo le tre viste delle parole trovate, che prima
+/// erano tre carte separate: le tue stelle, le costellazioni per tema e l'elenco delle parole.
+/// Ogni scheda è la schermata di sempre; la freccia in alto chiude la Raccolta.
+class SchermataRaccolta extends StatefulWidget {
+  final Gioco gioco;
+  final int scheda;
+  const SchermataRaccolta({super.key, required this.gioco, this.scheda = 0});
+  @override
+  State<SchermataRaccolta> createState() => _SchermataRaccoltaState();
+}
+
+class _SchermataRaccoltaState extends State<SchermataRaccolta> {
+  late int _scheda = widget.scheda;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => controllaCostellazioni(context, widget.gioco));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final g = widget.gioco;
+    return Scaffold(
+      backgroundColor: kInchiostro,
+      body: IndexedStack(index: _scheda, children: [
+        CostellazionePersonale(gioco: g),
+        SchermataCostellazioni(gioco: g),
+        SchermataParole(gioco: g),
+      ]),
+      bottomNavigationBar: NavigationBar(
+        backgroundColor: const Color(0xFF14102C),
+        indicatorColor: const Color(0x55E9C88D),
+        selectedIndex: _scheda,
+        onDestinationSelected: (i) => setState(() => _scheda = i),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.auto_awesome, color: kCiano), label: 'Le tue stelle'),
+          NavigationDestination(icon: Icon(Icons.auto_awesome_rounded, color: kOro), label: 'Per tema'),
+          NavigationDestination(icon: Icon(Icons.collections_bookmark_rounded, color: kOroChiaro), label: 'Parole'),
+        ],
+      ),
+    );
+  }
+}
+
+/// Costellazioni complete (dicembre 2026): quando tutte le parole di un tema sono trovate, il
+/// giocatore riceve 50 monete e il titolo «Custode · tema» da mettere nel profilo. Si controlla
+/// all'apertura della Raccolta e del profilo.
+Future<void> controllaCostellazioni(BuildContext context, Gioco g) async {
+  final per = <String, List<String>>{};
+  for (final e in g.catalogo.tutti) {
+    final t = g.temaDi(e);
+    if (t == null || t == 'Varie') continue;
+    per.putIfAbsent(t, () => []).add(e.id);
+  }
+  final m = Modi(g.progressi), ris = g.progressi.risolti;
+  for (final t in per.keys) {
+    if (per[t]!.length < 3 || !per[t]!.every(ris.contains)) continue;
+    if (!await m.segnaCostellazione(t)) continue;
+    await g.progressi.guadagna('costellazione', premioCostellazione, rif: t);
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: const Color(0xFF14102C),
+        icon: const Icon(Icons.auto_awesome, color: kOro, size: 48),
+        title: Text('Costellazione completa: $t', style: serif(21), textAlign: TextAlign.center),
+        content: Text('Hai acceso tutte le ${per[t]!.length} stelle.\n+$premioCostellazione monete e il titolo «${Modi.titoloCostellazione(t)}» per il profilo.',
+            textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
+        actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Splendido'))],
+      ),
+    );
+  }
+}
+
+const premioCostellazione = 50;

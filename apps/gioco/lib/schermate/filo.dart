@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../servizi/effetti.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
+import '../servizi/modi.dart';
 import '../servizi/missioni.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
@@ -42,12 +43,34 @@ class _SchermataFiloState extends State<SchermataFilo> {
     if (f == null || _premiato) return;
     _premiato = true;
     if (f.bonus > 0) {
-      await g.progressi.aggiungiMonete(f.bonus, 'filo');
+      await g.progressi.aggiungiMonete(f.bonus * MinigiocoDelGiorno.moltiplicatore('filo'), 'filo');
       Effetti.vibra(2);
     }
     await Obiettivi.evento(g.progressi, 'filo');
     g.feedback.aggiungi({'tipo': 'filo', 'tema': f.tema, 'trovate': f.trovate, 'ipotesi': f.ipotesi, 'dopo': f.ipotesiDopo});
     if (mounted) setState(() {});
+  }
+
+  /// Perché le 5 parole stavano insieme (dicembre 2026): il tema che le lega e la coppia
+  /// più vicina tra loro, con la percentuale di affinità del gioco.
+  String? _spiegazione(Filo f) {
+    final parole = [for (final e in f.enigmi) e.parola];
+    String? a, b;
+    var meglio = -1.0;
+    for (var i = 0; i < parole.length; i++) {
+      for (var j = i + 1; j < parole.length; j++) {
+        if (g.sasd.percentuali?.contiene(parole[i]) != true) continue;
+        final v = g.sasd.valuta(g.perParola(parole[i]), parole[j]).percentuale ?? 0;
+        if (v > meglio) {
+          meglio = v;
+          a = parole[i];
+          b = parole[j];
+        }
+      }
+    }
+    final tema = 'Il filo era «${f.tema}»: ${parole.join(', ')} sono tutte parole di questo tema.';
+    if (a == null || meglio <= 0) return tema;
+    return '$tema Le più legate tra loro sono «$a» e «$b», con ${formattaPct(meglio)} di affinità.';
   }
 
   Future<void> _indovina() async {
@@ -133,6 +156,13 @@ class _SchermataFiloState extends State<SchermataFilo> {
                       for (var i = 0; i < f.enigmi.length; i++) _Perla(i: i, f: f),
                       const SizedBox(height: 14),
                       if (f.finito) ...[
+                        if (_spiegazione(f) case final testo?)
+                          Pannello(child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            const Icon(Icons.lightbulb_outline_rounded, color: kOro, size: 22),
+                            const SizedBox(width: 10),
+                            Expanded(child: Text(testo, style: const TextStyle(color: kTesto, fontSize: 14, height: 1.4))),
+                          ])),
+                        const SizedBox(height: 14),
                         if (f.bonus > 0)
                           Center(
                             child: Container(
@@ -143,8 +173,8 @@ class _SchermataFiloState extends State<SchermataFilo> {
                                 border: Border.all(color: kBordoOro),
                               ),
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                Monete(f.bonus, dimensione: 17),
-                                const Text('  bonus del filo', style: TextStyle(color: kOroChiaro, fontSize: 13)),
+                                Monete(f.bonus * MinigiocoDelGiorno.moltiplicatore('filo'), dimensione: 17),
+                                Text(MinigiocoDelGiorno.e('filo') ? '  bonus del filo · ×2 oggi' : '  bonus del filo', style: const TextStyle(color: kOroChiaro, fontSize: 13)),
                               ]),
                             ),
                           ),

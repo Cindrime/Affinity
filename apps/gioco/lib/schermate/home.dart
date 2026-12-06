@@ -59,6 +59,7 @@ import '../widget/ritratto_vivo.dart';
 import '../servizi/premi.dart' show premiBacheca;
 import '../servizi/stagioni.dart';
 import '../servizi/diagnostica.dart';
+import '../servizi/parola_calda.dart';
 
 /// Home nello stile del gioco web: intestazione con monete e livello, hero con il
 /// castello e la rete, il grande GIOCA, le schede illustrate e la barra in basso.
@@ -453,6 +454,19 @@ class _SchermataHomeState extends State<SchermataHome> {
         onTap: () => _gioca(Modo.aehtra),
         child: _Avviso(icona: '🧩', titolo: 'Nuovi enigmi', testo: '$_nuoviArrivati enigmi appena creati da Surrexi: tocca per giocare'),
       );
+    } else if (ParolaCalda.pronta case final calda? when !g.progressi.risolti.contains(calda.id)) {
+      // parola calda del giorno (dicembre 2026): risolverla la accende sulla mappa per tutti
+      w = GestureDetector(
+        onTap: () async {
+          await Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => SchermataPartita(gioco: g, enigma: calda, modo: Modo.classic, titolo: 'PAROLA CALDA')));
+          if (mounted) setState(() {});
+        },
+        child: const _Avviso(icona: '🔥', titolo: 'Parola calda del giorno',
+            testo: 'Manca una sola scoperta per accenderla sulla mappa: risolvi il suo enigma e diventi il suo Scopritore'),
+      );
+    } else if (ParolaCalda.pronta == null && g.account.registrato) {
+      ParolaCalda.di(g).then((e) { if (e != null && mounted) setState(() {}); });
     }
     return w == null ? const [] : [w, const SizedBox(height: 10)];
   }

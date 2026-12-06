@@ -792,6 +792,28 @@ function weekendTorneo(d = new Date()) {
 }
 const PREMI_TORNEO = [200, 120, 80];
 
+// divisioni della lega: a fine settimana i primi salgono e gli ultimi scendono
+const DIVISIONI = ["Bronzo", "Argento", "Oro", "Diamante"], SALGONO = 5, SCENDONO = 5;
+// chi sale e chi scende in una lega di n giocatori attivi (ordinati per punti): servono almeno 10 attivi,
+// così in una lega mezza vuota nessuno retrocede per caso
+function zoneLega(n, div) {
+  const z = [];
+  if (n < 10) return z;
+  if (div < DIVISIONI.length - 1) for (let i = 0; i < SALGONO; i++) z.push({ i, verso: 1 });
+  if (div > 0) for (let i = n - SCENDONO; i < n; i++) z.push({ i, verso: -1 });
+  return z;
+}
+const premiDivisione = (div) => PREMI_LEGA.map((m) => Math.round(m * (1 + 0.5 * div)));
+
+// Torneo serale: ogni sera dalle 21:00 alle 21:30 (ora italiana), 5 enigmi uguali per tutti, premi ai primi 3.
+const SERALE_INIZIO = 21 * 60, SERALE_DURATA = 30, PREMI_SERALE = [80, 50, 30];
+function seraleTorneo(d = new Date()) {
+  const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d).split(":").map(Number);
+  const minuti = h * 60 + m;
+  return { chiave: oggiRoma(d), attivo: minuti >= SERALE_INIZIO && minuti < SERALE_INIZIO + SERALE_DURATA, finito: minuti >= SERALE_INIZIO + SERALE_DURATA,
+    mancano: minuti < SERALE_INIZIO ? SERALE_INIZIO - minuti : 0, restano: Math.max(0, SERALE_INIZIO + SERALE_DURATA - minuti) };
+}
+
 // chiave dello storage per un enigma: quelli di Aethra sono «q:000000123», quelli del catalogo dell'app «cb:<id>»
 function chiaveEnigma(id) {
   const t = String(id || "");
@@ -941,6 +963,7 @@ export class Raccolta extends DurableObject {
       dvAggiungi(pd, e);
       await st.put(pk, pd);
       const chi = typeof e.giocatore === "string" && /^[a-z0-9_.]{3,16}$/.test(e.giocatore) ? e.giocatore : "";
+      const soglia = await this.sogliaMappa();
       const k = "m:" + p, v = (await st.get(k)) || { c: 0, f: 0, t: {} };
       if (e.risolta) { v.c++; v.f++; trovateSett++; }
       for (const x of (Array.isArray(e.tentativi) ? e.tentativi : []).slice(0, 40)) {
@@ -948,13 +971,31 @@ export class Raccolta extends DurableObject {
         if (!w || w === p || !/^[a-zàèéìòù' ]{2,30}$/.test(w)) continue;
         v.t[w] = (v.t[w] || 0) + 1;
         const ku = "m:" + w, u = await st.get(ku);
-        if (u) { u.c++; if (!u.s && u.c >= SOGLIA_MAPPA) { u.s = true; u.chi = chi; u.quando = ora; } await st.put(ku, u); }
+        if (u) { u.c++; if (!u.s && u.c >= soglia) { u.s = true; u.chi = chi; u.quando = ora; } await st.put(ku, u); }
       }
       const top = Object.entries(v.t).sort((a, b) => b[1] - a[1]).slice(0, 40); v.t = Object.fromEntries(top);
-      if (!v.s && v.c >= SOGLIA_MAPPA) { v.s = true; v.chi = chi; v.quando = ora; }
+      if (!v.s && v.c >= soglia) { v.s = true; v.chi = chi; v.quando = ora; }
       await st.put(k, v);
     }
     if (trovateSett) await st.put("mw:" + sett, ((await st.get("mw:" + sett)) || 0) + trovateSett);
+  }
+  // Soglia della mappa che si adatta alla community (dicembre 2026): con pochi giocatori
+  // bastano meno scoperte per accendere una parola, così la mappa non sembra vuota.
+  // Giocatori diversi negli ultimi 7 giorni: meno di 20 → 2, meno di 100 → 3, poi SOGLIA_MAPPA.
+  async sogliaMappa() {
+    if (this._sogliaMappa && Date.now() - this._sogliaMappa.t < 600000) return this._sogliaMappa.v;
+    const st = this.ctx.storage, chi = new Set();
+    let anonime = 0;
+    for (let i = 0; i < 7; i++) {
+      const s = await st.get("st:" + new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
+      if (!s) continue;
+      for (const g of s.g || []) chi.add(g);
+      anonime = Math.max(anonime, +s.a || 0);
+    }
+    const n = chi.size + Math.min(anonime, 50);
+    const v = n < 20 ? 2 : n < 100 ? 3 : SOGLIA_MAPPA;
+    this._sogliaMappa = { t: Date.now(), v };
+    return v;
   }
   // difficoltà di tutte le parole (cache di un'ora nello storage)
   async difficolta(subito) {
@@ -1379,9 +1420,10 @@ export class Raccolta extends DurableObject {
       return Response.json({ segnalazioni: out.slice(0, 200) });
     }
     if (pth === "/api/mappa") {
-      const st = this.ctx.storage, m = await st.list({ prefix: "m:" }), parole = {};
-      for (const [k, v] of m) parole[k.slice(2)] = v.s ? { c: v.c, s: true, chi: v.chi || "", quando: v.quando } : { c: v.c };
-      return Response.json({ soglia: SOGLIA_MAPPA, settimana: { trovate: (await st.get("mw:" + settimana())) || 0, obiettivo: OBIETTIVO_SETTIMANA }, parole });
+      const st = this.ctx.storage, m = await st.list({ prefix: "m:" }), parole = {}, soglia = await this.sogliaMappa();
+      // con la soglia abbassata, le parole che l'hanno già superata si vedono accese anche senza Scopritore
+      for (const [k, v] of m) parole[k.slice(2)] = v.s ? { c: v.c, s: true, chi: v.chi || "", quando: v.quando } : v.c >= soglia ? { c: v.c, s: true, chi: "", quando: "" } : { c: v.c };
+      return Response.json({ soglia, settimana: { trovate: (await st.get("mw:" + settimana())) || 0, obiettivo: OBIETTIVO_SETTIMANA }, parole });
     }
     if (pth === "/api/mappa/parola") {
       const p = String(new URL(req.url).searchParams.get("p") || "").toLowerCase().trim(), v = await this.ctx.storage.get("m:" + p);
@@ -3446,7 +3488,7 @@ export class Utenti extends DurableObject {
     if (p === "percorso") return J(req.method === "POST"
       ? await registraSolo(st, s.id, b.soluzioni) : await percorsoUtente(st, s.id));
     if (["duello-cerca", "duello-classica-cerca", "duello-crea", "duello-invita", "duello-rivincita",
-         "torneo-crea", "qualificazione-iscriviti", "finale-iscriviti", "torneo-unisciti", "torneo-esito", "torneo-mossa", "sfida-crea", "sfida-esito",
+         "torneo-crea", "qualificazione-iscriviti", "finale-iscriviti", "torneo-unisciti", "torneo-esito", "serale-esito", "torneo-mossa", "sfida-crea", "sfida-esito",
          "stanza-crea", "stanza-entra", "stanza-avvia", "stanza-mossa", "club-enigma"].includes(p)) {
       const progressi = await percorsoUtente(st, s.id);
       if (progressi.solo.length < 10) return J({ errore: "Completa prima i dieci enigmi in Solo." }, 403);
@@ -3932,6 +3974,38 @@ export class Utenti extends DurableObject {
       return J({ tipo, ambito: amici ? "amici" : "tutti", classifica: out, mia: mia >= 0 ? { pos: mia + 1, valore: valori[mia][1] } : null, totale: valori.length });
     }
     // ---- torneo del weekend (idea 2): 5 enigmi uguali per tutti, sabato e domenica
+    if (p === "serale" || p === "serale-esito") {
+      await this.chiudiSerale();
+      const w = seraleTorneo(), tk = "tsr:" + w.chiave;
+      const tn = await st.transaction(async (tx) => {
+        const gara = (await tx.get(tk)) || { membri: {} };
+        if (!gara.enigmi) {
+          const liberi = [...percorsi.classica];
+          gara.enigmi = [];
+          while (gara.enigmi.length < 5 && liberi.length) gara.enigmi.push(liberi.splice(crypto.getRandomValues(new Uint32Array(1))[0] % liberi.length, 1)[0]);
+          await tx.put(tk, gara);
+        }
+        return gara;
+      });
+      if (p === "serale-esito") {
+        if (!w.attivo || b.sera !== w.chiave) return J({ errore: "Il torneo serale si gioca dalle 21:00 alle 21:30." }, 400);
+        const i = Math.floor(+b.indice), indizi = Math.floor(+b.indizi || 0), sec = Math.floor(+b.secondi || 0);
+        if (!(i >= 0 && i < 5) || b.enigma !== tn.enigmi[i] || !(indizi >= 1 && indizi <= 5)) return J({ errore: "dati" }, 400);
+        const punti = b.risolta && sec >= 4 && await this.rispostaGiusta(b.enigma, b.parola)
+          ? Math.max(20, 100 - 15 * (indizi - 1)) + (sec < 60 ? 10 : 0) : 0;
+        tn.membri = (await st.transaction(async (tx) => {
+          const c = await tx.get(tk), m = c.membri[s.id] || { p: 0, fatti: [] };
+          if (!m.fatti.includes(i)) { m.fatti.push(i); m.p += punti; c.membri[s.id] = m; await tx.put(tk, c); }
+          return c;
+        })).membri;
+      }
+      const out = [];
+      for (const [id, m] of Object.entries(tn.membri)) { const u = await st.get("u:" + id); if (u) out.push({ nick: u.nick, punti: m.p, fatti: m.fatti.length, io: id === s.id }); }
+      out.sort((a, b) => b.punti - a.punti || b.fatti - a.fatti);
+      const mio = tn.membri[s.id] || { p: 0, fatti: [] };
+      return J({ sera: w.chiave, attivo: w.attivo, finito: w.finito, mancano: w.mancano, restano: w.restano, inizio: "21:00", fine: "21:30",
+        enigmi: w.attivo || w.finito ? tn.enigmi : [], classifica: out.slice(0, 50), posizione: out.findIndex((x) => x.io) + 1, mio: { punti: mio.p, fatti: mio.fatti }, premi: PREMI_SERALE });
+    }
     if (p === "torneo" || p === "torneo-esito") {
       await this.chiudiTorneo();
       await this.chiudiMeseInfinity();
@@ -4032,15 +4106,32 @@ export class Utenti extends DurableObject {
         return J({ ok: true, duello: this.vistaDuello(d, s.id) });
       });
     }
+    // ---- Lampo (dicembre 2026): il record delle sessioni da 5 dei tuoi amici, letto dai loro progressi salvati,
+    // e i punti della Catena del giorno (stessa parola di partenza per tutti), solo di oggi
+    if (p === "lampo-amici" || p === "catena-amici") {
+      const out = [], oggi = oggiRoma();
+      for (const id of ((await st.get("am:" + s.id)) || []).slice(0, 100)) {
+        const v = await st.get("u:" + id);
+        if (!v || v.bloccato) continue;
+        const d = await st.get("d:" + id), n = (d && d.dati && d.dati.nativa) || {}, m = n.modi || {};
+        const r = Math.floor(+(p === "lampo-amici" ? m.lampo && m.lampo.record : m.catena && m.catena.giorno === oggi && m.catena.punti) || 0);
+        if (r > 0) out.push({ nick: v.nick, record: Math.min(r, 9999) });
+      }
+      out.sort((a, b) => b.record - a.record);
+      return J({ amici: out.slice(0, 20) });
+    }
     if (p === "lega") {
       await this.chiudiLeghe(); await this.chiudiMeseInfinity(); await this.chiudiStagione();
       const sett = settimana(), lk = await st.get("lgp:" + sett + ":" + s.id);
       const fine = new Date(); fine.setUTCDate(fine.getUTCDate() + ((7 - (fine.getUTCDay() || 7)) % 7)); const giornoFine = fine.toISOString().slice(0, 10);
-      if (!lk) return J({ settimana: sett, fine: giornoFine, membri: [], premi: PREMI_LEGA });
+      const div = (await st.get("dv:" + s.id)) || 0;
+      if (!lk) return J({ settimana: sett, fine: giornoFine, membri: [], premi: premiDivisione(div), divisione: DIVISIONI[div], livello: div });
       const lg = await st.get(lk), out = [];
       for (const [id, m] of Object.entries(lg.membri)) { const v = await st.get("u:" + id); out.push({ nick: v ? v.nick : "?", punti: m.p, partite: m.g, io: id === s.id }); }
       out.sort((a, b) => b.punti - a.punti);
-      return J({ settimana: sett, fine: giornoFine, lega: lg.n, membri: out, posizione: out.findIndex((x) => x.io) + 1, premi: PREMI_LEGA });
+      const ldiv = lg.div || 0, attivi = out.filter((x) => x.punti > 0).length, zone = zoneLega(attivi, ldiv);
+      return J({ settimana: sett, fine: giornoFine, lega: lg.n, membri: out, posizione: out.findIndex((x) => x.io) + 1, premi: premiDivisione(ldiv),
+        divisione: DIVISIONI[ldiv], livello: ldiv, salgono: zone.filter((z) => z.verso > 0).length, scendono: zone.filter((z) => z.verso < 0).length });
     }
     return J({ errore: "non trovato" }, 404);
   }
@@ -4139,17 +4230,32 @@ export class Utenti extends DurableObject {
   async legaDi(id, sett, elo) {
     const st = this.ctx.storage, gia = await st.get("lgp:" + sett + ":" + id);
     if (gia) return gia;
+    const div = (await st.get("dv:" + id)) || 0;
     const m = await st.list({ prefix: "lg:" + sett + ":" });
     let scelta = null, meglio = 1e9;
     for (const [k, lg] of m) {
-      const n = Object.keys(lg.membri).length; if (n >= 30) continue;
+      const n = Object.keys(lg.membri).length; if (n >= 30 || (lg.div || 0) !== div) continue;
       const media = Object.values(lg.membri).reduce((t, x) => t + x.elo, 0) / Math.max(1, n), d = Math.abs(media - elo);
       if (d <= 200 && d < meglio) { meglio = d; scelta = k; }
     }
-    if (!scelta) { const n = ((await st.get("lgN:" + sett)) || 0) + 1; await st.put("lgN:" + sett, n); scelta = "lg:" + sett + ":" + String(n).padStart(4, "0"); await st.put(scelta, { n, membri: {} }); }
+    if (!scelta) { const n = ((await st.get("lgN:" + sett)) || 0) + 1; await st.put("lgN:" + sett, n); scelta = "lg:" + sett + ":" + String(n).padStart(4, "0"); await st.put(scelta, { n, div, membri: {} }); }
     const lg = await st.get(scelta); lg.membri[id] = { p: 0, g: 0, elo }; await st.put(scelta, lg);
     await st.put("lgp:" + sett + ":" + id, scelta);
     return scelta;
+  }
+  async chiudiSerale() {
+    // premi del torneo serale ai primi 3, una volta sola: quello di ieri, e quello di oggi appena finito
+    const st = this.ctx.storage, w = seraleTorneo(), giorni = [oggiRoma(new Date(Date.now() - 86400000))];
+    if (w.finito) giorni.push(w.chiave);
+    for (const g of giorni) {
+      if (await st.get("tsrChiuso:" + g)) continue;
+      await st.put("tsrChiuso:" + g, true);
+      const gara = await st.get("tsr:" + g);
+      if (!gara) continue;
+      const ord = Object.entries(gara.membri).filter(([, m]) => m.p > 0).sort((a, b) => b[1].p - a[1].p);
+      for (let i = 0; i < Math.min(3, ord.length); i++)
+        await this.regalo(ord[i][0], { chiave: "tsr-premio:" + g + ":" + ord[i][0], monete: PREMI_SERALE[i], messaggio: (i + 1) + "° posto nel torneo serale: +" + PREMI_SERALE[i] + " monete!" });
+    }
   }
   async chiudiTorneo() {
     // il lunedì (o dopo) il torneo del weekend appena finito dà i premi ai primi 3, una volta sola
@@ -4834,7 +4940,7 @@ export class Utenti extends DurableObject {
         if (!cs.enigma[oggi] && b.enigma) cs.enigma[oggi] = {id: String(b.enigma).slice(0, 80), risolti: []};
         const e = cs.enigma[oggi];
         if (verificata && e?.id !== b.id) return {errore: "L’enigma del giorno è cambiato."};
-        let premia = false;
+        let premia = false, ultima = [];
         if (verificata && !e.risolti.includes(s.id)) {
           e.risolti.push(s.id);
           if (!e.bonus && e.risolti.length >= Math.ceil(club.membri.length / 2)) {
@@ -4842,13 +4948,19 @@ export class Utenti extends DurableObject {
             club.xp = (club.xp || 0) + 1;
             this.clubDiario(club, "Enigma del club risolto da metà dei membri");
             await txn.put(clubKey, club);
+          } else if (!e.bonus && !e.avvisoUltima && Math.ceil(club.membri.length / 2) - e.risolti.length === 1) {
+            // manca una sola stella (dicembre 2026): avviso nella posta a chi non l'ha ancora risolto
+            e.avvisoUltima = true;
+            ultima = club.membri.filter((id) => !e.risolti.includes(id));
           }
         }
         await txn.put(ck, cs);
-        return {club, premia};
+        return {club, premia, ultima};
       });
       if (esito.errore) return no(esito.errore, 409);
       c = this.clubNorm(esito.club);
+      for (const id of esito.ultima || []) await this.regalo(id, {chiave: "club-ultima:" + c.nome + ":" + oggi + ":" + id,
+        messaggio: "Al club «" + c.nome + "» manca una sola stella oggi: risolvi l'enigma del club e completate la figura!"});
       if (esito.premia) for (const id of c.membri) await this.regalo(id, {monete: 20, chiave: "club-enigma:" + c.creato + ":" + c.nome + ":" + oggi + ":" + id, messaggio: "Metà del club ha risolto l'enigma del giorno: +20 monete a tutti!"});
       if (verificata) await accendiGiorno(st, c, settimana(new Date(oggi + "T12:00:00Z")), oggi, s.id, s.u.nick);
       this.cache?.delete("club");
@@ -4999,8 +5111,14 @@ export class Utenti extends DurableObject {
     await st.put("lgChiusa:" + prima, true);
     const m = await st.list({ prefix: "lg:" + prima + ":" });
     for (const [, lg] of m) {
+      const div = lg.div || 0, premi = premiDivisione(div);
       const ord = Object.entries(lg.membri).filter(([, x]) => x.p > 0).sort((a, b) => b[1].p - a[1].p);
-      for (let i = 0; i < Math.min(3, ord.length); i++) await this.regalo(ord[i][0], { monete: PREMI_LEGA[i], oggetto: ["coppa_lega_oro", "coppa_lega_argento", "coppa_lega_bronzo"][i], messaggio: (i + 1) + "° posto nella lega della settimana: complimenti!" });
+      for (let i = 0; i < Math.min(3, ord.length); i++) await this.regalo(ord[i][0], { monete: premi[i], oggetto: ["coppa_lega_oro", "coppa_lega_argento", "coppa_lega_bronzo"][i], messaggio: (i + 1) + "° posto nella lega " + DIVISIONI[div] + " della settimana: complimenti!" });
+      for (const z of zoneLega(ord.length, div)) {
+        const [id] = ord[z.i], nuova = div + z.verso;
+        await st.put("dv:" + id, nuova);
+        await this.regalo(id, { chiave: "lgdv:" + prima + ":" + id, messaggio: z.verso > 0 ? "Promosso! La prossima settimana giochi in lega " + DIVISIONI[nuova] + "." : "Questa settimana scendi in lega " + DIVISIONI[nuova] + ": la risalita parte da lunedì." });
+      }
     }
   }
 }

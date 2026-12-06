@@ -98,7 +98,7 @@ void main() {
         }
         await precacheImage(const AssetImage('assets/grafica/icona.png'), ctx);
         await precacheImage(const AssetImage('assets/studio/logo.webp'), ctx);
-        for (final b in ['classica', 'party', 'impostore', 'telepatia', 'bomba', 'caos', 'finale', 'afterdark', 'infinity']) {
+        for (final b in ['classica', 'party', 'impostore', 'telepatia', 'bomba', 'caos', 'finale', 'infinity']) {
           await precacheImage(AssetImage('assets/studio/banner/$b.webp'), ctx);
         }
         for (var i = 1; i <= 30; i++) {

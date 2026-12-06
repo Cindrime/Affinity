@@ -1,0 +1,223 @@
+import 'dati.dart';
+
+/// Dati delle modalità migliorate (dicembre 2026), salvati in [Progressi.modi]
+/// insieme al resto dei progressi (telefono + account). Nessuno di questi dati
+/// finisce nel profilo pubblico: il server legge solo i campi che espone.
+class Modi {
+  final Progressi p;
+  Modi(this.p);
+
+  Map<String, dynamic> _sezione(String k) {
+    final x = p.modi[k];
+    if (x is Map<String, dynamic>) return x;
+    final nuova = x is Map ? Map<String, dynamic>.from(x) : <String, dynamic>{};
+    p.modi[k] = nuova;
+    return nuova;
+  }
+
+  static String oggi() => Progressi.giorno(DateTime.now());
+
+  // ------------------------------------------------------------ Allenamento
+
+  /// Statistiche dell'allenamento per tema: partite, trovate, indizi usati e la
+  /// percentuale di trovate nel tema prima del primo allenamento (per vedere il miglioramento).
+  Map<String, StatAllenamento> get allenamenti {
+    final a = _sezione('allenamento');
+    return {
+      for (final e in a.entries)
+        if (e.value is Map) e.key: StatAllenamento.daJson(Map<String, dynamic>.from(e.value as Map)),
+    };
+  }
+
+  /// Registra una partita di allenamento sul [tema].
+  Future<void> registraAllenamento(String tema, {required bool trovata, required int indizi}) async {
+    final a = _sezione('allenamento');
+    final prima = a[tema] is Map ? StatAllenamento.daJson(Map<String, dynamic>.from(a[tema] as Map)) : null;
+    final base = prima?.inizio ?? _percentualeTema(tema);
+    final s = StatAllenamento(
+      partite: (prima?.partite ?? 0) + 1,
+      trovate: (prima?.trovate ?? 0) + (trovata ? 1 : 0),
+      indizi: (prima?.indizi ?? 0) + indizi,
+      inizio: base,
+      ultimo: oggi(),
+    );
+    a[tema] = s.toJson();
+    await p.salva();
+  }
+
+  /// Percentuale di enigmi trovati nel tema nelle partite normali (null se ne hai giocate meno di 2).
+  int? _percentualeTema(String tema) {
+    final x = p.perTema[tema];
+    if (x == null || x[0] < 2) return null;
+    return (100 * x[1] / x[0]).round();
+  }
+
+  // ------------------------------------------------------------ Lampo
+
+  int get recordLampo => (_sezione('lampo')['record'] as num? ?? 0).toInt();
+  int get sessioniLampo => (_sezione('lampo')['sessioni'] as num? ?? 0).toInt();
+
+  /// Salva una sessione Lampo finita; true se è il nuovo record.
+  Future<bool> fineSessioneLampo(int punti) async {
+    final l = _sezione('lampo');
+    final record = punti > recordLampo;
+    l['sessioni'] = sessioniLampo + 1;
+    if (record) l['record'] = punti;
+    await p.salva();
+    return record;
+  }
+
+  // ------------------------------------------------------------ Avventura
+
+  Set<String> get forzieriAperti => {for (final x in _sezione('avventura')['forzieri'] as List? ?? const []) x.toString()};
+
+  Future<void> apriForziere(String tema) async {
+    final a = _sezione('avventura');
+    a['forzieri'] = {...forzieriAperti, tema}.toList();
+    await p.salva();
+  }
+
+  /// Stelle del livello boss di un mondo (0 = non ancora battuto).
+  int stelleBoss(String tema) => ((_sezione('avventura')['boss'] as Map? ?? const {})[tema] as num? ?? 0).toInt();
+
+  Future<void> salvaBoss(String tema, int stelle) async {
+    final a = _sezione('avventura');
+    final b = Map<String, dynamic>.from(a['boss'] as Map? ?? const {});
+    if (stelle <= stelleBoss(tema)) return;
+    b[tema] = stelle;
+    a['boss'] = b;
+    await p.salva();
+  }
+
+  // ------------------------------------------------------------ Classica
+
+  int get serieClassica => (_sezione('classica')['serie'] as num? ?? 0).toInt();
+  int get recordClassica => (_sezione('classica')['record'] as num? ?? 0).toInt();
+  static const bonusSerieClassica = 25, ogniSerieClassica = 5;
+
+  /// Registra una partita di Classica finita. Restituisce la serie dopo la partita e le monete
+  /// di bonus (ogni 5 parole trovate di fila).
+  Future<(int, int)> registraClassica(bool trovata) async {
+    final c = _sezione('classica');
+    final serie = trovata ? serieClassica + 1 : 0;
+    c['serie'] = serie;
+    if (serie > recordClassica) c['record'] = serie;
+    var bonus = 0;
+    if (serie > 0 && serie % ogniSerieClassica == 0) {
+      bonus = bonusSerieClassica;
+      await p.guadagna('classica-serie', bonus, rif: '${oggi()}-$serie');
+    }
+    await p.salva();
+    return (serie, bonus);
+  }
+
+  // ------------------------------------------------------------ Categorie e Raccolta
+
+  /// Sottocategorie completate («Geografia|Fiumi»), con la medaglia già data.
+  Set<String> get medaglieCategorie => {for (final x in _sezione('categorie')['medaglie'] as List? ?? const []) x.toString()};
+
+  Future<bool> segnaMedaglia(String chiave) async {
+    if (medaglieCategorie.contains(chiave)) return false;
+    _sezione('categorie')['medaglie'] = [...medaglieCategorie, chiave];
+    await p.salva();
+    return true;
+  }
+
+  /// Costellazioni (temi) completate: danno il titolo «Custode · tema».
+  List<String> get costellazioniComplete => [for (final x in _sezione('raccolta')['complete'] as List? ?? const []) x.toString()];
+
+  Future<bool> segnaCostellazione(String tema) async {
+    if (costellazioniComplete.contains(tema)) return false;
+    _sezione('raccolta')['complete'] = [...costellazioniComplete, tema];
+    await p.salva();
+    return true;
+  }
+
+  static String titoloCostellazione(String tema) => 'Custode · $tema';
+
+  // ------------------------------------------------------------ Catena del giorno
+
+  /// Punti migliori nella Catena di oggi (0 se non giocata).
+  int get catenaOggi {
+    final c = _sezione('catena');
+    return c['giorno'] == oggi() ? (c['punti'] as num? ?? 0).toInt() : 0;
+  }
+
+  Future<bool> salvaCatenaOggi(int punti) async {
+    final c = _sezione('catena');
+    if (punti <= catenaOggi) return false;
+    c['giorno'] = oggi();
+    c['punti'] = punti;
+    await p.salva();
+    return true;
+  }
+
+  // ------------------------------------------------------------ Infinito
+
+  List<String> get temiInfinito => [for (final x in _sezione('infinito')['recenti'] as List? ?? const []) x.toString()];
+
+  /// Monete già prese oggi in Infinito.
+  int get premiInfinitoOggi {
+    final i = _sezione('infinito');
+    return i['giorno'] == oggi() ? (i['monete'] as num? ?? 0).toInt() : 0;
+  }
+
+  static const premioInfinito = 5, tettoInfinito = 50;
+
+  Future<void> ricordaTemaInfinito(String tema) async {
+    final i = _sezione('infinito');
+    final t = tema.trim();
+    i['recenti'] = [t, ...temiInfinito.where((x) => x.toLowerCase() != t.toLowerCase())].take(6).toList();
+    await p.salva();
+  }
+
+  /// Premio per una parola trovata in Infinito, entro il tetto del giorno. Restituisce le monete date.
+  Future<int> premiaInfinito() async {
+    final gia = premiInfinitoOggi;
+    if (gia >= tettoInfinito) return 0;
+    final n = premioInfinito.clamp(0, tettoInfinito - gia);
+    final i = _sezione('infinito');
+    i['giorno'] = oggi();
+    i['monete'] = gia + n;
+    await p.guadagna('infinito', n);
+    return n;
+  }
+}
+
+/// Minigioco del giorno: cambia ogni giorno e dà monete doppie.
+class MinigiocoDelGiorno {
+  static const giochi = ['filo', 'catena', 'intruso', 'ponte', 'ordina', 'svela'];
+  static const nomi = {'filo': 'Filo', 'catena': 'Catena', 'intruso': 'Intruso', 'ponte': 'Ponte', 'ordina': 'Ordina', 'svela': 'Svela'};
+
+  static String di(DateTime giorno) {
+    final n = DateTime.utc(giorno.year, giorno.month, giorno.day).difference(DateTime.utc(2026, 1, 1)).inDays;
+    return giochi[n % giochi.length];
+  }
+
+  static String get oggi => di(DateTime.now());
+  static String get nomeOggi => nomi[oggi]!;
+  static bool e(String gioco) => gioco == oggi;
+
+  /// Moltiplicatore delle monete per [gioco] oggi.
+  static int moltiplicatore(String gioco) => e(gioco) ? 2 : 1;
+}
+
+class StatAllenamento {
+  final int partite, trovate, indizi;
+  final int? inizio;
+  final String? ultimo;
+  const StatAllenamento({required this.partite, required this.trovate, required this.indizi, this.inizio, this.ultimo});
+
+  factory StatAllenamento.daJson(Map<String, dynamic> j) => StatAllenamento(
+        partite: (j['p'] as num? ?? 0).toInt(),
+        trovate: (j['t'] as num? ?? 0).toInt(),
+        indizi: (j['i'] as num? ?? 0).toInt(),
+        inizio: (j['inizio'] as num?)?.toInt(),
+        ultimo: j['ultimo'] as String?,
+      );
+
+  Map<String, dynamic> toJson() => {'p': partite, 't': trovate, 'i': indizi, if (inizio != null) 'inizio': inizio, if (ultimo != null) 'ultimo': ultimo};
+
+  int get percentuale => partite == 0 ? 0 : (100 * trovate / partite).round();
+  double get mediaIndizi => partite == 0 ? 0 : indizi / partite;
+}
