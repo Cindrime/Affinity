@@ -1,0 +1,665 @@
+[
+ {
+  "id": "gen-c2b4970b7647db9fa290",
+  "parola": "polpo",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Otto braccia» conteneva un numero e il quinto era una definizione tecnica: quarto senza numero, quinto sull'intelligenza (sa aprire i barattoli).",
+  "portata": "internazionale",
+  "motivoPortata": "Animale noto in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "polpo",
+     "polpi",
+     "piovra"
+    ],
+    "indizi": [
+     "Posso nascondermi in una fessura.",
+     "Cambio colore per mimetizzarmi.",
+     "Posso liberare inchiostro per difendermi.",
+     "Le mie lunghe braccia sono piene di ventose.",
+     "Sono molto intelligente e so perfino svitare i barattoli."
+    ],
+    "spiegazioni": [
+     "Senza ossa, il polpo può infilarsi in buchi piccolissimi.",
+     "Il polpo cambia colore e perfino la consistenza della pelle per mimetizzarsi.",
+     "Come seppie e calamari, spruzza inchiostro per confondere i predatori.",
+     "Il polpo ha otto braccia coperte di ventose.",
+     "Il polpo è tra gli invertebrati più intelligenti: risolve problemi e apre barattoli."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "octopus",
+     "octopuses",
+     "octopi"
+    ],
+    "indizi": [
+     "I can hide in a crack.",
+     "I change colour to camouflage myself.",
+     "I can release ink to defend myself.",
+     "My long arms are covered in suckers.",
+     "I am very clever and can even unscrew jars."
+    ],
+    "spiegazioni": [
+     "With no bones, an octopus can squeeze into tiny holes.",
+     "It changes colour and even skin texture to blend in.",
+     "Like cuttlefish and squid, it squirts ink to confuse predators.",
+     "The octopus has eight arms covered with suckers.",
+     "It is one of the smartest invertebrates: it solves puzzles and opens jars."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "pulpo",
+     "pulpos"
+    ],
+    "indizi": [
+     "Puedo esconderme en una grieta.",
+     "Cambio de color para camuflarme.",
+     "Puedo soltar tinta para defenderme.",
+     "Mis largos brazos están llenos de ventosas.",
+     "Soy muy inteligente y hasta sé abrir frascos."
+    ],
+    "spiegazioni": [
+     "Sin huesos, el pulpo puede meterse en agujeros diminutos.",
+     "Cambia de color e incluso de textura de piel para camuflarse.",
+     "Como sepias y calamares, lanza tinta para confundir a los depredadores.",
+     "El pulpo tiene ocho brazos cubiertos de ventosas.",
+     "Es de los invertebrados más listos: resuelve problemas y abre frascos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "polvo",
+     "polvos"
+    ],
+    "indizi": [
+     "Posso me esconder numa fenda.",
+     "Mudo de cor para me camuflar.",
+     "Posso soltar tinta para me defender.",
+     "Meus braços compridos são cheios de ventosas.",
+     "Sou muito inteligente e sei até abrir potes."
+    ],
+    "spiegazioni": [
+     "Sem ossos, o polvo pode se enfiar em buracos minúsculos.",
+     "Muda de cor e até de textura da pele para se camuflar.",
+     "Como sépias e lulas, solta tinta para confundir os predadores.",
+     "O polvo tem oito braços cobertos de ventosas.",
+     "É um dos invertebrados mais inteligentes: resolve problemas e abre potes."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "pieuvre",
+     "pieuvres",
+     "poulpe",
+     "poulpes"
+    ],
+    "indizi": [
+     "Je peux me cacher dans une fente.",
+     "Je change de couleur pour me camoufler.",
+     "Je peux lâcher de l'encre pour me défendre.",
+     "Mes longs bras sont couverts de ventouses.",
+     "Je suis très malin et je sais même dévisser des bocaux."
+    ],
+    "spiegazioni": [
+     "Sans os, la pieuvre peut se glisser dans des trous minuscules.",
+     "Elle change de couleur et même de texture de peau pour se camoufler.",
+     "Comme la seiche et le calmar, elle projette de l'encre pour tromper ses prédateurs.",
+     "La pieuvre a huit bras couverts de ventouses.",
+     "C'est l'un des invertébrés les plus intelligents : elle résout des problèmes et ouvre des bocaux."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Krake",
+     "Kraken",
+     "Oktopus"
+    ],
+    "indizi": [
+     "Ich kann mich in einer Spalte verstecken.",
+     "Ich wechsle die Farbe, um mich zu tarnen.",
+     "Ich kann Tinte ausstoßen, um mich zu verteidigen.",
+     "Meine langen Arme sind voller Saugnäpfe.",
+     "Ich bin sehr klug und kann sogar Gläser aufschrauben."
+    ],
+    "spiegazioni": [
+     "Ohne Knochen kann sich der Krake in winzige Löcher zwängen.",
+     "Er wechselt Farbe und sogar Hautstruktur, um sich zu tarnen.",
+     "Wie Sepia und Kalmar stößt er Tinte aus, um Feinde zu verwirren.",
+     "Der Krake hat acht Arme mit Saugnäpfen.",
+     "Er gehört zu den klügsten Wirbellosen: Er löst Aufgaben und öffnet Gläser."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-c38ad2212de19d4753c9",
+  "parola": "ospedale",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Aperto» e «diviso» erano maschili e il quinto era una definizione: indizi riscritti, nuovo quarto (pronto soccorso e sale operatorie), quinto sull'ambulanza.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "ospedale",
+     "ospedali"
+    ],
+    "indizi": [
+     "Funziona giorno e notte.",
+     "Si divide in reparti.",
+     "Vi lavorano medici e infermieri.",
+     "Ha il pronto soccorso e le sale operatorie.",
+     "Ci arrivi in ambulanza, e ci nascono molti bambini."
+    ],
+    "spiegazioni": [
+     "L'ospedale non chiude mai: il personale lavora a turni anche di notte.",
+     "Cardiologia, pediatria, ortopedia: ogni reparto cura un tipo di problema.",
+     "Medici e infermieri sono il personale principale dell'ospedale.",
+     "Pronto soccorso e sale operatorie si trovano negli ospedali.",
+     "Le ambulanze portano i malati in ospedale, dove si nasce anche."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "hospital",
+     "hospitals"
+    ],
+    "indizi": [
+     "It works day and night.",
+     "It is divided into wards.",
+     "Doctors and nurses work there.",
+     "It has an emergency room and operating theatres.",
+     "You arrive there by ambulance, and many babies are born there."
+    ],
+    "spiegazioni": [
+     "A hospital never closes: staff work shifts, even at night.",
+     "Cardiology, paediatrics, orthopaedics: each ward treats one kind of problem.",
+     "Doctors and nurses are the core staff of a hospital.",
+     "Emergency rooms and operating theatres are found in hospitals.",
+     "Ambulances take patients to hospital, where babies are born too."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "hospital",
+     "hospitales"
+    ],
+    "indizi": [
+     "Funciona día y noche.",
+     "Se divide en secciones.",
+     "Allí trabajan médicos y enfermeros.",
+     "Tiene urgencias y quirófanos.",
+     "Llegas allí en ambulancia, y en él nacen muchos niños."
+    ],
+    "spiegazioni": [
+     "El hospital nunca cierra: el personal trabaja por turnos, también de noche.",
+     "Cardiología, pediatría, traumatología: cada servicio trata un tipo de problema.",
+     "Médicos y enfermeros son el personal principal del hospital.",
+     "Urgencias y quirófanos están en los hospitales.",
+     "Las ambulancias llevan a los enfermos al hospital, donde también se nace."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "hospital",
+     "hospitais"
+    ],
+    "indizi": [
+     "Funciona dia e noite.",
+     "Divide-se em alas.",
+     "Lá trabalham médicos e enfermeiros.",
+     "Tem pronto-socorro e centro cirúrgico.",
+     "Você chega lá de ambulância, e nele nascem muitos bebês."
+    ],
+    "spiegazioni": [
+     "O hospital nunca fecha: a equipe trabalha em turnos, até à noite.",
+     "Cardiologia, pediatria, ortopedia: cada ala cuida de um tipo de problema.",
+     "Médicos e enfermeiros são a equipe principal do hospital.",
+     "Pronto-socorro e centro cirúrgico ficam nos hospitais.",
+     "As ambulâncias levam os doentes ao hospital, onde também se nasce."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "hôpital",
+     "hôpitaux"
+    ],
+    "indizi": [
+     "Cela fonctionne jour et nuit.",
+     "Cela se divise en services.",
+     "Des médecins et des infirmiers y travaillent.",
+     "Cela a des urgences et des blocs opératoires.",
+     "On y arrive en ambulance, et beaucoup de bébés y naissent."
+    ],
+    "spiegazioni": [
+     "L'hôpital ne ferme jamais : le personnel travaille en équipes, même la nuit.",
+     "Cardiologie, pédiatrie, orthopédie : chaque service soigne un type de problème.",
+     "Médecins et infirmiers sont le personnel principal de l'hôpital.",
+     "Urgences et blocs opératoires se trouvent à l'hôpital.",
+     "Les ambulances conduisent les malades à l'hôpital, où l'on naît aussi."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Krankenhaus",
+     "Krankenhäuser",
+     "Klinik",
+     "Spital"
+    ],
+    "indizi": [
+     "Es ist Tag und Nacht in Betrieb.",
+     "Es ist in Stationen gegliedert.",
+     "Ärzte und Pflegekräfte arbeiten dort.",
+     "Es hat eine Notaufnahme und Operationssäle.",
+     "Man kommt mit dem Rettungswagen hin, und viele Babys kommen dort zur Welt."
+    ],
+    "spiegazioni": [
+     "Ein Krankenhaus schließt nie: Das Personal arbeitet in Schichten, auch nachts.",
+     "Kardiologie, Kinderheilkunde, Orthopädie: Jede Station behandelt ein Gebiet.",
+     "Ärzte und Pflegekräfte sind das wichtigste Personal.",
+     "Notaufnahme und Operationssäle gibt es im Krankenhaus.",
+     "Rettungswagen bringen Kranke ins Krankenhaus, wo auch Kinder geboren werden."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-c58a2bc4279670845b66",
+  "parola": "latte",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il primo indizio (alimento dei piccoli mammiferi) lo rivelava subito e «pastorizzato» era maschile: indizi riordinati, nuovo primo (colazione).",
+  "portata": "internazionale",
+  "motivoPortata": "Alimento comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "latte"
+    ],
+    "indizi": [
+     "Si beve spesso a colazione.",
+     "Si conserva in frigorifero.",
+     "Serve per produrre yogurt, burro e formaggio.",
+     "È il primo alimento dei piccoli mammiferi.",
+     "Quello di mucca è il più comune; si versa nel caffè."
+    ],
+    "spiegazioni": [
+     "Latte e caffè o latte e cereali sono colazioni classiche.",
+     "Il latte fresco va tenuto in frigorifero.",
+     "Yogurt, burro e formaggio sono tutti derivati del latte.",
+     "I mammiferi nutrono i piccoli con il proprio latte.",
+     "Il latte vaccino è il più diffuso e si aggiunge al caffè per fare il cappuccino."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "milk"
+    ],
+    "indizi": [
+     "It is often drunk at breakfast.",
+     "It is kept in the fridge.",
+     "It is used to make yogurt, butter and cheese.",
+     "It is the first food of young mammals.",
+     "Cow's is the most common; it is poured into coffee."
+    ],
+    "spiegazioni": [
+     "Milk with coffee or cereal is a classic breakfast.",
+     "Fresh milk must be kept in the fridge.",
+     "Yogurt, butter and cheese all come from milk.",
+     "Mammals feed their young with their own milk.",
+     "Cow's milk is the most common and is added to coffee for a cappuccino."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "leche"
+    ],
+    "indizi": [
+     "Se toma a menudo en el desayuno.",
+     "Se guarda en la nevera.",
+     "Sirve para hacer yogur, mantequilla y queso.",
+     "Es el primer alimento de las crías de mamífero.",
+     "La de vaca es la más común; se echa en el café."
+    ],
+    "spiegazioni": [
+     "Café con leche o leche con cereales son desayunos clásicos.",
+     "La leche fresca debe guardarse en la nevera.",
+     "Yogur, mantequilla y queso salen de la leche.",
+     "Los mamíferos alimentan a sus crías con su propia leche.",
+     "La leche de vaca es la más común y se añade al café."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "leite"
+    ],
+    "indizi": [
+     "Muitas vezes se bebe no café da manhã.",
+     "Fica na geladeira.",
+     "Serve para fazer iogurte, manteiga e queijo.",
+     "É o primeiro alimento dos filhotes de mamíferos.",
+     "O de vaca é o mais comum; vai no café."
+    ],
+    "spiegazioni": [
+     "Café com leite ou leite com cereal são cafés da manhã clássicos.",
+     "O leite fresco deve ficar na geladeira.",
+     "Iogurte, manteiga e queijo vêm do leite.",
+     "Os mamíferos alimentam os filhotes com o próprio leite.",
+     "O leite de vaca é o mais comum e vai no café com leite."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "lait"
+    ],
+    "indizi": [
+     "Cela se boit souvent au petit-déjeuner.",
+     "Cela se garde au frigo.",
+     "Cela sert à faire yaourt, beurre et fromage.",
+     "C'est le premier aliment des petits mammifères.",
+     "Celui de vache est le plus courant ; on en verse dans le café."
+    ],
+    "spiegazioni": [
+     "Café au lait ou lait et céréales sont des petits-déjeuners classiques.",
+     "Le lait frais se garde au réfrigérateur.",
+     "Yaourt, beurre et fromage viennent tous du lait.",
+     "Les mammifères nourrissent leurs petits avec leur propre lait.",
+     "Le lait de vache est le plus courant et s'ajoute au café."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Milch"
+    ],
+    "indizi": [
+     "Man trinkt es oft zum Frühstück.",
+     "Es kommt in den Kühlschrank.",
+     "Daraus macht man Joghurt, Butter und Käse.",
+     "Es ist die erste Nahrung junger Säugetiere.",
+     "Die von der Kuh ist am häufigsten; man gießt sie in den Kaffee."
+    ],
+    "spiegazioni": [
+     "Milchkaffee oder Müsli mit Milch sind klassische Frühstücke.",
+     "Frische Milch gehört in den Kühlschrank.",
+     "Joghurt, Butter und Käse werden aus Milch gemacht.",
+     "Säugetiere ernähren ihre Jungen mit eigener Milch.",
+     "Kuhmilch ist am häufigsten und kommt in den Kaffee."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-c7fc546c730451ccdcd9",
+  "parola": "granchio",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il camminare di lato al terzo indizio lo rivelava troppo presto e il quinto conteneva un numero («un paio»): indizi riordinati, quinto su scogli e spiagge.",
+  "portata": "internazionale",
+  "motivoPortata": "Animale noto in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "granchio",
+     "granchi"
+    ],
+    "indizi": [
+     "Ha uno scheletro esterno.",
+     "Cambia corazza durante la crescita.",
+     "Le zampe anteriori formano pinze.",
+     "Cammina di lato.",
+     "Vive tra gli scogli e sulla sabbia delle spiagge."
+    ],
+    "spiegazioni": [
+     "Come insetti e crostacei, il granchio ha uno scheletro esterno rigido.",
+     "Per crescere il granchio abbandona la vecchia corazza: si chiama muta.",
+     "Le chele sono le grandi pinze delle zampe anteriori.",
+     "Il granchio è famoso per camminare di lato.",
+     "I granchi si trovano spesso tra gli scogli e sulle spiagge."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "crab",
+     "crabs"
+    ],
+    "indizi": [
+     "It has an external skeleton.",
+     "It changes its shell as it grows.",
+     "Its front legs form pincers.",
+     "It walks sideways.",
+     "It lives among rocks and on sandy beaches."
+    ],
+    "spiegazioni": [
+     "Like insects and other crustaceans, the crab has a hard outer skeleton.",
+     "To grow, the crab sheds its old shell: this is called moulting.",
+     "Claws are the big pincers on its front legs.",
+     "The crab is famous for walking sideways.",
+     "Crabs are often found among rocks and on beaches."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cangrejo",
+     "cangrejos"
+    ],
+    "indizi": [
+     "Tiene un esqueleto externo.",
+     "Cambia de caparazón al crecer.",
+     "Sus patas delanteras forman pinzas.",
+     "Camina de lado.",
+     "Vive entre las rocas y en la arena de las playas."
+    ],
+    "spiegazioni": [
+     "Como insectos y crustáceos, el cangrejo tiene un esqueleto externo rígido.",
+     "Para crecer abandona el caparazón viejo: se llama muda.",
+     "Las quelas son las grandes pinzas de las patas delanteras.",
+     "El cangrejo es famoso por caminar de lado.",
+     "Los cangrejos están a menudo entre las rocas y en las playas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "caranguejo",
+     "caranguejos",
+     "siri",
+     "siris"
+    ],
+    "indizi": [
+     "Tem um esqueleto externo.",
+     "Troca de carapaça ao crescer.",
+     "As patas da frente formam pinças.",
+     "Anda de lado.",
+     "Vive entre as pedras e na areia das praias."
+    ],
+    "spiegazioni": [
+     "Como insetos e crustáceos, o caranguejo tem um esqueleto externo rígido.",
+     "Para crescer, abandona a carapaça velha: é a muda.",
+     "As quelas são as grandes pinças das patas da frente.",
+     "O caranguejo é famoso por andar de lado.",
+     "Os caranguejos ficam muitas vezes entre as pedras e nas praias."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "crabe",
+     "crabes"
+    ],
+    "indizi": [
+     "Cela a un squelette externe.",
+     "Cela change de carapace en grandissant.",
+     "Ses pattes avant forment des pinces.",
+     "Cela marche de côté.",
+     "Cela vit entre les rochers et dans le sable des plages."
+    ],
+    "spiegazioni": [
+     "Comme les insectes et crustacés, le crabe a un squelette externe rigide.",
+     "Pour grandir, il abandonne sa vieille carapace : c'est la mue.",
+     "Les pinces sont au bout de ses pattes avant.",
+     "Le crabe est célèbre pour marcher de côté.",
+     "On trouve souvent les crabes entre les rochers et sur les plages."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Krabbe",
+     "Krabben",
+     "Krebs"
+    ],
+    "indizi": [
+     "Es hat ein Außenskelett.",
+     "Es wechselt beim Wachsen seinen Panzer.",
+     "Seine Vorderbeine bilden Scheren.",
+     "Es läuft seitwärts.",
+     "Es lebt zwischen Felsen und im Sand von Stränden."
+    ],
+    "spiegazioni": [
+     "Wie Insekten und Krebstiere hat die Krabbe ein festes Außenskelett.",
+     "Zum Wachsen wirft sie den alten Panzer ab: die Häutung.",
+     "Die Scheren sitzen an den Vorderbeinen.",
+     "Krabben sind berühmt dafür, seitwärts zu laufen.",
+     "Krabben findet man oft zwischen Felsen und an Stränden."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-c84aff1f124b05fd113a",
+  "parola": "nuvola",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Può essere composta» tradiva il genere femminile e il quinto era una definizione: terzo indizio neutro, quinto con cumuli, cirri e nembi.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "nuvola",
+     "nuvole",
+     "nube",
+     "nubi"
+    ],
+    "indizi": [
+     "Cambia forma.",
+     "Si osserva nel cielo.",
+     "Contiene goccioline d'acqua sospese.",
+     "Può precedere la pioggia.",
+     "Cumuli, cirri e nembi ne sono tipi diversi."
+    ],
+    "spiegazioni": [
+     "Le nuvole cambiano forma continuamente col vento.",
+     "Le nuvole si vedono nel cielo, a varie altezze.",
+     "Una nuvola è fatta di goccioline d'acqua o cristalli di ghiaccio.",
+     "Le nuvole scure e gonfie annunciano spesso la pioggia.",
+     "Cumuli, cirri e nembi sono i principali tipi di nuvole."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "cloud",
+     "clouds"
+    ],
+    "indizi": [
+     "It changes shape.",
+     "It can be seen in the sky.",
+     "It contains tiny water droplets.",
+     "It can come before rain.",
+     "Cumulus and cirrus are different kinds of it."
+    ],
+    "spiegazioni": [
+     "Clouds keep changing shape in the wind.",
+     "Clouds are seen in the sky at many heights.",
+     "A cloud is made of water droplets or ice crystals.",
+     "Dark, swollen clouds often announce rain.",
+     "Cumulus, cirrus and nimbus are the main kinds of cloud."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "nube",
+     "nubes",
+     "nubarrón"
+    ],
+    "indizi": [
+     "Cambia de forma.",
+     "Se ve en el cielo.",
+     "Contiene gotitas de agua suspendidas.",
+     "Puede anunciar la lluvia.",
+     "Cúmulos y cirros son tipos distintos."
+    ],
+    "spiegazioni": [
+     "Las nubes cambian de forma continuamente con el viento.",
+     "Las nubes se ven en el cielo, a distintas alturas.",
+     "Una nube está hecha de gotitas de agua o cristales de hielo.",
+     "Las nubes oscuras e hinchadas suelen anunciar lluvia.",
+     "Cúmulos, cirros y nimbos son los principales tipos de nubes."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "nuvem",
+     "nuvens"
+    ],
+    "indizi": [
+     "Muda de forma.",
+     "Vê-se no céu.",
+     "Contém gotinhas de água suspensas.",
+     "Pode anunciar a chuva.",
+     "Cúmulos e cirros são tipos diferentes."
+    ],
+    "spiegazioni": [
+     "As nuvens mudam de forma o tempo todo com o vento.",
+     "As nuvens se veem no céu, em várias alturas.",
+     "Uma nuvem é feita de gotinhas de água ou cristais de gelo.",
+     "Nuvens escuras e carregadas costumam anunciar chuva.",
+     "Cúmulos, cirros e nimbos são os principais tipos de nuvem."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "nuage",
+     "nuages",
+     "nuée"
+    ],
+    "indizi": [
+     "Cela change de forme.",
+     "Cela s'observe dans le ciel.",
+     "Cela contient de fines gouttelettes d'eau.",
+     "Cela peut annoncer la pluie.",
+     "Cumulus et cirrus en sont des types différents."
+    ],
+    "spiegazioni": [
+     "Les nuages changent sans cesse de forme avec le vent.",
+     "Les nuages s'observent dans le ciel, à diverses altitudes.",
+     "Un nuage est fait de gouttelettes d'eau ou de cristaux de glace.",
+     "Les nuages sombres et gonflés annoncent souvent la pluie.",
+     "Cumulus, cirrus et nimbus sont les principaux types de nuages."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Wolke",
+     "Wolken"
+    ],
+    "indizi": [
+     "Es ändert seine Form.",
+     "Man sieht es am Himmel.",
+     "Es enthält winzige Wassertröpfchen.",
+     "Es kann Regen ankündigen.",
+     "Kumulus und Zirrus sind verschiedene Arten davon."
+    ],
+    "spiegazioni": [
+     "Wolken ändern mit dem Wind ständig ihre Form.",
+     "Wolken sieht man am Himmel in verschiedenen Höhen.",
+     "Eine Wolke besteht aus Wassertröpfchen oder Eiskristallen.",
+     "Dunkle, dicke Wolken kündigen oft Regen an.",
+     "Kumulus, Zirrus und Nimbus sind die wichtigsten Wolkenarten."
+    ]
+   }
+  }
+ }
+]

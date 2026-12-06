@@ -1,0 +1,682 @@
+[
+ {
+  "id": "gen-eed39b417257d3938bce",
+  "parola": "spazzolino",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Può essere elettrico» tradiva il genere maschile e il quinto era una definizione: indizi riscritti, quinto sulla testina da cambiare spesso.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto di uso quotidiano in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "spazzolino",
+     "spazzolini"
+    ],
+    "indizi": [
+     "Si trova in ogni bagno.",
+     "Si usa ogni mattina e ogni sera.",
+     "Ha un manico e delle setole.",
+     "Si usa con il dentifricio.",
+     "I dentisti consigliano di sostituirne spesso la testina."
+    ],
+    "spiegazioni": [
+     "Lo spazzolino sta nel bicchiere accanto al lavandino del bagno.",
+     "Lo spazzolino si usa almeno mattina e sera, dopo i pasti.",
+     "Lo spazzolino ha un manico e una testina piena di setole.",
+     "Sullo spazzolino si mette un po' di dentifricio prima di lavarsi i denti.",
+     "Quando le setole si aprono lo spazzolino non pulisce bene e va cambiato."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "toothbrush",
+     "toothbrushes"
+    ],
+    "indizi": [
+     "It is found in every bathroom.",
+     "It is used every morning and every evening.",
+     "It has a handle and bristles.",
+     "You use it with a minty paste.",
+     "Dentists advise replacing its head often."
+    ],
+    "spiegazioni": [
+     "The toothbrush stands in a cup next to the bathroom sink.",
+     "The toothbrush is used at least morning and evening, after meals.",
+     "A toothbrush has a handle and a head full of bristles.",
+     "You put a little toothpaste on the toothbrush before brushing.",
+     "When the bristles splay, a toothbrush cleans badly and must be changed."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cepillo de dientes",
+     "cepillos de dientes"
+    ],
+    "indizi": [
+     "Está en todos los baños.",
+     "Se usa cada mañana y cada noche.",
+     "Tiene un mango y cerdas.",
+     "Se usa con una pasta de menta.",
+     "Se aconseja cambiar su cabezal a menudo."
+    ],
+    "spiegazioni": [
+     "El cepillo de dientes está en un vaso junto al lavabo.",
+     "El cepillo de dientes se usa al menos por la mañana y por la noche.",
+     "El cepillo tiene un mango y un cabezal lleno de cerdas.",
+     "En el cepillo se pone un poco de pasta antes de lavarse los dientes.",
+     "Cuando las cerdas se abren, el cepillo limpia mal y hay que cambiarlo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "escova de dentes",
+     "escovas de dentes",
+     "escova de dente"
+    ],
+    "indizi": [
+     "Está em todo banheiro.",
+     "Usa-se toda manhã e toda noite.",
+     "Tem um cabo e cerdas.",
+     "Usa-se com uma pasta de menta.",
+     "Recomenda-se trocar a cabeça com frequência."
+    ],
+    "spiegazioni": [
+     "A escova de dentes fica num copo ao lado da pia do banheiro.",
+     "A escova de dentes se usa pelo menos de manhã e à noite.",
+     "A escova tem um cabo e uma cabeça cheia de cerdas.",
+     "Na escova se põe um pouco de creme dental antes de escovar os dentes.",
+     "Quando as cerdas abrem, a escova limpa mal e precisa ser trocada."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "brosse à dents",
+     "brosses à dents"
+    ],
+    "indizi": [
+     "Cela se trouve dans chaque salle de bain.",
+     "Cela s'utilise chaque matin et chaque soir.",
+     "Cela a un manche et des poils.",
+     "On l'utilise avec une pâte à la menthe.",
+     "On conseille d'en changer souvent la tête."
+    ],
+    "spiegazioni": [
+     "La brosse à dents est dans un verre près du lavabo.",
+     "La brosse à dents s'utilise au moins matin et soir.",
+     "La brosse à dents a un manche et une tête pleine de poils.",
+     "On met un peu de dentifrice sur la brosse avant de se brosser les dents.",
+     "Quand les poils s'écartent, la brosse nettoie mal et doit être changée."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Zahnbürste",
+     "Zahnbürsten"
+    ],
+    "indizi": [
+     "Es ist in jedem Badezimmer.",
+     "Man benutzt es jeden Morgen und jeden Abend.",
+     "Es hat einen Griff und Borsten.",
+     "Man benutzt es mit einer Paste mit Minzgeschmack.",
+     "Man soll seinen Kopf oft austauschen."
+    ],
+    "spiegazioni": [
+     "Die Zahnbürste steht im Becher am Waschbecken.",
+     "Die Zahnbürste benutzt man mindestens morgens und abends.",
+     "Die Zahnbürste hat einen Griff und einen Kopf voller Borsten.",
+     "Auf die Zahnbürste kommt etwas Zahnpasta vor dem Putzen.",
+     "Wenn die Borsten abstehen, putzt die Zahnbürste schlecht und muss weg."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-ef0049e23f2545cfad62",
+  "parola": "gatto",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il quinto ripeteva fusa e miagolio del terzo e quarto ed era una definizione: indizi riordinati dal generale (in casa, baffi) al particolare (miagola).",
+  "portata": "internazionale",
+  "motivoPortata": "Animale domestico comune ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "gatto",
+     "gatti",
+     "gatta",
+     "gatte",
+     "micio",
+     "mici"
+    ],
+    "indizi": [
+     "Vive spesso nelle case.",
+     "Ha i baffi.",
+     "Ha unghie retrattili e vede bene al buio.",
+     "Fa le fusa quando riceve carezze.",
+     "Miagola per chiedere da mangiare."
+    ],
+    "spiegazioni": [
+     "Il gatto è uno degli animali domestici più diffusi.",
+     "I baffi del gatto servono a capire se può passare in uno spazio stretto.",
+     "Il gatto tira fuori le unghie solo quando serve e vede bene di notte.",
+     "Quando è contento il gatto fa le fusa, un ronzio continuo.",
+     "Il gatto miagola soprattutto per parlare con le persone."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "cat",
+     "cats",
+     "kitty",
+     "kitten"
+    ],
+    "indizi": [
+     "It often lives in houses.",
+     "It has whiskers.",
+     "It has retractable claws and sees well in the dark.",
+     "It purrs when it is stroked.",
+     "It meows to ask for food."
+    ],
+    "spiegazioni": [
+     "The cat is one of the most common pets.",
+     "A cat's whiskers help it judge whether it can fit through a gap.",
+     "A cat shows its claws only when needed and sees well at night.",
+     "When happy, a cat purrs with a continuous hum.",
+     "Cats meow mostly to talk to people."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "gato",
+     "gatos",
+     "gata",
+     "gatas",
+     "minino"
+    ],
+    "indizi": [
+     "Vive a menudo en las casas.",
+     "Tiene bigotes.",
+     "Tiene uñas retráctiles y ve bien en la oscuridad.",
+     "Ronronea cuando recibe caricias.",
+     "Maúlla para pedir comida."
+    ],
+    "spiegazioni": [
+     "El gato es uno de los animales domésticos más comunes.",
+     "Los bigotes del gato le ayudan a saber si cabe por un hueco.",
+     "El gato saca las uñas solo cuando hace falta y ve bien de noche.",
+     "Cuando está contento, el gato ronronea con un zumbido continuo.",
+     "El gato maúlla sobre todo para hablar con las personas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "gato",
+     "gatos",
+     "gata",
+     "gatas",
+     "bichano"
+    ],
+    "indizi": [
+     "Vive muitas vezes dentro de casa.",
+     "Tem bigodes.",
+     "Tem unhas retráteis e enxerga bem no escuro.",
+     "Ronrona quando recebe carinho.",
+     "Mia para pedir comida."
+    ],
+    "spiegazioni": [
+     "O gato é um dos animais de estimação mais comuns.",
+     "Os bigodes do gato ajudam a saber se ele passa por um vão.",
+     "O gato só mostra as unhas quando precisa e enxerga bem à noite.",
+     "Quando está feliz, o gato ronrona com um zumbido contínuo.",
+     "O gato mia sobretudo para conversar com as pessoas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "chat",
+     "chats",
+     "chatte",
+     "chattes",
+     "minou"
+    ],
+    "indizi": [
+     "Cela vit souvent dans les maisons.",
+     "Cela a des moustaches.",
+     "Cela a des griffes rétractiles et voit bien dans le noir.",
+     "Cela ronronne quand on le caresse.",
+     "Cela miaule pour demander à manger."
+    ],
+    "spiegazioni": [
+     "Le chat est l'un des animaux de compagnie les plus répandus.",
+     "Les moustaches du chat l'aident à savoir s'il peut passer dans un trou.",
+     "Le chat sort ses griffes seulement quand il le faut et voit bien la nuit.",
+     "Quand il est content, le chat ronronne avec un bourdonnement continu.",
+     "Le chat miaule surtout pour parler aux humains."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Katze",
+     "Katzen",
+     "Kater",
+     "Mieze"
+    ],
+    "indizi": [
+     "Es lebt oft in Häusern.",
+     "Es hat Schnurrhaare.",
+     "Es hat einziehbare Krallen und sieht gut im Dunkeln.",
+     "Es schnurrt, wenn man es streichelt.",
+     "Es miaut, um nach Futter zu fragen."
+    ],
+    "spiegazioni": [
+     "Die Katze ist eines der häufigsten Haustiere.",
+     "Mit den Schnurrhaaren merkt die Katze, ob sie durch eine Lücke passt.",
+     "Die Katze zeigt die Krallen nur bei Bedarf und sieht nachts gut.",
+     "Wenn sie zufrieden ist, schnurrt die Katze mit einem leisen Brummen.",
+     "Katzen miauen vor allem, um mit Menschen zu reden."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-efd84ebc3c04a3aa34b4",
+  "parola": "funivia",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il quinto era una definizione con «funi», radice della parola: indizi riordinati dal generale al particolare, quinto sul Monte Bianco.",
+  "portata": "internazionale",
+  "motivoPortata": "Mezzo di trasporto conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "funivia",
+     "funivie",
+     "cabinovia",
+     "cabinovie"
+    ],
+    "indizi": [
+     "Si trova in montagna.",
+     "Trasporta persone.",
+     "È comune nelle località sciistiche.",
+     "Ha cabine appese a cavi d'acciaio.",
+     "Sul Monte Bianco permette di salire quasi in vetta in pochi minuti."
+    ],
+    "spiegazioni": [
+     "La funivia si trova soprattutto in montagna, dove le strade sono difficili.",
+     "La funivia porta sciatori, escursionisti e turisti.",
+     "Nelle stazioni sciistiche la funivia porta in alto chi vuole scendere sulle piste.",
+     "Le cabine della funivia viaggiano appese a grosse funi d'acciaio.",
+     "La funivia del Monte Bianco porta a oltre 3400 metri di altezza."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "cable car",
+     "cable cars",
+     "aerial tramway",
+     "cableway"
+    ],
+    "indizi": [
+     "It is found in the mountains.",
+     "It carries people.",
+     "It is common in ski resorts.",
+     "It has cabins hanging from steel ropes.",
+     "On Mont Blanc it takes you almost to the summit in a few minutes."
+    ],
+    "spiegazioni": [
+     "Cable cars are found mainly in the mountains, where roads are hard.",
+     "A cable car carries skiers, hikers and tourists.",
+     "In ski resorts the cable car takes people up to the slopes.",
+     "Cable car cabins travel hanging from thick steel ropes.",
+     "The Mont Blanc cable car goes up to more than 3400 metres."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "teleférico",
+     "teleféricos"
+    ],
+    "indizi": [
+     "Se encuentra en la montaña.",
+     "Transporta personas.",
+     "Es común en las estaciones de esquí.",
+     "Tiene cabinas colgadas de cables de acero.",
+     "En el Mont Blanc permite subir casi a la cima en pocos minutos."
+    ],
+    "spiegazioni": [
+     "El teleférico está sobre todo en la montaña, donde las carreteras son difíciles.",
+     "El teleférico lleva esquiadores, excursionistas y turistas.",
+     "En las estaciones de esquí el teleférico sube a la gente a las pistas.",
+     "Las cabinas del teleférico viajan colgadas de gruesos cables de acero.",
+     "El teleférico del Mont Blanc sube a más de 3400 metros."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "teleférico",
+     "teleféricos",
+     "bondinho",
+     "bondinhos"
+    ],
+    "indizi": [
+     "Fica na montanha.",
+     "Transporta pessoas.",
+     "É comum em estações de esqui.",
+     "Tem cabines penduradas em cabos de aço.",
+     "No Mont Blanc permite subir quase até o cume em poucos minutos."
+    ],
+    "spiegazioni": [
+     "O teleférico fica sobretudo nas montanhas, onde as estradas são difíceis.",
+     "O teleférico leva esquiadores, trilheiros e turistas.",
+     "Nas estações de esqui o teleférico sobe as pessoas até as pistas.",
+     "As cabines do teleférico viajam penduradas em grossos cabos de aço.",
+     "O bondinho do Pão de Açúcar, no Rio de Janeiro, é famoso no mundo inteiro."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "téléphérique",
+     "téléphériques",
+     "télécabine"
+    ],
+    "indizi": [
+     "Cela se trouve en montagne.",
+     "Cela transporte des personnes.",
+     "C'est courant dans les stations de ski.",
+     "Cela a des cabines suspendues à des câbles d'acier.",
+     "Au Mont Blanc, cela permet de monter presque au sommet en quelques minutes."
+    ],
+    "spiegazioni": [
+     "Le téléphérique se trouve surtout en montagne, où les routes sont difficiles.",
+     "Le téléphérique transporte skieurs, randonneurs et touristes.",
+     "Dans les stations de ski, le téléphérique monte les gens vers les pistes.",
+     "Les cabines du téléphérique voyagent suspendues à de gros câbles d'acier.",
+     "Le téléphérique de l'Aiguille du Midi, au Mont Blanc, monte à plus de 3800 mètres."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Seilbahn",
+     "Seilbahnen",
+     "Gondelbahn",
+     "Luftseilbahn"
+    ],
+    "indizi": [
+     "Man findet es in den Bergen.",
+     "Es befördert Menschen.",
+     "Es ist in Skigebieten üblich.",
+     "Es hat Kabinen, die an Stahlkabeln hängen.",
+     "Am Mont Blanc bringt es einen in wenigen Minuten fast bis zum Gipfel."
+    ],
+    "spiegazioni": [
+     "Seilbahnen gibt es vor allem in den Bergen, wo Straßen schwierig sind.",
+     "Die Seilbahn befördert Skifahrer, Wanderer und Touristen.",
+     "In Skigebieten bringt die Seilbahn die Leute zu den Pisten.",
+     "Die Kabinen der Seilbahn hängen an dicken Stahlseilen.",
+     "Die Seilbahn am Mont Blanc fährt auf über 3400 Meter."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-f108411688ff3678741b",
+  "parola": "francobollo",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Rettangolare e adesivo» tradiva il genere, il quarto era troppo vago per quella posizione e il quinto era una definizione: indizi riscritti, quinto sul primo francobollo inglese.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "francobollo",
+     "francobolli"
+    ],
+    "indizi": [
+     "Si colleziona.",
+     "Si stampa su carta.",
+     "Ha i bordi dentellati.",
+     "Si incolla su buste e cartoline.",
+     "Il primo della storia, inglese, si chiamava Penny Black."
+    ],
+    "spiegazioni": [
+     "La filatelia è la passione di chi colleziona francobolli.",
+     "Il francobollo è un piccolo foglietto di carta stampato con un disegno.",
+     "I bordi del francobollo hanno tanti dentini per staccarlo dal foglio.",
+     "Il francobollo sulla busta prova che la spedizione è stata pagata.",
+     "Il Penny Black, del 1840, con il profilo della regina, fu il primo francobollo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "stamp",
+     "stamps"
+    ],
+    "indizi": [
+     "People collect it.",
+     "It is printed on paper.",
+     "It has perforated edges.",
+     "It is stuck on envelopes and cards.",
+     "The first in history, British, was called the Penny Black."
+    ],
+    "spiegazioni": [
+     "Philately is the hobby of collecting stamps.",
+     "A stamp is a small piece of paper printed with a design.",
+     "The edges of a stamp have little teeth to tear it from the sheet.",
+     "A stamp on the envelope proves the postage has been paid.",
+     "The Penny Black, from 1840, with the queen's profile, was the first stamp."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "sello",
+     "sellos",
+     "estampilla",
+     "timbre"
+    ],
+    "indizi": [
+     "Se colecciona.",
+     "Se imprime en papel.",
+     "Tiene los bordes dentados.",
+     "Se pega en sobres y postales.",
+     "El primero de la historia, inglés, se llamaba Penny Black."
+    ],
+    "spiegazioni": [
+     "La filatelia es la afición de coleccionar sellos.",
+     "El sello es un papelito impreso con un dibujo.",
+     "Los bordes del sello tienen dientecitos para separarlo de la hoja.",
+     "El sello en el sobre demuestra que el envío está pagado.",
+     "El Penny Black, de 1840, con el perfil de la reina, fue el primer sello."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "selo",
+     "selos"
+    ],
+    "indizi": [
+     "Coleciona-se.",
+     "Imprime-se em papel.",
+     "Tem as bordas picotadas.",
+     "Cola-se em envelopes e cartões-postais.",
+     "O primeiro da história, inglês, chamava-se Penny Black."
+    ],
+    "spiegazioni": [
+     "A filatelia é o hobby de colecionar selos.",
+     "O selo é um papelzinho impresso com um desenho.",
+     "As bordas do selo são picotadas para destacá-lo da folha.",
+     "O selo no envelope prova que o envio foi pago.",
+     "O Penny Black, de 1840, com o perfil da rainha, foi o primeiro selo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "timbre",
+     "timbres",
+     "timbre-poste"
+    ],
+    "indizi": [
+     "Cela se collectionne.",
+     "Cela s'imprime sur papier.",
+     "Cela a des bords dentelés.",
+     "Cela se colle sur les enveloppes et les cartes postales.",
+     "Le premier de l'histoire, anglais, s'appelait le Penny Black."
+    ],
+    "spiegazioni": [
+     "La philatélie est la passion de ceux qui collectionnent les timbres.",
+     "Le timbre est un petit morceau de papier imprimé d'un dessin.",
+     "Les bords du timbre ont de petites dents pour le détacher de la feuille.",
+     "Le timbre sur l'enveloppe prouve que l'envoi est payé.",
+     "Le Penny Black, de 1840, avec le profil de la reine, fut le premier timbre."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Briefmarke",
+     "Briefmarken"
+    ],
+    "indizi": [
+     "Man sammelt es.",
+     "Man druckt es auf Papier.",
+     "Es hat gezackte Ränder.",
+     "Man klebt es auf Umschläge und Postkarten.",
+     "Das erste der Geschichte, aus England, hieß Penny Black."
+    ],
+    "spiegazioni": [
+     "Philatelie ist das Hobby, Briefmarken zu sammeln.",
+     "Die Briefmarke ist ein kleines, bedrucktes Stück Papier.",
+     "Die Ränder der Briefmarke sind gezackt, damit man sie abtrennen kann.",
+     "Die Briefmarke auf dem Umschlag zeigt, dass das Porto bezahlt ist.",
+     "Die Penny Black von 1840 mit dem Profil der Königin war die erste Briefmarke."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-f14d6745ac938e1b23bb",
+  "parola": "rugby",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il secondo indizio (passaggi all'indietro) rivelava già la risposta all'inizio e il quinto era una definizione: indizi riordinati, il passaggio all'indietro spostato al quinto.",
+  "portata": "internazionale",
+  "motivoPortata": "Sport con lo stesso nome in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "rugby"
+    ],
+    "indizi": [
+     "È uno sport di squadra.",
+     "Prevede molto contatto fisico.",
+     "Si segna anche con un calcio tra i pali.",
+     "Si gioca con una palla ovale.",
+     "La palla si passa con le mani solo all'indietro."
+    ],
+    "spiegazioni": [
+     "Il rugby si gioca tra due squadre di quindici giocatori.",
+     "Nel rugby i placcaggi e le mischie sono contatti fisici molto duri.",
+     "Nel rugby, dopo una meta, si calcia la palla tra i pali a forma di acca.",
+     "La palla ovale del rugby rimbalza in modo imprevedibile.",
+     "Nel rugby passare la palla in avanti con le mani è vietato."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "rugby"
+    ],
+    "indizi": [
+     "It is a team sport.",
+     "It involves a lot of physical contact.",
+     "You can also score with a kick between the posts.",
+     "It is played with an oval ball.",
+     "The ball may only be passed backwards by hand."
+    ],
+    "spiegazioni": [
+     "Rugby is played between two teams of fifteen players.",
+     "In rugby, tackles and scrums are very hard physical contact.",
+     "In rugby, after a try, the ball is kicked between the H-shaped posts.",
+     "The oval rugby ball bounces unpredictably.",
+     "In rugby, passing the ball forward by hand is not allowed."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "rugby"
+    ],
+    "indizi": [
+     "Es un deporte de equipo.",
+     "Tiene mucho contacto físico.",
+     "También se puntúa con una patada entre los palos.",
+     "Se juega con un balón ovalado.",
+     "El balón solo se pasa con las manos hacia atrás."
+    ],
+    "spiegazioni": [
+     "El rugby se juega entre dos equipos de quince jugadores.",
+     "En el rugby, placajes y melés son contactos físicos muy duros.",
+     "En el rugby, tras un ensayo, se patea el balón entre los palos en forma de H.",
+     "El balón ovalado del rugby bota de forma imprevisible.",
+     "En el rugby está prohibido pasar el balón hacia delante con las manos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "rugby",
+     "rúgbi"
+    ],
+    "indizi": [
+     "É um esporte coletivo.",
+     "Tem muito contato físico.",
+     "Também se pontua com um chute entre as traves.",
+     "Joga-se com uma bola oval.",
+     "A bola só pode ser passada com as mãos para trás."
+    ],
+    "spiegazioni": [
+     "O rugby é jogado por duas equipes de quinze jogadores.",
+     "No rugby, tackles e scrums são contatos físicos muito duros.",
+     "No rugby, depois de um try, se chuta a bola entre as traves em forma de H.",
+     "A bola oval do rugby quica de forma imprevisível.",
+     "No rugby é proibido passar a bola para a frente com as mãos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "rugby"
+    ],
+    "indizi": [
+     "C'est un sport d'équipe.",
+     "Cela comporte beaucoup de contact physique.",
+     "On marque aussi avec un coup de pied entre les poteaux.",
+     "Cela se joue avec un ballon ovale.",
+     "Le ballon ne se passe à la main que vers l'arrière."
+    ],
+    "spiegazioni": [
+     "Le rugby se joue entre deux équipes de quinze joueurs.",
+     "Au rugby, plaquages et mêlées sont des contacts physiques très durs.",
+     "Au rugby, après un essai, on tape le ballon entre les poteaux en H.",
+     "Le ballon ovale du rugby rebondit de façon imprévisible.",
+     "Au rugby, il est interdit de passer le ballon vers l'avant à la main."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Rugby"
+    ],
+    "indizi": [
+     "Es ist ein Mannschaftssport.",
+     "Es gibt viel Körperkontakt.",
+     "Man punktet auch mit einem Tritt zwischen die Stangen.",
+     "Man spielt es mit einem ovalen Ball.",
+     "Der Ball darf mit der Hand nur nach hinten gepasst werden."
+    ],
+    "spiegazioni": [
+     "Rugby spielen zwei Mannschaften mit je fünfzehn Spielern.",
+     "Beim Rugby sind Tackles und Gedränge sehr harter Körperkontakt.",
+     "Beim Rugby tritt man nach einem Versuch den Ball zwischen die H-Stangen.",
+     "Der ovale Rugbyball springt unberechenbar.",
+     "Beim Rugby ist ein Vorwärtspass mit der Hand verboten."
+    ]
+   }
+  }
+ }
+]

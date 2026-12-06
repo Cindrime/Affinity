@@ -1,0 +1,672 @@
+[
+ {
+  "id": "gen-9fdb501a206060794df0",
+  "parola": "broccolo",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il quinto indizio ripeteva il quarto (infiorescenze verdi) e conteneva «cavolo»: sostituito con l'alberello che non piace ai bambini.",
+  "portata": "internazionale",
+  "motivoPortata": "Ortaggio comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "broccolo",
+     "broccoli"
+    ],
+    "indizi": [
+     "Si consuma spesso al vapore.",
+     "Appartiene alle brassicacee.",
+     "Ha un gambo carnoso.",
+     "Presenta gruppi di piccoli boccioli verdi.",
+     "Sembra un piccolo albero, e a molti bambini non piace."
+    ],
+    "spiegazioni": [
+     "La cottura al vapore è la più usata per il broccolo, che resta croccante.",
+     "Come cavoli e cavolfiori, il broccolo è una brassicacea.",
+     "Il gambo spesso del broccolo si mangia anche lui, sbucciato.",
+     "La parte verde sono boccioli di fiori non ancora aperti.",
+     "Con il gambo e la cima ricorda un alberello; ai bambini spesso non piace."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "broccoli"
+    ],
+    "indizi": [
+     "It is often eaten steamed.",
+     "It belongs to the Brassicaceae.",
+     "It has a fleshy stalk.",
+     "It has clusters of small green buds.",
+     "It looks like a little tree, and many children dislike it."
+    ],
+    "spiegazioni": [
+     "Steaming is the most common way to cook broccoli, keeping it crisp.",
+     "Like cabbages and cauliflower, broccoli is a brassica.",
+     "The thick stalk can be eaten too, once peeled.",
+     "The green part is flower buds that have not opened yet.",
+     "Stalk and head make it look like a tree; children often dislike it."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "brócoli",
+     "brócolis",
+     "brécol"
+    ],
+    "indizi": [
+     "Se come a menudo al vapor.",
+     "Pertenece a las brasicáceas.",
+     "Tiene un tallo carnoso.",
+     "Tiene grupos de pequeños capullos verdes.",
+     "Parece un arbolito, y a muchos niños no les gusta."
+    ],
+    "spiegazioni": [
+     "El vapor es la cocción más usada para el brócoli, que queda crujiente.",
+     "Como coles y coliflores, el brócoli es una brasicácea.",
+     "El tallo grueso también se come, pelado.",
+     "La parte verde son capullos de flores aún cerradas.",
+     "Con tallo y copa parece un árbol; a los niños a menudo no les gusta."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "brócolis",
+     "brócoli"
+    ],
+    "indizi": [
+     "Muitas vezes se come no vapor.",
+     "Pertence às brassicáceas.",
+     "Tem um talo carnudo.",
+     "Tem grupos de pequenos botões verdes.",
+     "Parece uma arvorezinha, e muitas crianças não gostam."
+    ],
+    "spiegazioni": [
+     "O vapor é o cozimento mais usado para o brócolis, que fica crocante.",
+     "Como couves e couve-flor, o brócolis é uma brassicácea.",
+     "O talo grosso também se come, descascado.",
+     "A parte verde são botões de flores ainda fechados.",
+     "Com talo e copa parece uma árvore; as crianças muitas vezes não gostam."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "brocoli",
+     "brocolis"
+    ],
+    "indizi": [
+     "Cela se mange souvent à la vapeur.",
+     "Cela appartient aux brassicacées.",
+     "Cela a une tige charnue.",
+     "Cela présente des grappes de petits boutons verts.",
+     "Cela ressemble à un petit arbre, et beaucoup d'enfants n'aiment pas."
+    ],
+    "spiegazioni": [
+     "La vapeur est la cuisson la plus courante du brocoli, qui reste croquant.",
+     "Comme les choux et le chou-fleur, le brocoli est une brassicacée.",
+     "La tige épaisse se mange aussi, épluchée.",
+     "La partie verte, ce sont des boutons de fleurs encore fermés.",
+     "Avec sa tige et sa tête, il ressemble à un arbre ; les enfants l'aiment souvent peu."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Brokkoli"
+    ],
+    "indizi": [
+     "Man isst es oft gedämpft.",
+     "Es gehört zu den Kreuzblütlern.",
+     "Es hat einen fleischigen Stiel.",
+     "Es hat Büschel aus kleinen grünen Knospen.",
+     "Es sieht aus wie ein Bäumchen, und viele Kinder mögen es nicht."
+    ],
+    "spiegazioni": [
+     "Dämpfen ist die häufigste Garmethode für Brokkoli, er bleibt knackig.",
+     "Wie Kohl und Blumenkohl gehört Brokkoli zu den Kreuzblütlern.",
+     "Der dicke Stiel ist geschält ebenfalls essbar.",
+     "Der grüne Teil sind noch geschlossene Blütenknospen.",
+     "Mit Stiel und Kopf wirkt er wie ein Baum; Kinder mögen ihn oft nicht."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-a03bd20a54d739903429",
+  "parola": "gelato",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il quinto indizio era una definizione: sostituito con panna e cucchiaino, il dolce dell'estate.",
+  "portata": "internazionale",
+  "motivoPortata": "Dolce comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "gelato",
+     "gelati"
+    ],
+    "indizi": [
+     "Ha numerosi gusti.",
+     "Può essere artigianale.",
+     "Si scioglie al caldo.",
+     "Si serve spesso in cono o coppetta.",
+     "Con la panna sopra e il cucchiaino, è il dolce dell'estate."
+    ],
+    "spiegazioni": [
+     "Fragola, cioccolato, pistacchio: i gusti del gelato sono centinaia.",
+     "Il gelato artigianale è fatto in gelateria, non in fabbrica.",
+     "Il gelato è congelato e al caldo si scioglie in fretta.",
+     "Cono e coppetta sono i modi classici per servire il gelato.",
+     "Il gelato con la panna è il dolce estivo per eccellenza."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "ice cream",
+     "ice creams",
+     "gelato"
+    ],
+    "indizi": [
+     "It comes in many flavours.",
+     "It can be handmade.",
+     "It melts in the heat.",
+     "It is often served in a cone or a cup.",
+     "With whipped topping and a little spoon, it is summer's favourite treat."
+    ],
+    "spiegazioni": [
+     "Strawberry, chocolate, pistachio: there are hundreds of flavours.",
+     "Artisan ice cream is made in the shop, not in a factory.",
+     "It is frozen, so it melts fast in the heat.",
+     "Cones and cups are the classic ways to serve it.",
+     "With whipped cream on top it is the summer dessert above all."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "helado",
+     "helados"
+    ],
+    "indizi": [
+     "Tiene muchísimos sabores.",
+     "Puede ser artesanal.",
+     "Se derrite con el calor.",
+     "Se sirve a menudo en cucurucho o tarrina.",
+     "Con nata por encima y cucharilla, es el dulce del verano."
+    ],
+    "spiegazioni": [
+     "Fresa, chocolate, pistacho: hay cientos de sabores de helado.",
+     "El helado artesanal se hace en la heladería, no en una fábrica.",
+     "Está congelado, así que con calor se derrite rápido.",
+     "Cucurucho y tarrina son las formas clásicas de servirlo.",
+     "El helado con nata es el postre de verano por excelencia."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "sorvete",
+     "sorvetes",
+     "gelato"
+    ],
+    "indizi": [
+     "Tem muitos sabores.",
+     "Pode ser artesanal.",
+     "Derrete no calor.",
+     "Vem muitas vezes na casquinha ou no copinho.",
+     "Com chantili por cima e colherzinha, é o doce do verão."
+    ],
+    "spiegazioni": [
+     "Morango, chocolate, pistache: há centenas de sabores de sorvete.",
+     "O sorvete artesanal é feito na sorveteria, não numa fábrica.",
+     "Ele é congelado, então derrete rápido no calor.",
+     "Casquinha e copinho são as formas clássicas de servir.",
+     "O sorvete com chantili é a sobremesa de verão por excelência."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "glace",
+     "glaces",
+     "crème glacée"
+    ],
+    "indizi": [
+     "Cela existe en de nombreux parfums.",
+     "Cela peut être artisanal.",
+     "Cela fond à la chaleur.",
+     "Cela se sert souvent en cornet ou en coupe.",
+     "Avec de la chantilly et une petite cuillère, c'est le dessert de l'été."
+    ],
+    "spiegazioni": [
+     "Fraise, chocolat, pistache : il existe des centaines de parfums.",
+     "La glace artisanale est faite chez le glacier, pas en usine.",
+     "Elle est congelée, donc elle fond vite à la chaleur.",
+     "Le cornet et la coupe sont les façons classiques de la servir.",
+     "La glace à la chantilly est le dessert d'été par excellence."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Eis",
+     "Speiseeis",
+     "Eiscreme"
+    ],
+    "indizi": [
+     "Es gibt es in vielen Sorten.",
+     "Es kann handgemacht sein.",
+     "Es schmilzt in der Hitze.",
+     "Man serviert es oft in der Waffel oder im Becher.",
+     "Mit Sahne und Löffelchen ist es die Süßspeise des Sommers."
+    ],
+    "spiegazioni": [
+     "Erdbeere, Schokolade, Pistazie: Es gibt Hunderte Sorten.",
+     "Handgemachtes Eis entsteht in der Eisdiele, nicht in der Fabrik.",
+     "Es ist gefroren und schmilzt in der Hitze schnell.",
+     "Waffel und Becher sind die klassischen Arten, es zu servieren.",
+     "Eis mit Sahne ist die Sommersüßspeise schlechthin."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-a162531af12d7e10b238",
+  "parola": "yogurt",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il primo indizio (acidulo) restringeva troppo presto, «bianco» era maschile e il quinto ripeteva il quarto: indizi riordinati, quinto con i tipi (bianco, alla frutta, greco).",
+  "portata": "internazionale",
+  "motivoPortata": "Alimento comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "yogurt",
+     "yoghurt"
+    ],
+    "indizi": [
+     "Si mangia spesso a colazione.",
+     "Ha un sapore leggermente acidulo.",
+     "Si conserva in frigorifero, spesso in vasetti.",
+     "Si ottiene tramite fermentazione del latte.",
+     "Può essere bianco, alla frutta o greco."
+    ],
+    "spiegazioni": [
+     "Lo yogurt con frutta o cereali è una colazione molto comune.",
+     "Il gusto acidulo viene dall'acido lattico prodotto dai fermenti.",
+     "Lo yogurt si conserva al fresco, di solito in vasetti.",
+     "I fermenti lattici trasformano il latte in yogurt.",
+     "Esistono yogurt bianchi, alla frutta e quello greco, più denso."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "yogurt",
+     "yoghurt",
+     "yogurts"
+    ],
+    "indizi": [
+     "It is often eaten at breakfast.",
+     "It has a slightly sour taste.",
+     "It is kept in the fridge, often in little pots.",
+     "It is made by fermenting milk.",
+     "It can be plain, fruit-flavoured or Greek."
+    ],
+    "spiegazioni": [
+     "Yogurt with fruit or cereal is a very common breakfast.",
+     "The sour taste comes from lactic acid made by the cultures.",
+     "It is kept cold, usually in small pots.",
+     "Live cultures turn milk into yogurt.",
+     "There is plain, fruit and Greek yogurt, which is thicker."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "yogur",
+     "yogures",
+     "yogurt"
+    ],
+    "indizi": [
+     "Se toma a menudo en el desayuno.",
+     "Tiene un sabor ligeramente ácido.",
+     "Se guarda en la nevera, a menudo en tarritos.",
+     "Se obtiene fermentando la leche.",
+     "Puede ser natural, de frutas o griego."
+    ],
+    "spiegazioni": [
+     "El yogur con fruta o cereales es un desayuno muy común.",
+     "El sabor ácido viene del ácido láctico de los fermentos.",
+     "Se guarda en frío, normalmente en tarritos.",
+     "Los fermentos lácticos convierten la leche en yogur.",
+     "Hay yogur natural, de frutas y griego, más espeso."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "iogurte",
+     "iogurtes"
+    ],
+    "indizi": [
+     "Muitas vezes se come no café da manhã.",
+     "Tem um sabor levemente ácido.",
+     "Fica na geladeira, muitas vezes em potinhos.",
+     "Obtém-se fermentando o leite.",
+     "Pode ser natural, de frutas ou grego."
+    ],
+    "spiegazioni": [
+     "Iogurte com frutas ou cereais é um café da manhã muito comum.",
+     "O sabor ácido vem do ácido lático produzido pelos fermentos.",
+     "Fica guardado no frio, geralmente em potinhos.",
+     "Os fermentos lácticos transformam o leite em iogurte.",
+     "Há iogurte natural, de frutas e o grego, mais denso."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "yaourt",
+     "yaourts",
+     "yogourt"
+    ],
+    "indizi": [
+     "Cela se mange souvent au petit-déjeuner.",
+     "Cela a un goût légèrement acide.",
+     "Cela se garde au frigo, souvent en petits pots.",
+     "Cela s'obtient en faisant fermenter le lait.",
+     "Cela peut être nature, aux fruits ou à la grecque."
+    ],
+    "spiegazioni": [
+     "Le yaourt avec des fruits ou des céréales est un petit-déjeuner courant.",
+     "Le goût acide vient de l'acide lactique produit par les ferments.",
+     "Il se garde au frais, généralement en petits pots.",
+     "Les ferments lactiques transforment le lait en yaourt.",
+     "Il existe des yaourts nature, aux fruits et à la grecque, plus épais."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Joghurt",
+     "Jogurt"
+    ],
+    "indizi": [
+     "Man isst es oft zum Frühstück.",
+     "Es schmeckt leicht säuerlich.",
+     "Es kommt in den Kühlschrank, oft in kleinen Bechern.",
+     "Man gewinnt es durch Gärung von Milch.",
+     "Es kann natur, mit Frucht oder griechisch sein."
+    ],
+    "spiegazioni": [
+     "Joghurt mit Obst oder Müsli ist ein sehr häufiges Frühstück.",
+     "Der säuerliche Geschmack kommt von der Milchsäure der Kulturen.",
+     "Man bewahrt ihn kühl auf, meist in kleinen Bechern.",
+     "Milchsäurebakterien verwandeln Milch in Joghurt.",
+     "Es gibt Naturjoghurt, Fruchtjoghurt und dickeren griechischen Joghurt."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-a2405c369b17611dc8ce",
+  "parola": "calamaro",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il primo indizio (getto d'acqua) restringeva troppo presto e quarto e quinto contenevano numeri («dieci», «otto», «due»): indizi riscritti, quinto sui calamari fritti.",
+  "portata": "internazionale",
+  "motivoPortata": "Animale e cibo noto in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "calamaro",
+     "calamari",
+     "totano"
+    ],
+    "indizi": [
+     "Vivo in mare.",
+     "Ho il corpo molle, senza ossa.",
+     "Posso spruzzare inchiostro per fuggire.",
+     "Ho un corpo allungato con pinne e mi muovo a getto d'acqua.",
+     "Fritto ad anelli sono un classico dei piatti di mare."
+    ],
+    "spiegazioni": [
+     "Il calamaro è un mollusco marino.",
+     "Come polpi e seppie non ha scheletro, solo una sottile penna interna.",
+     "Quando è in pericolo spruzza una nuvola d'inchiostro.",
+     "Si spinge spruzzando acqua, come un razzo, e usa le pinne per dirigersi.",
+     "Gli anelli di calamaro fritti sono un classico della frittura di pesce."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "squid",
+     "squids",
+     "calamari"
+    ],
+    "indizi": [
+     "I live in the sea.",
+     "My body is soft, with no bones.",
+     "I can squirt ink to escape.",
+     "My body is long with fins, and I move by water jet.",
+     "Fried in rings, I am a seafood classic."
+    ],
+    "spiegazioni": [
+     "The squid is a sea mollusc.",
+     "Like octopuses and cuttlefish it has no skeleton, only a thin inner pen.",
+     "When in danger it squirts a cloud of ink.",
+     "It pushes itself by squirting water, like a rocket, and steers with its fins.",
+     "Fried squid rings are a classic of seafood platters."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "calamar",
+     "calamares",
+     "pota"
+    ],
+    "indizi": [
+     "Vivo en el mar.",
+     "Tengo el cuerpo blando, sin huesos.",
+     "Puedo lanzar tinta para huir.",
+     "Tengo un cuerpo alargado con aletas y me muevo a chorro.",
+     "Frito en anillas, soy un clásico de la comida de mar."
+    ],
+    "spiegazioni": [
+     "El calamar es un molusco marino.",
+     "Como pulpos y sepias no tiene esqueleto, solo una fina pluma interna.",
+     "Cuando está en peligro lanza una nube de tinta.",
+     "Se impulsa expulsando agua, como un cohete, y usa las aletas para girar.",
+     "Los calamares a la romana son un clásico de las frituras de mar."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "lula",
+     "lulas",
+     "calamar"
+    ],
+    "indizi": [
+     "Vivo no mar.",
+     "Tenho o corpo mole, sem ossos.",
+     "Posso soltar tinta para fugir.",
+     "Tenho corpo alongado com nadadeiras e me movo a jato.",
+     "Frito em anéis, sou um clássico dos frutos do mar."
+    ],
+    "spiegazioni": [
+     "A lula é um molusco marinho.",
+     "Como polvos e sépias não tem esqueleto, só uma fina pena interna.",
+     "Quando está em perigo solta uma nuvem de tinta.",
+     "Impulsiona-se expulsando água, como um foguete, e usa as nadadeiras para se guiar.",
+     "Os anéis de lula fritos são um clássico dos frutos do mar."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "calmar",
+     "calmars",
+     "encornet",
+     "encornets",
+     "calamar"
+    ],
+    "indizi": [
+     "Je vis dans la mer.",
+     "J'ai le corps mou, sans os.",
+     "Je peux projeter de l'encre pour fuir.",
+     "J'ai un corps allongé avec des nageoires et je me déplace par jet d'eau.",
+     "Frit en anneaux, je suis un classique des fruits de mer."
+    ],
+    "spiegazioni": [
+     "Le calmar est un mollusque marin.",
+     "Comme la pieuvre et la seiche, il n'a pas de squelette, juste une fine plume interne.",
+     "En danger, il projette un nuage d'encre.",
+     "Il se propulse en expulsant de l'eau, comme une fusée, et se dirige avec ses nageoires.",
+     "Les anneaux de calmar frits sont un classique des fritures de la mer."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kalmar",
+     "Kalmare",
+     "Tintenfisch"
+    ],
+    "indizi": [
+     "Ich lebe im Meer.",
+     "Mein Körper ist weich und ohne Knochen.",
+     "Ich kann Tinte ausstoßen, um zu fliehen.",
+     "Mein Körper ist lang, mit Flossen, und ich bewege mich per Wasserstrahl.",
+     "Frittiert in Ringen bin ich ein Klassiker der Meeresküche."
+    ],
+    "spiegazioni": [
+     "Der Kalmar ist ein Weichtier des Meeres.",
+     "Wie Krake und Sepia hat er kein Skelett, nur einen dünnen inneren Schulp.",
+     "Bei Gefahr stößt er eine Tintenwolke aus.",
+     "Er stößt Wasser aus wie eine Rakete und steuert mit den Flossen.",
+     "Frittierte Kalmarringe sind ein Klassiker der Meeresküche."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-a333fa5fb7d952db6400",
+  "parola": "cavallo",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Quattro zampe» conteneva un numero, «è stato impiegato» ed «è cavalcato» erano maschili e il quinto era una definizione: indizi riscritti.",
+  "portata": "internazionale",
+  "motivoPortata": "Animale comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cavallo",
+     "cavalli"
+    ],
+    "indizi": [
+     "Vive spesso in campagna.",
+     "Mangia erba e fieno.",
+     "Può galoppare.",
+     "Lo montano fantini e appassionati di equitazione.",
+     "Ha zoccoli e criniera, e nitrisce."
+    ],
+    "spiegazioni": [
+     "I cavalli vivono in campagna, nelle stalle o al pascolo.",
+     "Il cavallo è erbivoro: erba, fieno e biada.",
+     "Il galoppo è l'andatura più veloce del cavallo.",
+     "Fantini e cavalieri montano il cavallo nelle corse e nell'equitazione.",
+     "Zoccoli, criniera e nitrito sono tipici del cavallo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "horse",
+     "horses"
+    ],
+    "indizi": [
+     "It often lives in the countryside.",
+     "It eats grass and hay.",
+     "It can gallop.",
+     "Jockeys and riders sit on its back.",
+     "It has hooves and a mane, and it neighs."
+    ],
+    "spiegazioni": [
+     "Horses live in the countryside, in stables or out at pasture.",
+     "The horse is a herbivore: grass, hay and oats.",
+     "The gallop is the horse's fastest gait.",
+     "Jockeys and riders ride horses in races and equestrian sports.",
+     "Hooves, mane and neighing are typical of the horse."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "caballo",
+     "caballos"
+    ],
+    "indizi": [
+     "Vive a menudo en el campo.",
+     "Come hierba y heno.",
+     "Puede galopar.",
+     "Lo montan jinetes y deportistas de la equitación.",
+     "Tiene cascos y crin, y relincha."
+    ],
+    "spiegazioni": [
+     "Los caballos viven en el campo, en establos o en los pastos.",
+     "El caballo es herbívoro: hierba, heno y avena.",
+     "El galope es el paso más rápido del caballo.",
+     "Jinetes y yoqueis montan caballos en carreras y equitación.",
+     "Cascos, crin y relincho son típicos del caballo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cavalo",
+     "cavalos"
+    ],
+    "indizi": [
+     "Vive muitas vezes no campo.",
+     "Come capim e feno.",
+     "Pode galopar.",
+     "Jóqueis e praticantes de hipismo o montam.",
+     "Tem cascos e crina, e relincha."
+    ],
+    "spiegazioni": [
+     "Os cavalos vivem no campo, em estábulos ou no pasto.",
+     "O cavalo é herbívoro: capim, feno e aveia.",
+     "O galope é a andadura mais rápida do cavalo.",
+     "Jóqueis e cavaleiros montam cavalos em corridas e no hipismo.",
+     "Cascos, crina e relincho são típicos do cavalo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "cheval",
+     "chevaux"
+    ],
+    "indizi": [
+     "Cela vit souvent à la campagne.",
+     "Cela mange de l'herbe et du foin.",
+     "Cela peut galoper.",
+     "Jockeys et sportifs de l'équitation le montent.",
+     "Cela a des sabots et une crinière, et hennit."
+    ],
+    "spiegazioni": [
+     "Les chevaux vivent à la campagne, à l'écurie ou au pré.",
+     "Le cheval est herbivore : herbe, foin et avoine.",
+     "Le galop est l'allure la plus rapide du cheval.",
+     "Jockeys et cavaliers montent des chevaux en course et en équitation.",
+     "Sabots, crinière et hennissement sont typiques du cheval."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Pferd",
+     "Pferde",
+     "Ross"
+    ],
+    "indizi": [
+     "Es lebt oft auf dem Land.",
+     "Es frisst Gras und Heu.",
+     "Es kann galoppieren.",
+     "Jockeys und Reiter sitzen darauf.",
+     "Es hat Hufe und eine Mähne und wiehert."
+    ],
+    "spiegazioni": [
+     "Pferde leben auf dem Land, im Stall oder auf der Weide.",
+     "Das Pferd ist Pflanzenfresser: Gras, Heu und Hafer.",
+     "Der Galopp ist die schnellste Gangart des Pferdes.",
+     "Jockeys und Reiter reiten Pferde bei Rennen und im Reitsport.",
+     "Hufe, Mähne und Wiehern sind typisch für das Pferd."
+    ]
+   }
+  }
+ }
+]

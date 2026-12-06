@@ -1,0 +1,670 @@
+[
+ {
+  "id": "enc-AFF-00090",
+  "parola": "cactus",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano lunghi e tecnici («succulenta») e il quinto era una definizione: indizi riordinati dal generale (è una pianta) al particolare (il deserto).",
+  "portata": "internazionale",
+  "motivoPortata": "Pianta con lo stesso nome in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cactus",
+     "cacti"
+    ],
+    "indizi": [
+     "È una pianta.",
+     "Ha bisogno di poca acqua.",
+     "Ha le spine.",
+     "Conserva l'acqua nel fusto carnoso.",
+     "Cresce nel deserto."
+    ],
+    "spiegazioni": [
+     "Il cactus è una pianta, spesso tenuta anche in vaso in casa.",
+     "Il cactus si annaffia poco: troppa acqua lo fa marcire.",
+     "Le spine del cactus sono foglie trasformate che lo difendono.",
+     "Il fusto gonfio del cactus è un serbatoio d'acqua per i periodi secchi.",
+     "Il cactus è la pianta simbolo dei deserti americani."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "cactus",
+     "cacti",
+     "cactuses"
+    ],
+    "indizi": [
+     "It is a plant.",
+     "It needs little water.",
+     "It has spines.",
+     "It stores water in its fleshy stem.",
+     "It grows in the desert."
+    ],
+    "spiegazioni": [
+     "The cactus is a plant, often kept in a pot at home.",
+     "A cactus needs little watering: too much makes it rot.",
+     "Cactus spines are modified leaves that protect it.",
+     "The swollen stem of a cactus is a water tank for dry spells.",
+     "The cactus is the symbol plant of American deserts."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cactus",
+     "cacto",
+     "cactos"
+    ],
+    "indizi": [
+     "Es una planta.",
+     "Necesita poca agua.",
+     "Tiene espinas.",
+     "Guarda agua en su tallo carnoso.",
+     "Crece en el desierto."
+    ],
+    "spiegazioni": [
+     "El cactus es una planta que muchos tienen en maceta en casa.",
+     "El cactus se riega poco: demasiada agua lo pudre.",
+     "Las espinas del cactus son hojas transformadas que lo defienden.",
+     "El tallo hinchado del cactus es un depósito de agua para la sequía.",
+     "El cactus es la planta símbolo de los desiertos americanos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cacto",
+     "cactos",
+     "cactus"
+    ],
+    "indizi": [
+     "É uma planta.",
+     "Precisa de pouca água.",
+     "Tem espinhos.",
+     "Guarda água no caule carnudo.",
+     "Cresce no deserto."
+    ],
+    "spiegazioni": [
+     "O cacto é uma planta que muita gente tem em vaso em casa.",
+     "O cacto se rega pouco: água demais o faz apodrecer.",
+     "Os espinhos do cacto são folhas transformadas que o protegem.",
+     "O caule inchado do cacto é um reservatório de água para a seca.",
+     "O cacto é a planta símbolo dos desertos e da caatinga."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "cactus"
+    ],
+    "indizi": [
+     "C'est une plante.",
+     "Cela a besoin de peu d'eau.",
+     "Cela a des épines.",
+     "Cela stocke l'eau dans sa tige charnue.",
+     "Cela pousse dans le désert."
+    ],
+    "spiegazioni": [
+     "Le cactus est une plante qu'on garde souvent en pot à la maison.",
+     "Le cactus s'arrose peu : trop d'eau le fait pourrir.",
+     "Les épines du cactus sont des feuilles transformées qui le protègent.",
+     "La tige gonflée du cactus est une réserve d'eau pour la sécheresse.",
+     "Le cactus est la plante symbole des déserts américains."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kaktus",
+     "Kakteen"
+    ],
+    "indizi": [
+     "Es ist eine Pflanze.",
+     "Es braucht wenig Wasser.",
+     "Es hat Stacheln.",
+     "Es speichert Wasser in seinem fleischigen Stamm.",
+     "Es wächst in der Wüste."
+    ],
+    "spiegazioni": [
+     "Der Kaktus ist eine Pflanze, die viele im Topf zu Hause haben.",
+     "Den Kaktus gießt man wenig: zu viel Wasser lässt ihn faulen.",
+     "Die Stacheln des Kaktus sind umgewandelte Blätter, die ihn schützen.",
+     "Der dicke Stamm des Kaktus ist ein Wasserspeicher für Trockenzeiten.",
+     "Der Kaktus ist die Symbolpflanze der amerikanischen Wüsten."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00091",
+  "parola": "girasole",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano lunghi e il terzo citava il Sole, parte della parola: indizi riscritti senza «sole» in nessuna lingua, quinto sui fiori che seguono la stella del giorno.",
+  "portata": "internazionale",
+  "motivoPortata": "Fiore conosciuto da tutti nelle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "girasole",
+     "girasoli"
+    ],
+    "indizi": [
+     "Si coltiva nei campi.",
+     "Può superare l'altezza di una persona.",
+     "Dai suoi semi si ricava un olio.",
+     "Ha un grande disco centrale e petali gialli.",
+     "I fiori giovani si girano a seguire la stella del giorno."
+    ],
+    "spiegazioni": [
+     "Il girasole si coltiva in grandi campi, soprattutto in estate.",
+     "Il girasole può diventare alto più di due metri.",
+     "Dai semi di girasole si ottiene un olio molto usato in cucina.",
+     "Il girasole ha un disco scuro pieno di semi e petali gialli intorno.",
+     "Il girasole giovane segue il sole da est a ovest durante il giorno."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "sunflower",
+     "sunflowers"
+    ],
+    "indizi": [
+     "It is grown in fields.",
+     "It can grow taller than a person.",
+     "An oil is made from its seeds.",
+     "It has a big central disc and yellow petals.",
+     "Young flowers turn to follow the daytime star."
+    ],
+    "spiegazioni": [
+     "Sunflowers are grown in large fields, especially in summer.",
+     "A sunflower can grow more than two metres tall.",
+     "Sunflower seeds give an oil widely used in cooking.",
+     "A sunflower has a dark disc full of seeds and yellow petals around it.",
+     "A young sunflower follows the sun from east to west during the day."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "girasol",
+     "girasoles"
+    ],
+    "indizi": [
+     "Se cultiva en los campos.",
+     "Puede superar la altura de una persona.",
+     "De sus semillas se saca un aceite.",
+     "Tiene un gran disco central y pétalos amarillos.",
+     "Las flores jóvenes se giran siguiendo a la estrella del día."
+    ],
+    "spiegazioni": [
+     "El girasol se cultiva en grandes campos, sobre todo en verano.",
+     "El girasol puede superar los dos metros de altura.",
+     "De las pipas de girasol se obtiene un aceite muy usado en la cocina.",
+     "El girasol tiene un disco oscuro lleno de semillas y pétalos amarillos.",
+     "El girasol joven sigue al sol de este a oeste durante el día."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "girassol",
+     "girassóis"
+    ],
+    "indizi": [
+     "Cultiva-se nos campos.",
+     "Pode passar da altura de uma pessoa.",
+     "Das suas sementes se extrai um óleo.",
+     "Tem um grande disco central e pétalas amarelas.",
+     "As flores jovens se viram seguindo a estrela do dia."
+    ],
+    "spiegazioni": [
+     "O girassol é cultivado em grandes campos, sobretudo no verão.",
+     "O girassol pode passar de dois metros de altura.",
+     "Das sementes de girassol se tira um óleo muito usado na cozinha.",
+     "O girassol tem um disco escuro cheio de sementes e pétalas amarelas.",
+     "O girassol jovem acompanha o sol de leste a oeste durante o dia."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "tournesol",
+     "tournesols"
+    ],
+    "indizi": [
+     "Cela se cultive dans les champs.",
+     "Cela peut dépasser la taille d'une personne.",
+     "On tire une huile de ses graines.",
+     "Cela a un grand disque central et des pétales jaunes.",
+     "Les jeunes fleurs se tournent pour suivre l'astre du jour."
+    ],
+    "spiegazioni": [
+     "Le tournesol se cultive dans de grands champs, surtout en été.",
+     "Le tournesol peut dépasser deux mètres de haut.",
+     "Les graines de tournesol donnent une huile très utilisée en cuisine.",
+     "Le tournesol a un disque sombre plein de graines et des pétales jaunes.",
+     "Le jeune tournesol suit le soleil d'est en ouest pendant la journée."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Sonnenblume",
+     "Sonnenblumen"
+    ],
+    "indizi": [
+     "Man baut es auf Feldern an.",
+     "Es kann größer als ein Mensch werden.",
+     "Aus seinen Kernen gewinnt man ein Öl.",
+     "Es hat eine große Mittelscheibe und gelbe Blütenblätter.",
+     "Junge Blüten drehen sich nach dem Tagesgestirn."
+    ],
+    "spiegazioni": [
+     "Sonnenblumen baut man auf großen Feldern an, vor allem im Sommer.",
+     "Eine Sonnenblume kann über zwei Meter hoch werden.",
+     "Aus Sonnenblumenkernen gewinnt man ein beliebtes Speiseöl.",
+     "Die Sonnenblume hat eine dunkle Scheibe voller Kerne und gelbe Blätter.",
+     "Die junge Sonnenblume folgt tagsüber der Sonne von Osten nach Westen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00092",
+  "parola": "oliva",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Raccolta» e «utilizzata» tradivano il genere femminile, gli indizi erano lunghi e il quinto conteneva «olivo», radice della parola: indizi riscritti senza la radice in nessuna lingua.",
+  "portata": "internazionale",
+  "motivoPortata": "Frutto conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "oliva",
+     "olive"
+    ],
+    "indizi": [
+     "È un frutto.",
+     "Si raccoglie in autunno.",
+     "Ne esistono varietà verdi e nere.",
+     "Prima del consumo si tiene in salamoia.",
+     "Dalla spremitura nasce il condimento simbolo della cucina mediterranea."
+    ],
+    "spiegazioni": [
+     "L'oliva è il frutto di un albero coltivato fin dall'antichità.",
+     "Le olive si raccolgono da ottobre a dicembre, a mano o scuotendo i rami.",
+     "Le olive verdi si raccolgono prima, quelle nere quando sono più mature.",
+     "L'oliva appena colta è amarissima: serve la salamoia per mangiarla.",
+     "Spremendo le olive si ottiene l'olio extravergine, base della cucina mediterranea."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "olive",
+     "olives"
+    ],
+    "indizi": [
+     "It is a fruit.",
+     "It is harvested in autumn.",
+     "There are green and black varieties.",
+     "Before eating it is kept in brine.",
+     "Pressing it gives the dressing that symbolises Mediterranean cooking."
+    ],
+    "spiegazioni": [
+     "The olive is the fruit of a tree grown since ancient times.",
+     "Olives are picked from October to December, by hand or by shaking the branches.",
+     "Green olives are picked earlier, black ones when riper.",
+     "A freshly picked olive is very bitter: it needs brine to be eaten.",
+     "Pressing olives gives extra virgin olive oil, the base of Mediterranean cooking."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "aceituna",
+     "aceitunas",
+     "oliva",
+     "olivas"
+    ],
+    "indizi": [
+     "Es un fruto.",
+     "Se recoge en otoño.",
+     "Hay variedades verdes y negras.",
+     "Antes de comerla se tiene en salmuera.",
+     "Al prensarla da el condimento símbolo de la cocina mediterránea."
+    ],
+    "spiegazioni": [
+     "La aceituna es el fruto de un árbol cultivado desde la Antigüedad.",
+     "Las aceitunas se recogen de octubre a diciembre, a mano o vareando.",
+     "Las aceitunas verdes se recogen antes; las negras, más maduras.",
+     "La aceituna recién cogida es muy amarga: necesita salmuera.",
+     "Prensando aceitunas se obtiene el aceite de oliva, base de la cocina mediterránea."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "azeitona",
+     "azeitonas",
+     "oliva",
+     "olivas"
+    ],
+    "indizi": [
+     "É um fruto.",
+     "Colhe-se no outono.",
+     "Há variedades verdes e pretas.",
+     "Antes do consumo fica em salmoura.",
+     "Da prensagem nasce o tempero símbolo da cozinha mediterrânea."
+    ],
+    "spiegazioni": [
+     "A azeitona é o fruto de uma árvore cultivada desde a Antiguidade.",
+     "As azeitonas se colhem no outono, à mão ou sacudindo os galhos.",
+     "As azeitonas verdes se colhem antes; as pretas, mais maduras.",
+     "A azeitona recém-colhida é muito amarga: precisa de salmoura.",
+     "Prensando azeitonas se obtém o azeite, base da cozinha mediterrânea."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "olive",
+     "olives"
+    ],
+    "indizi": [
+     "C'est un fruit.",
+     "Cela se récolte en automne.",
+     "Il en existe des variétés vertes et noires.",
+     "Avant de la manger, on la garde en saumure.",
+     "Pressée, cela donne l'assaisonnement symbole de la cuisine méditerranéenne."
+    ],
+    "spiegazioni": [
+     "L'olive est le fruit d'un arbre cultivé depuis l'Antiquité.",
+     "Les olives se cueillent d'octobre à décembre, à la main ou en secouant les branches.",
+     "Les olives vertes se cueillent plus tôt, les noires plus mûres.",
+     "L'olive fraîchement cueillie est très amère : il faut la saumure.",
+     "En pressant les olives on obtient l'huile d'olive, base de la cuisine méditerranéenne."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Olive",
+     "Oliven"
+    ],
+    "indizi": [
+     "Es ist eine Frucht.",
+     "Man erntet es im Herbst.",
+     "Es gibt grüne und schwarze Sorten.",
+     "Vor dem Essen legt man es in Salzlake ein.",
+     "Gepresst ergibt es die Würze, die für die Mittelmeerküche steht."
+    ],
+    "spiegazioni": [
+     "Die Olive ist die Frucht eines Baumes, der seit der Antike angebaut wird.",
+     "Oliven erntet man von Oktober bis Dezember, von Hand oder durch Schütteln.",
+     "Grüne Oliven erntet man früher, schwarze reifer.",
+     "Frisch gepflückte Oliven sind sehr bitter: Sie brauchen Salzlake.",
+     "Presst man Oliven, erhält man Olivenöl, die Basis der Mittelmeerküche."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00093",
+  "parola": "castagna",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Consumata» tradiva il genere femminile, gli indizi erano lunghi e il quinto conteneva «castagno», radice della parola: indizi riscritti, quinto sulle caldarroste.",
+  "portata": "internazionale",
+  "motivoPortata": "Frutto conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "castagna",
+     "castagne",
+     "caldarrosta",
+     "marrone"
+    ],
+    "indizi": [
+     "Si mangia.",
+     "Si raccoglie in autunno.",
+     "Cresce dentro un involucro pieno di spine.",
+     "Ha la buccia scura e lucida.",
+     "Si vende arrosto per strada nelle giornate fredde."
+    ],
+    "spiegazioni": [
+     "La castagna è un frutto che si mangia cotto.",
+     "Le castagne cadono dagli alberi tra settembre e novembre.",
+     "Il riccio della castagna è pieno di aculei e si apre quando è maturo.",
+     "La castagna ha una buccia marrone lucida e dentro è bianca e farinosa.",
+     "Le caldarroste sono castagne cotte sul fuoco e vendute calde per strada."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "chestnut",
+     "chestnuts"
+    ],
+    "indizi": [
+     "It is eaten.",
+     "It is gathered in autumn.",
+     "It grows inside a spiky husk.",
+     "It has a dark, shiny skin.",
+     "It is sold roasted in the street on cold days."
+    ],
+    "spiegazioni": [
+     "The chestnut is a nut that is eaten cooked.",
+     "Chestnuts fall from the trees between September and November.",
+     "The chestnut husk is covered in spines and opens when ripe.",
+     "A chestnut has a shiny brown skin and is white and floury inside.",
+     "Roasted chestnuts are cooked over a fire and sold hot in the street."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "castaña",
+     "castañas"
+    ],
+    "indizi": [
+     "Se come.",
+     "Se recoge en otoño.",
+     "Crece dentro de un erizo lleno de púas.",
+     "Tiene la piel oscura y brillante.",
+     "Se vende asada en la calle los días fríos."
+    ],
+    "spiegazioni": [
+     "La castaña es un fruto que se come cocinado.",
+     "Las castañas caen de los árboles entre septiembre y noviembre.",
+     "El erizo de la castaña está lleno de púas y se abre al madurar.",
+     "La castaña tiene una piel marrón brillante y por dentro es blanca.",
+     "Las castañas asadas se venden calientes en la calle en invierno."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "castanha",
+     "castanhas"
+    ],
+    "indizi": [
+     "Come-se.",
+     "Colhe-se no outono.",
+     "Cresce dentro de um ouriço cheio de espinhos.",
+     "Tem a casca escura e brilhante.",
+     "Vende-se assada na rua nos dias frios."
+    ],
+    "spiegazioni": [
+     "A castanha portuguesa é um fruto que se come cozido ou assado.",
+     "As castanhas caem das árvores no outono.",
+     "O ouriço da castanha é cheio de espinhos e se abre quando amadurece.",
+     "A castanha tem casca marrom brilhante e por dentro é branca.",
+     "Castanhas assadas são vendidas quentinhas na rua no inverno."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "châtaigne",
+     "châtaignes",
+     "marron",
+     "marrons"
+    ],
+    "indizi": [
+     "Cela se mange.",
+     "Cela se ramasse en automne.",
+     "Cela pousse dans une bogue pleine de piquants.",
+     "Cela a une peau sombre et brillante.",
+     "Cela se vend grillé dans la rue les jours froids."
+    ],
+    "spiegazioni": [
+     "La châtaigne est un fruit qui se mange cuit.",
+     "Les châtaignes tombent des arbres entre septembre et novembre.",
+     "La bogue de la châtaigne est pleine de piquants et s'ouvre à maturité.",
+     "La châtaigne a une peau brune brillante et l'intérieur blanc et farineux.",
+     "Les marrons chauds sont grillés sur le feu et vendus dans la rue."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kastanie",
+     "Kastanien",
+     "Esskastanie",
+     "Marone",
+     "Maronen"
+    ],
+    "indizi": [
+     "Man isst es.",
+     "Man sammelt es im Herbst.",
+     "Es wächst in einer stacheligen Hülle.",
+     "Es hat eine dunkle, glänzende Schale.",
+     "An kalten Tagen verkauft man es geröstet auf der Straße."
+    ],
+    "spiegazioni": [
+     "Die Esskastanie ist eine Frucht, die man gekocht isst.",
+     "Kastanien fallen zwischen September und November von den Bäumen.",
+     "Die stachelige Hülle der Kastanie öffnet sich, wenn sie reif ist.",
+     "Die Kastanie hat eine glänzend braune Schale und ist innen weiß.",
+     "Heiße Maronen werden über dem Feuer geröstet und auf der Straße verkauft."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00095",
+  "parola": "ponte",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Realizzato» tradiva il genere maschile, gli indizi erano lunghi e vaghi e il quinto era una definizione: indizi riordinati dal generale (opera costruita) al particolare (il Golden Gate).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola di base comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "ponte",
+     "ponti"
+    ],
+    "indizi": [
+     "È un'opera costruita dall'uomo.",
+     "Deve reggere grandi pesi.",
+     "Collega punti separati.",
+     "Ci si passa sopra un fiume o una valle.",
+     "Il Golden Gate di San Francisco ne è un esempio famoso."
+    ],
+    "spiegazioni": [
+     "Il ponte è una delle opere più antiche dell'ingegneria.",
+     "Un ponte deve sostenere auto, treni, persone, vento e neve.",
+     "Il ponte unisce due rive o due lati di una valle.",
+     "Grazie al ponte si attraversa un fiume senza bagnarsi.",
+     "Il Golden Gate è un ponte sospeso rosso, simbolo di San Francisco."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "bridge",
+     "bridges"
+    ],
+    "indizi": [
+     "It is a structure built by people.",
+     "It must bear heavy loads.",
+     "It connects separate points.",
+     "You cross a river or a valley on it.",
+     "The Golden Gate in San Francisco is a famous example."
+    ],
+    "spiegazioni": [
+     "The bridge is one of the oldest works of engineering.",
+     "A bridge must carry cars, trains, people, wind and snow.",
+     "A bridge joins two banks or two sides of a valley.",
+     "Thanks to a bridge you cross a river without getting wet.",
+     "The Golden Gate is a red suspension bridge, symbol of San Francisco."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "puente",
+     "puentes"
+    ],
+    "indizi": [
+     "Es una obra construida por el hombre.",
+     "Debe soportar grandes pesos.",
+     "Une puntos separados.",
+     "Por encima se cruza un río o un valle.",
+     "El Golden Gate de San Francisco es un ejemplo famoso."
+    ],
+    "spiegazioni": [
+     "El puente es una de las obras de ingeniería más antiguas.",
+     "Un puente debe soportar coches, trenes, personas, viento y nieve.",
+     "El puente une dos orillas o dos lados de un valle.",
+     "Gracias al puente se cruza un río sin mojarse.",
+     "El Golden Gate es un puente colgante rojo, símbolo de San Francisco."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "ponte",
+     "pontes"
+    ],
+    "indizi": [
+     "É uma obra construída pelo homem.",
+     "Precisa aguentar grandes pesos.",
+     "Liga pontos separados.",
+     "Por cima se atravessa um rio ou um vale.",
+     "O Golden Gate de San Francisco é um exemplo famoso."
+    ],
+    "spiegazioni": [
+     "A ponte é uma das obras de engenharia mais antigas.",
+     "Uma ponte precisa aguentar carros, trens, pessoas, vento e neve.",
+     "A ponte une duas margens ou dois lados de um vale.",
+     "Graças à ponte se atravessa um rio sem se molhar.",
+     "A Golden Gate é uma ponte pênsil vermelha, símbolo de San Francisco."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "pont",
+     "ponts"
+    ],
+    "indizi": [
+     "C'est un ouvrage construit par l'homme.",
+     "Cela doit supporter de lourdes charges.",
+     "Cela relie des points séparés.",
+     "On passe dessus pour franchir une rivière ou une vallée.",
+     "Le Golden Gate de San Francisco en est un exemple célèbre."
+    ],
+    "spiegazioni": [
+     "Le pont est l'un des plus anciens ouvrages d'ingénierie.",
+     "Un pont doit supporter voitures, trains, piétons, vent et neige.",
+     "Le pont relie deux rives ou deux côtés d'une vallée.",
+     "Grâce au pont, on traverse une rivière sans se mouiller.",
+     "Le Golden Gate est un pont suspendu rouge, symbole de San Francisco."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Brücke",
+     "Brücken"
+    ],
+    "indizi": [
+     "Es ist ein von Menschen gebautes Werk.",
+     "Es muss große Lasten tragen.",
+     "Es verbindet getrennte Punkte.",
+     "Darüber überquert man einen Fluss oder ein Tal.",
+     "Das Golden Gate in San Francisco ist ein berühmtes Beispiel."
+    ],
+    "spiegazioni": [
+     "Die Brücke ist eines der ältesten Bauwerke der Ingenieurskunst.",
+     "Eine Brücke muss Autos, Züge, Menschen, Wind und Schnee tragen.",
+     "Die Brücke verbindet zwei Ufer oder zwei Seiten eines Tals.",
+     "Dank der Brücke überquert man einen Fluss, ohne nass zu werden.",
+     "Die Golden Gate Bridge ist eine rote Hängebrücke, Symbol von San Francisco."
+    ]
+   }
+  }
+ }
+]

@@ -1,0 +1,649 @@
+[
+ {
+  "id": "enc-AFF-00008",
+  "parola": "invidia",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi erano lunghi, simili tra loro e partivano già dal confronto con gli altri; il quinto era una definizione: indizi riordinati dal generale (sentimento) al particolare (vizio capitale, «verdi d'invidia»).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue; anche il modo di dire «verde d'invidia» esiste quasi ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "invidia",
+     "invidie"
+    ],
+    "indizi": [
+     "È un sentimento.",
+     "Pochi ammettono di provare questo sentimento.",
+     "Nasce dal confronto con gli altri.",
+     "Si prova quando un altro ha ciò che vorremmo noi.",
+     "È tra i vizi capitali e si dice che faccia diventare verdi."
+    ],
+    "spiegazioni": [
+     "L'invidia è un'emozione che tutti, prima o poi, provano.",
+     "L'invidia è considerata un sentimento brutto, per questo la si nasconde.",
+     "L'invidia nasce quando ci paragoniamo agli altri e ci sentiamo da meno.",
+     "Si prova invidia per la casa, il talento o la felicità di qualcun altro.",
+     "L'invidia è uno dei sette vizi capitali e si dice «essere verdi d'invidia»."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "envy"
+    ],
+    "indizi": [
+     "It is a feeling.",
+     "Few people admit to feeling it.",
+     "It comes from comparing yourself with others.",
+     "You feel it when someone else has what you want.",
+     "It is one of the deadly sins and is said to turn you green."
+    ],
+    "spiegazioni": [
+     "Envy is an emotion everyone feels sooner or later.",
+     "Envy is seen as an ugly feeling, so people hide it.",
+     "Envy arises when we compare ourselves to others and feel lesser.",
+     "People feel envy for someone else's house, talent or happiness.",
+     "Envy is one of the seven deadly sins, and we say «green with envy»."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "envidia",
+     "envidias"
+    ],
+    "indizi": [
+     "Es un sentimiento.",
+     "Pocos admiten sentirlo.",
+     "Nace de compararse con los demás.",
+     "Se siente cuando otro tiene lo que querríamos nosotros.",
+     "Está entre los pecados capitales y se dice que pone verde."
+    ],
+    "spiegazioni": [
+     "La envidia es una emoción que todos sienten tarde o temprano.",
+     "La envidia se considera un sentimiento feo, por eso se esconde.",
+     "La envidia nace cuando nos comparamos y nos sentimos menos.",
+     "Se siente envidia por la casa, el talento o la felicidad de otro.",
+     "La envidia es uno de los siete pecados capitales y se dice «verde de envidia»."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "inveja",
+     "invejas"
+    ],
+    "indizi": [
+     "É um sentimento.",
+     "Poucos admitem sentir isso.",
+     "Nasce da comparação com os outros.",
+     "Sente-se quando outra pessoa tem o que gostaríamos de ter.",
+     "Está entre os pecados capitais e dizem que deixa a gente verde."
+    ],
+    "spiegazioni": [
+     "A inveja é uma emoção que todos sentem, cedo ou tarde.",
+     "A inveja é vista como um sentimento feio, por isso é escondida.",
+     "A inveja nasce quando nos comparamos e nos sentimos menos.",
+     "Sente-se inveja da casa, do talento ou da felicidade de outra pessoa.",
+     "A inveja é um dos sete pecados capitais e se diz «verde de inveja»."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "envie",
+     "jalousie"
+    ],
+    "indizi": [
+     "C'est un sentiment.",
+     "Peu de gens admettent le ressentir.",
+     "Cela naît de la comparaison avec les autres.",
+     "On le ressent quand un autre a ce qu'on voudrait.",
+     "C'est l'un des péchés capitaux et on dit que cela rend vert."
+    ],
+    "spiegazioni": [
+     "L'envie est une émotion que tout le monde ressent un jour.",
+     "L'envie est vue comme un vilain sentiment, alors on la cache.",
+     "L'envie naît quand on se compare aux autres et qu'on se sent moins bien.",
+     "On ressent de l'envie pour la maison, le talent ou le bonheur d'autrui.",
+     "L'envie est l'un des sept péchés capitaux ; on dit «vert d'envie»."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Neid"
+    ],
+    "indizi": [
+     "Es ist ein Gefühl.",
+     "Wenige geben zu, es zu empfinden.",
+     "Es entsteht aus dem Vergleich mit anderen.",
+     "Man fühlt es, wenn ein anderer hat, was man selbst will.",
+     "Es gehört zu den Todsünden und soll einen grün machen."
+    ],
+    "spiegazioni": [
+     "Neid ist ein Gefühl, das jeder früher oder später kennt.",
+     "Neid gilt als hässliches Gefühl, darum versteckt man ihn.",
+     "Neid entsteht, wenn wir uns vergleichen und uns kleiner fühlen.",
+     "Man empfindet Neid auf das Haus, das Talent oder das Glück anderer.",
+     "Neid ist eine der sieben Todsünden; man sagt «grün vor Neid»."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00010",
+  "parola": "solitudine",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Può essere vissuta» tradiva il genere femminile, gli indizi erano lunghi e il quinto conteneva la radice «soli»: indizi riscritti in modo neutro.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue; in inglese accettati loneliness e solitude.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "solitudine",
+     "solitudini"
+    ],
+    "indizi": [
+     "È uno stato d'animo.",
+     "Per alcuni è pace, per altri sofferenza.",
+     "Si può provare anche in mezzo alla folla.",
+     "Nasce dalla mancanza di persone vicine o di rapporti veri.",
+     "È la condizione di chi non ha nessuno accanto."
+    ],
+    "spiegazioni": [
+     "La solitudine è un modo di sentirsi, non solo un fatto.",
+     "C'è chi cerca la solitudine per riposare e chi ne soffre.",
+     "Ci si può sentire in solitudine anche circondati da tanta gente.",
+     "La solitudine nasce quando mancano affetti, amici o qualcuno con cui parlare.",
+     "La solitudine è la condizione di chi è senza compagnia."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "loneliness",
+     "solitude"
+    ],
+    "indizi": [
+     "It is a state of mind.",
+     "For some it is peace, for others suffering.",
+     "You can feel it even in the middle of a crowd.",
+     "It comes from a lack of people close to you or real bonds.",
+     "It is the condition of someone with nobody beside them."
+    ],
+    "spiegazioni": [
+     "Loneliness is a way of feeling, not just a fact.",
+     "Some seek solitude to rest, others suffer from loneliness.",
+     "You can feel loneliness even surrounded by many people.",
+     "Loneliness arises when affection, friends or someone to talk to are missing.",
+     "Solitude is the condition of being without company."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "soledad",
+     "soledades"
+    ],
+    "indizi": [
+     "Es un estado de ánimo.",
+     "Para algunos es paz, para otros sufrimiento.",
+     "Se puede sentir incluso en medio de la multitud.",
+     "Nace de la falta de personas cercanas o de relaciones verdaderas.",
+     "Es la condición de quien no tiene a nadie al lado."
+    ],
+    "spiegazioni": [
+     "La soledad es una forma de sentirse, no solo un hecho.",
+     "Hay quien busca la soledad para descansar y quien la sufre.",
+     "Se puede sentir soledad incluso rodeado de mucha gente.",
+     "La soledad nace cuando faltan afectos, amigos o alguien con quien hablar.",
+     "La soledad es la condición de quien está sin compañía."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "solidão",
+     "solidões"
+    ],
+    "indizi": [
+     "É um estado de espírito.",
+     "Para alguns é paz, para outros sofrimento.",
+     "Dá para sentir isso até no meio da multidão.",
+     "Nasce da falta de pessoas próximas ou de relações verdadeiras.",
+     "É a condição de quem não tem ninguém ao lado."
+    ],
+    "spiegazioni": [
+     "A solidão é um jeito de se sentir, não só um fato.",
+     "Tem gente que busca a solidão para descansar e gente que sofre com ela.",
+     "Dá para sentir solidão mesmo cercado de muita gente.",
+     "A solidão nasce quando faltam afetos, amigos ou alguém com quem conversar.",
+     "A solidão é a condição de quem está sem companhia."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "solitude",
+     "solitudes"
+    ],
+    "indizi": [
+     "C'est un état d'âme.",
+     "Pour certains c'est la paix, pour d'autres une souffrance.",
+     "On peut ressentir cela même au milieu de la foule.",
+     "Cela naît du manque de proches ou de vrais liens.",
+     "C'est la condition de qui n'a personne à ses côtés."
+    ],
+    "spiegazioni": [
+     "La solitude est une façon de se sentir, pas seulement un fait.",
+     "Certains cherchent la solitude pour se reposer, d'autres en souffrent.",
+     "On peut ressentir la solitude même entouré de beaucoup de monde.",
+     "La solitude naît quand manquent l'affection, les amis ou quelqu'un à qui parler.",
+     "La solitude est la condition de qui est sans compagnie."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Einsamkeit"
+    ],
+    "indizi": [
+     "Es ist ein Gemütszustand.",
+     "Für manche ist es Frieden, für andere Leid.",
+     "Man kann es sogar mitten in einer Menge fühlen.",
+     "Es entsteht, wenn nahe Menschen oder echte Bindungen fehlen.",
+     "Es ist der Zustand von jemandem, der niemanden an seiner Seite hat."
+    ],
+    "spiegazioni": [
+     "Einsamkeit ist ein Gefühl, nicht nur eine Tatsache.",
+     "Manche suchen die Einsamkeit zur Ruhe, andere leiden darunter.",
+     "Man kann sich auch unter vielen Menschen in Einsamkeit fühlen.",
+     "Einsamkeit entsteht, wenn Zuneigung, Freunde oder Gesprächspartner fehlen.",
+     "Einsamkeit ist der Zustand ohne Gesellschaft."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00011",
+  "parola": "libertà",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Viene considerata» e «limitata» tradivano il genere femminile, gli indizi erano lunghi e astratti e il quinto era una definizione: indizi riscritti, quinto sulla statua di New York.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola di base comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "libertà"
+    ],
+    "indizi": [
+     "Non si può toccare.",
+     "È un valore per cui molti hanno lottato.",
+     "Ha dei limiti nel rispetto degli altri.",
+     "Chi finisce in prigione non ce l'ha più.",
+     "A New York una statua con la fiaccola porta il suo nome."
+    ],
+    "spiegazioni": [
+     "La libertà è un valore, non un oggetto.",
+     "Per la libertà si sono combattute guerre e rivoluzioni.",
+     "La libertà di ognuno finisce dove comincia quella degli altri.",
+     "La prigione toglie la libertà di muoversi e di decidere.",
+     "La Statua della Libertà accoglie chi arriva a New York dal mare."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "freedom",
+     "liberty"
+    ],
+    "indizi": [
+     "You cannot touch it.",
+     "It is a value many have fought for.",
+     "It has limits out of respect for others.",
+     "Whoever ends up in prison no longer has it.",
+     "In New York a statue with a torch bears its name."
+    ],
+    "spiegazioni": [
+     "Freedom is a value, not an object.",
+     "Wars and revolutions have been fought for freedom.",
+     "One person's freedom ends where another's begins.",
+     "Prison takes away the freedom to move and to decide.",
+     "The Statue of Liberty welcomes those arriving in New York by sea."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "libertad",
+     "libertades"
+    ],
+    "indizi": [
+     "No se puede tocar.",
+     "Es un valor por el que muchos han luchado.",
+     "Tiene límites por respeto a los demás.",
+     "Quien acaba en la cárcel ya no la tiene.",
+     "En Nueva York una estatua con antorcha lleva su nombre."
+    ],
+    "spiegazioni": [
+     "La libertad es un valor, no un objeto.",
+     "Por la libertad se han librado guerras y revoluciones.",
+     "La libertad de cada uno termina donde empieza la de los demás.",
+     "La cárcel quita la libertad de moverse y de decidir.",
+     "La Estatua de la Libertad recibe a quien llega a Nueva York por mar."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "liberdade",
+     "liberdades"
+    ],
+    "indizi": [
+     "Não se pode tocar.",
+     "É um valor pelo qual muitos lutaram.",
+     "Tem limites por respeito aos outros.",
+     "Quem vai para a prisão não tem mais isso.",
+     "Em Nova York uma estátua com uma tocha leva seu nome."
+    ],
+    "spiegazioni": [
+     "A liberdade é um valor, não um objeto.",
+     "Pela liberdade se travaram guerras e revoluções.",
+     "A liberdade de cada um termina onde começa a do outro.",
+     "A prisão tira a liberdade de ir e vir e de decidir.",
+     "A Estátua da Liberdade recebe quem chega a Nova York pelo mar."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "liberté",
+     "libertés"
+    ],
+    "indizi": [
+     "On ne peut pas toucher cela.",
+     "C'est une valeur pour laquelle beaucoup se sont battus.",
+     "Cela a des limites par respect des autres.",
+     "Qui finit en prison ne l'a plus.",
+     "À New York, une statue avec un flambeau porte son nom."
+    ],
+    "spiegazioni": [
+     "La liberté est une valeur, pas un objet.",
+     "Pour la liberté on a mené guerres et révolutions.",
+     "La liberté des uns s'arrête où commence celle des autres.",
+     "La prison enlève la liberté de bouger et de décider.",
+     "La statue de la Liberté accueille ceux qui arrivent à New York par la mer."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Freiheit",
+     "Freiheiten"
+    ],
+    "indizi": [
+     "Man kann es nicht anfassen.",
+     "Es ist ein Wert, für den viele gekämpft haben.",
+     "Es hat Grenzen aus Rücksicht auf andere.",
+     "Wer im Gefängnis landet, hat es nicht mehr.",
+     "In New York trägt eine Statue mit Fackel seinen Namen."
+    ],
+    "spiegazioni": [
+     "Freiheit ist ein Wert, kein Gegenstand.",
+     "Für die Freiheit wurden Kriege und Revolutionen geführt.",
+     "Die Freiheit des einen endet, wo die des anderen beginnt.",
+     "Das Gefängnis nimmt die Freiheit, sich zu bewegen und zu entscheiden.",
+     "Die Freiheitsstatue empfängt alle, die übers Meer nach New York kommen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00012",
+  "parola": "empatia",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi erano lunghi e simili tra loro e il quinto era una definizione: indizi riordinati dal generale (rapporti tra persone) al particolare (mettersi nei panni degli altri).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "empatia",
+     "empatie"
+    ],
+    "indizi": [
+     "Riguarda i rapporti tra persone.",
+     "Migliora le relazioni.",
+     "Richiede di ascoltare davvero l'altro.",
+     "Non vuol dire essere d'accordo, ma capire cosa prova l'altro.",
+     "È la capacità di mettersi nei panni degli altri."
+    ],
+    "spiegazioni": [
+     "L'empatia nasce nel rapporto con chi ci sta intorno.",
+     "Con l'empatia amicizie, famiglie e lavoro funzionano meglio.",
+     "Per avere empatia bisogna ascoltare senza giudicare.",
+     "Con l'empatia si capisce l'emozione dell'altro anche se si pensa diversamente.",
+     "L'empatia è sentire dentro di sé quello che prova un'altra persona."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "empathy"
+    ],
+    "indizi": [
+     "It concerns relationships between people.",
+     "It improves relationships.",
+     "It requires really listening to the other person.",
+     "It does not mean agreeing, but understanding what the other feels.",
+     "It is the ability to put yourself in someone else's shoes."
+    ],
+    "spiegazioni": [
+     "Empathy is born in our relationships with those around us.",
+     "With empathy, friendships, families and work go better.",
+     "To have empathy you must listen without judging.",
+     "Empathy lets you understand another's emotion even if you think differently.",
+     "Empathy is feeling inside yourself what another person feels."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "empatía"
+    ],
+    "indizi": [
+     "Tiene que ver con las relaciones entre personas.",
+     "Mejora las relaciones.",
+     "Requiere escuchar de verdad al otro.",
+     "No significa estar de acuerdo, sino entender lo que siente el otro.",
+     "Es la capacidad de ponerse en el lugar de los demás."
+    ],
+    "spiegazioni": [
+     "La empatía nace en la relación con quienes nos rodean.",
+     "Con empatía las amistades, las familias y el trabajo funcionan mejor.",
+     "Para tener empatía hay que escuchar sin juzgar.",
+     "Con la empatía se entiende la emoción del otro aunque se piense distinto.",
+     "La empatía es sentir dentro lo que siente otra persona."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "empatia"
+    ],
+    "indizi": [
+     "Tem a ver com as relações entre pessoas.",
+     "Melhora os relacionamentos.",
+     "Exige ouvir de verdade o outro.",
+     "Não quer dizer concordar, mas entender o que o outro sente.",
+     "É a capacidade de se colocar no lugar dos outros."
+    ],
+    "spiegazioni": [
+     "A empatia nasce na relação com quem está à nossa volta.",
+     "Com empatia amizades, famílias e trabalho funcionam melhor.",
+     "Para ter empatia é preciso ouvir sem julgar.",
+     "Com a empatia se entende a emoção do outro mesmo pensando diferente.",
+     "A empatia é sentir dentro de si o que outra pessoa sente."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "empathie"
+    ],
+    "indizi": [
+     "Cela concerne les relations entre les gens.",
+     "Cela améliore les relations.",
+     "Cela demande d'écouter vraiment l'autre.",
+     "Cela ne veut pas dire être d'accord, mais comprendre ce que l'autre ressent.",
+     "C'est la capacité de se mettre à la place des autres."
+    ],
+    "spiegazioni": [
+     "L'empathie naît dans la relation avec ceux qui nous entourent.",
+     "Avec l'empathie, amitiés, familles et travail vont mieux.",
+     "Pour avoir de l'empathie, il faut écouter sans juger.",
+     "L'empathie permet de comprendre l'émotion de l'autre même en pensant autrement.",
+     "L'empathie, c'est ressentir en soi ce qu'une autre personne ressent."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Empathie",
+     "Einfühlungsvermögen"
+    ],
+    "indizi": [
+     "Es betrifft die Beziehungen zwischen Menschen.",
+     "Es verbessert Beziehungen.",
+     "Es erfordert, dem anderen wirklich zuzuhören.",
+     "Es heißt nicht zustimmen, sondern verstehen, was der andere fühlt.",
+     "Es ist die Fähigkeit, sich in die Lage anderer zu versetzen."
+    ],
+    "spiegazioni": [
+     "Empathie entsteht in der Beziehung zu den Menschen um uns.",
+     "Mit Empathie laufen Freundschaften, Familie und Arbeit besser.",
+     "Für Empathie muss man zuhören, ohne zu urteilen.",
+     "Mit Empathie versteht man das Gefühl des anderen, auch wenn man anders denkt.",
+     "Empathie heißt, in sich zu spüren, was ein anderer Mensch fühlt."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00021",
+  "parola": "bussola",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«È utilizzata» tradiva il genere femminile, gli indizi erano lunghi e il quinto era una definizione: indizi riordinati dal generale (si tiene in mano) al particolare (l'ago punta a nord).",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "bussola",
+     "bussole"
+    ],
+    "indizi": [
+     "Si può tenere in mano.",
+     "Serve a orientarsi.",
+     "Funziona senza batteria.",
+     "Si usa insieme alla mappa durante le escursioni.",
+     "Il suo ago magnetico punta verso il nord."
+    ],
+    "spiegazioni": [
+     "La bussola è piccola e sta nel palmo della mano o in tasca.",
+     "Con la bussola escursionisti e marinai capiscono dove andare.",
+     "La bussola classica non ha bisogno di corrente: basta il magnetismo.",
+     "L'ago della bussola si allinea sempre allo stesso modo.",
+     "L'ago calamitato della bussola segue il campo magnetico della Terra e punta a nord."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "compass",
+     "compasses"
+    ],
+    "indizi": [
+     "You can hold it in your hand.",
+     "It is used to find your way.",
+     "It works without a battery.",
+     "It is used together with a map on hikes.",
+     "Its magnetic needle points north."
+    ],
+    "spiegazioni": [
+     "A compass is small and fits in your palm or pocket.",
+     "With a compass hikers and sailors know where to go.",
+     "A classic compass needs no power: magnetism is enough.",
+     "The compass needle always lines up the same way.",
+     "The magnetised needle follows the Earth's magnetic field and points north."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "brújula",
+     "brújulas"
+    ],
+    "indizi": [
+     "Se puede sostener en la mano.",
+     "Sirve para orientarse.",
+     "Funciona sin batería.",
+     "Se usa junto al mapa en las excursiones.",
+     "Su aguja imantada apunta al norte."
+    ],
+    "spiegazioni": [
+     "La brújula es pequeña y cabe en la palma de la mano o en el bolsillo.",
+     "Con la brújula excursionistas y marineros saben adónde ir.",
+     "La brújula clásica no necesita corriente: basta el magnetismo.",
+     "La aguja de la brújula siempre se alinea igual.",
+     "La aguja imantada sigue el campo magnético de la Tierra y apunta al norte."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "bússola",
+     "bússolas"
+    ],
+    "indizi": [
+     "Pode-se segurar na mão.",
+     "Serve para se orientar.",
+     "Funciona sem bateria.",
+     "Usa-se junto com o mapa nas trilhas.",
+     "Sua agulha imantada aponta para o norte."
+    ],
+    "spiegazioni": [
+     "A bússola é pequena e cabe na palma da mão ou no bolso.",
+     "Com a bússola trilheiros e marinheiros sabem para onde ir.",
+     "A bússola clássica não precisa de energia: basta o magnetismo.",
+     "A agulha da bússola sempre se alinha do mesmo jeito.",
+     "A agulha imantada segue o campo magnético da Terra e aponta para o norte."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "boussole",
+     "boussoles"
+    ],
+    "indizi": [
+     "Cela peut se tenir dans la main.",
+     "Cela sert à s'orienter.",
+     "Cela fonctionne sans pile.",
+     "Cela s'utilise avec une carte pendant les randonnées.",
+     "Son aiguille aimantée pointe vers le nord."
+    ],
+    "spiegazioni": [
+     "La boussole est petite et tient dans la paume ou dans la poche.",
+     "Avec la boussole, randonneurs et marins savent où aller.",
+     "La boussole classique n'a pas besoin de courant : le magnétisme suffit.",
+     "L'aiguille de la boussole s'aligne toujours de la même façon.",
+     "L'aiguille aimantée suit le champ magnétique terrestre et pointe vers le nord."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kompass",
+     "Kompasse"
+    ],
+    "indizi": [
+     "Man kann es in der Hand halten.",
+     "Es dient zur Orientierung.",
+     "Es funktioniert ohne Batterie.",
+     "Man benutzt es zusammen mit einer Karte beim Wandern.",
+     "Seine Magnetnadel zeigt nach Norden."
+    ],
+    "spiegazioni": [
+     "Ein Kompass ist klein und passt in die Hand oder in die Tasche.",
+     "Mit dem Kompass wissen Wanderer und Seeleute, wohin.",
+     "Ein klassischer Kompass braucht keinen Strom: Magnetismus genügt.",
+     "Die Kompassnadel richtet sich immer gleich aus.",
+     "Die magnetische Nadel folgt dem Erdmagnetfeld und zeigt nach Norden."
+    ]
+   }
+  }
+ }
+]

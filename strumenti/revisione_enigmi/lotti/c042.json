@@ -1,0 +1,666 @@
+[
+ {
+  "id": "p006",
+  "parola": "buco nero",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il primo e il secondo indizio erano troppo tecnici per l'inizio e il quinto era una definizione con «spaziotempo»: indizi riordinati dal generale (nello spazio) al particolare (la luce non sfugge).",
+  "portata": "internazionale",
+  "motivoPortata": "Concetto conosciuto in tutti i paesi delle sei lingue grazie a scuola, film e notizie.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "buco nero",
+     "buchi neri"
+    ],
+    "indizi": [
+     "Si trova nello spazio.",
+     "Non si può vedere direttamente.",
+     "Ha una gravità enorme.",
+     "Nasce quando una stella gigante collassa su se stessa.",
+     "Nemmeno la luce riesce a sfuggirgli."
+    ],
+    "spiegazioni": [
+     "I buchi neri si trovano nello spazio, anche al centro della nostra galassia.",
+     "Un buco nero non si vede: lo si scopre da come muove le cose vicine.",
+     "La gravità di un buco nero è così forte da deformare lo spazio.",
+     "Quando una stella enorme finisce il combustibile può collassare in un buco nero.",
+     "Oltre l'orizzonte degli eventi del buco nero neanche la luce può uscire."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "black hole",
+     "black holes"
+    ],
+    "indizi": [
+     "It is found in space.",
+     "It cannot be seen directly.",
+     "It has enormous gravity.",
+     "It forms when a giant star collapses on itself.",
+     "Not even light can escape from it."
+    ],
+    "spiegazioni": [
+     "Black holes are in space, even at the centre of our galaxy.",
+     "A black hole cannot be seen: we detect it by how it moves nearby things.",
+     "The gravity of a black hole is so strong it bends space.",
+     "When a huge star runs out of fuel it can collapse into a black hole.",
+     "Beyond the event horizon of a black hole not even light can get out."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "agujero negro",
+     "agujeros negros"
+    ],
+    "indizi": [
+     "Está en el espacio.",
+     "No se puede ver directamente.",
+     "Tiene una gravedad enorme.",
+     "Nace cuando una estrella gigante colapsa sobre sí misma.",
+     "Ni siquiera la luz logra escapar de ahí."
+    ],
+    "spiegazioni": [
+     "Los agujeros negros están en el espacio, incluso en el centro de nuestra galaxia.",
+     "Un agujero negro no se ve: se detecta por cómo mueve lo que tiene cerca.",
+     "La gravedad de un agujero negro es tan fuerte que deforma el espacio.",
+     "Cuando una estrella enorme agota su combustible puede colapsar en un agujero negro.",
+     "Más allá del horizonte de sucesos de un agujero negro ni la luz puede salir."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "buraco negro",
+     "buracos negros"
+    ],
+    "indizi": [
+     "Fica no espaço.",
+     "Não pode ser visto diretamente.",
+     "Tem uma gravidade enorme.",
+     "Nasce quando uma estrela gigante colapsa sobre si mesma.",
+     "Nem a luz consegue escapar dali."
+    ],
+    "spiegazioni": [
+     "Os buracos negros ficam no espaço, até no centro da nossa galáxia.",
+     "Um buraco negro não se vê: é detectado pelo modo como move o que está perto.",
+     "A gravidade de um buraco negro é tão forte que deforma o espaço.",
+     "Quando uma estrela enorme esgota o combustível pode colapsar num buraco negro.",
+     "Além do horizonte de eventos de um buraco negro nem a luz consegue sair."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "trou noir",
+     "trous noirs"
+    ],
+    "indizi": [
+     "Cela existe dans l'espace.",
+     "Cela ne peut pas être vu directement.",
+     "Cela a une gravité énorme.",
+     "Cela naît quand une étoile géante s'effondre sur elle-même.",
+     "Même la lumière ne peut pas s'en échapper."
+    ],
+    "spiegazioni": [
+     "Les trous noirs sont dans l'espace, même au centre de notre galaxie.",
+     "Un trou noir ne se voit pas : on le repère par son effet sur ce qui l'entoure.",
+     "La gravité d'un trou noir est si forte qu'elle déforme l'espace.",
+     "Quand une étoile énorme épuise son carburant, elle peut devenir un trou noir.",
+     "Au-delà de l'horizon des événements d'un trou noir, même la lumière ne sort pas."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schwarzes Loch",
+     "Schwarze Löcher",
+     "Schwarzloch"
+    ],
+    "indizi": [
+     "Es befindet sich im Weltall.",
+     "Man kann es nicht direkt sehen.",
+     "Es hat eine enorme Schwerkraft.",
+     "Es entsteht, wenn ein riesiger Stern in sich zusammenfällt.",
+     "Nicht einmal Licht kann daraus entkommen."
+    ],
+    "spiegazioni": [
+     "Schwarze Löcher gibt es im Weltall, sogar im Zentrum unserer Galaxie.",
+     "Ein Schwarzes Loch sieht man nicht: Man erkennt es an seiner Wirkung.",
+     "Die Schwerkraft eines Schwarzen Lochs ist so stark, dass sie den Raum krümmt.",
+     "Wenn ein riesiger Stern ausbrennt, kann er zu einem Schwarzen Loch werden.",
+     "Hinter dem Ereignishorizont eines Schwarzen Lochs entkommt nicht einmal Licht."
+    ]
+   }
+  }
+ },
+ {
+  "id": "p007",
+  "parola": "fiducia",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Compromessa» tradiva il genere femminile, «affidabilità» e «affidare» contenevano la radice della parola e il quinto era una definizione: indizi riscritti in modo neutro.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "fiducia",
+     "fiducie"
+    ],
+    "indizi": [
+     "Non si può toccare.",
+     "È importante nelle relazioni.",
+     "Si costruisce lentamente nel tempo.",
+     "Con un tradimento si perde in un attimo.",
+     "Se qualcuno ce l'ha in te, è sicuro che non lo deluderai."
+    ],
+    "spiegazioni": [
+     "La fiducia è un sentimento, non un oggetto.",
+     "Senza fiducia un'amicizia o un amore non durano.",
+     "La fiducia cresce un po' alla volta, con i fatti.",
+     "Basta una bugia o un tradimento per perdere la fiducia di qualcuno.",
+     "Avere fiducia in una persona vuol dire contare su di lei senza paura."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "trust",
+     "confidence"
+    ],
+    "indizi": [
+     "You cannot touch it.",
+     "It is important in relationships.",
+     "It is built slowly over time.",
+     "A betrayal can make it vanish in a moment.",
+     "If someone has it in you, they are sure you will not let them down."
+    ],
+    "spiegazioni": [
+     "Trust is a feeling, not an object.",
+     "Without trust a friendship or a love does not last.",
+     "Trust grows little by little, through actions.",
+     "One lie or betrayal is enough to lose someone's trust.",
+     "Trusting a person means relying on them without fear."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "confianza"
+    ],
+    "indizi": [
+     "No se puede tocar.",
+     "Es importante en las relaciones.",
+     "Se construye lentamente con el tiempo.",
+     "Con una traición se pierde en un instante.",
+     "Si alguien la tiene en ti, está seguro de que no le fallarás."
+    ],
+    "spiegazioni": [
+     "La confianza es un sentimiento, no un objeto.",
+     "Sin confianza una amistad o un amor no duran.",
+     "La confianza crece poco a poco, con hechos.",
+     "Basta una mentira o una traición para perder la confianza de alguien.",
+     "Tener confianza en una persona es contar con ella sin miedo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "confiança"
+    ],
+    "indizi": [
+     "Não se pode tocar.",
+     "É importante nos relacionamentos.",
+     "Constrói-se devagar com o tempo.",
+     "Com uma traição se perde num instante.",
+     "Se alguém tem isso em você, tem certeza de que você não vai decepcioná-lo."
+    ],
+    "spiegazioni": [
+     "A confiança é um sentimento, não um objeto.",
+     "Sem confiança uma amizade ou um amor não duram.",
+     "A confiança cresce aos poucos, com atitudes.",
+     "Basta uma mentira ou uma traição para perder a confiança de alguém.",
+     "Ter confiança numa pessoa é contar com ela sem medo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "confiance"
+    ],
+    "indizi": [
+     "On ne peut pas toucher cela.",
+     "C'est important dans les relations.",
+     "Cela se construit lentement avec le temps.",
+     "Avec une trahison, cela se perd en un instant.",
+     "Si quelqu'un l'a en toi, il est sûr que tu ne le décevras pas."
+    ],
+    "spiegazioni": [
+     "La confiance est un sentiment, pas un objet.",
+     "Sans confiance, une amitié ou un amour ne durent pas.",
+     "La confiance grandit peu à peu, par les actes.",
+     "Un mensonge ou une trahison suffit à perdre la confiance de quelqu'un.",
+     "Avoir confiance en quelqu'un, c'est compter sur lui sans peur."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Vertrauen"
+    ],
+    "indizi": [
+     "Man kann es nicht anfassen.",
+     "Es ist wichtig in Beziehungen.",
+     "Es wird langsam mit der Zeit aufgebaut.",
+     "Durch einen Verrat geht es in einem Augenblick verloren.",
+     "Wenn jemand es in dich hat, ist er sicher, dass du ihn nicht enttäuschst."
+    ],
+    "spiegazioni": [
+     "Vertrauen ist ein Gefühl, kein Gegenstand.",
+     "Ohne Vertrauen hält keine Freundschaft und keine Liebe.",
+     "Vertrauen wächst nach und nach, durch Taten.",
+     "Eine Lüge oder ein Verrat genügt, um jemandes Vertrauen zu verlieren.",
+     "Jemandem vertrauen heißt, sich ohne Angst auf ihn zu verlassen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "p008",
+  "parola": "penna",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Può essere tenuta» tradiva il genere femminile e il quinto era una definizione: indizi riordinati dal generale al particolare, quinto su punta a sfera e cappuccio.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto di uso quotidiano in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "penna",
+     "penne",
+     "biro"
+    ],
+    "indizi": [
+     "Si tiene in una mano.",
+     "Si trova spesso sulla scrivania.",
+     "Serve per scrivere.",
+     "Contiene inchiostro.",
+     "Spesso ha una punta a sfera e un cappuccio."
+    ],
+    "spiegazioni": [
+     "La penna si impugna tra pollice, indice e medio.",
+     "Su ogni scrivania c'è un portapenne con qualche penna.",
+     "Con la penna si scrivono appunti, lettere e firme.",
+     "Dentro la penna c'è un tubicino pieno di inchiostro blu, nero o rosso.",
+     "La penna a sfera ha una pallina in punta che rilascia l'inchiostro."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "pen",
+     "pens",
+     "ballpoint"
+    ],
+    "indizi": [
+     "You hold it in one hand.",
+     "It is often found on the desk.",
+     "It is used for writing.",
+     "It contains ink.",
+     "It often has a ball tip and a cap."
+    ],
+    "spiegazioni": [
+     "A pen is held between thumb, index and middle finger.",
+     "Every desk has a cup with a few pens in it.",
+     "With a pen you write notes, letters and signatures.",
+     "Inside a pen there is a tube full of blue, black or red ink.",
+     "A ballpoint pen has a tiny ball at the tip that releases the ink."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "bolígrafo",
+     "bolígrafos",
+     "boli",
+     "pluma",
+     "lapicera"
+    ],
+    "indizi": [
+     "Se sostiene con una mano.",
+     "Suele estar en el escritorio.",
+     "Sirve para escribir.",
+     "Contiene tinta.",
+     "A menudo tiene punta de bola y capuchón."
+    ],
+    "spiegazioni": [
+     "El bolígrafo se sujeta entre el pulgar, el índice y el corazón.",
+     "En todo escritorio hay un bote con algún bolígrafo.",
+     "Con el bolígrafo se escriben apuntes, cartas y firmas.",
+     "Dentro del bolígrafo hay un tubito lleno de tinta azul, negra o roja.",
+     "El bolígrafo tiene una bolita en la punta que suelta la tinta."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "caneta",
+     "canetas"
+    ],
+    "indizi": [
+     "Segura-se com uma mão.",
+     "Costuma ficar na escrivaninha.",
+     "Serve para escrever.",
+     "Contém tinta.",
+     "Muitas vezes tem ponta esférica e tampa."
+    ],
+    "spiegazioni": [
+     "A caneta se segura entre o polegar, o indicador e o dedo médio.",
+     "Em toda escrivaninha há um porta-lápis com alguma caneta.",
+     "Com a caneta se escrevem anotações, cartas e assinaturas.",
+     "Dentro da caneta há um tubinho cheio de tinta azul, preta ou vermelha.",
+     "A caneta esferográfica tem uma bolinha na ponta que solta a tinta."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "stylo",
+     "stylos",
+     "bic"
+    ],
+    "indizi": [
+     "Cela se tient d'une main.",
+     "Cela se trouve souvent sur le bureau.",
+     "Cela sert à écrire.",
+     "Cela contient de l'encre.",
+     "Cela a souvent une pointe à bille et un capuchon."
+    ],
+    "spiegazioni": [
+     "Le stylo se tient entre le pouce, l'index et le majeur.",
+     "Sur chaque bureau il y a un pot avec quelques stylos.",
+     "Avec un stylo on écrit des notes, des lettres et des signatures.",
+     "Dans le stylo il y a un petit tube rempli d'encre bleue, noire ou rouge.",
+     "Le stylo à bille a une petite bille à la pointe qui libère l'encre."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kugelschreiber",
+     "Kuli",
+     "Stift",
+     "Füller",
+     "Füllfederhalter"
+    ],
+    "indizi": [
+     "Man hält es in einer Hand.",
+     "Es liegt oft auf dem Schreibtisch.",
+     "Es dient zum Schreiben.",
+     "Es enthält Tinte.",
+     "Es hat oft eine Kugelspitze und eine Kappe."
+    ],
+    "spiegazioni": [
+     "Den Kugelschreiber hält man zwischen Daumen, Zeige- und Mittelfinger.",
+     "Auf jedem Schreibtisch steht ein Becher mit ein paar Stiften.",
+     "Mit dem Kugelschreiber schreibt man Notizen, Briefe und Unterschriften.",
+     "Im Kugelschreiber steckt eine Mine voller blauer, schwarzer oder roter Tinte.",
+     "Der Kugelschreiber hat vorne eine winzige Kugel, die die Tinte abgibt."
+    ]
+   }
+  }
+ },
+ {
+  "id": "p009",
+  "parola": "gravità",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi erano in prima persona e troppo tecnici («descrizione newtoniana», «caduta libera»): indizi riscritti dal generale (non si vede) al particolare (la mela).",
+  "portata": "internazionale",
+  "motivoPortata": "Concetto di base studiato a scuola in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "gravità",
+     "forza di gravità",
+     "gravitazione"
+    ],
+    "indizi": [
+     "Non si vede.",
+     "Si studia in fisica.",
+     "Fa cadere gli oggetti verso il basso.",
+     "Tiene i pianeti in orbita intorno al Sole.",
+     "Una mela caduta da un albero ispirò la sua teoria."
+    ],
+    "spiegazioni": [
+     "La gravità è una forza invisibile che agisce ovunque.",
+     "La gravità è uno dei primi argomenti di fisica a scuola.",
+     "Per la gravità tutto ciò che lasciamo andare cade a terra.",
+     "La gravità del Sole tiene la Terra e gli altri pianeti in orbita.",
+     "Si racconta che Newton capì la gravità vedendo cadere una mela."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "gravity",
+     "gravitation"
+    ],
+    "indizi": [
+     "You cannot see it.",
+     "It is studied in physics.",
+     "It makes objects fall downwards.",
+     "It keeps the planets in orbit around the Sun.",
+     "An apple falling from a tree inspired its theory."
+    ],
+    "spiegazioni": [
+     "Gravity is an invisible force that acts everywhere.",
+     "Gravity is one of the first topics in school physics.",
+     "Because of gravity everything we let go falls to the ground.",
+     "The Sun's gravity keeps the Earth and the other planets in orbit.",
+     "Legend says Newton understood gravity by watching an apple fall."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "gravedad",
+     "gravitación"
+    ],
+    "indizi": [
+     "No se ve.",
+     "Se estudia en física.",
+     "Hace caer los objetos hacia abajo.",
+     "Mantiene los planetas en órbita alrededor del Sol.",
+     "Una manzana que cayó de un árbol inspiró su teoría."
+    ],
+    "spiegazioni": [
+     "La gravedad es una fuerza invisible que actúa en todas partes.",
+     "La gravedad es uno de los primeros temas de física en el colegio.",
+     "Por la gravedad todo lo que soltamos cae al suelo.",
+     "La gravedad del Sol mantiene la Tierra y los demás planetas en órbita.",
+     "Se cuenta que Newton entendió la gravedad al ver caer una manzana."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "gravidade",
+     "gravitação"
+    ],
+    "indizi": [
+     "Não se vê.",
+     "Estuda-se na física.",
+     "Faz os objetos caírem para baixo.",
+     "Mantém os planetas em órbita ao redor do Sol.",
+     "Uma maçã caindo de uma árvore inspirou sua teoria."
+    ],
+    "spiegazioni": [
+     "A gravidade é uma força invisível que age em toda parte.",
+     "A gravidade é um dos primeiros temas de física na escola.",
+     "Por causa da gravidade tudo o que soltamos cai no chão.",
+     "A gravidade do Sol mantém a Terra e os outros planetas em órbita.",
+     "Dizem que Newton entendeu a gravidade vendo uma maçã cair."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "gravité",
+     "gravitation",
+     "pesanteur"
+    ],
+    "indizi": [
+     "Cela ne se voit pas.",
+     "Cela s'étudie en physique.",
+     "Cela fait tomber les objets vers le bas.",
+     "Cela maintient les planètes en orbite autour du Soleil.",
+     "Une pomme tombée d'un arbre a inspiré sa théorie."
+    ],
+    "spiegazioni": [
+     "La gravité est une force invisible qui agit partout.",
+     "La gravité est l'un des premiers sujets de physique à l'école.",
+     "À cause de la gravité, tout ce qu'on lâche tombe par terre.",
+     "La gravité du Soleil garde la Terre et les autres planètes en orbite.",
+     "On raconte que Newton a compris la gravité en voyant tomber une pomme."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schwerkraft",
+     "Gravitation",
+     "Erdanziehung"
+    ],
+    "indizi": [
+     "Man sieht es nicht.",
+     "Man lernt es in Physik.",
+     "Es lässt Gegenstände nach unten fallen.",
+     "Es hält die Planeten auf ihrer Bahn um die Sonne.",
+     "Ein vom Baum fallender Apfel inspirierte die Theorie dazu."
+    ],
+    "spiegazioni": [
+     "Die Schwerkraft ist eine unsichtbare Kraft, die überall wirkt.",
+     "Die Schwerkraft ist eines der ersten Themen im Physikunterricht.",
+     "Wegen der Schwerkraft fällt alles, was wir loslassen, zu Boden.",
+     "Die Schwerkraft der Sonne hält die Erde und die anderen Planeten auf Kurs.",
+     "Man erzählt, Newton habe die Schwerkraft an einem fallenden Apfel verstanden."
+    ]
+   }
+  }
+ },
+ {
+  "id": "p010",
+  "parola": "mouse",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Wireless» è una parola inglese e il quinto era una definizione: indizi riscritti, quinto sul nome del piccolo roditore.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "mouse"
+    ],
+    "indizi": [
+     "Si usa con la mano.",
+     "Si collega al computer.",
+     "Ha dei tasti e spesso una rotellina.",
+     "Muove la freccia sullo schermo.",
+     "Ha il nome di un piccolo roditore."
+    ],
+    "spiegazioni": [
+     "Il mouse si tiene sotto il palmo della mano e si fa scorrere.",
+     "Il mouse si collega al computer con il filo o senza.",
+     "Il mouse ha un tasto destro, uno sinistro e una rotellina per scorrere.",
+     "Muovendo il mouse sulla scrivania si sposta il puntatore sullo schermo.",
+     "In inglese mouse vuol dire topo, per la forma e il filo simile a una coda."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "mouse",
+     "mice"
+    ],
+    "indizi": [
+     "You use it with your hand.",
+     "It connects to the computer.",
+     "It has buttons and often a wheel.",
+     "It moves the arrow on the screen.",
+     "It shares its name with a small rodent."
+    ],
+    "spiegazioni": [
+     "A mouse sits under the palm of your hand and slides around.",
+     "A mouse connects to the computer with or without a cable.",
+     "A mouse has a right button, a left button and a scroll wheel.",
+     "Moving the mouse on the desk moves the pointer on the screen.",
+     "It is called a mouse because of its shape and tail-like cable."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "ratón",
+     "ratones",
+     "mouse"
+    ],
+    "indizi": [
+     "Se usa con la mano.",
+     "Se conecta al ordenador.",
+     "Tiene botones y a menudo una ruedita.",
+     "Mueve la flecha en la pantalla.",
+     "Tiene el nombre de un pequeño roedor."
+    ],
+    "spiegazioni": [
+     "El ratón se tiene bajo la palma de la mano y se desliza.",
+     "El ratón se conecta al ordenador con cable o sin él.",
+     "El ratón tiene un botón derecho, uno izquierdo y una rueda.",
+     "Moviendo el ratón sobre la mesa se mueve el puntero en la pantalla.",
+     "Se llama ratón por su forma y por el cable que parece una cola."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "mouse",
+     "mouses"
+    ],
+    "indizi": [
+     "Usa-se com a mão.",
+     "Liga-se ao computador.",
+     "Tem botões e muitas vezes uma rodinha.",
+     "Move a setinha na tela.",
+     "Tem o nome de um pequeno roedor em inglês."
+    ],
+    "spiegazioni": [
+     "O mouse fica sob a palma da mão e desliza.",
+     "O mouse se liga ao computador com ou sem fio.",
+     "O mouse tem um botão direito, um esquerdo e uma rodinha.",
+     "Movendo o mouse na mesa se move o ponteiro na tela.",
+     "Em inglês mouse quer dizer camundongo, pela forma e o fio que parece um rabo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "souris"
+    ],
+    "indizi": [
+     "Cela s'utilise avec la main.",
+     "Cela se branche à l'ordinateur.",
+     "Cela a des boutons et souvent une molette.",
+     "Cela déplace la flèche sur l'écran.",
+     "Cela porte le nom d'un petit rongeur."
+    ],
+    "spiegazioni": [
+     "La souris se tient sous la paume de la main et glisse.",
+     "La souris se branche à l'ordinateur avec ou sans fil.",
+     "La souris a un bouton droit, un gauche et une molette.",
+     "En bougeant la souris sur le bureau, on déplace le pointeur à l'écran.",
+     "On l'appelle souris pour sa forme et son fil qui ressemble à une queue."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Maus",
+     "Computermaus",
+     "Mäuse"
+    ],
+    "indizi": [
+     "Man benutzt es mit der Hand.",
+     "Man schließt es an den Computer an.",
+     "Es hat Tasten und oft ein Rad.",
+     "Es bewegt den Pfeil auf dem Bildschirm.",
+     "Es trägt den Namen eines kleinen Nagetiers."
+    ],
+    "spiegazioni": [
+     "Die Maus liegt unter der Handfläche und wird hin und her geschoben.",
+     "Die Maus wird mit oder ohne Kabel an den Computer angeschlossen.",
+     "Die Maus hat eine rechte und eine linke Taste und ein Scrollrad.",
+     "Bewegt man die Maus auf dem Tisch, bewegt sich der Zeiger am Bildschirm.",
+     "Sie heißt Maus wegen ihrer Form und des Kabels, das wie ein Schwanz aussieht."
+    ]
+   }
+  }
+ }
+]

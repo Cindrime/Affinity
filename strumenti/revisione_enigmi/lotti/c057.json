@@ -1,0 +1,658 @@
+[
+ {
+  "id": "enc-N063",
+  "parola": "finestra",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Aperta», «lasciata chiusa» e «dotata» tradivano il genere femminile, gli indizi erano lunghi e il quinto era una definizione: indizi riscritti in modo neutro.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola di base comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "finestra",
+     "finestre"
+    ],
+    "indizi": [
+     "Si trova in ogni casa.",
+     "Fa entrare la luce.",
+     "Si apre e si chiude.",
+     "Ha vetri e un telaio.",
+     "Da qui si guarda fuori senza uscire di casa."
+    ],
+    "spiegazioni": [
+     "Ogni casa ha finestre in quasi tutte le stanze.",
+     "La finestra lascia entrare la luce del sole e l'aria.",
+     "Si apre la finestra per cambiare aria e si chiude quando fa freddo.",
+     "La finestra ha vetri trasparenti montati su un telaio.",
+     "Dalla finestra si vede la strada, il giardino o il panorama."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "window",
+     "windows"
+    ],
+    "indizi": [
+     "It is found in every house.",
+     "It lets light in.",
+     "It opens and closes.",
+     "It has panes and a frame.",
+     "From here you look outside without leaving the house."
+    ],
+    "spiegazioni": [
+     "Every house has windows in almost every room.",
+     "A window lets in sunlight and air.",
+     "You open the window to air the room and close it when cold.",
+     "A window has clear glass panes fitted in a frame.",
+     "From the window you see the street, the garden or the view."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "ventana",
+     "ventanas"
+    ],
+    "indizi": [
+     "Está en todas las casas.",
+     "Deja entrar la luz.",
+     "Se abre y se cierra.",
+     "Tiene cristales y un marco.",
+     "Desde aquí se mira afuera sin salir de casa."
+    ],
+    "spiegazioni": [
+     "Toda casa tiene ventanas en casi todas las habitaciones.",
+     "La ventana deja entrar la luz del sol y el aire.",
+     "Se abre la ventana para airear y se cierra cuando hace frío.",
+     "La ventana tiene cristales transparentes montados en un marco.",
+     "Desde la ventana se ve la calle, el jardín o el paisaje."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "janela",
+     "janelas"
+    ],
+    "indizi": [
+     "Está em toda casa.",
+     "Deixa entrar a luz.",
+     "Abre e fecha.",
+     "Tem vidros e um caixilho.",
+     "Daqui se olha para fora sem sair de casa."
+    ],
+    "spiegazioni": [
+     "Toda casa tem janelas em quase todos os cômodos.",
+     "A janela deixa entrar a luz do sol e o ar.",
+     "Abre-se a janela para arejar e fecha-se quando faz frio.",
+     "A janela tem vidros transparentes montados num caixilho.",
+     "Da janela se vê a rua, o quintal ou a paisagem."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "fenêtre",
+     "fenêtres"
+    ],
+    "indizi": [
+     "Cela se trouve dans chaque maison.",
+     "Cela laisse entrer la lumière.",
+     "Cela s'ouvre et se ferme.",
+     "Cela a des vitres et un cadre.",
+     "D'ici on regarde dehors sans sortir de la maison."
+    ],
+    "spiegazioni": [
+     "Chaque maison a des fenêtres dans presque toutes les pièces.",
+     "La fenêtre laisse entrer la lumière du soleil et l'air.",
+     "On ouvre la fenêtre pour aérer et on la ferme quand il fait froid.",
+     "La fenêtre a des vitres transparentes montées dans un cadre.",
+     "Par la fenêtre on voit la rue, le jardin ou le paysage."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Fenster"
+    ],
+    "indizi": [
+     "Es ist in jedem Haus.",
+     "Es lässt Licht herein.",
+     "Es lässt sich öffnen und schließen.",
+     "Es hat Scheiben und einen Rahmen.",
+     "Von hier schaut man hinaus, ohne das Haus zu verlassen."
+    ],
+    "spiegazioni": [
+     "Jedes Haus hat Fenster in fast allen Zimmern.",
+     "Das Fenster lässt Sonnenlicht und Luft herein.",
+     "Man öffnet das Fenster zum Lüften und schließt es bei Kälte.",
+     "Das Fenster hat durchsichtige Scheiben in einem Rahmen.",
+     "Aus dem Fenster sieht man die Straße, den Garten oder die Aussicht."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N064",
+  "parola": "cappello",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Scelto» tradiva il genere maschile, gli indizi erano lunghi e il quinto era una definizione: indizi riordinati dal generale (si indossa) al particolare (sulla testa).",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cappello",
+     "cappelli"
+    ],
+    "indizi": [
+     "Si indossa.",
+     "Si sceglie anche per stile.",
+     "Ripara dal sole o dal freddo.",
+     "Può avere una tesa larga.",
+     "Si porta sulla testa."
+    ],
+    "spiegazioni": [
+     "Il cappello è un accessorio che si mette quando si esce.",
+     "C'è chi porta il cappello per eleganza e chi per comodità.",
+     "D'estate il cappello ripara dal sole, d'inverno tiene caldo.",
+     "La tesa è il bordo del cappello che fa ombra sul viso.",
+     "Il cappello si porta in testa, dalla paglietta al cilindro."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "hat",
+     "hats"
+    ],
+    "indizi": [
+     "It is worn.",
+     "It is also chosen for style.",
+     "It protects from sun or cold.",
+     "It can have a wide brim.",
+     "It is worn on the head."
+    ],
+    "spiegazioni": [
+     "A hat is an accessory you put on when going out.",
+     "Some wear a hat for elegance, others for comfort.",
+     "In summer a hat shields from the sun; in winter it keeps you warm.",
+     "The brim is the edge of a hat that shades the face.",
+     "A hat is worn on the head, from the straw boater to the top hat."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "sombrero",
+     "sombreros"
+    ],
+    "indizi": [
+     "Se lleva puesto.",
+     "Se elige también por estilo.",
+     "Protege del sol o del frío.",
+     "Puede tener un ala ancha.",
+     "Se lleva en la cabeza."
+    ],
+    "spiegazioni": [
+     "El sombrero es un accesorio que se pone al salir.",
+     "Hay quien lleva sombrero por elegancia y quien por comodidad.",
+     "En verano el sombrero protege del sol; en invierno abriga.",
+     "El ala es el borde del sombrero que da sombra a la cara.",
+     "El sombrero se lleva en la cabeza, del canotier a la chistera."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "chapéu",
+     "chapéus"
+    ],
+    "indizi": [
+     "Usa-se.",
+     "Escolhe-se também pelo estilo.",
+     "Protege do sol ou do frio.",
+     "Pode ter uma aba larga.",
+     "Usa-se na cabeça."
+    ],
+    "spiegazioni": [
+     "O chapéu é um acessório que se põe para sair.",
+     "Tem quem use chapéu por elegância e quem por conforto.",
+     "No verão o chapéu protege do sol; no inverno esquenta.",
+     "A aba é a borda do chapéu que faz sombra no rosto.",
+     "O chapéu se usa na cabeça, do chapéu de palha à cartola."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "chapeau",
+     "chapeaux"
+    ],
+    "indizi": [
+     "Cela se porte.",
+     "Cela se choisit aussi pour le style.",
+     "Cela protège du soleil ou du froid.",
+     "Cela peut avoir un large bord.",
+     "Cela se porte sur la tête."
+    ],
+    "spiegazioni": [
+     "Le chapeau est un accessoire qu'on met pour sortir.",
+     "Certains portent un chapeau par élégance, d'autres par confort.",
+     "L'été le chapeau protège du soleil, l'hiver il tient chaud.",
+     "Le bord du chapeau fait de l'ombre au visage.",
+     "Le chapeau se porte sur la tête, du canotier au haut-de-forme."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Hut",
+     "Hüte"
+    ],
+    "indizi": [
+     "Man trägt es.",
+     "Man wählt es auch aus Stilgründen.",
+     "Es schützt vor Sonne oder Kälte.",
+     "Es kann eine breite Krempe haben.",
+     "Man trägt es auf dem Kopf."
+    ],
+    "spiegazioni": [
+     "Der Hut ist ein Accessoire, das man zum Ausgehen aufsetzt.",
+     "Manche tragen einen Hut aus Eleganz, andere aus Bequemlichkeit.",
+     "Im Sommer schützt der Hut vor Sonne, im Winter wärmt er.",
+     "Die Krempe ist der Rand des Hutes, der das Gesicht beschattet.",
+     "Den Hut trägt man auf dem Kopf, vom Strohhut bis zum Zylinder."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N065",
+  "parola": "sciarpa",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Realizzata» e «avvolgerla» tradivano il genere femminile, gli indizi erano lunghi e il quinto era una definizione: indizi riscritti in modo neutro.",
+  "portata": "internazionale",
+  "motivoPortata": "Indumento comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "sciarpa",
+     "sciarpe"
+    ],
+    "indizi": [
+     "Si indossa.",
+     "Si usa soprattutto d'inverno.",
+     "Può essere di lana.",
+     "Si abbina a cappello e guanti.",
+     "Si avvolge intorno al collo."
+    ],
+    "spiegazioni": [
+     "La sciarpa è un accessorio dell'abbigliamento.",
+     "D'inverno la sciarpa protegge dal freddo e dal vento.",
+     "Le sciarpe calde sono di lana, quelle leggere di seta o cotone.",
+     "Sciarpa, cappello e guanti formano il classico completo invernale.",
+     "La sciarpa si gira intorno al collo una o più volte."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "scarf",
+     "scarves"
+    ],
+    "indizi": [
+     "It is worn.",
+     "It is used mostly in winter.",
+     "It can be made of wool.",
+     "It goes with a hat and gloves.",
+     "It is wrapped around the neck."
+    ],
+    "spiegazioni": [
+     "A scarf is a clothing accessory.",
+     "In winter a scarf protects from cold and wind.",
+     "Warm scarves are wool, light ones are silk or cotton.",
+     "Scarf, hat and gloves make the classic winter set.",
+     "A scarf is wound around the neck once or more."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "bufanda",
+     "bufandas"
+    ],
+    "indizi": [
+     "Se lleva puesta.",
+     "Se usa sobre todo en invierno.",
+     "Puede ser de lana.",
+     "Se combina con gorro y guantes.",
+     "Se enrolla alrededor del cuello."
+    ],
+    "spiegazioni": [
+     "La bufanda es un complemento de la ropa.",
+     "En invierno la bufanda protege del frío y del viento.",
+     "Las bufandas abrigadas son de lana; las ligeras, de seda o algodón.",
+     "Bufanda, gorro y guantes forman el conjunto clásico de invierno.",
+     "La bufanda se enrolla alrededor del cuello una o más veces."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cachecol",
+     "cachecóis"
+    ],
+    "indizi": [
+     "Usa-se.",
+     "Usa-se sobretudo no inverno.",
+     "Pode ser de lã.",
+     "Combina com gorro e luvas.",
+     "Enrola-se em volta do pescoço."
+    ],
+    "spiegazioni": [
+     "O cachecol é um acessório de roupa.",
+     "No inverno o cachecol protege do frio e do vento.",
+     "Cachecóis quentes são de lã; os leves, de seda ou algodão.",
+     "Cachecol, gorro e luvas formam o conjunto clássico de inverno.",
+     "O cachecol se enrola no pescoço uma ou mais vezes."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "écharpe",
+     "écharpes"
+    ],
+    "indizi": [
+     "Cela se porte.",
+     "Cela s'utilise surtout en hiver.",
+     "Cela peut être en laine.",
+     "Cela va avec le bonnet et les gants.",
+     "Cela s'enroule autour du cou."
+    ],
+    "spiegazioni": [
+     "L'écharpe est un accessoire vestimentaire.",
+     "En hiver l'écharpe protège du froid et du vent.",
+     "Les écharpes chaudes sont en laine, les légères en soie ou coton.",
+     "Écharpe, bonnet et gants forment l'ensemble classique d'hiver.",
+     "L'écharpe s'enroule autour du cou une ou plusieurs fois."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schal",
+     "Schals"
+    ],
+    "indizi": [
+     "Man trägt es.",
+     "Man trägt es vor allem im Winter.",
+     "Es kann aus Wolle sein.",
+     "Es passt zu Mütze und Handschuhen.",
+     "Man wickelt es um den Hals."
+    ],
+    "spiegazioni": [
+     "Der Schal ist ein Kleidungsaccessoire.",
+     "Im Winter schützt der Schal vor Kälte und Wind.",
+     "Warme Schals sind aus Wolle, leichte aus Seide oder Baumwolle.",
+     "Schal, Mütze und Handschuhe sind das klassische Winterset.",
+     "Den Schal wickelt man ein- oder mehrmals um den Hals."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N066",
+  "parola": "guanto",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Utilizzato» tradiva il genere maschile, gli indizi erano lunghi e il quinto era una definizione: indizi riordinati dal generale (si indossa) al particolare (copre la mano).",
+  "portata": "internazionale",
+  "motivoPortata": "Indumento comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "guanto",
+     "guanti"
+    ],
+    "indizi": [
+     "Si indossa.",
+     "Si usa a paia.",
+     "Protegge dal freddo o dallo sporco.",
+     "Ha uno spazio per ogni dito.",
+     "Copre la mano."
+    ],
+    "spiegazioni": [
+     "Il guanto è un indumento che si mette e si toglie facilmente.",
+     "I guanti si comprano sempre in coppia, destro e sinistro.",
+     "Ci sono guanti di lana per il freddo e guanti di gomma per pulire.",
+     "Il guanto ha cinque dita, la muffola invece ne ha uno solo per il pollice.",
+     "Il guanto veste la mano come una seconda pelle."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "glove",
+     "gloves"
+    ],
+    "indizi": [
+     "It is worn.",
+     "It comes in pairs.",
+     "It protects from cold or dirt.",
+     "It has a space for each finger.",
+     "It covers the hand."
+    ],
+    "spiegazioni": [
+     "A glove is a garment you put on and take off easily.",
+     "Gloves are always bought in pairs, right and left.",
+     "There are wool gloves for cold and rubber gloves for cleaning.",
+     "A glove has five fingers; a mitten has only one for the thumb.",
+     "A glove fits the hand like a second skin."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "guante",
+     "guantes"
+    ],
+    "indizi": [
+     "Se lleva puesto.",
+     "Se usa por pares.",
+     "Protege del frío o de la suciedad.",
+     "Tiene un hueco para cada dedo.",
+     "Cubre la mano."
+    ],
+    "spiegazioni": [
+     "El guante es una prenda que se pone y se quita fácilmente.",
+     "Los guantes se compran siempre a pares, derecho e izquierdo.",
+     "Hay guantes de lana para el frío y de goma para limpiar.",
+     "El guante tiene cinco dedos; la manopla, solo uno para el pulgar.",
+     "El guante viste la mano como una segunda piel."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "luva",
+     "luvas"
+    ],
+    "indizi": [
+     "Usa-se.",
+     "Usa-se em pares.",
+     "Protege do frio ou da sujeira.",
+     "Tem um espaço para cada dedo.",
+     "Cobre a mão."
+    ],
+    "spiegazioni": [
+     "A luva é uma peça que se põe e se tira com facilidade.",
+     "As luvas se compram sempre em par, direita e esquerda.",
+     "Há luvas de lã para o frio e de borracha para limpar.",
+     "A luva tem cinco dedos; a luva de esqui às vezes só um para o polegar.",
+     "A luva veste a mão como uma segunda pele."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "gant",
+     "gants"
+    ],
+    "indizi": [
+     "Cela se porte.",
+     "Cela s'utilise par paires.",
+     "Cela protège du froid ou de la saleté.",
+     "Cela a un espace pour chaque doigt.",
+     "Cela couvre la main."
+    ],
+    "spiegazioni": [
+     "Le gant est un vêtement qu'on met et enlève facilement.",
+     "Les gants s'achètent toujours par paire, droit et gauche.",
+     "Il y a des gants en laine pour le froid et en caoutchouc pour le ménage.",
+     "Le gant a cinq doigts ; la moufle n'en a qu'un pour le pouce.",
+     "Le gant habille la main comme une seconde peau."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Handschuh",
+     "Handschuhe"
+    ],
+    "indizi": [
+     "Man trägt es.",
+     "Man benutzt es paarweise.",
+     "Es schützt vor Kälte oder Schmutz.",
+     "Es hat für jeden Finger einen Platz.",
+     "Es bedeckt die Finger bis zum Gelenk."
+    ],
+    "spiegazioni": [
+     "Der Handschuh ist ein Kleidungsstück, das man leicht an- und auszieht.",
+     "Handschuhe kauft man immer als Paar, rechts und links.",
+     "Es gibt Wollhandschuhe gegen Kälte und Gummihandschuhe zum Putzen.",
+     "Der Handschuh hat fünf Finger, der Fäustling nur einen für den Daumen.",
+     "Der Handschuh umhüllt die Hand wie eine zweite Haut."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N067",
+  "parola": "occhiali",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Utilizzati» e «formati» tradivano il genere, gli indizi erano lunghi e il quinto conteneva «occhi», radice della parola: indizi riscritti senza la radice.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "occhiali",
+     "occhiale"
+    ],
+    "indizi": [
+     "Si indossano.",
+     "Si usano per salute o per stile.",
+     "Hanno lenti e una montatura.",
+     "Si appoggiano sul naso e dietro le orecchie.",
+     "Correggono la vista o riparano dal sole."
+    ],
+    "spiegazioni": [
+     "Gli occhiali si mettono sul viso al mattino e si tolgono la sera.",
+     "Gli occhiali servono a vedere meglio, ma sono anche un accessorio di moda.",
+     "Gli occhiali hanno due lenti fissate in una montatura.",
+     "Le aste degli occhiali poggiano sulle orecchie e il ponte sul naso.",
+     "Gli occhiali da vista correggono la miopia, quelli da sole riparano dalla luce."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "glasses",
+     "spectacles",
+     "eyeglasses",
+     "sunglasses"
+    ],
+    "indizi": [
+     "They are worn.",
+     "They are used for health or for style.",
+     "They have lenses and a frame.",
+     "They rest on the nose and behind the ears.",
+     "They correct sight or shield from the sun."
+    ],
+    "spiegazioni": [
+     "Spectacles are put on in the morning and taken off at night.",
+     "Spectacles help you see better, but are also a fashion accessory.",
+     "Spectacles have two lenses fixed in a frame.",
+     "The arms rest on the ears and the bridge on the nose.",
+     "Prescription lenses correct short sight; sunglasses shield from light."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "gafas",
+     "lentes",
+     "anteojos"
+    ],
+    "indizi": [
+     "Se llevan puestas.",
+     "Se usan por salud o por estilo.",
+     "Tienen cristales y una montura.",
+     "Se apoyan en la nariz y detrás de las orejas.",
+     "Corrigen la vista o protegen del sol."
+    ],
+    "spiegazioni": [
+     "Las gafas se ponen por la mañana y se quitan por la noche.",
+     "Las gafas sirven para ver mejor, pero también son un accesorio de moda.",
+     "Las gafas tienen dos cristales fijados en una montura.",
+     "Las patillas de las gafas se apoyan en las orejas y el puente en la nariz.",
+     "Las gafas graduadas corrigen la miopía; las de sol protegen de la luz."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "óculos"
+    ],
+    "indizi": [
+     "Usam-se no rosto.",
+     "Usam-se por saúde ou por estilo.",
+     "Têm vidros e uma armação.",
+     "Apoiam-se no nariz e atrás das orelhas.",
+     "Corrigem a vista ou protegem do sol."
+    ],
+    "spiegazioni": [
+     "Os óculos se põem de manhã e se tiram à noite.",
+     "Os óculos servem para enxergar melhor, mas também são acessório de moda.",
+     "Os óculos têm duas lentes presas numa armação.",
+     "As hastes dos óculos se apoiam nas orelhas e a ponte no nariz.",
+     "Óculos de grau corrigem a miopia; os escuros protegem da luz."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "lunettes"
+    ],
+    "indizi": [
+     "Cela se porte.",
+     "Cela s'utilise pour la santé ou pour le style.",
+     "Cela a des verres et une monture.",
+     "Cela s'appuie sur le nez et derrière les oreilles.",
+     "Cela corrige la vue ou protège du soleil."
+    ],
+    "spiegazioni": [
+     "Les lunettes se mettent le matin et s'enlèvent le soir.",
+     "Les lunettes aident à mieux voir, mais sont aussi un accessoire de mode.",
+     "Les lunettes ont deux verres fixés dans une monture.",
+     "Les branches reposent sur les oreilles et le pont sur le nez.",
+     "Les lunettes de vue corrigent la myopie, celles de soleil protègent de la lumière."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Brille",
+     "Brillen",
+     "Sonnenbrille"
+    ],
+    "indizi": [
+     "Man trägt es.",
+     "Man nutzt es aus Gesundheits- oder Stilgründen.",
+     "Es hat Gläser und eine Fassung.",
+     "Es sitzt auf der Nase und hinter den Ohren.",
+     "Es korrigiert die Sehkraft oder schützt vor der Sonne."
+    ],
+    "spiegazioni": [
+     "Die Brille setzt man morgens auf und nimmt sie abends ab.",
+     "Die Brille hilft beim Sehen, ist aber auch ein modisches Accessoire.",
+     "Die Brille hat zwei Gläser in einer Fassung.",
+     "Die Bügel liegen auf den Ohren, der Steg auf der Nase.",
+     "Eine Brille korrigiert Kurzsichtigkeit, eine Sonnenbrille schützt vor Licht."
+    ]
+   }
+  }
+ }
+]

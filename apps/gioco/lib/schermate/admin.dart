@@ -548,6 +548,38 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
 
   static String _stato(Map<String, dynamic> e) => (e['stato'] ?? 'nuovo').toString();
 
+  /// Esporta in un file JSON gli enigmi ancora da decidere (da approvare, proposte dei giocatori,
+  /// in revisione da Surrexi) e lo apre nella condivisione di iOS. Solo lettura: non cambia nulla.
+  Future<void> _esportaInAttesa() async {
+    final visti = <String>{}, uscita = <Map<String, dynamic>>[];
+    for (final filtro in ['nuovi', 'revisione']) {
+      final (j, e) = await widget.gioco.account.gestione('enigmi?filtro=$filtro');
+      if (!mounted) return;
+      if (e != null || j == null) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e ?? 'Esportazione non riuscita')));
+        return;
+      }
+      for (final x in j['enigmi'] as List? ?? const []) {
+        final m = Map<String, dynamic>.from(x as Map);
+        if (!visti.add(m['id'].toString())) continue;
+        uscita.add({
+          for (final k in ['id', 'parola', 'indizi', 'forme', 'difficolta', 'stato', 'statoProposta', 'origine', 'categoria', 'autore', 'creato', 'perEspansione'])
+            if (m[k] != null) k: m[k],
+        });
+      }
+    }
+    if (uscita.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Nessun enigma in attesa da esportare.')));
+      return;
+    }
+    final nome = 'allusive-enigmi-in-attesa-${Progressi.giorno(DateTime.now())}.json';
+    final testo = const JsonEncoder.withIndent(' ').convert({'esportati': DateTime.now().toIso8601String(), 'enigmi': uscita});
+    final file = XFile.fromData(Uint8List.fromList(utf8.encode(testo)), mimeType: 'application/json', name: nome);
+    final box = context.findRenderObject() as RenderBox?;
+    await Share.shareXFiles([file], fileNameOverrides: [nome],
+        subject: '${uscita.length} enigmi in attesa', sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size);
+  }
+
   /// Sceglie in quale espansione (in bozza) mettere l'enigma; si può anche crearne una nuova al volo.
   Future<String?> _scegliEspansione(Map<String, dynamic> e) async {
     final (j, err) = await widget.gioco.account.gestione('espansioni');
@@ -794,6 +826,18 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
               showCheckmark: false,
             ),
           ),
+          if (widget.prova == null)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ActionChip(
+                onPressed: _esportaInAttesa,
+                avatar: const Icon(Icons.ios_share_rounded, size: 18, color: kOroChiaro),
+                label: const Text('Esporta'),
+                labelStyle: const TextStyle(color: kTesto, fontWeight: FontWeight.w600),
+                backgroundColor: const Color(0xFF1B1738),
+                side: const BorderSide(color: Color(0xFF8A7049)),
+              ),
+            ),
           for (final f in _filtri)
             Padding(
               padding: const EdgeInsets.only(right: 8),

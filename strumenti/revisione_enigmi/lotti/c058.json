@@ -1,0 +1,677 @@
+[
+ {
+  "id": "enc-N068",
+  "parola": "bottone",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Decorativo», «fissato» e «piccolo» tradivano il genere maschile, il quinto era una definizione: indizi riscritti in modo neutro, quinto sulla forma tonda con i forellini.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "bottone",
+     "bottoni"
+    ],
+    "indizi": [
+     "Si trova sui vestiti.",
+     "Serve anche come decorazione.",
+     "Si cuce con ago e filo.",
+     "Passa in un'asola per chiudere.",
+     "Ha una forma tonda con qualche forellino al centro."
+    ],
+    "spiegazioni": [
+     "I bottoni si trovano su camicie, giacche, cappotti e pantaloni.",
+     "Alcuni bottoni sono gioielli veri e propri, d'oro o di madreperla.",
+     "Quando un bottone si stacca, si riattacca con ago e filo.",
+     "Il bottone entra nell'asola e tiene chiusi i due lembi del vestito.",
+     "Il bottone classico è tondo, con due o quattro buchi per il filo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "button",
+     "buttons"
+    ],
+    "indizi": [
+     "It is found on clothes.",
+     "It can also serve as decoration.",
+     "It is sewn on with needle and thread.",
+     "It goes through a slit to fasten.",
+     "It is round with a few small holes in the middle."
+    ],
+    "spiegazioni": [
+     "Buttons are found on shirts, jackets, coats and trousers.",
+     "Some buttons are real jewels, made of gold or mother of pearl.",
+     "When a button comes off, you sew it back with needle and thread.",
+     "The button goes through the slit and holds both sides of the garment.",
+     "A classic button is round, with two or four holes for the thread."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "botón",
+     "botones"
+    ],
+    "indizi": [
+     "Está en la ropa.",
+     "También sirve de adorno.",
+     "Se cose con aguja e hilo.",
+     "Pasa por un ojal para cerrar.",
+     "Tiene forma redonda con algunos agujeritos en el centro."
+    ],
+    "spiegazioni": [
+     "Los botones están en camisas, chaquetas, abrigos y pantalones.",
+     "Algunos botones son auténticas joyas, de oro o nácar.",
+     "Cuando un botón se cae, se vuelve a coser con aguja e hilo.",
+     "El botón entra en el ojal y mantiene unidas las dos partes de la prenda.",
+     "El botón clásico es redondo, con dos o cuatro agujeros para el hilo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "botão",
+     "botões"
+    ],
+    "indizi": [
+     "Fica nas roupas.",
+     "Também serve de enfeite.",
+     "Costura-se com agulha e linha.",
+     "Passa por uma casa para fechar.",
+     "Tem forma redonda com alguns furinhos no meio."
+    ],
+    "spiegazioni": [
+     "Os botões ficam em camisas, paletós, casacos e calças.",
+     "Alguns botões são verdadeiras joias, de ouro ou madrepérola.",
+     "Quando um botão cai, se costura de novo com agulha e linha.",
+     "O botão entra na casa e mantém as duas partes da roupa fechadas.",
+     "O botão clássico é redondo, com dois ou quatro furos para a linha."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "bouton",
+     "boutons"
+    ],
+    "indizi": [
+     "Cela se trouve sur les vêtements.",
+     "Cela sert aussi de décoration.",
+     "Cela se coud avec une aiguille et du fil.",
+     "Cela passe dans une fente pour fermer.",
+     "Cela a une forme ronde avec quelques petits trous au centre."
+    ],
+    "spiegazioni": [
+     "Les boutons se trouvent sur les chemises, vestes, manteaux et pantalons.",
+     "Certains boutons sont de vrais bijoux, en or ou en nacre.",
+     "Quand un bouton tombe, on le recoud avec une aiguille et du fil.",
+     "Le bouton passe dans la boutonnière et tient les deux pans fermés.",
+     "Le bouton classique est rond, avec deux ou quatre trous pour le fil."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Knopf",
+     "Knöpfe"
+    ],
+    "indizi": [
+     "Man findet es an Kleidung.",
+     "Es dient auch als Verzierung.",
+     "Man näht es mit Nadel und Faden an.",
+     "Es geht durch einen Schlitz zum Schließen.",
+     "Es ist rund und hat ein paar kleine Löcher in der Mitte."
+    ],
+    "spiegazioni": [
+     "Knöpfe gibt es an Hemden, Jacken, Mänteln und Hosen.",
+     "Manche Knöpfe sind echte Schmuckstücke aus Gold oder Perlmutt.",
+     "Fällt ein Knopf ab, näht man ihn mit Nadel und Faden wieder an.",
+     "Der Knopf geht durch das Knopfloch und hält beide Seiten zusammen.",
+     "Der klassische Knopf ist rund, mit zwei oder vier Löchern für den Faden."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N069",
+  "parola": "cerniera",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano lunghi e il quinto conteneva il numero «due» ed era una definizione: indizi riordinati, quinto sulla cerniera che si inceppa. In italiano accettate anche «zip» e «lampo».",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cerniera",
+     "cerniere",
+     "zip",
+     "lampo",
+     "cerniera lampo"
+    ],
+    "indizi": [
+     "Si trova sui vestiti.",
+     "Si trova anche su borse e tende.",
+     "Ha file di dentini.",
+     "Si apre e si chiude facendo scorrere un cursore.",
+     "A volte si inceppa e non sale più."
+    ],
+    "spiegazioni": [
+     "La cerniera si trova su giacche, pantaloni, felpe e stivali.",
+     "Anche borse, astucci, zaini e tende da campeggio hanno la cerniera.",
+     "La cerniera ha due file di dentini che si incastrano tra loro.",
+     "Tirando il cursore la cerniera si chiude, tirandolo indietro si apre.",
+     "Se un dentino si piega, la cerniera si blocca e non sale più."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "zip",
+     "zipper",
+     "zips",
+     "zippers"
+    ],
+    "indizi": [
+     "It is found on clothes.",
+     "It is also found on bags and tents.",
+     "It has rows of little teeth.",
+     "It opens and closes by sliding a pull.",
+     "Sometimes it jams and will not go up."
+    ],
+    "spiegazioni": [
+     "Zips are found on jackets, trousers, hoodies and boots.",
+     "Bags, pencil cases, backpacks and tents also have zips.",
+     "A zip has two rows of little teeth that lock together.",
+     "Pulling the slider closes the zip; pulling it back opens it.",
+     "If a tooth bends, the zip gets stuck and will not go up."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cremallera",
+     "cremalleras",
+     "zíper"
+    ],
+    "indizi": [
+     "Está en la ropa.",
+     "También está en bolsos y tiendas de campaña.",
+     "Tiene filas de dientecitos.",
+     "Se abre y se cierra deslizando un tirador.",
+     "A veces se atasca y no sube."
+    ],
+    "spiegazioni": [
+     "La cremallera está en chaquetas, pantalones, sudaderas y botas.",
+     "Bolsos, estuches, mochilas y tiendas también tienen cremallera.",
+     "La cremallera tiene dos filas de dientes que encajan.",
+     "Tirando del cursor la cremallera se cierra; al revés, se abre.",
+     "Si un diente se dobla, la cremallera se atasca y no sube."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "zíper",
+     "zíperes",
+     "fecho ecler"
+    ],
+    "indizi": [
+     "Fica nas roupas.",
+     "Também fica em bolsas e barracas.",
+     "Tem fileiras de dentinhos.",
+     "Abre e fecha deslizando um cursor.",
+     "Às vezes emperra e não sobe mais."
+    ],
+    "spiegazioni": [
+     "O zíper fica em jaquetas, calças, moletons e botas.",
+     "Bolsas, estojos, mochilas e barracas também têm zíper.",
+     "O zíper tem duas fileiras de dentes que se encaixam.",
+     "Puxando o cursor o zíper fecha; puxando de volta, abre.",
+     "Se um dente entorta, o zíper emperra e não sobe mais."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "fermeture éclair",
+     "zip"
+    ],
+    "indizi": [
+     "Cela se trouve sur les vêtements.",
+     "Cela se trouve aussi sur les sacs et les tentes.",
+     "Cela a des rangées de petites dents.",
+     "Cela s'ouvre et se referme en faisant glisser un curseur.",
+     "Parfois cela se coince et ne remonte plus."
+    ],
+    "spiegazioni": [
+     "La fermeture éclair se trouve sur les vestes, pantalons, sweats et bottes.",
+     "Sacs, trousses, sacs à dos et tentes ont aussi une fermeture éclair.",
+     "La fermeture éclair a deux rangées de dents qui s'emboîtent.",
+     "En tirant le curseur, on ferme la fermeture éclair ; en sens inverse, on l'ouvre.",
+     "Si une dent se tord, la fermeture éclair se bloque."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Reißverschluss",
+     "Reißverschlüsse"
+    ],
+    "indizi": [
+     "Man findet es an Kleidung.",
+     "Man findet es auch an Taschen und Zelten.",
+     "Es hat Reihen kleiner Zähnchen.",
+     "Man öffnet und schließt es mit einem Schieber.",
+     "Manchmal klemmt es und geht nicht mehr hoch."
+    ],
+    "spiegazioni": [
+     "Reißverschlüsse gibt es an Jacken, Hosen, Kapuzenpullis und Stiefeln.",
+     "Auch Taschen, Federmäppchen, Rucksäcke und Zelte haben Reißverschlüsse.",
+     "Der Reißverschluss hat zwei Zahnreihen, die ineinandergreifen.",
+     "Zieht man den Schieber hoch, schließt er sich; zurück öffnet er sich.",
+     "Verbiegt sich ein Zahn, klemmt der Reißverschluss."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N070",
+  "parola": "borsa",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Scelta» e «la utilizza» tradivano il genere femminile, gli indizi erano lunghi e il quinto era una definizione: indizi riscritti in modo neutro.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "borsa",
+     "borse",
+     "borsetta"
+    ],
+    "indizi": [
+     "Si porta quando si esce.",
+     "Ce ne sono di tutte le forme e misure.",
+     "Ha manici o una tracolla.",
+     "Dentro si tengono chiavi, portafoglio e telefono.",
+     "Molti stilisti ne creano modelli famosi."
+    ],
+    "spiegazioni": [
+     "La borsa accompagna chi esce di casa per lavoro, spesa o svago.",
+     "Esistono borse piccolissime e borse grandi da viaggio.",
+     "La borsa si tiene a mano per i manici o in spalla con la tracolla.",
+     "Nella borsa si mettono le cose che servono durante la giornata.",
+     "Le borse firmate dei grandi stilisti sono simboli della moda."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "bag",
+     "bags",
+     "handbag",
+     "purse"
+    ],
+    "indizi": [
+     "You take it when going out.",
+     "There are all shapes and sizes.",
+     "It has handles or a shoulder strap.",
+     "Keys, wallet and phone are kept inside.",
+     "Many designers create famous models."
+    ],
+    "spiegazioni": [
+     "A bag goes with whoever leaves home for work, shopping or fun.",
+     "There are tiny bags and big travel bags.",
+     "A bag is carried by the handles or over the shoulder with a strap.",
+     "In a bag you put the things you need during the day.",
+     "Designer bags are symbols of fashion."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "bolso",
+     "bolsos",
+     "bolsa",
+     "cartera"
+    ],
+    "indizi": [
+     "Se lleva al salir.",
+     "Los hay de todas las formas y tamaños.",
+     "Tiene asas o una correa.",
+     "Dentro se llevan llaves, billetera y móvil.",
+     "Muchos diseñadores crean modelos famosos."
+    ],
+    "spiegazioni": [
+     "El bolso acompaña a quien sale de casa para trabajar, comprar o pasear.",
+     "Hay bolsos diminutos y bolsas grandes de viaje.",
+     "El bolso se lleva de las asas o al hombro con la correa.",
+     "En el bolso se meten las cosas que hacen falta durante el día.",
+     "Los bolsos de grandes diseñadores son símbolos de la moda."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "bolsa",
+     "bolsas"
+    ],
+    "indizi": [
+     "Leva-se ao sair.",
+     "Há de todas as formas e tamanhos.",
+     "Tem alças.",
+     "Dentro se guardam chaves, carteira e celular.",
+     "Muitos estilistas criam modelos famosos."
+    ],
+    "spiegazioni": [
+     "A bolsa acompanha quem sai de casa para trabalhar, fazer compras ou passear.",
+     "Há bolsas minúsculas e bolsas grandes de viagem.",
+     "A bolsa se leva pelas alças ou no ombro.",
+     "Na bolsa se põem as coisas necessárias durante o dia.",
+     "As bolsas de grandes estilistas são símbolos da moda."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "sac",
+     "sacs",
+     "sac à main"
+    ],
+    "indizi": [
+     "On le prend pour sortir.",
+     "Il y en a de toutes formes et de toutes tailles.",
+     "Cela a des anses ou une bandoulière.",
+     "On y garde clés, portefeuille et téléphone.",
+     "Beaucoup de créateurs en font des modèles célèbres."
+    ],
+    "spiegazioni": [
+     "Le sac accompagne ceux qui sortent pour travailler, faire des courses ou se promener.",
+     "Il existe de tout petits sacs et de grands sacs de voyage.",
+     "Le sac se porte par les anses ou à l'épaule avec la bandoulière.",
+     "Dans le sac on met ce qui sert pendant la journée.",
+     "Les sacs des grands créateurs sont des symboles de la mode."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Tasche",
+     "Taschen",
+     "Handtasche"
+    ],
+    "indizi": [
+     "Man nimmt es beim Ausgehen mit.",
+     "Es gibt es in allen Formen und Größen.",
+     "Es hat Henkel oder einen Schulterriemen.",
+     "Darin bewahrt man Schlüssel, Geldbörse und Telefon auf.",
+     "Viele Designer entwerfen berühmte Modelle davon."
+    ],
+    "spiegazioni": [
+     "Die Tasche begleitet jeden, der zur Arbeit, zum Einkaufen oder zum Bummeln geht.",
+     "Es gibt winzige Taschen und große Reisetaschen.",
+     "Die Tasche trägt man an den Henkeln oder über der Schulter.",
+     "In die Tasche kommt alles, was man tagsüber braucht.",
+     "Designertaschen sind Symbole der Mode."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N071",
+  "parola": "telecomando",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano lunghi e tecnici («infrarossi») e il quinto era una definizione: indizi riordinati dal generale (si tiene in mano) al particolare (cambiare canale dal divano).",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "telecomando",
+     "telecomandi"
+    ],
+    "indizi": [
+     "Si tiene in mano.",
+     "Funziona a pile.",
+     "Ha tanti pulsanti.",
+     "Permette di usare un apparecchio senza toccarlo.",
+     "Serve a cambiare canale alla TV dal divano."
+    ],
+    "spiegazioni": [
+     "Il telecomando è piccolo e sta comodo in una mano.",
+     "Quando il telecomando non risponde, spesso sono scariche le pile.",
+     "Il telecomando ha tasti per accendere, il volume e i canali.",
+     "Il telecomando manda un segnale invisibile all'apparecchio.",
+     "Con il telecomando si cambia canale senza alzarsi dal divano."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "remote",
+     "remote control",
+     "remotes"
+    ],
+    "indizi": [
+     "You hold it in your hand.",
+     "It runs on batteries.",
+     "It has lots of buttons.",
+     "It lets you operate a device without touching it.",
+     "It is used to change TV channels from the sofa."
+    ],
+    "spiegazioni": [
+     "A remote is small and fits comfortably in one hand.",
+     "When the remote does not respond, the batteries are often flat.",
+     "A remote has buttons for power, volume and channels.",
+     "A remote sends an invisible signal to the device.",
+     "With the remote you change channels without getting off the sofa."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "mando",
+     "mando a distancia",
+     "control remoto"
+    ],
+    "indizi": [
+     "Se sostiene en la mano.",
+     "Funciona con pilas.",
+     "Tiene muchos botones.",
+     "Permite usar un aparato sin tocarlo.",
+     "Sirve para cambiar de canal la tele desde el sofá."
+    ],
+    "spiegazioni": [
+     "El mando es pequeño y cabe cómodo en una mano.",
+     "Cuando el mando no responde, a menudo son las pilas.",
+     "El mando tiene botones para encender, volumen y canales.",
+     "El mando envía una señal invisible al aparato.",
+     "Con el mando se cambia de canal sin levantarse del sofá."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "controle remoto",
+     "controle",
+     "controles"
+    ],
+    "indizi": [
+     "Segura-se na mão.",
+     "Funciona com pilhas.",
+     "Tem muitos botões.",
+     "Permite usar um aparelho sem tocar nele.",
+     "Serve para mudar de canal na TV do sofá."
+    ],
+    "spiegazioni": [
+     "O controle remoto é pequeno e cabe na mão.",
+     "Quando o controle não responde, muitas vezes são as pilhas.",
+     "O controle tem botões para ligar, volume e canais.",
+     "O controle manda um sinal invisível para o aparelho.",
+     "Com o controle se muda de canal sem sair do sofá."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "télécommande",
+     "télécommandes"
+    ],
+    "indizi": [
+     "Cela se tient dans la main.",
+     "Cela marche avec des piles.",
+     "Cela a beaucoup de boutons.",
+     "Cela permet d'utiliser un appareil sans le toucher.",
+     "Cela sert à changer de chaîne depuis le canapé."
+    ],
+    "spiegazioni": [
+     "La télécommande est petite et tient bien dans la main.",
+     "Quand la télécommande ne répond plus, ce sont souvent les piles.",
+     "La télécommande a des boutons pour allumer, le volume et les chaînes.",
+     "La télécommande envoie un signal invisible à l'appareil.",
+     "Avec la télécommande, on zappe sans se lever du canapé."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Fernbedienung",
+     "Fernbedienungen"
+    ],
+    "indizi": [
+     "Man hält es in der Hand.",
+     "Es läuft mit Batterien.",
+     "Es hat viele Tasten.",
+     "Damit bedient man ein Gerät, ohne es zu berühren.",
+     "Damit schaltet man vom Sofa aus die TV-Kanäle um."
+    ],
+    "spiegazioni": [
+     "Die Fernbedienung ist klein und liegt gut in der Hand.",
+     "Reagiert die Fernbedienung nicht, sind oft die Batterien leer.",
+     "Die Fernbedienung hat Tasten für Ein, Lautstärke und Sender.",
+     "Die Fernbedienung schickt ein unsichtbares Signal an das Gerät.",
+     "Mit der Fernbedienung zappt man, ohne vom Sofa aufzustehen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N073",
+  "parola": "gomma",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Tenuta» tradiva il genere femminile, «grafite» era troppo tecnico e il quinto era una definizione: indizi riordinati dal generale (a scuola) al particolare (cancellare gli errori).",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "gomma",
+     "gomme"
+    ],
+    "indizi": [
+     "Si usa a scuola.",
+     "Si consuma un po' a ogni uso.",
+     "Lascia piccoli residui sul foglio.",
+     "Funziona sui segni della matita.",
+     "Serve a cancellare gli errori."
+    ],
+    "spiegazioni": [
+     "La gomma è nell'astuccio di ogni studente.",
+     "Più si usa, più la gomma diventa piccola e arrotondata.",
+     "Usando la gomma restano briciole da soffiare via.",
+     "La gomma toglie bene i segni della matita, meno quelli della penna.",
+     "Con la gomma si cancella e si può riscrivere da capo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "eraser",
+     "erasers",
+     "rubber"
+    ],
+    "indizi": [
+     "It is used at school.",
+     "It wears down a little with each use.",
+     "It leaves small crumbs on the paper.",
+     "It works on pencil marks.",
+     "It is used to remove mistakes."
+    ],
+    "spiegazioni": [
+     "An eraser is in every student's pencil case.",
+     "The more you use an eraser, the smaller and rounder it gets.",
+     "Using an eraser leaves crumbs to blow away.",
+     "An eraser removes pencil marks well, pen marks less so.",
+     "With an eraser you remove and can write again from scratch."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "goma",
+     "gomas",
+     "borrador",
+     "goma de borrar"
+    ],
+    "indizi": [
+     "Se usa en la escuela.",
+     "Se gasta un poco con cada uso.",
+     "Deja pequeños restos en la hoja.",
+     "Funciona sobre los trazos del lápiz.",
+     "Sirve para quitar los errores."
+    ],
+    "spiegazioni": [
+     "La goma está en el estuche de todo estudiante.",
+     "Cuanto más se usa, más pequeña y redonda se vuelve la goma.",
+     "Al usar la goma quedan migas que hay que soplar.",
+     "La goma quita bien el lápiz, peor el bolígrafo.",
+     "Con la goma se borra y se puede volver a escribir."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "borracha",
+     "borrachas"
+    ],
+    "indizi": [
+     "Usa-se na escola.",
+     "Gasta-se um pouco a cada uso.",
+     "Deixa pequenos resíduos na folha.",
+     "Funciona nos traços do lápis.",
+     "Serve para apagar os erros."
+    ],
+    "spiegazioni": [
+     "A borracha está no estojo de todo estudante.",
+     "Quanto mais se usa, mais a borracha fica pequena e redonda.",
+     "Ao usar a borracha ficam farelos para soprar.",
+     "A borracha tira bem o lápis, pior a caneta.",
+     "Com a borracha se apaga e se pode escrever de novo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "gomme",
+     "gommes"
+    ],
+    "indizi": [
+     "Cela s'utilise à l'école.",
+     "Cela s'use un peu à chaque utilisation.",
+     "Cela laisse de petits résidus sur la feuille.",
+     "Cela agit sur les traits de crayon.",
+     "Cela sert à effacer les erreurs."
+    ],
+    "spiegazioni": [
+     "La gomme est dans la trousse de chaque élève.",
+     "Plus on s'en sert, plus la gomme devient petite et ronde.",
+     "En gommant, il reste des miettes à souffler.",
+     "La gomme efface bien le crayon, moins le stylo.",
+     "Avec la gomme on efface et on peut réécrire."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Radiergummi",
+     "Radierer"
+    ],
+    "indizi": [
+     "Man benutzt es in der Schule.",
+     "Es nutzt sich bei jedem Gebrauch etwas ab.",
+     "Es hinterlässt kleine Krümel auf dem Blatt.",
+     "Es wirkt auf Bleistiftstriche.",
+     "Es dient dazu, Fehler zu entfernen."
+    ],
+    "spiegazioni": [
+     "Der Radiergummi ist in jedem Federmäppchen.",
+     "Je öfter man ihn benutzt, desto kleiner und runder wird der Radiergummi.",
+     "Beim Radieren bleiben Krümel, die man wegpustet.",
+     "Der Radiergummi entfernt Bleistift gut, Kuli weniger.",
+     "Mit dem Radiergummi entfernt man Fehler und schreibt neu."
+    ]
+   }
+  }
+ }
+]

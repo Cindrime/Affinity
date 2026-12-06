@@ -1,0 +1,677 @@
+[
+ {
+  "id": "gen-e0624690bcb354150812",
+  "parola": "estuario",
+  "esito": "corretto",
+  "difficolta": "hard",
+  "motivo": "«Ambiente di transizione» e «oscillazioni del livello marino» erano troppo tecnici e il quinto era una definizione: indizi riscritti dal generale (acqua) al particolare, quinto sul Tamigi.",
+  "portata": "it",
+  "motivoPortata": "Parola tecnica: in tedesco non è d'uso comune (si dice semplicemente Mündung) e anche altrove è poco usata. Meglio non usarla in 1v1, tornei e Daily.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "estuario",
+     "estuari"
+    ],
+    "indizi": [
+     "Ha a che fare con l'acqua.",
+     "Si trova dove la terra incontra il mare.",
+     "Ci arriva un fiume.",
+     "Qui acqua dolce e salata si mescolano con le maree.",
+     "Ha la forma di un imbuto aperto sul mare, come quello del Tamigi."
+    ],
+    "spiegazioni": [
+     "L'estuario è un ambiente fatto di acqua dolce e acqua di mare.",
+     "L'estuario si trova sulla costa, dove un fiume finisce in mare.",
+     "Un estuario è la foce di un fiume larga e aperta.",
+     "Nell'estuario la marea entra e esce e l'acqua diventa salmastra.",
+     "Il Tamigi, a Londra, finisce in mare con un grande estuario a imbuto."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "estuary",
+     "estuaries"
+    ],
+    "indizi": [
+     "It has to do with water.",
+     "It is found where land meets the sea.",
+     "A river reaches it.",
+     "Here fresh and salt water mix with the tides.",
+     "It is shaped like a funnel open to the sea, like the Thames one."
+    ],
+    "spiegazioni": [
+     "An estuary is an environment made of fresh water and sea water.",
+     "An estuary lies on the coast, where a river ends in the sea.",
+     "An estuary is a wide, open river mouth.",
+     "In an estuary the tide flows in and out and the water becomes brackish.",
+     "The Thames, in London, reaches the sea through a large funnel-shaped estuary."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "estuario",
+     "estuarios"
+    ],
+    "indizi": [
+     "Tiene que ver con el agua.",
+     "Está donde la tierra se encuentra con el mar.",
+     "Llega un río.",
+     "Aquí el agua dulce y la salada se mezclan con las mareas.",
+     "Tiene forma de embudo abierto al mar, como el del Támesis."
+    ],
+    "spiegazioni": [
+     "El estuario es un ambiente de agua dulce y agua de mar.",
+     "El estuario está en la costa, donde un río termina en el mar.",
+     "Un estuario es una desembocadura de río ancha y abierta.",
+     "En el estuario la marea entra y sale y el agua se vuelve salobre.",
+     "El Támesis, en Londres, llega al mar por un gran estuario en forma de embudo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "estuário",
+     "estuários"
+    ],
+    "indizi": [
+     "Tem a ver com água.",
+     "Fica onde a terra encontra o mar.",
+     "Um rio chega até lá.",
+     "Aqui a água doce e a salgada se misturam com as marés.",
+     "Tem forma de funil aberto para o mar, como o do Tâmisa."
+    ],
+    "spiegazioni": [
+     "O estuário é um ambiente de água doce e água do mar.",
+     "O estuário fica no litoral, onde um rio termina no mar.",
+     "Um estuário é uma foz de rio larga e aberta.",
+     "No estuário a maré entra e sai e a água fica salobra.",
+     "O Tâmisa, em Londres, chega ao mar por um grande estuário em forma de funil."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "estuaire",
+     "estuaires"
+    ],
+    "indizi": [
+     "Cela a un rapport avec l'eau.",
+     "Cela se trouve là où la terre rencontre la mer.",
+     "Un fleuve y arrive.",
+     "Ici l'eau douce et l'eau salée se mélangent avec les marées.",
+     "Cela a la forme d'un entonnoir ouvert sur la mer, comme celui de la Tamise."
+    ],
+    "spiegazioni": [
+     "L'estuaire est un milieu fait d'eau douce et d'eau de mer.",
+     "L'estuaire se trouve sur la côte, là où un fleuve finit dans la mer.",
+     "Un estuaire est une embouchure de fleuve large et ouverte.",
+     "Dans l'estuaire, la marée monte et descend et l'eau devient saumâtre.",
+     "La Tamise, à Londres, rejoint la mer par un grand estuaire en entonnoir."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Ästuar",
+     "Ästuare",
+     "Trichtermündung",
+     "Flussmündung",
+     "Mündung"
+    ],
+    "indizi": [
+     "Es hat mit Wasser zu tun.",
+     "Es liegt dort, wo das Land auf das Meer trifft.",
+     "Ein Fluss erreicht es.",
+     "Hier mischen sich Süß- und Salzwasser mit den Gezeiten.",
+     "Es ist wie ein zum Meer offener Trichter geformt, wie bei der Themse."
+    ],
+    "spiegazioni": [
+     "Das Ästuar ist ein Lebensraum aus Süßwasser und Meerwasser.",
+     "Das Ästuar liegt an der Küste, wo ein Fluss ins Meer fließt.",
+     "Ein Ästuar ist eine breite, offene Flussmündung.",
+     "Im Ästuar kommen und gehen die Gezeiten, das Wasser wird brackig.",
+     "Die Themse bei London mündet mit einem großen trichterförmigen Ästuar ins Meer."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-e07254ea4b16c7e96d1e",
+  "parola": "burro",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«È solido quando freddo» tradiva il genere maschile e il quinto era una definizione: indizi riscritti dal generale (in cucina) al particolare (panna sbattuta).",
+  "portata": "internazionale",
+  "motivoPortata": "Alimento comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "burro",
+     "burri"
+    ],
+    "indizi": [
+     "Si trova in quasi ogni cucina.",
+     "Si tiene in frigorifero.",
+     "Si scioglie con il calore.",
+     "Si spalma sul pane a colazione.",
+     "Si ottiene sbattendo a lungo la panna del latte."
+    ],
+    "spiegazioni": [
+     "Il burro è un ingrediente presente in quasi tutte le cucine.",
+     "Il burro si conserva in frigo, altrimenti diventa molle e rancido.",
+     "In padella il burro si scioglie subito e diventa liquido e dorato.",
+     "Pane, burro e marmellata sono una colazione classica.",
+     "Sbattendo la panna a lungo il grasso si separa e diventa burro."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "butter"
+    ],
+    "indizi": [
+     "It is found in almost every kitchen.",
+     "It is kept in the fridge.",
+     "It melts with heat.",
+     "It is spread on bread at breakfast.",
+     "It is made by churning cream for a long time."
+    ],
+    "spiegazioni": [
+     "Butter is an ingredient found in almost every kitchen.",
+     "Butter is kept in the fridge, otherwise it goes soft and rancid.",
+     "In a pan, butter melts at once and turns liquid and golden.",
+     "Bread, butter and jam make a classic breakfast.",
+     "Churning cream for a long time separates the fat into butter."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "mantequilla",
+     "manteca"
+    ],
+    "indizi": [
+     "Está en casi todas las cocinas.",
+     "Se guarda en la nevera.",
+     "Se derrite con el calor.",
+     "Se unta en el pan en el desayuno.",
+     "Se obtiene batiendo mucho tiempo la nata de la leche."
+    ],
+    "spiegazioni": [
+     "La mantequilla es un ingrediente presente en casi todas las cocinas.",
+     "La mantequilla se guarda en la nevera; si no, se ablanda y se pone rancia.",
+     "En la sartén la mantequilla se derrite enseguida y se vuelve dorada.",
+     "Pan, mantequilla y mermelada son un desayuno clásico.",
+     "Batiendo la nata mucho tiempo, la grasa se separa y se vuelve mantequilla."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "manteiga",
+     "manteigas"
+    ],
+    "indizi": [
+     "Está em quase toda cozinha.",
+     "Guarda-se na geladeira.",
+     "Derrete com o calor.",
+     "Passa-se no pão no café da manhã.",
+     "Obtém-se batendo por muito tempo o creme do leite."
+    ],
+    "spiegazioni": [
+     "A manteiga é um ingrediente presente em quase todas as cozinhas.",
+     "A manteiga fica na geladeira; senão amolece e fica rançosa.",
+     "Na frigideira a manteiga derrete na hora e fica dourada.",
+     "Pão com manteiga é o café da manhã clássico na padaria.",
+     "Batendo o creme de leite por muito tempo, a gordura vira manteiga."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "beurre",
+     "beurres"
+    ],
+    "indizi": [
+     "Cela se trouve dans presque toutes les cuisines.",
+     "Cela se garde au réfrigérateur.",
+     "Cela fond à la chaleur.",
+     "On en étale sur le pain au petit déjeuner.",
+     "Cela s'obtient en battant longtemps la crème du lait."
+    ],
+    "spiegazioni": [
+     "Le beurre est un ingrédient présent dans presque toutes les cuisines.",
+     "Le beurre se garde au frigo, sinon il ramollit et rancit.",
+     "Dans la poêle, le beurre fond tout de suite et devient doré.",
+     "Pain, beurre et confiture font un petit déjeuner classique.",
+     "En battant longtemps la crème, la matière grasse devient du beurre."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Butter"
+    ],
+    "indizi": [
+     "Es ist in fast jeder Küche zu finden.",
+     "Man bewahrt es im Kühlschrank auf.",
+     "Es schmilzt bei Wärme.",
+     "Man streicht es zum Frühstück aufs Brot.",
+     "Man gewinnt es, indem man Sahne lange schlägt."
+    ],
+    "spiegazioni": [
+     "Butter ist eine Zutat, die es in fast jeder Küche gibt.",
+     "Butter gehört in den Kühlschrank, sonst wird sie weich und ranzig.",
+     "In der Pfanne schmilzt Butter sofort und wird goldgelb.",
+     "Brot mit Butter und Marmelade ist ein klassisches Frühstück.",
+     "Schlägt man Sahne lange, trennt sich das Fett und wird zu Butter."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-e0ba57fc3370dae66d50",
+  "parola": "fulmine",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il quarto e il quinto dicevano la stessa cosa (scarica elettrica) e il quinto era una definizione: quinto riscritto sulla punta metallica dei tetti.",
+  "portata": "internazionale",
+  "motivoPortata": "Fenomeno naturale con un nome comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "fulmine",
+     "fulmini",
+     "saetta",
+     "saette",
+     "lampo",
+     "lampi"
+    ],
+    "indizi": [
+     "Si vede in cielo.",
+     "Arriva spesso con la pioggia.",
+     "Produce una luce molto forte e improvvisa.",
+     "Subito dopo si sente il tuono.",
+     "Una punta metallica sul tetto ne scarica la corrente a terra."
+    ],
+    "spiegazioni": [
+     "Il fulmine si vede attraversare il cielo per un attimo.",
+     "I fulmini arrivano soprattutto durante i temporali.",
+     "Il fulmine illumina il cielo come un enorme flash.",
+     "Il tuono è il rumore del fulmine: arriva dopo perché il suono è più lento della luce.",
+     "Il parafulmine porta a terra la corrente del fulmine e protegge le case."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "lightning",
+     "lightning bolt",
+     "thunderbolt"
+    ],
+    "indizi": [
+     "It is seen in the sky.",
+     "It often comes with rain.",
+     "It makes a very strong, sudden light.",
+     "Right after it you hear the thunder.",
+     "A metal rod on the roof carries its current to the ground."
+    ],
+    "spiegazioni": [
+     "Lightning crosses the sky for an instant.",
+     "Lightning comes mostly during thunderstorms.",
+     "Lightning lights up the sky like a huge flash.",
+     "Thunder is the sound of lightning: it comes later because sound is slower than light.",
+     "A lightning rod carries the current to the ground and protects houses."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "rayo",
+     "rayos",
+     "relámpago",
+     "relámpagos"
+    ],
+    "indizi": [
+     "Se ve en el cielo.",
+     "Suele llegar con la lluvia.",
+     "Produce una luz muy fuerte y repentina.",
+     "Justo después se oye el trueno.",
+     "Una punta metálica en el tejado lleva su corriente a tierra."
+    ],
+    "spiegazioni": [
+     "El rayo cruza el cielo durante un instante.",
+     "Los rayos llegan sobre todo durante las tormentas.",
+     "El rayo ilumina el cielo como un enorme flash.",
+     "El trueno es el ruido del rayo: llega después porque el sonido es más lento que la luz.",
+     "El pararrayos lleva a tierra la corriente del rayo y protege las casas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "raio",
+     "raios",
+     "relâmpago",
+     "relâmpagos"
+    ],
+    "indizi": [
+     "Vê-se no céu.",
+     "Costuma chegar com a chuva.",
+     "Produz uma luz muito forte e repentina.",
+     "Logo depois se ouve o trovão.",
+     "Uma haste de metal no telhado leva sua corrente para a terra."
+    ],
+    "spiegazioni": [
+     "O raio cruza o céu por um instante.",
+     "Os raios chegam sobretudo durante as tempestades.",
+     "O raio ilumina o céu como um enorme flash.",
+     "O trovão é o barulho do raio: chega depois porque o som é mais lento que a luz.",
+     "O para-raios leva a corrente do raio para a terra e protege as casas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "foudre",
+     "éclair",
+     "éclairs"
+    ],
+    "indizi": [
+     "Cela se voit dans le ciel.",
+     "Cela arrive souvent avec la pluie.",
+     "Cela produit une lumière très forte et soudaine.",
+     "Juste après, on entend le tonnerre.",
+     "Une tige métallique sur le toit conduit son courant vers le sol."
+    ],
+    "spiegazioni": [
+     "La foudre traverse le ciel en un instant.",
+     "La foudre tombe surtout pendant les orages.",
+     "L'éclair illumine le ciel comme un énorme flash.",
+     "Le tonnerre est le bruit de la foudre : il arrive après car le son est plus lent que la lumière.",
+     "Le paratonnerre conduit le courant de la foudre au sol et protège les maisons."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Blitz",
+     "Blitze"
+    ],
+    "indizi": [
+     "Man sieht es am Himmel.",
+     "Es kommt oft mit Regen.",
+     "Es erzeugt ein sehr starkes, plötzliches Licht.",
+     "Gleich danach hört man den Donner.",
+     "Eine Metallstange auf dem Dach leitet seinen Strom in die Erde."
+    ],
+    "spiegazioni": [
+     "Der Blitz zuckt für einen Augenblick über den Himmel.",
+     "Blitze gibt es vor allem bei Gewittern.",
+     "Der Blitz erhellt den Himmel wie ein riesiges Licht.",
+     "Der Donner ist das Geräusch des Blitzes: Schall ist langsamer als Licht.",
+     "Der Blitzableiter leitet den Strom in die Erde und schützt Häuser."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-e1b919c5fb2b452d3b7b",
+  "parola": "sedano",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Soffritto tradizionale» al secondo indizio era troppo italiano per le altre lingue, il terzo e il quarto si ripetevano e il quinto era una definizione: indizi riscritti, quinto su carota e cipolla.",
+  "portata": "internazionale",
+  "motivoPortata": "Verdura comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "sedano",
+     "sedani"
+    ],
+    "indizi": [
+     "È una verdura.",
+     "Si mangia sia a crudo sia nelle pietanze cotte.",
+     "Si usa spesso nei brodi e nelle zuppe.",
+     "Ha lunghe coste verdi e croccanti.",
+     "Insieme a carota e cipolla è la base di molti sughi."
+    ],
+    "spiegazioni": [
+     "Il sedano è una verdura dell'orto, della stessa famiglia della carota.",
+     "Il sedano si sgranocchia crudo o si cuoce in tante ricette.",
+     "Il sedano dà profumo a brodi, minestre e zuppe.",
+     "Le coste del sedano sono lunghe, verdi, piene di fibre e croccanti.",
+     "Sedano, carota e cipolla tritati formano il soffritto dei sughi italiani."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "celery"
+    ],
+    "indizi": [
+     "It is a vegetable.",
+     "It is eaten both raw and in cooked dishes.",
+     "It is often used in broths and soups.",
+     "It has long, green, crunchy stalks.",
+     "Together with carrot and onion it is the base of many sauces."
+    ],
+    "spiegazioni": [
+     "Celery is a garden vegetable from the same family as the carrot.",
+     "Celery is crunched raw or cooked in many recipes.",
+     "Celery adds aroma to broths and soups.",
+     "Celery stalks are long, green, fibrous and crunchy.",
+     "Chopped celery, carrot and onion form the base of many sauces."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "apio",
+     "apios"
+    ],
+    "indizi": [
+     "Es una verdura.",
+     "Se come en crudo o en platos cocinados.",
+     "Se usa a menudo en caldos y sopas.",
+     "Tiene pencas largas, verdes y crujientes.",
+     "Junto con zanahoria y cebolla es la base de muchas salsas."
+    ],
+    "spiegazioni": [
+     "El apio es una verdura de huerta de la misma familia que la zanahoria.",
+     "El apio se come crudo o cocinado en muchas recetas.",
+     "El apio da aroma a caldos y sopas.",
+     "Las pencas del apio son largas, verdes, fibrosas y crujientes.",
+     "Apio, zanahoria y cebolla picados son la base de muchos sofritos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "aipo",
+     "aipos",
+     "salsão"
+    ],
+    "indizi": [
+     "É uma verdura.",
+     "Come-se ao natural ou em pratos cozidos.",
+     "Usa-se muito em caldos e sopas.",
+     "Tem talos compridos, verdes e crocantes.",
+     "Junto com cenoura e cebola é a base de muitos molhos."
+    ],
+    "spiegazioni": [
+     "O aipo, também chamado salsão, é uma verdura da família da cenoura.",
+     "O aipo se come cru ou cozido em muitas receitas.",
+     "O aipo dá aroma a caldos e sopas.",
+     "Os talos do aipo são compridos, verdes, fibrosos e crocantes.",
+     "Aipo, cenoura e cebola picados são a base de muitos molhos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "céleri",
+     "céleris",
+     "céleri-branche"
+    ],
+    "indizi": [
+     "C'est un légume.",
+     "Cela se mange aussi bien cru que dans des plats cuits.",
+     "On l'utilise souvent dans les bouillons et les soupes.",
+     "Cela a de longues côtes vertes et croquantes.",
+     "Avec la carotte et l'oignon, c'est la base de beaucoup de sauces."
+    ],
+    "spiegazioni": [
+     "Le céleri est un légume du potager, de la même famille que la carotte.",
+     "Le céleri se croque cru ou se cuit dans beaucoup de recettes.",
+     "Le céleri parfume les bouillons et les soupes.",
+     "Les côtes du céleri sont longues, vertes, fibreuses et croquantes.",
+     "Céleri, carotte et oignon hachés forment la base de nombreuses sauces."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Sellerie",
+     "Staudensellerie",
+     "Stangensellerie"
+    ],
+    "indizi": [
+     "Es ist ein Gemüse.",
+     "Man isst es roh und in gekochten Gerichten.",
+     "Man verwendet es oft in Brühen und Suppen.",
+     "Es hat lange, grüne, knackige Stangen.",
+     "Mit Karotte und Zwiebel ist es die Basis vieler Soßen."
+    ],
+    "spiegazioni": [
+     "Sellerie ist ein Gartengemüse aus derselben Familie wie die Karotte.",
+     "Sellerie knabbert man roh oder kocht ihn in vielen Rezepten.",
+     "Sellerie gibt Brühen und Suppen Aroma.",
+     "Die Stangen des Selleries sind lang, grün, faserig und knackig.",
+     "Gehackter Sellerie, Karotte und Zwiebel sind die Basis vieler Soßen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-e2951b577398a69eaa50",
+  "parola": "sapone",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Solido o liquido» tradiva il genere maschile e il quinto era una definizione chimica difficile: indizi riscritti, quinto su oli e soda.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto di uso quotidiano in tutti i paesi delle sei lingue; in portoghese accettati sabão e sabonete.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "sapone",
+     "saponi",
+     "saponetta",
+     "saponette"
+    ],
+    "indizi": [
+     "Si trova in ogni bagno.",
+     "Esiste in versione solida o liquida.",
+     "Con l'acqua fa la schiuma.",
+     "Si usa per lavarsi le mani.",
+     "Si fa da oli o grassi uniti alla soda."
+    ],
+    "spiegazioni": [
+     "Il sapone c'è in ogni bagno, vicino al lavandino o nella doccia.",
+     "Il sapone può essere una saponetta o un liquido nel dosatore.",
+     "Strofinando il sapone con l'acqua si forma la schiuma.",
+     "Lavarsi le mani con acqua e sapone toglie sporco e germi.",
+     "Il sapone si produce facendo reagire oli o grassi con la soda."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "soap",
+     "soaps",
+     "bar of soap"
+    ],
+    "indizi": [
+     "It is found in every bathroom.",
+     "It comes in solid or liquid form.",
+     "With water it makes foam.",
+     "It is used to wash your hands.",
+     "It is made from oils or fats combined with lye."
+    ],
+    "spiegazioni": [
+     "Soap is in every bathroom, by the sink or in the shower.",
+     "Soap can be a bar or a liquid in a dispenser.",
+     "Rubbing soap with water makes foam.",
+     "Washing hands with soap and water removes dirt and germs.",
+     "Soap is made by reacting oils or fats with lye."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "jabón",
+     "jabones",
+     "pastilla de jabón"
+    ],
+    "indizi": [
+     "Está en todos los baños.",
+     "Existe en versión sólida o líquida.",
+     "Con agua hace espuma.",
+     "Se usa para lavarse las manos.",
+     "Se hace con aceites o grasas unidos a la sosa."
+    ],
+    "spiegazioni": [
+     "El jabón está en todos los baños, junto al lavabo o en la ducha.",
+     "El jabón puede ser una pastilla o un líquido en un dosificador.",
+     "Frotando el jabón con agua se forma espuma.",
+     "Lavarse las manos con agua y jabón quita suciedad y gérmenes.",
+     "El jabón se fabrica haciendo reaccionar aceites o grasas con sosa."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "sabão",
+     "sabões",
+     "sabonete",
+     "sabonetes"
+    ],
+    "indizi": [
+     "Está em todo banheiro.",
+     "Existe em versão sólida ou líquida.",
+     "Com água faz espuma.",
+     "Usa-se para lavar as mãos.",
+     "É feito de óleos ou gorduras unidos à soda."
+    ],
+    "spiegazioni": [
+     "O sabonete está em todo banheiro, perto da pia ou no chuveiro.",
+     "O sabonete pode ser em barra ou líquido num dosador.",
+     "Esfregando o sabonete com água se forma espuma.",
+     "Lavar as mãos com água e sabão tira a sujeira e os germes.",
+     "O sabão é feito fazendo reagir óleos ou gorduras com soda cáustica."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "savon",
+     "savons",
+     "savonnette"
+    ],
+    "indizi": [
+     "Cela se trouve dans chaque salle de bain.",
+     "Cela existe en version solide ou liquide.",
+     "Avec de l'eau, cela fait de la mousse.",
+     "On l'utilise pour se laver les mains.",
+     "Cela se fabrique avec des huiles ou des graisses et de la soude."
+    ],
+    "spiegazioni": [
+     "Le savon est dans chaque salle de bain, près du lavabo ou dans la douche.",
+     "Le savon peut être un pain ou un liquide dans un distributeur.",
+     "En frottant le savon avec de l'eau, on fait de la mousse.",
+     "Se laver les mains à l'eau et au savon enlève saleté et microbes.",
+     "Le savon se fabrique en faisant réagir huiles ou graisses avec de la soude."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Seife",
+     "Seifen"
+    ],
+    "indizi": [
+     "Es ist in jedem Badezimmer.",
+     "Es gibt es fest oder flüssig.",
+     "Mit Wasser bildet es Schaum.",
+     "Man wäscht sich damit die Hände.",
+     "Man stellt es aus Ölen oder Fetten mit Lauge her."
+    ],
+    "spiegazioni": [
+     "Seife gibt es in jedem Bad, am Waschbecken oder in der Dusche.",
+     "Seife kann ein Stück oder eine Flüssigkeit im Spender sein.",
+     "Reibt man Seife mit Wasser, entsteht Schaum.",
+     "Händewaschen mit Wasser und Seife entfernt Schmutz und Keime.",
+     "Seife entsteht, wenn Öle oder Fette mit Lauge reagieren."
+    ]
+   }
+  }
+ }
+]

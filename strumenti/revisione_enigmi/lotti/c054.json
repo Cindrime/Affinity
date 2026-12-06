@@ -1,0 +1,654 @@
+[
+ {
+  "id": "enc-AFF-00101",
+  "parola": "cuore",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano lunghi e tecnici e il quinto era una definizione: indizi riordinati dal generale (dentro il corpo) al particolare (simbolo dell'amore).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola di base comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cuore",
+     "cuori"
+    ],
+    "indizi": [
+     "È dentro il corpo.",
+     "Lavora anche mentre dormiamo.",
+     "Ha valvole e cavità.",
+     "Batte e pompa il sangue.",
+     "È il simbolo dell'amore e si disegna rosso."
+    ],
+    "spiegazioni": [
+     "Il cuore è un organo che si trova nel petto, un po' a sinistra.",
+     "Il cuore non si ferma mai, nemmeno di notte.",
+     "Il cuore ha quattro cavità e valvole che fanno scorrere il sangue in un verso.",
+     "Ogni battito del cuore spinge il sangue in tutto il corpo.",
+     "Il cuore rosso è il simbolo dell'amore, per esempio a San Valentino."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "heart",
+     "hearts"
+    ],
+    "indizi": [
+     "It is inside the body.",
+     "It works even while we sleep.",
+     "It has valves and chambers.",
+     "It beats and pumps blood.",
+     "It is the symbol of love and is drawn red."
+    ],
+    "spiegazioni": [
+     "The heart is an organ in the chest, slightly to the left.",
+     "The heart never stops, not even at night.",
+     "The heart has four chambers and valves that keep blood flowing one way.",
+     "Each heartbeat pushes blood around the whole body.",
+     "The red heart is the symbol of love, for example on Valentine's Day."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "corazón",
+     "corazones"
+    ],
+    "indizi": [
+     "Está dentro del cuerpo.",
+     "Trabaja incluso mientras dormimos.",
+     "Tiene válvulas y cavidades.",
+     "Late y bombea la sangre.",
+     "Es el símbolo del amor y se dibuja rojo."
+    ],
+    "spiegazioni": [
+     "El corazón es un órgano que está en el pecho, un poco a la izquierda.",
+     "El corazón no se detiene nunca, ni siquiera de noche.",
+     "El corazón tiene cuatro cavidades y válvulas que hacen circular la sangre.",
+     "Cada latido del corazón empuja la sangre por todo el cuerpo.",
+     "El corazón rojo es el símbolo del amor, por ejemplo en San Valentín."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "coração",
+     "corações"
+    ],
+    "indizi": [
+     "Fica dentro do corpo.",
+     "Trabalha até enquanto dormimos.",
+     "Tem válvulas e cavidades.",
+     "Bate e bombeia o sangue.",
+     "É o símbolo do amor e se desenha vermelho."
+    ],
+    "spiegazioni": [
+     "O coração é um órgão que fica no peito, um pouco à esquerda.",
+     "O coração nunca para, nem de noite.",
+     "O coração tem quatro cavidades e válvulas que fazem o sangue circular.",
+     "Cada batida do coração empurra o sangue pelo corpo todo.",
+     "O coração vermelho é o símbolo do amor, por exemplo no Dia dos Namorados."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "cœur",
+     "cœurs",
+     "coeur"
+    ],
+    "indizi": [
+     "C'est à l'intérieur du corps.",
+     "Cela travaille même pendant le sommeil.",
+     "Cela a des valves et des cavités.",
+     "Cela bat et pompe le sang.",
+     "C'est le symbole de l'amour et on le dessine en rouge."
+    ],
+    "spiegazioni": [
+     "Le cœur est un organe situé dans la poitrine, un peu à gauche.",
+     "Le cœur ne s'arrête jamais, même la nuit.",
+     "Le cœur a quatre cavités et des valves qui font circuler le sang.",
+     "Chaque battement du cœur pousse le sang dans tout le corps.",
+     "Le cœur rouge est le symbole de l'amour, par exemple à la Saint-Valentin."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Herz",
+     "Herzen"
+    ],
+    "indizi": [
+     "Es ist im Inneren des Körpers.",
+     "Es arbeitet sogar, während wir schlafen.",
+     "Es hat Klappen und Kammern.",
+     "Es schlägt und pumpt das Blut.",
+     "Es ist das Symbol der Liebe und wird rot gezeichnet."
+    ],
+    "spiegazioni": [
+     "Das Herz ist ein Organ in der Brust, etwas links.",
+     "Das Herz hört nie auf, nicht einmal nachts.",
+     "Das Herz hat vier Kammern und Klappen, die das Blut in eine Richtung lenken.",
+     "Jeder Herzschlag drückt das Blut durch den ganzen Körper.",
+     "Das rote Herz ist das Symbol der Liebe, etwa am Valentinstag."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00102",
+  "parola": "polmone",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano lunghi e tecnici e il quinto conteneva il numero «due» ed era una definizione: indizi riscritti, quinto sul fumo di sigaretta.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola di base comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "polmone",
+     "polmoni"
+    ],
+    "indizi": [
+     "È dentro il corpo.",
+     "Funziona senza che ci pensiamo.",
+     "Si trova nel torace.",
+     "Si gonfia e si sgonfia di aria.",
+     "Il fumo di sigaretta lo danneggia."
+    ],
+    "spiegazioni": [
+     "Il polmone è un organo interno, protetto dalle costole.",
+     "Respiriamo anche dormendo: i polmoni lavorano da soli.",
+     "I polmoni occupano quasi tutto il torace, ai lati del cuore.",
+     "Il polmone si riempie d'aria quando inspiriamo e si svuota quando espiriamo.",
+     "Il fumo di sigaretta rovina i polmoni e causa gravi malattie."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "lung",
+     "lungs"
+    ],
+    "indizi": [
+     "It is inside the body.",
+     "It works without us thinking about it.",
+     "It is in the chest.",
+     "It fills and empties with air.",
+     "Cigarette smoke damages it."
+    ],
+    "spiegazioni": [
+     "The lung is an internal organ, protected by the ribs.",
+     "We breathe even while asleep: the lungs work on their own.",
+     "The lungs fill almost the whole chest, on both sides of the heart.",
+     "The lung fills with air when we breathe in and empties when we breathe out.",
+     "Cigarette smoke harms the lungs and causes serious diseases."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "pulmón",
+     "pulmones"
+    ],
+    "indizi": [
+     "Está dentro del cuerpo.",
+     "Funciona sin que pensemos en ello.",
+     "Está en el tórax.",
+     "Se llena y se vacía de aire.",
+     "El humo del tabaco lo daña."
+    ],
+    "spiegazioni": [
+     "El pulmón es un órgano interno, protegido por las costillas.",
+     "Respiramos incluso dormidos: los pulmones trabajan solos.",
+     "Los pulmones ocupan casi todo el tórax, a los lados del corazón.",
+     "El pulmón se llena de aire al inspirar y se vacía al espirar.",
+     "El humo del tabaco daña los pulmones y causa enfermedades graves."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "pulmão",
+     "pulmões"
+    ],
+    "indizi": [
+     "Fica dentro do corpo.",
+     "Funciona sem que a gente pense nisso.",
+     "Fica no tórax.",
+     "Enche e esvazia de ar.",
+     "A fumaça do cigarro o prejudica."
+    ],
+    "spiegazioni": [
+     "O pulmão é um órgão interno, protegido pelas costelas.",
+     "Respiramos até dormindo: os pulmões trabalham sozinhos.",
+     "Os pulmões ocupam quase todo o tórax, dos lados do coração.",
+     "O pulmão se enche de ar ao inspirar e se esvazia ao expirar.",
+     "A fumaça do cigarro estraga os pulmões e causa doenças graves."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "poumon",
+     "poumons"
+    ],
+    "indizi": [
+     "C'est à l'intérieur du corps.",
+     "Cela fonctionne sans qu'on y pense.",
+     "Cela se trouve dans le thorax.",
+     "Cela se remplit et se vide d'air.",
+     "La fumée de cigarette l'abîme."
+    ],
+    "spiegazioni": [
+     "Le poumon est un organe interne, protégé par les côtes.",
+     "On respire même en dormant : les poumons travaillent seuls.",
+     "Les poumons occupent presque tout le thorax, de chaque côté du cœur.",
+     "Le poumon se remplit d'air à l'inspiration et se vide à l'expiration.",
+     "La fumée de cigarette abîme les poumons et cause des maladies graves."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Lunge",
+     "Lungen",
+     "Lungenflügel"
+    ],
+    "indizi": [
+     "Es ist im Inneren des Körpers.",
+     "Es arbeitet, ohne dass wir daran denken.",
+     "Es liegt im Brustkorb.",
+     "Es füllt und leert sich mit Luft.",
+     "Zigarettenrauch schadet ihm."
+    ],
+    "spiegazioni": [
+     "Die Lunge ist ein inneres Organ, geschützt von den Rippen.",
+     "Wir atmen auch im Schlaf: Die Lunge arbeitet von selbst.",
+     "Die Lunge füllt fast den ganzen Brustkorb, links und rechts vom Herzen.",
+     "Die Lunge füllt sich beim Einatmen mit Luft und leert sich beim Ausatmen.",
+     "Zigarettenrauch schädigt die Lunge und verursacht schwere Krankheiten."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00103",
+  "parola": "pelle",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano lunghi e vaghi e il quinto era una definizione: indizi riordinati dal generale (cambia con l'età) al particolare (l'organo più grande).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola di base comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "pelle",
+     "pelli",
+     "cute"
+    ],
+    "indizi": [
+     "Cambia con l'età.",
+     "Ci fa sentire caldo, freddo e dolore.",
+     "Ci protegge da ciò che sta fuori.",
+     "Suda per abbassare la temperatura del corpo.",
+     "È l'organo più grande del corpo e lo ricopre tutto."
+    ],
+    "spiegazioni": [
+     "Con gli anni la pelle perde elasticità e compaiono le rughe.",
+     "Nella pelle ci sono recettori che sentono il tatto, il caldo e il dolore.",
+     "La pelle fa da barriera contro germi, sole e sporco.",
+     "Quando fa caldo la pelle suda e il sudore rinfresca il corpo.",
+     "La pelle è l'organo più esteso: in un adulto pesa diversi chili."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "skin"
+    ],
+    "indizi": [
+     "It changes with age.",
+     "It lets us feel heat, cold and pain.",
+     "It protects us from what is outside.",
+     "It sweats to lower body temperature.",
+     "It is the largest organ of the body and covers all of it."
+    ],
+    "spiegazioni": [
+     "Over the years skin loses elasticity and wrinkles appear.",
+     "Skin has receptors that sense touch, heat and pain.",
+     "Skin is a barrier against germs, sun and dirt.",
+     "When it is hot the skin sweats and the sweat cools the body.",
+     "Skin is the largest organ: in an adult it weighs several kilos."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "piel",
+     "pieles"
+    ],
+    "indizi": [
+     "Cambia con la edad.",
+     "Nos hace sentir calor, frío y dolor.",
+     "Nos protege de lo que está fuera.",
+     "Suda para bajar la temperatura del cuerpo.",
+     "Es el órgano más grande del cuerpo y lo cubre entero."
+    ],
+    "spiegazioni": [
+     "Con los años la piel pierde elasticidad y aparecen las arrugas.",
+     "En la piel hay receptores que sienten el tacto, el calor y el dolor.",
+     "La piel es una barrera contra gérmenes, sol y suciedad.",
+     "Cuando hace calor la piel suda y el sudor refresca el cuerpo.",
+     "La piel es el órgano más extenso: en un adulto pesa varios kilos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "pele",
+     "peles"
+    ],
+    "indizi": [
+     "Muda com a idade.",
+     "Faz-nos sentir calor, frio e dor.",
+     "Protege-nos do que está lá fora.",
+     "Sua para baixar a temperatura do corpo.",
+     "É o maior órgão do corpo e cobre tudo."
+    ],
+    "spiegazioni": [
+     "Com os anos a pele perde elasticidade e surgem as rugas.",
+     "Na pele há receptores que sentem o tato, o calor e a dor.",
+     "A pele é uma barreira contra germes, sol e sujeira.",
+     "Quando faz calor a pele sua e o suor refresca o corpo.",
+     "A pele é o maior órgão: num adulto pesa vários quilos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "peau",
+     "peaux"
+    ],
+    "indizi": [
+     "Cela change avec l'âge.",
+     "Cela nous fait sentir le chaud, le froid et la douleur.",
+     "Cela nous protège de l'extérieur.",
+     "Cela transpire pour faire baisser la température du corps.",
+     "C'est le plus grand organe du corps et cela le couvre entièrement."
+    ],
+    "spiegazioni": [
+     "Avec les années, la peau perd son élasticité et les rides apparaissent.",
+     "La peau a des récepteurs qui sentent le toucher, le chaud et la douleur.",
+     "La peau fait barrière contre les microbes, le soleil et la saleté.",
+     "Quand il fait chaud, la peau transpire et la sueur rafraîchit le corps.",
+     "La peau est l'organe le plus étendu : chez l'adulte elle pèse plusieurs kilos."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Haut"
+    ],
+    "indizi": [
+     "Es verändert sich mit dem Alter.",
+     "Es lässt uns Wärme, Kälte und Schmerz spüren.",
+     "Es schützt uns vor dem, was draußen ist.",
+     "Es schwitzt, um die Körpertemperatur zu senken.",
+     "Es ist das größte Organ des Körpers und bedeckt ihn ganz."
+    ],
+    "spiegazioni": [
+     "Mit den Jahren verliert die Haut an Elastizität, und Falten entstehen.",
+     "In der Haut sitzen Rezeptoren für Berührung, Wärme und Schmerz.",
+     "Die Haut ist eine Barriere gegen Keime, Sonne und Schmutz.",
+     "Bei Hitze schwitzt die Haut, und der Schweiß kühlt den Körper.",
+     "Die Haut ist das größte Organ: Bei Erwachsenen wiegt sie mehrere Kilo."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00104",
+  "parola": "sonno",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano lunghi e vaghi e il quinto era una definizione: indizi riordinati dal generale (ne abbiamo bisogno ogni giorno) al particolare (nel letto a occhi chiusi).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola di base comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "sonno",
+     "sonni"
+    ],
+    "indizi": [
+     "Ne abbiamo bisogno ogni giorno.",
+     "Dura di più nei bambini piccoli.",
+     "Ha fasi diverse durante la notte.",
+     "Se manca, si è stanchi e distratti.",
+     "Arriva nel letto, a occhi chiusi."
+    ],
+    "spiegazioni": [
+     "Il sonno è un bisogno di tutti, come mangiare e bere.",
+     "I neonati passano gran parte della giornata nel sonno.",
+     "Durante la notte il sonno alterna fasi leggere, profonde e di sogno.",
+     "Dopo una notte senza sonno è difficile concentrarsi.",
+     "Il sonno arriva quando ci sdraiamo, chiudiamo gli occhi e ci rilassiamo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "sleep"
+    ],
+    "indizi": [
+     "We need it every day.",
+     "It lasts longer in small children.",
+     "It has different stages during the night.",
+     "Without it you are tired and distracted.",
+     "It comes in bed, with eyes closed."
+    ],
+    "spiegazioni": [
+     "Sleep is something everyone needs, like eating and drinking.",
+     "Newborns spend most of the day asleep.",
+     "During the night sleep alternates light, deep and dreaming stages.",
+     "After a night without sleep it is hard to concentrate.",
+     "Sleep comes when we lie down, close our eyes and relax."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "sueño",
+     "sueños"
+    ],
+    "indizi": [
+     "Lo necesitamos cada día.",
+     "Dura más en los niños pequeños.",
+     "Tiene fases distintas durante la noche.",
+     "Si falta, se está cansado y distraído.",
+     "Llega en la cama, con los ojos cerrados."
+    ],
+    "spiegazioni": [
+     "El sueño es una necesidad de todos, como comer y beber.",
+     "Los recién nacidos pasan gran parte del día dormidos.",
+     "Durante la noche el sueño alterna fases ligeras, profundas y de soñar.",
+     "Tras una noche sin sueño cuesta concentrarse.",
+     "El sueño llega cuando nos tumbamos, cerramos los ojos y nos relajamos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "sono"
+    ],
+    "indizi": [
+     "Precisamos disso todo dia.",
+     "Dura mais nas crianças pequenas.",
+     "Tem fases diferentes durante a noite.",
+     "Se falta, fica-se cansado e distraído.",
+     "Chega na cama, de olhos fechados."
+    ],
+    "spiegazioni": [
+     "O sono é uma necessidade de todos, como comer e beber.",
+     "Os recém-nascidos passam boa parte do dia dormindo.",
+     "Durante a noite o sono alterna fases leves, profundas e de sonho.",
+     "Depois de uma noite sem sono é difícil se concentrar.",
+     "O sono chega quando deitamos, fechamos os olhos e relaxamos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "sommeil"
+    ],
+    "indizi": [
+     "On en a besoin chaque jour.",
+     "Cela dure plus longtemps chez les petits enfants.",
+     "Cela a plusieurs phases pendant la nuit.",
+     "S'il manque, on est fatigué et distrait.",
+     "Cela arrive au lit, les yeux fermés."
+    ],
+    "spiegazioni": [
+     "Le sommeil est un besoin de tous, comme manger et boire.",
+     "Les nouveau-nés passent la plus grande partie de la journée à dormir.",
+     "La nuit, le sommeil alterne phases légères, profondes et de rêve.",
+     "Après une nuit sans sommeil, on a du mal à se concentrer.",
+     "Le sommeil vient quand on s'allonge, ferme les yeux et se détend."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schlaf"
+    ],
+    "indizi": [
+     "Wir brauchen es jeden Tag.",
+     "Es dauert bei kleinen Kindern länger.",
+     "Es hat in der Nacht verschiedene Phasen.",
+     "Fehlt es, ist man müde und unkonzentriert.",
+     "Es kommt im Bett, mit geschlossenen Augen."
+    ],
+    "spiegazioni": [
+     "Schlaf brauchen alle, wie Essen und Trinken.",
+     "Neugeborene verbringen den Großteil des Tages im Schlaf.",
+     "Nachts wechselt der Schlaf zwischen leichten, tiefen und Traumphasen.",
+     "Nach einer Nacht ohne Schlaf kann man sich kaum konzentrieren.",
+     "Der Schlaf kommt, wenn wir uns hinlegen, die Augen schließen und entspannen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00105",
+  "parola": "scheletro",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano lunghi e il quinto era una definizione: indizi riordinati dal generale (cambia crescendo) al particolare (radiografie).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "scheletro",
+     "scheletri"
+    ],
+    "indizi": [
+     "Cambia durante la crescita.",
+     "Sostiene il corpo.",
+     "Protegge cuore, cervello e polmoni.",
+     "Comprende ossa unite dalle articolazioni.",
+     "Si vede nelle radiografie."
+    ],
+    "spiegazioni": [
+     "Da bambini lo scheletro cresce e si allunga fino all'età adulta.",
+     "Lo scheletro è l'impalcatura che tiene in piedi il corpo.",
+     "Il cranio protegge il cervello e le costole proteggono cuore e polmoni.",
+     "Lo scheletro di un adulto ha circa 206 ossa unite da articolazioni.",
+     "Nelle radiografie lo scheletro appare bianco su fondo scuro."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "skeleton",
+     "skeletons"
+    ],
+    "indizi": [
+     "It changes as we grow.",
+     "It supports the body.",
+     "It protects the heart, brain and lungs.",
+     "It includes bones joined by joints.",
+     "It shows up in X-rays."
+    ],
+    "spiegazioni": [
+     "In childhood the skeleton grows and lengthens until adulthood.",
+     "The skeleton is the framework that holds the body up.",
+     "The skull protects the brain and the ribs protect the heart and lungs.",
+     "An adult skeleton has about 206 bones joined by joints.",
+     "On X-rays the skeleton appears white on a dark background."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "esqueleto",
+     "esqueletos"
+    ],
+    "indizi": [
+     "Cambia durante el crecimiento.",
+     "Sostiene el cuerpo.",
+     "Protege el corazón, el cerebro y los pulmones.",
+     "Comprende huesos unidos por articulaciones.",
+     "Se ve en las radiografías."
+    ],
+    "spiegazioni": [
+     "En la infancia el esqueleto crece y se alarga hasta la edad adulta.",
+     "El esqueleto es el armazón que mantiene en pie el cuerpo.",
+     "El cráneo protege el cerebro y las costillas, el corazón y los pulmones.",
+     "El esqueleto adulto tiene unos 206 huesos unidos por articulaciones.",
+     "En las radiografías el esqueleto aparece blanco sobre fondo oscuro."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "esqueleto",
+     "esqueletos"
+    ],
+    "indizi": [
+     "Muda durante o crescimento.",
+     "Sustenta o corpo.",
+     "Protege o coração, o cérebro e os pulmões.",
+     "Compreende ossos unidos por articulações.",
+     "Aparece nas radiografias."
+    ],
+    "spiegazioni": [
+     "Na infância o esqueleto cresce e se alonga até a idade adulta.",
+     "O esqueleto é a armação que mantém o corpo de pé.",
+     "O crânio protege o cérebro e as costelas, o coração e os pulmões.",
+     "O esqueleto adulto tem cerca de 206 ossos unidos por articulações.",
+     "Nas radiografias o esqueleto aparece branco sobre fundo escuro."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "squelette",
+     "squelettes"
+    ],
+    "indizi": [
+     "Cela change pendant la croissance.",
+     "Cela soutient le corps.",
+     "Cela protège le cœur, le cerveau et les poumons.",
+     "Cela comprend des os reliés par des articulations.",
+     "Cela se voit sur les radiographies."
+    ],
+    "spiegazioni": [
+     "Pendant l'enfance, le squelette grandit jusqu'à l'âge adulte.",
+     "Le squelette est la charpente qui tient le corps debout.",
+     "Le crâne protège le cerveau et les côtes protègent le cœur et les poumons.",
+     "Le squelette adulte compte environ 206 os reliés par des articulations.",
+     "Sur les radiographies, le squelette apparaît blanc sur fond sombre."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Skelett",
+     "Skelette"
+    ],
+    "indizi": [
+     "Es verändert sich beim Wachsen.",
+     "Es stützt den Körper.",
+     "Es schützt Herz, Gehirn und Lunge.",
+     "Es umfasst Knochen, die durch Gelenke verbunden sind.",
+     "Man sieht es auf Röntgenbildern."
+    ],
+    "spiegazioni": [
+     "In der Kindheit wächst das Skelett bis zum Erwachsenenalter.",
+     "Das Skelett ist das Gerüst, das den Körper aufrecht hält.",
+     "Der Schädel schützt das Gehirn, die Rippen schützen Herz und Lunge.",
+     "Das Skelett eines Erwachsenen hat etwa 206 Knochen mit Gelenken.",
+     "Auf Röntgenbildern erscheint das Skelett weiß auf dunklem Grund."
+    ]
+   }
+  }
+ }
+]

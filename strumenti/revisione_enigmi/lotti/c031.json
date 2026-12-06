@@ -1,0 +1,646 @@
+[
+ {
+  "id": "gen-bb855d86e02cb22a1eac",
+  "parola": "ginnastica",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il primo indizio (corpo libero) restringeva troppo presto e il quinto era una definizione: nuovo primo (a scuola), quinto con artistica e ritmica.",
+  "portata": "internazionale",
+  "motivoPortata": "Sport noto in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "ginnastica"
+    ],
+    "indizi": [
+     "Si fa anche a scuola.",
+     "Richiede flessibilità.",
+     "Può includere esercizi a corpo libero.",
+     "Si usano anelli, parallele e trave.",
+     "Ha una versione artistica e una ritmica, con nastro e cerchio."
+    ],
+    "spiegazioni": [
+     "L'ora di ginnastica è una materia scolastica.",
+     "Spaccate e ponti richiedono grande flessibilità.",
+     "Il corpo libero si esegue su un tappeto, senza attrezzi.",
+     "Anelli, parallele e trave sono attrezzi della ginnastica artistica.",
+     "La ginnastica ritmica usa nastro, cerchio, palla, clavette e fune."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "gymnastics"
+    ],
+    "indizi": [
+     "It is also done at school.",
+     "It requires flexibility.",
+     "It can include floor exercises.",
+     "Rings, parallel bars and the beam are used.",
+     "It has an artistic version and a rhythmic one, with ribbon and hoop."
+    ],
+    "spiegazioni": [
+     "Gymnastics is also a school subject.",
+     "Splits and bridges need great flexibility.",
+     "Floor exercise is done on a mat, with no apparatus.",
+     "Rings, parallel bars and beam are apparatus of artistic gymnastics.",
+     "Rhythmic gymnastics uses ribbon, hoop, ball, clubs and rope."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "gimnasia"
+    ],
+    "indizi": [
+     "Se hace también en el colegio.",
+     "Requiere flexibilidad.",
+     "Puede incluir ejercicios de suelo.",
+     "Se usan anillas, paralelas y barra de equilibrio.",
+     "Tiene una modalidad artística y una rítmica, con cinta y aro."
+    ],
+    "spiegazioni": [
+     "La gimnasia es también una asignatura escolar.",
+     "Los spagat y los puentes requieren gran flexibilidad.",
+     "El suelo se hace sobre un tapiz, sin aparatos.",
+     "Anillas, paralelas y barra son aparatos de la gimnasia artística.",
+     "La gimnasia rítmica usa cinta, aro, pelota, mazas y cuerda."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "ginástica"
+    ],
+    "indizi": [
+     "Também se faz na escola.",
+     "Exige flexibilidade.",
+     "Pode incluir exercícios de solo.",
+     "Usam-se argolas, barras paralelas e trave.",
+     "Tem uma modalidade artística e uma rítmica, com fita e arco."
+    ],
+    "spiegazioni": [
+     "A educação física na escola inclui ginástica.",
+     "Espacates e pontes exigem grande flexibilidade.",
+     "O solo é feito num tablado, sem aparelhos.",
+     "Argolas, paralelas e trave são aparelhos da ginástica artística.",
+     "A ginástica rítmica usa fita, arco, bola, maças e corda."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "gymnastique",
+     "gym"
+    ],
+    "indizi": [
+     "Cela se pratique aussi à l'école.",
+     "Cela demande de la souplesse.",
+     "Cela peut inclure des exercices au sol.",
+     "On utilise anneaux, barres parallèles et poutre.",
+     "Cela a une version artistique et une rythmique, avec ruban et cerceau."
+    ],
+    "spiegazioni": [
+     "La gymnastique est aussi une matière scolaire.",
+     "Grands écarts et ponts demandent une grande souplesse.",
+     "Le sol se pratique sur un tapis, sans agrès.",
+     "Anneaux, barres parallèles et poutre sont des agrès de la gymnastique artistique.",
+     "La gymnastique rythmique utilise ruban, cerceau, ballon, massues et corde."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Turnen",
+     "Gymnastik",
+     "Kunstturnen"
+    ],
+    "indizi": [
+     "Man macht es auch in der Schule.",
+     "Es erfordert Beweglichkeit.",
+     "Es kann Bodenübungen umfassen.",
+     "Man nutzt Ringe, Barren und Schwebebalken.",
+     "Es gibt eine Kunst- und eine rhythmische Form, mit Band und Reifen."
+    ],
+    "spiegazioni": [
+     "Turnen ist auch ein Schulfach.",
+     "Spagat und Brücke erfordern große Beweglichkeit.",
+     "Die Bodenübung findet auf einer Matte statt, ohne Geräte.",
+     "Ringe, Barren und Schwebebalken sind Geräte des Kunstturnens.",
+     "Die Rhythmische Sportgymnastik nutzt Band, Reifen, Ball, Keulen und Seil."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-bbca8ec7061e1974b424",
+  "parola": "gelosia",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Terza persona» conteneva un numero e il quinto ripeteva il quarto: indizi riscritti, quinto sul «mostro dagli occhi verdi».",
+  "portata": "internazionale",
+  "motivoPortata": "Sentimento noto in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "gelosia",
+     "gelosie"
+    ],
+    "indizi": [
+     "Può nascere dall'insicurezza.",
+     "Riguarda spesso le relazioni.",
+     "Spesso c'è di mezzo un'altra persona.",
+     "Nasce dalla paura che chi ami preferisca qualcun altro.",
+     "La chiamano il mostro dagli occhi verdi."
+    ],
+    "spiegazioni": [
+     "Chi si sente insicuro tende a essere più geloso.",
+     "La gelosia nasce soprattutto in coppia, ma anche tra amici e fratelli.",
+     "Nella gelosia c'è quasi sempre un rivale, vero o immaginato.",
+     "È la paura di perdere chi ami a favore di qualcun altro.",
+     "Shakespeare, nell'Otello, chiama la gelosia il mostro dagli occhi verdi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "jealousy"
+    ],
+    "indizi": [
+     "It can arise from insecurity.",
+     "It often concerns relationships.",
+     "Often someone else is involved.",
+     "It comes from fearing that the one you love prefers someone else.",
+     "It is called the green-eyed monster."
+    ],
+    "spiegazioni": [
+     "People who feel insecure tend to be more jealous.",
+     "Jealousy arises mostly in couples, but also between friends and siblings.",
+     "There is almost always a rival, real or imagined.",
+     "It is the fear of losing someone you love to someone else.",
+     "In Othello, Shakespeare calls jealousy the green-eyed monster."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "celos"
+    ],
+    "indizi": [
+     "Puede nacer de la inseguridad.",
+     "Suele tener que ver con las relaciones.",
+     "A menudo hay otra persona de por medio.",
+     "Nace del miedo a que quien amas prefiera a otro.",
+     "Lo llaman el monstruo de ojos verdes."
+    ],
+    "spiegazioni": [
+     "Quien se siente inseguro tiende a sentir más celos.",
+     "Los celos nacen sobre todo en pareja, pero también entre amigos y hermanos.",
+     "Casi siempre hay un rival, real o imaginado.",
+     "Es el miedo a perder a quien amas a favor de otra persona.",
+     "Shakespeare, en Otelo, llama a los celos el monstruo de ojos verdes."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "ciúme",
+     "ciúmes"
+    ],
+    "indizi": [
+     "Pode nascer da insegurança.",
+     "Costuma envolver relacionamentos.",
+     "Muitas vezes há outra pessoa no meio.",
+     "Nasce do medo de que quem você ama prefira outra pessoa.",
+     "É chamado de monstro de olhos verdes."
+    ],
+    "spiegazioni": [
+     "Quem se sente inseguro tende a sentir mais ciúme.",
+     "O ciúme nasce sobretudo no casal, mas também entre amigos e irmãos.",
+     "Quase sempre há um rival, real ou imaginado.",
+     "É o medo de perder quem você ama para outra pessoa.",
+     "Shakespeare, em Otelo, chama o ciúme de monstro de olhos verdes."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "jalousie",
+     "jalousies"
+    ],
+    "indizi": [
+     "Cela peut naître de l'insécurité.",
+     "Cela concerne souvent les relations.",
+     "Souvent, une autre personne est en jeu.",
+     "Cela naît de la peur que l'être aimé en préfère un autre.",
+     "On l'appelle le monstre aux yeux verts."
+    ],
+    "spiegazioni": [
+     "Les personnes qui se sentent peu sûres d'elles sont souvent plus jalouses.",
+     "La jalousie naît surtout dans le couple, mais aussi entre amis et frères et sœurs.",
+     "Il y a presque toujours un rival, réel ou imaginé.",
+     "C'est la peur de perdre l'être aimé au profit d'un autre.",
+     "Dans Othello, Shakespeare appelle la jalousie le monstre aux yeux verts."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Eifersucht"
+    ],
+    "indizi": [
+     "Es kann aus Unsicherheit entstehen.",
+     "Es betrifft oft Beziehungen.",
+     "Oft ist eine weitere Person im Spiel.",
+     "Es entsteht aus der Angst, dass die geliebte Person jemand anderen vorzieht.",
+     "Man nennt es das grünäugige Monster."
+    ],
+    "spiegazioni": [
+     "Wer sich unsicher fühlt, ist oft eifersüchtiger.",
+     "Eifersucht entsteht vor allem in Paaren, aber auch unter Freunden und Geschwistern.",
+     "Fast immer gibt es einen Rivalen, echt oder eingebildet.",
+     "Es ist die Angst, einen geliebten Menschen an jemand anderen zu verlieren.",
+     "In Othello nennt Shakespeare die Eifersucht das grünäugige Monster."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-bda1e61a63b0468eb38b",
+  "parola": "rame",
+  "esito": "corretto",
+  "difficolta": "hard",
+  "motivo": "Il primo indizio (patina verde) restringeva troppo presto e «è usato» era maschile; il simbolo Cu è stato tolto perché in francese e tedesco somiglia alla parola: indizi riordinati, quinto su fili elettrici e pentole.",
+  "portata": "internazionale",
+  "motivoPortata": "Metallo noto in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "rame"
+    ],
+    "indizi": [
+     "Si estrae dalle miniere.",
+     "Conduce bene il calore.",
+     "Fa parte di leghe come bronzo e ottone.",
+     "Ha un colore rossastro e col tempo fa una patina verde.",
+     "Si trova nei fili elettrici e nelle pentole di una volta."
+    ],
+    "spiegazioni": [
+     "Il rame si estrae da minerali presenti in grandi miniere, come in Cile.",
+     "Il rame è uno dei migliori conduttori di calore.",
+     "Il bronzo è rame e stagno, l'ottone è rame e zinco.",
+     "Il rame è rossastro; all'aria si copre di una patina verde, come la Statua della Libertà.",
+     "Il rame è usato nei cavi elettrici e nelle pentole tradizionali; il suo simbolo è Cu."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "copper"
+    ],
+    "indizi": [
+     "It is mined.",
+     "It conducts heat well.",
+     "It is part of alloys such as bronze and brass.",
+     "It is reddish and over time forms a green patina.",
+     "It is found in electric wires and old-fashioned pans."
+    ],
+    "spiegazioni": [
+     "Copper comes from ores dug out of large mines, for example in Chile.",
+     "Copper is one of the best conductors of heat.",
+     "Bronze is copper and tin; brass is copper and zinc.",
+     "Copper is reddish; in air it turns green, like the Statue of Liberty.",
+     "Copper is used in electric cables and traditional pans; its symbol is Cu."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cobre"
+    ],
+    "indizi": [
+     "Se extrae de las minas.",
+     "Conduce bien el calor.",
+     "Forma parte de aleaciones como el bronce y el latón.",
+     "Es rojizo y con el tiempo forma una pátina verde.",
+     "Está en los cables eléctricos y en las ollas de antes."
+    ],
+    "spiegazioni": [
+     "El cobre se extrae de minerales en grandes minas, como en Chile.",
+     "El cobre es uno de los mejores conductores del calor.",
+     "El bronce es cobre y estaño; el latón, cobre y cinc.",
+     "El cobre es rojizo; al aire se cubre de una pátina verde, como la Estatua de la Libertad.",
+     "El cobre se usa en cables eléctricos y ollas tradicionales; su símbolo es Cu."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cobre"
+    ],
+    "indizi": [
+     "Extrai-se de minas.",
+     "Conduz bem o calor.",
+     "Faz parte de ligas como o bronze e o latão.",
+     "É avermelhado e com o tempo forma uma pátina verde.",
+     "Está nos fios elétricos e nas panelas antigas."
+    ],
+    "spiegazioni": [
+     "O cobre vem de minérios extraídos de grandes minas, como no Chile.",
+     "O cobre é um dos melhores condutores de calor.",
+     "O bronze é cobre e estanho; o latão, cobre e zinco.",
+     "O cobre é avermelhado; no ar ganha uma pátina verde, como a Estátua da Liberdade.",
+     "O cobre é usado em fios elétricos e panelas tradicionais; seu símbolo é Cu."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "cuivre"
+    ],
+    "indizi": [
+     "Cela s'extrait des mines.",
+     "Cela conduit bien la chaleur.",
+     "Cela entre dans des alliages comme le bronze et le laiton.",
+     "C'est rougeâtre et avec le temps cela forme une patine verte.",
+     "Cela se trouve dans les fils électriques et les casseroles d'autrefois."
+    ],
+    "spiegazioni": [
+     "Le cuivre vient de minerais extraits de grandes mines, par exemple au Chili.",
+     "Le cuivre est l'un des meilleurs conducteurs de chaleur.",
+     "Le bronze, c'est cuivre et étain ; le laiton, cuivre et zinc.",
+     "Le cuivre est rougeâtre ; à l'air il verdit, comme la statue de la Liberté.",
+     "Le cuivre sert dans les câbles électriques et les casseroles traditionnelles ; son symbole est Cu."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kupfer"
+    ],
+    "indizi": [
+     "Man baut es im Bergwerk ab.",
+     "Es leitet Wärme gut.",
+     "Es steckt in Legierungen wie Bronze und Messing.",
+     "Es ist rötlich und bildet mit der Zeit eine grüne Patina.",
+     "Es steckt in Stromkabeln und alten Kochtöpfen."
+    ],
+    "spiegazioni": [
+     "Kupfer stammt aus Erzen großer Bergwerke, etwa in Chile.",
+     "Kupfer ist einer der besten Wärmeleiter.",
+     "Bronze ist Kupfer und Zinn, Messing ist Kupfer und Zink.",
+     "Kupfer ist rötlich und wird an der Luft grün, wie die Freiheitsstatue.",
+     "Kupfer steckt in Stromkabeln und traditionellen Töpfen; sein Symbol ist Cu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-bdbe4d95cc13d1a9c559",
+  "parola": "scoiattolo",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«È noto» era maschile e il quinto era una definizione: quarto riscritto senza genere, quinto sulla coda folta.",
+  "portata": "internazionale",
+  "motivoPortata": "Animale noto in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "scoiattolo",
+     "scoiattoli"
+    ],
+    "indizi": [
+     "Si arrampica con agilità.",
+     "Può nascondere il cibo.",
+     "Ha incisivi robusti.",
+     "Raccoglie noci e ghiande per l'inverno.",
+     "Ha una lunga coda folta e vive sugli alberi."
+    ],
+    "spiegazioni": [
+     "Lo scoiattolo corre su e giù per i tronchi con grande agilità.",
+     "Nasconde semi e noci sottoterra per ritrovarli in inverno.",
+     "Come tutti i roditori ha incisivi forti che crescono sempre.",
+     "Ghiande e noci sono il suo cibo preferito per l'inverno.",
+     "La coda folta lo aiuta a stare in equilibrio sui rami."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "squirrel",
+     "squirrels"
+    ],
+    "indizi": [
+     "It climbs with agility.",
+     "It can hide food.",
+     "It has strong front teeth.",
+     "It gathers nuts and acorns for the winter.",
+     "It has a long bushy tail and lives in trees."
+    ],
+    "spiegazioni": [
+     "The squirrel runs up and down tree trunks with great agility.",
+     "It buries seeds and nuts to find them again in winter.",
+     "Like all rodents it has strong front teeth that never stop growing.",
+     "Acorns and nuts are its favourite winter food.",
+     "Its bushy tail helps it balance on branches."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "ardilla",
+     "ardillas"
+    ],
+    "indizi": [
+     "Trepa con agilidad.",
+     "Puede esconder comida.",
+     "Tiene incisivos fuertes.",
+     "Recoge nueces y bellotas para el invierno.",
+     "Tiene una cola larga y tupida y vive en los árboles."
+    ],
+    "spiegazioni": [
+     "La ardilla sube y baja por los troncos con gran agilidad.",
+     "Entierra semillas y nueces para encontrarlas en invierno.",
+     "Como todos los roedores tiene incisivos fuertes que crecen siempre.",
+     "Bellotas y nueces son su comida favorita para el invierno.",
+     "Su cola tupida la ayuda a mantener el equilibrio en las ramas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "esquilo",
+     "esquilos"
+    ],
+    "indizi": [
+     "Escala com agilidade.",
+     "Pode esconder comida.",
+     "Tem incisivos fortes.",
+     "Junta nozes e bolotas para o inverno.",
+     "Tem uma cauda longa e peluda e vive nas árvores."
+    ],
+    "spiegazioni": [
+     "O esquilo sobe e desce os troncos com grande agilidade.",
+     "Enterra sementes e nozes para encontrá-las no inverno.",
+     "Como todos os roedores tem incisivos fortes que crescem sempre.",
+     "Bolotas e nozes são sua comida preferida para o inverno.",
+     "A cauda peluda o ajuda a se equilibrar nos galhos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "écureuil",
+     "écureuils"
+    ],
+    "indizi": [
+     "Cela grimpe avec agilité.",
+     "Cela peut cacher sa nourriture.",
+     "Cela a des incisives solides.",
+     "Cela ramasse noix et glands pour l'hiver.",
+     "Cela a une longue queue touffue et vit dans les arbres."
+    ],
+    "spiegazioni": [
+     "L'écureuil monte et descend les troncs avec une grande agilité.",
+     "Il enterre graines et noix pour les retrouver en hiver.",
+     "Comme tous les rongeurs, il a des incisives solides qui poussent sans cesse.",
+     "Glands et noix sont sa nourriture préférée pour l'hiver.",
+     "Sa queue touffue l'aide à garder l'équilibre sur les branches."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Eichhörnchen",
+     "Eichhörnchens"
+    ],
+    "indizi": [
+     "Es klettert flink.",
+     "Es kann Futter verstecken.",
+     "Es hat kräftige Nagezähne.",
+     "Es sammelt Nüsse und Eicheln für den Winter.",
+     "Es hat einen langen buschigen Schwanz und lebt auf Bäumen."
+    ],
+    "spiegazioni": [
+     "Das Eichhörnchen flitzt geschickt Baumstämme hinauf und hinunter.",
+     "Es vergräbt Samen und Nüsse, um sie im Winter wiederzufinden.",
+     "Wie alle Nagetiere hat es kräftige, ständig wachsende Schneidezähne.",
+     "Eicheln und Nüsse sind sein liebstes Winterfutter.",
+     "Der buschige Schwanz hilft ihm, auf Ästen das Gleichgewicht zu halten."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-c0e6c1b531a05eb565c5",
+  "parola": "farfalla",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Sei zampe» conteneva un numero e «da adulta» tradiva il genere; il quinto era una definizione: indizi riscritti, quinto sul bruco.",
+  "portata": "internazionale",
+  "motivoPortata": "Insetto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "farfalla",
+     "farfalle"
+    ],
+    "indizi": [
+     "Visita spesso i fiori.",
+     "Ha ali delicate.",
+     "Attraversa uno stadio di crisalide.",
+     "Le sue ali sono coperte di squame colorate.",
+     "Prima di volare è stata un bruco."
+    ],
+    "spiegazioni": [
+     "Le farfalle si nutrono del nettare dei fiori.",
+     "Le ali della farfalla sono sottili e fragili.",
+     "Il bruco si chiude nella crisalide e ne esce farfalla.",
+     "I colori delle ali vengono da minuscole squame.",
+     "Ogni farfalla nasce come bruco e poi si trasforma."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "butterfly",
+     "butterflies"
+    ],
+    "indizi": [
+     "It often visits flowers.",
+     "It has delicate wings.",
+     "It goes through a chrysalis stage.",
+     "Its wings are covered with coloured scales.",
+     "Before flying, it was a caterpillar."
+    ],
+    "spiegazioni": [
+     "Butterflies feed on flower nectar.",
+     "A butterfly's wings are thin and fragile.",
+     "The caterpillar shuts itself in a chrysalis and comes out a butterfly.",
+     "The colours of the wings come from tiny scales.",
+     "Every butterfly starts life as a caterpillar and then transforms."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "mariposa",
+     "mariposas"
+    ],
+    "indizi": [
+     "Visita a menudo las flores.",
+     "Tiene alas delicadas.",
+     "Pasa por una fase de crisálida.",
+     "Sus alas están cubiertas de escamas de colores.",
+     "Antes de volar fue una oruga."
+    ],
+    "spiegazioni": [
+     "Las mariposas se alimentan del néctar de las flores.",
+     "Las alas de la mariposa son finas y frágiles.",
+     "La oruga se encierra en la crisálida y sale convertida en mariposa.",
+     "Los colores de las alas vienen de diminutas escamas.",
+     "Toda mariposa nace oruga y luego se transforma."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "borboleta",
+     "borboletas"
+    ],
+    "indizi": [
+     "Visita muitas vezes as flores.",
+     "Tem asas delicadas.",
+     "Passa por uma fase de crisálida.",
+     "Suas asas são cobertas de escamas coloridas.",
+     "Antes de voar, foi uma lagarta."
+    ],
+    "spiegazioni": [
+     "As borboletas se alimentam do néctar das flores.",
+     "As asas da borboleta são finas e frágeis.",
+     "A lagarta se fecha na crisálida e sai borboleta.",
+     "As cores das asas vêm de escamas minúsculas.",
+     "Toda borboleta nasce lagarta e depois se transforma."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "papillon",
+     "papillons"
+    ],
+    "indizi": [
+     "Cela butine souvent les fleurs.",
+     "Cela a des ailes délicates.",
+     "Cela passe par un stade de chrysalide.",
+     "Ses ailes sont couvertes d'écailles colorées.",
+     "Avant de voler, c'était une chenille."
+    ],
+    "spiegazioni": [
+     "Les papillons se nourrissent du nectar des fleurs.",
+     "Les ailes du papillon sont fines et fragiles.",
+     "La chenille s'enferme dans la chrysalide et en sort papillon.",
+     "Les couleurs des ailes viennent de minuscules écailles.",
+     "Chaque papillon naît chenille puis se transforme."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schmetterling",
+     "Schmetterlinge",
+     "Falter"
+    ],
+    "indizi": [
+     "Es besucht oft Blüten.",
+     "Es hat zarte Flügel.",
+     "Es macht ein Puppenstadium durch.",
+     "Seine Flügel sind mit bunten Schuppen bedeckt.",
+     "Bevor es flog, war es eine Raupe."
+    ],
+    "spiegazioni": [
+     "Schmetterlinge ernähren sich vom Nektar der Blüten.",
+     "Die Flügel des Schmetterlings sind dünn und zerbrechlich.",
+     "Die Raupe verpuppt sich und schlüpft als Schmetterling.",
+     "Die Farben der Flügel stammen von winzigen Schuppen.",
+     "Jeder Schmetterling beginnt als Raupe und verwandelt sich dann."
+    ]
+   }
+  }
+ }
+]

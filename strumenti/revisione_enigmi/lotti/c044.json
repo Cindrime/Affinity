@@ -1,0 +1,645 @@
+[
+ {
+  "id": "advanced-091-ambivalenza",
+  "parola": "ambivalenza",
+  "esito": "corretto",
+  "difficolta": "expert",
+  "motivo": "Il primo indizio (non è indecisione) partiva da una negazione poco utile e il quinto era una definizione: indizi riordinati dal generale (stato d'animo) al particolare (amare e odiare insieme).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola dotta con lo stesso nome e lo stesso uso in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "ambivalenza",
+     "ambivalenze"
+    ],
+    "indizi": [
+     "È uno stato d'animo.",
+     "Può riguardare una persona a cui teniamo.",
+     "Si provano attrazione e rifiuto nello stesso momento.",
+     "È come amare e odiare insieme la stessa cosa.",
+     "In psicologia indica sentimenti opposti verso lo stesso oggetto."
+    ],
+    "spiegazioni": [
+     "L'ambivalenza è un modo di sentire, non una decisione.",
+     "L'ambivalenza nasce spesso nei rapporti con genitori, partner o amici.",
+     "Nell'ambivalenza una cosa ci attira e ci respinge allo stesso tempo.",
+     "L'ambivalenza è il classico «odi et amo» del poeta latino.",
+     "Gli psicologi parlano di ambivalenza quando convivono emozioni opposte."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "ambivalence"
+    ],
+    "indizi": [
+     "It is a state of mind.",
+     "It can concern someone we care about.",
+     "You feel attraction and rejection at the same time.",
+     "It is like loving and hating the same thing at once.",
+     "In psychology it means opposite feelings towards the same object."
+    ],
+    "spiegazioni": [
+     "Ambivalence is a way of feeling, not a decision.",
+     "Ambivalence often arises in relationships with parents, partners or friends.",
+     "In ambivalence something attracts and repels us at the same time.",
+     "Ambivalence is the classic «I hate and I love» of the Latin poet.",
+     "Psychologists speak of ambivalence when opposite emotions coexist."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "ambivalencia"
+    ],
+    "indizi": [
+     "Es un estado de ánimo.",
+     "Puede tener que ver con alguien que nos importa.",
+     "Se sienten atracción y rechazo al mismo tiempo.",
+     "Es como amar y odiar a la vez lo mismo.",
+     "En psicología indica sentimientos opuestos hacia el mismo objeto."
+    ],
+    "spiegazioni": [
+     "La ambivalencia es una forma de sentir, no una decisión.",
+     "La ambivalencia surge a menudo con padres, pareja o amigos.",
+     "En la ambivalencia algo nos atrae y nos rechaza a la vez.",
+     "La ambivalencia es el clásico «odio y amo» del poeta latino.",
+     "Los psicólogos hablan de ambivalencia cuando conviven emociones opuestas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "ambivalência"
+    ],
+    "indizi": [
+     "É um estado de espírito.",
+     "Pode envolver alguém de quem gostamos.",
+     "Sentem-se atração e rejeição ao mesmo tempo.",
+     "É como amar e odiar a mesma coisa ao mesmo tempo.",
+     "Na psicologia indica sentimentos opostos em relação ao mesmo objeto."
+    ],
+    "spiegazioni": [
+     "A ambivalência é um jeito de sentir, não uma decisão.",
+     "A ambivalência surge muitas vezes com pais, parceiros ou amigos.",
+     "Na ambivalência algo nos atrai e nos afasta ao mesmo tempo.",
+     "A ambivalência é o clássico «odeio e amo» do poeta latino.",
+     "Os psicólogos falam de ambivalência quando convivem emoções opostas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "ambivalence"
+    ],
+    "indizi": [
+     "C'est un état d'âme.",
+     "Cela peut concerner quelqu'un qui compte pour nous.",
+     "On ressent attirance et rejet en même temps.",
+     "C'est comme aimer et détester la même chose à la fois.",
+     "En psychologie, cela désigne des sentiments opposés envers le même objet."
+    ],
+    "spiegazioni": [
+     "L'ambivalence est une façon de ressentir, pas une décision.",
+     "L'ambivalence naît souvent avec les parents, le partenaire ou les amis.",
+     "Dans l'ambivalence, une chose nous attire et nous repousse à la fois.",
+     "L'ambivalence, c'est le célèbre «je hais et j'aime» du poète latin.",
+     "Les psychologues parlent d'ambivalence quand des émotions opposées coexistent."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Ambivalenz",
+     "Ambivalenzen"
+    ],
+    "indizi": [
+     "Es ist ein Gemütszustand.",
+     "Es kann einen Menschen betreffen, der uns wichtig ist.",
+     "Man fühlt Anziehung und Ablehnung zugleich.",
+     "Es ist, als würde man dasselbe zugleich lieben und hassen.",
+     "In der Psychologie meint es gegensätzliche Gefühle gegenüber demselben Objekt."
+    ],
+    "spiegazioni": [
+     "Ambivalenz ist eine Art zu fühlen, keine Entscheidung.",
+     "Ambivalenz entsteht oft gegenüber Eltern, Partnern oder Freunden.",
+     "Bei Ambivalenz zieht uns etwas an und stößt uns zugleich ab.",
+     "Ambivalenz ist das klassische «Ich hasse und liebe» des römischen Dichters.",
+     "Psychologen sprechen von Ambivalenz, wenn gegensätzliche Gefühle nebeneinander bestehen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "advanced-091-euristica",
+  "parola": "euristica",
+  "esito": "corretto",
+  "difficolta": "expert",
+  "motivo": "«È studiata» tradiva il genere femminile, il secondo indizio (errori sistematici) era troppo tecnico per quella posizione e il quinto era una definizione: indizi riordinati, quinto su psicologia e informatica.",
+  "portata": "internazionale",
+  "motivoPortata": "Termine tecnico ma con lo stesso nome e lo stesso uso in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "euristica",
+     "euristiche"
+    ],
+    "indizi": [
+     "Si usa con la mente.",
+     "Fa risparmiare tempo e fatica.",
+     "È una scorciatoia per risolvere problemi.",
+     "Funziona spesso, ma può portare a errori sistematici.",
+     "Ne parlano la psicologia cognitiva e l'informatica."
+    ],
+    "spiegazioni": [
+     "L'euristica è un modo di ragionare, una strategia mentale.",
+     "Un'euristica permette di decidere in fretta senza calcolare tutto.",
+     "L'euristica è una regola pratica, come «scegli la marca che conosci».",
+     "Le euristiche funzionano bene di solito, ma creano errori prevedibili.",
+     "Gli psicologi studiano le euristiche delle persone, gli informatici quelle degli algoritmi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "heuristic",
+     "heuristics"
+    ],
+    "indizi": [
+     "It is used with the mind.",
+     "It saves time and effort.",
+     "It is a shortcut for solving problems.",
+     "It often works, but can lead to systematic errors.",
+     "Cognitive psychology and computer science talk about it."
+    ],
+    "spiegazioni": [
+     "A heuristic is a way of reasoning, a mental strategy.",
+     "A heuristic lets you decide quickly without calculating everything.",
+     "A heuristic is a rule of thumb, like «pick the brand you know».",
+     "Heuristics usually work well, but they create predictable errors.",
+     "Psychologists study human heuristics, computer scientists those of algorithms."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "heurística",
+     "heurísticas"
+    ],
+    "indizi": [
+     "Se usa con la mente.",
+     "Ahorra tiempo y esfuerzo.",
+     "Es un atajo para resolver problemas.",
+     "Suele funcionar, pero puede llevar a errores sistemáticos.",
+     "Hablan de esto la psicología cognitiva y la informática."
+    ],
+    "spiegazioni": [
+     "La heurística es una forma de razonar, una estrategia mental.",
+     "Una heurística permite decidir rápido sin calcularlo todo.",
+     "La heurística es una regla práctica, como «elige la marca que conoces».",
+     "Las heurísticas suelen funcionar, pero crean errores previsibles.",
+     "Los psicólogos estudian las heurísticas humanas; los informáticos, las de los algoritmos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "heurística",
+     "heurísticas"
+    ],
+    "indizi": [
+     "Usa-se com a mente.",
+     "Poupa tempo e esforço.",
+     "É um atalho para resolver problemas.",
+     "Costuma funcionar, mas pode levar a erros sistemáticos.",
+     "A psicologia cognitiva e a computação falam disso."
+    ],
+    "spiegazioni": [
+     "A heurística é um jeito de raciocinar, uma estratégia mental.",
+     "Uma heurística permite decidir rápido sem calcular tudo.",
+     "A heurística é uma regra prática, como «escolha a marca que você conhece».",
+     "As heurísticas costumam funcionar, mas criam erros previsíveis.",
+     "Psicólogos estudam as heurísticas humanas; cientistas da computação, as dos algoritmos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "heuristique",
+     "heuristiques"
+    ],
+    "indizi": [
+     "Cela s'utilise avec l'esprit.",
+     "Cela fait gagner du temps et des efforts.",
+     "C'est un raccourci pour résoudre des problèmes.",
+     "Cela marche souvent, mais peut mener à des erreurs systématiques.",
+     "La psychologie cognitive et l'informatique en parlent."
+    ],
+    "spiegazioni": [
+     "L'heuristique est une façon de raisonner, une stratégie mentale.",
+     "Une heuristique permet de décider vite sans tout calculer.",
+     "L'heuristique est une règle pratique, comme «prends la marque que tu connais».",
+     "Les heuristiques marchent souvent, mais créent des erreurs prévisibles.",
+     "Les psychologues étudient les heuristiques humaines, les informaticiens celles des algorithmes."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Heuristik",
+     "Heuristiken"
+    ],
+    "indizi": [
+     "Man benutzt es mit dem Verstand.",
+     "Es spart Zeit und Mühe.",
+     "Es ist eine Abkürzung zum Lösen von Problemen.",
+     "Es funktioniert oft, kann aber zu systematischen Fehlern führen.",
+     "Kognitive Psychologie und Informatik sprechen davon."
+    ],
+    "spiegazioni": [
+     "Eine Heuristik ist eine Denkweise, eine geistige Strategie.",
+     "Eine Heuristik erlaubt schnelle Entscheidungen ohne alles zu berechnen.",
+     "Eine Heuristik ist eine Faustregel, etwa «Nimm die Marke, die du kennst».",
+     "Heuristiken funktionieren meist gut, erzeugen aber vorhersehbare Fehler.",
+     "Psychologen untersuchen menschliche Heuristiken, Informatiker die von Algorithmen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "advanced-091-catarsi",
+  "parola": "catarsi",
+  "esito": "corretto",
+  "difficolta": "expert",
+  "motivo": "Il primo indizio conteneva il nome di Aristotele (nomi di persona non ammessi) e il quinto era una definizione: indizi riscritti dal generale (emozioni) al particolare (tragedia greca).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola dotta con lo stesso nome in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "catarsi"
+    ],
+    "indizi": [
+     "Riguarda le emozioni.",
+     "Può avvenire guardando un film o uno spettacolo.",
+     "Fa sentire liberi e più leggeri.",
+     "Nasce dalla tragedia greca, che purificava gli spettatori.",
+     "Nella Poetica è la purificazione delle passioni."
+    ],
+    "spiegazioni": [
+     "La catarsi è un'esperienza emotiva profonda.",
+     "Un film o un concerto possono portare alla catarsi.",
+     "Dopo la catarsi ci si sente sollevati, come dopo un pianto liberatorio.",
+     "Nel teatro greco la tragedia serviva a portare il pubblico alla catarsi.",
+     "Aristotele, nella Poetica, chiama catarsi la purificazione delle passioni."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "catharsis",
+     "catharses"
+    ],
+    "indizi": [
+     "It concerns emotions.",
+     "It can happen while watching a film or a show.",
+     "It makes you feel free and lighter.",
+     "It comes from Greek tragedy, which purified the audience.",
+     "In the Poetics it is the purging of the passions."
+    ],
+    "spiegazioni": [
+     "Catharsis is a deep emotional experience.",
+     "A film or a concert can bring catharsis.",
+     "After catharsis you feel relieved, as after a good cry.",
+     "In Greek theatre, tragedy aimed to bring the audience to catharsis.",
+     "Aristotle, in the Poetics, calls catharsis the purging of the passions."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "catarsis"
+    ],
+    "indizi": [
+     "Tiene que ver con las emociones.",
+     "Puede ocurrir viendo una película o un espectáculo.",
+     "Hace sentirse libre y más ligero.",
+     "Nace de la tragedia griega, que purificaba a los espectadores.",
+     "En la Poética es la purificación de las pasiones."
+    ],
+    "spiegazioni": [
+     "La catarsis es una experiencia emocional profunda.",
+     "Una película o un concierto pueden llevar a la catarsis.",
+     "Después de la catarsis uno se siente aliviado, como tras un llanto.",
+     "En el teatro griego la tragedia buscaba llevar al público a la catarsis.",
+     "Aristóteles, en la Poética, llama catarsis a la purificación de las pasiones."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "catarse"
+    ],
+    "indizi": [
+     "Tem a ver com as emoções.",
+     "Pode acontecer vendo um filme ou um espetáculo.",
+     "Faz sentir livre e mais leve.",
+     "Nasce da tragédia grega, que purificava os espectadores.",
+     "Na Poética é a purificação das paixões."
+    ],
+    "spiegazioni": [
+     "A catarse é uma experiência emocional profunda.",
+     "Um filme ou um show podem levar à catarse.",
+     "Depois da catarse a gente se sente aliviado, como depois de um choro.",
+     "No teatro grego a tragédia buscava levar o público à catarse.",
+     "Aristóteles, na Poética, chama de catarse a purificação das paixões."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "catharsis"
+    ],
+    "indizi": [
+     "Cela concerne les émotions.",
+     "Cela peut arriver en regardant un film ou un spectacle.",
+     "Cela fait se sentir libre et plus léger.",
+     "Cela vient de la tragédie grecque, qui purifiait les spectateurs.",
+     "Dans la Poétique, c'est la purgation des passions."
+    ],
+    "spiegazioni": [
+     "La catharsis est une expérience émotionnelle profonde.",
+     "Un film ou un concert peuvent mener à la catharsis.",
+     "Après la catharsis, on se sent soulagé, comme après avoir pleuré.",
+     "Dans le théâtre grec, la tragédie visait la catharsis du public.",
+     "Aristote, dans la Poétique, appelle catharsis la purgation des passions."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Katharsis"
+    ],
+    "indizi": [
+     "Es betrifft die Gefühle.",
+     "Es kann beim Anschauen eines Films oder einer Aufführung geschehen.",
+     "Es lässt einen sich frei und leichter fühlen.",
+     "Es stammt aus der griechischen Tragödie, die die Zuschauer reinigte.",
+     "In der Poetik ist es die Reinigung der Leidenschaften."
+    ],
+    "spiegazioni": [
+     "Katharsis ist ein tiefes Gefühlserlebnis.",
+     "Ein Film oder ein Konzert kann zur Katharsis führen.",
+     "Nach der Katharsis fühlt man sich erleichtert, wie nach dem Weinen.",
+     "Im griechischen Theater sollte die Tragödie das Publikum zur Katharsis führen.",
+     "Aristoteles nennt in der Poetik die Reinigung der Leidenschaften Katharsis."
+    ]
+   }
+  }
+ },
+ {
+  "id": "advanced-091-omeostasi",
+  "parola": "omeostasi",
+  "esito": "corretto",
+  "difficolta": "legendary",
+  "motivo": "Il primo indizio era già molto stretto e il quinto era una definizione: indizi riordinati dal generale (riguarda il corpo) al particolare (equilibrio interno).",
+  "portata": "internazionale",
+  "motivoPortata": "Termine scientifico con lo stesso nome in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "omeostasi"
+    ],
+    "indizi": [
+     "Riguarda il corpo.",
+     "Lo scopo è mantenere tutto stabile.",
+     "Sudare quando fa caldo ne fa parte.",
+     "Tiene sotto controllo temperatura, zuccheri e acqua nel corpo.",
+     "È l'equilibrio interno che un organismo mantiene anche quando fuori tutto cambia."
+    ],
+    "spiegazioni": [
+     "L'omeostasi è un processo che avviene in ogni organismo vivente.",
+     "Grazie all'omeostasi le condizioni interne restano costanti.",
+     "Quando fa caldo sudiamo per raffreddarci: è omeostasi.",
+     "L'omeostasi regola la temperatura, la glicemia e la quantità d'acqua.",
+     "Senza omeostasi il corpo non potrebbe adattarsi ai cambiamenti esterni."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "homeostasis"
+    ],
+    "indizi": [
+     "It concerns the body.",
+     "The aim is to keep everything stable.",
+     "Sweating when it is hot is part of it.",
+     "It keeps temperature, sugar and water in the body under control.",
+     "It is the inner balance an organism keeps even when everything outside changes."
+    ],
+    "spiegazioni": [
+     "Homeostasis is a process that takes place in every living organism.",
+     "Thanks to homeostasis, inner conditions stay constant.",
+     "When it is hot we sweat to cool down: that is homeostasis.",
+     "Homeostasis regulates temperature, blood sugar and the amount of water.",
+     "Without homeostasis the body could not adapt to outside changes."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "homeostasis",
+     "homeostasia"
+    ],
+    "indizi": [
+     "Tiene que ver con el cuerpo.",
+     "El objetivo es mantener todo estable.",
+     "Sudar cuando hace calor forma parte de esto.",
+     "Controla la temperatura, el azúcar y el agua del cuerpo.",
+     "Es el equilibrio interno que un organismo mantiene aunque fuera todo cambie."
+    ],
+    "spiegazioni": [
+     "La homeostasis es un proceso que ocurre en todo organismo vivo.",
+     "Gracias a la homeostasis las condiciones internas se mantienen constantes.",
+     "Cuando hace calor sudamos para enfriarnos: eso es homeostasis.",
+     "La homeostasis regula la temperatura, la glucosa y la cantidad de agua.",
+     "Sin homeostasis el cuerpo no podría adaptarse a los cambios externos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "homeostase",
+     "homeostasia"
+    ],
+    "indizi": [
+     "Tem a ver com o corpo.",
+     "O objetivo é manter tudo estável.",
+     "Suar quando faz calor faz parte disso.",
+     "Controla a temperatura, o açúcar e a água do corpo.",
+     "É o equilíbrio interno que um organismo mantém mesmo quando tudo lá fora muda."
+    ],
+    "spiegazioni": [
+     "A homeostase é um processo que acontece em todo organismo vivo.",
+     "Graças à homeostase as condições internas ficam constantes.",
+     "Quando faz calor suamos para nos refrescar: isso é homeostase.",
+     "A homeostase regula a temperatura, a glicose e a quantidade de água.",
+     "Sem homeostase o corpo não conseguiria se adaptar às mudanças externas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "homéostasie"
+    ],
+    "indizi": [
+     "Cela concerne le corps.",
+     "Le but est de tout garder stable.",
+     "Transpirer quand il fait chaud en fait partie.",
+     "Cela contrôle la température, le sucre et l'eau dans le corps.",
+     "C'est l'équilibre interne qu'un organisme garde même quand tout change dehors."
+    ],
+    "spiegazioni": [
+     "L'homéostasie est un processus présent dans tout organisme vivant.",
+     "Grâce à l'homéostasie, les conditions internes restent constantes.",
+     "Quand il fait chaud, on transpire pour se rafraîchir : c'est l'homéostasie.",
+     "L'homéostasie règle la température, la glycémie et la quantité d'eau.",
+     "Sans homéostasie, le corps ne pourrait pas s'adapter aux changements extérieurs."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Homöostase"
+    ],
+    "indizi": [
+     "Es betrifft den Körper.",
+     "Das Ziel ist, alles stabil zu halten.",
+     "Schwitzen bei Hitze gehört dazu.",
+     "Es hält Temperatur, Zucker und Wasser im Körper unter Kontrolle.",
+     "Es ist das innere Gleichgewicht, das ein Organismus hält, auch wenn draußen alles wechselt."
+    ],
+    "spiegazioni": [
+     "Homöostase ist ein Vorgang in jedem lebenden Organismus.",
+     "Dank Homöostase bleiben die inneren Bedingungen konstant.",
+     "Wenn es heiß ist, schwitzen wir zur Kühlung: das ist Homöostase.",
+     "Homöostase regelt Temperatur, Blutzucker und Wassermenge.",
+     "Ohne Homöostase könnte sich der Körper nicht an äußere Veränderungen anpassen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00003",
+  "parola": "memoria",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Può essere influenzata» tradiva il genere femminile, gli indizi erano lunghi e simili tra loro e il quinto era una definizione: indizi riscritti dal generale al particolare.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola di base comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "memoria",
+     "memorie"
+    ],
+    "indizi": [
+     "Varia molto da persona a persona.",
+     "Le emozioni ci giocano un ruolo importante.",
+     "Si allena studiando e ripetendo.",
+     "Con l'età a volte si indebolisce.",
+     "Permette di ricordare persone, fatti e informazioni."
+    ],
+    "spiegazioni": [
+     "C'è chi ricorda tutto e chi dimentica facilmente: la memoria è personale.",
+     "Ricordiamo meglio ciò che ci ha emozionato, nel bene e nel male.",
+     "Ripetere e studiare con costanza rafforza la memoria.",
+     "Invecchiando la memoria può diventare meno pronta.",
+     "La memoria conserva volti, eventi, numeri e tutto ciò che abbiamo imparato."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "memory",
+     "memories"
+    ],
+    "indizi": [
+     "It varies a lot from person to person.",
+     "Emotions play an important part in it.",
+     "It is trained by studying and repeating.",
+     "With age it sometimes weakens.",
+     "It lets you recall people, facts and information."
+    ],
+    "spiegazioni": [
+     "Some people recall everything, others forget easily: memory is personal.",
+     "We remember better what moved us, for good or bad.",
+     "Repeating and studying regularly strengthens memory.",
+     "As we age, memory can become less sharp.",
+     "Memory keeps faces, events, numbers and everything we have learned."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "memoria",
+     "memorias"
+    ],
+    "indizi": [
+     "Varía mucho de una persona a otra.",
+     "Las emociones tienen un papel importante en esto.",
+     "Se entrena estudiando y repitiendo.",
+     "Con la edad a veces se debilita.",
+     "Permite recordar personas, hechos e información."
+    ],
+    "spiegazioni": [
+     "Hay quien recuerda todo y quien olvida fácilmente: la memoria es personal.",
+     "Recordamos mejor lo que nos emocionó, para bien o para mal.",
+     "Repetir y estudiar con constancia refuerza la memoria.",
+     "Al envejecer la memoria puede volverse menos ágil.",
+     "La memoria guarda caras, sucesos, números y todo lo aprendido."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "memória",
+     "memórias"
+    ],
+    "indizi": [
+     "Varia muito de pessoa para pessoa.",
+     "As emoções têm um papel importante nisso.",
+     "Treina-se estudando e repetindo.",
+     "Com a idade às vezes enfraquece.",
+     "Permite lembrar pessoas, fatos e informações."
+    ],
+    "spiegazioni": [
+     "Tem gente que lembra de tudo e gente que esquece fácil: a memória é pessoal.",
+     "Lembramos melhor o que nos emocionou, para o bem ou para o mal.",
+     "Repetir e estudar com constância reforça a memória.",
+     "Com o envelhecimento a memória pode ficar menos ágil.",
+     "A memória guarda rostos, fatos, números e tudo o que aprendemos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "mémoire",
+     "mémoires"
+    ],
+    "indizi": [
+     "Cela varie beaucoup d'une personne à l'autre.",
+     "Les émotions y jouent un rôle important.",
+     "Cela s'entraîne en étudiant et en répétant.",
+     "Avec l'âge, cela s'affaiblit parfois.",
+     "Cela permet de se rappeler des personnes, des faits et des informations."
+    ],
+    "spiegazioni": [
+     "Certains se rappellent tout, d'autres oublient facilement : la mémoire est personnelle.",
+     "On se rappelle mieux ce qui nous a émus, en bien ou en mal.",
+     "Répéter et étudier régulièrement renforce la mémoire.",
+     "En vieillissant, la mémoire peut devenir moins vive.",
+     "La mémoire garde visages, événements, nombres et tout ce qu'on a appris."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Gedächtnis",
+     "Erinnerung",
+     "Erinnerungsvermögen"
+    ],
+    "indizi": [
+     "Es ist von Mensch zu Mensch sehr verschieden.",
+     "Gefühle spielen dabei eine wichtige Rolle.",
+     "Man trainiert es durch Lernen und Wiederholen.",
+     "Mit dem Alter wird es manchmal schwächer.",
+     "Damit behält man Menschen, Ereignisse und Informationen im Kopf."
+    ],
+    "spiegazioni": [
+     "Manche behalten alles, andere vergessen leicht: Das Gedächtnis ist persönlich.",
+     "Wir behalten besser, was uns bewegt hat, im Guten wie im Schlechten.",
+     "Regelmäßiges Wiederholen und Lernen stärkt das Gedächtnis.",
+     "Im Alter kann das Gedächtnis langsamer werden.",
+     "Das Gedächtnis speichert Gesichter, Ereignisse, Zahlen und alles Gelernte."
+    ]
+   }
+  }
+ }
+]

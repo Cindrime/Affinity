@@ -1,0 +1,665 @@
+[
+ {
+  "id": "gen-5c955c284348e2af962c",
+  "parola": "coniglio",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Buono; tolto «Sono erbivoro» (maschile, tradiva il genere) nel secondo indizio.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "coniglio",
+     "conigli"
+    ],
+    "indizi": [
+     "Posso scavare una tana.",
+     "Mangio solo vegetali e i miei incisivi non smettono di crescere.",
+     "Le mie zampe posteriori sono adatte al salto.",
+     "Ho orecchie lunghe e una coda corta.",
+     "Sono un piccolo lagomorfo spesso allevato come animale domestico."
+    ],
+    "spiegazioni": [
+     "Il coniglio selvatico scava tane, ma lo fanno anche volpi, talpe e tassi.",
+     "Mangia erba e verdure; i suoi incisivi crescono sempre e si consumano rosicchiando.",
+     "Le zampe posteriori lunghe e forti gli permettono salti e scatti rapidi.",
+     "Orecchie lunghe e codino corto lasciano solo coniglio e lepre.",
+     "I lagomorfi sono coniglio, lepre e pika; solo il coniglio è comune come animale domestico."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "rabbit",
+     "rabbits",
+     "bunny"
+    ],
+    "indizi": [
+     "I can dig a burrow.",
+     "I eat only plants and my front teeth never stop growing.",
+     "My hind legs are made for jumping.",
+     "I have long ears and a short tail.",
+     "A small lagomorph often kept as a pet."
+    ],
+    "spiegazioni": [
+     "Wild rabbits dig burrows, but so do foxes, moles and badgers.",
+     "It eats grass and vegetables; its front teeth keep growing and wear down by gnawing.",
+     "Long, strong hind legs let it jump and dash quickly.",
+     "Long ears and a short tail leave only rabbit and hare.",
+     "Lagomorphs are rabbits, hares and pikas; only the rabbit is a common pet."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "conejo",
+     "conejos"
+    ],
+    "indizi": [
+     "Puedo excavar una madriguera.",
+     "Solo como plantas y mis incisivos no dejan de crecer.",
+     "Mis patas traseras están hechas para saltar.",
+     "Tengo orejas largas y una cola corta.",
+     "Pequeño lagomorfo que a menudo se tiene como mascota."
+    ],
+    "spiegazioni": [
+     "El conejo salvaje excava madrigueras, pero también lo hacen zorros, topos y tejones.",
+     "Come hierba y verduras; sus incisivos crecen siempre y se desgastan al roer.",
+     "Sus patas traseras largas y fuertes le permiten saltar y correr rápido.",
+     "Orejas largas y cola corta dejan solo conejo y liebre.",
+     "Los lagomorfos son conejos, liebres y picas; solo el conejo es mascota común."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "coelho",
+     "coelhos"
+    ],
+    "indizi": [
+     "Posso cavar uma toca.",
+     "Só como plantas e meus dentes da frente não param de crescer.",
+     "Minhas patas traseiras são feitas para saltar.",
+     "Tenho orelhas longas e um rabo curto.",
+     "Pequeno lagomorfo muitas vezes criado como animal de estimação."
+    ],
+    "spiegazioni": [
+     "O coelho selvagem cava tocas, mas raposas, toupeiras e texugos também.",
+     "Come capim e verduras; seus dentes da frente crescem sempre e se gastam ao roer.",
+     "Patas traseiras longas e fortes permitem saltos e arrancadas rápidas.",
+     "Orelhas longas e rabo curto deixam só coelho e lebre.",
+     "Lagomorfos são coelhos, lebres e picas; só o coelho é bicho de estimação comum."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "lapin",
+     "lapins"
+    ],
+    "indizi": [
+     "Je peux creuser un terrier.",
+     "Je ne mange que des plantes et mes incisives poussent sans arrêt.",
+     "Mes pattes arrière sont faites pour sauter.",
+     "J'ai de longues oreilles et une queue courte.",
+     "Petit lagomorphe souvent gardé comme animal de compagnie."
+    ],
+    "spiegazioni": [
+     "Le lapin sauvage creuse des terriers, comme le renard, la taupe et le blaireau.",
+     "Il mange herbe et légumes ; ses incisives poussent toujours et s'usent en rongeant.",
+     "Ses longues pattes arrière puissantes lui permettent de sauter et de filer vite.",
+     "Longues oreilles et queue courte : il ne reste que le lapin et le lièvre.",
+     "Les lagomorphes sont lapins, lièvres et pikas ; seul le lapin est un animal de compagnie courant."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kaninchen",
+     "Karnickel"
+    ],
+    "indizi": [
+     "Ich kann einen Bau graben.",
+     "Ich fresse nur Pflanzen, und meine Schneidezähne wachsen ständig nach.",
+     "Meine Hinterbeine sind zum Springen gemacht.",
+     "Ich habe lange Ohren und einen kurzen Schwanz.",
+     "Ein kleiner Pflanzenfresser, den man oft als Haustier hält."
+    ],
+    "spiegazioni": [
+     "Wildkaninchen graben Baue, aber auch Füchse, Maulwürfe und Dachse.",
+     "Es frisst Gras und Gemüse; die Schneidezähne wachsen immer und nutzen sich beim Nagen ab.",
+     "Lange, kräftige Hinterbeine erlauben Sprünge und schnelle Sprints.",
+     "Lange Ohren und kurzer Schwanz lassen nur Kaninchen und Hase übrig.",
+     "Kaninchen gehören zu den Hasenartigen und sind beliebte Haustiere."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-5dbb0b6925bd0ebf1bd4",
+  "parola": "cometa",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Chioma» al terzo indizio la rivelava subito: spostata al quarto; nuovo terzo indizio sulla provenienza e quinto senza ripetere la coda.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cometa",
+     "comete"
+    ],
+    "indizi": [
+     "Orbita attorno al Sole.",
+     "Contiene materiali volatili.",
+     "Viene dalle zone più fredde e lontane del sistema solare.",
+     "Vicino al Sole sviluppa una chioma e una lunga coda.",
+     "È un piccolo corpo celeste di ghiaccio e polvere, chiamato «palla di neve sporca»."
+    ],
+    "spiegazioni": [
+     "Pianeti, asteroidi e comete girano tutti attorno al Sole.",
+     "Le comete contengono ghiacci che diventano gas quando si scaldano.",
+     "Molte comete arrivano dalla fascia di Kuiper e dalla lontana nube di Oort.",
+     "Il calore del Sole fa evaporare i ghiacci: nascono la chioma e la coda.",
+     "La cometa è un nucleo di ghiaccio e polvere, detto palla di neve sporca."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "comet",
+     "comets"
+    ],
+    "indizi": [
+     "It orbits the Sun.",
+     "It contains volatile materials.",
+     "It comes from the coldest, most distant parts of the solar system.",
+     "Near the Sun it develops a coma and a long tail.",
+     "A small body of ice and dust, called a “dirty snowball”."
+    ],
+    "spiegazioni": [
+     "Planets, asteroids and comets all go around the Sun.",
+     "Comets hold ices that turn into gas when they warm up.",
+     "Many comets come from the Kuiper belt and the distant Oort cloud.",
+     "The Sun's heat vaporises the ice, forming the coma and the tail.",
+     "A comet is a core of ice and dust, nicknamed a dirty snowball."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cometa",
+     "cometas"
+    ],
+    "indizi": [
+     "Orbita alrededor del Sol.",
+     "Contiene materiales volátiles.",
+     "Viene de las zonas más frías y lejanas del sistema solar.",
+     "Cerca del Sol desarrolla una cabellera y una larga cola.",
+     "Pequeño cuerpo de hielo y polvo, llamado «bola de nieve sucia»."
+    ],
+    "spiegazioni": [
+     "Planetas, asteroides y cometas giran todos alrededor del Sol.",
+     "Los cometas contienen hielos que se vuelven gas al calentarse.",
+     "Muchos cometas llegan del cinturón de Kuiper y de la lejana nube de Oort.",
+     "El calor del Sol evapora el hielo y forma la cabellera y la cola.",
+     "Un cometa es un núcleo de hielo y polvo, apodado bola de nieve sucia."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cometa",
+     "cometas"
+    ],
+    "indizi": [
+     "Orbita em torno do Sol.",
+     "Contém materiais voláteis.",
+     "Vem das regiões mais frias e distantes do sistema solar.",
+     "Perto do Sol desenvolve uma cabeleira e uma longa cauda.",
+     "Pequeno corpo de gelo e poeira, chamado de “bola de neve suja”."
+    ],
+    "spiegazioni": [
+     "Planetas, asteroides e cometas giram todos em torno do Sol.",
+     "Os cometas têm gelos que viram gás quando esquentam.",
+     "Muitos cometas vêm do cinturão de Kuiper e da distante nuvem de Oort.",
+     "O calor do Sol evapora o gelo e forma a cabeleira e a cauda.",
+     "Um cometa é um núcleo de gelo e poeira, apelidado de bola de neve suja."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "comète",
+     "comètes"
+    ],
+    "indizi": [
+     "Cela tourne autour du Soleil.",
+     "Cela contient des matières volatiles.",
+     "Cela vient des zones les plus froides et lointaines du système solaire.",
+     "Près du Soleil, cela développe une chevelure et une longue queue.",
+     "Petit corps de glace et de poussière, surnommé « boule de neige sale »."
+    ],
+    "spiegazioni": [
+     "Planètes, astéroïdes et comètes tournent tous autour du Soleil.",
+     "Les comètes contiennent des glaces qui deviennent gaz en se réchauffant.",
+     "Beaucoup de comètes viennent de la ceinture de Kuiper et du lointain nuage d'Oort.",
+     "La chaleur du Soleil vaporise la glace : naissent la chevelure et la queue.",
+     "Une comète est un noyau de glace et de poussière, surnommé boule de neige sale."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Komet",
+     "Kometen"
+    ],
+    "indizi": [
+     "Es kreist um die Sonne.",
+     "Es enthält flüchtige Stoffe.",
+     "Es kommt aus den kältesten, fernsten Gegenden des Sonnensystems.",
+     "Nahe der Sonne bildet es eine Koma und einen langen Schweif.",
+     "Ein kleiner Körper aus Eis und Staub, „schmutziger Schneeball“ genannt."
+    ],
+    "spiegazioni": [
+     "Planeten, Asteroiden und Kometen kreisen alle um die Sonne.",
+     "Kometen enthalten Eis, das beim Erwärmen zu Gas wird.",
+     "Viele Kometen kommen aus dem Kuipergürtel und der fernen Oortschen Wolke.",
+     "Die Sonnenwärme verdampft das Eis: So entstehen Koma und Schweif.",
+     "Ein Komet ist ein Kern aus Eis und Staub, genannt schmutziger Schneeball."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-6173105770dccca83f6a",
+  "parola": "ciliegia",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Terzo indizio troppo largo (aggiunto il nocciolo); quinto ripeteva picciolo e nocciolo, ora dice colore e nome scientifico.",
+  "portata": "internazionale",
+  "motivoPortata": "Frutto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "ciliegia",
+     "ciliegie",
+     "ciliege"
+    ],
+    "indizi": [
+     "È un frutto estivo.",
+     "Cresce su alberi.",
+     "Ha un nocciolo e un peduncolo sottile.",
+     "Spesso pendiamo a coppie da un rametto, come piccoli orecchini.",
+     "Piccolo frutto rosso e lucido del Prunus avium."
+    ],
+    "spiegazioni": [
+     "La ciliegia matura all'inizio dell'estate.",
+     "Cresce sul ciliegio, un albero da frutto.",
+     "Ha un nocciolo duro al centro e un gambo lungo e sottile.",
+     "Le ciliegie nascono spesso a coppie e i bambini se le appendono alle orecchie.",
+     "Prunus avium è il nome scientifico del ciliegio dolce."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "cherry",
+     "cherries"
+    ],
+    "indizi": [
+     "It is a summer fruit.",
+     "It grows on trees.",
+     "It has a stone and a thin stalk.",
+     "They often hang in pairs from a twig, like small earrings.",
+     "A small, shiny red fruit of Prunus avium."
+    ],
+    "spiegazioni": [
+     "Cherries ripen at the start of summer.",
+     "They grow on the cherry tree, a fruit tree.",
+     "There is a hard stone inside and a long, thin stalk.",
+     "Cherries often grow in pairs, and children hang them over their ears.",
+     "Prunus avium is the scientific name of the sweet cherry tree."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cereza",
+     "cerezas"
+    ],
+    "indizi": [
+     "Es una fruta de verano.",
+     "Crece en los árboles.",
+     "Tiene hueso y un rabito fino.",
+     "Suelen colgar en pareja de una ramita, como pequeños pendientes.",
+     "Pequeña fruta roja y brillante del Prunus avium."
+    ],
+    "spiegazioni": [
+     "La cereza madura a principios del verano.",
+     "Crece en el cerezo, un árbol frutal.",
+     "Tiene un hueso duro dentro y un rabito largo y fino.",
+     "Las cerezas suelen nacer en pares y los niños se las cuelgan de las orejas.",
+     "Prunus avium es el nombre científico del cerezo dulce."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cereja",
+     "cerejas"
+    ],
+    "indizi": [
+     "É uma fruta de verão.",
+     "Cresce em árvores.",
+     "Tem caroço e um cabinho fino.",
+     "Muitas vezes pendem em pares de um raminho, como pequenos brincos.",
+     "Pequena fruta vermelha e brilhante do Prunus avium."
+    ],
+    "spiegazioni": [
+     "A cereja amadurece no começo do verão.",
+     "Cresce na cerejeira, uma árvore frutífera.",
+     "Tem um caroço duro dentro e um cabinho longo e fino.",
+     "As cerejas nascem muitas vezes em pares e as crianças as penduram nas orelhas.",
+     "Prunus avium é o nome científico da cerejeira doce."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "cerise",
+     "cerises"
+    ],
+    "indizi": [
+     "C'est un fruit d'été.",
+     "Cela pousse sur les arbres.",
+     "Cela a un noyau et une fine queue.",
+     "Cela pend souvent par paires d'une brindille, comme de petites boucles d'oreilles.",
+     "Petit fruit rouge et brillant du Prunus avium."
+    ],
+    "spiegazioni": [
+     "La cerise mûrit au début de l'été.",
+     "Elle pousse sur le cerisier, un arbre fruitier.",
+     "Elle a un noyau dur au centre et une queue longue et fine.",
+     "Les cerises poussent souvent par deux et les enfants les accrochent à leurs oreilles.",
+     "Prunus avium est le nom scientifique du merisier, le cerisier doux."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kirsche",
+     "Kirschen"
+    ],
+    "indizi": [
+     "Es ist eine Sommerfrucht.",
+     "Sie wächst an Bäumen.",
+     "Sie hat einen Kern und einen dünnen Stiel.",
+     "Sie hängt oft paarweise an einem Zweig, wie kleine Ohrringe.",
+     "Kleine, glänzend rote Frucht von Prunus avium."
+    ],
+    "spiegazioni": [
+     "Kirschen werden am Anfang des Sommers reif.",
+     "Sie wachsen am Kirschbaum, einem Obstbaum.",
+     "Innen sitzt ein harter Kern, außen ein langer, dünner Stiel.",
+     "Kirschen wachsen oft paarweise, und Kinder hängen sie sich über die Ohren.",
+     "Prunus avium ist der wissenschaftliche Name der Süßkirsche."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-62699fd6aa86f68c7fd5",
+  "parola": "magnete",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Attiro il ferro» al secondo indizio lo rivelava troppo presto e il quinto conteneva la radice («magnetico»): indizi riordinati e riscritti.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "magnete",
+     "magneti",
+     "calamita",
+     "calamite"
+    ],
+    "indizi": [
+     "Posso agire a distanza, senza toccare.",
+     "Posso agire anche attraverso un foglio di carta.",
+     "Ho un polo nord e un polo sud.",
+     "Posso tenere un biglietto attaccato al frigorifero.",
+     "Attiro il ferro; ne puoi creare uno avvolgendo filo elettrico attorno a un chiodo."
+    ],
+    "spiegazioni": [
+     "Il magnete esercita la sua forza a distanza, senza contatto.",
+     "Il campo magnetico passa attraverso carta, plastica e legno.",
+     "Ogni magnete ha due poli, nord e sud, come la Terra.",
+     "Le calamite da frigo tengono fermi biglietti e foto.",
+     "Una bobina percorsa da corrente attorno a un chiodo diventa un elettromagnete."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "magnet",
+     "magnets"
+    ],
+    "indizi": [
+     "I can act at a distance, without touching.",
+     "I can even act through a sheet of paper.",
+     "I have a north pole and a south pole.",
+     "I can hold a note on the fridge.",
+     "I attract iron; you can make one by winding electric wire around a nail."
+    ],
+    "spiegazioni": [
+     "A magnet exerts its force at a distance, without contact.",
+     "The magnetic field passes through paper, plastic and wood.",
+     "Every magnet has two poles, north and south, like the Earth.",
+     "Fridge magnets hold notes and photos in place.",
+     "A coil carrying current around a nail becomes an electromagnet."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "imán",
+     "imanes"
+    ],
+    "indizi": [
+     "Puedo actuar a distancia, sin tocar.",
+     "Puedo actuar incluso a través de una hoja de papel.",
+     "Tengo un polo norte y un polo sur.",
+     "Puedo sujetar una nota en la nevera.",
+     "Atraigo el hierro; puedes crear uno enrollando cable eléctrico alrededor de un clavo."
+    ],
+    "spiegazioni": [
+     "El imán ejerce su fuerza a distancia, sin contacto.",
+     "El campo magnético atraviesa papel, plástico y madera.",
+     "Todo imán tiene dos polos, norte y sur, como la Tierra.",
+     "Los imanes de nevera sujetan notas y fotos.",
+     "Una bobina con corriente alrededor de un clavo se convierte en electroimán."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "ímã",
+     "ímãs",
+     "imã",
+     "imãs",
+     "íman"
+    ],
+    "indizi": [
+     "Posso agir à distância, sem tocar.",
+     "Posso agir até através de uma folha de papel.",
+     "Tenho um polo norte e um polo sul.",
+     "Posso segurar um bilhete na geladeira.",
+     "Atraio o ferro; você pode criar um enrolando fio elétrico em volta de um prego."
+    ],
+    "spiegazioni": [
+     "O ímã exerce sua força à distância, sem contato.",
+     "O campo magnético atravessa papel, plástico e madeira.",
+     "Todo ímã tem dois polos, norte e sul, como a Terra.",
+     "Ímãs de geladeira seguram bilhetes e fotos.",
+     "Uma bobina com corrente em volta de um prego vira um eletroímã."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "aimant",
+     "aimants"
+    ],
+    "indizi": [
+     "Je peux agir à distance, sans toucher.",
+     "Je peux agir même à travers une feuille de papier.",
+     "J'ai un pôle nord et un pôle sud.",
+     "Je peux tenir un mot sur le frigo.",
+     "J'attire le fer ; on peut en créer un en enroulant un fil électrique autour d'un clou."
+    ],
+    "spiegazioni": [
+     "L'aimant exerce sa force à distance, sans contact.",
+     "Le champ magnétique traverse le papier, le plastique et le bois.",
+     "Tout aimant a deux pôles, nord et sud, comme la Terre.",
+     "Les aimants de frigo retiennent mots et photos.",
+     "Une bobine parcourue de courant autour d'un clou devient un électroaimant."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Magnet",
+     "Magneten",
+     "Magnete"
+    ],
+    "indizi": [
+     "Ich kann aus der Ferne wirken, ohne zu berühren.",
+     "Ich wirke sogar durch ein Blatt Papier.",
+     "Ich habe einen Nordpol und einen Südpol.",
+     "Ich kann einen Zettel am Kühlschrank halten.",
+     "Ich ziehe Eisen an; man baut mich auch aus einem Nagel, umwickelt mit Stromdraht."
+    ],
+    "spiegazioni": [
+     "Ein Magnet wirkt aus der Ferne, ohne Berührung.",
+     "Das Magnetfeld geht durch Papier, Plastik und Holz.",
+     "Jeder Magnet hat zwei Pole, Nord und Süd, wie die Erde.",
+     "Kühlschrankmagnete halten Zettel und Fotos fest.",
+     "Eine stromdurchflossene Spule um einen Nagel wird zum Elektromagneten."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-64d50a288be4d8f12f5b",
+  "parola": "pettine",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il quinto indizio ripeteva il quarto («districare i capelli»): sostituito con la riga dei capelli.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "pettine",
+     "pettini"
+    ],
+    "indizi": [
+     "Può essere in legno.",
+     "Si porta talvolta in tasca.",
+     "Ha una fila di denti.",
+     "Serve a districare i capelli.",
+     "Lo passi tra i capelli per fare la riga."
+    ],
+    "spiegazioni": [
+     "Esistono pettini di legno, di plastica, di osso e di metallo.",
+     "È piccolo e leggero, quindi entra facilmente in tasca.",
+     "I denti del pettine sono le sue punte fitte e allineate.",
+     "Passato tra i capelli scioglie i nodi; lo fa anche la spazzola.",
+     "Con i denti del pettine si traccia la riga dei capelli."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "comb",
+     "combs"
+    ],
+    "indizi": [
+     "It can be made of wood.",
+     "It is sometimes carried in a pocket.",
+     "It has a row of teeth.",
+     "It is used to untangle hair.",
+     "You run it through your hair to make a parting."
+    ],
+    "spiegazioni": [
+     "Combs are made of wood, plastic, bone or metal.",
+     "It is small and light, so it fits easily in a pocket.",
+     "A comb's teeth are its thin points set in a row.",
+     "Run through hair it removes knots; a brush does too.",
+     "With the teeth of a comb you draw the parting in your hair."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "peine",
+     "peines"
+    ],
+    "indizi": [
+     "Puede ser de madera.",
+     "A veces se lleva en el bolsillo.",
+     "Tiene una fila de dientes.",
+     "Sirve para desenredar el pelo.",
+     "Lo pasas por el pelo para hacerte la raya."
+    ],
+    "spiegazioni": [
+     "Hay peines de madera, plástico, hueso y metal.",
+     "Es pequeño y ligero, así que cabe fácilmente en el bolsillo.",
+     "Los dientes del peine son sus puntas finas y alineadas.",
+     "Pasado por el pelo deshace los nudos; el cepillo también.",
+     "Con los dientes del peine se marca la raya del pelo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "pente",
+     "pentes"
+    ],
+    "indizi": [
+     "Pode ser de madeira.",
+     "Às vezes se leva no bolso.",
+     "Tem uma fileira de dentes.",
+     "Serve para desembaraçar o cabelo.",
+     "Você o passa no cabelo para fazer a risca."
+    ],
+    "spiegazioni": [
+     "Existem pentes de madeira, plástico, osso e metal.",
+     "É pequeno e leve, então cabe fácil no bolso.",
+     "Os dentes do pente são suas pontas finas e alinhadas.",
+     "Passado no cabelo desfaz os nós; a escova também.",
+     "Com os dentes do pente se marca a risca do cabelo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "peigne",
+     "peignes"
+    ],
+    "indizi": [
+     "Cela peut être en bois.",
+     "Cela se glisse parfois dans une poche.",
+     "Cela a une rangée de dents.",
+     "Cela sert à démêler les cheveux.",
+     "On le passe dans les cheveux pour faire une raie."
+    ],
+    "spiegazioni": [
+     "Il existe des peignes en bois, en plastique, en os et en métal.",
+     "Il est petit et léger, il tient facilement dans une poche.",
+     "Les dents du peigne sont ses fines pointes alignées.",
+     "Passé dans les cheveux, il défait les nœuds ; la brosse aussi.",
+     "Avec les dents du peigne, on trace la raie des cheveux."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kamm",
+     "Kämme"
+    ],
+    "indizi": [
+     "Es kann aus Holz sein.",
+     "Man trägt es manchmal in der Tasche.",
+     "Es hat eine Reihe von Zähnen.",
+     "Damit entwirrt man die Haare.",
+     "Man zieht es durchs Haar, um einen Scheitel zu ziehen."
+    ],
+    "spiegazioni": [
+     "Es gibt Kämme aus Holz, Plastik, Horn und Metall.",
+     "Er ist klein und leicht und passt gut in die Tasche.",
+     "Die Zähne des Kamms sind seine feinen Spitzen in einer Reihe.",
+     "Durchs Haar gezogen löst er Knoten; eine Bürste auch.",
+     "Mit den Zähnen des Kamms zieht man den Scheitel."
+    ]
+   }
+  }
+ }
+]

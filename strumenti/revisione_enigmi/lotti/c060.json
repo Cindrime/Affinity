@@ -1,0 +1,682 @@
+[
+ {
+  "id": "enc-N079",
+  "parola": "divano",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Imbottito» tradiva il genere maschile e il quinto indizio era una definizione: indizi resi neutri, dal generale (in casa) al particolare (ci si siedono più persone e diventa letto).",
+  "portata": "internazionale",
+  "motivoPortata": "Mobile comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "divano",
+     "divani",
+     "sofà"
+    ],
+    "indizi": [
+     "Si trova in casa.",
+     "Ci si passa il tempo libero.",
+     "Può avere un rivestimento di stoffa o di pelle.",
+     "Ha schienale, braccioli e cuscini.",
+     "Ci si siedono in tanti davanti alla televisione."
+    ],
+    "spiegazioni": [
+     "Il divano è uno dei mobili principali del salotto.",
+     "Sul divano ci si riposa, si legge o si guarda un film.",
+     "Il divano può essere rivestito di tessuto, pelle o similpelle.",
+     "Il divano ha uno schienale, due braccioli e dei cuscini morbidi.",
+     "Il divano ospita più persone sedute, e alcuni diventano un letto."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "sofa",
+     "couch",
+     "settee",
+     "sofas",
+     "couches"
+    ],
+    "indizi": [
+     "It is found at home.",
+     "People spend free time on it.",
+     "It can be covered in fabric or leather.",
+     "It has a back, armrests and cushions.",
+     "Several people sit on it in front of the TV."
+    ],
+    "spiegazioni": [
+     "The sofa is one of the main pieces of living room furniture.",
+     "On a sofa people rest, read or watch a film.",
+     "A sofa can be covered in fabric, leather or faux leather.",
+     "A sofa has a backrest, armrests and soft cushions.",
+     "A sofa seats several people, and some turn into a bed."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "sofá",
+     "sofás",
+     "sillón"
+    ],
+    "indizi": [
+     "Está en casa.",
+     "Se pasa ahí el tiempo libre.",
+     "Puede tener tapizado de tela o de piel.",
+     "Tiene respaldo, reposabrazos y cojines.",
+     "Se sientan varias personas delante de la tele."
+    ],
+    "spiegazioni": [
+     "El sofá es uno de los muebles principales del salón.",
+     "En el sofá se descansa, se lee o se ve una película.",
+     "El sofá puede estar tapizado en tela, piel o polipiel.",
+     "El sofá tiene respaldo, reposabrazos y cojines blandos.",
+     "En el sofá caben varias personas, y algunos se convierten en cama."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "sofá",
+     "sofás"
+    ],
+    "indizi": [
+     "Fica em casa.",
+     "Passa-se ali o tempo livre.",
+     "Pode ter forro de tecido ou de couro.",
+     "Tem encosto, braços e almofadas.",
+     "Várias pessoas se sentam ali diante da TV."
+    ],
+    "spiegazioni": [
+     "O sofá é um dos móveis principais da sala.",
+     "No sofá se descansa, se lê ou se assiste a um filme.",
+     "O sofá pode ser revestido de tecido, couro ou couro sintético.",
+     "O sofá tem encosto, braços e almofadas macias.",
+     "No sofá cabem várias pessoas, e alguns viram cama."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "canapé",
+     "sofa",
+     "canapés"
+    ],
+    "indizi": [
+     "Cela se trouve à la maison.",
+     "On y passe son temps libre.",
+     "Cela peut être en tissu ou en cuir.",
+     "Cela a un dossier, des accoudoirs et des coussins.",
+     "Plusieurs personnes s'y assoient devant la télé."
+    ],
+    "spiegazioni": [
+     "Le canapé est l'un des meubles principaux du salon.",
+     "Sur le canapé on se repose, on lit ou on regarde un film.",
+     "Le canapé peut être recouvert de tissu, de cuir ou de simili.",
+     "Le canapé a un dossier, des accoudoirs et des coussins moelleux.",
+     "Le canapé accueille plusieurs personnes, certains deviennent un lit."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Sofa",
+     "Couch",
+     "Sofas"
+    ],
+    "indizi": [
+     "Es ist im Haus.",
+     "Man verbringt dort Freizeit.",
+     "Es kann mit Stoff oder Leder bezogen sein.",
+     "Es hat Lehne, Armlehnen und Kissen.",
+     "Mehrere Leute sitzen darauf vor dem Fernseher."
+    ],
+    "spiegazioni": [
+     "Das Sofa ist eines der wichtigsten Möbel im Wohnzimmer.",
+     "Auf dem Sofa ruht man sich aus, liest oder schaut Filme.",
+     "Das Sofa kann mit Stoff, Leder oder Kunstleder bezogen sein.",
+     "Das Sofa hat eine Rückenlehne, Armlehnen und weiche Kissen.",
+     "Auf dem Sofa sitzen mehrere Leute, manche werden zum Bett."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N080",
+  "parola": "sveglia",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il quinto indizio conteneva «svegliare», radice della parola, e il primo era troppo vago: indizi riscritti senza radice, dal generale (in camera) al particolare (suona al mattino).",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "sveglia",
+     "sveglie"
+    ],
+    "indizi": [
+     "Si trova in camera.",
+     "Può andare a pile o a corrente.",
+     "Si imposta su un orario preciso.",
+     "Ha un tasto per rimandare di qualche minuto.",
+     "Suona al mattino per farti alzare dal letto."
+    ],
+    "spiegazioni": [
+     "La sveglia sta spesso sul comodino accanto al letto.",
+     "La sveglia può funzionare a batterie o con la presa.",
+     "Sulla sveglia si sceglie l'ora in cui deve suonare.",
+     "Molte sveglie hanno un tasto per suonare di nuovo dopo poco.",
+     "La sveglia suona per farci alzare in tempo la mattina."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "alarm clock",
+     "alarm",
+     "alarm clocks"
+    ],
+    "indizi": [
+     "It is found in the bedroom.",
+     "It can run on batteries or mains power.",
+     "It is set to a precise time.",
+     "It has a button to delay by a few minutes.",
+     "It rings in the morning to get you out of bed."
+    ],
+    "spiegazioni": [
+     "An alarm clock often sits on the bedside table.",
+     "An alarm clock can run on batteries or a plug.",
+     "On an alarm clock you choose the time it should ring.",
+     "Many alarm clocks have a snooze button to ring again soon.",
+     "An alarm clock rings so we get up on time in the morning."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "despertador",
+     "despertadores"
+    ],
+    "indizi": [
+     "Está en el dormitorio.",
+     "Puede ir con pilas o con corriente.",
+     "Se programa a una hora precisa.",
+     "Tiene un botón para aplazar unos minutos.",
+     "Suena por la mañana para que te levantes de la cama."
+    ],
+    "spiegazioni": [
+     "El despertador suele estar en la mesilla junto a la cama.",
+     "El despertador puede funcionar con pilas o enchufado.",
+     "En el despertador se elige la hora en que debe sonar.",
+     "Muchos despertadores tienen un botón para volver a sonar pronto.",
+     "El despertador suena para levantarnos a tiempo por la mañana."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "despertador",
+     "despertadores"
+    ],
+    "indizi": [
+     "Fica no quarto.",
+     "Pode funcionar a pilha ou na tomada.",
+     "Programa-se para uma hora exata.",
+     "Tem um botão para adiar alguns minutos.",
+     "Toca de manhã para você sair da cama."
+    ],
+    "spiegazioni": [
+     "O despertador costuma ficar no criado-mudo ao lado da cama.",
+     "O despertador pode funcionar a pilha ou na tomada.",
+     "No despertador se escolhe a hora em que deve tocar.",
+     "Muitos despertadores têm um botão para tocar de novo logo depois.",
+     "O despertador toca para a gente levantar na hora certa."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "réveil",
+     "réveille-matin",
+     "réveils"
+    ],
+    "indizi": [
+     "Cela se trouve dans la chambre.",
+     "Cela marche avec des piles ou sur secteur.",
+     "Cela se règle sur une heure précise.",
+     "Cela a un bouton pour repousser de quelques minutes.",
+     "Cela sonne le matin pour vous sortir du lit."
+    ],
+    "spiegazioni": [
+     "Le réveil est souvent posé sur la table de nuit.",
+     "Le réveil peut marcher avec des piles ou branché.",
+     "Sur le réveil on choisit l'heure à laquelle il sonne.",
+     "Beaucoup de réveils ont un bouton pour sonner encore un peu après.",
+     "Le réveil sonne pour qu'on se lève à l'heure le matin."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Wecker",
+     "Weckuhr"
+    ],
+    "indizi": [
+     "Es steht im Schlafzimmer.",
+     "Es läuft mit Batterien oder Strom.",
+     "Man stellt es auf eine genaue Uhrzeit.",
+     "Es hat eine Taste, um ein paar Minuten zu verschieben.",
+     "Es klingelt morgens, damit man aus dem Bett kommt."
+    ],
+    "spiegazioni": [
+     "Der Wecker steht oft auf dem Nachttisch neben dem Bett.",
+     "Der Wecker kann mit Batterien oder am Stromnetz laufen.",
+     "Am Wecker stellt man die Uhrzeit ein, zu der er klingelt.",
+     "Viele Wecker haben eine Schlummertaste für ein paar Minuten mehr.",
+     "Der Wecker klingelt, damit wir morgens pünktlich aufstehen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N081",
+  "parola": "campanello",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Collocato» e «premuto» tradivano il genere maschile e il quinto indizio era una definizione: indizi resi neutri, dal generale (vicino a un ingresso) al particolare (si suona alla porta).",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "campanello",
+     "campanelli"
+    ],
+    "indizi": [
+     "Si trova vicino a un ingresso.",
+     "Fa un suono o una melodia.",
+     "Funziona con un pulsante.",
+     "Avvisa chi è in casa che è arrivato qualcuno.",
+     "Si suona prima di entrare da qualcuno."
+    ],
+    "spiegazioni": [
+     "Il campanello sta di solito accanto al portone o alla porta.",
+     "Il campanello può fare un trillo, un din-don o una musichetta.",
+     "Il campanello si attiva premendo un pulsante.",
+     "Il campanello fa sapere a chi è dentro che c'è qualcuno fuori.",
+     "Chi arriva suona il campanello e aspetta che gli aprano."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "doorbell",
+     "bell",
+     "doorbells"
+    ],
+    "indizi": [
+     "It is near an entrance.",
+     "It makes a sound or a tune.",
+     "It works with a button.",
+     "It tells people inside that someone has arrived.",
+     "You ring it before going into someone's home."
+    ],
+    "spiegazioni": [
+     "A doorbell is usually next to the front door.",
+     "A doorbell can make a ring, a ding-dong or a little tune.",
+     "A doorbell is activated by pressing a button.",
+     "A doorbell lets people inside know someone is outside.",
+     "Visitors ring the doorbell and wait for the door to open."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "timbre",
+     "timbres"
+    ],
+    "indizi": [
+     "Está cerca de una entrada.",
+     "Hace un sonido o una melodía.",
+     "Funciona con un botón.",
+     "Avisa a quien está dentro de que alguien ha llegado.",
+     "Se toca antes de entrar en casa de alguien."
+    ],
+    "spiegazioni": [
+     "El timbre suele estar junto a la puerta de entrada.",
+     "El timbre puede hacer un ring, un din-don o una melodía.",
+     "El timbre se activa pulsando un botón.",
+     "El timbre avisa a quien está dentro de que hay alguien fuera.",
+     "Quien llega toca el timbre y espera a que le abran."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "campainha",
+     "campainhas"
+    ],
+    "indizi": [
+     "Fica perto de uma entrada.",
+     "Faz um som ou uma melodia.",
+     "Funciona com um botão.",
+     "Avisa quem está dentro que alguém chegou.",
+     "Toca-se antes de entrar na casa de alguém."
+    ],
+    "spiegazioni": [
+     "A campainha costuma ficar ao lado da porta de entrada.",
+     "A campainha pode fazer um trim, um dim-dom ou uma musiquinha.",
+     "A campainha funciona apertando um botão.",
+     "A campainha avisa quem está dentro que tem alguém lá fora.",
+     "Quem chega toca a campainha e espera abrirem a porta."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "sonnette",
+     "sonnettes"
+    ],
+    "indizi": [
+     "Cela se trouve près d'une entrée.",
+     "Cela fait un son ou une mélodie.",
+     "Cela marche avec un bouton.",
+     "Cela prévient ceux qui sont dedans qu'on arrive.",
+     "On s'en sert avant d'entrer chez quelqu'un."
+    ],
+    "spiegazioni": [
+     "La sonnette est en général à côté de la porte d'entrée.",
+     "La sonnette peut faire un dring, un ding-dong ou une petite mélodie.",
+     "La sonnette s'active en appuyant sur un bouton.",
+     "La sonnette prévient ceux qui sont dedans qu'il y a quelqu'un dehors.",
+     "Le visiteur sonne et attend qu'on vienne ouvrir."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Klingel",
+     "Türklingel",
+     "Klingeln"
+    ],
+    "indizi": [
+     "Es ist nahe einem Eingang.",
+     "Es macht einen Ton oder eine Melodie.",
+     "Es funktioniert mit einem Knopf.",
+     "Es sagt den Leuten drinnen, dass jemand da ist.",
+     "Man drückt darauf, bevor man jemanden besucht."
+    ],
+    "spiegazioni": [
+     "Die Klingel ist meist neben der Haustür.",
+     "Die Klingel kann schrillen, ding-dong machen oder eine Melodie spielen.",
+     "Die Klingel wird mit einem Knopf ausgelöst.",
+     "Die Klingel zeigt den Leuten drinnen, dass jemand draußen ist.",
+     "Besucher klingeln und warten, bis jemand öffnet."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N082",
+  "parola": "bandiera",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il quinto indizio era una definizione e il quarto («sventola») arrivava troppo tardi rispetto all'asta: indizi riordinati dal generale (simbolo di un gruppo) al particolare (stoffa che sventola su un'asta).",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto e simbolo presenti in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "bandiera",
+     "bandiere",
+     "vessillo"
+    ],
+    "indizi": [
+     "Rappresenta un paese, un gruppo o un'idea.",
+     "Ha colori e simboli riconoscibili.",
+     "Si vede allo stadio e ai confini.",
+     "Si alza su un'asta durante le cerimonie.",
+     "È un pezzo di stoffa che sventola al vento."
+    ],
+    "spiegazioni": [
+     "La bandiera è il simbolo di una nazione, una squadra o un movimento.",
+     "Ogni bandiera ha i suoi colori, strisce, stelle o stemmi.",
+     "I tifosi portano le bandiere e i paesi le mettono ai confini.",
+     "Nelle cerimonie la bandiera viene alzata lungo un'asta.",
+     "La bandiera è un telo colorato che sventola quando c'è vento."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "flag",
+     "flags",
+     "banner"
+    ],
+    "indizi": [
+     "It represents a country, a group or an idea.",
+     "It has recognisable colours and symbols.",
+     "It is seen at stadiums and borders.",
+     "It is raised on a pole during ceremonies.",
+     "It is a piece of cloth that waves in the wind."
+    ],
+    "spiegazioni": [
+     "A flag is the symbol of a nation, a team or a movement.",
+     "Every flag has its own colours, stripes, stars or emblems.",
+     "Fans carry flags and countries put them at their borders.",
+     "In ceremonies a flag is raised up a pole.",
+     "A flag is a coloured cloth that waves when it is windy."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "bandera",
+     "banderas",
+     "estandarte"
+    ],
+    "indizi": [
+     "Representa un país, un grupo o una idea.",
+     "Tiene colores y símbolos reconocibles.",
+     "Se ve en los estadios y en las fronteras.",
+     "Se iza en un mástil en las ceremonias.",
+     "Es un trozo de tela que ondea al viento."
+    ],
+    "spiegazioni": [
+     "La bandera es el símbolo de una nación, un equipo o un movimiento.",
+     "Cada bandera tiene sus colores, franjas, estrellas o escudos.",
+     "Los aficionados llevan banderas y los países las ponen en sus fronteras.",
+     "En las ceremonias la bandera se iza en un mástil.",
+     "La bandera es una tela de colores que ondea cuando hace viento."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "bandeira",
+     "bandeiras",
+     "estandarte"
+    ],
+    "indizi": [
+     "Representa um país, um grupo ou uma ideia.",
+     "Tem cores e símbolos reconhecíveis.",
+     "Aparece nos estádios e nas fronteiras.",
+     "Sobe num mastro nas cerimônias.",
+     "É um pedaço de pano que tremula ao vento."
+    ],
+    "spiegazioni": [
+     "A bandeira é o símbolo de uma nação, um time ou um movimento.",
+     "Cada bandeira tem suas cores, faixas, estrelas ou brasões.",
+     "Torcedores levam bandeiras e os países as colocam nas fronteiras.",
+     "Nas cerimônias a bandeira é hasteada num mastro.",
+     "A bandeira é um pano colorido que tremula quando venta."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "drapeau",
+     "drapeaux",
+     "étendard"
+    ],
+    "indizi": [
+     "Cela représente un pays, un groupe ou une idée.",
+     "Cela a des couleurs et des symboles reconnaissables.",
+     "On en voit dans les stades et aux frontières.",
+     "On le hisse sur un mât pendant les cérémonies.",
+     "C'est un morceau de tissu qui flotte au vent."
+    ],
+    "spiegazioni": [
+     "Le drapeau est le symbole d'une nation, d'une équipe ou d'un mouvement.",
+     "Chaque drapeau a ses couleurs, bandes, étoiles ou blasons.",
+     "Les supporters portent des drapeaux et les pays en mettent aux frontières.",
+     "Pendant les cérémonies on hisse le drapeau sur un mât.",
+     "Le drapeau est un tissu coloré qui flotte quand il y a du vent."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Flagge",
+     "Fahne",
+     "Flaggen",
+     "Fahnen"
+    ],
+    "indizi": [
+     "Es steht für ein Land, eine Gruppe oder eine Idee.",
+     "Es hat erkennbare Farben und Symbole.",
+     "Man sieht es im Stadion und an Grenzen.",
+     "Bei Zeremonien zieht man es an einem Mast hoch.",
+     "Es ist ein Stück Stoff, das im Wind weht."
+    ],
+    "spiegazioni": [
+     "Die Flagge ist das Symbol einer Nation, eines Teams oder einer Bewegung.",
+     "Jede Flagge hat eigene Farben, Streifen, Sterne oder Wappen.",
+     "Fans tragen Fahnen, und Länder hissen sie an ihren Grenzen.",
+     "Bei Zeremonien wird die Flagge an einem Mast gehisst.",
+     "Die Fahne ist ein bunter Stoff, der im Wind flattert."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N083",
+  "parola": "aquilone",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Collegato» tradiva il genere maschile e il quinto indizio era una definizione: indizi resi neutri, dal generale (gioco all'aperto) al particolare (vola tenuto da un filo).",
+  "portata": "internazionale",
+  "motivoPortata": "Gioco diffuso in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "aquilone",
+     "aquiloni"
+    ],
+    "indizi": [
+     "Si usa all'aperto.",
+     "Piace molto ai bambini.",
+     "Serve una giornata ventosa.",
+     "Ha una struttura leggera e spesso una coda colorata.",
+     "Vola in alto tenuto da un lungo filo."
+    ],
+    "spiegazioni": [
+     "L'aquilone si usa nei prati, in spiaggia o in collina.",
+     "L'aquilone è uno dei giochi all'aperto preferiti dai bambini.",
+     "Senza vento l'aquilone non riesce a salire.",
+     "L'aquilone ha bacchette leggere, una vela e spesso una coda.",
+     "L'aquilone vola in cielo mentre lo si tiene con un filo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "kite",
+     "kites"
+    ],
+    "indizi": [
+     "It is used outdoors.",
+     "Children love it.",
+     "It needs a windy day.",
+     "It has a light frame and often a colourful tail.",
+     "It flies high held by a long string."
+    ],
+    "spiegazioni": [
+     "A kite is used in fields, on the beach or on hills.",
+     "A kite is one of children's favourite outdoor toys.",
+     "Without wind a kite cannot go up.",
+     "A kite has light rods, a sail and often a tail.",
+     "A kite flies in the sky while someone holds it by a string."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cometa",
+     "papalote",
+     "barrilete",
+     "cometas",
+     "volantín"
+    ],
+    "indizi": [
+     "Se usa al aire libre.",
+     "Gusta mucho a los niños.",
+     "Hace falta un día con viento.",
+     "Tiene una estructura ligera y a menudo una cola de colores.",
+     "Vuela alto sujeta por un hilo largo."
+    ],
+    "spiegazioni": [
+     "La cometa se usa en prados, en la playa o en colinas.",
+     "La cometa es uno de los juegos al aire libre favoritos de los niños.",
+     "Sin viento la cometa no consigue subir.",
+     "La cometa tiene varillas ligeras, una vela y a menudo una cola.",
+     "La cometa vuela en el cielo mientras alguien la sujeta con un hilo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "pipa",
+     "papagaio",
+     "pipas",
+     "papagaios",
+     "pandorga"
+    ],
+    "indizi": [
+     "Usa-se ao ar livre.",
+     "As crianças adoram.",
+     "Precisa de um dia com vento.",
+     "Tem uma estrutura leve e muitas vezes uma rabiola colorida.",
+     "Voa alto presa por uma linha comprida."
+    ],
+    "spiegazioni": [
+     "A pipa se solta em campos, na praia ou em morros.",
+     "A pipa é uma das brincadeiras ao ar livre preferidas das crianças.",
+     "Sem vento a pipa não consegue subir.",
+     "A pipa tem varetas leves, papel ou plástico e uma rabiola.",
+     "A pipa voa no céu enquanto alguém segura a linha."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "cerf-volant",
+     "cerfs-volants"
+    ],
+    "indizi": [
+     "Cela s'utilise en plein air.",
+     "Les enfants adorent cela.",
+     "Il faut une journée venteuse.",
+     "Cela a une structure légère et souvent une queue colorée.",
+     "Cela vole haut, retenu par une longue ficelle."
+    ],
+    "spiegazioni": [
+     "Le cerf-volant se fait voler dans les prés, sur la plage ou en colline.",
+     "Le cerf-volant est l'un des jeux de plein air préférés des enfants.",
+     "Sans vent le cerf-volant ne peut pas monter.",
+     "Le cerf-volant a des baguettes légères, une voile et souvent une queue.",
+     "Le cerf-volant vole dans le ciel pendant qu'on tient la ficelle."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Drachen",
+     "Drache",
+     "Flugdrachen"
+    ],
+    "indizi": [
+     "Man benutzt es draußen.",
+     "Kinder lieben es.",
+     "Man braucht einen windigen Tag.",
+     "Es hat ein leichtes Gestell und oft einen bunten Schwanz.",
+     "Es fliegt hoch, an einer langen Schnur gehalten."
+    ],
+    "spiegazioni": [
+     "Den Drachen lässt man auf Wiesen, am Strand oder auf Hügeln steigen.",
+     "Der Drachen ist eines der liebsten Spiele der Kinder im Freien.",
+     "Ohne Wind kann der Drachen nicht aufsteigen.",
+     "Der Drachen hat leichte Stäbe, ein Segel und oft einen Schwanz.",
+     "Der Drachen fliegt am Himmel, während jemand die Schnur hält."
+    ]
+   }
+  }
+ }
+]

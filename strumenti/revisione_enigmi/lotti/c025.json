@@ -1,0 +1,666 @@
+[
+ {
+  "id": "gen-9a425bc709b22e161e08",
+  "parola": "rabbia",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il quinto indizio era una definizione generica: sostituito con viso rosso e pugni stretti.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "rabbia",
+     "ira",
+     "collera"
+    ],
+    "indizi": [
+     "Può cambiare il tono della voce.",
+     "Può nascere da un torto.",
+     "Può portare a reagire impulsivamente.",
+     "È un’emozione vicina alla furia.",
+     "Ti fa diventare rosso in faccia e stringere i pugni."
+    ],
+    "spiegazioni": [
+     "Quando siamo arrabbiati alziamo la voce o parliamo più duri.",
+     "La rabbia nasce spesso da un'ingiustizia subita.",
+     "Può spingere a reagire senza pensare.",
+     "Ira e collera sono quasi sinonimi della rabbia; la furia è la sua forma estrema.",
+     "Viso rosso e pugni stretti sono segni tipici della rabbia."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "anger",
+     "rage"
+    ],
+    "indizi": [
+     "It can change your tone of voice.",
+     "It can arise from a wrong done to you.",
+     "It can lead to acting on impulse.",
+     "It is an emotion close to fury.",
+     "It makes your face go red and your fists clench."
+    ],
+    "spiegazioni": [
+     "When we are angry we raise our voice or speak more harshly.",
+     "Anger often comes from an injustice we suffered.",
+     "It can push us to react without thinking.",
+     "Fury is the extreme form of anger.",
+     "A red face and clenched fists are typical signs of anger."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "rabia",
+     "ira",
+     "enfado",
+     "cólera"
+    ],
+    "indizi": [
+     "Puede cambiar el tono de voz.",
+     "Puede nacer de una injusticia.",
+     "Puede llevar a reaccionar sin pensar.",
+     "Es una emoción cercana a la furia.",
+     "Te pone la cara roja y te hace apretar los puños."
+    ],
+    "spiegazioni": [
+     "Cuando estamos enfadados alzamos la voz o hablamos más duro.",
+     "La rabia nace a menudo de una injusticia sufrida.",
+     "Puede empujar a reaccionar sin pensar.",
+     "La furia es la forma extrema de la rabia.",
+     "Cara roja y puños apretados son señales típicas de la rabia."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "raiva",
+     "ira",
+     "cólera"
+    ],
+    "indizi": [
+     "Pode mudar o tom da voz.",
+     "Pode nascer de uma injustiça.",
+     "Pode levar a reagir por impulso.",
+     "É uma emoção próxima da fúria.",
+     "Deixa o rosto vermelho e faz cerrar os punhos."
+    ],
+    "spiegazioni": [
+     "Quando estamos com raiva levantamos a voz ou falamos mais duro.",
+     "A raiva nasce muitas vezes de uma injustiça sofrida.",
+     "Pode levar a reagir sem pensar.",
+     "A fúria é a forma extrema da raiva.",
+     "Rosto vermelho e punhos cerrados são sinais típicos da raiva."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "colère",
+     "rage"
+    ],
+    "indizi": [
+     "Cela peut changer le ton de la voix.",
+     "Cela peut naître d'une injustice.",
+     "Cela peut pousser à réagir sans réfléchir.",
+     "C'est une émotion proche de la fureur.",
+     "Cela fait rougir le visage et serrer les poings."
+    ],
+    "spiegazioni": [
+     "Quand on est en colère, on hausse la voix ou on parle plus durement.",
+     "La colère naît souvent d'une injustice subie.",
+     "Elle peut pousser à réagir sans réfléchir.",
+     "La fureur est la forme extrême de la colère.",
+     "Visage rouge et poings serrés sont des signes typiques de la colère."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Wut",
+     "Ärger",
+     "Zorn"
+    ],
+    "indizi": [
+     "Es kann den Ton der Stimme verändern.",
+     "Es kann aus einer Ungerechtigkeit entstehen.",
+     "Es kann zu unüberlegten Reaktionen führen.",
+     "Es ist ein Gefühl nahe an der Raserei.",
+     "Das Gesicht wird rot, und man ballt die Fäuste."
+    ],
+    "spiegazioni": [
+     "Wenn wir wütend sind, werden wir laut oder sprechen härter.",
+     "Wut entsteht oft aus erlittenem Unrecht.",
+     "Sie kann zu Reaktionen ohne Nachdenken verleiten.",
+     "Raserei ist die extreme Form der Wut.",
+     "Ein rotes Gesicht und geballte Fäuste sind typische Zeichen von Wut."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-9c68b05c3103fc607536",
+  "parola": "neve",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«È spesso bianca» tradiva il genere femminile e il quinto era una definizione tecnica: terzo indizio neutro, quinto su pupazzi, palle e sci.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "neve"
+    ],
+    "indizi": [
+     "È comune in inverno nelle regioni fredde.",
+     "Può coprire i paesaggi.",
+     "Ha quasi sempre un colore bianco.",
+     "Cade sotto forma di fiocchi.",
+     "Ci fai pupazzi e palle, e ci scii sopra."
+    ],
+    "spiegazioni": [
+     "La neve cade d'inverno dove fa abbastanza freddo.",
+     "Un manto di neve può coprire campi, tetti e montagne.",
+     "La neve è bianca perché i cristalli riflettono tutta la luce.",
+     "I fiocchi di neve sono gruppi di cristalli di ghiaccio.",
+     "Pupazzi, palle di neve e sci sono i giochi tipici della neve."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "snow"
+    ],
+    "indizi": [
+     "It is common in winter in cold regions.",
+     "It can cover landscapes.",
+     "It is almost always white.",
+     "It falls as flakes.",
+     "You make figures and balls with it, and ski on it."
+    ],
+    "spiegazioni": [
+     "Snow falls in winter wherever it is cold enough.",
+     "A blanket of snow can cover fields, roofs and mountains.",
+     "Snow is white because its crystals reflect all the light.",
+     "Snowflakes are clusters of ice crystals.",
+     "Snowmen, snowballs and skiing are typical snow games."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "nieve"
+    ],
+    "indizi": [
+     "Es común en invierno en las regiones frías.",
+     "Puede cubrir los paisajes.",
+     "Casi siempre tiene color blanco.",
+     "Cae en forma de copos.",
+     "Con ella haces muñecos y bolas, y esquías encima."
+    ],
+    "spiegazioni": [
+     "La nieve cae en invierno donde hace bastante frío.",
+     "Un manto de nieve puede cubrir campos, tejados y montañas.",
+     "La nieve es blanca porque sus cristales reflejan toda la luz.",
+     "Los copos de nieve son grupos de cristales de hielo.",
+     "Muñecos, bolas de nieve y esquí son juegos típicos de la nieve."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "neve"
+    ],
+    "indizi": [
+     "É comum no inverno nas regiões frias.",
+     "Pode cobrir as paisagens.",
+     "Quase sempre tem cor branca.",
+     "Cai em forma de flocos.",
+     "Com ela se fazem bonecos e bolas, e se esquia em cima."
+    ],
+    "spiegazioni": [
+     "A neve cai no inverno onde faz frio suficiente.",
+     "Um manto de neve pode cobrir campos, telhados e montanhas.",
+     "A neve é branca porque seus cristais refletem toda a luz.",
+     "Os flocos de neve são grupos de cristais de gelo.",
+     "Bonecos, bolas de neve e esqui são brincadeiras típicas da neve."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "neige"
+    ],
+    "indizi": [
+     "C'est courant en hiver dans les régions froides.",
+     "Cela peut recouvrir les paysages.",
+     "Cela a presque toujours une couleur blanche.",
+     "Cela tombe en flocons.",
+     "On en fait des bonshommes et des boules, et on y skie."
+    ],
+    "spiegazioni": [
+     "La neige tombe en hiver là où il fait assez froid.",
+     "Un manteau de neige peut couvrir champs, toits et montagnes.",
+     "La neige est blanche car ses cristaux renvoient toute la lumière.",
+     "Les flocons sont des amas de cristaux de glace.",
+     "Bonshommes, boules de neige et ski sont les jeux typiques de la neige."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schnee"
+    ],
+    "indizi": [
+     "Im Winter ist es in kalten Regionen häufig.",
+     "Es kann Landschaften bedecken.",
+     "Es hat fast immer eine weiße Farbe.",
+     "Es fällt in Flocken.",
+     "Man baut daraus Männer und Bälle und fährt darauf Ski."
+    ],
+    "spiegazioni": [
+     "Schnee fällt im Winter, wo es kalt genug ist.",
+     "Eine Schneedecke kann Felder, Dächer und Berge bedecken.",
+     "Schnee ist weiß, weil seine Kristalle alles Licht zurückwerfen.",
+     "Schneeflocken sind Gruppen von Eiskristallen.",
+     "Schneemänner, Schneebälle und Skifahren gehören zum Schnee."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-9cfc983afdf4b49b9f84",
+  "parola": "arcipelago",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«È circondato» era maschile e il quinto indizio era la definizione nuda: nuovo secondo (traghetto), quinto con esempi (Hawaii, Galapagos).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "arcipelago",
+     "arcipelaghi"
+    ],
+    "indizi": [
+     "È un elemento geografico.",
+     "Si raggiunge spesso in traghetto.",
+     "Può essere di origine vulcanica.",
+     "Comprende più terre emerse separate.",
+     "Gruppo di isole vicine, come le Hawaii o le Galapagos."
+    ],
+    "spiegazioni": [
+     "Un arcipelago è una forma del territorio studiata in geografia.",
+     "Le isole si raggiungono spesso con traghetti o aliscafi.",
+     "Molti arcipelaghi, come le Eolie e le Hawaii, sono nati da vulcani.",
+     "Un arcipelago è formato da più isole separate dal mare.",
+     "Hawaii e Galapagos sono arcipelaghi famosi dell'oceano Pacifico."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "archipelago",
+     "archipelagos",
+     "archipelagoes"
+    ],
+    "indizi": [
+     "It is a geographical feature.",
+     "It is often reached by ferry.",
+     "It can be volcanic in origin.",
+     "It includes several separate pieces of land.",
+     "A group of nearby islands, like Hawaii or the Galapagos."
+    ],
+    "spiegazioni": [
+     "An archipelago is a landform studied in geography.",
+     "Islands are often reached by ferry or hydrofoil.",
+     "Many archipelagos, like Hawaii, were born from volcanoes.",
+     "An archipelago is made of several islands separated by sea.",
+     "Hawaii and the Galapagos are famous archipelagos in the Pacific."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "archipiélago",
+     "archipiélagos"
+    ],
+    "indizi": [
+     "Es un elemento geográfico.",
+     "A menudo se llega en ferry.",
+     "Puede ser de origen volcánico.",
+     "Comprende varias tierras emergidas separadas.",
+     "Grupo de islas cercanas, como Hawái o las Galápagos."
+    ],
+    "spiegazioni": [
+     "Un archipiélago es una forma del relieve que estudia la geografía.",
+     "A las islas se llega a menudo en ferry.",
+     "Muchos archipiélagos, como Canarias y Hawái, nacieron de volcanes.",
+     "Un archipiélago está formado por varias islas separadas por el mar.",
+     "Hawái y las Galápagos son archipiélagos famosos del Pacífico."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "arquipélago",
+     "arquipélagos"
+    ],
+    "indizi": [
+     "É um elemento geográfico.",
+     "Muitas vezes se chega de balsa.",
+     "Pode ter origem vulcânica.",
+     "Inclui várias terras separadas.",
+     "Grupo de ilhas próximas, como o Havaí ou Galápagos."
+    ],
+    "spiegazioni": [
+     "Um arquipélago é uma forma do relevo estudada na geografia.",
+     "Muitas vezes se chega às ilhas de balsa ou barco.",
+     "Muitos arquipélagos, como Fernando de Noronha e o Havaí, nasceram de vulcões.",
+     "Um arquipélago é formado por várias ilhas separadas pelo mar.",
+     "Havaí e Galápagos são arquipélagos famosos do Pacífico."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "archipel",
+     "archipels"
+    ],
+    "indizi": [
+     "C'est un élément géographique.",
+     "On y arrive souvent en ferry.",
+     "Cela peut être d'origine volcanique.",
+     "Cela comprend plusieurs terres séparées.",
+     "Groupe d'îles proches, comme Hawaï ou les Galapagos."
+    ],
+    "spiegazioni": [
+     "Un archipel est une forme du relief étudiée en géographie.",
+     "On rejoint souvent les îles en ferry.",
+     "Beaucoup d'archipels, comme Hawaï, sont nés de volcans.",
+     "Un archipel est formé de plusieurs îles séparées par la mer.",
+     "Hawaï et les Galapagos sont des archipels célèbres du Pacifique."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Archipel",
+     "Archipele",
+     "Inselgruppe"
+    ],
+    "indizi": [
+     "Es ist ein geografisches Gebilde.",
+     "Man erreicht es oft mit der Fähre.",
+     "Es kann vulkanischen Ursprungs sein.",
+     "Es umfasst mehrere getrennte Landstücke.",
+     "Eine Gruppe naher Inseln, wie Hawaii oder Galapagos."
+    ],
+    "spiegazioni": [
+     "Ein Archipel ist eine Landform, die man in Geografie lernt.",
+     "Inseln erreicht man oft mit der Fähre.",
+     "Viele Archipele wie Hawaii sind aus Vulkanen entstanden.",
+     "Ein Archipel besteht aus mehreren Inseln, die das Meer trennt.",
+     "Hawaii und Galapagos sind berühmte Archipele im Pazifik."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-9e06eb4673f49e29e419",
+  "parola": "pallavolo",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il primo indizio (set) restringeva troppo presto e terzo e quinto contenevano numeri («tre tocchi», «sei giocatori»): indizi riscritti, quinto sulla versione da spiaggia.",
+  "portata": "internazionale",
+  "motivoPortata": "Sport noto in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "pallavolo",
+     "volley"
+    ],
+    "indizi": [
+     "Si gioca in squadra.",
+     "Una partita è divisa in set.",
+     "La rotazione cambia la posizione dei giocatori.",
+     "Si schiaccia la palla oltre una rete.",
+     "Esiste anche in versione da spiaggia, a coppie."
+    ],
+    "spiegazioni": [
+     "La pallavolo è uno sport di squadra.",
+     "Vince chi conquista per primo tre set.",
+     "A ogni cambio palla i giocatori ruotano in senso orario.",
+     "La schiacciata manda la palla con forza nel campo avversario, oltre la rete.",
+     "Il beach volley si gioca sulla sabbia, a coppie."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "volleyball"
+    ],
+    "indizi": [
+     "It is a team game.",
+     "A match is divided into sets.",
+     "Rotation changes the players' positions.",
+     "You spike the ball over a net.",
+     "There is also a beach version, played in pairs."
+    ],
+    "spiegazioni": [
+     "Volleyball is a team sport.",
+     "The first team to win three sets wins.",
+     "Each time they win the serve, players rotate clockwise.",
+     "A spike sends the ball hard over the net into the other court.",
+     "Beach volleyball is played on sand, in pairs."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "voleibol",
+     "vóley",
+     "balonvolea"
+    ],
+    "indizi": [
+     "Se juega en equipo.",
+     "Un partido se divide en sets.",
+     "La rotación cambia la posición de los jugadores.",
+     "Se remata el balón por encima de una red.",
+     "También existe una versión de playa, por parejas."
+    ],
+    "spiegazioni": [
+     "El voleibol es un deporte de equipo.",
+     "Gana quien consigue primero tres sets.",
+     "Cada vez que recuperan el saque, los jugadores rotan.",
+     "El remate manda el balón con fuerza al otro campo, por encima de la red.",
+     "El vóley playa se juega en la arena, por parejas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "vôlei",
+     "voleibol"
+    ],
+    "indizi": [
+     "Joga-se em equipe.",
+     "Uma partida é dividida em sets.",
+     "O rodízio muda a posição dos jogadores.",
+     "Corta-se a bola por cima da rede.",
+     "Também existe uma versão de praia, em duplas."
+    ],
+    "spiegazioni": [
+     "O vôlei é um esporte de equipe.",
+     "Vence quem ganha primeiro três sets.",
+     "Cada vez que recuperam o saque, os jogadores fazem rodízio.",
+     "A cortada manda a bola com força para a outra quadra, por cima da rede.",
+     "O vôlei de praia se joga na areia, em duplas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "volley",
+     "volley-ball",
+     "volleyball"
+    ],
+    "indizi": [
+     "Cela se joue en équipe.",
+     "Un match se divise en sets.",
+     "La rotation change la position des joueurs.",
+     "On smashe le ballon par-dessus un filet.",
+     "Il existe aussi une version de plage, par paires."
+    ],
+    "spiegazioni": [
+     "C'est un sport d'équipe.",
+     "Gagne la première équipe qui remporte trois sets.",
+     "À chaque reprise de service, les joueurs tournent.",
+     "Le smash envoie le ballon avec force dans l'autre camp, par-dessus le filet.",
+     "Le beach-volley se joue sur le sable, par paires."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Volleyball"
+    ],
+    "indizi": [
+     "Man spielt es im Team.",
+     "Ein Spiel ist in Sätze geteilt.",
+     "Die Rotation ändert die Position der Spieler.",
+     "Man schmettert den Ball über ein Netz.",
+     "Es gibt auch eine Strandversion, im Paar gespielt."
+    ],
+    "spiegazioni": [
+     "Es ist ein Mannschaftssport.",
+     "Wer zuerst drei Sätze gewinnt, siegt.",
+     "Bei jedem Aufschlagwechsel rotieren die Spieler.",
+     "Der Schmetterball fliegt hart über das Netz ins andere Feld.",
+     "Beachvolleyball spielt man im Sand, zu zweit."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-9eb1c8a412b75e179be8",
+  "parola": "frittata",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Posso essere tagliata» tradiva il genere femminile, il terzo (al forno) valeva per troppi piatti e il quinto era una definizione: indizi riscritti, quinto sulla versione spagnola con patate.",
+  "portata": "internazionale",
+  "motivoPortata": "Piatto noto in tutte e sei le lingue (omelette, tortilla) e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "frittata",
+     "frittate",
+     "omelette"
+    ],
+    "indizi": [
+     "Mi tagliano spesso a spicchi.",
+     "Accolgo formaggio, cipolle o verdure.",
+     "Mi giri a metà cottura, a volte aiutandoti con un piatto.",
+     "Le uova vengono sbattute prima della cottura.",
+     "In Spagna ne fanno una famosa con le patate."
+    ],
+    "spiegazioni": [
+     "La frittata si serve spesso tagliata a spicchi, come una torta.",
+     "Formaggio, cipolle, zucchine o pasta: nella frittata va un po' di tutto.",
+     "Per girarla si capovolge su un piatto e si rimette in padella.",
+     "Le uova sbattute sono la base della frittata.",
+     "La tortilla spagnola è una frittata di patate."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "omelette",
+     "omelettes",
+     "omelet",
+     "frittata"
+    ],
+    "indizi": [
+     "People often cut me into wedges.",
+     "I can hold cheese, onions or vegetables.",
+     "You flip me halfway through cooking, sometimes using a plate.",
+     "The eggs are beaten before cooking.",
+     "In Spain they make a famous one with potatoes."
+    ],
+    "spiegazioni": [
+     "It is often served cut into wedges, like a cake.",
+     "Cheese, onions, courgettes or pasta: almost anything goes in.",
+     "To flip it you turn it onto a plate and slide it back into the pan.",
+     "Beaten eggs are its base.",
+     "The Spanish tortilla is a potato omelette."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "tortilla",
+     "tortillas",
+     "frittata"
+    ],
+    "indizi": [
+     "A menudo me cortan en porciones.",
+     "Admito queso, cebolla o verduras.",
+     "Me das la vuelta a media cocción, a veces con un plato.",
+     "Los huevos se baten antes de cocinar.",
+     "En España hay una muy famosa con patatas."
+    ],
+    "spiegazioni": [
+     "Se sirve a menudo cortada en porciones, como un pastel.",
+     "Queso, cebolla, calabacín o pasta: cabe casi de todo.",
+     "Para darle la vuelta se pone sobre un plato y se devuelve a la sartén.",
+     "Los huevos batidos son su base.",
+     "La tortilla de patatas es la más famosa de España."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "omelete",
+     "omeletes",
+     "fritada",
+     "fritadas"
+    ],
+    "indizi": [
+     "Muitas vezes me cortam em fatias.",
+     "Aceito queijo, cebola ou legumes.",
+     "Você me vira no meio do cozimento, às vezes com um prato.",
+     "Os ovos são batidos antes de cozinhar.",
+     "Na Espanha fazem uma famosa com batatas."
+    ],
+    "spiegazioni": [
+     "Costuma ser servida em fatias, como uma torta.",
+     "Queijo, cebola, abobrinha ou massa: cabe quase tudo.",
+     "Para virar, coloca-se num prato e devolve-se à frigideira.",
+     "Os ovos batidos são a base.",
+     "A tortilha espanhola é uma omelete de batata."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "omelette",
+     "omelettes",
+     "frittata"
+    ],
+    "indizi": [
+     "On me coupe souvent en parts.",
+     "J'accueille fromage, oignons ou légumes.",
+     "On me retourne à mi-cuisson, parfois avec une assiette.",
+     "Les œufs sont battus avant la cuisson.",
+     "En Espagne, on en fait une célèbre aux pommes de terre."
+    ],
+    "spiegazioni": [
+     "On la sert souvent en parts, comme un gâteau.",
+     "Fromage, oignons, courgettes ou pâtes : presque tout y va.",
+     "Pour la retourner, on la renverse sur une assiette puis dans la poêle.",
+     "Les œufs battus en sont la base.",
+     "La tortilla espagnole est une omelette aux pommes de terre."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Omelett",
+     "Omelette",
+     "Frittata"
+    ],
+    "indizi": [
+     "Man schneidet mich oft in Stücke.",
+     "Ich nehme Käse, Zwiebeln oder Gemüse auf.",
+     "Man wendet mich in der Mitte des Garens, manchmal mit einem Teller.",
+     "Die Eier werden vor dem Garen verquirlt.",
+     "In Spanien macht man ein berühmtes mit Kartoffeln."
+    ],
+    "spiegazioni": [
+     "Man serviert es oft in Stücken wie einen Kuchen.",
+     "Käse, Zwiebeln, Zucchini oder Nudeln: Fast alles passt hinein.",
+     "Zum Wenden stürzt man es auf einen Teller und gibt es zurück in die Pfanne.",
+     "Verquirlte Eier sind die Grundlage.",
+     "Die spanische Tortilla ist ein Kartoffelomelett."
+    ]
+   }
+  }
+ }
+]

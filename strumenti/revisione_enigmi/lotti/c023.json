@@ -1,0 +1,660 @@
+[
+ {
+  "id": "gen-90533265dc77f668c23f",
+  "parola": "lattuga",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Ricca di acqua» tradiva il genere femminile e il quinto era una definizione: secondo indizio neutro, nuovo quinto su iceberg e romana.",
+  "portata": "internazionale",
+  "motivoPortata": "Ortaggio comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "lattuga",
+     "lattughe"
+    ],
+    "indizi": [
+     "Ha molte varietà.",
+     "Contiene moltissima acqua.",
+     "Si serve spesso come contorno, con olio e aceto.",
+     "Le sue foglie formano la base di molte insalate.",
+     "La varietà iceberg è croccante, la romana ha foglie lunghe."
+    ],
+    "spiegazioni": [
+     "Esistono molte varietà di lattuga: romana, iceberg, gentile, cappuccina.",
+     "La lattuga è composta per circa il 95% di acqua.",
+     "Condita con olio, sale e aceto è un contorno classico.",
+     "La lattuga è la base dell'insalata verde.",
+     "L'iceberg è tonda e croccante, la romana ha foglie lunghe."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "lettuce",
+     "lettuces"
+    ],
+    "indizi": [
+     "It has many varieties.",
+     "It contains a lot of water.",
+     "It is often served as a side, with oil and vinegar.",
+     "Its leaves are the base of many salads.",
+     "The iceberg variety is crunchy; romaine has long leaves."
+    ],
+    "spiegazioni": [
+     "There are many kinds of lettuce: romaine, iceberg, butterhead and more.",
+     "Lettuce is about 95% water.",
+     "Dressed with oil, salt and vinegar it is a classic side dish.",
+     "Lettuce is the base of a green salad.",
+     "Iceberg is round and crunchy, romaine has long leaves."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "lechuga",
+     "lechugas"
+    ],
+    "indizi": [
+     "Tiene muchas variedades.",
+     "Contiene muchísima agua.",
+     "Se sirve a menudo como guarnición, con aceite y vinagre.",
+     "Sus hojas son la base de muchas ensaladas.",
+     "La variedad iceberg es crujiente; la romana tiene hojas largas."
+    ],
+    "spiegazioni": [
+     "Hay muchas variedades de lechuga: romana, iceberg, trocadero y más.",
+     "La lechuga es agua en un 95% aproximadamente.",
+     "Aliñada con aceite, sal y vinagre es una guarnición clásica.",
+     "La lechuga es la base de la ensalada verde.",
+     "La iceberg es redonda y crujiente; la romana tiene hojas largas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "alface",
+     "alfaces"
+    ],
+    "indizi": [
+     "Tem muitas variedades.",
+     "Contém muita água.",
+     "Costuma acompanhar pratos, com azeite e vinagre.",
+     "Suas folhas são a base de muitas saladas.",
+     "A variedade americana é crocante; a romana tem folhas compridas."
+    ],
+    "spiegazioni": [
+     "Há muitas variedades de alface: crespa, americana, romana, lisa.",
+     "A alface tem cerca de 95% de água.",
+     "Temperada com azeite, sal e vinagre é um acompanhamento clássico.",
+     "A alface é a base da salada verde.",
+     "A americana é redonda e crocante; a romana tem folhas compridas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "laitue",
+     "laitues"
+    ],
+    "indizi": [
+     "Cela existe en de nombreuses variétés.",
+     "Cela contient énormément d'eau.",
+     "Cela se sert souvent en accompagnement, avec huile et vinaigre.",
+     "Ses feuilles sont la base de nombreuses salades.",
+     "La variété iceberg est croquante ; la romaine a de longues feuilles."
+    ],
+    "spiegazioni": [
+     "Il existe de nombreuses laitues : romaine, iceberg, batavia, beurre.",
+     "La laitue contient environ 95 % d'eau.",
+     "Assaisonnée d'huile, de sel et de vinaigre, c'est un accompagnement classique.",
+     "La laitue est la base de la salade verte.",
+     "L'iceberg est ronde et croquante ; la romaine a de longues feuilles."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kopfsalat",
+     "Salat",
+     "Blattsalat",
+     "Lattich"
+    ],
+    "indizi": [
+     "Es gibt viele Sorten davon.",
+     "Es enthält sehr viel Wasser.",
+     "Es wird oft als Beilage mit Öl und Essig serviert.",
+     "Seine Blätter sind die Grundlage vieler Rohkostteller.",
+     "Die Sorte Eisberg ist knackig, die römische hat lange Blätter."
+    ],
+    "spiegazioni": [
+     "Es gibt viele Sorten: Kopfsalat, Eisberg, Römersalat und mehr.",
+     "Kopfsalat besteht zu etwa 95 % aus Wasser.",
+     "Mit Öl, Salz und Essig ist er eine klassische Beilage.",
+     "Kopfsalat ist die Grundlage des grünen Salats.",
+     "Eisberg ist rund und knackig, Römersalat hat lange Blätter."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-91814f48f7a3c1c25948",
+  "parola": "delfino",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il quarto indizio (tursiope) era poco noto e il quinto troppo lungo: nuovo quarto (salti e intelligenza), quinto più breve.",
+  "portata": "internazionale",
+  "motivoPortata": "Animale noto in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "delfino",
+     "delfini"
+    ],
+    "indizi": [
+     "Vivo in acqua.",
+     "Respiro attraverso i polmoni.",
+     "Comunico anche mediante suoni.",
+     "Salto fuori dall'acqua e sono famoso per la mia intelligenza.",
+     "Cetaceo dal muso a becco, come il tursiope, che si orienta con l'ecolocalizzazione."
+    ],
+    "spiegazioni": [
+     "Il delfino vive in mare, ma alcune specie abitano i fiumi.",
+     "È un mammifero: risale in superficie per respirare aria.",
+     "I delfini usano fischi e schiocchi per comunicare tra loro.",
+     "Sono noti per i salti acrobatici e per essere tra gli animali più intelligenti.",
+     "Il tursiope è il delfino più comune; emette suoni e ne ascolta l'eco per orientarsi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "dolphin",
+     "dolphins"
+    ],
+    "indizi": [
+     "I live in water.",
+     "I breathe with lungs.",
+     "I also communicate with sounds.",
+     "I leap out of the water and am famous for my intelligence.",
+     "A beaked cetacean, like the bottlenose, that finds its way by echolocation."
+    ],
+    "spiegazioni": [
+     "Dolphins live in the sea, though some species live in rivers.",
+     "It is a mammal: it comes up to the surface to breathe air.",
+     "Dolphins use whistles and clicks to talk to each other.",
+     "They are known for acrobatic leaps and for being among the smartest animals.",
+     "The bottlenose is the most common dolphin; it sends sounds and listens to the echo."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "delfín",
+     "delfines"
+    ],
+    "indizi": [
+     "Vivo en el agua.",
+     "Respiro con pulmones.",
+     "También me comunico con sonidos.",
+     "Salto fuera del agua y soy famoso por mi inteligencia.",
+     "Cetáceo de hocico en pico, como el mular, que se orienta por ecolocalización."
+    ],
+    "spiegazioni": [
+     "El delfín vive en el mar, aunque algunas especies viven en ríos.",
+     "Es un mamífero: sube a la superficie para respirar aire.",
+     "Los delfines usan silbidos y chasquidos para comunicarse.",
+     "Son conocidos por sus saltos acrobáticos y por estar entre los animales más listos.",
+     "El mular es el delfín más común; emite sonidos y escucha el eco para orientarse."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "golfinho",
+     "golfinhos",
+     "boto"
+    ],
+    "indizi": [
+     "Vivo na água.",
+     "Respiro com pulmões.",
+     "Também me comunico com sons.",
+     "Salto para fora da água e sou famoso pela minha inteligência.",
+     "Cetáceo de focinho em bico, como o nariz-de-garrafa, que se orienta por ecolocalização."
+    ],
+    "spiegazioni": [
+     "O golfinho vive no mar, mas algumas espécies, como o boto, vivem em rios.",
+     "É um mamífero: sobe à superfície para respirar ar.",
+     "Os golfinhos usam assobios e estalos para se comunicar.",
+     "São conhecidos pelos saltos acrobáticos e por estarem entre os animais mais inteligentes.",
+     "O nariz-de-garrafa é o golfinho mais comum; emite sons e ouve o eco para se orientar."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "dauphin",
+     "dauphins"
+    ],
+    "indizi": [
+     "Je vis dans l'eau.",
+     "Je respire avec des poumons.",
+     "Je communique aussi par des sons.",
+     "Je saute hors de l'eau et je suis célèbre pour mon intelligence.",
+     "Cétacé au museau en bec qui s'oriente par écholocalisation."
+    ],
+    "spiegazioni": [
+     "Le dauphin vit en mer, mais certaines espèces vivent dans les fleuves.",
+     "C'est un mammifère : il remonte à la surface pour respirer.",
+     "Les dauphins utilisent sifflements et clics pour communiquer.",
+     "Ils sont connus pour leurs sauts acrobatiques et leur grande intelligence.",
+     "Le grand dauphin, le plus courant, émet des sons et écoute l'écho pour s'orienter."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Delfin",
+     "Delfine",
+     "Delphin",
+     "Delphine"
+    ],
+    "indizi": [
+     "Ich lebe im Wasser.",
+     "Ich atme mit Lungen.",
+     "Ich verständige mich auch mit Lauten.",
+     "Ich springe aus dem Wasser und bin für meine Klugheit berühmt.",
+     "Ein Wal mit schnabelartiger Schnauze, der sich per Echoortung orientiert."
+    ],
+    "spiegazioni": [
+     "Delfine leben im Meer, manche Arten auch in Flüssen.",
+     "Er ist ein Säugetier und taucht zum Atmen an die Oberfläche.",
+     "Delfine verständigen sich mit Pfiffen und Klicklauten.",
+     "Sie sind für akrobatische Sprünge bekannt und gehören zu den klügsten Tieren.",
+     "Der Große Tümmler ist der häufigste Delfin; er sendet Laute und hört auf das Echo."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-925b96d5495e938af6bf",
+  "parola": "duna",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Quarto e quinto indizio dicevano la stessa cosa (sabbia accumulata dal vento): nuovo quinto sul Sahara e sulla discesa con la tavola.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "duna",
+     "dune"
+    ],
+    "indizi": [
+     "Può spostarsi nel tempo.",
+     "Si trova anche lungo le coste.",
+     "Ha spesso un versante ripido.",
+     "È una collina di sabbia formata dal vento.",
+     "Nel Sahara ce ne sono di altissime, e si possono scendere con una tavola."
+    ],
+    "spiegazioni": [
+     "Il vento sposta la sabbia, e la duna avanza lentamente.",
+     "Le dune costiere si formano dietro le spiagge.",
+     "Il lato sottovento della duna è il più ripido.",
+     "Una duna è un cumulo di sabbia formato dal vento.",
+     "Nel deserto del Sahara ci sono dune alte centinaia di metri, dove si fa sandboard."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "dune",
+     "dunes"
+    ],
+    "indizi": [
+     "It can move over time.",
+     "It is also found along coasts.",
+     "It often has a steep side.",
+     "It is a hill of sand piled up by the wind.",
+     "The Sahara has huge ones, and you can slide down them on a board."
+    ],
+    "spiegazioni": [
+     "The wind moves the sand, and the dune slowly advances.",
+     "Coastal dunes form behind beaches.",
+     "The downwind side of a dune is the steepest.",
+     "A dune is a heap of sand shaped by the wind.",
+     "The Sahara has dunes hundreds of metres high, used for sandboarding."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "duna",
+     "dunas"
+    ],
+    "indizi": [
+     "Puede desplazarse con el tiempo.",
+     "También se encuentra en las costas.",
+     "A menudo tiene una ladera empinada.",
+     "Es una colina de arena que forma el viento.",
+     "En el Sahara las hay altísimas, y se pueden bajar con una tabla."
+    ],
+    "spiegazioni": [
+     "El viento mueve la arena y la duna avanza poco a poco.",
+     "Las dunas costeras se forman detrás de las playas.",
+     "El lado a sotavento de la duna es el más empinado.",
+     "Una duna es un montón de arena formado por el viento.",
+     "En el Sahara hay dunas de cientos de metros donde se practica sandboard."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "duna",
+     "dunas"
+    ],
+    "indizi": [
+     "Pode se deslocar com o tempo.",
+     "Também aparece no litoral.",
+     "Muitas vezes tem uma encosta íngreme.",
+     "É um morro de areia formado pelo vento.",
+     "No Saara há algumas altíssimas, e dá para descer de prancha."
+    ],
+    "spiegazioni": [
+     "O vento move a areia, e a duna avança devagar.",
+     "As dunas costeiras se formam atrás das praias, como nos Lençóis Maranhenses.",
+     "O lado a sotavento da duna é o mais íngreme.",
+     "Uma duna é um monte de areia formado pelo vento.",
+     "No Saara há dunas de centenas de metros, onde se pratica sandboard."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "dune",
+     "dunes"
+    ],
+    "indizi": [
+     "Cela peut se déplacer avec le temps.",
+     "Cela se trouve aussi le long des côtes.",
+     "Cela a souvent un versant raide.",
+     "C'est une colline de sable formée par le vent.",
+     "Le Sahara en a d'immenses, qu'on peut descendre sur une planche."
+    ],
+    "spiegazioni": [
+     "Le vent déplace le sable, et la dune avance lentement.",
+     "Les dunes côtières se forment derrière les plages, comme celle du Pilat.",
+     "Le versant sous le vent est le plus raide.",
+     "Une dune est un amas de sable façonné par le vent.",
+     "Le Sahara a des dunes de centaines de mètres, où l'on fait du sandboard."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Düne",
+     "Dünen",
+     "Sanddüne"
+    ],
+    "indizi": [
+     "Es kann mit der Zeit wandern.",
+     "Man findet es auch an Küsten.",
+     "Es hat oft eine steile Seite.",
+     "Ein Hügel aus Sand, vom Wind aufgehäuft.",
+     "In der Sahara gibt es riesige, die man auf einem Brett hinabgleiten kann."
+    ],
+    "spiegazioni": [
+     "Der Wind verweht den Sand, und die Düne wandert langsam.",
+     "Küstendünen bilden sich hinter Stränden, etwa auf Sylt.",
+     "Die windabgewandte Seite der Düne ist die steilste.",
+     "Eine Düne ist ein vom Wind geformter Sandhügel.",
+     "In der Sahara gibt es hunderte Meter hohe Dünen zum Sandboarden."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-945edf02479e62f503aa",
+  "parola": "ombrello",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il quinto indizio ripeteva il quarto (pioggia): sostituito con la superstizione sull'aprirlo in casa.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "ombrello",
+     "ombrelli"
+    ],
+    "indizi": [
+     "Si può portare con sé.",
+     "È spesso pieghevole.",
+     "Ha una struttura di aste.",
+     "Si apre sopra la testa quando piove.",
+     "Aprirlo in casa, si dice, porta sfortuna."
+    ],
+    "spiegazioni": [
+     "L'ombrello è leggero e si porta in mano o in borsa.",
+     "Molti ombrelli si chiudono e si accorciano per stare in borsa.",
+     "Le stecche metalliche tengono teso il tessuto.",
+     "Si apre sopra la testa per ripararsi dalla pioggia.",
+     "Una superstizione diffusa dice che aprire l'ombrello in casa porta sfortuna."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "umbrella",
+     "umbrellas",
+     "brolly"
+    ],
+    "indizi": [
+     "You can carry it with you.",
+     "It is often foldable.",
+     "It has a frame of ribs.",
+     "It opens over your head when it rains.",
+     "They say opening it indoors brings bad luck."
+    ],
+    "spiegazioni": [
+     "An umbrella is light and carried in the hand or a bag.",
+     "Many umbrellas fold up small enough for a bag.",
+     "Metal ribs keep the fabric stretched.",
+     "You open it over your head to keep the rain off.",
+     "A common superstition says opening an umbrella indoors brings bad luck."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "paraguas"
+    ],
+    "indizi": [
+     "Se puede llevar encima.",
+     "A menudo es plegable.",
+     "Tiene una estructura de varillas.",
+     "Se abre sobre la cabeza cuando llueve.",
+     "Dicen que abrirlo dentro de casa da mala suerte."
+    ],
+    "spiegazioni": [
+     "El paraguas es ligero y se lleva en la mano o en el bolso.",
+     "Muchos paraguas se pliegan para caber en el bolso.",
+     "Las varillas de metal mantienen la tela tensa.",
+     "Se abre sobre la cabeza para protegerse de la lluvia.",
+     "Una superstición muy extendida dice que abrir el paraguas en casa trae mala suerte."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "guarda-chuva",
+     "guarda-chuvas",
+     "sombrinha"
+    ],
+    "indizi": [
+     "Dá para levar consigo.",
+     "Muitas vezes é dobrável.",
+     "Tem uma estrutura de varetas.",
+     "Abre-se sobre a cabeça quando cai água do céu.",
+     "Dizem que abri-lo dentro de casa dá azar."
+    ],
+    "spiegazioni": [
+     "O guarda-chuva é leve e se leva na mão ou na bolsa.",
+     "Muitos guarda-chuvas se dobram para caber na bolsa.",
+     "As varetas de metal mantêm o tecido esticado.",
+     "Abre-se sobre a cabeça para se proteger da chuva.",
+     "Uma superstição comum diz que abrir o guarda-chuva dentro de casa dá azar."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "parapluie",
+     "parapluies",
+     "pépin"
+    ],
+    "indizi": [
+     "Cela se porte sur soi.",
+     "C'est souvent pliable.",
+     "Cela a une armature de baleines.",
+     "Cela s'ouvre au-dessus de la tête quand il tombe des gouttes.",
+     "On dit que l'ouvrir à l'intérieur porte malheur."
+    ],
+    "spiegazioni": [
+     "Le parapluie est léger et se porte à la main ou dans un sac.",
+     "Beaucoup de parapluies se replient pour tenir dans un sac.",
+     "Les baleines en métal tendent le tissu.",
+     "On l'ouvre au-dessus de la tête pour se protéger de la pluie.",
+     "Une superstition répandue dit qu'ouvrir un parapluie à l'intérieur porte malheur."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Regenschirm",
+     "Regenschirme",
+     "Schirm"
+    ],
+    "indizi": [
+     "Man kann es mitnehmen.",
+     "Es ist oft faltbar.",
+     "Es hat ein Gestell aus Streben.",
+     "Man spannt es über dem Kopf auf, wenn Tropfen fallen.",
+     "Es heißt, es im Haus aufzuspannen bringt Unglück."
+    ],
+    "spiegazioni": [
+     "Der Regenschirm ist leicht und passt in die Hand oder Tasche.",
+     "Viele Schirme lassen sich klein zusammenfalten.",
+     "Metallstreben halten den Stoff gespannt.",
+     "Man spannt ihn über dem Kopf auf, um sich vor Regen zu schützen.",
+     "Ein verbreiteter Aberglaube sagt, ein Schirm im Haus bringt Unglück."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-96b3353cce2831d27622",
+  "parola": "scherma",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il quinto indizio ripeteva il quarto (fioretto, spada, sciabola): sostituito con maschera, divisa bianca e stoccata.",
+  "portata": "internazionale",
+  "motivoPortata": "Sport noto in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "scherma"
+    ],
+    "indizi": [
+     "Richiede rapidità di reazione.",
+     "Si pratica con protezioni.",
+     "Gli atleti si affrontano su una pedana.",
+     "Si usano fioretto, spada o sciabola.",
+     "Si indossano maschera e divisa bianca; si segna toccando l'avversario."
+    ],
+    "spiegazioni": [
+     "Nella scherma gli attacchi durano frazioni di secondo.",
+     "Maschera, giubbetto e guanto proteggono gli schermidori.",
+     "La pedana è la lunga striscia su cui si svolge l'assalto.",
+     "Fioretto, spada e sciabola sono le tre armi della scherma.",
+     "Si segna un punto toccando l'avversario con l'arma."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "fencing"
+    ],
+    "indizi": [
+     "It requires quick reactions.",
+     "It is practised with protective gear.",
+     "Athletes face each other on a strip.",
+     "Foil, sword or sabre are used.",
+     "You wear a mask and a white suit; you score by touching your opponent."
+    ],
+    "spiegazioni": [
+     "In fencing, attacks last fractions of a second.",
+     "Mask, jacket and glove protect the fencers.",
+     "The piste is the long strip where the bout takes place.",
+     "Foil, epee and sabre are the three fencing weapons.",
+     "You score a point by touching the opponent with your weapon."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "esgrima"
+    ],
+    "indizi": [
+     "Requiere rapidez de reacción.",
+     "Se practica con protecciones.",
+     "Los atletas se enfrentan en una pista.",
+     "Se usan florete, espada o sable.",
+     "Se lleva careta y traje blanco; se puntúa tocando al rival."
+    ],
+    "spiegazioni": [
+     "En esgrima los ataques duran fracciones de segundo.",
+     "Careta, chaquetilla y guante protegen a los tiradores.",
+     "La pista es la franja larga donde se disputa el asalto.",
+     "Florete, espada y sable son las tres armas de la esgrima.",
+     "Se marca un punto tocando al rival con el arma."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "esgrima"
+    ],
+    "indizi": [
+     "Exige rapidez de reação.",
+     "Pratica-se com proteções.",
+     "Os atletas se enfrentam numa pista.",
+     "Usam-se florete, espada ou sabre.",
+     "Usa-se máscara e roupa branca; marca-se ponto tocando o adversário."
+    ],
+    "spiegazioni": [
+     "Na esgrima os ataques duram frações de segundo.",
+     "Máscara, jaqueta e luva protegem os esgrimistas.",
+     "A pista é a faixa longa onde acontece o combate.",
+     "Florete, espada e sabre são as três armas da esgrima.",
+     "Marca-se ponto tocando o adversário com a arma."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "escrime"
+    ],
+    "indizi": [
+     "Cela demande des réflexes rapides.",
+     "Cela se pratique avec des protections.",
+     "Les athlètes s'affrontent sur une piste.",
+     "On utilise fleuret, épée ou sabre.",
+     "On porte masque et tenue blanche ; on marque en touchant l'adversaire."
+    ],
+    "spiegazioni": [
+     "En escrime, les attaques durent des fractions de seconde.",
+     "Masque, veste et gant protègent les escrimeurs.",
+     "La piste est la longue bande où se déroule l'assaut.",
+     "Fleuret, épée et sabre sont les trois armes de l'escrime.",
+     "On marque une touche en atteignant l'adversaire avec son arme."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Fechten"
+    ],
+    "indizi": [
+     "Es erfordert schnelle Reaktionen.",
+     "Man betreibt es mit Schutzkleidung.",
+     "Die Sportler treten auf einer Bahn gegeneinander an.",
+     "Man benutzt Florett, Degen oder Säbel.",
+     "Man trägt Maske und weißen Anzug; Punkte gibt es für Treffer am Gegner."
+    ],
+    "spiegazioni": [
+     "Beim Fechten dauern Angriffe Sekundenbruchteile.",
+     "Maske, Jacke und Handschuh schützen die Fechter.",
+     "Die Fechtbahn ist der lange Streifen, auf dem das Gefecht stattfindet.",
+     "Florett, Degen und Säbel sind die drei Fechtwaffen.",
+     "Einen Punkt gibt es, wenn man den Gegner mit der Waffe trifft."
+    ]
+   }
+  }
+ }
+]

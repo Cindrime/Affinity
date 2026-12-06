@@ -1,0 +1,658 @@
+[
+ {
+  "id": "enc-N090",
+  "parola": "ragnatela",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il quinto indizio conteneva «ragno», radice della parola, e «formata»/«costruita» tradivano il genere femminile: indizi riscritti senza radice e resi neutri.",
+  "portata": "internazionale",
+  "motivoPortata": "Cosa conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "ragnatela",
+     "ragnatele",
+     "tela di ragno"
+    ],
+    "indizi": [
+     "È leggerissima ma resistente.",
+     "Si vede negli angoli e nelle cantine.",
+     "Brilla al mattino con le gocce di rugiada.",
+     "È fatta di fili sottili di seta.",
+     "Ci restano attaccati moscerini e mosche."
+    ],
+    "spiegazioni": [
+     "La ragnatela è sottilissima ma regge molto più di quanto sembra.",
+     "La ragnatela compare negli angoli poco puliti, in soffitta e in cantina.",
+     "All'alba la ragnatela si copre di goccioline che luccicano.",
+     "La ragnatela è tessuta con fili di seta prodotti dal ragno.",
+     "Gli insetti che toccano la ragnatela restano appiccicati."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "spider web",
+     "cobweb",
+     "web",
+     "spiderweb",
+     "cobwebs"
+    ],
+    "indizi": [
+     "It is very light but strong.",
+     "It is seen in corners and cellars.",
+     "It sparkles in the morning with dew drops.",
+     "It is made of thin silk threads.",
+     "Gnats and flies get stuck in it."
+    ],
+    "spiegazioni": [
+     "A cobweb is very thin but holds much more than it seems.",
+     "Cobwebs appear in dusty corners, attics and cellars.",
+     "At dawn a web is covered with tiny shining droplets.",
+     "A web is woven from silk threads made by the spider.",
+     "Insects that touch the web get stuck."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "telaraña",
+     "telarañas"
+    ],
+    "indizi": [
+     "Es muy ligera pero resistente.",
+     "Se ve en rincones y sótanos.",
+     "Brilla por la mañana con gotas de rocío.",
+     "Está hecha de finos hilos de seda.",
+     "Se quedan pegados mosquitos y moscas."
+    ],
+    "spiegazioni": [
+     "La telaraña es finísima pero aguanta más de lo que parece.",
+     "Las telarañas aparecen en rincones, desvanes y sótanos.",
+     "Al amanecer la telaraña se cubre de gotitas que brillan.",
+     "La telaraña está tejida con hilos de seda que produce la araña.",
+     "Los insectos que tocan la telaraña se quedan pegados."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "teia",
+     "teia de aranha",
+     "teias"
+    ],
+    "indizi": [
+     "É levíssima, mas resistente.",
+     "Aparece em cantos e porões.",
+     "Brilha de manhã com gotas de orvalho.",
+     "É feita de fios finos de seda.",
+     "Mosquitos e moscas ficam grudados ali."
+    ],
+    "spiegazioni": [
+     "A teia é finíssima, mas aguenta mais do que parece.",
+     "As teias aparecem em cantos, sótãos e porões.",
+     "De madrugada a teia fica coberta de gotinhas brilhantes.",
+     "A teia é tecida com fios de seda que a aranha produz.",
+     "Os insetos que encostam na teia ficam grudados."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "toile d'araignée",
+     "toile",
+     "toiles d'araignée"
+    ],
+    "indizi": [
+     "C'est très léger mais solide.",
+     "On en voit dans les coins et les caves.",
+     "Cela brille le matin avec la rosée.",
+     "C'est fait de fins fils de soie.",
+     "Moucherons et mouches y restent collés."
+    ],
+    "spiegazioni": [
+     "La toile est très fine mais tient plus qu'il n'y paraît.",
+     "Les toiles apparaissent dans les coins, greniers et caves.",
+     "À l'aube la toile se couvre de gouttelettes brillantes.",
+     "La toile est tissée avec des fils de soie produits par l'araignée.",
+     "Les insectes qui touchent la toile restent collés."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Spinnennetz",
+     "Spinnwebe",
+     "Netz",
+     "Spinnweben"
+    ],
+    "indizi": [
+     "Es ist ganz leicht, aber fest.",
+     "Man sieht es in Ecken und Kellern.",
+     "Es glitzert morgens mit Tautropfen.",
+     "Es besteht aus dünnen Seidenfäden.",
+     "Mücken und Fliegen bleiben daran kleben."
+    ],
+    "spiegazioni": [
+     "Das Netz ist hauchdünn, hält aber mehr aus, als man denkt.",
+     "Spinnweben findet man in Ecken, auf Dachböden und in Kellern.",
+     "Am Morgen ist das Netz mit glitzernden Tröpfchen bedeckt.",
+     "Das Netz ist aus Seidenfäden gewebt, die die Spinne herstellt.",
+     "Insekten, die das Netz berühren, bleiben kleben."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N091",
+  "parola": "nido",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Costruito» e «realizzato» tradivano il genere maschile e il quinto indizio era una definizione: indizi resi neutri, dal generale (rifugio per i piccoli) al particolare (rametti sull'albero con le uova).",
+  "portata": "internazionale",
+  "motivoPortata": "Concetto universale in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "nido",
+     "nidi"
+    ],
+    "indizi": [
+     "Serve a proteggere i piccoli.",
+     "Si trova sugli alberi, sulle rocce o sui tetti.",
+     "Può essere di rametti, fango o piume.",
+     "Ripara le uova dal freddo e dalla pioggia.",
+     "Gli uccelli lo preparano per covare."
+    ],
+    "spiegazioni": [
+     "Il nido è il rifugio dove molti animali crescono i piccoli.",
+     "Il nido si può trovare sugli alberi, nelle rocce, sotto le grondaie.",
+     "Il nido è fatto con rametti, erba, fango, piume o saliva.",
+     "Il nido tiene al caldo e al sicuro le uova.",
+     "Gli uccelli costruiscono il nido per deporre e covare le uova."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "nest",
+     "nests"
+    ],
+    "indizi": [
+     "It protects the young.",
+     "It is found in trees, on rocks or on roofs.",
+     "It can be made of twigs, mud or feathers.",
+     "It shelters eggs from cold and rain.",
+     "Birds prepare it to sit on their eggs."
+    ],
+    "spiegazioni": [
+     "A nest is the shelter where many animals raise their young.",
+     "A nest can be in trees, on rocks or under the gutters.",
+     "A nest is made of twigs, grass, mud, feathers or saliva.",
+     "A nest keeps eggs warm and safe.",
+     "Birds build a nest to lay and hatch their eggs."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "nido",
+     "nidos"
+    ],
+    "indizi": [
+     "Sirve para proteger a las crías.",
+     "Está en árboles, rocas o tejados.",
+     "Puede ser de ramitas, barro o plumas.",
+     "Protege los huevos del frío y la lluvia.",
+     "Las aves lo preparan para incubar."
+    ],
+    "spiegazioni": [
+     "El nido es el refugio donde muchos animales crían a sus pequeños.",
+     "El nido puede estar en árboles, rocas o bajo los aleros.",
+     "El nido se hace con ramitas, hierba, barro, plumas o saliva.",
+     "El nido mantiene los huevos calientes y seguros.",
+     "Las aves construyen el nido para poner e incubar los huevos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "ninho",
+     "ninhos"
+    ],
+    "indizi": [
+     "Serve para proteger os filhotes.",
+     "Fica em árvores, rochas ou telhados.",
+     "Pode ser de gravetos, barro ou penas.",
+     "Protege os ovos do frio e da chuva.",
+     "As aves o preparam para chocar."
+    ],
+    "spiegazioni": [
+     "O ninho é o abrigo onde muitos animais criam os filhotes.",
+     "O ninho pode ficar em árvores, rochas ou embaixo do telhado.",
+     "O ninho é feito de gravetos, capim, barro, penas ou saliva.",
+     "O ninho mantém os ovos quentinhos e seguros.",
+     "As aves constroem o ninho para botar e chocar os ovos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "nid",
+     "nids"
+    ],
+    "indizi": [
+     "Cela protège les petits.",
+     "Cela se trouve dans les arbres, sur les rochers ou les toits.",
+     "Cela peut être en brindilles, en boue ou en plumes.",
+     "Cela abrite les œufs du froid et de la pluie.",
+     "Les oiseaux préparent cela pour couver."
+    ],
+    "spiegazioni": [
+     "Le nid est l'abri où beaucoup d'animaux élèvent leurs petits.",
+     "Le nid peut être dans les arbres, les rochers ou sous les gouttières.",
+     "Le nid est fait de brindilles, d'herbe, de boue, de plumes ou de salive.",
+     "Le nid garde les œufs au chaud et en sécurité.",
+     "Les oiseaux construisent le nid pour pondre et couver."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Nest",
+     "Nester",
+     "Vogelnest"
+    ],
+    "indizi": [
+     "Es schützt die Jungen.",
+     "Es ist auf Bäumen, Felsen oder Dächern.",
+     "Es kann aus Zweigen, Lehm oder Federn sein.",
+     "Es schützt Eier vor Kälte und Regen.",
+     "Vögel bauen es zum Brüten."
+    ],
+    "spiegazioni": [
+     "Das Nest ist der Ort, wo viele Tiere ihre Jungen aufziehen.",
+     "Ein Nest kann auf Bäumen, an Felsen oder unter der Dachrinne sein.",
+     "Das Nest besteht aus Zweigen, Gras, Lehm, Federn oder Speichel.",
+     "Das Nest hält die Eier warm und sicher.",
+     "Vögel bauen das Nest, um Eier zu legen und auszubrüten."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-N092",
+  "parola": "uovo",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Deposto» e «cucinato» tradivano il genere maschile e il quinto indizio era una definizione: indizi resi neutri, dal generale (cibo in cucina) al particolare (albume e tuorlo, gallina).",
+  "portata": "internazionale",
+  "motivoPortata": "Alimento universale in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "uovo",
+     "uova"
+    ],
+    "indizi": [
+     "Si mangia.",
+     "Si può cucinare in tanti modi.",
+     "Ha un guscio fragile.",
+     "Dentro ci sono albume e tuorlo.",
+     "La gallina lo depone ogni giorno."
+    ],
+    "spiegazioni": [
+     "L'uovo è un alimento presente in quasi tutte le cucine.",
+     "L'uovo si fa sodo, alla coque, al tegamino o strapazzato.",
+     "L'uovo ha un guscio duro ma che si rompe facilmente.",
+     "Dentro l'uovo c'è l'albume trasparente e il tuorlo giallo.",
+     "Le galline depongono uova quasi ogni giorno."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "egg",
+     "eggs"
+    ],
+    "indizi": [
+     "It is eaten.",
+     "It can be cooked in many ways.",
+     "It has a fragile shell.",
+     "Inside there are a white and a yolk.",
+     "The hen lays it every day."
+    ],
+    "spiegazioni": [
+     "The egg is a food found in almost every cuisine.",
+     "An egg can be boiled, fried, poached or scrambled.",
+     "An egg has a hard shell that breaks easily.",
+     "Inside an egg there is the clear white and the yellow yolk.",
+     "Hens lay eggs almost every day."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "huevo",
+     "huevos"
+    ],
+    "indizi": [
+     "Se come.",
+     "Se puede cocinar de muchas formas.",
+     "Tiene una cáscara frágil.",
+     "Dentro hay clara y yema.",
+     "La gallina lo pone cada día."
+    ],
+    "spiegazioni": [
+     "El huevo es un alimento presente en casi todas las cocinas.",
+     "El huevo se hace cocido, frito, pasado por agua o revuelto.",
+     "El huevo tiene una cáscara dura que se rompe fácilmente.",
+     "Dentro del huevo están la clara transparente y la yema amarilla.",
+     "Las gallinas ponen huevos casi todos los días."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "ovo",
+     "ovos"
+    ],
+    "indizi": [
+     "Come-se.",
+     "Dá para cozinhar de muitos jeitos.",
+     "Tem uma casca frágil.",
+     "Dentro há clara e gema.",
+     "A galinha bota um todo dia."
+    ],
+    "spiegazioni": [
+     "O ovo é um alimento presente em quase todas as cozinhas.",
+     "O ovo pode ser cozido, frito, pochê ou mexido.",
+     "O ovo tem uma casca dura que quebra fácil.",
+     "Dentro do ovo há a clara transparente e a gema amarela.",
+     "As galinhas botam ovos quase todo dia."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "œuf",
+     "oeuf",
+     "œufs",
+     "oeufs"
+    ],
+    "indizi": [
+     "Cela se mange.",
+     "Cela se cuisine de bien des façons.",
+     "Cela a une coquille fragile.",
+     "Dedans il y a du blanc et un jaune.",
+     "La poule en pond chaque jour."
+    ],
+    "spiegazioni": [
+     "L'œuf est un aliment présent dans presque toutes les cuisines.",
+     "L'œuf se fait dur, à la coque, au plat ou brouillé.",
+     "L'œuf a une coquille dure qui se casse facilement.",
+     "Dans l'œuf il y a le blanc transparent et le jaune.",
+     "Les poules pondent des œufs presque tous les jours."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Ei",
+     "Eier"
+    ],
+    "indizi": [
+     "Man isst es.",
+     "Man kann es auf viele Arten zubereiten.",
+     "Es hat eine zerbrechliche Schale.",
+     "Innen gibt es Eiweiß und Dotter.",
+     "Das Huhn legt es jeden Tag."
+    ],
+    "spiegazioni": [
+     "Das Ei ist in fast jeder Küche zu finden.",
+     "Ein Ei kann man kochen, braten, pochieren oder verrühren.",
+     "Das Ei hat eine harte Schale, die leicht zerbricht.",
+     "Im Ei sind das klare Eiweiß und der gelbe Dotter.",
+     "Hühner legen fast jeden Tag Eier."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00068",
+  "parola": "venezia",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi erano lunghi e formali e il quinto era una definizione: indizi accorciati, con i luoghi (Rialto, San Marco) solo negli ultimi due come chiesto.",
+  "portata": "internazionale",
+  "motivoPortata": "Città famosa in tutto il mondo, conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "venezia"
+    ],
+    "indizi": [
+     "È una città.",
+     "Per secoli ha dominato il commercio sul mare.",
+     "Ci si muove a piedi o sull'acqua, senza auto.",
+     "Ha il ponte di Rialto e piazza San Marco.",
+     "È la città italiana dei canali e delle gondole."
+    ],
+    "spiegazioni": [
+     "Venezia è una città costruita su tante piccole isole in una laguna.",
+     "Venezia fu per secoli una repubblica ricca grazie ai commerci marittimi.",
+     "A Venezia non circolano auto: si va a piedi o in vaporetto.",
+     "A Venezia ci sono il ponte di Rialto e la basilica di San Marco.",
+     "Venezia è celebre per i canali, le gondole e il Carnevale."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "venice"
+    ],
+    "indizi": [
+     "It is a city.",
+     "For centuries it was a great sea-trading power.",
+     "People move on foot or on water, without cars.",
+     "It has the Rialto bridge and St Mark's square.",
+     "It is the Italian city of canals and gondolas."
+    ],
+    "spiegazioni": [
+     "Venice is a city built on many small islands in a lagoon.",
+     "For centuries Venice was a republic grown rich on sea trade.",
+     "In Venice there are no cars: you walk or take a water bus.",
+     "Venice has the Rialto bridge and St Mark's basilica.",
+     "Venice is famous for its canals, gondolas and Carnival."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "venecia"
+    ],
+    "indizi": [
+     "Es una ciudad.",
+     "Durante siglos fue una gran potencia del comercio marítimo.",
+     "Se va a pie o por el agua, sin coches.",
+     "Tiene el puente de Rialto y la plaza de San Marcos.",
+     "Es la ciudad italiana de los canales y las góndolas."
+    ],
+    "spiegazioni": [
+     "Venecia es una ciudad construida sobre muchas islitas en una laguna.",
+     "Venecia fue durante siglos una república rica por el comercio marítimo.",
+     "En Venecia no hay coches: se va a pie o en vaporetto.",
+     "En Venecia están el puente de Rialto y la basílica de San Marcos.",
+     "Venecia es famosa por sus canales, sus góndolas y su Carnaval."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "veneza"
+    ],
+    "indizi": [
+     "É uma cidade.",
+     "Por séculos foi uma grande potência do comércio marítimo.",
+     "Anda-se a pé ou pela água, sem carros.",
+     "Tem a ponte de Rialto e a praça de São Marcos.",
+     "É a cidade italiana dos canais e das gôndolas."
+    ],
+    "spiegazioni": [
+     "Veneza é uma cidade construída sobre muitas ilhotas numa laguna.",
+     "Veneza foi por séculos uma república rica graças ao comércio marítimo.",
+     "Em Veneza não há carros: anda-se a pé ou de barco.",
+     "Em Veneza ficam a ponte de Rialto e a basílica de São Marcos.",
+     "Veneza é famosa pelos canais, pelas gôndolas e pelo Carnaval."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "venise"
+    ],
+    "indizi": [
+     "C'est une ville.",
+     "Pendant des siècles ce fut une grande puissance du commerce maritime.",
+     "On s'y déplace à pied ou sur l'eau, sans voiture.",
+     "On y trouve le pont du Rialto et la place Saint-Marc.",
+     "Ses canaux et ses gondoles sont célèbres partout."
+    ],
+    "spiegazioni": [
+     "Venise est une ville bâtie sur de nombreuses petites îles dans une lagune.",
+     "Venise fut pendant des siècles une république enrichie par le commerce maritime.",
+     "À Venise il n'y a pas de voitures : on marche ou on prend le vaporetto.",
+     "À Venise se trouvent le pont du Rialto et la basilique Saint-Marc.",
+     "Venise est célèbre pour ses canaux, ses gondoles et son Carnaval."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "venedig"
+    ],
+    "indizi": [
+     "Es ist eine Stadt.",
+     "Jahrhundertelang war es eine große Seehandelsmacht.",
+     "Man bewegt sich zu Fuß oder auf dem Wasser, ohne Autos.",
+     "Es hat die Rialtobrücke und den Markusplatz.",
+     "Es ist die italienische Stadt der Kanäle und Gondeln."
+    ],
+    "spiegazioni": [
+     "Venedig ist auf vielen kleinen Inseln in einer Lagune gebaut.",
+     "Venedig war jahrhundertelang eine durch Seehandel reiche Republik.",
+     "In Venedig fahren keine Autos: man geht zu Fuß oder nimmt das Boot.",
+     "In Venedig stehen die Rialtobrücke und der Markusdom.",
+     "Venedig ist berühmt für Kanäle, Gondeln und den Karneval."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00069",
+  "parola": "giappone",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi erano lunghi e formali e il quinto era una definizione: indizi accorciati, con le città solo negli ultimi due come chiesto.",
+  "portata": "internazionale",
+  "motivoPortata": "Paese conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "giappone"
+    ],
+    "indizi": [
+     "È un paese.",
+     "Ci sono spesso terremoti.",
+     "Comprende tante isole nell'oceano Pacifico.",
+     "Tra le sue città ci sono Osaka e Kyoto.",
+     "Ha come capitale Tokyo."
+    ],
+    "spiegazioni": [
+     "Il Giappone è uno stato dell'Asia orientale.",
+     "Il Giappone si trova in una zona con molti terremoti e vulcani.",
+     "Il Giappone è un arcipelago di migliaia di isole nel Pacifico.",
+     "Osaka e Kyoto sono tra le città più famose del Giappone.",
+     "Tokyo è la capitale del Giappone e una delle città più grandi del mondo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "japan"
+    ],
+    "indizi": [
+     "It is a country.",
+     "Earthquakes are frequent there.",
+     "It is made of many islands in the Pacific Ocean.",
+     "Its cities include Osaka and Kyoto.",
+     "Its capital is Tokyo."
+    ],
+    "spiegazioni": [
+     "Japan is a country in East Asia.",
+     "Japan lies in an area with many earthquakes and volcanoes.",
+     "Japan is an archipelago of thousands of islands in the Pacific.",
+     "Osaka and Kyoto are among Japan's most famous cities.",
+     "Tokyo is Japan's capital and one of the biggest cities in the world."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "japón",
+     "japon"
+    ],
+    "indizi": [
+     "Es un país.",
+     "Hay terremotos a menudo.",
+     "Tiene muchas islas en el océano Pacífico.",
+     "Entre sus ciudades están Osaka y Kioto.",
+     "Su capital es Tokio."
+    ],
+    "spiegazioni": [
+     "Japón es un país de Asia oriental.",
+     "Japón está en una zona con muchos terremotos y volcanes.",
+     "Japón es un archipiélago de miles de islas en el Pacífico.",
+     "Osaka y Kioto están entre las ciudades más famosas de Japón.",
+     "Tokio es la capital de Japón y una de las ciudades más grandes del mundo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "japão",
+     "japao"
+    ],
+    "indizi": [
+     "É um país.",
+     "Há terremotos com frequência.",
+     "Tem muitas ilhas no oceano Pacífico.",
+     "Entre suas cidades estão Osaka e Quioto.",
+     "Sua capital é Tóquio."
+    ],
+    "spiegazioni": [
+     "O Japão é um país do leste da Ásia.",
+     "O Japão fica numa região com muitos terremotos e vulcões.",
+     "O Japão é um arquipélago de milhares de ilhas no Pacífico.",
+     "Osaka e Quioto estão entre as cidades mais famosas do Japão.",
+     "Tóquio é a capital do Japão e uma das maiores cidades do mundo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "japon"
+    ],
+    "indizi": [
+     "C'est un pays.",
+     "Les tremblements de terre y sont fréquents.",
+     "C'est fait de nombreuses îles dans l'océan Pacifique.",
+     "Parmi ses villes il y a Osaka et Kyoto.",
+     "Sa capitale est Tokyo."
+    ],
+    "spiegazioni": [
+     "Le Japon est un pays d'Asie de l'Est.",
+     "Le Japon se trouve dans une zone de séismes et de volcans.",
+     "Le Japon est un archipel de milliers d'îles dans le Pacifique.",
+     "Osaka et Kyoto sont parmi les villes les plus célèbres du Japon.",
+     "Tokyo est la capitale du Japon et l'une des plus grandes villes du monde."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "japan"
+    ],
+    "indizi": [
+     "Es ist ein Land.",
+     "Erdbeben sind dort häufig.",
+     "Es besteht aus vielen Inseln im Pazifik.",
+     "Zu seinen Städten gehören Osaka und Kyoto.",
+     "Seine Hauptstadt ist Tokio."
+    ],
+    "spiegazioni": [
+     "Japan ist ein Land in Ostasien.",
+     "Japan liegt in einem Gebiet mit vielen Erdbeben und Vulkanen.",
+     "Japan ist ein Archipel aus Tausenden Inseln im Pazifik.",
+     "Osaka und Kyoto gehören zu den bekanntesten Städten Japans.",
+     "Tokio ist die Hauptstadt Japans und eine der größten Städte der Welt."
+    ]
+   }
+  }
+ }
+]

@@ -1,0 +1,666 @@
+[
+ {
+  "id": "gen-b59172982ae5f5f6199b",
+  "parola": "fragola",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Usata» e «rossa» tradivano il genere femminile e il quinto ripeteva il quarto (acheni): indizi riscritti, quinto su panna e fragoline di bosco.",
+  "portata": "internazionale",
+  "motivoPortata": "Frutto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "fragola",
+     "fragole"
+    ],
+    "indizi": [
+     "Si usa spesso nei dolci.",
+     "Cresce su piante basse.",
+     "Matura diventa di un rosso acceso.",
+     "Ha i semini sulla superficie esterna.",
+     "Con la panna è un classico; c'è anche quella di bosco."
+    ],
+    "spiegazioni": [
+     "Le fragole si usano in torte, gelati e macedonie.",
+     "La pianta della fragola è bassa e cresce quasi a terra.",
+     "Le fragole diventano rosse solo quando sono mature.",
+     "I puntini sulla fragola sono i veri frutti, chiamati acheni.",
+     "Fragole con panna sono un dolce classico; le fragoline di bosco sono più piccole."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "strawberry",
+     "strawberries"
+    ],
+    "indizi": [
+     "It is often used in desserts.",
+     "It grows on low plants.",
+     "When ripe it turns bright red.",
+     "It has tiny seeds on its outer surface.",
+     "With cream it is a classic; there is a wild woodland kind too."
+    ],
+    "spiegazioni": [
+     "Strawberries go in cakes, ice cream and fruit salads.",
+     "The strawberry plant is low and grows close to the ground.",
+     "Strawberries only turn red when they are ripe.",
+     "The dots on the outside are the real fruits, called achenes.",
+     "Strawberries and cream are a classic; wild strawberries are smaller."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "fresa",
+     "fresas",
+     "frutilla",
+     "frutillas"
+    ],
+    "indizi": [
+     "Se usa a menudo en postres.",
+     "Crece en plantas bajas.",
+     "Madura se vuelve de un rojo intenso.",
+     "Tiene semillitas en la superficie.",
+     "Con nata es un clásico; también existe la silvestre."
+    ],
+    "spiegazioni": [
+     "Las fresas se usan en tartas, helados y macedonias.",
+     "La planta de la fresa es baja y crece casi a ras de suelo.",
+     "Las fresas solo se ponen rojas cuando maduran.",
+     "Los puntitos de fuera son los verdaderos frutos, llamados aquenios.",
+     "Fresas con nata son un clásico; las fresas silvestres son más pequeñas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "morango",
+     "morangos"
+    ],
+    "indizi": [
+     "Usa-se muito em sobremesas.",
+     "Cresce em plantas baixas.",
+     "Maduro fica de um vermelho vivo.",
+     "Tem sementinhas na superfície.",
+     "Com chantili é um clássico; também existe o silvestre."
+    ],
+    "spiegazioni": [
+     "Os morangos vão em bolos, sorvetes e saladas de frutas.",
+     "O pé de morango é baixo e cresce quase rente ao chão.",
+     "Os morangos só ficam vermelhos quando maduros.",
+     "Os pontinhos de fora são os verdadeiros frutos, chamados aquênios.",
+     "Morango com chantili é um clássico; o silvestre é menor."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "fraise",
+     "fraises"
+    ],
+    "indizi": [
+     "Cela s'utilise souvent dans les desserts.",
+     "Cela pousse sur des plantes basses.",
+     "Mûr, cela devient rouge vif.",
+     "Cela a de petites graines à la surface.",
+     "Avec de la chantilly, c'est un classique ; il en existe aussi des bois."
+    ],
+    "spiegazioni": [
+     "Les fraises vont dans les gâteaux, les glaces et les salades de fruits.",
+     "Le fraisier est une plante basse qui pousse au ras du sol.",
+     "Les fraises ne rougissent qu'à maturité.",
+     "Les petits points à la surface sont les vrais fruits, appelés akènes.",
+     "Les fraises à la chantilly sont un classique ; les fraises des bois sont plus petites."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Erdbeere",
+     "Erdbeeren"
+    ],
+    "indizi": [
+     "Man nutzt es oft für Nachspeisen.",
+     "Es wächst an niedrigen Pflanzen.",
+     "Reif wird es leuchtend rot.",
+     "Es hat winzige Samen auf der Oberfläche.",
+     "Mit Sahne ein Klassiker; es gibt auch eine wilde Waldsorte."
+    ],
+    "spiegazioni": [
+     "Erdbeeren kommen in Kuchen, Eis und Obstsalat.",
+     "Die Erdbeerpflanze ist niedrig und wächst dicht am Boden.",
+     "Erdbeeren werden erst reif rot.",
+     "Die Pünktchen außen sind die eigentlichen Früchte, die Nüsschen.",
+     "Erdbeeren mit Sahne sind ein Klassiker; Walderdbeeren sind kleiner."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-b79ca3c8e6a9f0c836f4",
+  "parola": "ghiacciaio",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il primo indizio (valli) restringeva troppo presto e quarto e quinto contenevano «ghiaccio», quasi la parola stessa: nuovo primo (alta montagna), quinto sul ritiro per il riscaldamento globale.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "ghiacciaio",
+     "ghiacciai"
+    ],
+    "indizi": [
+     "Si trova in alta montagna.",
+     "Si forma dall'accumulo di neve negli anni.",
+     "Può modellare intere valli.",
+     "Può contenere crepacci.",
+     "Si sta ritirando per il riscaldamento globale; ne esistono anche in Antartide."
+    ],
+    "spiegazioni": [
+     "I ghiacciai si trovano in alta montagna e vicino ai poli.",
+     "Strati di neve compressi negli anni diventano ghiaccio.",
+     "Scorrendo, i ghiacciai scavano valli a forma di U.",
+     "I crepacci sono profonde spaccature nel ghiaccio.",
+     "Con il riscaldamento globale molti ghiacciai si stanno ritirando."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "glacier",
+     "glaciers"
+    ],
+    "indizi": [
+     "It is found high in the mountains.",
+     "It forms from snow piling up over the years.",
+     "It can shape whole valleys.",
+     "It can have crevasses.",
+     "It is shrinking with global warming; there are some in Antarctica too."
+    ],
+    "spiegazioni": [
+     "Glaciers are found high in the mountains and near the poles.",
+     "Layers of snow pressed together over years turn into ice.",
+     "As they move, glaciers carve U-shaped valleys.",
+     "Crevasses are deep cracks in the ice.",
+     "With global warming many glaciers are retreating."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "glaciar",
+     "glaciares",
+     "helero"
+    ],
+    "indizi": [
+     "Está en la alta montaña.",
+     "Se forma al acumularse nieve durante años.",
+     "Puede modelar valles enteros.",
+     "Puede tener grietas profundas.",
+     "Retrocede por el calentamiento global; también los hay en la Antártida."
+    ],
+    "spiegazioni": [
+     "Los glaciares están en la alta montaña y cerca de los polos.",
+     "Capas de nieve comprimidas durante años se convierten en hielo.",
+     "Al avanzar, los glaciares excavan valles en forma de U.",
+     "Las grietas son fracturas profundas en el hielo.",
+     "Con el calentamiento global muchos glaciares retroceden."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "geleira",
+     "geleiras",
+     "glaciar"
+    ],
+    "indizi": [
+     "Fica no alto das montanhas.",
+     "Forma-se com o acúmulo de neve ao longo dos anos.",
+     "Pode modelar vales inteiros.",
+     "Pode ter fendas profundas.",
+     "Está recuando com o aquecimento global; também existem na Antártida."
+    ],
+    "spiegazioni": [
+     "As geleiras ficam no alto das montanhas e perto dos polos.",
+     "Camadas de neve comprimidas por anos viram gelo.",
+     "Ao se mover, as geleiras escavam vales em forma de U.",
+     "As fendas são rachaduras profundas no gelo.",
+     "Com o aquecimento global muitas geleiras estão recuando."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "glacier",
+     "glaciers"
+    ],
+    "indizi": [
+     "Cela se trouve en haute montagne.",
+     "Cela se forme par accumulation de neige au fil des ans.",
+     "Cela peut modeler des vallées entières.",
+     "Cela peut avoir des crevasses.",
+     "Cela recule avec le réchauffement climatique ; il y en a aussi en Antarctique."
+    ],
+    "spiegazioni": [
+     "Les glaciers se trouvent en haute montagne et près des pôles.",
+     "Des couches de neige tassées au fil des ans deviennent de la glace.",
+     "En avançant, les glaciers creusent des vallées en U.",
+     "Les crevasses sont de profondes fissures dans la glace.",
+     "Avec le réchauffement climatique, beaucoup de glaciers reculent."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Gletscher"
+    ],
+    "indizi": [
+     "Man findet es im Hochgebirge.",
+     "Es entsteht aus Schnee, der sich über Jahre ansammelt.",
+     "Es kann ganze Täler formen.",
+     "Es kann tiefe Spalten haben.",
+     "Es schrumpft durch die Erderwärmung; es gibt auch welche in der Antarktis."
+    ],
+    "spiegazioni": [
+     "Gletscher findet man im Hochgebirge und in Polnähe.",
+     "Über Jahre zusammengepresste Schneeschichten werden zu Eis.",
+     "Beim Fließen schürfen Gletscher U-förmige Täler aus.",
+     "Gletscherspalten sind tiefe Risse im Eis.",
+     "Durch die Erderwärmung ziehen sich viele Gletscher zurück."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-b81819ff28ad5d4efe08",
+  "parola": "tornado",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«È associato» era maschile e il quinto ripeteva il quarto (colonna d'aria rotante): nuovo quinto sulle grandi pianure degli Stati Uniti.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "tornado",
+     "tromba d'aria"
+    ],
+    "indizi": [
+     "Può sollevare detriti.",
+     "Nasce durante forti temporali.",
+     "Può apparire a forma di imbuto.",
+     "È una colonna di vento rotante a contatto con il suolo.",
+     "Nelle grandi pianure degli Stati Uniti è frequentissimo."
+    ],
+    "spiegazioni": [
+     "Il vento del tornado solleva detriti, auto e perfino tetti.",
+     "I tornado nascono dai temporali più violenti, detti supercelle.",
+     "La nube a imbuto è il segno tipico di un tornado.",
+     "Un tornado è una colonna d'aria che ruota velocissima e tocca terra.",
+     "Nelle pianure centrali degli Stati Uniti si formano centinaia di tornado ogni anno."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "tornado",
+     "tornadoes",
+     "twister"
+    ],
+    "indizi": [
+     "It can lift debris.",
+     "It forms during strong thunderstorms.",
+     "It can look like a funnel.",
+     "It is a spinning column of air touching the ground.",
+     "It is very common in the Great Plains of the United States."
+    ],
+    "spiegazioni": [
+     "A tornado's winds lift debris, cars and even roofs.",
+     "Tornadoes come from the most violent storms, called supercells.",
+     "The funnel cloud is the typical sign of a tornado.",
+     "A tornado is a column of air spinning very fast and touching the ground.",
+     "Hundreds of tornadoes form every year in the central plains of the United States."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "tornado",
+     "tornados"
+    ],
+    "indizi": [
+     "Puede levantar escombros.",
+     "Nace en fuertes tormentas.",
+     "Puede tener forma de embudo.",
+     "Es una columna de aire giratoria que toca el suelo.",
+     "Es muy frecuente en las grandes llanuras de Estados Unidos."
+    ],
+    "spiegazioni": [
+     "El viento del tornado levanta escombros, coches e incluso tejados.",
+     "Los tornados nacen de las tormentas más violentas, llamadas supercélulas.",
+     "La nube en forma de embudo es la señal típica de un tornado.",
+     "Un tornado es una columna de aire que gira muy rápido y toca el suelo.",
+     "En las llanuras centrales de Estados Unidos se forman cientos de tornados al año."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "tornado",
+     "tornados"
+    ],
+    "indizi": [
+     "Pode levantar destroços.",
+     "Nasce em fortes tempestades.",
+     "Pode ter forma de funil.",
+     "É uma coluna de ar giratória que toca o chão.",
+     "É muito frequente nas grandes planícies dos Estados Unidos."
+    ],
+    "spiegazioni": [
+     "O vento do tornado levanta destroços, carros e até telhados.",
+     "Os tornados nascem das tempestades mais violentas, chamadas supercélulas.",
+     "A nuvem em forma de funil é o sinal típico de um tornado.",
+     "Um tornado é uma coluna de ar que gira muito rápido e toca o chão.",
+     "Nas planícies centrais dos Estados Unidos formam-se centenas de tornados por ano."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "tornade",
+     "tornades"
+    ],
+    "indizi": [
+     "Cela peut soulever des débris.",
+     "Cela naît lors de violents orages.",
+     "Cela peut avoir une forme d'entonnoir.",
+     "C'est une colonne d'air tournante qui touche le sol.",
+     "C'est très fréquent dans les grandes plaines des États-Unis."
+    ],
+    "spiegazioni": [
+     "Les vents d'une tornade soulèvent débris, voitures et même toits.",
+     "Les tornades naissent des orages les plus violents, les supercellules.",
+     "Le nuage en entonnoir est le signe typique d'une tornade.",
+     "Une tornade est une colonne d'air qui tourne très vite et touche le sol.",
+     "Des centaines de tornades se forment chaque année dans les plaines centrales des États-Unis."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Tornado",
+     "Tornados",
+     "Windhose",
+     "Wirbelsturm"
+    ],
+    "indizi": [
+     "Es kann Trümmer hochwirbeln.",
+     "Es entsteht bei starken Gewittern.",
+     "Es kann wie ein Trichter aussehen.",
+     "Es ist eine drehende Luftsäule, die den Boden berührt.",
+     "In den großen Ebenen der USA ist es sehr häufig."
+    ],
+    "spiegazioni": [
+     "Ein Tornado wirbelt Trümmer, Autos und sogar Dächer hoch.",
+     "Tornados entstehen aus besonders heftigen Gewittern, den Superzellen.",
+     "Die Trichterwolke ist das typische Zeichen eines Tornados.",
+     "Ein Tornado ist eine sehr schnell drehende Luftsäule mit Bodenkontakt.",
+     "In den zentralen Ebenen der USA entstehen jedes Jahr Hunderte Tornados."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-b82722095a19b43aeaea",
+  "parola": "anguria",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«È tipica» tradiva il genere femminile e il quinto ripeteva il quarto (polpa rossa): primo indizio neutro, quinto su fette a mezzaluna e grandezza.",
+  "portata": "internazionale",
+  "motivoPortata": "Frutto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "anguria",
+     "angurie",
+     "cocomero",
+     "cocomeri"
+    ],
+    "indizi": [
+     "Si mangia soprattutto d'estate.",
+     "Contiene molta acqua.",
+     "Ha una buccia spessa.",
+     "Ha spesso polpa rossa con semi scuri.",
+     "Si taglia a fette a mezzaluna ed è grande come un pallone."
+    ],
+    "spiegazioni": [
+     "L'anguria è il frutto simbolo dell'estate.",
+     "È composta per oltre il 90% di acqua, per questo disseta.",
+     "La buccia verde e dura la protegge.",
+     "La polpa rossa con i semi neri è la sua immagine classica.",
+     "Grande come un pallone, si serve a fette a mezzaluna."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "watermelon",
+     "watermelons"
+    ],
+    "indizi": [
+     "It is eaten mostly in summer.",
+     "It is very juicy.",
+     "It has a thick rind.",
+     "It often has red flesh with dark seeds.",
+     "It is cut into half-moon slices and is as big as a ball."
+    ],
+    "spiegazioni": [
+     "Watermelon is the fruit that stands for summer.",
+     "It is over 90% water, which makes it so refreshing.",
+     "Its hard green rind protects it.",
+     "Red flesh with black seeds is its classic look.",
+     "As big as a ball, it is served in half-moon slices."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "sandía",
+     "sandías",
+     "patilla"
+    ],
+    "indizi": [
+     "Se come sobre todo en verano.",
+     "Contiene mucha agua.",
+     "Tiene una cáscara gruesa.",
+     "Suele tener pulpa roja con semillas oscuras.",
+     "Se corta en rodajas de media luna y es grande como un balón."
+    ],
+    "spiegazioni": [
+     "La sandía es la fruta símbolo del verano.",
+     "Tiene más del 90% de agua, por eso quita la sed.",
+     "Su cáscara verde y dura la protege.",
+     "Pulpa roja con pepitas negras es su imagen clásica.",
+     "Grande como un balón, se sirve en rodajas de media luna."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "melancia",
+     "melancias"
+    ],
+    "indizi": [
+     "Come-se sobretudo no verão.",
+     "Contém muita água.",
+     "Tem uma casca grossa.",
+     "Costuma ter polpa vermelha com sementes escuras.",
+     "Corta-se em fatias de meia-lua e é grande como uma bola."
+    ],
+    "spiegazioni": [
+     "A melancia é a fruta símbolo do verão.",
+     "Tem mais de 90% de água, por isso mata a sede.",
+     "A casca verde e dura a protege.",
+     "Polpa vermelha com sementes pretas é sua imagem clássica.",
+     "Grande como uma bola, é servida em fatias de meia-lua."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "pastèque",
+     "pastèques"
+    ],
+    "indizi": [
+     "Cela se mange surtout en été.",
+     "Cela contient beaucoup d'eau.",
+     "Cela a une écorce épaisse.",
+     "Cela a souvent une chair rouge aux graines sombres.",
+     "Cela se coupe en tranches en demi-lune et c'est gros comme un ballon."
+    ],
+    "spiegazioni": [
+     "La pastèque est le fruit symbole de l'été.",
+     "Elle contient plus de 90 % d'eau, d'où son côté désaltérant.",
+     "Son écorce verte et dure la protège.",
+     "Chair rouge et pépins noirs : c'est son image classique.",
+     "Grosse comme un ballon, elle se sert en tranches en demi-lune."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Wassermelone",
+     "Wassermelonen"
+    ],
+    "indizi": [
+     "Man isst es vor allem im Sommer.",
+     "Es ist sehr saftig.",
+     "Es hat eine dicke Schale.",
+     "Es hat oft rotes Fruchtfleisch mit dunklen Kernen.",
+     "Man schneidet es in Halbmondscheiben, und es ist groß wie ein Ball."
+    ],
+    "spiegazioni": [
+     "Die Wassermelone ist das Sinnbild des Sommers.",
+     "Sie besteht zu über 90 % aus Wasser und löscht den Durst.",
+     "Die harte grüne Schale schützt sie.",
+     "Rotes Fruchtfleisch mit schwarzen Kernen ist ihr klassisches Bild.",
+     "Groß wie ein Ball, wird sie in Halbmondscheiben serviert."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-b858102aef0187a8ade9",
+  "parola": "orchidea",
+  "esito": "corretto",
+  "difficolta": "hard",
+  "motivo": "«È coltivata» tradiva il genere femminile, il labello al terzo indizio era troppo tecnico e il quinto vago: indizi riordinati, quinto sulla vaniglia.",
+  "portata": "internazionale",
+  "motivoPortata": "Fiore noto in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "orchidea",
+     "orchidee"
+    ],
+    "indizi": [
+     "Si coltiva anche in casa.",
+     "Esiste in moltissime specie.",
+     "Alcune specie vivono sui rami di altre piante.",
+     "Il suo fiore ha un petalo speciale chiamato labello.",
+     "Dai baccelli di una sua specie si ricava la vaniglia."
+    ],
+    "spiegazioni": [
+     "Le orchidee in vaso sono tra le piante da appartamento più vendute.",
+     "Le orchidee sono una delle famiglie di piante più grandi, con decine di migliaia di specie.",
+     "Molte orchidee tropicali crescono attaccate ai rami degli alberi: sono epifite.",
+     "Il labello è il petalo centrale, più grande e colorato, che attira gli insetti.",
+     "La vaniglia è il frutto di un'orchidea tropicale."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "orchid",
+     "orchids"
+    ],
+    "indizi": [
+     "It is grown indoors too.",
+     "It comes in a huge number of species.",
+     "Some species live on the branches of other plants.",
+     "Its flower has a special petal called the lip.",
+     "Vanilla comes from the pods of one of its species."
+    ],
+    "spiegazioni": [
+     "Potted orchids are among the best-selling houseplants.",
+     "Orchids are one of the largest plant families, with tens of thousands of species.",
+     "Many tropical orchids grow attached to tree branches: they are epiphytes.",
+     "The lip is the central petal, larger and colourful, which attracts insects.",
+     "Vanilla is the fruit of a tropical orchid."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "orquídea",
+     "orquídeas"
+    ],
+    "indizi": [
+     "Se cultiva también en casa.",
+     "Existe en muchísimas especies.",
+     "Algunas especies viven sobre ramas de otras plantas.",
+     "Su flor tiene un pétalo especial llamado labelo.",
+     "De las vainas de una de sus especies se obtiene la vainilla."
+    ],
+    "spiegazioni": [
+     "Las orquídeas en maceta están entre las plantas de interior más vendidas.",
+     "Las orquídeas son una de las familias de plantas más grandes, con decenas de miles de especies.",
+     "Muchas orquídeas tropicales crecen sujetas a las ramas: son epífitas.",
+     "El labelo es el pétalo central, más grande y colorido, que atrae a los insectos.",
+     "La vainilla es el fruto de una orquídea tropical."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "orquídea",
+     "orquídeas"
+    ],
+    "indizi": [
+     "Cultiva-se também em casa.",
+     "Existe em muitíssimas espécies.",
+     "Algumas espécies vivem nos galhos de outras plantas.",
+     "Sua flor tem uma pétala especial chamada labelo.",
+     "Das vagens de uma de suas espécies se obtém a baunilha."
+    ],
+    "spiegazioni": [
+     "As orquídeas em vaso estão entre as plantas de interior mais vendidas.",
+     "As orquídeas são uma das maiores famílias de plantas, com dezenas de milhares de espécies.",
+     "Muitas orquídeas tropicais crescem presas aos galhos: são epífitas.",
+     "O labelo é a pétala central, maior e colorida, que atrai os insetos.",
+     "A baunilha é o fruto de uma orquídea tropical."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "orchidée",
+     "orchidées"
+    ],
+    "indizi": [
+     "Cela se cultive aussi à la maison.",
+     "Cela existe en une multitude d'espèces.",
+     "Certaines espèces vivent sur les branches d'autres plantes.",
+     "Sa fleur a un pétale spécial appelé labelle.",
+     "La vanille vient des gousses d'une de ses espèces."
+    ],
+    "spiegazioni": [
+     "Les orchidées en pot sont parmi les plantes d'intérieur les plus vendues.",
+     "Les orchidées forment l'une des plus grandes familles de plantes, avec des dizaines de milliers d'espèces.",
+     "Beaucoup d'orchidées tropicales poussent accrochées aux branches : ce sont des épiphytes.",
+     "Le labelle est le pétale central, plus grand et coloré, qui attire les insectes.",
+     "La vanille est le fruit d'une orchidée tropicale."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Orchidee",
+     "Orchideen"
+    ],
+    "indizi": [
+     "Man zieht es auch in der Wohnung.",
+     "Es gibt unzählige Arten davon.",
+     "Manche Arten leben auf den Ästen anderer Pflanzen.",
+     "Seine Blüte hat ein besonderes Blütenblatt, die Lippe.",
+     "Vanille stammt aus den Schoten einer ihrer Arten."
+    ],
+    "spiegazioni": [
+     "Topforchideen gehören zu den meistverkauften Zimmerpflanzen.",
+     "Orchideen sind eine der größten Pflanzenfamilien, mit Zehntausenden Arten.",
+     "Viele tropische Orchideen wachsen auf Ästen: Sie sind Aufsitzerpflanzen.",
+     "Die Lippe ist das mittlere, größere und bunte Blütenblatt, das Insekten anlockt.",
+     "Vanille ist die Frucht einer tropischen Orchidee."
+    ]
+   }
+  }
+ }
+]

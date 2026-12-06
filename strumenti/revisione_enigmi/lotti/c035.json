@@ -1,0 +1,655 @@
+[
+ {
+  "id": "gen-d744868e67450823c37d",
+  "parola": "ghiaccio",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il primo indizio (meno denso del liquido) era troppo stretto per l'inizio, «è meno denso» tradiva il genere e il quinto era una definizione: indizi riordinati, H2O lasciato al quinto come voleva Andrei.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola di base comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "ghiaccio",
+     "ghiacci"
+    ],
+    "indizi": [
+     "Può essere trasparente.",
+     "Si forma quando fa molto freddo.",
+     "Si mette nelle bevande per raffreddarle.",
+     "Galleggia sull'acqua.",
+     "È H2O allo stato solido."
+    ],
+    "spiegazioni": [
+     "Il ghiaccio puro è trasparente, quello con bolle d'aria sembra bianco.",
+     "Sotto zero gradi l'acqua diventa ghiaccio.",
+     "I cubetti di ghiaccio tengono fresche le bevande d'estate.",
+     "Il ghiaccio galleggia perché è meno denso dell'acqua liquida.",
+     "Il ghiaccio è acqua, cioè H2O, allo stato solido."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "ice"
+    ],
+    "indizi": [
+     "It can be transparent.",
+     "It forms when it is very cold.",
+     "You put it in drinks to chill them.",
+     "It floats on water.",
+     "It is H2O in its solid state."
+    ],
+    "spiegazioni": [
+     "Pure ice is transparent, while ice with air bubbles looks white.",
+     "Below zero degrees water turns into ice.",
+     "Ice cubes keep drinks cool in summer.",
+     "Ice floats because it is less dense than liquid water.",
+     "Ice is water, that is H2O, in its solid state."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "hielo",
+     "hielos"
+    ],
+    "indizi": [
+     "Puede ser transparente.",
+     "Se forma cuando hace mucho frío.",
+     "Se pone en las bebidas para enfriarlas.",
+     "Flota sobre el agua.",
+     "Es H2O en estado sólido."
+    ],
+    "spiegazioni": [
+     "El hielo puro es transparente; con burbujas de aire parece blanco.",
+     "Por debajo de cero grados el agua se convierte en hielo.",
+     "Los cubitos de hielo mantienen frescas las bebidas en verano.",
+     "El hielo flota porque es menos denso que el agua líquida.",
+     "El hielo es agua, es decir H2O, en estado sólido."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "gelo",
+     "gelos"
+    ],
+    "indizi": [
+     "Pode ser transparente.",
+     "Forma-se quando faz muito frio.",
+     "Coloca-se nas bebidas para esfriá-las.",
+     "Flutua sobre a água.",
+     "É H2O no estado sólido."
+    ],
+    "spiegazioni": [
+     "O gelo puro é transparente; com bolhas de ar parece branco.",
+     "Abaixo de zero grau a água vira gelo.",
+     "As pedras de gelo deixam as bebidas fresquinhas no verão.",
+     "O gelo flutua porque é menos denso que a água líquida.",
+     "O gelo é água, ou seja H2O, no estado sólido."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "glace",
+     "glaces",
+     "glaçon",
+     "glaçons"
+    ],
+    "indizi": [
+     "Cela peut être transparent.",
+     "Cela se forme quand il fait très froid.",
+     "On en met dans les boissons pour les rafraîchir.",
+     "Cela flotte sur l'eau.",
+     "C'est du H2O à l'état solide."
+    ],
+    "spiegazioni": [
+     "La glace pure est transparente ; avec des bulles d'air, elle paraît blanche.",
+     "Sous zéro degré, l'eau se transforme en glace.",
+     "Les glaçons gardent les boissons fraîches en été.",
+     "La glace flotte car elle est moins dense que l'eau liquide.",
+     "La glace est de l'eau, donc du H2O, à l'état solide."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Eis",
+     "Eiswürfel"
+    ],
+    "indizi": [
+     "Es kann durchsichtig sein.",
+     "Es entsteht, wenn es sehr kalt ist.",
+     "Man gibt es in Getränke, um sie zu kühlen.",
+     "Es schwimmt auf dem Wasser.",
+     "Es ist H2O in festem Zustand."
+    ],
+    "spiegazioni": [
+     "Reines Eis ist durchsichtig, mit Luftblasen wirkt es weiß.",
+     "Unter null Grad wird Wasser zu Eis.",
+     "Eiswürfel halten Getränke im Sommer kühl.",
+     "Eis schwimmt, weil es eine geringere Dichte als flüssiges Wasser hat.",
+     "Eis ist Wasser, also H2O, in festem Zustand."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-d7ee9d963cb98c21ed0e",
+  "parola": "aglio",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Soffritto» al terzo indizio era troppo italiano per le altre lingue e il quinto era una definizione: indizi riscritti, quinto sui vampiri delle leggende.",
+  "portata": "internazionale",
+  "motivoPortata": "Ingrediente comune in tutte le cucine dei paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "aglio",
+     "agli"
+    ],
+    "indizi": [
+     "Ha un odore intenso.",
+     "Si usa in cucina per dare sapore.",
+     "Cresce sotto terra.",
+     "La sua testa è divisa in spicchi.",
+     "Secondo le leggende tiene lontani i vampiri."
+    ],
+    "spiegazioni": [
+     "L'odore dell'aglio è forte e resta a lungo nell'alito.",
+     "L'aglio insaporisce sughi, carni, verdure e bruschette.",
+     "La testa dell'aglio è un bulbo che cresce sotto terra.",
+     "Ogni testa d'aglio contiene tanti spicchi avvolti da una pellicina.",
+     "Nelle leggende l'aglio è l'arma più famosa contro i vampiri."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "garlic"
+    ],
+    "indizi": [
+     "It has a strong smell.",
+     "It is used in cooking to add flavour.",
+     "It grows underground.",
+     "Its head is divided into cloves.",
+     "According to legend it keeps vampires away."
+    ],
+    "spiegazioni": [
+     "Garlic has a strong smell that lingers on the breath.",
+     "Garlic flavours sauces, meat, vegetables and bread.",
+     "The head of garlic is a bulb that grows underground.",
+     "Each head of garlic holds many cloves wrapped in a thin skin.",
+     "In legends garlic is the most famous weapon against vampires."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "ajo",
+     "ajos"
+    ],
+    "indizi": [
+     "Tiene un olor intenso.",
+     "Se usa en la cocina para dar sabor.",
+     "Crece bajo tierra.",
+     "Su cabeza está dividida en dientes.",
+     "Según las leyendas, aleja a los vampiros."
+    ],
+    "spiegazioni": [
+     "El ajo tiene un olor fuerte que queda en el aliento.",
+     "El ajo da sabor a salsas, carnes, verduras y tostadas.",
+     "La cabeza de ajo es un bulbo que crece bajo tierra.",
+     "Cada cabeza de ajo tiene muchos dientes envueltos en una piel fina.",
+     "En las leyendas el ajo es el arma más famosa contra los vampiros."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "alho",
+     "alhos"
+    ],
+    "indizi": [
+     "Tem um cheiro intenso.",
+     "Usa-se na cozinha para dar sabor.",
+     "Cresce embaixo da terra.",
+     "Sua cabeça é dividida em dentes.",
+     "Segundo as lendas, afasta os vampiros."
+    ],
+    "spiegazioni": [
+     "O alho tem um cheiro forte que fica no hálito.",
+     "O alho dá sabor a molhos, carnes, legumes e torradas.",
+     "A cabeça de alho é um bulbo que cresce embaixo da terra.",
+     "Cada cabeça de alho tem vários dentes envoltos numa casca fina.",
+     "Nas lendas o alho é a arma mais famosa contra os vampiros."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "ail",
+     "aulx"
+    ],
+    "indizi": [
+     "Cela a une odeur intense.",
+     "On l'utilise en cuisine pour donner du goût.",
+     "Cela pousse sous terre.",
+     "Sa tête est divisée en gousses.",
+     "Selon les légendes, cela éloigne les vampires."
+    ],
+    "spiegazioni": [
+     "L'ail a une odeur forte qui reste dans l'haleine.",
+     "L'ail parfume les sauces, les viandes, les légumes et le pain.",
+     "La tête d'ail est un bulbe qui pousse sous terre.",
+     "Chaque tête d'ail contient de nombreuses gousses dans une fine peau.",
+     "Dans les légendes, l'ail est l'arme la plus célèbre contre les vampires."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Knoblauch"
+    ],
+    "indizi": [
+     "Es hat einen intensiven Geruch.",
+     "Man verwendet es in der Küche für Geschmack.",
+     "Es wächst unter der Erde.",
+     "Seine Knolle ist in Zehen geteilt.",
+     "Laut Legenden hält es Vampire fern."
+    ],
+    "spiegazioni": [
+     "Knoblauch riecht stark, und der Geruch bleibt lange im Atem.",
+     "Knoblauch würzt Soßen, Fleisch, Gemüse und Brot.",
+     "Die Knolle des Knoblauchs wächst unter der Erde.",
+     "Jede Knoblauchknolle enthält viele Zehen in einer dünnen Haut.",
+     "In Legenden ist Knoblauch die berühmteste Waffe gegen Vampire."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-db0ad21a9892bcafd0a3",
+  "parola": "sci",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Disciplina di fondo» al primo indizio restringeva troppo, il quarto conteneva il numero «due» e il quinto era una definizione: indizi riscritti, quinto su discesa libera e slalom.",
+  "portata": "internazionale",
+  "motivoPortata": "Sport invernale conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "sci"
+    ],
+    "indizi": [
+     "Si pratica all'aperto.",
+     "Si fa soprattutto d'inverno.",
+     "Richiede equilibrio e si va veloci in discesa.",
+     "Si usano un paio di attrezzi lunghi sotto i piedi.",
+     "Ha specialità come la discesa libera e lo slalom."
+    ],
+    "spiegazioni": [
+     "Lo sci si pratica sulle piste di montagna, all'aria aperta.",
+     "La stagione dello sci va dall'inverno all'inizio della primavera.",
+     "Nello sci si scende lungo le piste mantenendo l'equilibrio sugli attrezzi.",
+     "Gli sci sono assi lunghe e strette agganciate agli scarponi.",
+     "Discesa libera, slalom e fondo sono specialità dello sci."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "skiing",
+     "ski",
+     "skis"
+    ],
+    "indizi": [
+     "It is done outdoors.",
+     "It is mostly done in winter.",
+     "It requires balance and you go fast downhill.",
+     "You use a pair of long boards under your feet.",
+     "It has events like downhill and slalom."
+    ],
+    "spiegazioni": [
+     "Skiing is done on mountain slopes, in the open air.",
+     "The skiing season runs from winter to early spring.",
+     "In skiing you go down the slopes keeping your balance.",
+     "Skis are long, narrow boards attached to boots.",
+     "Downhill, slalom and cross country are skiing events."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "esquí",
+     "esquís",
+     "esquiar"
+    ],
+    "indizi": [
+     "Se practica al aire libre.",
+     "Se hace sobre todo en invierno.",
+     "Requiere equilibrio y se va rápido cuesta abajo.",
+     "Se usa un par de tablas largas bajo los pies.",
+     "Tiene pruebas como el descenso y el eslalon."
+    ],
+    "spiegazioni": [
+     "El esquí se practica en las pistas de montaña, al aire libre.",
+     "La temporada de esquí va del invierno al principio de la primavera.",
+     "En el esquí se baja por las pistas manteniendo el equilibrio.",
+     "Los esquís son tablas largas y estrechas sujetas a las botas.",
+     "Descenso, eslalon y fondo son pruebas de esquí."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "esqui",
+     "esquis",
+     "esquiar"
+    ],
+    "indizi": [
+     "Pratica-se ao ar livre.",
+     "Faz-se sobretudo no inverno.",
+     "Exige equilíbrio e se desce rápido.",
+     "Usa-se um par de pranchas compridas sob os pés.",
+     "Tem provas como o downhill e o slalom."
+    ],
+    "spiegazioni": [
+     "O esqui se pratica nas pistas de montanha, ao ar livre.",
+     "A temporada de esqui vai do inverno ao começo da primavera.",
+     "No esqui se desce pelas pistas mantendo o equilíbrio.",
+     "Os esquis são pranchas longas e estreitas presas às botas.",
+     "Downhill, slalom e cross country são provas de esqui."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "ski",
+     "skis"
+    ],
+    "indizi": [
+     "Cela se pratique en plein air.",
+     "Cela se fait surtout en hiver.",
+     "Cela demande de l'équilibre et on va vite en descente.",
+     "On utilise une paire de longues planches sous les pieds.",
+     "Cela a des épreuves comme la descente et le slalom."
+    ],
+    "spiegazioni": [
+     "Le ski se pratique sur les pistes de montagne, en plein air.",
+     "La saison de ski va de l'hiver au début du printemps.",
+     "En ski, on descend les pistes en gardant l'équilibre.",
+     "Les skis sont de longues planches étroites fixées aux chaussures.",
+     "Descente, slalom et fond sont des épreuves de ski."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Ski",
+     "Skifahren",
+     "Skilaufen",
+     "Schi"
+    ],
+    "indizi": [
+     "Man macht es im Freien.",
+     "Man macht es vor allem im Winter.",
+     "Es braucht Gleichgewicht, und es geht schnell bergab.",
+     "Man benutzt ein Paar lange Bretter unter den Füßen.",
+     "Es hat Disziplinen wie Abfahrt und Slalom."
+    ],
+    "spiegazioni": [
+     "Skifahren betreibt man auf Bergpisten an der frischen Luft.",
+     "Die Skisaison reicht vom Winter bis zum Frühlingsanfang.",
+     "Beim Skifahren fährt man die Pisten hinunter und hält das Gleichgewicht.",
+     "Ski sind lange, schmale Bretter, die an den Schuhen befestigt sind.",
+     "Abfahrt, Slalom und Langlauf sind Skidisziplinen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-dd9d4377c33aca481eab",
+  "parola": "barometro",
+  "esito": "corretto",
+  "difficolta": "hard",
+  "motivo": "«A mercurio o aneroide» al secondo indizio era troppo tecnico e il quinto era una definizione: indizi riordinati dal generale al particolare, quinto sulla colonna di mercurio.",
+  "portata": "internazionale",
+  "motivoPortata": "Strumento con lo stesso nome in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "barometro",
+     "barometri"
+    ],
+    "indizi": [
+     "È uno strumento di misura.",
+     "Si trova nelle stazioni meteorologiche.",
+     "Aiuta a prevedere il tempo.",
+     "Misura la pressione dell'aria.",
+     "Il modello più antico usava una colonna di mercurio."
+    ],
+    "spiegazioni": [
+     "Il barometro è uno strumento che misura una grandezza fisica.",
+     "Ogni stazione meteorologica ha un barometro insieme al termometro.",
+     "Se il barometro scende, spesso arriva brutto tempo.",
+     "Il barometro misura la pressione atmosferica, cioè il peso dell'aria.",
+     "Il primo barometro, del 1643, era un tubo di vetro pieno di mercurio."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "barometer",
+     "barometers"
+    ],
+    "indizi": [
+     "It is a measuring instrument.",
+     "It is found in weather stations.",
+     "It helps forecast the weather.",
+     "It measures air pressure.",
+     "The oldest model used a column of mercury."
+    ],
+    "spiegazioni": [
+     "A barometer is an instrument that measures a physical quantity.",
+     "Every weather station has a barometer along with a thermometer.",
+     "When the barometer falls, bad weather often follows.",
+     "A barometer measures atmospheric pressure, the weight of the air.",
+     "The first barometer, from 1643, was a glass tube full of mercury."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "barómetro",
+     "barómetros"
+    ],
+    "indizi": [
+     "Es un instrumento de medida.",
+     "Está en las estaciones meteorológicas.",
+     "Ayuda a prever el tiempo.",
+     "Mide la presión del aire.",
+     "El modelo más antiguo usaba una columna de mercurio."
+    ],
+    "spiegazioni": [
+     "El barómetro es un instrumento que mide una magnitud física.",
+     "Toda estación meteorológica tiene un barómetro junto al termómetro.",
+     "Si el barómetro baja, a menudo llega mal tiempo.",
+     "El barómetro mide la presión atmosférica, es decir el peso del aire.",
+     "El primer barómetro, de 1643, era un tubo de vidrio lleno de mercurio."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "barômetro",
+     "barômetros"
+    ],
+    "indizi": [
+     "É um instrumento de medida.",
+     "Fica nas estações meteorológicas.",
+     "Ajuda a prever o tempo.",
+     "Mede a pressão do ar.",
+     "O modelo mais antigo usava uma coluna de mercúrio."
+    ],
+    "spiegazioni": [
+     "O barômetro é um instrumento que mede uma grandeza física.",
+     "Toda estação meteorológica tem um barômetro junto com o termômetro.",
+     "Quando o barômetro cai, muitas vezes vem tempo ruim.",
+     "O barômetro mede a pressão atmosférica, ou seja o peso do ar.",
+     "O primeiro barômetro, de 1643, era um tubo de vidro cheio de mercúrio."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "baromètre",
+     "baromètres"
+    ],
+    "indizi": [
+     "C'est un instrument de mesure.",
+     "On le trouve dans les stations météo.",
+     "Cela aide à prévoir le temps.",
+     "Cela mesure la pression de l'air.",
+     "Le modèle le plus ancien utilisait une colonne de mercure."
+    ],
+    "spiegazioni": [
+     "Le baromètre est un instrument qui mesure une grandeur physique.",
+     "Chaque station météo a un baromètre à côté du thermomètre.",
+     "Quand le baromètre baisse, le mauvais temps arrive souvent.",
+     "Le baromètre mesure la pression atmosphérique, c'est-à-dire le poids de l'air.",
+     "Le premier baromètre, en 1643, était un tube de verre rempli de mercure."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Barometer"
+    ],
+    "indizi": [
+     "Es ist ein Messinstrument.",
+     "Man findet es in Wetterstationen.",
+     "Es hilft, das Wetter vorherzusagen.",
+     "Es misst den Luftdruck.",
+     "Das älteste Modell benutzte eine Quecksilbersäule."
+    ],
+    "spiegazioni": [
+     "Das Barometer ist ein Instrument, das eine physikalische Größe misst.",
+     "Jede Wetterstation hat ein Barometer neben dem Thermometer.",
+     "Wenn das Barometer fällt, kommt oft schlechtes Wetter.",
+     "Das Barometer misst den Luftdruck, also das Gewicht der Luft.",
+     "Das erste Barometer von 1643 war ein Glasrohr voller Quecksilber."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-dfd76dc03114f8bf9f07",
+  "parola": "atletica",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "I primi tre indizi elencavano già le specialità e restringevano troppo presto, il quinto era una definizione: indizi riscritti dal generale (Olimpiadi) al particolare.",
+  "portata": "internazionale",
+  "motivoPortata": "Sport olimpico conosciuto ovunque; in inglese accettati sia athletics sia track and field.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "atletica",
+     "atletica leggera"
+    ],
+    "indizi": [
+     "Si pratica in tutto il mondo.",
+     "Si può praticare a ogni età.",
+     "Comprende gare di velocità.",
+     "Si svolge su una pista con le corsie e su pedane.",
+     "Comprende salto in alto, maratona e lancio del giavellotto."
+    ],
+    "spiegazioni": [
+     "L'atletica è uno degli sport più antichi dei Giochi olimpici.",
+     "Le gare di atletica si tengono negli stadi con la pista intorno al prato.",
+     "I 100 metri sono la gara di velocità più famosa dell'atletica.",
+     "Nell'atletica si corre in corsie separate e si salta o lancia dalle pedane.",
+     "Corse, salti e lanci sono le tre famiglie dell'atletica."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "athletics",
+     "track and field"
+    ],
+    "indizi": [
+     "It is practised all over the world.",
+     "It can be practised at any age.",
+     "It includes sprint races.",
+     "It takes place on an oval with lanes and on runways.",
+     "It includes the high jump, the marathon and the javelin."
+    ],
+    "spiegazioni": [
+     "Athletics is one of the oldest sports of the Olympic Games.",
+     "Athletics meets are held in stadiums with a track around the field.",
+     "The 100 metres is the most famous sprint in athletics.",
+     "In athletics you run in separate lanes and jump or throw from runways.",
+     "Running, jumping and throwing are the three families of athletics."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "atletismo"
+    ],
+    "indizi": [
+     "Se practica en todo el mundo.",
+     "Se puede practicar a cualquier edad.",
+     "Incluye carreras de velocidad.",
+     "Se disputa en una pista con calles y en zonas de salto.",
+     "Incluye salto de altura, maratón y lanzamiento de jabalina."
+    ],
+    "spiegazioni": [
+     "El atletismo es uno de los deportes más antiguos de los Juegos Olímpicos.",
+     "Las pruebas de atletismo se celebran en estadios con una pista alrededor.",
+     "Los 100 metros son la carrera de velocidad más famosa del atletismo.",
+     "En atletismo se corre por calles separadas y se salta o lanza desde zonas fijas.",
+     "Carreras, saltos y lanzamientos son las tres familias del atletismo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "atletismo"
+    ],
+    "indizi": [
+     "Pratica-se no mundo todo.",
+     "Pode-se praticar em qualquer idade.",
+     "Inclui provas de velocidade.",
+     "Acontece numa pista com raias e em áreas de salto.",
+     "Inclui salto em altura, maratona e lançamento de dardo."
+    ],
+    "spiegazioni": [
+     "O atletismo é um dos esportes mais antigos dos Jogos Olímpicos.",
+     "As provas de atletismo acontecem em estádios com pista ao redor do gramado.",
+     "Os 100 metros são a prova de velocidade mais famosa do atletismo.",
+     "No atletismo se corre em raias separadas e se salta ou arremessa de áreas fixas.",
+     "Corridas, saltos e arremessos são as três famílias do atletismo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "athlétisme"
+    ],
+    "indizi": [
+     "Cela se pratique dans le monde entier.",
+     "Cela peut se pratiquer à tout âge.",
+     "Cela comprend des courses de vitesse.",
+     "Cela se déroule sur une piste à couloirs et sur des aires de saut.",
+     "Cela comprend le saut en hauteur, le marathon et le lancer du javelot."
+    ],
+    "spiegazioni": [
+     "L'athlétisme est l'un des plus anciens sports des Jeux olympiques.",
+     "Les meetings d'athlétisme ont lieu dans des stades avec une piste autour.",
+     "Le 100 mètres est la course de vitesse la plus célèbre de l'athlétisme.",
+     "En athlétisme, on court dans des couloirs et on saute ou lance depuis des aires.",
+     "Courses, sauts et lancers sont les trois familles de l'athlétisme."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Leichtathletik"
+    ],
+    "indizi": [
+     "Man betreibt es auf der ganzen Welt.",
+     "Man kann es in jedem Alter betreiben.",
+     "Es umfasst Sprintrennen.",
+     "Es findet auf einer Bahn mit Spuren und auf Anlaufbahnen statt.",
+     "Es umfasst Hochsprung, Marathon und Speerwurf."
+    ],
+    "spiegazioni": [
+     "Leichtathletik ist eine der ältesten Sportarten der Olympischen Spiele.",
+     "Leichtathletik-Wettkämpfe finden in Stadien mit einer Laufbahn statt.",
+     "Die 100 Meter sind der berühmteste Sprint der Leichtathletik.",
+     "In der Leichtathletik läuft man auf getrennten Bahnen und springt oder wirft.",
+     "Laufen, Springen und Werfen sind die drei Gruppen der Leichtathletik."
+    ]
+   }
+  }
+ }
+]

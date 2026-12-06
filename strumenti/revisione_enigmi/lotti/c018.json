@@ -1,0 +1,685 @@
+[
+ {
+  "id": "gen-711d25c076fa4e13eaf3",
+  "parola": "violino",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Quattro corde» conteneva un numero: sostituito con l'archetto; ultimi due indizi scambiati (il più piccolo e acuto prima, le note delle corde per ultime).",
+  "portata": "internazionale",
+  "motivoPortata": "Strumento comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "violino",
+     "violini"
+    ],
+    "indizi": [
+     "È presente nelle orchestre.",
+     "Si appoggia spesso alla spalla.",
+     "Si suona con un archetto.",
+     "Tra gli archi dell’orchestra sono il più piccolo e il più acuto.",
+     "Le mie corde sono accordate in sol, re, la e mi."
+    ],
+    "spiegazioni": [
+     "Il violino è uno degli strumenti principali dell'orchestra.",
+     "Si suona tenendolo tra la spalla e il mento.",
+     "Le corde del violino vibrano strofinate dall'archetto.",
+     "Violino, viola, violoncello e contrabbasso: il violino è il più piccolo e acuto.",
+     "Le quattro corde del violino sono sol, re, la e mi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "violin",
+     "violins",
+     "fiddle"
+    ],
+    "indizi": [
+     "It is found in orchestras.",
+     "It is often rested on the shoulder.",
+     "It is played with a bow.",
+     "Among the orchestra's strings, I am the smallest and highest.",
+     "My strings are tuned to G, D, A and E."
+    ],
+    "spiegazioni": [
+     "The violin is one of the main instruments of the orchestra.",
+     "It is played held between the shoulder and the chin.",
+     "The violin's strings vibrate when the bow rubs them.",
+     "Violin, viola, cello and double bass: the violin is the smallest and highest.",
+     "The four strings of the violin are G, D, A and E."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "violín",
+     "violines"
+    ],
+    "indizi": [
+     "Está presente en las orquestas.",
+     "A menudo se apoya en el hombro.",
+     "Se toca con un arco.",
+     "Entre las cuerdas de la orquesta soy el más pequeño y agudo.",
+     "Mis cuerdas se afinan en sol, re, la y mi."
+    ],
+    "spiegazioni": [
+     "El violín es uno de los instrumentos principales de la orquesta.",
+     "Se toca sujetándolo entre el hombro y la barbilla.",
+     "Las cuerdas del violín vibran al frotarlas con el arco.",
+     "Violín, viola, violonchelo y contrabajo: el violín es el más pequeño y agudo.",
+     "Las cuatro cuerdas del violín son sol, re, la y mi."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "violino",
+     "violinos"
+    ],
+    "indizi": [
+     "Está presente nas orquestras.",
+     "Muitas vezes se apoia no ombro.",
+     "Toca-se com um arco.",
+     "Entre as cordas da orquestra sou o menor e o mais agudo.",
+     "Minhas cordas são afinadas em sol, ré, lá e mi."
+    ],
+    "spiegazioni": [
+     "O violino é um dos instrumentos principais da orquestra.",
+     "Toca-se segurando-o entre o ombro e o queixo.",
+     "As cordas do violino vibram quando o arco as esfrega.",
+     "Violino, viola, violoncelo e contrabaixo: o violino é o menor e mais agudo.",
+     "As quatro cordas do violino são sol, ré, lá e mi."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "violon",
+     "violons"
+    ],
+    "indizi": [
+     "Cela se trouve dans les orchestres.",
+     "Cela se pose souvent sur l'épaule.",
+     "Cela se joue avec un archet.",
+     "Parmi les cordes de l'orchestre, je suis le plus petit et le plus aigu.",
+     "Mes cordes sont accordées en sol, ré, la et mi."
+    ],
+    "spiegazioni": [
+     "Le violon est l'un des principaux instruments de l'orchestre.",
+     "On en joue en le tenant entre l'épaule et le menton.",
+     "Les cordes du violon vibrent quand l'archet les frotte.",
+     "Violon, alto, violoncelle et contrebasse : le violon est le plus petit et le plus aigu.",
+     "Les quatre cordes du violon sont sol, ré, la et mi."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Geige",
+     "Geigen",
+     "Violine",
+     "Violinen"
+    ],
+    "indizi": [
+     "Es spielt im Orchester mit.",
+     "Man legt es oft auf die Schulter.",
+     "Man spielt es mit einem Bogen.",
+     "Unter den Streichern im Orchester bin ich das kleinste und höchste.",
+     "Meine Saiten sind auf G, D, A und E gestimmt."
+    ],
+    "spiegazioni": [
+     "Die Geige ist eines der wichtigsten Instrumente im Orchester.",
+     "Man hält sie zwischen Schulter und Kinn.",
+     "Die Saiten der Geige schwingen, wenn der Bogen über sie streicht.",
+     "Geige, Bratsche, Cello und Kontrabass: Die Geige ist die kleinste und höchste.",
+     "Die vier Saiten der Geige sind G, D, A und E."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-718884978646d9ccaa21",
+  "parola": "rinoceronte",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Africa e Asia al secondo indizio erano luoghi troppo presto; il quinto conteneva numeri («uno o due corni»): riscritti.",
+  "portata": "internazionale",
+  "motivoPortata": "Animale noto in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "rinoceronte",
+     "rinoceronti"
+    ],
+    "indizi": [
+     "Posso pesare diverse tonnellate.",
+     "Mangio solo erba e foglie.",
+     "Ho una pelle molto robusta.",
+     "Ho almeno un corno sul muso.",
+     "Vivo nelle savane africane e nelle foreste asiatiche, minacciato dai bracconieri."
+    ],
+    "spiegazioni": [
+     "Il rinoceronte bianco può superare le due tonnellate.",
+     "È erbivoro: bruca erba o strappa foglie e rami.",
+     "La sua pelle spessa sembra una corazza.",
+     "Ha uno o due corni sul muso, fatti di cheratina come le unghie.",
+     "Vive in Africa e in Asia ed è in pericolo per il commercio illegale del corno."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "rhinoceros",
+     "rhinoceroses",
+     "rhino",
+     "rhinos"
+    ],
+    "indizi": [
+     "I can weigh several tonnes.",
+     "I eat only grass and leaves.",
+     "My skin is very tough.",
+     "I have at least one horn on my snout.",
+     "I live in African savannahs and Asian forests, threatened by poachers."
+    ],
+    "spiegazioni": [
+     "The white rhino can weigh more than two tonnes.",
+     "It is a herbivore: it grazes grass or strips leaves and twigs.",
+     "Its thick skin looks like armour.",
+     "It has one or two horns on its snout, made of keratin like fingernails.",
+     "It lives in Africa and Asia and is endangered by the illegal horn trade."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "rinoceronte",
+     "rinocerontes"
+    ],
+    "indizi": [
+     "Puedo pesar varias toneladas.",
+     "Solo como hierba y hojas.",
+     "Tengo una piel muy dura.",
+     "Tengo al menos un cuerno en el hocico.",
+     "Vivo en sabanas africanas y bosques asiáticos, amenazado por los cazadores furtivos."
+    ],
+    "spiegazioni": [
+     "El rinoceronte blanco puede superar las dos toneladas.",
+     "Es herbívoro: pasta hierba o arranca hojas y ramas.",
+     "Su piel gruesa parece una armadura.",
+     "Tiene uno o dos cuernos en el hocico, de queratina como las uñas.",
+     "Vive en África y Asia y está en peligro por el comercio ilegal de cuerno."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "rinoceronte",
+     "rinocerontes"
+    ],
+    "indizi": [
+     "Posso pesar várias toneladas.",
+     "Só como capim e folhas.",
+     "Tenho uma pele muito grossa.",
+     "Tenho pelo menos um chifre no focinho.",
+     "Vivo nas savanas africanas e florestas asiáticas, ameaçado por caçadores ilegais."
+    ],
+    "spiegazioni": [
+     "O rinoceronte-branco pode passar de duas toneladas.",
+     "É herbívoro: pasta capim ou arranca folhas e galhos.",
+     "Sua pele grossa parece uma armadura.",
+     "Tem um ou dois chifres no focinho, feitos de queratina como as unhas.",
+     "Vive na África e na Ásia e está ameaçado pelo comércio ilegal do chifre."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "rhinocéros"
+    ],
+    "indizi": [
+     "Je peux peser plusieurs tonnes.",
+     "Je ne mange que de l'herbe et des feuilles.",
+     "J'ai une peau très épaisse.",
+     "J'ai au moins une corne sur le museau.",
+     "Je vis dans les savanes d'Afrique et les forêts d'Asie, menacé par les braconniers."
+    ],
+    "spiegazioni": [
+     "Le rhinocéros blanc peut dépasser deux tonnes.",
+     "Il est herbivore : il broute l'herbe ou arrache feuilles et branches.",
+     "Sa peau épaisse ressemble à une armure.",
+     "Il a une ou deux cornes sur le museau, en kératine comme les ongles.",
+     "Il vit en Afrique et en Asie et il est menacé par le trafic de cornes."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Nashorn",
+     "Nashörner",
+     "Rhinozeros"
+    ],
+    "indizi": [
+     "Ich kann mehrere Tonnen wiegen.",
+     "Ich fresse nur Gras und Blätter.",
+     "Meine Haut ist sehr dick.",
+     "Ich trage mindestens ein Horn auf der Schnauze.",
+     "Ich lebe in Afrikas Savannen und Asiens Wäldern, bedroht von Wilderern."
+    ],
+    "spiegazioni": [
+     "Das Breitmaulnashorn kann über zwei Tonnen wiegen.",
+     "Es ist Pflanzenfresser: Es frisst Gras oder rupft Blätter und Zweige.",
+     "Seine dicke Haut wirkt wie ein Panzer.",
+     "Es hat ein oder zwei Hörner auf der Schnauze, aus Keratin wie Fingernägel.",
+     "Es lebt in Afrika und Asien und ist durch illegalen Hornhandel bedroht."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-71b1b3996105d8949817",
+  "parola": "poesia",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il primo indizio (versi liberi) restringeva troppo presto e il quarto ripeteva la definizione: indizi riordinati, nuovo quinto su sonetto e haiku.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "poesia",
+     "poesie"
+    ],
+    "indizi": [
+     "Si può leggere ad alta voce.",
+     "Può usare metafore.",
+     "Talvolta presenta rime.",
+     "Può essere in versi liberi, senza rime.",
+     "Il sonetto e l’haiku ne sono forme famose."
+    ],
+    "spiegazioni": [
+     "Le poesie spesso si recitano ad alta voce, per sentirne il suono.",
+     "La metafora è tipica della poesia, ma anche di canzoni e discorsi.",
+     "Molte poesie hanno rime, ma non tutte.",
+     "Dal Novecento molti poeti scrivono in versi liberi, senza rime né metrica fissa.",
+     "Il sonetto italiano e l'haiku giapponese sono forme poetiche famose."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "poem",
+     "poems",
+     "poetry"
+    ],
+    "indizi": [
+     "It can be read aloud.",
+     "It can use metaphors.",
+     "It sometimes rhymes.",
+     "It can be in free verse, without rhymes.",
+     "The sonnet and the haiku are famous forms of it."
+    ],
+    "spiegazioni": [
+     "Poems are often read aloud, to hear how they sound.",
+     "Metaphor is typical of poems, but also of songs and speeches.",
+     "Many poems rhyme, but not all.",
+     "Since the twentieth century many poets write free verse, with no rhyme or fixed metre.",
+     "The Italian sonnet and the Japanese haiku are famous poetic forms."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "poesía",
+     "poesías",
+     "poema",
+     "poemas"
+    ],
+    "indizi": [
+     "Se puede leer en voz alta.",
+     "Puede usar metáforas.",
+     "A veces tiene rima.",
+     "Puede estar en verso libre, sin rimas.",
+     "Sus formas famosas incluyen el soneto y el haiku."
+    ],
+    "spiegazioni": [
+     "Las poesías se recitan a menudo en voz alta, para oír su sonido.",
+     "La metáfora es típica de la poesía, pero también de canciones y discursos.",
+     "Muchas poesías riman, pero no todas.",
+     "Desde el siglo veinte muchos poetas escriben en verso libre, sin rima ni métrica fija.",
+     "El soneto italiano y el haiku japonés son formas poéticas famosas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "poesia",
+     "poesias",
+     "poema",
+     "poemas"
+    ],
+    "indizi": [
+     "Dá para ler em voz alta.",
+     "Pode usar metáforas.",
+     "Às vezes tem rimas.",
+     "Pode ser em versos livres, sem rimas.",
+     "Suas formas famosas incluem o soneto e o haicai."
+    ],
+    "spiegazioni": [
+     "As poesias muitas vezes são lidas em voz alta, para ouvir seu som.",
+     "A metáfora é típica da poesia, mas também de canções e discursos.",
+     "Muitas poesias rimam, mas nem todas.",
+     "Desde o século vinte muitos poetas escrevem em versos livres, sem rima nem métrica fixa.",
+     "O soneto italiano e o haicai japonês são formas poéticas famosas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "poème",
+     "poèmes",
+     "poésie",
+     "poésies"
+    ],
+    "indizi": [
+     "Cela peut se lire à voix haute.",
+     "Cela peut utiliser des métaphores.",
+     "Cela rime parfois.",
+     "Cela peut être en vers libres, sans rimes.",
+     "Le sonnet et le haïku en sont des formes célèbres."
+    ],
+    "spiegazioni": [
+     "Les poèmes se lisent souvent à voix haute, pour en entendre le son.",
+     "La métaphore est typique de la poésie, mais aussi des chansons et des discours.",
+     "Beaucoup de poèmes riment, mais pas tous.",
+     "Depuis le vingtième siècle, beaucoup de poètes écrivent en vers libres, sans rime ni mètre fixe.",
+     "Le sonnet italien et le haïku japonais sont des formes poétiques célèbres."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Gedicht",
+     "Gedichte",
+     "Poesie",
+     "Lyrik"
+    ],
+    "indizi": [
+     "Man kann es laut vorlesen.",
+     "Es kann Metaphern verwenden.",
+     "Manchmal reimt es sich.",
+     "Es kann in freien Versen stehen, ohne Reime.",
+     "Sonett und Haiku sind berühmte Formen davon."
+    ],
+    "spiegazioni": [
+     "Gedichte liest man oft laut vor, um ihren Klang zu hören.",
+     "Metaphern sind typisch für Gedichte, aber auch für Lieder und Reden.",
+     "Viele Gedichte reimen sich, aber nicht alle.",
+     "Seit dem zwanzigsten Jahrhundert schreiben viele Dichter freie Verse ohne Reim und festes Maß.",
+     "Das italienische Sonett und das japanische Haiku sind berühmte Gedichtformen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-73cfc26146c7e2aaa162",
+  "parola": "vento",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il quarto indizio («aria in movimento») era la definizione e ripeteva il quinto; «leggero» era maschile: indizi riscritti.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "vento",
+     "venti"
+    ],
+    "indizi": [
+     "Non si vede, ma si sente.",
+     "Cambia da un giorno all'altro.",
+     "Fa muovere le bandiere.",
+     "Spinge le barche a vela e fa girare le pale eoliche.",
+     "Movimento dell’aria nell’atmosfera; la tramontana e lo scirocco ne sono esempi."
+    ],
+    "spiegazioni": [
+     "Il vento è aria in movimento: invisibile, ma lo senti sulla pelle.",
+     "Il vento cambia spesso direzione e forza, anche nella stessa giornata.",
+     "Le bandiere sventolano quando c'è vento.",
+     "Vele e turbine eoliche sfruttano la forza del vento.",
+     "Tramontana, scirocco, maestrale: ogni vento ha un nome secondo la direzione."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "wind",
+     "winds"
+    ],
+    "indizi": [
+     "You can't see it, but you can feel it.",
+     "It changes from one day to the next.",
+     "It makes flags flutter.",
+     "It pushes sailing boats and turns turbine blades.",
+     "Moving air in the atmosphere; the mistral and the sirocco are examples."
+    ],
+    "spiegazioni": [
+     "Wind is moving air: invisible, but you feel it on your skin.",
+     "Wind often changes direction and strength, even within a day.",
+     "Flags flutter when there is wind.",
+     "Sails and wind turbines use the force of the wind.",
+     "Mistral, sirocco, tramontane: each wind is named after where it comes from."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "viento",
+     "vientos"
+    ],
+    "indizi": [
+     "No se ve, pero se siente.",
+     "Cambia de un día para otro.",
+     "Hace ondear las banderas.",
+     "Empuja los veleros y hace girar los aerogeneradores.",
+     "Aire en movimiento en la atmósfera; la tramontana y el siroco son ejemplos."
+    ],
+    "spiegazioni": [
+     "El viento es aire en movimiento: invisible, pero lo sientes en la piel.",
+     "El viento cambia a menudo de dirección y fuerza, incluso en un mismo día.",
+     "Las banderas ondean cuando hay viento.",
+     "Las velas y los aerogeneradores aprovechan la fuerza del viento.",
+     "Tramontana, siroco, mistral: cada viento tiene un nombre según su dirección."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "vento",
+     "ventos"
+    ],
+    "indizi": [
+     "Não se vê, mas se sente.",
+     "Muda de um dia para o outro.",
+     "Faz as bandeiras tremularem.",
+     "Empurra os veleiros e gira as turbinas eólicas.",
+     "Ar em movimento na atmosfera; o minuano e o siroco são exemplos."
+    ],
+    "spiegazioni": [
+     "O vento é ar em movimento: invisível, mas você o sente na pele.",
+     "O vento muda muitas vezes de direção e força, até no mesmo dia.",
+     "As bandeiras tremulam quando venta.",
+     "Velas e turbinas eólicas aproveitam a força do vento.",
+     "Minuano, siroco, mistral: cada vento tem um nome conforme a região ou a direção."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "vent",
+     "vents"
+    ],
+    "indizi": [
+     "On ne le voit pas, mais on le sent.",
+     "Cela change d'un jour à l'autre.",
+     "Cela fait flotter les drapeaux.",
+     "Cela pousse les voiliers et fait tourner les éoliennes.",
+     "Air en mouvement dans l'atmosphère ; le mistral et le sirocco en sont des exemples."
+    ],
+    "spiegazioni": [
+     "Le vent est de l'air en mouvement : invisible, mais on le sent sur la peau.",
+     "Le vent change souvent de direction et de force, même dans la journée.",
+     "Les drapeaux flottent quand il y a du vent.",
+     "Les voiles et les éoliennes utilisent la force du vent.",
+     "Mistral, sirocco, tramontane : chaque vent porte un nom selon sa direction."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Wind",
+     "Winde"
+    ],
+    "indizi": [
+     "Man sieht es nicht, aber man spürt es.",
+     "Es ändert sich von Tag zu Tag.",
+     "Es lässt Fahnen flattern.",
+     "Es treibt Segelboote an und dreht die Rotoren von Kraftwerken.",
+     "Bewegte Luft in der Atmosphäre; Mistral und Föhn sind Beispiele."
+    ],
+    "spiegazioni": [
+     "Wind ist bewegte Luft: unsichtbar, aber man spürt ihn auf der Haut.",
+     "Der Wind wechselt oft Richtung und Stärke, sogar an einem Tag.",
+     "Fahnen flattern, wenn Wind weht.",
+     "Segel und Windräder nutzen die Kraft des Windes.",
+     "Mistral, Föhn, Bora: Jeder Wind hat einen eigenen Namen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-751528338e46d085afa1",
+  "parola": "grotta",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il primo indizio restringeva troppo presto e il quarto era la definizione, ripetuta nel quinto: nuovo primo indizio e nuovo quinto con la grotta di Lascaux.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "grotta",
+     "grotte",
+     "caverna",
+     "caverne"
+    ],
+    "indizi": [
+     "Al suo interno fa fresco anche d'estate.",
+     "Può ospitare animali adattati al buio.",
+     "Può formarsi per dissoluzione del calcare.",
+     "Può contenere stalattiti.",
+     "Cavità naturale nella roccia; quella di Lascaux ha pitture preistoriche."
+    ],
+    "spiegazioni": [
+     "Dentro le grotte la temperatura resta quasi uguale tutto l'anno.",
+     "Pipistrelli, insetti ciechi e il proteo vivono al buio delle grotte.",
+     "L'acqua piovana scioglie lentamente il calcare e scava le grotte.",
+     "Le stalattiti scendono dal soffitto delle grotte, goccia dopo goccia.",
+     "La grotta di Lascaux, in Francia, ha pitture di circa diciassettemila anni fa."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "cave",
+     "caves",
+     "cavern",
+     "caverns"
+    ],
+    "indizi": [
+     "It stays cool inside even in summer.",
+     "It can shelter animals adapted to darkness.",
+     "It can form when limestone dissolves.",
+     "It can contain stalactites.",
+     "A natural hollow in rock; the one at Lascaux has prehistoric paintings."
+    ],
+    "spiegazioni": [
+     "Inside caves the temperature stays almost the same all year.",
+     "Bats, blind insects and the olm live in the darkness of caves.",
+     "Rainwater slowly dissolves limestone and carves out caves.",
+     "Stalactites hang from cave ceilings, drop by drop.",
+     "Lascaux cave in France has paintings about seventeen thousand years old."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cueva",
+     "cuevas",
+     "caverna",
+     "cavernas",
+     "gruta",
+     "grutas"
+    ],
+    "indizi": [
+     "Dentro hace fresco incluso en verano.",
+     "Puede albergar animales adaptados a la oscuridad.",
+     "Puede formarse al disolverse la caliza.",
+     "Puede contener estalactitas.",
+     "Hueco natural en la roca; la de Lascaux tiene pinturas prehistóricas."
+    ],
+    "spiegazioni": [
+     "Dentro de las cuevas la temperatura es casi igual todo el año.",
+     "Murciélagos, insectos ciegos y el proteo viven en la oscuridad de las cuevas.",
+     "El agua de lluvia disuelve poco a poco la caliza y excava cuevas.",
+     "Las estalactitas cuelgan del techo de las cuevas, gota a gota.",
+     "La cueva de Lascaux, en Francia, tiene pinturas de unos diecisiete mil años."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "caverna",
+     "cavernas",
+     "gruta",
+     "grutas"
+    ],
+    "indizi": [
+     "Lá dentro é fresco até no verão.",
+     "Pode abrigar animais adaptados ao escuro.",
+     "Pode se formar quando o calcário se dissolve.",
+     "Pode conter estalactites.",
+     "Cavidade natural na rocha; a de Lascaux tem pinturas pré-históricas."
+    ],
+    "spiegazioni": [
+     "Dentro das cavernas a temperatura fica quase igual o ano todo.",
+     "Morcegos, insetos cegos e o proteu vivem no escuro das cavernas.",
+     "A água da chuva dissolve aos poucos o calcário e escava as cavernas.",
+     "As estalactites pendem do teto das cavernas, gota a gota.",
+     "A caverna de Lascaux, na França, tem pinturas de uns dezessete mil anos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "grotte",
+     "grottes",
+     "caverne",
+     "cavernes"
+    ],
+    "indizi": [
+     "À l'intérieur, il fait frais même en été.",
+     "Cela peut abriter des animaux adaptés à l'obscurité.",
+     "Cela peut se former quand le calcaire se dissout.",
+     "Cela peut contenir des stalactites.",
+     "Cavité naturelle dans la roche ; celle de Lascaux a des peintures préhistoriques."
+    ],
+    "spiegazioni": [
+     "Dans les grottes, la température reste presque la même toute l'année.",
+     "Chauves-souris, insectes aveugles et protée vivent dans le noir des grottes.",
+     "L'eau de pluie dissout lentement le calcaire et creuse les grottes.",
+     "Les stalactites pendent du plafond des grottes, goutte après goutte.",
+     "La grotte de Lascaux, en France, a des peintures d'environ dix-sept mille ans."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Höhle",
+     "Höhlen",
+     "Grotte",
+     "Grotten"
+    ],
+    "indizi": [
+     "Drinnen ist es auch im Sommer kühl.",
+     "Hier können Tiere leben, die an Dunkelheit angepasst sind.",
+     "So etwas entsteht, wenn sich Kalkstein auflöst.",
+     "Hier können Stalaktiten hängen.",
+     "Natürlicher Hohlraum im Fels; die von Lascaux hat Bilder aus der Steinzeit."
+    ],
+    "spiegazioni": [
+     "In Höhlen bleibt die Temperatur fast das ganze Jahr gleich.",
+     "Fledermäuse, blinde Insekten und der Grottenolm leben im Dunkel der Höhlen.",
+     "Regenwasser löst den Kalkstein langsam auf und gräbt Höhlen.",
+     "Stalaktiten hängen Tropfen für Tropfen von der Höhlendecke.",
+     "Die Höhle von Lascaux in Frankreich hat etwa siebzehntausend Jahre alte Malereien."
+    ]
+   }
+  }
+ }
+]

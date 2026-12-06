@@ -1,0 +1,660 @@
+[
+ {
+  "id": "gen-8107c3ece10fdb221371",
+  "parola": "cipolla",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Può essere bianca o rossa» al terzo indizio tradiva il genere femminile: riscritto come «varietà bianche, rosse e dorate».",
+  "portata": "internazionale",
+  "motivoPortata": "Ortaggio comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cipolla",
+     "cipolle"
+    ],
+    "indizi": [
+     "Si usa per insaporire.",
+     "Ha strati concentrici.",
+     "Ne esistono varietà bianche, rosse e dorate.",
+     "Tagliarla può far lacrimare gli occhi.",
+     "Bulbo commestibile dall’odore caratteristico."
+    ],
+    "spiegazioni": [
+     "La cipolla è alla base di soffritti, sughi e zuppe.",
+     "Tagliata a metà mostra tanti strati uno dentro l'altro.",
+     "Le più comuni sono la bianca, la rossa di Tropea e la dorata.",
+     "Tagliandola libera un gas che irrita gli occhi e fa piangere.",
+     "La cipolla è un bulbo, come l'aglio, e ha un odore forte."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "onion",
+     "onions"
+    ],
+    "indizi": [
+     "It is used to add flavour.",
+     "It has concentric layers.",
+     "There are white, red and golden varieties.",
+     "Cutting it can make your eyes water.",
+     "An edible bulb with a strong smell."
+    ],
+    "spiegazioni": [
+     "Onion is the base of many sauces, stews and soups.",
+     "Cut in half, it shows many layers one inside the other.",
+     "The most common are white, red and golden onions.",
+     "Cutting it releases a gas that stings the eyes and makes you cry.",
+     "The onion is a bulb, like garlic, and has a strong smell."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cebolla",
+     "cebollas"
+    ],
+    "indizi": [
+     "Se usa para dar sabor.",
+     "Tiene capas concéntricas.",
+     "Hay variedades blancas, rojas y doradas.",
+     "Cortarla puede hacer llorar.",
+     "Bulbo comestible de olor característico."
+    ],
+    "spiegazioni": [
+     "La cebolla es la base de sofritos, salsas y sopas.",
+     "Cortada por la mitad muestra muchas capas una dentro de otra.",
+     "Las más comunes son la blanca, la roja y la dorada.",
+     "Al cortarla libera un gas que irrita los ojos y hace llorar.",
+     "La cebolla es un bulbo, como el ajo, y tiene un olor fuerte."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cebola",
+     "cebolas"
+    ],
+    "indizi": [
+     "Usa-se para dar sabor.",
+     "Tem camadas concêntricas.",
+     "Há variedades brancas, roxas e douradas.",
+     "Cortá-la pode fazer os olhos lacrimejarem.",
+     "Bulbo comestível de cheiro característico."
+    ],
+    "spiegazioni": [
+     "A cebola é a base de refogados, molhos e sopas.",
+     "Cortada ao meio, mostra muitas camadas uma dentro da outra.",
+     "As mais comuns são a branca, a roxa e a amarela.",
+     "Ao cortá-la, sai um gás que irrita os olhos e faz chorar.",
+     "A cebola é um bulbo, como o alho, e tem cheiro forte."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "oignon",
+     "oignons"
+    ],
+    "indizi": [
+     "Cela sert à donner du goût.",
+     "Cela a des couches concentriques.",
+     "Il en existe des variétés blanches, rouges et jaunes.",
+     "La couper peut faire pleurer.",
+     "Bulbe comestible à l'odeur caractéristique."
+    ],
+    "spiegazioni": [
+     "L'oignon est la base de nombreuses sauces, ragoûts et soupes.",
+     "Coupé en deux, il montre des couches emboîtées.",
+     "Les plus courants sont l'oignon blanc, rouge et jaune.",
+     "En le coupant, il libère un gaz qui pique les yeux et fait pleurer.",
+     "L'oignon est un bulbe, comme l'ail, à l'odeur forte."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Zwiebel",
+     "Zwiebeln"
+    ],
+    "indizi": [
+     "Man würzt damit.",
+     "Es hat konzentrische Schichten.",
+     "Es gibt weiße, rote und gelbe Sorten.",
+     "Beim Schneiden tränen die Augen.",
+     "Essbare Knolle mit typischem Geruch."
+    ],
+    "spiegazioni": [
+     "Die Zwiebel ist Grundlage vieler Soßen, Eintöpfe und Suppen.",
+     "Halbiert zeigt sie viele Schichten ineinander.",
+     "Am häufigsten sind weiße, rote und gelbe Zwiebeln.",
+     "Beim Schneiden entsteht ein Gas, das die Augen reizt.",
+     "Die Zwiebel ist eine Knolle wie der Knoblauch und riecht stark."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-821fa7c38fae0a1523d5",
+  "parola": "prisma",
+  "esito": "corretto",
+  "difficolta": "hard",
+  "motivo": "Il quinto indizio ripeteva il secondo (deviare la luce): sostituito con il significato geometrico (solido con basi uguali e parallele).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola uguale o quasi in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "prisma",
+     "prismi"
+    ],
+    "indizi": [
+     "Può essere di vetro.",
+     "Modifica la direzione della luce.",
+     "Può avere sezione triangolare.",
+     "Può separare la luce bianca nei suoi colori.",
+     "Solido geometrico con basi uguali e parallele unite da facce a parallelogramma."
+    ],
+    "spiegazioni": [
+     "I prismi ottici sono di vetro o di altri materiali trasparenti.",
+     "Attraversando il prisma la luce viene deviata, cioè rifratta.",
+     "Il prisma più noto ha basi a forma di triangolo.",
+     "Newton mostrò che un prisma scompone la luce bianca nei colori dell'arcobaleno.",
+     "In geometria il prisma è un solido con due basi uguali e parallele."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "prism",
+     "prisms"
+    ],
+    "indizi": [
+     "It can be made of glass.",
+     "It changes the direction of light.",
+     "It can have a triangular cross-section.",
+     "It can split white light into its colours.",
+     "A solid with matching parallel bases joined by parallelogram faces."
+    ],
+    "spiegazioni": [
+     "Optical prisms are made of glass or other clear materials.",
+     "Light bends, or refracts, as it passes through a prism.",
+     "The best-known prism has triangular bases.",
+     "Newton showed that a prism splits white light into rainbow colours.",
+     "In geometry a prism is a solid with two equal, parallel bases."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "prisma",
+     "prismas"
+    ],
+    "indizi": [
+     "Puede ser de vidrio.",
+     "Cambia la dirección de la luz.",
+     "Puede tener sección triangular.",
+     "Puede separar la luz blanca en sus colores.",
+     "Sólido con bases iguales y paralelas unidas por caras en paralelogramo."
+    ],
+    "spiegazioni": [
+     "Los prismas ópticos son de vidrio u otros materiales transparentes.",
+     "Al atravesar el prisma la luz se desvía, es decir, se refracta.",
+     "El prisma más conocido tiene bases triangulares.",
+     "Newton mostró que un prisma descompone la luz blanca en los colores del arcoíris.",
+     "En geometría el prisma es un sólido con dos bases iguales y paralelas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "prisma",
+     "prismas"
+    ],
+    "indizi": [
+     "Pode ser de vidro.",
+     "Muda a direção da luz.",
+     "Pode ter seção triangular.",
+     "Pode separar a luz branca em suas cores.",
+     "Sólido com bases iguais e paralelas unidas por faces em paralelogramo."
+    ],
+    "spiegazioni": [
+     "Os prismas ópticos são de vidro ou outros materiais transparentes.",
+     "Ao atravessar o prisma a luz se desvia, ou seja, sofre refração.",
+     "O prisma mais conhecido tem bases triangulares.",
+     "Newton mostrou que um prisma decompõe a luz branca nas cores do arco-íris.",
+     "Na geometria o prisma é um sólido com duas bases iguais e paralelas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "prisme",
+     "prismes"
+    ],
+    "indizi": [
+     "Cela peut être en verre.",
+     "Cela change la direction de la lumière.",
+     "Cela peut avoir une section triangulaire.",
+     "Cela peut séparer la lumière blanche en ses couleurs.",
+     "Solide aux bases égales et parallèles reliées par des faces en parallélogramme."
+    ],
+    "spiegazioni": [
+     "Les prismes optiques sont en verre ou en d'autres matières transparentes.",
+     "En traversant le prisme, la lumière est déviée, c'est-à-dire réfractée.",
+     "Le prisme le plus connu a des bases triangulaires.",
+     "Newton a montré qu'un prisme décompose la lumière blanche en couleurs de l'arc-en-ciel.",
+     "En géométrie, le prisme est un solide à deux bases égales et parallèles."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Prisma",
+     "Prismen"
+    ],
+    "indizi": [
+     "Es kann aus Glas sein.",
+     "Es ändert die Richtung des Lichts.",
+     "Es kann einen dreieckigen Querschnitt haben.",
+     "Es kann weißes Licht in seine Farben zerlegen.",
+     "Körper mit gleichen, parallelen Grundflächen und Seitenflächen aus Parallelogrammen."
+    ],
+    "spiegazioni": [
+     "Optische Prismen bestehen aus Glas oder anderen durchsichtigen Stoffen.",
+     "Beim Durchgang durch das Prisma wird Licht abgelenkt, also gebrochen.",
+     "Das bekannteste Prisma hat dreieckige Grundflächen.",
+     "Newton zeigte, dass ein Prisma weißes Licht in Regenbogenfarben zerlegt.",
+     "In der Geometrie ist ein Prisma ein Körper mit zwei gleichen, parallelen Grundflächen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-8276e931b155234f7eba",
+  "parola": "lievito",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Fresco o secco» al primo indizio tradiva il genere maschile e il quinto era una definizione: nuovo primo indizio, panetti e bustine al quinto.",
+  "portata": "internazionale",
+  "motivoPortata": "Ingrediente comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "lievito",
+     "lieviti"
+    ],
+    "indizi": [
+     "Si conserva in frigorifero o in dispensa.",
+     "Si usa nella panificazione.",
+     "Favorisce la formazione di bolle.",
+     "Aiuta gli impasti a crescere.",
+     "Si vende fresco in panetti o secco in bustine."
+    ],
+    "spiegazioni": [
+     "Il lievito fresco va in frigo, quello secco si conserva in dispensa.",
+     "Senza lievito il pane resterebbe basso e compatto.",
+     "Il lievito produce anidride carbonica, che forma bolle nell'impasto.",
+     "Le bolle di gas fanno gonfiare e crescere l'impasto.",
+     "Il lievito di birra fresco si vende in panetti, quello secco in bustine."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "yeast",
+     "yeasts"
+    ],
+    "indizi": [
+     "It is kept in the fridge or the pantry.",
+     "It is used in bread making.",
+     "It helps bubbles form.",
+     "It helps doughs rise.",
+     "It is sold fresh in blocks or dried in sachets."
+    ],
+    "spiegazioni": [
+     "Fresh yeast goes in the fridge; dried yeast keeps in the pantry.",
+     "Without yeast, bread would stay flat and dense.",
+     "Yeast makes carbon dioxide, which forms bubbles in the dough.",
+     "The gas bubbles make the dough swell and rise.",
+     "Fresh baker's yeast comes in blocks, dried yeast in sachets."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "levadura",
+     "levaduras"
+    ],
+    "indizi": [
+     "Se guarda en la nevera o en la despensa.",
+     "Se usa para hacer pan.",
+     "Favorece la formación de burbujas.",
+     "Ayuda a que las masas suban.",
+     "Se vende fresca en bloques o seca en sobres."
+    ],
+    "spiegazioni": [
+     "La levadura fresca va a la nevera; la seca se guarda en la despensa.",
+     "Sin levadura el pan quedaría bajo y compacto.",
+     "La levadura produce dióxido de carbono, que forma burbujas en la masa.",
+     "Las burbujas de gas hacen que la masa se hinche y suba.",
+     "La levadura fresca se vende en bloques y la seca en sobres."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "fermento",
+     "fermentos",
+     "levedura",
+     "leveduras"
+    ],
+    "indizi": [
+     "Guarda-se na geladeira ou na despensa.",
+     "Usa-se para fazer pão.",
+     "Favorece a formação de bolhas.",
+     "Ajuda as massas a crescer.",
+     "É vendido fresco em tabletes ou seco em saquinhos."
+    ],
+    "spiegazioni": [
+     "O fermento fresco vai na geladeira; o seco fica na despensa.",
+     "Sem fermento o pão ficaria baixo e compacto.",
+     "O fermento produz gás carbônico, que forma bolhas na massa.",
+     "As bolhas de gás fazem a massa inchar e crescer.",
+     "O fermento biológico fresco vem em tabletes, o seco em saquinhos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "levure",
+     "levures",
+     "levain"
+    ],
+    "indizi": [
+     "Cela se garde au frigo ou au placard.",
+     "Cela sert à faire le pain.",
+     "Cela favorise la formation de bulles.",
+     "Cela aide les pâtes à lever.",
+     "Se vend fraîche en cubes ou sèche en sachets."
+    ],
+    "spiegazioni": [
+     "La levure fraîche va au frigo, la sèche se garde au placard.",
+     "Sans levure, le pain resterait plat et compact.",
+     "La levure produit du gaz carbonique, qui forme des bulles dans la pâte.",
+     "Les bulles de gaz font gonfler et lever la pâte.",
+     "La levure de boulanger fraîche se vend en cubes, la sèche en sachets."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Hefe",
+     "Germ"
+    ],
+    "indizi": [
+     "Man bewahrt es im Kühlschrank oder Vorratsschrank auf.",
+     "Man braucht es zum Brotbacken.",
+     "Es lässt Bläschen entstehen.",
+     "Es hilft Teigen beim Aufgehen.",
+     "Man kauft es frisch als Würfel oder trocken im Tütchen."
+    ],
+    "spiegazioni": [
+     "Frische Hefe kommt in den Kühlschrank, Trockenhefe in den Vorratsschrank.",
+     "Ohne Hefe bliebe Brot flach und kompakt.",
+     "Hefe bildet Kohlendioxid, das Bläschen im Teig erzeugt.",
+     "Die Gasbläschen lassen den Teig aufgehen.",
+     "Frische Hefe gibt es als Würfel, Trockenhefe im Tütchen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-82ac14a9f4f62601cd44",
+  "parola": "letto",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Singolo o doppio» al primo indizio restringeva troppo presto e «è coperto» era maschile; il quinto era una definizione: indizi riscritti.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "letto",
+     "letti"
+    ],
+    "indizi": [
+     "Ci passi molte ore della tua vita.",
+     "Si trova in camera.",
+     "Ci metti sopra lenzuola e coperte.",
+     "Serve principalmente per dormire.",
+     "Può essere singolo, matrimoniale o a castello."
+    ],
+    "spiegazioni": [
+     "Passiamo a letto circa un terzo della vita, dormendo.",
+     "Il letto è il mobile principale della camera da letto.",
+     "Sopra il materasso si mettono lenzuola, coperte e cuscini.",
+     "Il letto serve soprattutto a dormire e riposare.",
+     "Singolo, matrimoniale o a castello: sono i tipi più comuni di letto."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "bed",
+     "beds"
+    ],
+    "indizi": [
+     "You spend many hours of your life in it.",
+     "It is found in the bedroom.",
+     "You put sheets and blankets on it.",
+     "It is mainly used for sleeping.",
+     "It can be single, king-size or bunk."
+    ],
+    "spiegazioni": [
+     "We spend about a third of our life in bed, sleeping.",
+     "The bed is the main piece of furniture in the bedroom.",
+     "Sheets, blankets and pillows go on top of the mattress.",
+     "A bed is mainly for sleeping and resting.",
+     "Single, king-size or bunk: the most common kinds of bed."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cama",
+     "camas"
+    ],
+    "indizi": [
+     "Pasas muchas horas de tu vida ahí.",
+     "Está en el dormitorio.",
+     "Le pones sábanas y mantas.",
+     "Sirve sobre todo para dormir.",
+     "Puede ser individual, de matrimonio o litera."
+    ],
+    "spiegazioni": [
+     "Pasamos en la cama cerca de un tercio de la vida, durmiendo.",
+     "La cama es el mueble principal del dormitorio.",
+     "Sobre el colchón se ponen sábanas, mantas y almohadas.",
+     "La cama sirve sobre todo para dormir y descansar.",
+     "Individual, de matrimonio o litera: los tipos más comunes de cama."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cama",
+     "camas"
+    ],
+    "indizi": [
+     "Você passa muitas horas da vida ali.",
+     "Fica no quarto.",
+     "Você coloca lençóis e cobertores por cima.",
+     "Serve principalmente para dormir.",
+     "Pode ser de solteiro, de casal ou beliche."
+    ],
+    "spiegazioni": [
+     "Passamos cerca de um terço da vida na cama, dormindo.",
+     "A cama é o móvel principal do quarto.",
+     "Sobre o colchão vão lençóis, cobertores e travesseiros.",
+     "A cama serve sobretudo para dormir e descansar.",
+     "Solteiro, casal ou beliche: os tipos mais comuns de cama."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "lit",
+     "lits"
+    ],
+    "indizi": [
+     "Tu y passes beaucoup d'heures de ta vie.",
+     "Cela se trouve dans la chambre.",
+     "On y met draps et couvertures.",
+     "Cela sert surtout à dormir.",
+     "Il peut être simple, pour couple ou superposé."
+    ],
+    "spiegazioni": [
+     "Nous passons environ un tiers de notre vie au lit, à dormir.",
+     "Le lit est le meuble principal de la chambre.",
+     "Sur le matelas, on met draps, couvertures et oreillers.",
+     "Le lit sert surtout à dormir et à se reposer.",
+     "Simple, double ou superposé : les types de lit les plus courants."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Bett",
+     "Betten"
+    ],
+    "indizi": [
+     "Du verbringst viele Stunden deines Lebens darin.",
+     "Es steht im Schlafzimmer.",
+     "Man legt Laken und Decken darauf.",
+     "Man braucht es vor allem zum Schlafen.",
+     "Es kann schmal, breit für Paare oder zweistöckig sein."
+    ],
+    "spiegazioni": [
+     "Wir verbringen etwa ein Drittel unseres Lebens schlafend im Bett.",
+     "Das Bett ist das wichtigste Möbel im Schlafzimmer.",
+     "Auf die Matratze kommen Laken, Decken und Kissen.",
+     "Ein Bett dient vor allem zum Schlafen und Ausruhen.",
+     "Einzelbett, Doppelbett oder Etagenbett: die häufigsten Arten."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-86eb33408eb4db254672",
+  "parola": "lucchetto",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il quinto indizio era vago («dispositivo portatile di chiusura»): sostituito con i lucchetti dell'amore sui ponti.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "lucchetto",
+     "lucchetti"
+    ],
+    "indizi": [
+     "Serve a proteggere qualcosa.",
+     "Si può trasportare.",
+     "Può avere una combinazione numerica.",
+     "Spesso ha un archetto metallico e una chiave.",
+     "Gli innamorati lo appendono ai ponti come simbolo d'amore."
+    ],
+    "spiegazioni": [
+     "Il lucchetto chiude e protegge armadietti, cancelli e valigie.",
+     "È piccolo e portatile: lo puoi mettere ovunque.",
+     "Alcuni lucchetti si aprono con un codice di numeri invece che con la chiave.",
+     "L'archetto di metallo si sgancia girando la chiave.",
+     "I lucchetti dell'amore sui ponti sono una moda nata in diverse città."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "padlock",
+     "padlocks",
+     "lock"
+    ],
+    "indizi": [
+     "It is used to protect something.",
+     "It can be carried around.",
+     "It can have a number combination.",
+     "It often has a metal shackle and a key.",
+     "Lovers hang it on bridges as a symbol of love."
+    ],
+    "spiegazioni": [
+     "A padlock closes and protects lockers, gates and suitcases.",
+     "It is small and portable, so you can use it anywhere.",
+     "Some padlocks open with a number code instead of a key.",
+     "The metal shackle comes free when you turn the key.",
+     "Love locks on bridges became a fashion in many cities."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "candado",
+     "candados"
+    ],
+    "indizi": [
+     "Sirve para proteger algo.",
+     "Se puede llevar encima.",
+     "Puede tener una combinación de números.",
+     "A menudo tiene un arco metálico y una llave.",
+     "Los enamorados lo cuelgan en los puentes como símbolo de amor."
+    ],
+    "spiegazioni": [
+     "El candado cierra y protege taquillas, verjas y maletas.",
+     "Es pequeño y portátil: lo puedes poner en cualquier parte.",
+     "Algunos candados se abren con un código de números en vez de llave.",
+     "El arco de metal se suelta al girar la llave.",
+     "Los candados del amor en los puentes se pusieron de moda en muchas ciudades."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cadeado",
+     "cadeados"
+    ],
+    "indizi": [
+     "Serve para proteger algo.",
+     "Dá para carregar.",
+     "Pode ter uma combinação de números.",
+     "Muitas vezes tem uma haste de metal e uma chave.",
+     "Os namorados o penduram em pontes como símbolo de amor."
+    ],
+    "spiegazioni": [
+     "O cadeado fecha e protege armários, portões e malas.",
+     "É pequeno e portátil: dá para usar em qualquer lugar.",
+     "Alguns cadeados abrem com um código de números em vez de chave.",
+     "A haste de metal se solta quando você gira a chave.",
+     "Os cadeados do amor nas pontes viraram moda em várias cidades."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "cadenas"
+    ],
+    "indizi": [
+     "Cela sert à protéger quelque chose.",
+     "Cela se transporte.",
+     "Cela peut avoir une combinaison de chiffres.",
+     "Cela a souvent une anse métallique et une clé.",
+     "Les amoureux l'accrochent aux ponts comme symbole d'amour."
+    ],
+    "spiegazioni": [
+     "Le cadenas ferme et protège casiers, portails et valises.",
+     "Il est petit et portable : on peut l'utiliser partout.",
+     "Certains cadenas s'ouvrent avec un code de chiffres au lieu d'une clé.",
+     "L'anse en métal se libère quand on tourne la clé.",
+     "Les cadenas d'amour sur les ponts sont devenus une mode dans plusieurs villes."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Vorhängeschloss",
+     "Vorhängeschlösser"
+    ],
+    "indizi": [
+     "Es dient dazu, etwas zu schützen.",
+     "Man kann es mitnehmen.",
+     "Es kann eine Zahlenkombination haben.",
+     "Es hat oft einen Metallbügel und einen Schlüssel.",
+     "Verliebte hängen es als Liebessymbol an Brücken."
+    ],
+    "spiegazioni": [
+     "Ein Vorhängeschloss sichert Spinde, Tore und Koffer.",
+     "Es ist klein und tragbar und passt fast überall.",
+     "Manche öffnen sich mit einem Zahlencode statt mit Schlüssel.",
+     "Der Metallbügel löst sich, wenn man den Schlüssel dreht.",
+     "Liebesschlösser an Brücken wurden in vielen Städten Mode."
+    ]
+   }
+  }
+ }
+]

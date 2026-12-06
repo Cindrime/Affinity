@@ -1,0 +1,661 @@
+[
+ {
+  "id": "enc-AFF-00040",
+  "parola": "castoro",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano lunghi e vaghi e il quinto era una definizione che diceva già «roditore» e «dighe»: indizi riordinati dal generale (vicino all'acqua) al particolare (costruisce dighe).",
+  "portata": "internazionale",
+  "motivoPortata": "Animale conosciuto da tutti nelle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "castoro",
+     "castori"
+    ],
+    "indizi": [
+     "Vive vicino all'acqua.",
+     "È un roditore.",
+     "Ha una coda larga e piatta.",
+     "Rosicchia i tronchi con denti robusti.",
+     "Costruisce dighe nei fiumi."
+    ],
+    "spiegazioni": [
+     "Il castoro vive lungo fiumi, torrenti e laghi.",
+     "Il castoro è un grande roditore, parente di topi e scoiattoli.",
+     "La coda piatta del castoro serve da timone e per battere l'acqua.",
+     "I denti del castoro crescono sempre e abbattono anche alberi interi.",
+     "Con rami e fango il castoro costruisce dighe e la sua tana."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "beaver",
+     "beavers"
+    ],
+    "indizi": [
+     "It lives near water.",
+     "It is a rodent.",
+     "It has a wide, flat tail.",
+     "It gnaws tree trunks with strong teeth.",
+     "It builds dams in rivers."
+    ],
+    "spiegazioni": [
+     "Beavers live along rivers, streams and lakes.",
+     "The beaver is a large rodent, related to mice and squirrels.",
+     "A beaver's flat tail works as a rudder and slaps the water.",
+     "Beaver teeth never stop growing and can fell whole trees.",
+     "With branches and mud the beaver builds dams and its lodge."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "castor",
+     "castores"
+    ],
+    "indizi": [
+     "Vive cerca del agua.",
+     "Es un roedor.",
+     "Tiene una cola ancha y plana.",
+     "Roe troncos con dientes fuertes.",
+     "Construye presas en los ríos."
+    ],
+    "spiegazioni": [
+     "El castor vive junto a ríos, arroyos y lagos.",
+     "El castor es un gran roedor, pariente de ratones y ardillas.",
+     "La cola plana del castor sirve de timón y para golpear el agua.",
+     "Los dientes del castor crecen siempre y derriban árboles enteros.",
+     "Con ramas y barro el castor construye presas y su madriguera."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "castor",
+     "castores"
+    ],
+    "indizi": [
+     "Vive perto da água.",
+     "É um roedor.",
+     "Tem uma cauda larga e achatada.",
+     "Rói troncos com dentes fortes.",
+     "Constrói represas nos rios."
+    ],
+    "spiegazioni": [
+     "O castor vive à beira de rios, riachos e lagos.",
+     "O castor é um grande roedor, parente de ratos e esquilos.",
+     "A cauda achatada do castor serve de leme e para bater na água.",
+     "Os dentes do castor crescem sempre e derrubam árvores inteiras.",
+     "Com galhos e lama o castor constrói represas e sua toca."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "castor",
+     "castors"
+    ],
+    "indizi": [
+     "Cela vit près de l'eau.",
+     "C'est un rongeur.",
+     "Cela a une queue large et plate.",
+     "Cela ronge les troncs avec des dents solides.",
+     "Cela construit des barrages sur les rivières."
+    ],
+    "spiegazioni": [
+     "Le castor vit le long des rivières, des ruisseaux et des lacs.",
+     "Le castor est un grand rongeur, cousin des souris et des écureuils.",
+     "La queue plate du castor sert de gouvernail et frappe l'eau.",
+     "Les dents du castor poussent sans cesse et abattent des arbres entiers.",
+     "Avec des branches et de la boue, le castor construit barrages et hutte."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Biber"
+    ],
+    "indizi": [
+     "Es lebt in der Nähe von Wasser.",
+     "Es ist ein Nagetier.",
+     "Es hat einen breiten, flachen Schwanz.",
+     "Es nagt Baumstämme mit kräftigen Zähnen an.",
+     "Es baut Dämme in Flüssen."
+    ],
+    "spiegazioni": [
+     "Der Biber lebt an Flüssen, Bächen und Seen.",
+     "Der Biber ist ein großes Nagetier, verwandt mit Mäusen und Hörnchen.",
+     "Der flache Schwanz des Bibers dient als Ruder und klatscht aufs Wasser.",
+     "Biberzähne wachsen immer nach und fällen ganze Bäume.",
+     "Aus Ästen und Schlamm baut der Biber Dämme und seine Burg."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00042",
+  "parola": "riccio",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano lunghi e vaghi, «minacciato» tradiva il genere e il quinto era una definizione: indizi riordinati dal generale (esce di sera) al particolare (aculei).",
+  "portata": "internazionale",
+  "motivoPortata": "Animale conosciuto da tutti nelle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "riccio",
+     "ricci",
+     "porcospino",
+     "porcospini"
+    ],
+    "indizi": [
+     "Esce di sera.",
+     "Vive nei giardini e nei boschi.",
+     "Mangia lumache e insetti.",
+     "Quando ha paura si chiude a palla.",
+     "Ha la schiena coperta di aculei."
+    ],
+    "spiegazioni": [
+     "Il riccio dorme di giorno e va in giro al tramonto e di notte.",
+     "Il riccio si trova spesso nei giardini, nelle siepi e ai margini dei boschi.",
+     "Il riccio è amico dell'orto perché mangia lumache e insetti.",
+     "Davanti a un pericolo il riccio si arrotola e diventa una palla di spine.",
+     "Sulla schiena del riccio ci sono migliaia di aculei."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "hedgehog",
+     "hedgehogs"
+    ],
+    "indizi": [
+     "It comes out in the evening.",
+     "It lives in gardens and woods.",
+     "It eats snails and insects.",
+     "When frightened it rolls into a ball.",
+     "Its back is covered in spines."
+    ],
+    "spiegazioni": [
+     "Hedgehogs sleep by day and wander at dusk and at night.",
+     "Hedgehogs are often found in gardens, hedges and at the edges of woods.",
+     "Hedgehogs help gardens by eating snails and insects.",
+     "Faced with danger a hedgehog rolls up into a ball of spines.",
+     "A hedgehog's back has thousands of spines."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "erizo",
+     "erizos"
+    ],
+    "indizi": [
+     "Sale al atardecer.",
+     "Vive en jardines y bosques.",
+     "Come caracoles e insectos.",
+     "Cuando tiene miedo se hace una bola.",
+     "Tiene el lomo cubierto de púas."
+    ],
+    "spiegazioni": [
+     "El erizo duerme de día y sale al atardecer y de noche.",
+     "El erizo vive a menudo en jardines, setos y bordes de bosques.",
+     "El erizo ayuda en el huerto porque come caracoles e insectos.",
+     "Ante un peligro el erizo se enrolla y se vuelve una bola de púas.",
+     "El lomo del erizo tiene miles de púas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "ouriço",
+     "ouriços",
+     "ouriço-cacheiro",
+     "porco-espinho"
+    ],
+    "indizi": [
+     "Sai ao entardecer.",
+     "Vive em jardins e bosques.",
+     "Come lesmas e insetos.",
+     "Quando tem medo vira uma bola.",
+     "Tem as costas cobertas de espinhos."
+    ],
+    "spiegazioni": [
+     "O ouriço dorme de dia e sai ao entardecer e à noite.",
+     "O ouriço vive muitas vezes em jardins, cercas vivas e bordas de mata.",
+     "O ouriço ajuda na horta porque come lesmas e insetos.",
+     "Diante de um perigo o ouriço se enrola e vira uma bola de espinhos.",
+     "As costas do ouriço têm milhares de espinhos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "hérisson",
+     "hérissons"
+    ],
+    "indizi": [
+     "Cela sort le soir.",
+     "Cela vit dans les jardins et les bois.",
+     "Cela mange des limaces et des insectes.",
+     "Quand cela a peur, cela se met en boule.",
+     "Cela a le dos couvert de piquants."
+    ],
+    "spiegazioni": [
+     "Le hérisson dort le jour et se promène au crépuscule et la nuit.",
+     "Le hérisson vit souvent dans les jardins, les haies et les lisières.",
+     "Le hérisson aide au potager car il mange limaces et insectes.",
+     "Face au danger, le hérisson se roule en boule de piquants.",
+     "Le dos du hérisson porte des milliers de piquants."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Igel"
+    ],
+    "indizi": [
+     "Es kommt abends heraus.",
+     "Es lebt in Gärten und Wäldern.",
+     "Es frisst Schnecken und Insekten.",
+     "Bei Gefahr rollt es sich zu einer Kugel ein.",
+     "Sein Rücken ist mit Stacheln bedeckt."
+    ],
+    "spiegazioni": [
+     "Der Igel schläft tagsüber und ist in der Dämmerung und nachts unterwegs.",
+     "Igel leben oft in Gärten, Hecken und an Waldrändern.",
+     "Der Igel hilft im Garten, weil er Schnecken und Insekten frisst.",
+     "Bei Gefahr rollt sich der Igel zu einer Stachelkugel ein.",
+     "Auf dem Rücken des Igels stehen Tausende Stacheln."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00043",
+  "parola": "ape",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Gli indizi erano lunghi e vaghi, il quinto era in prima persona e conteneva «apicoltori», con la radice della parola: indizi riscritti dal generale (vola) al particolare (miele e cera).",
+  "portata": "internazionale",
+  "motivoPortata": "Animale conosciuto da tutti nelle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "ape",
+     "api"
+    ],
+    "indizi": [
+     "È utile alla natura.",
+     "Vive in grandi gruppi.",
+     "Visita i fiori.",
+     "Può pungere e ha il corpo a strisce gialle e nere.",
+     "Produce il miele e la cera."
+    ],
+    "spiegazioni": [
+     "Senza le api molte piante non darebbero frutti né semi.",
+     "Le api vivono in alveari che ospitano decine di migliaia di individui.",
+     "L'ape raccoglie nettare e polline dai fiori e così li impollina.",
+     "L'ape ha il corpo a strisce gialle e nere e un pungiglione per difendersi.",
+     "Le api trasformano il nettare in miele e producono la cera dei favi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "bee",
+     "bees",
+     "honeybee"
+    ],
+    "indizi": [
+     "It is useful to nature.",
+     "It lives in large groups.",
+     "It visits flowers.",
+     "It can sting and has a yellow and black striped body.",
+     "It produces honey and wax."
+    ],
+    "spiegazioni": [
+     "Without bees many plants would bear no fruit or seeds.",
+     "Bees live in hives that hold tens of thousands of individuals.",
+     "Bees gather nectar and pollen from flowers and so pollinate them.",
+     "A bee has a yellow and black striped body and a sting to defend itself.",
+     "Bees turn nectar into honey and make the wax of the combs."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "abeja",
+     "abejas"
+    ],
+    "indizi": [
+     "Es útil para la naturaleza.",
+     "Vive en grandes grupos.",
+     "Visita las flores.",
+     "Puede picar y tiene el cuerpo a rayas amarillas y negras.",
+     "Produce miel y cera."
+    ],
+    "spiegazioni": [
+     "Sin abejas muchas plantas no darían frutos ni semillas.",
+     "Las abejas viven en colmenas con decenas de miles de individuos.",
+     "La abeja recoge néctar y polen de las flores y así las poliniza.",
+     "La abeja tiene el cuerpo a rayas amarillas y negras y un aguijón para defenderse.",
+     "Las abejas convierten el néctar en miel y fabrican la cera de los panales."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "abelha",
+     "abelhas"
+    ],
+    "indizi": [
+     "É útil para a natureza.",
+     "Vive em grandes grupos.",
+     "Visita as flores.",
+     "Pode picar e tem o corpo listrado de amarelo e preto.",
+     "Produz mel e cera."
+    ],
+    "spiegazioni": [
+     "Sem abelhas muitas plantas não dariam frutos nem sementes.",
+     "As abelhas vivem em colmeias com dezenas de milhares de indivíduos.",
+     "A abelha recolhe néctar e pólen das flores e assim as poliniza.",
+     "A abelha tem o corpo listrado de amarelo e preto e um ferrão para se defender.",
+     "As abelhas transformam o néctar em mel e fazem a cera dos favos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "abeille",
+     "abeilles"
+    ],
+    "indizi": [
+     "C'est utile à la nature.",
+     "Cela vit en grands groupes.",
+     "Cela visite les fleurs.",
+     "Cela peut piquer et a le corps rayé de jaune et de noir.",
+     "Cela produit le miel et la cire."
+    ],
+    "spiegazioni": [
+     "Sans abeilles, beaucoup de plantes ne donneraient ni fruits ni graines.",
+     "Les abeilles vivent dans des ruches de dizaines de milliers d'individus.",
+     "L'abeille récolte nectar et pollen et pollinise ainsi les fleurs.",
+     "L'abeille a le corps rayé de jaune et de noir et un dard pour se défendre.",
+     "Les abeilles transforment le nectar en miel et fabriquent la cire des rayons."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Biene",
+     "Bienen",
+     "Honigbiene"
+    ],
+    "indizi": [
+     "Es ist nützlich für die Natur.",
+     "Es lebt in großen Gruppen.",
+     "Es besucht Blüten.",
+     "Es kann stechen und hat einen gelb-schwarz gestreiften Körper.",
+     "Es macht Honig und Wachs."
+    ],
+    "spiegazioni": [
+     "Ohne Bienen würden viele Pflanzen weder Früchte noch Samen tragen.",
+     "Bienen leben in Stöcken mit Zehntausenden von Tieren.",
+     "Die Biene sammelt Nektar und Pollen und bestäubt so die Blüten.",
+     "Die Biene hat einen gelb-schwarz gestreiften Körper und einen Stachel zur Verteidigung.",
+     "Bienen machen aus Nektar Honig und bauen Waben aus Wachs."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00047",
+  "parola": "tastiera",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il primo indizio (disposizione secondo la lingua) era troppo stretto per l'inizio, «organizzata» tradiva il genere e il quinto era una definizione: indizi riscritti, quinto sulle lettere QWERTY.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto di uso quotidiano in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "tastiera",
+     "tastiere"
+    ],
+    "indizi": [
+     "Si usa con le dita.",
+     "Può essere un oggetto o comparire sullo schermo.",
+     "Si collega al computer.",
+     "Ha una lettera su ogni pulsante.",
+     "La prima fila di lettere comincia con QWERTY."
+    ],
+    "spiegazioni": [
+     "Sulla tastiera si scrive premendo con le dita.",
+     "Esistono tastiere vere e tastiere virtuali sullo schermo del telefono.",
+     "La tastiera si collega al computer con il filo o senza.",
+     "Ogni tasto della tastiera ha una lettera, un numero o un simbolo.",
+     "QWERTY è il nome della disposizione più diffusa delle tastiere."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "keyboard",
+     "keyboards"
+    ],
+    "indizi": [
+     "It is used with your fingers.",
+     "It can be an object or appear on a screen.",
+     "It connects to the computer.",
+     "It has a letter on each button.",
+     "The first row of letters starts with QWERTY."
+    ],
+    "spiegazioni": [
+     "You type on a keyboard by pressing with your fingers.",
+     "There are real keyboards and virtual ones on the phone screen.",
+     "The keyboard connects to the computer with or without a cable.",
+     "Each key on the keyboard has a letter, a number or a symbol.",
+     "QWERTY is the name of the most common keyboard layout."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "teclado",
+     "teclados"
+    ],
+    "indizi": [
+     "Se usa con los dedos.",
+     "Puede ser un objeto o aparecer en la pantalla.",
+     "Se conecta al ordenador.",
+     "Tiene una letra en cada botón.",
+     "La primera fila de letras empieza por QWERTY."
+    ],
+    "spiegazioni": [
+     "En el teclado se escribe pulsando con los dedos.",
+     "Hay teclados físicos y teclados virtuales en la pantalla del móvil.",
+     "El teclado se conecta al ordenador con cable o sin él.",
+     "Cada tecla del teclado tiene una letra, un número o un símbolo.",
+     "QWERTY es el nombre de la distribución de teclado más extendida."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "teclado",
+     "teclados"
+    ],
+    "indizi": [
+     "Usa-se com os dedos.",
+     "Pode ser um objeto ou aparecer na tela.",
+     "Liga-se ao computador.",
+     "Tem uma letra em cada botão.",
+     "A primeira fileira de letras começa com QWERTY."
+    ],
+    "spiegazioni": [
+     "No teclado se digita apertando com os dedos.",
+     "Há teclados físicos e teclados virtuais na tela do celular.",
+     "O teclado se liga ao computador com ou sem fio.",
+     "Cada tecla do teclado tem uma letra, um número ou um símbolo.",
+     "QWERTY é o nome do layout de teclado mais comum."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "clavier",
+     "claviers"
+    ],
+    "indizi": [
+     "Cela s'utilise avec les doigts.",
+     "Cela peut être un objet ou apparaître à l'écran.",
+     "Cela se branche à l'ordinateur.",
+     "Cela a une lettre sur chaque bouton.",
+     "La première rangée de lettres commence par AZERTY ou QWERTY."
+    ],
+    "spiegazioni": [
+     "On tape sur le clavier en appuyant avec les doigts.",
+     "Il existe des claviers physiques et des claviers virtuels sur l'écran du téléphone.",
+     "Le clavier se branche à l'ordinateur avec ou sans fil.",
+     "Chaque touche du clavier porte une lettre, un chiffre ou un symbole.",
+     "En France, le clavier courant est AZERTY ; ailleurs c'est QWERTY."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Tastatur",
+     "Tastaturen"
+    ],
+    "indizi": [
+     "Man benutzt es mit den Fingern.",
+     "Es kann ein Gegenstand sein oder auf dem Bildschirm erscheinen.",
+     "Man schließt es an den Computer an.",
+     "Es hat auf jedem Knopf einen Buchstaben.",
+     "Die erste Buchstabenreihe beginnt mit QWERTZ oder QWERTY."
+    ],
+    "spiegazioni": [
+     "Auf der Tastatur schreibt man, indem man mit den Fingern drückt.",
+     "Es gibt echte Tastaturen und virtuelle auf dem Handybildschirm.",
+     "Die Tastatur wird mit oder ohne Kabel an den Computer angeschlossen.",
+     "Jede Taste der Tastatur trägt einen Buchstaben, eine Zahl oder ein Symbol.",
+     "In Deutschland ist QWERTZ üblich, anderswo QWERTY."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00048",
+  "parola": "satellite",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Costruito» tradiva il genere maschile, gli indizi erano lunghi e tecnici e il quinto era una definizione: indizi riordinati dal generale (si muove nello spazio) al particolare (la Luna).",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "satellite",
+     "satelliti"
+    ],
+    "indizi": [
+     "Si muove nello spazio.",
+     "Ce ne sono di naturali e di artificiali.",
+     "Gira intorno a un pianeta.",
+     "Trasmette segnali per la televisione, il telefono e il navigatore.",
+     "La Luna è l'esempio naturale per la Terra."
+    ],
+    "spiegazioni": [
+     "Un satellite viaggia nello spazio senza fermarsi.",
+     "Le lune sono satelliti naturali, quelli costruiti dall'uomo sono artificiali.",
+     "Il satellite resta in orbita intorno a un pianeta grazie alla gravità.",
+     "I satelliti artificiali portano la TV, il GPS e le previsioni del tempo.",
+     "La Luna è l'unico satellite naturale della Terra."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "satellite",
+     "satellites"
+    ],
+    "indizi": [
+     "It moves through space.",
+     "There are natural and artificial ones.",
+     "It goes around a planet.",
+     "It transmits signals for television, phones and navigation.",
+     "The Moon is the natural example for the Earth."
+    ],
+    "spiegazioni": [
+     "A satellite travels through space without stopping.",
+     "Moons are natural satellites; those built by people are artificial.",
+     "A satellite stays in orbit around a planet thanks to gravity.",
+     "Artificial satellites bring TV, GPS and weather forecasts.",
+     "The Moon is the Earth's only natural satellite."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "satélite",
+     "satélites"
+    ],
+    "indizi": [
+     "Se mueve por el espacio.",
+     "Los hay naturales y artificiales.",
+     "Gira alrededor de un planeta.",
+     "Transmite señales para la televisión, el teléfono y el navegador.",
+     "La Luna es el ejemplo natural para la Tierra."
+    ],
+    "spiegazioni": [
+     "Un satélite viaja por el espacio sin detenerse.",
+     "Las lunas son satélites naturales; los construidos por el hombre, artificiales.",
+     "El satélite se mantiene en órbita alrededor de un planeta gracias a la gravedad.",
+     "Los satélites artificiales traen la tele, el GPS y el pronóstico del tiempo.",
+     "La Luna es el único satélite natural de la Tierra."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "satélite",
+     "satélites"
+    ],
+    "indizi": [
+     "Move-se pelo espaço.",
+     "Há naturais e artificiais.",
+     "Gira em torno de um planeta.",
+     "Transmite sinais para a televisão, o telefone e o GPS.",
+     "A Lua é o exemplo natural para a Terra."
+    ],
+    "spiegazioni": [
+     "Um satélite viaja pelo espaço sem parar.",
+     "As luas são satélites naturais; os feitos pelo homem são artificiais.",
+     "O satélite fica em órbita ao redor de um planeta graças à gravidade.",
+     "Os satélites artificiais trazem a TV, o GPS e a previsão do tempo.",
+     "A Lua é o único satélite natural da Terra."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "satellite",
+     "satellites"
+    ],
+    "indizi": [
+     "Cela se déplace dans l'espace.",
+     "Il y en a de naturels et d'artificiels.",
+     "Cela tourne autour d'une planète.",
+     "Cela transmet des signaux pour la télévision, le téléphone et le GPS.",
+     "La Lune est l'exemple naturel pour la Terre."
+    ],
+    "spiegazioni": [
+     "Un satellite voyage dans l'espace sans s'arrêter.",
+     "Les lunes sont des satellites naturels ; ceux construits par l'homme sont artificiels.",
+     "Le satellite reste en orbite autour d'une planète grâce à la gravité.",
+     "Les satellites artificiels apportent la télé, le GPS et la météo.",
+     "La Lune est le seul satellite naturel de la Terre."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Satellit",
+     "Satelliten"
+    ],
+    "indizi": [
+     "Es bewegt sich durch das Weltall.",
+     "Es gibt natürliche und künstliche.",
+     "Es kreist um einen Planeten.",
+     "Es sendet Signale für Fernsehen, Telefon und Navigation.",
+     "Der Mond ist das natürliche Beispiel für die Erde."
+    ],
+    "spiegazioni": [
+     "Ein Satellit reist ohne Pause durch das Weltall.",
+     "Monde sind natürliche Satelliten, von Menschen gebaute sind künstlich.",
+     "Der Satellit bleibt dank der Schwerkraft in einer Umlaufbahn um einen Planeten.",
+     "Künstliche Satelliten liefern Fernsehen, GPS und Wettervorhersagen.",
+     "Der Mond ist der einzige natürliche Satellit der Erde."
+    ]
+   }
+  }
+ }
+]

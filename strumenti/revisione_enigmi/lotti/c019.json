@@ -1,0 +1,686 @@
+[
+ {
+  "id": "gen-763a73ee37df5180d9a2",
+  "parola": "museo",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il primo indizio restringeva troppo presto, «è visitato» era maschile e il quinto era una definizione: indizi riordinati, nuovo quinto con Louvre e Prado.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "museo",
+     "musei"
+    ],
+    "indizi": [
+     "Ci vai con la scuola in gita.",
+     "Può avere un biglietto d'ingresso e una guida.",
+     "Organizza mostre e ha collezioni permanenti.",
+     "Conserva opere e reperti di arte, scienza o storia.",
+     "Il Louvre e il Prado ne sono esempi famosi."
+    ],
+    "spiegazioni": [
+     "Le gite scolastiche portano spesso gli studenti al museo.",
+     "Quasi tutti i musei hanno biglietteria e visite guidate.",
+     "Oltre alla collezione fissa, i musei ospitano mostre temporanee.",
+     "Il museo conserva ed espone oggetti di arte, scienza o storia.",
+     "Il Louvre di Parigi e il Prado di Madrid sono tra i musei più famosi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "museum",
+     "museums"
+    ],
+    "indizi": [
+     "You go there on school trips.",
+     "It may have an entrance ticket and a guide.",
+     "It holds exhibitions and has permanent collections.",
+     "It keeps works and finds of art, science or history.",
+     "The Louvre and the Prado are famous examples."
+    ],
+    "spiegazioni": [
+     "School trips often take pupils to a museum.",
+     "Almost all museums have a ticket office and guided tours.",
+     "Besides the permanent collection, museums host temporary exhibitions.",
+     "A museum keeps and displays objects of art, science or history.",
+     "The Louvre in Paris and the Prado in Madrid are among the most famous museums."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "museo",
+     "museos"
+    ],
+    "indizi": [
+     "Vas con el colegio de excursión.",
+     "Puede tener entrada y guía.",
+     "Organiza exposiciones y tiene colecciones permanentes.",
+     "Conserva obras y piezas de arte, ciencia o historia.",
+     "El Louvre y el Prado son ejemplos famosos."
+    ],
+    "spiegazioni": [
+     "Las excursiones escolares suelen llevar a los alumnos al museo.",
+     "Casi todos los museos tienen taquilla y visitas guiadas.",
+     "Además de la colección fija, los museos acogen exposiciones temporales.",
+     "El museo conserva y expone objetos de arte, ciencia o historia.",
+     "El Louvre de París y el Prado de Madrid están entre los museos más famosos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "museu",
+     "museus"
+    ],
+    "indizi": [
+     "Você vai com a escola em excursão.",
+     "Pode ter ingresso e guia.",
+     "Organiza exposições e tem acervos permanentes.",
+     "Conserva obras e peças de arte, ciência ou história.",
+     "O Louvre e o Prado são exemplos famosos."
+    ],
+    "spiegazioni": [
+     "As excursões escolares muitas vezes levam os alunos ao museu.",
+     "Quase todos os museus têm bilheteria e visitas guiadas.",
+     "Além do acervo fixo, os museus recebem exposições temporárias.",
+     "O museu conserva e expõe objetos de arte, ciência ou história.",
+     "O Louvre de Paris e o Prado de Madri estão entre os museus mais famosos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "musée",
+     "musées"
+    ],
+    "indizi": [
+     "On y va en sortie scolaire.",
+     "Cela peut avoir un billet d'entrée et un guide.",
+     "Cela organise des expositions et a des collections permanentes.",
+     "Cela conserve des œuvres et des objets d'art, de science ou d'histoire.",
+     "Le Louvre et le Prado en sont des exemples célèbres."
+    ],
+    "spiegazioni": [
+     "Les sorties scolaires emmènent souvent les élèves au musée.",
+     "Presque tous les musées ont une billetterie et des visites guidées.",
+     "En plus de la collection permanente, les musées accueillent des expositions temporaires.",
+     "Le musée conserve et expose des objets d'art, de science ou d'histoire.",
+     "Le Louvre à Paris et le Prado à Madrid sont parmi les musées les plus célèbres."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Museum",
+     "Museen"
+    ],
+    "indizi": [
+     "Man geht mit der Schule auf Ausflug dorthin.",
+     "Es kann Eintritt und Führung geben.",
+     "Es zeigt Ausstellungen und hat feste Sammlungen.",
+     "Es bewahrt Werke und Funde aus Kunst, Wissenschaft oder Geschichte.",
+     "Der Louvre und der Prado sind berühmte Beispiele."
+    ],
+    "spiegazioni": [
+     "Schulausflüge führen Schüler oft ins Museum.",
+     "Fast alle Museen haben eine Kasse und Führungen.",
+     "Neben der festen Sammlung zeigen Museen Sonderausstellungen.",
+     "Ein Museum bewahrt und zeigt Dinge aus Kunst, Wissenschaft oder Geschichte.",
+     "Der Louvre in Paris und der Prado in Madrid gehören zu den berühmtesten Museen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-77a32118ee9af00203a7",
+  "parola": "zanzara",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il primo indizio (larve in acqua) restringeva troppo presto: indizi riordinati, ronzio e pomfo insieme al quarto; tolto «dittero» (termine tecnico).",
+  "portata": "internazionale",
+  "motivoPortata": "Insetto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "zanzara",
+     "zanzare"
+    ],
+    "indizi": [
+     "D'estate mi senti soprattutto di notte.",
+     "Ho ali sottili.",
+     "Le mie larve crescono nell'acqua ferma.",
+     "Ronzo vicino all'orecchio e lascio un pomfo che prude.",
+     "Insetto di cui solo le femmine pungono per nutrirsi di sangue."
+    ],
+    "spiegazioni": [
+     "Le zanzare sono più attive al tramonto e di notte, soprattutto d'estate.",
+     "Ha due ali sottili e trasparenti.",
+     "Le uova si schiudono in pozze, sottovasi e acqua ferma.",
+     "Il ronzio viene dal battito velocissimo delle ali; la puntura lascia un pomfo.",
+     "Solo le femmine pungono: il sangue serve per produrre le uova."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "mosquito",
+     "mosquitoes",
+     "mosquitos"
+    ],
+    "indizi": [
+     "In summer you hear me mostly at night.",
+     "I have thin wings.",
+     "My larvae grow in still water.",
+     "I buzz near your ear and leave an itchy bump.",
+     "An insect whose females alone bite, to feed on blood."
+    ],
+    "spiegazioni": [
+     "Mosquitoes are most active at dusk and at night, especially in summer.",
+     "It has two thin, transparent wings.",
+     "The eggs hatch in puddles, plant saucers and still water.",
+     "The buzz comes from very fast wingbeats; the bite leaves an itchy bump.",
+     "Only females bite: they need blood to make their eggs."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "mosquito",
+     "mosquitos",
+     "zancudo",
+     "zancudos"
+    ],
+    "indizi": [
+     "En verano me oyes sobre todo de noche.",
+     "Tengo alas finas.",
+     "Mis larvas crecen en agua estancada.",
+     "Zumbo cerca del oído y dejo una roncha que pica.",
+     "Insecto cuyas hembras son las únicas que pican para alimentarse de sangre."
+    ],
+    "spiegazioni": [
+     "Los mosquitos son más activos al atardecer y de noche, sobre todo en verano.",
+     "Tiene dos alas finas y transparentes.",
+     "Los huevos eclosionan en charcos, platos de macetas y agua estancada.",
+     "El zumbido viene del aleteo rapidísimo; la picadura deja una roncha.",
+     "Solo pican las hembras: necesitan sangre para producir los huevos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "mosquito",
+     "mosquitos",
+     "pernilongo",
+     "pernilongos",
+     "muriçoca"
+    ],
+    "indizi": [
+     "No verão você me ouve sobretudo à noite.",
+     "Tenho asas finas.",
+     "Minhas larvas crescem em água parada.",
+     "Zumbo perto do ouvido e deixo uma picada que coça.",
+     "Inseto em que só as fêmeas picam, para se alimentar de sangue."
+    ],
+    "spiegazioni": [
+     "Os mosquitos são mais ativos ao entardecer e à noite, sobretudo no verão.",
+     "Tem duas asas finas e transparentes.",
+     "Os ovos eclodem em poças, pratinhos de vaso e água parada.",
+     "O zumbido vem do bater rapidíssimo das asas; a picada deixa uma bolinha que coça.",
+     "Só as fêmeas picam: precisam de sangue para produzir os ovos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "moustique",
+     "moustiques"
+    ],
+    "indizi": [
+     "En été, on m'entend surtout la nuit.",
+     "J'ai des ailes fines.",
+     "Mes larves grandissent dans l'eau stagnante.",
+     "Je bourdonne près de l'oreille et laisse un bouton qui gratte.",
+     "Insecte dont seules les femelles piquent, pour se nourrir de sang."
+    ],
+    "spiegazioni": [
+     "Les moustiques sont plus actifs au crépuscule et la nuit, surtout en été.",
+     "Il a deux ailes fines et transparentes.",
+     "Les œufs éclosent dans les flaques, soucoupes et eaux stagnantes.",
+     "Le bourdonnement vient des battements d'ailes très rapides ; la piqûre laisse un bouton.",
+     "Seules les femelles piquent : le sang leur sert à produire leurs œufs."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Mücke",
+     "Mücken",
+     "Stechmücke",
+     "Stechmücken",
+     "Schnake",
+     "Schnaken"
+    ],
+    "indizi": [
+     "Im Sommer hörst du mich vor allem nachts.",
+     "Ich habe dünne Flügel.",
+     "Meine Larven wachsen in stehendem Wasser.",
+     "Ich summe am Ohr und hinterlasse einen juckenden Stich.",
+     "Ein Insekt, bei dem nur die Weibchen stechen, um Blut zu saugen."
+    ],
+    "spiegazioni": [
+     "Sie sind in der Dämmerung und nachts am aktivsten, besonders im Sommer.",
+     "Sie hat zwei dünne, durchsichtige Flügel.",
+     "Die Eier schlüpfen in Pfützen, Untersetzern und stehendem Wasser.",
+     "Das Summen kommt vom sehr schnellen Flügelschlag; der Stich juckt.",
+     "Nur Weibchen stechen: Sie brauchen Blut für ihre Eier."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-78bc077bce19c0a35caa",
+  "parola": "cuoco",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Primo indizio troppo stretto e quinto che ripeteva il quarto: nuovo primo (orari di lavoro) e nuovo quinto (cappello e giacca bianchi).",
+  "portata": "internazionale",
+  "motivoPortata": "Mestiere comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cuoco",
+     "cuoca",
+     "cuochi",
+     "cuoche",
+     "chef"
+    ],
+    "indizi": [
+     "Lavora spesso la sera e nei giorni di festa.",
+     "Fa parte di una brigata.",
+     "Organizza gli ingredienti e usa i fornelli.",
+     "Prepara piatti per i clienti.",
+     "Porta un cappello bianco alto e una giacca bianca."
+    ],
+    "spiegazioni": [
+     "Chi lavora in cucina è impegnato soprattutto a cena e nei festivi.",
+     "La brigata di cucina è la squadra di cuochi guidata dallo chef.",
+     "Prima di cucinare il cuoco prepara e ordina gli ingredienti.",
+     "Il cuoco del ristorante prepara i piatti ordinati dai clienti.",
+     "Il cappello alto bianco si chiama toque ed è il simbolo dei cuochi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "cook",
+     "cooks",
+     "chef",
+     "chefs"
+    ],
+    "indizi": [
+     "They often work evenings and holidays.",
+     "They are part of a brigade.",
+     "They organise ingredients and use the stove.",
+     "They prepare dishes for customers.",
+     "They wear a tall white hat and a white jacket."
+    ],
+    "spiegazioni": [
+     "Kitchen staff are busiest at dinner time and on holidays.",
+     "A kitchen brigade is the team of cooks led by the head chef.",
+     "Before cooking, the cook prepares and arranges the ingredients.",
+     "A restaurant cook prepares the dishes customers order.",
+     "The tall white hat is called a toque and is the symbol of cooks."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cocinero",
+     "cocinera",
+     "cocineros",
+     "cocineras",
+     "chef"
+    ],
+    "indizi": [
+     "Suele trabajar por la noche y en días festivos.",
+     "Forma parte de una brigada.",
+     "Organiza los ingredientes y usa los fogones.",
+     "Prepara platos para los clientes.",
+     "Lleva un gorro blanco alto y una chaqueta blanca."
+    ],
+    "spiegazioni": [
+     "Quien trabaja en la cocina está ocupado sobre todo en la cena y los festivos.",
+     "La brigada de cocina es el equipo de cocineros dirigido por el chef.",
+     "Antes de cocinar, el cocinero prepara y ordena los ingredientes.",
+     "El cocinero del restaurante prepara los platos que piden los clientes.",
+     "El gorro alto blanco se llama toca y es el símbolo de los cocineros."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cozinheiro",
+     "cozinheira",
+     "cozinheiros",
+     "cozinheiras",
+     "chef"
+    ],
+    "indizi": [
+     "Costuma trabalhar à noite e nos feriados.",
+     "Faz parte de uma brigada.",
+     "Organiza os ingredientes e usa o fogão.",
+     "Prepara pratos para os clientes.",
+     "Usa um chapéu branco alto e um dólmã branco."
+    ],
+    "spiegazioni": [
+     "Quem trabalha na cozinha fica mais ocupado no jantar e nos feriados.",
+     "A brigada de cozinha é a equipe de cozinheiros chefiada pelo chef.",
+     "Antes de cozinhar, o cozinheiro prepara e organiza os ingredientes.",
+     "O cozinheiro do restaurante prepara os pratos pedidos pelos clientes.",
+     "O chapéu alto branco se chama toque e é o símbolo dos cozinheiros."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "cuisinier",
+     "cuisinière",
+     "cuisiniers",
+     "cuisinières",
+     "chef"
+    ],
+    "indizi": [
+     "Travaille souvent le soir et les jours fériés.",
+     "Fait partie d'une brigade.",
+     "Organise les ingrédients et utilise les fourneaux.",
+     "Prépare des plats pour les clients.",
+     "Porte une haute toque blanche et une veste blanche."
+    ],
+    "spiegazioni": [
+     "En cuisine, on travaille surtout au dîner et les jours fériés.",
+     "La brigade de cuisine est l'équipe de cuisiniers dirigée par le chef.",
+     "Avant de cuisiner, le cuisinier prépare et range les ingrédients.",
+     "Le cuisinier du restaurant prépare les plats commandés par les clients.",
+     "La haute toque blanche est le symbole des cuisiniers."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Koch",
+     "Köchin",
+     "Köche",
+     "Köchinnen",
+     "Chef"
+    ],
+    "indizi": [
+     "Arbeitet oft abends und an Feiertagen.",
+     "Gehört zu einer Brigade.",
+     "Ordnet die Zutaten und steht am Herd.",
+     "Bereitet Gerichte für Gäste zu.",
+     "Trägt eine hohe weiße Mütze und eine weiße Jacke."
+    ],
+    "spiegazioni": [
+     "Wer in der Küche arbeitet, hat abends und an Feiertagen am meisten zu tun.",
+     "Die Küchenbrigade ist das Team der Köche unter dem Küchenchef.",
+     "Vor dem Kochen bereitet der Koch die Zutaten vor und ordnet sie.",
+     "Der Koch im Restaurant bereitet die bestellten Gerichte zu.",
+     "Die hohe weiße Mütze heißt Toque und ist das Symbol der Köche."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-79b8e3df60d0e5172a1f",
+  "parola": "termometro",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il secondo indizio (medicina e meteorologia) restringeva troppo presto e il quinto era la definizione: nuovo secondo (casa e farmacia), febbre al quarto.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "termometro",
+     "termometri"
+    ],
+    "indizi": [
+     "Può essere digitale.",
+     "Si trova spesso in casa e in farmacia.",
+     "Mostra un valore spesso espresso in gradi.",
+     "Lo usi quando hai la febbre.",
+     "Si usa in medicina e meteorologia per misurare la temperatura."
+    ],
+    "spiegazioni": [
+     "Oggi molti termometri sono digitali, ma esistono ancora quelli a liquido.",
+     "Un termometro si trova in quasi ogni casa e farmacia.",
+     "La temperatura si misura in gradi Celsius o Fahrenheit.",
+     "Quando hai la febbre misuri la temperatura con il termometro.",
+     "Medici e meteorologi usano il termometro per misurare la temperatura."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "thermometer",
+     "thermometers"
+    ],
+    "indizi": [
+     "It can be digital.",
+     "It is often found at home and in pharmacies.",
+     "It shows a value often given in degrees.",
+     "You use it when you have a fever.",
+     "Used in medicine and weather forecasting to measure temperature."
+    ],
+    "spiegazioni": [
+     "Many thermometers are digital today, but liquid ones still exist.",
+     "There is a thermometer in almost every home and pharmacy.",
+     "Temperature is measured in degrees Celsius or Fahrenheit.",
+     "When you have a fever you check it with a thermometer.",
+     "Doctors and weather forecasters use thermometers to measure temperature."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "termómetro",
+     "termómetros"
+    ],
+    "indizi": [
+     "Puede ser digital.",
+     "Suele estar en casa y en la farmacia.",
+     "Muestra un valor a menudo expresado en grados.",
+     "Lo usas cuando tienes fiebre.",
+     "Se usa en medicina y meteorología para medir la temperatura."
+    ],
+    "spiegazioni": [
+     "Hoy muchos termómetros son digitales, pero aún existen los de líquido.",
+     "Hay un termómetro en casi todas las casas y farmacias.",
+     "La temperatura se mide en grados Celsius o Fahrenheit.",
+     "Cuando tienes fiebre te tomas la temperatura con el termómetro.",
+     "Médicos y meteorólogos usan el termómetro para medir la temperatura."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "termômetro",
+     "termômetros"
+    ],
+    "indizi": [
+     "Pode ser digital.",
+     "Costuma estar em casa e na farmácia.",
+     "Mostra um valor muitas vezes expresso em graus.",
+     "Você o usa quando tem febre.",
+     "Usa-se na medicina e na meteorologia para medir a temperatura."
+    ],
+    "spiegazioni": [
+     "Hoje muitos termômetros são digitais, mas ainda existem os de líquido.",
+     "Há um termômetro em quase toda casa e farmácia.",
+     "A temperatura se mede em graus Celsius ou Fahrenheit.",
+     "Quando você tem febre, mede a temperatura com o termômetro.",
+     "Médicos e meteorologistas usam o termômetro para medir a temperatura."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "thermomètre",
+     "thermomètres"
+    ],
+    "indizi": [
+     "Cela peut être numérique.",
+     "Cela se trouve souvent à la maison et en pharmacie.",
+     "Cela affiche une valeur souvent exprimée en degrés.",
+     "On s'en sert quand on a de la fièvre.",
+     "Sert en médecine et en météo à mesurer la température."
+    ],
+    "spiegazioni": [
+     "Beaucoup de thermomètres sont numériques aujourd'hui, mais ceux à liquide existent encore.",
+     "Il y a un thermomètre dans presque chaque maison et pharmacie.",
+     "La température se mesure en degrés Celsius ou Fahrenheit.",
+     "Quand on a de la fièvre, on prend sa température avec un thermomètre.",
+     "Médecins et météorologues utilisent le thermomètre pour mesurer la température."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Thermometer",
+     "Fieberthermometer"
+    ],
+    "indizi": [
+     "Es kann digital sein.",
+     "Man findet es oft zu Hause und in der Apotheke.",
+     "Es zeigt einen Wert, oft in Grad.",
+     "Man benutzt es bei Fieber.",
+     "In Medizin und Wetterkunde misst man damit die Temperatur."
+    ],
+    "spiegazioni": [
+     "Viele Thermometer sind heute digital, aber es gibt noch welche mit Flüssigkeit.",
+     "Fast jeder Haushalt und jede Apotheke hat ein Thermometer.",
+     "Temperatur misst man in Grad Celsius oder Fahrenheit.",
+     "Bei Fieber misst man die Temperatur mit dem Thermometer.",
+     "Ärzte und Meteorologen messen mit dem Thermometer die Temperatur."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-7a31c08900639abe67a6",
+  "parola": "ghepardo",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Due strisce» conteneva un numero e al terzo indizio rivelava subito l'animale: strisce spostate al quarto, mantello maculato al terzo.",
+  "portata": "internazionale",
+  "motivoPortata": "Animale noto in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "ghepardo",
+     "ghepardi"
+    ],
+    "indizi": [
+     "Caccio soprattutto di giorno.",
+     "Ho una coda lunga che aiuta nelle curve.",
+     "Il mio mantello è maculato.",
+     "Strisce scure mi scendono dagli occhi come lacrime.",
+     "Sono il felino più veloce nella corsa terrestre."
+    ],
+    "spiegazioni": [
+     "A differenza di leoni e leopardi, il ghepardo caccia soprattutto di giorno.",
+     "Durante la corsa la coda fa da timone nei cambi di direzione.",
+     "Il mantello è coperto di macchie nere piene, non a rosetta.",
+     "Le strisce nere dagli occhi alla bocca sono il suo segno distintivo.",
+     "Il ghepardo supera i cento chilometri orari nello scatto."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "cheetah",
+     "cheetahs"
+    ],
+    "indizi": [
+     "I hunt mostly by day.",
+     "My long tail helps me turn.",
+     "My coat is spotted.",
+     "Dark stripes run down from my eyes like tears.",
+     "I am the fastest land animal."
+    ],
+    "spiegazioni": [
+     "Unlike lions and leopards, the cheetah hunts mostly by day.",
+     "When running, the tail works like a rudder for sharp turns.",
+     "Its coat is covered in solid black spots, not rosettes.",
+     "The black lines from the eyes to the mouth are its trademark.",
+     "In a sprint the cheetah tops one hundred kilometres an hour."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "guepardo",
+     "guepardos"
+    ],
+    "indizi": [
+     "Cazo sobre todo de día.",
+     "Mi larga cola me ayuda en las curvas.",
+     "Mi pelaje tiene manchas.",
+     "Líneas oscuras bajan de mis ojos como lágrimas.",
+     "Soy el animal terrestre más rápido."
+    ],
+    "spiegazioni": [
+     "A diferencia de leones y leopardos, el guepardo caza sobre todo de día.",
+     "Al correr, la cola funciona como timón en los giros.",
+     "Su pelaje está cubierto de manchas negras llenas, no en roseta.",
+     "Las líneas negras de los ojos a la boca son su seña distintiva.",
+     "En carrera el guepardo supera los cien kilómetros por hora."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "guepardo",
+     "guepardos",
+     "chita",
+     "chitas"
+    ],
+    "indizi": [
+     "Caço sobretudo de dia.",
+     "Minha cauda longa ajuda nas curvas.",
+     "Minha pelagem é pintada.",
+     "Listras escuras descem dos meus olhos como lágrimas.",
+     "Sou o animal terrestre mais rápido."
+    ],
+    "spiegazioni": [
+     "Ao contrário de leões e leopardos, o guepardo caça sobretudo de dia.",
+     "Na corrida, a cauda funciona como leme nas curvas.",
+     "Sua pelagem tem manchas pretas cheias, não em roseta.",
+     "As listras pretas dos olhos à boca são sua marca registrada.",
+     "Na arrancada o guepardo passa dos cem quilômetros por hora."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "guépard",
+     "guépards"
+    ],
+    "indizi": [
+     "Je chasse surtout le jour.",
+     "Ma longue queue m'aide dans les virages.",
+     "Mon pelage est tacheté.",
+     "Des traits sombres descendent de mes yeux comme des larmes.",
+     "Je suis l'animal terrestre le plus rapide."
+    ],
+    "spiegazioni": [
+     "Contrairement aux lions et aux léopards, le guépard chasse surtout le jour.",
+     "En pleine course, la queue sert de gouvernail dans les virages.",
+     "Son pelage est couvert de taches noires pleines, pas de rosettes.",
+     "Les traits noirs des yeux à la bouche sont sa marque distinctive.",
+     "En sprint, le guépard dépasse les cent kilomètres à l'heure."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Gepard",
+     "Geparden"
+    ],
+    "indizi": [
+     "Ich jage vor allem tagsüber.",
+     "Mein langer Schwanz hilft mir in Kurven.",
+     "Mein Fell ist gefleckt.",
+     "Dunkle Streifen laufen mir wie Tränen von den Augen.",
+     "Ich bin das schnellste Landtier."
+    ],
+    "spiegazioni": [
+     "Anders als Löwen und Leoparden jagt der Gepard vor allem tagsüber.",
+     "Beim Rennen dient der Schwanz in Kurven als Ruder.",
+     "Sein Fell hat volle schwarze Flecken, keine Rosetten.",
+     "Die schwarzen Streifen von den Augen zum Maul sind sein Kennzeichen.",
+     "Im Sprint schafft der Gepard über hundert Kilometer pro Stunde."
+    ]
+   }
+  }
+ }
+]

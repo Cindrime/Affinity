@@ -1,0 +1,656 @@
+[
+ {
+  "id": "gen-6792bc54e98fafee8860",
+  "parola": "caffè",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Caffeina» conteneva la radice della parola e «servito» era maschile: sostituiti; quinto indizio senza «pianta omonima».",
+  "portata": "internazionale",
+  "motivoPortata": "Bevanda comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "caffè",
+     "caffe"
+    ],
+    "indizi": [
+     "Si beve spesso bollente.",
+     "Ha un aroma intenso.",
+     "Può tenerti sveglio.",
+     "L’espresso è una sua preparazione tipica.",
+     "Si ricava da chicchi tostati e macinati."
+    ],
+    "spiegazioni": [
+     "Il caffè si beve quasi sempre caldo, ma esiste anche freddo.",
+     "L'aroma del caffè nasce dalla tostatura dei chicchi.",
+     "La caffeina del caffè riduce il sonno e la stanchezza.",
+     "L'espresso è il modo più tipico di preparare il caffè in Italia.",
+     "Il caffè si fa con i semi tostati e macinati della pianta del caffè."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "coffee"
+    ],
+    "indizi": [
+     "It is often drunk piping hot.",
+     "It has a strong aroma.",
+     "It can keep you awake.",
+     "Espresso is one of its typical preparations.",
+     "It is made from roasted, ground beans."
+    ],
+    "spiegazioni": [
+     "Coffee is almost always drunk hot, though iced coffee exists too.",
+     "Coffee's aroma comes from roasting the beans.",
+     "The caffeine in coffee fights sleep and tiredness.",
+     "Espresso is the most typical way to make coffee in Italy.",
+     "Coffee is made from the roasted and ground seeds of the coffee plant."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "café"
+    ],
+    "indizi": [
+     "A menudo se bebe muy caliente.",
+     "Tiene un aroma intenso.",
+     "Puede mantenerte despierto.",
+     "El expreso es una de sus preparaciones típicas.",
+     "Se obtiene de granos tostados y molidos."
+    ],
+    "spiegazioni": [
+     "El café se bebe casi siempre caliente, aunque también existe frío.",
+     "El aroma del café nace del tostado de los granos.",
+     "La cafeína del café quita el sueño y el cansancio.",
+     "El expreso es la forma más típica de preparar café en Italia.",
+     "El café se hace con las semillas tostadas y molidas del cafeto."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "café"
+    ],
+    "indizi": [
+     "Muitas vezes se bebe bem quente.",
+     "Tem aroma intenso.",
+     "Pode te manter acordado.",
+     "O expresso é um de seus preparos típicos.",
+     "Se obtém de grãos torrados e moídos."
+    ],
+    "spiegazioni": [
+     "O café se bebe quase sempre quente, mas também existe gelado.",
+     "O aroma do café nasce da torra dos grãos.",
+     "A cafeína do café tira o sono e o cansaço.",
+     "O expresso é o jeito mais típico de preparar café na Itália.",
+     "O café é feito com as sementes torradas e moídas do cafeeiro."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "café"
+    ],
+    "indizi": [
+     "Cela se boit souvent brûlant.",
+     "Cela a un arôme intense.",
+     "Cela peut t'empêcher de dormir.",
+     "L'expresso en est une préparation typique.",
+     "Cela s'obtient à partir de grains torréfiés et moulus."
+    ],
+    "spiegazioni": [
+     "Le café se boit presque toujours chaud, mais il existe aussi glacé.",
+     "L'arôme du café naît de la torréfaction des grains.",
+     "La caféine du café chasse le sommeil et la fatigue.",
+     "L'expresso est la façon la plus typique de préparer le café en Italie.",
+     "Le café se fait avec les graines torréfiées et moulues du caféier."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kaffee"
+    ],
+    "indizi": [
+     "Man trinkt es oft sehr heiß.",
+     "Es hat ein kräftiges Aroma.",
+     "Es kann dich wach halten.",
+     "Espresso ist eine typische Zubereitung davon.",
+     "Man gewinnt es aus gerösteten, gemahlenen Bohnen."
+    ],
+    "spiegazioni": [
+     "Kaffee trinkt man fast immer heiß, es gibt ihn aber auch kalt.",
+     "Das Aroma des Kaffees entsteht beim Rösten der Bohnen.",
+     "Das Koffein im Kaffee vertreibt Müdigkeit.",
+     "Espresso ist die typischste Art, in Italien Kaffee zuzubereiten.",
+     "Kaffee macht man aus gerösteten, gemahlenen Samen der Kaffeepflanze."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-68a19e2022f378f46a80",
+  "parola": "scimpanzé",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il secondo indizio (bastoncini per il cibo) restringeva troppo presto e «onnivoro» era maschile: indizi riordinati e riscritti in prima persona.",
+  "portata": "internazionale",
+  "motivoPortata": "Animale noto in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "scimpanzé",
+     "scimpanzè",
+     "scimpanze"
+    ],
+    "indizi": [
+     "Vivo in gruppi con capi e alleanze.",
+     "Mangio frutta, foglie, insetti e a volte carne.",
+     "Uso bastoncini per pescare termiti.",
+     "Vivo nelle foreste dell'Africa e appartengo al genere Pan.",
+     "Sono la scimmia antropomorfa più vicina all'uomo, insieme al bonobo."
+    ],
+    "spiegazioni": [
+     "Gli scimpanzé vivono in comunità con un maschio dominante e alleanze tra individui.",
+     "Sono onnivori: soprattutto frutta, ma anche insetti e piccoli animali.",
+     "Infilano rametti nei termitai e li tirano fuori pieni di termiti.",
+     "Il genere Pan comprende scimpanzé e bonobo, che vivono in Africa.",
+     "Scimpanzé e bonobo condividono con noi circa il 98% del DNA."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "chimpanzee",
+     "chimpanzees",
+     "chimp",
+     "chimps"
+    ],
+    "indizi": [
+     "I live in groups with leaders and alliances.",
+     "I eat fruit, leaves, insects and sometimes meat.",
+     "I use sticks to fish for termites.",
+     "I live in African forests and belong to the genus Pan.",
+     "Along with the bonobo, I am the great ape closest to humans."
+    ],
+    "spiegazioni": [
+     "Chimpanzees live in communities with a dominant male and alliances.",
+     "They are omnivores: mostly fruit, but also insects and small animals.",
+     "They poke twigs into termite mounds and pull them out covered in termites.",
+     "The genus Pan includes chimpanzees and bonobos, both living in Africa.",
+     "Chimpanzees and bonobos share about 98% of our DNA."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "chimpancé",
+     "chimpancés"
+    ],
+    "indizi": [
+     "Vivo en grupos con jefes y alianzas.",
+     "Como fruta, hojas, insectos y a veces carne.",
+     "Uso palitos para pescar termitas.",
+     "Vivo en los bosques de África y pertenezco al género Pan.",
+     "Junto al bonobo, soy el gran simio más cercano al ser humano."
+    ],
+    "spiegazioni": [
+     "Los chimpancés viven en comunidades con un macho dominante y alianzas.",
+     "Son omnívoros: sobre todo fruta, pero también insectos y animales pequeños.",
+     "Meten ramitas en los termiteros y las sacan llenas de termitas.",
+     "El género Pan incluye chimpancés y bonobos, que viven en África.",
+     "Chimpancés y bonobos comparten con nosotros cerca del 98% del ADN."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "chimpanzé",
+     "chimpanzés"
+    ],
+    "indizi": [
+     "Vivo em grupos com líderes e alianças.",
+     "Como frutas, folhas, insetos e às vezes carne.",
+     "Uso gravetos para pescar cupins.",
+     "Vivo nas florestas da África e pertenço ao gênero Pan.",
+     "Junto com o bonobo, sou o grande macaco mais próximo do ser humano."
+    ],
+    "spiegazioni": [
+     "Os chimpanzés vivem em comunidades com um macho dominante e alianças.",
+     "São onívoros: sobretudo frutas, mas também insetos e pequenos animais.",
+     "Enfiam gravetos nos cupinzeiros e os tiram cheios de cupins.",
+     "O gênero Pan inclui chimpanzés e bonobos, que vivem na África.",
+     "Chimpanzés e bonobos compartilham conosco cerca de 98% do DNA."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "chimpanzé",
+     "chimpanzés"
+    ],
+    "indizi": [
+     "Je vis en groupes avec des chefs et des alliances.",
+     "Je mange fruits, feuilles, insectes et parfois de la viande.",
+     "J'utilise des brindilles pour pêcher les termites.",
+     "Je vis dans les forêts d'Afrique et j'appartiens au genre Pan.",
+     "Avec le bonobo, je suis le grand singe le plus proche de l'humain."
+    ],
+    "spiegazioni": [
+     "Les chimpanzés vivent en communautés avec un mâle dominant et des alliances.",
+     "Ils sont omnivores : surtout des fruits, mais aussi insectes et petits animaux.",
+     "Ils glissent des brindilles dans les termitières et les ressortent couvertes de termites.",
+     "Le genre Pan regroupe chimpanzés et bonobos, qui vivent en Afrique.",
+     "Chimpanzés et bonobos partagent avec nous environ 98 % de l'ADN."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schimpanse",
+     "Schimpansen"
+    ],
+    "indizi": [
+     "Ich lebe in Gruppen mit Anführern und Bündnissen.",
+     "Ich fresse Früchte, Blätter, Insekten und manchmal Fleisch.",
+     "Mit Stöckchen angle ich nach Termiten.",
+     "Ich lebe in Afrikas Wäldern und gehöre zur Gattung Pan.",
+     "Neben dem Bonobo bin ich der engste tierische Verwandte des Menschen."
+    ],
+    "spiegazioni": [
+     "Schimpansen leben in Gruppen mit einem ranghohen Männchen und Bündnissen.",
+     "Sie sind Allesfresser: vor allem Früchte, aber auch Insekten und kleine Tiere.",
+     "Sie stecken Zweige in Termitenhügel und ziehen sie voller Termiten heraus.",
+     "Zur Gattung Pan gehören Schimpansen und Bonobos, beide in Afrika.",
+     "Schimpansen und Bonobos teilen etwa 98 % unserer DNA."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-6bbd10b20356c72cd153",
+  "parola": "larice",
+  "esito": "corretto",
+  "difficolta": "hard",
+  "motivo": "Il quinto indizio ripeteva il quarto (perde gli aghi in autunno): ora parla del colore dorato sulle Alpi e del legno.",
+  "portata": "it",
+  "motivoPortata": "Albero alpino: noto in italiano, francese e tedesco, ma poco conosciuto in Brasile e in America Latina, quindi non adatto alle partite internazionali.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "larice",
+     "larici"
+    ],
+    "indizi": [
+     "È presente in ambienti montani.",
+     "Produce coni.",
+     "Ha foglie sottili raccolte a ciuffetti.",
+     "In autunno perde le sue foglie aghiformi.",
+     "Sulle Alpi in autunno diventa giallo oro; il suo legno si usa per le baite."
+    ],
+    "spiegazioni": [
+     "Il larice cresce in montagna, spesso fino al limite dei boschi.",
+     "Come tutte le conifere produce piccole pigne, cioè coni.",
+     "Gli aghi del larice sono morbidi e crescono a mazzetti.",
+     "È una delle poche conifere che in autunno perde gli aghi.",
+     "I lariceti alpini in autunno diventano dorati; il legno resiste bene all'acqua."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "larch",
+     "larches"
+    ],
+    "indizi": [
+     "It grows in mountain areas.",
+     "It produces cones.",
+     "Its thin leaves grow in small tufts.",
+     "In autumn it sheds its needle-like leaves.",
+     "In the Alps it turns golden in autumn; its wood is used for chalets."
+    ],
+    "spiegazioni": [
+     "The larch grows in the mountains, often up to the tree line.",
+     "Like all conifers it produces small cones.",
+     "Larch needles are soft and grow in bunches.",
+     "It is one of the few conifers that drops its needles in autumn.",
+     "Alpine larch woods turn golden in autumn; the wood stands up well to water."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "alerce",
+     "alerces"
+    ],
+    "indizi": [
+     "Está presente en zonas de montaña.",
+     "Produce piñas.",
+     "Tiene hojas finas agrupadas en mechones.",
+     "En otoño pierde sus hojas en forma de aguja.",
+     "En los Alpes se vuelve dorado en otoño; su madera se usa para cabañas."
+    ],
+    "spiegazioni": [
+     "El alerce crece en la montaña, a menudo hasta el límite del bosque.",
+     "Como todas las coníferas produce pequeñas piñas.",
+     "Las agujas del alerce son blandas y crecen en manojos.",
+     "Es una de las pocas coníferas que pierde las agujas en otoño.",
+     "Los alerces alpinos se vuelven dorados en otoño; su madera resiste bien al agua."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "lariço",
+     "lariços",
+     "larício"
+    ],
+    "indizi": [
+     "Está presente em regiões de montanha.",
+     "Produz pinhas.",
+     "Tem folhas finas reunidas em tufos.",
+     "No outono perde suas folhas em forma de agulha.",
+     "Nos Alpes fica dourado no outono; sua madeira é usada em chalés."
+    ],
+    "spiegazioni": [
+     "O lariço cresce nas montanhas, muitas vezes até o limite da floresta.",
+     "Como todas as coníferas, produz pequenas pinhas.",
+     "As agulhas do lariço são macias e crescem em tufos.",
+     "É uma das poucas coníferas que perde as agulhas no outono.",
+     "Os lariços dos Alpes ficam dourados no outono; a madeira resiste bem à água."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "mélèze",
+     "mélèzes"
+    ],
+    "indizi": [
+     "Cela pousse en montagne.",
+     "Cela produit des cônes.",
+     "Ses feuilles fines sont groupées en petites touffes.",
+     "En automne, cela perd ses feuilles en aiguilles.",
+     "Dans les Alpes, il devient doré en automne ; son bois sert aux chalets."
+    ],
+    "spiegazioni": [
+     "Le mélèze pousse en montagne, souvent jusqu'à la limite des forêts.",
+     "Comme tous les conifères, il produit de petits cônes.",
+     "Les aiguilles du mélèze sont souples et poussent en bouquets.",
+     "C'est l'un des rares conifères qui perdent leurs aiguilles en automne.",
+     "Les mélézins alpins deviennent dorés en automne ; le bois résiste bien à l'eau."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Lärche",
+     "Lärchen"
+    ],
+    "indizi": [
+     "Es wächst in Bergregionen.",
+     "Es bildet Zapfen.",
+     "Seine dünnen Blätter stehen in Büscheln.",
+     "Im Herbst verliert es seine Nadeln.",
+     "In den Alpen wird es im Herbst goldgelb; sein Holz nutzt man für Almhütten."
+    ],
+    "spiegazioni": [
+     "Die Lärche wächst in den Bergen, oft bis zur Baumgrenze.",
+     "Wie alle Nadelbäume bildet sie kleine Zapfen.",
+     "Lärchennadeln sind weich und wachsen in Büscheln.",
+     "Sie ist einer der wenigen Nadelbäume, die im Herbst die Nadeln abwerfen.",
+     "Lärchenwälder in den Alpen werden im Herbst golden; das Holz verträgt Nässe gut."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-6c408fc510f05547e3dc",
+  "parola": "asciugamano",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Primo e secondo indizio scambiati (la spugna restringeva troppo presto); quinto conteneva la radice («asciugare»).",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "asciugamano",
+     "asciugamani"
+    ],
+    "indizi": [
+     "Si trova spesso in bagno.",
+     "Ne esistono di tante misure e colori.",
+     "Spesso è di spugna e assorbe l'umidità.",
+     "Si usa dopo la doccia.",
+     "Telo che porti in spiaggia o appendi accanto al lavandino."
+    ],
+    "spiegazioni": [
+     "Il bagno è il posto più comune dove tenere gli asciugamani.",
+     "Ci sono asciugamani piccoli per le mani e grandi teli per il corpo.",
+     "È quasi sempre di spugna di cotone, che assorbe l'acqua dalla pelle.",
+     "Dopo la doccia ci si asciuga con l'asciugamano o l'accappatoio.",
+     "Il telo da mare è un grande asciugamano; quello piccolo sta accanto al lavandino."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "towel",
+     "towels"
+    ],
+    "indizi": [
+     "It is often found in the bathroom.",
+     "It comes in many sizes and colours.",
+     "It is often made of terry cloth and absorbs moisture.",
+     "It is used after a shower.",
+     "A cloth you take to the beach or hang by the sink."
+    ],
+    "spiegazioni": [
+     "The bathroom is where towels are most often kept.",
+     "There are small ones for the hands and large ones for the body.",
+     "It is almost always cotton terry cloth, which soaks up water from the skin.",
+     "After a shower you dry off with a towel or a bathrobe.",
+     "A beach towel is a big towel; the small one hangs by the sink."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "toalla",
+     "toallas"
+    ],
+    "indizi": [
+     "Suele estar en el baño.",
+     "Existe en muchos tamaños y colores.",
+     "A menudo es de felpa y absorbe la humedad.",
+     "Se usa después de la ducha.",
+     "Tela que llevas a la playa o cuelgas junto al lavabo."
+    ],
+    "spiegazioni": [
+     "El baño es el lugar más común para guardar las toallas.",
+     "Hay toallas pequeñas para las manos y grandes para el cuerpo.",
+     "Casi siempre es de felpa de algodón, que absorbe el agua de la piel.",
+     "Después de la ducha uno se seca con la toalla o el albornoz.",
+     "La toalla de playa es grande; la pequeña cuelga junto al lavabo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "toalha",
+     "toalhas"
+    ],
+    "indizi": [
+     "Costuma ficar no banheiro.",
+     "Existe em muitos tamanhos e cores.",
+     "Muitas vezes é de tecido felpudo e absorve a umidade.",
+     "Usa-se depois do banho.",
+     "Pano que você leva à praia ou pendura perto da pia."
+    ],
+    "spiegazioni": [
+     "O banheiro é o lugar mais comum para guardar toalhas.",
+     "Há toalhas pequenas para as mãos e grandes para o corpo.",
+     "Quase sempre é de algodão felpudo, que absorve a água da pele.",
+     "Depois do banho a gente se seca com a toalha ou o roupão.",
+     "A toalha de praia é grande; a pequena fica perto da pia."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "serviette",
+     "serviettes"
+    ],
+    "indizi": [
+     "Cela se trouve souvent dans la salle de bain.",
+     "Cela existe en plein de tailles et de couleurs.",
+     "C'est souvent en tissu éponge et cela absorbe l'humidité.",
+     "Cela sert après la douche.",
+     "Linge qu'on emporte à la plage ou qu'on suspend près du lavabo."
+    ],
+    "spiegazioni": [
+     "La salle de bain est l'endroit où l'on range le plus souvent les serviettes.",
+     "Il y a des petites serviettes pour les mains et des grandes pour le corps.",
+     "C'est presque toujours du coton éponge, qui absorbe l'eau de la peau.",
+     "Après la douche, on se sèche avec une serviette ou un peignoir.",
+     "La serviette de plage est grande ; la petite pend près du lavabo."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Handtuch",
+     "Handtücher"
+    ],
+    "indizi": [
+     "Man findet es oft im Bad.",
+     "Es gibt es in vielen Größen und Farben.",
+     "Oft ist es aus Frottee und nimmt Feuchtigkeit auf.",
+     "Man benutzt es nach dem Duschen.",
+     "Ein Tuch, das man an den Strand mitnimmt oder neben das Waschbecken hängt."
+    ],
+    "spiegazioni": [
+     "Im Bad bewahrt man Handtücher am häufigsten auf.",
+     "Es gibt kleine für die Hände und große für den Körper.",
+     "Meist ist es aus Baumwollfrottee, das Wasser von der Haut aufnimmt.",
+     "Nach dem Duschen trocknet man sich mit Handtuch oder Bademantel ab.",
+     "Das Strandtuch ist ein großes Handtuch; das kleine hängt am Waschbecken."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-6d4639ec9751901f6648",
+  "parola": "tamburo",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Percosso» e «suonato» erano maschili; il quinto ripeteva il quarto (membrana tesa): riscritti in prima persona, nuovo quinto sui messaggi tra villaggi.",
+  "portata": "internazionale",
+  "motivoPortata": "Strumento comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "tamburo",
+     "tamburi"
+    ],
+    "indizi": [
+     "Suono solo se mi colpisci.",
+     "Mi suonano anche con le bacchette.",
+     "Do il ritmo a bande e cortei.",
+     "Ho una membrana tesa su una cassa.",
+     "Un tempo servivo anche a mandare messaggi tra villaggi lontani."
+    ],
+    "spiegazioni": [
+     "Il tamburo è uno strumento a percussione: suona solo se colpito.",
+     "Si suona con le mani o con le bacchette.",
+     "Bande, cortei e marce seguono il ritmo del tamburo.",
+     "La pelle o membrana tesa sul corpo cavo è ciò che vibra.",
+     "In Africa i tamburi parlanti trasmettevano messaggi tra villaggi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "drum",
+     "drums"
+    ],
+    "indizi": [
+     "I only sound when you strike me.",
+     "People also play me with sticks.",
+     "I keep the beat for bands and parades.",
+     "I have a skin stretched over a shell.",
+     "Long ago I also carried messages between distant villages."
+    ],
+    "spiegazioni": [
+     "The drum is a percussion instrument: it only sounds when struck.",
+     "It is played with the hands or with sticks.",
+     "Bands, parades and marches follow the drum's beat.",
+     "The skin stretched over the hollow body is what vibrates.",
+     "In Africa, talking drums sent messages between villages."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "tambor",
+     "tambores"
+    ],
+    "indizi": [
+     "Solo sueno si me golpeas.",
+     "También me tocan con baquetas.",
+     "Marco el ritmo en bandas y desfiles.",
+     "Tengo una membrana tensa sobre una caja.",
+     "Antes también servía para enviar mensajes entre aldeas lejanas."
+    ],
+    "spiegazioni": [
+     "El tambor es un instrumento de percusión: solo suena si se golpea.",
+     "Se toca con las manos o con baquetas.",
+     "Bandas, desfiles y marchas siguen el ritmo del tambor.",
+     "La piel tensa sobre el cuerpo hueco es lo que vibra.",
+     "En África los tambores parlantes enviaban mensajes entre aldeas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "tambor",
+     "tambores"
+    ],
+    "indizi": [
+     "Só soo se você me bater.",
+     "Também me tocam com baquetas.",
+     "Marco o ritmo em bandas e desfiles.",
+     "Tenho uma pele esticada sobre um corpo oco.",
+     "Antigamente também servia para mandar mensagens entre aldeias distantes."
+    ],
+    "spiegazioni": [
+     "O tambor é um instrumento de percussão: só soa quando batem nele.",
+     "Toca-se com as mãos ou com baquetas.",
+     "Bandas, desfiles e marchas seguem o ritmo do tambor.",
+     "A pele esticada sobre o corpo oco é o que vibra.",
+     "Na África, os tambores falantes mandavam mensagens entre aldeias."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "tambour",
+     "tambours"
+    ],
+    "indizi": [
+     "Je ne sonne que si on me frappe.",
+     "On me joue aussi avec des baguettes.",
+     "Je donne le rythme aux fanfares et aux défilés.",
+     "J'ai une peau tendue sur un fût.",
+     "Autrefois, je servais aussi à envoyer des messages entre villages lointains."
+    ],
+    "spiegazioni": [
+     "Le tambour est un instrument à percussion : il ne sonne que si on le frappe.",
+     "On en joue avec les mains ou avec des baguettes.",
+     "Fanfares, défilés et marches suivent le rythme du tambour.",
+     "La peau tendue sur le fût creux est ce qui vibre.",
+     "En Afrique, les tambours parlants transmettaient des messages entre villages."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Trommel",
+     "Trommeln"
+    ],
+    "indizi": [
+     "Ich klinge nur, wenn man mich schlägt.",
+     "Man spielt mich auch mit Stöcken.",
+     "Ich gebe Kapellen und Umzügen den Takt.",
+     "Ich habe ein Fell, das über einen Körper gespannt ist.",
+     "Früher schickte man mit mir auch Nachrichten zwischen fernen Dörfern."
+    ],
+    "spiegazioni": [
+     "Die Trommel ist ein Schlaginstrument: Sie klingt nur, wenn man sie schlägt.",
+     "Man spielt sie mit den Händen oder mit Stöcken.",
+     "Kapellen, Umzüge und Märsche folgen dem Takt der Trommel.",
+     "Das über den hohlen Körper gespannte Fell schwingt.",
+     "In Afrika übermittelten sprechende Trommeln Nachrichten zwischen Dörfern."
+    ]
+   }
+  }
+ }
+]

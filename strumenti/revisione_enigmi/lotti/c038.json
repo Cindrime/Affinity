@@ -1,0 +1,655 @@
+[
+ {
+  "id": "gen-ec3ac86c89d63ac3588b",
+  "parola": "oro",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il simbolo Au viene dal latino aurum, la stessa radice di oro e ouro (come Fe per ferro): tolto. «Malleabile» al primo indizio era troppo tecnico e il quinto era una definizione: quinto sulle Olimpiadi.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola di base comune in tutte e sei le lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "oro"
+    ],
+    "indizi": [
+     "Può brillare.",
+     "È un metallo.",
+     "Si usa per gioielli e monete.",
+     "Il suo colore è giallo brillante.",
+     "Chi arriva primo alle Olimpiadi ne vince la medaglia."
+    ],
+    "spiegazioni": [
+     "L'oro brilla e non perde la sua lucentezza con il tempo.",
+     "L'oro è un metallo prezioso, simbolo chimico Au.",
+     "Anelli, collane e monete antiche sono spesso d'oro.",
+     "L'oro puro ha un colore giallo caldo e brillante.",
+     "La medaglia d'oro va al vincitore di una gara olimpica."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "gold"
+    ],
+    "indizi": [
+     "It can shine.",
+     "It is a metal.",
+     "It is used for jewellery and coins.",
+     "Its colour is bright yellow.",
+     "Whoever comes first at the Olympics wins a medal of it."
+    ],
+    "spiegazioni": [
+     "Gold shines and does not lose its lustre over time.",
+     "Gold is a precious metal, chemical symbol Au.",
+     "Rings, necklaces and ancient coins are often made of gold.",
+     "Pure gold has a warm, bright yellow colour.",
+     "The gold medal goes to the winner of an Olympic event."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "oro"
+    ],
+    "indizi": [
+     "Puede brillar.",
+     "Es un metal.",
+     "Se usa para joyas y monedas.",
+     "Su color es amarillo brillante.",
+     "Quien llega primero en los Juegos Olímpicos gana su medalla."
+    ],
+    "spiegazioni": [
+     "El oro brilla y no pierde su brillo con el tiempo.",
+     "El oro es un metal precioso, símbolo químico Au.",
+     "Anillos, collares y monedas antiguas suelen ser de oro.",
+     "El oro puro tiene un color amarillo cálido y brillante.",
+     "La medalla de oro es para el ganador de una prueba olímpica."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "ouro"
+    ],
+    "indizi": [
+     "Pode brilhar.",
+     "É um metal.",
+     "Usa-se em joias e moedas.",
+     "Sua cor é amarelo brilhante.",
+     "Quem chega em primeiro nas Olimpíadas ganha a medalha dele."
+    ],
+    "spiegazioni": [
+     "O ouro brilha e não perde o brilho com o tempo.",
+     "O ouro é um metal precioso, símbolo químico Au.",
+     "Anéis, colares e moedas antigas costumam ser de ouro.",
+     "O ouro puro tem uma cor amarela quente e brilhante.",
+     "A medalha de ouro vai para o vencedor de uma prova olímpica."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "or"
+    ],
+    "indizi": [
+     "Cela peut briller.",
+     "C'est un métal.",
+     "On l'utilise pour les bijoux et les pièces de monnaie.",
+     "Sa couleur est jaune brillant.",
+     "Le premier aux Jeux olympiques en gagne la médaille."
+    ],
+    "spiegazioni": [
+     "L'or brille et ne perd pas son éclat avec le temps.",
+     "L'or est un métal précieux, symbole chimique Au.",
+     "Bagues, colliers et pièces anciennes sont souvent en or.",
+     "L'or pur a une couleur jaune chaude et brillante.",
+     "La médaille d'or revient au vainqueur d'une épreuve olympique."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Gold"
+    ],
+    "indizi": [
+     "Es kann glänzen.",
+     "Es ist ein Metall.",
+     "Man verwendet es für Schmuck und Münzen.",
+     "Seine Farbe ist glänzend gelb.",
+     "Wer bei Olympia Erster wird, bekommt eine Medaille daraus."
+    ],
+    "spiegazioni": [
+     "Gold glänzt und verliert seinen Glanz mit der Zeit nicht.",
+     "Gold ist ein Edelmetall, chemisches Symbol Au.",
+     "Ringe, Ketten und alte Münzen sind oft aus Gold.",
+     "Reines Gold hat eine warme, glänzend gelbe Farbe.",
+     "Die Goldmedaille bekommt der Sieger eines olympischen Wettkampfs."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-ec58ad8cb6fa122e2bdb",
+  "parola": "pomodoro",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Può essere mangiato crudo» tradiva il genere maschile e il quinto era una definizione con «pianta omonima»: indizi riscritti, quinto sull'arrivo dalle Americhe.",
+  "portata": "internazionale",
+  "motivoPortata": "Ortaggio comune in tutte le cucine dei paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "pomodoro",
+     "pomodori"
+    ],
+    "indizi": [
+     "Si coltiva nell'orto.",
+     "Si mangia a crudo, in insalata.",
+     "Il suo colore a maturazione è di solito il rosso.",
+     "È la base della salsa per la pizza e la pasta.",
+     "Arrivò in Europa dalle Americhe e oggi è simbolo della cucina italiana."
+    ],
+    "spiegazioni": [
+     "Il pomodoro si coltiva negli orti e cresce su piante con sostegni.",
+     "Il pomodoro crudo si mangia in insalata con olio e basilico.",
+     "Il pomodoro maturo è rosso, ma esistono anche varietà gialle e verdi.",
+     "Con il pomodoro si fa la salsa per la pizza margherita e per gli spaghetti.",
+     "Il pomodoro arrivò dall'America nel Cinquecento e oggi è la base della cucina italiana."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "tomato",
+     "tomatoes"
+    ],
+    "indizi": [
+     "It is grown in the vegetable garden.",
+     "It is eaten raw, in salads.",
+     "Its colour when ripe is usually red.",
+     "It is the base of the sauce for pizza and pasta.",
+     "It came to Europe from the Americas and is now a symbol of Italian cooking."
+    ],
+    "spiegazioni": [
+     "Tomatoes are grown in gardens on staked plants.",
+     "Raw tomatoes are eaten in salads with oil and basil.",
+     "Ripe tomatoes are red, but there are yellow and green varieties too.",
+     "Tomato sauce is used for margherita pizza and spaghetti.",
+     "Tomatoes came from America in the 1500s and are now central to Italian cooking."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "tomate",
+     "tomates",
+     "jitomate"
+    ],
+    "indizi": [
+     "Se cultiva en el huerto.",
+     "Se come en crudo, en ensalada.",
+     "Su color al madurar suele ser el rojo.",
+     "Es la base de la salsa para la pizza y la pasta.",
+     "Llegó a Europa desde América y hoy es símbolo de la cocina italiana."
+    ],
+    "spiegazioni": [
+     "El tomate se cultiva en huertos en plantas con tutores.",
+     "El tomate crudo se come en ensalada con aceite y albahaca.",
+     "El tomate maduro es rojo, pero también hay variedades amarillas y verdes.",
+     "La salsa de tomate se usa para la pizza margarita y los espaguetis.",
+     "El tomate llegó de América en el siglo XVI y hoy es la base de la cocina italiana."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "tomate",
+     "tomates"
+    ],
+    "indizi": [
+     "Cultiva-se na horta.",
+     "Come-se ao natural, na salada.",
+     "Sua cor quando amadurece costuma ser o vermelho.",
+     "É a base do molho para pizza e macarrão.",
+     "Chegou à Europa vindo das Américas e hoje é símbolo da cozinha italiana."
+    ],
+    "spiegazioni": [
+     "O tomate é cultivado em hortas em plantas com tutores.",
+     "O tomate cru vai na salada com azeite e manjericão.",
+     "O tomate maduro é vermelho, mas há variedades amarelas e verdes.",
+     "O molho de tomate é usado na pizza margherita e no espaguete.",
+     "O tomate veio da América no século XVI e hoje é a base da cozinha italiana."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "tomate",
+     "tomates"
+    ],
+    "indizi": [
+     "Cela pousse au potager.",
+     "Cela se mange cru, en salade.",
+     "Sa couleur à maturité est en général le rouge.",
+     "C'est la base de la sauce pour la pizza et les pâtes.",
+     "Cela est arrivé en Europe depuis les Amériques et c'est le symbole de la cuisine italienne."
+    ],
+    "spiegazioni": [
+     "La tomate pousse au potager sur des plants tuteurés.",
+     "La tomate crue se mange en salade avec de l'huile et du basilic.",
+     "La tomate mûre est rouge, mais il en existe des jaunes et des vertes.",
+     "La sauce tomate sert pour la pizza margherita et les spaghettis.",
+     "La tomate est venue d'Amérique au XVIe siècle et fait la base de la cuisine italienne."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Tomate",
+     "Tomaten",
+     "Paradeiser"
+    ],
+    "indizi": [
+     "Man baut es im Gemüsegarten an.",
+     "Man isst es roh im Salat.",
+     "Seine Farbe ist reif meist Rot.",
+     "Es ist die Basis der Soße für Pizza und Nudeln.",
+     "Es kam aus Amerika nach Europa und ist heute Symbol der italienischen Küche."
+    ],
+    "spiegazioni": [
+     "Tomaten wachsen im Garten an gestützten Pflanzen.",
+     "Rohe Tomaten isst man im Salat mit Öl und Basilikum.",
+     "Reife Tomaten sind rot, es gibt aber auch gelbe und grüne Sorten.",
+     "Tomatensoße gehört auf die Pizza Margherita und zu Spaghetti.",
+     "Die Tomate kam im 16. Jahrhundert aus Amerika und prägt die italienische Küche."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-ecb0e12561f7a88415f5",
+  "parola": "inerzia",
+  "esito": "corretto",
+  "difficolta": "hard",
+  "motivo": "Gli indizi erano in prima persona, il primo era già troppo stretto (non è una forza) e il quinto era una definizione: indizi riscritti dal generale al particolare, quinto sull'autobus che frena.",
+  "portata": "internazionale",
+  "motivoPortata": "Concetto di fisica studiato a scuola in tutti i paesi delle sei lingue, usato anche nel parlare comune.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "inerzia",
+     "inerzie"
+    ],
+    "indizi": [
+     "Non si vede e non si tocca.",
+     "Si studia in fisica.",
+     "Dipende dalla massa di un corpo.",
+     "A causa sua un corpo fermo resta fermo e uno in moto continua dritto.",
+     "Quando l'autobus frena di colpo ti spinge in avanti."
+    ],
+    "spiegazioni": [
+     "L'inerzia è una proprietà dei corpi, non un oggetto che si può toccare.",
+     "L'inerzia è uno dei primi concetti della meccanica studiata a scuola.",
+     "Più un corpo è pesante, più ha inerzia ed è difficile da spostare.",
+     "Per il principio d'inerzia un corpo non cambia moto se nessuna forza agisce.",
+     "Quando l'autobus frena, per inerzia il nostro corpo continua ad andare avanti."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "inertia"
+    ],
+    "indizi": [
+     "You cannot see it or touch it.",
+     "It is studied in physics.",
+     "It depends on the mass of a body.",
+     "Because of it a still body stays still and a moving one keeps going straight.",
+     "When the bus brakes suddenly it pushes you forward."
+    ],
+    "spiegazioni": [
+     "Inertia is a property of bodies, not an object you can touch.",
+     "Inertia is one of the first concepts of mechanics studied at school.",
+     "The heavier a body, the more inertia it has and the harder it is to move.",
+     "By the law of inertia a body does not change its motion if no force acts.",
+     "When the bus brakes, inertia keeps our body moving forward."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "inercia",
+     "inercias"
+    ],
+    "indizi": [
+     "No se ve ni se toca.",
+     "Se estudia en física.",
+     "Depende de la masa de un cuerpo.",
+     "Por su causa un cuerpo quieto sigue quieto y uno en movimiento sigue recto.",
+     "Cuando el autobús frena de golpe te empuja hacia delante."
+    ],
+    "spiegazioni": [
+     "La inercia es una propiedad de los cuerpos, no un objeto que se pueda tocar.",
+     "La inercia es uno de los primeros conceptos de mecánica que se estudian.",
+     "Cuanto más pesado es un cuerpo, más inercia tiene y más cuesta moverlo.",
+     "Por el principio de inercia un cuerpo no cambia su movimiento si ninguna fuerza actúa.",
+     "Cuando el autobús frena, por inercia nuestro cuerpo sigue hacia delante."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "inércia",
+     "inércias"
+    ],
+    "indizi": [
+     "Não se vê nem se toca.",
+     "Estuda-se na física.",
+     "Depende da massa de um corpo.",
+     "Por causa disso um corpo parado continua parado e um em movimento segue reto.",
+     "Quando o ônibus freia de repente, empurra você para a frente."
+    ],
+    "spiegazioni": [
+     "A inércia é uma propriedade dos corpos, não um objeto que se possa tocar.",
+     "A inércia é um dos primeiros conceitos de mecânica estudados na escola.",
+     "Quanto mais pesado um corpo, mais inércia tem e mais difícil é movê-lo.",
+     "Pelo princípio da inércia um corpo não muda seu movimento se nenhuma força age.",
+     "Quando o ônibus freia, por inércia nosso corpo continua indo para a frente."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "inertie",
+     "inerties"
+    ],
+    "indizi": [
+     "On ne peut ni voir ni toucher cela.",
+     "Cela s'étudie en physique.",
+     "Cela dépend de la masse d'un corps.",
+     "À cause de cela, un corps immobile reste immobile et un corps en mouvement continue tout droit.",
+     "Quand le bus freine brusquement, cela te pousse vers l'avant."
+    ],
+    "spiegazioni": [
+     "L'inertie est une propriété des corps, pas un objet qu'on peut toucher.",
+     "L'inertie est l'un des premiers concepts de mécanique étudiés à l'école.",
+     "Plus un corps est lourd, plus il a d'inertie et plus il est dur à déplacer.",
+     "Selon le principe d'inertie, un corps ne change pas de mouvement sans force.",
+     "Quand le bus freine, par inertie notre corps continue vers l'avant."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Trägheit",
+     "Massenträgheit"
+    ],
+    "indizi": [
+     "Man kann es weder sehen noch anfassen.",
+     "Man lernt es in Physik.",
+     "Es hängt von der Masse eines Körpers ab.",
+     "Deshalb bleibt ein ruhender Körper in Ruhe und ein bewegter fährt geradeaus weiter.",
+     "Wenn der Bus plötzlich bremst, schiebt es dich nach vorne."
+    ],
+    "spiegazioni": [
+     "Trägheit ist eine Eigenschaft von Körpern, kein Gegenstand zum Anfassen.",
+     "Trägheit ist einer der ersten Begriffe der Mechanik in der Schule.",
+     "Je schwerer ein Körper, desto größer seine Trägheit und desto schwerer zu bewegen.",
+     "Nach dem Trägheitsgesetz ändert ein Körper ohne Kraft seine Bewegung nicht.",
+     "Bremst der Bus, bewegt sich unser Körper wegen der Trägheit weiter nach vorne."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-ee18f8ddca25b5798902",
+  "parola": "bottiglia",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«È spesso riciclabile» al secondo indizio andava bene, ma il primo restringeva già troppo e il quinto era una definizione: indizi riordinati, quinto sul messaggio affidato al mare.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto di uso quotidiano in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "bottiglia",
+     "bottiglie"
+    ],
+    "indizi": [
+     "Si trova in ogni cucina.",
+     "Può essere di vetro o di plastica.",
+     "Si chiude con un tappo.",
+     "Ha un collo stretto per versare i liquidi.",
+     "Ci si mette dentro un messaggio da affidare al mare."
+    ],
+    "spiegazioni": [
+     "In ogni cucina c'è almeno una bottiglia d'acqua, d'olio o di vino.",
+     "Le bottiglie di vetro e di plastica vanno nella raccolta differenziata.",
+     "Il tappo della bottiglia può essere a vite, di sughero o a corona.",
+     "Il collo stretto della bottiglia permette di versare senza rovesciare.",
+     "Il messaggio in bottiglia viaggia sulle onde finché qualcuno lo trova."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "bottle",
+     "bottles"
+    ],
+    "indizi": [
+     "It is found in every kitchen.",
+     "It can be made of glass or plastic.",
+     "It is closed with a cap or cork.",
+     "It has a narrow neck for pouring liquids.",
+     "You put a message inside it and trust it to the sea."
+    ],
+    "spiegazioni": [
+     "Every kitchen has at least one bottle of water, oil or wine.",
+     "Glass and plastic bottles go into recycling.",
+     "A bottle can have a screw cap, a cork or a crown cap.",
+     "The narrow neck of a bottle lets you pour without spilling.",
+     "A message in a bottle travels on the waves until someone finds it."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "botella",
+     "botellas"
+    ],
+    "indizi": [
+     "Está en todas las cocinas.",
+     "Puede ser de vidrio o de plástico.",
+     "Se cierra con un tapón.",
+     "Tiene un cuello estrecho para verter líquidos.",
+     "Se mete dentro un mensaje para confiarlo al mar."
+    ],
+    "spiegazioni": [
+     "En toda cocina hay al menos una botella de agua, aceite o vino.",
+     "Las botellas de vidrio y de plástico se reciclan.",
+     "El tapón de la botella puede ser de rosca, de corcho o corona.",
+     "El cuello estrecho de la botella permite servir sin derramar.",
+     "El mensaje en una botella viaja sobre las olas hasta que alguien lo encuentra."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "garrafa",
+     "garrafas"
+    ],
+    "indizi": [
+     "Está em toda cozinha.",
+     "Pode ser de vidro ou de plástico.",
+     "Fecha-se com uma tampa.",
+     "Tem um gargalo estreito para despejar líquidos.",
+     "Coloca-se dentro uma mensagem para entregá-la ao mar."
+    ],
+    "spiegazioni": [
+     "Em toda cozinha há pelo menos uma garrafa de água, óleo ou vinho.",
+     "Garrafas de vidro e de plástico vão para a reciclagem.",
+     "A tampa da garrafa pode ser de rosca, de rolha ou tampinha.",
+     "O gargalo estreito da garrafa permite servir sem derramar.",
+     "A mensagem na garrafa viaja nas ondas até alguém encontrá-la."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "bouteille",
+     "bouteilles"
+    ],
+    "indizi": [
+     "Cela se trouve dans chaque cuisine.",
+     "Cela peut être en verre ou en plastique.",
+     "Cela se ferme avec un bouchon.",
+     "Cela a un goulot étroit pour verser les liquides.",
+     "On y glisse un message pour le confier à la mer."
+    ],
+    "spiegazioni": [
+     "Chaque cuisine a au moins une bouteille d'eau, d'huile ou de vin.",
+     "Les bouteilles en verre et en plastique se recyclent.",
+     "Le bouchon d'une bouteille peut être à vis, en liège ou une capsule.",
+     "Le goulot étroit de la bouteille permet de verser sans renverser.",
+     "Une bouteille à la mer voyage sur les vagues jusqu'à ce qu'on la trouve."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Flasche",
+     "Flaschen"
+    ],
+    "indizi": [
+     "Es ist in jeder Küche.",
+     "Es kann aus Glas oder Plastik sein.",
+     "Man verschließt es mit einem Deckel oder Korken.",
+     "Es hat einen engen Hals zum Ausgießen.",
+     "Man steckt eine Nachricht hinein und übergibt sie dem Meer."
+    ],
+    "spiegazioni": [
+     "In jeder Küche gibt es mindestens eine Flasche Wasser, Öl oder Wein.",
+     "Glas- und Plastikflaschen kommen ins Recycling.",
+     "Eine Flasche hat einen Schraubverschluss, Korken oder Kronkorken.",
+     "Der enge Flaschenhals erlaubt das Ausgießen ohne Verschütten.",
+     "Eine Flaschenpost treibt auf den Wellen, bis sie jemand findet."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-eeb469e722cd3d6a32dd",
+  "parola": "caricabatterie",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Wireless» e «USB» sono parole straniere o sigle, e il quinto era una definizione con «ricaricare»: indizi riscritti, quinto sulla ricarica senza fili.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto di uso quotidiano in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "caricabatterie",
+     "caricabatteria",
+     "caricatore"
+    ],
+    "indizi": [
+     "Si usa ogni giorno.",
+     "Si collega alla presa della corrente.",
+     "Si porta in borsa o in valigia quando si viaggia.",
+     "Serve quando il telefono sta per spegnersi.",
+     "Dà energia all'accumulatore del telefono, anche senza fili."
+    ],
+    "spiegazioni": [
+     "Il caricabatterie si usa quasi ogni giorno per il telefono.",
+     "Il caricabatterie va attaccato alla presa elettrica di casa.",
+     "In viaggio il caricabatterie è una delle prime cose da mettere in valigia.",
+     "Quando la batteria è quasi a zero serve subito il caricabatterie.",
+     "Alcuni caricabatterie funzionano senza fili: basta appoggiarci sopra il telefono."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "charger",
+     "chargers"
+    ],
+    "indizi": [
+     "It is used every day.",
+     "It plugs into the wall socket.",
+     "You carry it in your bag or suitcase when you travel.",
+     "You need it when the phone is about to switch off.",
+     "It gives energy to the phone's accumulator, even without wires."
+    ],
+    "spiegazioni": [
+     "The charger is used almost every day for the phone.",
+     "The charger plugs into the electrical socket at home.",
+     "When travelling, the charger is one of the first things to pack.",
+     "When the battery is almost empty you need the charger at once.",
+     "Some chargers work without wires: you just lay the phone on top."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cargador",
+     "cargadores"
+    ],
+    "indizi": [
+     "Se usa todos los días.",
+     "Se enchufa a la toma de corriente.",
+     "Se lleva en el bolso o en la maleta al viajar.",
+     "Hace falta cuando el teléfono está a punto de apagarse.",
+     "Da energía al acumulador del teléfono, incluso sin cables."
+    ],
+    "spiegazioni": [
+     "El cargador se usa casi todos los días para el teléfono.",
+     "El cargador se conecta al enchufe de casa.",
+     "De viaje, el cargador es de lo primero que se mete en la maleta.",
+     "Cuando la batería está casi a cero hace falta el cargador.",
+     "Algunos cargadores funcionan sin cables: basta apoyar el teléfono encima."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "carregador",
+     "carregadores"
+    ],
+    "indizi": [
+     "Usa-se todo dia.",
+     "Liga-se na tomada.",
+     "Leva-se na bolsa ou na mala quando se viaja.",
+     "É preciso quando o celular está para desligar.",
+     "Dá energia à bateria do celular, até sem fio."
+    ],
+    "spiegazioni": [
+     "O carregador se usa quase todo dia para o celular.",
+     "O carregador se liga na tomada de casa.",
+     "Em viagem, o carregador é uma das primeiras coisas a pôr na mala.",
+     "Quando a bateria está quase zerada, o carregador é indispensável.",
+     "Alguns carregadores funcionam sem fio: basta apoiar o celular em cima."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "chargeur",
+     "chargeurs"
+    ],
+    "indizi": [
+     "Cela s'utilise tous les jours.",
+     "Cela se branche sur la prise de courant.",
+     "On l'emporte dans son sac ou sa valise en voyage.",
+     "On en a besoin quand le téléphone va s'éteindre.",
+     "Cela donne de l'énergie à l'accumulateur du téléphone, même sans fil."
+    ],
+    "spiegazioni": [
+     "Le chargeur s'utilise presque tous les jours pour le téléphone.",
+     "Le chargeur se branche sur la prise électrique de la maison.",
+     "En voyage, le chargeur est l'une des premières choses à emporter.",
+     "Quand la batterie est presque vide, il faut vite le chargeur.",
+     "Certains chargeurs marchent sans fil : il suffit de poser le téléphone dessus."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Ladegerät",
+     "Ladegeräte",
+     "Ladekabel",
+     "Netzteil"
+    ],
+    "indizi": [
+     "Man benutzt es jeden Tag.",
+     "Man steckt es in die Steckdose.",
+     "Man nimmt es auf Reisen in Tasche oder Koffer mit.",
+     "Man braucht es, wenn das Handy gleich ausgeht.",
+     "Es gibt dem Akku des Handys Energie, sogar ohne Kabel."
+    ],
+    "spiegazioni": [
+     "Das Ladegerät benutzt man fast täglich für das Handy.",
+     "Das Ladegerät steckt man in die Steckdose zu Hause.",
+     "Auf Reisen gehört das Ladegerät zu den ersten Dingen im Koffer.",
+     "Ist der Akku fast leer, braucht man sofort das Ladegerät.",
+     "Manche Ladegeräte funktionieren ohne Kabel: Man legt das Handy einfach darauf."
+    ]
+   }
+  }
+ }
+]
