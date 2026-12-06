@@ -288,11 +288,25 @@ def equivalenza(p, l, madre, indizi):
     return r.get("ritraduzione") or [], prob
 
 
-def correggi(l, problema, testo):
-    t = chiama("Sei Mira, correttrice di testi.", CORREZIONE.format(lingua=NOMI[l], problema=problema, testo=testo),
-               temperatura=0.3, json_out=False)
-    t = re.sub(r"<think>.*?</think>", "", t, flags=re.S).strip().splitlines()[0].strip() if t.strip() else testo
-    return t.strip('"«»“” ') or testo
+def correggi(p, l, i, problema, indizi):
+    """Corregge solo l'indizio i. Nel «Problema rilevato» Mira riceve anche la soluzione e gli altri indizi,
+    altrimenti inventa un oggetto diverso (prova del 6/12: «serve a scrivere o firmare» per ombrello)."""
+    testo = indizi[i]
+    contesto = (f" [L'indizio è il numero {i + 1} di 5 di un enigma la cui soluzione è «{p.per_lingua[l]['parola']}» "
+                f"(da non nominare). Gli altri indizi: " + " | ".join(f"{j + 1}. {s}" for j, s in enumerate(indizi) if j != i) +
+                f". Massimo {MAX_PAROLE} parole.]")
+    for tentativo in range(3):
+        extra = "" if tentativo == 0 else " La proposta precedente era uguale all'originale o ancora sbagliata: cambiala davvero."
+        t = chiama("Sei Mira, correttrice di testi.", CORREZIONE.format(lingua=NOMI[l], problema=problema + contesto + extra, testo=testo),
+                   temperatura=0.3 + 0.3 * tentativo, json_out=False)
+        t = re.sub(r"<think>.*?</think>", "", t, flags=re.S).strip()
+        t = (t.splitlines()[0] if t else "").strip().strip('"«»“” ')
+        if not t or t == testo:
+            continue
+        auto, _ = controlli_auto(p, l, [t if j == i else s for j, s in enumerate(indizi)])
+        if i not in auto:
+            return t
+    return t or testo
 
 
 # ---------------------------------------------------------------- ciclo con correzioni
@@ -307,6 +321,7 @@ def unisci(*dd):
 def ciclo(p, l, indizi, madre=None):
     """Controlla e corregge fino a 3 giri. Restituisce il registro della versione."""
     reg = {"lingua": l, "giri": []}
+    STATO["parole"][p.chiave]["versioni"][l] = reg  # visibile nel file di avanzamento mentre lavora
     for giro in range(1, GIRI + 2):
         auto, generali = controlli_auto(p, l, indizi)
         giro_reg = {"giro": giro, "indizi": list(indizi), "automatici": {str(k + 1): v for k, v in auto.items()},
@@ -339,7 +354,7 @@ def ciclo(p, l, indizi, madre=None):
             break
         for i, pr in sorted(problemi.items()):
             vecchio = indizi[i]
-            indizi[i] = correggi(l, "; ".join(pr), vecchio)
+            indizi[i] = correggi(p, l, i, "; ".join(pr), indizi)
             giro_reg.setdefault("correzioni", []).append({"indizio": i + 1, "prima": vecchio, "dopo": indizi[i]})
     ultimo = reg["giri"][-1]["problemi"]
     reg.update(scartata=True, indizi=list(indizi),
@@ -371,9 +386,12 @@ def main():
         rec = STATO["parole"][chiave] = {"parole_per_lingua": {l: p.per_lingua[l] for l in LINGUE}, "versioni": {}}
         log(f"{chiave}: scrivo la scheda madre")
         try:
-            madre = chiama(MADRE, json.dumps({"parola_nascosta": chiave, "categoria": p.cat,
-                                              "da_non_usare_mai": sorted({w for l in LINGUE for w in p.accettate(l)})},
-                                             ensure_ascii=False), temperatura=0.5)["indizi"]
+            for _ in range(3):  # a volte Mira scrive 4 indizi: si riscrive invece di scartare
+                madre = chiama(MADRE, json.dumps({"parola_nascosta": chiave, "categoria": p.cat,
+                                                  "da_non_usare_mai": sorted({w for l in LINGUE for w in p.accettate(l)})},
+                                                 ensure_ascii=False), temperatura=0.5)["indizi"]
+                if len(madre) == 5:
+                    break
             rec["madre_prima_bozza"] = list(madre)
             it = ciclo(p, "it", list(madre))
             rec["versioni"]["it"] = it
@@ -385,8 +403,11 @@ def main():
                 for l in LINGUE[1:]:
                     log(f"{chiave}: resa in {NOMI[l]}")
                     forme = ", ".join(p.accettate(l)) or p.per_lingua[l]["parola"]
-                    resa = chiama(RESA.format(lingua=NOMI[l], parola=p.per_lingua[l]["parola"], forme=forme),
-                                  json.dumps({"madre": madre}, ensure_ascii=False), temperatura=0.3)["indizi"]
+                    for _ in range(3):
+                        resa = chiama(RESA.format(lingua=NOMI[l], parola=p.per_lingua[l]["parola"], forme=forme),
+                                      json.dumps({"madre": madre}, ensure_ascii=False), temperatura=0.3)["indizi"]
+                        if len(resa) == 5:
+                            break
                     v = ciclo(p, l, list(resa), madre=madre)
                     v["prima_resa"] = resa
                     rec["versioni"][l] = v
