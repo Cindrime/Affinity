@@ -593,18 +593,6 @@ function calcolaCosti(storicoAsc, tariffaOraria) {
 }
 const enc = (s) => new TextEncoder().encode(s);
 const SOGLIA_MAPPA = 5, OBIETTIVO_SETTIMANA = 100, PREMI_LEGA = [150, 100, 60];
-// divisioni della lega: a fine settimana i primi salgono e gli ultimi scendono
-const DIVISIONI = ["Bronzo", "Argento", "Oro", "Diamante"], SALGONO = 5, SCENDONO = 5;
-// chi sale e chi scende in una lega di n giocatori attivi (ordinati per punti): servono almeno 10 attivi,
-// così in una lega mezza vuota nessuno retrocede per caso
-function zoneLega(n, div) {
-  const z = [];
-  if (n < 10) return z;
-  if (div < DIVISIONI.length - 1) for (let i = 0; i < SALGONO; i++) z.push({ i, verso: 1 });
-  if (div > 0) for (let i = n - SCENDONO; i < n; i++) z.push({ i, verso: -1 });
-  return z;
-}
-const premiDivisione = (div) => PREMI_LEGA.map((m) => Math.round(m * (1 + 0.5 * div)));
 function settimana(d = new Date()) {
   const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
   const g = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - g);
@@ -744,6 +732,19 @@ function weekendTorneo(d = new Date()) {
   return { chiave: sab.toISOString().slice(0, 10), attivo: dow === 6 || dow === 0 };
 }
 const PREMI_TORNEO = [200, 120, 80];
+
+// divisioni della lega: a fine settimana i primi salgono e gli ultimi scendono
+const DIVISIONI = ["Bronzo", "Argento", "Oro", "Diamante"], SALGONO = 5, SCENDONO = 5;
+// chi sale e chi scende in una lega di n giocatori attivi (ordinati per punti): servono almeno 10 attivi,
+// così in una lega mezza vuota nessuno retrocede per caso
+function zoneLega(n, div) {
+  const z = [];
+  if (n < 10) return z;
+  if (div < DIVISIONI.length - 1) for (let i = 0; i < SALGONO; i++) z.push({ i, verso: 1 });
+  if (div > 0) for (let i = n - SCENDONO; i < n; i++) z.push({ i, verso: -1 });
+  return z;
+}
+const premiDivisione = (div) => PREMI_LEGA.map((m) => Math.round(m * (1 + 0.5 * div)));
 
 // Torneo serale: ogni sera dalle 21:00 alle 21:30 (ora italiana), 5 enigmi uguali per tutti, premi ai primi 3.
 const SERALE_INIZIO = 21 * 60, SERALE_DURATA = 30, PREMI_SERALE = [80, 50, 30];
