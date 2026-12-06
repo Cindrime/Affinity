@@ -1,0 +1,637 @@
+[
+ {
+  "id": "enc-AFF-00070",
+  "parola": "egitto",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi erano lunghi e formali e il quinto era una definizione: indizi accorciati, con i luoghi (Giza, Cairo, Nilo) solo negli ultimi due come chiesto.",
+  "portata": "internazionale",
+  "motivoPortata": "Paese conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "egitto"
+    ],
+    "indizi": [
+     "È un paese.",
+     "Gran parte del territorio è deserto.",
+     "La sua storia antica ha lasciato monumenti famosi in tutto il mondo.",
+     "Vicino al Cairo sorgono le piramidi di Giza.",
+     "È il paese africano attraversato dal Nilo."
+    ],
+    "spiegazioni": [
+     "L'Egitto è uno stato del Nord Africa.",
+     "In Egitto il deserto copre quasi tutto il territorio.",
+     "L'antico Egitto ha lasciato templi, tombe, mummie e geroglifici.",
+     "Le piramidi di Giza, vicino al Cairo, sono tra le meraviglie del mondo.",
+     "Il Nilo attraversa l'Egitto e rende fertili le sue rive."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "egypt"
+    ],
+    "indizi": [
+     "It is a country.",
+     "Most of its land is desert.",
+     "Its ancient history left monuments famous worldwide.",
+     "The pyramids of Giza stand near Cairo.",
+     "It is the African country crossed by the Nile."
+    ],
+    "spiegazioni": [
+     "Egypt is a country in North Africa.",
+     "In Egypt desert covers almost all the land.",
+     "Ancient Egypt left temples, tombs, mummies and hieroglyphs.",
+     "The pyramids of Giza, near Cairo, are among the wonders of the world.",
+     "The Nile flows through Egypt and makes its banks fertile."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "egipto"
+    ],
+    "indizi": [
+     "Es un país.",
+     "Gran parte de su territorio es desierto.",
+     "Su historia antigua dejó monumentos famosos en todo el mundo.",
+     "Cerca de El Cairo están las pirámides de Guiza.",
+     "Es el país africano que cruza el Nilo."
+    ],
+    "spiegazioni": [
+     "Egipto es un país del norte de África.",
+     "En Egipto el desierto cubre casi todo el territorio.",
+     "El antiguo Egipto dejó templos, tumbas, momias y jeroglíficos.",
+     "Las pirámides de Guiza, cerca de El Cairo, son una maravilla del mundo.",
+     "El Nilo atraviesa Egipto y hace fértiles sus orillas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "egito",
+     "egipto"
+    ],
+    "indizi": [
+     "É um país.",
+     "Grande parte do território é deserto.",
+     "Sua história antiga deixou monumentos famosos no mundo todo.",
+     "Perto do Cairo ficam as pirâmides de Gizé.",
+     "É o país africano atravessado pelo Nilo."
+    ],
+    "spiegazioni": [
+     "O Egito é um país do norte da África.",
+     "No Egito o deserto cobre quase todo o território.",
+     "O antigo Egito deixou templos, túmulos, múmias e hieróglifos.",
+     "As pirâmides de Gizé, perto do Cairo, são uma maravilha do mundo.",
+     "O Nilo atravessa o Egito e torna férteis suas margens."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "égypte",
+     "egypte"
+    ],
+    "indizi": [
+     "C'est un pays.",
+     "Le désert couvre la plus grande partie du territoire.",
+     "Son histoire antique a laissé des monuments célèbres dans le monde.",
+     "Près du Caire se dressent les pyramides de Gizeh.",
+     "C'est le pays africain traversé par le Nil."
+    ],
+    "spiegazioni": [
+     "L'Égypte est un pays d'Afrique du Nord.",
+     "En Égypte le désert couvre presque tout le territoire.",
+     "L'Égypte antique a laissé temples, tombeaux, momies et hiéroglyphes.",
+     "Les pyramides de Gizeh, près du Caire, sont une merveille du monde.",
+     "Le Nil traverse l'Égypte et rend ses rives fertiles."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "ägypten",
+     "aegypten"
+    ],
+    "indizi": [
+     "Es ist ein Land.",
+     "Der größte Teil ist Wüste.",
+     "Seine alte Geschichte hinterließ weltberühmte Bauwerke.",
+     "Bei Kairo stehen die Pyramiden von Gizeh.",
+     "Es ist das afrikanische Land, durch das der Nil fließt."
+    ],
+    "spiegazioni": [
+     "Ägypten ist ein Land in Nordafrika.",
+     "In Ägypten bedeckt Wüste fast das ganze Land.",
+     "Das alte Ägypten hinterließ Tempel, Gräber, Mumien und Hieroglyphen.",
+     "Die Pyramiden von Gizeh bei Kairo gehören zu den Weltwundern.",
+     "Der Nil fließt durch Ägypten und macht seine Ufer fruchtbar."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00071",
+  "parola": "everest",
+  "esito": "corretto",
+  "difficolta": "hard",
+  "motivo": "«Catena montuosa dell'Asia» compariva al terzo indizio: luoghi spostati negli ultimi due come chiesto, indizi accorciati e il quinto senza la definizione da dizionario.",
+  "portata": "internazionale",
+  "motivoPortata": "Monte conosciuto con lo stesso nome in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "everest",
+     "monte everest"
+    ],
+    "indizi": [
+     "È un luogo naturale.",
+     "Arrivare in cima è molto difficile.",
+     "Lassù manca l'ossigeno e fa un freddo terribile.",
+     "Si trova sull'Himalaya, tra Nepal e Cina.",
+     "È la montagna più alta della Terra."
+    ],
+    "spiegazioni": [
+     "L'Everest è una montagna enorme e coperta di ghiaccio.",
+     "Salire sull'Everest è un'impresa che richiede settimane.",
+     "Sulla vetta dell'Everest l'aria è così sottile che si usano bombole.",
+     "L'Everest fa parte dell'Himalaya, al confine tra Nepal e Tibet.",
+     "L'Everest è la vetta più alta del pianeta, quasi novemila metri."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "everest"
+    ],
+    "indizi": [
+     "It is a natural place.",
+     "Reaching the top is very hard.",
+     "Up there oxygen is scarce and it is terribly cold.",
+     "It is in the Himalayas, between Nepal and China.",
+     "It is the highest mountain on Earth."
+    ],
+    "spiegazioni": [
+     "Everest is a huge ice-covered mountain.",
+     "Climbing Everest is a feat that takes weeks.",
+     "At the top of Everest the air is so thin climbers use bottles.",
+     "Everest is part of the Himalayas, on the Nepal and Tibet border.",
+     "Everest is the highest peak on the planet, almost nine thousand metres."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "everest",
+     "monte everest"
+    ],
+    "indizi": [
+     "Es un lugar natural.",
+     "Llegar a la cima es muy difícil.",
+     "Allí arriba falta oxígeno y hace un frío terrible.",
+     "Está en el Himalaya, entre Nepal y China.",
+     "Es la montaña más alta de la Tierra."
+    ],
+    "spiegazioni": [
+     "El Everest es una montaña enorme cubierta de hielo.",
+     "Subir al Everest es una hazaña que dura semanas.",
+     "En la cima del Everest el aire es tan fino que se usan bombonas.",
+     "El Everest forma parte del Himalaya, entre Nepal y el Tíbet.",
+     "El Everest es la cumbre más alta del planeta, casi nueve mil metros."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "everest",
+     "monte everest"
+    ],
+    "indizi": [
+     "É um lugar natural.",
+     "Chegar ao topo é muito difícil.",
+     "Lá em cima falta oxigênio e faz um frio terrível.",
+     "Fica no Himalaia, entre o Nepal e a China.",
+     "É a montanha mais alta da Terra."
+    ],
+    "spiegazioni": [
+     "O Everest é uma montanha enorme coberta de gelo.",
+     "Subir o Everest é uma façanha que leva semanas.",
+     "No cume do Everest o ar é tão rarefeito que se usam cilindros.",
+     "O Everest faz parte do Himalaia, entre o Nepal e o Tibete.",
+     "O Everest é o pico mais alto do planeta, quase nove mil metros."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "everest"
+    ],
+    "indizi": [
+     "C'est un lieu naturel.",
+     "Atteindre le sommet est très difficile.",
+     "Là-haut l'oxygène manque et il fait un froid terrible.",
+     "Cela se trouve dans l'Himalaya, entre le Népal et la Chine.",
+     "C'est la plus haute montagne de la Terre."
+    ],
+    "spiegazioni": [
+     "L'Everest est une immense montagne couverte de glace.",
+     "Gravir l'Everest est un exploit qui prend des semaines.",
+     "Au sommet de l'Everest l'air est si rare qu'on utilise des bouteilles.",
+     "L'Everest fait partie de l'Himalaya, entre le Népal et le Tibet.",
+     "L'Everest est le plus haut sommet de la planète, près de neuf mille mètres."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "everest",
+     "mount everest"
+    ],
+    "indizi": [
+     "Es ist ein Ort in der Natur.",
+     "Den Gipfel zu erreichen ist sehr schwer.",
+     "Dort oben fehlt Sauerstoff und es ist schrecklich kalt.",
+     "Es liegt im Himalaya, zwischen Nepal und China.",
+     "Es ist der höchste Berg der Erde."
+    ],
+    "spiegazioni": [
+     "Der Everest ist ein riesiger, vereister Berg.",
+     "Die Besteigung des Everest dauert Wochen.",
+     "Auf dem Gipfel ist die Luft so dünn, dass man Flaschen nutzt.",
+     "Der Everest gehört zum Himalaya, zwischen Nepal und Tibet.",
+     "Der Everest ist der höchste Gipfel der Welt, fast neuntausend Meter."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-AFF-00072",
+  "parola": "sicilia",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Separata» tradiva il genere femminile e il quinto indizio era una definizione: indizi accorciati, con i luoghi (Palermo, Catania, Mediterraneo) solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Isola conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "sicilia"
+    ],
+    "indizi": [
+     "È un luogo.",
+     "Nella storia ci sono passati tanti popoli diversi.",
+     "Ha mare, montagne e un vulcano attivo.",
+     "Tra le sue città ci sono Palermo e Catania.",
+     "È l'isola più grande del Mediterraneo."
+    ],
+    "spiegazioni": [
+     "La Sicilia è una regione italiana.",
+     "In Sicilia hanno lasciato tracce greci, romani, arabi e normanni.",
+     "In Sicilia c'è l'Etna, il vulcano attivo più alto d'Europa.",
+     "Palermo è il capoluogo della Sicilia e Catania sta ai piedi dell'Etna.",
+     "La Sicilia è l'isola più grande del Mar Mediterraneo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "sicily"
+    ],
+    "indizi": [
+     "It is a place.",
+     "Many different peoples passed through it in history.",
+     "It has sea, mountains and an active volcano.",
+     "Its cities include Palermo and Catania.",
+     "It is the largest island in the Mediterranean."
+    ],
+    "spiegazioni": [
+     "Sicily is an Italian region.",
+     "Greeks, Romans, Arabs and Normans left their mark on Sicily.",
+     "Sicily has Etna, the highest active volcano in Europe.",
+     "Palermo is Sicily's capital and Catania lies at the foot of Etna.",
+     "Sicily is the largest island in the Mediterranean Sea."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "sicilia"
+    ],
+    "indizi": [
+     "Es un lugar.",
+     "Por allí pasaron muchos pueblos a lo largo de la historia.",
+     "Tiene mar, montañas y un volcán activo.",
+     "Entre sus ciudades están Palermo y Catania.",
+     "Es la isla más grande del Mediterráneo."
+    ],
+    "spiegazioni": [
+     "Sicilia es una región italiana.",
+     "Griegos, romanos, árabes y normandos dejaron huella en Sicilia.",
+     "En Sicilia está el Etna, el volcán activo más alto de Europa.",
+     "Palermo es la capital de Sicilia y Catania está al pie del Etna.",
+     "Sicilia es la isla más grande del mar Mediterráneo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "sicília",
+     "sicilia"
+    ],
+    "indizi": [
+     "É um lugar.",
+     "Muitos povos passaram por ali ao longo da história.",
+     "Tem mar, montanhas e um vulcão ativo.",
+     "Entre suas cidades estão Palermo e Catânia.",
+     "É a maior ilha do Mediterrâneo."
+    ],
+    "spiegazioni": [
+     "A Sicília é uma região italiana.",
+     "Gregos, romanos, árabes e normandos deixaram marcas na Sicília.",
+     "Na Sicília fica o Etna, o vulcão ativo mais alto da Europa.",
+     "Palermo é a capital da Sicília e Catânia fica ao pé do Etna.",
+     "A Sicília é a maior ilha do mar Mediterrâneo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "sicile"
+    ],
+    "indizi": [
+     "C'est un lieu.",
+     "Beaucoup de peuples y sont passés au cours de l'histoire.",
+     "On y trouve la mer, des montagnes et un volcan actif.",
+     "Parmi ses villes il y a Palerme et Catane.",
+     "C'est la plus grande île de la Méditerranée."
+    ],
+    "spiegazioni": [
+     "La Sicile est une région italienne.",
+     "Grecs, Romains, Arabes et Normands ont marqué la Sicile.",
+     "En Sicile se trouve l'Etna, le plus haut volcan actif d'Europe.",
+     "Palerme est la capitale de la Sicile et Catane est au pied de l'Etna.",
+     "La Sicile est la plus grande île de la Méditerranée."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "sizilien"
+    ],
+    "indizi": [
+     "Es ist ein Ort.",
+     "Viele Völker kamen im Lauf der Geschichte dorthin.",
+     "Es hat Meer, Berge und einen aktiven Vulkan.",
+     "Zu seinen Städten gehören Palermo und Catania.",
+     "Es ist die größte Insel im Mittelmeer."
+    ],
+    "spiegazioni": [
+     "Sizilien ist eine italienische Region.",
+     "Griechen, Römer, Araber und Normannen prägten Sizilien.",
+     "Auf Sizilien steht der Ätna, Europas höchster aktiver Vulkan.",
+     "Palermo ist die Hauptstadt Siziliens, Catania liegt am Fuß des Ätna.",
+     "Sizilien ist die größte Insel im Mittelmeer."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G000",
+  "parola": "roma",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il secondo indizio (lo stato minuscolo all'interno) e il terzo (Tevere, Colosseo) davano la risposta troppo presto e contenevano luoghi: indizi riordinati, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Città conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "roma"
+    ],
+    "indizi": [
+     "È una città.",
+     "Ha una storia lunghissima, di millenni.",
+     "Il suo centro storico è tra i più visitati d'Europa.",
+     "Dentro c'è un piccolissimo stato, e ci passa il Tevere.",
+     "È la capitale d'Italia, con il Colosseo."
+    ],
+    "spiegazioni": [
+     "Roma è una delle città più antiche e famose del mondo.",
+     "Roma fu fondata secondo la leggenda nel 753 avanti Cristo.",
+     "Ogni anno milioni di turisti visitano il centro di Roma.",
+     "Dentro Roma c'è la Città del Vaticano, e il Tevere la attraversa.",
+     "Roma è la capitale d'Italia ed è famosa per il Colosseo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "rome"
+    ],
+    "indizi": [
+     "It is a city.",
+     "Its history spans millennia.",
+     "Its old town is among the most visited in Europe.",
+     "It contains a tiny state, and the Tiber flows through it.",
+     "It is the capital of Italy, with the Colosseum."
+    ],
+    "spiegazioni": [
+     "Rome is one of the oldest and most famous cities in the world.",
+     "Legend says Rome was founded in 753 BC.",
+     "Every year millions of tourists visit the centre of Rome.",
+     "Vatican City lies inside Rome, and the Tiber crosses it.",
+     "Rome is the capital of Italy and is famous for the Colosseum."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "roma"
+    ],
+    "indizi": [
+     "Es una ciudad.",
+     "Su historia abarca milenios.",
+     "Su casco antiguo es de los más visitados de Europa.",
+     "Dentro hay un estado diminuto, y la cruza el Tíber.",
+     "Es la capital de Italia, con el Coliseo."
+    ],
+    "spiegazioni": [
+     "Roma es una de las ciudades más antiguas y famosas del mundo.",
+     "Según la leyenda, Roma se fundó en el 753 antes de Cristo.",
+     "Cada año millones de turistas visitan el centro de Roma.",
+     "Dentro de Roma está la Ciudad del Vaticano, y el Tíber la atraviesa.",
+     "Roma es la capital de Italia y es famosa por el Coliseo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "roma"
+    ],
+    "indizi": [
+     "É uma cidade.",
+     "Sua história atravessa milênios.",
+     "Seu centro histórico é um dos mais visitados da Europa.",
+     "Dentro há um estado minúsculo, e o Tibre a atravessa.",
+     "É a capital da Itália, com o Coliseu."
+    ],
+    "spiegazioni": [
+     "Roma é uma das cidades mais antigas e famosas do mundo.",
+     "Segundo a lenda, Roma foi fundada em 753 antes de Cristo.",
+     "Todo ano milhões de turistas visitam o centro de Roma.",
+     "Dentro de Roma fica o Vaticano, e o Tibre a atravessa.",
+     "Roma é a capital da Itália e é famosa pelo Coliseu."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "rome"
+    ],
+    "indizi": [
+     "C'est une ville.",
+     "Son histoire s'étend sur des millénaires.",
+     "Son centre historique est parmi les plus visités d'Europe.",
+     "Un minuscule État s'y trouve, et le Tibre la traverse.",
+     "C'est la capitale de l'Italie, avec le Colisée."
+    ],
+    "spiegazioni": [
+     "Rome est l'une des villes les plus anciennes et célèbres du monde.",
+     "Selon la légende, Rome fut fondée en 753 avant Jésus-Christ.",
+     "Chaque année des millions de touristes visitent le centre de Rome.",
+     "Le Vatican se trouve dans Rome, et le Tibre la traverse.",
+     "Rome est la capitale de l'Italie et est célèbre pour le Colisée."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "rom"
+    ],
+    "indizi": [
+     "Es ist eine Stadt.",
+     "Seine Geschichte reicht Jahrtausende zurück.",
+     "Seine Altstadt gehört zu den meistbesuchten Europas.",
+     "Darin liegt ein winziger Staat, und der Tiber fließt hindurch.",
+     "Es ist die Hauptstadt Italiens, mit dem Kolosseum."
+    ],
+    "spiegazioni": [
+     "Rom ist eine der ältesten und berühmtesten Städte der Welt.",
+     "Der Sage nach wurde Rom 753 vor Christus gegründet.",
+     "Jedes Jahr besuchen Millionen Touristen das Zentrum Roms.",
+     "In Rom liegt die Vatikanstadt, und der Tiber fließt hindurch.",
+     "Rom ist die Hauptstadt Italiens und berühmt für das Kolosseum."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G001",
+  "parola": "milano",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Considerata» tradiva il genere femminile e il quinto indizio era una definizione: indizi resi neutri, con i luoghi (Lombardia, Duomo, Scala) solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Città conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "milano"
+    ],
+    "indizi": [
+     "È una città.",
+     "È un centro mondiale di moda e design.",
+     "Ospita grandi fiere e una borsa importante.",
+     "È il capoluogo della Lombardia.",
+     "Ha il Duomo con le guglie e il teatro alla Scala."
+    ],
+    "spiegazioni": [
+     "Milano è una delle città più grandi d'Italia.",
+     "Milano è una capitale della moda, con sfilate famose in tutto il mondo.",
+     "A Milano si tengono fiere internazionali e c'è la Borsa italiana.",
+     "Milano si trova nella pianura padana ed è il capoluogo lombardo.",
+     "Milano è famosa per il Duomo gotico e il teatro alla Scala."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "milan"
+    ],
+    "indizi": [
+     "It is a city.",
+     "It is a world centre of fashion and design.",
+     "It hosts big trade fairs and an important stock exchange.",
+     "It is the capital of Lombardy.",
+     "It has the spired Duomo and La Scala opera house."
+    ],
+    "spiegazioni": [
+     "Milan is one of the largest cities in Italy.",
+     "Milan is a fashion capital, with shows famous worldwide.",
+     "Milan hosts international fairs and the Italian stock exchange.",
+     "Milan lies in the Po plain and is the capital of Lombardy.",
+     "Milan is famous for its Gothic cathedral and La Scala."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "milán",
+     "milan"
+    ],
+    "indizi": [
+     "Es una ciudad.",
+     "Es un centro mundial de la moda y el diseño.",
+     "Acoge grandes ferias y una bolsa importante.",
+     "Es la capital de Lombardía.",
+     "Tiene el Duomo con agujas y el teatro de La Scala."
+    ],
+    "spiegazioni": [
+     "Milán es una de las ciudades más grandes de Italia.",
+     "Milán es una capital de la moda, con desfiles famosos en todo el mundo.",
+     "En Milán se celebran ferias internacionales y está la Bolsa italiana.",
+     "Milán está en la llanura del Po y es la capital de Lombardía.",
+     "Milán es famosa por su catedral gótica y el teatro de La Scala."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "milão",
+     "milao"
+    ],
+    "indizi": [
+     "É uma cidade.",
+     "É um centro mundial da moda e do design.",
+     "Recebe grandes feiras e uma bolsa importante.",
+     "É a capital da Lombardia.",
+     "Tem o Duomo cheio de agulhas e o teatro alla Scala."
+    ],
+    "spiegazioni": [
+     "Milão é uma das maiores cidades da Itália.",
+     "Milão é uma capital da moda, com desfiles famosos no mundo todo.",
+     "Em Milão acontecem feiras internacionais e fica a Bolsa italiana.",
+     "Milão fica na planície do Pó e é a capital da Lombardia.",
+     "Milão é famosa pela catedral gótica e pelo teatro alla Scala."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "milan"
+    ],
+    "indizi": [
+     "C'est une ville.",
+     "C'est un centre mondial de la mode et du design.",
+     "Cela accueille de grands salons et une Bourse importante.",
+     "C'est le chef-lieu de la Lombardie.",
+     "On y trouve le Duomo hérissé de flèches et la Scala."
+    ],
+    "spiegazioni": [
+     "Milan est l'une des plus grandes villes d'Italie.",
+     "Milan est une capitale de la mode, aux défilés célèbres dans le monde.",
+     "Milan accueille des salons internationaux et la Bourse italienne.",
+     "Milan se trouve dans la plaine du Pô et c'est le chef-lieu lombard.",
+     "Milan est célèbre pour sa cathédrale gothique et le théâtre de la Scala."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "mailand"
+    ],
+    "indizi": [
+     "Es ist eine Stadt.",
+     "Es ist ein Weltzentrum für Mode und Design.",
+     "Es hat große Messen und eine wichtige Börse.",
+     "Es ist die Hauptstadt der Lombardei.",
+     "Es hat den Dom mit vielen Spitzen und die Scala."
+    ],
+    "spiegazioni": [
+     "Mailand ist eine der größten Städte Italiens.",
+     "Mailand ist eine Modehauptstadt mit weltberühmten Schauen.",
+     "In Mailand gibt es internationale Messen und die italienische Börse.",
+     "Mailand liegt in der Poebene und ist die Hauptstadt der Lombardei.",
+     "Mailand ist berühmt für seinen gotischen Dom und die Scala."
+    ]
+   }
+  }
+ }
+]

@@ -1,0 +1,653 @@
+[
+ {
+  "id": "enc-G054",
+  "parola": "senna",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il primo indizio parlava subito della capitale e Notre-Dame compariva al quarto prima della Manica: indizi riordinati, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Fiume conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "senna"
+    ],
+    "indizi": [
+     "È un fiume.",
+     "Attraversa una grande capitale europea.",
+     "Sulle sue rive ci sono bancarelle di libri usati.",
+     "Ci si affaccia la cattedrale di Notre-Dame e sfocia nella Manica.",
+     "È il fiume che attraversa Parigi."
+    ],
+    "spiegazioni": [
+     "La Senna è uno dei fiumi principali della Francia.",
+     "La Senna scorre nel cuore di una metropoli famosissima.",
+     "I bouquinistes vendono libri antichi lungo la Senna.",
+     "Notre-Dame sorge su un'isola in mezzo alla Senna.",
+     "A Parigi la Senna è attraversata da decine di ponti."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "seine",
+     "the seine"
+    ],
+    "indizi": [
+     "It is a river.",
+     "It crosses a great European capital.",
+     "Second-hand book stalls line its banks.",
+     "Notre-Dame cathedral overlooks it and it flows into the Channel.",
+     "It is the river that runs through Paris."
+    ],
+    "spiegazioni": [
+     "The Seine is one of the main rivers of France.",
+     "The Seine flows through the heart of a very famous city.",
+     "The bouquinistes sell old books along the Seine.",
+     "Notre-Dame stands on an island in the middle of the Seine.",
+     "In Paris the Seine is crossed by dozens of bridges."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "sena",
+     "el sena"
+    ],
+    "indizi": [
+     "Es un río.",
+     "Atraviesa una gran capital europea.",
+     "En sus orillas hay puestos de libros viejos.",
+     "Da a la catedral de Notre-Dame y desemboca en el canal de la Mancha.",
+     "Es el río que atraviesa París."
+    ],
+    "spiegazioni": [
+     "El Sena es uno de los ríos principales de Francia.",
+     "El Sena corre por el corazón de una ciudad famosísima.",
+     "Los bouquinistes venden libros antiguos a orillas del Sena.",
+     "Notre-Dame se alza en una isla en mitad del Sena.",
+     "En París el Sena lo cruzan decenas de puentes."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "sena",
+     "o sena"
+    ],
+    "indizi": [
+     "É um rio.",
+     "Atravessa uma grande capital europeia.",
+     "Em suas margens há barracas de livros usados.",
+     "Banha a catedral de Notre-Dame e deságua no canal da Mancha.",
+     "É o rio que atravessa Paris."
+    ],
+    "spiegazioni": [
+     "O Sena é um dos principais rios da França.",
+     "O Sena corre pelo coração de uma cidade famosíssima.",
+     "Os bouquinistes vendem livros antigos às margens do Sena.",
+     "Notre-Dame fica numa ilha no meio do Sena.",
+     "Em Paris o Sena é cruzado por dezenas de pontes."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "seine",
+     "la seine"
+    ],
+    "indizi": [
+     "C'est un fleuve.",
+     "Cela traverse une grande capitale européenne.",
+     "Des bouquinistes s'installent sur ses quais.",
+     "Notre-Dame la borde et cela se jette dans la Manche.",
+     "Paris la voit couler en son centre."
+    ],
+    "spiegazioni": [
+     "La Seine est l'un des principaux fleuves de France.",
+     "La Seine coule au cœur d'une ville très célèbre.",
+     "Les bouquinistes vendent de vieux livres le long de la Seine.",
+     "Notre-Dame se dresse sur une île au milieu de la Seine.",
+     "À Paris la Seine est franchie par des dizaines de ponts."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "seine",
+     "die seine"
+    ],
+    "indizi": [
+     "Es ist ein Fluss.",
+     "Es fließt durch eine große europäische Hauptstadt.",
+     "Am Ufer stehen Stände mit alten Büchern.",
+     "Notre-Dame steht am Ufer, und es mündet in den Ärmelkanal.",
+     "Es ist der Fluss, der durch Paris fließt."
+    ],
+    "spiegazioni": [
+     "Die Seine ist einer der wichtigsten Flüsse Frankreichs.",
+     "Die Seine fließt durch das Herz einer sehr berühmten Stadt.",
+     "Die Bouquinisten verkaufen alte Bücher an der Seine.",
+     "Notre-Dame steht auf einer Insel mitten in der Seine.",
+     "In Paris überqueren Dutzende Brücken die Seine."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G055",
+  "parola": "reno",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "La Svizzera compariva già al primo indizio e il quinto era una definizione: indizi riordinati, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Fiume conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "reno"
+    ],
+    "indizi": [
+     "È un fiume.",
+     "Attraversa diversi paesi europei.",
+     "Per secoli fu un confine naturale tra popoli.",
+     "Lungo le sue rive ci sono castelli, vigneti e Colonia.",
+     "Nasce in Svizzera, attraversa la Germania e sfocia nei Paesi Bassi."
+    ],
+    "spiegazioni": [
+     "Il Reno è uno dei grandi fiumi dell'Europa occidentale.",
+     "Il Reno tocca Svizzera, Liechtenstein, Austria, Germania, Francia e Paesi Bassi.",
+     "Ai tempi dei Romani il Reno segnava il confine con i popoli germanici.",
+     "Nella valle del Reno ci sono castelli sulle colline e vigneti.",
+     "Il Reno nasce nelle Alpi svizzere e sfocia nel mare del Nord."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "rhine",
+     "the rhine"
+    ],
+    "indizi": [
+     "It is a river.",
+     "It crosses several European countries.",
+     "For centuries it was a natural border between peoples.",
+     "Castles, vineyards and Cologne line its banks.",
+     "It rises in Switzerland, crosses Germany and reaches the Netherlands."
+    ],
+    "spiegazioni": [
+     "The Rhine is one of the great rivers of western Europe.",
+     "The Rhine touches Switzerland, Liechtenstein, Austria, Germany, France and the Netherlands.",
+     "In Roman times the Rhine marked the border with the Germanic tribes.",
+     "The Rhine valley has castles on the hills and vineyards.",
+     "The Rhine rises in the Swiss Alps and flows into the North Sea."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "rin",
+     "el rin",
+     "rhin"
+    ],
+    "indizi": [
+     "Es un río.",
+     "Atraviesa varios países europeos.",
+     "Durante siglos fue una frontera natural entre pueblos.",
+     "En sus orillas hay castillos, viñedos y la ciudad de Colonia.",
+     "Nace en Suiza, cruza Alemania y llega a los Países Bajos."
+    ],
+    "spiegazioni": [
+     "El Rin es uno de los grandes ríos de Europa occidental.",
+     "El Rin toca Suiza, Liechtenstein, Austria, Alemania, Francia y Países Bajos.",
+     "En tiempos de Roma el Rin marcaba la frontera con los pueblos germanos.",
+     "El valle del Rin tiene castillos en las colinas y viñedos.",
+     "El Rin nace en los Alpes suizos y desemboca en el mar del Norte."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "reno",
+     "o reno"
+    ],
+    "indizi": [
+     "É um rio.",
+     "Atravessa vários países europeus.",
+     "Por séculos foi uma fronteira natural entre povos.",
+     "Em suas margens há castelos, vinhedos e a cidade de Colônia.",
+     "Nasce na Suíça, atravessa a Alemanha e chega à Holanda."
+    ],
+    "spiegazioni": [
+     "O Reno é um dos grandes rios da Europa ocidental.",
+     "O Reno toca Suíça, Liechtenstein, Áustria, Alemanha, França e Holanda.",
+     "Na época romana o Reno marcava a fronteira com os povos germânicos.",
+     "O vale do Reno tem castelos nas colinas e vinhedos.",
+     "O Reno nasce nos Alpes suíços e deságua no mar do Norte."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "rhin",
+     "le rhin"
+    ],
+    "indizi": [
+     "C'est un fleuve.",
+     "Cela traverse plusieurs pays européens.",
+     "Pendant des siècles ce fut une frontière naturelle entre peuples.",
+     "Châteaux, vignobles et la ville de Cologne bordent ses rives.",
+     "Cela naît en Suisse, traverse l'Allemagne et rejoint les Pays-Bas."
+    ],
+    "spiegazioni": [
+     "Le Rhin est l'un des grands fleuves d'Europe de l'Ouest.",
+     "Le Rhin touche la Suisse, le Liechtenstein, l'Autriche, l'Allemagne, la France et les Pays-Bas.",
+     "À l'époque romaine le Rhin marquait la frontière avec les peuples germaniques.",
+     "La vallée du Rhin a des châteaux sur les collines et des vignobles.",
+     "Le Rhin naît dans les Alpes suisses et se jette dans la mer du Nord."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "rhein",
+     "der rhein"
+    ],
+    "indizi": [
+     "Es ist ein Fluss.",
+     "Es fließt durch mehrere europäische Länder.",
+     "Jahrhundertelang war es eine natürliche Grenze zwischen Völkern.",
+     "An seinen Ufern liegen Burgen, Weinberge und Köln.",
+     "Es entspringt in der Schweiz, durchquert Deutschland und erreicht die Niederlande."
+    ],
+    "spiegazioni": [
+     "Der Rhein ist einer der großen Flüsse Westeuropas.",
+     "Der Rhein berührt die Schweiz, Liechtenstein, Österreich, Deutschland, Frankreich und die Niederlande.",
+     "Zur Römerzeit markierte der Rhein die Grenze zu den Germanen.",
+     "Im Rheintal stehen Burgen auf den Hügeln und Weinberge.",
+     "Der Rhein entspringt in den Schweizer Alpen und mündet in die Nordsee."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G056",
+  "parola": "colosseo",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Costruito» tradiva il genere maschile, il quarto indizio citava un nome di famiglia imperiale (Flavio) e il quinto era una definizione: indizi resi neutri, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Monumento conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "colosseo"
+    ],
+    "indizi": [
+     "È un monumento.",
+     "Risale all'epoca degli imperatori.",
+     "Poteva ospitare decine di migliaia di spettatori.",
+     "Ci combattevano i gladiatori contro belve e altri gladiatori.",
+     "È il grande anfiteatro dell'antica Roma."
+    ],
+    "spiegazioni": [
+     "Il Colosseo è il monumento più famoso di Roma.",
+     "Il Colosseo fu inaugurato nell'anno 80 dopo Cristo.",
+     "Il Colosseo poteva contenere circa cinquantamila persone.",
+     "Nell'arena del Colosseo si tenevano combattimenti di gladiatori e cacce.",
+     "Il Colosseo è il più grande anfiteatro mai costruito dai Romani."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "colosseum",
+     "coliseum"
+    ],
+    "indizi": [
+     "It is a monument.",
+     "It dates from the age of the emperors.",
+     "It could hold tens of thousands of spectators.",
+     "Gladiators fought wild beasts and each other there.",
+     "It is the great amphitheatre of ancient Rome."
+    ],
+    "spiegazioni": [
+     "The Colosseum is the most famous monument in Rome.",
+     "The Colosseum was opened in the year 80 AD.",
+     "The Colosseum could hold about fifty thousand people.",
+     "In the arena of the Colosseum gladiator fights and hunts took place.",
+     "The Colosseum is the largest amphitheatre ever built by the Romans."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "coliseo",
+     "el coliseo"
+    ],
+    "indizi": [
+     "Es un monumento.",
+     "Data de la época de los emperadores.",
+     "Podía acoger a decenas de miles de espectadores.",
+     "Allí luchaban gladiadores contra fieras y entre sí.",
+     "Es el gran anfiteatro de la antigua Roma."
+    ],
+    "spiegazioni": [
+     "El Coliseo es el monumento más famoso de Roma.",
+     "El Coliseo se inauguró en el año 80 después de Cristo.",
+     "El Coliseo podía albergar a unas cincuenta mil personas.",
+     "En la arena del Coliseo había luchas de gladiadores y cacerías.",
+     "El Coliseo es el mayor anfiteatro construido por los romanos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "coliseu",
+     "o coliseu"
+    ],
+    "indizi": [
+     "É um monumento.",
+     "Data da época dos imperadores.",
+     "Podia receber dezenas de milhares de espectadores.",
+     "Ali gladiadores lutavam contra feras e entre si.",
+     "É o grande anfiteatro da Roma antiga."
+    ],
+    "spiegazioni": [
+     "O Coliseu é o monumento mais famoso de Roma.",
+     "O Coliseu foi inaugurado no ano 80 depois de Cristo.",
+     "O Coliseu podia receber umas cinquenta mil pessoas.",
+     "Na arena do Coliseu havia lutas de gladiadores e caçadas.",
+     "O Coliseu é o maior anfiteatro construído pelos romanos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "colisée",
+     "colisee",
+     "le colisée"
+    ],
+    "indizi": [
+     "C'est un monument.",
+     "Cela date de l'époque des empereurs.",
+     "Cela pouvait accueillir des dizaines de milliers de spectateurs.",
+     "Des gladiateurs y combattaient des fauves et entre eux.",
+     "C'est le grand amphithéâtre de la Rome antique."
+    ],
+    "spiegazioni": [
+     "Le Colisée est le monument le plus célèbre de Rome.",
+     "Le Colisée fut inauguré en l'an 80 après Jésus-Christ.",
+     "Le Colisée pouvait accueillir environ cinquante mille personnes.",
+     "Dans l'arène du Colisée avaient lieu combats de gladiateurs et chasses.",
+     "Le Colisée est le plus grand amphithéâtre jamais bâti par les Romains."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "kolosseum"
+    ],
+    "indizi": [
+     "Es ist ein Bauwerk.",
+     "Es stammt aus der Zeit der Kaiser.",
+     "Es bot Platz für Zehntausende Zuschauer.",
+     "Dort kämpften Gladiatoren gegen wilde Tiere und gegeneinander.",
+     "Es ist das große Amphitheater des alten Rom."
+    ],
+    "spiegazioni": [
+     "Das Kolosseum ist das berühmteste Bauwerk Roms.",
+     "Das Kolosseum wurde im Jahr 80 nach Christus eröffnet.",
+     "Das Kolosseum fasste etwa fünfzigtausend Menschen.",
+     "In der Arena des Kolosseums gab es Gladiatorenkämpfe und Tierhetzen.",
+     "Das Kolosseum ist das größte Amphitheater, das die Römer bauten."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G057",
+  "parola": "pompei",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il primo indizio conteneva una data (79 d.C.) e «sepolta» tradiva il genere femminile: indizi senza numeri e resi neutri, con i luoghi (Napoli, Vesuvio) solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Sito archeologico conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "pompei",
+     "pompeii"
+    ],
+    "indizi": [
+     "È un luogo.",
+     "È un sito archeologico visitatissimo.",
+     "Le case romane si sono conservate con affreschi e oggetti.",
+     "Ci sono i calchi delle persone rimaste sotto la cenere.",
+     "È l'antica città romana distrutta dal Vesuvio, vicino a Napoli."
+    ],
+    "spiegazioni": [
+     "Pompei è uno dei siti archeologici più importanti al mondo.",
+     "Milioni di turisti visitano ogni anno gli scavi di Pompei.",
+     "A Pompei si vedono case, botteghe, terme e affreschi dell'epoca romana.",
+     "I calchi in gesso di Pompei mostrano gli abitanti nell'ultimo istante.",
+     "Nel 79 dopo Cristo il Vesuvio seppellì Pompei sotto cenere e lapilli."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "pompeii",
+     "pompei"
+    ],
+    "indizi": [
+     "It is a place.",
+     "It is a hugely visited archaeological site.",
+     "Roman houses survived there with frescoes and objects.",
+     "There are casts of people trapped under the ash.",
+     "It is the ancient Roman town destroyed by Vesuvius, near Naples."
+    ],
+    "spiegazioni": [
+     "Pompeii is one of the most important archaeological sites in the world.",
+     "Millions of tourists visit the ruins of Pompeii every year.",
+     "In Pompeii you can see Roman houses, shops, baths and frescoes.",
+     "The plaster casts of Pompeii show its people in their last moment.",
+     "In 79 AD Vesuvius buried Pompeii under ash and stones."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "pompeya",
+     "pompei"
+    ],
+    "indizi": [
+     "Es un lugar.",
+     "Es un yacimiento arqueológico muy visitado.",
+     "Las casas romanas se conservaron con frescos y objetos.",
+     "Hay moldes de personas atrapadas bajo la ceniza.",
+     "Es la antigua ciudad romana destruida por el Vesubio, cerca de Nápoles."
+    ],
+    "spiegazioni": [
+     "Pompeya es uno de los yacimientos arqueológicos más importantes del mundo.",
+     "Millones de turistas visitan cada año las ruinas de Pompeya.",
+     "En Pompeya se ven casas, tiendas, termas y frescos romanos.",
+     "Los moldes de yeso de Pompeya muestran a sus habitantes en el último instante.",
+     "En el año 79 el Vesubio sepultó Pompeya bajo ceniza y piedras."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "pompeia",
+     "pompeii",
+     "pompei"
+    ],
+    "indizi": [
+     "É um lugar.",
+     "É um sítio arqueológico muito visitado.",
+     "As casas romanas se conservaram com afrescos e objetos.",
+     "Há moldes de pessoas que ficaram sob as cinzas.",
+     "É a antiga cidade romana destruída pelo Vesúvio, perto de Nápoles."
+    ],
+    "spiegazioni": [
+     "Pompeia é um dos sítios arqueológicos mais importantes do mundo.",
+     "Milhões de turistas visitam as ruínas de Pompeia todo ano.",
+     "Em Pompeia se veem casas, lojas, termas e afrescos romanos.",
+     "Os moldes de gesso de Pompeia mostram os moradores no último instante.",
+     "No ano 79 o Vesúvio soterrou Pompeia sob cinzas e pedras."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "pompéi",
+     "pompei",
+     "pompeii"
+    ],
+    "indizi": [
+     "C'est un lieu.",
+     "C'est un site archéologique très visité.",
+     "Des maisons romaines s'y sont conservées avec fresques et objets.",
+     "On y voit des moulages de personnes prises sous la cendre.",
+     "C'est l'antique ville romaine détruite par le Vésuve, près de Naples."
+    ],
+    "spiegazioni": [
+     "Pompéi est l'un des sites archéologiques les plus importants au monde.",
+     "Des millions de touristes visitent chaque année les ruines de Pompéi.",
+     "À Pompéi on voit des maisons, des boutiques, des thermes et des fresques romaines.",
+     "Les moulages en plâtre de Pompéi montrent les habitants à leur dernier instant.",
+     "En l'an 79 le Vésuve ensevelit Pompéi sous la cendre et les pierres."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "pompeji",
+     "pompeii",
+     "pompei"
+    ],
+    "indizi": [
+     "Es ist ein Ort.",
+     "Es ist eine viel besuchte Ausgrabungsstätte.",
+     "Römische Häuser blieben dort mit Fresken und Gegenständen erhalten.",
+     "Es gibt Abgüsse von Menschen, die unter der Asche starben.",
+     "Es ist die antike Römerstadt, die der Vesuv zerstörte, bei Neapel."
+    ],
+    "spiegazioni": [
+     "Pompeji ist eine der wichtigsten Ausgrabungsstätten der Welt.",
+     "Millionen Touristen besuchen jedes Jahr die Ruinen von Pompeji.",
+     "In Pompeji sieht man römische Häuser, Läden, Thermen und Fresken.",
+     "Die Gipsabgüsse von Pompeji zeigen die Bewohner im letzten Moment.",
+     "Im Jahr 79 begrub der Vesuv Pompeji unter Asche und Steinen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G058",
+  "parola": "madagascar",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Separata» tradiva il genere femminile, l'Africa compariva già al primo indizio e il quinto era una definizione: indizi resi neutri, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Isola conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "madagascar"
+    ],
+    "indizi": [
+     "È un paese.",
+     "Ha foreste pluviali, altipiani e risaie.",
+     "Ci vivono i lemuri e tanti animali che non esistono altrove.",
+     "Ha i baobab e la capitale è Antananarivo.",
+     "È la grande isola dell'oceano Indiano, davanti all'Africa."
+    ],
+    "spiegazioni": [
+     "Il Madagascar è uno stato insulare.",
+     "Il Madagascar è una delle isole più grandi del mondo.",
+     "La maggior parte degli animali del Madagascar vive solo lì, come i lemuri.",
+     "Il viale dei baobab è uno dei luoghi più fotografati del Madagascar.",
+     "Il Madagascar è separato dall'Africa dal canale di Mozambico."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "madagascar"
+    ],
+    "indizi": [
+     "It is a country.",
+     "It has rainforests, highlands and rice fields.",
+     "Lemurs and many animals found nowhere else live there.",
+     "It has baobabs and its capital is Antananarivo.",
+     "It is the great island of the Indian Ocean, off Africa."
+    ],
+    "spiegazioni": [
+     "Madagascar is an island country.",
+     "Madagascar is one of the largest islands in the world.",
+     "Most of Madagascar's animals live only there, like lemurs.",
+     "The Avenue of the Baobabs is one of Madagascar's most photographed places.",
+     "Madagascar is separated from Africa by the Mozambique Channel."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "madagascar"
+    ],
+    "indizi": [
+     "Es un país.",
+     "Tiene selvas, mesetas y arrozales.",
+     "Allí viven lémures y muchos animales que no existen en otro lugar.",
+     "Tiene baobabs y su capital es Antananarivo.",
+     "Es la gran isla del océano Índico, frente a África."
+    ],
+    "spiegazioni": [
+     "Madagascar es un país insular.",
+     "Madagascar es una de las islas más grandes del mundo.",
+     "La mayoría de los animales de Madagascar solo viven allí, como los lémures.",
+     "La avenida de los baobabs es uno de los lugares más fotografiados de Madagascar.",
+     "Madagascar está separada de África por el canal de Mozambique."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "madagascar",
+     "madagáscar"
+    ],
+    "indizi": [
+     "É um país.",
+     "Tem florestas tropicais, planaltos e arrozais.",
+     "Ali vivem lêmures e muitos animais que não existem em outro lugar.",
+     "Tem baobás e a capital é Antananarivo.",
+     "É a grande ilha do oceano Índico, diante da África."
+    ],
+    "spiegazioni": [
+     "Madagascar é um país insular.",
+     "Madagascar é uma das maiores ilhas do mundo.",
+     "A maioria dos animais de Madagascar vive só ali, como os lêmures.",
+     "A avenida dos baobás é um dos lugares mais fotografados de Madagascar.",
+     "Madagascar é separado da África pelo canal de Moçambique."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "madagascar"
+    ],
+    "indizi": [
+     "C'est un pays.",
+     "On y trouve forêts tropicales, hauts plateaux et rizières.",
+     "Des lémuriens et beaucoup d'animaux qu'on ne voit nulle part ailleurs y vivent.",
+     "On y trouve des baobabs et la capitale est Antananarivo.",
+     "C'est la grande île de l'océan Indien, face à l'Afrique."
+    ],
+    "spiegazioni": [
+     "Madagascar est un pays insulaire.",
+     "Madagascar est l'une des plus grandes îles du monde.",
+     "La plupart des animaux de Madagascar ne vivent que là, comme les lémuriens.",
+     "L'allée des baobabs est l'un des lieux les plus photographiés de Madagascar.",
+     "Madagascar est séparée de l'Afrique par le canal du Mozambique."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "madagaskar"
+    ],
+    "indizi": [
+     "Es ist ein Land.",
+     "Es hat Regenwälder, Hochland und Reisfelder.",
+     "Dort leben Lemuren und viele Tiere, die es sonst nirgends gibt.",
+     "Es hat Baobabs, die Hauptstadt ist Antananarivo.",
+     "Es ist die große Insel im Indischen Ozean vor Afrika."
+    ],
+    "spiegazioni": [
+     "Madagaskar ist ein Inselstaat.",
+     "Madagaskar ist eine der größten Inseln der Welt.",
+     "Die meisten Tiere Madagaskars leben nur dort, etwa die Lemuren.",
+     "Die Baobab-Allee ist einer der meistfotografierten Orte Madagaskars.",
+     "Madagaskar ist durch die Straße von Mosambik von Afrika getrennt."
+    ]
+   }
+  }
+ }
+]

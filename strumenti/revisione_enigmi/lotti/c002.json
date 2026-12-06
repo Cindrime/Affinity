@@ -18,6 +18,13 @@
      "Ordina e descrive i documenti perché si possano ritrovare e consultare.",
      "Cura la conservazione dei documenti storici di un ente.",
      "Chi custodisce e ordina per mestiere i documenti raccolti nel tempo da un ente."
+    ],
+    "spiegazioni": [
+     "L'archivista lavora tra scaffali, faldoni e carte d'epoca.",
+     "Gli archivisti lavorano in comuni, ministeri, aziende o fondazioni.",
+     "L'archivista mette in ordine e cataloga i documenti.",
+     "L'archivista protegge i documenti storici da umidità e usura.",
+     "L'archivista custodisce la memoria scritta di un ente."
     ]
    },
    "en": {
@@ -31,6 +38,13 @@
      "This person sorts and describes documents so they can be found and consulted.",
      "This person looks after the preservation of an organisation's historical documents.",
      "Someone whose job is to keep and order the documents an organisation gathers over time."
+    ],
+    "spiegazioni": [
+     "An archivist works among shelves, boxes and old papers.",
+     "Archivists work in town halls, ministries, companies or foundations.",
+     "An archivist puts documents in order and catalogues them.",
+     "An archivist protects historical documents from damp and wear.",
+     "An archivist looks after the written memory of an organisation."
     ]
    },
    "es": {
@@ -46,6 +60,13 @@
      "Ordena y describe documentos para que se puedan encontrar y consultar.",
      "Se ocupa de conservar los documentos históricos de una institución.",
      "Persona que custodia y ordena por oficio los documentos reunidos con el tiempo por una institución."
+    ],
+    "spiegazioni": [
+     "El archivista trabaja entre estanterías, cajas y papeles antiguos.",
+     "Los archivistas trabajan en ayuntamientos, ministerios, empresas o fundaciones.",
+     "El archivista ordena y cataloga los documentos.",
+     "El archivista protege los documentos históricos de la humedad y el desgaste.",
+     "El archivista guarda la memoria escrita de una institución."
     ]
    },
    "pt": {
@@ -59,6 +80,13 @@
      "Organiza e descreve documentos para que possam ser encontrados e consultados.",
      "Cuida da conservação dos documentos históricos de uma instituição.",
      "Pessoa que guarda e organiza por ofício os documentos reunidos ao longo do tempo por uma instituição."
+    ],
+    "spiegazioni": [
+     "O arquivista trabalha entre estantes, caixas e papéis antigos.",
+     "Arquivistas trabalham em prefeituras, ministérios, empresas ou fundações.",
+     "O arquivista organiza e cataloga os documentos.",
+     "O arquivista protege os documentos históricos da umidade e do desgaste.",
+     "O arquivista guarda a memória escrita de uma instituição."
     ]
    },
    "fr": {
@@ -72,6 +100,13 @@
      "Ce métier consiste à classer et décrire des documents pour qu'on puisse les retrouver.",
      "Ce métier veille à la conservation des documents historiques d'une institution.",
      "Personne chargée de garder et classer les documents qu'une institution accumule au fil du temps."
+    ],
+    "spiegazioni": [
+     "L'archiviste travaille entre rayonnages, cartons et vieux papiers.",
+     "Les archivistes travaillent dans les mairies, ministères, entreprises ou fondations.",
+     "L'archiviste range et catalogue les documents.",
+     "L'archiviste protège les documents historiques de l'humidité et de l'usure.",
+     "L'archiviste garde la mémoire écrite d'un organisme."
     ]
    },
    "de": {
@@ -86,9 +121,18 @@
      "Dokumente werden hier geordnet und beschrieben, damit man sie wiederfindet.",
      "Dieser Beruf kümmert sich um den Erhalt historischer Dokumente einer Einrichtung.",
      "Jemand, der beruflich die Dokumente aufbewahrt und ordnet, die eine Einrichtung über die Zeit sammelt."
+    ],
+    "spiegazioni": [
+     "Der Archivar arbeitet zwischen Regalen, Kisten und alten Papieren.",
+     "Archivare arbeiten in Rathäusern, Ministerien, Firmen oder Stiftungen.",
+     "Der Archivar ordnet und katalogisiert die Dokumente.",
+     "Der Archivar schützt historische Dokumente vor Feuchtigkeit und Verschleiß.",
+     "Der Archivar bewahrt das schriftliche Gedächtnis einer Einrichtung."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Mestiere conosciuto in tutti i paesi delle sei lingue, anche se poco comune."
  },
  {
   "id": "gen-090a126dc1abbcfe0418",
@@ -108,6 +152,13 @@
      "Fa parte della famiglia degli agrumi.",
      "Può avere polpa rosa e si mangia spesso a colazione.",
      "Grande agrume dal gusto amarognolo e acidulo."
+    ],
+    "spiegazioni": [
+     "Il pompelmo si compra al mercato insieme alle arance.",
+     "Il pompelmo è pieno di succo e di vitamina C.",
+     "Il pompelmo è un agrume, come limone e mandarino.",
+     "Il pompelmo rosa si mangia spesso a metà, a colazione.",
+     "Il pompelmo è un grosso agrume dal sapore amarognolo."
     ]
    },
    "en": {
@@ -121,6 +172,13 @@
      "It belongs to the citrus family.",
      "It can have pink flesh and is often eaten at breakfast.",
      "A large citrus fruit with a slightly bitter, tangy taste."
+    ],
+    "spiegazioni": [
+     "Grapefruit is bought at the market next to oranges.",
+     "Grapefruit is full of juice and vitamin C.",
+     "Grapefruit is a citrus fruit, like lemon and mandarin.",
+     "Pink grapefruit is often eaten halved at breakfast.",
+     "Grapefruit is a large citrus fruit with a bitter taste."
     ]
    },
    "es": {
@@ -136,6 +194,13 @@
      "Pertenece a la familia de los cítricos.",
      "Puede tener pulpa rosada y se suele comer en el desayuno.",
      "Cítrico grande de sabor algo amargo y ácido."
+    ],
+    "spiegazioni": [
+     "El pomelo se compra en el mercado junto a las naranjas.",
+     "El pomelo está lleno de zumo y vitamina C.",
+     "El pomelo es un cítrico, como el limón y la mandarina.",
+     "El pomelo rosa se come a menudo partido por la mitad en el desayuno.",
+     "El pomelo es un cítrico grande de sabor amargo."
     ]
    },
    "pt": {
@@ -151,6 +216,13 @@
      "Pertence à família das frutas cítricas.",
      "Pode ter polpa rosada e aparece muito no café da manhã.",
      "Cítrico grande de sabor levemente amargo e ácido."
+    ],
+    "spiegazioni": [
+     "A toranja se compra na feira junto com as laranjas.",
+     "A toranja é cheia de suco e de vitamina C.",
+     "A toranja é uma fruta cítrica, como o limão e a tangerina.",
+     "A toranja rosa se come muitas vezes cortada ao meio no café da manhã.",
+     "A toranja é uma fruta cítrica grande de sabor amargo."
     ]
    },
    "fr": {
@@ -165,6 +237,13 @@
      "Cela fait partie de la famille des agrumes.",
      "La chair peut être rose et on en mange souvent au petit-déjeuner.",
      "Gros agrume au goût légèrement amer et acidulé."
+    ],
+    "spiegazioni": [
+     "Le pamplemousse s'achète au marché à côté des oranges.",
+     "Le pamplemousse est plein de jus et de vitamine C.",
+     "Le pamplemousse est un agrume, comme le citron et la mandarine.",
+     "Le pamplemousse rose se mange souvent coupé en deux au petit-déjeuner.",
+     "Le pamplemousse est un gros agrume au goût amer."
     ]
    },
    "de": {
@@ -179,9 +258,18 @@
      "Es gehört zur Familie der Zitrusfrüchte.",
      "Das Fruchtfleisch kann rosa sein; oft isst man es zum Frühstück.",
      "Eine große Zitrusfrucht mit leicht bitterem, säuerlichem Geschmack."
+    ],
+    "spiegazioni": [
+     "Die Grapefruit kauft man auf dem Markt neben den Orangen.",
+     "Die Grapefruit ist voller Saft und Vitamin C.",
+     "Die Grapefruit ist eine Zitrusfrucht wie Zitrone und Mandarine.",
+     "Rosa Grapefruit isst man oft halbiert zum Frühstück.",
+     "Die Grapefruit ist eine große Zitrusfrucht mit bitterem Geschmack."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Frutto conosciuto in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-0917378581736eca0454",
@@ -200,6 +288,13 @@
      "Si trova più lontano dal Sole di Giove.",
      "Titano è la più grande delle sue lune.",
      "È il pianeta circondato dai più famosi anelli di ghiaccio e roccia."
+    ],
+    "spiegazioni": [
+     "Saturno si vede di notte anche senza telescopio.",
+     "Saturno è un gigante gassoso, senza un suolo su cui posarsi.",
+     "Saturno è il sesto pianeta, subito dopo Giove.",
+     "Titano, la luna più grande di Saturno, ha un'atmosfera densa.",
+     "Gli anelli di Saturno sono fatti di ghiaccio e polvere di roccia."
     ]
    },
    "en": {
@@ -212,6 +307,13 @@
      "It is farther from the Sun than Jupiter.",
      "Titan is the largest of its moons.",
      "It is the planet surrounded by the most famous rings of ice and rock."
+    ],
+    "spiegazioni": [
+     "Saturn can be seen at night even without a telescope.",
+     "Saturn is a gas giant with no ground to land on.",
+     "Saturn is the sixth planet, right after Jupiter.",
+     "Titan, Saturn's largest moon, has a thick atmosphere.",
+     "Saturn's rings are made of ice and rock dust."
     ]
    },
    "es": {
@@ -224,6 +326,13 @@
      "Está más lejos del Sol que Júpiter.",
      "Titán es la mayor de sus lunas.",
      "Es el planeta rodeado por los anillos de hielo y roca más famosos."
+    ],
+    "spiegazioni": [
+     "Saturno se ve de noche incluso sin telescopio.",
+     "Saturno es un gigante gaseoso, sin suelo donde posarse.",
+     "Saturno es el sexto planeta, justo después de Júpiter.",
+     "Titán, la luna más grande de Saturno, tiene una atmósfera densa.",
+     "Los anillos de Saturno son de hielo y polvo de roca."
     ]
    },
    "pt": {
@@ -236,6 +345,13 @@
      "Fica mais longe do Sol do que Júpiter.",
      "Titã é a maior de suas luas.",
      "É o planeta cercado pelos anéis de gelo e rocha mais famosos."
+    ],
+    "spiegazioni": [
+     "Saturno se vê à noite mesmo sem telescópio.",
+     "Saturno é um gigante gasoso, sem solo onde pousar.",
+     "Saturno é o sexto planeta, logo depois de Júpiter.",
+     "Titã, a maior lua de Saturno, tem uma atmosfera densa.",
+     "Os anéis de Saturno são de gelo e poeira de rocha."
     ]
    },
    "fr": {
@@ -248,6 +364,13 @@
      "Cela se trouve plus loin du Soleil que Jupiter.",
      "Titan est la plus grande de ses lunes.",
      "C'est la planète entourée des plus célèbres anneaux de glace et de roche."
+    ],
+    "spiegazioni": [
+     "Saturne se voit la nuit même sans télescope.",
+     "Saturne est une géante gazeuse, sans sol où se poser.",
+     "Saturne est la sixième planète, juste après Jupiter.",
+     "Titan, la plus grande lune de Saturne, a une atmosphère épaisse.",
+     "Les anneaux de Saturne sont faits de glace et de poussière de roche."
     ]
    },
    "de": {
@@ -260,9 +383,18 @@
      "Es ist weiter von der Sonne entfernt als Jupiter.",
      "Titan ist der größte seiner Monde.",
      "Der Planet mit den berühmtesten Ringen aus Eis und Gestein."
+    ],
+    "spiegazioni": [
+     "Saturn sieht man nachts auch ohne Teleskop.",
+     "Saturn ist ein Gasriese ohne Boden zum Landen.",
+     "Saturn ist der sechste Planet, gleich nach Jupiter.",
+     "Titan, der größte Mond des Saturn, hat eine dichte Atmosphäre.",
+     "Die Ringe des Saturn bestehen aus Eis und Gesteinsstaub."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Pianeta conosciuto in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-0a5c5380bf13966eb0c6",
@@ -284,6 +416,13 @@
      "Le cime alte possono essere innevate.",
      "Insieme ad altre simili forma una catena.",
      "Rilievo naturale molto alto rispetto al terreno circostante."
+    ],
+    "spiegazioni": [
+     "In montagna si fanno escursioni, scalate e passeggiate.",
+     "Più si sale in montagna, più l'aria diventa fresca.",
+     "Le cime delle montagne alte restano innevate a lungo.",
+     "Tante montagne in fila formano una catena, come le Alpi.",
+     "La montagna è un rilievo molto più alto del terreno intorno."
     ]
    },
    "en": {
@@ -298,6 +437,13 @@
      "Its highest peaks can be covered in snow.",
      "Together with others like it, it forms a chain.",
      "A natural rise of land much higher than the surrounding ground."
+    ],
+    "spiegazioni": [
+     "In the mountains people hike, climb and go for walks.",
+     "The higher you climb a mountain, the cooler the air gets.",
+     "The peaks of high mountains stay snowy for a long time.",
+     "Many mountains in a row form a range, like the Alps.",
+     "A mountain is a landform much higher than the land around it."
     ]
    },
    "es": {
@@ -312,6 +458,13 @@
      "Las cumbres más altas pueden estar nevadas.",
      "Junto con otros relieves parecidos forma una cordillera.",
      "Elevación natural del terreno, mucho más alta que lo que la rodea."
+    ],
+    "spiegazioni": [
+     "En la montaña se hacen excursiones, escaladas y paseos.",
+     "Cuanto más se sube a la montaña, más fresco es el aire.",
+     "Las cumbres de las montañas altas siguen nevadas mucho tiempo.",
+     "Muchas montañas en fila forman una cordillera, como los Alpes.",
+     "La montaña es un relieve mucho más alto que el terreno de alrededor."
     ]
    },
    "pt": {
@@ -326,6 +479,13 @@
      "Os picos mais altos podem ficar cobertos de neve.",
      "Junto com outros relevos parecidos forma uma cordilheira.",
      "Elevação natural do terreno, muito mais alta que o que está ao redor."
+    ],
+    "spiegazioni": [
+     "Na montanha se fazem trilhas, escaladas e passeios.",
+     "Quanto mais se sobe a montanha, mais fresco fica o ar.",
+     "Os picos das montanhas altas ficam nevados por muito tempo.",
+     "Muitas montanhas em fila formam uma cordilheira, como os Alpes.",
+     "A montanha é um relevo muito mais alto que o terreno em volta."
     ]
    },
    "fr": {
@@ -340,6 +500,13 @@
      "Les plus hauts sommets peuvent être enneigés.",
      "Avec d'autres reliefs semblables, cela forme une chaîne.",
      "Élévation naturelle du terrain, bien plus haute que ce qui l'entoure."
+    ],
+    "spiegazioni": [
+     "En montagne on fait des randonnées, de l'escalade et des balades.",
+     "Plus on monte en montagne, plus l'air devient frais.",
+     "Les sommets des hautes montagnes restent enneigés longtemps.",
+     "Beaucoup de montagnes alignées forment une chaîne, comme les Alpes.",
+     "La montagne est un relief bien plus haut que le terrain alentour."
     ]
    },
    "de": {
@@ -353,9 +520,18 @@
      "Die höchsten Gipfel können verschneit sein.",
      "Zusammen mit ähnlichen Erhebungen bildet es eine Kette.",
      "Eine natürliche Erhebung, die viel höher ist als das umliegende Land."
+    ],
+    "spiegazioni": [
+     "In den Bergen wandert, klettert und spaziert man.",
+     "Je höher man auf einen Berg steigt, desto kühler wird die Luft.",
+     "Die Gipfel hoher Berge bleiben lange verschneit.",
+     "Viele Berge in einer Reihe bilden ein Gebirge, wie die Alpen.",
+     "Ein Berg ist eine Erhebung, die viel höher ist als das Land ringsum."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Concetto universale in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-0bbfa3724e58bc5fb7a9",
@@ -374,6 +550,13 @@
      "Un giorno lì dura poche ore, perché gira molto in fretta.",
      "Una gigantesca tempesta forma una macchia rossa; Europa e Io sono sue lune.",
      "È il pianeta più grande del Sistema solare."
+    ],
+    "spiegazioni": [
+     "Giove di notte brilla come una stella molto luminosa.",
+     "Giove è fatto di gas e non ha una superficie solida.",
+     "Su Giove un giorno dura meno di dieci ore.",
+     "La Grande Macchia Rossa di Giove è una tempesta più grande della Terra.",
+     "Giove è il pianeta più grande del Sistema solare."
     ]
    },
    "en": {
@@ -386,6 +569,13 @@
      "A day there lasts only a few hours, because it spins very fast.",
      "A gigantic storm forms a red spot; Europa and Io are its moons.",
      "It is the largest planet in the Solar System."
+    ],
+    "spiegazioni": [
+     "At night Jupiter shines like a very bright star.",
+     "Jupiter is made of gas and has no solid surface.",
+     "On Jupiter a day lasts less than ten hours.",
+     "Jupiter's Great Red Spot is a storm bigger than the Earth.",
+     "Jupiter is the largest planet in the Solar System."
     ]
    },
    "es": {
@@ -398,6 +588,13 @@
      "Allí un día dura pocas horas, porque gira muy deprisa.",
      "Una tormenta gigantesca forma una mancha roja; Europa e Ío son sus lunas.",
      "Es el planeta más grande del sistema solar."
+    ],
+    "spiegazioni": [
+     "De noche Júpiter brilla como una estrella muy luminosa.",
+     "Júpiter está hecho de gas y no tiene superficie sólida.",
+     "En Júpiter un día dura menos de diez horas.",
+     "La Gran Mancha Roja de Júpiter es una tormenta mayor que la Tierra.",
+     "Júpiter es el planeta más grande del Sistema Solar."
     ]
    },
    "pt": {
@@ -410,6 +607,13 @@
      "Lá um dia dura poucas horas, porque gira muito depressa.",
      "Uma tempestade gigantesca forma uma mancha vermelha; Europa e Io são suas luas.",
      "É o maior planeta do Sistema Solar."
+    ],
+    "spiegazioni": [
+     "À noite Júpiter brilha como uma estrela muito luminosa.",
+     "Júpiter é feito de gás e não tem superfície sólida.",
+     "Em Júpiter um dia dura menos de dez horas.",
+     "A Grande Mancha Vermelha de Júpiter é uma tempestade maior que a Terra.",
+     "Júpiter é o maior planeta do Sistema Solar."
     ]
    },
    "fr": {
@@ -422,6 +626,13 @@
      "Une journée y dure quelques heures, car la rotation est très rapide.",
      "Une tempête gigantesque forme une tache rouge ; Europe et Io sont ses lunes.",
      "C'est la plus grande planète du Système solaire."
+    ],
+    "spiegazioni": [
+     "La nuit Jupiter brille comme une étoile très lumineuse.",
+     "Jupiter est faite de gaz et n'a pas de surface solide.",
+     "Sur Jupiter une journée dure moins de dix heures.",
+     "La Grande Tache rouge de Jupiter est une tempête plus grande que la Terre.",
+     "Jupiter est la plus grande planète du Système solaire."
     ]
    },
    "de": {
@@ -434,8 +645,17 @@
      "Ein Tag dauert dort nur wenige Stunden, weil es sich sehr schnell dreht.",
      "Ein riesiger Sturm bildet einen roten Fleck; Europa und Io sind seine Monde.",
      "Der größte Planet des Sonnensystems."
+    ],
+    "spiegazioni": [
+     "Nachts leuchtet Jupiter wie ein sehr heller Stern.",
+     "Jupiter besteht aus Gas und hat keine feste Oberfläche.",
+     "Auf Jupiter dauert ein Tag weniger als zehn Stunden.",
+     "Der Große Rote Fleck des Jupiter ist ein Sturm, größer als die Erde.",
+     "Jupiter ist der größte Planet des Sonnensystems."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Pianeta conosciuto in tutti i paesi delle sei lingue."
  }
 ]

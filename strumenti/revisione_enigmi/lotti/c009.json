@@ -1,47 +1,645 @@
 [
- {"id":"gen-3b8e545fb710ce97743e","parola":"curiosità","esito":"corretto","difficolta":"normal",
-  "motivo":"Gli indizi 4 e 5 erano la stessa definizione; il primo («spinge a fare domande») restringeva già molto. In tedesco evitato «neu» (Neugier).",
-  "lingue":{
-  "it":{"accettate":["curiosità"],"indizi":["Ce l'hanno i bambini, ma anche gli scienziati.","Può portare a nuove scoperte.","Spinge a fare domande e a esplorare.","Ti fa aprire una scatola solo per vedere cosa c'è dentro.","Desiderio di sapere o scoprire ciò che non si conosce."]},
-  "en":{"accettate":["curiosity"],"indizi":["Children have it, and so do scientists.","It can lead to new discoveries.","It drives you to ask questions and explore.","It makes you open a box just to see what's inside.","The desire to know or discover what you don't know yet."]},
-  "es":{"accettate":["curiosidad"],"indizi":["Es algo que tienen los niños y también los científicos.","Puede llevar a nuevos descubrimientos.","Empuja a hacer preguntas y a explorar.","Te hace abrir una caja solo para ver qué hay dentro.","Deseo de saber o descubrir lo que aún no se conoce."]},
-  "pt":{"accettate":["curiosidade"],"indizi":["É algo que as crianças têm, e os cientistas também.","Pode levar a novas descobertas.","Leva a fazer perguntas e a explorar.","Faz você abrir uma caixa só para ver o que tem dentro.","Desejo de saber ou descobrir o que ainda não se conhece."]},
-  "fr":{"accettate":["curiosité"],"indizi":["Les enfants en ont, et les scientifiques aussi.","Cela peut mener à de nouvelles découvertes.","Cela pousse à poser des questions et à explorer.","Cela te fait ouvrir une boîte juste pour voir ce qu'il y a dedans.","Désir de savoir ou de découvrir ce qu'on ne connaît pas encore."]},
-  "de":{"accettate":["Neugier","Neugierde"],"indizi":["Kinder haben es, Wissenschaftler auch.","Es kann zu Entdeckungen führen.","Es treibt dazu an, Fragen zu stellen und zu erkunden.","Es bringt dich dazu, eine Kiste zu öffnen, nur um hineinzuschauen.","Der Wunsch, Unbekanntes zu wissen oder zu entdecken."]}}},
- {"id":"gen-3c9889a5f6626e5a14de","parola":"pittura","esito":"corretto","difficolta":"normal",
-  "motivo":"«Astratta» e «realizzata» al femminile tradivano il genere. In inglese evitato «paint», in tedesco «malen» (radici della risposta).",
-  "lingue":{
-  "it":{"accettate":["pittura","pitture"],"indizi":["Può rappresentare la realtà oppure niente di riconoscibile.","Usa colori e forme.","Si può fare su tela, su legno o su un muro.","Si pratica spesso con pennelli e pigmenti.","Arte di creare immagini stendendo colori su una superficie."]},
-  "en":{"accettate":["painting"],"indizi":["It can show reality or nothing recognisable at all.","It uses colours and shapes.","It can be done on canvas, wood or a wall.","It is often done with brushes and pigments.","The art of creating images by spreading colours on a surface."]},
-  "es":{"accettate":["pintura"],"indizi":["Puede representar la realidad o nada reconocible.","Usa colores y formas.","Se puede hacer sobre lienzo, madera o una pared.","Se practica a menudo con pinceles y pigmentos.","Arte de crear imágenes extendiendo colores sobre una superficie."]},
-  "pt":{"accettate":["pintura"],"indizi":["Pode representar a realidade ou nada reconhecível.","Usa cores e formas.","Dá para fazer em tela, madeira ou parede.","Pratica-se muitas vezes com pincéis e pigmentos.","Arte de criar imagens espalhando cores sobre uma superfície."]},
-  "fr":{"accettate":["peinture"],"indizi":["Cela peut représenter la réalité ou rien de reconnaissable.","Cela utilise des couleurs et des formes.","Cela se fait sur toile, sur bois ou sur un mur.","Cela se pratique souvent avec des pinceaux et des pigments.","Art de créer des images en étalant des couleurs sur une surface."]},
-  "de":{"accettate":["Malerei"],"indizi":["Es kann die Wirklichkeit zeigen oder gar nichts Erkennbares.","Es arbeitet mit Farben und Formen.","Man macht es auf Leinwand, Holz oder einer Wand.","Oft braucht man dafür Pinsel und Pigmente.","Die Kunst, Bilder zu schaffen, indem man Farben auf eine Fläche aufträgt."]}}},
- {"id":"gen-3e21805407b5a238ec5b","parola":"coccinella","esito":"corretto","difficolta":"easy",
-  "motivo":"Conteneva un numero («sette punti») e un maschile («un alleato») per una parola femminile. Gli afidi al secondo indizio restringevano troppo presto. In inglese evitati «lady», «bird» e «bug», in tedesco «Käfer».",
-  "lingue":{
-  "it":{"accettate":["coccinella","coccinelle"],"indizi":["Chi coltiva le piante mi considera un aiuto prezioso.","Le mie ali sono protette da elitre dure.","Mi nutro spesso di afidi.","Una specie comune ha puntini neri sul dorso rosso.","Sono un piccolo coleottero tondo e colorato che si posa volentieri sulle dita."]},
-  "en":{"accettate":["ladybird","ladybug","ladybirds","ladybugs"],"indizi":["Gardeners consider me a precious helper.","My wings are protected by hard wing cases.","I often feed on aphids.","A common species has black spots on a red back.","I am a small, round, colourful beetle that happily lands on fingers."]},
-  "es":{"accettate":["mariquita","catarina","vaquita de san antonio"],"indizi":["Quien cultiva plantas me considera una ayuda valiosa.","Mis alas están protegidas por élitros duros.","Me alimento a menudo de pulgones.","Una especie común tiene puntos negros sobre el dorso rojo.","Soy un pequeño escarabajo redondo y colorido que se posa en los dedos."]},
-  "pt":{"accettate":["joaninha","joaninhas"],"indizi":["Quem cultiva plantas me considera uma ajuda preciosa.","Minhas asas são protegidas por élitros duros.","Muitas vezes me alimento de pulgões.","Uma espécie comum tem pintas pretas nas costas vermelhas.","Sou um pequeno besouro redondo e colorido que gosta de pousar nos dedos."]},
-  "fr":{"accettate":["coccinelle","coccinelles"],"indizi":["Les jardiniers me considèrent comme une aide précieuse.","Mes ailes sont protégées par des élytres durs.","Je me nourris souvent de pucerons.","Une espèce courante porte des points noirs sur un dos rouge.","Je suis un petit scarabée rond et coloré qui se pose volontiers sur les doigts."]},
-  "de":{"accettate":["Marienkäfer"],"indizi":["Wer Pflanzen anbaut, hält mich für eine wertvolle Hilfe.","Meine Flügel sind von harten Deckflügeln geschützt.","Ich fresse oft Blattläuse.","Eine häufige Art hat schwarze Punkte auf rotem Rücken.","Ich bin ein kleines, rundes, buntes Insekt, das gern auf Fingern landet."]}}},
- {"id":"gen-3e9d471e09117efffcbd","parola":"speranza","esito":"corretto","difficolta":"normal",
-  "motivo":"Gli indizi 4 e 5 erano la stessa frase; «rivolta» al femminile tradiva il genere. In spagnolo, portoghese, francese e tedesco il verbo «aspettare/sperare» è la radice della risposta (esperar, espérer, hoffen): evitato.",
-  "lingue":{
-  "it":{"accettate":["speranza","speranze"],"indizi":["Può sostenere nei momenti difficili.","Guarda sempre verso il futuro.","Riguarda qualcosa che si desidera ma che ancora non c'è.","Ti fa aspettare con fiducia che le cose andranno bene.","Attesa fiduciosa di qualcosa di buono."]},
-  "en":{"accettate":["hope"],"indizi":["It can hold you up in hard times.","It always looks towards the future.","It concerns something you want that isn't here yet.","It makes you wait trustfully for things to turn out well.","Trusting expectation of something good."]},
-  "es":{"accettate":["esperanza"],"indizi":["Puede sostenerte en los momentos difíciles.","Siempre mira hacia el futuro.","Tiene que ver con algo que deseas y que aún no ha llegado.","Te hace confiar en que todo saldrá bien.","Confianza en que llegará algo bueno."]},
-  "pt":{"accettate":["esperança"],"indizi":["Pode dar força nos momentos difíceis.","Sempre olha para o futuro.","Tem a ver com algo que se deseja e que ainda não chegou.","Faz confiar que tudo vai dar certo.","Confiança de que algo bom vai acontecer."]},
-  "fr":{"accettate":["espoir","espérance"],"indizi":["Cela peut soutenir dans les moments difficiles.","Cela regarde toujours vers l'avenir.","Cela concerne quelque chose qu'on désire et qui n'est pas encore là.","Cela fait croire avec confiance que tout ira bien.","Attente confiante de quelque chose de bon."]},
-  "de":{"accettate":["Hoffnung"],"indizi":["Es kann in schweren Zeiten Halt geben.","Es blickt immer in die Zukunft.","Es geht um etwas, das man sich wünscht, das aber noch nicht da ist.","Es lässt einen zuversichtlich glauben, dass alles gut wird.","Zuversichtliches Warten auf etwas Gutes."]}}},
- {"id":"gen-3f8561f7c9f8c663b767","parola":"stalattite","esito":"corretto","difficolta":"normal",
-  "motivo":"Scala buona, ma gli indizi 4 e 5 dicevano entrambi «dal soffitto». L'ultimo ora la distingue dalla stalagmite. In tedesco evitato «tropfen» (Tropfstein).",
-  "lingue":{
-  "it":{"accettate":["stalattite","stalattiti"],"indizi":["Si forma lentamente.","Dipende spesso da acqua ricca di minerali.","Si trova nelle cavità rocciose.","Si sviluppa verso il basso a partire dal soffitto.","Concrezione di calcare che pende dalle volte delle grotte, opposta a quella che sale dal suolo."]},
-  "en":{"accettate":["stalactite","stalactites"],"indizi":["It forms slowly.","It usually depends on mineral-rich water.","It is found in rocky hollows.","It grows downwards from the ceiling.","A limestone formation hanging from a cave roof, opposite the one rising from the floor."]},
-  "es":{"accettate":["estalactita","estalactitas"],"indizi":["Se forma lentamente.","Suele depender de agua rica en minerales.","Se encuentra en cavidades rocosas.","Crece hacia abajo desde el techo.","Formación de caliza que cuelga de la bóveda de las cuevas, opuesta a la que sube del suelo."]},
-  "pt":{"accettate":["estalactite","estalactites"],"indizi":["Forma-se lentamente.","Costuma depender de água rica em minerais.","Encontra-se em cavidades rochosas.","Cresce para baixo a partir do teto.","Formação de calcário que pende da abóbada das cavernas, oposta à que sobe do chão."]},
-  "fr":{"accettate":["stalactite","stalactites"],"indizi":["Cela se forme lentement.","Cela dépend souvent d'une eau riche en minéraux.","On en trouve dans les cavités rocheuses.","Cela pousse vers le bas à partir du plafond.","Concrétion calcaire suspendue à la voûte des grottes, à l'opposé de celle qui monte du sol."]},
-  "de":{"accettate":["Stalaktit","Stalaktiten"],"indizi":["Es bildet sich langsam.","Meist hängt es von mineralreichem Wasser ab.","Man findet es in Felshöhlungen.","Es wächst von der Decke nach unten.","Ein Kalkgebilde, das von Höhlengewölben hängt, Gegenstück zu dem, das vom Boden wächst."]}}}
+ {
+  "id": "gen-3b8e545fb710ce97743e",
+  "parola": "curiosità",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi 4 e 5 erano la stessa definizione; il primo («spinge a fare domande») restringeva già molto. In tedesco evitato «neu» (Neugier).",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "curiosità"
+    ],
+    "indizi": [
+     "Ce l'hanno i bambini, ma anche gli scienziati.",
+     "Può portare a nuove scoperte.",
+     "Spinge a fare domande e a esplorare.",
+     "Ti fa aprire una scatola solo per vedere cosa c'è dentro.",
+     "Desiderio di sapere o scoprire ciò che non si conosce."
+    ],
+    "spiegazioni": [
+     "I bambini e gli scienziati sono spinti dalla stessa curiosità.",
+     "Molte grandi scoperte sono nate dalla curiosità.",
+     "La curiosità ci fa fare domande ed esplorare posti nuovi.",
+     "Per curiosità si apre un pacco solo per vedere cosa contiene.",
+     "La curiosità è il desiderio di sapere ciò che non si conosce."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "curiosity"
+    ],
+    "indizi": [
+     "Children have it, and so do scientists.",
+     "It can lead to new discoveries.",
+     "It drives you to ask questions and explore.",
+     "It makes you open a box just to see what's inside.",
+     "The desire to know or discover what you don't know yet."
+    ],
+    "spiegazioni": [
+     "Children and scientists are driven by the same curiosity.",
+     "Many great discoveries were born from curiosity.",
+     "Curiosity makes us ask questions and explore new places.",
+     "Out of curiosity people open a box just to see what is inside.",
+     "Curiosity is the wish to know what we do not know."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "curiosidad"
+    ],
+    "indizi": [
+     "Es algo que tienen los niños y también los científicos.",
+     "Puede llevar a nuevos descubrimientos.",
+     "Empuja a hacer preguntas y a explorar.",
+     "Te hace abrir una caja solo para ver qué hay dentro.",
+     "Deseo de saber o descubrir lo que aún no se conoce."
+    ],
+    "spiegazioni": [
+     "Los niños y los científicos se mueven por la misma curiosidad.",
+     "Muchos grandes descubrimientos nacieron de la curiosidad.",
+     "La curiosidad nos hace preguntar y explorar sitios nuevos.",
+     "Por curiosidad se abre una caja solo para ver qué hay dentro.",
+     "La curiosidad es el deseo de saber lo que no se conoce."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "curiosidade"
+    ],
+    "indizi": [
+     "É algo que as crianças têm, e os cientistas também.",
+     "Pode levar a novas descobertas.",
+     "Leva a fazer perguntas e a explorar.",
+     "Faz você abrir uma caixa só para ver o que tem dentro.",
+     "Desejo de saber ou descobrir o que ainda não se conhece."
+    ],
+    "spiegazioni": [
+     "Crianças e cientistas são movidos pela mesma curiosidade.",
+     "Muitas grandes descobertas nasceram da curiosidade.",
+     "A curiosidade nos faz perguntar e explorar lugares novos.",
+     "Por curiosidade se abre uma caixa só para ver o que tem dentro.",
+     "A curiosidade é a vontade de saber o que não se conhece."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "curiosité"
+    ],
+    "indizi": [
+     "Les enfants en ont, et les scientifiques aussi.",
+     "Cela peut mener à de nouvelles découvertes.",
+     "Cela pousse à poser des questions et à explorer.",
+     "Cela te fait ouvrir une boîte juste pour voir ce qu'il y a dedans.",
+     "Désir de savoir ou de découvrir ce qu'on ne connaît pas encore."
+    ],
+    "spiegazioni": [
+     "Les enfants et les scientifiques sont poussés par la même curiosité.",
+     "Beaucoup de grandes découvertes sont nées de la curiosité.",
+     "La curiosité nous fait poser des questions et explorer de nouveaux lieux.",
+     "Par curiosité on ouvre une boîte juste pour voir ce qu'elle contient.",
+     "La curiosité est le désir de savoir ce qu'on ne connaît pas."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Neugier",
+     "Neugierde"
+    ],
+    "indizi": [
+     "Kinder haben es, Wissenschaftler auch.",
+     "Es kann zu Entdeckungen führen.",
+     "Es treibt dazu an, Fragen zu stellen und zu erkunden.",
+     "Es bringt dich dazu, eine Kiste zu öffnen, nur um hineinzuschauen.",
+     "Der Wunsch, Unbekanntes zu wissen oder zu entdecken."
+    ],
+    "spiegazioni": [
+     "Kinder und Forscher treibt dieselbe Neugier an.",
+     "Viele große Entdeckungen entstanden aus Neugier.",
+     "Neugier bringt uns dazu, Fragen zu stellen und Neues zu erkunden.",
+     "Aus Neugier öffnet man eine Schachtel, nur um hineinzusehen.",
+     "Neugier ist der Wunsch, Unbekanntes zu erfahren."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Concetto universale in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-3c9889a5f6626e5a14de",
+  "parola": "pittura",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Astratta» e «realizzata» al femminile tradivano il genere. In inglese evitato «paint», in tedesco «malen» (radici della risposta).",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "pittura",
+     "pitture"
+    ],
+    "indizi": [
+     "Può rappresentare la realtà oppure niente di riconoscibile.",
+     "Usa colori e forme.",
+     "Si può fare su tela, su legno o su un muro.",
+     "Si pratica spesso con pennelli e pigmenti.",
+     "Arte di creare immagini stendendo colori su una superficie."
+    ],
+    "spiegazioni": [
+     "La pittura può ritrarre paesaggi veri oppure forme astratte.",
+     "La pittura lavora con colori, linee e forme.",
+     "Si dipinge su tela, su tavole di legno o sui muri, come negli affreschi.",
+     "Il pittore usa pennelli e colori a olio, acrilici o acquerelli.",
+     "La pittura è l'arte di creare immagini stendendo colori su una superficie."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "painting"
+    ],
+    "indizi": [
+     "It can show reality or nothing recognisable at all.",
+     "It uses colours and shapes.",
+     "It can be done on canvas, wood or a wall.",
+     "It is often done with brushes and pigments.",
+     "The art of creating images by spreading colours on a surface."
+    ],
+    "spiegazioni": [
+     "Painting can show real landscapes or abstract shapes.",
+     "Painting works with colours, lines and shapes.",
+     "People paint on canvas, wooden panels or walls, as in frescoes.",
+     "A painter uses brushes and oils, acrylics or watercolours.",
+     "Painting is the art of making images by spreading colour on a surface."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "pintura"
+    ],
+    "indizi": [
+     "Puede representar la realidad o nada reconocible.",
+     "Usa colores y formas.",
+     "Se puede hacer sobre lienzo, madera o una pared.",
+     "Se practica a menudo con pinceles y pigmentos.",
+     "Arte de crear imágenes extendiendo colores sobre una superficie."
+    ],
+    "spiegazioni": [
+     "La pintura puede retratar paisajes reales o formas abstractas.",
+     "La pintura trabaja con colores, líneas y formas.",
+     "Se pinta sobre lienzo, tabla o muros, como en los frescos.",
+     "El pintor usa pinceles y óleos, acrílicos o acuarelas.",
+     "La pintura es el arte de crear imágenes extendiendo color sobre una superficie."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "pintura"
+    ],
+    "indizi": [
+     "Pode representar a realidade ou nada reconhecível.",
+     "Usa cores e formas.",
+     "Dá para fazer em tela, madeira ou parede.",
+     "Pratica-se muitas vezes com pincéis e pigmentos.",
+     "Arte de criar imagens espalhando cores sobre uma superfície."
+    ],
+    "spiegazioni": [
+     "A pintura pode retratar paisagens reais ou formas abstratas.",
+     "A pintura trabalha com cores, linhas e formas.",
+     "Pinta-se em tela, em tábuas de madeira ou em paredes, como nos afrescos.",
+     "O pintor usa pincéis e tintas a óleo, acrílicas ou aquarelas.",
+     "A pintura é a arte de criar imagens espalhando cor sobre uma superfície."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "peinture"
+    ],
+    "indizi": [
+     "Cela peut représenter la réalité ou rien de reconnaissable.",
+     "Cela utilise des couleurs et des formes.",
+     "Cela se fait sur toile, sur bois ou sur un mur.",
+     "Cela se pratique souvent avec des pinceaux et des pigments.",
+     "Art de créer des images en étalant des couleurs sur une surface."
+    ],
+    "spiegazioni": [
+     "La peinture peut montrer des paysages réels ou des formes abstraites.",
+     "La peinture travaille avec des couleurs, des lignes et des formes.",
+     "On peint sur toile, sur bois ou sur les murs, comme les fresques.",
+     "Le peintre utilise pinceaux et peintures à l'huile, acryliques ou aquarelles.",
+     "La peinture est l'art de créer des images en étalant des couleurs sur une surface."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Malerei"
+    ],
+    "indizi": [
+     "Es kann die Wirklichkeit zeigen oder gar nichts Erkennbares.",
+     "Es arbeitet mit Farben und Formen.",
+     "Man macht es auf Leinwand, Holz oder einer Wand.",
+     "Oft braucht man dafür Pinsel und Pigmente.",
+     "Die Kunst, Bilder zu schaffen, indem man Farben auf eine Fläche aufträgt."
+    ],
+    "spiegazioni": [
+     "Malerei kann echte Landschaften oder abstrakte Formen zeigen.",
+     "Malerei arbeitet mit Farben, Linien und Formen.",
+     "Man malt auf Leinwand, Holztafeln oder Wände, wie bei Fresken.",
+     "Der Maler nutzt Pinsel und Öl-, Acryl- oder Aquarellfarben.",
+     "Malerei ist die Kunst, Bilder durch Farbauftrag auf eine Fläche zu schaffen."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Arte conosciuta in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-3e21805407b5a238ec5b",
+  "parola": "coccinella",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Conteneva un numero («sette punti») e un maschile («un alleato») per una parola femminile. Gli afidi al secondo indizio restringevano troppo presto. In inglese evitati «lady», «bird» e «bug», in tedesco «Käfer».",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "coccinella",
+     "coccinelle"
+    ],
+    "indizi": [
+     "Chi coltiva le piante mi considera un aiuto prezioso.",
+     "Le mie ali sono protette da elitre dure.",
+     "Mi nutro spesso di afidi.",
+     "Una specie comune ha puntini neri sul dorso rosso.",
+     "Sono un piccolo coleottero tondo e colorato che si posa volentieri sulle dita."
+    ],
+    "spiegazioni": [
+     "I giardinieri amano la coccinella perché protegge le piante.",
+     "Le ali della coccinella sono coperte da due gusci duri e colorati.",
+     "La coccinella mangia afidi, i pidocchi delle piante.",
+     "La coccinella più nota è rossa con puntini neri.",
+     "La coccinella è un piccolo coleottero tondo che porta fortuna."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "ladybird",
+     "ladybug",
+     "ladybirds",
+     "ladybugs"
+    ],
+    "indizi": [
+     "Gardeners consider me a precious helper.",
+     "My wings are protected by hard wing cases.",
+     "I often feed on aphids.",
+     "A common species has black spots on a red back.",
+     "I am a small, round, colourful beetle that happily lands on fingers."
+    ],
+    "spiegazioni": [
+     "Gardeners love ladybirds because they protect plants.",
+     "A ladybird's wings are covered by hard, coloured cases.",
+     "The ladybird eats aphids, the lice of plants.",
+     "The best-known ladybird is red with black spots.",
+     "The ladybird is a small round beetle said to bring luck."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "mariquita",
+     "catarina",
+     "vaquita de san antonio"
+    ],
+    "indizi": [
+     "Quien cultiva plantas me considera una ayuda valiosa.",
+     "Mis alas están protegidas por élitros duros.",
+     "Me alimento a menudo de pulgones.",
+     "Una especie común tiene puntos negros sobre el dorso rojo.",
+     "Soy un pequeño escarabajo redondo y colorido que se posa en los dedos."
+    ],
+    "spiegazioni": [
+     "Los jardineros aprecian la mariquita porque protege las plantas.",
+     "Las alas de la mariquita están cubiertas por caparazones duros y de colores.",
+     "La mariquita come pulgones, los piojos de las plantas.",
+     "La mariquita más conocida es roja con puntos negros.",
+     "La mariquita es un pequeño escarabajo redondo que trae suerte."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "joaninha",
+     "joaninhas"
+    ],
+    "indizi": [
+     "Quem cultiva plantas me considera uma ajuda preciosa.",
+     "Minhas asas são protegidas por élitros duros.",
+     "Muitas vezes me alimento de pulgões.",
+     "Uma espécie comum tem pintas pretas nas costas vermelhas.",
+     "Sou um pequeno besouro redondo e colorido que gosta de pousar nos dedos."
+    ],
+    "spiegazioni": [
+     "Os jardineiros gostam da joaninha porque protege as plantas.",
+     "As asas da joaninha são cobertas por cascas duras e coloridas.",
+     "A joaninha come pulgões, os piolhos das plantas.",
+     "A joaninha mais conhecida é vermelha com bolinhas pretas.",
+     "A joaninha é um pequeno besouro redondo que dá sorte."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "coccinelle",
+     "coccinelles"
+    ],
+    "indizi": [
+     "Les jardiniers me considèrent comme une aide précieuse.",
+     "Mes ailes sont protégées par des élytres durs.",
+     "Je me nourris souvent de pucerons.",
+     "Une espèce courante porte des points noirs sur un dos rouge.",
+     "Je suis un petit scarabée rond et coloré qui se pose volontiers sur les doigts."
+    ],
+    "spiegazioni": [
+     "Les jardiniers aiment la coccinelle car elle protège les plantes.",
+     "Les ailes de la coccinelle sont couvertes par des carapaces dures et colorées.",
+     "La coccinelle mange les pucerons, les poux des plantes.",
+     "La coccinelle la plus connue est rouge à points noirs.",
+     "La coccinelle est un petit scarabée rond qui porte bonheur."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Marienkäfer"
+    ],
+    "indizi": [
+     "Wer Pflanzen anbaut, hält mich für eine wertvolle Hilfe.",
+     "Meine Flügel sind von harten Deckflügeln geschützt.",
+     "Ich fresse oft Blattläuse.",
+     "Eine häufige Art hat schwarze Punkte auf rotem Rücken.",
+     "Ich bin ein kleines, rundes, buntes Insekt, das gern auf Fingern landet."
+    ],
+    "spiegazioni": [
+     "Gärtner mögen den Marienkäfer, weil er Pflanzen schützt.",
+     "Die Flügel des Marienkäfers sind von harten, bunten Deckflügeln geschützt.",
+     "Der Marienkäfer frisst Blattläuse.",
+     "Der bekannteste Marienkäfer ist rot mit schwarzen Punkten.",
+     "Der Marienkäfer ist ein kleiner runder Käfer, der Glück bringen soll."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Insetto conosciuto in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-3e9d471e09117efffcbd",
+  "parola": "speranza",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi 4 e 5 erano la stessa frase; «rivolta» al femminile tradiva il genere. In spagnolo, portoghese, francese e tedesco il verbo «aspettare/sperare» è la radice della risposta (esperar, espérer, hoffen): evitato.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "speranza",
+     "speranze"
+    ],
+    "indizi": [
+     "Può sostenere nei momenti difficili.",
+     "Guarda sempre verso il futuro.",
+     "Riguarda qualcosa che si desidera ma che ancora non c'è.",
+     "Ti fa aspettare con fiducia che le cose andranno bene.",
+     "Attesa fiduciosa di qualcosa di buono."
+    ],
+    "spiegazioni": [
+     "La speranza aiuta ad andare avanti nei momenti duri.",
+     "La speranza è sempre rivolta al domani.",
+     "Si spera in qualcosa che si desidera e che non è ancora arrivato.",
+     "Chi ha speranza aspetta con fiducia che le cose migliorino.",
+     "La speranza è l'attesa fiduciosa di qualcosa di buono."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "hope"
+    ],
+    "indizi": [
+     "It can hold you up in hard times.",
+     "It always looks towards the future.",
+     "It concerns something you want that isn't here yet.",
+     "It makes you wait trustfully for things to turn out well.",
+     "Trusting expectation of something good."
+    ],
+    "spiegazioni": [
+     "Hope helps us keep going in hard times.",
+     "Hope always looks towards tomorrow.",
+     "We hope for something we want that has not come yet.",
+     "Someone with hope waits trusting that things will get better.",
+     "Hope is the trusting wait for something good."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "esperanza"
+    ],
+    "indizi": [
+     "Puede sostenerte en los momentos difíciles.",
+     "Siempre mira hacia el futuro.",
+     "Tiene que ver con algo que deseas y que aún no ha llegado.",
+     "Te hace confiar en que todo saldrá bien.",
+     "Confianza en que llegará algo bueno."
+    ],
+    "spiegazioni": [
+     "La esperanza ayuda a seguir adelante en los momentos duros.",
+     "La esperanza mira siempre al mañana.",
+     "Se espera algo que se desea y que aún no ha llegado.",
+     "Quien tiene esperanza espera con confianza que las cosas mejoren.",
+     "La esperanza es la espera confiada de algo bueno."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "esperança"
+    ],
+    "indizi": [
+     "Pode dar força nos momentos difíceis.",
+     "Sempre olha para o futuro.",
+     "Tem a ver com algo que se deseja e que ainda não chegou.",
+     "Faz confiar que tudo vai dar certo.",
+     "Confiança de que algo bom vai acontecer."
+    ],
+    "spiegazioni": [
+     "A esperança ajuda a seguir em frente nos momentos difíceis.",
+     "A esperança olha sempre para o amanhã.",
+     "Espera-se algo que se deseja e que ainda não chegou.",
+     "Quem tem esperança aguarda confiante que as coisas melhorem.",
+     "A esperança é a espera confiante de algo bom."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "espoir",
+     "espérance"
+    ],
+    "indizi": [
+     "Cela peut soutenir dans les moments difficiles.",
+     "Cela regarde toujours vers l'avenir.",
+     "Cela concerne quelque chose qu'on désire et qui n'est pas encore là.",
+     "Cela fait croire avec confiance que tout ira bien.",
+     "Attente confiante de quelque chose de bon."
+    ],
+    "spiegazioni": [
+     "L'espoir aide à tenir dans les moments durs.",
+     "L'espoir regarde toujours vers demain.",
+     "On espère quelque chose qu'on désire et qui n'est pas encore là.",
+     "Celui qui a de l'espoir attend avec confiance que tout s'arrange.",
+     "L'espoir est l'attente confiante de quelque chose de bon."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Hoffnung"
+    ],
+    "indizi": [
+     "Es kann in schweren Zeiten Halt geben.",
+     "Es blickt immer in die Zukunft.",
+     "Es geht um etwas, das man sich wünscht, das aber noch nicht da ist.",
+     "Es lässt einen zuversichtlich glauben, dass alles gut wird.",
+     "Zuversichtliches Warten auf etwas Gutes."
+    ],
+    "spiegazioni": [
+     "Hoffnung hilft, in schweren Zeiten weiterzumachen.",
+     "Hoffnung blickt immer nach vorn.",
+     "Man hofft auf etwas, das man sich wünscht und das noch nicht da ist.",
+     "Wer Hoffnung hat, wartet zuversichtlich auf Besserung.",
+     "Hoffnung ist das zuversichtliche Warten auf etwas Gutes."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Concetto universale in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-3f8561f7c9f8c663b767",
+  "parola": "stalattite",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Scala buona, ma gli indizi 4 e 5 dicevano entrambi «dal soffitto». L'ultimo ora la distingue dalla stalagmite. In tedesco evitato «tropfen» (Tropfstein).",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "stalattite",
+     "stalattiti"
+    ],
+    "indizi": [
+     "Si forma lentamente.",
+     "Dipende spesso da acqua ricca di minerali.",
+     "Si trova nelle cavità rocciose.",
+     "Si sviluppa verso il basso a partire dal soffitto.",
+     "Concrezione di calcare che pende dalle volte delle grotte, opposta a quella che sale dal suolo."
+    ],
+    "spiegazioni": [
+     "Una stalattite cresce di pochi millimetri in un secolo.",
+     "Le stalattiti nascono dall'acqua che gocciola carica di calcare.",
+     "Le stalattiti si trovano nelle grotte.",
+     "La stalattite pende dal soffitto, la stalagmite sale dal pavimento.",
+     "La stalattite è una punta di calcare appesa alla volta di una grotta."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "stalactite",
+     "stalactites"
+    ],
+    "indizi": [
+     "It forms slowly.",
+     "It usually depends on mineral-rich water.",
+     "It is found in rocky hollows.",
+     "It grows downwards from the ceiling.",
+     "A limestone formation hanging from a cave roof, opposite the one rising from the floor."
+    ],
+    "spiegazioni": [
+     "A stalactite grows just a few millimetres in a century.",
+     "Stalactites form from dripping water full of limestone.",
+     "Stalactites are found in caves.",
+     "A stalactite hangs from the ceiling, a stalagmite rises from the floor.",
+     "A stalactite is a limestone spike hanging from a cave roof."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "estalactita",
+     "estalactitas"
+    ],
+    "indizi": [
+     "Se forma lentamente.",
+     "Suele depender de agua rica en minerales.",
+     "Se encuentra en cavidades rocosas.",
+     "Crece hacia abajo desde el techo.",
+     "Formación de caliza que cuelga de la bóveda de las cuevas, opuesta a la que sube del suelo."
+    ],
+    "spiegazioni": [
+     "Una estalactita crece pocos milímetros en un siglo.",
+     "Las estalactitas nacen del agua que gotea cargada de caliza.",
+     "Las estalactitas se encuentran en las cuevas.",
+     "La estalactita cuelga del techo, la estalagmita sube del suelo.",
+     "La estalactita es una punta de caliza que cuelga del techo de una cueva."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "estalactite",
+     "estalactites"
+    ],
+    "indizi": [
+     "Forma-se lentamente.",
+     "Costuma depender de água rica em minerais.",
+     "Encontra-se em cavidades rochosas.",
+     "Cresce para baixo a partir do teto.",
+     "Formação de calcário que pende da abóbada das cavernas, oposta à que sobe do chão."
+    ],
+    "spiegazioni": [
+     "Uma estalactite cresce poucos milímetros em um século.",
+     "As estalactites nascem da água que pinga carregada de calcário.",
+     "As estalactites ficam em cavernas.",
+     "A estalactite pende do teto, a estalagmite sobe do chão.",
+     "A estalactite é uma ponta de calcário pendurada no teto de uma caverna."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "stalactite",
+     "stalactites"
+    ],
+    "indizi": [
+     "Cela se forme lentement.",
+     "Cela dépend souvent d'une eau riche en minéraux.",
+     "On en trouve dans les cavités rocheuses.",
+     "Cela pousse vers le bas à partir du plafond.",
+     "Concrétion calcaire suspendue à la voûte des grottes, à l'opposé de celle qui monte du sol."
+    ],
+    "spiegazioni": [
+     "Une stalactite grandit de quelques millimètres par siècle.",
+     "Les stalactites naissent de l'eau qui goutte chargée de calcaire.",
+     "Les stalactites se trouvent dans les grottes.",
+     "La stalactite pend du plafond, la stalagmite monte du sol.",
+     "La stalactite est une pointe de calcaire suspendue à la voûte d'une grotte."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Stalaktit",
+     "Stalaktiten"
+    ],
+    "indizi": [
+     "Es bildet sich langsam.",
+     "Meist hängt es von mineralreichem Wasser ab.",
+     "Man findet es in Felshöhlungen.",
+     "Es wächst von der Decke nach unten.",
+     "Ein Kalkgebilde, das von Höhlengewölben hängt, Gegenstück zu dem, das vom Boden wächst."
+    ],
+    "spiegazioni": [
+     "Ein Stalaktit wächst nur wenige Millimeter in einem Jahrhundert.",
+     "Stalaktiten entstehen aus tropfendem, kalkhaltigem Wasser.",
+     "Stalaktiten findet man in Höhlen.",
+     "Der Stalaktit hängt von der Decke, der Stalagmit wächst vom Boden.",
+     "Der Stalaktit ist eine Kalkspitze, die von der Höhlendecke hängt."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Formazione naturale conosciuta con lo stesso nome nei paesi delle sei lingue."
+ }
 ]

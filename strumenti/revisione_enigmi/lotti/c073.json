@@ -1,0 +1,650 @@
+[
+ {
+  "id": "enc-G049",
+  "parola": "groenlandia",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Coperta» tradiva il genere femminile e il quinto indizio era una definizione: indizi resi neutri, con i luoghi (Danimarca, Atlantico) solo negli ultimi due. In inglese e tedesco non si cita il verde perché è la radice del nome.",
+  "portata": "internazionale",
+  "motivoPortata": "Isola conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "groenlandia"
+    ],
+    "indizi": [
+     "È un luogo.",
+     "È quasi tutto coperto da una spessa calotta di ghiaccio.",
+     "Ci vivono pochissime persone, soprattutto inuit.",
+     "Il suo nome, per un posto così gelido, richiama il verde.",
+     "È l'isola più grande del mondo e appartiene alla Danimarca."
+    ],
+    "spiegazioni": [
+     "La Groenlandia è una terra enorme nell'estremo nord.",
+     "Il ghiaccio copre circa l'ottanta per cento della Groenlandia.",
+     "La Groenlandia ha poche decine di migliaia di abitanti, in gran parte inuit.",
+     "Il nome Groenlandia significa terra verde, forse per attirare coloni.",
+     "La Groenlandia è l'isola più grande del mondo, legata alla Danimarca."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "greenland"
+    ],
+    "indizi": [
+     "It is a place.",
+     "It is almost entirely covered by a thick ice sheet.",
+     "Very few people live there, mostly Inuit.",
+     "For such a frozen place, its name sounds oddly warm and lush.",
+     "It is the largest island in the world and belongs to Denmark."
+    ],
+    "spiegazioni": [
+     "Greenland is a huge land in the far north.",
+     "Ice covers about eighty percent of Greenland.",
+     "Greenland has a few tens of thousands of people, mostly Inuit.",
+     "The name Greenland was perhaps chosen to attract settlers.",
+     "Greenland is the largest island in the world, linked to Denmark."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "groenlandia"
+    ],
+    "indizi": [
+     "Es un lugar.",
+     "Está casi entero cubierto por una gruesa capa de hielo.",
+     "Viven allí muy pocas personas, sobre todo inuit.",
+     "Su nombre, para un lugar tan helado, recuerda el color verde.",
+     "Es la isla más grande del mundo y pertenece a Dinamarca."
+    ],
+    "spiegazioni": [
+     "Groenlandia es una tierra enorme en el extremo norte.",
+     "El hielo cubre cerca del ochenta por ciento de Groenlandia.",
+     "Groenlandia tiene unas decenas de miles de habitantes, casi todos inuit.",
+     "El nombre Groenlandia significa tierra verde, quizá para atraer colonos.",
+     "Groenlandia es la isla más grande del mundo, unida a Dinamarca."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "groenlândia",
+     "groenlandia",
+     "gronelândia"
+    ],
+    "indizi": [
+     "É um lugar.",
+     "É quase todo coberto por uma grossa camada de gelo.",
+     "Vivem ali pouquíssimas pessoas, sobretudo inuítes.",
+     "Seu nome, para um lugar tão gelado, lembra a cor verde.",
+     "É a maior ilha do mundo e pertence à Dinamarca."
+    ],
+    "spiegazioni": [
+     "A Groenlândia é uma terra enorme no extremo norte.",
+     "O gelo cobre cerca de oitenta por cento da Groenlândia.",
+     "A Groenlândia tem algumas dezenas de milhares de habitantes, quase todos inuítes.",
+     "O nome Groenlândia quer dizer terra verde, talvez para atrair colonos.",
+     "A Groenlândia é a maior ilha do mundo, ligada à Dinamarca."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "groenland"
+    ],
+    "indizi": [
+     "C'est un lieu.",
+     "C'est presque entièrement couvert d'une épaisse calotte de glace.",
+     "Très peu de gens y vivent, surtout des Inuits.",
+     "Son nom, pour un lieu si glacé, évoque la couleur verte.",
+     "C'est la plus grande île du monde et cela appartient au Danemark."
+    ],
+    "spiegazioni": [
+     "Le Groenland est une terre immense dans le Grand Nord.",
+     "La glace couvre environ quatre-vingts pour cent du Groenland.",
+     "Le Groenland compte quelques dizaines de milliers d'habitants, surtout inuits.",
+     "Le nom Groenland signifie terre verte, peut-être pour attirer des colons.",
+     "Le Groenland est la plus grande île du monde, rattachée au Danemark."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "grönland",
+     "groenland"
+    ],
+    "indizi": [
+     "Es ist ein Ort.",
+     "Es ist fast ganz von einem dicken Eisschild bedeckt.",
+     "Dort leben sehr wenige Menschen, vor allem Inuit.",
+     "Für einen so eisigen Ort klingt sein Name seltsam mild.",
+     "Es ist die größte Insel der Welt und gehört zu Dänemark."
+    ],
+    "spiegazioni": [
+     "Grönland ist ein riesiges Land im hohen Norden.",
+     "Eis bedeckt etwa achtzig Prozent von Grönland.",
+     "Grönland hat einige Zehntausend Einwohner, meist Inuit.",
+     "Der Name Grönland bedeutet grünes Land, vielleicht um Siedler anzulocken.",
+     "Grönland ist die größte Insel der Welt und gehört zu Dänemark."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G050",
+  "parola": "hawaii",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Famosa» tradiva il genere femminile, il Pacifico compariva al secondo indizio e il quinto era una definizione: indizi resi neutri, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Arcipelago conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "hawaii"
+    ],
+    "indizi": [
+     "È un luogo.",
+     "Vulcani emersi dall'oceano lo hanno formato.",
+     "È celebre per il surf e le collane di fiori.",
+     "Si dice «aloha» e si balla l'hula.",
+     "È l'arcipelago del Pacifico che è uno stato degli Stati Uniti."
+    ],
+    "spiegazioni": [
+     "Le Hawaii sono un gruppo di isole tropicali.",
+     "Le isole Hawaii sono nate da vulcani, alcuni ancora attivi.",
+     "Alle Hawaii il surf è nato e le collane di fiori si regalano agli ospiti.",
+     "Aloha è il saluto tipico delle Hawaii, e l'hula è la loro danza.",
+     "Le Hawaii sono il cinquantesimo stato degli Stati Uniti, in mezzo al Pacifico."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "hawaii"
+    ],
+    "indizi": [
+     "It is a place.",
+     "It was born from volcanoes rising out of the ocean.",
+     "It is famous for surfing and flower necklaces.",
+     "People say aloha there and dance the hula.",
+     "It is the Pacific archipelago that is a US state."
+    ],
+    "spiegazioni": [
+     "Hawaii is a group of tropical islands.",
+     "The islands of Hawaii were formed by volcanoes, some still active.",
+     "Surfing was born in Hawaii, and flower garlands are given to guests.",
+     "Aloha is the typical greeting of Hawaii, and the hula is its dance.",
+     "Hawaii is the fiftieth state of the United States, in the middle of the Pacific."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "hawái",
+     "hawaii",
+     "hawai"
+    ],
+    "indizi": [
+     "Es un lugar.",
+     "Nació de volcanes que surgieron del océano.",
+     "Es famoso por el surf y los collares de flores.",
+     "Allí se dice aloha y se baila el hula.",
+     "Es el archipiélago del Pacífico que es un estado de Estados Unidos."
+    ],
+    "spiegazioni": [
+     "Hawái es un grupo de islas tropicales.",
+     "Las islas de Hawái nacieron de volcanes, algunos aún activos.",
+     "En Hawái nació el surf y se regalan collares de flores a los visitantes.",
+     "Aloha es el saludo típico de Hawái, y el hula su danza.",
+     "Hawái es el estado número cincuenta de Estados Unidos, en mitad del Pacífico."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "havaí",
+     "havai",
+     "hawaii"
+    ],
+    "indizi": [
+     "É um lugar.",
+     "Nasceu de vulcões que surgiram do oceano.",
+     "É famoso pelo surfe e pelos colares de flores.",
+     "Ali se diz aloha e se dança o hula.",
+     "É o arquipélago do Pacífico que é um estado dos Estados Unidos."
+    ],
+    "spiegazioni": [
+     "O Havaí é um grupo de ilhas tropicais.",
+     "As ilhas do Havaí nasceram de vulcões, alguns ainda ativos.",
+     "No Havaí nasceu o surfe e se dão colares de flores aos visitantes.",
+     "Aloha é a saudação típica do Havaí, e o hula sua dança.",
+     "O Havaí é o quinquagésimo estado dos Estados Unidos, no meio do Pacífico."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "hawaï",
+     "hawaii",
+     "hawai"
+    ],
+    "indizi": [
+     "C'est un lieu.",
+     "C'est né de volcans sortis de l'océan.",
+     "C'est célèbre pour le surf et les colliers de fleurs.",
+     "On y dit aloha et on y danse le hula.",
+     "C'est l'archipel du Pacifique qui est un État américain."
+    ],
+    "spiegazioni": [
+     "Hawaï est un groupe d'îles tropicales.",
+     "Les îles d'Hawaï sont nées de volcans, certains encore actifs.",
+     "Le surf est né à Hawaï, et on offre des colliers de fleurs aux visiteurs.",
+     "Aloha est la salutation typique d'Hawaï, et le hula sa danse.",
+     "Hawaï est le cinquantième État des États-Unis, au milieu du Pacifique."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "hawaii"
+    ],
+    "indizi": [
+     "Es ist ein Ort.",
+     "Es entstand aus Vulkanen, die aus dem Ozean aufstiegen.",
+     "Es ist berühmt für Surfen und Blumenketten.",
+     "Dort sagt man Aloha und tanzt Hula.",
+     "Es ist die Inselgruppe im Pazifik, die ein US-Bundesstaat ist."
+    ],
+    "spiegazioni": [
+     "Hawaii ist eine Gruppe tropischer Inseln.",
+     "Die Inseln von Hawaii entstanden aus Vulkanen, manche sind noch aktiv.",
+     "Auf Hawaii entstand das Surfen, und Gäste bekommen Blumenketten.",
+     "Aloha ist der typische Gruß Hawaiis, Hula sein Tanz.",
+     "Hawaii ist der fünfzigste Bundesstaat der USA, mitten im Pazifik."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G051",
+  "parola": "cuba",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il terzo indizio conteneva un numero («anni Cinquanta»), il quinto era una definizione con luoghi e «famosa» tradiva il genere femminile: indizi senza numeri e resi neutri, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Isola e paese conosciuti in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cuba"
+    ],
+    "indizi": [
+     "È un paese.",
+     "È un'isola dal clima tropicale.",
+     "È celebre per i sigari, il rum e la salsa.",
+     "Per le strade girano vecchie auto americane colorate.",
+     "È l'isola più grande dei Caraibi, con capitale L'Avana."
+    ],
+    "spiegazioni": [
+     "Cuba è uno stato insulare dell'America centrale.",
+     "Cuba ha spiagge bianche e un clima caldo tutto l'anno.",
+     "I sigari e la musica di Cuba sono famosi nel mondo.",
+     "A Cuba circolano ancora molte auto americane di metà Novecento.",
+     "L'Avana è la capitale di Cuba, la più grande isola dei Caraibi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "cuba"
+    ],
+    "indizi": [
+     "It is a country.",
+     "It is an island with a tropical climate.",
+     "It is famous for cigars, rum and salsa.",
+     "Old, colourful American cars drive its streets.",
+     "It is the largest island in the Caribbean, with Havana as capital."
+    ],
+    "spiegazioni": [
+     "Cuba is an island country in Central America.",
+     "Cuba has white beaches and a warm climate all year.",
+     "Cuba's cigars and music are famous worldwide.",
+     "Many mid-twentieth-century American cars still drive around Cuba.",
+     "Havana is the capital of Cuba, the largest island in the Caribbean."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cuba"
+    ],
+    "indizi": [
+     "Es un país.",
+     "Es una isla de clima tropical.",
+     "Es célebre por sus puros, su ron y su salsa.",
+     "Por sus calles circulan viejos coches americanos de colores.",
+     "Es la isla más grande del Caribe, con capital en La Habana."
+    ],
+    "spiegazioni": [
+     "Cuba es un país insular de América Central.",
+     "Cuba tiene playas blancas y clima cálido todo el año.",
+     "Los puros y la música de Cuba son famosos en el mundo.",
+     "En Cuba aún circulan muchos coches americanos de mediados del siglo veinte.",
+     "La Habana es la capital de Cuba, la isla más grande del Caribe."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cuba"
+    ],
+    "indizi": [
+     "É um país.",
+     "É uma ilha de clima tropical.",
+     "É célebre pelos charutos, pelo rum e pela salsa.",
+     "Pelas ruas circulam velhos carros americanos coloridos.",
+     "É a maior ilha do Caribe, com capital em Havana."
+    ],
+    "spiegazioni": [
+     "Cuba é um país insular da América Central.",
+     "Cuba tem praias brancas e clima quente o ano todo.",
+     "Os charutos e a música de Cuba são famosos no mundo.",
+     "Em Cuba ainda circulam muitos carros americanos de meados do século vinte.",
+     "Havana é a capital de Cuba, a maior ilha do Caribe."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "cuba"
+    ],
+    "indizi": [
+     "C'est un pays.",
+     "C'est une île au climat tropical.",
+     "C'est célèbre pour les cigares, le rhum et la salsa.",
+     "De vieilles voitures américaines colorées roulent dans les rues.",
+     "C'est la plus grande île des Caraïbes, avec La Havane pour capitale."
+    ],
+    "spiegazioni": [
+     "Cuba est un pays insulaire d'Amérique centrale.",
+     "Cuba a des plages blanches et un climat chaud toute l'année.",
+     "Les cigares et la musique de Cuba sont célèbres dans le monde.",
+     "À Cuba roulent encore beaucoup de voitures américaines du milieu du vingtième siècle.",
+     "La Havane est la capitale de Cuba, la plus grande île des Caraïbes."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "kuba",
+     "cuba"
+    ],
+    "indizi": [
+     "Es ist ein Land.",
+     "Es ist eine Insel mit tropischem Klima.",
+     "Es ist berühmt für Zigarren, Rum und Salsa.",
+     "Alte, bunte amerikanische Autos fahren durch die Straßen.",
+     "Es ist die größte Insel der Karibik, mit der Hauptstadt Havanna."
+    ],
+    "spiegazioni": [
+     "Kuba ist ein Inselstaat in Mittelamerika.",
+     "Kuba hat weiße Strände und ganzjährig warmes Klima.",
+     "Zigarren und Musik aus Kuba sind weltberühmt.",
+     "In Kuba fahren noch viele amerikanische Autos aus der Mitte des zwanzigsten Jahrhunderts.",
+     "Havanna ist die Hauptstadt Kubas, der größten Insel der Karibik."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G052",
+  "parola": "danubio",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il quarto indizio conteneva un numero («secondo fiume») e Vienna e Budapest comparivano al secondo: indizi senza numeri, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Fiume conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "danubio"
+    ],
+    "indizi": [
+     "È un fiume.",
+     "Attraversa tanti paesi europei.",
+     "Passa per più capitali di qualsiasi altro fiume.",
+     "Nasce nella Foresta Nera e finisce nel mar Nero.",
+     "Bagna Vienna, Bratislava, Budapest e Belgrado."
+    ],
+    "spiegazioni": [
+     "Il Danubio è uno dei fiumi più lunghi d'Europa.",
+     "Il Danubio attraversa o tocca dieci paesi europei.",
+     "Nessun fiume al mondo bagna tante capitali quante il Danubio.",
+     "Il Danubio nasce in Germania e forma un grande delta in Romania.",
+     "Il valzer «Sul bel Danubio blu» è dedicato a questo fiume di Vienna."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "danube",
+     "the danube"
+    ],
+    "indizi": [
+     "It is a river.",
+     "It crosses many European countries.",
+     "It flows through more capitals than any other river.",
+     "It rises in the Black Forest and ends in the Black Sea.",
+     "It flows through Vienna, Bratislava, Budapest and Belgrade."
+    ],
+    "spiegazioni": [
+     "The Danube is one of the longest rivers in Europe.",
+     "The Danube crosses or touches ten European countries.",
+     "No river in the world flows through as many capitals as the Danube.",
+     "The Danube rises in Germany and forms a large delta in Romania.",
+     "The waltz The Blue Danube is dedicated to this river of Vienna."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "danubio",
+     "el danubio"
+    ],
+    "indizi": [
+     "Es un río.",
+     "Atraviesa muchos países europeos.",
+     "Pasa por más capitales que ningún otro río.",
+     "Nace en la Selva Negra y termina en el mar Negro.",
+     "Baña Viena, Bratislava, Budapest y Belgrado."
+    ],
+    "spiegazioni": [
+     "El Danubio es uno de los ríos más largos de Europa.",
+     "El Danubio cruza o toca diez países europeos.",
+     "Ningún río del mundo baña tantas capitales como el Danubio.",
+     "El Danubio nace en Alemania y forma un gran delta en Rumanía.",
+     "El vals El Danubio azul está dedicado a este río de Viena."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "danúbio",
+     "danubio",
+     "o danúbio"
+    ],
+    "indizi": [
+     "É um rio.",
+     "Atravessa muitos países europeus.",
+     "Passa por mais capitais que qualquer outro rio.",
+     "Nasce na Floresta Negra e termina no mar Negro.",
+     "Banha Viena, Bratislava, Budapeste e Belgrado."
+    ],
+    "spiegazioni": [
+     "O Danúbio é um dos rios mais longos da Europa.",
+     "O Danúbio cruza ou toca dez países europeus.",
+     "Nenhum rio do mundo banha tantas capitais quanto o Danúbio.",
+     "O Danúbio nasce na Alemanha e forma um grande delta na Romênia.",
+     "A valsa O Danúbio Azul é dedicada a este rio de Viena."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "danube",
+     "le danube"
+    ],
+    "indizi": [
+     "C'est un fleuve.",
+     "Cela traverse de nombreux pays européens.",
+     "Cela passe par plus de capitales que tout autre fleuve.",
+     "Cela naît en Forêt-Noire et finit dans la mer Noire.",
+     "Cela baigne Vienne, Bratislava, Budapest et Belgrade."
+    ],
+    "spiegazioni": [
+     "Le Danube est l'un des plus longs fleuves d'Europe.",
+     "Le Danube traverse ou longe dix pays européens.",
+     "Aucun fleuve au monde ne baigne autant de capitales que le Danube.",
+     "Le Danube naît en Allemagne et forme un grand delta en Roumanie.",
+     "La valse Le Beau Danube bleu est dédiée à ce fleuve de Vienne."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "donau",
+     "die donau"
+    ],
+    "indizi": [
+     "Es ist ein Fluss.",
+     "Es fließt durch viele europäische Länder.",
+     "Es fließt durch mehr Hauptstädte als jeder andere Fluss.",
+     "Es entspringt im Schwarzwald und endet im Schwarzen Meer.",
+     "Es fließt durch Wien, Bratislava, Budapest und Belgrad."
+    ],
+    "spiegazioni": [
+     "Die Donau ist einer der längsten Flüsse Europas.",
+     "Die Donau durchfließt oder berührt zehn europäische Länder.",
+     "Kein Fluss der Welt fließt durch so viele Hauptstädte wie die Donau.",
+     "Die Donau entspringt in Deutschland und bildet in Rumänien ein großes Delta.",
+     "Der Walzer An der schönen blauen Donau ist diesem Fluss Wiens gewidmet."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G053",
+  "parola": "tamigi",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il primo indizio parlava subito della capitale e il Tower Bridge compariva al secondo: indizi riordinati, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Fiume conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "tamigi"
+    ],
+    "indizi": [
+     "È un fiume.",
+     "Attraversa una grande capitale europea.",
+     "Ci passano battelli turistici sotto ponti famosi.",
+     "Sulle sue rive c'è il Parlamento britannico con il Big Ben.",
+     "È il fiume di Londra, attraversato dal Tower Bridge."
+    ],
+    "spiegazioni": [
+     "Il Tamigi è il fiume più famoso dell'Inghilterra.",
+     "Il Tamigi scorre nel cuore di una metropoli europea.",
+     "Sul Tamigi navigano battelli che portano i turisti in giro.",
+     "Il Palazzo di Westminster, con il Big Ben, si affaccia sul Tamigi.",
+     "Il Tower Bridge di Londra si apre per far passare le navi sul Tamigi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "thames",
+     "the thames"
+    ],
+    "indizi": [
+     "It is a river.",
+     "It crosses a great European capital.",
+     "Tourist boats pass under famous bridges on it.",
+     "The British Parliament with Big Ben stands on its banks.",
+     "It is London's river, crossed by Tower Bridge."
+    ],
+    "spiegazioni": [
+     "The Thames is the most famous river in England.",
+     "The Thames flows through the heart of a European metropolis.",
+     "Tourist boats sail up and down the Thames.",
+     "The Palace of Westminster, with Big Ben, stands on the Thames.",
+     "London's Tower Bridge opens to let ships pass on the Thames."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "támesis",
+     "tamesis",
+     "el támesis"
+    ],
+    "indizi": [
+     "Es un río.",
+     "Atraviesa una gran capital europea.",
+     "Pasan barcos turísticos bajo puentes famosos.",
+     "En sus orillas está el Parlamento británico con el Big Ben.",
+     "Es el río de Londres, cruzado por el Tower Bridge."
+    ],
+    "spiegazioni": [
+     "El Támesis es el río más famoso de Inglaterra.",
+     "El Támesis corre por el corazón de una metrópoli europea.",
+     "Por el Támesis navegan barcos que pasean a los turistas.",
+     "El Palacio de Westminster, con el Big Ben, da al Támesis.",
+     "El Tower Bridge de Londres se abre para dejar pasar barcos por el Támesis."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "tâmisa",
+     "tamisa",
+     "o tâmisa"
+    ],
+    "indizi": [
+     "É um rio.",
+     "Atravessa uma grande capital europeia.",
+     "Barcos turísticos passam sob pontes famosas.",
+     "Em suas margens fica o Parlamento britânico com o Big Ben.",
+     "É o rio de Londres, cruzado pela Tower Bridge."
+    ],
+    "spiegazioni": [
+     "O Tâmisa é o rio mais famoso da Inglaterra.",
+     "O Tâmisa corre pelo coração de uma metrópole europeia.",
+     "No Tâmisa navegam barcos que levam turistas para passear.",
+     "O Palácio de Westminster, com o Big Ben, fica às margens do Tâmisa.",
+     "A Tower Bridge de Londres se abre para os navios passarem no Tâmisa."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "tamise",
+     "la tamise"
+    ],
+    "indizi": [
+     "C'est un fleuve.",
+     "Cela traverse une grande capitale européenne.",
+     "Des bateaux touristiques y passent sous des ponts célèbres.",
+     "Le Parlement britannique et Big Ben se dressent sur ses rives.",
+     "C'est le fleuve de Londres, enjambé par le Tower Bridge."
+    ],
+    "spiegazioni": [
+     "La Tamise est le fleuve le plus célèbre d'Angleterre.",
+     "La Tamise coule au cœur d'une métropole européenne.",
+     "Des bateaux promènent les touristes sur la Tamise.",
+     "Le palais de Westminster, avec Big Ben, borde la Tamise.",
+     "Le Tower Bridge de Londres s'ouvre pour laisser passer les navires sur la Tamise."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "themse",
+     "die themse"
+    ],
+    "indizi": [
+     "Es ist ein Fluss.",
+     "Es fließt durch eine große europäische Hauptstadt.",
+     "Touristenboote fahren darauf unter berühmten Brücken.",
+     "An seinem Ufer steht das britische Parlament mit Big Ben.",
+     "Es ist der Fluss Londons, über den die Tower Bridge führt."
+    ],
+    "spiegazioni": [
+     "Die Themse ist der berühmteste Fluss Englands.",
+     "Die Themse fließt mitten durch eine europäische Metropole.",
+     "Auf der Themse fahren Boote mit Touristen.",
+     "Der Westminster-Palast mit Big Ben steht an der Themse.",
+     "Die Tower Bridge in London öffnet sich für Schiffe auf der Themse."
+    ]
+   }
+  }
+ }
+]

@@ -1,0 +1,630 @@
+[
+ {
+  "id": "enc-G007",
+  "parola": "berlino",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Divisa» e «nota» tradivano il genere femminile e la Porta di Brandeburgo compariva al terzo indizio: indizi resi neutri, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Città conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "berlino"
+    ],
+    "indizi": [
+     "È una città.",
+     "Oggi è un centro vivace di arte e musei.",
+     "Per decenni un muro la tagliò a metà.",
+     "Ha la Porta di Brandeburgo.",
+     "È la capitale della Germania."
+    ],
+    "spiegazioni": [
+     "Berlino è la città più grande della Germania.",
+     "Berlino è piena di musei, gallerie e locali notturni.",
+     "Dal 1961 al 1989 il Muro divise Berlino tra Est e Ovest.",
+     "La Porta di Brandeburgo è il simbolo di Berlino riunita.",
+     "Berlino è la capitale della Germania."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "berlin"
+    ],
+    "indizi": [
+     "It is a city.",
+     "Today it is a lively centre of art and museums.",
+     "For decades a wall cut it in half.",
+     "It has the Brandenburg Gate.",
+     "It is the capital of Germany."
+    ],
+    "spiegazioni": [
+     "Berlin is the largest city in Germany.",
+     "Berlin is full of museums, galleries and nightclubs.",
+     "From 1961 to 1989 the Wall split Berlin into East and West.",
+     "The Brandenburg Gate is the symbol of reunited Berlin.",
+     "Berlin is the capital of Germany."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "berlín",
+     "berlin"
+    ],
+    "indizi": [
+     "Es una ciudad.",
+     "Hoy es un centro animado de arte y museos.",
+     "Durante décadas un muro la partió por la mitad.",
+     "Tiene la Puerta de Brandeburgo.",
+     "Es la capital de Alemania."
+    ],
+    "spiegazioni": [
+     "Berlín es la ciudad más grande de Alemania.",
+     "Berlín está llena de museos, galerías y locales nocturnos.",
+     "De 1961 a 1989 el Muro dividió Berlín entre Este y Oeste.",
+     "La Puerta de Brandeburgo es el símbolo de Berlín reunificada.",
+     "Berlín es la capital de Alemania."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "berlim"
+    ],
+    "indizi": [
+     "É uma cidade.",
+     "Hoje é um centro animado de arte e museus.",
+     "Por décadas um muro a cortou ao meio.",
+     "Tem o Portão de Brandemburgo.",
+     "É a capital da Alemanha."
+    ],
+    "spiegazioni": [
+     "Berlim é a maior cidade da Alemanha.",
+     "Berlim é cheia de museus, galerias e casas noturnas.",
+     "De 1961 a 1989 o Muro dividiu Berlim entre Leste e Oeste.",
+     "O Portão de Brandemburgo é o símbolo de Berlim reunificada.",
+     "Berlim é a capital da Alemanha."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "berlin"
+    ],
+    "indizi": [
+     "C'est une ville.",
+     "Aujourd'hui c'est un centre vivant d'art et de musées.",
+     "Pendant des décennies un mur la coupa par le milieu.",
+     "On y trouve la porte de Brandebourg.",
+     "C'est la capitale de l'Allemagne."
+    ],
+    "spiegazioni": [
+     "Berlin est la plus grande ville d'Allemagne.",
+     "Berlin regorge de musées, de galeries et de boîtes de nuit.",
+     "De 1961 à 1989 le Mur coupa Berlin entre Est et Ouest.",
+     "La porte de Brandebourg est le symbole de Berlin réunifiée.",
+     "Berlin est la capitale de l'Allemagne."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "berlin"
+    ],
+    "indizi": [
+     "Es ist eine Stadt.",
+     "Heute ist es ein lebendiges Zentrum für Kunst und Museen.",
+     "Jahrzehntelang teilte eine Mauer es mittendurch.",
+     "Dort steht das Brandenburger Tor.",
+     "Es ist die Hauptstadt Deutschlands."
+    ],
+    "spiegazioni": [
+     "Berlin ist die größte Stadt Deutschlands.",
+     "Berlin ist voller Museen, Galerien und Clubs.",
+     "Von 1961 bis 1989 teilte die Mauer Berlin in Ost und West.",
+     "Das Brandenburger Tor ist das Symbol des wiedervereinten Berlin.",
+     "Berlin ist die Hauptstadt Deutschlands."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G008",
+  "parola": "madrid",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il secondo indizio citava persone (Velázquez, Goya), non ammesse, e «nota» tradiva il genere femminile: indizi riscritti senza nomi di persona, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Città conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "madrid"
+    ],
+    "indizi": [
+     "È una città.",
+     "Si trova in alto, lontano dal mare.",
+     "Ha grandi musei di pittura e una vita notturna famosa.",
+     "Ha squadre di calcio celebri e la Puerta del Sol.",
+     "È la capitale della Spagna."
+    ],
+    "spiegazioni": [
+     "Madrid è la città più grande della Spagna.",
+     "Madrid è nel centro della penisola iberica, su un altopiano.",
+     "A Madrid c'è il museo del Prado e si esce fino a tardi.",
+     "Real e Atlético sono le squadre di Madrid, e il centro è la Puerta del Sol.",
+     "Madrid è la capitale della Spagna."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "madrid"
+    ],
+    "indizi": [
+     "It is a city.",
+     "It lies high up, far from the sea.",
+     "It has great art museums and famous nightlife.",
+     "It has famous football teams and the Puerta del Sol.",
+     "It is the capital of Spain."
+    ],
+    "spiegazioni": [
+     "Madrid is the largest city in Spain.",
+     "Madrid is in the middle of the Iberian peninsula, on a plateau.",
+     "Madrid has the Prado museum and people go out until late.",
+     "Real and Atletico are Madrid's teams, and its centre is the Puerta del Sol.",
+     "Madrid is the capital of Spain."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "madrid"
+    ],
+    "indizi": [
+     "Es una ciudad.",
+     "Está en alto, lejos del mar.",
+     "Tiene grandes museos de pintura y una vida nocturna famosa.",
+     "Tiene equipos de fútbol célebres y la Puerta del Sol.",
+     "Es la capital de España."
+    ],
+    "spiegazioni": [
+     "Madrid es la ciudad más grande de España.",
+     "Madrid está en el centro de la península ibérica, en una meseta.",
+     "En Madrid está el museo del Prado y se sale hasta tarde.",
+     "Real y Atlético son los equipos de Madrid, y su centro es la Puerta del Sol.",
+     "Madrid es la capital de España."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "madri",
+     "madrid"
+    ],
+    "indizi": [
+     "É uma cidade.",
+     "Fica no alto, longe do mar.",
+     "Tem grandes museus de pintura e uma vida noturna famosa.",
+     "Tem times de futebol célebres e a Puerta del Sol.",
+     "É a capital da Espanha."
+    ],
+    "spiegazioni": [
+     "Madri é a maior cidade da Espanha.",
+     "Madri fica no centro da península ibérica, num planalto.",
+     "Em Madri fica o museu do Prado e se sai até tarde.",
+     "Real e Atlético são os times de Madri, e o centro é a Puerta del Sol.",
+     "Madri é a capital da Espanha."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "madrid"
+    ],
+    "indizi": [
+     "C'est une ville.",
+     "Cela se trouve en altitude, loin de la mer.",
+     "On y trouve de grands musées de peinture et une vie nocturne célèbre.",
+     "On y trouve des clubs de foot célèbres et la Puerta del Sol.",
+     "C'est la capitale de l'Espagne."
+    ],
+    "spiegazioni": [
+     "Madrid est la plus grande ville d'Espagne.",
+     "Madrid est au centre de la péninsule ibérique, sur un plateau.",
+     "À Madrid il y a le musée du Prado et on sort jusque tard.",
+     "Le Real et l'Atlético sont les clubs de Madrid, son centre est la Puerta del Sol.",
+     "Madrid est la capitale de l'Espagne."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "madrid"
+    ],
+    "indizi": [
+     "Es ist eine Stadt.",
+     "Es liegt hoch, weit weg vom Meer.",
+     "Es hat große Kunstmuseen und ein berühmtes Nachtleben.",
+     "Es hat berühmte Fußballvereine und die Puerta del Sol.",
+     "Es ist die Hauptstadt Spaniens."
+    ],
+    "spiegazioni": [
+     "Madrid ist die größte Stadt Spaniens.",
+     "Madrid liegt in der Mitte der Iberischen Halbinsel, auf einer Hochebene.",
+     "In Madrid gibt es den Prado und man geht bis spät aus.",
+     "Real und Atletico sind Madrids Vereine, das Zentrum ist die Puerta del Sol.",
+     "Madrid ist die Hauptstadt Spaniens."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G009",
+  "parola": "lisbona",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il terzo indizio conteneva una data (1755), non ammessa, e «costruita» tradiva il genere femminile: indizi resi neutri e senza numeri, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Città conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "lisbona"
+    ],
+    "indizi": [
+     "È una città.",
+     "Sorge su colline davanti a un grande estuario.",
+     "Un tram giallo sale per strade ripidissime.",
+     "Si trova all'estremo ovest della penisola iberica.",
+     "È la capitale del Portogallo."
+    ],
+    "spiegazioni": [
+     "Lisbona è una città affacciata sull'oceano Atlantico.",
+     "Lisbona è costruita su sette colli che guardano il fiume Tago.",
+     "Il tram numero 28 di Lisbona è famoso in tutto il mondo.",
+     "Lisbona è la capitale più a ovest dell'Europa continentale.",
+     "Lisbona è la capitale del Portogallo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "lisbon"
+    ],
+    "indizi": [
+     "It is a city.",
+     "It stands on hills facing a wide estuary.",
+     "A yellow tram climbs very steep streets.",
+     "It is at the far west of the Iberian peninsula.",
+     "It is the capital of Portugal."
+    ],
+    "spiegazioni": [
+     "Lisbon is a city on the Atlantic Ocean.",
+     "Lisbon is built on seven hills facing the river Tagus.",
+     "Lisbon's number 28 tram is famous all over the world.",
+     "Lisbon is the westernmost capital of mainland Europe.",
+     "Lisbon is the capital of Portugal."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "lisboa"
+    ],
+    "indizi": [
+     "Es una ciudad.",
+     "Se alza sobre colinas frente a un gran estuario.",
+     "Un tranvía amarillo sube por calles muy empinadas.",
+     "Está en el extremo oeste de la península ibérica.",
+     "Es la capital de Portugal."
+    ],
+    "spiegazioni": [
+     "Lisboa es una ciudad junto al océano Atlántico.",
+     "Lisboa está construida sobre siete colinas frente al río Tajo.",
+     "El tranvía 28 de Lisboa es famoso en todo el mundo.",
+     "Lisboa es la capital más occidental de la Europa continental.",
+     "Lisboa es la capital de Portugal."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "lisboa"
+    ],
+    "indizi": [
+     "É uma cidade.",
+     "Fica sobre colinas diante de um grande estuário.",
+     "Um bonde amarelo sobe ruas muito íngremes.",
+     "Fica no extremo oeste da península ibérica.",
+     "É a capital de Portugal."
+    ],
+    "spiegazioni": [
+     "Lisboa é uma cidade à beira do oceano Atlântico.",
+     "Lisboa foi construída sobre sete colinas diante do rio Tejo.",
+     "O bonde 28 de Lisboa é famoso no mundo todo.",
+     "Lisboa é a capital mais a oeste da Europa continental.",
+     "Lisboa é a capital de Portugal."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "lisbonne"
+    ],
+    "indizi": [
+     "C'est une ville.",
+     "Cela s'étage sur des collines face à un grand estuaire.",
+     "Un tramway jaune grimpe des rues très raides.",
+     "Cela se trouve à l'extrême ouest de la péninsule ibérique.",
+     "C'est la capitale du Portugal."
+    ],
+    "spiegazioni": [
+     "Lisbonne est une ville au bord de l'océan Atlantique.",
+     "Lisbonne est bâtie sur sept collines face au Tage.",
+     "Le tram 28 de Lisbonne est célèbre dans le monde entier.",
+     "Lisbonne est la capitale la plus à l'ouest de l'Europe continentale.",
+     "Lisbonne est la capitale du Portugal."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "lissabon"
+    ],
+    "indizi": [
+     "Es ist eine Stadt.",
+     "Es liegt auf Hügeln vor einer großen Flussmündung.",
+     "Eine gelbe Straßenbahn fährt sehr steile Straßen hinauf.",
+     "Es liegt ganz im Westen der Iberischen Halbinsel.",
+     "Es ist die Hauptstadt Portugals."
+    ],
+    "spiegazioni": [
+     "Lissabon ist eine Stadt am Atlantik.",
+     "Lissabon ist auf sieben Hügeln am Tejo gebaut.",
+     "Die Straßenbahn 28 in Lissabon ist weltberühmt.",
+     "Lissabon ist die westlichste Hauptstadt des europäischen Festlands.",
+     "Lissabon ist die Hauptstadt Portugals."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G010",
+  "parola": "atene",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il quarto indizio conteneva una data (1896), non ammessa, e il Partenone compariva al terzo: indizi senza numeri, con i luoghi solo negli ultimi due. Il nome della dea non è citato perché ha la stessa radice della risposta.",
+  "portata": "internazionale",
+  "motivoPortata": "Città conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "atene"
+    ],
+    "indizi": [
+     "È una città.",
+     "Nell'antichità fu la culla della democrazia.",
+     "Il suo nome viene da una dea della saggezza.",
+     "Sulla sua acropoli sorge il Partenone.",
+     "È la capitale della Grecia."
+    ],
+    "spiegazioni": [
+     "Atene è una delle città più antiche d'Europa.",
+     "Ad Atene nacque la democrazia, più di duemila anni fa.",
+     "Secondo il mito, la dea della saggezza diede il nome ad Atene.",
+     "Il Partenone domina Atene dall'alto dell'Acropoli.",
+     "Atene è la capitale della Grecia."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "athens"
+    ],
+    "indizi": [
+     "It is a city.",
+     "In ancient times it was the cradle of democracy.",
+     "Its name comes from a goddess of wisdom.",
+     "The Parthenon stands on its acropolis.",
+     "It is the capital of Greece."
+    ],
+    "spiegazioni": [
+     "Athens is one of the oldest cities in Europe.",
+     "Democracy was born in Athens more than two thousand years ago.",
+     "According to myth, the goddess of wisdom gave Athens its name.",
+     "The Parthenon looks down on Athens from the Acropolis.",
+     "Athens is the capital of Greece."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "atenas"
+    ],
+    "indizi": [
+     "Es una ciudad.",
+     "En la Antigüedad fue la cuna de la democracia.",
+     "Su nombre viene de una diosa de la sabiduría.",
+     "En su acrópolis se alza el Partenón.",
+     "Es la capital de Grecia."
+    ],
+    "spiegazioni": [
+     "Atenas es una de las ciudades más antiguas de Europa.",
+     "En Atenas nació la democracia hace más de dos mil años.",
+     "Según el mito, la diosa de la sabiduría dio nombre a Atenas.",
+     "El Partenón domina Atenas desde lo alto de la Acrópolis.",
+     "Atenas es la capital de Grecia."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "atenas"
+    ],
+    "indizi": [
+     "É uma cidade.",
+     "Na Antiguidade foi o berço da democracia.",
+     "Seu nome vem de uma deusa da sabedoria.",
+     "Na sua acrópole fica o Partenon.",
+     "É a capital da Grécia."
+    ],
+    "spiegazioni": [
+     "Atenas é uma das cidades mais antigas da Europa.",
+     "Em Atenas nasceu a democracia, há mais de dois mil anos.",
+     "Segundo o mito, a deusa da sabedoria deu nome a Atenas.",
+     "O Partenon domina Atenas do alto da Acrópole.",
+     "Atenas é a capital da Grécia."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "athènes",
+     "athenes"
+    ],
+    "indizi": [
+     "C'est une ville.",
+     "Dans l'Antiquité ce fut le berceau de la démocratie.",
+     "Son nom vient d'une déesse de la sagesse.",
+     "Sur son acropole se dresse le Parthénon.",
+     "C'est la capitale de la Grèce."
+    ],
+    "spiegazioni": [
+     "Athènes est l'une des plus anciennes villes d'Europe.",
+     "La démocratie est née à Athènes il y a plus de deux mille ans.",
+     "Selon le mythe, la déesse de la sagesse donna son nom à Athènes.",
+     "Le Parthénon domine Athènes du haut de l'Acropole.",
+     "Athènes est la capitale de la Grèce."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "athen"
+    ],
+    "indizi": [
+     "Es ist eine Stadt.",
+     "In der Antike war es die Wiege der Demokratie.",
+     "Sein Name stammt von einer Göttin der Weisheit.",
+     "Auf seiner Akropolis steht der Parthenon.",
+     "Es ist die Hauptstadt Griechenlands."
+    ],
+    "spiegazioni": [
+     "Athen ist eine der ältesten Städte Europas.",
+     "In Athen entstand vor über zweitausend Jahren die Demokratie.",
+     "Laut Mythos gab die Göttin der Weisheit Athen ihren Namen.",
+     "Der Parthenon thront auf der Akropolis über Athen.",
+     "Athen ist die Hauptstadt Griechenlands."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G011",
+  "parola": "vienna",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il quarto indizio citava persone (Mozart, Beethoven, Strauss), non ammesse, e «famosa» tradiva il genere femminile: indizi senza nomi di persona, con i luoghi (Danubio, Austria) solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Città conosciuta in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "vienna"
+    ],
+    "indizi": [
+     "È una città.",
+     "Per secoli fu la capitale di un grande impero.",
+     "È celebre per la musica classica e i caffè storici.",
+     "Ci passa vicino il Danubio e ci sono balli eleganti.",
+     "È la capitale dell'Austria."
+    ],
+    "spiegazioni": [
+     "Vienna è una città elegante dell'Europa centrale.",
+     "Vienna fu la capitale dell'impero degli Asburgo.",
+     "A Vienna hanno vissuto grandi compositori e i caffè sono un'istituzione.",
+     "Il Danubio scorre accanto a Vienna, famosa per il valzer.",
+     "Vienna è la capitale dell'Austria."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "vienna"
+    ],
+    "indizi": [
+     "It is a city.",
+     "For centuries it was the capital of a great empire.",
+     "It is famous for classical music and historic coffee houses.",
+     "The Danube flows nearby and it has elegant balls.",
+     "It is the capital of Austria."
+    ],
+    "spiegazioni": [
+     "Vienna is an elegant city in central Europe.",
+     "Vienna was the capital of the Habsburg empire.",
+     "Great composers lived in Vienna and its coffee houses are an institution.",
+     "The Danube flows beside Vienna, famous for the waltz.",
+     "Vienna is the capital of Austria."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "viena"
+    ],
+    "indizi": [
+     "Es una ciudad.",
+     "Durante siglos fue la capital de un gran imperio.",
+     "Es célebre por la música clásica y los cafés históricos.",
+     "Pasa cerca el Danubio y hay bailes elegantes.",
+     "Es la capital de Austria."
+    ],
+    "spiegazioni": [
+     "Viena es una ciudad elegante de Europa central.",
+     "Viena fue la capital del imperio de los Habsburgo.",
+     "En Viena vivieron grandes compositores y los cafés son una institución.",
+     "El Danubio pasa junto a Viena, famosa por el vals.",
+     "Viena es la capital de Austria."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "viena"
+    ],
+    "indizi": [
+     "É uma cidade.",
+     "Por séculos foi a capital de um grande império.",
+     "É célebre pela música clássica e pelos cafés históricos.",
+     "O Danúbio passa perto e há bailes elegantes.",
+     "É a capital da Áustria."
+    ],
+    "spiegazioni": [
+     "Viena é uma cidade elegante da Europa central.",
+     "Viena foi a capital do império dos Habsburgo.",
+     "Em Viena viveram grandes compositores e os cafés são uma instituição.",
+     "O Danúbio passa ao lado de Viena, famosa pela valsa.",
+     "Viena é a capital da Áustria."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "vienne"
+    ],
+    "indizi": [
+     "C'est une ville.",
+     "Pendant des siècles ce fut la capitale d'un grand empire.",
+     "C'est célèbre pour la musique classique et les cafés historiques.",
+     "Le Danube passe tout près et on y danse dans des bals élégants.",
+     "C'est la capitale de l'Autriche."
+    ],
+    "spiegazioni": [
+     "Vienne est une ville élégante d'Europe centrale.",
+     "Vienne fut la capitale de l'empire des Habsbourg.",
+     "De grands compositeurs ont vécu à Vienne et ses cafés sont une institution.",
+     "Le Danube coule près de Vienne, célèbre pour la valse.",
+     "Vienne est la capitale de l'Autriche."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "wien"
+    ],
+    "indizi": [
+     "Es ist eine Stadt.",
+     "Jahrhundertelang war es Hauptstadt eines großen Reiches.",
+     "Es ist berühmt für klassische Musik und alte Kaffeehäuser.",
+     "Die Donau fließt nahe vorbei, und es gibt elegante Bälle.",
+     "Es ist die Hauptstadt Österreichs."
+    ],
+    "spiegazioni": [
+     "Wien ist eine elegante Stadt in Mitteleuropa.",
+     "Wien war die Hauptstadt des Habsburgerreichs.",
+     "In Wien lebten große Komponisten, und die Kaffeehäuser sind Kult.",
+     "Die Donau fließt an Wien vorbei, der Stadt des Walzers.",
+     "Wien ist die Hauptstadt Österreichs."
+    ]
+   }
+  }
+ }
+]

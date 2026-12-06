@@ -1,47 +1,652 @@
 [
- {"id":"gen-480f5d67680a3d42bda4","parola":"arcobaleno","esito":"corretto","difficolta":"easy",
-  "motivo":"L'ultimo indizio diceva «arco», pezzo della parola stessa. La luce nelle gocce al terzo indizio lasciava già una sola risposta. Nelle lingue la risposta è fatta di parole comuni (rain-bow, arc-en-ciel, Regen-Bogen), che ho evitato.",
-  "lingue":{
-  "it":{"accettate":["arcobaleno","arcobaleni"],"indizi":["Non sono un oggetto che si possa raggiungere.","La mia posizione cambia con quella di chi guarda.","Appaio spesso quando piove e splende il Sole.","Nasco dalla luce che si scompone nelle gocce d'acqua.","Sono una curva di tanti colori che attraversa il cielo."]},
-  "en":{"accettate":["rainbow","rainbows"],"indizi":["I am not something anyone can reach.","My position changes with the position of whoever is watching.","I often appear during a shower while the Sun is shining.","I am born from light breaking apart inside water droplets.","I am a curve of many colours across the sky."]},
-  "es":{"accettate":["arcoíris","arco iris"],"indizi":["No soy algo que se pueda alcanzar.","Mi posición cambia con la de quien mira.","Aparezco a menudo cuando llueve y brilla el Sol.","Nazco de la luz que se descompone en las gotas de agua.","Soy una curva de muchos colores que cruza el cielo."]},
-  "pt":{"accettate":["arco-íris"],"indizi":["Não sou algo que se possa alcançar.","Minha posição muda com a de quem olha.","Costumo aparecer quando chove e o Sol brilha.","Nasço da luz que se decompõe nas gotas de água.","Sou uma curva de muitas cores que atravessa o céu."]},
-  "fr":{"accettate":["arc-en-ciel","arcs-en-ciel"],"indizi":["Je ne suis pas une chose que l'on peut atteindre.","Ma position change avec celle de qui regarde.","J'apparais souvent quand il pleut et que le Soleil brille.","Je nais de la lumière qui se décompose dans les gouttes d'eau.","Je suis une courbe de nombreuses couleurs qui traverse le firmament."]},
-  "de":{"accettate":["Regenbogen"],"indizi":["Ich bin nichts, was man erreichen kann.","Meine Lage ändert sich mit der Lage dessen, der schaut.","Ich erscheine oft bei Schauern, wenn die Sonne scheint.","Ich entstehe aus Licht, das sich in Wassertropfen aufspaltet.","Ich bin eine vielfarbige Kurve quer über den Himmel."]}}},
- {"id":"gen-482f78622bc925e0055a","parola":"sottomarino","esito":"corretto","difficolta":"normal",
-  "motivo":"Il periscopio al primo indizio lasciava già una o due risposte; l'ultimo diceva «sotto la superficie», pezzo della parola stessa. Nelle lingue evitati «sub», «marine», «sous», «Boot».",
-  "lingue":{
-  "it":{"accettate":["sottomarino","sottomarini","sommergibile"],"indizi":["Può essere militare o da ricerca.","Ha un equipaggio che può restare via per mesi.","Ha uno scafo resistente alla pressione e controlla il proprio galleggiamento.","Può avere un periscopio.","Mezzo navale capace di viaggiare a lungo nelle profondità del mare."]},
-  "en":{"accettate":["submarine","submarines","sub"],"indizi":["It can be military or for research.","Its crew can stay away for months.","Its hull resists pressure and it controls its own buoyancy.","It can have a periscope.","A naval vessel able to travel for long periods deep in the ocean."]},
-  "es":{"accettate":["submarino","submarinos"],"indizi":["Puede ser militar o de investigación.","Su tripulación puede pasar meses fuera.","Su casco resiste la presión y controla su propia flotación.","Puede tener un periscopio.","Nave capaz de viajar durante mucho tiempo en las profundidades del océano."]},
-  "pt":{"accettate":["submarino","submarinos"],"indizi":["Pode ser militar ou de pesquisa.","Sua tripulação pode ficar fora por meses.","Seu casco resiste à pressão e controla a própria flutuação.","Pode ter um periscópio.","Embarcação capaz de viajar por muito tempo nas profundezas do oceano."]},
-  "fr":{"accettate":["sous-marin","sous-marins"],"indizi":["Cela peut être militaire ou servir à la recherche.","L'équipage peut rester parti pendant des mois.","La coque résiste à la pression et la flottaison est contrôlée.","Cela peut avoir un périscope.","Navire capable de voyager longtemps dans les profondeurs de l'océan."]},
-  "de":{"accettate":["U-Boot","Unterseeboot","U-Boote"],"indizi":["Es kann militärisch sein oder der Forschung dienen.","Die Besatzung kann monatelang fort sein.","Der Rumpf hält Druck aus, und der Auftrieb wird gesteuert.","Es kann ein Periskop haben.","Ein Schiff, das lange Zeit in den Tiefen des Ozeans reisen kann."]}}},
- {"id":"gen-49d7a6383b62501c6f1c","parola":"nostalgia","esito":"corretto","difficolta":"normal",
-  "motivo":"Indizi belli ma in ordine rovesciato: il primo («dolce e doloroso lo stesso ricordo») era il più rivelatore. Riordinati dal vago al preciso.",
-  "lingue":{
-  "it":{"accettate":["nostalgia","nostalgie"],"indizi":["Posso riguardare un luogo, una persona o un periodo della vita.","Un profumo o una canzone possono risvegliarmi.","Mi rivolgo spesso a qualcosa che non c'è più.","Posso rendere dolce e doloroso lo stesso ricordo.","Sono il desiderio struggente di qualcosa del passato."]},
-  "en":{"accettate":["nostalgia"],"indizi":["I can concern a place, a person or a period of life.","A scent or a song can awaken me.","I often turn to something that is no longer there.","I can make the same memory both sweet and painful.","I am the aching longing for something from the past."]},
-  "es":{"accettate":["nostalgia","añoranza"],"indizi":["Puedo tener que ver con un lugar, una persona o una época de la vida.","Un perfume o una canción pueden despertarme.","Suelo dirigirme a algo que ya no está.","Puedo hacer dulce y doloroso el mismo recuerdo.","Soy el anhelo intenso de algo del pasado."]},
-  "pt":{"accettate":["saudade","nostalgia"],"indizi":["Posso ter a ver com um lugar, uma pessoa ou uma época da vida.","Um perfume ou uma canção podem me despertar.","Costumo me voltar para algo que já não existe.","Posso tornar doce e dolorosa a mesma lembrança.","Sou o desejo intenso de algo do passado."]},
-  "fr":{"accettate":["nostalgie"],"indizi":["Je peux concerner un lieu, une personne ou une période de la vie.","Un parfum ou une chanson peuvent me réveiller.","Je me tourne souvent vers ce qui n'est plus là.","Je peux rendre un même souvenir doux et douloureux.","Je suis le regret tendre de quelque chose du passé."]},
-  "de":{"accettate":["Nostalgie","Sehnsucht"],"indizi":["Ich kann einen Ort, einen Menschen oder eine Lebenszeit betreffen.","Ein Duft oder ein Lied kann mich wecken.","Ich wende mich oft etwas zu, das nicht mehr da ist.","Ich kann dieselbe Erinnerung süß und schmerzlich machen.","Ich bin das schmerzliche Verlangen nach etwas Vergangenem."]}}},
- {"id":"gen-4a794c26d95758d6d157","parola":"pazienza","esito":"corretto","difficolta":"normal",
-  "motivo":"Gli indizi 4 e 5 dicevano entrambi «senza perdere la calma»; «messa alla prova» al femminile tradiva il genere.",
-  "lingue":{
-  "it":{"accettate":["pazienza"],"indizi":["È utile nell'apprendimento.","Si può mettere alla prova.","Richiede autocontrollo.","Consente di aspettare senza perdere la calma.","Virtù di chi sa sopportare attese, ritardi e difficoltà senza agitarsi."]},
-  "en":{"accettate":["patience"],"indizi":["It is useful when learning.","It can be put to the test.","It requires self-control.","It lets you wait without losing your calm.","The virtue of someone who can bear waits, delays and difficulties without getting agitated."]},
-  "es":{"accettate":["paciencia"],"indizi":["Es útil para aprender.","Se puede poner a prueba.","Requiere autocontrol.","Permite esperar sin perder la calma.","Virtud de quien sabe soportar esperas, retrasos y dificultades sin alterarse."]},
-  "pt":{"accettate":["paciência"],"indizi":["É útil no aprendizado.","Dá para pôr à prova.","Exige autocontrole.","Permite esperar sem perder a calma.","Virtude de quem sabe suportar esperas, atrasos e dificuldades sem se agitar."]},
-  "fr":{"accettate":["patience"],"indizi":["C'est utile pour apprendre.","Cela peut être mis à l'épreuve.","Cela demande de la maîtrise de soi.","Cela permet d'attendre sans perdre son calme.","Vertu de qui sait supporter attentes, retards et difficultés sans s'agiter."]},
-  "de":{"accettate":["Geduld"],"indizi":["Es hilft beim Lernen.","Man kann es auf die Probe stellen.","Es verlangt Selbstbeherrschung.","Es erlaubt, zu warten, ohne die Ruhe zu verlieren.","Die Tugend, Wartezeiten, Verspätungen und Schwierigkeiten ohne Unruhe zu ertragen."]}}},
- {"id":"gen-4ad3a448c41bd90a1eeb","parola":"valigia","esito":"approvato","difficolta":"easy",
-  "motivo":"Rispetta le regole; testo italiano lasciato com'è. Nelle lingue «bagagliaio» diventa una parola con la radice della risposta (maletero, porta-malas, Kofferraum), quindi lì ho scritto «dietro nell'auto».",
-  "lingue":{
-  "it":{"accettate":["valigia","valigie","trolley"],"indizi":["Può avere ruote.","Ha una chiusura.","Si mette spesso nel bagagliaio.","Contiene vestiti e oggetti durante gli spostamenti.","Contenitore trasportabile destinato a portare oggetti durante un viaggio."]},
-  "en":{"accettate":["suitcase","suitcases","luggage"],"indizi":["It can have wheels.","It has a fastening.","It often goes in the car boot.","It holds clothes and things while you travel.","A portable container for carrying belongings on a trip."]},
-  "es":{"accettate":["maleta","maletas","valija"],"indizi":["Puede tener ruedas.","Tiene un cierre.","A menudo va en la parte trasera del coche.","Contiene ropa y objetos durante los desplazamientos.","Recipiente portátil para llevar cosas en un viaje."]},
-  "pt":{"accettate":["mala","malas"],"indizi":["Pode ter rodinhas.","Tem um fecho.","Muitas vezes vai na traseira do carro.","Guarda roupas e objetos durante os deslocamentos.","Recipiente portátil para levar coisas numa viagem."]},
-  "fr":{"accettate":["valise","valises"],"indizi":["Cela peut avoir des roulettes.","Cela a une fermeture.","Cela va souvent dans le coffre de la voiture.","Cela contient des vêtements et des affaires pendant les déplacements.","Contenant portable pour emporter ses affaires en voyage."]},
-  "de":{"accettate":["Koffer"],"indizi":["Es kann Rollen haben.","Es hat einen Verschluss.","Oft kommt es hinten ins Auto.","Es enthält Kleidung und Sachen für unterwegs.","Ein tragbarer Behälter, um Sachen auf eine Reise mitzunehmen."]}}}
+ {
+  "id": "gen-480f5d67680a3d42bda4",
+  "parola": "arcobaleno",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "L'ultimo indizio diceva «arco», pezzo della parola stessa. La luce nelle gocce al terzo indizio lasciava già una sola risposta. Nelle lingue la risposta è fatta di parole comuni (rain-bow, arc-en-ciel, Regen-Bogen), che ho evitato.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "arcobaleno",
+     "arcobaleni"
+    ],
+    "indizi": [
+     "Non sono un oggetto che si possa raggiungere.",
+     "La mia posizione cambia con quella di chi guarda.",
+     "Appaio spesso quando piove e splende il Sole.",
+     "Nasco dalla luce che si scompone nelle gocce d'acqua.",
+     "Sono una curva di tanti colori che attraversa il cielo."
+    ],
+    "spiegazioni": [
+     "L'arcobaleno non si può toccare né raggiungere.",
+     "Se ci si sposta, anche l'arcobaleno sembra spostarsi.",
+     "L'arcobaleno appare quando piove e allo stesso tempo c'è il sole.",
+     "Le gocce di pioggia scompongono la luce bianca nei suoi colori.",
+     "L'arcobaleno è un arco colorato che attraversa il cielo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "rainbow",
+     "rainbows"
+    ],
+    "indizi": [
+     "I am not something anyone can reach.",
+     "My position changes with the position of whoever is watching.",
+     "I often appear during a shower while the Sun is shining.",
+     "I am born from light breaking apart inside water droplets.",
+     "I am a curve of many colours across the sky."
+    ],
+    "spiegazioni": [
+     "A rainbow cannot be touched or reached.",
+     "If you move, the rainbow seems to move too.",
+     "A rainbow appears when it rains and the sun shines at the same time.",
+     "Raindrops split white light into its colours.",
+     "A rainbow is a coloured arc across the sky."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "arcoíris",
+     "arco iris"
+    ],
+    "indizi": [
+     "No soy algo que se pueda alcanzar.",
+     "Mi posición cambia con la de quien mira.",
+     "Aparezco a menudo cuando llueve y brilla el Sol.",
+     "Nazco de la luz que se descompone en las gotas de agua.",
+     "Soy una curva de muchos colores que cruza el cielo."
+    ],
+    "spiegazioni": [
+     "El arcoíris no se puede tocar ni alcanzar.",
+     "Si te mueves, el arcoíris también parece moverse.",
+     "El arcoíris aparece cuando llueve y a la vez brilla el sol.",
+     "Las gotas de lluvia descomponen la luz blanca en sus colores.",
+     "El arcoíris es un arco de colores que cruza el cielo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "arco-íris"
+    ],
+    "indizi": [
+     "Não sou algo que se possa alcançar.",
+     "Minha posição muda com a de quem olha.",
+     "Costumo aparecer quando chove e o Sol brilha.",
+     "Nasço da luz que se decompõe nas gotas de água.",
+     "Sou uma curva de muitas cores que atravessa o céu."
+    ],
+    "spiegazioni": [
+     "O arco-íris não se pode tocar nem alcançar.",
+     "Se você se mexe, o arco-íris também parece se mexer.",
+     "O arco-íris aparece quando chove e ao mesmo tempo faz sol.",
+     "As gotas de chuva separam a luz branca em suas cores.",
+     "O arco-íris é um arco colorido que atravessa o céu."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "arc-en-ciel",
+     "arcs-en-ciel"
+    ],
+    "indizi": [
+     "Je ne suis pas une chose que l'on peut atteindre.",
+     "Ma position change avec celle de qui regarde.",
+     "J'apparais souvent quand il pleut et que le Soleil brille.",
+     "Je nais de la lumière qui se décompose dans les gouttes d'eau.",
+     "Je suis une courbe de nombreuses couleurs qui traverse le firmament."
+    ],
+    "spiegazioni": [
+     "On ne peut ni toucher ni atteindre un arc-en-ciel.",
+     "Si on se déplace, l'arc-en-ciel semble bouger aussi.",
+     "L'arc-en-ciel apparaît quand il pleut et que le soleil brille.",
+     "Les gouttes de pluie décomposent la lumière blanche en couleurs.",
+     "L'arc-en-ciel est un arc coloré qui traverse le ciel."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Regenbogen"
+    ],
+    "indizi": [
+     "Ich bin nichts, was man erreichen kann.",
+     "Meine Lage ändert sich mit der Lage dessen, der schaut.",
+     "Ich erscheine oft bei Schauern, wenn die Sonne scheint.",
+     "Ich entstehe aus Licht, das sich in Wassertropfen aufspaltet.",
+     "Ich bin eine vielfarbige Kurve quer über den Himmel."
+    ],
+    "spiegazioni": [
+     "Einen Regenbogen kann man weder berühren noch erreichen.",
+     "Bewegt man sich, scheint auch der Regenbogen zu wandern.",
+     "Ein Regenbogen erscheint, wenn es regnet und zugleich die Sonne scheint.",
+     "Regentropfen zerlegen das weiße Licht in seine Farben.",
+     "Der Regenbogen ist ein farbiger Bogen am Himmel."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Fenomeno universale in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-482f78622bc925e0055a",
+  "parola": "sottomarino",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il periscopio al primo indizio lasciava già una o due risposte; l'ultimo diceva «sotto la superficie», pezzo della parola stessa. Nelle lingue evitati «sub», «marine», «sous», «Boot».",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "sottomarino",
+     "sottomarini",
+     "sommergibile"
+    ],
+    "indizi": [
+     "Può essere militare o da ricerca.",
+     "Ha un equipaggio che può restare via per mesi.",
+     "Ha uno scafo resistente alla pressione e controlla il proprio galleggiamento.",
+     "Può avere un periscopio.",
+     "Mezzo navale capace di viaggiare a lungo nelle profondità del mare."
+    ],
+    "spiegazioni": [
+     "Ci sono sottomarini militari e sottomarini per la ricerca scientifica.",
+     "L'equipaggio di un sottomarino può restare sott'acqua per mesi.",
+     "Il sottomarino riempie o svuota delle casse d'acqua per scendere o salire.",
+     "Il periscopio permette di guardare in superficie restando sommersi.",
+     "Il sottomarino è un mezzo che naviga a lungo sotto il mare."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "submarine",
+     "submarines",
+     "sub"
+    ],
+    "indizi": [
+     "It can be military or for research.",
+     "Its crew can stay away for months.",
+     "Its hull resists pressure and it controls its own buoyancy.",
+     "It can have a periscope.",
+     "A naval vessel able to travel for long periods deep in the ocean."
+    ],
+    "spiegazioni": [
+     "There are military submarines and research submarines.",
+     "A submarine crew can stay underwater for months.",
+     "A submarine fills or empties water tanks to dive or surface.",
+     "The periscope lets the crew look at the surface while submerged.",
+     "A submarine is a vessel that travels for long periods under the sea."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "submarino",
+     "submarinos"
+    ],
+    "indizi": [
+     "Puede ser militar o de investigación.",
+     "Su tripulación puede pasar meses fuera.",
+     "Su casco resiste la presión y controla su propia flotación.",
+     "Puede tener un periscopio.",
+     "Nave capaz de viajar durante mucho tiempo en las profundidades del océano."
+    ],
+    "spiegazioni": [
+     "Hay submarinos militares y submarinos de investigación.",
+     "La tripulación de un submarino puede pasar meses bajo el agua.",
+     "El submarino llena o vacía tanques de agua para bajar o subir.",
+     "El periscopio permite mirar la superficie estando sumergido.",
+     "El submarino es una nave que viaja mucho tiempo bajo el mar."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "submarino",
+     "submarinos"
+    ],
+    "indizi": [
+     "Pode ser militar ou de pesquisa.",
+     "Sua tripulação pode ficar fora por meses.",
+     "Seu casco resiste à pressão e controla a própria flutuação.",
+     "Pode ter um periscópio.",
+     "Embarcação capaz de viajar por muito tempo nas profundezas do oceano."
+    ],
+    "spiegazioni": [
+     "Há submarinos militares e submarinos de pesquisa.",
+     "A tripulação de um submarino pode ficar meses debaixo d'água.",
+     "O submarino enche ou esvazia tanques de água para descer ou subir.",
+     "O periscópio deixa ver a superfície estando submerso.",
+     "O submarino é uma embarcação que viaja muito tempo sob o mar."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "sous-marin",
+     "sous-marins"
+    ],
+    "indizi": [
+     "Cela peut être militaire ou servir à la recherche.",
+     "L'équipage peut rester parti pendant des mois.",
+     "La coque résiste à la pression et la flottaison est contrôlée.",
+     "Cela peut avoir un périscope.",
+     "Navire capable de voyager longtemps dans les profondeurs de l'océan."
+    ],
+    "spiegazioni": [
+     "Il y a des sous-marins militaires et des sous-marins de recherche.",
+     "L'équipage d'un sous-marin peut rester sous l'eau des mois.",
+     "Le sous-marin remplit ou vide des ballasts pour plonger ou remonter.",
+     "Le périscope permet de regarder la surface en restant immergé.",
+     "Le sous-marin est un navire qui voyage longtemps sous la mer."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "U-Boot",
+     "Unterseeboot",
+     "U-Boote"
+    ],
+    "indizi": [
+     "Es kann militärisch sein oder der Forschung dienen.",
+     "Die Besatzung kann monatelang fort sein.",
+     "Der Rumpf hält Druck aus, und der Auftrieb wird gesteuert.",
+     "Es kann ein Periskop haben.",
+     "Ein Schiff, das lange Zeit in den Tiefen des Ozeans reisen kann."
+    ],
+    "spiegazioni": [
+     "Es gibt militärische U-Boote und Forschungs-U-Boote.",
+     "Die Besatzung eines U-Boots kann monatelang unter Wasser bleiben.",
+     "Das U-Boot flutet oder leert Tanks, um zu tauchen oder aufzutauchen.",
+     "Mit dem Periskop schaut man getaucht an die Oberfläche.",
+     "Das U-Boot ist ein Schiff, das lange unter dem Meer fährt."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Mezzo conosciuto in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-49d7a6383b62501c6f1c",
+  "parola": "nostalgia",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Indizi belli ma in ordine rovesciato: il primo («dolce e doloroso lo stesso ricordo») era il più rivelatore. Riordinati dal vago al preciso.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "nostalgia",
+     "nostalgie"
+    ],
+    "indizi": [
+     "Posso riguardare un luogo, una persona o un periodo della vita.",
+     "Un profumo o una canzone possono risvegliarmi.",
+     "Mi rivolgo spesso a qualcosa che non c'è più.",
+     "Posso rendere dolce e doloroso lo stesso ricordo.",
+     "Sono il desiderio struggente di qualcosa del passato."
+    ],
+    "spiegazioni": [
+     "Si può avere nostalgia di casa, di un amico o dell'infanzia.",
+     "Un profumo o una vecchia canzone possono far tornare la nostalgia.",
+     "La nostalgia guarda a qualcosa che non c'è più.",
+     "La nostalgia rende un ricordo dolce e triste insieme.",
+     "La nostalgia è il desiderio struggente di qualcosa del passato."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "nostalgia"
+    ],
+    "indizi": [
+     "I can concern a place, a person or a period of life.",
+     "A scent or a song can awaken me.",
+     "I often turn to something that is no longer there.",
+     "I can make the same memory both sweet and painful.",
+     "I am the aching longing for something from the past."
+    ],
+    "spiegazioni": [
+     "You can feel nostalgia for home, a friend or your childhood.",
+     "A smell or an old song can bring nostalgia back.",
+     "Nostalgia looks back at something that is gone.",
+     "Nostalgia makes a memory sweet and sad at once.",
+     "Nostalgia is the aching longing for something from the past."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "nostalgia",
+     "añoranza"
+    ],
+    "indizi": [
+     "Puedo tener que ver con un lugar, una persona o una época de la vida.",
+     "Un perfume o una canción pueden despertarme.",
+     "Suelo dirigirme a algo que ya no está.",
+     "Puedo hacer dulce y doloroso el mismo recuerdo.",
+     "Soy el anhelo intenso de algo del pasado."
+    ],
+    "spiegazioni": [
+     "Se puede sentir nostalgia de casa, de un amigo o de la infancia.",
+     "Un olor o una canción antigua pueden traer la nostalgia.",
+     "La nostalgia mira hacia algo que ya no está.",
+     "La nostalgia hace un recuerdo dulce y triste a la vez.",
+     "La nostalgia es el anhelo intenso de algo del pasado."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "saudade",
+     "nostalgia"
+    ],
+    "indizi": [
+     "Posso ter a ver com um lugar, uma pessoa ou uma época da vida.",
+     "Um perfume ou uma canção podem me despertar.",
+     "Costumo me voltar para algo que já não existe.",
+     "Posso tornar doce e dolorosa a mesma lembrança.",
+     "Sou o desejo intenso de algo do passado."
+    ],
+    "spiegazioni": [
+     "Dá para sentir saudade de casa, de um amigo ou da infância.",
+     "Um cheiro ou uma música antiga podem trazer a saudade.",
+     "A saudade olha para algo que já não existe.",
+     "A saudade deixa uma lembrança doce e triste ao mesmo tempo.",
+     "A saudade é a falta intensa de algo ou alguém do passado."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "nostalgie"
+    ],
+    "indizi": [
+     "Je peux concerner un lieu, une personne ou une période de la vie.",
+     "Un parfum ou une chanson peuvent me réveiller.",
+     "Je me tourne souvent vers ce qui n'est plus là.",
+     "Je peux rendre un même souvenir doux et douloureux.",
+     "Je suis le regret tendre de quelque chose du passé."
+    ],
+    "spiegazioni": [
+     "On peut avoir la nostalgie de sa maison, d'un ami ou de l'enfance.",
+     "Une odeur ou une vieille chanson peuvent réveiller la nostalgie.",
+     "La nostalgie regarde vers quelque chose qui n'est plus.",
+     "La nostalgie rend un souvenir doux et triste à la fois.",
+     "La nostalgie est le regret poignant de quelque chose du passé."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Nostalgie",
+     "Sehnsucht"
+    ],
+    "indizi": [
+     "Ich kann einen Ort, einen Menschen oder eine Lebenszeit betreffen.",
+     "Ein Duft oder ein Lied kann mich wecken.",
+     "Ich wende mich oft etwas zu, das nicht mehr da ist.",
+     "Ich kann dieselbe Erinnerung süß und schmerzlich machen.",
+     "Ich bin das schmerzliche Verlangen nach etwas Vergangenem."
+    ],
+    "spiegazioni": [
+     "Man kann Nostalgie für sein Zuhause, einen Freund oder die Kindheit fühlen.",
+     "Ein Duft oder ein altes Lied wecken Nostalgie.",
+     "Nostalgie blickt auf etwas, das es nicht mehr gibt.",
+     "Nostalgie macht eine Erinnerung süß und traurig zugleich.",
+     "Nostalgie ist die sehnsüchtige Erinnerung an Vergangenes."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Emozione universale; in portoghese si usa la parola saudade."
+ },
+ {
+  "id": "gen-4a794c26d95758d6d157",
+  "parola": "pazienza",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi 4 e 5 dicevano entrambi «senza perdere la calma»; «messa alla prova» al femminile tradiva il genere.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "pazienza"
+    ],
+    "indizi": [
+     "È utile nell'apprendimento.",
+     "Si può mettere alla prova.",
+     "Richiede autocontrollo.",
+     "Consente di aspettare senza perdere la calma.",
+     "Virtù di chi sa sopportare attese, ritardi e difficoltà senza agitarsi."
+    ],
+    "spiegazioni": [
+     "Per imparare uno strumento o una lingua ci vuole pazienza.",
+     "La pazienza viene messa alla prova dalle code e dai ritardi.",
+     "Avere pazienza vuol dire controllare la fretta e il nervosismo.",
+     "Con la pazienza si sa aspettare restando calmi.",
+     "La pazienza è la virtù di chi sopporta attese e difficoltà senza agitarsi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "patience"
+    ],
+    "indizi": [
+     "It is useful when learning.",
+     "It can be put to the test.",
+     "It requires self-control.",
+     "It lets you wait without losing your calm.",
+     "The virtue of someone who can bear waits, delays and difficulties without getting agitated."
+    ],
+    "spiegazioni": [
+     "Learning an instrument or a language takes patience.",
+     "Patience is tested by queues and delays.",
+     "Having patience means controlling haste and nerves.",
+     "With patience you can wait and stay calm.",
+     "Patience is the virtue of bearing waits and difficulties without fuss."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "paciencia"
+    ],
+    "indizi": [
+     "Es útil para aprender.",
+     "Se puede poner a prueba.",
+     "Requiere autocontrol.",
+     "Permite esperar sin perder la calma.",
+     "Virtud de quien sabe soportar esperas, retrasos y dificultades sin alterarse."
+    ],
+    "spiegazioni": [
+     "Para aprender un instrumento o un idioma hace falta paciencia.",
+     "La paciencia se pone a prueba con colas y retrasos.",
+     "Tener paciencia es controlar la prisa y los nervios.",
+     "Con paciencia se sabe esperar con calma.",
+     "La paciencia es la virtud de soportar esperas y dificultades sin alterarse."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "paciência"
+    ],
+    "indizi": [
+     "É útil no aprendizado.",
+     "Dá para pôr à prova.",
+     "Exige autocontrole.",
+     "Permite esperar sem perder a calma.",
+     "Virtude de quem sabe suportar esperas, atrasos e dificuldades sem se agitar."
+    ],
+    "spiegazioni": [
+     "Para aprender um instrumento ou uma língua é preciso paciência.",
+     "A paciência é testada por filas e atrasos.",
+     "Ter paciência é controlar a pressa e o nervosismo.",
+     "Com paciência se sabe esperar com calma.",
+     "A paciência é a virtude de suportar esperas e dificuldades sem se agitar."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "patience"
+    ],
+    "indizi": [
+     "C'est utile pour apprendre.",
+     "Cela peut être mis à l'épreuve.",
+     "Cela demande de la maîtrise de soi.",
+     "Cela permet d'attendre sans perdre son calme.",
+     "Vertu de qui sait supporter attentes, retards et difficultés sans s'agiter."
+    ],
+    "spiegazioni": [
+     "Pour apprendre un instrument ou une langue il faut de la patience.",
+     "La patience est mise à l'épreuve par les files d'attente et les retards.",
+     "Avoir de la patience, c'est maîtriser la hâte et les nerfs.",
+     "Avec de la patience on sait attendre calmement.",
+     "La patience est la vertu de supporter attentes et difficultés sans s'énerver."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Geduld"
+    ],
+    "indizi": [
+     "Es hilft beim Lernen.",
+     "Man kann es auf die Probe stellen.",
+     "Es verlangt Selbstbeherrschung.",
+     "Es erlaubt, zu warten, ohne die Ruhe zu verlieren.",
+     "Die Tugend, Wartezeiten, Verspätungen und Schwierigkeiten ohne Unruhe zu ertragen."
+    ],
+    "spiegazioni": [
+     "Ein Instrument oder eine Sprache zu lernen braucht Geduld.",
+     "Warteschlangen und Verspätungen stellen die Geduld auf die Probe.",
+     "Geduld heißt, Eile und Nervosität im Griff zu haben.",
+     "Mit Geduld kann man ruhig warten.",
+     "Geduld ist die Tugend, Warten und Schwierigkeiten gelassen zu ertragen."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Concetto universale in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-4ad3a448c41bd90a1eeb",
+  "parola": "valigia",
+  "esito": "approvato",
+  "difficolta": "easy",
+  "motivo": "Rispetta le regole; testo italiano lasciato com'è. Nelle lingue «bagagliaio» diventa una parola con la radice della risposta (maletero, porta-malas, Kofferraum), quindi lì ho scritto «dietro nell'auto».",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "valigia",
+     "valigie",
+     "trolley"
+    ],
+    "indizi": [
+     "Può avere ruote.",
+     "Ha una chiusura.",
+     "Si mette spesso nel bagagliaio.",
+     "Contiene vestiti e oggetti durante gli spostamenti.",
+     "Contenitore trasportabile destinato a portare oggetti durante un viaggio."
+    ],
+    "spiegazioni": [
+     "Le valigie moderne hanno quasi tutte le ruote.",
+     "La valigia si chiude con una cerniera o con le serrature.",
+     "Prima di partire la valigia si carica nel bagagliaio.",
+     "Nella valigia si mettono vestiti e oggetti per il viaggio.",
+     "La valigia è il contenitore con maniglia per portare le cose in viaggio."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "suitcase",
+     "suitcases",
+     "luggage"
+    ],
+    "indizi": [
+     "It can have wheels.",
+     "It has a fastening.",
+     "It often goes in the car boot.",
+     "It holds clothes and things while you travel.",
+     "A portable container for carrying belongings on a trip."
+    ],
+    "spiegazioni": [
+     "Almost all modern suitcases have wheels.",
+     "A suitcase closes with a zip or with locks.",
+     "Before leaving, the suitcase goes in the car boot.",
+     "Clothes and things for the trip go in the suitcase.",
+     "A suitcase is the container with a handle for carrying things on a trip."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "maleta",
+     "maletas",
+     "valija"
+    ],
+    "indizi": [
+     "Puede tener ruedas.",
+     "Tiene un cierre.",
+     "A menudo va en la parte trasera del coche.",
+     "Contiene ropa y objetos durante los desplazamientos.",
+     "Recipiente portátil para llevar cosas en un viaje."
+    ],
+    "spiegazioni": [
+     "Casi todas las maletas modernas tienen ruedas.",
+     "La maleta se cierra con cremallera o con cerraduras.",
+     "Antes de salir, la maleta se mete en el maletero.",
+     "En la maleta se meten ropa y cosas para el viaje.",
+     "La maleta es el recipiente con asa para llevar cosas de viaje."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "mala",
+     "malas"
+    ],
+    "indizi": [
+     "Pode ter rodinhas.",
+     "Tem um fecho.",
+     "Muitas vezes vai na traseira do carro.",
+     "Guarda roupas e objetos durante os deslocamentos.",
+     "Recipiente portátil para levar coisas numa viagem."
+    ],
+    "spiegazioni": [
+     "Quase todas as malas modernas têm rodinhas.",
+     "A mala se fecha com zíper ou fechaduras.",
+     "Antes de sair, a mala vai no porta-malas.",
+     "Na mala vão roupas e coisas para a viagem.",
+     "A mala é o recipiente com alça para levar coisas na viagem."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "valise",
+     "valises"
+    ],
+    "indizi": [
+     "Cela peut avoir des roulettes.",
+     "Cela a une fermeture.",
+     "Cela va souvent dans le coffre de la voiture.",
+     "Cela contient des vêtements et des affaires pendant les déplacements.",
+     "Contenant portable pour emporter ses affaires en voyage."
+    ],
+    "spiegazioni": [
+     "Presque toutes les valises modernes ont des roulettes.",
+     "La valise se ferme avec une fermeture éclair ou des serrures.",
+     "Avant de partir, on met la valise dans le coffre.",
+     "Dans la valise on met vêtements et affaires pour le voyage.",
+     "La valise est le bagage à poignée pour emporter ses affaires en voyage."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Koffer"
+    ],
+    "indizi": [
+     "Es kann Rollen haben.",
+     "Es hat einen Verschluss.",
+     "Oft kommt es hinten ins Auto.",
+     "Es enthält Kleidung und Sachen für unterwegs.",
+     "Ein tragbarer Behälter, um Sachen auf eine Reise mitzunehmen."
+    ],
+    "spiegazioni": [
+     "Fast alle modernen Koffer haben Rollen.",
+     "Der Koffer schließt mit Reißverschluss oder Schlössern.",
+     "Vor der Abfahrt kommt der Koffer in den Kofferraum.",
+     "In den Koffer packt man Kleidung und Sachen für die Reise.",
+     "Der Koffer ist der Behälter mit Griff für Sachen auf Reisen."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue."
+ }
 ]

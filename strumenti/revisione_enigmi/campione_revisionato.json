@@ -26,6 +26,13 @@
      "Piove raramente e la vegetazione è molto scarsa.",
      "Il vento vi accumula la sabbia formando dune.",
      "È una vasta regione molto arida, dove l'acqua scarseggia tutto l'anno."
+    ],
+    "spiegazioni": [
+     "Il deserto si attraversa a piedi o a dorso di cammello.",
+     "Nel deserto vivono cactus, serpenti e animali che resistono alla sete.",
+     "Nel deserto può non piovere per mesi o anni.",
+     "Le dune del deserto si spostano con il vento.",
+     "Il deserto è una regione molto arida dove l'acqua scarseggia."
     ]
    },
    "en": {
@@ -39,6 +46,13 @@
      "It rarely rains there and vegetation is very sparse.",
      "The wind piles up sand there, forming dunes.",
      "It is a vast, very dry region where water is scarce all year round."
+    ],
+    "spiegazioni": [
+     "A desert is crossed on foot or by camel.",
+     "Cacti, snakes and animals that resist thirst live in the desert.",
+     "In the desert it may not rain for months or years.",
+     "Desert dunes move with the wind.",
+     "A desert is a very dry region where water is scarce."
     ]
    },
    "es": {
@@ -52,6 +66,13 @@
      "Llueve muy poco y la vegetación es muy escasa.",
      "El viento acumula allí la arena y forma dunas.",
      "Es una región extensa y muy árida, donde el agua escasea todo el año."
+    ],
+    "spiegazioni": [
+     "El desierto se cruza a pie o en camello.",
+     "En el desierto viven cactus, serpientes y animales que resisten la sed.",
+     "En el desierto puede no llover durante meses o años.",
+     "Las dunas del desierto se mueven con el viento.",
+     "El desierto es una región muy árida donde escasea el agua."
     ]
    },
    "pt": {
@@ -65,6 +86,13 @@
      "Chove raramente e a vegetação é muito escassa.",
      "O vento acumula ali a areia, formando dunas.",
      "É uma região vasta e muito árida, onde a água é escassa o ano todo."
+    ],
+    "spiegazioni": [
+     "O deserto se atravessa a pé ou de camelo.",
+     "No deserto vivem cactos, cobras e animais que resistem à sede.",
+     "No deserto pode não chover por meses ou anos.",
+     "As dunas do deserto se movem com o vento.",
+     "O deserto é uma região muito árida onde falta água."
     ]
    },
    "fr": {
@@ -78,6 +106,13 @@
      "Il y pleut rarement et la végétation y est très clairsemée.",
      "Le vent y accumule le sable en formant des dunes.",
      "C'est une vaste région très aride, où l'eau manque toute l'année."
+    ],
+    "spiegazioni": [
+     "Le désert se traverse à pied ou à dos de chameau.",
+     "Dans le désert vivent cactus, serpents et animaux résistants à la soif.",
+     "Dans le désert il peut ne pas pleuvoir pendant des mois ou des années.",
+     "Les dunes du désert se déplacent avec le vent.",
+     "Le désert est une région très aride où l'eau manque."
     ]
    },
    "de": {
@@ -91,9 +126,18 @@
      "Es regnet dort selten, und es wächst nur wenig.",
      "Der Wind häuft dort Sand zu Dünen auf.",
      "Eine weite, sehr trockene Gegend, in der das ganze Jahr Wasser fehlt."
+    ],
+    "spiegazioni": [
+     "Die Wüste durchquert man zu Fuß oder auf dem Kamel.",
+     "In der Wüste leben Kakteen, Schlangen und durstresistente Tiere.",
+     "In der Wüste kann es monate- oder jahrelang nicht regnen.",
+     "Die Dünen der Wüste wandern mit dem Wind.",
+     "Die Wüste ist ein sehr trockenes Gebiet mit kaum Wasser."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Concetto universale in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-68421da5675b52bbf556",
@@ -121,6 +165,13 @@
      "Le gare possono svolgersi su strada, su pista o su sterrato.",
      "Si indossa il casco e si spinge sui pedali.",
      "È lo sport praticato su un veicolo a pedali, da soli o in squadra."
+    ],
+    "spiegazioni": [
+     "Il ciclismo si fa per svago o in gare come il Giro d'Italia.",
+     "Il ciclismo rinforza le gambe e allena il fiato.",
+     "Ci sono gare di ciclismo su strada, su pista e in mountain bike.",
+     "Nel ciclismo si porta il casco e si pedala.",
+     "Il ciclismo è lo sport che si pratica in bicicletta."
     ]
    },
    "en": {
@@ -135,6 +186,13 @@
      "Races can take place on roads, on tracks or on dirt trails.",
      "You wear a helmet and push on the pedals.",
      "It is the sport practised on a pedal-powered vehicle, alone or in teams."
+    ],
+    "spiegazioni": [
+     "Cycling is done for fun or in races like the Tour de France.",
+     "Cycling strengthens the legs and builds stamina.",
+     "There are road, track and mountain bike cycling races.",
+     "In cycling you wear a helmet and pedal.",
+     "Cycling is the sport practised on a bicycle."
     ]
    },
    "es": {
@@ -147,6 +205,13 @@
      "Las carreras pueden ser en carretera, en pista o en tierra.",
      "Se lleva casco y se empuja con los pies sobre los pedales.",
      "Es el deporte que se practica sobre un vehículo de pedales, solo o en equipo."
+    ],
+    "spiegazioni": [
+     "El ciclismo se practica por ocio o en carreras como la Vuelta.",
+     "El ciclismo fortalece las piernas y entrena la resistencia.",
+     "Hay carreras de ciclismo en carretera, en pista y de montaña.",
+     "En el ciclismo se lleva casco y se pedalea.",
+     "El ciclismo es el deporte que se practica en bicicleta."
     ]
    },
    "pt": {
@@ -159,6 +224,13 @@
      "As corridas podem ser na estrada, na pista ou em terra batida.",
      "Usa-se capacete e empurram-se os pedais com os pés.",
      "É o esporte praticado em um veículo a pedal, sozinho ou em equipe."
+    ],
+    "spiegazioni": [
+     "O ciclismo se pratica por lazer ou em provas como o Tour de France.",
+     "O ciclismo fortalece as pernas e treina o fôlego.",
+     "Há provas de ciclismo de estrada, de pista e de mountain bike.",
+     "No ciclismo se usa capacete e se pedala.",
+     "O ciclismo é o esporte praticado de bicicleta."
     ]
    },
    "fr": {
@@ -172,6 +244,13 @@
      "Les courses ont lieu sur route, sur piste ou sur des chemins de terre.",
      "On porte un casque et on appuie sur des pédales.",
      "C'est le sport pratiqué sur un véhicule à pédales, seul ou en équipe."
+    ],
+    "spiegazioni": [
+     "Le cyclisme se pratique pour le plaisir ou en course comme le Tour de France.",
+     "Le cyclisme muscle les jambes et entraîne l'endurance.",
+     "Il y a des courses cyclistes sur route, sur piste et en VTT.",
+     "En cyclisme on porte un casque et on pédale.",
+     "Le cyclisme est le sport pratiqué à vélo."
     ]
    },
    "de": {
@@ -185,9 +264,18 @@
      "Rennen finden auf Straßen, auf Bahnen oder auf Schotterwegen statt.",
      "Man trägt einen Helm und tritt in die Pedale.",
      "Die Sportart, die man auf einem Fahrzeug mit Pedalen betreibt, allein oder im Team."
+    ],
+    "spiegazioni": [
+     "Radsport betreibt man zum Spaß oder bei Rennen wie der Tour de France.",
+     "Radsport stärkt die Beine und trainiert die Ausdauer.",
+     "Es gibt Straßen-, Bahn- und Mountainbike-Rennen.",
+     "Beim Radsport trägt man Helm und tritt in die Pedale.",
+     "Radsport ist der Sport auf dem Fahrrad."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Sport conosciuto in tutti i paesi delle sei lingue."
  },
  {
   "id": "enc-AFF-00044",
@@ -216,6 +304,13 @@
      "Usa una coda robusta per restare in equilibrio.",
      "I piccoli crescono per mesi in una tasca sulla pancia della madre.",
      "È il grande marsupiale saltatore simbolo dell'Australia."
+    ],
+    "spiegazioni": [
+     "Il canguro vive libero nelle grandi pianure aperte.",
+     "Il canguro si muove a balzi con le forti zampe posteriori.",
+     "La coda del canguro lo tiene in equilibrio mentre salta.",
+     "Il piccolo del canguro cresce per mesi nel marsupio della madre.",
+     "Il canguro è il marsupiale saltatore simbolo dell'Australia."
     ]
    },
    "en": {
@@ -229,6 +324,13 @@
      "It uses a sturdy tail to keep its balance.",
      "The young grow for months in a pouch on the mother's belly.",
      "It is the large hopping marsupial that is the symbol of Australia."
+    ],
+    "spiegazioni": [
+     "The kangaroo lives wild on wide open plains.",
+     "The kangaroo moves by hopping on its strong hind legs.",
+     "The kangaroo's tail keeps it balanced as it jumps.",
+     "A baby kangaroo grows for months in its mother's pouch.",
+     "The kangaroo is the hopping marsupial that symbolises Australia."
     ]
    },
    "es": {
@@ -242,6 +344,13 @@
      "Usa una cola robusta para mantener el equilibrio.",
      "Las crías crecen durante meses en una bolsa en el vientre de la madre.",
      "Es el gran marsupial saltador, símbolo de Australia."
+    ],
+    "spiegazioni": [
+     "El canguro vive libre en grandes llanuras abiertas.",
+     "El canguro se mueve a saltos con sus fuertes patas traseras.",
+     "La cola del canguro lo mantiene en equilibrio al saltar.",
+     "La cría del canguro crece meses en la bolsa de la madre.",
+     "El canguro es el marsupial saltador símbolo de Australia."
     ]
    },
    "pt": {
@@ -255,6 +364,13 @@
      "Usa uma cauda robusta para manter o equilíbrio.",
      "Os filhotes crescem durante meses numa bolsa na barriga da mãe.",
      "É o grande marsupial saltador, símbolo da Austrália."
+    ],
+    "spiegazioni": [
+     "O canguru vive livre em grandes planícies abertas.",
+     "O canguru se move aos saltos com as fortes patas traseiras.",
+     "A cauda do canguru o mantém em equilíbrio enquanto salta.",
+     "O filhote de canguru cresce meses na bolsa da mãe.",
+     "O canguru é o marsupial saltador símbolo da Austrália."
     ]
    },
    "fr": {
@@ -268,6 +384,13 @@
      "Une queue robuste lui sert à garder l'équilibre.",
      "Les petits grandissent pendant des mois dans une poche sur le ventre de leur mère.",
      "C'est le grand marsupial sauteur, symbole de l'Australie."
+    ],
+    "spiegazioni": [
+     "Le kangourou vit à l'état sauvage dans de grandes plaines.",
+     "Le kangourou avance par bonds grâce à ses puissantes pattes arrière.",
+     "La queue du kangourou l'équilibre quand il saute.",
+     "Le petit du kangourou grandit des mois dans la poche de sa mère.",
+     "Le kangourou est le marsupial sauteur symbole de l'Australie."
     ]
    },
    "de": {
@@ -281,9 +404,18 @@
      "Ein kräftiger Schwanz hilft ihm, das Gleichgewicht zu halten.",
      "Die Jungen wachsen monatelang in einem Beutel am Bauch der Mutter heran.",
      "Das große hüpfende Beuteltier, das als Symbol Australiens gilt."
+    ],
+    "spiegazioni": [
+     "Das Känguru lebt wild in weiten, offenen Ebenen.",
+     "Das Känguru bewegt sich mit kräftigen Hinterbeinen in Sprüngen.",
+     "Der Schwanz hält das Känguru beim Springen im Gleichgewicht.",
+     "Das Junge des Kängurus wächst monatelang im Beutel der Mutter.",
+     "Das Känguru ist das springende Beuteltier, Symbol Australiens."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Animale conosciuto in tutti i paesi delle sei lingue."
  },
  {
   "id": "enc-G048",
@@ -312,6 +444,13 @@
      "Non ha abitanti stabili, ma ospita basi di ricercatori.",
      "Sulle sue coste vivono pinguini e foche.",
      "È il continente ghiacciato che circonda il Polo Sud."
+    ],
+    "spiegazioni": [
+     "Pochissime persone sono state in Antartide: la conosciamo dalle foto.",
+     "In Antartide l'inverno è quasi tutto buio e l'estate quasi tutta luce.",
+     "In Antartide vivono solo ricercatori, per qualche mese alla volta.",
+     "Pinguini e foche vivono sulle coste dell'Antartide.",
+     "L'Antartide è il continente di ghiaccio intorno al Polo Sud."
     ]
    },
    "en": {
@@ -325,6 +464,13 @@
      "It has no permanent inhabitants, but it hosts research bases.",
      "Penguins and seals live along its coasts.",
      "It is the frozen continent surrounding the South Pole."
+    ],
+    "spiegazioni": [
+     "Very few people have been to Antarctica: we know it from photos.",
+     "In Antarctica winter is almost all dark and summer almost all light.",
+     "Only researchers live in Antarctica, for a few months at a time.",
+     "Penguins and seals live on the coasts of Antarctica.",
+     "Antarctica is the icy continent around the South Pole."
     ]
    },
    "es": {
@@ -338,6 +484,13 @@
      "No tiene habitantes permanentes, pero alberga bases de investigación.",
      "En sus costas viven pingüinos y focas.",
      "Es el continente helado que rodea el Polo Sur."
+    ],
+    "spiegazioni": [
+     "Muy pocas personas han estado en la Antártida: la conocemos por fotos.",
+     "En la Antártida el invierno es casi todo noche y el verano casi todo luz.",
+     "En la Antártida solo viven investigadores, unos meses cada vez.",
+     "Pingüinos y focas viven en las costas de la Antártida.",
+     "La Antártida es el continente helado que rodea el Polo Sur."
     ]
    },
    "pt": {
@@ -351,6 +504,13 @@
      "Não tem habitantes permanentes, mas abriga bases de pesquisa.",
      "Nas suas costas vivem pinguins e focas.",
      "É o continente gelado que rodeia o Polo Sul."
+    ],
+    "spiegazioni": [
+     "Pouquíssimas pessoas estiveram na Antártida: a conhecemos por fotos.",
+     "Na Antártida o inverno é quase todo escuro e o verão quase todo claro.",
+     "Na Antártida só vivem pesquisadores, por alguns meses de cada vez.",
+     "Pinguins e focas vivem nas costas da Antártida.",
+     "A Antártida é o continente gelado em volta do Polo Sul."
     ]
    },
    "fr": {
@@ -364,6 +524,13 @@
      "Aucun habitant permanent n'y vit, mais on y trouve des bases scientifiques.",
      "Des manchots et des phoques vivent sur ses côtes.",
      "C'est le continent glacé qui entoure le pôle Sud."
+    ],
+    "spiegazioni": [
+     "Très peu de gens sont allés en Antarctique : on la connaît par les photos.",
+     "En Antarctique l'hiver est presque tout nuit et l'été presque tout jour.",
+     "En Antarctique ne vivent que des chercheurs, quelques mois à la fois.",
+     "Manchots et phoques vivent sur les côtes de l'Antarctique.",
+     "L'Antarctique est le continent glacé autour du pôle Sud."
     ]
    },
    "de": {
@@ -376,9 +543,18 @@
      "Es gibt keine dauerhaften Bewohner, aber Forschungsstationen.",
      "An den Küsten leben Pinguine und Robben.",
      "Der vereiste Kontinent rund um den Südpol."
+    ],
+    "spiegazioni": [
+     "Kaum jemand war in der Antarktis: wir kennen sie von Fotos.",
+     "In der Antarktis ist der Winter fast nur dunkel, der Sommer fast nur hell.",
+     "In der Antarktis leben nur Forscher, jeweils für einige Monate.",
+     "Pinguine und Robben leben an den Küsten der Antarktis.",
+     "Die Antarktis ist der vereiste Kontinent um den Südpol."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Continente conosciuto in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-2431b4ff9c53b690881f",
@@ -408,6 +584,13 @@
      "Utilizza esercizi e tecniche di riabilitazione.",
      "Aiuta i pazienti a recuperare il movimento di muscoli e articolazioni.",
      "Figura sanitaria che rimette in movimento il corpo con esercizi e massaggi."
+    ],
+    "spiegazioni": [
+     "Il fisioterapista è un professionista della salute.",
+     "Dal fisioterapista si va dopo un infortunio o un'operazione.",
+     "Il fisioterapista usa esercizi, massaggi e tecniche di riabilitazione.",
+     "Il fisioterapista aiuta a muovere di nuovo muscoli e articolazioni.",
+     "Il fisioterapista rimette in movimento il corpo con esercizi e massaggi."
     ]
    },
    "en": {
@@ -422,6 +605,13 @@
      "They use rehabilitation exercises and techniques.",
      "They help patients recover the movement of muscles and joints.",
      "A health professional who gets the body moving again with exercises and massage."
+    ],
+    "spiegazioni": [
+     "A physiotherapist is a health professional.",
+     "People see a physiotherapist after an injury or an operation.",
+     "A physiotherapist uses exercises, massage and rehab techniques.",
+     "A physiotherapist helps muscles and joints move again.",
+     "A physiotherapist gets the body moving again with exercise and massage."
     ]
    },
    "es": {
@@ -437,6 +627,13 @@
      "Utiliza ejercicios y técnicas de rehabilitación.",
      "Ayuda a los pacientes a recuperar el movimiento de músculos y articulaciones.",
      "Profesional de la salud que devuelve el movimiento al cuerpo con ejercicios y masajes."
+    ],
+    "spiegazioni": [
+     "El fisioterapeuta es un profesional de la salud.",
+     "Se va al fisioterapeuta tras una lesión o una operación.",
+     "El fisioterapeuta usa ejercicios, masajes y técnicas de rehabilitación.",
+     "El fisioterapeuta ayuda a mover otra vez músculos y articulaciones.",
+     "El fisioterapeuta devuelve el movimiento al cuerpo con ejercicios y masajes."
     ]
    },
    "pt": {
@@ -450,6 +647,13 @@
      "Usa exercícios e técnicas de reabilitação.",
      "Ajuda os pacientes a recuperar o movimento dos músculos e das articulações.",
      "Profissional de saúde que devolve o movimento ao corpo com exercícios e massagens."
+    ],
+    "spiegazioni": [
+     "O fisioterapeuta é um profissional da saúde.",
+     "Vai-se ao fisioterapeuta depois de uma lesão ou cirurgia.",
+     "O fisioterapeuta usa exercícios, massagens e técnicas de reabilitação.",
+     "O fisioterapeuta ajuda músculos e articulações a se mexerem de novo.",
+     "O fisioterapeuta devolve o movimento ao corpo com exercícios e massagens."
     ]
    },
    "fr": {
@@ -464,6 +668,13 @@
      "Ce métier utilise des exercices et des techniques de rééducation.",
      "Le but est d'aider les patients à retrouver le mouvement des muscles et des articulations.",
      "Métier de la santé qui remet le corps en mouvement grâce à des exercices et des massages."
+    ],
+    "spiegazioni": [
+     "Le kinésithérapeute est un professionnel de santé.",
+     "On va chez le kiné après une blessure ou une opération.",
+     "Le kiné utilise exercices, massages et techniques de rééducation.",
+     "Le kiné aide muscles et articulations à bouger de nouveau.",
+     "Le kinésithérapeute remet le corps en mouvement par exercices et massages."
     ]
    },
    "de": {
@@ -479,9 +690,18 @@
      "Dabei kommen Übungen und Techniken der Rehabilitation zum Einsatz.",
      "Ziel ist, dass Patienten Muskeln und Gelenke wieder gut bewegen können.",
      "Gesundheitsberuf, der den Körper mit Übungen und Massagen wieder in Bewegung bringt."
+    ],
+    "spiegazioni": [
+     "Der Physiotherapeut ist eine Fachkraft im Gesundheitswesen.",
+     "Zum Physiotherapeuten geht man nach einer Verletzung oder Operation.",
+     "Der Physiotherapeut nutzt Übungen, Massagen und Reha-Techniken.",
+     "Der Physiotherapeut hilft, Muskeln und Gelenke wieder zu bewegen.",
+     "Der Physiotherapeut bringt den Körper mit Übungen und Massagen wieder in Bewegung."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Mestiere conosciuto in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-3afe1552197839ba561a",
@@ -511,6 +731,13 @@
      "Rende difficile guidare.",
      "È simile a una nube a livello del suolo.",
      "Sospensione di minuscole goccioline d'acqua vicino al terreno che riduce la visibilità."
+    ],
+    "spiegazioni": [
+     "La nebbia si forma quando l'aria è molto umida e fresca.",
+     "Quando esce il sole la nebbia spesso si dirada.",
+     "Con la nebbia si vede poco e guidare è pericoloso.",
+     "La nebbia è come una nuvola appoggiata a terra.",
+     "La nebbia è fatta di minuscole gocce d'acqua sospese vicino al suolo."
     ]
    },
    "en": {
@@ -525,6 +752,13 @@
      "It makes driving difficult.",
      "It is like a cloud at ground level.",
      "Tiny water droplets hanging near the ground that reduce visibility."
+    ],
+    "spiegazioni": [
+     "Fog forms when the air is very damp and cool.",
+     "When the sun comes out fog often clears.",
+     "In fog you see little and driving is dangerous.",
+     "Fog is like a cloud resting on the ground.",
+     "Fog is made of tiny water droplets hanging near the ground."
     ]
    },
    "es": {
@@ -539,6 +773,13 @@
      "Dificulta la conducción.",
      "Se parece a una nube a ras de suelo.",
      "Gotitas de agua diminutas suspendidas cerca del suelo que reducen la visibilidad."
+    ],
+    "spiegazioni": [
+     "La niebla se forma cuando el aire es muy húmedo y fresco.",
+     "Cuando sale el sol la niebla a menudo se disipa.",
+     "Con niebla se ve poco y conducir es peligroso.",
+     "La niebla es como una nube apoyada en el suelo.",
+     "La niebla está hecha de gotitas de agua suspendidas junto al suelo."
     ]
    },
    "pt": {
@@ -555,6 +796,13 @@
      "Dificulta dirigir.",
      "Parece uma nuvem rente ao chão.",
      "Gotículas de água minúsculas suspensas perto do chão que reduzem a visibilidade."
+    ],
+    "spiegazioni": [
+     "O nevoeiro se forma quando o ar está muito úmido e fresco.",
+     "Quando sai o sol o nevoeiro muitas vezes se dissipa.",
+     "Com nevoeiro se vê pouco e dirigir é perigoso.",
+     "O nevoeiro é como uma nuvem encostada no chão.",
+     "O nevoeiro é feito de gotinhas de água suspensas perto do chão."
     ]
    },
    "fr": {
@@ -568,6 +816,13 @@
      "Cela rend la conduite difficile.",
      "On dirait un nuage au ras du sol.",
      "Fines gouttelettes d'eau en suspension près du sol qui réduisent la visibilité."
+    ],
+    "spiegazioni": [
+     "Le brouillard se forme quand l'air est très humide et frais.",
+     "Quand le soleil sort, le brouillard se dissipe souvent.",
+     "Dans le brouillard on voit mal et conduire est dangereux.",
+     "Le brouillard est comme un nuage posé au sol.",
+     "Le brouillard est fait de minuscules gouttelettes d'eau près du sol."
     ]
    },
    "de": {
@@ -581,9 +836,18 @@
      "Es erschwert das Autofahren.",
      "Es sieht aus wie eine Wolke direkt über dem Boden.",
      "Winzige Wassertröpfchen in Bodennähe, die die Sicht verringern."
+    ],
+    "spiegazioni": [
+     "Nebel entsteht, wenn die Luft sehr feucht und kühl ist.",
+     "Wenn die Sonne herauskommt, löst sich der Nebel oft auf.",
+     "Bei Nebel sieht man wenig, und Autofahren ist gefährlich.",
+     "Nebel ist wie eine Wolke, die auf dem Boden liegt.",
+     "Nebel besteht aus winzigen Wassertröpfchen in Bodennähe."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Fenomeno universale in tutti i paesi delle sei lingue."
  },
  {
   "id": "enc-N087",
@@ -612,6 +876,13 @@
      "Funziona anche dove non c'è aria.",
      "Si solleva spingendo verso il basso getti di gas caldissimi.",
      "Serve a lanciare satelliti e sonde nello spazio."
+    ],
+    "spiegazioni": [
+     "Un razzo porta satelliti, sonde e astronauti molto lontano.",
+     "Il razzo sale a centinaia di chilometri di altezza.",
+     "Il razzo funziona anche nel vuoto, perché porta con sé il comburente.",
+     "Il razzo spinge verso il basso gas caldissimi e così sale.",
+     "Il razzo serve a lanciare satelliti e sonde nello spazio."
     ]
    },
    "en": {
@@ -625,6 +896,13 @@
      "It works even where there is no air.",
      "It lifts off by blasting jets of very hot gas downwards.",
      "It is used to launch satellites and probes into space."
+    ],
+    "spiegazioni": [
+     "A rocket carries satellites, probes and astronauts very far.",
+     "A rocket climbs hundreds of kilometres high.",
+     "A rocket works even in a vacuum, because it carries its own oxidiser.",
+     "A rocket pushes very hot gases downwards and so rises.",
+     "A rocket is used to launch satellites and probes into space."
     ]
    },
    "es": {
@@ -638,6 +916,13 @@
      "Funciona incluso donde no hay aire.",
      "Despega expulsando hacia abajo chorros de gas muy caliente.",
      "Sirve para lanzar satélites y sondas al espacio."
+    ],
+    "spiegazioni": [
+     "Un cohete lleva satélites, sondas y astronautas muy lejos.",
+     "El cohete sube a cientos de kilómetros de altura.",
+     "El cohete funciona incluso en el vacío, porque lleva su propio comburente.",
+     "El cohete empuja hacia abajo gases calientísimos y así sube.",
+     "El cohete sirve para lanzar satélites y sondas al espacio."
     ]
    },
    "pt": {
@@ -652,6 +937,13 @@
      "Funciona até onde não há ar.",
      "Decola lançando para baixo jatos de gás muito quente.",
      "Serve para lançar satélites e sondas no espaço."
+    ],
+    "spiegazioni": [
+     "Um foguete leva satélites, sondas e astronautas muito longe.",
+     "O foguete sobe a centenas de quilômetros de altura.",
+     "O foguete funciona até no vácuo, porque leva seu próprio comburente.",
+     "O foguete empurra para baixo gases quentíssimos e assim sobe.",
+     "O foguete serve para lançar satélites e sondas ao espaço."
     ]
    },
    "fr": {
@@ -665,6 +957,13 @@
      "Cela fonctionne même là où il n'y a pas d'air.",
      "Le décollage se fait en projetant vers le bas des jets de gaz brûlants.",
      "Cela sert à lancer des satellites et des sondes dans l'espace."
+    ],
+    "spiegazioni": [
+     "Une fusée emporte satellites, sondes et astronautes très loin.",
+     "La fusée monte à des centaines de kilomètres d'altitude.",
+     "La fusée marche même dans le vide, car elle emporte son comburant.",
+     "La fusée pousse des gaz brûlants vers le bas et monte ainsi.",
+     "La fusée sert à lancer satellites et sondes dans l'espace."
     ]
    },
    "de": {
@@ -678,9 +977,18 @@
      "Der Antrieb funktioniert sogar dort, wo es keine Luft gibt.",
      "Beim Start werden heiße Gasstrahlen nach unten ausgestoßen.",
      "Damit bringt man Satelliten und Sonden ins All."
+    ],
+    "spiegazioni": [
+     "Eine Rakete bringt Satelliten, Sonden und Astronauten sehr weit.",
+     "Die Rakete steigt Hunderte Kilometer hoch.",
+     "Die Rakete funktioniert auch im Vakuum, weil sie ihren Oxidator mitführt.",
+     "Die Rakete stößt heiße Gase nach unten aus und steigt so auf.",
+     "Mit der Rakete bringt man Satelliten und Sonden ins All."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Mezzo conosciuto in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-4861e8edda4abb4c87d3",
@@ -709,6 +1017,13 @@
      "Ha una consistenza densa e appiccicosa e un colore dorato.",
      "Col tempo può cristallizzare nel barattolo.",
      "Sostanza che le api producono dal nettare dei fiori."
+    ],
+    "spiegazioni": [
+     "Il miele si trova in quasi tutte le dispense.",
+     "Il miele si usa per addolcire tè, latte e dolci.",
+     "Il miele è denso, appiccicoso e di colore dorato.",
+     "Col freddo e col tempo il miele diventa granuloso.",
+     "Il miele è prodotto dalle api con il nettare dei fiori."
     ]
    },
    "en": {
@@ -721,6 +1036,13 @@
      "It is thick, sticky and golden in colour.",
      "Over time it can crystallise in the jar.",
      "A substance bees make from the nectar of flowers."
+    ],
+    "spiegazioni": [
+     "Honey is found in almost every pantry.",
+     "Honey is used to sweeten tea, milk and desserts.",
+     "Honey is thick, sticky and golden.",
+     "With cold and time honey turns grainy.",
+     "Honey is made by bees from flower nectar."
     ]
    },
    "es": {
@@ -734,6 +1056,13 @@
      "Tiene una textura densa y pegajosa y un color dorado.",
      "Con el tiempo puede cristalizar en el tarro.",
      "Sustancia que las abejas elaboran a partir del néctar de las flores."
+    ],
+    "spiegazioni": [
+     "La miel está en casi todas las despensas.",
+     "La miel se usa para endulzar té, leche y postres.",
+     "La miel es espesa, pegajosa y dorada.",
+     "Con el frío y el tiempo la miel se vuelve granulosa.",
+     "La miel la producen las abejas con el néctar de las flores."
     ]
    },
    "pt": {
@@ -747,6 +1076,13 @@
      "Tem textura densa e pegajosa e cor dourada.",
      "Com o tempo pode cristalizar no pote.",
      "Substância que as abelhas produzem a partir do néctar das flores."
+    ],
+    "spiegazioni": [
+     "O mel está em quase toda despensa.",
+     "O mel se usa para adoçar chá, leite e doces.",
+     "O mel é denso, grudento e dourado.",
+     "Com o frio e o tempo o mel fica granuloso.",
+     "O mel é feito pelas abelhas com o néctar das flores."
     ]
    },
    "fr": {
@@ -760,6 +1096,13 @@
      "Sa texture est épaisse et collante, sa couleur dorée.",
      "Avec le temps, cela peut cristalliser dans le pot.",
      "Substance que les abeilles fabriquent à partir du nectar des fleurs."
+    ],
+    "spiegazioni": [
+     "Le miel se trouve dans presque tous les placards.",
+     "Le miel sert à sucrer thé, lait et desserts.",
+     "Le miel est épais, collant et doré.",
+     "Avec le froid et le temps le miel devient granuleux.",
+     "Le miel est produit par les abeilles avec le nectar des fleurs."
     ]
    },
    "de": {
@@ -772,9 +1115,18 @@
      "Die Masse ist dickflüssig, klebrig und goldgelb.",
      "Mit der Zeit kann der Inhalt im Glas kristallisieren.",
      "Ein Stoff, den Bienen aus dem Nektar von Blüten herstellen."
+    ],
+    "spiegazioni": [
+     "Honig findet man in fast jeder Vorratskammer.",
+     "Honig süßt Tee, Milch und Desserts.",
+     "Honig ist dickflüssig, klebrig und goldfarben.",
+     "Mit Kälte und Zeit wird Honig körnig.",
+     "Honig stellen Bienen aus dem Nektar der Blüten her."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Alimento conosciuto in tutti i paesi delle sei lingue."
  },
  {
   "id": "enc-AFF-00001",
@@ -803,6 +1155,13 @@
      "Si cerca tra lavoro e vita privata, tra dare e ricevere.",
      "Si allena camminando su una trave stretta senza appoggi.",
      "Stato in cui forze opposte si compensano e nulla pende da una parte."
+    ],
+    "spiegazioni": [
+     "L'equilibrio si trova, si mantiene e a volte si perde.",
+     "Si parla di equilibrio del corpo e di equilibrio mentale.",
+     "Molti cercano l'equilibrio tra lavoro e vita privata.",
+     "Le ginnaste allenano l'equilibrio camminando sulla trave.",
+     "L'equilibrio è lo stato in cui forze opposte si compensano."
     ]
    },
    "en": {
@@ -816,6 +1175,13 @@
      "People seek it between work and private life, between giving and taking.",
      "It is trained by walking along a narrow beam without support.",
      "A state in which opposing forces cancel out and nothing tips to one side."
+    ],
+    "spiegazioni": [
+     "Balance can be found, kept and sometimes lost.",
+     "People speak of physical balance and mental balance.",
+     "Many seek a balance between work and private life.",
+     "Gymnasts train their balance walking on the beam.",
+     "Balance is the state where opposite forces cancel out."
     ]
    },
    "es": {
@@ -828,6 +1194,13 @@
      "Se busca entre el trabajo y la vida privada, entre dar y recibir.",
      "Se entrena caminando sobre una viga estrecha sin apoyos.",
      "Estado en el que fuerzas opuestas se compensan y nada se inclina hacia un lado."
+    ],
+    "spiegazioni": [
+     "El equilibrio se encuentra, se mantiene y a veces se pierde.",
+     "Se habla de equilibrio del cuerpo y de equilibrio mental.",
+     "Muchos buscan el equilibrio entre trabajo y vida privada.",
+     "Las gimnastas entrenan el equilibrio caminando sobre la barra.",
+     "El equilibrio es el estado en que fuerzas opuestas se compensan."
     ]
    },
    "pt": {
@@ -840,6 +1213,13 @@
      "Busca-se entre o trabalho e a vida pessoal, entre dar e receber.",
      "Treina-se andando sobre uma trave estreita sem apoio.",
      "Estado em que forças opostas se compensam e nada pende para um lado."
+    ],
+    "spiegazioni": [
+     "O equilíbrio se encontra, se mantém e às vezes se perde.",
+     "Fala-se de equilíbrio do corpo e de equilíbrio mental.",
+     "Muitos buscam o equilíbrio entre trabalho e vida pessoal.",
+     "As ginastas treinam o equilíbrio andando na trave.",
+     "O equilíbrio é o estado em que forças opostas se compensam."
     ]
    },
    "fr": {
@@ -852,6 +1232,13 @@
      "On cherche cela entre travail et vie privée, entre donner et recevoir.",
      "Cela s'entraîne en marchant sur une poutre étroite sans appui.",
      "État où des forces opposées se compensent et où rien ne penche d'un côté."
+    ],
+    "spiegazioni": [
+     "L'équilibre se trouve, se garde et parfois se perd.",
+     "On parle d'équilibre du corps et d'équilibre mental.",
+     "Beaucoup cherchent l'équilibre entre travail et vie privée.",
+     "Les gymnastes travaillent l'équilibre en marchant sur la poutre.",
+     "L'équilibre est l'état où des forces opposées se compensent."
     ]
    },
    "de": {
@@ -865,9 +1252,18 @@
      "Man sucht es zwischen Arbeit und Privatleben, zwischen Geben und Nehmen.",
      "Man trainiert es, indem man ohne Halt über einen schmalen Balken geht.",
      "Ein Zustand, in dem sich entgegengesetzte Kräfte aufheben und nichts zu einer Seite kippt."
+    ],
+    "spiegazioni": [
+     "Gleichgewicht findet man, hält es und verliert es manchmal.",
+     "Man spricht von körperlichem und seelischem Gleichgewicht.",
+     "Viele suchen das Gleichgewicht zwischen Arbeit und Privatleben.",
+     "Turnerinnen trainieren das Gleichgewicht auf dem Schwebebalken.",
+     "Gleichgewicht ist der Zustand, in dem sich Gegenkräfte aufheben."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Concetto universale in tutti i paesi delle sei lingue."
  },
  {
   "id": "enc-G013",
@@ -896,6 +1292,13 @@
      "È una capitale asiatica con un antico palazzo imperiale.",
      "È l'unica città ad aver ospitato i Giochi olimpici estivi e invernali.",
      "È la capitale della Cina."
+    ],
+    "spiegazioni": [
+     "Pechino ha più di venti milioni di abitanti e un traffico enorme.",
+     "A Pechino gli inverni sono gelidi e secchi, le estati calde.",
+     "A Pechino c'è la Città Proibita, l'antico palazzo degli imperatori.",
+     "Pechino ha ospitato le Olimpiadi estive del 2008 e quelle invernali del 2022.",
+     "Pechino è la capitale della Cina."
     ]
    },
    "en": {
@@ -909,6 +1312,13 @@
      "It is an Asian capital with an ancient imperial palace.",
      "It is the only city to have hosted both the Summer and Winter Olympics.",
      "It is the capital of China."
+    ],
+    "spiegazioni": [
+     "Beijing has more than twenty million people and huge traffic.",
+     "In Beijing winters are freezing and dry, summers hot.",
+     "Beijing has the Forbidden City, the old palace of the emperors.",
+     "Beijing hosted the 2008 Summer and the 2022 Winter Olympics.",
+     "Beijing is the capital of China."
     ]
    },
    "es": {
@@ -922,6 +1332,13 @@
      "Es una capital asiática con un antiguo palacio imperial.",
      "Es la única ciudad que ha acogido los Juegos Olímpicos de verano y de invierno.",
      "Es la capital de China."
+    ],
+    "spiegazioni": [
+     "Pekín tiene más de veinte millones de habitantes y un tráfico enorme.",
+     "En Pekín los inviernos son helados y secos, los veranos cálidos.",
+     "En Pekín está la Ciudad Prohibida, el antiguo palacio de los emperadores.",
+     "Pekín acogió los Juegos de verano de 2008 y los de invierno de 2022.",
+     "Pekín es la capital de China."
     ]
    },
    "pt": {
@@ -935,6 +1352,13 @@
      "É uma capital asiática com um antigo palácio imperial.",
      "É a única cidade que sediou os Jogos Olímpicos de verão e de inverno.",
      "É a capital da China."
+    ],
+    "spiegazioni": [
+     "Pequim tem mais de vinte milhões de habitantes e um trânsito enorme.",
+     "Em Pequim os invernos são gelados e secos, os verões quentes.",
+     "Em Pequim fica a Cidade Proibida, o antigo palácio dos imperadores.",
+     "Pequim sediou os Jogos de verão de 2008 e os de inverno de 2022.",
+     "Pequim é a capital da China."
     ]
    },
    "fr": {
@@ -948,6 +1372,13 @@
      "C'est une capitale asiatique dotée d'un ancien palais impérial.",
      "C'est la seule ville à avoir accueilli les Jeux olympiques d'été et d'hiver.",
      "C'est la capitale de la Chine."
+    ],
+    "spiegazioni": [
+     "Pékin compte plus de vingt millions d'habitants et un trafic énorme.",
+     "À Pékin les hivers sont glacials et secs, les étés chauds.",
+     "À Pékin se trouve la Cité interdite, l'ancien palais des empereurs.",
+     "Pékin a accueilli les Jeux d'été de 2008 et d'hiver de 2022.",
+     "Pékin est la capitale de la Chine."
     ]
    },
    "de": {
@@ -961,9 +1392,18 @@
      "Es ist eine asiatische Hauptstadt mit einem alten Kaiserpalast.",
      "Es ist die einzige Stadt, die Olympische Sommer- und Winterspiele ausgetragen hat.",
      "Es ist die Hauptstadt Chinas."
+    ],
+    "spiegazioni": [
+     "Peking hat über zwanzig Millionen Einwohner und riesigen Verkehr.",
+     "In Peking sind die Winter eisig und trocken, die Sommer heiß.",
+     "In Peking liegt die Verbotene Stadt, der alte Kaiserpalast.",
+     "Peking war Gastgeber der Sommerspiele 2008 und der Winterspiele 2022.",
+     "Peking ist die Hauptstadt Chinas."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Città conosciuta in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-2f2ecfa61c1c8b1258b7",
@@ -992,6 +1432,13 @@
      "Ha correnti, maree e onde.",
      "Le sue profondità restano in gran parte inesplorate.",
      "È una distesa immensa di acqua salata che separa i continenti."
+    ],
+    "spiegazioni": [
+     "Negli oceani vivono balene, pesci, coralli e miliardi di microrganismi.",
+     "Gli oceani assorbono calore e regolano il clima della Terra.",
+     "Nell'oceano ci sono correnti, maree e onde altissime.",
+     "Conosciamo meglio la superficie della Luna che il fondo degli oceani.",
+     "L'oceano è un'immensa distesa di acqua salata tra i continenti."
     ]
    },
    "en": {
@@ -1005,6 +1452,13 @@
      "It has currents, tides and waves.",
      "Its depths remain largely unexplored.",
      "An immense expanse of salt water that separates the continents."
+    ],
+    "spiegazioni": [
+     "Whales, fish, corals and billions of microbes live in the oceans.",
+     "Oceans absorb heat and regulate the Earth's climate.",
+     "The ocean has currents, tides and huge waves.",
+     "We know the surface of the Moon better than the ocean floor.",
+     "An ocean is a vast body of salt water between continents."
     ]
    },
    "es": {
@@ -1018,6 +1472,13 @@
      "Tiene corrientes, mareas y olas.",
      "Sus profundidades siguen en gran parte inexploradas.",
      "Inmensa extensión de agua salada que separa los continentes."
+    ],
+    "spiegazioni": [
+     "En los océanos viven ballenas, peces, corales y miles de millones de microorganismos.",
+     "Los océanos absorben calor y regulan el clima de la Tierra.",
+     "En el océano hay corrientes, mareas y olas enormes.",
+     "Conocemos mejor la superficie de la Luna que el fondo del océano.",
+     "El océano es una inmensa masa de agua salada entre continentes."
     ]
    },
    "pt": {
@@ -1031,6 +1492,13 @@
      "Tem correntes, marés e ondas.",
      "Suas profundezas continuam em grande parte inexploradas.",
      "Imensa extensão de água salgada que separa os continentes."
+    ],
+    "spiegazioni": [
+     "Nos oceanos vivem baleias, peixes, corais e bilhões de micro-organismos.",
+     "Os oceanos absorvem calor e regulam o clima da Terra.",
+     "No oceano há correntes, marés e ondas enormes.",
+     "Conhecemos melhor a superfície da Lua que o fundo do oceano.",
+     "O oceano é uma imensa extensão de água salgada entre continentes."
     ]
    },
    "fr": {
@@ -1044,6 +1512,13 @@
      "On y observe des courants, des marées et des vagues.",
      "Ses profondeurs restent en grande partie inexplorées.",
      "Immense étendue d'eau salée qui sépare les continents."
+    ],
+    "spiegazioni": [
+     "Dans les océans vivent baleines, poissons, coraux et des milliards de microbes.",
+     "Les océans absorbent la chaleur et régulent le climat de la Terre.",
+     "L'océan a des courants, des marées et des vagues énormes.",
+     "On connaît mieux la surface de la Lune que le fond des océans.",
+     "L'océan est une immense étendue d'eau salée entre les continents."
     ]
    },
    "de": {
@@ -1058,9 +1533,18 @@
      "Es gibt dort Strömungen, Gezeiten und Wellen.",
      "Die Tiefen sind großenteils noch unerforscht.",
      "Eine riesige Salzwasserfläche, die die Kontinente voneinander trennt."
+    ],
+    "spiegazioni": [
+     "In den Ozeanen leben Wale, Fische, Korallen und Milliarden Mikroben.",
+     "Ozeane speichern Wärme und regeln das Klima der Erde.",
+     "Im Ozean gibt es Strömungen, Gezeiten und riesige Wellen.",
+     "Die Mondoberfläche kennen wir besser als den Meeresgrund.",
+     "Der Ozean ist eine riesige Salzwasserfläche zwischen den Kontinenten."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Concetto universale in tutti i paesi delle sei lingue."
  },
  {
   "id": "enc-N072",
@@ -1089,6 +1573,13 @@
      "Ci si scrive sopra e poi si cancella per riscrivere.",
      "Si usa con gessetti o pennarelli speciali.",
      "Grande superficie su cui l'insegnante scrive davanti a tutta la classe."
+    ],
+    "spiegazioni": [
+     "La lavagna si trova in aule scolastiche, università e corsi.",
+     "La lavagna è appesa al muro davanti ai banchi.",
+     "Sulla lavagna si scrive, si cancella e si riscrive.",
+     "Sulla lavagna nera si usa il gesso, su quella bianca i pennarelli.",
+     "La lavagna è la grande superficie su cui l'insegnante scrive per la classe."
     ]
    },
    "en": {
@@ -1104,6 +1595,13 @@
      "You write on it and then wipe it clean to write again.",
      "It is used with chalk or special markers.",
      "A large surface the teacher writes on in front of the whole class."
+    ],
+    "spiegazioni": [
+     "A blackboard is found in classrooms, universities and courses.",
+     "A blackboard hangs on the wall in front of the desks.",
+     "On a blackboard you write, rub out and write again.",
+     "Chalk is used on a blackboard, markers on a whiteboard.",
+     "A blackboard is the big surface where the teacher writes for the class."
     ]
    },
    "es": {
@@ -1118,6 +1616,13 @@
      "Se escribe encima y luego se borra para volver a escribir.",
      "Se usa con tizas o rotuladores especiales.",
      "Gran superficie en la que el profesor escribe delante de toda la clase."
+    ],
+    "spiegazioni": [
+     "La pizarra está en aulas, universidades y cursos.",
+     "La pizarra cuelga en la pared delante de los pupitres.",
+     "En la pizarra se escribe, se borra y se vuelve a escribir.",
+     "En la pizarra negra se usa tiza, en la blanca rotuladores.",
+     "La pizarra es la gran superficie donde el profesor escribe para la clase."
     ]
    },
    "pt": {
@@ -1133,6 +1638,13 @@
      "Escreve-se em cima e depois se apaga para escrever de novo.",
      "Usa-se com giz ou canetas especiais.",
      "Grande superfície onde o professor escreve diante de toda a turma."
+    ],
+    "spiegazioni": [
+     "O quadro fica em salas de aula, universidades e cursos.",
+     "O quadro fica pendurado na parede em frente às carteiras.",
+     "No quadro se escreve, se apaga e se escreve de novo.",
+     "No quadro-negro se usa giz, no quadro branco canetões.",
+     "O quadro é a grande superfície onde o professor escreve para a turma."
     ]
    },
    "fr": {
@@ -1147,6 +1659,13 @@
      "On écrit dessus, puis on efface pour réécrire.",
      "Cela s'utilise avec de la craie ou des feutres spéciaux.",
      "Grande surface sur laquelle l'enseignant écrit devant toute la classe."
+    ],
+    "spiegazioni": [
+     "Le tableau se trouve dans les salles de classe, les facs et les cours.",
+     "Le tableau est accroché au mur face aux pupitres.",
+     "Au tableau on écrit, on efface et on réécrit.",
+     "Sur le tableau noir on utilise la craie, sur le blanc des feutres.",
+     "Le tableau est la grande surface où l'enseignant écrit pour la classe."
     ]
    },
    "de": {
@@ -1161,9 +1680,18 @@
      "Man schreibt darauf und wischt es danach wieder ab.",
      "Man benutzt dazu Kreide oder spezielle Stifte.",
      "Eine große Fläche, auf die die Lehrkraft vor der ganzen Klasse schreibt."
+    ],
+    "spiegazioni": [
+     "Die Tafel hängt in Klassenzimmern, Hörsälen und Kursräumen.",
+     "Die Tafel hängt an der Wand vor den Bänken.",
+     "An der Tafel schreibt man, wischt weg und schreibt neu.",
+     "An der schwarzen Tafel nutzt man Kreide, am Whiteboard Stifte.",
+     "Die Tafel ist die große Fläche, auf der die Lehrkraft für die Klasse schreibt."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune nelle scuole di tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-b20b90b5ec29878cab01",
@@ -1191,6 +1719,13 @@
      "Può alimentare celle a combustibile e motori puliti.",
      "È l'elemento più diffuso dell'universo, presente nelle stelle.",
      "È l'elemento più leggero di tutti, di simbolo H: la H di H2O."
+    ],
+    "spiegazioni": [
+     "L'idrogeno è nell'acqua, nel nostro corpo e in quasi ogni sostanza.",
+     "L'idrogeno puro è un gas invisibile e senza odore.",
+     "Le auto a idrogeno producono solo vapore acqueo.",
+     "Il Sole e le stelle sono fatti soprattutto di idrogeno.",
+     "L'idrogeno è l'elemento più leggero; il suo simbolo è H."
     ]
    },
    "en": {
@@ -1203,6 +1738,13 @@
      "It can power fuel cells and clean engines.",
      "It is the most widespread element in the universe, found in stars.",
      "It is the lightest element of all, with the symbol H: the H in H2O."
+    ],
+    "spiegazioni": [
+     "Hydrogen is in water, in our body and in almost every substance.",
+     "Pure hydrogen is an invisible, odourless gas.",
+     "Hydrogen cars give off only water vapour.",
+     "The Sun and the stars are made mostly of hydrogen.",
+     "Hydrogen is the lightest element; its symbol is H."
     ]
    },
    "es": {
@@ -1215,6 +1757,13 @@
      "Puede alimentar pilas de combustible y motores limpios.",
      "Es el elemento más abundante del universo y está en las estrellas.",
      "Es el elemento más ligero de todos, de símbolo H: la H de H2O."
+    ],
+    "spiegazioni": [
+     "El hidrógeno está en el agua, en nuestro cuerpo y en casi toda sustancia.",
+     "El hidrógeno puro es un gas invisible y sin olor.",
+     "Los coches de hidrógeno solo expulsan vapor de agua.",
+     "El Sol y las estrellas están hechos sobre todo de hidrógeno.",
+     "El hidrógeno es el elemento más ligero; su símbolo es H."
     ]
    },
    "pt": {
@@ -1228,6 +1777,13 @@
      "Pode alimentar células de combustível e motores limpos.",
      "É o elemento mais abundante do universo e está nas estrelas.",
      "É o elemento mais leve de todos, de símbolo H: o H de H2O."
+    ],
+    "spiegazioni": [
+     "O hidrogênio está na água, no nosso corpo e em quase toda substância.",
+     "O hidrogênio puro é um gás invisível e sem cheiro.",
+     "Os carros a hidrogênio soltam só vapor de água.",
+     "O Sol e as estrelas são feitos sobretudo de hidrogênio.",
+     "O hidrogênio é o elemento mais leve; seu símbolo é H."
     ]
    },
    "fr": {
@@ -1240,6 +1796,13 @@
      "Cela peut alimenter des piles à combustible et des moteurs propres.",
      "C'est l'élément le plus abondant de l'univers, présent dans les étoiles.",
      "C'est l'élément le plus léger de tous, de symbole H : le H de H2O."
+    ],
+    "spiegazioni": [
+     "L'hydrogène est dans l'eau, dans notre corps et dans presque toute substance.",
+     "L'hydrogène pur est un gaz invisible et inodore.",
+     "Les voitures à hydrogène ne rejettent que de la vapeur d'eau.",
+     "Le Soleil et les étoiles sont faits surtout d'hydrogène.",
+     "L'hydrogène est l'élément le plus léger ; son symbole est H."
     ]
    },
    "de": {
@@ -1252,9 +1815,18 @@
      "Es kann Brennstoffzellen und saubere Motoren antreiben.",
      "Es ist das häufigste Element im Universum und kommt in Sternen vor.",
      "Das leichteste aller Elemente, mit dem Symbol H: das H in H2O."
+    ],
+    "spiegazioni": [
+     "Wasserstoff steckt im Wasser, im Körper und in fast jedem Stoff.",
+     "Reiner Wasserstoff ist ein unsichtbares, geruchloses Gas.",
+     "Wasserstoffautos stoßen nur Wasserdampf aus.",
+     "Sonne und Sterne bestehen vor allem aus Wasserstoff.",
+     "Wasserstoff ist das leichteste Element; sein Symbol ist H."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Elemento chimico studiato a scuola in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-0e6f66c5c5f1419710e7",
@@ -1283,6 +1855,13 @@
      "Si usa anche nei negozi e in farmacia.",
      "Alcuni modelli hanno piatti appesi alle estremità di un'asta.",
      "Strumento che serve a pesare."
+    ],
+    "spiegazioni": [
+     "Molte bilance moderne hanno un display digitale.",
+     "In cucina la bilancia serve a pesare farina e zucchero.",
+     "Al mercato e in farmacia si usano bilance precise.",
+     "La bilancia antica ha due piatti appesi a un'asta.",
+     "La bilancia è lo strumento che misura il peso."
     ]
    },
    "en": {
@@ -1297,6 +1876,13 @@
      "It is also used in shops and pharmacies.",
      "Some models have pans hanging from the ends of a beam.",
      "An instrument used for weighing."
+    ],
+    "spiegazioni": [
+     "Many modern scales have a digital display.",
+     "In the kitchen a scale weighs flour and sugar.",
+     "Markets and pharmacies use precise scales.",
+     "The old-style scale has two pans hanging from a beam.",
+     "A scale is the instrument that measures weight."
     ]
    },
    "es": {
@@ -1310,6 +1896,13 @@
      "También se usa en tiendas y farmacias.",
      "Algunos modelos tienen platillos colgados de los extremos de una barra.",
      "Instrumento que sirve para pesar."
+    ],
+    "spiegazioni": [
+     "Muchas balanzas modernas tienen pantalla digital.",
+     "En la cocina la balanza sirve para pesar harina y azúcar.",
+     "En el mercado y en la farmacia se usan balanzas precisas.",
+     "La balanza antigua tiene dos platillos colgados de una barra.",
+     "La balanza es el instrumento que mide el peso."
     ]
    },
    "pt": {
@@ -1322,6 +1915,13 @@
      "Também se usa em lojas e farmácias.",
      "Alguns modelos têm pratos pendurados nas pontas de uma haste.",
      "Instrumento que serve para pesar."
+    ],
+    "spiegazioni": [
+     "Muitas balanças modernas têm visor digital.",
+     "Na cozinha a balança serve para pesar farinha e açúcar.",
+     "Na feira e na farmácia se usam balanças precisas.",
+     "A balança antiga tem dois pratos pendurados numa haste.",
+     "A balança é o instrumento que mede o peso."
     ]
    },
    "fr": {
@@ -1334,6 +1934,13 @@
      "On s'en sert aussi dans les magasins et les pharmacies.",
      "Certains modèles ont des plateaux suspendus aux extrémités d'une tige.",
      "Instrument qui sert à mesurer le poids."
+    ],
+    "spiegazioni": [
+     "Beaucoup de balances modernes ont un écran numérique.",
+     "En cuisine la balance sert à peser farine et sucre.",
+     "Au marché et en pharmacie on utilise des balances précises.",
+     "La balance ancienne a deux plateaux suspendus à un fléau.",
+     "La balance est l'instrument qui mesure le poids."
     ]
    },
    "de": {
@@ -1346,9 +1953,18 @@
      "Auch in Geschäften und Apotheken kommt so etwas zum Einsatz.",
      "Manche Modelle haben Schalen, die an den Enden eines Balkens hängen.",
      "Ein Gerät, mit dem man das Gewicht von Dingen bestimmt."
+    ],
+    "spiegazioni": [
+     "Viele moderne Waagen haben eine Digitalanzeige.",
+     "In der Küche wiegt man mit der Waage Mehl und Zucker ab.",
+     "Auf dem Markt und in der Apotheke nutzt man genaue Waagen.",
+     "Die alte Balkenwaage hat zwei Schalen an einem Balken.",
+     "Die Waage ist das Gerät, das das Gewicht misst."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Strumento comune in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-29f0f9fdebf8afe84a72",
@@ -1376,6 +1992,13 @@
      "Una calamita attira questo metallo con forza.",
      "All'umidità si copre di ruggine rossastra.",
      "Metallo che fa da base all'acciaio e porta l'ossigeno nel sangue."
+    ],
+    "spiegazioni": [
+     "Il ferro si estrae da minerali scavati nelle miniere.",
+     "Il corpo ha bisogno di ferro, che si trova in carne, legumi e spinaci.",
+     "Il ferro è attirato dalle calamite.",
+     "Con l'umidità il ferro si copre di ruggine.",
+     "Il ferro è la base dell'acciaio e nel sangue trasporta l'ossigeno."
     ]
    },
    "en": {
@@ -1388,6 +2011,13 @@
      "A magnet strongly attracts this metal.",
      "In damp conditions it becomes covered in reddish rust.",
      "The metal that forms the basis of steel and carries oxygen in the blood."
+    ],
+    "spiegazioni": [
+     "Iron is extracted from ores dug in mines.",
+     "The body needs iron, found in meat, pulses and spinach.",
+     "Iron is attracted by magnets.",
+     "With damp, iron gets covered in rust.",
+     "Iron is the basis of steel and carries oxygen in the blood."
     ]
    },
    "es": {
@@ -1401,6 +2031,13 @@
      "Un imán atrae con fuerza este metal.",
      "Con la humedad se cubre de óxido rojizo.",
      "El metal que forma la base del acero y lleva el oxígeno en la sangre."
+    ],
+    "spiegazioni": [
+     "El hierro se extrae de minerales sacados de las minas.",
+     "El cuerpo necesita hierro, que está en la carne, las legumbres y las espinacas.",
+     "El hierro es atraído por los imanes.",
+     "Con la humedad el hierro se cubre de óxido.",
+     "El hierro es la base del acero y en la sangre transporta oxígeno."
     ]
    },
    "pt": {
@@ -1413,6 +2050,13 @@
      "Um ímã atrai este metal com força.",
      "Com a umidade, cria uma camada de óxido avermelhado.",
      "O metal que forma a base do aço e leva o oxigênio no sangue."
+    ],
+    "spiegazioni": [
+     "O ferro se extrai de minérios tirados das minas.",
+     "O corpo precisa de ferro, que está na carne, no feijão e no espinafre.",
+     "O ferro é atraído pelos ímãs.",
+     "Com a umidade o ferro se cobre de ferrugem.",
+     "O ferro é a base do aço e no sangue transporta oxigênio."
     ]
    },
    "fr": {
@@ -1425,6 +2069,13 @@
      "Un aimant attire fortement ce métal.",
      "À l'humidité, cela se couvre de rouille rougeâtre.",
      "Le métal qui forme la base de l'acier et transporte l'oxygène dans le sang."
+    ],
+    "spiegazioni": [
+     "Le fer s'extrait de minerais tirés des mines.",
+     "Le corps a besoin de fer, présent dans la viande, les légumineuses et les épinards.",
+     "Le fer est attiré par les aimants.",
+     "Avec l'humidité le fer se couvre de rouille.",
+     "Le fer est la base de l'acier et transporte l'oxygène dans le sang."
     ]
    },
    "de": {
@@ -1437,9 +2088,18 @@
      "Ein Magnet zieht dieses Metall stark an.",
      "Bei Feuchtigkeit bildet sich darauf rötlicher Rost.",
      "Das Metall, das die Grundlage von Stahl bildet und im Blut Sauerstoff transportiert."
+    ],
+    "spiegazioni": [
+     "Eisen gewinnt man aus Erzen, die in Bergwerken abgebaut werden.",
+     "Der Körper braucht Eisen, enthalten in Fleisch, Hülsenfrüchten und Spinat.",
+     "Eisen wird von Magneten angezogen.",
+     "Bei Feuchtigkeit überzieht sich Eisen mit Rost.",
+     "Eisen ist die Grundlage von Stahl und transportiert im Blut Sauerstoff."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Metallo conosciuto in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-f96dd4d9352ba16fa134",
@@ -1471,6 +2131,13 @@
      "Allunga la vita di oggetti che sopportano tutto il peso del corpo.",
      "Sostituisce tacchi e suole consumati.",
      "Chi ripara o fabbrica scarpe per mestiere."
+    ],
+    "spiegazioni": [
+     "Il calzolaio lavora a mano in una piccola bottega.",
+     "Il calzolaio usa colla, martello, chiodini e cuoio.",
+     "Il calzolaio fa durare di più le scarpe.",
+     "Il calzolaio cambia tacchi e suole consumati.",
+     "Il calzolaio ripara o fabbrica scarpe per mestiere."
     ]
    },
    "en": {
@@ -1484,6 +2151,13 @@
      "This person extends the life of items that carry the whole body's weight.",
      "This person replaces worn heels and soles.",
      "Someone whose trade is repairing or making footwear."
+    ],
+    "spiegazioni": [
+     "A cobbler works by hand in a small shop.",
+     "A cobbler uses glue, a hammer, tacks and leather.",
+     "A cobbler makes shoes last longer.",
+     "A cobbler replaces worn heels and soles.",
+     "A cobbler repairs or makes shoes for a living."
     ]
    },
    "es": {
@@ -1497,6 +2171,13 @@
      "Alarga la vida de objetos que soportan todo el peso del cuerpo.",
      "Cambia tacones y suelas gastados.",
      "Persona que repara o fabrica calzado como oficio."
+    ],
+    "spiegazioni": [
+     "El zapatero trabaja a mano en un pequeño taller.",
+     "El zapatero usa cola, martillo, clavitos y cuero.",
+     "El zapatero hace que los zapatos duren más.",
+     "El zapatero cambia tacones y suelas gastados.",
+     "El zapatero arregla o fabrica zapatos por oficio."
     ]
    },
    "pt": {
@@ -1510,6 +2191,13 @@
      "Prolonga a vida de objetos que suportam todo o peso do corpo.",
      "Troca saltos e solas gastos.",
      "Pessoa que conserta ou fabrica calçados como ofício."
+    ],
+    "spiegazioni": [
+     "O sapateiro trabalha à mão numa pequena oficina.",
+     "O sapateiro usa cola, martelo, tachinhas e couro.",
+     "O sapateiro faz os sapatos durarem mais.",
+     "O sapateiro troca saltos e solas gastos.",
+     "O sapateiro conserta ou faz sapatos por profissão."
     ]
    },
    "fr": {
@@ -1523,6 +2211,13 @@
      "Ce métier prolonge la vie d'objets qui supportent tout le poids du corps.",
      "On y remplace les talons et les semelles usés.",
      "Personne dont le métier est de réparer ou fabriquer des chaussures."
+    ],
+    "spiegazioni": [
+     "Le cordonnier travaille à la main dans une petite échoppe.",
+     "Le cordonnier utilise colle, marteau, clous et cuir.",
+     "Le cordonnier fait durer les chaussures plus longtemps.",
+     "Le cordonnier remplace talons et semelles usés.",
+     "Le cordonnier répare ou fabrique des chaussures."
     ]
    },
    "de": {
@@ -1538,9 +2233,18 @@
      "Dieser Beruf verlängert das Leben von Dingen, die das ganze Körpergewicht tragen.",
      "Abgelaufene Absätze und Sohlen werden hier ersetzt.",
      "Jemand, der beruflich Fußbekleidung repariert oder herstellt."
+    ],
+    "spiegazioni": [
+     "Der Schuster arbeitet von Hand in einer kleinen Werkstatt.",
+     "Der Schuster nutzt Kleber, Hammer, Nägel und Leder.",
+     "Der Schuster sorgt dafür, dass Schuhe länger halten.",
+     "Der Schuster ersetzt abgelaufene Absätze und Sohlen.",
+     "Der Schuster repariert oder fertigt Schuhe von Beruf."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Mestiere conosciuto in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-78c607087a5ab4470a1a",
@@ -1570,6 +2274,13 @@
      "Può essere digitale, appeso al muro o da portare addosso.",
      "Ha lancette che girano in tondo.",
      "Serve a sapere che ore sono."
+    ],
+    "spiegazioni": [
+     "Gli orologi sono ovunque: in casa, in ufficio, sui campanili.",
+     "L'orologio funziona senza fermarsi, giorno e notte.",
+     "Ci sono orologi digitali, da parete e da polso.",
+     "Le lancette dell'orologio girano in tondo segnando ore e minuti.",
+     "L'orologio serve a sapere che ore sono."
     ]
    },
    "en": {
@@ -1585,6 +2296,13 @@
      "It can be digital, hang on a wall or be worn.",
      "It has hands that go round and round.",
      "It tells you what time it is."
+    ],
+    "spiegazioni": [
+     "Clocks are everywhere: at home, in offices, on towers.",
+     "A clock works without stopping, day and night.",
+     "There are digital clocks, wall clocks and wristwatches.",
+     "The hands of a clock go round marking hours and minutes.",
+     "A clock tells you what time it is."
     ]
    },
    "es": {
@@ -1599,6 +2317,13 @@
      "Puede ser digital, de pared o llevarse puesto.",
      "Tiene manecillas que giran en círculo.",
      "Sirve para saber qué hora es."
+    ],
+    "spiegazioni": [
+     "Los relojes están por todas partes: en casa, en la oficina, en las torres.",
+     "El reloj funciona sin parar, día y noche.",
+     "Hay relojes digitales, de pared y de pulsera.",
+     "Las agujas del reloj giran marcando horas y minutos.",
+     "El reloj sirve para saber qué hora es."
     ]
    },
    "pt": {
@@ -1613,6 +2338,13 @@
      "Pode ser digital, ficar na parede ou acompanhar a pessoa.",
      "Tem ponteiros que giram em círculo.",
      "Serve para saber que horas são."
+    ],
+    "spiegazioni": [
+     "Os relógios estão em toda parte: em casa, no escritório, nas torres.",
+     "O relógio funciona sem parar, dia e noite.",
+     "Há relógios digitais, de parede e de pulso.",
+     "Os ponteiros do relógio giram marcando horas e minutos.",
+     "O relógio serve para saber que horas são."
     ]
    },
    "fr": {
@@ -1628,6 +2360,13 @@
      "Cela peut être numérique, accroché au mur ou porté sur soi.",
      "Des aiguilles y tournent en rond.",
      "Cela sert à savoir quelle heure il est."
+    ],
+    "spiegazioni": [
+     "Les horloges sont partout : à la maison, au bureau, sur les clochers.",
+     "L'horloge tourne sans arrêt, jour et nuit.",
+     "Il y a des horloges numériques, murales et des montres.",
+     "Les aiguilles de l'horloge tournent en marquant heures et minutes.",
+     "L'horloge sert à savoir l'heure."
     ]
    },
    "de": {
@@ -1643,9 +2382,18 @@
      "Es kann digital sein, an einer Mauer hängen oder getragen werden.",
      "Zeiger drehen sich darauf im Kreis.",
      "Damit erfährt man, wie spät es ist."
+    ],
+    "spiegazioni": [
+     "Uhren sind überall: zu Hause, im Büro, an Kirchtürmen.",
+     "Die Uhr läuft ohne Pause, Tag und Nacht.",
+     "Es gibt Digitaluhren, Wanduhren und Armbanduhren.",
+     "Die Zeiger der Uhr drehen sich und zeigen Stunden und Minuten.",
+     "Mit der Uhr weiß man, wie spät es ist."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue."
  },
  {
   "id": "gen-0167fa89102534468ef0",
@@ -1674,6 +2422,13 @@
      "Sta in tavola accanto al piatto.",
      "Di solito non ha manico né stelo e si afferra intorno al corpo.",
      "Recipiente aperto in cui si versa l'acqua da bere a tavola."
+    ],
+    "spiegazioni": [
+     "Nel bicchiere si versa acqua, vino o succo, ma serve sempre a bere.",
+     "Ci sono bicchieri di vetro, fragili, e di plastica, resistenti.",
+     "Il bicchiere si mette in tavola accanto al piatto.",
+     "Il bicchiere non ha manico, a differenza della tazza.",
+     "Il bicchiere è il recipiente aperto per bere a tavola."
     ]
    },
    "en": {
@@ -1687,6 +2442,13 @@
      "It sits on the table next to the plate.",
      "It usually has no handle or stem and is held around its body.",
      "An open container into which drinking water is poured at the table."
+    ],
+    "spiegazioni": [
+     "Water, wine or juice go in a glass, but it is always for drinking.",
+     "There are fragile glass ones and tough plastic ones.",
+     "A glass is set on the table next to the plate.",
+     "A glass has no handle, unlike a mug.",
+     "A glass is the open container for drinking at the table."
     ]
    },
    "es": {
@@ -1700,6 +2462,13 @@
      "Se pone en la mesa junto al plato.",
      "Normalmente no tiene asa ni pie y se agarra por el cuerpo.",
      "Recipiente abierto en el que se sirve el agua para beber en la mesa."
+    ],
+    "spiegazioni": [
+     "En el vaso se echa agua, vino o zumo, pero siempre sirve para beber.",
+     "Hay vasos de cristal, frágiles, y de plástico, resistentes.",
+     "El vaso se pone en la mesa junto al plato.",
+     "El vaso no tiene asa, a diferencia de la taza.",
+     "El vaso es el recipiente abierto para beber en la mesa."
     ]
    },
    "pt": {
@@ -1713,6 +2482,13 @@
      "Fica na mesa ao lado do prato.",
      "Normalmente não tem asa nem pé e se segura pelo corpo.",
      "Recipiente aberto em que se serve a água para beber à mesa."
+    ],
+    "spiegazioni": [
+     "No copo vai água, vinho ou suco, mas ele sempre serve para beber.",
+     "Há copos de vidro, frágeis, e de plástico, resistentes.",
+     "O copo fica na mesa ao lado do prato.",
+     "O copo não tem alça, ao contrário da caneca.",
+     "O copo é o recipiente aberto para beber à mesa."
     ]
    },
    "fr": {
@@ -1727,6 +2503,13 @@
      "Cela se pose sur la table, à côté de l'assiette.",
      "En général, sans anse ni pied, cela se tient par le corps.",
      "Récipient ouvert dans lequel on sert l'eau à boire à table."
+    ],
+    "spiegazioni": [
+     "Dans le verre on verse eau, vin ou jus, mais il sert toujours à boire.",
+     "Il y a des verres en verre, fragiles, et en plastique, solides.",
+     "Le verre se pose sur la table à côté de l'assiette.",
+     "Le verre n'a pas d'anse, contrairement à la tasse.",
+     "Le verre est le récipient ouvert pour boire à table."
     ]
    },
    "de": {
@@ -1741,9 +2524,18 @@
      "Auf dem Tisch steht so etwas neben dem Teller.",
      "Meist gibt es weder Henkel noch Stiel, man hält es am Körper.",
      "Ein offenes Gefäß, in das man bei Tisch Wasser gießt."
+    ],
+    "spiegazioni": [
+     "Ins Glas kommt Wasser, Wein oder Saft, aber es dient immer zum Trinken.",
+     "Es gibt zerbrechliche Gläser und robuste aus Plastik.",
+     "Das Glas steht auf dem Tisch neben dem Teller.",
+     "Das Glas hat keinen Henkel, anders als die Tasse.",
+     "Das Glas ist das offene Gefäß zum Trinken bei Tisch."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue."
  },
  {
   "id": "advanced-091-entropia",
@@ -1771,6 +2563,13 @@
      "Compare sia nello studio del calore sia nella teoria dell'informazione.",
      "In un sistema isolato tende a non diminuire mai.",
      "Misura legata al numero di configurazioni microscopiche compatibili con uno stato macroscopico."
+    ],
+    "spiegazioni": [
+     "L'entropia si studia in fisica e in chimica.",
+     "L'entropia non è proprio il disordine, anche se spesso si spiega così.",
+     "L'entropia compare in termodinamica e nella teoria dell'informazione.",
+     "In un sistema isolato l'entropia non può diminuire: è il secondo principio.",
+     "L'entropia conta in quanti modi microscopici può realizzarsi uno stato."
     ]
    },
    "en": {
@@ -1783,6 +2582,13 @@
      "It appears both in the study of heat and in information theory.",
      "In an isolated system it tends never to decrease.",
      "A measure linked to the number of microscopic arrangements compatible with a macroscopic state."
+    ],
+    "spiegazioni": [
+     "Entropy is studied in physics and chemistry.",
+     "Entropy is not exactly disorder, though it is often explained that way.",
+     "Entropy appears in thermodynamics and in information theory.",
+     "In an isolated system entropy cannot decrease: that is the second law.",
+     "Entropy counts how many microscopic ways a state can come about."
     ]
    },
    "es": {
@@ -1795,6 +2601,13 @@
      "Aparece tanto en el estudio del calor como en la teoría de la información.",
      "En un sistema aislado tiende a no disminuir nunca.",
      "Medida ligada al número de configuraciones microscópicas compatibles con un estado macroscópico."
+    ],
+    "spiegazioni": [
+     "La entropía se estudia en física y química.",
+     "La entropía no es exactamente desorden, aunque a menudo se explica así.",
+     "La entropía aparece en termodinámica y en teoría de la información.",
+     "En un sistema aislado la entropía no puede disminuir: es el segundo principio.",
+     "La entropía cuenta de cuántas formas microscópicas puede darse un estado."
     ]
    },
    "pt": {
@@ -1807,6 +2620,13 @@
      "Aparece tanto no estudo do calor como na teoria da informação.",
      "Num sistema isolado tende a nunca diminuir.",
      "Medida ligada ao número de configurações microscópicas compatíveis com um estado macroscópico."
+    ],
+    "spiegazioni": [
+     "A entropia se estuda em física e química.",
+     "A entropia não é exatamente desordem, embora muitas vezes se explique assim.",
+     "A entropia aparece na termodinâmica e na teoria da informação.",
+     "Num sistema isolado a entropia não pode diminuir: é a segunda lei.",
+     "A entropia conta de quantos modos microscópicos um estado pode ocorrer."
     ]
    },
    "fr": {
@@ -1819,6 +2639,13 @@
      "Cela apparaît dans l'étude de la chaleur comme dans la théorie de l'information.",
      "Dans un système isolé, cela tend à ne jamais diminuer.",
      "Grandeur liée au nombre de configurations microscopiques compatibles avec un état macroscopique."
+    ],
+    "spiegazioni": [
+     "L'entropie s'étudie en physique et en chimie.",
+     "L'entropie n'est pas exactement le désordre, même si on l'explique souvent ainsi.",
+     "L'entropie apparaît en thermodynamique et en théorie de l'information.",
+     "Dans un système isolé l'entropie ne peut pas diminuer : c'est le second principe.",
+     "L'entropie compte de combien de façons microscopiques un état peut se réaliser."
     ]
    },
    "de": {
@@ -1831,9 +2658,18 @@
      "Es taucht in der Wärmelehre und in der Informationstheorie auf.",
      "In einem abgeschlossenen System nimmt es nie ab.",
      "Ein Maß für die Zahl mikroskopischer Anordnungen, die zu einem makroskopischen Zustand passen."
+    ],
+    "spiegazioni": [
+     "Entropie lernt man in Physik und Chemie.",
+     "Entropie ist nicht genau Unordnung, auch wenn man sie oft so erklärt.",
+     "Entropie kommt in der Thermodynamik und der Informationstheorie vor.",
+     "In einem abgeschlossenen System kann die Entropie nicht sinken: das ist der zweite Hauptsatz.",
+     "Entropie zählt, auf wie viele mikroskopische Arten ein Zustand entstehen kann."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Concetto scientifico con lo stesso nome nei paesi delle sei lingue; adatto a giocatori esperti."
  },
  {
   "id": "advanced-091-epistemologia",
@@ -1862,6 +2698,13 @@
      "È centrale nella filosofia della scienza.",
      "Esamina il rapporto tra credenze e giustificazione.",
      "Disciplina filosofica che studia natura, fondamenti e limiti della conoscenza."
+    ],
+    "spiegazioni": [
+     "Già i filosofi dell'antica Grecia si occupavano di epistemologia.",
+     "L'epistemologia si chiede che cosa possiamo davvero sapere.",
+     "L'epistemologia è al centro della filosofia della scienza.",
+     "L'epistemologia studia quando una credenza è giustificata.",
+     "L'epistemologia è la parte della filosofia che studia la conoscenza."
     ]
    },
    "en": {
@@ -1874,6 +2717,13 @@
      "It is central to the philosophy of science.",
      "It examines the relationship between beliefs and justification.",
      "The branch of philosophy that studies the nature, foundations and limits of knowledge."
+    ],
+    "spiegazioni": [
+     "Ancient Greek philosophers already dealt with epistemology.",
+     "Epistemology asks what we can truly know.",
+     "Epistemology is central to the philosophy of science.",
+     "Epistemology studies when a belief is justified.",
+     "Epistemology is the branch of philosophy that studies knowledge."
     ]
    },
    "es": {
@@ -1887,6 +2737,13 @@
      "Es central en la filosofía de la ciencia.",
      "Examina la relación entre creencias y justificación.",
      "Rama de la filosofía que estudia la naturaleza, los fundamentos y los límites del conocimiento."
+    ],
+    "spiegazioni": [
+     "Ya los filósofos de la antigua Grecia se ocupaban de epistemología.",
+     "La epistemología se pregunta qué podemos saber de verdad.",
+     "La epistemología es central en la filosofía de la ciencia.",
+     "La epistemología estudia cuándo una creencia está justificada.",
+     "La epistemología es la rama de la filosofía que estudia el conocimiento."
     ]
    },
    "pt": {
@@ -1900,6 +2757,13 @@
      "É central na filosofia da ciência.",
      "Examina a relação entre crenças e justificação.",
      "Ramo da filosofia que estuda a natureza, os fundamentos e os limites do conhecimento."
+    ],
+    "spiegazioni": [
+     "Os filósofos da Grécia antiga já tratavam de epistemologia.",
+     "A epistemologia pergunta o que podemos realmente saber.",
+     "A epistemologia é central na filosofia da ciência.",
+     "A epistemologia estuda quando uma crença é justificada.",
+     "A epistemologia é o ramo da filosofia que estuda o conhecimento."
     ]
    },
    "fr": {
@@ -1913,6 +2777,13 @@
      "C'est central en philosophie des sciences.",
      "Cela examine le lien entre croyances et justification.",
      "Branche de la philosophie qui étudie la nature, les fondements et les limites de la connaissance."
+    ],
+    "spiegazioni": [
+     "Les philosophes de la Grèce antique s'occupaient déjà d'épistémologie.",
+     "L'épistémologie se demande ce que nous pouvons vraiment savoir.",
+     "L'épistémologie est au cœur de la philosophie des sciences.",
+     "L'épistémologie étudie quand une croyance est justifiée.",
+     "L'épistémologie est la branche de la philosophie qui étudie la connaissance."
     ]
    },
    "de": {
@@ -1926,8 +2797,17 @@
      "In der Wissenschaftsphilosophie spielt es eine zentrale Rolle.",
      "Es untersucht das Verhältnis von Überzeugungen und Rechtfertigung.",
      "Teilgebiet der Philosophie, das Wesen, Grundlagen und Grenzen des Wissens untersucht."
+    ],
+    "spiegazioni": [
+     "Schon die Philosophen im alten Griechenland befassten sich mit Erkenntnistheorie.",
+     "Die Erkenntnistheorie fragt, was wir wirklich wissen können.",
+     "Die Erkenntnistheorie ist zentral für die Wissenschaftsphilosophie.",
+     "Die Erkenntnistheorie untersucht, wann eine Überzeugung gerechtfertigt ist.",
+     "Die Erkenntnistheorie ist der Teil der Philosophie, der das Wissen untersucht."
     ]
    }
-  }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Disciplina filosofica conosciuta nei paesi delle sei lingue; adatta a giocatori esperti."
  }
 ]

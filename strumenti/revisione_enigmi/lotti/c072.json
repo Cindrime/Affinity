@@ -1,0 +1,641 @@
+[
+ {
+  "id": "enc-G043",
+  "parola": "pacifico",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il quarto indizio citava una persona (Magellano), non ammessa, e il quinto era una definizione: indizi riscritti senza nomi di persona, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Oceano conosciuto in tutti i paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "pacifico"
+    ],
+    "indizi": [
+     "È uno specchio d'acqua.",
+     "È più grande di tutte le terre emerse messe insieme.",
+     "Le sue coste sono piene di vulcani e terremoti.",
+     "Ospita la fossa delle Marianne, la più profonda del pianeta.",
+     "È l'oceano più grande, tra Asia, Oceania e Americhe."
+    ],
+    "spiegazioni": [
+     "Il Pacifico è il più vasto oceano della Terra.",
+     "Il Pacifico copre circa un terzo della superficie del pianeta.",
+     "Intorno al Pacifico c'è l'Anello di Fuoco, con tanti vulcani.",
+     "La fossa delle Marianne, nel Pacifico, supera gli undici chilometri di profondità.",
+     "Il Pacifico separa l'Asia e l'Australia dalle Americhe."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "pacific"
+    ],
+    "indizi": [
+     "It is a body of water.",
+     "It is bigger than all the land on Earth put together.",
+     "Its shores are full of volcanoes and earthquakes.",
+     "It holds the Mariana Trench, the deepest on the planet.",
+     "It is the largest ocean, between Asia, Oceania and the Americas."
+    ],
+    "spiegazioni": [
+     "The Pacific is the largest ocean on Earth.",
+     "The Pacific covers about a third of the planet's surface.",
+     "Around the Pacific lies the Ring of Fire, with many volcanoes.",
+     "The Mariana Trench, in the Pacific, is more than eleven kilometres deep.",
+     "The Pacific separates Asia and Australia from the Americas."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "pacífico",
+     "pacifico"
+    ],
+    "indizi": [
+     "Es una masa de agua.",
+     "Es más grande que todas las tierras emergidas juntas.",
+     "Sus costas están llenas de volcanes y terremotos.",
+     "Tiene la fosa de las Marianas, la más profunda del planeta.",
+     "Es el océano más grande, entre Asia, Oceanía y las Américas."
+    ],
+    "spiegazioni": [
+     "El Pacífico es el océano más extenso de la Tierra.",
+     "El Pacífico cubre casi un tercio de la superficie del planeta.",
+     "Alrededor del Pacífico está el Cinturón de Fuego, con muchos volcanes.",
+     "La fosa de las Marianas, en el Pacífico, supera los once kilómetros.",
+     "El Pacífico separa Asia y Australia de las Américas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "pacífico",
+     "pacifico"
+    ],
+    "indizi": [
+     "É uma massa de água.",
+     "É maior que todas as terras emersas juntas.",
+     "Suas costas são cheias de vulcões e terremotos.",
+     "Tem a fossa das Marianas, a mais profunda do planeta.",
+     "É o maior oceano, entre a Ásia, a Oceania e as Américas."
+    ],
+    "spiegazioni": [
+     "O Pacífico é o oceano mais extenso da Terra.",
+     "O Pacífico cobre cerca de um terço da superfície do planeta.",
+     "Em volta do Pacífico fica o Círculo de Fogo, com muitos vulcões.",
+     "A fossa das Marianas, no Pacífico, passa de onze quilômetros.",
+     "O Pacífico separa a Ásia e a Austrália das Américas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "pacifique"
+    ],
+    "indizi": [
+     "C'est une étendue d'eau.",
+     "C'est plus grand que toutes les terres émergées réunies.",
+     "Ses côtes sont pleines de volcans et de séismes.",
+     "On y trouve la fosse des Mariannes, la plus profonde de la planète.",
+     "C'est le plus grand océan, entre l'Asie, l'Océanie et les Amériques."
+    ],
+    "spiegazioni": [
+     "Le Pacifique est le plus vaste océan de la Terre.",
+     "Le Pacifique couvre environ un tiers de la surface de la planète.",
+     "Autour du Pacifique se trouve la ceinture de feu, avec beaucoup de volcans.",
+     "La fosse des Mariannes, dans le Pacifique, dépasse onze kilomètres.",
+     "Le Pacifique sépare l'Asie et l'Australie des Amériques."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "pazifik"
+    ],
+    "indizi": [
+     "Es ist ein Gewässer.",
+     "Es ist größer als alle Landflächen der Erde zusammen.",
+     "An seinen Küsten gibt es viele Vulkane und Erdbeben.",
+     "Dort liegt der Marianengraben, der tiefste der Erde.",
+     "Es ist der größte Ozean, zwischen Asien, Ozeanien und Amerika."
+    ],
+    "spiegazioni": [
+     "Der Pazifik ist der größte Ozean der Erde.",
+     "Der Pazifik bedeckt etwa ein Drittel der Erdoberfläche.",
+     "Rund um den Pazifik liegt der Feuerring mit vielen Vulkanen.",
+     "Der Marianengraben im Pazifik ist über elf Kilometer tief.",
+     "Der Pazifik trennt Asien und Australien von Amerika."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G044",
+  "parola": "vesuvio",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi erano vaghi all'inizio e «considerato» tradiva il genere maschile: indizi resi neutri e più chiari, con i luoghi (Pompei, Napoli) solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Vulcano conosciuto in tutti i paesi delle sei lingue, anche grazie a Pompei.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "vesuvio"
+    ],
+    "indizi": [
+     "È un luogo naturale.",
+     "È ancora attivo, anche se dorme da decenni.",
+     "Nell'antichità un'eruzione seppellì intere città.",
+     "Sotto la sua cenere sono rimaste Pompei ed Ercolano.",
+     "È il vulcano che domina il golfo di Napoli."
+    ],
+    "spiegazioni": [
+     "Il Vesuvio è un vulcano dell'Italia meridionale.",
+     "Il Vesuvio non erutta dal 1944 ma è sorvegliato giorno e notte.",
+     "Nel 79 dopo Cristo il Vesuvio distrusse diverse città romane.",
+     "Gli scavi di Pompei ed Ercolano mostrano le città sepolte dal Vesuvio.",
+     "Il Vesuvio si vede da tutta Napoli e dal suo golfo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "vesuvius",
+     "mount vesuvius"
+    ],
+    "indizi": [
+     "It is a natural place.",
+     "It is still active, though it has slept for decades.",
+     "In ancient times an eruption buried whole cities.",
+     "Pompeii and Herculaneum lay under its ash.",
+     "It is the volcano overlooking the Bay of Naples."
+    ],
+    "spiegazioni": [
+     "Vesuvius is a volcano in southern Italy.",
+     "Vesuvius has not erupted since 1944 but is watched day and night.",
+     "In 79 AD Vesuvius destroyed several Roman towns.",
+     "The ruins of Pompeii and Herculaneum show the towns buried by Vesuvius.",
+     "Vesuvius can be seen from all over Naples and its bay."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "vesubio"
+    ],
+    "indizi": [
+     "Es un lugar natural.",
+     "Sigue activo, aunque lleva décadas dormido.",
+     "En la Antigüedad una erupción sepultó ciudades enteras.",
+     "Pompeya y Herculano quedaron bajo su ceniza.",
+     "Es el volcán que domina el golfo de Nápoles."
+    ],
+    "spiegazioni": [
+     "El Vesubio es un volcán del sur de Italia.",
+     "El Vesubio no entra en erupción desde 1944 pero se vigila día y noche.",
+     "En el año 79 el Vesubio destruyó varias ciudades romanas.",
+     "Las ruinas de Pompeya y Herculano muestran las ciudades enterradas por el Vesubio.",
+     "El Vesubio se ve desde toda Nápoles y su golfo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "vesúvio",
+     "vesuvio"
+    ],
+    "indizi": [
+     "É um lugar natural.",
+     "Continua ativo, embora durma há décadas.",
+     "Na Antiguidade uma erupção soterrou cidades inteiras.",
+     "Pompeia e Herculano ficaram sob suas cinzas.",
+     "É o vulcão que domina o golfo de Nápoles."
+    ],
+    "spiegazioni": [
+     "O Vesúvio é um vulcão do sul da Itália.",
+     "O Vesúvio não entra em erupção desde 1944, mas é vigiado dia e noite.",
+     "No ano 79 o Vesúvio destruiu várias cidades romanas.",
+     "As ruínas de Pompeia e Herculano mostram as cidades soterradas pelo Vesúvio.",
+     "O Vesúvio se vê de toda Nápoles e do seu golfo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "vésuve",
+     "vesuve"
+    ],
+    "indizi": [
+     "C'est un lieu naturel.",
+     "C'est encore actif, même si cela dort depuis des décennies.",
+     "Dans l'Antiquité une éruption ensevelit des villes entières.",
+     "Pompéi et Herculanum sont restées sous ses cendres.",
+     "C'est le volcan qui domine la baie de Naples."
+    ],
+    "spiegazioni": [
+     "Le Vésuve est un volcan du sud de l'Italie.",
+     "Le Vésuve n'est pas entré en éruption depuis 1944 mais il est surveillé jour et nuit.",
+     "En l'an 79 le Vésuve détruisit plusieurs villes romaines.",
+     "Les ruines de Pompéi et d'Herculanum montrent les villes ensevelies par le Vésuve.",
+     "On voit le Vésuve de tout Naples et de sa baie."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "vesuv"
+    ],
+    "indizi": [
+     "Es ist ein Ort in der Natur.",
+     "Es ist noch aktiv, auch wenn es seit Jahrzehnten ruht.",
+     "In der Antike begrub ein Ausbruch ganze Städte.",
+     "Pompeji und Herculaneum lagen unter seiner Asche.",
+     "Es ist der Vulkan über dem Golf von Neapel."
+    ],
+    "spiegazioni": [
+     "Der Vesuv ist ein Vulkan in Süditalien.",
+     "Der Vesuv ist seit 1944 nicht ausgebrochen, wird aber Tag und Nacht überwacht.",
+     "Im Jahr 79 zerstörte der Vesuv mehrere römische Städte.",
+     "Die Ruinen von Pompeji und Herculaneum zeigen die vom Vesuv begrabenen Städte.",
+     "Den Vesuv sieht man von ganz Neapel und seinem Golf aus."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G045",
+  "parola": "etna",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Considerato» tradiva il genere maschile e il quinto indizio era una definizione: indizi resi neutri, con i luoghi (Sicilia, Catania) solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Vulcano conosciuto nei paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "etna"
+    ],
+    "indizi": [
+     "È un luogo naturale.",
+     "È tra i più attivi d'Europa.",
+     "Di notte si vedono spesso fiumi di lava rossa.",
+     "Sulle sue pendici fertili crescono vigneti e agrumeti.",
+     "È il vulcano della Sicilia, vicino a Catania."
+    ],
+    "spiegazioni": [
+     "L'Etna è un vulcano dell'Italia meridionale.",
+     "L'Etna erutta molto spesso, a volte più volte in un anno.",
+     "Le colate di lava dell'Etna di notte si vedono da lontano.",
+     "La cenere dell'Etna rende la terra intorno molto fertile.",
+     "L'Etna domina Catania ed è il vulcano attivo più alto d'Europa."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "etna",
+     "mount etna"
+    ],
+    "indizi": [
+     "It is a natural place.",
+     "It is among the most active in Europe.",
+     "At night rivers of red lava are often visible.",
+     "Vineyards and citrus groves grow on its fertile slopes.",
+     "It is the volcano of Sicily, near Catania."
+    ],
+    "spiegazioni": [
+     "Etna is a volcano in southern Italy.",
+     "Etna erupts very often, sometimes several times a year.",
+     "Etna's lava flows can be seen from far away at night.",
+     "Etna's ash makes the land around it very fertile.",
+     "Etna towers over Catania and is the highest active volcano in Europe."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "etna"
+    ],
+    "indizi": [
+     "Es un lugar natural.",
+     "Es de los más activos de Europa.",
+     "De noche se ven a menudo ríos de lava roja.",
+     "En sus laderas fértiles crecen viñedos y cítricos.",
+     "Es el volcán de Sicilia, cerca de Catania."
+    ],
+    "spiegazioni": [
+     "El Etna es un volcán del sur de Italia.",
+     "El Etna entra en erupción muy a menudo, a veces varias veces al año.",
+     "De noche las coladas de lava del Etna se ven desde lejos.",
+     "La ceniza del Etna hace muy fértil la tierra de alrededor.",
+     "El Etna domina Catania y es el volcán activo más alto de Europa."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "etna"
+    ],
+    "indizi": [
+     "É um lugar natural.",
+     "É um dos mais ativos da Europa.",
+     "À noite se veem muitas vezes rios de lava vermelha.",
+     "Em suas encostas férteis crescem vinhedos e laranjais.",
+     "É o vulcão da Sicília, perto de Catânia."
+    ],
+    "spiegazioni": [
+     "O Etna é um vulcão do sul da Itália.",
+     "O Etna entra em erupção com muita frequência, às vezes várias por ano.",
+     "À noite as correntes de lava do Etna se veem de longe.",
+     "A cinza do Etna deixa a terra em volta muito fértil.",
+     "O Etna domina Catânia e é o vulcão ativo mais alto da Europa."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "etna"
+    ],
+    "indizi": [
+     "C'est un lieu naturel.",
+     "C'est l'un des plus actifs d'Europe.",
+     "La nuit on voit souvent des rivières de lave rouge.",
+     "Vignes et agrumes poussent sur ses pentes fertiles.",
+     "C'est le volcan de la Sicile, près de Catane."
+    ],
+    "spiegazioni": [
+     "L'Etna est un volcan du sud de l'Italie.",
+     "L'Etna entre très souvent en éruption, parfois plusieurs fois par an.",
+     "La nuit les coulées de lave de l'Etna se voient de loin.",
+     "Les cendres de l'Etna rendent la terre alentour très fertile.",
+     "L'Etna domine Catane et c'est le plus haut volcan actif d'Europe."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "ätna",
+     "etna",
+     "aetna"
+    ],
+    "indizi": [
+     "Es ist ein Ort in der Natur.",
+     "Es gehört zu den aktivsten in Europa.",
+     "Nachts sieht man oft rote Lavaströme.",
+     "An seinen fruchtbaren Hängen wachsen Reben und Zitrusfrüchte.",
+     "Es ist der Vulkan Siziliens, bei Catania."
+    ],
+    "spiegazioni": [
+     "Der Ätna ist ein Vulkan in Süditalien.",
+     "Der Ätna bricht sehr oft aus, manchmal mehrmals im Jahr.",
+     "Nachts sieht man die Lavaströme des Ätna von weit her.",
+     "Die Asche des Ätna macht das Land ringsum sehr fruchtbar.",
+     "Der Ätna überragt Catania und ist Europas höchster aktiver Vulkan."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G046",
+  "parola": "sardegna",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il quinto indizio conteneva un numero («seconda isola»), la Costa Smeralda compariva al terzo e «separata» tradiva il genere femminile: indizi senza numeri e resi neutri, con i luoghi solo negli ultimi due.",
+  "portata": "internazionale",
+  "motivoPortata": "Isola conosciuta nei paesi delle sei lingue.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "sardegna"
+    ],
+    "indizi": [
+     "È un luogo.",
+     "Ha un mare cristallino e spiagge bianche.",
+     "Ha antiche torri di pietra e una lingua propria.",
+     "Ha la Costa Smeralda e uno stretto la divide dalla Corsica.",
+     "È una grande isola italiana a ovest della penisola, con Cagliari."
+    ],
+    "spiegazioni": [
+     "La Sardegna è una regione italiana.",
+     "Le spiagge della Sardegna sono tra le più belle d'Europa.",
+     "In Sardegna ci sono migliaia di nuraghi, torri di pietra preistoriche.",
+     "La Costa Smeralda è in Sardegna; le Bocche di Bonifacio la separano dalla Corsica.",
+     "La Sardegna è la seconda isola più grande del Mediterraneo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "sardinia"
+    ],
+    "indizi": [
+     "It is a place.",
+     "It has crystal-clear sea and white beaches.",
+     "It has ancient stone towers and a language of its own.",
+     "It has the Costa Smeralda and a strait separates it from Corsica.",
+     "It is a large Italian island west of the peninsula, with Cagliari."
+    ],
+    "spiegazioni": [
+     "Sardinia is an Italian region.",
+     "Sardinia's beaches are among the most beautiful in Europe.",
+     "Sardinia has thousands of nuraghi, prehistoric stone towers.",
+     "The Costa Smeralda is in Sardinia; a strait separates it from Corsica.",
+     "Sardinia is the second largest island in the Mediterranean."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cerdeña",
+     "cerdena"
+    ],
+    "indizi": [
+     "Es un lugar.",
+     "Tiene un mar cristalino y playas blancas.",
+     "Tiene antiguas torres de piedra y una lengua propia.",
+     "Tiene la Costa Esmeralda y un estrecho la separa de Córcega.",
+     "Es una gran isla italiana al oeste de la península, con Cagliari."
+    ],
+    "spiegazioni": [
+     "Cerdeña es una región italiana.",
+     "Las playas de Cerdeña están entre las más bonitas de Europa.",
+     "En Cerdeña hay miles de nuragas, torres de piedra prehistóricas.",
+     "La Costa Esmeralda está en Cerdeña; un estrecho la separa de Córcega.",
+     "Cerdeña es la segunda isla más grande del Mediterráneo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "sardenha"
+    ],
+    "indizi": [
+     "É um lugar.",
+     "Tem um mar cristalino e praias brancas.",
+     "Tem antigas torres de pedra e uma língua própria.",
+     "Tem a Costa Esmeralda e um estreito a separa da Córsega.",
+     "É uma grande ilha italiana a oeste da península, com Cagliari."
+    ],
+    "spiegazioni": [
+     "A Sardenha é uma região italiana.",
+     "As praias da Sardenha estão entre as mais bonitas da Europa.",
+     "Na Sardenha há milhares de nuragues, torres de pedra pré-históricas.",
+     "A Costa Esmeralda fica na Sardenha; um estreito a separa da Córsega.",
+     "A Sardenha é a segunda maior ilha do Mediterrâneo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "sardaigne"
+    ],
+    "indizi": [
+     "C'est un lieu.",
+     "Cela offre une mer cristalline et des plages blanches.",
+     "On y trouve d'antiques tours de pierre et une langue propre.",
+     "On y trouve la Costa Smeralda, et un détroit la sépare de la Corse.",
+     "C'est une grande île italienne à l'ouest de la péninsule, avec Cagliari."
+    ],
+    "spiegazioni": [
+     "La Sardaigne est une région italienne.",
+     "Les plages de Sardaigne sont parmi les plus belles d'Europe.",
+     "La Sardaigne compte des milliers de nuraghes, tours de pierre préhistoriques.",
+     "La Costa Smeralda est en Sardaigne ; un détroit la sépare de la Corse.",
+     "La Sardaigne est la deuxième plus grande île de la Méditerranée."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "sardinien"
+    ],
+    "indizi": [
+     "Es ist ein Ort.",
+     "Es hat glasklares Meer und weiße Strände.",
+     "Es hat alte Steintürme und eine eigene Sprache.",
+     "Dort liegt die Costa Smeralda, eine Meerenge trennt es von Korsika.",
+     "Es ist eine große italienische Insel westlich der Halbinsel, mit Cagliari."
+    ],
+    "spiegazioni": [
+     "Sardinien ist eine italienische Region.",
+     "Die Strände Sardiniens gehören zu den schönsten Europas.",
+     "Auf Sardinien gibt es Tausende Nuraghen, prähistorische Steintürme.",
+     "Die Costa Smeralda liegt auf Sardinien; eine Meerenge trennt es von Korsika.",
+     "Sardinien ist die zweitgrößte Insel im Mittelmeer."
+    ]
+   }
+  }
+ },
+ {
+  "id": "enc-G047",
+  "parola": "dolomiti",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il quinto indizio era una definizione e il quarto citava luoghi: indizi riordinati, con i luoghi solo negli ultimi due. Il nome della roccia non è citato perché ha la stessa radice della risposta.",
+  "portata": "internazionale",
+  "motivoPortata": "Montagne conosciute nei paesi delle sei lingue, molto visitate da turisti tedeschi.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "dolomiti"
+    ],
+    "indizi": [
+     "È un luogo naturale.",
+     "È molto amato per sci, escursioni e arrampicata.",
+     "Al tramonto le pareti diventano rosa.",
+     "Prende il nome da un tipo di roccia chiara.",
+     "Sono montagne del nord-est italiano, patrimonio dell'umanità."
+    ],
+    "spiegazioni": [
+     "Le Dolomiti sono un gruppo di montagne dell'Italia settentrionale.",
+     "Le Dolomiti attirano sciatori d'inverno ed escursionisti d'estate.",
+     "Al tramonto le Dolomiti si colorano di rosa: si chiama enrosadira.",
+     "Il nome delle Dolomiti viene dalla dolomia, una roccia chiara.",
+     "Le Dolomiti, tra Veneto e Trentino-Alto Adige, sono patrimonio UNESCO."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "dolomites",
+     "the dolomites"
+    ],
+    "indizi": [
+     "It is a natural place.",
+     "It is much loved for skiing, hiking and climbing.",
+     "At sunset the rock walls turn pink.",
+     "It takes its name from a type of pale rock.",
+     "They are mountains of north-eastern Italy, a World Heritage site."
+    ],
+    "spiegazioni": [
+     "The Dolomites are a group of mountains in northern Italy.",
+     "The Dolomites draw skiers in winter and hikers in summer.",
+     "At sunset the Dolomites turn pink, an effect called enrosadira.",
+     "The name of the Dolomites comes from dolomite, a pale rock.",
+     "The Dolomites, in north-eastern Italy, are a UNESCO World Heritage site."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "dolomitas",
+     "los dolomitas"
+    ],
+    "indizi": [
+     "Es un lugar natural.",
+     "Es muy querido para el esquí, el senderismo y la escalada.",
+     "Al atardecer las paredes se vuelven rosas.",
+     "Su nombre viene de un tipo de roca clara.",
+     "Son montañas del noreste de Italia, patrimonio de la humanidad."
+    ],
+    "spiegazioni": [
+     "Los Dolomitas son un grupo de montañas del norte de Italia.",
+     "Los Dolomitas atraen esquiadores en invierno y senderistas en verano.",
+     "Al atardecer los Dolomitas se tiñen de rosa: se llama enrosadira.",
+     "El nombre de los Dolomitas viene de la dolomía, una roca clara.",
+     "Los Dolomitas, en el noreste de Italia, son patrimonio de la UNESCO."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "dolomitas",
+     "dolomites"
+    ],
+    "indizi": [
+     "É um lugar natural.",
+     "É muito procurado para esqui, trilhas e escalada.",
+     "Ao pôr do sol as paredes ficam cor-de-rosa.",
+     "O nome vem de um tipo de rocha clara.",
+     "São montanhas do nordeste da Itália, patrimônio da humanidade."
+    ],
+    "spiegazioni": [
+     "As Dolomitas são um grupo de montanhas do norte da Itália.",
+     "As Dolomitas atraem esquiadores no inverno e trilheiros no verão.",
+     "Ao pôr do sol as Dolomitas ficam cor-de-rosa: chama-se enrosadira.",
+     "O nome das Dolomitas vem da dolomita, uma rocha clara.",
+     "As Dolomitas, no nordeste da Itália, são patrimônio da UNESCO."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "dolomites",
+     "les dolomites"
+    ],
+    "indizi": [
+     "C'est un lieu naturel.",
+     "C'est très apprécié pour le ski, la randonnée et l'escalade.",
+     "Au coucher du soleil les parois deviennent roses.",
+     "Le nom vient d'un type de roche claire.",
+     "Ce sont des montagnes du nord-est de l'Italie, patrimoine mondial."
+    ],
+    "spiegazioni": [
+     "Les Dolomites sont un groupe de montagnes du nord de l'Italie.",
+     "Les Dolomites attirent les skieurs l'hiver et les randonneurs l'été.",
+     "Au coucher du soleil les Dolomites deviennent roses : c'est l'enrosadira.",
+     "Le nom des Dolomites vient de la dolomie, une roche claire.",
+     "Les Dolomites, au nord-est de l'Italie, sont au patrimoine de l'UNESCO."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "dolomiten",
+     "die dolomiten"
+    ],
+    "indizi": [
+     "Es ist ein Ort in der Natur.",
+     "Es ist sehr beliebt zum Skifahren, Wandern und Klettern.",
+     "Bei Sonnenuntergang färben sich die Wände rosa.",
+     "Der Name kommt von einer hellen Gesteinsart.",
+     "Es sind Berge im Nordosten Italiens, Weltnaturerbe."
+    ],
+    "spiegazioni": [
+     "Die Dolomiten sind eine Berggruppe in Norditalien.",
+     "Die Dolomiten locken im Winter Skifahrer und im Sommer Wanderer an.",
+     "Bei Sonnenuntergang leuchten die Dolomiten rosa: das Alpenglühen.",
+     "Der Name der Dolomiten kommt vom Dolomit, einem hellen Gestein.",
+     "Die Dolomiten in Südtirol und Venetien sind UNESCO-Weltnaturerbe."
+    ]
+   }
+  }
+ }
+]

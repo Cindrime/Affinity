@@ -1,47 +1,664 @@
 [
- {"id":"gen-0d10f8cf0097cbe884ad","parola":"carbonio","esito":"corretto","difficolta":"normal",
-  "motivo":"L'indizio 4 diceva «anidride carbonica», della stessa radice della risposta. Grafite e diamanti al terzo indizio lasciavano già una sola risposta. Aggettivi al maschile in prima persona. Il simbolo C resta nell'ultimo indizio. Era segnato «difficile» ma è di media difficoltà.",
-  "lingue":{
-  "it":{"accettate":["carbonio"],"indizi":["È un elemento chimico presente in natura.","Si trova in tutti gli esseri viventi.","Bruciando legna o petrolio finisce nell'aria.","Ne sono fatti sia la grafite delle matite sia i diamanti.","Il suo simbolo chimico è C."]},
-  "en":{"accettate":["carbon"],"indizi":["It is a chemical element found in nature.","It is found in all living beings.","When wood or oil burns, it ends up in the air.","Both pencil graphite and diamonds are made of it.","Its chemical symbol is C."]},
-  "es":{"accettate":["carbono"],"indizi":["Es un elemento químico presente en la naturaleza.","Está en todos los seres vivos.","Al quemar leña o petróleo acaba en el aire.","Tanto el grafito de los lápices como los diamantes están hechos de esto.","Su símbolo químico es C."]},
-  "pt":{"accettate":["carbono"],"indizi":["É um elemento químico presente na natureza.","Está em todos os seres vivos.","Ao queimar lenha ou petróleo, vai parar no ar.","Tanto o grafite dos lápis como os diamantes são feitos disso.","Seu símbolo químico é C."]},
-  "fr":{"accettate":["carbone"],"indizi":["C'est un élément chimique présent dans la nature.","On le trouve dans tous les êtres vivants.","Quand on brûle du bois ou du pétrole, cela finit dans l'air.","Le graphite des crayons comme les diamants en sont faits.","Son symbole chimique est C."]},
-  "de":{"accettate":["Kohlenstoff"],"indizi":["Es ist ein chemisches Element, das in der Natur vorkommt.","Es steckt in allen Lebewesen.","Wenn Holz oder Öl verbrennt, gelangt es in die Luft.","Sowohl Bleistiftgraphit als auch Diamanten bestehen daraus.","Sein chemisches Symbol ist C."]}}},
- {"id":"gen-0ff55f053bcd0d4a10af","parola":"biscotto","esito":"corretto","difficolta":"easy",
-  "motivo":"Enigma buono: cambiato solo il primo indizio, che con «asciutto» al maschile tradiva il genere.",
-  "lingue":{
-  "it":{"accettate":["biscotto","biscotti"],"indizi":["Si conserva a lungo in un barattolo ben chiuso.","Può contenere gocce di cioccolato.","Si mangia spesso a colazione.","È comune da intingere nel latte.","Prodotto da forno di piccole dimensioni, spesso dolce e croccante."]},
-  "en":{"accettate":["biscuit","biscuits","cookie","cookies"],"indizi":["It keeps for a long time in a tightly closed jar.","It can contain chocolate chips.","It is often eaten at breakfast.","People often dip it in milk.","A small baked product, often sweet and crunchy."]},
-  "es":{"accettate":["galleta","galletas"],"indizi":["Se conserva mucho tiempo en un tarro bien cerrado.","Puede llevar trocitos de chocolate.","Se suele comer en el desayuno.","Es típico remojar esto en la leche.","Producto horneado pequeño, a menudo dulce y crujiente."]},
-  "pt":{"accettate":["biscoito","biscoitos","bolacha","bolachas"],"indizi":["Dura muito tempo num pote bem fechado.","Pode ter gotas de chocolate.","É comum no café da manhã.","Muita gente mergulha no leite antes de comer.","Produto assado pequeno, muitas vezes doce e crocante."]},
-  "fr":{"accettate":["biscuit","biscuits","gâteau sec","cookie"],"indizi":["Cela se conserve longtemps dans une boîte bien fermée.","Cela peut contenir des pépites de chocolat.","On en mange souvent au petit-déjeuner.","On aime tremper cela dans le lait.","Petit produit cuit au four, souvent sucré et croquant."]},
-  "de":{"accettate":["Keks","Kekse","Plätzchen"],"indizi":["So etwas hält sich lange in einer gut verschlossenen Dose.","Es kann Schokoladenstückchen enthalten.","Man isst es oft zum Frühstück.","Viele tunken es in Milch.","Ein kleines Gebäck, oft süß und knusprig."]}}},
- {"id":"gen-105ff44f17f79acbc69a","parola":"orso","esito":"corretto","difficolta":"easy",
-  "motivo":"L'indizio 4 conteneva un numero («due specie») e il 5 diceva «ursidi», che è la radice latina della risposta (e in inglese e francese ricorda «ours»). Nuovo ultimo indizio descrittivo.",
-  "lingue":{
-  "it":{"accettate":["orso","orsi","orsa"],"indizi":["Alcune specie vivono nelle foreste.","Ha zampe robuste.","Alcune specie trascorrono l'inverno in riposo.","Il bruno e il polare sono specie note.","Grosso mammifero onnivoro con folta pelliccia, che può alzarsi sulle zampe posteriori."]},
-  "en":{"accettate":["bear","bears"],"indizi":["Some species live in forests.","It has sturdy legs.","Some species spend the winter resting.","The brown and the polar are well-known species.","A large omnivorous mammal with thick fur that can stand on its hind legs."]},
-  "es":{"accettate":["oso","osos","osa"],"indizi":["Algunas especies viven en los bosques.","Tiene patas robustas.","Algunas especies pasan el invierno en reposo.","El pardo y el polar son especies conocidas.","Gran mamífero omnívoro de pelaje espeso que puede erguirse sobre las patas traseras."]},
-  "pt":{"accettate":["urso","ursos","ursa"],"indizi":["Algumas espécies vivem nas florestas.","Tem patas robustas.","Algumas espécies passam o inverno em repouso.","O pardo e o polar são espécies conhecidas.","Grande mamífero onívoro de pelo espesso que pode ficar em pé sobre as patas traseiras."]},
-  "fr":{"accettate":["ours","ourse"],"indizi":["Certaines espèces vivent dans les forêts.","Les pattes sont robustes.","Certaines espèces passent l'hiver au repos.","Le brun et le polaire sont des espèces connues.","Grand mammifère omnivore à l'épaisse fourrure, capable de se dresser sur ses pattes arrière."]},
-  "de":{"accettate":["Bär","Bären","Bärin"],"indizi":["Manche Arten leben in Wäldern.","Die Beine sind kräftig.","Manche Arten verbringen den Winter in Ruhe.","Es gibt eine braune Art und eine weiße, die im Polareis lebt.","Ein großes, allesfressendes Säugetier mit dichtem Fell, das sich auf die Hinterbeine stellen kann."]}}},
- {"id":"gen-119bf3d9a074a85403fb","parola":"melone","esito":"corretto","difficolta":"normal",
-  "motivo":"La buccia «retata» al secondo indizio lasciava già una o due risposte, mentre l'estate al terzo restringeva poco. Ordine sistemato.",
-  "lingue":{
-  "it":{"accettate":["melone","meloni"],"indizi":["Cresce vicino al terreno.","Si mangia spesso in estate.","La polpa di molte varietà è arancione.","Può avere una buccia retata.","Frutto di una cucurbitacea con polpa dolce e molti semi centrali."]},
-  "en":{"accettate":["melon","melons","cantaloupe"],"indizi":["It grows close to the ground.","It is often eaten in summer.","Many varieties have orange flesh.","Its rind can have a net-like pattern.","The fruit of a gourd-family plant, with sweet flesh and many seeds in the middle."]},
-  "es":{"accettate":["melón","melones"],"indizi":["Crece cerca del suelo.","Se come a menudo en verano.","Muchas variedades tienen la pulpa anaranjada.","La cáscara puede tener un dibujo de red.","Fruto de una cucurbitácea, de pulpa dulce y con muchas semillas en el centro."]},
-  "pt":{"accettate":["melão","melões"],"indizi":["Cresce perto do chão.","Faz sucesso no verão.","Muitas variedades têm a polpa alaranjada.","A casca pode ter um desenho de rede.","Fruto de uma cucurbitácea, de polpa doce e com muitas sementes no centro."]},
-  "fr":{"accettate":["melon","melons"],"indizi":["Cela pousse près du sol.","On en mange souvent en été.","Beaucoup de variétés ont la chair orange.","L'écorce peut porter un dessin en filet.","Fruit d'une cucurbitacée, à chair sucrée, avec beaucoup de graines au centre."]},
-  "de":{"accettate":["Melone","Melonen","Zuckermelone"],"indizi":["Es wächst dicht über dem Boden.","Man isst es oft im Sommer.","Viele Sorten haben orangefarbenes Fruchtfleisch.","Die Schale kann ein netzartiges Muster haben.","Frucht eines Kürbisgewächses mit süßem Fleisch und vielen Kernen in der Mitte."]}}},
- {"id":"gen-121b32739510ece13f1e","parola":"zebra","esito":"corretto","difficolta":"easy",
-  "motivo":"Il primo indizio (branchi nella savana) restringeva più del secondo (mangia erba): invertiti. Ultimo indizio riscritto per non dipendere da «equide», parola tecnica.",
-  "lingue":{
-  "it":{"accettate":["zebra","zebre"],"indizi":["Mi nutro soprattutto di erba.","Vivo in branchi nelle savane.","Ho zoccoli e una criniera.","Il mio mantello alterna bianco e nero.","Sono un parente africano e selvatico del cavallo, con il manto a strisce."]},
-  "en":{"accettate":["zebra","zebras"],"indizi":["I feed mainly on grass.","I live in herds on the savannah.","I have hooves and a mane.","My coat alternates black and white.","I am a wild African relative of the horse, with a striped coat."]},
-  "es":{"accettate":["cebra","cebras"],"indizi":["Me alimento sobre todo de hierba.","Vivo en manadas en la sabana.","Tengo cascos y crin.","Mi pelaje alterna el blanco y el negro.","Soy un pariente africano y salvaje del caballo, con el pelaje a rayas."]},
-  "pt":{"accettate":["zebra","zebras"],"indizi":["Me alimento principalmente de capim.","Vivo em manadas na savana.","Tenho cascos e crina.","Minha pelagem alterna branco e preto.","Sou um parente africano e selvagem do cavalo, com a pelagem listrada."]},
-  "fr":{"accettate":["zèbre","zèbres"],"indizi":["Je me nourris surtout d'herbe.","Je vis en troupeaux dans la savane.","J'ai des sabots et une crinière.","Mon pelage alterne le blanc et le noir.","Je suis un parent africain et sauvage du cheval, au pelage rayé."]},
-  "de":{"accettate":["Zebra","Zebras"],"indizi":["Ich ernähre mich vor allem von Gras.","Ich lebe in Herden in der Savanne.","Ich habe Hufe und eine Mähne.","Mein Fell wechselt zwischen Schwarz und Weiß.","Ich bin ein wilder afrikanischer Verwandter des Pferdes mit gestreiftem Fell."]}}}
+ {
+  "id": "gen-0d10f8cf0097cbe884ad",
+  "parola": "carbonio",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "L'indizio 4 diceva «anidride carbonica», della stessa radice della risposta. Grafite e diamanti al terzo indizio lasciavano già una sola risposta. Aggettivi al maschile in prima persona. Il simbolo C resta nell'ultimo indizio. Era segnato «difficile» ma è di media difficoltà.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "carbonio"
+    ],
+    "indizi": [
+     "È un elemento chimico presente in natura.",
+     "Si trova in tutti gli esseri viventi.",
+     "Bruciando legna o petrolio finisce nell'aria.",
+     "Ne sono fatti sia la grafite delle matite sia i diamanti.",
+     "Il suo simbolo chimico è C."
+    ],
+    "spiegazioni": [
+     "Il carbonio è uno degli elementi della tavola periodica.",
+     "Il carbonio è la base di tutte le molecole della vita.",
+     "Bruciando legna o petrolio, il carbonio diventa anidride carbonica.",
+     "Grafite e diamante sono entrambi carbonio puro, ordinato in modo diverso.",
+     "Il simbolo chimico del carbonio è la lettera C."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "carbon"
+    ],
+    "indizi": [
+     "It is a chemical element found in nature.",
+     "It is found in all living beings.",
+     "When wood or oil burns, it ends up in the air.",
+     "Both pencil graphite and diamonds are made of it.",
+     "Its chemical symbol is C."
+    ],
+    "spiegazioni": [
+     "Carbon is one of the elements of the periodic table.",
+     "Carbon is the basis of all the molecules of life.",
+     "Burning wood or oil turns carbon into carbon dioxide.",
+     "Graphite and diamond are both pure carbon, arranged differently.",
+     "The chemical symbol of carbon is the letter C."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "carbono"
+    ],
+    "indizi": [
+     "Es un elemento químico presente en la naturaleza.",
+     "Está en todos los seres vivos.",
+     "Al quemar leña o petróleo acaba en el aire.",
+     "Tanto el grafito de los lápices como los diamantes están hechos de esto.",
+     "Su símbolo químico es C."
+    ],
+    "spiegazioni": [
+     "El carbono es uno de los elementos de la tabla periódica.",
+     "El carbono es la base de todas las moléculas de la vida.",
+     "Al quemar leña o petróleo, el carbono se convierte en dióxido de carbono.",
+     "El grafito y el diamante son carbono puro ordenado de forma distinta.",
+     "El símbolo químico del carbono es la letra C."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "carbono"
+    ],
+    "indizi": [
+     "É um elemento químico presente na natureza.",
+     "Está em todos os seres vivos.",
+     "Ao queimar lenha ou petróleo, vai parar no ar.",
+     "Tanto o grafite dos lápis como os diamantes são feitos disso.",
+     "Seu símbolo químico é C."
+    ],
+    "spiegazioni": [
+     "O carbono é um dos elementos da tabela periódica.",
+     "O carbono é a base de todas as moléculas da vida.",
+     "Ao queimar lenha ou petróleo, o carbono vira gás carbônico.",
+     "Grafite e diamante são carbono puro organizado de jeitos diferentes.",
+     "O símbolo químico do carbono é a letra C."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "carbone"
+    ],
+    "indizi": [
+     "C'est un élément chimique présent dans la nature.",
+     "On le trouve dans tous les êtres vivants.",
+     "Quand on brûle du bois ou du pétrole, cela finit dans l'air.",
+     "Le graphite des crayons comme les diamants en sont faits.",
+     "Son symbole chimique est C."
+    ],
+    "spiegazioni": [
+     "Le carbone est l'un des éléments du tableau périodique.",
+     "Le carbone est la base de toutes les molécules du vivant.",
+     "En brûlant du bois ou du pétrole, le carbone devient du dioxyde de carbone.",
+     "Graphite et diamant sont tous deux du carbone pur, arrangé autrement.",
+     "Le symbole chimique du carbone est la lettre C."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kohlenstoff"
+    ],
+    "indizi": [
+     "Es ist ein chemisches Element, das in der Natur vorkommt.",
+     "Es steckt in allen Lebewesen.",
+     "Wenn Holz oder Öl verbrennt, gelangt es in die Luft.",
+     "Sowohl Bleistiftgraphit als auch Diamanten bestehen daraus.",
+     "Sein chemisches Symbol ist C."
+    ],
+    "spiegazioni": [
+     "Kohlenstoff ist eines der Elemente des Periodensystems.",
+     "Kohlenstoff ist die Grundlage aller Moleküle des Lebens.",
+     "Beim Verbrennen von Holz oder Öl wird Kohlenstoff zu Kohlendioxid.",
+     "Graphit und Diamant sind beide reiner Kohlenstoff, nur anders angeordnet.",
+     "Das chemische Symbol von Kohlenstoff ist der Buchstabe C."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Elemento chimico studiato a scuola in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-0ff55f053bcd0d4a10af",
+  "parola": "biscotto",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Enigma buono: cambiato solo il primo indizio, che con «asciutto» al maschile tradiva il genere.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "biscotto",
+     "biscotti"
+    ],
+    "indizi": [
+     "Si conserva a lungo in un barattolo ben chiuso.",
+     "Può contenere gocce di cioccolato.",
+     "Si mangia spesso a colazione.",
+     "È comune da intingere nel latte.",
+     "Prodotto da forno di piccole dimensioni, spesso dolce e croccante."
+    ],
+    "spiegazioni": [
+     "I biscotti restano croccanti a lungo se il barattolo è chiuso bene.",
+     "Molti biscotti hanno gocce di cioccolato nell'impasto.",
+     "In Italia i biscotti sono un classico della colazione.",
+     "Inzuppare i biscotti nel latte è un'abitudine diffusa.",
+     "Il biscotto è un piccolo dolce cotto al forno, di solito croccante."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "biscuit",
+     "biscuits",
+     "cookie",
+     "cookies"
+    ],
+    "indizi": [
+     "It keeps for a long time in a tightly closed jar.",
+     "It can contain chocolate chips.",
+     "It is often eaten at breakfast.",
+     "People often dip it in milk.",
+     "A small baked product, often sweet and crunchy."
+    ],
+    "spiegazioni": [
+     "Biscuits stay crunchy for a long time in a well-closed jar.",
+     "Many biscuits have chocolate chips in the dough.",
+     "In many countries biscuits are a breakfast classic.",
+     "Dunking biscuits in milk is a common habit.",
+     "A biscuit is a small baked sweet, usually crunchy."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "galleta",
+     "galletas"
+    ],
+    "indizi": [
+     "Se conserva mucho tiempo en un tarro bien cerrado.",
+     "Puede llevar trocitos de chocolate.",
+     "Se suele comer en el desayuno.",
+     "Es típico remojar esto en la leche.",
+     "Producto horneado pequeño, a menudo dulce y crujiente."
+    ],
+    "spiegazioni": [
+     "Las galletas se mantienen crujientes mucho tiempo en un tarro bien cerrado.",
+     "Muchas galletas llevan pepitas de chocolate en la masa.",
+     "En muchos países las galletas son un clásico del desayuno.",
+     "Mojar galletas en la leche es una costumbre muy extendida.",
+     "La galleta es un pequeño dulce horneado, normalmente crujiente."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "biscoito",
+     "biscoitos",
+     "bolacha",
+     "bolachas"
+    ],
+    "indizi": [
+     "Dura muito tempo num pote bem fechado.",
+     "Pode ter gotas de chocolate.",
+     "É comum no café da manhã.",
+     "Muita gente mergulha no leite antes de comer.",
+     "Produto assado pequeno, muitas vezes doce e crocante."
+    ],
+    "spiegazioni": [
+     "Os biscoitos ficam crocantes por muito tempo num pote bem fechado.",
+     "Muitos biscoitos têm gotas de chocolate na massa.",
+     "Em muitos países os biscoitos são um clássico do café da manhã.",
+     "Molhar biscoito no leite é um costume comum.",
+     "O biscoito é um pequeno doce assado, geralmente crocante."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "biscuit",
+     "biscuits",
+     "gâteau sec",
+     "cookie"
+    ],
+    "indizi": [
+     "Cela se conserve longtemps dans une boîte bien fermée.",
+     "Cela peut contenir des pépites de chocolat.",
+     "On en mange souvent au petit-déjeuner.",
+     "On aime tremper cela dans le lait.",
+     "Petit produit cuit au four, souvent sucré et croquant."
+    ],
+    "spiegazioni": [
+     "Les biscuits restent croquants longtemps dans une boîte bien fermée.",
+     "Beaucoup de biscuits ont des pépites de chocolat dans la pâte.",
+     "Dans beaucoup de pays les biscuits sont un classique du petit-déjeuner.",
+     "Tremper les biscuits dans le lait est une habitude répandue.",
+     "Le biscuit est une petite douceur cuite au four, souvent croquante."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Keks",
+     "Kekse",
+     "Plätzchen"
+    ],
+    "indizi": [
+     "So etwas hält sich lange in einer gut verschlossenen Dose.",
+     "Es kann Schokoladenstückchen enthalten.",
+     "Man isst es oft zum Frühstück.",
+     "Viele tunken es in Milch.",
+     "Ein kleines Gebäck, oft süß und knusprig."
+    ],
+    "spiegazioni": [
+     "Kekse bleiben in einer gut verschlossenen Dose lange knusprig.",
+     "Viele Kekse haben Schokostückchen im Teig.",
+     "In vielen Ländern sind Kekse ein Frühstücksklassiker.",
+     "Kekse in Milch zu tunken ist eine verbreitete Gewohnheit.",
+     "Der Keks ist ein kleines, gebackenes Gebäck, meist knusprig."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Alimento comune in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-105ff44f17f79acbc69a",
+  "parola": "orso",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "L'indizio 4 conteneva un numero («due specie») e il 5 diceva «ursidi», che è la radice latina della risposta (e in inglese e francese ricorda «ours»). Nuovo ultimo indizio descrittivo.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "orso",
+     "orsi",
+     "orsa"
+    ],
+    "indizi": [
+     "Alcune specie vivono nelle foreste.",
+     "Ha zampe robuste.",
+     "Alcune specie trascorrono l'inverno in riposo.",
+     "Il bruno e il polare sono specie note.",
+     "Grosso mammifero onnivoro con folta pelliccia, che può alzarsi sulle zampe posteriori."
+    ],
+    "spiegazioni": [
+     "Molti orsi vivono nelle foreste di montagna.",
+     "L'orso ha zampe forti con artigli lunghi.",
+     "Alcuni orsi passano l'inverno in letargo in una tana.",
+     "L'orso bruno vive nei boschi, l'orso polare tra i ghiacci.",
+     "L'orso è un grosso mammifero che mangia di tutto e sa alzarsi in piedi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "bear",
+     "bears"
+    ],
+    "indizi": [
+     "Some species live in forests.",
+     "It has sturdy legs.",
+     "Some species spend the winter resting.",
+     "The brown and the polar are well-known species.",
+     "A large omnivorous mammal with thick fur that can stand on its hind legs."
+    ],
+    "spiegazioni": [
+     "Many bears live in mountain forests.",
+     "A bear has strong paws with long claws.",
+     "Some bears spend the winter hibernating in a den.",
+     "The brown bear lives in woods, the polar bear on the ice.",
+     "A bear is a large mammal that eats everything and can stand upright."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "oso",
+     "osos",
+     "osa"
+    ],
+    "indizi": [
+     "Algunas especies viven en los bosques.",
+     "Tiene patas robustas.",
+     "Algunas especies pasan el invierno en reposo.",
+     "El pardo y el polar son especies conocidas.",
+     "Gran mamífero omnívoro de pelaje espeso que puede erguirse sobre las patas traseras."
+    ],
+    "spiegazioni": [
+     "Muchos osos viven en los bosques de montaña.",
+     "El oso tiene patas fuertes con garras largas.",
+     "Algunos osos pasan el invierno hibernando en una cueva.",
+     "El oso pardo vive en bosques, el oso polar entre el hielo.",
+     "El oso es un gran mamífero que come de todo y puede ponerse de pie."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "urso",
+     "ursos",
+     "ursa"
+    ],
+    "indizi": [
+     "Algumas espécies vivem nas florestas.",
+     "Tem patas robustas.",
+     "Algumas espécies passam o inverno em repouso.",
+     "O pardo e o polar são espécies conhecidas.",
+     "Grande mamífero onívoro de pelo espesso que pode ficar em pé sobre as patas traseiras."
+    ],
+    "spiegazioni": [
+     "Muitos ursos vivem nas florestas de montanha.",
+     "O urso tem patas fortes com garras compridas.",
+     "Alguns ursos passam o inverno hibernando numa toca.",
+     "O urso-pardo vive nas florestas, o urso-polar no gelo.",
+     "O urso é um grande mamífero que come de tudo e consegue ficar em pé."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "ours",
+     "ourse"
+    ],
+    "indizi": [
+     "Certaines espèces vivent dans les forêts.",
+     "Les pattes sont robustes.",
+     "Certaines espèces passent l'hiver au repos.",
+     "Le brun et le polaire sont des espèces connues.",
+     "Grand mammifère omnivore à l'épaisse fourrure, capable de se dresser sur ses pattes arrière."
+    ],
+    "spiegazioni": [
+     "Beaucoup d'ours vivent dans les forêts de montagne.",
+     "L'ours a des pattes puissantes avec de longues griffes.",
+     "Certains ours passent l'hiver à hiberner dans une tanière.",
+     "L'ours brun vit dans les bois, l'ours polaire sur la banquise.",
+     "L'ours est un grand mammifère omnivore qui peut se dresser debout."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Bär",
+     "Bären",
+     "Bärin"
+    ],
+    "indizi": [
+     "Manche Arten leben in Wäldern.",
+     "Die Beine sind kräftig.",
+     "Manche Arten verbringen den Winter in Ruhe.",
+     "Es gibt eine braune Art und eine weiße, die im Polareis lebt.",
+     "Ein großes, allesfressendes Säugetier mit dichtem Fell, das sich auf die Hinterbeine stellen kann."
+    ],
+    "spiegazioni": [
+     "Viele Bären leben in Bergwäldern.",
+     "Der Bär hat kräftige Tatzen mit langen Krallen.",
+     "Manche Bären halten in einer Höhle Winterruhe.",
+     "Der Braunbär lebt in Wäldern, der Eisbär auf dem Eis.",
+     "Der Bär ist ein großes Säugetier, das alles frisst und sich aufrichten kann."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Animale conosciuto in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-119bf3d9a074a85403fb",
+  "parola": "melone",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "La buccia «retata» al secondo indizio lasciava già una o due risposte, mentre l'estate al terzo restringeva poco. Ordine sistemato.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "melone",
+     "meloni"
+    ],
+    "indizi": [
+     "Cresce vicino al terreno.",
+     "Si mangia spesso in estate.",
+     "La polpa di molte varietà è arancione.",
+     "Può avere una buccia retata.",
+     "Frutto di una cucurbitacea con polpa dolce e molti semi centrali."
+    ],
+    "spiegazioni": [
+     "La pianta del melone striscia sul terreno.",
+     "Il melone è un frutto tipico dell'estate.",
+     "Il melone cantalupo ha la polpa arancione.",
+     "Molti meloni hanno la buccia segnata da una rete chiara.",
+     "Il melone è dolce e ha tanti semi al centro."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "melon",
+     "melons",
+     "cantaloupe"
+    ],
+    "indizi": [
+     "It grows close to the ground.",
+     "It is often eaten in summer.",
+     "Many varieties have orange flesh.",
+     "Its rind can have a net-like pattern.",
+     "The fruit of a gourd-family plant, with sweet flesh and many seeds in the middle."
+    ],
+    "spiegazioni": [
+     "The melon plant creeps along the ground.",
+     "Melon is a typical summer fruit.",
+     "Cantaloupe melon has orange flesh.",
+     "Many melons have a rind marked with a pale net.",
+     "Melon is sweet and has lots of seeds in the middle."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "melón",
+     "melones"
+    ],
+    "indizi": [
+     "Crece cerca del suelo.",
+     "Se come a menudo en verano.",
+     "Muchas variedades tienen la pulpa anaranjada.",
+     "La cáscara puede tener un dibujo de red.",
+     "Fruto de una cucurbitácea, de pulpa dulce y con muchas semillas en el centro."
+    ],
+    "spiegazioni": [
+     "La planta del melón se arrastra por el suelo.",
+     "El melón es una fruta típica del verano.",
+     "El melón cantalupo tiene la pulpa naranja.",
+     "Muchos melones tienen la cáscara marcada con una red clara.",
+     "El melón es dulce y tiene muchas semillas en el centro."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "melão",
+     "melões"
+    ],
+    "indizi": [
+     "Cresce perto do chão.",
+     "Faz sucesso no verão.",
+     "Muitas variedades têm a polpa alaranjada.",
+     "A casca pode ter um desenho de rede.",
+     "Fruto de uma cucurbitácea, de polpa doce e com muitas sementes no centro."
+    ],
+    "spiegazioni": [
+     "A planta do melão se espalha rente ao chão.",
+     "O melão é uma fruta típica do verão.",
+     "O melão cantalupo tem a polpa laranja.",
+     "Muitos melões têm a casca marcada por uma rede clara.",
+     "O melão é doce e tem muitas sementes no meio."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "melon",
+     "melons"
+    ],
+    "indizi": [
+     "Cela pousse près du sol.",
+     "On en mange souvent en été.",
+     "Beaucoup de variétés ont la chair orange.",
+     "L'écorce peut porter un dessin en filet.",
+     "Fruit d'une cucurbitacée, à chair sucrée, avec beaucoup de graines au centre."
+    ],
+    "spiegazioni": [
+     "Le pied de melon rampe sur le sol.",
+     "Le melon est un fruit typique de l'été.",
+     "Le melon charentais a une chair orange.",
+     "Beaucoup de melons ont une écorce marquée d'un filet clair.",
+     "Le melon est sucré et a beaucoup de pépins au centre."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Melone",
+     "Melonen",
+     "Zuckermelone"
+    ],
+    "indizi": [
+     "Es wächst dicht über dem Boden.",
+     "Man isst es oft im Sommer.",
+     "Viele Sorten haben orangefarbenes Fruchtfleisch.",
+     "Die Schale kann ein netzartiges Muster haben.",
+     "Frucht eines Kürbisgewächses mit süßem Fleisch und vielen Kernen in der Mitte."
+    ],
+    "spiegazioni": [
+     "Die Melonenpflanze kriecht am Boden entlang.",
+     "Die Melone ist eine typische Sommerfrucht.",
+     "Die Cantaloupe-Melone hat oranges Fruchtfleisch.",
+     "Viele Melonen haben eine Schale mit hellem Netzmuster.",
+     "Die Melone ist süß und hat viele Kerne in der Mitte."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Frutto comune in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-121b32739510ece13f1e",
+  "parola": "zebra",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Il primo indizio (branchi nella savana) restringeva più del secondo (mangia erba): invertiti. Ultimo indizio riscritto per non dipendere da «equide», parola tecnica.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "zebra",
+     "zebre"
+    ],
+    "indizi": [
+     "Mi nutro soprattutto di erba.",
+     "Vivo in branchi nelle savane.",
+     "Ho zoccoli e una criniera.",
+     "Il mio mantello alterna bianco e nero.",
+     "Sono un parente africano e selvatico del cavallo, con il manto a strisce."
+    ],
+    "spiegazioni": [
+     "La zebra mangia soprattutto erba.",
+     "Le zebre vivono in branchi nelle savane africane.",
+     "La zebra ha gli zoccoli e una criniera corta e dritta.",
+     "Il mantello della zebra ha strisce bianche e nere.",
+     "La zebra è un parente selvatico del cavallo che vive in Africa."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "zebra",
+     "zebras"
+    ],
+    "indizi": [
+     "I feed mainly on grass.",
+     "I live in herds on the savannah.",
+     "I have hooves and a mane.",
+     "My coat alternates black and white.",
+     "I am a wild African relative of the horse, with a striped coat."
+    ],
+    "spiegazioni": [
+     "The zebra eats mainly grass.",
+     "Zebras live in herds on the African savannah.",
+     "A zebra has hooves and a short, upright mane.",
+     "A zebra's coat has black and white stripes.",
+     "The zebra is a wild relative of the horse that lives in Africa."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cebra",
+     "cebras"
+    ],
+    "indizi": [
+     "Me alimento sobre todo de hierba.",
+     "Vivo en manadas en la sabana.",
+     "Tengo cascos y crin.",
+     "Mi pelaje alterna el blanco y el negro.",
+     "Soy un pariente africano y salvaje del caballo, con el pelaje a rayas."
+    ],
+    "spiegazioni": [
+     "La cebra come sobre todo hierba.",
+     "Las cebras viven en manadas en la sabana africana.",
+     "La cebra tiene cascos y una crin corta y tiesa.",
+     "El pelaje de la cebra tiene rayas blancas y negras.",
+     "La cebra es un pariente salvaje del caballo que vive en África."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "zebra",
+     "zebras"
+    ],
+    "indizi": [
+     "Me alimento principalmente de capim.",
+     "Vivo em manadas na savana.",
+     "Tenho cascos e crina.",
+     "Minha pelagem alterna branco e preto.",
+     "Sou um parente africano e selvagem do cavalo, com a pelagem listrada."
+    ],
+    "spiegazioni": [
+     "A zebra come principalmente capim.",
+     "As zebras vivem em manadas na savana africana.",
+     "A zebra tem cascos e uma crina curta e espetada.",
+     "A pelagem da zebra tem listras brancas e pretas.",
+     "A zebra é uma parente selvagem do cavalo que vive na África."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "zèbre",
+     "zèbres"
+    ],
+    "indizi": [
+     "Je me nourris surtout d'herbe.",
+     "Je vis en troupeaux dans la savane.",
+     "J'ai des sabots et une crinière.",
+     "Mon pelage alterne le blanc et le noir.",
+     "Je suis un parent africain et sauvage du cheval, au pelage rayé."
+    ],
+    "spiegazioni": [
+     "Le zèbre mange surtout de l'herbe.",
+     "Les zèbres vivent en troupeaux dans la savane africaine.",
+     "Le zèbre a des sabots et une crinière courte et droite.",
+     "Le pelage du zèbre a des rayures blanches et noires.",
+     "Le zèbre est un cousin sauvage du cheval qui vit en Afrique."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Zebra",
+     "Zebras"
+    ],
+    "indizi": [
+     "Ich ernähre mich vor allem von Gras.",
+     "Ich lebe in Herden in der Savanne.",
+     "Ich habe Hufe und eine Mähne.",
+     "Mein Fell wechselt zwischen Schwarz und Weiß.",
+     "Ich bin ein wilder afrikanischer Verwandter des Pferdes mit gestreiftem Fell."
+    ],
+    "spiegazioni": [
+     "Das Zebra frisst vor allem Gras.",
+     "Zebras leben in Herden in der afrikanischen Savanne.",
+     "Das Zebra hat Hufe und eine kurze, aufrechte Mähne.",
+     "Das Fell des Zebras hat schwarze und weiße Streifen.",
+     "Das Zebra ist ein wilder Verwandter des Pferdes in Afrika."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Animale conosciuto in tutti i paesi delle sei lingue."
+ }
 ]

@@ -1,47 +1,662 @@
 [
- {"id":"gen-57e72ef81c9c81b285e2","parola":"martello","esito":"corretto","difficolta":"easy",
-  "motivo":"Enigma buono; cambiato solo «È usato» (maschile) nel secondo indizio.",
-  "lingue":{
-  "it":{"accettate":["martello","martelli"],"indizi":["Si tiene in mano.","Si usa nel fai da te.","Ha manico e testa pesante.","Serve spesso a piantare chiodi.","Utensile con testa pesante usato per colpire."]},
-  "en":{"accettate":["hammer","hammers"],"indizi":["It is held in the hand.","It is used for DIY.","It has a handle and a heavy head.","It is often used to drive in nails.","A tool with a heavy head used for striking."]},
-  "es":{"accettate":["martillo","martillos"],"indizi":["Se sujeta con la mano.","Se usa en el bricolaje.","Tiene mango y cabeza pesada.","Sirve a menudo para clavar clavos.","Herramienta de cabeza pesada que se usa para golpear."]},
-  "pt":{"accettate":["martelo","martelos"],"indizi":["Segura-se na mão.","Usa-se em consertos caseiros.","Tem cabo e cabeça pesada.","Serve muitas vezes para pregar pregos.","Ferramenta de cabeça pesada usada para golpear."]},
-  "fr":{"accettate":["marteau","marteaux"],"indizi":["Cela se tient à la main.","Cela sert au bricolage.","Cela a un manche et une tête lourde.","Cela sert souvent à enfoncer des clous.","Outil à tête lourde servant à frapper."]},
-  "de":{"accettate":["Hammer"],"indizi":["Man hält es in der Hand.","Man braucht es beim Heimwerken.","Es hat einen Stiel und einen schweren Kopf.","Oft schlägt man damit Nägel ein.","Ein Werkzeug mit schwerem Kopf zum Schlagen."]}}},
- {"id":"gen-581d2e1415f3564af1a6","parola":"tromba","esito":"corretto","difficolta":"normal",
-  "motivo":"Conteneva un numero («tre pistoni»); gli indizi 4 e 5 dicevano entrambi «famiglia degli ottoni».",
-  "lingue":{
-  "it":{"accettate":["tromba","trombe"],"indizi":["È comune nel jazz.","Ha un timbro brillante.","Appartiene alla famiglia degli ottoni.","Ha pistoni e un suono squillante usato anche per la sveglia militare.","Strumento a fiato d'ottone con bocchino, il più acuto della sua famiglia."]},
-  "en":{"accettate":["trumpet","trumpets"],"indizi":["It is common in jazz.","It has a bright tone.","It belongs to the brass family.","It has valves and a ringing sound, also used for military wake-up calls.","A brass wind instrument with a mouthpiece, the highest-pitched of its family."]},
-  "es":{"accettate":["trompeta","trompetas"],"indizi":["Es habitual en el jazz.","Tiene un timbre brillante.","Pertenece a la familia de los metales.","Tiene pistones y un sonido vibrante, usado también en el toque de diana militar.","Instrumento de viento metal con boquilla, el más agudo de su familia."]},
-  "pt":{"accettate":["trompete","trompetes"],"indizi":["É comum no jazz.","Tem um timbre brilhante.","Pertence à família dos metais.","Tem pistões e um som vibrante, usado também no toque de alvorada militar.","Instrumento de sopro de metal com bocal, o mais agudo da sua família."]},
-  "fr":{"accettate":["trompette","trompettes"],"indizi":["C'est courant dans le jazz.","Le timbre est brillant.","Cela fait partie de la famille des cuivres.","Cela a des pistons et un son éclatant, utilisé aussi pour le réveil militaire.","Instrument à vent en cuivre avec embouchure, le plus aigu de sa famille."]},
-  "de":{"accettate":["Trompete","Trompeten"],"indizi":["Im Jazz ist es häufig zu hören.","Es hat einen strahlenden Klang.","Es gehört zur Familie der Blechblasinstrumente.","Es hat Ventile und einen schmetternden Klang, auch beim militärischen Weckruf.","Ein Blechblasinstrument mit Mundstück, das höchste seiner Familie."]}}},
- {"id":"gen-592d334da5c2869bf20b","parola":"lampone","esito":"corretto","difficolta":"normal",
-  "motivo":"Le piccole drupe al secondo indizio lasciavano già due risposte; «composto» al maschile tradiva il genere. In inglese e tedesco «berry/Beere» è pezzo della risposta (raspberry, Himbeere), quindi lì niente «mora/Brombeere».",
-  "lingue":{
-  "it":{"accettate":["lampone","lamponi"],"indizi":["Cresco su rami di un arbusto.","Mi raccolgono spesso in estate.","Il mio corpo è un insieme di piccole drupe.","Quando mi stacchi dalla pianta, il ricettacolo resta sul ramo e dentro di me rimane una cavità.","Sono un frutto di bosco rosso, simile a una mora."]},
-  "en":{"accettate":["raspberry","raspberries"],"indizi":["I grow on the branches of a shrub.","I am often picked in summer.","My body is a cluster of tiny drupes.","When you pull me off the plant, the core stays on the stem and I am hollow inside.","I am a small red fruit from a thorny cane, a cousin of the bramble."]},
-  "es":{"accettate":["frambuesa","frambuesas"],"indizi":["Crezco en las ramas de un arbusto.","Me recogen a menudo en verano.","Mi cuerpo es un conjunto de pequeñas drupas.","Al arrancarme de la planta, el receptáculo queda en la rama y dentro de mí queda un hueco.","Soy un fruto del bosque rojo, parecido a una mora."]},
-  "pt":{"accettate":["framboesa","framboesas"],"indizi":["Cresço nos galhos de um arbusto.","Costumam me colher no verão.","Meu corpo é um conjunto de pequenas drupas.","Quando me tiram da planta, o receptáculo fica no galho e por dentro fica um buraco.","Sou uma fruta vermelha silvestre, parecida com uma amora."]},
-  "fr":{"accettate":["framboise","framboises"],"indizi":["Je pousse sur les branches d'un arbuste.","On me cueille souvent en été.","Mon corps est un ensemble de petites drupes.","Quand on me détache, le réceptacle reste sur la tige et il reste un creux en moi.","Je suis un fruit rouge des bois, semblable à une mûre."]},
-  "de":{"accettate":["Himbeere","Himbeeren"],"indizi":["Ich wachse an den Zweigen eines Strauchs.","Man pflückt mich oft im Sommer.","Mein Körper besteht aus vielen kleinen Steinfrüchtchen.","Pflückt man mich, bleibt der Zapfen an der Pflanze, und ich bin innen hohl.","Ich bin eine kleine rote Frucht von einem stacheligen Strauch."]}}},
- {"id":"gen-5939fc525411f703c051","parola":"coraggio","esito":"corretto","difficolta":"normal",
-  "motivo":"Gli indizi 4 e 5 erano la stessa definizione; «Non implica assenza di timore» al secondo indizio era già quasi la soluzione; «mostrato» al maschile tradiva il genere.",
-  "lingue":{
-  "it":{"accettate":["coraggio","audacia"],"indizi":["Si può dimostrare nei momenti difficili.","Aiuta ad affrontare i rischi.","Non significa non avere paura.","Serve a chi è timido prima di parlare in pubblico.","Capacità di agire nonostante la paura."]},
-  "en":{"accettate":["courage","bravery"],"indizi":["It can be shown in difficult moments.","It helps you face risks.","It does not mean having no fear.","Shy people need it before speaking in public.","The ability to act despite fear."]},
-  "es":{"accettate":["valor","valentía","coraje"],"indizi":["Se puede demostrar en los momentos difíciles.","Ayuda a afrontar los riesgos.","No significa no tener miedo.","A los tímidos les hace falta antes de hablar en público.","Capacidad de actuar a pesar del miedo."]},
-  "pt":{"accettate":["coragem","valentia"],"indizi":["Dá para mostrar nos momentos difíceis.","Ajuda a enfrentar riscos.","Não significa não ter medo.","Os tímidos precisam disso antes de falar em público.","Capacidade de agir apesar do medo."]},
-  "fr":{"accettate":["courage","bravoure"],"indizi":["Cela peut se montrer dans les moments difficiles.","Cela aide à affronter les risques.","Cela ne veut pas dire ne pas avoir peur.","Les timides en ont besoin avant de parler en public.","Capacité d'agir malgré la peur."]},
-  "de":{"accettate":["Mut","Tapferkeit"],"indizi":["Man kann es in schwierigen Momenten zeigen.","Es hilft, Risiken einzugehen.","Es bedeutet nicht, keine Angst zu haben.","Schüchterne brauchen es, bevor sie öffentlich sprechen.","Die Fähigkeit, trotz Angst zu handeln."]}}},
- {"id":"gen-5b3dacb5c940d33d016a","parola":"portafoglio","esito":"approvato","difficolta":"easy",
-  "motivo":"Rispetta le regole; testo italiano lasciato com'è. Nelle lingue evitate le parole che fanno parte della risposta: «billetes» (billetera), «Geld» e «Tasche» (Geldbörse, Brieftasche), «porter/feuille» (portefeuille).",
-  "lingue":{
-  "it":{"accettate":["portafoglio","portafogli","portamonete"],"indizi":["Può essere in pelle.","Si tiene spesso in tasca.","Ha scomparti sottili.","Contiene banconote e carte.","Piccolo contenitore per denaro, carte e documenti personali."]},
-  "en":{"accettate":["wallet","wallets","purse"],"indizi":["It can be made of leather.","It is often kept in a pocket.","It has thin compartments.","It holds banknotes and cards.","A small holder for money, cards and personal documents."]},
-  "es":{"accettate":["cartera","billetera","monedero"],"indizi":["Puede ser de piel.","Se suele llevar en el bolsillo.","Tiene compartimentos finos.","Contiene dinero en papel y tarjetas.","Pequeño estuche para el dinero, las tarjetas y los documentos personales."]},
-  "pt":{"accettate":["carteira","carteiras"],"indizi":["Pode ser de couro.","Costuma ficar no bolso.","Tem compartimentos finos.","Guarda notas e cartões.","Pequeno estojo para dinheiro, cartões e documentos pessoais."]},
-  "fr":{"accettate":["portefeuille","porte-monnaie"],"indizi":["Cela peut être en cuir.","On le garde souvent dans une poche.","Il y a des compartiments fins.","Cela contient des billets et des cartes.","Petit étui pour l'argent, les cartes et les papiers d'identité."]},
-  "de":{"accettate":["Geldbörse","Portemonnaie","Brieftasche","Geldbeutel"],"indizi":["Es kann aus Leder sein.","Man trägt es oft bei sich.","Es hat schmale Fächer.","Es enthält Scheine und Karten.","Ein kleines Etui für Scheine, Münzen, Karten und Ausweise."]}}}
+ {
+  "id": "gen-57e72ef81c9c81b285e2",
+  "parola": "martello",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "Enigma buono; cambiato solo «È usato» (maschile) nel secondo indizio.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "martello",
+     "martelli"
+    ],
+    "indizi": [
+     "Si tiene in mano.",
+     "Si usa nel fai da te.",
+     "Ha manico e testa pesante.",
+     "Serve spesso a piantare chiodi.",
+     "Utensile con testa pesante usato per colpire."
+    ],
+    "spiegazioni": [
+     "Il martello si impugna con una mano sola.",
+     "Il martello è un attrezzo base del fai da te.",
+     "Il martello ha un manico e una testa pesante di metallo.",
+     "Con il martello si piantano i chiodi.",
+     "Il martello è l'utensile con testa pesante per colpire."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "hammer",
+     "hammers"
+    ],
+    "indizi": [
+     "It is held in the hand.",
+     "It is used for DIY.",
+     "It has a handle and a heavy head.",
+     "It is often used to drive in nails.",
+     "A tool with a heavy head used for striking."
+    ],
+    "spiegazioni": [
+     "A hammer is held in one hand.",
+     "The hammer is a basic DIY tool.",
+     "A hammer has a handle and a heavy metal head.",
+     "A hammer is used to drive in nails.",
+     "The hammer is the tool with a heavy head for striking."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "martillo",
+     "martillos"
+    ],
+    "indizi": [
+     "Se sujeta con la mano.",
+     "Se usa en el bricolaje.",
+     "Tiene mango y cabeza pesada.",
+     "Sirve a menudo para clavar clavos.",
+     "Herramienta de cabeza pesada que se usa para golpear."
+    ],
+    "spiegazioni": [
+     "El martillo se sujeta con una sola mano.",
+     "El martillo es una herramienta básica del bricolaje.",
+     "El martillo tiene un mango y una cabeza pesada de metal.",
+     "Con el martillo se clavan clavos.",
+     "El martillo es la herramienta de cabeza pesada para golpear."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "martelo",
+     "martelos"
+    ],
+    "indizi": [
+     "Segura-se na mão.",
+     "Usa-se em consertos caseiros.",
+     "Tem cabo e cabeça pesada.",
+     "Serve muitas vezes para pregar pregos.",
+     "Ferramenta de cabeça pesada usada para golpear."
+    ],
+    "spiegazioni": [
+     "O martelo se segura com uma mão só.",
+     "O martelo é uma ferramenta básica de faça-você-mesmo.",
+     "O martelo tem um cabo e uma cabeça pesada de metal.",
+     "Com o martelo se pregam pregos.",
+     "O martelo é a ferramenta de cabeça pesada para bater."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "marteau",
+     "marteaux"
+    ],
+    "indizi": [
+     "Cela se tient à la main.",
+     "Cela sert au bricolage.",
+     "Cela a un manche et une tête lourde.",
+     "Cela sert souvent à enfoncer des clous.",
+     "Outil à tête lourde servant à frapper."
+    ],
+    "spiegazioni": [
+     "Le marteau se tient d'une seule main.",
+     "Le marteau est un outil de base du bricolage.",
+     "Le marteau a un manche et une tête lourde en métal.",
+     "Avec le marteau on enfonce les clous.",
+     "Le marteau est l'outil à tête lourde pour frapper."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Hammer"
+    ],
+    "indizi": [
+     "Man hält es in der Hand.",
+     "Man braucht es beim Heimwerken.",
+     "Es hat einen Stiel und einen schweren Kopf.",
+     "Oft schlägt man damit Nägel ein.",
+     "Ein Werkzeug mit schwerem Kopf zum Schlagen."
+    ],
+    "spiegazioni": [
+     "Den Hammer hält man mit einer Hand.",
+     "Der Hammer ist ein Grundwerkzeug beim Heimwerken.",
+     "Der Hammer hat einen Stiel und einen schweren Metallkopf.",
+     "Mit dem Hammer schlägt man Nägel ein.",
+     "Der Hammer ist das Werkzeug mit schwerem Kopf zum Schlagen."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Attrezzo comune in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-581d2e1415f3564af1a6",
+  "parola": "tromba",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Conteneva un numero («tre pistoni»); gli indizi 4 e 5 dicevano entrambi «famiglia degli ottoni».",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "tromba",
+     "trombe"
+    ],
+    "indizi": [
+     "È comune nel jazz.",
+     "Ha un timbro brillante.",
+     "Appartiene alla famiglia degli ottoni.",
+     "Ha pistoni e un suono squillante usato anche per la sveglia militare.",
+     "Strumento a fiato d'ottone con bocchino, il più acuto della sua famiglia."
+    ],
+    "spiegazioni": [
+     "La tromba è uno strumento protagonista del jazz.",
+     "La tromba ha un suono brillante e penetrante.",
+     "La tromba fa parte degli ottoni, come trombone e tuba.",
+     "La tromba ha tre pistoni e suona la sveglia nelle caserme.",
+     "La tromba è lo strumento d'ottone più acuto della sua famiglia."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "trumpet",
+     "trumpets"
+    ],
+    "indizi": [
+     "It is common in jazz.",
+     "It has a bright tone.",
+     "It belongs to the brass family.",
+     "It has valves and a ringing sound, also used for military wake-up calls.",
+     "A brass wind instrument with a mouthpiece, the highest-pitched of its family."
+    ],
+    "spiegazioni": [
+     "The trumpet is a leading instrument in jazz.",
+     "The trumpet has a bright, piercing sound.",
+     "The trumpet belongs to the brass, like the trombone and tuba.",
+     "The trumpet has three valves and plays reveille in barracks.",
+     "The trumpet is the highest-pitched instrument of the brass family."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "trompeta",
+     "trompetas"
+    ],
+    "indizi": [
+     "Es habitual en el jazz.",
+     "Tiene un timbre brillante.",
+     "Pertenece a la familia de los metales.",
+     "Tiene pistones y un sonido vibrante, usado también en el toque de diana militar.",
+     "Instrumento de viento metal con boquilla, el más agudo de su familia."
+    ],
+    "spiegazioni": [
+     "La trompeta es protagonista en el jazz.",
+     "La trompeta tiene un sonido brillante y penetrante.",
+     "La trompeta forma parte de los metales, como el trombón y la tuba.",
+     "La trompeta tiene tres pistones y toca diana en los cuarteles.",
+     "La trompeta es el instrumento más agudo de la familia de los metales."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "trompete",
+     "trompetes"
+    ],
+    "indizi": [
+     "É comum no jazz.",
+     "Tem um timbre brilhante.",
+     "Pertence à família dos metais.",
+     "Tem pistões e um som vibrante, usado também no toque de alvorada militar.",
+     "Instrumento de sopro de metal com bocal, o mais agudo da sua família."
+    ],
+    "spiegazioni": [
+     "O trompete é protagonista no jazz.",
+     "O trompete tem um som brilhante e penetrante.",
+     "O trompete faz parte dos metais, como o trombone e a tuba.",
+     "O trompete tem três pistões e toca a alvorada nos quartéis.",
+     "O trompete é o instrumento mais agudo da família dos metais."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "trompette",
+     "trompettes"
+    ],
+    "indizi": [
+     "C'est courant dans le jazz.",
+     "Le timbre est brillant.",
+     "Cela fait partie de la famille des cuivres.",
+     "Cela a des pistons et un son éclatant, utilisé aussi pour le réveil militaire.",
+     "Instrument à vent en cuivre avec embouchure, le plus aigu de sa famille."
+    ],
+    "spiegazioni": [
+     "La trompette est un instrument phare du jazz.",
+     "La trompette a un son brillant et perçant.",
+     "La trompette fait partie des cuivres, comme le trombone et le tuba.",
+     "La trompette a trois pistons et sonne le réveil dans les casernes.",
+     "La trompette est l'instrument le plus aigu de la famille des cuivres."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Trompete",
+     "Trompeten"
+    ],
+    "indizi": [
+     "Im Jazz ist es häufig zu hören.",
+     "Es hat einen strahlenden Klang.",
+     "Es gehört zur Familie der Blechblasinstrumente.",
+     "Es hat Ventile und einen schmetternden Klang, auch beim militärischen Weckruf.",
+     "Ein Blechblasinstrument mit Mundstück, das höchste seiner Familie."
+    ],
+    "spiegazioni": [
+     "Die Trompete ist ein Hauptinstrument im Jazz.",
+     "Die Trompete hat einen hellen, durchdringenden Klang.",
+     "Die Trompete gehört zu den Blechbläsern wie Posaune und Tuba.",
+     "Die Trompete hat drei Ventile und bläst in Kasernen den Weckruf.",
+     "Die Trompete ist das höchste Instrument der Blechbläser."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Strumento conosciuto in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-592d334da5c2869bf20b",
+  "parola": "lampone",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Le piccole drupe al secondo indizio lasciavano già due risposte; «composto» al maschile tradiva il genere. In inglese e tedesco «berry/Beere» è pezzo della risposta (raspberry, Himbeere), quindi lì niente «mora/Brombeere».",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "lampone",
+     "lamponi"
+    ],
+    "indizi": [
+     "Cresco su rami di un arbusto.",
+     "Mi raccolgono spesso in estate.",
+     "Il mio corpo è un insieme di piccole drupe.",
+     "Quando mi stacchi dalla pianta, il ricettacolo resta sul ramo e dentro di me rimane una cavità.",
+     "Sono un frutto di bosco rosso, simile a una mora."
+    ],
+    "spiegazioni": [
+     "Il lampone cresce su arbusti con rami spinosi.",
+     "I lamponi si raccolgono soprattutto in estate.",
+     "Il lampone è formato da tante piccole palline unite.",
+     "Staccando il lampone, la parte bianca resta sul ramo e il frutto è vuoto dentro.",
+     "Il lampone è un frutto di bosco rosso, parente della mora."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "raspberry",
+     "raspberries"
+    ],
+    "indizi": [
+     "I grow on the branches of a shrub.",
+     "I am often picked in summer.",
+     "My body is a cluster of tiny drupes.",
+     "When you pull me off the plant, the core stays on the stem and I am hollow inside.",
+     "I am a small red fruit from a thorny cane, a cousin of the bramble."
+    ],
+    "spiegazioni": [
+     "Raspberries grow on bushes with thorny canes.",
+     "Raspberries are picked mainly in summer.",
+     "A raspberry is made of many tiny beads joined together.",
+     "When picked, the white core stays on the plant and the berry is hollow.",
+     "The raspberry is a red berry, a relative of the blackberry."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "frambuesa",
+     "frambuesas"
+    ],
+    "indizi": [
+     "Crezco en las ramas de un arbusto.",
+     "Me recogen a menudo en verano.",
+     "Mi cuerpo es un conjunto de pequeñas drupas.",
+     "Al arrancarme de la planta, el receptáculo queda en la rama y dentro de mí queda un hueco.",
+     "Soy un fruto del bosque rojo, parecido a una mora."
+    ],
+    "spiegazioni": [
+     "La frambuesa crece en arbustos de ramas espinosas.",
+     "Las frambuesas se recogen sobre todo en verano.",
+     "La frambuesa está formada por muchas bolitas unidas.",
+     "Al arrancarla, la parte blanca queda en la rama y la fruta queda hueca.",
+     "La frambuesa es un fruto del bosque rojo, pariente de la mora."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "framboesa",
+     "framboesas"
+    ],
+    "indizi": [
+     "Cresço nos galhos de um arbusto.",
+     "Costumam me colher no verão.",
+     "Meu corpo é um conjunto de pequenas drupas.",
+     "Quando me tiram da planta, o receptáculo fica no galho e por dentro fica um buraco.",
+     "Sou uma fruta vermelha silvestre, parecida com uma amora."
+    ],
+    "spiegazioni": [
+     "A framboesa cresce em arbustos de ramos espinhosos.",
+     "As framboesas se colhem sobretudo no verão.",
+     "A framboesa é formada por muitas bolinhas unidas.",
+     "Ao colher, a parte branca fica no galho e a fruta fica oca.",
+     "A framboesa é uma fruta vermelha, parente da amora."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "framboise",
+     "framboises"
+    ],
+    "indizi": [
+     "Je pousse sur les branches d'un arbuste.",
+     "On me cueille souvent en été.",
+     "Mon corps est un ensemble de petites drupes.",
+     "Quand on me détache, le réceptacle reste sur la tige et il reste un creux en moi.",
+     "Je suis un fruit rouge des bois, semblable à une mûre."
+    ],
+    "spiegazioni": [
+     "La framboise pousse sur des arbustes aux tiges épineuses.",
+     "Les framboises se cueillent surtout en été.",
+     "La framboise est formée de nombreuses petites billes réunies.",
+     "En la cueillant, le cœur blanc reste sur la tige et le fruit est creux.",
+     "La framboise est un fruit rouge des bois, cousin de la mûre."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Himbeere",
+     "Himbeeren"
+    ],
+    "indizi": [
+     "Ich wachse an den Zweigen eines Strauchs.",
+     "Man pflückt mich oft im Sommer.",
+     "Mein Körper besteht aus vielen kleinen Steinfrüchtchen.",
+     "Pflückt man mich, bleibt der Zapfen an der Pflanze, und ich bin innen hohl.",
+     "Ich bin eine kleine rote Frucht von einem stacheligen Strauch."
+    ],
+    "spiegazioni": [
+     "Die Himbeere wächst an Sträuchern mit stacheligen Ruten.",
+     "Himbeeren erntet man vor allem im Sommer.",
+     "Die Himbeere besteht aus vielen kleinen Kügelchen.",
+     "Beim Pflücken bleibt der weiße Zapfen am Strauch, die Frucht ist hohl.",
+     "Die Himbeere ist eine rote Waldfrucht, verwandt mit der Brombeere."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Frutto conosciuto in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-5939fc525411f703c051",
+  "parola": "coraggio",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Gli indizi 4 e 5 erano la stessa definizione; «Non implica assenza di timore» al secondo indizio era già quasi la soluzione; «mostrato» al maschile tradiva il genere.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "coraggio",
+     "audacia"
+    ],
+    "indizi": [
+     "Si può dimostrare nei momenti difficili.",
+     "Aiuta ad affrontare i rischi.",
+     "Non significa non avere paura.",
+     "Serve a chi è timido prima di parlare in pubblico.",
+     "Capacità di agire nonostante la paura."
+    ],
+    "spiegazioni": [
+     "Il coraggio si vede soprattutto nei momenti difficili.",
+     "Il coraggio aiuta ad affrontare rischi e pericoli.",
+     "Avere coraggio non vuol dire non avere paura.",
+     "Una persona timida ha bisogno di coraggio per parlare in pubblico.",
+     "Il coraggio è la capacità di agire nonostante la paura."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "courage",
+     "bravery"
+    ],
+    "indizi": [
+     "It can be shown in difficult moments.",
+     "It helps you face risks.",
+     "It does not mean having no fear.",
+     "Shy people need it before speaking in public.",
+     "The ability to act despite fear."
+    ],
+    "spiegazioni": [
+     "Courage shows above all in hard moments.",
+     "Courage helps us face risks and dangers.",
+     "Having courage does not mean having no fear.",
+     "A shy person needs courage to speak in public.",
+     "Courage is the ability to act despite fear."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "valor",
+     "valentía",
+     "coraje"
+    ],
+    "indizi": [
+     "Se puede demostrar en los momentos difíciles.",
+     "Ayuda a afrontar los riesgos.",
+     "No significa no tener miedo.",
+     "A los tímidos les hace falta antes de hablar en público.",
+     "Capacidad de actuar a pesar del miedo."
+    ],
+    "spiegazioni": [
+     "El valor se ve sobre todo en los momentos difíciles.",
+     "El valor ayuda a afrontar riesgos y peligros.",
+     "Tener valor no significa no tener miedo.",
+     "Una persona tímida necesita valor para hablar en público.",
+     "El valor es la capacidad de actuar a pesar del miedo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "coragem",
+     "valentia"
+    ],
+    "indizi": [
+     "Dá para mostrar nos momentos difíceis.",
+     "Ajuda a enfrentar riscos.",
+     "Não significa não ter medo.",
+     "Os tímidos precisam disso antes de falar em público.",
+     "Capacidade de agir apesar do medo."
+    ],
+    "spiegazioni": [
+     "A coragem aparece sobretudo nos momentos difíceis.",
+     "A coragem ajuda a enfrentar riscos e perigos.",
+     "Ter coragem não significa não ter medo.",
+     "Uma pessoa tímida precisa de coragem para falar em público.",
+     "A coragem é a capacidade de agir apesar do medo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "courage",
+     "bravoure"
+    ],
+    "indizi": [
+     "Cela peut se montrer dans les moments difficiles.",
+     "Cela aide à affronter les risques.",
+     "Cela ne veut pas dire ne pas avoir peur.",
+     "Les timides en ont besoin avant de parler en public.",
+     "Capacité d'agir malgré la peur."
+    ],
+    "spiegazioni": [
+     "Le courage se voit surtout dans les moments difficiles.",
+     "Le courage aide à affronter risques et dangers.",
+     "Avoir du courage ne veut pas dire ne pas avoir peur.",
+     "Une personne timide a besoin de courage pour parler en public.",
+     "Le courage est la capacité d'agir malgré la peur."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Mut",
+     "Tapferkeit"
+    ],
+    "indizi": [
+     "Man kann es in schwierigen Momenten zeigen.",
+     "Es hilft, Risiken einzugehen.",
+     "Es bedeutet nicht, keine Angst zu haben.",
+     "Schüchterne brauchen es, bevor sie öffentlich sprechen.",
+     "Die Fähigkeit, trotz Angst zu handeln."
+    ],
+    "spiegazioni": [
+     "Mut zeigt sich vor allem in schweren Momenten.",
+     "Mut hilft, Risiken und Gefahren zu begegnen.",
+     "Mut heißt nicht, keine Angst zu haben.",
+     "Ein schüchterner Mensch braucht Mut, um öffentlich zu sprechen.",
+     "Mut ist die Fähigkeit, trotz Angst zu handeln."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Concetto universale in tutti i paesi delle sei lingue."
+ },
+ {
+  "id": "gen-5b3dacb5c940d33d016a",
+  "parola": "portafoglio",
+  "esito": "approvato",
+  "difficolta": "easy",
+  "motivo": "Rispetta le regole; testo italiano lasciato com'è. Nelle lingue evitate le parole che fanno parte della risposta: «billetes» (billetera), «Geld» e «Tasche» (Geldbörse, Brieftasche), «porter/feuille» (portefeuille).",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "portafoglio",
+     "portafogli",
+     "portamonete"
+    ],
+    "indizi": [
+     "Può essere in pelle.",
+     "Si tiene spesso in tasca.",
+     "Ha scomparti sottili.",
+     "Contiene banconote e carte.",
+     "Piccolo contenitore per denaro, carte e documenti personali."
+    ],
+    "spiegazioni": [
+     "Molti portafogli sono di pelle.",
+     "Il portafoglio si tiene in tasca o in borsa.",
+     "Il portafoglio ha scomparti sottili per le tessere.",
+     "Nel portafoglio si tengono banconote, carte di credito e documenti.",
+     "Il portafoglio è il piccolo contenitore per soldi e carte personali."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "wallet",
+     "wallets",
+     "purse"
+    ],
+    "indizi": [
+     "It can be made of leather.",
+     "It is often kept in a pocket.",
+     "It has thin compartments.",
+     "It holds banknotes and cards.",
+     "A small holder for money, cards and personal documents."
+    ],
+    "spiegazioni": [
+     "Many wallets are made of leather.",
+     "A wallet is kept in a pocket or a bag.",
+     "A wallet has thin slots for cards.",
+     "Banknotes, credit cards and ID are kept in a wallet.",
+     "A wallet is the small holder for money and personal cards."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cartera",
+     "billetera",
+     "monedero"
+    ],
+    "indizi": [
+     "Puede ser de piel.",
+     "Se suele llevar en el bolsillo.",
+     "Tiene compartimentos finos.",
+     "Contiene dinero en papel y tarjetas.",
+     "Pequeño estuche para el dinero, las tarjetas y los documentos personales."
+    ],
+    "spiegazioni": [
+     "Muchas carteras son de piel.",
+     "La cartera se lleva en el bolsillo o en el bolso.",
+     "La cartera tiene compartimentos finos para las tarjetas.",
+     "En la cartera se guardan billetes, tarjetas y documentos.",
+     "La cartera es el pequeño estuche para dinero y tarjetas personales."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "carteira",
+     "carteiras"
+    ],
+    "indizi": [
+     "Pode ser de couro.",
+     "Costuma ficar no bolso.",
+     "Tem compartimentos finos.",
+     "Guarda notas e cartões.",
+     "Pequeno estojo para dinheiro, cartões e documentos pessoais."
+    ],
+    "spiegazioni": [
+     "Muitas carteiras são de couro.",
+     "A carteira fica no bolso ou na bolsa.",
+     "A carteira tem divisórias finas para cartões.",
+     "Na carteira se guardam notas, cartões e documentos.",
+     "A carteira é o pequeno estojo para dinheiro e cartões pessoais."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "portefeuille",
+     "porte-monnaie"
+    ],
+    "indizi": [
+     "Cela peut être en cuir.",
+     "On le garde souvent dans une poche.",
+     "Il y a des compartiments fins.",
+     "Cela contient des billets et des cartes.",
+     "Petit étui pour l'argent, les cartes et les papiers d'identité."
+    ],
+    "spiegazioni": [
+     "Beaucoup de portefeuilles sont en cuir.",
+     "Le portefeuille se garde dans la poche ou le sac.",
+     "Le portefeuille a de fins compartiments pour les cartes.",
+     "Dans le portefeuille on range billets, cartes bancaires et papiers.",
+     "Le portefeuille est le petit étui pour l'argent et les cartes personnelles."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Geldbörse",
+     "Portemonnaie",
+     "Brieftasche",
+     "Geldbeutel"
+    ],
+    "indizi": [
+     "Es kann aus Leder sein.",
+     "Man trägt es oft bei sich.",
+     "Es hat schmale Fächer.",
+     "Es enthält Scheine und Karten.",
+     "Ein kleines Etui für Scheine, Münzen, Karten und Ausweise."
+    ],
+    "spiegazioni": [
+     "Viele Geldbörsen sind aus Leder.",
+     "Die Geldbörse steckt in der Hosentasche oder Handtasche.",
+     "Die Geldbörse hat schmale Fächer für Karten.",
+     "In der Geldbörse stecken Scheine, Bankkarten und Ausweise.",
+     "Die Geldbörse ist das kleine Etui für Geld und persönliche Karten."
+    ]
+   }
+  },
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutti i paesi delle sei lingue."
+ }
 ]
