@@ -100,6 +100,29 @@ def radice(w):
     return w if len(w) <= 5 else w[:max(5, len(w) - 2)]
 
 
+# Formule e simboli chimici (H2O, CO2, Fe in mezzo alla frase), come eco/semaforo.js.
+FORMULA = re.compile(r"(?<![^\W\d_])(?<!\d)(?:[A-Z][a-z]?\d*){1,4}(?![^\W_])")
+
+
+def senza_formule(s):
+    def via(m):
+        g = m.group()
+        if g in ("I", "A", "O", "E", "Y", "U"):
+            return g
+        return "" if re.search(r"\d", g) or (len(g) <= 2 and m.start() > 0) else g
+    return FORMULA.sub(via, s)
+
+
+L_ = r"[^\W\d_]"
+GENERE = {  # controllo approssimativo del semaforo: participio accordato alla soluzione
+    "it": re.compile(rf"(?<!{L_})(è|viene|sono|resta|può essere)\s+({L_}+(at|ut|it)[oa])(?!{L_})", re.I),
+    "es": re.compile(rf"(?<!{L_})(es|está|queda)\s+({L_}+(ad|id)[oa])(?!{L_})", re.I),
+    "pt": re.compile(rf"(?<!{L_})(é|está|fica)\s+({L_}+(ad|id)[oa])(?!{L_})", re.I),
+    "fr": re.compile(r"^(il|elle)\s(?!y(?![^\W\d_])|existe|n'y|en existe|faut)", re.I),
+    "de": re.compile(r"^(er)\s", re.I),
+}
+
+
 # ---------------------------------------------------------------- dati
 class Parola:
     def __init__(self, chiave, rec, cat):
@@ -145,17 +168,20 @@ def controlli_auto(p, l, indizi, tipi=None):
         n = len(s.split())
         if n > MAX_PAROLE:
             prob.append(f"troppo lungo: {n} parole (massimo {MAX_PAROLE})")
-        # Formule e simboli (H2O, CO2) sono ammessi dall'indizio 3: fanno ragionare. I numeri da soli no.
-        testo_num = re.sub(r"\b(?=\w*[A-Za-z])(?=\w*\d)\w+\b", " ", s) if i >= 2 else s
-        if re.search(r"\d", testo_num) or any(t in numeri for t in (x.lower() for x in parole_di(s))):
-            prob.append("contiene un numero" + (" (le formule come H2O sono ammesse solo dall'indizio 3)" if i < 2 else ""))
-        # Nomi di luogo geografici: ammessi, ma non nei primi due indizi (svelano troppo presto).
-        # Nomi di persone e marche li controlla la revisora (qui non si distinguono dai luoghi).
-        if l != "de" and i < 2:  # in tedesco i nomi comuni hanno la maiuscola
-            frasi = re.split(r"(?<=[.!?…])\s+", s.strip())
+        # Stesse regole del semaforo dell'admin (eco/semaforo.js): formule e simboli (H2O) e nomi di luogo
+        # solo negli indizi 4 e 5; i numeri da soli mai.
+        senza = senza_formule(s)
+        if senza != s and i < 3:
+            prob.append("formula o simbolo chimico troppo presto: sono ammessi solo negli indizi 4 e 5")
+        if re.search(r"\d", senza) or any(t in numeri for t in (x.lower() for x in parole_di(senza))):
+            prob.append("contiene un numero")
+        if l != "de" and i < 3:  # in tedesco i nomi comuni hanno la maiuscola
+            frasi = re.split(r"(?<=[.!?…])\s+", senza.strip())
             maiusc = [w for f in frasi for w in parole_di(f)[1:] if w[:1].isupper()]
             if maiusc:
-                prob.append(f"nome proprio troppo presto ({', '.join(maiusc)}): nei primi due indizi niente nomi di luoghi o persone")
+                prob.append(f"nome proprio troppo presto ({', '.join(maiusc)}): luoghi e persone solo negli indizi 4 e 5")
+        if i < 4 and l in GENERE and GENERE[l].search(s):
+            prob.append("il genere grammaticale potrebbe tradire la risposta: usa una frase impersonale")
         if not s.strip().endswith((".", "!", "?", "…")):
             prob.append("non è una frase completa che finisce con il punto")
         if re.match(r"^\s*[^\W\d_]+( [^\W\d_]+)?\s*:", s):
@@ -168,6 +194,12 @@ def controlli_auto(p, l, indizi, tipi=None):
                 per_indizio.setdefault(i, []).append("gioco di parole fuori posto: va solo negli indizi 3 e 4; trasformalo in un fatto o in un'immagine sulla cosa")
         if sum(t == "gioco" for t in tipi) > 1:
             generali.append("più di un gioco di parole")
+    lunghe = [{norm(w) for w in parole_di(x) if len(w) >= 5} for x in indizi]
+    for a in range(5):
+        for b in range(a + 1, 5):
+            comuni = len(lunghe[a] & lunghe[b])
+            if comuni >= 2 and comuni / max(1, len(lunghe[a] | lunghe[b])) >= 0.4:
+                per_indizio.setdefault(b, []).append(f"dice quasi la stessa cosa dell'indizio {a + 1}: cambia fatto")
     iniziali = norm("".join(s.strip()[:1] for s in indizi))
     if len(norm(p.per_lingua[l]["parola"])) >= 3 and norm(p.per_lingua[l]["parola"])[:3] in iniziali:
         generali.append("possibile acrostico con le iniziali degli indizi")
@@ -187,7 +219,7 @@ def indovinata(p, l, tentativi):
     return None
 
 
-def prova_giocatore(p, l, indizi):
+def prova_giocatore(p, l, indizi, solo_inizio=False):
     """Regole: dopo l'1 non tra i primi 3; dopo il 2 non primo; dopo il 4 tra i primi 3; dopo il 5 primo."""
     esito, prob = {}, {}
     regole = [
@@ -196,7 +228,9 @@ def prova_giocatore(p, l, indizi):
         (4, lambda x: x is not None and x < 3, 3, "troppo vago: dopo quattro indizi la soluzione non è ancora tra i primi 3 tentativi; questo indizio deve lasciare al massimo due risposte possibili, rendilo più preciso con un fatto vero e caratteristico"),
         (5, lambda x: x == 0, 4, "non abbastanza chiaro: dopo tutti gli indizi la soluzione non è il primo tentativo; questo indizio deve essere la definizione che porta a una sola risposta"),
     ]
-    for k, regola, idx, problema in regole:
+    for k, regola, idx, problema in (regole[:2] if solo_inizio else regole):
+        if len(indizi) < k:
+            continue
         tent = []
         for prova in range(3):  # a volte la risposta torna vuota o illeggibile: non è un tentativo sbagliato
             try:
@@ -239,7 +273,7 @@ Regole:
 - Frasi complete in italiano corretto, al massimo 18 parole, che finiscono con il punto.
 - Mai la parola nascosta, le sue forme, parole della stessa radice o sue traduzioni in altre lingue.
 - Niente numeri (neanche scritti in lettere), date, nomi di persone, marche o opere.
-- I nomi di luoghi geografici (paesi, continenti, fiumi...) e le formule o i simboli (per esempio H2O) sono ammessi solo dall'indizio 3 in poi.
+- I nomi di luoghi geografici (paesi, continenti, fiumi...) e le formule o i simboli (per esempio H2O) sono ammessi solo negli indizi 4 e 5.
 - Il genere grammaticale non deve tradire la soluzione: in altre lingue la parola può essere maschile, femminile o neutra. Usa frasi impersonali o soggetti generici ("Si usa...", "Serve a...", "Questa cosa..."), senza aggettivi o participi accordati alla parola nascosta.
 - Niente etichette con i due punti, niente "Pensa a", "Completa la frase", niente acrostici.
 - Solo fatti noti e certi.
@@ -256,7 +290,7 @@ La difficoltà e la scala di rivelazione NON sono compito tuo: le misura un gioc
 - è un fatto vero e certo? (niente dati sbagliati, esagerati o dubbi)
 - è universale, cioè vero in ogni paese e traducibile in ogni lingua? Le immagini (metafore sulla cosa) vanno bene. Un gioco di parole o modo di dire italiano è AMMESSO solo negli indizi 3 e 4 (le altre lingue ne scrivono uno loro): lì non segnalarlo; negli indizi 1, 2 e 5 è un errore.
 - l'italiano è corretto e naturale?
-- ci sono numeri, date, nomi di persone o marche? (nomi di luoghi geografici e formule come H2O vanno bene dall'indizio 3 in poi)
+- ci sono numeri, date, nomi di persone o marche? (nomi di luoghi geografici e formule come H2O vanno bene solo negli indizi 4 e 5)
 - un articolo, aggettivo o participio riferito alla soluzione ne rivela il genere grammaticale escludendo molte risposte?
 Segnala solo errori veri, non preferenze di stile. Se un indizio va bene, ok=true.
 Rispondi SOLO con JSON: {"indizi": [{"ok": true, "problema": ""}, ... 5 elementi ...]}. Se un indizio non va, ok=false e in "problema" scrivi in una frase l'errore e la correzione più piccola possibile."""
@@ -283,11 +317,12 @@ RESA = """Sei Mira. Ricevi la scheda madre italiana di un enigma del gioco Allus
 - Solo caratteri e parole della lingua {lingua}: niente parole di altre lingue, niente numeri.
 Rispondi SOLO con JSON: {{"indizi": ["..."x5], "tipi": ["fatto|immagine|gioco" x5], "ritraduzioni": ["" x5]}}"""
 
-EQUIVALENZA = """Ricevi la scheda madre italiana di un enigma e la sua versione in {lingua}.
+EQUIVALENZA = """Sei la revisora madrelingua di {lingua} degli enigmi del gioco Allusive. Ricevi la scheda madre italiana e la versione in {lingua}.
 1. Ritraduci in italiano ogni indizio della versione in {lingua}, fedelmente.
-2. Per ogni indizio di' se dice la stessa cosa della madre (stesso fatto, stesso livello di precisione: né più facile né più difficile). Per gli indizi indicati come "gioco" nella versione in {lingua} le parole possono cambiare: conta che portino alla stessa idea con la stessa difficoltà.
-3. Per ogni indizio di' se in {lingua} il genere grammaticale fa capire la soluzione «{parola}». Rispondi true SOLO se un articolo, aggettivo, pronome o participio si riferisce alla soluzione sottintesa e il suo genere esclude molte risposte che altrimenti andrebbero bene. Se il genere dipende da un nome generico scritto nella frase (per esempio «animale», «strumento», «oggetto»), è false.
-Rispondi SOLO con JSON: {{"ritraduzione": ["..."x5], "equivalente": [true/false x5], "genere_tradisce": [true/false x5], "note": ["breve nota per ogni indizio non equivalente, altrimenti stringa vuota" x5]}}"""
+2. "equivalente": false SOLO se l'indizio rende la soluzione più facile o più difficile da trovare rispetto alla madre (un dettaglio in più che la svela, un fatto diverso, un'informazione tolta che serviva). Piccole differenze di parole o un dettaglio innocuo vanno bene. Per gli indizi di tipo "gioco" le parole possono cambiare del tutto: conta che portino alla stessa idea.
+3. "errori": per ogni indizio, errori VERI di {lingua}: grammatica, accordi sbagliati, parole inesistenti o di altre lingue, frasi innaturali per un madrelingua, ripetizioni goffe. Stringa vuota se è corretto.
+4. "genere_tradisce": true SOLO se un articolo, aggettivo, pronome o participio si riferisce alla soluzione sottintesa e il suo genere esclude molte risposte che altrimenti andrebbero bene. Se il genere dipende da un nome generico scritto nella frase («animale», «strumento», «oggetto»), è false. La soluzione in {lingua} è «{parola}».
+Rispondi SOLO con JSON: {{"ritraduzione": ["..." x5], "equivalente": [true/false x5], "errori": ["" x5], "genere_tradisce": [true/false x5], "note": ["breve nota per ogni indizio non equivalente, altrimenti stringa vuota" x5]}}"""
 
 CORREZIONE = """Correggi SOLO il valore testuale indicato qui sotto, mantenendo intatto il significato e la struttura. Non inserire parole di altre lingue o caratteri estranei. Non aggiungere informazioni nuove e mantieni una lunghezza simile. Restituisci SOLO la stringa corretta.
 Lingua attesa: {lingua}
@@ -297,9 +332,12 @@ Testo da correggere: {testo}"""
 
 def equivalenza(p, l, madre, indizi, tipi):
     utente = json.dumps({"madre": madre, l: indizi, "tipi_" + l: tipi}, ensure_ascii=False)
-    r = chiama(EQUIVALENZA.format(lingua=NOMI[l], parola=p.per_lingua[l]["parola"]), utente, temperatura=0.1)
+    r = chiama(EQUIVALENZA.format(lingua=NOMI[l], parola=p.per_lingua[l]["parola"]), utente, pensa=True, temperatura=0.1)
     prob = {}
-    eq, gen, note = r.get("equivalente") or [], r.get("genere_tradisce") or [], r.get("note") or []
+    eq, gen, note, err = r.get("equivalente") or [], r.get("genere_tradisce") or [], r.get("note") or [], r.get("errori") or []
+    for i in range(5):
+        if i < len(err) and str(err[i] or "").strip():
+            prob.setdefault(i, []).append(f"errore di {NOMI[l]}: {err[i]}")
     for i in range(5):
         if i < len(eq) and eq[i] is False:
             prob.setdefault(i, []).append("non equivale all'indizio della madre: " + (note[i] if i < len(note) else "") +
@@ -361,6 +399,18 @@ def ciclo(p, l, indizi, tipi, madre=None):
             giro_reg["equivalenza"] = {str(k + 1): v for k, v in eqp.items()}
         gioc, gp = prova_giocatore(p, l, indizi)
         giro_reg["giocatore"] = gioc
+        if l == "it" and p.per_lingua["en"]["parola"]:
+            # la scala si decide nella madre: un indizio che regge in italiano ma tradotto si svela
+            # va cambiato qui, non lingua per lingua (prova pilota del 6/12)
+            try:
+                r_en = chiama(RESA.format(lingua=NOMI["en"], parola=p.per_lingua["en"]["parola"], forme=", ".join(p.accettate("en"))),
+                              json.dumps({"madre": indizi, "tipi": tipi}, ensure_ascii=False), temperatura=0.2)
+                g_en, gp_en = prova_giocatore(p, "en", (r_en.get("indizi") or [])[:5], solo_inizio=True)
+                giro_reg["giocatore_en"] = g_en
+                for k, v in gp_en.items():
+                    gp.setdefault(k, []).extend(x + " (succede nella versione inglese: la frase va resa più generale già in italiano)" for x in v)
+            except Exception as ex:
+                log(f"  prova in inglese saltata: {ex}")
         problemi = unisci(auto, rev, eqp, gp)
         if generali and not problemi:
             if "più di un gioco di parole" in generali:
@@ -409,40 +459,83 @@ def spiegazioni(p, l, indizi, tipi):
     return sp if len(sp) == 5 else []
 
 
+def lingue_di(rec):
+    """Internazionale: tutte e 6. Locale (es. «saudade» = pt): madre italiana + la sua lingua."""
+    pa = rec.get("portata_attesa")
+    return LINGUE if pa in (None, "internazionale") else list(dict.fromkeys(["it", pa]))
+
+
 def portata(p, rec):
-    """Internazionale se la parola è comune e l'enigma regge in tutte e 6 le lingue."""
-    ok = [l for l in LINGUE if not rec["versioni"].get(l, {"scartata": True}).get("scartata", True)]
-    ko = [l for l in LINGUE if l not in ok]
-    if not ok:
-        return {"portata": None, "motivoPortata": "nessuna versione ha passato i controlli"}
-    if not ko:
-        return {"portata": "internazionale", "motivoPortata": "parola comune e indizi validi in tutte e 6 le lingue"}
-    if ok == ["it"]:
-        return {"portata": "it", "motivoPortata": "gli indizi reggono solo in italiano: nelle altre lingue non passano i controlli"}
-    return {"portata": "da_rivedere",
-            "motivoPortata": "passa in " + ", ".join(NOMI[l] for l in ok) + "; da rifare in " + ", ".join(NOMI[l] for l in ko)}
+    """Internazionale se la parola è comune e l'enigma regge in tutte e 6 le lingue; locale se vale solo nella sua."""
+    attese = lingue_di(rec)
+    ok = [l for l in attese if not rec["versioni"].get(l, {"scartata": True}).get("scartata", True)]
+    ko = [l for l in attese if l not in ok]
+    if ko:
+        return {"completo": False, "portata": None,
+                "motivoPortata": "da rifare in " + ", ".join(NOMI[l] for l in ko) + (("; passa in " + ", ".join(NOMI[l] for l in ok)) if ok else "")}
+    pa = rec.get("portata_attesa") or "internazionale"
+    if pa == "internazionale":
+        return {"completo": True, "portata": "internazionale", "motivoPortata": "parola comune e indizi validi in tutte e 6 le lingue"}
+    return {"completo": True, "portata": pa,
+            "motivoPortata": rec.get("motivo_locale") or f"parola tipica della lingua {NOMI[pa]}: nelle altre lingue non ha una parola comune"}
 
 
 def lotto(parole, cats):
-    """Stesso formato dei lotti di strumenti/enigmi_nuovi (controlla_extra.py)."""
+    """Stesso formato dei lotti di strumenti/enigmi_nuovi (controlla_extra.py): solo gli enigmi completi."""
     out = []
     for k, v in parole.items():
-        if v.get("scartata") is not False:
+        if not v.get("completo"):
             continue
         it = v["versioni"]["it"]
-        e = {"id": "mira-v2-" + k.replace(" ", "-"), "parola": k, "difficolta": it.get("difficolta"),
-             "categoria": (cats.get(k) or ["?"])[0], "portata": v.get("portata"), "motivoPortata": v.get("motivoPortata"),
-             "lingue": {}}
-        for l in LINGUE:
-            x = v["versioni"].get(l)
-            if not x or x.get("scartata"):
-                continue
+        c = cats.get(k) or [v.get("categoria") or "?"]
+        e = {"id": "mira-v2-" + k.replace(" ", "-"), "parola": k, "difficolta": v.get("difficolta_attesa") or it.get("difficolta"),
+             "difficolta_mira": it.get("difficolta"), "categoria": c[0], "temi": v.get("temi") or [],
+             "portata": v.get("portata"), "motivoPortata": v.get("motivoPortata"), "origine": "mira-v2", "lingue": {}}
+        for l in lingue_di(v):
+            x = v["versioni"][l]
             rit = x.get("ritraduzioni_giochi") or []
             e["lingue"][l] = {"accettate": v["parole_per_lingua"][l]["accettate"], "indizi": x["indizi"], "tipi": x.get("tipi"),
                               "ritraduzioni": [(rit[i] if i < len(rit) and x["tipi"][i] == "gioco" else "") for i in range(5)],
                               "spiegazioni": x.get("spiegazioni") or []}
         out.append(e)
     return out
+
+
+def per_la_coda(e):
+    """Un enigma del lotto nel formato della coda «da approvare» del gioco (POST /api/enigmi, semaforo dell'admin)."""
+    it = e["lingue"]["it"]
+    return {"parola": e["parola"], "indizi": it["indizi"], "forme": it["accettate"], "difficolta": e.get("difficolta") or "normal",
+            "categoria": e.get("categoria"), "temi": e.get("temi") or [], "spiegazioni": it.get("spiegazioni") or [],
+            "portata": e.get("portata"), "motivoPortata": e.get("motivoPortata"), "lingue": e["lingue"],
+            "origine": e.get("origine") or "mira-v2", "creato": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+
+
+def invia(enigmi):
+    """Manda gli enigmi nella coda «da approvare» del gioco (serve AFFINITY_TOKEN). Il server salta le parole già in coda."""
+    import urllib.parse
+    url = "https://affinity.sascau1607.workers.dev/api/enigmi?k=" + urllib.parse.quote(os.environ["AFFINITY_TOKEN"])
+    req = urllib.request.Request(url, data=json.dumps([per_la_coda(e) for e in enigmi], ensure_ascii=False).encode(), method="POST",
+                                 headers={"content-type": "application/json", "User-Agent": "AllusiveMira/1.0"})
+    return json.load(urllib.request.urlopen(req, timeout=60))
+
+
+FORME = """Gioco di parole Allusive. Per la parola nascosta indicata in ogni lingua scrivi le forme che un giocatore può scrivere come risposta giusta: singolare, plurale (e per il tedesco le forme dei casi), più al massimo 2 sinonimi stretti di uso comune. Niente parole diverse o più generiche.
+Rispondi SOLO con JSON: {"it": ["..."], "en": ["..."], "es": ["..."], "pt": ["..."], "fr": ["..."], "de": ["..."]}"""
+
+
+def da_elenco_nuovo(voce):
+    """Una voce di strumenti/enigmi_nuovi/parole_nuove.json → (chiave, rec per Parola, dati in più)."""
+    parole = voce["parole"]
+    rec = {l: {"parola": parole.get(l) or ""} for l in LINGUE}
+    try:
+        f = chiama(FORME, json.dumps({l: w for l, w in parole.items() if w}, ensure_ascii=False), temperatura=0.1)
+        for l in LINGUE:
+            rec[l]["forme"] = [str(x) for x in (f.get(l) or []) if str(x).strip()][:8]
+    except Exception as ex:
+        log(f"  forme non trovate ({ex}): solo la parola base")
+    extra = {"portata_attesa": voce.get("portata") or "internazionale", "motivo_locale": voce.get("motivoPortata"),
+             "difficolta_attesa": voce.get("difficolta"), "temi": voce.get("temi") or [], "categoria": voce.get("categoria")}
+    return parole["it"], rec, extra
 
 
 # ---------------------------------------------------------------- registro
@@ -458,39 +551,60 @@ def log(msg):
 
 
 def main():
-    comuni, cat_file, uscita, parole = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
-    dati = json.load(open(comuni))
-    cats = json.load(open(cat_file)).get("parole", {})
-    for chiave in parole:
+    if sys.argv[1] == "--invia-lotto":  # manda nella coda dell'admin un lotto già controllato
+        enigmi = [e for f in sys.argv[2:] for e in json.load(open(f))]
+        print(json.dumps(invia(enigmi)))
+        return
+    sorgente, cat_file, uscita, scelta = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
+    dati = json.load(open(sorgente))
+    cats = json.load(open(cat_file)).get("parole", {}) if cat_file != "-" else {}
+    if isinstance(dati.get("parole"), list):  # elenco nuovo: si scelgono le voci da DA ad A (escluso)
+        da, a = (int(scelta[0]), int(scelta[1])) if len(scelta) >= 2 else (0, len(dati["parole"]))
+        voci = dati["parole"][da:a]
+    else:
+        voci = scelta
+    gia_inviati = set()
+    for voce in voci:
         t0 = time.time()
-        c = cats.get(chiave, ["?", "?"])
-        p = Parola(chiave, dati[chiave], f"{c[0]} / {c[1]}")
+        extra = {}
+        if isinstance(voce, dict):
+            chiave, rec_dati, extra = da_elenco_nuovo(voce)
+        else:
+            chiave, rec_dati = voce, dati[voce]
+        c = cats.get(chiave) or [extra.get("categoria") or "?", "?"]
+        p = Parola(chiave, rec_dati, f"{c[0]} / {c[1]}")
         STATO["in_corso"] = chiave
-        rec = STATO["parole"][chiave] = {"parole_per_lingua": {l: p.per_lingua[l] for l in LINGUE}, "versioni": {}}
+        rec = STATO["parole"][chiave] = {"parole_per_lingua": {l: p.per_lingua[l] for l in LINGUE}, "versioni": {}, **extra}
         log(f"{chiave}: scrivo la scheda madre")
         try:
-            for _ in range(3):  # a volte Mira scrive 4 indizi: si riscrive invece di scartare
-                r = chiama(MADRE, json.dumps({"parola_nascosta": chiave, "categoria": p.cat,
-                                              "da_non_usare_mai": sorted({w for l in LINGUE for w in p.accettate(l)})},
-                                             ensure_ascii=False), temperatura=0.5)
-                madre, tipi_m = r.get("indizi") or [], pulisci_tipi(r.get("tipi"))
-                if len(madre) == 5:
+            lingue = lingue_di(rec)
+            for tentativo_madre in range(2):  # una madre che non regge si riscrive da capo una volta, poi la parola si scarta
+                for _ in range(3):  # a volte Mira scrive 4 indizi: si riscrive invece di scartare
+                    r = chiama(MADRE, json.dumps({"parola_nascosta": chiave, "categoria": p.cat,
+                                                  "da_non_usare_mai": sorted({w for l in LINGUE for w in p.accettate(l)})},
+                                                 ensure_ascii=False), temperatura=0.5 + 0.2 * tentativo_madre)
+                    madre, tipi_m = r.get("indizi") or [], pulisci_tipi(r.get("tipi"))
+                    if len(madre) == 5:
+                        break
+                rec.setdefault("madri_provate", []).append(list(madre))
+                rec["madre_prima_bozza"] = list(madre)
+                it = ciclo(p, "it", list(madre), tipi_m)
+                if not it["scartata"]:
                     break
-            rec["madre_prima_bozza"] = list(madre)
-            it = ciclo(p, "it", list(madre), tipi_m)
             rec["versioni"]["it"] = it
             if it["scartata"]:
                 rec.update(scartata=True, motivo="scheda madre: " + it["motivo"])
             else:
                 madre, tipi_m = it["indizi"], it["tipi"]
                 rec["madre"] = madre
-                for l in LINGUE[1:]:
-                  try:
-                    log(f"{chiave}: resa in {NOMI[l]}")
+                for l in [x for x in lingue if x != "it"]:
+                  for tentativo in range(2):
+                   try:
+                    log(f"{chiave}: resa in {NOMI[l]}" + (" (seconda resa)" if tentativo else ""))
                     forme = ", ".join(p.accettate(l)) or p.per_lingua[l]["parola"]
                     for _ in range(3):
                         r = chiama(RESA.format(lingua=NOMI[l], parola=p.per_lingua[l]["parola"], forme=forme),
-                                   json.dumps({"madre": madre, "tipi": tipi_m}, ensure_ascii=False), temperatura=0.3)
+                                   json.dumps({"madre": madre, "tipi": tipi_m}, ensure_ascii=False), temperatura=0.3 + 0.2 * tentativo)
                         resa = r.get("indizi") or []
                         if len(resa) == 5:
                             break
@@ -498,9 +612,11 @@ def main():
                     v["prima_resa"] = resa
                     v["ritraduzioni_giochi"] = r.get("ritraduzioni") or []
                     rec["versioni"][l] = v
-                  except Exception as ex:
+                   except Exception as ex:
                     rec["versioni"][l] = {"lingua": l, "giri": [], "scartata": True, "motivo": f"errore: {ex}"}
                     log(f"  errore in {l}: {ex}")
+                   if not rec["versioni"][l].get("scartata"):
+                       break
                 for l, v in rec["versioni"].items():
                     if not v.get("scartata"):
                         try:
@@ -515,7 +631,19 @@ def main():
         rec["minuti"] = round((time.time() - t0) / 60, 1)
         salva_avanzamento()
         json.dump(STATO["parole"], open(uscita, "w"), ensure_ascii=False, indent=1)
-        json.dump(lotto(STATO["parole"], cats), open(uscita.replace(".json", "") + "_lotto.json", "w"), ensure_ascii=False, indent=1)
+        nuovi = lotto(STATO["parole"], cats)
+        json.dump(nuovi, open(uscita.replace(".json", "") + "_lotto.json", "w"), ensure_ascii=False, indent=1)
+        # i locali restano nel lotto: il semaforo dell'admin oggi vuole tutte e 6 le lingue e li segnerebbe rossi
+        da_inviare = [e for e in nuovi if e["parola"] not in gia_inviati and e.get("portata") == "internazionale"]
+        if os.environ.get("INVIA") == "1" and da_inviare:
+            try:
+                rec["invio"] = invia(da_inviare)
+                gia_inviati.update(e["parola"] for e in da_inviare)
+                log(f"  inviato nella coda dell'admin: {rec['invio']}")
+            except Exception as ex:
+                rec["invio"] = {"errore": str(ex)}
+                log(f"  invio fallito: {ex}")
+            salva_avanzamento()
     STATO["in_corso"] = None
     STATO["fine"] = time.strftime("%Y-%m-%d %H:%M:%S")
     salva_avanzamento()
