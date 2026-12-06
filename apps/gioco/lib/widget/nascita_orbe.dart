@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../servizi/qualita_vfx.dart';
 import '../tema.dart';
+import '../servizi/lingua.dart';
 
 const _giro = math.pi * 2;
 const _palette = [
@@ -414,7 +415,7 @@ class MappaSolo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final titolo = 'Costellazioni Solo · $completate/${semi.length}';
+    final titolo = tr('Costellazioni Solo · {completate}/{semi}', {'completate': completate, 'semi': semi.length});
     return Column(children: [
       Text(titolo,
           textAlign: TextAlign.center, style: serif(17, color: kOroChiaro)),

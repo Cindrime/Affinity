@@ -22,6 +22,7 @@ import 'negozio.dart';
 import 'prova.dart';
 import 'impostazioni.dart';
 import 'modalita.dart';
+import '../servizi/lingua.dart';
 
 /// Il profilo: avatar con cornice, nome e titolo, livello con barra, statistiche,
 /// medaglie, personaggi sbloccati e ultime parole trovate.
@@ -46,13 +47,13 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
     });
   }
 
-  static const _medaglie = [
-    [1, 'Prima parola'],
-    [10, 'Dieci connessioni'],
-    [25, 'Cercatore'],
-    [50, 'Cinquanta parole'],
-    [100, 'Cento parole'],
-    [250, 'Mente cosmica'],
+  static List<List<Object>> get _medaglie => [
+    [1, tr('Prima parola')],
+    [10, tr('Dieci connessioni')],
+    [25, tr('Cercatore')],
+    [50, tr('Cinquanta parole')],
+    [100, tr('Cento parole')],
+    [250, tr('Mente cosmica')],
   ];
 
   void _alBenvenuto() => Navigator.of(context).pushAndRemoveUntil(rottaBenvenuto(g), (_) => false);
@@ -72,7 +73,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
         builder: (c, aggiorna) => AlertDialog(
           backgroundColor: const Color(0xFF1C1838),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: kBordoOro)),
-          title: Text('Il tuo nickname', style: serif(20)),
+          title: Text(tr('Il tuo nickname'), style: serif(20)),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             TextField(
               controller: ctl,
@@ -81,7 +82,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
               autocorrect: false,
               decoration: InputDecoration(
                 prefixText: '@',
-                helperText: 'Lettere minuscole, numeri, _ e .',
+                helperText: tr('Lettere minuscole, numeri, _ e .'),
                 filled: true,
                 fillColor: const Color(0xFF110E26),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -90,10 +91,10 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
             if (errore != null) Text(errore!, style: const TextStyle(color: Color(0xFFFF9B9B), fontSize: 13)),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Annulla', style: TextStyle(color: kSmorto))),
+            TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
             SizedBox(
               width: 110,
-              child: PulsanteOro(occupato ? '…' : 'Salva', altezza: 42, dimensione: 15, onTap: occupato
+              child: PulsanteOro(occupato ? '…' : tr('Salva'), altezza: 42, dimensione: 15, onTap: occupato
                   ? null
                   : () async {
                       aggiorna(() => occupato = true);
@@ -122,12 +123,12 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF1C1838),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: kBordoOro)),
-        title: Text('Esci dall\'account?', style: serif(20)),
-        content: const Text('I tuoi progressi restano salvati sull\'account: li ritrovi quando rientri.',
+        title: Text(tr('Esci dall\'account?'), style: serif(20)),
+        content: Text(tr('I tuoi progressi restano salvati sull\'account: li ritrovi quando rientri.'),
             style: TextStyle(color: kSmorto)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Annulla', style: TextStyle(color: kSmorto))),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Esci', style: TextStyle(color: kOro))),
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Esci'), style: TextStyle(color: kOro))),
         ],
       ),
     );
@@ -145,14 +146,14 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
         builder: (c, aggiorna) => AlertDialog(
           backgroundColor: const Color(0xFF1C1838),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Color(0xFFFF8A8A))),
-          title: Text('Eliminare l\'account?', style: serif(20)),
+          title: Text(tr('Eliminare l\'account?'), style: serif(20)),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text(
                 'Account, progressi, monete, amici, club e classifiche vengono cancellati dal server per sempre. Non si può annullare. '
                 'I backup notturni si cancellano da soli entro 7 giorni.',
                 style: TextStyle(color: kSmorto, height: 1.35)),
             const SizedBox(height: 10),
-            const Text('Per confermare scrivi ELIMINA:', style: TextStyle(color: kTesto)),
+            Text(tr('Per confermare scrivi ELIMINA:'), style: TextStyle(color: kTesto)),
             TextField(
               controller: scritto,
               autocorrect: false,
@@ -162,10 +163,10 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
             ),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Annulla', style: TextStyle(color: kSmorto))),
+            TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
             TextButton(
               onPressed: scritto.text.trim().toUpperCase() == 'ELIMINA' ? () => Navigator.pop(c, true) : null,
-              child: const Text('Elimina per sempre', style: TextStyle(color: Color(0xFFFF8A8A))),
+              child: Text(tr('Elimina per sempre'), style: TextStyle(color: Color(0xFFFF8A8A))),
             ),
           ],
         ),
@@ -179,7 +180,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e)));
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Account eliminato.')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Account eliminato.'))));
     _alBenvenuto();
   }
 
@@ -188,16 +189,16 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
     if (!mounted) return;
     setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(ok ? 'Progressi salvati sull\'account.' : 'Nessuna connessione: riprovo più tardi.'),
+      content: Text(ok ? tr('Progressi salvati sull\'account.') : tr('Nessuna connessione: riprovo più tardi.')),
     ));
   }
 
   static String _quando(String? iso) {
-    if (iso == null) return 'non ancora';
+    if (iso == null) return tr('non ancora');
     final d = DateTime.tryParse(iso)?.toLocal();
     if (d == null) return iso;
     String due(int n) => n.toString().padLeft(2, '0');
-    return '${due(d.day)}/${due(d.month)}/${d.year} alle ${due(d.hour)}:${due(d.minute)}';
+    return tr('{day}/{month}/{year} alle {hour}:{minute}', {'day': due(d.day), 'month': due(d.month), 'year': d.year, 'hour': due(d.hour), 'minute': due(d.minute)});
   }
 
   Widget _rigaAccount(IconData icona, String etichetta, String valore) => Padding(
@@ -220,32 +221,32 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
       return Pannello(
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Row(children: [
+          Row(children: [
             Icon(Icons.person_outline, color: kOro),
             SizedBox(width: 8),
-            Expanded(child: Text('Stai giocando come ospite', style: TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w600))),
+            Expanded(child: Text(tr('Stai giocando come ospite'), style: TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w600))),
           ]),
           const SizedBox(height: 6),
-          const Text('Crea un account per scegliere il tuo nickname e non perdere i progressi. Quelli fatti finora passano all\'account.',
+          Text(tr('Crea un account per scegliere il tuo nickname e non perdere i progressi. Quelli fatti finora passano all\'account.'),
               style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
           const SizedBox(height: 12),
-          PulsanteOro('Crea account o entra', altezza: 46, dimensione: 16, onTap: _alBenvenuto),
+          PulsanteOro(tr('Crea account o entra'), altezza: 46, dimensione: 16, onTap: _alBenvenuto),
         ]),
       );
     }
     return Pannello(
       padding: const EdgeInsets.all(16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _rigaAccount(Icons.alternate_email, 'Nickname', '@${a.nick}'),
-        _rigaAccount(Icons.mail_outline, 'Email', a.email),
-        _rigaAccount(Icons.qr_code_2, 'Codice giocatore', a.codice),
+        _rigaAccount(Icons.alternate_email, tr('Nickname'), '@${a.nick}'),
+        _rigaAccount(Icons.mail_outline, tr('Email'), a.email),
+        _rigaAccount(Icons.qr_code_2, tr('Codice giocatore'), a.codice),
         if (a.codice.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: OutlinedButton.icon(
               onPressed: () => mostraQrAmico(context, codice: a.codice, nick: a.nick),
               icon: const Icon(Icons.qr_code_2, color: kOroChiaro),
-              label: const Text('Il mio QR per gli amici', style: TextStyle(color: kOroChiaro, fontSize: 15)),
+              label: Text(tr('Il mio QR per gli amici'), style: TextStyle(color: kOroChiaro, fontSize: 15)),
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: Color(0xFF8A7049)),
                 padding: const EdgeInsets.symmetric(vertical: 12),
@@ -253,7 +254,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
               ),
             ),
           ),
-        _rigaAccount(Icons.cloud_done_outlined, 'Ultimo salvataggio', _quando(a.ultimoSalvataggio)),
+        _rigaAccount(Icons.cloud_done_outlined, tr('Ultimo salvataggio'), _quando(a.ultimoSalvataggio)),
         if (a.admin) ...[
           const SizedBox(height: 12),
           Material(
@@ -271,10 +272,10 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                   gradient: const LinearGradient(colors: [Color(0xFF3B2A78), Color(0xFF6A3FB0)]),
                   border: Border.all(color: kViola),
                 ),
-                child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Icon(Icons.admin_panel_settings_outlined, color: Colors.white),
                   SizedBox(width: 8),
-                  Text('Pannello admin', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
+                  Text(tr('Pannello admin'), style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
                 ]),
               ),
             ),
@@ -282,7 +283,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
         ],
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: PulsanteOro('Salva ora', altezza: 44, dimensione: 15, onTap: _salvaOra)),
+          Expanded(child: PulsanteOro(tr('Salva ora'), altezza: 44, dimensione: 15, onTap: _salvaOra)),
           const SizedBox(width: 10),
           Expanded(
             child: OutlinedButton(
@@ -292,7 +293,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
               onPressed: _esci,
-              child: const Text('Esci', style: TextStyle(color: kOroChiaro, fontSize: 15, fontWeight: FontWeight.w600)),
+              child: Text(tr('Esci'), style: TextStyle(color: kOroChiaro, fontSize: 15, fontWeight: FontWeight.w600)),
             ),
           ),
         ]),
@@ -300,7 +301,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
         Center(
           child: TextButton(
             onPressed: _elimina,
-            child: const Text('Elimina account', style: TextStyle(color: Color(0xFFFF8A8A), fontSize: 13.5)),
+            child: Text(tr('Elimina account'), style: TextStyle(color: Color(0xFFFF8A8A), fontSize: 13.5)),
           ),
         ),
       ]),
@@ -309,23 +310,22 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
 
   SfondoProfilo get _sfondoProfilo => sfondiProfilo.firstWhere((x) => x.id == pr.sfondoProfilo, orElse: () => sfondiProfilo.first);
 
-  Widget _sezione(String t) => TitoloIllustrato(t, arte: switch (t) {
-    'Statistiche' => 'passaporto', 'Medaglie' => 'trofei',
-    'Personalizza profilo' => 'avatar', 'Account' => 'osservatorio',
-    _ => 'atlante',
-  });
+  Widget _sezione(String t) => TitoloIllustrato(t, arte: {
+    tr('Statistiche'): 'passaporto', tr('Medaglie'): 'trofei',
+    tr('Personalizza profilo'): 'avatar', tr('Account'): 'osservatorio',
+  }[t] ?? 'atlante');
 
 
   @override
   Widget build(BuildContext context) {
     final trovate = pr.risolti.length;
     final statistiche = [
-      ['Parole trovate', '$trovate', Icons.auto_awesome],
-      ['Partite giocate', '${pr.partite}', Icons.sports_esports_outlined],
-      ['Vittorie', '${pr.percentualeVittorie}%', Icons.emoji_events_outlined],
-      ['Media tentativi', pr.mediaTentativi == 0 ? '—' : pr.mediaTentativi.toStringAsFixed(1).replaceAll('.', ','), Icons.ads_click],
-      ['Al primo colpo', '${pr.perfetti}', Icons.bolt],
-      ['Serie Daily', '${pr.serieDaily} · rec. ${pr.recordSerie}', Icons.local_fire_department_outlined],
+      [tr('Parole trovate'), '$trovate', Icons.auto_awesome],
+      [tr('Partite giocate'), '${pr.partite}', Icons.sports_esports_outlined],
+      [tr('Vittorie'), '${pr.percentualeVittorie}%', Icons.emoji_events_outlined],
+      [tr('Media tentativi'), pr.mediaTentativi == 0 ? '—' : pr.mediaTentativi.toStringAsFixed(1).replaceAll('.', ','), Icons.ads_click],
+      [tr('Al primo colpo'), '${pr.perfetti}', Icons.bolt],
+      [tr('Serie Daily'), tr('{serieDaily} · rec. {recordSerie}', {'serieDaily': pr.serieDaily, 'recordSerie': pr.recordSerie}), Icons.local_fire_department_outlined],
     ];
     return Scaffold(
       backgroundColor: kInchiostro,
@@ -334,7 +334,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
         accento: kViola,
         child: SafeArea(
           child: Column(children: [
-            Intestazione(gioco: g, titolo: 'Profilo'),
+            Intestazione(gioco: g, titolo: tr('Profilo')),
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
                 ScenaDestinazione(
@@ -360,7 +360,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                             onTap: _rinomina,
                             child: Row(children: [
                               Flexible(
-                                  child: Text(g.account.registrato ? '@${g.account.nick}' : 'Ospite',
+                                  child: Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'),
                                       overflow: TextOverflow.ellipsis, style: serif(24, spacing: .02))),
                               const SizedBox(width: 6),
                               Icon(g.account.registrato ? Icons.edit_outlined : Icons.person_add_alt, size: 16, color: kSmorto),
@@ -371,7 +371,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                           Row(children: [
                             Image.asset(kImgEmblema(pr.gradoIndice), width: 26, height: 26),
                             const SizedBox(width: 6),
-                            Flexible(child: Text('${pr.grado} · Livello ${pr.livello}', style: const TextStyle(color: kOro, fontWeight: FontWeight.w600))),
+                            Flexible(child: Text(tr('{grado} · Livello {livello}', {'grado': pr.grado, 'livello': pr.livello}), style: const TextStyle(color: kOro, fontWeight: FontWeight.w600))),
                           ]),
                           if (pr.provaDisponibile)
                             GestureDetector(
@@ -379,14 +379,14 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                                 await Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataProva(gioco: g)));
                                 if (mounted) setState(() {});
                               },
-                              child: Text('Prova per ${pr.prossimoGrado} disponibile ›',
+                              child: Text(tr('Prova per {prossimoGrado} disponibile ›', {'prossimoGrado': pr.prossimoGrado}),
                                   style: const TextStyle(color: kCiano, fontSize: 12.5, fontWeight: FontWeight.w700)),
                             )
                           else if (pr.prossimoGrado != null)
                             Text(
                                 pr.livello >= pr.livelloProssimoGrado!
-                                    ? 'Prova per ${pr.prossimoGrado}: riprovi domani'
-                                    : 'Prova per ${pr.prossimoGrado} al livello ${pr.livelloProssimoGrado}',
+                                    ? tr('Prova per {prossimoGrado}: riprovi domani', {'prossimoGrado': pr.prossimoGrado})
+                                    : tr('Prova per {prossimoGrado} al livello {livelloProssimoGrado}', {'prossimoGrado': pr.prossimoGrado, 'livelloProssimoGrado': pr.livelloProssimoGrado}),
                                 style: const TextStyle(color: kSmorto, fontSize: 12)),
                         ]),
                       ),
@@ -404,7 +404,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                     const SizedBox(height: 6),
                     Wrap(alignment: WrapAlignment.spaceBetween, spacing: 16, runSpacing: 4, children: [
                       Text('${pr.punti} XP', style: const TextStyle(color: kSmorto, fontSize: 12.5)),
-                      Text('${pr.puntiAlProssimo} XP al livello ${pr.livello + 1}', style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+                      Text(tr('{puntiAlProssimo} XP al livello {livello}', {'puntiAlProssimo': pr.puntiAlProssimo, 'livello': pr.livello + 1}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                     ]),
                     if (_scheda == 1) ...[
                     const SizedBox(height: 12),
@@ -413,7 +413,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                       const SizedBox(width: 8),
                       Expanded(child: _Capsula(figlio: Text('${pr.perfetti}', style: serif(18, spacing: 0)), etichetta: 'perfetti')),
                       const SizedBox(width: 8),
-                      Expanded(child: _Capsula(figlio: Text('${pr.recordSerie}', style: serif(18, spacing: 0)), etichetta: 'record serie')),
+                      Expanded(child: _Capsula(figlio: Text('${pr.recordSerie}', style: serif(18, spacing: 0)), etichetta: tr('record serie'))),
                     ]),
                     const SizedBox(height: 8),
                     Row(children: [
@@ -423,7 +423,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                             const SizedBox(width: 6),
                             Text('${pr.gettoni}', style: serif(18, spacing: 0)),
                           ]),
-                          etichetta: 'gettoni indizio')),
+                          etichetta: tr('gettoni indizio'))),
                       const SizedBox(width: 8),
                       Expanded(child: _Capsula(
                           figlio: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -431,7 +431,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                             const SizedBox(width: 6),
                             Text('${pr.scudi}', style: serif(18, spacing: 0)),
                           ]),
-                          etichetta: 'scudi serie')),
+                          etichetta: tr('scudi serie'))),
                       const SizedBox(width: 8),
                       Expanded(child: _Capsula(
                           figlio: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -439,7 +439,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                             const SizedBox(width: 6),
                             Text('${pr.livelloOnesto}', style: serif(18, spacing: 0)),
                           ]),
-                          etichetta: 'abilità enigmi')),
+                          etichetta: tr('abilità enigmi'))),
                     ]),
                     ],
                   ]),
@@ -448,11 +448,11 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(children: [
-                    for (final (i, titolo, icona) in const [
-                      (0, 'Panoramica', Icons.person_outline),
-                      (1, 'Statistiche', Icons.insights_outlined),
-                      (2, 'Collezione', Icons.auto_awesome_outlined),
-                      (3, 'Account', Icons.manage_accounts_outlined),
+                    for (final (i, titolo, icona) in [
+                      (0, tr('Panoramica'), Icons.person_outline),
+                      (1, tr('Statistiche'), Icons.insights_outlined),
+                      (2, tr('Collezione'), Icons.auto_awesome_outlined),
+                      (3, tr('Account'), Icons.manage_accounts_outlined),
                     ])
                       Padding(
                         padding: const EdgeInsets.only(right: 6),
@@ -472,9 +472,9 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                 if (_scheda == 0) ...[
                 const SizedBox(height: 10),
                 CartaDestinazione(
-                  titolo: 'La tua costellazione', descrizione: '${pr.risolti.length} parole trovate, una stella per ciascuna.',
+                  titolo: tr('La tua costellazione'), descrizione: tr('{risolti} parole trovate, una stella per ciascuna.', {'risolti': pr.risolti.length}),
                   arte: kImgArte('atlante'), icona: Icons.auto_awesome_rounded,
-                  accento: kCiano, azione: 'Esplora le tue stelle',
+                  accento: kCiano, azione: tr('Esplora le tue stelle'),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(
                     builder: (_) => SchermataRaccolta(gioco: g))),
                 ),
@@ -483,7 +483,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                   tileColor: const Color(0xFF1B1738),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Color(0xFF3F3578))),
                   leading: const Icon(Icons.tune, color: kOro),
-                  title: const Text('Suoni, musica, notte e notifiche', style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+                  title: Text(tr('Suoni, musica, notte e notifiche'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                   trailing: const Icon(Icons.chevron_right, color: kOroChiaro),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataImpostazioni(gioco: g))),
                 ),
@@ -492,18 +492,18 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                   tileColor: const Color(0xFF1B1738),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Color(0xFF3F3578))),
                   leading: const Icon(Icons.history, color: kOro),
-                  title: const Text('Storico partite', style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                  subtitle: Text('${pr.storico.length} partite registrate', style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+                  title: Text(tr('Storico partite'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+                  subtitle: Text(tr('{storico} partite registrate', {'storico': pr.storico.length}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                   trailing: const Icon(Icons.chevron_right, color: kOroChiaro),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataStorico(gioco: g))),
                 ),
                 ],
                 if (_scheda == 3) ...[
-                _sezione('Account'),
+                _sezione(tr('Account')),
                 _account(),
                 ],
                 if (_scheda == 1) ...[
-                _sezione('Statistiche'),
+                _sezione(tr('Statistiche')),
                 GridView.count(
                   crossAxisCount: 2,
                   shrinkWrap: true,
@@ -535,11 +535,11 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                       ),
                   ],
                 ),
-                _sezione('I tuoi allenamenti'),
+                _sezione(tr('I tuoi allenamenti')),
                 ProgressiAllenamento(gioco: g),
                 ],
                 if (_scheda == 2) ...[
-                _sezione('Medaglie'),
+                _sezione(tr('Medaglie')),
                 GridView.count(
                   crossAxisCount: 3,
                   shrinkWrap: true,
@@ -557,7 +557,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                       ),
                   ],
                 ),
-                _sezione('Collezione Allusive'),
+                _sezione(tr('Collezione Allusive')),
                 _CartaCollezione(
                   p: pr,
                   onTap: () async {
@@ -566,13 +566,13 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                   },
                 ),
                 MemorieEspansioni(gioco: g),
-                _sezione('Personalizza profilo'),
+                _sezione(tr('Personalizza profilo')),
                 _Personalizza(p: pr, onCambia: () async {
                   applicaAspetto(pr);
                   await pr.salva();
                   if (mounted) setState(() {});
                 }),
-                _sezione('Bacheca · coppe e traguardi'),
+                _sezione(tr('Bacheca · coppe e traguardi')),
                 GridView.count(
                   crossAxisCount: 3,
                   shrinkWrap: true,
@@ -582,7 +582,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                   childAspectRatio: .72,
                   children: [for (final t in Trofeo.tutti) _CartaTrofeo(t: t, vinto: t.vinto(pr))],
                 ),
-                _sezione('Personaggi'),
+                _sezione(tr('Personaggi')),
                 SizedBox(
                   height: 132,
                   child: ListView(scrollDirection: Axis.horizontal, children: [
@@ -594,7 +594,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                   ]),
                 ),
                 if (pr.ultime.isNotEmpty) ...[
-                  _sezione('Ultime parole trovate'),
+                  _sezione(tr('Ultime parole trovate')),
                   Wrap(spacing: 8, runSpacing: 8, children: [
                     for (final w in pr.ultime)
                       Container(
@@ -609,7 +609,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                   ]),
                 ],
                 const SizedBox(height: 18),
-                PulsanteOro('Vai al negozio', onTap: () async {
+                PulsanteOro(tr('Vai al negozio'), onTap: () async {
                   await Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataNegozio(gioco: g)));
                   if (mounted) setState(() {});
                 }),
@@ -728,7 +728,7 @@ class _CartaPersonaggio extends StatelessWidget {
             ]),
           ),
           Text(p.nome, style: serif(13, color: sbloccato ? kOro : kSmorto, spacing: .1)),
-          Text(sbloccato ? (p.campo.isEmpty ? p.carattere.split(',').first : p.campo) : 'a ${p.sblocco} parole',
+          Text(sbloccato ? (p.campo.isEmpty ? p.carattere.split(',').first : p.campo) : tr('a {sblocco} parole', {'sblocco': p.sblocco}),
               maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kSmorto, fontSize: 10.5)),
         ]),
       );
@@ -755,7 +755,7 @@ class _CartaCollezione extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Text('${vinti.length}/${premiBacheca.length}', style: serif(22)),
-              const Text('badge, medaglie e trofei', style: TextStyle(color: kSmorto, fontSize: 12)),
+              Text(tr('badge, medaglie e trofei'), style: TextStyle(color: kSmorto, fontSize: 12)),
             ]),
           ),
           const Icon(Icons.chevron_right, color: kOro),
@@ -782,11 +782,11 @@ class _Personalizza extends StatelessWidget {
       );
 
   void _bloccato(BuildContext context, int livello) => ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text('Si sblocca al livello $livello (ora sei al ${p.livello})')));
+      .showSnackBar(SnackBar(content: Text(tr('Si sblocca al livello {livello} (ora sei al {livello2})', {'livello': livello, 'livello2': p.livello}))));
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Sfondo del profilo', style: TextStyle(color: kSmorto, fontSize: 13)),
+        Text(tr('Sfondo del profilo'), style: TextStyle(color: kSmorto, fontSize: 13)),
         const SizedBox(height: 6),
         _riga([
           for (final s in [...sfondiProfilo]..sort((a, b) => a.livello.compareTo(b.livello)))
@@ -807,18 +807,18 @@ class _Personalizza extends StatelessWidget {
                 alignment: Alignment.bottomCenter,
                 padding: const EdgeInsets.only(bottom: 4),
                 child: p.livello < s.livello
-                    ? Text('Liv. ${s.livello}', style: const TextStyle(color: kSmorto, fontSize: 10.5))
+                    ? Text(tr('Liv. {livello}', {'livello': s.livello}), style: const TextStyle(color: kSmorto, fontSize: 10.5))
                     : Text(s.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 10.5)),
               ),
             ),
         ], 100),
         const SizedBox(height: 12),
-        const Text('Effetto di vittoria', style: TextStyle(color: kSmorto, fontSize: 13)),
+        Text(tr('Effetto di vittoria'), style: TextStyle(color: kSmorto, fontSize: 13)),
         const SizedBox(height: 6),
         _riga([
           for (final e in cosmetici['effetti']!)
             _Pillola(
-              testo: p.livello < e.livello ? 'Liv. ${e.livello}' : e.nome,
+              testo: p.livello < e.livello ? tr('Liv. {livello}', {'livello': e.livello}) : e.nome,
               colore: e.colore,
               scelto: cosmetico('effetti', p.effetto).id == e.id,
               bloccato: p.livello < e.livello,
@@ -836,7 +836,7 @@ class _Personalizza extends StatelessWidget {
           const SizedBox(height: 6),
           _riga([
             _Pillola(
-              testo: 'Nessuna',
+              testo: tr('Nessuna'),
               colore: kSmorto,
               scelto: p.cosmetiche[cat] == null,
               bloccato: false,
@@ -847,7 +847,7 @@ class _Personalizza extends StatelessWidget {
             ),
             for (final c in cosmetici[cat]!)
               _Pillola(
-                testo: p.livello < c.livello ? 'Liv. ${c.livello}' : c.nome,
+                testo: p.livello < c.livello ? tr('Liv. {livello}', {'livello': c.livello}) : c.nome,
                 colore: c.colore,
                 scelto: p.cosmetiche[cat] == c.id,
                 bloccato: p.livello < c.livello,
@@ -861,12 +861,12 @@ class _Personalizza extends StatelessWidget {
           ], 36),
         ],
         const SizedBox(height: 12),
-        const Text('Titoli del cammino', style: TextStyle(color: kSmorto, fontSize: 13)),
+        Text(tr('Titoli del cammino'), style: TextStyle(color: kSmorto, fontSize: 13)),
         const SizedBox(height: 6),
         Wrap(spacing: 6, runSpacing: 6, children: [
           for (final t in cosmetici['titoli']!)
             _Pillola(
-              testo: p.livello < t.livello ? '${t.nome} · liv. ${t.livello}' : t.nome,
+              testo: p.livello < t.livello ? tr('{nome} · liv. {livello}', {'nome': t.nome, 'livello': t.livello}) : t.nome,
               colore: t.colore,
               scelto: p.titolo == t.nome,
               bloccato: p.livello < t.livello,
@@ -879,7 +879,7 @@ class _Personalizza extends StatelessWidget {
         ]),
         if (Modi(p).costellazioniComplete.isNotEmpty) ...[
           const SizedBox(height: 12),
-          const Text('Titoli delle costellazioni', style: TextStyle(color: kSmorto, fontSize: 13)),
+          Text(tr('Titoli delle costellazioni'), style: TextStyle(color: kSmorto, fontSize: 13)),
           const SizedBox(height: 6),
           Wrap(spacing: 6, runSpacing: 6, children: [
             for (final t in Modi(p).costellazioniComplete.map(Modi.titoloCostellazione))
@@ -897,13 +897,13 @@ class _Personalizza extends StatelessWidget {
         ],
       ]);
 
-  static const _categorie = [
-    ('aure', 'Aura attorno all\'avatar'),
-    ('vittorie', 'Scritta di vittoria'),
-    ('ingressi', 'Ingresso in partita'),
-    ('scie', 'Scia del dito in partita'),
-    ('sfere', 'Colore dell\'orbe Gioca'),
-    ('temi', 'Tema del cosmo'),
+  static List<(String, String)> get _categorie => [
+    ('aure', tr('Aura attorno all\'avatar')),
+    ('vittorie', tr('Scritta di vittoria')),
+    ('ingressi', tr('Ingresso in partita')),
+    ('scie', tr('Scia del dito in partita')),
+    ('sfere', tr('Colore dell\'orbe Gioca')),
+    ('temi', tr('Tema del cosmo')),
   ];
 
   /// Un'anteprima veloce di quello che si è appena scelto.
@@ -928,15 +928,15 @@ class _Personalizza extends StatelessWidget {
                       height: 300,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), border: Border.all(color: c.colore.withValues(alpha: .6))),
-                      child: const Text('Trascina il dito qui', style: TextStyle(color: kTesto)),
+                      child: Text(tr('Trascina il dito qui'), style: TextStyle(color: kTesto)),
                     )),
                 _ => Text(c.nome, style: serif(30, color: c.colore)),
               },
             ),
             if (cat == 'effetti') Positioned.fill(child: EffettoVittoriaAnimato.di(c, centroY: .42)),
             if (cat == 'ingressi') IngressoCosmetico(ingresso: c),
-            const Positioned(
-                left: 0, right: 0, bottom: 60, child: Text('Tocca per chiudere', textAlign: TextAlign.center, style: TextStyle(color: kSmorto))),
+            Positioned(
+                left: 0, right: 0, bottom: 60, child: Text(tr('Tocca per chiudere'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto))),
           ]),
         ),
       ),

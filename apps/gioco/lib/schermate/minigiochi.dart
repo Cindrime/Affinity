@@ -11,6 +11,7 @@ import 'avventura.dart' show SchermataSvela;
 import 'filo.dart';
 import '../servizi/modi.dart';
 import 'negozio.dart' show Intestazione;
+import '../servizi/lingua.dart';
 
 /// Parole del catalogo adatte ai minigiochi (una sola parola, conosciuta dal SASD), con il loro tema.
 List<(String, String)> _parole(Gioco g) => [
@@ -51,13 +52,13 @@ class _Fine extends StatelessWidget {
               Text(titolo, style: serif(26)),
               const SizedBox(height: 8),
               Text('$punti punti', style: serif(34, color: kOro)),
-              if (record) const Text('Nuovo record!', style: TextStyle(color: kCiano, fontWeight: FontWeight.w800)),
+              if (record) Text(tr('Nuovo record!'), style: TextStyle(color: kCiano, fontWeight: FontWeight.w800)),
               Text('+${moneteMinigioco(gioco, punti)} monete${MinigiocoDelGiorno.e(gioco) ? ' · ×2 minigioco del giorno' : ''}', style: const TextStyle(color: kOroChiaro)),
               const SizedBox(height: 10),
               Text(testo, textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
               const SizedBox(height: 16),
-              PulsanteOro('Ancora', onTap: onAncora),
-              TextButton(onPressed: () => Navigator.pop(context), child: const Text('Basta così', style: TextStyle(color: kSmorto))),
+              PulsanteOro(tr('Ancora'), onTap: onAncora),
+              TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Basta così'), style: TextStyle(color: kSmorto))),
             ]),
           ),
         ),
@@ -173,24 +174,24 @@ class _SchermataCatenaState extends State<SchermataCatena> {
   Future<void> _invia(String w) async {
     if (_fine || _valutando) return;
     final p = normalizza(w);
-    if (!g.sasd.conosce(p)) return setState(() => _msg = 'Non conosco «$p»');
-    if (_catena.any((x) => x.$1 == p)) return setState(() => _msg = '«$p» è già nella catena');
+    if (!g.sasd.conosce(p)) return setState(() => _msg = tr('Non conosco «{p}»', {'p': p}));
+    if (_catena.any((x) => x.$1 == p)) return setState(() => _msg = tr('«{p}» è già nella catena', {'p': p}));
     _valutando = true;
     final a = await g.valutaEnigma(g.perParola(_catena.last.$1), p);
     _valutando = false;
     if (!mounted || _fine || _resta <= 0) return;
-    if (a.percentuale == null) { setState(() => _msg = 'Percentuale non disponibile. Riprova.'); return; }
+    if (a.percentuale == null) { setState(() => _msg = tr('Percentuale non disponibile. Riprova.')); return; }
     final s = a.percentuale!;
     if (s < _soglia) {
       Effetti.vibra(1);
-      return setState(() => _msg = '«$p» è al ${_pct(s)} da «${_catena.last.$1}»: serve almeno ${_pct(_soglia)}');
+      return setState(() => _msg = tr('«{p}» è al {s} da «{last}»: serve almeno {soglia}', {'p': p, 's': _pct(s), 'last': _catena.last.$1, 'soglia': _pct(_soglia)}));
     }
     Effetti.suono('vicino');
     setState(() {
       _catena.add((p, s));
       _punti += 10 + (s ~/ 10) + _catena.length;
       _resta = math.min(_secondi, _resta + 3);
-      _msg = '+${10 + (s ~/ 10) + _catena.length} · +3 secondi';
+      _msg = tr('+{catena} · +3 secondi', {'catena': 10 + (s ~/ 10) + _catena.length});
     });
   }
 
@@ -202,7 +203,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                 ? ListView(children: [
                     _Fine(
                       gioco: 'catena',
-                      titolo: 'Catena di ${_catena.length - 1}',
+                      titolo: tr('Catena di {catena}', {'catena': _catena.length - 1}),
                       testo: _catena.map((x) => x.$1).join(' → '),
                       punti: _punti,
                       record: _record,
@@ -213,13 +214,13 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                     if (_delGiorno) ...[
                       Center(child: TextButton(
                         onPressed: () => setState(_nuova),
-                        child: const Text('Riprova la catena del giorno', style: TextStyle(color: kOroChiaro)),
+                        child: Text(tr('Riprova la catena del giorno'), style: TextStyle(color: kOroChiaro)),
                       )),
                       _AmiciCatena(gioco: g),
                     ],
                   ])
                 : Column(children: [
-                    Intestazione(gioco: g, titolo: _delGiorno ? 'Catena del giorno' : 'Catena'),
+                    Intestazione(gioco: g, titolo: _delGiorno ? tr('Catena del giorno') : tr('Catena')),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Row(children: [
@@ -228,9 +229,9 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                         Text('$_punti punti', style: serif(18, color: kOro)),
                       ]),
                     ),
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
-                      child: Text('Scrivi una parola legata all\'ultima (almeno 35%). Ogni anello dà +3 secondi.',
+                      child: Text(tr('Scrivi una parola legata all\'ultima (almeno 35%). Ogni anello dà +3 secondi.'),
                           style: TextStyle(color: kSmorto, fontSize: 13)),
                     ),
                     Expanded(
@@ -248,7 +249,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                           ),
                       ]),
                     ),
-                    Padding(padding: const EdgeInsets.fromLTRB(10, 0, 10, 8), child: _Scrivi(suggerimento: 'Parola legata…', onInvio: _invia)),
+                    Padding(padding: const EdgeInsets.fromLTRB(10, 0, 10, 8), child: _Scrivi(suggerimento: tr('Parola legata…'), onInvio: _invia)),
                   ]),
           ),
         ),
@@ -343,8 +344,8 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
             child: _fine
                 ? _Fine(
                     gioco: 'intruso',
-                    titolo: 'Intruso',
-                    testo: '$_giuste intrusi scovati su 10.',
+                    titolo: tr('Intruso'),
+                    testo: tr('{giuste} intrusi scovati su 10.', {'giuste': _giuste}),
                     punti: _punti,
                     record: _record,
                     onAncora: () => setState(() {
@@ -353,10 +354,10 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
                           _prossima();
                         }))
                 : Column(children: [
-                    Intestazione(gioco: g, titolo: 'Intruso'),
-                    Text('Manche ${_manche + 1} di 10 · $_punti punti', style: const TextStyle(color: kOroChiaro)),
+                    Intestazione(gioco: g, titolo: tr('Intruso')),
+                    Text(tr('Manche {manche} di 10 · {punti} punti', {'manche': _manche + 1, 'punti': _punti}), style: const TextStyle(color: kOroChiaro)),
                     const SizedBox(height: 6),
-                    const Text('Quale parola non c\'entra con le altre?', style: TextStyle(color: kSmorto)),
+                    Text(tr('Quale parola non c\'entra con le altre?'), style: TextStyle(color: kSmorto)),
                     const SizedBox(height: 16),
                     for (final w in _scelte)
                       Padding(
@@ -377,7 +378,7 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
                           ),
                         ),
                       ),
-                    if (_scelta != null) Text('Le altre erano di «$_tema»', style: const TextStyle(color: kCiano)),
+                    if (_scelta != null) Text(tr('Le altre erano di «{tema}»', {'tema': _tema}), style: const TextStyle(color: kCiano)),
                   ]),
           ),
         ),
@@ -424,12 +425,12 @@ class _SchermataPonteState extends State<SchermataPonte> {
   void _invia(String w) {
     if (_chiusa) return;
     final p = normalizza(w);
-    if (!g.sasd.conosce(p)) return setState(() => _msg = 'Non conosco «$p»');
-    if (p == _a || p == _b) return setState(() => _msg = 'Non vale usare le due parole!');
+    if (!g.sasd.conosce(p)) return setState(() => _msg = tr('Non conosco «{p}»', {'p': p}));
+    if (p == _a || p == _b) return setState(() => _msg = tr('Non vale usare le due parole!'));
     final sa = _sim(g, _a, p), sb = _sim(g, _b, p), v = math.min(sa, sb);
     _tentativi++;
     if (v > _migliore) _migliore = v;
-    setState(() => _msg = '«$p»: ${_pct(sa)} con $_a, ${_pct(sb)} con $_b → ponte ${_pct(v)}');
+    setState(() => _msg = tr('«{p}»: {sa} con {a}, {sb} con {b} → ponte {v}', {'p': p, 'sa': _pct(sa), 'a': _a, 'sb': _pct(sb), 'b': _b, 'v': _pct(v)}));
     if (_tentativi >= 3) _chiudi();
   }
 
@@ -465,8 +466,8 @@ class _SchermataPonteState extends State<SchermataPonte> {
             child: _fine
                 ? _Fine(
                     gioco: 'ponte',
-                    titolo: 'Ponte',
-                    testo: 'Cinque ponti costruiti.',
+                    titolo: tr('Ponte'),
+                    testo: tr('Cinque ponti costruiti.'),
                     punti: _punti,
                     record: _record,
                     onAncora: () => setState(() {
@@ -475,8 +476,8 @@ class _SchermataPonteState extends State<SchermataPonte> {
                           _prossima();
                         }))
                 : Column(children: [
-                    Intestazione(gioco: g, titolo: 'Ponte'),
-                    Text('Ponte ${_manche + 1} di 5 · $_punti punti · tentativo ${math.min(3, _tentativi + 1)}/3',
+                    Intestazione(gioco: g, titolo: tr('Ponte')),
+                    Text(tr('Ponte {manche} di 5 · {punti} punti · tentativo {tentativi}/3', {'manche': _manche + 1, 'punti': _punti, 'tentativi': math.min(3, _tentativi + 1)}),
                         style: const TextStyle(color: kOroChiaro)),
                     const SizedBox(height: 18),
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -485,7 +486,7 @@ class _SchermataPonteState extends State<SchermataPonte> {
                       Text(_b, style: serif(24, color: kOroTitolo)),
                     ]),
                     const SizedBox(height: 8),
-                    const Text('Trova una parola vicina a tutte e due: vale la più bassa delle due percentuali.',
+                    Text(tr('Trova una parola vicina a tutte e due: vale la più bassa delle due percentuali.'),
                         textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 13)),
                     const SizedBox(height: 14),
                     Expanded(
@@ -494,19 +495,19 @@ class _SchermataPonteState extends State<SchermataPonte> {
                         child: Column(children: [
                           if (_msg != null) Text(_msg!, textAlign: TextAlign.center, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
                           const SizedBox(height: 8),
-                          if (_migliore > 0) Text('Il tuo ponte migliore: ${_pct(_migliore)}', style: const TextStyle(color: kOro)),
+                          if (_migliore > 0) Text(tr('Il tuo ponte migliore: {migliore}', {'migliore': _pct(_migliore)}), style: const TextStyle(color: kOro)),
                           if (_chiusa && _aehtra != null) ...[
-                            Text('Il ponte di Surrexi: «$_aehtra» · ${_pct(_ponteAehtra)}', textAlign: TextAlign.center,
+                            Text(tr('Il ponte di Surrexi: «{aehtra}» · {ponteAehtra}', {'aehtra': _aehtra, 'ponteAehtra': _pct(_ponteAehtra)}), textAlign: TextAlign.center,
                                 style: const TextStyle(color: kTesto, fontStyle: FontStyle.italic)),
-                            Text(_migliore >= _ponteAehtra ? 'Hai fatto meglio di Surrexi: +10 punti!' : 'Ti mancava ${_pct(_ponteAehtra - _migliore)} per arrivarci.',
+                            Text(_migliore >= _ponteAehtra ? tr('Hai fatto meglio di Surrexi: +10 punti!') : tr('Ti mancava {migliore} per arrivarci.', {'migliore': _pct(_ponteAehtra - _migliore)}),
                                 style: TextStyle(color: _migliore >= _ponteAehtra ? const Color(0xFF7BE0A0) : kSmorto, fontSize: 13)),
                           ],
                         ]),
                       ),
                     ),
                     if (!_chiusa && _tentativi > 0)
-                      TextButton(onPressed: _chiudi, child: const Text('Mi basta questo ponte', style: TextStyle(color: kOroChiaro))),
-                    Padding(padding: const EdgeInsets.fromLTRB(10, 0, 10, 8), child: _Scrivi(suggerimento: 'La parola ponte…', onInvio: _invia)),
+                      TextButton(onPressed: _chiudi, child: Text(tr('Mi basta questo ponte'), style: TextStyle(color: kOroChiaro))),
+                    Padding(padding: const EdgeInsets.fromLTRB(10, 0, 10, 8), child: _Scrivi(suggerimento: tr('La parola ponte…'), onInvio: _invia)),
                   ]),
           ),
         ),
@@ -606,8 +607,8 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
             child: _fine
                 ? _Fine(
                     gioco: 'ordina',
-                    titolo: 'Ordina',
-                    testo: 'Cinque manche completate.',
+                    titolo: tr('Ordina'),
+                    testo: tr('Cinque manche completate.'),
                     punti: _punti,
                     record: _record,
                     onAncora: () => setState(() {
@@ -616,11 +617,11 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
                           _prossima();
                         }))
                 : Column(children: [
-                    Intestazione(gioco: g, titolo: 'Ordina'),
-                    Text('Manche ${_manche + 1} di 5 · $_punti punti', style: const TextStyle(color: kOroChiaro)),
+                    Intestazione(gioco: g, titolo: tr('Ordina')),
+                    Text(tr('Manche {manche} di 5 · {punti} punti', {'manche': _manche + 1, 'punti': _punti}), style: const TextStyle(color: kOroChiaro)),
                     const SizedBox(height: 10),
                     Text(_centro.toUpperCase(), style: serif(30)),
-                    const Text('Trascina: dalla più vicina (in alto) alla più lontana.', style: TextStyle(color: kSmorto, fontSize: 13)),
+                    Text(tr('Trascina: dalla più vicina (in alto) alla più lontana.'), style: TextStyle(color: kSmorto, fontSize: 13)),
                     const SizedBox(height: 10),
                     Expanded(
                       child: ReorderableListView(
@@ -660,7 +661,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
                     if (_controllato) Text('Ordine giusto: ${_giusto.join(' › ')}', textAlign: TextAlign.center, style: const TextStyle(color: kCiano)),
                     Padding(
                       padding: const EdgeInsets.all(16),
-                      child: PulsanteOro(_controllato ? 'Avanti' : 'Controlla', onTap: _controllato ? _avanti : _controlla),
+                      child: PulsanteOro(_controllato ? tr('Avanti') : tr('Controlla'), onTap: _controllato ? _avanti : _controlla),
                     ),
                   ]),
           ),
@@ -676,11 +677,11 @@ Future<void> apriForziere(BuildContext context, Gioco g) async {
   if (p.forziereGiorno == oggi) return;
   final rnd = math.Random();
   final premi = <(String, void Function())>[
-    ('40 monete', () => p.monete += 40),
-    ('80 monete', () => p.monete += 80),
-    ('2 gettoni', () => p.gettoni += 2),
-    ('1 scudo', () => p.scudi += 1),
-    ('150 monete', () => p.monete += 150),
+    (tr('40 monete'), () => p.monete += 40),
+    (tr('80 monete'), () => p.monete += 80),
+    (tr('2 gettoni'), () => p.gettoni += 2),
+    (tr('1 scudo'), () => p.scudi += 1),
+    (tr('150 monete'), () => p.monete += 150),
   ];
   final pesi = [40, 25, 18, 12, 5];
   var k = 0;
@@ -708,15 +709,15 @@ Future<void> apriForziere(BuildContext context, Gioco g) async {
     context: context,
     builder: (c) => AlertDialog(
       backgroundColor: const Color(0xFF1C1838),
-      title: Text('Forziere del giorno', textAlign: TextAlign.center, style: serif(22)),
+      title: Text(tr('Forziere del giorno'), textAlign: TextAlign.center, style: serif(22)),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
         const Text('🧰', style: TextStyle(fontSize: 64)),
         const SizedBox(height: 6),
         Text(premi[k].$1, style: serif(26, color: kOro)),
         const SizedBox(height: 4),
-        const Text('Torna domani: il forziere si riapre con la prima vittoria.', textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
+        Text(tr('Torna domani: il forziere si riapre con la prima vittoria.'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
       ]),
-      actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Grazie!', style: TextStyle(color: kOroChiaro)))],
+      actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Grazie!'), style: TextStyle(color: kOroChiaro)))],
     ),
   );
 }
@@ -730,7 +731,7 @@ Future<void> giocaPersonale(BuildContext context, Gioco g) async {
   Enigma? e;
   if (parti.length >= 2 && parti[0] == oggi) e = g.catalogo.liberi.where((x) => x.id == parti[1]).firstOrNull;
   if (parti.length == 3 && parti[0] == oggi && parti[2] == 'fatto') {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('L\'enigma di oggi è già risolto: domani ne arriva un altro.')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('L\'enigma di oggi è già risolto: domani ne arriva un altro.'))));
     return;
   }
   if (e == null) {
@@ -793,15 +794,15 @@ class SchermataMinigiochi extends StatelessWidget {
       body: Cosmo(scena: 'lanterne', 
         child: SafeArea(
           child: Column(children: [
-            Intestazione(gioco: gioco, titolo: 'Minigiochi'),
+            Intestazione(gioco: gioco, titolo: tr('Minigiochi')),
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 20), children: [
-                voce('filo', 'Filo', 'Cinque parole legate da un tema nascosto: indovinalo prima che puoi.', Icons.linear_scale_rounded, SchermataFilo(gioco: gioco)),
-                voce('catena', 'Catena', 'Catena del giorno: stessa parola di partenza per tutti. 60 secondi, ogni parola legata alla precedente.', Icons.link, SchermataCatena(gioco: gioco)),
-                voce('intruso', 'Intruso', '5 parole, una non c\'entra. Più sei veloce, più punti.', Icons.person_search_outlined, SchermataIntruso(gioco: gioco)),
-                voce('ponte', 'Ponte', 'Una parola vicina a due parole lontane.', Icons.alt_route, SchermataPonte(gioco: gioco)),
-                voce('ordina', 'Ordina', 'Metti le parole in ordine di vicinanza.', Icons.format_list_numbered, SchermataOrdina(gioco: gioco)),
-                voce('svela', 'Svela', 'Un\'immagine coperta e un indovinello: ogni parola vicina apre altre tessere.', Icons.grid_view_rounded, SchermataSvela(gioco: gioco)),
+                voce('filo', tr('Filo'), tr('Cinque parole legate da un tema nascosto: indovinalo prima che puoi.'), Icons.linear_scale_rounded, SchermataFilo(gioco: gioco)),
+                voce('catena', tr('Catena'), tr('Catena del giorno: stessa parola di partenza per tutti. 60 secondi, ogni parola legata alla precedente.'), Icons.link, SchermataCatena(gioco: gioco)),
+                voce('intruso', tr('Intruso'), tr('5 parole, una non c\'entra. Più sei veloce, più punti.'), Icons.person_search_outlined, SchermataIntruso(gioco: gioco)),
+                voce('ponte', tr('Ponte'), tr('Una parola vicina a due parole lontane.'), Icons.alt_route, SchermataPonte(gioco: gioco)),
+                voce('ordina', tr('Ordina'), tr('Metti le parole in ordine di vicinanza.'), Icons.format_list_numbered, SchermataOrdina(gioco: gioco)),
+                voce('svela', tr('Svela'), tr('Un\'immagine coperta e un indovinello: ogni parola vicina apre altre tessere.'), Icons.grid_view_rounded, SchermataSvela(gioco: gioco)),
               ]),
             ),
           ]),
@@ -826,16 +827,16 @@ class _AmiciCatena extends StatelessWidget {
         if (snap.connectionState != ConnectionState.done) return const SizedBox.shrink();
         final amici = [for (final x in snap.data?.$1?['amici'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
         if (amici.isEmpty) {
-          return const Padding(
+          return Padding(
             padding: EdgeInsets.symmetric(horizontal: 24),
-            child: Text('Quando i tuoi amici giocano la catena di oggi, qui vedi i loro punti.', textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 12.5)),
+            child: Text(tr('Quando i tuoi amici giocano la catena di oggi, qui vedi i loro punti.'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 12.5)),
           );
         }
         final righe = [...amici, {'nick': 'Tu', 'record': mio, 'io': true}]..sort((a, b) => (b['record'] as num).compareTo(a['record'] as num));
         return Padding(
           padding: const EdgeInsets.fromLTRB(28, 0, 28, 20),
           child: Column(children: [
-            const Text('Amici · catena di oggi', style: TextStyle(color: kOro, fontWeight: FontWeight.w700)),
+            Text(tr('Amici · catena di oggi'), style: TextStyle(color: kOro, fontWeight: FontWeight.w700)),
             for (final (i, x) in righe.take(8).indexed)
               Row(children: [
                 SizedBox(width: 24, child: Text('${i + 1}.', style: const TextStyle(color: kSmorto))),

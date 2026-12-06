@@ -9,6 +9,7 @@ import '../servizi/dati.dart';
 import '../tema.dart';
 import 'negozio.dart' show Intestazione;
 import 'partita.dart';
+import '../servizi/lingua.dart';
 
 /// Idee 6 e 7: stanze online. «2 contro 2» (4 giocatori, 3 enigmi, si sommano le squadre)
 /// e «Battaglia» (da 3 a 10, 5 enigmi, punti per posizione). 2 minuti a enigma, tutti nello stesso momento.
@@ -96,7 +97,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
   Future<void> _entra() async {
     final c = _codice.text.replaceAll(RegExp(r'\D'), '');
     if (c.length != 5) {
-      setState(() => _errore = 'Il codice ha 5 cifre.');
+      setState(() => _errore = tr('Il codice ha 5 cifre.'));
       return;
     }
     final (j, e) = await g.account.acc('stanza-entra', {'codice': c});
@@ -146,22 +147,22 @@ class _SchermataStanzeState extends State<SchermataStanze> {
 
   Widget _inizio() => ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
         Wrap(spacing: 8, runSpacing: 4, children: [
-          for (final (codice, titolo) in [(false, 'Crea stanza'), (true, 'Entra con codice')])
+          for (final (codice, titolo) in [(false, tr('Crea stanza')), (true, tr('Entra con codice'))])
             ChoiceChip(label: Text(titolo), selected: _conCodice == codice,
               onSelected: (_) => setState(() => _conCodice = codice)),
         ]),
         const SizedBox(height: 12),
         if (!_conCodice) ...[
-        CartaDestinazione(titolo: '2 contro 2', principale: true,
-          descrizione: 'Quattro giocatori, due squadre, 3 enigmi. Vince la squadra che somma più punti.',
+        CartaDestinazione(titolo: tr('2 contro 2'), principale: true,
+          descrizione: tr('Quattro giocatori, due squadre, 3 enigmi. Vince la squadra che somma più punti.'),
           arte: kImgArte('lanterne'), icona: Icons.groups_2_rounded, accento: kCiano,
-          azione: 'Crea la stanza', onTap: () => _crea('2v2')),
+          azione: tr('Crea la stanza'), onTap: () => _crea('2v2')),
         const SizedBox(height: 14),
-        CartaDestinazione(titolo: 'Battaglia', descrizione: 'Da 3 a 10 giocatori, 5 enigmi. Ogni posizione assegna punti.',
+        CartaDestinazione(titolo: tr('Battaglia'), descrizione: tr('Da 3 a 10 giocatori, 5 enigmi. Ogni posizione assegna punti.'),
           arte: kImgArte('arena'), icona: Icons.military_tech_rounded,
-          azione: 'Crea la battaglia', onTap: () => _crea('battaglia')),
+          azione: tr('Crea la battaglia'), onTap: () => _crea('battaglia')),
         ] else ...[
-        Text('Codice della stanza', style: serif(18)),
+        Text(tr('Codice della stanza'), style: serif(18)),
         const SizedBox(height: 6),
         Row(children: [
           Expanded(
@@ -181,7 +182,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
             ),
           ),
           const SizedBox(width: 8),
-          SizedBox(width: 110, child: PulsanteOro('Entra', altezza: 50, dimensione: 15, onTap: _entra)),
+          SizedBox(width: 110, child: PulsanteOro(tr('Entra'), altezza: 50, dimensione: 15, onTap: _entra)),
         ]),
         ],
       ]);
@@ -218,7 +219,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
     return ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
       Pannello(
         child: Column(children: [
-          Text(due ? '2 contro 2' : 'Battaglia', style: serif(22)),
+          Text(due ? tr('2 contro 2') : tr('Battaglia'), style: serif(22)),
           const SizedBox(height: 4),
           GestureDetector(
             onTap: () => Clipboard.setData(ClipboardData(text: '${s['codice']}')),
@@ -228,7 +229,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
               round < 0
                   ? 'Dai il codice agli altri. ${due ? 'Servono 4 giocatori.' : 'Da 3 a 10 giocatori.'}'
                   : s['finito'] == true
-                      ? 'Partita finita'
+                      ? tr('Partita finita')
                       : (s['attesa'] as num) > 0
                           ? 'Enigma ${round + 1} di ${s['totale']} tra ${s['attesa']} s…'
                           : 'Enigma ${round + 1} di ${s['totale']} in corso · ${s['resta']} s',
@@ -242,29 +243,29 @@ class _SchermataStanzeState extends State<SchermataStanze> {
           padding: const EdgeInsets.only(bottom: 10),
           child: Text(
               due
-                  ? (s['vince'] == '-' ? 'Pareggio!' : 'Vince la squadra ${s['vince']}!')
+                  ? (s['vince'] == '-' ? tr('Pareggio!') : 'Vince la squadra ${s['vince']}!')
                   : 'Vince @${s['vince']}!',
               textAlign: TextAlign.center,
               style: serif(26, color: kOro)),
         ),
       if (s['finito'] == true && s['motivo'] == 'ritiro')
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(bottom: 10),
-          child: Text('Gli avversari hanno lasciato la partita: la vittoria va a chi è rimasto. Il premio è nella Posta.',
+          child: Text(tr('Gli avversari hanno lasciato la partita: la vittoria va a chi è rimasto. Il premio è nella Posta.'),
               textAlign: TextAlign.center, style: TextStyle(color: kOroChiaro)),
         ),
       if (due && round >= 0) Text('Squadra A ${squadra('A')}  ·  Squadra B ${squadra('B')}  (enigmi vinti)', textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
       if (round < 0) _TavoloStellare(giocatori: presenti, posti: due ? 4 : 10),
-      Text(round < 0 ? 'Nella stanza' : 'Classifica', style: serif(18)),
+      Text(round < 0 ? tr('Nella stanza') : tr('Classifica'), style: serif(18)),
       for (final x in round < 0 ? gioc : ord)
         _riga(x, destra: round < 0 ? null : (due ? null : '${x['punti']} pt')),
       if (round < 0 && s['ioHost'] == true) ...[
         const SizedBox(height: 14),
-        Text(mancanti == 0 ? 'Il tavolo è pronto' :
+        Text(mancanti == 0 ? tr('Il tavolo è pronto') :
           'Mancano $mancanti ${mancanti == 1 ? 'giocatore' : 'giocatori'}. Se avvii ora, i bot completano il tavolo.',
           textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
         const SizedBox(height: 7),
-        PulsanteOro('Avvia la partita', onTap: () => _chiama('stanza-avvia')),
+        PulsanteOro(tr('Avvia la partita'), onTap: () => _chiama('stanza-avvia')),
       ],
       if (round < 0 && s['ioHost'] != true)
         Padding(
@@ -272,9 +273,9 @@ class _SchermataStanzeState extends State<SchermataStanze> {
           child: Text('Aspetta che @${s['host']} avvii la partita.', textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
         ),
       if (!_inPartita && round >= 0 && s['finito'] != true && (s['attesa'] as num) == 0 && round == _roundGiocato)
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(top: 12),
-          child: Text('Hai finito questo enigma: aspetta gli altri.', textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
+          child: Text(tr('Hai finito questo enigma: aspetta gli altri.'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
         ),
       for (final e in esiti.reversed) ...[
         const SizedBox(height: 12),
@@ -293,10 +294,10 @@ class _SchermataStanzeState extends State<SchermataStanze> {
         body: Cosmo(scena: 'lanterne', 
           child: SafeArea(
             child: Column(children: [
-              Intestazione(gioco: g, titolo: 'Stanze'),
+              Intestazione(gioco: g, titolo: tr('Stanze')),
               if (_errore != null) Padding(padding: const EdgeInsets.all(8), child: Text(_errore!, style: const TextStyle(color: kArancio))),
               if (!g.account.registrato && widget.prova == null)
-                Expanded(child: InvitoAccount(g, 'Accedi per creare una stanza o entrare con un codice.'))
+                Expanded(child: InvitoAccount(g, tr('Accedi per creare una stanza o entrare con un codice.')))
               else
                 Expanded(child: _s == null ? _inizio() : _stanza()),
             ]),
@@ -321,7 +322,7 @@ class _TavoloStellare extends StatelessWidget {
       Align(alignment: Alignment(.87 * math.sin(2 * math.pi * i / posti), -.88 * math.cos(2 * math.pi * i / posti)),
         child: AnimatedSwitcher(duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 320),
           child: Tooltip(key: ValueKey((i, i < giocatori.length ? giocatori[i]['nick'] : null)),
-            message: i < giocatori.length ? '@${giocatori[i]['nick']}' : 'Posto libero',
+            message: i < giocatori.length ? '@${giocatori[i]['nick']}' : tr('Posto libero'),
             child: Container(width: 30, height: 30, alignment: Alignment.center,
               decoration: BoxDecoration(shape: BoxShape.circle, color: kInchiostro,
                 border: Border.all(color: i < giocatori.length ? kOroChiaro : kSmorto),
@@ -367,14 +368,14 @@ class _BarraStanzaState extends State<_BarraStanza> {
         barrierDismissible: false,
         builder: (c) => AlertDialog(
           backgroundColor: const Color(0xFF1C1838),
-          title: Text(vinto ? 'Hai vinto!' : 'Partita finita', style: serif(22)),
+          title: Text(vinto ? tr('Hai vinto!') : tr('Partita finita'), style: serif(22)),
           content: Text(
             st['motivo'] == 'ritiro'
-                ? (vinto ? 'Gli avversari hanno lasciato la partita: hai vinto! Il premio è nella Posta.' : 'La partita è finita perché gli altri sono usciti.')
-                : (vinto ? 'Hai vinto la partita! Il premio è nella Posta.' : 'La partita è finita.'),
+                ? (vinto ? tr('Gli avversari hanno lasciato la partita: hai vinto! Il premio è nella Posta.') : tr('La partita è finita perché gli altri sono usciti.'))
+                : (vinto ? tr('Hai vinto la partita! Il premio è nella Posta.') : tr('La partita è finita.')),
             style: const TextStyle(color: kTesto, height: 1.4),
           ),
-          actions: [SizedBox(width: 120, child: PulsanteOro('Continua', altezza: 42, dimensione: 15, onTap: () => Navigator.pop(c)))],
+          actions: [SizedBox(width: 120, child: PulsanteOro(tr('Continua'), altezza: 42, dimensione: 15, onTap: () => Navigator.pop(c)))],
         ),
       );
       if (mounted) Navigator.of(context).maybePop();

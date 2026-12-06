@@ -23,6 +23,7 @@ import '../widget/tastiera.dart';
 import '../widget/voto_enigma.dart';
 import 'fine.dart';
 import 'sblocco_classica.dart';
+import '../servizi/lingua.dart';
 
 /// L’indizio attivo e la cronologia dei tentativi condividono la schermata di gioco.
 class SchermataPartita extends StatefulWidget {
@@ -118,7 +119,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
 
   /// Dopo qualche secondo la battuta resta nel nastro ma più tenue, finché non arriva la prossima.
   bool _spento = false;
-  static const _benvenuto = Commento(Personaggio.nova, 'Leggi l\'indizio e prova una parola: ti dico quanto sei vicino.');
+  static Commento get _benvenuto => Commento(Personaggio.nova, tr('Leggi l\'indizio e prova una parola: ti dico quanto sei vicino.'));
   int _chiaveCommento = 0;
 
   Regista get _regista => widget.gioco.regista;
@@ -198,14 +199,14 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     final r = pr.ricordi.where((x) => x['parola'] != widget.enigma.parola).firstOrNull;
     if (r == null) return null;
     final w = r['parola'], n = r['tentativi'] as int? ?? 0;
-    final quando = r['quando'] == Progressi.giorno(DateTime.now()) ? 'Poco fa' : 'L\'ultima volta';
+    final quando = r['quando'] == Progressi.giorno(DateTime.now()) ? tr('Poco fa') : tr('L\'ultima volta');
     if (r['risolta'] != true) {
-      return Commento(Personaggio.loki, '$quando «$w» ti ha battuto. Vediamo se questa la trovi.');
+      return Commento(Personaggio.loki, tr('{quando} «{w}» ti ha battuto. Vediamo se questa la trovi.', {'quando': quando, 'w': w}));
     }
-    if (n <= 3) return Commento(Personaggio.nova, '$quando hai trovato «$w» in $n tentativi. Stesso passo?');
-    if (n >= 10) return Commento(Personaggio.atlas, '«$w» ti chiese $n tentativi. Oggi guarda bene gli indizi.');
-    if (pr.serieDaily >= 3) return Commento(Personaggio.nova, 'Serie di ${pr.serieDaily} giorni: si vede che ci tieni.');
-    return Commento(Personaggio.atlas, '$quando: «$w» in $n tentativi. Ricomincio a contare.');
+    if (n <= 3) return Commento(Personaggio.nova, tr('{quando} hai trovato «{w}» in {n} tentativi. Stesso passo?', {'quando': quando, 'w': w, 'n': n}));
+    if (n >= 10) return Commento(Personaggio.atlas, tr('«{w}» ti chiese {n} tentativi. Oggi guarda bene gli indizi.', {'w': w, 'n': n}));
+    if (pr.serieDaily >= 3) return Commento(Personaggio.nova, tr('Serie di {serieDaily} giorni: si vede che ci tieni.', {'serieDaily': pr.serieDaily}));
+    return Commento(Personaggio.atlas, tr('{quando}: «{w}» in {n} tentativi. Ricomincio a contare.', {'quando': quando, 'w': w, 'n': n}));
   }
 
   @override
@@ -225,7 +226,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     final g = widget.gioco, pr = g.progressi, e = widget.enigma;
     if (_chiedendo || _p.finita) return;
     if (pr.monete < 30) {
-      _avvisaInput('Servono 30 monete per un indizio di Surrexi');
+      _avvisaInput(tr('Servono 30 monete per un indizio di Surrexi'));
       return;
     }
     if (widget.classica && !_confermato('surrexi')) return;
@@ -245,13 +246,13 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     if (t == null && tentati.isNotEmpty) {
       // senza Surrexi: una parola ponte calcolata dal gioco tra il tentativo migliore e la soluzione
       final ponte = g.sasd.ponte(tentati.first, e.parola, escludi: {...tentati});
-      if (ponte != null) t = 'Da «${tentati.first}» passa per «$ponte».';
+      if (ponte != null) t = tr('Da «{first}» passa per «{ponte}».', {'first': tentati.first, 'ponte': ponte});
     }
     if (!mounted) return;
     setState(() {
       _chiedendo = false;
       if (t == null) {
-        _avvisaInput('Surrexi ora non risponde: nessuna moneta spesa');
+        _avvisaInput(tr('Surrexi ora non risponde: nessuna moneta spesa'));
       } else {
         pr.monete -= 30;
         pr.movimentoMonete?.call('spesa:indizio-aethra', 30, null);
@@ -395,7 +396,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     _valutando = false;
     if (!mounted || _p.finita) return;
     if (a.datiMancanti) {
-      if (_input.value == inviato) _avvisaInput('Percentuali non disponibili per questa parola. Riprova tra poco.');
+      if (_input.value == inviato) _avvisaInput(tr('Percentuali non disponibili per questa parola. Riprova tra poco.'));
       return;
     }
     final recordPrima = _p.tentativi.isEmpty ? null : _p.migliore;
@@ -407,8 +408,8 @@ class _SchermataPartitaState extends State<SchermataPartita> {
           ? '«${e.correttaDa}» → ${e.tentativo!.parola}' : null;
       final sconosciuta = e.tipo == TipoEsito.sconosciuta ? t : null;
       final avviso = switch (e.tipo) {
-        TipoEsito.ripetuto => '«${e.tentativo!.parola}» l\'hai già provata',
-        TipoEsito.sconosciuta => 'Non conosco «$t»: prova un\'altra parola',
+        TipoEsito.ripetuto => tr('«{parola}» l\'hai già provata', {'parola': e.tentativo!.parola}),
+        TipoEsito.sconosciuta => tr('Non conosco «{t}»: prova un\'altra parola', {'t': t}),
         _ => null,
       };
       _input.value = (testo: '', avviso: avviso, correzione: correzione, sconosciuta: sconosciuta);
@@ -492,13 +493,13 @@ class _SchermataPartitaState extends State<SchermataPartita> {
   String? get _dettaglioIndizio {
     if (!widget.classica || !_p.altriIndizi || _p.finita) return null;
     final prima = _p.anteprimaPremio(), dopo = _p.anteprimaPremio(indiziInPiu: 1);
-    return 'Base al prossimo tentativo\n${prima.punti} → ${dopo.punti} punti\n${prima.monete} → ${dopo.monete} monete';
+    return tr('Base al prossimo tentativo\n{punti} → {punti2} punti\n{monete} → {monete2} monete', {'punti': prima.punti, 'punti2': dopo.punti, 'monete': prima.monete, 'monete2': dopo.monete});
   }
 
   /// Mostrato sul pulsante armato: quanto costa in premio il prossimo indizio.
   String get _costoIndizio {
     final prima = _p.anteprimaPremio(), dopo = _p.anteprimaPremio(indiziInPiu: 1);
-    return '${prima.punti} → ${dopo.punti} punti';
+    return tr('{punti} → {punti2} punti', {'punti': prima.punti, 'punti2': dopo.punti});
   }
 
   String _effettoPremio({bool extra = false}) {
@@ -555,25 +556,25 @@ class _SchermataPartitaState extends State<SchermataPartita> {
 
   Future<void> _segnalaTentativo(String parola, double? percentuale) async {
     if (!widget.gioco.account.registrato) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Accedi per inviare una segnalazione.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Accedi per inviare una segnalazione.'))));
       return;
     }
-    final valutazione = percentuale == null ? 'Parola sconosciuta' : formattaPct(percentuale);
+    final valutazione = percentuale == null ? tr('Parola sconosciuta') : formattaPct(percentuale);
     if (_segnalate.contains(parola)) return;
-    final confermato = await _conferma('Segnala valutazione', '«$parola» · $valutazione', 'Invia');
+    final confermato = await _conferma(tr('Segnala valutazione'), '«$parola» · $valutazione', tr('Invia'));
     if (!mounted || !confermato || !_segnalate.add(parola)) return;
     try {
       final versione = await VersioneApp.installata;
       final (_, errore) = await widget.gioco.account.acc('segnala-problema', {
-        'testo': 'Valutazione Allusive. Enigma ${widget.enigma.id}. Tentativo: «$parola». Esito: $valutazione.',
-        'dove': 'Affinità in partita',
+        'testo': tr('Valutazione Allusive. Enigma {id}. Tentativo: «{parola}». Esito: {valutazione}.', {'id': widget.enigma.id, 'parola': parola, 'valutazione': valutazione}),
+        'dove': tr('Affinità in partita'),
         'versione': versione?.completa ?? '',
       });
       if (errore != null) _segnalate.remove(parola);
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errore ?? 'Segnalazione inviata.')));
     } catch (_) {
       _segnalate.remove(parola);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Invio non riuscito. Riprova.')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Invio non riuscito. Riprova.'))));
     }
   }
 
@@ -588,8 +589,8 @@ class _SchermataPartitaState extends State<SchermataPartita> {
           top: false,
           child: Column(children: [
             ListTile(
-              title: Text('Tentativi (${_p.tentativi.length})', style: serif(22)),
-              trailing: IconButton(tooltip: 'Chiudi', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
+              title: Text(tr('Tentativi ({tentativi})', {'tentativi': _p.tentativi.length}), style: serif(22)),
+              trailing: IconButton(tooltip: tr('Chiudi'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
             ),
             Expanded(
               child: ListView(
@@ -629,8 +630,8 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     if (w == null || !mounted || _p.finita) return;
     if (!AehtraGioco.nonSvela(w, e.parola, e.forme) || !AehtraGioco.pulito(w)) return;
     final frase = t.percentuale >= 50
-        ? '«${t.parola}» è vicinissima. Pensa a «$w»: sei a un passo.'
-        : 'Da «${t.parola}» passa per «$w»: la strada è quella.';
+        ? tr('«{parola}» è vicinissima. Pensa a «{w}»: sei a un passo.', {'parola': t.parola, 'w': w})
+        : tr('Da «{parola}» passa per «{w}»: la strada è quella.', {'parola': t.parola, 'w': w});
     setState(() => _ponti.add((t.parola, frase)));
   }
 
@@ -663,30 +664,30 @@ class _SchermataPartitaState extends State<SchermataPartita> {
         child: Pannello(
           raggio: 22,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Indizio extra', style: serif(22)),
+            Text(tr('Indizio extra'), style: serif(22)),
             const SizedBox(height: 4),
-            Text('Hai già tutti e 5 gli indizi. Sblocca un aiuto in più (${_p.extraSvelati + 1} di ${_p.indiziExtra.length}).',
+            Text(tr('Hai già tutti e 5 gli indizi. Sblocca un aiuto in più ({extraSvelati} di {indiziExtra}).', {'extraSvelati': _p.extraSvelati + 1, 'indiziExtra': _p.indiziExtra.length}),
                 style: const TextStyle(color: kSmorto)),
             const SizedBox(height: 8),
             Text(_effettoPremio(extra: true), style: const TextStyle(color: kTesto)),
             const SizedBox(height: 14),
             if (!daily) ...[
-              PulsanteOro('▶  Guarda un video', onTap: () => Navigator.pop(c, 'video')),
+              PulsanteOro(tr('▶  Guarda un video'), onTap: () => Navigator.pop(c, 'video')),
               const SizedBox(height: 10),
             ],
             if (pr.gettoni > 0) ...[
-              PulsanteOro('🎟  Usa un gettone (ne hai ${pr.gettoni})', onTap: () => Navigator.pop(c, 'gettone')),
+              PulsanteOro(tr('🎟  Usa un gettone (ne hai {gettoni})', {'gettoni': pr.gettoni}), onTap: () => Navigator.pop(c, 'gettone')),
               const SizedBox(height: 10),
             ],
             PulsanteScuro(
               icona: Icons.stars_rounded,
-              testo: 'Usa $prezzoExtra monete (ne hai ${pr.monete})',
+              testo: tr('Usa {prezzoExtra} monete (ne hai {monete})', {'prezzoExtra': prezzoExtra, 'monete': pr.monete}),
               onTap: pr.monete >= prezzoExtra ? () => Navigator.pop(c, 'monete') : null,
             ),
             if (daily)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 10),
-                child: Text('Nel Daily niente video: è uguale per tutti.', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+                child: Text(tr('Nel Daily niente video: è uguale per tutti.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
               ),
           ]),
         ),
@@ -697,8 +698,8 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     if (scelta == 'video') {
       ok = await widget.gioco.guardaVideoPremio();
       if (!ok && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Nessun video disponibile in questo momento, riprova tra poco.'), backgroundColor: Color(0xFF241C3A)));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(tr('Nessun video disponibile in questo momento, riprova tra poco.')), backgroundColor: Color(0xFF241C3A)));
       }
     } else if (scelta == 'gettone') {
       ok = await pr.usaGettone();
@@ -725,7 +726,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
           title: Text(titolo, style: serif(20)),
           content: Text(testo, style: const TextStyle(color: kSmorto)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla', style: TextStyle(color: kSmorto))),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
             SizedBox(width: 110, child: PulsanteOro(si, altezza: 42, dimensione: 15, onTap: () => Navigator.pop(c, true))),
           ],
         ),
@@ -735,9 +736,9 @@ class _SchermataPartitaState extends State<SchermataPartita> {
   Future<void> _rivela() async {
     if (_p.finita) return;
     final duello = widget.duelloConcluso != null;
-    final ok = await _conferma(duello ? 'Abbandonare il duello?' : 'Sei sicuro?',
-      duello ? 'Con la resa concedi il duello all’avversario. Vedrai la soluzione quando il server confermerà il risultato.'
-             : 'La parola verrà rivelata e la partita non darà punti.', duello ? 'Abbandona' : 'Rivela');
+    final ok = await _conferma(duello ? tr('Abbandonare il duello?') : tr('Sei sicuro?'),
+      duello ? tr('Con la resa concedi il duello all’avversario. Vedrai la soluzione quando il server confermerà il risultato.')
+             : tr('La parola verrà rivelata e la partita non darà punti.'), duello ? tr('Abbandona') : tr('Rivela'));
     if (ok && mounted && !_uscendo && !_p.finita) {
       setState(_p.arrenditi);
       await _concludi();
@@ -765,8 +766,8 @@ class _SchermataPartitaState extends State<SchermataPartita> {
   Future<void> _salta() async {
     if (_p.finita) return;
     final ok = _daVotare
-        ? await chiediVotoUscita(context, widget.gioco, widget.enigma, esci: 'Salta')
-        : await _conferma('Saltare l\'enigma?', 'Passi al prossimo senza scoprire la parola.', 'Salta');
+        ? await chiediVotoUscita(context, widget.gioco, widget.enigma, esci: tr('Salta'))
+        : await _conferma(tr('Saltare l\'enigma?'), tr('Passi al prossimo senza scoprire la parola.'), tr('Salta'));
     if (ok) {
       _p.arrenditi();
       await _concludi(mostraFine: false);
@@ -802,7 +803,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
         onCerca: () => _chiudi(true),
         onHome: () => _chiudi(false),
         onRiepilogo: () async {
-          final cerca = await mostraFineGioco(context, _p, g, premio, continua: 'Cerca un avversario', percorsoSolo: true);
+          final cerca = await mostraFineGioco(context, _p, g, premio, continua: tr('Cerca un avversario'), percorsoSolo: true);
           if (mounted) await _chiudi(cerca);
         },
       );
@@ -890,7 +891,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                         ),
                       if (_sussurri.isNotEmpty || _ponti.isNotEmpty)
                         ExpansionTile(
-                          title: const Text('Suggerimenti raccolti', style: TextStyle(color: kCiano, fontSize: 13)),
+                          title: Text(tr('Suggerimenti raccolti'), style: TextStyle(color: kCiano, fontSize: 13)),
                           children: [
                             for (final t in _sussurri.reversed) _Sussurro(testo: t),
                             for (final (tentato, frase) in _ponti.reversed)
@@ -902,10 +903,10 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                           onPressed: _chiedendo ? null : _sussurro,
                           icon: const Icon(Icons.auto_awesome, color: kCiano, size: 18),
                           label: Text(_chiedendo
-                              ? 'Surrexi ci pensa…'
+                              ? tr('Surrexi ci pensa…')
                               : _armato == 'surrexi'
-                                  ? 'Tocca ancora per chiedere · 30 🪙'
-                                  : 'Chiedi un indizio a Surrexi · 30 🪙'),
+                                  ? tr('Tocca ancora per chiedere · 30 🪙')
+                                  : tr('Chiedi un indizio a Surrexi · 30 🪙')),
                         ),
                     ];
                     final comandi = [
@@ -927,7 +928,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                             itemBuilder: (_, index) {
                               final t = tentativiInVista[index];
                               return Center(child: Tooltip(
-                                message: t == migliore ? 'Migliore parola' : t == ultimo ? 'Ultima parola' : 'Tentativo ${t.ordine}',
+                                message: t == migliore ? tr('Migliore parola') : t == ultimo ? tr('Ultima parola') : tr('Tentativo {ordine}', {'ordine': t.ordine}),
                                 child: Material(
                                   key: t == migliore ? _parolaRecord : null,
                                   color: t == migliore ? const Color(0xFF3B3046) : const Color(0xFF1B1932),
@@ -951,7 +952,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                               ));
                             },
                           ))),
-                          IconButton(onPressed: _mostraTentativi, tooltip: 'Tutte le parole usate',
+                          IconButton(onPressed: _mostraTentativi, tooltip: tr('Tutte le parole usate'),
                             icon: const Icon(Icons.history, color: kOroChiaro)),
                         ]),
                       ValueListenableBuilder(
@@ -970,7 +971,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                                 border: Border.all(color: avviso != null ? kArancio : kBordoOro),
                               ),
                               child: Text(
-                                avviso ?? (mostraCorrezione ? 'Corretta: $correzione' : testo.isEmpty ? 'Inserisci una parola…' : testo),
+                                avviso ?? (mostraCorrezione ? tr('Corretta: {correzione}', {'correzione': correzione}) : testo.isEmpty ? tr('Inserisci una parola…') : testo),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -981,7 +982,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                             )),
                             if (sconosciuta != null)
                               IconButton(
-                                tooltip: 'Segnala parola sconosciuta',
+                                tooltip: tr('Segnala parola sconosciuta'),
                                 onPressed: () => _segnalaTentativo(sconosciuta, null),
                                 icon: const Icon(Icons.flag_outlined),
                               ),
@@ -1012,20 +1013,20 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                           child: _p.altriIndizi || !_p.altriExtra
                               ? PulsanteScuro(
                                   icona: Icons.lightbulb_outline,
-                                  testo: _armato == 'indizio' ? 'Tocca ancora' : 'Indizio',
+                                  testo: _armato == 'indizio' ? tr('Tocca ancora') : tr('Indizio'),
                                   dettaglio: _armato == 'indizio' ? _costoIndizio : _dettaglioIndizio,
                                   evidenziato: _p.altriIndizi,
                                   onTap: _p.altriIndizi && !_p.finita ? _indizio : null)
                               : PulsanteScuro(
                                   icona: Icons.add_circle_outline,
-                                  testo: pr.gettoni > 0 ? 'Extra · 🎟${pr.gettoni}' : 'Extra',
+                                  testo: pr.gettoni > 0 ? tr('Extra · 🎟{gettoni}', {'gettoni': pr.gettoni}) : tr('Extra'),
                                   evidenziato: true,
                                   onTap: !_p.finita ? _extra : null)),
                       const SizedBox(width: 8),
-                      Expanded(child: PulsanteScuro(icona: duello ? Icons.logout_rounded : Icons.visibility_outlined, testo: duello ? 'Abbandona' : 'Rivela', onTap: _p.finita ? null : _rivela)),
+                      Expanded(child: PulsanteScuro(icona: duello ? Icons.logout_rounded : Icons.visibility_outlined, testo: duello ? tr('Abbandona') : tr('Rivela'), onTap: _p.finita ? null : _rivela)),
                       if (widget.modo != Modo.daily && !duello) ...[
                         const SizedBox(width: 8),
-                        Expanded(child: PulsanteScuro(icona: Icons.skip_next_outlined, testo: 'Salta', onTap: _p.finita ? null : _salta)),
+                        Expanded(child: PulsanteScuro(icona: Icons.skip_next_outlined, testo: tr('Salta'), onTap: _p.finita ? null : _salta)),
                       ],
                     ]),
                       const SizedBox(height: 4),
@@ -1072,10 +1073,10 @@ class _Indietro extends StatelessWidget {
               border: Border.all(color: const Color(0xFF8A7049)),
               color: const Color(0x55241C3A),
             ),
-            child: const Row(mainAxisSize: MainAxisSize.min, children: [
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.arrow_back, color: kOroChiaro, size: 18),
               SizedBox(width: 6),
-              Text('Indietro', style: TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w600)),
+              Text(tr('Indietro'), style: TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w600)),
             ]),
           ),
         ),
@@ -1181,12 +1182,12 @@ class _FasciaIndizi extends StatelessWidget {
           }),
         child: KeyedSubtree(key: ValueKey(ultimo.numero), child: ultimo),
       ))),
-      IconButton(tooltip: 'Indizi già letti', icon: SigilloStellare(Emblema.atlante, indizi.length < 2 ? kSmorto : kOroChiaro, 31),
+      IconButton(tooltip: tr('Indizi già letti'), icon: SigilloStellare(Emblema.atlante, indizi.length < 2 ? kSmorto : kOroChiaro, 31),
         onPressed: indizi.length < 2 ? null : () => showModalBottomSheet<void>(
           context: context, showDragHandle: true, isScrollControlled: true,
           builder: (context) => SafeArea(child: ListView(shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
-            children: [Text('Indizi già letti', style: serif(22)), ...indizi.reversed])),
+            children: [Text(tr('Indizi già letti'), style: serif(22)), ...indizi.reversed])),
         )),
     ]);
   }
@@ -1206,19 +1207,19 @@ class _Indizio extends StatelessWidget {
     builder: (context) => SafeArea(child: SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Indizio $numero', style: serif(23)),
+        Text(tr('Indizio {numero}', {'numero': numero}), style: serif(23)),
         const SizedBox(height: 12),
         Text(testo, style: const TextStyle(color: kTesto, fontSize: 17, height: 1.4)),
         const SizedBox(height: 20),
-        const Text('Ti aiuta a trovare la parola?', style: TextStyle(color: kSmorto)),
+        Text(tr('Ti aiuta a trovare la parola?'), style: TextStyle(color: kSmorto)),
         const SizedBox(height: 10),
         Wrap(spacing: 12, runSpacing: 8, children: [
           OutlinedButton.icon(
             onPressed: () { Navigator.pop(context); onVoto!(true); },
-            icon: const Icon(Icons.thumb_up_alt_outlined), label: const Text('Indizio chiaro')),
+            icon: const Icon(Icons.thumb_up_alt_outlined), label: Text(tr('Indizio chiaro'))),
           OutlinedButton.icon(
             onPressed: () { Navigator.pop(context); onVoto!(false); },
-            icon: const Icon(Icons.thumb_down_alt_outlined), label: const Text('Da migliorare')),
+            icon: const Icon(Icons.thumb_down_alt_outlined), label: Text(tr('Da migliorare'))),
         ]),
       ]),
     )),
@@ -1234,8 +1235,8 @@ class _Indizio extends StatelessWidget {
         side: BorderSide(color: recente ? kCiano : const Color(0x554D587B),
           width: recente ? 1.2 : .7)),
       child: Semantics(
-        label: extra ? 'Indizio extra $numero' : 'Indizio $numero',
-        hint: onVoto == null ? null : 'Tocca per leggere e valutare',
+        label: extra ? tr('Indizio extra {numero}', {'numero': numero}) : tr('Indizio {numero}', {'numero': numero}),
+        hint: onVoto == null ? null : tr('Tocca per leggere e valutare'),
         child: InkWell(
           onTap: onVoto == null ? null : () => _valuta(context),
           child: Padding(
@@ -1303,7 +1304,7 @@ class _RigaTentativo extends StatelessWidget {
         Expanded(child: Text(t.parola, style: const TextStyle(fontSize: 17, color: kTesto))),
         const SizedBox(width: 8),
         Text(formattaPct(t.percentuale), style: TextStyle(color: col, fontWeight: FontWeight.w700)),
-        IconButton(tooltip: 'Segnala valutazione', onPressed: onSegnala, icon: const Icon(Icons.flag_outlined, size: 19)),
+        IconButton(tooltip: tr('Segnala valutazione'), onPressed: onSegnala, icon: const Icon(Icons.flag_outlined, size: 19)),
       ]),
     );
   }
@@ -1417,7 +1418,7 @@ class _CaldoFreddo extends StatelessWidget {
   Widget build(BuildContext context) {
     final (t, c) = temperaturaAffinita(migliore.percentuale);
     final messaggio = motivo == null
-        ? 'Record · ${migliore.parola} · ${formattaPct(migliore.percentuale)} · $t'
+        ? tr('Record · {parola} · {percentuale} · {t}', {'parola': migliore.parola, 'percentuale': formattaPct(migliore.percentuale), 't': t})
         : '${migliore.parola} · $motivo';
     return SizedBox(height: math.max(30, MediaQuery.textScalerOf(context).scale(13) * 1.5),
       child: Semantics(liveRegion: motivo != null, child: TextButton(

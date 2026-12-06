@@ -2,6 +2,7 @@ import 'marchio.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../tema.dart';
+import '../servizi/lingua.dart';
 
 /// Introduzione animata: punti sparsi che si collegano e formano la «A»,
 /// poi compare Allusive e «100% Allusive».
@@ -60,7 +61,7 @@ class _IntroAnimataState extends State<IntroAnimata> with SingleTickerProviderSt
             const SizedBox(height: 8),
             Opacity(
               opacity: cento,
-              child: Text('${(100 * cento).round()}% Allusive', style: const TextStyle(color: kCiano, fontSize: 16, letterSpacing: 2)),
+              child: Text(tr('{cento}% Allusive', {'cento': (100 * cento).round()}), style: const TextStyle(color: kCiano, fontSize: 16, letterSpacing: 2)),
             ),
           ]);
         },

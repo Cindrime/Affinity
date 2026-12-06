@@ -4,6 +4,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+import 'lingua.dart';
 
 /// Idea 79: una sola notifica al giorno, all'ora scelta dal giocatore (o nessuna).
 /// È locale: la programma il telefono, il server non sa nulla.
@@ -20,7 +21,7 @@ class Notifiche {
     if (_pronto) return;
     tzdata.initializeTimeZones();
     try {
-      tz.setLocalLocation(tz.getLocation('Europe/Rome'));
+      tz.setLocalLocation(tz.getLocation(tr('Europe/Rome')));
     } catch (_) {}
     await _plugin.initialize(const InitializationSettings(
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
@@ -52,11 +53,11 @@ class Notifiche {
       if (!quando.isAfter(ora0)) quando = quando.add(const Duration(days: 1));
       await _plugin.zonedSchedule(
         1,
-        'Allusive',
-        'Il Daily di oggi ti aspetta: una parola nuova scelta da Surrexi.',
+        tr('Allusive'),
+        tr('Il Daily di oggi ti aspetta: una parola nuova scelta da Surrexi.'),
         quando,
-        const NotificationDetails(
-          android: AndroidNotificationDetails('daily', 'Daily', channelDescription: 'Una notifica al giorno per il Daily'),
+        NotificationDetails(
+          android: AndroidNotificationDetails('daily', tr('Daily'), channelDescription: tr('Una notifica al giorno per il Daily')),
           iOS: DarwinNotificationDetails(),
         ),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
@@ -96,11 +97,11 @@ class Notifiche {
       if (!quando.isAfter(ora0)) quando = quando.add(const Duration(days: 1));
       await _plugin.zonedSchedule(
         2,
-        'Torneo serale',
-        'Tra 10 minuti si apre il torneo serale di Allusive: 5 enigmi, mezz\'ora, premi ai primi 3.',
+        tr('Torneo serale'),
+        tr('Tra 10 minuti si apre il torneo serale di Allusive: 5 enigmi, mezz\'ora, premi ai primi 3.'),
         quando,
-        const NotificationDetails(
-          android: AndroidNotificationDetails('serale', 'Torneo serale', channelDescription: 'Avviso 10 minuti prima del torneo serale'),
+        NotificationDetails(
+          android: AndroidNotificationDetails('serale', tr('Torneo serale'), channelDescription: tr('Avviso 10 minuti prima del torneo serale')),
           iOS: DarwinNotificationDetails(),
         ),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,

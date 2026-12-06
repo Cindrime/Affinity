@@ -6,6 +6,7 @@ import '../tema.dart';
 import '../widget/scena_destinazione.dart';
 import 'minigiochi.dart';
 import 'partita.dart';
+import '../servizi/lingua.dart';
 
 /// Accesso pulito alle attività brevi: Daily e minigiochi.
 class SchermataAltreModalita extends StatefulWidget {
@@ -22,11 +23,11 @@ class _SchermataAltreModalitaState extends State<SchermataAltreModalita> {
     final enigma = await g.dailyDiOggi();
     if (!mounted) return;
     if (enigma == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Daily non disponibile in questo momento. Riprova tra poco.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Daily non disponibile in questo momento. Riprova tra poco.'))));
       return;
     }
     if (g.progressi.dailyFatta(g.oggiDaily)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('La Daily di oggi è già completata.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('La Daily di oggi è già completata.'))));
       return;
     }
     await Navigator.of(context).push(MaterialPageRoute(
@@ -45,22 +46,22 @@ class _SchermataAltreModalitaState extends State<SchermataAltreModalita> {
       body: Cosmo(scena: 'atlante', child: SafeArea(child: Column(children: [
         TestataScena(arte: 'atlante', child: Row(children: [
           IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
-          Expanded(child: Text('Altre modalità', style: serif(23, color: kOroTitolo))),
+          Expanded(child: Text(tr('Altre modalità'), style: serif(23, color: kOroTitolo))),
         ])),
         Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 28), children: [
-          CartaDestinazione(titolo: 'Daily', principale: true,
-            descrizione: iniziale ? Gioco.avvisoPercorsoSolo : completata ? 'La parola di oggi è completata. Un nuovo enigma ti aspetta domani.' : 'Una parola al giorno, lo stesso enigma per tutta la community.${g.temaDaily == null ? '' : '\nQuesta settimana: ${g.temaDaily}.'}',
+          CartaDestinazione(titolo: tr('Daily'), principale: true,
+            descrizione: iniziale ? Gioco.avvisoPercorsoSolo : completata ? tr('La parola di oggi è completata. Un nuovo enigma ti aspetta domani.') : 'Una parola al giorno, lo stesso enigma per tutta la community.${g.temaDaily == null ? '' : '\nQuesta settimana: ${g.temaDaily}.'}',
             arte: kImgArte('orizzonte'), icona: Icons.wb_twilight_rounded,
-            azione: iniziale ? 'Dopo il Solo' : completata ? 'Completata' : 'Gioca il Daily',
+            azione: iniziale ? tr('Dopo il Solo') : completata ? tr('Completata') : tr('Gioca il Daily'),
             onTap: iniziale || completata ? null : _daily),
           const SizedBox(height: 16),
-          CartaDestinazione(titolo: 'Storie', descrizione: 'Detective, Avventura e la tua biblioteca di espansioni.',
-            arte: kImgArte('atlante'), icona: Icons.auto_stories_rounded, azione: 'Apri Storie',
+          CartaDestinazione(titolo: tr('Storie'), descrizione: tr('Detective, Avventura e la tua biblioteca di espansioni.'),
+            arte: kImgArte('atlante'), icona: Icons.auto_stories_rounded, azione: tr('Apri Storie'),
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataStorie(gioco: g)))),
           const SizedBox(height: 16),
-          CartaDestinazione(titolo: 'Minigiochi', descrizione: iniziale ? Gioco.avvisoPercorsoSolo : 'Catena, Intruso, Ponte, Ordina e Svela. Scegli la tua prossima sfida.',
+          CartaDestinazione(titolo: tr('Minigiochi'), descrizione: iniziale ? Gioco.avvisoPercorsoSolo : tr('Catena, Intruso, Ponte, Ordina e Svela. Scegli la tua prossima sfida.'),
             arte: kImgArte('neurale'), icona: Icons.sports_esports_rounded,
-            accento: kCiano, azione: iniziale ? 'Dopo il Solo' : 'Scegli un minigioco',
+            accento: kCiano, azione: iniziale ? tr('Dopo il Solo') : tr('Scegli un minigioco'),
             onTap: iniziale ? null : () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => SchermataMinigiochi(gioco: g)))),
         ])),

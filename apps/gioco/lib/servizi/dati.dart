@@ -22,6 +22,7 @@ import 'stagioni.dart';
 import 'missioni_stagione.dart';
 import '../tema.dart';
 import '../widget/collezione.dart';
+import 'lingua.dart';
 
 /// Archivio sul telefono.
 class ArchivioTelefono implements Archivio {
@@ -107,7 +108,7 @@ class Progressi {
   Map<String, int> giorniDaily = {};
   int monete = 120;
   String? ultimaDaily;
-  String nome = 'Giocatore';
+  String nome = tr('Giocatore');
   String cornice = 'nessuna';
   String titolo = '';
   String ritratto = 'avatar';
@@ -247,9 +248,9 @@ class Progressi {
   int get puntiAlProssimo => 400 - punti % 400;
 
   /// Gradi: il livello sblocca la prova, la prova fa salire di grado.
-  static const gradi = <(int, String)>[
-    (1, 'Recluta'), (3, 'Apprendista'), (6, 'Esploratore'), (10, 'Cercatore'), (15, 'Associatore'),
-    (21, 'Stratega'), (28, 'Maestro'), (36, 'Gran Maestro'), (46, 'Mente Cosmica'), (60, 'Leggenda'),
+  static List<(int, String)> get gradi => <(int, String)>[
+    (1, tr('Recluta')), (3, tr('Apprendista')), (6, tr('Esploratore')), (10, tr('Cercatore')), (15, tr('Associatore')),
+    (21, tr('Stratega')), (28, tr('Maestro')), (36, tr('Gran Maestro')), (46, tr('Mente Cosmica')), (60, tr('Leggenda')),
     (80, 'INFINITY'),
   ];
   int get _gradoDalLivello {
@@ -603,7 +604,7 @@ class Gioco {
     await prefs.setBool('$percorso-scena-classificata', false);
   }
 
-  static const avvisoPercorsoSolo = 'Completa i dieci enigmi iniziali in Solo per giocare a questa modalità.';
+  static String get avvisoPercorsoSolo => tr('Completa i dieci enigmi iniziali in Solo per giocare a questa modalità.');
   Enigma? get prossimoSolo => soloRisolti < catalogo.solo.length ? catalogo.perId(catalogo.solo[soloRisolti]) : null;
 
   List<String> get semiCostellazioniSolo => [
@@ -932,14 +933,14 @@ class Gioco {
 
     final p = pasqua();
     final feste = <(String, String, DateTime, DateTime)>[
-      ('natale', 'Natale', DateTime(a, 12, 1), DateTime(a, 12, 26)),
-      ('capodanno', 'Capodanno', DateTime(a, 12, 27), DateTime(a, 12, 31)),
-      ('capodanno', 'Capodanno', DateTime(a, 1, 1), DateTime(a, 1, 6)),
-      ('sanvalentino', 'San Valentino', DateTime(a, 2, 7), DateTime(a, 2, 14)),
-      ('carnevale', 'Carnevale', p.subtract(const Duration(days: 57)), p.subtract(const Duration(days: 46))),
-      ('pasqua', 'Pasqua', p.subtract(const Duration(days: 10)), p.add(const Duration(days: 1))),
-      ('ferragosto', 'Ferragosto', DateTime(a, 8, 5), DateTime(a, 8, 16)),
-      ('halloween', 'Halloween', DateTime(a, 10, 18), DateTime(a, 10, 31)),
+      ('natale', tr('Natale'), DateTime(a, 12, 1), DateTime(a, 12, 26)),
+      ('capodanno', tr('Capodanno'), DateTime(a, 12, 27), DateTime(a, 12, 31)),
+      ('capodanno', tr('Capodanno'), DateTime(a, 1, 1), DateTime(a, 1, 6)),
+      ('sanvalentino', tr('San Valentino'), DateTime(a, 2, 7), DateTime(a, 2, 14)),
+      ('carnevale', tr('Carnevale'), p.subtract(const Duration(days: 57)), p.subtract(const Duration(days: 46))),
+      ('pasqua', tr('Pasqua'), p.subtract(const Duration(days: 10)), p.add(const Duration(days: 1))),
+      ('ferragosto', tr('Ferragosto'), DateTime(a, 8, 5), DateTime(a, 8, 16)),
+      ('halloween', tr('Halloween'), DateTime(a, 10, 18), DateTime(a, 10, 31)),
     ];
     for (final f in feste) {
       if (!g.isBefore(f.$3) && !g.isAfter(f.$4)) return (f.$1, f.$2);

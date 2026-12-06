@@ -35,7 +35,7 @@ class AffinityApp extends StatelessWidget {
       child: ValueListenableBuilder<String>(
         valueListenable: Lingua.codice,
         builder: (_, __, ___) => MaterialApp(
-        title: 'Allusive',
+        title: tr('Allusive'),
         debugShowCheckedModeBanner: false,
         // lingue (dicembre 2026): i bottoni di sistema (copia, incolla, calendario) seguono la lingua del gioco
         locale: Lingua.locale,
@@ -109,7 +109,7 @@ class _AvvioState extends State<_Avvio> {
                 child: s.hasError
                     ? Padding(
                         padding: const EdgeInsets.all(24),
-                        child: Text('Non riesco ad aprire il gioco:\n${s.error}', textAlign: TextAlign.center),
+                        child: Text(tr('Non riesco ad aprire il gioco:\n{error}', {'error': s.error}), textAlign: TextAlign.center),
                       )
                     : switch (_primaApertura) {
                         null => const SizedBox.shrink(),

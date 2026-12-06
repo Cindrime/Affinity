@@ -7,6 +7,7 @@ import '../servizi/effetti.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
 import '../widget/tastiera.dart';
+import '../servizi/lingua.dart';
 
 /// Detective, versione giallo (2/12/2026): Surrexi scrive un caso con sospettati e capitoli.
 /// In ogni capitolo si trova la parola nascosta, che sblocca gli indizi: per ognuno si decide
@@ -44,7 +45,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   String? _accusato, _moventeScelto;
   List<String> _moventi = const [];
 
-  static const _temi = ['Un museo di notte', 'Un treno per Venezia', 'Una villa sul lago', 'Un circo', 'Una nave da crociera', 'Un castello in montagna'];
+  static List<String> get _temi => [tr('Un museo di notte'), tr('Un treno per Venezia'), tr('Una villa sul lago'), tr('Un circo'), tr('Una nave da crociera'), tr('Un castello in montagna')];
 
   @override
   void initState() {
@@ -95,8 +96,8 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       _carica = false;
       if (c == null) {
         _avviso = g.aehtra.ultimoStato == 503 || g.aehtra.ultimoStato == 0
-            ? 'Surrexi si sta svegliando: riprova tra un minuto.'
-            : 'Surrexi non è riuscita a scrivere un giallo convincente. Riprova.';
+            ? tr('Surrexi si sta svegliando: riprova tra un minuto.')
+            : tr('Surrexi non è riuscita a scrivere un giallo convincente. Riprova.');
       } else {
         _inizia(c);
       }
@@ -157,7 +158,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
     final a = await g.valutaEnigma(e, t);
     _valutando = false;
     if (!mounted || _trovata || _c.parola != e.parola) return;
-    if (a.datiMancanti) { setState(() => _avviso = 'Percentuali non disponibili. Riprova tra poco.'); return; }
+    if (a.datiMancanti) { setState(() => _avviso = tr('Percentuali non disponibili. Riprova tra poco.')); return; }
     setState(() => _scritto = '');
     if (a.esatta) {
       Effetti.vibra(3);
@@ -166,7 +167,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       return;
     }
     if (a.percentuale == null) {
-      _aggiornaCaso(() => _avviso = 'Non conosco «$t»: prova un\'altra parola');
+      _aggiornaCaso(() => _avviso = tr('Non conosco «{t}»: prova un\'altra parola', {'t': t}));
       return;
     }
     Effetti.vibra(a.percentuale! >= 70 ? 2 : 1);
@@ -292,7 +293,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: const Color(0xFF4E4392)),
                     ),
-                    child: Text(_scritto.isEmpty ? 'La parola nascosta…' : _scritto, style: TextStyle(color: _scritto.isEmpty ? kSmorto : kTesto, fontSize: 18)),
+                    child: Text(_scritto.isEmpty ? tr('La parola nascosta…') : _scritto, style: TextStyle(color: _scritto.isEmpty ? kSmorto : kTesto, fontSize: 18)),
                   ),
                 ),
                 Tastiera(
@@ -322,26 +323,26 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
         ),
         const SizedBox(height: 16),
         if (!_carica) ...[
-          PulsanteOro('Apri un nuovo caso', onTap: _pronto),
+          PulsanteOro(tr('Apri un nuovo caso'), onTap: _pronto),
           const SizedBox(height: 8),
           Text(
               _nessunoPronto
-                  ? 'Hai già giocato tutti i casi pronti. Surrexi ne prepara di nuovi ogni giorno: intanto puoi fargliene scrivere uno adesso.'
-                  : 'I casi pronti sono scritti da Surrexi e controllati prima di arrivare a te.',
+                  ? tr('Hai già giocato tutti i casi pronti. Surrexi ne prepara di nuovi ogni giorno: intanto puoi fargliene scrivere uno adesso.')
+                  : tr('I casi pronti sono scritti da Surrexi e controllati prima di arrivare a te.'),
               textAlign: TextAlign.center,
               style: TextStyle(color: _nessunoPronto ? kOroChiaro : kSmorto, fontSize: 13)),
           const SizedBox(height: 18),
         ],
-        Text('Oppure fai scrivere a Surrexi un caso adesso', style: serif(17)),
+        Text(tr('Oppure fai scrivere a Surrexi un caso adesso'), style: serif(17)),
         const SizedBox(height: 4),
-        const Text('Scegli dove si svolge: ci vuole qualche minuto.', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+        Text(tr('Scegli dove si svolge: ci vuole qualche minuto.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
         const SizedBox(height: 10),
         if (_carica)
-          const Column(children: [
+          Column(children: [
             SizedBox(height: 20),
             CircularProgressIndicator(color: kOro),
             SizedBox(height: 10),
-            Text('Surrexi sta preparando il caso…', textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
+            Text(tr('Surrexi sta preparando il caso…'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
           ])
         else
           for (final t in _temi)
@@ -362,9 +363,9 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   /// I sospettati: toccarli li scarta (o li riporta tra le ipotesi).
   Widget _sospettati({bool tocco = true}) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Text('Sospettati', style: serif(16, color: kOroTitolo)),
+          Text(tr('Sospettati'), style: serif(16, color: kOroTitolo)),
           const SizedBox(width: 8),
-          if (tocco) const Expanded(child: Text('tocca per scartare un\'ipotesi', style: TextStyle(color: kSmorto, fontSize: 11.5))),
+          if (tocco) Expanded(child: Text(tr('tocca per scartare un\'ipotesi'), style: TextStyle(color: kSmorto, fontSize: 11.5))),
         ]),
         const SizedBox(height: 6),
         Wrap(spacing: 8, runSpacing: 8, children: [
@@ -430,7 +431,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           ),
         ),
         const SizedBox(height: 6),
-        const Text('Trova la parola nascosta per sbloccare gli indizi del capitolo.', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+        Text(tr('Trova la parola nascosta per sbloccare gli indizi del capitolo.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 6, children: [
           for (final t in _tentativi.take(6))
@@ -448,17 +449,17 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           child: TextButton.icon(
             onPressed: _indizio ? null : () => _aggiornaCaso(() => _indizio = true),
             icon: const Icon(Icons.lightbulb_outline, color: kCiano, size: 18),
-            label: Text(_indizio ? _c.aiuto : 'Aiuto', softWrap: true, style: const TextStyle(color: kCiano)),
+            label: Text(_indizio ? _c.aiuto : tr('Aiuto'), softWrap: true, style: const TextStyle(color: kCiano)),
           ),
         ),
         Row(children: [
           TextButton(
             onPressed: _iniziale ? null : () => _aggiornaCaso(() => _iniziale = true),
-            child: Text(_iniziale ? 'Inizia con «${_c.parola![0].toUpperCase()}», ${_c.parola!.length} lettere' : 'Iniziale',
+            child: Text(_iniziale ? tr('Inizia con «{toUpperCase}», {parola} lettere', {'toUpperCase': _c.parola![0].toUpperCase(), 'parola': _c.parola!.length}) : tr('Iniziale'),
                 style: const TextStyle(color: kSmorto)),
           ),
           const Spacer(),
-          TextButton(onPressed: () => _sblocca(aiutato: true), child: const Text('Svela', style: TextStyle(color: kSmorto))),
+          TextButton(onPressed: () => _sblocca(aiutato: true), child: Text(tr('Svela'), style: TextStyle(color: kSmorto))),
         ]),
       ];
 
@@ -477,14 +478,14 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           Row(children: [
             const Icon(Icons.search_rounded, color: kOroChiaro, size: 18),
             const SizedBox(width: 6),
-            Text('Indizi del capitolo', style: serif(17, color: kOroTitolo)),
+            Text(tr('Indizi del capitolo'), style: serif(17, color: kOroTitolo)),
           ]),
-          const Text('Tieni quelli che portano al colpevole, scarta le piste false.', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+          Text(tr('Tieni quelli che portano al colpevole, scarta le piste false.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
           const SizedBox(height: 8),
           for (var i = 0; i < _c.indizi.length; i++) _cartaIndizio(i),
         ],
         const SizedBox(height: 8),
-        PulsanteOro(_ultimo ? 'Unisci gli indizi' : 'Capitolo successivo', onTap: _capitoloDeciso ? _prossimo : null),
+        PulsanteOro(_ultimo ? tr('Unisci gli indizi') : tr('Capitolo successivo'), onTap: _capitoloDeciso ? _prossimo : null),
       ];
 
   Widget _cartaIndizio(int i) {
@@ -519,19 +520,19 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
                 decoration: scelta == false ? TextDecoration.lineThrough : null)),
         const SizedBox(height: 10),
         Row(children: [
-          bottone('Tieni', true, Icons.push_pin_rounded, const Color(0xFF8EE6B0)),
+          bottone(tr('Tieni'), true, Icons.push_pin_rounded, const Color(0xFF8EE6B0)),
           const SizedBox(width: 10),
-          bottone('Scarta', false, Icons.close_rounded, const Color(0xFFFF9B9B)),
+          bottone(tr('Scarta'), false, Icons.close_rounded, const Color(0xFFFF9B9B)),
         ]),
       ]),
     );
   }
 
   Widget _grandeIndizio() => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
-        Text('Gli indizi che hai tenuto', style: serif(19, color: kOroTitolo)),
+        Text(tr('Gli indizi che hai tenuto'), style: serif(19, color: kOroTitolo)),
         const SizedBox(height: 8),
         if (_tenuti.isEmpty)
-          const Text('Non hai tenuto nessun indizio.', style: TextStyle(color: kSmorto))
+          Text(tr('Non hai tenuto nessun indizio.'), style: TextStyle(color: kSmorto))
         else
           for (final i in _tenuti)
             Padding(
@@ -554,25 +555,25 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           child: Column(children: [
             Icon(_perfetto ? Icons.auto_awesome_rounded : Icons.blur_on_rounded, color: _perfetto ? kOroChiaro : kSmorto, size: 30),
             const SizedBox(height: 6),
-            Text(_perfetto ? 'Il grande indizio' : 'Gli indizi non combaciano', style: serif(21, color: _perfetto ? kOroTitolo : kTesto)),
+            Text(_perfetto ? tr('Il grande indizio') : tr('Gli indizi non combaciano'), style: serif(21, color: _perfetto ? kOroTitolo : kTesto)),
             const SizedBox(height: 8),
             Text(
               _perfetto
                   ? _caso!.indizioFinale
-                  : 'Qualcosa non torna: tra quelli che hai tenuto c\'è una pista falsa, oppure hai scartato un indizio vero. Il quadro resta sfocato: dovrai fidarti del tuo intuito.',
+                  : tr('Qualcosa non torna: tra quelli che hai tenuto c\'è una pista falsa, oppure hai scartato un indizio vero. Il quadro resta sfocato: dovrai fidarti del tuo intuito.'),
               textAlign: TextAlign.center,
               style: TextStyle(color: kTesto, fontSize: 15.5, height: 1.45, fontStyle: _perfetto ? FontStyle.italic : null),
             ),
           ]),
         ),
         const SizedBox(height: 18),
-        PulsanteOro('Accusa il colpevole', onTap: () => _aggiornaCaso(() => _fase = _Fase.accusa)),
+        PulsanteOro(tr('Accusa il colpevole'), onTap: () => _aggiornaCaso(() => _fase = _Fase.accusa)),
       ]);
 
   Widget _accusaVista() => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
-        Text('Chi è il colpevole?', style: serif(22, color: kOroTitolo)),
+        Text(tr('Chi è il colpevole?'), style: serif(22, color: kOroTitolo)),
         const SizedBox(height: 4),
-        const Text('Hai una sola accusa.', style: TextStyle(color: kSmorto)),
+        Text(tr('Hai una sola accusa.'), style: TextStyle(color: kSmorto)),
         const SizedBox(height: 12),
         for (final s in _caso!.sospettati)
           Padding(
@@ -584,19 +585,19 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: kOro.withValues(alpha: .5))),
                 leading: const Icon(Icons.person_rounded, color: kOroChiaro),
                 title: Text(s.nome, style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700)),
-                subtitle: Text(_scartati.contains(s.nome) ? '${s.ruolo} · scartato' : s.ruolo, style: const TextStyle(color: kSmorto)),
+                subtitle: Text(_scartati.contains(s.nome) ? tr('{ruolo} · scartato', {'ruolo': s.ruolo}) : s.ruolo, style: const TextStyle(color: kSmorto)),
                 trailing: const Icon(Icons.gavel_rounded, color: Color(0xFFFF9B9B)),
                 onTap: () => _accusa(s.nome),
               ),
             ),
           ),
-        TextButton(onPressed: () => _aggiornaCaso(() => _fase = _Fase.grandeIndizio), child: const Text('Rivedi gli indizi', style: TextStyle(color: kSmorto))),
+        TextButton(onPressed: () => _aggiornaCaso(() => _fase = _Fase.grandeIndizio), child: Text(tr('Rivedi gli indizi'), style: TextStyle(color: kSmorto))),
       ]);
 
   Widget _moventeVista() => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
-        Text('Perché l\'ha fatto?', style: serif(22, color: kOroTitolo)),
+        Text(tr('Perché l\'ha fatto?'), style: serif(22, color: kOroTitolo)),
         const SizedBox(height: 4),
-        Text('Hai accusato $_accusato. Ora scegli il movente.', style: const TextStyle(color: kSmorto)),
+        Text(tr('Hai accusato {accusato}. Ora scegli il movente.', {'accusato': _accusato}), style: const TextStyle(color: kSmorto)),
         const SizedBox(height: 12),
         for (final m in _moventi)
           Padding(
@@ -617,26 +618,26 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
             Icon(_colpevoleGiusto ? Icons.verified_rounded : Icons.help_outline_rounded,
                 color: _colpevoleGiusto ? const Color(0xFF8EE6B0) : const Color(0xFFFF9B9B), size: 40),
             const SizedBox(height: 6),
-            Text(_colpevoleGiusto ? 'Caso risolto!' : 'Il colpevole è sfuggito', style: serif(24)),
+            Text(_colpevoleGiusto ? tr('Caso risolto!') : tr('Il colpevole è sfuggito'), style: serif(24)),
             const SizedBox(height: 8),
-            Text('Il colpevole era ${_caso!.colpevole}.', style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w700)),
+            Text(tr('Il colpevole era {colpevole}.', {'colpevole': _caso!.colpevole}), style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w700)),
             if (_caso!.movente.isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text('Movente: ${_caso!.movente}', textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, height: 1.35)),
+              Text(tr('Movente: {movente}', {'movente': _caso!.movente}), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, height: 1.35)),
             ],
             if (_moventi.isNotEmpty) ...[
               const SizedBox(height: 6),
-              Text(_moventeGiusto ? 'Hai indovinato anche il movente.' : 'Il movente che hai scelto non era quello giusto.',
+              Text(_moventeGiusto ? tr('Hai indovinato anche il movente.') : tr('Il movente che hai scelto non era quello giusto.'),
                   style: TextStyle(color: _moventeGiusto ? const Color(0xFF8EE6B0) : kSmorto, fontSize: 13)),
             ],
             const SizedBox(height: 10),
-            Text('Indizi giudicati bene: $_scelteGiuste su ${_tuttiConScelta.length}', style: const TextStyle(color: kSmorto)),
+            Text(tr('Indizi giudicati bene: {scelteGiuste} su {tuttiConScelta}', {'scelteGiuste': _scelteGiuste, 'tuttiConScelta': _tuttiConScelta.length}), style: const TextStyle(color: kSmorto)),
             const SizedBox(height: 8),
             Monete(_monete, dimensione: 22),
           ]),
         ),
         const SizedBox(height: 14),
-        Text('Come stavano davvero le cose', style: serif(17, color: kOroTitolo)),
+        Text(tr('Come stavano davvero le cose'), style: serif(17, color: kOroTitolo)),
         const SizedBox(height: 8),
         for (final (i, s) in _tuttiConScelta)
           Padding(
@@ -650,14 +651,14 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text.rich(TextSpan(style: const TextStyle(color: kTesto, fontSize: 14, height: 1.4), children: [
-                  TextSpan(text: i.vero ? 'Vero · ' : 'Pista falsa · ', style: TextStyle(color: i.vero ? kOroChiaro : kSmorto, fontWeight: FontWeight.w700)),
+                  TextSpan(text: i.vero ? tr('Vero · ') : tr('Pista falsa · '), style: TextStyle(color: i.vero ? kOroChiaro : kSmorto, fontWeight: FontWeight.w700)),
                   TextSpan(text: i.testo),
                 ])),
               ),
             ]),
           ),
         const SizedBox(height: 14),
-        PulsanteOro('Un altro caso', onTap: () => _aggiornaCaso(() {
+        PulsanteOro(tr('Un altro caso'), onTap: () => _aggiornaCaso(() {
               _caso = null;
               _nessunoPronto = false;
             })),

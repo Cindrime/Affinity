@@ -3,6 +3,7 @@ import '../servizi/dati.dart';
 import '../tema.dart';
 import 'allenamento.dart';
 import 'tutorial.dart';
+import '../servizi/lingua.dart';
 
 class SchermataIntro extends StatefulWidget {
   final Gioco gioco;
@@ -33,8 +34,8 @@ class _SchermataIntroState extends State<SchermataIntro> {
   Widget build(BuildContext context) => Allenamento(
       gioco: widget.gioco,
       enigma: enigma,
-      titolo: 'La prima parola',
+      titolo: tr('La prima parola'),
       risolta: widget.gioco.risoltoInSolo,
       esci: chiudi,
-      azioni: (_) => PulsanteOro('Continua', onTap: chiudi));
+      azioni: (_) => PulsanteOro(tr('Continua'), onTap: chiudi));
 }

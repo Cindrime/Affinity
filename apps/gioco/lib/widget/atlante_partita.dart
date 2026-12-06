@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../tema.dart';
+import '../servizi/lingua.dart';
 
 /// La posizione orizzontale è l'ordine del tentativo, quella verticale la sua affinità.
 class MappaTentativi extends CustomPainter {
@@ -118,13 +119,13 @@ Future<Uint8List> cartolinaPartita(
   }
 
   riga('A F F I N I T Y', 40, 30, kOroChiaro);
-  riga('La mia costellazione', 100, 54, Colors.white);
+  riga(tr('La mia costellazione'), 100, 54, Colors.white);
   canvas.save();
   canvas.translate(52, 205);
   MappaTentativi(valori).paint(canvas, const Size(856, 310));
   canvas.restore();
-  riga(risolta ? 'Parola trovata' : 'Percorso esplorato', 552, 39, kOroChiaro);
-  riga('${valori.length} tentativi  ·  $indizi indizi', 620, 29, Colors.white);
+  riga(risolta ? tr('Parola trovata') : tr('Percorso esplorato'), 552, 39, kOroChiaro);
+  riga(tr('{valori} tentativi  ·  {indizi} indizi', {'valori': valori.length, 'indizi': indizi}), 620, 29, Colors.white);
   final picture = recorder.endRecording();
   final image = await picture.toImage(960, 720);
   try {

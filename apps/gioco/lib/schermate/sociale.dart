@@ -5,6 +5,7 @@ import '../tema.dart';
 import '../widget/avatar.dart';
 import '../widget/collezione.dart' show kImgEmblema;
 import 'negozio.dart' show Intestazione;
+import '../servizi/lingua.dart';
 
 void _avviso(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
 
@@ -13,9 +14,9 @@ String _quando(String iso) {
   if (d == null) return '';
   final m = DateTime.now().difference(d).inMinutes;
   if (m < 2) return 'adesso';
-  if (m < 60) return '$m min fa';
-  if (m < 60 * 24) return '${m ~/ 60} h fa';
-  return '${m ~/ (60 * 24)} g fa';
+  if (m < 60) return tr('{m} min fa', {'m': m});
+  if (m < 60 * 24) return tr('{m} h fa', {'m': m ~/ 60});
+  return tr('{m} g fa', {'m': m ~/ (60 * 24)});
 }
 
 // ================================================================ idea 1: profilo pubblico (+ idea 11: regala monete)
@@ -60,8 +61,8 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF1C1838),
-        title: Text('Regala monete a @${widget.nick}', style: serif(19)),
-        content: Text('Ne hai ${pr.monete}. Fino a 300 al giorno.', style: const TextStyle(color: kSmorto)),
+        title: Text(tr('Regala monete a @{nick}', {'nick': widget.nick}), style: serif(19)),
+        content: Text(tr('Ne hai {monete}. Fino a 300 al giorno.', {'monete': pr.monete}), style: const TextStyle(color: kSmorto)),
         actions: [
           for (final n in [20, 50, 100])
             TextButton(
@@ -81,7 +82,7 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> {
     pr.monete -= quante;
     await pr.salva();
     if (!mounted) return;
-    _avviso(context, '🎁 $quante monete inviate a @${widget.nick}');
+    _avviso(context, tr('🎁 {quante} monete inviate a @{nick}', {'quante': quante, 'nick': widget.nick}));
     setState(() {});
   }
 
@@ -134,32 +135,32 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> {
                       Pannello(
                         child: Column(children: [
                           if (d['simulato']==true) ...[
-                            Row(children:[_dato("${d['duello']}",'Elo duelli'),_dato("${d['vittorie']}",'vittorie'),_dato("${d['pareggi']}",'pareggi')]),
+                            Row(children:[_dato("${d['duello']}",tr('Elo duelli')),_dato("${d['vittorie']}",'vittorie'),_dato("${d['pareggi']}",'pareggi')]),
                             const SizedBox(height:12),
-                            Row(children:[_dato("${d['partiteCircuito']}",'duelli nel circuito'),_dato("${d['partiteControGiocatori']}",'duelli con giocatori'),_dato("${d['puntiCircuito']}",'punti circuito')]),
+                            Row(children:[_dato("${d['partiteCircuito']}",tr('duelli nel circuito')),_dato("${d['partiteControGiocatori']}",tr('duelli con giocatori')),_dato("${d['puntiCircuito']}",tr('punti circuito'))]),
                           ] else ...[
                           Row(children: [
                             _dato('${d['livello']}', 'livello'),
-                            _dato('${d['elo']}', 'livello onesto'),
-                            _dato('${d['duello']}', 'Elo duelli'),
+                            _dato('${d['elo']}', tr('livello onesto')),
+                            _dato('${d['duello']}', tr('Elo duelli')),
                           ]),
                           const SizedBox(height: 12),
                           Row(children: [
                             _dato('${d['partite']}', 'partite'),
                             _dato('${d['vittorie']}', 'vittorie'),
-                            _dato('${d['serie']}', 'serie record'),
+                            _dato('${d['serie']}', tr('serie record')),
                           ]),
                           const SizedBox(height: 12),
                           Row(children: [
-                            _dato('${d['settimana']}', 'punti settimana'),
-                            _dato('${d['mese']}', 'punti stagione'),
-                            _dato(_quando((d['ultimo'] ?? '').toString()), 'ultima partita'),
+                            _dato('${d['settimana']}', tr('punti settimana')),
+                            _dato('${d['mese']}', tr('punti stagione')),
+                            _dato(_quando((d['ultimo'] ?? '').toString()), tr('ultima partita')),
                           ]),
                           ],
                         ]),
                       ),
                       const SizedBox(height: 16),
-                      if (d['amico'] == true) PulsanteOro('🎁 Regala monete', onTap: _regala),
+                      if (d['amico'] == true) PulsanteOro(tr('🎁 Regala monete'), onTap: _regala),
                     ]),
             ),
           ]),
@@ -202,10 +203,10 @@ class _SchermataAttivitaState extends State<SchermataAttivita> {
         body: Cosmo(scena: 'lanterne', 
           child: SafeArea(
             child: Column(children: [
-              Intestazione(gioco: widget.gioco, titolo: 'Cosa fanno gli amici'),
+              Intestazione(gioco: widget.gioco, titolo: tr('Cosa fanno gli amici')),
               Expanded(
                 child: !widget.gioco.account.registrato
-                    ? InvitoAccount(widget.gioco, 'Accedi per seguire le attività dei tuoi amici.')
+                    ? InvitoAccount(widget.gioco, tr('Accedi per seguire le attività dei tuoi amici.'))
                     : _l == null
                     ? const Center(child: CircularProgressIndicator(color: kOro))
                     : RefreshIndicator(
@@ -214,7 +215,7 @@ class _SchermataAttivitaState extends State<SchermataAttivita> {
                         child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 20), children: [
                           if (_errore != null) ErroreCaricamento(_errore!, riprova: _carica),
                           if (_l!.isEmpty && _errore == null)
-                            const Text('Ancora niente: quando i tuoi amici trovano parole, vincono duelli o entrano in un club, lo vedi qui.',
+                            Text(tr('Ancora niente: quando i tuoi amici trovano parole, vincono duelli o entrano in un club, lo vedi qui.'),
                                 style: TextStyle(color: kSmorto)),
                           for (final x in _l!)
                             ListTile(

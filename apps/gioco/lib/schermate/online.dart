@@ -11,6 +11,7 @@ import 'negozio.dart' show Intestazione;
 import 'partita.dart';
 import 'tornei_online.dart';
 import 'torneo_serale.dart';
+import '../servizi/lingua.dart';
 
 // ---------------------------------------------------------------- idee 13 e 5: classifica globale e tra amici
 
@@ -85,32 +86,32 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
       body: Cosmo(scena: 'anfiteatro', 
         child: SafeArea(
           child: Column(children: [
-            Intestazione(gioco: g, titolo: 'Classifica'),
+            Intestazione(gioco: g, titolo: tr('Classifica')),
             SizedBox(
               height: 46,
               child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [
-                _scelta('livello', 'Abilità enigmi', _tipo, (v) => _tipo = v),
-                _scelta('settimana', 'Settimana', _tipo, (v) => _tipo = v),
-                _scelta('mese', 'Stagione (mese)', _tipo, (v) => _tipo = v),
-                _scelta('duelli', 'Classificata 1v1', _tipo, (v) => _tipo = v),
-                _scelta('rivali', 'Circuito dei rivali', _tipo, (v) => _tipo = v),
+                _scelta('livello', tr('Abilità enigmi'), _tipo, (v) => _tipo = v),
+                _scelta('settimana', tr('Settimana'), _tipo, (v) => _tipo = v),
+                _scelta('mese', tr('Stagione (mese)'), _tipo, (v) => _tipo = v),
+                _scelta('duelli', tr('Classificata 1v1'), _tipo, (v) => _tipo = v),
+                _scelta('rivali', tr('Circuito dei rivali'), _tipo, (v) => _tipo = v),
               ]),
             ),
             if (_tipo != 'rivali') SizedBox(
               height: 46,
               child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [
-                _scelta('tutti', '🌍 Tutti', _ambito, (v) => _ambito = v),
-                _scelta('amici', '👥 Amici', _ambito, (v) => _ambito = v),
+                _scelta('tutti', tr('🌍 Tutti'), _ambito, (v) => _ambito = v),
+                _scelta('amici', tr('👥 Amici'), _ambito, (v) => _ambito = v),
               ]),
             ),
             if (_tipo == 'mese')
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(16, 0, 16, 4),
-                child: Text('Stagione: a fine mese 1° posto 1000 monete e titolo «Campione», dal 2° al 10° 400 e «Élite», fino al 100° 100 e «Stella».',
+                child: Text(tr('Stagione: a fine mese 1° posto 1000 monete e titolo «Campione», dal 2° al 10° 400 e «Élite», fino al 100° 100 e «Stella».'),
                     style: TextStyle(color: kSmorto, fontSize: 12.5)),
               ),
             if (!g.account.registrato && widget.prova == null)
-              Expanded(child: InvitoAccount(g, 'Accedi per vedere la classifica e confrontare i tuoi risultati.'))
+              Expanded(child: InvitoAccount(g, tr('Accedi per vedere la classifica e confrontare i tuoi risultati.')))
             else if (_tipo == 'rivali')
               Expanded(child: RivaliClassica(gioco: g))
             else
@@ -120,8 +121,8 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                     : _errore != null
                         ? ErroreCaricamento(_errore!, riprova: _aggiorna)
                         : lista.isEmpty
-                            ? const Center(
-                                child: Text('Ancora nessuno qui: gioca una partita!', style: TextStyle(color: kSmorto)))
+                            ? Center(
+                                child: Text(tr('Ancora nessuno qui: gioca una partita!'), style: TextStyle(color: kSmorto)))
                             : RefreshIndicator(
                                 color: kOro,
                                 onRefresh: _aggiorna,
@@ -160,7 +161,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                                             if ((x['sigla'] ?? '').toString().isNotEmpty)
                                               TextSpan(text: '[${x['sigla']}] ', style: const TextStyle(color: kCiano, fontSize: 13, fontWeight: FontWeight.w800)),
                                             TextSpan(text: '@${x['nick']}'),
-                                            if (x['simulato']==true) const TextSpan(text: ' · Rivale', style: TextStyle(color: kSmorto, fontSize: 12)),
+                                            if (x['simulato']==true) TextSpan(text: tr(' · Rivale'), style: TextStyle(color: kSmorto, fontSize: 12)),
                                           ]), style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w600)),
                                         )),
                                         Text(_valore(x['valore'] as num), style: const TextStyle(color: kOro, fontWeight: FontWeight.w700)),
@@ -246,26 +247,26 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
       body: Cosmo(scena: 'anfiteatro', 
         child: SafeArea(
           child: Column(children: [
-            Intestazione(gioco: g, titolo: widget.soloParty ? 'Tornei Party' : 'Tornei'),
+            Intestazione(gioco: g, titolo: widget.soloParty ? tr('Tornei Party') : tr('Tornei')),
             Expanded(
               child: !g.account.registrato && widget.prova == null
-                  ? InvitoAccount(g, widget.soloParty ? 'Accedi per creare un torneo privato o entrare con un codice.' : 'Accedi per iscriverti ai tornei e seguire le partite.')
+                  ? InvitoAccount(g, widget.soloParty ? tr('Accedi per creare un torneo privato o entrare con un codice.') : tr('Accedi per iscriverti ai tornei e seguire le partite.'))
                   : widget.soloParty
                       ? ListView(padding: const EdgeInsets.all(16), children: [TorneiOnline(gioco: g, soloParty: true)])
                       : ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 20), children: [
                           TorneiOnline(gioco: g),
                           TorneoSerale(gioco: g),
-                          Text('Torneo del weekend', style: serif(21, color: kOroTitolo)),
+                          Text(tr('Torneo del weekend'), style: serif(21, color: kOroTitolo)),
                           const SizedBox(height: 8),
                           if (d == null)
                             _errore != null ? ErroreCaricamento(_errore!, riprova: _aggiorna)
-                                : const LinearProgressIndicator(semanticsLabel: 'Caricamento del torneo del weekend')
+                                : LinearProgressIndicator(semanticsLabel: tr('Caricamento del torneo del weekend'))
                           else ...[
                             Pannello(
                               child: Column(children: [
                                 Image.asset('assets/grafica/coppe/coppa_torneo.webp', height: 90),
                                 const SizedBox(height: 6),
-                                Text(attivo ? 'Il torneo è aperto!' : 'Il torneo apre sabato', style: serif(21)),
+                                Text(attivo ? tr('Il torneo è aperto!') : tr('Il torneo apre sabato'), style: serif(21)),
                                 const SizedBox(height: 4),
                                 Text(
                                     '5 enigmi uguali per tutti, si gioca sabato e domenica. Ogni enigma una volta sola: '
@@ -290,9 +291,9 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
                                   child: ListTile(
                                     enabled: attivo && !fatti.contains(i) && enigmi[i] != null,
                                     leading: Text('${i + 1}', style: serif(22, color: kOro)),
-                                    title: Text(fatti.contains(i) && enigmi[i] != null ? enigmi[i]!.parola.toUpperCase() : 'Enigma ${i + 1}',
+                                    title: Text(fatti.contains(i) && enigmi[i] != null ? enigmi[i]!.parola.toUpperCase() : tr('Enigma {i}', {'i': i + 1}),
                                         style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                                    subtitle: Text(fatti.contains(i) ? 'giocato' : enigmi[i] == null ? 'Questo enigma richiede un catalogo aggiornato' : (attivo ? 'tocca per giocare' : 'apre sabato'),
+                                    subtitle: Text(fatti.contains(i) ? 'giocato' : enigmi[i] == null ? tr('Questo enigma richiede un catalogo aggiornato') : (attivo ? tr('tocca per giocare') : tr('apre sabato')),
                                         style: const TextStyle(color: kSmorto)),
                                     trailing: Icon(fatti.contains(i) ? Icons.check_circle : Icons.play_circle_outline,
                                         color: fatti.contains(i) ? const Color(0xFF7BE0A0) : kOroChiaro),
@@ -302,7 +303,7 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
                               ),
                             if (lista.isNotEmpty) ...[
                               const SizedBox(height: 10),
-                              Text('Classifica del torneo', style: serif(19)),
+                              Text(tr('Classifica del torneo'), style: serif(19)),
                               const SizedBox(height: 8),
                               for (var k = 0; k < lista.length; k++)
                                 Padding(
@@ -353,7 +354,7 @@ Future<void> giocaControLoki(BuildContext context, Gioco g) async {
   ));
   if (!context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-    content: Text(vinta ? 'Hai battuto LOKI: +15 monete!' : 'LOKI ha vinto questa volta. «Ritenta, se hai coraggio.»'),
+    content: Text(vinta ? tr('Hai battuto LOKI: +15 monete!') : tr('LOKI ha vinto questa volta. «Ritenta, se hai coraggio.»')),
     backgroundColor: const Color(0xFF241C3A),
   ));
 }
@@ -401,7 +402,7 @@ class _BarraLokiState extends State<_BarraLoki> {
         const Icon(Icons.bolt, color: Color(0xFFFF9B9B), size: 20),
         const SizedBox(width: 6),
         Expanded(
-          child: Text(fatto ? '🏆 LOKI ha trovato la parola' : 'LOKI: ${formattaPct(pct)}',
+          child: Text(fatto ? tr('🏆 LOKI ha trovato la parola') : 'LOKI: ${formattaPct(pct)}',
               style: const TextStyle(color: kTesto, fontSize: 14, fontWeight: FontWeight.w600)),
         ),
         SizedBox(

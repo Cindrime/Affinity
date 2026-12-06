@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:motore_gioco/motore_gioco.dart';
 import '../widget/avatar.dart';
 import 'dati.dart';
+import 'lingua.dart';
 
 /// Una missione del giorno (idea 91).
 class Missione {
@@ -103,10 +104,10 @@ class Obiettivi {
       final rare = [for (final c in Cornice.tutte) if (c.prezzo > 0 && c.prezzo <= 500 && !pr.posseduti.contains(c.id)) c]..shuffle();
       if (rare.isNotEmpty) {
         pr.posseduti.add(rare.first.id);
-        oggetto = 'Cornice «${rare.first.nome}»';
+        oggetto = tr('Cornice «{nome}»', {'nome': rare.first.nome});
       } else {
         pr.gettoni += 3;
-        oggetto = '3 gettoni indizio';
+        oggetto = tr('3 gettoni indizio');
       }
     }
     await pr.guadagna('accesso', monete, rif: '$giorno');

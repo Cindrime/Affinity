@@ -56,7 +56,7 @@ class CartaDestinazione extends StatelessWidget {
   final VoidCallback? onTap;
   final bool principale;
   final Widget? sigillo;
-  const CartaDestinazione({
+  CartaDestinazione({
     super.key, required this.titolo, required this.descrizione, required this.arte,
     required this.icona, required this.onTap, this.azione = 'Apri',
     this.accento = kOro, this.principale = false, this.sigillo,

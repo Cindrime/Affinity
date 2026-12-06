@@ -1,6 +1,7 @@
 import 'package:motore_gioco/motore_gioco.dart';
 
 import 'aehtra_gioco.dart';
+import 'lingua.dart';
 
 /// Osserva solo tentativi accettati. Ogni voce interviene al massimo una volta.
 class VociClassica {
@@ -30,16 +31,16 @@ class VociClassica {
         _atlas = true;
         return _sicuro(
             p,
-            const Commento(
-                Personaggio.atlas, 'Nuova pista. Quale indizio la sostiene?'));
+            Commento(
+                Personaggio.atlas, tr('Nuova pista. Quale indizio la sostiene?')));
       }
     }
     if (!_nova && _senzaRecord >= 3) {
       _nova = true;
       return _sicuro(
           p,
-          const Commento(
-              Personaggio.nova, 'Riparti dalla tua parola più vicina.'));
+          Commento(
+              Personaggio.nova, tr('Riparti dalla tua parola più vicina.')));
     }
     return null;
   }
@@ -51,8 +52,8 @@ class VociClassica {
         p.extraSvelati != 0) return null;
     return _sicuro(
         p,
-        const Commento(
-            Personaggio.loki, 'Un solo indizio? Questa te la concedo.'));
+        Commento(
+            Personaggio.loki, tr('Un solo indizio? Questa te la concedo.')));
   }
 
   static Commento? _sicuro(Partita p, Commento c) =>

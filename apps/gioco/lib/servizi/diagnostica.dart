@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../tema.dart';
 import '../versione.dart';
 import 'dati.dart';
+import 'lingua.dart';
 
 /// Diagnostica dell’app: errori inviati da soli, statistiche d'uso, versione nuova, «Segnala un problema».
 class Diagnostica {
@@ -95,7 +96,7 @@ class Diagnostica {
 /// Il modulo «Segnala un problema»: testo libero + dove + versione e telefono (aggiunti da soli).
 Future<void> segnalaProblema(BuildContext context, Gioco g, {String? dove}) async {
   if (!g.account.registrato) {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Crea un account dal profilo per mandare segnalazioni.')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Crea un account dal profilo per mandare segnalazioni.'))));
     return;
   }
   final versione = await VersioneApp.installata;
@@ -105,9 +106,9 @@ Future<void> segnalaProblema(BuildContext context, Gioco g, {String? dove}) asyn
     context: context,
     builder: (c) => AlertDialog(
       backgroundColor: const Color(0xFF1C1838),
-      title: Text('Segnala un problema', style: serif(20)),
+      title: Text(tr('Segnala un problema'), style: serif(20)),
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Cosa è successo? Più dettagli scrivi (dove eri, cosa hai toccato), prima lo sistemiamo.',
+        Text(tr('Cosa è successo? Più dettagli scrivi (dove eri, cosa hai toccato), prima lo sistemiamo.'),
             style: TextStyle(color: kSmorto, height: 1.35)),
         const SizedBox(height: 10),
         TextField(
@@ -118,7 +119,7 @@ Future<void> segnalaProblema(BuildContext context, Gioco g, {String? dove}) asyn
           decoration: InputDecoration(
             filled: true,
             fillColor: const Color(0xFF15122C),
-            hintText: 'Es.: nel Duello la percentuale dell\'avversario resta ferma…',
+            hintText: tr('Es.: nel Duello la percentuale dell\'avversario resta ferma…'),
             hintStyle: const TextStyle(color: Color(0xFF8D86AB)),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
@@ -126,8 +127,8 @@ Future<void> segnalaProblema(BuildContext context, Gioco g, {String? dove}) asyn
         Text('Versione ${versione?.completa ?? 'sconosciuta'} · ${Diagnostica._sistema}', style: const TextStyle(color: kSmorto, fontSize: 11.5)),
       ]),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(c), child: const Text('Annulla', style: TextStyle(color: kSmorto))),
-        TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Invia', style: TextStyle(color: kOroChiaro))),
+        TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
+        TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Invia'), style: TextStyle(color: kOroChiaro))),
       ],
     ),
   );

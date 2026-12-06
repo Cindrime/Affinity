@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../servizi/lingua.dart';
 
 /// Simbolo e logotipo conservano i tracciati a ogni dimensione.
 class MarchioAffinity extends StatelessWidget {
@@ -14,7 +15,7 @@ class MarchioAffinity extends StatelessWidget {
     return SvgPicture.asset(
       'assets/grafica/marchio/$nome${chiaro ? '_inchiostro' : ''}.svg',
       height: altezza, fit: BoxFit.contain, alignment: Alignment.centerLeft,
-      semanticsLabel: 'Allusive',
+      semanticsLabel: tr('Allusive'),
     );
   }
 }

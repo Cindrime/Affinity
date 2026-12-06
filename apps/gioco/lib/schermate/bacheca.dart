@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
 import '../servizi/premi.dart';
 import '../tema.dart';
+import '../servizi/lingua.dart';
 
 /// La bacheca della collezione Allusive: badge, medaglie e trofei che si vincono giocando.
 /// Quelli non ancora vinti restano in ombra con la barra di quanto manca.
@@ -24,18 +25,18 @@ class SchermataBacheca extends StatelessWidget {
             child: Column(children: [
               TestataScena(arte: 'cittadella', child: Row(children: [
                 IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-                Expanded(child: Text('Bacheca', style: serif(24))),
+                Expanded(child: Text(tr('Bacheca'), style: serif(24))),
                 Padding(
                   padding: const EdgeInsets.only(right: 16),
                   child: Text('$vinti/${premiBacheca.length}', style: const TextStyle(color: kOro, fontSize: 15, fontWeight: FontWeight.w700)),
                 ),
               ])),
-              const TabBar(
+              TabBar(
                 indicatorColor: kOro,
                 labelColor: kOroChiaro,
                 unselectedLabelColor: kSmorto,
                 dividerColor: Colors.transparent,
-                tabs: [Tab(text: 'Badge'), Tab(text: 'Medaglie'), Tab(text: 'Trofei'), Tab(text: 'Ticket')],
+                tabs: [Tab(text: tr('Badge')), Tab(text: tr('Medaglie')), Tab(text: tr('Trofei')), Tab(text: tr('Ticket'))],
               ),
               Expanded(
                 child: TabBarView(children: [
@@ -160,11 +161,11 @@ void mostraPremio(BuildContext context, Progressi p, PremioStudio x) {
           Text(x.come, textAlign: TextAlign.center, style: const TextStyle(color: kTesto, fontSize: 15)),
           const SizedBox(height: 8),
           if (vinto)
-            Text(d == null ? 'Vinto' : 'Vinto il ${d.day} ${_mesi[d.month - 1]} ${d.year}', style: const TextStyle(color: kCiano, fontSize: 13))
+            Text(d == null ? tr('Vinto') : tr('Vinto il {day} {month} {year}', {'day': d.day, 'month': _mesi[d.month - 1], 'year': d.year}), style: const TextStyle(color: kCiano, fontSize: 13))
           else
             Text('${x.valore(p).clamp(0, x.soglia)} / ${x.soglia}', style: const TextStyle(color: kSmorto, fontSize: 13)),
           const SizedBox(height: 12),
-          PulsanteScuro(icona: Icons.close, testo: 'Chiudi', onTap: () => Navigator.pop(c)),
+          PulsanteScuro(icona: Icons.close, testo: tr('Chiudi'), onTap: () => Navigator.pop(c)),
         ]),
       ),
     ),
@@ -182,14 +183,14 @@ class _TicketMondialiState extends State<_TicketMondiali> {
   late var carica = widget.gioco.account.acc('collezione-mondiale');
   @override
   Widget build(BuildContext context) {
-    if (!widget.gioco.account.registrato) return InvitoAccount(widget.gioco, 'Accedi per vedere i tuoi ticket mondiali.');
+    if (!widget.gioco.account.registrato) return InvitoAccount(widget.gioco, tr('Accedi per vedere i tuoi ticket mondiali.'));
     return FutureBuilder(future: carica, builder: (context, snap) {
       if (!snap.hasData && !snap.hasError) return const Center(child: CircularProgressIndicator());
       final dati = snap.data?.$1;
       if (dati == null) return ErroreCaricamento(snap.data?.$2 ?? 'Impossibile caricare i ticket mondiali.', riprova: () => setState(() => carica = widget.gioco.account.acc('collezione-mondiale')));
       final tickets = (dati['biglietti'] as List? ?? const []).whereType<Map>();
       return ListView(padding: const EdgeInsets.all(16), children: [
-        if (tickets.isEmpty) const Pannello(child: Text('Vinci la finale del circuito per conquistare il tuo primo ticket mondiale.')),
+        if (tickets.isEmpty) Pannello(child: Text(tr('Vinci la finale del circuito per conquistare il tuo primo ticket mondiale.'))),
         for (final t in tickets) Pannello(child: ExpansionTile(
           leading: const Icon(Icons.workspace_premium, color:kOroChiaro),
           title: Text('Ticket mondiale · ${t['nome']}',style:serif(18)),
@@ -201,6 +202,6 @@ class _TicketMondialiState extends State<_TicketMondiali> {
   }
   String _data(dynamic valore) {
     final d = DateTime.tryParse(valore.toString())?.toLocal();
-    return d == null ? 'Data non disponibile' : '${d.day}/${d.month}/${d.year}';
+    return d == null ? tr('Data non disponibile') : '${d.day}/${d.month}/${d.year}';
   }
 }

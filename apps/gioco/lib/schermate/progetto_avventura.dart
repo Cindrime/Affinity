@@ -6,11 +6,12 @@ import '../servizi/dati.dart';
 import '../tema.dart';
 import 'avventura_espansione.dart';
 import 'revisione_cieca.dart';
+import '../servizi/lingua.dart';
 
 Map<String, dynamic> leggiProgettoAvventura(String testo) {
   var pulito = testo.trim().replaceAll(RegExp(r'^```(?:json)?\s*|\s*```$'), '');
   final dato = jsonDecode(pulito);
-  if (dato is! Map) throw const FormatException('Serve un oggetto JSON.');
+  if (dato is! Map) throw FormatException(tr('Serve un oggetto JSON.'));
   return Map<String, dynamic>.from(dato);
 }
 
@@ -52,11 +53,11 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
       'scena': 'osservatorio',
       'prologo': '',
       'epilogo': '',
-      'premio': 'Ricordo dell’avventura',
+      'premio': tr('Ricordo dell’avventura'),
       'capitoli': [
         for (var c = 0; c < n ~/ 5; c++)
           {
-            'titolo': 'Capitolo ${c + 1}',
+            'titolo': tr('Capitolo {c}', {'c': c + 1}),
             'tappe': [for (var j = 0; j < 5; j++) 'T${c * 5 + j + 1}']
           }
       ],
@@ -86,36 +87,36 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
         forza: true);
     if (risposta == null)
       throw StateError(
-          'Surrexi non ha risposto. La bozza resta qui: puoi completarla a mano o riprovare.');
+          tr('Surrexi non ha risposto. La bozza resta qui: puoi completarla a mano o riprovare.'));
     return leggiProgettoAvventura(risposta);
   }
 
   Future<void> _genera() async {
     if (_tema.text.trim().length < 3) {
-      setState(() => _errore = 'Descrivi prima il tema dell’avventura.');
+      setState(() => _errore = tr('Descrivi prima il tema dell’avventura.'));
       return;
     }
     if (_json.text.trim().isNotEmpty) {
       final ok = await showDialog<bool>(
           context: context,
           builder: (c) => AlertDialog(
-                  title: const Text('Sostituire la bozza aperta?'),
-                  content: const Text(
-                      'Copia il JSON se vuoi conservare questa versione.'),
+                  title: Text(tr('Sostituire la bozza aperta?')),
+                  content: Text(
+                      tr('Copia il JSON se vuoi conservare questa versione.')),
                   actions: [
                     TextButton(
                         onPressed: () => Navigator.pop(c, false),
-                        child: const Text('Mantieni')),
+                        child: Text(tr('Mantieni'))),
                     TextButton(
                         onPressed: () => Navigator.pop(c, true),
-                        child: const Text('Nuova generazione'))
+                        child: Text(tr('Nuova generazione')))
                   ]));
       if (ok != true || !mounted) return;
     }
     setState(() {
       _occupato = true;
       _errore = '';
-      _stato = 'Surrexi prepara la trama…';
+      _stato = tr('Surrexi prepara la trama…');
     });
     final n = {'piccolo': 5, 'medio': 10, 'grande': 20}[_taglia]!;
     try {
@@ -131,8 +132,8 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
           (p['tappe'] as List).length != n ||
           p['capitoli'] is! List ||
           (p['capitoli'] as List).length != n ~/ 5) {
-        throw const FormatException(
-            'Trama incompleta. Riprova o correggi il JSON.');
+        throw FormatException(
+            tr('Trama incompleta. Riprova o correggi il JSON.'));
       }
       p['taglia'] = _taglia;
       p['tema'] = _tema.text.trim();
@@ -149,7 +150,7 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
       for (var c = 0; c < n ~/ 5; c++) {
         if (!mounted) return;
         setState(
-            () => _stato = 'Indizi e scene · capitolo ${c + 1}/${n ~/ 5}…');
+            () => _stato = tr('Indizi e scene · capitolo {c}/{n}…', {'c': c + 1, 'n': n ~/ 5}));
         final gruppo = tappe.skip(c * 5).take(5).toList();
         final r = await _chiedi(
             'Restituisci SOLO JSON {"tappe":[...]}. Avventura: ${p['titolo']}. '
@@ -167,16 +168,16 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
         if (!mounted) return;
         final arr = r['tappe'];
         if (arr is! List || arr.length != 5)
-          throw const FormatException(
-              'Un capitolo è incompleto: completa la bozza conservata.');
+          throw FormatException(
+              tr('Un capitolo è incompleto: completa la bozza conservata.'));
         for (var j = 0; j < 5; j++) {
           final attesa = gruppo[j];
           final dati = arr[j];
           if (dati is! Map ||
               dati['id_editoriale'] != attesa['id_editoriale'] ||
               dati['parola'] != attesa['parola']) {
-            throw const FormatException(
-                'Surrexi ha cambiato l’ordine o una soluzione: correggi la bozza.');
+            throw FormatException(
+                tr('Surrexi ha cambiato l’ordine o una soluzione: correggi la bozza.'));
           }
           tappe[c * 5 + j] = Map<String, dynamic>.from(dati);
         }
@@ -184,7 +185,7 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
         _json.text = const JsonEncoder.withIndent('  ').convert(p);
       }
       setState(() => _stato =
-          'Bozza pronta. Controlla parole, ambiguità e racconto prima di importare.');
+          tr('Bozza pronta. Controlla parole, ambiguità e racconto prima di importare.'));
     } catch (e) {
       if (mounted) setState(() => _errore = e.toString());
     } finally {
@@ -201,7 +202,7 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
       final p = leggiProgettoAvventura(_json.text);
       final tappe = p['tappe'];
       if (tappe is! List || tappe.isEmpty)
-        throw const FormatException('Mancano le tappe.');
+        throw FormatException(tr('Mancano le tappe.'));
       final ignote = [
         for (final t in tappe)
           if (t is! Map ||
@@ -238,43 +239,43 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
               child: ListView(padding: const EdgeInsets.all(16), children: [
             Row(children: [
               const BackButton(),
-              Expanded(child: Text('Fucina delle avventure', style: serif(26)))
+              Expanded(child: Text(tr('Fucina delle avventure'), style: serif(26)))
             ]),
             Pannello(
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                  Text('Un racconto, cinque scoperte per capitolo',
+                  Text(tr('Un racconto, cinque scoperte per capitolo'),
                       style: serif(23, color: kOroChiaro)),
-                  const Text(
-                      'Incolla un progetto editoriale oppure chiedi una bozza a Surrexi. Importare crea enigmi da revisionare: non li pubblica e non li approva.'),
+                  Text(
+                      tr('Incolla un progetto editoriale oppure chiedi una bozza a Surrexi. Importare crea enigmi da revisionare: non li pubblica e non li approva.')),
                   TextField(
                       controller: _tema,
                       enabled: !_occupato,
                       decoration:
-                          const InputDecoration(labelText: 'Tema e atmosfera')),
+                          InputDecoration(labelText: tr('Tema e atmosfera'))),
                   DropdownButton<String>(
                       value: _taglia,
                       isExpanded: true,
-                      items: const [
+                      items: [
                         DropdownMenuItem(
                             value: 'piccolo',
-                            child: Text('Piccola · 5 tappe · 1 capitolo')),
+                            child: Text(tr('Piccola · 5 tappe · 1 capitolo'))),
                         DropdownMenuItem(
                             value: 'medio',
-                            child: Text('Media · 10 tappe · 2 capitoli')),
+                            child: Text(tr('Media · 10 tappe · 2 capitoli'))),
                         DropdownMenuItem(
                             value: 'grande',
-                            child: Text('Grande · 20 tappe · 4 capitoli'))
+                            child: Text(tr('Grande · 20 tappe · 4 capitoli')))
                       ],
                       onChanged: _occupato
                           ? null
                           : (v) => setState(() => _taglia = v!)),
-                  PulsanteOro('Prepara con Surrexi',
+                  PulsanteOro(tr('Prepara con Surrexi'),
                       onTap: _occupato ? null : _genera),
                   TextButton(
                       onPressed: _occupato ? null : _modello,
-                      child: const Text('Crea un modello vuoto')),
+                      child: Text(tr('Crea un modello vuoto'))),
                 ])),
             if (_occupato) const LinearProgressIndicator(),
             if (_stato.isNotEmpty)
@@ -291,8 +292,8 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
                 minLines: 12,
                 maxLines: 24,
                 style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
-                decoration: const InputDecoration(
-                    labelText: 'Progetto JSON · modificabile',
+                decoration: InputDecoration(
+                    labelText: tr('Progetto JSON · modificabile'),
                     alignLabelWithHint: true,
                     border: OutlineInputBorder())),
             TextButton.icon(
@@ -300,8 +301,8 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
                   await Clipboard.setData(ClipboardData(text: _json.text));
                 },
                 icon: const Icon(Icons.copy),
-                label: const Text('Copia bozza per conservarla')),
-            PulsanteOro('Importa come bozza da revisionare',
+                label: Text(tr('Copia bozza per conservarla'))),
+            PulsanteOro(tr('Importa come bozza da revisionare'),
                 onTap: _occupato ? null : _importa),
           ]))));
 }
@@ -380,10 +381,10 @@ class _RevisioneState extends State<RevisioneAvventura> {
                   actions: [
                     TextButton(
                         onPressed: () => Navigator.pop(ctx, false),
-                        child: const Text('Annulla')),
+                        child: Text(tr('Annulla'))),
                     FilledButton(
                         onPressed: () => Navigator.pop(ctx, true),
-                        child: const Text('Salva'))
+                        child: Text(tr('Salva')))
                   ])) ??
       false;
 
@@ -391,16 +392,16 @@ class _RevisioneState extends State<RevisioneAvventura> {
     final nuovo = Map<String, dynamic>.from(e);
     final indizi = List<String>.from(e['indizi'] as List);
     nuovo['indizi'] = indizi;
-    final si = await _editor('Rifinisci l’enigma', [
-      _campo('Soluzione', e['parola'], (v) => nuovo['parola'] = v.trim(),
+    final si = await _editor(tr('Rifinisci l’enigma'), [
+      _campo(tr('Soluzione'), e['parola'], (v) => nuovo['parola'] = v.trim(),
           max: 60),
       for (var i = 0; i < indizi.length; i++)
-        _campo('Indizio ${i + 1}', indizi[i], (v) => indizi[i] = v, max: 220),
-      _campo('Definizione di fine partita', e['definizione'] ?? indizi.last,
+        _campo(tr('Indizio {i}', {'i': i + 1}), indizi[i], (v) => indizi[i] = v, max: 220),
+      _campo(tr('Definizione di fine partita'), e['definizione'] ?? indizi.last,
           (v) => nuovo['definizione'] = v,
           max: 300),
       _campo(
-          'Altre forme accettate, separate da virgola',
+          tr('Altre forme accettate, separate da virgola'),
           (e['forme'] as List? ?? []).join(', '),
           (v) => nuovo['forme'] = v
               .split(',')
@@ -411,7 +412,7 @@ class _RevisioneState extends State<RevisioneAvventura> {
     if (!si || !mounted) return;
     if (!widget.gioco.sasd.conosce(nuovo['parola'].toString())) {
       setState(() => _errore =
-          'La soluzione manca dal dizionario. Scegli una parola giocabile.');
+          tr('La soluzione manca dal dizionario. Scegli una parola giocabile.'));
       return;
     }
     _provati.remove(e['id']);
@@ -422,35 +423,35 @@ class _RevisioneState extends State<RevisioneAvventura> {
     final a =
         jsonDecode(jsonEncode(_dati!['avventura'])) as Map<String, dynamic>;
     final tappe = {for (final t in a['tappe'] as List) t['enigma']: t};
-    final si = await _editor('Racconto e ricordo finale', [
-      _campo('Prologo', a['prologo'], (v) => a['prologo'] = v, max: 600),
+    final si = await _editor(tr('Racconto e ricordo finale'), [
+      _campo(tr('Prologo'), a['prologo'], (v) => a['prologo'] = v, max: 600),
       for (final c in a['capitoli'] as List)
         ExpansionTile(
             title: Text(c['titolo']),
             children: [
-              _campo('Titolo del capitolo', c['titolo'], (v) => c['titolo'] = v,
+              _campo(tr('Titolo del capitolo'), c['titolo'], (v) => c['titolo'] = v,
                   max: 80),
-              _campo('Apertura del capitolo', c['introduzione'] ?? '',
+              _campo(tr('Apertura del capitolo'), c['introduzione'] ?? '',
                   (v) => c['introduzione'] = v),
               for (final id in c['tappe'] as List)
                 ExpansionTile(
                     title: Text(tappe[id]['titolo']),
                     children: [
-                      _campo('Titolo della tappa', tappe[id]['titolo'],
+                      _campo(tr('Titolo della tappa'), tappe[id]['titolo'],
                           (v) => tappe[id]['titolo'] = v,
                           max: 80),
-                      _campo('Scena prima dell’enigma', tappe[id]['prima'],
+                      _campo(tr('Scena prima dell’enigma'), tappe[id]['prima'],
                           (v) => tappe[id]['prima'] = v),
-                      _campo('Scena dopo la partita', tappe[id]['dopo'],
+                      _campo(tr('Scena dopo la partita'), tappe[id]['dopo'],
                           (v) => tappe[id]['dopo'] = v),
                     ],
                     maintainState: true),
-              _campo('Chiusura del capitolo', c['conclusione'] ?? '',
+              _campo(tr('Chiusura del capitolo'), c['conclusione'] ?? '',
                   (v) => c['conclusione'] = v),
             ],
             maintainState: true),
-      _campo('Epilogo', a['epilogo'], (v) => a['epilogo'] = v, max: 600),
-      _campo('Nome del ricordo cosmetico', a['premio'], (v) => a['premio'] = v,
+      _campo(tr('Epilogo'), a['epilogo'], (v) => a['epilogo'] = v, max: 600),
+      _campo(tr('Nome del ricordo cosmetico'), a['premio'], (v) => a['premio'] = v,
           max: 100),
     ]);
     if (!si || !mounted) return;
@@ -477,22 +478,22 @@ class _RevisioneState extends State<RevisioneAvventura> {
               Row(children: [
                 const BackButton(),
                 Expanded(
-                    child: Text('Revisione dell’avventura', style: serif(25)))
+                    child: Text(tr('Revisione dell’avventura'), style: serif(25)))
               ]),
               if (_errore != null)
                 Text(_errore!, style: const TextStyle(color: kOroChiaro)),
               if (_dati == null)
                 TextButton(
                     onPressed: _carica,
-                    child: const Text('Carica il percorso')),
+                    child: Text(tr('Carica il percorso'))),
               if (p != null) ...[
                 Text(p['titolo'].toString(), style: serif(23)),
                 Text(
                     '${enigmi.where((e) => _dati!['stati'][e['id']] == 'ok').length}/${enigmi.length} enigmi approvati · ${p['stato']}'),
-                const Text(
-                    'Prova gli indizi senza leggere la soluzione. Correggi le risposte alternative e controlla la continuità del racconto. La pubblicazione resta un’azione separata.'),
+                Text(
+                    tr('Prova gli indizi senza leggere la soluzione. Correggi le risposte alternative e controlla la continuità del racconto. La pubblicazione resta un’azione separata.')),
                 const SizedBox(height: 12),
-                PulsanteOro('Anteprima giocabile del percorso',
+                PulsanteOro(tr('Anteprima giocabile del percorso'),
                     onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
@@ -504,7 +505,7 @@ class _RevisioneState extends State<RevisioneAvventura> {
                 if (bozza)
                   TextButton(
                       onPressed: _occupato ? null : _trama,
-                      child: const Text('Modifica racconto, scene e ricordo')),
+                      child: Text(tr('Modifica racconto, scene e ricordo'))),
                 for (var i = 0; i < enigmi.length; i++)
                   Padding(
                       padding: const EdgeInsets.only(top: 12),
@@ -542,14 +543,14 @@ class _RevisioneState extends State<RevisioneAvventura> {
                                           }
                                         });
                                       },
-                                child: const Text('Prova alla cieca')),
+                                child: Text(tr('Prova alla cieca'))),
                             if (bozza) ...[
                               TextButton(
                                   onPressed: _occupato
                                       ? null
                                       : () => _modificaEnigma(enigmi[i]),
                                   child:
-                                      const Text('Modifica parola e indizi')),
+                                      Text(tr('Modifica parola e indizi'))),
                               OutlinedButton(
                                   onPressed: !_occupato &&
                                           _provati.contains(enigmi[i]['id']) &&
@@ -557,7 +558,7 @@ class _RevisioneState extends State<RevisioneAvventura> {
                                               'ok'
                                       ? () => _salvaEnigma(enigmi[i], 'ok')
                                       : null,
-                                  child: const Text('Approva questo enigma')),
+                                  child: Text(tr('Approva questo enigma'))),
                             ],
                           ]))),
               ],

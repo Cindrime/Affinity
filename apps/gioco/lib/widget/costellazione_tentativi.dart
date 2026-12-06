@@ -4,6 +4,7 @@ import 'package:motore_gioco/motore_gioco.dart';
 
 import '../tema.dart';
 import '../servizi/qualita_vfx.dart';
+import '../servizi/lingua.dart';
 
 /// Cielo dei tentativi dietro all'orbe. I nuovi tentativi occupano le posizioni libere.
 class RiquadroAffinita extends StatelessWidget {
@@ -252,17 +253,17 @@ class CostellazioneFinale extends StatelessWidget {
       (a, t) => a == null || t.percentuale > a.percentuale ? t : a);
     final frase = migliore == null ? null : spiega?.call(migliore.parola);
     if (frase != null && migliore != null && !tappe.any((x) => x.tentativo == migliore)) {
-      tappe.add((titolo:'Pista migliore', tentativo:migliore, salto:0));
+      tappe.add((titolo:tr('Pista migliore'), tentativo:migliore, salto:0));
       tappe.sort((a,b) => a.tentativo.ordine.compareTo(b.tentativo.ordine));
     }
     void apriLegame() => showDialog<void>(context: context, builder: (ctx) => AlertDialog(
-      title: Text('La pista di «${migliore!.parola}»'), content: Text(frase!),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Chiudi'))]));
+      title: Text(tr('La pista di «{parola}»', {'parola': migliore!.parola})), content: Text(frase!),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Chiudi')))]));
     final svolta = tappe.where((t) => t.salto > 0).firstOrNull;
     final animato = !MediaQuery.disableAnimationsOf(context) &&
         !MediaQuery.accessibleNavigationOf(context) && GraficaVfx.qualita.value != QualitaVfx.eco;
     return Column(children: [
-      Text('La tua costellazione', style: serif(19, color: kOroChiaro)),
+      Text(tr('La tua costellazione'), style: serif(19, color: kOroChiaro)),
       const SizedBox(height: 8),
       TweenAnimationBuilder<double>(
         tween: Tween(begin: animato ? 0 : 1, end: 1),
@@ -293,7 +294,7 @@ class CostellazioneFinale extends StatelessWidget {
       ),
       if (frase != null)
         TextButton.icon(onPressed: apriLegame, icon: const Icon(Icons.star, color:kOroChiaro),
-          label: Text('Il legame di «${migliore!.parola}»')),
+          label: Text(tr('Il legame di «{parola}»', {'parola': migliore!.parola}))),
       if (svolta != null)
         Padding(padding: const EdgeInsets.only(top: 8),
           child: Text('La svolta è stata «${svolta.tentativo.parola}» · +${svolta.salto.toStringAsFixed(2).replaceAll(".", ",")} punti',

@@ -17,6 +17,7 @@ import '../servizi/voci_classica.dart';
 import 'allenamento_temi.dart';
 import '../servizi/modi.dart';
 import 'partita.dart';
+import '../servizi/lingua.dart';
 
 void _avviso(BuildContext context, String t, {bool errore = false}) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(t),
@@ -43,7 +44,7 @@ Future<void> giocaLampo(BuildContext context, Gioco g) async {
           enigma: e,
           modo: Modo.classic,
           titolo: 'LAMPO · ${giocate + 1}/$enigmi${serie > 0 ? ' · ×${serie + 1}' : ''}',
-          etichettaContinua: giocate + 1 < enigmi ? 'Prossimo enigma' : 'Vedi il risultato',
+          etichettaContinua: giocate + 1 < enigmi ? tr('Prossimo enigma') : tr('Vedi il risultato'),
           limite: limite,
           onFine: (p) {
             if (!p.risolta) return;
@@ -90,12 +91,12 @@ class _FineLampo extends StatelessWidget {
   Widget build(BuildContext context) => AlertDialog(
         backgroundColor: const Color(0xFF14102C),
         icon: const Icon(Icons.bolt_rounded, color: Color(0xFFFFD978), size: 44),
-        title: Text(record ? 'Nuovo record!' : 'Sessione finita', style: serif(22), textAlign: TextAlign.center),
+        title: Text(record ? tr('Nuovo record!') : tr('Sessione finita'), style: serif(22), textAlign: TextAlign.center),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text('$punti punti', style: serif(34, color: kOroChiaro)),
           Text('$trovate trovate su $giocate${incompleta ? ' (sessione interrotta)' : ''}', style: const TextStyle(color: kSmorto)),
           const SizedBox(height: 6),
-          Text('Il tuo record: $migliore', style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
+          Text(tr('Il tuo record: {migliore}', {'migliore': migliore}), style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
           if (gioco.account.registrato) ...[
             const SizedBox(height: 14),
             FutureBuilder<(Map<String, dynamic>?, String?)>(
@@ -105,11 +106,11 @@ class _FineLampo extends StatelessWidget {
                 if (snap.connectionState != ConnectionState.done) {
                   return const SizedBox(height: 24, width: 24, child: CircularProgressIndicator(strokeWidth: 2, color: kOro));
                 }
-                if (amici.isEmpty) return const Text('Quando i tuoi amici giocano a Lampo, qui vedi i loro record.', textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 12.5));
+                if (amici.isEmpty) return Text(tr('Quando i tuoi amici giocano a Lampo, qui vedi i loro record.'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 12.5));
                 final righe = [...amici, {'nick': 'Tu', 'record': migliore, 'io': true}]
                   ..sort((a, b) => (b['record'] as num).compareTo(a['record'] as num));
                 return Column(mainAxisSize: MainAxisSize.min, children: [
-                  const Text('Record degli amici', style: TextStyle(color: kOro, fontWeight: FontWeight.w700)),
+                  Text(tr('Record degli amici'), style: TextStyle(color: kOro, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
                   for (final (i, x) in righe.take(6).indexed)
                     Padding(
@@ -127,8 +128,8 @@ class _FineLampo extends StatelessWidget {
           ],
         ])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Esci')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Altra sessione')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Esci'))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Altra sessione'))),
         ],
       );
 }
@@ -192,15 +193,15 @@ class _SchermataContrarioState extends State<SchermataContrario> {
     String radice(String x) => x.length <= 4 ? x : x.substring(0, x.length - 2);
     String? err;
     if (w.contains(' ')) {
-      err = 'Una parola sola per indizio';
+      err = tr('Una parola sola per indizio');
     } else if (!g.sasd.conosce(w)) {
-      err = 'Non conosco «$w»: prova un\'altra parola';
+      err = tr('Non conosco «{w}»: prova un\'altra parola', {'w': w});
     } else if (!AehtraGioco.nonSvela(w, _e.parola, _e.forme) || w.startsWith(radice(_e.parola)) || _e.parola.startsWith(radice(w))) {
-      err = 'Troppo facile: non puoi usare la parola stessa!';
+      err = tr('Troppo facile: non puoi usare la parola stessa!');
     } else if (_giri.any((x) => x.$1 == w)) {
-      err = 'L\'hai già data';
+      err = tr('L\'hai già data');
     } else if (!AehtraGioco.pulito(w)) {
-      err = 'Questa parola non va bene';
+      err = tr('Questa parola non va bene');
     }
     if (err != null) {
       setState(() => _errore = err);
@@ -227,7 +228,7 @@ class _SchermataContrarioState extends State<SchermataContrario> {
       await g.progressi.guadagna('ipotesi', premio);
       Effetti.suono('trovata');
       Effetti.vibra(3);
-      if (mounted) _avviso(context, 'Surrexi ha capito «${_e.parola}» con ${_giri.length} indizi: +$premio monete');
+      if (mounted) _avviso(context, tr('Surrexi ha capito «{parola}» con {giri} indizi: +{premio} monete', {'parola': _e.parola, 'giri': _giri.length, 'premio': premio}));
     } else if (_finita) {
       Effetti.suono('persa');
     } else {
@@ -240,15 +241,15 @@ class _SchermataContrarioState extends State<SchermataContrario> {
         body: Cosmo(scena: 'osservatorio', 
           child: SafeArea(
             child: Column(children: [
-              Intestazione(gioco: g, titolo: 'Al contrario'),
+              Intestazione(gioco: g, titolo: tr('Al contrario')),
               Expanded(
                 child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 8), children: [
                   Pannello(
                     child: Column(children: [
                       SegmentedButton<bool>(
-                        segments: const [
-                          ButtonSegment(value: false, label: Text('Facile'), icon: Icon(Icons.sentiment_satisfied_alt_rounded)),
-                          ButtonSegment(value: true, label: Text('Difficile'), icon: Icon(Icons.local_fire_department_rounded)),
+                        segments: [
+                          ButtonSegment(value: false, label: Text(tr('Facile')), icon: Icon(Icons.sentiment_satisfied_alt_rounded)),
+                          ButtonSegment(value: true, label: Text(tr('Difficile')), icon: Icon(Icons.local_fire_department_rounded)),
                         ],
                         selected: {_difficile},
                         showSelectedIcon: false,
@@ -258,14 +259,14 @@ class _SchermataContrarioState extends State<SchermataContrario> {
                         },
                       ),
                       const SizedBox(height: 4),
-                      Text(_difficile ? 'Parole più rare: fino a 60 monete' : 'Parole più comuni: fino a 40 monete',
+                      Text(_difficile ? tr('Parole più rare: fino a 60 monete') : tr('Parole più comuni: fino a 40 monete'),
                           style: const TextStyle(color: kSmorto, fontSize: 12)),
                       const SizedBox(height: 10),
                       const Text('LA TUA PAROLA SEGRETA', style: TextStyle(color: kSmorto, letterSpacing: 2, fontSize: 11)),
                       const SizedBox(height: 4),
                       Text(_e.parola.toUpperCase(), style: serif(32)),
                       const SizedBox(height: 6),
-                      Text('Scrivi un indizio alla volta (una parola). Surrexi prova a indovinare: hai $massimo indizi.',
+                      Text(tr('Scrivi un indizio alla volta (una parola). Surrexi prova a indovinare: hai {massimo} indizi.', {'massimo': massimo}),
                           textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                     ]),
                   ),
@@ -287,7 +288,7 @@ class _SchermataContrarioState extends State<SchermataContrario> {
                             Text(_giri[i].$1, style: const TextStyle(color: kTesto, fontSize: 17, fontWeight: FontWeight.w600)),
                             Text(
                                 _giri[i].$2.isEmpty
-                                    ? 'Surrexi non ha idee…'
+                                    ? tr('Surrexi non ha idee…')
                                     : 'Surrexi pensa: ${_giri[i].$2.take(i + 1 >= 3 ? 3 : 1).join(', ')}',
                                 style: const TextStyle(color: kCiano, fontSize: 14, fontStyle: FontStyle.italic)),
                           ]),
@@ -299,10 +300,10 @@ class _SchermataContrarioState extends State<SchermataContrario> {
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: Column(children: [
-                        Text(_vinto ? 'Surrexi ha indovinato!' : 'Surrexi non ci è arrivata',
+                        Text(_vinto ? tr('Surrexi ha indovinato!') : tr('Surrexi non ci è arrivata'),
                             style: serif(22, color: _vinto ? const Color(0xFF7BE0A0) : kOroChiaro)),
                         const SizedBox(height: 10),
-                        PulsanteOro('Un\'altra parola', onTap: _nuova),
+                        PulsanteOro(tr('Un\'altra parola'), onTap: _nuova),
                       ]),
                     ),
                 ]),
@@ -317,7 +318,7 @@ class _SchermataContrarioState extends State<SchermataContrario> {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
                         color: const Color(0xFF110E26), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF8A7049))),
-                    child: Text(_errore ?? (_scritto.isEmpty ? 'Indizio ${_giri.length + 1} di $massimo…' : _scritto),
+                    child: Text(_errore ?? (_scritto.isEmpty ? tr('Indizio {giri} di {massimo}…', {'giri': _giri.length + 1, 'massimo': massimo}) : _scritto),
                         style: TextStyle(
                             color: _errore != null ? kArancio : (_scritto.isEmpty ? const Color(0xFF8D86AB) : kTesto), fontSize: 18)),
                   ),
@@ -555,7 +556,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
       } else if (d['rifiutato'] == true || _secondi >= 180) {
         t.cancel();
         setState(() => _d = null);
-        _avviso(context, d['rifiutato'] == true ? '@$nick ha rifiutato il duello' : '@$nick non ha risposto all\'invito', errore: true);
+        _avviso(context, d['rifiutato'] == true ? tr('@{nick} ha rifiutato il duello', {'nick': nick}) : tr('@{nick} non ha risposto all\'invito', {'nick': nick}), errore: true);
       }
     });
   }
@@ -563,7 +564,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
   Future<void> _entra() async {
     final c = _codice.text.trim();
     if (c.length != 4) {
-      _avviso(context, 'Il codice ha 4 cifre', errore: true);
+      _avviso(context, tr('Il codice ha 4 cifre'), errore: true);
       return;
     }
     setState(() => _occupato = true);
@@ -590,7 +591,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     final d = Map<String,dynamic>.from(j['duello'] as Map);
     if (d['creato'] != dati['creato'] || d['enigma'] != dati['enigma']) {
       await g.prefs.remove(SchermataDuello.chiaveRipresa(g));
-      if (mounted) { _avviso(context,'Il duello è scaduto.'); Navigator.pop(context); }
+      if (mounted) { _avviso(context,tr('Il duello è scaduto.')); Navigator.pop(context); }
       return;
     }
     Future<void> riepilogoRipresa(Map stato) async {
@@ -639,7 +640,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
   Future<void> _gioca(Map<String, dynamic> d, {Map<String,dynamic>? ripresa, bool daRicerca = false}) async {
     final e = g.catalogo.perId(d['enigma'].toString());
     if (e == null) {
-      _avviso(context, 'Non hai ancora questo enigma: aggiorna il gioco e riprova.', errore: true);
+      _avviso(context, tr('Non hai ancora questo enigma: aggiorna il gioco e riprova.'), errore: true);
       return;
     }
     final codice = d['codice'].toString();
@@ -727,7 +728,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
       dettagli:Column(mainAxisSize:MainAxisSize.min,children:[
         if (serie != null && esito.isNotEmpty)
           Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(
-            mie == sue ? '$mie–$sue, siete pari' : mie > sue ? '$mie–$sue per te' : '$sue–$mie per @$nome',
+            mie == sue ? tr('{mie}–{sue}, siete pari', {'mie': mie, 'sue': sue}) : mie > sue ? tr('{mie}–{sue} per te', {'mie': mie, 'sue': sue}) : tr('{sue}–{mie} per @{nome}', {'sue': sue, 'mie': mie, 'nome': nome}),
             style: serif(22, color: kOroChiaro), textAlign: TextAlign.center)),
         if (tentativi.isNotEmpty) CostellazioneFinale(tentativi: tentativi, spiega: (parola) => g.sasd.percentuali?.spiegaLegame(e.id, e.parola, parola)),
         if (commentoFinale case final c?) Text('${c.chi.nome} · «${c.frase}»', style: const TextStyle(color: kOroChiaro)),
@@ -749,23 +750,23 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     showDialog<_Fine>(context:context, barrierDismissible:false, builder:(c)=>PopScope(canPop:false,child:AlertDialog(
       scrollable: true,
       icon: const SigilloStellare(Emblema.arena,kOroChiaro,52),
-      title: Text(esito.isEmpty ? 'Risultato in attesa di conferma' : esito=='-' ? 'Nessun vincitore' :
-        esito.toLowerCase()==g.account.nick.toLowerCase() ? 'Hai vinto il duello' : 'Vince @$esito',style:serif(21)),
+      title: Text(esito.isEmpty ? tr('Risultato in attesa di conferma') : esito=='-' ? tr('Nessun vincitore') :
+        esito.toLowerCase()==g.account.nick.toLowerCase() ? tr('Hai vinto il duello') : tr('Vince @{esito}', {'esito': esito}),style:serif(21)),
       content: SizedBox(width: 350, child: Column(mainAxisSize: MainAxisSize.min, children: [
         if (esito.isNotEmpty && soluzione != null) ...[
-          const Text('La soluzione',style:TextStyle(color:kSmorto)),
+          Text(tr('La soluzione'),style:TextStyle(color:kSmorto)),
           Text(soluzione.toUpperCase(),style:serif(29,color:kOroChiaro),textAlign:TextAlign.center),
           const SizedBox(height:12),
         ],
-        if (esito.isEmpty) const Text('La soluzione sarà disponibile alla conferma del risultato. Puoi riaprire il duello dalla Home.'),
+        if (esito.isEmpty) Text(tr('La soluzione sarà disponibile alla conferma del risultato. Puoi riaprire il duello dalla Home.')),
         if (dettagli != null) dettagli,
       ])),
       actions:[
         if (nuovaRicerca)
-          TextButton(onPressed:()=>Navigator.pop(c,_Fine.lobby),child:const Text('Torna alla lobby',style:TextStyle(color:kSmorto))),
+          TextButton(onPressed:()=>Navigator.pop(c,_Fine.lobby),child:Text(tr('Torna alla lobby'),style:TextStyle(color:kSmorto))),
         if (rivincita)
-          TextButton(onPressed:()=>Navigator.pop(c,_Fine.rivincita),child:const Text('Rivincita amichevole')),
-        TextButton(onPressed:()=>Navigator.pop(c,_Fine.continua),child:const Text('Continua')),
+          TextButton(onPressed:()=>Navigator.pop(c,_Fine.rivincita),child:Text(tr('Rivincita amichevole'))),
+        TextButton(onPressed:()=>Navigator.pop(c,_Fine.continua),child:Text(tr('Continua'))),
       ])));
 
   @override
@@ -773,13 +774,13 @@ class _SchermataDuelloState extends State<SchermataDuello> {
         body: Cosmo(scena: 'anfiteatro', 
           child: SafeArea(
             child: Column(children: [
-              Intestazione(gioco: g, titolo: widget.amichevole ? 'Duello amichevole' : widget.classificata ? 'Duello classificato' : 'Duello classico online'),
+              Intestazione(gioco: g, titolo: widget.amichevole ? tr('Duello amichevole') : widget.classificata ? tr('Duello classificato') : tr('Duello classico online')),
               Expanded(
                 child: ListView(padding: const EdgeInsets.all(16), children: [
                   if (!g.account.registrato) ...[
                     _ArenaDuello(amichevole: widget.amichevole, classificata: widget.classificata, abilita: g.progressi.livelloOnesto),
                     const SizedBox(height: 12),
-                    InvitoAccount(g, widget.amichevole ? 'Accedi per invitare un amico al duello.' : 'Accedi per cercare un avversario e giocare un duello online.'),
+                    InvitoAccount(g, widget.amichevole ? tr('Accedi per invitare un amico al duello.') : tr('Accedi per cercare un avversario e giocare un duello online.')),
                   ]
                   else if (_cerca != null) ...[
                     Pannello(
@@ -787,7 +788,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                         const SizedBox(height: 6),
                         const CircularProgressIndicator(color: kOro),
                         const SizedBox(height: 14),
-                        Text('Cerco un avversario del tuo livello…', style: serif(19)),
+                        Text(tr('Cerco un avversario del tuo livello…'), style: serif(19)),
                         const SizedBox(height: 4),
                         Text('${_secondi ~/ 60}:${(_secondi % 60).toString().padLeft(2, '0')}',
                             style: const TextStyle(color: kOroChiaro, fontSize: 22, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()])),
@@ -802,7 +803,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                                 _d = null;
                               });
                             },
-                            child: const Text('Annulla', style: TextStyle(color: kOroChiaro))),
+                            child: Text(tr('Annulla'), style: TextStyle(color: kOroChiaro))),
                       ]),
                     ),
                   ] else if (_d != null && (_d!['invitato'] ?? '').toString().isNotEmpty) ...[
@@ -814,7 +815,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                         const SizedBox(height: 14),
                         Text('Ho invitato @${_d!['invitato']}', style: serif(20)),
                         const SizedBox(height: 4),
-                        const Text('Aspetto che accetti: il duello parte appena entra.', textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
+                        Text(tr('Aspetto che accetti: il duello parte appena entra.'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
                         const SizedBox(height: 8),
                         Text('${_secondi ~/ 60}:${(_secondi % 60).toString().padLeft(2, '0')}',
                             style: const TextStyle(color: kOroChiaro, fontSize: 22, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()])),
@@ -824,7 +825,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                               _attesa?.cancel();
                               setState(() => _d = null);
                             },
-                            child: const Text('Annulla', style: TextStyle(color: kOroChiaro))),
+                            child: Text(tr('Annulla'), style: TextStyle(color: kOroChiaro))),
                       ]),
                     ),
                   ] else if (_d != null) ...[
@@ -834,13 +835,13 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                         const SizedBox(height: 8),
                         Text(_d!['codice'].toString(), style: serif(54, spacing: .3)),
                         const SizedBox(height: 10),
-                        const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                           SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: kOro)),
                           SizedBox(width: 10),
-                          Text('Aspetto che entri…', style: TextStyle(color: kTesto)),
+                          Text(tr('Aspetto che entri…'), style: TextStyle(color: kTesto)),
                         ]),
                         const SizedBox(height: 6),
-                        Text(widget.classificata ? 'Trova la parola prima del tuo avversario.' : 'Classica 1v1: 20 monete a partita risolta e 15 in più a chi vince, entro il limite giornaliero.',
+                        Text(widget.classificata ? tr('Trova la parola prima del tuo avversario.') : tr('Classica 1v1: 20 monete a partita risolta e 15 in più a chi vince, entro il limite giornaliero.'),
                             textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 13)),
                       ]),
                     ),
@@ -850,41 +851,41 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                     Pannello(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         if (!widget.amichevole) ...[
-                          Text(widget.classificata ? 'Sfida classificata' : 'Sfida classica', style: serif(21)),
+                          Text(widget.classificata ? tr('Sfida classificata') : tr('Sfida classica'), style: serif(21)),
                           const SizedBox(height: 6),
-                          Text(widget.classificata ? 'Prima cerchiamo un giocatore, poi un rivale simulato. Il risultato conta per il rating di entrambi.' : 'Cerchiamo prima un giocatore. Dopo cinque secondi può entrare un rivale simulato del circuito.',
+                          Text(widget.classificata ? tr('Prima cerchiamo un giocatore, poi un rivale simulato. Il risultato conta per il rating di entrambi.') : tr('Cerchiamo prima un giocatore. Dopo cinque secondi può entrare un rivale simulato del circuito.'),
                               style: TextStyle(color: kSmorto, height: 1.35)),
                           const SizedBox(height: 12),
                           if (!widget.classificata && g.vittorieClassiche < 10)
                             Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(
-                              '${g.vittorieClassiche}/10 vittorie per la Classificata. Conta anche un enigma risolto contro un rivale del circuito.',
+                              tr('{vittorieClassiche}/10 vittorie per la Classificata. Conta anche un enigma risolto contro un rivale del circuito.', {'vittorieClassiche': g.vittorieClassiche}),
                               style: const TextStyle(color: kOroChiaro))),
-                          _occupato ? const SizedBox() : PulsanteOro('Cerca avversario', onTap: _cercaAvversario),
+                          _occupato ? const SizedBox() : PulsanteOro(tr('Cerca avversario'), onTap: _cercaAvversario),
                           const SizedBox(height: 22),
                         ],
-                        Text('Sfida un amico', style: serif(21)),
+                        Text(tr('Sfida un amico'), style: serif(21)),
                         const SizedBox(height: 6),
                         if (widget.amichevole) ...[
-                          const Text('Invita un amico o un membro del tuo club. Questa partita non modifica la classifica.'),
-                          TextField(controller: _nickAmico, autocorrect: false, decoration: const InputDecoration(labelText: 'Nickname del giocatore')),
+                          Text(tr('Invita un amico o un membro del tuo club. Questa partita non modifica la classifica.')),
+                          TextField(controller: _nickAmico, autocorrect: false, decoration: InputDecoration(labelText: tr('Nickname del giocatore'))),
                           const SizedBox(height: 12),
-                          PulsanteOro('Invita al duello', onTap: _occupato ? null : () {
+                          PulsanteOro(tr('Invita al duello'), onTap: _occupato ? null : () {
                             final nick = _nickAmico.text.trim().replaceFirst(RegExp(r'^@'), '').toLowerCase();
-                            if (nick.isEmpty) { _avviso(context, 'Inserisci il nickname del giocatore.'); return; }
+                            if (nick.isEmpty) { _avviso(context, tr('Inserisci il nickname del giocatore.')); return; }
                             _invita(nick);
                           }),
                         ] else ...[
-                          const Text('Create il duello, giocate lo stesso enigma nello stesso momento e vedete in diretta quanto è vicino l\'altro.',
+                          Text(tr('Create il duello, giocate lo stesso enigma nello stesso momento e vedete in diretta quanto è vicino l\'altro.'),
                               style: TextStyle(color: kSmorto, height: 1.35)),
                           const SizedBox(height: 12),
-                          _occupato ? const Center(child: CircularProgressIndicator(color: kOro)) : PulsanteOro('Crea un duello', onTap: _crea),
+                          _occupato ? const Center(child: CircularProgressIndicator(color: kOro)) : PulsanteOro(tr('Crea un duello'), onTap: _crea),
                         ],
                       ]),
                     ),
                     const SizedBox(height: 14),
                     Pannello(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        Text('Hai un codice?', style: serif(21)),
+                        Text(tr('Hai un codice?'), style: serif(21)),
                         const SizedBox(height: 10),
                         TextField(
                           controller: _codice,
@@ -902,7 +903,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                           ),
                         ),
                         const SizedBox(height: 10),
-                        PulsanteOro('Entra nel duello', onTap: _occupato ? null : _entra),
+                        PulsanteOro(tr('Entra nel duello'), onTap: _occupato ? null : _entra),
                       ]),
                     ),
                   ],
@@ -968,9 +969,9 @@ class _ArenaDuello extends StatelessWidget {
                   _Duellante(emblema: Emblema.scudo, nome: 'RIVALE', colore: kCiano),
                 ]),
                 const SizedBox(height: 12),
-                Text('Stesso enigma · una sola parola vincente', style: serif(17, color: kTesto), textAlign: TextAlign.center),
+                Text(tr('Stesso enigma · una sola parola vincente'), style: serif(17, color: kTesto), textAlign: TextAlign.center),
                 const SizedBox(height: 4),
-                Text(amichevole ? 'Sfida fra amici · nessun punto classificata' : 'Abilità attuale $abilita · sfida in tempo reale',
+                Text(amichevole ? tr('Sfida fra amici · nessun punto classificata') : tr('Abilità attuale {abilita} · sfida in tempo reale', {'abilita': abilita}),
                     style: const TextStyle(color: kOroChiaro, fontSize: 12.5, fontWeight: FontWeight.w600)),
               ]),
             ),
@@ -1067,9 +1068,9 @@ class _BarraDuelloState extends State<_BarraDuello> {
           child: PistaDuello(mio: ((_d?['io'] as Map?)?['best'] as num?)?.toDouble() ?? 0,
           vinteIo: ((_d?['serie'] as Map?)?['io'] as num?)?.toInt(),
           vinteRivale: ((_d?['serie'] as Map?)?['rivale'] as num?)?.toInt(),
-          altro: (a?['best'] as num?)?.toDouble(), rivale: a == null ? 'In attesa…' : a['simulato'] == true ? '@${a['nick']} · Circuito' : '@${a['nick']}')),
+          altro: (a?['best'] as num?)?.toDouble(), rivale: a == null ? tr('In attesa…') : a['simulato'] == true ? '@${a['nick']} · Circuito' : '@${a['nick']}')),
         if (vincitore.isNotEmpty || a?['arreso'] == true)
-          Text(vincitore == '-' ? 'Nessun vincitore' : vincitore.isNotEmpty ? 'Vince @$vincitore' : 'Il rivale si è arreso',
+          Text(vincitore == '-' ? tr('Nessun vincitore') : vincitore.isNotEmpty ? tr('Vince @{vincitore}', {'vincitore': vincitore}) : tr('Il rivale si è arreso'),
             style: const TextStyle(color: kOroChiaro)),
       ]),
     );
@@ -1093,7 +1094,7 @@ class _SchermataCreaEnigmaState extends State<SchermataCreaEnigma> {
 
   /// La lingua in cui il giocatore scrive l'enigma: le altre 5 le prepara il server.
   String _lingua = 'it';
-  static const _lingue = {'it': '🇮🇹 Italiano', 'en': '🇬🇧 English', 'es': '🇪🇸 Español', 'pt': '🇧🇷 Português', 'fr': '🇫🇷 Français', 'de': '🇩🇪 Deutsch'};
+  static Map<String, String> get _lingue => {'it': tr('🇮🇹 Italiano'), 'en': tr('🇬🇧 English'), 'es': tr('🇪🇸 Español'), 'pt': tr('🇧🇷 Português'), 'fr': tr('🇫🇷 Français'), 'de': tr('🇩🇪 Deutsch')};
 
   @override
   void dispose() {
@@ -1111,15 +1112,15 @@ class _SchermataCreaEnigmaState extends State<SchermataCreaEnigma> {
     final indizi = [for (final c in _indizi) c.text.trim()];
     String? err;
     if (!g.account.registrato) {
-      err = 'Serve un account per proporre enigmi.';
+      err = tr('Serve un account per proporre enigmi.');
     } else if (parola.isEmpty || (italiano && !g.sasd.conosce(parola))) {
-      err = 'Non conosco la parola «$parola»: scegline un\'altra.';
+      err = tr('Non conosco la parola «{parola}»: scegline un\'altra.', {'parola': parola});
     } else if (indizi.any((t) => t.isEmpty)) {
-      err = 'Scrivi tutti e 5 gli indizi.';
+      err = tr('Scrivi tutti e 5 gli indizi.');
     } else if (indizi.any((t) => !AehtraGioco.nonSvela(t, parola, const []))) {
-      err = 'Un indizio contiene la parola: riscrivilo.';
+      err = tr('Un indizio contiene la parola: riscrivilo.');
     } else if (indizi.any((t) => !AehtraGioco.pulito(t)) || !AehtraGioco.pulito(parola)) {
-      err = 'C\'è una parola che non va bene.';
+      err = tr('C\'è una parola che non va bene.');
     }
     if (err != null) {
       _avviso(context, err, errore: true);
@@ -1133,7 +1134,7 @@ class _SchermataCreaEnigmaState extends State<SchermataCreaEnigma> {
       _avviso(context, e, errore: true);
       return;
     }
-    _avviso(context, 'Inviato! Se l\'admin lo approva entra nel gioco con il tuo nome e ricevi 50 monete.');
+    _avviso(context, tr('Inviato! Se l\'admin lo approva entra nel gioco con il tuo nome e ricevi 50 monete.'));
     _parola.clear();
     for (final c in _indizi) {
       c.clear();
@@ -1155,7 +1156,7 @@ class _SchermataCreaEnigmaState extends State<SchermataCreaEnigma> {
         body: Cosmo(scena: 'osservatorio', 
           child: SafeArea(
             child: Column(children: [
-              Intestazione(gioco: widget.gioco, titolo: 'Crea un enigma'),
+              Intestazione(gioco: widget.gioco, titolo: tr('Crea un enigma')),
               Expanded(
                 child: ListView(padding: const EdgeInsets.all(16), children: [
                   const Text(
@@ -1172,10 +1173,10 @@ class _SchermataCreaEnigmaState extends State<SchermataCreaEnigma> {
                       ),
                   ]),
                   const SizedBox(height: 6),
-                  const Text('Scrivi nella tua lingua: le altre le prepariamo noi. Se la parola esiste solo nella tua lingua, l\'enigma resta in quella.',
+                  Text(tr('Scrivi nella tua lingua: le altre le prepariamo noi. Se la parola esiste solo nella tua lingua, l\'enigma resta in quella.'),
                       style: TextStyle(color: kSmorto, fontSize: 12.5, height: 1.35)),
                   const SizedBox(height: 14),
-                  TextField(controller: _parola, style: const TextStyle(color: kTesto, fontSize: 18), decoration: _stile('La parola segreta')),
+                  TextField(controller: _parola, style: const TextStyle(color: kTesto, fontSize: 18), decoration: _stile(tr('La parola segreta'))),
                   const SizedBox(height: 12),
                   for (var i = 0; i < 5; i++)
                     Padding(
@@ -1189,13 +1190,13 @@ class _SchermataCreaEnigmaState extends State<SchermataCreaEnigma> {
                         decoration: _stile('Indizio ${i + 1}${i == 0 ? ' · il più difficile' : i == 4 ? ' · il più facile' : ''}'),
                       ),
                     ),
-                  _invio ? const Center(child: CircularProgressIndicator(color: kOro)) : PulsanteOro('Manda all\'admin', onTap: _manda),
+                  _invio ? const Center(child: CircularProgressIndicator(color: kOro)) : PulsanteOro(tr('Manda all\'admin'), onTap: _manda),
                   const SizedBox(height: 8),
                   if (widget.gioco.account.registrato)
                     TextButton.icon(
                       onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataMieProposte(gioco: widget.gioco))),
                       icon: const Icon(Icons.history_edu_rounded, color: kOroChiaro),
-                      label: const Text('Le mie proposte', style: TextStyle(color: kOroChiaro)),
+                      label: Text(tr('Le mie proposte'), style: TextStyle(color: kOroChiaro)),
                     ),
                 ]),
               ),
@@ -1219,13 +1220,13 @@ class _SchermataMieProposteState extends State<SchermataMieProposte> {
   List<Map<String, dynamic>>? _lista;
   String? _errore;
 
-  static const _stati = {
-    'in_attesa_admin': ('In attesa dell\'admin', kCiano),
-    'in_revisione_aethra': ('Surrexi la sta migliorando', kOroChiaro),
-    'in_attesa_admin_dopo_aethra': ('Migliorata da Surrexi: decide l\'admin', kOroChiaro),
-    'approvata': ('Approvata: è nel gioco', Color(0xFF66E9AE)),
-    'rifiutata': ('Non approvata', Color(0xFFFF5C7A)),
-    'cancellata': ('Ritirata', kSmorto),
+  static Map<String, (String, Color)> get _stati => {
+    'in_attesa_admin': (tr('In attesa dell\'admin'), kCiano),
+    'in_revisione_aethra': (tr('Surrexi la sta migliorando'), kOroChiaro),
+    'in_attesa_admin_dopo_aethra': (tr('Migliorata da Surrexi: decide l\'admin'), kOroChiaro),
+    'approvata': (tr('Approvata: è nel gioco'), Color(0xFF66E9AE)),
+    'rifiutata': (tr('Non approvata'), Color(0xFFFF5C7A)),
+    'cancellata': (tr('Ritirata'), kSmorto),
   };
 
   @override
@@ -1256,17 +1257,17 @@ class _SchermataMieProposteState extends State<SchermataMieProposte> {
         body: Cosmo(scena: 'osservatorio', 
           child: SafeArea(
             child: Column(children: [
-              Intestazione(gioco: widget.gioco, titolo: 'Le mie proposte'),
+              Intestazione(gioco: widget.gioco, titolo: tr('Le mie proposte')),
               Expanded(
                 child: !widget.gioco.account.registrato
-                    ? InvitoAccount(widget.gioco, 'Accedi per seguire la revisione dei tuoi enigmi.')
+                    ? InvitoAccount(widget.gioco, tr('Accedi per seguire la revisione dei tuoi enigmi.'))
                     : _lista == null
                     ? Center(child: _errore != null ? ErroreCaricamento(_errore!, riprova: _carica) : const CircularProgressIndicator(color: kOro))
                     : RefreshIndicator(
                         color: kOro,
                         onRefresh: _carica,
                         child: ListView(padding: const EdgeInsets.all(16), children: [
-                          if (_lista!.isEmpty) const Text('Non hai ancora proposto enigmi.', style: TextStyle(color: kSmorto)),
+                          if (_lista!.isEmpty) Text(tr('Non hai ancora proposto enigmi.'), style: TextStyle(color: kSmorto)),
                           for (final p in _lista!)
                             Pannello(
                               margin: const EdgeInsets.only(bottom: 10),
@@ -1282,7 +1283,7 @@ class _SchermataMieProposteState extends State<SchermataMieProposte> {
                                 if (p['stato'] == 'in_attesa_admin')
                                   Align(
                                     alignment: Alignment.centerRight,
-                                    child: TextButton(onPressed: () => _ritira(p), child: const Text('Ritira', style: TextStyle(color: kSmorto))),
+                                    child: TextButton(onPressed: () => _ritira(p), child: Text(tr('Ritira'), style: TextStyle(color: kSmorto))),
                                   ),
                               ]),
                             ),
@@ -1328,14 +1329,14 @@ class SchermataParole extends StatelessWidget {
       body: Cosmo(scena: 'osservatorio', 
         child: SafeArea(
           child: Column(children: [
-            Intestazione(gioco: g, titolo: 'Le tue parole'),
+            Intestazione(gioco: g, titolo: tr('Le tue parole')),
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 20), children: [
-                Text('$trovate parole trovate su ${g.catalogo.tutti.length}', style: serif(19)),
+                Text(tr('{trovate} parole trovate su {tutti}', {'trovate': trovate, 'tutti': g.catalogo.tutti.length}), style: serif(19)),
                 const SizedBox(height: 4),
-                Text('💎 Parole rare: $rariPresi su ${rari.length}   ·   🥇 ${medaglie.where((m) => m == 3).length}  🥈 ${medaglie.where((m) => m == 2).length}  🥉 ${medaglie.where((m) => m == 1).length}',
+                Text(tr('💎 Parole rare: {rariPresi} su {rari}   ·   🥇 {m}  🥈 {m2}  🥉 {m3}', {'rariPresi': rariPresi, 'rari': rari.length, 'm': medaglie.where((m) => m == 3).length, 'm2': medaglie.where((m) => m == 2).length, 'm3': medaglie.where((m) => m == 1).length}),
                     style: const TextStyle(color: kOroChiaro)),
-                const Text('Maestria: bronzo al 25% del tema, argento al 60%, oro al 100%. Le parole rare brillano in viola.',
+                Text(tr('Maestria: bronzo al 25% del tema, argento al 60%, oro al 100%. Le parole rare brillano in viola.'),
                     style: TextStyle(color: kSmorto, fontSize: 12.5)),
                 const SizedBox(height: 10),
                 for (final (i, t) in temi.indexed) _Tema(tema: t, enigmi: perTema[t]!, risolti: g.progressi.risolti, rari: rari, medaglia: medaglie[i]),
@@ -1406,7 +1407,7 @@ class SchermataStorico extends StatelessWidget {
   final Gioco gioco;
   const SchermataStorico({super.key, required this.gioco});
 
-  static const _modi = {'classic': 'Classica', 'daily': 'Daily', 'aehtra': 'Nuovi', 'filo': 'Filo'};
+  static Map<String, String> get _modi => {'classic': tr('Classica'), 'daily': tr('Daily'), 'aehtra': tr('Nuovi'), 'filo': tr('Filo')};
 
   @override
   Widget build(BuildContext context) {
@@ -1415,10 +1416,10 @@ class SchermataStorico extends StatelessWidget {
       body: Cosmo(scena: 'osservatorio', 
         child: SafeArea(
           child: Column(children: [
-            Intestazione(gioco: gioco, titolo: 'Storico partite'),
+            Intestazione(gioco: gioco, titolo: tr('Storico partite')),
             Expanded(
               child: l.isEmpty
-                  ? const MessaggioScena(child: Text('Ancora nessuna partita registrata.', style: TextStyle(color: kSmorto)))
+                  ? MessaggioScena(child: Text(tr('Ancora nessuna partita registrata.'), style: TextStyle(color: kSmorto)))
                   : ListView.builder(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
                       itemCount: l.length,

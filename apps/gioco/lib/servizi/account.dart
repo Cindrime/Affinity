@@ -4,6 +4,7 @@ import 'package:aehtra_core/aehtra_core.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dati.dart';
+import 'lingua.dart';
 
 // Client ID OAuth di Google per il gioco Allusive (progetto Google Cloud/Firebase, bundle
 // com.affinityla.affinity), tenuti volutamente separati da quelli di Aethra Lab.
@@ -125,7 +126,7 @@ class Account {
     }
     await _p.setStringList(_kCodaEco, coda.sublist(i));
   }
-  Map<String, String> get auth => token == null ? const {} : {'authorization': 'Bearer $token'};
+  Map<String, String> get auth => token == null ? const {} : {'authorization': tr('Bearer {token}', {'token': token})};
 
   Future<void> _ricorda() => _p.setString(
       _k,
@@ -146,7 +147,7 @@ class Account {
   Future<(Map<String, dynamic>?, String?)> acc(String rotta, [Map<String, dynamic>? dati]) => _chiama(rotta, dati);
 
   static const _kCoda = 'affinity-coda-v1';
-  static const _senzaRete = 'Nessuna connessione con il server. Riprova tra poco.';
+  static String get _senzaRete => tr('Nessuna connessione con il server. Riprova tra poco.');
 
   /// Idea 37: come [acc], ma se manca la rete la chiamata resta in coda (sul telefono) e parte appena torna la connessione.
   /// Prima di ogni nuova chiamata prova a svuotare la coda.
@@ -226,10 +227,10 @@ class Account {
   /// Controlla se un nickname è libero. Restituisce null se va bene, altrimenti il motivo.
   Future<String?> controllaNick(String n) async {
     n = n.trim().toLowerCase();
-    if (!nickValido.hasMatch(n)) return 'Da 3 a 16 caratteri: lettere minuscole, numeri, _ e .';
+    if (!nickValido.hasMatch(n)) return tr('Da 3 a 16 caratteri: lettere minuscole, numeri, _ e .');
     final (j, e) = await _chiama('nick?n=${Uri.encodeQueryComponent(n)}', null);
     if (e != null) return e;
-    return j!['libero'] == true ? null : 'Nickname già preso, scegline un altro.';
+    return j!['libero'] == true ? null : tr('Nickname già preso, scegline un altro.');
   }
 
   /// Crea un account nuovo. I progressi fatti da ospite passano all'account.
@@ -271,12 +272,12 @@ class Account {
     try {
       conto = await google.signIn();
     } catch (_) {
-      return 'Accesso con Google non riuscito.';
+      return tr('Accesso con Google non riuscito.');
     }
     if (conto == null) return null; // annullato dall'utente
     final auth = await conto.authentication;
     final idToken = auth.idToken;
-    if (idToken == null) return 'Accesso con Google non riuscito.';
+    if (idToken == null) return tr('Accesso con Google non riuscito.');
     return accediConTokenGoogle(idToken);
   }
 
@@ -401,7 +402,7 @@ class Account {
   /// Cambia nickname (solo per gli account registrati).
   Future<String?> cambiaNick(String n) async {
     n = n.trim().toLowerCase();
-    if (!nickValido.hasMatch(n)) return 'Da 3 a 16 caratteri: lettere minuscole, numeri, _ e .';
+    if (!nickValido.hasMatch(n)) return tr('Da 3 a 16 caratteri: lettere minuscole, numeri, _ e .');
     final (j, e) = await _chiama('profilo', {'nick': n, 'nome': n});
     if (e != null) return e;
     _profilo(j!['profilo'] as Map<String, dynamic>);
@@ -416,7 +417,7 @@ class Account {
     await _chiama('esci', {});
     await _dimentica();
     progressi.applica({});
-    progressi.nome = 'Ospite';
+    progressi.nome = tr('Ospite');
     await progressi.salva();
   }
 
@@ -430,7 +431,7 @@ class Account {
     await _dimentica();
     await _p.remove(_kCoda);
     progressi.applica({});
-    progressi.nome = 'Ospite';
+    progressi.nome = tr('Ospite');
     await progressi.salva();
     return null;
   }

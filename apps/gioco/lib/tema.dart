@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'widget/vfx_cosmici.dart';
+import 'servizi/lingua.dart';
 
 /// Stile del gioco web Allusive «Costellazione», ripreso tale e quale.
 const kInchiostro = Color(0xFF09091A);
@@ -79,7 +80,7 @@ String kImgPersonaggio(String id, String posa) => 'assets/grafica/personaggi/${i
 /// Titoli in Georgia, come nel web (su Android ripiega su un serif).
 TextStyle serif(double size, {Color color = kOroTitolo, double spacing = .06, FontWeight weight = FontWeight.w600}) => TextStyle(
       fontFamily: 'AffinitySerif',
-      fontFamilyFallback: const ['Times New Roman', 'serif'],
+      fontFamilyFallback: [tr('Times New Roman'), 'serif'],
       fontSize: size,
       fontWeight: weight,
       color: color,
@@ -455,7 +456,7 @@ class MedagliaPodio extends StatelessWidget {
   Widget build(BuildContext context) {
     final metallo = const ['oro','argento','bronzo'][posto-1];
     return Image.asset('assets/grafica/medaglie/medaglia_stagione_$metallo.webp',
-        width:lato,height:lato,semanticLabel:'$posto° posto');
+        width:lato,height:lato,semanticLabel:tr('{posto}° posto', {'posto': posto}));
   }
 }
 
@@ -568,16 +569,16 @@ class ErroreCaricamento extends StatelessWidget {
     icona: Icons.cloud_off_outlined,
     child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(messaggio, style: const TextStyle(color: kTesto)),
-      TextButton.icon(onPressed: riprova, icon: const Icon(Icons.refresh), label: const Text('Riprova')),
+      TextButton.icon(onPressed: riprova, icon: const Icon(Icons.refresh), label: Text(tr('Riprova'))),
     ]),
   );
 }
 
 (String, Color) temperaturaAffinita(double p) => switch (p) {
-        >= 90 => ('Bollente!', const Color(0xFFFF5A3C)),
-        >= 75 => ('Caldissimo', const Color(0xFFFF8A3C)),
-        >= 60 => ('Caldo', const Color(0xFFFFB347)),
-        >= 45 => ('Fuocherello', const Color(0xFFF6C76C)),
-        >= 25 => ('Fresco', const Color(0xFF9FD8F0)),
-        _ => ('Freddo', const Color(0xFF71C8F4)),
+        >= 90 => (tr('Bollente!'), const Color(0xFFFF5A3C)),
+        >= 75 => (tr('Caldissimo'), const Color(0xFFFF8A3C)),
+        >= 60 => (tr('Caldo'), const Color(0xFFFFB347)),
+        >= 45 => (tr('Fuocherello'), const Color(0xFFF6C76C)),
+        >= 25 => (tr('Fresco'), const Color(0xFF9FD8F0)),
+        _ => (tr('Freddo'), const Color(0xFF71C8F4)),
       };

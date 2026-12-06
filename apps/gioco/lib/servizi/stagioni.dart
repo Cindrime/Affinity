@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../widget/avatar.dart';
 import 'dati.dart';
+import 'lingua.dart';
 
 /// Idea 16, 31, 32, 61: stagioni di 4 settimane con una storia di Surrexi (un capitolo a settimana),
 /// pass di stagione a 20 livelli con premi estetici e aiuti, medaglia a fine stagione e archivio.
@@ -94,7 +95,7 @@ class Stagioni {
 
   static String descrizionePremio(int liv) {
     final (m, g, s, c) = premio(liv);
-    if (c) return 'Cornice rara';
+    if (c) return tr('Cornice rara');
     if (g > 0) return '$g gettoni';
     if (s > 0) return '$s scudo';
     return '$m monete';
@@ -113,10 +114,10 @@ class Stagioni {
       final rare = [for (final x in Cornice.tutte) if (x.prezzo > 0 && !pr.posseduti.contains(x.id)) x]..shuffle();
       if (rare.isNotEmpty) {
         pr.posseduti.add(rare.first.id);
-        testo = 'Cornice «${rare.first.nome}»';
+        testo = tr('Cornice «{nome}»', {'nome': rare.first.nome});
       } else {
         moneteStagione += 200;
-        testo = '200 monete';
+        testo = tr('200 monete');
       }
     }
     pr.stagioneRitirati = {...pr.stagioneRitirati, liv};

@@ -6,6 +6,7 @@ import '../tema.dart';
 import 'avventura.dart' show SchermataCostellazioni;
 import 'costellazione_personale.dart';
 import 'modalita.dart' show SchermataParole;
+import '../servizi/lingua.dart';
 
 /// Raccolta (dicembre 2026): in un posto solo le tre viste delle parole trovate, che prima
 /// erano tre carte separate: le tue stelle, le costellazioni per tema e l'elenco delle parole.
@@ -42,10 +43,10 @@ class _SchermataRaccoltaState extends State<SchermataRaccolta> {
         indicatorColor: const Color(0x55E9C88D),
         selectedIndex: _scheda,
         onDestinationSelected: (i) => setState(() => _scheda = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.auto_awesome, color: kCiano), label: 'Le tue stelle'),
-          NavigationDestination(icon: Icon(Icons.auto_awesome_rounded, color: kOro), label: 'Per tema'),
-          NavigationDestination(icon: Icon(Icons.collections_bookmark_rounded, color: kOroChiaro), label: 'Parole'),
+        destinations: [
+          NavigationDestination(icon: Icon(Icons.auto_awesome, color: kCiano), label: tr('Le tue stelle')),
+          NavigationDestination(icon: Icon(Icons.auto_awesome_rounded, color: kOro), label: tr('Per tema')),
+          NavigationDestination(icon: Icon(Icons.collections_bookmark_rounded, color: kOroChiaro), label: tr('Parole')),
         ],
       ),
     );
@@ -73,10 +74,10 @@ Future<void> controllaCostellazioni(BuildContext context, Gioco g) async {
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF14102C),
         icon: const Icon(Icons.auto_awesome, color: kOro, size: 48),
-        title: Text('Costellazione completa: $t', style: serif(21), textAlign: TextAlign.center),
-        content: Text('Hai acceso tutte le ${per[t]!.length} stelle.\n+$premioCostellazione monete e il titolo «${Modi.titoloCostellazione(t)}» per il profilo.',
+        title: Text(tr('Costellazione completa: {t}', {'t': t}), style: serif(21), textAlign: TextAlign.center),
+        content: Text(tr('Hai acceso tutte le {t} stelle.\n+{premioCostellazione} monete e il titolo «{t2}» per il profilo.', {'t': per[t]!.length, 'premioCostellazione': premioCostellazione, 't2': Modi.titoloCostellazione(t)}),
             textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
-        actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Splendido'))],
+        actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Splendido')))],
       ),
     );
   }

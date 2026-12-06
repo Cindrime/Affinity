@@ -5,6 +5,7 @@ import '../servizi/dati.dart';
 import '../servizi/modi.dart';
 import '../tema.dart';
 import 'partita.dart';
+import '../servizi/lingua.dart';
 
 /// Idea 14: Enigma infinito. Il giocatore sceglie un tema qualsiasi e Surrexi crea
 /// enigmi su quello, uno dopo l'altro, finché vuole.
@@ -24,7 +25,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
   int _giocati = 0, _trovati = 0;
   late final Modi _m = Modi(g.progressi);
 
-  static const _idee = ['Il mare', 'La cucina italiana', 'Lo spazio', 'Il calcio', 'I castelli', 'La musica', 'Il bosco', 'I viaggi in treno'];
+  static List<String> get _idee => [tr('Il mare'), tr('La cucina italiana'), tr('Lo spazio'), tr('Il calcio'), tr('I castelli'), tr('La musica'), tr('Il bosco'), tr('I viaggi in treno')];
 
   @override
   void dispose() {
@@ -35,7 +36,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
   Future<void> _gioca() async {
     final tema = _tema.text.trim();
     if (tema.length < 3) {
-      setState(() => _avviso = 'Scrivi un tema (almeno 3 lettere).');
+      setState(() => _avviso = tr('Scrivi un tema (almeno 3 lettere).'));
       return;
     }
     FocusScope.of(context).unfocus();
@@ -48,8 +49,8 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
     setState(() => _crea = false);
     if (e == null) {
       setState(() => _avviso = g.aehtra.ultimoStato == 503 || g.aehtra.ultimoStato == 0
-          ? 'Surrexi si sta svegliando: riprova tra un minuto.'
-          : 'Surrexi non è riuscita a creare un enigma buono su questo tema. Riprova o cambia tema.');
+          ? tr('Surrexi si sta svegliando: riprova tra un minuto.')
+          : tr('Surrexi non è riuscita a creare un enigma buono su questo tema. Riprova o cambia tema.'));
       return;
     }
     _fatte.add(e.parola);
@@ -68,7 +69,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
     if (risolta) {
       final monete = await _m.premiaInfinito();
       if (monete > 0 && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Infinito: +$monete monete')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Infinito: +{monete} monete', {'monete': monete}))));
       }
     }
     if (!mounted) return;
@@ -83,15 +84,15 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
             child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
               TestataScena(arte: 'osservatorio', child: Row(children: [
                 IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-                Expanded(child: Text('Enigma infinito', style: serif(24))),
+                Expanded(child: Text(tr('Enigma infinito'), style: serif(24))),
               ])),
               Pannello(
                 raggio: 20,
                 child: Row(children: [
                   Image.asset(kImgPersonaggio('aehtra', 'parla'), height: 96),
                   const SizedBox(width: 12),
-                  const Expanded(
-                    child: Text('Dimmi un tema, qualsiasi, e creo enigmi solo per te. Quando ne finisci uno, ne scrivo un altro.',
+                  Expanded(
+                    child: Text(tr('Dimmi un tema, qualsiasi, e creo enigmi solo per te. Quando ne finisci uno, ne scrivo un altro.'),
                         style: TextStyle(color: kTesto, fontSize: 15, height: 1.4)),
                   ),
                 ]),
@@ -104,7 +105,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
                 onSubmitted: (_) => _gioca(),
                 style: const TextStyle(color: kTesto, fontSize: 17),
                 decoration: InputDecoration(
-                  hintText: 'Un tema, es. «Napoli»',
+                  hintText: tr('Un tema, es. «Napoli»'),
                   filled: true,
                   fillColor: const Color(0xFF15122C),
                   prefixIcon: const Icon(Icons.auto_awesome, color: kOro),
@@ -124,7 +125,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
               ]),
               if (_m.temiInfinito.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                const Text('I tuoi temi recenti', style: TextStyle(color: kSmorto, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                Text(tr('I tuoi temi recenti'), style: TextStyle(color: kSmorto, fontSize: 12.5, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   for (final t in _m.temiInfinito)
@@ -141,19 +142,19 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
               const SizedBox(height: 8),
               Text(
                 _m.premiInfinitoOggi >= Modi.tettoInfinito
-                    ? 'Oggi hai già preso tutte le monete di Infinito: si gioca per il piacere di farlo.'
-                    : '+${Modi.premioInfinito} monete per ogni parola trovata, fino a ${Modi.tettoInfinito} al giorno (oggi ${_m.premiInfinitoOggi}).',
+                    ? tr('Oggi hai già preso tutte le monete di Infinito: si gioca per il piacere di farlo.')
+                    : tr('+{premioInfinito} monete per ogni parola trovata, fino a {tettoInfinito} al giorno (oggi {premiInfinitoOggi}).', {'premioInfinito': Modi.premioInfinito, 'tettoInfinito': Modi.tettoInfinito, 'premiInfinitoOggi': _m.premiInfinitoOggi}),
                 style: const TextStyle(color: kSmorto, fontSize: 12.5),
               ),
               const SizedBox(height: 18),
               if (_crea)
-                const Column(children: [
+                Column(children: [
                   CircularProgressIndicator(color: kOro),
                   SizedBox(height: 10),
-                  Text('Surrexi sta scrivendo il tuo enigma…', style: TextStyle(color: kSmorto)),
+                  Text(tr('Surrexi sta scrivendo il tuo enigma…'), style: TextStyle(color: kSmorto)),
                 ])
               else
-                PulsanteOro(_giocati == 0 ? 'Crea un enigma' : 'Un altro enigma', onTap: _gioca),
+                PulsanteOro(_giocati == 0 ? tr('Crea un enigma') : tr('Un altro enigma'), onTap: _gioca),
               if (_avviso != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
@@ -162,7 +163,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
               if (_giocati > 0)
                 Padding(
                   padding: const EdgeInsets.only(top: 16),
-                  child: Text('In questa sessione: $_trovati trovate su $_giocati', textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
+                  child: Text(tr('In questa sessione: {trovati} trovate su {giocati}', {'trovati': _trovati, 'giocati': _giocati}), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
                 ),
             ]),
           ),

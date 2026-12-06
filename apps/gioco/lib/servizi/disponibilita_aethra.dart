@@ -1,3 +1,4 @@
+import 'lingua.dart';
 /// La chat, gli indizi personali e le nuove sottoscrizioni riaprono insieme.
 const aethraDisponibile = bool.fromEnvironment('AFFINITY_AETHRA_APERTA');
 const messaggioViaggioAethra = 'Dalla stella più lontana, Surrexi ha visto accendersi la tua costellazione. '
@@ -5,4 +6,4 @@ const messaggioViaggioAethra = 'Dalla stella più lontana, Surrexi ha visto acce
 
 // I servizi precedenti possono ancora firmare una battuta con il vecchio nome.
 final _nomiPrecedenti = RegExp(r'\b(?:Aethra|Aehtra|Aetrha|Aertha|Aetra|Ahetra|Aeithra|Aehthra|Sureksi)\b', caseSensitive: false);
-String testoDellaGuida(String testo) => testo.replaceAll(_nomiPrecedenti, 'Surrexi');
+String testoDellaGuida(String testo) => testo.replaceAll(_nomiPrecedenti, tr('Surrexi'));

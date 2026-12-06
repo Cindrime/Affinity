@@ -7,6 +7,7 @@ import '../servizi/effetti.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
 import '../widget/premio_laterale.dart';
+import '../servizi/lingua.dart';
 
 /// Un premio della ruota: peso = probabilità relativa.
 class PremioRuota {
@@ -19,14 +20,14 @@ class PremioRuota {
 }
 
 final premiRuota = <PremioRuota>[
-  PremioRuota('20 monete', 30, const Color(0xFF3B3470), (p) => p.monete += 20),
-  PremioRuota('1 gettone', 18, const Color(0xFF2A5470), (p) => p.gettoni += 1),
-  PremioRuota('50 monete', 18, const Color(0xFF4B3A7A), (p) => p.monete += 50),
-  PremioRuota('1 scudo', 12, const Color(0xFF2F6050), (p) => p.scudi += 1),
-  PremioRuota('100 monete', 10, const Color(0xFF6A3E6E), (p) => p.monete += 100),
-  PremioRuota('3 gettoni', 7, const Color(0xFF2A4C80), (p) => p.gettoni += 3),
-  PremioRuota('300 monete', 4, const Color(0xFF8A5A2A), (p) => p.monete += 300, raro: true),
-  PremioRuota('Cornice Galassia', 1, const Color(0xFFB0306E), (p) {
+  PremioRuota(tr('20 monete'), 30, const Color(0xFF3B3470), (p) => p.monete += 20),
+  PremioRuota(tr('1 gettone'), 18, const Color(0xFF2A5470), (p) => p.gettoni += 1),
+  PremioRuota(tr('50 monete'), 18, const Color(0xFF4B3A7A), (p) => p.monete += 50),
+  PremioRuota(tr('1 scudo'), 12, const Color(0xFF2F6050), (p) => p.scudi += 1),
+  PremioRuota(tr('100 monete'), 10, const Color(0xFF6A3E6E), (p) => p.monete += 100),
+  PremioRuota(tr('3 gettoni'), 7, const Color(0xFF2A4C80), (p) => p.gettoni += 3),
+  PremioRuota(tr('300 monete'), 4, const Color(0xFF8A5A2A), (p) => p.monete += 300, raro: true),
+  PremioRuota(tr('Cornice Galassia'), 1, const Color(0xFFB0306E), (p) {
     if (!p.posseduti.add('galassia')) p.monete += 500;
   }, raro: true),
 ];
@@ -79,7 +80,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
         visto = await widget.gioco.guardaVideoPremio();
       } catch (_) {}
       if (!visto) {
-        if (mounted) setState(() { _gira = false; _errore = true; _esito = 'Video non disponibile ora. Riprova tra poco.'; });
+        if (mounted) setState(() { _gira = false; _errore = true; _esito = tr('Video non disponibile ora. Riprova tra poco.'); });
         return;
       }
       if (!mounted) return;
@@ -95,7 +96,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
           'possiede': [if (_p.posseduti.contains('galassia')) 'galassia'],
         });
       } catch (_) {
-        e = 'Ruota non raggiungibile. Riprova.';
+        e = tr('Ruota non raggiungibile. Riprova.');
       }
       if (j == null) {
         if (mounted) setState(() { _gira = false; _errore = true; _esito = e ?? 'Ruota non disponibile.'; });
@@ -132,7 +133,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
     final compensazione = i == 7 ? (server == null
         ? (_p.posseduti.contains('galassia') ? 500 : 0)
         : (server['monete'] as num? ?? 0).toInt()) : 0;
-    final descrizione = compensazione > 0 ? '$compensazione monete · cornice già posseduta' : premio.nome;
+    final descrizione = compensazione > 0 ? tr('{compensazione} monete · cornice già posseduta', {'compensazione': compensazione}) : premio.nome;
     if (server == null) {
       premio.dai(_p);
     } else {
@@ -151,7 +152,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
       _esito = descrizione;
       _vinto = i;
     });
-    if (premio.raro) PremioLaterale.mostra(context, titolo: 'Premio raro!', testo: descrizione, icona: Icons.auto_awesome);
+    if (premio.raro) PremioLaterale.mostra(context, titolo: tr('Premio raro!'), testo: descrizione, icona: Icons.auto_awesome);
   }
 
   @override
@@ -173,8 +174,8 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                     Monete(_p.monete, dimensione: 16),
                   ]),
                 ),
-                Text('Ruota delle stelle', textAlign: TextAlign.center, style: serif(38, spacing: .015)),
-                Text(_gratisOggi ? 'Giro con video disponibile' : 'Prossimo giro con video domani',
+                Text(tr('Ruota delle stelle'), textAlign: TextAlign.center, style: serif(38, spacing: .015)),
+                Text(_gratisOggi ? tr('Giro con video disponibile') : tr('Prossimo giro con video domani'),
                   textAlign: TextAlign.center, style: const TextStyle(color: kCiano, fontSize: 13)),
                 Expanded(
                   child: Center(
@@ -219,7 +220,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                     ? Container(
                         key: const ValueKey('invito'),
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                        child: Text(_gira ? 'Ruota in movimento…' : 'Scegli come girare la ruota',
+                        child: Text(_gira ? tr('Ruota in movimento…') : tr('Scegli come girare la ruota'),
                           style: TextStyle(color: Color(0xFFC9BDEB), fontSize: 14, fontStyle: FontStyle.italic)),
                       )
                     : Container(
@@ -238,7 +239,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                     Expanded(child: _AzioneRuota(
                       icona: Icons.play_circle_fill_rounded,
                       titolo: _gratisOggi ? 'GIRO GRATUITO' : 'GIÀ USATO',
-                      dettaglio: _gratisOggi ? 'Guarda un breve video' : 'Torna domani',
+                      dettaglio: _gratisOggi ? tr('Guarda un breve video') : tr('Torna domani'),
                       evidenza: _gratisOggi,
                       onTap: _gratisOggi && !_gira ? () => _giro(gratis: true) : null,
                     )),
@@ -246,15 +247,15 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                     Expanded(child: _AzioneRuota(
                       icona: Icons.auto_awesome_rounded,
                       titolo: '50 MONETE',
-                      dettaglio: _p.monete >= 50 ? 'Gira ancora' : 'Monete insufficienti',
+                      dettaglio: _p.monete >= 50 ? tr('Gira ancora') : tr('Monete insufficienti'),
                       evidenza: true,
                       onTap: !_gira && _p.monete >= 50 ? () => _giro(gratis: false) : null,
                     )),
                   ]),
                 ),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.fromLTRB(16, 12, 16, 14),
-                  child: Text('Premi rari: 300 monete e la cornice Galassia.',
+                  child: Text(tr('Premi rari: 300 monete e la cornice Galassia.'),
                     textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 11.5)),
                 ),
               ]);

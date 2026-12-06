@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../tema.dart';
 import '../servizi/dati.dart';
+import '../servizi/lingua.dart';
 
 class RevisioneCieca extends StatefulWidget {
   final Map<String, dynamic> enigma;
@@ -69,7 +70,7 @@ class _RevisioneCiecaState extends State<RevisioneCieca> {
                 child: ListView(padding: const EdgeInsets.all(16), children: [
               Row(children: [
                 const BackButton(),
-                Expanded(child: Text('Prova alla cieca', style: serif(24)))
+                Expanded(child: Text(tr('Prova alla cieca'), style: serif(24)))
               ]),
               Pannello(
                   child: Column(
@@ -90,8 +91,8 @@ class _RevisioneCiecaState extends State<RevisioneCieca> {
                           enabled: !inAttesa,
                           controller: ipotesi,
                           maxLength: 64,
-                          decoration: const InputDecoration(
-                              labelText: 'La tua ipotesi'),
+                          decoration: InputDecoration(
+                              labelText: tr('La tua ipotesi')),
                           onSubmitted: (_) => setState(conserva)),
                       if (visibili < indizi.length)
                         TextButton(
@@ -99,30 +100,30 @@ class _RevisioneCiecaState extends State<RevisioneCieca> {
                                   conserva();
                                   visibili++;
                                 }),
-                            child: const Text('Indizio successivo')),
+                            child: Text(tr('Indizio successivo'))),
                       if (errore != null) Text(errore!),
-                      PulsanteOro(inAttesa ? 'Confronto in corso…' : 'Concludi e confronta',
+                      PulsanteOro(inAttesa ? tr('Confronto in corso…') : tr('Concludi e confronta'),
                           onTap: inAttesa ? null : confronta),
                     ] else ...[
-                      Text('Soluzione prevista · $parola', style: serif(20)),
+                      Text(tr('Soluzione prevista · {parola}', {'parola': parola}), style: serif(20)),
                       if (proposte.isEmpty)
-                        const Text('Nessuna ipotesi registrata.'),
+                        Text(tr('Nessuna ipotesi registrata.')),
                       for (final proposta in proposte)
                         ListTile(
                             title: Text(proposta),
                             subtitle: Text(valutazioni[proposta]?['punteggio'] is num
                                 ? formattaPct((valutazioni[proposta]!['punteggio'] as num).toDouble())
-                                : 'Percentuale indisponibile'),
+                                : tr('Percentuale indisponibile')),
                             trailing: (valutazioni[proposta]?['esatta'] ?? (proposta.toLowerCase() == parola.toLowerCase())) == true
                                 ? null
                                 : IconButton(
-                                    tooltip: 'Segnala ambiguità',
+                                    tooltip: tr('Segnala ambiguità'),
                                     icon: const Icon(Icons.flag_outlined),
                                     onPressed: () => Navigator.pop(context,
-                                        'Anche «$proposta» soddisfa gli indizi. Aggiungere un dettaglio che la distingua da «$parola».'))),
+                                        tr('Anche «{proposta}» soddisfa gli indizi. Aggiungere un dettaglio che la distingua da «{parola}».', {'proposta': proposta, 'parola': parola})))),
                       TextButton(
                           onPressed: () => Navigator.pop(context, ''),
-                          child: const Text('Torna alla revisione')),
+                          child: Text(tr('Torna alla revisione'))),
                     ],
                   ])),
             ]))));

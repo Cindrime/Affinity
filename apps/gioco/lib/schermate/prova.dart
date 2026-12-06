@@ -5,6 +5,7 @@ import '../servizi/dati.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
 import 'partita.dart';
+import '../servizi/lingua.dart';
 
 /// Idea 18: prova di grado. Tre enigmi un po' sopra il livello onesto, uno dopo l'altro:
 /// risolverli tutti fa salire di grado (+100 monete); se uno sfugge si riprova domani.
@@ -70,7 +71,7 @@ class _SchermataProvaState extends State<SchermataProva> {
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
             TestataScena(arte: 'anfiteatro', child: Row(children: [
               IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-              Expanded(child: Text('Prova di grado', style: serif(24))),
+              Expanded(child: Text(tr('Prova di grado'), style: serif(24))),
             ])),
             const SizedBox(height: 8),
             Pannello(
@@ -140,20 +141,20 @@ class _SchermataProvaState extends State<SchermataProva> {
             if (_superata)
               Pannello(
                 child: Column(children: [
-                  Text('Ora sei $_a!', style: serif(24)),
+                  Text(tr('Ora sei {a}!', {'a': _a}), style: serif(24)),
                   const SizedBox(height: 6),
                   const Monete(SchermataProva.premio, dimensione: 22),
                 ]),
               )
             else if (_fallita)
-              const Pannello(
-                child: Text('Prova non superata. Domani puoi riprovare con tre enigmi nuovi.',
+              Pannello(
+                child: Text(tr('Prova non superata. Domani puoi riprovare con tre enigmi nuovi.'),
                     textAlign: TextAlign.center, style: TextStyle(color: kOroChiaro, fontSize: 15)),
               )
             else if (_enigmi.length < 3)
-              const Text('Non ci sono abbastanza enigmi nuovi per la prova.', textAlign: TextAlign.center, style: TextStyle(color: kSmorto))
+              Text(tr('Non ci sono abbastanza enigmi nuovi per la prova.'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto))
             else
-              PulsanteOro(_prossimo == 0 ? 'Inizia la prova' : 'Enigma ${_prossimo + 1} di 3', onTap: _gioca),
+              PulsanteOro(_prossimo == 0 ? tr('Inizia la prova') : tr('Enigma {prossimo} di 3', {'prossimo': _prossimo + 1}), onTap: _gioca),
           ]),
         ),
       ),

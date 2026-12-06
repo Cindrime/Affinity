@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
+import '../servizi/lingua.dart';
 
 /// Apre il pannello «Condividi» del telefono. Su iPhone/iPad serve sapere da dove parte
 /// (sharePositionOrigin), altrimenti il pannello non si apre. Se qualcosa va storto,
@@ -12,8 +13,8 @@ Future<void> condividi(BuildContext context, String testo, {Future<Uint8List> Fu
   final messenger = ScaffoldMessenger.maybeOf(context);
   if (immagine != null) {
     try {
-      final png = XFile.fromData(await immagine(), mimeType: 'image/png', name: 'Allusive.png');
-      await Share.shareXFiles([png], fileNameOverrides: ['Allusive.png'], text: testo, sharePositionOrigin: origine);
+      final png = XFile.fromData(await immagine(), mimeType: 'image/png', name: tr('Allusive.png'));
+      await Share.shareXFiles([png], fileNameOverrides: [tr('Allusive.png')], text: testo, sharePositionOrigin: origine);
       return;
     } catch (_) { /* Il canale testuale resta disponibile anche senza allegati. */ }
   }
@@ -21,6 +22,6 @@ Future<void> condividi(BuildContext context, String testo, {Future<Uint8List> Fu
     await Share.share(testo, sharePositionOrigin: origine);
   } catch (_) {
     await Clipboard.setData(ClipboardData(text: testo));
-    messenger?.showSnackBar(const SnackBar(content: Text('Testo copiato: incollalo dove vuoi')));
+    messenger?.showSnackBar(SnackBar(content: Text(tr('Testo copiato: incollalo dove vuoi'))));
   }
 }

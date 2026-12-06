@@ -6,6 +6,7 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 
 import 'account.dart';
 import 'disponibilita_aethra.dart';
+import 'lingua.dart';
 
 /// Allusive Plus usa StoreKit e diventa attivo soltanto dopo la verifica del server.
 class AcquistiPlus extends ChangeNotifier {
@@ -55,11 +56,11 @@ class AcquistiPlus extends ChangeNotifier {
       _ricevute ??= store.purchaseStream.listen(
         (ricevute) => unawaited(_verifica(ricevute)),
         onError: (Object _) =>
-            _fine('App Store non disponibile. Riprova tra poco.'),
+            _fine(tr('App Store non disponibile. Riprova tra poco.')),
       );
       notifyListeners();
     } catch (_) {
-      _fine('App Store non disponibile. Riprova tra poco.');
+      _fine(tr('App Store non disponibile. Riprova tra poco.'));
     }
   }
 
@@ -74,9 +75,9 @@ class AcquistiPlus extends ChangeNotifier {
         purchaseParam:
             PurchaseParam(productDetails: articolo, applicationUserName: conto),
       );
-      if (!avviato) _fine('Acquisto non avviato. Riprova tra poco.');
+      if (!avviato) _fine(tr('Acquisto non avviato. Riprova tra poco.'));
     } catch (_) {
-      _fine('Impossibile avviare l’acquisto.');
+      _fine(tr('Impossibile avviare l’acquisto.'));
     }
   }
 
@@ -84,20 +85,20 @@ class AcquistiPlus extends ChangeNotifier {
     if (!ripristinabile || occupato || _ripristinoInCorso) return;
     _ripristinoInCorso = true;
     try {
-      avviso = 'Ripristino acquisti in corso…';
+      avviso = tr('Ripristino acquisti in corso…');
       notifyListeners();
       await InAppPurchase.instance
           .restorePurchases(applicationUserName: _contoApple);
     } catch (_) {
-      _fine('Impossibile ripristinare l’acquisto.');
+      _fine(tr('Impossibile ripristinare l’acquisto.'));
     } finally {
       _ripristinoInCorso = false;
     }
   }
 
   Future<void> _verifica(List<PurchaseDetails> ricevute) async {
-    if (ricevute.isEmpty && avviso == 'Ripristino acquisti in corso…') {
-      _fine('Non risultano abbonamenti da ripristinare.');
+    if (ricevute.isEmpty && avviso == tr('Ripristino acquisti in corso…')) {
+      _fine(tr('Non risultano abbonamenti da ripristinare.'));
       return;
     }
     for (final ricevuta in ricevute) {
@@ -109,12 +110,12 @@ class AcquistiPlus extends ChangeNotifier {
         case PurchaseStatus.canceled:
           _fine();
         case PurchaseStatus.error:
-          _fine('Acquisto non riuscito. Riprova tra poco.');
+          _fine(tr('Acquisto non riuscito. Riprova tra poco.'));
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
           final transazione = ricevuta.purchaseID;
           if (!account.registrato || transazione == null) {
-            _fine('Accedi al tuo profilo e ripristina l’acquisto.');
+            _fine(tr('Accedi al tuo profilo e ripristina l’acquisto.'));
             continue;
           }
           if (!_inVerifica.add(transazione)) continue;
@@ -134,11 +135,11 @@ class AcquistiPlus extends ChangeNotifier {
             if (sessione != account.token) return;
             attivo = stato?['inclusoInPlus'] == true;
             _fine(attivo
-                ? 'Allusive Plus è attivo.'
-                : 'Nessun abbonamento attivo trovato.');
+                ? tr('Allusive Plus è attivo.')
+                : tr('Nessun abbonamento attivo trovato.'));
           } catch (_) {
             _fine(
-                'Verifica non disponibile. Usa Ripristina acquisti per riprovare.');
+                tr('Verifica non disponibile. Usa Ripristina acquisti per riprovare.'));
           } finally {
             _inVerifica.remove(transazione);
           }

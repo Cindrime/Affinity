@@ -2,6 +2,7 @@ import 'package:motore_gioco/motore_gioco.dart';
 
 import 'dati.dart';
 import 'stagioni.dart';
+import 'lingua.dart';
 
 /// Una missione della settimana di stagione.
 class MissioneStagione {
@@ -52,9 +53,9 @@ class MissioniStagione {
   static List<MissioneStagione> di(Gioco g) {
     final st = _stato(g.progressi), t = tema(g);
     return [
-      if (t != null) MissioneStagione('tema', 'Trova 5 parole del tema «$t»', (st['tema'] as num).toInt(), 5),
-      MissioneStagione('pochi', 'Trova 3 parole usando al massimo 2 indizi', (st['pochi'] as num).toInt(), 3),
-      MissioneStagione('daily', 'Gioca il Daily in 4 giorni diversi', (st['daily'] as List).length, 4),
+      if (t != null) MissioneStagione('tema', tr('Trova 5 parole del tema «{t}»', {'t': t}), (st['tema'] as num).toInt(), 5),
+      MissioneStagione('pochi', tr('Trova 3 parole usando al massimo 2 indizi'), (st['pochi'] as num).toInt(), 3),
+      MissioneStagione('daily', tr('Gioca il Daily in 4 giorni diversi'), (st['daily'] as List).length, 4),
     ];
   }
 

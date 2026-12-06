@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../servizi/ritmo.dart';
+import '../servizi/lingua.dart';
 
 /// Lo stemma componibile dei club: forma (6), simbolo (16) e due colori (12).
 const coloriStemma = [
@@ -12,7 +13,7 @@ const simboliStemma = [
   // dal livello 5 del club
   Icons.rocket_launch, Icons.pets, Icons.castle, Icons.anchor, Icons.spa, Icons.music_note, Icons.public, Icons.workspace_premium,
 ];
-const nomiForme = ['Scudo', 'Cerchio', 'Esagono', 'Stella', 'Diamante', 'Stendardo'];
+List<String> get nomiForme => [tr('Scudo'), tr('Cerchio'), tr('Esagono'), tr('Stella'), tr('Diamante'), tr('Stendardo')];
 
 class Stemma extends StatefulWidget {
   final Map? dati;
