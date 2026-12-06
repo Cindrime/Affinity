@@ -144,8 +144,10 @@ def controlli_auto(p, l, indizi):
         n = len(s.split())
         if n > MAX_PAROLE:
             prob.append(f"troppo lungo: {n} parole (massimo {MAX_PAROLE})")
-        if re.search(r"\d", s) or any(t in numeri for t in (x.lower() for x in parole_di(s))):
-            prob.append("contiene un numero")
+        # Formule e simboli (H2O, CO2) sono ammessi dall'indizio 3: fanno ragionare. I numeri da soli no.
+        testo_num = re.sub(r"\b(?=\w*[A-Za-z])(?=\w*\d)\w+\b", " ", s) if i >= 2 else s
+        if re.search(r"\d", testo_num) or any(t in numeri for t in (x.lower() for x in parole_di(s))):
+            prob.append("contiene un numero" + (" (le formule come H2O sono ammesse solo dall'indizio 3)" if i < 2 else ""))
         # Nomi di luogo geografici: ammessi, ma non nei primi due indizi (svelano troppo presto).
         # Nomi di persone e marche li controlla la revisora (qui non si distinguono dai luoghi).
         if l != "de" and i < 2:  # in tedesco i nomi comuni hanno la maiuscola
@@ -219,7 +221,7 @@ Regole:
 - Frasi complete in italiano corretto, al massimo 18 parole, che finiscono con il punto.
 - Mai la parola nascosta, le sue forme, parole della stessa radice o sue traduzioni in altre lingue.
 - Niente numeri (neanche scritti in lettere), date, nomi di persone, marche o opere.
-- I nomi di luoghi geografici (paesi, continenti, fiumi...) sono ammessi solo dall'indizio 3 in poi.
+- I nomi di luoghi geografici (paesi, continenti, fiumi...) e le formule o i simboli (per esempio H2O) sono ammessi solo dall'indizio 3 in poi.
 - Il genere grammaticale non deve tradire la soluzione: in altre lingue la parola può essere maschile, femminile o neutra. Usa frasi impersonali o soggetti generici ("Si usa...", "Serve a...", "Questa cosa..."), senza aggettivi o participi accordati alla parola nascosta.
 - Niente etichette con i due punti, niente "Pensa a", "Completa la frase", niente acrostici.
 - Solo fatti noti e certi.
@@ -237,7 +239,7 @@ Controlla OGNI indizio:
 - rispetta la scala di rivelazione? indizio 1: almeno 20 risposte possibili; 2: almeno 10; 3: 3-5; 4: al massimo 2; 5: una sola. Conta davvero quante cose diverse potrebbero essere.
 - spoiler: i primi due indizi contengono un dettaglio che fa pensare subito alla soluzione?
 - il genere grammaticale (articoli, aggettivi, participi) tradisce la soluzione?
-- italiano corretto e naturale, niente numeri, date, nomi di persone o marche? (i nomi di luoghi geografici sono ammessi, ma solo dall'indizio 3 in poi)
+- italiano corretto e naturale, niente numeri, date, nomi di persone o marche? (nomi di luoghi geografici e formule come H2O sono ammessi, ma solo dall'indizio 3 in poi)
 Rispondi SOLO con JSON: {"indizi": [{"ok": true, "problema": ""}, ... 5 elementi ...]}. Se un indizio non va, ok=false e in "problema" scrivi in una frase cosa non va e cosa cambiare."""
 
 
