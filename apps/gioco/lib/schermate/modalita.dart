@@ -262,6 +262,9 @@ class _SchermataContrarioState extends State<SchermataContrario> {
 
 // ---------------------------------------------------------------- idea 4: duello dal vivo
 
+/// Scelta nel riepilogo di fine duello.
+enum _Fine { continua, lobby, rivincita }
+
 /// Duello dal vivo: uno crea il duello e dà il codice, l'altro entra; stesso enigma, vince chi trova prima la parola.
 class SchermataDuello extends StatefulWidget {
   final Gioco gioco;
@@ -311,6 +314,9 @@ class _SchermataDuelloState extends State<SchermataDuello> {
   /// Idea 14: ricerca di un avversario casuale (secondi passati), null se non si sta cercando.
   int? _cerca;
   int _ricercaId = 0;
+
+  /// Il duello in corso è nato da una ricerca casuale: a fine partita «Continua» ne cerca subito un altro.
+  bool _daRicerca = false;
 
   Gioco get g => widget.gioco;
 
@@ -373,7 +379,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     final d = Map<String, dynamic>.from(j!['duello'] as Map);
     if (d['iniziato'] == true) {
       setState(() => _cerca = null);
-      _gioca(d);
+      _gioca(d, daRicerca: true);
       return;
     }
     setState(() => _d = d);
@@ -389,7 +395,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
       if (x is Map && x['iniziato'] == true) {
         t.cancel();
         setState(() => _cerca = null);
-        _gioca(Map<String, dynamic>.from(x));
+        _gioca(Map<String, dynamic>.from(x), daRicerca: true);
       } else if (_secondi >= 30) {
         t.cancel();
         await account.acc('duello-annulla', {'codice': d['codice']});
@@ -545,7 +551,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     await _gioca(d, ripresa:dati);
   }
 
-  Future<void> _gioca(Map<String, dynamic> d, {Map<String,dynamic>? ripresa}) async {
+  Future<void> _gioca(Map<String, dynamic> d, {Map<String,dynamic>? ripresa, bool daRicerca = false}) async {
     final e = g.catalogo.perId(d['enigma'].toString());
     if (e == null) {
       _avviso(context, 'Non hai ancora questo enigma: aggiorna il gioco e riprova.', errore: true);
@@ -554,6 +560,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     final codice = d['codice'].toString();
     if (_inArena) return;
     _inArena = true;
+    _daRicerca = daRicerca;
     _attesa?.cancel();
     String? vincitore;
     var risolta = false;
@@ -627,7 +634,10 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     _inArena = false;
     setState(() => _d = null);
     if (ModalRoute.of(context)?.isCurrent != true) return;
-    final ancora = await _riepilogo(esito,soluzione:e.parola,
+    final nuovaRicerca = _daRicerca && esito.isNotEmpty && !widget.amichevole && !sbloccoInHome;
+    _daRicerca = false;
+    final scelta = await _riepilogo(esito,soluzione:e.parola,
+      nuovaRicerca:nuovaRicerca,
       rivincita:nome!=null && esito.isNotEmpty && stato['rivincitaDisponibile']==true,
       dettagli:Column(mainAxisSize:MainAxisSize.min,children:[
         if (serie != null && esito.isNotEmpty)
@@ -639,15 +649,19 @@ class _SchermataDuelloState extends State<SchermataDuello> {
       ]));
     if (esito.isNotEmpty) await g.prefs.remove(chiave);
     if (!mounted) return;
-    if (ancora == true && nome != null) {
+    if (scelta == _Fine.rivincita && nome != null) {
       await _invita(nome, ritorno: codice, precedente: e.id);
+    } else if (scelta == _Fine.continua && nuovaRicerca) {
+      await _cercaAvversario();
     } else if (sbloccoInHome) {
       await Navigator.of(context).maybePop();
     }
   }
 
-  Future<bool?> _riepilogo(String esito, {String? soluzione, Widget? dettagli, bool rivincita = false}) =>
-    showDialog<bool>(context:context, barrierDismissible:false, builder:(c)=>PopScope(canPop:false,child:AlertDialog(
+  /// [nuovaRicerca]: il duello veniva dalla ricerca casuale, quindi «Continua» cerca subito
+  /// un altro avversario e «Torna alla lobby» resta come uscita.
+  Future<_Fine?> _riepilogo(String esito, {String? soluzione, Widget? dettagli, bool rivincita = false, bool nuovaRicerca = false}) =>
+    showDialog<_Fine>(context:context, barrierDismissible:false, builder:(c)=>PopScope(canPop:false,child:AlertDialog(
       scrollable: true,
       icon: const SigilloStellare(Emblema.arena,kOroChiaro,52),
       title: Text(esito.isEmpty ? 'Risultato in attesa di conferma' : esito=='-' ? 'Nessun vincitore' :
@@ -662,9 +676,11 @@ class _SchermataDuelloState extends State<SchermataDuello> {
         if (dettagli != null) dettagli,
       ])),
       actions:[
-        TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Continua')),
+        if (nuovaRicerca)
+          TextButton(onPressed:()=>Navigator.pop(c,_Fine.lobby),child:const Text('Torna alla lobby',style:TextStyle(color:kSmorto))),
         if (rivincita)
-          TextButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Rivincita amichevole')),
+          TextButton(onPressed:()=>Navigator.pop(c,_Fine.rivincita),child:const Text('Rivincita amichevole')),
+        TextButton(onPressed:()=>Navigator.pop(c,_Fine.continua),child:const Text('Continua')),
       ])));
 
   @override
