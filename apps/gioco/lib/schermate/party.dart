@@ -371,8 +371,8 @@ class _SerataState extends State<_Serata> {
       final p = presentazioni[_tipo]!;
       corpo = _Annuncio(
         sopra: 'ROUND ${_round + 1} DI ${imp.round.length}',
-        titolo: p.$1,
-        testo: p.$2,
+        titolo: tr(p.$1),
+        testo: tr(p.$2),
         pulsante: tr('Via!'),
         banner: _tipo == 'classic' ? 'classica' : _tipo,
         onTap: () => setState(() => _presentazione = false),
@@ -473,7 +473,7 @@ class _Passa extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('PASSA IL TELEFONO A', style: TextStyle(color: kSmorto, letterSpacing: 2, fontSize: 12)),
+            Text(tr('PASSA IL TELEFONO A'), style: TextStyle(color: kSmorto, letterSpacing: 2, fontSize: 12)),
             const SizedBox(height: 14),
             AvatarCornice(cornice: 'nessuna', ritratto: a.ritratto, dimensione: 110),
             const SizedBox(height: 10),
@@ -729,7 +729,7 @@ class _RoundClassicState extends State<_RoundClassic> {
   Widget build(BuildContext context) {
     if (_finito) {
       return _Annuncio(
-          sopra: widget.finale ? 'GRAN FINALE' : (widget.caos ? 'CAOS TOTALE' : 'CLASSIC'),
+          sopra: widget.finale ? tr('GRAN FINALE') : (widget.caos ? tr('CAOS TOTALE') : 'CLASSIC'),
           titolo: _e.parola.toUpperCase(),
           testo: _esito ?? '',
           pulsante: tr('Classifica'),
@@ -739,7 +739,7 @@ class _RoundClassicState extends State<_RoundClassic> {
       final ev = descrizioneCaos[_evento]!;
       return _Passa(
         a: _chi,
-        nota: widget.caos ? '⚡ ${ev.$1}: ${ev.$2}' : null,
+        nota: widget.caos ? '⚡ ${tr(ev.$1)}: ${tr(ev.$2)}' : null,
         onPronto: () => setState(() => _passa = false),
       );
     }
@@ -747,12 +747,12 @@ class _RoundClassicState extends State<_RoundClassic> {
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
       child: Column(children: [
         Row(children: [
-          Text(widget.finale ? 'GRAN FINALE' : widget.caos ? 'CAOS' : 'CLASSIC', style: serif(17, color: kOro)),
+          Text(widget.finale ? tr('GRAN FINALE') : widget.caos ? 'CAOS' : 'CLASSIC', style: serif(17, color: kOro)),
           const Spacer(),
           Text(tr('Tocca a {nome}', {'nome': _chi.nome}), style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
         ]),
         if (widget.caos && _evento != EventoCaos.nessuno)
-          Text('⚡ ${descrizioneCaos[_evento]!.$1}', style: const TextStyle(color: Color(0xFFFFC46B), fontWeight: FontWeight.w700)),
+          Text('⚡ ${tr(descrizioneCaos[_evento]!.$1)}', style: const TextStyle(color: Color(0xFFFFC46B), fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
         _Tempo(key: ValueKey(_chiave), secondi: _secondi, onScaduto: () => _risposta(null)),
         const SizedBox(height: 8),
@@ -801,7 +801,7 @@ class _RoundTelepatiaState extends State<_RoundTelepatia> {
   void initState() {
     super.initState();
     const temi = temiTelepatia;
-    _tema = temi[widget.rnd.nextInt(temi.length)];
+    _tema = tr(temi[widget.rnd.nextInt(temi.length)]);
   }
 
   bool _valutando = false;
@@ -996,7 +996,7 @@ class _RoundBombaState extends State<_RoundBomba> {
       Positioned(
           left: 0, right: 0, top: 0, child: Center(child: _Tempo(key: ValueKey('m$_chiave'), secondi: _miccia, nascosto: true, onScaduto: _esplodi))),
       if (_passa)
-        _Passa(a: _g[_turno], nota: _esito ?? 'Hai la bomba! Serve almeno $_soglia% per passarla.', onPronto: () => setState(() => _passa = false))
+        _Passa(a: _g[_turno], nota: _esito ?? tr('Hai la bomba! Serve almeno {soglia}% per passarla.', {'soglia': _soglia}), onPronto: () => setState(() => _passa = false))
       else
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 30, 12, 8),
@@ -1161,7 +1161,7 @@ class _RoundImpostoreState extends State<_RoundImpostore> {
       case _FaseImp.mostra:
         final imp = chi == _impostore;
         return _Annuncio(
-          sopra: 'IL TUO RUOLO',
+          sopra: tr('IL TUO RUOLO'),
           titolo: _visto ? (imp ? tr('Sei l\'impostore') : _parola.toUpperCase()) : tr('Tocca per vedere'),
           testo: _visto
               ? (imp ? tr('Non conosci la parola: ascolta gli altri e fingi.') : tr('Questa è la parola. Non farti scoprire dall\'impostore.'))

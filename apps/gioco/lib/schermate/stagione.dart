@@ -61,7 +61,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                 border: Border.all(color: colore),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(s?.titolo ?? 'Una storia nuova', style: serif(22, color: colore)),
+                Text(s?.titolo ?? tr('Una storia nuova'), style: serif(22, color: colore)),
                 const SizedBox(height: 4),
                 Text(tr('Settimana {sett} di 4 · finisce tra {giorniRimasti} giorni', {'sett': sett, 'giorniRimasti': Stagioni.giorniRimasti()}), style: const TextStyle(color: kSmorto, fontSize: 13)),
               ]),

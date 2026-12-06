@@ -17,7 +17,7 @@ class CostellazionePersonale extends StatelessWidget {
     final visti = <String>{};
     for (final e in gioco.catalogo.tutti) {
       if (!pr.risolti.contains(e.id) || !visti.add(e.id)) continue;
-      (gruppi[gioco.temaDi(e) ?? 'Altre scoperte'] ??= []).add(e);
+      (gruppi[gioco.temaDi(e) ?? tr('Altre scoperte')] ??= []).add(e);
     }
     // ID storici non più in catalogo: si conserva il conteggio senza inventare parole.
     final mancanti = pr.risolti.length - visti.length;
@@ -62,7 +62,7 @@ class CostellazionePersonale extends StatelessWidget {
                 final enigma = parole[j];
                 return ListTile(
                   leading: Icon(Icons.star, color: _colore(i)),
-                  title: Text(enigma?.parola ?? 'Scoperta archiviata'),
+                  title: Text(enigma?.parola ?? tr('Scoperta archiviata')),
                   trailing: enigma == null ? null : const Icon(Icons.chevron_right),
                   onTap: enigma == null ? null : () => _dettaglio(context, enigma),
                 );

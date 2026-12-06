@@ -238,8 +238,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
               icon: const Icon(Icons.share, color: kOroChiaro),
               onPressed: codice == null
                   ? null
-                  : () => condividi(b, 'Gioca con me ad Allusive! Quando crei l\'account inserisci il mio codice $codice: '
-                      'dopo 5 partite riceviamo 100 monete a testa.'),
+                  : () => condividi(b, tr('Gioca con me ad Allusive! Quando crei l\'account inserisci il mio codice {codice}: dopo 5 partite riceviamo 100 monete a testa.', {'codice': codice})),
             ),
           ),
         ]),
@@ -257,7 +256,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
     }
     _enigmaCondiviso.clear();
     await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: 'ENIGMA CONDIVISO'),
+      builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: tr('ENIGMA CONDIVISO')),
     ));
     if (mounted) setState(() {});
   }
@@ -432,9 +431,8 @@ class _SchermataAmiciState extends State<SchermataAmici> {
     return ListView(padding: const EdgeInsets.all(14), children: [
       _codiceMio(_inviti?['codice'] as String? ?? _amici?['codice'] as String?),
       const SizedBox(height: 12),
-      const Text(
-        'Manda il tuo codice a un amico. Quando crea l\'account lo inserisce: dopo le sue prime 5 partite '
-        'ricevete 100 monete a testa.',
+      Text(
+        tr('Manda il tuo codice a un amico. Quando crea l\'account lo inserisce: dopo le sue prime 5 partite ricevete 100 monete a testa.'),
         style: TextStyle(color: kSmorto, fontSize: 14, height: 1.4),
       ),
       const SizedBox(height: 14),

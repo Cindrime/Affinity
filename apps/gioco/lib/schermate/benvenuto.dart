@@ -82,7 +82,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
     if (!mounted || _nick.text.trim().toLowerCase() != n) return;
     setState(() {
       _nickOk = e == null;
-      _statoNick = e ?? 'Libero!';
+      _statoNick = e ?? tr('Libero!');
     });
   }
 
@@ -258,7 +258,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
               _nickOk = false;
             }),
             decoration: _stile(tr('Nickname'), Icons.alternate_email,
-                aiuto: _statoNick ?? 'Il nome che vedranno gli altri giocatori',
+                aiuto: _statoNick ?? tr('Il nome che vedranno gli altri giocatori'),
                 coloreAiuto: _statoNick == null ? null : (_nickOk ? const Color(0xFF7BE0A0) : const Color(0xFFFF9B9B)),
                 fine: _nickOk ? const Icon(Icons.check_circle, color: Color(0xFF7BE0A0)) : null),
           ),

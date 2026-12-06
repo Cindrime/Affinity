@@ -99,7 +99,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
         e = tr('Ruota non raggiungibile. Riprova.');
       }
       if (j == null) {
-        if (mounted) setState(() { _gira = false; _errore = true; _esito = e ?? 'Ruota non disponibile.'; });
+        if (mounted) setState(() { _gira = false; _errore = true; _esito = e ?? tr('Ruota non disponibile.'); });
         return;
       }
       server = j;
@@ -229,7 +229,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                         decoration: BoxDecoration(borderRadius: BorderRadius.circular(24),
                           color: const Color(0xCC2B2049), border: Border.all(color: kOroChiaro),
                           boxShadow: const [BoxShadow(color: Color(0x77FFC95D), blurRadius: 20)]),
-                        child: Text(_errore ? '$_esito' : 'HAI VINTO  $_esito', textAlign: TextAlign.center, style: serif(_errore ? 15 : 19, color: const Color(0xFFFFE7A8))),
+                        child: Text(_errore ? '$_esito' : tr('HAI VINTO  {esito}', {'esito': _esito}), textAlign: TextAlign.center, style: serif(_errore ? 15 : 19, color: const Color(0xFFFFE7A8))),
                       ),
                 ),
                 const SizedBox(height: 14),
@@ -238,7 +238,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                   child: Row(children: [
                     Expanded(child: _AzioneRuota(
                       icona: Icons.play_circle_fill_rounded,
-                      titolo: _gratisOggi ? 'GIRO GRATUITO' : 'GIÀ USATO',
+                      titolo: _gratisOggi ? tr('GIRO GRATUITO') : tr('GIÀ USATO'),
                       dettaglio: _gratisOggi ? tr('Guarda un breve video') : tr('Torna domani'),
                       evidenza: _gratisOggi,
                       onTap: _gratisOggi && !_gira ? () => _giro(gratis: true) : null,

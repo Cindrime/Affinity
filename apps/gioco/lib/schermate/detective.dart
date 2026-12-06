@@ -268,7 +268,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
                   arte: 'cittadella',
                   child: Row(children: [
                     IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-                    Expanded(child: Text(_caso?.titolo ?? 'Detective', style: serif(22), overflow: TextOverflow.ellipsis)),
+                    Expanded(child: Text(_caso?.titolo ?? tr('Detective'), style: serif(22), overflow: TextOverflow.ellipsis)),
                     if (_caso != null && _fase == _Fase.lettura) Text('${_capitolo + 1}/${_caso!.capitoli.length}  ', style: const TextStyle(color: kSmorto)),
                   ])),
               Expanded(
@@ -313,10 +313,9 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           child: Row(children: [
             Image.asset(kImgPersonaggio('nyx', 'base'), height: 96),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Text(
-                  'Surrexi scrive un giallo a capitoli. In ogni capitolo trova la parola nascosta per sbloccare gli indizi, '
-                  'poi decidi quali tenere e quali sono piste false. Alla fine accusa il colpevole.',
+                  tr('Surrexi scrive un giallo a capitoli. In ogni capitolo trova la parola nascosta per sbloccare gli indizi, poi decidi quali tenere e quali sono piste false. Alla fine accusa il colpevole.'),
                   style: TextStyle(color: kTesto, fontSize: 15, height: 1.4)),
             ),
           ]),

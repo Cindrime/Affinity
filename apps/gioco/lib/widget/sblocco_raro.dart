@@ -30,11 +30,11 @@ Future<void> mostraSbloccoRaro(BuildContext context, PremioStudio x) async {
 }
 
 String _intestazione(String r) => switch (r) {
-      'Epica' => 'SBLOCCO EPICO',
-      'Leggendaria' => 'SBLOCCO LEGGENDARIO',
-      'Mitica' => 'SBLOCCO MITICO',
-      'Infinity' => 'SBLOCCO INFINITY',
-      _ => 'NUOVO PREMIO',
+      'Epica' => tr('SBLOCCO EPICO'),
+      'Leggendaria' => tr('SBLOCCO LEGGENDARIO'),
+      'Mitica' => tr('SBLOCCO MITICO'),
+      'Infinity' => tr('SBLOCCO INFINITY'),
+      _ => tr('NUOVO PREMIO'),
     };
 
 class _Sblocco extends StatefulWidget {

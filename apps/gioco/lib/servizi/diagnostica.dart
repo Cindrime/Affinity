@@ -9,6 +9,7 @@ import '../versione.dart';
 import 'dati.dart';
 import 'lingua.dart';
 import 'lingua.dart';
+import 'lingua.dart';
 
 /// Diagnostica dell’app: errori inviati da soli, statistiche d'uso, versione nuova, «Segnala un problema».
 class Diagnostica {
@@ -143,5 +144,5 @@ Future<void> segnalaProblema(BuildContext context, Gioco g, {String? dove}) asyn
     'dispositivo': Diagnostica._sistema,
   });
   if (!context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e ?? 'Grazie! La segnalazione è arrivata.')));
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e ?? tr('Grazie! La segnalazione è arrivata.'))));
 }

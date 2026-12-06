@@ -234,10 +234,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     final visti = [for (var i = 0; i < _p.indiziVisibili; i++) e.indizi[i], ..._sussurri];
     final tentati = [for (final t in _p.classifica.take(5)) t.parola];
     String? t = await g.aehtra.chiedi(
-        'Sei Surrexi e conduci un gioco di parole. Il giocatore deve indovinare la parola «${e.parola}». '
-        'Indizi già visti: ${visti.join(' / ')}. Parole già provate: ${tentati.join(', ')}. '
-        'Scrivi UN indizio nuovo e diverso, al massimo 14 parole, in italiano, senza scrivere la parola né parole con la stessa radice. '
-        'Rispondi solo con l\'indizio.',
+        tr('Sei Surrexi e conduci un gioco di parole. Il giocatore deve indovinare la parola «{parola}». Indizi già visti: {visti}. Parole già provate: {tentati}. Scrivi UN indizio nuovo e diverso, al massimo 14 parole, in italiano, senza scrivere la parola né parole con la stessa radice. Rispondi solo con l\'indizio.', {'parola': e.parola, 'visti': visti.join(' / '), 'tentati': tentati.join(', ')}),
         massimo: 60,
         attesa: const Duration(seconds: 10),
         temperatura: .7);
@@ -285,11 +282,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     try {
       final tentativo = esito?.tentativo;
       frase = await aehtra.chiedi(
-        'Sei Surrexi, guida del gioco Allusive. Rispondi con una sola battuta naturale in italiano, massimo 14 parole. '
-        '${tentativo == null ? "La partita sta iniziando: invitalo a leggere gli indizi." : "Ha provato «${tentativo.parola}» con affinità ${formattaPct(tentativo.percentuale)}."} '
-        'Indizi già visibili: ${widget.enigma.indizi.take(_p.indiziVisibili).join(' / ')}. '
-        '${esito?.tipo == TipoEsito.risolto ? 'Ha trovato la parola: congratulati con una frase personale.' : 'Commenta la direzione o incoraggialo con un suggerimento indiretto.'} '
-        'Non nominare la soluzione, non rivelare la risposta, non usare frasi generiche ripetute.',
+        tr('Sei Surrexi, guida del gioco Allusive. Rispondi con una sola battuta naturale in italiano, massimo 14 parole. {testo} Indizi già visibili: {indiziVisibili}. {testo2} Non nominare la soluzione, non rivelare la risposta, non usare frasi generiche ripetute.', {'testo': tentativo == null ? tr("La partita sta iniziando: invitalo a leggere gli indizi.") : tr("Ha provato «{parola}» con affinità {percentuale}.", {'parola': tentativo.parola, 'percentuale': formattaPct(tentativo.percentuale)}), 'indiziVisibili': widget.enigma.indizi.take(_p.indiziVisibili).join(' / '), 'testo2': esito?.tipo == TipoEsito.risolto ? tr('Ha trovato la parola: congratulati con una frase personale.') : tr('Commenta la direzione o incoraggialo con un suggerimento indiretto.')}),
         massimo: 64,
         attesa: const Duration(seconds: 2),
         temperatura: .65,
@@ -420,7 +413,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
       setState(() {
         _saltoRecord = delta != null && delta > 0 ? delta : null;
         _motivoRecord = _p.risolta ? null : _saltoRecord != null
-            ? a.legame ?? a.motivo ?? 'Nuovo record'
+            ? a.legame ?? a.motivo ?? tr('Nuovo record')
             : recordPrima == null ? a.legame : null;
         _recordInScena = _saltoRecord != null || _p.risolta ? tentativo.ordine : null;
         if (_p.risolta) {
@@ -505,8 +498,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
   String _effettoPremio({bool extra = false}) {
     final prima = _p.anteprimaPremio();
     final dopo = _p.anteprimaPremio(indiziInPiu: extra ? 0 : 1, extraInPiu: extra ? 1 : 0);
-    return 'Se trovi la parola al prossimo tentativo, il premio base passa da '
-        '${prima.punti} a ${dopo.punti} punti e da ${prima.monete} a ${dopo.monete} monete.';
+    return tr('Se trovi la parola al prossimo tentativo, il premio base passa da {punti} a {punti2} punti e da {monete} a {monete2} monete.', {'punti': prima.punti, 'punti2': dopo.punti, 'monete': prima.monete, 'monete2': dopo.monete});
   }
 
   Future<void> _indizio() async {
@@ -571,7 +563,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
         'versione': versione?.completa ?? '',
       });
       if (errore != null) _segnalate.remove(parola);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errore ?? 'Segnalazione inviata.')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errore ?? tr('Segnalazione inviata.'))));
     } catch (_) {
       _segnalate.remove(parola);
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Invio non riuscito. Riprova.'))));
@@ -787,9 +779,9 @@ class _SchermataPartitaState extends State<SchermataPartita> {
   }
 
   String get _titolo => widget.titolo ?? switch (widget.modo) {
-        Modo.filo => 'FILO TEMATICO',
+        Modo.filo => tr('FILO TEMATICO'),
         Modo.daily => 'DAILY',
-        Modo.aehtra => 'NUOVO ENIGMA',
+        Modo.aehtra => tr('NUOVO ENIGMA'),
         Modo.classic => 'CLASSICA · ${_risolti + 1}',
       };
 
@@ -1149,7 +1141,7 @@ class _Sussurro extends StatelessWidget {
           border: Border.all(color: const Color(0x99C9A0FF)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          const Text('SURREXI TI SUSSURRA', style: TextStyle(color: Color(0xFFC9A0FF), fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
+          Text(tr('SURREXI TI SUSSURRA'), style: TextStyle(color: Color(0xFFC9A0FF), fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
           const SizedBox(height: 3),
           Text(testo, textAlign: TextAlign.right, style: const TextStyle(color: kTesto, fontSize: 15.5, height: 1.3, fontStyle: FontStyle.italic)),
         ]),

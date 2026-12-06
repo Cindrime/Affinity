@@ -35,7 +35,7 @@ class _RevisioneCiecaState extends State<RevisioneCieca> {
       });
       if (!mounted) return;
       if (risposta == null) {
-        setState(() { inAttesa = false; errore = messaggio ?? 'Impossibile confrontare le ipotesi. Riprova.'; });
+        setState(() { inAttesa = false; errore = messaggio ?? tr('Impossibile confrontare le ipotesi. Riprova.'); });
         return;
       }
       for (final r in (risposta['risultati'] as List).whereType<Map>()) {

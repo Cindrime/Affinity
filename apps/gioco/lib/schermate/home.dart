@@ -104,7 +104,7 @@ class _SchermataHomeState extends State<SchermataHome> {
       }
       if (valore == g.account.codice) return;
       final (_, e) = await g.account.acc('amico-aggiungi', {'codice': valore});
-      _avvisa(e ?? 'Amicizia fatta! Lo trovi in Amici.');
+      _avvisa(e ?? tr('Amicizia fatta! Lo trovi in Amici.'));
       _contaSfide();
     } else if (u.host == 'enigma' && valore.isNotEmpty) {
       if (g.prossimoSolo != null) { _avvisa(tr('Completa prima i dieci enigmi in Solo.')); return; }
@@ -114,7 +114,7 @@ class _SchermataHomeState extends State<SchermataHome> {
         return;
       }
       await Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: 'ENIGMA CONDIVISO'),
+        builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: tr('ENIGMA CONDIVISO')),
       ));
       if (mounted) setState(() {});
     }
@@ -289,7 +289,7 @@ class _SchermataHomeState extends State<SchermataHome> {
 
   Future<void> _sfidaLoki(Enigma e) async {
     await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: 'SFIDA DI LOKI'),
+      builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: tr('SFIDA DI LOKI')),
     ));
     if (!mounted) return;
     final vinta = await g.chiudiSfidaLoki(e);
@@ -441,7 +441,7 @@ class _SchermataHomeState extends State<SchermataHome> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('LOKI TI SFIDA', style: serif(16, color: const Color(0xFFFF8FB1), spacing: .12)),
+                Text(tr('LOKI TI SFIDA'), style: serif(16, color: const Color(0xFFFF8FB1), spacing: .12)),
                 Text(tr('«Una parola difficile, solo per te. Vediamo.»'),
                     style: TextStyle(color: kTesto, fontSize: 13, fontStyle: FontStyle.italic, height: 1.3)),
               ]),
@@ -460,7 +460,7 @@ class _SchermataHomeState extends State<SchermataHome> {
       w = GestureDetector(
         onTap: () async {
           await Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => SchermataPartita(gioco: g, enigma: calda, modo: Modo.classic, titolo: 'PAROLA CALDA')));
+              builder: (_) => SchermataPartita(gioco: g, enigma: calda, modo: Modo.classic, titolo: tr('PAROLA CALDA'))));
           if (mounted) setState(() {});
         },
         child: _Avviso(icona: '🔥', titolo: tr('Parola calda del giorno'),

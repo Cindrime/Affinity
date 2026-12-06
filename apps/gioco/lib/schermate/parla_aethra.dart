@@ -74,7 +74,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
     if (!mounted) return;
     setState(() => _occupato = false);
     if (j != null) _account.applicaSaldo(j['saldo']);
-    _avvisa(e ?? 'Fatto: ${o['nome']}.');
+    _avvisa(e ?? tr('Fatto: {nome}.', {'nome': o['nome']}));
     _carica();
   }
 
@@ -104,7 +104,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
       } else {
         _chat.removeLast();
         _testo.text = t;
-        _avvisa(e ?? 'Surrexi ora non risponde.');
+        _avvisa(e ?? tr('Surrexi ora non risponde.'));
       }
     });
     _giu();
@@ -182,8 +182,8 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
               const SizedBox(height: 4),
               const Text(firmaSurrexi, textAlign: TextAlign.center, style: TextStyle(color: kOroChiaro)),
               const SizedBox(height: 12),
-              const Text(messaggioViaggioAethra, textAlign: TextAlign.center,
-                style: TextStyle(color: kTesto, fontSize: 17, height: 1.45)),
+              Text(messaggioViaggioAethra, textAlign: TextAlign.center,
+                style: const TextStyle(color: kTesto, fontSize: 17, height: 1.45)),
               const SizedBox(height: 18),
               PulsanteOro(tr('Continua a giocare'), onTap: () => Navigator.maybePop(context)),
             ])),

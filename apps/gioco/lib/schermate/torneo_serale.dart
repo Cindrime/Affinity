@@ -122,7 +122,7 @@ class _TorneoSeraleState extends State<TorneoSerale> {
             child: ListTile(
               enabled: attivo && !fatti.contains(i) && enigmi[i] != null,
               leading: Text('${i + 1}', style: serif(22, color: kOro)),
-              title: Text(fatti.contains(i) || finito ? (enigmi[i]?.parola.toUpperCase() ?? 'Enigma ${i + 1}') : tr('Enigma {i}', {'i': i + 1}),
+              title: Text(fatti.contains(i) || finito ? (enigmi[i]?.parola.toUpperCase() ?? tr('Enigma {i}', {'i': i + 1})) : tr('Enigma {i}', {'i': i + 1}),
                   style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
               subtitle: Text(fatti.contains(i) ? 'giocato' : (attivo ? tr('tocca per giocare') : 'chiuso'), style: const TextStyle(color: kSmorto)),
               trailing: Icon(fatti.contains(i) ? Icons.check_circle : Icons.play_circle_outline,

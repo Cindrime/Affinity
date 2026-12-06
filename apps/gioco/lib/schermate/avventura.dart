@@ -640,7 +640,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
               Expanded(
                 child: ListView(padding: const EdgeInsets.symmetric(horizontal: 24), children: [
                   if (indovinelliSvela[_parola] case final righe?)
-                    _Indovinello(righe: righe, visibili: _risolta ? righe.length : righeVisibili(_tentativi), tentativi: _tentativi),
+                    _Indovinello(righe: [for (final r in righe) tr(r)], visibili: _risolta ? righe.length : righeVisibili(_tentativi), tentativi: _tentativi),
                   for (final (w, p) in _provate.take(4))
                     Text('$w · ${p.toStringAsFixed(0)}%', textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
                 ]),

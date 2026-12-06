@@ -23,6 +23,7 @@ import 'missioni_stagione.dart';
 import '../tema.dart';
 import '../widget/collezione.dart';
 import 'lingua.dart';
+import 'lingua.dart';
 
 /// Archivio sul telefono.
 class ArchivioTelefono implements Archivio {
@@ -206,7 +207,7 @@ class Progressi {
     monete = (j['monete'] ?? 120) as int;
     ultimaDaily = j['ultimaDaily'] as String?;
     giorniDaily = {for (final e in ((j['giorniDaily'] as Map?) ?? {}).entries) e.key.toString(): (e.value as num).toInt()};
-    nome = (j['nome'] as String?) ?? 'Giocatore';
+    nome = (j['nome'] as String?) ?? tr('Giocatore');
     cornice = (j['cornice'] as String?) ?? 'nessuna';
     titolo = (j['titolo'] as String?) ?? '';
     ritratto = (j['ritratto'] as String?) ?? 'avatar';

@@ -197,7 +197,7 @@ class _TaraturaState extends State<_Taratura> {
     }
     setState(() {
       salva = false;
-      errore = e ?? 'Salvataggio non riuscito.';
+      errore = e ?? tr('Salvataggio non riuscito.');
     });
   }
 

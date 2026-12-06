@@ -208,8 +208,7 @@ class BarraAllenamento extends StatelessWidget {
         Text(
           s == null || s.partite == 0
               ? tr('Ancora nessuna partita di allenamento su questo tema.')
-              : '$pct% trovate in ${s.partite} ${s.partite == 1 ? 'partita' : 'partite'} · ${s.mediaIndizi.toStringAsFixed(1)} indizi in media'
-                  '${prima == null ? '' : ' · prima ${prima}%'}',
+              : tr('{pct}% trovate in {partite} {testo} · {mediaIndizi} indizi in media{testo2}', {'pct': pct, 'partite': s.partite, 'testo': s.partite == 1 ? 'partita' : 'partite', 'mediaIndizi': s.mediaIndizi.toStringAsFixed(1), 'testo2': prima == null ? '' : tr(' · prima {prima}%', {'prima': prima})}),
           style: const TextStyle(color: kSmorto, fontSize: 12.5),
         ),
       ]),

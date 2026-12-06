@@ -91,8 +91,7 @@ class _SchermataLegaState extends State<SchermataLega> {
                         style: const TextStyle(color: kTesto, fontSize: 12.5)),
                     const SizedBox(height: 6),
                     Text(
-                        'Fino a 30 giocatori di livello simile. Partita trovata: da 60 punti (1 indizio) a 20; Daily +20. '
-                        '${giorni == null ? '' : 'Finisce tra $giorni ${giorni == 1 ? 'giorno' : 'giorni'}.'}',
+                        tr('Fino a 30 giocatori di livello simile. Partita trovata: da 60 punti (1 indizio) a 20; Daily +20. {testo}', {'testo': giorni == null ? '' : tr('Finisce tra {giorni} {testo}.', {'giorni': giorni, 'testo': giorni == 1 ? 'giorno' : 'giorni'})}),
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: kSmorto, fontSize: 12.5, height: 1.35)),
                     const SizedBox(height: 10),

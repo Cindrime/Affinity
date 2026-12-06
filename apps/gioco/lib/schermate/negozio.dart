@@ -189,7 +189,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
         _avviso(tr('Ti servono {monete} monete in più, o arriva al livello {soglia}', {'monete': prezzo - pr.monete, 'soglia': x.soglia}));
       }
     } else {
-      _avviso(tr('{rarita}: si sblocca solo al livello {soglia}', {'rarita': x.rarita, 'soglia': x.soglia}));
+      _avviso(tr('{rarita}: si sblocca solo al livello {soglia}', {'rarita': x.raritaNome, 'soglia': x.soglia}));
     }
     setState(() {});
   }
@@ -408,7 +408,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text(tr('Cornice {nome}', {'nome': c.nome}), style: serif(22, spacing: .02)),
                               const SizedBox(height: 4),
-                              Text(tr('{rarita} · 40% di sconto', {'rarita': c.rarita}), style: const TextStyle(color: kTesto, fontSize: 13)),
+                              Text(tr('{rarita} · 40% di sconto', {'rarita': tr(c.rarita)}), style: const TextStyle(color: kTesto, fontSize: 13)),
                               const SizedBox(height: 10),
                               Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                                 Text('${c.prezzo}',
@@ -855,7 +855,7 @@ class _Oggetto extends StatelessWidget {
             anteprima,
             const Spacer(),
             if (rarita != null)
-              Text(rarita!.toUpperCase(),
+              Text(tr(rarita!).toUpperCase(),
                   style: TextStyle(color: coloreRarita, fontSize: 9.5, letterSpacing: 1.2, fontWeight: FontWeight.w800)),
             Text(nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 13)),
             const SizedBox(height: 4),

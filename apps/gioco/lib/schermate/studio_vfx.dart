@@ -16,7 +16,7 @@ class _StudioVfxState extends State<StudioVfx> {
   EventoVfx? _evento;
   int _seq = 0, _seqPremio = 0, _battuta = 0;
   double _pct = 55;
-  String _rarita = tr('Epica'), _personaggio = 'aehtra';
+  String _rarita = 'Epica', _personaggio = 'aehtra';
   StatoVivo _stato = StatoVivo.riposo;
   Color get _colore => switch (_rarita) {
     'Leggendaria' => const Color(0xFFFFCF78), 'Mitica' => const Color(0xFFBD74FF),
@@ -44,8 +44,8 @@ class _StudioVfxState extends State<StudioVfx> {
           Center(child: Icon(Icons.auto_awesome, size: 68, color: _colore)),
         ])),
         Wrap(spacing: 6, runSpacing: 4, children: [
-          for (final r in [tr('Epica'), tr('Leggendaria'), tr('Mitica'), tr('Infinity')])
-            ActionChip(label: Text(r, style: const TextStyle(fontFamily: 'AffinitySans')), onPressed: () => setState(() { _rarita = r; _seqPremio++; })),
+          for (final r in ['Epica', 'Leggendaria', 'Mitica', 'Infinity'])
+            ActionChip(label: Text(tr(r), style: const TextStyle(fontFamily: 'AffinitySans')), onPressed: () => setState(() { _rarita = r; _seqPremio++; })),
         ]),
       ])),
       const SizedBox(height: 12),

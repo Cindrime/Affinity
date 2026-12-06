@@ -121,12 +121,7 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
     final n = {'piccolo': 5, 'medio': 10, 'grande': 20}[_taglia]!;
     try {
       final p = await _chiedi(
-          'Scrivi solo JSON valido in italiano per un’avventura Allusive sul tema: ${_tema.text.trim()}. '
-          'Schema: {"titolo":"max60 caratteri","descrizione":"max300","prologo":"max500","epilogo":"max500",'
-          '"premio":"nome ricordo cosmetico max80","capitoli":[{"titolo":"max60"}],'
-          '"tappe":[{"titolo":"max60","parola":"soluzione"}]}. '
-          'Esattamente $n tappe e ${n ~/ 5} capitoli. Soluzioni italiane comuni, distinte, niente nomi propri. '
-          'Trama con scoperta iniziale, svolta e conclusione; niente prezzi o premi competitivi. Non scrivere ancora gli indizi.');
+          tr('Scrivi solo JSON valido in italiano per un’avventura Allusive sul tema: {trim}. Schema: {"titolo":"max60 caratteri","descrizione":"max300","prologo":"max500","epilogo":"max500","premio":"nome ricordo cosmetico max80","capitoli":[{"titolo":"max60"}],"tappe":[{"titolo":"max60","parola":"soluzione"}]}. Esattamente {n} tappe e {n2} capitoli. Soluzioni italiane comuni, distinte, niente nomi propri. Trama con scoperta iniziale, svolta e conclusione; niente prezzi o premi competitivi. Non scrivere ancora gli indizi.', {'trim': _tema.text.trim(), 'n': n, 'n2': n ~/ 5}));
       if (!mounted) return;
       if (p['tappe'] is! List ||
           (p['tappe'] as List).length != n ||
@@ -153,18 +148,11 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
             () => _stato = tr('Indizi e scene · capitolo {c}/{n}…', {'c': c + 1, 'n': n ~/ 5}));
         final gruppo = tappe.skip(c * 5).take(5).toList();
         final r = await _chiedi(
-            'Restituisci SOLO JSON {"tappe":[...]}. Avventura: ${p['titolo']}. '
-            'Prologo: ${p['prologo']}. Epilogo: ${p['epilogo']}. Trama completa: ${jsonEncode(tappe.map((t) => {
+            tr('Restituisci SOLO JSON {"tappe":[...]}. Avventura: {titolo}. Prologo: {prologo}. Epilogo: {epilogo}. Trama completa: {toList}. Completa ESATTAMENTE queste cinque tappe senza cambiare ID, titolo e parola: {gruppo}. Ogni tappa richiede indizi (esattamente 5 stringhe, max140 caratteri ciascuna, dal vago al preciso, tutti veri per la soluzione senza scriverla né usare sue flessioni), definizione (max180), forme (solo equivalenti grammaticali accettabili), difficolta (easy/normal/hard/expert), scena_prima e scena_dopo (max240 ciascuna, scoperte coerenti che fanno avanzare la trama). L’ultimo indizio deve distinguere alternative comuni. Niente spiegazioni fuori dal JSON.', {'titolo': p['titolo'], 'prologo': p['prologo'], 'epilogo': p['epilogo'], 'toList': jsonEncode(tappe.map((t) => {
                   'id_editoriale': t['id_editoriale'],
                   'titolo': t['titolo'],
                   'parola': t['parola']
-                }).toList())}. '
-            'Completa ESATTAMENTE queste cinque tappe senza cambiare ID, titolo e parola: ${jsonEncode(gruppo)}. '
-            'Ogni tappa richiede indizi (esattamente 5 stringhe, max140 caratteri ciascuna, dal vago al preciso, '
-            'tutti veri per la soluzione senza scriverla né usare sue flessioni), definizione (max180), '
-            'forme (solo equivalenti grammaticali accettabili), difficolta (easy/normal/hard/expert), '
-            'scena_prima e scena_dopo (max240 ciascuna, scoperte coerenti che fanno avanzare la trama). '
-            'L’ultimo indizio deve distinguere alternative comuni. Niente spiegazioni fuori dal JSON.');
+                }).toList()), 'gruppo': jsonEncode(gruppo)}));
         if (!mounted) return;
         final arr = r['tappe'];
         if (arr is! List || arr.length != 5)
@@ -216,7 +204,7 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
           .gestione('avventura-importa', {'progetto': p});
       if (!mounted) return;
       if (e != null || r == null)
-        throw StateError(e ?? 'Importazione non disponibile.');
+        throw StateError(e ?? tr('Importazione non disponibile.'));
       await Navigator.push(
           context,
           MaterialPageRoute(

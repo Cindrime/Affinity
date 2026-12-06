@@ -149,7 +149,7 @@ class _SchermataClubState extends State<SchermataClub> {
     }
     final e = _enigma(id);
     if (e == null || !mounted) return;
-    final p = await _gioca(e, 'ENIGMA DEL CLUB');
+    final p = await _gioca(e, tr('ENIGMA DEL CLUB'));
     if (p != null && mounted) {
       final prima = (c['enigma'] as Map?)?['bonus'] == true;
       if (p.risolta && !prima) _chiusuraAppenaVista = (_c?['enigma'] as Map?)?['giorno']?.toString();

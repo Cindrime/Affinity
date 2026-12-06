@@ -86,10 +86,13 @@ def sembra_testo(t):
     if re.fullmatch(r'[A-Z0-9_]+', t) or re.fullmatch(r'[A-Za-z]+[a-z][A-Z]\w*', t):
         return False  # costanti e nomi tipo AffinitySans
     pulito = re.sub(r'\$\{[^}]*\}|\$\w+', '', t)
+    # scritte in maiuscolo per il giocatore: «GRAN FINALE», «ROUND 1 DI 3»
+    if re.fullmatch(r"[A-ZÀ-Ý0-9 ·'!?.,:%+\-]+", pulito.strip()) and re.search(r'[A-ZÀ-Ý]{2,} [A-ZÀ-Ý]{2,}', pulito):
+        return True
     return bool(re.search(r'[a-zà-ÿ]{2,}', pulito)) and (' ' in pulito.strip() or re.match(r'[A-ZÀ-Ý]', pulito.strip()) or re.search('[à-ÿ]', pulito))
 
 
-SALTA_PRIMA = re.compile(r'(==|!=|\bcase|\bimport|\bexport|\bpart|\bof|tr\(|trN\(|Key\(|debugPrint\(|print\(|startsWith\(|endsWith\(|contains\(|getString\(|setString\(|getBool\(|setBool\(|getInt\(|setInt\(|remove\(|[\w)\]]\[|@\w+\(|RegExp\(|\?\?|\b(?:fontFamily|package|dove|id|tipo|chiave|voce|evento|rotta|route|semanticsIdentifier|restorationId)\s*:)\s*$')
+SALTA_PRIMA = re.compile(r'(==|!=|\bcase|\bimport|\bexport|\bpart|\bof|tr\(|trN\(|Key\(|debugPrint\(|print\(|startsWith\(|endsWith\(|contains\(|getString\(|setString\(|getBool\(|setBool\(|getInt\(|setInt\(|remove\(|[\w)\]]\[|@\w+\(|RegExp\(|\b(?:fontFamily|package|dove|id|tipo|chiave|voce|evento|rotta|route|semanticsIdentifier|restorationId)\s*:)\s*$')
 
 
 def interpolazioni(t):
@@ -140,7 +143,27 @@ def interpolazioni(t):
     return ''.join(out), valori
 
 
+def unisci_attaccate(src):
+    """'Prima parte ' 'seconda parte' -> 'Prima parte seconda parte' (stesse virgolette),
+    così la frase intera diventa una sola chiave da tradurre."""
+    while True:
+        lit = scansiona(src)
+        fatto = False
+        for x, y in zip(lit, lit[1:]):
+            tra = src[x[1]:y[0]]
+            if x[3] or y[3] or x[2] != y[2] or tra.strip() != '' or '\n' not in tra and len(tra) > 1:
+                continue
+            if not (sembra_testo(x[4]) or sembra_testo(y[4])):
+                continue
+            src = src[:x[1] - 1] + y[4] + src[y[1] - 1:] if False else src[:x[1] - 1] + src[y[0] + 1:]
+            fatto = True
+            break
+        if not fatto:
+            return src
+
+
 def avvolgi(src):
+    src = unisci_attaccate(src)
     lit = scansiona(src)
     sostituzioni = []
     # zone da non toccare: tra «// no-tr: inizio» e «// no-tr: fine» (dati che il codice confronta;
@@ -172,7 +195,9 @@ def avvolgi(src):
             continue
         # interpolazioni con altre stringhe dentro: diventano un valore a parte
         # (le frasi lì dentro si avvolgono al giro dopo)
-        # valore predefinito di un parametro: {String x = 'testo'}
+        # valore predefinito di un parametro: {String x = 'testo'} o {this.x = 'testo'}
+        if re.search(r'this\.\w+\s*=\s*$', prima):
+            continue
         if re.search(r'[\w>?]\s+\w+\s*=\s*$', prima) and _dentro_parametri(src, a):
             continue
         chiave, valori = interpolazioni(t)
@@ -291,7 +316,7 @@ def sistema(file):
     if not n:
         print(f'{file}: niente da avvolgere')
         return
-    if 'servizi/lingua.dart' not in nuovo and not file.endswith('lingua.dart'):
+    if 'servizi/lingua.dart' not in nuovo and not file.endswith('lingua.dart') and not re.search(r'^part of ', nuovo, re.M):
         rel = os.path.relpath('lib/servizi/lingua.dart', os.path.dirname(file)).replace(os.sep, '/')
         ultimo = list(re.finditer(r"^import .*;$", nuovo, re.M))
         if ultimo:

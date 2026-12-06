@@ -31,8 +31,7 @@ String? _statisticheDifficolta(Map<String, dynamic>? dati) {
     return tr('Difficoltà stimata · {livello}', {'livello': livello});
   }
   final percentuale = (vinte / giocate * 100).round();
-  return 'Difficoltà $livello · La trova il $percentuale% dei giocatori, '
-      'in media con ${indizi.toStringAsFixed(1).replaceAll('.', ',')} indizi';
+  return tr('Difficoltà {livello} · La trova il {percentuale}% dei giocatori, in media con {replaceAll} indizi', {'livello': livello, 'percentuale': percentuale, 'replaceAll': indizi.toStringAsFixed(1).replaceAll('.', ',')});
 }
 
 /// Fine partita nello stile del gioco web: la parola, la definizione (resta leggibile
@@ -73,7 +72,7 @@ class _Fine extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 15),
                 ),
                 onPressed: () => Navigator.pop(context, false),
-                child: Text(uscita ?? 'Home', style: TextStyle(fontSize: 16)),
+                child: Text(uscita ?? tr('Home'), style: TextStyle(fontSize: 16)),
               ),
             ),
             if (p.modo != Modo.daily) ...[
@@ -191,8 +190,7 @@ class _Fine extends StatelessWidget {
           Builder(
             builder: (b) => TextButton.icon(
               onPressed: () => condividi(b,
-                  'Ti sfido su Allusive! Trova la parola nascosta di questo enigma${p.risolta ? ' (io ce l\'ho fatta con ${p.indiziUsati} indizi)' : ''}: '
-                  '${_linkSfida(e)}', immagine: () => cartolinaPartita(percorso, p.indiziUsati, p.risolta)),
+                  tr('Ti sfido su Allusive! Trova la parola nascosta di questo enigma{testo}: {e}', {'testo': p.risolta ? tr(' (io ce l\'ho fatta con {indiziUsati} indizi)', {'indiziUsati': p.indiziUsati}) : '', 'e': _linkSfida(e)}), immagine: () => cartolinaPartita(percorso, p.indiziUsati, p.risolta)),
               icon: const Icon(Icons.ios_share, color: kOroChiaro, size: 18),
               label: Text(tr('Sfida un amico su questo enigma'), style: TextStyle(color: kOroChiaro)),
             ),
@@ -473,13 +471,10 @@ class _RaccontoState extends State<_Racconto> {
     final chiave = tappeCostellazione(t).where((v) => v.titolo == 'Svolta').firstOrNull?.tentativo;
     if (!p.risolta) {
       final migliore = p.classifica.first;
-      return 'Hai girato intorno a «$w»: il tentativo più vicino è stato «${migliore.parola}» (${_pct(migliore.percentuale)}). '
-          'La prossima volta parti da lì.';
+      return tr('Hai girato intorno a «{w}»: il tentativo più vicino è stato «{parola}» ({percentuale}). La prossima volta parti da lì.', {'w': w, 'parola': migliore.parola, 'percentuale': _pct(migliore.percentuale)});
     }
     if (t.length == 1) return tr('Un colpo solo: hai letto {testo} e sei andato dritto a «{w}».', {'testo': p.indiziUsati == 1 ? tr('il primo indizio') : '${p.indiziUsati} indizi', 'w': w});
-    return 'Sei partito da «${primo.parola}» (${_pct(primo.percentuale)})'
-        '${chiave != null ? ', poi «${chiave.parola}» ti ha fatto salire al ${_pct(chiave.percentuale)}' : ''}, '
-        'e in ${t.length} tentativi con ${p.indiziUsati} indizi hai trovato «$w».';
+    return tr('Sei partito da «{parola}» ({percentuale}){testo}, e in {t} tentativi con {indiziUsati} indizi hai trovato «{w}».', {'parola': primo.parola, 'percentuale': _pct(primo.percentuale), 'testo': chiave != null ? tr(', poi «{parola}» ti ha fatto salire al {percentuale}', {'parola': chiave.parola, 'percentuale': _pct(chiave.percentuale)}) : '', 't': t.length, 'indiziUsati': p.indiziUsati, 'w': w});
   }
 
   @override
@@ -502,9 +497,7 @@ class _RaccontoState extends State<_Racconto> {
     if (provate.isEmpty) return;
     final m = provate.first;
     final r = await a.chiedi(
-      'La parola segreta era «${p.enigma.parola}». Il giocatore ci si è avvicinato con «${m.parola}». '
-      'In una frase di al massimo 12 parole, spiega che legame c\'è tra «${m.parola}» e «${p.enigma.parola}». '
-      'Esempio: «faro» e «candela» → Entrambi fanno luce nel buio, uno per le navi. Rispondi solo con la frase.',
+      tr('La parola segreta era «{parola}». Il giocatore ci si è avvicinato con «{parola2}». In una frase di al massimo 12 parole, spiega che legame c\'è tra «{parola2}» e «{parola}». Esempio: «faro» e «candela» → Entrambi fanno luce nel buio, uno per le navi. Rispondi solo con la frase.', {'parola': p.enigma.parola, 'parola2': m.parola}),
       massimo: 40,
       temperatura: .3,
       attesa: const Duration(seconds: 6),
@@ -562,7 +555,7 @@ class _RaccontoState extends State<_Racconto> {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('IL TUO PERCORSO',
+              Text(tr('IL TUO PERCORSO'),
                   style: const TextStyle(color: kCiano, fontSize: 10.5, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
               const SizedBox(height: 3),
               Text(_testo, style: const TextStyle(color: kTesto, fontSize: 14, height: 1.35, fontStyle: FontStyle.italic)),

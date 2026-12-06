@@ -95,7 +95,7 @@ Future<void> annunciaTrofei(BuildContext context, Progressi p) async {
   }
   for (final x in studio.where((x) => !rari.contains(x)).take(3)) {
     if (!context.mounted) return;
-    PremioLaterale.mostra(context, titolo: _titoloStudio(x), testo: '${x.nome} · ${x.rarita}', immagine: x.immagine);
+    PremioLaterale.mostra(context, titolo: _titoloStudio(x), testo: '${x.nome} · ${x.raritaNome}', immagine: x.immagine);
     await Future<void>.delayed(const Duration(milliseconds: 3900));
   }
 }

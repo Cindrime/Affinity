@@ -5,6 +5,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dati.dart';
 import 'lingua.dart';
+import 'lingua.dart';
 
 // Client ID OAuth di Google per il gioco Allusive (progetto Google Cloud/Firebase, bundle
 // com.affinityla.affinity), tenuti volutamente separati da quelli di Aethra Lab.
@@ -209,7 +210,7 @@ class Account {
           ? await _s.get(percorso, intestazioni: h, attesa: const Duration(seconds: 20))
           : await _s.post(percorso, dati, intestazioni: h, attesa: const Duration(seconds: 20));
       final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
-      if (r.statusCode >= 400 || j['errore'] != null) return (null, (j['errore'] ?? 'Errore del server.').toString());
+      if (r.statusCode >= 400 || j['errore'] != null) return (null, (j['errore'] ?? tr('Errore del server.')).toString());
       return (j, null);
     } catch (_) {
       return (null, _senzaRete);

@@ -262,7 +262,7 @@ class _SchermataContrarioState extends State<SchermataContrario> {
                       Text(_difficile ? tr('Parole più rare: fino a 60 monete') : tr('Parole più comuni: fino a 40 monete'),
                           style: const TextStyle(color: kSmorto, fontSize: 12)),
                       const SizedBox(height: 10),
-                      const Text('LA TUA PAROLA SEGRETA', style: TextStyle(color: kSmorto, letterSpacing: 2, fontSize: 11)),
+                      Text(tr('LA TUA PAROLA SEGRETA'), style: TextStyle(color: kSmorto, letterSpacing: 2, fontSize: 11)),
                       const SizedBox(height: 4),
                       Text(_e.parola.toUpperCase(), style: serif(32)),
                       const SizedBox(height: 6),
@@ -487,7 +487,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
         await account.acc('duello-annulla', {'codice': d['codice']});
         if (!mounted || ricerca != _ricercaId) return;
         setState(() { _cerca = null; _d = null; });
-        _avviso(context, errore ?? 'Nessun avversario disponibile. Puoi riprovare la ricerca.');
+        _avviso(context, errore ?? tr('Nessun avversario disponibile. Puoi riprovare la ricerca.'));
       }
     });
   }
@@ -584,7 +584,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     final (j, errore) = await g.account.acc('duello-stato', {'codice':dati['codice']});
     if (!mounted) return;
     if (j == null) {
-      _avviso(context, errore ?? 'Duello temporaneamente non disponibile.', errore:true);
+      _avviso(context, errore ?? tr('Duello temporaneamente non disponibile.'), errore:true);
       Navigator.pop(context);
       return;
     }
@@ -625,7 +625,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
       });
       if (!mounted) return;
       if (r == null) {
-        _avviso(context, errore ?? 'Invio da recuperare. Rientra nel duello.', errore:true);
+        _avviso(context, errore ?? tr('Invio da recuperare. Rientra nel duello.'), errore:true);
         Navigator.pop(context);
         return;
       }
@@ -831,7 +831,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                   ] else if (_d != null) ...[
                     Pannello(
                       child: Column(children: [
-                        const Text('DAI QUESTO CODICE AL TUO AVVERSARIO', style: TextStyle(color: kSmorto, letterSpacing: 1.6, fontSize: 11)),
+                        Text(tr('DAI QUESTO CODICE AL TUO AVVERSARIO'), style: TextStyle(color: kSmorto, letterSpacing: 1.6, fontSize: 11)),
                         const SizedBox(height: 8),
                         Text(_d!['codice'].toString(), style: serif(54, spacing: .3)),
                         const SizedBox(height: 10),
@@ -946,7 +946,7 @@ class _ArenaDuello extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(18),
               child: Column(children: [
-                Text(amichevole ? 'ARENA AMICHEVOLE' : classificata ? 'ARENA CLASSIFICATA' : 'ARENA CLASSICA',
+                Text(amichevole ? tr('ARENA AMICHEVOLE') : classificata ? tr('ARENA CLASSIFICATA') : tr('ARENA CLASSICA'),
                     style: const TextStyle(color: kCiano, letterSpacing: 2.4, fontSize: 11, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 12),
                 Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
@@ -1159,9 +1159,8 @@ class _SchermataCreaEnigmaState extends State<SchermataCreaEnigma> {
               Intestazione(gioco: widget.gioco, titolo: tr('Crea un enigma')),
               Expanded(
                 child: ListView(padding: const EdgeInsets.all(16), children: [
-                  const Text(
-                      'Scegli una parola e scrivi 5 indizi, dal più difficile (il primo) al più facile (l\'ultimo, quasi una definizione). '
-                      'Non usare la parola negli indizi.',
+                  Text(
+                      tr('Scegli una parola e scrivi 5 indizi, dal più difficile (il primo) al più facile (l\'ultimo, quasi una definizione). Non usare la parola negli indizi.'),
                       style: TextStyle(color: kSmorto, height: 1.4)),
                   const SizedBox(height: 12),
                   Wrap(spacing: 6, runSpacing: 6, children: [
@@ -1248,7 +1247,7 @@ class _SchermataMieProposteState extends State<SchermataMieProposte> {
   Future<void> _ritira(Map<String, dynamic> p) async {
     final (_, e) = await widget.gioco.account.acc('proposta-ritira', {'id': p['id']});
     if (!mounted) return;
-    _avviso(context, e ?? 'Proposta ritirata.', errore: e != null);
+    _avviso(context, e ?? tr('Proposta ritirata.'), errore: e != null);
     _carica();
   }
 
@@ -1443,8 +1442,7 @@ class SchermataStorico extends StatelessWidget {
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                 Text(x['p'].toString().toUpperCase(), style: serif(17, spacing: .08)),
                                 Text(
-                                    '${_modi[x['m']] ?? x['m']} · ${x['i']} indizi · ${x['t']} tentativi · ${x['s']} s'
-                                    '${vinta ? '' : ' · arrivato al ${x['b'] ?? 0}%'}',
+                                    tr('{m} · {i} indizi · {t} tentativi · {s} s{testo}', {'m': _modi[x['m']] ?? x['m'], 'i': x['i'], 't': x['t'], 's': x['s'], 'testo': vinta ? '' : tr(' · arrivato al {b}%', {'b': x['b'] ?? 0})}),
                                     style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                               ]),
                             ),

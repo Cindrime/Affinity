@@ -181,7 +181,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(color: const Color(0x33FF9E40), borderRadius: BorderRadius.circular(8)),
-            child: const Text('PAROLA CALDA', style: TextStyle(color: Color(0xFFFFB566), fontSize: 11, fontWeight: FontWeight.w800)),
+            child: Text(tr('PAROLA CALDA'), style: TextStyle(color: Color(0xFFFFB566), fontSize: 11, fontWeight: FontWeight.w800)),
           ),
       ]),
       const SizedBox(height: 4),

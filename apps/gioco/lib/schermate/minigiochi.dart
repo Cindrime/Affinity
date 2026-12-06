@@ -745,7 +745,7 @@ Future<void> giocaPersonale(BuildContext context, Gioco g) async {
       gioco: g,
       enigma: e!,
       modo: Modo.classic,
-      titolo: 'IL TUO ENIGMA DI OGGI',
+      titolo: tr('IL TUO ENIGMA DI OGGI'),
       onFine: (x) {
         if (!x.risolta) return;
         p.personale = '$oggi|${e!.id}|fatto';

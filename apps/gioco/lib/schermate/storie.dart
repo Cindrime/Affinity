@@ -362,7 +362,7 @@ class _IngressoRacconto extends StatelessWidget {
                                 else
                                   Center(
                                       child: FiguraAtlante(
-                                          identita: segnalibro['tema']?.toString() ?? 'Mondi del viaggio',
+                                          identita: segnalibro['tema']?.toString() ?? tr('Mondi del viaggio'),
                                           prossima: livello,
                                           accese: [for (var i = 0; i < tappe; i++) i < livello],
                                           altezza: 76)),

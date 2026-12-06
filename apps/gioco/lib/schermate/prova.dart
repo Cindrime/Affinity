@@ -92,8 +92,7 @@ class _SchermataProvaState extends State<SchermataProva> {
                 }),
                 const SizedBox(height: 12),
                 Text(
-                  'Tre enigmi scelti un po\' sopra il tuo livello onesto (${g.progressi.livelloOnesto}). '
-                  'Risolvili tutti e tre per diventare $_a. Se uno ti sfugge, riprovi domani.',
+                  tr('Tre enigmi scelti un po\' sopra il tuo livello onesto ({livelloOnesto}). Risolvili tutti e tre per diventare {a}. Se uno ti sfugge, riprovi domani.', {'livelloOnesto': g.progressi.livelloOnesto, 'a': _a}),
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35),
                 ),

@@ -269,8 +269,7 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
                                 Text(attivo ? tr('Il torneo è aperto!') : tr('Il torneo apre sabato'), style: serif(21)),
                                 const SizedBox(height: 4),
                                 Text(
-                                    '5 enigmi uguali per tutti, si gioca sabato e domenica. Ogni enigma una volta sola: '
-                                    'meno indizi usi, più punti fai. Ai primi 3: ${(d['premi'] as List).join(' · ')} monete e la coppa del torneo.',
+                                    tr('5 enigmi uguali per tutti, si gioca sabato e domenica. Ogni enigma una volta sola: meno indizi usi, più punti fai. Ai primi 3: {d} monete e la coppa del torneo.', {'d': (d['premi'] as List).join(' · ')}),
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                                 if ((d['mio'] as Map)['punti'] != null && fatti.isNotEmpty) ...[

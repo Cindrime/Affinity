@@ -27,7 +27,7 @@ String _temaAlbum(Map dati) {
   if (tema.isNotEmpty) return tema;
   final categorie = (dati['categorie'] as Map? ?? {}).entries.toList()
     ..sort((a,b) => (b.value as num).compareTo(a.value as num));
-  return categorie.isEmpty ? (dati['titolo'] ?? 'Atlante delle parole').toString() : categorie.first.key.toString();
+  return categorie.isEmpty ? (dati['titolo'] ?? tr('Atlante delle parole')).toString() : categorie.first.key.toString();
 }
 String _arteAlbum(Map dati) {
   if (dati['racconto'] is Map) return (dati['racconto']['scena'] ?? 'osservatorio').toString();
@@ -145,7 +145,7 @@ class _EspansioniNegozioState extends State<EspansioniNegozio> {
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF201941),
         scrollable: true,
-        title: Text((pacchetto['titolo'] ?? 'Espansione').toString(), style: serif(21)),
+        title: Text((pacchetto['titolo'] ?? tr('Espansione')).toString(), style: serif(21)),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _Frontespizio((pacchetto['taglia'] ?? 'piccolo').toString(), dati:pacchetto),
           Text(_temaAlbum(pacchetto),style:serif(18)),
@@ -186,7 +186,7 @@ class _EspansioniNegozioState extends State<EspansioniNegozio> {
     final g = widget.gioco, account = g.account.codice;
     Future<void>? registrazione;
     await Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataPartita(
-      gioco: g, enigma: e, modo: Modo.classic, titolo: 'PRIMA TAPPA GRATUITA',
+      gioco: g, enigma: e, modo: Modo.classic, titolo: tr('PRIMA TAPPA GRATUITA'),
       etichettaUscita: tr('Espansione'), etichettaContinua: tr('Continua'), avventura: true,
       onFine: (risultato) { registrazione = g.account.accInCoda('espansione-tappa', {
         'id': p['id'], 'demo': true, 'enigma': e.id, 'risolta': risultato.risolta,
@@ -345,7 +345,7 @@ class _CartaEspansione extends StatelessWidget {
             Text(taglia.toUpperCase(), style: TextStyle(color: colore, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
           ]),
           Expanded(child: FiguraAtlante(identita:_identitaAlbum(dati), accese:List.filled(7,true), altezza:34)),
-          Text((dati['titolo'] ?? 'Nuova costellazione').toString(), maxLines: 2, overflow: TextOverflow.ellipsis,
+          Text((dati['titolo'] ?? tr('Nuova costellazione')).toString(), maxLines: 2, overflow: TextOverflow.ellipsis,
               style: serif(19, color: kTesto)),
           const SizedBox(height: 4),
           Text(((dati['numeroEnigmi'] as num?)?.toInt() ?? (dati['enigmi'] as List? ?? const []).length).toString() + (dati['racconto'] is Map ? tr(' tappe narrative · ricordo finale') : tr(' enigmi da esplorare')),
@@ -394,7 +394,7 @@ class _AlbumEspansioneState extends State<_AlbumEspansione> {
         body: Cosmo(scena: 'emporio', child: SafeArea(child: Column(children: [
           TestataScena(arte: _arteAlbum(widget.pacchetto), child: Row(children: [
             IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-            Expanded(child: Text((widget.pacchetto['titolo'] ?? 'Espansione').toString(), style: serif(22))),
+            Expanded(child: Text((widget.pacchetto['titolo'] ?? tr('Espansione')).toString(), style: serif(22))),
           ])),
           Expanded(child: ListView(padding: const EdgeInsets.all(16), children: [
             Pannello(child: Column(children: [
@@ -403,7 +403,7 @@ class _AlbumEspansioneState extends State<_AlbumEspansione> {
               Text(_temaAlbum(widget.pacchetto),style:serif(19)),
               Text(tr('{id} di {enigmi} stelle accese', {'id': widget.enigmi.where((e)=>widget.gioco.progressi.risolti.contains(e.id)).length, 'enigmi': widget.enigmi.length})),
               const SizedBox(height: 8),
-              Text((widget.pacchetto['descrizione'] ?? 'Una nuova costellazione di parole.').toString(), textAlign: TextAlign.center,
+              Text((widget.pacchetto['descrizione'] ?? tr('Una nuova costellazione di parole.')).toString(), textAlign: TextAlign.center,
                   style: const TextStyle(color: kTesto, height: 1.4)),
             ])),
             const SizedBox(height: 12),

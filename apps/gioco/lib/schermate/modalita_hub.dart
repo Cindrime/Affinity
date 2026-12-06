@@ -165,7 +165,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
                 onTap: () => _partita(nuovo, modo: Modo.aehtra, titolo: 'SURREXI')),
             CartaPortale(titolo: tr('Lampo'), descrizione: tr('90 secondi · serie e bonus'), icona: Icons.bolt_rounded, accento: const Color(0xFFFFD978), larghezza: _w,
               onTap: () => giocaLampo(context, g)),
-            CartaPortale(titolo: tr('Allenamento'), descrizione: g.temaDebole ?? 'Rinforza i tuoi punti deboli', icona: Icons.fitness_center_rounded, accento: const Color(0xFF8FE5BE), larghezza: _w,
+            CartaPortale(titolo: tr('Allenamento'), descrizione: g.temaDebole ?? tr('Rinforza i tuoi punti deboli'), icona: Icons.fitness_center_rounded, accento: const Color(0xFF8FE5BE), larghezza: _w,
               onTap: () => giocaAllenamento(context, g)),
             CartaPortale(titolo: tr('Enigma della settimana'), descrizione: tr('Creato da un giocatore'), icona: Icons.star_rounded, accento: const Color(0xFFFFC2E8), larghezza: _w,
               onTap: _settimana),

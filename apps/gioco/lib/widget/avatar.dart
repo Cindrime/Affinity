@@ -4,13 +4,16 @@ import '../servizi/ritmo.dart';
 import '../servizi/premi.dart';
 import '../tema.dart';
 import 'ritratto_vivo.dart';
+import '../servizi/lingua.dart';
 
 /// Decorazione disegnata sopra l'anello della cornice.
 enum Decoro { nessuno, scintille, gemme, petali, orbita, corona }
 
 /// Una cornice per l'avatar (estetica, nessun vantaggio di gioco).
 class Cornice {
-  final String id, nome;
+  final String id, _nome;
+  /// Nella lingua del giocatore (i cataloghi qui restano in italiano).
+  String get nome => tr(_nome);
   final List<Color> colori;
   final int prezzo;
   final Decoro decoro;
@@ -18,13 +21,13 @@ class Cornice {
   final String rarita;
   /// Cornice disegnata (pacchetto Studio): un anello in immagine sopra il ritratto.
   final String? immagine;
-  const Cornice(this.id, this.nome, this.colori, this.prezzo,
+  const Cornice(this.id, this._nome, this.colori, this.prezzo,
       {this.decoro = Decoro.nessuno, this.animata = false, this.rarita = 'Comune', this.immagine});
 
   /// Le 30 cornici Studio (si sbloccano col livello o in negozio).
   static final studio = [
     for (final x in premiCornici)
-      Cornice(x.id, x.nome, [x.colore, x.colore], prezzoStudio(x.rarita) ?? 0, rarita: x.rarita, immagine: x.immagine)
+      Cornice(x.id, x.nomeIt, [x.colore, x.colore], prezzoStudio(x.rarita) ?? 0, rarita: x.rarita, immagine: x.immagine)
   ];
 
   static const tutte = [
@@ -59,9 +62,10 @@ class Cornice {
 
 /// Un titolo da mostrare sotto il nome.
 class Titolo {
-  final String id, testo;
+  final String id, _testo;
   final int prezzo;
-  const Titolo(this.id, this.testo, this.prezzo);
+  const Titolo(this.id, this._testo, this.prezzo);
+  String get testo => tr(_testo);
   static const tutti = [
     Titolo('cacciatore', 'Cacciatore di parole', 120),
     Titolo('brillante', 'Mente brillante', 200),
@@ -101,9 +105,10 @@ String ritrattoRivale(String id) =>
     'avatar_${_ritratti[id] ?? _ritratti.values.elementAt(id.codeUnits.fold<int>(0,(somma,c) => somma+c) % _ritratti.length)}';
 
 class Ritratto {
-  final String id, nome, immagine;
+  final String id, _nome, immagine;
   final int prezzo;
-  const Ritratto(this.id, this.nome, this.immagine, this.prezzo);
+  const Ritratto(this.id, this._nome, this.immagine, this.prezzo);
+  String get nome => tr(_nome);
   static final tutti = [
     Ritratto('avatar', 'Viaggiatrice', kImgArte('avatar'), 0),
     Ritratto('ritratto_nova', 'NOVA', kImgPersonaggio('nova', 'base'), 300),
@@ -125,7 +130,7 @@ class Ritratto {
     Ritratto('avatar_drago', 'Draghetto', 'assets/grafica/avatar/avatar_drago.webp', 450),
   ];
   /// I 30 ritratti Studio dei personaggi (si sbloccano col livello o in negozio).
-  static final studio = [for (final x in premiRitratti) Ritratto(x.id, x.nome, x.immagine, prezzoStudio(x.rarita) ?? 0)];
+  static final studio = [for (final x in premiRitratti) Ritratto(x.id, x.nomeIt, x.immagine, prezzoStudio(x.rarita) ?? 0)];
   static Ritratto per(String id) =>
       tutti.firstWhere((r) => r.id == id, orElse: () => studio.firstWhere((r) => r.id == id, orElse: () => tutti.first));
 }

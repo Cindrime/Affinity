@@ -7,6 +7,7 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'account.dart';
 import 'disponibilita_aethra.dart';
 import 'lingua.dart';
+import 'lingua.dart';
 
 /// Allusive Plus usa StoreKit e diventa attivo soltanto dopo la verifica del server.
 class AcquistiPlus extends ChangeNotifier {
@@ -125,7 +126,7 @@ class AcquistiPlus extends ChangeNotifier {
                 .acc('acquisto-verifica', {'transazione': transazione});
             if (esito?['ok'] != true) {
               _fine(errore ??
-                  'Verifica non disponibile. Usa Ripristina acquisti per riprovare.');
+                  tr('Verifica non disponibile. Usa Ripristina acquisti per riprovare.'));
               continue;
             }
             if (ricevuta.pendingCompletePurchase)

@@ -148,9 +148,8 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Color(0xFFFF8A8A))),
           title: Text(tr('Eliminare l\'account?'), style: serif(20)),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text(
-                'Account, progressi, monete, amici, club e classifiche vengono cancellati dal server per sempre. Non si può annullare. '
-                'I backup notturni si cancellano da soli entro 7 giorni.',
+            Text(
+                tr('Account, progressi, monete, amici, club e classifiche vengono cancellati dal server per sempre. Non si può annullare. I backup notturni si cancellano da soli entro 7 giorni.'),
                 style: TextStyle(color: kSmorto, height: 1.35)),
             const SizedBox(height: 10),
             Text(tr('Per confermare scrivi ELIMINA:'), style: TextStyle(color: kTesto)),

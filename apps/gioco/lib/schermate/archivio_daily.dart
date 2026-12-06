@@ -86,8 +86,7 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
                   ? tr('Carico gli ultimi 30 giorni…')
                   : mancanti == 0
                       ? tr('Hai giocato tutti i Daily degli ultimi 30 giorni.')
-                      : 'Hai saltato $mancanti Daily: recuperali per tenere viva la serie. '
-                          'Valgono per la serie, ma senza bonus del Daily e senza classifica.',
+                      : tr('Hai saltato {mancanti} Daily: recuperali per tenere viva la serie. Valgono per la serie, ma senza bonus del Daily e senza classifica.', {'mancanti': mancanti}),
               style: const TextStyle(color: kSmorto, fontSize: 12.5),
             ),
           ])),

@@ -120,7 +120,7 @@ class _Tessera extends StatelessWidget {
           Text(x.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: vinto ? kTesto : kSmorto, fontSize: 12.5)),
           const SizedBox(height: 4),
           if (vinto)
-            Text(x.rarita, style: TextStyle(color: x.colore, fontSize: 10.5, fontWeight: FontWeight.w700))
+            Text(x.raritaNome, style: TextStyle(color: x.colore, fontSize: 10.5, fontWeight: FontWeight.w700))
           else
             ClipRRect(
               borderRadius: BorderRadius.circular(9),
@@ -156,7 +156,7 @@ void mostraPremio(BuildContext context, Progressi p, PremioStudio x) {
           const SizedBox(height: 8),
           Text(x.nome, textAlign: TextAlign.center, style: serif(24)),
           const SizedBox(height: 4),
-          Text(x.rarita.toUpperCase(), style: TextStyle(color: x.colore, letterSpacing: 2, fontSize: 12, fontWeight: FontWeight.w700)),
+          Text(x.raritaNome.toUpperCase(), style: TextStyle(color: x.colore, letterSpacing: 2, fontSize: 12, fontWeight: FontWeight.w700)),
           const SizedBox(height: 10),
           Text(x.come, textAlign: TextAlign.center, style: const TextStyle(color: kTesto, fontSize: 15)),
           const SizedBox(height: 8),
@@ -187,7 +187,7 @@ class _TicketMondialiState extends State<_TicketMondiali> {
     return FutureBuilder(future: carica, builder: (context, snap) {
       if (!snap.hasData && !snap.hasError) return const Center(child: CircularProgressIndicator());
       final dati = snap.data?.$1;
-      if (dati == null) return ErroreCaricamento(snap.data?.$2 ?? 'Impossibile caricare i ticket mondiali.', riprova: () => setState(() => carica = widget.gioco.account.acc('collezione-mondiale')));
+      if (dati == null) return ErroreCaricamento(snap.data?.$2 ?? tr('Impossibile caricare i ticket mondiali.'), riprova: () => setState(() => carica = widget.gioco.account.acc('collezione-mondiale')));
       final tickets = (dati['biglietti'] as List? ?? const []).whereType<Map>();
       return ListView(padding: const EdgeInsets.all(16), children: [
         if (tickets.isEmpty) Pannello(child: Text(tr('Vinci la finale del circuito per conquistare il tuo primo ticket mondiale.'))),
