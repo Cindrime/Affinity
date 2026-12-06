@@ -1,0 +1,672 @@
+[
+ {
+  "id": "gen-a93ec04de6759c85625d",
+  "parola": "chiave",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«È spesso piccola» e «metallica» tradivano il genere femminile e il quinto ripeteva il quarto: indizi riscritti, quinto su chi resta chiuso fuori casa.",
+  "portata": "internazionale",
+  "motivoPortata": "Oggetto comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "chiave",
+     "chiavi"
+    ],
+    "indizi": [
+     "Sta spesso in tasca.",
+     "Di solito è di metallo.",
+     "Si inserisce in un meccanismo.",
+     "Serve ad aprire una serratura.",
+     "Se la perdi, resti chiuso fuori di casa."
+    ],
+    "spiegazioni": [
+     "Le chiavi di casa si portano sempre con sé, in tasca o in borsa.",
+     "Quasi tutte le chiavi sono di metallo, come ottone o acciaio.",
+     "La chiave entra nel cilindro della serratura e lo fa girare.",
+     "Il compito della chiave è aprire e chiudere le serrature.",
+     "Chi perde le chiavi resta chiuso fuori casa."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "key",
+     "keys"
+    ],
+    "indizi": [
+     "It often lives in a pocket.",
+     "It is usually made of metal.",
+     "It is inserted into a mechanism.",
+     "It is used to open a lock.",
+     "If you lose it, you are locked out of your home."
+    ],
+    "spiegazioni": [
+     "House keys are always carried around, in a pocket or bag.",
+     "Almost all keys are metal, such as brass or steel.",
+     "The key goes into the lock's cylinder and turns it.",
+     "A key's job is to open and close locks.",
+     "Whoever loses their keys is stuck outside."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "llave",
+     "llaves"
+    ],
+    "indizi": [
+     "Suele estar en el bolsillo.",
+     "Normalmente es de metal.",
+     "Se introduce en un mecanismo.",
+     "Sirve para abrir una cerradura.",
+     "Si la pierdes, te quedas fuera de casa."
+    ],
+    "spiegazioni": [
+     "Las llaves de casa se llevan siempre encima, en el bolsillo o el bolso.",
+     "Casi todas las llaves son de metal, como latón o acero.",
+     "La llave entra en el bombín de la cerradura y lo hace girar.",
+     "La función de la llave es abrir y cerrar cerraduras.",
+     "Quien pierde las llaves se queda fuera de casa."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "chave",
+     "chaves"
+    ],
+    "indizi": [
+     "Costuma ficar no bolso.",
+     "Normalmente é de metal.",
+     "Encaixa-se num mecanismo.",
+     "Serve para abrir uma fechadura.",
+     "Se você a perder, fica do lado de fora de casa."
+    ],
+    "spiegazioni": [
+     "As chaves de casa vão sempre com a gente, no bolso ou na bolsa.",
+     "Quase todas as chaves são de metal, como latão ou aço.",
+     "A chave entra no cilindro da fechadura e o faz girar.",
+     "A função da chave é abrir e fechar fechaduras.",
+     "Quem perde as chaves fica do lado de fora de casa."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "clé",
+     "clés",
+     "clef",
+     "clefs"
+    ],
+    "indizi": [
+     "Cela se trouve souvent dans une poche.",
+     "C'est souvent en métal.",
+     "Cela s'insère dans un mécanisme.",
+     "Cela sert à ouvrir une serrure.",
+     "Si tu la perds, tu restes enfermé dehors."
+    ],
+    "spiegazioni": [
+     "Les clés de la maison se portent toujours sur soi, en poche ou dans un sac.",
+     "Presque toutes les clés sont en métal, laiton ou acier.",
+     "La clé entre dans le cylindre de la serrure et le fait tourner.",
+     "Le rôle de la clé est d'ouvrir et de fermer les serrures.",
+     "Qui perd ses clés reste coincé dehors."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schlüssel"
+    ],
+    "indizi": [
+     "Es steckt oft in der Hosentasche.",
+     "Es ist meist aus Metall.",
+     "Man steckt es in einen Mechanismus.",
+     "Damit öffnet man ein Schloss.",
+     "Wer es verliert, steht vor verschlossener Tür."
+    ],
+    "spiegazioni": [
+     "Hausschlüssel trägt man immer bei sich, in der Tasche oder Handtasche.",
+     "Fast alle Schlüssel sind aus Metall wie Messing oder Stahl.",
+     "Der Schlüssel kommt in den Zylinder des Schlosses und dreht ihn.",
+     "Ein Schlüssel dient zum Auf- und Zuschließen.",
+     "Wer die Schlüssel verliert, steht draußen vor der Tür."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-a9d3d7294896bff5f363",
+  "parola": "teatro",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Comico o tragico» era maschile e il quinto era una definizione astratta: nuovo primo indizio (ridere o piangere), quinto sull'edificio con platea e sipario.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "teatro",
+     "teatri"
+    ],
+    "indizi": [
+     "Fa ridere o piangere.",
+     "Può avere scenografie.",
+     "Prevede spesso attori.",
+     "Si svolge tradizionalmente su un palcoscenico.",
+     "È anche l'edificio con platea, palchi e sipario rosso."
+    ],
+    "spiegazioni": [
+     "Commedia e tragedia sono i due grandi generi del teatro.",
+     "Le scenografie ricostruiscono i luoghi della storia sul palco.",
+     "A teatro gli attori recitano dal vivo davanti al pubblico.",
+     "Il palcoscenico è lo spazio dove si svolge lo spettacolo teatrale.",
+     "Teatro è anche l'edificio, con platea, palchi e sipario."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "theatre",
+     "theater",
+     "theatres",
+     "theaters"
+    ],
+    "indizi": [
+     "It can make you laugh or cry.",
+     "It can have sets and scenery.",
+     "It usually involves actors.",
+     "It traditionally takes place on a stage.",
+     "It is also the building with stalls, boxes and a red curtain."
+    ],
+    "spiegazioni": [
+     "Comedy and tragedy are the two great genres of theatre.",
+     "Sets recreate the places of the story on stage.",
+     "In the theatre actors perform live in front of an audience.",
+     "The stage is where the play takes place.",
+     "Theatre is also the building, with stalls, boxes and curtain."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "teatro",
+     "teatros"
+    ],
+    "indizi": [
+     "Puede hacer reír o llorar.",
+     "Puede tener escenografía.",
+     "Suele tener actores.",
+     "Tradicionalmente se hace sobre un escenario.",
+     "También es el edificio con platea, palcos y telón rojo."
+    ],
+    "spiegazioni": [
+     "Comedia y tragedia son los dos grandes géneros del teatro.",
+     "La escenografía recrea en el escenario los lugares de la historia.",
+     "En el teatro los actores actúan en directo ante el público.",
+     "El escenario es donde se desarrolla la obra.",
+     "Teatro es también el edificio, con platea, palcos y telón."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "teatro",
+     "teatros"
+    ],
+    "indizi": [
+     "Pode fazer rir ou chorar.",
+     "Pode ter cenários.",
+     "Costuma ter atores.",
+     "Tradicionalmente acontece num palco.",
+     "Também é o edifício com plateia, camarotes e cortina vermelha."
+    ],
+    "spiegazioni": [
+     "Comédia e tragédia são os dois grandes gêneros do teatro.",
+     "Os cenários recriam no palco os lugares da história.",
+     "No teatro os atores atuam ao vivo diante do público.",
+     "O palco é onde a peça acontece.",
+     "Teatro também é o edifício, com plateia, camarotes e cortina."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "théâtre",
+     "théâtres"
+    ],
+    "indizi": [
+     "Cela peut faire rire ou pleurer.",
+     "Cela peut avoir des décors.",
+     "Cela met souvent en scène des acteurs.",
+     "Cela se joue traditionnellement sur une scène.",
+     "C'est aussi le bâtiment avec parterre, loges et rideau rouge."
+    ],
+    "spiegazioni": [
+     "Comédie et tragédie sont les deux grands genres du théâtre.",
+     "Les décors recréent sur scène les lieux de l'histoire.",
+     "Au théâtre, les acteurs jouent en direct devant le public.",
+     "La scène est l'espace où se joue la pièce.",
+     "Le théâtre est aussi le bâtiment, avec parterre, loges et rideau."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Theater"
+    ],
+    "indizi": [
+     "Es kann zum Lachen oder Weinen bringen.",
+     "Es kann Bühnenbilder haben.",
+     "Meist spielen Schauspieler mit.",
+     "Traditionell findet es auf einer Bühne statt.",
+     "Es ist auch das Gebäude mit Parkett, Logen und rotem Vorhang."
+    ],
+    "spiegazioni": [
+     "Komödie und Tragödie sind die zwei großen Gattungen des Theaters.",
+     "Bühnenbilder stellen die Orte der Handlung nach.",
+     "Im Theater spielen Schauspieler live vor Publikum.",
+     "Die Bühne ist der Ort, an dem das Stück gespielt wird.",
+     "Theater ist auch das Gebäude mit Parkett, Logen und Vorhang."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-ab13d6f2cd7f9171a54a",
+  "parola": "leopardo",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "«Abile arrampicatore» era maschile, le prede sugli alberi al terzo indizio lo rivelavano troppo presto e il quinto ripeteva le rosette: indizi riordinati, quinto sulla pantera nera.",
+  "portata": "internazionale",
+  "motivoPortata": "Animale noto in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "leopardo",
+     "leopardi"
+    ],
+    "indizi": [
+     "Si arrampica con grande abilità.",
+     "Caccia spesso in solitudine.",
+     "Ha macchie scure sul mantello.",
+     "Trascina le prede sugli alberi per mangiarle in pace.",
+     "Felino dal mantello a rosette; nella variante nera lo chiamano pantera."
+    ],
+    "spiegazioni": [
+     "Il leopardo è il grande felino più bravo ad arrampicarsi.",
+     "A differenza dei leoni, il leopardo caccia da solo.",
+     "Il suo mantello è coperto di macchie scure chiamate rosette.",
+     "Porta le prede sui rami per proteggerle da leoni e iene.",
+     "La pantera nera è un leopardo con il mantello scuro."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "leopard",
+     "leopards"
+    ],
+    "indizi": [
+     "It climbs with great skill.",
+     "It often hunts alone.",
+     "It has dark spots on its coat.",
+     "It drags its prey up trees to eat in peace.",
+     "A cat with a rosette coat; the black form is called a panther."
+    ],
+    "spiegazioni": [
+     "The leopard is the best climber among the big cats.",
+     "Unlike lions, the leopard hunts alone.",
+     "Its coat is covered with dark spots called rosettes.",
+     "It carries prey up into branches to keep it from lions and hyenas.",
+     "A black panther is a leopard with a dark coat."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "leopardo",
+     "leopardos"
+    ],
+    "indizi": [
+     "Trepa con gran habilidad.",
+     "Suele cazar en solitario.",
+     "Tiene manchas oscuras en el pelaje.",
+     "Sube sus presas a los árboles para comer en paz.",
+     "Felino de pelaje con rosetas; la variante negra se llama pantera."
+    ],
+    "spiegazioni": [
+     "El leopardo es el gran felino que mejor trepa.",
+     "A diferencia de los leones, el leopardo caza solo.",
+     "Su pelaje está cubierto de manchas oscuras llamadas rosetas.",
+     "Sube las presas a las ramas para protegerlas de leones y hienas.",
+     "La pantera negra es un leopardo de pelaje oscuro."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "leopardo",
+     "leopardos"
+    ],
+    "indizi": [
+     "Escala com grande habilidade.",
+     "Costuma caçar em solidão.",
+     "Tem manchas escuras na pelagem.",
+     "Leva as presas para cima das árvores para comer em paz.",
+     "Felino de pelagem com rosetas; a variante preta é chamada de pantera."
+    ],
+    "spiegazioni": [
+     "O leopardo é o grande felino que melhor escala.",
+     "Ao contrário dos leões, o leopardo caça sozinho.",
+     "Sua pelagem é coberta de manchas escuras chamadas rosetas.",
+     "Leva as presas para os galhos para protegê-las de leões e hienas.",
+     "A pantera-negra é um leopardo de pelagem escura."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "léopard",
+     "léopards"
+    ],
+    "indizi": [
+     "Cela grimpe avec une grande habileté.",
+     "Cela chasse souvent en solitaire.",
+     "Cela a des taches sombres sur le pelage.",
+     "Cela hisse ses proies dans les arbres pour manger en paix.",
+     "Félin au pelage à rosettes ; la forme noire s'appelle panthère."
+    ],
+    "spiegazioni": [
+     "Le léopard est le grand félin qui grimpe le mieux.",
+     "Contrairement aux lions, le léopard chasse seul.",
+     "Son pelage est couvert de taches sombres appelées rosettes.",
+     "Il hisse ses proies dans les branches pour les protéger des lions et des hyènes.",
+     "La panthère noire est un léopard au pelage sombre."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Leopard",
+     "Leoparden"
+    ],
+    "indizi": [
+     "Es klettert sehr geschickt.",
+     "Es jagt oft allein.",
+     "Es hat dunkle Flecken im Fell.",
+     "Es zieht seine Beute auf Bäume, um in Ruhe zu fressen.",
+     "Katze mit Rosettenfell; die schwarze Form heißt Panther."
+    ],
+    "spiegazioni": [
+     "Der Leopard ist der beste Kletterer unter den Großkatzen.",
+     "Anders als Löwen jagt der Leopard allein.",
+     "Sein Fell ist mit dunklen Flecken bedeckt, den Rosetten.",
+     "Er schleppt Beute in die Äste, um sie vor Löwen und Hyänen zu schützen.",
+     "Ein schwarzer Panther ist ein Leopard mit dunklem Fell."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-af1bd5ff648d77174396",
+  "parola": "patata",
+  "esito": "corretto",
+  "difficolta": "easy",
+  "motivo": "«Patatine» al quarto indizio conteneva la radice della parola e il quinto ripeteva il terzo (amido): nuovo quarto sui bastoncini fritti, quinto sull'arrivo dalle Americhe.",
+  "portata": "internazionale",
+  "motivoPortata": "Alimento comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "patata",
+     "patate"
+    ],
+    "indizi": [
+     "Si cucina in molti modi.",
+     "Cresce sotto terra.",
+     "Contiene amido.",
+     "Tagliata a bastoncini e fritta, accompagna gli hamburger.",
+     "È un tubero arrivato in Europa dalle Americhe."
+    ],
+    "spiegazioni": [
+     "Bollita, al forno, fritta o in purè: la patata si cucina in tanti modi.",
+     "La patata è un tubero, cioè una parte della pianta che cresce sotto terra.",
+     "L'amido rende la patata farinosa e nutriente.",
+     "Le patatine fritte si fanno tagliando le patate a bastoncini.",
+     "La patata arrivò in Europa dal Sud America nel Cinquecento."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "potato",
+     "potatoes"
+    ],
+    "indizi": [
+     "It can be cooked in many ways.",
+     "It grows underground.",
+     "It contains starch.",
+     "Cut into sticks and fried, it goes with burgers.",
+     "A tuber that came to Europe from the Americas."
+    ],
+    "spiegazioni": [
+     "Boiled, baked, fried or mashed: potatoes are cooked in many ways.",
+     "The potato is a tuber, a part of the plant that grows underground.",
+     "Starch makes the potato floury and filling.",
+     "Chips or fries are made by cutting potatoes into sticks.",
+     "The potato reached Europe from South America in the sixteenth century."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "patata",
+     "patatas",
+     "papa",
+     "papas"
+    ],
+    "indizi": [
+     "Se cocina de muchas maneras.",
+     "Crece bajo tierra.",
+     "Contiene almidón.",
+     "Cortada en bastones y frita, acompaña las hamburguesas.",
+     "Tubérculo que llegó a Europa desde América."
+    ],
+    "spiegazioni": [
+     "Cocida, al horno, frita o en puré: la patata se cocina de mil formas.",
+     "La patata es un tubérculo, una parte de la planta que crece bajo tierra.",
+     "El almidón la hace harinosa y nutritiva.",
+     "Las patatas fritas se hacen cortándolas en bastones.",
+     "La patata llegó a Europa desde Sudamérica en el siglo dieciséis."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "batata",
+     "batatas"
+    ],
+    "indizi": [
+     "Prepara-se de muitas maneiras.",
+     "Cresce debaixo da terra.",
+     "Contém amido.",
+     "Cortada em palitos e frita, acompanha hambúrgueres.",
+     "Tubérculo que chegou à Europa vindo das Américas."
+    ],
+    "spiegazioni": [
+     "Cozida, assada, frita ou em purê: a batata se prepara de muitos jeitos.",
+     "A batata é um tubérculo, uma parte da planta que cresce debaixo da terra.",
+     "O amido a deixa farinhenta e nutritiva.",
+     "A batata frita é feita cortando-a em palitos.",
+     "A batata chegou à Europa vinda da América do Sul no século dezesseis."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "pomme de terre",
+     "pommes de terre",
+     "patate",
+     "patates"
+    ],
+    "indizi": [
+     "Cela se cuisine de nombreuses façons.",
+     "Cela pousse dans le sol.",
+     "Cela contient de l'amidon.",
+     "Coupé en bâtonnets et frit, cela accompagne les burgers.",
+     "Tubercule arrivé en Europe depuis les Amériques."
+    ],
+    "spiegazioni": [
+     "Bouillie, au four, frite ou en purée : elle se cuisine de mille façons.",
+     "La pomme de terre est un tubercule, une partie de la plante qui pousse sous terre.",
+     "L'amidon la rend farineuse et nourrissante.",
+     "Les frites se font en coupant les pommes de terre en bâtonnets.",
+     "La pomme de terre est arrivée d'Amérique du Sud au seizième siècle."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kartoffel",
+     "Kartoffeln"
+    ],
+    "indizi": [
+     "Man kann es auf viele Arten kochen.",
+     "Es wächst unter der Erde.",
+     "Es enthält Stärke.",
+     "In Stäbchen geschnitten und frittiert, gibt es Pommes.",
+     "Eine Knolle, die aus Amerika nach Europa kam."
+    ],
+    "spiegazioni": [
+     "Gekocht, gebacken, frittiert oder als Püree: Kartoffeln sind vielseitig.",
+     "Die Kartoffel ist eine Knolle, die unter der Erde wächst.",
+     "Stärke macht sie mehlig und sättigend.",
+     "Pommes frites schneidet man aus Kartoffeln in Stäbchen.",
+     "Die Kartoffel kam im sechzehnten Jahrhundert aus Südamerika nach Europa."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gen-af217855e5455b7db053",
+  "parola": "cascata",
+  "esito": "corretto",
+  "difficolta": "normal",
+  "motivo": "Il primo indizio (nebulizzazione) restringeva troppo presto e il quinto era una definizione: nuovo primo (rumore continuo), quinto con Niagara e Iguazu.",
+  "portata": "internazionale",
+  "motivoPortata": "Parola comune in tutte e sei le lingue e gli indizi valgono ovunque.",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cascata",
+     "cascate"
+    ],
+    "indizi": [
+     "Fa un rumore continuo.",
+     "Erode le rocce.",
+     "Si forma dove il terreno cambia quota all'improvviso.",
+     "È un salto verticale di acqua corrente.",
+     "Quelle del Niagara e dell'Iguazu sono tra le più famose."
+    ],
+    "spiegazioni": [
+     "Il rumore dell'acqua che cade si sente anche da lontano.",
+     "L'acqua che precipita scava e consuma la roccia.",
+     "Le cascate nascono dove il fiume incontra un gradino del terreno.",
+     "Una cascata è un tratto di fiume in cui l'acqua cade verticalmente.",
+     "Le cascate del Niagara e dell'Iguazu sono tra le più famose del mondo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "waterfall",
+     "waterfalls",
+     "falls",
+     "cascade"
+    ],
+    "indizi": [
+     "It makes a constant roar.",
+     "It wears away rock.",
+     "It forms where the ground suddenly drops.",
+     "It is a vertical drop in a flowing river.",
+     "Niagara and Iguazu are among the most famous."
+    ],
+    "spiegazioni": [
+     "The noise of falling water can be heard from far away.",
+     "Falling water carves and wears down the rock.",
+     "Waterfalls form where a river meets a step in the ground.",
+     "A waterfall is a stretch of river where water drops vertically.",
+     "Niagara Falls and Iguazu Falls are among the most famous in the world."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cascada",
+     "cascadas",
+     "catarata",
+     "cataratas"
+    ],
+    "indizi": [
+     "Hace un ruido continuo.",
+     "Erosiona las rocas.",
+     "Se forma donde el terreno cambia de altura de golpe.",
+     "Es un salto vertical de un río.",
+     "Las del Niágara y del Iguazú están entre las más famosas."
+    ],
+    "spiegazioni": [
+     "El ruido del agua que cae se oye desde lejos.",
+     "El agua que cae excava y desgasta la roca.",
+     "Las cascadas nacen donde el río encuentra un escalón del terreno.",
+     "Una cascada es un tramo de río donde el agua cae en vertical.",
+     "Las cataratas del Niágara y del Iguazú están entre las más famosas del mundo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cachoeira",
+     "cachoeiras",
+     "cascata",
+     "cascatas",
+     "catarata"
+    ],
+    "indizi": [
+     "Faz um barulho contínuo.",
+     "Desgasta as rochas.",
+     "Forma-se onde o terreno muda de altura de repente.",
+     "É um salto vertical de um rio.",
+     "As do Niágara e do Iguaçu estão entre as mais famosas."
+    ],
+    "spiegazioni": [
+     "O barulho da água caindo se ouve de longe.",
+     "A água que cai escava e desgasta a rocha.",
+     "As cachoeiras nascem onde o rio encontra um degrau no terreno.",
+     "Uma cachoeira é um trecho de rio onde a água cai na vertical.",
+     "As cataratas do Niágara e do Iguaçu estão entre as mais famosas do mundo."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "cascade",
+     "cascades",
+     "chute d'eau",
+     "chutes"
+    ],
+    "indizi": [
+     "Cela fait un bruit continu.",
+     "Cela use les roches.",
+     "Cela se forme là où le terrain change brusquement d'altitude.",
+     "C'est un saut vertical d'une rivière.",
+     "Celles du Niagara et d'Iguaçu sont parmi les plus célèbres."
+    ],
+    "spiegazioni": [
+     "Le bruit de l'eau qui tombe s'entend de loin.",
+     "L'eau qui tombe creuse et use la roche.",
+     "Les cascades naissent là où la rivière rencontre une marche du terrain.",
+     "Une cascade est un tronçon de rivière où l'eau tombe à la verticale.",
+     "Les chutes du Niagara et d'Iguaçu sont parmi les plus célèbres du monde."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Wasserfall",
+     "Wasserfälle"
+    ],
+    "indizi": [
+     "Es macht ein ständiges Rauschen.",
+     "Es schleift Felsen ab.",
+     "Es entsteht, wo das Gelände plötzlich abfällt.",
+     "Es ist ein senkrechter Sturz eines Flusses.",
+     "Die am Niagara und am Iguazu gehören zu den berühmtesten."
+    ],
+    "spiegazioni": [
+     "Das Rauschen des fallenden Wassers hört man von weitem.",
+     "Das herabstürzende Wasser schleift den Fels ab.",
+     "Wasserfälle entstehen, wo ein Fluss auf eine Geländestufe trifft.",
+     "Ein Wasserfall ist ein Flussabschnitt, in dem das Wasser senkrecht fällt.",
+     "Die Niagarafälle und die Iguazu-Fälle gehören zu den berühmtesten der Welt."
+    ]
+   }
+  }
+ }
+]
