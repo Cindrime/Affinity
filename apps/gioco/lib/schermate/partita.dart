@@ -438,12 +438,10 @@ class _SchermataPartitaState extends State<SchermataPartita> {
       }
     }
     if (e.tipo == TipoEsito.risolto) {
-      Effetti.vibra(3);
+      Effetti.vibraSoluzione();
       Effetti.suono('trovata');
     } else if (e.tipo == TipoEsito.valido) {
-      final pct = e.tentativo!.percentuale;
-      Effetti.vibra(pct >= 70 ? 2 : 1);
-      Effetti.suono(pct >= 60 ? 'vicino' : 'freddo');
+      Effetti.tentativo(e.tentativo!.percentuale);
     }
     if (_p.classifica.isNotEmpty) Effetti.vicinanza(_p.classifica.first.percentuale);
     if (widget.classica) {

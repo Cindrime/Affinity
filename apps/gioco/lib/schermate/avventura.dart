@@ -458,7 +458,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
       // più sei vicino, più tessere si aprono
       _apri(1 + (pct / 15).floor());
       _msg = '«$w» ${formattaPct(pct)}';
-      Effetti.suono(pct >= 60 ? 'vicino' : 'freddo');
+      Effetti.tentativo(pct);
       if (_tentativi >= _maxTentativi) {
         _risolta = true;
         _aperte = {for (var i = 0; i < _lato * _lato; i++) i};
