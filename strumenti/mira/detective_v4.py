@@ -420,7 +420,7 @@ def ossatura_da(b, segreto, colp, rec, gia):
 def un_caso(tema, parole, buone):
     log = {"tema": tema, "tentativi": []}
     CORRENTE["log"] = log
-    for tentativo in range(2):
+    for tentativo in range(int(os.environ.get("TENTATIVI", "2"))):
         t0 = time.time()
         rec = {"tempi": {}}
         log["tentativi"].append(rec)
