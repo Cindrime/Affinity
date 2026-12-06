@@ -11,6 +11,7 @@ import '../widget/collezione.dart';
 import '../widget/avatar.dart';
 import '../widget/orbi.dart';
 import '../widget/tastiera.dart';
+import '../widget/negozio_studio.dart';
 import 'espansioni.dart';
 
 /// Il negozio: monete gratis, offerta del giorno, aiuti (gettoni e scudi), pacchetti di monete,
@@ -435,6 +436,9 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                     ),
                   ),
                 ],
+                // dal pannello admin (catalogo Studio): bundle e premi in vendita a monete
+                BundleStudio(pr: pr, cambiato: () => setState(() {})),
+                PremiInVendita(pr: pr, cambiato: () => setState(() {})),
                 EspansioniNegozio(gioco: g),
                 if (!kIsWeb) ...[
                 _sezione('Premi'),
@@ -518,6 +522,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                 ),
                 ],
                 if (_reparto == 2) ...[
+                SkinPersonaggi(pr: pr, cambiato: () => setState(() {})),
                 _sezione('Skin dell\'orbe'),
                 _riga([
                   for (final k in SkinOrbe.tutte)
