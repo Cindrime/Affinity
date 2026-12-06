@@ -200,7 +200,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
               child: Text('${g0['squadra']}', style: const TextStyle(color: kTesto, fontWeight: FontWeight.w800)),
             ),
           Expanded(
-              child: Text('@${g0['nick']}${g0['bot'] == true ? ' · bot' : ''}${g0['io'] == true ? ' (tu)' : ''}${g0['uscito'] == true ? ' · uscito' : ''}',
+              child: Text('@${g0['nick']}${g0['io'] == true ? ' (tu)' : ''}${g0['uscito'] == true ? ' · uscito' : ''}',
                   style: TextStyle(color: kTesto, fontWeight: g0['io'] == true ? FontWeight.w800 : FontWeight.w500))),
           if (destra != null) Text(destra, style: const TextStyle(color: kOro, fontWeight: FontWeight.w700)),
         ]),
@@ -262,7 +262,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
       if (round < 0 && s['ioHost'] == true) ...[
         const SizedBox(height: 14),
         Text(mancanti == 0 ? 'Il tavolo è pronto' :
-          'Mancano $mancanti ${mancanti == 1 ? 'giocatore' : 'giocatori'}. Se avvii ora, i bot completano il tavolo.',
+          'Mancano $mancanti ${mancanti == 1 ? 'giocatore' : 'giocatori'}. Se avvii ora, il tavolo si completa con altri giocatori.',
           textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
         const SizedBox(height: 7),
         PulsanteOro('Avvia la partita', onTap: () => _chiama('stanza-avvia')),
