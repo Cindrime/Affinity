@@ -10,6 +10,7 @@ import 'servizi/aspetto_remoto.dart';
 import 'servizi/diagnostica.dart';
 import 'servizi/dati.dart';
 import 'servizi/lingua.dart';
+import 'servizi/ritmo.dart';
 import 'tema.dart';
 import 'widget/intro_animata.dart';
 
@@ -17,6 +18,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Lingua.carica(); // dal telefono la prima volta, poi quella scelta in Impostazioni
   Diagnostica.avvia();
+  Ritmo.avvia(); // sa quando l'app va in secondo piano (animazioni e richieste al server si fermano)
   AspettoRemoto.avvia(); // immagini e scritte cambiate dal pannello admin
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
@@ -46,7 +48,10 @@ class AffinityApp extends StatelessWidget {
         builder: (c, figlio) => ValueListenableBuilder<String>(
           valueListenable: Notte.modo,
           builder: (c, _, __) {
-            final gioco = Notte.attiva ? ColorFiltered(colorFilter: Notte.filtro, child: figlio!) : figlio!;
+            final filtrato = Notte.attiva ? ColorFiltered(colorFilter: Notte.filtro, child: figlio!) : figlio!;
+            // ogni tocco rimette in moto le animazioni d'ambiente (si fermano dopo 15 s senza tocchi)
+            final gioco = Listener(behavior: HitTestBehavior.translucent, onPointerDown: (_) => Ritmo.tocco(),
+              onPointerSignal: (_) => Ritmo.tocco(), child: filtrato);
             final media = MediaQuery.of(c);
             if (!kIsWeb || media.size.width <= 640) return gioco;
             return DecoratedBox(

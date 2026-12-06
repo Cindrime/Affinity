@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crea } from './ambiente.mjs';
+import { miraFinta } from './mira-finta.mjs';
 import { controllaLingua, parolaValida } from '../eco/proposte_lingue.js';
 import { temaSettimana, adattoAlTema } from '../eco/tema_settimana.js';
 
@@ -33,7 +34,8 @@ test('proposta in tedesco: schede in 6 lingue, etichetta, approvazione con la ve
       tipi: ['fatto', 'fatto', 'immagine', 'fatto', 'fatto'], ritraduzioni: ['', '', '', '', ''], spiegazioni: ['s1', 's2', 's3', 's4', 's5'] }])),
   };
   const attese = [];
-  const a = crea({ AI: { run: async () => ({ response: JSON.stringify(risposta) }) } });
+  const m = miraFinta(() => JSON.stringify(risposta));
+  const a = crea(m.env);
   a.R.ctx.waitUntil = (p) => attese.push(p);
   const admin = await a.giocatore('admin1', { admin: true });
   const g = await a.giocatore('hans');
@@ -49,6 +51,28 @@ test('proposta in tedesco: schede in 6 lingue, etichetta, approvazione con la ve
   assert.equal(e.parola, 'fungo', 'nel gioco italiano entra la versione italiana');
   assert.deepEqual(e.spiegazioni, ['s1', 's2', 's3', 's4', 's5']);
   assert.equal(e.portata, 'internazionale');
+  m.ripristina();
+});
+
+test('proposta con Mira spenta: resta in attesa e il cron la prepara quando Mira torna', async (t) => {
+  const risposta = { madre: { parola: 'fungo', fatti: ['a'] }, portata: 'it', categoria: 'natura', difficolta: 'normal',
+    lingue: { it: { accettate: ['fungo'], indizi: ['Vivo nel bosco.', 'Ho un cappello.', 'Cresco dopo la pioggia.', 'Alcuni sono velenosi.', 'Si raccoglie in autunno.'],
+      tipi: ['fatto', 'fatto', 'immagine', 'fatto', 'fatto'], ritraduzioni: ['', '', '', '', ''], spiegazioni: ['s1', 's2', 's3', 's4', 's5'] } } };
+  const m = miraFinta(() => JSON.stringify(risposta)); t.after(m.ripristina);
+  m.spegni();
+  const attese = [];
+  const a = crea(m.env);
+  a.R.ctx.waitUntil = (p) => attese.push(p);
+  const g = await a.giocatore('lucia');
+  assert.equal((await a.chiama('/api/enigma-proponi', { token: g.token, corpo: { parola: 'fungo', lingua: 'it', indizi: ['Vivo nel bosco.', 'Ho un cappello.', 'Cresco dopo la pioggia.', 'Alcuni sono velenosi.', 'Si raccoglie in autunno.'] } })).status, 200);
+  await Promise.all(attese);
+  assert.equal((await a.R.ctx.storage.get('pr:000000001')).schede, undefined);
+  const ora = Date.now();
+  assert.deepEqual(await a.R.riprovaProposte(ora + 60 * 60000), { riprovate: 0 }, 'Mira ancora spenta: niente tentativi');
+  m.accendi();
+  assert.deepEqual(await a.R.riprovaProposte(ora + 5 * 60000), { riprovate: 0 }, 'aspetta 30 minuti dal tentativo');
+  assert.deepEqual(await a.R.riprovaProposte(ora + 60 * 60000), { riprovate: 1 });
+  assert.equal((await a.R.ctx.storage.get('pr:000000001')).schede.semaforo.tutto, 'verde');
 });
 
 test('etichetta cambiata dall\'admin con un tocco', async () => {

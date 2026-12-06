@@ -54,6 +54,11 @@ class Lingua {
 
   /// Dalla lingua del telefono a una delle nostre: portoghese di Portogallo → pt (Brasile),
   /// qualsiasi altra lingua che non abbiamo → inglese.
+  /// Finché enigmi e motore caldo/freddo esistono solo in italiano (fase 3 del piano lingue),
+  /// l'app parte in italiano anche su telefoni in altre lingue: le altre si scelgono a mano
+  /// in Impostazioni. Mettere a true quando il gioco è pronto in tutte e 6 le lingue.
+  static const seguiTelefono = false;
+
   static String daTelefono([List<Locale>? preferite]) {
     final elenco = preferite ?? PlatformDispatcher.instance.locales;
     for (final l in elenco) {
@@ -68,7 +73,7 @@ class Lingua {
     final p = prefs ?? await SharedPreferences.getInstance();
     final salvata = p.getString(_chiave);
     sceltaAMano = salvata != null && supportate.contains(salvata);
-    await _usa(sceltaAMano ? salvata! : daTelefono());
+    await _usa(sceltaAMano ? salvata! : (seguiTelefono ? daTelefono() : 'it'));
   }
 
   /// Cambia lingua dalle Impostazioni e la ricorda.

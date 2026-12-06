@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:motore_gioco/motore_gioco.dart';
+import '../servizi/ritmo.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import 'negozio.dart' show Intestazione;
@@ -58,7 +59,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
 
   void _segui() {
     _t?.cancel();
-    _t = Timer.periodic(const Duration(seconds: 2), (_) => _chiama('stanza-stato'));
+    _t = Timer.periodic(const Duration(seconds: 2), (_) { if (Ritmo.inPrimoPiano) _chiama('stanza-stato'); });
   }
 
   Future<void> _chiama(String rotta, [Map<String, dynamic>? extra]) async {
@@ -200,7 +201,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
               child: Text('${g0['squadra']}', style: const TextStyle(color: kTesto, fontWeight: FontWeight.w800)),
             ),
           Expanded(
-              child: Text('@${g0['nick']}${g0['bot'] == true ? ' · bot' : ''}${g0['io'] == true ? ' (tu)' : ''}${g0['uscito'] == true ? ' · uscito' : ''}',
+              child: Text('@${g0['nick']}${g0['io'] == true ? ' (tu)' : ''}${g0['uscito'] == true ? ' · uscito' : ''}',
                   style: TextStyle(color: kTesto, fontWeight: g0['io'] == true ? FontWeight.w800 : FontWeight.w500))),
           if (destra != null) Text(destra, style: const TextStyle(color: kOro, fontWeight: FontWeight.w700)),
         ]),
@@ -262,7 +263,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
       if (round < 0 && s['ioHost'] == true) ...[
         const SizedBox(height: 14),
         Text(mancanti == 0 ? tr('Il tavolo è pronto') :
-          tr('Mancano {mancanti} {testo}. Se avvii ora, i bot completano il tavolo.', {'mancanti': mancanti, 'testo': mancanti == 1 ? 'giocatore' : 'giocatori'}),
+          tr('Mancano {mancanti} {testo}. Se avvii ora, il tavolo si completa con altri giocatori.', {'mancanti': mancanti, 'testo': mancanti == 1 ? 'giocatore' : 'giocatori'}),
           textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
         const SizedBox(height: 7),
         PulsanteOro(tr('Avvia la partita'), onTap: () => _chiama('stanza-avvia')),
@@ -347,7 +348,7 @@ class _BarraStanzaState extends State<_BarraStanza> {
   @override
   void initState() {
     super.initState();
-    _t = Timer.periodic(const Duration(seconds: 3), (_) => _leggi());
+    _t = Timer.periodic(const Duration(seconds: 3), (_) { if (Ritmo.inPrimoPiano) _leggi(); });
     _leggi();
   }
 

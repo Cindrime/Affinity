@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../servizi/ritmo.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
@@ -28,7 +29,6 @@ class _QuoteTorneo extends StatelessWidget {
     final data = _dataFinale(dati['iscrizioniFino']);
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(quota == 0 ? tr('Ingresso libero') : tr('Ingresso · {quota} monete', {'quota': quota}), style: serif(19, color: kOroChiaro)),
-      if (dati['rivaliAmmessi']==true) Text(tr('Possono partecipare rivali simulati. Pagano la quota e concorrono agli stessi premi.')),
       if (quota > 0) ...[
         if (dati['incassato'] != null) ...[
           Text(tr("Quote già versate · {incassato} monete", {'incassato': dati['incassato']})),
@@ -72,7 +72,8 @@ class _TorneiOnlineState extends State<TorneiOnline> {
   void initState() {
     super.initState();
     _carica();
-    _poll = Timer.periodic(const Duration(seconds: 12), (_) => _carica());
+    // niente richieste al server quando l'app è in secondo piano
+    _poll = Timer.periodic(const Duration(seconds: 12), (_) { if (Ritmo.inPrimoPiano) _carica(); });
   }
 
   @override
@@ -160,7 +161,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
         title: Text(tr('Crea torneo'), style: serif(21)),
         content: Text(visibilita == 'party'
             ? tr('Torneo privato con {posti} posti. Creazione · {costo} monete. Ingresso gratuito, senza montepremi. Riceverai il codice da dare agli amici.', {'posti': posti, 'costo': costo})
-            : tr('Torneo online con {posti} posti.\nCosto di creazione · {costo} monete\n{testo}\nPer giocare anche tu, iscriviti dopo averlo creato. Alla scadenza i rivali simulati possono completare i posti pagando la quota. Se il torneo viene annullato, ricevi il rimborso della creazione.', {'posti': posti, 'costo': costo, 'testo': quota == 0 ? tr('Ingresso libero · Nessun montepremi') : tr('Ingresso · {quota} monete\nA posti esauriti, {commissione} monete di trattenuta e {montepremi} monete al montepremi ({premi}).', {'quota': quota, 'commissione': preventivo['commissione'], 'montepremi': montepremi, 'premi': premi.join(' / ')})}),
+            : tr('Torneo online con {posti} posti.\nCosto di creazione · {costo} monete\n{testo}\nPer giocare anche tu, iscriviti dopo averlo creato. Se il torneo viene annullato, ricevi il rimborso della creazione.', {'posti': posti, 'costo': costo, 'testo': quota == 0 ? 'Ingresso libero · Nessun montepremi' : 'Ingresso · $quota monete\nA posti esauriti, ${preventivo['commissione']} monete di trattenuta e $montepremi monete al montepremi (${premi.join(' / ')}).'}),
             style: const TextStyle(color: kTesto)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
@@ -192,7 +193,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     final mondiale = f['mondiale'] == true;
     final si = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
       scrollable: true, title: Text(mondiale ? tr('Torneo mondiale') : tr('Finale del circuito')),
-      content: Text(mondiale ? tr("{inizio}\n\nTabellone da 4 a 8 giocatori. Quarti al meglio di 5. Semifinali al meglio di 7 con 90 secondi di pausa dopo il quarto enigma. Finale al meglio di 10 con tre minuti di pausa dopo il quinto. Sul 5–5 contano indizi, tentativi e tempo totali, poi l’ordine di iscrizione. Anche i rivali simulati devono avere il ticket. Il ticket torna disponibile se esci prima dell’inizio o il torneo viene annullato.", {'inizio': _dataFinale(f['inizio'] ?? f['iscrizioniFino'])}) : tr('{inizio}\n\nTorneo a punteggio da 4 a 32 giocatori. A parità di punti contano soluzioni, tempo e ordine di iscrizione. Il podio richiede almeno una soluzione. Il primo vince il ticket mondiale e 30 giorni senza video. Il secondo ne vince 7, il terzo 3. I rivali simulati accedono con quattro ticket e concorrono agli stessi premi. I quattro ticket vengono restituiti se la finale viene annullata o se esci prima dell’inizio.', {'inizio': _dataFinale(f['inizio'] ?? f['iscrizioniFino'])})),
+      content: Text(mondiale ? tr("{inizio}\n\nTabellone da 4 a 8 giocatori. Quarti al meglio di 5. Semifinali al meglio di 7 con 90 secondi di pausa dopo il quarto enigma. Finale al meglio di 10 con tre minuti di pausa dopo il quinto. Sul 5–5 contano indizi, tentativi e tempo totali, poi l’ordine di iscrizione. Il ticket torna disponibile se esci prima dell’inizio o il torneo viene annullato.", {'inizio': _dataFinale(f['inizio'] ?? f['iscrizioniFino'])}) : tr('{inizio}\n\nTorneo a punteggio da 4 a 32 giocatori. A parità di punti contano soluzioni, tempo e ordine di iscrizione. Il podio richiede almeno una soluzione. Il primo vince il ticket mondiale e 30 giorni senza video. Il secondo ne vince 7, il terzo 3. Si accede con quattro ticket, che vengono restituiti se la finale viene annullata o se esci prima dell’inizio.', {'inizio': _dataFinale(f['inizio'] ?? f['iscrizioniFino'])})),
       actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Indietro'))),
         FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(mondiale ? tr('Usa il ticket mondiale') : tr('Iscriviti con 4 ticket')))],
     ));
@@ -239,7 +240,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     if (fascia == null || !mounted || _occupato) return;
     final conferma = await showDialog<bool>(context:context,builder:(c)=>AlertDialog(
       title: Text(tr('Conferma la qualificazione')),
-      content: Text(_dataFinale(fascia['inizio']) + '\nAnche i rivali simulati pagano la quota e possono vincere il ticket.' + (scelto != null
+      content: Text(_dataFinale(fascia['inizio']) + (scelto != null
         ? tr('\nLa quota o il vantaggio della prenotazione seguono la nuova fascia.')
         : quota == 0 ? tr('\nIngresso gratis grazie alla tua vittoria.') : tr('\nQuota · {quota} monete', {'quota': quota}))),
       actions: [
@@ -589,7 +590,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
       on FormatException { widget.gioco.prefs.remove(_chiaveInvio); }
     }
     _aggiorna();
-    _timer = Timer.periodic(const Duration(seconds: 4), (_) => _aggiorna());
+    _timer = Timer.periodic(const Duration(seconds: 4), (_) { if (Ritmo.inPrimoPiano) _aggiorna(); });
   }
 
   @override
@@ -875,8 +876,6 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
               if (t['tabellone'] is Map) ...[
                 const SizedBox(height: 10),
                 Text(tr('Tabellone'), style: serif(18)),
-                if ((t['rivali'] as List? ?? const []).isNotEmpty)
-                  Text(tr("Rivali simulati · {t}", {'t': (t['rivali'] as List).join(', ')}), style: const TextStyle(color: kSmorto)),
                 if (_mieSerie(t).isNotEmpty) TextButton.icon(onPressed:_apriStoricoSerie,
                   icon:const Icon(Icons.history),label:Text(tr('Le tue manche concluse'))),
                 for (final (i, turno) in ((t['tabellone'] as Map)['sfide'] as List? ?? const []).indexed) ...[
@@ -892,7 +891,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
                 const SizedBox(height: 12),
                 Text(tr('Classifica finale'), style: serif(19)),
                 for (final r in risultato['classifica'] as List? ?? const [])
-                  Text(tr('{posizione}° @{nick}{testo}{testo2}{testo3}{testo4}', {'posizione': (r as Map)['posizione'], 'nick': r['nick'], 'testo': r['simulato']==true ? tr(' · Rivale') : '', 'testo2': r['punti'] != null ? tr(' · {punti} punti', {'punti': r['punti']}) : '', 'testo3': r['premioCircuito'] != null ? ' · ${r['premioCircuito']}' : '', 'testo4': (r['premio'] as num? ?? 0) > 0 ? tr(' · +{premio} monete', {'premio': r['premio']}) : ''}),
+                  Text(tr('{posizione}° @{nick}{testo}{testo2}{testo3}', {'posizione': (r as Map)['posizione'], 'nick': r['nick'], 'testo': r['punti'] != null ? ' · ${r['punti']} punti' : '', 'testo2': r['premioCircuito'] != null ? ' · ${r['premioCircuito']}' : '', 'testo3': (r['premio'] as num? ?? 0) > 0 ? ' · +${r['premio']} monete' : ''}),
                       style: const TextStyle(color: kTesto)),
               ],
               if (t['annullato'] is Map)
@@ -926,7 +925,7 @@ class _SchermataSpettatoreTorneoState extends State<_SchermataSpettatoreTorneo> 
   void initState() {
     super.initState();
     _carica();
-    _poll = Timer.periodic(const Duration(seconds: 3), (_) => _carica());
+    _poll = Timer.periodic(const Duration(seconds: 3), (_) { if (Ritmo.inPrimoPiano) _carica(); });
   }
 
   @override

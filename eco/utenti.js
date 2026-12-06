@@ -180,7 +180,7 @@ function condizioniIscrizione(t) {
   const lordo = t.escrow || 0;
   const netto = C.montepremiDa(lordo);
   return {
-    rivaliAmmessi:!!t.rivaliAmmessi, incassato: lordo, montepremiAttuale: netto, commissioneAttuale: lordo - netto,
+    incassato: lordo, montepremiAttuale: netto, commissioneAttuale: lordo - netto,
     commissionePercentuale: C.COMMISSIONE_PERCENTUALE, minimo: C.MINIMO_PARTENZA[t.formato],
     premiAttuali: C.premiEffettivi(t.formato, t.capienza, t.iscritti.length, netto),
     iscrizioniFino: t.iscrizioniFino, posti: t.iscritti.length, capienza: t.capienza,
@@ -189,7 +189,7 @@ function condizioniIscrizione(t) {
 }
 function vistaTorneo(t, uid, ora) {
   const io = t.iscritti.find((x) => x.id === uid);
-  const base = { id: t.id, rivaliAmmessi:!!t.rivaliAmmessi, ...(t.mondiale ? {mondiale:true} : {}), ...(t.qualificazione ? {qualificazione:true, fascia:t.fascia} : {}), ...(t.finaleCircuito ? {finaleCircuito: true} : {}), formato: t.formato, visibilita: t.visibilita, capienza: t.capienza, posti: t.iscritti.length, stato: t.stato,
+  const base = { id: t.id, ...(t.mondiale ? {mondiale:true} : {}), ...(t.qualificazione ? {qualificazione:true, fascia:t.fascia} : {}), ...(t.finaleCircuito ? {finaleCircuito: true} : {}), formato: t.formato, visibilita: t.visibilita, capienza: t.capienza, posti: t.iscritti.length, stato: t.stato,
     quota: t.quota, costoCreazione: t.costo, montepremi: t.risultato?.montepremi ?? (t.visibilita === "pubblico" ? C.montepremiDa(t.escrow) : 0), montepremiMassimo: t.montepremiMassimo,
     premiati: t.premiPrevisti.length, premi: t.premiPrevisti, creatore: t.creatoreNick, creato: t.creato, iscrizioniFino: t.iscrizioniFino,
     iscritto: !!io, creatoreIo: t.creatore === uid, ...(t.visibilita === "party" && (io || t.creatore === uid) ? { codice: t.codice } : {}),
@@ -199,7 +199,6 @@ function vistaTorneo(t, uid, ora) {
     return base;
   }
   base.iniziato = t.iniziato;
-  base.rivali = t.iscritti.filter(g=>g.rivale).map(g=>g.nick);
   base.iscrittiNick = t.iscritti.map((x) => x.nick);
   if (t.formato === "punteggio") {
     base.enigmiTotali = t.enigmi.length; base.fine = t.fine;
@@ -464,7 +463,6 @@ export const REGOLE_PUBBLICHE = [
   `Tabelloni precedenti: in ogni sfida vince chi risolve con meno indizi, poi meno tentativi, poi meno tempo; se resta pari si gioca uno spareggio (massimo ${C.SPAREGGI_MAX}), poi passa chi si è iscritto prima. Chi non apre l'enigma entro il tempo perde la sfida.`,
   `Iscrizioni aperte ${C.ISCRIZIONI_ORE} ore: il torneo parte appena è pieno; alla scadenza parte con almeno ${C.MINIMO_PARTENZA.punteggio} iscritti, altrimenti è annullato e tutti sono rimborsati (anche il costo di creazione).`,
   "Il creatore può annullare finché nessuno si è iscritto (gli torna il costo di creazione). Dopo, solo l'admin può annullare: tutte le quote e il costo tornano indietro.",
-  "Nei tornei pubblici abilitati i posti necessari alla partenza possono essere occupati da rivali simulati. Pagano la quota, consumano i ticket e possono vincere i premi.",
   "Il Party con amici non ha quota né montepremi e non cambia il rating.",
 ];
 export async function torneoPreventivo(cx, b) {
@@ -743,6 +741,16 @@ export async function avanza(cx, id) {
 }
 export async function avanzaTutti(cx) { for (const id of await attivi(cx.st)) await avanza(cx, id); }
 
+// Classifica dei soli giocatori veri, con le posizioni ricalcolate (i pari merito restano tali).
+function classificaSenzaRivali(t, classifica) {
+  const veri = [];
+  for (const g of classifica) {
+    if (t.profiliRivali?.[g.id]) continue;
+    const prima = veri.at(-1);
+    veri.push({...g, posizione: prima && prima.posizioneOriginale === g.posizione ? prima.posizione : veri.length + 1, posizioneOriginale: g.posizione});
+  }
+  return veri;
+}
 async function premia(txn, t, ora) {
   let classifica;
   if (t.formato === "punteggio") {
@@ -753,24 +761,33 @@ async function premia(txn, t, ora) {
   const pubblico = t.visibilita === "pubblico";
   const montepremi = pubblico ? C.montepremiDa(t.escrow) : 0;
   const premi = pubblico ? C.premiEffettivi(t.formato, t.capienza, t.iscritti.length, montepremi) : [];
-  const quote = C.distribuisciPremi(classifica, premi);
+  // I rivali simulati restano in classifica, ma le monete del montepremi vanno solo ai giocatori
+  // veri, in ordine tra loro: chi segue un rivale prende il premio del posto che il rivale occupa.
+  const veri = classificaSenzaRivali(t, classifica);
+  const quote = C.distribuisciPremi(veri, premi), mostrate = {...C.distribuisciPremi(classifica, premi), ...quote};
   for (const [id, m] of Object.entries(quote)) if (m > 0)
     await L.muoviTxn(txn, id, { chiave: "tp:" + id + ":" + t.id, tipo: "torneo-premio", monete: m, rif: t.id, nota: "piazzamento nel torneo" }, ora);
-  if (t.qualificazione) await premiaQualificazione(txn,t,classifica);
+  if (t.qualificazione) await premiaQualificazione(txn,t,classifica,veri);
   if (t.finaleCircuito) {
     // Pari punti, soluzioni e tempo: vale l'ordine di iscrizione già usato dalla classifica.
+    // Il podio dei rivali resta visibile (e li porta al Mondiale), ma giorni senza video e ticket
+    // spettano anche ai primi tre giocatori veri, nell'ordine tra loro.
+    const podioVeri = veri.filter(g=>g.risolti).slice(0,3).map(g=>g.id);
     for (const [i, g] of classifica.entries()) {
       g.posizione = i + 1;
-      if (i >= 3 || !g.risolti) continue;
+      const rivale = !!t.profiliRivali?.[g.id];
+      const posto = rivale ? i : podioVeri.indexOf(g.id);
+      if (posto < 0 || posto >= 3 || !g.risolti) continue;
+      const giorni = [30, 7, 3][posto];
+      g.premioCircuito = (posto === 0 ? "Ticket mondiale · " : "") + giorni + " giorni senza video";
+      if (rivale && i >= 3) continue;
       const k = "podio-circuito:" + g.id, p = await txn.get(k) || {};
-      const giorni = [30, 7, 3][i];
       p.senzaVideoFino = Math.max(ora, p.senzaVideoFino || 0) + giorni * 86400000;
-      if (i === 0) p.mondiali = [...new Set([...(p.mondiali || []), t.id])];
+      if (posto === 0) p.mondiali = [...new Set([...(p.mondiali || []), t.id])];
       await txn.put(k, p);
-      g.premioCircuito = (i === 0 ? "Ticket mondiale · " : "") + giorni + " giorni senza video";
     }
   }
-  t.risultato = { classifica: classifica.map((g) => ({ nick: g.nick, posizione: g.posizione, ...(t.profiliRivali?.[g.id] ? {simulato:true} : {}), ...(g.punti != null ? { punti: g.punti, risolti: g.risolti, tempo: g.tempo } : {}), ...(g.premioCircuito ? {premioCircuito:g.premioCircuito} : {}), premio: quote[g.id] || 0 })),
+  t.risultato = { classifica: classifica.map((g) => ({ nick: g.nick, posizione: g.posizione, ...(g.punti != null ? { punti: g.punti, risolti: g.risolti, tempo: g.tempo } : {}), ...(g.premioCircuito ? {premioCircuito:g.premioCircuito} : {}), premio: mostrate[g.id] || 0 })),
     montepremi, trattenuta: pubblico ? t.escrow - montepremi : 0, quando: iso(ora) };
   t.stato = "concluso"; t.escrow = 0;
 }

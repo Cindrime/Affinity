@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { crea } from "./ambiente.mjs";
+import { miraFinta } from "./mira-finta.mjs";
 import { valuta } from "../eco/semaforo.js";
 
 const BUONI = [
@@ -81,11 +82,12 @@ test("admin: elenco ordinato per qualità con il semaforo, e approvazione in blo
   assert.equal((await a.chiama("/api/gestione/enigmi-approva-verdi", { token: g.token, corpo: {} })).status, 403);
 });
 
-test("admin: correzione di un indizio con un tocco (versioni pronte filtrate dal semaforo)", async () => {
-  const chiamate = [];
-  const AI = { run: async (modello, corpo) => { chiamate.push(modello); return { response: JSON.stringify({ alternative: [
-    "Le sue dune cambiano forma con il vento.", "È un deserto enorme.", "Ci sono 3 oasi.", "Di giorno scotta e di notte gela."] }) }; } };
-  const { a, admin, st } = await prepara({ AI });
+test("admin: correzione di un indizio con un tocco (versioni pronte scritte da Mira e filtrate dal semaforo)", async (t) => {
+  const m = miraFinta(() => JSON.stringify({ alternative: [
+    "Le sue dune cambiano forma con il vento.", "È un deserto enorme.", "Ci sono 3 oasi.", "Di giorno scotta e di notte gela."] }));
+  t.after(m.ripristina);
+  const chiamate = m.chiamate;
+  const { a, admin, st } = await prepara(m.env);
   const r = await a.chiama("/api/gestione/indizio-alternative", { token: admin.token, corpo: { id: "aehtra-2", indice: 4 } });
   assert.equal(r.status, 200, JSON.stringify(r.j));
   assert.deepEqual(r.j.alternative, ["Le sue dune cambiano forma con il vento.", "Di giorno scotta e di notte gela."], "via quelle con la parola o i numeri");
@@ -97,7 +99,8 @@ test("admin: correzione di un indizio con un tocco (versioni pronte filtrate dal
   assert.equal(v.indizi[4], "Le sue dune cambiano forma con il vento.");
   assert.equal(v.correzioni[0].prima, "Un deserto famoso è il Sahara.");
   assert.equal(v.correzioni[0].chi, "admin1");
-  const senza = await prepara();
+  m.spegni();
+  const senza = await prepara(m.env);
   const n = await senza.a.chiama("/api/gestione/indizio-alternative", { token: senza.admin.token, corpo: { id: "aehtra-2", indice: 4 } });
   assert.equal(n.status, 503);
 });

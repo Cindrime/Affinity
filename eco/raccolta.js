@@ -474,6 +474,14 @@ export async function rotte(rac, pth, req, token, ora) {
   switch (cosa) {
     case "catalogo-ripartisci": return R(await applicaRevisione(st, chi, ora));
     case "espansioni-pubblicate": return R({ pacchetti: await pubblicati(st) });
+    // Cervello unico dell'IA di Allusive (eco/cervello.js): «mira» (predefinito) o «surrexi»
+    case "cervello": {
+      if (req.method === "POST") {
+        if (!["mira", "surrexi"].includes(b.scelta)) return R({ errore: "Scelta non valida.", status: 400 });
+        await st.put("cfg:cervello", { scelta: b.scelta, chi, t: iso(ora) });
+      }
+      return R({ scelta: ((await st.get("cfg:cervello")) || {}).scelta || "mira" });
+    }
     case "espansione": { const s = await scheda(st, u.searchParams.get("id") || ""); return R(s ? { vista: s.vista } : { errore: "non trovato", status: 404 }); }
     case "espansione-contenuto": { const c = await contenuto(st, u.searchParams.get("id") || ""); return R(c || { errore: "non trovato", status: 404 }); }
     case "risposta": {

@@ -49,11 +49,15 @@ class _Nebulosa extends StatefulWidget {
   State<_Nebulosa> createState() => _NebulosaState();
 }
 class _NebulosaState extends State<_Nebulosa> {
-  late final CicloRitmo _a = CicloRitmo(40)..repeat();
+  // un giro ogni 40 secondi: 10 disegni al secondo bastano (20 con Ultra e Cinematic), a vista non cambia nulla
+  late final CicloRitmo _a = CicloRitmo(40, fpsMassimi: 10)..repeat();
   @override
   void dispose() { _a.dispose(); super.dispose(); }
   @override
-  Widget build(BuildContext context) => CustomPaint(painter: _Cielo(TickerMode.of(context) ? _a : kAlwaysDismissedAnimation, widget.qualita, widget.accento), size: Size.infinite);
+  Widget build(BuildContext context) {
+    _a.fpsMassimi = widget.qualita == QualitaVfx.standard ? 10 : 20;
+    return CustomPaint(painter: _Cielo(TickerMode.of(context) ? _a : kAlwaysDismissedAnimation, widget.qualita, widget.accento), size: Size.infinite);
+  }
 }
 class _Cielo extends CustomPainter {
   final Animation<double> a;
@@ -117,7 +121,8 @@ class _Nucleo extends StatefulWidget {
 class _NucleoState extends State<_Nucleo> {
   static Future<ui.FragmentProgram>? _programma;
   ui.FragmentShader? _shader;
-  late final CicloRitmo _a = CicloRitmo(60)..repeat();
+  // l'anello del nucleo si muove piano: 20 disegni al secondo bastano
+  late final CicloRitmo _a = CicloRitmo(60, fpsMassimi: 20)..repeat();
   @override
   void initState() { super.initState(); _carica(); }
   Future<void> _carica() async {

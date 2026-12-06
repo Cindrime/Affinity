@@ -6,13 +6,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
+import '../servizi/ritmo.dart';
 import '../servizi/aehtra_gioco.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
 import '../tema.dart';
 import '../widget/tastiera.dart';
 import 'negozio.dart' show Intestazione;
-import 'rivali.dart';
+import 'sociale.dart' show SchermataProfiloPubblico;
 import '../servizi/voci_classica.dart';
 import 'allenamento_temi.dart';
 import '../servizi/modi.dart';
@@ -472,7 +473,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     var leggendo = false;
     final intervallo = Duration(seconds: widget.classificata ? 2 : 1);
     _attesa = Timer.periodic(intervallo, (t) async {
-      if (leggendo) return;
+      if (leggendo || !Ritmo.inPrimoPiano) return; // niente richieste al server in secondo piano
       leggendo = true;
       final (s, errore) = await account.acc('duello-stato', {'codice': d['codice']});
       leggendo = false;
@@ -504,6 +505,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     setState(() => _d = Map<String, dynamic>.from(j!['duello'] as Map));
     // aspetta che l'altro entri, poi parte
     _attesa = Timer.periodic(const Duration(seconds: 2), (_) async {
+      if (!Ritmo.inPrimoPiano) return;
       final (s, _) = await g.account.acc('duello-stato', {'codice': _d!['codice']});
       if (!mounted || s == null) return;
       final d = Map<String, dynamic>.from(s['duello'] as Map);
@@ -546,6 +548,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
         t.cancel();
         return;
       }
+      if (!Ritmo.inPrimoPiano) return;
       setState(() => _secondi += 2);
       final (s, _) = await g.account.acc('duello-stato', {'codice': codiceInvitato});
       if (!mounted || !t.isActive || s == null) return;
@@ -853,12 +856,12 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                         if (!widget.amichevole) ...[
                           Text(widget.classificata ? tr('Sfida classificata') : tr('Sfida classica'), style: serif(21)),
                           const SizedBox(height: 6),
-                          Text(widget.classificata ? tr('Prima cerchiamo un giocatore, poi un rivale simulato. Il risultato conta per il rating di entrambi.') : tr('Cerchiamo prima un giocatore. Dopo cinque secondi può entrare un rivale simulato del circuito.'),
+                          Text(widget.classificata ? tr('Cerchiamo un avversario del tuo livello. Il risultato conta per il rating di entrambi.') : tr('Cerchiamo un avversario per te.'),
                               style: TextStyle(color: kSmorto, height: 1.35)),
                           const SizedBox(height: 12),
                           if (!widget.classificata && g.vittorieClassiche < 10)
                             Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(
-                              tr('{vittorieClassiche}/10 vittorie per la Classificata. Conta anche un enigma risolto contro un rivale del circuito.', {'vittorieClassiche': g.vittorieClassiche}),
+                              tr('{vittorieClassiche}/10 vittorie per la Classificata. Conta ogni enigma risolto in un duello classico.', {'vittorieClassiche': g.vittorieClassiche}),
                               style: const TextStyle(color: kOroChiaro))),
                           _occupato ? const SizedBox() : PulsanteOro(tr('Cerca avversario'), onTap: _cercaAvversario),
                           const SizedBox(height: 22),
@@ -1030,7 +1033,7 @@ class _BarraDuelloState extends State<_BarraDuello> {
     super.initState();
     _d = widget.iniziale;
     _leggi();
-    _t = Timer.periodic(const Duration(seconds: 2), (_) => _leggi());
+    _t = Timer.periodic(const Duration(seconds: 2), (_) { if (Ritmo.inPrimoPiano) _leggi(); });
   }
 
   bool _legge = false;
@@ -1064,11 +1067,12 @@ class _BarraDuelloState extends State<_BarraDuello> {
         gradient: const LinearGradient(colors: [Color(0xFF37263A), Color(0xFF17162F), Color(0xFF163544)]),
         borderRadius: BorderRadius.circular(14), border: Border.all(color: kBordoOro)),
       child: Column(children: [
-        InkWell(onTap: a?['simulato'] == true ? () => mostraProfiloRivale(context, widget.gioco, a!) : null,
+        InkWell(onTap: a == null ? null : () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => SchermataProfiloPubblico(gioco: widget.gioco, nick: a['nick'].toString()))),
           child: PistaDuello(mio: ((_d?['io'] as Map?)?['best'] as num?)?.toDouble() ?? 0,
           vinteIo: ((_d?['serie'] as Map?)?['io'] as num?)?.toInt(),
           vinteRivale: ((_d?['serie'] as Map?)?['rivale'] as num?)?.toInt(),
-          altro: (a?['best'] as num?)?.toDouble(), rivale: a == null ? tr('In attesa…') : a['simulato'] == true ? tr('@{nick} · Circuito', {'nick': a['nick']}) : '@${a['nick']}')),
+          altro: (a?['best'] as num?)?.toDouble(), rivale: a == null ? tr('In attesa…') : '@${a['nick']}')),
         if (vincitore.isNotEmpty || a?['arreso'] == true)
           Text(vincitore == '-' ? tr('Nessun vincitore') : vincitore.isNotEmpty ? tr('Vince @{vincitore}', {'vincitore': vincitore}) : tr('Il rivale si è arreso'),
             style: const TextStyle(color: kOroChiaro)),

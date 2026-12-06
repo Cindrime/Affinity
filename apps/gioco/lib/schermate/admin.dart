@@ -6,10 +6,12 @@ import 'rivali.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../widget/pannello_cervello.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
+import '../servizi/studio_remoto.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
 
@@ -44,7 +46,7 @@ class SchermataAdmin extends StatefulWidget {
 }
 
 class _SchermataAdminState extends State<SchermataAdmin> {
-  static const _nomi = ['Enigmi', 'Catalogo', 'Segnalati', 'Categorie', 'Pagella', 'Numeri', 'Diagnostica', 'Giocatori e regali', 'Espansioni', 'Parole', 'Surrexi', 'Casi Detective', 'Rivali di Allusive', 'Modifica aspetto'];
+  static const _nomi = ['Enigmi', 'Catalogo', 'Segnalati', 'Categorie', 'Pagella', 'Numeri', 'Diagnostica', 'Giocatori e regali', 'Espansioni', 'Parole', 'Surrexi', 'Casi Detective', 'Rivali di Allusive', 'Aspetto, premi e negozio'];
 
   List<Widget> get _pagine => [
     _Enigmi(gioco: widget.gioco, prova: widget.enigmiProva),
@@ -167,7 +169,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
               _voce(10, 'Stato e accessi Surrexi', Icons.support_agent_rounded, const Color(0xFF8FE5BE)),
             ], kOroChiaro),
             _gruppo('Aspetto del gioco', 'Immagini e scritte nuove senza aggiornare l’app', Icons.palette_rounded, [
-              _voce(13, 'Cambia immagini (FLUX) e scritte, con anteprima', Icons.brush_rounded, const Color(0xFFBBA6FF)),
+              _voce(13, 'Crea premi, skin e bundle; cambia immagini e scritte', Icons.brush_rounded, const Color(0xFFBBA6FF)),
             ], const Color(0xFFBBA6FF)),
           ])),
       ]))),
@@ -1079,7 +1081,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
                     ? _Messaggio(
                         icona: Icons.task_alt,
                         testo: switch (_filtro) {
-                          'nuovi' => 'Nessun enigma da approvare.\nAehtra ne crea altri quando accendi il pod.',
+                          'nuovi' => 'Nessun enigma da approvare.\nSurrexi ne crea altri quando accendi il pod.',
                           'revisione' => 'Nessun enigma in revisione.\nQui vedi quelli che hai rimandato a Surrexi.',
                           'tornati' => 'Nessun enigma tornato da Surrexi.\nQui arrivano quelli che hai fatto rifare, appena Surrexi li riscrive.',
                           'bocciati' => 'Nessun enigma bocciato dai giocatori.\nCon troppi 👎 un enigma torna da solo a Surrexi.',
@@ -1825,10 +1827,12 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
-  static final _oggetti = <(String, String)>[
+  /// Oggetti da regalare: quelli dell'app e i premi/skin del catalogo Studio (anche quelli «manuali»).
+  static List<(String, String)> get _oggetti => <(String, String)>[
     ('', 'Nessun oggetto'),
     for (final c in Cornice.tutte)
       if (c.prezzo > 0) (c.id, 'Cornice ${c.nome}'),
+    for (final x in StudioRemoto.premi) if (!x.ritirato) (x.id, '${x.tipo == 'skin' ? 'Skin' : 'Studio'} ${x.nome}'),
     for (final t in Titolo.tutti) (t.id, 'Titolo ${t.testo}'),
     for (final r in Ritratto.tutti)
       if (r.prezzo > 0) (r.id, 'Ritratto ${r.nome}'),
@@ -3325,6 +3329,8 @@ class _RegaloAethraState extends State<_RegaloAethra> {
 
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
+        PannelloCervello(gioco: widget.gioco),
+        const SizedBox(height: 16),
         Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(_fuori ? 'Surrexi è FUORI SERVIZIO' : 'Surrexi è in servizio', style: serif(20, color: _fuori ? const Color(0xFFFF8A8A) : kOroChiaro)),
           const SizedBox(height: 6),

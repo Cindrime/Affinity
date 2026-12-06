@@ -121,15 +121,11 @@ class _OrbGiocaState extends State<OrbGioca> {
   Widget build(BuildContext context) {
     final d = widget.dimensione;
     final tinta = widget.colore ?? Aspetto.sfera;
-    return GestureDetector(
-      onTap: widget.onTap,
-      child: AnimatedBuilder(
-        animation: TickerMode.of(context) ? _a : kAlwaysDismissedAnimation,
-        builder: (c, _) => SizedBox(
-          width: d * 1.5,
-          height: d * 1.12,
-          child: Stack(alignment: Alignment.center, children: [
-            Container(
+    final alone = tinta ?? const Color(0xFF9B64E9);
+    // La sfera (immagine, ombre, scritte) non cambia mentre l'orbe respira: si disegna una volta sola
+    // e resta pronta. A ogni battito si muovono solo l'alone (che cambia luce, senza ricalcolare la
+    // sfocatura), l'anello del nucleo e i puntini dell'orbita.
+    final sfera = RepaintBoundary(child: Container(
               width: d,
               height: d,
               decoration: BoxDecoration(
@@ -139,7 +135,6 @@ class _OrbGiocaState extends State<OrbGioca> {
                   colorFilter: widget.colore == null ? null : ColorFilter.mode(widget.colore!.withValues(alpha: .48), BlendMode.color)),
                 boxShadow: [
                   BoxShadow(color: (tinta ?? const Color(0xFFDCA454)).withValues(alpha: .19), spreadRadius: 5),
-                  BoxShadow(color: (tinta ?? const Color(0xFF9B64E9)).withValues(alpha: .68), blurRadius: 26 + 10 * _a.value),
                 ],
               ),
               child: DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle,
@@ -169,13 +164,30 @@ class _OrbGiocaState extends State<OrbGioca> {
                       style: TextStyle(fontSize: d * (tr(widget.sotto).length > 10 ? .06 : .075), letterSpacing: tr(widget.sotto).length > 10 ? 1 : 2, color: const Color(0xFFE3D8F6))))),
                 ])),
               )),
+            ));
+    // alone fisso a metà della vecchia pulsazione (26-36): ne cambia solo la luce
+    final aloneFisso = RepaintBoundary(child: Container(width: d, height: d, decoration: BoxDecoration(
+      shape: BoxShape.circle, boxShadow: [BoxShadow(color: alone.withValues(alpha: .68), blurRadius: 31)])));
+    return GestureDetector(
+      onTap: widget.onTap,
+      child: SizedBox(
+        width: d * 1.5,
+        height: d * 1.12,
+        child: Stack(alignment: Alignment.center, children: [
+          AnimatedBuilder(
+            animation: TickerMode.of(context) ? _a : kAlwaysDismissedAnimation,
+            child: aloneFisso,
+            builder: (c, figlio) => Opacity(opacity: .72 + .28 * _a.value, child: figlio),
+          ),
+          sfera,
+          SizedBox(width: d * 1.2, height: d * 1.12, child: NucleoCosmico(colore: tinta ?? const Color(0xFFE9C88D), potenza: .4 + .55 * widget.carica)),
+          IgnorePointer(
+            child: AnimatedBuilder(
+              animation: TickerMode.of(context) ? _a : kAlwaysDismissedAnimation,
+              builder: (c, _) => CustomPaint(size: Size(d * 1.45, d * 1.45), painter: _Orbita(fase: _a.value * math.pi * 2 / 6)),
             ),
-            SizedBox(width: d * 1.2, height: d * 1.12, child: NucleoCosmico(colore: tinta ?? const Color(0xFFE9C88D), potenza: .4 + .55 * widget.carica)),
-            IgnorePointer(
-              child: CustomPaint(size: Size(d * 1.45, d * 1.45), painter: _Orbita(fase: _a.value * math.pi * 2 / 6)),
-            ),
-          ]),
-        ),
+          ),
+        ]),
       ),
     );
   }

@@ -111,7 +111,7 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> {
                       Center(
                         child: AvatarCornice(
                             cornice: (d['cornice'] ?? '').toString().isEmpty ? 'nessuna' : d['cornice'].toString(),
-                            ritratto: d['simulato']==true ? ritrattoRivale(d['id'].toString()) : (d['ritratto'] ?? '').toString().isEmpty ? 'avatar' : d['ritratto'].toString(),
+                            ritratto: (d['ritratto'] ?? '').toString().isEmpty && d['simulato'] == true ? ritrattoRivale(d['id'].toString()) : (d['ritratto'] ?? '').toString().isEmpty ? 'avatar' : d['ritratto'].toString(),
                             dimensione: 110),
                       ),
                       const SizedBox(height: 8),

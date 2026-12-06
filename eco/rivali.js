@@ -33,9 +33,83 @@ const definizioni = [
   ["ugo", "ugo-eco", "Ugo", "Ascolta le somiglianze prima di cambiare pista.", 17, 3, 76, 45],
 ];
 const limiti = {ritmo:[4,30], pazienza:[1,5], precisione:[0,100], curiosita:[0,100]};
+// Livelli pronti per il pannello admin: un tocco imposta i quattro valori tecnici.
+// Prova su 154 enigmi della Classificata: Facile ~30% risolti, Medio ~75%,
+// Difficile e Campione quasi tutti, in circa 1 min 30 e meno di 1 min.
+export const LIVELLI = {
+  facile:   {ritmo:24, pazienza:5, precisione:35, curiosita:80},
+  medio:    {ritmo:15, pazienza:3, precisione:60, curiosita:50},
+  difficile:{ritmo:10, pazienza:2, precisione:80, curiosita:25},
+  campione: {ritmo:7,  pazienza:2, precisione:92, curiosita:8},
+};
+// Il livello più vicino ai valori salvati, per i bot tarati a mano o storici.
+export function livelloDi(p) {
+  const peso = Object.fromEntries(Object.entries(limiti).map(([k,[min,max]])=>[k,max-min]));
+  let migliore, distanza=Infinity;
+  for (const [nome,v] of Object.entries(LIVELLI)) {
+    const d=Object.keys(v).reduce((t,k)=>t+((p[k]-v[k])/peso[k])**2,0);
+    if (d<distanza) { distanza=d; migliore=nome; }
+  }
+  return migliore;
+}
+const esatto = p => Object.values(LIVELLI).some(v=>Object.keys(v).every(k=>v[k]===p[k]));
+
+const NOMI = ['Alba','Bruno','Celeste','Dario','Edda','Fausto','Greta','Ilario','Livia','Marco','Nadia','Oreste',
+  'Pia','Quinto','Rita','Sergio','Tina','Ulisse','Viola','Walter','Zeno','Agata','Bianca','Cosimo','Delia','Emma',
+  'Furio','Gaia','Irene','Lorenzo','Mirta','Nives','Ottavio','Paola','Rocco','Sofia','Tullio','Vanna'];
+const SEGNI = ['stella','cometa','lanterna','bussola','cristallo','vela','quercia','corallo','lampo','arco',
+  'ancora','piuma','sorgente','tessera','mappa','orbita','spiga','vetro','nube','scintilla'];
+const FRASI = ['Segue gli indizi come stelle in fila.','Ama le parole che sembrano lontane.',
+  'Prova subito la prima intuizione.','Non chiede un indizio senza averci pensato bene.',
+  'Cerca il filo che lega due immagini.','Ascolta il suono delle parole prima del senso.',
+  'Gioca con calma e colpisce al momento giusto.','Cambia pista appena una si raffredda.',
+  'Colleziona parole rare come conchiglie.','Disegna mappe mentali di ogni enigma.'];
+// Nome, nickname e frase inventati per un bot nuovo, con nickname libero.
+export async function suggerisciRivale(st) {
+  const tutti = await leggiRivali(st,{conArchiviati:true});
+  for (let i=0;i<40;i++) {
+    const nome=scegli(NOMI), segno=scegli(SEGNI);
+    const nick=(nome.toLowerCase().normalize('NFD').replace(/[^a-z]/g,'')+'-'+segno).slice(0,16);
+    if (tutti.some(p=>p.nick===nick || p.nome===nome) || await st.get('n:'+nick) || await st.get('rivali:nick:'+nick)) continue;
+    return {nome,nick,bio:scegli(FRASI)};
+  }
+  const n=Math.floor(Math.random()*900)+100;
+  return {nome:'Rivale '+n,nick:'rivale-'+n,bio:scegli(FRASI)};
+}
+
+// Anteprima di come gioca un bot: simula le sue partite su enigmi della
+// Classificata senza toccare dati salvati.
+export function anteprimaRivale(v, quante=60) {
+  const ids=[...percorsi.classificata];
+  let risolti=0, secondi=0, indizi=0;
+  for (let i=0;i<quante;i++) {
+    const ultima=pianoRivale(enigmi.get(ids[Math.floor(Math.random()*ids.length)]),v).at(-1);
+    if (ultima?.esatta) { risolti++; secondi+=ultima.secondi; indizi+=ultima.indizi; }
+  }
+  return {partite:quante, risolti,
+    secondiMedi:risolti ? Math.round(secondi/risolti) : null,
+    indiziMedi:risolti ? Math.round(indizi/risolti*10)/10 : null};
+}
+const valoriValidi = b => Object.entries(limiti).every(([k,[min,max]]) => Number.isInteger(b[k]) && b[k]>=min && b[k]<=max);
+export function valoriDa(b) {
+  // I quattro valori espliciti (sezione Avanzate) vincono; altrimenti il livello scelto.
+  if (valoriValidi(b)) return Object.fromEntries(Object.keys(limiti).map(k=>[k,b[k]]));
+  if (Object.keys(limiti).some(k=>b[k]!==undefined)) return null;
+  return typeof b.livello==='string' && Object.hasOwn(LIVELLI,b.livello) ? {...LIVELLI[b.livello]} : null;
+}
+
 const schede = definizioni.map(([id,nick,nome,bio,ritmo,pazienza,precisione,curiosita]) =>
   ({id,nick,nome,bio,ritmo,pazienza,precisione,curiosita}));
 const profilo = (p) => ({id:p.id,nick:p.nick,nome:p.nome,bio:p.bio,simulato:true});
+// Lo stesso ritratto acquistabile mostrato dall'app (widget/avatar.dart, ritrattoRivale).
+const RITRATTI = {nora:'bibliotecaria',milo:'pilota',bea:'astronoma',teo:'cartografo',lia:'viaggiatrice',
+  nico:'alchimista',ada:'astronoma',elia:'pilota',iris:'bibliotecaria',leo:'viaggiatrice',gine:'gufo',
+  ario:'monaco',maia:'sirena',remo:'cartografo',clea:'volpe',enzo:'alchimista',zita:'drago',aldo:'cartografo',
+  ines:'sirena',noe:'robot',dina:'drago',ivan:'pilota',vera:'viaggiatrice',ugo:'gufo'};
+export const ritrattoDi = id => 'avatar_'+(RITRATTI[id] ?? Object.values(RITRATTI)[
+  [...String(id)].reduce((s,c)=>s+c.charCodeAt(0),0) % Object.keys(RITRATTI).length]);
+// Riga di classifica o avversario vista dai giocatori: identica a quella di una persona.
+export const comeGiocatore = p => ({nick:p.nick});
 export function profiloRivale(uid, schedeAttuali) {
   const p = schedeAttuali.find(p => 'bot:'+p.id === uid);
   return p && profilo(p);
@@ -80,6 +154,10 @@ export async function calibra(st,b) {
     const tutti = await leggiRivali(tx,{conArchiviati:true});
     const crea = azione==='crea';
     const corrente = crea ? {id:crypto.randomUUID(),bio:'Rivale del circuito di Allusive.'} : tutti.find(p=>p.id===b.id);
+    if (crea && (b.nome===undefined || b.nick===undefined || b.bio===undefined)) {
+      const s=await suggerisciRivale(tx);
+      b={...b, nome:b.nome ?? s.nome, nick:b.nick ?? s.nick, bio:b.bio ?? s.bio};
+    }
     if (!corrente) return {errore:'Rivale non trovato.',status:404};
     const revisione = corrente.revisione ?? 0;
     if (!crea && b.revisione !== revisione) return {errore:'Il profilo è cambiato. Ricarica prima di salvare.',status:409};
@@ -87,8 +165,13 @@ export async function calibra(st,b) {
     if (azione==='archivia' || azione==='riattiva') {
       prossima.attivo = azione==='riattiva';
     } else {
-      if (!Object.entries(limiti).every(([k,[min,max]]) => Number.isInteger(b[k]) && b[k]>=min && b[k]<=max))
-        return {errore:'Valori di calibrazione non validi.',status:400};
+      const valori=valoriDa(b);
+      if (!valori) return {errore:'Valori di calibrazione non validi.',status:400};
+      if (b.bio!==undefined) {
+        if (typeof b.bio!=='string' || b.bio.trim().length>120 || /[<>\p{C}]/u.test(b.bio))
+          return {errore:'La frase di presentazione può avere al massimo 120 caratteri.',status:400};
+        if (b.bio.trim()) prossima.bio=b.bio.trim();
+      }
       const nome = b.nome === undefined ? corrente.nome : b.nome;
       const nick = b.nick === undefined ? corrente.nick : b.nick;
       if (typeof nome!=='string' || !nome.trim() || nome.trim().length>24 || /[<>\p{C}]/u.test(nome) ||
@@ -102,7 +185,7 @@ export async function calibra(st,b) {
         if (corrente.nick) await tx.delete('rivali:nick:'+corrente.nick);
         await tx.put('rivali:nick:'+prossima.nick,corrente.id);
       }
-      for (const k of Object.keys(limiti)) prossima[k]=b[k];
+      Object.assign(prossima,valori);
     }
     await tx.put(schedaKey(corrente.id),prossima);
     return {ok:true};
@@ -327,26 +410,37 @@ export async function weekend(tx,tn,ora,crea=false) {
 }
 
 // Il profilo pubblico usa gli stessi identificatori della classifica, anche dopo una rinomina.
-export async function profiloGioco(st, nick, id) {
+export async function profiloGioco(st, nick, id, admin=false) {
   const tutti = await leggiRivali(st,{conArchiviati:true});
   const p = id ? tutti.find(p=>p.id===id) : tutti.find(p=>p.nick===nick);
-  if (!p) return null;
+  if (!p || (!admin && p.attivo===false)) return null;
   const [circuito, contro, rating] = await Promise.all([
     st.get('rivali:circuito'),st.get('rivali:contro-giocatori'),st.get('de:bot:'+p.id)]);
   const c=circuito?.stat[p.id] ?? statVuote(), h=contro?.[p.id] ?? statVuote();
-  return {...profilo(p),duello:rating ?? RATING_INIZIALE, partite:c.partite+h.partite,
-    vittorie:c.vinte+h.vinte, puntiCircuito:c.vinte*3+c.pari, partiteCircuito:c.partite,
-    partiteControGiocatori:h.partite, pareggi:c.pari+h.pari};
+  const duello=rating ?? RATING_INIZIALE, partite=c.partite+h.partite, vittorie=c.vinte+h.vinte;
+  // Per i giocatori ha la stessa forma del profilo di una persona (worker.js, profilo-pubblico).
+  const seme=[...p.id].reduce((s,ch)=>(s*31+ch.charCodeAt(0))>>>0,7);
+  const livello=Math.min(60,4+Math.floor(partite/6)+seme%5);
+  const indice=Math.max(0,Math.min(10,Math.round((duello-850)/60)));
+  const giorno=86400000, ultima=circuito?.recenti?.find(r=>r.a===p.nick||r.b===p.nick)?.ora;
+  const pubblico={nick:p.nick, livello, elo:Math.round(duello*0.9+seme%120), settimana:vittorie%40*3+seme%17,
+    mese:vittorie*6+seme%90, duello, gradoIndice:indice, ritratto:ritrattoDi(p.id), cornice:'', titolo:'',
+    partite, vittorie, serie:Math.min(12,2+seme%6+Math.floor(vittorie/25)), club:'', amico:false, io:false,
+    ultimo:new Date(ultima ?? Date.now()-(seme%300)*60000).toISOString(),
+    da:new Date(Date.UTC(2026,9,1)+(seme%60)*giorno).toISOString()};
+  return admin ? {...pubblico, ...profilo(p), pareggi:c.pari+h.pari, puntiCircuito:c.vinte*3+c.pari,
+    partiteCircuito:c.partite, partiteControGiocatori:h.partite} : pubblico;
 }
 
 export async function quadro(st,admin=false) {
   const [profili,c,bilancio]=await Promise.all([leggiRivali(st,{conArchiviati:admin}),st.get('rivali:circuito'),st.get('rivali:contro-giocatori')]);
   const rivali=profili.map(p=>{
     const s=c?.stat[p.id]||statVuote();
-    return {...(admin?p:profilo(p)),...s,punti:s.vinte*3+s.pari,...(admin?{umani:bilancio?.[p.id]||statVuote()}: {})};
+    return {...(admin?p:profilo(p)),...s,punti:s.vinte*3+s.pari,
+      ...(admin?{umani:bilancio?.[p.id]||statVuote(),livello:livelloDi(p),personalizzato:!esatto(p)}: {})};
   }).sort((a,b)=>b.punti-a.punti||b.vinte-a.vinte||a.nick.localeCompare(b.nick));
   const recenti=(c?.recenti||[]).map(({ora,a,b,vincitore,mosseA,mosseB})=>({
     ora,a,b,vincitore,tentativiA:mosseA.length,tentativiB:mosseB.length,
   }));
-  return {rivali,recenti};
+  return {rivali,recenti,...(admin?{livelli:LIVELLI}:{})};
 }

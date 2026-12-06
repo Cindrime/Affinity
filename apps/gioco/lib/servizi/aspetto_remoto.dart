@@ -25,8 +25,97 @@ class AspettoRemoto {
   static Server? _server;
   static bool get _prova => !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
 
-  /// Immagine approvata per quel percorso (null = si usa l'originale).
-  static Uint8List? immagine(String percorso) => _immagini[percorso];
+  /// Immagine approvata per quel percorso (null = si usa l'originale). Per i personaggi vince
+  /// la skin scelta dal giocatore, poi quella dell'evento in corso, poi «Modifica aspetto».
+  static Uint8List? immagine(String percorso) {
+    if (percorso.startsWith(_cartellaPersonaggi)) {
+      final skin = _skinPer(percorso);
+      if (skin != null) return skin;
+    }
+    return _immagini[percorso];
+  }
+
+  // ---- Catalogo Studio (6/12/2026): premi, skin e bundle creati dal pannello admin.
+  static const _cartellaPersonaggi = 'assets/grafica/personaggi/';
+
+  /// Percorso «finto» con cui le immagini del catalogo passano dal bundle (così Image.asset funziona).
+  static String percorsoCatalogo(String id, [String? posa]) => 'assets/remoti/${posa == null ? id : '${id}_$posa'}.png';
+
+  /// Premi e bundle pubblicati (id → voce del manifesto).
+  static Map<String, Map<String, dynamic>> get premi => _gruppo('premi');
+  static Map<String, Map<String, dynamic>> get bundle => _gruppo('bundle');
+  static Map<String, Map<String, dynamic>> _gruppo(String g) {
+    final x = _manifesto[g];
+    if (x is! Map) return const {};
+    return {for (final e in x.entries) if (e.value is Map) '${e.key}': Map<String, dynamic>.from(e.value as Map)};
+  }
+
+  /// Skin indossate dal giocatore: personaggio → id della skin (le imposta il gioco dai progressi).
+  static Map<String, String> _skinScelte = const {};
+  static void scegliSkin(Map<String, String> scelte) {
+    if (mapEquals(scelte, _skinScelte)) return;
+    _skinScelte = Map.of(scelte);
+    PaintingBinding.instance.imageCache
+      ..clear()
+      ..clearLiveImages();
+    versione.value++;
+  }
+
+  static final _posaPersonaggio = RegExp(r'^assets/grafica/personaggi/([a-z]+)_([a-z0-9]+)\.png$');
+  static Uint8List? _skinPer(String percorso) {
+    final m = _posaPersonaggio.firstMatch(percorso);
+    if (m == null) return null;
+    final personaggio = m.group(1)!, posa = m.group(2)!;
+    Uint8List? da(String id) {
+      final pose = premi[id]?['pose'];
+      if (pose is! Map || pose.isEmpty) return null;
+      // se manca quella posa si usa la principale, così il personaggio resta coerente
+      return _immagini[percorsoCatalogo(id, pose.containsKey(posa) ? posa : 'base')];
+    }
+    final scelta = _skinScelte[personaggio];
+    if (scelta != null && scelta != 'originale') {
+      final b = da(scelta);
+      if (b != null) return b;
+    }
+    if (scelta == 'originale') return null;
+    // skin dell'evento in corso: la vedono tutti (chi ha scelto «originale» no)
+    final ora = DateTime.now();
+    for (final e in premi.entries) {
+      final v = e.value;
+      if (v['tipo'] != 'skin' || v['evento'] != true || v['personaggio'] != personaggio || v['stato'] != 'pubblicato') continue;
+      final dal = DateTime.tryParse('${v['dal'] ?? ''}'), al = DateTime.tryParse('${v['al'] ?? ''}');
+      if (dal == null || al == null || ora.isBefore(dal) || !ora.isBefore(al)) continue;
+      final b = da(e.key);
+      if (b != null) return b;
+    }
+    return null;
+  }
+
+  /// Le immagini del catalogo da scaricare: percorso finto → impronta.
+  static Map<String, String> _immaginiCatalogo(Map<String, dynamic> m) {
+    final out = <String, String>{};
+    final premi = m['premi'], bundle = m['bundle'];
+    if (premi is Map) {
+      for (final e in premi.entries) {
+        final v = e.value;
+        if (v is! Map) continue;
+        if (v['img'] is String) out[percorsoCatalogo('${e.key}')] = v['img'] as String;
+        final pose = v['pose'];
+        if (pose is Map) {
+          for (final p in pose.entries) {
+            out[percorsoCatalogo('${e.key}', '${p.key}')] = '${p.value}';
+          }
+        }
+      }
+    }
+    if (bundle is Map) {
+      for (final e in bundle.entries) {
+        final v = e.value;
+        if (v is Map && v['img'] is String) out[percorsoCatalogo('${e.key}')] = v['img'] as String;
+      }
+    }
+    return out;
+  }
 
   /// Voce del manifesto (chi l'ha cambiata, quando, con che richiesta) o null.
   static Map<String, dynamic>? voceImmagine(String percorso) => _attiva(_manifesto['immagini'], percorso);
@@ -78,6 +167,12 @@ class AspettoRemoto {
       final b = await _leggiImmagine(v);
       if (b != null) nuove[percorso] = b;
     }
+    final catalogo = _immaginiCatalogo(m);
+    for (final e in catalogo.entries) {
+      if (!RegExp(r'^[0-9a-f]{24}$').hasMatch(e.value)) continue;
+      final b = await _leggiImmagine(e.value);
+      if (b != null) nuove[e.key] = b;
+    }
     _manifesto = m;
     _immagini
       ..clear()
@@ -87,7 +182,7 @@ class AspettoRemoto {
         await _cartella!.create(recursive: true);
         await File('${_cartella!.path}/$_nomeManifesto').writeAsString(jsonEncode(m));
         // le immagini non più usate si tolgono dal telefono
-        final usate = {for (final x in immagini.values) '${(x as Map)['v']}'};
+        final usate = {for (final x in immagini.values) '${(x as Map)['v']}', ...catalogo.values};
         await for (final f in _cartella!.list()) {
           final nome = f.uri.pathSegments.last;
           if (nome != _nomeManifesto && !usate.contains(nome)) await f.delete();
@@ -123,13 +218,16 @@ class AspettoRemoto {
 
   /// Solo per le prove.
   @visibleForTesting
-  static void imposta({Map<String, Uint8List> immagini = const {}, Map<String, String> scritte = const {}}) {
+  static void imposta({Map<String, Uint8List> immagini = const {}, Map<String, String> scritte = const {},
+      Map<String, Map<String, dynamic>> premi = const {}, Map<String, Map<String, dynamic>> bundle = const {}}) {
     _immagini
       ..clear()
       ..addAll(immagini);
     _manifesto = {
-      'immagini': {for (final k in immagini.keys) k: {'v': 'prova'}},
+      'immagini': {for (final k in immagini.keys) if (!k.startsWith('assets/remoti/')) k: {'v': 'prova'}},
       'scritte': {for (final e in scritte.entries) e.key: {'testo': e.value}},
+      'premi': premi,
+      'bundle': bundle,
     };
     PaintingBinding.instance.imageCache.clear();
     versione.value++;

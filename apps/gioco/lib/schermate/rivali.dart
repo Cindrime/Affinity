@@ -48,9 +48,11 @@ class _RivaliClassicaState extends State<RivaliClassica> {
 
   Future<void> modifica([Map? p]) async {
     final nuovo = p == null;
-    final profilo = p ?? {'nome':'','nick':'','ritmo':12,'pazienza':3,'precisione':65,'curiosita':40};
+    final profilo = p ?? {'nome':'','nick':'','bio':'','livello':'medio',
+      ...((dati?['livelli'] as Map?)?['medio'] as Map? ?? const {'ritmo':15,'pazienza':3,'precisione':60,'curiosita':50})};
     final aggiornati = await showDialog<Map<String, dynamic>>(
-        context: context, builder: (c) => _Taratura(gioco: widget.gioco, profilo: profilo));
+        context: context, builder: (c) => _Taratura(gioco: widget.gioco, profilo: profilo,
+          livelli: (dati?['livelli'] as Map?) ?? const {}));
     if (!mounted) return;
     if (aggiornati != null) {
       setState(() { dati = aggiornati; if (nuovo) archiviati = false; });
@@ -88,6 +90,8 @@ class _RivaliClassicaState extends State<RivaliClassica> {
               if (widget.admin) ...[
                 FilledButton.icon(onPressed: () => modifica(), icon: const Icon(Icons.person_add_alt_1),
                     label: Text(tr('Aggiungi bot'))),
+                const SizedBox(height: 8),
+                _Riepilogo(rivali: rivali.where((p) => p['attivo'] != false)),
                 Wrap(spacing: 8, children: [
                   ChoiceChip(label: Text(tr('Attivi ({attivi})', {'attivi': attivi})), selected: !archiviati,
                       onSelected: (_) => setState(() => archiviati = false)),
@@ -110,12 +114,12 @@ class _RivaliClassicaState extends State<RivaliClassica> {
                         title: Text('@${p['nick']}',
                             style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700)),
                         subtitle: Text(
-                            tr("{punti} pt · {partite} sfide · {vinte} vinte\n{testo}", {'punti': p['punti'], 'partite': p['partite'], 'vinte': p['vinte'], 'testo': widget.admin ? tr("Contro giocatori: {vinte} vinte su {partite}", {'vinte': p['umani']['vinte'], 'partite': p['umani']['partite']}) : p['nome']}),
+                            tr("{testo}{punti} pt · {partite} sfide · {vinte} vinte\n{testo2}", {'testo': widget.admin ? '${etichettaLivello(p)} · ' : '', 'punti': p['punti'], 'partite': p['partite'], 'vinte': p['vinte'], 'testo2': widget.admin ? "Contro giocatori: ${p['umani']['vinte']} vinte su ${p['umani']['partite']}" : p['nome']}),
                             style: const TextStyle(color: kSmorto)),
                         onTap: () => mostraProfiloRivale(context, widget.gioco, p),
                         trailing: widget.admin
                             ? IconButton(
-                                tooltip: tr('Calibra {nome}', {'nome': p['nome']}),
+                                tooltip: tr('Imposta {nome}', {'nome': p['nome']}),
                                 icon: const Icon(Icons.tune_rounded, color: kCiano),
                                 onPressed: () => modifica(p))
                             : null)),
@@ -135,10 +139,66 @@ class _RivaliClassicaState extends State<RivaliClassica> {
   }
 }
 
+List<(String, String, Color)> get kLivelli => [
+  ('facile', tr('Facile'), Color(0xFF7BE0A0)),
+  ('medio', tr('Medio'), kCiano),
+  ('difficile', tr('Difficile'), Color(0xFFFFB86B)),
+  ('campione', tr('Campione'), Color(0xFFFF6B8B)),
+];
+String nomeLivello(String? id) => kLivelli.firstWhere((l) => l.$1 == id, orElse: () => kLivelli[1]).$2;
+String etichettaLivello(Map p) =>
+    p['personalizzato'] == true ? tr('Su misura (vicino a {p})', {'p': nomeLivello(p['livello'] as String?)}) : nomeLivello(p['livello'] as String?);
+
+/// Quanti bot attivi ci sono per livello, per vedere a colpo d'occhio se il circuito è sbilanciato.
+class _Riepilogo extends StatelessWidget {
+  final Iterable<Map> rivali;
+  const _Riepilogo({required this.rivali});
+  @override
+  Widget build(BuildContext context) {
+    final conta = {for (final l in kLivelli) l.$1: rivali.where((p) => p['livello'] == l.$1).length};
+    final totale = rivali.length;
+    return Pannello(
+        margin: const EdgeInsets.only(bottom: 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(tr('Bot attivi per livello'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          if (totale > 0)
+            ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: Row(children: [
+                  for (final l in kLivelli)
+                    if (conta[l.$1]! > 0) Expanded(flex: conta[l.$1]!, child: Container(height: 10, color: l.$3)),
+                ])),
+          const SizedBox(height: 8),
+          Wrap(spacing: 12, runSpacing: 4, children: [
+            for (final l in kLivelli)
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Container(width: 10, height: 10, decoration: BoxDecoration(color: l.$3, shape: BoxShape.circle)),
+                const SizedBox(width: 5),
+                Text('${l.$2} ${conta[l.$1]}', style: const TextStyle(color: kSmorto)),
+              ]),
+          ]),
+        ]));
+  }
+}
+
+/// Frase semplice su come gioca un bot, dai numeri dell'anteprima del server.
+String fraseAnteprima(Map a) {
+  final partite = (a['partite'] as num?)?.toInt() ?? 0, risolti = (a['risolti'] as num?)?.toInt() ?? 0;
+  if (partite == 0) return '';
+  if (risolti == 0) return tr('Non risolve quasi mai un enigma: perde contro chiunque.');
+  final su10 = (risolti * 10 / partite).round();
+  final s = (a['secondiMedi'] as num).toInt();
+  final tempo = s < 60 ? '$s secondi' : s % 60 < 15 ? '${s ~/ 60} min' : s % 60 < 45 ? tr('{s} min e mezzo', {'s': s ~/ 60}) : '${s ~/ 60 + 1} min';
+  final indizio = (a['indiziMedi'] as num).round();
+  return tr('Risolve circa {su10} enigmi su 10, in media in {tempo}, di solito al {indizio}° indizio.', {'su10': su10, 'tempo': tempo, 'indizio': indizio});
+}
+
 class _Taratura extends StatefulWidget {
   final Gioco gioco;
   final Map profilo;
-  const _Taratura({required this.gioco, required this.profilo});
+  final Map livelli;
+  const _Taratura({required this.gioco, required this.profilo, required this.livelli});
   @override
   State<_Taratura> createState() => _TaraturaState();
 }
@@ -150,12 +210,61 @@ class _TaraturaState extends State<_Taratura> {
     ('precisione', tr('Preferenza per le ipotesi più pertinenti'), 0, 100, '%'),
     ('curiosita', tr('Probabilità di esplorare una pista alternativa'), 0, 100, '%'),
   ];
-  late final valori = <String, int>{for (final c in campi) c.$1: widget.profilo[c.$1] as int};
-  late String nome = widget.profilo['nome'] as String;
-  late String nick = widget.profilo['nick'] as String;
+  late final valori = <String, int>{for (final c in campi) c.$1: (widget.profilo[c.$1] as num).toInt()};
+  // null = valori su misura dalla sezione Avanzate.
+  late String? livello = widget.profilo['personalizzato'] == true ? null : (widget.profilo['livello'] as String? ?? 'medio');
+  final nome = TextEditingController(), nick = TextEditingController(), bio = TextEditingController();
   bool get nuovo => widget.profilo['id'] == null;
   bool salva = false;
   String? errore;
+  Map? anteprima;
+  int _richiesta = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    nome.text = (widget.profilo['nome'] ?? '').toString();
+    nick.text = (widget.profilo['nick'] ?? '').toString();
+    bio.text = (widget.profilo['bio'] ?? '').toString();
+    if (nuovo) suggerisci();
+    prova();
+  }
+
+  @override
+  void dispose() {
+    nome.dispose();
+    nick.dispose();
+    bio.dispose();
+    super.dispose();
+  }
+
+  Future<void> suggerisci() async {
+    final (j, _) = await widget.gioco.account.acc('rivali-calibra', {'azione': 'suggerisci'});
+    if (!mounted || j == null || j['nome'] == null) return;
+    setState(() {
+      nome.text = j['nome'].toString();
+      nick.text = j['nick'].toString();
+      bio.text = j['bio'].toString();
+    });
+  }
+
+  Map<String, Object> get scelta => livello != null ? {'livello': livello!} : {...valori};
+
+  Future<void> prova() async {
+    final n = ++_richiesta;
+    setState(() => anteprima = null);
+    final (j, _) = await widget.gioco.account.acc('rivali-calibra', {'azione': 'anteprima', ...scelta});
+    if (mounted && n == _richiesta) setState(() => anteprima = j ?? const {});
+  }
+
+  void scegliLivello(String id) {
+    setState(() {
+      livello = id;
+      final v = widget.livelli[id] as Map?;
+      if (v != null) for (final c in campi) valori[c.$1] = (v[c.$1] as num).toInt();
+    });
+    prova();
+  }
 
   Future<void> cambiaStato() async {
     final riattiva = widget.profilo['attivo'] == false;
@@ -178,15 +287,16 @@ class _TaraturaState extends State<_Taratura> {
       salva = true;
       errore = null;
     });
+    final n = nome.text.trim(), k = nick.text.trim().toLowerCase();
     final (j, e) = await widget.gioco.account.acc('rivali-calibra',
         {if (!nuovo) 'id': widget.profilo['id'], 'revisione': widget.profilo['revisione'] ?? 0,
           if (stato != null) 'azione': stato else ...{
-            if (nuovo) 'azione':'crea', 'nome': nome.trim(), 'nick': nick.trim().toLowerCase(), ...valori}});
+            if (nuovo) 'azione':'crea', 'nome': n, 'nick': k, 'bio': bio.text.trim(), ...scelta}});
     if (!mounted) return;
     if (j != null && e == null) {
       final confermato = (j['rivali'] as List?)?.whereType<Map>().any((p) =>
           (nuovo || p['id'] == widget.profilo['id']) &&
-          (stato == null ? p['nome'] == nome.trim() && p['nick'] == nick.trim().toLowerCase()
+          (stato == null ? p['nome'] == n && p['nick'] == k
                          : (p['attivo'] != false) == (stato == 'riattiva')));
       if (confermato != true) {
         setState(() { salva = false; errore = tr('Il server non ha confermato la modifica.'); });
@@ -205,29 +315,72 @@ class _TaraturaState extends State<_Taratura> {
   Widget build(BuildContext context) => AlertDialog(
           scrollable: true,
           backgroundColor: const Color(0xFF201B38),
-          title: Text(nuovo ? tr('Nuovo bot') : tr('Calibra {nome}', {'nome': widget.profilo['nome']}), style: serif(21)),
+          title: Text(nuovo ? tr('Nuovo bot') : tr('Imposta {nome}', {'nome': widget.profilo['nome']}), style: serif(21)),
           content: SizedBox(
               width: 350,
               child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    TextFormField(initialValue: nome, enabled: !salva, maxLength: 24,
-                        decoration: InputDecoration(labelText: tr('Nome del profilo')),
-                        onChanged: (v) => nome = v),
-                    TextFormField(initialValue: nick, enabled: !salva, maxLength: 16,
-                        autocorrect: false, decoration: InputDecoration(labelText: tr('Nickname pubblico'), prefixText: '@'),
-                        onChanged: (v) => nick = v),
-                    for (final c in campi) ...[
-                      Text('${c.$2} · ${valori[c.$1]}${c.$5}', style: const TextStyle(color: kTesto)),
-                      Slider(
-                          value: valori[c.$1]!.toDouble(),
-                          min: c.$3.toDouble(),
-                          max: c.$4.toDouble(),
-                          divisions: c.$4 - c.$3,
-                          semanticFormatterCallback: (v) => '${c.$2} ${v.round()}${c.$5}',
-                          onChanged: salva ? null : (v) => setState(() => valori[c.$1] = v.round())),
-                    ],
+                    Text(tr('Quanto è bravo?'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 6),
+                    Wrap(spacing: 8, runSpacing: 6, children: [
+                      for (final l in kLivelli)
+                        ChoiceChip(
+                            label: Text(l.$2),
+                            selected: livello == l.$1,
+                            selectedColor: l.$3.withValues(alpha: .35),
+                            side: BorderSide(color: l.$3),
+                            onSelected: salva ? null : (_) => scegliLivello(l.$1)),
+                    ]),
+                    if (livello == null)
+                      Padding(padding: EdgeInsets.only(top: 4),
+                          child: Text(tr('Su misura: valori scelti a mano in Avanzate.'), style: TextStyle(color: kSmorto, fontSize: 12))),
+                    const SizedBox(height: 10),
+                    Pannello(
+                        margin: EdgeInsets.zero,
+                        child: Row(children: [
+                          const Icon(Icons.visibility_outlined, color: kCiano, size: 20),
+                          const SizedBox(width: 8),
+                          Expanded(child: anteprima == null
+                              ? Text(tr('Provo il bot su 60 enigmi…'), style: TextStyle(color: kSmorto))
+                              : Text(anteprima!.isEmpty ? tr('Anteprima non disponibile.') : fraseAnteprima(anteprima!),
+                                  style: const TextStyle(color: kTesto))),
+                          IconButton(tooltip: tr('Prova di nuovo'), onPressed: anteprima == null ? null : prova,
+                              icon: const Icon(Icons.refresh_rounded, size: 20)),
+                        ])),
+                    const SizedBox(height: 10),
+                    Row(children: [
+                      Expanded(child: Text(tr('Chi è'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w700))),
+                      TextButton.icon(onPressed: salva ? null : suggerisci,
+                          icon: const Icon(Icons.casino_outlined, size: 18), label: Text(tr('Altro nome'))),
+                    ]),
+                    TextField(controller: nome, enabled: !salva, maxLength: 24,
+                        decoration: InputDecoration(labelText: tr('Nome del profilo'))),
+                    TextField(controller: nick, enabled: !salva, maxLength: 16,
+                        autocorrect: false, decoration: InputDecoration(labelText: tr('Nickname pubblico'), prefixText: '@')),
+                    TextField(controller: bio, enabled: !salva, maxLength: 120, maxLines: 2, minLines: 1,
+                        decoration: InputDecoration(labelText: tr('Frase di presentazione'))),
+                    Theme(
+                        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                        child: ExpansionTile(
+                            tilePadding: EdgeInsets.zero,
+                            childrenPadding: EdgeInsets.zero,
+                            title: Text(tr('Avanzate'), style: TextStyle(color: kSmorto)),
+                            children: [
+                              for (final c in campi) ...[
+                                Align(alignment: Alignment.centerLeft,
+                                    child: Text('${c.$2} · ${valori[c.$1]}${c.$5}', style: const TextStyle(color: kTesto))),
+                                Slider(
+                                    value: valori[c.$1]!.toDouble(),
+                                    min: c.$3.toDouble(),
+                                    max: c.$4.toDouble(),
+                                    divisions: c.$4 - c.$3,
+                                    semanticFormatterCallback: (v) => '${c.$2} ${v.round()}${c.$5}',
+                                    onChanged: salva ? null : (v) => setState(() { valori[c.$1] = v.round(); livello = null; }),
+                                    onChangeEnd: salva ? null : (_) => prova()),
+                              ],
+                            ])),
                     if (!nuovo)
                       TextButton.icon(onPressed: salva ? null : cambiaStato,
                           icon: Icon(widget.profilo['attivo'] == false ? Icons.unarchive_outlined : Icons.archive_outlined),

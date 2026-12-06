@@ -1,5 +1,6 @@
 import 'sblocco_classificata.dart';
 import 'tornei_online.dart' show SchermataTorneoOnline;
+import '../servizi/ritmo.dart';
 import '../servizi/disponibilita_aethra.dart';
 import '../servizi/effetti.dart';
 import 'espansioni.dart' show SchermataStorie;
@@ -353,6 +354,7 @@ class _SchermataHomeState extends State<SchermataHome> {
     if (kIsWeb || !Platform.environment.containsKey('FLUTTER_TEST')) {
       unawaited(_aggiornaTorneo());
       _inviti = Timer.periodic(const Duration(seconds: 15), (_) {
+        if (!Ritmo.inPrimoPiano) return; // niente richieste al server in secondo piano
         _controllaInviti();
         if (mounted && ModalRoute.of(context)?.isCurrent == true) unawaited(_aggiornaTorneo());
       });

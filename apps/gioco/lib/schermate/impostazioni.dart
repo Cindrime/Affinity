@@ -86,7 +86,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
           leading: const Icon(Icons.translate, color: kOro),
           title: Text(tr('Lingua'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
           subtitle: Text(
-              Lingua.sceltaAMano ? tr('Menu, enigmi e parole in questa lingua') : tr('Come il telefono: menu, enigmi e parole in questa lingua'),
+              !Lingua.seguiTelefono ? tr('Per ora cambiano i menu: enigmi e parole restano in italiano') : Lingua.sceltaAMano ? tr('Menu, enigmi e parole in questa lingua') : tr('Come il telefono: menu, enigmi e parole in questa lingua'),
               style: const TextStyle(color: kSmorto, fontSize: 12.5)),
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
             Text(Lingua.nomi[Lingua.codice.value]!, style: const TextStyle(color: kOroChiaro)),
@@ -136,14 +136,22 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
               Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(tr('Qualità grafica'), style: serif(18)),
                 const SizedBox(height: 6),
-                Text(tr('Standard (consigliata): animazioni leggere a 30 fotogrammi al secondo. Eco: niente effetti animati, il telefono resta più fresco e la batteria dura di più. Ultra e Cinematic: 60 fotogrammi e più particelle, scaldano di più. Rispetta Riduci movimento del dispositivo.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
+                Text(tr('Standard (consigliata): animazioni leggere a 30 fotogrammi al secondo. Eco: niente effetti animati, il telefono resta più fresco e la batteria dura di più (si accende da sola col Risparmio energetico o col telefono caldo). Ultra e Cinematic: 60 fotogrammi e più particelle, scaldano di più. Rispetta Riduci movimento del dispositivo.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
                 const SizedBox(height: 8),
                 ValueListenableBuilder<QualitaVfx>(
-                  valueListenable: GraficaVfx.qualita,
+                  valueListenable: GraficaVfx.scelta,
                   builder: (context, q, _) => Wrap(spacing: 8, runSpacing: 4, children: [
                     for (final (valore, titolo) in [(QualitaVfx.eco, tr('Eco')), (QualitaVfx.standard, tr('Standard')), (QualitaVfx.ultra, tr('Ultra')), (QualitaVfx.cinematic, tr('Cinematic'))])
                       ChoiceChip(label: Text(titolo, style: const TextStyle(fontFamily: 'AffinitySans')), selected: q == valore, onSelected: (_) => GraficaVfx.imposta(valore)),
                   ]),
+                ),
+                ValueListenableBuilder<String?>(
+                  valueListenable: GraficaVfx.protezione,
+                  builder: (context, motivo, _) => motivo == null ? const SizedBox.shrink() : Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(tr('Adesso Allusive usa la grafica Eco perché {motivo}: torna alla tua scelta appena passa.', {'motivo': motivo}),
+                      style: const TextStyle(color: kOroChiaro, fontSize: 12.5)),
+                  ),
                 ),
               ])),
               const SizedBox(height: 10),
@@ -233,7 +241,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                 borderRadius: BorderRadius.circular(16),
                 child: ListTile(
                   leading: const Icon(Icons.school_outlined, color: kOro),
-                  title: Text(tr('Rivedi il tutorial con NOVA'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+                  title: Text(tr('Rivedi il tutorial con Surrexi'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataTutorial(gioco: widget.gioco))),
                 ),
               ),

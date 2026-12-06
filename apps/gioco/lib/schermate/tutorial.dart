@@ -7,7 +7,7 @@ import '../tema.dart';
 import '../widget/tastiera.dart';
 import '../servizi/lingua.dart';
 
-/// Idea 34: il tutorial con NOVA. Una partita vera, guidata passo per passo, su un enigma facile.
+/// Idea 34: il tutorial con Surrexi, la guida. Una partita vera, guidata passo per passo, su un enigma facile.
 class SchermataTutorial extends StatefulWidget {
   final Gioco gioco;
   const SchermataTutorial({super.key, required this.gioco});
@@ -36,9 +36,9 @@ class _SchermataTutorialState extends State<SchermataTutorial> {
     _e = g.prossimoSolo ?? (facili.isNotEmpty ? facili.first : g.catalogo.base.first);
   }
 
-  // Le battute di NOVA, una per passo
+  // Le battute di Surrexi, una per passo
   String get _battuta => switch (_passo) {
-        0 => tr('Ciao, sono NOVA! Ti mostro come si gioca in un minuto. C\'è una parola segreta: la trovi scrivendo parole che le somigliano.'),
+        0 => tr('Ciao, sono Surrexi! Ti mostro come si gioca in un minuto. C\'è una parola segreta: la trovi scrivendo parole che le somigliano.'),
         1 => tr('Questo è il primo indizio. Scrivi una parola che ti viene in mente e premi Invio.'),
         2 => _tentativi.isEmpty
             ? ''
@@ -101,7 +101,7 @@ class _SchermataTutorialState extends State<SchermataTutorial> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Image.asset(kImgPersonaggio('nova', _passo.isEven ? 'parla' : 'base'), height: gioca ? 90 : 150),
+                Image.asset(kImgPersonaggio('aehtra', _passo.isEven ? 'parla' : 'base'), height: gioca ? 90 : 150),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Container(

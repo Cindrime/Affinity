@@ -3,6 +3,12 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {crea} from './ambiente.mjs';
 import {enigmi,percorsi} from '../eco/percorsi.js';
+import {leggiRivali} from '../eco/rivali.js';
+
+// Per i giocatori i rivali simulati sono avversari come gli altri: niente etichette nelle risposte.
+const nickRivali=async st=>new Set((await leggiRivali(st,{conArchiviati:true})).map(p=>p.nick));
+const rivaleDi=async(st,codice)=>(await st.get('dl:'+codice)).b?.rivale;
+const nascosto=j=>assert.doesNotMatch(JSON.stringify(j),/simulat|"bot":|"rivale":"|"bio":|Rivale del circuito/);
 
 const api=(a,u,rotta,corpo)=>a.chiama('/api/acc/'+rotta,{token:u.token,corpo});
 async function attendi(st,codice) {
@@ -29,7 +35,8 @@ test('la coda preferisce gli umani, rispetta annullamento e separazione della Cl
   assert.equal((await stato(c.codice)).avversario,null);
   const r=await cerca(uno,'duello-cerca');
   await attendi(st,r.codice);
-  assert.equal((await stato(r.codice)).avversario.simulato,true);
+  nascosto(await stato(r.codice));
+  assert.ok(await rivaleDi(st,r.codice));
 });
 
 test('dieci soluzioni classiche verificate contro i rivali aprono la Classificata una sola volta',async()=>{
@@ -43,9 +50,11 @@ test('dieci soluzioni classiche verificate contro i rivali aprono la Classificat
     const {codice}= (await api(a,u,'duello-classica-cerca',{enigma:id})).j.duello;
     await attendi(st,codice);
     const d=(await api(a,u,'duello-stato',{codice})).j.duello;
-    assert.equal(d.avversario.simulato,true);
-    assert.notEqual(d.avversario.rivale,precedente);
-    precedente=d.avversario.rivale;
+    nascosto(d);
+    const rivale=await rivaleDi(st,codice);
+    assert.ok(rivale);
+    assert.notEqual(rivale,precedente);
+    precedente=rivale;
     assert.equal(d.passiRivale,undefined);
     assert.equal((await api(a,u,'duello-mossa',{codice,risolta:true,parola:'erratissima'})).j.duello.vincitore,'');
     const m={codice,risolta:true,parola:enigmi.get(id).parola,tentativi:2};
@@ -75,10 +84,10 @@ test('la taratura richiede il ruolo admin, isola i profili e respinge un salvata
   assert.deepEqual(salvati.slice(1),originali.slice(1));
   assert.equal((await api(a,admin,priv,richiesta)).status,409);
   assert.ok((await api(a,admin,priv,{...richiesta,ritmo:-2,revisione:1})).status>=400);
-  const pubblico=(await api(a,u,'rivali-circuito')).j.rivali;
-  assert.equal(pubblico.length,24);
-  assert.equal(new Set(pubblico.map(p=>p.nick)).size,24);
-  assert.equal(pubblico[0].ritmo,undefined);
+  assert.equal((await api(a,u,'rivali-circuito')).status,403);
+  const elenco=(await api(a,admin,'rivali-circuito')).j.rivali;
+  assert.equal(elenco.length,24);
+  assert.equal(new Set(elenco.map(p=>p.nick)).size,24);
 });
 
 test('rinomina stabile, nickname univoco e compatibilità con il pannello precedente',async()=>{
@@ -92,7 +101,8 @@ test('rinomina stabile, nickname univoco e compatibilità con il pannello preced
   assert.equal((await salva({...base,nome:' '})).status,400);
   assert.equal((await salva({...base,nick:' astro_LUCE ',nome:'Astra'})).status,200);
   const lista=(await api(a,u,'classifica',{tipo:'duelli'})).j.classifica;
-  assert.deepEqual([lista[0].nick,lista[0].nome,lista[0].valore],['astro_luce','Astra',1070]);
+  assert.deepEqual([lista[0].nick,lista[0].valore],['astro_luce',1070]);
+  nascosto(lista);
   assert.equal((await api(a,u,'profilo',{nick:'astro_luce',nome:'Giulia'})).status,409);
   const {ritmo,pazienza,precisione,curiosita}=p;
   const vecchio=await salva({id,ritmo,pazienza,precisione,curiosita,revisione:1});
@@ -115,7 +125,7 @@ test('la cadenza migra dal vecchio slot e ruota tutti i 24 rivali nel circuito',
 });
 
 test('il circuito registra mosse effettive e punti una volta per fascia, senza esporre le soluzioni',async()=>{
-  const a=crea(), u=await a.giocatore('Fenice');
+  const a=crea(), u=await a.giocatore('Fenice',{admin:true});
   assets(a);
   const ora=Date.now();
   await Promise.all([a.U.incontroRivali(ora),a.U.incontroRivali(ora)]);
@@ -142,7 +152,9 @@ test('durante una sfida il rivale gioca le mosse scadute e una resa non sblocca 
   await st.put('dl:'+codice,d);
   const vista=(await api(a,u,'duello-stato',{codice})).j.duello;
   assert.equal(vista.avversario.tent,1);
-  assert.equal(vista.avversario.ultima,d.passiRivale[0].parola);
+  assert.equal(vista.avversario.ultima,undefined);
+  nascosto(vista);
+  assert.equal((await st.get('dl:'+codice)).b.ultima,d.passiRivale[0].parola);
   const m=(await api(a,u,'duello-mossa',{codice,arreso:true})).j.duello;
   assert.equal(m.vincitore,vista.avversario.nick);
   assert.equal((await api(a,u,'percorso')).j.vittorie,0);
@@ -164,7 +176,8 @@ test('Classificata mista: risposta verificata, Elo e premio unici, stesso elenco
   const righe=(await api(a,u,'classifica',{tipo:'duelli'})).j.classifica;
   assert.equal(righe.length,2);
   assert.equal(righe[0].nick,u.nick);
-  assert.equal(righe[1].simulato,true);
+  assert.ok((await nickRivali(st)).has(righe[1].nick));
+  nascosto(righe);
   assert.equal(righe[1].nick,d.avversario.nick);
   assert.ok(righe[0].valore>righe[1].valore);
   assert.equal((await st.get('eco:'+u.id)).duelliClass,1);
@@ -175,7 +188,7 @@ test('Classificata mista: risposta verificata, Elo e premio unici, stesso elenco
   const nuova=(await api(a,u,'duello-stato',{codice:altra.codice})).j.duello;
   const reso=(await api(a,u,'duello-mossa',{codice:altra.codice,arreso:true})).j.duello;
   assert.equal(reso.vincitore,nuova.avversario.nick);
-  assert.equal((await st.get('eco:bot:'+nuova.avversario.rivale)).monete,25);
+  assert.equal((await st.get('eco:bot:'+await rivaleDi(st,altra.codice))).monete,25);
   const mia=(await api(a,u,'classifica',{tipo:'duelli',ambito:'amici'})).j.classifica;
   assert.deepEqual(mia.map(x=>x.nick),[u.nick]);
 });
@@ -198,7 +211,7 @@ async function torneoMisto(formato, opzioni={}) {
     await st.put('tr:'+id,t);
   } else {
     const pre=(await api(a,u,'torneo-preventivo-iscrizione',{id})).j;
-    assert.equal(pre.rivaliAmmessi,true);
+    nascosto(pre);
     assert.equal((await api(a,u,'torneo-unisciti',{id,preventivo:pre.nonce})).status,200);
   }
   a.orologio.ora+=11000;
@@ -206,7 +219,7 @@ async function torneoMisto(formato, opzioni={}) {
   return {a,st,u,t,leggi};
 }
 
-test('Torneo misto: quote da quattro saldi, bot al primo posto e intero montepremi pagato una volta',async()=>{
+test('Torneo misto: quote da quattro saldi, il bot primo resta in classifica ma il premio va al giocatore vero',async()=>{
   const {a,st,t,leggi}=await torneoMisto('punteggio');
   assert.equal((await leggi()).posti,4);
   const gara=await st.get('tr:'+t.id);
@@ -216,12 +229,18 @@ test('Torneo misto: quote da quattro saldi, bot al primo posto e intero montepre
   for (const g of bot) assert.equal((await st.get('eco:'+g.id)).monete,100);
   a.orologio.ora=Date.parse(gara.fine)+1;
   const fine=(await leggi()).risultato;
-  assert.equal(fine.classifica[0].simulato,true);
+  nascosto(fine);
+  assert.ok((await nickRivali(st)).has(fine.classifica[0].nick));
   assert.equal(fine.classifica[0].risolti,5);
+  assert.equal(fine.classifica[0].premio,37);
   assert.deepEqual([fine.montepremi,fine.trattenuta],[72,8]);
-  assert.equal(fine.classifica.reduce((n,g)=>n+g.premio,0),72);
   await leggi();
-  for (const g of bot) assert.equal((await st.get('eco:'+g.id)).monete,100+fine.classifica.find(r=>r.nick===g.nick).premio);
+  // Il rivale primo in classifica non incassa: il premio del primo posto va al giocatore vero.
+  for (const g of bot) assert.equal((await st.get('eco:'+g.id)).monete,100);
+  const vero=gara.iscritti.find(g=>!g.rivale);
+  assert.equal(fine.classifica.find(r=>r.nick===vero.nick).premio,37);
+  const premi=[...(await st.list({prefix:'mv:'})).values()].filter(m=>m.tipo==='torneo-premio');
+  assert.deepEqual(premi.map(m=>[m.monete,m.rif]),[[37,t.id]]);
 });
 
 test('Il rivale vince il ticket di qualificazione, conserva il vantaggio e paga le stesse condizioni',async()=>{
@@ -231,7 +250,8 @@ test('Il rivale vince il ticket di qualificazione, conserva il vantaggio e paga 
   a.orologio.ora=Date.parse(gara.fine)+1;
   const result=(await leggi()).risultato;
   const primo=gara.iscritti.find(g=>g.nick===result.classifica[0].nick);
-  assert.equal(result.classifica[0].simulato,true);
+  assert.equal(primo.rivale!==undefined,true);
+  nascosto(result);
   assert.equal((await st.get('eco:'+primo.id)).monete,20);
   assert.deepEqual(await st.get('ticket-weekend:'+primo.id),[t.id]);
   assert.equal(await st.get('qualifica-gratis:'+primo.id),true);
@@ -245,7 +265,8 @@ test('Serie a eliminazione con bot: disputano le manche e compare il vincitore n
     a.orologio.ora+=180000;
     const d=await leggi();
     if (d.stato==='concluso') {
-      assert.equal(d.risultato.classifica[0].simulato,true);
+      assert.ok((await nickRivali(st)).has(d.risultato.classifica[0].nick));
+      nascosto(d);
       assert.equal(d.tabellone.turno,2);
       const gara=await st.get('tr:'+t.id);
       const finale=gara.tabellone.sfide.at(-1)[0];
@@ -302,7 +323,7 @@ test('Admin crea, archivia e riattiva un bot conservando identità, premi e duel
   for (const p of originali) await salva({id:p.id,revisione:p.revisione,azione:'archivia'});
   const richieste=await Promise.all([salva(nuovo),salva(nuovo)]);
   assert.deepEqual(richieste.map(r=>r.status).sort(),[200,409]);
-  const [p]=(await api(a,ospite,'rivali-circuito')).j.rivali;
+  const [p]=(await lista()).filter(x=>x.attivo!==false);
   const corrente=async()=> (await lista()).find(x=>x.id===p.id);
   const stato=async azione=>salva({id:p.id,azione,revisione:(await corrente()).revisione});
   const cerca=async()=> {
@@ -311,10 +332,10 @@ test('Admin crea, archivia e riattiva un bot conservando identità, premi e duel
     return (await api(a,ospite,'duello-stato',{codice})).j.duello;
   };
   const primo=await cerca();
-  assert.equal(primo.avversario.rivale,p.id);
+  assert.equal(await rivaleDi(st,primo.codice),p.id);
   await api(a,ospite,'duello-mossa',{codice:primo.codice,arreso:true});
   const secondo=await cerca();
-  assert.equal(secondo.avversario.rivale,p.id);
+  assert.equal(await rivaleDi(st,secondo.codice),p.id);
   // Un nuovo partecipante e due rivali storici completano il tabellone.
   for (const altro of (await lista()).filter(x=>x.attivo===false).slice(0,2))
     await salva({id:altro.id,revisione:altro.revisione,azione:'riattiva'});
@@ -322,7 +343,7 @@ test('Admin crea, archivia e riattiva un bot conservando identità, premi e duel
   const partita=await st.get('tr:'+t.id);
   assert.ok(partita.profiliRivali['bot:'+p.id]);
   assert.equal(await stato('archivia').then(r=>r.status),200);
-  assert.equal((await api(a,ospite,'rivali-circuito')).j.rivali.some(x=>x.id===p.id),false);
+  assert.equal((await lista()).find(x=>x.id===p.id).attivo,false);
   assert.equal((await salva(nuovo)).status,409);
   const fine=(await api(a,ospite,'duello-mossa',{codice:secondo.codice,arreso:true})).j.duello;
   assert.equal(fine.vincitore,p.nick);
@@ -330,7 +351,7 @@ test('Admin crea, archivia e riattiva un bot conservando identità, premi e duel
     a.orologio.ora+=180000;
     if ((await leggi()).stato==='concluso') break;
   }
-  assert.ok((await leggi()).risultato.classifica.find(x=>x.nick===p.nick)?.simulato);
+  assert.ok((await leggi()).risultato.classifica.some(x=>x.nick===p.nick));
   const saldo=await st.get('eco:bot:'+p.id);
   assert.ok(saldo);
   assert.equal((await stato('riattiva')).status,200);
@@ -363,4 +384,44 @@ test('profilo pubblico di un rivale: nickname aggiornato, Elo e conteggi delle p
   assert.equal(p.ritmo,undefined);
   assert.equal((await api(a,u,'profilo-pubblico',{rivale:'nora',nick:'nome-precedente'})).j.nick,p.nick);
   assert.equal((await api(a,u,'profilo-pubblico',{nick:'inesistente'})).status,404);
+});
+
+test('livelli pronti, bot nuovo con un tocco e anteprima di gioco senza salvare', async()=>{
+  const a=crea(), u=await a.giocatore('Viola'), admin=await a.giocatore('Curatore',{admin:true});
+  const salva=b=>api(a,admin,'rivali-calibra',b);
+  const quadro=(await salva()).j;
+  assert.deepEqual(Object.keys(quadro.livelli),['facile','medio','difficile','campione']);
+  assert.ok(quadro.rivali.every(p=>quadro.livelli[p.livello] && typeof p.personalizzato==='boolean'));
+  assert.equal((await api(a,u,'rivali-calibra',{azione:'suggerisci'})).status,403);
+  const s=(await salva({azione:'suggerisci'})).j;
+  assert.ok(s.nome && /^[a-z0-9][a-z0-9_.-]{2,15}$/.test(s.nick) && s.bio);
+  const r=await salva({azione:'crea',livello:'campione'});
+  assert.equal(r.status,200);
+  const nuovo=r.j.rivali.find(p=>!quadro.rivali.some(x=>x.id===p.id));
+  assert.ok(nuovo.nome && nuovo.nick && nuovo.bio);
+  assert.equal(nuovo.livello,'campione');
+  assert.equal(nuovo.personalizzato,false);
+  assert.equal(nuovo.ritmo,7);
+  const dopo=(await salva({id:nuovo.id,revisione:nuovo.revisione,livello:'facile'})).j.rivali.find(p=>p.id===nuovo.id);
+  assert.deepEqual([dopo.livello,dopo.ritmo,dopo.pazienza,dopo.nick],['facile',24,5,nuovo.nick]);
+  assert.equal((await salva({id:nuovo.id,revisione:dopo.revisione,livello:'leggendario'})).status,400);
+  assert.equal((await salva({id:nuovo.id,revisione:dopo.revisione,bio:'x'.repeat(121)})).status,400);
+  const f=(await salva({azione:'anteprima',livello:'facile'})).j, c=(await salva({azione:'anteprima',livello:'campione'})).j;
+  assert.equal(f.partite,60);
+  assert.ok(c.risolti>f.risolti);
+  assert.ok(c.secondiMedi<(f.secondiMedi??Infinity));
+  assert.equal((await salva({azione:'anteprima'})).status,400);
+  assert.equal((await salva()).j.rivali.length,quadro.rivali.length+1);
+});
+
+test('qualificazione vinta da un rivale: ticket e ingresso gratuito anche al primo giocatore vero', async()=>{
+  const {premiaQualificazione}=await import('../eco/qualificazioni.js');
+  const dati=new Map([['u:umano',{id:'umano'}]]);
+  const txn={get:async k=>dati.get(k), put:async (k,v)=>{dati.set(k,v);}};
+  const classifica=[{id:'bot:nora',punti:300},{id:'umano',punti:120},{id:'altro',punti:80}];
+  await premiaQualificazione(txn,{id:'q1'},classifica,classifica.slice(1));
+  assert.deepEqual(dati.get('ticket-weekend:bot:nora'),['q1']);
+  assert.deepEqual(dati.get('ticket-weekend:umano'),['q1']);
+  assert.equal(dati.get('ticket-weekend:altro'),undefined);
+  assert.deepEqual(classifica.map(g=>!!g.premioCircuito),[true,true,false]);
 });

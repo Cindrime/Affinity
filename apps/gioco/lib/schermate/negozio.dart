@@ -11,6 +11,7 @@ import '../widget/collezione.dart';
 import '../widget/avatar.dart';
 import '../widget/orbi.dart';
 import '../widget/tastiera.dart';
+import '../widget/negozio_studio.dart';
 import 'espansioni.dart';
 import '../servizi/lingua.dart';
 
@@ -201,17 +202,13 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     return prezzo == null ? tr('Liv. {soglia}', {'soglia': x.soglia}) : '$prezzo';
   }
 
+  /// I titoli non si comprano (scelta di Andrei, 6/12/2026): si usano solo quando li hai meritati.
   Future<void> _titolo(Titolo t) async {
-    if (pr.posseduti.contains(t.id)) {
+    if (t.sbloccato(pr)) {
       pr.titolo = pr.titolo == t.testo ? '' : t.testo;
       await pr.salva();
-    } else if (await pr.spendi(t.prezzo)) {
-      pr.posseduti.add(t.id);
-      pr.titolo = t.testo;
-      await pr.salva();
-      _avviso(tr('Titolo «{testo}» sbloccato', {'testo': t.testo}));
     } else {
-      _avviso(tr('Ti servono {monete} monete in più', {'monete': t.prezzo - pr.monete}));
+      _avviso(tr('{come} per meritare questo titolo', {'come': t.come}));
     }
     setState(() {});
   }
@@ -440,6 +437,9 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                     ),
                   ),
                 ],
+                // dal pannello admin (catalogo Studio): bundle e premi in vendita a monete
+                BundleStudio(pr: pr, cambiato: () => setState(() {})),
+                PremiInVendita(pr: pr, cambiato: () => setState(() {})),
                 EspansioniNegozio(gioco: g),
                 if (!kIsWeb) ...[
                 _sezione(tr('Premi')),
@@ -523,6 +523,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                 ),
                 ],
                 if (_reparto == 2) ...[
+                SkinPersonaggi(pr: pr, cambiato: () => setState(() {})),
                 _sezione(tr('Skin dell\'orbe')),
                 _riga([
                   for (final k in SkinOrbe.tutte)
@@ -664,7 +665,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                       ),
                   ]),
                 ),
-                _sezione(tr('Titoli')),
+                _sezione(tr('Titoli · si meritano giocando')),
                 for (final t in [...Titolo.premi.where((t) => pr.posseduti.contains(t.id)), ...Titolo.tutti])
                   Container(
                     margin: const EdgeInsets.symmetric(vertical: 4),
@@ -675,7 +676,12 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                       border: Border.all(color: pr.titolo == t.testo ? kOro : const Color(0xFF3F3578)),
                     ),
                     child: Row(children: [
-                      Expanded(child: Text(t.testo, style: serif(16, color: kOroTitolo, spacing: .02))),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(t.testo, style: serif(16, color: kOroTitolo, spacing: .02)),
+                          if (!t.sbloccato(pr)) Text(t.come, style: const TextStyle(color: kSmorto, fontSize: 12)),
+                        ]),
+                      ),
                       GestureDetector(
                         onTap: () => _titolo(t),
                         child: Container(
@@ -685,9 +691,13 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                             color: const Color(0xFF2A2260),
                             border: Border.all(color: const Color(0xFF4E4392)),
                           ),
-                          child: pr.posseduti.contains(t.id)
+                          child: t.sbloccato(pr)
                               ? Text(pr.titolo == t.testo ? tr('In uso') : tr('Usa'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600))
-                              : Monete(t.prezzo, dimensione: 14),
+                              : Row(mainAxisSize: MainAxisSize.min, children: [
+                                  const Icon(Icons.lock_outline, color: kSmorto, size: 15),
+                                  const SizedBox(width: 4),
+                                  Text('${(t.avanzamento(pr) * 100).round()}%', style: const TextStyle(color: kSmorto, fontWeight: FontWeight.w600)),
+                                ]),
                         ),
                       ),
                     ]),

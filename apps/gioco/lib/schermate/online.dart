@@ -6,7 +6,6 @@ import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import 'sociale.dart';
-import 'rivali.dart';
 import 'negozio.dart' show Intestazione;
 import 'partita.dart';
 import 'tornei_online.dart';
@@ -94,10 +93,9 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                 _scelta('settimana', tr('Settimana'), _tipo, (v) => _tipo = v),
                 _scelta('mese', tr('Stagione (mese)'), _tipo, (v) => _tipo = v),
                 _scelta('duelli', tr('Classificata 1v1'), _tipo, (v) => _tipo = v),
-                _scelta('rivali', tr('Circuito dei rivali'), _tipo, (v) => _tipo = v),
               ]),
             ),
-            if (_tipo != 'rivali') SizedBox(
+            SizedBox(
               height: 46,
               child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [
                 _scelta('tutti', tr('🌍 Tutti'), _ambito, (v) => _ambito = v),
@@ -112,8 +110,6 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
               ),
             if (!g.account.registrato && widget.prova == null)
               Expanded(child: InvitoAccount(g, tr('Accedi per vedere la classifica e confrontare i tuoi risultati.')))
-            else if (_tipo == 'rivali')
-              Expanded(child: RivaliClassica(gioco: g))
             else
               Expanded(
                 child: _carica
@@ -155,13 +151,12 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                                         ),
                                         Expanded(
                                             child: GestureDetector(
-                                          onTap: x['simulato'] == true ? () => mostraProfiloRivale(context, g, x) : () => Navigator.of(context).push(
+                                          onTap: () => Navigator.of(context).push(
                                               MaterialPageRoute(builder: (_) => SchermataProfiloPubblico(gioco: g, nick: x['nick'].toString()))),
                                           child: Text.rich(TextSpan(children: [
                                             if ((x['sigla'] ?? '').toString().isNotEmpty)
                                               TextSpan(text: '[${x['sigla']}] ', style: const TextStyle(color: kCiano, fontSize: 13, fontWeight: FontWeight.w800)),
                                             TextSpan(text: '@${x['nick']}'),
-                                            if (x['simulato']==true) TextSpan(text: tr(' · Rivale'), style: TextStyle(color: kSmorto, fontSize: 12)),
                                           ]), style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w600)),
                                         )),
                                         Text(_valore(x['valore'] as num), style: const TextStyle(color: kOro, fontWeight: FontWeight.w700)),
@@ -310,7 +305,7 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
                                   child: Row(children: [
                                     SizedBox(width: 36, child: Text('${k + 1}°', style: const TextStyle(color: kOroChiaro))),
                                     Expanded(
-                                        child: Text('@${lista[k]['nick']}${lista[k]['simulato']==true ? ' · Rivale' : ''}',
+                                        child: Text('@${lista[k]['nick']}',
                                             style: TextStyle(
                                                 color: lista[k]['io'] == true ? kOro : kTesto, fontWeight: FontWeight.w600))),
                                     Text(tr('{punti} pt · {fatti}/5', {'punti': lista[k]['punti'], 'fatti': lista[k]['fatti']}), style: const TextStyle(color: kSmorto)),

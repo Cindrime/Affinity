@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../widget/pannello_cervello.dart';
 import 'package:flutter/services.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
@@ -229,6 +230,8 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
               const BackButton(),
               Expanded(child: Text(tr('Fucina delle avventure'), style: serif(26)))
             ]),
+            PannelloCervello(gioco: widget.gioco),
+            const SizedBox(height: 12),
             Pannello(
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

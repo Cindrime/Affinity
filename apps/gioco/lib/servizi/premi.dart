@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'dati.dart';
 import 'stagioni.dart';
 import 'lingua.dart';
+import 'studio_remoto.dart';
+import 'lingua.dart';
 
 // Collezione Allusive Studio: 30 badge, 30 medaglie, 30 trofei (si vincono giocando),
 // 30 cornici e 30 ritratti (si sbloccano col livello, i meno rari anche in negozio),
@@ -108,15 +110,21 @@ int? prezzoStudio(String r) => switch (r) { 'Comune' => 500, 'Non comune' => 750
 
 String _n(int i) => (i + 1).toString().padLeft(2, '0');
 
-final premiBadge = [
+/// Quelli dentro l'app più quelli creati dal pannello admin (catalogo Studio).
+List<PremioStudio> get premiBadge => [..._premiBadgeApp, ...StudioRemoto.di('badge', null)];
+final _premiBadgeApp = <PremioStudio>[
   for (var i = 0; i < 30; i++) PremioStudio('badge_${_n(i)}', 'badge', _nomi[i], _rarita[i], Misura.risolti, _sogliaBadge[i]),
   ..._studio6('badge', 'badge', _nomi6B, (_) => Misura.risolti, _rBadge),
 ];
-final premiMedaglie = [
+/// Quelli dentro l'app più quelli creati dal pannello admin (catalogo Studio).
+List<PremioStudio> get premiMedaglie => [..._premiMedaglieApp, ...StudioRemoto.di('medaglie', null)];
+final _premiMedaglieApp = <PremioStudio>[
   for (var i = 0; i < 30; i++) PremioStudio('medaglia_${_n(i)}', 'medaglie', _nomi[i], _rarita[i], _medaglie[i].$1, _medaglie[i].$2),
   ..._studio6('medaglia', 'medaglie', _nomi6M, (i) => const [Misura.serie, Misura.perfetti, Misura.pochiIndizi][i % 3], _rMedaglie),
 ];
-final premiTrofei = [
+/// Quelli dentro l'app più quelli creati dal pannello admin (catalogo Studio).
+List<PremioStudio> get premiTrofei => [..._premiTrofeiApp, ...StudioRemoto.di('trofei', null)];
+final _premiTrofeiApp = <PremioStudio>[
   for (var i = 0; i < 30; i++) PremioStudio('trofeo_${_n(i)}', 'trofei', _nomi[i], _rarita[i], _trofei[i].$1, _trofei[i].$2),
   ..._studio6('trofeo', 'trofei', _nomi6T, (_) => Misura.partite, _rTrofei),
 ];
@@ -130,8 +138,8 @@ final premiRitratti = [
 ];
 
 /// Tutti i premi che si vincono giocando (bacheca) e quelli col livello (cornici, ritratti).
-final premiBacheca = [...premiBadge, ...premiMedaglie, ...premiTrofei];
-final premiTutti = [...premiBacheca, ...premiCornici, ...premiRitratti];
+List<PremioStudio> get premiBacheca => [...premiBadge, ...premiMedaglie, ...premiTrofei];
+List<PremioStudio> get premiTutti => [...premiBacheca, ...premiCornici, ...premiRitratti, ...StudioRemoto.di('skin', null)];
 
 /// Un premio Studio di cornici o ritratti è tuo se l'hai comprato o se hai il livello.
 bool premioPosseduto(Progressi p, PremioStudio x) => p.posseduti.contains(x.id) || x.vinto(p);
