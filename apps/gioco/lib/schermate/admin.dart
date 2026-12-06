@@ -6,6 +6,7 @@ import 'rivali.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../widget/pannello_cervello.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:motore_gioco/motore_gioco.dart';
@@ -3328,6 +3329,8 @@ class _RegaloAethraState extends State<_RegaloAethra> {
 
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
+        PannelloCervello(gioco: widget.gioco),
+        const SizedBox(height: 16),
         Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(_fuori ? 'Surrexi è FUORI SERVIZIO' : 'Surrexi è in servizio', style: serif(20, color: _fuori ? const Color(0xFFFF8A8A) : kOroChiaro)),
           const SizedBox(height: 6),
