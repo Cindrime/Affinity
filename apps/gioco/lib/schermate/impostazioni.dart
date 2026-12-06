@@ -108,9 +108,9 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                 if (v) Effetti.suono('trovata');
                 setState(() {});
               }),
-              _interruttore('Vibrazioni', 'Un piccolo colpo quando ti avvicini', Icons.vibration, Effetti.vibrazioni, (v) async {
+              _interruttore('Vibrazioni', 'Leggera se lontano, media se vicino, doppia alla soluzione', Icons.vibration, Effetti.vibrazioni, (v) async {
                 await Effetti.imposta(vibrazioni: v);
-                if (v) Effetti.vibra(2);
+                if (v) Effetti.provaVibrazioni();
                 setState(() {});
               }),
               _interruttore('Musica ambient', 'Cosmica, si scalda quando sei vicino alla parola', Icons.music_note_outlined, Effetti.musica, (v) async {

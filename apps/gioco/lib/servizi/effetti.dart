@@ -62,6 +62,35 @@ class Effetti {
     }
   }
 
+  /// Da questa affinità in su un tentativo è «caldo» (come l'etichetta Caldo
+  /// dell'anello): suono «vicino» e vibrazione media. Sotto è «freddo».
+  static const double sogliaCaldo = 60;
+
+  /// Vibrazione graduata dei tentativi: leggera se sei lontano, media se sei
+  /// vicino. La soluzione usa [vibraSoluzione].
+  static int forzaTentativo(double percentuale) => percentuale >= sogliaCaldo ? 2 : 1;
+
+  /// Suono e vibrazione di un tentativo valido, con la stessa soglia.
+  static void tentativo(double percentuale) {
+    vibra(forzaTentativo(percentuale));
+    suono(percentuale >= sogliaCaldo ? 'vicino' : 'freddo');
+  }
+
+  /// Parola trovata: colpo forte doppio, così non si confonde con un tentativo caldo.
+  static void vibraSoluzione() {
+    if (!vibrazioni) return;
+    vibra(3);
+    Timer(const Duration(milliseconds: 140), () => vibra(3));
+  }
+
+  /// Fa sentire in fila i tre livelli (leggera, media, soluzione) quando si
+  /// accende l'interruttore nelle impostazioni.
+  static void provaVibrazioni() {
+    vibra(1);
+    Timer(const Duration(milliseconds: 450), () => vibra(2));
+    Timer(const Duration(milliseconds: 900), vibraSoluzione);
+  }
+
   /// Nomi: tocco, freddo, vicino, trovata, moneta, persa.
   static Future<void> suono(String nome) async {
     if (!suoni || _prova) return;
