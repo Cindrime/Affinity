@@ -31,9 +31,20 @@ class _SchermataModalitaState extends State<SchermataModalita> {
   double get _w => ((MediaQuery.sizeOf(context).width - 48) / 2).clamp(95, 310).toDouble();
 
   Future<void> _partita(Enigma enigma, {Modo modo = Modo.classic, String? titolo, bool classica = false}) async {
+    final partitePrima = g.progressi.partite, giaRisolto = g.progressi.risolti.contains(enigma.id);
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => SchermataPartita(gioco: g, enigma: enigma, modo: modo, titolo: titolo, classica: classica),
     ));
+    // serie della Classica (dicembre 2026): conta solo le partite finite, uscire a metà non la rompe
+    if (classica && g.progressi.partite > partitePrima) {
+      final trovata = !giaRisolto && g.progressi.risolti.contains(enigma.id);
+      final (serie, bonus) = await Modi(g.progressi).registraClassica(trovata);
+      if (mounted && trovata) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(bonus > 0
+            ? '🔥 Serie di $serie in Classica! +$bonus monete'
+            : '🔥 Serie Classica: $serie · bonus a ${(serie ~/ Modi.ogniSerieClassica + 1) * Modi.ogniSerieClassica}')));
+      }
+    }
     if (mounted) setState(() {});
   }
 

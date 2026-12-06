@@ -3826,14 +3826,15 @@ export class Utenti extends DurableObject {
         return J({ ok: true, duello: this.vistaDuello(d, s.id) });
       });
     }
-    // ---- Lampo (dicembre 2026): il record delle sessioni da 5 dei tuoi amici, letto dai loro progressi salvati
-    if (p === "lampo-amici") {
-      const out = [];
+    // ---- Lampo (dicembre 2026): il record delle sessioni da 5 dei tuoi amici, letto dai loro progressi salvati,
+    // e i punti della Catena del giorno (stessa parola di partenza per tutti), solo di oggi
+    if (p === "lampo-amici" || p === "catena-amici") {
+      const out = [], oggi = oggiRoma();
       for (const id of ((await st.get("am:" + s.id)) || []).slice(0, 100)) {
         const v = await st.get("u:" + id);
         if (!v || v.bloccato) continue;
-        const d = await st.get("d:" + id), n = (d && d.dati && d.dati.nativa) || {};
-        const r = Math.floor(+(n.modi && n.modi.lampo && n.modi.lampo.record) || 0);
+        const d = await st.get("d:" + id), n = (d && d.dati && d.dati.nativa) || {}, m = n.modi || {};
+        const r = Math.floor(+(p === "lampo-amici" ? m.lampo && m.lampo.record : m.catena && m.catena.giorno === oggi && m.catena.punti) || 0);
         if (r > 0) out.push({ nick: v.nick, record: Math.min(r, 9999) });
       }
       out.sort((a, b) => b.record - a.record);

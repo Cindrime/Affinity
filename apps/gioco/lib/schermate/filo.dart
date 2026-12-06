@@ -51,6 +51,28 @@ class _SchermataFiloState extends State<SchermataFilo> {
     if (mounted) setState(() {});
   }
 
+  /// Perché le 5 parole stavano insieme (dicembre 2026): il tema che le lega e la coppia
+  /// più vicina tra loro, con la percentuale di affinità del gioco.
+  String? _spiegazione(Filo f) {
+    final parole = [for (final e in f.enigmi) e.parola];
+    String? a, b;
+    var meglio = -1.0;
+    for (var i = 0; i < parole.length; i++) {
+      for (var j = i + 1; j < parole.length; j++) {
+        if (g.sasd.percentuali?.contiene(parole[i]) != true) continue;
+        final v = g.sasd.valuta(g.perParola(parole[i]), parole[j]).percentuale ?? 0;
+        if (v > meglio) {
+          meglio = v;
+          a = parole[i];
+          b = parole[j];
+        }
+      }
+    }
+    final tema = 'Il filo era «${f.tema}»: ${parole.join(', ')} sono tutte parole di questo tema.';
+    if (a == null || meglio <= 0) return tema;
+    return '$tema Le più legate tra loro sono «$a» e «$b», con ${formattaPct(meglio)} di affinità.';
+  }
+
   Future<void> _indovina() async {
     final f = _f;
     if (f == null || !f.puoIndovinare) return;
@@ -134,6 +156,13 @@ class _SchermataFiloState extends State<SchermataFilo> {
                       for (var i = 0; i < f.enigmi.length; i++) _Perla(i: i, f: f),
                       const SizedBox(height: 14),
                       if (f.finito) ...[
+                        if (_spiegazione(f) case final testo?)
+                          Pannello(child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            const Icon(Icons.lightbulb_outline_rounded, color: kOro, size: 22),
+                            const SizedBox(width: 10),
+                            Expanded(child: Text(testo, style: const TextStyle(color: kTesto, fontSize: 14, height: 1.4))),
+                          ])),
+                        const SizedBox(height: 14),
                         if (f.bonus > 0)
                           Center(
                             child: Container(

@@ -89,6 +89,69 @@ class Modi {
     await p.salva();
   }
 
+  // ------------------------------------------------------------ Classica
+
+  int get serieClassica => (_sezione('classica')['serie'] as num? ?? 0).toInt();
+  int get recordClassica => (_sezione('classica')['record'] as num? ?? 0).toInt();
+  static const bonusSerieClassica = 25, ogniSerieClassica = 5;
+
+  /// Registra una partita di Classica finita. Restituisce la serie dopo la partita e le monete
+  /// di bonus (ogni 5 parole trovate di fila).
+  Future<(int, int)> registraClassica(bool trovata) async {
+    final c = _sezione('classica');
+    final serie = trovata ? serieClassica + 1 : 0;
+    c['serie'] = serie;
+    if (serie > recordClassica) c['record'] = serie;
+    var bonus = 0;
+    if (serie > 0 && serie % ogniSerieClassica == 0) {
+      bonus = bonusSerieClassica;
+      await p.guadagna('classica-serie', bonus, rif: '${oggi()}-$serie');
+    }
+    await p.salva();
+    return (serie, bonus);
+  }
+
+  // ------------------------------------------------------------ Categorie e Raccolta
+
+  /// Sottocategorie completate («Geografia|Fiumi»), con la medaglia già data.
+  Set<String> get medaglieCategorie => {for (final x in _sezione('categorie')['medaglie'] as List? ?? const []) x.toString()};
+
+  Future<bool> segnaMedaglia(String chiave) async {
+    if (medaglieCategorie.contains(chiave)) return false;
+    _sezione('categorie')['medaglie'] = [...medaglieCategorie, chiave];
+    await p.salva();
+    return true;
+  }
+
+  /// Costellazioni (temi) completate: danno il titolo «Custode · tema».
+  List<String> get costellazioniComplete => [for (final x in _sezione('raccolta')['complete'] as List? ?? const []) x.toString()];
+
+  Future<bool> segnaCostellazione(String tema) async {
+    if (costellazioniComplete.contains(tema)) return false;
+    _sezione('raccolta')['complete'] = [...costellazioniComplete, tema];
+    await p.salva();
+    return true;
+  }
+
+  static String titoloCostellazione(String tema) => 'Custode · $tema';
+
+  // ------------------------------------------------------------ Catena del giorno
+
+  /// Punti migliori nella Catena di oggi (0 se non giocata).
+  int get catenaOggi {
+    final c = _sezione('catena');
+    return c['giorno'] == oggi() ? (c['punti'] as num? ?? 0).toInt() : 0;
+  }
+
+  Future<bool> salvaCatenaOggi(int punti) async {
+    final c = _sezione('catena');
+    if (punti <= catenaOggi) return false;
+    c['giorno'] = oggi();
+    c['punti'] = punti;
+    await p.salva();
+    return true;
+  }
+
   // ------------------------------------------------------------ Infinito
 
   List<String> get temiInfinito => [for (final x in _sezione('infinito')['recenti'] as List? ?? const []) x.toString()];

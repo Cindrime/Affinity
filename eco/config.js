@@ -235,6 +235,9 @@ export const VOCI = {
   "avventura-boss": { tipo: "fisso", monete: 50, perChiave: true, giornoMax: 200 }, // primo boss battuto in un mondo (rif = tema)
   "allenamento": { tipo: "tetto", max: 8, giornoMax: 120 },
   "infinito": { tipo: "tetto", max: 5, giornoMax: 50 },
+  "classica-serie": { tipo: "fisso", monete: 25, perChiave: true, giornoMax: 100 }, // ogni 5 parole di fila in Classica
+  "categoria-medaglia": { tipo: "fisso", monete: 30, perChiave: true, giornoMax: 300 }, // sottocategoria finita (rif = categoria|sotto)
+  "costellazione": { tipo: "fisso", monete: 50, perChiave: true, giornoMax: 500 }, // tema completo nella Raccolta
   "missione": { tipo: "fisso", monete: 20, perChiave: true, giornoMax: 60 },
   "stagione": { tipo: "tetto", max: 1000, perChiave: true, giornoMax: 3000 },
   "loki": { tipo: "tetto", max: 100, unaVolta: true },

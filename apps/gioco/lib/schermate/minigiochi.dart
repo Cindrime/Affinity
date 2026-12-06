@@ -130,9 +130,19 @@ class _SchermataCatenaState extends State<SchermataCatena> {
     _nuova();
   }
 
+  /// Catena del giorno (dicembre 2026): la stessa parola di partenza per tutti, per confrontarsi
+  /// con gli amici; dopo la prima, «Ancora» fa una catena libera o riprova quella del giorno.
+  bool _delGiorno = true;
+
+  static String parolaDelGiorno(List<(String, String)> p, DateTime giorno) {
+    final parole = [for (final x in p) x.$1]..sort();
+    final n = DateTime.utc(giorno.year, giorno.month, giorno.day).difference(DateTime.utc(2026, 1, 1)).inDays;
+    return parole[(n * 7919) % parole.length];
+  }
+
   void _nuova() {
     final p = _parole(g);
-    _catena = [(p[_rnd.nextInt(p.length)].$1, 100)];
+    _catena = [(_delGiorno ? parolaDelGiorno(p, DateTime.now()) : p[_rnd.nextInt(p.length)].$1, 100)];
     _resta = _secondi;
     _punti = 0;
     _fine = false;
@@ -144,6 +154,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
       if (_resta <= 0) {
         t.cancel();
         final r = await _salvaRecord(g, 'catena', _punti);
+        if (_delGiorno) await Modi(g.progressi).salvaCatenaOggi(_punti);
         if (mounted) setState(() {
           _fine = true;
           _record = r;
@@ -188,15 +199,27 @@ class _SchermataCatenaState extends State<SchermataCatena> {
         body: Cosmo(scena: 'lanterne', 
           child: SafeArea(
             child: _fine
-                ? _Fine(
-                    gioco: 'catena',
-                    titolo: 'Catena di ${_catena.length - 1}',
-                    testo: _catena.map((x) => x.$1).join(' → '),
-                    punti: _punti,
-                    record: _record,
-                    onAncora: () => setState(_nuova))
+                ? ListView(children: [
+                    _Fine(
+                      gioco: 'catena',
+                      titolo: 'Catena di ${_catena.length - 1}',
+                      testo: _catena.map((x) => x.$1).join(' → '),
+                      punti: _punti,
+                      record: _record,
+                      onAncora: () => setState(() {
+                        _delGiorno = false;
+                        _nuova();
+                      })),
+                    if (_delGiorno) ...[
+                      Center(child: TextButton(
+                        onPressed: () => setState(_nuova),
+                        child: const Text('Riprova la catena del giorno', style: TextStyle(color: kOroChiaro)),
+                      )),
+                      _AmiciCatena(gioco: g),
+                    ],
+                  ])
                 : Column(children: [
-                    Intestazione(gioco: g, titolo: 'Catena'),
+                    Intestazione(gioco: g, titolo: _delGiorno ? 'Catena del giorno' : 'Catena'),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Row(children: [
@@ -270,19 +293,19 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
     // il tema giusto e l'intruso: si sceglie l'intruso più lontano dal gruppo tra alcuni candidati
     _tema = temi[_rnd.nextInt(temi.length)];
     final gruppo = ([..._perTema[_tema]!]..shuffle(_rnd)).take(4).toList();
-    String? migliore;
-    var lontano = 999.0;
-    for (var k = 0; k < 6; k++) {
+    // difficoltà crescente (dicembre 2026): all'inizio l'intruso più lontano dal gruppo,
+    // poi via via uno più vicino, fino a quasi confondersi con gli altri nelle ultime manche
+    final candidati = <(String, double)>[];
+    for (var k = 0; k < 8; k++) {
       final altro = temi[_rnd.nextInt(temi.length)];
       if (altro == _tema) continue;
       final c = _perTema[altro]![_rnd.nextInt(_perTema[altro]!.length)];
-      final m = gruppo.map((x) => _sim(g, x, c)).reduce((a, b) => a + b) / 4;
-      if (m < lontano) {
-        lontano = m;
-        migliore = c;
-      }
+      if (gruppo.contains(c) || candidati.any((x) => x.$1 == c)) continue;
+      candidati.add((c, gruppo.map((x) => _sim(g, x, c)).reduce((a, b) => a + b) / 4));
     }
-    _intruso = migliore ?? _perTema[temi.firstWhere((t) => t != _tema)]!.first;
+    candidati.sort((a, b) => a.$2.compareTo(b.$2));
+    final livello = candidati.isEmpty ? 0 : ((candidati.length - 1) * _manche / 9).round().clamp(0, candidati.length - 1);
+    _intruso = candidati.isEmpty ? _perTema[temi.firstWhere((t) => t != _tema)]!.first : candidati[livello].$1;
     _scelte = [...gruppo, _intruso]..shuffle(_rnd);
     _scelta = null;
     _inizio = DateTime.now();
@@ -296,7 +319,7 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
       _scelta = w;
       if (giusto) {
         _giuste++;
-        _punti += 20 + math.max(0, (30 - sec * 3).round());
+        _punti += 20 + math.max(0, (30 - sec * 3).round()).toInt() + 2 * _manche; // le ultime manche, più difficili, valgono di più
       }
     });
     Effetti.suono(giusto ? 'trovata' : 'freddo');
@@ -410,11 +433,17 @@ class _SchermataPonteState extends State<SchermataPonte> {
     if (_tentativi >= 3) _chiudi();
   }
 
+  /// Il ponte di Surrexi e quanto vale: se lo raggiungi o lo superi, +10 punti.
+  double _ponteAehtra = 0;
+
   Future<void> _chiudi() async {
     setState(() {
       _chiusa = true;
       _punti += (_migliore * 1.5).round();
       _aehtra = g.sasd.ponte(_a, _b);
+      final x = _aehtra;
+      _ponteAehtra = x == null ? 0 : math.min(_sim(g, _a, x), _sim(g, _b, x));
+      if (x != null && _migliore > 0 && _migliore >= _ponteAehtra) _punti += 10;
     });
     await Future<void>.delayed(const Duration(milliseconds: 2600));
     if (!mounted) return;
@@ -466,8 +495,12 @@ class _SchermataPonteState extends State<SchermataPonte> {
                           if (_msg != null) Text(_msg!, textAlign: TextAlign.center, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
                           const SizedBox(height: 8),
                           if (_migliore > 0) Text('Il tuo ponte migliore: ${_pct(_migliore)}', style: const TextStyle(color: kOro)),
-                          if (_chiusa && _aehtra != null)
-                            Text('Surrexi avrebbe detto «$_aehtra»', style: const TextStyle(color: kSmorto, fontStyle: FontStyle.italic)),
+                          if (_chiusa && _aehtra != null) ...[
+                            Text('Il ponte di Surrexi: «$_aehtra» · ${_pct(_ponteAehtra)}', textAlign: TextAlign.center,
+                                style: const TextStyle(color: kTesto, fontStyle: FontStyle.italic)),
+                            Text(_migliore >= _ponteAehtra ? 'Hai fatto meglio di Surrexi: +10 punti!' : 'Ti mancava ${_pct(_ponteAehtra - _migliore)} per arrivarci.',
+                                style: TextStyle(color: _migliore >= _ponteAehtra ? const Color(0xFF7BE0A0) : kSmorto, fontSize: 13)),
+                          ],
                         ]),
                       ),
                     ),
@@ -505,6 +538,10 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
     _prossima();
   }
 
+  /// Distanza minima tra le percentuali delle 5 parole: larga all'inizio, stretta alla fine
+  /// (dicembre 2026: difficoltà crescente, 14 → 4 punti di percentuale).
+  double get _distanza => (14 - 2.5 * _manche).clamp(4, 14).toDouble();
+
   void _prossima() {
     final p = _parole(g);
     for (var tent = 0; tent < 30; tent++) {
@@ -515,7 +552,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
       candidati.sort((a, b) => _vic[b]!.compareTo(_vic[a]!));
       final scelte = <String>[];
       for (final w in candidati) {
-        if (scelte.every((x) => (_vic[x]! - _vic[w]!).abs() >= 6)) scelte.add(w);
+        if (scelte.every((x) => (_vic[x]! - _vic[w]!).abs() >= _distanza)) scelte.add(w);
         if (scelte.length == 5) break;
       }
       if (tent == 29 && scelte.length < 5) {
@@ -545,7 +582,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
     }
     setState(() {
       _controllato = true;
-      _punti += giusti * 20 + (giusti == 5 ? 50 : 0);
+      _punti += giusti * (20 + 2 * _manche) + (giusti == 5 ? 50 : 0);
     });
     Effetti.suono(giusti >= 4 ? 'trovata' : giusti >= 2 ? 'vicino' : 'freddo');
   }
@@ -760,7 +797,7 @@ class SchermataMinigiochi extends StatelessWidget {
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 20), children: [
                 voce('filo', 'Filo', 'Cinque parole legate da un tema nascosto: indovinalo prima che puoi.', Icons.linear_scale_rounded, SchermataFilo(gioco: gioco)),
-                voce('catena', 'Catena', '60 secondi: ogni parola legata alla precedente.', Icons.link, SchermataCatena(gioco: gioco)),
+                voce('catena', 'Catena', 'Catena del giorno: stessa parola di partenza per tutti. 60 secondi, ogni parola legata alla precedente.', Icons.link, SchermataCatena(gioco: gioco)),
                 voce('intruso', 'Intruso', '5 parole, una non c\'entra. Più sei veloce, più punti.', Icons.person_search_outlined, SchermataIntruso(gioco: gioco)),
                 voce('ponte', 'Ponte', 'Una parola vicina a due parole lontane.', Icons.alt_route, SchermataPonte(gioco: gioco)),
                 voce('ordina', 'Ordina', 'Metti le parole in ordine di vicinanza.', Icons.format_list_numbered, SchermataOrdina(gioco: gioco)),
@@ -770,6 +807,44 @@ class SchermataMinigiochi extends StatelessWidget {
           ]),
         ),
       ),
+    );
+  }
+}
+
+/// I punti degli amici nella Catena del giorno (stessa parola di partenza per tutti).
+class _AmiciCatena extends StatelessWidget {
+  final Gioco gioco;
+  const _AmiciCatena({required this.gioco});
+
+  @override
+  Widget build(BuildContext context) {
+    if (!gioco.account.registrato) return const SizedBox.shrink();
+    final mio = Modi(gioco.progressi).catenaOggi;
+    return FutureBuilder<(Map<String, dynamic>?, String?)>(
+      future: gioco.account.acc('catena-amici'),
+      builder: (c, snap) {
+        if (snap.connectionState != ConnectionState.done) return const SizedBox.shrink();
+        final amici = [for (final x in snap.data?.$1?['amici'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
+        if (amici.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24),
+            child: Text('Quando i tuoi amici giocano la catena di oggi, qui vedi i loro punti.', textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 12.5)),
+          );
+        }
+        final righe = [...amici, {'nick': 'Tu', 'record': mio, 'io': true}]..sort((a, b) => (b['record'] as num).compareTo(a['record'] as num));
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(28, 0, 28, 20),
+          child: Column(children: [
+            const Text('Amici · catena di oggi', style: TextStyle(color: kOro, fontWeight: FontWeight.w700)),
+            for (final (i, x) in righe.take(8).indexed)
+              Row(children: [
+                SizedBox(width: 24, child: Text('${i + 1}.', style: const TextStyle(color: kSmorto))),
+                Expanded(child: Text(x['io'] == true ? 'Tu' : '@${x['nick']}', style: TextStyle(color: x['io'] == true ? kOroChiaro : kTesto))),
+                Text('${x['record']}', style: const TextStyle(color: kTesto)),
+              ]),
+          ]),
+        );
+      },
     );
   }
 }

@@ -4,6 +4,8 @@ import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/diagnostica.dart';
 import '../servizi/categorie.dart';
 import '../servizi/dati.dart';
+import '../servizi/effetti.dart';
+import '../servizi/modi.dart';
 import '../tema.dart';
 import 'partita.dart';
 
@@ -32,9 +34,38 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
         builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: titolo),
       ));
       prossimo = r == true;
+      await _medaglie(categoria);
       if (mounted) setState(() {});
     }
   }
+
+  /// Medaglie (dicembre 2026): finire tutti gli enigmi di una sottocategoria, o di tutta la
+  /// categoria, dà una medaglia e 30 monete, una volta sola.
+  Future<void> _medaglie(String categoria) async {
+    final m = Modi(g.progressi);
+    for (final s in [null, ...?g.categorie.tassonomia[categoria]]) {
+      final (tot, liberi) = g.quantiIn(categoria, s);
+      if (tot == 0 || liberi > 0) continue;
+      final chiave = s == null ? categoria : '$categoria|$s';
+      if (!await m.segnaMedaglia(chiave)) continue;
+      await g.progressi.guadagna('categoria-medaglia', premioMedaglia, rif: chiave);
+      Effetti.suono('trovata');
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (c) => AlertDialog(
+          backgroundColor: const Color(0xFF14102C),
+          icon: const Icon(Icons.military_tech_rounded, color: kOro, size: 52),
+          title: Text('Medaglia: ${s ?? categoria}', style: serif(21), textAlign: TextAlign.center),
+          content: Text('Hai risolto tutti i $tot enigmi${s == null ? ' della categoria' : ''}.\n+$premioMedaglia monete',
+              textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
+          actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Evviva!'))],
+        ),
+      );
+    }
+  }
+
+  static const premioMedaglia = 30;
 
   void _sorprendimi() {
     final piene = [for (final c in g.categorie.tassonomia.keys) if (g.quantiIn(c).$1 > 0) c];
@@ -92,13 +123,26 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
             ]),
           ),
         ),
+        if (tot > 0)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+            child: Row(children: [
+              Expanded(child: ClipRRect(
+                borderRadius: BorderRadius.circular(99),
+                child: LinearProgressIndicator(value: (tot - liberi) / tot, minHeight: 6, color: liberi == 0 ? kOro : kCiano, backgroundColor: const Color(0x22FFFFFF)),
+              )),
+              const SizedBox(width: 8),
+              Text('${(100 * (tot - liberi) / tot).round()}%', style: const TextStyle(color: kSmorto, fontSize: 11.5)),
+              if (Modi(g.progressi).medaglieCategorie.contains(c)) const Padding(padding: EdgeInsets.only(left: 4), child: Icon(Icons.military_tech_rounded, color: kOro, size: 18)),
+            ]),
+          ),
         if (aperta) ...[
           const Divider(height: 1, color: Color(0x33D5AF6A)),
           if (tot > 0) _riga('Tutta la categoria', tot, liberi, () => _gioca(c), forte: true),
           for (final s in subs)
             () {
               final (t, l) = g.quantiIn(c, s);
-              return _riga(s, t, l, t == 0 ? null : () => _gioca(c, s));
+              return _riga(s, t, l, t == 0 ? null : () => _gioca(c, s), medaglia: Modi(g.progressi).medaglieCategorie.contains('$c|$s'));
             }(),
           const SizedBox(height: 6),
         ],
@@ -106,10 +150,11 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
     );
   }
 
-  Widget _riga(String nome, int tot, int liberi, VoidCallback? onTap, {bool forte = false}) => ListTile(
+  Widget _riga(String nome, int tot, int liberi, VoidCallback? onTap, {bool forte = false, bool medaglia = false}) => ListTile(
         dense: true,
         enabled: onTap != null,
         onTap: onTap,
+        leading: medaglia ? const Icon(Icons.military_tech_rounded, color: kOro, size: 20) : null,
         title: Text(nome, style: TextStyle(color: onTap == null ? kSmorto : kTesto, fontSize: 15, fontWeight: forte ? FontWeight.w700 : FontWeight.w500)),
         trailing: Text(
           tot == 0 ? 'in arrivo' : (liberi == 0 ? 'tutti risolti · $tot' : '$liberi / $tot'),
