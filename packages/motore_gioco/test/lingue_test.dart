@@ -33,4 +33,18 @@ void main() {
     expect(normalizza('Montaña'), 'montaña');
     expect(normalizza('Pavão'), 'pavão');
   });
+
+  test('caldo/freddo in tedesco con il motore scaricato (stessa formula del server)', () {
+    final s = Sasd.daDati(
+        vocabolario: File('../../data/motore/de/vocabolario.txt').readAsStringSync(),
+        vettori: File('../../data/motore/de/vettori.bin').readAsBytesSync());
+    expect(s.dim, 150);
+    final c = Catalogo.daJson(cat, lingue: lin)..usaLingua('de');
+    final e = c.tutti.firstWhere((x) => x.parola == 'regenschirm');
+    expect(s.valuta(e, 'Regenschirm').esatta, isTrue);
+    final vicina = s.valuta(e, 'sonnenschirm').percentuale!, lontana = s.valuta(e, 'kartoffel').percentuale!;
+    expect(vicina, greaterThan(90));
+    expect(lontana, lessThan(vicina - 30));
+    expect(Sasd.percentualeDaPosizione(0, 80000), 99.9);
+  });
 }

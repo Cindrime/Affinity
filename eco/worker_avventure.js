@@ -2,6 +2,7 @@
 // (stessi nomi dei Durable Object e stessi ID), con rotte editoriali dedicate.
 import { percorsoUtente } from './percorsi.js';
 import { percentualiHttp, taraturaPrivata } from './affinita.js';
+import { fileMotore } from './motore_lingue.js';
 import principale, { Utenti as Account } from '../worker.js';
 import { progresso, registraTappa } from './avventure.js';
 import { rotteAspetto, cronTemi } from './aspetto.js';
@@ -87,6 +88,8 @@ export default {
     const percorso = url.pathname;
     if (percorso === '/api/affinita/disponibilita') return Response.json({privata:!!taraturaPrivata(env)}, {headers:{'cache-control':'no-store'}});
     if (percorso === '/api/affinita/riga') return percentualiHttp(req,env);
+    // motori caldo/freddo delle altre lingue (eco/motore_lingue.js), scaricati dall'app una volta
+    if (percorso.startsWith('/api/motore/') && req.method === 'GET') return fileMotore(env, percorso);
     // copertine e sfondi dei casi Detective, fatti da Mira (eco/copertine_casi.js)
     if (percorso.startsWith('/api/casi/img/') && req.method === 'GET') return immagineCaso(env, percorso);
     // «Modifica aspetto» dal pannello admin: immagini, scritte, premi, skin e bundle senza nuova build

@@ -4,6 +4,7 @@ import { enigmi as catalogo, rispostaEsatta, inLingua, linguaValida } from "./pe
 // Tornei in più lingue (7/12/2026): ogni giocatore vede indizi e soluzione nella sua lingua e risponde in quella.
 const lgDi = (t, uid) => (t.lingue && t.lingue[uid]) || "it";
 import { percentualeTorneo, taraturaPrivata } from "./affinita.js";
+import { percentualeLingua } from "./motore_lingue.js";
 import {QUOTA_QUALIFICAZIONE, POSTI_QUALIFICAZIONE, orariQualificazioni, prenotazione,
   ingressoGratis, rimborsaQualificazione, premiaQualificazione} from "./qualificazioni.js";
 import {regolaSerie, riservaSerie, nuovaSerie, chiudiManche} from "./serie_torneo.js";
@@ -1084,11 +1085,13 @@ export async function torneoMossa(cx, b) {
     if (t?.stato === "in_corso" && t.iscritti.some(g => g.id === uid)) {
       const indice = t.formato === "punteggio" ? Number(b.indice)
         : t.tabellone.sfide.at(-1).find(s => !s.bye && !s.vincitore && (s.a === uid || s.b === uid))?.enigma;
-      const e = t.enigmi[indice];
-      if (e && !giusta(e, parola, b.lingua ? linguaValida(b.lingua) : lgDi(t, uid))) {
+      const e = t.enigmi[indice], lg = b.lingua ? linguaValida(b.lingua) : lgDi(t, uid), v = e && inLingua(e, lg);
+      if (e && !giusta(e, parola, lg)) {
         bersaglio = e.parola;
         try {
-          percentuale = await percentualeTorneo(cx.env, bersaglio, parola.normalize("NFC").toLowerCase(), {obbligatoria: !!taraturaPrivata(cx.env)});
+          // nelle altre lingue il caldo/freddo viene dal motore di quella lingua (eco/motore_lingue.js)
+          percentuale = v !== e ? await percentualeLingua(cx.env, lg, v.parola, parola)
+            : await percentualeTorneo(cx.env, bersaglio, parola.normalize("NFC").toLowerCase(), {obbligatoria: !!taraturaPrivata(cx.env)});
         } catch { return no("Percentuale temporaneamente indisponibile. Riprova.", 503); }
       }
     }

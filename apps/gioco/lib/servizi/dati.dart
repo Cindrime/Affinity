@@ -553,7 +553,69 @@ class Progressi {
 
 /// Tutto quello che serve per giocare, caricato all'avvio.
 class Gioco {
-  final Sasd sasd;
+  /// Il motore caldo/freddo in uso: quello italiano (con l'archivio delle percentuali) oppure, nelle altre
+  /// lingue, quello della lingua del giocatore scaricato alla prima apertura (vedi [usaMotoreLingua]).
+  Sasd sasd;
+  late final Sasd sasdItaliano = sasd;
+
+  /// La lingua del motore in uso ('it' finché quello della lingua scelta non è scaricato).
+  String linguaMotore = 'it';
+  final _motori = <String, Sasd>{};
+  Future<void>? _scaricaMotore;
+
+  /// Passa al motore caldo/freddo della lingua [l]: lo carica dal telefono, o lo scarica una volta
+  /// (circa 13 MB, /api/motore/<xx>/) e lo tiene. Senza rete resta quello di prima e si riprova dopo.
+  Future<void> usaMotoreLingua(String l) async {
+    sasdItaliano; // ricorda quello italiano prima di cambiare
+    if (l == 'it' || kIsWeb) {
+      sasd = sasdItaliano;
+      linguaMotore = 'it';
+      return;
+    }
+    final pronto = _motori[l];
+    if (pronto != null) {
+      sasd = pronto;
+      linguaMotore = l;
+      return;
+    }
+    final dir = cartella;
+    if (dir == null) return;
+    if (_scaricaMotore != null) return _scaricaMotore;
+    _scaricaMotore = () async {
+      try {
+        final d = Directory('${dir.path}/motore-v1/$l');
+        final fVoc = File('${d.path}/vocabolario.txt'), fVet = File('${d.path}/vettori.bin');
+        if (!await fVoc.exists() || !await fVet.exists()) {
+          await d.create(recursive: true);
+          Future<List<int>?> prendi(String f) async {
+            for (final s in [server, Server(base: 'https://affinity.sascau1607.workers.dev')]) {
+              try {
+                final r = await s.get('/api/motore/$l/$f', attesa: const Duration(seconds: 90));
+                if (r.statusCode == 200 && r.bodyBytes.isNotEmpty) return r.bodyBytes;
+              } catch (_) {}
+            }
+            return null;
+          }
+          final voc = await prendi('vocabolario.txt'), vet = await prendi('vettori.bin');
+          if (voc == null || vet == null) return;
+          await File('${fVet.path}.tmp').writeAsBytes(vet, flush: true);
+          await fVoc.writeAsBytes(voc, flush: true);
+          await File('${fVet.path}.tmp').rename(fVet.path);
+        }
+        final voc = await fVoc.readAsString(), vet = await fVet.readAsBytes();
+        final m = await Isolate.run(() => Sasd.daDati(vocabolario: voc, vettori: vet));
+        _motori[l] = m;
+        if (Lingua.codice.value == l) {
+          sasd = m;
+          linguaMotore = l;
+        }
+      } catch (_) {
+      } finally {
+        _scaricaMotore = null;
+      }
+    }();
+    return _scaricaMotore;
+  }
   final Catalogo catalogo;
   final Progressi progressi;
   final FeedbackGioco feedback;
@@ -702,17 +764,19 @@ class Gioco {
 
   Future<Affinita> valutaEnigma(Enigma e, String t) async {
     final locale = sasd.valuta(e, t);
-    if (!locale.datiMancanti || !await caricaPercentuali(e.parola)) return locale;
+    if (sasd.percentuali == null || !locale.datiMancanti || !await caricaPercentuali(e.parola)) return locale;
     return sasd.valuta(e, t);
   }
 
   final _caricamentiPercentuali = <String, Future<bool>>{};
 
   Future<bool> caricaPercentuali(String parola) {
-    if (sasd.percentuali!.contiene(parola)) return Future.value(true);
+    if (sasd.percentuali?.contiene(parola) != false) return Future.value(true);
     return _caricamentiPercentuali.putIfAbsent(parola, () => _scaricaPercentuali(parola)
         .whenComplete(() { _caricamentiPercentuali.remove(parola); }));
   }
+
+  bool _motoreSulTelefono(String l) => l != 'it' && cartella != null && File('${cartella!.path}/motore-v1/$l/vettori.bin').existsSync();
 
   Future<bool> _scaricaPercentuali(String parola) async {
     final archivio = sasd.percentuali!;
@@ -1215,6 +1279,10 @@ class Gioco {
     Lingua.codice.addListener(() => catalogo.usaLingua(Lingua.codice.value));
     final server = kIsWeb ? Server(base: Uri.base.origin) : Server();
     final g = Gioco._(sasd, catalogo, Progressi(prefs), FeedbackGioco.crea(cartella, prefs, ArchivioTelefono(prefs), server), server, cartella, prefs);
+    // caldo/freddo nella lingua del giocatore: dal telefono se c'è già, altrimenti si scarica in sottofondo
+    final avvioMotore = g.usaMotoreLingua(Lingua.codice.value);
+    if (g._motoreSulTelefono(Lingua.codice.value)) await avvioMotore;
+    Lingua.codice.addListener(() => g.usaMotoreLingua(Lingua.codice.value));
     g.temi.addAll(temi);
     g.categorie = await Categorie.carica(prefs);
     g._caricaEquivalenze();
