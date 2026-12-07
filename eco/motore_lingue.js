@@ -35,11 +35,25 @@ export function modello(vocabolario, vettori) {
 }
 
 const pulisci = (x) => String(x || '').toLowerCase().normalize('NFC').replace(/[’`]/g, "'").replace(/\s+/g, ' ').trim();
+// QA 7/12/2026: la risposta vale anche senza accenti (percorsi.rispostaEsatta), quindi anche il caldo/freddo:
+// «arbol» o «vulcao» (tastiera senza ñ, ã) valgono come la parola più frequente con quegli accenti.
+// Solo se la parola scritta non c'è già così com'è (fr «foret» resta «foret»).
+const senzaSegni = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
+function cerca(m, x) {
+  const i = m.indice.get(x);
+  if (i !== undefined) return i;
+  if (!m.piane) {
+    // il vocabolario è in ordine di frequenza: a parità di forma senza accenti vince la più comune
+    m.piane = new Map();
+    for (const [p, j] of m.indice) { const k = senzaSegni(p); if (!m.piane.has(k)) m.piane.set(k, j); }
+  }
+  return m.piane.get(senzaSegni(x));
+}
 
 function vettore(m, parola) {
   const p = pulisci(parola);
-  const parti = m.indice.has(p) ? [p] : p.split(/[\s-]+/).filter((x) => x.length >= 2);
-  const ids = parti.map((x) => m.indice.get(x)).filter((i) => i !== undefined && m.norme[i] > 0);
+  const parti = cerca(m, p) !== undefined ? [p] : p.split(/[\s-]+/).filter((x) => x.length >= 2);
+  const ids = parti.map((x) => cerca(m, x)).filter((i) => i !== undefined && m.norme[i] > 0);
   if (!ids.length) return null;
   const v = new Float32Array(m.dim);
   for (const i of ids) for (let k = 0; k < m.dim; k++) v[k] += m.vettori[i * m.dim + k] / m.norme[i];
