@@ -130,7 +130,7 @@ class Sasd {
     String? migliore;
     var punteggio = minimo;
     final n = math.min(comuni, parole.length);
-    final soloLettere = RegExp(r'^[a-zàèéìòù]{4,14}$');
+    final soloLettere = RegExp(r'^[a-zàèéìòùáíóúçâêîôûãõñäöüßëïœæ]{4,14}$');
     for (var w = 60; w < n; w++) {
       if (w == i || w == j) continue;
       final nw = _norme[w];
@@ -161,7 +161,7 @@ class Sasd {
     final vietate = {for (final w in [...indizi, ...escludi]) radice(normalizza(w))};
     final parole = _indice.keys.toList(growable: false);
     final n = math.min(comuni, parole.length);
-    final soloLettere = RegExp(r'^[a-zàèéìòù]{3,14}$');
+    final soloLettere = RegExp(r'^[a-zàèéìòùáíóúçâêîôûãõñäöüßëïœæ]{3,14}$');
     final migliori = <(double, String)>[];
     for (var w = 60; w < n; w++) {
       final nw = _norme[w];
@@ -209,7 +209,7 @@ class Sasd {
     final g = _perLunghezza;
     if (g != null) return g;
     final out = List<List<(String, String)>>.generate(41, (_) => <(String, String)>[]);
-    final soloLettere = RegExp(r'^[a-zàèéìíòóùú]+$');
+    final soloLettere = RegExp(r'^[a-zàèéìòùáíóúçâêîôûãõñäöüßëïœæ]+$');
     for (final p in _indice.keys) {
       if (p.length < 2 || p.length > 40 || !soloLettere.hasMatch(p)) continue;
       out[p.length].add((p, senzaAccenti(p)));
@@ -249,6 +249,13 @@ class Sasd {
     if (scritta.isEmpty || scritta != originale) return Affinita(null, originale);
     final esatte = formeEsatte(e);
     if (esatte.contains(scritta)) return Affinita(100, scritta, esatta: true);
+    // altre lingue: la soluzione vale anche senza accenti («arbol» = «árbol», «strasse» = «straße»)
+    if (percentuali == null) {
+      final piana = senzaAccenti(scritta);
+      for (final x in esatte) {
+        if (senzaAccenti(x) == piana) return Affinita(100, x, esatta: true);
+      }
+    }
     var t = scritta;
     final equivalente = _equivalenze[senzaAccenti(t)];
     if (_indicePercentuale(t) == null) {

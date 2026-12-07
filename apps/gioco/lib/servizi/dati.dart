@@ -1,7 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show kIsWeb, ValueNotifier;
 import 'feedback_gioco.dart';
 import 'dart:math' as math;
 import 'package:aehtra_core/aehtra_core.dart';
@@ -25,7 +26,6 @@ import 'missioni_stagione.dart';
 import 'tema_festa.dart';
 import '../tema.dart';
 import '../widget/collezione.dart';
-import 'lingua.dart';
 import 'lingua.dart';
 
 /// Archivio sul telefono.
@@ -558,64 +558,110 @@ class Gioco {
   Sasd sasd;
   late final Sasd sasdItaliano = sasd;
 
-  /// La lingua del motore in uso ('it' finché quello della lingua scelta non è scaricato).
+  /// La lingua del motore in uso.
   String linguaMotore = 'it';
   final _motori = <String, Sasd>{};
-  Future<void>? _scaricaMotore;
+  final _preparazioni = <String, Future<bool>>{};
+
+  /// Il motore della lingua del giocatore non è ancora pronto: la lingua che si sta preparando
+  /// (errore = true se non si è riusciti a scaricarlo). Finché non è null [PortaMotore] copre tutta
+  /// l'app: in inglese, spagnolo... non si gioca MAI con il caldo/freddo italiano.
+  static final statoMotore = ValueNotifier<({String lingua, bool errore})?>(null);
+
+  /// Per il tasto «Riprova» di [PortaMotore].
+  static Future<void> Function()? riprovaMotore;
 
   /// Passa al motore caldo/freddo della lingua [l]: lo carica dal telefono, o lo scarica una volta
-  /// (circa 13 MB, /api/motore/<xx>/) e lo tiene. Senza rete resta quello di prima e si riprova dopo.
+  /// (circa 13 MB, /api/motore/<xx>/) e lo tiene. Finché non è pronto [statoMotore] lo dice.
   Future<void> usaMotoreLingua(String l) async {
     sasdItaliano; // ricorda quello italiano prima di cambiare
-    if (l == 'it' || kIsWeb) {
+    if (l == 'it') {
       sasd = sasdItaliano;
       linguaMotore = 'it';
+      statoMotore.value = null;
       return;
     }
     final pronto = _motori[l];
-    if (pronto != null) {
-      sasd = pronto;
-      linguaMotore = l;
-      return;
-    }
-    final dir = cartella;
-    if (dir == null) return;
-    if (_scaricaMotore != null) return _scaricaMotore;
-    _scaricaMotore = () async {
-      try {
-        final d = Directory('${dir.path}/motore-v1/$l');
-        final fVoc = File('${d.path}/vocabolario.txt'), fVet = File('${d.path}/vettori.bin');
-        if (!await fVoc.exists() || !await fVet.exists()) {
-          await d.create(recursive: true);
-          Future<List<int>?> prendi(String f) async {
-            for (final s in [server, Server(base: 'https://affinity.sascau1607.workers.dev')]) {
-              try {
-                final r = await s.get('/api/motore/$l/$f', attesa: const Duration(seconds: 90));
-                if (r.statusCode == 200 && r.bodyBytes.isNotEmpty) return r.bodyBytes;
-              } catch (_) {}
-            }
-            return null;
-          }
-          final voc = await prendi('vocabolario.txt'), vet = await prendi('vettori.bin');
-          if (voc == null || vet == null) return;
-          await File('${fVet.path}.tmp').writeAsBytes(vet, flush: true);
-          await fVoc.writeAsBytes(voc, flush: true);
-          await File('${fVet.path}.tmp').rename(fVet.path);
-        }
-        final voc = await fVoc.readAsString(), vet = await fVet.readAsBytes();
-        final m = await Isolate.run(() => Sasd.daDati(vocabolario: voc, vettori: vet));
-        _motori[l] = m;
-        if (Lingua.codice.value == l) {
-          sasd = m;
-          linguaMotore = l;
-        }
-      } catch (_) {
-      } finally {
-        _scaricaMotore = null;
+    if (pronto == null) {
+      statoMotore.value = (lingua: l, errore: false);
+      final ok = await _preparaMotore(l);
+      if (Lingua.codice.value != l) return; // nel frattempo ha scelto un'altra lingua
+      if (!ok) {
+        statoMotore.value = (lingua: l, errore: true);
+        return;
       }
-    }();
-    return _scaricaMotore;
+    }
+    sasd = _motori[l]!;
+    linguaMotore = l;
+    statoMotore.value = null;
   }
+
+  /// Carica (o scarica e salva) il motore della lingua [l]. Una sola preparazione per lingua alla volta.
+  Future<bool> _preparaMotore(String l) => _preparazioni.putIfAbsent(l, () async {
+        try {
+          final dir = cartella;
+          final d = dir == null ? null : Directory('${dir.path}/motore-v1/$l');
+          final fVoc = d == null ? null : File('${d.path}/vocabolario.txt'), fVet = d == null ? null : File('${d.path}/vettori.bin');
+          List<int>? voc, vet;
+          if (fVoc != null && fVet != null && await fVoc.exists() && await fVet.exists()) {
+            voc = await fVoc.readAsBytes();
+            vet = await fVet.readAsBytes();
+          }
+          Sasd? m = voc == null || vet == null ? null : await _costruisciMotore(voc, vet);
+          if (m == null) {
+            // non c'è o è rovinato: si scarica di nuovo
+            Future<List<int>?> prendi(String f) async {
+              for (final s in [server, Server(base: 'https://affinity.sascau1607.workers.dev')]) {
+                for (var prova = 0; prova < 2; prova++) {
+                  try {
+                    final r = await s.get('/api/motore/$l/$f', attesa: const Duration(seconds: 120));
+                    if (r.statusCode == 200 && r.bodyBytes.length > 100000) return r.bodyBytes;
+                  } catch (_) {}
+                }
+              }
+              return null;
+            }
+            voc = await prendi('vocabolario.txt');
+            vet = voc == null ? null : await prendi('vettori.bin');
+            if (voc == null || vet == null) return false;
+            m = await _costruisciMotore(voc, vet);
+            if (m == null) return false;
+            if (d != null && fVoc != null && fVet != null) {
+              await d.create(recursive: true);
+              await File('${fVet.path}.tmp').writeAsBytes(vet, flush: true);
+              await fVoc.writeAsBytes(voc, flush: true);
+              await File('${fVet.path}.tmp').rename(fVet.path);
+            }
+          }
+          _motori[l] = m;
+          return true;
+        } catch (_) {
+          return false;
+        } finally {
+          // se è andata male si potrà riprovare
+          if (!_motori.containsKey(l)) Future.microtask(() { _preparazioni.remove(l); });
+        }
+      });
+
+  /// Il motore dai due file, solo se sono sani (vocabolario lungo, vettori della misura giusta).
+  static Future<Sasd?> _costruisciMotore(List<int> voc, List<int> vet) async {
+    try {
+      final testo = utf8.decode(voc);
+      final righe = testo.split('\n').length; // come Sasd.daDati
+      if (righe < 1000 || vet.length < righe * 50 || vet.length % righe != 0) return null;
+      final dati = Uint8List.fromList(vet);
+      final m = kIsWeb ? Sasd.daDati(vocabolario: testo, vettori: dati) : await _sasdInIsolato(testo, dati);
+      return m.parole >= 1000 ? m : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Crea il motore in un isolato. Funzione a parte e sincrona: la closure passata a Isolate.run
+  /// non deve stare dentro una funzione async, sennò si porta dietro il suo Future e Dart la rifiuta
+  /// («object is unsendable - Class: _Future»).
+  static Future<Sasd> _sasdInIsolato(String testo, Uint8List dati) => Isolate.run(() => Sasd.daDati(vocabolario: testo, vettori: dati));
+
   final Catalogo catalogo;
   final Progressi progressi;
   final FeedbackGioco feedback;
@@ -758,9 +804,11 @@ class Gioco {
     }
   }
 
-  late final _perParola = {for (final e in [...catalogo.base, ...catalogo.extra]) e.parola: e};
-  Enigma perParola(String parola) => _perParola[parola] ??
-      Enigma(id: 'parola-$parola', parola: parola, indizi: const []);
+  // per lingua: le parole del catalogo cambiano con la lingua del gioco
+  final _perParola = <String, Map<String, Enigma>>{};
+  Enigma perParola(String parola) => _perParola.putIfAbsent(catalogo.lingua,
+          () => {for (final e in [...catalogo.base, ...catalogo.extra]) e.parola: e})[parola] ??
+      Enigma(id: 'parola-$parola', parola: parola, indizi: const [], lingua: catalogo.lingua);
 
   Future<Affinita> valutaEnigma(Enigma e, String t) async {
     final locale = sasd.valuta(e, t);
@@ -925,6 +973,8 @@ class Gioco {
         }
       } catch (_) {}
     }
+    // un Daily del server senza la lingua del giocatore non si gioca mai in italiano: quello del catalogo
+    if (_dailyServer != null && !_dailyServer!.disponibileIn(Lingua.codice.value)) _dailyServer = null;
     final e = _dailyServer ?? catalogo.daily(oggiDaily);
     _indizioWidget = (giorno: Progressi.giorno(oggiDaily), testo: WidgetHome.indizioPerWidget(e.indizi));
     aggiornaWidget();
@@ -953,8 +1003,8 @@ class Gioco {
         if (j['oggi'] is String) giornoServer = j['oggi'] as String;
         for (final x in (j['giorni'] as List? ?? const [])) {
           if (x is Map && x['giorno'] is String && x['enigma'] is Map) {
-            dalServer[x['giorno'] as String] =
-                Enigma.daJson({...Map<String, dynamic>.from(x['enigma'] as Map), 'autore': 'aehtra', 'daily': true}).inLingua(Lingua.codice.value);
+            final e = Enigma.daJson({...Map<String, dynamic>.from(x['enigma'] as Map), 'autore': 'aehtra', 'daily': true}).inLingua(Lingua.codice.value);
+            if (e.disponibileIn(Lingua.codice.value)) dalServer[x['giorno'] as String] = e;
           }
         }
       }
@@ -1012,7 +1062,10 @@ class Gioco {
       final e = (jsonDecode(utf8.decode(r.bodyBytes)) as Map)['enigma'];
       if (e == null) return null;
       final m = Map<String, dynamic>.from(e as Map);
-      return Enigma.daJson({...m, 'autore': (m['autore'] ?? '').toString().isEmpty ? 'giocatore' : m['autore']});
+      final x = Enigma.daJson({...m, 'autore': (m['autore'] ?? '').toString().isEmpty ? 'giocatore' : m['autore']})
+          .inLingua(Lingua.codice.value);
+      // l'enigma dei giocatori è scritto in una lingua: fuori da quella non esce
+      return x.disponibileIn(Lingua.codice.value) ? x : null;
     } catch (_) {
       return null;
     }
@@ -1076,7 +1129,8 @@ class Gioco {
     await feedback.aggiungi({
       'tipo': 'enigma_voto',
       'enigma': e.id,
-      'parola': e.parola,
+      'parola': e.parolaItaliana,
+      'lingua': e.lingua,
       'indizi': e.indizi,
       'difficolta': e.difficolta,
       'autore': e.autore,
@@ -1110,12 +1164,12 @@ class Gioco {
       final i = catalogo.base.indexWhere((e) => e.id == m['id']);
       final indizi = [for (final x in m['indizi'] as List? ?? const []) x.toString()];
       if (i < 0 || indizi.length < 3) continue;
-      final e = catalogo.base[i];
-      catalogo.base[i] = Enigma(
-          id: e.id, parola: e.parola, indizi: indizi, difficolta: e.difficolta, forme: e.forme, daily: e.daily, autore: e.autore, tema: e.tema, categoria: e.categoria, sottocategoria: e.sottocategoria,
-          // indizi corretti dall'admin: le spiegazioni vecchie non valgono più, salvo quelle nuove arrivate con la correzione
-          spiegazioni: [for (final x in m['spiegazioni'] as List? ?? const []) x.toString()],
-          portata: (m['portata'] as String?) ?? e.portata, motivoPortata: (m['motivoPortata'] as String?) ?? e.motivoPortata);
+      // indizi corretti dall'admin (in italiano): le spiegazioni vecchie non valgono più, salvo quelle nuove
+      // arrivate con la correzione. Le altre lingue restano; se si gioca in un'altra lingua la correzione
+      // va nella versione italiana e quella mostrata non cambia.
+      final e = catalogo.base[i]
+          .conIndizi('it', indizi, [for (final x in m['spiegazioni'] as List? ?? const []) x.toString()]);
+      catalogo.base[i] = e.copia(portata: m['portata'] as String?, motivoPortata: m['motivoPortata'] as String?);
     }
     // etichetta 🌍/lingua cambiata dall'admin con un tocco
     final portate = j['portate'] as Map? ?? const {};
@@ -1123,11 +1177,7 @@ class Gioco {
       final i = catalogo.base.indexWhere((e) => e.id == id);
       final x = portate[id];
       if (i < 0 || x is! Map || x['portata'] is! String) continue;
-      final e = catalogo.base[i];
-      catalogo.base[i] = Enigma(
-          id: e.id, parola: e.parola, indizi: e.indizi, difficolta: e.difficolta, forme: e.forme, daily: e.daily, autore: e.autore, tema: e.tema,
-          categoria: e.categoria, sottocategoria: e.sottocategoria, spiegazioni: e.spiegazioni, spiegazione: e.spiegazione,
-          portata: x['portata'] as String, motivoPortata: x['motivo'] as String?);
+      catalogo.base[i] = catalogo.base[i].copia(portata: x['portata'] as String, motivoPortata: x['motivo'] as String?);
     }
   }
 
@@ -1287,9 +1337,14 @@ class Gioco {
     final server = kIsWeb ? Server(base: Uri.base.origin) : Server();
     final g = Gioco._(sasd, catalogo, Progressi(prefs), FeedbackGioco.crea(cartella, prefs, ArchivioTelefono(prefs), server), server, cartella, prefs);
     // caldo/freddo nella lingua del giocatore: dal telefono se c'è già, altrimenti si scarica in sottofondo
+    // (finché non è pronto PortaMotore copre l'app: mai caldo/freddo italiano in un'altra lingua)
     final avvioMotore = g.usaMotoreLingua(Lingua.codice.value);
     if (g._motoreSulTelefono(Lingua.codice.value)) await avvioMotore;
     Lingua.codice.addListener(() => g.usaMotoreLingua(Lingua.codice.value));
+    riprovaMotore = () => g.usaMotoreLingua(Lingua.codice.value);
+    // commenti dei personaggi e aiuti extra del motore nella lingua del giocatore
+    traduciMotore = (testo, valori) => tr(testo, valori);
+    decimaleMotore = Lingua.decimale;
     g.temi.addAll(temi);
     g.categorie = await Categorie.carica(prefs);
     g._caricaEquivalenze();
@@ -1345,7 +1400,7 @@ class Gioco {
         } catch (_) {}
       }
       final n = catalogo.sostituisciAehtra(approvati);
-      final testo = jsonEncode(catalogo.aehtra.map((e) => e.toJson()).toList());
+      final testo = jsonEncode(catalogo.tuttiAehtra.map((e) => e.toJson()).toList());
       final file = _fileAehtra;
       if (file == null) { await prefs.setString(_cacheEnigmi, testo); } else { await file.writeAsString(testo); }
       return n;
@@ -1427,7 +1482,10 @@ class Gioco {
       if (account.registrato) 'giocatore': account.nick,
       'modo': p.modo.name,
       'enigma': p.enigma.id,
-      'parola': p.enigma.parola,
+      // statistiche e mappa sul server restano per parola italiana (stessa parola in tutte le lingue)
+      'parola': p.enigma.parolaItaliana,
+      'lingua': p.enigma.lingua,
+      if (p.enigma.lingua != 'it') 'parolaLingua': p.enigma.parola,
       'autore': p.enigma.autore,
       'risolta': p.risolta,
       'indizi': p.indiziUsati,

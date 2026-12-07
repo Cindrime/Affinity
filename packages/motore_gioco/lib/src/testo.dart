@@ -1,3 +1,14 @@
+/// Traduce una frase italiana del motore (commenti dei personaggi, aiuti extra) con i segnaposto {x}.
+/// L'app ci mette il suo `tr` (6 lingue); di base riempie solo i segnaposto e resta in italiano.
+String Function(String italiano, Map<String, Object?> valori) traduciMotore = riempiSegnaposto;
+
+/// Mette i valori al posto dei segnaposto {x}.
+String riempiSegnaposto(String testo, Map<String, Object?> valori) =>
+    testo.replaceAllMapped(RegExp(r'\{(\w+)\}'), (m) => valori.containsKey(m.group(1)) ? '${valori[m.group(1)]}' : m.group(0)!);
+
+/// Numero con decimali nel formato della lingua del giocatore (l'app ci mette il suo: 21.21 in inglese).
+String Function(double valore, int cifre) decimaleMotore = (v, c) => v.toStringAsFixed(c).replaceAll('.', ',');
+
 /// Pulizia del testo scritto dal giocatore.
 String normalizza(String s) => s
     .toLowerCase()
@@ -7,15 +18,16 @@ String normalizza(String s) => s
     .replaceAll(RegExp(r"[^a-zàèéìòùáíóúçâêîôûãõñäöüßëïœæ' ]"), '')
     .trim();
 
-const _accentate = 'àèéìòùáíóú';
-const _semplici = 'aeeiouaiou';
+const _accentate = 'àèéìòùáíóúçâêîôûãõñäöüëïœæß';
+const _semplici = 'aeeiouaiouc' 'aeiouaonaoueioas';
 
 /// Toglie gli accenti (solo per confrontare: «perche» = «perché»).
 String senzaAccenti(String s) {
   final b = StringBuffer();
   for (final c in s.split('')) {
     final i = _accentate.indexOf(c);
-    b.write(i >= 0 ? _semplici[i] : c);
+    // œ, æ e ß diventano due lettere (oe, ae, ss)
+    b.write(c == 'œ' ? 'oe' : c == 'æ' ? 'ae' : c == 'ß' ? 'ss' : i >= 0 ? _semplici[i] : c);
   }
   return b.toString();
 }
