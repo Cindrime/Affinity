@@ -1,0 +1,1363 @@
+[
+ {
+  "id": "mira-v2-archeologo",
+  "parola": "archeologo",
+  "difficolta": "normal",
+  "difficolta_mira": "normal",
+  "categoria": "mestieri",
+  "temi": [
+   "mestieri",
+   "scienza"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "parola comune e indizi validi in tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "archeologa",
+     "archeologhe",
+     "archeologhi",
+     "archeologo"
+    ],
+    "indizi": [
+     "Serve in molte parti del mondo, anche nelle zone più difficili.",
+     "C'è chi lo immagina col cappello e la scopa tra le rovine.",
+     "Lavora con la terra e con il tempo che ha seppellito le cose.",
+     "Con la sua specializzazione, riscrive la storia delle civiltà antiche.",
+     "Studia il passato attraverso ciò che gli antichi hanno lasciato sotto terra."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "L'archeologo opera in ogni parte del mondo, anche in condizioni difficili, scavando dove serve pazienza e dedizione.",
+     "L'immagine stereotipata dell'archeologo con il cappello e la scopa tra le rovine richiama il celebre personaggio inventato da Indiana Jones.",
+     "L'archeologo lavora con la terra e con il tempo, poiché lo scavo rivela ciò che la storia ha sepolto nelle sue stratificazioni.",
+     "La specializzazione archeologica permette di riscrivere la storia delle civiltà antiche attraverso le scoperte sui campi di scavo.",
+     "Studiare il passato attraverso i resti materiali lasciati dagli antichi sotto terra è la definizione stessa del mestiere di archeologo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "archaeologist",
+     "archaeologists",
+     "classicist"
+    ],
+    "indizi": [
+     "Needed in many parts of the world, even the most remote places.",
+     "Some picture them with a hat and a brush among the ruins.",
+     "Works with the earth and with the time that has buried things.",
+     "With their expertise, rewrites the history of ancient civilizations.",
+     "Studies the past through what the ancients left beneath the ground."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "An archaeologist is needed worldwide, even in remote places, to excavate and study ancient remains found anywhere on Earth.",
+     "The classic stereotype of an archaeologist includes a pith hat and a brush, carefully cleaning artifacts among ancient ruins.",
+     "An archaeologist works with the earth through digging and with deep time, uncovering things buried for centuries or millennia.",
+     "Through their expertise in analyzing artifacts and ruins, an archaeologist rewrites and refines our understanding of ancient civilizations.",
+     "An archaeologist studies the past by examining material remains left beneath the ground by ancient peoples through systematic excavation."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "arqueóloga",
+     "arqueólogas",
+     "arqueólogo",
+     "arqueólogos"
+    ],
+    "indizi": [
+     "Se usa en muchas partes del mundo, incluso en las zonas más difíciles.",
+     "Hay quien lo imagina con sombrero y escoba entre las ruinas.",
+     "Trabaja con la tierra y con el tiempo que ha sepultado las cosas.",
+     "Con su especialización, reescribe la historia de las civilizaciones antiguas.",
+     "Estudia el pasado a través de lo que los antiguos dejaron bajo tierra."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Su herramienta se usa en excavaciones de todo el mundo, incluso en entornos difíciles como desiertos o selvas.",
+     "La imagen estereotipada del arqueólogo con sombrero y escoba despolvando ruinas es un cliché muy popular.",
+     "El arqueólogo trabaja con la tierra y con el tiempo, que ha sepultado objetos y estructuras del pasado.",
+     "Su especialización le permite reinterpretar y reescribir la historia de las civilizaciones antiguas a través de hallazgos.",
+     "Estudia el pasado mediante los restos materiales que los antiguos dejaron bajo tierra, que es la definición de arqueólogo."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "arqueóloga",
+     "arqueólogas",
+     "arqueólogo",
+     "arqueólogos"
+    ],
+    "indizi": [
+     "Serve em muitas partes do mundo, inclusive nas regiões mais difíceis.",
+     "Há quem o imagine de chapéu e com um pincel entre as ruínas.",
+     "Trabalha com a terra e com o tempo que sepultou as coisas.",
+     "Com a sua especialização, reescreve a história das civilizações antigas.",
+     "Estuda o passado através do que os antigos deixaram debaixo da terra."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Há escavações em todo o mundo, até em desertos e montanhas.",
+     "Nas escavações usam-se chapéus contra o sol e pincéis para limpar os achados.",
+     "Escava camadas de terra que o tempo foi depositando sobre objetos antigos.",
+     "As suas descobertas mudam o que sabemos sobre povos antigos.",
+     "É o especialista que estuda o passado a partir de restos enterrados."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "archéologue",
+     "archéologues"
+    ],
+    "indizi": [
+     "Est utile dans de nombreuses régions du monde, même dans les zones les plus difficiles.",
+     "On l'imagine avec un chapeau et une brosse parmi les ruines.",
+     "Travaille la terre et le temps qui a enfoui les choses.",
+     "Avec sa spécialisation, réécrit l'histoire des civilisations anciennes.",
+     "Étudie le passé à travers ce que les anciens ont laissé sous terre."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Le archéologues travaillent sur le terrain, partout dans le monde, y compris dans les zones les plus difficiles d'accès.",
+     "L'image stéréotypée de l'archéologue : chapeau, pinceau, fouillant parmi des ruines antiques.",
+     "L'archéologie implique de travailler la terre et d'attendre que le temps ait enfoui les vestiges à découvrir.",
+     "Un archéologue spécialisé dans une civilisation permet de réécrire l'histoire des peuples anciens grâce à ses découvertes.",
+     "L'archéologue étudie le passé en déterrissant les objets et structures laissés par les civilisations anciennes."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Archäologe",
+     "Archäologen",
+     "Archäologin",
+     "Archäologinnen",
+     "Bibelarchäologe"
+    ],
+    "indizi": [
+     "Wird auf der ganzen Welt gebraucht, auch in den schwierigsten Regionen.",
+     "Man stellt sich ihn mit Hut und Besen zwischen den Ruinen vor.",
+     "Arbeitet mit der Erde und mit der Zeit, die die Dinge begraben hat.",
+     "Mit seiner Spezialisierung schreibt die Geschichte alter Kulturen neu.",
+     "Erforscht die Vergangenheit durch das, was die alten Menschen unter der Erde zurückgelassen haben."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Archäologen arbeiten weltweit, auch in Krisenregionen, um dort Kulturgüter zu schützen und zu erforschen.",
+     "Das Klischee-Bild vom Archäologen mit Strohhut und Pinsel, der vorsichtig zwischen antiken Ruinen arbeitet.",
+     "Der Archäologe arbeitet mit der Erde (Ausgrabung) und mit der Zeit, die Funde unter sich begraben hat.",
+     "Ein Archäologe mit spezieller Fachrichtung (z. B. Ägyptologe) kann durch neue Funde unser Wissen über alte Kulturen revolutionieren.",
+     "Der Archäologe erforscht die Vergangenheit anhand materieller Überreste – Artefakte, Ruinen und Alltagsgegenstände alter Menschen unter der Erde."
+    ]
+   }
+  }
+ },
+ {
+  "id": "mira-v2-pilota",
+  "parola": "pilota",
+  "difficolta": "easy",
+  "difficolta_mira": "normal",
+  "categoria": "mestieri",
+  "temi": [
+   "mestieri",
+   "viaggio"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "parola comune e indizi validi in tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "aviazione",
+     "conducente",
+     "pilota",
+     "piloti"
+    ],
+    "indizi": [
+     "Lavora in molti settori, dove la responsabilità e la precisione sono fondamentali.",
+     "Sale a bordo di qualcosa di grande e complesso, di cui prende il controllo.",
+     "Deve prendere decisioni rapide e precise mentre guida un aereo o una vettura.",
+     "Guida un velivolo o una vettura, con la vita propria e quella degli altri nelle sue mani.",
+     "Porta a destinazione un aereo o una vettura gestendone ogni manovra."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Il pilota è una figura professionale presente in molti settori che richiede responsabilità e precisione.",
+     "Il pilota sale a bordo di aerei o vetture, prendendone il controllo durante la missione.",
+     "Il pilota guida aerei o vetture e deve compiere decisioni rapide e precise al volante o in volo.",
+     "Il pilota ha la responsabilità della vita propria e di quella degli altri passeggeri o equipaggio.",
+     "Il pilota porta a destinazione aerei o vetture, gestendo ogni manovra dal decollo all'atterraggio."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "airman",
+     "aviator",
+     "pilot",
+     "pilots"
+    ],
+    "indizi": [
+     "Works in many fields where responsibility and precision are essential.",
+     "Boards something large and complex and takes full control of it.",
+     "Must make quick, precise decisions while steering an aircraft or a car.",
+     "Steers an aircraft or a car with lives on the line.",
+     "Brings a vehicle safely to its destination, managing every single move."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "A pilot is a professional whose job demands responsibility and precision across aviation and other fields.",
+     "To board means to get on board an aircraft; a pilot boards a large, complex plane and takes full control of it.",
+     "A pilot must make quick, precise decisions while steering an aircraft, and 'pilot' also means to steer a car.",
+     "This clue directly describes what a pilot does: steers an aircraft with lives depending on their skill.",
+     "A pilot's job is to bring the vehicle safely to its destination, managing every move from takeoff to landing."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "aviador",
+     "piloto",
+     "pilotos"
+    ],
+    "indizi": [
+     "Trabaja en muchos sectores donde la responsabilidad y la precisión son fundamentales.",
+     "Sube a bordo de algo grande y complejo, y toma el control.",
+     "Debe tomar decisiones rápidas y precisas mientras conduce una aeronave o un vehículo.",
+     "Conduce una aeronave o un vehículo, con la vida propia y la de otros en sus manos.",
+     "Conduce una aeronave o un vehículo gestionando cada maniobra."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "La palabra 'piloto' designa a quien guía con responsabilidad y precisión en muchos sectores: aviación, televisión, proyectos, entre otros.",
+     "Un piloto sube a bordo de un avión u otra nave compleja y toma el control de la misma durante su operación.",
+     "El piloto debe tomar decisiones rápidas y precisas al conducir una aeronave o un vehículo, como se describe en la imagen.",
+     "Conducir una aeronave implica que el piloto tiene la vida propia y la de otros pasajeros en sus manos, lo que define su labor.",
+     "El piloto gestiona cada maniobra al conducir una aeronave o vehículo, controlando despegue, rumbo y aterrizaje con exactitud."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "aviador",
+     "piloto",
+     "pilotos"
+    ],
+    "indizi": [
+     "Atua em muitos setores, onde responsabilidade e precisão são essenciais.",
+     "Sobe a bordo de algo grande e complexo, de que assume o controle.",
+     "Precisa tomar decisões rápidas e exatas ao conduzir uma aeronave ou um carro.",
+     "Conduz uma aeronave ou um carro, com a própria vida e a dos outros nas mãos.",
+     "Leva até ao destino uma aeronave ou um carro, gerindo cada manobra."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "A responsabilidade e a precisão são essenciais em muitos setores, e o piloto é a figura que as encarna em todos eles.",
+     "Sobe a bordo de algo grande e complexo — como um avião — e assume o controle: é o papel do piloto.",
+     "Ao conduzir uma aeronave ou um carro, é preciso tomar decisões rápidas e exatas, como faz o piloto.",
+     "O piloto conduz aeronave ou carro com a própria vida e a dos outros nas mãos, assumindo esse risco diáriamente.",
+     "Levar até ao destino uma aeronave ou um carro, gerindo cada manobra, é a função essencial do piloto."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "aviateur",
+     "aviatrice",
+     "pilote",
+     "pilotes"
+    ],
+    "indizi": [
+     "Travaille dans de nombreux secteurs où la responsabilité et la précision sont essentielles.",
+     "Monte à bord de quelque chose de grand et complexe, et en prend le contrôle.",
+     "Doit prendre des décisions rapides et précises en conduisant un avion ou une voiture.",
+     "Conduit un appareil ou une voiture, avec sa vie et celle des autres entre ses mains.",
+     "Mène un avion ou une voiture à destination en maîtrisant chaque manœuvre."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "On en trouve dans l'aviation, la course automobile, la marine.",
+     "Un avion de ligne ou une voiture de course est grand et complexe.",
+     "En vol ou en course, une seconde d'hésitation peut coûter cher.",
+     "Des passagers lui confient leur vie à chaque vol.",
+     "C'est la personne aux commandes d'un avion ou d'une voiture."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Flieger",
+     "Flugzeugführer",
+     "Pilot",
+     "Piloten"
+    ],
+    "indizi": [
+     "Arbeitet in vielen Bereichen, in denen Verantwortung und Präzision entscheidend sind.",
+     "Steigt in etwas Großes und Komplexes ein und übernimmt dort die Kontrolle.",
+     "Muss schnell und präzise Entscheidungen treffen, während er ein Flugzeug oder ein Fahrzeug lenkt.",
+     "Lenkt ein Flugzeug oder ein Fahrzeug, wobei das eigene Leben und das der anderen in seiner Hand liegen.",
+     "Bringt ein Flugzeug oder ein Fahrzeug zum Ziel und steuert dabei jedes Manöver."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Ein Pilot arbeitet in vielen verantwortungsvollen und präzisen Bereichen – vom Cockpit bis zur medizinischen Notaufnahme (Notarzt-Pilot).",
+     "Im metaphorischen Sinn: Ein Pilot steigt in ein großes, komplexes Projekt ein und übernimmt dort die Führung und Kontrolle.",
+     "Das Bild zeigt einen Piloten, der ein Flugzeug lenkt und dabei schnell und präzise Entscheidungen treffen muss.",
+     "Ein Pilot lenkt ein Flugzeug oder Fahrzeug, wobei das Leben seiner Passagiere und der Besatzung in seinen Händen liegt.",
+     "Ein Pilot bringt ein Flugzeug sicher zum Ziel und steuert dabei jedes Manöver – vom Start bis zur Landung."
+    ]
+   }
+  }
+ },
+ {
+  "id": "mira-v2-apicoltore",
+  "parola": "apicoltore",
+  "difficolta": "hard",
+  "difficolta_mira": "normal",
+  "categoria": "mestieri",
+  "temi": [
+   "mestieri",
+   "natura"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "parola comune e indizi validi in tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "apicoltore",
+     "apicoltori"
+    ],
+    "indizi": [
+     "Serve tempo, pazienza e cura costante per ottenere buoni risultati.",
+     "È un lavoro che si fa all'aperto, spesso in solitaria.",
+     "Ha a che fare con creature che volano da un fiore all'altro.",
+     "Conosce il ciclo della regina e protegge le colonie dalle vespe.",
+     "È chi si prende cura delle api per produrre miele."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "L'apicoltore dedica tempo e pazienza alla cura delle colonie di api per risultati fruttuosi.",
+     "L'apicoltura è un'attività all'aperto, spesso svolta in solitudine nei propri apisti.",
+     "Le api sono insetti volanti che impollinano i fiori, creature chiave del lavoro dell'apicoltore.",
+     "L'apicoltore conosce la regina delle api e protegge le colonie dai parassiti come le vespe.",
+     "L'apicoltore è chi alleva e gestisce le api per produrre miele e derivati dell'apiario."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "apiarist",
+     "beekeeper",
+     "beekeepers"
+    ],
+    "indizi": [
+     "It takes time, patience, and constant care to get good results.",
+     "It is outdoor work, often done alone.",
+     "It involves creatures that fly from one flower to another.",
+     "Manages the queen's brood cycle and guards the hive against wasp invasions.",
+     "Tends the creatures that make honey, harvesting their golden produce from the hive."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Beekeeping demands time, patience, and constant care — you can't rush the work of raising healthy hives.",
+     "Beekeeping is outdoor work, often done alone — the beekeeper tends hives in open spaces, usually solo.",
+     "Bees are the creatures that fly from flower to flower collecting nectar — the core animals a beekeeper manages.",
+     "A beekeeper manages the queen's brood cycle and defends the hive against threats like wasp invasions.",
+     "A beekeeper tends honeybees and harvests honey — the golden produce made by bees — from the hive."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "apicultor",
+     "apicultores",
+     "melario"
+    ],
+    "indizi": [
+     "Hace falta tiempo, paciencia y cuidado constante para obtener buenos resultados.",
+     "Es un trabajo que se hace al aire libre, a menudo en solitario.",
+     "Tiene que ver con criaturas que vuelan de una flor a otra.",
+     "Conoce el ciclo de la reina y protege las colonias de las avispas.",
+     "Es quien cuida de las abejas para producir miel."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "La paciencia y el cuidado constante son virtudes esenciales de un apicultor, que dedica tiempo al cultivo de las abejas.",
+     "El apicultor trabaja al aire libre en su apiario, frecuentemente solo, cuidando cada colmena con dedicación personal.",
+     "Las criaturas que vuelan de flor en flor son las abejas, y quien las gestiona es el apicultor.",
+     "El apicultor conoce la biología de la reina abeja y defiende sus colonias de depredadores como las avispas.",
+     "Es la definición literal de apicultor: quien cría y cuida abejas para obtener miel y otros derivados de la colmena."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "apicultor",
+     "apicultores",
+     "melário"
+    ],
+    "indizi": [
+     "Requer tempo, paciência e cuidado constante para bons resultados.",
+     "É um trabalho feito ao ar livre, muitas vezes em solidão.",
+     "Lida com criaturas que voam de flor em flor.",
+     "Conhece o ciclo da rainha e protege as colônias das vespas.",
+     "É quem cuida das abelhas para produzir mel."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "A paciência e o cuidado constante são virtudes essenciais de quem trabalha com apiário.",
+     "O apiário fica ao ar livre e o apicultor passa longos períodos sozinho entre as colmeias.",
+     "As abelhas voam de flor em flor coletando néctar; é o apicultor quem acompanha esse ciclo.",
+     "O apicultor conhece a rainha, protege as colônias e defende-as de pragmas como vespas.",
+     "É a definição direta: apicultor é quem cria abelhas para produzir mel e derivados."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "apiculteur",
+     "apiculteurs",
+     "miellier"
+    ],
+    "indizi": [
+     "Il faut du temps, de la patience et des soins constants pour obtenir de bons résultats.",
+     "C'est un travail de plein air, souvent accompli en solitaire.",
+     "Cela a trait à des créatures qui volent d'une fleur à l'autre.",
+     "On connaît le cycle de la reine et on protège les ruches des frelons.",
+     "C'est le métier de celui qui élève des abeilles pour produire du miel."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "L'apiculture exige patience et soins constants : rucher, récolte, entretien des cadres, tout demande du temps.",
+     "L'apiculteur travaille dehors, seul avec ses ruches, dans le calme des champs et des vergers.",
+     "Les abeilles butinent de fleur en fleur ; l'apiculteur suit ces insectes ailés au fil des saisons.",
+     "La reine, les essaims, la protection contre les frelons : tout ce vocabulaire technique appartient à l'apiculteur.",
+     "C'est la définition même du mot : « apiculteur » vient de « apiculture », l'élevage des abeilles pour le miel."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Imker",
+     "Imkern",
+     "Imkers"
+    ],
+    "indizi": [
+     "Es braucht Zeit, Geduld und ständige Pflege, um gute Ergebnisse zu erzielen.",
+     "Diese Arbeit wird im Freien gemacht, oft allein.",
+     "Dabei geht es um Tiere, die von Blüte zu Blüte fliegen.",
+     "Kennt den Lebenszyklus der Königin und schützt die Völker vor Wespen.",
+     "Kümmert sich um Bienen, um Honig zu gewinnen."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Ein Bienenvolk braucht monatelange Pflege, bevor es Honig liefert.",
+     "Die Bienenstöcke stehen meist draußen, auf Wiesen oder am Waldrand.",
+     "Bienen fliegen von Blüte zu Blüte und sammeln Nektar.",
+     "Die Königin bestimmt das Leben des Volkes; Wespen greifen Bienenstöcke an.",
+     "Die Person, die Bienen hält und Honig erntet."
+    ]
+   }
+  }
+ },
+ {
+  "id": "mira-v2-maschera",
+  "parola": "maschera",
+  "difficolta": "easy",
+  "difficolta_mira": "normal",
+  "categoria": "arte",
+  "temi": [
+   "arte"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "parola comune e indizi validi in tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "maschera",
+     "maschere",
+     "mascherina",
+     "mascherone"
+    ],
+    "indizi": [
+     "Si trova in molte case e nelle strade di molte città.",
+     "Serve a coprire o proteggere qualcosa, spesso una parte del corpo.",
+     "Si usa a teatro, al carnevale o durante una malattia.",
+     "Di carta si butta, di stoffa si ripone.",
+     "Serve a nascondere il viso durante una festa in costume."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Le maschere decorano case e città: pensiamo alle maschere veneziane per le calli e i palazzi.",
+     "Una maschera protegge il viso o copre una parte del corpo, come nelle protezioni o nei veli.",
+     "Al teatro e al carnevale si indossano maschere; anche durante una malattia si usa la maschera per l'ossigeno.",
+     "Gioco di parole: 'maschera di carta' (quella dei teatri) si butta, 'maschera di stoffa' (quella protettiva) si ripone.",
+     "Una maschera serve a nascondere il viso durante una festa in costume, come al carnevale o a Halloween."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "mask",
+     "masks"
+    ],
+    "indizi": [
+     "Found in many homes and on the streets of many cities.",
+     "Used to cover or protect something, often a part of the body.",
+     "Used at the theatre, at carnival, or during an illness.",
+     "Paper ones get thrown away; cloth ones are stored away.",
+     "Worn to conceal the face during a festive celebration."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Masks are found in homes (decorative) and on city streets (street performers, festivals).",
+     "A mask covers or protects the face, such as a medical or protective mask.",
+     "Masks are worn at the theatre, at carnival, and as medical masks during illness.",
+     "A paper mask is disposable and thrown away; a cloth mask is reusable and stored for later use.",
+     "A mask conceals the face during festive celebrations like Halloween, Mardi Gras, or masquerade balls."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "antifaz",
+     "careta",
+     "máscara",
+     "máscaras"
+    ],
+    "indizi": [
+     "Se encuentra en muchos hogares y en las calles de muchas ciudades.",
+     "Sirve para cubrir o proteger algo, a menudo una parte del cuerpo.",
+     "Se usa en el teatro, en el carnaval o durante una enfermedad.",
+     "De papel se desecha, de tela se guarda.",
+     "Sirve para ocultar el rostro durante una fiesta de disfraces."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "La máscara está presente tanto en hogares (decoración, manualidades) como en calles (carnavales, celebraciones).",
+     "Una máscara facial cubre y protege una parte del cuerpo, como las mascarillas sanitarias que cubren la boca y la nariz.",
+     "El teatro y el carnaval usan máscaras para disfrazarse; durante una enfermedad se usa mascarilla como protección.",
+     "Juego de palabras: la máscara de papel (desechable) se tira, mientras que la de tela (reutilizable) se conserva y lava.",
+     "En una fiesta de disfraces, la máscara sirve precisamente para ocultar el rostro y revelar la identidad de otro personaje."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "careta",
+     "máscara",
+     "máscaras"
+    ],
+    "indizi": [
+     "Encontra-se em muitas casas e nas ruas de muitas cidades.",
+     "Serve para cobrir ou proteger algo, muitas vezes uma parte do corpo.",
+     "Usa-se no teatro, no carnaval ou durante uma doença.",
+     "De papel, vai para o lixo; de pano, guarda-se.",
+     "Serve para esconder o rosto numa festa à fantasia."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Há-as em casa (decoração, saúde) e na rua (carnaval, artistas).",
+     "Cobre o rosto ou parte dele para proteger ou disfarçar.",
+     "Usada por atores, foliões do carnaval e por quem está doente.",
+     "As de papel são descartáveis; as de pano lavam-se e guardam-se.",
+     "Nas festas à fantasia esconde o rosto de quem a usa."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "masque",
+     "masquerade",
+     "masques"
+    ],
+    "indizi": [
+     "On en trouve dans beaucoup de maisons et dans les rues de nombreuses villes.",
+     "Sert à couvrir ou protéger quelque chose, souvent une partie du corps.",
+     "S'utilise au théâtre, au carnaval ou pendant une maladie.",
+     "En papier, on le jette ; en tissu, on le range.",
+     "Sert à cacher son visage lors d'une fête costumée."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Il masque est présent dans les musées, les villes et les foyers, objet courant et répandu.",
+     "Un masque protège le visage ou une partie du corps, comme un masque médical.",
+     "Le masque est un accessoire de théâtre, de carnaval, mais aussi un masque médical pendant une maladie.",
+     "Jeu de mots : on jette un masque en papier, on range un masque en tissu selon la matière.",
+     "Le masque sert à cacher son visage lors d'un bal costumé ou d'une fête masquée."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Faschingsmaske",
+     "Maschentchen",
+     "Maske",
+     "Masken"
+    ],
+    "indizi": [
+     "Findet sich in vielen Haushalten und auf vielen Straßen.",
+     "Dient dazu, etwas zu bedecken oder zu schützen, oft ein Teil des Körpers.",
+     "Wird im Theater, bei Karneval oder bei einer Krankheit verwendet.",
+     "Aus Papier wirft man sie weg, aus Stoff bewahrt man sie auf.",
+     "Dient dazu, das Gesicht bei einer Verkleidungsfeier zu verbergen."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Maske(n) findet man in vielen Haushalten (als Staubmaske, Atemmaske) und auf Straßen (als Schutz vor Smog).",
+     "Eine Maske bedeckt oder schützt etwas, oft einen Teil des Körpers, wie z. B. eine Augenmaske oder Gesichtsmaske.",
+     "Masken werden im Theater und beim Karneval als Verkleidung getragen, aber auch bei Krankheiten als Schutz (Medizinmaske).",
+     "Im Bild: Eine Wegwerfmaske aus Papier, eine Stoffmaske zum Aufbewahren – beide sind Masken.",
+     "Eine Karnevalsmaske verbirgt das Gesicht bei einer Verkleidungsfeier – das ist die bekannteste Bedeutung des Wortes Maske."
+    ]
+   }
+  }
+ },
+ {
+  "id": "mira-v2-vaniglia",
+  "parola": "vaniglia",
+  "difficolta": "normal",
+  "difficolta_mira": "normal",
+  "categoria": "cucina",
+  "temi": [
+   "cucina"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "parola comune e indizi validi in tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "vaniglia",
+     "vaniglie"
+    ],
+    "indizi": [
+     "Si trova in dispensa, nel cassetto delle spezie o sul bancone.",
+     "Serve a dare un profumo dolce e caldo a molti piatti e preparazioni.",
+     "Ha la forma di un lungo baccello scuro e flessibile.",
+     "Proviene da un'orchidea tropicale e ha un odore inconfondibile.",
+     "È l'aroma più costoso al mondo dopo lo zafferano."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "La vaniglia è una spezia comune che si conserva in dispensa, nel cassetto delle spezie o sul bancone della cucina.",
+     "La vaniglia è un aroma classico per dolciumi, creme, biscotti e bevande calde come la cioccolata.",
+     "Il baccello di vaniglia è lungo, scuro e flessibile: è la forma caratteristica in cui si vende questa spezia.",
+     "La vaniglia deriva dai baccelli di un'orchidea tropicale (Vanilla planifolia) e il suo profumo è immediatamente riconoscibile.",
+     "La vaniglia è l'aroma naturale più costoso al mondo dopo lo zafferano, per la difficile coltivazione e raccolta manuale."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "vanilla",
+     "vanillas"
+    ],
+    "indizi": [
+     "Found in the pantry, in the spice drawer, or on the counter.",
+     "It lends a sweet, warm fragrance to many dishes and preparations.",
+     "It has the shape of a long, dark, flexible pod.",
+     "It comes from a tropical orchid and has an unmistakable scent.",
+     "It is the most expensive spice in the world after saffron."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Vanilla is commonly stored in pantry spice drawers or on kitchen counters as a popular spice.",
+     "Vanilla is widely used to add a sweet, warm fragrance to desserts, baked goods, and other dishes.",
+     "Vanilla beans are long, dark, flexible pods — the image clue points to the physical appearance of the spice.",
+     "Vanilla comes from the Orchidaceae family, a tropical orchid, and its scent is instantly recognizable worldwide.",
+     "Vanilla is the second most expensive spice in the world, surpassed only by saffron, confirming the answer."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "vainilla",
+     "vainillas"
+    ],
+    "indizi": [
+     "Se encuentra en la alacena, en el cajón de especias o sobre la encimera.",
+     "Sirve para dar un aroma dulce y cálido a muchos platos y preparaciones.",
+     "Tiene la forma de una vaina larga, oscura y flexible.",
+     "Proviene de una orquídea tropical y tiene un olor inconfundible.",
+     "Es el aroma más caro del mundo después del azafrán."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "La vainilla se guarda en la alacena o el cajón de especias, como un ingrediente más de la cocina.",
+     "Se usa en repostería y bebidas para dar un aroma dulce y cálido, como en helados, pasteles o chocolate caliente.",
+     "La palabra evoca la forma de una vaina larga, oscura y flexible, que es la vaina de la orquídea Vanilla secada.",
+     "Proviene de una orquídea tropical (Vanilla planifolia) y su olor dulce e inconfundible es muy reconocible en la cocina.",
+     "La vainilla es el aroma natural más caro del mundo después del azafrán, por su difícil cultivo y cosecha manual."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "baunilha",
+     "baunilhas"
+    ],
+    "indizi": [
+     "Encontra-se na dispensa, na gaveta de especiarias ou no balcão.",
+     "Serve para dar um perfume doce e quente a muitas receitas e preparações.",
+     "Tem a forma de uma vagem comprida, escura e flexível.",
+     "Provém de uma orquídea tropical e tem um odor inconfundível.",
+     "É o aroma mais caro do mundo, depois do açafrão."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "A baunilha é uma especiaria comum, guardada na dispensa ou gaveta de especiarias.",
+     "A baunilha é usada para dar aroma doce e quente a bolos, sobremesas e outras receitas.",
+     "As vagens de baunilha são longas, escuras e flexíveis, com a forma característica de um tubo fino.",
+     "A baunilha provém da orquídea Vanilla planifolia, tropical, e tem um odor doce e inconfundível.",
+     "A baunilha é o aroma natural mais caro do mundo, superada apenas pelo açafrão."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "vanille",
+     "vanilles"
+    ],
+    "indizi": [
+     "On en trouve dans le garde-manger, dans le tiroir à épices ou sur le comptoir.",
+     "Sert à donner un parfum doux et chaud à de nombreux plats et préparations.",
+     "Se présente sous la forme d'une longue gousse sombre et souple.",
+     "Vient d'une orchidée tropicale et possède un parfum inimitable.",
+     "C'est l'épice la plus chère du monde après le safran."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "On la range avec les épices, en gousse, en poudre ou en extrait.",
+     "Elle parfume gâteaux, crèmes, glaces et boissons.",
+     "Le fruit séché est une gousse longue, sombre et souple.",
+     "Elle vient d'une orchidée grimpante des pays chauds.",
+     "Après le safran, c'est l'épice la plus chère au monde."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Vanille",
+     "Vanillen",
+     "Vanilleschote",
+     "Vanillezucker"
+    ],
+    "indizi": [
+     "Man findet es im Küchenschrank, im Gewürzfach oder auf der Arbeitsplatte.",
+     "Es verleiht vielen Gerichten und Backwaren ein süßes, warmes Aroma.",
+     "Es hat die Form einer langen, dunklen und biegsamen Schote.",
+     "Es stammt von einer tropischen Orchidee und hat einen unverkennbaren Geruch.",
+     "Es ist das teuerste Gewürz der Welt nach Safran."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Vanille ist ein klassisches Gewürz, das man typischerweise im Küchenschrank, Gewürzfach oder auf der Arbeitsplatte findet.",
+     "Vanille verleiht vielen süßen Gerichten, Puddings und Backwaren ihr charakteristisches warmes, süßes Aroma.",
+     "Die Vanilleschote hat die typische Form einer langen, dunklen und biegsamen Schote.",
+     "Vanille stammt von der tropischen Orchidee Vanilla planifolia und hat einen unverkennbaren, süßlichen Geruch.",
+     "Vanille gilt als das zweitteuerste Gewürz der Welt, gleich nach Safran."
+    ]
+   }
+  }
+ },
+ {
+  "id": "mira-v2-surf",
+  "parola": "surf",
+  "difficolta": "normal",
+  "difficolta_mira": "normal",
+  "categoria": "sport",
+  "temi": [
+   "sport",
+   "mare"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "parola comune e indizi validi in tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "surf",
+     "surfista",
+     "surfs"
+    ],
+    "indizi": [
+     "Prima si aspetta, poi ci si lancia verso qualcosa di grande.",
+     "Serve equilibrio, forza e un po' di coraggio.",
+     "Si guarda l'orizzonte e si conta sul momento giusto.",
+     "Bisogna superare le onde prima che raggiungano la riva.",
+     "Uno sport acquatico che si pratica in piedi su una tavola."
+    ],
+    "tipi": [
+     "immagine",
+     "fatto",
+     "fatto",
+     "gioco",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "L'immagine evoca il momento in cui l'atleta prende slancio verso un'onda grande, il tipico momento del surf.",
+     "Il surf richiede equilibrio sulla tavola, forza per remare e coraggio per fronteggiare onde imponenti.",
+     "Il surfista osserva l'orizzonte per scegliere il momento migliore in cui prendere l'onda giusta.",
+     "Nel gioco di parole, 'superare le onde prima della riva' richiama il surfista che cavalca l'onda prima di reach la spiaggia.",
+     "Il surf è uno sport acquatico che si pratica in piedi su una tavola, esattamente come descritto nell'indizio."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "surf",
+     "surfing",
+     "surfs"
+    ],
+    "indizi": [
+     "First there is waiting, then you launch toward something vast.",
+     "It takes balance, strength, and a little courage.",
+     "You watch the horizon and count on the right moment.",
+     "You have to beat the waves before they reach the shore.",
+     "A water sport done standing on a board."
+    ],
+    "tipi": [
+     "immagine",
+     "fatto",
+     "fatto",
+     "gioco",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "(\"Bisogna superare le onde prima che raggiungano la riva\" — gioco sulla doppia lettura: le \"onde\" come problemi da affrontare e le onde del mare; \"raggiungere la riva\" come arrivare al punto di arrivo. In inglese: \"You have to ride the waves before they crash on the shore.\")",
+     ""
+    ],
+    "spiegazioni": [
+     "The image shows a surfer paddling while waiting for a wave, then popping up to launch toward the vast ocean.",
+     "The fact is that surfing requires balance, physical strength, and courage to ride waves successfully.",
+     "The fact describes how surfers watch the horizon and time their move to catch the right wave at the perfect moment.",
+     "In the word game of 'beat the waves,' you must reach the shore before the waves do — a surfer races the waves on a board.",
+     "The fact is that surfing is a water sport performed standing on a surfboard, which directly names the answer."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "surf",
+     "surfista",
+     "surfs"
+    ],
+    "indizi": [
+     "Primero se espera, luego se lanza hacia algo enorme.",
+     "Hace falta equilibrio, fuerza y algo de valor.",
+     "Se mira el horizonte y se confía en el momento justo.",
+     "Hay que cruzar el oleaje antes de que llegue a la orilla.",
+     "Un deporte acuático que se practica de pie sobre una tabla."
+    ],
+    "tipi": [
+     "immagine",
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "La imagen evoca al deportista que aguarda la ola perfecta y luego se lanza sobre ella, acción típica del surf.",
+     "El surf requiere equilibrio sobre la tabla, fuerza física y valor para enfrentarse al mar con oleaje potente.",
+     "El surfista observa el horizonte esperando el momento justo para coger la ola, confiando en su lectura del mar.",
+     "Antes de llegar a la orilla hay que cruzar el oleaje, superando la parte más fuerte de la ola en tabla.",
+     "Es la definición literal del surf: deporte acuático que consiste en deslizarse de pie sobre una tabla sobre las olas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "surfe",
+     "surfista",
+     "surfs"
+    ],
+    "indizi": [
+     "Primeiro espera-se, depois lança-se em direção a algo imenso.",
+     "Exige equilíbrio, força e um pouco de coragem.",
+     "Olha-se para o horizonte e conta-se com o momento certo.",
+     "É preciso vencer as ondas antes que cheguem à praia.",
+     "Esporte aquático que se pratica em pé sobre uma prancha."
+    ],
+    "tipi": [
+     "immagine",
+     "fatto",
+     "fatto",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Na água espera-se a onda certa e depois rema-se para apanhá-la.",
+     "Para ficar de pé na prancha é preciso equilíbrio, força e coragem.",
+     "Os praticantes olham o horizonte à espera da próxima série de ondas.",
+     "Para chegar ao mar aberto é preciso passar a rebentação.",
+     "Desporto em que se desliza de pé numa prancha sobre as ondas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "surf",
+     "surfeur",
+     "surfs"
+    ],
+    "indizi": [
+     "On attend d'abord, puis on se lance vers quelque chose de grand.",
+     "Il faut de l'équilibre, de la force et un peu de courage.",
+     "On regarde l'horizon et on compte sur le bon moment.",
+     "On glisse sur une lame avant qu'elle ne casse sur le rivage.",
+     "Un sport nautique qui se pratique debout sur une planche."
+    ],
+    "tipi": [
+     "immagine",
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "L'image évoque le moment où l'on attend la vague puis on se lance : c'est le départ typique d'un surfeur.",
+     "Équilibre, force et courage sont les trois qualités essentielles exigées par la pratique du surf.",
+     "Regarder l'horizon et attendre la bonne vague est le geste quotidien d'un surfeur qui lit la houle.",
+     "La lame est une métaphore de la vague ; glisser dessus avant la cassure au rivage décrit le surf.",
+     "C'est la définition littérale du surf : un sport nautique où l'on reste debout sur une planche."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Surfen",
+     "Surfens",
+     "Surfer",
+     "Surfs",
+     "Surfsports"
+    ],
+    "indizi": [
+     "Zuerst wartet man geduldig, dann stürzt man sich auf etwas Großes.",
+     "Es braucht Gleichgewicht, Kraft und ein wenig Mut.",
+     "Man blickt zum Horizont und wartet auf den richtigen Moment.",
+     "Man muss die Wellen überwinden, bevor sie den Strand erreichen.",
+     "Ein Wassersport, der auf einem Brett im Stehen betrieben wird."
+    ],
+    "tipi": [
+     "immagine",
+     "fatto",
+     "fatto",
+     "gioco",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "(Welle reiten = surfen; chi cavalca l'onda troppo presto cade)",
+     ""
+    ],
+    "spiegazioni": [
+     "Das Bild zeigt einen Surfer, der geduldig aufs Wasser wartet und dann eine große Welle reitet.",
+     "Surfen erfordert Gleichgewicht auf dem Brett, körperliche Kraft und Mut, um die Welle zu nehmen.",
+     "Der Surfer blickt zum Horizont, um die richtige Welle zu erkennen, und wartet auf den perfekten Moment.",
+     "Wortspiel: Man muss die Wellen überwinden, bevor sie den Strand erreichen – wie ein Surfer weiter draußen surfen muss.",
+     "Die Lösung ist ein Wassersport, bei dem man auf einem Brett (Surfbrett) im Stehen auf Wellen reitet."
+    ]
+   }
+  }
+ }
+]
