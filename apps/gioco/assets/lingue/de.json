@@ -2736,5 +2736,11 @@
  "giocatore": "Spieler",
  "giocatori": "Spieler",
  "spazio": "Leerzeichen",
- "Ultimo · ": "Zuletzt · "
+ "Ultimo · ": "Zuletzt · ",
+ "Il cielo è ancora buio. Trova la tua prima parola e si accende la prima stella.": "Der Himmel ist noch dunkel. Finde dein erstes Wort, dann leuchtet der erste Stern.",
+ "Gioca il primo enigma": "Spiel dein erstes Rätsel",
+ "Ancora nessuna partita": "Noch keine Spiele",
+ "{n} partita registrata": "{n} Spiel gespeichert",
+ "{n} partite registrate": "{n} Spiele gespeichert",
+ "Qui trovi ogni partita: la parola, i tentativi e quanti indizi ti sono serviti.": "Hier siehst du jedes Spiel: das Wort, deine Versuche und wie viele Hinweise du gebraucht hast."
 }

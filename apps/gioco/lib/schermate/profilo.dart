@@ -291,10 +291,16 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                 if (_scheda == 0) ...[
                 const SizedBox(height: 10),
                 CartaDestinazione(
-                  titolo: tr('La tua costellazione'), descrizione: tr('{risolti} parole trovate, una stella per ciascuna.', {'risolti': pr.risolti.length}),
+                  titolo: tr('La tua costellazione'),
+                  // G5: chi ha appena installato non vede «0 parole trovate» ma un invito a giocare
+                  descrizione: pr.risolti.isEmpty
+                      ? tr('Il cielo è ancora buio. Trova la tua prima parola e si accende la prima stella.')
+                      : tr('{risolti} parole trovate, una stella per ciascuna.', {'risolti': pr.risolti.length}),
                   arte: kImgArte('atlante'), icona: Icons.auto_awesome_rounded,
-                  accento: kCiano, azione: tr('Esplora le tue stelle'),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  accento: kCiano, azione: pr.risolti.isEmpty ? tr('Gioca il primo enigma') : tr('Esplora le tue stelle'),
+                  onTap: pr.risolti.isEmpty
+                      ? () => Navigator.of(context).popUntil((r) => r.isFirst)
+                      : () => Navigator.of(context).push(MaterialPageRoute(
                     builder: (_) => SchermataRaccolta(gioco: g))),
                 ),
                 const SizedBox(height: 8),
@@ -312,7 +318,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Color(0xFF3F3578))),
                   leading: const Icon(Icons.history, color: kOro),
                   title: Text(tr('Storico partite'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                  subtitle: Text(tr('{storico} partite registrate', {'storico': pr.storico.length}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+                  subtitle: Text(pr.storico.isEmpty ? tr('Ancora nessuna partita') : trN(pr.storico.length, '{n} partita registrata', '{n} partite registrate'), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                   trailing: const Icon(Icons.chevron_right, color: kOroChiaro),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataStorico(gioco: g))),
                 ),

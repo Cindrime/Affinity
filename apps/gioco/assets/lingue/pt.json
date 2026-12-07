@@ -2736,5 +2736,11 @@
  "giocatore": "jogador",
  "giocatori": "jogadores",
  "spazio": "espaço",
- "Ultimo · ": "Último · "
+ "Ultimo · ": "Último · ",
+ "Il cielo è ancora buio. Trova la tua prima parola e si accende la prima stella.": "O céu ainda está escuro. Encontre sua primeira palavra e a primeira estrela se acende.",
+ "Gioca il primo enigma": "Jogue seu primeiro enigma",
+ "Ancora nessuna partita": "Nenhuma partida ainda",
+ "{n} partita registrata": "{n} partida registrada",
+ "{n} partite registrate": "{n} partidas registradas",
+ "Qui trovi ogni partita: la parola, i tentativi e quanti indizi ti sono serviti.": "Aqui aparece cada partida: a palavra, as tentativas e quantas dicas você usou."
 }

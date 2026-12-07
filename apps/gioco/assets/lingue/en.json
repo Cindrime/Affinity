@@ -2736,5 +2736,11 @@
  "giocatore": "player",
  "giocatori": "players",
  "spazio": "space",
- "Ultimo · ": "Last · "
+ "Ultimo · ": "Last · ",
+ "Il cielo è ancora buio. Trova la tua prima parola e si accende la prima stella.": "The sky is still dark. Find your first word and the first star lights up.",
+ "Gioca il primo enigma": "Play your first puzzle",
+ "Ancora nessuna partita": "No games yet",
+ "{n} partita registrata": "{n} game recorded",
+ "{n} partite registrate": "{n} games recorded",
+ "Qui trovi ogni partita: la parola, i tentativi e quanti indizi ti sono serviti.": "Every game shows up here: the word, your guesses and how many hints you needed."
 }

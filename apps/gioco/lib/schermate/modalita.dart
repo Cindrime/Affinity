@@ -1423,7 +1423,13 @@ class SchermataStorico extends StatelessWidget {
             Intestazione(gioco: gioco, titolo: tr('Storico partite')),
             Expanded(
               child: l.isEmpty
-                  ? MessaggioScena(child: Text(tr('Ancora nessuna partita registrata.'), style: TextStyle(color: kSmorto)))
+                  ? MessaggioScena(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                      Text(tr('Ancora nessuna partita registrata.'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 4),
+                      Text(tr('Qui trovi ogni partita: la parola, i tentativi e quanti indizi ti sono serviti.'), style: const TextStyle(color: kSmorto, fontSize: 13)),
+                      const SizedBox(height: 10),
+                      PulsanteOro(tr('Gioca il primo enigma'), altezza: 42, dimensione: 15, onTap: () => Navigator.of(context).popUntil((r) => r.isFirst)),
+                    ]))
                   : ListView.builder(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
                       itemCount: l.length,
