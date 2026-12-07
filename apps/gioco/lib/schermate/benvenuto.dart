@@ -239,7 +239,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
     final crea = _fase == _Fase.crea;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
-        IconButton(onPressed: _occupato ? null : () => _vai(_Fase.scelta), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+        IconButton(tooltip: tr('Indietro'), onPressed: _occupato ? null : () => _vai(_Fase.scelta), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
         Expanded(child: Text(crea ? tr('Crea il tuo account') : tr('Entra'), style: serif(22))),
       ]),
       const SizedBox(height: 10),
@@ -282,6 +282,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         decoration: _stile(tr('Password'), Icons.lock_outline,
             aiuto: crea ? tr('Almeno 8 caratteri') : null,
             fine: IconButton(
+              tooltip: _vedi ? tr('Nascondi la password') : tr('Mostra la password'),
               onPressed: () => setState(() => _vedi = !_vedi),
               icon: Icon(_vedi ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: kSmorto),
             )),

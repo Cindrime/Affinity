@@ -2796,5 +2796,15 @@
  "piccolo": "klein",
  "medio": "mittel",
  "grande": "groß",
- "TU": "DU"
+ "TU": "DU",
+ "Mostra il codice QR": "QR-Code zeigen",
+ "Copia il codice": "Code kopieren",
+ "Mostra la password": "Passwort zeigen",
+ "Nascondi la password": "Passwort verbergen",
+ "Mappa delle parole trovate da tutti: pizzica per ingrandire, tocca una stella": "Karte der von allen gefundenen Wörter: zum Vergrößern aufziehen, einen Stern antippen",
+ "Giusto! «{p}» era l'intruso.": "Richtig! „{p}“ war der Eindringling.",
+ "No: l'intruso era «{p}».": "Nein: Der Eindringling war „{p}“.",
+ "{n} posizione giusta su 5.": "{n} von 5 Positionen richtig.",
+ "{n} posizioni giuste su 5.": "{n} von 5 Positionen richtig.",
+ "Con VoiceOver: scorri su o giù su una parola per spostarla. Dalla più vicina (in alto) alla più lontana.": "Mit VoiceOver: Auf einem Wort nach oben oder unten wischen, um es zu verschieben. Vom nächsten (oben) zum entferntesten."
 }

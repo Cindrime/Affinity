@@ -70,7 +70,7 @@ class _SchermataProvaState extends State<SchermataProva> {
         child: SafeArea(
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
             TestataScena(arte: 'anfiteatro', child: Row(children: [
-              IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+              IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
               Expanded(child: Text(tr('Prova di grado'), style: serif(24))),
             ])),
             const SizedBox(height: 8),

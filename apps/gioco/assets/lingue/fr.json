@@ -2796,5 +2796,15 @@
  "piccolo": "petit",
  "medio": "moyen",
  "grande": "grand",
- "TU": "TOI"
+ "TU": "TOI",
+ "Mostra il codice QR": "Afficher le code QR",
+ "Copia il codice": "Copier le code",
+ "Mostra la password": "Afficher le mot de passe",
+ "Nascondi la password": "Masquer le mot de passe",
+ "Mappa delle parole trovate da tutti: pizzica per ingrandire, tocca una stella": "Carte des mots trouvés par tous : pincez pour zoomer, touchez une étoile",
+ "Giusto! «{p}» era l'intruso.": "Exact ! «{p}» était l'intrus.",
+ "No: l'intruso era «{p}».": "Non : l'intrus était «{p}».",
+ "{n} posizione giusta su 5.": "{n} position juste sur 5.",
+ "{n} posizioni giuste su 5.": "{n} positions justes sur 5.",
+ "Con VoiceOver: scorri su o giù su una parola per spostarla. Dalla più vicina (in alto) alla più lontana.": "Avec VoiceOver : balayez vers le haut ou le bas sur un mot pour le déplacer. Du plus proche (en haut) au plus éloigné."
 }

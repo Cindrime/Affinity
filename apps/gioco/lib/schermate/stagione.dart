@@ -45,7 +45,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
         child: SafeArea(
           child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
             TestataScena(arte: 'anfiteatro', child: Row(children: [
-              IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+              IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
               Expanded(child: ParoleIntere(tr('Stagione {n}', {'n': n}), righe: 2, allineamento: TextAlign.start, stile: serif(24))),
               TextButton.icon(
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataArchivio(gioco: g))),
@@ -210,7 +210,7 @@ class SchermataArchivio extends StatelessWidget {
         child: SafeArea(
           child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
             TestataScena(arte: 'anfiteatro', child: Row(children: [
-              IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+              IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
               Expanded(child: ParoleIntere(tr('Archivio delle stagioni'), righe: 2, allineamento: TextAlign.start, stile: serif(22))),
             ])),
             if (l.isEmpty)

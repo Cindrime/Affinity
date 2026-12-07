@@ -656,8 +656,8 @@ class _SchermataClubState extends State<SchermataClub> {
         for (final r in c['richieste'] as List)
           Row(children: [
             Expanded(child: Text(tr('@{nick} · liv. {livello}', {'nick': r['nick'], 'livello': r['livello']}), style: const TextStyle(color: kTesto))),
-            IconButton(onPressed: () => _fai('club-accetta', {'nick': r['nick']}), icon: const Icon(Icons.check_circle_outline, color: Color(0xFF7BE0A0))),
-            IconButton(onPressed: () => _fai('club-rifiuta', {'nick': r['nick']}), icon: const Icon(Icons.cancel_outlined, color: Color(0xFFFF8A8A))),
+            IconButton(tooltip: tr('Accetta'), onPressed: () => _fai('club-accetta', {'nick': r['nick']}), icon: const Icon(Icons.check_circle_outline, color: Color(0xFF7BE0A0))),
+            IconButton(tooltip: tr('Rifiuta'), onPressed: () => _fai('club-rifiuta', {'nick': r['nick']}), icon: const Icon(Icons.cancel_outlined, color: Color(0xFFFF8A8A))),
           ]),
       ],
       if (_staff) ...[
@@ -851,7 +851,7 @@ class _SchermataClubState extends State<SchermataClub> {
             onSubmitted: (_) => _cercaClub(),
           ),
         ),
-        IconButton(onPressed: _cercaClub, icon: const Icon(Icons.search, color: kOro)),
+        IconButton(tooltip: tr('Cerca'), onPressed: _cercaClub, icon: const Icon(Icons.search, color: kOro)),
       ]),
       Wrap(spacing: 6, children: [
         FilterChip(label: Text(tr('Aperti'), style: const TextStyle(fontFamily: 'AffinitySans')), selected: _filtri.contains('aperti'), onSelected: (v) => _filtro('aperti', v)),

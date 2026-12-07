@@ -2796,5 +2796,15 @@
  "piccolo": "small",
  "medio": "medium",
  "grande": "large",
- "TU": "YOU"
+ "TU": "YOU",
+ "Mostra il codice QR": "Show QR code",
+ "Copia il codice": "Copy code",
+ "Mostra la password": "Show password",
+ "Nascondi la password": "Hide password",
+ "Mappa delle parole trovate da tutti: pizzica per ingrandire, tocca una stella": "Map of the words found by everyone: pinch to zoom, tap a star",
+ "Giusto! «{p}» era l'intruso.": "Right! «{p}» was the odd one out.",
+ "No: l'intruso era «{p}».": "No: the odd one out was «{p}».",
+ "{n} posizione giusta su 5.": "{n} position right out of 5.",
+ "{n} posizioni giuste su 5.": "{n} positions right out of 5.",
+ "Con VoiceOver: scorri su o giù su una parola per spostarla. Dalla più vicina (in alto) alla più lontana.": "With VoiceOver: swipe up or down on a word to move it. From the closest (top) to the farthest."
 }

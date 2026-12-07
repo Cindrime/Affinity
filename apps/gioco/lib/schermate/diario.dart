@@ -52,7 +52,7 @@ class _SchermataDiarioState extends State<SchermataDiario> {
           child: SafeArea(
             child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
               TestataScena(arte: 'atlante', child: Row(children: [
-                IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+                IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
                 Expanded(child: Text(tr('Il diario di Surrexi'), style: serif(24))),
               ])),
               Center(child: Image.asset(kImgPersonaggio('aehtra', 'posa2'), height: 150)),

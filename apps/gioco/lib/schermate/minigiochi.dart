@@ -253,7 +253,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                     ),
                     Expanded(
                       child: ListView(reverse: true, padding: const EdgeInsets.all(16), children: [
-                        if (_msg != null) Text(_msg!, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
+                        if (_msg != null) TestoAnnunciato(_msg!, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
                         for (final (i, x) in _catena.indexed.toList().reversed)
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 3),
@@ -345,6 +345,8 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
       }
     });
     Effetti.suono(giusto ? 'trovata' : 'freddo');
+    annuncia(context, '${giusto ? tr('Giusto! «{p}» era l\'intruso.', {'p': _intruso}) : tr('No: l\'intruso era «{p}».', {'p': _intruso})} '
+        '${tr('Le altre erano di «{tema}»', {'tema': nomeCategoria(_tema)})}');
     await Future<void>.delayed(const Duration(milliseconds: 1300));
     if (!mounted) return;
     if (++_manche >= 10) {
@@ -552,7 +554,7 @@ class _SchermataPonteState extends State<SchermataPonte> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 18),
                         child: Column(children: [
-                          if (_msg != null) Text(_msg!, textAlign: TextAlign.center, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
+                          if (_msg != null) TestoAnnunciato(_msg!, textAlign: TextAlign.center, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
                           const SizedBox(height: 8),
                           if (_migliore > 0) Text(tr('Il tuo ponte migliore: {migliore}', {'migliore': _pct(_migliore)}), style: const TextStyle(color: kOro)),
                           if (_chiusa && _aehtra != null) ...[
@@ -647,6 +649,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
       _punti += giusti * (20 + 2 * _manche) + (giusti == 5 ? 50 : 0);
     });
     Effetti.suono(giusti >= 4 ? 'trovata' : giusti >= 2 ? 'vicino' : 'freddo');
+    annuncia(context, '${trN(giusti, '{n} posizione giusta su 5.', '{n} posizioni giuste su 5.')} ${tr('Ordine giusto: {giusto}', {'giusto': _giusto.join(', ')})}');
   }
 
   Future<void> _avanti() async {
@@ -682,7 +685,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
                     Text(tr('Manche {manche} di 5 · {punti} punti', {'manche': _manche + 1, 'punti': _punti}), style: const TextStyle(color: kOroChiaro)),
                     const SizedBox(height: 10),
                     Text(_centro.toUpperCase(), style: serif(30)),
-                    Text(tr('Trascina: dalla più vicina (in alto) alla più lontana.'), style: TextStyle(color: kSmorto, fontSize: 13)),
+                    Text(MediaQuery.accessibleNavigationOf(context) ? tr('Con VoiceOver: scorri su o giù su una parola per spostarla. Dalla più vicina (in alto) alla più lontana.') : tr('Trascina: dalla più vicina (in alto) alla più lontana.'), style: TextStyle(color: kSmorto, fontSize: 13)),
                     const SizedBox(height: 10),
                     Expanded(
                       child: ReorderableListView(

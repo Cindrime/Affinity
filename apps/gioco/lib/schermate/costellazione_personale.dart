@@ -26,7 +26,7 @@ class CostellazionePersonale extends StatelessWidget {
     final temi = gruppi.keys.toList()..sort();
     for (final parole in gruppi.values) { parole.sort((a, b) => (a?.parola ?? '').compareTo(b?.parola ?? '')); }
     return Scaffold(body: Cosmo(scena: 'osservatorio', intensitaNebulosa: .56, accento: kCiano, child: SafeArea(child: Column(children: [
-      TestataScena(arte: 'osservatorio', child: Row(children: [IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOro)), Expanded(child: Text(tr('La mia costellazione'), style: serif(21)))])),
+      TestataScena(arte: 'osservatorio', child: Row(children: [IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOro)), Expanded(child: Text(tr('La mia costellazione'), style: serif(21)))])),
       Text('${trN(pr.risolti.length, '{n} stella', '{n} stelle')} · ${trN(temi.length, '{n} costellazione', '{n} costellazioni')}', style: const TextStyle(color: kSmorto)),
       const SizedBox(height: 8),
       Expanded(child: temi.isEmpty ? Center(child: Text(tr('Risolvi il primo enigma per accendere una stella.'), textAlign: TextAlign.center)) : InteractiveViewer(

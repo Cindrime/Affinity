@@ -314,7 +314,9 @@ class _SchermataMappaState extends State<SchermataMappa> {
                         minScale: .2,
                         maxScale: 3,
                         boundaryMargin: const EdgeInsets.all(400),
-                        child: GestureDetector(
+                        child: Semantics(
+                          label: tr('Mappa delle parole trovate da tutti: pizzica per ingrandire, tocca una stella'),
+                          child: GestureDetector(
                           onTapUp: (d) => _tocca(d.localPosition),
                           child: AnimatedBuilder(
                             animation: TickerMode.of(context) ? _battito : kAlwaysDismissedAnimation,
@@ -323,7 +325,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
                               painter: _PittoreMappa(_stelle, _linee, _battito.value, _soglia),
                             ),
                           ),
-                        ),
+                        )),
                       ),
                       Positioned(
                         left: 16,

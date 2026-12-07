@@ -401,7 +401,7 @@ class _AlbumEspansioneState extends State<_AlbumEspansione> {
   Widget build(BuildContext context) => Scaffold(
         body: Cosmo(scena: 'emporio', child: SafeArea(child: Column(children: [
           TestataScena(arte: _arteAlbum(widget.pacchetto), child: Row(children: [
-            IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+            IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
             Expanded(child: Text((widget.pacchetto['titolo'] ?? tr('Espansione')).toString(), style: serif(22))),
           ])),
           Expanded(child: ListView(padding: const EdgeInsets.all(16), children: [

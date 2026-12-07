@@ -168,7 +168,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 4, 16, 0),
                   child: Row(children: [
-                    IconButton(onPressed: _gira ? null : () => Navigator.pop(context),
+                    IconButton(tooltip: tr('Indietro'), onPressed: _gira ? null : () => Navigator.pop(context),
                       icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
                     const Spacer(),
                     Monete(_p.monete, dimensione: 16),

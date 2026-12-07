@@ -86,7 +86,7 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
         child: SafeArea(
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
             TestataScena(arte: 'atlante', child: Row(children: [
-              IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+              IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
               Expanded(child: Text(tr('Categorie'), style: serif(24))),
             ])),
             Padding(

@@ -68,7 +68,7 @@ class _SchermataPostaState extends State<SchermataPosta> {
         child: SafeArea(
           child: Column(children: [
             TestataScena(arte: 'atlante', child: Row(children: [
-              IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+              IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
               Expanded(child: Text(tr('Posta'), style: serif(24))),
             ])),
             Padding(

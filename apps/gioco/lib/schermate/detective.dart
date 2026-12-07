@@ -387,7 +387,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
               TestataScena(
                   arte: 'cittadella',
                   child: Row(children: [
-                    IconButton(tooltip: _dentroCaso ? tr('Torna ai casi') : null,
+                    IconButton(tooltip: _dentroCaso ? tr('Torna ai casi') : tr('Indietro'),
                         onPressed: () => _dentroCaso ? _lascia() : Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
                     Expanded(child: Text(_caso?.titolo ?? tr('Detective'), style: serif(22), overflow: TextOverflow.ellipsis)),
                     if (_caso != null && _fase == _Fase.lettura) Text('${_capitolo + 1}/${_caso!.capitoli.length}  ', style: const TextStyle(color: kSmorto)),

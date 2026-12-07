@@ -2796,5 +2796,15 @@
  "piccolo": "pequeno",
  "medio": "médio",
  "grande": "grande",
- "TU": "VOCÊ"
+ "TU": "VOCÊ",
+ "Mostra il codice QR": "Mostrar código QR",
+ "Copia il codice": "Copiar código",
+ "Mostra la password": "Mostrar senha",
+ "Nascondi la password": "Ocultar senha",
+ "Mappa delle parole trovate da tutti: pizzica per ingrandire, tocca una stella": "Mapa das palavras encontradas por todos: faça pinça para ampliar, toque numa estrela",
+ "Giusto! «{p}» era l'intruso.": "Certo! «{p}» era o intruso.",
+ "No: l'intruso era «{p}».": "Não: o intruso era «{p}».",
+ "{n} posizione giusta su 5.": "{n} posição certa de 5.",
+ "{n} posizioni giuste su 5.": "{n} posições certas de 5.",
+ "Con VoiceOver: scorri su o giù su una parola per spostarla. Dalla più vicina (in alto) alla più lontana.": "Com o VoiceOver: deslize para cima ou para baixo numa palavra para movê-la. Da mais próxima (em cima) à mais distante."
 }

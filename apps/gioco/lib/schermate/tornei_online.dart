@@ -963,7 +963,7 @@ class _SchermataSpettatoreTorneoState extends State<_SchermataSpettatoreTorneo> 
       backgroundColor: kInchiostro,
       body: Cosmo(scena: 'anfiteatro', child: SafeArea(child: Column(children: [
         TestataScena(arte: 'anfiteatro', child: Row(children: [
-          IconButton(onPressed: () => Navigator.pop(context),
+          IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context),
             icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
           Expanded(child: Text(_dati?['finita'] == true ? tr('Riepilogo partita') : tr('Partita in diretta'), style: serif(22, color: kOroTitolo))),
           if (_dati != null && _errore == null && _dati!['finita'] != true)

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'widget/vfx_cosmici.dart';
 import 'servizi/lingua.dart';
@@ -650,6 +651,39 @@ class ColonnaFinestra extends StatelessWidget {
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .88),
         child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: crossAxisAlignment, children: children)),
       );
+}
+
+/// VoiceOver legge [testo] senza che il giocatore debba cercarlo sullo schermo (esito di una mossa).
+void annuncia(BuildContext context, String testo) {
+  if (!context.mounted) return;
+  SemanticsService.sendAnnouncement(View.of(context), testo, Directionality.of(context));
+}
+
+/// Una scritta che VoiceOver legge da sola ogni volta che cambia (messaggi dei minigiochi).
+class TestoAnnunciato extends StatefulWidget {
+  final String testo;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+  const TestoAnnunciato(this.testo, {super.key, this.style, this.textAlign});
+  @override
+  State<TestoAnnunciato> createState() => _TestoAnnunciatoState();
+}
+
+class _TestoAnnunciatoState extends State<TestoAnnunciato> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => annuncia(context, widget.testo));
+  }
+
+  @override
+  void didUpdateWidget(TestoAnnunciato vecchio) {
+    super.didUpdateWidget(vecchio);
+    if (vecchio.testo != widget.testo) annuncia(context, widget.testo);
+  }
+
+  @override
+  Widget build(BuildContext context) => Text(widget.testo, style: widget.style, textAlign: widget.textAlign);
 }
 
 /// G2 · Scala tipografica di Allusive: cinque misure al posto delle cifre scritte a mano.

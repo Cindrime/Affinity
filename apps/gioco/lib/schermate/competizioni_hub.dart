@@ -18,7 +18,7 @@ class SchermataCompetizioni extends StatelessWidget {
     backgroundColor: kInchiostro,
     body: Cosmo(scena: 'anfiteatro', lettura: true, child: SafeArea(child: Column(children: [
       TestataScena(arte: 'anfiteatro', child: Row(children: [
-        IconButton(onPressed: () => Navigator.pop(context),
+        IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context),
           icon: const Icon(Icons.arrow_back_rounded)),
         Expanded(child: Text(tr('Competizioni'), style: serif(23))),
       ])),

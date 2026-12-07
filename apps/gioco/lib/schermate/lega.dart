@@ -59,7 +59,7 @@ class _SchermataLegaState extends State<SchermataLega> {
             onRefresh: _aggiorna,
             child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
               TestataScena(arte: 'anfiteatro', child: Row(children: [
-                IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+                IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
                 Expanded(child: Text(tr('Lega della settimana'), style: serif(24))),
               ])),
               if (!g.account.registrato && widget.prova == null)

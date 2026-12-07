@@ -200,7 +200,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
             child: SafeArea(
               child: Column(children: [
                 TestataScena(arte: 'lanterne', child: Row(children: [
-                  IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+                  IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
                   Expanded(child: Text(tr('Amici e sfide'), style: serif(24))),
                 ])),
                 if (!g.account.registrato && !_prova)
@@ -232,10 +232,12 @@ class _SchermataAmiciState extends State<SchermataAmici> {
             ]),
           ),
           IconButton(
+            tooltip: tr('Mostra il codice QR'),
             icon: const Icon(Icons.qr_code_2, color: kOroChiaro),
             onPressed: codice == null ? null : () => mostraQrAmico(context, codice: codice, nick: g.account.nick),
           ),
           IconButton(
+            tooltip: tr('Copia il codice'),
             icon: const Icon(Icons.copy, color: kOroChiaro),
             onPressed: codice == null
                 ? null
@@ -246,6 +248,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
           ),
           Builder(
             builder: (b) => IconButton(
+              tooltip: tr('Condividi'),
               icon: const Icon(Icons.share, color: kOroChiaro),
               onPressed: codice == null
                   ? null
