@@ -328,7 +328,10 @@ export async function rotteAspetto(req, env, ctx) {
     const movimento = "Subtle ambient loop of the same picture: only small natural motion (falling snow, twinkling stars, soft shimmer, drifting mist). " +
       "Every object keeps exactly the same size, shape and position, nothing grows or zooms, static camera, no camera movement, no new objects, no text";
     const corpo = { prompt: (richiesta ? richiesta + ". " : "") + movimento, riscrivi: false, immagine: b.immagine,
-      larghezza: 576, altezza: 1024, secondi: Math.max(2, Math.min(4, +b.secondi || 4)) };
+      larghezza: 576, altezza: 1024, secondi: Math.max(2, Math.min(3, +b.secondi || 2.5)),
+      // avanti e indietro: finisce dove comincia (loop senza scatti) e si allontana meno dall'immagine;
+      // qualità 5 per stare sotto 1,5 MB (con la neve un video da 4 s a qualità 6 era 1,5 MB)
+      ciclo: true, qualita: 5 };
     const r = await immaginePod(env, corpo, { video: true });
     return J(r, r.status);
   }
