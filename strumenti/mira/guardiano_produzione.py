@@ -1,4 +1,4 @@
-"""Guardiano delle produzioni di Mira sulla A100 (7/12/2026).
+"""Guardiano delle produzioni di Mira sulle macchine Thunder (A100, A6000; 7/12/2026).
 
 Collega i tasti «Pausa / Riprendi» del pannello admin di Allusive (enigmi e casi Detective)
 alle produzioni vere, e manda al server lo stato reale ogni 30 secondi (POST /api/produzione-mira).
@@ -86,19 +86,24 @@ def main():
                     print(time.strftime("%H:%M:%S"), k, "→", "pausa" if voglio[k] else "riprendi", flush=True)
             ps = processi()
             # --- enigmi
-            enigmi = [p for p in ps if nome(p[1], 0) == "python3" and nome(p[1], 1) == "enigmi_v2.py"]
+            # parole nuove (enigmi_v2.py) e Rifai dei rimandati (rifai_enigmi.py): tutte e due sono produzione di enigmi
+            parole = [p for p in ps if nome(p[1], 0) == "python3" and nome(p[1], 1) == "enigmi_v2.py"]
+            rifai = [p for p in ps if nome(p[1], 0) == "python3" and nome(p[1], 1) == "rifai_enigmi.py"]
+            enigmi = parole + rifai
+            cosa = " e ".join(x for x in (f"{len(parole)} gruppi di parole nuove" if parole else "",
+                                          f"{len(rifai)} lavori sui rimandati (Rifai)" if rifai else "") if x)
             if voglio["enigmi"]:
                 open(PAUSA_ENIGMI, "a").close()
             elif os.path.exists(PAUSA_ENIGMI):
                 os.remove(PAUSA_ENIGMI)
             in_attesa = sum(1 for p in enigmi if os.path.exists(f"/tmp/enigmi_v2_in_pausa_{p[0]}"))
             if not enigmi:
-                e = {"stato": "ferma", "processi": 0, "dettaglio": "nessuna produzione di enigmi sulla A100"}
+                e = {"stato": "ferma", "processi": 0, "dettaglio": f"nessun lavoro sugli enigmi sulla {MACCHINA}"}
             elif voglio["enigmi"]:
                 e = {"stato": "in pausa" if in_attesa == len(enigmi) else "si ferma", "processi": len(enigmi),
-                     "dettaglio": f"{in_attesa} di {len(enigmi)} gruppi fermi; gli altri finiscono la parola in corso"}
+                     "dettaglio": f"{in_attesa} di {len(enigmi)} lavori fermi; gli altri finiscono quello in corso ({cosa})"}
             else:
-                e = {"stato": "lavora", "processi": len(enigmi), "dettaglio": f"{len(enigmi)} gruppi di parole in lavorazione"}
+                e = {"stato": "lavora", "processi": len(enigmi), "dettaglio": cosa}
             # --- casi Detective: lo script che li lancia uno dopo l'altro
             lanciatori = [p for p in ps if nome(p[1], 0) == "bash" and nome(p[1], 1).startswith("allusive-detective")]
             casi = [p for p in ps if nome(p[1], 0) == "python3" and nome(p[1], 1) in ("detective_v4.py", "detective_en.py")]
@@ -111,7 +116,7 @@ def main():
                 except OSError:
                     pass
             if not lanciatori and not casi:
-                c = {"stato": "ferma", "processi": 0, "dettaglio": "nessuna produzione di casi sulla A100"}
+                c = {"stato": "ferma", "processi": 0, "dettaglio": f"nessun caso in lavorazione sulla {MACCHINA}"}
             elif voglio["casi"]:
                 c = {"stato": "si ferma" if casi else "in pausa", "processi": len(casi),
                      "dettaglio": "finisce il caso in corso, poi si ferma" if casi else "ferma dopo l'ultimo caso finito"}
