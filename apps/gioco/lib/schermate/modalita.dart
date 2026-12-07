@@ -20,7 +20,6 @@ import '../servizi/modi.dart';
 import 'partita.dart';
 import '../servizi/contenuti_lingua.dart';
 import '../servizi/lingua.dart';
-import '../servizi/categorie_nomi.dart';
 
 void _avviso(BuildContext context, String t, {bool errore = false}) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(t),
@@ -790,7 +789,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
               Expanded(
                 child: ListView(padding: const EdgeInsets.all(16), children: [
                   if (!g.account.registrato) ...[
-                    _ArenaDuello(amichevole: widget.amichevole, classificata: widget.classificata, abilita: g.progressi.livelloOnesto),
+                    _ArenaDuello(amichevole: widget.amichevole, classificata: widget.classificata, abilita: g.account.ratingServer ?? 1000),
                     const SizedBox(height: 12),
                     InvitoAccount(g, widget.amichevole ? tr('Accedi per invitare un amico al duello.') : tr('Accedi per cercare un avversario e giocare un duello online.')),
                   ]
@@ -858,7 +857,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                       ]),
                     ),
                   ] else ...[
-                    _ArenaDuello(amichevole: widget.amichevole, classificata: widget.classificata, abilita: g.progressi.livelloOnesto),
+                    _ArenaDuello(amichevole: widget.amichevole, classificata: widget.classificata, abilita: g.account.ratingServer ?? 1000),
                     const SizedBox(height: 18),
                     Pannello(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -983,7 +982,11 @@ class _ArenaDuello extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text(tr('Stesso enigma · una sola parola vincente'), style: serif(17, color: kTesto), textAlign: TextAlign.center),
                 const SizedBox(height: 4),
-                Text(amichevole ? tr('Sfida fra amici · nessun punto classificata') : tr('Abilità attuale {abilita} · sfida in tempo reale', {'abilita': abilita}),
+                // lo stesso numero della classifica «Classificata 1v1» (rating dei duelli sul server),
+                // non l'abilità stimata dalle partite in solitaria
+                Text(amichevole ? tr('Sfida fra amici · nessun punto classificata')
+                    : classificata ? tr('Rating classificata {abilita} · sfida in tempo reale', {'abilita': abilita})
+                    : tr('Classica online · il rating classificata non cambia'),
                     style: const TextStyle(color: kOroChiaro, fontSize: 12.5, fontWeight: FontWeight.w600)),
               ]),
             ),

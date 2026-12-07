@@ -13,7 +13,6 @@ import 'minigiochi.dart' show moneteMinigioco;
 import 'partita.dart';
 import '../servizi/contenuti_lingua.dart';
 import '../servizi/lingua.dart';
-import '../servizi/categorie_nomi.dart';
 
 // ================================================================ idea 27: avventura a mondi
 
@@ -46,6 +45,9 @@ List<Mondo> mondiAvventura(Gioco g) {
 }
 
 /// Stelle di un livello: 3 se trovata con al massimo 2 indizi, 2 con 3-4, 1 altrimenti.
+/// Nel riepilogo del premio: le stelle dell'Avventura contano solo gli indizi (come sulla mappa).
+String get regolaStelleAvventura => tr('Avventura: 3 stelle con 1-2 indizi, 2 con 3-4, 1 con 5.');
+
 int stelleDa(Partita p) => !p.risolta ? 0 : p.indiziUsati <= 2 ? 3 : p.indiziUsati <= 4 ? 2 : 1;
 
 /// Livello boss di un mondo (dicembre 2026): l'enigma più difficile del tema fuori dai 10 livelli
@@ -104,6 +106,8 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
         enigma: e,
         modo: Modo.classic,
         titolo: tr('{tema} · LIVELLO {n}', {'tema': nomeTema(m.tema).toUpperCase(), 'n': k + 1}),
+        stelleDi: stelleDa,
+        regolaStelle: regolaStelleAvventura,
         onFine: (p) {
           final s = stelleDa(p);
           if (s > (_stelle[e.id] ?? 0)) {
@@ -161,6 +165,8 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
         modo: Modo.classic,
         titolo: '👑 BOSS · ${nomeTema(m.tema).toUpperCase()}',
         limite: const Duration(minutes: 2),
+        stelleDi: stelleDa,
+        regolaStelle: regolaStelleAvventura,
         onFine: (p) => stelle = stelleDa(p),
       ),
     ));

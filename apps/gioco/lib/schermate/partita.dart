@@ -60,6 +60,9 @@ class SchermataPartita extends StatefulWidget {
 
   /// Chiamato a fine partita con il risultato (sfide tra amici, Detective…).
   final void Function(Partita p)? onFine;
+  /// Modalità con stelle proprie (Avventura): il riepilogo mostra queste, non quelle della partita.
+  final int Function(Partita p)? stelleDi;
+  final String? regolaStelle;
 
   /// Lampo: tempo massimo; allo scadere l'enigma si chiude da solo.
   final Duration? limite;
@@ -79,6 +82,8 @@ class SchermataPartita extends StatefulWidget {
       required this.modo,
       this.titolo, this.etichettaUscita, this.etichettaContinua, this.avventura = false, this.classica = false,
       this.onFine,
+      this.stelleDi,
+      this.regolaStelle,
       this.limite,
       this.onMossa,
       this.ripresaDuello, this.salvaDuello, this.duelloConcluso, this.sopra});
@@ -506,6 +511,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     final prossimo = await mostraFineGioco(context, _p, widget.gioco, r, uscita: widget.etichettaUscita, continua: widget.etichettaContinua,
         commento: widget.classica ? VociClassica.finale(_p) : null, percorsoSolo: widget.percorsoSolo,
         senzaPremi: widget.pistaAllenamento != null || widget.allenamentoOffline,
+        stelle: widget.stelleDi?.call(_p), regolaStelle: widget.regolaStelle,
         salvaRivincita: !widget.allenamentoOffline && widget.pistaAllenamento == null &&
             widget.modo == Modo.classic && widget.onFine == null);
     if (!mounted) return;

@@ -32,7 +32,7 @@ final premiRuota = <PremioRuota>[
   }, raro: true),
 ];
 
-/// Ruota della fortuna: un giro gratis al giorno guardando un video, oppure 50 monete.
+/// Ruota delle stelle: un giro gratis al giorno guardando un video, oppure 50 monete.
 class SchermataRuota extends StatefulWidget {
   final Gioco gioco;
   const SchermataRuota({super.key, required this.gioco});

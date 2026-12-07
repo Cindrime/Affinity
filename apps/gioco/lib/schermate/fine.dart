@@ -38,7 +38,7 @@ String? _statisticheDifficolta(Map<String, dynamic>? dati) {
 
 /// Fine partita nello stile del gioco web: la parola, la definizione (resta leggibile
 /// finché non si va avanti), stelle e punti. Restituisce true per il prossimo enigma.
-Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompensa r, {String? uscita, String? continua, Commento? commento, bool percorsoSolo = false, bool salvaRivincita = false, bool senzaPremi = false}) async {
+Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompensa r, {String? uscita, String? continua, Commento? commento, bool percorsoSolo = false, bool salvaRivincita = false, bool senzaPremi = false, int? stelle, String? regolaStelle}) async {
   final esito = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
@@ -46,7 +46,7 @@ Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompens
     isDismissible: false,
     enableDrag: false,
     backgroundColor: Colors.transparent,
-    builder: (c) => _Fine(p: p, g: g, r: r, uscita: uscita, continua: continua, commento: commento, percorsoSolo: percorsoSolo, salvaRivincita: salvaRivincita, senzaPremi: senzaPremi),
+    builder: (c) => _Fine(p: p, g: g, r: r, uscita: uscita, continua: continua, commento: commento, percorsoSolo: percorsoSolo, salvaRivincita: salvaRivincita, senzaPremi: senzaPremi, stelle: stelle, regolaStelle: regolaStelle),
   );
   // F5: dopo il terzo Daily vinto, a fine partita già chiusa, la finestra di Apple per la recensione
   if (p.modo == Modo.daily && p.risolta && !senzaPremi) unawaited(Recensione.dailyVinto());
@@ -60,7 +60,11 @@ class _Fine extends StatelessWidget {
   final String? uscita, continua;
   final Commento? commento;
   final bool percorsoSolo, salvaRivincita, senzaPremi;
-  const _Fine({required this.percorsoSolo, required this.salvaRivincita, required this.senzaPremi,required this.p, required this.g, required this.r, this.uscita, this.continua, this.commento});
+  /// Stelle di una modalità con regole sue (Avventura: dagli indizi), al posto di quelle della partita.
+  final int? stelle;
+  final String? regolaStelle;
+  int get _stelle => stelle ?? p.stelle;
+  const _Fine({this.stelle, this.regolaStelle, required this.percorsoSolo, required this.salvaRivincita, required this.senzaPremi,required this.p, required this.g, required this.r, this.uscita, this.continua, this.commento});
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +125,7 @@ class _Fine extends StatelessWidget {
             const SizedBox(height: 6),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               for (var i = 0; i < 3; i++)
-                Icon(i < p.stelle ? Icons.star_rounded : Icons.star_outline_rounded, color: kOro, size: 34),
+                Icon(i < _stelle ? Icons.star_rounded : Icons.star_outline_rounded, color: kOro, size: 34),
             ]),
           ],
           if (p.tentativi.isNotEmpty) ...[
@@ -210,7 +214,7 @@ class _Fine extends StatelessWidget {
             if (p.comboMassima >= 2) _Dato(tr('Combo'), '×${p.comboMassima + 1}'),
           ]),
           const SizedBox(height: 8),
-          _DettaglioRicompensa(p: p),
+          _DettaglioRicompensa(p: p, stelle: _stelle, regola: regolaStelle),
 
           if (r.scudiUsati > 0) ...[
             const SizedBox(height: 8),
@@ -281,7 +285,9 @@ class _ForzierePartitaState extends State<_ForzierePartita> {
 
 class _DettaglioRicompensa extends StatelessWidget {
   final Partita p;
-  const _DettaglioRicompensa({required this.p});
+  final int stelle;
+  final String? regola;
+  const _DettaglioRicompensa({required this.p, required this.stelle, this.regola});
 
   @override
   Widget build(BuildContext context) {
@@ -298,7 +304,8 @@ class _DettaglioRicompensa extends StatelessWidget {
             Text(tr('Difficoltà: {base} punti base', {'base': f.base})),
             Text(tr('Indizi: {indizi} · Tentativi: {tentativi} · Extra: {extra}', {'indizi': fattore(f.indizi), 'tentativi': fattore(f.tentativi), 'extra': fattore(f.extra)})),
             const SizedBox(height: 6),
-            Text(tr('{punti} punti partita · {monete} monete base · {stelle}/3 stelle', {'punti': p.punti, 'monete': p.monete, 'stelle': p.stelle}), style: const TextStyle(color: kOroChiaro)),
+            Text(tr('{punti} punti partita · {monete} monete base · {stelle}/3 stelle', {'punti': p.punti, 'monete': p.monete, 'stelle': stelle}), style: const TextStyle(color: kOroChiaro)),
+            if (regola != null) Text(regola!, style: TextStyle(color: kSmorto)),
             Text(tr('Le monete base dipendono da tentativi e indizi. Con un extra, si dimezzano e il risultato vale una stella.'),
               style: TextStyle(color: kSmorto)),
           ] else

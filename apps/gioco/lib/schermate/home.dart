@@ -942,7 +942,7 @@ class _PulsanteRuotaHome extends StatelessWidget {
   final VoidCallback onTap;
   const _PulsanteRuotaHome({required this.onTap});
   @override
-  Widget build(BuildContext context) => Semantics(button: true, label: tr('Ruota della fortuna'),
+  Widget build(BuildContext context) => Semantics(button: true, label: tr('Ruota delle stelle'),
     child: InkWell(customBorder: const CircleBorder(), onTap: onTap,
       child: Image.asset('assets/grafica/arte/ruota_astrale.webp', width: 74, height: 74)));
 }
