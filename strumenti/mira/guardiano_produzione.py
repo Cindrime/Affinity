@@ -16,7 +16,7 @@ All'avvio il guardiano NON applica l'interruttore che trova (poteva essere rimas
 segue solo i cambi fatti dopo. Non cancella file, non uccide processi, non riavvia servizi.
 Gira con la cartella di lavoro fuori da /workspace/allusive, così da solo non tiene accesa la macchina.
 
-Uso: AFFINITY_TOKEN=... python3 guardiano_produzione.py
+Uso: AFFINITY_TOKEN=... [MACCHINA=A6000 ALLUSIVE_LAVORO=/workspace/lavoro] python3 guardiano_produzione.py
 """
 import json, os, signal, threading, time, urllib.parse, urllib.request
 
@@ -27,6 +27,9 @@ UA = "allusive-mira-a100/1.0"
 SERVER = os.environ.get("AFFINITY_SERVER", "https://affinity.sascau1607.workers.dev")
 LAVORO = os.environ.get("ALLUSIVE_LAVORO", "/workspace/allusive/lavoro")
 PAUSA_ENIGMI = os.path.join(LAVORO, "PAUSA_ENIGMI")
+# nome della macchina nel pannello (A100, A6000…); il Segnala dei casi gira solo dove RIVEDI_CASI=1 (sulla A100)
+MACCHINA = os.environ.get("MACCHINA", "A100")
+RIVEDI = os.environ.get("RIVEDI_CASI", "1" if MACCHINA == "A100" else "0") == "1"
 GIRO = 30
 OGNI_REVISIONE = 600
 REVISIONE = {"filo": None, "ultimo": 0.0, "esito": ""}
@@ -115,7 +118,7 @@ def main():
             else:
                 c = {"stato": "lavora", "processi": len(casi), "dettaglio": "scrive un caso" if casi else "tra un caso e l'altro"}
             filo = REVISIONE["filo"]
-            if (filo is None or not filo.is_alive()) and time.time() - REVISIONE["ultimo"] >= OGNI_REVISIONE:
+            if RIVEDI and (filo is None or not filo.is_alive()) and time.time() - REVISIONE["ultimo"] >= OGNI_REVISIONE:
                 REVISIONE["ultimo"] = time.time()
                 REVISIONE["filo"] = threading.Thread(target=revisione, daemon=True)
                 REVISIONE["filo"].start()
@@ -123,7 +126,7 @@ def main():
                 c["dettaglio"] = (c["dettaglio"] + " · " if c["processi"] else "") + "Mira corregge i casi segnalati"
             elif REVISIONE["esito"]:
                 c["dettaglio"] += " · " + REVISIONE["esito"]
-            chiama("POST", {"enigmi": e, "casi": c})
+            chiama("POST", {"nome": MACCHINA, "enigmi": e, "casi": c})
         except Exception as err:  # la rete o il server possono mancare: si riprova al giro dopo
             print("errore:", err, flush=True)
         time.sleep(GIRO)
