@@ -925,14 +925,21 @@ class Gioco {
         }
       } catch (_) {}
     }
+    final e = _dailyServer ?? catalogo.daily(oggiDaily);
+    _indizioWidget = (giorno: Progressi.giorno(oggiDaily), testo: WidgetHome.indizioPerWidget(e.indizi));
     aggiornaWidget();
-    return _dailyServer ?? catalogo.daily(oggiDaily);
+    return e;
   }
 
-  /// Widget Daily della Home dell'iPhone: si ridisegna solo se serie, giorno o tema cambiano.
+  /// Il primo indizio del Daily di oggi (nella lingua del giocatore) per il widget della Home.
+  ({String giorno, String testo})? _indizioWidget;
+
+  /// Widget Daily della Home dell'iPhone: si ridisegna solo se serie, giorno, tema,
+  /// primo indizio o lingua cambiano.
   void aggiornaWidget() {
     final p = progressi;
-    WidgetHome.aggiorna(serie: p.serieDaily, ultimaDaily: p.ultimaDaily, scudi: p.scudi, tema: temaDaily);
+    WidgetHome.aggiorna(serie: p.serieDaily, ultimaDaily: p.ultimaDaily, scudi: p.scudi, tema: temaDaily,
+        indizio: _indizioWidget?.testo, giornoIndizio: _indizioWidget?.giorno, lingua: Lingua.codice.value);
   }
 
   /// Archivio dei Daily (F3): i giorni degli ultimi 30 (oggi escluso), dal più recente.

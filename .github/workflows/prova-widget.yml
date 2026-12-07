@@ -1,0 +1,43 @@
+name: Prova widget iPhone
+# Controllo veloce dei widget della Home (Daily e Detective) su ogni PR che li tocca:
+# il codice Swift deve compilare per iOS 14 e la parte Dart deve passare analisi e prove.
+# Non costruisce l'app e non pubblica nulla.
+on:
+  pull_request:
+    paths:
+      - 'apps/gioco/ios_extra/AllusiveWidget/**'
+      - 'apps/gioco/lib/servizi/widget_home.dart'
+      - 'apps/gioco/lib/servizi/copertine_casi.dart'
+      - 'apps/gioco/test/widget_home_test.dart'
+      - '.github/workflows/prova-widget.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  swift:
+    runs-on: macos-15
+    defaults: { run: { working-directory: apps/gioco } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Il codice Swift del widget compila per iOS 14
+        run: |
+          xcrun -sdk iphoneos swiftc -typecheck -parse-as-library -application-extension \
+            -target arm64-apple-ios14.0 ios_extra/AllusiveWidget/AllusiveWidget.swift
+  dart:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/gioco } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chiave per scaricare aehtra_core
+        working-directory: .
+        env: { CHIAVE: '${{ secrets.AEHTRA_DEPLOY_KEY }}' }
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s' "$CHIAVE" | tr -d ' \r\n' | base64 -d > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable }
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test test/widget_home_test.dart
