@@ -287,7 +287,7 @@ export const AETHRA_TETTO_GIORNO = 200; // anche «senza limiti» ha un tetto di
 export const MODI_SURREXI = ["spenta", "monete", "soldi"];
 export const VIAGGIO_SURREXI = "Dalla stella più lontana, Surrexi ha visto accendersi la tua costellazione. Sta seguendo quella luce. Continua a giocare: potresti essere tra i primi a incontrarla.";
 // Allusive Plus pagato con le monete (quando «Monete e Plus» è su «monete»): stessi vantaggi dell'abbonamento
-export const PLUS_MONETE = { monete: 6000, giorni: 30, nome: "Allusive Plus per 30 giorni" };
+export const PLUS_MONETE = { monete: 10000, giorni: 30, nome: "Allusive Plus per 30 giorni" };
 
 // ---- acquisti con soldi veri (App Store): prodotti da creare in App Store Connect con questi ID
 export const PRODOTTO_PLUS = "affinity_plus_mensile";

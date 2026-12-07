@@ -1665,7 +1665,7 @@ test("lega a divisioni: a fine settimana i primi 5 salgono e gli ultimi 5 scendo
 test("Surrexi per i giocatori: l'admin sceglie spenta, monete o soldi veri per la chat e per «Monete e Plus»", async () => {
   const a = crea();
   const admin = await a.giocatore("admin1", { admin: true });
-  const g = await a.giocatore("teo", { monete: 9000 });
+  const g = await a.giocatore("teo", { monete: 20000 });
   await attiva(a, admin);
   const pub = async () => (await a.chiama("/api/surrexi-giocatori")).j;
   const parla = (n) => a.chiama("/api/aethra-gioco/parla", { token: g.token, corpo: { chiave: "msg-modo-" + n + "000", messaggi: [{ role: "user", content: "ciao" }] } });
