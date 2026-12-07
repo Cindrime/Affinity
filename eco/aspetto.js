@@ -195,11 +195,14 @@ export async function proposteScritta(env, { originale, attuale, richiesta, dove
 }
 
 /** Immagine da FLUX sul pod di Mira (stesso gateway delle immagini di Mira, coda a bassa priorità). */
-export async function immaginePod(env, corpo) {
+// sfondo: lavoro automatico (copertine dei casi) che non deve contare come uso della macchina
+// né tenerla accesa; sveglia(ultimoUso) decide se la macchina è già sveglia per qualcun altro.
+export async function immaginePod(env, corpo, { sfondo = false, sveglia = null } = {}) {
   if (!env.AEHTRA_CHATPOD) return { errore: "Le immagini non sono collegate a questo server.", status: 503 };
   let pod;
-  try { pod = await env.AEHTRA_CHATPOD.attuale(); } catch (e) { pod = null; }
+  try { pod = await env.AEHTRA_CHATPOD.attuale(sfondo ? { sfondo: true } : undefined); } catch (e) { pod = null; }
   if (!pod) return { errore: "Il pod è spento o in preparazione: le immagini non sono disponibili adesso.", status: 503 };
+  if (sveglia && !sveglia(pod.ultimoUso)) return { errore: "La macchina non è in uso: le immagini di fondo aspettano.", status: 503, riposo: true };
   const thunder = pod.provider === "thunder" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(pod.id);
   if (!thunder && !/^[a-z0-9]{1,40}$/.test(String(pod.id))) return { errore: "Pod non valido.", status: 503 };
   if (!pod.token) return { errore: "Questo pod non accetta richieste di immagini dal gioco.", status: 503 };
