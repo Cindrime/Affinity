@@ -56,6 +56,15 @@ const _misure = <(String, String)>[
 
 const _personaggi = ['aehtra', 'atlas', 'echo', 'loki', 'nova', 'nyx'];
 const _pose = ['base', 'parla', 'posa2'];
+/// Com'è fatto ogni personaggio: aiuta FLUX a tenere il volto mentre cambia l'abito (img2img).
+const _aspettoPers = {
+  'aehtra': 'young woman with long silver-white hair, golden tiara with a blue gem, gold and blue armor',
+  'atlas': 'bearded man with dark hair, navy and gold coat, holding a glowing golden orb',
+  'echo': 'young person with short teal hair, big golden headphones, green hoodie',
+  'loki': 'confident man with dark curly hair, black jacket with orange glowing edges, holding a tarot card, arms crossed',
+  'nova': 'young woman with long curly red hair, golden armor with a cyan gem',
+  'nyx': 'mysterious young woman with long wavy silver-lavender hair, violet eyes, gold circlet with a violet gem, golden halo disc behind her head',
+};
 String _nomePers(String p) => p[0].toUpperCase() + p.substring(1);
 
 Future<(Map<String, dynamic>?, String?)> _post(Gioco g, String rotta, Map<String, dynamic> dati, {int secondi = 60}) async {
@@ -891,7 +900,9 @@ class _EditorSkinState extends State<EditorSkin> with _Salvataggio {
   late final soglia = TextEditingController(text: '${(v['regola'] as Map?)?['soglia'] ?? 10}');
   late final prezzo = TextEditingController(text: '${v['prezzo'] ?? 1200}');
   late final prompt = TextEditingController(text: '${v['prompt'] ?? ''}');
-  double forza = .5;
+  // prove sulla A100 (7/12): a 0,75 l'abito cambia poco, a 0,85 il volto si perde; 0,8 con la
+  // descrizione del personaggio tiene il volto e cambia l'abito
+  double forza = .8;
   late final Map<String, String> impronte = Map<String, String>.from((v['pose'] as Map?) ?? const {});
   final Map<String, Uint8List> nuove = {}, originali = {};
 
@@ -931,7 +942,7 @@ class _EditorSkinState extends State<EditorSkin> with _Salvataggio {
       if (o == null) continue;
       final base = await _suFondoScuro(o);
       final (b, e) = await _immagineFlux(g, {
-        'prompt': '${_nomePers(pers)}, the same character with the same face, hair and pose, now: $t',
+        'prompt': '${_nomePers(pers)}, ${_aspettoPers[pers] ?? 'the same character'}, same face, hair and pose, now: $t',
         'stile': false, 'trasparente': true, 'base': base64Encode(base), 'forza': forza, 'larghezza': 1024, 'altezza': 1024,
       }, (s) { if (mounted) setState(() => attesa = 'Posa ${_pose.indexOf(p) + 1} di 3 · $s'); });
       if (!mounted) return;
@@ -1020,7 +1031,7 @@ class _EditorSkinState extends State<EditorSkin> with _Salvataggio {
         Row(children: [
           const Text('Quanto cambiare', style: TextStyle(color: kTesto)),
           Expanded(
-            child: Slider(value: forza, min: .3, max: .75, divisions: 3, label: forza <= .35 ? 'Poco' : forza >= .7 ? 'Tanto' : 'Medio', onChanged: occupato ? null : (x) => setState(() => forza = x)),
+            child: Slider(value: forza, min: .7, max: .85, divisions: 3, label: forza <= .7 ? 'Poco' : forza >= .85 ? 'Tanto (il volto può cambiare)' : 'Medio', onChanged: occupato ? null : (x) => setState(() => forza = x)),
           ),
         ]),
         const Text('Mira parte dal personaggio originale, così la faccia resta riconoscibile. Più cambi, più la skin è diversa (e rischia di somigliare meno).',

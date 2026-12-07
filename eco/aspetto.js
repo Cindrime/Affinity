@@ -323,7 +323,9 @@ export async function rotteAspetto(req, env, ctx) {
     }
     if (typeof b.immagine !== "string" || b.immagine.length < 100 || b.immagine.length > 1400000) return J({ errore: "Serve l'immagine da animare." }, 400);
     const richiesta = String(b.prompt || "").trim().slice(0, 600);
-    const movimento = "Gentle seamless ambient loop, subtle motion only, static camera, no camera movement, no new objects, no text";
+    // prova del 7/12: con «pulsa» la stella diventava enorme; così ogni cosa resta com'è e si muove poco
+    const movimento = "Subtle ambient loop of the same picture: only small natural motion (falling snow, twinkling stars, soft shimmer, drifting mist). " +
+      "Every object keeps exactly the same size, shape and position, nothing grows or zooms, static camera, no camera movement, no new objects, no text";
     const corpo = { prompt: (richiesta ? richiesta + ". " : "") + movimento, riscrivi: false, immagine: b.immagine,
       larghezza: 576, altezza: 1024, secondi: Math.max(2, Math.min(4, +b.secondi || 4)) };
     const r = await immaginePod(env, corpo, { video: true });
