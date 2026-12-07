@@ -8,7 +8,7 @@
 //
 // Ogni voce può avere «dal» e «al» (ISO): i temi delle feste useranno lo stesso manifesto, con le date.
 import { DurableObject } from "cloudflare:workers";
-import { catalogoPubblico, immaginiCatalogo, operaCatalogo, traduci, STILE_PREMIO, STILE_OGGETTO, TIPI_PREMIO, RARITA } from "./catalogo.js";
+import { catalogoPubblico, immaginiCatalogo, operaCatalogo, traduci, STILE_PREMIO, STILE_OGGETTO, STILE_SCENA, TIPI_PREMIO, RARITA } from "./catalogo.js";
 import { FESTE, ORIGINALI, POSTI, immaginiTemi, occasioni, operaTemi, passoTemi, pulisciTemi, romaGiorno, temiPubblici } from "./temi_feste.js";
 
 const MODELLI_TESTO = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/google/gemma-4-26b-a4b-it"];
@@ -138,6 +138,8 @@ function tipoDaByte(b) {
   if (b[0] === 0xff && b[1] === 0xd8) return "image/jpeg";
   if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "image/png";
   if (b[0] === 0x52 && b[1] === 0x49 && b[8] === 0x57 && b[9] === 0x45) return "image/webp";
+  // mp4: «ftyp» dal quarto byte (sfondi animati del catalogo, video LTX)
+  if (b[4] === 0x66 && b[5] === 0x74 && b[6] === 0x79 && b[7] === 0x70) return "video/mp4";
   return null;
 }
 
@@ -182,6 +184,7 @@ export async function promptImmagine(env, richiesta, { stile = true, descrizione
   const p = (json(t)?.prompt || "").toString().trim() || richiesta;
   // premi e bundle: sempre lo stesso modello (forma, sfondo nero da togliere, colori della rarità)
   if (STILE_PREMIO[oggetto]) return (STILE_PREMIO[oggetto] + ": " + p + ". " + (ACCENTI[rarita] || "") + STILE_OGGETTO).slice(0, 1400);
+  if (STILE_SCENA[oggetto]) return (p + ". " + (ACCENTI[rarita] || "") + STILE_SCENA[oggetto]).slice(0, 1400);
   return (stile ? p + " " + STILE : p).slice(0, 1400);
 }
 
@@ -206,7 +209,7 @@ export async function proposteScritta(env, { originale, attuale, richiesta, dove
 /** Immagine da FLUX sul pod di Mira (stesso gateway delle immagini di Mira, coda a bassa priorità). */
 // sfondo: lavoro automatico (copertine dei casi) che non deve contare come uso della macchina
 // né tenerla accesa; sveglia(ultimoUso) decide se la macchina è già sveglia per qualcun altro.
-export async function immaginePod(env, corpo, { sfondo = false, sveglia = null } = {}) {
+export async function immaginePod(env, corpo, { sfondo = false, sveglia = null, video = false } = {}) {
   if (!env.AEHTRA_CHATPOD) return { errore: "Le immagini non sono collegate a questo server.", status: 503 };
   let pod;
   try { pod = await env.AEHTRA_CHATPOD.attuale(sfondo ? { sfondo: true } : undefined); } catch (e) { pod = null; }
@@ -218,15 +221,19 @@ export async function immaginePod(env, corpo, { sfondo = false, sveglia = null }
   const host = thunder ? pod.id + "-8000.thundercompute.net" : pod.id + "-8000.proxy.runpod.net";
   let r;
   try {
-    r = await (env.FETCH_POD || fetch)("https://" + host + "/v1/surrexi2/immagini", {
+    r = await (env.FETCH_POD || fetch)("https://" + host + (video ? "/v1/surrexi2/video" : "/v1/surrexi2/immagini"), {
       method: "POST", redirect: "manual", body: JSON.stringify(corpo),
       headers: { "content-type": "application/json", "x-surrexi2-token": pod.token },
       signal: AbortSignal.timeout(175000),
     });
   } catch (e) { return { errore: "Il pod non risponde: riprova tra poco.", status: 503 }; }
-  if (r.status === 404 && !corpo.lavoro) return { errore: "Le immagini non sono ancora attive su questo pod.", status: 503 };
+  if (r.status === 404 && !corpo.lavoro) return { errore: video ? "I video non sono attivi su questa macchina." : "Le immagini non sono ancora attive su questo pod.", status: 503 };
   const j = await r.json().catch(() => ({}));
   if (r.status === 202) return { lavoro: j.lavoro, davanti: j.davanti || 0, status: 202 };
+  if (video) {
+    if (!r.ok || !j.video) return { errore: j.errore || j.detail || "Video non riuscito: riprova.", status: r.status >= 400 ? r.status : 502 };
+    return { video: j.video, seme: j.seme, ms: j.ms, status: 200 };
+  }
   if (!r.ok || !j.immagine) return { errore: j.errore || j.detail || "Immagine non riuscita: riprova.", status: r.status >= 400 ? r.status : 502 };
   return { immagine: j.immagine, seme: j.seme, ms: j.ms, status: 200 };
 }
@@ -291,13 +298,13 @@ export async function rotteAspetto(req, env, ctx) {
     const richiesta = String(b.prompt || "").trim();
     if (richiesta.length < 3 || richiesta.length > 800) return J({ errore: "Scrivi cosa vuoi nell'immagine (da 3 a 800 caratteri)." }, 400);
     const larghezza = mult16(+b.larghezza || 1024), altezza = mult16(+b.altezza || 1024);
-    const oggetto = STILE_PREMIO[b.oggetto] ? b.oggetto : "";
+    const oggetto = STILE_PREMIO[b.oggetto] || STILE_SCENA[b.oggetto] ? b.oggetto : "";
     const prompt = await promptImmagine(env, richiesta, { stile: b.stile !== false, descrizione: String(b.descrizione || "").slice(0, 200), oggetto, rarita: RARITA.includes(b.rarita) ? b.rarita : "" });
     // riscrivi:false = il prompt è già pronto, così la richiesta non passa da Mira (llama-server)
     const corpo = { prompt, larghezza, altezza, riscrivi: false };
     if (Number.isInteger(b.seme)) corpo.seme = b.seme;
     // premi e skin: sfondo tolto sul pod (rembg); skin: si parte dall'immagine originale del personaggio
-    if (oggetto || b.trasparente === true) corpo.trasparente = true;
+    if ((oggetto && !STILE_SCENA[oggetto]) || b.trasparente === true) corpo.trasparente = true;
     if (typeof b.base === "string" && b.base.length > 100) {
       if (b.base.length > 1400000) return J({ errore: "Immagine di partenza troppo grande." }, 413);
       corpo.base = b.base;
@@ -305,6 +312,22 @@ export async function rotteAspetto(req, env, ctx) {
     }
     const r = await immaginePod(env, corpo);
     return J({ ...r, prompt }, r.status);
+  }
+  if (cosa === "studio-genera-video") {
+    // sfondo animato (fase 2 dello Studio): LTX-Video sulla A100, solo lì; parte da un'immagine già fatta
+    if (typeof b.lavoro === "string") {
+      if (!/^[0-9a-f]{12}$/.test(b.lavoro)) return J({ errore: "Lavoro non valido." }, 400);
+      const r = await immaginePod(env, { lavoro: b.lavoro }, { video: true });
+      if (r.status === 200 && r.video && r.video.length > MAX_IMMAGINE * 4 / 3) return J({ errore: "Il video è troppo pesante (oltre 1,5 MB): riprova più corto." }, 413);
+      return J(r, r.status);
+    }
+    if (typeof b.immagine !== "string" || b.immagine.length < 100 || b.immagine.length > 1400000) return J({ errore: "Serve l'immagine da animare." }, 400);
+    const richiesta = String(b.prompt || "").trim().slice(0, 600);
+    const movimento = "Gentle seamless ambient loop, subtle motion only, static camera, no camera movement, no new objects, no text";
+    const corpo = { prompt: (richiesta ? richiesta + ". " : "") + movimento, riscrivi: false, immagine: b.immagine,
+      larghezza: 576, altezza: 1024, secondi: Math.max(2, Math.min(4, +b.secondi || 4)) };
+    const r = await immaginePod(env, corpo, { video: true });
+    return J(r, r.status);
   }
   if (cosa.startsWith("studio-")) return rotteCatalogo(env, cosa, b, admin);
   if (cosa === "aspetto-tema-azione") {
@@ -354,10 +377,10 @@ async function rotteCatalogo(env, cosa, b, admin) {
     return J(await r.json(), r.status);
   };
   if (cosa === "studio-carica-immagine") {
-    let dati; try { dati = daBase64(String(b.immagine || "")); } catch (e) { return J({ errore: "Immagine non leggibile." }, 400); }
-    if (!dati.length || dati.length > MAX_IMMAGINE) return J({ errore: "Immagine vuota o troppo grande (massimo 1,5 MB)." }, 400);
+    let dati; try { dati = daBase64(String(b.immagine || b.video || "")); } catch (e) { return J({ errore: "Immagine non leggibile." }, 400); }
+    if (!dati.length || dati.length > MAX_IMMAGINE) return J({ errore: "File vuoto o troppo grande (massimo 1,5 MB)." }, 400);
     const tipo = tipoDaByte(dati);
-    if (!tipo || !TIPI_IMMAGINE.has(tipo)) return J({ errore: "Formato non supportato (serve JPEG, PNG o WebP)." }, 400);
+    if (!tipo || !(TIPI_IMMAGINE.has(tipo) || (tipo === "video/mp4" && b.video))) return J({ errore: "Formato non supportato (serve JPEG, PNG, WebP o un video mp4)." }, 400);
     const meta = encodeURIComponent(JSON.stringify({ tipo, impronta: await impronta(dati) }));
     const r = await a.fetch(new Request("https://x/carica-immagine", { method: "POST", body: dati, headers: { "x-meta": meta } }));
     return J(await r.json(), r.status);

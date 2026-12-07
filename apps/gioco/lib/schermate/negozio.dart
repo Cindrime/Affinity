@@ -15,6 +15,7 @@ import '../widget/tastiera.dart';
 import '../widget/negozio_studio.dart';
 import 'espansioni.dart';
 import '../servizi/lingua.dart';
+import '../servizi/studio_remoto.dart';
 
 /// Il negozio: monete gratis, offerta del giorno, aiuti (gettoni e scudi), pacchetti di monete,
 /// cornici con rarità, ritratti, titoli e Allusive Plus.
@@ -243,8 +244,16 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     setState(() {});
   }
 
+  /// Ritratto dello Studio (fase 2) già tuo: comprato, regalato o vinto con la sua regola.
+  bool _ritrattoTuo(Ritratto r) => pr.posseduti.contains(r.id) || (StudioRemoto.premio(r.id)?.vinto(pr) ?? false);
+
   Future<void> _ritratto(Ritratto r) async {
-    if (r.prezzo == 0 || pr.posseduti.contains(r.id)) {
+    final remoto = StudioRemoto.premio(r.id);
+    if (remoto != null && !_ritrattoTuo(r) && (r.prezzo == 0 || !remoto.inPeriodo())) {
+      _avviso(tr('{come} per avere questo ritratto', {'come': remoto.come}));
+      return;
+    }
+    if ((remoto == null && r.prezzo == 0) || _ritrattoTuo(r)) {
       pr.ritratto = r.id;
       await pr.salva();
     } else if (await pr.spendi(r.prezzo)) {
@@ -470,6 +479,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                 // dal pannello admin (catalogo Studio): bundle e premi in vendita a monete
                 BundleStudio(pr: pr, cambiato: () => setState(() {})),
                 PremiInVendita(pr: pr, cambiato: () => setState(() {})),
+                SfondiStudio(pr: pr, cambiato: () => setState(() {})),
                 EspansioniNegozio(gioco: g),
                 if (!kIsWeb) ...[
                 _sezione(tr('Premi')),
@@ -673,7 +683,12 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                 SizedBox(
                   height: 90 + MediaQuery.textScalerOf(context).scale(80),
                   child: ListView(scrollDirection: Axis.horizontal, children: [
-                    for (final r in Ritratto.tutti)
+                    for (final r in [
+                      ...Ritratto.tutti,
+                      // creati con l'IA dal pannello: si vedono se sono tuoi o ancora ottenibili
+                      for (final x in Ritratto.remoti)
+                        if (_ritrattoTuo(x) || (StudioRemoto.premio(x.id)?.inPeriodo() ?? false)) x,
+                    ])
                       Padding(
                         padding: const EdgeInsets.only(right: 10),
                         child: _Oggetto(
@@ -681,14 +696,16 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                           nome: r.nome,
                           stato: pr.ritratto == r.id
                               ? tr('In uso')
-                              : pr.posseduti.contains(r.id) || r.prezzo == 0
+                              : _ritrattoTuo(r) || (r.prezzo == 0 && StudioRemoto.premio(r.id) == null)
                                   ? tr('Usa')
-                                  : '${r.prezzo}',
-                          prezzo: !pr.posseduti.contains(r.id) && r.prezzo > 0,
+                                  : r.prezzo == 0
+                                      ? tr('Da vincere')
+                                      : '${r.prezzo}',
+                          prezzo: !_ritrattoTuo(r) && r.prezzo > 0,
                           attivo: pr.ritratto == r.id,
                           onTap: () => _provaCosmetico(
                             nome: r.nome, scena: _provaAvatar(cornice: pr.cornice, ritratto: r.id),
-                            prezzo: r.prezzo > 0 && !pr.posseduti.contains(r.id) ? r.prezzo : null,
+                            prezzo: r.prezzo > 0 && !_ritrattoTuo(r) ? r.prezzo : null,
                             usa: () => _ritratto(r),
                           ),
                         ),

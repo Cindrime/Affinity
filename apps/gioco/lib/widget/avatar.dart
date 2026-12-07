@@ -6,6 +6,7 @@ import '../servizi/premi.dart';
 import '../tema.dart';
 import 'ritratto_vivo.dart';
 import '../servizi/lingua.dart';
+import '../servizi/studio_remoto.dart';
 
 /// Decorazione disegnata sopra l'anello della cornice.
 enum Decoro { nessuno, scintille, gemme, petali, orbita, corona }
@@ -145,8 +146,13 @@ class Ritratto {
   ];
   /// I 30 ritratti Studio dei personaggi (si sbloccano col livello o in negozio).
   static final studio = [for (final x in premiRitratti) Ritratto(x.id, x.nomeIt, x.immagine, prezzoStudio(x.rarita) ?? 0)];
-  static Ritratto per(String id) =>
-      tutti.firstWhere((r) => r.id == id, orElse: () => studio.firstWhere((r) => r.id == id, orElse: () => tutti.first));
+  /// Ritratti creati dal pannello con l'IA (fase 2 dello Studio): prezzo 0 = non in vendita, si vince.
+  static List<Ritratto> get remoti => [
+        for (final x in StudioRemoto.premi)
+          if (x.tipo == 'ritratto') Ritratto(x.id, x.nome, x.immagine, x.prezzo ?? 0),
+      ];
+  static Ritratto per(String id) => tutti.firstWhere((r) => r.id == id,
+      orElse: () => studio.firstWhere((r) => r.id == id, orElse: () => remoti.firstWhere((r) => r.id == id, orElse: () => tutti.first)));
 }
 
 /// Avatar rotondo con la cornice scelta: anello con bagliore e riflesso,

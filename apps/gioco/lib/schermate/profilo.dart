@@ -21,6 +21,8 @@ import 'prova.dart';
 import 'impostazioni.dart';
 import 'modalita.dart';
 import '../servizi/lingua.dart';
+import '../servizi/studio_remoto.dart';
+import '../widget/sfondo_animato.dart';
 
 /// Il profilo: avatar con cornice, nome e titolo, livello con barra, statistiche,
 /// medaglie, personaggi sbloccati e ultime parole trovate.
@@ -117,6 +119,12 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
 
   SfondoProfilo get _sfondoProfilo => sfondiProfilo.firstWhere((x) => x.id == pr.sfondoProfilo, orElse: () => sfondiProfilo.first);
 
+  /// Sfondo creato dallo Studio (fase 2), se è quello scelto ed è tuo.
+  PremioRemoto? get _sfondoStudio {
+    final x = StudioRemoto.premio(pr.sfondoProfilo);
+    return x != null && x.tipo == 'sfondo' && x.vinto(pr) ? x : null;
+  }
+
   Widget _sezione(String t) => TitoloIllustrato(t, arte: {
     tr('Statistiche'): 'passaporto', tr('Medaglie'): 'trofei',
     tr('Personalizza profilo'): 'avatar', tr('Account'): 'osservatorio',
@@ -145,7 +153,12 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
                 ScenaDestinazione(
-                  arte: _sfondoProfilo.immagine, accento: kViola, altezzaArte: 126,
+                  arte: _sfondoStudio?.immagine ?? _sfondoProfilo.immagine, accento: kViola, altezzaArte: 126,
+                  arteViva: _sfondoStudio?.video == null
+                      ? null
+                      : SfondoAnimato(
+                          impronta: _sfondoStudio!.video,
+                          immagine: Image.asset(_sfondoStudio!.immagine, fit: BoxFit.cover, alignment: const Alignment(0, -.2))),
                   simbolo: AuraCosmetica(
                         aura: sceltaCosmetica(pr, 'aure'),
                         dimensione: 84,
@@ -591,6 +604,27 @@ class _Personalizza extends StatelessWidget {
         Text(tr('Sfondo del profilo'), style: TextStyle(color: kSmorto, fontSize: 13)),
         const SizedBox(height: 6),
         _riga([
+          // sfondi dello Studio comprati o vinti (fase 2: creati con l'IA, alcuni animati)
+          for (final s in StudioRemoto.di('sfondi', p))
+            if (s.vinto(p))
+              GestureDetector(
+                onTap: () {
+                  p.sfondoProfilo = s.id;
+                  onCambia();
+                },
+                child: Container(
+                  width: 62,
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: p.sfondoProfilo == s.id ? kCiano : s.colore.withValues(alpha: .5), width: p.sfondoProfilo == s.id ? 2 : 1),
+                    image: DecorationImage(image: AssetImage(s.immagine), fit: BoxFit.cover),
+                  ),
+                  alignment: Alignment.bottomCenter,
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text('${s.video != null ? '▶ ' : ''}${s.nome}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 10.5)),
+                ),
+              ),
           for (final s in [...sfondiProfilo]..sort((a, b) => a.livello.compareTo(b.livello)))
             GestureDetector(
               onTap: () {

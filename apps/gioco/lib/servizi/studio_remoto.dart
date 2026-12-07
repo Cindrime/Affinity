@@ -73,6 +73,9 @@ class PremioRemoto extends PremioStudio {
         'medaglia' => 'medaglie',
         'trofeo' || 'coppa' || 'traguardo' => 'trofei',
         'skin' => 'skin',
+        // fase 2 (7/12/2026): sfondi del profilo (anche animati) e ritratti creati con l'IA
+        'sfondo' => 'sfondi',
+        'ritratto' => 'ritratti',
         _ => null,
       };
 
@@ -84,6 +87,9 @@ class PremioRemoto extends PremioStudio {
   DateTime? get al => DateTime.tryParse('${dati['al'] ?? ''}');
   String? get personaggio => dati['personaggio'] as String?;
   bool get evento => dati['evento'] == true;
+
+  /// Impronta del video dello sfondo animato (LTX), se c'è.
+  String? get video => dati['video'] is String ? dati['video'] as String : null;
 
   @override
   String get immagine => tipo == 'skin' ? AspettoRemoto.percorsoCatalogo(id, 'base') : AspettoRemoto.percorsoCatalogo(id);

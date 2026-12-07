@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
 import '../servizi/aspetto_remoto.dart';
 import '../servizi/dati.dart';
 import '../servizi/premi.dart' show rarita, coloreDiRarita;
@@ -11,6 +13,7 @@ import '../tema.dart';
 import '../widget/avatar.dart';
 import '../widget/collezione.dart';
 import '../widget/negozio_studio.dart' show nomeOggettoStudio;
+import '../widget/sfondo_animato.dart';
 
 /// Pannello admin · «Studio» (6/12/2026): crea emblemi, medaglie, trofei, coppe, traguardi, skin dei
 /// personaggi e bundle del negozio, con le immagini di Mira (FLUX sul pod). Tutto nasce come bozza,
@@ -30,7 +33,8 @@ const _tipi = <(String, String, IconData)>[
   ('coppa', 'Coppa', Icons.wine_bar_outlined),
   ('traguardo', 'Traguardo', Icons.flag_circle_outlined),
 ];
-String _nomeTipo(String t) => t == 'skin' ? 'Skin' : _tipi.firstWhere((x) => x.$1 == t, orElse: () => (t, t, Icons.star)).$2;
+const _scena = {'sfondo', 'ritratto'};
+String _nomeTipo(String t) => t == 'skin' ? 'Skin' : t == 'sfondo' ? 'Sfondo' : t == 'ritratto' ? 'Ritratto' : _tipi.firstWhere((x) => x.$1 == t, orElse: () => (t, t, Icons.star)).$2;
 
 /// Regole di sblocco tra cui scegliere (le stesse che il gioco sa contare).
 const _misure = <(String, String)>[
@@ -223,18 +227,25 @@ class _StudioAdminState extends State<StudioAdmin> with AutomaticKeepAliveClient
         Text(titolo, style: serif(18)),
         for (final e in l) _RigaVoce(id: e.key, v: Map<String, dynamic>.from(e.value as Map), bundle: isBundle, onTap: () {
           final v = Map<String, dynamic>.from(e.value as Map);
-          _apri(isBundle ? EditorBundle(gioco: g, id: e.key, voce: v) : v['tipo'] == 'skin' ? EditorSkin(gioco: g, id: e.key, voce: v) : EditorPremio(gioco: g, id: e.key, voce: v));
+          _apri(isBundle
+              ? EditorBundle(gioco: g, id: e.key, voce: v)
+              : v['tipo'] == 'skin'
+                  ? EditorSkin(gioco: g, id: e.key, voce: v)
+                  : _scena.contains(v['tipo'])
+                      ? EditorScena(gioco: g, id: e.key, voce: v)
+                      : EditorPremio(gioco: g, id: e.key, voce: v));
         }),
       ]);
     }
 
     bool stato(MapEntry<String, dynamic> e, String s) => (e.value as Map)['stato'] == s;
     final skin = premi.entries.where((e) => (e.value as Map)['tipo'] == 'skin');
-    final altri = premi.entries.where((e) => (e.value as Map)['tipo'] != 'skin');
+    final scene = premi.entries.where((e) => _scena.contains((e.value as Map)['tipo']));
+    final altri = premi.entries.where((e) => (e.value as Map)['tipo'] != 'skin' && !_scena.contains((e.value as Map)['tipo']));
     return RefreshIndicator(
       onRefresh: _aggiorna,
       child: ListView(padding: const EdgeInsets.fromLTRB(14, 12, 14, 40), children: [
-        const Text('Crea premi, skin dei personaggi e bundle del negozio con le immagini di Mira. Tutto parte come bozza: '
+        const Text('Crea premi, skin dei personaggi, sfondi (anche animati), ritratti e bundle del negozio con le immagini e i video di Mira. Tutto parte come bozza: '
             'lo vedono i giocatori solo quando premi «Pubblica». I titoli non si creano qui: si meritano giocando.',
             style: TextStyle(color: kSmorto, height: 1.4)),
         const SizedBox(height: 12),
@@ -242,6 +253,8 @@ class _StudioAdminState extends State<StudioAdmin> with AutomaticKeepAliveClient
           FilledButton.icon(onPressed: () => _apri(EditorPremio(gioco: g)), icon: const Icon(Icons.emoji_events_outlined), label: const Text('Nuovo premio')),
           FilledButton.icon(onPressed: () => _apri(EditorSkin(gioco: g)), icon: const Icon(Icons.face_retouching_natural), label: const Text('Nuova skin')),
           FilledButton.icon(onPressed: () => _apri(EditorBundle(gioco: g)), icon: const Icon(Icons.card_giftcard_rounded), label: const Text('Nuovo bundle')),
+          FilledButton.icon(onPressed: () => _apri(EditorScena(gioco: g)), icon: const Icon(Icons.wallpaper_rounded), label: const Text('Nuovo sfondo')),
+          FilledButton.icon(onPressed: () => _apri(EditorScena(gioco: g, tipo: 'ritratto')), icon: const Icon(Icons.account_circle_outlined), label: const Text('Nuovo ritratto')),
         ]),
         if (premi.isEmpty && bundle.isEmpty)
           const Padding(padding: EdgeInsets.only(top: 24), child: Text('Ancora niente: comincia con un premio!', style: TextStyle(color: kSmorto))),
@@ -249,6 +262,8 @@ class _StudioAdminState extends State<StudioAdmin> with AutomaticKeepAliveClient
         gruppo('Premi · pubblicati', altri.where((e) => stato(e, 'pubblicato'))),
         gruppo('Skin · bozze', skin.where((e) => stato(e, 'bozza'))),
         gruppo('Skin · pubblicate', skin.where((e) => stato(e, 'pubblicato'))),
+        gruppo('Sfondi e ritratti · bozze', scene.where((e) => stato(e, 'bozza'))),
+        gruppo('Sfondi e ritratti · pubblicati', scene.where((e) => stato(e, 'pubblicato'))),
         gruppo('Bundle · bozze', bundle.entries.where((e) => stato(e, 'bozza')), isBundle: true),
         gruppo('Bundle · in vendita', bundle.entries.where((e) => stato(e, 'pubblicato')), isBundle: true),
         gruppo('Ritirati (chi li ha vinti li tiene)', premi.entries.where((e) => stato(e, 'ritirato'))),
@@ -1240,4 +1255,269 @@ class _EditorBundleState extends State<EditorBundle> with _Salvataggio {
           _Azioni(stato: statoVoce, occupato: occupato, salva: salva, elimina: statoVoce == 'bozza' ? elimina : null, bundle: true),
         ]),
       );
+}
+
+// ------------------------------------------------------------------ sfondi e ritratti (fase 2)
+
+/// Fase 2 dello Studio (7/12/2026): sfondi del profilo (anche animati con un video LTX sulla A100) e
+/// ritratti creati con l'IA, da vendere nel negozio a monete del gioco (o da far vincere).
+class EditorScena extends StatefulWidget {
+  final Gioco gioco;
+  final String? id;
+  final Map<String, dynamic>? voce;
+  final String tipo; // sfondo | ritratto
+  const EditorScena({super.key, required this.gioco, this.id, this.voce, this.tipo = 'sfondo'});
+  @override
+  State<EditorScena> createState() => _EditorScenaState();
+}
+
+class _EditorScenaState extends State<EditorScena> with _Salvataggio {
+  @override
+  Gioco get g => widget.gioco;
+  @override
+  String? get idVoce => widget.id;
+
+  late final v = widget.voce ?? const <String, dynamic>{};
+  late final String tipo = '${v['tipo'] ?? widget.tipo}';
+  bool get sfondo => tipo == 'sfondo';
+  late String rar = '${v['rarita'] ?? 'Epica'}';
+  late final nome = Map<String, String>.from((v['nome'] as Map?) ?? const {});
+  late DateTime? dal = _dataDa(v['dal']), al = _dataDa(v['al']);
+  late bool vendita = v['prezzo'] != null || v.isEmpty;
+  late final prezzo = TextEditingController(text: '${v['prezzo'] ?? (tipo == 'sfondo' ? 1500 : 800)}');
+  late final prompt = TextEditingController(text: '${v['prompt'] ?? ''}');
+  final movimento = TextEditingController();
+  late String? impronta = v['img'] as String?;
+  late String? improntaVideo = v['video'] as String?;
+  final _proposte = <Uint8List>[];
+  Uint8List? _scelta, _video;
+  File? _fileVideo;
+
+  @override
+  void initState() {
+    super.initState();
+    statoVoce = v['stato'] as String?;
+  }
+
+  @override
+  void dispose() {
+    for (final c in [prezzo, prompt, movimento]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _genera() async {
+    final t = prompt.text.trim();
+    if (t.length < 3) return _avviso(context, 'Scrivi cosa vuoi nell\'immagine.');
+    FocusScope.of(context).unfocus();
+    setState(() { occupato = true; _proposte.clear(); });
+    for (var i = 0; i < 3; i++) {
+      final (b, e) = await _immagineFlux(g, {'prompt': t, 'oggetto': tipo, 'rarita': rar, 'larghezza': sfondo ? 720 : 1024, 'altezza': sfondo ? 1280 : 1024},
+          (s) { if (mounted) setState(() => attesa = 'Proposta ${i + 1} di 3 · $s'); });
+      if (!mounted) return;
+      if (b == null) {
+        _avviso(context, e!);
+        break;
+      }
+      setState(() { _proposte.add(b); _scelta ??= b; });
+    }
+    if (mounted) setState(() { occupato = false; attesa = null; });
+  }
+
+  /// L'immagine scelta (o quella già salvata) come base per il video.
+  Future<Uint8List?> _immagineScelta() async {
+    if (_scelta != null) return _scelta;
+    if (impronta == null) return null;
+    try {
+      final r = await g.server.get('/api/aspetto/img/$impronta', attesa: const Duration(seconds: 20));
+      return r.statusCode == 200 ? r.bodyBytes : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _anima() async {
+    final base = await _immagineScelta();
+    if (base == null) return _avviso(context, 'Prima scegli l\'immagine dello sfondo.');
+    FocusScope.of(context).unfocus();
+    setState(() { occupato = true; attesa = 'Mando l\'immagine a Mira per il video…'; });
+    var (j, e) = await _post(g, 'studio-genera-video', {'immagine': base64Encode(base), 'prompt': movimento.text.trim(), 'secondi': 4}, secondi: 200);
+    final inizio = DateTime.now();
+    while (e == null && j != null && j['_stato'] == 202 && DateTime.now().difference(inizio).inMinutes < 25) {
+      final davanti = (j['davanti'] as num?)?.toInt() ?? 0;
+      if (mounted) {
+        setState(() => attesa = davanti > 0
+            ? 'Il video è in coda ($davanti prima di lui): parte quando la macchina è libera.'
+            : 'Mira sta animando lo sfondo… di solito 1-2 minuti, la prima volta anche 5.');
+      }
+      await Future<void>.delayed(const Duration(seconds: 20));
+      (j, e) = await _post(g, 'studio-genera-video', {'lavoro': j['lavoro']}, secondi: 200);
+    }
+    if (!mounted) return;
+    if (e != null || j == null || j['video'] is! String) {
+      setState(() { occupato = false; attesa = null; });
+      return _avviso(context, e ?? 'Il video non è arrivato: riprova.');
+    }
+    final b = base64Decode(j['video'] as String);
+    File? f;
+    try {
+      f = File('${(await getTemporaryDirectory()).path}/studio_${DateTime.now().millisecondsSinceEpoch}.mp4');
+      await f.writeAsBytes(b);
+    } catch (_) {
+      f = null;
+    }
+    if (!mounted) return;
+    setState(() { _video = b; _fileVideo = f; improntaVideo = null; occupato = false; attesa = null; });
+  }
+
+  @override
+  Future<Map<String, dynamic>?> preparaVoce() async {
+    if ((nome['it'] ?? '').isEmpty) { _avviso(context, 'Scrivi il nome.'); return null; }
+    if (_scelta != null) {
+      setState(() => attesa = 'Carico l\'immagine…');
+      final (imp, e) = await _carica(g, _scelta!);
+      if (imp == null) { if (mounted) _avviso(context, e ?? 'Immagine non caricata.'); return null; }
+      impronta = imp;
+      _scelta = null;
+    }
+    if (impronta == null) { if (mounted) _avviso(context, 'Fai generare a Mira l\'immagine.'); return null; }
+    if (_video != null) {
+      setState(() => attesa = 'Carico il video…');
+      final (j, e) = await _post(g, 'studio-carica-immagine', {'video': base64Encode(_video!)});
+      if (j?['impronta'] is! String) { if (mounted) _avviso(context, e ?? 'Video non caricato.'); return null; }
+      improntaVideo = j!['impronta'] as String;
+      _video = null;
+    }
+    return {
+      'tipo': tipo, 'nome': nome, 'rarita': rar, 'img': impronta, if (sfondo && improntaVideo != null) 'video': improntaVideo,
+      'prompt': prompt.text.trim(), 'regola': {'misura': 'manuale'},
+      'dal': _iso(dal), 'al': _iso(al),
+      'prezzo': vendita ? int.tryParse(prezzo.text.trim()) : null,
+    };
+  }
+
+  Widget _immagine(Uint8List? b, {BoxFit fit = BoxFit.cover}) =>
+      b != null ? Image.memory(b, fit: fit) : impronta != null ? _ImmagineServerDiretta(gioco: g, impronta: impronta!) : const SizedBox.shrink();
+
+  @override
+  Widget build(BuildContext context) {
+    final ratio = sfondo ? 9 / 16 : 1.0;
+    final haVideo = _fileVideo != null || improntaVideo != null;
+    return Scaffold(
+      backgroundColor: kInchiostro,
+      appBar: AppBar(backgroundColor: kInchiostro, title: Text('${widget.id == null ? 'Nuovo' : 'Modifica'} ${sfondo ? 'sfondo' : 'ritratto'}', style: serif(21))),
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 40), children: [
+        if (statoVoce != null) Text('Stato: $statoVoce', style: const TextStyle(color: kCiano)),
+        Text(sfondo
+            ? 'Sfondo del profilo: un\'immagine verticale, e se vuoi Mira la anima con un video breve (solo sulla A100, quando è libera).'
+            : 'Ritratto: l\'avatar che il giocatore mostra nel profilo e nelle partite.',
+            style: const TextStyle(color: kSmorto, height: 1.4)),
+        const SizedBox(height: 12),
+        _CampoLingue(gioco: g, etichetta: 'Nome (italiano)', campo: 'nome', valori: nome),
+        DropdownButtonFormField<String>(
+          initialValue: rar,
+          decoration: const InputDecoration(labelText: 'Rarità', border: OutlineInputBorder()),
+          items: [for (final r in rarita) DropdownMenuItem(value: r, child: Text(r, style: TextStyle(color: coloreDiRarita(r))))],
+          onChanged: (x) => setState(() => rar = x ?? rar),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: vendita,
+          onChanged: (x) => setState(() => vendita = x),
+          title: const Text('In vendita nel negozio', style: TextStyle(color: kTesto)),
+          subtitle: const Text('Se è spento, lo dai tu (regalo, tornei, eventi)', style: TextStyle(color: kSmorto, fontSize: 12)),
+        ),
+        if (vendita)
+          TextField(controller: prezzo, keyboardType: TextInputType.number, style: const TextStyle(color: kTesto),
+              decoration: const InputDecoration(labelText: 'Prezzo in monete del gioco', border: OutlineInputBorder())),
+        _Periodo(
+          dal: dal, al: al, cambia: (a, b) => setState(() { dal = a; al = b; }),
+          spiegazione: 'Periodo in cui si può comprare. Dopo resta a chi l\'ha già preso.',
+        ),
+        _titoletto('Immagine di Mira'),
+        TextField(
+          controller: prompt,
+          minLines: 2,
+          maxLines: 4,
+          maxLength: 800,
+          enabled: !occupato,
+          style: const TextStyle(color: kTesto),
+          decoration: InputDecoration(
+            labelText: 'Cosa vuoi nell\'immagine?',
+            hintText: sfondo ? 'Es. un lago ghiacciato sotto una nebulosa a forma di stella, neve che cade' : 'Es. una volpe di luce con un cappello da mago',
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        PulsanteOro(_proposte.isEmpty ? 'Genera 3 proposte' : 'Rigenera', onTap: occupato ? null : _genera),
+        _attesa(attesa),
+        if (_proposte.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          const Text('Tocca quella che preferisci:', style: TextStyle(color: kTesto)),
+          const SizedBox(height: 6),
+          Row(children: [
+            for (final p in _proposte)
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => setState(() { _scelta = p; _video = null; _fileVideo = null; improntaVideo = null; }),
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: identical(_scelta, p) ? kOro : const Color(0xFF3A3268), width: identical(_scelta, p) ? 2.4 : 1)),
+                    child: AspectRatio(aspectRatio: ratio, child: Image.memory(p, fit: BoxFit.cover)),
+                  ),
+                ),
+              ),
+          ]),
+        ],
+        if (_scelta != null || impronta != null) ...[
+          _titoletto('Anteprima'),
+          Center(
+            child: SizedBox(
+              width: sfondo ? 200 : 160,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: AspectRatio(
+                  aspectRatio: ratio,
+                  child: haVideo
+                      ? SfondoAnimato(file: _fileVideo, impronta: _fileVideo == null ? improntaVideo : null, immagine: _immagine(_scelta))
+                      : _immagine(_scelta),
+                ),
+              ),
+            ),
+          ),
+          if (sfondo) ...[
+            const SizedBox(height: 14),
+            TextField(
+              controller: movimento,
+              enabled: !occupato,
+              style: const TextStyle(color: kTesto),
+              decoration: const InputDecoration(
+                labelText: 'Come si muove? (facoltativo)',
+                hintText: 'Es. la neve cade piano e la nebulosa pulsa',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: occupato ? null : _anima,
+              icon: const Icon(Icons.movie_filter_outlined),
+              label: Text(haVideo ? 'Rifai l\'animazione' : 'Anima con Mira (video di 4 secondi)'),
+            ),
+            if (haVideo)
+              TextButton(
+                onPressed: occupato ? null : () => setState(() { _video = null; _fileVideo = null; improntaVideo = null; }),
+                child: const Text('Togli l\'animazione (resta l\'immagine ferma)'),
+              ),
+            const Text('Nel gioco l\'animazione ha sempre la scritta «Animazione creata con IA» (lo chiede la licenza di LTX). '
+                'Con la grafica Eco o il telefono caldo resta l\'immagine ferma.',
+                style: TextStyle(color: kSmorto, fontSize: 12)),
+          ],
+        ],
+        const SizedBox(height: 20),
+        _Azioni(stato: statoVoce, occupato: occupato, salva: salva, elimina: statoVoce == 'bozza' ? elimina : null),
+      ]),
+    );
+  }
 }

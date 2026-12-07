@@ -11,6 +11,8 @@ class ScenaDestinazione extends StatelessWidget {
   final Color accento;
   final Widget? simbolo;
   final double altezzaArte;
+  /// Al posto dell'immagine ferma (es. sfondo del profilo animato), se c'è.
+  final Widget? arteViva;
   const ScenaDestinazione({
     super.key,
     required this.arte,
@@ -18,6 +20,7 @@ class ScenaDestinazione extends StatelessWidget {
     this.accento = kOro,
     this.simbolo,
     this.altezzaArte = 132,
+    this.arteViva,
   });
 
   @override
@@ -32,7 +35,7 @@ class ScenaDestinazione extends StatelessWidget {
     ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SizedBox(height: altezzaArte, child: Stack(fit: StackFit.expand, children: [
-        Image.asset(arte, fit: BoxFit.cover, alignment: const Alignment(0, -.2)),
+        arteViva ?? Image.asset(arte, fit: BoxFit.cover, alignment: const Alignment(0, -.2)),
         const DecoratedBox(decoration: BoxDecoration(
           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
             colors: [Color(0x0013192E), Color(0x2013192E), Color(0xFF13192E)],
