@@ -99,3 +99,8 @@ flutter_native_splash:
   android_12:
     color: "#0D1020"
     image: assets/grafica/sigillo_affinity.png
+
+# video_player_avfoundation >=2.12.2 è in Swift e richiede Xcode 26 (isolation:):
+# il Mac di GitHub ha Xcode 16.4. Teniamo l'ultima versione in Objective-C.
+dependency_overrides:
+  video_player_avfoundation: 2.12.1
