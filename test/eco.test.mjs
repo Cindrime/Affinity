@@ -593,6 +593,10 @@ test("movimenti dell'app: fissi decisi dal server, tetti, una volta, spese, ruot
   const r2b = await a.chiama("/api/acc/ruota-gira", { token: g.token, corpo: { gratis: false, chiave: "giro-0003" } });
   assert.equal(r2b.j.indice, r2.j.indice, "stesso giro: stesso premio, un solo addebito");
   assert.equal((await saldo(a, g)).saldo.monete, s + r1.j.monete + r2.j.monete - 50);
+  await a.U.ctx.storage.put("eco:" + g.id, { ...(await a.U.ctx.storage.get("eco:" + g.id)), monete: 5000 });
+  for (let i = 4; i <= 7; i++) assert.equal((await a.chiama("/api/acc/ruota-gira", { token: g.token, corpo: { gratis: false, chiave: "giro-000" + i } })).status, 200);
+  const r6 = await a.chiama("/api/acc/ruota-gira", { token: g.token, corpo: { gratis: false, chiave: "giro-0008" } });
+  assert.equal(r6.status, 429, "massimo 5 giri a pagamento al giorno");
   const f1 = (await a.chiama("/api/acc/forziere-apri", { token: g.token })).j, f2 = (await a.chiama("/api/acc/forziere-apri", { token: g.token })).j;
   assert.equal(f2.duplicato, true); assert.equal(f2.indice, f1.indice);
 });
@@ -1565,8 +1569,8 @@ test("Scheda iscrizione: incasso reale dopo un ritiro, scadenza, ripartizione e 
   const r = await a.chiama("/api/acc/torneo-preventivo-iscrizione",{token:creatore.token,corpo:{id:t.id}});
   assert.equal(r.status,200);
   assert.deepEqual([r.j.posti,r.j.quota,r.j.incassato,r.j.commissioneAttuale,r.j.montepremiAttuale,r.j.montepremiMassimo],
-    [4,100,400,40,360,1440]);
-  assert.deepEqual(r.j.premiAttuali,[180,108,72]);
+    [4,25,100,10,90,360]);
+  assert.deepEqual(r.j.premiAttuali,[45,27,18]);
   assert.equal(r.j.costoCreazione,250);
   assert.equal(r.j.minimo,4);
   assert.equal(r.j.iscrizioniFino,t.iscrizioniFino);

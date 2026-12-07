@@ -69,7 +69,7 @@ export const COSTO_CREAZIONE = {
   party: { punteggio: { 4: 0, 6: 0, 8: 0 }, eliminazione: { 4: 0, 8: 0 } },
 };
 export const QUOTA_INGRESSO = {
-  pubblico: { punteggio: { 8: 20, 16: 100, 32: 25, 64: 25 }, eliminazione: { 8: 25, 16: 100, 32: 30 } },
+  pubblico: { punteggio: { 8: 20, 16: 25, 32: 25, 64: 25 }, eliminazione: { 8: 25, 16: 30, 32: 30 } },
   party: { punteggio: { 4: 0, 6: 0, 8: 0 }, eliminazione: { 4: 0, 8: 0 } },
 };
 export const COMMISSIONE_PERCENTUALE = 10; // trattenuta del sistema sulle quote (è un pozzo di monete)
@@ -254,6 +254,7 @@ export const RUOTA = [
   { nome: "300 monete", peso: 4, monete: 300 }, { nome: "Cornice Galassia", peso: 1, oggetto: "galassia", oppureMonete: 500 },
 ];
 export const COSTO_RUOTA = 50;
+export const RUOTA_GIRI_PAGATI_GIORNO = 5; // oltre, la ruota a pagamento si ferma fino a domani (gettoni e scudi non devono costare meno che nel negozio)
 export const FORZIERE = [
   { nome: "40 monete", peso: 40, monete: 40 }, { nome: "80 monete", peso: 25, monete: 80 }, { nome: "2 gettoni", peso: 18, gettoni: 2 },
   { nome: "1 scudo", peso: 12, scudi: 1 }, { nome: "150 monete", peso: 5, monete: 150 },

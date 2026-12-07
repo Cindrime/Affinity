@@ -244,7 +244,7 @@ void main() {
   for (final nome in ['ClubMembri', 'ClubAttivita', 'ClubNegozio', 'ClubClassifica', 'ClubGestione']) {
     viste[nome] = viste['SchermataClub']!;
   }
-  viste['ProfiloAccount'] = viste['SchermataProfilo']!;
+  viste['ProfiloAccount'] = (g) => SchermataImpostazioni(gioco: g);
   viste['TuttiGliIndizi'] = viste['ParoleInPartita']!;
   viste['PartitaAvanzata'] = viste['ParoleInPartita']!;
   // Audit opzionale dei riquadri, compresi quelli sotto la prima schermata.
@@ -340,7 +340,7 @@ void main() {
         'TutorialInPartita': 'Proviamo!', 'PartyPrimoRound': 'Inizia la serata',
         'SfideAmici': 'Sfide', 'Registrazione': 'Crea account', 'Accesso': 'Ho già un account',
         'ClubMembri': 'Membri', 'ClubAttivita': 'Attività', 'ClubNegozio': 'Negozio',
-        'ClubClassifica': 'Classifica', 'ClubGestione': 'Gestione', 'ProfiloAccount': 'Account',
+        'ClubClassifica': 'Classifica', 'ClubGestione': 'Gestione',
         'HomeClassica': 'Classica', 'ShopAspetto': 'Aspetto', 'Esito': 'Mostra esito',
         'ShopMonete': aethraDisponibile ? 'Monete e Plus' : 'Monete', 'ProfiloStatistiche': 'Statistiche', 'ProfiloCollezione': 'Collezione'};
       if (azioni[voce.key] case final etichetta?) {
