@@ -98,7 +98,7 @@ class _FineLampo extends StatelessWidget {
         icon: const Icon(Icons.bolt_rounded, color: Color(0xFFFFD978), size: 44),
         title: Text(record ? tr('Nuovo record!') : tr('Sessione finita'), style: serif(22), textAlign: TextAlign.center),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('$punti punti', style: serif(34, color: kOroChiaro)),
+          Text(trN(punti, '{n} punto', '{n} punti'), style: serif(34, color: kOroChiaro)),
           Text(tr('{trovate} trovate su {giocate}{testo}', {'trovate': trovate, 'giocate': giocate, 'testo': incompleta ? tr(' (sessione interrotta)') : ''}), style: const TextStyle(color: kSmorto)),
           if (moneteLampo > 0) ...[
             const SizedBox(height: 4),
@@ -273,7 +273,7 @@ class _SchermataContrarioState extends State<SchermataContrario> {
                       const SizedBox(height: 10),
                       Text(tr('LA TUA PAROLA SEGRETA'), style: TextStyle(color: kSmorto, letterSpacing: 2, fontSize: 11)),
                       const SizedBox(height: 4),
-                      Text(_e.parola.toUpperCase(), style: serif(32)),
+                      FittedBox(fit: BoxFit.scaleDown, child: Text(_e.parola.toUpperCase(), maxLines: 1, style: serif(32))),
                       const SizedBox(height: 6),
                       Text(tr('Scrivi un indizio alla volta (una parola). Surrexi prova a indovinare: hai {massimo} indizi.', {'massimo': massimo}),
                           textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
@@ -789,7 +789,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
               Expanded(
                 child: ListView(padding: const EdgeInsets.all(16), children: [
                   if (!g.account.registrato) ...[
-                    _ArenaDuello(amichevole: widget.amichevole, classificata: widget.classificata, abilita: g.progressi.livelloOnesto),
+                    _ArenaDuello(amichevole: widget.amichevole, classificata: widget.classificata, abilita: g.account.ratingServer ?? 1000),
                     const SizedBox(height: 12),
                     InvitoAccount(g, widget.amichevole ? tr('Accedi per invitare un amico al duello.') : tr('Accedi per cercare un avversario e giocare un duello online.')),
                   ]
@@ -857,7 +857,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                       ]),
                     ),
                   ] else ...[
-                    _ArenaDuello(amichevole: widget.amichevole, classificata: widget.classificata, abilita: g.progressi.livelloOnesto),
+                    _ArenaDuello(amichevole: widget.amichevole, classificata: widget.classificata, abilita: g.account.ratingServer ?? 1000),
                     const SizedBox(height: 18),
                     Pannello(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -961,7 +961,7 @@ class _ArenaDuello extends StatelessWidget {
                     style: const TextStyle(color: kCiano, letterSpacing: 2.4, fontSize: 11, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 12),
                 Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                  _Duellante(emblema: Emblema.scudo, nome: 'TU', colore: kOroChiaro),
+                  _Duellante(emblema: Emblema.scudo, nome: tr('TU'), colore: kOroChiaro),
                   TweenAnimationBuilder<double>(
                     tween: Tween(begin: .5, end: 1),
                     duration: const Duration(milliseconds: 900),
@@ -977,12 +977,16 @@ class _ArenaDuello extends StatelessWidget {
                       child: const SigilloStellare(Emblema.arena, kOroChiaro, 46),
                     ),
                   ),
-                  _Duellante(emblema: Emblema.scudo, nome: 'RIVALE', colore: kCiano),
+                  _Duellante(emblema: Emblema.scudo, nome: tr('RIVALE'), colore: kCiano),
                 ]),
                 const SizedBox(height: 12),
                 Text(tr('Stesso enigma · una sola parola vincente'), style: serif(17, color: kTesto), textAlign: TextAlign.center),
                 const SizedBox(height: 4),
-                Text(amichevole ? tr('Sfida fra amici · nessun punto classificata') : tr('Abilità attuale {abilita} · sfida in tempo reale', {'abilita': abilita}),
+                // lo stesso numero della classifica «Classificata 1v1» (rating dei duelli sul server),
+                // non l'abilità stimata dalle partite in solitaria
+                Text(amichevole ? tr('Sfida fra amici · nessun punto classificata')
+                    : classificata ? tr('Rating classificata {abilita} · sfida in tempo reale', {'abilita': abilita})
+                    : tr('Classica online · il rating classificata non cambia'),
                     style: const TextStyle(color: kOroChiaro, fontSize: 12.5, fontWeight: FontWeight.w600)),
               ]),
             ),
@@ -1382,6 +1386,7 @@ class _Tema extends StatelessWidget {
         Row(children: [
           if (medaglia > 0) MedagliaPodio(4-medaglia,lato:22),
           Expanded(child: Text(nomeTema(tema), style: serif(17, color: kOroTitolo, spacing: .02))),
+          const SizedBox(width: 8),
           Text('${presi.length}/${enigmi.length}', style: const TextStyle(color: kOro, fontWeight: FontWeight.w700)),
         ]),
         const SizedBox(height: 6),
@@ -1430,7 +1435,13 @@ class SchermataStorico extends StatelessWidget {
             Intestazione(gioco: gioco, titolo: tr('Storico partite')),
             Expanded(
               child: l.isEmpty
-                  ? MessaggioScena(child: Text(tr('Ancora nessuna partita registrata.'), style: TextStyle(color: kSmorto)))
+                  ? MessaggioScena(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                      Text(tr('Ancora nessuna partita registrata.'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 4),
+                      Text(tr('Qui trovi ogni partita: la parola, i tentativi e quanti indizi ti sono serviti.'), style: const TextStyle(color: kSmorto, fontSize: 13)),
+                      const SizedBox(height: 10),
+                      PulsanteOro(tr('Gioca il primo enigma'), altezza: 44, dimensione: 15, onTap: () => Navigator.of(context).popUntil((r) => r.isFirst)),
+                    ]))
                   : ListView.builder(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
                       itemCount: l.length,

@@ -7,8 +7,6 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'account.dart';
 import 'disponibilita_aethra.dart';
 import 'lingua.dart';
-import 'lingua.dart';
-import 'lingua.dart';
 
 /// Allusive Plus usa StoreKit e diventa attivo soltanto dopo la verifica del server.
 class AcquistiPlus extends ChangeNotifier {

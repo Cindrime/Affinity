@@ -402,7 +402,7 @@ class _IngressoRacconto extends StatelessWidget {
                                                     if (prove > 0) Align(alignment: Alignment.bottomRight,
                                                       child: ColoredBox(color: const Color(0xFF38202D), child: Padding(
                                                         padding: const EdgeInsets.symmetric(horizontal: 3),
-                                                        child: Text('$prove prove', style: const TextStyle(fontSize: 10, color: kOroChiaro))))),
+                                                        child: Text(trN(prove, '{n} prova', '{n} prove'), style: const TextStyle(fontSize: Scala.minima, color: kOroChiaro))))),
                                                   ])))),
       ]);
 }

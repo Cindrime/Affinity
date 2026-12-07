@@ -62,7 +62,7 @@ Future<void> mostraRegali(BuildContext context, List<Regalo> regali) {
           if (scudi > 0)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(tr('🛡 {scudi} {testo} serie', {'scudi': scudi, 'testo': scudi == 1 ? 'scudo' : 'scudi'}),
+              child: Text(tr('🛡 {scudi} {testo} serie', {'scudi': scudi, 'testo': trN(scudi, 'scudo', 'scudi')}),
                   style: const TextStyle(color: Color(0xFFFFB566), fontSize: 16, fontWeight: FontWeight.w600)),
             ),
           for (final o in oggetti)
@@ -90,7 +90,7 @@ Lettera letteraDaRegalo(Regalo r) {
   final cose = [
     if (r.punti > 0) tr('+{punti} punti', {'punti': r.punti}),
     if (r.gettoni > 0) tr('{gettoni} gettoni indizio', {'gettoni': r.gettoni}),
-    if (r.scudi > 0) '${r.scudi} ${r.scudi == 1 ? 'scudo' : 'scudi'} serie',
+    if (r.scudi > 0) trN(r.scudi, '{n} scudo serie', '{n} scudi serie'),
     if (r.oggetto.isNotEmpty) _nomeOggetto(r.oggetto),
   ];
   final solo = r.monete == 0 && cose.isEmpty;

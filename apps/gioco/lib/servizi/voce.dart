@@ -4,7 +4,6 @@ import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import '../tema.dart';
 import 'lingua.dart';
-import 'lingua.dart';
 
 /// Dettatura: il riconoscimento vocale di iOS (sul telefono quando possibile) trasforma
 /// la voce in testo. Il gioco tiene solo la prima parola, in minuscolo.

@@ -300,7 +300,8 @@ class _EspansioniNegozioState extends State<EspansioniNegozio> {
                     child: Column(children: [
                       _Frontespizio(taglia, altezza: 64),
                       const SizedBox(height: 4),
-                      Text(taglia, style: const TextStyle(color: kOroChiaro, fontSize: 13)),
+                      Text(switch (taglia) { 'piccolo' => tr('piccolo'), 'medio' => tr('medio'), _ => tr('grande') },
+                        maxLines: 1, style: const TextStyle(color: kOroChiaro, fontSize: 13)),
                     ]))),
               ]),
               const SizedBox(height: 12),
@@ -349,7 +350,7 @@ class _CartaEspansione extends StatelessWidget {
           Row(children: [
             SigilloStellare(segno, colore, 38),
             const Spacer(),
-            Text(taglia.toUpperCase(), style: TextStyle(color: colore, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
+            Text(taglia.toUpperCase(), style: TextStyle(color: colore, fontSize: Scala.minima, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
           ]),
           Expanded(child: FiguraAtlante(identita:_identitaAlbum(dati), accese:List.filled(7,true), altezza:34)),
           Text((dati['titolo'] ?? tr('Nuova costellazione')).toString(), maxLines: 2, overflow: TextOverflow.ellipsis,
@@ -359,7 +360,7 @@ class _CartaEspansione extends StatelessWidget {
               style: const TextStyle(color: kTesto, fontSize: 12)),
           const SizedBox(height: 8),
           dati['possiede'] == true
-              ? const Text('GIOCA ›', style: TextStyle(color: kCiano, fontWeight: FontWeight.w900))
+              ? Text(tr('GIOCA ›'), style: TextStyle(color: kCiano, fontWeight: FontWeight.w900))
               : Monete((dati['prezzoMonete'] as num? ?? 0).toInt(), dimensione: 15),
         ]),
       ),
@@ -400,7 +401,7 @@ class _AlbumEspansioneState extends State<_AlbumEspansione> {
   Widget build(BuildContext context) => Scaffold(
         body: Cosmo(scena: 'emporio', child: SafeArea(child: Column(children: [
           TestataScena(arte: _arteAlbum(widget.pacchetto), child: Row(children: [
-            IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+            IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
             Expanded(child: Text((widget.pacchetto['titolo'] ?? tr('Espansione')).toString(), style: serif(22))),
           ])),
           Expanded(child: ListView(padding: const EdgeInsets.all(16), children: [

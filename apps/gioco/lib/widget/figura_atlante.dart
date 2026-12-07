@@ -47,7 +47,7 @@ class FiguraAtlante extends StatelessWidget {
               builder: (_, v, __) => CustomPaint(painter: _Chiusura(punti, v))),
           if (toccaStella != null && etichette != null)
             for (var i = 0; i < punti.length && i < etichette!.length; i++)
-              CustomSingleChildLayout(delegate: _PosizioneNodo(punti[i], lato: 36),
+              CustomSingleChildLayout(delegate: _PosizioneNodo(punti[i], lato: 44),
                 child: IconButton(tooltip: etichette![i], padding: EdgeInsets.zero,
                   onPressed: () => toccaStella!(i), icon: const SizedBox.shrink())),
           if (attiva)

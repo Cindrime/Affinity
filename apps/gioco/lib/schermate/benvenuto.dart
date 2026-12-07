@@ -189,6 +189,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         prefixIcon: Icon(icona, color: kOro, size: 20),
         suffixIcon: fine,
         helperText: aiuto,
+        helperMaxLines: 2, // con il testo grande l'aiuto va a capo invece di tagliarsi
         helperStyle: TextStyle(color: coloreAiuto ?? kSmorto, fontSize: 12.5),
         filled: true,
         fillColor: const Color(0xCC110E26),
@@ -238,7 +239,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
     final crea = _fase == _Fase.crea;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
-        IconButton(onPressed: _occupato ? null : () => _vai(_Fase.scelta), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+        IconButton(tooltip: tr('Indietro'), onPressed: _occupato ? null : () => _vai(_Fase.scelta), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
         Expanded(child: Text(crea ? tr('Crea il tuo account') : tr('Entra'), style: serif(22))),
       ]),
       const SizedBox(height: 10),
@@ -263,7 +264,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
                 fine: _nickOk ? const Icon(Icons.check_circle, color: Color(0xFF7BE0A0)) : null),
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 12),
       ],
       TextField(
         controller: _email,
@@ -281,6 +282,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         decoration: _stile(tr('Password'), Icons.lock_outline,
             aiuto: crea ? tr('Almeno 8 caratteri') : null,
             fine: IconButton(
+              tooltip: _vedi ? tr('Nascondi la password') : tr('Mostra la password'),
               onPressed: () => setState(() => _vedi = !_vedi),
               icon: Icon(_vedi ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: kSmorto),
             )),

@@ -4,6 +4,7 @@ import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import '../servizi/lingua.dart';
+import '../servizi/categorie_nomi.dart';
 
 /// Usa esclusivamente progressi reali già salvati. Non rivela enigmi non risolti,
 /// non crea premi economici e non modifica il catalogo o la mappa mondiale.
@@ -25,8 +26,8 @@ class CostellazionePersonale extends StatelessWidget {
     final temi = gruppi.keys.toList()..sort();
     for (final parole in gruppi.values) { parole.sort((a, b) => (a?.parola ?? '').compareTo(b?.parola ?? '')); }
     return Scaffold(body: Cosmo(scena: 'osservatorio', intensitaNebulosa: .56, accento: kCiano, child: SafeArea(child: Column(children: [
-      TestataScena(arte: 'osservatorio', child: Row(children: [IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOro)), Expanded(child: Text(tr('La mia costellazione'), style: serif(21)))])),
-      Text('${pr.risolti.length} ${pr.risolti.length == 1 ? 'stella' : 'stelle'} · ${temi.length} ${temi.length == 1 ? 'costellazione' : 'costellazioni'}', style: const TextStyle(color: kSmorto)),
+      TestataScena(arte: 'osservatorio', child: Row(children: [IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOro)), Expanded(child: Text(tr('La mia costellazione'), style: serif(21)))])),
+      Text('${trN(pr.risolti.length, '{n} stella', '{n} stelle')} · ${trN(temi.length, '{n} costellazione', '{n} costellazioni')}', style: const TextStyle(color: kSmorto)),
       const SizedBox(height: 8),
       Expanded(child: temi.isEmpty ? Center(child: Text(tr('Risolvi il primo enigma per accendere una stella.'), textAlign: TextAlign.center)) : InteractiveViewer(
         minScale: 1, maxScale: 5, boundaryMargin: const EdgeInsets.all(40),
@@ -55,9 +56,9 @@ class CostellazionePersonale extends StatelessWidget {
       if (temi.isNotEmpty) SizedBox(height: 146, child: ListView.builder(
         padding: const EdgeInsets.symmetric(horizontal: 14), itemCount: temi.length, itemBuilder: (context, i) {
           final nome = temi[i]; final parole = gruppi[nome]!;
-          return ListTile(leading: Icon(Icons.auto_awesome, color: _colore(i)), title: Text(nome), subtitle: Text('${parole.length} stelle'), trailing: const Icon(Icons.chevron_right),
+          return ListTile(leading: Icon(Icons.auto_awesome, color: _colore(i)), title: Text(nomeCategoria(nome)), subtitle: Text(trN(parole.length, '{n} stella', '{n} stelle')), trailing: const Icon(Icons.chevron_right),
             onTap: () => showModalBottomSheet<void>(context: context, builder: (context) => SafeArea(child: Column(children: [
-              Padding(padding: const EdgeInsets.all(16), child: Text(nome, style: serif(20))),
+              Padding(padding: const EdgeInsets.all(16), child: Text(nomeCategoria(nome), style: serif(20))),
               Expanded(child: ListView.builder(itemCount: parole.length, itemBuilder: (context, j) {
                 final enigma = parole[j];
                 return ListTile(

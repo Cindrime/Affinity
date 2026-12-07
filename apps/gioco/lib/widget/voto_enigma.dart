@@ -68,13 +68,13 @@ class _Pollice extends StatelessWidget {
 /// Restituisce false se il giocatore ha annullato l'uscita.
 Future<bool> chiediVotoUscita(BuildContext context, Gioco g, Enigma e, {String esci = 'Esci'}) async {
   final r = await showModalBottomSheet<bool>(
-    context: context,
+    context: context, isScrollControlled: true, useSafeArea: true,
     backgroundColor: Colors.transparent,
     builder: (c) => Padding(
       padding: EdgeInsets.fromLTRB(10, 0, 10, 10 + MediaQuery.of(c).padding.bottom),
       child: Pannello(
         raggio: 22,
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        child: ColonnaFinestra(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(tr('Prima di uscire'), textAlign: TextAlign.center, style: serif(21)),
           const SizedBox(height: 12),
           VotoEnigma(gioco: g, enigma: e, onVotato: (_) => Future<void>.delayed(const Duration(milliseconds: 350), () {

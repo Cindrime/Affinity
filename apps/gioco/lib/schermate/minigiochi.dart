@@ -12,6 +12,7 @@ import 'filo.dart';
 import '../servizi/modi.dart';
 import 'negozio.dart' show Intestazione;
 import '../servizi/lingua.dart';
+import '../servizi/categorie_nomi.dart';
 
 /// Parole del catalogo adatte ai minigiochi (una sola parola, conosciuta dal SASD), con il loro tema.
 List<(String, String)> _parole(Gioco g) => [
@@ -51,7 +52,7 @@ class _Fine extends StatelessWidget {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(titolo, style: serif(26)),
               const SizedBox(height: 8),
-              Text('$punti punti', style: serif(34, color: kOro)),
+              Text(trN(punti, '{n} punto', '{n} punti'), style: serif(34, color: kOro)),
               if (record) Text(tr('Nuovo record!'), style: TextStyle(color: kCiano, fontWeight: FontWeight.w800)),
               Text(tr('+{punti} monete{testo}', {'punti': moneteMinigioco(gioco, punti), 'testo': MinigiocoDelGiorno.e(gioco) ? tr(' · ×2 minigioco del giorno') : ''}), style: const TextStyle(color: kOroChiaro)),
               const SizedBox(height: 10),
@@ -242,7 +243,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                       child: Row(children: [
                         Text('⏱ $_resta s', style: TextStyle(color: _resta <= 10 ? const Color(0xFFFF7A7A) : kOroChiaro, fontWeight: FontWeight.w800, fontSize: 18)),
                         const Spacer(),
-                        Text('$_punti punti', style: serif(18, color: kOro)),
+                        Text(trN(_punti, '{n} punto', '{n} punti'), style: serif(18, color: kOro)),
                       ]),
                     ),
                     Padding(
@@ -252,7 +253,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                     ),
                     Expanded(
                       child: ListView(reverse: true, padding: const EdgeInsets.all(16), children: [
-                        if (_msg != null) Text(_msg!, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
+                        if (_msg != null) TestoAnnunciato(_msg!, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
                         for (final (i, x) in _catena.indexed.toList().reversed)
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 3),
@@ -302,8 +303,12 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
       _perTema.putIfAbsent(t, () => []).add(p);
     }
     _perTema.removeWhere((k, v) => v.length < 4 || k == 'Varie');
-    _prossima();
+    // servono almeno due temi con 4 parole note al motore della lingua: altrimenti niente partita
+    // (prima: errore e schermata rossa se il motore della lingua non conosceva ancora le parole)
+    if (_pronto) _prossima();
   }
+
+  bool get _pronto => _perTema.length >= 2;
 
   void _prossima() {
     final temi = _perTema.keys.toList();
@@ -340,6 +345,8 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
       }
     });
     Effetti.suono(giusto ? 'trovata' : 'freddo');
+    annuncia(context, '${giusto ? tr('Giusto! «{p}» era l\'intruso.', {'p': _intruso}) : tr('No: l\'intruso era «{p}».', {'p': _intruso})} '
+        '${tr('Le altre erano di «{tema}»', {'tema': nomeCategoria(_tema)})}');
     await Future<void>.delayed(const Duration(milliseconds: 1300));
     if (!mounted) return;
     if (++_manche >= 10) {
@@ -354,7 +361,13 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => !_pronto
+      ? Scaffold(body: Cosmo(scena: 'lanterne', child: SafeArea(child: Column(children: [
+          Intestazione(gioco: g, titolo: tr('Intruso')),
+          Expanded(child: Center(child: Padding(padding: const EdgeInsets.all(24),
+            child: Text(tr('Intruso non è ancora pronto in questa lingua. Riprova tra poco.'), textAlign: TextAlign.center, style: const TextStyle(color: kTesto))))),
+        ]))))
+      : Scaffold(
         body: Cosmo(scena: 'lanterne', 
           child: SafeArea(
             child: _fine
@@ -394,7 +407,7 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
                           ),
                         ),
                       ),
-                    if (_scelta != null) Text(tr('Le altre erano di «{tema}»', {'tema': _tema}), style: const TextStyle(color: kCiano)),
+                    if (_scelta != null) Text(tr('Le altre erano di «{tema}»', {'tema': nomeCategoria(_tema)}), style: const TextStyle(color: kCiano)),
                   ]),
           ),
         ),
@@ -541,7 +554,7 @@ class _SchermataPonteState extends State<SchermataPonte> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 18),
                         child: Column(children: [
-                          if (_msg != null) Text(_msg!, textAlign: TextAlign.center, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
+                          if (_msg != null) TestoAnnunciato(_msg!, textAlign: TextAlign.center, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
                           const SizedBox(height: 8),
                           if (_migliore > 0) Text(tr('Il tuo ponte migliore: {migliore}', {'migliore': _pct(_migliore)}), style: const TextStyle(color: kOro)),
                           if (_chiusa && _aehtra != null) ...[
@@ -636,6 +649,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
       _punti += giusti * (20 + 2 * _manche) + (giusti == 5 ? 50 : 0);
     });
     Effetti.suono(giusti >= 4 ? 'trovata' : giusti >= 2 ? 'vicino' : 'freddo');
+    annuncia(context, '${trN(giusti, '{n} posizione giusta su 5.', '{n} posizioni giuste su 5.')} ${tr('Ordine giusto: {giusto}', {'giusto': _giusto.join(', ')})}');
   }
 
   Future<void> _avanti() async {
@@ -671,7 +685,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
                     Text(tr('Manche {manche} di 5 · {punti} punti', {'manche': _manche + 1, 'punti': _punti}), style: const TextStyle(color: kOroChiaro)),
                     const SizedBox(height: 10),
                     Text(_centro.toUpperCase(), style: serif(30)),
-                    Text(tr('Trascina: dalla più vicina (in alto) alla più lontana.'), style: TextStyle(color: kSmorto, fontSize: 13)),
+                    Text(MediaQuery.accessibleNavigationOf(context) ? tr('Con VoiceOver: scorri su o giù su una parola per spostarla. Dalla più vicina (in alto) alla più lontana.') : tr('Trascina: dalla più vicina (in alto) alla più lontana.'), style: TextStyle(color: kSmorto, fontSize: 13)),
                     const SizedBox(height: 10),
                     Expanded(
                       child: ReorderableListView(
@@ -828,7 +842,7 @@ class SchermataMinigiochi extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(color: kOro, borderRadius: BorderRadius.circular(99)),
-                    child: const Text('OGGI ×2', style: TextStyle(color: Color(0xFF21132A), fontSize: 11, fontWeight: FontWeight.w800)),
+                    child: Text(tr('OGGI ×2'), style: TextStyle(color: Color(0xFF21132A), fontSize: 11, fontWeight: FontWeight.w800)),
                   ),
                 ],
               ]),

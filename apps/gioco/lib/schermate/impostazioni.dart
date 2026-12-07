@@ -44,13 +44,13 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
 
   Future<void> _scegliOra() async {
     final scelta = await showModalBottomSheet<int>(
-      context: context,
+      context: context, isScrollControlled: true, useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (c) => Padding(
         padding: const EdgeInsets.all(10),
         child: Pannello(
           raggio: 20,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+          child: ColonnaFinestra(children: [
             Text(tr('A che ora?'), style: serif(20)),
             const SizedBox(height: 10),
             Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
@@ -87,24 +87,26 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
         child: ListTile(
           leading: const Icon(Icons.translate, color: kOro),
           title: Text(tr('Lingua'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-          subtitle: Text(
+          // la lingua scelta sta sotto il titolo, non a destra: con nomi lunghi («Português (Brasil)»)
+          // e testo grande la colonna del titolo restava larga una lettera (prova 320 pt, dicembre 2026)
+          subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(Lingua.nomi[Lingua.codice.value]!, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w600)),
+            Text(
               Lingua.sceltaAMano ? tr('Menu, enigmi e parole in questa lingua') : tr('Come il telefono: menu, enigmi e parole in questa lingua'),
               style: const TextStyle(color: kSmorto, fontSize: 12.5)),
-          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text(Lingua.nomi[Lingua.codice.value]!, style: const TextStyle(color: kOroChiaro)),
-            const Icon(Icons.chevron_right, color: kSmorto),
           ]),
+          trailing: const Icon(Icons.chevron_right, color: kSmorto),
           onTap: _scegliLingua,
         ),
       );
 
   Future<void> _scegliLingua() async {
     final scelta = await showModalBottomSheet<String>(
-      context: context,
+      context: context, isScrollControlled: true, useSafeArea: true,
       backgroundColor: const Color(0xFF15122E),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (c) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: ColonnaFinestra(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(padding: const EdgeInsets.fromLTRB(20, 18, 20, 8), child: Text(tr('Lingua'), style: serif(20))),
           for (final l in Lingua.supportate)
             ListTile(
@@ -129,7 +131,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
           child: SafeArea(
             child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
               TestataScena(arte: 'osservatorio', child: Row(children: [
-                IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+                IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
                 Expanded(child: Text(tr('Impostazioni'), style: serif(24))),
               ])),
               const SizedBox(height: 6),

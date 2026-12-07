@@ -308,7 +308,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
                             decoration: InputDecoration(hintText: tr('Scrivi a Surrexi…'), hintStyle: TextStyle(color: kSmorto), counterText: ''),
                           ),
                         ),
-                        IconButton(onPressed: _occupato ? null : _manda, icon: const Icon(Icons.send_rounded, color: kOro)),
+                        IconButton(tooltip: tr('Invia'), onPressed: _occupato ? null : _manda, icon: const Icon(Icons.send_rounded, color: kOro)),
                       ]),
                     ),
                   ),

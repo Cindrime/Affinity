@@ -59,7 +59,9 @@ class Ritmo with WidgetsBindingObserver {
       WidgetsBinding.instance.addObserver(_io);
       GraficaVfx.qualita.addListener(_aggiorna);
     }
-    final serve = _ascoltatori.isNotEmpty && _inPrimoPiano && !_aRiposo;
+    // «Riduci movimento» di iOS: le animazioni d'ambiente restano ferme (cielo, orbe, ritratti, cornici)
+    final ridotto = WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations;
+    final serve = _ascoltatori.isNotEmpty && _inPrimoPiano && !_aRiposo && !ridotto;
     if (!serve || _fpsAttivi != fps) {
       _timer?.cancel();
       _timer = null;
@@ -84,6 +86,9 @@ class Ritmo with WidgetsBindingObserver {
       });
     }
   }
+
+  @override
+  void didChangeAccessibilityFeatures() => _aggiorna();
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState stato) {

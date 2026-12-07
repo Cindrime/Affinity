@@ -174,7 +174,7 @@ class PremiInVendita extends StatefulWidget {
 class _PremiInVenditaState extends State<PremiInVendita> {
   Future<void> _compra(PremioRemoto x) async {
     final pr = widget.pr, prezzo = x.prezzo!;
-    if (!await _conferma(context, x.nome, tr('{tipo} {rarita}. Oppure vincilo giocando: {toLowerCase}.', {'tipo': _tipoNome(x.tipo), 'rarita': x.rarita, 'toLowerCase': x.come.toLowerCase()}), prezzo)) return;
+    if (!await _conferma(context, x.nome, tr('{tipo} {rarita}. Oppure vincilo giocando: {toLowerCase}.', {'tipo': _tipoNome(x.tipo), 'rarita': tr(x.rarita), 'toLowerCase': x.come.toLowerCase()}), prezzo)) return;
     if (!await pr.spendi(prezzo, 'premio')) {
       if (mounted) _avviso(context, tr('Ti servono {monete} monete in più', {'monete': prezzo - pr.monete}));
       return;
@@ -237,7 +237,7 @@ class _SkinPersonaggiState extends State<SkinPersonaggi> {
         pr.cosmetiche['skin_${x.personaggio}'] = x.id;
       }
     } else if (x.prezzo != null && x.inPeriodo()) {
-      if (!await _conferma(context, x.nome, tr('Skin {rarita} per {personaggio}.', {'rarita': x.rarita, 'personaggio': _nomePersonaggio(x.personaggio)}), x.prezzo!)) return;
+      if (!await _conferma(context, x.nome, tr('Skin {rarita} per {personaggio}.', {'rarita': tr(x.rarita), 'personaggio': _nomePersonaggio(x.personaggio)}), x.prezzo!)) return;
       if (!await pr.spendi(x.prezzo!, 'skin')) {
         if (mounted) _avviso(context, tr('Ti servono {monete} monete in più', {'monete': x.prezzo! - pr.monete}));
         return;
@@ -430,7 +430,7 @@ class _CartaStudio extends StatelessWidget {
             Expanded(child: Image.asset(x.immagine, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Icon(Icons.auto_awesome, color: kOro))),
             Text(x.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 12.5)),
             Text(x.rarita, style: TextStyle(color: x.colore, fontSize: 11)),
-            if (extra != null) Text(extra!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kCiano, fontSize: 10.5)),
+            if (extra != null) Text(extra!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kCiano, fontSize: Scala.minima)),
             const SizedBox(height: 4),
             sotto,
           ]),

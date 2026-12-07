@@ -45,6 +45,9 @@ List<Mondo> mondiAvventura(Gioco g) {
 }
 
 /// Stelle di un livello: 3 se trovata con al massimo 2 indizi, 2 con 3-4, 1 altrimenti.
+/// Nel riepilogo del premio: le stelle dell'Avventura contano solo gli indizi (come sulla mappa).
+String get regolaStelleAvventura => tr('Avventura: 3 stelle con 1-2 indizi, 2 con 3-4, 1 con 5.');
+
 int stelleDa(Partita p) => !p.risolta ? 0 : p.indiziUsati <= 2 ? 3 : p.indiziUsati <= 4 ? 2 : 1;
 
 /// Livello boss di un mondo (dicembre 2026): l'enigma più difficile del tema fuori dai 10 livelli
@@ -103,6 +106,8 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
         enigma: e,
         modo: Modo.classic,
         titolo: tr('{tema} · LIVELLO {n}', {'tema': nomeTema(m.tema).toUpperCase(), 'n': k + 1}),
+        stelleDi: stelleDa,
+        regolaStelle: regolaStelleAvventura,
         onFine: (p) {
           final s = stelleDa(p);
           if (s > (_stelle[e.id] ?? 0)) {
@@ -160,6 +165,8 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
         modo: Modo.classic,
         titolo: '👑 BOSS · ${nomeTema(m.tema).toUpperCase()}',
         limite: const Duration(minutes: 2),
+        stelleDi: stelleDa,
+        regolaStelle: regolaStelleAvventura,
         onFine: (p) => stelle = stelleDa(p),
       ),
     ));
@@ -369,7 +376,7 @@ class SchermataCostellazioni extends StatelessWidget {
     final ris = gioco.progressi.risolti;
     final accese = temi.where((t) => per[t]!.every((e) => ris.contains(e.id))).length;
     return Scaffold(
-      body: Cosmo(scena: 'avventura', intensitaNebulosa: .43, accento: kCiano,
+      body: Cosmo(scena: 'avventura', intensitaNebulosa: .43, accento: kCiano, lettura: true,
         child: SafeArea(
           child: Column(children: [
             Intestazione(gioco: gioco, titolo: tr('Costellazioni')),
@@ -599,7 +606,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
         context: context,
         builder: (c) => AlertDialog(
           backgroundColor: const Color(0xFF1C1838),
-          title: Text('$_punti punti', style: serif(24, color: kOro)),
+          title: Text(trN(_punti, '{n} punto', '{n} punti'), style: serif(24, color: kOro)),
           content: Text(tr('+{punti} monete{testo}', {'punti': moneteMinigioco('svela', _punti), 'testo': MinigiocoDelGiorno.e('svela') ? tr(' (×2 oggi)') : ''}), style: const TextStyle(color: kTesto)),
           actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Chiudi'), style: TextStyle(color: kOroChiaro)))],
         ),
@@ -624,7 +631,13 @@ class _SchermataSvelaState extends State<SchermataSvela> {
               const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: AspectRatio(
+                // su schermi bassi l'immagine si rimpicciolisce e lascia spazio all'indovinello
+                // VoiceOver non svela l'immagine: dice solo quanti riquadri sono già scoperti
+                child: Semantics(label: _risolta ? tr('Immagine scoperta: {parola}', {'parola': _parola})
+                    : tr('Immagine nascosta: {aperte} riquadri scoperti su {totali}', {'aperte': _aperte.length, 'totali': _lato * _lato}),
+                  excludeSemantics: true, child: Center(child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .25),
+                  child: AspectRatio(
                   aspectRatio: 1.35,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
@@ -648,9 +661,9 @@ class _SchermataSvelaState extends State<SchermataSvela> {
                     ]),
                   ),
                 ),
-              ),
+              )))),
               const SizedBox(height: 6),
-              if (_msg != null) Text(_msg!, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700, fontSize: 16)),
+              if (_msg != null) TestoAnnunciato(_msg!, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700, fontSize: 16)),
               Expanded(
                 child: ListView(padding: const EdgeInsets.symmetric(horizontal: 24), children: [
                   if (indovinelloSvela(_immagine, Lingua.codice.value) case final versi?) _Indovinello(versi: versi),
@@ -703,7 +716,7 @@ class _Indovinello extends StatelessWidget {
           border: Border.all(color: kBordoOro),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(tr('INDOVINELLO'), style: const TextStyle(color: kOro, letterSpacing: 2, fontSize: 10.5, fontWeight: FontWeight.w700)),
+          Text(tr('INDOVINELLO'), style: const TextStyle(color: kOro, letterSpacing: 2, fontSize: Scala.minima, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           for (final v in versi)
             Text(v, style: const TextStyle(color: kTesto, fontSize: 14.5, fontStyle: FontStyle.italic, height: 1.35)),

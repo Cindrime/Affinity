@@ -93,7 +93,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF1C1838),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: kBordoOro)),
-        title: Text('${p.totale} monete', style: serif(22)),
+        title: Text(trN(p.totale, '{n} moneta', '{n} monete'), style: serif(22)),
         content: Text(
           g.acquisti.modalitaProva
               ? tr('Modalità prova: ricevi le monete senza nessun pagamento. Il prezzo vero ({prezzo}) si attiverà con l\'uscita sull\'App Store.', {'prezzo': p.prezzo})
@@ -171,7 +171,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
 
   Widget _provaOrbe(SkinOrbe skin) => Pannello(
         opaco: true,
-        child: Center(child: OrbGioca(dimensione: 125, trama: skin.trama, titolo: 'CLASSICA', sotto: 'ONLINE · 1 CONTRO 1', onTap: null)),
+        child: Center(child: OrbGioca(dimensione: 125, trama: skin.trama, titolo: tr('CLASSICA'), sotto: tr('ONLINE · 1 CONTRO 1'), onTap: null)),
       );
 
   Widget _provaSfondo(SfondoGioco sfondo) => ClipRRect(
@@ -868,13 +868,13 @@ class _CartaPacchetto extends StatelessWidget {
               height: 18,
               child: p.etichetta == null
                   ? null
-                  : Text(p.etichetta!.toUpperCase(), style: const TextStyle(color: kCiano, fontSize: 10.5, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
+                  : Text(p.etichetta!.toUpperCase(), style: const TextStyle(color: kCiano, fontSize: Scala.minima, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
             ),
             const Spacer(),
             const SizedBox.square(dimension: 40, child: CustomPaint(painter: MonetaCosmica())),
             const SizedBox(height: 4),
             Text('${p.monete}', style: serif(24, spacing: 0)),
-            Text(p.bonus > 0 ? tr('+{bonus} in regalo', {'bonus': p.bonus}) : 'monete', style: const TextStyle(color: kSmorto, fontSize: 12)),
+            Text(p.bonus > 0 ? tr('+{bonus} in regalo', {'bonus': p.bonus}) : tr('monete'), style: const TextStyle(color: kSmorto, fontSize: 12)),
             const Spacer(),
             PulsanteOro(p.prezzo, altezza: 36, dimensione: 15, onTap: onTap),
           ]),
@@ -918,8 +918,8 @@ class _Oggetto extends StatelessWidget {
             anteprima,
             const Spacer(),
             if (rarita != null)
-              Text(tr(rarita!).toUpperCase(),
-                  style: TextStyle(color: coloreRarita, fontSize: 9.5, letterSpacing: 1.2, fontWeight: FontWeight.w800)),
+              FittedBox(fit: BoxFit.scaleDown, child: Text(tr(rarita!).toUpperCase(), maxLines: 1,
+                  style: TextStyle(color: coloreRarita, fontSize: Scala.minima, letterSpacing: 1.2, fontWeight: FontWeight.w800))),
             Text(nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 13)),
             const SizedBox(height: 4),
             prezzo
@@ -944,8 +944,8 @@ class Intestazione extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop(),
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kOroChiaro, size: 19)),
         Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Text(titolo, maxLines: 2, overflow: TextOverflow.ellipsis,
-            style: serif(21, spacing: .025)))),
+          child: ParoleIntere(titolo, righe: 2, allineamento: TextAlign.start,
+            stile: serif(21, spacing: .025)))),
         Padding(padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Monete(gioco.progressi.monete, dimensione: 15)),
       ]),

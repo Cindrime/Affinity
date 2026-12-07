@@ -3,7 +3,6 @@ import 'package:motore_gioco/motore_gioco.dart';
 import '../widget/avatar.dart';
 import 'dati.dart';
 import 'lingua.dart';
-import 'lingua.dart';
 
 /// Una missione del giorno (idea 91).
 class Missione {

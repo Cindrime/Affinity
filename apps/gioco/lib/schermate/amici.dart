@@ -106,13 +106,13 @@ class _SchermataAmiciState extends State<SchermataAmici> {
   Future<void> _sfida(String nick) async {
     if (g.prossimoSolo != null) return _messaggio(Gioco.avvisoPercorsoSolo);
     final tipo = await showModalBottomSheet<String>(
-      context: context,
+      context: context, isScrollControlled: true, useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (c) => Padding(
         padding: const EdgeInsets.all(10),
         child: Pannello(
           raggio: 20,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+          child: ColonnaFinestra(children: [
             Text(tr('Sfida @{nick}', {'nick': nick}), style: serif(20)),
             ListTile(
               leading: const Icon(Icons.bolt, color: kOro),
@@ -172,7 +172,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
           gioco: g,
           enigma: e,
           modo: Modo.classic,
-          titolo: 'SFIDA CON @${avversario.toString().toUpperCase()}',
+          titolo: tr('SFIDA CON @{nome}', {'nome': avversario.toString().toUpperCase()}),
           onFine: (p) => esito = {'risolta': p.risolta, 'indizi': p.indiziUsati, 'tentativi': p.tentativi.length, 'secondi': p.durata.inSeconds},
         ),
       ));
@@ -200,7 +200,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
             child: SafeArea(
               child: Column(children: [
                 TestataScena(arte: 'lanterne', child: Row(children: [
-                  IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+                  IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
                   Expanded(child: Text(tr('Amici e sfide'), style: serif(24))),
                 ])),
                 if (!g.account.registrato && !_prova)
@@ -232,10 +232,12 @@ class _SchermataAmiciState extends State<SchermataAmici> {
             ]),
           ),
           IconButton(
+            tooltip: tr('Mostra il codice QR'),
             icon: const Icon(Icons.qr_code_2, color: kOroChiaro),
             onPressed: codice == null ? null : () => mostraQrAmico(context, codice: codice, nick: g.account.nick),
           ),
           IconButton(
+            tooltip: tr('Copia il codice'),
             icon: const Icon(Icons.copy, color: kOroChiaro),
             onPressed: codice == null
                 ? null
@@ -246,6 +248,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
           ),
           Builder(
             builder: (b) => IconButton(
+              tooltip: tr('Condividi'),
               icon: const Icon(Icons.share, color: kOroChiaro),
               onPressed: codice == null
                   ? null
@@ -415,9 +418,9 @@ class _SchermataAmiciState extends State<SchermataAmici> {
                 if (s['esito'] != null)
                   Text(
                       switch (s['esito']) {
-                        'vinta' => 'VINTA',
-                        'persa' => 'PERSA',
-                        _ => 'PARI',
+                        'vinta' => tr('VINTA'),
+                        'persa' => tr('PERSA'),
+                        _ => tr('PARI'),
                       },
                       style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w800, letterSpacing: 1)),
               ]),

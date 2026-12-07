@@ -153,6 +153,34 @@ void main() {
     expect(p.stelle, 1);
   });
 
+  test('aiuto direzione: due parole tra 20 e 60%, mai la soluzione', () {
+    for (final parola in ['candela', 'bicchiere', 'musica', 'pompelmo']) {
+      final e = per(parola);
+      final d = sasd.direzione(e);
+      // ignore: avoid_print
+      print('$parola → $d');
+      expect(d.length, 2);
+      for (final (w, pc) in d) {
+        expect(pc, inInclusiveRange(20, 60));
+        expect(sasd.valuta(e, w).percentuale, pc);
+        expect(w.startsWith(parola.substring(0, 4)), isFalse);
+      }
+      expect(d.first.$2, greaterThanOrEqualTo(d.last.$2));
+      expect(d.first.$1, isNot(d.last.$1));
+    }
+  });
+
+  test('gli aiuti extra si possono scrivere fuori dal motore', () {
+    var chiamate = 0;
+    final p = Partita(per('candela'), sasd, fabbricaExtra: (p) {
+      chiamate++;
+      return ['uno', ...p.extraDiBase];
+    });
+    expect(p.indiziExtra.length, 4);
+    expect(p.indiziExtra.first, 'uno');
+    expect(chiamate, 1);
+  });
+
   test('filo tematico', () {
     final temi = ['mare', 'casa', 'sport', 'cibo'];
     final cat = [

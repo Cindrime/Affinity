@@ -57,8 +57,25 @@ def valore(lit):
     return ''.join(out)
 
 
+# Il motore (packages/motore_gioco) scrive le battute dei personaggi con la sua `traduciMotore`,
+# che l'app collega a tr(): anche quelle frasi sono chiavi da tradurre.
+MOTORE = '../../packages/motore_gioco/lib'
+
+
 def frasi_del_codice(radice='lib'):
     trovate = {}
+    for p in [os.path.join(c, f) for c, _, fs in os.walk(MOTORE) for f in sorted(fs) if f.endswith('.dart')]:
+        src = open(p, encoding='utf8').read()
+        if 'traduciMotore' not in src:
+            continue
+        for lit in scansiona(src):
+            t = lit[4]
+            if lit[3] or '$' in t or not sembra_testo(t):
+                continue
+            riga = src[src.rfind('\n', 0, lit[0]) + 1:lit[0]]
+            if riga.lstrip().startswith(('import', '//')) or lit[0] < src.find('static const aehtra'):
+                continue
+            trovate.setdefault(valore(lit), p)
     for cartella, _, files in os.walk(radice):
         for f in sorted(files):
             if not f.endswith('.dart'):
@@ -73,6 +90,17 @@ def frasi_del_codice(radice='lib'):
                     continue
                 if m.group(1):
                     # trN(n, 'uno', 'molti'): le prime due stringhe dopo il numero
+                    # (il numero può contenere stringhe, es. m['parole']: si salta fino alla prima virgola fuori dalle parentesi)
+                    resto, prof, virgola = src[m.end():m.end() + 2000], 0, 0
+                    for i, ch in enumerate(resto):
+                        if ch in '([{':
+                            prof += 1
+                        elif ch in ')]}':
+                            prof -= 1
+                        elif ch == ',' and prof == 0:
+                            virgola = i
+                            break
+                    lits = [x for x in lits if x[0] > virgola]
                     for lit in lits[:2]:
                         trovate.setdefault(valore(lit), p)
                 elif lits[0][0] == 0 or src[m.end():m.end() + lits[0][0]].strip() == '':

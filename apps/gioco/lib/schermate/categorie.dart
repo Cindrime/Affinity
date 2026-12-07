@@ -1,3 +1,5 @@
+import '../servizi/lingua.dart';
+import '../servizi/categorie_nomi.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
@@ -56,10 +58,12 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
         builder: (c) => AlertDialog(
           backgroundColor: const Color(0xFF14102C),
           icon: const Icon(Icons.military_tech_rounded, color: kOro, size: 52),
-          title: Text('Medaglia: ${s ?? categoria}', style: serif(21), textAlign: TextAlign.center),
-          content: Text('Hai risolto tutti i $tot enigmi${s == null ? ' della categoria' : ''}.\n+$premioMedaglia monete',
+          title: Text(tr('Medaglia: {categoria}', {'categoria': nomeCategoria(s ?? categoria)}), style: serif(21), textAlign: TextAlign.center),
+          content: Text(s == null
+              ? tr('Hai risolto tutti i {tot} enigmi della categoria.\n+{premioMedaglia} monete', {'tot': tot, 'premioMedaglia': premioMedaglia})
+              : tr('Hai risolto tutti i {tot} enigmi.\n+{premioMedaglia} monete', {'tot': tot, 'premioMedaglia': premioMedaglia}),
               textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
-          actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Evviva!'))],
+          actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Evviva!')))],
         ),
       );
     }
@@ -82,14 +86,14 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
         child: SafeArea(
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
             TestataScena(arte: 'atlante', child: Row(children: [
-              IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-              Expanded(child: Text('Categorie', style: serif(24))),
+              IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+              Expanded(child: Text(tr('Categorie'), style: serif(24))),
             ])),
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(4, 0, 4, 12),
-              child: Text('Scegli un argomento: gli enigmi arrivano solo da lì, sempre al tuo livello.', style: TextStyle(color: kSmorto, fontSize: 13.5)),
+              child: Text(tr('Scegli un argomento: gli enigmi arrivano solo da lì, sempre al tuo livello.'), style: TextStyle(color: kSmorto, fontSize: 13.5)),
             ),
-            PulsanteOro('Sorprendimi', altezza: 46, dimensione: 16, onTap: _sorprendimi),
+            PulsanteOro(tr('Sorprendimi'), altezza: 46, dimensione: 16, onTap: _sorprendimi),
             const SizedBox(height: 14),
             for (final c in cat.keys) _categoria(c, cat[c]!),
           ]),
@@ -115,8 +119,8 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(c, style: serif(17)),
-                  Text(tot == 0 ? 'in arrivo' : '$tot ${tot == 1 ? 'enigma' : 'enigmi'} · $liberi da risolvere', style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+                  Text(nomeCategoria(c), style: serif(17)),
+                  Text(tot == 0 ? tr('in arrivo') : trN(tot, '{n} enigma · {liberi} da risolvere', '{n} enigmi · {liberi} da risolvere', {'liberi': liberi}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                 ]),
               ),
               Icon(aperta ? Icons.expand_less : Icons.expand_more, color: kOroChiaro),
@@ -138,11 +142,11 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
           ),
         if (aperta) ...[
           const Divider(height: 1, color: Color(0x33D5AF6A)),
-          if (tot > 0) _riga('Tutta la categoria', tot, liberi, () => _gioca(c), forte: true),
+          if (tot > 0) _riga(tr('Tutta la categoria'), tot, liberi, () => _gioca(c), forte: true),
           for (final s in subs)
             () {
               final (t, l) = g.quantiIn(c, s);
-              return _riga(s, t, l, t == 0 ? null : () => _gioca(c, s), medaglia: Modi(g.progressi).medaglieCategorie.contains('$c|$s'));
+              return _riga(nomeCategoria(s), t, l, t == 0 ? null : () => _gioca(c, s), medaglia: Modi(g.progressi).medaglieCategorie.contains('$c|$s'));
             }(),
           const SizedBox(height: 6),
         ],
@@ -157,7 +161,7 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
         leading: medaglia ? const Icon(Icons.military_tech_rounded, color: kOro, size: 20) : null,
         title: Text(nome, style: TextStyle(color: onTap == null ? kSmorto : kTesto, fontSize: 15, fontWeight: forte ? FontWeight.w700 : FontWeight.w500)),
         trailing: Text(
-          tot == 0 ? 'in arrivo' : (liberi == 0 ? 'tutti risolti · $tot' : '$liberi / $tot'),
+          tot == 0 ? tr('in arrivo') : (liberi == 0 ? tr('tutti risolti · {tot}', {'tot': tot}) : '$liberi / $tot'),
           style: TextStyle(color: tot == 0 ? kSmorto : (liberi == 0 ? kOroChiaro : kCiano), fontSize: 12.5, fontWeight: FontWeight.w600),
         ),
       );

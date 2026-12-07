@@ -55,11 +55,12 @@ class AffinityApp extends StatelessWidget {
             final gioco = Listener(behavior: HitTestBehavior.translucent, onPointerDown: (_) => Ritmo.tocco(),
               onPointerSignal: (_) => Ritmo.tocco(), child: PortaMotore(child: filtrato));
             final media = MediaQuery.of(c);
-            if (!kIsWeb || media.size.width <= 640) return gioco;
+            final scritte = MediaQuery(data: media.copyWith(textScaler: media.textScaler.clamp(maxScaleFactor: testoMassimo)), child: gioco);
+            if (!kIsWeb || media.size.width <= 640) return scritte;
             return DecoratedBox(
               decoration: const BoxDecoration(gradient: RadialGradient(colors: [Color(0xff282449), Color(0xff090b18)], radius: 1.2)),
               child: Center(child: SizedBox(width: 640, height: media.size.height,
-                child: ClipRect(child: MediaQuery(data: media.copyWith(size: Size(640, media.size.height)), child: gioco)))),
+                child: ClipRect(child: MediaQuery(data: media.copyWith(size: Size(640, media.size.height), textScaler: media.textScaler.clamp(maxScaleFactor: testoMassimo)), child: gioco)))),
             );
           },
         ),

@@ -38,7 +38,7 @@ class _SchermataProvaState extends State<SchermataProva> {
     if (i < 0 || i >= _enigmi.length) return;
     final e = _enigmi[i];
     await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: 'PROVA ${i + 1}/3'),
+      builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: tr('PROVA {numero}/3', {'numero': i + 1})),
     ));
     if (!mounted) return;
     setState(() => _esiti[i] = g.progressi.risolti.contains(e.id));
@@ -70,7 +70,7 @@ class _SchermataProvaState extends State<SchermataProva> {
         child: SafeArea(
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
             TestataScena(arte: 'anfiteatro', child: Row(children: [
-              IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+              IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
               Expanded(child: Text(tr('Prova di grado'), style: serif(24))),
             ])),
             const SizedBox(height: 8),
@@ -131,7 +131,7 @@ class _SchermataProvaState extends State<SchermataProva> {
                     child: Text(
                         _esiti[i] == null
                             ? tr('Enigma {i}{testo}', {'i': i + 1, 'testo': i < _enigmi.length ? ' · ${Enigma.nomeDifficoltaDi(g.difficoltaDi(_enigmi[i])) ?? ''}' : ''})
-                            : '«${i < _enigmi.length ? _enigmi[i].parola : '?'}» ${_esiti[i]! ? 'trovata' : 'sfuggita'}',
+                            : tr(_esiti[i]! ? '«{parola}» trovata' : '«{parola}» sfuggita', {'parola': i < _enigmi.length ? _enigmi[i].parola : '?'}),
                         style: const TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w600)),
                   ),
                 ]),

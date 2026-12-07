@@ -59,7 +59,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
     var risolta = false;
     final ancora = await Navigator.of(context).push<bool>(MaterialPageRoute(
       builder: (_) => SchermataPartita(
-          gioco: g, enigma: e, modo: Modo.aehtra, titolo: 'INFINITO · ${tema.toUpperCase()}', onFine: (p) => risolta = p.risolta),
+          gioco: g, enigma: e, modo: Modo.aehtra, titolo: tr('INFINITO · {tema}', {'tema': tema.toUpperCase()}), onFine: (p) => risolta = p.risolta),
     ));
     if (!mounted) return;
     setState(() {
@@ -83,7 +83,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
           child: SafeArea(
             child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
               TestataScena(arte: 'osservatorio', child: Row(children: [
-                IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+                IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
                 Expanded(child: Text(tr('Enigma infinito'), style: serif(24))),
               ])),
               Pannello(
