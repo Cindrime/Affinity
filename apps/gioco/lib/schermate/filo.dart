@@ -237,7 +237,7 @@ class _Perla extends StatelessWidget {
         Expanded(
           child: Text(
             fatto || f.finito ? e.parola.toUpperCase() : List.filled(e.parola.length, '_').join(' '),
-            style: serif(17, color: fatto ? (ok ? kOroTitolo : kSmorto) : const Color(0xFF7D76A0), spacing: .08),
+            style: serif(17, color: fatto ? (ok ? kOroTitolo : kSmorto) : const Color(0xFFA39DC6), spacing: .08),
           ),
         ),
         if (fatto) Icon(ok ? Icons.check_circle : Icons.cancel_outlined, color: ok ? const Color(0xFF7BE0A0) : const Color(0xFFFF9B9B)),

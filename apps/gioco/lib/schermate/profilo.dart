@@ -490,7 +490,7 @@ class _CartaTrofeo extends StatelessWidget {
               style: TextStyle(color: vinto ? kTesto : kSmorto, fontSize: 11.5, fontWeight: FontWeight.w600)),
           Text(vinto ? (t.coppa ? tr('vinta') : tr('ottenuta')) : t.come,
               maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
-              style: TextStyle(color: vinto ? kOro : const Color(0xFF7D76A0), fontSize: Scala.minima, height: 1.2)),
+              style: TextStyle(color: vinto ? kOro : const Color(0xFFA39DC6), fontSize: Scala.minima, height: 1.2)),
         ]),
       );
 }
@@ -523,7 +523,7 @@ class _Medaglia extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: presa ? kTesto : kSmorto, fontSize: 11.5)),
-        Text(presa ? tr('ottenuta') : '$trovate/$soglia', style: TextStyle(color: presa ? kOro : const Color(0xFF7D76A0), fontSize: 11)),
+        Text(presa ? tr('ottenuta') : '$trovate/$soglia', style: TextStyle(color: presa ? kOro : const Color(0xFFA39DC6), fontSize: 11)),
       ]),
     );
   }

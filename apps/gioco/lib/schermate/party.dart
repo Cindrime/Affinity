@@ -183,7 +183,7 @@ class _SchermataPartyState extends State<SchermataParty> {
                             TextField(controller:_nomi[i],maxLength:14,textAlign:TextAlign.center,
                               style:const TextStyle(color:kTesto,fontSize:14,fontWeight:FontWeight.w600),
                               decoration:InputDecoration(counterText:'',isDense:true,filled:false,
-                                hintText:tr('Nome'),contentPadding:const EdgeInsets.symmetric(vertical:9),
+                                hintText:tr('Nome'),contentPadding:const EdgeInsets.symmetric(vertical:12),
                                 enabledBorder:InputBorder.none,
                                 focusedBorder:const UnderlineInputBorder(borderSide:BorderSide(color:kCiano)))),
                           ])),
@@ -320,7 +320,7 @@ class _SceltaRound extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(button:true,selected:scelto,enabled:!bloccato,
     child:Material(color:scelto?const Color(0xFF29354B):const Color(0xFF17182C),
       shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(11),side:BorderSide(color:scelto?kBordoOro:const Color(0xFF49445B))),
-      child:InkWell(onTap:bloccato?null:tocca,child:Padding(padding:const EdgeInsets.symmetric(vertical:11,horizontal:6),
+      child:InkWell(onTap:bloccato?null:tocca,child:Padding(padding:const EdgeInsets.symmetric(vertical:13,horizontal:6),
         child:Row(children:[Icon(icona,color:scelto?kOroChiaro:kSmorto,size:16),const SizedBox(width:4),
           Expanded(child:Text(nome,style:TextStyle(fontSize:13,color:scelto?kTesto:kSmorto))),
           Icon(bloccato?Icons.lock_outline:scelto?Icons.check_rounded:Icons.add_rounded,size:14,color:scelto?kCiano:kSmorto)])))));

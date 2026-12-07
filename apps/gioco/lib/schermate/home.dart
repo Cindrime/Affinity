@@ -629,12 +629,14 @@ class _SchermataHomeState extends State<SchermataHome> {
                   const SizedBox(width: 8),
                   GestureDetector(
                     onTap: _negozio,
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    behavior: HitTestBehavior.opaque,
+                    child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                       Monete(pr.monete, dimensione: 15),
                       const SizedBox(height: 2),
                       Text('LV ${pr.livello} · ${pr.punti} XP',
                           style: const TextStyle(color: Color(0xFFB9B2DF), fontSize: Scala.minima, letterSpacing: 1.2)),
-                    ]),
+                    ])),
                   ),
                   const SizedBox(width: 10),
                   _Menu(
@@ -1000,11 +1002,12 @@ class _ModalitaHomeChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           child: InkWell(
             borderRadius: BorderRadius.circular(20), onTap: onTap,
-            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Row(mainAxisSize: MainAxisSize.min, children: [
+            // almeno 44 punti di altezza, la misura minima di un tasto consigliata da Apple
+            child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(icona, size: 15, color: selezionata ? const Color(0xFF28183C) : kCiano),
               const SizedBox(width: 5),
               Text(testo, style: TextStyle(color: selezionata ? const Color(0xFF28183C) : kTesto, fontSize: 12, fontWeight: FontWeight.w800)),
-            ])),
+            ]))),
           ),
         ),
       );

@@ -1440,7 +1440,7 @@ class SchermataStorico extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(tr('Qui trovi ogni partita: la parola, i tentativi e quanti indizi ti sono serviti.'), style: const TextStyle(color: kSmorto, fontSize: 13)),
                       const SizedBox(height: 10),
-                      PulsanteOro(tr('Gioca il primo enigma'), altezza: 42, dimensione: 15, onTap: () => Navigator.of(context).popUntil((r) => r.isFirst)),
+                      PulsanteOro(tr('Gioca il primo enigma'), altezza: 44, dimensione: 15, onTap: () => Navigator.of(context).popUntil((r) => r.isFirst)),
                     ]))
                   : ListView.builder(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
