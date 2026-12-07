@@ -569,6 +569,35 @@ void main() {
     }
   });
 
+  testWidgets('L\'admin accende Surrexi dal pannello: chat aperta e Plus con le monete, senza nuove build', (tester) async {
+    addTearDown(() => serviziSurrexi.value = ServiziSurrexi.spenti);
+    final server = MockClient((req) async {
+      if (req.url.path == '/api/surrexi-giocatori') {
+        return http.Response('{"chat":"monete","plus":"monete","soldiPronti":false}', 200);
+      }
+      return http.Response('{}', 200);
+    });
+    final g = await preparaGioco(tester, server: server);
+    await tester.runAsync(g.aggiornaServiziSurrexi);
+    expect(aethraDisponibile, isTrue);
+    expect(plusDisponibile, isTrue);
+    expect(ServiziSurrexi.leggi(g.prefs.getString('surrexi-servizi'))?.chat, 'monete', reason: 'ricordato per il prossimo avvio');
+    await tester.pumpWidget(MaterialApp(theme: temaAffinity, home: SchermataNegozio(gioco: g)));
+    await tester.pump();
+    final reparto = find.widgetWithText(ChoiceChip, 'Monete e Plus');
+    await tester.ensureVisible(reparto);
+    await tester.tap(reparto);
+    await tester.pump();
+    await tester.scrollUntilVisible(find.textContaining('Attiva per 30 giorni'), 300,
+        scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
+    expect(find.textContaining('$plusMonetePrezzo'), findsWidgets);
+    await tester.pumpWidget(const SizedBox());
+    serviziSurrexi.value = const ServiziSurrexi(chat: 'soldi', plus: 'soldi');
+    await tester.pumpWidget(MaterialApp(theme: temaAffinity, home: SchermataNegozio(gioco: g)));
+    expect(plusDisponibile, isTrue);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   for (final riduci in [false, true]) {
     testWidgets('La Home evolve al decimo successo sullo stesso percorso (riduci: $riduci)', (tester) async {
       tester.view.physicalSize = Size(riduci ? 320 : 390, riduci ? 568 : 844);

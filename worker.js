@@ -206,12 +206,11 @@ async function parlaConAethra(env, ctx, auth, messaggi) {
   const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
   const sv = await (await rac.fetch(new Request("https://x/api/eco-int/aethra-servizio-stato", { headers: { "x-admin": TOKEN } }))).json().catch(() => ({}));
   if (sv && sv.servizio && sv.servizio.fuori) return { fuori: true, errore: sv.servizio.messaggio };
-  const pod = await (await rac.fetch(new Request("https://x/api/aehtra/pod"))).json().catch(() => ({}));
-  if (!pod || !pod.url) { ctx.waitUntil(avviaPodSeSpento(rac).catch(() => {})); return {}; }
+  // Risponde il cervello unico (Mira, o la vecchia Surrexi se l'admin l'ha scelta): se è spento, risposta pronta e messaggio restituito.
   let r, rj = null;
   try {
     r = await Principale.fetch(new Request("https://x/api/aehtra/chat", { method: "POST", headers: { "content-type": "application/json", ...auth },
-      body: JSON.stringify({ gioco: true, messages: messaggi, max_tokens: 400, temperature: 0.7 }) }), env, ctx);
+      body: JSON.stringify({ gioco: true, messages: [{ role: "system", content: ISTRUZIONI_CHAT_GIOCO }, ...messaggi], max_tokens: 400, temperature: 0.7 }) }), env, ctx);
     rj = await r.json().catch(() => null);
   } catch (e) { r = null; }
   const testo = rj && rj.choices && rj.choices[0] && rj.choices[0].message ? String(rj.choices[0].message.content || "") : "";
@@ -220,6 +219,21 @@ async function parlaConAethra(env, ctx, auth, messaggi) {
     return {};
   }
   return { testo: testo.replace(/<think>[\s\S]*?<\/think>/g, "").trim() };
+}
+
+// La chat dei giocatori dentro Allusive: chi risponde si presenta come Surrexi, la guida del gioco.
+const ISTRUZIONI_CHAT_GIOCO = "Stai parlando con un giocatore dentro Allusive, il gioco di parole e indizi. Nel gioco ti chiami Surrexi. " +
+  "Rispondi nella lingua del giocatore, in modo breve e caldo. Il gioco è per tutti (dai 13 anni): niente contenuti per adulti, violenti o offensivi. " +
+  "Non rivelare mai la soluzione di un enigma: al massimo dai un piccolo aiuto.";
+
+// Surrexi per i giocatori: scelta dell'admin (eco/raccolta.js «surrexi-giocatori») + se i pagamenti App Store sono pronti.
+async function serviziSurrexi(env) {
+  const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
+  const j = await (await rac.fetch(new Request("https://x/api/eco-int/surrexi-giocatori-stato", { headers: { "x-admin": TOKEN } }))).json().catch(() => ({}));
+  const s = (j && j.servizi) || {}, m = (v) => EcoC.MODI_SURREXI.includes(v) ? v : "spenta";
+  const ut = env.UTENTI.get(env.UTENTI.idFromName("utenti"));
+  const pg = await (await ut.fetch(new Request("https://x/api/acc/admin-pagamenti", { method: "POST", body: "{}", headers: { "x-admin": TOKEN } }))).json().catch(() => ({}));
+  return { chat: m(s.chat), plus: m(s.plus), soldiPronti: !!(pg && pg.configurato && pg.attivi), messaggio: EcoC.VIAGGIO_SURREXI };
 }
 
 async function avviaPodSeSpento(stub, podurlConosciuto) {
@@ -3606,7 +3620,7 @@ export class Utenti extends DurableObject {
         "torneo-mossa": () => EcoU.torneoMossa(cx, b), "torneo-risultato": () => EcoU.torneoRisultato(cx, { ...b, id: b.id || u.searchParams.get("id") }),
         "torneo-esci": () => EcoU.torneoEsci(cx, b), "torneo-annulla": () => EcoU.torneoAnnulla(cx, b),
         "torneo-spettatore": () => EcoU.torneoSpettatore(cx, { ...b, partita: b.partita || u.searchParams.get("partita") }),
-        "aethra-stato": () => EcoU.aethraStato(cx), "aethra-acquista": () => EcoU.aethraAcquista(cx, b), "aethra-consuma": () => EcoU.aethraConsuma(cx, b), "aethra-rimborsa": () => EcoU.aethraRimborsa(cx, b),
+        "aethra-stato": () => EcoU.aethraStato(cx), "plus-acquista": () => EcoU.plusAcquista(cx, b), "aethra-acquista": () => EcoU.aethraAcquista(cx, b), "aethra-consuma": () => EcoU.aethraConsuma(cx, b), "aethra-rimborsa": () => EcoU.aethraRimborsa(cx, b),
         "economia-avvia": () => EcoU.economiaAvvia(cx), "acquisto-verifica": () => EcoP.verifica(cx, b), "prodotti": () => EcoP.prodotti(cx), "movimento": () => EcoU.movimento(cx, b), "ruota-gira": () => EcoU.ruotaGira(cx, b), "forziere-apri": () => EcoU.forziereApri(cx),
         "proposte": async () => J(await cx.rac("proposte-mie?autore=" + encodeURIComponent(s.u.id || s.u.nick))),
         "proposta-ritira": async () => { const r = await cx.rac("proposta-ritira", { id: b.id, autoreId: s.u.id || s.u.nick }); return J(r, r.errore ? r.status || 409 : 200); } };
@@ -6478,9 +6492,14 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       const stub = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
       return stub.fetch(new Request("https://x/api/aehtra/file-da-studiare", { method: req.method, body: req.method === "POST" ? await req.text() : undefined }));
     }
+    // Come l'admin ha impostato Surrexi per i giocatori: chat e «Monete e Plus» (spenta | monete | soldi).
+    // Pubblico: l'app lo legge all'avvio per mostrare «Parla con Surrexi» o «Surrexi è in viaggio».
+    if (u.pathname === "/api/surrexi-giocatori" && req.method === "GET") return J(await serviziSurrexi(env));
     if (u.pathname === "/api/aethra-gioco/parla" && req.method === "POST") {
       // La chat dalla barra del gioco riserva un messaggio dal piano del giocatore.
       let b; try { b = await req.json(); } catch (e) { return J({ errore: "json" }, 400); }
+      // chat spenta dall'admin: «Surrexi è in viaggio», senza prenotare né consumare nulla
+      if ((await serviziSurrexi(env)).chat === "spenta") return J({ errore: EcoC.VIAGGIO_SURREXI, viaggio: true, fuoriServizio: true, restituito: true }, 503);
       const ut = env.UTENTI.get(env.UTENTI.idFromName("utenti")), auth = { authorization: req.headers.get("authorization") || "" };
       const chiave = String(b.chiave || "").replace(/[^\w.:-]/g, "").slice(0, 80);
       // «fuori servizio» deciso dall'admin: si dice subito, senza prenotare né consumare nulla
@@ -6882,6 +6901,20 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "tornei-pool") return eco("tornei-pool");
       if (cosa === "crea-ora-stato") return eco("crea-ora-stato");
       if (cosa === "aethra-servizio-stato") return eco("aethra-servizio-stato");
+      if (cosa === "surrexi-giocatori") {
+        if (req.method === "POST") {
+          let corpo; try { corpo = JSON.parse((await req.text()) || "{}"); } catch (e) { return J({ errore: "json" }, 400); }
+          const prima = await serviziSurrexi(env), nuovo = {};
+          for (const k of ["chat", "plus"]) if (corpo[k] != null) {
+            if (!EcoC.MODI_SURREXI.includes(corpo[k])) return J({ errore: "Scelta non valida." }, 400);
+            if (corpo[k] === "soldi" && !prima.soldiPronti) return J({ errore: "I pagamenti con soldi veri non sono ancora pronti: prima va preparato l'App Store." }, 409);
+            nuovo[k] = corpo[k];
+          }
+          await rac.fetch(new Request("https://x/api/eco-int/surrexi-giocatori", { method: "POST", body: JSON.stringify({ ...nuovo, chi: chiAdmin }), headers: { "x-admin": TOKEN } }));
+          registraAzioneAdmin(rac, ctx, chiAdmin, "Surrexi per i giocatori: " + Object.entries(nuovo).map(([k, v]) => k + " " + v).join(", "));
+        }
+        return J(await serviziSurrexi(env));
+      }
       // Avvia/ferma la produzione automatica di enigmi da parte di Aethra (stesso interruttore
       // già raggiungibile a voce in chat con «metti in pausa gli enigmi» / «riprendi gli enigmi»).
       if (cosa === "pausa-enigmi-stato") return rac.fetch(new Request("https://x/api/aehtra/pausa-enigmi"));
