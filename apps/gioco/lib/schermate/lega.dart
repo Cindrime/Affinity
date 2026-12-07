@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
+import '../servizi/lingua.dart';
 
 /// Idea 33: lega settimanale da 30 giocatori di livello simile. Ogni partita dà punti
 /// (meno indizi = più punti, il Daily vale di più); a fine settimana i primi 3 vincono monete.
@@ -59,10 +60,10 @@ class _SchermataLegaState extends State<SchermataLega> {
             child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
               TestataScena(arte: 'anfiteatro', child: Row(children: [
                 IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-                Expanded(child: Text('Lega della settimana', style: serif(24))),
+                Expanded(child: Text(tr('Lega della settimana'), style: serif(24))),
               ])),
               if (!g.account.registrato && widget.prova == null)
-                InvitoAccount(g, 'Accedi e gioca una partita per entrare nella tua lega settimanale.')
+                InvitoAccount(g, tr('Accedi e gioca una partita per entrare nella tua lega settimanale.'))
               else if (d == null)
                 Padding(
                   padding: const EdgeInsets.all(40),
@@ -75,23 +76,22 @@ class _SchermataLegaState extends State<SchermataLega> {
                 ScenaDestinazione(arte: kImgArte('trofei'), accento: kCiano,
                   altezzaArte: 100,
                   child: Column(children: [
-                    Text('Divisione $divisione', style: serif(22, color: kOroChiaro), textAlign: TextAlign.center),
-                    Text(membri.isEmpty ? 'Gioca una partita per entrare in una lega' : 'Lega ${d['lega']} · sei ${d['posizione']}° su ${membri.length}',
+                    Text(tr('Divisione {divisione}', {'divisione': divisione}), style: serif(22, color: kOroChiaro), textAlign: TextAlign.center),
+                    Text(membri.isEmpty ? tr('Gioca una partita per entrare in una lega') : tr('Lega {lega} · sei {posizione}° su {membri}', {'lega': d['lega'], 'posizione': d['posizione'], 'membri': membri.length}),
                         style: serif(18), textAlign: TextAlign.center),
                     const SizedBox(height: 4),
                     Text(
                         salgono + scendono == 0
-                            ? 'Promozioni e retrocessioni partono quando la lega ha almeno 10 giocatori attivi.'
+                            ? tr('Promozioni e retrocessioni partono quando la lega ha almeno 10 giocatori attivi.')
                             : [
-                                if (salgono > 0) 'I primi $salgono salgono di divisione',
-                                if (scendono > 0) 'gli ultimi $scendono scendono',
+                                if (salgono > 0) tr('I primi {salgono} salgono di divisione', {'salgono': salgono}),
+                                if (scendono > 0) tr('gli ultimi {scendono} scendono', {'scendono': scendono}),
                               ].join(', ') + '.',
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: kTesto, fontSize: 12.5)),
                     const SizedBox(height: 6),
                     Text(
-                        'Fino a 30 giocatori di livello simile. Partita trovata: da 60 punti (1 indizio) a 20; Daily +20. '
-                        '${giorni == null ? '' : 'Finisce tra $giorni ${giorni == 1 ? 'giorno' : 'giorni'}.'}',
+                        tr('Fino a 30 giocatori di livello simile. Partita trovata: da 60 punti (1 indizio) a 20; Daily +20. {testo}', {'testo': giorni == null ? '' : tr('Finisce tra {giorni} {testo}.', {'giorni': giorni, 'testo': giorni == 1 ? 'giorno' : 'giorni'})}),
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: kSmorto, fontSize: 12.5, height: 1.35)),
                     const SizedBox(height: 10),
@@ -116,9 +116,9 @@ class _SchermataLegaState extends State<SchermataLega> {
                     ),
                     child: Row(children: [
                       if (i < salgono)
-                        const Tooltip(message: 'Zona promozione', child: Icon(Icons.arrow_upward_rounded, size: 16, color: Color(0xFF7BE0A0)))
+                        Tooltip(message: tr('Zona promozione'), child: Icon(Icons.arrow_upward_rounded, size: 16, color: Color(0xFF7BE0A0)))
                       else if (scendono > 0 && i >= attivi - scendono && i < attivi)
-                        const Tooltip(message: 'Zona retrocessione', child: Icon(Icons.arrow_downward_rounded, size: 16, color: Color(0xFFFF8A8A)))
+                        Tooltip(message: tr('Zona retrocessione'), child: Icon(Icons.arrow_downward_rounded, size: 16, color: Color(0xFFFF8A8A)))
                       else
                         const SizedBox(width: 16),
                       SizedBox(width: 34, child: Text('${i + 1}', style: serif(17, spacing: 0))),

@@ -4,7 +4,9 @@ import '../servizi/dati.dart';
 import '../tema.dart';
 import '../widget/orbi.dart';
 import '../widget/tastiera.dart';
+import '../servizi/lingua.dart';
 
+// no-tr: inizio (enigma del tutorial: ogni lingua avrà il suo, fase 3)
 const primoEnigma = Enigma(id: 'intro-spiaggia', parola: 'spiaggia', forme: [
   'spiaggia',
   'spiagge'
@@ -13,6 +15,7 @@ const primoEnigma = Enigma(id: 'intro-spiaggia', parola: 'spiaggia', forme: [
   'In estate mi copro di ombrelloni.',
   'Sono la distesa di sabbia sulla riva del mare.'
 ]);
+// no-tr: fine
 
 /// Una partita di prova usa la valutazione reale, senza accreditare premi per i replay.
 class Allenamento extends StatefulWidget {
@@ -44,9 +47,9 @@ class _AllenamentoState extends State<Allenamento> {
     if (esito.tipo == TipoEsito.risolto) widget.risolta?.call(widget.enigma, partita.tentativi.last.parola);
     setState(() {
       avviso = switch (esito.tipo) {
-        TipoEsito.ripetuto => 'Hai già provato questa parola.',
+        TipoEsito.ripetuto => tr('Hai già provato questa parola.'),
         TipoEsito.sconosciuta =>
-          'Questa parola manca dal dizionario. Provane un’altra.',
+          tr('Questa parola manca dal dizionario. Provane un’altra.'),
         _ => '',
       };
       parola = '';
@@ -66,7 +69,7 @@ class _AllenamentoState extends State<Allenamento> {
               ListTile(
                   title: Text(widget.titolo, style: serif(21)),
                   trailing: TextButton(
-                      onPressed: widget.esci, child: const Text('Salta'))),
+                      onPressed: widget.esci, child: Text(tr('Salta')))),
               Expanded(
                   child: ListView(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -81,7 +84,7 @@ class _AllenamentoState extends State<Allenamento> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                           Text(
-                              'Indizio ${indizio + 1} di ${widget.enigma.indizi.length}',
+                              tr('Indizio {indizio} di {indizi}', {'indizio': indizio + 1, 'indizi': widget.enigma.indizi.length}),
                               style: const TextStyle(color: kOroChiaro)),
                           Text(widget.enigma.indizi[indizio],
                               style:
@@ -98,8 +101,8 @@ class _AllenamentoState extends State<Allenamento> {
                                     }),
                                 child: Text(
                                     indizio + 1 < widget.enigma.indizi.length
-                                        ? 'Altro indizio'
-                                        : 'Svela la risposta')),
+                                        ? tr('Altro indizio')
+                                        : tr('Svela la risposta'))),
                         ])),
                     const SizedBox(height: 8),
                     Row(children: [
@@ -109,10 +112,10 @@ class _AllenamentoState extends State<Allenamento> {
                       Expanded(
                           child: Text(
                               fine
-                                  ? 'La parola è «${widget.enigma.parola}».'
+                                  ? tr('La parola è «{parola}».', {'parola': widget.enigma.parola})
                                   : t == null
-                                      ? 'Sono Surrexi. Leggi l’indizio e prova la prima parola che ti viene in mente.'
-                                      : '«${t.parola}» ha ${formattaPct(t.percentuale)} di affinità. Una percentuale più alta ti porta più vicino alla soluzione.',
+                                      ? tr('Sono Surrexi. Leggi l’indizio e prova la prima parola che ti viene in mente.')
+                                      : tr('«{parola}» ha {percentuale} di affinità. Una percentuale più alta ti porta più vicino alla soluzione.', {'parola': t.parola, 'percentuale': formattaPct(t.percentuale)}),
                               style: const TextStyle(color: kTesto)))
                     ]),
                   ])),
@@ -129,7 +132,7 @@ class _AllenamentoState extends State<Allenamento> {
                       Semantics(
                           liveRegion: true,
                           child: Text(
-                              parola.isEmpty ? 'Scrivi una parola…' : parola,
+                              parola.isEmpty ? tr('Scrivi una parola…') : parola,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: serif(20))),

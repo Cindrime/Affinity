@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
 import '../servizi/disponibilita_aethra.dart';
 import '../tema.dart';
+import '../servizi/lingua.dart';
 
 /// L'admin decide, senza nuove build, come i giocatori trovano Surrexi:
 /// la chat (con «Chiedi a Surrexi» in partita) e «Monete e Plus» del negozio.
@@ -50,9 +51,9 @@ class _PannelloServiziSurrexiState extends State<PannelloServiziSurrexi> {
         SegmentedButton<String>(
           showSelectedIcon: false,
           segments: [
-            const ButtonSegment(value: 'spenta', label: Text('Spenta')),
-            const ButtonSegment(value: 'monete', label: Text('Monete')),
-            ButtonSegment(value: 'soldi', enabled: soldiPronti || valore == 'soldi', label: const Text('Soldi veri')),
+            ButtonSegment(value: 'spenta', label: Text(tr('Spenta'))),
+            ButtonSegment(value: 'monete', label: Text(tr('Monete'))),
+            ButtonSegment(value: 'soldi', enabled: soldiPronti || valore == 'soldi', label: Text(tr('Soldi veri'))),
           ],
           selected: {valore},
           onSelectionChanged: _occupato || _stato == null ? null : (v) => _aggiorna({chiave: v.first}),
@@ -63,25 +64,22 @@ class _PannelloServiziSurrexiState extends State<PannelloServiziSurrexi> {
   Widget build(BuildContext context) {
     final s = _stato;
     return Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text('Surrexi per i giocatori', style: serif(20, color: kOroChiaro)),
+      Text(tr('Surrexi per i giocatori'), style: serif(20, color: kOroChiaro)),
       const SizedBox(height: 4),
-      const Text('Vale subito per tutti, senza aggiornare l’app. Spenta: i giocatori leggono «Surrexi è in viaggio». '
-          'A rispondere in chat è chi hai scelto qui sopra.',
+      Text(tr('Vale subito per tutti, senza aggiornare l’app. Spenta: i giocatori leggono «Surrexi è in viaggio». A rispondere in chat è chi hai scelto qui sopra.'),
           style: TextStyle(color: kSmorto, fontSize: 12.5)),
       if (s == null)
         Padding(
           padding: const EdgeInsets.only(top: 10),
-          child: Text(_errore ?? 'Leggo le impostazioni…', style: const TextStyle(color: kTesto, fontSize: 13)),
+          child: Text(_errore ?? tr('Leggo le impostazioni…'), style: const TextStyle(color: kTesto, fontSize: 13)),
         )
       else ...[
-        _scelta('Chat con Surrexi e «Chiedi a Surrexi»', 'Il pulsante al centro della barra in basso e l’aiuto in partita. '
-            'Con le monete o con i soldi veri si comprano pass e messaggi.', 'chat', s.chat, s.soldiPronti),
-        _scelta('Monete e Plus', 'L’abbonamento Allusive Plus nel negozio (Surrexi inclusa, 50 messaggi al giorno). '
-            'Con le monete costa $plusMonetePrezzo monete per 30 giorni.', 'plus', s.plus, s.soldiPronti),
+        _scelta(tr('Chat con Surrexi e «Chiedi a Surrexi»'), tr('Il pulsante al centro della barra in basso e l’aiuto in partita. Con le monete o con i soldi veri si comprano pass e messaggi.'), 'chat', s.chat, s.soldiPronti),
+        _scelta(tr('Monete e Plus'), tr('L’abbonamento Allusive Plus nel negozio (Surrexi inclusa, 50 messaggi al giorno). Con le monete costa {plusMonetePrezzo} monete per 30 giorni.', {'plusMonetePrezzo': plusMonetePrezzo}), 'plus', s.plus, s.soldiPronti),
         if (!s.soldiPronti)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 10),
-            child: Text('«Soldi veri» non è disponibile finché l’App Store non è pronto (prodotti in App Store Connect e pagamenti attivi).',
+            child: Text(tr('«Soldi veri» non è disponibile finché l’App Store non è pronto (prodotti in App Store Connect e pagamenti attivi).'),
                 style: TextStyle(color: kOroChiaro, fontSize: 12.5)),
           ),
       ],

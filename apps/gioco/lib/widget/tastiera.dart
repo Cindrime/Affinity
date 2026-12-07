@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import '../servizi/effetti.dart';
 import '../servizi/voce.dart';
+import '../servizi/lingua.dart';
 
 /// Tastiera interna di Allusive nello stile del gioco web: tasti con bordo,
 /// riga delle vocali accentate, «spazio» e «Invia» viola. Si adatta alla larghezza.
@@ -46,7 +47,7 @@ class Tastiera extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(1.5),
                 child: Semantics(button: true, enabled: attiva, excludeSemantics: true,
-                  label: icona == Icons.backspace_outlined ? "Cancella" : icona == Icons.mic_none_rounded ? "Detta una parola" : t,
+                  label: icona == Icons.backspace_outlined ? tr("Cancella") : icona == Icons.mic_none_rounded ? tr("Detta una parola") : t,
                   onTap: attiva ? f : null, child: _Tasto(
                   attiva: attiva,
                   ripeti: icona == Icons.backspace_outlined,
@@ -56,7 +57,7 @@ class Tastiera extends StatelessWidget {
                   luminosa: ampia,
                   child: icona != null
                       ? Icon(icona, color: Colors.white, size: h * .45)
-                      : Text(t, style: TextStyle(fontSize: h * .46, fontWeight: FontWeight.w800, color: t == 'Invia' ? const Color(0xFF24163F) : Colors.white, shadows: t == 'Invia' ? null : const [Shadow(color: Color(0x99151931), blurRadius: 2)])),
+                      : Text(t, style: TextStyle(fontSize: h * .46, fontWeight: FontWeight.w800, color: t == tr('Invia') ? const Color(0xFF24163F) : Colors.white, shadows: t == tr('Invia') ? null : const [Shadow(color: Color(0x99151931), blurRadius: 2)])),
                 )),
               ),
             );
@@ -82,7 +83,7 @@ class Tastiera extends StatelessWidget {
               });
             }, flex: 1.3, icona: Icons.mic_none_rounded),
             tasto('spazio', () => onLettera(' '), flex: 4.9),
-            tasto('Invia', onInvio, flex: 3.8, sfondo: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE9A8), Color(0xFFF0BC69), Color(0xFFD58AF3)])),
+            tasto(tr('Invia'), onInvio, flex: 3.8, sfondo: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE9A8), Color(0xFFF0BC69), Color(0xFFD58AF3)])),
           ]),
         ]);
       }),

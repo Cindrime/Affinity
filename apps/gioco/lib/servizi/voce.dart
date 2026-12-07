@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import '../tema.dart';
+import 'lingua.dart';
+import 'lingua.dart';
 
 /// Dettatura: il riconoscimento vocale di iOS (sul telefono quando possibile) trasforma
 /// la voce in testo. Il gioco tiene solo la prima parola, in minuscolo.
@@ -55,8 +57,8 @@ class Voce {
 Future<void> dettaParole(BuildContext context, bool Function(String parola) onParola) async {
   if (!await Voce.prepara()) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Per dettare le parole consenti microfono e riconoscimento vocale ad Allusive in Impostazioni › Allusive.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(tr('Per dettare le parole consenti microfono e riconoscimento vocale ad Allusive in Impostazioni › Allusive.'))));
     }
     return;
   }
@@ -138,15 +140,15 @@ class _AscoltoState extends State<_Ascolto> {
             Row(children: [
               const Icon(Icons.mic, color: kOro, size: 30),
               const SizedBox(width: 10),
-              Expanded(child: Text(_testo.isEmpty ? 'Ti ascolto… dì una parola' : _testo, style: serif(20))),
+              Expanded(child: Text(_testo.isEmpty ? tr('Ti ascolto… dì una parola') : _testo, style: serif(20))),
             ]),
             if (_inviate.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text('Inviate: ${_inviate.take(6).join(' · ')}', style: const TextStyle(color: kSmorto, fontSize: 13)),
+                child: Text(tr('Inviate: {take}', {'take': _inviate.take(6).join(' · ')}), style: const TextStyle(color: kSmorto, fontSize: 13)),
               ),
             const SizedBox(height: 12),
-            PulsanteOro('Basta', altezza: 44, dimensione: 15, onTap: _chiudi),
+            PulsanteOro(tr('Basta'), altezza: 44, dimensione: 15, onTap: _chiudi),
           ]),
         ),
       );

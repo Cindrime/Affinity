@@ -5,6 +5,7 @@ import '../servizi/dati.dart';
 import '../servizi/missioni.dart';
 import '../tema.dart';
 import 'negozio.dart' show Intestazione;
+import '../servizi/lingua.dart';
 
 /// Una stella della mappa: una parola degli enigmi, con il suo contatore mondiale.
 class _Stella {
@@ -180,24 +181,24 @@ class _SchermataMappaState extends State<SchermataMappa> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(color: const Color(0x33FF9E40), borderRadius: BorderRadius.circular(8)),
-            child: const Text('PAROLA CALDA', style: TextStyle(color: Color(0xFFFFB566), fontSize: 11, fontWeight: FontWeight.w800)),
+            child: Text(tr('PAROLA CALDA'), style: TextStyle(color: Color(0xFFFFB566), fontSize: 11, fontWeight: FontWeight.w800)),
           ),
       ]),
       const SizedBox(height: 4),
-      Text('Parola nascosta · ${s.parola.length} lettere', style: const TextStyle(color: kSmorto)),
+      Text(tr('Parola nascosta · {parola} lettere', {'parola': s.parola.length}), style: const TextStyle(color: kSmorto)),
       const SizedBox(height: 14),
       ClipRRect(
         borderRadius: BorderRadius.circular(99),
         child: LinearProgressIndicator(value: s.conta / _soglia, minHeight: 10, color: kCiano, backgroundColor: const Color(0x22FFFFFF)),
       ),
       const SizedBox(height: 8),
-      Text('Scoperta ${s.conta} volte su $_soglia da tutti i giocatori',
+      Text(tr('Scoperta {conta} volte su {soglia} da tutti i giocatori', {'conta': s.conta, 'soglia': _soglia}),
           style: const TextStyle(color: kTesto, fontSize: 15, fontWeight: FontWeight.w600)),
       const SizedBox(height: 6),
       Text(
           mancano <= 1
-              ? 'Manca una sola scoperta: chi la trova o la usa in una partita la accende per tutti e diventa il suo Scopritore.'
-              : 'Mancano $mancano scoperte. Si accende quando i giocatori la trovano o la usano come tentativo nelle partite.',
+              ? tr('Manca una sola scoperta: chi la trova o la usa in una partita la accende per tutti e diventa il suo Scopritore.')
+              : tr('Mancano {mancano} scoperte. Si accende quando i giocatori la trovano o la usano come tentativo nelle partite.', {'mancano': mancano}),
           style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.4)),
     ]);
   }
@@ -206,7 +207,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
     String quando(String? iso) {
       final d = iso == null ? null : DateTime.tryParse(iso)?.toLocal();
       if (d == null) return '';
-      return ' il ${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+      return tr(' il {padLeft}/{padLeft2}/{year}', {'padLeft': d.day.toString().padLeft(2, '0'), 'padLeft2': d.month.toString().padLeft(2, '0'), 'year': d.year});
     }
 
     Widget chip(String t, {bool oro = false}) => Container(
@@ -227,13 +228,13 @@ class _SchermataMappaState extends State<SchermataMappa> {
       ]),
       const SizedBox(height: 6),
       Text(
-          s.chi.isNotEmpty ? 'Accesa da @${s.chi}${quando(s.quando)} · Scopritore'
-              : (s.quando ?? '').isEmpty ? 'Accesa dalla community' : 'Accesa${quando(s.quando)} da un giocatore anonimo',
+          s.chi.isNotEmpty ? tr('Accesa da @{chi}{quando} · Scopritore', {'chi': s.chi, 'quando': quando(s.quando)})
+              : (s.quando ?? '').isEmpty ? tr('Accesa dalla community') : tr('Accesa{quando} da un giocatore anonimo', {'quando': quando(s.quando)}),
           style: const TextStyle(color: kOro, fontSize: 14, fontWeight: FontWeight.w600)),
-      Text('Scoperta o usata ${s.conta} volte', style: const TextStyle(color: kSmorto, fontSize: 13)),
+      Text(tr('Scoperta o usata {conta} volte', {'conta': s.conta}), style: const TextStyle(color: kSmorto, fontSize: 13)),
       const SizedBox(height: 16),
-      const Text('Parole al suo interno', style: TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w700)),
-      const Text('Quelle che i giocatori hanno provato per arrivarci', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+      Text(tr('Parole al suo interno'), style: TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w700)),
+      Text(tr('Quelle che i giocatori hanno provato per arrivarci'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
       const SizedBox(height: 8),
       FutureBuilder<Map<String, dynamic>?>(
         future: futuro,
@@ -242,16 +243,16 @@ class _SchermataMappaState extends State<SchermataMappa> {
           if (futuro != null && snap.connectionState != ConnectionState.done) {
             return const Padding(padding: EdgeInsets.all(8), child: LinearProgressIndicator(color: kOro));
           }
-          if (dentro.isEmpty) return const Text('Ancora nessuna.', style: TextStyle(color: kSmorto));
+          if (dentro.isEmpty) return Text(tr('Ancora nessuna.'), style: TextStyle(color: kSmorto));
           return Wrap(spacing: 8, runSpacing: 8, children: [for (final w in dentro.take(12)) chip(w)]);
         },
       ),
       if (vicine.isNotEmpty) ...[
         const SizedBox(height: 16),
-        const Text('Stelle vicine', style: TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w700)),
+        Text(tr('Stelle vicine'), style: TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final v in vicine) chip(v.$1.startsWith('?') ? '${v.$1.length} lettere · nascosta' : v.$1, oro: !v.$1.startsWith('?')),
+          for (final v in vicine) chip(v.$1.startsWith('?') ? tr('{v} lettere · nascosta', {'v': v.$1.length}) : v.$1, oro: !v.$1.startsWith('?')),
         ]),
       ],
     ]);
@@ -266,7 +267,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
       body: Cosmo(scena: 'atlante', 
         child: SafeArea(
           child: Column(children: [
-            Intestazione(gioco: g, titolo: 'Mappa universale'),
+            Intestazione(gioco: g, titolo: tr('Mappa universale')),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
               child: Pannello(
@@ -275,8 +276,8 @@ class _SchermataMappaState extends State<SchermataMappa> {
                   Row(children: [
                     const Icon(Icons.public, color: kCiano, size: 20),
                     const SizedBox(width: 8),
-                    const Expanded(
-                        child: Text('Obiettivo mondiale della settimana',
+                    Expanded(
+                        child: Text(tr('Obiettivo mondiale della settimana'),
                             style: TextStyle(color: kTesto, fontSize: 14.5, fontWeight: FontWeight.w700))),
                     Text('$_trovateSett / $_obiettivo', style: serif(16, spacing: 0)),
                   ]),
@@ -290,7 +291,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
                         backgroundColor: const Color(0x22FFFFFF)),
                   ),
                   const SizedBox(height: 6),
-                  Text('Parole trovate da tutti i giocatori insieme · ✦ $accese accese su ${_stelle.length} · $calde calde',
+                  Text(tr('Parole trovate da tutti i giocatori insieme · ✦ {accese} accese su {stelle} · {calde} calde', {'accese': accese, 'stelle': _stelle.length, 'calde': calde}),
                       style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                 ]),
               ),
@@ -329,8 +330,8 @@ class _SchermataMappaState extends State<SchermataMappa> {
                           ),
                           child: Text(
                             _offline
-                                ? 'Senza connessione: la mappa mondiale si aggiorna quando torni online.'
-                                : 'Tocca una stella · pizzica per zoomare · ogni parola si accende a $_soglia scoperte',
+                                ? tr('Senza connessione: la mappa mondiale si aggiorna quando torni online.')
+                                : tr('Tocca una stella · pizzica per zoomare · ogni parola si accende a {soglia} scoperte', {'soglia': _soglia}),
                             textAlign: TextAlign.center,
                             style: const TextStyle(color: kSmorto, fontSize: 12.5),
                           ),

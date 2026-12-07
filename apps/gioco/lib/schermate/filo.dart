@@ -8,6 +8,7 @@ import '../tema.dart';
 import '../widget/avatar.dart';
 import 'negozio.dart' show Intestazione;
 import 'partita.dart';
+import '../servizi/lingua.dart';
 
 /// Filo tematico: 5 parole legate da un tema nascosto. Dopo la 2ª si può tentare di
 /// indovinare il tema (una volta sola, 4 scelte): prima lo indovini, più monete prendi.
@@ -68,9 +69,9 @@ class _SchermataFiloState extends State<SchermataFilo> {
         }
       }
     }
-    final tema = 'Il filo era «${f.tema}»: ${parole.join(', ')} sono tutte parole di questo tema.';
+    final tema = tr('Il filo era «{tema}»: {parole} sono tutte parole di questo tema.', {'tema': f.tema, 'parole': parole.join(', ')});
     if (a == null || meglio <= 0) return tema;
-    return '$tema Le più legate tra loro sono «$a» e «$b», con ${formattaPct(meglio)} di affinità.';
+    return tr('{tema} Le più legate tra loro sono «{a}» e «{b}», con {meglio} di affinità.', {'tema': tema, 'a': a, 'b': b, 'meglio': formattaPct(meglio)});
   }
 
   Future<void> _indovina() async {
@@ -84,9 +85,9 @@ class _SchermataFiloState extends State<SchermataFilo> {
         child: Pannello(
           raggio: 22,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Qual è il filo?', style: serif(22)),
+            Text(tr('Qual è il filo?'), style: serif(22)),
             const SizedBox(height: 4),
-            Text('Una sola possibilità · se è giusto: +${Filo.bonusIpotesi[f.fatti] ?? 0} monete',
+            Text(tr('Una sola possibilità · se è giusto: +{fatti} monete', {'fatti': Filo.bonusIpotesi[f.fatti] ?? 0}),
                 style: const TextStyle(color: kSmorto, fontSize: 13)),
             const SizedBox(height: 12),
             for (final s in f.scelte)
@@ -120,8 +121,8 @@ class _SchermataFiloState extends State<SchermataFilo> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       backgroundColor: giusto ? const Color(0xFF1E3A2C) : const Color(0xFF3A2440),
       content: Text(giusto
-          ? 'Esatto! Il filo è «${f.tema}»: +${Filo.bonusIpotesi[f.ipotesiDopo] ?? 0} monete a fine filo.'
-          : 'Non è quello. Scoprirai il filo alla fine.'),
+          ? tr('Esatto! Il filo è «{tema}»: +{ipotesiDopo} monete a fine filo.', {'tema': f.tema, 'ipotesiDopo': Filo.bonusIpotesi[f.ipotesiDopo] ?? 0})
+          : tr('Non è quello. Scoprirai il filo alla fine.')),
     ));
   }
 
@@ -133,22 +134,22 @@ class _SchermataFiloState extends State<SchermataFilo> {
       body: Cosmo(scena: 'osservatorio', 
         child: SafeArea(
           child: Column(children: [
-            Intestazione(gioco: g, titolo: 'Filo tematico'),
+            Intestazione(gioco: g, titolo: tr('Filo tematico')),
             Expanded(
               child: f == null
-                  ? const MessaggioScena(child: Text('Non ci sono abbastanza enigmi per un filo.', style: TextStyle(color: kSmorto)))
+                  ? MessaggioScena(child: Text(tr('Non ci sono abbastanza enigmi per un filo.'), style: TextStyle(color: kSmorto)))
                   : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
                       Pannello(
                         padding: const EdgeInsets.all(16),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(f.finito ? 'Il filo era' : 'Un filo nascosto', style: const TextStyle(color: kSmorto, fontSize: 13, letterSpacing: 1)),
+                          Text(f.finito ? tr('Il filo era') : tr('Un filo nascosto'), style: const TextStyle(color: kSmorto, fontSize: 13, letterSpacing: 1)),
                           const SizedBox(height: 4),
                           Text(f.finito || f.indovinato ? f.tema : '? ? ?', style: serif(26)),
                           const SizedBox(height: 6),
                           Text(
                               f.finito
-                                  ? 'Hai trovato ${f.trovate} parole su ${f.enigmi.length}.'
-                                  : '5 parole legate da un tema segreto. Dalla 2ª puoi provare a indovinarlo: prima ci arrivi, più monete prendi.',
+                                  ? tr('Hai trovato {trovate} parole su {enigmi}.', {'trovate': f.trovate, 'enigmi': f.enigmi.length})
+                                  : tr('5 parole legate da un tema segreto. Dalla 2ª puoi provare a indovinarlo: prima ci arrivi, più monete prendi.'),
                               style: const TextStyle(color: kTesto, fontSize: 14, height: 1.4)),
                         ]),
                       ),
@@ -174,28 +175,28 @@ class _SchermataFiloState extends State<SchermataFilo> {
                               ),
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 Monete(f.bonus * MinigiocoDelGiorno.moltiplicatore('filo'), dimensione: 17),
-                                Text(MinigiocoDelGiorno.e('filo') ? '  bonus del filo · ×2 oggi' : '  bonus del filo', style: const TextStyle(color: kOroChiaro, fontSize: 13)),
+                                Text(MinigiocoDelGiorno.e('filo') ? tr('  bonus del filo · ×2 oggi') : tr('  bonus del filo'), style: const TextStyle(color: kOroChiaro, fontSize: 13)),
                               ]),
                             ),
                           ),
                         const SizedBox(height: 14),
-                        PulsanteOro('Nuovo filo', onTap: () => setState(() {
+                        PulsanteOro(tr('Nuovo filo'), onTap: () => setState(() {
                               _f = _nuovo();
                               _premiato = false;
                             })),
                       ] else ...[
-                        PulsanteOro(f.fatti == 0 ? 'Inizia il filo' : 'Parola ${f.fatti + 1} di ${f.enigmi.length}', onTap: _gioca),
+                        PulsanteOro(f.fatti == 0 ? tr('Inizia il filo') : tr('Parola {fatti} di {enigmi}', {'fatti': f.fatti + 1, 'enigmi': f.enigmi.length}), onTap: _gioca),
                         const SizedBox(height: 10),
                         if (f.puoIndovinare)
-                          PulsanteScuro(icona: Icons.psychology_alt_outlined, testo: 'Indovina il filo', evidenziato: true, onTap: _indovina)
+                          PulsanteScuro(icona: Icons.psychology_alt_outlined, testo: tr('Indovina il filo'), evidenziato: true, onTap: _indovina)
                         else if (f.ipotesi != null)
                           Center(
-                            child: Text(f.indovinato ? '✓ Filo indovinato' : 'Ipotesi usata: «${f.ipotesi}»',
+                            child: Text(f.indovinato ? tr('✓ Filo indovinato') : tr('Ipotesi usata: «{ipotesi}»', {'ipotesi': f.ipotesi}),
                                 style: TextStyle(color: f.indovinato ? const Color(0xFF7BE0A0) : kSmorto, fontSize: 14)),
                           )
                         else
-                          const Center(
-                              child: Text('Potrai indovinare il filo dopo la 2ª parola', style: TextStyle(color: kSmorto, fontSize: 13))),
+                          Center(
+                              child: Text(tr('Potrai indovinare il filo dopo la 2ª parola'), style: TextStyle(color: kSmorto, fontSize: 13))),
                       ],
                     ]),
             ),

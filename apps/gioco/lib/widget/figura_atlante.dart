@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import '../tema.dart';
 import '../servizi/qualita_vfx.dart';
+import '../servizi/lingua.dart';
 
 /// Una mappa deterministica per ciascun album. Un nodo corrisponde a un enigma o a un giorno.
 class FiguraAtlante extends StatelessWidget {
@@ -35,7 +36,7 @@ class FiguraAtlante extends StatelessWidget {
     final attiva = indice != null && indice >= 0 && indice < n && !accese[indice];
     final animata = !MediaQuery.disableAnimationsOf(context) &&
         !MediaQuery.accessibleNavigationOf(context) && GraficaVfx.qualita.value != QualitaVfx.eco;
-    return Semantics(label: '${accese.where((v) => v).length} stelle accese su $n',
+    return Semantics(label: tr('{v} stelle accese su {n}', {'v': accese.where((v) => v).length, 'n': n}),
       child: SizedBox(width: double.infinity, height: altezza,
         child: Stack(fit: StackFit.expand, children: [
           RepaintBoundary(child: CustomPaint(painter: _Figura(punti, accese))),

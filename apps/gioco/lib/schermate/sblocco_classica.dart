@@ -7,6 +7,7 @@ import '../servizi/sonoro_sblocco.dart';
 import '../servizi/qualita_vfx.dart';
 import '../tema.dart';
 import '../widget/nascita_orbe.dart';
+import '../servizi/lingua.dart';
 
 /// La partita mostra questa scena dopo aver registrato la decima soluzione.
 class SbloccoClassica extends StatefulWidget {
@@ -177,7 +178,7 @@ class _SbloccoClassicaState extends State<SbloccoClassica>
                 right: bordo.right + 12,
                 child: TextButton(
                     onPressed: _salta,
-                    child: const Text('Salta animazione',
+                    child: Text(tr('Salta animazione'),
                         style: TextStyle(color: kTesto)))),
           if (finita)
             Positioned(
@@ -190,23 +191,23 @@ class _SbloccoClassicaState extends State<SbloccoClassica>
                   Semantics(
                       header: true,
                       liveRegion: true,
-                      label: 'Classica 1v1 sbloccata',
+                      label: tr('Classica 1v1 sbloccata'),
                       child: ExcludeSemantics(
-                          child: Text('Duelli online sbloccati',
+                          child: Text(tr('Duelli online sbloccati'),
                               textAlign: TextAlign.center,
                               style: serif(25, spacing: 0)))),
                   const SizedBox(height: 14),
                   ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 300),
-                      child: PulsanteOro('Cerca un avversario',
+                      child: PulsanteOro(tr('Cerca un avversario'),
                           onTap: widget.onCerca)),
                   Wrap(alignment: WrapAlignment.center, children: [
                     TextButton(
                         onPressed: widget.onRiepilogo,
-                        child: const Text('Riepilogo partita')),
+                        child: Text(tr('Riepilogo partita'))),
                     TextButton(
                         onPressed: widget.onHome,
-                        child: const Text('Torna alla Home')),
+                        child: Text(tr('Torna alla Home'))),
                   ]),
                 ]))),
         ]);

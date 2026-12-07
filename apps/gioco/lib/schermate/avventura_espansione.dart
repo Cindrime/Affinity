@@ -8,6 +8,7 @@ import '../servizi/qualita_vfx.dart';
 import '../widget/figura_atlante.dart';
 import 'allenamento.dart';
 import 'partita.dart';
+import '../servizi/lingua.dart';
 
 /// Il racconto completo arriva dal server solo al proprietario o all'admin.
 class SchermataAvventuraEspansione extends StatefulWidget {
@@ -47,7 +48,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
       final riassunto = _puntataPrecedente();
       if (riassunto != null || widget.riprendi) WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
-        if (riassunto != null) await _scena('Nella puntata precedente…', riassunto);
+        if (riassunto != null) await _scena(tr('Nella puntata precedente…'), riassunto);
         if (!mounted || !widget.riprendi) return;
         final i = _tappe.indexWhere((t) => !_esplorate.contains(t['enigma']));
         if (i >= 0) _gioca(i, diretta: true);
@@ -67,7 +68,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
     final ultima = fatte.last;
     var dopo = (ultima['dopo'] ?? '').toString().trim();
     if (dopo.length > 420) dopo = '${dopo.substring(0, 420).trimRight()}…';
-    return 'Eri arrivato a «${ultima['titolo']}» (tappa ${fatte.length} di ${_tappe.length}).\n\n$dopo';
+    return tr('Eri arrivato a «{titolo}» (tappa {fatte} di {tappe}).\n\n{dopo}', {'titolo': ultima['titolo'], 'fatte': fatte.length, 'tappe': _tappe.length, 'dopo': dopo});
   }
 
   void _applica(Map p) {
@@ -105,7 +106,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                 actions: [
                   TextButton(
                       onPressed: () => Navigator.pop(c),
-                      child: const Text('Continua'))
+                      child: Text(tr('Continua')))
                 ]));
   }
 
@@ -127,7 +128,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                 enigma: e,
                 titolo: 'ANTEPRIMA · ${t['titolo']}',
                 esci: () => Navigator.pop(c, false),
-                azioni: (_) => PulsanteOro('Continua anteprima', onTap: () {
+                azioni: (_) => PulsanteOro(tr('Continua anteprima'), onTap: () {
                       visitata = true;
                       Navigator.pop(c, true);
                     }))))
@@ -138,8 +139,8 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                 modo: Modo.classic,
                 titolo: t['titolo'].toString(),
                 avventura: true,
-                etichettaUscita: 'Percorso',
-                etichettaContinua: 'Continua',
+                etichettaUscita: tr('Percorso'),
+                etichettaContinua: tr('Continua'),
                 onFine: (p) => partita = p)));
     if (!mounted) return;
     if (partita != null || visitata) {
@@ -164,10 +165,10 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
         await _sincronizza();
       }
       if (!mounted) return;
-      await _scena('La storia continua', t['dopo'].toString());
+      await _scena(tr('La storia continua'), t['dopo'].toString());
       if (!mounted) return;
       if (_esplorate.length == _tappe.length) {
-        await _scena('Epilogo', _storia['epilogo'].toString());
+        await _scena(tr('Epilogo'), _storia['epilogo'].toString());
       }
     }
     if (!mounted) return;
@@ -198,13 +199,13 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                         style: serif(25)))
               ]),
               if (widget.anteprima)
-                const Pannello(
+                Pannello(
                     child: Text(
-                        'ANTEPRIMA ADMIN · Nessun premio o progresso reale.')),
+                        tr('ANTEPRIMA ADMIN · Nessun premio o progresso reale.'))),
               const SizedBox(height: 12),
               Semantics(
                   label:
-                      '${_esplorate.length} di ${_tappe.length} tappe esplorate',
+                      tr('{esplorate} di {tappe} tappe esplorate', {'esplorate': _esplorate.length, 'tappe': _tappe.length}),
                   child: ClipRRect(
                       borderRadius: BorderRadius.circular(26),
                       child: SizedBox(
@@ -231,7 +232,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                                 right: 14,
                                 bottom: 12,
                                 child: Text(
-                                    '${_esplorate.length}/${_tappe.length} tappe · ${_risolte.length} enigmi risolti',
+                                    tr('{esplorate}/{tappe} tappe · {risolte} enigmi risolti', {'esplorate': _esplorate.length, 'tappe': _tappe.length, 'risolte': _risolte.length}),
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
                                         color: Colors.white,
@@ -277,12 +278,12 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                               title: Text('${i + 1}. ${_tappe[i]['titolo']}',
                                   style: const TextStyle(color: kTesto)),
                               subtitle: Text(risolta
-                                  ? 'Risolta · Rigioca'
+                                  ? tr('Risolta · Rigioca')
                                   : esplorata
-                                      ? 'Esplorata · Puoi riprovare l’enigma'
+                                      ? tr('Esplorata · Puoi riprovare l’enigma')
                                       : aperta
-                                          ? 'La prossima scoperta'
-                                          : 'Prosegui il racconto per sbloccarla'),
+                                          ? tr('La prossima scoperta')
+                                          : tr('Prosegui il racconto per sbloccarla')),
                               trailing: aperta
                                   ? const Icon(Icons.chevron_right)
                                   : null,
@@ -306,22 +307,22 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                     style: serif(22), textAlign: TextAlign.center),
                 Text(
                     widget.anteprima
-                        ? 'Ricordo cosmetico di fine racconto.'
+                        ? tr('Ricordo cosmetico di fine racconto.')
                         : _premio
-                            ? 'Ricordo aggiunto alla tua collezione.'
+                            ? tr('Ricordo aggiunto alla tua collezione.')
                             : frazione == 1
-                                ? 'Ricompensa in sincronizzazione. Riconnettiti per riceverla.'
-                                : 'Esplora tutte le tappe per ottenere questo ricordo. Puoi proseguire anche dopo aver rivelato una risposta.',
+                                ? tr('Ricompensa in sincronizzazione. Riconnettiti per riceverla.')
+                                : tr('Esplora tutte le tappe per ottenere questo ricordo. Puoi proseguire anche dopo aver rivelato una risposta.'),
                     textAlign: TextAlign.center),
                 if (frazione == 1)
                   TextButton(
                       onPressed: () =>
-                          _scena('Epilogo', _storia['epilogo'].toString()),
-                      child: const Text('Rileggi il finale')),
+                          _scena(tr('Epilogo'), _storia['epilogo'].toString()),
+                      child: Text(tr('Rileggi il finale'))),
                 if (!widget.anteprima)
                   TextButton(
                       onPressed: _sincronizza,
-                      child: const Text('Sincronizza percorso')),
+                      child: Text(tr('Sincronizza percorso'))),
               ])),
             ]))));
   }
@@ -348,7 +349,7 @@ class _MemorieState extends State<MemorieEspansioni> {
           return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Ricordi delle avventure', style: serif(22)),
+                Text(tr('Ricordi delle avventure'), style: serif(22)),
                 for (final p in memorie)
                   Card(
                       child: ListTile(

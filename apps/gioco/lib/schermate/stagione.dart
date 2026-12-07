@@ -5,6 +5,7 @@ import '../servizi/stagioni.dart';
 import '../servizi/missioni_stagione.dart';
 import '../tema.dart';
 import 'diario.dart';
+import '../servizi/lingua.dart';
 
 Color _colore(String hex) => Color(int.parse('FF${hex.replaceAll('#', '')}', radix: 16));
 
@@ -32,7 +33,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
     Effetti.suono('moneta');
     Effetti.vibra(2);
     setState(() {});
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(backgroundColor: const Color(0xFF1E3A2C), content: Text('Livello $liv: $t')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(backgroundColor: const Color(0xFF1E3A2C), content: Text(tr('Livello {liv}: {t}', {'liv': liv, 't': t}))));
   }
 
   @override
@@ -45,11 +46,11 @@ class _SchermataStagioneState extends State<SchermataStagione> {
           child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
             TestataScena(arte: 'anfiteatro', child: Row(children: [
               IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-              Expanded(child: Text('Stagione $n', style: serif(24))),
+              Expanded(child: Text(tr('Stagione {n}', {'n': n}), style: serif(24))),
               TextButton.icon(
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataArchivio(gioco: g))),
                 icon: const Icon(Icons.inventory_2_outlined, color: kOroChiaro, size: 18),
-                label: const Text('Archivio', style: TextStyle(color: kOroChiaro)),
+                label: Text(tr('Archivio'), style: TextStyle(color: kOroChiaro)),
               ),
             ])),
             Container(
@@ -60,15 +61,15 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                 border: Border.all(color: colore),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(s?.titolo ?? 'Una storia nuova', style: serif(22, color: colore)),
+                Text(s?.titolo ?? tr('Una storia nuova'), style: serif(22, color: colore)),
                 const SizedBox(height: 4),
-                Text('Settimana $sett di 4 · finisce tra ${Stagioni.giorniRimasti()} giorni', style: const TextStyle(color: kSmorto, fontSize: 13)),
+                Text(tr('Settimana {sett} di 4 · finisce tra {giorniRimasti} giorni', {'sett': sett, 'giorniRimasti': Stagioni.giorniRimasti()}), style: const TextStyle(color: kSmorto, fontSize: 13)),
               ]),
             ),
             const SizedBox(height: 14),
-            Text('Missioni della settimana', style: serif(18)),
+            Text(tr('Missioni della settimana'), style: serif(18)),
             const SizedBox(height: 4),
-            Text('Capitolo $sett${s != null && sett <= s.capitoli.length ? ' · ${s.capitoli[sett - 1].titolo}' : ''} · +${MissioniStagione.premio} punti stagione l\'una',
+            Text(tr('Capitolo {sett}{testo} · +{premio} punti stagione l\'una', {'sett': sett, 'testo': s != null && sett <= s.capitoli.length ? ' · ${s.capitoli[sett - 1].titolo}' : '', 'premio': MissioniStagione.premio}),
                 style: const TextStyle(color: kSmorto, fontSize: 12.5)),
             const SizedBox(height: 8),
             for (final m in MissioniStagione.di(g))
@@ -88,7 +89,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                 ]),
               ),
             const SizedBox(height: 14),
-            Text('Il mistero di Surrexi', style: serif(18)),
+            Text(tr('Il mistero di Surrexi'), style: serif(18)),
             const SizedBox(height: 8),
             for (var i = 0; i < (s?.capitoli.length ?? 0); i++)
               Container(
@@ -101,7 +102,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                 ),
                 child: i < sett
                     ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Capitolo ${i + 1} · ${s!.capitoli[i].titolo}', style: TextStyle(color: colore, fontSize: 15, fontWeight: FontWeight.w700)),
+                        Text(tr('Capitolo {i} · {titolo}', {'i': i + 1, 'titolo': s!.capitoli[i].titolo}), style: TextStyle(color: colore, fontSize: 15, fontWeight: FontWeight.w700)),
                         const SizedBox(height: 6),
                         Text(s.capitoli[i].testo, style: const TextStyle(color: kTesto, fontSize: 15, height: 1.45)),
                       ])
@@ -110,15 +111,15 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                         const SizedBox(width: 10),
                         Expanded(child: Text(
                             i == sett
-                                ? 'Capitolo ${i + 1}: si svela tra ${Stagioni.giorniAlCapitolo()} ${Stagioni.giorniAlCapitolo() == 1 ? 'giorno' : 'giorni'}'
-                                : 'Capitolo ${i + 1}: settimana ${i + 1}',
+                                ? tr('Capitolo {i}: si svela tra {giorniAlCapitolo} {testo}', {'i': i + 1, 'giorniAlCapitolo': Stagioni.giorniAlCapitolo(), 'testo': Stagioni.giorniAlCapitolo() == 1 ? 'giorno' : 'giorni'})
+                                : tr('Capitolo {i}: settimana {i}', {'i': i + 1}),
                             style: const TextStyle(color: kSmorto))),
                       ]),
               ),
             const SizedBox(height: 6),
             Row(children: [
-              Expanded(child: Text('Pass di stagione', style: serif(18))),
-              Text('Livello $liv/20 · ${pr.stagionePS} punti', style: const TextStyle(color: kOroChiaro, fontSize: 13)),
+              Expanded(child: Text(tr('Pass di stagione'), style: serif(18))),
+              Text(tr('Livello {liv}/20 · {stagionePS} punti', {'liv': liv, 'stagionePS': pr.stagionePS}), style: const TextStyle(color: kOroChiaro, fontSize: 13)),
             ]),
             const SizedBox(height: 6),
             ClipRRect(
@@ -131,7 +132,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
               ),
             ),
             const SizedBox(height: 4),
-            const Text('Ogni partita dà punti stagione: trovata con pochi indizi fino a 22, Daily +10. Medaglia di bronzo al livello 5, argento al 12, oro al 20.',
+            Text(tr('Ogni partita dà punti stagione: trovata con pochi indizi fino a 22, Daily +10. Medaglia di bronzo al livello 5, argento al 12, oro al 20.'),
                 style: TextStyle(color: kSmorto, fontSize: 12)),
             const SizedBox(height: 10),
             GridView.count(
@@ -187,7 +188,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
               ),
               onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataDiario(gioco: g))),
               icon: const Icon(Icons.menu_book_outlined),
-              label: const Text('Il diario di Surrexi'),
+              label: Text(tr('Il diario di Surrexi')),
             ),
           ]),
         ),
@@ -210,10 +211,10 @@ class SchermataArchivio extends StatelessWidget {
           child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
             TestataScena(arte: 'anfiteatro', child: Row(children: [
               IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-              Expanded(child: Text('Archivio delle stagioni', style: serif(22))),
+              Expanded(child: Text(tr('Archivio delle stagioni'), style: serif(22))),
             ])),
             if (l.isEmpty)
-              const MessaggioScena(icona: Icons.history, child: Text('A fine stagione ritroverai qui la tua medaglia e tutti i capitoli della storia.', style: TextStyle(color: kTesto))),
+              MessaggioScena(icona: Icons.history, child: Text(tr('A fine stagione ritroverai qui la tua medaglia e tutti i capitoli della storia.'), style: TextStyle(color: kTesto))),
             for (final x in l)
               Builder(builder: (context) {
                 final n = (x['n'] as num).toInt(), s = Stagioni.storia(n), med = x['medaglia'] as String?;
@@ -234,8 +235,8 @@ class SchermataArchivio extends StatelessWidget {
                           'bronzo' => const Color(0xFFD08A4E),
                           _ => const Color(0xFF3F3578),
                         }),
-                    title: Text('Stagione $n · ${s?.titolo ?? ''}', style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700)),
-                    subtitle: Text('Pass livello ${x['livello']}/20${med == null ? '' : ' · medaglia d\'$med'}',
+                    title: Text(tr('Stagione {n} · {titolo}', {'n': n, 'titolo': s?.titolo ?? ''}), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700)),
+                    subtitle: Text(tr('Pass livello {livello}/20{testo}', {'livello': x['livello'], 'testo': med == null ? '' : tr(' · medaglia d\'{med}', {'med': med})}),
                         style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                     childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
                     children: [

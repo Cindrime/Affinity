@@ -3,6 +3,7 @@ import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import 'partita.dart';
+import '../servizi/lingua.dart';
 
 /// Archivio dei Daily (proposta F3, 6/12/2026): i Daily degli ultimi 30 giorni.
 /// Un giorno saltato si può recuperare: conta per la serie (così non si spezza per sbaglio),
@@ -59,8 +60,8 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
     if (!mounted) return;
     setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(serie > 0
-        ? 'Daily del ${_data(giorno)} recuperato. Serie: $serie ${serie == 1 ? 'giorno' : 'giorni'}.'
-        : 'Daily del ${_data(giorno)} giocato.')));
+        ? tr('Daily del {giorno} recuperato. Serie: {serie} {testo}.', {'giorno': _data(giorno), 'serie': serie, 'testo': serie == 1 ? 'giorno' : 'giorni'})
+        : tr('Daily del {giorno} giocato.', {'giorno': _data(giorno)}))));
   }
 
   @override
@@ -73,20 +74,19 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
       body: Cosmo(scena: 'atlante', child: SafeArea(child: Column(children: [
         TestataScena(arte: 'atlante', child: Row(children: [
           IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
-          Expanded(child: Text('Archivio Daily', style: serif(23, color: kOroTitolo))),
+          Expanded(child: Text(tr('Archivio Daily'), style: serif(23, color: kOroTitolo))),
         ])),
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 10, 18, 6),
           child: Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Serie attuale: ${pr.serieDaily} ${pr.serieDaily == 1 ? 'giorno' : 'giorni'}', style: serif(17, color: kOroChiaro)),
+            Text(tr('Serie attuale: {serieDaily} {testo}', {'serieDaily': pr.serieDaily, 'testo': pr.serieDaily == 1 ? 'giorno' : 'giorni'}), style: serif(17, color: kOroChiaro)),
             const SizedBox(height: 4),
             Text(
               giorni == null
-                  ? 'Carico gli ultimi 30 giorni…'
+                  ? tr('Carico gli ultimi 30 giorni…')
                   : mancanti == 0
-                      ? 'Hai giocato tutti i Daily degli ultimi 30 giorni.'
-                      : 'Hai saltato $mancanti Daily: recuperali per tenere viva la serie. '
-                          'Valgono per la serie, ma senza bonus del Daily e senza classifica.',
+                      ? tr('Hai giocato tutti i Daily degli ultimi 30 giorni.')
+                      : tr('Hai saltato {mancanti} Daily: recuperali per tenere viva la serie. Valgono per la serie, ma senza bonus del Daily e senza classifica.', {'mancanti': mancanti}),
               style: const TextStyle(color: kSmorto, fontSize: 12.5),
             ),
           ])),
@@ -118,7 +118,7 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
                           const SizedBox(width: 12),
                           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(_data(giorno, lunga: true), style: TextStyle(color: fatto ? kSmorto : kTesto, fontSize: 15, fontWeight: FontWeight.w700)),
-                            Text(fatto ? 'Giocato' : 'Da recuperare', style: const TextStyle(color: kSmorto, fontSize: 12)),
+                            Text(fatto ? tr('Giocato') : tr('Da recuperare'), style: const TextStyle(color: kSmorto, fontSize: 12)),
                           ])),
                           if (!fatto) const Icon(Icons.play_circle_fill_rounded, color: kOroChiaro, size: 26),
                         ]),

@@ -4,19 +4,20 @@ import '../tema.dart';
 import 'avatar.dart';
 import 'collezione.dart';
 import '../servizi/posta.dart';
+import '../servizi/lingua.dart';
 import '../servizi/studio_remoto.dart';
 
 String _nomeOggetto(String id) {
   final r = StudioRemoto.premio(id);
   if (r != null) return '${r.tipo == 'skin' ? 'Skin' : '🏆'} ${r.nome}';
   for (final c in Cornice.tutte) {
-    if (c.id == id) return 'Cornice «${c.nome}»';
+    if (c.id == id) return tr('Cornice «{nome}»', {'nome': c.nome});
   }
   for (final t in [...Titolo.tutti, ...Titolo.premi]) {
-    if (t.id == id) return 'Titolo «${t.testo}»';
+    if (t.id == id) return tr('Titolo «{testo}»', {'testo': t.testo});
   }
   for (final r in Ritratto.tutti) {
-    if (r.id == id) return 'Ritratto ${r.nome}';
+    if (r.id == id) return tr('Ritratto {nome}', {'nome': r.nome});
   }
   for (final t in Trofeo.tutti) {
     if (t.id == id) return '🏆 ${t.nome}';
@@ -43,25 +44,25 @@ Future<void> mostraRegali(BuildContext context, List<Regalo> regali) {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(soloMessaggi ? '✉️' : '🎁', style: const TextStyle(fontSize: 54)),
           const SizedBox(height: 6),
-          Text(soloMessaggi ? 'Un messaggio per te' : (regali.length == 1 ? 'Un regalo per te!' : '${regali.length} regali per te!'), style: serif(24)),
+          Text(soloMessaggi ? tr('Un messaggio per te') : (regali.length == 1 ? tr('Un regalo per te!') : tr('{regali} regali per te!', {'regali': regali.length})), style: serif(24)),
           const SizedBox(height: 4),
-          const Text('da Allusive', style: TextStyle(color: kSmorto)),
+          Text(tr('da Allusive'), style: TextStyle(color: kSmorto)),
           const SizedBox(height: 16),
           if (monete > 0) Monete(monete, dimensione: 26),
           if (punti > 0)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text('✨ +$punti punti', style: const TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w600)),
+              child: Text(tr('✨ +{punti} punti', {'punti': punti}), style: const TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w600)),
             ),
           if (gettoni > 0)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text('🎟 $gettoni gettoni indizio', style: const TextStyle(color: kCiano, fontSize: 16, fontWeight: FontWeight.w600)),
+              child: Text(tr('🎟 {gettoni} gettoni indizio', {'gettoni': gettoni}), style: const TextStyle(color: kCiano, fontSize: 16, fontWeight: FontWeight.w600)),
             ),
           if (scudi > 0)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text('🛡 $scudi ${scudi == 1 ? 'scudo' : 'scudi'} serie',
+              child: Text(tr('🛡 {scudi} {testo} serie', {'scudi': scudi, 'testo': scudi == 1 ? 'scudo' : 'scudi'}),
                   style: const TextStyle(color: Color(0xFFFFB566), fontSize: 16, fontWeight: FontWeight.w600)),
             ),
           for (final o in oggetti)
@@ -77,7 +78,7 @@ Future<void> mostraRegali(BuildContext context, List<Regalo> regali) {
                   style: const TextStyle(color: kTesto, fontSize: 15, fontStyle: FontStyle.italic, height: 1.35)),
             ),
           const SizedBox(height: 18),
-          PulsanteOro('Grazie!', altezza: 46, dimensione: 16, onTap: () => Navigator.pop(c)),
+          PulsanteOro(tr('Grazie!'), altezza: 46, dimensione: 16, onTap: () => Navigator.pop(c)),
         ]),
       ),
     ),
@@ -87,8 +88,8 @@ Future<void> mostraRegali(BuildContext context, List<Regalo> regali) {
 /// Un regalo diventa una lettera della Posta (già accreditato: si legge quando si vuole).
 Lettera letteraDaRegalo(Regalo r) {
   final cose = [
-    if (r.punti > 0) '+${r.punti} punti',
-    if (r.gettoni > 0) '${r.gettoni} gettoni indizio',
+    if (r.punti > 0) tr('+{punti} punti', {'punti': r.punti}),
+    if (r.gettoni > 0) tr('{gettoni} gettoni indizio', {'gettoni': r.gettoni}),
     if (r.scudi > 0) '${r.scudi} ${r.scudi == 1 ? 'scudo' : 'scudi'} serie',
     if (r.oggetto.isNotEmpty) _nomeOggetto(r.oggetto),
   ];
@@ -96,10 +97,10 @@ Lettera letteraDaRegalo(Regalo r) {
   return Lettera(
     id: 'regalo-${r.id}',
     tipo: solo ? 'avviso' : 'regalo',
-    titolo: solo ? 'Un messaggio da Allusive' : 'Un regalo da Allusive',
+    titolo: solo ? tr('Un messaggio da Allusive') : tr('Un regalo da Allusive'),
     testo: [
       if (r.messaggio.isNotEmpty) '«${r.messaggio}»',
-      if (cose.isNotEmpty) 'Ricevuto: ${cose.join(' · ')}.' else if (!solo) 'Già aggiunto al tuo saldo.',
+      if (cose.isNotEmpty) tr('Ricevuto: {cose}.', {'cose': cose.join(' · ')}) else if (!solo) tr('Già aggiunto al tuo saldo.'),
     ].join('\n'),
     monete: r.monete,
   );

@@ -6,6 +6,7 @@ import '../tema.dart';
 import '../versione.dart' show firmaSurrexi;
 import '../widget/ritratto_vivo.dart';
 import 'benvenuto.dart';
+import '../servizi/lingua.dart';
 
 /// Chat compresa in Allusive Plus o utilizzabile con un pass Surrexi.
 class SchermataParlaAethra extends StatefulWidget {
@@ -49,7 +50,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
 
   Future<void> _compraSoldi(String offerta) async {
     final prodotto = (_stato?['prodottiApple'] as Map?)?[offerta]?.toString();
-    if (prodotto == null) return _avvisa('Questo acquisto non è disponibile.');
+    if (prodotto == null) return _avvisa(tr('Questo acquisto non è disponibile.'));
     _ultimoAvviso = null;
     final e = await widget.gioco.acquistiPlus.compraSurrexi(prodotto);
     if (e != null && mounted) _avvisa(e);
@@ -65,7 +66,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
 
   Future<void> _carica() async {
     if (!_account.registrato) {
-      setState(() => _errore = 'Accedi al profilo per parlare con Surrexi.');
+      setState(() => _errore = tr('Accedi al profilo per parlare con Surrexi.'));
       return;
     }
     final (j, e) = await _account.acc('aethra-stato');
@@ -85,10 +86,10 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF211A45),
         title: Text(testoDellaGuida(o['nome'].toString()), style: serif(20)),
-        content: Text('Costo: ${o['monete']} monete.', style: const TextStyle(color: kTesto)),
+        content: Text(tr('Costo: {monete} monete.', {'monete': o['monete']}), style: const TextStyle(color: kTesto)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Conferma', style: TextStyle(color: kOroChiaro))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Conferma'), style: TextStyle(color: kOroChiaro))),
         ],
       ),
     );
@@ -98,7 +99,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
     if (!mounted) return;
     setState(() => _occupato = false);
     if (j != null) _account.applicaSaldo(j['saldo']);
-    _avvisa(e ?? 'Fatto: ${o['nome']}.');
+    _avvisa(e ?? tr('Fatto: {nome}.', {'nome': o['nome']}));
     _carica();
   }
 
@@ -128,7 +129,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
       } else {
         _chat.removeLast();
         _testo.text = t;
-        _avvisa(e ?? 'Surrexi ora non risponde.');
+        _avvisa(e ?? tr('Surrexi ora non risponde.'));
       }
     });
     _giu();
@@ -151,26 +152,26 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
         Row(children: [
           const Icon(Icons.auto_awesome, color: kCiano, size: 30),
           const SizedBox(width: 10),
-          Expanded(child: Text('Parla con Surrexi', style: serif(22))),
+          Expanded(child: Text(tr('Parla con Surrexi'), style: serif(22))),
         ]),
         const SizedBox(height: 8),
         Text(
             incluso
-                ? 'Surrexi è inclusa in Allusive Plus. ${_quotaPlus(s)}. La quota si rinnova a mezzanotte, ora italiana.'
+                ? tr('Surrexi è inclusa in Allusive Plus. {s}. La quota si rinnova a mezzanotte, ora italiana.', {'s': _quotaPlus(s)})
                 : pass
-                ? 'Hai il pass di questa stagione. Messaggi: ${s['crediti']}${s['senzaLimitiFino'] != null ? ' · senza limiti fino al ${s['senzaLimitiFino'].toString().substring(0, 10)}' : ''}.'
-                : 'Per parlare con Surrexi serve il pass Surrexi di questa stagione (stagione ${s['stagione']}, fino al ${s['fineStagione'].toString().substring(0, 10)}).',
+                ? tr('Hai il pass di questa stagione. Messaggi: {crediti}{testo}.', {'crediti': s['crediti'], 'testo': s['senzaLimitiFino'] != null ? tr(' · senza limiti fino al {substring}', {'substring': s['senzaLimitiFino'].toString().substring(0, 10)}) : ''})
+                : tr('Per parlare con Surrexi serve il pass Surrexi di questa stagione (stagione {stagione}, fino al {substring}).', {'stagione': s['stagione'], 'substring': s['fineStagione'].toString().substring(0, 10)}),
             style: const TextStyle(color: kTesto, height: 1.4)),
         if (!incluso && soldi && !serviziSurrexi.value.soldiPronti)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 6),
-            child: Text('Gli acquisti non sono disponibili finché l’App Store non è pronto. I regali dell\'admin funzionano già.',
+            child: Text(tr('Gli acquisti non sono disponibili finché l’App Store non è pronto. I regali dell\'admin funzionano già.'),
                 style: TextStyle(color: kSmorto, fontSize: 12.5)),
           ),
         if (!incluso && !soldi && s['scritture'] == false)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 6),
-            child: Text('Gli acquisti con le monete si attivano a breve. I regali dell\'admin funzionano già.', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+            child: Text(tr('Gli acquisti con le monete si attivano a breve. I regali dell\'admin funzionano già.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
           ),
       ])),
       const SizedBox(height: 12),
@@ -189,7 +190,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
           ),
       if (s['puoParlare'] == true) ...[
         const SizedBox(height: 10),
-        PulsanteOro('Torna alla chat', onTap: () => setState(() => _vediOfferte = false)),
+        PulsanteOro(tr('Torna alla chat'), onTap: () => setState(() => _vediOfferte = false)),
       ],
     ]);
   }
@@ -197,8 +198,8 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
   String _quotaPlus(Map<String, dynamic> stato) {
     final tetto = stato['tettoGiorno'];
     final rimasti = stato['rimastiOggi'];
-    if (rimasti is! int || tetto is! int) return 'Inclusa in Plus';
-    return '$rimasti di $tetto rimasti oggi';
+    if (rimasti is! int || tetto is! int) return tr('Inclusa in Plus');
+    return tr('{rimasti} di {tetto} rimasti oggi', {'rimasti': rimasti, 'tetto': tetto});
   }
 
   bool _vediOfferte = false;
@@ -211,14 +212,14 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
           child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 420), child: Column(children: [
             const SizedBox(height: 200, child: RitrattoVivo(id: 'aehtra')),
             Pannello(opaco: true, child: Column(children: [
-              Text('Surrexi è in viaggio', textAlign: TextAlign.center, style: serif(30)),
+              Text(tr('Surrexi è in viaggio'), textAlign: TextAlign.center, style: serif(30)),
               const SizedBox(height: 4),
               const Text(firmaSurrexi, textAlign: TextAlign.center, style: TextStyle(color: kOroChiaro)),
               const SizedBox(height: 12),
-              const Text(messaggioViaggioAethra, textAlign: TextAlign.center,
-                style: TextStyle(color: kTesto, fontSize: 17, height: 1.45)),
+              Text(messaggioViaggioAethra, textAlign: TextAlign.center,
+                style: const TextStyle(color: kTesto, fontSize: 17, height: 1.45)),
               const SizedBox(height: 18),
-              PulsanteOro('Continua a giocare', onTap: () => Navigator.maybePop(context)),
+              PulsanteOro(tr('Continua a giocare'), onTap: () => Navigator.maybePop(context)),
             ])),
           ])),
         )),
@@ -237,7 +238,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
             TextButton(
               onPressed: () => setState(() => _vediOfferte = true),
               child: Text(s['inclusoInPlus'] == true ? _quotaPlus(s)
-                  : s['senzaLimitiFino'] != null ? 'Senza limiti' : '${s['crediti']} messaggi', style: const TextStyle(color: kOroChiaro)),
+                  : s['senzaLimitiFino'] != null ? tr('Senza limiti') : '${s['crediti']} messaggi', style: const TextStyle(color: kOroChiaro)),
             ),
         ],
       ),
@@ -246,16 +247,16 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 const SizedBox(height: 180, child: RitrattoVivo(id: 'aehtra')),
                 Pannello(opaco: true, child: Column(children: [
-                  Text('Parla con Surrexi', textAlign: TextAlign.center, style: serif(27)),
+                  Text(tr('Parla con Surrexi'), textAlign: TextAlign.center, style: serif(27)),
                   const SizedBox(height: 8),
                   if (_errore == null) const CircularProgressIndicator(color: kOro)
                   else ...[
                     Text(testoDellaGuida(_errore!), textAlign: TextAlign.center, style: const TextStyle(color: kTesto)),
                     const SizedBox(height: 14),
                     if (_account.registrato)
-                      PulsanteOro('Riprova', onTap: _carica)
+                      PulsanteOro(tr('Riprova'), onTap: _carica)
                     else
-                      PulsanteOro('Accedi o crea un account', onTap: () async {
+                      PulsanteOro(tr('Accedi o crea un account'), onTap: () async {
                         await Navigator.of(context).push(rottaBenvenuto(widget.gioco));
                         if (mounted) await _carica();
                       }),
@@ -268,9 +269,9 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
                   Expanded(
                     child: ListView(controller: _scorri, padding: const EdgeInsets.all(14), children: [
                       if (_chat.isEmpty)
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.all(12),
-                          child: Text('Chiedi a Surrexi quello che vuoi: parole, curiosità, consigli sul gioco. Non ti dirà le soluzioni degli enigmi.',
+                          child: Text(tr('Chiedi a Surrexi quello che vuoi: parole, curiosità, consigli sul gioco. Non ti dirà le soluzioni degli enigmi.'),
                               textAlign: TextAlign.center, style: TextStyle(color: kSmorto, height: 1.4)),
                         ),
                       for (final m in _chat)
@@ -289,7 +290,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
                                 style: TextStyle(color: m['pronta'] != null ? kSmorto : kTesto, height: 1.35, fontStyle: m['pronta'] != null ? FontStyle.italic : FontStyle.normal)),
                           ),
                         ),
-                      if (_occupato) const Align(alignment: Alignment.centerRight, child: Text('Surrexi sta scrivendo…', style: TextStyle(color: kSmorto))),
+                      if (_occupato) Align(alignment: Alignment.centerRight, child: Text(tr('Surrexi sta scrivendo…'), style: TextStyle(color: kSmorto))),
                     ]),
                   ),
                   SafeArea(
@@ -304,7 +305,7 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
                             maxLines: 4,
                             maxLength: 1500,
                             style: const TextStyle(color: kTesto),
-                            decoration: const InputDecoration(hintText: 'Scrivi a Surrexi…', hintStyle: TextStyle(color: kSmorto), counterText: ''),
+                            decoration: InputDecoration(hintText: tr('Scrivi a Surrexi…'), hintStyle: TextStyle(color: kSmorto), counterText: ''),
                           ),
                         ),
                         IconButton(onPressed: _occupato ? null : _manda, icon: const Icon(Icons.send_rounded, color: kOro)),

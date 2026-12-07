@@ -6,6 +6,7 @@ import '../servizi/studio_remoto.dart';
 import '../tema.dart';
 import 'avatar.dart';
 import 'collezione.dart';
+import '../servizi/lingua.dart';
 
 /// Parti del negozio che arrivano dal pannello admin (catalogo Studio, 6/12/2026): bundle, premi in
 /// vendita e skin dei personaggi. Tutto si paga con le monete del gioco. I titoli non ci sono mai:
@@ -16,18 +17,18 @@ void _avviso(BuildContext context, String t) => ScaffoldMessenger.of(context).sh
 /// Il nome leggibile di un oggetto del gioco (per dire cosa c'è in un bundle).
 String nomeOggettoStudio(String id) {
   final r = StudioRemoto.premio(id);
-  if (r != null) return r.tipo == 'skin' ? 'Skin «${r.nome}»' : '${_tipoNome(r.tipo)} «${r.nome}»';
+  if (r != null) return r.tipo == 'skin' ? tr('Skin «{nome}»', {'nome': r.nome}) : '${_tipoNome(r.tipo)} «${r.nome}»';
   for (final c in Cornice.tutte) {
-    if (c.id == id) return 'Cornice «${c.nome}»';
+    if (c.id == id) return tr('Cornice «{nome}»', {'nome': c.nome});
   }
   for (final x in Ritratto.tutti) {
-    if (x.id == id) return 'Ritratto ${x.nome}';
+    if (x.id == id) return tr('Ritratto {nome}', {'nome': x.nome});
   }
   for (final s in SkinOrbe.tutte) {
-    if (s.id == id) return 'Orbe «${s.nome}»';
+    if (s.id == id) return tr('Orbe «{nome}»', {'nome': s.nome});
   }
   for (final s in SfondoGioco.tutti) {
-    if (s.id == id) return 'Sfondo «${s.nome}»';
+    if (s.id == id) return tr('Sfondo «{nome}»', {'nome': s.nome});
   }
   for (final x in [...premiCornici, ...premiRitratti]) {
     if (x.id == id) return '${x.categoria == 'cornici' ? 'Cornice' : 'Ritratto'} «${x.nome}»';
@@ -36,12 +37,12 @@ String nomeOggettoStudio(String id) {
 }
 
 String _tipoNome(String tipo) => switch (tipo) {
-      'emblema' => 'Emblema',
-      'medaglia' => 'Medaglia',
-      'trofeo' => 'Trofeo',
-      'coppa' => 'Coppa',
-      'traguardo' => 'Traguardo',
-      _ => 'Skin',
+      'emblema' => tr('Emblema'),
+      'medaglia' => tr('Medaglia'),
+      'trofeo' => tr('Trofeo'),
+      'coppa' => tr('Coppa'),
+      'traguardo' => tr('Traguardo'),
+      _ => tr('Skin'),
     };
 
 Future<bool> _conferma(BuildContext context, String titolo, String testo, int prezzo) async =>
@@ -51,8 +52,8 @@ Future<bool> _conferma(BuildContext context, String titolo, String testo, int pr
         title: Text(titolo),
         content: Text(testo),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text('Compra · $prezzo monete')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Compra · {prezzo} monete', {'prezzo': prezzo}))),
         ],
       ),
     ) ??
@@ -73,11 +74,11 @@ class _BundleStudioState extends State<BundleStudio> {
   Future<void> _compra(BundleRemoto b) async {
     final scudi = b.contenuto.where((c) => c['tipo'] == 'scudi').fold<int>(0, (s, c) => s + (c['n'] as num).toInt());
     if (scudi > 0 && pr.scudi + scudi > Progressi.maxScudi) {
-      return _avviso(context, 'Hai già ${pr.scudi} scudi: puoi tenerne al massimo ${Progressi.maxScudi}. Usane uno e torna!');
+      return _avviso(context, tr('Hai già {scudi} scudi: puoi tenerne al massimo {maxScudi}. Usane uno e torna!', {'scudi': pr.scudi, 'maxScudi': Progressi.maxScudi}));
     }
-    if (!await _conferma(context, b.nome, 'Dentro trovi:\n• ${b.righe(nomeOggettoStudio).join('\n• ')}', b.prezzo)) return;
+    if (!await _conferma(context, b.nome, tr('Dentro trovi:\n• {nomeOggettoStudio}', {'nomeOggettoStudio': b.righe(nomeOggettoStudio).join('\n• ')}), b.prezzo)) return;
     if (!await pr.spendi(b.prezzo, 'bundle')) {
-      if (mounted) _avviso(context, 'Ti servono ${b.prezzo - pr.monete} monete in più');
+      if (mounted) _avviso(context, tr('Ti servono {monete} monete in più', {'monete': b.prezzo - pr.monete}));
       return;
     }
     b.consegna(pr);
@@ -85,7 +86,7 @@ class _BundleStudioState extends State<BundleStudio> {
     Effetti.vibra(2);
     Effetti.suono('moneta');
     if (!mounted) return;
-    _avviso(context, '${b.nome}: è tutto tuo!');
+    _avviso(context, tr('{nome}: è tutto tuo!', {'nome': b.nome}));
     setState(() {});
     widget.cambiato?.call();
   }
@@ -95,7 +96,7 @@ class _BundleStudioState extends State<BundleStudio> {
     final lista = StudioRemoto.bundle;
     if (lista.isEmpty) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      TitoloIllustrato('Bundle', arte: 'emporio'),
+      TitoloIllustrato(tr('Bundle'), arte: 'emporio'),
       for (final b in lista) _CartaBundle(b: b, preso: b.unaVolta && b.comprato(pr), onTap: () => _compra(b)),
     ]);
   }
@@ -138,18 +139,18 @@ class _CartaBundle extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  [if (sconto != null) '-$sconto%', if (fine != null) 'fino al ${fine.day}/${fine.month}', if (b.unaVolta) 'una volta sola'].join(' · '),
+                  [if (sconto != null) '-$sconto%', if (fine != null) tr('fino al {day}/{month}', {'day': fine.day, 'month': fine.month}), if (b.unaVolta) tr('una volta sola')].join(' · '),
                   style: const TextStyle(color: kCiano, fontSize: 12.5, fontWeight: FontWeight.w700),
                 ),
               ),
             const SizedBox(height: 8),
             if (preso)
-              const Text('Già tuo', style: TextStyle(color: kOro, fontWeight: FontWeight.w700))
+              Text(tr('Già tuo'), style: TextStyle(color: kOro, fontWeight: FontWeight.w700))
             else
               Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 if (b.valore != null && sconto != null)
                   Text('${b.valore}', style: const TextStyle(color: kSmorto, decoration: TextDecoration.lineThrough, fontSize: 14)),
-                SizedBox(width: 130, child: PulsanteOro('Compra · ${b.prezzo}', altezza: 40, dimensione: 14, onTap: onTap)),
+                SizedBox(width: 130, child: PulsanteOro(tr('Compra · {prezzo}', {'prezzo': b.prezzo}), altezza: 40, dimensione: 14, onTap: onTap)),
               ]),
           ]),
         ),
@@ -170,16 +171,16 @@ class PremiInVendita extends StatefulWidget {
 class _PremiInVenditaState extends State<PremiInVendita> {
   Future<void> _compra(PremioRemoto x) async {
     final pr = widget.pr, prezzo = x.prezzo!;
-    if (!await _conferma(context, x.nome, '${_tipoNome(x.tipo)} ${x.rarita}. Oppure vincilo giocando: ${x.come.toLowerCase()}.', prezzo)) return;
+    if (!await _conferma(context, x.nome, tr('{tipo} {rarita}. Oppure vincilo giocando: {toLowerCase}.', {'tipo': _tipoNome(x.tipo), 'rarita': x.rarita, 'toLowerCase': x.come.toLowerCase()}), prezzo)) return;
     if (!await pr.spendi(prezzo, 'premio')) {
-      if (mounted) _avviso(context, 'Ti servono ${prezzo - pr.monete} monete in più');
+      if (mounted) _avviso(context, tr('Ti servono {monete} monete in più', {'monete': prezzo - pr.monete}));
       return;
     }
     pr.posseduti.add(x.id);
     await pr.salva();
     Effetti.suono('moneta');
     if (!mounted) return;
-    _avviso(context, '${x.nome} è nella tua bacheca!');
+    _avviso(context, tr('{nome} è nella tua bacheca!', {'nome': x.nome}));
     setState(() {});
     widget.cambiato?.call();
   }
@@ -190,7 +191,7 @@ class _PremiInVenditaState extends State<PremiInVendita> {
     final lista = [for (final x in StudioRemoto.premi) if (x.tipo != 'skin' && x.prezzo != null && x.inPeriodo() && !x.vinto(pr)) x];
     if (lista.isEmpty) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      TitoloIllustrato('Novità dello Studio', arte: 'emporio'),
+      TitoloIllustrato(tr('Novità dello Studio'), arte: 'emporio'),
       GridView.count(
         crossAxisCount: 3,
         shrinkWrap: true,
@@ -229,9 +230,9 @@ class _SkinPersonaggiState extends State<SkinPersonaggi> {
         pr.cosmetiche['skin_${x.personaggio}'] = x.id;
       }
     } else if (x.prezzo != null && x.inPeriodo()) {
-      if (!await _conferma(context, x.nome, 'Skin ${x.rarita} per ${_nomePersonaggio(x.personaggio)}.', x.prezzo!)) return;
+      if (!await _conferma(context, x.nome, tr('Skin {rarita} per {personaggio}.', {'rarita': x.rarita, 'personaggio': _nomePersonaggio(x.personaggio)}), x.prezzo!)) return;
       if (!await pr.spendi(x.prezzo!, 'skin')) {
-        if (mounted) _avviso(context, 'Ti servono ${x.prezzo! - pr.monete} monete in più');
+        if (mounted) _avviso(context, tr('Ti servono {monete} monete in più', {'monete': x.prezzo! - pr.monete}));
         return;
       }
       pr.posseduti.add(x.id);
@@ -252,7 +253,7 @@ class _SkinPersonaggiState extends State<SkinPersonaggi> {
     final lista = StudioRemoto.di('skin', pr);
     if (lista.isEmpty) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      TitoloIllustrato('Skin dei personaggi', arte: 'emporio'),
+      TitoloIllustrato(tr('Skin dei personaggi'), arte: 'emporio'),
       GridView.count(
         crossAxisCount: 3,
         shrinkWrap: true,
@@ -266,11 +267,11 @@ class _SkinPersonaggiState extends State<SkinPersonaggi> {
               x: x,
               attivo: _inUso(x),
               sotto: x.vinto(pr)
-                  ? Text(_inUso(x) ? 'In uso' : 'Indossa', style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600))
+                  ? Text(_inUso(x) ? tr('In uso') : tr('Indossa'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600))
                   : x.prezzo != null && x.inPeriodo()
                       ? Monete(x.prezzo!, dimensione: 13)
                       : Text('${(x.avanzamento(pr) * 100).round()}%', style: const TextStyle(color: kSmorto, fontWeight: FontWeight.w600)),
-              extra: x.evento ? 'Evento ${x.scadenza ?? ''}'.trim() : x.scadenza,
+              extra: x.evento ? tr('Evento {scadenza}', {'scadenza': x.scadenza ?? ''}).trim() : x.scadenza,
               onTap: () => _tocca(x),
             ),
         ],

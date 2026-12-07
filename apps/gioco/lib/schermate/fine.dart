@@ -15,6 +15,7 @@ import '../widget/collezione.dart' show annunciaTrofei;
 import 'minigiochi.dart' show apriForziere;
 import '../widget/condividi.dart';
 import '../widget/voto_enigma.dart';
+import '../servizi/lingua.dart';
 
 String _linkSfida(Enigma enigma) =>
     'https://affinity.sascau1607.workers.dev/e/${Uri.encodeComponent(enigma.id)}';
@@ -27,11 +28,10 @@ String? _statisticheDifficolta(Map<String, dynamic>? dati) {
   if (dati['provvisorio'] == true || giocate is! num || !giocate.isFinite || giocate <= 0 ||
       vinte is! num || !vinte.isFinite || vinte < 0 || vinte > giocate ||
       indizi is! num || !indizi.isFinite || indizi < 0) {
-    return 'Difficoltà stimata · $livello';
+    return tr('Difficoltà stimata · {livello}', {'livello': livello});
   }
   final percentuale = (vinte / giocate * 100).round();
-  return 'Difficoltà $livello · La trova il $percentuale% dei giocatori, '
-      'in media con ${indizi.toStringAsFixed(1).replaceAll('.', ',')} indizi';
+  return tr('Difficoltà {livello} · La trova il {percentuale}% dei giocatori, in media con {replaceAll} indizi', {'livello': livello, 'percentuale': percentuale, 'replaceAll': indizi.toStringAsFixed(1).replaceAll('.', ',')});
 }
 
 /// Fine partita nello stile del gioco web: la parola, la definizione (resta leggibile
@@ -72,14 +72,14 @@ class _Fine extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 15),
                 ),
                 onPressed: () => Navigator.pop(context, false),
-                child: Text(uscita ?? 'Home', style: TextStyle(fontSize: 16)),
+                child: Text(uscita ?? tr('Home'), style: TextStyle(fontSize: 16)),
               ),
             ),
             if (p.modo != Modo.daily) ...[
               const SizedBox(width: 12),
               Expanded(
                   flex: 2,
-                  child: PulsanteOro(continua ?? (p.modo == Modo.filo ? 'Continua il filo' : 'Prossimo enigma'),
+                  child: PulsanteOro(continua ?? (p.modo == Modo.filo ? tr('Continua il filo') : tr('Prossimo enigma')),
                       onTap: () => Navigator.pop(context, true), dimensione: 16)),
             ],
           ]);
@@ -102,7 +102,7 @@ class _Fine extends StatelessWidget {
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Icon(p.risolta ? Icons.auto_awesome : Icons.menu_book_rounded, color: kOroChiaro),
                 const SizedBox(width: 8),
-                Flexible(child: Text(p.risolta ? 'Hai trovato la parola' : 'La parola era',
+                Flexible(child: Text(p.risolta ? tr('Hai trovato la parola') : tr('La parola era'),
                   style: serif(21, spacing: 0))),
               ]))),
           const SizedBox(height: 10),
@@ -140,14 +140,14 @@ class _Fine extends StatelessWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Monete(r.totale, dimensione: 17),
                 Text(
-                    '  monete${r.bonusDaily > 0 ? ' · bonus Daily ${r.bonusDaily}' : ''}${r.bonusLivello > 0 ? ' · nuovo livello!' : ''}',
+                    tr('  monete{testo}{testo2}', {'testo': r.bonusDaily > 0 ? tr(' · bonus Daily {bonusDaily}', {'bonusDaily': r.bonusDaily}) : '', 'testo2': r.bonusLivello > 0 ? tr(' · nuovo livello!') : ''}),
                     style: const TextStyle(color: kOroChiaro, fontSize: 13)),
               ]),
             ),
           ],
           if (salvaRivincita && !p.risolta && p.tentativi.isNotEmpty)
             TextButton.icon(icon: const Icon(Icons.bookmark_add_outlined),
-              label: const Text('Riprova domani'), onPressed: () async {
+              label: Text(tr('Riprova domani')), onPressed: () async {
                 final pista = p.classifica.first;
                 final oggi = DateTime.now();
                 final domani = DateTime(oggi.year, oggi.month, oggi.day + 1);
@@ -176,7 +176,7 @@ class _Fine extends StatelessWidget {
           ],
           if (p.tentativi.length > 1)
             ExpansionTile(
-              title: const Text('Andamento dell’affinità'),
+              title: Text(tr('Andamento dell’affinità')),
               children: [Semantics(
                 label: percorso.map(formattaPct).join(', '),
                 child: SizedBox(height: 96, width: double.infinity,
@@ -190,10 +190,9 @@ class _Fine extends StatelessWidget {
           Builder(
             builder: (b) => TextButton.icon(
               onPressed: () => condividi(b,
-                  'Ti sfido su Allusive! Trova la parola nascosta di questo enigma${p.risolta ? ' (io ce l\'ho fatta con ${p.indiziUsati} indizi)' : ''}: '
-                  '${_linkSfida(e)}', immagine: () => cartolinaPartita(percorso, p.indiziUsati, p.risolta)),
+                  tr('Ti sfido su Allusive! Trova la parola nascosta di questo enigma{testo}: {e}', {'testo': p.risolta ? tr(' (io ce l\'ho fatta con {indiziUsati} indizi)', {'indiziUsati': p.indiziUsati}) : '', 'e': _linkSfida(e)}), immagine: () => cartolinaPartita(percorso, p.indiziUsati, p.risolta)),
               icon: const Icon(Icons.ios_share, color: kOroChiaro, size: 18),
-              label: const Text('Sfida un amico su questo enigma', style: TextStyle(color: kOroChiaro)),
+              label: Text(tr('Sfida un amico su questo enigma'), style: TextStyle(color: kOroChiaro)),
             ),
           ),
           const SizedBox(height: 10),
@@ -201,28 +200,28 @@ class _Fine extends StatelessWidget {
           if (p.modo == Modo.daily) _ClassificaDaily(p: p, g: g),
           const SizedBox(height: 12),
           Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-            _Dato('Tentativi', '${p.tentativi.length}'),
-            _Dato('Indizi', '${p.indiziUsati}/${p.indiziTotali}'),
+            _Dato(tr('Tentativi'), '${p.tentativi.length}'),
+            _Dato(tr('Indizi'), '${p.indiziUsati}/${p.indiziTotali}'),
             _Dato('XP', '+${r.esperienza}'),
-            if (p.comboMassima >= 2) _Dato('Combo', '×${p.comboMassima + 1}'),
+            if (p.comboMassima >= 2) _Dato(tr('Combo'), '×${p.comboMassima + 1}'),
           ]),
           const SizedBox(height: 8),
           _DettaglioRicompensa(p: p),
 
           if (r.scudiUsati > 0) ...[
             const SizedBox(height: 8),
-            Text('🛡 ${r.scudiUsati == 1 ? 'Uno scudo ha salvato' : '${r.scudiUsati} scudi hanno salvato'} la tua serie Daily: ${g.progressi.serieDaily} giorni!',
+            Text(tr('🛡 {testo} la tua serie Daily: {serieDaily} giorni!', {'testo': r.scudiUsati == 1 ? tr('Uno scudo ha salvato') : tr('{scudiUsati} scudi hanno salvato', {'scudiUsati': r.scudiUsati}), 'serieDaily': g.progressi.serieDaily}),
                 textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFFB566), fontSize: 13.5, fontWeight: FontWeight.w600)),
           ],
           const SizedBox(height: 8),
           Text.rich(
             TextSpan(children: [
-              TextSpan(text: 'Abilità enigmi ${g.progressi.livelloOnesto} '),
+              TextSpan(text: tr('Abilità enigmi {livelloOnesto} ', {'livelloOnesto': g.progressi.livelloOnesto})),
               if (r.deltaElo != 0)
                 TextSpan(
                     text: '(${r.deltaElo > 0 ? '+' : ''}${r.deltaElo})',
                     style: TextStyle(color: r.deltaElo > 0 ? const Color(0xFF7BE0A0) : const Color(0xFFFF8A8A), fontWeight: FontWeight.w700)),
-              TextSpan(text: ' · ${g.progressi.grado} · ${g.progressi.monete} monete'),
+              TextSpan(text: tr(' · {grado} · {monete} monete', {'grado': g.progressi.grado, 'monete': g.progressi.monete})),
             ]),
             textAlign: TextAlign.center,
             style: const TextStyle(color: kSmorto, fontSize: 13),
@@ -230,7 +229,7 @@ class _Fine extends StatelessWidget {
           if (r.provaSbloccata)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text('Hai sbloccato la prova per diventare ${g.progressi.prossimoGrado}: la trovi in Home.',
+              child: Text(tr('Hai sbloccato la prova per diventare {prossimoGrado}: la trovi in Home.', {'prossimoGrado': g.progressi.prossimoGrado}),
                   textAlign: TextAlign.center, style: const TextStyle(color: kOro, fontSize: 13.5, fontWeight: FontWeight.w700)),
             ),
 
@@ -270,7 +269,7 @@ class _ForzierePartitaState extends State<_ForzierePartita> {
           }
         },
         icon: const Icon(Icons.card_giftcard_rounded),
-        label: Text(_occupato ? 'Apertura…' : 'Apri il forziere del giorno'),
+        label: Text(_occupato ? tr('Apertura…') : tr('Apri il forziere del giorno')),
       ),
     );
   }
@@ -288,18 +287,18 @@ class _DettaglioRicompensa extends StatelessWidget {
       opaco: true,
       padding: EdgeInsets.zero,
       child: ExpansionTile(
-        title: const Text('Come è calcolato il premio'),
+        title: Text(tr('Come è calcolato il premio')),
         childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
         children: [
           if (p.risolta) ...[
-            Text('Difficoltà: ${f.base} punti base'),
-            Text('Indizi: ${fattore(f.indizi)} · Tentativi: ${fattore(f.tentativi)} · Extra: ${fattore(f.extra)}'),
+            Text(tr('Difficoltà: {base} punti base', {'base': f.base})),
+            Text(tr('Indizi: {indizi} · Tentativi: {tentativi} · Extra: {extra}', {'indizi': fattore(f.indizi), 'tentativi': fattore(f.tentativi), 'extra': fattore(f.extra)})),
             const SizedBox(height: 6),
-            Text('${p.punti} punti partita · ${p.monete} monete base · ${p.stelle}/3 stelle', style: const TextStyle(color: kOroChiaro)),
-            const Text('Le monete base dipendono da tentativi e indizi. Con un extra, si dimezzano e il risultato vale una stella.',
+            Text(tr('{punti} punti partita · {monete} monete base · {stelle}/3 stelle', {'punti': p.punti, 'monete': p.monete, 'stelle': p.stelle}), style: const TextStyle(color: kOroChiaro)),
+            Text(tr('Le monete base dipendono da tentativi e indizi. Con un extra, si dimezzano e il risultato vale una stella.'),
               style: TextStyle(color: kSmorto)),
           ] else
-            const Text('Il premio della partita si ottiene trovando la soluzione.', style: TextStyle(color: kSmorto)),
+            Text(tr('Il premio della partita si ottiene trovando la soluzione.'), style: TextStyle(color: kSmorto)),
         ],
       ),
     );
@@ -323,8 +322,8 @@ class _Spiegazione extends StatelessWidget {
           const TextSpan(text: 'SURREXI  ', style: TextStyle(color: kOro, fontSize: 11, letterSpacing: 2, fontWeight: FontWeight.w800)),
           TextSpan(
               text: ponte == null
-                  ? 'Ti sei fermato a «${migliore.parola}» ($pct): eri sulla strada, mancava l\'ultimo passo.'
-                  : 'Ti sei fermato a «${migliore.parola}» ($pct). Da lì la strada passava per «$ponte».'),
+                  ? tr('Ti sei fermato a «{parola}» ({pct}): eri sulla strada, mancava l\'ultimo passo.', {'parola': migliore.parola, 'pct': pct})
+                  : tr('Ti sei fermato a «{parola}» ({pct}). Da lì la strada passava per «{ponte}».', {'parola': migliore.parola, 'pct': pct, 'ponte': ponte})),
         ]),
         textAlign: TextAlign.center,
         style: const TextStyle(color: kTesto, fontSize: 14.5, fontStyle: FontStyle.italic, height: 1.35),
@@ -354,7 +353,7 @@ class PercheIndizi extends StatelessWidget {
         childrenPadding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
         iconColor: kOroChiaro,
         collapsedIconColor: kOroChiaro,
-        title: const Text('Perché questi indizi?', style: TextStyle(color: kOroChiaro, fontSize: 15)),
+        title: Text(tr('Perché questi indizi?'), style: TextStyle(color: kOroChiaro, fontSize: 15)),
         children: [
           for (var i = 0; i < n; i++)
             Padding(
@@ -369,7 +368,7 @@ class PercheIndizi extends StatelessWidget {
                 ),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(e.indizi[i] + (i < usati ? '' : '  · non visto'),
+                    Text(e.indizi[i] + (i < usati ? '' : tr('  · non visto')),
                         style: TextStyle(color: i < usati ? kTesto : kSmorto, fontSize: 13.5, fontStyle: FontStyle.italic, height: 1.3)),
                     const SizedBox(height: 3),
                     Text(e.spiegazioni[i], style: const TextStyle(color: kTesto, fontSize: 14.5, height: 1.35)),
@@ -414,16 +413,16 @@ class _ClassificaDailyState extends State<_ClassificaDaily> {
             child: Column(children: [
               Text(
                   (j['sospetto'] as String? ?? '').isNotEmpty
-                      ? 'Risultato non in classifica: ${j['sospetto']}'
+                      ? tr('Risultato non in classifica: {sospetto}', {'sospetto': j['sospetto']})
                       : pos == null
-                          ? 'Classifica del Daily: $su giocatori oggi'
-                          : 'Oggi sei $pos° su $su${j['ripetuta'] == true ? ' (conta la prima partita)' : ''}',
+                          ? tr('Classifica del Daily: {su} giocatori oggi', {'su': su})
+                          : tr('Oggi sei {pos}° su {su}{testo}', {'pos': pos, 'su': su, 'testo': j['ripetuta'] == true ? tr(' (conta la prima partita)') : ''}),
                   style: const TextStyle(color: kCiano, fontSize: 14, fontWeight: FontWeight.w700)),
               for (var i = 0; i < primi.length && i < 3; i++)
                 Padding(
                   padding: const EdgeInsets.only(top: 3),
                   child: Text(
-                      '${i + 1}. ${primi[i]['chi']} · ${primi[i]['risolta'] == true ? '${primi[i]['indizi']} indizi, ${primi[i]['tentativi']} tentativi' : 'non trovata'}',
+                      tr('{i}. {chi} · {testo}', {'i': i + 1, 'chi': primi[i]['chi'], 'testo': primi[i]['risolta'] == true ? tr('{indizi} indizi, {tentativi} tentativi', {'indizi': primi[i]['indizi'], 'tentativi': primi[i]['tentativi']}) : tr('non trovata')}),
                       style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                 ),
             ]),
@@ -467,18 +466,15 @@ class _RaccontoState extends State<_Racconto> {
   String _locale() {
     final t = p.tentativi;
     final w = p.enigma.parola;
-    if (t.isEmpty) return 'Questa volta «$w» è rimasta nell\'ombra: nessun tentativo.';
+    if (t.isEmpty) return tr('Questa volta «{w}» è rimasta nell\'ombra: nessun tentativo.', {'w': w});
     final primo = t.first;
     final chiave = tappeCostellazione(t).where((v) => v.titolo == 'Svolta').firstOrNull?.tentativo;
     if (!p.risolta) {
       final migliore = p.classifica.first;
-      return 'Hai girato intorno a «$w»: il tentativo più vicino è stato «${migliore.parola}» (${_pct(migliore.percentuale)}). '
-          'La prossima volta parti da lì.';
+      return tr('Hai girato intorno a «{w}»: il tentativo più vicino è stato «{parola}» ({percentuale}). La prossima volta parti da lì.', {'w': w, 'parola': migliore.parola, 'percentuale': _pct(migliore.percentuale)});
     }
-    if (t.length == 1) return 'Un colpo solo: hai letto ${p.indiziUsati == 1 ? 'il primo indizio' : '${p.indiziUsati} indizi'} e sei andato dritto a «$w».';
-    return 'Sei partito da «${primo.parola}» (${_pct(primo.percentuale)})'
-        '${chiave != null ? ', poi «${chiave.parola}» ti ha fatto salire al ${_pct(chiave.percentuale)}' : ''}, '
-        'e in ${t.length} tentativi con ${p.indiziUsati} indizi hai trovato «$w».';
+    if (t.length == 1) return tr('Un colpo solo: hai letto {testo} e sei andato dritto a «{w}».', {'testo': p.indiziUsati == 1 ? tr('il primo indizio') : '${p.indiziUsati} indizi', 'w': w});
+    return tr('Sei partito da «{parola}» ({percentuale}){testo}, e in {t} tentativi con {indiziUsati} indizi hai trovato «{w}».', {'parola': primo.parola, 'percentuale': _pct(primo.percentuale), 'testo': chiave != null ? tr(', poi «{parola}» ti ha fatto salire al {percentuale}', {'parola': chiave.parola, 'percentuale': _pct(chiave.percentuale)}) : '', 't': t.length, 'indiziUsati': p.indiziUsati, 'w': w});
   }
 
   @override
@@ -501,9 +497,7 @@ class _RaccontoState extends State<_Racconto> {
     if (provate.isEmpty) return;
     final m = provate.first;
     final r = await a.chiedi(
-      'La parola segreta era «${p.enigma.parola}». Il giocatore ci si è avvicinato con «${m.parola}». '
-      'In una frase di al massimo 12 parole, spiega che legame c\'è tra «${m.parola}» e «${p.enigma.parola}». '
-      'Esempio: «faro» e «candela» → Entrambi fanno luce nel buio, uno per le navi. Rispondi solo con la frase.',
+      tr('La parola segreta era «{parola}». Il giocatore ci si è avvicinato con «{parola2}». In una frase di al massimo 12 parole, spiega che legame c\'è tra «{parola2}» e «{parola}». Esempio: «faro» e «candela» → Entrambi fanno luce nel buio, uno per le navi. Rispondi solo con la frase.', {'parola': p.enigma.parola, 'parola2': m.parola}),
       massimo: 40,
       temperatura: .3,
       attesa: const Duration(seconds: 6),
@@ -534,8 +528,8 @@ class _RaccontoState extends State<_Racconto> {
         for (var i = 0; i < nodi.length; i += 8) nodi.skip(i).take(8).join('─'),
       ];
       return [
-        'Allusive · Daily ${p.risolta ? 'risolto' : 'non risolto'}',
-        '${p.tentativi.length} tentativi · ${p.indiziUsati} indizi',
+        tr('Allusive · Daily {testo}', {'testo': p.risolta ? 'risolto' : tr('non risolto')}),
+        tr('{tentativi} tentativi · {indiziUsati} indizi', {'tentativi': p.tentativi.length, 'indiziUsati': p.indiziUsati}),
         ...righe,
         _linkSfida(p.enigma),
       ].join('\n');
@@ -545,8 +539,8 @@ class _RaccontoState extends State<_Racconto> {
     for (final f in {...e.forme, e.parola}..removeWhere((x) => x.length < 3)) {
       t = t.replaceAll(RegExp(RegExp.escape(f), caseSensitive: false), '★' * f.length);
     }
-    final esito = p.risolta ? '✦ trovata in ${p.tentativi.length} tentativi e ${p.indiziUsati} indizi' : '✦ non trovata';
-    return 'Allusive · ${p.modo == Modo.daily ? 'Daily' : 'una parola'} $esito\n\n$t';
+    final esito = p.risolta ? tr('✦ trovata in {tentativi} tentativi e {indiziUsati} indizi', {'tentativi': p.tentativi.length, 'indiziUsati': p.indiziUsati}) : tr('✦ non trovata');
+    return tr('Allusive · {testo} {esito}\n\n{t}', {'testo': p.modo == Modo.daily ? tr('Daily') : tr('una parola'), 'esito': esito, 't': t});
   }
 
   @override
@@ -561,20 +555,20 @@ class _RaccontoState extends State<_Racconto> {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('IL TUO PERCORSO',
+              Text(tr('IL TUO PERCORSO'),
                   style: const TextStyle(color: kCiano, fontSize: 10.5, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
               const SizedBox(height: 3),
               Text(_testo, style: const TextStyle(color: kTesto, fontSize: 14, height: 1.35, fontStyle: FontStyle.italic)),
               if (_aehtra != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Text('Surrexi: «$_aehtra»', style: const TextStyle(color: kCiano, fontSize: 13.5, height: 1.3)),
+                  child: Text(tr('Surrexi: «{aehtra}»', {'aehtra': _aehtra}), style: const TextStyle(color: kCiano, fontSize: 13.5, height: 1.3)),
                 ),
             ]),
           ),
           Builder(
             builder: (b) => IconButton(
-              tooltip: 'Condividi',
+              tooltip: tr('Condividi'),
               onPressed: () => condividi(b, _condiviso),
               icon: const Icon(Icons.ios_share, color: kCiano, size: 21),
             ),

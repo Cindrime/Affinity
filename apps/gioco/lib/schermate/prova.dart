@@ -5,6 +5,7 @@ import '../servizi/dati.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
 import 'partita.dart';
+import '../servizi/lingua.dart';
 
 /// Idea 18: prova di grado. Tre enigmi un po' sopra il livello onesto, uno dopo l'altro:
 /// risolverli tutti fa salire di grado (+100 monete); se uno sfugge si riprova domani.
@@ -70,7 +71,7 @@ class _SchermataProvaState extends State<SchermataProva> {
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
             TestataScena(arte: 'anfiteatro', child: Row(children: [
               IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-              Expanded(child: Text('Prova di grado', style: serif(24))),
+              Expanded(child: Text(tr('Prova di grado'), style: serif(24))),
             ])),
             const SizedBox(height: 8),
             Pannello(
@@ -91,8 +92,7 @@ class _SchermataProvaState extends State<SchermataProva> {
                 }),
                 const SizedBox(height: 12),
                 Text(
-                  'Tre enigmi scelti un po\' sopra il tuo livello onesto (${g.progressi.livelloOnesto}). '
-                  'Risolvili tutti e tre per diventare $_a. Se uno ti sfugge, riprovi domani.',
+                  tr('Tre enigmi scelti un po\' sopra il tuo livello onesto ({livelloOnesto}). Risolvili tutti e tre per diventare {a}. Se uno ti sfugge, riprovi domani.', {'livelloOnesto': g.progressi.livelloOnesto, 'a': _a}),
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35),
                 ),
@@ -130,7 +130,7 @@ class _SchermataProvaState extends State<SchermataProva> {
                   Expanded(
                     child: Text(
                         _esiti[i] == null
-                            ? 'Enigma ${i + 1}${i < _enigmi.length ? ' · ${Enigma.nomiDifficolta[g.difficoltaDi(_enigmi[i])] ?? ''}' : ''}'
+                            ? tr('Enigma {i}{testo}', {'i': i + 1, 'testo': i < _enigmi.length ? ' · ${Enigma.nomiDifficolta[g.difficoltaDi(_enigmi[i])] ?? ''}' : ''})
                             : '«${i < _enigmi.length ? _enigmi[i].parola : '?'}» ${_esiti[i]! ? 'trovata' : 'sfuggita'}',
                         style: const TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w600)),
                   ),
@@ -140,20 +140,20 @@ class _SchermataProvaState extends State<SchermataProva> {
             if (_superata)
               Pannello(
                 child: Column(children: [
-                  Text('Ora sei $_a!', style: serif(24)),
+                  Text(tr('Ora sei {a}!', {'a': _a}), style: serif(24)),
                   const SizedBox(height: 6),
                   const Monete(SchermataProva.premio, dimensione: 22),
                 ]),
               )
             else if (_fallita)
-              const Pannello(
-                child: Text('Prova non superata. Domani puoi riprovare con tre enigmi nuovi.',
+              Pannello(
+                child: Text(tr('Prova non superata. Domani puoi riprovare con tre enigmi nuovi.'),
                     textAlign: TextAlign.center, style: TextStyle(color: kOroChiaro, fontSize: 15)),
               )
             else if (_enigmi.length < 3)
-              const Text('Non ci sono abbastanza enigmi nuovi per la prova.', textAlign: TextAlign.center, style: TextStyle(color: kSmorto))
+              Text(tr('Non ci sono abbastanza enigmi nuovi per la prova.'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto))
             else
-              PulsanteOro(_prossimo == 0 ? 'Inizia la prova' : 'Enigma ${_prossimo + 1} di 3', onTap: _gioca),
+              PulsanteOro(_prossimo == 0 ? tr('Inizia la prova') : tr('Enigma {prossimo} di 3', {'prossimo': _prossimo + 1}), onTap: _gioca),
           ]),
         ),
       ),

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'aspetto_remoto.dart';
 import 'dati.dart';
 import 'premi.dart';
+import 'lingua.dart';
 
 /// Catalogo Studio (6/12/2026): premi, skin dei personaggi e bundle del negozio creati dal pannello
 /// admin, senza una nuova build. Il server li manda nel manifesto di «Modifica aspetto»; le immagini
@@ -59,7 +60,7 @@ class PremioRemoto extends PremioStudio {
   final Map<String, dynamic> dati;
   PremioRemoto(String id, this.dati)
       : super(id, categoriaDi('${dati['tipo']}') ?? 'badge', StudioRemoto.testo(dati['nome'], 'Premio'),
-            rarita.contains(dati['rarita']) ? '${dati['rarita']}' : 'Rara', Misura.risolti, _soglia(dati));
+            rarita.contains(dati['rarita']) ? '${dati['rarita']}' : tr('Rara'), Misura.risolti, _soglia(dati));
 
   static int _soglia(Map<String, dynamic> d) {
     final r = d['regola'];
@@ -137,12 +138,12 @@ class PremioRemoto extends PremioStudio {
     if (t.trim().isNotEmpty) return t;
     final s = soglia;
     return switch (misuraRemota) {
-      'manuale' => 'Premio speciale di Allusive',
-      'tema' => 'Risolvi $s enigmi del tema ${(dati['regola'] as Map?)?['tema']}',
-      'accessi' => 'Entra in Allusive $s giorni di fila',
-      'stelleAvventura' => 'Raccogli $s stelle nell\'Avventura',
-      'partiteEvento' => 'Gioca $s partite durante l\'evento',
-      'vittorieEvento' => 'Risolvi $s enigmi durante l\'evento',
+      'manuale' => tr('Premio speciale di Allusive'),
+      'tema' => tr('Risolvi {s} enigmi del tema {tema}', {'s': s, 'tema': (dati['regola'] as Map?)?['tema']}),
+      'accessi' => tr('Entra in Allusive {s} giorni di fila', {'s': s}),
+      'stelleAvventura' => tr('Raccogli {s} stelle nell\'Avventura', {'s': s}),
+      'partiteEvento' => tr('Gioca {s} partite durante l\'evento', {'s': s}),
+      'vittorieEvento' => tr('Risolvi {s} enigmi durante l\'evento', {'s': s}),
       final m => PremioStudio(id, categoria, nome, this.rarita, Misura.values.firstWhere((x) => x.name == m, orElse: () => Misura.risolti), s).come,
     };
   }
@@ -152,7 +153,7 @@ class PremioRemoto extends PremioStudio {
     final z = al?.toLocal();
     if (z == null || ritirato) return null;
     final ultimo = z.subtract(const Duration(minutes: 1));
-    return 'fino al ${ultimo.day}/${ultimo.month}';
+    return tr('fino al {day}/{month}', {'day': ultimo.day, 'month': ultimo.month});
   }
 }
 
@@ -162,7 +163,7 @@ class BundleRemoto {
   final Map<String, dynamic> dati;
   const BundleRemoto(this.id, this.dati);
 
-  String get nome => StudioRemoto.testo(dati['nome'], 'Bundle');
+  String get nome => StudioRemoto.testo(dati['nome'], tr('Bundle'));
   String get descrizione => StudioRemoto.testo(dati['descrizione']);
   String get immagine => AspettoRemoto.percorsoCatalogo(id);
   int get prezzo => (dati['prezzo'] as num?)?.toInt() ?? 0;
@@ -193,7 +194,7 @@ class BundleRemoto {
   List<String> righe(String Function(String id) nomeOggetto) => [
         for (final c in contenuto)
           switch (c['tipo']) {
-            'gettoni' => '${c['n']} gettoni indizio',
+            'gettoni' => tr('{n} gettoni indizio', {'n': c['n']}),
             'scudi' => '${c['n']} ${c['n'] == 1 ? 'scudo' : 'scudi'} serie',
             _ => nomeOggetto('${c['id']}'),
           },

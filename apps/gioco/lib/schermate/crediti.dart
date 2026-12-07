@@ -1,33 +1,34 @@
 import 'package:flutter/material.dart';
 import '../tema.dart';
 import '../versione.dart';
+import '../servizi/lingua.dart';
 
 /// Crediti e licenze (dicembre 2026): le attribuzioni richieste dalle licenze dei dati e dei modelli,
 /// più l'elenco automatico delle licenze dei componenti Flutter.
 class SchermataCrediti extends StatelessWidget {
   const SchermataCrediti({super.key});
 
-  static const voci = <(String, String)>[
-    ('Colonna sonora e suoni di gioco', 'Musica originale per Allusive. Registrazioni strumentali di Versilian Studios e dei collaboratori di VSCO 2 Community Edition, CC0 1.0.'),
-    ('Caratteri tipografici', 'DM Sans e Cormorant Garamond. SIL Open Font License 1.1.'),
-    ('Vettori delle parole', 'Derivati da fastText cc.it.300 (Facebook AI Research), licenza CC BY-SA 3.0. I vettori del gioco sono un\'opera derivata distribuita con la stessa licenza.'),
-    ('Dizionario, definizioni e sinonimi', 'Wikizionario italiano (it.wiktionary.org) tramite wiktextract e kaikki.org, licenza CC BY-SA 4.0. Le equivalenze tra parole e il dizionario sono opere derivate con la stessa licenza.'),
-    ('Frasi enciclopediche', 'SQuAD-it (Università di Roma Tor Vergata), licenza CC BY-SA 4.0; frasi di Wikipedia in italiano dal dataset «dialettometro», CC BY-SA 4.0.'),
-    ('Frasi di esempio', 'Tatoeba (tatoeba.org), contributori di Tatoeba, licenza CC BY 2.0 FR.'),
-    ('Paesi e capitali', '«countries» di mledoze, licenza ODbL 1.0.'),
-    ('Comuni italiani', '«comuni-italiani» di Michele Locati, dati ISTAT, licenza CC BY 4.0.'),
-    ('Lessico di informatica', 'MDN Web Docs in italiano (CC BY-SA 2.5), corso di C (CC BY 4.0) e documentazione di progetti con licenze MIT, BSD e Apache 2.0.'),
-    (firmaSurrexi, 'Surrexi è la chatbot di Allusive. Modello linguistico basato su Qwen3.5-9B (© Alibaba Cloud, licenza Apache 2.0), con ulteriore addestramento per Allusive. Voce basata su Qwen3-TTS (Apache 2.0). Cindrime non è affiliata né sponsorizzata da Alibaba Cloud.'),
+  static List<(String, String)> get voci => <(String, String)>[
+    (tr('Colonna sonora e suoni di gioco'), tr('Musica originale per Allusive. Registrazioni strumentali di Versilian Studios e dei collaboratori di VSCO 2 Community Edition, CC0 1.0.')),
+    (tr('Caratteri tipografici'), tr('DM Sans e Cormorant Garamond. SIL Open Font License 1.1.')),
+    (tr('Vettori delle parole'), tr('Derivati da fastText cc.it.300 (Facebook AI Research), licenza CC BY-SA 3.0. I vettori del gioco sono un\'opera derivata distribuita con la stessa licenza.')),
+    (tr('Dizionario, definizioni e sinonimi'), tr('Wikizionario italiano (it.wiktionary.org) tramite wiktextract e kaikki.org, licenza CC BY-SA 4.0. Le equivalenze tra parole e il dizionario sono opere derivate con la stessa licenza.')),
+    (tr('Frasi enciclopediche'), tr('SQuAD-it (Università di Roma Tor Vergata), licenza CC BY-SA 4.0; frasi di Wikipedia in italiano dal dataset «dialettometro», CC BY-SA 4.0.')),
+    (tr('Frasi di esempio'), tr('Tatoeba (tatoeba.org), contributori di Tatoeba, licenza CC BY 2.0 FR.')),
+    (tr('Paesi e capitali'), tr('«countries» di mledoze, licenza ODbL 1.0.')),
+    (tr('Comuni italiani'), tr('«comuni-italiani» di Michele Locati, dati ISTAT, licenza CC BY 4.0.')),
+    (tr('Lessico di informatica'), tr('MDN Web Docs in italiano (CC BY-SA 2.5), corso di C (CC BY 4.0) e documentazione di progetti con licenze MIT, BSD e Apache 2.0.')),
+    (firmaSurrexi, tr('Surrexi è la chatbot di Allusive. Modello linguistico basato su Qwen3.5-9B (© Alibaba Cloud, licenza Apache 2.0), con ulteriore addestramento per Allusive. Voce basata su Qwen3-TTS (Apache 2.0). Cindrime non è affiliata né sponsorizzata da Alibaba Cloud.')),
   ];
 
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: kInchiostro,
-        appBar: AppBar(backgroundColor: Colors.transparent, title: Text('Crediti e licenze', style: serif(21))),
+        appBar: AppBar(backgroundColor: Colors.transparent, title: Text(tr('Crediti e licenze'), style: serif(21))),
         body: Cosmo(scena: 'atlante', child: ListView(padding: const EdgeInsets.all(16), children: [
           Text(firmaAllusive, style: serif(24)),
           const SizedBox(height: 8),
-          const Text('Qui trovi gli autori e le licenze dei dati, dei modelli e della musica del gioco.',
+          Text(tr('Qui trovi gli autori e le licenze dei dati, dei modelli e della musica del gioco.'),
               style: TextStyle(color: kSmorto, height: 1.4)),
           const SizedBox(height: 12),
           for (final (titolo, testo) in voci)
@@ -51,9 +52,9 @@ class SchermataCrediti extends StatelessWidget {
             onPressed: () async {
               final v = await VersioneApp.installata;
               if (!context.mounted) return;
-              showLicensePage(context: context, applicationName: 'Allusive', applicationVersion: v?.completa, applicationLegalese: firmaAllusive);
+              showLicensePage(context: context, applicationName: tr('Allusive'), applicationVersion: v?.completa, applicationLegalese: firmaAllusive);
             },
-            child: const Text('Licenze dei componenti dell\'app'),
+            child: Text(tr('Licenze dei componenti dell\'app')),
           ),
         ])),
       );

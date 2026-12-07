@@ -22,7 +22,7 @@ class _FinaleDemo extends StatelessWidget {
     return AlertDialog(
         scrollable: true,
         backgroundColor: const Color(0xFF1F1934),
-        title: Text('La prima scoperta', style: serif(25)),
+        title: Text(tr('La prima scoperta'), style: serif(25)),
         content:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           ClipRRect(
@@ -35,21 +35,21 @@ class _FinaleDemo extends StatelessWidget {
           if (capitoli.isNotEmpty)
             Padding(
                 padding: const EdgeInsets.only(top: 12),
-                child: Text('Prosegui in «${capitoli.first['titolo']}»',
+                child: Text(tr('Prosegui in «{titolo}»', {'titolo': capitoli.first['titolo']}),
                     style: serif(20))),
           if (capitoli.length > 1)
-            Text('Poi scoprirai «${capitoli[1]['titolo']}».',
+            Text(tr('Poi scoprirai «{titolo}».', {'titolo': capitoli[1]['titolo']}),
                 style: const TextStyle(color: kSmorto)),
           const SizedBox(height: 14),
           FilledButton(
               style: FilledButton.styleFrom(textStyle: const TextStyle(fontFamily: 'AffinitySans', fontSize: 15, fontWeight: FontWeight.w800)),
               onPressed: () => Navigator.pop(context, true),
               child: Text(
-                  'Sblocca le altre $altre tappe · ${p['prezzoMonete']} monete',
+                  tr('Sblocca le altre {altre} tappe · {prezzoMonete} monete', {'altre': altre, 'prezzoMonete': p['prezzoMonete']}),
                   textAlign: TextAlign.center)),
           TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Torna a Storie', style: TextStyle(fontFamily:'AffinitySans'))),
+              child: Text(tr('Torna a Storie'), style: TextStyle(fontFamily:'AffinitySans'))),
         ]));
   }
 }
@@ -100,15 +100,15 @@ extension _PaginaStorie on _EspansioniNegozioState {
       vetrina = _CopertinaStoria(
           titolo: caso['caso']['titolo'].toString(),
           arte: 'cittadella',
-          riga: 'Detective · Capitolo ${(caso['capitolo'] as int) + 1}',
-          azione: "Riprendi dal capitolo ${(caso['capitolo'] as int) + 1}",
+          riga: tr('Detective · Capitolo {caso}', {'caso': (caso['capitolo'] as int) + 1}),
+          azione: tr("Riprendi dal capitolo {caso}", {'caso': (caso['capitolo'] as int) + 1}),
           onTap: detective);
     } else if (scegliMondo) {
       vetrina = _CopertinaStoria(
           titolo: mondo['tema'].toString(),
           arte: 'avventura',
-          riga: 'Avventura · Livello ${(mondo['livello'] as int) + 1}',
-          azione: "Continua dalla tappa ${(mondo['livello'] as int) + 1}",
+          riga: tr('Avventura · Livello {mondo}', {'mondo': (mondo['livello'] as int) + 1}),
+          azione: tr("Continua dalla tappa {mondo}", {'mondo': (mondo['livello'] as int) + 1}),
           onTap: () => avventura(riprendi: true));
     } else if (corrente != null) {
       final t = lette[corrente['id']]!;
@@ -116,11 +116,11 @@ extension _PaginaStorie on _EspansioniNegozioState {
           titolo: corrente['titolo'].toString(),
           arte: _arteAlbum(corrente),
           fascicolo: _albumIndagine(corrente), identitaAlbum: _identitaAlbum(corrente),
-          riga: 'Capitolo ${t.numeroCapitolo} · ${t.capitolo}',
+          riga: tr('Capitolo {numeroCapitolo} · {capitolo}', {'numeroCapitolo': t.numeroCapitolo, 'capitolo': t.capitolo}),
           descrizione: t.tappe[t.prossima]['prima']?.toString(),
           progresso: t,
           azione:
-              t.esplorate.isEmpty ? 'Gioca · ${t.titoloTappa}' : 'Riprendi dalla tappa ${t.prossima + 1}',
+              t.esplorate.isEmpty ? tr('Gioca · {titoloTappa}', {'titoloTappa': t.titoloTappa}) : tr('Riprendi dalla tappa {prossima}', {'prossima': t.prossima + 1}),
           onTap: () => _apri(corrente, riprendi: true));
     } else if (demo != null) {
       final giocata = demo['demoGiocata'] == true;
@@ -128,10 +128,10 @@ extension _PaginaStorie on _EspansioniNegozioState {
           titolo: demo['titolo'].toString(),
           arte: _arteAlbum(demo),
           fascicolo: _albumIndagine(demo), identitaAlbum: _identitaAlbum(demo),
-          riga: giocata ? 'Prima tappa esplorata' : 'Prima tappa gratuita',
+          riga: giocata ? tr('Prima tappa esplorata') : tr('Prima tappa gratuita'),
           descrizione: (giocata ? demo['demo']['dopo'] : demo['demo']['prima'])
               ?.toString(),
-          azione: giocata ? 'Continua la storia' : 'Prova la prima tappa',
+          azione: giocata ? tr('Continua la storia') : tr('Prova la prima tappa'),
           onTap: () => giocata ? _fineDemo(demo) : _provaStoria(demo));
     }
     return Scaffold(
@@ -146,7 +146,7 @@ extension _PaginaStorie on _EspansioniNegozioState {
                     const BackButton(),
                     Expanded(
                         child: Text(
-                            widget.soloBiblioteca ? 'Espansioni' : 'Storie',
+                            widget.soloBiblioteca ? tr('Espansioni') : tr('Storie'),
                             style: serif(27)))
                   ])),
               Expanded(
@@ -161,8 +161,8 @@ extension _PaginaStorie on _EspansioniNegozioState {
                               const SizedBox(height: 18)
                             ],
                             if (_caricamento)
-                              const LinearProgressIndicator(
-                                  semanticsLabel: 'Caricamento delle storie'),
+                              LinearProgressIndicator(
+                                  semanticsLabel: tr('Caricamento delle storie')),
                             if (!widget.soloBiblioteca) ...[
                               Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,22 +185,22 @@ extension _PaginaStorie on _EspansioniNegozioState {
                                       catalogoProva: widget.catalogoProva))),
                             ],
                             const SizedBox(height: 24),
-                            Text('La mia biblioteca',
+                            Text(tr('La mia biblioteca'),
                                 style: serif(25, color: kOroChiaro)),
                             const SizedBox(height: 8),
                             if (!account)
-                              InvitoAccount(g, 'Accedi per ritrovare le espansioni del tuo account.')
+                              InvitoAccount(g, tr('Accedi per ritrovare le espansioni del tuo account.'))
                             else if (_errore != null)
                               Pannello(
                                   child: TextButton.icon(
                                       onPressed: _carica,
                                       icon: const Icon(Icons.refresh),
-                                      label: const Text(
-                                          'Biblioteca non disponibile. Riprova')))
+                                      label: Text(
+                                          tr('Biblioteca non disponibile. Riprova'))))
                             else if (mie.isEmpty && !_caricamento)
-                              const Pannello(
+                              Pannello(
                                   child: Text(
-                                      'Le espansioni che acquisti compariranno qui.')),
+                                      tr('Le espansioni che acquisti compariranno qui.'))),
                             for (final p in (widget.soloBiblioteca ? mie : mie.take(3)))
                               _Volume(
                                   p: p,
@@ -213,7 +213,7 @@ extension _PaginaStorie on _EspansioniNegozioState {
                                           lette[p['id']]?.completo != true)),
                             if (account && widget.soloBiblioteca && daScoprire.isNotEmpty) ...[
                               const SizedBox(height: 18),
-                              Text('Espansioni da scoprire', style: serif(23)),
+                              Text(tr('Espansioni da scoprire'), style: serif(23)),
                               const SizedBox(height: 8),
                               for (final p in daScoprire)
                                 _Volume(
@@ -283,7 +283,7 @@ class _CopertinaStoria extends StatelessWidget {
                   if (progresso case final t?) ...[
                     const SizedBox(height: 7),
                     Text(
-                        '${t.esplorate.length} di ${t.tappe.length} tappe esplorate',
+                        tr('{esplorate} di {tappe} tappe esplorate', {'esplorate': t.esplorate.length, 'tappe': t.tappe.length}),
                         style: const TextStyle(color: kSmorto, fontSize: 12))
                   ],
                   const SizedBox(height: 8),
@@ -362,7 +362,7 @@ class _IngressoRacconto extends StatelessWidget {
                                 else
                                   Center(
                                       child: FiguraAtlante(
-                                          identita: segnalibro['tema']?.toString() ?? 'Mondi del viaggio',
+                                          identita: segnalibro['tema']?.toString() ?? tr('Mondi del viaggio'),
                                           prossima: livello,
                                           accese: [for (var i = 0; i < tappe; i++) i < livello],
                                           altezza: 76)),
@@ -372,12 +372,12 @@ class _IngressoRacconto extends StatelessWidget {
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(detective ? 'Detective' : 'Avventura',
+                                Text(detective ? tr('Detective') : tr('Avventura'),
                                     style: serif(22, color: tinta)),
                                 Text(
                                     detective
-                                        ? (segnalibro['caso'] is Map ? 'Riprendi dal capitolo ${capitolo + 1}' : 'Apri il fascicolo')
-                                        : (segnalibro.isNotEmpty ? 'Continua dalla tappa ${livello + 1}' : 'Esplora i mondi'),
+                                        ? (segnalibro['caso'] is Map ? tr('Riprendi dal capitolo {capitolo}', {'capitolo': capitolo + 1}) : tr('Apri il fascicolo'))
+                                        : (segnalibro.isNotEmpty ? tr('Continua dalla tappa {livello}', {'livello': livello + 1}) : tr('Esplora i mondi')),
                                     style: const TextStyle(
                                         fontSize: 13, color: kTesto)),
                               ])),
@@ -399,9 +399,9 @@ class _Volume extends StatelessWidget {
     final fatte = accese.where((v) => v).length;
     final stato = !mio
         ? '${p['prezzoMonete']} monete${p['demo'] is Map ? ' · Prima tappa gratuita' : ''}'
-        : accese.isEmpty ? 'Album acquistato · Gioca'
-        : prossima < 0 ? 'Completata · Rileggi'
-        : fatte == 0 ? 'Da iniziare · Gioca' : _albumIndagine(p) ? 'Riprendi dal caso ${prossima + 1}' : 'Riprendi dalla tappa ${prossima + 1}';
+        : accese.isEmpty ? tr('Album acquistato · Gioca')
+        : prossima < 0 ? tr('Completata · Rileggi')
+        : fatte == 0 ? tr('Da iniziare · Gioca') : _albumIndagine(p) ? tr('Riprendi dal caso {prossima}', {'prossima': prossima + 1}) : tr('Riprendi dalla tappa {prossima}', {'prossima': prossima + 1});
     final (_, segno, tinta) = _copertina(p['taglia']);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -432,7 +432,7 @@ class _Volume extends StatelessWidget {
                 Padding(padding: const EdgeInsets.only(top: 8),
                   child: LinearProgressIndicator(
                     value: fatte / accese.length, color: tinta,
-                    semanticsLabel: 'Tappe esplorate, $fatte di ${accese.length}',
+                    semanticsLabel: tr('Tappe esplorate, {fatte} di {accese}', {'fatte': fatte, 'accese': accese.length}),
                   )),
             ]))),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -506,8 +506,8 @@ class _Scaffale extends StatelessWidget {
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                      Text('Espansioni', style: serif(22, color: kOroChiaro)),
-                      const Text('Sfoglia tutti gli episodi',
+                      Text(tr('Espansioni'), style: serif(22, color: kOroChiaro)),
+                      Text(tr('Sfoglia tutti gli episodi'),
                           style: TextStyle(fontSize: 13))
                     ])),
                 const Padding(

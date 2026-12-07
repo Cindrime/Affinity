@@ -9,6 +9,7 @@ import '../tema.dart';
 import 'minigiochi.dart' show giocaPersonale;
 import 'negozio.dart' show Intestazione;
 import 'partita.dart';
+import '../servizi/lingua.dart';
 
 /// Allenamento vero (dicembre 2026): enigmi del tema in cui vai peggio (o di quello che
 /// scegli), un po' sotto il tuo livello, con i progressi del tema e un piccolo premio.
@@ -86,7 +87,7 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
       giocate++;
       setState(() {});
       if (monete > 0) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Allenamento: +$monete monete')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Allenamento: +{monete} monete', {'monete': monete}))));
       }
       avanti = r == true && giocate < 50;
     }
@@ -110,33 +111,33 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
       body: Cosmo(scena: 'atlante', lettura: true,
         child: SafeArea(
           child: Column(children: [
-            Intestazione(gioco: g, titolo: 'Allenamento'),
+            Intestazione(gioco: g, titolo: tr('Allenamento')),
             Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
               Pannello(raggio: 20, child: Row(children: [
                 Image.asset(kImgPersonaggio('aehtra', 'parla'), height: 84),
                 const SizedBox(width: 12),
                 Expanded(child: Text(
                   tema == null
-                      ? 'Gioca ancora qualche partita: poi capisco in che tema allenarti.'
+                      ? tr('Gioca ancora qualche partita: poi capisco in che tema allenarti.')
                       : _daDebole && tema == g.temaDebole
-                          ? 'Ti alleni su «$tema»: è il tema dove trovi meno parole. Enigmi un po\' più facili del solito, per prendere il ritmo.'
-                          : 'Ti alleni su «$tema». Enigmi un po\' più facili del solito, per prendere il ritmo.',
+                          ? tr('Ti alleni su «{tema}»: è il tema dove trovi meno parole. Enigmi un po\' più facili del solito, per prendere il ritmo.', {'tema': tema})
+                          : tr('Ti alleni su «{tema}». Enigmi un po\' più facili del solito, per prendere il ritmo.', {'tema': tema}),
                   style: const TextStyle(color: kTesto, fontSize: 15, height: 1.4))),
               ])),
               if (tema != null) ...[
                 const SizedBox(height: 12),
                 BarraAllenamento(tema: tema, stat: s),
                 const SizedBox(height: 14),
-                PulsanteOro('Allenati su «$tema»', onTap: _allenati),
+                PulsanteOro(tr('Allenati su «{tema}»', {'tema': tema}), onTap: _allenati),
                 const SizedBox(height: 6),
-                const Text('Ogni parola trovata: 8 monete con 1-2 indizi, 5 con più indizi.',
+                Text(tr('Ogni parola trovata: 8 monete con 1-2 indizi, 5 con più indizi.'),
                     textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 12.5)),
               ],
               const SizedBox(height: 10),
               TextButton.icon(
                 onPressed: () => setState(() => _scegli = !_scegli),
                 icon: Icon(_scegli ? Icons.expand_less : Icons.swap_horiz_rounded, color: kOroChiaro),
-                label: const Text('Cambia tema', style: TextStyle(color: kOroChiaro)),
+                label: Text(tr('Cambia tema'), style: TextStyle(color: kOroChiaro)),
               ),
               if (_scegli)
                 Wrap(spacing: 8, runSpacing: 8, children: [
@@ -155,17 +156,17 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(_personaleFatto ? Icons.check_circle : Icons.today_rounded,
                     color: _personaleFatto ? const Color(0xFF8EE6B0) : kOro, size: 30),
-                title: Text('Il tuo enigma di oggi', style: serif(18)),
-                subtitle: Text(_personaleFatto ? 'Risolto. Domani ne arriva un altro.' : 'Scelto per te: +40 monete se lo risolvi.',
+                title: Text(tr('Il tuo enigma di oggi'), style: serif(18)),
+                subtitle: Text(_personaleFatto ? tr('Risolto. Domani ne arriva un altro.') : tr('Scelto per te: +40 monete se lo risolvi.'),
                     style: const TextStyle(color: kSmorto)),
                 trailing: _personaleFatto ? null : const Icon(Icons.chevron_right, color: kOroChiaro),
                 onTap: _personaleFatto ? null : _personale,
               )),
               const SizedBox(height: 14),
-              const Row(children: [
+              Row(children: [
                 Icon(Icons.lock_outline, color: kSmorto, size: 16),
                 SizedBox(width: 6),
-                Expanded(child: Text('I tuoi progressi di allenamento li trovi anche nel profilo. Li vedi solo tu.',
+                Expanded(child: Text(tr('I tuoi progressi di allenamento li trovi anche nel profilo. Li vedi solo tu.'),
                     style: TextStyle(color: kSmorto, fontSize: 12.5))),
               ]),
             ])),
@@ -206,9 +207,8 @@ class BarraAllenamento extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           s == null || s.partite == 0
-              ? 'Ancora nessuna partita di allenamento su questo tema.'
-              : '$pct% trovate in ${s.partite} ${s.partite == 1 ? 'partita' : 'partite'} · ${s.mediaIndizi.toStringAsFixed(1)} indizi in media'
-                  '${prima == null ? '' : ' · prima ${prima}%'}',
+              ? tr('Ancora nessuna partita di allenamento su questo tema.')
+              : tr('{pct}% trovate in {partite} {testo} · {mediaIndizi} indizi in media{testo2}', {'pct': pct, 'partite': s.partite, 'testo': s.partite == 1 ? 'partita' : 'partite', 'mediaIndizi': s.mediaIndizi.toStringAsFixed(1), 'testo2': prima == null ? '' : tr(' · prima {prima}%', {'prima': prima})}),
           style: const TextStyle(color: kSmorto, fontSize: 12.5),
         ),
       ]),
@@ -226,19 +226,19 @@ class ProgressiAllenamento extends StatelessWidget {
     final a = Modi(gioco.progressi).allenamenti.entries.toList()
       ..sort((x, y) => (y.value.ultimo ?? '').compareTo(x.value.ultimo ?? ''));
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Row(children: [
+      Row(children: [
         Icon(Icons.lock_outline, color: kSmorto, size: 15),
         SizedBox(width: 6),
-        Expanded(child: Text('Solo tu vedi questa sezione.', style: TextStyle(color: kSmorto, fontSize: 12.5))),
+        Expanded(child: Text(tr('Solo tu vedi questa sezione.'), style: TextStyle(color: kSmorto, fontSize: 12.5))),
       ]),
       const SizedBox(height: 8),
       if (a.isEmpty)
         Pannello(child: Row(children: [
-          const Expanded(child: Text('Non ti sei ancora allenato. L\'allenamento sceglie il tema dove vai peggio.',
+          Expanded(child: Text(tr('Non ti sei ancora allenato. L\'allenamento sceglie il tema dove vai peggio.'),
               style: TextStyle(color: kSmorto))),
           TextButton(
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataAllenamento(gioco: gioco))),
-            child: const Text('Inizia'),
+            child: Text(tr('Inizia')),
           ),
         ]))
       else

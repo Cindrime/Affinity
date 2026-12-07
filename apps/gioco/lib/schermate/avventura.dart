@@ -11,6 +11,7 @@ import '../widget/tastiera.dart';
 import 'negozio.dart' show Intestazione;
 import 'minigiochi.dart' show moneteMinigioco;
 import 'partita.dart';
+import '../servizi/lingua.dart';
 
 // ================================================================ idea 27: avventura a mondi
 
@@ -140,9 +141,9 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF14102C),
         icon: const Icon(Icons.inventory_2_rounded, color: kOro, size: 48),
-        title: Text('Forziere di «${m.tema}»', style: serif(21), textAlign: TextAlign.center),
-        content: Text('Hai preso tutte le 30 stelle del mondo.\n+$premioForziere monete', textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
-        actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Grazie!'))],
+        title: Text(tr('Forziere di «{tema}»', {'tema': m.tema}), style: serif(21), textAlign: TextAlign.center),
+        content: Text(tr('Hai preso tutte le 30 stelle del mondo.\n+{premioForziere} monete', {'premioForziere': premioForziere}), textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
+        actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Grazie!')))],
       ),
     );
   }
@@ -165,7 +166,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
       await _modi.salvaBoss(m.tema, stelle);
       if (prima == 0) await g.progressi.guadagna('avventura-boss', premioBoss, rif: m.tema);
       if (mounted && prima == 0) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Boss di «${m.tema}» battuto! +$premioBoss monete')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Boss di «{tema}» battuto! +{premioBoss} monete', {'tema': m.tema, 'premioBoss': premioBoss}))));
       }
     }
     if (mounted) setState(() {});
@@ -200,12 +201,12 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
       child: Row(children: [
-        riga(Icons.inventory_2_rounded, forziere ? const Color(0xFF8EE6B0) : kOro, 'Forziere',
-            forziere ? 'Aperto' : stelle >= stelleForziere ? 'Tocca per aprirlo!' : '$stelle/$stelleForziere stelle',
+        riga(Icons.inventory_2_rounded, forziere ? const Color(0xFF8EE6B0) : kOro, tr('Forziere'),
+            forziere ? tr('Aperto') : stelle >= stelleForziere ? tr('Tocca per aprirlo!') : tr('{stelle}/{stelleForziere} stelle', {'stelle': stelle, 'stelleForziere': stelleForziere}),
             !forziere && stelle >= stelleForziere ? () => _apriForziere(m) : null),
         const SizedBox(width: 8),
-        riga(Icons.workspace_premium_rounded, stelleBoss > 0 ? const Color(0xFF8EE6B0) : const Color(0xFFFFA86A), 'Boss',
-            stelleBoss > 0 ? '${'★' * stelleBoss} · rigioca' : boss ? '2 minuti · +$premioBoss monete' : 'Una stella in ogni livello',
+        riga(Icons.workspace_premium_rounded, stelleBoss > 0 ? const Color(0xFF8EE6B0) : const Color(0xFFFFA86A), tr('Boss'),
+            stelleBoss > 0 ? tr('{stelleBoss} · rigioca', {'stelleBoss': '★' * stelleBoss}) : boss ? tr('2 minuti · +{premioBoss} monete', {'premioBoss': premioBoss}) : tr('Una stella in ogni livello'),
             boss ? () => _giocaBoss(m) : null),
       ]),
     );
@@ -214,7 +215,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
   @override
   Widget build(BuildContext context) {
     if (_mondi.isEmpty) {
-      return Scaffold(body: Cosmo(scena: 'avventura', intensitaNebulosa: .43, accento: kCiano,child: SafeArea(child: Column(children: [Intestazione(gioco: widget.gioco, titolo: 'Avventura')]))));
+      return Scaffold(body: Cosmo(scena: 'avventura', intensitaNebulosa: .43, accento: kCiano,child: SafeArea(child: Column(children: [Intestazione(gioco: widget.gioco, titolo: tr('Avventura'))]))));
     }
     final m = _mondi[_aperto];
     final apertoOk = _sbloccato(_aperto);
@@ -222,7 +223,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
       body: Cosmo(scena: 'avventura', intensitaNebulosa: .43, accento: kCiano,
         child: SafeArea(
           child: Column(children: [
-            Intestazione(gioco: widget.gioco, titolo: 'Avventura'),
+            Intestazione(gioco: widget.gioco, titolo: tr('Avventura')),
             SizedBox(
               height: 30 + MediaQuery.textScalerOf(context).scale(62),
               child: ListView.builder(
@@ -243,7 +244,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                         border: Border.all(color: i == _aperto ? kOro : const Color(0xFF3F3578)),
                       ),
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Text('Mondo ${i + 1}', style: const TextStyle(color: kSmorto, fontSize: 11)),
+                        Text(tr('Mondo {i}', {'i': i + 1}), style: const TextStyle(color: kSmorto, fontSize: 11)),
                         Text(_mondi[i].tema, maxLines: 1, overflow: TextOverflow.ellipsis, style: serif(14)),
                         Text(ok ? '★ ${_stelleMondo(_mondi[i])}/30' : '🔒', style: const TextStyle(color: kOro, fontSize: 12.5)),
                       ]),
@@ -256,7 +257,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
             if (!apertoOk)
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text('Serve almeno 15 stelle nel mondo «${_mondi[_aperto - 1].tema}» per entrare qui.',
+                child: Text(tr('Serve almeno 15 stelle nel mondo «{tema}» per entrare qui.', {'tema': _mondi[_aperto - 1].tema}),
                     textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
               ),
             Expanded(
@@ -286,9 +287,9 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                 );
               }),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
-              child: Text('★★★ con 1-2 indizi · ★★ con 3-4 · ★ con 5. Ogni stella nuova vale 5 monete; 30 stelle aprono il forziere.',
+              child: Text(tr('★★★ con 1-2 indizi · ★★ con 3-4 · ★ con 5. Ogni stella nuova vale 5 monete; 30 stelle aprono il forziere.'),
                   textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 12)),
             ),
           ]),
@@ -370,10 +371,10 @@ class SchermataCostellazioni extends StatelessWidget {
       body: Cosmo(scena: 'avventura', intensitaNebulosa: .43, accento: kCiano,
         child: SafeArea(
           child: Column(children: [
-            Intestazione(gioco: gioco, titolo: 'Costellazioni'),
+            Intestazione(gioco: gioco, titolo: tr('Costellazioni')),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text('$accese costellazioni complete su ${temi.length}. Ogni parola trovata accende una stella.',
+              child: Text(tr('{accese} costellazioni complete su {temi}. Ogni parola trovata accende una stella.', {'accese': accese, 'temi': temi.length}),
                   style: const TextStyle(color: kSmorto)),
             ),
             Expanded(
@@ -392,7 +393,7 @@ class SchermataCostellazioni extends StatelessWidget {
                           title: Text(t, style: serif(20)),
                           content: Column(mainAxisSize: MainAxisSize.min, children: [
                             SizedBox(height: 220, width: 260, child: CustomPaint(painter: _Costellazione(t, per[t]!, ris, grande: true))),
-                            Text('${per[t]!.where((e) => ris.contains(e.id)).length} stelle accese su ${per[t]!.length}',
+                            Text(tr('{id} stelle accese su {t}', {'id': per[t]!.where((e) => ris.contains(e.id)).length, 't': per[t]!.length}),
                                 style: const TextStyle(color: kOroChiaro)),
                           ]),
                         ),
@@ -542,11 +543,11 @@ class _SchermataSvelaState extends State<SchermataSvela> {
     final a = await g.valutaEnigma(g.perParola(_parola), w);
     _valutando = false;
     if (!mounted || _risolta) return;
-    if (a.datiMancanti) { setState(() => _msg = 'Percentuali non disponibili. Riprova tra poco.'); return; }
+    if (a.datiMancanti) { setState(() => _msg = tr('Percentuali non disponibili. Riprova tra poco.')); return; }
     setState(() {
       _scritto = '';
       if (a.percentuale == null) {
-        _msg = 'Non conosco «$w»';
+        _msg = tr('Non conosco «{w}»', {'w': w});
         return;
       }
       _tentativi++;
@@ -556,7 +557,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
         final bonus = 20 + (_lato * _lato - _aperte.length) * 3 + bonusIndovinello(_tentativi - 1);
         _punti += bonus;
         _aperte = {for (var i = 0; i < _lato * _lato; i++) i};
-        _msg = 'Era «$_parola»! +$bonus';
+        _msg = tr('Era «{parola}»! +{bonus}', {'parola': _parola, 'bonus': bonus});
         Effetti.suono('trovata');
         return;
       }
@@ -569,7 +570,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
       if (_tentativi >= _maxTentativi) {
         _risolta = true;
         _aperte = {for (var i = 0; i < _lato * _lato; i++) i};
-        _msg = 'Era «$_parola»';
+        _msg = tr('Era «{parola}»', {'parola': _parola});
       }
     });
   }
@@ -585,8 +586,8 @@ class _SchermataSvelaState extends State<SchermataSvela> {
         builder: (c) => AlertDialog(
           backgroundColor: const Color(0xFF1C1838),
           title: Text('$_punti punti', style: serif(24, color: kOro)),
-          content: Text('+${moneteMinigioco('svela', _punti)} monete${MinigiocoDelGiorno.e('svela') ? ' (×2 oggi)' : ''}', style: const TextStyle(color: kTesto)),
-          actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Chiudi', style: TextStyle(color: kOroChiaro)))],
+          content: Text(tr('+{punti} monete{testo}', {'punti': moneteMinigioco('svela', _punti), 'testo': MinigiocoDelGiorno.e('svela') ? tr(' (×2 oggi)') : ''}), style: const TextStyle(color: kTesto)),
+          actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Chiudi'), style: TextStyle(color: kOroChiaro)))],
         ),
       );
       if (mounted) Navigator.pop(context);
@@ -603,8 +604,8 @@ class _SchermataSvelaState extends State<SchermataSvela> {
         body: Cosmo(scena: 'avventura', intensitaNebulosa: .43, accento: kCiano,
           child: SafeArea(
             child: Column(children: [
-              Intestazione(gioco: g, titolo: 'Svela'),
-              Text('Immagine ${_indice + 1} di ${_parole.length} · $_punti punti · tentativi ${_tentativi}/$_maxTentativi',
+              Intestazione(gioco: g, titolo: tr('Svela')),
+              Text(tr('Immagine {indice} di {parole} · {punti} punti · tentativi {tentativi}/{maxTentativi}', {'indice': _indice + 1, 'parole': _parole.length, 'punti': _punti, 'tentativi': _tentativi, 'maxTentativi': _maxTentativi}),
                   style: const TextStyle(color: kOroChiaro)),
               const SizedBox(height: 8),
               Padding(
@@ -639,13 +640,13 @@ class _SchermataSvelaState extends State<SchermataSvela> {
               Expanded(
                 child: ListView(padding: const EdgeInsets.symmetric(horizontal: 24), children: [
                   if (indovinelliSvela[_parola] case final righe?)
-                    _Indovinello(righe: righe, visibili: _risolta ? righe.length : righeVisibili(_tentativi), tentativi: _tentativi),
+                    _Indovinello(righe: [for (final r in righe) tr(r)], visibili: _risolta ? righe.length : righeVisibili(_tentativi), tentativi: _tentativi),
                   for (final (w, p) in _provate.take(4))
                     Text('$w · ${p.toStringAsFixed(0)}%', textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
                 ]),
               ),
               if (_risolta)
-                Padding(padding: const EdgeInsets.all(16), child: PulsanteOro(_indice + 1 >= _parole.length ? 'Fine' : 'Prossima immagine', onTap: _avanti))
+                Padding(padding: const EdgeInsets.all(16), child: PulsanteOro(_indice + 1 >= _parole.length ? tr('Fine') : tr('Prossima immagine'), onTap: _avanti))
               else ...[
                 Container(
                   height: 48,
@@ -654,7 +655,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   decoration: BoxDecoration(
                       color: const Color(0xFF110E26), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF8A7049))),
-                  child: Text(_scritto.isEmpty ? 'Cosa c\'è nell\'immagine?' : _scritto,
+                  child: Text(_scritto.isEmpty ? tr('Cosa c\'è nell\'immagine?') : _scritto,
                       style: TextStyle(color: _scritto.isEmpty ? const Color(0xFF8D86AB) : kTesto, fontSize: 18)),
                 ),
                 Padding(
@@ -697,7 +698,7 @@ class _Indovinello extends StatelessWidget {
               padding: const EdgeInsets.only(top: 2),
               child: i < visibili
                   ? Text(righe[i], style: const TextStyle(color: kTesto, fontSize: 14.5, fontStyle: FontStyle.italic, height: 1.3))
-                  : Text('… dopo ${righeSvela[i]} tentativi (+10 punti se indovini prima)',
+                  : Text(tr('… dopo {i} tentativi (+10 punti se indovini prima)', {'i': righeSvela[i]}),
                       style: const TextStyle(color: kSmorto, fontSize: 12.5)),
             ),
         ]),

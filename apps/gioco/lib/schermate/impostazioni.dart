@@ -10,6 +10,7 @@ import 'tutorial.dart';
 import 'studio_vfx.dart';
 import 'crediti.dart';
 import '../servizi/diagnostica.dart';
+import '../servizi/lingua.dart';
 
 /// Idea 96, 76, 79: suoni, vibrazioni, musica ambient e la notifica giornaliera.
 class SchermataImpostazioni extends StatefulWidget {
@@ -48,7 +49,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
         child: Pannello(
           raggio: 20,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('A che ora?', style: serif(20)),
+            Text(tr('A che ora?'), style: serif(20)),
             const SizedBox(height: 10),
             Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
               for (final h in [8, 9, 10, 12, 13, 15, 18, 19, 20, 21, 22])
@@ -72,8 +73,51 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
     if (!ok) {
       await Notifiche.imposta(widget.gioco.prefs, null);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Permesso negato: attiva le notifiche di Allusive nelle impostazioni del telefono.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Permesso negato: attiva le notifiche di Allusive nelle impostazioni del telefono.'))));
     }
+  }
+
+  /// Lingue (dicembre 2026): la lingua del gioco. All'inizio segue quella del telefono.
+  Widget _lingua() => Material(
+        color: const Color(0xFF1B1738),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFF3F3578))),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          leading: const Icon(Icons.translate, color: kOro),
+          title: Text(tr('Lingua'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+          subtitle: Text(
+              !Lingua.seguiTelefono ? tr('Per ora cambiano i menu: enigmi e parole restano in italiano') : Lingua.sceltaAMano ? tr('Menu, enigmi e parole in questa lingua') : tr('Come il telefono: menu, enigmi e parole in questa lingua'),
+              style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(Lingua.nomi[Lingua.codice.value]!, style: const TextStyle(color: kOroChiaro)),
+            const Icon(Icons.chevron_right, color: kSmorto),
+          ]),
+          onTap: _scegliLingua,
+        ),
+      );
+
+  Future<void> _scegliLingua() async {
+    final scelta = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: const Color(0xFF15122E),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (c) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(padding: const EdgeInsets.fromLTRB(20, 18, 20, 8), child: Text(tr('Lingua'), style: serif(20))),
+          for (final l in Lingua.supportate)
+            ListTile(
+              title: Text(Lingua.nomi[l]!, style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+              subtitle: Lingua.beta.contains(l) ? const Text('beta', style: TextStyle(color: kSmorto, fontSize: 12)) : null,
+              trailing: l == Lingua.codice.value ? const Icon(Icons.check, color: kOro) : null,
+              onTap: () => Navigator.pop(c, l),
+            ),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+    if (scelta == null || scelta == Lingua.codice.value) return;
+    await Lingua.scegli(scelta);
+    if (mounted) setState(() {});
   }
 
   @override
@@ -84,18 +128,20 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
             child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
               TestataScena(arte: 'osservatorio', child: Row(children: [
                 IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-                Expanded(child: Text('Impostazioni', style: serif(24))),
+                Expanded(child: Text(tr('Impostazioni'), style: serif(24))),
               ])),
               const SizedBox(height: 6),
+              _lingua(),
+              const SizedBox(height: 10),
               Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Qualità grafica', style: serif(18)),
+                Text(tr('Qualità grafica'), style: serif(18)),
                 const SizedBox(height: 6),
-                const Text('Standard (consigliata): animazioni leggere a 30 fotogrammi al secondo. Eco: niente effetti animati, il telefono resta più fresco e la batteria dura di più (si accende da sola col Risparmio energetico o col telefono caldo). Ultra e Cinematic: 60 fotogrammi e più particelle, scaldano di più. Rispetta Riduci movimento del dispositivo.', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+                Text(tr('Standard (consigliata): animazioni leggere a 30 fotogrammi al secondo. Eco: niente effetti animati, il telefono resta più fresco e la batteria dura di più (si accende da sola col Risparmio energetico o col telefono caldo). Ultra e Cinematic: 60 fotogrammi e più particelle, scaldano di più. Rispetta Riduci movimento del dispositivo.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
                 const SizedBox(height: 8),
                 ValueListenableBuilder<QualitaVfx>(
                   valueListenable: GraficaVfx.scelta,
                   builder: (context, q, _) => Wrap(spacing: 8, runSpacing: 4, children: [
-                    for (final (valore, titolo) in const [(QualitaVfx.eco, 'Eco'), (QualitaVfx.standard, 'Standard'), (QualitaVfx.ultra, 'Ultra'), (QualitaVfx.cinematic, 'Cinematic')])
+                    for (final (valore, titolo) in [(QualitaVfx.eco, tr('Eco')), (QualitaVfx.standard, tr('Standard')), (QualitaVfx.ultra, tr('Ultra')), (QualitaVfx.cinematic, tr('Cinematic'))])
                       ChoiceChip(label: Text(titolo, style: const TextStyle(fontFamily: 'AffinitySans')), selected: q == valore, onSelected: (_) => GraficaVfx.imposta(valore)),
                   ]),
                 ),
@@ -103,25 +149,25 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                   valueListenable: GraficaVfx.protezione,
                   builder: (context, motivo, _) => motivo == null ? const SizedBox.shrink() : Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Text('Adesso Allusive usa la grafica Eco perché $motivo: torna alla tua scelta appena passa.',
+                    child: Text(tr('Adesso Allusive usa la grafica Eco perché {motivo}: torna alla tua scelta appena passa.', {'motivo': motivo}),
                       style: const TextStyle(color: kOroChiaro, fontSize: 12.5)),
                   ),
                 ),
               ])),
               const SizedBox(height: 10),
-              ListTile(leading: const Icon(Icons.auto_awesome, color: kOro), title: const Text('Studio VFX'), subtitle: const Text('Prova orbe, premi e personaggi'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StudioVfx()))),
+              ListTile(leading: const Icon(Icons.auto_awesome, color: kOro), title: Text(tr('Studio VFX')), subtitle: Text(tr('Prova orbe, premi e personaggi')), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StudioVfx()))),
               const SizedBox(height: 10),
-              _interruttore('Suoni', 'Tentativi, parola trovata, monete', Icons.volume_up_outlined, Effetti.suoni, (v) async {
+              _interruttore(tr('Suoni'), tr('Tentativi, parola trovata, monete'), Icons.volume_up_outlined, Effetti.suoni, (v) async {
                 await Effetti.imposta(suoni: v);
                 if (v) Effetti.suono('trovata');
                 setState(() {});
               }),
-              _interruttore('Vibrazioni', 'Leggera se lontano, media se vicino, doppia alla soluzione', Icons.vibration, Effetti.vibrazioni, (v) async {
+              _interruttore(tr('Vibrazioni'), tr('Leggera se lontano, media se vicino, doppia alla soluzione'), Icons.vibration, Effetti.vibrazioni, (v) async {
                 await Effetti.imposta(vibrazioni: v);
                 if (v) Effetti.provaVibrazioni();
                 setState(() {});
               }),
-              _interruttore('Musica ambient', 'Cosmica, si scalda quando sei vicino alla parola', Icons.music_note_outlined, Effetti.musica, (v) async {
+              _interruttore(tr('Musica ambient'), tr('Cosmica, si scalda quando sei vicino alla parola'), Icons.music_note_outlined, Effetti.musica, (v) async {
                 await Effetti.imposta(musica: v);
                 setState(() {});
               }),
@@ -131,19 +177,19 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                 decoration: BoxDecoration(
                     color: const Color(0xFF1B1738), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFF3F3578))),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Row(children: [
+                  Row(children: [
                     Icon(Icons.nightlight_round, color: kOro),
                     SizedBox(width: 14),
-                    Text('Modalità notte', style: TextStyle(color: kTesto, fontWeight: FontWeight.w600, fontSize: 16)),
+                    Text(tr('Modalità notte'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600, fontSize: 16)),
                   ]),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(left: 38, top: 2, bottom: 8),
-                    child: Text('Colori più caldi e meno luce blu, per giocare a letto', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+                    child: Text(tr('Colori più caldi e meno luce blu, per giocare a letto'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
                   ),
                   Padding(
                     padding: const EdgeInsets.only(left: 38),
                     child: Wrap(spacing: 8, children: [
-                      for (final (v, t) in const [('spenta', 'Spenta'), ('auto', 'Dalle 22 alle 7'), ('accesa', 'Sempre')])
+                      for (final (v, t) in [('spenta', tr('Spenta')), ('auto', tr('Dalle 22 alle 7')), ('accesa', tr('Sempre'))])
                         ChoiceChip(
                           label: Text(t, style: const TextStyle(fontFamily: 'AffinitySans')),
                           selected: Notte.modo.value == v,
@@ -169,8 +215,8 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                     value: _ora != null,
                     activeColor: kOro,
                     secondary: const Icon(Icons.notifications_none, color: kOro),
-                    title: const Text('Una notifica al giorno', style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                    subtitle: const Text('Solo una, per ricordarti il Daily', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+                    title: Text(tr('Una notifica al giorno'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+                    subtitle: Text(tr('Solo una, per ricordarti il Daily'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
                     onChanged: (v) async {
                       if (v) {
                         await _scegliOra();
@@ -183,8 +229,8 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                   if (_ora != null)
                     ListTile(
                       leading: const SizedBox(width: 24),
-                      title: Text('Alle $_ora:00', style: const TextStyle(color: kOroChiaro)),
-                      trailing: const Text('Cambia', style: TextStyle(color: kSmorto)),
+                      title: Text(tr('Alle {ora}:00', {'ora': _ora}), style: const TextStyle(color: kOroChiaro)),
+                      trailing: Text(tr('Cambia'), style: TextStyle(color: kSmorto)),
                       onTap: _scegliOra,
                     ),
                 ]),
@@ -195,7 +241,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                 borderRadius: BorderRadius.circular(16),
                 child: ListTile(
                   leading: const Icon(Icons.school_outlined, color: kOro),
-                  title: const Text('Rivedi il tutorial con Surrexi', style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+                  title: Text(tr('Rivedi il tutorial con Surrexi'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataTutorial(gioco: widget.gioco))),
                 ),
               ),
@@ -206,37 +252,37 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                 child: Column(children: [
                   ListTile(
                     leading: const Icon(Icons.campaign_outlined, color: kOro),
-                    title: const Text('Preferenze sulla pubblicità', style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                    subtitle: const Text('Il consenso per i video con premio', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+                    title: Text(tr('Preferenze sulla pubblicità'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+                    subtitle: Text(tr('Il consenso per i video con premio'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
                     onTap: () async {
                       final p = widget.gioco.pubblicita;
                       if (await p.puoiCambiareConsenso()) {
                         await p.cambiaConsenso();
                       } else if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Nel tuo paese non ci sono scelte da fare sulla pubblicità.')));
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Nel tuo paese non ci sono scelte da fare sulla pubblicità.'))));
                       }
                     },
                   ),
                   ListTile(
                     leading: const Icon(Icons.bug_report_outlined, color: kOro),
-                    title: const Text('Segnala un problema', style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                    subtitle: const Text('Arriva direttamente agli sviluppatori', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+                    title: Text(tr('Segnala un problema'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+                    subtitle: Text(tr('Arriva direttamente agli sviluppatori'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
                     onTap: () => segnalaProblema(context, widget.gioco, dove: 'Impostazioni'),
                   ),
                   ListTile(
                     leading: const Icon(Icons.privacy_tip_outlined, color: kOro),
-                    title: const Text('Informativa privacy', style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+                    title: Text(tr('Informativa privacy'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                     onTap: () => launchUrl(Uri.parse('https://affinity.sascau1607.workers.dev/legale/privacy.html'), mode: LaunchMode.inAppBrowserView),
                   ),
                   ListTile(
                     leading: const Icon(Icons.gavel_outlined, color: kOro),
-                    title: const Text('Termini d\'uso', style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+                    title: Text(tr('Termini d\'uso'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                     onTap: () => launchUrl(Uri.parse('https://affinity.sascau1607.workers.dev/legale/termini.html'), mode: LaunchMode.inAppBrowserView),
                   ),
                   ListTile(
                     leading: const Icon(Icons.copyright_outlined, color: kOro),
-                    title: const Text('Crediti e licenze', style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                    subtitle: const Text('Dati, modelli e componenti usati da Allusive', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+                    title: Text(tr('Crediti e licenze'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+                    subtitle: Text(tr('Dati, modelli e componenti usati da Allusive'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
                     onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SchermataCrediti())),
                   ),
                 ]),
