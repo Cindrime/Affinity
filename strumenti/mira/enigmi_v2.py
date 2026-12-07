@@ -62,6 +62,10 @@ def chiama(sistema, utente, pensa=False, temperatura=0.4, json_out=True):
     """pensa=True: ragionamento acceso, max_tokens 12000; se il contenuto torna vuoto riprova senza."""
     base = {"messages": [{"role": "system", "content": sistema}, {"role": "user", "content": utente}],
             "temperature": temperatura}
+    # ENIGMI_V2_VELOCE=1 (Andrei 7/12: coda da finire in fretta): controlli senza ragionamento lungo,
+    # gli errori che passano li ferma il semaforo dell'admin
+    if pensa and os.environ.get("ENIGMI_V2_VELOCE") == "1":
+        pensa = False
     if pensa:
         r = _post(dict(base, max_tokens=12000))
         ch = r["choices"][0]
