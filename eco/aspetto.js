@@ -8,6 +8,7 @@
 //
 // Ogni voce può avere «dal» e «al» (ISO): i temi delle feste useranno lo stesso manifesto, con le date.
 import { DurableObject } from "cloudflare:workers";
+import { ID_THUNDER } from "./cervello.js";
 import { catalogoPubblico, immaginiCatalogo, operaCatalogo, traduci, STILE_PREMIO, STILE_OGGETTO, STILE_SCENA, TIPI_PREMIO, RARITA } from "./catalogo.js";
 import { FESTE, ORIGINALI, POSTI, immaginiTemi, occasioni, operaTemi, passoTemi, pulisciTemi, romaGiorno, temiPubblici } from "./temi_feste.js";
 
@@ -215,7 +216,7 @@ export async function immaginePod(env, corpo, { sfondo = false, sveglia = null, 
   try { pod = await env.AEHTRA_CHATPOD.attuale(sfondo ? { sfondo: true } : undefined); } catch (e) { pod = null; }
   if (!pod) return { errore: "Il pod è spento o in preparazione: le immagini non sono disponibili adesso.", status: 503 };
   if (sveglia && !sveglia(pod.ultimoUso)) return { errore: "La macchina non è in uso: le immagini di fondo aspettano.", status: 503, riposo: true };
-  const thunder = pod.provider === "thunder" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(pod.id);
+  const thunder = pod.provider === "thunder" && ID_THUNDER.test(String(pod.id));
   if (!thunder && !/^[a-z0-9]{1,40}$/.test(String(pod.id))) return { errore: "Pod non valido.", status: 503 };
   if (!pod.token) return { errore: "Questo pod non accetta richieste di immagini dal gioco.", status: 503 };
   const host = thunder ? pod.id + "-8000.thundercompute.net" : pod.id + "-8000.proxy.runpod.net";

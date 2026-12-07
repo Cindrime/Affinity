@@ -115,3 +115,10 @@ test("cervello: la voce segue Mira (su Thunder dal suo percorso d'ingresso, su R
   assert.equal(rc.status, 503);
   assert.ok(!c.chiamate.some((x) => x.url.includes("audio/speech")));
 });
+
+test("cervello: la A100 su Thunder ha un id corto (5qbvdn14): va su thundercompute.net", async () => {
+  const a = ambiente({ mira: { provider: "thunder", id: "5qbvdn14" } });
+  const r = await chat(a, { gioco: true, messages: [{ role: "user", content: "ciao /no_think" }], max_tokens: 50 });
+  assert.equal(r.status, 200);
+  assert.ok(a.chiamate.some((x) => x.url === "https://5qbvdn14-8000.thundercompute.net/v1/surrexi2/completions"));
+});
