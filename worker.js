@@ -867,6 +867,21 @@ function seraleTorneo(d = new Date()) {
 }
 
 // chiave dello storage per un enigma: quelli di Aethra sono «q:000000123», quelli del catalogo dell'app «cb:<id>»
+// Indizi da rifare mandati dall'admin: { indice, motivo } (uno solo) oppure { indizi: [{ indice, motivo }, ...] }.
+function indiziSegnalati(b, quanti) {
+  const pulisci = (m) => String(m || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 200);
+  const lista = Array.isArray(b.indizi) ? b.indizi.slice(0, 8) : [{ indice: b.indice, motivo: b.motivo }];
+  const out = [], visti = new Set();
+  for (const x of lista) {
+    const indice = Math.floor(+(x && x.indice)), motivo = pulisci((x && x.motivo) || b.motivo);
+    if (!(indice >= 0 && indice < quanti)) return { errore: "Indizio non valido." };
+    if (motivo.length < 3) return { errore: "Scrivi perché è sbagliato." };
+    if (!visti.has(indice)) { visti.add(indice); out.push({ indice, motivo }); }
+  }
+  if (!out.length) return { errore: "Scegli almeno un indizio." };
+  return out;
+}
+
 function chiaveEnigma(id) {
   const t = String(id || "");
   if (t.startsWith("aehtra-")) { const n = +t.slice(7); return n > 0 ? "q:" + String(n).padStart(9, "0") : null; }
@@ -1235,6 +1250,17 @@ export class Raccolta extends DurableObject {
     }
     return null;
   }
+  // Segna uno o più indizi sbagliati: l'enigma va in revisione e Mira (Rifai) riscrive SOLO quelli.
+  async segnaIndizi(k, v, scelti) {
+    const st = this.ctx.storage, quando = new Date().toISOString(), indici = new Set(scelti.map((x) => x.indice));
+    v.segnalati = (v.segnalati || []).filter((x) => !indici.has(x.indice));
+    for (const { indice, motivo } of scelti) v.segnalati.push({ indice, indizio: v.indizi[indice], motivo, quando });
+    v.stato = "revisione"; await st.put(k, v);
+    const er = (await st.get("qErrori")) || [];
+    for (const { indice, motivo } of scelti) er.push({ parola: v.parola, indizio: v.indizi[indice], motivo });
+    await st.put("qErrori", er.slice(-200));
+    for (const { indice, motivo } of scelti) await this.evento({ tipo: "indizio_sbagliato", enigma: v.id, parola: v.parola, indice, indizio: v.indizi[indice], motivo, indizi: v.indizi });
+  }
   async evento(x) {
     const st = this.ctx.storage, n = ((await st.get("eN")) || 0) + 1;
     await st.put("e:" + String(n).padStart(9, "0"), { ...x, ricevuto: new Date().toISOString() });
@@ -1602,14 +1628,9 @@ export class Raccolta extends DurableObject {
       const st = this.ctx.storage; let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
       const n = +String(b.id || "").replace("aehtra-", ""), k = "q:" + String(n).padStart(9, "0"), v = n && (await st.get(k));
       if (!v) return Response.json({ errore: "Enigma non trovato." }, { status: 404 });
-      const i = Math.floor(+b.indice), motivo = String(b.motivo || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 200);
-      if (!(i >= 0 && i < (v.indizi || []).length)) return Response.json({ errore: "Indizio non valido." }, { status: 400 });
-      if (motivo.length < 3) return Response.json({ errore: "Scrivi perché è sbagliato." }, { status: 400 });
-      v.segnalati = (v.segnalati || []).filter((x) => x.indice !== i);
-      v.segnalati.push({ indice: i, indizio: v.indizi[i], motivo, quando: new Date().toISOString() });
-      v.stato = "revisione"; await st.put(k, v);
-      const er = (await st.get("qErrori")) || []; er.push({ parola: v.parola, indizio: v.indizi[i], motivo }); await st.put("qErrori", er.slice(-200));
-      await this.evento({ tipo: "indizio_sbagliato", enigma: v.id, parola: v.parola, indice: i, indizio: v.indizi[i], motivo, indizi: v.indizi });
+      const scelti = indiziSegnalati(b, (v.indizi || []).length);
+      if (scelti.errore) return Response.json({ errore: scelti.errore }, { status: 400 });
+      await this.segnaIndizi(k, v, scelti);
       return Response.json({ ok: true });
     }
     // enigmi del catalogo dell'app (quelli scritti prima di Aethra): l'admin li controlla e, se serve, li manda in revisione
@@ -1775,15 +1796,10 @@ export class Raccolta extends DurableObject {
         await st.put(k, v); await st.put("qVersione", ((await st.get("qVersione")) || 0) + 1);
         return Response.json({ ok: true });
       }
-      const i = Math.floor(+b.indice), motivo = String(b.motivo || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 200);
-      if (!(i >= 0 && i < v.indizi.length)) return Response.json({ errore: "Indizio non valido." }, { status: 400 });
-      if (motivo.length < 3) return Response.json({ errore: "Scrivi perché è sbagliato." }, { status: 400 });
-      v.segnalati = (v.segnalati || []).filter((x) => x.indice !== i);
-      v.segnalati.push({ indice: i, indizio: v.indizi[i], motivo, quando: new Date().toISOString() });
-      v.stato = "revisione"; await st.put(k, v);
+      const scelti = indiziSegnalati(b, v.indizi.length);
+      if (scelti.errore) return Response.json({ errore: scelti.errore }, { status: 400 });
+      await this.segnaIndizi(k, v, scelti);
       await st.put("qVersione", ((await st.get("qVersione")) || 0) + 1);
-      const er = (await st.get("qErrori")) || []; er.push({ parola: v.parola, indizio: v.indizi[i], motivo }); await st.put("qErrori", er.slice(-200));
-      await this.evento({ tipo: "indizio_sbagliato", enigma: v.id, parola: v.parola, indice: i, indizio: v.indizi[i], motivo, indizi: v.indizi });
       return Response.json({ ok: true });
     }
     if (pth === "/api/catalogo-revisione") {

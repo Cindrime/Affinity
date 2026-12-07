@@ -105,15 +105,25 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     if (fare) await expectLater(find.byType(MaterialApp), matchesGoldenFile('foto_segnalati/2_elenco_sotto.png'));
 
-    // «Rifai con Mira»: chiede cosa non va e dice cosa succede
+    // «Rifai con Mira»: si scelgono gli indizi sbagliati (quello bocciato è già segnato) e si rifanno solo quelli
     await tester.tap(find.text('Rifai con Mira').last);
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('Manda a Mira'), findsOneWidget);
+    expect(find.text('Cosa rifare di «osmosi»?'), findsOneWidget);
+    expect(find.text('Rifai solo questo indizio'), findsOneWidget);
+    await tester.tap(find.text('Una barriera selettiva è essenziale al mio funzionamento.').last);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Rifai solo questi 2 indizi'), findsOneWidget);
+    await tester.tap(find.text('Troppo vago').first);
+    await tester.pump(const Duration(milliseconds: 200));
     if (fare) await expectLater(find.byType(MaterialApp), matchesGoldenFile('foto_segnalati/3_rifai.png'));
-    await tester.tap(find.text('Manda a Mira'));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.textContaining('Mandato a Mira'), findsOneWidget);
+    await tester.ensureVisible(find.text('Rifai solo questi 2 indizi'));
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.text('Rifai solo questi 2 indizi'));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.textContaining('Mira rifà solo gli indizi 2, 4'), findsOneWidget);
   });
 }

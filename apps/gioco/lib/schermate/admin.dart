@@ -840,6 +840,13 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
 
   /// Rifai: tutto l'enigma torna a Surrexi; quando l'ha riscritto ricompare in «Tornati da Surrexi».
   Future<bool> _rifai(Map<String, dynamic> e, [String? segnalazione]) async {
+    // solo gli enigmi di Mira (aehtra-…) si correggono indizio per indizio; le proposte dei giocatori si rifanno intere
+    if (segnalazione == null && '${e['id']}'.startsWith('aehtra-')) {
+      final indizi = [for (final x in e['indizi'] as List? ?? const []) x.toString()];
+      final scelta = await _scegliIndiziDaRifare(context, parola: '${e['parola']}', indizi: indizi);
+      if (scelta == null || !mounted) return false;
+      if (!scelta.tutto) return _rifaiSolo(e, scelta);
+    }
     final motivo = segnalazione ?? await _chiediPerche(context,
         titolo: 'Rifare «${e['parola']}»?',
         spiega: 'Surrexi riscrive tutti gli indizi. Quando ha finito lo ritrovi in «Tornati da Surrexi».',
@@ -853,6 +860,22 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
       _conta['revisione'] = ((_conta['revisione'] as num?) ?? 0) + 1;
     });
     _programma(e, 'Mandato a Surrexi da rifare: lo ritrovi in «Tornati da Surrexi».', prima: prima, () => _invio('rifai', {'id': e['id'], 'motivo': motivo}));
+    return true;
+  }
+
+  /// Rifai solo gli indizi scelti: Mira riscrive quelli, il resto dell'enigma non cambia.
+  Future<bool> _rifaiSolo(Map<String, dynamic> e, _SceltaRifai scelta) async {
+    final prima = _stato(e);
+    final indizi = [for (final x in e['indizi'] as List? ?? const []) x.toString()];
+    setState(() {
+      e['stato'] = 'revisione';
+      e['segnalati'] = [for (final x in scelta.indizi) {...x, 'indizio': indizi[x['indice'] as int]}];
+      if (_filtro != 'tutti' && _filtro != 'revisione' && _filtro != 'rimandati') _enigmi.remove(e);
+      _conta[prima] = ((_conta[prima] as num?) ?? 1) - 1;
+      _conta['revisione'] = ((_conta['revisione'] as num?) ?? 0) + 1;
+    });
+    _programma(e, 'Mira rifà solo ${scelta.descrizione}: lo ritrovi in «Tornati da Surrexi».', prima: prima,
+        () => _invio('segnala', {'id': e['id'], 'indizi': scelta.indizi}));
     return true;
   }
 
@@ -1356,6 +1379,23 @@ class _CatalogoState extends State<_Catalogo> with AutomaticKeepAliveClientMixin
       {'id': e['id'], 'parola': e['parola'], 'indizi': e['indizi'], 'difficolta': e['difficolta'] ?? 'normal'};
 
   Future<void> _rifai(Map<String, dynamic> e, [String? segnalazione]) async {
+    if (segnalazione == null) {
+      final indizi = [for (final x in e['indizi'] as List? ?? const []) x.toString()];
+      final scelta = await _scegliIndiziDaRifare(context, parola: '${e['parola']}', indizi: indizi);
+      if (scelta == null || !mounted) return;
+      if (!scelta.tutto) {
+        setState(() => _server[e['id'].toString()] = {
+              ...e,
+              'stato': 'revisione',
+              'segnalati': [for (final x in scelta.indizi) {...x, 'indizio': indizi[x['indice'] as int]}],
+            });
+        if (widget.prova != null) return;
+        final (_, err) = await widget.gioco.account.gestione('catalogo-segnala', {'enigma': _corpo(e), 'indizi': scelta.indizi});
+        _avviso(err, 'Mira rifà solo ${scelta.descrizione}; finché non lo approvi non esce nelle partite.');
+        if (err != null) _aggiorna();
+        return;
+      }
+    }
     final motivo = segnalazione ?? await _chiediPerche(context,
         titolo: 'Rifare «${e['parola']}»?',
         spiega: 'Surrexi riscrive tutti gli indizi; intanto l\'enigma non esce nelle partite. Quando torna lo trovi in «Da approvare».',
@@ -1532,6 +1572,139 @@ const _motiviRapidi = [
   'Fuori posto nella scala',
   'Italiano non corretto',
   ];
+
+/// Cosa rifare di un enigma: gli indizi scelti (ognuno col suo perché) oppure tutto.
+class _SceltaRifai {
+  final bool tutto;
+  final List<Map<String, dynamic>> indizi; // [{indice, motivo}]
+  const _SceltaRifai.tutto() : tutto = true, indizi = const [];
+  const _SceltaRifai.solo(this.indizi) : tutto = false;
+  String get descrizione => indizi.length == 1 ? 'l\'indizio ${(indizi.first['indice'] as int) + 1}' : 'gli indizi ${[for (final x in indizi) (x['indice'] as int) + 1].join(', ')}';
+}
+
+/// Andrei (7/12/2026): si scelgono gli indizi sbagliati e Mira rifà SOLO quelli; parola e altri indizi restano.
+/// Null se si annulla. [scelti] = indici già segnati (es. quelli bocciati dai giocatori) con il loro perché.
+Future<_SceltaRifai?> _scegliIndiziDaRifare(BuildContext context, {required String parola, required List<String> indizi, Map<int, String> scelti = const {}}) async {
+  final sel = <int, String?>{for (final x in scelti.entries) x.key: null};
+  final note = <int, TextEditingController>{for (var i = 0; i < indizi.length; i++) i: TextEditingController(text: scelti[i] ?? '')};
+  String perche(int i) {
+    final t = [if (sel[i] != null) sel[i]!, if (note[i]!.text.trim().isNotEmpty) note[i]!.text.trim()].join(': ');
+    return t.length >= 3 ? t : 'indizio sbagliato, da rifare';
+  }
+  final r = await showModalBottomSheet<_SceltaRifai>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (c) => StatefulBuilder(
+      builder: (c, aggiorna) => Padding(
+        padding: EdgeInsets.fromLTRB(10, 10, 10, 10 + MediaQuery.of(c).viewInsets.bottom),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * 0.88),
+          child: Pannello(
+            raggio: 22,
+            child: SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text('Cosa rifare di «$parola»?', style: serif(21)),
+                const SizedBox(height: 6),
+                const Text('Tocca gli indizi sbagliati: Mira riscrive solo quelli. La parola e gli altri indizi restano uguali.',
+                    style: TextStyle(color: kSmorto, fontSize: 13, height: 1.35)),
+                const SizedBox(height: 12),
+                for (var i = 0; i < indizi.length; i++)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    decoration: BoxDecoration(
+                      color: sel.containsKey(i) ? const Color(0x33FF6B6B) : const Color(0x14FFFFFF),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: sel.containsKey(i) ? const Color(0xAAFF8A8A) : const Color(0x22FFFFFF)),
+                    ),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => aggiorna(() => sel.containsKey(i) ? sel.remove(i) : sel[i] = null),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 8, 10, 8),
+                          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Icon(sel.containsKey(i) ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
+                                color: sel.containsKey(i) ? const Color(0xFFFF8A8A) : kSmorto, size: 22),
+                            const SizedBox(width: 8),
+                            Text('${i + 1}', style: TextStyle(color: sel.containsKey(i) ? const Color(0xFFFF8A8A) : kSmorto, fontWeight: FontWeight.w800, fontSize: 14.5)),
+                            const SizedBox(width: 8),
+                            Expanded(child: Text(indizi[i], style: TextStyle(color: sel.containsKey(i) ? kTesto : kSmorto, fontSize: 14.5, height: 1.3))),
+                          ]),
+                        ),
+                      ),
+                      if (sel.containsKey(i))
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                            Wrap(spacing: 6, runSpacing: 6, children: [
+                              for (final m in _motiviRapidi)
+                                ChoiceChip(
+                                  selected: sel[i] == m,
+                                  onSelected: (_) => aggiorna(() => sel[i] = sel[i] == m ? null : m),
+                                  label: Text(m, style: const TextStyle(fontFamily: 'AffinitySans')),
+                                  labelStyle: TextStyle(color: sel[i] == m ? const Color(0xFF21132A) : kTesto, fontSize: 12),
+                                  selectedColor: kOro,
+                                  backgroundColor: const Color(0xFF1B1738),
+                                  side: const BorderSide(color: Color(0xFF4E4392)),
+                                  visualDensity: VisualDensity.compact,
+                                  showCheckmark: false,
+                                ),
+                            ]),
+                            const SizedBox(height: 6),
+                            TextField(
+                              controller: note[i],
+                              maxLength: 160,
+                              maxLines: 2,
+                              minLines: 1,
+                              style: const TextStyle(color: kTesto, fontSize: 13.5),
+                              decoration: InputDecoration(
+                                isDense: true,
+                                hintText: 'Cosa non va (facoltativo)',
+                                hintStyle: const TextStyle(color: kSmorto),
+                                counterText: '',
+                                filled: true,
+                                fillColor: const Color(0xCC110E26),
+                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                              ),
+                            ),
+                          ]),
+                        ),
+                    ]),
+                  ),
+                const SizedBox(height: 4),
+                PulsanteOro(
+                  sel.isEmpty ? 'Scegli gli indizi da rifare' : 'Rifai solo ${sel.length == 1 ? 'questo indizio' : 'questi ${sel.length} indizi'}',
+                  onTap: sel.isEmpty
+                      ? null
+                      : () {
+                          final lista = [
+                            for (final i in (sel.keys.toList()..sort()))
+                              {
+                                'indice': i,
+                                'motivo': perche(i),
+                              },
+                          ];
+                          Navigator.pop(c, _SceltaRifai.solo(lista));
+                        },
+                ),
+                const SizedBox(height: 4),
+                TextButton(
+                  onPressed: () => Navigator.pop(c, const _SceltaRifai.tutto()),
+                  child: const Text('Rifai tutto l\'enigma', style: TextStyle(color: kSmorto)),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  for (final t in note.values) {
+    t.dispose();
+  }
+  return r;
+}
 
 /// Rifai o Elimina: chiede (facoltativo) il perché. Null se si annulla, '' se si conferma senza motivo.
 Future<String?> _chiediPerche(BuildContext context, {required String titolo, required String spiega, required String pulsante}) async {
@@ -2620,52 +2793,36 @@ class _SegnalatiState extends State<_Segnalati> with AutomaticKeepAliveClientMix
   }
 
   Future<void> _rifai(_EnigmaSegnalato e) async {
-    final indici = {for (final v in e.voci) e.indiceDi(v)}..remove(-1);
-    final n = e.voti;
-    final ctrl = TextEditingController(text: 'Bocciato da $n ${n == 1 ? 'giocatore' : 'giocatori'} con il pollice giù');
-    final motivo = await showDialog<String>(
-      context: context,
-      builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF1B1738),
-        title: Text('Rifai «${e.parola}» con Mira', style: const TextStyle(color: kOroChiaro, fontSize: 18)),
-        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(
-            'Mira riscrive solo ${indici.length == 1 ? 'l\'indizio ${indici.first + 1}' : 'gli indizi ${(indici.toList()..sort()).map((i) => i + 1).join(', ')}'}, '
-            'il resto non cambia. Finché non lo approvi in «Enigmi» non esce nelle partite.',
-            style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: ctrl,
-            maxLines: 3,
-            minLines: 1,
-            style: const TextStyle(color: kTesto, fontSize: 14),
-            decoration: const InputDecoration(labelText: 'Cosa non va (lo legge Mira)', labelStyle: TextStyle(color: kSmorto)),
-          ),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Annulla', style: TextStyle(color: kSmorto))),
-          TextButton(onPressed: () => Navigator.pop(c, ctrl.text.trim()), child: const Text('Manda a Mira', style: TextStyle(color: kCiano, fontWeight: FontWeight.w700))),
-        ],
-      ),
-    );
-    if (motivo == null || !mounted) return;
-    final m = motivo.length < 3 ? 'bocciato dai giocatori' : motivo;
+    // già segnati: gli indizi bocciati, ognuno con quanti l'hanno bocciato; si possono togliere o aggiungerne altri
+    final scelti = <int, String>{};
+    for (final v in e.voci) {
+      final i = e.indiceDi(v);
+      if (i < 0) continue;
+      final n = ((v['n'] as num?) ?? 1).toInt();
+      scelti[i] = 'bocciato da $n ${n == 1 ? 'giocatore' : 'giocatori'} con il pollice giù';
+    }
+    final scelta = await _scegliIndiziDaRifare(context, parola: e.parola, indizi: e.indizi, scelti: scelti);
+    if (scelta == null || !mounted) return;
     setState(() => _lista.remove(e));
     String? err;
-    for (final i in widget.prova != null ? const <int>[] : indici) {
-      err = e.daMira
-          ? (await widget.gioco.account.gestione('segnala', {'id': e.id, 'indice': i, 'motivo': m})).$2
-          : (await widget.gioco.account.gestione('catalogo-segnala', {
-              'enigma': {'id': e.id, 'parola': e.parola, 'indizi': e.indizi, 'difficolta': e.locale?.difficolta ?? 'normal'},
-              'indice': i,
-              'motivo': m,
-            })).$2;
-      if (err != null) break;
+    if (widget.prova == null) {
+      final corpo = {'id': e.id, 'parola': e.parola, 'indizi': e.indizi, 'difficolta': e.locale?.difficolta ?? 'normal'};
+      final motivoTutto = 'bocciato dai giocatori (${e.voti} pollici giù): rifallo meglio';
+      err = (scelta.tutto
+              ? await widget.gioco.account.gestione('rifai', {'id': e.id, 'motivo': motivoTutto, if (!e.daMira) 'enigma': corpo})
+              : e.daMira
+                  ? await widget.gioco.account.gestione('segnala', {'id': e.id, 'indizi': scelta.indizi})
+                  : await widget.gioco.account.gestione('catalogo-segnala', {'enigma': corpo, 'indizi': scelta.indizi}))
+          .$2;
+      err ??= await _chiudiVoci(e);
     }
-    if (widget.prova == null) err ??= await _chiudiVoci(e);
     if (!mounted) return;
-    _avviso(err ?? 'Mandato a Mira. Lo trovi tra i «Tornati» in «Enigmi» quando è pronto; intanto non esce nelle partite.', errore: err != null);
+    _avviso(
+        err ??
+            (scelta.tutto
+                ? 'Mandato a Mira da rifare tutto. Lo trovi tra i «Tornati» in «Enigmi» quando è pronto.'
+                : 'Mira rifà solo ${scelta.descrizione}. Lo trovi tra i «Tornati» in «Enigmi» quando è pronto; intanto non esce nelle partite.'),
+        errore: err != null);
     if (err != null) _aggiorna();
   }
 

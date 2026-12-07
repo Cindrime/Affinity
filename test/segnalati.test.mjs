@@ -28,3 +28,24 @@ test("segnalazioni: per ogni enigma la versione sul server, i 👍/👎 e le par
   assert.equal(m.indizi, undefined);
   assert.deepEqual(m.partite, { giocate: 4, vinte: 2, indizi: 1.8 });
 });
+
+test("segnala più indizi insieme: solo quelli vanno in revisione, ognuno col suo motivo", async () => {
+  const a = crea();
+  const ad = await a.giocatore("capo", { admin: true });
+  const st = a.R.ctx.storage;
+  await st.put("q:000000041", { id: "aehtra-41", parola: "girasole", indizi: ["a", "b", "c", "d", "e"], stato: "ok" });
+  const r = await a.chiama("/api/gestione/segnala", { token: ad.token, corpo: { id: "aehtra-41", indizi: [{ indice: 1, motivo: "troppo vago" }, { indice: 3, motivo: "rivela la parola" }] } });
+  assert.equal(r.status, 200, JSON.stringify(r.j));
+  const v = await st.get("q:000000041");
+  assert.equal(v.stato, "revisione");
+  assert.deepEqual(v.segnalati.map((x) => [x.indice, x.motivo]), [[1, "troppo vago"], [3, "rivela la parola"]]);
+  assert.deepEqual(v.indizi, ["a", "b", "c", "d", "e"]);
+  // catalogo: stessa cosa, l'enigma arriva dal telefono
+  const c = await a.chiama("/api/gestione/catalogo-segnala", { token: ad.token, corpo: { enigma: { id: "gen-x", parola: "faro", indizi: ["1", "2", "3", "4", "5"] }, indizi: [{ indice: 0, motivo: "troppo facile" }, { indice: 4, motivo: "sbagliato" }] } });
+  assert.equal(c.status, 200, JSON.stringify(c.j));
+  const cb = await st.get("cb:gen-x");
+  assert.deepEqual(cb.segnalati.map((x) => x.indice), [0, 4]);
+  // indice fuori posto: rifiutato
+  const no = await a.chiama("/api/gestione/segnala", { token: ad.token, corpo: { id: "aehtra-41", indizi: [{ indice: 9, motivo: "boh boh" }] } });
+  assert.equal(no.status, 400);
+});
