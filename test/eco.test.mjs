@@ -1719,3 +1719,17 @@ test("Surrexi a soldi veri: si sceglie solo con l'App Store pronto, e le monete 
   assert.equal((await a.chiama("/api/acc/aethra-acquista", { token: g.token, corpo: { offerta: "pass", chiave: "acq-soldi-0001" } })).status, 409);
   assert.equal((await a.chiama("/api/acc/plus-acquista", { token: g.token, corpo: { chiave: "plus-soldi-0001" } })).status, 409);
 });
+
+test("evento «monete doppie»: anche il server raddoppia le monete della partita (con lo stesso tetto)", async () => {
+  const a = crea();
+  const admin = await a.giocatore("admin1", { admin: true });
+  const g = await a.giocatore("ester", { monete: 0, punti: 0 });
+  await attiva(a, admin);
+  await a.R.ctx.storage.put("evento", { tipo: "monete", molt: 2, fino: new Date(Date.now() + 3600000).toISOString(), titolo: "Monete doppie" });
+  const p = await a.chiama("/api/acc/partita-esito", { token: g.token, corpo: { partita: "p-ev-0001", enigma: "aehtra-1", tentativi: 1, indizi: 1, secondi: 30, risolta: true } });
+  assert.equal(p.status, 200, JSON.stringify(p.j));
+  assert.equal(p.j.monete, 64); assert.equal(p.j.xp, 100);
+  await a.R.ctx.storage.put("evento", { tipo: "monete", molt: 2, fino: new Date(Date.now() - 1000).toISOString() });
+  const q = await a.chiama("/api/acc/partita-esito", { token: g.token, corpo: { partita: "p-ev-0002", enigma: "aehtra-2", tentativi: 1, indizi: 1, secondi: 30, risolta: true } });
+  assert.equal(q.j.monete, 32, "evento finito: monete normali");
+});

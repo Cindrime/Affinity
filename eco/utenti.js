@@ -90,6 +90,16 @@ export async function economia(cx) {
     regole: { versione: C.ECO_VERSIONE, tettoMonetePartiteGiorno: C.TETTO_MONETE_PARTITE_GIORNO },
   });
 }
+// Evento «monete doppie» / «punti doppi» deciso dall'admin: vale anche per le partite contate dal server
+// (prima l'app lo prometteva ma il server dava le monete normali). Il tetto giornaliero resta lo stesso.
+async function eventoAttivo(cx) {
+  try {
+    const rac = cx.env?.RACCOLTA;
+    if (!rac) return null;
+    const j = await (await rac.get(rac.idFromName("principale")).fetch(new Request("https://x/api/evento"))).json();
+    return j?.evento && Date.parse(j.evento.fino) > cx.ora ? j.evento : null;
+  } catch (e) { return null; }
+}
 // Partita risolta: il client manda SOLO l'ID stabile e i fatti della partita; importi calcolati qui.
 export async function partitaEsito(cx, b) {
   const { st, uid, ora } = cx;
@@ -101,6 +111,8 @@ export async function partitaEsito(cx, b) {
       tent < 1 || tent > 500 || ind < 1 || ind > 5 || sec < 0 || sec > 86400 || extra < 0) return no("Dati della partita non validi.");
   const risolta = b.risolta && sec >= 3;
   const giorno = new Date(ora).toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" });
+  const ev = await eventoAttivo(cx);
+  const doppieMonete = ev?.tipo === "monete" ? 2 : 1, doppiPunti = ev?.tipo === "punti" ? 2 : 1;
   return st.transaction(async (txn) => {
     // ripetere la stessa partita restituisce lo stesso esito (idempotenza)
     const gia = await txn.get("lk:partita:" + uid + ":" + pid);
@@ -108,10 +120,10 @@ export async function partitaEsito(cx, b) {
     const tk = "tpg:" + giorno + ":" + uid, t = (await txn.get(tk)) || { monete: 0, partite: 0 };
     // monete e XP una sola volta per enigma (come nell'app): la rivincita non riaccredita
     const giaRisolto = risolta && !!(await txn.get("lk:xp:" + uid + ":" + enigma));
-    let monete = risolta && !giaRisolto ? C.moneteDiPartita(tent, ind, extra) : 0;
+    let monete = risolta && !giaRisolto ? C.moneteDiPartita(tent, ind, extra) * doppieMonete : 0;
     if (t.partite >= C.TETTO_PARTITE_GIORNO) monete = 0;
     monete = Math.max(0, Math.min(monete, C.TETTO_MONETE_PARTITE_GIORNO - t.monete));
-    let xp = risolta && !giaRisolto ? C.xpDiPartita(tent, ind) : 0;
+    let xp = risolta && !giaRisolto ? C.xpDiPartita(tent, ind) * doppiPunti : 0;
     const r = await L.muoviTxn(txn, uid, { chiave: "partita:" + uid + ":" + pid, tipo: "partita", monete, xp, rif: enigma }, ora);
     if (risolta && !giaRisolto) await txn.put("lk:xp:" + uid + ":" + enigma, r.voce.n);
     await txn.put(tk, { monete: t.monete + monete, partite: t.partite + 1 });

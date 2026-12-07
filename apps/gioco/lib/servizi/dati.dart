@@ -375,9 +375,9 @@ class Progressi {
       if (p.tentativi.length == 1 && p.indiziUsati == 1) perfetti++;
       if (p.indiziUsati <= 2) risoltiConPoco++;
       if (!risolti.contains(p.enigma.id)) {
-        esperienza = p.esperienza * (saldoServer ? 1 : moltPunti);
+        esperienza = p.esperienza * moltPunti; // anche il server raddoppia durante l'evento
         punti += esperienza;
-        m = p.monete * (saldoServer ? 1 : moltMonete);
+        m = p.monete * moltMonete;
       }
       risolti.add(p.enigma.id);
       ultime = [p.enigma.parola, ...ultime.where((x) => x != p.enigma.parola)].take(20).toList();

@@ -128,6 +128,10 @@ test("catalogo: regole dei premi e dei bundle", () => {
   assert.match(pulisciBundle({ nome: "B", img, prezzo: 10, contenuto: [{ tipo: "oggetto", id: "leggenda" }] })[1], /titoli/);
   assert.match(pulisciBundle({ nome: "B", img, prezzo: 10, contenuto: [{ tipo: "monete", n: 100 }] })[1], /vuoto/);
   assert.match(pulisciBundle({ nome: "B", img, contenuto: [{ tipo: "gettoni", n: 3 }] })[1], /prezzo/);
+  // oltre il tetto di spesa del server il premio resterebbe gratis sul telefono: rifiutato subito
+  assert.match(pulisciBundle({ nome: "B", img, prezzo: 5001, contenuto: [{ tipo: "gettoni", n: 3 }] })[1], /5000/);
+  assert.match(pulisciPremio({ tipo: "medaglia", nome: "Stella", img, prezzo: 5001 })[1], /5000/);
+  assert.equal(pulisciPremio({ tipo: "medaglia", nome: "Stella", img, prezzo: 5000 })[0].prezzo, 5000);
 });
 
 test("catalogo: immagine di un premio = stile della collezione + sfondo da togliere; skin dall'originale", async () => {
