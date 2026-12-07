@@ -4,7 +4,7 @@ import { percorsoUtente } from './percorsi.js';
 import { percentualiHttp, taraturaPrivata } from './affinita.js';
 import principale, { Utenti as Account } from '../worker.js';
 import { progresso, registraTappa } from './avventure.js';
-import { rotteAspetto } from './aspetto.js';
+import { rotteAspetto, cronTemi } from './aspetto.js';
 export { Raccolta, Archivio, Verifica } from '../worker.js';
 export { Aspetto } from './aspetto.js';
 
@@ -74,6 +74,11 @@ export class Utenti extends Account {
 
 export default {
   ...principale,
+  // Al cron di sempre si aggiunge la preparazione automatica dei temi delle feste (eco/temi_feste.js).
+  async scheduled(event, env, ctx) {
+    await principale.scheduled(event, env, ctx);
+    ctx.waitUntil(cronTemi(env, event.scheduledTime));
+  },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const percorso = url.pathname;

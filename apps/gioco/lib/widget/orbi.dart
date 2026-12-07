@@ -46,14 +46,16 @@ class MedaglioneHome extends StatelessWidget {
   final String scena;
   final Emblema segno;
   final Color colore;
-  const MedaglioneHome({super.key, required this.lato, required this.scena, required this.segno, required this.colore});
+  /// Temi delle feste: un medaglione dipinto al posto della scena con l'incisione.
+  final String? medaglione;
+  const MedaglioneHome({super.key, required this.lato, required this.scena, required this.segno, required this.colore, this.medaglione});
   @override
   Widget build(BuildContext context) => Container(width: lato, height: lato, alignment: Alignment.center,
           decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: colore, width: 1.6),
-            image: DecorationImage(image: AssetImage(kImgArte(scena)), fit: BoxFit.cover,
-              colorFilter: const ColorFilter.mode(Color(0x66170D30), BlendMode.srcATop)),
+            image: DecorationImage(image: AssetImage(medaglione ?? kImgArte(scena)), fit: BoxFit.cover,
+              colorFilter: medaglione != null ? null : const ColorFilter.mode(Color(0x66170D30), BlendMode.srcATop)),
             boxShadow: [BoxShadow(color: colore.withValues(alpha: .38), blurRadius: 16)]),
-          child: SigilloStellare(segno, colore, lato * .71));
+          child: medaglione != null ? null : SigilloStellare(segno, colore, lato * .71));
 }
 
 /// Il grande GIOCA della home (playorb del web).
@@ -69,7 +71,9 @@ class OrbGioca extends StatefulWidget {
   final double? rivelazioneTitolo;
   final String sotto, titolo;
   final String? trama;
-  const OrbGioca({super.key, this.dimensione = 170, required this.onTap, this.colore, this.simbolo, this.soloSfera = false, this.opacitaTitolo = 1, this.ombraNucleo = 0, this.rivelazioneTitolo, this.chiaveTitolo, this.secondaTrama, this.fusione = 0, this.carica = 0, this.sotto = 'QUICK PLAY', this.titolo = 'GIOCA', this.trama});
+  /// Targhetta scura dietro il titolo: serve quando un tema delle feste mette nell'orbe una scena ricca.
+  final bool targhetta;
+  const OrbGioca({super.key, this.targhetta = false, this.dimensione = 170, required this.onTap, this.colore, this.simbolo, this.soloSfera = false, this.opacitaTitolo = 1, this.ombraNucleo = 0, this.rivelazioneTitolo, this.chiaveTitolo, this.secondaTrama, this.fusione = 0, this.carica = 0, this.sotto = 'QUICK PLAY', this.titolo = 'GIOCA', this.trama});
   @override
   State<OrbGioca> createState() => _OrbGiocaState();
 }
@@ -158,7 +162,10 @@ class _OrbGiocaState extends State<OrbGioca> {
                     child: const Icon(Icons.play_arrow_rounded, color: Color(0xFF24163F), size: 26),
                   )),
                   const SizedBox(height: 6),
-                  FittedBox(fit: BoxFit.scaleDown, child: _titolo(d)),
+                  FittedBox(fit: BoxFit.scaleDown, child: !widget.targhetta ? _titolo(d) : DecoratedBox(
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(d), boxShadow: [
+                      BoxShadow(color: Color.fromRGBO(10, 8, 26, .62 * widget.opacitaTitolo), blurRadius: d * .09, spreadRadius: d * .02)]),
+                    child: _titolo(d))),
                   Opacity(opacity: widget.opacitaTitolo, child: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.sotto,
                       style: TextStyle(fontSize: d * (widget.sotto.length > 10 ? .06 : .075), letterSpacing: widget.sotto.length > 10 ? 1 : 2, color: const Color(0xFFE3D8F6))))),
                 ])),

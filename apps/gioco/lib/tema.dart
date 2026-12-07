@@ -203,7 +203,11 @@ class Cosmo extends StatelessWidget {
   final bool lettura, sfondoAnimato;
   final double opacita, intensitaNebulosa;
   final Color? accento;
-  const Cosmo({super.key, required this.child, this.scena = 'affinity_universo', this.lettura = false, this.sfondoAnimato = true, this.opacita = .65, this.intensitaNebulosa = .25, this.accento});
+  /// Temi delle feste: immagine di sfondo e luce colorata al posto di quelle di sempre (lo sfondo e il
+  /// tema scelti dal giocatore nel negozio vincono comunque).
+  final String? sfondo;
+  final Color? luce;
+  const Cosmo({super.key, required this.child, this.scena = 'affinity_universo', this.lettura = false, this.sfondoAnimato = true, this.opacita = .65, this.intensitaNebulosa = .25, this.accento, this.sfondo, this.luce});
   @override
   Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [
         RepaintBoundary(child: Stack(fit: StackFit.expand, children: [
@@ -227,13 +231,13 @@ class Cosmo extends StatelessWidget {
             gradient: RadialGradient(center: Alignment(-.76, .06), radius: .8, colors: [Color(0x774C257F), Color(0x004C257F)]),
           ),
         ),
-        Image.asset(Aspetto.sfondo ?? kImgScena(scena), fit: BoxFit.cover,
+        Image.asset(Aspetto.sfondo ?? sfondo ?? kImgScena(scena), fit: BoxFit.cover,
           alignment: Alignment.topCenter),
-        if (Aspetto.tema != null)
+        if ((Aspetto.tema ?? luce) case final tinta?)
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: RadialGradient(
-                  center: const Alignment(0, -1.1), radius: 1.25, colors: [Aspetto.tema!.withValues(alpha: .30), Aspetto.tema!.withValues(alpha: 0)]),
+                  center: const Alignment(0, -1.1), radius: 1.25, colors: [tinta.withValues(alpha: .30), tinta.withValues(alpha: 0)]),
             ),
           ),
         DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(

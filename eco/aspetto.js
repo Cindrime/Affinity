@@ -9,6 +9,7 @@
 // Ogni voce può avere «dal» e «al» (ISO): i temi delle feste useranno lo stesso manifesto, con le date.
 import { DurableObject } from "cloudflare:workers";
 import { catalogoPubblico, immaginiCatalogo, operaCatalogo, traduci, STILE_PREMIO, STILE_OGGETTO, TIPI_PREMIO, RARITA } from "./catalogo.js";
+import { FESTE, ORIGINALI, POSTI, immaginiTemi, occasioni, operaTemi, passoTemi, pulisciTemi, romaGiorno, temiPubblici } from "./temi_feste.js";
 
 const MODELLI_TESTO = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/google/gemma-4-26b-a4b-it"];
 const MAX_IMMAGINE = 1500000; // byte: un valore del Durable Object arriva a 2 MB
@@ -55,7 +56,12 @@ export class Aspetto extends DurableObject {
       return Response.json({ ok: true, impronta: b.impronta });
     }
     let idCatalogo;
-    if (u.pathname.startsWith("/catalogo-")) {
+    if (u.pathname.startsWith("/temi-")) {
+      // temi delle feste (eco/temi_feste.js): li prepara da solo il cron
+      const [a, errore] = operaTemi(m, u.pathname, b, ora);
+      if (errore) return Response.json({ errore }, { status: errore === "non trovato" ? 404 : 400 });
+      azione = a;
+    } else if (u.pathname.startsWith("/catalogo-")) {
       const [a, errore, id] = operaCatalogo(m, u.pathname, b, ora);
       if (errore) return Response.json({ errore }, { status: errore === "non trovato" ? 404 : 400 });
       azione = a;
@@ -74,17 +80,20 @@ export class Aspetto extends DurableObject {
       delete gruppo[b.chiave];
       azione = "ripristinato l'originale di " + b.chiave;
     } else return new Response("no", { status: 404 });
+    pulisciTemi(m);
     m.versione = (m.versione || 0) + 1;
     m.aggiornato = ora;
     await st.put("manifesto", m);
     // le immagini non più usate si cancellano (il registro tiene solo il testo); quelle del catalogo
     // appena caricate (meno di un giorno) restano, perché la bozza che le userà può ancora arrivare
-    const usate = new Set([...Object.values(m.immagini).map((x) => x.v), ...immaginiCatalogo(m)]);
+    const usate = new Set([...Object.values(m.immagini).map((x) => x.v), ...immaginiCatalogo(m), ...immaginiTemi(m)]);
     const giorno = Date.now() - 86400000;
     for (const [k, v] of await st.list({ prefix: "img:" })) if (!usate.has(k.slice(4)) && !(v.quando > giorno)) await st.delete(k);
-    const registro = (await st.get("registro")) || [];
-    registro.unshift({ quando: ora, chi: b.chi, azione });
-    await st.put("registro", registro.slice(0, 60));
+    if (azione) {
+      const registro = (await st.get("registro")) || [];
+      registro.unshift({ quando: ora, chi: b.chi || "automatico", azione });
+      await st.put("registro", registro.slice(0, 60));
+    }
     return Response.json({ ok: true, manifesto: m, id: idCatalogo });
   }
 }
@@ -95,7 +104,7 @@ const archivio = (env) => env.ASPETTO.get(env.ASPETTO.idFromName("aspetto"));
 export function attive(m, ora = Date.now()) {
   const filtra = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, x]) =>
     (!x.dal || Date.parse(x.dal) <= ora) && (!x.al || Date.parse(x.al) > ora)));
-  return { versione: m.versione || 0, immagini: filtra(m.immagini), scritte: filtra(m.scritte), ...catalogoPubblico(m, ora) };
+  return { versione: m.versione || 0, immagini: filtra(m.immagini), scritte: filtra(m.scritte), ...catalogoPubblico(m, ora), temi: temiPubblici(m, ora) };
 }
 
 async function impronta(buf) {
@@ -179,7 +188,7 @@ export async function proposteScritta(env, { originale, attuale, richiesta, dove
 }
 
 /** Immagine da FLUX sul pod di Mira (stesso gateway delle immagini di Mira, coda a bassa priorità). */
-async function immaginePod(env, corpo) {
+export async function immaginePod(env, corpo) {
   if (!env.AEHTRA_CHATPOD) return { errore: "Le immagini non sono collegate a questo server.", status: 503 };
   let pod;
   try { pod = await env.AEHTRA_CHATPOD.attuale(); } catch (e) { pod = null; }
@@ -233,6 +242,16 @@ export async function rotteAspetto(req, env, ctx) {
   if (!chi || !chi.profilo || !chi.profilo.admin) return J({ errore: "Solo per gli admin." }, 403);
   const admin = chi.profilo.nick;
   const cosa = p.slice("/api/gestione/".length);
+  if (cosa === "aspetto-temi" && req.method === "GET") {
+    // il calendario dei prossimi 12 mesi con lo stato di ogni tema (per guardare, non serve fare nulla)
+    const m = await (await archivio(env).fetch(new Request("https://x/manifesto"))).json();
+    const temi = occasioni(romaGiorno(new Date()), 366).map((x) => {
+      const t = (m.temi || {})[x.id];
+      return { id: x.id, nome: x.festa.nome, inizio: x.inizio, fine: x.fine, luce: x.festa.luce, accento: x.festa.accento, effetto: x.festa.effetto,
+        stato: t ? (t.sospeso ? "sospeso" : t.stato) : "in attesa", immagini: t ? t.immagini : {}, posti: POSTI };
+    });
+    return J({ temi, feste: FESTE.map((f) => f.id) });
+  }
   if (cosa === "aspetto" && req.method === "GET") {
     const a = archivio(env);
     const m = await (await a.fetch(new Request("https://x/manifesto"))).json();
@@ -269,6 +288,12 @@ export async function rotteAspetto(req, env, ctx) {
     return J({ ...r, prompt }, r.status);
   }
   if (cosa.startsWith("studio-")) return rotteCatalogo(env, cosa, b, admin);
+  if (cosa === "aspetto-tema-azione") {
+    if (!/^[a-z]+-\d{4}$/.test(String(b.id || ""))) return J({ errore: "Tema non valido." }, 400);
+    if (b.azione === "prepara") return J(await cronTemi(env, Date.now(), { tempo: 0 }));
+    const r = await archivio(env).fetch(new Request("https://x/temi-azione", { method: "POST", body: JSON.stringify({ id: b.id, azione: b.azione, posto: b.posto, chi: admin }) }));
+    return J(await r.json(), r.status);
+  }
   if (cosa === "aspetto-genera-scritta") {
     const originale = String(b.originale || "").slice(0, 300), richiesta = String(b.prompt || "").trim();
     if (!originale || richiesta.length < 3 || richiesta.length > 500) return J({ errore: "Scrivi cosa vuoi cambiare nella scritta." }, 400);
@@ -333,4 +358,46 @@ async function rotteCatalogo(env, cosa, b, admin) {
     return J({ traduzioni: t });
   }
   return J({ errore: "non trovato" }, 404);
+}
+
+/** Lavoro automatico dei temi delle feste: un passo a ogni giro del cron (ogni 15 minuti). */
+export async function cronTemi(env, ora = Date.now(), { tempo = 240000, attesa = 15000 } = {}) {
+  if (!env.ASPETTO) return { fatto: "aspetto non attivo" };
+  const a = archivio(env);
+  const dip = {
+    manifesto: async () => (await a.fetch(new Request("https://x/manifesto"))).json(),
+    opera: async (percorso, corpo) => {
+      const r = await a.fetch(new Request("https://x" + percorso, { method: "POST", body: JSON.stringify({ ...corpo, chi: "automatico" }) }));
+      const j = await r.json().catch(() => ({}));
+      return j.manifesto || (await dip.manifesto());
+    },
+    salvaImmagine: async (dati) => {
+      const tipo = tipoDaByte(dati) || "image/jpeg", id = await impronta(dati);
+      const meta = encodeURIComponent(JSON.stringify({ tipo, impronta: id }));
+      await a.fetch(new Request("https://x/carica-immagine", { method: "POST", body: dati, headers: { "x-meta": meta } }));
+      return id;
+    },
+    immaginePod: (corpo) => immaginePod(env, corpo),
+    originale: async (nome) => {
+      try {
+        const r = await fetch(ORIGINALI + nome + ".webp", { signal: AbortSignal.timeout(15000) });
+        return r.ok ? await r.arrayBuffer() : null;
+      } catch (e) { return null; }
+    },
+  };
+  // più passi nello stesso giro (fino a ~4 minuti): così un tema è pronto in meno di un'ora, non in mezza giornata
+  const inizio = Date.now();
+  let esito = { fatto: "niente da fare" };
+  try {
+    for (;;) {
+      esito = await passoTemi(env, dip, ora);
+      if (esito.fatto !== "niente da fare") console.log("TEMI", JSON.stringify(esito));
+      const avanti = ["in coda", "immagine pronta", "scritte trovate, si rifà", "tenuta l'ultima"].includes(esito.fatto);
+      if (!avanti || Date.now() - inizio + attesa > tempo) return esito;
+      if (esito.fatto === "in coda") await new Promise((r) => setTimeout(r, attesa));
+    }
+  } catch (e) {
+    console.log("TEMI errore", String(e));
+    return { fatto: "errore", errore: String(e) };
+  }
 }

@@ -61,6 +61,8 @@ import '../servizi/premi.dart' show premiBacheca;
 import '../servizi/stagioni.dart';
 import '../servizi/diagnostica.dart';
 import '../servizi/parola_calda.dart';
+import '../servizi/tema_festa.dart';
+import '../widget/particelle_festa.dart';
 
 /// Home nello stile del gioco web: intestazione con monete e livello, hero con il
 /// castello e la rete, il grande GIOCA, le schede illustrate e la barra in basso.
@@ -550,6 +552,7 @@ class _SchermataHomeState extends State<SchermataHome> {
     final iniziale = g.prossimoSolo != null;
     final riprendiSolo = _riprendiSolo();
     final evidenza = iniziale ? const <Widget>[] : _inEvidenza(nuovo);
+    final festa = TemaFesta.attivo;
     return Scaffold(
       backgroundColor: kInchiostro,
       bottomNavigationBar: _Dock(
@@ -561,8 +564,14 @@ class _SchermataHomeState extends State<SchermataHome> {
       ),
       body: Cosmo(scena: 'osservatorio', 
         intensitaNebulosa: .36,
-        accento: kViola,
-        child: SafeArea(
+        accento: festa?.accento ?? kViola,
+        // tema delle feste: sfondo e luce fatti apposta (eco/temi_feste.js), poi neve o coriandoli sopra il cielo
+        sfondo: festa?.immagine('scena_osservatorio'),
+        luce: festa?.luce,
+        child: Stack(fit: StackFit.expand, children: [
+          if (festa != null && festa.effetto.isNotEmpty)
+            Positioned.fill(child: ParticelleFesta(tipo: festa.effetto, colore: festa.colorePartic, accento: festa.accento)),
+          SafeArea(
           bottom: false,
           child: Column(children: [
             // intestazione: logo, monete e livello, menu
@@ -693,6 +702,7 @@ class _SchermataHomeState extends State<SchermataHome> {
 
           ]),
         ),
+        ]),
       ),
     );
   }
@@ -797,6 +807,7 @@ class _HeroState extends State<_Hero> {
   }
   bool get _classificata => _preferisceClassificata && widget.vittorie >= 10;
   bool get _iniziale => widget.enigmiSoloRisolti != null;
+  static String _scena(String nome) => TemaFesta.scena(nome, kImgArte(nome));
   @override
   // Nessuno sfondo proprio: orbe e accessi stanno direttamente sul cielo della home,
   // senza il riquadro con immagine che stonava col resto.
@@ -816,8 +827,9 @@ class _HeroState extends State<_Hero> {
             rivelazioneTitolo: trasformando && classificata ? fuocoSulTitolo(t) : null,
             titolo: _iniziale ? 'SOLO' : classificata ? Scritte.t('home.orbe.classificata', 'CLASSIFICATA') : Scritte.t('home.orbe.classica', 'CLASSICA'),
             sotto: _iniziale ? 'ENIGMA ${widget.enigmiSoloRisolti! + 1} DI ${widget.totaleSolo}' : classificata ? '1V1' : Scritte.t('home.orbe.classica.sotto', 'ONLINE · 1 CONTRO 1'),
-            trama: Aspetto.orbe == kImgSfondo ? kImgArte(!_iniziale && classificata && !trasformando ? 'anfiteatro' : 'osservatorio') : Aspetto.orbe,
-            secondaTrama: trasformando && Aspetto.orbe == kImgSfondo ? kImgArte('anfiteatro') : null,
+            trama: Aspetto.orbe == kImgSfondo ? _scena(!_iniziale && classificata && !trasformando ? 'anfiteatro' : 'osservatorio') : Aspetto.orbe,
+            secondaTrama: trasformando && Aspetto.orbe == kImgSfondo ? _scena('anfiteatro') : null,
+            targhetta: Aspetto.orbe == kImgSfondo && TemaFesta.attivo != null,
             fusione: faseOrbita(t, 6.85, 13.65),
             carica: faseOrbita(t, 1.4, 5.2) * (1 - faseOrbita(t, 10.9, 14.7)),
             onTap: trasformando ? completa : _iniziale ? widget.onSolo : classificata ? widget.onClassificata : widget.onClassica)),
@@ -890,17 +902,17 @@ class _OrbeAccessoHome extends StatelessWidget {
     required this.onTap, this.evoluta = false, this.bloccata = false});
   @override
   Widget build(BuildContext context) {
-    final (scena, segno) = switch (icona) {
-      Icons.groups_rounded => ('lanterne', Emblema.festa),
-      Icons.emoji_events_rounded => ('anfiteatro', Emblema.arena),
-      _ => ('atlante', Emblema.atlante),
+    final (scena, segno, posto) = switch (icona) {
+      Icons.groups_rounded => ('lanterne', Emblema.festa, 'party'),
+      Icons.emoji_events_rounded => ('anfiteatro', Emblema.arena, 'competizioni'),
+      _ => ('atlante', Emblema.atlante, 'solo'),
     };
     return Semantics(button: true, child: InkWell(onTap: tempo == null ? onTap : null,
       borderRadius: BorderRadius.circular(20),
       child: Column(children: [
         SizedBox(key: sede, height: 76, width: double.infinity,
           child: OrbeInFormazione(tempo: tempo, gruppo: gruppo, evoluta: evoluta,
-            scena: scena, segno: segno, colore: colore)),
+            scena: scena, segno: segno, colore: colore, medaglione: TemaFesta.medaglione(posto))),
         const SizedBox(height: 7),
         FittedBox(fit: BoxFit.scaleDown, child: Text(titolo, style: serif(17, spacing: 0))),
         if (bloccata)

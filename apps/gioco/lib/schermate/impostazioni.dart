@@ -6,6 +6,7 @@ import '../servizi/effetti.dart';
 import '../servizi/qualita_vfx.dart';
 import '../servizi/notifiche.dart';
 import '../tema.dart';
+import '../servizi/tema_festa.dart';
 import 'tutorial.dart';
 import 'studio_vfx.dart';
 import 'crediti.dart';
@@ -111,6 +112,10 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
               const SizedBox(height: 10),
               ListTile(leading: const Icon(Icons.auto_awesome, color: kOro), title: const Text('Studio VFX'), subtitle: const Text('Prova orbe, premi e personaggi'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StudioVfx()))),
               const SizedBox(height: 10),
+              _interruttore('Temi delle feste', 'A Natale, Halloween e nelle altre feste la Home si veste a tema', Icons.celebration_outlined, TemaFesta.acceso.value, (v) async {
+                await TemaFesta.imposta(v);
+                setState(() {});
+              }),
               _interruttore('Suoni', 'Tentativi, parola trovata, monete', Icons.volume_up_outlined, Effetti.suoni, (v) async {
                 await Effetti.imposta(suoni: v);
                 if (v) Effetti.suono('trovata');
