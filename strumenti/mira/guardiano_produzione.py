@@ -22,6 +22,8 @@ import json, os, signal, threading, time, urllib.parse, urllib.request
 
 import rivedi_casi
 
+# Cloudflare blocca l'intestazione predefinita di urllib (errore 1010): ci si presenta con un nome proprio
+UA = "allusive-mira-a100/1.0"
 SERVER = os.environ.get("AFFINITY_SERVER", "https://affinity.sascau1607.workers.dev")
 LAVORO = os.environ.get("ALLUSIVE_LAVORO", "/workspace/allusive/lavoro")
 PAUSA_ENIGMI = os.path.join(LAVORO, "PAUSA_ENIGMI")
@@ -60,7 +62,7 @@ def nome(argv, i):
 def chiama(metodo, corpo=None):
     url = SERVER + "/api/produzione-mira?k=" + urllib.parse.quote(os.environ["AFFINITY_TOKEN"])
     dati = json.dumps(corpo).encode() if corpo is not None else None
-    req = urllib.request.Request(url, data=dati, method=metodo, headers={"content-type": "application/json"})
+    req = urllib.request.Request(url, data=dati, method=metodo, headers={"content-type": "application/json", "user-agent": UA})
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.load(r)
 

@@ -10,6 +10,8 @@ Un caso che non si riesce a correggere in 3 giri si lascia stare (resta «in rev
 """
 import json, os, re, time, urllib.parse, urllib.request
 
+# Cloudflare blocca l'intestazione predefinita di urllib (errore 1010): ci si presenta con un nome proprio
+UA = "allusive-mira-a100/1.0"
 SERVER = os.environ.get("AFFINITY_SERVER", "https://affinity.sascau1607.workers.dev")
 MIRA = os.environ.get("MIRA_URL", "http://127.0.0.1:8086/v1/chat/completions")
 TENTATIVI_FILE = os.environ.get("RIVEDI_CASI_STATO", "rivedi_casi_stato.json")
@@ -30,7 +32,7 @@ def _url(percorso):
 
 def _http(metodo, url, corpo=None, attesa=60):
     req = urllib.request.Request(url, data=json.dumps(corpo).encode() if corpo is not None else None, method=metodo,
-                                 headers={"content-type": "application/json"})
+                                 headers={"content-type": "application/json", "user-agent": UA})
     with urllib.request.urlopen(req, timeout=attesa) as r:
         return json.load(r)
 
