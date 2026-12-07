@@ -3,8 +3,8 @@
 Legge GET /api/enigmi-da-rivedere (enigmi con «segnalati»: [{indice, motivo, tutto?}]) e per ognuno:
 - se è segnalato tutto l'enigma: nuova scheda madre italiana con le regole v2, che sa cosa non andava,
   poi gli stessi controlli della produzione (automatici, revisora dei fatti, giocatore finto);
-- altrimenti corregge SOLO gli indizi segnalati, col prompt di correzione di Andrei e il motivo dell'admin
-  come «problema rilevato», poi controlli automatici.
+- altrimenti riscrive SOLO gli indizi segnalati seguendo la nota dell'admin (prompt NOTA_ADMIN), poi controlli
+  automatici e una verifica che la nota sia stata seguita davvero (fino a 4 tentativi).
 Rimanda gli indizi nuovi con POST /api/enigmi-rivisto: l'enigma torna «nuovo» (tra i «tornati») nel pannello.
 Se l'enigma ha anche le altre lingue (v2), l'indizio nuovo viene reso in ogni lingua e controllato.
 
@@ -63,23 +63,78 @@ def rifai_tutto(p, e, motivo):
     return None
 
 
+NOTA_ADMIN = """Sei Mira e scrivi indizi per Allusive: si indovina una parola da 5 indizi, dal 1° (il più difficile) al 5° (il più facile).
+Devi RISCRIVERE l'indizio numero {n} seguendo ALLA LETTERA la nota dell'admin. La nota viene prima di ogni altra cosa:
+se chiede un'immagine o un'idea diversa, cambia idea davvero; se chiede più facile o più difficile, cambia il livello;
+se vieta qualcosa (nomi propri, parole tecniche...), non usarlo; se dice che è falso, scrivi una cosa vera.
+Soluzione, da NON scrivere mai (né forme o parole della stessa radice): «{parola}»
+Gli altri indizi, da non ripetere: {altri}
+Indizio da riscrivere: {testo}
+Nota dell'admin: {nota}{prima}
+Regole: italiano semplice e corretto, frase completa, al massimo {mx} parole, niente numeri, date, persone o marche.
+Rispondi SOLO con il nuovo indizio, su una riga."""
+
+GIUDICE_NOTA = """L'admin di un gioco di indovinelli ha chiesto di cambiare un indizio con questa nota: «{nota}».
+La soluzione dell'enigma è «{parola}».
+Indizio vecchio: {prima}
+Indizio nuovo: {dopo}
+Il nuovo indizio fa davvero quello che chiede la nota, ed è vero per «{parola}»? Sii severa.
+Rispondi SOLO con JSON {{"segue": true o false, "perche": "una frase"}}"""
+
+
+def scrivi_con_nota(p, indizi, i, nota, tentativi_falliti):
+    altri = " | ".join(f"{j + 1}. {s}" for j, s in enumerate(indizi) if j != i)
+    prima = ""
+    if tentativi_falliti:
+        prima = "\nTentativi già scartati (non ripeterli): " + " | ".join(f"«{t}» ({m})" for t, m in tentativi_falliti[-3:])
+    t = E.chiama("Sei Mira, autrice di indizi.", NOTA_ADMIN.format(n=i + 1, parola=p.per_lingua["it"]["parola"], altri=altri,
+                 testo=indizi[i], nota=nota, prima=prima, mx=E.MAX_PAROLE), temperatura=0.5 + 0.15 * len(tentativi_falliti),
+                 json_out=False)
+    t = E.re.sub(r"<think>.*?</think>", "", t, flags=E.re.S).strip()
+    return (t.splitlines()[0] if t else "").strip().strip('"«»“” ')
+
+
+def segue_nota(p, nota, prima, dopo):
+    try:
+        r = E.chiama("Sei una verificatrice severa.", GIUDICE_NOTA.format(nota=nota, parola=p.per_lingua["it"]["parola"],
+                     prima=prima, dopo=dopo), temperatura=0.1)
+        return bool(r.get("segue")), str(r.get("perche") or "")
+    except Exception as ex:
+        return False, f"verifica non riuscita: {ex}"
+
+
+def rifai_un_indizio(p, indizi, i, nota, registro=None):
+    """Riscrive l'indizio i seguendo la nota dell'admin: controlli automatici + verifica che la nota sia seguita.
+    Fino a 4 tentativi; se nessuno va bene restituisce None (l'indizio resta da rivedere)."""
+    falliti = []
+    for _ in range(4):
+        t = scrivi_con_nota(p, indizi, i, nota, falliti)
+        if not t or t == indizi[i]:
+            falliti.append((t or "(vuoto)", "uguale al vecchio")); continue
+        auto, _ = E.controlli_auto(p, "it", [t if j == i else x for j, x in enumerate(indizi)])
+        if i in auto:
+            falliti.append((t, "; ".join(auto[i]))); continue
+        ok, perche = segue_nota(p, nota, indizi[i], t)
+        if registro is not None:
+            registro.append({"indice": i, "nota": nota, "prima": indizi[i], "dopo": t, "segue": ok, "perche": perche})
+        if ok:
+            return t
+        falliti.append((t, "non segue la nota: " + perche))
+    E.log(f"  indizio {i + 1}: nota non seguita dopo 4 tentativi ({falliti[-1][1][:100]})")
+    return None
+
+
 def rifai_indizi(p, e, segnalati):
+    """Solo gli indizi segnalati; parola e altri indizi restano uguali."""
     indizi = list(e.get("indizi") or [])
     nuovi = {}
     for s in segnalati:
         i = int(s.get("indice", -1))
         if not 0 <= i < len(indizi):
             continue
-        problema = "l'admin ha segnalato questo indizio: " + str(s.get("motivo") or "da rifare")
-        for _ in range(3):
-            t = E.correggi(p, "it", i, problema, indizi)
-            auto, _ = E.controlli_auto(p, "it", [t if j == i else x for j, x in enumerate(indizi)])
-            if t and t != indizi[i] and i not in auto:
-                break
-            problema += "; " + "; ".join(auto.get(i, ["la proposta era uguale o ancora sbagliata"]))
-        else:
-            continue
-        indizi[i] = nuovi[i] = t
+        t = rifai_un_indizio(p, indizi, i, str(s.get("motivo") or "da rifare, scrivilo meglio"))
+        if t:
+            indizi[i] = nuovi[i] = t
     return nuovi
 
 
