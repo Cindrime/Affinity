@@ -7,6 +7,17 @@ import { immaginePod, chiediAI, jsonAI, daBase64, tipoDaByte } from "./aspetto.j
 
 const PER_GIRO = 2; // richieste nuove al servizio immagini per ogni giro del cron
 const LAVORO_SCADUTO = 3 * 3600 * 1000; // un lavoro in coda da più di 3 ore si richiede da capo
+// La A100 si spegne da sola dopo 30 minuti senza lavoro. Le copertine non devono tenerla sveglia:
+// non contano come uso (opzione sfondo) e partono solo se qualcuno ha usato Mira negli ultimi 10 minuti.
+const SVEGLIA_MS = 10 * 60 * 1000;
+const FONDO = { sfondo: true, sveglia: (u) => typeof u === "number" && Date.now() - u < SVEGLIA_MS };
+
+/** True se Mira è accesa e qualcuno l'ha usata da poco (la domanda non conta come uso). */
+async function macchinaSveglia(env) {
+  let pod = null;
+  try { pod = await env.AEHTRA_CHATPOD?.attuale({ sfondo: true }); } catch (e) { pod = null; }
+  return Boolean(pod) && FONDO.sveglia(pod.ultimoUso);
+}
 export const TIPI_CASO = {
   copertina: { larghezza: 768, altezza: 1024, cosa: "the BOOK COVER of the case: one striking scene that sums up the mystery, vertical composition, dramatic but not gory" },
   sfondo: { larghezza: 768, altezza: 1344, cosa: "the BACKGROUND shown behind the text while the case is read: a calm wide view of the place where the story happens, empty middle area, low contrast, no characters" },
@@ -50,13 +61,17 @@ export async function copertineCasi(env, { perGiro = PER_GIRO } = {}) {
   for (const [chiave, l] of Object.entries(indice.lavori)) {
     if (spento) break;
     if (Date.now() - l.quando > LAVORO_SCADUTO) { delete indice.lavori[chiave]; continue; }
-    const x = await immaginePod(env, { lavoro: l.lavoro });
+    const x = await immaginePod(env, { lavoro: l.lavoro }, { sfondo: true });
     if (x.status === 200) { try { await salva(chiave, x.immagine, l.prompt); } catch (e) { esito.errori++; delete indice.lavori[chiave]; } }
     else if (x.status === 202) esito.in_coda++;
     else if (x.status === 404) delete indice.lavori[chiave];
     else spento = x.status === 503;
   }
   // 2) immagini che mancano: poche per giro, e solo se il servizio non ha già lavori nostri in coda
+  //    e la macchina è già sveglia per qualcuno (altrimenti si aspetta: niente accensioni né attese allungate)
+  const mancano = casi.some((c) => Object.keys(TIPI_CASO).some((t) => !indice.fatte[c.id + ":" + t] && !indice.lavori[c.id + ":" + t]));
+  if (!mancano) esito.niente = true;
+  else if (!spento && Object.keys(indice.lavori).length < perGiro && !(await macchinaSveglia(env))) { spento = true; esito.riposo = true; }
   for (const caso of casi) {
     if (spento || esito.chieste >= perGiro || Object.keys(indice.lavori).length >= perGiro) break;
     for (const tipo of Object.keys(TIPI_CASO)) {
@@ -64,11 +79,11 @@ export async function copertineCasi(env, { perGiro = PER_GIRO } = {}) {
       if (indice.fatte[chiave] || indice.lavori[chiave] || esito.chieste >= perGiro) continue;
       const prompt = await promptCaso(env, caso, tipo);
       const { larghezza, altezza } = TIPI_CASO[tipo];
-      const x = await immaginePod(env, { prompt, larghezza, altezza, riscrivi: false });
+      const x = await immaginePod(env, { prompt, larghezza, altezza, riscrivi: false }, FONDO);
       esito.chieste++;
       if (x.status === 200) { try { await salva(chiave, x.immagine, prompt); } catch (e) { esito.errori++; } }
       else if (x.status === 202 && x.lavoro) { indice.lavori[chiave] = { lavoro: x.lavoro, quando: Date.now(), prompt }; esito.in_coda++; }
-      else { esito.errori++; spento = x.status === 503; break; }
+      else { if (!x.riposo) esito.errori++; spento = x.status === 503; break; }
     }
   }
   await ar.fetch(new Request("https://x/casi-indice", { method: "POST", body: JSON.stringify(indice) }));
