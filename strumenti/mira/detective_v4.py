@@ -88,8 +88,11 @@ REVISORA_G = """Sei la revisora dei gialli di Allusive. Ricevi ossatura e testi.
 1) contraddizioni di nomi, orari, luoghi o stato della vittima tra introduzione, capitoli e ossatura; 2) parole inesistenti, refusi,
 errori di grammatica; 3) indizi falsi raccontati come fatti certi dal narratore (devono essere testimonianze o tracce, non verità);
 4) colpevole rivelato prima della fine; 5) la parola nascosta di ogni capitolo deve comparire una sola volta nel suo capitolo.
-Ignora scelte di stile. Per ogni problema indica dove: "introduzione" oppure "capitolo N".
-Rispondi SOLO con JSON: {"ok": true/false, "problemi": [{"dove": "...", "descrizione": "..."}]}"""
+Ignora scelte di stile. Per ogni problema indica dove: "introduzione" oppure "capitolo N", e la gravità:
+"grave" = il giocatore resterebbe confuso o ingannato in modo scorretto (fatti, nomi, orari o luoghi che si contraddicono,
+colpevole rivelato, parola nascosta ripetuta, parola inesistente, frase sgrammaticata);
+"lieve" = sinonimi o varianti dello stesso oggetto (scala/scaletta), tempi verbali misti, frasi migliorabili ma corrette.
+Rispondi SOLO con JSON: {"ok": true/false, "problemi": [{"dove": "...", "gravita": "grave|lieve", "descrizione": "..."}]}"""
 
 SCAGIONA = """Sei un investigatore rigoroso. Ricevi la scheda del caso (sospettati, luoghi, cronologia pubblica) e alcuni FATTI CERTI.
 Basandoti SOLO su questi fatti (e sulla scheda), quali sospettati sono SCAGIONATI CON CERTEZZA? Se nessuno, lista vuota.
@@ -576,11 +579,11 @@ def storia(o, parole, buone, rec, t0):
         capitoli.append(una_sola_volta(testo, pw[n - 1], [ti[i] for i in cap["indizi"]], rec, "capitolo %d" % n))
     rec["tempi"]["storia"] = round(time.time() - t0)
     salva()
-    for giro in range(3):
+    for giro in range(4):
         rev = mira(REVISORA_G, json.dumps({"ossatura": o, "parole_nascoste": pw, "introduzione": intro, "capitoli": capitoli}, ensure_ascii=False), pensa=True)
         rec[f"revisione_{giro + 1}"] = rev
-        if rev.get("ok") or not rev.get("problemi"):
-            break
+        if rev.get("ok") or not rev.get("problemi") or giro == 3:
+            break  # il 4° giro è solo il giudizio finale sul testo corretto
         for dove in {str(p.get("dove")) for p in rev["problemi"]}:
             desc = "; ".join(p["descrizione"] for p in rev["problemi"] if str(p.get("dove")) == dove)
             if dove.lower().startswith("intro"):
@@ -600,9 +603,11 @@ def storia(o, parole, buone, rec, t0):
         if corta and len(corta) < len(intro) and not STRANI.search(corta):
             intro = corta
     rec["tempi"]["revisione"] = round(time.time() - t0)
-    ultima = rec.get("revisione_2", rec.get("revisione_1", {}))
-    # i problemi «ossatura» qui non si riscrivono: la logica è garantita dal programma; si registrano
-    rev_ok = ultima.get("ok") or not [p for p in ultima.get("problemi", []) if str(p.get("dove")).lower() != "ossatura"]
+    ultima = rev  # giudica l'ultima revisione fatta (prima si guardava sempre la 2ª)
+    # i problemi «ossatura» qui non si riscrivono: la logica è garantita dal programma; si registrano.
+    # Bloccano solo i problemi gravi: quelli lievi restano annotati per chi approva nel pannello.
+    rev_ok = ultima.get("ok") or not [p for p in ultima.get("problemi", []) if str(p.get("dove")).lower() != "ossatura"
+                                      and str(p.get("gravita", "grave")).lower() != "lieve"]
     nome_c = v3.nome_di(o, o["colpevole_id"])
     base = {"introduzione": intro, "capitoli": capitoli, "sospettati": o["sospettati"]}
     veri = [ti[v["id"]] for v in o["indizi_veri"]]
