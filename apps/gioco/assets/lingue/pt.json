@@ -2477,5 +2477,11 @@
  "«Soldi veri» non è disponibile finché l’App Store non è pronto (prodotti in App Store Connect e pagamenti attivi).": "“Dinheiro real” fica indisponível até a App Store ficar pronta (produtos no App Store Connect e pagamentos ativos).",
  "Temi delle feste": "Temas de festas",
  "A Natale, Halloween e nelle altre feste la Home si veste a tema": "No Natal, no Halloween e em outras festas, a tela inicial se veste para a ocasião",
- "Impostazioni e account": "Configurações e conta"
+ "Impostazioni e account": "Configurações e conta",
+ "Torna ai casi": "Voltar aos casos",
+ "Riprendi": "Continuar",
+ "Nuovo caso": "Caso novo",
+ "Un nuovo giallo": "Um novo mistério",
+ "Nuovo caso: «{titolo}»": "Caso novo: “{titolo}”",
+ "Caso in corso · {n}/{tot}": "Caso em andamento · {n}/{tot}"
 }

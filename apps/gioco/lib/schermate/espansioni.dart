@@ -2,6 +2,8 @@ import 'avventura.dart' show SchermataAvventura;
 import 'detective.dart';
 import 'benvenuto.dart' show InvitoAccount, rottaBenvenuto;
 import '../servizi/segnalibro_storie.dart';
+import '../servizi/copertine_casi.dart';
+import '../widget/copertina_caso.dart';
 import 'avventura_espansione.dart';
 import '../widget/figura_atlante.dart';
 import 'allenamento.dart';

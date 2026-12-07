@@ -2477,5 +2477,11 @@
  "«Soldi veri» non è disponibile finché l’App Store non è pronto (prodotti in App Store Connect e pagamenti attivi).": "« Argent réel » est indisponible tant que l'App Store n'est pas prêt (produits dans App Store Connect et paiements actifs).",
  "Temi delle feste": "Thèmes des fêtes",
  "A Natale, Halloween e nelle altre feste la Home si veste a tema": "À Noël, à Halloween et pour les autres fêtes, l’accueil se met aux couleurs de l’occasion",
- "Impostazioni e account": "Réglages et compte"
+ "Impostazioni e account": "Réglages et compte",
+ "Torna ai casi": "Retour aux enquêtes",
+ "Riprendi": "Reprendre",
+ "Nuovo caso": "Nouvelle enquête",
+ "Un nuovo giallo": "Un nouveau polar",
+ "Nuovo caso: «{titolo}»": "Nouvelle enquête : « {titolo} »",
+ "Caso in corso · {n}/{tot}": "Enquête en cours · {n}/{tot}"
 }

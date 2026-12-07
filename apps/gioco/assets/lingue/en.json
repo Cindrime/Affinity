@@ -2477,5 +2477,11 @@
  "«Soldi veri» non è disponibile finché l’App Store non è pronto (prodotti in App Store Connect e pagamenti attivi).": "“Real money” isn't available until the App Store is ready (products in App Store Connect and payments active).",
  "Temi delle feste": "Holiday themes",
  "A Natale, Halloween e nelle altre feste la Home si veste a tema": "At Christmas, Halloween and other holidays the Home dresses up for the occasion",
- "Impostazioni e account": "Settings and account"
+ "Impostazioni e account": "Settings and account",
+ "Torna ai casi": "Back to cases",
+ "Riprendi": "Resume",
+ "Nuovo caso": "New case",
+ "Un nuovo giallo": "A new mystery",
+ "Nuovo caso: «{titolo}»": "New case: “{titolo}”",
+ "Caso in corso · {n}/{tot}": "Case in progress · {n}/{tot}"
 }
