@@ -1,16 +1,18 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 /// Video con premio (idea 63): solo quando lo sceglie il giocatore, mai nel Daily.
 ///
-/// Per ora usa i codici di PROVA ufficiali di Google AdMob, che funzionano senza account
-/// e mostrano un video di esempio. Quando Andrei avrà l'account AdMob, basterà
-/// sostituire [_unitaIos] e [_unitaAndroid] (e l'ID app nella compilazione).
+/// I codici veri delle unità AdMob arrivano dalla compilazione per lo store
+/// (--dart-define=ADMOB_IOS_VIDEO=… / ADMOB_ANDROID_VIDEO=…, dai segreti GitHub).
+/// Senza, si usano i codici di PROVA ufficiali di Google: video di esempio, nessun guadagno.
 class Pubblicita {
-  static const _unitaIos = 'ca-app-pub-3940256099942544/1712485313';
-  static const _unitaAndroid = 'ca-app-pub-3940256099942544/5224354917';
+  static const _unitaIos = String.fromEnvironment('ADMOB_IOS_VIDEO', defaultValue: 'ca-app-pub-3940256099942544/1712485313');
+  static const _unitaAndroid = String.fromEnvironment('ADMOB_ANDROID_VIDEO', defaultValue: 'ca-app-pub-3940256099942544/5224354917');
+  static bool get codiciDiProva => (Platform.isIOS ? _unitaIos : _unitaAndroid).startsWith('ca-app-pub-3940256099942544/');
 
   /// Vero sul telefono; nelle prove automatiche si simula il video.
   final bool reale = !kIsWeb && (Platform.isIOS || Platform.isAndroid) && !Platform.environment.containsKey('FLUTTER_TEST');
@@ -80,6 +82,17 @@ class Pubblicita {
     );
   }
 
+  /// iPhone: la richiesta di Apple sul tracciamento (ATT) si fa una volta, solo quando il giocatore
+  /// sceglie di guardare il primo video (non all'avvio). Se dice no, i video restano non personalizzati.
+  Future<void> _chiediTracciamento() async {
+    if (!Platform.isIOS) return;
+    try {
+      if (await AppTrackingTransparency.trackingAuthorizationStatus == TrackingStatus.notDetermined) {
+        await AppTrackingTransparency.requestTrackingAuthorization();
+      }
+    } catch (_) {}
+  }
+
   /// Mostra un video. Restituisce true se il giocatore l'ha guardato fino al premio.
   Future<bool> guarda() async {
     if (kIsWeb) return false;
@@ -87,6 +100,7 @@ class Pubblicita {
       await Future<void>.delayed(const Duration(milliseconds: 300));
       return true;
     }
+    await _chiediTracciamento();
     await avvia();
     // aspetta un po' se il video non è ancora pronto
     for (var i = 0; i < 16 && _pronto == null; i++) {

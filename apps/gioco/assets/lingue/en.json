@@ -2490,5 +2490,19 @@
  "Fai scrivere un caso a Surrexi": "Have Surrexi write a case",
  "Dove si svolge?": "Where does it take place?",
  "Surrexi scrive il caso adesso: ci vuole qualche minuto.": "Surrexi writes the case now: it takes a few minutes.",
- "Questo caso non si apre: riprova più tardi.": "This case won’t open: try again later."
+ "Questo caso non si apre: riprova più tardi.": "This case won’t open: try again later.",
+ "Accesso con Apple non riuscito.": "Sign in with Apple failed.",
+ "Continua con Apple": "Continue with Apple",
+ "{n} monete": "{n} coins",
+ "{come} per avere questo ritratto": "{come} to get this portrait",
+ "Da vincere": "To be won",
+ "monete": "coins",
+ "Presto": "Soon",
+ "Probabilità di ogni premio: {elenco}": "Odds of each prize: {elenco}",
+ "Ritratto": "Portrait",
+ "animato": "animated",
+ "Usa nel profilo": "Use on profile",
+ "«{nome}» è lo sfondo del tuo profilo": "“{nome}” is now your profile background",
+ "Sfondi del profilo": "Profile backgrounds",
+ "Animazione creata con IA": "Animation made with AI"
 }

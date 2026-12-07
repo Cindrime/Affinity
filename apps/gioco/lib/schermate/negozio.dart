@@ -3,6 +3,7 @@ import '../servizi/disponibilita_aethra.dart';
 import 'package:flutter/material.dart';
 import '../servizi/effetti.dart';
 import '../servizi/acquisti.dart';
+import '../servizi/legale.dart';
 import '../servizi/account.dart';
 import '../servizi/dati.dart';
 import '../servizi/premi.dart';
@@ -88,18 +89,19 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
 
   Future<void> _compra(Pacchetto p) async {
     if (_occupato) return;
+    final negozio = g.acquistiPlus;
+    final prezzo = negozio.prezzoPacchetto(p.id);
+    if (prezzo == null) {
+      _avviso(tr('Questo acquisto non è ancora disponibile sull’App Store.'));
+      return;
+    }
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF1C1838),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: kBordoOro)),
-        title: Text('${p.totale} monete', style: serif(22)),
-        content: Text(
-          g.acquisti.modalitaProva
-              ? tr('Modalità prova: ricevi le monete senza nessun pagamento. Il prezzo vero ({prezzo}) si attiverà con l\'uscita sull\'App Store.', {'prezzo': p.prezzo})
-              : tr('Confermi l\'acquisto a {prezzo}?', {'prezzo': p.prezzo}),
-          style: const TextStyle(color: kSmorto),
-        ),
+        title: Text(tr('{n} monete', {'n': p.totale}), style: serif(22)),
+        content: Text(tr('Confermi l\'acquisto a {prezzo}?', {'prezzo': prezzo}), style: const TextStyle(color: kSmorto)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
           SizedBox(width: 120, child: PulsanteOro(tr('Compra'), altezza: 42, dimensione: 15, onTap: () => Navigator.pop(c, true))),
@@ -107,21 +109,10 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       ),
     );
     if (si != true) return;
-    if (g.account.economiaAttiva) {
-      // i pacchetti di monete arriveranno con la verifica degli acquisti sul server
-      _avviso(tr('I pacchetti di monete arriveranno presto.'));
-      return;
-    }
-    setState(() => _occupato = true);
-    final n = await g.acquisti.compra(p);
-    if (n > 0) {
-      pr.monete += n; // solo senza economia sul server (prima viene bloccato)
-      await pr.salva();
-      Effetti.vibra(2);
-    Effetti.suono('moneta');
-      _avviso(tr('+{n} monete!', {'n': n}));
-    }
-    if (mounted) setState(() => _occupato = false);
+    // il pagamento lo gestisce l'App Store; le monete arrivano dopo la verifica del server
+    // (il messaggio «+N monete!» lo mostra AcquistiPlus quando la verifica è andata bene)
+    final errore = await negozio.compraMonete(p.id);
+    if (errore != null) _avviso(errore);
   }
 
   Future<void> _provaCosmetico({
@@ -771,14 +762,20 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                       ),
                     ]),
                   ),
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
-                  mainAxisExtent: 195 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0),
-                  children: [for (final p in Acquisti.pacchetti) _CartaPacchetto(p: p, onTap: () => _compra(p))],
+                ListenableBuilder(
+                  listenable: g.acquistiPlus,
+                  builder: (context, _) => GridView.count(
+                    crossAxisCount: 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 10,
+                    crossAxisSpacing: 10,
+                    mainAxisExtent: 195 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0),
+                    children: [
+                      for (final p in Acquisti.pacchetti)
+                        _CartaPacchetto(p: p, prezzoStore: g.acquistiPlus.prezzoPacchetto(p.id), onTap: () => _compra(p)),
+                    ],
+                  ),
                 ),
                 ],
                 if (plusDisponibile) ...[
@@ -818,6 +815,11 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                             const SizedBox(height: 8),
                             Text(tr('Rinnovo mensile. Gestisci o annulla l’abbonamento dalle impostazioni dell’App Store.'),
                               style: TextStyle(color: kSmorto)),
+                            // Apple 3.1.2: accanto all'abbonamento servono i link a termini d'uso e privacy
+                            Wrap(spacing: 4, children: [
+                              TextButton(onPressed: () => apriPaginaLegale('termini'), child: Text(tr('Termini d\'uso'))),
+                              TextButton(onPressed: () => apriPaginaLegale('privacy'), child: Text(tr('Informativa privacy'))),
+                            ]),
                           ] else
                             Text(tr('Disponibilità dell’abbonamento da App Store.'), style: TextStyle(color: kSmorto)),
                           if (plus.ripristinabile && !plus.attivo)
@@ -851,7 +853,9 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
 class _CartaPacchetto extends StatelessWidget {
   final Pacchetto p;
   final VoidCallback onTap;
-  const _CartaPacchetto({required this.p, required this.onTap});
+  /// Prezzo dell'App Store nella valuta del giocatore; null = non ancora in vendita.
+  final String? prezzoStore;
+  const _CartaPacchetto({required this.p, required this.onTap, this.prezzoStore});
   @override
   Widget build(BuildContext context) => GestureDetector(
         onTap: onTap,
@@ -874,9 +878,9 @@ class _CartaPacchetto extends StatelessWidget {
             const SizedBox.square(dimension: 40, child: CustomPaint(painter: MonetaCosmica())),
             const SizedBox(height: 4),
             Text('${p.monete}', style: serif(24, spacing: 0)),
-            Text(p.bonus > 0 ? tr('+{bonus} in regalo', {'bonus': p.bonus}) : 'monete', style: const TextStyle(color: kSmorto, fontSize: 12)),
+            Text(p.bonus > 0 ? tr('+{bonus} in regalo', {'bonus': p.bonus}) : tr('monete'), style: const TextStyle(color: kSmorto, fontSize: 12)),
             const Spacer(),
-            PulsanteOro(p.prezzo, altezza: 36, dimensione: 15, onTap: onTap),
+            PulsanteOro(prezzoStore ?? tr('Presto'), altezza: 36, dimensione: 15, onTap: onTap),
           ]),
         ),
       );

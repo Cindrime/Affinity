@@ -2490,5 +2490,19 @@
  "Fai scrivere un caso a Surrexi": "Pide a Surrexi que escriba un caso",
  "Dove si svolge?": "¿Dónde ocurre?",
  "Surrexi scrive il caso adesso: ci vuole qualche minuto.": "Surrexi escribe el caso ahora: tarda unos minutos.",
- "Questo caso non si apre: riprova più tardi.": "Este caso no se abre: inténtalo más tarde."
+ "Questo caso non si apre: riprova più tardi.": "Este caso no se abre: inténtalo más tarde.",
+ "Accesso con Apple non riuscito.": "No se pudo iniciar sesión con Apple.",
+ "Continua con Apple": "Continuar con Apple",
+ "{n} monete": "{n} monedas",
+ "{come} per avere questo ritratto": "{come} para conseguir este retrato",
+ "Da vincere": "Por ganar",
+ "monete": "monedas",
+ "Presto": "Pronto",
+ "Probabilità di ogni premio: {elenco}": "Probabilidad de cada premio: {elenco}",
+ "Ritratto": "Retrato",
+ "animato": "animado",
+ "Usa nel profilo": "Usar en el perfil",
+ "«{nome}» è lo sfondo del tuo profilo": "«{nome}» es el fondo de tu perfil",
+ "Sfondi del profilo": "Fondos de perfil",
+ "Animazione creata con IA": "Animación creada con IA"
 }

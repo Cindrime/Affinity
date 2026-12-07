@@ -32,6 +32,16 @@ final premiRuota = <PremioRuota>[
   }, raro: true),
 ];
 
+/// Elenco «premio X%» per ogni spicchio (stessi pesi di eco/config.js sul server).
+String probabilitaRuota() {
+  final totale = premiRuota.fold<int>(0, (a, p) => a + p.peso);
+  return premiRuota.map((p) {
+    final pc = p.peso * 100 / totale;
+    final testo = pc == pc.roundToDouble() ? pc.round().toString() : pc.toStringAsFixed(1);
+    return '${p.nome} $testo%';
+  }).join(' · ');
+}
+
 /// Ruota della fortuna: un giro gratis al giorno guardando un video, oppure 50 monete.
 class SchermataRuota extends StatefulWidget {
   final Gioco gioco;
@@ -255,7 +265,8 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                 ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(16, 12, 16, 14),
-                  child: Text(tr('Premi rari: 300 monete e la cornice Galassia.'),
+                  // Apple 3.1.1 e Google Play: con i giri a pagamento le probabilità vanno mostrate prima di girare
+                  child: Text(tr('Probabilità di ogni premio: {elenco}', {'elenco': probabilitaRuota()}),
                     textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 11.5)),
                 ),
               ]);

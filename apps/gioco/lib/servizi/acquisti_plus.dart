@@ -6,8 +6,7 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 
 import 'account.dart';
 import 'disponibilita_aethra.dart';
-import 'lingua.dart';
-import 'lingua.dart';
+import 'acquisti.dart';
 import 'lingua.dart';
 
 /// Allusive Plus usa StoreKit e diventa attivo soltanto dopo la verifica del server.
@@ -18,6 +17,8 @@ class AcquistiPlus extends ChangeNotifier {
   final _inVerifica = <String>{};
 
   ProductDetails? prodotto;
+  /// Pacchetti di monete come li vende l'App Store (prezzo nella valuta del giocatore).
+  Map<String, ProductDetails> pacchetti = {};
   bool attivo = false;
   bool occupato = false;
   bool ripristinabile = false;
@@ -29,6 +30,7 @@ class AcquistiPlus extends ChangeNotifier {
 
   Future<void> carica() async {
     prodotto = null;
+    pacchetti = {};
     ripristinabile = false;
     _contoApple = null;
     attivo = false;
@@ -50,11 +52,12 @@ class AcquistiPlus extends ChangeNotifier {
     try {
       final store = InAppPurchase.instance;
       if (!await store.isAvailable() || account.token != sessione) return;
-      final risposta = await store.queryProductDetails({prodottoId});
+      final risposta = await store.queryProductDetails({prodottoId, for (final p in Acquisti.pacchetti) p.id});
       if (account.token != sessione) return;
       _contoApple = conto;
       ripristinabile = true;
-      prodotto = risposta.productDetails.firstOrNull;
+      prodotto = risposta.productDetails.where((d) => d.id == prodottoId).firstOrNull;
+      pacchetti = {for (final d in risposta.productDetails) if (d.id != prodottoId) d.id: d};
       _ricevute ??= store.purchaseStream.listen(
         (ricevute) => unawaited(_verifica(ricevute)),
         onError: (Object _) =>
@@ -110,6 +113,31 @@ class AcquistiPlus extends ChangeNotifier {
     }
   }
 
+  /// Prezzo del pacchetto come lo mostra l'App Store (null se il pacchetto non si può comprare ora).
+  String? prezzoPacchetto(String id) => pacchetti[id]?.price;
+
+  /// Compra un pacchetto di monete con l'App Store. Le monete arrivano solo dopo la verifica del server.
+  Future<String?> compraMonete(String id) async {
+    if (kIsWeb || !Platform.isIOS) return tr('Disponibile solo su iPhone.');
+    if (_contoApple == null) await carica();
+    final articolo = pacchetti[id], conto = _contoApple;
+    if (articolo == null || conto == null) return tr('Questo acquisto non è ancora disponibile sull’App Store.');
+    if (occupato) return null;
+    occupato = true;
+    avviso = null;
+    notifyListeners();
+    try {
+      final avviato = await InAppPurchase.instance.buyConsumable(
+        purchaseParam: PurchaseParam(productDetails: articolo, applicationUserName: conto),
+      );
+      if (!avviato) _fine(tr('Acquisto non avviato. Riprova tra poco.'));
+      return null;
+    } catch (_) {
+      _fine();
+      return tr('Impossibile avviare l’acquisto.');
+    }
+  }
+
   Future<void> ripristina() async {
     if (!ripristinabile || occupato || _ripristinoInCorso) return;
     _ripristinoInCorso = true;
@@ -132,7 +160,10 @@ class AcquistiPlus extends ChangeNotifier {
     }
     for (final ricevuta in ricevute) {
       final surrexi = ricevuta.productID.startsWith('aethra_');
-      if (ricevuta.productID != prodottoId && !surrexi) continue;
+      final monete = ricevuta.productID.startsWith('monete_');
+      if (ricevuta.productID != prodottoId && !surrexi && !monete) continue;
+      // le monete sono consumabili: un «ripristino» non le ridà (le ha già accreditate il server)
+      if (monete && ricevuta.status == PurchaseStatus.restored) continue;
       switch (ricevuta.status) {
         case PurchaseStatus.pending:
           occupato = true;
@@ -163,6 +194,11 @@ class AcquistiPlus extends ChangeNotifier {
             if (sessione != account.token) return;
             if (surrexi) {
               _fine(tr('Fatto: acquisto per Surrexi ricevuto.'));
+              continue;
+            }
+            if (monete) {
+              account.applicaSaldo(esito?['saldo']);
+              _fine(tr('+{n} monete!', {'n': (esito?['monete'] as num? ?? 0).toInt()}));
               continue;
             }
             final (stato, _) = await account.acc('aethra-stato');

@@ -12,6 +12,7 @@ import * as EcoU from "./eco/utenti.js";
 import * as EcoL from "./eco/ledger.js";
 import * as EcoC from "./eco/config.js";
 import * as EcoP from "./eco/pagamenti.js";
+import { verificaTokenApple, BUNDLE_PREDEFINITO as BUNDLE_APPLE } from "./eco/accesso_apple.js";
 import { rispostaPronta } from "./eco/risposte_pronte.js";
 import { copertineAdmin, immagineCasoAdmin } from "./eco/copertine_casi.js";
 import { runpodFetch, elencoPodCompleto, senzaGpu, usaChiamata } from "./eco/runpod.js";
@@ -3640,6 +3641,30 @@ export class Utenti extends DurableObject {
       if (!rec || rec.bloccato) return J({ errore: "Accesso a questo account non consentito." }, 403);
       return J({ token: await this.nuovaSessione(id), profilo: this.pub(rec), nuovo, salvataggio: (await st.get("d:" + id)) || null });
     }
+    if (p === "apple") {
+      // Accedi con Apple: l'account si ritrova con «siwa:<sub>» (Apple manda l'email solo la prima volta)
+      const a = await verificaTokenApple(b.credential, { bundle: this.env.APPLE_BUNDLE_ID || BUNDLE_APPLE, chiama: this.env.APPLE_CHIAVI_FETCH || fetch });
+      if (a.errore) return J({ errore: a.errore }, 401);
+      let id = await st.get("siwa:" + a.sub), nuovo = false, rec;
+      if (!id && a.email && a.emailVerificata) {
+        // stessa email di un account già esistente (non nascosta da Apple): lo collega
+        id = await st.get("e:" + a.email);
+        if (id) await st.put("siwa:" + a.sub, id);
+      }
+      if (!id) {
+        id = hex(crypto.getRandomValues(new Uint8Array(8))); nuovo = true;
+        const email = a.email || ("apple-" + hex(await crypto.subtle.digest("SHA-256", enc(a.sub))).slice(0, 16) + "@privaterelay.appleid.invalid");
+        const base = a.email && !/privaterelay\.appleid\.com$/.test(a.email) ? a.email.split("@")[0] : "giocatore";
+        let nick = (base.toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 12) || "giocatore"); if (nick.length < 3) nick += "000";
+        while (await nickOccupato(st,nick)) nick = nick.slice(0, 12) + Math.floor(Math.random() * 9000 + 1000);
+        rec = { id, codice: await this.nuovoCodice(), email, nick, nome: pulisciNome(b.nome || "") || nick, creato: new Date().toISOString(), provider: "apple", appleSub: a.sub };
+        if (!await salvaIdentita(st,rec)) return J({ errore: "Email o nickname già in uso." }, 409);
+        await st.put("siwa:" + a.sub, id);
+      } else rec = await st.get("u:" + id);
+      if (!rec || rec.bloccato) return J({ errore: "Accesso a questo account non consentito." }, 403);
+      if (!rec.appleSub) { rec.appleSub = a.sub; await st.put("u:" + id, rec); }
+      return J({ token: await this.nuovaSessione(id), profilo: this.pub(rec), nuovo, salvataggio: (await st.get("d:" + id)) || null });
+    }
     if (p === "recupera") {
       // idea 97: codice di 6 cifre via email (serve una chiave Resend nei segreti di Cloudflare)
       const email = String(b.email || "").trim().toLowerCase();
@@ -3649,7 +3674,7 @@ export class Utenti extends DurableObject {
       if (f.n >= 3) return J({ errore: "Hai già chiesto un codice: controlla la posta o riprova tra 10 minuti." }, 429);
       f.n++; await st.put("f:rc-" + email, f);
       const id = await st.get("e:" + email), rec = id && (await st.get("u:" + id));
-      if (rec && rec.provider !== "google") {
+      if (rec && rec.provider !== "google" && rec.provider !== "apple") {
         const codice = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
         await st.put("rc:" + email, { h: hex(await crypto.subtle.digest("SHA-256", enc(codice + rec.id))), t: Date.now(), n: 0 });
         await fetch("https://api.resend.com/emails", {
@@ -3794,6 +3819,7 @@ export class Utenti extends DurableObject {
       via.push("eco:" + id, "percorso:" + id, "plus:" + id, "ticket-weekend:" + id, "podio-circuito:" + id, "affinita-quota:" + id, "qualifica-gratis:" + id);
       for (const pre of ["mv:" + id + ":", "own:" + id + ":", "trm:" + id + ":", "tr-invio:" + id + ":", "tr-parole:" + id + ":"]) for (const [k] of await st.list({ prefix: pre })) via.push(k);
       if (v.codice) via.push("c:" + v.codice);
+      if (v.appleSub) via.push("siwa:" + v.appleSub);
       for (const pre of ["pw:", "pm:"]) for (const [k] of await st.list({ prefix: pre })) if (k.endsWith(":" + id)) via.push(k);
       for (const [k, x] of await st.list({ prefix: "s:" })) if (x && x.id === id) via.push(k);
       for (const k of via) await st.delete(k);
