@@ -380,6 +380,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
         body: Cosmo(
           scena: 'cittadella',
           accento: const Color(0xFFDC385E),
+          lettura: _caso != null, // dentro un caso si legge tanto: velo scuro sopra lo sfondo
           immagine: _caso != null && _sfondo != null ? MemoryImage(_sfondo!) : null,
           child: SafeArea(
             child: Column(children: [

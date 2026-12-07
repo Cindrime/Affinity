@@ -874,7 +874,7 @@ class _CartaPacchetto extends StatelessWidget {
             const SizedBox.square(dimension: 40, child: CustomPaint(painter: MonetaCosmica())),
             const SizedBox(height: 4),
             Text('${p.monete}', style: serif(24, spacing: 0)),
-            Text(p.bonus > 0 ? tr('+{bonus} in regalo', {'bonus': p.bonus}) : 'monete', style: const TextStyle(color: kSmorto, fontSize: 12)),
+            Text(p.bonus > 0 ? tr('+{bonus} in regalo', {'bonus': p.bonus}) : tr('monete'), style: const TextStyle(color: kSmorto, fontSize: 12)),
             const Spacer(),
             PulsanteOro(p.prezzo, altezza: 36, dimensione: 15, onTap: onTap),
           ]),

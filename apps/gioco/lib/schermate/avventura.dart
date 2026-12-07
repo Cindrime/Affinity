@@ -369,7 +369,7 @@ class SchermataCostellazioni extends StatelessWidget {
     final ris = gioco.progressi.risolti;
     final accese = temi.where((t) => per[t]!.every((e) => ris.contains(e.id))).length;
     return Scaffold(
-      body: Cosmo(scena: 'avventura', intensitaNebulosa: .43, accento: kCiano,
+      body: Cosmo(scena: 'avventura', intensitaNebulosa: .43, accento: kCiano, lettura: true,
         child: SafeArea(
           child: Column(children: [
             Intestazione(gioco: gioco, titolo: tr('Costellazioni')),
