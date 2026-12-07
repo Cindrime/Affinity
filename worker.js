@@ -867,6 +867,21 @@ function seraleTorneo(d = new Date()) {
 }
 
 // chiave dello storage per un enigma: quelli di Aethra sono «q:000000123», quelli del catalogo dell'app «cb:<id>»
+// Indizi da rifare mandati dall'admin: { indice, motivo } (uno solo) oppure { indizi: [{ indice, motivo }, ...] }.
+function indiziSegnalati(b, quanti) {
+  const pulisci = (m) => String(m || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 200);
+  const lista = Array.isArray(b.indizi) ? b.indizi.slice(0, 8) : [{ indice: b.indice, motivo: b.motivo }];
+  const out = [], visti = new Set();
+  for (const x of lista) {
+    const indice = Math.floor(+(x && x.indice)), motivo = pulisci((x && x.motivo) || b.motivo);
+    if (!(indice >= 0 && indice < quanti)) return { errore: "Indizio non valido." };
+    if (motivo.length < 3) return { errore: "Scrivi perché è sbagliato." };
+    if (!visti.has(indice)) { visti.add(indice); out.push({ indice, motivo }); }
+  }
+  if (!out.length) return { errore: "Scegli almeno un indizio." };
+  return out;
+}
+
 function chiaveEnigma(id) {
   const t = String(id || "");
   if (t.startsWith("aehtra-")) { const n = +t.slice(7); return n > 0 ? "q:" + String(n).padStart(9, "0") : null; }
@@ -993,7 +1008,12 @@ export class Raccolta extends DurableObject {
       // pollice giù dei giocatori su un indizio: va nel pannello admin
       if (e && e.tipo === "indizio_voto" && e.voto === -1 && typeof e.enigma === "string") {
         const k = "sg:" + e.enigma.slice(0, 60) + ":" + (+e.indizio || 0), v = (await st.get(k)) || { enigma: e.enigma, indizio: +e.indizio || 0, testo: String(e.testo || "").slice(0, 300), n: 0 };
-        v.n++; v.ultimo = ora; await st.put(k, v);
+        v.n++; v.ultimo = ora;
+        // in che lingua giocava chi l'ha bocciato (dalle build di dicembre 2026 in poi)
+        if (!v.parola && typeof e.parola === "string") v.parola = e.parola.toLowerCase().trim().slice(0, 60);
+        const lg = String(e.lingua || "");
+        if (["it", "en", "es", "pt", "fr", "de"].includes(lg)) v.lingue = { ...(v.lingue || {}), [lg]: ((v.lingue || {})[lg] || 0) + 1 };
+        await st.put(k, v);
         continue;
       }
       // 👍/👎 dei giocatori su tutto l'enigma: con troppi 👎 torna da solo ad Aethra e l'admin lo vede
@@ -1229,6 +1249,17 @@ export class Raccolta extends DurableObject {
       return Response.json({ ok: true });
     }
     return null;
+  }
+  // Segna uno o più indizi sbagliati: l'enigma va in revisione e Mira (Rifai) riscrive SOLO quelli.
+  async segnaIndizi(k, v, scelti) {
+    const st = this.ctx.storage, quando = new Date().toISOString(), indici = new Set(scelti.map((x) => x.indice));
+    v.segnalati = (v.segnalati || []).filter((x) => !indici.has(x.indice));
+    for (const { indice, motivo } of scelti) v.segnalati.push({ indice, indizio: v.indizi[indice], motivo, quando });
+    v.stato = "revisione"; await st.put(k, v);
+    const er = (await st.get("qErrori")) || [];
+    for (const { indice, motivo } of scelti) er.push({ parola: v.parola, indizio: v.indizi[indice], motivo });
+    await st.put("qErrori", er.slice(-200));
+    for (const { indice, motivo } of scelti) await this.evento({ tipo: "indizio_sbagliato", enigma: v.id, parola: v.parola, indice, indizio: v.indizi[indice], motivo, indizi: v.indizi });
   }
   async evento(x) {
     const st = this.ctx.storage, n = ((await st.get("eN")) || 0) + 1;
@@ -1533,7 +1564,20 @@ export class Raccolta extends DurableObject {
       const m = await st.list({ prefix: "sg:" }), out = [];
       for (const [k, v] of m) out.push({ ...v, chiave: k });
       out.sort((a, b) => b.n - a.n);
-      return Response.json({ segnalazioni: out.slice(0, 200) });
+      const lista = out.slice(0, 200), enigmi = {};
+      // per ogni enigma segnalato: la versione che c'è sul server (enigmi di Mira e quelli del catalogo già toccati),
+      // i 👍/👎 su tutto l'enigma e i numeri delle partite, così l'admin decide senza aprire altre schede
+      for (const id of new Set(lista.map((x) => x.enigma))) {
+        const k = chiaveEnigma(id), v = k ? await st.get(k) : null, d = {};
+        if (v) Object.assign(d, { parola: v.parola, indizi: v.indizi || [], stato: v.stato || "", difficolta: v.difficolta || "", lingue: Object.keys(v.lingue || {}), origine: k.startsWith("q:") ? "mira" : "catalogo" });
+        const ev = await st.get("ev:" + id);
+        if (ev) d.voti = { su: ev.tsu || 0, giu: ev.tgiu || 0 };
+        const parola = d.parola || (ev && ev.parola) || (lista.find((x) => x.enigma === id && x.parola) || {}).parola;
+        const pd = parola ? await st.get("pd:" + String(parola).toLowerCase()) : null;
+        if (pd && pd.g > 0) d.partite = { giocate: pd.g, vinte: pd.v || 0, indizi: +((pd.i || 0) / pd.g).toFixed(1) };
+        enigmi[id] = d;
+      }
+      return Response.json({ segnalazioni: lista, enigmi });
     }
     if (pth === "/api/mappa") {
       const st = this.ctx.storage, m = await st.list({ prefix: "m:" }), parole = {}, soglia = await this.sogliaMappa();
@@ -1584,14 +1628,9 @@ export class Raccolta extends DurableObject {
       const st = this.ctx.storage; let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
       const n = +String(b.id || "").replace("aehtra-", ""), k = "q:" + String(n).padStart(9, "0"), v = n && (await st.get(k));
       if (!v) return Response.json({ errore: "Enigma non trovato." }, { status: 404 });
-      const i = Math.floor(+b.indice), motivo = String(b.motivo || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 200);
-      if (!(i >= 0 && i < (v.indizi || []).length)) return Response.json({ errore: "Indizio non valido." }, { status: 400 });
-      if (motivo.length < 3) return Response.json({ errore: "Scrivi perché è sbagliato." }, { status: 400 });
-      v.segnalati = (v.segnalati || []).filter((x) => x.indice !== i);
-      v.segnalati.push({ indice: i, indizio: v.indizi[i], motivo, quando: new Date().toISOString() });
-      v.stato = "revisione"; await st.put(k, v);
-      const er = (await st.get("qErrori")) || []; er.push({ parola: v.parola, indizio: v.indizi[i], motivo }); await st.put("qErrori", er.slice(-200));
-      await this.evento({ tipo: "indizio_sbagliato", enigma: v.id, parola: v.parola, indice: i, indizio: v.indizi[i], motivo, indizi: v.indizi });
+      const scelti = indiziSegnalati(b, (v.indizi || []).length);
+      if (scelti.errore) return Response.json({ errore: scelti.errore }, { status: 400 });
+      await this.segnaIndizi(k, v, scelti);
       return Response.json({ ok: true });
     }
     // enigmi del catalogo dell'app (quelli scritti prima di Aethra): l'admin li controlla e, se serve, li manda in revisione
@@ -1757,15 +1796,10 @@ export class Raccolta extends DurableObject {
         await st.put(k, v); await st.put("qVersione", ((await st.get("qVersione")) || 0) + 1);
         return Response.json({ ok: true });
       }
-      const i = Math.floor(+b.indice), motivo = String(b.motivo || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 200);
-      if (!(i >= 0 && i < v.indizi.length)) return Response.json({ errore: "Indizio non valido." }, { status: 400 });
-      if (motivo.length < 3) return Response.json({ errore: "Scrivi perché è sbagliato." }, { status: 400 });
-      v.segnalati = (v.segnalati || []).filter((x) => x.indice !== i);
-      v.segnalati.push({ indice: i, indizio: v.indizi[i], motivo, quando: new Date().toISOString() });
-      v.stato = "revisione"; await st.put(k, v);
+      const scelti = indiziSegnalati(b, v.indizi.length);
+      if (scelti.errore) return Response.json({ errore: scelti.errore }, { status: 400 });
+      await this.segnaIndizi(k, v, scelti);
       await st.put("qVersione", ((await st.get("qVersione")) || 0) + 1);
-      const er = (await st.get("qErrori")) || []; er.push({ parola: v.parola, indizio: v.indizi[i], motivo }); await st.put("qErrori", er.slice(-200));
-      await this.evento({ tipo: "indizio_sbagliato", enigma: v.id, parola: v.parola, indice: i, indizio: v.indizi[i], motivo, indizi: v.indizi });
       return Response.json({ ok: true });
     }
     if (pth === "/api/catalogo-revisione") {

@@ -774,6 +774,8 @@ class _SchermataPartitaState extends State<SchermataPartita> {
       'enigma': widget.enigma.id,
       'indizio': i + 1,
       'testo': widget.enigma.indizi[i],
+      'parola': widget.enigma.parola,
+      'lingua': Lingua.codice.value,
       'voto': buono ? 1 : -1,
     });
   }
