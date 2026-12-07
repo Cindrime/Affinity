@@ -57,6 +57,10 @@ void proveDuello({bool suDispositivo = false}) {
         }
         leggibile('Si serve spesso come contorno.');
         expect(find.text('lattuga'),findsNothing);
+        // il libro si apre anche con un solo indizio (build 639: era spento e sembrava rotto)
+        await t.tap(find.byTooltip('Indizi già letti')); await tempo();
+        expect(find.textContaining('da scoprire'),findsOneWidget);
+        Navigator.pop(t.element(find.textContaining('da scoprire'))); await tempo();
         await t.tap(find.text('Indizio')); await tempo();
         await t.tap(find.text('Indizio')); await tempo();
         leggibile('Pianta erbacea coltivata per le foglie commestibili consumate spesso crude.');

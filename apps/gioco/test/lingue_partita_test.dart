@@ -179,11 +179,13 @@ void main() {
           child: SchermataPartita(gioco: g, enigma: chiave, modo: Modo.daily, titolo: 'DAILY'))));
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text(chiave.indizi.first), findsWidgets, reason: 'primo indizio nella lingua $l');
-      // «chiave» in italiano non è una parola della lingua: non dà percentuali
-      expect(g.sasd.conosce('chiave'), isFalse);
-      await _scrivi(tester, 'chiave', invia: tr('Invia'));
-      expect(find.textContaining('chiave'), findsWidgets);
-      expect(find.textContaining('chiave ·'), findsNothing, reason: 'nessuna percentuale per una parola italiana');
+      // una parola italiana lontana non è una parola della lingua: non dà percentuali
+      // («chiave» no: in portoghese è un errore di battitura di «chave», la soluzione)
+      expect(g.sasd.conosce('chiavistello'), isFalse);
+      expect(g.sasd.riconosci(chiave, 'chiavistello').parola, isNull);
+      await _scrivi(tester, 'chiavistello', invia: tr('Invia'));
+      expect(find.textContaining('chiavistello'), findsWidgets);
+      expect(find.textContaining('chiavistello ·'), findsNothing, reason: 'nessuna percentuale per una parola italiana');
       await _scrivi(tester, ponte, invia: tr('Invia'));
       final pPonte = g.sasd.valuta(chiave, ponte).percentuale!;
       expect(pPonte, greaterThan(0), reason: '«$ponte» è una parola $l');
@@ -255,25 +257,48 @@ List<String> _paroleDi(Iterable<String> indizi) => [
 
 void _controllaTastiera(String l) {
   final accenti = Tastiera.accentiPerLingua[l]!;
+  final varianti = Tastiera.varianti(l);
   final tasti = find.descendant(of: find.byType(Tastiera), matching: find.byType(Text));
   final scritte = {for (final e in tasti.evaluate()) (e.widget as Text).data};
+  // come sull'iPhone: gli accenti si raggiungono tenendo premuta la lettera base, l'apostrofo ha il suo tasto
   for (final a in accenti) {
-    expect(scritte, contains(a), reason: 'tasto «$a» in $l');
+    if (a == "'") {
+      expect(scritte, contains(a), reason: 'tasto apostrofo in $l');
+    } else {
+      final base = senzaAccenti(a)[0];
+      expect(scritte, contains(base), reason: 'tasto «$base» per «$a» in $l');
+      expect(varianti[base], contains(a), reason: '«$a» tenendo premuto «$base» in $l');
+    }
   }
   for (final it in ['ì', 'ò'].where((x) => !accenti.contains(x))) {
-    expect(scritte, isNot(contains(it)), reason: 'nessun tasto italiano «$it» in $l');
+    expect(varianti.values.expand((v) => v), isNot(contains(it)), reason: 'nessun accento italiano «$it» in $l');
   }
   expect(scritte, contains(tr('spazio')));
   if (l != 'it') expect(scritte, isNot(contains('spazio')), reason: '«spazio» tradotto in $l');
 }
 
-/// Scrive [parola] toccando i tasti della tastiera del gioco (anche quelli accentati) e la invia.
+/// Scrive [parola] toccando i tasti della tastiera del gioco e la invia. Le lettere accentate si
+/// scrivono come sull'iPhone: si tiene premuta la lettera base, si scorre sulla variante e si lascia.
 Future<void> _scrivi(WidgetTester tester, String parola, {String? invia}) async {
   final tastiera = find.byType(Tastiera);
+  final varianti = Tastiera.varianti(Lingua.codice.value);
   for (final c in parola.split('')) {
-    final tasto = find.descendant(of: tastiera, matching: find.text(c == ' ' ? tr('spazio') : c));
-    expect(tasto, findsWidgets, reason: 'manca il tasto «$c» per scrivere «$parola»');
-    await tester.tap(tasto.first, warnIfMissed: false);
+    final base = c == ' ' || c == "'" ? c : senzaAccenti(c)[0];
+    final tasto = find.descendant(of: tastiera, matching: find.text(c == ' ' ? tr('spazio') : base));
+    expect(tasto, findsWidgets, reason: 'manca il tasto «$base» per scrivere «$parola»');
+    if (base == c) {
+      await tester.tap(tasto.first, warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 30));
+      continue;
+    }
+    final i = varianti[base]?.indexOf(c) ?? -1;
+    expect(i, greaterThanOrEqualTo(0), reason: '«$c» non si raggiunge da «$base»');
+    final gesto = await tester.startGesture(tester.getCenter(tasto.first));
+    await tester.pump(const Duration(milliseconds: 450));
+    final voce = find.text(c).last; // la bolla delle varianti sopra il tasto
+    await gesto.moveTo(tester.getCenter(voce));
+    await tester.pump();
+    await gesto.up();
     await tester.pump(const Duration(milliseconds: 30));
   }
   await tester.tap(find.descendant(of: tastiera, matching: find.text(invia ?? tr('Invia'))).first, warnIfMissed: false);

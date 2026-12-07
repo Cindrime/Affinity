@@ -2571,5 +2571,9 @@
  "Mitico": "Mythic",
  "Impossibile": "Impossible",
  "ENIGMA {n} DI {tot}": "RIDDLE {n} OF {tot}",
- "{tema} · LIVELLO {n}": "{tema} · LEVEL {n}"
+ "{tema} · LIVELLO {n}": "{tema} · LEVEL {n}",
+ "«{t}»? Forse:": "«{t}»? Maybe:",
+ "{punti} → {punti2} punti\n{monete} → {monete2} monete": "{punti} → {punti2} points\n{monete} → {monete2} coins",
+ "Resta {n} indizio da scoprire": "{n} hint left to discover",
+ "Restano {n} indizi da scoprire": "{n} hints left to discover"
 }
