@@ -1041,6 +1041,11 @@ test("Produzioni di Mira sulla A100: il guardiano legge gli interruttori e manda
   assert.ok(!e.macchina.dettaglio.includes("<"));
   const c = (await a.chiama("/api/gestione/casi", { token: admin.token })).j;
   assert.equal(c.produzione.pausa, true); assert.equal(c.produzione.macchina.stato, "ferma");
+  // una seconda macchina (A6000 solo enigmi): il pannello somma
+  await a.chiama("/api/produzione-mira" + k, { corpo: { nome: "A6000", enigmi: { stato: "lavora", processi: 3, dettaglio: "3 gruppi" } } });
+  const e2 = (await a.chiama("/api/gestione/pausa-enigmi-stato", { token: admin.token })).j;
+  assert.equal(e2.macchina.processi, 5); assert.equal(e2.macchina.stato, "lavora"); assert.match(e2.macchina.dettaglio, /A6000: 3 gruppi/);
+  assert.equal((await a.chiama("/api/gestione/casi", { token: admin.token })).j.produzione.macchina.stato, "ferma");
 });
 
 test("Rendi/togli admin a un giocatore, dalla scheda Giocatori del pannello nell'app", async () => {
