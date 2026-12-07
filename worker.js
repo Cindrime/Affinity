@@ -1831,6 +1831,8 @@ export class Raccolta extends DurableObject {
         v.storia.push({ indice: s.indice, prima: v.indizi[s.indice], dopo: testo, motivo: s.motivo, quando: ora });
         v.indizi[s.indice] = testo;
       }
+      // enigmi v2 (6 lingue, 7/12/2026): Mira rimanda anche le altre lingue con l'indizio nuovo
+      if (b.lingue && typeof b.lingue === "object" && !Array.isArray(b.lingue) && v.lingue) v.lingue = b.lingue;
       v.segnalati = []; v.stato = "nuovo"; v.rivisto = (v.rivisto || 0) + 1; v.tornato = true; v.tornatoQuando = ora; await st.put(k, v);
       return Response.json({ ok: true });
     }
