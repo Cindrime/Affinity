@@ -28,6 +28,10 @@ class SchermataAdmin extends StatefulWidget {
   final Map<String, dynamic>? numeriProva;
   final Map<String, dynamic>? pagellaProva;
   final Map<String, Map<String, dynamic>>? catalogoProva;
+  /// Numerini della home (prove): come la risposta di /api/gestione/numerini.
+  final Map<String, dynamic>? numeriniProva;
+  final List<Map<String, dynamic>>? registroProva;
+  final List<Map<String, dynamic>>? backupProva;
   final int schedaIniziale;
   final bool dettaglio;
   const SchermataAdmin({
@@ -39,6 +43,9 @@ class SchermataAdmin extends StatefulWidget {
     this.numeriProva,
     this.pagellaProva,
     this.catalogoProva,
+    this.numeriniProva,
+    this.registroProva,
+    this.backupProva,
     this.schedaIniziale = 0,
     this.dettaglio = false,
   });
@@ -47,7 +54,7 @@ class SchermataAdmin extends StatefulWidget {
 }
 
 class _SchermataAdminState extends State<SchermataAdmin> {
-  static const _nomi = ['Enigmi', 'Catalogo', 'Segnalati', 'Categorie', 'Pagella', 'Numeri', 'Diagnostica', 'Giocatori e regali', 'Espansioni', 'Parole', 'Surrexi', 'Casi Detective', 'Rivali di Allusive', 'Aspetto, premi e negozio'];
+  static const _nomi = ['Enigmi', 'Catalogo', 'Segnalati', 'Categorie', 'Pagella', 'Numeri', 'Diagnostica', 'Giocatori e regali', 'Espansioni', 'Parole', 'Surrexi', 'Casi Detective', 'Rivali di Allusive', 'Aspetto, premi e negozio', 'Registro azioni', 'Backup'];
 
   List<Widget> get _pagine => [
     _Enigmi(gioco: widget.gioco, prova: widget.enigmiProva),
@@ -64,9 +71,82 @@ class _SchermataAdminState extends State<SchermataAdmin> {
     _CasiAdmin(gioco: widget.gioco),
     RivaliClassica(gioco: widget.gioco, admin: true),
     AspettoAdmin(gioco: widget.gioco),
+    _RegistroAzioni(gioco: widget.gioco, prova: widget.registroProva),
+    _BackupPagina(gioco: widget.gioco, prova: widget.backupProva),
   ];
 
-  Widget _voce(int indice, String descrizione, IconData icona, Color accento) {
+  // ---- numerini (dicembre 2026): quante cose aspettano l'admin in ogni sezione, come i pallini rossi delle app
+  static const _visteErrori = 'admin_errori_visti';
+  Map<String, dynamic>? _num;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.dettaglio) _caricaNumerini();
+  }
+
+  Future<void> _caricaNumerini() async {
+    if (widget.numeriniProva != null || widget.enigmiProva != null) {
+      setState(() => _num = widget.numeriniProva);
+      return;
+    }
+    final dal = widget.gioco.prefs.getString(_visteErrori);
+    final (j, _) = await widget.gioco.account.gestione('numerini${dal == null ? '' : '?errori_dal=${Uri.encodeQueryComponent(dal)}'}');
+    if (mounted && j != null) setState(() => _num = j);
+  }
+
+  int _n(String k) => (_num?[k] as num?)?.toInt() ?? 0;
+
+  /// Numerino di una sezione della home (0 = niente da guardare).
+  int _numerino(int indice) => switch (indice) {
+        0 => _n('enigmi'),
+        2 => _n('segnalati'),
+        3 => _n('categorie'),
+        6 => _n('problemi') + _n('errori'),
+        9 => _n('parole'),
+        11 => _n('casi'),
+        _ => 0,
+      };
+
+  /// Il backup più recente ha più di 2 giorni (o non c'è): la voce Backup mostra «!».
+  bool get _backupVecchio {
+    if (_num == null) return false;
+    final q = DateTime.tryParse('${(_num!['backup'] as Map?)?['quando'] ?? ''}');
+    return q == null || DateTime.now().difference(q).inHours > 48;
+  }
+
+  String? get _notaBackup {
+    if (_num == null) return null;
+    final b = _num!['backup'] as Map?;
+    final q = DateTime.tryParse('${b?['quando'] ?? ''}');
+    if (q == null) return 'Nessun backup trovato: toccami e fanne uno';
+    return 'Ultimo ${quandoAdmin(q)} · ${b?['quanti'] ?? 7} copie salvate';
+  }
+
+  String? get _notaRegistro {
+    final a = _num?['ultimaAzione'] as Map?;
+    if (a == null) return null;
+    final q = DateTime.fromMillisecondsSinceEpoch((a['quando'] as num? ?? 0).toInt());
+    final chi = '${a['chi'] ?? ''}';
+    return 'Ultima: ${a['azione']}${chi.isEmpty ? '' : ' · @$chi'} · ${quandoAdmin(q)}';
+  }
+
+  String get _riepilogo {
+    if (_num == null) return 'Proposte, catalogo e segnalazioni. Scegli una sezione per iniziare.';
+    final parti = <String>[
+      if (_n('enigmi') > 0) '${_n('enigmi')} enigmi da decidere',
+      if (_n('segnalati') > 0) '${_n('segnalati')} segnalazioni',
+      if (_n('casi') > 0) '${_n('casi')} gialli',
+      if (_n('parole') > 0) '${_n('parole')} parole',
+      if (_n('categorie') > 0) '${_n('categorie')} categorie',
+      if (_n('problemi') + _n('errori') > 0) '${_n('problemi') + _n('errori')} problemi o errori nuovi',
+    ];
+    if (parti.isEmpty) return 'Tutto in ordine: niente da guardare adesso.';
+    return 'Da guardare: ${parti.join(', ')}. I numerini rossi ti dicono dove.';
+  }
+
+  Widget _voce(int indice, String descrizione, IconData icona, Color accento, {String? nota, bool allarme = false}) {
+    final n = _numerino(indice);
     return Padding(
       padding: const EdgeInsets.only(bottom: 9),
       child: Material(
@@ -86,9 +166,18 @@ class _SchermataAdminState extends State<SchermataAdmin> {
             child: Icon(icona, color: accento, size: 22),
           ),
           title: Text(_nomi[indice], style: const TextStyle(color: kTesto, fontWeight: FontWeight.w800)),
-          subtitle: Text(descrizione, style: const TextStyle(color: kSmorto, fontSize: 12)),
-          trailing: const Icon(Icons.chevron_right_rounded, color: kOroChiaro),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(
+          subtitle: Text(nota ?? descrizione, style: TextStyle(color: allarme ? kArancio : kSmorto, fontSize: 12)),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (n > 0 || allarme) Numerino(allarme && n == 0 ? '!' : (n > 99 ? '99+' : '$n')),
+            const Icon(Icons.chevron_right_rounded, color: kOroChiaro),
+          ]),
+          onTap: () async {
+            // Aprendo la Diagnostica gli errori di adesso diventano «visti»: il numerino riparte da zero.
+            if (indice == 6 && widget.numeriniProva == null) {
+              await widget.gioco.prefs.setString(_visteErrori, DateTime.now().toUtc().toIso8601String());
+            }
+            if (!mounted) return;
+            await Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => SchermataAdmin(gioco: widget.gioco,
               enigmiProva: widget.enigmiProva,
               utentiProva: widget.utentiProva,
@@ -96,9 +185,14 @@ class _SchermataAdminState extends State<SchermataAdmin> {
               numeriProva: widget.numeriProva,
               pagellaProva: widget.pagellaProva,
               catalogoProva: widget.catalogoProva,
+              numeriniProva: widget.numeriniProva,
+              registroProva: widget.registroProva,
+              backupProva: widget.backupProva,
               schedaIniziale: indice,
               dettaglio: true),
-          )),
+            ));
+            if (mounted && !widget.dettaglio) _caricaNumerini();
+          },
         ),
       ),
     );
@@ -145,8 +239,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
                 altezzaArte: 90, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('Revisione e pubblicazione', style: serif(24)),
                   const SizedBox(height: 6),
-                  const Text('Proposte, catalogo e segnalazioni. Scegli una sezione per iniziare.',
-                    style: TextStyle(color: kSmorto, height: 1.4)),
+                  Text(_riepilogo, style: const TextStyle(color: kSmorto, height: 1.4)),
                 ]))),
             _gruppo('Contenuti', 'Revisione e organizzazione degli enigmi', Icons.auto_awesome_rounded, [
               _voce(0, 'Approva, revisiona o scarta le proposte', Icons.extension_rounded, kOroChiaro),
@@ -172,6 +265,11 @@ class _SchermataAdminState extends State<SchermataAdmin> {
             _gruppo('Aspetto del gioco', 'Immagini e scritte nuove senza aggiornare l’app', Icons.palette_rounded, [
               _voce(13, 'Crea premi, skin e bundle; cambia immagini e scritte', Icons.brush_rounded, const Color(0xFFBBA6FF)),
             ], const Color(0xFFBBA6FF)),
+            _gruppo('Sicurezza', 'Copie dei dati e chi ha fatto cosa', Icons.shield_rounded, [
+              _voce(15, 'Copie di giocatori ed enigmi, ogni notte', Icons.backup_rounded, const Color(0xFF8FE5BE),
+                  nota: _notaBackup, allarme: _backupVecchio),
+              _voce(14, 'Chi ha fatto cosa nel pannello, e quando', Icons.history_rounded, kOroChiaro, nota: _notaRegistro),
+            ], const Color(0xFF8FE5BE)),
           ])),
       ]))),
     );
@@ -2280,8 +2378,6 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
             label: const Text('CSV', style: TextStyle(color: kOroChiaro)),
           ),
         ]),
-        _Backup(gioco: widget.gioco),
-        const SizedBox(height: 10),
         if (_utenti.any((u) => u['sospetti'] is Map))
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
@@ -2801,17 +2897,30 @@ class _PagellaState extends State<_Pagella> with AutomaticKeepAliveClientMixin {
 /// Idea 39: backup notturni (ogni notte alle 3, si tengono gli ultimi 7) e ripristino.
 class _Backup extends StatefulWidget {
   final Gioco gioco;
-  const _Backup({required this.gioco});
+  final bool aperto;
+  final List<Map<String, dynamic>>? prova;
+  const _Backup({required this.gioco, this.aperto = false, this.prova});
   @override
   State<_Backup> createState() => _BackupState();
 }
 
 class _BackupState extends State<_Backup> {
   List<Map<String, dynamic>>? _l;
-  bool _aperto = false, _lavoro = false;
+  late bool _aperto = widget.aperto;
+  bool _lavoro = false;
   String? _erroreElenco;
 
+  @override
+  void initState() {
+    super.initState();
+    if (_aperto) _carica();
+  }
+
   Future<void> _carica() async {
+    if (widget.prova != null) {
+      setState(() => _l = widget.prova);
+      return;
+    }
     final (j, errore) = await widget.gioco.account.gestione('backup-elenco');
     if (mounted) setState(() {
       _erroreElenco = errore;
@@ -2820,6 +2929,11 @@ class _BackupState extends State<_Backup> {
   }
 
   void _avviso(String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+
+  static String _titolo(Map<String, dynamic> b) {
+    final q = DateTime.tryParse('${b['quando'] ?? ''}');
+    return q == null ? '${b['data']}' : 'Fatto ${quandoAdmin(q)}';
+  }
 
   Future<void> _ora() async {
     setState(() => _lavoro = true);
@@ -2896,7 +3010,8 @@ class _BackupState extends State<_Backup> {
             for (final b in _l ?? const <Map<String, dynamic>>[])
               ListTile(
                 dense: true,
-                title: Text('${b['data']}', style: const TextStyle(color: kTesto)),
+                title: Text(_titolo(b),
+                    style: const TextStyle(color: kTesto)),
                 subtitle: Text('${(b['chiavi'] as Map?)?['utenti'] ?? 0} chiavi giocatori · ${(b['chiavi'] as Map?)?['raccolta'] ?? 0} enigmi e voti',
                     style: const TextStyle(color: kSmorto, fontSize: 12)),
                 trailing: TextButton(onPressed: _lavoro ? null : () => _ripristina(b), child: const Text('Ripristina', style: TextStyle(color: kOroChiaro))),
@@ -3782,4 +3897,156 @@ Future<void> cambiaPortata(BuildContext context, Gioco g, Map<String, dynamic> e
   e['portata'] = scelta;
   e['motivoPortata'] = (j?['motivo'] as String?) ?? "cambiata dall'admin";
   aggiorna();
+}
+
+
+// ---------------------------------------------------------------- sicurezza (dicembre 2026)
+
+/// Pallino rosso con un numero, come le notifiche delle app.
+class Numerino extends StatelessWidget {
+  final String testo;
+  const Numerino(this.testo, {super.key});
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(right: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+        constraints: const BoxConstraints(minWidth: 22),
+        decoration: BoxDecoration(color: const Color(0xFFE5484D), borderRadius: BorderRadius.circular(11)),
+        child: Text(testo, textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+      );
+}
+
+/// «oggi alle 03:02», «ieri alle 21:40», «il 4/12 alle 10:15», nell'ora del telefono.
+String quandoAdmin(DateTime t, {DateTime? adesso}) {
+  final l = t.toLocal(), ora = (adesso ?? DateTime.now()).toLocal();
+  final hh = '${l.hour.toString().padLeft(2, '0')}:${l.minute.toString().padLeft(2, '0')}';
+  final giorno = DateTime(l.year, l.month, l.day), oggi = DateTime(ora.year, ora.month, ora.day);
+  final diff = oggi.difference(giorno).inDays;
+  if (diff == 0) {
+    final min = ora.difference(l).inMinutes;
+    if (min >= 0 && min < 1) return 'adesso';
+    if (min >= 0 && min < 60) return '$min min fa';
+    return 'oggi alle $hh';
+  }
+  if (diff == 1) return 'ieri alle $hh';
+  return 'il ${l.day}/${l.month} alle $hh';
+}
+
+/// Backup: dove stanno, quando è stato fatto l'ultimo, e un tasto per farne uno subito.
+class _BackupPagina extends StatelessWidget {
+  final Gioco gioco;
+  final List<Map<String, dynamic>>? prova;
+  const _BackupPagina({required this.gioco, this.prova});
+  @override
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+        Material(
+          color: const Color(0xFF172036),
+          borderRadius: BorderRadius.circular(14),
+          child: const Padding(
+            padding: EdgeInsets.all(14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Dove stanno', style: TextStyle(color: kOroChiaro, fontWeight: FontWeight.w800)),
+              SizedBox(height: 6),
+              Text('In un archivio separato sul server del gioco (Cloudflare). Ogni notte alle 3 si salva una copia di tutti i giocatori '
+                  'e di tutti gli enigmi; si tengono le ultime 7. Puoi anche farne una adesso, per esempio prima di un cambiamento grosso.',
+                  style: TextStyle(color: kSmorto, height: 1.4)),
+              SizedBox(height: 8),
+              Text('«Ripristina» rimette i dati com’erano in quella copia: per un solo giocatore oppure per tutto il gioco.',
+                  style: TextStyle(color: kSmorto, height: 1.4, fontSize: 12.5)),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 12),
+        _Backup(gioco: gioco, aperto: true, prova: prova),
+      ]);
+}
+
+/// Registro delle azioni: chi ha fatto cosa nel pannello admin, e quando (le più recenti in alto).
+class _RegistroAzioni extends StatefulWidget {
+  final Gioco gioco;
+  final List<Map<String, dynamic>>? prova;
+  const _RegistroAzioni({required this.gioco, this.prova});
+  @override
+  State<_RegistroAzioni> createState() => _RegistroAzioniState();
+}
+
+class _RegistroAzioniState extends State<_RegistroAzioni> {
+  List<Map<String, dynamic>>? _azioni;
+  String? _errore, _cerca;
+
+  @override
+  void initState() {
+    super.initState();
+    _carica();
+  }
+
+  Future<void> _carica() async {
+    if (widget.prova != null) {
+      setState(() => _azioni = widget.prova);
+      return;
+    }
+    setState(() => _errore = null);
+    final (j, e) = await widget.gioco.account.gestione('registro');
+    if (!mounted) return;
+    setState(() {
+      _errore = e;
+      _azioni = [for (final x in j?['azioni'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_errore != null) return ErroreCaricamento(_errore!, riprova: _carica);
+    if (_azioni == null) return const Center(child: CircularProgressIndicator(color: kOro));
+    final q = (_cerca ?? '').trim().toLowerCase();
+    final lista = q.isEmpty ? _azioni! : _azioni!.where((a) => '${a['azione']} ${a['chi']}'.toLowerCase().contains(q)).toList();
+    String? giornoPrima;
+    return RefreshIndicator(
+      onRefresh: _carica,
+      color: kOro,
+      child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+        TextField(
+          style: const TextStyle(color: kTesto),
+          decoration: const InputDecoration(prefixIcon: Icon(Icons.search_rounded, color: kSmorto), hintText: 'Cerca (es. regalo, approvato, @nome)'),
+          onChanged: (v) => setState(() => _cerca = v),
+        ),
+        const SizedBox(height: 8),
+        if (lista.isEmpty)
+          const Padding(padding: EdgeInsets.all(16), child: Text('Ancora nessuna azione registrata.', style: TextStyle(color: kSmorto))),
+        for (final a in lista) ...() {
+          final t = DateTime.fromMillisecondsSinceEpoch((a['quando'] as num? ?? 0).toInt()).toLocal();
+          final giorno = '${t.day}/${t.month}/${t.year}';
+          final intestazione = giorno != giornoPrima;
+          giornoPrima = giorno;
+          final chi = '${a['chi'] ?? ''}';
+          final testo = '${a['azione'] ?? ''}';
+          final grave = testo.startsWith('RIPRISTINO') || testo.contains('eliminato') || testo.contains('tolto admin') || testo.startsWith('bloccato');
+          return [
+            if (intestazione)
+              Padding(padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
+                  child: Text(_titoloGiorno(t), style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w800))),
+            ListTile(
+              dense: true,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              leading: Icon(grave ? Icons.warning_amber_rounded : Icons.check_circle_outline_rounded,
+                  color: grave ? kArancio : const Color(0xFF8FE5BE), size: 20),
+              title: Text(testo, style: const TextStyle(color: kTesto)),
+              subtitle: Text('${chi.isEmpty ? 'sistema' : '@$chi'} · ${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}',
+                  style: const TextStyle(color: kSmorto, fontSize: 12)),
+            ),
+          ];
+        }(),
+      ]),
+    );
+  }
+
+  static String _titoloGiorno(DateTime t) {
+    final ora = DateTime.now(), oggi = DateTime(ora.year, ora.month, ora.day);
+    final d = oggi.difference(DateTime(t.year, t.month, t.day)).inDays;
+    if (d == 0) return 'Oggi';
+    if (d == 1) return 'Ieri';
+    const mesi = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+    return '${t.day} ${mesi[t.month - 1]}';
+  }
 }
