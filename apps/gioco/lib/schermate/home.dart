@@ -973,7 +973,9 @@ class _OrbeAccessoHome extends StatelessWidget {
           child: OrbeInFormazione(tempo: tempo, gruppo: gruppo, evoluta: evoluta,
             scena: scena, segno: segno, colore: colore, medaglione: TemaFesta.medaglione(posto))),
         const SizedBox(height: 7),
-        FittedBox(fit: BoxFit.scaleDown, child: ScrittaStile(titolo, chiave: chiave, style: serif(17, spacing: 0))),
+        // un filo di spazio tra le tre scritte: «Wettbewerbe» e «Solo-Modus» non si toccano
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: FittedBox(fit: BoxFit.scaleDown, child: ScrittaStile(titolo, chiave: chiave, style: serif(17, spacing: 0)))),
         if (bloccata)
           Text(Scritte.t('home.bloccata', tr('Dopo il Solo')), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: kOroChiaro))
         else

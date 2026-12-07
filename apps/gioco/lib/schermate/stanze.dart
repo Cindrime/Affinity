@@ -284,7 +284,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
             tr('Enigma {e}{testo}', {'e': (e['round'] as num) + 1, 'testo': due ? ' · A ${e['A']} – B ${e['B']}${e['vince'] == '-' ? ' · pari' : ' · vince ${e['vince']}'}' : ''}),
             style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
         for (final r in e['righe'] as List)
-          Text('@${(r as Map)['nick']}: ${r['valore'] >= 100 ? 'trovata' : '${r['valore']}%'}${due ? '' : ' · +${r['punti']}'}',
+          Text('@${(r as Map)['nick']}: ${r['valore'] >= 100 ? tr('trovata') : '${r['valore']}%'}${due ? '' : ' · +${r['punti']}'}',
               style: const TextStyle(color: kSmorto, fontSize: 13.5)),
       ],
     ]);

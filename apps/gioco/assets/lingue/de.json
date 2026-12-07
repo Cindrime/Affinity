@@ -2742,5 +2742,14 @@
  "Ancora nessuna partita": "Noch keine Spiele",
  "{n} partita registrata": "{n} Spiel gespeichert",
  "{n} partite registrate": "{n} Spiele gespeichert",
- "Qui trovi ogni partita: la parola, i tentativi e quanti indizi ti sono serviti.": "Hier siehst du jedes Spiel: das Wort, deine Versuche und wie viele Hinweise du gebraucht hast."
+ "Qui trovi ogni partita: la parola, i tentativi e quanti indizi ti sono serviti.": "Hier siehst du jedes Spiel: das Wort, deine Versuche und wie viele Hinweise du gebraucht hast.",
+ "Esperto": "Experte",
+ "Leggendario": "Legendär",
+ "Mitico": "Mythisch",
+ "Impossibile": "Unmöglich",
+ "«{parola}» trovata": "«{parola}» gefunden",
+ "«{parola}» sfuggita": "«{parola}» verpasst",
+ "trovata": "gefunden",
+ "vinta": "gewonnen",
+ "ottenuta": "erhalten"
 }

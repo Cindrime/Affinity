@@ -4,6 +4,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'widget/vfx_cosmici.dart';
 import 'servizi/lingua.dart';
 
+/// Testo grande del telefono: oltre questa misura le scritte non crescono più (1,35× = «Molto grande» di iOS).
+const testoMassimo = 1.35;
+
 /// Stile del gioco web Allusive «Costellazione», ripreso tale e quale.
 const kInchiostro = Color(0xFF09091A);
 const kPannello = Color(0xFF221946);
@@ -433,9 +436,16 @@ class PulsanteOro extends StatelessWidget {
                     begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE6A6), Color(0xFFF4C376), Color(0xFFDAA065)]),
                 boxShadow: const [BoxShadow(color: Color(0x40D7A663), blurRadius: 13, offset: Offset(0, 4))],
               ),
+              // una riga sola: con lingue lunghe o testo grande la scritta si stringe invece di andare a capo
               child: Center(
-                child: Text(testo,
-                    style: TextStyle(color: const Color(0xFF23172A), fontFamily: 'AffinitySans', letterSpacing: .2, fontWeight: FontWeight.w800, fontSize: dimensione)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(testo, maxLines: 1,
+                        style: TextStyle(color: const Color(0xFF23172A), fontFamily: 'AffinitySans', letterSpacing: .2, fontWeight: FontWeight.w800, fontSize: dimensione)),
+                  ),
+                ),
               ),
             ),
           ),
@@ -496,9 +506,16 @@ class PulsanteScuro extends StatelessWidget {
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 IconaAffinity(icona,colore:evidenziato ? kOroChiaro : kCiano,lato:24),
                 const SizedBox(height: 3),
-                Text(testo,
-                    style: TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w600, color: evidenziato ? kOroChiaro : const Color(0xFFD7D0F5))),
+                // «Überspringen» si stringe invece di spezzarsi in «Überspringe-n»
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(testo, maxLines: 1,
+                        style: TextStyle(
+                            fontSize: 13, fontWeight: FontWeight.w600, color: evidenziato ? kOroChiaro : const Color(0xFFD7D0F5))),
+                  ),
+                ),
                 if (dettaglio != null)
                   Text(dettaglio!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, height: 1.15, color: kTesto)),
               ]),
@@ -592,3 +609,31 @@ class ErroreCaricamento extends StatelessWidget {
         >= 25 => (tr('Fresco'), const Color(0xFF9FD8F0)),
         _ => (tr('Freddo'), const Color(0xFF71C8F4)),
       };
+
+/// Testo che va a capo solo tra una parola e l'altra: se una parola da sola non ci sta
+/// (tedesco, testo grande), la scritta si rimpicciolisce invece di spezzarla («Wochenpunkt-e»).
+class ParoleIntere extends StatelessWidget {
+  final String testo;
+  final TextStyle stile;
+  final TextAlign allineamento;
+  final int? righe;
+  const ParoleIntere(this.testo, {super.key, required this.stile, this.allineamento = TextAlign.center, this.righe});
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        var finale = DefaultTextStyle.of(context).style.merge(stile);
+        if (box.maxWidth.isFinite && box.maxWidth > 0) {
+          final scala = MediaQuery.textScalerOf(context);
+          var larga = 0.0;
+          for (final p in testo.split(RegExp(r'\s+'))) {
+            if (p.isEmpty) continue;
+            final tp = TextPainter(text: TextSpan(text: p, style: finale), textDirection: TextDirection.ltr, textScaler: scala, maxLines: 1)
+              ..layout();
+            larga = math.max(larga, tp.width);
+            tp.dispose();
+          }
+          if (larga > box.maxWidth) finale = finale.copyWith(fontSize: (finale.fontSize ?? 14) * box.maxWidth / larga * .97);
+        }
+        return Text(testo, style: finale, textAlign: allineamento, maxLines: righe, overflow: righe == null ? null : TextOverflow.ellipsis);
+      });
+}

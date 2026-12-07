@@ -89,7 +89,7 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> {
   Widget _dato(String v, String t) => Expanded(
         child: Column(children: [
           Text(v, style: serif(21, color: kOro)),
-          Text(t, textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 11.5)),
+          ParoleIntere(t, stile: const TextStyle(color: kSmorto, fontSize: 11.5)),
         ]),
       );
 

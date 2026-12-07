@@ -54,12 +54,15 @@ class AffinityApp extends StatelessWidget {
             // ogni tocco rimette in moto le animazioni d'ambiente (si fermano dopo 15 s senza tocchi)
             final gioco = Listener(behavior: HitTestBehavior.translucent, onPointerDown: (_) => Ritmo.tocco(),
               onPointerSignal: (_) => Ritmo.tocco(), child: filtrato);
+            // testo grande di iOS: si segue fino a «Molto grande» (1,35×, l'ultima misura normale del
+            // telefono); oltre, tastiera, orbe e pillole non ci stanno più e il gioco diventa illeggibile.
             final media = MediaQuery.of(c);
-            if (!kIsWeb || media.size.width <= 640) return gioco;
+            final scritte = MediaQuery(data: media.copyWith(textScaler: media.textScaler.clamp(maxScaleFactor: testoMassimo)), child: gioco);
+            if (!kIsWeb || media.size.width <= 640) return scritte;
             return DecoratedBox(
               decoration: const BoxDecoration(gradient: RadialGradient(colors: [Color(0xff282449), Color(0xff090b18)], radius: 1.2)),
               child: Center(child: SizedBox(width: 640, height: media.size.height,
-                child: ClipRect(child: MediaQuery(data: media.copyWith(size: Size(640, media.size.height)), child: gioco)))),
+                child: ClipRect(child: MediaQuery(data: media.copyWith(size: Size(640, media.size.height), textScaler: media.textScaler.clamp(maxScaleFactor: testoMassimo)), child: gioco)))),
             );
           },
         ),

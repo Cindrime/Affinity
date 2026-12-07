@@ -2742,5 +2742,14 @@
  "Ancora nessuna partita": "Aún no hay partidas",
  "{n} partita registrata": "{n} partida registrada",
  "{n} partite registrate": "{n} partidas registradas",
- "Qui trovi ogni partita: la parola, i tentativi e quanti indizi ti sono serviti.": "Aquí aparece cada partida: la palabra, los intentos y cuántas pistas necesitaste."
+ "Qui trovi ogni partita: la parola, i tentativi e quanti indizi ti sono serviti.": "Aquí aparece cada partida: la palabra, los intentos y cuántas pistas necesitaste.",
+ "Esperto": "Experto",
+ "Leggendario": "Legendario",
+ "Mitico": "Mítico",
+ "Impossibile": "Imposible",
+ "«{parola}» trovata": "«{parola}» encontrada",
+ "«{parola}» sfuggita": "«{parola}» se escapó",
+ "trovata": "encontrada",
+ "vinta": "ganada",
+ "ottenuta": "obtenida"
 }

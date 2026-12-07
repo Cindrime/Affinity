@@ -845,7 +845,11 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                       Row(children: [
                         _Indietro(onTap: _esci),
                         const SizedBox(width: 8),
-                        Expanded(child: Text(_titolo, style: serif(17, color: kOro), maxLines: 2, overflow: TextOverflow.ellipsis)),
+                        // titolo corto («CLASSICA · 13»): su una riga, si stringe col testo grande invece di mandare a capo il numero
+                        Expanded(child: _titolo.length <= 22
+                            ? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
+                                child: Text(_titolo, style: serif(17, color: kOro), maxLines: 1))
+                            : Text(_titolo, style: serif(17, color: kOro), maxLines: 2, overflow: TextOverflow.ellipsis)),
                         const SizedBox(width: 8),
                         if (_restano != null)
                           Text('⚡ ${_restano! ~/ 60}:${(_restano! % 60).toString().padLeft(2, '0')}',

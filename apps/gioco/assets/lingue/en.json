@@ -2742,5 +2742,14 @@
  "Ancora nessuna partita": "No games yet",
  "{n} partita registrata": "{n} game recorded",
  "{n} partite registrate": "{n} games recorded",
- "Qui trovi ogni partita: la parola, i tentativi e quanti indizi ti sono serviti.": "Every game shows up here: the word, your guesses and how many hints you needed."
+ "Qui trovi ogni partita: la parola, i tentativi e quanti indizi ti sono serviti.": "Every game shows up here: the word, your guesses and how many hints you needed.",
+ "Esperto": "Expert",
+ "Leggendario": "Legendary",
+ "Mitico": "Mythic",
+ "Impossibile": "Impossible",
+ "«{parola}» trovata": "«{parola}» found",
+ "«{parola}» sfuggita": "«{parola}» missed",
+ "trovata": "found",
+ "vinta": "won",
+ "ottenuta": "earned"
 }

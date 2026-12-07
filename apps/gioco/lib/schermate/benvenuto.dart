@@ -189,6 +189,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         prefixIcon: Icon(icona, color: kOro, size: 20),
         suffixIcon: fine,
         helperText: aiuto,
+        helperMaxLines: 2, // con il testo grande l'aiuto va a capo invece di tagliarsi
         helperStyle: TextStyle(color: coloreAiuto ?? kSmorto, fontSize: 12.5),
         filled: true,
         fillColor: const Color(0xCC110E26),
@@ -263,7 +264,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
                 fine: _nickOk ? const Icon(Icons.check_circle, color: Color(0xFF7BE0A0)) : null),
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 12),
       ],
       TextField(
         controller: _email,

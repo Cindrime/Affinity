@@ -286,7 +286,8 @@ class CostellazioneFinale extends StatelessWidget {
                   Expanded(child: Divider(color: i == tappe.length - 1 ? Colors.transparent : colore, thickness: 1)),
                 ]),
                 Text(tappe[i].titolo, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: kSmorto)),
-                Text(t.parola, textAlign: TextAlign.center, style: TextStyle(color: colore, fontWeight: FontWeight.bold)),
+                // una parola lunga si stringe invece di andare a capo a metà («lampad-a»)
+                FittedBox(fit: BoxFit.scaleDown, child: Text(t.parola, maxLines: 1, style: TextStyle(color: colore, fontWeight: FontWeight.bold))),
                 Text(formattaPct(t.percentuale), style: const TextStyle(fontSize: 12, color: kTesto)),
               ])));
           })),

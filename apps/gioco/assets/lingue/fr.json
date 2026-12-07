@@ -2742,5 +2742,14 @@
  "Ancora nessuna partita": "Aucune partie pour l'instant",
  "{n} partita registrata": "{n} partie enregistrée",
  "{n} partite registrate": "{n} parties enregistrées",
- "Qui trovi ogni partita: la parola, i tentativi e quanti indizi ti sono serviti.": "Chaque partie apparaît ici : le mot, tes essais et le nombre d'indices utilisés."
+ "Qui trovi ogni partita: la parola, i tentativi e quanti indizi ti sono serviti.": "Chaque partie apparaît ici : le mot, tes essais et le nombre d'indices utilisés.",
+ "Esperto": "Expert",
+ "Leggendario": "Légendaire",
+ "Mitico": "Mythique",
+ "Impossibile": "Impossible",
+ "«{parola}» trovata": "«{parola}» trouvé",
+ "«{parola}» sfuggita": "«{parola}» manqué",
+ "trovata": "trouvée",
+ "vinta": "gagnée",
+ "ottenuta": "obtenue"
 }

@@ -37,7 +37,12 @@ class SchermataBacheca extends StatelessWidget {
                 labelColor: kOroChiaro,
                 unselectedLabelColor: kSmorto,
                 dividerColor: Colors.transparent,
-                tabs: [Tab(text: tr('Badge')), Tab(text: tr('Medaglie')), Tab(text: tr('Trofei')), Tab(text: tr('Ticket'))],
+                // testo grande o lingue lunghe: la scritta si stringe invece di finire sotto la vicina
+                labelPadding: const EdgeInsets.symmetric(horizontal: 6),
+                tabs: [
+                  for (final t in ['Badge', 'Medaglie', 'Trofei', 'Ticket'])
+                    Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text(tr(t), maxLines: 1))),
+                ],
               ),
               Expanded(
                 child: TabBarView(children: [
@@ -121,7 +126,7 @@ class _Tessera extends StatelessWidget {
           Text(x.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: vinto ? kTesto : kSmorto, fontSize: 12.5)),
           const SizedBox(height: 4),
           if (vinto)
-            Text(x.raritaNome, style: TextStyle(color: x.colore, fontSize: 10.5, fontWeight: FontWeight.w700))
+            FittedBox(fit: BoxFit.scaleDown, child: Text(x.raritaNome, maxLines: 1, style: TextStyle(color: x.colore, fontSize: 10.5, fontWeight: FontWeight.w700)))
           else
             ClipRRect(
               borderRadius: BorderRadius.circular(9),
