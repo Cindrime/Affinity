@@ -1745,4 +1745,7 @@ test("migrazione: dal salvataggio del telefono al massimo MIGRAZIONE_MAX monete"
   await attiva(a, admin);
   await a.chiama("/api/acc/economia-avvia", { token: g.token, corpo: {} });
   assert.equal((await saldo(a, g)).saldo.monete, C.MIGRAZIONE_MAX);
+  const capo = await a.giocatore("capo", { admin: true, monete: 50000 });
+  await a.chiama("/api/acc/economia-avvia", { token: capo.token, corpo: {} });
+  assert.equal((await saldo(a, capo)).saldo.monete, 50000, "gli admin portano tutto");
 });

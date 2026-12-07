@@ -10,7 +10,9 @@ const intero = (v) => { const n = Math.floor(+v); return Number.isFinite(n) ? n 
 export async function anteprimaMigrazione(rd, uid) {
   const d = await rd.get("d:" + uid), n = d && d.dati && d.dati.nativa;
   const duello = await rd.get("de:" + uid);
-  const monete = Math.max(0, Math.min(MIGRAZIONE_MAX, MONETE_MAX, intero(n && n.monete)));
+  // gli account admin (prove di Andrei) portano tutto; gli altri al massimo MIGRAZIONE_MAX
+  const admin = !!(await rd.get("u:" + uid))?.admin;
+  const monete = Math.max(0, Math.min(admin ? MONETE_MAX : MIGRAZIONE_MAX, MONETE_MAX, intero(n && n.monete)));
   const xp = Math.max(0, intero(n && n.punti));
   // il rating dei duelli esiste solo se l'ha scritto il server (de:<id>): origine verificabile. L'elo locale dell'app (abilità
   // stimata dalle partite in solitaria) NON diventa rating classificata.
