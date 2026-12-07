@@ -1,3 +1,4 @@
+import '../widget/scritta_stile.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' as ui;
@@ -473,10 +474,14 @@ class EditorScritta extends StatefulWidget {
   State<EditorScritta> createState() => _EditorScrittaState();
 }
 
+bool _stessoStile(Map<String, dynamic>? a, Map<String, dynamic>? b) => a == null || b == null ? a == b : a['nome'] == b['nome'];
+
 class _EditorScrittaState extends State<EditorScritta> {
   final _prompt = TextEditingController();
   late final _finale = TextEditingController(text: Scritte.t(widget.voce.chiave, widget.voce.originale));
-  List<String> _proposte = const [];
+  /// Stili proposti da Mira (le parole restano: cambia lo stile) e quello scelto.
+  List<Map<String, dynamic>> _stili = const [];
+  late Map<String, dynamic>? _stile = (AspettoRemoto.voceScritta(widget.voce.chiave)?['stile'] as Map?)?.cast<String, dynamic>();
   bool _occupato = false;
 
   @override
@@ -491,20 +496,24 @@ class _EditorScrittaState extends State<EditorScritta> {
     if (_prompt.text.trim().length < 3) return _avviso(context, 'Scrivi come vuoi cambiarla.');
     FocusScope.of(context).unfocus();
     setState(() => _occupato = true);
-    final (j, e) = await _post(widget.gioco, 'aspetto-genera-scritta', {
-      'originale': v.originale, 'attuale': Scritte.t(v.chiave, v.originale), 'prompt': _prompt.text.trim(), 'dove': v.dove, 'max': v.max,
+    final (j, e) = await _post(widget.gioco, 'aspetto-genera-stile', {
+      'testo': _finale.text.trim().isEmpty ? v.originale : _finale.text.trim(), 'prompt': _prompt.text.trim(), 'dove': v.dove,
     });
     if (!mounted) return;
-    setState(() { _occupato = false; _proposte = [for (final x in (j?['proposte'] as List? ?? const [])) '$x']; });
+    setState(() {
+      _occupato = false;
+      _stili = [for (final x in (j?['stili'] as List? ?? const [])) if (x is Map) x.cast<String, dynamic>()];
+      if (_stili.isNotEmpty) _stile = _stili.first;
+    });
     if (e != null) _avviso(context, e);
   }
 
   Future<void> _approva() async {
     final t = _finale.text.trim();
     if (t.isEmpty || t.length > widget.voce.max) return _avviso(context, 'La scritta deve avere da 1 a ${widget.voce.max} caratteri.');
-    if (!await _conferma(context, 'Pubblicare?', '«$t» comparirà a tutti i giocatori alla prossima apertura del gioco.', 'Approva')) return;
+    if (!await _conferma(context, 'Pubblicare?', '«$t»${_stile != null ? ' con lo stile «${_stile!['nome']}»' : ''} comparirà a tutti i giocatori alla prossima apertura del gioco.', 'Approva')) return;
     setState(() => _occupato = true);
-    final (j, e) = await _post(widget.gioco, 'aspetto-approva', {'tipo': 'scritta', 'chiave': widget.voce.chiave, 'testo': t, 'prompt': _prompt.text.trim()});
+    final (j, e) = await _post(widget.gioco, 'aspetto-approva', {'tipo': 'scritta', 'chiave': widget.voce.chiave, 'testo': t, 'prompt': _prompt.text.trim(), if (_stile != null) 'stile': _stile});
     if (j?['manifesto'] is Map) await AspettoRemoto.applica(Map<String, dynamic>.from(j!['manifesto'] as Map));
     if (!mounted) return;
     setState(() => _occupato = false);
@@ -517,7 +526,7 @@ class _EditorScrittaState extends State<EditorScritta> {
     final (j, e) = await _post(widget.gioco, 'aspetto-ripristina', {'tipo': 'scritta', 'chiave': widget.voce.chiave});
     if (j?['manifesto'] is Map) await AspettoRemoto.applica(Map<String, dynamic>.from(j!['manifesto'] as Map));
     if (!mounted) return;
-    setState(() { _occupato = false; if (e == null) _finale.text = widget.voce.originale; });
+    setState(() { _occupato = false; if (e == null) { _finale.text = widget.voce.originale; _stile = null; } });
     _avviso(context, e ?? 'Ripristinata la scritta originale.');
   }
 
@@ -542,18 +551,39 @@ class _EditorScrittaState extends State<EditorScritta> {
           maxLength: 500,
           enabled: !_occupato,
           style: const TextStyle(color: kTesto),
-          decoration: const InputDecoration(labelText: 'Come vuoi cambiarla?', hintText: 'Es. più invitante, tema natalizio', border: OutlineInputBorder()),
+          decoration: const InputDecoration(labelText: 'Che stile vuoi?', hintText: 'Es. tema natalizio, dorata e brillante', border: OutlineInputBorder()),
         ),
-        PulsanteOro('Proponimi 3 versioni', onTap: _occupato ? null : _proponi),
+        const Text('Le parole restano uguali: Mira cambia colori, bagliore, carattere ed effetti (neve, brillii, stelle…).',
+            style: TextStyle(color: kSmorto, fontSize: 12)),
+        const SizedBox(height: 8),
+        PulsanteOro('Proponimi 3 stili', onTap: _occupato ? null : _proponi),
         if (_occupato) const Padding(padding: EdgeInsets.only(top: 14), child: LinearProgressIndicator()),
-        if (_proposte.isNotEmpty) ...[
+        if (_stili.isNotEmpty) ...[
           const SizedBox(height: 16),
-          const Text('Tocca una proposta per sceglierla:', style: TextStyle(color: kOroChiaro)),
+          const Text('Tocca lo stile che preferisci:', style: TextStyle(color: kOroChiaro)),
           const SizedBox(height: 6),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final p in _proposte)
-              ActionChip(label: Text(p), onPressed: () => setState(() => _finale.text = p)),
-          ]),
+          for (final st in [..._stili, null])
+            GestureDetector(
+              onTap: _occupato ? null : () => setState(() => _stile = st),
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF110D25),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: _stessoStile(_stile, st) ? kOro : const Color(0xFF3A3268), width: _stessoStile(_stile, st) ? 2.4 : 1),
+                ),
+                child: Column(children: [
+                  FittedBox(fit: BoxFit.scaleDown, child: ScrittaStile(_finale.text.trim().isEmpty ? v.originale : _finale.text.trim(),
+                      maxLines: 1, stile: StileScritta.da(st), style: serif(30, spacing: .02))),
+                  const SizedBox(height: 4),
+                  Text(st == null ? 'Senza stile (come prima)' : '${st['nome']}', style: const TextStyle(color: kSmorto, fontSize: 12)),
+                ]),
+              ),
+            ),
+        ] else if (_stile != null) ...[
+          const SizedBox(height: 14),
+          Text('Stile attuale: ${_stile!['nome']}', style: const TextStyle(color: kCiano)),
         ],
         const SizedBox(height: 20),
         TextField(
@@ -561,7 +591,8 @@ class _EditorScrittaState extends State<EditorScritta> {
           maxLength: v.max,
           enabled: !_occupato,
           style: serif(20, spacing: 0),
-          decoration: const InputDecoration(labelText: 'Testo da pubblicare (puoi anche scriverlo tu)', border: OutlineInputBorder()),
+          onChanged: (_) => setState(() {}),
+          decoration: const InputDecoration(labelText: 'Testo (resta uguale; se vuoi lo cambi tu)', border: OutlineInputBorder()),
         ),
         FilledButton.icon(
           onPressed: _occupato ? null : _approva,

@@ -129,3 +129,30 @@ test("attive: rispetta le date dal/al (per i temi delle feste)", () => {
   assert.deepEqual(Object.keys(attive(m, Date.parse("2026-12-06T12:00:00Z")).immagini), ["a"]);
   assert.deepEqual(Object.keys(attive(m, Date.parse("2026-12-09T00:00:00Z")).immagini), ["a", "b"]);
 });
+
+test("aspetto: stile della scritta (le parole restano), proposte dall'IA o pronte, e pubblicazione", async () => {
+  const a = ambiente();
+  const ad = await a.giocatore("capo", { admin: true });
+  // l'IA del test non sa fare stili: arrivano i 3 pronti per il Natale
+  const g = await a.chiama("/api/gestione/aspetto-genera-stile", { token: ad.token, corpo: { testo: "CLASSICA", prompt: "tema natalizio", dove: "Home" } });
+  assert.equal(g.status, 200, JSON.stringify(g.j));
+  assert.equal(g.j.stili.length, 3);
+  assert.equal(g.j.stili[0].effetto, "neve");
+  assert.ok(g.j.stili.every((s) => s.colori.every((c) => /^#[0-9A-F]{6}$/.test(c))));
+  const ok = await a.chiama("/api/gestione/aspetto-approva", { token: ad.token, corpo: { tipo: "scritta", chiave: "home.orbe.classica", testo: "CLASSICA", stile: g.j.stili[1] } });
+  assert.equal(ok.status, 200, JSON.stringify(ok.j));
+  const m = (await a.chiama("/api/aspetto")).j;
+  assert.equal(m.scritte["home.orbe.classica"].testo, "CLASSICA");
+  assert.equal(m.scritte["home.orbe.classica"].stile.nome, "Rosso Natale");
+  const no = await a.chiama("/api/gestione/aspetto-approva", { token: ad.token, corpo: { tipo: "scritta", chiave: "home.orbe.classica", testo: "CLASSICA", stile: { colori: ["rosso"] } } });
+  assert.equal(no.status, 400);
+});
+
+test("aspetto: stili proposti dall'IA, ripuliti", async () => {
+  const { proposteStile } = await import("../eco/stile_scritte.js");
+  const stili = await proposteStile(async () => 'ok {"stili":[{"nome":"Brina","colori":["#ffffff","#aaddff"],"bagliore":"#ccefff","carattere":"sans","effetto":"neve"},{"nome":"Sbagliato","colori":["blu"]}]}',
+    { testo: "CLASSICA", richiesta: "tema natalizio" });
+  assert.equal(stili.length, 3);
+  assert.deepEqual(stili[0], { nome: "Brina", colori: ["#FFFFFF", "#AADDFF"], carattere: "sans", effetto: "neve", bagliore: "#CCEFFF" });
+  assert.equal(stili[1].nome, "Neve d'argento");
+});

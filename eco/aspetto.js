@@ -9,6 +9,7 @@
 // Ogni voce può avere «dal» e «al» (ISO): i temi delle feste useranno lo stesso manifesto, con le date.
 import { DurableObject } from "cloudflare:workers";
 import { ID_THUNDER } from "./cervello.js";
+import { proposteStile, pulisciStile } from "./stile_scritte.js";
 import { catalogoPubblico, immaginiCatalogo, operaCatalogo, traduci, STILE_PREMIO, STILE_OGGETTO, STILE_SCENA, TIPI_PREMIO, RARITA } from "./catalogo.js";
 import { FESTE, ORIGINALI, POSTI, immaginiTemi, occasioni, operaTemi, passoTemi, pulisciTemi, romaGiorno, temiPubblici } from "./temi_feste.js";
 
@@ -87,8 +88,8 @@ export class Aspetto extends DurableObject {
       m.immagini[b.chiave] = { v: b.impronta, tipo: b.tipo, quando: ora, chi: b.chi, prompt: b.prompt || "", ...finestra };
       azione = "immagine " + b.chiave;
     } else if (u.pathname === "/approva-scritta") {
-      m.scritte[b.chiave] = { testo: b.testo, quando: ora, chi: b.chi, prompt: b.prompt || "", ...finestra };
-      azione = "scritta " + b.chiave + " → «" + b.testo + "»";
+      m.scritte[b.chiave] = { testo: b.testo, quando: ora, chi: b.chi, prompt: b.prompt || "", ...(b.stile ? { stile: b.stile } : {}), ...finestra };
+      azione = "scritta " + b.chiave + " → «" + b.testo + "»" + (b.stile ? " · stile " + b.stile.nome : "");
     } else if (u.pathname === "/ripristina") {
       const gruppo = b.tipo === "scritta" ? m.scritte : m.immagini;
       if (!gruppo[b.chiave]) return Response.json({ ok: true, gia: true, manifesto: m });
@@ -342,6 +343,13 @@ export async function rotteAspetto(req, env, ctx) {
     const r = await archivio(env).fetch(new Request("https://x/temi-azione", { method: "POST", body: JSON.stringify({ id: b.id, azione: b.azione, posto: b.posto, chi: admin }) }));
     return J(await r.json(), r.status);
   }
+  if (cosa === "aspetto-genera-stile") {
+    // lo STILE della scritta (le parole restano): 3 proposte di colori, bagliore, carattere, effetto
+    const testoScritta = String(b.testo || "").slice(0, 200), richiesta = String(b.prompt || "").trim();
+    if (!testoScritta || richiesta.length < 3 || richiesta.length > 500) return J({ errore: "Scrivi che stile vuoi (es. tema natalizio)." }, 400);
+    const stili = await proposteStile((p, n) => chiediAI(env, p, n), { testo: testoScritta, richiesta, dove: String(b.dove || "").slice(0, 200) });
+    return J({ stili });
+  }
   if (cosa === "aspetto-genera-scritta") {
     const originale = String(b.originale || "").slice(0, 300), richiesta = String(b.prompt || "").trim();
     if (!originale || richiesta.length < 3 || richiesta.length > 500) return J({ errore: "Scrivi cosa vuoi cambiare nella scritta." }, 400);
@@ -356,7 +364,9 @@ export async function rotteAspetto(req, env, ctx) {
       const t = String(b.testo || "").trim();
       if (!CHIAVE_SCRITTA.test(chiave)) return J({ errore: "Scritta non valida." }, 400);
       if (!t || t.length > 300) return J({ errore: "La scritta deve avere da 1 a 300 caratteri." }, 400);
-      const r = await archivio(env).fetch(new Request("https://x/approva-scritta", { method: "POST", body: JSON.stringify({ ...extra, chiave, testo: t }) }));
+      const stile = b.stile == null ? null : pulisciStile(b.stile);
+      if (b.stile != null && !stile) return J({ errore: "Stile non valido." }, 400);
+      const r = await archivio(env).fetch(new Request("https://x/approva-scritta", { method: "POST", body: JSON.stringify({ ...extra, chiave, testo: t, ...(stile ? { stile } : {}) }) }));
       return J(await r.json(), r.status);
     }
     if (!CHIAVE_IMMAGINE.test(chiave) || chiave.includes("..")) return J({ errore: "Immagine non valida." }, 400);
