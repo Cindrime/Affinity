@@ -1,7 +1,7 @@
 // Registro movimenti (ledger) e saldo del server. Il server è l'unica fonte autorevole di monete, XP e rating classificata.
 // Ogni funzione "Txn" lavora dentro una transazione dello storage: saldo, registro e chiave di idempotenza
 // cambiano insieme o non cambiano affatto.
-import { RATING_INIZIALE, RATING_MIN, RATING_MAX, MONETE_MAX } from "./config.js";
+import { RATING_INIZIALE, RATING_MIN, RATING_MAX, MONETE_MAX, MIGRAZIONE_MAX } from "./config.js";
 
 const pad = (n) => String(n).padStart(12, "0");
 const intero = (v) => { const n = Math.floor(+v); return Number.isFinite(n) ? n : 0; };
@@ -10,7 +10,7 @@ const intero = (v) => { const n = Math.floor(+v); return Number.isFinite(n) ? n 
 export async function anteprimaMigrazione(rd, uid) {
   const d = await rd.get("d:" + uid), n = d && d.dati && d.dati.nativa;
   const duello = await rd.get("de:" + uid);
-  const monete = Math.max(0, Math.min(MONETE_MAX, intero(n && n.monete)));
+  const monete = Math.max(0, Math.min(MIGRAZIONE_MAX, MONETE_MAX, intero(n && n.monete)));
   const xp = Math.max(0, intero(n && n.punti));
   // il rating dei duelli esiste solo se l'ha scritto il server (de:<id>): origine verificabile. L'elo locale dell'app (abilità
   // stimata dalle partite in solitaria) NON diventa rating classificata.

@@ -652,7 +652,7 @@ async function usoAethraInterno(a, token, azione, chiave) {
 test("Surrexi dal gioco: pass di stagione, messaggi, tempo, regali admin, messaggio restituito se non risponde", async () => {
   const a = crea();
   const admin = await a.giocatore("admin1", { admin: true });
-  const g = await a.giocatore("ines", { monete: 9000 });
+  const g = await a.giocatore("ines", { monete: 9000, saldoServer: true });
   await apriSurrexi(a, admin);
   const stato = async () => (await a.chiama("/api/acc/aethra-stato", { token: g.token })).j;
   const compra = (offerta, chiave) => a.chiama("/api/acc/aethra-acquista", { token: g.token, corpo: { offerta, chiave: chiave || "acq-" + Math.random().toString(36).slice(2) } });
@@ -1665,7 +1665,7 @@ test("lega a divisioni: a fine settimana i primi 5 salgono e gli ultimi 5 scendo
 test("Surrexi per i giocatori: l'admin sceglie spenta, monete o soldi veri per la chat e per «Monete e Plus»", async () => {
   const a = crea();
   const admin = await a.giocatore("admin1", { admin: true });
-  const g = await a.giocatore("teo", { monete: 20000 });
+  const g = await a.giocatore("teo", { monete: 20000, saldoServer: true });
   await attiva(a, admin);
   const pub = async () => (await a.chiama("/api/surrexi-giocatori")).j;
   const parla = (n) => a.chiama("/api/aethra-gioco/parla", { token: g.token, corpo: { chiave: "msg-modo-" + n + "000", messaggi: [{ role: "user", content: "ciao" }] } });
@@ -1732,4 +1732,13 @@ test("evento «monete doppie»: anche il server raddoppia le monete della partit
   await a.R.ctx.storage.put("evento", { tipo: "monete", molt: 2, fino: new Date(Date.now() - 1000).toISOString() });
   const q = await a.chiama("/api/acc/partita-esito", { token: g.token, corpo: { partita: "p-ev-0002", enigma: "aehtra-2", tentativi: 1, indizi: 1, secondi: 30, risolta: true } });
   assert.equal(q.j.monete, 32, "evento finito: monete normali");
+});
+
+test("migrazione: dal salvataggio del telefono al massimo MIGRAZIONE_MAX monete", async () => {
+  const a = crea();
+  const admin = await a.giocatore("admin1", { admin: true });
+  const g = await a.giocatore("furbo", { monete: 9999999, punti: 10 });
+  await attiva(a, admin);
+  await a.chiama("/api/acc/economia-avvia", { token: g.token, corpo: {} });
+  assert.equal((await saldo(a, g)).saldo.monete, C.MIGRAZIONE_MAX);
 });

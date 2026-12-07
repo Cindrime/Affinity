@@ -1,4 +1,5 @@
 import { percorsi } from "../eco/percorsi.js";
+import * as Libro from "../eco/ledger.js";
 // Ambiente di prova: storage in memoria con transazioni (una alla volta, scritture applicate solo alla fine, annullate se c'è un errore)
 import worker, { Raccolta, Utenti } from "../eco/worker_avventure.js";
 
@@ -57,7 +58,7 @@ export function crea(extra = {}) {
     return { status: r.status, j };
   };
   let n = 0;
-  async function giocatore(nick, { admin = false, monete = 0, punti = 0, duello = null, esperto = true } = {}) {
+  async function giocatore(nick, { admin = false, monete = 0, punti = 0, duello = null, esperto = true, saldoServer = false } = {}) {
     const r = await chiama("/api/acc/registra", { corpo: { email: nick + "@prova.it", password: "password-lunga", nick, nome: nick } });
     if (r.status !== 200) throw new Error("registrazione " + JSON.stringify(r.j));
     const id = r.j.profilo.id;
@@ -66,6 +67,11 @@ export function crea(extra = {}) {
     if (admin) { const u = await st.get("u:" + id); u.admin = true; await st.put("u:" + id, u); }
     await st.put("d:" + id, { quando: new Date().toISOString(), dati: { nativa: { monete, punti, aggiornato: ++n } } });
     if (duello != null) await st.put("de:" + id, duello);
+    // saldo già sul server (la migrazione dal telefono ha un tetto): le monete in più arrivano come regalo di prova
+    if (saldoServer) {
+      const eco = await st.transaction((t) => Libro.assicuraTxn(t, id, Date.now()));
+      if (monete > eco.monete) await Libro.muovi(st, id, { chiave: "prova-ricarica:" + id, tipo: "regalo", monete: monete - eco.monete }, Date.now());
+    }
     return { nick, id, token: r.j.token };
   }
   async function riservaTornei(quanti, da = 500) {
