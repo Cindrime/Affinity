@@ -3,7 +3,7 @@ import * as Avventure from './avventure.js';
 // Lato Raccolta (contenuti): espansioni di Surrexi e coda delle proposte dei giocatori.
 // Regola: niente di questo file scrive negli eventi di addestramento (e:), nelle lezioni (l:) o negli errori di Surrexi
 // (qErrori/qEliminati). L'unico passaggio verso Surrexi è «invia a Surrexi», che usa lo stesso rifaiEnigma di sempre.
-import { TAGLIE, PREZZI_ESPANSIONI, PREZZO_MIN, PREZZO_MAX } from "./config.js";
+import { TAGLIE, PREZZI_ESPANSIONI, PREZZO_MIN, PREZZO_MAX, MODI_SURREXI } from "./config.js";
 import * as Parole from "./parole.js";
 import { LINGUE, parolaValida, controllaLingua } from "./proposte_lingue.js";
 
@@ -579,6 +579,18 @@ export async function rotte(rac, pth, req, token, ora) {
       const r = await st.get("cro:richiesta");
       if (r && r.id === String(b.fatto || "")) { r.stato = "fatta"; r.creati = Math.max(0, Math.floor(+b.creati || 0)); r.finita = new Date(ora).toISOString(); await st.put("cro:richiesta", r); }
       return R({ ok: true });
+    }
+    // Surrexi per i giocatori (chat, «Chiedi a Surrexi», «Monete e Plus»): spenta | monete | soldi, deciso dall'admin
+    case "surrexi-giocatori-stato": return R({ servizi: { chat: "spenta", plus: "spenta", ...((await st.get("cfg:surrexi-giocatori")) || {}) } });
+    case "surrexi-giocatori": {
+      const prima = { chat: "spenta", plus: "spenta", ...((await st.get("cfg:surrexi-giocatori")) || {}) };
+      const v = { ...prima, t: iso(ora), chi };
+      for (const k of ["chat", "plus"]) if (b[k] != null) {
+        if (!MODI_SURREXI.includes(b[k])) return R({ errore: "Scelta non valida.", status: 400 });
+        v[k] = b[k];
+      }
+      await st.put("cfg:surrexi-giocatori", v);
+      return R({ ok: true, servizi: v });
     }
     case "aethra-servizio-stato": return R({ servizio: (await st.get("cfg:aethra-fuori")) || { fuori: false, messaggio: "" } });
     case "aethra-servizio": { // interruttore «Surrexi fuori servizio» per i giocatori (la chat dell'admin con Surrexi resta libera)

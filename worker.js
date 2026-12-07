@@ -206,12 +206,11 @@ async function parlaConAethra(env, ctx, auth, messaggi) {
   const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
   const sv = await (await rac.fetch(new Request("https://x/api/eco-int/aethra-servizio-stato", { headers: { "x-admin": TOKEN } }))).json().catch(() => ({}));
   if (sv && sv.servizio && sv.servizio.fuori) return { fuori: true, errore: sv.servizio.messaggio };
-  const pod = await (await rac.fetch(new Request("https://x/api/aehtra/pod"))).json().catch(() => ({}));
-  if (!pod || !pod.url) { ctx.waitUntil(avviaPodSeSpento(rac).catch(() => {})); return {}; }
+  // Risponde il cervello unico (Mira, o la vecchia Surrexi se l'admin l'ha scelta): se è spento, risposta pronta e messaggio restituito.
   let r, rj = null;
   try {
     r = await Principale.fetch(new Request("https://x/api/aehtra/chat", { method: "POST", headers: { "content-type": "application/json", ...auth },
-      body: JSON.stringify({ gioco: true, messages: messaggi, max_tokens: 400, temperature: 0.7 }) }), env, ctx);
+      body: JSON.stringify({ gioco: true, messages: [{ role: "system", content: ISTRUZIONI_CHAT_GIOCO }, ...messaggi], max_tokens: 400, temperature: 0.7 }) }), env, ctx);
     rj = await r.json().catch(() => null);
   } catch (e) { r = null; }
   const testo = rj && rj.choices && rj.choices[0] && rj.choices[0].message ? String(rj.choices[0].message.content || "") : "";
@@ -220,6 +219,21 @@ async function parlaConAethra(env, ctx, auth, messaggi) {
     return {};
   }
   return { testo: testo.replace(/<think>[\s\S]*?<\/think>/g, "").trim() };
+}
+
+// La chat dei giocatori dentro Allusive: chi risponde si presenta come Surrexi, la guida del gioco.
+const ISTRUZIONI_CHAT_GIOCO = "Stai parlando con un giocatore dentro Allusive, il gioco di parole e indizi. Nel gioco ti chiami Surrexi. " +
+  "Rispondi nella lingua del giocatore, in modo breve e caldo. Il gioco è per tutti (dai 13 anni): niente contenuti per adulti, violenti o offensivi. " +
+  "Non rivelare mai la soluzione di un enigma: al massimo dai un piccolo aiuto.";
+
+// Surrexi per i giocatori: scelta dell'admin (eco/raccolta.js «surrexi-giocatori») + se i pagamenti App Store sono pronti.
+async function serviziSurrexi(env) {
+  const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
+  const j = await (await rac.fetch(new Request("https://x/api/eco-int/surrexi-giocatori-stato", { headers: { "x-admin": TOKEN } }))).json().catch(() => ({}));
+  const s = (j && j.servizi) || {}, m = (v) => EcoC.MODI_SURREXI.includes(v) ? v : "spenta";
+  const ut = env.UTENTI.get(env.UTENTI.idFromName("utenti"));
+  const pg = await (await ut.fetch(new Request("https://x/api/acc/admin-pagamenti", { method: "POST", body: "{}", headers: { "x-admin": TOKEN } }))).json().catch(() => ({}));
+  return { chat: m(s.chat), plus: m(s.plus), soldiPronti: !!(pg && pg.configurato && pg.attivi), messaggio: EcoC.VIAGGIO_SURREXI };
 }
 
 async function avviaPodSeSpento(stub, podurlConosciuto) {
@@ -540,6 +554,43 @@ async function alternativeIndizio(env, e, i, motivo, ai = env.AI) {
   return [...new Set(lista.map((x) => x.replace(/\s+/g, " ").trim()))]
     .filter((x) => x.length >= 8 && x !== e.indizi[i] && !Semaforo.controllaIndizio(x, i, "it", proprie, traduzioni).some((p) => p.grave))
     .slice(0, 3);
+}
+
+// Frase semplice per il registro delle azioni del pannello admin nell'app (dicembre 2026).
+// Solo le azioni che cambiano qualcosa e che non si registrano già da sole; null = non registrare.
+function fraseAzioneAdmin(cosa, b) {
+  b = b && typeof b === "object" ? b : {};
+  const id = (x) => String(x == null ? "" : x).slice(0, 40);
+  const statoEnigma = { ok: "approvato", no: "scartato", nuovo: "rimesso in attesa" };
+  switch (cosa) {
+    case "enigma": return "enigma " + id(b.id) + " " + (statoEnigma[b.stato] || "→ " + id(b.stato));
+    case "rifai": return "enigma " + id(b.id) + " mandato a rifare";
+    case "elimina": return "enigma " + id(b.id) + " eliminato";
+    case "segnala": return "enigma " + id(b.id) + " segnalato";
+    case "catalogo-segnala": return "enigma del catalogo " + id(b.id) + " segnalato";
+    case "segnalazione-chiudi": return "segnalazione chiusa";
+    case "categorie-esito": return "categoria " + id(b.sottocategoria) + (b.ok ? " accettata" : " scartata");
+    case "parola-esito": return "parola «" + id(b.parola) + "»: " + id(b.azione);
+    case "proposta-decidi": return "proposta " + id(b.id) + ": " + id(b.azione);
+    case "regalo": return "regalo a " + (b.tutti ? "tutti" : "@" + id(b.nick)) + (+b.monete ? " (" + Math.floor(+b.monete) + " monete)" : "");
+    case "aethra-regala": return "regalo di Surrexi a @" + id(b.nick);
+    case "rinomina": return "rinominato @" + id(b.nick);
+    case "blocca": return (b.blocca ? "bloccato @" : "sbloccato @") + id(b.nick);
+    case "economia": return Object.keys(b).length ? "economia del gioco modificata" : null;
+    case "torneo-annulla": return "torneo annullato";
+    case "evento": return "evento: " + id(b.titolo || b.nome || b.tipo);
+    case "programmati": return Object.keys(b).length ? "messaggi programmati modificati" : null;
+    case "versione": return "nuova versione annunciata " + id(b.nome);
+    case "problemi": return b.id && b.stato ? "problema segnato «" + id(b.stato) + "»" : null;
+    case "backup-ora": return "backup fatto a mano";
+    case "ripristina": return "RIPRISTINO dal backup " + id(b.data) + (b.nick ? " (solo @" + id(b.nick) + ")" : " (tutto il gioco)");
+    case "catalogo-ripartisci": return "catalogo ripartito";
+    case "crea-ora-chiedi": return "chiesti enigmi nuovi a Surrexi";
+    case "aethra-servizio": return "servizio Surrexi cambiato";
+    default:
+      if (cosa.startsWith("espansion")) return cosa.replace(/-/g, " ") + (b.id ? " " + id(b.id) : "");
+      return null;
+  }
 }
 
 const registraAzioneAdmin = (stub, ctx, chi, azione) => {
@@ -2388,10 +2439,29 @@ export class Raccolta extends DurableObject {
       const st = this.ctx.storage;
       let j; try { j = await req.json(); } catch (e) { j = {}; }
       const n = ((await st.get("azioniAdminN")) || 0) + 1;
-      await st.put("azioneAdmin:" + String(n).padStart(6, "0"), { azione: String(j.azione || "?").slice(0, 60), chi: String(j.chi || "").slice(0, 60), quando: Date.now() });
+      await st.put("azioneAdmin:" + String(n).padStart(6, "0"), { azione: String(j.azione || "?").slice(0, 120), chi: String(j.chi || "").slice(0, 60), quando: Date.now() });
       await st.put("azioniAdminN", n);
-      if (n > 50) await st.delete("azioneAdmin:" + String(n - 50).padStart(6, "0"));
+      // dicembre 2026: il registro si legge dal pannello nell'app, si tengono le ultime 500 azioni
+      if (n > 500) await st.delete("azioneAdmin:" + String(n - 500).padStart(6, "0"));
       return Response.json({ ok: true });
+    }
+    // Registro azioni admin per il pannello nell'app: le più recenti prima (max 200).
+    if (pth === "/api/aehtra/log-elenco") {
+      const st = this.ctx.storage;
+      const n = (await st.get("azioniAdminN")) || 0, out = [];
+      if (n > 0) {
+        const da = Math.max(1, n - 199);
+        for (const [, v] of await st.list({ prefix: "azioneAdmin:", start: "azioneAdmin:" + String(da).padStart(6, "0") })) out.push(v);
+      }
+      return Response.json({ azioni: out.reverse(), totale: n });
+    }
+    // Numerini della home admin: quanti enigmi aspettano una decisione, senza calcolare il semaforo (leggero).
+    if (pth === "/api/enigmi-conta") {
+      const st = this.ctx.storage;
+      let nuovi = 0;
+      for (const [, v] of await st.list({ prefix: "q:", reverse: true, limit: 2000 })) if ((v.stato || "nuovo") === "nuovo") nuovi++;
+      const proposte = (await EcoR.elencoProposte(st, "in_attesa_admin")).proposte.length;
+      return Response.json({ nuovi: nuovi + proposte, proposte });
     }
     // Messaggio di manutenzione: se impostato, la chat risponde con questo
     // messaggio invece di provare a svegliare il pod (vedi /api/aehtra/chat).
@@ -3550,7 +3620,7 @@ export class Utenti extends DurableObject {
         "torneo-mossa": () => EcoU.torneoMossa(cx, b), "torneo-risultato": () => EcoU.torneoRisultato(cx, { ...b, id: b.id || u.searchParams.get("id") }),
         "torneo-esci": () => EcoU.torneoEsci(cx, b), "torneo-annulla": () => EcoU.torneoAnnulla(cx, b),
         "torneo-spettatore": () => EcoU.torneoSpettatore(cx, { ...b, partita: b.partita || u.searchParams.get("partita") }),
-        "aethra-stato": () => EcoU.aethraStato(cx), "aethra-acquista": () => EcoU.aethraAcquista(cx, b), "aethra-consuma": () => EcoU.aethraConsuma(cx, b), "aethra-rimborsa": () => EcoU.aethraRimborsa(cx, b),
+        "aethra-stato": () => EcoU.aethraStato(cx), "plus-acquista": () => EcoU.plusAcquista(cx, b), "aethra-acquista": () => EcoU.aethraAcquista(cx, b), "aethra-consuma": () => EcoU.aethraConsuma(cx, b), "aethra-rimborsa": () => EcoU.aethraRimborsa(cx, b),
         "economia-avvia": () => EcoU.economiaAvvia(cx), "acquisto-verifica": () => EcoP.verifica(cx, b), "prodotti": () => EcoP.prodotti(cx), "movimento": () => EcoU.movimento(cx, b), "ruota-gira": () => EcoU.ruotaGira(cx, b), "forziere-apri": () => EcoU.forziereApri(cx),
         "proposte": async () => J(await cx.rac("proposte-mie?autore=" + encodeURIComponent(s.u.id || s.u.nick))),
         "proposta-ritira": async () => { const r = await cx.rac("proposta-ritira", { id: b.id, autoreId: s.u.id || s.u.nick }); return J(r, r.errore ? r.status || 409 : 200); } };
@@ -6422,9 +6492,14 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       const stub = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
       return stub.fetch(new Request("https://x/api/aehtra/file-da-studiare", { method: req.method, body: req.method === "POST" ? await req.text() : undefined }));
     }
+    // Come l'admin ha impostato Surrexi per i giocatori: chat e «Monete e Plus» (spenta | monete | soldi).
+    // Pubblico: l'app lo legge all'avvio per mostrare «Parla con Surrexi» o «Surrexi è in viaggio».
+    if (u.pathname === "/api/surrexi-giocatori" && req.method === "GET") return J(await serviziSurrexi(env));
     if (u.pathname === "/api/aethra-gioco/parla" && req.method === "POST") {
       // La chat dalla barra del gioco riserva un messaggio dal piano del giocatore.
       let b; try { b = await req.json(); } catch (e) { return J({ errore: "json" }, 400); }
+      // chat spenta dall'admin: «Surrexi è in viaggio», senza prenotare né consumare nulla
+      if ((await serviziSurrexi(env)).chat === "spenta") return J({ errore: EcoC.VIAGGIO_SURREXI, viaggio: true, fuoriServizio: true, restituito: true }, 503);
       const ut = env.UTENTI.get(env.UTENTI.idFromName("utenti")), auth = { authorization: req.headers.get("authorization") || "" };
       const chiave = String(b.chiave || "").replace(/[^\w.:-]/g, "").slice(0, 80);
       // «fuori servizio» deciso dall'admin: si dice subito, senza prenotare né consumare nulla
@@ -6767,6 +6842,41 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       const cosa = u.pathname.slice("/api/gestione/".length);
       // ---- dicembre 2026: espansioni, proposte, economia e tornei (ogni azione registra chi l'ha fatta)
       const chiAdmin = chi.profilo.nick;
+      // Registro azioni (dicembre 2026): le azioni del pannello che non si registravano da sole finiscono qui,
+      // con una frase semplice. Mai critico: se il registro non risponde, l'azione va avanti lo stesso.
+      // Si registra solo se l'azione è andata a buon fine (vedi in fondo a questo blocco).
+      const fraseRegistro = req.method === "POST" ? fraseAzioneAdmin(cosa, await req.clone().json().catch(() => ({}))) : null;
+      // Numerini della home admin: quante cose aspettano l'admin in ogni sezione (come i pallini rossi delle app).
+      if (cosa === "numerini") {
+        const leggiJ = async (p) => { try { const r = await p; return r.ok ? await r.json() : null; } catch (e) { return null; } };
+        const dal = String(u.searchParams.get("errori_dal") || new Date(Date.now() - 86400000).toISOString());
+        const [en, sg, cat, casi, par, prob, err, bk, reg] = await Promise.all([
+          leggiJ(rac.fetch(new Request("https://x/api/enigmi-conta"))),
+          leggiJ(rac.fetch(new Request("https://x/api/segnalazioni"))),
+          leggiJ(rac.fetch(new Request("https://x/api/categorie-proposte"))),
+          leggiJ(rac.fetch(new Request("https://x/api/casi-revisione?filtro=nuovi"))),
+          leggiJ(rac.fetch(new Request("https://x/api/eco-int/parole-sconosciute?stato=nuova", { headers: { "x-admin": TOKEN } }))),
+          leggiJ(ut.fetch(new Request("https://x/api/acc/admin-problemi", { method: "POST", body: "{}", headers: { "x-admin": TOKEN } }))),
+          leggiJ(rac.fetch(new Request("https://x/api/errori"))),
+          leggiJ(env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/elenco"))),
+          leggiJ(rac.fetch(new Request("https://x/api/aehtra/log-elenco"))),
+        ]);
+        const ultimoBackup = bk && (bk.backup || [])[0];
+        return J({
+          enigmi: en ? en.nuovi : null,
+          proposte: en ? en.proposte : null,
+          segnalati: sg ? (sg.segnalazioni || []).length : null,
+          categorie: cat ? (cat.proposte || []).length : null,
+          casi: casi && casi.conta ? casi.conta.nuovo || 0 : null,
+          parole: par ? (par.parole || []).length : null,
+          problemi: prob ? prob.nuovi || 0 : null,
+          errori: err ? (err.errori || []).filter((x) => String(x.ultimo || "") > dal).length : null,
+          backup: ultimoBackup ? { data: ultimoBackup.data, quando: ultimoBackup.quando, quanti: (bk.backup || []).length } : null,
+          ultimaAzione: reg && reg.azioni && reg.azioni[0] ? reg.azioni[0] : null,
+        });
+      }
+      if (cosa === "registro") return rac.fetch(new Request("https://x/api/aehtra/log-elenco"));
+      const risposta = await (async () => {
       if (cosa === "affinita-anteprima") {
         if (req.method !== "POST") return J({errore:"Usa POST."}, 405);
         const b = await req.json().catch(() => null);
@@ -6791,6 +6901,20 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "tornei-pool") return eco("tornei-pool");
       if (cosa === "crea-ora-stato") return eco("crea-ora-stato");
       if (cosa === "aethra-servizio-stato") return eco("aethra-servizio-stato");
+      if (cosa === "surrexi-giocatori") {
+        if (req.method === "POST") {
+          let corpo; try { corpo = JSON.parse((await req.text()) || "{}"); } catch (e) { return J({ errore: "json" }, 400); }
+          const prima = await serviziSurrexi(env), nuovo = {};
+          for (const k of ["chat", "plus"]) if (corpo[k] != null) {
+            if (!EcoC.MODI_SURREXI.includes(corpo[k])) return J({ errore: "Scelta non valida." }, 400);
+            if (corpo[k] === "soldi" && !prima.soldiPronti) return J({ errore: "I pagamenti con soldi veri non sono ancora pronti: prima va preparato l'App Store." }, 409);
+            nuovo[k] = corpo[k];
+          }
+          await rac.fetch(new Request("https://x/api/eco-int/surrexi-giocatori", { method: "POST", body: JSON.stringify({ ...nuovo, chi: chiAdmin }), headers: { "x-admin": TOKEN } }));
+          registraAzioneAdmin(rac, ctx, chiAdmin, "Surrexi per i giocatori: " + Object.entries(nuovo).map(([k, v]) => k + " " + v).join(", "));
+        }
+        return J(await serviziSurrexi(env));
+      }
       // Avvia/ferma la produzione automatica di enigmi da parte di Aethra (stesso interruttore
       // già raggiungibile a voce in chat con «metti in pausa gli enigmi» / «riprendi gli enigmi»).
       if (cosa === "pausa-enigmi-stato") return rac.fetch(new Request("https://x/api/aehtra/pausa-enigmi"));
@@ -6915,6 +7039,9 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       }
       if (cosa === "regalo" && req.method === "POST") return ut.fetch(new Request("https://x/api/acc/admin-regalo", { method: "POST", body: await req.text(), headers: { "x-admin": TOKEN } }));
       return J({ errore: "non trovato" }, 404);
+      })();
+      if (fraseRegistro && risposta && risposta.ok) registraAzioneAdmin(rac, ctx, chiAdmin, fraseRegistro);
+      return risposta;
     }
     if (u.pathname === "/api/admin") {
       if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });

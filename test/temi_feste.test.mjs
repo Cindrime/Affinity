@@ -37,14 +37,14 @@ test("temi: il Daily segue lo stesso calendario", () => {
   assert.equal(temaSettimana(new Date("2026-12-20T12:00:00Z")).id, "natale");
 });
 
-function ambiente({ scritte = 0, podSpento = false } = {}) {
+function ambiente({ scritte = 0, podSpento = false, dorme = false } = {}) {
   const pod = [];
   let conScritte = scritte;
   const D = new Aspetto({ storage: storage() }, {});
   const a = crea({
     ASPETTO: { idFromName: () => 1, get: () => ({ fetch: (r) => D.fetch(r) }) },
     AI: { run: async () => ({ response: conScritte-- > 0 ? "YES" : "NO" }) },
-    AEHTRA_CHATPOD: { attuale: async () => (podSpento ? null : { id: "dziri4eaet9her", token: "tok" }) },
+    AEHTRA_CHATPOD: { attuale: async () => (podSpento ? null : { id: "dziri4eaet9her", token: "tok", ultimoUso: dorme ? Date.now() - 3600000 : Date.now() - 60000 }) },
     FETCH_POD: async (url, opz) => {
       const corpo = JSON.parse(opz.body);
       pod.push(corpo);
@@ -101,6 +101,10 @@ test("temi: con scritte nell'immagine si rifà, col pod spento si aspetta", asyn
   assert.equal((await cronTemi(a.env, ora, { tempo: 0 })).fatto, "immagine pronta");
   const spento = ambiente({ podSpento: true });
   assert.equal((await cronTemi(spento.env, ora, { tempo: 0 })).fatto, "pod non disponibile");
+  // la A100 accesa ma senza nessuno che usa Mira da un'ora: non la si tiene sveglia per i temi
+  const dorme = ambiente({ dorme: true });
+  assert.equal((await cronTemi(dorme.env, ora, { tempo: 0 })).fatto, "pod non disponibile");
+  assert.equal(dorme.pod.length, 0);
 });
 
 test("temi: in un giro solo si fanno più immagini (finché c'è tempo)", async () => {
