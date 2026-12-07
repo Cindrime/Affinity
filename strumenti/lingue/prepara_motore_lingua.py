@@ -32,10 +32,17 @@ buona = re.compile(f"[{LETTERE}]{{2,}}")
 volute = set()
 if len(sys.argv) > 4:
     cat = json.load(open(sys.argv[4]))
-    for e in cat.get('enigmi', []) + cat.get('classicaExtra', []):
+    # enigmi.json (enigmi con lingue.<xx>) oppure enigmi_lingue.json (id -> {lingue: {...}})
+    voci = cat.get('enigmi', []) + cat.get('classicaExtra', []) if 'enigmi' in cat else list(cat.values())
+    for e in voci:
         l = (e.get('lingue') or {}).get(lingua) or {}
         for f in [l.get('parola'), *(l.get('accettate') or []), *(l.get('forme') or [])]:
-            if f: volute.add(f.lower())
+            if not f: continue
+            f = f.lower().strip()
+            volute.add(f)
+            # risposte di più parole («pavo real», «guarda-chuva»): servono anche i pezzi, il gioco fa la media
+            for pezzo in re.split(r"[\s-]+", f):
+                if len(pezzo) >= 2: volute.add(pezzo)
 
 def voci_vec():
     with open(vec, encoding='utf-8', errors='replace') as f:
@@ -71,6 +78,14 @@ for w, v in (voci_bin() if vec.endswith('.bin') else voci_vec()):
         if len(parole) >= N and not volute - viste: break
         continue
     parole.append(w); righe.append(v); viste.add(w)
+
+# parole degli enigmi che il modello non ha visto: col .bin si ricava il vettore dai pezzi di parola
+if vec.endswith('.bin'):
+    import fasttext
+    mod = fasttext.load_model(vec)
+    for w in sorted(volute - viste):
+        if ' ' in w or '-' in w: continue
+        parole.append(w); righe.append(np.asarray(mod.get_word_vector(w), dtype=np.float32)); viste.add(w)
 
 M = np.stack(righe)
 M /= np.maximum(np.linalg.norm(M, axis=1, keepdims=True), 1e-6)
