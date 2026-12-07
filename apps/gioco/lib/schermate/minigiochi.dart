@@ -489,11 +489,15 @@ class _SchermataPonteState extends State<SchermataPonte> {
                     Text(tr('Ponte {manche} di 5 · {punti} punti · tentativo {tentativi}/3', {'manche': _manche + 1, 'punti': _punti, 'tentativi': math.min(3, _tentativi + 1)}),
                         style: const TextStyle(color: kOroChiaro)),
                     const SizedBox(height: 18),
-                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Text(_a, style: serif(24, color: kOroTitolo)),
-                      const Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text('⟷', style: TextStyle(color: kOro, fontSize: 26))),
-                      Text(_b, style: serif(24, color: kOroTitolo)),
-                    ]),
+                    // parole lunghe (tedesco, francese): si rimpiccioliscono invece di uscire dallo schermo
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Text(_a, style: serif(24, color: kOroTitolo)),
+                        const Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text('⟷', style: TextStyle(color: kOro, fontSize: 26))),
+                        Text(_b, style: serif(24, color: kOroTitolo)),
+                      ])),
+                    ),
                     const SizedBox(height: 8),
                     Text(tr('Trova una parola vicina a tutte e due: vale la più bassa delle due percentuali.'),
                         textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 13)),
