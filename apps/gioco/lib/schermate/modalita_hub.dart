@@ -93,7 +93,8 @@ class _SchermataModalitaState extends State<SchermataModalita> {
             child: GestureDetector(
               onTap: dailyFatta ? null : _daily,
               child: Container(
-                height: 126,
+                // cresce se il testo è lungo (tedesco, testo grande) invece di uscire dal riquadro
+                constraints: const BoxConstraints(minHeight: 126),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(21),
                   border: Border.all(color: dailyFatta ? const Color(0xFF7169A3) : kOroChiaro, width: 1.3),

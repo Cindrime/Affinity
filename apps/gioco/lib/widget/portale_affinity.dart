@@ -66,8 +66,9 @@ class CartaPortale extends StatelessWidget {
                     border: Border.all(color: accento.withValues(alpha: .9))),
                   child: Icon(icona, color: Colors.white, size: 18)),
                 const Spacer(),
-                Text(titolo, maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: serif(19, color: kOroTitolo, spacing: .01).copyWith(fontWeight: FontWeight.w800)),
+                // «Abenteuer» non si spezza in «Abenteue-r»: la parola si stringe un po'
+                ParoleIntere(titolo, righe: 2, allineamento: TextAlign.start,
+                  stile: serif(19, color: kOroTitolo, spacing: .01).copyWith(fontWeight: FontWeight.w800)),
                 const SizedBox(height: 3),
                 Row(children: [
                   Expanded(child: Text(descrizione, maxLines: 2, overflow: TextOverflow.ellipsis,

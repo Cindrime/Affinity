@@ -303,8 +303,12 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
       _perTema.putIfAbsent(t, () => []).add(p);
     }
     _perTema.removeWhere((k, v) => v.length < 4 || k == 'Varie');
-    _prossima();
+    // servono almeno due temi con 4 parole note al motore della lingua: altrimenti niente partita
+    // (prima: errore e schermata rossa se il motore della lingua non conosceva ancora le parole)
+    if (_pronto) _prossima();
   }
+
+  bool get _pronto => _perTema.length >= 2;
 
   void _prossima() {
     final temi = _perTema.keys.toList();
@@ -355,7 +359,13 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => !_pronto
+      ? Scaffold(body: Cosmo(scena: 'lanterne', child: SafeArea(child: Column(children: [
+          Intestazione(gioco: g, titolo: tr('Intruso')),
+          Expanded(child: Center(child: Padding(padding: const EdgeInsets.all(24),
+            child: Text(tr('Intruso non è ancora pronto in questa lingua. Riprova tra poco.'), textAlign: TextAlign.center, style: const TextStyle(color: kTesto))))),
+        ]))))
+      : Scaffold(
         body: Cosmo(scena: 'lanterne', 
           child: SafeArea(
             child: _fine
