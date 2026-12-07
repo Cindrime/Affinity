@@ -883,7 +883,7 @@ class _HeroState extends State<_Hero> {
             rivelazioneTitolo: trasformando && classificata ? fuocoSulTitolo(t) : null,
             chiaveScritta: _iniziale ? null : classificata ? 'home.orbe.classificata' : 'home.orbe.classica',
             titolo: _iniziale ? 'SOLO' : classificata ? Scritte.t('home.orbe.classificata', 'CLASSIFICATA') : Scritte.t('home.orbe.classica', 'CLASSICA'),
-            sotto: _iniziale ? 'ENIGMA ${widget.enigmiSoloRisolti! + 1} DI ${widget.totaleSolo}' : classificata ? '1V1' : Scritte.t('home.orbe.classica.sotto', 'ONLINE · 1 CONTRO 1'),
+            sotto: _iniziale ? tr('ENIGMA {n} DI {tot}', {'n': widget.enigmiSoloRisolti! + 1, 'tot': widget.totaleSolo}) : classificata ? '1V1' : Scritte.t('home.orbe.classica.sotto', 'ONLINE · 1 CONTRO 1'),
             trama: Aspetto.orbe == kImgSfondo ? _scena(!_iniziale && classificata && !trasformando ? 'anfiteatro' : 'osservatorio') : Aspetto.orbe,
             secondaTrama: trasformando && Aspetto.orbe == kImgSfondo ? _scena('anfiteatro') : null,
             targhetta: Aspetto.orbe == kImgSfondo && TemaFesta.attivo != null,

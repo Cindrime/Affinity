@@ -18,6 +18,7 @@ import '../servizi/voci_classica.dart';
 import 'allenamento_temi.dart';
 import '../servizi/modi.dart';
 import 'partita.dart';
+import '../servizi/contenuti_lingua.dart';
 import '../servizi/lingua.dart';
 
 void _avviso(BuildContext context, String t, {bool errore = false}) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -1373,7 +1374,7 @@ class _Tema extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           if (medaglia > 0) MedagliaPodio(4-medaglia,lato:22),
-          Expanded(child: Text(tema, style: serif(17, color: kOroTitolo, spacing: .02))),
+          Expanded(child: Text(nomeTema(tema), style: serif(17, color: kOroTitolo, spacing: .02))),
           Text('${presi.length}/${enigmi.length}', style: const TextStyle(color: kOro, fontWeight: FontWeight.w700)),
         ]),
         const SizedBox(height: 6),

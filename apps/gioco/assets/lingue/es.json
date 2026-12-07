@@ -2565,5 +2565,11 @@
  "Usa nel profilo": "Usar en el perfil",
  "«{nome}» è lo sfondo del tuo profilo": "«{nome}» es el fondo de tu perfil",
  "Sfondi del profilo": "Fondos del perfil",
- "Animazione creata con IA": "Animación creada con IA"
+ "Animazione creata con IA": "Animación creada con IA",
+ "Esperto": "Experto",
+ "Leggendario": "Legendario",
+ "Mitico": "Mítico",
+ "Impossibile": "Imposible",
+ "ENIGMA {n} DI {tot}": "ENIGMA {n} DE {tot}",
+ "{tema} · LIVELLO {n}": "{tema} · NIVEL {n}"
 }

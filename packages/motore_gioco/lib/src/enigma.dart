@@ -1,3 +1,5 @@
+import 'testo.dart';
+
 /// Un enigma: la parola da indovinare e 5 indizi, dal più vago alla definizione.
 class Enigma {
   final String id;
@@ -204,5 +206,11 @@ class Enigma {
     'impossible': 'Impossibile',
   };
 
-  String get nomeDifficolta => nomiDifficolta[difficolta] ?? difficolta;
+  /// Il nome della difficoltà nella lingua del giocatore (null se sconosciuta).
+  static String? nomeDifficoltaDi(Object? d) {
+    final n = nomiDifficolta[d];
+    return n == null ? null : traduciMotore(n, const {});
+  }
+
+  String get nomeDifficolta => nomeDifficoltaDi(difficolta) ?? difficolta;
 }

@@ -22,7 +22,7 @@ String _linkSfida(Enigma enigma) =>
 
 String? _statisticheDifficolta(Map<String, dynamic>? dati) {
   if (dati == null) return null;
-  final livello = Enigma.nomiDifficolta[dati['livello']];
+  final livello = Enigma.nomeDifficoltaDi(dati['livello']);
   if (livello == null) return null;
   final giocate = dati['g'], vinte = dati['v'], indizi = dati['i'];
   if (dati['provvisorio'] == true || giocate is! num || !giocate.isFinite || giocate <= 0 ||
