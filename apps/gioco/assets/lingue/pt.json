@@ -2575,5 +2575,8 @@
  "«{t}»? Forse:": "«{t}»? Talvez:",
  "{punti} → {punti2} punti\n{monete} → {monete2} monete": "{punti} → {punti2} pontos\n{monete} → {monete2} moedas",
  "Resta {n} indizio da scoprire": "Falta {n} dica para descobrir",
- "Restano {n} indizi da scoprire": "Faltam {n} dicas para descobrir"
+ "Restano {n} indizi da scoprire": "Faltam {n} dicas para descobrir",
+ "Qui trovi i Daily degli ultimi 30 giorni. Valgono per la serie, ma senza bonus del Daily e senza classifica.": "Aqui estão os Daily dos últimos 30 dias. Contam para a sequência, mas sem bónus do Daily e sem classificação.",
+ "Nessun Daily saltato. Puoi giocare anche quelli dei giorni prima: valgono per la serie, ma senza bonus del Daily e senza classifica.": "Nenhum Daily perdido. Também podes jogar os dos dias anteriores: contam para a sequência, mas sem bónus do Daily e sem classificação.",
+ "Bonus Lampo per velocità e serie: +{monete} monete": "Bónus Relâmpago por velocidade e sequência: +{monete} moedas"
 }

@@ -2575,5 +2575,8 @@
  "«{t}»? Forse:": "«{t}»? Maybe:",
  "{punti} → {punti2} punti\n{monete} → {monete2} monete": "{punti} → {punti2} points\n{monete} → {monete2} coins",
  "Resta {n} indizio da scoprire": "{n} hint left to discover",
- "Restano {n} indizi da scoprire": "{n} hints left to discover"
+ "Restano {n} indizi da scoprire": "{n} hints left to discover",
+ "Qui trovi i Daily degli ultimi 30 giorni. Valgono per la serie, ma senza bonus del Daily e senza classifica.": "Here are the Dailies of the last 30 days. They count for your streak, but without the Daily bonus and without leaderboard.",
+ "Nessun Daily saltato. Puoi giocare anche quelli dei giorni prima: valgono per la serie, ma senza bonus del Daily e senza classifica.": "No Daily missed. You can also play the ones from earlier days: they count for your streak, but without the Daily bonus and without leaderboard.",
+ "Bonus Lampo per velocità e serie: +{monete} monete": "Flash bonus for speed and streak: +{monete} coins"
 }
