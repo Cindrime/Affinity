@@ -1,4 +1,5 @@
 import 'benvenuto.dart' show InvitoAccount;
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'modalita.dart' show SchermataDuello;
@@ -40,10 +41,20 @@ class _SchermataAmiciState extends State<SchermataAmici> {
   void initState() {
     super.initState();
     _aggiorna();
+    // le sfide cambiano mentre la schermata è aperta (l'amico gioca, io torno da una partita):
+    // prima restava «deve ancora giocare» finché non si ricaricava (QA 7/12, Filo condiviso)
+    if (!_prova) {
+      _giro = Timer.periodic(const Duration(seconds: 20), (_) {
+        if (mounted && ModalRoute.of(context)?.isCurrent == true) _aggiorna();
+      });
+    }
   }
+
+  Timer? _giro;
 
   @override
   void dispose() {
+    _giro?.cancel();
     _codice.dispose();
     _enigmaCondiviso.dispose();
     super.dispose();

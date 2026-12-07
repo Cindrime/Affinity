@@ -544,8 +544,9 @@ class Progressi {
         'modi': modi,
       };
 
-  Future<void> salva() async {
-    aggiornato = DateTime.now().millisecondsSinceEpoch;
+  /// [vuoto]: progressi azzerati (dopo Esci): data 0, così al nuovo accesso vince sempre il salvataggio dell'account.
+  Future<void> salva({bool vuoto = false}) async {
+    aggiornato = vuoto ? 0 : DateTime.now().millisecondsSinceEpoch;
     await _p.setString(_k, jsonEncode(toJson()));
     dopoSalvataggio?.call();
   }

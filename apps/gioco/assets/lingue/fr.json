@@ -891,7 +891,7 @@
  "Catena di {catena}": "Chaîne de {catena}",
  "Riprova la catena del giorno": "Rejoue la chaîne du jour",
  "Catena del giorno": "Chaîne du jour",
- "Scrivi una parola legata all'ultima (almeno 35%). Ogni anello dà +3 secondi.": "Écris un mot lié au dernier (au moins 35 %). Chaque maillon donne +3 secondes.",
+ "Scrivi una parola legata all'ultima (almeno 25%). Ogni anello dà +3 secondi.": "Écris un mot lié au dernier (au moins 25 %). Chaque maillon donne +3 secondes.",
  "Parola legata…": "Mot lié…",
  "{giuste} intrusi scovati su 10.": "{giuste} intrus repérés sur 10.",
  "Manche {manche} di 10 · {punti} punti": "Manche {manche} sur 10 · {punti} points",
@@ -2575,5 +2575,8 @@
  "«{t}»? Forse:": "«{t}» ? Peut-être :",
  "{punti} → {punti2} punti\n{monete} → {monete2} monete": "{punti} → {punti2} points\n{monete} → {monete2} pièces",
  "Resta {n} indizio da scoprire": "Il reste {n} indice à découvrir",
- "Restano {n} indizi da scoprire": "Il reste {n} indices à découvrir"
+ "Restano {n} indizi da scoprire": "Il reste {n} indices à découvrir",
+ "Qui trovi i Daily degli ultimi 30 giorni. Valgono per la serie, ma senza bonus del Daily e senza classifica.": "Voici les Daily des 30 derniers jours. Ils comptent pour ta série, mais sans bonus du Daily ni classement.",
+ "Nessun Daily saltato. Puoi giocare anche quelli dei giorni prima: valgono per la serie, ma senza bonus del Daily e senza classifica.": "Aucun Daily manqué. Tu peux aussi jouer ceux des jours précédents : ils comptent pour ta série, mais sans bonus du Daily ni classement.",
+ "Bonus Lampo per velocità e serie: +{monete} monete": "Bonus Éclair pour la vitesse et la série : +{monete} pièces"
 }

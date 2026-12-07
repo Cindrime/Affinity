@@ -106,7 +106,8 @@ class _ScriviState extends State<_Scrivi> {
 
 // ================================================================ idea 21: Catena
 
-/// Catena: 60 secondi per costruire la catena più lunga; ogni parola deve essere vicina almeno al 35% alla precedente.
+/// Catena: 60 secondi per costruire la catena più lunga; ogni parola deve essere vicina almeno al 25% alla precedente
+/// (era 35%: con il motore del gioco quasi nessuna parola ci arrivava, QA 7/12).
 class SchermataCatena extends StatefulWidget {
   final Gioco gioco;
   const SchermataCatena({super.key, required this.gioco});
@@ -115,7 +116,7 @@ class SchermataCatena extends StatefulWidget {
 }
 
 class _SchermataCatenaState extends State<SchermataCatena> {
-  static const _soglia = 35.0, _secondi = 60;
+  static const _soglia = 25.0, _secondi = 60;
   final _rnd = math.Random();
   late List<(String, double)> _catena;
   int _resta = _secondi, _punti = 0;
@@ -135,15 +136,30 @@ class _SchermataCatenaState extends State<SchermataCatena> {
   /// con gli amici; dopo la prima, «Ancora» fa una catena libera o riprova quella del giorno.
   bool _delGiorno = true;
 
-  static String parolaDelGiorno(List<(String, String)> p, DateTime giorno) {
+  /// [buona]: la parola ha abbastanza vicine per fare almeno qualche anello (QA 7/12: con «tram» nessuna
+  /// parola sensata arrivava alla soglia). Si prende la prima buona a partire da quella del giorno.
+  static String parolaDelGiorno(List<(String, String)> p, DateTime giorno, {bool Function(String)? buona}) {
     final parole = [for (final x in p) x.$1]..sort();
     final n = DateTime.utc(giorno.year, giorno.month, giorno.day).difference(DateTime.utc(2026, 1, 1)).inDays;
-    return parole[(n * 7919) % parole.length];
+    final i0 = (n * 7919) % parole.length;
+    if (buona != null) {
+      for (var k = 0; k < parole.length; k++) {
+        final w = parole[(i0 + k * 37) % parole.length];
+        if (buona(w)) return w;
+      }
+    }
+    return parole[i0];
   }
+
+  /// Almeno 3 parole del gioco legate oltre la soglia: la catena ha davvero dove andare.
+  bool _buonaPartenza(List<(String, String)> p, String w) => p.where((x) => x.$1 != w && _sim(g, w, x.$1) >= _soglia).length >= 3;
 
   void _nuova() {
     final p = _parole(g);
-    _catena = [(_delGiorno ? parolaDelGiorno(p, DateTime.now()) : p[_rnd.nextInt(p.length)].$1, 100)];
+    final libere = [for (final x in p) x.$1]..shuffle(_rnd);
+    _catena = [(_delGiorno
+        ? parolaDelGiorno(p, DateTime.now(), buona: (w) => _buonaPartenza(p, w))
+        : libere.firstWhere((w) => _buonaPartenza(p, w), orElse: () => libere.first), 100)];
     _resta = _secondi;
     _punti = 0;
     _fine = false;
@@ -231,7 +247,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                     ),
                     Padding(
                       padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
-                      child: Text(tr('Scrivi una parola legata all\'ultima (almeno 35%). Ogni anello dà +3 secondi.'),
+                      child: Text(tr('Scrivi una parola legata all\'ultima (almeno 25%). Ogni anello dà +3 secondi.'),
                           style: TextStyle(color: kSmorto, fontSize: 13)),
                     ),
                     Expanded(
@@ -410,12 +426,44 @@ class _SchermataPonteState extends State<SchermataPonte> {
     _prossima();
   }
 
+  /// Vicinanza che conta come «legame» per il ponte (stessa scala delle percentuali del gioco).
+  static const _legame = 25.0;
+  final _righe = <String, Map<String, double>>{};
+  final _usate = <String>{};
+  Map<String, double> _riga(List<(String, String)> p, String a) => _righe[a] ??= {for (final w in p) w.$1: _sim(g, a, w.$1)};
+
+  /// Due parole lontane tra loro ma con almeno un ponte vero tra le parole del gioco
+  /// (QA 7/12: coppie a caso come pettine/biscotto o forchetta/aeroporto non avevano nessun ponte sopra il 2–3%).
+  (String, String)? _coppiaConPonte(List<(String, String)> p) {
+    final ordine = [for (final x in p) x.$1]..shuffle(_rnd);
+    for (final a in ordine.take(30)) {
+      if (_usate.contains(a)) continue;
+      final ra = _riga(p, a);
+      final ponti = [for (final w in ordine) if (w != a && ra[w]! >= _legame) w];
+      if (ponti.isEmpty) continue;
+      for (final b in ordine) {
+        if (b == a || _usate.contains(b) || ra[b]! >= _legame) continue;
+        final rb = _riga(p, b);
+        if (rb[a]! >= _legame) continue;
+        if (ponti.any((w) => w != b && rb[w]! >= _legame)) return (a, b);
+      }
+    }
+    return null;
+  }
+
   void _prossima() {
     final p = _parole(g);
-    do {
-      _a = p[_rnd.nextInt(p.length)].$1;
-      _b = p[_rnd.nextInt(p.length)].$1;
-    } while (_a == _b || _sim(g, _a, _b) > 40);
+    final c = _coppiaConPonte(p);
+    if (c != null) {
+      _a = c.$1;
+      _b = c.$2;
+    } else {
+      do {
+        _a = p[_rnd.nextInt(p.length)].$1;
+        _b = p[_rnd.nextInt(p.length)].$1;
+      } while (_a == _b || _sim(g, _a, _b) > 40);
+    }
+    _usate..add(_a)..add(_b);
     _tentativi = 0;
     _migliore = 0;
     _msg = _aehtra = null;
@@ -548,7 +596,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
     for (var tent = 0; tent < 30; tent++) {
       _centro = p[_rnd.nextInt(p.length)].$1;
       // 5 parole a distanze ben diverse: una vicina, alcune medie, una lontana
-      final candidati = [for (var k = 0; k < 60; k++) p[_rnd.nextInt(p.length)].$1].toSet().where((w) => w != _centro).toList();
+      final candidati = [for (final x in p) x.$1].where((w) => w != _centro).toList()..shuffle(_rnd);
       _vic = {for (final w in candidati) w: _sim(g, _centro, w)};
       candidati.sort((a, b) => _vic[b]!.compareTo(_vic[a]!));
       final scelte = <String>[];
@@ -578,8 +626,10 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
 
   Future<void> _controlla() async {
     var giusti = 0;
+    // due parole quasi alla pari (meno di 2 punti di differenza) valgono in tutti e due gli ordini:
+    // nessuno può distinguere 26,26% da 26,41% (QA 7/12)
     for (var i = 0; i < 5; i++) {
-      if (_vic[_parole5[i]] == _vic[_giusto[i]]) giusti++;
+      if ((_vic[_parole5[i]]! - _vic[_giusto[i]]!).abs() < 2) giusti++;
     }
     setState(() {
       _controllato = true;
