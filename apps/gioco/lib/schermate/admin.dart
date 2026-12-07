@@ -595,6 +595,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
 
   bool _pausa = false;
   bool _pausaOccupato = false;
+  Map? _macchinaEnigmi;
 
   /// Ordine della coda: 'qualita' (prima i verdi più sicuri) o 'recenti'.
   String _ordine = 'qualita';
@@ -668,7 +669,10 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
   Future<void> _caricaPausa() async {
     final (j, _) = await widget.gioco.account.gestione('pausa-enigmi-stato');
     if (!mounted || j == null) return;
-    setState(() => _pausa = j['pausa'] == true);
+    setState(() {
+      _pausa = j['pausa'] == true;
+      _macchinaEnigmi = j['macchina'] is Map ? j['macchina'] as Map : null;
+    });
   }
 
   Future<void> _cambiaPausa(bool pausa) async {
@@ -680,8 +684,9 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
       _pausaOccupato = false;
       if (err == null && j != null) _pausa = pausa;
     });
+    if (err == null) Future.delayed(const Duration(seconds: 40), () { if (mounted) _caricaPausa(); });
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(err ?? (pausa ? 'Produzione fermata: Surrexi non crea più enigmi da sola.' : 'Produzione ripresa: Surrexi torna a creare enigmi.')),
+      content: Text(err ?? (pausa ? 'Pausa: Mira finisce la parola in corso e poi si ferma (entro un minuto lo vedi qui).' : 'Ripresa: Mira riparte con le parole successive.')),
       backgroundColor: err == null ? const Color(0xFF241C3A) : const Color(0xFF5A1F2A),
     ));
   }
@@ -1025,10 +1030,13 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
                 color: _pausa ? const Color(0xFFFFC46B) : const Color(0xFF66E9AE), size: 20),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                _pausa ? 'Produzione di enigmi in pausa' : 'Surrexi produce enigmi in automatico',
-                style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600),
-              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(
+                  _pausa ? 'Produzione di enigmi in pausa' : 'Produzione di enigmi attiva',
+                  style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600),
+                ),
+                Text(rigaMacchina(_macchinaEnigmi), style: const TextStyle(color: kSmorto, fontSize: 12)),
+              ]),
             ),
             if (_pausaOccupato)
               const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: kOroChiaro))
@@ -1039,7 +1047,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
                   foregroundColor: _pausa ? const Color(0xFF66E9AE) : const Color(0xFFFFC46B),
                   side: BorderSide(color: _pausa ? const Color(0xFF66E9AE) : const Color(0xFFFFC46B)),
                 ),
-                child: Text(_pausa ? 'Riprendi' : 'Ferma'),
+                child: Text(_pausa ? 'Riprendi' : 'Pausa'),
               ),
           ]),
         ),
@@ -3542,6 +3550,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
   String? _errore;
   bool _carica = true;
   bool? _produzioneFerma; // null finché il server non risponde
+  Map? _macchinaCasi;
   bool _produzioneOccupato = false;
 
   @override
@@ -3567,7 +3576,10 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
         _casi = [for (final x in j['casi'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
         _conta = Map<String, dynamic>.from(j['conta'] as Map? ?? const {});
         final p = j['produzione'];
-        if (p is Map) _produzioneFerma = p['pausa'] == true;
+        if (p is Map) {
+          _produzioneFerma = p['pausa'] == true;
+          _macchinaCasi = p['macchina'] is Map ? p['macchina'] as Map : null;
+        }
       }
     });
   }
@@ -3580,8 +3592,9 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
       _produzioneOccupato = false;
       if (e == null && j != null) _produzioneFerma = j['pausa'] == true;
     });
-    _avviso(e ?? (ferma ? 'Produzione fermata: Surrexi non scrive più casi nuovi (continua a correggere quelli rimandati).'
-        : 'Produzione avviata: Surrexi riprende a scrivere casi nuovi.'), errore: e != null);
+    if (e == null) Future.delayed(const Duration(seconds: 40), () { if (mounted) _aggiorna(); });
+    _avviso(e ?? (ferma ? 'Pausa: Mira finisce il caso in corso e poi si ferma (entro un minuto lo vedi qui).'
+        : 'Ripresa: Mira riparte con il caso successivo.'), errore: e != null);
   }
 
   Widget _interruttore() {
@@ -3599,10 +3612,13 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
         Icon(ferma ? Icons.pause_circle_outline_rounded : Icons.play_circle_outline_rounded, color: ferma ? giallo : verde, size: 20),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(
-            _produzioneFerma == null ? 'Produzione dei casi…' : (ferma ? 'Produzione di casi ferma' : 'Surrexi scrive casi in automatico'),
-            style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600),
-          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(
+              _produzioneFerma == null ? 'Produzione dei casi…' : (ferma ? 'Produzione di casi in pausa' : 'Produzione di casi attiva'),
+              style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600),
+            ),
+            if (_produzioneFerma != null) Text(rigaMacchina(_macchinaCasi), style: const TextStyle(color: kSmorto, fontSize: 12)),
+          ]),
         ),
         if (_produzioneOccupato)
           const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: kOroChiaro))
@@ -3610,7 +3626,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
           OutlinedButton(
             onPressed: () => _cambiaProduzione(!ferma),
             style: OutlinedButton.styleFrom(foregroundColor: ferma ? verde : giallo, side: BorderSide(color: ferma ? verde : giallo)),
-            child: Text(ferma ? 'Avvia' : 'Ferma'),
+            child: Text(ferma ? 'Riprendi' : 'Pausa'),
           ),
       ]),
     );
@@ -4049,4 +4065,21 @@ class _RegistroAzioniState extends State<_RegistroAzioni> {
     const mesi = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
     return '${t.day} ${mesi[t.month - 1]}';
   }
+}
+
+/// Stato vero di una produzione di Mira sulla A100, mandato dal guardiano ogni 30 secondi
+/// (strumenti/mira/guardiano_produzione.py). Senza segnali recenti la macchina è spenta.
+String rigaMacchina(Map? m) {
+  final quando = DateTime.tryParse(m?['quando']?.toString() ?? '');
+  if (m == null || quando == null) return 'A100: nessun segnale (macchina spenta o guardiano non avviato)';
+  final min = DateTime.now().difference(quando).inMinutes;
+  if (min > 3) return 'A100: nessun segnale da $min minuti (macchina spenta?)';
+  final stato = switch (m['stato']?.toString()) {
+    'lavora' => 'Mira sta lavorando',
+    'si ferma' => 'Mira finisce il lavoro in corso, poi si ferma',
+    'in pausa' => 'Mira è ferma in pausa',
+    _ => 'nessuna produzione avviata',
+  };
+  final d = m['dettaglio']?.toString() ?? '';
+  return 'A100: $stato${d.isEmpty ? '' : ' · $d'}';
 }
