@@ -533,12 +533,14 @@ def da_elenco_nuovo(voce):
     try:
         f = chiama(FORME, json.dumps({l: w for l, w in parole.items() if w}, ensure_ascii=False), temperatura=0.1)
         for l in LINGUE:
-            rec[l]["forme"] = [str(x) for x in (f.get(l) or []) if str(x).strip()][:8]
+            # niente frasi di più parole («gruppo di stelle»): fanno scattare il controllo della radice su indizi buoni (7/12)
+            rec[l]["forme"] = [str(x).strip() for x in (f.get(l) or [])
+                               if str(x).strip() and (" " not in str(x).strip() or str(x).strip() == rec[l]["parola"])][:8]
     except Exception as ex:
         log(f"  forme non trovate ({ex}): solo la parola base")
     extra = {"portata_attesa": voce.get("portata") or "internazionale", "motivo_locale": voce.get("motivoPortata"),
              "difficolta_attesa": voce.get("difficolta"), "temi": voce.get("temi") or [], "categoria": voce.get("categoria")}
-    return parole["it"], rec, extra
+    return parole.get("it") or next(w for w in parole.values() if w), rec, extra  # le parole locali (saudade) non hanno l'italiano
 
 
 # ---------------------------------------------------------------- registro
