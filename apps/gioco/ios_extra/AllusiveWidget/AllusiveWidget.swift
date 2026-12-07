@@ -5,9 +5,11 @@
 // «Detective» (7/12/2026): le copertine di 3 casi. Tocco su una copertina → affinity://caso/caso-N.
 //
 // Dentro un widget non si fa lo swipe: i due widget si mettono in pila (Smart Stack).
-// Tutto arriva dall'app nel gruppo condiviso (home_widget): il widget non usa la rete, non ha
-// timer e si ridisegna da solo al massimo una volta al giorno (mezzanotte, per il Daily).
-// Le copertine sono file nel contenitore del gruppo, ridotte qui al momento del disegno.
+// I dati arrivano dall'app nel gruppo condiviso (home_widget). Se il gruppo non c'è (succede con
+// l'.ipa installata con Sideloadly: anteprima piena, widget vuoto sulla Home, 7/12/2026) il widget
+// chiede da solo al server il Daily (una volta al giorno) e i casi (ogni 12 ore): niente timer,
+// una richiesta piccola solo quando iOS rinnova la linea temporale.
+// Le copertine sono file (nel gruppo o nella cache del widget), ridotte qui al momento del disegno.
 import ImageIO
 import SwiftUI
 import UIKit
@@ -35,6 +37,29 @@ private let linkDetective = URL(string: "affinity://detective")!
 
 private func linkCaso(_ id: String) -> URL {
     URL(string: "affinity://caso/\(id)") ?? linkDetective
+}
+
+// MARK: - Server (ripiego quando il gruppo condiviso non è leggibile)
+
+private let server = "https://affinity.sascau1607.workers.dev"
+/// La memoria propria del widget (non quella condivisa): qui tiene l'ultimo Daily e i casi scaricati.
+private let memoriaWidget = UserDefaults.standard
+
+private func scarica(_ percorso: String, _ fine: @escaping (Data?) -> Void) {
+    guard let url = URL(string: server + percorso) else { return fine(nil) }
+    var r = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 12)
+    r.setValue("AllusiveWidget", forHTTPHeaderField: "x-client")
+    URLSession.shared.dataTask(with: r) { dati, risposta, _ in
+        let ok = (risposta as? HTTPURLResponse)?.statusCode == 200
+        fine(ok ? dati : nil)
+    }.resume()
+}
+
+private func cartellaCache() -> URL? {
+    guard let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
+    let c = base.appendingPathComponent("widget_casi")
+    try? FileManager.default.createDirectory(at: c, withIntermediateDirectories: true)
+    return c
 }
 
 // MARK: - Lingue (le 6 del gioco; quella scelta nell'app, se no quella del telefono)
@@ -140,6 +165,30 @@ private func leggiDaily(per data: Date) -> StatoDaily {
     return StatoDaily(date: data, fatto: false, serie: viva, tema: tema, indizio: indizio, lingua: lingua, conDati: true)
 }
 
+/// Il primo indizio del Daily di oggi preso dal server, nella [lingua] (dalla memoria del widget se già preso oggi).
+private func indizioDalServer(lingua: String, oggi: String, _ fine: @escaping (String) -> Void) {
+    if let m = memoriaWidget.dictionary(forKey: "rete.daily"), m["giorno"] as? String == oggi,
+       m["lingua"] as? String == lingua, let i = m["indizio"] as? String, !i.isEmpty {
+        return fine(i)
+    }
+    scarica("/api/daily") { dati in
+        guard let dati = dati,
+              let j = try? JSONSerialization.jsonObject(with: dati) as? [String: Any],
+              let e = j["enigma"] as? [String: Any]
+        else { return fine("") }
+        var indizi = (e["lingue"] as? [String: Any])?[lingua] as? [String: Any]
+        if indizi == nil && ((e["lingua"] as? String) ?? "it") == lingua { indizi = e }
+        // se manca la lingua del giocatore, meglio nessun indizio che uno in un'altra lingua
+        let primo = ((indizi?["indizi"] as? [Any])?.first as? String ?? "")
+            .components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }.joined(separator: " ")
+        // il giorno del server (ora di Roma) deve essere quello del telefono, altrimenti è il Daily di ieri/domani
+        let giornoServer = j["giorno"] as? String ?? oggi
+        guard giornoServer == oggi, !primo.isEmpty else { return fine("") }
+        memoriaWidget.set(["giorno": oggi, "lingua": lingua, "indizio": primo], forKey: "rete.daily")
+        fine(primo)
+    }
+}
+
 struct FornitoreDaily: TimelineProvider {
     func placeholder(in context: Context) -> StatoDaily { .esempio }
 
@@ -152,7 +201,17 @@ struct FornitoreDaily: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<StatoDaily>) -> Void) {
         let ora = Date()
         let mezzanotte = Calendar.current.startOfDay(for: ora.addingTimeInterval(86_400)).addingTimeInterval(5)
-        completion(Timeline(entries: [leggiDaily(per: ora), leggiDaily(per: mezzanotte)], policy: .after(mezzanotte)))
+        let s = leggiDaily(per: ora)
+        if s.fatto || !s.indizio.isEmpty {
+            return completion(Timeline(entries: [s, leggiDaily(per: mezzanotte)], policy: .after(mezzanotte)))
+        }
+        // l'app non ha lasciato l'indizio di oggi (gruppo condiviso non leggibile o app non aperta): lo si chiede al server
+        indizioDalServer(lingua: s.lingua, oggi: giorno(ora)) { i in
+            let conIndizio = StatoDaily(date: ora, fatto: s.fatto, serie: s.serie, tema: s.tema, indizio: i, lingua: s.lingua, conDati: s.conDati)
+            // senza rete si riprova tra due ore, altrimenti alla prossima mezzanotte
+            let poi = i.isEmpty ? min(mezzanotte, ora.addingTimeInterval(7_200)) : mezzanotte
+            completion(Timeline(entries: [conIndizio, leggiDaily(per: mezzanotte)], policy: .after(poi)))
+        }
     }
 }
 
@@ -259,11 +318,11 @@ struct StatoDetective: TimelineEntry {
 
 /// Legge una copertina dal contenitore del gruppo già ridotta (lato lungo [lato] pixel):
 /// i widget hanno poca memoria e un'immagine intera li farebbe sparire.
-private func copertina(_ file: String, lato: Int) -> UIImage? {
-    guard !file.isEmpty, !file.contains("/"),
-          let base = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: gruppo)
-    else { return nil }
-    let url = base.appendingPathComponent("widget_casi").appendingPathComponent(file)
+private func copertina(_ file: String, lato: Int, daCache: Bool = false) -> UIImage? {
+    guard !file.isEmpty, !file.contains("/") else { return nil }
+    let cartella = daCache ? cartellaCache()
+        : FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: gruppo)?.appendingPathComponent("widget_casi")
+    guard let url = cartella?.appendingPathComponent(file) else { return nil }
     guard let sorgente = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
     let opzioni: [CFString: Any] = [
         kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -277,11 +336,20 @@ private func copertina(_ file: String, lato: Int) -> UIImage? {
 
 private func leggiDetective(per data: Date, famiglia: WidgetFamily) -> StatoDetective {
     let lingua = linguaAttuale()
-    guard let testo = UserDefaults(suiteName: gruppo)?.string(forKey: "casi"),
-          let dati = testo.data(using: .utf8),
-          let j = try? JSONSerialization.jsonObject(with: dati) as? [String: Any],
-          let elenco = j["casi"] as? [[String: Any]]
-    else { return StatoDetective(date: data, casi: [], lingua: lingua) }
+    var daCache = false
+    var elenco: [[String: Any]] = []
+    if let testo = UserDefaults(suiteName: gruppo)?.string(forKey: "casi"),
+       let dati = testo.data(using: .utf8),
+       let j = try? JSONSerialization.jsonObject(with: dati) as? [String: Any],
+       let e = j["casi"] as? [[String: Any]] {
+        elenco = e
+    }
+    if elenco.isEmpty, let e = memoriaWidget.array(forKey: "rete.casi") as? [[String: Any]] {
+        // gruppo condiviso vuoto: i casi presi dal server dal widget stesso
+        elenco = e
+        daCache = true
+    }
+    if elenco.isEmpty { return StatoDetective(date: data, casi: [], lingua: lingua) }
     let quanti = famiglia == .systemSmall ? 1 : 3
     let lato = famiglia == .systemLarge ? 520 : 300
     var casi: [CasoWidget] = []
@@ -290,9 +358,64 @@ private func leggiDetective(per data: Date, famiglia: WidgetFamily) -> StatoDete
         // la prima copertina del grande è più ampia delle altre due
         let l = famiglia == .systemLarge && i > 0 ? 300 : lato
         casi.append(CasoWidget(id: id, titolo: x["titolo"] as? String ?? "", stato: x["stato"] as? String ?? "",
-                               copertina: copertina(x["file"] as? String ?? "", lato: l)))
+                               copertina: copertina(x["file"] as? String ?? "", lato: l, daCache: daCache)))
     }
     return StatoDetective(date: data, casi: casi, lingua: lingua)
+}
+
+private let validoCaso = try? NSRegularExpression(pattern: "^caso-[0-9]+$")
+private func idValido(_ id: String) -> Bool {
+    validoCaso?.firstMatch(in: id, range: NSRange(id.startIndex..., in: id)) != nil
+}
+
+/// Senza gruppo condiviso: i primi 3 casi pronti e le loro copertine, presi dal server e tenuti
+/// nella cache del widget. Si richiedono al massimo ogni 12 ore.
+private func casiDalServer(_ fine: @escaping () -> Void) {
+    if let quando = memoriaWidget.object(forKey: "rete.casi.quando") as? Date, Date().timeIntervalSince(quando) < 43_200,
+       memoriaWidget.array(forKey: "rete.casi") != nil {
+        return fine()
+    }
+    scarica("/api/casi") { dati in
+        guard let dati = dati,
+              let j = try? JSONSerialization.jsonObject(with: dati) as? [String: Any],
+              let tutti = j["casi"] as? [[String: Any]]
+        else { return fine() }
+        var scelti: [(String, String)] = []
+        for x in tutti {
+            guard let id = x["id"] as? String, idValido(id), !scelti.contains(where: { $0.0 == id }) else { continue }
+            scelti.append((id, (x["titolo"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)))
+            if scelti.count == 3 { break }
+        }
+        let cartella = cartellaCache()
+        let gruppoAttesa = DispatchGroup()
+        for (id, _) in scelti {
+            guard let f = cartella?.appendingPathComponent("\(id).img") else { continue }
+            gruppoAttesa.enter()
+            scarica("/api/casi/img/\(id)/copertina") { img in
+                if let img = img, !img.isEmpty { try? img.write(to: f, options: .atomic) }
+                gruppoAttesa.leave()
+            }
+        }
+        gruppoAttesa.notify(queue: .global()) {
+            // via le copertine dei casi che non sono più tra i 3
+            if let c = cartella, let files = try? FileManager.default.contentsOfDirectory(atPath: c.path) {
+                let tenuti = Set(scelti.map { "\($0.0).img" })
+                for f in files where !tenuti.contains(f) { try? FileManager.default.removeItem(at: c.appendingPathComponent(f)) }
+            }
+            let voci: [[String: Any]] = scelti.map { (id, titolo) in
+                let esiste = cartella.map { FileManager.default.fileExists(atPath: $0.appendingPathComponent("\(id).img").path) } ?? false
+                return ["id": id, "titolo": titolo, "stato": "", "file": esiste ? "\(id).img" : ""]
+            }
+            memoriaWidget.set(voci, forKey: "rete.casi")
+            memoriaWidget.set(Date(), forKey: "rete.casi.quando")
+            fine()
+        }
+    }
+}
+
+private func gruppoHaCasi() -> Bool {
+    guard let t = UserDefaults(suiteName: gruppo)?.string(forKey: "casi") else { return false }
+    return t.contains("\"id\"")
 }
 
 struct FornitoreDetective: TimelineProvider {
@@ -303,9 +426,18 @@ struct FornitoreDetective: TimelineProvider {
         completion(context.isPreview && s.casi.isEmpty ? .esempio : s)
     }
 
-    // Un solo momento: il widget cambia solo quando l'app gli dice che i casi sono cambiati.
+    // Con il gruppo condiviso il widget cambia solo quando l'app gli dice che i casi sono cambiati.
+    // Senza, chiede i casi al server da solo e si rinnova ogni 12 ore.
     func getTimeline(in context: Context, completion: @escaping (Timeline<StatoDetective>) -> Void) {
-        completion(Timeline(entries: [leggiDetective(per: Date(), famiglia: context.family)], policy: .never))
+        let famiglia = context.family
+        if gruppoHaCasi() {
+            return completion(Timeline(entries: [leggiDetective(per: Date(), famiglia: famiglia)], policy: .never))
+        }
+        casiDalServer {
+            let s = leggiDetective(per: Date(), famiglia: famiglia)
+            let poi = Date().addingTimeInterval(s.casi.isEmpty ? 7_200 : 43_200)
+            completion(Timeline(entries: [s], policy: .after(poi)))
+        }
     }
 }
 
