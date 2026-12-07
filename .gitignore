@@ -25,3 +25,4 @@ apps/gioco/test/foto/
 
 # il plugin iOS del calore (Risparmio energetico / telefono caldo) va tenuto
 !packages/calore_telefono/ios/
+apps/gioco/tool/lingue/foto/

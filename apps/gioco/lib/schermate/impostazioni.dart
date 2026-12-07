@@ -11,6 +11,7 @@ import 'studio_vfx.dart';
 import 'crediti.dart';
 import '../servizi/diagnostica.dart';
 import '../servizi/lingua.dart';
+import '../widget/pannello_account.dart';
 
 /// Idea 96, 76, 79: suoni, vibrazioni, musica ambient e la notifica giornaliera.
 class SchermataImpostazioni extends StatefulWidget {
@@ -132,6 +133,10 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
               ])),
               const SizedBox(height: 6),
               _lingua(),
+              const SizedBox(height: 14),
+              Text(tr('Account'), style: serif(18)),
+              const SizedBox(height: 6),
+              PannelloAccount(gioco: widget.gioco),
               const SizedBox(height: 10),
               Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(tr('Qualità grafica'), style: serif(18)),
