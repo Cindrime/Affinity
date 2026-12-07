@@ -2504,5 +2504,13 @@
  "Usa nel profilo": "Usar en el perfil",
  "«{nome}» è lo sfondo del tuo profilo": "«{nome}» es el fondo de tu perfil",
  "Sfondi del profilo": "Fondos de perfil",
- "Animazione creata con IA": "Animación creada con IA"
+ "Animazione creata con IA": "Animación creada con IA",
+ "Segnala @{nick}": "Reportar a @{nick}",
+ "Cosa è successo? (facoltativo)": "¿Qué ha pasado? (opcional)",
+ "Grazie: controlleremo entro 24 ore.": "Gracias: lo revisaremos en 24 horas.",
+ "Bloccare @{nick}?": "¿Bloquear a @{nick}?",
+ "Non sarete più amici e non potrà più invitarti né sfidarti.": "Dejaréis de ser amigos y no podrá invitarte ni retarte.",
+ "Blocca": "Bloquear",
+ "@{nick} è bloccato.": "@{nick} está bloqueado.",
+ "Segnala": "Reportar"
 }

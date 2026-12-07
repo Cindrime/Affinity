@@ -2504,5 +2504,13 @@
  "Usa nel profilo": "Im Profil verwenden",
  "«{nome}» è lo sfondo del tuo profilo": "„{nome}“ ist dein Profilhintergrund",
  "Sfondi del profilo": "Profilhintergründe",
- "Animazione creata con IA": "Mit KI erstellte Animation"
+ "Animazione creata con IA": "Mit KI erstellte Animation",
+ "Segnala @{nick}": "@{nick} melden",
+ "Cosa è successo? (facoltativo)": "Was ist passiert? (optional)",
+ "Grazie: controlleremo entro 24 ore.": "Danke: Wir prüfen das innerhalb von 24 Stunden.",
+ "Bloccare @{nick}?": "@{nick} blockieren?",
+ "Non sarete più amici e non potrà più invitarti né sfidarti.": "Ihr seid keine Freunde mehr und die Person kann dich nicht mehr einladen oder herausfordern.",
+ "Blocca": "Blockieren",
+ "@{nick} è bloccato.": "@{nick} ist blockiert.",
+ "Segnala": "Melden"
 }

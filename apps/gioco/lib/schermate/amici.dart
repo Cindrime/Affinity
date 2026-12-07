@@ -92,6 +92,52 @@ class _SchermataAmiciState extends State<SchermataAmici> {
     _messaggio(tr('Amico aggiunto!'));
   }
 
+  /// App Store 1.2: segnalare un giocatore (arriva nell'admin tra le segnalazioni) o bloccarlo.
+  Future<void> _segnalaOBlocca(String nick, String azione) async {
+    if (azione == 'segnala') {
+      final motivo = TextEditingController();
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          backgroundColor: const Color(0xFF1C1838),
+          title: Text(tr('Segnala @{nick}', {'nick': nick}), style: serif(20)),
+          content: TextField(
+            controller: motivo,
+            maxLength: 300,
+            style: const TextStyle(color: kTesto),
+            decoration: InputDecoration(hintText: tr('Cosa è successo? (facoltativo)')),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
+            TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Invia'))),
+          ],
+        ),
+      );
+      if (ok != true) return;
+      final (_, e) = await g.account.acc('giocatore-segnala', {'nick': nick, 'motivo': motivo.text});
+      if (!mounted) return;
+      return e != null ? _messaggio(e, errore: true) : _messaggio(tr('Grazie: controlleremo entro 24 ore.'));
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: const Color(0xFF1C1838),
+        title: Text(tr('Bloccare @{nick}?', {'nick': nick}), style: serif(20)),
+        content: Text(tr('Non sarete più amici e non potrà più invitarti né sfidarti.'), style: const TextStyle(color: kSmorto)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Blocca'))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final (j, e) = await g.account.acc('giocatore-blocca', {'nick': nick});
+    if (!mounted) return;
+    if (e != null) return _messaggio(e, errore: true);
+    setState(() => _amici = {...?_amici, 'amici': j!['amici']});
+    _messaggio(tr('@{nick} è bloccato.', {'nick': nick}));
+  }
+
   Future<void> _sfida(String nick) async {
     if (g.prossimoSolo != null) return _messaggio(Gioco.avvisoPercorsoSolo);
     final tipo = await showModalBottomSheet<String>(
@@ -353,6 +399,15 @@ class _SchermataAmiciState extends State<SchermataAmici> {
                 ]),
               ),
               SizedBox(width: 96, child: PulsanteOro(tr('Sfida'), altezza: 38, dimensione: 14, onTap: () => _sfida(a['nick'].toString()))),
+              PopupMenuButton<String>(
+                icon: const Icon(Icons.more_vert, color: kSmorto),
+                color: const Color(0xFF1C1838),
+                onSelected: (v) => _segnalaOBlocca(a['nick'].toString(), v),
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: 'segnala', child: Text(tr('Segnala'), style: const TextStyle(color: kTesto))),
+                  PopupMenuItem(value: 'blocca', child: Text(tr('Blocca'), style: const TextStyle(color: Color(0xFFFF8A8A)))),
+                ],
+              ),
             ]),
           ),
       ]),

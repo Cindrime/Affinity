@@ -2504,5 +2504,13 @@
  "Usa nel profilo": "Utiliser sur le profil",
  "«{nome}» è lo sfondo del tuo profilo": "« {nome} » est le fond de ton profil",
  "Sfondi del profilo": "Fonds de profil",
- "Animazione creata con IA": "Animation créée par IA"
+ "Animazione creata con IA": "Animation créée par IA",
+ "Segnala @{nick}": "Signaler @{nick}",
+ "Cosa è successo? (facoltativo)": "Que s’est-il passé ? (facultatif)",
+ "Grazie: controlleremo entro 24 ore.": "Merci : nous vérifierons sous 24 heures.",
+ "Bloccare @{nick}?": "Bloquer @{nick} ?",
+ "Non sarete più amici e non potrà più invitarti né sfidarti.": "Vous ne serez plus amis et ce joueur ne pourra plus t’inviter ni te défier.",
+ "Blocca": "Bloquer",
+ "@{nick} è bloccato.": "@{nick} est bloqué.",
+ "Segnala": "Signaler"
 }

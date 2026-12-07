@@ -3820,6 +3820,7 @@ export class Utenti extends DurableObject {
       for (const pre of ["mv:" + id + ":", "own:" + id + ":", "trm:" + id + ":", "tr-invio:" + id + ":", "tr-parole:" + id + ":"]) for (const [k] of await st.list({ prefix: pre })) via.push(k);
       if (v.codice) via.push("c:" + v.codice);
       if (v.appleSub) via.push("siwa:" + v.appleSub);
+      via.push("blk:" + id);
       for (const pre of ["pw:", "pm:"]) for (const [k] of await st.list({ prefix: pre })) if (k.endsWith(":" + id)) via.push(k);
       for (const [k, x] of await st.list({ prefix: "s:" })) if (x && x.id === id) via.push(k);
       for (const k of via) await st.delete(k);
@@ -3831,12 +3832,33 @@ export class Utenti extends DurableObject {
       const id = await st.get("c:" + String(b.codice || "").trim().toUpperCase()) || await st.get("n:" + String(b.codice || "").trim().toLowerCase().replace(/^@/, ""));
       if (!id) return J({ errore: "Nessun giocatore con questo codice." }, 404);
       if (id === s.id) return J({ errore: "Questo è il tuo codice!" }, 400);
+      // chi ti ha bloccato (o chi hai bloccato) non può diventare tuo amico
+      if (((await st.get("blk:" + id)) || []).includes(s.id) || ((await st.get("blk:" + s.id)) || []).includes(id)) return J({ errore: "Non puoi aggiungere questo giocatore." }, 403);
       for (const [a, c] of [[s.id, id], [id, s.id]]) { const l = (await st.get("am:" + a)) || []; if (!l.includes(c)) { l.push(c); await st.put("am:" + a, l.slice(-100)); } }
       return J({ ok: true, amici: await this.listaAmici(s.id) });
     }
     if (p === "amico-togli") {
       const id = await st.get("n:" + String(b.nick || "").toLowerCase());
       for (const [a, c] of [[s.id, id], [id, s.id]]) if (a) await st.put("am:" + a, ((await st.get("am:" + a)) || []).filter((x) => x !== c));
+      return J({ ok: true, amici: await this.listaAmici(s.id) });
+    }
+    // ---- App Store 1.2: segnalare e bloccare un giocatore (nickname offensivo, comportamento scorretto)
+    if (p === "giocatore-segnala") {
+      const nick = String(b.nick || "").trim().toLowerCase().replace(/^@/, "").slice(0, 30);
+      const id = await st.get("n:" + nick);
+      if (!id || id === s.id) return J({ errore: "Giocatore non trovato." }, 404);
+      const motivo = String(b.motivo || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 300);
+      const k = new Date().toISOString() + "-" + hex(crypto.getRandomValues(new Uint8Array(3)));
+      await st.put("bug:" + k, { id: k, nick: s.u.nick, testo: "Segnalazione giocatore @" + nick + (motivo ? ": " + motivo : ""), dove: "segnalazione-giocatore", segnalato: nick, quando: new Date().toISOString(), stato: "nuovo" });
+      return J({ ok: true });
+    }
+    if (p === "giocatore-blocca") {
+      const id = await st.get("n:" + String(b.nick || "").trim().toLowerCase().replace(/^@/, ""));
+      if (!id || id === s.id) return J({ errore: "Giocatore non trovato." }, 404);
+      const l = (await st.get("blk:" + s.id)) || [];
+      if (!l.includes(id)) { l.push(id); await st.put("blk:" + s.id, l.slice(-500)); }
+      for (const [a, c] of [[s.id, id], [id, s.id]]) await st.put("am:" + a, ((await st.get("am:" + a)) || []).filter((x) => x !== c));
+      await st.put("dinv:" + s.id, ((await st.get("dinv:" + s.id)) || []).filter((x) => x.da !== String(b.nick || "").trim().toLowerCase().replace(/^@/, "")));
       return J({ ok: true, amici: await this.listaAmici(s.id) });
     }
     // ---- Duello dal vivo: due giocatori, stesso enigma, nello stesso momento (codice di 4 cifre, vale 1 ora)
@@ -3859,6 +3881,7 @@ export class Utenti extends DurableObject {
       const amico = id && ((await st.get("am:" + s.id)) || []).includes(id);
       const stessoClub = id && (await st.get("ucl:" + s.id)) && (await st.get("ucl:" + s.id)) === (await st.get("ucl:" + id));
       if (!id || (!amico && !stessoClub)) return J({ errore: "Puoi invitare solo i tuoi amici o i membri del tuo club." }, 400);
+      if (((await st.get("blk:" + id)) || []).includes(s.id)) return J({ errore: "Non puoi invitare questo giocatore." }, 403);
       const enigma = scegliDuello(!!b.amichevole, b.enigma);
       if (!enigma) return J({ errore: "Manca l'enigma." }, 400);
       let codice = "";

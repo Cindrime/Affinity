@@ -2504,5 +2504,13 @@
  "Usa nel profilo": "Use on profile",
  "«{nome}» è lo sfondo del tuo profilo": "“{nome}” is now your profile background",
  "Sfondi del profilo": "Profile backgrounds",
- "Animazione creata con IA": "Animation made with AI"
+ "Animazione creata con IA": "Animation made with AI",
+ "Segnala @{nick}": "Report @{nick}",
+ "Cosa è successo? (facoltativo)": "What happened? (optional)",
+ "Grazie: controlleremo entro 24 ore.": "Thanks: we’ll check within 24 hours.",
+ "Bloccare @{nick}?": "Block @{nick}?",
+ "Non sarete più amici e non potrà più invitarti né sfidarti.": "You will no longer be friends and they won’t be able to invite or challenge you.",
+ "Blocca": "Block",
+ "@{nick} è bloccato.": "@{nick} is blocked.",
+ "Segnala": "Report"
 }
