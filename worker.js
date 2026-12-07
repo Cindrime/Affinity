@@ -1200,7 +1200,7 @@ export class Raccolta extends DurableObject {
         await st.put("produzioneMacchina", Raccolta.unisciMacchine(tutte));
       }
       return Response.json({ enigmi: (await st.get("pausaEnigmi")) || { pausa: false }, casi: (await st.get("pausaCasi")) || { pausa: false },
-        macchina: (await st.get("produzioneMacchina")) || null });
+        macchina: (await st.get("produzioneMacchina")) || null, macchine: (await st.get("produzioneMacchine")) || {} });
     }
     // interruttore della produzione di casi nuovi (pannello admin): il pod lo legge in /api/casi-da-rivedere
     if (pth === "/api/casi-pausa") {

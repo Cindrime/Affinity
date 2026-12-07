@@ -12,11 +12,25 @@ const LAVORO_SCADUTO = 3 * 3600 * 1000; // un lavoro in coda da più di 3 ore si
 const SVEGLIA_MS = 10 * 60 * 1000;
 const FONDO = { sfondo: true, sveglia: (u) => typeof u === "number" && Date.now() - u < SVEGLIA_MS };
 
-/** True se Mira è accesa e qualcuno l'ha usata da poco (la domanda non conta come uso). */
+/** True se Mira è accesa e qualcuno l'ha usata da poco (la domanda non conta come uso),
+ *  oppure se sulla A100 gira già una produzione (enigmi, casi): la macchina resta accesa comunque,
+ *  quindi le copertine non allungano niente (7/12/2026: caso-12 approvato era rimasto senza copertina). */
 async function macchinaSveglia(env) {
   let pod = null;
   try { pod = await env.AEHTRA_CHATPOD?.attuale({ sfondo: true }); } catch (e) { pod = null; }
-  return Boolean(pod) && FONDO.sveglia(pod.ultimoUso);
+  if (!pod) return false;
+  if (FONDO.sveglia(pod.ultimoUso)) return true;
+  return produzioneInCorso(env);
+}
+
+/** La A100 manda il suo stato ogni 30 s (guardiano): vale se è recente e ha lavori attivi. */
+export async function produzioneInCorso(env, ora = Date.now()) {
+  try {
+    const r = await raccolta(env).fetch(new Request("https://x/api/casi-produzione-mira"));
+    const m = ((await r.json()).macchine || {}).A100;
+    if (!m || ora - Date.parse(m.quando) > 5 * 60000) return false;
+    return [m.enigmi, m.casi].some((x) => x && x.processi > 0 && x.stato === "lavora");
+  } catch (e) { return false; }
 }
 export const TIPI_CASO = {
   copertina: { larghezza: 768, altezza: 1024, cosa: "the BOOK COVER of the case: one striking scene that sums up the mystery, vertical composition, dramatic but not gory" },
