@@ -710,7 +710,7 @@ class _Indovinello extends StatelessWidget {
           border: Border.all(color: kBordoOro),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(tr('INDOVINELLO'), style: const TextStyle(color: kOro, letterSpacing: 2, fontSize: 10.5, fontWeight: FontWeight.w700)),
+          Text(tr('INDOVINELLO'), style: const TextStyle(color: kOro, letterSpacing: 2, fontSize: Scala.minima, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           for (final v in versi)
             Text(v, style: const TextStyle(color: kTesto, fontSize: 14.5, fontStyle: FontStyle.italic, height: 1.35)),

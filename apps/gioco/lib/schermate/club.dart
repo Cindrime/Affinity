@@ -1235,7 +1235,7 @@ class _Grafico extends StatelessWidget {
         for (var i = 0; i < 7; i++)
           Expanded(
             child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-              Text(valori[i] > 0 ? '${valori[i]}' : '', style: const TextStyle(color: kSmorto, fontSize: 10)),
+              Text(valori[i] > 0 ? '${valori[i]}' : '', style: const TextStyle(color: kSmorto, fontSize: Scala.minima)),
               const SizedBox(height: 2),
               Container(
                 height: 80 * valori[i] / massimo + 2,

@@ -172,7 +172,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                             size: 16,
                             color: pr.stagioneRitirati.contains(l) ? const Color(0xFF7BE0A0) : kOroChiaro),
                         Text(Stagioni.descrizionePremio(l),
-                            textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(color: kSmorto, fontSize: 10)),
+                            textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(color: kSmorto, fontSize: Scala.minima)),
                       ]),
                     ),
                   ),

@@ -489,7 +489,7 @@ class _CartaTrofeo extends StatelessWidget {
               style: TextStyle(color: vinto ? kTesto : kSmorto, fontSize: 11.5, fontWeight: FontWeight.w600)),
           Text(vinto ? (t.coppa ? tr('vinta') : tr('ottenuta')) : t.come,
               maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
-              style: TextStyle(color: vinto ? kOro : const Color(0xFF7D76A0), fontSize: 10, height: 1.2)),
+              style: TextStyle(color: vinto ? kOro : const Color(0xFF7D76A0), fontSize: Scala.minima, height: 1.2)),
         ]),
       );
 }
@@ -550,7 +550,7 @@ class _CartaPersonaggio extends StatelessWidget {
           ),
           Text(p.nome, style: serif(13, color: sbloccato ? kOro : kSmorto, spacing: .1)),
           Text(sbloccato ? tr(p.campo.isEmpty ? p.carattere.split(',').first : p.campo) : tr('a {sblocco} parole', {'sblocco': p.sblocco}),
-              maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kSmorto, fontSize: 10.5)),
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kSmorto, fontSize: Scala.minima)),
         ]),
       );
 }
@@ -628,7 +628,7 @@ class _Personalizza extends StatelessWidget {
                   ),
                   alignment: Alignment.bottomCenter,
                   padding: const EdgeInsets.only(bottom: 4),
-                  child: Text('${s.video != null ? '▶ ' : ''}${s.nome}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 10.5)),
+                  child: Text('${s.video != null ? '▶ ' : ''}${s.nome}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: Scala.minima)),
                 ),
               ),
           for (final s in [...sfondiProfilo]..sort((a, b) => a.livello.compareTo(b.livello)))
@@ -649,8 +649,8 @@ class _Personalizza extends StatelessWidget {
                 alignment: Alignment.bottomCenter,
                 padding: const EdgeInsets.only(bottom: 4),
                 child: p.livello < s.livello
-                    ? Text(tr('Liv. {livello}', {'livello': s.livello}), style: const TextStyle(color: kSmorto, fontSize: 10.5))
-                    : Text(s.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 10.5)),
+                    ? Text(tr('Liv. {livello}', {'livello': s.livello}), style: const TextStyle(color: kSmorto, fontSize: Scala.minima))
+                    : Text(s.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: Scala.minima)),
               ),
             ),
         ], 100),

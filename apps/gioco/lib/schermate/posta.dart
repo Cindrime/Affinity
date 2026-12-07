@@ -99,7 +99,7 @@ class _SchermataPostaState extends State<SchermataPosta> {
                           Row(children: [
                             Expanded(child: Text(x.titolo, style: const TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w700))),
                             if (_nuove.contains(x.id))
-                              Text(tr('NUOVA'), style: TextStyle(color: kCiano, fontSize: 10.5, letterSpacing: 1.2, fontWeight: FontWeight.w800)),
+                              Text(tr('NUOVA'), style: TextStyle(color: kCiano, fontSize: Scala.minima, letterSpacing: 1.2, fontWeight: FontWeight.w800)),
                           ]),
                           const SizedBox(height: 3),
                           Text(x.testo, style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
@@ -157,7 +157,7 @@ class _CartaAccesso extends StatelessWidget {
                 ),
                 child: Column(children: [
                   Text(i == 7 ? '🎁' : '$i', style: serif(14, spacing: 0)),
-                  Text('${Obiettivi.premiAccesso[i - 1]}', style: const TextStyle(color: kOroChiaro, fontSize: 10.5)),
+                  Text('${Obiettivi.premiAccesso[i - 1]}', style: const TextStyle(color: kOroChiaro, fontSize: Scala.minima)),
                 ]),
               ),
           ]),

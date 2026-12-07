@@ -349,7 +349,7 @@ class _CartaEspansione extends StatelessWidget {
           Row(children: [
             SigilloStellare(segno, colore, 38),
             const Spacer(),
-            Text(taglia.toUpperCase(), style: TextStyle(color: colore, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
+            Text(taglia.toUpperCase(), style: TextStyle(color: colore, fontSize: Scala.minima, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
           ]),
           Expanded(child: FiguraAtlante(identita:_identitaAlbum(dati), accese:List.filled(7,true), altezza:34)),
           Text((dati['titolo'] ?? tr('Nuova costellazione')).toString(), maxLines: 2, overflow: TextOverflow.ellipsis,

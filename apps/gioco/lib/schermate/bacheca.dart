@@ -126,7 +126,7 @@ class _Tessera extends StatelessWidget {
           Text(x.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: vinto ? kTesto : kSmorto, fontSize: 12.5)),
           const SizedBox(height: 4),
           if (vinto)
-            FittedBox(fit: BoxFit.scaleDown, child: Text(x.raritaNome, maxLines: 1, style: TextStyle(color: x.colore, fontSize: 10.5, fontWeight: FontWeight.w700)))
+            FittedBox(fit: BoxFit.scaleDown, child: Text(x.raritaNome, maxLines: 1, style: TextStyle(color: x.colore, fontSize: Scala.minima, fontWeight: FontWeight.w700)))
           else
             ClipRRect(
               borderRadius: BorderRadius.circular(9),

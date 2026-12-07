@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import '../servizi/aspetto_remoto.dart';
+import '../tema.dart';
 import '../servizi/lingua.dart';
 import '../servizi/qualita_vfx.dart';
 
@@ -133,7 +134,7 @@ class _SfondoAnimatoState extends State<SfondoAnimato> with WidgetsBindingObserv
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(color: const Color(0x99000000), borderRadius: BorderRadius.circular(6)),
-            child: Text(tr('Animazione creata con IA'), style: const TextStyle(color: Color(0xDDFFFFFF), fontSize: 9.5)),
+            child: Text(tr('Animazione creata con IA'), style: const TextStyle(color: Color(0xDDFFFFFF), fontSize: Scala.minima)),
           ),
         ),
     ]);

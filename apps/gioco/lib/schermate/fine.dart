@@ -567,7 +567,7 @@ class _RaccontoState extends State<_Racconto> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(tr('IL TUO PERCORSO'),
-                  style: const TextStyle(color: kCiano, fontSize: 10.5, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
+                  style: const TextStyle(color: kCiano, fontSize: Scala.minima, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
               const SizedBox(height: 3),
               Text(_testo, style: const TextStyle(color: kTesto, fontSize: 14, height: 1.35, fontStyle: FontStyle.italic)),
               if (_aehtra != null)

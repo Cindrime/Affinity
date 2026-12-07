@@ -868,7 +868,7 @@ class _CartaPacchetto extends StatelessWidget {
               height: 18,
               child: p.etichetta == null
                   ? null
-                  : Text(p.etichetta!.toUpperCase(), style: const TextStyle(color: kCiano, fontSize: 10.5, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
+                  : Text(p.etichetta!.toUpperCase(), style: const TextStyle(color: kCiano, fontSize: Scala.minima, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
             ),
             const Spacer(),
             const SizedBox.square(dimension: 40, child: CustomPaint(painter: MonetaCosmica())),
@@ -919,7 +919,7 @@ class _Oggetto extends StatelessWidget {
             const Spacer(),
             if (rarita != null)
               FittedBox(fit: BoxFit.scaleDown, child: Text(tr(rarita!).toUpperCase(), maxLines: 1,
-                  style: TextStyle(color: coloreRarita, fontSize: 9.5, letterSpacing: 1.2, fontWeight: FontWeight.w800))),
+                  style: TextStyle(color: coloreRarita, fontSize: Scala.minima, letterSpacing: 1.2, fontWeight: FontWeight.w800))),
             Text(nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 13)),
             const SizedBox(height: 4),
             prezzo

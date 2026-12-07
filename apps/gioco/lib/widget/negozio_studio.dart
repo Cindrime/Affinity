@@ -430,7 +430,7 @@ class _CartaStudio extends StatelessWidget {
             Expanded(child: Image.asset(x.immagine, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Icon(Icons.auto_awesome, color: kOro))),
             Text(x.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 12.5)),
             Text(x.rarita, style: TextStyle(color: x.colore, fontSize: 11)),
-            if (extra != null) Text(extra!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kCiano, fontSize: 10.5)),
+            if (extra != null) Text(extra!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kCiano, fontSize: Scala.minima)),
             const SizedBox(height: 4),
             sotto,
           ]),

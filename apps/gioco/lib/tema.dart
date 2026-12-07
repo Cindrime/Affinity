@@ -637,3 +637,13 @@ class ParoleIntere extends StatelessWidget {
         return Text(testo, style: finale, textAlign: allineamento, maxLines: righe, overflow: righe == null ? null : TextOverflow.ellipsis);
       });
 }
+
+/// G2 · Scala tipografica di Allusive: cinque misure al posto delle cifre scritte a mano.
+/// Nessun testo per il giocatore scende sotto [minima] (prima c'erano scritte a 9,5–10,5 punti).
+abstract final class Scala {
+  static const titolo = 22.0;
+  static const sottotitolo = 17.0;
+  static const corpo = 15.0;
+  static const nota = 12.5;
+  static const minima = 11.0;
+}

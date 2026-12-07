@@ -295,7 +295,7 @@ class _AzioneRuota extends StatelessWidget {
                 child: Text(titolo, maxLines: 1, style: const TextStyle(color: kTesto, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: .5))),
               const SizedBox(height: 2),
               Text(dettaglio, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: kSmorto, fontSize: 10)),
+                style: const TextStyle(color: kSmorto, fontSize: Scala.minima)),
             ])),
           ]),
         ),

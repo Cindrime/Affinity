@@ -24,9 +24,6 @@ import '../widget/avatar.dart';
 import '../widget/orbi.dart';
 import '../widget/vfx_cosmici.dart' show ApparizioneCosmica;
 import 'admin.dart';
-import 'filo.dart';
-import 'mappa.dart';
-import 'costellazione_personale.dart';
 import 'negozio.dart';
 import 'partita.dart';
 import 'profilo.dart';
@@ -34,33 +31,20 @@ import 'prova.dart';
 import 'amici.dart';
 import 'detective.dart';
 import '../servizi/copertine_casi.dart';
-import 'diario.dart';
-import 'infinito.dart';
-import 'lega.dart';
 import 'modalita.dart';
 import 'benvenuto.dart' show rottaBenvenuto;
 import 'online.dart';
-import 'stagione.dart';
-import 'party.dart';
 import 'ruota.dart';
-import 'minigiochi.dart';
-import 'avventura.dart';
-import 'stanze.dart';
 import 'tutorial.dart';
-import 'bacheca.dart';
 import 'modalita_hub.dart';
 import 'altre_modalita.dart';
 import 'party_hub.dart';
 import 'competizioni_hub.dart';
 import 'club.dart';
-import 'categorie.dart';
 import 'parla_aethra.dart';
 import 'posta.dart';
 import 'impostazioni.dart';
 import '../servizi/posta.dart';
-import '../widget/ritratto_vivo.dart';
-import '../servizi/premi.dart' show premiBacheca;
-import '../servizi/stagioni.dart';
 import '../servizi/diagnostica.dart';
 import '../servizi/parola_calda.dart';
 import '../servizi/tema_festa.dart';
@@ -649,7 +633,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                       Monete(pr.monete, dimensione: 15),
                       const SizedBox(height: 2),
                       Text('LV ${pr.livello} · ${pr.punti} XP',
-                          style: const TextStyle(color: Color(0xFFB9B2DF), fontSize: 10, letterSpacing: 1.2)),
+                          style: const TextStyle(color: Color(0xFFB9B2DF), fontSize: Scala.minima, letterSpacing: 1.2)),
                     ]),
                   ),
                   const SizedBox(width: 10),
@@ -1091,7 +1075,7 @@ class _Dock extends StatelessWidget {
               Icon(icona, size: 23, color: attiva ? kOroChiaro : const Color(0xFFB7A9E8)),
               const SizedBox(height: 3),
               Text(titolo, maxLines: 1, style: TextStyle(
-                fontSize: 10.5, fontWeight: FontWeight.w700,
+                fontSize: Scala.minima, fontWeight: FontWeight.w700,
                 color: attiva ? kOroChiaro : const Color(0xFFB7A9E8))),
             ]),
           ),

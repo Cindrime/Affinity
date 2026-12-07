@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../tema.dart';
 import 'vfx_cosmici.dart' show ApparizioneCosmica;
 import '../servizi/lingua.dart';
-import '../servizi/lingua.dart';
 
 /// Illustrazione e contenuto hanno spazi distinti, per mantenere leggibili i comandi.
 class ScenaDestinazione extends StatelessWidget {

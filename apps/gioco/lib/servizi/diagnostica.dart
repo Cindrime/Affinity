@@ -8,8 +8,6 @@ import '../tema.dart';
 import '../versione.dart';
 import 'dati.dart';
 import 'lingua.dart';
-import 'lingua.dart';
-import 'lingua.dart';
 
 /// Diagnostica dell’app: errori inviati da soli, statistiche d'uso, versione nuova, «Segnala un problema».
 class Diagnostica {
