@@ -87,7 +87,8 @@ La soluzione dell'enigma è «{parola}».
 Indizio vecchio: {prima}
 Indizio nuovo: {dopo}
 Rispondi a tre domande:
-1. «vero»: il nuovo indizio descrive davvero «{parola}» (non un'altra cosa, non è falso né fuorviante)?
+1. «vero»: il nuovo indizio descrive davvero «{parola}»? Chiediti: chi legge solo questo indizio pensa a «{parola}»
+   o a un'altra cosa? Se descrive meglio un'altra cosa, o è falso, la risposta è false.
 2. «nota»: fa quello che chiede la nota? Giudica la sostanza, non le virgole.
 3. «italiano»: è italiano corretto e naturale?
 Rispondi SOLO con JSON {{"vero": true/false, "nota": true/false, "italiano": true/false, "perche": "una frase"}}"""
@@ -117,8 +118,19 @@ def scrivi_con_nota(p, indizi, i, nota, tentativi_falliti):
 
 def segue_nota(p, nota, prima, dopo):
     try:
-        r = E.chiama("Sei una verificatrice severa.", GIUDICE_NOTA.format(nota=nota, parola=p.per_lingua["it"]["parola"],
-                     prima=prima, dopo=dopo), temperatura=0.1)
+        utente = GIUDICE_NOTA.format(nota=nota, parola=p.per_lingua["it"]["parola"], prima=prima, dopo=dopo)
+        # anche la verifica ragiona (prova 7/12: senza ragionamento ha accettato «la corrente elettrica gira in un
+        # anello chiuso» per orbita)
+        r = None
+        try:
+            ch = E._post({"messages": [{"role": "system", "content": "Sei una verificatrice severa."},
+                                       {"role": "user", "content": utente}], "temperature": 0.1, "max_tokens": 6000})["choices"][0]
+            if ch.get("finish_reason") != "length":
+                r = E._estrai(ch["message"].get("content") or "")
+        except Exception:
+            r = None
+        if r is None:
+            r = E.chiama("Sei una verificatrice severa.", utente, temperatura=0.1)
         ok = all(r.get(k) is True for k in ("vero", "nota", "italiano"))
         no = [k for k in ("vero", "nota", "italiano") if r.get(k) is not True]
         return ok, ("" if ok else "manca: " + ", ".join(no) + ". ") + str(r.get("perche") or "")
