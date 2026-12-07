@@ -119,6 +119,9 @@ class _SchermataFiloState extends State<SchermataFilo> {
     final giusto = f.indovina(scelta);
     giusto ? Effetti.vibra(3) : Effetti.vibra(1);
     setState(() {});
+    annuncia(context, giusto
+        ? tr('Esatto! Il filo è «{tema}»: +{ipotesiDopo} monete a fine filo.', {'tema': nomeCategoria(f.tema), 'ipotesiDopo': Filo.bonusIpotesi[f.ipotesiDopo] ?? 0})
+        : tr('Non è quello. Scoprirai il filo alla fine.'));
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       backgroundColor: giusto ? const Color(0xFF1E3A2C) : const Color(0xFF3A2440),
       content: Text(giusto
@@ -145,7 +148,8 @@ class _SchermataFiloState extends State<SchermataFilo> {
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(f.finito ? tr('Il filo era') : tr('Un filo nascosto'), style: const TextStyle(color: kSmorto, fontSize: 13, letterSpacing: 1)),
                           const SizedBox(height: 4),
-                          Text(f.finito || f.indovinato ? nomeCategoria(f.tema) : '? ? ?', style: serif(26)),
+                          Semantics(label: f.finito || f.indovinato ? null : tr('Tema nascosto'), excludeSemantics: !(f.finito || f.indovinato),
+                            child: Text(f.finito || f.indovinato ? nomeCategoria(f.tema) : '? ? ?', style: serif(26))),
                           const SizedBox(height: 6),
                           Text(
                               f.finito
@@ -217,7 +221,11 @@ class _Perla extends StatelessWidget {
     final fatto = i < f.fatti;
     final ok = fatto && f.esiti[i];
     final e = f.enigmi[i];
-    return Container(
+    // VoiceOver: niente «trattino basso» ripetuto, ma lo stato della parola
+    final etichetta = fatto || f.finito
+        ? '${tr('Parola {n}', {'n': i + 1})}: ${e.parola}, ${!fatto ? tr('non giocata') : ok ? tr('trovata') : tr('sfuggita')}'
+        : '${tr('Parola {n}', {'n': i + 1})}: ${trN(e.parola.length, 'da trovare, {n} lettera', 'da trovare, {n} lettere')}';
+    return Semantics(label: etichetta, excludeSemantics: true, child: Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
@@ -242,6 +250,6 @@ class _Perla extends StatelessWidget {
         ),
         if (fatto) Icon(ok ? Icons.check_circle : Icons.cancel_outlined, color: ok ? const Color(0xFF7BE0A0) : const Color(0xFFFF9B9B)),
       ]),
-    );
+    ));
   }
 }

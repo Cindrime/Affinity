@@ -2806,5 +2806,13 @@
  "No: l'intruso era «{p}».": "No: the odd one out was «{p}».",
  "{n} posizione giusta su 5.": "{n} position right out of 5.",
  "{n} posizioni giuste su 5.": "{n} positions right out of 5.",
- "Con VoiceOver: scorri su o giù su una parola per spostarla. Dalla più vicina (in alto) alla più lontana.": "With VoiceOver: swipe up or down on a word to move it. From the closest (top) to the farthest."
+ "Con VoiceOver: scorri su o giù su una parola per spostarla. Dalla più vicina (in alto) alla più lontana.": "With VoiceOver: swipe up or down on a word to move it. From the closest (top) to the farthest.",
+ "Parola {n}": "Word {n}",
+ "non giocata": "not played",
+ "da trovare, {n} lettera": "to find, {n} letter",
+ "da trovare, {n} lettere": "to find, {n} letters",
+ "Tema nascosto": "Hidden theme",
+ "Immagine scoperta: {parola}": "Image revealed: {parola}",
+ "Immagine nascosta: {aperte} riquadri scoperti su {totali}": "Hidden image: {aperte} of {totali} tiles revealed",
+ "sfuggita": "missed"
 }

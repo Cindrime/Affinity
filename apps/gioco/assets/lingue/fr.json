@@ -2806,5 +2806,13 @@
  "No: l'intruso era «{p}».": "Non : l'intrus était «{p}».",
  "{n} posizione giusta su 5.": "{n} position juste sur 5.",
  "{n} posizioni giuste su 5.": "{n} positions justes sur 5.",
- "Con VoiceOver: scorri su o giù su una parola per spostarla. Dalla più vicina (in alto) alla più lontana.": "Avec VoiceOver : balayez vers le haut ou le bas sur un mot pour le déplacer. Du plus proche (en haut) au plus éloigné."
+ "Con VoiceOver: scorri su o giù su una parola per spostarla. Dalla più vicina (in alto) alla più lontana.": "Avec VoiceOver : balayez vers le haut ou le bas sur un mot pour le déplacer. Du plus proche (en haut) au plus éloigné.",
+ "Parola {n}": "Mot {n}",
+ "non giocata": "non jouée",
+ "da trovare, {n} lettera": "à trouver, {n} lettre",
+ "da trovare, {n} lettere": "à trouver, {n} lettres",
+ "Tema nascosto": "Thème caché",
+ "Immagine scoperta: {parola}": "Image dévoilée : {parola}",
+ "Immagine nascosta: {aperte} riquadri scoperti su {totali}": "Image cachée : {aperte} cases dévoilées sur {totali}",
+ "sfuggita": "manqué"
 }

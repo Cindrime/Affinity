@@ -632,7 +632,10 @@ class _SchermataSvelaState extends State<SchermataSvela> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 // su schermi bassi l'immagine si rimpicciolisce e lascia spazio all'indovinello
-                child: Center(child: ConstrainedBox(
+                // VoiceOver non svela l'immagine: dice solo quanti riquadri sono già scoperti
+                child: Semantics(label: _risolta ? tr('Immagine scoperta: {parola}', {'parola': _parola})
+                    : tr('Immagine nascosta: {aperte} riquadri scoperti su {totali}', {'aperte': _aperte.length, 'totali': _lato * _lato}),
+                  excludeSemantics: true, child: Center(child: ConstrainedBox(
                   constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .25),
                   child: AspectRatio(
                   aspectRatio: 1.35,
@@ -658,9 +661,9 @@ class _SchermataSvelaState extends State<SchermataSvela> {
                     ]),
                   ),
                 ),
-              ))),
+              )))),
               const SizedBox(height: 6),
-              if (_msg != null) Text(_msg!, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700, fontSize: 16)),
+              if (_msg != null) TestoAnnunciato(_msg!, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700, fontSize: 16)),
               Expanded(
                 child: ListView(padding: const EdgeInsets.symmetric(horizontal: 24), children: [
                   if (indovinelloSvela(_immagine, Lingua.codice.value) case final versi?) _Indovinello(versi: versi),

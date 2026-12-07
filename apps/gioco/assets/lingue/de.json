@@ -2806,5 +2806,13 @@
  "No: l'intruso era «{p}».": "Nein: Der Eindringling war „{p}“.",
  "{n} posizione giusta su 5.": "{n} von 5 Positionen richtig.",
  "{n} posizioni giuste su 5.": "{n} von 5 Positionen richtig.",
- "Con VoiceOver: scorri su o giù su una parola per spostarla. Dalla più vicina (in alto) alla più lontana.": "Mit VoiceOver: Auf einem Wort nach oben oder unten wischen, um es zu verschieben. Vom nächsten (oben) zum entferntesten."
+ "Con VoiceOver: scorri su o giù su una parola per spostarla. Dalla più vicina (in alto) alla più lontana.": "Mit VoiceOver: Auf einem Wort nach oben oder unten wischen, um es zu verschieben. Vom nächsten (oben) zum entferntesten.",
+ "Parola {n}": "Wort {n}",
+ "non giocata": "nicht gespielt",
+ "da trovare, {n} lettera": "zu finden, {n} Buchstabe",
+ "da trovare, {n} lettere": "zu finden, {n} Buchstaben",
+ "Tema nascosto": "Verstecktes Thema",
+ "Immagine scoperta: {parola}": "Bild aufgedeckt: {parola}",
+ "Immagine nascosta: {aperte} riquadri scoperti su {totali}": "Verdecktes Bild: {aperte} von {totali} Feldern aufgedeckt",
+ "sfuggita": "verpasst"
 }

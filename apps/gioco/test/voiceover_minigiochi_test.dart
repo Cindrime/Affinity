@@ -2,6 +2,7 @@
 // le parole si spostano con le azioni di VoiceOver (non serve trascinare).
 import 'dart:io';
 
+import 'package:affinity/schermate/avventura.dart';
 import 'package:affinity/schermate/minigiochi.dart';
 import 'package:affinity/servizi/dati.dart';
 import 'package:affinity/tema.dart';
@@ -73,6 +74,20 @@ void main() {
     }
     raccogli(primo);
     expect(azioni, isNotEmpty, reason: 'VoiceOver deve poter spostare la parola');
+    semantica.dispose();
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('Svela: VoiceOver non svela l\'immagine ma dice quanto è scoperta', (tester) async {
+    final semantica = tester.ensureSemantics();
+    final (g, _) = await _prepara(tester);
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(theme: temaAffinity, home: SchermataSvela(gioco: g)));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.bySemanticsLabel(RegExp(r'^Immagine nascosta: \d+ riquadri scoperti su \d+$')), findsOneWidget);
     semantica.dispose();
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 2));
