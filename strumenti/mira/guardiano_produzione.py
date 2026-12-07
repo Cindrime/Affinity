@@ -9,18 +9,38 @@ alle produzioni vere, e manda al server lo stato reale ogni 30 secondi (POST /ap
   l'altro): con la pausa il guardiano ferma (SIGSTOP) lo script che lancia i casi. Il caso in corso
   finisce da solo, il successivo non parte finché non si preme Riprendi (SIGCONT).
 
+Ogni 10 minuti fa anche girare rivedi_casi.py (il «Segnala» dei casi nel pannello: Mira corregge
+solo quello che l'admin ha segnalato), in un filo a parte così lo stato continua ad arrivare.
+
 All'avvio il guardiano NON applica l'interruttore che trova (poteva essere rimasto da prima):
 segue solo i cambi fatti dopo. Non cancella file, non uccide processi, non riavvia servizi.
 Gira con la cartella di lavoro fuori da /workspace/allusive, così da solo non tiene accesa la macchina.
 
-Uso: AFFINITY_TOKEN=... python3 guardiano_produzione.py
+Uso: AFFINITY_TOKEN=... [MACCHINA=A6000 ALLUSIVE_LAVORO=/workspace/lavoro] python3 guardiano_produzione.py
 """
-import json, os, signal, time, urllib.parse, urllib.request
+import json, os, signal, threading, time, urllib.parse, urllib.request
 
+import rivedi_casi
+
+# Cloudflare blocca l'intestazione predefinita di urllib (errore 1010): ci si presenta con un nome proprio
+UA = "allusive-mira-a100/1.0"
 SERVER = os.environ.get("AFFINITY_SERVER", "https://affinity.sascau1607.workers.dev")
 LAVORO = os.environ.get("ALLUSIVE_LAVORO", "/workspace/allusive/lavoro")
 PAUSA_ENIGMI = os.path.join(LAVORO, "PAUSA_ENIGMI")
+# nome della macchina nel pannello (A100, A6000…); il Segnala dei casi gira solo dove RIVEDI_CASI=1 (sulla A100)
+MACCHINA = os.environ.get("MACCHINA", "A100")
+RIVEDI = os.environ.get("RIVEDI_CASI", "1" if MACCHINA == "A100" else "0") == "1"
 GIRO = 30
+OGNI_REVISIONE = 600
+REVISIONE = {"filo": None, "ultimo": 0.0, "esito": ""}
+
+
+def revisione():
+    try:
+        fatti, attesa = rivedi_casi.giro(log=lambda *a: print(time.strftime("%H:%M:%S"), "segnala:", *a, flush=True))
+        REVISIONE["esito"] = f"segnalati: {fatti} corretti, {attesa} in attesa" if fatti or attesa else ""
+    except Exception as err:
+        print("segnala: errore", err, flush=True)
 
 
 def processi():
@@ -45,7 +65,7 @@ def nome(argv, i):
 def chiama(metodo, corpo=None):
     url = SERVER + "/api/produzione-mira?k=" + urllib.parse.quote(os.environ["AFFINITY_TOKEN"])
     dati = json.dumps(corpo).encode() if corpo is not None else None
-    req = urllib.request.Request(url, data=dati, method=metodo, headers={"content-type": "application/json"})
+    req = urllib.request.Request(url, data=dati, method=metodo, headers={"content-type": "application/json", "user-agent": UA})
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.load(r)
 
@@ -97,7 +117,16 @@ def main():
                      "dettaglio": "finisce il caso in corso, poi si ferma" if casi else "ferma dopo l'ultimo caso finito"}
             else:
                 c = {"stato": "lavora", "processi": len(casi), "dettaglio": "scrive un caso" if casi else "tra un caso e l'altro"}
-            chiama("POST", {"enigmi": e, "casi": c})
+            filo = REVISIONE["filo"]
+            if RIVEDI and (filo is None or not filo.is_alive()) and time.time() - REVISIONE["ultimo"] >= OGNI_REVISIONE:
+                REVISIONE["ultimo"] = time.time()
+                REVISIONE["filo"] = threading.Thread(target=revisione, daemon=True)
+                REVISIONE["filo"].start()
+            if REVISIONE["filo"] is not None and REVISIONE["filo"].is_alive():
+                c["dettaglio"] = (c["dettaglio"] + " · " if c["processi"] else "") + "Mira corregge i casi segnalati"
+            elif REVISIONE["esito"]:
+                c["dettaglio"] += " · " + REVISIONE["esito"]
+            chiama("POST", {"nome": MACCHINA, "enigmi": e, "casi": c})
         except Exception as err:  # la rete o il server possono mancare: si riprova al giro dopo
             print("errore:", err, flush=True)
         time.sleep(GIRO)
