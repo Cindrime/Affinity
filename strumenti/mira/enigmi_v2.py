@@ -588,7 +588,11 @@ def main():
                     if tentativo_madre:  # la seconda madre sa perché la prima non reggeva
                         dati_madre["scheda_precedente_scartata"] = {"indizi": it.get("indizi"), "perche": it.get("motivo", "")[:900],
                                                                     "consiglio": "i primi due indizi devono essere molto più generali"}
-                    r = chiama(MADRE, json.dumps(dati_madre, ensure_ascii=False), temperatura=0.5 + 0.2 * tentativo_madre)
+                    try:
+                        r = chiama(MADRE, json.dumps(dati_madre, ensure_ascii=False), temperatura=0.5 + 0.2 * tentativo_madre)
+                    except ValueError as ex:  # JSON rotto: si riscrive invece di perdere la parola (burattino, 7/12)
+                        log(f"  scheda madre illeggibile, riscrivo: {ex}")
+                        r = {}
                     madre, tipi_m = r.get("indizi") or [], pulisci_tipi(r.get("tipi"))
                     if len(madre) == 5:
                         break
