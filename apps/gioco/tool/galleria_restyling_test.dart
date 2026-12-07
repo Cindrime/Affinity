@@ -336,7 +336,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 350)));
       await tester.pump(const Duration(seconds: 1));
-      const azioni = {
+      final azioni = {
         'TutorialInPartita': 'Proviamo!', 'PartyPrimoRound': 'Inizia la serata',
         'SfideAmici': 'Sfide', 'Registrazione': 'Crea account', 'Accesso': 'Ho già un account',
         'ClubMembri': 'Membri', 'ClubAttivita': 'Attività', 'ClubNegozio': 'Negozio',
@@ -618,8 +618,9 @@ void main() {
       'id':'r$i','nome':'Nome $i','nick':'nick-$i','bio':'Profilo di prova','ritmo':12,'pazienza':3,'precisione':60,
       'curiosita':30,'punti':0,'partite':0,'vinte':0,'umani':{'partite':0,'vinte':0}});
     final client = MockClient((req) async {
-      if (req.method=='POST') {
-        final campi=jsonDecode(req.body) as Map<String,dynamic>;
+      final campi=(req.body.isEmpty ? null : jsonDecode(req.body) as Map<String,dynamic>?) ?? const {};
+      if (campi['azione']=='anteprima') return http.Response(jsonEncode({'partite':60,'risolti':40,'secondiMedi':120,'indiziMedi':3}),200);
+      if (req.method=='POST' && campi.isNotEmpty) {
         expect(campi['id'],'r23');
         expect(campi['ritmo'],12);
         rivali.last.addAll(campi);
@@ -634,10 +635,13 @@ void main() {
     await tester.pump();
     await tester.enterText(find.byType(TextField),'nick-23');
     await tester.pump();
-    await tester.tap(find.byTooltip('Calibra Nome 23'));
+    await tester.tap(find.byTooltip('Imposta Nome 23'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).first,'Iris');
-    await tester.enterText(find.byType(TextFormField).last,'iride');
+    final campiDialogo=find.descendant(of:find.byType(AlertDialog),matching:find.byType(TextField));
+    await tester.enterText(campiDialogo.at(0),'Iris');
+    await tester.enterText(campiDialogo.at(1),'iride');
+    await tester.ensureVisible(find.text('Salva'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Salva'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog),findsNothing);
@@ -645,7 +649,7 @@ void main() {
     await tester.enterText(find.byType(TextField),'iride');
     await tester.pump();
     expect(find.text('@iride'),findsOneWidget);
-    expect(find.byTooltip('Calibra Iris'),findsOneWidget);
+    expect(find.byTooltip('Imposta Iris'),findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(minutes:2));
   });
@@ -660,8 +664,10 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final rivali = <Map<String,dynamic>>[];
     final client = MockClient((req) async {
-      if (req.method=='POST') {
-        final b=jsonDecode(req.body) as Map<String,dynamic>;
+      final b=(req.body.isEmpty ? null : jsonDecode(req.body) as Map<String,dynamic>?) ?? const {};
+      if (b['azione']=='anteprima') return http.Response(jsonEncode({'partite':60,'risolti':40,'secondiMedi':120,'indiziMedi':3}),200);
+      if (b['azione']=='suggerisci') return http.Response(jsonEncode({'nome':'Greta','nick':'greta-cometa','bio':'Frase.'}),200);
+      if (req.method=='POST' && b.isNotEmpty) {
         if (b['azione']=='crea') {
           rivali.add({...b,'id':'nuovo','bio':'Profilo di prova','punti':0,'partite':0,'vinte':0,
               'umani':{'partite':0,'vinte':0},'revisione':1});
@@ -686,11 +692,15 @@ void main() {
       await tester.pumpAndSettle();
     }
     await premi(find.text('Aggiungi bot'));
-    await tester.enterText(find.byType(TextFormField).first,'Iride');
-    await tester.enterText(find.byType(TextFormField).last,'iride.7');
+    final campiDialogo=find.descendant(of:find.byType(AlertDialog),matching:find.byType(TextField));
+    expect(tester.widget<TextField>(campiDialogo.at(0)).controller!.text,'Greta');
+    await tester.enterText(campiDialogo.at(0),'Iride');
+    await tester.enterText(campiDialogo.at(1),'iride.7');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
     await premi(find.text('Crea bot'));
     expect(find.text('@iride.7'),findsOneWidget);
-    await premi(find.byTooltip('Calibra Iride'));
+    await premi(find.byTooltip('Imposta Iride'));
     await premi(find.text('Rimuovi bot'));
     await premi(find.text('Annulla'));
     expect(rivali.single['attivo'],isNull);
@@ -698,7 +708,7 @@ void main() {
     await premi(find.text('Rimuovi'));
     expect(find.text('@iride.7'),findsNothing);
     await premi(find.text('Archiviati (1)'));
-    await premi(find.byTooltip('Calibra Iride'));
+    await premi(find.byTooltip('Imposta Iride'));
     await premi(find.text('Riattiva bot'));
     await premi(find.text('Attivi (1)'));
     expect(find.text('@iride.7'),findsOneWidget);

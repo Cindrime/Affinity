@@ -209,9 +209,11 @@ class _TaraturaState extends State<_Taratura> {
     ('precisione', 'Preferenza per le ipotesi più pertinenti', 0, 100, '%'),
     ('curiosita', 'Probabilità di esplorare una pista alternativa', 0, 100, '%'),
   ];
-  late final valori = <String, int>{for (final c in campi) c.$1: (widget.profilo[c.$1] as num).toInt()};
+  late final valori = <String, int>{for (final c in campi) c.$1: (widget.profilo[c.$1] as num?)?.toInt() ??
+      ((widget.livelli[widget.profilo['livello'] ?? 'medio'] as Map?)?[c.$1] as num?)?.toInt() ?? (c.$3 + c.$4) ~/ 2};
   // null = valori su misura dalla sezione Avanzate.
-  late String? livello = widget.profilo['personalizzato'] == true ? null : (widget.profilo['livello'] as String? ?? 'medio');
+  late String? livello = widget.profilo['personalizzato'] == true || widget.profilo['livello'] == null
+      ? null : widget.profilo['livello'] as String;
   final nome = TextEditingController(), nick = TextEditingController(), bio = TextEditingController();
   bool get nuovo => widget.profilo['id'] == null;
   bool salva = false;
