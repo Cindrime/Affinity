@@ -287,10 +287,13 @@ Se non ci sono errori restituisci una lista vuota.
 Rispondi SOLO con JSON: {"correzioni": [{"sbagliato": "", "giusto": ""}]}"""
 
 
+VELOCE = os.environ.get("VELOCE") == "1"  # Andrei 7/12: casi in 15-25 minuti (meno giri, capitoli in parallelo)
+
+
 def rifinisci(testo, rec, dove, parola=""):
     """Correzioni minime: si sostituisce solo il pezzo sbagliato, mai la frase intera (così non si creano errori nuovi)."""
-    for giro in range(3):
-        r = mira(CORREZIONI, testo, pensa=True).get("correzioni", []) or []
+    for giro in range(1 if VELOCE else 3):
+        r = mira(CORREZIONI, testo, pensa=not VELOCE).get("correzioni", []) or []
         fatte = []
         for c in r:
             a, b = str(c.get("sbagliato", "")), str(c.get("giusto", ""))
@@ -560,8 +563,7 @@ def storia(o, parole, buone, rec, t0):
         if len(intro) <= 800:
             break
     intro = rifinisci(ripara_parole(intro, rec, "introduzione"), rec, "introduzione")
-    capitoli = []
-    for n, cap in enumerate(o["capitoli"], 1):
+    def scrivi_capitolo(n, cap, capitoli):
         elenco_ind = "; ".join(ti[i] for i in cap["indizi"])
         testo, nota = "", ""
         for _ in range(3):
@@ -576,14 +578,24 @@ def storia(o, parole, buone, rec, t0):
                 break
             nota = "\nATTENZIONE: nella versione precedente la parola «%s» compariva %d volte (più %d forme simili) e il testo era lungo %d caratteri." % (pw[n - 1], es, altre, len(testo))
         testo = rifinisci(ripara_parole(testo, rec, "capitolo %d" % n), rec, "capitolo %d" % n, pw[n - 1])
-        capitoli.append(una_sola_volta(testo, pw[n - 1], [ti[i] for i in cap["indizi"]], rec, "capitolo %d" % n))
+        return una_sola_volta(testo, pw[n - 1], [ti[i] for i in cap["indizi"]], rec, "capitolo %d" % n)
+
+    capitoli = []
+    if VELOCE:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(3) as ex:
+            capitoli = list(ex.map(lambda nc: scrivi_capitolo(nc[0], nc[1], []), enumerate(o["capitoli"], 1)))
+    else:
+        for n, cap in enumerate(o["capitoli"], 1):
+            capitoli.append(scrivi_capitolo(n, cap, capitoli))
     rec["tempi"]["storia"] = round(time.time() - t0)
     salva()
-    for giro in range(4):
+    GIRI = 2 if VELOCE else 4
+    for giro in range(GIRI):
         rev = mira(REVISORA_G, json.dumps({"ossatura": o, "parole_nascoste": pw, "introduzione": intro, "capitoli": capitoli}, ensure_ascii=False), pensa=True)
         rec[f"revisione_{giro + 1}"] = rev
         gravi = [p for p in rev.get("problemi", []) if str(p.get("gravita", "grave")).lower() != "lieve"]
-        if not gravi or giro == 3:
+        if not gravi or giro == GIRI - 1:
             break  # il 4° giro è solo il giudizio finale sul testo corretto
         for dove in {str(p.get("dove")) for p in gravi}:
             desc = "; ".join(p.get("descrizione", "") for p in gravi if str(p.get("dove")) == dove)
@@ -615,8 +627,11 @@ def storia(o, parole, buone, rec, t0):
     veri = [ti[v["id"]] for v in o["indizi_veri"]]
     tutti = list(ti.values())
     random.shuffle(tutti)
-    a = mira(v3.INV_A, json.dumps(dict(base, indizi_certi=veri, grande_indizio=o["grande_indizio"]), ensure_ascii=False), pensa=True)
-    b = mira(v3.INV_B, json.dumps(dict(base, indizi=tutti), ensure_ascii=False), pensa=True)
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(2) as ex:
+        fa = ex.submit(mira, v3.INV_A, json.dumps(dict(base, indizi_certi=veri, grande_indizio=o["grande_indizio"]), ensure_ascii=False), True)
+        fb = ex.submit(mira, v3.INV_B, json.dumps(dict(base, indizi=tutti), ensure_ascii=False), True)
+        a, b = fa.result(), fb.result()
     rec["investigatore_A"] = dict(a, giusto=a.get("colpevole") == nome_c)
     rec["investigatore_cieco"] = dict(b, troppo_facile=b.get("colpevole") == nome_c and (b.get("sicurezza") or 0) > SOGLIA_CIECO)
     rec["controlli_auto"] = [f"capitolo {k + 1}: la parola «{pw[k]}» non compare esattamente una volta" for k in range(4) if pw[k] and conta(capitoli[k], pw[k]) != (1, 0)]
