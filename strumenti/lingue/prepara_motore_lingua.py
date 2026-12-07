@@ -45,13 +45,23 @@ def voci_vec():
             v = np.array(resto.split(), dtype=np.float32)
             if v.shape[0] == dim: yield w, v
 
+# PESO_PEZZI (variabile d'ambiente, solo col .bin): quanto contano i pezzi di parola.
+# 0 = solo il vettore proprio (troppo debole su 1 milione di frasi), 1 = come il .vec.
+PESO = float(os.environ.get('PESO_PEZZI', '0'))
+
 def voci_bin():
     import fasttext
     m = fasttext.load_model(vec)
     parole_bin = m.get_words(on_unicode_error='replace')  # già in ordine di frequenza
     entrate = m.get_input_matrix()  # righe 0..nwords-1 = vettore proprio della parola
     for i, w in enumerate(parole_bin):
-        yield w, np.asarray(entrate[i], dtype=np.float32)
+        v = np.asarray(entrate[i], dtype=np.float32)
+        if PESO > 0 and buona.fullmatch(w):
+            _, ids = m.get_subwords(w)
+            pezzi = [j for j in ids if j != i]
+            if pezzi:  # il .vec è (proprio + somma dei pezzi); qui i pezzi pesano PESO
+                v = v + PESO * np.asarray(entrate[pezzi], dtype=np.float32).sum(axis=0)
+        yield w, v
 
 parole, righe, viste = [], [], set()
 for w, v in (voci_bin() if vec.endswith('.bin') else voci_vec()):
@@ -78,6 +88,7 @@ prove = {'it': ['cane', 'faro', 'mare', 'pane', 'ombrello', 'vulcano', 'cipolla'
 F = Q.astype(np.float32) / 127
 idx = {w: i for i, w in enumerate(parole)}
 with open(os.path.join(out, 'controllo.txt'), 'w', encoding='utf-8') as c:
+    c.write(f'peso pezzi di parola: {PESO if vec.endswith(".bin") else 1}\n')
     c.write(f'{lingua}: {len(parole)} parole, {Q.nbytes/1e6:.1f} MB di vettori; mancanti dagli enigmi: {sorted(volute - viste)[:50]}\n')
     stesse = totale = 0
     for w in prove:
