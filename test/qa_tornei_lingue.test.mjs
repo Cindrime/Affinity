@@ -138,3 +138,49 @@ test('caldo/freddo nelle altre lingue anche scritto senza accenti (tastiera senz
   const f1 = await percentualeLingua(a.env, 'fr', 'montagne', 'foret'), f2 = await percentualeLingua(a.env, 'fr', 'montagne', 'forêt');
   assert.ok(f1 != null && f2 != null && f1 !== f2);
 });
+
+test('torneo a eliminazione con sei lingue: ogni sfida nella lingua di ciascuno, monete conservate', async () => {
+  const C = await import('../eco/config.js');
+  const a = crea(); assets(a); await accendi(a);
+  await riserva(a, tradotti.slice(40, 75));
+  const { t } = await torneoPubblico(a, 'qael', { formato: 'eliminazione' });
+  const g = [], lingua = {};
+  for (let i = 0; i < 6; i++) { const u = await a.giocatore('qael' + i, { monete: 300, saldoServer: true }); g.push(u); lingua[u.id] = LINGUE[i]; assert.equal((await iscrivi(a, u, t)).status, 200); }
+  a.orologio.ora += (C.ISCRIZIONI_ORE * 3600 + 10) * 1000;
+  await api(a, g[0], 'tornei');
+  const st = a.U.ctx.storage;
+  let tr = await st.get('tr:' + t.id), giro = 0, controllate = 0, risposte = 0;
+  assert.equal(tr.stato, 'in_corso');
+  const mossa = (u, corpo) => api(a, u, 'torneo-mossa', { id: t.id, lingua: lingua[u.id], ...corpo });
+  while (tr.stato === 'in_corso' && giro++ < 30) {
+    for (const s of tr.tabellone.sfide.at(-1)) {
+      if (s.vincitore || s.bye) continue;
+      const ga = g.find((x) => x.id === s.a), gb = g.find((x) => x.id === s.b);
+      for (const u of [ga, gb]) await mossa(u, { azione: 'pronto' });
+      for (const u of [ga, gb]) await mossa(u, { azione: 'apri', mano: s.enigma });
+      const e = tr.enigmi[s.enigma], la = lingua[ga.id], lb = lingua[gb.id];
+      const vista = (await api(a, ga, 'torneo-stato', { id: t.id, lingua: la })).j.torneo;
+      const mia = vista.tabellone.sfide.at(-1).find((x) => x.mia)?.mia;
+      if (mia && mia.indizi.length) { assert.equal(mia.indizi[0], inLingua(tr.enigmi[mia.mano], la).indizi[0], la + ': indizi nella sua lingua'); controllate++; }
+      // b prova la parola di a (se diversa): non vale per lui
+      const pa = inLingua(e, la).parola, pb = inLingua(e, lb).parola;
+      if (pa !== pb && !inLingua(e, lb).forme.includes(pa)) {
+        const r = (await mossa(gb, { parola: pa, mano: s.enigma })).j;
+        if (r.giusta !== undefined) assert.equal(r.giusta, false, `${lb}: «${pa}» non vale`);
+      }
+      a.orologio.ora += 5000;
+      const r = (await mossa(ga, { parola: pa, mano: s.enigma })).j;
+      if (r.giusta !== undefined) { assert.equal(r.giusta, true, `${la}: «${pa}» vale`); risposte++; }
+    }
+    a.orologio.ora += (C.SECONDI_ENIGMA + C.SECONDI_RICONNESSIONE + 1) * 1000;
+    await a.U.alarm();
+    tr = await st.get('tr:' + t.id);
+  }
+  assert.equal(tr.stato, 'concluso');
+  assert.ok(controllate > 0 && risposte > 0, `sfide controllate: ${controllate}, risposte giuste: ${risposte}`);
+  const premi = tr.risultato.classifica.reduce((s, x) => s + (x.premio || 0), 0);
+  assert.equal(6 * t.quota, tr.risultato.montepremi + tr.risultato.trattenuta);
+  const saldi = await Promise.all(g.map((x) => saldo(a, x)));
+  assert.equal(saldi.reduce((s, x) => s + x, 0), 6 * 300 - 6 * t.quota + premi, 'nessuna moneta dal nulla');
+  assert.ok(saldi.every((x) => x >= 0));
+});
