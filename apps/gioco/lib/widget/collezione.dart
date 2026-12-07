@@ -146,7 +146,11 @@ class Trofeo {
 
   static bool _stagione(Progressi p, int livelli) => _stagioni(p, livelli) > 0;
 
-  static final tutti = <Trofeo>[
+  /// Nomi e descrizioni nella lingua in uso: la lista si rifà se il giocatore cambia lingua
+  /// (prima restava nella lingua della prima apertura: QA 7/12).
+  static List<Trofeo> get tutti => _tutti[Lingua.codice.value] ??= _crea();
+  static final _tutti = <String, List<Trofeo>>{};
+  static List<Trofeo> _crea() => <Trofeo>[
     Trofeo('coppa_lega_oro', tr('Coppa d\'oro'), tr('1° posto nella lega della settimana'), (p) => p.posseduti.contains('coppa_lega_oro'), coppa: true),
     Trofeo('coppa_lega_argento', tr('Coppa d\'argento'), tr('2° posto nella lega della settimana'), (p) => p.posseduti.contains('coppa_lega_argento'),
         coppa: true),
