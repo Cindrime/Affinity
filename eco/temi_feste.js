@@ -14,6 +14,7 @@
 //    (GET /api/aspetto) lo dà al gioco nei giorni giusti. Alla scadenza sparisce da solo.
 // Palette (luce, accento) e particelle (neve, coriandoli...) sono solo numeri: le disegna il gioco.
 // Dal pannello admin si può guardare, rifare o sospendere un tema, ma non serve farlo.
+// Le immagini si fanno in sottofondo: solo quando la A100 è già sveglia per Mira, senza tenerla accesa.
 
 // Scene della Home rifatte a tema (img2img dagli originali) e medaglioni dei tre pulsanti rotondi.
 export const SCENE = ["osservatorio", "anfiteatro"];
