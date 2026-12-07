@@ -22,7 +22,9 @@ class SchermataDetective extends StatefulWidget {
 
   /// Solo per le foto di prova: un caso già pronto.
   final Caso? casoProva;
-  const SchermataDetective({super.key, required this.gioco, this.casoProva});
+  /// Dal widget Detective della Home: il caso (caso-N) da aprire subito.
+  final String? apriCaso;
+  const SchermataDetective({super.key, required this.gioco, this.casoProva, this.apriCaso});
   @override
   State<SchermataDetective> createState() => _SchermataDetectiveState();
 }
@@ -59,15 +61,43 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   void initState() {
     super.initState();
     if (widget.casoProva != null) { _inizia(widget.casoProva!); } else { _ripristina(); }
+    // dal widget: se il caso chiesto non è quello in corso, si parte dalla vetrina e lo si apre appena arriva l'elenco
+    final chiesto = widget.apriCaso;
+    if (chiesto != null && _caso != null && _caso!.id != chiesto) _lasciaSenzaRidisegno();
     if (_caso != null) _scaricaImmagini(_caso!.id);
     _leggiSospeso();
     _cercaProssimo();
   }
 
+  @override
+  void dispose() {
+    // il widget Detective della Home mostra il caso in corso e i nuovi: si aggiorna all'uscita
+    if (widget.casoProva == null) CopertineCasi.aggiornaWidget(g);
+    super.dispose();
+  }
+
+  void _lasciaSenzaRidisegno() {
+    _caso = null;
+    _fase = _Fase.lettura;
+    _capitolo = 0;
+    _tentativi.clear(); _aiutato.clear(); _scelte.clear(); _scartati.clear();
+    _accusato = _moventeScelto = null;
+    _moventi = const [];
+    _indizio = _iniziale = _trovata = _premiato = false;
+  }
+
+  bool _apertoDalWidget = false;
   Future<void> _cercaProssimo() async {
     if (widget.casoProva != null) return;
     final l = await CopertineCasi.elenco(g);
-    if (mounted) setState(() => _vetrina = l ?? const []);
+    if (!mounted) return;
+    setState(() => _vetrina = l ?? const []);
+    final chiesto = widget.apriCaso;
+    if (chiesto == null || _apertoDalWidget || _caso != null) return;
+    _apertoDalWidget = true;
+    for (final x in l ?? const <Map<String, dynamic>>[]) {
+      if (x['id']?.toString() == chiesto) return _apri(x);
+    }
   }
 
   /// Apre un libro della vetrina (anche uno già letto: si rilegge da capo).

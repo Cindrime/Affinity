@@ -33,6 +33,7 @@ import 'profilo.dart';
 import 'prova.dart';
 import 'amici.dart';
 import 'detective.dart';
+import '../servizi/copertine_casi.dart';
 import 'diario.dart';
 import 'infinito.dart';
 import 'lega.dart';
@@ -92,8 +93,9 @@ class _SchermataHomeState extends State<SchermataHome> {
     if (mounted && _percorsoInScena == percorso) setState(() => _percorsoInScena = null);
   }
 
-  /// Link affinity://amico/AFF-… (QR del profilo), affinity://enigma/<id> (enigmi condivisi)
-  /// e affinity://daily (widget Daily della Home dell'iPhone).
+  /// Link affinity://amico/AFF-… (QR del profilo), affinity://enigma/<id> (enigmi condivisi),
+  /// affinity://daily (widget Daily della Home dell'iPhone) e affinity://caso/caso-N
+  /// (widget Detective: apre quel caso).
   StreamSubscription<Uri>? _link;
   String? _ultimoLink;
 
@@ -101,6 +103,10 @@ class _SchermataHomeState extends State<SchermataHome> {
     final testo = u.toString();
     // affinity://daily arriva dal widget della Home dell'iPhone: si può toccare più volte
     if (u.host == 'daily') return _apriDailyDalWidget();
+    // affinity://caso/caso-N e affinity://detective arrivano dal widget Detective
+    if (u.host == 'caso' || u.host == 'detective') {
+      return _apriDetectiveDalWidget(u.pathSegments.isNotEmpty ? Uri.decodeComponent(u.pathSegments.first) : null);
+    }
     if (testo == _ultimoLink || !mounted) return;
     _ultimoLink = testo;
     final valore = Uri.decodeComponent(u.pathSegments.isNotEmpty ? u.pathSegments.first : '');
@@ -148,6 +154,24 @@ class _SchermataHomeState extends State<SchermataHome> {
       if (mounted) setState(() {});
     } finally {
       _dailyInApertura = false;
+    }
+  }
+
+  /// Tocco su una copertina del widget Detective: apre il Detective direttamente su quel caso
+  /// (se è quello in corso si riprende da dove era rimasto).
+  bool _detectiveInApertura = false;
+  Future<void> _apriDetectiveDalWidget(String? id) async {
+    if (!mounted || _detectiveInApertura) return;
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    if (g.prossimoSolo != null) { _avvisa(tr('Completa prima i dieci enigmi in Solo.')); return; }
+    _detectiveInApertura = true;
+    try {
+      await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => SchermataDetective(gioco: g, apriCaso: CopertineCasi.valido(id) ? id : null),
+      ));
+      if (mounted) setState(() {});
+    } finally {
+      _detectiveInApertura = false;
     }
   }
 
@@ -402,6 +426,8 @@ class _SchermataHomeState extends State<SchermataHome> {
     g.dailyDiOggi().then((_) {
       if (mounted) setState(() {});
     });
+    // widget Detective della Home dell'iPhone (solo iOS; ridisegnato solo se i casi cambiano)
+    unawaited(CopertineCasi.aggiornaWidget(g));
     g.account.aggiorna().then((_) => _prendiRegali()).then((_) {
       if (mounted) _contaRevisione();
     });

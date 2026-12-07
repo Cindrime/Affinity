@@ -39,6 +39,8 @@ dependencies:
   in_app_purchase: ^3.2.3
   # widget Daily sulla Home dell'iPhone (F7), parte iOS in ios_extra/AllusiveWidget
   home_widget: ^0.10.0
+  # cartella del gruppo condiviso dove l'app mette le copertine per il widget Detective
+  path_provider_foundation: ^2.4.0
   # sfondi del profilo animati (video LTX dello Studio, fase 2)
   video_player: ^2.9.2
 dev_dependencies:

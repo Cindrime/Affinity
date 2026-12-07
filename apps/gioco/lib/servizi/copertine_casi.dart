@@ -1,6 +1,9 @@
 import 'dart:convert';
 import 'dart:typed_data';
 import 'dati.dart';
+import 'lingua.dart';
+import 'segnalibro_storie.dart';
+import 'widget_home.dart';
 
 /// Copertine e sfondi dei casi Detective fatti da Mira sul server (eco/copertine_casi.js),
 /// condivisi tra la pagina Storie e la schermata Detective. Solo i casi pronti (caso-N) li hanno:
@@ -97,5 +100,20 @@ class CopertineCasi {
     } catch (_) {}
     return _prossimo;
   }
-}
 
+  /// Widget «Detective» della Home dell'iPhone: le copertine di 3 casi (in corso, nuovi, letti).
+  /// Usa l'elenco già in memoria se recente (5 minuti) e ridisegna il widget solo se cambia.
+  static Future<void> aggiornaWidget(Gioco g) async {
+    if (!WidgetHome.attivo) return;
+    final l = await elenco(g);
+    if (l == null) return;
+    ({String id, String titolo})? inCorso;
+    try {
+      final j = SegnalibroStorie.leggi(g, 'indagine');
+      final c = j['caso'];
+      if (c is Map && valido(c['id']?.toString())) inCorso = (id: c['id'].toString(), titolo: (c['titolo'] ?? '').toString());
+    } catch (_) {}
+    final casi = WidgetHome.scegliCasi(l, giocati: giocati(g), inCorso: inCorso);
+    await WidgetHome.aggiornaCasi(casi, (id) => carica(g, id, 'copertina'), lingua: Lingua.codice.value);
+  }
+}
