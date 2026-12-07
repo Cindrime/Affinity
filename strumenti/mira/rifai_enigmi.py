@@ -4,7 +4,7 @@ Legge GET /api/enigmi-da-rivedere (enigmi con «segnalati»: [{indice, motivo, t
 - se è segnalato tutto l'enigma: nuova scheda madre italiana con le regole v2, che sa cosa non andava,
   poi gli stessi controlli della produzione (automatici, revisora dei fatti, giocatore finto);
 - altrimenti riscrive SOLO gli indizi segnalati seguendo la nota dell'admin (prompt NOTA_ADMIN), poi controlli
-  automatici e una verifica che la nota sia stata seguita davvero (fino a 4 tentativi).
+  automatici e una verifica che la nota sia stata seguita davvero (fino a 5 tentativi).
 Rimanda gli indizi nuovi con POST /api/enigmi-rivisto: l'enigma torna «nuovo» (tra i «tornati») nel pannello.
 Se l'enigma ha anche le altre lingue (v2), l'indizio nuovo viene reso in ogni lingua e controllato.
 
@@ -71,6 +71,14 @@ Soluzione, da NON scrivere mai (né forme o parole della stessa radice): «{paro
 Gli altri indizi, da non ripetere: {altri}
 Indizio da riscrivere: {testo}
 Nota dell'admin: {nota}{prima}
+Come si leggono le note più comuni:
+- «più difficile / meno diretto»: non dire a cosa serve né la sua caratteristica più nota; parla di un aspetto
+  secondario o usa un'immagine indiretta, vera ma che fa pensare anche ad altre cose.
+- «più facile»: usa la caratteristica più famosa, quella che tutti conoscono, con parole di tutti i giorni; deve
+  portare quasi solo a «{parola}».
+- «cambia immagine / idea»: parla di un aspetto di «{parola}» che negli altri indizi non c'è.
+- un limite di parole è un limite vero: contale.
+Prima di rispondere controlla che l'indizio parli davvero di «{parola}» e non di un'altra cosa.
 Regole: italiano semplice e corretto, frase completa, al massimo {mx} parole, niente numeri, date, persone o marche.
 Rispondi SOLO con il nuovo indizio, su una riga."""
 
@@ -78,8 +86,11 @@ GIUDICE_NOTA = """L'admin di un gioco di indovinelli ha chiesto di cambiare un i
 La soluzione dell'enigma è «{parola}».
 Indizio vecchio: {prima}
 Indizio nuovo: {dopo}
-Il nuovo indizio fa davvero quello che chiede la nota, ed è vero per «{parola}»? Sii severa.
-Rispondi SOLO con JSON {{"segue": true o false, "perche": "una frase"}}"""
+Rispondi a tre domande:
+1. «vero»: il nuovo indizio descrive davvero «{parola}» (non un'altra cosa, non è falso né fuorviante)?
+2. «nota»: fa quello che chiede la nota? Giudica la sostanza, non le virgole.
+3. «italiano»: è italiano corretto e naturale?
+Rispondi SOLO con JSON {{"vero": true/false, "nota": true/false, "italiano": true/false, "perche": "una frase"}}"""
 
 
 def scrivi_con_nota(p, indizi, i, nota, tentativi_falliti):
@@ -87,9 +98,19 @@ def scrivi_con_nota(p, indizi, i, nota, tentativi_falliti):
     prima = ""
     if tentativi_falliti:
         prima = "\nTentativi già scartati (non ripeterli): " + " | ".join(f"«{t}» ({m})" for t, m in tentativi_falliti[-3:])
-    t = E.chiama("Sei Mira, autrice di indizi.", NOTA_ADMIN.format(n=i + 1, parola=p.per_lingua["it"]["parola"], altri=altri,
-                 testo=indizi[i], nota=nota, prima=prima, mx=E.MAX_PAROLE), temperatura=0.5 + 0.15 * len(tentativi_falliti),
-                 json_out=False)
+    utente = NOTA_ADMIN.format(n=i + 1, parola=p.per_lingua["it"]["parola"], altri=altri, testo=indizi[i], nota=nota,
+                               prima=prima, mx=E.MAX_PAROLE)
+    base = {"messages": [{"role": "system", "content": "Sei Mira, autrice di indizi."}, {"role": "user", "content": utente}],
+            "temperature": 0.5 + 0.1 * len(tentativi_falliti)}
+    # qui Mira ragiona sempre (anche con ENIGMI_V2_VELOCE): è un solo indizio e la nota dell'admin conta
+    try:
+        r = E._post(dict(base, max_tokens=6000))
+        ch = r["choices"][0]
+        t = (ch["message"].get("content") or "").strip() if ch.get("finish_reason") != "length" else ""
+    except Exception:
+        t = ""
+    if not t:
+        t = E.chiama("Sei Mira, autrice di indizi.", utente, temperatura=base["temperature"], json_out=False)
     t = E.re.sub(r"<think>.*?</think>", "", t, flags=E.re.S).strip()
     return (t.splitlines()[0] if t else "").strip().strip('"«»“” ')
 
@@ -98,16 +119,18 @@ def segue_nota(p, nota, prima, dopo):
     try:
         r = E.chiama("Sei una verificatrice severa.", GIUDICE_NOTA.format(nota=nota, parola=p.per_lingua["it"]["parola"],
                      prima=prima, dopo=dopo), temperatura=0.1)
-        return bool(r.get("segue")), str(r.get("perche") or "")
+        ok = all(r.get(k) is True for k in ("vero", "nota", "italiano"))
+        no = [k for k in ("vero", "nota", "italiano") if r.get(k) is not True]
+        return ok, ("" if ok else "manca: " + ", ".join(no) + ". ") + str(r.get("perche") or "")
     except Exception as ex:
         return False, f"verifica non riuscita: {ex}"
 
 
 def rifai_un_indizio(p, indizi, i, nota, registro=None):
     """Riscrive l'indizio i seguendo la nota dell'admin: controlli automatici + verifica che la nota sia seguita.
-    Fino a 4 tentativi; se nessuno va bene restituisce None (l'indizio resta da rivedere)."""
+    Fino a 5 tentativi; se nessuno va bene restituisce None (l'indizio resta da rivedere)."""
     falliti = []
-    for _ in range(4):
+    for _ in range(5):
         t = scrivi_con_nota(p, indizi, i, nota, falliti)
         if not t or t == indizi[i]:
             falliti.append((t or "(vuoto)", "uguale al vecchio")); continue
@@ -115,12 +138,13 @@ def rifai_un_indizio(p, indizi, i, nota, registro=None):
         if i in auto:
             falliti.append((t, "; ".join(auto[i]))); continue
         ok, perche = segue_nota(p, nota, indizi[i], t)
+        E.log(f"    tentativo «{t}»: {'ok' if ok else perche[:140]}")
         if registro is not None:
             registro.append({"indice": i, "nota": nota, "prima": indizi[i], "dopo": t, "segue": ok, "perche": perche})
         if ok:
             return t
         falliti.append((t, "non segue la nota: " + perche))
-    E.log(f"  indizio {i + 1}: nota non seguita dopo 4 tentativi ({falliti[-1][1][:100]})")
+    E.log(f"  indizio {i + 1}: nota non seguita dopo 5 tentativi ({falliti[-1][1][:100]})")
     return None
 
 
