@@ -100,6 +100,8 @@ extension _PaginaStorie on _EspansioniNegozioState {
       vetrina = _CopertinaStoria(
           titolo: caso['caso']['titolo'].toString(),
           arte: 'cittadella',
+          sfondo: ImmagineCaso(gioco: g, id: caso['caso']['id']?.toString(), alignment: const Alignment(0, -.3),
+              riserva: Image.asset(kImgArte('cittadella'), fit: BoxFit.cover, width: double.infinity, height: double.infinity)),
           riga: tr('Detective · Capitolo {caso}', {'caso': (caso['capitolo'] as int) + 1}),
           azione: tr("Riprendi dal capitolo {caso}", {'caso': (caso['capitolo'] as int) + 1}),
           onTap: detective);
@@ -169,7 +171,7 @@ extension _PaginaStorie on _EspansioniNegozioState {
                                   children: [
                                     Expanded(
                                         child: _IngressoRacconto(
-                                            detective: true, segnalibro: caso, onTap: detective)),
+                                            detective: true, segnalibro: caso, onTap: detective, gioco: g)),
                                     const SizedBox(width: 10),
                                     Expanded(
                                         child: _IngressoRacconto(
@@ -232,6 +234,8 @@ class _CopertinaStoria extends StatelessWidget {
   final bool fascicolo;
   final PercorsoStoria? progresso;
   final VoidCallback onTap;
+  /// Se c'è prende il posto dell'arte (per esempio la copertina del caso Detective fatta da Mira).
+  final Widget? sfondo;
   const _CopertinaStoria(
       {required this.titolo,
       required this.arte,
@@ -240,7 +244,7 @@ class _CopertinaStoria extends StatelessWidget {
       required this.onTap,
       this.descrizione,
       this.fascicolo = false, this.identitaAlbum,
-      this.progresso});
+      this.progresso, this.sfondo});
   @override
   Widget build(BuildContext context) => Container(
       clipBehavior: Clip.antiAlias,
@@ -250,7 +254,7 @@ class _CopertinaStoria extends StatelessWidget {
           border: Border.all(color: kBordoOro)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Stack(alignment: Alignment.bottomLeft, children: [
-          Positioned.fill(child: Image.asset(kImgArte(arte), fit: BoxFit.cover)),
+          Positioned.fill(child: sfondo ?? Image.asset(kImgArte(arte), fit: BoxFit.cover)),
           if (identitaAlbum != null)
             Positioned(top: 6, right: 12, width: 130, height: 70,
               child: ExcludeSemantics(child: fascicolo ? _ProveFascicolo(progresso?.esplorate.length ?? -1) : FiguraAtlante(
@@ -300,9 +304,21 @@ class _IngressoRacconto extends StatelessWidget {
   final bool detective;
   final VoidCallback onTap;
   final Map segnalibro;
-  const _IngressoRacconto({required this.detective, required this.segnalibro, required this.onTap});
+  final Gioco? gioco;
+  const _IngressoRacconto({required this.detective, required this.segnalibro, required this.onTap, this.gioco});
   @override
   Widget build(BuildContext context) {
+    final g = gioco;
+    if (!detective || g == null) return _carta(context, null);
+    // Regola delle copertine: il riquadro mostra la copertina del caso in corso o del prossimo caso pronto.
+    final inCorso = segnalibro['caso'] is Map ? (segnalibro['caso'] as Map)['id']?.toString() : null;
+    if (CopertineCasi.valido(inCorso)) return _carta(context, (id: inCorso!, titolo: (segnalibro['caso']['titolo'] ?? '').toString()));
+    if (inCorso != null) return _carta(context, null);
+    return FutureBuilder(future: CopertineCasi.prossimo(g), initialData: CopertineCasi.prossimoNoto,
+        builder: (context, s) => _carta(context, s.data ?? CopertineCasi.prossimoNoto));
+  }
+
+  Widget _carta(BuildContext context, ({String id, String titolo})? copertina) {
     final livello = (segnalibro['livello'] as int?) ?? 0;
     final capitolo = (segnalibro['capitolo'] as int?) ?? 0;
     final prove = (segnalibro['scelte'] as Map?)?.values.where((v) => v == true).length ?? 0;
@@ -324,13 +340,42 @@ class _IngressoRacconto extends StatelessWidget {
                     children: [
                       ExcludeSemantics(
                           child: SizedBox(
-                              height: 105,
-                              child: Stack(fit: StackFit.expand, children: [
-                                Image.asset(
-                                    kImgArte(detective ? 'carte' : 'atlante'),
-                                    fit: BoxFit.cover),
-                                if (detective)
+                              height: 140,
+                              child: copertina != null && gioco != null
+                                  ? ImmagineCaso(gioco: gioco!, id: copertina.id, alignment: const Alignment(0, -.35),
+                                      riserva: _artePolaroid(prove))
+                                  : detective ? _artePolaroid(prove) : Stack(fit: StackFit.expand, children: [
+                                Image.asset(kImgArte('atlante'), fit: BoxFit.cover),
                                   Center(
+                                      child: FiguraAtlante(
+                                          identita: segnalibro['tema']?.toString() ?? tr('Mondi del viaggio'),
+                                          prossima: livello,
+                                          accese: [for (var i = 0; i < tappe; i++) i < livello],
+                                          altezza: 76)),
+                              ]))),
+                      Padding(
+                          padding: const EdgeInsets.fromLTRB(10, 8, 10, 11),
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(detective ? tr('Detective') : tr('Avventura'),
+                                    style: serif(22, color: tinta)),
+                                Text(
+                                    detective
+                                        ? (segnalibro['caso'] is Map ? tr('Riprendi dal capitolo {capitolo}', {'capitolo': capitolo + 1})
+                                            : copertina != null && copertina.titolo.isNotEmpty ? tr('Nuovo caso: «{titolo}»', {'titolo': copertina.titolo})
+                                            : tr('Apri il fascicolo'))
+                                        : (segnalibro.isNotEmpty ? tr('Continua dalla tappa {livello}', {'livello': livello + 1}) : tr('Esplora i mondi')),
+                                    maxLines: 2, overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        fontSize: 13, color: kTesto)),
+                              ])),
+                    ]))));
+  }
+  /// L'arte di sempre: le carte con la foto della cittadella fissata con lo spillo.
+  Widget _artePolaroid(int prove) => Stack(fit: StackFit.expand, children: [
+        Image.asset(kImgArte('carte'), fit: BoxFit.cover),
+        Center(
                                       child: Transform.rotate(
                                           angle: -.11,
                                           child: Container(
@@ -358,31 +403,8 @@ class _IngressoRacconto extends StatelessWidget {
                                                       child: ColoredBox(color: const Color(0xFF38202D), child: Padding(
                                                         padding: const EdgeInsets.symmetric(horizontal: 3),
                                                         child: Text('$prove prove', style: const TextStyle(fontSize: 10, color: kOroChiaro))))),
-                                                  ]))))
-                                else
-                                  Center(
-                                      child: FiguraAtlante(
-                                          identita: segnalibro['tema']?.toString() ?? tr('Mondi del viaggio'),
-                                          prossima: livello,
-                                          accese: [for (var i = 0; i < tappe; i++) i < livello],
-                                          altezza: 76)),
-                              ]))),
-                      Padding(
-                          padding: const EdgeInsets.fromLTRB(10, 8, 10, 11),
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(detective ? tr('Detective') : tr('Avventura'),
-                                    style: serif(22, color: tinta)),
-                                Text(
-                                    detective
-                                        ? (segnalibro['caso'] is Map ? tr('Riprendi dal capitolo {capitolo}', {'capitolo': capitolo + 1}) : tr('Apri il fascicolo'))
-                                        : (segnalibro.isNotEmpty ? tr('Continua dalla tappa {livello}', {'livello': livello + 1}) : tr('Esplora i mondi')),
-                                    style: const TextStyle(
-                                        fontSize: 13, color: kTesto)),
-                              ])),
-                    ]))));
-  }
+                                                  ])))),
+      ]);
 }
 
 class _Volume extends StatelessWidget {

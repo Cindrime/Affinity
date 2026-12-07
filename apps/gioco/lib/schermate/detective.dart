@@ -3,10 +3,12 @@ import '../servizi/segnalibro_storie.dart';
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/creazioni.dart';
+import '../servizi/copertine_casi.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
+import '../widget/copertina_caso.dart';
 import '../widget/tastiera.dart';
 import '../servizi/lingua.dart';
 
@@ -47,7 +49,9 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   List<String> _moventi = const [];
   /// Copertina e sfondo del caso, fatti da Mira sul server (eco/copertine_casi.js). Se mancano resta la scena di sempre.
   Uint8List? _copertina, _sfondo;
-  static final Map<String, Uint8List> _immaginiCasi = {};
+  /// Il prossimo caso pronto (per mostrarne la copertina) e il caso lasciato a metà, se c'è.
+  ({String id, String titolo})? _casoProssimo;
+  Map<String, dynamic> _inSospeso = const {};
 
   static List<String> get _temi => [tr('Un museo di notte'), tr('Un treno per Venezia'), tr('Una villa sul lago'), tr('Un circo'), tr('Una nave da crociera'), tr('Un castello in montagna')];
 
@@ -55,7 +59,50 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   void initState() {
     super.initState();
     if (widget.casoProva != null) { _inizia(widget.casoProva!); } else { _ripristina(); }
+    if (_caso != null) _scaricaImmagini(_caso!.id);
+    _leggiSospeso();
+    _cercaProssimo();
   }
+
+  Future<void> _cercaProssimo() async {
+    if (widget.casoProva != null) return;
+    final p = await CopertineCasi.prossimo(g);
+    if (mounted) setState(() => _casoProssimo = p);
+  }
+
+  void _leggiSospeso() {
+    final j = widget.casoProva != null ? const <String, dynamic>{} : SegnalibroStorie.leggi(g, 'indagine');
+    _inSospeso = j['caso'] is Map ? j : const {};
+  }
+
+  /// Freccia indietro durante un caso: si torna alla scelta dei casi. Il caso resta salvato
+  /// e si riprende dal riquadro «Caso in corso» (o da Storie).
+  void _lascia() {
+    setState(() {
+      _caso = null;
+      _copertina = _sfondo = null;
+      _fase = _Fase.lettura;
+      _capitolo = 0;
+      _tentativi.clear(); _aiutato.clear(); _scelte.clear(); _scartati.clear();
+      _accusato = _moventeScelto = null;
+      _moventi = const [];
+      _indizio = _iniziale = _trovata = _premiato = false;
+      _scritto = '';
+      _avviso = null;
+      _leggiSospeso();
+    });
+    _cercaProssimo();
+  }
+
+  void _riprendi() {
+    setState(() {
+      _ripristina();
+      if (_caso == null) _inSospeso = const {};
+    });
+    if (_caso != null) _scaricaImmagini(_caso!.id);
+  }
+
+  bool get _dentroCaso => _caso != null && widget.casoProva == null;
 
   void _ripristina() {
     final j = SegnalibroStorie.leggi(g, 'indagine');
@@ -139,23 +186,16 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
     _premiato = false;
     _moventi = c.movente.isEmpty || c.moventiFalsi.isEmpty ? const [] : ([c.movente, ...c.moventiFalsi]..shuffle());
     _resetParola();
-    _copertina = _immaginiCasi['${c.id}:copertina'];
-    _sfondo = _immaginiCasi['${c.id}:sfondo'];
+    _copertina = CopertineCasi.subito(c.id, 'copertina');
+    _sfondo = CopertineCasi.subito(c.id, 'sfondo');
     _scaricaImmagini(c.id);
   }
 
   /// Solo i casi pronti (caso-123) hanno le immagini; quelli scritti al momento usano la scena di sempre.
   Future<void> _scaricaImmagini(String id) async {
-    if (!RegExp(r'^caso-\d+$').hasMatch(id)) return;
+    if (!CopertineCasi.valido(id)) return;
     for (final tipo in const ['sfondo', 'copertina']) {
-      final chiave = '$id:$tipo';
-      var b = _immaginiCasi[chiave];
-      if (b == null) {
-        try {
-          final r = await g.server.get('/api/casi/img/$id/$tipo', attesa: const Duration(seconds: 15));
-          if (r.statusCode == 200 && r.bodyBytes.isNotEmpty) _immaginiCasi[chiave] = b = r.bodyBytes;
-        } catch (_) {}
-      }
+      final b = await CopertineCasi.carica(g, id, tipo);
       if (b == null || !mounted || _caso?.id != id) continue;
       setState(() => tipo == 'sfondo' ? _sfondo = b : _copertina = b);
     }
@@ -282,7 +322,10 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => PopScope(
+      canPop: !_dentroCaso,
+      onPopInvokedWithResult: (fatto, _) { if (!fatto && _dentroCaso) _lascia(); },
+      child: Scaffold(
         body: Cosmo(
           scena: 'cittadella',
           accento: const Color(0xFFDC385E),
@@ -292,7 +335,8 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
               TestataScena(
                   arte: 'cittadella',
                   child: Row(children: [
-                    IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+                    IconButton(tooltip: _dentroCaso ? tr('Torna ai casi') : null,
+                        onPressed: () => _dentroCaso ? _lascia() : Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
                     Expanded(child: Text(_caso?.titolo ?? tr('Detective'), style: serif(22), overflow: TextOverflow.ellipsis)),
                     if (_caso != null && _fase == _Fase.lettura) Text('${_capitolo + 1}/${_caso!.capitoli.length}  ', style: const TextStyle(color: kSmorto)),
                   ])),
@@ -330,7 +374,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
             ]),
           ),
         ),
-      );
+      ));
 
   Widget _scelta() => ListView(padding: const EdgeInsets.all(16), children: [
         Pannello(
@@ -346,8 +390,31 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           ]),
         ),
         const SizedBox(height: 16),
+        if (!_carica && _inSospeso['caso'] is Map) ...[
+          RiquadroCaso(
+              gioco: g,
+              id: _inSospeso['caso']['id']?.toString(),
+              etichetta: tr('Caso in corso · {n}/{tot}', {
+                'n': ((_inSospeso['capitolo'] as int?) ?? 0) + 1,
+                'tot': (_inSospeso['caso']['capitoli'] as List?)?.length ?? 4,
+              }),
+              titolo: (_inSospeso['caso']['titolo'] ?? '').toString(),
+              azione: tr('Riprendi'),
+              onTap: _riprendi),
+          const SizedBox(height: 12),
+        ],
         if (!_carica) ...[
-          PulsanteOro(tr('Apri un nuovo caso'), onTap: _pronto),
+          if (_casoProssimo case final p?)
+            RiquadroCaso(
+                gioco: g,
+                id: p.id,
+                etichetta: tr('Nuovo caso'),
+                titolo: p.titolo,
+                azione: tr('Apri un nuovo caso'),
+                inEvidenza: _inSospeso['caso'] is! Map,
+                onTap: _pronto)
+          else
+            PulsanteOro(tr('Apri un nuovo caso'), onTap: _pronto),
           const SizedBox(height: 8),
           Text(
               _nessunoPronto

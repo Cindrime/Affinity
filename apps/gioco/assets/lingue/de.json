@@ -2477,5 +2477,11 @@
  "«Soldi veri» non è disponibile finché l’App Store non è pronto (prodotti in App Store Connect e pagamenti attivi).": "„Echtgeld“ ist erst verfügbar, wenn der App Store bereit ist (Produkte in App Store Connect und Zahlungen aktiv).",
  "Temi delle feste": "Feiertags-Themen",
  "A Natale, Halloween e nelle altre feste la Home si veste a tema": "Zu Weihnachten, Halloween und anderen Festen schmückt sich der Startbildschirm passend",
- "Impostazioni e account": "Einstellungen und Konto"
+ "Impostazioni e account": "Einstellungen und Konto",
+ "Torna ai casi": "Zurück zu den Fällen",
+ "Riprendi": "Fortsetzen",
+ "Nuovo caso": "Neuer Fall",
+ "Un nuovo giallo": "Ein neuer Krimi",
+ "Nuovo caso: «{titolo}»": "Neuer Fall: „{titolo}“",
+ "Caso in corso · {n}/{tot}": "Laufender Fall · {n}/{tot}"
 }
