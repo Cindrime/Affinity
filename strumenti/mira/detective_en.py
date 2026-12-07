@@ -75,8 +75,44 @@ def testo_glossario():
     return "\n".join("- %s = %s" % (k, v) for k, v in GLOSSARIO.items()) or "- (none)"
 
 
+def lunghezza_ok(it, en):
+    a, b = len(it), len(en)
+    return b > 0 and (b <= 2.0 * a + 40) and (b >= 0.5 * a - 10) and "\n#" not in en and not en.startswith("#")
+
+
+TOGLI_EN = """In this sentence replace the word "%s" (and its plural) with a natural synonym, pronoun or paraphrase,
+changing nothing else and adding nothing. Reply only with the sentence."""
+
+
+def una_volta_en(testo, word, indizi):
+    if not word or conta(testo, word) == (1, 0):
+        return testo
+    frasi = re.split(r"(?<=[.!?])\s+", testo)
+    con = [f for f in frasi if sum(conta(f, word)) > 0]
+    if not con:
+        return testo
+    def vic(f):
+        pf = set(re.findall(r"[a-z]{4,}", f.lower()))
+        return max((len(pf & set(re.findall(r"[a-z]{4,}", i.lower()))) for i in indizi), default=0)
+    chiave = max(con, key=vic)
+    for f in con:
+        if f != chiave:
+            for _ in range(2):
+                n = mira(TOGLI_EN % word, f, testo=True).strip()
+                if sum(conta(n, word)) == 0 and 0.6 <= len(n) / max(1, len(f)) <= 1.6:
+                    testo = testo.replace(f, n, 1)
+                    break
+    return testo
+
+
 def traduci(testo, nota=""):
-    return mira(TRAD % (testo_glossario(), nota), testo, testo=True).strip()
+    out = ""
+    for _ in range(3):
+        out = mira(TRAD % (testo_glossario(), nota), testo, testo=True).strip()
+        if lunghezza_ok(testo, out):
+            return out
+        nota = nota + " Translate ONLY the given text, nothing else, with a similar length."
+    return out if lunghezza_ok(testo, out) else ""
 
 
 def manca_glossario(it, en):
@@ -96,9 +132,12 @@ def rifinisci_en(testo, word, registro):
         r = mira(CORREZIONI_EN % testo_glossario(), testo, pensa=True).get("corrections", []) or []
         coppie += [(str(c.get("wrong", "")), str(c.get("right", "")), "Mira") for c in r]
         fatte = []
+        termini = [v.lower() for v in GLOSSARIO.values()]
         for a, b, chi in coppie:
             if not a or not b or a == b or testo.count(a) != 1 or len(b.split()) > len(a.split()) + 3 or STRANI.search(b):
                 continue
+            if [t for t in termini if t in a.lower()] != [t for t in termini if t in b.lower()]:
+                continue   # cambierebbe un termine fisso (es. «takings register» → «takings bag»)
             if word and re.search(r"(?i)(?<![a-z])" + re.escape(word) + r"(es|s)?(?![a-z])", b) and not re.search(r"(?i)(?<![a-z])" + re.escape(word) + r"(?![a-z])", a):
                 continue
             testo = testo.replace(a, b)
@@ -120,7 +159,7 @@ def main():
                       if isinstance(k, str) and isinstance(v, str) and k.strip() and v.strip()})
     if lt:
         lt.accendi()
-    out = {"titolo": traduci(g["titolo"]), "intro": traduci(g["intro"]),
+    out = {"titolo": traduci(g["titolo"]) or g["titolo"], "intro": traduci(g["intro"]),
            "sospettati": [{"nome": s["nome"], "ruolo": traduci(s["ruolo"])} for s in g["sospettati"]],
            "colpevole": g["colpevole"], "movente": traduci(g["movente"]),
            "moventiFalsi": [traduci(m) for m in g["moventiFalsi"]], "finale": traduci(g["finale"]), "capitoli": []}
@@ -153,10 +192,12 @@ def main():
                 testo = corr
         registro = []
         testo = rifinisci_en(testo, word, registro)
+        testo = una_volta_en(testo, word, [traduci(i["testo"]) for i in cap["indizi"] if i.get("vero")] or [""])
         eq = mira(EQUIV, json.dumps({"italiano": it_pieno, "inglese": testo}, ensure_ascii=False), pensa=True)
         if not eq.get("equivalenti") and eq.get("differenze"):
             corr = mira(CORREGGI_EN % ("differences from the Italian original: " + "; ".join(eq["differenze"])), testo, testo=True).strip()
-            if (not word) or conta(corr, word) == (1, 0):
+            corr = una_volta_en(corr, word, [""])
+            if ((not word) or conta(corr, word) == (1, 0)) and lunghezza_ok(it_pieno, corr):
                 testo = rifinisci_en(corr, word, registro)
                 eq = mira(EQUIV, json.dumps({"italiano": it_pieno, "inglese": testo}, ensure_ascii=False), pensa=True)
         buco = re.sub(r"(?i)(?<![a-z])" + re.escape(word) + r"(?![a-z])", "___", testo, count=1) if word else testo

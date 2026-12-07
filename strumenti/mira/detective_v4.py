@@ -177,8 +177,13 @@ def parole_strane(testo):
     c = candidati(testo)
     if not c:
         return []
-    r = mira(VERIFICA_PAROLE, ", ".join(c), pensa=True).get("sbagliate", []) or []
-    return [w.lower() for w in r if isinstance(w, str) and w.lower() in c]
+    r1 = mira(VERIFICA_PAROLE, ", ".join(c), pensa=True).get("sbagliate", []) or []
+    s1 = [w.lower() for w in r1 if isinstance(w, str) and w.lower() in c]
+    if not s1:
+        return []
+    r2 = mira(VERIFICA_PAROLE, ", ".join(s1), pensa=True).get("sbagliate", []) or []
+    s2 = {w.lower() for w in r2 if isinstance(w, str)}
+    return [w for w in s1 if w in s2]    # «inventata» solo se Mira lo dice due volte
 
 
 def frase_buona(prima, dopo):
@@ -203,6 +208,55 @@ def conta(testo, parola):
 
 def metti_buco(testo, parola):
     return re.sub(r"(?<![\wÀ-ÿ])" + re.escape(parola) + r"(?![\wÀ-ÿ])", "___", testo, count=1, flags=re.I)
+
+
+TOGLI_PAROLA = """In questa frase sostituisci la parola «%s» (e ogni sua forma) con un sinonimo, un pronome o una perifrasi naturale,
+senza cambiare nient'altro e senza aggiungere informazioni. Rispondi solo con la frase corretta."""
+
+
+def una_sola_volta(testo, parola, indizi, rec, dove):
+    """Se la parola nascosta compare più volte, la lascia solo nella frase più vicina agli indizi del capitolo."""
+    if not parola or conta(testo, parola) == (1, 0):
+        return testo
+    frasi = re.split(r"(?<=[.!?…])\s+", testo)
+    con = [f for f in frasi if sum(conta(f, parola)) > 0]
+    if not con:
+        return testo
+    def vicinanza(f):
+        pf = set(re.findall(r"[a-zà-ÿ]{4,}", f.lower()))
+        return max((len(pf & set(re.findall(r"[a-zà-ÿ]{4,}", i.lower()))) for i in indizi), default=0)
+    chiave = max(con, key=vicinanza)
+    for f in con:
+        if f == chiave:
+            continue
+        for _ in range(2):
+            nuova = mira(TOGLI_PAROLA % parola, f, testo=True).strip()
+            if sum(conta(nuova, parola)) == 0 and frase_buona(f, nuova):
+                testo = testo.replace(f, nuova, 1)
+                break
+    if conta(chiave, parola)[0] > 1 or conta(chiave, parola)[1] > 0:
+        rec.setdefault("parola_ripetuta", []).append({"dove": dove, "frase": chiave})
+    rec.setdefault("parola_unica", []).append({"dove": dove, "esito": list(conta(testo, parola))})
+    return testo
+
+
+def rifinisci_ossatura(o, rec):
+    """I testi «fissi» (indizi, grande indizio, movente, ruoli) li vede anche il giocatore: correzioni minime anche lì."""
+    for v in o.get("indizi_veri", []) + o.get("indizi_falsi", []):
+        v["fatto"] = rifinisci(v["fatto"], rec, "indizio " + v.get("id", ""))
+    if o.get("falso_alibi"):
+        o["falso_alibi"]["fatto"] = rifinisci(o["falso_alibi"]["fatto"], rec, "indizio F5")
+    for k in ("grande_indizio", "movente", "spiegazione_finale", "ambientazione"):
+        if o.get(k):
+            o[k] = rifinisci(o[k], rec, k)
+    for sosp in o.get("sospettati", []):
+        sosp["ruolo"] = rifinisci(sosp.get("ruolo", ""), rec, "ruolo " + sosp.get("id", ""))
+    if rec.get("base"):
+        for sosp in rec["base"].get("sospettati", []):
+            for k in ("ruolo", "descrizione", "alibi_dichiarato", "movente_apparente"):
+                if sosp.get(k):
+                    sosp[k] = rifinisci(sosp[k], rec, "%s %s" % (k, sosp.get("id", "")))
+    return o
 
 
 def ripara_parole(testo, rec, dove):
@@ -475,6 +529,8 @@ def un_caso(tema, parole, buone):
 def storia(o, parole, buone, rec, t0):
     """Parole nascoste prese dagli indizi, introduzione, capitoli con lo spazio ___, revisora, investigatori."""
     carica_lessico()
+    o = rifinisci_ossatura(o, rec)
+    rec["ossatura_rifinita"] = True
     ti = testi(o)
     vit = o["vittima"]
     fissi = "; ".join([rec["base"].get("fatto", ""), "vittima: %s (%s)" % (vit.get("nome"), vit.get("ruolo")),
@@ -516,7 +572,8 @@ def storia(o, parole, buone, rec, t0):
             if es == 1 and altre == 0 and len(testo) <= 3000:
                 break
             nota = "\nATTENZIONE: nella versione precedente la parola «%s» compariva %d volte (più %d forme simili) e il testo era lungo %d caratteri." % (pw[n - 1], es, altre, len(testo))
-        capitoli.append(rifinisci(ripara_parole(testo, rec, "capitolo %d" % n), rec, "capitolo %d" % n, pw[n - 1]))
+        testo = rifinisci(ripara_parole(testo, rec, "capitolo %d" % n), rec, "capitolo %d" % n, pw[n - 1])
+        capitoli.append(una_sola_volta(testo, pw[n - 1], [ti[i] for i in cap["indizi"]], rec, "capitolo %d" % n))
     rec["tempi"]["storia"] = round(time.time() - t0)
     salva()
     for giro in range(3):
@@ -533,6 +590,7 @@ def storia(o, parole, buone, rec, t0):
             elif re.sub(r"\D", "", dove) and 1 <= int(re.sub(r"\D", "", dove)[:1]) <= 4:
                 k = int(re.sub(r"\D", "", dove)[:1]) - 1
                 nuovo = rifinisci(ripara_parole(pulisci(mira(v3.CORREGGI % desc + "\nLa parola «%s» deve restare esattamente una volta." % pw[k], capitoli[k], testo=True)), rec, dove), rec, dove, pw[k])
+                nuovo = una_sola_volta(nuovo, pw[k], [ti[i] for i in o["capitoli"][k]["indizi"]], rec, dove)
                 if (not pw[k] or conta(nuovo, pw[k]) == (1, 0)) and len(nuovo) <= 3000:
                     capitoli[k] = nuovo
     for _ in range(2):
