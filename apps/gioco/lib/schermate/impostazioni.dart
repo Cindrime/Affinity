@@ -119,6 +119,10 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
     );
     if (scelta == null || scelta == Lingua.codice.value) return;
     await Lingua.scegli(scelta);
+    // le notifiche già programmate hanno il testo nella lingua di prima: si riprogrammano (QA 7/12)
+    final prefs = widget.gioco.prefs;
+    if (Notifiche.ora(prefs) != null) await Notifiche.imposta(prefs, Notifiche.ora(prefs));
+    if (Notifiche.avvisoSerale(prefs)) await Notifiche.impostaSerale(prefs, true);
     if (mounted) setState(() {});
   }
 

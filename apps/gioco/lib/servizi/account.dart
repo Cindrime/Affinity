@@ -4,6 +4,7 @@ import 'package:aehtra_core/aehtra_core.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dati.dart';
+import 'testi_server.dart';
 import 'lingua.dart';
 import 'lingua.dart';
 
@@ -213,7 +214,7 @@ class Account {
           ? await _s.get(percorso, intestazioni: h, attesa: const Duration(seconds: 20))
           : await _s.post(percorso, dati, intestazioni: h, attesa: const Duration(seconds: 20));
       final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
-      if (r.statusCode >= 400 || j['errore'] != null) return (null, (j['errore'] ?? tr('Errore del server.')).toString());
+      if (r.statusCode >= 400 || j['errore'] != null) return (null, j['errore'] != null ? trServer(j['errore']) : tr('Errore del server.'));
       return (j, null);
     } catch (_) {
       return (null, _senzaRete);
@@ -463,7 +464,7 @@ class Regalo {
         j['id'].toString(),
         (j['monete'] as num? ?? 0).toInt(),
         (j['oggetto'] ?? '').toString(),
-        (j['messaggio'] ?? '').toString(),
+        trServer(j['messaggio'] ?? ''),
         gettoni: (j['gettoni'] as num? ?? 0).toInt(),
         scudi: (j['scudi'] as num? ?? 0).toInt(),
         punti: (j['punti'] as num? ?? 0).toInt(),

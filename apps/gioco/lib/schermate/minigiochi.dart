@@ -11,6 +11,7 @@ import 'avventura.dart' show SchermataSvela;
 import 'filo.dart';
 import '../servizi/modi.dart';
 import 'negozio.dart' show Intestazione;
+import '../servizi/contenuti_lingua.dart';
 import '../servizi/lingua.dart';
 
 /// Parole del catalogo adatte ai minigiochi (una sola parola, conosciuta dal SASD), con il loro tema.
@@ -51,7 +52,7 @@ class _Fine extends StatelessWidget {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(titolo, style: serif(26)),
               const SizedBox(height: 8),
-              Text('$punti punti', style: serif(34, color: kOro)),
+              Text(trN(punti, '{n} punto', '{n} punti'), style: serif(34, color: kOro)),
               if (record) Text(tr('Nuovo record!'), style: TextStyle(color: kCiano, fontWeight: FontWeight.w800)),
               Text(tr('+{punti} monete{testo}', {'punti': moneteMinigioco(gioco, punti), 'testo': MinigiocoDelGiorno.e(gioco) ? tr(' · ×2 minigioco del giorno') : ''}), style: const TextStyle(color: kOroChiaro)),
               const SizedBox(height: 10),
@@ -226,7 +227,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                       child: Row(children: [
                         Text('⏱ $_resta s', style: TextStyle(color: _resta <= 10 ? const Color(0xFFFF7A7A) : kOroChiaro, fontWeight: FontWeight.w800, fontSize: 18)),
                         const Spacer(),
-                        Text('$_punti punti', style: serif(18, color: kOro)),
+                        Text(trN(_punti, '{n} punto', '{n} punti'), style: serif(18, color: kOro)),
                       ]),
                     ),
                     Padding(
@@ -291,6 +292,12 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
 
   void _prossima() {
     final temi = _perTema.keys.toList();
+    // servono almeno due temi (QA 7/12: in inglese i temi non si trovavano e qui andava in crash)
+    if (temi.length < 2) {
+      _scelte = [];
+      _scelta = null;
+      return;
+    }
     // il tema giusto e l'intruso: si sceglie l'intruso più lontano dal gruppo tra alcuni candidati
     _tema = temi[_rnd.nextInt(temi.length)];
     final gruppo = ([..._perTema[_tema]!]..shuffle(_rnd)).take(4).toList();
@@ -359,6 +366,8 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
                     const SizedBox(height: 6),
                     Text(tr('Quale parola non c\'entra con le altre?'), style: TextStyle(color: kSmorto)),
                     const SizedBox(height: 16),
+                    if (_scelte.isEmpty)
+                      Padding(padding: const EdgeInsets.all(24), child: Text(tr('Non ci sono ancora abbastanza parole per giocare: riprova più tardi.'), textAlign: TextAlign.center, style: const TextStyle(color: kTesto))),
                     for (final w in _scelte)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(24, 0, 24, 10),
@@ -378,7 +387,7 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
                           ),
                         ),
                       ),
-                    if (_scelta != null) Text(tr('Le altre erano di «{tema}»', {'tema': _tema}), style: const TextStyle(color: kCiano)),
+                    if (_scelta != null) Text(tr('Le altre erano di «{tema}»', {'tema': nomeTema(_tema)}), style: const TextStyle(color: kCiano)),
                   ]),
           ),
         ),
@@ -480,11 +489,15 @@ class _SchermataPonteState extends State<SchermataPonte> {
                     Text(tr('Ponte {manche} di 5 · {punti} punti · tentativo {tentativi}/3', {'manche': _manche + 1, 'punti': _punti, 'tentativi': math.min(3, _tentativi + 1)}),
                         style: const TextStyle(color: kOroChiaro)),
                     const SizedBox(height: 18),
-                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Text(_a, style: serif(24, color: kOroTitolo)),
-                      const Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text('⟷', style: TextStyle(color: kOro, fontSize: 26))),
-                      Text(_b, style: serif(24, color: kOroTitolo)),
-                    ]),
+                    // parole lunghe (tedesco, francese): si rimpiccioliscono invece di uscire dallo schermo
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Text(_a, style: serif(24, color: kOroTitolo)),
+                        const Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text('⟷', style: TextStyle(color: kOro, fontSize: 26))),
+                        Text(_b, style: serif(24, color: kOroTitolo)),
+                      ])),
+                    ),
                     const SizedBox(height: 8),
                     Text(tr('Trova una parola vicina a tutte e due: vale la più bassa delle due percentuali.'),
                         textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 13)),
@@ -778,7 +791,7 @@ class SchermataMinigiochi extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(color: kOro, borderRadius: BorderRadius.circular(99)),
-                    child: const Text('OGGI ×2', style: TextStyle(color: Color(0xFF21132A), fontSize: 11, fontWeight: FontWeight.w800)),
+                    child: Text(tr('OGGI ×2'), style: TextStyle(color: Color(0xFF21132A), fontSize: 11, fontWeight: FontWeight.w800)),
                   ),
                 ],
               ]),

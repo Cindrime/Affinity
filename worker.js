@@ -3426,6 +3426,12 @@ export class Utenti extends DurableObject {
   async alarm() { prendiSegreti(this.env); try { await EcoU.sveglia(this.ecoCx(null)); } catch (e) {} }
   // true/false se il server conosce le risposte di quell'enigma; null se non può controllarlo (enigmi di club, personali…)
   // lingua: la lingua del giocatore (7/12/2026). Vale la risposta nella SUA lingua; senza traduzione, l'italiano.
+  // Il server conosce le risposte di questo enigma? (per stanze e sfide, QA 7/12)
+  async enigmaNoto(enigmaId) {
+    if (catalogoEditoriale.get(enigmaId) || enigmiV2.get(enigmaId) || RISPOSTE[enigmaId]) return true;
+    if (!/^aehtra-\d+$/.test(enigmaId)) return false;
+    try { const r = await this.ecoCx(null).rac("risposta?id=" + encodeURIComponent(enigmaId)); return Array.isArray(r.forme) && r.forme.length > 0; } catch (e) { return false; }
+  }
   async rispostaGiusta(enigmaId, parola, lingua = "it") {
     const p = EcoC.normalizza(parola);
     if (!p) return false;
@@ -3945,6 +3951,7 @@ export class Utenti extends DurableObject {
       const sf = { id: hex(crypto.getRandomValues(new Uint8Array(6))), tipo, da: s.id, a: id, creata: new Date().toISOString(), esiti: {},
         enigma: tipo === "enigma" ? String(b.enigma || "").slice(0, 40) : "", seme: tipo === "filo" ? Math.floor(Math.abs(+b.seme || 1)) % 1000000000 : 0 };
       if (tipo === "enigma" && !sf.enigma) return J({ errore: "Manca l'enigma." }, 400);
+      if (tipo === "enigma" && !(await this.enigmaNoto(sf.enigma))) return J({ errore: "Enigma sconosciuto." }, 400);
       await st.put("sf:" + sf.id, sf);
       for (const x of [s.id, id]) { const l = (await st.get("sfl:" + x)) || []; l.push(sf.id); await st.put("sfl:" + x, l.slice(-30)); }
       return J({ ok: true, sfida: await this.vistaSfida(sf, s.id) });
@@ -3961,12 +3968,17 @@ export class Utenti extends DurableObject {
         const e = { risolta: !!b.risolta, indizi: Math.floor(+b.indizi || 0), tentativi: Math.floor(+b.tentativi || 0), secondi: Math.floor(+b.secondi || 0), punti: Math.floor(+b.punti || 0), percorso: String(b.percorso || "").slice(0, 300) };
         // anti-trucchi: un risultato impossibile vale come sfida persa
         if ((e.risolta && e.secondi < 3) || e.indizi < 0 || e.indizi > 5 || e.secondi > 86400 || e.punti < 0 || e.punti > 500) { e.risolta = false; e.punti = 0; e.sospetto = true; }
+        // QA 7/12: un enigma vale risolto solo con la parola giusta, controllata dal server
+        if (sf.tipo === "enigma" && e.risolta && !(typeof b.parola === "string" && b.parola.length <= 160
+            && (await this.rispostaGiusta(sf.enigma, b.parola, linguaValida(b.lingua))) === true)) { e.risolta = false; e.sospetto = true; }
         sf.esiti[s.id] = e; await st.put("sf:" + sf.id, sf);
         const v = this.vincitore(sf);
         if (v && !sf.premiata) {
           sf.premiata = true; await st.put("sf:" + sf.id, sf);
           const perso = v === sf.da ? sf.a : sf.da, nv = (await st.get("u:" + perso)) || {};
-          await this.regalo(v, { monete: 30, messaggio: "Hai vinto la sfida contro @" + (nv.nick || "?") + "!" });
+          // al massimo 3 sfide premiate al giorno: due account amici non possono fabbricare monete
+          const kp = "sfp:" + oggiRoma() + ":" + v, np = (await st.get(kp)) || 0;
+          if (np < 3) { await st.put(kp, np + 1); await this.regalo(v, { monete: 30, messaggio: "Hai vinto la sfida contro @" + (nv.nick || "?") + "!" }); }
         }
       }
       return J({ ok: true, sfida: await this.vistaSfida(sf, s.id) });
@@ -3982,6 +3994,8 @@ export class Utenti extends DurableObject {
       const modo = b.modo === "battaglia" ? "battaglia" : "2v2", quanti = modo === "battaglia" ? 5 : 3;
       const enigmi = (Array.isArray(b.enigmi) ? b.enigmi : []).map((x) => String(x).slice(0, 80)).slice(0, quanti);
       if (enigmi.length < quanti) return J({ errore: "Servono " + quanti + " enigmi." }, 400);
+      // QA 7/12: gli enigmi li sceglie il telefono, ma il server deve poterne controllare le risposte
+      for (const id of enigmi) if (!(await this.enigmaNoto(id))) return J({ errore: "Enigma sconosciuto." }, 400);
       let codice = "";
       for (let i = 0; i < 30 && !codice; i++) { const c = String(10000 + Math.floor(Math.random() * 90000)); const v = await st.get("sa:" + c); if (!v || Date.now() - v.t > 7200000) codice = c; }
       const sa = { codice, modo, host: s.id, enigmi, round: -1, inizio: 0, t: Date.now(), giocatori: [{ id: s.id, nick: s.u.nick, squadra: "A", punti: 0 }], mosse: {}, esiti: [], finito: false };
@@ -4037,7 +4051,13 @@ export class Utenti extends DurableObject {
         const m = (sa.mosse[sa.round] = sa.mosse[sa.round] || {});
         const x = m[s.id] || { best: 0, risolta: false, arreso: false, ms: 0 };
         x.best = Math.max(x.best, Math.min(99.99, +b.best || 0));
-        if (b.risolta && !x.risolta) { x.risolta = true; x.ms = Math.max(0, Date.now() - sa.inizio); }
+        // QA 7/12: «risolta» vale solo se la parola mandata è davvero la risposta (prima bastava dirlo: monete gratis)
+        if (b.risolta && !x.risolta && typeof b.parola === "string" && b.parola.length <= 160
+            && (await this.rispostaGiusta(String(sa.enigmi[sa.round]), b.parola, linguaValida(b.lingua))) === true) {
+          x.risolta = true; x.ms = Math.max(0, Date.now() - sa.inizio);
+          const g = sa.giocatori.find((y) => y.id === s.id); if (g) g.risolte = (g.risolte || 0) + 1;
+        }
+        if (!x.risolta) x.best = Math.min(x.best, 99);
         if (b.arreso) x.arreso = true;
         m[s.id] = x;
       }
@@ -4417,6 +4437,8 @@ export class Utenti extends DurableObject {
   vincitore(sf) {
     const a = sf.esiti[sf.da], b = sf.esiti[sf.a];
     if (!a || !b) return null;
+    // se nessuno dei due ha risolto (risposta controllata dal server) non vince nessuno: niente vittorie a tavolino
+    if (sf.tipo !== "filo" && !a.risolta && !b.risolta) return "pari";
     const c = sf.tipo === "filo"
       ? (b.punti - a.punti) || (a.secondi - b.secondi)
       : ((b.risolta ? 1 : 0) - (a.risolta ? 1 : 0)) || (a.indizi - b.indizi) || (a.tentativi - b.tentativi) || (a.secondi - b.secondi);
@@ -4522,6 +4544,15 @@ export class Utenti extends DurableObject {
     const a = sa.giocatori.filter((x) => x.squadra === "A").length, bb = sa.giocatori.length - a;
     sa.giocatori.push({ id: "bot:" + hex(crypto.getRandomValues(new Uint8Array(4))), bot: true, nick: await this.nomeBot(), squadra: a <= bb ? "A" : "B", punti: 0, elo: 800 + Math.round(Math.random() * 600) });
   }
+  // QA 7/12: monete delle stanze solo a chi ha risolto davvero almeno un enigma della partita
+  // (risposta controllata dal server) e al massimo 5 premi al giorno: niente monete contro i simulati senza giocare.
+  async premioStanza(g, monete, messaggio) {
+    if (!g || g.bot || String(g.id).startsWith("bot:") || !(g.risolte > 0)) return;
+    const k = "spz:" + oggiRoma() + ":" + g.id, n = (await this.ctx.storage.get(k)) || 0;
+    if (n >= 5) return;
+    await this.ctx.storage.put(k, n + 1);
+    await this.regalo(g.id, { monete, messaggio });
+  }
   async avanzaStanza(sa) {
     // chiude il round quando tutti hanno finito o sono passati 2 minuti, poi 6 secondi di pausa e il round dopo
     if (sa.round < 0 || sa.finito) return;
@@ -4534,10 +4565,10 @@ export class Utenti extends DurableObject {
       sa.finito = true; sa.motivo = "ritiro";
       if (sa.modo === "2v2") {
         sa.vince = attivi.length ? attivi[0].squadra : "-";
-        for (const g of attivi) { await this.regalo(g.id, { monete: 40, messaggio: "Gli avversari hanno lasciato il 2 contro 2: hai vinto! +40 monete" }); await this.attivita(g.id, "ha vinto un 2 contro 2"); }
+        for (const g of attivi) { await this.premioStanza(g, 40, "Gli avversari hanno lasciato il 2 contro 2: hai vinto! +40 monete"); await this.attivita(g.id, "ha vinto un 2 contro 2"); }
       } else {
         sa.vince = attivi.length ? attivi[0].nick : "-";
-        if (attivi.length) await this.regalo(attivi[0].id, { monete: 60, messaggio: "Gli altri hanno lasciato la battaglia: hai vinto! +60 monete" });
+        if (attivi.length) await this.premioStanza(attivi[0], 60, "Gli altri hanno lasciato la battaglia: hai vinto! +60 monete");
       }
       return;
     }
@@ -4564,11 +4595,11 @@ export class Utenti extends DurableObject {
         const vA = sa.giocatori.find((g) => g.squadra === "A"), vB = sa.giocatori.find((g) => g.squadra === "B");
         const pa = vA ? vA.punti : 0, pb = vB ? vB.punti : 0;
         sa.vince = pa === pb ? "-" : pa > pb ? "A" : "B";
-        for (const g of sa.giocatori) if (g.squadra === sa.vince) { await this.regalo(g.id, { monete: 40, messaggio: "Vittoria nel 2 contro 2: +40 monete!" }); await this.attivita(g.id, "ha vinto un 2 contro 2"); }
+        for (const g of sa.giocatori) if (g.squadra === sa.vince) { await this.premioStanza(g, 40, "Vittoria nel 2 contro 2: +40 monete!"); await this.attivita(g.id, "ha vinto un 2 contro 2"); }
       } else {
         const ord = [...sa.giocatori].sort((a, b) => b.punti - a.punti);
         sa.vince = ord[0].nick;
-        for (let i = 0; i < Math.min(3, ord.length); i++) await this.regalo(ord[i].id, { monete: [60, 40, 20][i], messaggio: (i + 1) + "° posto nella battaglia: +" + [60, 40, 20][i] + " monete!" });
+        for (let i = 0; i < Math.min(3, ord.length); i++) await this.premioStanza(ord[i], [60, 40, 20][i], (i + 1) + "° posto nella battaglia: +" + [60, 40, 20][i] + " monete!");
         await this.attivita(ord[0].id, "ha vinto una battaglia da " + sa.giocatori.length);
       }
     } else { sa.round++; sa.inizio = Date.now() + 6000; }

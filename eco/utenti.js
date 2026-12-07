@@ -510,6 +510,11 @@ export async function torneoCrea(cx, b) {
   const p = C.preventivoTorneo(c.p.v, c.p.f, c.p.c, c.p.libero === true); // ricalcolo
   if (!p || p.costo !== c.costo || p.quota !== c.quota || p.montepremi !== c.mp) return no("I costi sono cambiati: richiedi un nuovo preventivo.", 409);
   if (p.costo > 0 && !(await scrittureAttive(st))) return no(SPENTE, 503, { attivo: false });
+  // QA 7/12/2026: il saldo si guarda prima di prendere gli enigmi riservati, che altrimenti restano consumati senza torneo
+  if (p.costo > 0) {
+    const eco = (await L.leggi(st, uid)) || (await L.anteprimaMigrazione(st, uid));
+    if (eco.monete < p.costo) return no("Monete insufficienti.", 402, { saldo: eco.monete, serve: p.costo });
+  }
   // enigmi scelti dal server (tenuti nascosti nel torneo); fuori dalla transazione perché stanno nella Raccolta
   const quanti = p.formato === "punteggio" ? C.ENIGMI_PUNTEGGIO
     : p.visibilita === "party" ? (p.capienza === 8 ? 13 : 10) : riservaSerie(p.capienza, false);

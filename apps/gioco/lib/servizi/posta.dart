@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'testi_server.dart';
 
 /// Una lettera della Posta: regali, premi, riepiloghi e avvisi arrivano qui invece che in finestre che si aprono da sole.
 class Lettera {
@@ -15,8 +16,8 @@ class Lettera {
   static Lettera daJson(Map<String, dynamic> j) => Lettera(
         id: j['id'].toString(),
         tipo: (j['tipo'] ?? 'avviso').toString(),
-        titolo: (j['titolo'] ?? '').toString(),
-        testo: (j['testo'] ?? '').toString(),
+        titolo: trServer(j['titolo'] ?? ''),
+        testo: trServer(j['testo'] ?? ''),
         monete: (j['monete'] as num? ?? 0).toInt(),
         quando: DateTime.tryParse('${j['quando']}') ?? DateTime.now(),
         letta: j['letta'] == true,

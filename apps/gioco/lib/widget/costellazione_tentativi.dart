@@ -275,7 +275,7 @@ class CostellazioneFinale extends StatelessWidget {
             final decisiva = tappe[i].salto > 0 || tappe.length == 1 && t.percentuale == 100;
             final colore = Color.lerp(kSmorto, decisiva || i == tappe.length - 1 ? kOroChiaro : kCiano, luce)!;
             final apribile = frase != null && migliore == t;
-            return Semantics(button: apribile, label: '${tappe[i].titolo}, ${t.parola}, ${formattaPct(t.percentuale)}',
+            return Semantics(button: apribile, label: '${tr(tappe[i].titolo)}, ${t.parola}, ${formattaPct(t.percentuale)}',
               excludeSemantics: true, onTap: apribile ? apriLegame : null,
               child: InkWell(onTap: apribile ? apriLegame : null, child: Column(children: [
                 Row(children: [
@@ -285,7 +285,7 @@ class CostellazioneFinale extends StatelessWidget {
                     shadows: decisiva ? [Shadow(color: kOro.withValues(alpha: .75 * luce), blurRadius: 9)] : null),
                   Expanded(child: Divider(color: i == tappe.length - 1 ? Colors.transparent : colore, thickness: 1)),
                 ]),
-                Text(tappe[i].titolo, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: kSmorto)),
+                Text(tr(tappe[i].titolo), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: kSmorto)),
                 Text(t.parola, textAlign: TextAlign.center, style: TextStyle(color: colore, fontWeight: FontWeight.bold)),
                 Text(formattaPct(t.percentuale), style: const TextStyle(fontSize: 12, color: kTesto)),
               ])));

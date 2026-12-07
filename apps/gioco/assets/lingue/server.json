@@ -1,0 +1,3159 @@
+{
+ "@{v1} chiede di entrare nel club «{v2}».": {
+  "en": "@{v1} wants to join the club “{v2}”.",
+  "es": "@{v1} quiere unirse al club «{v2}».",
+  "pt": "@{v1} quer entrar no clube «{v2}».",
+  "fr": "@{v1} demande à rejoindre le club « {v2} ».",
+  "de": "@{v1} möchte dem Club „{v2}“ beitreten."
+ },
+ "@{v1} del tuo club ti ha regalato un gettone indizio.": {
+  "en": "@{v1} from your club gave you a clue token.",
+  "es": "@{v1} de tu club te ha regalado una ficha de pista.",
+  "pt": "@{v1} do seu clube te deu uma ficha de dica.",
+  "fr": "@{v1} de ton club t’a offert un jeton indice.",
+  "de": "@{v1} aus deinem Club hat dir einen Hinweis-Token geschenkt."
+ },
+ "@{v1} ha aperto una stanza del club": {
+  "en": "@{v1} opened a club room",
+  "es": "@{v1} ha abierto una sala del club",
+  "pt": "@{v1} abriu uma sala do clube",
+  "fr": "@{v1} a ouvert une salle du club",
+  "de": "@{v1} hat einen Club-Raum geöffnet"
+ },
+ "@{v1} ha dichiarato guerra": {
+  "en": "@{v1} declared war",
+  "es": "@{v1} ha declarado la guerra",
+  "pt": "@{v1} declarou guerra",
+  "fr": "@{v1} a déclaré la guerre",
+  "de": "@{v1} hat den Krieg erklärt"
+ },
+ "@{v1} ha fondato il club": {
+  "en": "@{v1} founded the club",
+  "es": "@{v1} ha fundado el club",
+  "pt": "@{v1} fundou o clube",
+  "fr": "@{v1} a fondé le club",
+  "de": "@{v1} hat den Club gegründet"
+ },
+ "@{v1} ha giocato 5 partite: grazie per l'invito!": {
+  "en": "@{v1} played 5 games: thanks for the invite!",
+  "es": "@{v1} ha jugado 5 partidas: ¡gracias por la invitación!",
+  "pt": "@{v1} jogou 5 partidas: obrigado pelo convite!",
+  "fr": "@{v1} a joué 5 parties : merci pour l’invitation !",
+  "de": "@{v1} hat 5 Partien gespielt: Danke für die Einladung!"
+ },
+ "@{v1} ha lasciato il club": {
+  "en": "@{v1} left the club",
+  "es": "@{v1} ha dejado el club",
+  "pt": "@{v1} saiu do clube",
+  "fr": "@{v1} a quitté le club",
+  "de": "@{v1} hat den Club verlassen"
+ },
+ "@{v1} ha proposto un indovinello": {
+  "en": "@{v1} posted a riddle",
+  "es": "@{v1} ha propuesto una adivinanza",
+  "pt": "@{v1} propôs uma charada",
+  "fr": "@{v1} a proposé une devinette",
+  "de": "@{v1} hat ein Rätsel vorgeschlagen"
+ },
+ "@{v1} ti ha regalato {v2} monete{v3}": {
+  "en": "@{v1} gave you {v2} coins{v3}",
+  "es": "@{v1} te ha regalado {v2} monedas{v3}",
+  "pt": "@{v1} te deu {v2} moedas{v3}",
+  "fr": "@{v1} t’a offert {v2} pièces{v3}",
+  "de": "@{v1} hat dir {v2} Münzen geschenkt{v3}"
+ },
+ "@{v1} ti invita nel club «{v2}». Lo trovi nella sezione Club.": {
+  "en": "@{v1} invites you to the club “{v2}”. You'll find it in the Club section.",
+  "es": "@{v1} te invita al club «{v2}». Lo encontrarás en la sección Club.",
+  "pt": "@{v1} te convidou para o clube «{v2}». Você o encontra na seção Club.",
+  "fr": "@{v1} t’invite dans le club « {v2} ». Tu le trouveras dans la section Club.",
+  "de": "@{v1} lädt dich in den Club „{v2}“ ein. Du findest ihn im Bereich Club."
+ },
+ "@{v1} è entrato nel club": {
+  "en": "@{v1} joined the club",
+  "es": "@{v1} se ha unido al club",
+  "pt": "@{v1} entrou no clube",
+  "fr": "@{v1} a rejoint le club",
+  "de": "@{v1} ist dem Club beigetreten"
+ },
+ "@{v1} è il nuovo capo": {
+  "en": "@{v1} is the new leader",
+  "es": "@{v1} es el nuevo líder",
+  "pt": "@{v1} é o novo líder",
+  "fr": "@{v1} est le nouveau chef",
+  "de": "@{v1} ist der neue Anführer"
+ },
+ "@{v1} è il nuovo capo (il capo precedente non gioca da più di 14 giorni)": {
+  "en": "@{v1} is the new leader (the previous leader hasn't played in over 14 days)",
+  "es": "@{v1} es el nuevo líder (el líder anterior no juega desde hace más de 14 días)",
+  "pt": "@{v1} é o novo líder (o líder anterior não joga há mais de 14 dias)",
+  "fr": "@{v1} est le nouveau chef (l’ancien chef ne joue plus depuis plus de 14 jours)",
+  "de": "@{v1} ist der neue Anführer (der vorherige Anführer spielt seit über 14 Tagen nicht mehr)"
+ },
+ "@{v1} è stato tolto dal club": {
+  "en": "@{v1} was removed from the club",
+  "es": "@{v1} ha sido expulsado del club",
+  "pt": "@{v1} foi removido do clube",
+  "fr": "@{v1} a été retiré du club",
+  "de": "@{v1} wurde aus dem Club entfernt"
+ },
+ "@{v1}, che hai invitato nel club, ha fatto 5 partite: +50 monete!": {
+  "en": "@{v1}, whom you invited to the club, played 5 games: +50 coins!",
+  "es": "@{v1}, a quien invitaste al club, ha jugado 5 partidas: ¡+50 monedas!",
+  "pt": "@{v1}, que você convidou para o clube, jogou 5 partidas: +50 moedas!",
+  "fr": "@{v1}, que tu as invité dans le club, a joué 5 parties : +50 pièces !",
+  "de": "@{v1}, den du in den Club eingeladen hast, hat 5 Partien gespielt: +50 Münzen!"
+ },
+ "Accesso Google non valido.": {
+  "en": "Invalid Google sign-in.",
+  "es": "Inicio de sesión con Google no válido.",
+  "pt": "Login do Google inválido.",
+  "fr": "Connexion Google non valide.",
+  "de": "Ungültige Google-Anmeldung."
+ },
+ "Accesso a questo account non consentito.": {
+  "en": "Access to this account is not allowed.",
+  "es": "Acceso a esta cuenta no permitido.",
+  "pt": "Acesso a esta conta não permitido.",
+  "fr": "Accès à ce compte non autorisé.",
+  "de": "Zugriff auf dieses Konto nicht erlaubt."
+ },
+ "Accesso con Google non ancora attivo.": {
+  "en": "Google sign-in isn't active yet.",
+  "es": "El inicio de sesión con Google aún no está activo.",
+  "pt": "Login com Google ainda não está ativo.",
+  "fr": "La connexion avec Google n’est pas encore active.",
+  "de": "Anmeldung mit Google ist noch nicht aktiv."
+ },
+ "Acquisto di prova (sandbox) non accettato.": {
+  "en": "Test purchase (sandbox) not accepted.",
+  "es": "Compra de prueba (sandbox) no aceptada.",
+  "pt": "Compra de teste (sandbox) não aceita.",
+  "fr": "Achat de test (sandbox) non accepté.",
+  "de": "Testkauf (Sandbox) nicht akzeptiert."
+ },
+ "Acquisto di un'altra app.": {
+  "en": "Purchase from another app.",
+  "es": "Compra de otra app.",
+  "pt": "Compra de outro app.",
+  "fr": "Achat provenant d’une autre app.",
+  "de": "Kauf aus einer anderen App."
+ },
+ "Acquisto non trovato da Apple.": {
+  "en": "Purchase not found by Apple.",
+  "es": "Apple no ha encontrado la compra.",
+  "pt": "Compra não encontrada pela Apple.",
+  "fr": "Achat introuvable chez Apple.",
+  "de": "Kauf von Apple nicht gefunden."
+ },
+ "Acquisto rimborsato o annullato.": {
+  "en": "Purchase refunded or canceled.",
+  "es": "Compra reembolsada o cancelada.",
+  "pt": "Compra reembolsada ou cancelada.",
+  "fr": "Achat remboursé ou annulé.",
+  "de": "Kauf erstattet oder storniert."
+ },
+ "Acquisto senza identificativo.": {
+  "en": "Purchase has no ID.",
+  "es": "Compra sin identificador.",
+  "pt": "Compra sem identificador.",
+  "fr": "Achat sans identifiant.",
+  "de": "Kauf ohne Kennung."
+ },
+ "Aethra è spenta: accedi con un account dal pannello \"Chi sei\" per poterla accendere.": {
+  "en": "Aethra is off: sign in with an account from the \"Who are you\" panel to turn it on.",
+  "es": "Aethra está apagada: inicia sesión con una cuenta desde el panel \"Quién eres\" para poder encenderla.",
+  "pt": "Aethra está desligada: entre com uma conta no painel «Quem é você» para poder ligá-la.",
+  "fr": "Aethra est éteinte : connecte-toi avec un compte depuis le panneau « Qui es-tu » pour pouvoir l’allumer.",
+  "de": "Aethra ist aus: Melde dich im Bereich „Wer bist du“ mit einem Konto an, um sie einzuschalten."
+ },
+ "Aethra è spenta: la sto accendendo, riprova tra un paio di minuti.": {
+  "en": "Aethra is off: I'm turning it on, try again in a couple of minutes.",
+  "es": "Aethra está apagada: la estoy encendiendo, vuelve a intentarlo en un par de minutos.",
+  "pt": "Aethra está desligada: estou ligando, tente de novo em alguns minutos.",
+  "fr": "Aethra est éteinte : je l’allume, réessaie dans quelques minutes.",
+  "de": "Aethra ist aus: Ich schalte sie gerade ein, versuch es in ein paar Minuten noch mal."
+ },
+ "Aggiorna l'app per mandare file.": {
+  "en": "Update the app to send files.",
+  "es": "Actualiza la app para enviar archivos.",
+  "pt": "Atualize o app para enviar arquivos.",
+  "fr": "Mets à jour l’app pour envoyer des fichiers.",
+  "de": "Aktualisiere die App, um Dateien zu senden."
+ },
+ "Al club «{v1}» manca una sola stella oggi: risolvi l'enigma del club e completate la figura!": {
+  "en": "The club “{v1}” is just one star short today: solve the club puzzle and complete the figure together!",
+  "es": "Al club «{v1}» solo le falta una estrella hoy: ¡resuelve el enigma del club y completad la figura!",
+  "pt": "Falta só uma estrela hoje para o clube «{v1}»: resolva o enigma do clube e completem a figura!",
+  "fr": "Il ne manque qu’une étoile au club « {v1} » aujourd’hui : résous l’énigme du club et complétez la figure !",
+  "de": "Dem Club „{v1}“ fehlt heute nur noch ein Stern: Löse das Club-Rätsel und vervollständigt die Figur!"
+ },
+ "Al massimo 2 indovinelli al giorno.": {
+  "en": "Up to 2 riddles per day.",
+  "es": "Máximo 2 adivinanzas al día.",
+  "pt": "No máximo 2 charadas por dia.",
+  "fr": "2 devinettes par jour maximum.",
+  "de": "Höchstens 2 Rätsel pro Tag."
+ },
+ "Allusive Plus ora si attiva dall'App Store, non con le monete.": {
+  "en": "Allusive Plus is now activated from the App Store, not with coins.",
+  "es": "Allusive Plus ahora se activa desde la App Store, no con monedas.",
+  "pt": "Allusive Plus agora é ativado pela App Store, não com moedas.",
+  "fr": "Allusive Plus s’active désormais depuis l’App Store, pas avec des pièces.",
+  "de": "Allusive Plus wird jetzt über den App Store aktiviert, nicht mit Münzen."
+ },
+ "Apple non risponde ({v1}): riprova tra poco.": {
+  "en": "Apple isn't responding ({v1}): try again shortly.",
+  "es": "Apple no responde ({v1}): vuelve a intentarlo en un rato.",
+  "pt": "A Apple não responde ({v1}): tente de novo em breve.",
+  "fr": "Apple ne répond pas ({v1}) : réessaie dans un instant.",
+  "de": "Apple antwortet nicht ({v1}): Versuch es gleich noch mal."
+ },
+ "Archivio immagini non collegato.": {
+  "en": "Image storage not connected.",
+  "es": "Almacén de imágenes no conectado.",
+  "pt": "Arquivo de imagens não conectado.",
+  "fr": "Archive d’images non connectée.",
+  "de": "Bildarchiv nicht verbunden."
+ },
+ "Arena piena. Riprova.": {
+  "en": "Arena full. Try again.",
+  "es": "Arena llena. Vuelve a intentarlo.",
+  "pt": "Arena cheia. Tente de novo.",
+  "fr": "Arène pleine. Réessaie.",
+  "de": "Arena voll. Versuch es noch mal."
+ },
+ "Avventura non trovata.": {
+  "en": "Adventure not found.",
+  "es": "Aventura no encontrada.",
+  "pt": "Aventura não encontrada.",
+  "fr": "Aventure introuvable.",
+  "de": "Abenteuer nicht gefunden."
+ },
+ "Azione non possibile in questo stato.": {
+  "en": "This action isn't possible right now.",
+  "es": "No se puede hacer esta acción ahora.",
+  "pt": "Ação não possível neste estado.",
+  "fr": "Action impossible dans cet état.",
+  "de": "Aktion in diesem Zustand nicht möglich."
+ },
+ "Azione non valida.": {
+  "en": "Invalid action.",
+  "es": "Acción no válida.",
+  "pt": "Ação inválida.",
+  "fr": "Action non valide.",
+  "de": "Ungültige Aktion."
+ },
+ "Azione sconosciuta.": {
+  "en": "Unknown action.",
+  "es": "Acción desconocida.",
+  "pt": "Ação desconhecida.",
+  "fr": "Action inconnue.",
+  "de": "Unbekannte Aktion."
+ },
+ "Backup non trovato.": {
+  "en": "Backup not found.",
+  "es": "Copia de seguridad no encontrada.",
+  "pt": "Backup não encontrado.",
+  "fr": "Sauvegarde introuvable.",
+  "de": "Backup nicht gefunden."
+ },
+ "Benvenuto nel tuo primo club: +50 monete!": {
+  "en": "Welcome to your first club: +50 coins!",
+  "es": "Bienvenido a tu primer club: ¡+50 monedas!",
+  "pt": "Bem-vindo ao seu primeiro clube: +50 moedas!",
+  "fr": "Bienvenue dans ton premier club : +50 pièces !",
+  "de": "Willkommen in deinem ersten Club: +50 Münzen!"
+ },
+ "Boost attivo: punti doppi per 24 ore": {
+  "en": "Boost active: double points for 24 hours",
+  "es": "Boost activo: puntos dobles durante 24 horas",
+  "pt": "Boost ativo: pontos em dobro por 24 horas",
+  "fr": "Boost actif : points doublés pendant 24 heures",
+  "de": "Boost aktiv: doppelte Punkte für 24 Stunden"
+ },
+ "C'è già una guerra in corso.": {
+  "en": "There's already a war going on.",
+  "es": "Ya hay una guerra en curso.",
+  "pt": "Já existe uma guerra em andamento.",
+  "fr": "Une guerre est déjà en cours.",
+  "de": "Es läuft bereits ein Krieg."
+ },
+ "C'è già una richiesta in corso: aspetta che il pod la finisca.": {
+  "en": "There's already a request in progress: wait for the pod to finish it.",
+  "es": "Ya hay una petición en curso: espera a que el pod la termine.",
+  "pt": "Já existe um pedido em andamento: espere o pod terminar.",
+  "fr": "Une requête est déjà en cours : attends que le pod la termine.",
+  "de": "Es läuft bereits eine Anfrage: Warte, bis der Pod sie abgeschlossen hat."
+ },
+ "Caso non trovato.": {
+  "en": "Case not found.",
+  "es": "Caso no encontrado.",
+  "pt": "Caso não encontrado.",
+  "fr": "Affaire introuvable.",
+  "de": "Fall nicht gefunden."
+ },
+ "Caso o tipo non valido.": {
+  "en": "Invalid case or type.",
+  "es": "Caso o tipo no válido.",
+  "pt": "Caso ou tipo inválido.",
+  "fr": "Affaire ou type non valide.",
+  "de": "Ungültiger Fall oder Typ."
+ },
+ "Caso riscritto non valido.": {
+  "en": "Invalid rewritten case.",
+  "es": "Caso reescrito no válido.",
+  "pt": "Caso reescrito inválido.",
+  "fr": "Affaire réécrite non valide.",
+  "de": "Ungültiger umgeschriebener Fall."
+ },
+ "Chiave revocata: accedi di nuovo con Google per riattivarla.": {
+  "en": "Key revoked: sign in again with Google to reactivate it.",
+  "es": "Clave revocada: vuelve a iniciar sesión con Google para reactivarla.",
+  "pt": "Chave revogada: entre de novo com o Google para reativá-la.",
+  "fr": "Clé révoquée : reconnecte-toi avec Google pour la réactiver.",
+  "de": "Schlüssel widerrufen: Melde dich erneut mit Google an, um ihn zu reaktivieren."
+ },
+ "Ci sono già iscritti: può annullarlo solo l'admin.": {
+  "en": "Players have already signed up: only the admin can cancel it.",
+  "es": "Ya hay inscritos: solo el admin puede cancelarlo.",
+  "pt": "Já há inscritos: só o admin pode cancelar.",
+  "fr": "Il y a déjà des inscrits : seul l’admin peut l’annuler.",
+  "de": "Es gibt schon Anmeldungen: Nur der Admin kann es absagen."
+ },
+ "Ci sono più enigmi di quanti ne entrano in quella taglia: togline prima.": {
+  "en": "There are more puzzles than fit in that size: remove some first.",
+  "es": "Hay más enigmas de los que caben en ese tamaño: quita algunos primero.",
+  "pt": "Há mais enigmas do que cabem nesse tamanho: remova alguns antes.",
+  "fr": "Il y a plus d’énigmes que cette taille n’en contient : retires-en d’abord.",
+  "de": "Es sind mehr Rätsel drin, als in diese Größe passen: Entferne zuerst welche."
+ },
+ "Club non trovato.": {
+  "en": "Club not found.",
+  "es": "Club no encontrado.",
+  "pt": "Clube não encontrado.",
+  "fr": "Club introuvable.",
+  "de": "Club nicht gefunden."
+ },
+ "Club «{v1}»: mancano {v2} punti all'obiettivo della settimana!": {
+  "en": "Club “{v1}”: {v2} points to go to reach the weekly goal!",
+  "es": "Club «{v1}»: ¡faltan {v2} puntos para el objetivo de la semana!",
+  "pt": "Clube «{v1}»: faltam {v2} pontos para a meta da semana!",
+  "fr": "Club « {v1} » : il manque {v2} points pour l’objectif de la semaine !",
+  "de": "Club „{v1}“: Noch {v2} Punkte bis zum Wochenziel!"
+ },
+ "Coda occupata. Riprova.": {
+  "en": "Queue busy. Try again.",
+  "es": "Cola ocupada. Vuelve a intentarlo.",
+  "pt": "Fila ocupada. Tente de novo.",
+  "fr": "File d’attente occupée. Réessaie.",
+  "de": "Warteschlange belegt. Versuch es noch mal."
+ },
+ "Codice di recupero sbagliato.": {
+  "en": "Wrong recovery code.",
+  "es": "Código de recuperación incorrecto.",
+  "pt": "Código de recuperação errado.",
+  "fr": "Code de récupération incorrect.",
+  "de": "Falscher Wiederherstellungscode."
+ },
+ "Codice sbagliato.": {
+  "en": "Wrong code.",
+  "es": "Código incorrecto.",
+  "pt": "Código errado.",
+  "fr": "Code incorrect.",
+  "de": "Falscher Code."
+ },
+ "Codice scaduto: chiedine uno nuovo.": {
+  "en": "Code expired: request a new one.",
+  "es": "Código caducado: pide uno nuevo.",
+  "pt": "Código expirado: peça um novo.",
+  "fr": "Code expiré : demandes-en un nouveau.",
+  "de": "Code abgelaufen: Fordere einen neuen an."
+ },
+ "Completa il percorso per accedere a questo duello.": {
+  "en": "Complete the path to access this duel.",
+  "es": "Completa el recorrido para acceder a este duelo.",
+  "pt": "Complete o percurso para acessar este duelo.",
+  "fr": "Termine le parcours pour accéder à ce duel.",
+  "de": "Schließe den Pfad ab, um Zugang zu diesem Duell zu erhalten."
+ },
+ "Completa prima i dieci enigmi in Solo.": {
+  "en": "Complete the ten Solo puzzles first.",
+  "es": "Completa primero los diez enigmas en Solo.",
+  "pt": "Complete antes os dez enigmas no Solo.",
+  "fr": "Termine d’abord les dix énigmes en Solo.",
+  "de": "Schließe zuerst die zehn Rätsel in Solo ab."
+ },
+ "Conferma mancante.": {
+  "en": "Missing confirmation.",
+  "es": "Falta la confirmación.",
+  "pt": "Confirmação ausente.",
+  "fr": "Confirmation manquante.",
+  "de": "Bestätigung fehlt."
+ },
+ "Da 10 a 200 monete alla volta.": {
+  "en": "From 10 to 200 coins at a time.",
+  "es": "De 10 a 200 monedas cada vez.",
+  "pt": "De 10 a 200 moedas por vez.",
+  "fr": "De 10 à 200 pièces à la fois.",
+  "de": "10 bis 200 Münzen pro Mal."
+ },
+ "Dai un nome all'espansione.": {
+  "en": "Give the expansion a name.",
+  "es": "Ponle un nombre a la expansión.",
+  "pt": "Dê um nome à expansão.",
+  "fr": "Donne un nom à l’extension.",
+  "de": "Gib der Erweiterung einen Namen."
+ },
+ "Dati della partita non validi.": {
+  "en": "Invalid game data.",
+  "es": "Datos de la partida no válidos.",
+  "pt": "Dados da partida inválidos.",
+  "fr": "Données de la partie non valides.",
+  "de": "Ungültige Partiedaten."
+ },
+ "Dati della prova non validi.": {
+  "en": "Invalid trial data.",
+  "es": "Datos de la prueba no válidos.",
+  "pt": "Dados da prova inválidos.",
+  "fr": "Données de l’épreuve non valides.",
+  "de": "Ungültige Prüfungsdaten."
+ },
+ "Dati non validi o troppo grandi.": {
+  "en": "Invalid or too large data.",
+  "es": "Datos no válidos o demasiado grandes.",
+  "pt": "Dados inválidos ou grandes demais.",
+  "fr": "Données non valides ou trop volumineuses.",
+  "de": "Daten ungültig oder zu groß."
+ },
+ "Dati non validi.": {
+  "en": "Invalid data.",
+  "es": "Datos no válidos.",
+  "pt": "Dados inválidos.",
+  "fr": "Données non valides.",
+  "de": "Ungültige Daten."
+ },
+ "Diretta non disponibile per questo torneo.": {
+  "en": "Live view not available for this tournament.",
+  "es": "Directo no disponible para este torneo.",
+  "pt": "Transmissão ao vivo indisponível para este torneio.",
+  "fr": "Direct indisponible pour ce tournoi.",
+  "de": "Live-Übertragung für dieses Turnier nicht verfügbar."
+ },
+ "Diretta non disponibile.": {
+  "en": "Live view not available.",
+  "es": "Directo no disponible.",
+  "pt": "Transmissão ao vivo indisponível.",
+  "fr": "Direct indisponible.",
+  "de": "Live-Übertragung nicht verfügbar."
+ },
+ "Duello non trovato o scaduto.": {
+  "en": "Duel not found or expired.",
+  "es": "Duelo no encontrado o caducado.",
+  "pt": "Duelo não encontrado ou expirado.",
+  "fr": "Duel introuvable ou expiré.",
+  "de": "Duell nicht gefunden oder abgelaufen."
+ },
+ "Duello scaduto.": {
+  "en": "Duel expired.",
+  "es": "Duelo caducado.",
+  "pt": "Duelo expirado.",
+  "fr": "Duel expiré.",
+  "de": "Duell abgelaufen."
+ },
+ "Email non valida.": {
+  "en": "Invalid email.",
+  "es": "Email no válido.",
+  "pt": "E-mail inválido.",
+  "fr": "E-mail non valide.",
+  "de": "Ungültige E-Mail."
+ },
+ "Email o nickname già in uso.": {
+  "en": "Email or nickname already in use.",
+  "es": "Email o nickname ya en uso.",
+  "pt": "E-mail ou nickname já em uso.",
+  "fr": "E-mail ou pseudo déjà utilisé.",
+  "de": "E-Mail oder Nickname bereits vergeben."
+ },
+ "Email/nickname o password errati.": {
+  "en": "Wrong email/nickname or password.",
+  "es": "Email/nickname o contraseña incorrectos.",
+  "pt": "E-mail/nickname ou senha incorretos.",
+  "fr": "E-mail/pseudo ou mot de passe incorrect.",
+  "de": "E-Mail/Nickname oder Passwort falsch."
+ },
+ "Enigma del club risolto da metà dei membri": {
+  "en": "Club puzzle solved by half the members",
+  "es": "Enigma del club resuelto por la mitad de los miembros",
+  "pt": "Enigma do clube resolvido por metade dos membros",
+  "fr": "Énigme du club résolue par la moitié des membres",
+  "de": "Club-Rätsel von der Hälfte der Mitglieder gelöst"
+ },
+ "Enigma non disponibile per l’affinità online.": {
+  "en": "Puzzle not available for online affinity.",
+  "es": "Enigma no disponible para la afinidad online.",
+  "pt": "Enigma indisponível para a afinidade online.",
+  "fr": "Énigme indisponible pour l’affinité en ligne.",
+  "de": "Rätsel für die Online-Affinität nicht verfügbar."
+ },
+ "Enigma non trovato.": {
+  "en": "Puzzle not found.",
+  "es": "Enigma no encontrado.",
+  "pt": "Enigma não encontrado.",
+  "fr": "Énigme introuvable.",
+  "de": "Rätsel nicht gefunden."
+ },
+ "Enigma non valido.": {
+  "en": "Invalid puzzle.",
+  "es": "Enigma no válido.",
+  "pt": "Enigma inválido.",
+  "fr": "Énigme non valide.",
+  "de": "Ungültiges Rätsel."
+ },
+ "Enigma sconosciuto.": {
+  "en": "Unknown puzzle.",
+  "es": "Enigma desconocido.",
+  "pt": "Enigma desconhecido.",
+  "fr": "Énigme inconnue.",
+  "de": "Unbekanntes Rätsel."
+ },
+ "Esiste già un club con questo nome.": {
+  "en": "A club with this name already exists.",
+  "es": "Ya existe un club con este nombre.",
+  "pt": "Já existe um clube com este nome.",
+  "fr": "Un club avec ce nom existe déjà.",
+  "de": "Es gibt bereits einen Club mit diesem Namen."
+ },
+ "Esiste già un enigma con questa parola: provane un'altra.": {
+  "en": "There's already a puzzle with this word: try another one.",
+  "es": "Ya existe un enigma con esta palabra: prueba con otra.",
+  "pt": "Já existe um enigma com esta palavra: tente outra.",
+  "fr": "Une énigme avec ce mot existe déjà : essaies-en un autre.",
+  "de": "Es gibt bereits ein Rätsel mit diesem Wort: Versuch ein anderes."
+ },
+ "Espansione non trovata.": {
+  "en": "Expansion not found.",
+  "es": "Expansión no encontrada.",
+  "pt": "Expansão não encontrada.",
+  "fr": "Extension introuvable.",
+  "de": "Erweiterung nicht gefunden."
+ },
+ "Etichetta non valida.": {
+  "en": "Invalid label.",
+  "es": "Etiqueta no válida.",
+  "pt": "Rótulo inválido.",
+  "fr": "Étiquette non valide.",
+  "de": "Ungültiges Label."
+ },
+ "Evento non trovato.": {
+  "en": "Event not found.",
+  "es": "Evento no encontrado.",
+  "pt": "Evento não encontrado.",
+  "fr": "Événement introuvable.",
+  "de": "Event nicht gefunden."
+ },
+ "Evento «{v1}» completato": {
+  "en": "Event “{v1}” completed",
+  "es": "Evento «{v1}» completado",
+  "pt": "Evento «{v1}» concluído",
+  "fr": "Événement « {v1} » terminé",
+  "de": "Event „{v1}“ abgeschlossen"
+ },
+ "Evento «{v1}» completato dal club: +{v2} monete!": {
+  "en": "Event “{v1}” completed by the club: +{v2} coins!",
+  "es": "Evento «{v1}» completado por el club: ¡+{v2} monedas!",
+  "pt": "Evento «{v1}» concluído pelo clube: +{v2} moedas!",
+  "fr": "Événement « {v1} » terminé par le club : +{v2} pièces !",
+  "de": "Event „{v1}“ vom Club abgeschlossen: +{v2} Münzen!"
+ },
+ "Feedback riservato ad Allusive.": {
+  "en": "Feedback reserved for Allusive.",
+  "es": "Feedback reservado a Allusive.",
+  "pt": "Feedback reservado ao Allusive.",
+  "fr": "Feedback réservé à Allusive.",
+  "de": "Feedback nur für Allusive."
+ },
+ "File non trovato.": {
+  "en": "File not found.",
+  "es": "Archivo no encontrado.",
+  "pt": "Arquivo não encontrado.",
+  "fr": "Fichier introuvable.",
+  "de": "Datei nicht gefunden."
+ },
+ "File troppo grande (massimo circa 1 MB di testo).": {
+  "en": "File too large (about 1 MB of text max).",
+  "es": "Archivo demasiado grande (máximo 1 MB de texto aprox.).",
+  "pt": "Arquivo grande demais (máximo de cerca de 1 MB de texto).",
+  "fr": "Fichier trop volumineux (environ 1 Mo de texte maximum).",
+  "de": "Datei zu groß (maximal etwa 1 MB Text)."
+ },
+ "File vuoto o troppo grande (massimo 1,5 MB).": {
+  "en": "File empty or too large (1.5 MB max).",
+  "es": "Archivo vacío o demasiado grande (máximo 1,5 MB).",
+  "pt": "Arquivo vazio ou grande demais (máximo 1,5 MB).",
+  "fr": "Fichier vide ou trop volumineux (1,5 Mo maximum).",
+  "de": "Datei leer oder zu groß (maximal 1,5 MB)."
+ },
+ "Finisci prima gli enigmi precedenti.": {
+  "en": "Finish the previous puzzles first.",
+  "es": "Termina primero los enigmas anteriores.",
+  "pt": "Termine antes os enigmas anteriores.",
+  "fr": "Termine d’abord les énigmes précédentes.",
+  "de": "Schließe zuerst die vorherigen Rätsel ab."
+ },
+ "Finisci prima la tua partita: poi puoi guardare le altre.": {
+  "en": "Finish your own game first: then you can watch the others.",
+  "es": "Termina primero tu partida: luego podrás ver las demás.",
+  "pt": "Termine sua partida primeiro: depois você pode assistir às outras.",
+  "fr": "Termine d’abord ta partie : ensuite tu pourras regarder les autres.",
+  "de": "Beende zuerst deine Partie: Danach kannst du dir die anderen ansehen."
+ },
+ "Formato non supportato (serve JPEG, PNG o WebP).": {
+  "en": "Format not supported (JPEG, PNG or WebP required).",
+  "es": "Formato no compatible (se necesita JPEG, PNG o WebP).",
+  "pt": "Formato não suportado (use JPEG, PNG ou WebP).",
+  "fr": "Format non pris en charge (JPEG, PNG ou WebP requis).",
+  "de": "Format nicht unterstützt (JPEG, PNG oder WebP erforderlich)."
+ },
+ "Formato non supportato (serve JPEG, PNG, WebP o un video mp4).": {
+  "en": "Format not supported (JPEG, PNG, WebP or an mp4 video required).",
+  "es": "Formato no compatible (se necesita JPEG, PNG, WebP o un vídeo mp4).",
+  "pt": "Formato não suportado (use JPEG, PNG, WebP ou um vídeo mp4).",
+  "fr": "Format non pris en charge (JPEG, PNG, WebP ou une vidéo mp4 requis).",
+  "de": "Format nicht unterstützt (JPEG, PNG, WebP oder ein mp4-Video erforderlich)."
+ },
+ "Formato, visibilità o numero di posti non consentiti.": {
+  "en": "Format, visibility or number of seats not allowed.",
+  "es": "Formato, visibilidad o número de plazas no permitidos.",
+  "pt": "Formato, visibilidade ou número de vagas não permitidos.",
+  "fr": "Format, visibilité ou nombre de places non autorisés.",
+  "de": "Format, Sichtbarkeit oder Anzahl der Plätze nicht erlaubt."
+ },
+ "Forziere aperto: 10 monete a tutti": {
+  "en": "Chest opened: 10 coins for everyone",
+  "es": "Cofre abierto: 10 monedas para todos",
+  "pt": "Baú aberto: 10 moedas para todos",
+  "fr": "Coffre ouvert : 10 pièces pour tout le monde",
+  "de": "Truhe geöffnet: 10 Münzen für alle"
+ },
+ "Forziere del club «{v1}»: +10 monete a tutti!": {
+  "en": "Club chest of “{v1}”: +10 coins for everyone!",
+  "es": "Cofre del club «{v1}»: ¡+10 monedas para todos!",
+  "pt": "Baú do clube «{v1}»: +10 moedas para todos!",
+  "fr": "Coffre du club « {v1} » : +10 pièces pour tout le monde !",
+  "de": "Truhe des Clubs „{v1}“: +10 Münzen für alle!"
+ },
+ "Fusione con «{v1}» completata": {
+  "en": "Merge with “{v1}” completed",
+  "es": "Fusión con «{v1}» completada",
+  "pt": "Fusão com «{v1}» concluída",
+  "fr": "Fusion avec « {v1} » terminée",
+  "de": "Fusion mit „{v1}“ abgeschlossen"
+ },
+ "Giocate {v1} partite oggi": {
+  "en": "{v1} games played today",
+  "es": "{v1} partidas jugadas hoy",
+  "pt": "{v1} partidas jogadas hoje",
+  "fr": "{v1} parties jouées aujourd’hui",
+  "de": "{v1} Partien heute gespielt"
+ },
+ "Giocatore non trovato nel club.": {
+  "en": "Player not found in the club.",
+  "es": "Jugador no encontrado en el club.",
+  "pt": "Jogador não encontrado no clube.",
+  "fr": "Joueur introuvable dans le club.",
+  "de": "Spieler nicht im Club gefunden."
+ },
+ "Giocatore non trovato.": {
+  "en": "Player not found.",
+  "es": "Jugador no encontrado.",
+  "pt": "Jogador não encontrado.",
+  "fr": "Joueur introuvable.",
+  "de": "Spieler nicht gefunden."
+ },
+ "Giocatore non valido.": {
+  "en": "Invalid player.",
+  "es": "Jugador no válido.",
+  "pt": "Jogador inválido.",
+  "fr": "Joueur non valide.",
+  "de": "Ungültiger Spieler."
+ },
+ "Giro senza identificativo.": {
+  "en": "Spin has no ID.",
+  "es": "Tirada sin identificador.",
+  "pt": "Giro sem identificador.",
+  "fr": "Tour sans identifiant.",
+  "de": "Dreh ohne Kennung."
+ },
+ "Già valutato.": {
+  "en": "Already rated.",
+  "es": "Ya valorado.",
+  "pt": "Já avaliado.",
+  "fr": "Déjà évalué.",
+  "de": "Bereits bewertet."
+ },
+ "Gli indizi non possono contenere la parola.": {
+  "en": "Clues can't contain the word.",
+  "es": "Las pistas no pueden contener la palabra.",
+  "pt": "As dicas não podem conter a palavra.",
+  "fr": "Les indices ne peuvent pas contenir le mot.",
+  "de": "Die Hinweise dürfen das Wort nicht enthalten."
+ },
+ "Grado INFINITY: {v1}° posto nella classifica del mese. Premio mensile!": {
+  "en": "INFINITY rank: #{v1} in the monthly leaderboard. Monthly prize!",
+  "es": "Rango INFINITY: puesto {v1} en la clasificación del mes. ¡Premio mensual!",
+  "pt": "Grau INFINITY: {v1}º lugar no ranking do mês. Prêmio mensal!",
+  "fr": "Grade INFINITY : {v1}e place au classement du mois. Récompense mensuelle !",
+  "de": "Rang INFINITY: {v1}. Platz in der Monatsrangliste. Monatsprämie!"
+ },
+ "Guerra iniziata contro «{v1}»: 24 ore, 3 enigmi a testa!": {
+  "en": "War started against “{v1}”: 24 hours, 3 puzzles each!",
+  "es": "Guerra iniciada contra «{v1}»: ¡24 horas, 3 enigmas cada uno!",
+  "pt": "Guerra iniciada contra «{v1}»: 24 horas, 3 enigmas para cada um!",
+  "fr": "Guerre lancée contre « {v1} » : 24 heures, 3 énigmes chacun !",
+  "de": "Krieg gegen „{v1}“ gestartet: 24 Stunden, 3 Rätsel pro Person!"
+ },
+ "Guerra vinta contro «{v1}»: +40 monete!": {
+  "en": "War won against “{v1}”: +40 coins!",
+  "es": "Guerra ganada contra «{v1}»: ¡+40 monedas!",
+  "pt": "Guerra vencida contra «{v1}»: +40 moedas!",
+  "fr": "Guerre gagnée contre « {v1} » : +40 pièces !",
+  "de": "Krieg gegen „{v1}“ gewonnen: +40 Münzen!"
+ },
+ "Ha già ricevuto 3 gettoni.": {
+  "en": "They've already received 3 tokens.",
+  "es": "Ya ha recibido 3 fichas.",
+  "pt": "Já recebeu 3 fichas.",
+  "fr": "A déjà reçu 3 jetons.",
+  "de": "Hat bereits 3 Token erhalten."
+ },
+ "Hai esaurito i messaggi di oggi. La quota si rinnova a mezzanotte (ora italiana).": {
+  "en": "You've used up today's messages. Your quota resets at midnight (Italian time).",
+  "es": "Has agotado los mensajes de hoy. La cuota se renueva a medianoche (hora italiana).",
+  "pt": "Você esgotou as mensagens de hoje. A cota se renova à meia-noite (horário da Itália).",
+  "fr": "Tu as épuisé tes messages du jour. Le quota se renouvelle à minuit (heure italienne).",
+  "de": "Deine Nachrichten für heute sind aufgebraucht. Das Kontingent erneuert sich um Mitternacht (italienische Zeit)."
+ },
+ "Hai finito i 5 tentativi.": {
+  "en": "You've used all 5 attempts.",
+  "es": "Has agotado los 5 intentos.",
+  "pt": "Você usou as 5 tentativas.",
+  "fr": "Tu as utilisé tes 5 tentatives.",
+  "de": "Du hast deine 5 Versuche aufgebraucht."
+ },
+ "Hai finito i messaggi: prendine altri o un periodo senza limiti.": {
+  "en": "You're out of messages: get more or an unlimited period.",
+  "es": "Te has quedado sin mensajes: consigue más o un periodo sin límites.",
+  "pt": "Suas mensagens acabaram: pegue mais ou um período sem limites.",
+  "fr": "Tu n’as plus de messages : prends-en d’autres ou une période illimitée.",
+  "de": "Deine Nachrichten sind aufgebraucht: Hol dir mehr oder einen Zeitraum ohne Limit."
+ },
+ "Hai già chiesto un codice: controlla la posta o riprova tra 10 minuti.": {
+  "en": "You've already requested a code: check your email or try again in 10 minutes.",
+  "es": "Ya has pedido un código: revisa tu correo o vuelve a intentarlo en 10 minutos.",
+  "pt": "Você já pediu um código: confira seu e-mail ou tente de novo em 10 minutos.",
+  "fr": "Tu as déjà demandé un code : vérifie tes e-mails ou réessaie dans 10 minutes.",
+  "de": "Du hast bereits einen Code angefordert: Schau in dein Postfach oder versuch es in 10 Minuten noch mal."
+ },
+ "Hai già il pass di questa stagione.": {
+  "en": "You already have this season's pass.",
+  "es": "Ya tienes el pase de esta temporada.",
+  "pt": "Você já tem o passe desta temporada.",
+  "fr": "Tu as déjà le pass de cette saison.",
+  "de": "Du hast den Pass dieser Saison bereits."
+ },
+ "Hai già mandato 10 segnalazioni oggi: grazie!": {
+  "en": "You've already sent 10 reports today: thank you!",
+  "es": "Ya has enviado 10 reportes hoy: ¡gracias!",
+  "pt": "Você já enviou 10 denúncias hoje: obrigado!",
+  "fr": "Tu as déjà envoyé 10 signalements aujourd’hui : merci !",
+  "de": "Du hast heute schon 10 Meldungen gesendet: Danke!"
+ },
+ "Hai già partecipato questa settimana.": {
+  "en": "You've already taken part this week.",
+  "es": "Ya has participado esta semana.",
+  "pt": "Você já participou nesta semana.",
+  "fr": "Tu as déjà participé cette semaine.",
+  "de": "Du hast diese Woche bereits teilgenommen."
+ },
+ "Hai raggiunto il limite giornaliero di tentativi online.": {
+  "en": "You've reached the daily limit of online attempts.",
+  "es": "Has alcanzado el límite diario de intentos online.",
+  "pt": "Você atingiu o limite diário de tentativas online.",
+  "fr": "Tu as atteint la limite quotidienne de tentatives en ligne.",
+  "de": "Du hast das tägliche Limit für Online-Versuche erreicht."
+ },
+ "Hai vinto la sfida contro @{v1}!": {
+  "en": "You won the challenge against @{v1}!",
+  "es": "¡Has ganado el desafío contra @{v1}!",
+  "pt": "Você venceu o desafio contra @{v1}!",
+  "fr": "Tu as gagné le défi contre @{v1} !",
+  "de": "Du hast die Herausforderung gegen @{v1} gewonnen!"
+ },
+ "I costi sono cambiati: richiedi un nuovo preventivo.": {
+  "en": "Costs have changed: request a new quote.",
+  "es": "Los costes han cambiado: pide un nuevo presupuesto.",
+  "pt": "Os custos mudaram: peça um novo orçamento.",
+  "fr": "Les coûts ont changé : demande un nouveau devis.",
+  "de": "Die Kosten haben sich geändert: Fordere ein neues Angebot an."
+ },
+ "I pagamenti con soldi veri non sono ancora pronti: prima va preparato l'App Store.": {
+  "en": "Real-money payments aren't ready yet: the App Store needs to be set up first.",
+  "es": "Los pagos con dinero real aún no están listos: primero hay que preparar la App Store.",
+  "pt": "Os pagamentos com dinheiro real ainda não estão prontos: primeiro é preciso preparar a App Store.",
+  "fr": "Les paiements en argent réel ne sont pas encore prêts : il faut d’abord préparer l’App Store.",
+  "de": "Zahlungen mit echtem Geld sind noch nicht bereit: Zuerst muss der App Store vorbereitet werden."
+ },
+ "I pagamenti non sono ancora attivi.": {
+  "en": "Payments aren't active yet.",
+  "es": "Los pagos aún no están activos.",
+  "pt": "Os pagamentos ainda não estão ativos.",
+  "fr": "Les paiements ne sont pas encore actifs.",
+  "de": "Zahlungen sind noch nicht aktiv."
+ },
+ "Id mancante.": {
+  "en": "Missing ID.",
+  "es": "Falta el id.",
+  "pt": "Id ausente.",
+  "fr": "Id manquant.",
+  "de": "Id fehlt."
+ },
+ "Identificativo del tentativo non valido.": {
+  "en": "Invalid attempt ID.",
+  "es": "Identificador del intento no válido.",
+  "pt": "Identificador da tentativa inválido.",
+  "fr": "Identifiant de la tentative non valide.",
+  "de": "Ungültige Kennung des Versuchs."
+ },
+ "Il 2 contro 2 si gioca in 4.": {
+  "en": "2 vs 2 is played with 4 players.",
+  "es": "El 2 vs 2 se juega entre 4.",
+  "pt": "O 2 vs 2 se joga em 4.",
+  "fr": "Le 2 vs 2 se joue à 4.",
+  "de": "2 vs 2 wird zu viert gespielt."
+ },
+ "Il club rivale «{v1}» vi ha superato: {v2} a {v3}.": {
+  "en": "Rival club “{v1}” has overtaken you: {v2} to {v3}.",
+  "es": "El club rival «{v1}» os ha superado: {v2} a {v3}.",
+  "pt": "O clube rival «{v1}» passou vocês: {v2} a {v3}.",
+  "fr": "Le club rival « {v1} » vous a dépassés : {v2} à {v3}.",
+  "de": "Der Rivalen-Club „{v1}“ hat euch überholt: {v2} zu {v3}."
+ },
+ "Il club «{v1}» ha attivato il boost: punti doppi per 24 ore!": {
+  "en": "The club “{v1}” activated the boost: double points for 24 hours!",
+  "es": "¡El club «{v1}» ha activado el boost: puntos dobles durante 24 horas!",
+  "pt": "O clube «{v1}» ativou o boost: pontos em dobro por 24 horas!",
+  "fr": "Le club « {v1} » a activé le boost : points doublés pendant 24 heures !",
+  "de": "Der Club „{v1}“ hat den Boost aktiviert: doppelte Punkte für 24 Stunden!"
+ },
+ "Il club «{v1}» ha raggiunto l'obiettivo della settimana: +150 monete!": {
+  "en": "The club “{v1}” reached the weekly goal: +150 coins!",
+  "es": "El club «{v1}» ha alcanzado el objetivo de la semana: ¡+150 monedas!",
+  "pt": "O clube «{v1}» atingiu a meta da semana: +150 moedas!",
+  "fr": "Le club « {v1} » a atteint l’objectif de la semaine : +150 pièces !",
+  "de": "Der Club „{v1}“ hat das Wochenziel erreicht: +150 Münzen!"
+ },
+ "Il club «{v1}» propone di unirsi al vostro club. Rispondi dalla sezione Club.": {
+  "en": "The club “{v1}” proposes merging with your club. Reply from the Club section.",
+  "es": "El club «{v1}» propone unirse a vuestro club. Responde desde la sección Club.",
+  "pt": "O clube «{v1}» propõe se unir ao seu clube. Responda na seção Club.",
+  "fr": "Le club « {v1} » propose de fusionner avec votre club. Réponds depuis la section Club.",
+  "de": "Der Club „{v1}“ schlägt vor, sich mit eurem Club zusammenzuschließen. Antworte im Bereich Club."
+ },
+ "Il club «{v1}» si è unito a «{v2}»!": {
+  "en": "The club “{v1}” has merged with “{v2}”!",
+  "es": "¡El club «{v1}» se ha unido a «{v2}»!",
+  "pt": "O clube «{v1}» se uniu a «{v2}»!",
+  "fr": "Le club « {v1} » a fusionné avec « {v2} » !",
+  "de": "Der Club „{v1}“ hat sich mit „{v2}“ zusammengeschlossen!"
+ },
+ "Il club «{v1}» è in guerra: giocate i 3 enigmi della guerra nella sezione Club!": {
+  "en": "The club “{v1}” is at war: play the 3 war puzzles in the Club section!",
+  "es": "El club «{v1}» está en guerra: ¡jugad los 3 enigmas de la guerra en la sección Club!",
+  "pt": "O clube «{v1}» está em guerra: joguem os 3 enigmas da guerra na seção Club!",
+  "fr": "Le club « {v1} » est en guerre : jouez les 3 énigmes de la guerre dans la section Club !",
+  "de": "Der Club „{v1}“ ist im Krieg: Spielt die 3 Kriegsrätsel im Bereich Club!"
+ },
+ "Il club «{v1}» è {v2}° nella lega {v3}: +{v4} monete!": {
+  "en": "The club “{v1}” is #{v2} in the {v3} league: +{v4} coins!",
+  "es": "El club «{v1}» es {v2}.º en la liga {v3}: ¡+{v4} monedas!",
+  "pt": "O clube «{v1}» ficou em {v2}º na liga {v3}: +{v4} moedas!",
+  "fr": "Le club « {v1} » est {v2}e de la ligue {v3} : +{v4} pièces !",
+  "de": "Der Club „{v1}“ belegt Platz {v2} in der Liga {v3}: +{v4} Münzen!"
+ },
+ "Il club è pieno (30 giocatori).": {
+  "en": "The club is full (30 players).",
+  "es": "El club está lleno (30 jugadores).",
+  "pt": "O clube está cheio (30 jogadores).",
+  "fr": "Le club est plein (30 joueurs).",
+  "de": "Der Club ist voll (30 Spieler)."
+ },
+ "Il club è pieno.": {
+  "en": "The club is full.",
+  "es": "El club está lleno.",
+  "pt": "O clube está cheio.",
+  "fr": "Le club est plein.",
+  "de": "Der Club ist voll."
+ },
+ "Il duello deve essere concluso.": {
+  "en": "The duel must be finished.",
+  "es": "El duelo debe haber terminado.",
+  "pt": "O duelo precisa estar concluído.",
+  "fr": "Le duel doit être terminé.",
+  "de": "Das Duell muss abgeschlossen sein."
+ },
+ "Il duello è cambiato.": {
+  "en": "The duel has changed.",
+  "es": "El duelo ha cambiado.",
+  "pt": "O duelo mudou.",
+  "fr": "Le duel a changé.",
+  "de": "Das Duell hat sich geändert."
+ },
+ "Il giro gratis di oggi l'hai già fatto.": {
+  "en": "You've already used today's free spin.",
+  "es": "Ya has hecho la tirada gratis de hoy.",
+  "pt": "Você já usou o giro grátis de hoje.",
+  "fr": "Tu as déjà fait le tour gratuit du jour.",
+  "de": "Den Gratis-Dreh für heute hast du schon gemacht."
+ },
+ "Il modello non ha dato proposte valide: riprova o scrivila tu.": {
+  "en": "The model gave no valid suggestions: try again or write it yourself.",
+  "es": "El modelo no ha dado propuestas válidas: vuelve a intentarlo o escríbela tú.",
+  "pt": "O modelo não deu sugestões válidas: tente de novo ou escreva você.",
+  "fr": "Le modèle n’a pas donné de propositions valides : réessaie ou écris-la toi-même.",
+  "de": "Das Modell hat keine gültigen Vorschläge geliefert: Versuch es noch mal oder schreib ihn selbst."
+ },
+ "Il pacchetto {v1} deve avere {v2} enigmi (ora {v3}).": {
+  "en": "Pack {v1} must have {v2} puzzles (currently {v3}).",
+  "es": "El paquete {v1} debe tener {v2} enigmas (ahora {v3}).",
+  "pt": "O pacote {v1} precisa ter {v2} enigmas (agora {v3}).",
+  "fr": "Le pack {v1} doit avoir {v2} énigmes (actuellement {v3}).",
+  "de": "Das Paket {v1} muss {v2} Rätsel haben (aktuell {v3})."
+ },
+ "Il percorso deve collegare tutti gli enigmi, una sola volta, in capitoli da cinque.": {
+  "en": "The path must connect all the puzzles, once each, in chapters of five.",
+  "es": "El recorrido debe conectar todos los enigmas, una sola vez, en capítulos de cinco.",
+  "pt": "O percurso deve ligar todos os enigmas, uma única vez, em capítulos de cinco.",
+  "fr": "Le parcours doit relier toutes les énigmes, une seule fois, en chapitres de cinq.",
+  "de": "Der Pfad muss alle Rätsel genau einmal verbinden, in Kapiteln zu je fünf."
+ },
+ "Il percorso narrativo è incompleto.": {
+  "en": "The story path is incomplete.",
+  "es": "El recorrido narrativo está incompleto.",
+  "pt": "O percurso narrativo está incompleto.",
+  "fr": "Le parcours narratif est incomplet.",
+  "de": "Der Erzählpfad ist unvollständig."
+ },
+ "Il pod di Aethra non si è ancora registrato.": {
+  "en": "The Aethra pod hasn't registered yet.",
+  "es": "El pod de Aethra aún no se ha registrado.",
+  "pt": "O pod da Aethra ainda não se registrou.",
+  "fr": "Le pod d’Aethra ne s’est pas encore enregistré.",
+  "de": "Der Pod von Aethra hat sich noch nicht registriert."
+ },
+ "Il pod non conosce ancora il salvataggio dall'app: riavvialo una volta.": {
+  "en": "The pod doesn't support saving from the app yet: restart it once.",
+  "es": "El pod aún no admite guardar desde la app: reinícialo una vez.",
+  "pt": "O pod ainda não conhece o salvamento pelo app: reinicie-o uma vez.",
+  "fr": "Le pod ne connaît pas encore la sauvegarde depuis l’app : redémarre-le une fois.",
+  "de": "Der Pod kennt das Speichern aus der App noch nicht: Starte ihn einmal neu."
+ },
+ "Il pod non risponde.": {
+  "en": "The pod isn't responding.",
+  "es": "El pod no responde.",
+  "pt": "O pod não responde.",
+  "fr": "Le pod ne répond pas.",
+  "de": "Der Pod antwortet nicht."
+ },
+ "Il pod non risponde: riprova tra poco.": {
+  "en": "The pod isn't responding: try again shortly.",
+  "es": "El pod no responde: vuelve a intentarlo en un rato.",
+  "pt": "O pod não responde: tente de novo em breve.",
+  "fr": "Le pod ne répond pas : réessaie dans un instant.",
+  "de": "Der Pod antwortet nicht: Versuch es gleich noch mal."
+ },
+ "Il pod non risponde: è acceso e pronto?": {
+  "en": "The pod isn't responding: is it on and ready?",
+  "es": "El pod no responde: ¿está encendido y listo?",
+  "pt": "O pod não responde: está ligado e pronto?",
+  "fr": "Le pod ne répond pas : est-il allumé et prêt ?",
+  "de": "Der Pod antwortet nicht: Ist er eingeschaltet und bereit?"
+ },
+ "Il pod non è acceso: accendilo, il reset serve solo a un pod acceso.": {
+  "en": "The pod isn't on: turn it on, reset only works on a running pod.",
+  "es": "El pod no está encendido: enciéndelo, el reset solo sirve con un pod encendido.",
+  "pt": "O pod não está ligado: ligue-o, o reset só serve para um pod ligado.",
+  "fr": "Le pod n’est pas allumé : allume-le, le reset ne sert qu’à un pod allumé.",
+  "de": "Der Pod ist nicht eingeschaltet: Schalte ihn ein, der Reset funktioniert nur bei einem laufenden Pod."
+ },
+ "Il pod è spento o in preparazione: le immagini non sono disponibili adesso.": {
+  "en": "The pod is off or starting up: images aren't available right now.",
+  "es": "El pod está apagado o preparándose: las imágenes no están disponibles ahora.",
+  "pt": "O pod está desligado ou em preparação: as imagens não estão disponíveis agora.",
+  "fr": "Le pod est éteint ou en préparation : les images ne sont pas disponibles pour le moment.",
+  "de": "Der Pod ist aus oder wird vorbereitet: Die Bilder sind gerade nicht verfügbar."
+ },
+ "Il pod è spento: accendilo prima.": {
+  "en": "The pod is off: turn it on first.",
+  "es": "El pod está apagado: enciéndelo primero.",
+  "pt": "O pod está desligado: ligue-o primeiro.",
+  "fr": "Le pod est éteint : allume-le d’abord.",
+  "de": "Der Pod ist aus: Schalte ihn zuerst ein."
+ },
+ "Il preventivo è di un altro torneo.": {
+  "en": "The quote belongs to another tournament.",
+  "es": "El presupuesto es de otro torneo.",
+  "pt": "O orçamento é de outro torneio.",
+  "fr": "Le devis concerne un autre tournoi.",
+  "de": "Das Angebot gehört zu einem anderen Turnier."
+ },
+ "Il recupero della password non è ancora attivo.": {
+  "en": "Password recovery isn't active yet.",
+  "es": "La recuperación de contraseña aún no está activa.",
+  "pt": "A recuperação de senha ainda não está ativa.",
+  "fr": "La récupération du mot de passe n’est pas encore active.",
+  "de": "Die Passwort-Wiederherstellung ist noch nicht aktiv."
+ },
+ "Il torneo serale si gioca dalle 21:00 alle 21:30.": {
+  "en": "The evening tournament runs from 21:00 to 21:30.",
+  "es": "El torneo nocturno se juega de 21:00 a 21:30.",
+  "pt": "O torneio noturno é jogado das 21:00 às 21:30.",
+  "fr": "Le tournoi du soir se joue de 21:00 à 21:30.",
+  "de": "Das Abendturnier wird von 21:00 bis 21:30 Uhr gespielt."
+ },
+ "Il torneo si gioca sabato e domenica.": {
+  "en": "The tournament is played on Saturday and Sunday.",
+  "es": "El torneo se juega el sábado y el domingo.",
+  "pt": "O torneio é jogado no sábado e no domingo.",
+  "fr": "Le tournoi se joue le samedi et le dimanche.",
+  "de": "Das Turnier wird am Samstag und Sonntag gespielt."
+ },
+ "Il torneo è già concluso.": {
+  "en": "The tournament is already over.",
+  "es": "El torneo ya ha terminado.",
+  "pt": "O torneio já terminou.",
+  "fr": "Le tournoi est déjà terminé.",
+  "de": "Das Turnier ist bereits beendet."
+ },
+ "Il torneo è già iniziato.": {
+  "en": "The tournament has already started.",
+  "es": "El torneo ya ha empezado.",
+  "pt": "O torneio já começou.",
+  "fr": "Le tournoi a déjà commencé.",
+  "de": "Das Turnier hat bereits begonnen."
+ },
+ "Il torneo è pieno.": {
+  "en": "The tournament is full.",
+  "es": "El torneo está lleno.",
+  "pt": "O torneio está cheio.",
+  "fr": "Le tournoi est complet.",
+  "de": "Das Turnier ist voll."
+ },
+ "Il tuo enigma «{v1}» è l'enigma dei giocatori della settimana: +100 monete!": {
+  "en": "Your puzzle “{v1}” is the players' puzzle of the week: +100 coins!",
+  "es": "Tu enigma «{v1}» es el enigma de los jugadores de la semana: ¡+100 monedas!",
+  "pt": "Seu enigma «{v1}» é o enigma dos jogadores da semana: +100 moedas!",
+  "fr": "Ton énigme « {v1} » est l’énigme des joueurs de la semaine : +100 pièces !",
+  "de": "Dein Rätsel „{v1}“ ist das Spieler-Rätsel der Woche: +100 Münzen!"
+ },
+ "Il tuo enigma «{v1}» è stato approvato ed entra nel gioco: +50 monete!": {
+  "en": "Your puzzle “{v1}” was approved and is now in the game: +50 coins!",
+  "es": "Tu enigma «{v1}» ha sido aprobado y entra en el juego: ¡+50 monedas!",
+  "pt": "Seu enigma «{v1}» foi aprovado e entra no jogo: +50 moedas!",
+  "fr": "Ton énigme « {v1} » a été approuvée et entre dans le jeu : +50 pièces !",
+  "de": "Dein Rätsel „{v1}“ wurde genehmigt und kommt ins Spiel: +50 Münzen!"
+ },
+ "Il video è troppo pesante (oltre 1,5 MB): riprova più corto.": {
+  "en": "The video is too large (over 1.5 MB): try a shorter one.",
+  "es": "El vídeo pesa demasiado (más de 1,5 MB): prueba con uno más corto.",
+  "pt": "O vídeo é pesado demais (mais de 1,5 MB): tente um mais curto.",
+  "fr": "La vidéo est trop lourde (plus de 1,5 Mo) : réessaie avec une plus courte.",
+  "de": "Das Video ist zu groß (über 1,5 MB): Versuch es mit einem kürzeren."
+ },
+ "Immagine di partenza troppo grande.": {
+  "en": "Starting image too large.",
+  "es": "Imagen de partida demasiado grande.",
+  "pt": "Imagem inicial grande demais.",
+  "fr": "Image de départ trop grande.",
+  "de": "Ausgangsbild zu groß."
+ },
+ "Immagine non leggibile.": {
+  "en": "Image can't be read.",
+  "es": "Imagen ilegible.",
+  "pt": "Imagem ilegível.",
+  "fr": "Image illisible.",
+  "de": "Bild nicht lesbar."
+ },
+ "Immagine non valida.": {
+  "en": "Invalid image.",
+  "es": "Imagen no válida.",
+  "pt": "Imagem inválida.",
+  "fr": "Image non valide.",
+  "de": "Ungültiges Bild."
+ },
+ "Immagine troppo grande.": {
+  "en": "Image too large.",
+  "es": "Imagen demasiado grande.",
+  "pt": "Imagem grande demais.",
+  "fr": "Image trop grande.",
+  "de": "Bild zu groß."
+ },
+ "Immagine vuota o troppo grande (massimo 1,5 MB).": {
+  "en": "Image empty or too large (1.5 MB max).",
+  "es": "Imagen vacía o demasiado grande (máximo 1,5 MB).",
+  "pt": "Imagem vazia ou grande demais (máximo 1,5 MB).",
+  "fr": "Image vide ou trop grande (1,5 Mo maximum).",
+  "de": "Bild leer oder zu groß (maximal 1,5 MB)."
+ },
+ "Importo non valido.": {
+  "en": "Invalid amount.",
+  "es": "Importe no válido.",
+  "pt": "Valor inválido.",
+  "fr": "Montant non valide.",
+  "de": "Ungültiger Betrag."
+ },
+ "In attesa del secondo giocatore.": {
+  "en": "Waiting for the second player.",
+  "es": "Esperando al segundo jugador.",
+  "pt": "Aguardando o segundo jogador.",
+  "fr": "En attente du deuxième joueur.",
+  "de": "Warte auf den zweiten Spieler."
+ },
+ "In corso un addestramento ({v1}): il reset lo interromperebbe.": {
+  "en": "Training in progress ({v1}): a reset would interrupt it.",
+  "es": "Entrenamiento en curso ({v1}): el reset lo interrumpiría.",
+  "pt": "Treinamento em andamento ({v1}): o reset o interromperia.",
+  "fr": "Entraînement en cours ({v1}) : le reset l’interromprait.",
+  "de": "Training läuft ({v1}): Der Reset würde es abbrechen."
+ },
+ "Indica quanti enigmi.": {
+  "en": "Say how many puzzles.",
+  "es": "Indica cuántos enigmas.",
+  "pt": "Indique quantos enigmas.",
+  "fr": "Indique combien d’énigmes.",
+  "de": "Gib an, wie viele Rätsel."
+ },
+ "Indizio non valido.": {
+  "en": "Invalid clue.",
+  "es": "Pista no válida.",
+  "pt": "Dica inválida.",
+  "fr": "Indice non valide.",
+  "de": "Ungültiger Hinweis."
+ },
+ "Indizio troppo corto.": {
+  "en": "Clue too short.",
+  "es": "Pista demasiado corta.",
+  "pt": "Dica curta demais.",
+  "fr": "Indice trop court.",
+  "de": "Hinweis zu kurz."
+ },
+ "Indovinello non trovato.": {
+  "en": "Riddle not found.",
+  "es": "Adivinanza no encontrada.",
+  "pt": "Charada não encontrada.",
+  "fr": "Devinette introuvable.",
+  "de": "Rätsel nicht gefunden."
+ },
+ "Inserisci una parola di massimo 64 caratteri.": {
+  "en": "Enter a word of up to 64 characters.",
+  "es": "Introduce una palabra de 64 caracteres como máximo.",
+  "pt": "Digite uma palavra de no máximo 64 caracteres.",
+  "fr": "Saisis un mot de 64 caractères maximum.",
+  "de": "Gib ein Wort mit höchstens 64 Zeichen ein."
+ },
+ "Insieme superereste i 30 giocatori.": {
+  "en": "Together you'd go over 30 players.",
+  "es": "Juntos superaríais los 30 jugadores.",
+  "pt": "Juntos vocês passariam de 30 jogadores.",
+  "fr": "Ensemble, vous dépasseriez les 30 joueurs.",
+  "de": "Zusammen hättet ihr mehr als 30 Spieler."
+ },
+ "Invio già usato per un’altra mossa.": {
+  "en": "Submission already used for another move.",
+  "es": "Envío ya usado para otro movimiento.",
+  "pt": "Envio já usado para outra jogada.",
+  "fr": "Envoi déjà utilisé pour un autre coup.",
+  "de": "Senden bereits für einen anderen Zug verwendet."
+ },
+ "Invito scaduto.": {
+  "en": "Invite expired.",
+  "es": "Invitación caducada.",
+  "pt": "Convite expirado.",
+  "fr": "Invitation expirée.",
+  "de": "Einladung abgelaufen."
+ },
+ "L'enigma non è più da approvare.": {
+  "en": "The puzzle no longer needs approval.",
+  "es": "El enigma ya no está pendiente de aprobación.",
+  "pt": "O enigma não está mais aguardando aprovação.",
+  "fr": "L’énigme n’est plus en attente d’approbation.",
+  "de": "Das Rätsel wartet nicht mehr auf Genehmigung."
+ },
+ "L'enigma {v1} non è approvato per le espansioni.": {
+  "en": "Puzzle {v1} isn't approved for expansions.",
+  "es": "El enigma {v1} no está aprobado para las expansiones.",
+  "pt": "O enigma {v1} não está aprovado para as expansões.",
+  "fr": "L’énigme {v1} n’est pas approuvée pour les extensions.",
+  "de": "Das Rätsel {v1} ist nicht für Erweiterungen genehmigt."
+ },
+ "L'enigma {v1} non è più approvato o è incompleto: toglilo e completa il pacchetto.": {
+  "en": "Puzzle {v1} is no longer approved or is incomplete: remove it and complete the pack.",
+  "es": "El enigma {v1} ya no está aprobado o está incompleto: quítalo y completa el paquete.",
+  "pt": "O enigma {v1} não está mais aprovado ou está incompleto: remova-o e complete o pacote.",
+  "fr": "L’énigme {v1} n’est plus approuvée ou est incomplète : retire-la et complète le pack.",
+  "de": "Das Rätsel {v1} ist nicht mehr genehmigt oder unvollständig: Entferne es und vervollständige das Paket."
+ },
+ "L'espansione è già pubblicata: creane una nuova o ritirala.": {
+  "en": "The expansion is already published: create a new one or withdraw it.",
+  "es": "La expansión ya está publicada: crea una nueva o retírala.",
+  "pt": "A expansão já foi publicada: crie uma nova ou retire-a.",
+  "fr": "L’extension est déjà publiée : crées-en une nouvelle ou retire-la.",
+  "de": "Die Erweiterung ist bereits veröffentlicht: Erstelle eine neue oder zieh sie zurück."
+ },
+ "L'espansione è piena ({v1} enigmi): cambiale taglia o creane un'altra.": {
+  "en": "The expansion is full ({v1} puzzles): change its size or create another one.",
+  "es": "La expansión está llena ({v1} enigmas): cámbiale el tamaño o crea otra.",
+  "pt": "A expansão está cheia ({v1} enigmas): mude o tamanho ou crie outra.",
+  "fr": "L’extension est pleine ({v1} énigmes) : change sa taille ou crées-en une autre.",
+  "de": "Die Erweiterung ist voll ({v1} Rätsel): Ändere ihre Größe oder erstelle eine andere."
+ },
+ "La battaglia si gioca da 3 a 10 giocatori.": {
+  "en": "A battle is played with 3 to 10 players.",
+  "es": "La batalla se juega de 3 a 10 jugadores.",
+  "pt": "A batalha é jogada de 3 a 10 jogadores.",
+  "fr": "La bataille se joue de 3 à 10 joueurs.",
+  "de": "Die Schlacht wird mit 3 bis 10 Spielern gespielt."
+ },
+ "La finale attende gli enigmi riservati. I tuoi ticket sono al sicuro.": {
+  "en": "The final is waiting for the reserved puzzles. Your tickets are safe.",
+  "es": "La final espera los enigmas reservados. Tus tickets están a salvo.",
+  "pt": "A final aguarda os enigmas reservados. Seus tickets estão seguros.",
+  "fr": "La finale attend les énigmes réservées. Tes tickets sont en sécurité.",
+  "de": "Das Finale wartet auf die reservierten Rätsel. Deine Tickets sind sicher."
+ },
+ "La macchina non è in uso: le immagini di fondo aspettano.": {
+  "en": "The machine isn't in use: background images are waiting.",
+  "es": "La máquina no está en uso: las imágenes de fondo esperan.",
+  "pt": "A máquina não está em uso: as imagens de fundo aguardam.",
+  "fr": "La machine n’est pas utilisée : les images de fond attendent.",
+  "de": "Die Maschine ist nicht in Gebrauch: Die Hintergrundbilder warten."
+ },
+ "La parola: 3-20 lettere.": {
+  "en": "The word: 3-20 letters.",
+  "es": "La palabra: 3-20 letras.",
+  "pt": "A palavra: 3-20 letras.",
+  "fr": "Le mot : 3 à 20 lettres.",
+  "de": "Das Wort: 3–20 Buchstaben."
+ },
+ "La partita in questa stanza è già iniziata.": {
+  "en": "The game in this room has already started.",
+  "es": "La partida de esta sala ya ha empezado.",
+  "pt": "A partida nesta sala já começou.",
+  "fr": "La partie dans cette salle a déjà commencé.",
+  "de": "Die Partie in diesem Raum hat bereits begonnen."
+ },
+ "La password deve avere almeno 8 caratteri.": {
+  "en": "The password must be at least 8 characters.",
+  "es": "La contraseña debe tener al menos 8 caracteres.",
+  "pt": "A senha deve ter pelo menos 8 caracteres.",
+  "fr": "Le mot de passe doit contenir au moins 8 caractères.",
+  "de": "Das Passwort muss mindestens 8 Zeichen haben."
+ },
+ "La proposta è ancora in preparazione nelle 6 lingue: riprova tra un minuto.": {
+  "en": "The proposal is still being prepared in 6 languages: try again in a minute.",
+  "es": "La propuesta aún se está preparando en los 6 idiomas: vuelve a intentarlo en un minuto.",
+  "pt": "A proposta ainda está sendo preparada nos 6 idiomas: tente de novo em um minuto.",
+  "fr": "La proposition est encore en préparation dans les 6 langues : réessaie dans une minute.",
+  "de": "Der Vorschlag wird noch in den 6 Sprachen vorbereitet: Versuch es in einer Minute noch mal."
+ },
+ "La proposta è già stata decisa ({v1}).": {
+  "en": "The proposal has already been decided ({v1}).",
+  "es": "La propuesta ya se ha decidido ({v1}).",
+  "pt": "A proposta já foi decidida ({v1}).",
+  "fr": "La proposition a déjà été tranchée ({v1}).",
+  "de": "Über den Vorschlag wurde bereits entschieden ({v1})."
+ },
+ "La quota è cambiata. Aggiorna le fasce e riprova.": {
+  "en": "The fee has changed. Refresh the tiers and try again.",
+  "es": "La cuota ha cambiado. Actualiza los tramos y vuelve a intentarlo.",
+  "pt": "A cota mudou. Atualize as faixas e tente de novo.",
+  "fr": "Le quota a changé. Mets à jour les tranches et réessaie.",
+  "de": "Das Kontingent hat sich geändert. Aktualisiere die Stufen und versuch es noch mal."
+ },
+ "La quota è cambiata: richiedi un nuovo preventivo.": {
+  "en": "The fee has changed: request a new quote.",
+  "es": "La cuota ha cambiado: pide un nuevo presupuesto.",
+  "pt": "A cota mudou: peça um novo orçamento.",
+  "fr": "Le quota a changé : demande un nouveau devis.",
+  "de": "Das Kontingent hat sich geändert: Fordere ein neues Angebot an."
+ },
+ "La scritta deve avere da 1 a 300 caratteri.": {
+  "en": "The text must be 1 to 300 characters.",
+  "es": "El texto debe tener de 1 a 300 caracteres.",
+  "pt": "O texto deve ter de 1 a 300 caracteres.",
+  "fr": "Le texte doit contenir de 1 à 300 caractères.",
+  "de": "Der Text muss 1 bis 300 Zeichen haben."
+ },
+ "La sigla va da 2 a 4 lettere o numeri.": {
+  "en": "The tag must be 2 to 4 letters or numbers.",
+  "es": "La sigla debe tener de 2 a 4 letras o números.",
+  "pt": "A sigla vai de 2 a 4 letras ou números.",
+  "fr": "Le sigle fait de 2 à 4 lettres ou chiffres.",
+  "de": "Das Kürzel hat 2 bis 4 Buchstaben oder Ziffern."
+ },
+ "La stanza è piena.": {
+  "en": "The room is full.",
+  "es": "La sala está llena.",
+  "pt": "A sala está cheia.",
+  "fr": "La salle est pleine.",
+  "de": "Der Raum ist voll."
+ },
+ "La versione italiana non è pronta.": {
+  "en": "The Italian version isn't ready.",
+  "es": "La versión italiana no está lista.",
+  "pt": "A versão italiana não está pronta.",
+  "fr": "La version italienne n’est pas prête.",
+  "de": "Die italienische Version ist nicht fertig."
+ },
+ "La voce non risponde in questo momento.": {
+  "en": "The voice isn't responding right now.",
+  "es": "La voz no responde en este momento.",
+  "pt": "A voz não está respondendo agora.",
+  "fr": "La voix ne répond pas pour le moment.",
+  "de": "Die Stimme antwortet gerade nicht."
+ },
+ "La voce è spenta in questo momento.": {
+  "en": "The voice is off right now.",
+  "es": "La voz está apagada en este momento.",
+  "pt": "A voz está desligada agora.",
+  "fr": "La voix est éteinte pour le moment.",
+  "de": "Die Stimme ist gerade aus."
+ },
+ "Lavoro non valido.": {
+  "en": "Invalid job.",
+  "es": "Trabajo no válido.",
+  "pt": "Tarefa inválida.",
+  "fr": "Tâche non valide.",
+  "de": "Ungültiger Auftrag."
+ },
+ "Le immagini non sono collegate a questo server.": {
+  "en": "Images aren't connected to this server.",
+  "es": "Las imágenes no están conectadas a este servidor.",
+  "pt": "As imagens não estão conectadas a este servidor.",
+  "fr": "Les images ne sont pas connectées à ce serveur.",
+  "de": "Die Bilder sind nicht mit diesem Server verbunden."
+ },
+ "Le iscrizioni per questa finale sono chiuse.": {
+  "en": "Sign-ups for this final are closed.",
+  "es": "Las inscripciones para esta final están cerradas.",
+  "pt": "As inscrições para esta final estão encerradas.",
+  "fr": "Les inscriptions pour cette finale sont closes.",
+  "de": "Die Anmeldung für dieses Finale ist geschlossen."
+ },
+ "Le iscrizioni sono chiuse.": {
+  "en": "Sign-ups are closed.",
+  "es": "Las inscripciones están cerradas.",
+  "pt": "As inscrições estão encerradas.",
+  "fr": "Les inscriptions sont closes.",
+  "de": "Die Anmeldung ist geschlossen."
+ },
+ "Le regole sono cambiate: richiedi un nuovo preventivo.": {
+  "en": "The rules have changed: request a new quote.",
+  "es": "Las reglas han cambiado: pide un nuevo presupuesto.",
+  "pt": "As regras mudaram: peça um novo orçamento.",
+  "fr": "Les règles ont changé : demande un nouveau devis.",
+  "de": "Die Regeln haben sich geändert: Fordere ein neues Angebot an."
+ },
+ "Lo hai già.": {
+  "en": "You already have it.",
+  "es": "Ya lo tienes.",
+  "pt": "Você já tem.",
+  "fr": "Tu l’as déjà.",
+  "de": "Das hast du schon."
+ },
+ "L’abbonamento non è attivo.": {
+  "en": "The subscription isn't active.",
+  "es": "La suscripción no está activa.",
+  "pt": "A assinatura não está ativa.",
+  "fr": "L’abonnement n’est pas actif.",
+  "de": "Das Abo ist nicht aktiv."
+ },
+ "L’enigma del giorno è cambiato.": {
+  "en": "The daily puzzle has changed.",
+  "es": "El enigma del día ha cambiado.",
+  "pt": "O enigma do dia mudou.",
+  "fr": "L’énigme du jour a changé.",
+  "de": "Das Rätsel des Tages hat sich geändert."
+ },
+ "L’enigma è cambiato. Aggiorna il tabellone.": {
+  "en": "The puzzle has changed. Refresh the board.",
+  "es": "El enigma ha cambiado. Actualiza el tablero.",
+  "pt": "O enigma mudou. Atualize o quadro.",
+  "fr": "L’énigme a changé. Mets à jour le tableau.",
+  "de": "Das Rätsel hat sich geändert. Aktualisiere die Tafel."
+ },
+ "L’enigma è cambiato. Aggiorna il torneo.": {
+  "en": "The puzzle has changed. Refresh the tournament.",
+  "es": "El enigma ha cambiado. Actualiza el torneo.",
+  "pt": "O enigma mudou. Atualize o torneio.",
+  "fr": "L’énigme a changé. Mets à jour le tournoi.",
+  "de": "Das Rätsel hat sich geändert. Aktualisiere das Turnier."
+ },
+ "Manca il messaggio.": {
+  "en": "Missing message.",
+  "es": "Falta el mensaje.",
+  "pt": "Falta a mensagem.",
+  "fr": "Message manquant.",
+  "de": "Nachricht fehlt."
+ },
+ "Manca il riferimento.": {
+  "en": "Missing reference.",
+  "es": "Falta la referencia.",
+  "pt": "Falta a referência.",
+  "fr": "Référence manquante.",
+  "de": "Referenz fehlt."
+ },
+ "Manca l'enigma.": {
+  "en": "Missing puzzle.",
+  "es": "Falta el enigma.",
+  "pt": "Falta o enigma.",
+  "fr": "Énigme manquante.",
+  "de": "Rätsel fehlt."
+ },
+ "Messaggio senza identificativo.": {
+  "en": "Message has no ID.",
+  "es": "Mensaje sin identificador.",
+  "pt": "Mensagem sem identificador.",
+  "fr": "Message sans identifiant.",
+  "de": "Nachricht ohne Kennung."
+ },
+ "Metà del club ha risolto l'enigma del giorno: +20 monete a tutti!": {
+  "en": "Half the club solved the daily puzzle: +20 coins for everyone!",
+  "es": "La mitad del club ha resuelto el enigma del día: ¡+20 monedas para todos!",
+  "pt": "Metade do clube resolveu o enigma do dia: +20 moedas para todos!",
+  "fr": "La moitié du club a résolu l’énigme du jour : +20 pièces pour tout le monde !",
+  "de": "Die Hälfte des Clubs hat das Rätsel des Tages gelöst: +20 Münzen für alle!"
+ },
+ "Mira non risponde in questo momento: riprova tra poco.": {
+  "en": "Mira isn't responding right now: try again shortly.",
+  "es": "Mira no responde en este momento: vuelve a intentarlo en un rato.",
+  "pt": "Mira não está respondendo agora: tente de novo em breve.",
+  "fr": "Mira ne répond pas pour le moment : réessaie dans un instant.",
+  "de": "Mira antwortet gerade nicht: Versuch es gleich noch mal."
+ },
+ "Mira è spenta in questo momento: riprova più tardi.": {
+  "en": "Mira is off right now: try again later.",
+  "es": "Mira está apagada en este momento: vuelve a intentarlo más tarde.",
+  "pt": "Mira está desligada agora: tente de novo mais tarde.",
+  "fr": "Mira est éteinte pour le moment : réessaie plus tard.",
+  "de": "Mira ist gerade aus: Versuch es später noch mal."
+ },
+ "Mira è spenta o non ha risposto: riprovo da solo più tardi. ({v1})": {
+  "en": "Mira is off or didn't respond: I'll try again on my own later. ({v1})",
+  "es": "Mira está apagada o no ha respondido: lo volveré a intentar yo más tarde. ({v1})",
+  "pt": "Mira está desligada ou não respondeu: vou tentar de novo sozinho mais tarde. ({v1})",
+  "fr": "Mira est éteinte ou n’a pas répondu : je réessaierai tout seul plus tard. ({v1})",
+  "de": "Mira ist aus oder hat nicht geantwortet: Ich versuche es später selbst noch mal. ({v1})"
+ },
+ "Mira è spenta o non risponde: riprova tra poco.": {
+  "en": "Mira is off or not responding: try again shortly.",
+  "es": "Mira está apagada o no responde: vuelve a intentarlo en un rato.",
+  "pt": "Mira está desligada ou não responde: tente de novo em breve.",
+  "fr": "Mira est éteinte ou ne répond pas : réessaie dans un instant.",
+  "de": "Mira ist aus oder antwortet nicht: Versuch es gleich noch mal."
+ },
+ "Missione compiuta: {v1}": {
+  "en": "Mission accomplished: {v1}",
+  "es": "Misión cumplida: {v1}",
+  "pt": "Missão cumprida: {v1}",
+  "fr": "Mission accomplie : {v1}",
+  "de": "Mission erfüllt: {v1}"
+ },
+ "Modifica aspetto non attiva su questo server.": {
+  "en": "Appearance editing isn't active on this server.",
+  "es": "Edición de aspecto no activa en este servidor.",
+  "pt": "Edição de aparência não ativa neste servidor.",
+  "fr": "Modification de l’apparence non active sur ce serveur.",
+  "de": "Aussehen bearbeiten ist auf diesem Server nicht aktiv."
+ },
+ "Monete insufficienti.": {
+  "en": "Not enough coins.",
+  "es": "Monedas insuficientes.",
+  "pt": "Moedas insuficientes.",
+  "fr": "Pièces insuffisantes.",
+  "de": "Nicht genug Münzen."
+ },
+ "Mossa non valida.": {
+  "en": "Invalid move.",
+  "es": "Movimiento no válido.",
+  "pt": "Jogada inválida.",
+  "fr": "Coup non valide.",
+  "de": "Ungültiger Zug."
+ },
+ "Movimento senza identificativo.": {
+  "en": "Movement has no ID.",
+  "es": "Movimiento sin identificador.",
+  "pt": "Movimento sem identificador.",
+  "fr": "Mouvement sans identifiant.",
+  "de": "Bewegung ohne Kennung."
+ },
+ "Nel backup non c'è @{v1}.": {
+  "en": "@{v1} isn't in the backup.",
+  "es": "En la copia de seguridad no está @{v1}.",
+  "pt": "@{v1} não está no backup.",
+  "fr": "@{v1} n’est pas dans la sauvegarde.",
+  "de": "@{v1} ist nicht im Backup."
+ },
+ "Nel club «{v1}» sei «{v2}» della settimana: +20 monete!": {
+  "en": "In the club “{v1}” you're the “{v2}” of the week: +20 coins!",
+  "es": "En el club «{v1}» eres «{v2}» de la semana: ¡+20 monedas!",
+  "pt": "No clube «{v1}» você é «{v2}» da semana: +20 moedas!",
+  "fr": "Dans le club « {v1} », tu es « {v2} » de la semaine : +20 pièces !",
+  "de": "Im Club „{v1}“ bist du „{v2}“ der Woche: +20 Münzen!"
+ },
+ "Nel file non ho trovato testo da leggere.": {
+  "en": "I couldn't find any readable text in the file.",
+  "es": "No he encontrado texto legible en el archivo.",
+  "pt": "Não encontrei texto para ler no arquivo.",
+  "fr": "Je n’ai trouvé aucun texte à lire dans le fichier.",
+  "de": "In der Datei habe ich keinen lesbaren Text gefunden."
+ },
+ "Nel frattempo è entrato in un altro club.": {
+  "en": "Meanwhile they joined another club.",
+  "es": "Mientras tanto se ha unido a otro club.",
+  "pt": "Nesse meio-tempo, entrou em outro clube.",
+  "fr": "Entre-temps, il a rejoint un autre club.",
+  "de": "Inzwischen ist er einem anderen Club beigetreten."
+ },
+ "Nel frattempo è entrato un enigma con la stessa parola: rifiutala come duplicato.": {
+  "en": "Meanwhile a puzzle with the same word was added: reject it as a duplicate.",
+  "es": "Mientras tanto ha entrado un enigma con la misma palabra: recházala como duplicado.",
+  "pt": "Nesse meio-tempo, entrou um enigma com a mesma palavra: recuse-o como duplicado.",
+  "fr": "Entre-temps, une énigme avec le même mot a été ajoutée : refuse-la comme doublon.",
+  "de": "Inzwischen ist ein Rätsel mit demselben Wort dazugekommen: Lehne es als Duplikat ab."
+ },
+ "Nessun account con questo nome o email.": {
+  "en": "No account with this name or email.",
+  "es": "No hay ninguna cuenta con este nombre o email.",
+  "pt": "Nenhuma conta com este nome ou e-mail.",
+  "fr": "Aucun compte avec ce nom ou cet e-mail.",
+  "de": "Kein Konto mit diesem Namen oder dieser E-Mail."
+ },
+ "Nessun enigma.": {
+  "en": "No puzzles.",
+  "es": "Ningún enigma.",
+  "pt": "Nenhum enigma.",
+  "fr": "Aucune énigme.",
+  "de": "Kein Rätsel."
+ },
+ "Nessun giocatore con questo codice.": {
+  "en": "No player with this code.",
+  "es": "Ningún jugador con este código.",
+  "pt": "Nenhum jogador com este código.",
+  "fr": "Aucun joueur avec ce code.",
+  "de": "Kein Spieler mit diesem Code."
+ },
+ "Nessun sondaggio attivo.": {
+  "en": "No active poll.",
+  "es": "Ninguna encuesta activa.",
+  "pt": "Nenhuma enquete ativa.",
+  "fr": "Aucun sondage actif.",
+  "de": "Keine aktive Umfrage."
+ },
+ "Nessuna guerra in corso.": {
+  "en": "No war in progress.",
+  "es": "Ninguna guerra en curso.",
+  "pt": "Nenhuma guerra em andamento.",
+  "fr": "Aucune guerre en cours.",
+  "de": "Kein Krieg im Gange."
+ },
+ "Nessuna proposta.": {
+  "en": "No proposals.",
+  "es": "Ninguna propuesta.",
+  "pt": "Nenhuma proposta.",
+  "fr": "Aucune proposition.",
+  "de": "Kein Vorschlag."
+ },
+ "Nessuna riga valida nel file.": {
+  "en": "No valid lines in the file.",
+  "es": "Ninguna línea válida en el archivo.",
+  "pt": "Nenhuma linha válida no arquivo.",
+  "fr": "Aucune ligne valide dans le fichier.",
+  "de": "Keine gültige Zeile in der Datei."
+ },
+ "Nessuna voce valida.": {
+  "en": "No valid entries.",
+  "es": "Ninguna entrada válida.",
+  "pt": "Nenhum item válido.",
+  "fr": "Aucune entrée valide.",
+  "de": "Kein gültiger Eintrag."
+ },
+ "Nickname già preso, scegline un altro.": {
+  "en": "Nickname already taken, choose another one.",
+  "es": "Nickname ya cogido, elige otro.",
+  "pt": "Nickname já em uso, escolha outro.",
+  "fr": "Pseudo déjà pris, choisis-en un autre.",
+  "de": "Nickname schon vergeben, wähl einen anderen."
+ },
+ "Nickname già preso.": {
+  "en": "Nickname already taken.",
+  "es": "Nickname ya cogido.",
+  "pt": "Nickname já em uso.",
+  "fr": "Pseudo déjà pris.",
+  "de": "Nickname schon vergeben."
+ },
+ "Nickname non permesso.": {
+  "en": "Nickname not allowed.",
+  "es": "Nickname no permitido.",
+  "pt": "Nickname não permitido.",
+  "fr": "Pseudo non autorisé.",
+  "de": "Nickname nicht erlaubt."
+ },
+ "Nickname non valido o non permesso.": {
+  "en": "Invalid or disallowed nickname.",
+  "es": "Nickname no válido o no permitido.",
+  "pt": "Nickname inválido ou não permitido.",
+  "fr": "Pseudo non valide ou non autorisé.",
+  "de": "Nickname ungültig oder nicht erlaubt."
+ },
+ "Nickname: 3-16 caratteri, solo lettere, numeri, _ e .": {
+  "en": "Nickname: 3-16 characters, only letters, numbers, _ and .",
+  "es": "Nickname: 3-16 caracteres, solo letras, números, _ y .",
+  "pt": "Nickname: 3-16 caracteres, só letras, números, _ e .",
+  "fr": "Pseudo : 3 à 16 caractères, uniquement lettres, chiffres, _ et .",
+  "de": "Nickname: 3–16 Zeichen, nur Buchstaben, Zahlen, _ und ."
+ },
+ "Nome del club: 3-24 caratteri, lettere e numeri.": {
+  "en": "Club name: 3-24 characters, letters and numbers.",
+  "es": "Nombre del club: 3-24 caracteres, letras y números.",
+  "pt": "Nome do clube: 3-24 caracteres, letras e números.",
+  "fr": "Nom du club : 3 à 24 caractères, lettres et chiffres.",
+  "de": "Clubname: 3–24 Zeichen, Buchstaben und Zahlen."
+ },
+ "Nome mancante.": {
+  "en": "Missing name.",
+  "es": "Falta el nombre.",
+  "pt": "Nome ausente.",
+  "fr": "Nom manquant.",
+  "de": "Name fehlt."
+ },
+ "Nome non valido (2-24 lettere o numeri).": {
+  "en": "Invalid name (2-24 letters or numbers).",
+  "es": "Nombre no válido (2-24 letras o números).",
+  "pt": "Nome inválido (2-24 letras ou números).",
+  "fr": "Nom non valide (2 à 24 lettres ou chiffres).",
+  "de": "Ungültiger Name (2–24 Buchstaben oder Zahlen)."
+ },
+ "Non c'è una versione precedente.": {
+  "en": "There's no previous version.",
+  "es": "No hay una versión anterior.",
+  "pt": "Não existe uma versão anterior.",
+  "fr": "Il n’y a pas de version précédente.",
+  "de": "Es gibt keine vorherige Version."
+ },
+ "Non ci sono abbastanza enigmi liberi per completarlo.": {
+  "en": "There aren't enough free puzzles to complete it.",
+  "es": "No hay suficientes enigmas libres para completarlo.",
+  "pt": "Não há enigmas livres suficientes para completá-lo.",
+  "fr": "Il n’y a pas assez d’énigmes libres pour le compléter.",
+  "de": "Es gibt nicht genug freie Rätsel, um es zu vervollständigen."
+ },
+ "Non ci sono file approvati da addestrare.": {
+  "en": "There are no approved files to train on.",
+  "es": "No hay archivos aprobados para entrenar.",
+  "pt": "Não há arquivos aprovados para treinar.",
+  "fr": "Il n’y a pas de fichiers approuvés à entraîner.",
+  "de": "Es gibt keine genehmigten Dateien zum Trainieren."
+ },
+ "Non fai più parte del club.": {
+  "en": "You're no longer in the club.",
+  "es": "Ya no formas parte del club.",
+  "pt": "Você não faz mais parte do clube.",
+  "fr": "Tu ne fais plus partie du club.",
+  "de": "Du bist nicht mehr Mitglied des Clubs."
+ },
+ "Non hai una sfida in corso: aspetta il prossimo turno.": {
+  "en": "You don't have a challenge in progress: wait for the next round.",
+  "es": "No tienes un desafío en curso: espera al próximo turno.",
+  "pt": "Você não tem um desafio em andamento: espere a próxima rodada.",
+  "fr": "Tu n’as pas de défi en cours : attends le prochain tour.",
+  "de": "Du hast keine laufende Herausforderung: Warte auf die nächste Runde."
+ },
+ "Non partecipi a questo duello.": {
+  "en": "You're not in this duel.",
+  "es": "No participas en este duelo.",
+  "pt": "Você não participa deste duelo.",
+  "fr": "Tu ne participes pas à ce duel.",
+  "de": "Du nimmst nicht an diesem Duell teil."
+ },
+ "Non puoi togliere questo giocatore.": {
+  "en": "You can't remove this player.",
+  "es": "No puedes quitar a este jugador.",
+  "pt": "Você não pode remover este jogador.",
+  "fr": "Tu ne peux pas retirer ce joueur.",
+  "de": "Du kannst diesen Spieler nicht entfernen."
+ },
+ "Non riesco a contattare RunPod: {v1}": {
+  "en": "Can't reach RunPod: {v1}",
+  "es": "No consigo contactar con RunPod: {v1}",
+  "pt": "Não consigo contatar o RunPod: {v1}",
+  "fr": "Impossible de contacter RunPod : {v1}",
+  "de": "Ich kann RunPod nicht erreichen: {v1}"
+ },
+ "Non riesco a leggere i pod da RunPod: {v1}": {
+  "en": "Can't read the pods from RunPod: {v1}",
+  "es": "No consigo leer los pods de RunPod: {v1}",
+  "pt": "Não consigo ler os pods do RunPod: {v1}",
+  "fr": "Impossible de lire les pods depuis RunPod : {v1}",
+  "de": "Ich kann die Pods von RunPod nicht lesen: {v1}"
+ },
+ "Non riesco a leggere il file adesso, riprova tra poco.": {
+  "en": "I can't read the file right now, try again shortly.",
+  "es": "No puedo leer el archivo ahora, vuelve a intentarlo en un rato.",
+  "pt": "Não consigo ler o arquivo agora, tente de novo em breve.",
+  "fr": "Impossible de lire le fichier pour le moment, réessaie dans un instant.",
+  "de": "Ich kann die Datei gerade nicht lesen, versuch es gleich noch mal."
+ },
+ "Non sei in questa stanza.": {
+  "en": "You're not in this room.",
+  "es": "No estás en esta sala.",
+  "pt": "Você não está nesta sala.",
+  "fr": "Tu n’es pas dans cette salle.",
+  "de": "Du bist nicht in diesem Raum."
+ },
+ "Non sei in questo duello.": {
+  "en": "You're not in this duel.",
+  "es": "No estás en este duelo.",
+  "pt": "Você não está neste duelo.",
+  "fr": "Tu n’es pas dans ce duel.",
+  "de": "Du bist nicht in diesem Duell."
+ },
+ "Non sei in un club.": {
+  "en": "You're not in a club.",
+  "es": "No estás en un club.",
+  "pt": "Você não está em um clube.",
+  "fr": "Tu n’es pas dans un club.",
+  "de": "Du bist in keinem Club."
+ },
+ "Non sei iscritto a questo torneo.": {
+  "en": "You're not signed up for this tournament.",
+  "es": "No estás inscrito en este torneo.",
+  "pt": "Você não está inscrito neste torneio.",
+  "fr": "Tu n’es pas inscrit à ce tournoi.",
+  "de": "Du bist für dieses Turnier nicht angemeldet."
+ },
+ "Nuovo club rivale: «{v1}»": {
+  "en": "New rival club: “{v1}”",
+  "es": "Nuevo club rival: «{v1}»",
+  "pt": "Novo clube rival: «{v1}»",
+  "fr": "Nouveau club rival : « {v1} »",
+  "de": "Neuer Rivalen-Club: „{v1}“"
+ },
+ "Obiettivo della settimana raggiunto ({v1} punti)": {
+  "en": "Weekly goal reached ({v1} points)",
+  "es": "Objetivo de la semana alcanzado ({v1} puntos)",
+  "pt": "Meta da semana atingida ({v1} pontos)",
+  "fr": "Objectif de la semaine atteint ({v1} points)",
+  "de": "Wochenziel erreicht ({v1} Punkte)"
+ },
+ "Offerta non valida.": {
+  "en": "Invalid offer.",
+  "es": "Oferta no válida.",
+  "pt": "Oferta inválida.",
+  "fr": "Offre non valide.",
+  "de": "Ungültiges Angebot."
+ },
+ "Oggetto sconosciuto.": {
+  "en": "Unknown item.",
+  "es": "Objeto desconocido.",
+  "pt": "Item desconhecido.",
+  "fr": "Objet inconnu.",
+  "de": "Unbekannter Gegenstand."
+ },
+ "Oggi puoi regalare ancora {v1} monete.": {
+  "en": "Today you can still give {v1} coins.",
+  "es": "Hoy aún puedes regalar {v1} monedas.",
+  "pt": "Hoje você ainda pode dar {v1} moedas.",
+  "fr": "Aujourd’hui, tu peux encore offrir {v1} pièces.",
+  "de": "Heute kannst du noch {v1} Münzen verschenken."
+ },
+ "Operazione interna.": {
+  "en": "Internal operation.",
+  "es": "Operación interna.",
+  "pt": "Operação interna.",
+  "fr": "Opération interne.",
+  "de": "Interner Vorgang."
+ },
+ "Ora i messaggi con Surrexi si comprano dall'App Store, non con le monete.": {
+  "en": "Messages with Surrexi are now bought from the App Store, not with coins.",
+  "es": "Ahora los mensajes con Surrexi se compran en la App Store, no con monedas.",
+  "pt": "Agora as mensagens com Surrexi são compradas na App Store, não com moedas.",
+  "fr": "Les messages avec Surrexi s’achètent désormais sur l’App Store, pas avec des pièces.",
+  "de": "Nachrichten mit Surrexi kauft man jetzt im App Store, nicht mit Münzen."
+ },
+ "Pacchetto mancante.": {
+  "en": "Missing pack.",
+  "es": "Falta el paquete.",
+  "pt": "Pacote ausente.",
+  "fr": "Pack manquant.",
+  "de": "Paket fehlt."
+ },
+ "Pacchetto non trovato.": {
+  "en": "Pack not found.",
+  "es": "Paquete no encontrado.",
+  "pt": "Pacote não encontrado.",
+  "fr": "Pack introuvable.",
+  "de": "Paket nicht gefunden."
+ },
+ "Parola ancora da scoprire.": {
+  "en": "Word still to be found.",
+  "es": "Palabra aún por descubrir.",
+  "pt": "Palavra ainda a descobrir.",
+  "fr": "Mot encore à découvrir.",
+  "de": "Wort noch nicht entdeckt."
+ },
+ "Parola non trovata.": {
+  "en": "Word not found.",
+  "es": "Palabra no encontrada.",
+  "pt": "Palavra não encontrada.",
+  "fr": "Mot introuvable.",
+  "de": "Wort nicht gefunden."
+ },
+ "Partita senza identificativo.": {
+  "en": "Game has no ID.",
+  "es": "Partida sin identificador.",
+  "pt": "Partida sem identificador.",
+  "fr": "Partie sans identifiant.",
+  "de": "Partie ohne Kennung."
+ },
+ "Password di almeno 4 caratteri.": {
+  "en": "Password must be at least 4 characters.",
+  "es": "Contraseña de al menos 4 caracteres.",
+  "pt": "Senha de pelo menos 4 caracteres.",
+  "fr": "Mot de passe d’au moins 4 caractères.",
+  "de": "Passwort mit mindestens 4 Zeichen."
+ },
+ "Password sbagliata.": {
+  "en": "Wrong password.",
+  "es": "Contraseña incorrecta.",
+  "pt": "Senha errada.",
+  "fr": "Mot de passe incorrect.",
+  "de": "Falsches Passwort."
+ },
+ "Pausa ufficiale in corso.": {
+  "en": "Official break in progress.",
+  "es": "Pausa oficial en curso.",
+  "pt": "Pausa oficial em andamento.",
+  "fr": "Pause officielle en cours.",
+  "de": "Offizielle Pause läuft."
+ },
+ "Per attivare scrivi conferma: «ATTIVA PAGAMENTI».": {
+  "en": "To activate, type the confirmation: “ATTIVA PAGAMENTI”.",
+  "es": "Para activar escribe la confirmación: «ATTIVA PAGAMENTI».",
+  "pt": "Para ativar, escreva a confirmação: «ATTIVA PAGAMENTI».",
+  "fr": "Pour activer, écris la confirmation : « ATTIVA PAGAMENTI ».",
+  "de": "Zum Aktivieren schreib als Bestätigung: „ATTIVA PAGAMENTI“."
+ },
+ "Per attivare scrivi conferma: «ATTIVA». Fallo solo dopo la verifica completa.": {
+  "en": "To activate, type the confirmation: “ATTIVA”. Only do it after full verification.",
+  "es": "Para activar escribe la confirmación: «ATTIVA». Hazlo solo tras la verificación completa.",
+  "pt": "Para ativar, escreva a confirmação: «ATTIVA». Faça isso só depois da verificação completa.",
+  "fr": "Pour activer, écris la confirmation : « ATTIVA ». Fais-le seulement après la vérification complète.",
+  "de": "Zum Aktivieren schreib als Bestätigung: „ATTIVA“. Tu das erst nach der vollständigen Prüfung."
+ },
+ "Per cambiare la struttura importa una nuova bozza dell’avventura.": {
+  "en": "To change the structure, import a new draft of the adventure.",
+  "es": "Para cambiar la estructura importa un nuevo borrador de la aventura.",
+  "pt": "Para mudar a estrutura, importe um novo rascunho da aventura.",
+  "fr": "Pour modifier la structure, importe un nouveau brouillon de l’aventure.",
+  "de": "Um die Struktur zu ändern, importiere einen neuen Entwurf des Abenteuers."
+ },
+ "Per entrare serve almeno il livello {v1}.": {
+  "en": "You need at least level {v1} to join.",
+  "es": "Para entrar necesitas al menos el nivel {v1}.",
+  "pt": "Para entrar é preciso pelo menos o nível {v1}.",
+  "fr": "Pour entrer, il faut au moins le niveau {v1}.",
+  "de": "Zum Beitreten brauchst du mindestens Level {v1}."
+ },
+ "Per entrare servono almeno {v1} punti duello.": {
+  "en": "You need at least {v1} duel points to join.",
+  "es": "Para entrar necesitas al menos {v1} puntos de duelo.",
+  "pt": "Para entrar são necessários pelo menos {v1} pontos de duelo.",
+  "fr": "Pour entrer, il faut au moins {v1} points de duel.",
+  "de": "Zum Beitreten brauchst du mindestens {v1} Duellpunkte."
+ },
+ "Per oggi hai fatto tutti i {v1} giri. La ruota torna domani.": {
+  "en": "You've used all {v1} spins for today. The wheel is back tomorrow.",
+  "es": "Hoy ya has hecho las {v1} tiradas. La ruleta vuelve mañana.",
+  "pt": "Por hoje você já fez todos os {v1} giros. A roleta volta amanhã.",
+  "fr": "Tu as fait tes {v1} tours pour aujourd’hui. La roue revient demain.",
+  "de": "Du hast heute schon alle {v1} Drehs gemacht. Das Rad ist morgen wieder da."
+ },
+ "Per parlare con Surrexi serve il pass di questa stagione.": {
+  "en": "You need this season's pass to talk to Surrexi.",
+  "es": "Para hablar con Surrexi necesitas el pase de esta temporada.",
+  "pt": "Para falar com Surrexi você precisa do passe desta temporada.",
+  "fr": "Pour parler avec Surrexi, il te faut le pass de cette saison.",
+  "de": "Um mit Surrexi zu sprechen, brauchst du den Pass dieser Saison."
+ },
+ "Per questo torneo serve l’ingresso con ticket.": {
+  "en": "This tournament requires ticket entry.",
+  "es": "Para este torneo necesitas entrar con ticket.",
+  "pt": "Este torneio exige entrada com ticket.",
+  "fr": "Ce tournoi nécessite une entrée avec ticket.",
+  "de": "Für dieses Turnier brauchst du einen Ticket-Eintritt."
+ },
+ "Per rifiutare serve un motivo.": {
+  "en": "A reason is needed to reject.",
+  "es": "Para rechazar hace falta un motivo.",
+  "pt": "Para recusar é preciso um motivo.",
+  "fr": "Pour refuser, il faut un motif.",
+  "de": "Zum Ablehnen brauchst du einen Grund."
+ },
+ "Per un Party serve il codice dell'amico che l'ha creato.": {
+  "en": "For a Party you need the code of the friend who created it.",
+  "es": "Para un Party necesitas el código del amigo que lo creó.",
+  "pt": "Para um Party você precisa do código do amigo que o criou.",
+  "fr": "Pour une Party, il te faut le code de l’ami qui l’a créée.",
+  "de": "Für eine Party brauchst du den Code des Freundes, der sie erstellt hat."
+ },
+ "Percentuale temporaneamente indisponibile. Riprova.": {
+  "en": "Percentage temporarily unavailable. Try again.",
+  "es": "Porcentaje no disponible temporalmente. Vuelve a intentarlo.",
+  "pt": "Porcentagem temporariamente indisponível. Tente de novo.",
+  "fr": "Pourcentage temporairement indisponible. Réessaie.",
+  "de": "Prozentsatz vorübergehend nicht verfügbar. Versuch es noch mal."
+ },
+ "Percentuali temporaneamente indisponibili.": {
+  "en": "Percentages temporarily unavailable.",
+  "es": "Porcentajes no disponibles temporalmente.",
+  "pt": "Porcentagens temporariamente indisponíveis.",
+  "fr": "Pourcentages temporairement indisponibles.",
+  "de": "Prozentsätze vorübergehend nicht verfügbar."
+ },
+ "Piano non valido.": {
+  "en": "Invalid plan.",
+  "es": "Plan no válido.",
+  "pt": "Plano inválido.",
+  "fr": "Formule non valide.",
+  "de": "Ungültiger Tarif."
+ },
+ "Pod non valido.": {
+  "en": "Invalid pod.",
+  "es": "Pod no válido.",
+  "pt": "Pod inválido.",
+  "fr": "Pod non valide.",
+  "de": "Ungültiger Pod."
+ },
+ "Pod spento.": {
+  "en": "Pod off.",
+  "es": "Pod apagado.",
+  "pt": "Pod desligado.",
+  "fr": "Pod éteint.",
+  "de": "Pod aus."
+ },
+ "Premio di benvenuto: ti ha invitato @{v1}.": {
+  "en": "Welcome prize: you were invited by @{v1}.",
+  "es": "Premio de bienvenida: te ha invitado @{v1}.",
+  "pt": "Prêmio de boas-vindas: @{v1} te convidou.",
+  "fr": "Récompense de bienvenue : @{v1} t’a invité.",
+  "de": "Willkommensprämie: @{v1} hat dich eingeladen."
+ },
+ "Preventivo non valido: richiedine uno nuovo.": {
+  "en": "Invalid quote: request a new one.",
+  "es": "Presupuesto no válido: pide uno nuevo.",
+  "pt": "Orçamento inválido: peça um novo.",
+  "fr": "Devis non valide : demandes-en un nouveau.",
+  "de": "Ungültiges Angebot: Fordere ein neues an."
+ },
+ "Preventivo scaduto: richiedine uno nuovo.": {
+  "en": "Quote expired: request a new one.",
+  "es": "Presupuesto caducado: pide uno nuevo.",
+  "pt": "Orçamento expirado: peça um novo.",
+  "fr": "Devis expiré : demandes-en un nouveau.",
+  "de": "Angebot abgelaufen: Fordere ein neues an."
+ },
+ "Prezzo fra {v1} e {v2} monete.": {
+  "en": "Price between {v1} and {v2} coins.",
+  "es": "Precio entre {v1} y {v2} monedas.",
+  "pt": "Preço entre {v1} e {v2} moedas.",
+  "fr": "Prix entre {v1} et {v2} pièces.",
+  "de": "Preis zwischen {v1} und {v2} Münzen."
+ },
+ "Prezzo non valido.": {
+  "en": "Invalid price.",
+  "es": "Precio no válido.",
+  "pt": "Preço inválido.",
+  "fr": "Prix non valide.",
+  "de": "Ungültiger Preis."
+ },
+ "Prima serve il pass Surrexi di questa stagione.": {
+  "en": "You need this season's Surrexi pass first.",
+  "es": "Primero necesitas el pase Surrexi de esta temporada.",
+  "pt": "Antes você precisa do passe Surrexi desta temporada.",
+  "fr": "Il te faut d’abord le pass Surrexi de cette saison.",
+  "de": "Zuerst brauchst du den Surrexi-Pass dieser Saison."
+ },
+ "Prodotto sconosciuto.": {
+  "en": "Unknown product.",
+  "es": "Producto desconocido.",
+  "pt": "Produto desconhecido.",
+  "fr": "Produit inconnu.",
+  "de": "Unbekanntes Produkt."
+ },
+ "Proposta cancellata.": {
+  "en": "Proposal deleted.",
+  "es": "Propuesta cancelada.",
+  "pt": "Proposta cancelada.",
+  "fr": "Proposition annulée.",
+  "de": "Vorschlag gelöscht."
+ },
+ "Proposta non pronta.": {
+  "en": "Proposal not ready.",
+  "es": "Propuesta no lista.",
+  "pt": "Proposta não está pronta.",
+  "fr": "Proposition pas prête.",
+  "de": "Vorschlag nicht bereit."
+ },
+ "Proposta non trovata o già decisa.": {
+  "en": "Proposal not found or already decided.",
+  "es": "Propuesta no encontrada o ya decidida.",
+  "pt": "Proposta não encontrada ou já decidida.",
+  "fr": "Proposition introuvable ou déjà tranchée.",
+  "de": "Vorschlag nicht gefunden oder bereits entschieden."
+ },
+ "Proposta non trovata.": {
+  "en": "Proposal not found.",
+  "es": "Propuesta no encontrada.",
+  "pt": "Proposta não encontrada.",
+  "fr": "Proposition introuvable.",
+  "de": "Vorschlag nicht gefunden."
+ },
+ "Proposta sparita.": {
+  "en": "Proposal is gone.",
+  "es": "La propuesta ha desaparecido.",
+  "pt": "Proposta sumiu.",
+  "fr": "Proposition disparue.",
+  "de": "Vorschlag verschwunden."
+ },
+ "Puoi invitare solo i tuoi amici o i membri del tuo club.": {
+  "en": "You can only invite your friends or members of your club.",
+  "es": "Solo puedes invitar a tus amigos o a los miembros de tu club.",
+  "pt": "Você só pode convidar seus amigos ou os membros do seu clube.",
+  "fr": "Tu ne peux inviter que tes amis ou les membres de ton club.",
+  "de": "Du kannst nur deine Freunde oder Mitglieder deines Clubs einladen."
+ },
+ "Puoi mandare al massimo 10 file al giorno.": {
+  "en": "You can send up to 10 files per day.",
+  "es": "Puedes enviar como máximo 10 archivos al día.",
+  "pt": "Você pode enviar no máximo 10 arquivos por dia.",
+  "fr": "Tu peux envoyer 10 fichiers par jour maximum.",
+  "de": "Du kannst höchstens 10 Dateien pro Tag senden."
+ },
+ "Puoi proporre al massimo 5 enigmi al giorno.": {
+  "en": "You can propose up to 5 puzzles per day.",
+  "es": "Puedes proponer como máximo 5 enigmas al día.",
+  "pt": "Você pode propor no máximo 5 enigmas por dia.",
+  "fr": "Tu peux proposer 5 énigmes par jour maximum.",
+  "de": "Du kannst höchstens 5 Rätsel pro Tag vorschlagen."
+ },
+ "Puoi regalare monete solo ai tuoi amici.": {
+  "en": "You can only give coins to your friends.",
+  "es": "Solo puedes regalar monedas a tus amigos.",
+  "pt": "Você só pode dar moedas aos seus amigos.",
+  "fr": "Tu ne peux offrir des pièces qu’à tes amis.",
+  "de": "Du kannst Münzen nur deinen Freunden schenken."
+ },
+ "Puoi ritirarla solo finché l'admin non ha deciso.": {
+  "en": "You can only withdraw it until the admin has decided.",
+  "es": "Solo puedes retirarla mientras el admin no haya decidido.",
+  "pt": "Você só pode retirá-la enquanto o admin não tiver decidido.",
+  "fr": "Tu ne peux la retirer que tant que l’admin n’a pas décidé.",
+  "de": "Du kannst ihn nur zurückziehen, solange der Admin nicht entschieden hat."
+ },
+ "Puoi sfidare solo i tuoi amici.": {
+  "en": "You can only challenge your friends.",
+  "es": "Solo puedes desafiar a tus amigos.",
+  "pt": "Você só pode desafiar seus amigos.",
+  "fr": "Tu ne peux défier que tes amis.",
+  "de": "Du kannst nur deine Freunde herausfordern."
+ },
+ "Questa email è già registrata.": {
+  "en": "This email is already registered.",
+  "es": "Este email ya está registrado.",
+  "pt": "Este e-mail já está cadastrado.",
+  "fr": "Cet e-mail est déjà enregistré.",
+  "de": "Diese E-Mail ist bereits registriert."
+ },
+ "Questa fascia attende gli enigmi riservati.": {
+  "en": "This tier is waiting for the reserved puzzles.",
+  "es": "Este tramo espera los enigmas reservados.",
+  "pt": "Esta faixa aguarda os enigmas reservados.",
+  "fr": "Cette tranche attend les énigmes réservées.",
+  "de": "Diese Stufe wartet auf die reservierten Rätsel."
+ },
+ "Questa fascia è chiusa.": {
+  "en": "This tier is closed.",
+  "es": "Este tramo está cerrado.",
+  "pt": "Esta faixa está fechada.",
+  "fr": "Cette tranche est fermée.",
+  "de": "Diese Stufe ist geschlossen."
+ },
+ "Questa forma si sblocca al livello 3 del club.": {
+  "en": "This shape unlocks at club level 3.",
+  "es": "Esta forma se desbloquea en el nivel 3 del club.",
+  "pt": "Esta forma é desbloqueada no nível 3 do clube.",
+  "fr": "Cette forme se débloque au niveau 3 du club.",
+  "de": "Diese Form wird auf Club-Level 3 freigeschaltet."
+ },
+ "Questa rivincita è scaduta.": {
+  "en": "This rematch has expired.",
+  "es": "Esta revancha ha caducado.",
+  "pt": "Esta revanche expirou.",
+  "fr": "Cette revanche a expiré.",
+  "de": "Diese Revanche ist abgelaufen."
+ },
+ "Questo abbonamento appartiene a un altro account.": {
+  "en": "This subscription belongs to another account.",
+  "es": "Esta suscripción pertenece a otra cuenta.",
+  "pt": "Esta assinatura pertence a outra conta.",
+  "fr": "Cet abonnement appartient à un autre compte.",
+  "de": "Dieses Abo gehört zu einem anderen Konto."
+ },
+ "Questo account è stato bloccato.": {
+  "en": "This account has been blocked.",
+  "es": "Esta cuenta ha sido bloqueada.",
+  "pt": "Esta conta foi bloqueada.",
+  "fr": "Ce compte a été bloqué.",
+  "de": "Dieses Konto wurde gesperrt."
+ },
+ "Questo account è stato creato prima del codice di recupero: non è possibile recuperarlo così.": {
+  "en": "This account was created before recovery codes: it can't be recovered this way.",
+  "es": "Esta cuenta se creó antes del código de recuperación: no se puede recuperar así.",
+  "pt": "Esta conta foi criada antes do código de recuperação: não é possível recuperá-la assim.",
+  "fr": "Ce compte a été créé avant le code de récupération : impossible de le récupérer ainsi.",
+  "de": "Dieses Konto wurde vor dem Wiederherstellungscode erstellt: Es kann so nicht wiederhergestellt werden."
+ },
+ "Questo acquisto appartiene a un altro account.": {
+  "en": "This purchase belongs to another account.",
+  "es": "Esta compra pertenece a otra cuenta.",
+  "pt": "Esta compra pertence a outra conta.",
+  "fr": "Cet achat appartient à un autre compte.",
+  "de": "Dieser Kauf gehört zu einem anderen Konto."
+ },
+ "Questo duello è già pieno.": {
+  "en": "This duel is already full.",
+  "es": "Este duelo ya está lleno.",
+  "pt": "Este duelo já está cheio.",
+  "fr": "Ce duel est déjà complet.",
+  "de": "Dieses Duell ist bereits voll."
+ },
+ "Questo duello è un invito per un altro giocatore.": {
+  "en": "This duel is an invite for another player.",
+  "es": "Este duelo es una invitación para otro jugador.",
+  "pt": "Este duelo é um convite para outro jogador.",
+  "fr": "Ce duel est une invitation pour un autre joueur.",
+  "de": "Dieses Duell ist eine Einladung für einen anderen Spieler."
+ },
+ "Questo enigma è già in un'altra espansione.": {
+  "en": "This puzzle is already in another expansion.",
+  "es": "Este enigma ya está en otra expansión.",
+  "pt": "Este enigma já está em outra expansão.",
+  "fr": "Cette énigme est déjà dans une autre extension.",
+  "de": "Dieses Rätsel ist bereits in einer anderen Erweiterung."
+ },
+ "Questo messaggio è già stato inviato.": {
+  "en": "This message has already been sent.",
+  "es": "Este mensaje ya se ha enviado.",
+  "pt": "Esta mensagem já foi enviada.",
+  "fr": "Ce message a déjà été envoyé.",
+  "de": "Diese Nachricht wurde bereits gesendet."
+ },
+ "Questo nome non risulta registrato.": {
+  "en": "This name isn't registered.",
+  "es": "Este nombre no está registrado.",
+  "pt": "Este nome não está cadastrado.",
+  "fr": "Ce nom n’est pas enregistré.",
+  "de": "Dieser Name ist nicht registriert."
+ },
+ "Questo nome è già registrato: prova ad accedere.": {
+  "en": "This name is already registered: try signing in.",
+  "es": "Este nombre ya está registrado: prueba a iniciar sesión.",
+  "pt": "Este nome já está cadastrado: tente entrar.",
+  "fr": "Ce nom est déjà enregistré : essaie de te connecter.",
+  "de": "Dieser Name ist bereits registriert: Versuch dich anzumelden."
+ },
+ "Questo pacchetto non si può pubblicare.": {
+  "en": "This pack can't be published.",
+  "es": "Este paquete no se puede publicar.",
+  "pt": "Este pacote não pode ser publicado.",
+  "fr": "Ce pack ne peut pas être publié.",
+  "de": "Dieses Paket kann nicht veröffentlicht werden."
+ },
+ "Questo pacchetto non è in vendita.": {
+  "en": "This pack isn't for sale.",
+  "es": "Este paquete no está a la venta.",
+  "pt": "Este pacote não está à venda.",
+  "fr": "Ce pack n’est pas en vente.",
+  "de": "Dieses Paket ist nicht im Verkauf."
+ },
+ "Questo pod non accetta richieste di immagini dal gioco.": {
+  "en": "This pod doesn't accept image requests from the game.",
+  "es": "Este pod no acepta peticiones de imágenes desde el juego.",
+  "pt": "Este pod não aceita pedidos de imagens do jogo.",
+  "fr": "Ce pod n’accepte pas les demandes d’images du jeu.",
+  "de": "Dieser Pod akzeptiert keine Bildanfragen aus dem Spiel."
+ },
+ "Questo pod non esiste più su RunPod.": {
+  "en": "This pod no longer exists on RunPod.",
+  "es": "Este pod ya no existe en RunPod.",
+  "pt": "Este pod não existe mais no RunPod.",
+  "fr": "Ce pod n’existe plus sur RunPod.",
+  "de": "Dieser Pod existiert auf RunPod nicht mehr."
+ },
+ "Questo simbolo si sblocca al livello 5 del club.": {
+  "en": "This symbol unlocks at club level 5.",
+  "es": "Este símbolo se desbloquea en el nivel 5 del club.",
+  "pt": "Este símbolo é desbloqueado no nível 5 do clube.",
+  "fr": "Ce symbole se débloque au niveau 5 du club.",
+  "de": "Dieses Symbol wird auf Club-Level 5 freigeschaltet."
+ },
+ "Questo è il tuo codice!": {
+  "en": "This is your code!",
+  "es": "¡Este es tu código!",
+  "pt": "Este é o seu código!",
+  "fr": "C’est ton code !",
+  "de": "Das ist dein Code!"
+ },
+ "Regalo per parlare con Surrexi: {v1}.": {
+  "en": "Gift to talk with Surrexi: {v1}.",
+  "es": "Regalo para hablar con Surrexi: {v1}.",
+  "pt": "Presente para falar com Surrexi: {v1}.",
+  "fr": "Cadeau pour parler avec Surrexi : {v1}.",
+  "de": "Geschenk, um mit Surrexi zu sprechen: {v1}."
+ },
+ "Richiesta non trovata.": {
+  "en": "Request not found.",
+  "es": "Petición no encontrada.",
+  "pt": "Pedido não encontrado.",
+  "fr": "Demande introuvable.",
+  "de": "Anfrage nicht gefunden."
+ },
+ "Risposta di Apple non leggibile.": {
+  "en": "Apple's response can't be read.",
+  "es": "Respuesta de Apple ilegible.",
+  "pt": "Resposta da Apple ilegível.",
+  "fr": "Réponse d’Apple illisible.",
+  "de": "Antwort von Apple nicht lesbar."
+ },
+ "Rivincita disponibile tra due giocatori.": {
+  "en": "Rematch available between two players.",
+  "es": "Revancha disponible entre dos jugadores.",
+  "pt": "Revanche disponível entre dois jogadores.",
+  "fr": "Revanche disponible entre deux joueurs.",
+  "de": "Revanche zwischen zwei Spielern verfügbar."
+ },
+ "RunPod ha risposto {v1}": {
+  "en": "RunPod responded {v1}",
+  "es": "RunPod ha respondido {v1}",
+  "pt": "O RunPod respondeu {v1}",
+  "fr": "RunPod a répondu {v1}",
+  "de": "RunPod hat {v1} geantwortet"
+ },
+ "RunPod ha risposto {v1}: {v2}": {
+  "en": "RunPod responded {v1}: {v2}",
+  "es": "RunPod ha respondido {v1}: {v2}",
+  "pt": "O RunPod respondeu {v1}: {v2}",
+  "fr": "RunPod a répondu {v1} : {v2}",
+  "de": "RunPod hat {v1} geantwortet: {v2}"
+ },
+ "Scegli almeno un indizio.": {
+  "en": "Choose at least one clue.",
+  "es": "Elige al menos una pista.",
+  "pt": "Escolha pelo menos uma dica.",
+  "fr": "Choisis au moins un indice.",
+  "de": "Wähle mindestens einen Hinweis."
+ },
+ "Scegli monete, punti, gettoni, scudi, un oggetto o scrivi un messaggio.": {
+  "en": "Choose coins, points, tokens, shields, an item or write a message.",
+  "es": "Elige monedas, puntos, fichas, escudos, un objeto o escribe un mensaje.",
+  "pt": "Escolha moedas, pontos, fichas, escudos, um item ou escreva uma mensagem.",
+  "fr": "Choisis des pièces, des points, des jetons, des boucliers, un objet ou écris un message.",
+  "de": "Wähle Münzen, Punkte, Token, Schilde, einen Gegenstand oder schreib eine Nachricht."
+ },
+ "Scegli pass, messaggi o giorni.": {
+  "en": "Choose pass, messages or days.",
+  "es": "Elige pase, mensajes o días.",
+  "pt": "Escolha passe, mensagens ou dias.",
+  "fr": "Choisis pass, messages ou jours.",
+  "de": "Wähle Pass, Nachrichten oder Tage."
+ },
+ "Scegli un nome.": {
+  "en": "Choose a name.",
+  "es": "Elige un nombre.",
+  "pt": "Escolha um nome.",
+  "fr": "Choisis un nom.",
+  "de": "Wähle einen Namen."
+ },
+ "Scegli un'espansione ancora in preparazione.": {
+  "en": "Choose an expansion that's still being prepared.",
+  "es": "Elige una expansión que aún esté en preparación.",
+  "pt": "Escolha uma expansão ainda em preparação.",
+  "fr": "Choisis une extension encore en préparation.",
+  "de": "Wähle eine Erweiterung, die noch in Vorbereitung ist."
+ },
+ "Scegli una nuova password di almeno 4 caratteri.": {
+  "en": "Choose a new password of at least 4 characters.",
+  "es": "Elige una nueva contraseña de al menos 4 caracteres.",
+  "pt": "Escolha uma nova senha de pelo menos 4 caracteres.",
+  "fr": "Choisis un nouveau mot de passe d’au moins 4 caractères.",
+  "de": "Wähle ein neues Passwort mit mindestens 4 Zeichen."
+ },
+ "Scelta non valida.": {
+  "en": "Invalid choice.",
+  "es": "Opción no válida.",
+  "pt": "Escolha inválida.",
+  "fr": "Choix non valide.",
+  "de": "Ungültige Auswahl."
+ },
+ "Scritta non valida.": {
+  "en": "Invalid text.",
+  "es": "Texto no válido.",
+  "pt": "Texto inválido.",
+  "fr": "Texte non valide.",
+  "de": "Ungültiger Text."
+ },
+ "Scrivi che stile vuoi (es. tema natalizio).": {
+  "en": "Write the style you want (e.g. Christmas theme).",
+  "es": "Escribe qué estilo quieres (p. ej. tema navideño).",
+  "pt": "Escreva o estilo que você quer (ex.: tema natalino).",
+  "fr": "Écris le style que tu veux (ex. thème de Noël).",
+  "de": "Schreib, welchen Stil du willst (z. B. Weihnachtsthema)."
+ },
+ "Scrivi cosa non va.": {
+  "en": "Write what's wrong.",
+  "es": "Escribe qué falla.",
+  "pt": "Escreva o que está errado.",
+  "fr": "Écris ce qui ne va pas.",
+  "de": "Schreib, was nicht stimmt."
+ },
+ "Scrivi cosa vuoi cambiare nella scritta.": {
+  "en": "Write what you want to change in the text.",
+  "es": "Escribe qué quieres cambiar en el texto.",
+  "pt": "Escreva o que você quer mudar no texto.",
+  "fr": "Écris ce que tu veux changer dans le texte.",
+  "de": "Schreib, was du am Text ändern willst."
+ },
+ "Scrivi cosa vuoi nell'immagine (da 3 a 800 caratteri).": {
+  "en": "Write what you want in the image (3 to 800 characters).",
+  "es": "Escribe qué quieres en la imagen (de 3 a 800 caracteres).",
+  "pt": "Escreva o que você quer na imagem (de 3 a 800 caracteres).",
+  "fr": "Écris ce que tu veux dans l’image (de 3 à 800 caractères).",
+  "de": "Schreib, was du auf dem Bild haben willst (3 bis 800 Zeichen)."
+ },
+ "Scrivi cosa è successo.": {
+  "en": "Write what happened.",
+  "es": "Escribe qué ha pasado.",
+  "pt": "Escreva o que aconteceu.",
+  "fr": "Écris ce qui s’est passé.",
+  "de": "Schreib, was passiert ist."
+ },
+ "Scrivi il nome o l'email dell'account.": {
+  "en": "Write the account name or email.",
+  "es": "Escribe el nombre o el email de la cuenta.",
+  "pt": "Escreva o nome ou o e-mail da conta.",
+  "fr": "Écris le nom ou l’e-mail du compte.",
+  "de": "Schreib den Namen oder die E-Mail des Kontos."
+ },
+ "Scrivi la parola che il gioco conosce già e a cui deve valere uguale.": {
+  "en": "Write the word the game already knows that it should count as.",
+  "es": "Escribe la palabra que el juego ya conoce y a la que debe equivaler.",
+  "pt": "Escreva a palavra que o jogo já conhece e que deve valer igual.",
+  "fr": "Écris le mot que le jeu connaît déjà et auquel il doit être équivalent.",
+  "de": "Schreib das Wort, das das Spiel schon kennt und dem es gleichwertig sein soll."
+ },
+ "Scrivi perché è sbagliato.": {
+  "en": "Write why it's wrong.",
+  "es": "Escribe por qué está mal.",
+  "pt": "Escreva por que está errado.",
+  "fr": "Écris pourquoi c’est faux.",
+  "de": "Schreib, warum es falsch ist."
+ },
+ "Scrivi qualcosa a Surrexi.": {
+  "en": "Write something to Surrexi.",
+  "es": "Escribe algo a Surrexi.",
+  "pt": "Escreva algo para Surrexi.",
+  "fr": "Écris quelque chose à Surrexi.",
+  "de": "Schreib Surrexi etwas."
+ },
+ "Sei già in un club: esci prima da quello.": {
+  "en": "You're already in a club: leave it first.",
+  "es": "Ya estás en un club: sal primero de ese.",
+  "pt": "Você já está em um clube: saia dele primeiro.",
+  "fr": "Tu es déjà dans un club : quitte-le d’abord.",
+  "de": "Du bist schon in einem Club: Verlass ihn zuerst."
+ },
+ "Sei già iscritto.": {
+  "en": "You're already signed up.",
+  "es": "Ya estás inscrito.",
+  "pt": "Você já está inscrito.",
+  "fr": "Tu es déjà inscrit.",
+  "de": "Du bist bereits angemeldet."
+ },
+ "Sei stato accettato nel club «{v1}»!": {
+  "en": "You've been accepted into the club “{v1}”!",
+  "es": "¡Te han aceptado en el club «{v1}»!",
+  "pt": "Você foi aceito no clube «{v1}»!",
+  "fr": "Tu as été accepté dans le club « {v1} » !",
+  "de": "Du wurdest in den Club „{v1}“ aufgenommen!"
+ },
+ "Sei stato tolto dal club «{v1}».": {
+  "en": "You've been removed from the club “{v1}”.",
+  "es": "Te han expulsado del club «{v1}».",
+  "pt": "Você foi removido do clube «{v1}».",
+  "fr": "Tu as été retiré du club « {v1} ».",
+  "de": "Du wurdest aus dem Club „{v1}“ entfernt."
+ },
+ "Sei uscito da questo torneo.": {
+  "en": "You've left this tournament.",
+  "es": "Has salido de este torneo.",
+  "pt": "Você saiu deste torneio.",
+  "fr": "Tu as quitté ce tournoi.",
+  "de": "Du hast dieses Turnier verlassen."
+ },
+ "Serie di {v1} giorni di fila!": {
+  "en": "{v1}-day streak!",
+  "es": "¡Racha de {v1} días seguidos!",
+  "pt": "Sequência de {v1} dias seguidos!",
+  "fr": "Série de {v1} jours d’affilée !",
+  "de": "Serie von {v1} Tagen am Stück!"
+ },
+ "Serve l'immagine da animare.": {
+  "en": "The image to animate is needed.",
+  "es": "Falta la imagen para animar.",
+  "pt": "Falta a imagem para animar.",
+  "fr": "Il faut l’image à animer.",
+  "de": "Das Bild zum Animieren fehlt."
+ },
+ "Serve un account per proporre enigmi.": {
+  "en": "You need an account to propose puzzles.",
+  "es": "Necesitas una cuenta para proponer enigmas.",
+  "pt": "Você precisa de uma conta para propor enigmas.",
+  "fr": "Il te faut un compte pour proposer des énigmes.",
+  "de": "Du brauchst ein Konto, um Rätsel vorzuschlagen."
+ },
+ "Serve un nuovo enigma.": {
+  "en": "A new puzzle is needed.",
+  "es": "Hace falta un nuevo enigma.",
+  "pt": "É preciso um novo enigma.",
+  "fr": "Il faut une nouvelle énigme.",
+  "de": "Ein neues Rätsel wird benötigt."
+ },
+ "Serve un ticket mondiale disponibile.": {
+  "en": "You need an available world ticket.",
+  "es": "Necesitas un ticket mundial disponible.",
+  "pt": "É preciso um ticket mundial disponível.",
+  "fr": "Il faut un ticket mondial disponible.",
+  "de": "Ein verfügbares Welt-Ticket wird benötigt."
+ },
+ "Serve una domanda e almeno 2 opzioni.": {
+  "en": "A question and at least 2 options are needed.",
+  "es": "Hace falta una pregunta y al menos 2 opciones.",
+  "pt": "É preciso uma pergunta e pelo menos 2 opções.",
+  "fr": "Il faut une question et au moins 2 options.",
+  "de": "Eine Frage und mindestens 2 Optionen werden benötigt."
+ },
+ "Servono 3 enigmi.": {
+  "en": "3 puzzles are needed.",
+  "es": "Hacen falta 3 enigmas.",
+  "pt": "São necessários 3 enigmas.",
+  "fr": "Il faut 3 énigmes.",
+  "de": "3 Rätsel werden benötigt."
+ },
+ "Servono 3 indizi.": {
+  "en": "3 clues are needed.",
+  "es": "Hacen falta 3 pistas.",
+  "pt": "São necessárias 3 dicas.",
+  "fr": "Il faut 3 indices.",
+  "de": "3 Hinweise werden benötigt."
+ },
+ "Servono 300 monete nella cassa.": {
+  "en": "300 coins are needed in the treasury.",
+  "es": "Hacen falta 300 monedas en la caja.",
+  "pt": "São necessárias 300 moedas no cofre.",
+  "fr": "Il faut 300 pièces dans la caisse.",
+  "de": "300 Münzen in der Kasse werden benötigt."
+ },
+ "Servono la parola e 5 indizi.": {
+  "en": "The word and 5 clues are needed.",
+  "es": "Hacen falta la palabra y 5 pistas.",
+  "pt": "São necessárias a palavra e 5 dicas.",
+  "fr": "Il faut le mot et 5 indices.",
+  "de": "Das Wort und 5 Hinweise werden benötigt."
+ },
+ "Servono quattro ticket del weekend.": {
+  "en": "Four weekend tickets are needed.",
+  "es": "Hacen falta cuatro tickets del fin de semana.",
+  "pt": "São necessários quatro tickets do fim de semana.",
+  "fr": "Il faut quatre tickets du week-end.",
+  "de": "Vier Wochenend-Tickets werden benötigt."
+ },
+ "Servono {v1} enigmi approvati liberi, ce ne sono {v2}.": {
+  "en": "{v1} free approved puzzles are needed, there are {v2}.",
+  "es": "Hacen falta {v1} enigmas aprobados libres, hay {v2}.",
+  "pt": "São necessários {v1} enigmas aprovados livres, há {v2}.",
+  "fr": "Il faut {v1} énigmes approuvées libres, il y en a {v2}.",
+  "de": "{v1} genehmigte freie Rätsel werden benötigt, es gibt {v2}."
+ },
+ "Servono {v1} enigmi.": {
+  "en": "{v1} puzzles are needed.",
+  "es": "Hacen falta {v1} enigmas.",
+  "pt": "São necessários {v1} enigmas.",
+  "fr": "Il faut {v1} énigmes.",
+  "de": "{v1} Rätsel werden benötigt."
+ },
+ "Servono {v1} gettoni club.": {
+  "en": "{v1} club tokens are needed.",
+  "es": "Hacen falta {v1} fichas de club.",
+  "pt": "São necessárias {v1} fichas do clube.",
+  "fr": "Il faut {v1} jetons de club.",
+  "de": "{v1} Club-Token werden benötigt."
+ },
+ "Servono {v1} monete nella cassa.": {
+  "en": "{v1} coins are needed in the treasury.",
+  "es": "Hacen falta {v1} monedas en la caja.",
+  "pt": "São necessárias {v1} moedas no cofre.",
+  "fr": "Il faut {v1} pièces dans la caisse.",
+  "de": "{v1} Münzen in der Kasse werden benötigt."
+ },
+ "Sessione affinità scaduta.": {
+  "en": "Affinity session expired.",
+  "es": "Sesión de afinidad caducada.",
+  "pt": "Sessão de afinidade expirada.",
+  "fr": "Session d’affinité expirée.",
+  "de": "Affinitäts-Sitzung abgelaufen."
+ },
+ "Sessione scaduta: accedi di nuovo.": {
+  "en": "Session expired: sign in again.",
+  "es": "Sesión caducada: vuelve a iniciar sesión.",
+  "pt": "Sessão expirada: entre de novo.",
+  "fr": "Session expirée : reconnecte-toi.",
+  "de": "Sitzung abgelaufen: Melde dich erneut an."
+ },
+ "Sfida non trovata.": {
+  "en": "Challenge not found.",
+  "es": "Desafío no encontrado.",
+  "pt": "Desafio não encontrado.",
+  "fr": "Défi introuvable.",
+  "de": "Herausforderung nicht gefunden."
+ },
+ "Si chiede solo per un'espansione in bozza.": {
+  "en": "Only available for a draft expansion.",
+  "es": "Solo se puede pedir para una expansión en borrador.",
+  "pt": "Só se pede para uma expansão em rascunho.",
+  "fr": "Ne se demande que pour une extension en brouillon.",
+  "de": "Kann nur für eine Erweiterung im Entwurf angefragt werden."
+ },
+ "Si modificano solo le bozze: ritiralo e creane un altro.": {
+  "en": "Only drafts can be edited: withdraw it and create another one.",
+  "es": "Solo se pueden editar los borradores: retíralo y crea otro.",
+  "pt": "Só os rascunhos podem ser editados: retire-o e crie outro.",
+  "fr": "Seuls les brouillons se modifient : retire-le et crées-en un autre.",
+  "de": "Nur Entwürfe können bearbeitet werden: Zieh ihn zurück und erstelle einen neuen."
+ },
+ "Si possono correggere così solo gli enigmi di Surrexi.": {
+  "en": "Only Surrexi puzzles can be corrected this way.",
+  "es": "Solo los enigmas de Surrexi se pueden corregir así.",
+  "pt": "Só os enigmas de Surrexi podem ser corrigidos assim.",
+  "fr": "Seules les énigmes de Surrexi peuvent être corrigées ainsi.",
+  "de": "Nur Surrexi-Rätsel können so korrigiert werden."
+ },
+ "Si riservano solo enigmi nuovi, al momento dell'approvazione.": {
+  "en": "Only new puzzles can be reserved, at the time of approval.",
+  "es": "Solo se reservan enigmas nuevos, en el momento de la aprobación.",
+  "pt": "Só se reservam enigmas novos, no momento da aprovação.",
+  "fr": "Seules les nouvelles énigmes se réservent, au moment de l’approbation.",
+  "de": "Reserviert werden nur neue Rätsel, im Moment der Genehmigung."
+ },
+ "Solo chi ha creato la stanza può avviarla.": {
+  "en": "Only the room creator can start it.",
+  "es": "Solo quien ha creado la sala puede iniciarla.",
+  "pt": "Só quem criou a sala pode iniciá-la.",
+  "fr": "Seul le créateur de la salle peut la lancer.",
+  "de": "Nur wer den Raum erstellt hat, kann ihn starten."
+ },
+ "Solo chi l'ha creato può annullarlo.": {
+  "en": "Only the creator can cancel it.",
+  "es": "Solo quien lo ha creado puede cancelarlo.",
+  "pt": "Só quem o criou pode cancelá-lo.",
+  "fr": "Seul son créateur peut l’annuler.",
+  "de": "Nur wer es erstellt hat, kann es absagen."
+ },
+ "Solo il capo e i vice dichiarano guerra.": {
+  "en": "Only the leader and co-leaders can declare war.",
+  "es": "Solo el líder y los colíderes declaran la guerra.",
+  "pt": "Só o líder e os vices declaram guerra.",
+  "fr": "Seuls le chef et les adjoints déclarent la guerre.",
+  "de": "Nur der Anführer und die Stellvertreter erklären Krieg."
+ },
+ "Solo il capo e i vice gestiscono le richieste.": {
+  "en": "Only the leader and co-leaders manage requests.",
+  "es": "Solo el líder y los colíderes gestionan las solicitudes.",
+  "pt": "Só o líder e os vices gerenciam os pedidos.",
+  "fr": "Seuls le chef et les adjoints gèrent les demandes.",
+  "de": "Nur der Anführer und die Stellvertreter verwalten die Anfragen."
+ },
+ "Solo il capo e i vice possono invitare.": {
+  "en": "Only the leader and co-leaders can invite.",
+  "es": "Solo el líder y los colíderes pueden invitar.",
+  "pt": "Só o líder e os vices podem convidar.",
+  "fr": "Seuls le chef et les adjoints peuvent inviter.",
+  "de": "Nur der Anführer und die Stellvertreter können einladen."
+ },
+ "Solo il capo e i vice possono modificare il club.": {
+  "en": "Only the leader and co-leaders can edit the club.",
+  "es": "Solo el líder y los colíderes pueden editar el club.",
+  "pt": "Só o líder e os vices podem editar o clube.",
+  "fr": "Seuls le chef et les adjoints peuvent modifier le club.",
+  "de": "Nur der Anführer und die Stellvertreter können den Club bearbeiten."
+ },
+ "Solo il capo e i vice scelgono il rivale.": {
+  "en": "Only the leader and co-leaders choose the rival.",
+  "es": "Solo el líder y los colíderes eligen el rival.",
+  "pt": "Só o líder e os vices escolhem o rival.",
+  "fr": "Seuls le chef et les adjoints choisissent le rival.",
+  "de": "Nur der Anführer und die Stellvertreter wählen den Rivalen."
+ },
+ "Solo il capo e i vice usano la cassa.": {
+  "en": "Only the leader and co-leaders use the treasury.",
+  "es": "Solo el líder y los colíderes usan la caja.",
+  "pt": "Só o líder e os vices usam o cofre.",
+  "fr": "Seuls le chef et les adjoints utilisent la caisse.",
+  "de": "Nur der Anführer und die Stellvertreter nutzen die Kasse."
+ },
+ "Solo il capo nomina i vice.": {
+  "en": "Only the leader appoints co-leaders.",
+  "es": "Solo el líder nombra a los colíderes.",
+  "pt": "Só o líder nomeia os vices.",
+  "fr": "Seul le chef nomme les adjoints.",
+  "de": "Nur der Anführer ernennt die Stellvertreter."
+ },
+ "Solo il capo propone una fusione.": {
+  "en": "Only the leader can propose a merge.",
+  "es": "Solo el líder propone una fusión.",
+  "pt": "Só o líder propõe uma fusão.",
+  "fr": "Seul le chef propose une fusion.",
+  "de": "Nur der Anführer schlägt eine Fusion vor."
+ },
+ "Solo il capo può cedere il ruolo.": {
+  "en": "Only the leader can hand over the role.",
+  "es": "Solo el líder puede ceder el cargo.",
+  "pt": "Só o líder pode passar o cargo.",
+  "fr": "Seul le chef peut céder son rôle.",
+  "de": "Nur der Anführer kann die Rolle abgeben."
+ },
+ "Solo per gli admin.": {
+  "en": "Admins only.",
+  "es": "Solo para admins.",
+  "pt": "Só para admins.",
+  "fr": "Réservé aux admins.",
+  "de": "Nur für Admins."
+ },
+ "Soluzione del club non confermata.": {
+  "en": "Club solution not confirmed.",
+  "es": "Solución del club no confirmada.",
+  "pt": "Solução do clube não confirmada.",
+  "fr": "Solution du club non confirmée.",
+  "de": "Club-Lösung nicht bestätigt."
+ },
+ "Stagione dei club {v1}: «{v2}» è {v3}°!": {
+  "en": "Club season {v1}: “{v2}” is #{v3}!",
+  "es": "Temporada de clubes {v1}: ¡«{v2}» es {v3}.º!",
+  "pt": "Temporada dos clubes {v1}: «{v2}» ficou em {v3}º!",
+  "fr": "Saison des clubs {v1} : « {v2} » est {v3}e !",
+  "de": "Club-Saison {v1}: „{v2}“ belegt Platz {v3}!"
+ },
+ "Stagione {v1} chiusa al {v2}° posto": {
+  "en": "Season {v1} ended in place #{v2}",
+  "es": "Temporada {v1} cerrada en el puesto {v2}",
+  "pt": "Temporada {v1} encerrada em {v2}º lugar",
+  "fr": "Saison {v1} terminée à la {v2}e place",
+  "de": "Saison {v1} auf Platz {v2} beendet"
+ },
+ "Stagione {v1} finita: {v2}° posto. Titolo «{v3} di stagione»!": {
+  "en": "Season {v1} over: place #{v2}. Title “{v3} of the season”!",
+  "es": "Temporada {v1} terminada: puesto {v2}. ¡Título «{v3} de la temporada»!",
+  "pt": "Temporada {v1} encerrada: {v2}º lugar. Título «{v3} da temporada»!",
+  "fr": "Saison {v1} terminée : {v2}e place. Titre « {v3} de la saison » !",
+  "de": "Saison {v1} beendet: Platz {v2}. Titel „{v3} der Saison“!"
+ },
+ "Stanza non trovata o scaduta.": {
+  "en": "Room not found or expired.",
+  "es": "Sala no encontrada o caducada.",
+  "pt": "Sala não encontrada ou expirada.",
+  "fr": "Salle introuvable ou expirée.",
+  "de": "Raum nicht gefunden oder abgelaufen."
+ },
+ "Stato non valido per una proposta.": {
+  "en": "Invalid status for a proposal.",
+  "es": "Estado no válido para una propuesta.",
+  "pt": "Estado inválido para uma proposta.",
+  "fr": "État non valide pour une proposition.",
+  "de": "Ungültiger Status für einen Vorschlag."
+ },
+ "Stato non valido.": {
+  "en": "Invalid status.",
+  "es": "Estado no válido.",
+  "pt": "Estado inválido.",
+  "fr": "État non valide.",
+  "de": "Ungültiger Status."
+ },
+ "Stemma non valido.": {
+  "en": "Invalid crest.",
+  "es": "Escudo no válido.",
+  "pt": "Brasão inválido.",
+  "fr": "Blason non valide.",
+  "de": "Ungültiges Wappen."
+ },
+ "Stile non valido.": {
+  "en": "Invalid style.",
+  "es": "Estilo no válido.",
+  "pt": "Estilo inválido.",
+  "fr": "Style non valide.",
+  "de": "Ungültiger Stil."
+ },
+ "Surrexi è già inclusa nel tuo Allusive Plus.": {
+  "en": "Surrexi is already included in your Allusive Plus.",
+  "es": "Surrexi ya está incluida en tu Allusive Plus.",
+  "pt": "Surrexi já está incluída no seu Allusive Plus.",
+  "fr": "Surrexi est déjà incluse dans ton Allusive Plus.",
+  "de": "Surrexi ist bereits in deinem Allusive Plus enthalten."
+ },
+ "Taglia non valida.": {
+  "en": "Invalid size.",
+  "es": "Tamaño no válido.",
+  "pt": "Tamanho inválido.",
+  "fr": "Taille non valide.",
+  "de": "Ungültige Größe."
+ },
+ "Taglia non valida: piccolo, medio o grande.": {
+  "en": "Invalid size: small, medium or large.",
+  "es": "Tamaño no válido: pequeño, mediano o grande.",
+  "pt": "Tamanho inválido: pequeno, médio ou grande.",
+  "fr": "Taille non valide : petit, moyen ou grand.",
+  "de": "Ungültige Größe: klein, mittel oder groß."
+ },
+ "Tema non valido.": {
+  "en": "Invalid theme.",
+  "es": "Tema no válido.",
+  "pt": "Tema inválido.",
+  "fr": "Thème non valide.",
+  "de": "Ungültiges Thema."
+ },
+ "Tempo scaduto per questa sfida.": {
+  "en": "Time's up for this challenge.",
+  "es": "Se acabó el tiempo para este desafío.",
+  "pt": "Tempo esgotado para este desafio.",
+  "fr": "Temps écoulé pour ce défi.",
+  "de": "Zeit für diese Herausforderung abgelaufen."
+ },
+ "Tentativo non valido.": {
+  "en": "Invalid attempt.",
+  "es": "Intento no válido.",
+  "pt": "Tentativa inválida.",
+  "fr": "Tentative non valide.",
+  "de": "Ungültiger Versuch."
+ },
+ "Testo vuoto.": {
+  "en": "Empty text.",
+  "es": "Texto vacío.",
+  "pt": "Texto vazio.",
+  "fr": "Texte vide.",
+  "de": "Leerer Text."
+ },
+ "Tipo di premio non valido.": {
+  "en": "Invalid prize type.",
+  "es": "Tipo de premio no válido.",
+  "pt": "Tipo de prêmio inválido.",
+  "fr": "Type de récompense non valide.",
+  "de": "Ungültige Prämienart."
+ },
+ "Titolo troppo corto.": {
+  "en": "Title too short.",
+  "es": "Título demasiado corto.",
+  "pt": "Título curto demais.",
+  "fr": "Titre trop court.",
+  "de": "Titel zu kurz."
+ },
+ "Token Google mancante.": {
+  "en": "Missing Google token.",
+  "es": "Falta el token de Google.",
+  "pt": "Token do Google ausente.",
+  "fr": "Token Google manquant.",
+  "de": "Google-Token fehlt."
+ },
+ "Token sbagliato.": {
+  "en": "Wrong token.",
+  "es": "Token incorrecto.",
+  "pt": "Token errado.",
+  "fr": "Token incorrect.",
+  "de": "Falscher Token."
+ },
+ "Torneo non trovato.": {
+  "en": "Tournament not found.",
+  "es": "Torneo no encontrado.",
+  "pt": "Torneio não encontrado.",
+  "fr": "Tournoi introuvable.",
+  "de": "Turnier nicht gefunden."
+ },
+ "Torneo privato.": {
+  "en": "Private tournament.",
+  "es": "Torneo privado.",
+  "pt": "Torneio privado.",
+  "fr": "Tournoi privé.",
+  "de": "Privates Turnier."
+ },
+ "Traduzione non riuscita: riprova o scrivile tu.": {
+  "en": "Translation failed: try again or write them yourself.",
+  "es": "Traducción fallida: vuelve a intentarlo o escríbelas tú.",
+  "pt": "Tradução falhou: tente de novo ou escreva você.",
+  "fr": "Traduction échouée : réessaie ou écris-les toi-même.",
+  "de": "Übersetzung fehlgeschlagen: Versuch es noch mal oder schreib sie selbst."
+ },
+ "Transazione mancante.": {
+  "en": "Missing transaction.",
+  "es": "Falta la transacción.",
+  "pt": "Transação ausente.",
+  "fr": "Transaction manquante.",
+  "de": "Transaktion fehlt."
+ },
+ "Transazione non corrispondente.": {
+  "en": "Transaction doesn't match.",
+  "es": "La transacción no coincide.",
+  "pt": "Transação não corresponde.",
+  "fr": "Transaction non correspondante.",
+  "de": "Transaktion stimmt nicht überein."
+ },
+ "Troppi tentativi.": {
+  "en": "Too many attempts.",
+  "es": "Demasiados intentos.",
+  "pt": "Tentativas demais.",
+  "fr": "Trop de tentatives.",
+  "de": "Zu viele Versuche."
+ },
+ "Troppi tentativi: riprova tra 10 minuti.": {
+  "en": "Too many attempts: try again in 10 minutes.",
+  "es": "Demasiados intentos: vuelve a intentarlo en 10 minutos.",
+  "pt": "Tentativas demais: tente de novo em 10 minutos.",
+  "fr": "Trop de tentatives : réessaie dans 10 minutes.",
+  "de": "Zu viele Versuche: Versuch es in 10 Minuten noch mal."
+ },
+ "Trovate {v1} parole oggi": {
+  "en": "{v1} words found today",
+  "es": "{v1} palabras encontradas hoy",
+  "pt": "{v1} palavras encontradas hoje",
+  "fr": "{v1} mots trouvés aujourd’hui",
+  "de": "{v1} Wörter heute gefunden"
+ },
+ "Un indizio contiene la parola: riscrivilo.": {
+  "en": "A clue contains the word: rewrite it.",
+  "es": "Una pista contiene la palabra: reescríbela.",
+  "pt": "Uma dica contém a palavra: reescreva-a.",
+  "fr": "Un indice contient le mot : réécris-le.",
+  "de": "Ein Hinweis enthält das Wort: Schreib ihn neu."
+ },
+ "Valori di calibrazione non validi.": {
+  "en": "Invalid calibration values.",
+  "es": "Valores de calibración no válidos.",
+  "pt": "Valores de calibração inválidos.",
+  "fr": "Valeurs de calibrage non valides.",
+  "de": "Ungültige Kalibrierungswerte."
+ },
+ "Vinci dieci duelli classici per sbloccare la Classificata.": {
+  "en": "Win ten classic duels to unlock Ranked.",
+  "es": "Gana diez duelos clásicos para desbloquear la Clasificatoria.",
+  "pt": "Vença dez duelos clássicos para desbloquear a Ranqueada.",
+  "fr": "Gagne dix duels classiques pour débloquer le mode Classé.",
+  "de": "Gewinne zehn klassische Duelle, um den Ranglistenmodus freizuschalten."
+ },
+ "Vittoria nel torneo dei club del weekend": {
+  "en": "Won the weekend club tournament",
+  "es": "Victoria en el torneo de clubes del fin de semana",
+  "pt": "Vitória no torneio de clubes do fim de semana",
+  "fr": "Victoire au tournoi des clubs du week-end",
+  "de": "Sieg im Wochenend-Clubturnier"
+ },
+ "Voce sconosciuta.": {
+  "en": "Unknown entry.",
+  "es": "Entrada desconocida.",
+  "pt": "Item desconhecido.",
+  "fr": "Entrée inconnue.",
+  "de": "Unbekannter Eintrag."
+ },
+ "Voto non valido.": {
+  "en": "Invalid vote.",
+  "es": "Voto no válido.",
+  "pt": "Voto inválido.",
+  "fr": "Vote non valide.",
+  "de": "Ungültige Stimme."
+ },
+ "chi": {
+  "en": "who",
+  "es": "quién",
+  "pt": "quem",
+  "fr": "qui",
+  "de": "wer"
+ },
+ "compito sconosciuto": {
+  "en": "unknown task",
+  "es": "tarea desconocida",
+  "pt": "tarefa desconhecida",
+  "fr": "tâche inconnue",
+  "de": "unbekannte Aufgabe"
+ },
+ "dati": {
+  "en": "data",
+  "es": "datos",
+  "pt": "dados",
+  "fr": "données",
+  "de": "Daten"
+ },
+ "dispositivo": {
+  "en": "device",
+  "es": "dispositivo",
+  "pt": "dispositivo",
+  "fr": "appareil",
+  "de": "Gerät"
+ },
+ "grande": {
+  "en": "large",
+  "es": "grande",
+  "pt": "grande",
+  "fr": "grand",
+  "de": "groß"
+ },
+ "ha regalato {v1} monete a @{v2}": {
+  "en": "gave {v1} coins to @{v2}",
+  "es": "ha regalado {v1} monedas a @{v2}",
+  "pt": "deu {v1} moedas para @{v2}",
+  "fr": "a offert {v1} pièces à @{v2}",
+  "de": "hat @{v2} {v1} Münzen geschenkt"
+ },
+ "ha trovato «{v1}»{v2}": {
+  "en": "found “{v1}”{v2}",
+  "es": "ha encontrado «{v1}»{v2}",
+  "pt": "encontrou «{v1}»{v2}",
+  "fr": "a trouvé « {v1} »{v2}",
+  "de": "hat „{v1}“ gefunden{v2}"
+ },
+ "ha vinto un 2 contro 2": {
+  "en": "won a 2 vs 2",
+  "es": "ha ganado un 2 vs 2",
+  "pt": "venceu um 2 vs 2",
+  "fr": "a gagné un 2 vs 2",
+  "de": "hat ein 2 vs 2 gewonnen"
+ },
+ "ha vinto un duello dal vivo": {
+  "en": "won a live duel",
+  "es": "ha ganado un duelo en directo",
+  "pt": "venceu um duelo ao vivo",
+  "fr": "a gagné un duel en direct",
+  "de": "hat ein Live-Duell gewonnen"
+ },
+ "ha vinto una battaglia da {v1}": {
+  "en": "won a {v1}-player battle",
+  "es": "ha ganado una batalla de {v1}",
+  "pt": "venceu uma batalha de {v1}",
+  "fr": "a gagné une bataille à {v1}",
+  "de": "hat eine Schlacht mit {v1} gewonnen"
+ },
+ "json": {
+  "en": "json",
+  "es": "json",
+  "pt": "json",
+  "fr": "json",
+  "de": "json"
+ },
+ "manca il nome": {
+  "en": "missing name",
+  "es": "falta el nombre",
+  "pt": "falta o nome",
+  "fr": "nom manquant",
+  "de": "Name fehlt"
+ },
+ "metodo": {
+  "en": "method",
+  "es": "método",
+  "pt": "método",
+  "fr": "méthode",
+  "de": "Methode"
+ },
+ "non autorizzato": {
+  "en": "not authorized",
+  "es": "no autorizado",
+  "pt": "não autorizado",
+  "fr": "non autorisé",
+  "de": "nicht autorisiert"
+ },
+ "non trovato": {
+  "en": "not found",
+  "es": "no encontrado",
+  "pt": "não encontrado",
+  "fr": "introuvable",
+  "de": "nicht gefunden"
+ },
+ "non tuo": {
+  "en": "not yours",
+  "es": "no es tuyo",
+  "pt": "não é seu",
+  "fr": "pas à toi",
+  "de": "nicht deins"
+ },
+ "pod {v1}": {
+  "en": "pod {v1}",
+  "es": "pod {v1}",
+  "pt": "pod {v1}",
+  "fr": "pod {v1}",
+  "de": "Pod {v1}"
+ },
+ "proposta non trovata": {
+  "en": "proposal not found",
+  "es": "propuesta no encontrada",
+  "pt": "proposta não encontrada",
+  "fr": "proposition introuvable",
+  "de": "Vorschlag nicht gefunden"
+ },
+ "troppo corto": {
+  "en": "too short",
+  "es": "demasiado corto",
+  "pt": "curto demais",
+  "fr": "trop court",
+  "de": "zu kurz"
+ },
+ "voto": {
+  "en": "vote",
+  "es": "voto",
+  "pt": "voto",
+  "fr": "vote",
+  "de": "Stimme"
+ },
+ "vuoto": {
+  "en": "empty",
+  "es": "vacío",
+  "pt": "vazio",
+  "fr": "vide",
+  "de": "leer"
+ },
+ "«{v1}» ha vinto il torneo dei club del weekend: +50 monete!": {
+  "en": "“{v1}” won the weekend club tournament: +50 coins!",
+  "es": "«{v1}» ha ganado el torneo de clubes del fin de semana: ¡+50 monedas!",
+  "pt": "«{v1}» venceu o torneio de clubes do fim de semana: +50 moedas!",
+  "fr": "« {v1} » a gagné le tournoi des clubs du week-end : +50 pièces !",
+  "de": "„{v1}“ hat das Wochenend-Clubturnier gewonnen: +50 Münzen!"
+ },
+ "È già nel club.": {
+  "en": "Already in the club.",
+  "es": "Ya está en el club.",
+  "pt": "Já está no clube.",
+  "fr": "Il est déjà dans le club.",
+  "de": "Ist bereits im Club."
+ },
+ "@{v1} abbandona": {
+  "en": "@{v1} leaves",
+  "es": "@{v1} abandona",
+  "pt": "@{v1} abandona",
+  "fr": "@{v1} abandonne",
+  "de": "@{v1} gibt auf"
+ },
+ "@{v1} esce prima dell'inizio": {
+  "en": "@{v1} leaves before the start",
+  "es": "@{v1} sale antes del inicio",
+  "pt": "@{v1} sai antes do início",
+  "fr": "@{v1} part avant le début",
+  "de": "@{v1} geht vor dem Start"
+ },
+ "@{v1} si iscrive": {
+  "en": "@{v1} signs up",
+  "es": "@{v1} se inscribe",
+  "pt": "@{v1} se inscreve",
+  "fr": "@{v1} s'inscrit",
+  "de": "@{v1} meldet sich an"
+ },
+ "annullato: {v1}": {
+  "en": "cancelled: {v1}",
+  "es": "cancelado: {v1}",
+  "pt": "cancelado: {v1}",
+  "fr": "annulé : {v1}",
+  "de": "abgesagt: {v1}"
+ },
+ "batte {v1} al turno {v2}{v3}": {
+  "en": "beats {v1} in round {v2}{v3}",
+  "es": "gana a {v1} en la ronda {v2}{v3}",
+  "pt": "vence {v1} na rodada {v2}{v3}",
+  "fr": "bat {v1} au tour {v2}{v3}",
+  "de": "schlägt {v1} in Runde {v2}{v3}"
+ },
+ "creato da @{v1}": {
+  "en": "created by @{v1}",
+  "es": "creado por @{v1}",
+  "pt": "criado por @{v1}",
+  "fr": "créé par @{v1}",
+  "de": "erstellt von @{v1}"
+ },
+ "inizia con {v1} giocatori": {
+  "en": "starts with {v1} players",
+  "es": "empieza con {v1} jugadores",
+  "pt": "começa com {v1} jogadores",
+  "fr": "commence avec {v1} joueurs",
+  "de": "beginnt mit {v1} Spielern"
+ },
+ "ha risolto l'enigma {v1} · {v2} punti": {
+  "en": "solved puzzle {v1} · {v2} points",
+  "es": "resolvió el enigma {v1} · {v2} puntos",
+  "pt": "resolveu o enigma {v1} · {v2} pontos",
+  "fr": "a résolu l'énigme {v1} · {v2} points",
+  "de": "hat Rätsel {v1} gelöst · {v2} Punkte"
+ },
+ "ha risolto l'enigma {v1}": {
+  "en": "solved puzzle {v1}",
+  "es": "resolvió el enigma {v1}",
+  "pt": "resolveu o enigma {v1}",
+  "fr": "a résolu l'énigme {v1}",
+  "de": "hat Rätsel {v1} gelöst"
+ },
+ "non ha risolto l'enigma {v1}": {
+  "en": "didn't solve puzzle {v1}",
+  "es": "no resolvió el enigma {v1}",
+  "pt": "não resolveu o enigma {v1}",
+  "fr": "n'a pas résolu l'énigme {v1}",
+  "de": "hat Rätsel {v1} nicht gelöst"
+ },
+ "Vittoria nel 2 contro 2: +40 monete!": {
+  "en": "2 vs 2 victory: +40 coins!",
+  "es": "Victoria en el 2 contra 2: ¡+40 monedas!",
+  "pt": "Vitória no 2 contra 2: +40 moedas!",
+  "fr": "Victoire en 2 contre 2 : +40 pièces !",
+  "de": "Sieg im 2 gegen 2: +40 Münzen!"
+ },
+ "Gli avversari hanno lasciato il 2 contro 2: hai vinto! +40 monete": {
+  "en": "Your opponents left the 2 vs 2: you win! +40 coins",
+  "es": "Los rivales han dejado el 2 contra 2: ¡has ganado! +40 monedas",
+  "pt": "Os adversários saíram do 2 contra 2: você venceu! +40 moedas",
+  "fr": "Les adversaires ont quitté le 2 contre 2 : tu as gagné ! +40 pièces",
+  "de": "Die Gegner haben das 2 gegen 2 verlassen: Du hast gewonnen! +40 Münzen"
+ },
+ "Gli altri hanno lasciato la battaglia: hai vinto! +60 monete": {
+  "en": "The others left the battle: you win! +60 coins",
+  "es": "Los demás han dejado la batalla: ¡has ganado! +60 monedas",
+  "pt": "Os outros saíram da batalha: você venceu! +60 moedas",
+  "fr": "Les autres ont quitté la bataille : tu as gagné ! +60 pièces",
+  "de": "Die anderen haben die Schlacht verlassen: Du hast gewonnen! +60 Münzen"
+ },
+ "{v1}° posto nella battaglia: +{v2} monete!": {
+  "en": "Place #{v1} in the battle: +{v2} coins!",
+  "es": "Puesto {v1} en la batalla: ¡+{v2} monedas!",
+  "pt": "{v1}º lugar na batalha: +{v2} moedas!",
+  "fr": "{v1}e place dans la bataille : +{v2} pièces !",
+  "de": "Platz {v1} in der Schlacht: +{v2} Münzen!"
+ }
+}

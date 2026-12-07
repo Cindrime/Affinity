@@ -1,5 +1,6 @@
 import 'benvenuto.dart' show InvitoAccount;
 import 'package:flutter/material.dart';
+import '../servizi/testi_server.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
@@ -223,7 +224,7 @@ class _SchermataAttivitaState extends State<SchermataAttivita> {
                               leading: const Icon(Icons.bolt, color: kOro),
                               title: Text.rich(TextSpan(children: [
                                 TextSpan(text: '@${x['nick']} ', style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
-                                TextSpan(text: x['testo'].toString(), style: const TextStyle(color: kTesto)),
+                                TextSpan(text: trServer(x['testo']), style: const TextStyle(color: kTesto)),
                               ])),
                               subtitle: Text(_quando(x['t'].toString()), style: const TextStyle(color: kSmorto, fontSize: 12)),
                               onTap: () => Navigator.of(context).push(MaterialPageRoute(

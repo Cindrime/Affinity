@@ -8,16 +8,22 @@ import 'lingua.dart';
 /// Idea 16, 31, 32, 61: stagioni di 4 settimane con una storia di Surrexi (un capitolo a settimana),
 /// pass di stagione a 20 livelli con premi estetici e aiuti, medaglia a fine stagione e archivio.
 class Capitolo {
-  final String titolo, testo;
+  final String _titolo, _testo;
   /// Tema delle missioni della settimana (facoltativo, dicembre 2026).
   final String? tema;
-  const Capitolo(this.titolo, this.testo, [this.tema]);
+  /// Titolo e testo nelle altre lingue (stagioni.json → lingue.<xx>.capitoli).
+  final Map<String, (String, String)> lingue;
+  const Capitolo(this._titolo, this._testo, [this.tema, this.lingue = const {}]);
+  String get titolo => lingue[Lingua.codice.value]?.$1 ?? _titolo;
+  String get testo => lingue[Lingua.codice.value]?.$2 ?? _testo;
 }
 
 class Storia {
-  final String titolo, colore;
+  final String _titolo, colore;
   final List<Capitolo> capitoli;
-  const Storia(this.titolo, this.colore, this.capitoli);
+  final Map<String, String> titoli;
+  const Storia(this._titolo, this.colore, this.capitoli, [this.titoli = const {}]);
+  String get titolo => titoli[Lingua.codice.value] ?? _titolo;
 }
 
 class Stagioni {
@@ -34,8 +40,21 @@ class Stagioni {
       durata = (j['giorni'] as num? ?? 28).toInt();
       storie = [
         for (final s in j['stagioni'] as List)
-          Storia(s['titolo'] as String, s['colore'] as String? ?? '#E9C88D',
-              [for (final c in s['capitoli'] as List) Capitolo(c['titolo'] as String, c['testo'] as String, c['tema'] as String?)])
+          () {
+            final lingue = (s['lingue'] as Map?) ?? const {};
+            final capitoli = s['capitoli'] as List;
+            return Storia(s['titolo'] as String, s['colore'] as String? ?? '#E9C88D', [
+              for (var i = 0; i < capitoli.length; i++)
+                Capitolo(capitoli[i]['titolo'] as String, capitoli[i]['testo'] as String, capitoli[i]['tema'] as String?, {
+                  for (final e in lingue.entries)
+                    if (e.value['capitoli'] is List && (e.value['capitoli'] as List).length > i)
+                      e.key.toString(): ((e.value['capitoli'] as List)[i]['titolo'] as String, (e.value['capitoli'] as List)[i]['testo'] as String),
+                }),
+            ], {
+              for (final e in lingue.entries)
+                if (e.value['titolo'] is String) e.key.toString(): e.value['titolo'] as String,
+            });
+          }()
       ];
     } catch (_) {}
   }

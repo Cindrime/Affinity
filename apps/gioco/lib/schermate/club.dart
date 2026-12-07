@@ -5,6 +5,7 @@ import '../widget/figura_atlante.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show listEquals;
+import '../servizi/testi_server.dart';
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
@@ -476,7 +477,7 @@ class _SchermataClubState extends State<SchermataClub> {
           child: Row(children: [
             Icon(m['fatta'] == true ? Icons.check_circle : Icons.radio_button_unchecked, color: m['fatta'] == true ? const Color(0xFF7BE0A0) : kSmorto, size: 20),
             const SizedBox(width: 8),
-            Expanded(child: Text(m['testo'].toString(), style: const TextStyle(color: kTesto))),
+            Expanded(child: Text(trServer(m['testo']), style: const TextStyle(color: kTesto))),
             Text('${math.min((m['valore'] as num).toInt(), (m['obiettivo'] as num).toInt())}/${m['obiettivo']}', style: const TextStyle(color: kOroChiaro)),
           ]),
         ),
@@ -727,7 +728,7 @@ class _SchermataClubState extends State<SchermataClub> {
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SizedBox(width: 62, child: Text(_giorno(x['t'].toString()), style: const TextStyle(color: kSmorto, fontSize: 11.5))),
-            Expanded(child: Text(x['testo'].toString(), style: const TextStyle(color: kTesto, fontSize: 13.5))),
+            Expanded(child: Text(trServer(x['testo']), style: const TextStyle(color: kTesto, fontSize: 13.5))),
           ]),
         ),
     ];
