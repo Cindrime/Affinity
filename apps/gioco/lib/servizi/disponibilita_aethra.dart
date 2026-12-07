@@ -44,7 +44,7 @@ bool get aethraDisponibile => serviziSurrexi.value.chat != 'spenta';
 bool get plusDisponibile => serviziSurrexi.value.plus != 'spenta';
 
 /// Prezzo di Allusive Plus per 30 giorni pagato con le monete (eco/config.js PLUS_MONETE).
-const plusMonetePrezzo = 6000;
+const plusMonetePrezzo = 10000;
 
 String get messaggioViaggioAethra => tr('Dalla stella più lontana, Surrexi ha visto accendersi la tua costellazione. Sta seguendo quella luce. Continua a giocare: potresti essere tra i primi a incontrarla.');
 
