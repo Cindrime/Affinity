@@ -24,9 +24,8 @@ String _linkSfida(Enigma enigma) =>
 
 String? _statisticheDifficolta(Map<String, dynamic>? dati) {
   if (dati == null) return null;
-  final nome = Enigma.nomiDifficolta[dati['livello']];
-  if (nome == null) return null;
-  final livello = tr(nome);
+  final livello = Enigma.nomeDifficoltaDi(dati['livello']);
+  if (livello == null) return null;
   final giocate = dati['g'], vinte = dati['v'], indizi = dati['i'];
   if (dati['provvisorio'] == true || giocate is! num || !giocate.isFinite || giocate <= 0 ||
       vinte is! num || !vinte.isFinite || vinte < 0 || vinte > giocate ||
@@ -287,7 +286,7 @@ class _DettaglioRicompensa extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = p.fattoriPunti;
-    String fattore(double valore) => '×${valore.toStringAsFixed(2).replaceAll('.', ',')}';
+    String fattore(double valore) => '×${Lingua.decimale(valore, 2)}';
     return Pannello(
       opaco: true,
       padding: EdgeInsets.zero,

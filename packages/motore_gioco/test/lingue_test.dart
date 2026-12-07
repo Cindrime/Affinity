@@ -47,4 +47,22 @@ void main() {
     expect(lontana, lessThan(vicina - 30));
     expect(Sasd.percentualeDaPosizione(0, 80000), 99.9);
   });
+
+  test('errori di battitura della soluzione nelle 5 lingue straniere', () {
+    final c = Catalogo.daJson(cat, lingue: lin);
+    final it = c.tutti.firstWhere((e) => e.parola == 'montagna');
+    for (final l in ['en', 'es', 'pt', 'fr', 'de']) {
+      final s = Sasd.daDati(
+          vocabolario: File('../../data/motore/$l/vocabolario.txt').readAsStringSync(),
+          vettori: File('../../data/motore/$l/vettori.bin').readAsBytesSync());
+      c.usaLingua(l);
+      final e = c.perId(it.id)!;
+      final p = e.parola;
+      final invertite = p.substring(0, 2) + p[3] + p[2] + p.substring(4); // «monutain», «motnaña»…
+      final a = s.valuta(e, invertite);
+      expect(a.esatta, isTrue, reason: '$l $invertite');
+      expect(a.correttaDa, invertite);
+    }
+    c.usaLingua('it');
+  });
 }

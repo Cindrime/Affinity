@@ -1,3 +1,4 @@
+import 'testo.dart';
 import 'enigma.dart';
 import 'sasd.dart';
 
@@ -50,7 +51,10 @@ class Esito {
 
   /// Parola scritta davvero, se il gioco l'ha corretta (da mostrare: «bicchere → bicchiere»).
   final String? correttaDa;
-  const Esito(this.tipo, {this.tentativo, this.salto = 0, this.combo = 0, this.correttaDa});
+
+  /// Parola sconosciuta: parole vicine per «Forse intendevi…?».
+  final List<String> suggerimenti;
+  const Esito(this.tipo, {this.tentativo, this.salto = 0, this.combo = 0, this.correttaDa, this.suggerimenti = const []});
 }
 
 /// Una partita su un enigma.
@@ -105,9 +109,11 @@ class Partita {
     final p = enigma.parola;
     final parole = p.split(' ').length;
     return [
-      parole > 1 ? 'Sono $parole parole, ${p.replaceAll(' ', '').length} lettere in tutto.' : 'La parola ha ${p.length} lettere.',
-      'Inizia con «${p[0].toUpperCase()}».',
-      'Finisce con «${p[p.length - 1].toUpperCase()}».',
+      parole > 1
+          ? traduciMotore('Sono {parole} parole, {lettere} lettere in tutto.', {'parole': parole, 'lettere': p.replaceAll(' ', '').length})
+          : traduciMotore('La parola ha {lettere} lettere.', {'lettere': p.length}),
+      traduciMotore('Inizia con «{lettera}».', {'lettera': p[0].toUpperCase()}),
+      traduciMotore('Finisce con «{lettera}».', {'lettera': p[p.length - 1].toUpperCase()}),
     ];
   }
 
@@ -132,7 +138,7 @@ class Partita {
     if (tentativi.any((t) => t.parola == a.parola)) {
       return Esito(TipoEsito.ripetuto, tentativo: tentativi.firstWhere((t) => t.parola == a.parola), correttaDa: a.correttaDa);
     }
-    if (a.percentuale == null) return const Esito(TipoEsito.sconosciuta);
+    if (a.percentuale == null) return Esito(TipoEsito.sconosciuta, suggerimenti: a.suggerimenti);
     final prima = migliore;
     final t = Tentativo(a.parola, a.percentuale!, tentativi.length + 1);
     tentativi.add(t);

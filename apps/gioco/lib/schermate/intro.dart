@@ -15,7 +15,7 @@ class SchermataIntro extends StatefulWidget {
 }
 
 class _SchermataIntroState extends State<SchermataIntro> {
-  late final enigma = widget.gioco.prossimoSolo ?? primoEnigma;
+  late final enigma = widget.gioco.prossimoSolo ?? primoEnigma.inLingua(Lingua.codice.value);
   bool uscita = false;
   Future<void> chiudi() async {
     if (uscita) return;

@@ -290,7 +290,7 @@ class _SchermataHomeState extends State<SchermataHome> {
           testo: [
             tr('🎮 {sett} partite in {giorni} giorni', {'sett': sett.length, 'giorni': giorni}),
             tr('🏆 {vinte} parole trovate ({length}%)', {'vinte': vinte.length, 'length': (100 * vinte.length / sett.length).round()}),
-            if (vinte.isNotEmpty) tr('💡 {replaceAll} indizi in media', {'replaceAll': indizi.toStringAsFixed(1).replaceAll('.', ',')}),
+            if (vinte.isNotEmpty) tr('💡 {replaceAll} indizi in media', {'replaceAll': Lingua.decimale(indizi, 1)}),
             if (veloce != null) tr('⚡ La più veloce: «{p}» in {s} s', {'p': veloce['p'], 's': veloce['s']}),
             tr('Surrexi: «{frase}»', {'frase': frase}),
           ].join('\n'),

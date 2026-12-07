@@ -138,7 +138,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
       [tr('Parole trovate'), '$trovate', Icons.auto_awesome],
       [tr('Partite giocate'), '${pr.partite}', Icons.sports_esports_outlined],
       [tr('Vittorie'), '${pr.percentualeVittorie}%', Icons.emoji_events_outlined],
-      [tr('Media tentativi'), pr.mediaTentativi == 0 ? '—' : pr.mediaTentativi.toStringAsFixed(1).replaceAll('.', ','), Icons.ads_click],
+      [tr('Media tentativi'), pr.mediaTentativi == 0 ? '—' : Lingua.decimale(pr.mediaTentativi, 1), Icons.ads_click],
       [tr('Al primo colpo'), '${pr.perfetti}', Icons.bolt],
       [tr('Serie Daily'), tr('{serieDaily} · rec. {recordSerie}', {'serieDaily': pr.serieDaily, 'recordSerie': pr.recordSerie}), Icons.local_fire_department_outlined],
     ];
@@ -549,7 +549,7 @@ class _CartaPersonaggio extends StatelessWidget {
             ]),
           ),
           Text(p.nome, style: serif(13, color: sbloccato ? kOro : kSmorto, spacing: .1)),
-          Text(sbloccato ? (p.campo.isEmpty ? p.carattere.split(',').first : campoDi(p)) : tr('a {sblocco} parole', {'sblocco': p.sblocco}),
+          Text(sbloccato ? tr(p.campo.isEmpty ? p.carattere.split(',').first : p.campo) : tr('a {sblocco} parole', {'sblocco': p.sblocco}),
               maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kSmorto, fontSize: 10.5)),
         ]),
       );

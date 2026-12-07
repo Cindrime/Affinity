@@ -987,12 +987,17 @@ export class Raccolta extends DurableObject {
     return { riprovate: attese.length };
   }
   async riempiCodaDaily(usati, tema = temaSettimana()) {
-    const st = this.ctx.storage, coda = ((await st.get("dyCoda")) || []).filter((x) => !usati.has(x));
+    const st = this.ctx.storage, coda = [];
+    for (const x of (await st.get("dyCoda")) || []) {
+      if (usati.has(x)) continue;
+      const v = await st.get("q:" + String(+String(x).replace("aehtra-", "")).padStart(9, "0"));
+      if (EcoR.completoIn6(v)) coda.push(x); // solo enigmi in tutte e 6 le lingue
+    }
     if (coda.length >= 3) return coda;
     const m = await st.list({ prefix: "q:" }), nuovi = [], vecchi = [], temaNuovi = [], temaVecchi = [], ris = await EcoR.idsRiservati(st);
     for (const [, v] of m) {
       if (v.stato !== "ok" || usati.has(v.id) || coda.includes(v.id) || ris.has(v.id)) continue;
-      if (!internazionale(v)) continue; // il Daily è uguale in tutte le lingue
+      if (!internazionale(v) || !EcoR.completoIn6(v)) continue; // il Daily è uguale in tutte le lingue (e c'è in tutte e 6)
       const pd = await st.get("pd:" + String(v.parola).toLowerCase()), giocato = pd && pd.g > 0;
       // tema della settimana: prima gli enigmi del tema, poi tutti gli altri
       if (adattoAlTema(v, tema)) (giocato ? temaVecchi : temaNuovi).push(v.id);
@@ -1456,17 +1461,18 @@ export class Raccolta extends DurableObject {
         let coda = await this.riempiCodaDaily(usati, tema);
         // la coda si riempie giorni prima: quando cambia il tema, si passa avanti un enigma del tema se c'è
         const delTema = [];
-        for (const c of coda) { const v = await st.get("q:" + String(+c.replace("aehtra-", "")).padStart(9, "0")); if (adattoAlTema(v, tema)) delTema.push(c); }
+        for (const c of coda) { const v = await st.get("q:" + String(+c.replace("aehtra-", "")).padStart(9, "0")); if (adattoAlTema(v, tema) && EcoR.completoIn6(v)) delTema.push(c); }
         if (!delTema.length) {
           const ris = await EcoR.idsRiservati(st);
           for (const [, v] of await st.list({ prefix: "q:" })) {
-            if (v.stato === "ok" && !usati.has(v.id) && !coda.includes(v.id) && !ris.has(v.id) && internazionale(v) && adattoAlTema(v, tema)) { delTema.push(v.id); break; }
+            if (v.stato === "ok" && !usati.has(v.id) && !coda.includes(v.id) && !ris.has(v.id) && internazionale(v) && EcoR.completoIn6(v) && adattoAlTema(v, tema)) { delTema.push(v.id); break; }
           }
         }
         coda = [...delTema, ...coda.filter((c) => !delTema.includes(c))];
         while (coda.length && !id) {
           const c = coda.shift(), v = await st.get("q:" + String(+c.replace("aehtra-", "")).padStart(9, "0"));
-          if (v && v.stato === "ok") id = c;
+          // 6 lingue (7/12/2026): il Daily è la stessa parola per tutti, quindi serve in tutte le lingue
+          if (v && v.stato === "ok" && EcoR.completoIn6(v)) id = c;
         }
         if (id) { usati.add(id); await st.put("dy:" + g, id); await st.put("dyUsati", [...usati].slice(-3000)); }
         await st.put("dyCoda", coda);
@@ -1478,14 +1484,15 @@ export class Raccolta extends DurableObject {
         const kd = "q:" + String(+id.replace("aehtra-", "")).padStart(9, "0"), v = await st.get(kd);
         // «Perché questi indizi?»: se il Daily non ha ancora le spiegazioni, le scrive Workers AI una volta sola
         // Cervello unico: le scrive Mira; se era spenta si riprova dopo un'ora
-        if (v && !Array.isArray(v.spiegazioni) && Array.isArray(v.indizi) && Date.now() - (+v.spiegazioniTentate || 0) > 3600000) {
+        if (v && EcoR.completoIn6(v) && !Array.isArray(v.spiegazioni) && Array.isArray(v.indizi) && Date.now() - (+v.spiegazioniTentate || 0) > 3600000) {
           v.spiegazioniTentate = Date.now(); await st.put(kd, v);
           // in sottofondo: il telefono non aspetta (le prende alla prossima apertura del Daily)
           this.ctx.waitUntil((async () => {
             try { prendiSegreti(this.env); const sp = await scriviSpiegazioni(Cervello.aiCervello(this.env, { fetch: (r) => this.fetch(r) }, TOKEN), v); if (sp) { const w = await st.get(kd); if (w) { w.spiegazioni = sp; await st.put(kd, w); } } } catch (e) {}
           })());
         }
-        if (v) { const { segnalati, storia, spiegazioniTentate, ...pulito } = v; enigma = { ...pulito, daily: true }; }
+        // senza tutte e 6 le lingue niente Daily di Surrexi: le app usano il Daily del catalogo (uguale per tutti, tradotto)
+        if (v && EcoR.completoIn6(v)) { const { segnalati, storia, spiegazioniTentate, ...pulito } = v; enigma = { ...pulito, daily: true }; }
       }
       const t = temaSettimana();
       return Response.json({ giorno: g, enigma, temaSettimana: { id: t.id, nome: t.nome, emoji: t.emoji, dal: t.dal } });
@@ -1500,7 +1507,7 @@ export class Raccolta extends DurableObject {
       const enigmi = Object.keys(chiavi).length ? await st.get(Object.values(chiavi)) : new Map(), out = [];
       for (const g of giorni) {
         const v = chiavi[g] && enigmi.get(chiavi[g]);
-        if (!v) continue;
+        if (!v || !EcoR.completoIn6(v)) continue; // quel giorno le app usano il Daily del catalogo
         const { segnalati, storia, ...pulito } = v;
         out.push({ giorno: g, enigma: { ...pulito, daily: true } });
       }
@@ -1511,7 +1518,10 @@ export class Raccolta extends DurableObject {
       const st = this.ctx.storage, g = oggiRoma(); let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
       const chi = String(b.chi || "");
       if (!/^(@[a-z0-9_.]{3,16}|ospite:[a-z0-9-]{8,40})$/.test(chi)) return Response.json({ errore: "chi" }, { status: 400 });
-      const k = "de:" + g + ":" + chi, prima = await st.get(k), idOggi = await st.get("dy:" + g);
+      const k = "de:" + g + ":" + chi, prima = await st.get(k), idDy = await st.get("dy:" + g);
+      // se il Daily di Surrexi di oggi non è in 6 lingue, le app giocano quello del catalogo: niente controllo sull'id
+      const vDy = idDy ? await st.get("q:" + String(+String(idDy).replace("aehtra-", "")).padStart(9, "0")) : null;
+      const idOggi = vDy && EcoR.completoIn6(vDy) ? idDy : null;
       const risolta = !!b.risolta, indizi = Math.floor(+b.indizi || 0), tent = Math.floor(+b.tentativi || 0), sec = Math.floor(+b.secondi || 0);
       let sospetto = "";
       if (idOggi && b.enigma !== idOggi) sospetto = "enigma diverso da quello di oggi";

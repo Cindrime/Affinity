@@ -11,6 +11,7 @@ import '../widget/tastiera.dart';
 import 'negozio.dart' show Intestazione;
 import 'minigiochi.dart' show moneteMinigioco;
 import 'partita.dart';
+import '../servizi/contenuti_lingua.dart';
 import '../servizi/lingua.dart';
 import '../servizi/categorie_nomi.dart';
 
@@ -102,7 +103,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
         gioco: g,
         enigma: e,
         modo: Modo.classic,
-        titolo: tr('{tema} · LIVELLO {livello}', {'tema': nomeCategoria(m.tema).toUpperCase(), 'livello': k + 1}),
+        titolo: tr('{tema} · LIVELLO {n}', {'tema': nomeTema(m.tema).toUpperCase(), 'n': k + 1}),
         onFine: (p) {
           final s = stelleDa(p);
           if (s > (_stelle[e.id] ?? 0)) {
@@ -142,7 +143,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF14102C),
         icon: const Icon(Icons.inventory_2_rounded, color: kOro, size: 48),
-        title: Text(tr('Forziere di «{tema}»', {'tema': nomeCategoria(m.tema)}), style: serif(21), textAlign: TextAlign.center),
+        title: Text(tr('Forziere di «{tema}»', {'tema': nomeTema(m.tema)}), style: serif(21), textAlign: TextAlign.center),
         content: Text(tr('Hai preso tutte le 30 stelle del mondo.\n+{premioForziere} monete', {'premioForziere': premioForziere}), textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
         actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Grazie!')))],
       ),
@@ -158,7 +159,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
         gioco: g,
         enigma: e,
         modo: Modo.classic,
-        titolo: '👑 BOSS · ${nomeCategoria(m.tema).toUpperCase()}',
+        titolo: '👑 BOSS · ${nomeTema(m.tema).toUpperCase()}',
         limite: const Duration(minutes: 2),
         onFine: (p) => stelle = stelleDa(p),
       ),
@@ -167,7 +168,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
       await _modi.salvaBoss(m.tema, stelle);
       if (prima == 0) await g.progressi.guadagna('avventura-boss', premioBoss, rif: m.tema);
       if (mounted && prima == 0) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Boss di «{tema}» battuto! +{premioBoss} monete', {'tema': nomeCategoria(m.tema), 'premioBoss': premioBoss}))));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Boss di «{tema}» battuto! +{premioBoss} monete', {'tema': nomeTema(m.tema), 'premioBoss': premioBoss}))));
       }
     }
     if (mounted) setState(() {});
@@ -246,7 +247,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                       ),
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         Text(tr('Mondo {i}', {'i': i + 1}), style: const TextStyle(color: kSmorto, fontSize: 11)),
-                        Text(nomeCategoria(_mondi[i].tema), maxLines: 1, overflow: TextOverflow.ellipsis, style: serif(14)),
+                        Text(nomeTema(_mondi[i].tema), maxLines: 1, overflow: TextOverflow.ellipsis, style: serif(14)),
                         Text(ok ? '★ ${_stelleMondo(_mondi[i])}/30' : '🔒', style: const TextStyle(color: kOro, fontSize: 12.5)),
                       ]),
                     ),
@@ -258,7 +259,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
             if (!apertoOk)
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text(tr('Serve almeno 15 stelle nel mondo «{tema}» per entrare qui.', {'tema': nomeCategoria(_mondi[_aperto - 1].tema)}),
+                child: Text(tr('Serve almeno 15 stelle nel mondo «{tema}» per entrare qui.', {'tema': nomeTema(_mondi[_aperto - 1].tema)}),
                     textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
               ),
             Expanded(
@@ -391,7 +392,7 @@ class SchermataCostellazioni extends StatelessWidget {
                         context: context,
                         builder: (c) => AlertDialog(
                           backgroundColor: const Color(0xFF14102C),
-                          title: Text(nomeCategoria(t), style: serif(20)),
+                          title: Text(nomeTema(t), style: serif(20)),
                           content: Column(mainAxisSize: MainAxisSize.min, children: [
                             SizedBox(height: 220, width: 260, child: CustomPaint(painter: _Costellazione(t, per[t]!, ris, grande: true))),
                             Text(tr('{id} stelle accese su {t}', {'id': per[t]!.where((e) => ris.contains(e.id)).length, 't': per[t]!.length}),
@@ -409,7 +410,7 @@ class SchermataCostellazioni extends StatelessWidget {
                           Expanded(child: CustomPaint(size: Size.infinite, painter: _Costellazione(t, per[t]!, ris))),
                           Padding(
                             padding: const EdgeInsets.only(bottom: 8),
-                            child: Text('${nomeCategoria(t)} · ${per[t]!.where((e) => ris.contains(e.id)).length}/${per[t]!.length}',
+                            child: Text('${nomeTema(t)} · ${per[t]!.where((e) => ris.contains(e.id)).length}/${per[t]!.length}',
                                 maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kOroChiaro, fontSize: 12.5)),
                           ),
                         ]),
@@ -523,12 +524,14 @@ class _SchermataSvelaState extends State<SchermataSvela> {
   final List<(String, double)> _provate = [];
 
   Gioco get g => widget.gioco;
-  String get _parola => _parole[_indice];
+  /// La chiave dell'immagine (italiana) e la risposta nella lingua del giocatore.
+  String get _immagine => _parole[_indice];
+  String get _parola => rispostaSvela(_immagine, Lingua.codice.value);
 
   @override
   void initState() {
     super.initState();
-    _parole = immaginiSvela.keys.where((w) => g.sasd.conosce(w)).toList()..shuffle(_rnd);
+    _parole = immaginiSvela.keys.where((w) => g.sasd.conosce(rispostaSvela(w, Lingua.codice.value))).toList()..shuffle(_rnd);
     _parole = _parole.take(5).toList();
     _nuova();
   }
@@ -627,7 +630,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
                     child: Stack(fit: StackFit.expand, children: [
-                      Image.asset(immaginiSvela[_parola]!, fit: BoxFit.cover),
+                      Image.asset(immaginiSvela[_immagine]!, fit: BoxFit.cover),
                       GridView.count(
                         crossAxisCount: _lato,
                         childAspectRatio: 1.35,
@@ -651,7 +654,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
               if (_msg != null) Text(_msg!, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700, fontSize: 16)),
               Expanded(
                 child: ListView(padding: const EdgeInsets.symmetric(horizontal: 24), children: [
-                  if (indovinelloSvela(_parola, Lingua.codice.value) case final versi?) _Indovinello(versi: versi),
+                  if (indovinelloSvela(_immagine, Lingua.codice.value) case final versi?) _Indovinello(versi: versi),
                   for (final (w, p) in _provate.take(4))
                     Text('$w · ${p.toStringAsFixed(0)}%', textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
                 ]),

@@ -298,7 +298,7 @@ class CostellazioneFinale extends StatelessWidget {
           label: Text(tr('Il legame di «{parola}»', {'parola': migliore!.parola}))),
       if (svolta != null)
         Padding(padding: const EdgeInsets.only(top: 8),
-          child: Text(tr('La svolta è stata «{parola}» · +{replaceAll} punti', {'parola': svolta.tentativo.parola, 'replaceAll': svolta.salto.toStringAsFixed(2).replaceAll(".", ",")}),
+          child: Text(tr('La svolta è stata «{parola}» · +{replaceAll} punti', {'parola': svolta.tentativo.parola, 'replaceAll': Lingua.decimale(svolta.salto, 2)}),
             textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700))),
     ]);
   }

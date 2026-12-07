@@ -66,7 +66,9 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
   Widget build(BuildContext context) {
     final giorni = _giorni;
     final pr = g.progressi;
-    final mancanti = giorni == null ? 0 : giorni.where((x) => !pr.dailyGiocato(x.$1)).length;
+    // «saltati» solo i giorni dopo il primo Daily giocato: a un giocatore nuovo non si dice che ne ha saltati 30 (QA 7/12)
+    final primo = pr.giorniDaily.keys.fold<String?>(null, (a, b) => a == null || b.compareTo(a) < 0 ? b : a);
+    final mancanti = giorni == null || primo == null ? 0 : giorni.where((x) => x.$1.compareTo(primo) > 0 && !pr.dailyGiocato(x.$1)).length;
     return Scaffold(
       backgroundColor: kInchiostro,
       body: Cosmo(scena: 'atlante', child: SafeArea(child: Column(children: [
@@ -82,8 +84,10 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
             Text(
               giorni == null
                   ? tr('Carico gli ultimi 30 giorni…')
+                  : primo == null
+                      ? tr('Qui trovi i Daily degli ultimi 30 giorni. Valgono per la serie, ma senza bonus del Daily e senza classifica.')
                   : mancanti == 0
-                      ? tr('Hai giocato tutti i Daily degli ultimi 30 giorni.')
+                      ? tr('Nessun Daily saltato. Puoi giocare anche quelli dei giorni prima: valgono per la serie, ma senza bonus del Daily e senza classifica.')
                       : tr('Hai saltato {mancanti} Daily: recuperali per tenere viva la serie. Valgono per la serie, ma senza bonus del Daily e senza classifica.', {'mancanti': mancanti}),
               style: const TextStyle(color: kSmorto, fontSize: 12.5),
             ),

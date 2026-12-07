@@ -15,9 +15,11 @@ export function storage() {
   };
   const st = {
     mem,
-    get: async (k) => clona(mem.get(k)),
-    put: async (k, v) => { mem.set(k, clona(v)); },
-    delete: async (k) => mem.delete(k),
+    // come Cloudflare: con un elenco di chiavi restituisce una Map delle sole presenti
+    get: async (k) => (Array.isArray(k) ? new Map(k.filter((x) => mem.has(x)).map((x) => [x, clona(mem.get(x))])) : clona(mem.get(k))),
+    // come Cloudflare: put({chiave: valore, ...}) e delete([chiavi]) scrivono più chiavi insieme
+    put: async (k, v) => { if (k && typeof k === "object") { for (const [a, b] of Object.entries(k)) mem.set(a, clona(b)); } else mem.set(k, clona(v)); },
+    delete: async (k) => (Array.isArray(k) ? k.filter((x) => mem.delete(x)).length : mem.delete(k)),
     list: async (o) => lista(mem, o),
     getAlarm: async () => allarme, setAlarm: async (t) => { allarme = t; }, deleteAlarm: async () => { allarme = null; },
     transaction(fn) {
@@ -26,8 +28,8 @@ export function storage() {
         const vista = () => { const m = new Map(mem); for (const k of via) m.delete(k); for (const [k, v] of buf) m.set(k, v); return m; };
         const txn = {
           get: async (k) => (via.has(k) ? undefined : buf.has(k) ? clona(buf.get(k)) : clona(mem.get(k))),
-          put: async (k, v) => { via.delete(k); buf.set(k, clona(v)); },
-          delete: async (k) => { buf.delete(k); via.add(k); },
+          put: async (k, v) => { const e = k && typeof k === "object" ? Object.entries(k) : [[k, v]]; for (const [a, b] of e) { via.delete(a); buf.set(a, clona(b)); } },
+          delete: async (k) => { for (const a of Array.isArray(k) ? k : [k]) { buf.delete(a); via.add(a); } },
           list: async (o) => lista(vista(), o),
         };
         const r = await fn(txn); // se lancia un errore niente viene scritto

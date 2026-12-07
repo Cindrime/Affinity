@@ -18,6 +18,7 @@ import '../servizi/voci_classica.dart';
 import 'allenamento_temi.dart';
 import '../servizi/modi.dart';
 import 'partita.dart';
+import '../servizi/contenuti_lingua.dart';
 import '../servizi/lingua.dart';
 import '../servizi/categorie_nomi.dart';
 
@@ -36,7 +37,7 @@ Future<void> giocaLampo(BuildContext context, Gioco g) async {
   final m = Modi(g.progressi);
   var ancora = true;
   while (ancora && context.mounted) {
-    var serie = 0, punti = 0, trovate = 0, giocate = 0, uscito = false;
+    var serie = 0, punti = 0, trovate = 0, giocate = 0, moneteLampo = 0, uscito = false;
     while (giocate < enigmi && context.mounted) {
       final e = g.enigmaPerTe(spostamento: -40);
       var bonus = 0, risolta = false;
@@ -53,6 +54,7 @@ Future<void> giocaLampo(BuildContext context, Gioco g) async {
             risolta = true;
             bonus = ((limite.inSeconds - p.durata.inSeconds).clamp(0, 90) ~/ 3) + serie * 2;
             g.progressi.guadagna('lampo', bonus);
+            moneteLampo += bonus;
           },
         ),
       ));
@@ -75,7 +77,7 @@ Future<void> giocaLampo(BuildContext context, Gioco g) async {
     if (!context.mounted) return;
     ancora = await showDialog<bool>(
       context: context,
-      builder: (c) => _FineLampo(gioco: g, punti: punti, trovate: trovate, giocate: giocate, record: record,
+      builder: (c) => _FineLampo(gioco: g, punti: punti, trovate: trovate, giocate: giocate, record: record, moneteLampo: moneteLampo,
           migliore: m.recordLampo, incompleta: uscito && giocate < enigmi),
     ) == true;
   }
@@ -85,8 +87,10 @@ Future<void> giocaLampo(BuildContext context, Gioco g) async {
 class _FineLampo extends StatelessWidget {
   final Gioco gioco;
   final int punti, trovate, giocate, migliore;
+  /// Monete del bonus Lampo (tempo avanzato e serie), oltre a quelle di ogni parola: prima non si vedevano (QA 7/12).
+  final int moneteLampo;
   final bool record, incompleta;
-  const _FineLampo({required this.gioco, required this.punti, required this.trovate, required this.giocate,
+  const _FineLampo({required this.gioco, this.moneteLampo = 0, required this.punti, required this.trovate, required this.giocate,
       required this.record, required this.migliore, required this.incompleta});
 
   @override
@@ -97,6 +101,10 @@ class _FineLampo extends StatelessWidget {
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(trN(punti, '{n} punto', '{n} punti'), style: serif(34, color: kOroChiaro)),
           Text(tr('{trovate} trovate su {giocate}{testo}', {'trovate': trovate, 'giocate': giocate, 'testo': incompleta ? tr(' (sessione interrotta)') : ''}), style: const TextStyle(color: kSmorto)),
+          if (moneteLampo > 0) ...[
+            const SizedBox(height: 4),
+            Text(tr('Bonus Lampo per velocità e serie: +{monete} monete', {'monete': moneteLampo}), textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
+          ],
           const SizedBox(height: 6),
           Text(tr('Il tuo record: {migliore}', {'migliore': migliore}), style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
           if (gioco.account.registrato) ...[
@@ -1118,7 +1126,7 @@ class _SchermataCreaEnigmaState extends State<SchermataCreaEnigma> {
     String? err;
     if (!g.account.registrato) {
       err = tr('Serve un account per proporre enigmi.');
-    } else if (parola.isEmpty || (italiano && !g.sasd.conosce(parola))) {
+    } else if (parola.isEmpty || (italiano && !g.sasdItaliano.conosce(parola))) {
       err = tr('Non conosco la parola «{parola}»: scegline un\'altra.', {'parola': parola});
     } else if (indizi.any((t) => t.isEmpty)) {
       err = tr('Scrivi tutti e 5 gli indizi.');
@@ -1374,7 +1382,7 @@ class _Tema extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           if (medaglia > 0) MedagliaPodio(4-medaglia,lato:22),
-          Expanded(child: Text(nomeCategoria(tema), style: serif(17, color: kOroTitolo, spacing: .02))),
+          Expanded(child: Text(nomeTema(tema), style: serif(17, color: kOroTitolo, spacing: .02))),
           Text('${presi.length}/${enigmi.length}', style: const TextStyle(color: kOro, fontWeight: FontWeight.w700)),
         ]),
         const SizedBox(height: 6),

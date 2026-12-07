@@ -1,10 +1,11 @@
-import 'lingua.dart';
+import 'contenuti_lingua.dart';
 
 /// Nome di una categoria, sottocategoria o tema nella lingua del giocatore.
 /// I nomi in assets/dati/categorie.json sono in italiano (e sono anche le chiavi dei dati):
 /// si traducono solo dove si mostrano. Un nome nuovo arrivato dal server senza traduzione
 /// resta in italiano.
-String nomeCategoria(String nome) => tr(nome);
+/// I 25 temi hanno i nomi curati in [nomeTema]; le categorie passano da tr().
+String nomeCategoria(String nome) => nomeTema(nome);
 
 /// Elenco dei nomi di oggi, così tool/lingue/controlla.py li vede come frasi da tradurre.
 // no-tr: inizio

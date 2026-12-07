@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'partita.dart';
+import 'testo.dart';
 
 /// Un personaggio che commenta i tentativi.
 class Personaggio {
@@ -46,20 +47,6 @@ class Personaggio {
   }
 }
 
-/// Traduzione delle battute: l'app la collega alla sua `tr` (lingua del giocatore).
-/// Le battute sono scritte in italiano con i segnaposti tra graffe, come nell'app:
-/// `tr('Salto di {salto} punti', {'salto': '12,5'})`. Senza app restano in italiano.
-String Function(String italiano, [Map<String, Object?>? valori]) traduciCommento = _italiano;
-
-String _italiano(String t, [Map<String, Object?>? v]) {
-  var s = t;
-  v?.forEach((k, x) => s = s.replaceAll('{$k}', '$x'));
-  return s;
-}
-
-/// Il nome breve del campo di un personaggio nella lingua del giocatore.
-String campoDi(Personaggio p) => p.campo.isEmpty ? '' : traduciCommento(p.campo);
-
 class Commento {
   final Personaggio chi;
   final String frase;
@@ -83,7 +70,7 @@ class Regista {
     specialista = Personaggio.specialista(tema, risolti);
     final s = specialista;
     if (s == null) return null;
-    return Commento(s, traduciCommento(_scegli([
+    return Commento(s, _scegli([
       switch (s.id) {
         'nova' => 'Partiamo da ciò che osservi. Cosa suggerisce il primo indizio?',
         'atlas' => 'Cerchiamo un punto fermo nel primo indizio: luogo, direzione o distanza?',
@@ -91,20 +78,21 @@ class Regista {
         'nyx' => 'Quale immagine ti lascia il primo indizio?',
         _ => 'Leggi il primo indizio ad alta voce. Quale parola ti viene in mente?',
       },
-    ])));
+    ], const {}));
   }
 
   List<Personaggio> disponibili(int risolti) => Personaggio.tutti.where((p) => risolti >= p.sblocco).toList();
 
-  String _scegli(List<String> frasi) {
+  /// Sceglie una frase (italiana, con segnaposto) non ancora usata e la restituisce tradotta.
+  String _scegli(List<String> frasi, Map<String, Object?> valori) {
     final libere = frasi.where((f) => !_usate.contains(f)).toList();
     final f = (libere.isEmpty ? frasi : libere)[_rnd.nextInt((libere.isEmpty ? frasi : libere).length)];
     _usate.add(f);
     if (_usate.length > 40) _usate.remove(_usate.first);
-    return f;
+    return traduciMotore(f, valori);
   }
 
-  String _pct(double p) => p.toStringAsFixed(2).replaceAll('.', ',');
+  String _pct(double p) => decimaleMotore(p, 2);
 
   /// Commento dopo un tentativo, o null se è meglio restare in silenzio.
   Commento? dopo(Partita p, Esito e, {int risolti = 0}) {
@@ -113,12 +101,14 @@ class Regista {
     final ok = disponibili(risolti).map((x) => x.id).toSet();
     final w = t.parola, pct = t.percentuale, n = p.tentativi.length;
     final prec = p.classifica.where((x) => x.parola != w).map((x) => x.parola).toList();
+    final valori = <String, Object?>{
+      'w': w, 'n': n, 'pct': _pct(pct), 'salto': _pct(e.salto), 'passi': e.combo + 1,
+      'altra': prec.isEmpty ? '' : prec.first,
+    };
 
     // Ogni battuta resta alla voce per cui è stata scritta.
-    final v = <String, Object?>{'w': w, 'n': n, 'pct': _pct(pct), 'salto': _pct(e.salto), 'passi': e.combo + 1,
-      if (prec.isNotEmpty) 'prima': prec.first};
     Commento c(Personaggio chi, List<String> frasi) =>
-        Commento(chi, traduciCommento(_scegli(frasi), v));
+        Commento(chi, _scegli(frasi, valori));
 
     if (e.tipo == TipoEsito.risolto) {
       _silenzio = 0;
@@ -137,7 +127,7 @@ class Regista {
     _silenzio = 0;
 
     if (ok.contains('echo') && prec.isNotEmpty && pct >= 30 && _rnd.nextDouble() < .3) {
-      return c(Personaggio.echo, ['Rileggi «{w}» e «{prima}» insieme agli indizi: quale collegamento torna?', 'Tra «{prima}» e «{w}», quale si accorda meglio con gli indizi?', 'Riparti dalle tue parole: «{w}» e «{prima}».']);
+      return c(Personaggio.echo, ['Rileggi «{w}» e «{altra}» insieme agli indizi: quale collegamento torna?', 'Tra «{altra}» e «{w}», quale si accorda meglio con gli indizi?', 'Riparti dalle tue parole: «{w}» e «{altra}».']);
     }
     if (ok.contains('nyx') && pct >= 40 && pct < 70 && _rnd.nextDouble() < .3) {
       return c(Personaggio.nyx, ['«{w}» suggerisce un oggetto, un luogo o una sensazione?', 'Ripensa a «{w}» attraverso gli indizi già aperti.', 'Ripensa a «{w}»: a cosa ti fa pensare il primo indizio?']);
@@ -157,7 +147,7 @@ class Regista {
     if (ok.contains('loki')) {
       return c(Personaggio.loki, [
         if (pct < 25) '«{w}» rimane al {pct}%. Io cambierei pista.',
-        if (prec.isNotEmpty) 'Io rimetterei «{prima}» accanto al primo indizio. Cosa hanno in comune?',
+        if (prec.isNotEmpty) 'Io rimetterei «{altra}» accanto al primo indizio. Cosa hanno in comune?',
         'Prova a usare «{w}» in una frase. Quale altra parola salta fuori?',
       ]);
     }
@@ -174,6 +164,6 @@ class Regista {
       'echo' => ['Leggi ad alta voce il nuovo indizio: a cosa lo associ?', 'Indizio {numero}. Quale delle tue parole torna alla mente?'],
       _ => ['Indizio {numero} aperto. Confrontalo con le parole già provate.', 'Nuovo dato: verifica quali ipotesi sono ancora compatibili.'],
     };
-    return Commento(chi, traduciCommento(_scegli(frasi), {'numero': numero}));
+    return Commento(chi, _scegli(frasi, {'numero': numero}));
   }
 }

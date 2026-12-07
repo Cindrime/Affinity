@@ -130,7 +130,7 @@ class _SchermataProvaState extends State<SchermataProva> {
                   Expanded(
                     child: Text(
                         _esiti[i] == null
-                            ? tr('Enigma {i}{testo}', {'i': i + 1, 'testo': i < _enigmi.length ? ' · ${tr(Enigma.nomiDifficolta[g.difficoltaDi(_enigmi[i])] ?? '')}' : ''})
+                            ? tr('Enigma {i}{testo}', {'i': i + 1, 'testo': i < _enigmi.length ? ' · ${Enigma.nomeDifficoltaDi(g.difficoltaDi(_enigmi[i])) ?? ''}' : ''})
                             : tr(_esiti[i]! ? '«{parola}» trovata' : '«{parola}» sfuggita', {'parola': i < _enigmi.length ? _enigmi[i].parola : '?'}),
                         style: const TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w600)),
                   ),

@@ -61,7 +61,7 @@ class _SchermataFiloState extends State<SchermataFilo> {
     var meglio = -1.0;
     for (var i = 0; i < parole.length; i++) {
       for (var j = i + 1; j < parole.length; j++) {
-        if (g.sasd.percentuali?.contiene(parole[i]) != true) continue;
+        if (!(g.sasd.percentuali?.contiene(parole[i]) ?? g.sasd.conosce(parole[i]))) continue;
         final v = g.sasd.valuta(g.perParola(parole[i]), parole[j]).percentuale ?? 0;
         if (v > meglio) {
           meglio = v;

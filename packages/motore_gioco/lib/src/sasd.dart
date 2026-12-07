@@ -21,7 +21,25 @@ class Affinita {
   /// Se la parola è stata corretta, quella scritta davvero (per mostrare «bicchere → bicchiere»).
   final String? correttaDa;
 
-  const Affinita(this.percentuale, this.parola, {this.esatta = false, this.correttaDa, this.datiMancanti = false, this.motivo, this.legame});
+  /// Parola sconosciuta: fino a 3 parole vere vicine per «Forse intendevi…?» (mai la soluzione).
+  final List<String> suggerimenti;
+
+  const Affinita(this.percentuale, this.parola, {this.esatta = false, this.correttaDa, this.datiMancanti = false, this.motivo, this.legame, this.suggerimenti = const []});
+}
+
+/// Cosa voleva scrivere il giocatore, prima di calcolare la percentuale (vedi [Sasd.riconosci]).
+class Riconosciuta {
+  /// La parola da valutare (corretta se serviva); null se non si capisce.
+  final String? parola;
+  final bool esatta;
+
+  /// Vero se la parola vale per un'equivalenza approvata dall'admin.
+  final bool equivalenza;
+
+  /// La parola scritta davvero, se è stata corretta.
+  final String? correttaDa;
+  final List<String> suggerimenti;
+  const Riconosciuta(this.parola, {this.esatta = false, this.equivalenza = false, this.correttaDa, this.suggerimenti = const []});
 }
 
 /// SASD (Sistema di Affinità Semantica Dinamica), versione leggera per il telefono.
@@ -130,7 +148,7 @@ class Sasd {
     String? migliore;
     var punteggio = minimo;
     final n = math.min(comuni, parole.length);
-    final soloLettere = RegExp(r'^[a-zàèéìòù]{4,14}$');
+    final soloLettere = RegExp(r'^[a-zàèéìòùáíóúçâêîôûãõñäöüßëïœæ]{4,14}$');
     for (var w = 60; w < n; w++) {
       if (w == i || w == j) continue;
       final nw = _norme[w];
@@ -198,7 +216,7 @@ class Sasd {
     final vietate = {for (final w in [...indizi, ...escludi]) radice(normalizza(w))};
     final parole = _indice.keys.toList(growable: false);
     final n = math.min(comuni, parole.length);
-    final soloLettere = RegExp(r'^[a-zàèéìòù]{3,14}$');
+    final soloLettere = RegExp(r'^[a-zàèéìòùáíóúçâêîôûãõñäöüßëïœæ]{3,14}$');
     final migliori = <(double, String)>[];
     for (var w = 60; w < n; w++) {
       final nw = _norme[w];
@@ -240,71 +258,167 @@ class Sasd {
   }
 
   /// Parole del vocabolario divise per lunghezza (solo lettere), preparate alla prima correzione.
-  /// Per ogni lunghezza: (parola, parola senza accenti).
-  List<List<(String, String)>>? _perLunghezza;
-  List<List<(String, String)>> get _gruppi {
+  /// Per ogni lunghezza: (parola, parola senza accenti, lettere presenti come bit).
+  List<List<(String, String, int)>>? _perLunghezza;
+  List<List<(String, String, int)>> get _gruppi {
     final g = _perLunghezza;
     if (g != null) return g;
-    final out = List<List<(String, String)>>.generate(41, (_) => <(String, String)>[]);
-    final soloLettere = RegExp(r'^[a-zàèéìíòóùú]+$');
+    final out = List<List<(String, String, int)>>.generate(41, (_) => <(String, String, int)>[]);
+    final soloLettere = RegExp(r'^[a-zàèéìòùáíóúçâêîôûãõñäöüßëïœæ]+$');
     for (final p in _indice.keys) {
       if (p.length < 2 || p.length > 40 || !soloLettere.hasMatch(p)) continue;
-      out[p.length].add((p, senzaAccenti(p)));
+      final ps = senzaAccenti(p);
+      out[ps.length.clamp(2, 40)].add((p, ps, _lettere(ps)));
     }
     return _perLunghezza = out;
   }
 
+  /// Le lettere di una parola come bit (filtro veloce prima della distanza vera).
+  static int _lettere(String s) {
+    var m = 0;
+    for (final c in s.codeUnits) {
+      m |= 1 << ((c - 97) & 31);
+    }
+    return m;
+  }
+
+  static int _bit(int x) {
+    var n = 0;
+    while (x != 0) {
+      x &= x - 1;
+      n++;
+    }
+    return n;
+  }
+
+  /// Soglia della correzione automatica: mezzo errore fino a 5 lettere (solo tasto vicino, lettere
+  /// invertite o doppia), un errore da 6 a 8 lettere, un errore e mezzo da 9 lettere in su.
+  static double sogliaRefuso(int lettere) => lettere <= 5 ? .5 : lettere <= 8 ? 1.0 : 1.5;
+
+  /// Parole vere vicine a una parola che non esiste, dalla più vicina (a pari distanza la più comune).
+  /// Guarda il vocabolario e, se date, anche le [risposte] (soluzioni di più parole o fuori vocabolario).
+  List<(String, double)> _vicine(String t, double limite, Iterable<String> risposte) {
+    final out = <(String, double, int)>[];
+    final viste = <String>{};
+    final mt = _lettere(t);
+    // ogni errore da mezzo punto cambia al massimo due lettere dell'insieme: le parole troppo diverse si saltano
+    final maxDiverse = (limite * 4).floor();
+    final dl = (limite * 2).floor();
+    for (var len = math.max(2, t.length - dl); len <= math.min(40, t.length + dl); len++) {
+      for (final (p, ps, mp) in _gruppi[len]) {
+        if (_bit(mt ^ mp) > maxDiverse) continue;
+        final d = distanzaTastiera(t, ps, limite: limite);
+        if (d <= limite && viste.add(p)) out.add((p, d, _indice[p]!));
+      }
+    }
+    for (final r in risposte) {
+      final rp = _piana(r);
+      if (rp.isEmpty || viste.contains(r)) continue;
+      final d = distanzaTastiera(t, rp, limite: limite);
+      if (d <= limite && viste.add(r)) out.add((r, d, -1));
+    }
+    out.sort((a, b) => a.$2 != b.$2 ? a.$2.compareTo(b.$2) : a.$3.compareTo(b.$3));
+    return [for (final x in out) (x.$1, x.$2)];
+  }
+
+  /// Senza accenti, spazi, trattini e apostrofi: «pavoreal» = «pavo real», «citta» = «città».
+  static String _piana(String s) => senzaAccenti(normalizza(s)).replaceAll(RegExp(r"[\s'-]"), '');
+
   /// Correzione automatica SICURA di una parola che non esiste (idea refusi 2, dicembre 2026):
-  /// corregge solo se c'è UNA SOLA parola vera più vicina di tutte le altre, entro la soglia
-  /// (mezzo errore fino a 5 lettere: solo tasto vicino, lettere invertite o doppia; un errore da 6 lettere).
-  /// Restituisce null se non è sicura: allora resta «Non conosco».
+  /// corregge solo se c'è UNA SOLA parola vera più vicina di tutte le altre, entro [sogliaRefuso].
+  /// Restituisce null se non è sicura: allora resta «Non conosco» (con i suggerimenti).
   String? correzioneSicura(String scritta) {
     final t = senzaAccenti(normalizza(scritta));
     if (t.length < 4 || t.length > 40 || _indice.containsKey(t)) return null;
-    final lim = t.length <= 5 ? .5 : 1.0;
-    String? migliore;
-    var dMin = 99.0, pari = 0;
-    for (var len = math.max(2, t.length - 2); len <= math.min(40, t.length + 2); len++) {
-      for (final (p, ps) in _gruppi[len]) {
-        final d = distanzaTastiera(t, ps, limite: lim);
-        if (d > lim) continue;
-        if (d < dMin) {
-          dMin = d;
-          migliore = p;
-          pari = 1;
-        } else if (d == dMin && ps != senzaAccenti(migliore!)) {
-          pari++;
-        }
+    final v = _vicine(t, sogliaRefuso(t.length), const []);
+    if (v.isEmpty) return null;
+    final distinte = {for (final x in v) if (x.$2 == v.first.$2) senzaAccenti(x.$1)};
+    return distinte.length == 1 ? v.first.$1 : null;
+  }
+
+  /// Riconosce cosa voleva scrivere il giocatore (errori di battitura, dicembre 2026), senza percentuali:
+  ///  - la soluzione vale anche senza accenti, spazi o apostrofi («citta» = «città»), tranne quando la
+  ///    parola scritta è un'altra parola vera e più comune («papa» non è «papà»);
+  ///  - una parola che non esiste viene corretta se la parola vera più vicina è una sola
+  ///    (o se è la soluzione stessa a mezzo errore: un solo tasto sbagliato);
+  ///  - altrimenti [Riconosciuta.parola] è null e [Riconosciuta.suggerimenti] propone fino a 3 parole
+  ///    vicine per «Forse intendevi…?». La soluzione e le parole con la sua stessa radice non ci sono mai:
+  ///    chi tira a indovinare non riceve aiuti.
+  Riconosciuta riconosci(Enigma e, String tentativo) {
+    final scritta = normalizza(tentativo);
+    final esatte = formeEsatte(e);
+    if (esatte.contains(scritta)) return Riconosciuta(scritta, esatta: true);
+    final piana = _piana(scritta);
+    final iScritta = _indicePercentuale(scritta);
+    for (final x in esatte) {
+      if (_piana(x) != piana) continue;
+      // in italiano «papa» (parola vera, più comune di «papà») resta una parola a sé
+      final ix = _indicePercentuale(x);
+      if (percentuali == null || iScritta == null || ix == null || iScritta > ix) {
+        return Riconosciuta(x, esatta: true, correttaDa: _mostraCorrezione(x, scritta));
       }
     }
-    return pari == 1 ? migliore : null;
+    if (iScritta != null) return Riconosciuta(scritta);
+    final equivalente = _equivalenze[senzaAccenti(scritta)];
+    // un'equivalenza dell'admin dà la percentuale di una parola conosciuta, mai la soluzione
+    if (equivalente != null) return Riconosciuta(esatte.contains(equivalente) ? null : equivalente, equivalenza: true);
+    final t = senzaAccenti(scritta);
+    if (t.length < 4 || t.length > 40) return Riconosciuta(null);
+    final soglia = sogliaRefuso(t.length);
+    final vicine = _vicine(t, soglia + .5, esatte.where((x) => !_indice.containsKey(x)));
+    final migliori = vicine.where((x) => x.$2 <= soglia && x.$2 == (vicine.isEmpty ? 0 : vicine.first.$2)).toList();
+    final soluzione = migliori.where((x) => esatte.contains(x.$1)).firstOrNull;
+    final distinte = {for (final x in migliori) senzaAccenti(x.$1)};
+    // la soluzione tra le parole più vicine: il giocatore voleva scrivere quella (sta risolvendo questo enigma)
+    if (soluzione != null) {
+      return Riconosciuta(soluzione.$1, esatta: true, correttaDa: scritta);
+    }
+    // un'altra parola si corregge da sola solo per uno sbaglio da niente (tasto vicino, lettere invertite,
+    // doppia; un errore intero solo da 9 lettere): «biccere» non diventa «viceré», ma lo propone
+    final daSola = t.length >= 9 ? 1.0 : .5;
+    if (soluzione == null && distinte.length == 1 && migliori.first.$2 <= daSola) return Riconosciuta(migliori.first.$1, correttaDa: scritta);
+    // niente di sicuro: suggerimenti, mai la soluzione né parole della sua famiglia
+    String radice(String x) => x.length <= 4 ? x : x.substring(0, math.max(4, x.length - 2));
+    final vietate = {for (final x in esatte) radice(_piana(x))};
+    final suggerimenti = <String>[];
+    for (final (p, _) in vicine) {
+      final pp = _piana(p);
+      if (esatte.contains(p) || vietate.any((r) => pp.startsWith(r) || r.startsWith(radice(pp)))) continue;
+      // solo parole comuni (le prime 30.000 del vocabolario, che è in ordine di frequenza)
+      final ip = _indice[p];
+      if (ip == null || ip > 30000 || suggerimenti.any((s) => _piana(s) == pp)) continue;
+      suggerimenti.add(p);
+      if (suggerimenti.length == 3) break;
+    }
+    return Riconosciuta(null, suggerimenti: suggerimenti);
   }
+
+  /// La correzione si mostra solo se cambia qualcosa di visibile oltre al maiuscolo.
+  static String? _mostraCorrezione(String giusta, String scritta) => giusta == scritta ? null : scritta;
 
   Affinita valuta(Enigma e, String tentativo) {
     final scritta = normalizza(tentativo);
     final originale = tentativo.trim().toLowerCase().replaceAll('’', "'").replaceAll('`', "'").replaceAll(RegExp(r'\s+'), ' ');
     if (scritta.isEmpty || scritta != originale) return Affinita(null, originale);
-    final esatte = formeEsatte(e);
-    if (esatte.contains(scritta)) return Affinita(100, scritta, esatta: true);
-    var t = scritta;
-    final equivalente = _equivalenze[senzaAccenti(t)];
-    if (_indicePercentuale(t) == null) {
-      t = equivalente ?? correzioneSicura(t) ?? t;
-      if (esatte.contains(t)) return Affinita(null, scritta);
-    }
+    final r = riconosci(e, tentativo);
+    final t = r.parola;
+    if (t == null) return Affinita(null, scritta, suggerimenti: r.suggerimenti);
+    // la parola mostrata: quella scritta se vale per l'admin (equivalenza), sennò quella corretta
+    final mostrata = r.equivalenza ? scritta : t;
+    if (r.esatta) return Affinita(100, mostrata, esatta: true, correttaDa: r.correttaDa);
     final indice = _indicePercentuale(t);
     if (indice == null) return Affinita(null, scritta);
     // Lingue senza archivio di percentuali (en, es, pt, fr, de: dicembre 2026): si calcola dai vettori,
     // in base a quante parole del vocabolario sono più vicine alla soluzione del tentativo.
     if (percentuali == null) {
       final pr = percentualeDaVettori(e.parola, t);
-      return Affinita(pr, equivalente == null ? t : scritta, correttaDa: t != scritta && equivalente == null ? scritta : null);
+      return Affinita(pr, mostrata, correttaDa: r.correttaDa);
     }
     final pct = percentuali?.leggi(e.parola, indice);
-    return Affinita(pct, equivalente == null ? t : scritta,
+    return Affinita(pct, mostrata,
         motivo: percentuali?.motivo(e.parola, indice),
         legame: percentuali?.legame(e.id, e.parola, t),
-        correttaDa: t != scritta && equivalente == null ? scritta : null, datiMancanti: pct == null);
+        correttaDa: r.correttaDa, datiMancanti: pct == null);
   }
 
   /// Vettore di una parola; per le risposte di più parole («pavo real») la media dei pezzi.

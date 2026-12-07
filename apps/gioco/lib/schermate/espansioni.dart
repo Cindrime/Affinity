@@ -123,7 +123,10 @@ class _EspansioniNegozioState extends State<EspansioniNegozio> {
   void _avvisa(String testo) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(testo)));
 
   Enigma? _demo(Map dati) {
-    if (dati['demo'] is Map) return Enigma.daJson(Map<String, dynamic>.from(dati['demo']));
+    if (dati['demo'] is Map) {
+      final d = Enigma.daJson(Map<String, dynamic>.from(dati['demo'])).inLingua(Lingua.codice.value);
+      if (d.disponibileIn(Lingua.codice.value)) return d;
+    }
     final g=widget.gioco;
     final categorie=(dati['categorie'] as Map? ?? {}).keys.map((v)=>v.toString().toLowerCase()).toSet();
     final tema=_temaAlbum(dati).toLowerCase();
@@ -237,7 +240,9 @@ class _EspansioniNegozioState extends State<EspansioniNegozio> {
         final Enigma? enigma = dato is Map
             ? Enigma.daJson(Map<String, dynamic>.from(dato))
             : widget.gioco.catalogo.perId(dato.toString());
-        if (enigma != null) enigmi.add(enigma);
+        // nella lingua del giocatore; quelli senza traduzione non escono (mai in italiano in un'altra lingua)
+        final l = enigma?.inLingua(Lingua.codice.value);
+        if (l != null && l.disponibileIn(Lingua.codice.value)) enigmi.add(l);
       } catch (_) {}
     }
     return enigmi;
