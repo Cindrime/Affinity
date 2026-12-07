@@ -7,6 +7,8 @@
 // più vincere né comprare, ma chi l'ha già vinto se lo tiene: per questo resta nel manifesto.
 // I titoli non entrano mai nel catalogo: si meritano giocando (scelta di Andrei).
 
+import { SPESA_MAX } from "./config.js";
+
 export const LINGUE = ["it", "en", "es", "pt", "fr", "de"];
 const NOMI_LINGUE = { it: "italiano", en: "inglese", es: "spagnolo", pt: "portoghese (Brasile)", fr: "francese", de: "tedesco" };
 
@@ -74,8 +76,9 @@ export function pulisciPremio(b, vecchia) {
   const dal = data(b.dal), al = data(b.al);
   if (dal && al && Date.parse(al) <= Date.parse(dal)) return [null, "La data di fine deve venire dopo quella di inizio."];
   if ((misura === "partiteEvento" || misura === "vittorieEvento") && !(dal && al)) return [null, "Per le regole «durante l'evento» servono le date di inizio e fine."];
-  const prezzo = b.prezzo == null || b.prezzo === "" ? null : intero(b.prezzo, 1, 100000);
-  if (b.prezzo != null && b.prezzo !== "" && prezzo == null) return [null, "Il prezzo deve essere un numero di monete da 1 a 100000."];
+  const prezzo = b.prezzo == null || b.prezzo === "" ? null : intero(b.prezzo, 1, SPESA_MAX);
+  // oltre SPESA_MAX il server rifiuterebbe la spesa e il premio resterebbe gratis sul telefono
+  if (b.prezzo != null && b.prezzo !== "" && prezzo == null) return [null, `Il prezzo deve essere un numero di monete da 1 a ${SPESA_MAX}.`];
   const v = {
     id: vecchia?.id, tipo, nome, come, rarita, regola, prezzo,
     stato: vecchia?.stato || "bozza", prompt: testo(b.prompt, 800),
@@ -119,8 +122,8 @@ export function pulisciBundle(b, vecchia, idValidi) {
     }
   }
   if (!contenuto.length) return [null, "Il bundle è vuoto: aggiungi almeno una cosa."];
-  const prezzo = intero(b.prezzo, 1, 1000000);
-  if (prezzo == null) return [null, "Serve il prezzo in monete."];
+  const prezzo = intero(b.prezzo, 1, SPESA_MAX);
+  if (prezzo == null) return [null, `Serve il prezzo in monete, da 1 a ${SPESA_MAX}.`];
   const dal = data(b.dal), al = data(b.al);
   if (dal && al && Date.parse(al) <= Date.parse(dal)) return [null, "La data di fine deve venire dopo quella di inizio."];
   const v = {

@@ -239,7 +239,7 @@ export const VOCI = {
   "categoria-medaglia": { tipo: "fisso", monete: 30, perChiave: true, giornoMax: 300 }, // sottocategoria finita (rif = categoria|sotto)
   "costellazione": { tipo: "fisso", monete: 50, perChiave: true, giornoMax: 500 }, // tema completo nella Raccolta
   "missione": { tipo: "fisso", monete: 20, perChiave: true, giornoMax: 60 },
-  "stagione": { tipo: "tetto", max: 1000, perChiave: true, giornoMax: 3000 },
+  "stagione": { tipo: "tetto", max: 500, perChiave: true, giornoMax: 1200 }, // un livello del pass vale al massimo 300 (+200 se non c'è cornice); tutto il pass ~1.150
   "loki": { tipo: "tetto", max: 100, unaVolta: true },
 };
 export const PREMI_ACCESSO = [10, 15, 20, 25, 30, 40, 50];
