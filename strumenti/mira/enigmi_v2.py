@@ -244,6 +244,9 @@ def prova_giocatore(p, l, indizi, solo_inizio=False):
         pos = indovinata(p, l, tent)
         esito[f"dopo_{k}"] = {"tentativi": tent, "posizione": None if pos is None else pos + 1, "ok": regola(pos)}
         if not regola(pos):
+            if k <= 2 and tent:  # chi corregge deve sapere dove porta l'indizio, sennò cambia le parole e non il fatto
+                problema += (f" (con {'questo indizio' if k == 1 else 'i primi due indizi'} il giocatore ha pensato a: "
+                             + ", ".join(tent) + "; scegli un fatto vero anche per molte cose diverse da queste)")
             prob.setdefault(idx, []).append(problema)
     return esito, prob
 
@@ -580,9 +583,12 @@ def main():
             lingue = lingue_di(rec)
             for tentativo_madre in range(2):  # una madre che non regge si riscrive da capo una volta, poi la parola si scarta
                 for _ in range(3):  # a volte Mira scrive 4 indizi: si riscrive invece di scartare
-                    r = chiama(MADRE, json.dumps({"parola_nascosta": chiave, "categoria": p.cat,
-                                                  "da_non_usare_mai": sorted({w for l in LINGUE for w in p.accettate(l)})},
-                                                 ensure_ascii=False), temperatura=0.5 + 0.2 * tentativo_madre)
+                    dati_madre = {"parola_nascosta": chiave, "categoria": p.cat,
+                                  "da_non_usare_mai": sorted({w for l in LINGUE for w in p.accettate(l)})}
+                    if tentativo_madre:  # la seconda madre sa perché la prima non reggeva
+                        dati_madre["scheda_precedente_scartata"] = {"indizi": it.get("indizi"), "perche": it.get("motivo", "")[:900],
+                                                                    "consiglio": "i primi due indizi devono essere molto più generali"}
+                    r = chiama(MADRE, json.dumps(dati_madre, ensure_ascii=False), temperatura=0.5 + 0.2 * tentativo_madre)
                     madre, tipi_m = r.get("indizi") or [], pulisci_tipi(r.get("tipi"))
                     if len(madre) == 5:
                         break
@@ -597,10 +603,18 @@ def main():
             else:
                 madre, tipi_m = it["indizi"], it["tipi"]
                 rec["madre"] = madre
-                for l in [x for x in lingue if x != "it"]:
-                  for tentativo in range(2):
+                altre = [x for x in lingue if x != "it"]
+                # una terza resa solo se manca una lingua sola: l'enigma è quasi pronto (giro del 7/12)
+                giri_lingue = [(l, range(2)) for l in altre] + [(None, None)]
+                for l, tentativi in giri_lingue:
+                  if l is None:
+                    mancano = [x for x in altre if rec["versioni"].get(x, {}).get("scartata", True)]
+                    if len(mancano) != 1:
+                        break
+                    l, tentativi = mancano[0], range(2, 3)
+                  for tentativo in tentativi:
                    try:
-                    log(f"{chiave}: resa in {NOMI[l]}" + (" (seconda resa)" if tentativo else ""))
+                    log(f"{chiave}: resa in {NOMI[l]}" + ("", " (seconda resa)", " (terza resa, ultima lingua mancante)")[tentativo])
                     forme = ", ".join(p.accettate(l)) or p.per_lingua[l]["parola"]
                     for _ in range(3):
                         r = chiama(RESA.format(lingua=NOMI[l], parola=p.per_lingua[l]["parola"], forme=forme),
