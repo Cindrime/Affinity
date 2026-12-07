@@ -1233,8 +1233,12 @@ export class Raccolta extends DurableObject {
         let n = (await st.get("qN")) || 0, salvati = 0; const ora = new Date().toISOString();
         for (const x of arr.slice(0, 200)) {
           if (!x || typeof x.parola !== "string" || !Array.isArray(x.indizi) || x.indizi.length < 3) continue;
-          const dk = "qd:" + x.parola.toLowerCase().trim().slice(0, 60);
+          // gli enigmi v2 di Mira (6 lingue, 7/12/2026) entrano anche se la parola c'era già in una versione vecchia:
+          // l'admin sceglie quale tenere. Tra loro, i v2 restano uno per parola.
+          const v2 = x.origine === "mira-v2";
+          const dk = (v2 ? "qd2:" : "qd:") + x.parola.toLowerCase().trim().slice(0, 60);
           if (await st.get(dk)) continue;
+          if (v2 && await st.get("qd:" + x.parola.toLowerCase().trim().slice(0, 60))) x.versioneNuova = true;
           await st.put(dk, 1);
           // dal 1/12/2026 Aethra sceglie da sola in quale espansione va ogni enigma (o ne crea una nuova)
           let perEsp = x.perEspansione ? String(x.perEspansione) : null;
