@@ -1269,8 +1269,11 @@ export async function ruotaGira(cx, b) {
       if ((await txn.get("rgg:" + uid)) === giorno) return J({ errore: "Il giro gratis di oggi l'hai già fatto." }, 409);
       await txn.put("rgg:" + uid, giorno);
     } else {
+      const gk = "rgp:" + uid + ":" + giorno, giri = (await txn.get(gk)) || 0;
+      if (giri >= C.RUOTA_GIRI_PAGATI_GIORNO) return J({ errore: "Per oggi hai fatto tutti i " + C.RUOTA_GIRI_PAGATI_GIORNO + " giri. La ruota torna domani.", codice: "tetto" }, 429);
       const m = await L.muoviTxn(txn, uid, { chiave: "ruota-costo:" + uid + ":" + chiave, tipo: "spesa:ruota", monete: -C.COSTO_RUOTA }, ora);
       if (!m.ok) return J({ errore: m.errore, saldo: m.saldo }, 402);
+      await txn.put(gk, giri + 1);
     }
     const i = C.estrai(C.RUOTA, crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296), p = C.RUOTA[i];
     let monete = p.monete || 0;
