@@ -4,7 +4,7 @@ import { percorsoUtente } from './percorsi.js';
 import { percentualiHttp, taraturaPrivata } from './affinita.js';
 import principale, { Utenti as Account } from '../worker.js';
 import { progresso, registraTappa } from './avventure.js';
-import { rotteAspetto } from './aspetto.js';
+import { rotteAspetto, cronTemi } from './aspetto.js';
 import { copertineCasi, immagineCaso } from './copertine_casi.js';
 export { Raccolta, Archivio, Verifica } from '../worker.js';
 export { Aspetto } from './aspetto.js';
@@ -79,6 +79,8 @@ export default {
     await principale.scheduled?.(event, env, ctx);
     // ogni giro del cron: al massimo due immagini nuove per i casi Detective (coda a bassa priorità)
     ctx.waitUntil(copertineCasi(env).catch((e) => console.log('COPERTINE_CASI errore', String(e))));
+    // temi delle feste della Home (eco/temi_feste.js): si preparano da soli, anche loro in sottofondo
+    ctx.waitUntil(cronTemi(env, event.scheduledTime));
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);

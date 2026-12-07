@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
+import 'tema_festa.dart';
 
 /// «Modifica aspetto» (6/12/2026): immagini e scritte del gioco cambiate dal pannello admin,
 /// senza una nuova build. Il server (GET /api/aspetto) dice quali immagini e scritte sono state
@@ -40,6 +41,13 @@ class AspettoRemoto {
 
   /// Percorso «finto» con cui le immagini del catalogo passano dal bundle (così Image.asset funziona).
   static String percorsoCatalogo(String id, [String? posa]) => 'assets/remoti/${posa == null ? id : '${id}_$posa'}.png';
+
+  /// Temi delle feste pronti (in corso o in arrivo): li sceglie [TemaFesta].
+  static List<Map<String, dynamic>> get temi {
+    final x = _manifesto['temi'];
+    if (x is! List) return const [];
+    return [for (final t in x) if (t is Map) Map<String, dynamic>.from(t)];
+  }
 
   /// Premi e bundle pubblicati (id → voce del manifesto).
   static Map<String, Map<String, dynamic>> get premi => _gruppo('premi');
@@ -167,7 +175,8 @@ class AspettoRemoto {
       final b = await _leggiImmagine(v);
       if (b != null) nuove[percorso] = b;
     }
-    final catalogo = _immaginiCatalogo(m);
+    // catalogo Studio e temi delle feste (questi si scaricano qualche giorno prima, così il primo giorno ci sono già)
+    final catalogo = {..._immaginiCatalogo(m), ...TemaFesta.immaginiDa(m)};
     for (final e in catalogo.entries) {
       if (!RegExp(r'^[0-9a-f]{24}$').hasMatch(e.value)) continue;
       final b = await _leggiImmagine(e.value);
@@ -219,7 +228,8 @@ class AspettoRemoto {
   /// Solo per le prove.
   @visibleForTesting
   static void imposta({Map<String, Uint8List> immagini = const {}, Map<String, String> scritte = const {},
-      Map<String, Map<String, dynamic>> premi = const {}, Map<String, Map<String, dynamic>> bundle = const {}}) {
+      Map<String, Map<String, dynamic>> premi = const {}, Map<String, Map<String, dynamic>> bundle = const {},
+      List<Map<String, dynamic>> temi = const []}) {
     _immagini
       ..clear()
       ..addAll(immagini);
@@ -228,6 +238,7 @@ class AspettoRemoto {
       'scritte': {for (final e in scritte.entries) e.key: {'testo': e.value}},
       'premi': premi,
       'bundle': bundle,
+      'temi': temi,
     };
     PaintingBinding.instance.imageCache.clear();
     versione.value++;

@@ -22,6 +22,7 @@ import 'qualita_vfx.dart';
 import 'widget_home.dart';
 import 'stagioni.dart';
 import 'missioni_stagione.dart';
+import 'tema_festa.dart';
 import '../tema.dart';
 import '../widget/collezione.dart';
 import 'lingua.dart';
@@ -1200,6 +1201,7 @@ class Gioco {
     g._caricaAehtraLocali();
     applicaAspetto(g.progressi);
     Notte.carica(prefs);
+    TemaFesta.carica(prefs);
     try {
       final m = prefs.getString('affinity-catalogo-modifiche');
       if (m != null) g._applicaModifiche(jsonDecode(m) as Map<String, dynamic>);
