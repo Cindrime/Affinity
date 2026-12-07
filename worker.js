@@ -1098,6 +1098,21 @@ export class Raccolta extends DurableObject {
     const er = (await st.get("qErrori")) || []; er.push({ parola: v.parola, indizio: (v.indizi || []).join(" / ").slice(0, 400), motivo: "tutto l'enigma: " + motivo }); await st.put("qErrori", er.slice(-200));
     await this.evento({ tipo: "enigma_rifare", enigma: v.id, parola: v.parola, motivo, indizi: v.indizi });
   }
+  // Stato delle produzioni di più macchine in uno solo (le macchine zitte da più di 5 minuti non contano).
+  static unisciMacchine(tutte, ora = Date.now()) {
+    const vive = Object.entries(tutte || {}).filter(([, m]) => m && ora - Date.parse(m.quando) < 5 * 60000);
+    if (!vive.length) return null;
+    const ordine = ["lavora", "si ferma", "in pausa", "ferma"];
+    const somma = (tipo) => {
+      const voci = vive.map(([n, m]) => [n, m[tipo]]).filter(([, x]) => x);
+      if (!voci.length) return null;
+      const attive = voci.filter(([, x]) => x.processi > 0 || x.stato !== "ferma");
+      const stato = voci.map(([, x]) => x.stato).sort((a, b) => (ordine.indexOf(a) + 9) % 9 - (ordine.indexOf(b) + 9) % 9)[0];
+      return { stato, processi: voci.reduce((n, [, x]) => n + (x.processi || 0), 0),
+        dettaglio: (vive.length > 1 ? (attive.length ? attive : voci).map(([n, x]) => n + ": " + x.dettaglio) : voci.map(([, x]) => x.dettaglio)).join(" · ").slice(0, 300) };
+    };
+    return { quando: vive.map(([, m]) => m.quando).sort().pop(), enigmi: somma("enigmi"), casi: somma("casi") };
+  }
   // Normalizza un caso arrivato dal pod (o riscritto): solo i campi attesi, testi puliti e corti.
   static pulisciCaso(x) {
     const t = (v, n = 400) => String(v == null ? "" : v).replace(/[<>\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
@@ -1177,7 +1192,12 @@ export class Raccolta extends DurableObject {
         const pulisci = (x) => x && typeof x === "object" ? {
           stato: String(x.stato || "").slice(0, 20), processi: Math.max(0, Math.min(20, +x.processi || 0)),
           dettaglio: String(x.dettaglio || "").replace(/[<>\u0000-\u001f]/g, " ").slice(0, 160) } : null;
-        await st.put("produzioneMacchina", { quando: new Date().toISOString(), enigmi: pulisci(b.enigmi), casi: pulisci(b.casi) });
+        // più macchine (A100, A6000…): ognuna manda il suo stato col suo nome, il pannello li somma
+        const nome = String(b.nome || "A100").replace(/[^A-Za-z0-9 _-]/g, "").slice(0, 20) || "A100";
+        const tutte = (await st.get("produzioneMacchine")) || {};
+        tutte[nome] = { quando: new Date().toISOString(), enigmi: pulisci(b.enigmi), casi: pulisci(b.casi) };
+        await st.put("produzioneMacchine", tutte);
+        await st.put("produzioneMacchina", Raccolta.unisciMacchine(tutte));
       }
       return Response.json({ enigmi: (await st.get("pausaEnigmi")) || { pausa: false }, casi: (await st.get("pausaCasi")) || { pausa: false },
         macchina: (await st.get("produzioneMacchina")) || null });
