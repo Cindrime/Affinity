@@ -6,6 +6,9 @@ export const ECO_VERSIONE = 2;
 // ---- tre numeri distinti: monete (spendibili), XP (progressione, non scende mai), rating classificata (duelli)
 export const RATING_INIZIALE = 1000, RATING_MIN = 100, RATING_MAX = 3000;
 export const MONETE_MAX = 10000000;
+// monete che si portano dal vecchio salvataggio del telefono al saldo del server (una volta sola):
+// il salvataggio lo scrive l'app, quindi senza tetto un account nuovo potrebbe partire con milioni di monete
+export const MIGRAZIONE_MAX = 5000;
 
 // ---- espansioni di Surrexi
 export const TAGLIE = { piccolo: 5, medio: 10, grande: 20 };
