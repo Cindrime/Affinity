@@ -87,13 +87,15 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
         child: ListTile(
           leading: const Icon(Icons.translate, color: kOro),
           title: Text(tr('Lingua'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-          subtitle: Text(
+          // la lingua scelta sta sotto il titolo, non a destra: con nomi lunghi («Português (Brasil)»)
+          // e testo grande la colonna del titolo restava larga una lettera (prova 320 pt, dicembre 2026)
+          subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(Lingua.nomi[Lingua.codice.value]!, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w600)),
+            Text(
               Lingua.sceltaAMano ? tr('Menu, enigmi e parole in questa lingua') : tr('Come il telefono: menu, enigmi e parole in questa lingua'),
               style: const TextStyle(color: kSmorto, fontSize: 12.5)),
-          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text(Lingua.nomi[Lingua.codice.value]!, style: const TextStyle(color: kOroChiaro)),
-            const Icon(Icons.chevron_right, color: kSmorto),
           ]),
+          trailing: const Icon(Icons.chevron_right, color: kSmorto),
           onTap: _scegliLingua,
         ),
       );

@@ -218,9 +218,20 @@ class OrbAffinita extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = dimensione;
-    final colore = coloreAffinita(percentuale);
     final vinto = percentuale >= 100;
-    return RepaintBoundary(
+    // anello e nucleo col colore della temperatura (freddo azzurro → bollente rosso), verde alla soluzione
+    final (temperatura, coloreCaldo) = temperaturaAffinita(percentuale);
+    final colore = vinto ? coloreAffinita(100) : parola == null ? coloreAffinita(0) : coloreCaldo;
+    return Semantics(
+      container: true,
+      label: parola == null
+          ? tr('Affinità: nessuna parola provata')
+          : vinto
+              ? tr('Affinità 100%: parola trovata, {parola}', {'parola': parola})
+              : tr('Affinità migliore: {parola}, {percentuale}, {temperatura}',
+                  {'parola': parola, 'percentuale': formattaPct(percentuale), 'temperatura': temperatura}),
+      excludeSemantics: true,
+      child: RepaintBoundary(
       child: SizedBox(
         width: d * 1.5,
         height: d * 1.05,
@@ -295,7 +306,7 @@ class OrbAffinita extends StatelessWidget {
             Positioned.fill(child: ImpulsoCosmico(key: ValueKey(sequenza), evento: evento!)),
         ]),
       ),
-    );
+    ));
   }
 }
 

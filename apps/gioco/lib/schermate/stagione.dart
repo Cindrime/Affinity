@@ -46,7 +46,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
           child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
             TestataScena(arte: 'anfiteatro', child: Row(children: [
               IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-              Expanded(child: Text(tr('Stagione {n}', {'n': n}), style: serif(24))),
+              Expanded(child: ParoleIntere(tr('Stagione {n}', {'n': n}), righe: 2, allineamento: TextAlign.start, stile: serif(24))),
               TextButton.icon(
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataArchivio(gioco: g))),
                 icon: const Icon(Icons.inventory_2_outlined, color: kOroChiaro, size: 18),
@@ -211,7 +211,7 @@ class SchermataArchivio extends StatelessWidget {
           child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
             TestataScena(arte: 'anfiteatro', child: Row(children: [
               IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-              Expanded(child: Text(tr('Archivio delle stagioni'), style: serif(22))),
+              Expanded(child: ParoleIntere(tr('Archivio delle stagioni'), righe: 2, allineamento: TextAlign.start, stile: serif(22))),
             ])),
             if (l.isEmpty)
               MessaggioScena(icona: Icons.history, child: Text(tr('A fine stagione ritroverai qui la tua medaglia e tutti i capitoli della storia.'), style: TextStyle(color: kTesto))),

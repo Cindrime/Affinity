@@ -427,7 +427,11 @@ void main() {
     await tester.tap(find.text('Rientra nel duello'));
     for (var i=0;i<8;i++) { await tester.pump(const Duration(milliseconds:150)); }
     expect(find.text('Record · vetro · 57,00% · Fuocherello'),findsOneWidget);
-    expect(find.text('Ultimo · fuoco · 1,61%'),findsOneWidget);
+    // l'ultima parola: freccia in giù (il record era prima), numero piccolo, parola e temperatura
+    expect(find.text('1,61'),findsOneWidget);
+    expect(find.text('fuoco'),findsWidgets); // anche nella costellazione
+    expect(find.text(' · Freddo'),findsOneWidget);
+    expect(find.byIcon(Icons.arrow_downward_rounded),findsOneWidget);
     expect(find.text(g.catalogo.perId(enigma)!.indizi[1]),findsOneWidget);
     expect(tester.takeException(),isNull);
     await tester.pumpWidget(const SizedBox());

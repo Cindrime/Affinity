@@ -2780,5 +2780,21 @@
  "Classica online · il rating classificata non cambia": "Klassisch online · deine Ranked-Wertung ändert sich nicht",
  "{n} prova": "{n} Versuch",
  "{n} prove": "{n} Versuche",
- "Intruso non è ancora pronto in questa lingua. Riprova tra poco.": "Außenseiter ist in dieser Sprache noch nicht bereit. Versuch es gleich nochmal."
+ "Intruso non è ancora pronto in questa lingua. Riprova tra poco.": "Außenseiter ist in dieser Sprache noch nicht bereit. Versuch es gleich nochmal.",
+ "Affinità: nessuna parola provata": "Affinität: noch kein Wort probiert",
+ "Affinità 100%: parola trovata, {parola}": "Affinität 100 %: Wort gefunden, {parola}",
+ "Affinità migliore: {parola}, {percentuale}, {temperatura}": "Beste Affinität: {parola}, {percentuale}, {temperatura}",
+ "più vicina della precedente": "näher als das vorige",
+ "più lontana della precedente": "weiter weg als das vorige",
+ "uguale alla precedente": "gleich wie das vorige",
+ "Trovata! La parola era {parola}": "Gefunden! Das Wort war {parola}",
+ "Parola scritta": "Eingegebenes Wort",
+ "vuota": "leer",
+ "{n} indizio scoperto su {totali}": "{n} von {totali} Hinweisen aufgedeckt",
+ "{n} indizi scoperti su {totali}": "{n} von {totali} Hinweisen aufgedeckt",
+ "Scorri su o giù per le lettere accentate": "Nach oben oder unten wischen für Umlaute und Akzente",
+ "piccolo": "klein",
+ "medio": "mittel",
+ "grande": "groß",
+ "TU": "DU"
 }

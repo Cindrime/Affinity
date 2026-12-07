@@ -2780,5 +2780,21 @@
  "Classica online · il rating classificata non cambia": "Online classic · your ranked rating does not change",
  "{n} prova": "{n} try",
  "{n} prove": "{n} tries",
- "Intruso non è ancora pronto in questa lingua. Riprova tra poco.": "Odd One Out isn't ready in this language yet. Try again soon."
+ "Intruso non è ancora pronto in questa lingua. Riprova tra poco.": "Odd One Out isn't ready in this language yet. Try again soon.",
+ "Affinità: nessuna parola provata": "Affinity: no word tried yet",
+ "Affinità 100%: parola trovata, {parola}": "Affinity 100%: word found, {parola}",
+ "Affinità migliore: {parola}, {percentuale}, {temperatura}": "Best affinity: {parola}, {percentuale}, {temperatura}",
+ "più vicina della precedente": "closer than the previous one",
+ "più lontana della precedente": "further than the previous one",
+ "uguale alla precedente": "same as the previous one",
+ "Trovata! La parola era {parola}": "Found it! The word was {parola}",
+ "Parola scritta": "Typed word",
+ "vuota": "empty",
+ "{n} indizio scoperto su {totali}": "{n} hint revealed out of {totali}",
+ "{n} indizi scoperti su {totali}": "{n} hints revealed out of {totali}",
+ "Scorri su o giù per le lettere accentate": "Swipe up or down for accented letters",
+ "piccolo": "small",
+ "medio": "medium",
+ "grande": "large",
+ "TU": "YOU"
 }

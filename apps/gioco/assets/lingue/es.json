@@ -2780,5 +2780,21 @@
  "Classica online · il rating classificata non cambia": "Clásica online · tu rating clasificatorio no cambia",
  "{n} prova": "{n} intento",
  "{n} prove": "{n} intentos",
- "Intruso non è ancora pronto in questa lingua. Riprova tra poco.": "El Intruso aún no está listo en este idioma. Inténtalo de nuevo pronto."
+ "Intruso non è ancora pronto in questa lingua. Riprova tra poco.": "El Intruso aún no está listo en este idioma. Inténtalo de nuevo pronto.",
+ "Affinità: nessuna parola provata": "Afinidad: ninguna palabra probada",
+ "Affinità 100%: parola trovata, {parola}": "Afinidad 100%: palabra encontrada, {parola}",
+ "Affinità migliore: {parola}, {percentuale}, {temperatura}": "Mejor afinidad: {parola}, {percentuale}, {temperatura}",
+ "più vicina della precedente": "más cerca que la anterior",
+ "più lontana della precedente": "más lejos que la anterior",
+ "uguale alla precedente": "igual que la anterior",
+ "Trovata! La parola era {parola}": "¡Encontrada! La palabra era {parola}",
+ "Parola scritta": "Palabra escrita",
+ "vuota": "vacía",
+ "{n} indizio scoperto su {totali}": "{n} pista descubierta de {totali}",
+ "{n} indizi scoperti su {totali}": "{n} pistas descubiertas de {totali}",
+ "Scorri su o giù per le lettere accentate": "Desliza arriba o abajo para las letras con tilde",
+ "piccolo": "pequeño",
+ "medio": "mediano",
+ "grande": "grande",
+ "TU": "TÚ"
 }

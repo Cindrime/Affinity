@@ -957,13 +957,16 @@ class _OrbeAccessoHome extends StatelessWidget {
           child: OrbeInFormazione(tempo: tempo, gruppo: gruppo, evoluta: evoluta,
             scena: scena, segno: segno, colore: colore, medaglione: TemaFesta.medaglione(posto))),
         const SizedBox(height: 7),
-        // un filo di spazio tra le tre scritte: «Wettbewerbe» e «Solo-Modus» non si toccano
-        Padding(padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: FittedBox(fit: BoxFit.scaleDown, child: ScrittaStile(titolo, chiave: chiave, style: serif(17, spacing: 0)))),
-        if (bloccata)
-          Text(Scritte.t('home.bloccata', tr('Dopo il Solo')), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: kOroChiaro))
-        else
-          Text(sotto, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: kTesto)),
+        // la Home non scorre: col testo grande le scritte sotto gli orbi crescono al massimo del 15%
+        // e vanno a capo solo tra le parole («Tournamen-ts» su iPhone SE, prova di dicembre 2026)
+        MediaQuery.withClampedTextScaling(maxScaleFactor: 1.15, child: Column(children: [
+          // un filo di spazio tra le tre scritte: «Wettbewerbe» e «Solo-Modus» non si toccano
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: FittedBox(fit: BoxFit.scaleDown, child: ScrittaStile(titolo, chiave: chiave, style: serif(17, spacing: 0)))),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: ParoleIntere(bloccata ? Scritte.t('home.bloccata', tr('Dopo il Solo')) : sotto, righe: 2,
+              stile: TextStyle(fontSize: 12, height: 1.15, color: bloccata ? kOroChiaro : kTesto))),
+        ])),
       ])));
   }
 }
@@ -1136,8 +1139,8 @@ class _AccessoAethra extends StatelessWidget {
               const Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _FiligranaAethra()))),
             ]),
           )),
-          Text(tr('Surrexi'), textAlign: TextAlign.center, style: serif(16, color: kOroChiaro, spacing: .02)
-              .copyWith(height: 1, fontWeight: FontWeight.w700)),
+          FittedBox(fit: BoxFit.scaleDown, child: Text(tr('Surrexi'), textAlign: TextAlign.center, maxLines: 1,
+              style: serif(16, color: kOroChiaro, spacing: .02).copyWith(height: 1, fontWeight: FontWeight.w700))),
         ]),
       ),
     ),

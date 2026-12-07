@@ -631,7 +631,10 @@ class _SchermataSvelaState extends State<SchermataSvela> {
               const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: AspectRatio(
+                // su schermi bassi l'immagine si rimpicciolisce e lascia spazio all'indovinello
+                child: Center(child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .25),
+                  child: AspectRatio(
                   aspectRatio: 1.35,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
@@ -655,7 +658,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
                     ]),
                   ),
                 ),
-              ),
+              ))),
               const SizedBox(height: 6),
               if (_msg != null) Text(_msg!, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700, fontSize: 16)),
               Expanded(

@@ -300,7 +300,8 @@ class _EspansioniNegozioState extends State<EspansioniNegozio> {
                     child: Column(children: [
                       _Frontespizio(taglia, altezza: 64),
                       const SizedBox(height: 4),
-                      Text(taglia, style: const TextStyle(color: kOroChiaro, fontSize: 13)),
+                      Text(switch (taglia) { 'piccolo' => tr('piccolo'), 'medio' => tr('medio'), _ => tr('grande') },
+                        maxLines: 1, style: const TextStyle(color: kOroChiaro, fontSize: 13)),
                     ]))),
               ]),
               const SizedBox(height: 12),

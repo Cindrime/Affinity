@@ -273,7 +273,7 @@ class _SchermataContrarioState extends State<SchermataContrario> {
                       const SizedBox(height: 10),
                       Text(tr('LA TUA PAROLA SEGRETA'), style: TextStyle(color: kSmorto, letterSpacing: 2, fontSize: 11)),
                       const SizedBox(height: 4),
-                      Text(_e.parola.toUpperCase(), style: serif(32)),
+                      FittedBox(fit: BoxFit.scaleDown, child: Text(_e.parola.toUpperCase(), maxLines: 1, style: serif(32))),
                       const SizedBox(height: 6),
                       Text(tr('Scrivi un indizio alla volta (una parola). Surrexi prova a indovinare: hai {massimo} indizi.', {'massimo': massimo}),
                           textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
@@ -961,7 +961,7 @@ class _ArenaDuello extends StatelessWidget {
                     style: const TextStyle(color: kCiano, letterSpacing: 2.4, fontSize: 11, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 12),
                 Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                  _Duellante(emblema: Emblema.scudo, nome: 'TU', colore: kOroChiaro),
+                  _Duellante(emblema: Emblema.scudo, nome: tr('TU'), colore: kOroChiaro),
                   TweenAnimationBuilder<double>(
                     tween: Tween(begin: .5, end: 1),
                     duration: const Duration(milliseconds: 900),
@@ -1386,6 +1386,7 @@ class _Tema extends StatelessWidget {
         Row(children: [
           if (medaglia > 0) MedagliaPodio(4-medaglia,lato:22),
           Expanded(child: Text(nomeTema(tema), style: serif(17, color: kOroTitolo, spacing: .02))),
+          const SizedBox(width: 8),
           Text('${presi.length}/${enigmi.length}', style: const TextStyle(color: kOro, fontWeight: FontWeight.w700)),
         ]),
         const SizedBox(height: 6),

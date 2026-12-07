@@ -281,7 +281,8 @@ class _AzioneRuota extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
         child: Container(
-          height: 68, padding: const EdgeInsets.symmetric(horizontal: 10),
+          constraints: const BoxConstraints(minHeight: 68),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(18),
             gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
               colors: evidenza ? const [Color(0xFF55428D), Color(0xFF2A2455), Color(0xFF352249)] : const [Color(0xFF303049), Color(0xFF202037)]),
@@ -294,7 +295,7 @@ class _AzioneRuota extends StatelessWidget {
               FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
                 child: Text(titolo, maxLines: 1, style: const TextStyle(color: kTesto, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: .5))),
               const SizedBox(height: 2),
-              Text(dettaglio, maxLines: 1, overflow: TextOverflow.ellipsis,
+              Text(dettaglio, maxLines: 2, overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: kSmorto, fontSize: Scala.minima)),
             ])),
           ]),

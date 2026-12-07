@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
+import 'package:flutter/semantics.dart' show SemanticsService;
 import '../servizi/voci_classica.dart';
 import '../widget/cosmetici.dart';
 import '../widget/costellazione_tentativi.dart';
@@ -348,7 +349,14 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     });
   }
 
+  /// VoiceOver legge l'esito senza che il giocatore debba cercarlo sullo schermo.
+  void _annuncia(String testo) {
+    if (!mounted) return;
+    SemanticsService.sendAnnouncement(View.of(context), testo, Directionality.of(context));
+  }
+
   void _avvisaInput(String avviso) {
+    _annuncia(avviso);
     final (:testo, :correzione, avviso: _, sconosciuta: _) = _input.value;
     _input.value = (testo: testo, avviso: avviso, correzione: correzione, sconosciuta: null);
   }
@@ -440,6 +448,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
       };
       _input.value = (testo: '', avviso: avviso, correzione: correzione, sconosciuta: sconosciuta);
       _suggerimenti.value = e.tipo == TipoEsito.sconosciuta ? e.suggerimenti : const [];
+      if (avviso != null) _annuncia(avviso);
     }
     if (e.tentativo case final tentativo? when e.tipo == TipoEsito.valido || e.tipo == TipoEsito.risolto) {
       final delta = recordPrima == null ? null : tentativo.percentuale - recordPrima;
@@ -456,6 +465,10 @@ class _SchermataPartitaState extends State<SchermataPartita> {
           _impulso(EventoVfx.vicino);
         }
       });
+      final n = _p.tentativi.length;
+      _annuncia(_p.risolta
+          ? tr('Trovata! La parola era {parola}', {'parola': tentativo.parola})
+          : fraseTentativo(tentativo, n >= 2 ? _p.tentativi[n - 2].percentuale : null, record: _saltoRecord != null));
       if (_motivoRecord != null || _saltoRecord != null) {
         _timerRecord = Timer(const Duration(seconds: 3), () {
           if (mounted) setState(() { _motivoRecord = null; _saltoRecord = null; });
@@ -1010,7 +1023,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                                   key: t == migliore ? _parolaRecord : null,
                                   color: t == migliore ? const Color(0xFF3B3046) : const Color(0xFF1B1932),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12),
-                                    side: BorderSide(color: t == migliore ? kOro : coloreAffinita(t.percentuale),
+                                    side: BorderSide(color: t == migliore ? kOro : t == ultimo ? temperaturaAffinita(t.percentuale).$2 : coloreAffinita(t.percentuale),
                                       width: t == ultimo ? 1.5 : .8)),
                                   child: InkWell(
                                     borderRadius: BorderRadius.circular(12),
@@ -1021,8 +1034,12 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                                           const Icon(Icons.star_rounded, color: kOro, size: 15),
                                           const SizedBox(width: 4),
                                         ],
-                                        Text('${t == ultimo ? '${tr('Ultimo')} · ' : ''}${t.parola} · ${formattaPct(t.percentuale)}',
-                                          style: const TextStyle(color: kTesto, fontSize: 13)),
+                                        if (t == ultimo)
+                                          _UltimoTentativo(ultimo: t,
+                                            precedente: _p.tentativi.length >= 2 ? _p.tentativi[_p.tentativi.length - 2].percentuale : null)
+                                        else
+                                          Text('${t.parola} · ${formattaPct(t.percentuale)}',
+                                            style: const TextStyle(color: kTesto, fontSize: 13)),
                                       ])),
                                   ),
                                 ),
@@ -1039,7 +1056,11 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                           final suggerimenti = testo.isEmpty ? _suggerimenti.value : const <String>[];
                           final mostraCorrezione = testo.isEmpty && correzione != null;
                           return Row(children: [
-                            Expanded(child: Container(
+                            Expanded(child: Semantics(
+                              label: tr('Parola scritta'),
+                              value: testo.isEmpty ? tr('vuota') : testo,
+                              excludeSemantics: suggerimenti.isEmpty,
+                              child: Container(
                               constraints: const BoxConstraints(minHeight: 44),
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                               alignment: Alignment.centerLeft,
@@ -1057,7 +1078,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                                   color: avviso != null ? kArancio : mostraCorrezione ? kCiano : kTesto,
                                 ),
                               ),
-                            )),
+                            ))),
                             if (sconosciuta != null)
                               IconButton(
                                 tooltip: tr('Segnala parola sconosciuta'),
@@ -1126,7 +1147,10 @@ class _Gemme extends StatelessWidget {
   final int totali, accese;
   const _Gemme({required this.totali, required this.accese});
   @override
-  Widget build(BuildContext context) => Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+  Widget build(BuildContext context) => Semantics(
+      label: trN(accese, '{n} indizio scoperto su {totali}', '{n} indizi scoperti su {totali}', {'totali': totali}),
+      excludeSemantics: true,
+      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         for (var i = 0; i < totali; i++)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 7),
@@ -1144,7 +1168,7 @@ class _Gemme extends StatelessWidget {
               ),
             ),
           ),
-      ]);
+      ]));
 }
 
 /// Frase di Surrexi che parte da un tentativo sbagliato (idea 2).
@@ -1489,6 +1513,63 @@ class _CaldoFreddo extends StatelessWidget {
   }
 }
 
+/// Direzione dell'ultima parola rispetto alla precedente: più vicina, più lontana o uguale.
+enum DirezioneTentativo { su, giu, uguale, primo }
+
+DirezioneTentativo direzioneTentativo(double ultimo, double? precedente) =>
+    precedente == null ? DirezioneTentativo.primo
+        : ultimo > precedente ? DirezioneTentativo.su
+        : ultimo < precedente ? DirezioneTentativo.giu
+        : DirezioneTentativo.uguale;
+
+/// Frase letta da VoiceOver dopo ogni parola: parola, percentuale, se si è avvicinati e quanto fa caldo.
+String fraseTentativo(Tentativo t, double? precedente, {bool record = false}) {
+  final (temperatura, _) = temperaturaAffinita(t.percentuale);
+  final direzione = switch (direzioneTentativo(t.percentuale, precedente)) {
+    DirezioneTentativo.su => tr('più vicina della precedente'),
+    DirezioneTentativo.giu => tr('più lontana della precedente'),
+    DirezioneTentativo.uguale => tr('uguale alla precedente'),
+    DirezioneTentativo.primo => null,
+  };
+  return [
+    '${t.parola}, ${formattaPct(t.percentuale)}',
+    if (direzione != null) direzione,
+    temperatura,
+    if (record) tr('Nuovo record'),
+  ].join(', ');
+}
+
+/// L'ultima parola nella fila delle parole: freccia su/giù rispetto alla parola prima (nel colore
+/// della temperatura), il numero piccolo accanto, la parola e quanto fa caldo.
+class _UltimoTentativo extends StatelessWidget {
+  final Tentativo ultimo;
+  final double? precedente;
+  const _UltimoTentativo({required this.ultimo, required this.precedente});
+  @override
+  Widget build(BuildContext context) {
+    final (temperatura, colore) = temperaturaAffinita(ultimo.percentuale);
+    final icona = switch (direzioneTentativo(ultimo.percentuale, precedente)) {
+      DirezioneTentativo.su => Icons.arrow_upward_rounded,
+      DirezioneTentativo.giu => Icons.arrow_downward_rounded,
+      DirezioneTentativo.uguale => Icons.drag_handle_rounded,
+      DirezioneTentativo.primo => null,
+    };
+    return Semantics(
+      label: '${tr('Ultima parola')}: ${fraseTentativo(ultimo, precedente)}',
+      excludeSemantics: true,
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (icona != null) Icon(icona, size: 17, color: colore),
+        Text(Lingua.decimale(ultimo.percentuale, 2), maxLines: 1,
+          style: TextStyle(color: colore, fontWeight: FontWeight.w700, fontSize: Scala.minima,
+            fontFeatures: const [FontFeature.tabularFigures()])),
+        const SizedBox(width: 5),
+        Text(ultimo.parola, maxLines: 1, style: const TextStyle(color: kTesto, fontSize: 13, fontWeight: FontWeight.w700)),
+        Text(' · $temperatura', maxLines: 1, style: TextStyle(color: colore, fontSize: Scala.minima)),
+      ]),
+    );
+  }
+}
+
 class _Variazione extends StatelessWidget {
   final double delta;
   const _Variazione({super.key,required this.delta});
@@ -1546,8 +1627,9 @@ class _Azione extends StatelessWidget {
                 IconaAffinity(icona, colore: evidenziato ? kOroChiaro : kCiano, lato: 20),
                 const SizedBox(width: 6),
                 Flexible(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(testo, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: evidenziato ? kOroChiaro : const Color(0xFFD7D0F5))),
+                  // la parola del comando si stringe invece di diventare «Reve…» (320 punti, testo grande)
+                  FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(testo, maxLines: 1,
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: evidenziato ? kOroChiaro : const Color(0xFFD7D0F5)))),
                   if (dettaglio != null)
                     Text(dettaglio!, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, height: 1.1, color: kTesto)),
                 ])),

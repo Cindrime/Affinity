@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'dart:async';
 import '../servizi/effetti.dart';
 import '../servizi/voce.dart';
@@ -91,7 +92,13 @@ class Tastiera extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 2.6, vertical: 5),
                 child: Semantics(button: true, enabled: attiva, excludeSemantics: true,
                   label: icona == Icons.backspace_outlined ? tr("Cancella") : icona == Icons.mic_none_rounded ? tr("Detta una parola") : t,
-                  onTap: attiva ? f : null, child: _Tasto(
+                  onTap: attiva ? f : null,
+                  // VoiceOver non può tenere premuto: le lettere accentate sono azioni del tasto (scorri su/giù)
+                  customSemanticsActions: attiva && altre.isNotEmpty
+                      ? {for (final v in altre) CustomSemanticsAction(label: v): () => onLettera(v)}
+                      : null,
+                  hint: altre.isEmpty ? null : tr('Scorri su o giù per le lettere accentate'),
+                  child: _Tasto(
                   attiva: attiva,
                   ripeti: icona == Icons.backspace_outlined,
                   lettera: icona == null && t.length == 1 ? t : null,
