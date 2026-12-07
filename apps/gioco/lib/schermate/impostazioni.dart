@@ -44,13 +44,13 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
 
   Future<void> _scegliOra() async {
     final scelta = await showModalBottomSheet<int>(
-      context: context,
+      context: context, isScrollControlled: true, useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (c) => Padding(
         padding: const EdgeInsets.all(10),
         child: Pannello(
           raggio: 20,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+          child: ColonnaFinestra(children: [
             Text(tr('A che ora?'), style: serif(20)),
             const SizedBox(height: 10),
             Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
@@ -102,11 +102,11 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
 
   Future<void> _scegliLingua() async {
     final scelta = await showModalBottomSheet<String>(
-      context: context,
+      context: context, isScrollControlled: true, useSafeArea: true,
       backgroundColor: const Color(0xFF15122E),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (c) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: ColonnaFinestra(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(padding: const EdgeInsets.fromLTRB(20, 18, 20, 8), child: Text(tr('Lingua'), style: serif(20))),
           for (final l in Lingua.supportate)
             ListTile(

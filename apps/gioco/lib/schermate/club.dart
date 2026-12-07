@@ -286,10 +286,10 @@ class _SchermataClubState extends State<SchermataClub> {
     final c = _c!;
     final capo = c['ruolo'] == 'capo', staff = _staff, nick = m['nick'].toString();
     final scelta = await showModalBottomSheet<String>(
-      context: context,
+      context: context, isScrollControlled: true, useSafeArea: true,
       backgroundColor: const Color(0xFF1C1838),
       builder: (c2) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        child: ColonnaFinestra(children: [
           ListTile(title: Text('@$nick', style: serif(19))),
           ListTile(leading: const Icon(Icons.person_outline, color: kOro), title: Text(tr('Profilo'), style: TextStyle(color: kTesto)), onTap: () => Navigator.pop(c2, 'profilo')),
           if (m['io'] != true)

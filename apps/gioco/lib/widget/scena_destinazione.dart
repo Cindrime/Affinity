@@ -97,14 +97,16 @@ class CartaDestinazione extends StatelessWidget {
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(21),
         border: Border.all(color: accento.withValues(alpha: .4)),
         color: const Color(0xFF161C32)),
-      child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Expanded(child: Padding(padding: const EdgeInsets.fromLTRB(15, 16, 8, 8), child: contenuto)),
-        SizedBox(width: 82, child: Stack(fit: StackFit.expand, children: [
+      // l'immagine segue l'altezza del testo senza IntrinsicHeight, che col testo grande misurava
+      // meno righe di quelle vere e tagliava il pulsante in fondo (Profilo in tedesco, dicembre 2026)
+      child: Stack(children: [
+        Positioned(top: 0, bottom: 0, right: 0, width: 82, child: Stack(fit: StackFit.expand, children: [
           Image.asset(arte, fit: BoxFit.cover),
           const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
             colors: [Color(0xFF161C32), Color(0x00161C32)]))),
         ])),
-      ])),
+        Padding(padding: const EdgeInsets.fromLTRB(15, 16, 90, 8), child: contenuto),
+      ]),
     );
   }
 }

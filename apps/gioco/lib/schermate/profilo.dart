@@ -331,7 +331,8 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                   physics: const NeverScrollableScrollPhysics(),
                   mainAxisSpacing: 8,
                   crossAxisSpacing: 8,
-                  mainAxisExtent: 82 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0),
+                  // col testo grande le etichette lunghe (tedesco) vanno su due righe: la casella si alza
+                  mainAxisExtent: (MediaQuery.textScalerOf(context).scale(1) > 1.05 ? 100 : 82) * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0),
                   children: [
                     for (final s in statistiche)
                       Container(
@@ -349,7 +350,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                           Expanded(
                             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text(s[1] as String, style: serif(18, color: kOroTitolo, spacing: 0)),
-                              Text(s[0] as String, style: const TextStyle(color: kSmorto, fontSize: 12)),
+                              ParoleIntere(s[0] as String, righe: 2, allineamento: TextAlign.start, stile: const TextStyle(color: kSmorto, fontSize: 12)),
                             ]),
                           ),
                         ]),
@@ -456,7 +457,7 @@ class _Capsula extends StatelessWidget {
           color: const Color(0x55110E26),
           border: Border.all(color: const Color(0xFF3F3578)),
         ),
-        child: Column(children: [figlio, Text(etichetta, style: const TextStyle(color: kSmorto, fontSize: 11))]),
+        child: Column(children: [figlio, ParoleIntere(etichetta, righe: 2, stile: const TextStyle(color: kSmorto, fontSize: 11))]),
       );
 }
 

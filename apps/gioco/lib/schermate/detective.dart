@@ -113,13 +113,13 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   /// Il tasto discreto della vetrina: si sceglie dove si svolge e Surrexi scrive il caso adesso.
   Future<void> _scegliLuogo() async {
     final t = await showModalBottomSheet<String>(
-      context: context,
+      context: context, isScrollControlled: true, useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (c) => Padding(
         padding: const EdgeInsets.all(10),
         child: Pannello(
           raggio: 22,
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          child: ColonnaFinestra(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(tr('Dove si svolge?'), style: serif(21)),
             const SizedBox(height: 4),
             Text(tr('Surrexi scrive il caso adesso: ci vuole qualche minuto.'), style: TextStyle(color: kSmorto, fontSize: 13)),

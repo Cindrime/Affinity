@@ -79,13 +79,13 @@ class _SchermataFiloState extends State<SchermataFilo> {
     final f = _f;
     if (f == null || !f.puoIndovinare) return;
     final scelta = await showModalBottomSheet<String>(
-      context: context,
+      context: context, isScrollControlled: true, useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (c) => Padding(
         padding: const EdgeInsets.all(10),
         child: Pannello(
           raggio: 22,
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          child: ColonnaFinestra(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(tr('Qual è il filo?'), style: serif(22)),
             const SizedBox(height: 4),
             Text(tr('Una sola possibilità · se è giusto: +{fatti} monete', {'fatti': Filo.bonusIpotesi[f.fatti] ?? 0}),

@@ -106,13 +106,13 @@ class _SchermataAmiciState extends State<SchermataAmici> {
   Future<void> _sfida(String nick) async {
     if (g.prossimoSolo != null) return _messaggio(Gioco.avvisoPercorsoSolo);
     final tipo = await showModalBottomSheet<String>(
-      context: context,
+      context: context, isScrollControlled: true, useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (c) => Padding(
         padding: const EdgeInsets.all(10),
         child: Pannello(
           raggio: 20,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+          child: ColonnaFinestra(children: [
             Text(tr('Sfida @{nick}', {'nick': nick}), style: serif(20)),
             ListTile(
               leading: const Icon(Icons.bolt, color: kOro),

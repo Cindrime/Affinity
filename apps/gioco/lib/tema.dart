@@ -638,6 +638,20 @@ class ParoleIntere extends StatelessWidget {
       });
 }
 
+/// Colonna di una finestra che sale dal basso: se col testo grande o su iPhone piccolo non ci sta,
+/// scorre invece di tagliare le ultime righe (prova delle finestre, dicembre 2026).
+/// Va con `isScrollControlled: true` e `useSafeArea: true` in showModalBottomSheet.
+class ColonnaFinestra extends StatelessWidget {
+  final List<Widget> children;
+  final CrossAxisAlignment crossAxisAlignment;
+  const ColonnaFinestra({super.key, required this.children, this.crossAxisAlignment = CrossAxisAlignment.center});
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .88),
+        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: crossAxisAlignment, children: children)),
+      );
+}
+
 /// G2 · Scala tipografica di Allusive: cinque misure al posto delle cifre scritte a mano.
 /// Nessun testo per il giocatore scende sotto [minima] (prima c'erano scritte a 9,5–10,5 punti).
 abstract final class Scala {

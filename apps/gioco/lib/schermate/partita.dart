@@ -697,13 +697,13 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     final pr = widget.gioco.progressi;
     final daily = widget.modo == Modo.daily;
     final scelta = await showModalBottomSheet<String>(
-      context: context,
+      context: context, isScrollControlled: true, useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (c) => Padding(
         padding: const EdgeInsets.all(10),
         child: Pannello(
           raggio: 22,
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          child: ColonnaFinestra(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(tr('Indizio extra'), style: serif(22)),
             const SizedBox(height: 4),
             Text(tr('Hai già tutti e 5 gli indizi. Sblocca un aiuto in più ({extraSvelati} di {indiziExtra}).', {'extraSvelati': _p.extraSvelati + 1, 'indiziExtra': _p.indiziExtra.length}),
