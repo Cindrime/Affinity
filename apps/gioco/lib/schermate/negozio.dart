@@ -45,7 +45,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF211A45),
         title: Text(tr('Allusive Plus per 30 giorni'), style: serif(20)),
-        content: Text(tr('Costo: {plusMonetePrezzo} monete. Surrexi inclusa con 50 messaggi al giorno. Nessun rinnovo automatico.', {'plusMonetePrezzo': plusMonetePrezzo}),
+        content: Text(tr('Costo: {plusMonetePrezzo} monete. Surrexi inclusa con 100 messaggi al giorno. Nessun rinnovo automatico.', {'plusMonetePrezzo': plusMonetePrezzo}),
             style: TextStyle(color: kTesto)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
@@ -777,7 +777,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                     Row(children: [
                       Icon(Icons.check_circle, color: kCiano, size: 18),
                       SizedBox(width: 8),
-                      Expanded(child: Text(tr('Surrexi inclusa con 50 messaggi al giorno'), style: TextStyle(color: kTesto, fontSize: 14.5))),
+                      Expanded(child: Text(tr('Surrexi inclusa con 100 messaggi al giorno'), style: TextStyle(color: kTesto, fontSize: 14.5))),
                     ]),
                     const SizedBox(height: 12),
                     ListenableBuilder(

@@ -791,8 +791,8 @@ test("AFFINITY Plus comprende Surrexi finché Apple conferma l’abbonamento", a
   assert.equal(stato.inclusoInPlus, true);
   assert.equal(stato.passAttivo, false);
   assert.equal(stato.puoParlare, true);
-  assert.equal(stato.tettoGiorno, 50);
-  assert.equal(stato.rimastiOggi, 50);
+  assert.equal(stato.tettoGiorno, 100);
+  assert.equal(stato.rimastiOggi, 100);
   assert.equal((await acc("aethra-acquista", { offerta: "pass", chiave: "non-serve-piu" })).status, 409);
 
   const giornoRoma = new Date(ora).toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" });
@@ -1702,7 +1702,7 @@ test("Surrexi per i giocatori: l'admin sceglie spenta, monete o soldi veri per l
   assert.equal(r.status, 200, JSON.stringify(r.j));
   assert.equal((await saldo(a, g)).saldo.monete, prima - C.PLUS_MONETE.monete);
   const sp = (await a.chiama("/api/acc/aethra-stato", { token: g.token })).j;
-  assert.equal(sp.inclusoInPlus, true); assert.equal(sp.plusConMonete, true); assert.equal(sp.tettoGiorno, 50);
+  assert.equal(sp.inclusoInPlus, true); assert.equal(sp.plusConMonete, true); assert.equal(sp.tettoGiorno, 100);
   const { statoPlus } = await import("../eco/pagamenti.js");
   assert.ok(await statoPlus(a.U.ctx.storage, g.id, a.orologio.ora + 29 * 86400000), "vale ancora dopo 29 giorni");
   assert.equal(await statoPlus(a.U.ctx.storage, g.id, a.orologio.ora + 31 * 86400000), null, "scade dopo 30 giorni");
