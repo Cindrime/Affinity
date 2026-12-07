@@ -650,12 +650,17 @@ class Gioco {
       final righe = testo.split('\n').length; // come Sasd.daDati
       if (righe < 1000 || vet.length < righe * 50 || vet.length % righe != 0) return null;
       final dati = Uint8List.fromList(vet);
-      final m = kIsWeb ? Sasd.daDati(vocabolario: testo, vettori: dati) : await Isolate.run(() => Sasd.daDati(vocabolario: testo, vettori: dati));
+      final m = kIsWeb ? Sasd.daDati(vocabolario: testo, vettori: dati) : await _sasdInIsolato(testo, dati);
       return m.parole >= 1000 ? m : null;
     } catch (_) {
       return null;
     }
   }
+
+  /// Crea il motore in un isolato. Funzione a parte e sincrona: la closure passata a Isolate.run
+  /// non deve stare dentro una funzione async, sennò si porta dietro il suo Future e Dart la rifiuta
+  /// («object is unsendable - Class: _Future»).
+  static Future<Sasd> _sasdInIsolato(String testo, Uint8List dati) => Isolate.run(() => Sasd.daDati(vocabolario: testo, vettori: dati));
 
   final Catalogo catalogo;
   final Progressi progressi;
