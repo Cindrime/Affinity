@@ -1,6 +1,7 @@
 import 'package:affinity/servizi/dati.dart';
 import 'package:affinity/servizi/modi.dart';
 import 'package:affinity/servizi/svela_dati.dart';
+import 'package:affinity/schermate/avventura.dart' show immaginiSvela;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -64,17 +65,23 @@ void main() {
     expect(MinigiocoDelGiorno.moltiplicatore(MinigiocoDelGiorno.oggi), 2);
   });
 
-  test('Svela: ogni indovinello ha 3 righe e non contiene la parola', () {
+  test('Svela: ogni immagine ha un indovinello in 6 lingue che non dice la risposta', () {
+    for (final w in immaginiSvela.keys) {
+      expect(indovinelliSvela.containsKey(w), isTrue, reason: w);
+    }
     for (final e in indovinelliSvela.entries) {
-      expect(e.value.length, 3, reason: e.key);
-      for (final r in e.value) {
-        expect(r.toLowerCase().contains(e.key), isFalse, reason: '${e.key}: $r');
+      for (final l in lingueSvela) {
+        final (risposta, versi) = e.value[l]!;
+        expect(versi.length, inInclusiveRange(3, 5), reason: '${e.key} $l');
+        if (risposta.length < 4) continue; // «Ei», «dé»: troppo corte per cercarle dentro le parole
+        for (final v in versi) {
+          expect(v.toLowerCase().contains(risposta.toLowerCase()), isFalse, reason: '${e.key} $l: $v');
+        }
       }
     }
-    expect(righeVisibili(0), 1);
-    expect(righeVisibili(4), 2);
-    expect(righeVisibili(9), 3);
-    expect(bonusIndovinello(2), 20);
-    expect(bonusIndovinello(8), 0);
+    expect(indovinelloSvela('faro', 'xx'), indovinelliSvela['faro']!['it']!.$2);
+    expect(bonusSvela(2), 20);
+    expect(bonusSvela(5), 10);
+    expect(bonusSvela(9), 0);
   });
 }
