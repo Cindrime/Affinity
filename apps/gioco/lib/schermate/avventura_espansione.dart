@@ -368,8 +368,9 @@ class _MemorieState extends State<MemorieEspansioni> {
                                               Map<String, dynamic>.from(p),
                                           enigmi: [
                                             for (final e in p['enigmi'] as List)
-                                              Enigma.daJson(
-                                                  Map<String, dynamic>.from(e))
+                                              if (Enigma.daJson(Map<String, dynamic>.from(e)).inLingua(Lingua.codice.value)
+                                                  case final x when x.disponibileIn(Lingua.codice.value))
+                                                x
                                           ]))))),
               ]);
         },

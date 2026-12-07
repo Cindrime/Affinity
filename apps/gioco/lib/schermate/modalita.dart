@@ -1117,7 +1117,7 @@ class _SchermataCreaEnigmaState extends State<SchermataCreaEnigma> {
     String? err;
     if (!g.account.registrato) {
       err = tr('Serve un account per proporre enigmi.');
-    } else if (parola.isEmpty || (italiano && !g.sasd.conosce(parola))) {
+    } else if (parola.isEmpty || (italiano && !g.sasdItaliano.conosce(parola))) {
       err = tr('Non conosco la parola «{parola}»: scegline un\'altra.', {'parola': parola});
     } else if (indizi.any((t) => t.isEmpty)) {
       err = tr('Scrivi tutti e 5 gli indizi.');

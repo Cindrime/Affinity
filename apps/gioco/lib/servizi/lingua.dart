@@ -132,6 +132,12 @@ class Lingua {
     return s;
   }
 
+  /// Numero con decimali: punto in inglese (21.21), virgola nelle altre lingue (21,21).
+  static String decimale(num n, int cifre) {
+    final s = n.toStringAsFixed(cifre);
+    return codice.value == 'en' ? s : s.replaceAll('.', ',');
+  }
+
   /// Numero con il separatore delle migliaia giusto per la lingua (1.234 / 1,234 / 1 234).
   static String numero(num n) {
     final intero = n.round().abs().toString();

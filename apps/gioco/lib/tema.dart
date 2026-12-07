@@ -195,7 +195,7 @@ Color coloreAffinita(double p) {
   return const Color(0xFF7582AC);
 }
 
-String formattaPct(double p) => '${p.toStringAsFixed(2).replaceAll('.', ',')}%';
+String formattaPct(double p) => '${Lingua.decimale(p, 2)}%';
 
 /// Sfondo: cielo stellato con bagliori viola e l'orizzonte luminoso in basso.
 class Cosmo extends StatelessWidget {

@@ -32,7 +32,7 @@ class SchermataPartita extends StatefulWidget {
   /// Restituisce (diametro dell'orbe, altezza del nastro o 0 se nascosto, altezza massima di un tasto).
   static (double, double, double) misurePartita(double h, bool conTentativi) {
     double fisso(double d, double n, double k) =>
-        24 + d * 1.05 + 8 + (conTentativi ? 22 : 0) + 17 + 6 + n + 6 + 6 + 50 + 8 + 5 * k + 16 + 8 + 50;
+        24 + d * 1.05 + 8 + (conTentativi ? 22 : 0) + 17 + 6 + n + 6 + 6 + 50 + 8 + Tastiera.righeTasti * k + 16 + 8 + 50;
     const minimoLista = 96.0;
     final passi = <(double, double, double)>[
       (112, 70, 48), (112, 70, 44), (90, 70, 44), (90, 57, 44), (72, 57, 42), (72, 57, 40),
@@ -938,7 +938,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                                           const Icon(Icons.star_rounded, color: kOro, size: 15),
                                           const SizedBox(width: 4),
                                         ],
-                                        Text('${t == ultimo ? 'Ultimo · ' : ''}${t.parola} · ${formattaPct(t.percentuale)}',
+                                        Text('${t == ultimo ? '${tr('Ultimo')} · ' : ''}${t.parola} · ${formattaPct(t.percentuale)}',
                                           style: const TextStyle(color: kTesto, fontSize: 13)),
                                       ])),
                                   ),
@@ -1374,7 +1374,7 @@ class _Nastro extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('${commento.chi.nome} · ${commento.chi.campo}',
+                    Text('${commento.chi.nome} · ${tr(commento.chi.campo)}',
                       textAlign: TextAlign.right,
                       style: TextStyle(fontSize: 11, color: accento, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 3),
@@ -1435,7 +1435,7 @@ class _Variazione extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6),
         child: Text(
-          tr('+{replaceAll} punti', {'replaceAll': delta.toStringAsFixed(2).replaceAll(".", ",")}),
+          tr('+{replaceAll} punti', {'replaceAll': Lingua.decimale(delta, 2)}),
           style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.bold, fontSize: 11),
         ),
       ),

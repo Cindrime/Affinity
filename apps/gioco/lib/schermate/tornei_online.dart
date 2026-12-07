@@ -1002,7 +1002,7 @@ class _CieloDuello extends StatelessWidget {
     final primo = giocatori.first, secondo = giocatori.last;
     final delta = ((primo['migliore'] as num) - (secondo['migliore'] as num));
     final nome = delta > 0 ? primo['nick'] : secondo['nick'];
-    String numero(num n) => n.toStringAsFixed(2).replaceAll('.', ',');
+    String numero(num n) => Lingua.decimale(n, 2);
     return Pannello(margin: const EdgeInsets.only(bottom: 10), child: Column(children: [
       Text(duello['chiusa'] == true ? (duello['vincitore'] == null ? tr("Enigma in parità") : tr("Vince {vincitore}", {'vincitore': duello['vincitore']})) :
         delta == 0 ? tr('Affinità in parità') : tr('{nome} avanti di {delta} punti di affinità', {'nome': nome, 'delta': numero(delta.abs())}), style: serif(17)),

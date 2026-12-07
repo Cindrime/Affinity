@@ -443,7 +443,13 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
     final sospeso = _inSospeso['caso'] is Map ? Map<String, dynamic>.from(_inSospeso['caso'] as Map) : null;
     final idSospeso = sospeso?['id']?.toString();
     final giocati = CopertineCasi.giocati(g);
-    final elenco = [for (final x in _vetrina ?? const <Map<String, dynamic>>[]) if (x['id']?.toString() != idSospeso) x];
+    // solo i casi scritti nella lingua del giocatore (quelli della vetrina oggi sono in italiano)
+    final lingua = Lingua.codice.value;
+    final elenco = [
+      for (final x in _vetrina ?? const <Map<String, dynamic>>[])
+        if (x['id']?.toString() != idSospeso && (x['lingua'] ?? 'it').toString() == lingua) x
+    ];
+    final soloItaliano = lingua != 'it' && (_vetrina ?? const []).isNotEmpty && elenco.isEmpty;
     final nuovi = [for (final x in elenco) if (!giocati.contains(x['id'])) x];
     final letti = [for (final x in elenco) if (giocati.contains(x['id'])) x];
     final libri = <Widget>[
@@ -474,6 +480,12 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: CircularProgressIndicator(color: kOro)))
         else
           Wrap(spacing: spazio, runSpacing: 24, children: [for (final l in libri) SizedBox(width: larghezza, child: l)]),
+        if (soloItaliano)
+          Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: Text(tr('I casi della vetrina per ora sono solo in italiano: arriveranno presto nella tua lingua. Intanto Surrexi può scriverne uno nuovo per te.'),
+                textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 13.5)),
+          ),
         if (_avviso != null)
           Padding(
             padding: const EdgeInsets.only(top: 16),

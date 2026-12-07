@@ -282,7 +282,7 @@ class _DettaglioRicompensa extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = p.fattoriPunti;
-    String fattore(double valore) => '×${valore.toStringAsFixed(2).replaceAll('.', ',')}';
+    String fattore(double valore) => '×${Lingua.decimale(valore, 2)}';
     return Pannello(
       opaco: true,
       padding: EdgeInsets.zero,

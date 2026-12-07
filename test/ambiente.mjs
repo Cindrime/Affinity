@@ -15,7 +15,8 @@ export function storage() {
   };
   const st = {
     mem,
-    get: async (k) => clona(mem.get(k)),
+    // come Cloudflare: con un elenco di chiavi restituisce una Map delle sole presenti
+    get: async (k) => (Array.isArray(k) ? new Map(k.filter((x) => mem.has(x)).map((x) => [x, clona(mem.get(x))])) : clona(mem.get(k))),
     put: async (k, v) => { mem.set(k, clona(v)); },
     delete: async (k) => mem.delete(k),
     list: async (o) => lista(mem, o),

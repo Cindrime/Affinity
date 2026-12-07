@@ -1,3 +1,4 @@
+import 'testo.dart';
 import 'enigma.dart';
 import 'sasd.dart';
 
@@ -97,9 +98,11 @@ class Partita {
     final p = enigma.parola;
     final parole = p.split(' ').length;
     return [
-      parole > 1 ? 'Sono $parole parole, ${p.replaceAll(' ', '').length} lettere in tutto.' : 'La parola ha ${p.length} lettere.',
-      'Inizia con «${p[0].toUpperCase()}».',
-      'Finisce con «${p[p.length - 1].toUpperCase()}».',
+      parole > 1
+          ? traduciMotore('Sono {parole} parole, {lettere} lettere in tutto.', {'parole': parole, 'lettere': p.replaceAll(' ', '').length})
+          : traduciMotore('La parola ha {lettere} lettere.', {'lettere': p.length}),
+      traduciMotore('Inizia con «{lettera}».', {'lettera': p[0].toUpperCase()}),
+      traduciMotore('Finisce con «{lettera}».', {'lettera': p[p.length - 1].toUpperCase()}),
     ];
   }
 

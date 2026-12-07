@@ -522,12 +522,14 @@ class _SchermataSvelaState extends State<SchermataSvela> {
   final List<(String, double)> _provate = [];
 
   Gioco get g => widget.gioco;
-  String get _parola => _parole[_indice];
+  /// La chiave dell'immagine (italiana) e la risposta nella lingua del giocatore.
+  String get _immagine => _parole[_indice];
+  String get _parola => rispostaSvela(_immagine, Lingua.codice.value);
 
   @override
   void initState() {
     super.initState();
-    _parole = immaginiSvela.keys.where((w) => g.sasd.conosce(w)).toList()..shuffle(_rnd);
+    _parole = immaginiSvela.keys.where((w) => g.sasd.conosce(rispostaSvela(w, Lingua.codice.value))).toList()..shuffle(_rnd);
     _parole = _parole.take(5).toList();
     _nuova();
   }
@@ -626,7 +628,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
                     child: Stack(fit: StackFit.expand, children: [
-                      Image.asset(immaginiSvela[_parola]!, fit: BoxFit.cover),
+                      Image.asset(immaginiSvela[_immagine]!, fit: BoxFit.cover),
                       GridView.count(
                         crossAxisCount: _lato,
                         childAspectRatio: 1.35,
@@ -650,7 +652,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
               if (_msg != null) Text(_msg!, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700, fontSize: 16)),
               Expanded(
                 child: ListView(padding: const EdgeInsets.symmetric(horizontal: 24), children: [
-                  if (indovinelloSvela(_parola, Lingua.codice.value) case final versi?) _Indovinello(versi: versi),
+                  if (indovinelloSvela(_immagine, Lingua.codice.value) case final versi?) _Indovinello(versi: versi),
                   for (final (w, p) in _provate.take(4))
                     Text('$w · ${p.toStringAsFixed(0)}%', textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
                 ]),

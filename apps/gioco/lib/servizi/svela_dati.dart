@@ -1722,5 +1722,11 @@ List<String>? indovinelloSvela(String parola, String lingua) {
   return (voce[lingua] ?? voce['it'])!.$2;
 }
 
+/// La parola da indovinare per l'immagine [parola] nella lingua [lingua] (minuscola, come il motore).
+String rispostaSvela(String parola, String lingua) {
+  final voce = indovinelliSvela[parola]?[lingua];
+  return voce == null ? parola : voce.$1.toLowerCase();
+}
+
 /// Punti in più se indovini presto: +20 entro 3 tentativi, +10 entro 6.
 int bonusSvela(int tentativi) => tentativi <= 3 ? 20 : tentativi <= 6 ? 10 : 0;
