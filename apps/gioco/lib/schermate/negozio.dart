@@ -93,7 +93,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF1C1838),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: kBordoOro)),
-        title: Text('${p.totale} monete', style: serif(22)),
+        title: Text(trN(p.totale, '{n} moneta', '{n} monete'), style: serif(22)),
         content: Text(
           g.acquisti.modalitaProva
               ? tr('Modalità prova: ricevi le monete senza nessun pagamento. Il prezzo vero ({prezzo}) si attiverà con l\'uscita sull\'App Store.', {'prezzo': p.prezzo})

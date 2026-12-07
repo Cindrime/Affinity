@@ -24,7 +24,17 @@ class Tastiera extends StatelessWidget {
   const Tastiera({super.key, required this.onLettera, required this.onCancella, required this.onInvio, this.attiva = true, this.ampia = false, this.onDettata, this.altezzaTasto});
 
   static const _righe = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
-  static const _accenti = ['à', 'è', 'é', 'ì', 'ò', 'ù', "'"];
+  /// Riga delle lettere accentate, diversa per ogni lingua (prima c'era solo quella italiana:
+  /// in spagnolo non si poteva scrivere «ñ», in tedesco «ß»). In inglese la riga non c'è.
+  static const accentiPerLingua = {
+    'it': ['à', 'è', 'é', 'ì', 'ò', 'ù', "'"],
+    'en': <String>[],
+    'es': ['á', 'é', 'í', 'ó', 'ú', 'ñ', 'ü'],
+    'pt': ['á', 'â', 'ã', 'à', 'ç', 'é', 'ê', 'í', 'ó', 'õ', 'ú'],
+    'fr': ['é', 'è', 'ê', 'à', 'â', 'ç', 'ù', 'ô', 'î', "'"],
+    'de': ['ä', 'ö', 'ü', 'ß'],
+  };
+  static List<String> get _accenti => accentiPerLingua[Lingua.codice.value] ?? accentiPerLingua['it']!;
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +73,7 @@ class Tastiera extends StatelessWidget {
             );
         Widget riga(List<Widget> t) => Row(mainAxisAlignment: MainAxisAlignment.center, children: t);
         return Column(mainAxisSize: MainAxisSize.min, children: [
-          riga([for (final a in _accenti) tasto(a, () => onLettera(a), flex: 10 / 7)]),
+          if (_accenti.isNotEmpty) riga([for (final a in _accenti) tasto(a, () => onLettera(a), flex: 10 / _accenti.length)]),
           riga([for (final l in _righe[0].split('')) tasto(l, () => onLettera(l))]),
           riga([for (final l in _righe[1].split('')) tasto(l, () => onLettera(l), flex: 10 / 9)]),
           riga([
@@ -82,7 +92,7 @@ class Tastiera extends StatelessWidget {
                 return true;
               });
             }, flex: 1.3, icona: Icons.mic_none_rounded),
-            tasto('spazio', () => onLettera(' '), flex: 4.9),
+            tasto(tr('spazio'), () => onLettera(' '), flex: 4.9),
             tasto(tr('Invia'), onInvio, flex: 3.8, sfondo: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE9A8), Color(0xFFF0BC69), Color(0xFFD58AF3)])),
           ]),
         ]);
@@ -99,7 +109,7 @@ class Tastiera extends StatelessWidget {
         if (evento is KeyDownEvent) onInvio();
       } else {
         final lettera = evento.character?.toLowerCase();
-        if (lettera == null || !RegExp(r"^[a-zàèéìòù' ]$").hasMatch(lettera)) return KeyEventResult.ignored;
+        if (lettera == null || !RegExp(r"^[a-zàèéìòùáíóúçâêîôûãõñäöüßëïœæ' ]$").hasMatch(lettera)) return KeyEventResult.ignored;
         onLettera(lettera);
       }
       return KeyEventResult.handled;

@@ -19,6 +19,7 @@ import 'allenamento_temi.dart';
 import '../servizi/modi.dart';
 import 'partita.dart';
 import '../servizi/lingua.dart';
+import '../servizi/categorie_nomi.dart';
 
 void _avviso(BuildContext context, String t, {bool errore = false}) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(t),
@@ -94,7 +95,7 @@ class _FineLampo extends StatelessWidget {
         icon: const Icon(Icons.bolt_rounded, color: Color(0xFFFFD978), size: 44),
         title: Text(record ? tr('Nuovo record!') : tr('Sessione finita'), style: serif(22), textAlign: TextAlign.center),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('$punti punti', style: serif(34, color: kOroChiaro)),
+          Text(trN(punti, '{n} punto', '{n} punti'), style: serif(34, color: kOroChiaro)),
           Text(tr('{trovate} trovate su {giocate}{testo}', {'trovate': trovate, 'giocate': giocate, 'testo': incompleta ? tr(' (sessione interrotta)') : ''}), style: const TextStyle(color: kSmorto)),
           const SizedBox(height: 6),
           Text(tr('Il tuo record: {migliore}', {'migliore': migliore}), style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
@@ -1373,7 +1374,7 @@ class _Tema extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           if (medaglia > 0) MedagliaPodio(4-medaglia,lato:22),
-          Expanded(child: Text(tema, style: serif(17, color: kOroTitolo, spacing: .02))),
+          Expanded(child: Text(nomeCategoria(tema), style: serif(17, color: kOroTitolo, spacing: .02))),
           Text('${presi.length}/${enigmi.length}', style: const TextStyle(color: kOro, fontWeight: FontWeight.w700)),
         ]),
         const SizedBox(height: 6),

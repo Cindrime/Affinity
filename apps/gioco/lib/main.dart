@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:motore_gioco/motore_gioco.dart' show traduciCommento;
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,6 +18,7 @@ import 'widget/intro_animata.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Lingua.carica(); // dal telefono la prima volta, poi quella scelta in Impostazioni
+  traduciCommento = tr; // le battute dei personaggi del motore nella lingua del giocatore
   Diagnostica.avvia();
   Ritmo.avvia(); // sa quando l'app va in secondo piano (animazioni e richieste al server si fermano)
   AspettoRemoto.avvia(); // immagini e scritte cambiate dal pannello admin

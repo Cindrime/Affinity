@@ -38,7 +38,7 @@ class _SchermataProvaState extends State<SchermataProva> {
     if (i < 0 || i >= _enigmi.length) return;
     final e = _enigmi[i];
     await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: 'PROVA ${i + 1}/3'),
+      builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: tr('PROVA {numero}/3', {'numero': i + 1})),
     ));
     if (!mounted) return;
     setState(() => _esiti[i] = g.progressi.risolti.contains(e.id));

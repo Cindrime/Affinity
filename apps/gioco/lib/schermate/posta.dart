@@ -5,6 +5,7 @@ import '../servizi/posta.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
 import '../servizi/lingua.dart';
+import '../servizi/date_lingua.dart';
 
 /// La Posta: premio del giorno da ritirare, regali, riepiloghi e avvisi.
 /// Niente finestre che si aprono da sole: arriva tutto qui e si legge quando si vuole.
@@ -44,13 +45,11 @@ class _SchermataPostaState extends State<SchermataPosta> {
       _nuove.remove(lettera.id);
     });
   }
-
-  static const _mesi = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
   String _data(DateTime d) {
     final oggi = DateTime.now();
     final ora = '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
-    if (d.year == oggi.year && d.month == oggi.month && d.day == oggi.day) return 'oggi, $ora';
-    return '${d.day} ${_mesi[d.month - 1]}, $ora';
+    if (d.year == oggi.year && d.month == oggi.month && d.day == oggi.day) return tr('oggi, {ora}', {'ora': ora});
+    return '${d.day} ${DateLingua.meseBreve(d.month)}, $ora';
   }
 
   IconData _icona(String tipo) => switch (tipo) {

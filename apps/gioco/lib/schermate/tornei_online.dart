@@ -161,7 +161,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
         title: Text(tr('Crea torneo'), style: serif(21)),
         content: Text(visibilita == 'party'
             ? tr('Torneo privato con {posti} posti. Creazione · {costo} monete. Ingresso gratuito, senza montepremi. Riceverai il codice da dare agli amici.', {'posti': posti, 'costo': costo})
-            : tr('Torneo online con {posti} posti.\nCosto di creazione · {costo} monete\n{testo}\nPer giocare anche tu, iscriviti dopo averlo creato. Se il torneo viene annullato, ricevi il rimborso della creazione.', {'posti': posti, 'costo': costo, 'testo': quota == 0 ? 'Ingresso libero · Nessun montepremi' : 'Ingresso · $quota monete\nA posti esauriti, ${preventivo['commissione']} monete di trattenuta e $montepremi monete al montepremi (${premi.join(' / ')}).'}),
+            : tr('Torneo online con {posti} posti.\nCosto di creazione · {costo} monete\n{testo}\nPer giocare anche tu, iscriviti dopo averlo creato. Se il torneo viene annullato, ricevi il rimborso della creazione.', {'posti': posti, 'costo': costo, 'testo': quota == 0 ? tr('Ingresso libero · Nessun montepremi') : tr('Ingresso · {quota} monete\nA posti esauriti, {commissione} monete di trattenuta e {montepremi} monete al montepremi ({premi}).', {'quota': quota, 'commissione': preventivo['commissione'], 'montepremi': montepremi, 'premi': premi.join(' / ')})}),
             style: const TextStyle(color: kTesto)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
@@ -283,7 +283,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
               child: Opacity(opacity: 1-v, child: const Icon(Icons.confirmation_number, color: kOroChiaro))),
             Opacity(opacity: v, child: Icon(Icons.workspace_premium, size: 44, color: kOroChiaro))
           ])))),
-        Text('${iscritto ? 'Sei iscritto' : 'Finale del circuito'} · ${_dataFinale(f['inizio'])}', textAlign: TextAlign.center),
+        Text('${iscritto ? tr('Sei iscritto') : tr('Finale del circuito')} · ${_dataFinale(f['inizio'])}', textAlign: TextAlign.center),
         if (iscritto) TextButton(onPressed: () => _apri(Map<String,dynamic>.from(f)), child: Text(tr('Apri la finale')))
         else PulsanteOro(f['aperta'] == false ? tr('Iscrizioni chiuse') : tr('Scopri la finale'), onTap: _occupato || f['aperta'] == false ? null :
           () => _entra({...Map<String,dynamic>.from(f), 'finaleCircuito': true})),
@@ -891,7 +891,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
                 const SizedBox(height: 12),
                 Text(tr('Classifica finale'), style: serif(19)),
                 for (final r in risultato['classifica'] as List? ?? const [])
-                  Text(tr('{posizione}° @{nick}{testo}{testo2}{testo3}', {'posizione': (r as Map)['posizione'], 'nick': r['nick'], 'testo': r['punti'] != null ? ' · ${r['punti']} punti' : '', 'testo2': r['premioCircuito'] != null ? ' · ${r['premioCircuito']}' : '', 'testo3': (r['premio'] as num? ?? 0) > 0 ? ' · +${r['premio']} monete' : ''}),
+                  Text(tr('{posizione}° @{nick}{testo}{testo2}{testo3}', {'posizione': (r as Map)['posizione'], 'nick': r['nick'], 'testo': r['punti'] != null ? ' · ${trN(r['punti'] as num, '{n} punto', '{n} punti')}' : '', 'testo2': r['premioCircuito'] != null ? ' · ${r['premioCircuito']}' : '', 'testo3': (r['premio'] as num? ?? 0) > 0 ? ' · +${trN(r['premio'] as num, '{n} moneta', '{n} monete')}' : ''}),
                       style: const TextStyle(color: kTesto)),
               ],
               if (t['annullato'] is Map)

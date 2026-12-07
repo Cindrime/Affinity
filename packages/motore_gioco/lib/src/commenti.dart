@@ -46,6 +46,20 @@ class Personaggio {
   }
 }
 
+/// Traduzione delle battute: l'app la collega alla sua `tr` (lingua del giocatore).
+/// Le battute sono scritte in italiano con i segnaposti tra graffe, come nell'app:
+/// `tr('Salto di {salto} punti', {'salto': '12,5'})`. Senza app restano in italiano.
+String Function(String italiano, [Map<String, Object?>? valori]) traduciCommento = _italiano;
+
+String _italiano(String t, [Map<String, Object?>? v]) {
+  var s = t;
+  v?.forEach((k, x) => s = s.replaceAll('{$k}', '$x'));
+  return s;
+}
+
+/// Il nome breve del campo di un personaggio nella lingua del giocatore.
+String campoDi(Personaggio p) => p.campo.isEmpty ? '' : traduciCommento(p.campo);
+
 class Commento {
   final Personaggio chi;
   final String frase;
@@ -69,7 +83,7 @@ class Regista {
     specialista = Personaggio.specialista(tema, risolti);
     final s = specialista;
     if (s == null) return null;
-    return Commento(s, _scegli([
+    return Commento(s, traduciCommento(_scegli([
       switch (s.id) {
         'nova' => 'Partiamo da ciò che osservi. Cosa suggerisce il primo indizio?',
         'atlas' => 'Cerchiamo un punto fermo nel primo indizio: luogo, direzione o distanza?',
@@ -77,7 +91,7 @@ class Regista {
         'nyx' => 'Quale immagine ti lascia il primo indizio?',
         _ => 'Leggi il primo indizio ad alta voce. Quale parola ti viene in mente?',
       },
-    ]));
+    ])));
   }
 
   List<Personaggio> disponibili(int risolti) => Personaggio.tutti.where((p) => risolti >= p.sblocco).toList();
@@ -101,8 +115,10 @@ class Regista {
     final prec = p.classifica.where((x) => x.parola != w).map((x) => x.parola).toList();
 
     // Ogni battuta resta alla voce per cui è stata scritta.
+    final v = <String, Object?>{'w': w, 'n': n, 'pct': _pct(pct), 'salto': _pct(e.salto), 'passi': e.combo + 1,
+      if (prec.isNotEmpty) 'prima': prec.first};
     Commento c(Personaggio chi, List<String> frasi) =>
-        Commento(chi, _scegli(frasi));
+        Commento(chi, traduciCommento(_scegli(frasi), v));
 
     if (e.tipo == TipoEsito.risolto) {
       _silenzio = 0;
@@ -110,9 +126,9 @@ class Regista {
         return c(Personaggio.atlas, ['Al primo colpo o quasi: ragionamento pulito.', 'Traiettoria perfetta, nessuna deviazione.', n == 1 ? 'Un tentativo. Hai colto subito il legame.' : 'Due tentativi per trovare il legame.']);
       }
       if (n >= 12 && ok.contains('loki')) {
-        return c(Personaggio.loki, ['Mi hai battuto sulla pazienza. Bella rimonta.', 'Lungo il giro, ma la meta è tua.', 'Me lo segno: al tentativo $n hai trovato la parola.']);
+        return c(Personaggio.loki, ['Mi hai battuto sulla pazienza. Bella rimonta.', 'Lungo il giro, ma la meta è tua.', 'Me lo segno: al tentativo {n} hai trovato la parola.']);
       }
-      return c(Personaggio.nova, ['Eccola! L\'hai trovata.', 'Sapevo che ci saresti arrivato.', 'Che bel momento: «$w» era proprio lei.', 'Bravo, il filo era giusto.']);
+      return c(Personaggio.nova, ['Eccola! L\'hai trovata.', 'Sapevo che ci saresti arrivato.', 'Che bel momento: «{w}» era proprio lei.', 'Bravo, il filo era giusto.']);
     }
 
     _silenzio++;
@@ -121,29 +137,28 @@ class Regista {
     _silenzio = 0;
 
     if (ok.contains('echo') && prec.isNotEmpty && pct >= 30 && _rnd.nextDouble() < .3) {
-      final altra = prec.first;
-      return c(Personaggio.echo, ['Rileggi «$w» e «$altra» insieme agli indizi: quale collegamento torna?', 'Tra «$altra» e «$w», quale si accorda meglio con gli indizi?', 'Riparti dalle tue parole: «$w» e «$altra».']);
+      return c(Personaggio.echo, ['Rileggi «{w}» e «{prima}» insieme agli indizi: quale collegamento torna?', 'Tra «{prima}» e «{w}», quale si accorda meglio con gli indizi?', 'Riparti dalle tue parole: «{w}» e «{prima}».']);
     }
     if (ok.contains('nyx') && pct >= 40 && pct < 70 && _rnd.nextDouble() < .3) {
-      return c(Personaggio.nyx, ['«$w» suggerisce un oggetto, un luogo o una sensazione?', 'Ripensa a «$w» attraverso gli indizi già aperti.', 'Ripensa a «$w»: a cosa ti fa pensare il primo indizio?']);
+      return c(Personaggio.nyx, ['«{w}» suggerisce un oggetto, un luogo o una sensazione?', 'Ripensa a «{w}» attraverso gli indizi già aperti.', 'Ripensa a «{w}»: a cosa ti fa pensare il primo indizio?']);
     }
     if (e.salto >= 15 && prec.isNotEmpty) {
-      return c(Personaggio.atlas, ['Salto di ${_pct(e.salto)} punti: direzione corretta.', '${_pct(pct)}%: stai restringendo il campo.', 'Con «$w» guadagni ${_pct(e.salto)} punti di affinità.']);
+      return c(Personaggio.atlas, ['Salto di {salto} punti: direzione corretta.', '{pct}%: stai restringendo il campo.', 'Con «{w}» guadagni {salto} punti di affinità.']);
     }
     if (e.combo >= 2) {
-      return c(Personaggio.nova, ['${e.combo + 1} passi di fila sempre più vicini!', 'Continua così, ogni parola ti avvicina.', 'Stai seguendo una scia, non mollarla.']);
+      return c(Personaggio.nova, ['{passi} passi di fila sempre più vicini!', 'Continua così, ogni parola ti avvicina.', 'Stai seguendo una scia, non mollarla.']);
     }
     if (pct >= 85) {
       return c(Personaggio.nova, ['Scotta! Sei a un passo.', 'Ci sei quasi, la senti?', 'Bollente. Forse ti manca solo la forma giusta.']);
     }
     if (pct >= 70) {
-      return c(Personaggio.atlas, ['Zona calda. Confronta «$w» con ciascun indizio.', 'Il valore è alto: verifica funzione, materiale e contesto.', '${_pct(pct)}%: sei nel quartiere giusto.']);
+      return c(Personaggio.atlas, ['Zona calda. Confronta «{w}» con ciascun indizio.', 'Il valore è alto: verifica funzione, materiale e contesto.', '{pct}%: sei nel quartiere giusto.']);
     }
     if (ok.contains('loki')) {
       return c(Personaggio.loki, [
-        if (pct < 25) '«$w» rimane al ${_pct(pct)}%. Io cambierei pista.',
-        if (prec.isNotEmpty) 'Io rimetterei «${prec.first}» accanto al primo indizio. Cosa hanno in comune?',
-        'Prova a usare «$w» in una frase. Quale altra parola salta fuori?',
+        if (pct < 25) '«{w}» rimane al {pct}%. Io cambierei pista.',
+        if (prec.isNotEmpty) 'Io rimetterei «{prima}» accanto al primo indizio. Cosa hanno in comune?',
+        'Prova a usare «{w}» in una frase. Quale altra parola salta fuori?',
       ]);
     }
     return null;
@@ -153,12 +168,12 @@ class Regista {
   Commento indizio(int numero) {
     final chi = specialista ?? Personaggio.atlas;
     final frasi = switch (chi.id) {
-      'nova' => ['Indizio $numero aperto. Proviamo a collegarlo agli altri.', 'Una nuova traccia: quale parola ti viene in mente?'],
-      'loki' => ['Indizio $numero. Ora vediamo cosa ne fai.', 'Una traccia in più: sorprendimi con la prossima parola.'],
-      'nyx' => ['Indizio $numero: quale immagine aggiunge?', 'Rileggi gli indizi insieme. Cosa condividono?'],
-      'echo' => ['Leggi ad alta voce il nuovo indizio: a cosa lo associ?', 'Indizio $numero. Quale delle tue parole torna alla mente?'],
-      _ => ['Indizio $numero aperto. Confrontalo con le parole già provate.', 'Nuovo dato: verifica quali ipotesi sono ancora compatibili.'],
+      'nova' => ['Indizio {numero} aperto. Proviamo a collegarlo agli altri.', 'Una nuova traccia: quale parola ti viene in mente?'],
+      'loki' => ['Indizio {numero}. Ora vediamo cosa ne fai.', 'Una traccia in più: sorprendimi con la prossima parola.'],
+      'nyx' => ['Indizio {numero}: quale immagine aggiunge?', 'Rileggi gli indizi insieme. Cosa condividono?'],
+      'echo' => ['Leggi ad alta voce il nuovo indizio: a cosa lo associ?', 'Indizio {numero}. Quale delle tue parole torna alla mente?'],
+      _ => ['Indizio {numero} aperto. Confrontalo con le parole già provate.', 'Nuovo dato: verifica quali ipotesi sono ancora compatibili.'],
     };
-    return Commento(chi, _scegli(frasi));
+    return Commento(chi, traduciCommento(_scegli(frasi), {'numero': numero}));
   }
 }

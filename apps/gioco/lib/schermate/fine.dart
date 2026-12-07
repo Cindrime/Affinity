@@ -477,7 +477,7 @@ class _RaccontoState extends State<_Racconto> {
       final migliore = p.classifica.first;
       return tr('Hai girato intorno a «{w}»: il tentativo più vicino è stato «{parola}» ({percentuale}). La prossima volta parti da lì.', {'w': w, 'parola': migliore.parola, 'percentuale': _pct(migliore.percentuale)});
     }
-    if (t.length == 1) return tr('Un colpo solo: hai letto {testo} e sei andato dritto a «{w}».', {'testo': p.indiziUsati == 1 ? tr('il primo indizio') : '${p.indiziUsati} indizi', 'w': w});
+    if (t.length == 1) return tr('Un colpo solo: hai letto {testo} e sei andato dritto a «{w}».', {'testo': p.indiziUsati == 1 ? tr('il primo indizio') : tr('{n} indizi', {'n': p.indiziUsati}), 'w': w});
     return tr('Sei partito da «{parola}» ({percentuale}){testo}, e in {t} tentativi con {indiziUsati} indizi hai trovato «{w}».', {'parola': primo.parola, 'percentuale': _pct(primo.percentuale), 'testo': chiave != null ? tr(', poi «{parola}» ti ha fatto salire al {percentuale}', {'parola': chiave.parola, 'percentuale': _pct(chiave.percentuale)}) : '', 't': t.length, 'indiziUsati': p.indiziUsati, 'w': w});
   }
 

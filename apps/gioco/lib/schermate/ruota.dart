@@ -246,7 +246,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                     const SizedBox(width: 12),
                     Expanded(child: _AzioneRuota(
                       icona: Icons.auto_awesome_rounded,
-                      titolo: '50 MONETE',
+                      titolo: tr('50 MONETE'),
                       dettaglio: _p.monete >= 50 ? tr('Gira ancora') : tr('Monete insufficienti'),
                       evidenza: true,
                       onTap: !_gira && _p.monete >= 50 ? () => _giro(gratis: false) : null,

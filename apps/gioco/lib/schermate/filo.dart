@@ -9,6 +9,7 @@ import '../widget/avatar.dart';
 import 'negozio.dart' show Intestazione;
 import 'partita.dart';
 import '../servizi/lingua.dart';
+import '../servizi/categorie_nomi.dart';
 
 /// Filo tematico: 5 parole legate da un tema nascosto. Dopo la 2ª si può tentare di
 /// indovinare il tema (una volta sola, 4 scelte): prima lo indovini, più monete prendi.
@@ -69,7 +70,7 @@ class _SchermataFiloState extends State<SchermataFilo> {
         }
       }
     }
-    final tema = tr('Il filo era «{tema}»: {parole} sono tutte parole di questo tema.', {'tema': f.tema, 'parole': parole.join(', ')});
+    final tema = tr('Il filo era «{tema}»: {parole} sono tutte parole di questo tema.', {'tema': nomeCategoria(f.tema), 'parole': parole.join(', ')});
     if (a == null || meglio <= 0) return tema;
     return tr('{tema} Le più legate tra loro sono «{a}» e «{b}», con {meglio} di affinità.', {'tema': tema, 'a': a, 'b': b, 'meglio': formattaPct(meglio)});
   }
@@ -121,7 +122,7 @@ class _SchermataFiloState extends State<SchermataFilo> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       backgroundColor: giusto ? const Color(0xFF1E3A2C) : const Color(0xFF3A2440),
       content: Text(giusto
-          ? tr('Esatto! Il filo è «{tema}»: +{ipotesiDopo} monete a fine filo.', {'tema': f.tema, 'ipotesiDopo': Filo.bonusIpotesi[f.ipotesiDopo] ?? 0})
+          ? tr('Esatto! Il filo è «{tema}»: +{ipotesiDopo} monete a fine filo.', {'tema': nomeCategoria(f.tema), 'ipotesiDopo': Filo.bonusIpotesi[f.ipotesiDopo] ?? 0})
           : tr('Non è quello. Scoprirai il filo alla fine.')),
     ));
   }
@@ -144,7 +145,7 @@ class _SchermataFiloState extends State<SchermataFilo> {
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(f.finito ? tr('Il filo era') : tr('Un filo nascosto'), style: const TextStyle(color: kSmorto, fontSize: 13, letterSpacing: 1)),
                           const SizedBox(height: 4),
-                          Text(f.finito || f.indovinato ? f.tema : '? ? ?', style: serif(26)),
+                          Text(f.finito || f.indovinato ? nomeCategoria(f.tema) : '? ? ?', style: serif(26)),
                           const SizedBox(height: 6),
                           Text(
                               f.finito

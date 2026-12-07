@@ -59,7 +59,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
     var risolta = false;
     final ancora = await Navigator.of(context).push<bool>(MaterialPageRoute(
       builder: (_) => SchermataPartita(
-          gioco: g, enigma: e, modo: Modo.aehtra, titolo: 'INFINITO · ${tema.toUpperCase()}', onFine: (p) => risolta = p.risolta),
+          gioco: g, enigma: e, modo: Modo.aehtra, titolo: tr('INFINITO · {tema}', {'tema': tema.toUpperCase()}), onFine: (p) => risolta = p.risolta),
     ));
     if (!mounted) return;
     setState(() {

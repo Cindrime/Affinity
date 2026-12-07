@@ -370,7 +370,7 @@ class _SerataState extends State<_Serata> {
     if (_presentazione) {
       final p = presentazioni[_tipo]!;
       corpo = _Annuncio(
-        sopra: 'ROUND ${_round + 1} DI ${imp.round.length}',
+        sopra: tr('ROUND {numero} DI {totale}', {'numero': _round + 1, 'totale': imp.round.length}),
         titolo: tr(p.$1),
         testo: tr(p.$2),
         pulsante: tr('Via!'),
@@ -985,7 +985,7 @@ class _RoundBombaState extends State<_RoundBomba> {
   Widget build(BuildContext context) {
     if (_esplosa) {
       return _Annuncio(
-          sopra: 'BOMBA ${_bombe + 1} DI 3',
+          sopra: tr('BOMBA {numero} DI 3', {'numero': _bombe + 1}),
           titolo: '💥',
           testo: tr('{esito}\nLa parola era «{parola}».', {'esito': _esito ?? '', 'parola': widget.enigma.parola}),
           pulsante: _bombe >= 2 ? tr('Classifica') : tr('Nuova bomba'),
@@ -1142,7 +1142,7 @@ class _RoundImpostoreState extends State<_RoundImpostore> {
           ]),
         );
       case _FaseImp.fine:
-        return _Annuncio(sopra: 'IMPOSTORE', titolo: _parola.toUpperCase(), testo: _esito!, pulsante: tr('Classifica'), onTap: _chiudi);
+        return _Annuncio(sopra: tr('IMPOSTORE'), titolo: _parola.toUpperCase(), testo: _esito!, pulsante: tr('Classifica'), onTap: _chiudi);
       default:
         break;
     }

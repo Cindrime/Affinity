@@ -1,6 +1,6 @@
 import 'lingua.dart';
 
-/// Nome di una categoria o sottocategoria nella lingua del giocatore.
+/// Nome di una categoria, sottocategoria o tema nella lingua del giocatore.
 /// I nomi in assets/dati/categorie.json sono in italiano (e sono anche le chiavi dei dati):
 /// si traducono solo dove si mostrano. Un nome nuovo arrivato dal server senza traduzione
 /// resta in italiano.
@@ -78,5 +78,27 @@ const nomiCategorie = [
   'Emozioni',
   'Qualità e valori',
   'Idee e pensiero',
+  // temi delle parole (assets/dati/temi.json)
+  'Animali di casa e del bosco',
+  'Cielo, luce e orientamento',
+  'Colazione e cose dolci',
+  'Emozioni e sentimenti',
+  'Fiumi e acque',
+  'Grandi città',
+  'Idee della scienza e del pensiero',
+  'Libri e cultura',
+  'Mezzi di trasporto',
+  'Montagna e neve',
+  'Paesi e terre del mondo',
+  'Piccole creature',
+  "Sapori di mare e d'estate",
+  'Savana e foreste',
+  'Sport',
+  'Tecnologia di casa',
+  'Verdure e cucina',
+  'Viaggi e grandi distanze',
+  'Volare in alto',
+  'Vulcani, vette e pianeti',
+  'Varie',
 ];
 // no-tr: fine

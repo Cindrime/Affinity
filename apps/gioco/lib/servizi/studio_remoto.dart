@@ -201,7 +201,7 @@ class BundleRemoto {
         for (final c in contenuto)
           switch (c['tipo']) {
             'gettoni' => tr('{n} gettoni indizio', {'n': c['n']}),
-            'scudi' => '${c['n']} ${c['n'] == 1 ? 'scudo' : 'scudi'} serie',
+            'scudi' => trN(c['n'] as num, '{n} scudo serie', '{n} scudi serie'),
             _ => nomeOggetto('${c['id']}'),
           },
       ];

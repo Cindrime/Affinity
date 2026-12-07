@@ -135,19 +135,19 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> {
                       Pannello(
                         child: Column(children: [
                           if (d['simulato']==true) ...[
-                            Row(children:[_dato("${d['duello']}",tr('Elo duelli')),_dato("${d['vittorie']}",'vittorie'),_dato("${d['pareggi']}",'pareggi')]),
+                            Row(children:[_dato("${d['duello']}",tr('Elo duelli')),_dato("${d['vittorie']}",tr('vittorie')),_dato("${d['pareggi']}",tr('pareggi'))]),
                             const SizedBox(height:12),
                             Row(children:[_dato("${d['partiteCircuito']}",tr('duelli nel circuito')),_dato("${d['partiteControGiocatori']}",tr('duelli con giocatori')),_dato("${d['puntiCircuito']}",tr('punti circuito'))]),
                           ] else ...[
                           Row(children: [
-                            _dato('${d['livello']}', 'livello'),
+                            _dato('${d['livello']}', tr('livello')),
                             _dato('${d['elo']}', tr('livello onesto')),
                             _dato('${d['duello']}', tr('Elo duelli')),
                           ]),
                           const SizedBox(height: 12),
                           Row(children: [
-                            _dato('${d['partite']}', 'partite'),
-                            _dato('${d['vittorie']}', 'vittorie'),
+                            _dato('${d['partite']}', tr('partite')),
+                            _dato('${d['vittorie']}', tr('vittorie')),
                             _dato('${d['serie']}', tr('serie record')),
                           ]),
                           const SizedBox(height: 12),

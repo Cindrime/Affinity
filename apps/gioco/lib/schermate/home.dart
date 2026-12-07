@@ -66,6 +66,7 @@ import '../servizi/parola_calda.dart';
 import '../servizi/tema_festa.dart';
 import '../widget/particelle_festa.dart';
 import '../servizi/lingua.dart';
+import '../servizi/date_lingua.dart';
 
 /// Home nello stile del gioco web: intestazione con monete e livello, hero con il
 /// castello e la rete, il grande GIOCA, le schede illustrate e la barra in basso.
@@ -1275,9 +1276,8 @@ class _SchedaProva extends StatelessWidget {
 
 String _finoA(String iso) {
   final d = DateTime.tryParse(iso)?.toLocal();
-  if (d == null) return 'presto';
-  const giorni = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'];
-  return tr('{weekday} alle {hour}:{padLeft}', {'weekday': giorni[d.weekday - 1], 'hour': d.hour, 'padLeft': d.minute.toString().padLeft(2, '0')});
+  if (d == null) return tr('presto');
+  return tr('{weekday} alle {hour}:{padLeft}', {'weekday': DateLingua.giorno(d.weekday), 'hour': d.hour, 'padLeft': d.minute.toString().padLeft(2, '0')});
 }
 
 /// Riquadro in evidenza in Home (eventi a tempo, speciali delle feste).

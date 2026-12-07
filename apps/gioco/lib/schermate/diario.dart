@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import '../servizi/lingua.dart';
+import '../servizi/date_lingua.dart';
 
 /// Idea 75: il diario pubblico di Surrexi. Ogni settimana racconta cosa ha imparato dai giocatori.
 class SchermataDiario extends StatefulWidget {
@@ -40,11 +41,9 @@ class _SchermataDiarioState extends State<SchermataDiario> {
       if (mounted) setState(() => _errore = true);
     }
   }
-
-  static const _mesi = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
   String _data(String? iso) {
     final d = DateTime.tryParse(iso ?? '');
-    return d == null ? '' : '${d.day} ${_mesi[d.month - 1]} ${d.year}';
+    return d == null ? '' : '${d.day} ${DateLingua.mese(d.month)} ${d.year}';
   }
 
   @override

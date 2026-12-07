@@ -940,7 +940,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                                           const Icon(Icons.star_rounded, color: kOro, size: 15),
                                           const SizedBox(width: 4),
                                         ],
-                                        Text('${t == ultimo ? 'Ultimo · ' : ''}${t.parola} · ${formattaPct(t.percentuale)}',
+                                        Text('${t == ultimo ? tr('Ultimo · ') : ''}${t.parola} · ${formattaPct(t.percentuale)}',
                                           style: const TextStyle(color: kTesto, fontSize: 13)),
                                       ])),
                                   ),
@@ -1376,7 +1376,7 @@ class _Nastro extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('${commento.chi.nome} · ${commento.chi.campo}',
+                    Text('${commento.chi.nome} · ${campoDi(commento.chi)}',
                       textAlign: TextAlign.right,
                       style: TextStyle(fontSize: 11, color: accento, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 3),

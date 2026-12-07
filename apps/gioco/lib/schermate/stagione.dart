@@ -111,7 +111,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                         const SizedBox(width: 10),
                         Expanded(child: Text(
                             i == sett
-                                ? tr('Capitolo {i}: si svela tra {giorniAlCapitolo} {testo}', {'i': i + 1, 'giorniAlCapitolo': Stagioni.giorniAlCapitolo(), 'testo': Stagioni.giorniAlCapitolo() == 1 ? 'giorno' : 'giorni'})
+                                ? trN(Stagioni.giorniAlCapitolo(), 'Capitolo {i}: si svela tra {n} giorno', 'Capitolo {i}: si svela tra {n} giorni', {'i': i + 1})
                                 : tr('Capitolo {i}: settimana {i}', {'i': i + 1}),
                             style: const TextStyle(color: kSmorto))),
                       ]),

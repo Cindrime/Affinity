@@ -146,7 +146,8 @@ class Trofeo {
 
   static bool _stagione(Progressi p, int livelli) => _stagioni(p, livelli) > 0;
 
-  static final tutti = <Trofeo>[
+  // getter e non campo: i nomi seguono la lingua anche dopo un cambio in Impostazioni
+  static List<Trofeo> get tutti => <Trofeo>[
     Trofeo('coppa_lega_oro', tr('Coppa d\'oro'), tr('1° posto nella lega della settimana'), (p) => p.posseduti.contains('coppa_lega_oro'), coppa: true),
     Trofeo('coppa_lega_argento', tr('Coppa d\'argento'), tr('2° posto nella lega della settimana'), (p) => p.posseduti.contains('coppa_lega_argento'),
         coppa: true),

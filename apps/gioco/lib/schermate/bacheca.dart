@@ -4,6 +4,7 @@ import '../servizi/dati.dart';
 import '../servizi/premi.dart';
 import '../tema.dart';
 import '../servizi/lingua.dart';
+import '../servizi/date_lingua.dart';
 
 /// La bacheca della collezione Allusive: badge, medaglie e trofei che si vincono giocando.
 /// Quelli non ancora vinti restano in ombra con la barra di quanto manca.
@@ -137,8 +138,6 @@ class _Tessera extends StatelessWidget {
   }
 }
 
-const _mesi = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
-
 /// Il dettaglio di un premio: immagine grande, rarità, come si vince e quando l'hai vinto.
 void mostraPremio(BuildContext context, Progressi p, PremioStudio x) {
   final vinto = x.vinto(p);
@@ -161,7 +160,7 @@ void mostraPremio(BuildContext context, Progressi p, PremioStudio x) {
           Text(x.come, textAlign: TextAlign.center, style: const TextStyle(color: kTesto, fontSize: 15)),
           const SizedBox(height: 8),
           if (vinto)
-            Text(d == null ? tr('Vinto') : tr('Vinto il {day} {month} {year}', {'day': d.day, 'month': _mesi[d.month - 1], 'year': d.year}), style: const TextStyle(color: kCiano, fontSize: 13))
+            Text(d == null ? tr('Vinto') : tr('Vinto il {day} {month} {year}', {'day': d.day, 'month': DateLingua.meseBreve(d.month), 'year': d.year}), style: const TextStyle(color: kCiano, fontSize: 13))
           else
             Text('${x.valore(p).clamp(0, x.soglia)} / ${x.soglia}', style: const TextStyle(color: kSmorto, fontSize: 13)),
           const SizedBox(height: 12),
@@ -196,7 +195,7 @@ class _TicketMondialiState extends State<_TicketMondiali> {
           title: Text(tr('Ticket mondiale · {nome}', {'nome': t['nome']}),style:serif(18)),
           subtitle: Text(tr('Finale del circuito · {t}\n{testo}', {'t': _data(t['data']), 'testo': t['usatoPer'] == null ? tr('Disponibile') : tr('Usato per il Mondiale')})),
           children: [for (final g in (t['podio'] as List? ?? const []).whereType<Map>())
-            ListTile(title:Text("${g['posizione']}° · ${g['nick']}"), trailing:Text("${g['punti'] ?? 0} punti"))])),
+            ListTile(title:Text("${g['posizione']}° · ${g['nick']}"), trailing:Text(trN((g['punti'] ?? 0) as num, '{n} punto', '{n} punti')))])),
       ]);
     });
   }

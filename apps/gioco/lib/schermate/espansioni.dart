@@ -354,7 +354,7 @@ class _CartaEspansione extends StatelessWidget {
               style: const TextStyle(color: kTesto, fontSize: 12)),
           const SizedBox(height: 8),
           dati['possiede'] == true
-              ? const Text('GIOCA ›', style: TextStyle(color: kCiano, fontWeight: FontWeight.w900))
+              ? Text(tr('GIOCA ›'), style: TextStyle(color: kCiano, fontWeight: FontWeight.w900))
               : Monete((dati['prezzoMonete'] as num? ?? 0).toInt(), dimensione: 15),
         ]),
       ),

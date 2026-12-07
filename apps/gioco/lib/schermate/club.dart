@@ -641,7 +641,7 @@ class _SchermataClubState extends State<SchermataClub> {
                         if (m['ruolo'] != 'membro') m['ruolo'],
                         if ((m['grado'] ?? '').toString().isNotEmpty) m['grado'],
                         'liv. ${m['livello']}',
-                        '${m['parole']} parole',
+                        trN(m['parole'] as num, '{n} parola', '{n} parole'),
                         if (m['inattivo'] == true) tr('inattivo da 14+ giorni'),
                       ].join(' · '),
                       style: TextStyle(color: m['inattivo'] == true ? const Color(0xFFFF8A8A) : kSmorto, fontSize: 11.5)),
@@ -716,7 +716,7 @@ class _SchermataClubState extends State<SchermataClub> {
       _titolo(tr('Indovinelli tra membri'), destra: TextButton(onPressed: _nuovoIndovinello, child: Text(tr('Crea'), style: TextStyle(color: kOroChiaro)))),
       if (indov.isEmpty) Text(tr('Nessun indovinello: creane uno con una parola e 3 indizi.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
       for (final x in indov.reversed)
-        _riga(Icons.quiz_outlined, 'Di @${x['autore']}: ${(x['indizi'] as List).join(' · ')}',
+        _riga(Icons.quiz_outlined, tr('Di @{autore}: {indizi}', {'autore': x['autore'], 'indizi': (x['indizi'] as List).join(' · ')}),
             destra: x['mio'] == true ? tr('tuo · {risolti} risolti', {'risolti': x['risolti']}) : x['risolto'] == true ? tr('risolto ✓') : (x['tentativi'] as num) >= 5 ? 'finiti' : tr('Prova'),
             onTap: x['mio'] == true || x['risolto'] == true || (x['tentativi'] as num) >= 5 ? null : () => _provaIndovinello(x)),
       _titolo(tr('Statistiche della settimana')),
@@ -815,7 +815,7 @@ class _SchermataClubState extends State<SchermataClub> {
         final s = await _chiediTesto(tr('Punti duello minimi per entrare'), iniziale: '${req['duelli'] ?? 0}', max: 4);
         if (s != null) await _fai('club-modifica', {'req': {...req, 'duelli': int.tryParse(s) ?? 0}});
       }),
-      _titolo(tr('Cassa del club'), destra: Text('${c['cassa']} monete', style: const TextStyle(color: kOro, fontWeight: FontWeight.w700))),
+      _titolo(tr('Cassa del club'), destra: Text(trN(c['cassa'] as num, '{n} moneta', '{n} monete'), style: const TextStyle(color: kOro, fontWeight: FontWeight.w700))),
       Text(tr('Si riempie da sola: 1 moneta per ogni partita dei membri e 15 per ogni missione compiuta.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
       _riga(Icons.bolt, tr('Boost: punti doppi per 24 ore'), destra: '300', onTap: () => _fai('club-cassa', {'azione': 'boost'})),
       _riga(Icons.redeem_outlined, tr('Forziere: 10 monete a ogni membro'), destra: '${10 * (c['membri'] as List).length}', onTap: () => _fai('club-cassa', {'azione': 'forziere'})),

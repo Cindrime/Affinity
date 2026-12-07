@@ -12,6 +12,7 @@ import 'filo.dart';
 import '../servizi/modi.dart';
 import 'negozio.dart' show Intestazione;
 import '../servizi/lingua.dart';
+import '../servizi/categorie_nomi.dart';
 
 /// Parole del catalogo adatte ai minigiochi (una sola parola, conosciuta dal SASD), con il loro tema.
 List<(String, String)> _parole(Gioco g) => [
@@ -51,7 +52,7 @@ class _Fine extends StatelessWidget {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(titolo, style: serif(26)),
               const SizedBox(height: 8),
-              Text('$punti punti', style: serif(34, color: kOro)),
+              Text(trN(punti, '{n} punto', '{n} punti'), style: serif(34, color: kOro)),
               if (record) Text(tr('Nuovo record!'), style: TextStyle(color: kCiano, fontWeight: FontWeight.w800)),
               Text(tr('+{punti} monete{testo}', {'punti': moneteMinigioco(gioco, punti), 'testo': MinigiocoDelGiorno.e(gioco) ? tr(' · ×2 minigioco del giorno') : ''}), style: const TextStyle(color: kOroChiaro)),
               const SizedBox(height: 10),
@@ -226,7 +227,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                       child: Row(children: [
                         Text('⏱ $_resta s', style: TextStyle(color: _resta <= 10 ? const Color(0xFFFF7A7A) : kOroChiaro, fontWeight: FontWeight.w800, fontSize: 18)),
                         const Spacer(),
-                        Text('$_punti punti', style: serif(18, color: kOro)),
+                        Text(trN(_punti, '{n} punto', '{n} punti'), style: serif(18, color: kOro)),
                       ]),
                     ),
                     Padding(
@@ -378,7 +379,7 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
                           ),
                         ),
                       ),
-                    if (_scelta != null) Text(tr('Le altre erano di «{tema}»', {'tema': _tema}), style: const TextStyle(color: kCiano)),
+                    if (_scelta != null) Text(tr('Le altre erano di «{tema}»', {'tema': nomeCategoria(_tema)}), style: const TextStyle(color: kCiano)),
                   ]),
           ),
         ),
@@ -778,7 +779,7 @@ class SchermataMinigiochi extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(color: kOro, borderRadius: BorderRadius.circular(99)),
-                    child: const Text('OGGI ×2', style: TextStyle(color: Color(0xFF21132A), fontSize: 11, fontWeight: FontWeight.w800)),
+                    child: Text(tr('OGGI ×2'), style: TextStyle(color: Color(0xFF21132A), fontSize: 11, fontWeight: FontWeight.w800)),
                   ),
                 ],
               ]),

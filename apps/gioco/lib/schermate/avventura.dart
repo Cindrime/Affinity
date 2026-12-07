@@ -12,6 +12,7 @@ import 'negozio.dart' show Intestazione;
 import 'minigiochi.dart' show moneteMinigioco;
 import 'partita.dart';
 import '../servizi/lingua.dart';
+import '../servizi/categorie_nomi.dart';
 
 // ================================================================ idea 27: avventura a mondi
 
@@ -101,7 +102,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
         gioco: g,
         enigma: e,
         modo: Modo.classic,
-        titolo: '${m.tema.toUpperCase()} · LIVELLO ${k + 1}',
+        titolo: tr('{tema} · LIVELLO {livello}', {'tema': nomeCategoria(m.tema).toUpperCase(), 'livello': k + 1}),
         onFine: (p) {
           final s = stelleDa(p);
           if (s > (_stelle[e.id] ?? 0)) {
@@ -141,7 +142,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF14102C),
         icon: const Icon(Icons.inventory_2_rounded, color: kOro, size: 48),
-        title: Text(tr('Forziere di «{tema}»', {'tema': m.tema}), style: serif(21), textAlign: TextAlign.center),
+        title: Text(tr('Forziere di «{tema}»', {'tema': nomeCategoria(m.tema)}), style: serif(21), textAlign: TextAlign.center),
         content: Text(tr('Hai preso tutte le 30 stelle del mondo.\n+{premioForziere} monete', {'premioForziere': premioForziere}), textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
         actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Grazie!')))],
       ),
@@ -157,7 +158,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
         gioco: g,
         enigma: e,
         modo: Modo.classic,
-        titolo: '👑 BOSS · ${m.tema.toUpperCase()}',
+        titolo: '👑 BOSS · ${nomeCategoria(m.tema).toUpperCase()}',
         limite: const Duration(minutes: 2),
         onFine: (p) => stelle = stelleDa(p),
       ),
@@ -166,7 +167,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
       await _modi.salvaBoss(m.tema, stelle);
       if (prima == 0) await g.progressi.guadagna('avventura-boss', premioBoss, rif: m.tema);
       if (mounted && prima == 0) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Boss di «{tema}» battuto! +{premioBoss} monete', {'tema': m.tema, 'premioBoss': premioBoss}))));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Boss di «{tema}» battuto! +{premioBoss} monete', {'tema': nomeCategoria(m.tema), 'premioBoss': premioBoss}))));
       }
     }
     if (mounted) setState(() {});
@@ -245,7 +246,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                       ),
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         Text(tr('Mondo {i}', {'i': i + 1}), style: const TextStyle(color: kSmorto, fontSize: 11)),
-                        Text(_mondi[i].tema, maxLines: 1, overflow: TextOverflow.ellipsis, style: serif(14)),
+                        Text(nomeCategoria(_mondi[i].tema), maxLines: 1, overflow: TextOverflow.ellipsis, style: serif(14)),
                         Text(ok ? '★ ${_stelleMondo(_mondi[i])}/30' : '🔒', style: const TextStyle(color: kOro, fontSize: 12.5)),
                       ]),
                     ),
@@ -257,7 +258,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
             if (!apertoOk)
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text(tr('Serve almeno 15 stelle nel mondo «{tema}» per entrare qui.', {'tema': _mondi[_aperto - 1].tema}),
+                child: Text(tr('Serve almeno 15 stelle nel mondo «{tema}» per entrare qui.', {'tema': nomeCategoria(_mondi[_aperto - 1].tema)}),
                     textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
               ),
             Expanded(
@@ -390,7 +391,7 @@ class SchermataCostellazioni extends StatelessWidget {
                         context: context,
                         builder: (c) => AlertDialog(
                           backgroundColor: const Color(0xFF14102C),
-                          title: Text(t, style: serif(20)),
+                          title: Text(nomeCategoria(t), style: serif(20)),
                           content: Column(mainAxisSize: MainAxisSize.min, children: [
                             SizedBox(height: 220, width: 260, child: CustomPaint(painter: _Costellazione(t, per[t]!, ris, grande: true))),
                             Text(tr('{id} stelle accese su {t}', {'id': per[t]!.where((e) => ris.contains(e.id)).length, 't': per[t]!.length}),
@@ -408,7 +409,7 @@ class SchermataCostellazioni extends StatelessWidget {
                           Expanded(child: CustomPaint(size: Size.infinite, painter: _Costellazione(t, per[t]!, ris))),
                           Padding(
                             padding: const EdgeInsets.only(bottom: 8),
-                            child: Text('$t · ${per[t]!.where((e) => ris.contains(e.id)).length}/${per[t]!.length}',
+                            child: Text('${nomeCategoria(t)} · ${per[t]!.where((e) => ris.contains(e.id)).length}/${per[t]!.length}',
                                 maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kOroChiaro, fontSize: 12.5)),
                           ),
                         ]),
@@ -596,7 +597,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
         context: context,
         builder: (c) => AlertDialog(
           backgroundColor: const Color(0xFF1C1838),
-          title: Text('$_punti punti', style: serif(24, color: kOro)),
+          title: Text(trN(_punti, '{n} punto', '{n} punti'), style: serif(24, color: kOro)),
           content: Text(tr('+{punti} monete{testo}', {'punti': moneteMinigioco('svela', _punti), 'testo': MinigiocoDelGiorno.e('svela') ? tr(' (×2 oggi)') : ''}), style: const TextStyle(color: kTesto)),
           actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Chiudi'), style: TextStyle(color: kOroChiaro)))],
         ),

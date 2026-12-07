@@ -71,7 +71,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Questa settimana non ci sono ancora enigmi dei giocatori.'))));
       return;
     }
-    await _partita(e, titolo: 'ENIGMA DELLA SETTIMANA · @${e.autore == 'aehtra' ? 'Surrexi' : e.autore}');
+    await _partita(e, titolo: tr('ENIGMA DELLA SETTIMANA · @{autore}', {'autore': e.autore == 'aehtra' ? 'Surrexi' : e.autore}));
   }
 
   @override
@@ -84,7 +84,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
         TestataScena(arte: 'atlante', child: Row(children: [
           IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
           Expanded(child: Text(widget.soloFocus ? tr('Solo Mode') : tr('Modalità'), style: serif(23, color: kOroTitolo))),
-          Padding(padding: const EdgeInsets.only(right: 16), child: Text('${g.catalogo.totale} enigmi',
+          Padding(padding: const EdgeInsets.only(right: 16), child: Text(trN(g.catalogo.totale, '{n} enigma', '{n} enigmi'),
             style: const TextStyle(color: kCiano, fontSize: 11.5, fontWeight: FontWeight.w700))),
         ])),
         Expanded(child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [

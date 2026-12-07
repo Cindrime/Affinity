@@ -263,7 +263,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
       if (round < 0 && s['ioHost'] == true) ...[
         const SizedBox(height: 14),
         Text(mancanti == 0 ? tr('Il tavolo è pronto') :
-          tr('Mancano {mancanti} {testo}. Se avvii ora, il tavolo si completa con altri giocatori.', {'mancanti': mancanti, 'testo': mancanti == 1 ? 'giocatore' : 'giocatori'}),
+          tr('Mancano {mancanti} {testo}. Se avvii ora, il tavolo si completa con altri giocatori.', {'mancanti': mancanti, 'testo': trN(mancanti, 'giocatore', 'giocatori')}),
           textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
         const SizedBox(height: 7),
         PulsanteOro(tr('Avvia la partita'), onTap: () => _chiama('stanza-avvia')),

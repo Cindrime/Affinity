@@ -543,7 +543,7 @@ class _CartaPersonaggio extends StatelessWidget {
             ]),
           ),
           Text(p.nome, style: serif(13, color: sbloccato ? kOro : kSmorto, spacing: .1)),
-          Text(sbloccato ? (p.campo.isEmpty ? p.carattere.split(',').first : p.campo) : tr('a {sblocco} parole', {'sblocco': p.sblocco}),
+          Text(sbloccato ? (p.campo.isEmpty ? p.carattere.split(',').first : campoDi(p)) : tr('a {sblocco} parole', {'sblocco': p.sblocco}),
               maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kSmorto, fontSize: 10.5)),
         ]),
       );

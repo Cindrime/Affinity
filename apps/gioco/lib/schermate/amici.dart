@@ -161,7 +161,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
           gioco: g,
           enigma: e,
           modo: Modo.classic,
-          titolo: 'SFIDA CON @${avversario.toString().toUpperCase()}',
+          titolo: tr('SFIDA CON @{nome}', {'nome': avversario.toString().toUpperCase()}),
           onFine: (p) => esito = {'risolta': p.risolta, 'indizi': p.indiziUsati, 'tentativi': p.tentativi.length, 'secondi': p.durata.inSeconds},
         ),
       ));
