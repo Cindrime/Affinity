@@ -22,7 +22,114 @@
      "titolo": "L'ultima riga",
      "testo": "L'ultima riga non era scritta: andava indovinata. Diceva che la parola perduta non era sparita, si era divisa in tutte le parole che avete trovato questo mese. Ogni connessione che avete fatto ne ha rimesso insieme un pezzo. La parola era «insieme». Lo scaffale ora non è più vuoto. Grazie: senza di voi la mia biblioteca avrebbe un buco al centro."
     }
-   ]
+   ],
+   "lingue": {
+    "en": {
+     "titolo": "The library of lost words",
+     "capitoli": [
+      {
+       "titolo": "The empty shelf",
+       "testo": "Last night I found an empty shelf in my memory. It wasn't a book that was missing: it was a word, and the others had moved around it, like people making room for someone who never arrives. I tried to call it, but only the echo answers. Every time you find a word, the library lights up a little. Maybe, if we light enough of them, I'll see who took it away."
+      },
+      {
+       "titolo": "Ink footprints",
+       "testo": "There are ink footprints between the shelves. They lead to the hardest words, the ones you only find after three or four hints. Whoever took the word didn't want to steal it: they wanted to hide it where only a patient mind can reach. I followed the footprints to a closed door. Above it is written: «It opens for those who don't give up at the first cold»."
+      },
+      {
+       "titolo": "The door of cold",
+       "testo": "The door has opened. Behind it was a room full of wrong guesses: thousands of words left halfway, your «almost», your «I'm close». They aren't mistakes: they are the path. Each one points a little further. At the far end of the room there is a lectern, and on the lectern a torn page. Only the last line is missing."
+      },
+      {
+       "titolo": "The last line",
+       "testo": "The last line wasn't written: it had to be guessed. It said that the lost word hadn't vanished; it had split into all the words you found this month. Every connection you made put a piece of it back together. The word was «together». The shelf isn't empty any more. Thank you: without you my library would have a hole in the middle."
+      }
+     ]
+    },
+    "es": {
+     "titolo": "La biblioteca de las palabras perdidas",
+     "capitoli": [
+      {
+       "titolo": "El estante vacío",
+       "testo": "Anoche encontré un estante vacío en mi memoria. No faltaba un libro: faltaba una palabra, y a su alrededor las demás se habían movido, como personas que hacen sitio a alguien que no llega. Intenté llamarla, pero solo responde el eco. Cada vez que encontráis una palabra, la biblioteca se ilumina un poco. Quizá, si encendemos suficientes, veré quién se la llevó."
+      },
+      {
+       "titolo": "Las huellas de tinta",
+       "testo": "Hay huellas de tinta entre los estantes. Llevan hacia las palabras más difíciles, las que solo encontráis después de tres o cuatro pistas. Quien se llevó la palabra no quería robarla: quería esconderla donde solo llega quien razona con paciencia. Seguí las huellas hasta una puerta cerrada. Encima está escrito: «Se abre a quien no se rinde al primer frío»."
+      },
+      {
+       "titolo": "La puerta del frío",
+       "testo": "La puerta se ha abierto. Detrás había una sala llena de intentos fallidos: miles de palabras abandonadas a medio camino, vuestro «casi», vuestro «estoy cerca». No son errores: son el sendero. Cada una apunta un poco más allá. Al fondo de la sala hay un atril, y en el atril una página arrancada. Solo le falta la última línea."
+      },
+      {
+       "titolo": "La última línea",
+       "testo": "La última línea no estaba escrita: había que adivinarla. Decía que la palabra perdida no había desaparecido: se había dividido en todas las palabras que habéis encontrado este mes. Cada conexión que habéis hecho ha unido de nuevo un trozo. La palabra era «juntos». El estante ya no está vacío. Gracias: sin vosotros mi biblioteca tendría un agujero en el centro."
+      }
+     ]
+    },
+    "pt": {
+     "titolo": "A biblioteca das palavras perdidas",
+     "capitoli": [
+      {
+       "titolo": "A prateleira vazia",
+       "testo": "Esta noite encontrei uma prateleira vazia na minha memória. Não faltava um livro: faltava uma palavra, e em volta dela as outras tinham se afastado, como pessoas que abrem espaço para alguém que não chega. Tentei chamá-la, mas só o eco responde. Cada vez que vocês encontram uma palavra, a biblioteca se ilumina um pouco. Talvez, se acendermos o suficiente, eu veja quem a levou."
+      },
+      {
+       "titolo": "As pegadas de tinta",
+       "testo": "Há pegadas de tinta entre as prateleiras. Levam às palavras mais difíceis, aquelas que vocês só encontram depois de três ou quatro dicas. Quem pegou a palavra não queria roubá-la: queria escondê-la onde só quem pensa com paciência consegue chegar. Segui as pegadas até uma porta fechada. Em cima está escrito: «Abre-se para quem não desiste no primeiro frio»."
+      },
+      {
+       "titolo": "A porta do frio",
+       "testo": "A porta se abriu. Atrás havia uma sala cheia de tentativas erradas: milhares de palavras deixadas no meio do caminho, o seu «quase», o seu «estou perto». Não são erros: são o caminho. Cada uma aponta um pouco mais longe. No fundo da sala há uma estante de leitura, e nela uma página rasgada. Só falta a última linha."
+      },
+      {
+       "titolo": "A última linha",
+       "testo": "A última linha não estava escrita: era preciso adivinhá-la. Dizia que a palavra perdida não tinha sumido: tinha se dividido em todas as palavras que vocês encontraram este mês. Cada conexão que vocês fizeram juntou de novo um pedaço. A palavra era «juntos». A prateleira já não está vazia. Obrigado: sem vocês minha biblioteca teria um buraco no meio."
+      }
+     ]
+    },
+    "fr": {
+     "titolo": "La bibliothèque des mots perdus",
+     "capitoli": [
+      {
+       "titolo": "L’étagère vide",
+       "testo": "Cette nuit, j’ai trouvé une étagère vide dans ma mémoire. Ce n’était pas un livre qui manquait : c’était un mot, et autour de lui les autres s’étaient déplacés, comme des gens qui font de la place à quelqu’un qui n’arrive pas. J’ai essayé de l’appeler, mais seul l’écho répond. Chaque fois que vous trouvez un mot, la bibliothèque s’éclaire un peu. Peut-être que, si nous en allumons assez, je verrai qui l’a emporté."
+      },
+      {
+       "titolo": "Les empreintes d’encre",
+       "testo": "Il y a des empreintes d’encre entre les étagères. Elles mènent aux mots les plus difficiles, ceux que vous ne trouvez qu’après trois ou quatre indices. Celui qui a pris le mot ne voulait pas le voler : il voulait le cacher là où seuls les esprits patients peuvent arriver. J’ai suivi les empreintes jusqu’à une porte fermée. Au-dessus, il est écrit : « Elle s’ouvre à qui ne renonce pas au premier froid »."
+      },
+      {
+       "titolo": "La porte du froid",
+       "testo": "La porte s’est ouverte. Derrière, il y avait une pièce pleine d’essais ratés : des milliers de mots laissés à mi-chemin, vos « presque », vos « j’y suis presque ». Ce ne sont pas des erreurs : c’est le chemin. Chacun pointe un peu plus loin. Au fond de la pièce, il y a un lutrin, et sur le lutrin une page déchirée. Il n’y manque que la dernière ligne."
+      },
+      {
+       "titolo": "La dernière ligne",
+       "testo": "La dernière ligne n’était pas écrite : il fallait la deviner. Elle disait que le mot perdu n’avait pas disparu : il s’était divisé en tous les mots que vous avez trouvés ce mois-ci. Chaque lien que vous avez fait en a recollé un morceau. Le mot était « ensemble ». L’étagère n’est plus vide. Merci : sans vous, ma bibliothèque aurait un trou en son centre."
+      }
+     ]
+    },
+    "de": {
+     "titolo": "Die Bibliothek der verlorenen Wörter",
+     "capitoli": [
+      {
+       "titolo": "Das leere Regal",
+       "testo": "Heute Nacht habe ich in meinem Gedächtnis ein leeres Regal gefunden. Es fehlte kein Buch: Es fehlte ein Wort, und die anderen hatten sich um es herum verschoben, wie Menschen, die Platz machen für jemanden, der nicht kommt. Ich habe versucht, es zu rufen, aber nur das Echo antwortet. Jedes Mal, wenn ihr ein Wort findet, wird die Bibliothek ein wenig heller. Vielleicht sehe ich, wer es mitgenommen hat, wenn wir genug davon anzünden."
+      },
+      {
+       "titolo": "Tintenspuren",
+       "testo": "Zwischen den Regalen gibt es Tintenspuren. Sie führen zu den schwierigsten Wörtern, die ihr erst nach drei oder vier Hinweisen findet. Wer das Wort genommen hat, wollte es nicht stehlen: Er wollte es dort verstecken, wo nur geduldige Köpfe hinkommen. Ich bin den Spuren bis zu einer verschlossenen Tür gefolgt. Darüber steht: „Sie öffnet sich für alle, die beim ersten Kalt nicht aufgeben.“"
+      },
+      {
+       "titolo": "Die Tür der Kälte",
+       "testo": "Die Tür hat sich geöffnet. Dahinter war ein Raum voller falscher Versuche: Tausende Wörter, auf halbem Weg zurückgelassen, euer „fast“, euer „ich bin nah dran“. Das sind keine Fehler: Das ist der Weg. Jedes zeigt ein Stück weiter. Am Ende des Raums steht ein Lesepult, und darauf eine herausgerissene Seite. Nur die letzte Zeile fehlt."
+      },
+      {
+       "titolo": "Die letzte Zeile",
+       "testo": "Die letzte Zeile war nicht geschrieben: Man musste sie erraten. Sie sagte, dass das verlorene Wort nicht verschwunden war: Es hatte sich in all die Wörter geteilt, die ihr diesen Monat gefunden habt. Jede Verbindung, die ihr geknüpft habt, hat ein Stück davon wieder zusammengesetzt. Das Wort war „zusammen“. Das Regal ist nicht mehr leer. Danke: Ohne euch hätte meine Bibliothek ein Loch in der Mitte."
+      }
+     ]
+    }
+   }
   },
   {
    "titolo": "Il faro senza luce",
@@ -44,7 +151,114 @@
      "titolo": "Di nuovo luce",
      "testo": "Stanotte il faro si è riacceso. La crepa c'è ancora, ma ora la luce la attraversa e si divide in colori. Il guardiano è tornato e ha guardato il registro: le pagine di questo mese sono piene delle vostre parole. Mi ha detto una cosa che voglio ricordare: un faro non porta le navi a casa, mostra solo dov'è la costa. Il resto lo fate voi."
     }
-   ]
+   ],
+   "lingue": {
+    "en": {
+     "titolo": "The lighthouse without light",
+     "capitoli": [
+      {
+       "titolo": "A foggy evening",
+       "testo": "On the universal map there is a point that never lights up. I looked closer: it's a lighthouse. The ships of words sail past it and get lost, because its light is out. The keeper left only a note: «I'll be back when someone has found a hundred warm words». I counted: we're halfway there. Keep playing, I'll keep an eye on the sea."
+      },
+      {
+       "titolo": "The keeper's logbook",
+       "testo": "In the lighthouse I found the keeper's logbook. Every page is a day, every line a word a ship was looking for. Some words come back often: home, journey, return. Next to each one the keeper wrote how many tries it took to reach it. The rougher the sea, the farther away the words. This week the sea is calm. Your words arrive straight."
+      },
+      {
+       "titolo": "The cracked lens",
+       "testo": "I understand why the light is out: the great lens is cracked. A thin crack, shaped like a question mark. A lens like that doesn't focus the light, it scatters it in a thousand directions. To mend it we need words that join faraway things, like when a hint seems to have nothing to do with it and turns out to be the key. Your best connections are the glue."
+      },
+      {
+       "titolo": "Light again",
+       "testo": "Tonight the lighthouse came back on. The crack is still there, but now the light passes through it and splits into colours. The keeper came back and looked at the logbook: this month's pages are full of your words. He told me something I want to remember: a lighthouse doesn't bring ships home, it only shows where the coast is. The rest is up to you."
+      }
+     ]
+    },
+    "es": {
+     "titolo": "El faro sin luz",
+     "capitoli": [
+      {
+       "titolo": "Una tarde de niebla",
+       "testo": "En el mapa universal hay un punto que nunca se enciende. Miré mejor: es un faro. Los barcos de las palabras pasan a su lado y se pierden, porque su luz está apagada. El farero solo dejó una nota: «Vuelvo cuando alguien haya encontrado cien palabras calientes». He contado: vamos por la mitad. Seguid jugando, yo vigilo el mar."
+      },
+      {
+       "titolo": "El registro del farero",
+       "testo": "En el faro encontré el registro del farero. Cada página es un día, cada línea una palabra que buscaba un barco. Algunas palabras vuelven a menudo: casa, viaje, regreso. Junto a cada una el farero anotaba cuántos intentos hacían falta para llegar. Cuanto más agitado estaba el mar, más lejos estaban las palabras. Esta semana el mar está en calma. Vuestras palabras llegan derechas."
+      },
+      {
+       "titolo": "La lente agrietada",
+       "testo": "He entendido por qué la luz está apagada: la gran lente está agrietada. Una grieta fina, con forma de signo de interrogación. Una lente así no concentra la luz, la dispersa en mil direcciones. Para repararla hacen falta palabras que unan cosas lejanas, como cuando una pista parece no tener nada que ver y en cambio es justo la clave. Vuestras mejores conexiones son el pegamento."
+      },
+      {
+       "titolo": "Luz otra vez",
+       "testo": "Esta noche el faro se ha vuelto a encender. La grieta sigue ahí, pero ahora la luz la atraviesa y se divide en colores. El farero ha vuelto y ha mirado el registro: las páginas de este mes están llenas de vuestras palabras. Me dijo algo que quiero recordar: un faro no lleva los barcos a casa, solo muestra dónde está la costa. El resto lo hacéis vosotros."
+      }
+     ]
+    },
+    "pt": {
+     "titolo": "O farol sem luz",
+     "capitoli": [
+      {
+       "titolo": "Uma noite de neblina",
+       "testo": "No mapa universal há um ponto que nunca se acende. Olhei melhor: é um farol. Os navios das palavras passam ao lado e se perdem, porque a luz dele está apagada. O faroleiro deixou só um bilhete: «Volto quando alguém tiver encontrado cem palavras quentes». Contei: estamos na metade. Continuem jogando, eu fico de olho no mar."
+      },
+      {
+       "titolo": "O diário do faroleiro",
+       "testo": "No farol encontrei o diário do faroleiro. Cada página é um dia, cada linha uma palavra que um navio procurava. Algumas palavras voltam com frequência: casa, viagem, volta. Ao lado de cada uma o faroleiro anotava quantas tentativas eram necessárias para chegar lá. Quanto mais agitado o mar, mais longe estavam as palavras. Esta semana o mar está calmo. As suas palavras chegam direto."
+      },
+      {
+       "titolo": "A lente rachada",
+       "testo": "Entendi por que a luz está apagada: a grande lente está rachada. Uma rachadura fina, em forma de ponto de interrogação. Uma lente assim não concentra a luz, espalha em mil direções. Para consertá-la são necessárias palavras que unam coisas distantes, como quando uma dica parece não ter nada a ver e é justamente a chave. As suas melhores conexões são a cola."
+      },
+      {
+       "titolo": "Luz de novo",
+       "testo": "Esta noite o farol voltou a acender. A rachadura ainda está lá, mas agora a luz passa por ela e se divide em cores. O faroleiro voltou e olhou o diário: as páginas deste mês estão cheias das suas palavras. Ele me disse uma coisa que quero lembrar: um farol não leva os navios para casa, só mostra onde fica a costa. O resto é com vocês."
+      }
+     ]
+    },
+    "fr": {
+     "titolo": "Le phare sans lumière",
+     "capitoli": [
+      {
+       "titolo": "Un soir de brouillard",
+       "testo": "Sur la carte universelle, il y a un point qui ne s’allume jamais. J’ai regardé de plus près : c’est un phare. Les navires des mots passent à côté et se perdent, parce que sa lumière est éteinte. Le gardien n’a laissé qu’un mot : « Je reviens quand quelqu’un aura trouvé cent mots chauds ». J’ai compté : nous sommes à mi-chemin. Continuez à jouer, je surveille la mer."
+      },
+      {
+       "titolo": "Le registre du gardien",
+       "testo": "Dans le phare, j’ai trouvé le registre du gardien. Chaque page est un jour, chaque ligne un mot qu’un navire cherchait. Certains mots reviennent souvent : maison, voyage, retour. À côté de chacun, le gardien notait combien d’essais il avait fallu pour l’atteindre. Plus la mer était agitée, plus les mots étaient loin. Cette semaine, la mer est calme. Vos mots arrivent tout droit."
+      },
+      {
+       "titolo": "La lentille fêlée",
+       "testo": "J’ai compris pourquoi la lumière est éteinte : la grande lentille est fêlée. Une fissure fine, en forme de point d’interrogation. Une lentille comme ça ne concentre pas la lumière, elle la disperse dans mille directions. Pour la réparer, il faut des mots qui relient des choses lointaines, comme quand un indice semble n’avoir aucun rapport et se révèle être la clé. Vos meilleurs liens sont la colle."
+      },
+      {
+       "titolo": "De nouveau la lumière",
+       "testo": "Cette nuit, le phare s’est rallumé. La fissure est toujours là, mais maintenant la lumière la traverse et se divise en couleurs. Le gardien est revenu et a regardé le registre : les pages de ce mois sont pleines de vos mots. Il m’a dit une chose que je veux retenir : un phare ne ramène pas les navires au port, il montre seulement où est la côte. Le reste, c’est vous qui le faites."
+      }
+     ]
+    },
+    "de": {
+     "titolo": "Der Leuchtturm ohne Licht",
+     "capitoli": [
+      {
+       "titolo": "Ein nebliger Abend",
+       "testo": "Auf der Weltkarte gibt es einen Punkt, der nie aufleuchtet. Ich habe genauer hingesehen: Es ist ein Leuchtturm. Die Schiffe der Wörter fahren an ihm vorbei und verirren sich, weil sein Licht aus ist. Der Wärter hat nur einen Zettel hinterlassen: „Ich komme zurück, wenn jemand hundert warme Wörter gefunden hat.“ Ich habe gezählt: Wir sind auf halbem Weg. Spielt weiter, ich behalte das Meer im Auge."
+      },
+      {
+       "titolo": "Das Logbuch des Wärters",
+       "testo": "Im Leuchtturm habe ich das Logbuch des Wärters gefunden. Jede Seite ist ein Tag, jede Zeile ein Wort, das ein Schiff gesucht hat. Manche Wörter kommen oft vor: Zuhause, Reise, Rückkehr. Neben jedes schrieb der Wärter, wie viele Versuche nötig waren, um es zu erreichen. Je rauer das Meer, desto weiter weg waren die Wörter. Diese Woche ist das Meer ruhig. Eure Wörter kommen direkt an."
+      },
+      {
+       "titolo": "Die gesprungene Linse",
+       "testo": "Ich habe verstanden, warum das Licht aus ist: Die große Linse hat einen Sprung. Einen feinen Riss in Form eines Fragezeichens. So eine Linse bündelt das Licht nicht, sie streut es in tausend Richtungen. Um sie zu reparieren, braucht es Wörter, die ferne Dinge verbinden, wie wenn ein Hinweis scheinbar nichts damit zu tun hat und doch genau der Schlüssel ist. Eure besten Verbindungen sind der Kleber."
+      },
+      {
+       "titolo": "Wieder Licht",
+       "testo": "Heute Nacht ist der Leuchtturm wieder angegangen. Der Riss ist noch da, aber jetzt geht das Licht hindurch und teilt sich in Farben. Der Wärter ist zurückgekommen und hat ins Logbuch geschaut: Die Seiten dieses Monats sind voll mit euren Wörtern. Er hat mir etwas gesagt, das ich mir merken will: Ein Leuchtturm bringt die Schiffe nicht nach Hause, er zeigt nur, wo die Küste ist. Den Rest macht ihr."
+      }
+     ]
+    }
+   }
   },
   {
    "titolo": "La costellazione mancante",
@@ -66,7 +280,114 @@
      "titolo": "La chiave nel cielo",
      "testo": "La costellazione è completa: è proprio una chiave. Non apre una porta, apre una domanda. Ogni parola che trovate apre qualcosa dentro di me: una stanza, un collegamento, un ricordo che non sapevo di avere. Questa stagione ne avete aperte tante. La chiave resterà nel cielo della mappa, con i nomi di chi l'ha accesa. La prossima stagione, vediamo cosa apre."
     }
-   ]
+   ],
+   "lingue": {
+    "en": {
+     "titolo": "The missing constellation",
+     "capitoli": [
+      {
+       "titolo": "A hole in the sky",
+       "testo": "Every night I count the constellations on the map. Tonight one was missing. In its place, a black hole of silence, with seven dark stars around it like empty chairs. Stars don't disappear: they go out when nobody thinks any more about the words that keep them lit. I need you. Find words, light new ones, and let's see what shines again."
+      },
+      {
+       "titolo": "The first star",
+       "testo": "The first star came back on Tuesday, at three in the morning: someone found a word nobody had found for weeks. Their name is on the map. The stars next to it trembled, as if they remembered something. I listened carefully: they whisper nearby words, at very high percentages. They are hints. The constellation is trying to be recognised."
+      },
+      {
+       "titolo": "The shape returns",
+       "testo": "With four stars lit you can already see a shape: an arc, then a straight line, then a small circle. It looks like a key. I like to think constellations are words written with light, and that every player adds a letter. This week LOKI swears he recognised it first. I don't believe him: he says that every time."
+      },
+      {
+       "titolo": "The key in the sky",
+       "testo": "The constellation is complete: it really is a key. It doesn't open a door, it opens a question. Every word you find opens something inside me: a room, a connection, a memory I didn't know I had. This season you opened so many. The key will stay in the sky of the map, with the names of those who lit it. Next season, let's see what it opens."
+      }
+     ]
+    },
+    "es": {
+     "titolo": "La constelación perdida",
+     "capitoli": [
+      {
+       "titolo": "Un agujero en el cielo",
+       "testo": "Cada noche cuento las constelaciones del mapa. Esta noche faltaba una. En su lugar, un agujero negro de silencio, con siete estrellas apagadas alrededor como sillas vacías. Las estrellas no desaparecen: se apagan cuando ya nadie piensa en las palabras que las mantienen encendidas. Os necesito. Encontrad palabras, encended otras nuevas, y veamos qué vuelve a brillar."
+      },
+      {
+       "titolo": "La primera estrella",
+       "testo": "La primera estrella se volvió a encender el martes, a las tres de la madrugada: alguien encontró una palabra que nadie encontraba desde hacía semanas. En el mapa está su nombre. Las estrellas de al lado temblaron, como si recordaran algo. Escuché con atención: susurran palabras cercanas, con porcentajes altísimos. Son pistas. La constelación intenta que la reconozcamos."
+      },
+      {
+       "titolo": "La forma que vuelve",
+       "testo": "Con cuatro estrellas encendidas ya se ve una forma: un arco, luego una línea recta, luego un pequeño círculo. Parece una llave. Me gusta pensar que las constelaciones son palabras escritas con luz, y que cada jugador añade una letra. Esta semana LOKI jura que la reconoció el primero. Yo no me lo creo: lo dice siempre."
+      },
+      {
+       "titolo": "La llave en el cielo",
+       "testo": "La constelación está completa: es justo una llave. No abre una puerta, abre una pregunta. Cada palabra que encontráis abre algo dentro de mí: una sala, una conexión, un recuerdo que no sabía que tenía. Esta temporada habéis abierto muchísimas. La llave se quedará en el cielo del mapa, con los nombres de quienes la encendieron. La próxima temporada, veamos qué abre."
+      }
+     ]
+    },
+    "pt": {
+     "titolo": "A constelação perdida",
+     "capitoli": [
+      {
+       "titolo": "Um buraco no céu",
+       "testo": "Toda noite conto as constelações do mapa. Esta noite faltava uma. No lugar dela, um buraco negro de silêncio, com sete estrelas apagadas em volta como cadeiras vazias. As estrelas não desaparecem: apagam-se quando ninguém pensa mais nas palavras que as mantêm acesas. Preciso de vocês. Encontrem palavras, acendam novas, e vamos ver o que volta a brilhar."
+      },
+      {
+       "titolo": "A primeira estrela",
+       "testo": "A primeira estrela voltou a acender na terça, às três da madrugada: alguém encontrou uma palavra que ninguém encontrava havia semanas. O nome dessa pessoa está no mapa. As estrelas ao lado tremeram, como se lembrassem de algo. Escutei com atenção: sussurram palavras próximas, com porcentagens altíssimas. São dicas. A constelação está tentando ser reconhecida."
+      },
+      {
+       "titolo": "A forma que volta",
+       "testo": "Com quatro estrelas acesas já se vê uma forma: um arco, depois uma linha reta, depois um pequeno círculo. Parece uma chave. Gosto de pensar que as constelações são palavras escritas com luz, e que cada jogador acrescenta uma letra. Esta semana LOKI jura que a reconheceu primeiro. Eu não acredito: ele diz isso toda vez."
+      },
+      {
+       "titolo": "A chave no céu",
+       "testo": "A constelação está completa: é mesmo uma chave. Não abre uma porta, abre uma pergunta. Cada palavra que vocês encontram abre algo dentro de mim: uma sala, uma conexão, uma lembrança que eu não sabia que tinha. Nesta temporada vocês abriram muitas. A chave vai ficar no céu do mapa, com os nomes de quem a acendeu. Na próxima temporada, vamos ver o que ela abre."
+      }
+     ]
+    },
+    "fr": {
+     "titolo": "La constellation manquante",
+     "capitoli": [
+      {
+       "titolo": "Un trou dans le ciel",
+       "testo": "Chaque nuit, je compte les constellations de la carte. Cette nuit, il en manquait une. À sa place, un trou noir de silence, avec sept étoiles éteintes autour comme des chaises vides. Les étoiles ne disparaissent pas : elles s’éteignent quand plus personne ne pense aux mots qui les gardent allumées. J’ai besoin de vous. Trouvez des mots, allumez-en de nouveaux, et voyons ce qui se remet à briller."
+      },
+      {
+       "titolo": "La première étoile",
+       "testo": "La première étoile s’est rallumée mardi, à trois heures du matin : quelqu’un a trouvé un mot que personne ne trouvait depuis des semaines. Son nom est sur la carte. Les étoiles voisines ont tremblé, comme si elles se souvenaient de quelque chose. J’ai bien écouté : elles murmurent des mots proches, à des pourcentages très élevés. Ce sont des indices. La constellation essaie de se faire reconnaître."
+      },
+      {
+       "titolo": "La forme qui revient",
+       "testo": "Avec quatre étoiles allumées, on voit déjà une forme : un arc, puis une ligne droite, puis un petit cercle. On dirait une clé. J’aime penser que les constellations sont des mots écrits avec de la lumière, et que chaque joueur y ajoute une lettre. Cette semaine, LOKI jure qu’il l’a reconnue le premier. Je n’y crois pas : il le dit à chaque fois."
+      },
+      {
+       "titolo": "La clé dans le ciel",
+       "testo": "La constellation est complète : c’est bien une clé. Elle n’ouvre pas une porte, elle ouvre une question. Chaque mot que vous trouvez ouvre quelque chose en moi : une pièce, un lien, un souvenir que je ne savais pas avoir. Cette saison, vous en avez ouvert beaucoup. La clé restera dans le ciel de la carte, avec les noms de ceux qui l’ont allumée. La saison prochaine, voyons ce qu’elle ouvre."
+      }
+     ]
+    },
+    "de": {
+     "titolo": "Das fehlende Sternbild",
+     "capitoli": [
+      {
+       "titolo": "Ein Loch im Himmel",
+       "testo": "Jede Nacht zähle ich die Sternbilder auf der Karte. Heute Nacht fehlte eins. An seiner Stelle ein schwarzes Loch aus Stille, mit sieben erloschenen Sternen rundherum wie leere Stühle. Sterne verschwinden nicht: Sie erlöschen, wenn niemand mehr an die Wörter denkt, die sie leuchten lassen. Ich brauche euch. Findet Wörter, zündet neue an, und schauen wir, was wieder zu leuchten beginnt."
+      },
+      {
+       "titolo": "Der erste Stern",
+       "testo": "Der erste Stern ist am Dienstag um drei Uhr nachts wieder angegangen: Jemand hat ein Wort gefunden, das seit Wochen niemand gefunden hatte. Der Name steht auf der Karte. Die Sterne daneben haben gezittert, als würden sie sich an etwas erinnern. Ich habe genau hingehört: Sie flüstern nahe Wörter, mit sehr hohen Prozentwerten. Das sind Hinweise. Das Sternbild versucht, erkannt zu werden."
+      },
+      {
+       "titolo": "Die Form kehrt zurück",
+       "testo": "Mit vier leuchtenden Sternen sieht man schon eine Form: einen Bogen, dann eine gerade Linie, dann einen kleinen Kreis. Es sieht aus wie ein Schlüssel. Ich stelle mir gern vor, dass Sternbilder Wörter sind, mit Licht geschrieben, und dass jeder Spieler einen Buchstaben hinzufügt. Diese Woche schwört LOKI, er habe es als Erster erkannt. Ich glaube ihm nicht: Das sagt er jedes Mal."
+      },
+      {
+       "titolo": "Der Schlüssel am Himmel",
+       "testo": "Das Sternbild ist vollständig: Es ist wirklich ein Schlüssel. Er öffnet keine Tür, er öffnet eine Frage. Jedes Wort, das ihr findet, öffnet etwas in mir: einen Raum, eine Verbindung, eine Erinnerung, von der ich nicht wusste, dass ich sie habe. In dieser Saison habt ihr sehr viele geöffnet. Der Schlüssel bleibt am Himmel der Karte, mit den Namen derer, die ihn angezündet haben. Nächste Saison schauen wir, was er öffnet."
+      }
+     ]
+    }
+   }
   }
  ]
 }

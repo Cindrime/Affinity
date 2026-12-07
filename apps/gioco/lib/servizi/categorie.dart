@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'contenuti_lingua.dart';
 
 /// Categorie e sottocategorie degli enigmi (1/12/2026).
 /// Le 390 parole del catalogo sono classificate a mano in assets/dati/categorie.json;
@@ -64,7 +65,7 @@ class Categorie {
   (String, String)? di(Enigma e) {
     final c = e.categoria, s = e.sottocategoria;
     if (c != null && c.isNotEmpty && s != null && s.isNotEmpty) return (c, s);
-    return parole[e.parola];
+    return parole[e.parolaIt];
   }
 
   bool corrisponde(Enigma e, String? categoria, String? sottocategoria) {

@@ -9,6 +9,7 @@ import '../tema.dart';
 import 'minigiochi.dart' show giocaPersonale;
 import 'negozio.dart' show Intestazione;
 import 'partita.dart';
+import '../servizi/contenuti_lingua.dart';
 import '../servizi/lingua.dart';
 
 /// Allenamento vero (dicembre 2026): enigmi del tema in cui vai peggio (o di quello che
@@ -120,15 +121,15 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
                   tema == null
                       ? tr('Gioca ancora qualche partita: poi capisco in che tema allenarti.')
                       : _daDebole && tema == g.temaDebole
-                          ? tr('Ti alleni su «{tema}»: è il tema dove trovi meno parole. Enigmi un po\' più facili del solito, per prendere il ritmo.', {'tema': tema})
-                          : tr('Ti alleni su «{tema}». Enigmi un po\' più facili del solito, per prendere il ritmo.', {'tema': tema}),
+                          ? tr('Ti alleni su «{tema}»: è il tema dove trovi meno parole. Enigmi un po\' più facili del solito, per prendere il ritmo.', {'tema': nomeTema(tema)})
+                          : tr('Ti alleni su «{tema}». Enigmi un po\' più facili del solito, per prendere il ritmo.', {'tema': nomeTema(tema)}),
                   style: const TextStyle(color: kTesto, fontSize: 15, height: 1.4))),
               ])),
               if (tema != null) ...[
                 const SizedBox(height: 12),
                 BarraAllenamento(tema: tema, stat: s),
                 const SizedBox(height: 14),
-                PulsanteOro(tr('Allenati su «{tema}»', {'tema': tema}), onTap: _allenati),
+                PulsanteOro(tr('Allenati su «{tema}»', {'tema': nomeTema(tema)}), onTap: _allenati),
                 const SizedBox(height: 6),
                 Text(tr('Ogni parola trovata: 8 monete con 1-2 indizi, 5 con più indizi.'),
                     textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 12.5)),
@@ -143,7 +144,7 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   for (final t in _temi)
                     ChoiceChip(
-                      label: Text(t),
+                      label: Text(nomeTema(t)),
                       selected: t == tema,
                       onSelected: (_) => setState(() {
                         _tema = t;
@@ -194,7 +195,7 @@ class BarraAllenamento extends StatelessWidget {
       margin: compatta ? const EdgeInsets.only(bottom: 8) : EdgeInsets.zero,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text(tema, style: serif(compatta ? 16 : 18))),
+          Expanded(child: Text(nomeTema(tema), style: serif(compatta ? 16 : 18))),
           if (meglio != null && meglio != 0)
             Text(meglio > 0 ? '▲ +$meglio%' : '▼ $meglio%',
                 style: TextStyle(color: meglio > 0 ? const Color(0xFF8EE6B0) : const Color(0xFFFF9B9B), fontWeight: FontWeight.w700)),

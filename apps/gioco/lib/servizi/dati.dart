@@ -25,6 +25,7 @@ import 'missioni_stagione.dart';
 import 'tema_festa.dart';
 import '../tema.dart';
 import '../widget/collezione.dart';
+import 'contenuti_lingua.dart';
 import 'lingua.dart';
 import 'lingua.dart';
 
@@ -859,7 +860,7 @@ class Gioco {
     }
     return (tot, liberi);
   }
-  String? temaDi(Enigma e) => (e.tema != null && e.tema!.isNotEmpty) ? e.tema : temi[e.parola];
+  String? temaDi(Enigma e) => (e.tema != null && e.tema!.isNotEmpty) ? e.tema : temi[e.parolaIt];
 
   static const premioLoki = 60;
 
@@ -867,7 +868,7 @@ class Gioco {
   Map<String, Map<String, dynamic>> difficoltaVere = {};
 
   /// La difficoltà da usare: quella vera se la parola è stata giocata abbastanza, altrimenti quella stimata.
-  String difficoltaDi(Enigma e) => (difficoltaVere[e.parola]?['livello'] as String?) ?? e.difficolta;
+  String difficoltaDi(Enigma e) => (difficoltaVere[e.parolaIt]?['livello'] as String?) ?? e.difficolta;
 
   Future<void> scaricaDifficolta() async {
     try {
