@@ -542,6 +542,43 @@ async function alternativeIndizio(env, e, i, motivo, ai = env.AI) {
     .slice(0, 3);
 }
 
+// Frase semplice per il registro delle azioni del pannello admin nell'app (dicembre 2026).
+// Solo le azioni che cambiano qualcosa e che non si registrano già da sole; null = non registrare.
+function fraseAzioneAdmin(cosa, b) {
+  b = b && typeof b === "object" ? b : {};
+  const id = (x) => String(x == null ? "" : x).slice(0, 40);
+  const statoEnigma = { ok: "approvato", no: "scartato", nuovo: "rimesso in attesa" };
+  switch (cosa) {
+    case "enigma": return "enigma " + id(b.id) + " " + (statoEnigma[b.stato] || "→ " + id(b.stato));
+    case "rifai": return "enigma " + id(b.id) + " mandato a rifare";
+    case "elimina": return "enigma " + id(b.id) + " eliminato";
+    case "segnala": return "enigma " + id(b.id) + " segnalato";
+    case "catalogo-segnala": return "enigma del catalogo " + id(b.id) + " segnalato";
+    case "segnalazione-chiudi": return "segnalazione chiusa";
+    case "categorie-esito": return "categoria " + id(b.sottocategoria) + (b.ok ? " accettata" : " scartata");
+    case "parola-esito": return "parola «" + id(b.parola) + "»: " + id(b.azione);
+    case "proposta-decidi": return "proposta " + id(b.id) + ": " + id(b.azione);
+    case "regalo": return "regalo a " + (b.tutti ? "tutti" : "@" + id(b.nick)) + (+b.monete ? " (" + Math.floor(+b.monete) + " monete)" : "");
+    case "aethra-regala": return "regalo di Surrexi a @" + id(b.nick);
+    case "rinomina": return "rinominato @" + id(b.nick);
+    case "blocca": return (b.blocca ? "bloccato @" : "sbloccato @") + id(b.nick);
+    case "economia": return Object.keys(b).length ? "economia del gioco modificata" : null;
+    case "torneo-annulla": return "torneo annullato";
+    case "evento": return "evento: " + id(b.titolo || b.nome || b.tipo);
+    case "programmati": return Object.keys(b).length ? "messaggi programmati modificati" : null;
+    case "versione": return "nuova versione annunciata " + id(b.nome);
+    case "problemi": return b.id && b.stato ? "problema segnato «" + id(b.stato) + "»" : null;
+    case "backup-ora": return "backup fatto a mano";
+    case "ripristina": return "RIPRISTINO dal backup " + id(b.data) + (b.nick ? " (solo @" + id(b.nick) + ")" : " (tutto il gioco)");
+    case "catalogo-ripartisci": return "catalogo ripartito";
+    case "crea-ora-chiedi": return "chiesti enigmi nuovi a Surrexi";
+    case "aethra-servizio": return "servizio Surrexi cambiato";
+    default:
+      if (cosa.startsWith("espansion")) return cosa.replace(/-/g, " ") + (b.id ? " " + id(b.id) : "");
+      return null;
+  }
+}
+
 const registraAzioneAdmin = (stub, ctx, chi, azione) => {
   ctx.waitUntil(stub.fetch(new Request("https://x/api/aehtra/log-azione", {
     method: "POST",
@@ -2388,10 +2425,29 @@ export class Raccolta extends DurableObject {
       const st = this.ctx.storage;
       let j; try { j = await req.json(); } catch (e) { j = {}; }
       const n = ((await st.get("azioniAdminN")) || 0) + 1;
-      await st.put("azioneAdmin:" + String(n).padStart(6, "0"), { azione: String(j.azione || "?").slice(0, 60), chi: String(j.chi || "").slice(0, 60), quando: Date.now() });
+      await st.put("azioneAdmin:" + String(n).padStart(6, "0"), { azione: String(j.azione || "?").slice(0, 120), chi: String(j.chi || "").slice(0, 60), quando: Date.now() });
       await st.put("azioniAdminN", n);
-      if (n > 50) await st.delete("azioneAdmin:" + String(n - 50).padStart(6, "0"));
+      // dicembre 2026: il registro si legge dal pannello nell'app, si tengono le ultime 500 azioni
+      if (n > 500) await st.delete("azioneAdmin:" + String(n - 500).padStart(6, "0"));
       return Response.json({ ok: true });
+    }
+    // Registro azioni admin per il pannello nell'app: le più recenti prima (max 200).
+    if (pth === "/api/aehtra/log-elenco") {
+      const st = this.ctx.storage;
+      const n = (await st.get("azioniAdminN")) || 0, out = [];
+      if (n > 0) {
+        const da = Math.max(1, n - 199);
+        for (const [, v] of await st.list({ prefix: "azioneAdmin:", start: "azioneAdmin:" + String(da).padStart(6, "0") })) out.push(v);
+      }
+      return Response.json({ azioni: out.reverse(), totale: n });
+    }
+    // Numerini della home admin: quanti enigmi aspettano una decisione, senza calcolare il semaforo (leggero).
+    if (pth === "/api/enigmi-conta") {
+      const st = this.ctx.storage;
+      let nuovi = 0;
+      for (const [, v] of await st.list({ prefix: "q:", reverse: true, limit: 2000 })) if ((v.stato || "nuovo") === "nuovo") nuovi++;
+      const proposte = (await EcoR.elencoProposte(st, "in_attesa_admin")).proposte.length;
+      return Response.json({ nuovi: nuovi + proposte, proposte });
     }
     // Messaggio di manutenzione: se impostato, la chat risponde con questo
     // messaggio invece di provare a svegliare il pod (vedi /api/aehtra/chat).
@@ -6767,6 +6823,41 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       const cosa = u.pathname.slice("/api/gestione/".length);
       // ---- dicembre 2026: espansioni, proposte, economia e tornei (ogni azione registra chi l'ha fatta)
       const chiAdmin = chi.profilo.nick;
+      // Registro azioni (dicembre 2026): le azioni del pannello che non si registravano da sole finiscono qui,
+      // con una frase semplice. Mai critico: se il registro non risponde, l'azione va avanti lo stesso.
+      // Si registra solo se l'azione è andata a buon fine (vedi in fondo a questo blocco).
+      const fraseRegistro = req.method === "POST" ? fraseAzioneAdmin(cosa, await req.clone().json().catch(() => ({}))) : null;
+      // Numerini della home admin: quante cose aspettano l'admin in ogni sezione (come i pallini rossi delle app).
+      if (cosa === "numerini") {
+        const leggiJ = async (p) => { try { const r = await p; return r.ok ? await r.json() : null; } catch (e) { return null; } };
+        const dal = String(u.searchParams.get("errori_dal") || new Date(Date.now() - 86400000).toISOString());
+        const [en, sg, cat, casi, par, prob, err, bk, reg] = await Promise.all([
+          leggiJ(rac.fetch(new Request("https://x/api/enigmi-conta"))),
+          leggiJ(rac.fetch(new Request("https://x/api/segnalazioni"))),
+          leggiJ(rac.fetch(new Request("https://x/api/categorie-proposte"))),
+          leggiJ(rac.fetch(new Request("https://x/api/casi-revisione?filtro=nuovi"))),
+          leggiJ(rac.fetch(new Request("https://x/api/eco-int/parole-sconosciute?stato=nuova", { headers: { "x-admin": TOKEN } }))),
+          leggiJ(ut.fetch(new Request("https://x/api/acc/admin-problemi", { method: "POST", body: "{}", headers: { "x-admin": TOKEN } }))),
+          leggiJ(rac.fetch(new Request("https://x/api/errori"))),
+          leggiJ(env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/elenco"))),
+          leggiJ(rac.fetch(new Request("https://x/api/aehtra/log-elenco"))),
+        ]);
+        const ultimoBackup = bk && (bk.backup || [])[0];
+        return J({
+          enigmi: en ? en.nuovi : null,
+          proposte: en ? en.proposte : null,
+          segnalati: sg ? (sg.segnalazioni || []).length : null,
+          categorie: cat ? (cat.proposte || []).length : null,
+          casi: casi && casi.conta ? casi.conta.nuovo || 0 : null,
+          parole: par ? (par.parole || []).length : null,
+          problemi: prob ? prob.nuovi || 0 : null,
+          errori: err ? (err.errori || []).filter((x) => String(x.ultimo || "") > dal).length : null,
+          backup: ultimoBackup ? { data: ultimoBackup.data, quando: ultimoBackup.quando, quanti: (bk.backup || []).length } : null,
+          ultimaAzione: reg && reg.azioni && reg.azioni[0] ? reg.azioni[0] : null,
+        });
+      }
+      if (cosa === "registro") return rac.fetch(new Request("https://x/api/aehtra/log-elenco"));
+      const risposta = await (async () => {
       if (cosa === "affinita-anteprima") {
         if (req.method !== "POST") return J({errore:"Usa POST."}, 405);
         const b = await req.json().catch(() => null);
@@ -6915,6 +7006,9 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       }
       if (cosa === "regalo" && req.method === "POST") return ut.fetch(new Request("https://x/api/acc/admin-regalo", { method: "POST", body: await req.text(), headers: { "x-admin": TOKEN } }));
       return J({ errore: "non trovato" }, 404);
+      })();
+      if (fraseRegistro && risposta && risposta.ok) registraAzioneAdmin(rac, ctx, chiAdmin, fraseRegistro);
+      return risposta;
     }
     if (u.pathname === "/api/admin") {
       if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
