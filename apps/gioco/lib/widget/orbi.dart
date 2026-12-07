@@ -1,3 +1,4 @@
+import 'scritta_stile.dart';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
@@ -71,10 +72,12 @@ class OrbGioca extends StatefulWidget {
   final Key? chiaveTitolo;
   final double? rivelazioneTitolo;
   final String sotto, titolo;
+  /// Chiave della scritta del titolo (pannello «Scritta»): ne prende lo stile.
+  final String? chiaveScritta;
   final String? trama;
   /// Targhetta scura dietro il titolo: serve quando un tema delle feste mette nell'orbe una scena ricca.
   final bool targhetta;
-  const OrbGioca({super.key, this.targhetta = false, this.dimensione = 170, required this.onTap, this.colore, this.simbolo, this.soloSfera = false, this.opacitaTitolo = 1, this.ombraNucleo = 0, this.rivelazioneTitolo, this.chiaveTitolo, this.secondaTrama, this.fusione = 0, this.carica = 0, this.sotto = 'QUICK PLAY', this.titolo = 'GIOCA', this.trama});
+  const OrbGioca({super.key, this.targhetta = false, this.dimensione = 170, required this.onTap, this.colore, this.simbolo, this.soloSfera = false, this.opacitaTitolo = 1, this.ombraNucleo = 0, this.rivelazioneTitolo, this.chiaveTitolo, this.secondaTrama, this.fusione = 0, this.carica = 0, this.sotto = 'QUICK PLAY', this.titolo = 'GIOCA', this.trama, this.chiaveScritta});
   @override
   State<OrbGioca> createState() => _OrbGiocaState();
 }
@@ -109,7 +112,8 @@ class _OrbGiocaState extends State<OrbGioca> {
   }
 
   Widget _titolo(double d) {
-    final testo = Text(tr(widget.titolo), key: widget.chiaveTitolo, maxLines: 1, softWrap: false,
+    // lo stile della scritta scelto dal pannello «Scritta» (se c'è), sennò il testo di sempre
+    final testo = ScrittaStile(tr(widget.titolo), chiaveTesto: widget.chiaveTitolo, maxLines: 1, chiave: widget.chiaveScritta,
       style: serif(d * (tr(widget.titolo).length > 9 ? .105 : tr(widget.titolo).length > 5 ? .155 : .2), spacing: .02));
     final luce = widget.rivelazioneTitolo;
     if (luce == null || luce >= 1) return Opacity(opacity: luce == null ? widget.opacitaTitolo : 1, child: testo);

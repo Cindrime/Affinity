@@ -1,3 +1,4 @@
+import '../widget/scritta_stile.dart';
 import 'sblocco_classificata.dart';
 import 'tornei_online.dart' show SchermataTorneoOnline;
 import '../servizi/ritmo.dart';
@@ -720,7 +721,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                     Row(children: [
                       const Icon(Icons.auto_awesome, color: kOroChiaro, size: 20),
                       const SizedBox(width: 8),
-                      Text(Scritte.t('home.cielo', tr('Dal cielo di oggi')), style: serif(18, color: kOroTitolo)),
+                      ScrittaStile(Scritte.t('home.cielo', tr('Dal cielo di oggi')), chiave: 'home.cielo', style: serif(18, color: kOroTitolo)),
                     ]),
                     const SizedBox(height: 8),
                     ...evidenza,
@@ -854,6 +855,7 @@ class _HeroState extends State<_Hero> {
             ombraNucleo: trasformando ? faseOrbita(t, 11.42, 12.19) * (1 - faseOrbita(t, 13.64, 14.86)) : 0,
             chiaveTitolo: _titoloOrbe,
             rivelazioneTitolo: trasformando && classificata ? fuocoSulTitolo(t) : null,
+            chiaveScritta: _iniziale ? null : classificata ? 'home.orbe.classificata' : 'home.orbe.classica',
             titolo: _iniziale ? 'SOLO' : classificata ? Scritte.t('home.orbe.classificata', 'CLASSIFICATA') : Scritte.t('home.orbe.classica', 'CLASSICA'),
             sotto: _iniziale ? 'ENIGMA ${widget.enigmiSoloRisolti! + 1} DI ${widget.totaleSolo}' : classificata ? '1V1' : Scritte.t('home.orbe.classica.sotto', 'ONLINE · 1 CONTRO 1'),
             trama: Aspetto.orbe == kImgSfondo ? _scena(!_iniziale && classificata && !trasformando ? 'anfiteatro' : 'osservatorio') : Aspetto.orbe,
@@ -863,7 +865,7 @@ class _HeroState extends State<_Hero> {
             carica: faseOrbita(t, 1.4, 5.2) * (1 - faseOrbita(t, 10.9, 14.7)),
             onTap: trasformando ? completa : _iniziale ? widget.onSolo : classificata ? widget.onClassificata : widget.onClassica)),
           if (_iniziale) ...[
-            Text(Scritte.t('home.prima', tr('La tua prima costellazione')), textAlign: TextAlign.center, style: serif(22, color: kOroTitolo)),
+            ScrittaStile(Scritte.t('home.prima', tr('La tua prima costellazione')), chiave: 'home.prima', textAlign: TextAlign.center, style: serif(22, color: kOroTitolo)),
             const SizedBox(height: 4),
             Text(tr('{enigmiSoloRisolti}/{totaleSolo} risolti · Sblocca la Classica 1v1', {'enigmiSoloRisolti': widget.enigmiSoloRisolti, 'totaleSolo': widget.totaleSolo}),
               textAlign: TextAlign.center, style: const TextStyle(color: kTesto)),
@@ -886,12 +888,12 @@ class _HeroState extends State<_Hero> {
             ])))),
           const SizedBox(height: 16),
           Row(children: [
-            Expanded(child: _OrbeAccessoHome(sede: _sedi[0], gruppo: 0, tempo: tempo, evoluta: evoluta, titolo: Scritte.t('home.competizioni', tr('Competizioni')), sotto: Scritte.t('home.competizioni.sotto', tr('Tornei e leghe')),
+            Expanded(child: _OrbeAccessoHome(sede: _sedi[0], gruppo: 0, tempo: tempo, evoluta: evoluta, chiave: 'home.competizioni', titolo: Scritte.t('home.competizioni', tr('Competizioni')), sotto: Scritte.t('home.competizioni.sotto', tr('Tornei e leghe')),
               icona: Icons.emoji_events_rounded, colore: kOroChiaro, bloccata: _iniziale,
               onTap: _iniziale ? widget.onBloccato : widget.onTornei)),
-            Expanded(child: _OrbeAccessoHome(sede: _sedi[1], gruppo: 1, tempo: tempo, evoluta: evoluta, titolo: Scritte.t('home.solo', tr('Solo Mode')), sotto: Scritte.t('home.solo.sotto', tr('In singolo')),
+            Expanded(child: _OrbeAccessoHome(sede: _sedi[1], gruppo: 1, tempo: tempo, evoluta: evoluta, chiave: 'home.solo', titolo: Scritte.t('home.solo', tr('Solo Mode')), sotto: Scritte.t('home.solo.sotto', tr('In singolo')),
               icona: Icons.person_rounded, colore: kViola, onTap: widget.onSolo)),
-            Expanded(child: _OrbeAccessoHome(sede: _sedi[2], gruppo: 2, tempo: tempo, evoluta: evoluta, titolo: Scritte.t('home.party', tr('Party Mode')), sotto: Scritte.t('home.party.sotto', tr('Con gli amici')),
+            Expanded(child: _OrbeAccessoHome(sede: _sedi[2], gruppo: 2, tempo: tempo, evoluta: evoluta, chiave: 'home.party', titolo: Scritte.t('home.party', tr('Party Mode')), sotto: Scritte.t('home.party.sotto', tr('Con gli amici')),
               icona: Icons.groups_rounded, colore: const Color(0xFFFF9ACD), bloccata: _iniziale,
               onTap: _iniziale ? widget.onBloccato : widget.onParty)),
           ]),
@@ -928,7 +930,8 @@ class _OrbeAccessoHome extends StatelessWidget {
   final int gruppo;
   final double? tempo;
   const _OrbeAccessoHome({required this.sede, required this.gruppo, required this.tempo, required this.titolo, required this.sotto, required this.icona, required this.colore,
-    required this.onTap, this.evoluta = false, this.bloccata = false});
+    required this.onTap, this.evoluta = false, this.bloccata = false, this.chiave});
+  final String? chiave;
   @override
   Widget build(BuildContext context) {
     final (scena, segno, posto) = switch (icona) {
@@ -943,7 +946,7 @@ class _OrbeAccessoHome extends StatelessWidget {
           child: OrbeInFormazione(tempo: tempo, gruppo: gruppo, evoluta: evoluta,
             scena: scena, segno: segno, colore: colore, medaglione: TemaFesta.medaglione(posto))),
         const SizedBox(height: 7),
-        FittedBox(fit: BoxFit.scaleDown, child: Text(titolo, style: serif(17, spacing: 0))),
+        FittedBox(fit: BoxFit.scaleDown, child: ScrittaStile(titolo, chiave: chiave, style: serif(17, spacing: 0))),
         if (bloccata)
           Text(Scritte.t('home.bloccata', tr('Dopo il Solo')), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: kOroChiaro))
         else
