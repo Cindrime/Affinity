@@ -19,8 +19,9 @@ from avvolgi import scansiona, sembra_testo  # noqa: E402
 
 # Cataloghi scritti in italiano nel codice e tradotti dove si mostrano (nome, testo, rarità…):
 # ogni frase per il giocatore che contengono è una chiave da tradurre.
-CATALOGHI = ['lib/servizi/premi.dart', 'lib/schermate/party_dati.dart', 'lib/servizi/svela_dati.dart',
+CATALOGHI = ['lib/servizi/premi.dart', 'lib/schermate/party_dati.dart',
              'lib/widget/avatar.dart']
+# svela_dati.dart non c'è: ogni lingua ha già il suo indovinello di Svela scritto a parte.
 
 LINGUE = ['en', 'es', 'pt', 'fr', 'de']
 CARTELLA = 'assets/lingue'

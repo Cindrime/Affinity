@@ -465,7 +465,8 @@ class _Costellazione extends CustomPainter {
 
 // ================================================================ idea 25: l'immagine che si svela
 
-/// Parole che hanno già un'immagine nel gioco (si allargheranno con la grafica fatta su Colab).
+/// Parole che hanno un'immagine nel gioco. Le immagini di assets/grafica/svela/ sono fatte con FLUX
+/// (tool/svela); ogni parola qui deve avere l'indovinello in svela_dati.dart.
 const immaginiSvela = {
   'arena': 'assets/grafica/arte/arena.webp',
   'castello': 'assets/grafica/arte/castello.webp',
@@ -490,6 +491,16 @@ const immaginiSvela = {
   'ghiaccio': 'assets/grafica/skin/orbe_ghiaccio.webp',
   'sole': 'assets/grafica/skin/orbe_sole.webp',
   'coppa': 'assets/grafica/coppe/coppa_torneo.webp',
+  'faro': 'assets/grafica/svela/faro.webp',
+  'mongolfiera': 'assets/grafica/svela/mongolfiera.webp',
+  'clessidra': 'assets/grafica/svela/clessidra.webp',
+  'vulcano': 'assets/grafica/svela/vulcano.webp',
+  'pinguino': 'assets/grafica/svela/pinguino.webp',
+  'ombrello': 'assets/grafica/svela/ombrello.webp',
+  'conchiglia': 'assets/grafica/svela/conchiglia.webp',
+  'bussola': 'assets/grafica/svela/bussola.webp',
+  'aquilone': 'assets/grafica/svela/aquilone.webp',
+  'girasole': 'assets/grafica/svela/girasole.webp',
 };
 
 class SchermataSvela extends StatefulWidget {
@@ -553,8 +564,8 @@ class _SchermataSvelaState extends State<SchermataSvela> {
       _tentativi++;
       if (a.esatta) {
         _risolta = true;
-        // indovinare con righe dell'indovinello ancora nascoste vale 10 punti a riga
-        final bonus = 20 + (_lato * _lato - _aperte.length) * 3 + bonusIndovinello(_tentativi - 1);
+        // indovinare presto vale punti in più
+        final bonus = 20 + (_lato * _lato - _aperte.length) * 3 + bonusSvela(_tentativi);
         _punti += bonus;
         _aperte = {for (var i = 0; i < _lato * _lato; i++) i};
         _msg = tr('Era «{parola}»! +{bonus}', {'parola': _parola, 'bonus': bonus});
@@ -639,8 +650,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
               if (_msg != null) Text(_msg!, style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700, fontSize: 16)),
               Expanded(
                 child: ListView(padding: const EdgeInsets.symmetric(horizontal: 24), children: [
-                  if (indovinelliSvela[_parola] case final righe?)
-                    _Indovinello(righe: [for (final r in righe) tr(r)], visibili: _risolta ? righe.length : righeVisibili(_tentativi), tentativi: _tentativi),
+                  if (indovinelloSvela(_parola, Lingua.codice.value) case final versi?) _Indovinello(versi: versi),
                   for (final (w, p) in _provate.take(4))
                     Text('$w · ${p.toStringAsFixed(0)}%', textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
                 ]),
@@ -675,32 +685,25 @@ class _SchermataSvelaState extends State<SchermataSvela> {
       );
 }
 
-/// L'indovinello sotto l'immagine di Svela: le righe nascoste dicono dopo quanti tentativi si vedono.
+/// L'indovinello sotto l'immagine di Svela: tutti i versi si vedono subito.
 class _Indovinello extends StatelessWidget {
-  final List<String> righe;
-  final int visibili, tentativi;
-  const _Indovinello({required this.righe, required this.visibili, required this.tentativi});
+  final List<String> versi;
+  const _Indovinello({required this.versi});
 
   @override
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
         decoration: BoxDecoration(
           color: const Color(0xCC15122C),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: kBordoOro),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('INDOVINELLO', style: TextStyle(color: kOro, letterSpacing: 2, fontSize: 10.5, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 2),
-          for (var i = 0; i < righe.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: i < visibili
-                  ? Text(righe[i], style: const TextStyle(color: kTesto, fontSize: 14.5, fontStyle: FontStyle.italic, height: 1.3))
-                  : Text(tr('… dopo {i} tentativi (+10 punti se indovini prima)', {'i': righeSvela[i]}),
-                      style: const TextStyle(color: kSmorto, fontSize: 12.5)),
-            ),
+          Text(tr('INDOVINELLO'), style: const TextStyle(color: kOro, letterSpacing: 2, fontSize: 10.5, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          for (final v in versi)
+            Text(v, style: const TextStyle(color: kTesto, fontSize: 14.5, fontStyle: FontStyle.italic, height: 1.35)),
         ]),
       );
 }
