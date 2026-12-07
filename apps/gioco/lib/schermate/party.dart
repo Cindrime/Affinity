@@ -861,7 +861,7 @@ class _RoundTelepatiaState extends State<_RoundTelepatia> {
     if (_punti != null) {
       final ord = _punti!.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
       return _Annuncio(
-        sopra: 'TELEPATIA',
+        sopra: tr('TELEPATIA'),
         titolo: tr('Le vostre menti…'),
         testo: _tema,
         pulsante: tr('Classifica'),
@@ -884,7 +884,7 @@ class _RoundTelepatiaState extends State<_RoundTelepatia> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
       child: Column(children: [
-        Text('TELEPATIA', style: serif(17, color: kOro)),
+        Text(tr('TELEPATIA'), style: serif(17, color: kOro)),
         const SizedBox(height: 16),
         Expanded(
           child: Center(
@@ -1125,7 +1125,7 @@ class _RoundImpostoreState extends State<_RoundImpostore> {
     switch (_fase) {
       case _FaseImp.rivela:
         return _Annuncio(
-          sopra: 'IMPOSTORE',
+          sopra: tr('IMPOSTORE'),
           titolo: _preso ? tr('Scoperto!') : tr('Fatta franca!'),
           testo: _esito!,
           pulsante: _preso ? tr('Passa il telefono all\'impostore') : tr('Classifica'),

@@ -158,7 +158,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
               immagine: kImgArte('carta_infinito'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataInfinito(gioco: g)))),
           ]),
           _SezioneApribile(titolo: tr('Altri modi di giocare'), descrizione: tr('Categorie, Lampo, Allenamento e altro'), figli: [
-            CartaPortale(titolo: tr('Categorie'), descrizione: '${g.categorie.tassonomia.length} argomenti', icona: Icons.category_rounded, accento: kCiano, larghezza: _w,
+            CartaPortale(titolo: tr('Categorie'), descrizione: trN(g.categorie.tassonomia.length, '{n} argomento', '{n} argomenti'), icona: Icons.category_rounded, accento: kCiano, larghezza: _w,
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataCategorie(gioco: g)))),
             if (nuovo != null)
               CartaPortale(titolo: tr('Nuovi enigmi'), descrizione: tr('Appena creati da Surrexi'), icona: Icons.auto_awesome, accento: const Color(0xFFC9AEFF), larghezza: _w,

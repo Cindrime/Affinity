@@ -229,9 +229,9 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                     if (_scheda == 1) ...[
                     const SizedBox(height: 12),
                     Row(children: [
-                      Expanded(child: _Capsula(figlio: Monete(pr.monete, dimensione: 16), etichetta: 'monete')),
+                      Expanded(child: _Capsula(figlio: Monete(pr.monete, dimensione: 16), etichetta: tr('monete'))),
                       const SizedBox(width: 8),
-                      Expanded(child: _Capsula(figlio: Text('${pr.perfetti}', style: serif(18, spacing: 0)), etichetta: 'perfetti')),
+                      Expanded(child: _Capsula(figlio: Text('${pr.perfetti}', style: serif(18, spacing: 0)), etichetta: tr('perfetti'))),
                       const SizedBox(width: 8),
                       Expanded(child: _Capsula(figlio: Text('${pr.recordSerie}', style: serif(18, spacing: 0)), etichetta: tr('record serie'))),
                     ]),
@@ -756,7 +756,7 @@ class _Personalizza extends StatelessWidget {
             Center(
               child: switch (cat) {
                 'aure' => AuraCosmetica(aura: c, dimensione: 120, child: AvatarCornice(cornice: p.cornice, ritratto: p.ritratto, dimensione: 120, vivo: true)),
-                'vittorie' => TitoloVittoria(testo: 'VITTORIA', stile: serif(40), vittoria: c),
+                'vittorie' => TitoloVittoria(testo: tr('VITTORIA'), stile: serif(40), vittoria: c),
                 'scie' => ScieDito(
                     scia: c,
                     child: Container(

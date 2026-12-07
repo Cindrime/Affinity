@@ -16,6 +16,8 @@ import 'minigiochi.dart' show apriForziere;
 import '../widget/condividi.dart';
 import '../widget/voto_enigma.dart';
 import '../servizi/lingua.dart';
+import '../servizi/recensione.dart';
+import 'dart:async' show unawaited;
 
 String _linkSfida(Enigma enigma) =>
     'https://affinity.sascau1607.workers.dev/e/${Uri.encodeComponent(enigma.id)}';
@@ -46,6 +48,8 @@ Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompens
     backgroundColor: Colors.transparent,
     builder: (c) => _Fine(p: p, g: g, r: r, uscita: uscita, continua: continua, commento: commento, percorsoSolo: percorsoSolo, salvaRivincita: salvaRivincita, senzaPremi: senzaPremi),
   );
+  // F5: dopo il terzo Daily vinto, a fine partita già chiusa, la finestra di Apple per la recensione
+  if (p.modo == Modo.daily && p.risolta && !senzaPremi) unawaited(Recensione.dailyVinto());
   return esito ?? false;
 }
 

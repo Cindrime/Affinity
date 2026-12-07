@@ -969,7 +969,7 @@ class _ArenaDuello extends StatelessWidget {
                       child: const SigilloStellare(Emblema.arena, kOroChiaro, 46),
                     ),
                   ),
-                  _Duellante(emblema: Emblema.scudo, nome: 'RIVALE', colore: kCiano),
+                  _Duellante(emblema: Emblema.scudo, nome: tr('RIVALE'), colore: kCiano),
                 ]),
                 const SizedBox(height: 12),
                 Text(tr('Stesso enigma · una sola parola vincente'), style: serif(17, color: kTesto), textAlign: TextAlign.center),

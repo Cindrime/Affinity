@@ -152,6 +152,43 @@ class Sasd {
     return migliore;
   }
 
+  /// Aiuto «direzione» (proposta F4): parole comuni del vocabolario «nella direzione giusta», cioè le più
+  /// calde che il gioco valuta sotto [massimo] (e almeno [minimo]) di affinità con la soluzione, così
+  /// orientano senza svelarla. Radici diverse tra loro e dalla soluzione (e da [escludi]), dalla più calda.
+  /// Le percentuali sono quelle che il giocatore vedrebbe scrivendole. Vuoto se mancano i dati.
+  List<(String, double)> direzione(Enigma e, {double minimo = 20, double massimo = 60, int quante = 2, int comuni = 20000, int esamina = 3000, Set<String> escludi = const {}}) {
+    final t = _vettore(e.parola);
+    if (t == null) return const [];
+    String radice(String x) => x.length <= 4 ? x : x.substring(0, x.length - 2 < 4 ? 4 : x.length - 2);
+    final vietate = {for (final f in {e.parola, ...e.forme, ...escludi}) for (final pezzo in normalizza(f).split(' ')) if (pezzo.length >= 3) radice(pezzo)};
+    bool simile(String p, Iterable<String> radici) => radici.any((r) => p.startsWith(r) || r.startsWith(radice(p)));
+    final parole = _indice.keys.toList(growable: false);
+    final n = math.min(comuni, parole.length);
+    final soloLettere = RegExp(r"^[a-zàèéìòùáíóúçâêîôûãõñäöüßëïœæ]{4,14}$");
+    final candidate = <(double, String)>[];
+    for (var w = 60; w < n; w++) {
+      final p = parole[w];
+      if (!soloLettere.hasMatch(p) || _funzionali.contains(p)) continue;
+      final c = _coseno(t, w);
+      if (c > 0) candidate.add((c, p));
+    }
+    candidate.sort((a, b) => b.$1.compareTo(a.$1));
+    // le più vicine per i vettori, poi si tengono quelle che il gioco mette nella fascia giusta
+    final buone = <(String, double)>[];
+    for (final (_, p) in candidate.take(esamina)) {
+      if (simile(p, vietate)) continue;
+      final pct = valuta(e, p).percentuale;
+      if (pct != null && pct >= minimo && pct <= massimo) buone.add((p, pct));
+    }
+    buone.sort((a, b) => b.$2.compareTo(a.$2));
+    final scelte = <(String, double)>[];
+    for (final b in buone) {
+      if (scelte.length == quante) break;
+      if (!simile(b.$1, [for (final s in scelte) radice(s.$1)])) scelte.add(b);
+    }
+    return scelte;
+  }
+
   /// Modalità «al contrario»: dagli indizi (parole) del giocatore, le parole che il SASD pensa siano la risposta,
   /// dalla più probabile. Si cercano tra le parole comuni, escludendo gli indizi stessi e quelle in [escludi].
   List<String> indovina(List<String> indizi, {Set<String> escludi = const {}, int comuni = 20000, int quanti = 3}) {

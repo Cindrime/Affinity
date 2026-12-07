@@ -281,7 +281,7 @@ class OrbAffinita extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 3),
                   child: FittedBox(fit: BoxFit.scaleDown, child: Text(
-                    parola == null ? 'AFFINITÀ' : '% AFFINITÀ',
+                    parola == null ? tr('AFFINITÀ') : tr('% AFFINITÀ'),
                     maxLines: 1,
                     style: const TextStyle(fontSize: 10, letterSpacing: 1, color: Color(0xFFF0E9FA)),
                   )),

@@ -404,9 +404,9 @@ class _SchermataAmiciState extends State<SchermataAmici> {
                 if (s['esito'] != null)
                   Text(
                       switch (s['esito']) {
-                        'vinta' => 'VINTA',
-                        'persa' => 'PERSA',
-                        _ => 'PARI',
+                        'vinta' => tr('VINTA'),
+                        'persa' => tr('PERSA'),
+                        _ => tr('PARI'),
                       },
                       style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w800, letterSpacing: 1)),
               ]),

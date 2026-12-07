@@ -335,7 +335,7 @@ class _SchermataHomeState extends State<SchermataHome> {
       onTap: DateTime.now().isBefore(da) ? null : () async {
         await Navigator.of(context).push(MaterialPageRoute<bool>(
           builder: (_) => SchermataPartita(gioco:g,enigma:enigma,modo:Modo.classic,
-            titolo:'ALLENAMENTO',pistaAllenamento:Tentativo(dati[1],pct,0)),
+            titolo:tr('ALLENAMENTO'),pistaAllenamento:Tentativo(dati[1],pct,0)),
         ));
         if (mounted) setState(() {});
       },
@@ -882,8 +882,8 @@ class _HeroState extends State<_Hero> {
             chiaveTitolo: _titoloOrbe,
             rivelazioneTitolo: trasformando && classificata ? fuocoSulTitolo(t) : null,
             chiaveScritta: _iniziale ? null : classificata ? 'home.orbe.classificata' : 'home.orbe.classica',
-            titolo: _iniziale ? 'SOLO' : classificata ? Scritte.t('home.orbe.classificata', 'CLASSIFICATA') : Scritte.t('home.orbe.classica', 'CLASSICA'),
-            sotto: _iniziale ? 'ENIGMA ${widget.enigmiSoloRisolti! + 1} DI ${widget.totaleSolo}' : classificata ? '1V1' : Scritte.t('home.orbe.classica.sotto', 'ONLINE · 1 CONTRO 1'),
+            titolo: _iniziale ? 'SOLO' : classificata ? Scritte.t('home.orbe.classificata', tr('CLASSIFICATA')) : Scritte.t('home.orbe.classica', tr('CLASSICA')),
+            sotto: _iniziale ? tr('ENIGMA {numero} DI {totale}', {'numero': widget.enigmiSoloRisolti! + 1, 'totale': widget.totaleSolo}) : classificata ? '1V1' : Scritte.t('home.orbe.classica.sotto', tr('ONLINE · 1 CONTRO 1')),
             trama: Aspetto.orbe == kImgSfondo ? _scena(!_iniziale && classificata && !trasformando ? 'anfiteatro' : 'osservatorio') : Aspetto.orbe,
             secondaTrama: trasformando && Aspetto.orbe == kImgSfondo ? _scena('anfiteatro') : null,
             targhetta: Aspetto.orbe == kImgSfondo && TemaFesta.attivo != null,

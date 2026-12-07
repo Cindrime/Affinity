@@ -459,7 +459,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
                   style: const TextStyle(color: kSmorto, fontSize: 11.5)),
               ])),
               TextButton(onPressed: id.isEmpty ? null : () => _guarda(id),
-                child: const Text('GUARDA', style: TextStyle(color: kCiano, fontWeight: FontWeight.w900))),
+                child: Text(tr('GUARDA'), style: TextStyle(color: kCiano, fontWeight: FontWeight.w900))),
             ]));
           }),
         const SizedBox(height: 6),

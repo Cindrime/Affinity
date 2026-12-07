@@ -24,6 +24,7 @@ import '../widget/voto_enigma.dart';
 import 'fine.dart';
 import 'sblocco_classica.dart';
 import '../servizi/lingua.dart';
+import '../servizi/aiuti_extra.dart';
 
 /// L’indizio attivo e la cronologia dei tentativi condividono la schermata di gioco.
 class SchermataPartita extends StatefulWidget {
@@ -85,7 +86,8 @@ class SchermataPartita extends StatefulWidget {
 }
 
 class _SchermataPartitaState extends State<SchermataPartita> {
-  late final Partita _p = Partita(widget.enigma, widget.gioco.sasd, modo: widget.modo, difficolta: widget.gioco.difficoltaDi(widget.enigma));
+  late final Partita _p = Partita(widget.enigma, widget.gioco.sasd, modo: widget.modo, difficolta: widget.gioco.difficoltaDi(widget.enigma),
+      fabbricaExtra: (p) => aiutiExtra(p, linguaMotore: widget.gioco.linguaMotore));
   final Map<int, bool> _voti = {};
   final _input = ValueNotifier<({String testo, String? avviso, String? correzione, String? sconosciuta})>(
     (testo: '', avviso: null, correzione: null, sconosciuta: null),
@@ -784,7 +786,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
         Modo.filo => tr('FILO TEMATICO'),
         Modo.daily => 'DAILY',
         Modo.aehtra => tr('NUOVO ENIGMA'),
-        Modo.classic => 'CLASSICA · ${_risolti + 1}',
+        Modo.classic => tr('CLASSICA · {numero}', {'numero': _risolti + 1}),
       };
 
   @override
