@@ -7,6 +7,7 @@ import '../tema.dart';
 import 'avatar.dart';
 import 'collezione.dart';
 import '../servizi/lingua.dart';
+import 'sfondo_animato.dart';
 
 /// Parti del negozio che arrivano dal pannello admin (catalogo Studio, 6/12/2026): bundle, premi in
 /// vendita e skin dei personaggi. Tutto si paga con le monete del gioco. I titoli non ci sono mai:
@@ -42,6 +43,8 @@ String _tipoNome(String tipo) => switch (tipo) {
       'trofeo' => tr('Trofeo'),
       'coppa' => tr('Coppa'),
       'traguardo' => tr('Traguardo'),
+      'sfondo' => tr('Sfondo del profilo'),
+      'ritratto' => tr('Ritratto'),
       _ => tr('Skin'),
     };
 
@@ -188,7 +191,11 @@ class _PremiInVenditaState extends State<PremiInVendita> {
   @override
   Widget build(BuildContext context) {
     final pr = widget.pr;
-    final lista = [for (final x in StudioRemoto.premi) if (x.tipo != 'skin' && x.prezzo != null && x.inPeriodo() && !x.vinto(pr)) x];
+    // solo premi della bacheca: skin, sfondi e ritratti hanno le loro sezioni
+    final lista = [
+      for (final x in StudioRemoto.premi)
+        if (const {'badge', 'medaglie', 'trofei'}.contains(x.categoria) && x.prezzo != null && x.inPeriodo() && !x.vinto(pr)) x
+    ];
     if (lista.isEmpty) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       TitoloIllustrato(tr('Novità dello Studio'), arte: 'emporio'),
@@ -275,6 +282,125 @@ class _SkinPersonaggiState extends State<SkinPersonaggi> {
               onTap: () => _tocca(x),
             ),
         ],
+      ),
+    ]);
+  }
+}
+
+/// Sfondi del profilo creati con l'IA (fase 2 dello Studio, 7/12/2026), alcuni animati con un video
+/// LTX: si comprano con le monete del gioco e si usano subito nel profilo.
+class SfondiStudio extends StatefulWidget {
+  final Progressi pr;
+  final VoidCallback? cambiato;
+  const SfondiStudio({super.key, required this.pr, this.cambiato});
+  @override
+  State<SfondiStudio> createState() => _SfondiStudioState();
+}
+
+class _SfondiStudioState extends State<SfondiStudio> {
+  Progressi get pr => widget.pr;
+
+  Future<void> _anteprima(PremioRemoto x) async {
+    final tuo = x.vinto(pr), inUso = pr.sfondoProfilo == x.id;
+    final compra = !tuo && x.prezzo != null && x.inPeriodo();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => Dialog(
+        backgroundColor: const Color(0xFF17132E),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 34, vertical: 40),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: AspectRatio(
+                aspectRatio: 9 / 16,
+                child: x.video == null
+                    ? Image.asset(x.immagine, fit: BoxFit.cover)
+                    : SfondoAnimato(impronta: x.video, immagine: Image.asset(x.immagine, fit: BoxFit.cover)),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(x.nome, style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w700)),
+            Text('${x.rarita}${x.video != null ? ' · ${tr('animato')}' : ''}', style: TextStyle(color: x.colore, fontSize: 12.5)),
+            if (!tuo && !compra) Padding(padding: const EdgeInsets.only(top: 6), child: Text(x.come, textAlign: TextAlign.center, style: const TextStyle(color: kSmorto))),
+            const SizedBox(height: 12),
+            Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+              TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Chiudi'))),
+              if (tuo && !inUso) FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Usa nel profilo'))),
+              if (compra) FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Compra · {prezzo} monete', {'prezzo': x.prezzo}))),
+            ]),
+          ]),
+        ),
+      ),
+    );
+    if (ok != true || !mounted) return;
+    if (compra) {
+      if (!await pr.spendi(x.prezzo!, 'sfondo')) {
+        if (mounted) _avviso(context, tr('Ti servono {monete} monete in più', {'monete': x.prezzo! - pr.monete}));
+        return;
+      }
+      pr.posseduti.add(x.id);
+      Effetti.suono('moneta');
+    }
+    pr.sfondoProfilo = x.id;
+    await pr.salva();
+    if (!mounted) return;
+    _avviso(context, tr('«{nome}» è lo sfondo del tuo profilo', {'nome': x.nome}));
+    setState(() {});
+    widget.cambiato?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lista = StudioRemoto.di('sfondi', pr);
+    if (lista.isEmpty) return const SizedBox.shrink();
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      TitoloIllustrato(tr('Sfondi del profilo'), arte: 'emporio'),
+      SizedBox(
+        height: 210,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: lista.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 10),
+          itemBuilder: (_, i) {
+            final x = lista[i], tuo = x.vinto(pr), inUso = pr.sfondoProfilo == x.id;
+            return GestureDetector(
+              onTap: () => _anteprima(x),
+              child: Container(
+                width: 104,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: inUso ? kOro : x.colore.withValues(alpha: .7), width: inUso ? 2 : 1),
+                ),
+                child: Stack(fit: StackFit.expand, children: [
+                  Image.asset(x.immagine, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF17132E))),
+                  if (x.video != null)
+                    const Positioned(top: 6, left: 6, child: Icon(Icons.play_circle_fill_rounded, color: Color(0xDDFFFFFF), size: 22)),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(6, 14, 6, 6),
+                      decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00000000), Color(0xCC0B0A1C)])),
+                      child: Column(children: [
+                        Text(x.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 12)),
+                        const SizedBox(height: 2),
+                        tuo
+                            ? Text(inUso ? tr('In uso') : tr('Usa'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600, fontSize: 12))
+                            : x.prezzo != null && x.inPeriodo()
+                                ? Monete(x.prezzo!, dimensione: 12)
+                                : Text(tr('Da vincere'), style: const TextStyle(color: kSmorto, fontSize: 11.5)),
+                      ]),
+                    ),
+                  ),
+                ]),
+              ),
+            );
+          },
+        ),
       ),
     ]);
   }

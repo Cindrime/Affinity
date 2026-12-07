@@ -11,7 +11,9 @@ export const LINGUE = ["it", "en", "es", "pt", "fr", "de"];
 const NOMI_LINGUE = { it: "italiano", en: "inglese", es: "spagnolo", pt: "portoghese (Brasile)", fr: "francese", de: "tedesco" };
 
 /** Tipi di premio → scheda della bacheca dove compare. */
-export const TIPI_PREMIO = { emblema: "badge", medaglia: "medaglie", trofeo: "trofei", coppa: "trofei", traguardo: "trofei", skin: "skin" };
+export const TIPI_PREMIO = { emblema: "badge", medaglia: "medaglie", trofeo: "trofei", coppa: "trofei", traguardo: "trofei", skin: "skin",
+  // fase 2 (7/12/2026): contenuti creati con l'IA per il negozio, si comprano con le monete del gioco
+  sfondo: "sfondi", ritratto: "ritratti" };
 export const RARITA = ["Comune", "Non comune", "Rara", "Epica", "Leggendaria", "Mitica", "Infinity"];
 /** Regole di sblocco: le stesse misure che il gioco sa contare (servizi/premi.dart). */
 export const MISURE = new Set([
@@ -95,6 +97,11 @@ export function pulisciPremio(b, vecchia) {
   } else {
     if (!IMPRONTA.test(String(b.img || ""))) return [null, "Serve l'immagine del premio."];
     v.img = b.img;
+    // sfondo animato: video LTX (la licenza chiede di dire che è generato da una macchina: lo fa l'app)
+    if (tipo === "sfondo" && b.video != null && b.video !== "") {
+      if (!IMPRONTA.test(String(b.video))) return [null, "Video dello sfondo non valido."];
+      v.video = b.video;
+    }
   }
   return [v, null];
 }
@@ -140,6 +147,7 @@ export function immaginiCatalogo(m) {
   const s = new Set();
   for (const p of Object.values(m.premi || {})) {
     if (p.img) s.add(p.img);
+    if (p.video) s.add(p.video);
     for (const v of Object.values(p.pose || {})) s.add(v);
   }
   for (const b of Object.values(m.bundle || {})) if (b.img) s.add(b.img);
@@ -237,6 +245,11 @@ export const STILE_PREMIO = {
   coppa: "an ornate two-handled cup trophy, game achievement icon",
   traguardo: "a glowing milestone crest, game achievement icon",
   bundle: "a treasure bundle of magical items arranged together, shop offer illustration",
+};
+/** Sfondi del profilo e ritratti: immagini piene (niente sfondo tolto), nello stile del gioco. */
+export const STILE_SCENA = {
+  sfondo: "Vertical phone wallpaper for a cosmic word-puzzle game profile, painterly fantasy illustration, calm empty lower third, no people unless asked, no text, no letters, no watermark.",
+  ritratto: "Square avatar portrait for a cosmic puzzle game, single character centered and filling the frame, polished 3D painterly render, deep indigo background with violet glow and gold sparkles, no text, no letters, no watermark.",
 };
 export const STILE_OGGETTO = "Single centered object, full object visible with margin around it, isolated on a plain pure black background, " +
   "polished 3D painterly render, deep indigo and violet with warm gold highlights, soft glow, crisp edges, no text, no letters, no numbers, no watermark.";

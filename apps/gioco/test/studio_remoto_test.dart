@@ -139,4 +139,25 @@ void main() {
       expect(t.misura, isNotNull, reason: t.id);
     }
   });
+
+  test('fase 2: sfondi (anche animati) e ritratti del pannello, non nella bacheca', () {
+    AspettoRemoto.imposta(premi: {
+      'x_lago': {...premio('sfondo', {'misura': 'manuale'}, prezzo: 1500), 'video': 'b' * 24},
+      'x_volpe': premio('ritratto', {'misura': 'manuale'}, prezzo: 500),
+      'x_gufo': premio('ritratto', {'misura': 'manuale'}),
+    });
+    final lago = StudioRemoto.premio('x_lago')!;
+    expect(lago.categoria, 'sfondi');
+    expect(lago.video, 'b' * 24);
+    expect(StudioRemoto.di('sfondi', p).map((x) => x.id), ['x_lago']);
+    expect(premiBacheca.any((x) => x.id == 'x_lago' || x.id == 'x_volpe'), isFalse);
+    expect(lago.vinto(p), isFalse);
+    p.posseduti.add('x_lago');
+    expect(lago.vinto(p), isTrue);
+    // ritratti: si trovano per id (anche per gli altri giocatori) e hanno il loro prezzo
+    expect(Ritratto.per('x_volpe').prezzo, 500);
+    expect(Ritratto.per('x_volpe').immagine, AspettoRemoto.percorsoCatalogo('x_volpe'));
+    expect(Ritratto.per('x_gufo').prezzo, 0);
+    expect(Ritratto.per('sconosciuto').id, Ritratto.tutti.first.id);
+  });
 }

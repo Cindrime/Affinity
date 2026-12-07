@@ -191,7 +191,7 @@ class AspettoRemoto {
         await _cartella!.create(recursive: true);
         await File('${_cartella!.path}/$_nomeManifesto').writeAsString(jsonEncode(m));
         // le immagini non più usate si tolgono dal telefono
-        final usate = {for (final x in immagini.values) '${(x as Map)['v']}', ...catalogo.values};
+        final usate = {for (final x in immagini.values) '${(x as Map)['v']}', ...catalogo.values, ..._videoCatalogo(m)};
         await for (final f in _cartella!.list()) {
           final nome = f.uri.pathSegments.last;
           if (nome != _nomeManifesto && !usate.contains(nome)) await f.delete();
@@ -203,6 +203,34 @@ class AspettoRemoto {
       ..clear()
       ..clearLiveImages();
     versione.value++;
+  }
+
+  /// Video degli sfondi animati (fase 2 dello Studio): non si scaricano all'avvio ma quando servono.
+  static Iterable<String> _videoCatalogo(Map<String, dynamic> m) sync* {
+    final premi = m['premi'];
+    if (premi is! Map) return;
+    for (final v in premi.values) {
+      if (v is Map && v['video'] is String) yield v['video'] as String;
+    }
+  }
+
+  static final Map<String, Future<File?>> _video = {};
+
+  /// Il file del video (scaricato una volta e tenuto sul telefono), o null senza rete o sul web.
+  static Future<File?> fileVideo(String impronta) {
+    if (kIsWeb || _cartella == null || !RegExp(r'^[0-9a-f]{24}$').hasMatch(impronta)) return Future.value(null);
+    return _video[impronta] ??= () async {
+      final f = File('${_cartella!.path}/$impronta');
+      try {
+        if (await f.exists() && await f.length() > 0) return f;
+        final b = await _leggiImmagine(impronta);
+        return b == null ? null : f;
+      } catch (_) {
+        return null;
+      } finally {
+        if (!await f.exists()) _video.remove(impronta);
+      }
+    }();
   }
 
   static Future<Uint8List?> _leggiImmagine(String v) async {

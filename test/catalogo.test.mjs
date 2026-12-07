@@ -6,6 +6,7 @@ import { Aspetto } from "../eco/aspetto.js";
 import { pulisciPremio, pulisciBundle } from "../eco/catalogo.js";
 
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]).toString("base64");
+const MP4 = Buffer.from([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d, 9, 9]).toString("base64");
 const PNG2 = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 4, 5, 6]).toString("base64");
 
 function ambiente() {
@@ -21,7 +22,8 @@ function ambiente() {
     } },
     AEHTRA_CHATPOD: { attuale: async () => ({ id: "dziri4eaet9her", token: "tok" }) },
     FETCH_POD: async (url, opz) => {
-      pod.push(JSON.parse(opz.body));
+      pod.push({ ...JSON.parse(opz.body), url });
+      if (url.endsWith("/video")) return JSON.parse(opz.body).lavoro ? Response.json({ video: MP4, seme: 2, ms: 50000 }) : Response.json({ lavoro: "abcdef123456", davanti: 0 }, { status: 202 });
       return Response.json({ immagine: PNG, seme: 1, ms: 9000 });
     },
   });
@@ -150,4 +152,43 @@ test("catalogo: traduzioni nelle 6 lingue", async () => {
   const t = await a.chiama("/api/gestione/studio-traduci", { token: ad.token, corpo: { nome: "Coppa di ghiaccio" } });
   assert.equal(t.status, 200);
   assert.deepEqual(t.j.traduzioni.nome, { it: "Coppa di ghiaccio", en: "Ice Cup", es: "Copa de hielo", pt: "Taça de gelo", fr: "Coupe de glace", de: "Eispokal" });
+});
+
+test("catalogo fase 2: sfondo animato (immagine + video LTX) e ritratto, a monete", async () => {
+  const a = ambiente();
+  const ad = await a.giocatore("capo", { admin: true });
+  // immagine dello sfondo: stile scena, niente sfondo tolto
+  await a.chiama("/api/gestione/aspetto-genera-immagine", { token: ad.token, corpo: { prompt: "lago ghiacciato sotto una nebulosa a stella", oggetto: "sfondo", larghezza: 720, altezza: 1280 } });
+  assert.match(a.pod[0].prompt, /Vertical phone wallpaper/);
+  assert.equal(a.pod[0].trasparente, undefined);
+  assert.equal(a.pod[0].larghezza, 720);
+  // video: prima in coda, poi pronto
+  const v1 = await a.chiama("/api/gestione/studio-genera-video", { token: ad.token, corpo: { immagine: PNG.repeat(20), prompt: "la neve cade" } });
+  assert.equal(v1.status, 202, JSON.stringify(v1.j));
+  assert.match(a.pod[1].url, /\/v1\/surrexi2\/video$/);
+  assert.equal(a.pod[1].altezza, 1024);
+  assert.match(a.pod[1].prompt, /^la neve cade\. Gentle seamless/);
+  const v2 = await a.chiama("/api/gestione/studio-genera-video", { token: ad.token, corpo: { lavoro: v1.j.lavoro } });
+  assert.equal(v2.status, 200);
+  assert.equal(v2.j.video, MP4);
+  // si carica il video come un'immagine del catalogo; un mp4 passato come immagine no
+  const no = await a.chiama("/api/gestione/studio-carica-immagine", { token: ad.token, corpo: { immagine: MP4 } });
+  assert.equal(no.status, 400);
+  const vid = await a.chiama("/api/gestione/studio-carica-immagine", { token: ad.token, corpo: { video: MP4 } });
+  assert.equal(vid.status, 200);
+  const img = await carica(a, ad.token);
+  const s = await a.chiama("/api/gestione/studio-salva-premio", { token: ad.token, corpo: { voce: { tipo: "sfondo", nome: { it: "Lago d'inverno" }, rarita: "Epica", regola: { misura: "manuale" }, prezzo: 1200, img, video: vid.j.impronta } } });
+  assert.equal(s.status, 200, JSON.stringify(s.j));
+  const r = await a.chiama("/api/gestione/studio-salva-premio", { token: ad.token, corpo: { voce: { tipo: "ritratto", nome: { it: "Volpe di stelle" }, regola: { misura: "manuale" }, prezzo: 500, img } } });
+  assert.equal(r.status, 200, JSON.stringify(r.j));
+  for (const id of [s.j.id, r.j.id]) await a.chiama("/api/gestione/studio-stato", { token: ad.token, corpo: { id, stato: "pubblicato" } });
+  const m = (await a.chiama("/api/aspetto")).j;
+  assert.equal(m.premi[s.j.id].video, vid.j.impronta);
+  assert.equal(m.premi[r.j.id].tipo, "ritratto");
+  const file = await a.chiama("/api/aspetto/img/" + vid.j.impronta);
+  assert.equal(file.status, 200);
+  // il video resta anche dopo altre modifiche d'aspetto (pulizia delle immagini)
+  await a.chiama("/api/gestione/aspetto-approva", { token: ad.token, corpo: { tipo: "scritta", chiave: "home.titolo", testo: "Ciao" } });
+  assert.equal((await a.chiama("/api/aspetto/img/" + vid.j.impronta)).status, 200);
+  assert.equal(pulisciPremio({ tipo: "sfondo", nome: "x", img, video: "nonvalido" })[1], "Video dello sfondo non valido.");
 });
