@@ -30,10 +30,35 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
   void initState() {
     super.initState();
     if (aethraDisponibile) _carica();
+    widget.gioco.acquistiPlus.addListener(_dopoAcquistoApple);
+    widget.gioco.aggiornaServiziSurrexi().then((_) {
+      if (!mounted) return;
+      setState(() {});
+      if (aethraDisponibile) _carica();
+    });
+  }
+
+  String? _ultimoAvviso;
+  // Acquisto con l'App Store (chat su «soldi»): quando StoreKit e il server hanno finito, si ricarica lo stato.
+  void _dopoAcquistoApple() {
+    final p = widget.gioco.acquistiPlus;
+    if (!mounted || p.occupato || p.avviso == null || p.avviso == _ultimoAvviso) return;
+    _ultimoAvviso = p.avviso;
+    _avvisa(p.avviso!);
+    _carica();
+  }
+
+  Future<void> _compraSoldi(String offerta) async {
+    final prodotto = (_stato?['prodottiApple'] as Map?)?[offerta]?.toString();
+    if (prodotto == null) return _avvisa(tr('Questo acquisto non è disponibile.'));
+    _ultimoAvviso = null;
+    final e = await widget.gioco.acquistiPlus.compraSurrexi(prodotto);
+    if (e != null && mounted) _avvisa(e);
   }
 
   @override
   void dispose() {
+    widget.gioco.acquistiPlus.removeListener(_dopoAcquistoApple);
     _testo.dispose();
     _scorri.dispose();
     super.dispose();
@@ -120,6 +145,8 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
     final offerte = Map<String, dynamic>.from(s['offerte'] as Map? ?? const {});
     final pass = s['passAttivo'] == true;
     final incluso = s['inclusoInPlus'] == true;
+    final soldi = serviziSurrexi.value.chat == 'soldi';
+    final puoiComprare = !_occupato && (soldi ? serviziSurrexi.value.soldiPronti : s['scritture'] != false);
     return ListView(padding: const EdgeInsets.all(16), children: [
       Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
@@ -135,7 +162,13 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
                 ? tr('Hai il pass di questa stagione. Messaggi: {crediti}{testo}.', {'crediti': s['crediti'], 'testo': s['senzaLimitiFino'] != null ? tr(' · senza limiti fino al {substring}', {'substring': s['senzaLimitiFino'].toString().substring(0, 10)}) : ''})
                 : tr('Per parlare con Surrexi serve il pass Surrexi di questa stagione (stagione {stagione}, fino al {substring}).', {'stagione': s['stagione'], 'substring': s['fineStagione'].toString().substring(0, 10)}),
             style: const TextStyle(color: kTesto, height: 1.4)),
-        if (!incluso && s['scritture'] == false)
+        if (!incluso && soldi && !serviziSurrexi.value.soldiPronti)
+          Padding(
+            padding: EdgeInsets.only(top: 6),
+            child: Text(tr('Gli acquisti non sono disponibili finché l’App Store non è pronto. I regali dell\'admin funzionano già.'),
+                style: TextStyle(color: kSmorto, fontSize: 12.5)),
+          ),
+        if (!incluso && !soldi && s['scritture'] == false)
           Padding(
             padding: EdgeInsets.only(top: 6),
             child: Text(tr('Gli acquisti con le monete si attivano a breve. I regali dell\'admin funzionano già.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
@@ -150,8 +183,9 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
               leading: Icon((e.value as Map)['tipo'] == 'pass' ? Icons.workspace_premium_outlined : (e.value as Map)['tipo'] == 'tempo' ? Icons.timer_outlined : Icons.chat_bubble_outline,
                   color: kOro),
               title: Text(testoDellaGuida((e.value as Map)['nome'].toString()), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700)),
-              trailing: Text('${(e.value as Map)['monete']} 🪙', style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w800)),
-              onTap: _occupato || s['scritture'] == false ? null : () => _compra(e.key, e.value as Map),
+              trailing: Text(soldi ? '${(e.value as Map)['euro'] ?? ''}' : '${(e.value as Map)['monete']} 🪙',
+                  style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w800)),
+              onTap: !puoiComprare ? null : soldi ? () => _compraSoldi(e.key) : () => _compra(e.key, e.value as Map),
             ),
           ),
       if (s['puoParlare'] == true) ...[

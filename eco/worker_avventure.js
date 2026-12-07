@@ -5,6 +5,7 @@ import { percentualiHttp, taraturaPrivata } from './affinita.js';
 import principale, { Utenti as Account } from '../worker.js';
 import { progresso, registraTappa } from './avventure.js';
 import { rotteAspetto } from './aspetto.js';
+import { copertineCasi, immagineCaso } from './copertine_casi.js';
 export { Raccolta, Archivio, Verifica } from '../worker.js';
 export { Aspetto } from './aspetto.js';
 
@@ -74,11 +75,18 @@ export class Utenti extends Account {
 
 export default {
   ...principale,
+  async scheduled(event, env, ctx) {
+    await principale.scheduled?.(event, env, ctx);
+    // ogni giro del cron: al massimo due immagini nuove per i casi Detective (coda a bassa priorità)
+    ctx.waitUntil(copertineCasi(env).catch((e) => console.log('COPERTINE_CASI errore', String(e))));
+  },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const percorso = url.pathname;
     if (percorso === '/api/affinita/disponibilita') return Response.json({privata:!!taraturaPrivata(env)}, {headers:{'cache-control':'no-store'}});
     if (percorso === '/api/affinita/riga') return percentualiHttp(req,env);
+    // copertine e sfondi dei casi Detective, fatti da Mira (eco/copertine_casi.js)
+    if (percorso.startsWith('/api/casi/img/') && req.method === 'GET') return immagineCaso(env, percorso);
     // «Modifica aspetto» dal pannello admin: immagini, scritte, premi, skin e bundle senza nuova build
     const aspetto = percorso === '/api/aspetto' || percorso.startsWith('/api/aspetto/') || /^\/api\/gestione\/(?:aspetto(?:-|$)|studio-)/.test(percorso);
     if (aspetto && percorso.startsWith('/api/aspetto')) return rotteAspetto(req, env, ctx);

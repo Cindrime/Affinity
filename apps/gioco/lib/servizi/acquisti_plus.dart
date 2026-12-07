@@ -8,6 +8,7 @@ import 'account.dart';
 import 'disponibilita_aethra.dart';
 import 'lingua.dart';
 import 'lingua.dart';
+import 'lingua.dart';
 
 /// Allusive Plus usa StoreKit e diventa attivo soltanto dopo la verifica del server.
 class AcquistiPlus extends ChangeNotifier {
@@ -67,7 +68,7 @@ class AcquistiPlus extends ChangeNotifier {
 
   Future<void> compra() async {
     final articolo = prodotto, conto = _contoApple;
-    if (!aethraDisponibile || articolo == null || conto == null || occupato || attivo) return;
+    if (serviziSurrexi.value.plus != 'soldi' || articolo == null || conto == null || occupato || attivo) return;
     occupato = true;
     avviso = null;
     notifyListeners();
@@ -79,6 +80,33 @@ class AcquistiPlus extends ChangeNotifier {
       if (!avviato) _fine(tr('Acquisto non avviato. Riprova tra poco.'));
     } catch (_) {
       _fine(tr('Impossibile avviare l’acquisto.'));
+    }
+  }
+
+  /// Pass e messaggi di Surrexi con soldi veri (quando l'admin ha messo la chat su «soldi»).
+  /// Il risultato arriva da StoreKit e viene verificato dal server come gli altri acquisti.
+  Future<String?> compraSurrexi(String prodottoApple) async {
+    if (serviziSurrexi.value.chat != 'soldi') return tr('Ora Surrexi non si compra con l’App Store.');
+    if (kIsWeb || !Platform.isIOS) return tr('Disponibile solo su iPhone.');
+    if (_contoApple == null) await carica();
+    final conto = _contoApple;
+    if (conto == null) return tr('Non disponibile finché l’App Store non è pronto.');
+    if (occupato) return null;
+    try {
+      final risposta = await InAppPurchase.instance.queryProductDetails({prodottoApple});
+      final articolo = risposta.productDetails.firstOrNull;
+      if (articolo == null) return tr('Questo acquisto non è ancora disponibile sull’App Store.');
+      occupato = true;
+      avviso = null;
+      notifyListeners();
+      final avviato = await InAppPurchase.instance.buyConsumable(
+        purchaseParam: PurchaseParam(productDetails: articolo, applicationUserName: conto),
+      );
+      if (!avviato) _fine(tr('Acquisto non avviato. Riprova tra poco.'));
+      return null;
+    } catch (_) {
+      _fine();
+      return tr('Impossibile avviare l’acquisto.');
     }
   }
 
@@ -103,7 +131,8 @@ class AcquistiPlus extends ChangeNotifier {
       return;
     }
     for (final ricevuta in ricevute) {
-      if (ricevuta.productID != prodottoId) continue;
+      final surrexi = ricevuta.productID.startsWith('aethra_');
+      if (ricevuta.productID != prodottoId && !surrexi) continue;
       switch (ricevuta.status) {
         case PurchaseStatus.pending:
           occupato = true;
@@ -132,6 +161,10 @@ class AcquistiPlus extends ChangeNotifier {
             if (ricevuta.pendingCompletePurchase)
               await InAppPurchase.instance.completePurchase(ricevuta);
             if (sessione != account.token) return;
+            if (surrexi) {
+              _fine(tr('Fatto: acquisto per Surrexi ricevuto.'));
+              continue;
+            }
             final (stato, _) = await account.acc('aethra-stato');
             if (sessione != account.token) return;
             attivo = stato?['inclusoInPlus'] == true;

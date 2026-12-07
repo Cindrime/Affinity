@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import '../servizi/segnalibro_storie.dart';
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
@@ -44,6 +45,9 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   final Set<String> _scartati = {};
   String? _accusato, _moventeScelto;
   List<String> _moventi = const [];
+  /// Copertina e sfondo del caso, fatti da Mira sul server (eco/copertine_casi.js). Se mancano resta la scena di sempre.
+  Uint8List? _copertina, _sfondo;
+  static final Map<String, Uint8List> _immaginiCasi = {};
 
   static List<String> get _temi => [tr('Un museo di notte'), tr('Un treno per Venezia'), tr('Una villa sul lago'), tr('Un circo'), tr('Una nave da crociera'), tr('Un castello in montagna')];
 
@@ -135,6 +139,26 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
     _premiato = false;
     _moventi = c.movente.isEmpty || c.moventiFalsi.isEmpty ? const [] : ([c.movente, ...c.moventiFalsi]..shuffle());
     _resetParola();
+    _copertina = _immaginiCasi['${c.id}:copertina'];
+    _sfondo = _immaginiCasi['${c.id}:sfondo'];
+    _scaricaImmagini(c.id);
+  }
+
+  /// Solo i casi pronti (caso-123) hanno le immagini; quelli scritti al momento usano la scena di sempre.
+  Future<void> _scaricaImmagini(String id) async {
+    if (!RegExp(r'^caso-\d+$').hasMatch(id)) return;
+    for (final tipo in const ['sfondo', 'copertina']) {
+      final chiave = '$id:$tipo';
+      var b = _immaginiCasi[chiave];
+      if (b == null) {
+        try {
+          final r = await g.server.get('/api/casi/img/$id/$tipo', attesa: const Duration(seconds: 15));
+          if (r.statusCode == 200 && r.bodyBytes.isNotEmpty) _immaginiCasi[chiave] = b = r.bodyBytes;
+        } catch (_) {}
+      }
+      if (b == null || !mounted || _caso?.id != id) continue;
+      setState(() => tipo == 'sfondo' ? _sfondo = b : _copertina = b);
+    }
   }
 
   void _resetParola() {
@@ -262,6 +286,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
         body: Cosmo(
           scena: 'cittadella',
           accento: const Color(0xFFDC385E),
+          immagine: _caso != null && _sfondo != null ? MemoryImage(_sfondo!) : null,
           child: SafeArea(
             child: Column(children: [
               TestataScena(
@@ -397,6 +422,15 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       ]);
 
   Widget _lettura() => ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 12), children: [
+        if (_copertina != null && _capitolo == 0) ...[
+          Center(child: Container(
+            constraints: const BoxConstraints(maxHeight: 300),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: kBordoOro),
+              boxShadow: const [BoxShadow(color: Color(0x88000000), blurRadius: 18, offset: Offset(0, 6))]),
+            child: ClipRRect(borderRadius: BorderRadius.circular(15),
+              child: AspectRatio(aspectRatio: 3 / 4, child: Image.memory(_copertina!, fit: BoxFit.cover, gaplessPlayback: true))))),
+          const SizedBox(height: 12),
+        ],
         Text(_caso!.intro, style: const TextStyle(color: kSmorto, fontSize: 14.5, fontStyle: FontStyle.italic, height: 1.4)),
         const SizedBox(height: 12),
         if (_caso!.sospettati.isNotEmpty) ...[_sospettati(), const SizedBox(height: 14)],
