@@ -24,6 +24,7 @@ import '../widget/voto_enigma.dart';
 import 'fine.dart';
 import 'sblocco_classica.dart';
 import '../servizi/lingua.dart';
+import '../servizi/diagnostica.dart';
 
 /// L’indizio attivo e la cronologia dei tentativi condividono la schermata di gioco.
 class SchermataPartita extends StatefulWidget {
@@ -373,14 +374,15 @@ class _SchermataPartitaState extends State<SchermataPartita> {
   Future<Affinita> _valutaTentativo(String parola) async {
     final g = widget.gioco;
     if (widget.allenamentoOffline || widget.pistaAllenamento != null) return g.sasd.valuta(widget.enigma, parola);
-    if (!g.affinitaPrivataAttiva || !g.account.registrato ||
+    // La taratura privata del server conosce solo le parole italiane: nelle altre lingue decide il motore della lingua.
+    if (!g.affinitaPrivataAttiva || !g.account.registrato || Lingua.codice.value != 'it' || g.linguaMotore != 'it' ||
         widget.modo != Modo.classic || !(g.catalogo.base.any((e) => e.id == widget.enigma.id) ||
           g.catalogo.extra.any((e) => e.id == widget.enigma.id)) ||
         _taraturaStorica) return g.valutaEnigma(widget.enigma, parola);
     // errori di battitura: al server va la parola che il giocatore voleva scrivere (dicembre 2026)
     final r = g.sasd.riconosci(widget.enigma, parola);
     final daMandare = r.parola ?? parola;
-    final (j, _) = await g.account.acc('affinita-tentativo', {
+    final (j, errore) = await g.account.acc('affinita-tentativo', {
       'enigma':widget.enigma.id,'parola':daMandare,
       if (_sessioneAffinita != null) 'sessione':_sessioneAffinita,
     });
@@ -394,7 +396,13 @@ class _SchermataPartitaState extends State<SchermataPartita> {
       _taraturaStorica = true;
       return g.valutaEnigma(widget.enigma, parola);
     }
-    return Affinita(null, parola, datiMancanti:true);
+    // Il server non risponde (rete, limite, errore): la partita continua con il motore del telefono, che ha
+    // le percentuali degli enigmi del catalogo, fino alla fine (così le percentuali restano coerenti fra loro).
+    // Prima ogni tentativo diceva «Percentuali non disponibili» e nessuna parola valeva (2 contro 2, build 639).
+    Diagnostica.errore('affinita-tentativo ${widget.enigma.id}: ${errore ?? 'risposta senza esito'}', null);
+    _taraturaStorica = true;
+    _sessioneAffinita = null;
+    return g.valutaEnigma(widget.enigma, parola);
   }
 
   bool _valutando = false;
