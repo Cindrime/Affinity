@@ -29,7 +29,9 @@ class Affinita {
 /// Per gli enigmi legge i punteggi prodotti sul server. I vettori locali
 /// rimangono disponibili per parole ponte e ricerca dei minigiochi.
 class Sasd {
-  static const dim = 300;
+  /// Dimensione dei vettori: 300 per i vecchi dati italiani, 150 per i vettori fastText
+  /// addestrati da noi (dicembre 2026). Si ricava dalla grandezza di vettori.bin.
+  final int dim;
   static const _ancore = [
     [0.0, 0.0], [20.0, 12.0], [40.0, 32.0], [60.0, 60.0], [80.0, 86.0], [90.0, 96.0], [100.0, 99.9]
   ];
@@ -42,7 +44,7 @@ class Sasd {
   final Map<String, Set<String>> _plurali;
   final Map<String, List<String>> _sinonimi;
 
-  Sasd._(this._indice, this._vettori, this._norme, this.percentuali, this._plurali, this._sinonimi);
+  Sasd._(this.dim, this._indice, this._vettori, this._norme, this.percentuali, this._plurali, this._sinonimi);
 
   int get parole => _indice.length;
   int? _indicePercentuale(String parola) => _indice[parola] ?? percentuali?.extra[parola];
@@ -71,6 +73,7 @@ class Sasd {
   }) {
     final parole = vocabolario.split('\n');
     final indice = <String, int>{for (var i = 0; i < parole.length; i++) parole[i]: i};
+    final dim = vettori.lengthInBytes ~/ parole.length;
     final v = Int8List.view(vettori.buffer, vettori.offsetInBytes, parole.length * dim);
     final norme = Float32List(parole.length);
     for (var i = 0; i < parole.length; i++) {
@@ -91,7 +94,7 @@ class Sasd {
       for (final e in (jsonDecode(sinonimi) as Map<String, dynamic>).entries)
         e.key: [for (final x in e.value as List) x.toString()]
     };
-    return Sasd._(indice, v, norme, archivioPercentuali == null ? null : Percentuali(archivioPercentuali, parole.length, motiviAffinita), pl, sin);
+    return Sasd._(dim, indice, v, norme, archivioPercentuali == null ? null : Percentuali(archivioPercentuali, parole.length, motiviAffinita), pl, sin);
   }
 
   /// Vicinanza tra due parole (0..1), null se una delle due non è conosciuta.

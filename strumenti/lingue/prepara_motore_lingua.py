@@ -5,7 +5,7 @@ Uso: python3 prepara_motore_lingua.py <xx>.vec CARTELLA_USCITA [N_PAROLE] [enigm
 
 Legge il .vec (parole già in ordine di frequenza) e scrive nella cartella:
   vocabolario.txt   una parola per riga, dalla più comune (stesso formato di assets/dati)
-  vettori.bin       N × 300 int8, una riga per parola, normalizzate (stesso formato di assets/dati)
+  vettori.bin       N × D int8 (D = dimensione del .vec, 150 per i nostri vettori), una riga per parola, normalizzate (stesso formato di assets/dati)
   controllo.txt     le parole più vicine a qualche parola di prova, per un controllo a occhio
 Tiene le N parole più frequenti fatte solo di lettere (salta «</s>», numeri, sigle, parole di 1 lettera)
 più tutte le soluzioni e forme degli enigmi della lingua, se passato enigmi.json con lingue.<xx>.
@@ -50,7 +50,7 @@ with open(vec, encoding='utf-8', errors='replace') as f:
 M = np.stack(righe)
 M /= np.maximum(np.linalg.norm(M, axis=1, keepdims=True), 1e-6)
 Q = np.clip(np.round(M * 127), -127, 127).astype(np.int8)
-assert Q.shape[1] == 300, Q.shape
+assert Q.shape[1] in (100, 150, 200, 300), Q.shape  # il motore ricava la dimensione da vettori.bin
 Q.tofile(os.path.join(out, 'vettori.bin'))
 open(os.path.join(out, 'vocabolario.txt'), 'w', encoding='utf-8').write('\n'.join(parole))
 
