@@ -4498,19 +4498,20 @@ class _RegistroAzioniState extends State<_RegistroAzioni> {
   }
 }
 
-/// Stato vero di una produzione di Mira sulla A100, mandato dal guardiano ogni 30 secondi
-/// (strumenti/mira/guardiano_produzione.py). Senza segnali recenti la macchina è spenta.
+/// Stato vero delle produzioni di Mira sulle macchine (A100, A6000…), mandato dai guardiani ogni 30 secondi
+/// (strumenti/mira/guardiano_produzione.py) e unito dal server. Con più macchine il dettaglio ha già i nomi
+/// («A100: … · A6000: …»), quindi qui niente nome fisso davanti. Senza segnali recenti le macchine sono spente.
 String rigaMacchina(Map? m) {
   final quando = DateTime.tryParse(m?['quando']?.toString() ?? '');
-  if (m == null || quando == null) return 'A100: nessun segnale (macchina spenta o guardiano non avviato)';
+  if (m == null || quando == null) return 'Nessun segnale dalle macchine (spente o guardiano non avviato)';
   final min = DateTime.now().difference(quando).inMinutes;
-  if (min > 3) return 'A100: nessun segnale da $min minuti (macchina spenta?)';
+  if (min > 3) return 'Nessun segnale dalle macchine da $min minuti (spente?)';
   final stato = switch (m['stato']?.toString()) {
     'lavora' => 'Mira sta lavorando',
     'si ferma' => 'Mira finisce il lavoro in corso, poi si ferma',
     'in pausa' => 'Mira è ferma in pausa',
-    _ => 'nessuna produzione avviata',
+    _ => 'nessun lavoro in corso',
   };
   final d = m['dettaglio']?.toString() ?? '';
-  return 'A100: $stato${d.isEmpty ? '' : ' · $d'}';
+  return '$stato${d.isEmpty ? '' : ' · $d'}';
 }
