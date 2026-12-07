@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crea } from './ambiente.mjs';
 import { enigmi, percorsi, inLingua } from '../eco/percorsi.js';
-import { LINGUE, api, accendi, saldo, regali, moneteRegali, parolaIn, parolaStraniera } from './qa_aiuti.mjs';
+import { LINGUE, api, accendi, saldo, regali, parolaIn, parolaStraniera } from './qa_aiuti.mjs';
 
 test('Solo: i dieci enigmi valgono in ognuna delle 6 lingue, anche cambiando lingua a metà', async () => {
   const a = crea();
@@ -228,10 +228,6 @@ test('economia: il 2 contro 2 paga ancora chi risolve davvero (parola nella sua 
   assert.ok(preso > 0 && preso % 40 === 0, 'monete: ' + preso);
 });
 
-test('testi del server: chi gioca in inglese riceve messaggi in italiano', { todo: 'il server non conosce la lingua del giocatore: errori, posta e attività sono solo in italiano' }, async () => {
-  const a = crea();
-  const u = await a.giocatore('qatesti');
-  const r = await a.chiama('/api/acc/club-crea', { token: u.token, corpo: { nome: 'x' }, intestazioni: { 'accept-language': 'en-US' } });
-  assert.doesNotMatch(r.j.errore, /caratteri/);
-  void moneteRegali;
-});
+// Testi del server: restano in italiano sul server e il telefono li traduce
+// (apps/gioco/lib/servizi/testi_server.dart + assets/lingue/server.json, prova in test/testi_server_test.dart).
+

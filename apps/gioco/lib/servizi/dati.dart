@@ -26,6 +26,7 @@ import 'tema_festa.dart';
 import '../tema.dart';
 import '../widget/collezione.dart';
 import 'contenuti_lingua.dart';
+import 'testi_server.dart';
 import 'lingua.dart';
 import 'lingua.dart';
 
@@ -1292,6 +1293,7 @@ class Gioco {
     if (g._motoreSulTelefono(Lingua.codice.value)) await avvioMotore;
     Lingua.codice.addListener(() => g.usaMotoreLingua(Lingua.codice.value));
     g.temi.addAll(temi);
+    await TestiServer.prepara(); // messaggi del server nella lingua del giocatore
     g.categorie = await Categorie.carica(prefs);
     g._caricaEquivalenze();
     g._caricaAehtraLocali();

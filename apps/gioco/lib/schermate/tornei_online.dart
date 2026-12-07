@@ -9,6 +9,7 @@ import '../tema.dart';
 import '../widget/avatar.dart';
 import '../widget/figura_atlante.dart';
 import '../widget/scena_destinazione.dart';
+import '../servizi/testi_server.dart';
 import '../servizi/lingua.dart';
 
 String _dataFinale(dynamic valore) {
@@ -980,8 +981,8 @@ class _SchermataSpettatoreTorneoState extends State<_SchermataSpettatoreTorneo> 
                   const Icon(Icons.bolt_rounded, color: Color(0xFFFFD978)),
                   const SizedBox(width: 8),
                   Expanded(child: Text(
-                    '${x is Map ? (x['giocatore'] ?? 'Giocatore') : 'Giocatore'}  ·  '
-                    '${x is Map ? (x['tentativo'] ?? 'ha giocato') : 'ha giocato'}',
+                    '${x is Map ? (x['giocatore'] ?? tr('Giocatore')) : tr('Giocatore')}  ·  '
+                    '${x is Map && x['tentativo'] != null ? trServer(x['tentativo']) : tr('ha giocato')}',
                     style: const TextStyle(color: kTesto, fontSize: 14))),
                   if (x is Map && x['affinita'] is num)
                     Text(formattaPct((x['affinita'] as num).toDouble()), style: const TextStyle(color: kCiano, fontWeight: FontWeight.w800)),
