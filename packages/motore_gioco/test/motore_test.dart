@@ -54,11 +54,11 @@ void main() {
     expect(sasd.parole, greaterThan(70000));
   });
 
-  test('100% per parola, plurale e maiuscole. Un refuso non risolve', () {
+  test('100% per parola, plurale e maiuscole. Un refuso della soluzione risolve e si vede (dicembre 2026)', () {
     expect(pct('candela', 'candela'), 100);
     expect(pct('candela', 'Candele '), 100);
-    expect(sasd.valuta(per('candela'), 'candla').percentuale, isNull);
-    expect(sasd.valuta(per('candela'), 'candla').parola, 'candla');
+    expect(sasd.valuta(per('candela'), 'candla').esatta, isTrue);
+    expect(sasd.valuta(per('candela'), 'candla').correttaDa, 'candla');
   });
 
   test('Le equivalenze seguono il significato degli indizi', () {
@@ -246,5 +246,48 @@ void main() {
     expect(a.difficoltaPunti, 'normal');
     expect(b.difficoltaPunti, 'hard');
     expect(b.fattoriPunti.base, 2 * a.fattoriPunti.base);
+  });
+
+  Enigma finto(String parola) => Enigma(id: 'prova-$parola', parola: parola, indizi: const [], lingua: 'it');
+
+  test('refusi della soluzione: lettere invertite, doppia, tasto vicino, lettera mancante', () {
+    for (final (sol, scritta) in [('candela', 'cnadela'), ('pizza', 'piza'), ('ombrello', 'ombrelo'), ('mare', 'mrae'),
+        ('montagna', 'montgna'), ('telefono', 'telefomo'), ('bicchiere', 'bicchere')]) {
+      final a = sasd.valuta(finto(sol), scritta);
+      expect(a.esatta, isTrue, reason: scritta);
+      expect(a.parola, sol);
+      expect(a.correttaDa, scritta);
+    }
+  });
+
+  test('accenti mancanti: «citta» vale «città», ma «papa» non è «papà»', () {
+    expect(sasd.valuta(finto('città'), 'citta').esatta, isTrue);
+    expect(sasd.valuta(finto('perché'), 'perche').esatta, isTrue);
+    expect(sasd.valuta(finto('papà'), 'papa').esatta, isFalse);
+  });
+
+  test('parole vere e parole lontane non diventano mai la soluzione', () {
+    expect(sasd.valuta(finto('elefante'), 'telefono').esatta, isFalse);
+    expect(sasd.valuta(finto('montagna'), 'montagne').parola, 'montagne');
+    expect(sasd.valuta(finto('candela'), 'candido').esatta, isFalse);
+    expect(sasd.valuta(finto('candela'), 'cnadelx').esatta, isFalse); // due errori su 7 lettere
+    final v = sasd.valuta(finto('bicchiere'), 'biccere'); // troppo lontana dalla soluzione, vicina a «viceré»
+    expect(v.percentuale, isNull);
+    expect(v.suggerimenti, contains('viceré'));
+  });
+
+  test('«Forse intendevi…?»: parole vicine, mai la soluzione né la sua famiglia', () {
+    final a = sasd.valuta(finto('telefono'), 'piza'); // pizza o pisa: non si indovina
+    expect(a.percentuale, isNull);
+    expect(a.suggerimenti, isNotEmpty);
+    expect(a.suggerimenti.length, lessThanOrEqualTo(3));
+    final b = sasd.valuta(finto('pizza'), 'pizxa');
+    expect(b.esatta, isTrue); // un solo tasto vicino sbagliato
+    final c = sasd.valuta(finto('pisa'), 'pizzx');
+    expect(c.suggerimenti.where((s) => s.startsWith('pis')), isEmpty);
+    final p = Partita(finto('telefono'), sasd);
+    final e = p.prova('piza');
+    expect(e.tipo, TipoEsito.sconosciuta);
+    expect(e.suggerimenti, a.suggerimenti);
   });
 }

@@ -625,6 +625,14 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
   bool _letturaTorneo = false;
   int _versioneRichiesta = 0;
 
+  /// Errori di battitura (dicembre 2026): una parola che non esiste diventa la parola vera più vicina,
+  /// solo se è una sola (stessa regola della partita). Le parole vere restano come sono.
+  String _corretta(String parola) {
+    final s = widget.gioco.sasd;
+    if (s.conosce(parola)) return parola;
+    return s.correzioneSicura(parola) ?? parola;
+  }
+
   Future<void> _mossa(String azione, {int? indice, String? parola}) async {
     if (_occupato) return;
     final dati = _inSospeso ?? {
@@ -632,7 +640,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
       'invio': List.generate(4, (_) => Random.secure().nextInt(1<<24).toRadixString(16).padLeft(6,'0')).join(),
       if (_attuale.$1?['mano'] case final int mano) 'mano': mano,
       if (indice != null) 'indice': indice,
-      if (parola != null) 'parola': parola,
+      if (parola != null) 'parola': _corretta(parola),
     };
     _versioneRichiesta++;
     setState(() { _occupato = true; _inSospeso = dati; });

@@ -2571,5 +2571,9 @@
  "Mitico": "Mítico",
  "Impossibile": "Impossível",
  "ENIGMA {n} DI {tot}": "ENIGMA {n} DE {tot}",
- "{tema} · LIVELLO {n}": "{tema} · NÍVEL {n}"
+ "{tema} · LIVELLO {n}": "{tema} · NÍVEL {n}",
+ "«{t}»? Forse:": "«{t}»? Talvez:",
+ "{punti} → {punti2} punti\n{monete} → {monete2} monete": "{punti} → {punti2} pontos\n{monete} → {monete2} moedas",
+ "Resta {n} indizio da scoprire": "Falta {n} dica para descobrir",
+ "Restano {n} indizi da scoprire": "Faltam {n} dicas para descobrir"
 }

@@ -51,7 +51,10 @@ class Esito {
 
   /// Parola scritta davvero, se il gioco l'ha corretta (da mostrare: «bicchere → bicchiere»).
   final String? correttaDa;
-  const Esito(this.tipo, {this.tentativo, this.salto = 0, this.combo = 0, this.correttaDa});
+
+  /// Parola sconosciuta: parole vicine per «Forse intendevi…?».
+  final List<String> suggerimenti;
+  const Esito(this.tipo, {this.tentativo, this.salto = 0, this.combo = 0, this.correttaDa, this.suggerimenti = const []});
 }
 
 /// Una partita su un enigma.
@@ -127,7 +130,7 @@ class Partita {
     if (tentativi.any((t) => t.parola == a.parola)) {
       return Esito(TipoEsito.ripetuto, tentativo: tentativi.firstWhere((t) => t.parola == a.parola), correttaDa: a.correttaDa);
     }
-    if (a.percentuale == null) return const Esito(TipoEsito.sconosciuta);
+    if (a.percentuale == null) return Esito(TipoEsito.sconosciuta, suggerimenti: a.suggerimenti);
     final prima = migliore;
     final t = Tentativo(a.parola, a.percentuale!, tentativi.length + 1);
     tentativi.add(t);

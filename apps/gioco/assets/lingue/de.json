@@ -2571,5 +2571,9 @@
  "Mitico": "Mythisch",
  "Impossibile": "Unmöglich",
  "ENIGMA {n} DI {tot}": "RÄTSEL {n} VON {tot}",
- "{tema} · LIVELLO {n}": "{tema} · STUFE {n}"
+ "{tema} · LIVELLO {n}": "{tema} · STUFE {n}",
+ "«{t}»? Forse:": "«{t}»? Vielleicht:",
+ "{punti} → {punti2} punti\n{monete} → {monete2} monete": "{punti} → {punti2} Punkte\n{monete} → {monete2} Münzen",
+ "Resta {n} indizio da scoprire": "Noch {n} Hinweis zu entdecken",
+ "Restano {n} indizi da scoprire": "Noch {n} Hinweise zu entdecken"
 }

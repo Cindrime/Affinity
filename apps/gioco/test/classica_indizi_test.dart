@@ -700,7 +700,7 @@ void main() {
 
       String anteprima(Partita p) {
         final a = p.anteprimaPremio(), b = p.anteprimaPremio(indiziInPiu: 1);
-        return 'Base al prossimo tentativo\n${a.punti} → ${b.punti} punti\n${a.monete} → ${b.monete} monete';
+        return '${a.punti} → ${b.punti} punti\n${a.monete} → ${b.monete} monete';
       }
 
       final modello =
@@ -977,7 +977,7 @@ void main() {
     expect(
         tester.widget<SchermataPartita>(find.byType(SchermataPartita)).classica,
         isTrue);
-    expect(find.textContaining('Base al prossimo tentativo'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'punti\n\d+ → \d+ monete')), findsOneWidget);
     tester.widget<Tastiera>(find.byType(Tastiera)).onDettata!('stoppino');
     await tester.pump();
     expect(find.text('stoppino · Hai trovato una sua parte'), findsOneWidget);
