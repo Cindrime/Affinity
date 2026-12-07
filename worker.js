@@ -45,7 +45,7 @@ const ROTTE_POD = new Set([
   "/api/aehtra/dati-esito", "/api/aehtra/dati-elenco", "/api/aehtra/dati-scarica", "/api/aehtra/lotto-progresso", "/api/aehtra/lotto-stato", "/api/aehtra/chat",
   "/api/categorie-proposte", "/api/diario", "/api/diario-dati", "/api/difficolta", "/api/enigmi", "/api/enigmi-amati",
   "/api/enigmi-categoria", "/api/enigmi-crea-ora", "/api/enigmi-da-rivedere", "/api/enigmi-rivisto", "/api/espansioni-richieste", "/api/fb/eventi", "/api/lezioni",
-  "/api/casi", "/api/casi-da-rivedere", "/api/casi-rivisto",
+  "/api/casi", "/api/casi-da-rivedere", "/api/casi-rivisto", "/api/produzione-mira",
 ]);
 const casuale = () => crypto.randomUUID() + crypto.randomUUID();
 function prendiSegreti(env) {
@@ -1165,7 +1165,22 @@ export class Raccolta extends DurableObject {
       const f = new URL(req.url).searchParams.get("filtro") || "nuovi", vuole = { nuovi: "nuovo", tenuti: "ok", scartati: "no", revisione: "revisione" }[f];
       const out = [];
       for (const [, v] of await st.list({ prefix: "gc:", reverse: true, limit: 500 })) if (f === "tutti" || v.stato === vuole) out.push(v);
-      return Response.json({ casi: out.slice(0, 100), conta: await conta(), produzione: (await st.get("pausaCasi")) || { pausa: false } });
+      const macchina = (await st.get("produzioneMacchina")) || null;
+      return Response.json({ casi: out.slice(0, 100), conta: await conta(),
+        produzione: { ...((await st.get("pausaCasi")) || { pausa: false }), macchina: macchina && { quando: macchina.quando, ...(macchina.casi || {}) } } });
+    }
+    // Interruttori del pannello e stato vero delle produzioni sulla A100 (guardiano_produzione.py, ogni minuto).
+    // (rotta interna sotto /api/casi perché passa da casi(): fuori la chiama /api/produzione-mira)
+    if (pth === "/api/casi-produzione-mira") {
+      if (req.method === "POST") {
+        const b = await leggi(); if (!b) return Response.json({ errore: "json" }, { status: 400 });
+        const pulisci = (x) => x && typeof x === "object" ? {
+          stato: String(x.stato || "").slice(0, 20), processi: Math.max(0, Math.min(20, +x.processi || 0)),
+          dettaglio: String(x.dettaglio || "").replace(/[<>\u0000-\u001f]/g, " ").slice(0, 160) } : null;
+        await st.put("produzioneMacchina", { quando: new Date().toISOString(), enigmi: pulisci(b.enigmi), casi: pulisci(b.casi) });
+      }
+      return Response.json({ enigmi: (await st.get("pausaEnigmi")) || { pausa: false }, casi: (await st.get("pausaCasi")) || { pausa: false },
+        macchina: (await st.get("produzioneMacchina")) || null });
     }
     // interruttore della produzione di casi nuovi (pannello admin): il pod lo legge in /api/casi-da-rivedere
     if (pth === "/api/casi-pausa") {
@@ -2808,7 +2823,8 @@ export class Raccolta extends DurableObject {
         let j; try { j = await req.json(); } catch (e) { return new Response("json", { status: 400 }); }
         await st.put("pausaEnigmi", { pausa: !!j.pausa, quando: Date.now(), da: String(j.da || "pannello").slice(0, 20) });
       }
-      return Response.json((await st.get("pausaEnigmi")) || { pausa: false });
+      const macchina = (await st.get("produzioneMacchina")) || null;
+      return Response.json({ ...((await st.get("pausaEnigmi")) || { pausa: false }), macchina: macchina && { quando: macchina.quando, ...(macchina.enigmi || {}) } });
     }
     if (pth === "/api/aehtra/manutenzione") {
       const st = this.ctx.storage;
@@ -5693,6 +5709,12 @@ const Principale = {
       const h = new Headers(req.headers);
       h.set("x-aehtra-admin", TOKEN);
       req = new Request(req, { headers: h });
+    }
+    // Produzioni di Mira sulla A100 (7/12/2026): il guardiano legge gli interruttori del pannello e manda lo stato vero.
+    if (u.pathname === "/api/produzione-mira") {
+      if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
+      const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
+      return rac.fetch(new Request("https://x/api/casi-produzione-mira", { method: req.method, body: req.method === "POST" ? await req.text() : undefined }));
     }
     // Casi del Detective: il pod li carica e li rivede con il token, i giocatori leggono gli approvati.
     if (u.pathname === "/api/casi" || u.pathname === "/api/casi-da-rivedere" || u.pathname === "/api/casi-rivisto") {
