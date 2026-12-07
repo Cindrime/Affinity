@@ -2483,5 +2483,12 @@
  "Nuovo caso": "Caso nuevo",
  "Un nuovo giallo": "Un nuevo misterio",
  "Nuovo caso: «{titolo}»": "Caso nuevo: «{titolo}»",
- "Caso in corso · {n}/{tot}": "Caso en curso · {n}/{tot}"
+ "Caso in corso · {n}/{tot}": "Caso en curso · {n}/{tot}",
+ "In corso · {n}/{tot}": "En curso · {n}/{tot}",
+ "Nuovo": "Nuevo",
+ "Letto": "Leído",
+ "Fai scrivere un caso a Surrexi": "Pide a Surrexi que escriba un caso",
+ "Dove si svolge?": "¿Dónde ocurre?",
+ "Surrexi scrive il caso adesso: ci vuole qualche minuto.": "Surrexi escribe el caso ahora: tarda unos minutos.",
+ "Questo caso non si apre: riprova più tardi.": "Este caso no se abre: inténtalo más tarde."
 }

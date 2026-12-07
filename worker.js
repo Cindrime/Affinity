@@ -13,6 +13,7 @@ import * as EcoL from "./eco/ledger.js";
 import * as EcoC from "./eco/config.js";
 import * as EcoP from "./eco/pagamenti.js";
 import { rispostaPronta } from "./eco/risposte_pronte.js";
+import { copertineAdmin, immagineCasoAdmin } from "./eco/copertine_casi.js";
 import { runpodFetch, elencoPodCompleto, senzaGpu, usaChiamata } from "./eco/runpod.js";
 import RISPOSTE from "./eco/risposte.js"; // risposte del catalogo base: solo per i controlli del server, non sono servite al pubblico
 // I segreti stanno su Cloudflare (Settings → Variabili e segreti), non nel codice:
@@ -7079,6 +7080,11 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         return rac.fetch(new Request("https://x/api/enigma-portata", { method: "POST", body: JSON.stringify({ ...corpo, chi: chiAdmin }) }));
       }
       if (cosa === "catalogo-segnala" && req.method === "POST") return rac.fetch(new Request("https://x/api/catalogo-segnala", { method: "POST", body: await req.text() }));
+      if (cosa === "casi-copertine") {
+        if (req.method === "POST") registraAzioneAdmin(rac, ctx, chiAdmin, "copertine dei casi: " + (await req.clone().json().then((b) => b.azione + " " + b.id + " " + b.tipo).catch(() => "?")));
+        return copertineAdmin(env, req);
+      }
+      if (cosa === "caso-img") return immagineCasoAdmin(env, u.searchParams.get("chiave"));
       if (cosa === "segnalazioni") return rac.fetch(new Request("https://x/api/segnalazioni"));
       if (cosa === "pagella") return rac.fetch(new Request("https://x/api/pagella"));
       if (cosa === "categorie-proposte") return rac.fetch(new Request("https://x/api/categorie-proposte"));

@@ -1,5 +1,6 @@
 import 'progetto_avventura.dart';
 import 'admin_aspetto.dart';
+import 'admin_copertine.dart';
 import '../widget/scena_destinazione.dart';
 import 'revisione_cieca.dart';
 import 'rivali.dart';
@@ -4229,6 +4230,16 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
             style: TextStyle(color: kSmorto, fontSize: 13)),
         const SizedBox(height: 10),
         _interruttore(),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataCopertineCasi(gioco: widget.gioco))),
+            icon: const Icon(Icons.photo_library_outlined, color: kOro, size: 18),
+            label: const Text('Copertine dei casi', style: TextStyle(color: kOroChiaro)),
+            style: OutlinedButton.styleFrom(side: const BorderSide(color: kBordoOro)),
+          ),
+        ),
+        const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 6, children: [
           for (final f in _filtri.entries)
             ChoiceChip(

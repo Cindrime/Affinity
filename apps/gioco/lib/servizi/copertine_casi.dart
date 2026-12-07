@@ -35,7 +35,40 @@ class CopertineCasi {
     });
   }
 
+  /// Dimentica un'immagine (l'admin l'ha cambiata): la prossima volta si riscarica.
+  static void dimentica(String id, String tipo) {
+    _immagini.remove('$id:$tipo');
+    _mancanti.remove('$id:$tipo');
+  }
+
+  static List<Map<String, dynamic>>? _elenco;
+  static DateTime? _quandoElenco;
+
+  /// L'ultimo elenco dei casi pronti conosciuto, senza aspettare il server.
+  static List<Map<String, dynamic>>? get elencoNoto => _elenco;
+
+  /// Tutti i casi pronti (per la vetrina del Detective), con i dati completi per aprirli.
+  static Future<List<Map<String, dynamic>>?> elenco(Gioco g, {bool forza = false}) async {
+    if (!forza && _elenco != null && _quandoElenco != null && DateTime.now().difference(_quandoElenco!) < const Duration(minutes: 5)) {
+      return _elenco;
+    }
+    try {
+      final r = await g.server.get('/api/casi');
+      if (r.statusCode != 200) return _elenco;
+      final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+      _elenco = [
+        for (final x in j['casi'] as List? ?? const [])
+          if (x is Map && valido(x['id']?.toString())) Map<String, dynamic>.from(x),
+      ];
+      _quandoElenco = DateTime.now();
+    } catch (_) {}
+    return _elenco;
+  }
+
   static const _kGiocati = 'detective_casi_giocati';
+
+  /// I casi già aperti su questo telefono.
+  static Set<String> giocati(Gioco g) => (g.prefs.getStringList(_kGiocati) ?? const []).toSet();
   static ({String id, String titolo})? _prossimo;
   static DateTime? _quando;
 
