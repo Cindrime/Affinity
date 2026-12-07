@@ -37,7 +37,7 @@ def parola_di(e):
     rec = {"it": {"parola": e.get("parola", ""), "forme": e.get("forme") or []}}
     for l, x in (e.get("lingue") or {}).items():
         acc = x.get("accettate") or []
-        rec[l] = {"parola": acc[0] if acc else "", "forme": acc}
+        rec[l] = {"parola": x.get("parola") or (acc[0] if acc else ""), "forme": acc}
     # la parola italiana è sempre quella dell'enigma: le «accettate» sono in ordine alfabetico (prova 7/12: per
     # «orbita» Mira riceveva «circuito», la prima accettata, e scriveva indizi sulla corrente elettrica)
     it_acc = ((e.get("lingue") or {}).get("it") or {}).get("accettate") or []
