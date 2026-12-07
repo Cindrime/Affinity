@@ -891,7 +891,7 @@
  "Catena di {catena}": "Chain of {catena}",
  "Riprova la catena del giorno": "Retry today's chain",
  "Catena del giorno": "Chain of the day",
- "Scrivi una parola legata all'ultima (almeno 35%). Ogni anello dà +3 secondi.": "Write a word linked to the last one (at least 35%). Each link gives +3 seconds.",
+ "Scrivi una parola legata all'ultima (almeno 25%). Ogni anello dà +3 secondi.": "Write a word linked to the last one (at least 25%). Each link gives +3 seconds.",
  "Parola legata…": "Linked word…",
  "{giuste} intrusi scovati su 10.": "{giuste} odd ones spotted out of 10.",
  "Manche {manche} di 10 · {punti} punti": "Round {manche} of 10 · {punti} points",

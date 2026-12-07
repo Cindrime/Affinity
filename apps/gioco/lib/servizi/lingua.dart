@@ -128,9 +128,46 @@ class Lingua {
         final k = m.group(1)!;
         return valori.containsKey(k) ? '${valori[k]}' : m.group(0)!;
       });
+      if (valori.values.any((v) => v == 1 || v == '1')) s = singolari(s, codice.value);
     }
     return s;
   }
+
+  /// «1 tentativi» → «1 tentativo» (QA 7/12: «in 1 tentativi», «con 1 indizi», «serie di 1 giorni»…).
+  /// Tocca solo un 1 isolato seguito da una delle parole note, nella lingua [lingua].
+  static String singolari(String s, String lingua) {
+    final m = _singolare[lingua];
+    if (m == null || !s.contains('1')) return s;
+    if (lingua == 'it') s = s.replaceAll(RegExp(r'\bMancano (1 )'), 'Manca 1 ');
+    return s.replaceAllMapped(RegExp(r'(?<![\d.,])1 (\p{L}+)', unicode: true), (x) {
+      final w = x.group(1)!, sing = m[w] ?? m[w.toLowerCase()];
+      return sing == null ? x.group(0)! : '1 ${w[0] == w[0].toUpperCase() && w[0] != w[0].toLowerCase() ? sing[0].toUpperCase() + sing.substring(1) : sing}';
+    });
+  }
+
+  static const _singolare = <String, Map<String, String>>{
+    'it': {'tentativi': 'tentativo', 'indizi': 'indizio', 'giorni': 'giorno', 'stelle': 'stella', 'vittorie': 'vittoria',
+      'partite': 'partita', 'parole': 'parola', 'monete': 'moneta', 'punti': 'punto', 'enigmi': 'enigma', 'anelli': 'anello',
+      'secondi': 'secondo', 'minuti': 'minuto', 'giocatori': 'giocatore', 'amici': 'amico', 'volte': 'volta', 'gettoni': 'gettone',
+      'sconfitte': 'sconfitta', 'duelli': 'duello', 'livelli': 'livello', 'ore': 'ora'},
+    'en': {'tries': 'try', 'attempts': 'attempt', 'guesses': 'guess', 'clues': 'clue', 'hints': 'hint', 'days': 'day', 'stars': 'star',
+      'wins': 'win', 'games': 'game', 'words': 'word', 'coins': 'coin', 'points': 'point', 'puzzles': 'puzzle', 'riddles': 'riddle',
+      'seconds': 'second', 'minutes': 'minute', 'players': 'player', 'friends': 'friend', 'times': 'time', 'tokens': 'token',
+      'losses': 'loss', 'duels': 'duel', 'levels': 'level', 'hours': 'hour', 'links': 'link'},
+    'es': {'intentos': 'intento', 'pistas': 'pista', 'días': 'día', 'estrellas': 'estrella', 'victorias': 'victoria',
+      'partidas': 'partida', 'palabras': 'palabra', 'monedas': 'moneda', 'puntos': 'punto', 'enigmas': 'enigma',
+      'segundos': 'segundo', 'minutos': 'minuto', 'jugadores': 'jugador', 'amigos': 'amigo', 'veces': 'vez', 'horas': 'hora'},
+    'pt': {'tentativas': 'tentativa', 'dicas': 'dica', 'pistas': 'pista', 'dias': 'dia', 'estrelas': 'estrela', 'vitórias': 'vitória',
+      'partidas': 'partida', 'palavras': 'palavra', 'moedas': 'moeda', 'pontos': 'ponto', 'enigmas': 'enigma',
+      'segundos': 'segundo', 'minutos': 'minuto', 'jogadores': 'jogador', 'amigos': 'amigo', 'vezes': 'vez', 'horas': 'hora'},
+    'fr': {'essais': 'essai', 'tentatives': 'tentative', 'indices': 'indice', 'jours': 'jour', 'étoiles': 'étoile',
+      'victoires': 'victoire', 'parties': 'partie', 'mots': 'mot', 'pièces': 'pièce', 'points': 'point', 'énigmes': 'énigme',
+      'secondes': 'seconde', 'minutes': 'minute', 'joueurs': 'joueur', 'amis': 'ami', 'fois': 'fois', 'heures': 'heure'},
+    'de': {'versuchen': 'Versuch', 'versuche': 'Versuch', 'hinweisen': 'Hinweis', 'hinweise': 'Hinweis', 'tage': 'Tag', 'tagen': 'Tag',
+      'sterne': 'Stern', 'sternen': 'Stern', 'siege': 'Sieg', 'spiele': 'Spiel', 'spielen': 'Spiel', 'wörter': 'Wort', 'münzen': 'Münze',
+      'punkte': 'Punkt', 'punkten': 'Punkt', 'rätsel': 'Rätsel', 'sekunden': 'Sekunde', 'minuten': 'Minute', 'freunde': 'Freund',
+      'freunden': 'Freund', 'stunden': 'Stunde'},
+  };
 
   /// Numero con decimali: punto in inglese (21.21), virgola nelle altre lingue (21,21).
   static String decimale(num n, int cifre) {

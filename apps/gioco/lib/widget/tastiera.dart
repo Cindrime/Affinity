@@ -142,22 +142,68 @@ class Tastiera extends StatelessWidget {
       }),
     );
     if (!kIsWeb) return tastiera;
-    return Focus(autofocus: true, onKeyEvent: (_, evento) {
-      if (!attiva || evento is KeyUpEvent || ModalRoute.of(context)?.isCurrent != true) return KeyEventResult.ignored;
-      final hw = HardwareKeyboard.instance;
-      if (hw.isControlPressed || hw.isMetaPressed || hw.isAltPressed) return KeyEventResult.ignored;
-      if (evento.logicalKey == LogicalKeyboardKey.backspace) {
-        onCancella();
-      } else if (evento.logicalKey == LogicalKeyboardKey.enter || evento.logicalKey == LogicalKeyboardKey.numpadEnter) {
-        if (evento is KeyDownEvent) onInvio();
-      } else {
-        final lettera = evento.character?.toLowerCase();
-        if (lettera == null || !(RegExp(r"^[a-z' ]$").hasMatch(lettera) || _accenti.contains(lettera))) return KeyEventResult.ignored;
-        onLettera(lettera);
-      }
-      return KeyEventResult.handled;
-    }, child: tastiera);
+    return _TastieraFisica(
+      attiva: attiva,
+      onLettera: onLettera,
+      onCancella: onCancella,
+      onInvio: onInvio,
+      accettata: (l) => RegExp(r"^[a-z' ]$").hasMatch(l) || _accenti.contains(l),
+      child: tastiera,
+    );
   }
+}
+
+/// Tastiera del computer (gioco nel browser). Ascolta i tasti per tutta la schermata, non solo quando
+/// la tastiera ha il focus: prima, dopo aver toccato «Indizio» (o un altro pulsante) le lettere andavano
+/// al pulsante e Invio lo ripremeva, comprando un altro indizio (QA 7/12, visto in Solo, Lampo, Tutorial, duelli).
+class _TastieraFisica extends StatefulWidget {
+  final bool attiva;
+  final void Function(String lettera) onLettera;
+  final VoidCallback onCancella, onInvio;
+  final bool Function(String lettera) accettata;
+  final Widget child;
+  const _TastieraFisica({required this.attiva, required this.onLettera, required this.onCancella, required this.onInvio,
+    required this.accettata, required this.child});
+  @override
+  State<_TastieraFisica> createState() => _TastieraFisicaState();
+}
+
+class _TastieraFisicaState extends State<_TastieraFisica> {
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addEarlyKeyEventHandler(_tasto);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeEarlyKeyEventHandler(_tasto);
+    super.dispose();
+  }
+
+  /// Prima del focus: se la tastiera usa il tasto, il pulsante che ha il focus non lo riceve.
+  KeyEventResult _tasto(KeyEvent evento) {
+    const no = KeyEventResult.ignored;
+    if (!mounted || !widget.attiva || evento is KeyUpEvent || ModalRoute.of(context)?.isCurrent != true) return no;
+    // un campo di testo vero (chat, nome, ricerca…) tiene i suoi tasti
+    final f = FocusManager.instance.primaryFocus?.context;
+    if (f != null && (f.widget is EditableText || f.findAncestorWidgetOfExactType<EditableText>() != null)) return no;
+    final hw = HardwareKeyboard.instance;
+    if (hw.isControlPressed || hw.isMetaPressed || hw.isAltPressed) return no;
+    if (evento.logicalKey == LogicalKeyboardKey.backspace) {
+      widget.onCancella();
+    } else if (evento.logicalKey == LogicalKeyboardKey.enter || evento.logicalKey == LogicalKeyboardKey.numpadEnter) {
+      if (evento is KeyDownEvent) widget.onInvio();
+    } else {
+      final lettera = evento.character?.toLowerCase();
+      if (lettera == null || !widget.accettata(lettera)) return no;
+      widget.onLettera(lettera);
+    }
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Un tasto che risponde appena il dito tocca lo schermo (non quando si alza),

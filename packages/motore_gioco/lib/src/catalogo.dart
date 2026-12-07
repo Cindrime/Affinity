@@ -113,7 +113,12 @@ class Catalogo {
 
   /// L'enigma del giorno: uguale per tutti, cambia a mezzanotte.
   Enigma daily(DateTime giorno) {
-    final lista = ordineDaily.isEmpty ? base.map((e) => e.id).toList() : ordineDaily;
+    // senza gli enigmi del percorso Solo: un giocatore nuovo li ha appena risolti (QA 7/12: Daily «chiave»,
+    // archivio «orologio» e «ombrello» erano gli enigmi 8, 4 e 2 del Solo)
+    final soloSet = solo.toSet();
+    final tutti = ordineDaily.isEmpty ? base.map((e) => e.id).toList() : ordineDaily;
+    final senzaSolo = tutti.where((id) => !soloSet.contains(id)).toList();
+    final lista = senzaSolo.isEmpty ? tutti : senzaSolo;
     final n = DateTime.utc(giorno.year, giorno.month, giorno.day).difference(DateTime.utc(2026, 1, 1)).inDays;
     // il Daily è uguale in tutte le lingue: si saltano gli enigmi di una lingua sola
     // prima quelli che esistono in tutte e 6 le lingue (stessa parola per tutti, ovunque);
