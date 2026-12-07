@@ -1,0 +1,1339 @@
+[
+ {
+  "id": "mira-v2-costellazione",
+  "parola": "costellazione",
+  "difficolta": "normal",
+  "difficolta_mira": "normal",
+  "categoria": "spazio",
+  "temi": [
+   "spazio"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "parola comune e indizi validi in tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "asterismo",
+     "costellazione",
+     "costellazioni"
+    ],
+    "indizi": [
+     "Si possono ammirare durante una notte serena e limpida.",
+     "Sembrano far parte di un unico gruppo, ma le distanze tra loro nello spazio sono enormi.",
+     "Formano figure che richiamano animali, oggetti o mitologici eroi.",
+     "Molti di questi disegni risalgono agli antichi babilonesi e greci.",
+     "Sono disegni che uniscono punti luminosi nel cielo notturno."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Le costellazioni sono visibili soprattutto di notte, quando il cielo è sereno e privo di nuvole o inquinamento luminoso.",
+     "Le stelle di una costellazione sembrano vicine tra loro, ma in realtà possono distare anni luce l'una dall'altra.",
+     "L'Orsa Maggiore richiama un orso, Cassiopea una 'W', Perseo un eroe: ogni costellazione evoca un'immagine riconoscibile.",
+     "Molte costellazioni sono state catalogate e nominate dagli antichi Babilonesi e Greci, tramandandoci quelle denominazioni ancora oggi.",
+     "Tracciando linee immaginarie tra le stelle più luminose si creano i disegni celesti che chiamiamo costellazioni."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "constellation",
+     "constellations"
+    ],
+    "indizi": [
+     "They can be admired on a clear, serene night.",
+     "They seem to belong to a single group, yet the distances between them in space are enormous.",
+     "They form shapes that resemble animals, objects, or mythological heroes.",
+     "Many of these patterns date back to the ancient Babylonians and Greeks.",
+     "They are patterns formed by connecting bright points in the night sky."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Constellations are best observed on a clear, serene night sky, a natural fact about stargazing.",
+     "Stars in a constellation appear grouped together, but they can be millions of miles apart in space.",
+     "Constellations are traditionally depicted as images of animals, objects, or mythological figures.",
+     "The practice of naming and mapping constellations originated with ancient Babylonians and Greeks.",
+     "A constellation is literally a pattern formed by connecting bright stars (points) in the night sky."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "asterismo",
+     "constelaciones",
+     "constelación"
+    ],
+    "indizi": [
+     "Se pueden admirar en una noche serena y despejada.",
+     "Parecen formar parte de un mismo grupo, pero las distancias entre ellos en el espacio son enormes.",
+     "Forman figuras que evocan animales, objetos o héroes mitológicos.",
+     "Muchos de estos dibujos se remontan a los antiguos babilonios y griegos.",
+     "Son trazos que unen puntos luminosos en el cielo nocturno."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Las estrellas solo se pueden admirar en una noche serena y despejada, cuando el cielo está limpio y sin nubes.",
+     "Aunque parecen un mismo grupo, las estrellas de una misma constelación están separadas por distancias inmensas en el espacio.",
+     "Las constelaciones forman figuras que evocan animales, objetos o héroes de la mitología, como Orión o la Osa Mayor.",
+     "Muchas de estas figuras celestes fueron catalogadas por los antiguos babilonios y griegos, que les dieron nombre y relato.",
+     "Es el juego de unir puntos luminosos del cielo nocturno con trazos imaginarios para dibujar figuras en la noche."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "asterismo",
+     "constelação",
+     "constelações"
+    ],
+    "indizi": [
+     "Podem ser admiradas numa noite serena e limpa.",
+     "Parecem fazer parte de um único grupo, mas as distâncias entre elas no espaço são enormes.",
+     "Formam figuras que lembram animais, objetos ou heróis mitológicos.",
+     "Muitos desses desenhos vêm dos antigos babilônios e gregos.",
+     "São desenhos que ligam pontos luminosos no céu noturno."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "As constelações se veem sobretudo à noite, quando o céu está limpo e sem nuvens.",
+     "As estrelas de uma constelação parecem próximas, mas podem estar a anos-luz umas das outras.",
+     "A Ursa Maior lembra um urso, Perseu um herói: cada constelação evoca uma figura.",
+     "Muitas constelações foram descritas e batizadas pelos antigos babilônios e gregos.",
+     "Ligando com linhas imaginárias as estrelas mais brilhantes, nascem os desenhos que chamamos constelações."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "constellation",
+     "constellations"
+    ],
+    "indizi": [
+     "On peut les admirer lors d'une nuit claire et sereine.",
+     "Elles semblent former un seul groupe, mais les distances entre elles dans l'espace sont immenses.",
+     "On leur attribue des figures évoquant des animaux, des objets ou des héros de la mythologie.",
+     "Beaucoup de ces tracés remontent aux anciens Babyloniens et aux Grecs.",
+     "Il s'agit de traits qui relient des points lumineux dans le ciel nocturne."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Fait : les constellations sont visibles par une nuit claire, ce qui évoque directement l'observation du ciel nocturne.",
+     "Fait : les étoiles d'une constellation paraissent proches mais sont en réalité séparées de milliards de kilomètres dans l'espace.",
+     "Image : on dessine des figures (héros, animaux, objets) pour représenter les constellations, comme la Grande Ourse ou Orion.",
+     "Fait : les Babyloniens et les Grecs antiques ont nommé et tracé de nombreuses constellations dont nous nous servons encore.",
+     "Fait : une constellation est précisément un trait imaginaires reliant des étoiles, c'est-à-dire des points lumineux dans le ciel nocturne."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Asterismus",
+     "Sternbild",
+     "Sternbilde",
+     "Sternbilder",
+     "Sternbildern",
+     "Sternbildes"
+    ],
+    "indizi": [
+     "Man kann sie unter einem klaren Sternenhimmel bewundern.",
+     "Sie scheinen eng verbunden, doch in der Realität sind sie oft weit voneinander entfernt.",
+     "Sie bilden Formen, die an Tiere, Gegenstände oder mythische Helden erinnern.",
+     "Viele dieser Zeichnungen reichen bis zu den alten Babyloniern und Griechen zurück.",
+     "Es sind Zeichnungen, die helle Punkte am Nachthimmel verbinden."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Sterne kann man an einem klaren Sternenhimmel bewundern – ein direkter Hinweis auf das, was am Himmel leuchtet.",
+     "Die Sterne eines Sternbildes scheinen nah beieinander, sind in der Realität aber Lichtpunkte extrem weit voneinander entfernt.",
+     "Sternbilder bilden erkennbare Figuren wie Tiere, Gegenstände oder mythische Gestalten, die man im Himmel ausmachbar findet.",
+     "Die ersten dokumentierten Sternbildzeichnungen stammen von den Babyloniern und Griechen – ihre Geschichte reicht Jahrtausende zurück.",
+     "Sternbilder entstehen, indem man helle Punkte (Sterne) am Nachthimmel gedanklich mit Linien verbindet – das ist ihre Definition."
+    ]
+   }
+  },
+  "nota": "lingua mancante completata a mano da Claude"
+ },
+ {
+  "id": "mira-v2-nebulosa",
+  "parola": "nebulosa",
+  "difficolta": "hard",
+  "difficolta_mira": "hard",
+  "categoria": "spazio",
+  "temi": [
+   "spazio"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "parola comune e indizi validi in tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "nebulosa"
+    ],
+    "indizi": [
+     "Si può trovare in un posto molto lontano.",
+     "Qualcosa di simile appare a volte in alto, nel cielo notturno.",
+     "Si compone di gas e polveri che fluttuano nel vuoto.",
+     "Prende il suo nome da una parola che significa anche foschia.",
+     "Formazione cosmica immensa di gas e polveri nello spazio profondo."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "fatto",
+     "gioco",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Le nebulose si trovano nello spazio profondo, un luogo estremamente lontano dalla Terra.",
+     "In cielo notturno, alcune nebulose sono visibili a occhio nudo come macchie luminose simili a foschia.",
+     "Le nebulose sono composte principalmente da gas (idrogeno, elio) e polveri cosmiche che fluttuano nel vuoto.",
+     "Da 'nebula', latino per 'foschia' o 'nebbia', deriva il termine 'nebulosa', un gioco di parole tra le lingue.",
+     "La nebulosa è per definizione una formazione cosmica immensa di gas e polveri nello spazio profondo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "nebula"
+    ],
+    "indizi": [
+     "It can be found in a very distant place.",
+     "Something similar sometimes appears high in the night sky.",
+     "It is made of gas and dust drifting through the void.",
+     "It takes its name from a word that also means mist.",
+     "Vast cosmic formation of gas and dust in deep space."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "fatto",
+     "gioco",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "(Italian: 'foschia' means both haze and a faint cloud; English 'haze' carries a similar double sense)",
+     ""
+    ],
+    "spiegazioni": [
+     "A nebula exists in very distant regions of the universe, far beyond our solar system.",
+     "A nebula is a luminous cloud-like image often seen high in the night sky through telescopes.",
+     "Nebulae are composed of gas and dust drifting through the void of outer space.",
+     "The word 'nebula' comes from Latin meaning 'mist' or 'cloud', directly hinting at the answer.",
+     "A nebula is a vast cosmic formation of gas and dust in deep space, the definition of the answer."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "nebulosa"
+    ],
+    "indizi": [
+     "Se puede encontrar en un lugar muy lejano.",
+     "Algo parecido a veces aparece en lo alto del cielo nocturno.",
+     "Se compone de gas y polvo que flotan en el vacío.",
+     "Su nombre proviene del latín, donde significa niebla.",
+     "Enorme formación cósmica de gas y polvo en el espacio profundo."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "La palabra 'lejana' contiene la palabra 'nebulosa' si se observa la posición de las letras dentro de la frase.",
+     "En el cielo nocturno a veces se ven nebulosas, formaciones luminosas y difusas como la Vía Láctea.",
+     "Una nebulosa está compuesta precisamente por gas y polvo interestelar que flota en el vacío del espacio.",
+     "Etimológicamente, 'nebulosa' viene del latín 'nebulosa', que significa 'con niebla' o 'neblina'.",
+     "Definición directa: una nebulosa es una enorme nube de gas y polvo en el espacio, como la Nebulosa de Orión."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "nebulosa"
+    ],
+    "indizi": [
+     "Pode-se encontrar em um lugar muito distante.",
+     "Algo parecido às vezes aparece no alto, no céu noturno.",
+     "É feita de gás e poeira que flutuam no vazio.",
+     "O nome vem de uma palavra latina que significa névoa.",
+     "Formação cósmica imensa de gás e poeira no espaço profundo."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "fatto",
+     "gioco",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "Il nome viene da una parola latina che significa nebbia.",
+     ""
+    ],
+    "spiegazioni": [
+     "As nebulosas ficam no espaço profundo, extremamente longe da Terra.",
+     "Algumas nebulosas se veem a olho nu no céu noturno como manchas de luz enevoadas.",
+     "As nebulosas são formadas sobretudo por gás (hidrogênio, hélio) e poeira cósmica.",
+     "Do latim «nebula», que quer dizer névoa ou neblina, vem o nome nebulosa.",
+     "Por definição, a nebulosa é uma nuvem imensa de gás e poeira no espaço."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "nébuleuse"
+    ],
+    "indizi": [
+     "On peut en trouver dans un endroit très éloigné.",
+     "Quelque chose de semblable apparaît parfois en haut, dans le ciel nocturne.",
+     "Cela se compose de gaz et de poussières flottant dans le vide.",
+     "Son nom vient d'un mot qui signifie aussi le brouillard.",
+     "Formation cosmique immense de gaz et de poussières dans l'espace profond."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "fatto",
+     "immagine",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "«Nébuleuse» peut désigner un lieu très éloigné, comme une nébuleuse planétaire dans les confins de l'univers.",
+     "Une nébuleuse apparaît parfois dans le ciel nocturne, comme la Voie lactée, qui semble une bande brumeuse en haut du firmament.",
+     "Une nébuleuse est précisément composée de gaz (hydrogène, hélium) et de poussières cosmiques flottant dans le vide de l'espace.",
+     "Le mot « nébuleuse » vient du latin « nebula » qui signifie « brouillard » ou « nuage », d'où son nom évocateur.",
+     "C'est la définition directe : une nébuleuse est une formation cosmique immense de gaz et de poussières dans l'espace profond."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Nebel"
+    ],
+    "indizi": [
+     "Manchmal findet man es an einem sehr abgelegenen Ort.",
+     "Manches Ähnliche erscheint manchmal hoch am Nachthimmel.",
+     "Es besteht aus Gasen und Staub, die in der Leere treiben.",
+     "Wo sich dichter Dunst sammelt, bleibt die Sicht lange getrübt.",
+     "Riesige kosmische Formation aus Gas und Staub im tiefen Weltraum."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "fatto",
+     "gioco",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "(Wortspiel: 'dichter Dunst' – Dunst ist Synonym für Nebel; der Nebel bleibt bei dichter Luft lange sichtbar)",
+     ""
+    ],
+    "spiegazioni": [
+     "Nebel kann sich auch an abgelegenen Orten wie in Bergtäler oder entlegene Tälern legen – Nebel entsteht dort, wo Luftfeuchtigkeit kondensiert.",
+     "Der 'Nebel' am Nachthimmel ist ein kosmischer Nebel – ein Wortspiel, da 'Nebel' sowohl irdischen Dunst als auch Himmelskörper bezeichnet.",
+     "Ein kosmischer Nebel besteht tatsächlich aus Gasen und Staubpartikeln, die im Vakuum des Weltraums treiben – wörtlich 'in der Leere'.",
+     "Im Spiel 'Nebel um Nebel' (oder verwandten Wortspielen) wird mit der Doppelbedeutung von Nebel als Dunst und als kosmisches Objekt gespielt.",
+     "Riesige kosmische Formationen wie der Orionnebel sind das, was Astronomen 'Nebel' nennen – eine Ansammlung aus Gas und Staub im tiefen Weltraum."
+    ]
+   }
+  },
+  "nota": "lingua mancante completata a mano da Claude"
+ },
+ {
+  "id": "mira-v2-supernova",
+  "parola": "supernova",
+  "difficolta": "expert",
+  "difficolta_mira": "hard",
+  "categoria": "spazio",
+  "temi": [
+   "spazio"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "parola comune e indizi validi in tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "supernova",
+     "supernovae",
+     "supernove"
+    ],
+    "indizi": [
+     "Si trova nel cielo, ma non sempre è visibile.",
+     "Può durare solo qualche settimana prima di spegnersi.",
+     "Il suo bagliore può superare quello di un'intera galassia.",
+     "Nasce quando una stella massiccia collassa su sé stessa.",
+     "È una delle esplosioni più potenti conosciute nell'universo."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "La supernova è visibile nel cielo notturno, ma solo per un periodo limitato, non sempre.",
+     "Dopo l'esplosione, una supernova resta luminosa per settimane, poi il suo bagliore si spegne.",
+     "L'immagine mostra il bagliore accecante di una supernova, paragonabile a un'intera galassia.",
+     "Il collasso di una stella massiccia è la causa che genera l'esplosione di una supernova.",
+     "L'esplosione di una supernova è tra i fenomeni più energetici e potenti dell'universo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "supernova",
+     "supernovae",
+     "supernovas"
+    ],
+    "indizi": [
+     "It appears in the night sky, but is not always visible.",
+     "It may last only a few weeks before fading away.",
+     "Its brilliance can outshine that of an entire galaxy.",
+     "It is born when a massive star collapses in on itself.",
+     "It is one of the most powerful explosions known in the universe."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "A supernova is a celestial event that appears in the night sky, though it is not always visible to the naked eye.",
+     "After its peak brightness, a supernova gradually fades over weeks or months, unlike a permanent star.",
+     "At its peak, a supernova can briefly outshine the combined light of billions of stars in an entire galaxy.",
+     "A supernova occurs when a massive star reaches the end of its life and collapses under its own gravity.",
+     "A supernova is among the most energetic and powerful explosive events in the known universe."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "supernova",
+     "supernovae",
+     "supernovas"
+    ],
+    "indizi": [
+     "Se encuentra en el cielo, pero no siempre es visible.",
+     "Puede durar solo unas semanas antes de apagarse.",
+     "Su resplandor puede superar el de una galaxia entera.",
+     "Nace cuando una estrella masiva colapsa sobre sí misma.",
+     "Es una de las explosiones más potentes conocidas en el universo."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Las estrellas son objetos celestes visibles en el cielo, y una supernova es una estrella que resplandece de forma temporal e intensa.",
+     "Las supernovas son fenómenos efímeros a escala cósmica: su brillo máximo dura solo unas semanas antes de desvanecerse.",
+     "El término 'supernova' evoca una imagen de resplandor extremo, pues su explosión puede brillar más que toda la galaxia anfitriona.",
+     "La palabra contiene la idea de 'nueva' (como si apareciera una estrella nueva), refiriéndose al colapso gravitacional de una estrella masiva.",
+     "El prefijo 'super-' indica algo por encima de lo normal, y una supernova es precisamente una de las explosiones más energéticas del cosmos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "supernova",
+     "supernovas"
+    ],
+    "indizi": [
+     "Encontra-se no céu, mas nem sempre é visível.",
+     "Pode durar apenas algumas semanas antes de se apagar.",
+     "O seu brilho pode superar o de uma galáxia inteira.",
+     "Surge quando uma estrela massiva colapsa sobre si própria.",
+     "É uma das explosões mais poderosas conhecidas no universo."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Uma supernova é um fenómeno celeste, mas só é visível quando ocorre, nem sempre pode ser observada a olho nu.",
+     "Ao contrário de estrelas comuns, uma supernova pode esgotar-se em poucas semanas, desvanecendo-se após o brilho máximo.",
+     "O pico de luminosidade de uma supernova pode, momentaneamente, igualar ou superar a de toda a galáxia hospedeira.",
+     "Uma supernova de colapso ocorre quando o núcleo de uma estrela massiva já não suporta o peso e colapsa gravitacionalmente.",
+     "A libertação de energia de uma supernova é tão intensa que é considerada uma das explosões mais poderosas do universo conhecido."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "supernova",
+     "supernovae"
+    ],
+    "indizi": [
+     "Cela se produit dans le ciel, mais ce n'est pas toujours visible.",
+     "Cela peut ne durer que quelques semaines avant de s'éteindre.",
+     "Son éclat peut dépasser celui d'une galaxie entière.",
+     "Cela naît lorsqu'une étoile massive s'effondre sur elle-même.",
+     "C'est l'explosion d'étoile la plus puissante connue dans l'univers."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Une supernova apparaît dans le ciel nocturne, mais seulement pour une période limitée.",
+     "Après l'explosion, une supernova reste brillante quelques semaines, puis son éclat s'éteint.",
+     "Au moment de l'explosion, une seule étoile peut briller plus que toute sa galaxie.",
+     "L'effondrement d'une étoile massive est l'une des causes de l'explosion d'une supernova.",
+     "La supernova est l'explosion d'une étoile : l'un des phénomènes les plus énergétiques de l'univers."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Supernova",
+     "Supernovae",
+     "Supernovas"
+    ],
+    "indizi": [
+     "Man kann sie am Himmel sehen, aber nicht immer.",
+     "Man kann sie nur wenige Wochen lang beobachten, bevor sie erlischt.",
+     "Ihr Leuchten kann das Licht einer ganzen Galaxie überstrahlen.",
+     "Sie entsteht, wenn ein massereicher Stern kollabiert.",
+     "Hierbei handelt es sich um eine der mächtigsten Explosionen im gesamten Universum."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Der Hinweis besagt, dass man sie nur gelegentlich am Himmel beobachten kann – eine Supernova ist ein seltenes, temporäres Ereignis am Nachthimmel.",
+     "Der Hinweis verweist auf die kurze Beobachtbarkeit: Eine Supernova bleibt nur wenige Wochen sichtbar, bevor ihr Licht erlischt.",
+     "Das Bild spielt auf die enorme Helligkeit an: Zum Ausbruch einer Supernova kann sie das Licht einer ganzen Galaxie überstrahlen.",
+     "Der Hinweis beschreibt die Entstehung: Eine Supernova entsteht, wenn ein massereicher Stern am Ende seines Lebens kollabiert.",
+     "Der Hinweis unterstreicht die gewaltige Energie: Die Explosion einer Supernova gehört zu den mächtigsten Ereignissen im Universum."
+    ]
+   }
+  },
+  "nota": "lingua mancante completata a mano da Claude"
+ },
+ {
+  "id": "mira-v2-tramonto",
+  "parola": "tramonto",
+  "difficolta": "normal",
+  "difficolta_mira": "normal",
+  "categoria": "natura",
+  "temi": [
+   "mare",
+   "natura"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "parola comune e indizi validi in tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "crepuscolo",
+     "tramonti",
+     "tramonto"
+    ],
+    "indizi": [
+     "Capita quasi ogni giorno, ma non sempre nello stesso momento.",
+     "Il suo spettacolo dura poco e cambia ogni volta, ma non è un fenomeno isolato.",
+     "Dipinge il cielo con tonalità calde che poi svaniscono nel buio.",
+     "Si ammira guardando verso ovest, quando il giorno sta per finire.",
+     "È il momento in cui il sole scompare sotto l'orizzonte."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Il tramonto accade ogni giorno ma l'orario varia, mai identico: è un fatto ricorrente ma variabile.",
+     "Lo spettacolo di luce che dura poco e cambia ogni sera è un'immagine del tramonto, fenomeno quotidiano e non isolato.",
+     "Il tramonto tinge il cielo di rosso e arancio, colori che svaniscono nell'oscurità: è un'immagine evocativa della soluzione.",
+     "Il tramonto si osserva verso ovest, nella direzione in cui il sole cala quando la giornata volge al termine.",
+     "Il tramonto è il momento preciso in cui il sole scompare sotto l'orizzonte: è la definizione stessa della soluzione."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "dusk",
+     "sunset",
+     "sunsets"
+    ],
+    "indizi": [
+     "Happens nearly every day, but never at exactly the same time.",
+     "The show lasts only a moment and changes each time, yet it is not a one-off event.",
+     "It paints the sky in warm tones that soon fade into darkness.",
+     "Best admired facing west, as the day is about to end.",
+     "The moment when the light slips below the horizon."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "The sun sets almost every day, but the exact timing shifts slightly, pointing to a daily natural event.",
+     "The colorful display is fleeting and unique each evening, yet it recurs daily — a recurring visual spectacle.",
+     "Warm orange and red hues filling the sky before darkness is the classic imagery of the sun going down.",
+     "You must face west to watch it because the sun descends in the west as the day concludes.",
+     "The precise moment the sun's light drops below the horizon is the literal definition of sunset."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "atardecer",
+     "atardeceres",
+     "ocaso"
+    ],
+    "indizi": [
+     "Ocurre casi todos los días, pero no siempre a la misma hora.",
+     "Su espectáculo dura poco y cambia siempre, pero no es un fenómeno aislado.",
+     "Pinta el cielo con tonos cálidos que luego se desvanecen en la oscuridad.",
+     "Se admira mirando hacia el oeste, cuando el día está por terminar.",
+     "Es el momento en que el sol se oculta bajo el horizonte."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Es un hecho cotidiano que ocurre a diario, pero la hora exacta varía según la estación del año.",
+     "Describe visualmente el espectáculo efímero de colores en el cielo, una imagen que nunca es igual dos veces.",
+     "Pinta una imagen de colores cálidos que se apagan, evocando directamente los tonos del crepúsculo.",
+     "Es un hecho que se observa hacia el oeste al final del día, cuando la luz natural comienza a escasear.",
+     "Describe el momento exacto en que el sol desaparece bajo el horizonte, que es la definición de atardecer."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "crepúsculo",
+     "pôr do sol"
+    ],
+    "indizi": [
+     "Acontece quase todos os dias, mas nem sempre à mesma hora.",
+     "O espetáculo dura pouco e muda sempre, mas não é um caso isolado.",
+     "Pinta o céu com tons quentes que depois se apagam no escuro.",
+     "Admira-se olhando para o oeste, quando o dia está acabando.",
+     "É o momento em que o astro do dia desaparece abaixo do horizonte."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "O pôr do sol acontece todos os dias, mas a hora muda com as estações.",
+     "Cada pôr do sol é diferente e dura poucos minutos, mas se repete todo dia.",
+     "No fim da tarde o céu fica laranja, rosa e vermelho, e depois escurece.",
+     "O sol se põe a oeste, no fim do dia.",
+     "O pôr do sol é o momento em que o sol some abaixo do horizonte."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "coucher de soleil",
+     "crépuscule"
+    ],
+    "indizi": [
+     "Cela arrive presque chaque jour, mais jamais à la même heure.",
+     "Son spectacle ne dure pas longtemps et change à chaque fois, sans être un phénomène isolé.",
+     "On peint le ciel de teintes chaudes qui s'évanouissent ensuite dans l'obscurité.",
+     "On l'admire en regardant vers l'ouest, quand la journée touche à sa fin.",
+     "C'est le moment précis où l'astre du jour disparaît sous l'horizon."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Coucher de soleil est un fait quotidien : le soleil se couche chaque jour, mais l'heure varie selon la saison.",
+     "L'image évoque un spectacle éphémère et changeant qui se reproduit sans être exceptionnel, contrairement à un phénomène rare.",
+     "L'image décrit les couleurs chaudes (orange, rouge) du ciel au crépuscule, qui disparaissent progressivement dans la nuit.",
+     "On regarde vers l'ouest pour observer le coucher de soleil, car c'est là que le soleil disparaît en fin de journée.",
+     "Coucher de soleil désigne l'instant précis où le soleil, l'astre du jour, s'enfonce sous la ligne de l'horizon."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Abenddämmerung",
+     "Abendröte",
+     "Sonnenuntergang",
+     "Sonnenuntergänge"
+    ],
+    "indizi": [
+     "Passiert fast jeden Tag, aber nie zur gleichen Zeit.",
+     "Das Spektakel dauert nur kurz und wechselt jedes Mal, doch es ist kein Einzelphänomen.",
+     "Malt den Himmel in warmen Tönen, die dann in Dunkelheit versinken.",
+     "Blickt man nach Westen, wenn der Tag sich dem Ende neigt.",
+     "Der Moment, in dem die Sonne hinter dem Horizont verschwindet."
+    ],
+    "tipi": [
+     "fatto",
+     "immagine",
+     "immagine",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Der Sonnenuntergang passiert tatsächlich fast jeden Tag, doch die genaue Uhrzeit variiert mit den Jahreszeiten.",
+     "Das Wort 'Sonnenuntergang' beschreibt ein Spektakel, das kurz dauert, jedes Mal anders aussieht und nicht auf einen einzigen Ort beschränkt ist.",
+     "Ein Sonnenuntergang färbt den Himmel in warmen Orangetönen, bevor die Dunkelheit der Nacht folgt – eine direkte Bildbeschreibung.",
+     "Wer den Sonnenuntergang beobachten möchte, schaut nach Westen, denn dort geht die Sonne unter, wenn der Tag endet.",
+     "Der Sonnenuntergang ist genau der Moment, in dem die Sonne sichtbar hinter dem Horizont verschwindet – die wörtliche Definition des Wortes."
+    ]
+   }
+  },
+  "nota": "lingua mancante completata a mano da Claude"
+ },
+ {
+  "id": "mira-v2-metronomo",
+  "parola": "metronomo",
+  "difficolta": "hard",
+  "difficolta_mira": "normal",
+  "categoria": "musica",
+  "temi": [
+   "musica"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "parola comune e indizi validi in tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "metronomi",
+     "metronomo"
+    ],
+    "indizi": [
+     "Serve a misurare qualcosa che si ripete nel tempo.",
+     "Può emettere un segnale che si sente o che si vede.",
+     "Il suo suono è secco e regolare, senza variazioni.",
+     "Ha un pendolo regolabile che cambia velocità.",
+     "Segna il battito esatto per chi suona o canta."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "fatto",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Il metronomo misura il tempo musicale, un fenomeno che si ripete regolarmente in ogni brano.",
+     "Il metronomo emette un suono secco (tic) e ha modelli luminosi o visivi per indicare il tempo.",
+     "Il suono caratteristico del metronomo è proprio un colpo secco e uniforme, senza alterazioni di volume o tono.",
+     "Il metronomo meccanico ha un pendolo con un cursore scorrevole che regola i battiti al minuto (BPM).",
+     "Musicisti e cantanti usano il metronomo per mantenere un ritmo costante e preciso durante l'esecuzione."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "metronome",
+     "metronomes"
+    ],
+    "indizi": [
+     "It measures something that repeats over time.",
+     "It can produce a signal you can hear or see.",
+     "Its sound is dry and steady, without variation.",
+     "It has an adjustable pendulum that changes the speed.",
+     "It marks the exact beat for anyone playing or singing."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "fatto",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "A metronome measures time in regular, repeating intervals, which is exactly what it does in music.",
+     "A metronome produces an audible tick or a visual swinging arm, giving a clear signal of each beat.",
+     "The metronome's characteristic click is dry and unwavering, providing a steady sound with no emotional variation.",
+     "A metronome has a movable weight on a pendulum arm; sliding it up or down adjusts the tempo (BPM).",
+     "A metronome marks the precise beat so that any musician or singer stays perfectly in time."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "metrónomo",
+     "metrónomos"
+    ],
+    "indizi": [
+     "Sirve para medir algo que se repite de forma constante en el tiempo.",
+     "Puede emitir un sonido que se escucha o una luz que se ve de forma regular.",
+     "Su sonido es seco y regular, sin variaciones.",
+     "Tiene un péndulo que oscila a un tempo constante y regulable.",
+     "Marca el pulso exacto para quien toca o canta."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "fatto",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "El metrónomo mide el tiempo musical mediante repeticiones constantes, que es su función principal.",
+     "Los metrónomos digitales emiten un pitido sonoro o una luz que parpadea de forma regular para marcar el ritmo.",
+     "El sonido característico del metrónomo es un clic seco y regular que no varía, señal de que marca un tempo fijo.",
+     "El metrónomo mecánico clásico tiene un péndulo físico que oscila de un lado a otro a un tempo constante y regulable.",
+     "El metrónomo marca el pulso exacto (BPM) para que músicos y cantantes mantengan el ritmo correcto al tocar o cantar."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "metrônomo",
+     "metrônomos"
+    ],
+    "indizi": [
+     "Serve para medir algo que se repete no tempo.",
+     "Pode emitir um sinal que se ouve ou que se vê.",
+     "O som é seco e regular, sem variações.",
+     "Tem um pêndulo ajustável que muda a velocidade.",
+     "Marca a batida exata para quem toca ou canta."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "fatto",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "O metrônomo mede o andamento da música, que se repete de forma regular.",
+     "O metrônomo faz um tique-taque e alguns modelos também piscam uma luz.",
+     "O som típico do metrônomo é um golpe seco e sempre igual.",
+     "O metrônomo mecânico tem um pêndulo com um peso que regula as batidas por minuto.",
+     "Músicos e cantores usam o metrônomo para manter um ritmo constante e preciso."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "métronome",
+     "métronomes"
+    ],
+    "indizi": [
+     "Sert à mesurer quelque chose qui se répète dans le temps.",
+     "Peut émettre un signal que l'on entend ou que l'on voit.",
+     "Son bruit est sec et régulier, sans aucune variation.",
+     "Possède un pendule réglable qui change de vitesse.",
+     "Marque le rythme exact pour le musicien ou le chanteur."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "fatto",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Le métronome sert à mesurer le temps de manière répétitive, ce qui est sa fonction principale en musique.",
+     "Le métronome émet un signal sonore (tic-tac) ou visuel (balancier) pour indiquer le tempo.",
+     "Le son caractéristique du métronome est un tic-tac sec et parfaitement régulier, sans accélération ni ralentissement.",
+     "Le pendule réglable du métronome mécanique permet de modifier la vitesse du battement, c'est-à-dire le tempo.",
+     "Le métronome est l'outil essentiel du musicien ou du chanteur pour maintenir un rythme exact et constant."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Metronom",
+     "Metronome",
+     "Metronomen",
+     "Metronoms"
+    ],
+    "indizi": [
+     "Dient dem Messen von etwas, das sich in der Zeit wiederholt.",
+     "Kann ein Signal abgeben, das man hört oder sieht.",
+     "Sein Klang ist trocken und regelmäßig, ohne Abwechslung.",
+     "Es besitzt ein verstellbares Pendel, das das Tempo verändert.",
+     "Es gibt den exakten Takt für jeden vor, der singt oder spielt."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "fatto",
+     "fatto",
+     "fatto"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Ein Metronom misst und wiederholt die Zeit – es dient dem Messen von etwas, das sich periodisch wiederholt.",
+     "Ein Metronom kann akustische oder visuelle Signale abgeben, die der Nutzer hört oder sieht.",
+     "Der typische Klang eines Metronoms ist trocken, regelmäßig und völlig ohne Abwechslung.",
+     "Ein klassischer mechanischer Metronom hat ein verstellbares Pendel, mit dem man das Tempo genau verändern kann.",
+     "Der Metronom gibt den exakten Takt vor – er ist das Werkzeug für jeden, der singt oder ein Instrument spielt."
+    ]
+   }
+  },
+  "nota": "lingua mancante completata a mano da Claude"
+ },
+ {
+  "id": "mira-v2-unicorno",
+  "parola": "unicorno",
+  "difficolta": "easy",
+  "difficolta_mira": "normal",
+  "categoria": "miti",
+  "temi": [
+   "miti"
+  ],
+  "portata": "internazionale",
+  "motivoPortata": "parola comune e indizi validi in tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "lingue": {
+   "it": {
+    "accettate": [
+     "licorno",
+     "unicorni",
+     "unicornio",
+     "unicorno"
+    ],
+    "indizi": [
+     "Appare nei racconti, nelle favole e nei sogni di bambini di ogni parte del mondo.",
+     "È una creatura leggendaria che compare in storie di culture molto diverse.",
+     "Secondo la leggenda, solo una fanciulla pura riesce a calmare questa bestia magica.",
+     "Questa creatura mitica ha un solo corno a spirale sulla fronte e ha la forma di un cavallo.",
+     "Nella mitologia, questa bestia magica con un corno simboleggia purezza e grazia."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "immagine"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "L'indizio richiama le favole infantili dove l'unicorno è un personaggio ricorrente e amato in tutto il mondo.",
+     "L'unicorno compare nelle leggende di culture diverse: europee, cinesi, indiane, dimostrando la sua universalità mitologica.",
+     "La tradizione medievale racconta che solo una vergine può avvicinare l'unicorno e posare la testa sul suo grembo.",
+     "L'indizio descrive fisicamente l'unicorno: un cavallo con un singolo corno a spirale sulla fronte, il suo tratto distintivo.",
+     "L'unicorno è storicamente simbolo di purezza e grazia, valori associati al suo carattere selvaggio ma nobile e difficile da catturare."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "unicorn",
+     "unicorns"
+    ],
+    "indizi": [
+     "Appears in stories, fairy tales, and the dreams of children all around the world.",
+     "A legendary creature that shows up in tales from many very different cultures.",
+     "According to legend, only a pure maiden can calm this magical beast.",
+     "This mythical creature has a single spiraled horn on its forehead and the shape of a horse.",
+     "In mythology, this horned magical beast stands for purity and grace."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "immagine"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Unicorns famously appear in fairy tales and children's dreams worldwide, fitting the clue perfectly.",
+     "Unicorn legends exist across many cultures—European, Chinese, Persian—making it a creature from diverse traditions.",
+     "The maiden-and-unicorn legend is iconic: only a virgin can approach and tame this magical beast.",
+     "A single spiraled horn on a horse-like body is the classic visual definition of a unicorn.",
+     "The unicorn is a universal symbol of purity and grace in mythology and modern culture."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "unicornio",
+     "unicornios"
+    ],
+    "indizi": [
+     "Aparece en cuentos, fábulas y sueños de niños de todas partes del mundo.",
+     "Es una criatura legendaria que aparece en historias de culturas muy diversas.",
+     "Según la leyenda, solo una doncella pura logra calmar a esta bestia mágica.",
+     "Esta criatura mítica tiene un solo cuerno en espiral en la frente y la forma de un caballo.",
+     "Es el caballo mágico de las leyendas con un cuerno en la frente, símbolo de pureza."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "immagine"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "El unicornio es uno de los personajes favoritos de los cuentos y sueños infantiles.",
+     "Hay criaturas parecidas al unicornio en leyendas de Europa y de Asia.",
+     "En las leyendas medievales, solo una doncella pura podía acercarse al unicornio.",
+     "El unicornio se representa como un caballo con un solo cuerno en espiral en la frente.",
+     "El unicornio es el caballo mágico con un cuerno, símbolo de pureza y gracia."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "unicórnio",
+     "unicórnios"
+    ],
+    "indizi": [
+     "Apare em contos, fábulas e sonhos de crianças de todo o mundo.",
+     "É uma criatura lendária presente em histórias de culturas muito diferentes.",
+     "Segundo a lenda, só uma donzela pura consegue acalmar este animal mágico.",
+     "Este animal lendário tem um único chifre em espiral na fronte e corpo de cavalo.",
+     "Este animal mágico com um único chifre simboliza pureza e graça."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "immagine"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Contos de fadas e fábulas de todo o mundo apresentam frequentemente esta criatura mágica como elemento central.",
+     "Criatura lendária recorrente em mitologias de culturas muito diferentes, como a europeia e a oriental.",
+     "Na lenda medieval, apenas uma donzela pura consegue aproximar-se e acalmar este animal mágico.",
+     "Descrição literal do animal: um único chifre em espiral na fronte e corpo de cavalo — o unicórnio.",
+     "O unicórnio, com seu único chifre, é símbolo universal de pureza e graça em imagens e arte."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "licorne",
+     "licornes"
+    ],
+    "indizi": [
+     "Créature évoquée dans les contes, les fables et les rêves d'enfants du monde entier.",
+     "Créature légendaire présente dans les récits de cultures très différentes.",
+     "Selon la légende, seule une jeune fille pure parvient à apaiser cette bête magique.",
+     "Cette créature mythique a la forme d'un cheval et une seule corne en spirale sur le front.",
+     "Dans la mythologie, cette créature magique à la corne symbolise la pureté et la grâce."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "immagine"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "La licorne est la créature emblématique des contes de fées et des rêves d'enfants, présente dans la littérature du monde entier.",
+     "La licorne appartient aux légendes de nombreuses cultures : Inde antique, Chine, Europe médiévale, Orient…",
+     "Selon la légende médiévale, seule une vierge ou une jeune fille pure peut approcher et apprivoiser la licorne.",
+     "C'est le jeu de mots même : la licorne est un cheval (« licorne » évoque le cheval) doté d'une corne spirale au front.",
+     "La licorne, par sa corne, est un symbole millénaire de pureté, de grâce et de innocence dans l'iconographie et la mythologie."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Einhorn",
+     "Einhorns",
+     "Einhörner",
+     "Einhörnern"
+    ],
+    "indizi": [
+     "Taucht in Geschichten, Märchen und Träumen von Kindern auf der ganzen Welt auf.",
+     "Ist eine legendäre Kreatur, die in Erzählungen sehr unterschiedlicher Kulturen auftaucht.",
+     "Der Legende nach kann nur ein reines Mädchen dieses magische Wesen bezähmen.",
+     "Diese mythische Kreatur hat nur ein einziges spiralförmiges Horn auf der Stirn und die Gestalt eines Pferdes.",
+     "In der Mythologie steht dieses magische Wesen mit dem einen Horn für Reinheit und Anmut."
+    ],
+    "tipi": [
+     "fatto",
+     "fatto",
+     "immagine",
+     "fatto",
+     "immagine"
+    ],
+    "ritraduzioni": [
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "spiegazioni": [
+     "Der Einhorn ist ein bekanntes Motiv in Kinderbüchern, Filmen und Märchen wie 'Pinocchio' oder 'Das letzte Einhorn'.",
+     "Das Einhorn taucht in der Mythologie indischer, chinesischer, europäischer und vieler anderer Kulturen als mythisches Wesen auf.",
+     "Der Mythos vom Einhorn, das sich nur einem Jungfrau reinen Herzens nähert, stammt aus mittelalterlichen Bestiarien.",
+     "Das spiralförmige Horn auf der Stirn und die Pferdegestalt sind das klassische Erkennungsmerkmal des Einhorns.",
+     "Reinheit und Anmut sind die zentralen Symbolwerte, die dem Einhorn in Kunst und Literatur zugeschrieben werden."
+    ]
+   }
+  },
+  "nota": "lingua mancante completata a mano da Claude"
+ }
+]
