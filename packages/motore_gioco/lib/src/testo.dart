@@ -4,7 +4,7 @@ String normalizza(String s) => s
     .replaceAll('’', "'")
     .replaceAll('`', "'")
     .replaceAll(RegExp(r'\s+'), ' ')
-    .replaceAll(RegExp(r"[^a-zàèéìòùáíóúç' ]"), '')
+    .replaceAll(RegExp(r"[^a-zàèéìòùáíóúçâêîôûãõñäöüßëïœæ' ]"), '')
     .trim();
 
 const _accentate = 'àèéìòùáíóú';

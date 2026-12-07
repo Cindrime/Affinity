@@ -1,7 +1,7 @@
 import * as Rivali from "./eco/rivali.js";
 import { temaSettimana, adattoAlTema } from './eco/tema_settimana.js';
 import { preparaSchede, scriviSpiegazioni } from './eco/proposte_lingue.js';
-import { percorsi, scegliDuello, percorsoUtente, registraSolo, registraVittoria, rispostaEsatta, internazionale, enigmi as catalogoEditoriale } from './eco/percorsi.js';
+import { percorsi, scegliDuello, percorsoUtente, registraSolo, registraVittoria, rispostaEsatta, internazionale, enigmi as catalogoEditoriale, enigmiV2, inLingua, linguaValida, inPoolDuello } from './eco/percorsi.js';
 import { accendiGiorno, atlanteClub } from "./eco/cielo_club.js";
 import { rivincita } from "./eco/rivincita.js";
 import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
@@ -3425,16 +3425,33 @@ export class Utenti extends DurableObject {
   }
   async alarm() { prendiSegreti(this.env); try { await EcoU.sveglia(this.ecoCx(null)); } catch (e) {} }
   // true/false se il server conosce le risposte di quell'enigma; null se non può controllarlo (enigmi di club, personali…)
-  async rispostaGiusta(enigmaId, parola) {
+  // lingua: la lingua del giocatore (7/12/2026). Vale la risposta nella SUA lingua; senza traduzione, l'italiano.
+  async rispostaGiusta(enigmaId, parola, lingua = "it") {
     const p = EcoC.normalizza(parola);
     if (!p) return false;
-    let forme = catalogoEditoriale.get(enigmaId)?.forme ?? RISPOSTE[enigmaId];
-    if (!forme && /^aehtra-\d+$/.test(enigmaId)) {
+    const cat = catalogoEditoriale.get(enigmaId) || enigmiV2.get(enigmaId);
+    let e = cat ? { parola: cat.parola, forme: cat.forme || [], lingue: cat.lingue } : RISPOSTE[enigmaId] ? { parola: "", forme: RISPOSTE[enigmaId] } : null;
+    if (!e && /^aehtra-\d+$/.test(enigmaId)) {
       const r = await this.ecoCx(null).rac("risposta?id=" + encodeURIComponent(enigmaId));
-      forme = r.forme;
+      if (Array.isArray(r.forme) && r.forme.length) e = { parola: "", forme: r.forme, lingue: r.lingue };
     }
-    if (!Array.isArray(forme) || !forme.length) return null;
-    return rispostaEsatta(forme, parola);
+    if (!e) return null;
+    const v = inLingua(e, lingua);
+    const forme = [v.parola, ...(v.forme || [])].filter(Boolean);
+    if (!forme.length) return null;
+    return rispostaEsatta(forme, parola, v === e ? "it" : lingua);
+  }
+  // Enigmi v2 di Mira approvati in tutte e 6 le lingue: entrano nei duelli classificati (letti dalla Raccolta ogni 5 minuti).
+  async poolV2() {
+    const ora = Date.now();
+    if (this._v2t && ora - this._v2t < 300000) return;
+    this._v2t = ora;
+    try {
+      const r = await this.ecoCx(null).rac("duello-pool");
+      if (!Array.isArray(r.enigmi)) return;
+      enigmiV2.clear();
+      for (const e of r.enigmi) if (e && e.id && !catalogoEditoriale.has(e.id)) enigmiV2.set(e.id, e);
+    } catch (e) { /* senza Raccolta restano quelli di prima */ }
   }
   // Accredito di un regalo nel saldo del server (solo con le scritture attive e se il giocatore ha già il saldo sul server)
   async accreditaRegalo(id, reg, chiave) {
@@ -3660,6 +3677,7 @@ export class Utenti extends DurableObject {
     if (!s) return J({ errore: "Sessione scaduta: accedi di nuovo." }, 401);
     if (p === "percorso") return J(req.method === "POST"
       ? await registraSolo(st, s.id, b.soluzioni) : await percorsoUtente(st, s.id));
+    if (p.startsWith("duello-")) await this.poolV2();
     if (["duello-cerca", "duello-classica-cerca", "duello-crea", "duello-invita", "duello-rivincita",
          "torneo-crea", "qualificazione-iscriviti", "finale-iscriviti", "torneo-unisciti", "torneo-esito", "serale-esito", "torneo-mossa", "sfida-crea", "sfida-esito",
          "stanza-crea", "stanza-entra", "stanza-avvia", "stanza-mossa", "club-enigma"].includes(p)) {
@@ -3801,7 +3819,7 @@ export class Utenti extends DurableObject {
       if (!enigma) return J({ errore: "Manca l'enigma." }, 400);
       let codice = "";
       for (let i = 0; i < 20 && !codice; i++) { const c = String(1000 + Math.floor(Math.random() * 9000)); const v = await st.get("dl:" + c); if (!v || Date.now() - v.t > 3600000) codice = c; }
-      const d = { codice, enigma, t: Date.now(), a: { id: s.id, nick: s.u.nick, best: 0, tent: 0, risolta: false }, b: null, vincitore: "" };
+      const d = { codice, enigma, t: Date.now(), a: { id: s.id, nick: s.u.nick, lingua: linguaValida(b.lingua), best: 0, tent: 0, risolta: false }, b: null, vincitore: "" };
       await st.put("dl:" + codice, d);
       return J({ ok: true, duello: this.vistaDuello(d, s.id) });
     }
@@ -3819,7 +3837,7 @@ export class Utenti extends DurableObject {
       if (!enigma) return J({ errore: "Manca l'enigma." }, 400);
       let codice = "";
       for (let i = 0; i < 20 && !codice; i++) { const c = String(1000 + Math.floor(Math.random() * 9000)); const v = await st.get("dl:" + c); if (!v || Date.now() - v.t > 3600000) codice = c; }
-      const d = { codice, enigma, t: Date.now(), amichevole: !!(b.amichevole || (!amico && stessoClub)), invitato: id, invitatoNick: String(b.nick).toLowerCase(), a: { id: s.id, nick: s.u.nick, best: 0, tent: 0, risolta: false, visto: Date.now() }, b: null, vincitore: "" };
+      const d = { codice, enigma, t: Date.now(), amichevole: !!(b.amichevole || (!amico && stessoClub)), invitato: id, invitatoNick: String(b.nick).toLowerCase(), a: { id: s.id, nick: s.u.nick, lingua: linguaValida(b.lingua), best: 0, tent: 0, risolta: false, visto: Date.now() }, b: null, vincitore: "" };
       await st.put("dl:" + codice, d);
       const l = ((await st.get("dinv:" + id)) || []).filter((x) => Date.now() - x.t < 180000 && x.da !== s.u.nick);
       l.push({ codice, da: s.u.nick, t: Date.now() });
@@ -3850,7 +3868,7 @@ export class Utenti extends DurableObject {
         if (d.invitato && d.invitato !== s.id) return J({ errore: "Questo duello è un invito per un altro giocatore." }, 403);
         if (d.rifiutato) return J({ errore: "Invito scaduto." }, 410);
         if (!d.b) {
-          d.b = { id: s.id, nick: s.u.nick, best: 0, tent: 0, risolta: false, visto: Date.now() }; d.via = Date.now(); await txn.put("dl:" + d.codice, d);
+          d.b = { id: s.id, nick: s.u.nick, lingua: linguaValida(b.lingua), best: 0, tent: 0, risolta: false, visto: Date.now() }; d.via = Date.now(); await txn.put("dl:" + d.codice, d);
           if (d.casuale) {
             const key = d.classica ? "dqc" : "dq";
             await txn.put(key, ((await txn.get(key)) || []).filter(x => x.codice !== d.codice));
@@ -3868,6 +3886,7 @@ export class Utenti extends DurableObject {
       }
       if (!d) return J({errore:"Duello scaduto."},404);
       if (d.b?.rivale && d.a.id === s.id) {
+        if (b.lingua) d.a.lingua = linguaValida(b.lingua);
         const gara=await Rivali.partitaRivale(st,this.env,d,s.id,p === "duello-mossa" ? b : null,Date.now());
         if (!gara) return J({errore:"Il duello è cambiato."},409);
         if (!gara.classica && gara.vincitore) this.cache?.delete("cl-duelli");
@@ -3877,6 +3896,7 @@ export class Utenti extends DurableObject {
       }
       const io = d.a.id === s.id ? d.a : d.b && d.b.id === s.id ? d.b : null;
       if (!io) return J({ errore: "Non sei in questo duello." }, 403);
+      if (b.lingua) io.lingua = linguaValida(b.lingua);
       if (await this.muoviBot(d)) await st.put("dl:" + d.codice, d);
       if (p === "duello-mossa" && !d.b) return J({ errore: "In attesa del secondo giocatore." }, 409);
       if (!d.b) return J({ok:true,duello:this.vistaDuello(d,s.id)});
@@ -3896,7 +3916,7 @@ export class Utenti extends DurableObject {
         io.best = Math.max(io.best, Math.min(99.99, +b.best || 0)); io.tent = Math.max(io.tent || 0, Math.min(200, Math.floor(+b.tentativi || 0)));
         if (b.arreso === true) io.arreso = true;
         if (b.risolta === true && !io.risolta && !io.arreso && typeof b.parola === "string" &&
-            b.parola.length <= 160 && await this.rispostaGiusta(String(d.enigma), b.parola) === true) {
+            b.parola.length <= 160 && await this.rispostaGiusta(String(d.enigma), b.parola, io.lingua || "it") === true) {
           io.risolta = true; io.best = 100; d.vincitore = io.nick;
           await this.premiaDuello(d, io.id, "Hai vinto il duello dal vivo: complimenti!");
           await this.eloDuello(d, io.id);
@@ -4090,7 +4110,7 @@ export class Utenti extends DurableObject {
         await st.put(rk, 1);
       }
       // se l'app dice quale enigma era, la parola deve essere la sua risposta
-      if (risolta && b.enigma && (await this.rispostaGiusta(String(b.enigma), b.parola)) === false) return J({ ok: true, contata: false, motivo: "risposta non valida" });
+      if (risolta && b.enigma && (await this.rispostaGiusta(String(b.enigma), b.parola, linguaValida(b.lingua))) === false) return J({ ok: true, contata: false, motivo: "risposta non valida" });
       await st.put(dk, fatte + 1);
       const lk = await this.legaDi(s.id, sett, Math.max(400, Math.min(2600, +b.elo || 1000)));
       const lg = await st.get(lk), m = lg.membri[s.id];
@@ -4170,7 +4190,7 @@ export class Utenti extends DurableObject {
         if (!w.attivo || b.sera !== w.chiave) return J({ errore: "Il torneo serale si gioca dalle 21:00 alle 21:30." }, 400);
         const i = Math.floor(+b.indice), indizi = Math.floor(+b.indizi || 0), sec = Math.floor(+b.secondi || 0);
         if (!(i >= 0 && i < 5) || b.enigma !== tn.enigmi[i] || !(indizi >= 1 && indizi <= 5)) return J({ errore: "dati" }, 400);
-        const punti = b.risolta && sec >= 4 && await this.rispostaGiusta(b.enigma, b.parola)
+        const punti = b.risolta && sec >= 4 && await this.rispostaGiusta(b.enigma, b.parola, linguaValida(b.lingua))
           ? Math.max(20, 100 - 15 * (indizi - 1)) + (sec < 60 ? 10 : 0) : 0;
         tn.membri = (await st.transaction(async (tx) => {
           const c = await tx.get(tk), m = c.membri[s.id] || { p: 0, fatti: [] };
@@ -4209,7 +4229,7 @@ export class Utenti extends DurableObject {
         if (!w.attivo || b.weekend !== w.chiave) return J({ errore: "Il torneo si gioca sabato e domenica." }, 400);
         const i = Math.floor(+b.indice), indizi = Math.floor(+b.indizi || 0), sec = Math.floor(+b.secondi || 0);
         if (!(i >= 0 && i < 5) || b.enigma !== tn.enigmi[i] || !(indizi >= 1 && indizi <= 5)) return J({ errore: "dati" }, 400);
-        const punti = b.risolta && sec >= 4 && await this.rispostaGiusta(b.enigma, b.parola)
+        const punti = b.risolta && sec >= 4 && await this.rispostaGiusta(b.enigma, b.parola, linguaValida(b.lingua))
           ? Math.max(20, 100 - 15 * (indizi - 1)) + (sec < 60 ? 10 : 0) : 0;
         const aggiornato = await st.transaction(async txn => {
           const corrente = await txn.get(tk);
@@ -4269,9 +4289,9 @@ export class Utenti extends DurableObject {
         if (scelto) {
           coda = coda.filter((x) => x !== scelto); await txn.put(kc, coda);
           const d = await txn.get("dl:" + scelto.codice);
-          if (d && !d.b && (classica ? percorsi.classica : percorsi.classificata).includes(d.enigma)) {
+          if (d && !d.b && inPoolDuello(classica, d.enigma)) {
             d.enigma = scegliDuello(classica, d.enigma, [...miei, ...await risolti(d.a.id)]);
-            d.b = { id: s.id, nick: s.u.nick, best: 0, tent: 0, risolta: false, visto: ora }; d.via = ora; await txn.put("dl:" + d.codice, d); return J({ ok: true, duello: this.vistaDuello(d, s.id) }); }
+            d.b = { id: s.id, nick: s.u.nick, lingua: linguaValida(b.lingua), best: 0, tent: 0, risolta: false, visto: ora }; d.via = ora; await txn.put("dl:" + d.codice, d); return J({ ok: true, duello: this.vistaDuello(d, s.id) }); }
         }
         const enigma = scegliDuello(classica, b.enigma, miei);
         if (!enigma) return J({ errore: "Manca l'enigma." }, 400);
@@ -4279,7 +4299,7 @@ export class Utenti extends DurableObject {
         for (let i = 0; i < 20 && !codice; i++) { const c = String(1000 + Math.floor(Math.random() * 9000)); const v = await txn.get("dl:" + c); if (!v || ora - v.t > 3600000) codice = c; }
         if (!codice) return J({errore:"Coda occupata. Riprova."},503);
         const d = { codice, enigma, t: ora, casuale: true, elo,
-          a: { id: s.id, nick: s.u.nick, best: 0, tent: 0, risolta: false }, b: null, vincitore: "", ...(classica ? { amichevole: true, classica: true } : {}) };
+          a: { id: s.id, nick: s.u.nick, lingua: linguaValida(b.lingua), best: 0, tent: 0, risolta: false }, b: null, vincitore: "", ...(classica ? { amichevole: true, classica: true } : {}) };
         await txn.put("dl:" + codice, d);
         coda.push({ id: s.id, nick: s.u.nick, elo, t: ora, codice }); await txn.put(kc, coda.slice(-50));
         return J({ ok: true, duello: this.vistaDuello(d, s.id) });
@@ -4371,7 +4391,9 @@ export class Utenti extends DurableObject {
   }
   vistaDuello(d, mio) {
     const io = d.a.id === mio ? d.a : d.b || {}, lui = d.a.id === mio ? d.b : d.a;
-    return { ...(d.serie && lui ? { serie: {
+    // Enigma v2 (non nel catalogo dell'app): il telefono lo riceve già nella lingua del giocatore
+    const v2 = enigmiV2.get(d.enigma), dati = v2 && inLingua(v2, io.lingua || "it");
+    return { ...(dati ? { enigmaDati: { id: dati.id, parola: dati.parola, forme: dati.forme || [], indizi: dati.indizi, difficolta: dati.difficolta, portata: "internazionale", autore: "aehtra", ...(dati.spiegazioni ? { spiegazioni: dati.spiegazioni } : {}) } } : {}), ...(d.serie && lui ? { serie: {
       io: d.serie[io.id] || 0, rivale: d.serie[lui.id] || 0,
     } } : {}), rivincitaDisponibile: !!(lui && !lui.bot), creato: d.t, codice: d.codice, enigma: d.enigma, iniziato: !!d.b, vincitore: d.vincitore || "", motivo: d.motivo || "", rifiutato: !!d.rifiutato, invitato: d.invitatoNick || "", io: { nick: io.nick, best: io.best || 0, tent: io.tent || 0, risolta: !!io.risolta },
       avversario: lui ? { nick: lui.nick, best: lui.best || 0, tent: lui.tent || 0, risolta: !!lui.risolta, arreso: !!lui.arreso } : null };
@@ -5107,7 +5129,7 @@ export class Utenti extends DurableObject {
     if (p === "club-stanza") { c.stanza = { codice: String(b.codice || "").replace(/\D/g, "").slice(0, 5), nick: s.u.nick, t: Date.now() }; this.clubDiario(c, "@" + s.u.nick + " ha aperto una stanza del club"); return await fine(); }
     if (p === "club-enigma") {
       const sett = settimana(), oggi = oggiRoma(), ck = "cs:" + sett + ":" + c.nome.toLowerCase();
-      const verificata = !!(b.risolta && b.id && b.parola && await this.rispostaGiusta(b.id, b.parola) === true);
+      const verificata = !!(b.risolta && b.id && b.parola && await this.rispostaGiusta(b.id, b.parola, linguaValida(b.lingua)) === true);
       if (b.risolta && !verificata) return no("Soluzione del club non confermata.", 409);
       const esito = await st.transaction(async txn => {
         const clubKey = "cl:" + c.nome.toLowerCase(), club = await txn.get(clubKey);

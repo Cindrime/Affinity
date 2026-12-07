@@ -598,7 +598,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
       return;
     }
     Future<void> riepilogoRipresa(Map stato) async {
-      final e = g.catalogo.perId(d['enigma'].toString());
+      final e = g.enigmaDelDuello(d);
       if (!mounted) return;
       await _riepilogo(stato['vincitore'].toString(), soluzione:e?.parola);
       await g.prefs.remove(SchermataDuello.chiaveRipresa(g));
@@ -641,7 +641,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
   }
 
   Future<void> _gioca(Map<String, dynamic> d, {Map<String,dynamic>? ripresa, bool daRicerca = false}) async {
-    final e = g.catalogo.perId(d['enigma'].toString());
+    final e = g.enigmaDelDuello(d);
     if (e == null) {
       _avviso(context, tr('Non hai ancora questo enigma: aggiorna il gioco e riprova.'), errore: true);
       return;

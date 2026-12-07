@@ -682,6 +682,20 @@ class Gioco {
     return _sceltaPesata(nuovi.isEmpty ? possibili : nuovi, math.Random(), 0);
   }
 
+  /// L'enigma di un duello nella lingua del giocatore: dal catalogo del telefono oppure,
+  /// per gli enigmi in 6 lingue che il telefono non ha ancora, quello mandato dal server già tradotto.
+  Enigma? enigmaDelDuello(Map d) {
+    final e = catalogo.perId(d['enigma'].toString());
+    if (e != null) return e;
+    final x = d['enigmaDati'];
+    if (x is! Map) return null;
+    try {
+      return Enigma.daJson({...Map<String, dynamic>.from(x), 'lingua': Lingua.codice.value});
+    } catch (_) {
+      return null;
+    }
+  }
+
   late final _perParola = {for (final e in [...catalogo.base, ...catalogo.extra]) e.parola: e};
   Enigma perParola(String parola) => _perParola[parola] ??
       Enigma(id: 'parola-$parola', parola: parola, indizi: const []);
@@ -831,7 +845,8 @@ class Gioco {
         }
         final e = j['enigma'];
         if (e is Map) {
-          _dailyServer = Enigma.daJson({...Map<String, dynamic>.from(e), 'autore': 'aehtra', 'daily': true});
+          // nella lingua del giocatore: il Daily è la stessa parola per tutti
+          _dailyServer = Enigma.daJson({...Map<String, dynamic>.from(e), 'autore': 'aehtra', 'daily': true}).inLingua(Lingua.codice.value);
           await prefs.setString('affinity-daily', jsonEncode({'giorno': giornoServer, 'enigma': _dailyServer!.toJson()}));
         } else {
           _dailyServer = null;
@@ -841,7 +856,7 @@ class Gioco {
       try {
         final j = jsonDecode(prefs.getString('affinity-daily') ?? '{}') as Map<String, dynamic>;
         if (j['giorno'] == Progressi.giorno(DateTime.now()) && j['enigma'] is Map) {
-          _dailyServer = Enigma.daJson(Map<String, dynamic>.from(j['enigma'] as Map));
+          _dailyServer = Enigma.daJson(Map<String, dynamic>.from(j['enigma'] as Map)).inLingua(Lingua.codice.value);
           giornoServer = j['giorno'] as String;
         }
       } catch (_) {}
@@ -868,7 +883,7 @@ class Gioco {
         for (final x in (j['giorni'] as List? ?? const [])) {
           if (x is Map && x['giorno'] is String && x['enigma'] is Map) {
             dalServer[x['giorno'] as String] =
-                Enigma.daJson({...Map<String, dynamic>.from(x['enigma'] as Map), 'autore': 'aehtra', 'daily': true});
+                Enigma.daJson({...Map<String, dynamic>.from(x['enigma'] as Map), 'autore': 'aehtra', 'daily': true}).inLingua(Lingua.codice.value);
           }
         }
       }
@@ -1192,7 +1207,12 @@ class Gioco {
     await Stagioni.carica();
     Sasd preparaMotore() => Sasd.daDati(vocabolario: voc, vettori: vet, archivioPercentuali: aff, motiviAffinita: datiMotivi, plurali: plu, sinonimi: sin);
     final sasd = kIsWeb ? preparaMotore() : await Isolate.run(preparaMotore);
-    final catalogo = Catalogo.daJson(cat);
+    String? lingueEnigmi;
+    try { lingueEnigmi = await testo('enigmi_lingue.json'); } catch (_) {}
+    final catalogo = Catalogo.daJson(cat, lingue: lingueEnigmi);
+    // enigmi nella lingua del giocatore (stessa parola per tutti), e di nuovo se la cambia in Impostazioni
+    catalogo.usaLingua(Lingua.codice.value);
+    Lingua.codice.addListener(() => catalogo.usaLingua(Lingua.codice.value));
     final server = kIsWeb ? Server(base: Uri.base.origin) : Server();
     final g = Gioco._(sasd, catalogo, Progressi(prefs), FeedbackGioco.crea(cartella, prefs, ArchivioTelefono(prefs), server), server, cartella, prefs);
     g.temi.addAll(temi);

@@ -26,7 +26,7 @@ export function rivincita(st, uid, codice, enigma, ora) {
       g.id, (d.serie?.[g.id] || 0) + (d.vincitore === g.nick ? 1 : 0),
     ]));
     const match = {serie, codice:nuovo, origine:codice, enigma, t:ora, amichevole:true,
-      invitato:altro.id, invitatoNick:altro.nick, a:{id:uid,nick:io.nick,best:0,tent:0,risolta:false,visto:ora}, b:null, vincitore:""};
+      invitato:altro.id, invitatoNick:altro.nick, a:{id:uid,nick:io.nick,...(io.lingua ? {lingua:io.lingua} : {}),best:0,tent:0,risolta:false,visto:ora}, b:null, vincitore:""};
     const chiave="dinv:"+altro.id;
     const attivi=((await txn.get(chiave)) || []).filter(x=>ora-x.t<180000);
     await txn.put(chiave,[...attivi,{codice:nuovo,da:io.nick,t:ora}].slice(-5));

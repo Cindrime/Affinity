@@ -1,9 +1,27 @@
 import catalogo from '../apps/gioco/assets/dati/enigmi.json' with { type: 'json' };
 import revisione from './revisione_catalogo.json' with { type: 'json' };
+import traduzioni from '../apps/gioco/assets/dati/enigmi_lingue.json' with { type: 'json' };
 import { PREZZI_ESPANSIONI, normalizza } from './config.js';
 
 export const percorsi = catalogo.percorsi;
-export const enigmi = new Map([...catalogo.enigmi, ...catalogo.classicaExtra].map(e => [e.id, e]));
+// dicembre 2026: ogni enigma del catalogo porta anche etichetta e versioni nelle altre 5 lingue
+// (dalla revisione approvata da Andrei, strumenti/lingue/catalogo_lingue.py)
+export const enigmi = new Map([...catalogo.enigmi, ...catalogo.classicaExtra].map(e => [e.id, traduzioni[e.id] ? { ...e, ...traduzioni[e.id] } : e]));
+export const LINGUE_GIOCO = ['it', 'en', 'es', 'pt', 'fr', 'de'];
+export const linguaValida = (x) => LINGUE_GIOCO.includes(x) ? x : 'it';
+// Enigmi v2 di Mira (6 lingue) approvati: li aggiorna il server (Utenti.poolV2) e valgono per duelli e risposte.
+export const enigmiV2 = new Map();
+export const enigmaDa = (id) => enigmi.get(id) ?? enigmiV2.get(id);
+// L'enigma visto da un giocatore di quella lingua: stessa parola, indizi e risposte nella sua lingua.
+// Senza traduzione resta l'italiano.
+export function inLingua(e, lingua) {
+  const x = e && lingua && lingua !== 'it' && e.lingue && e.lingue[lingua];
+  if (!x || !Array.isArray(x.accettate) || !x.accettate.length || !Array.isArray(x.indizi) || x.indizi.length < 3) return e;
+  const parola = String(x.accettate[0]).toLowerCase();
+  return { ...e, parola, forme: x.accettate.map((a) => String(a).toLowerCase()), indizi: x.indizi, ...(x.spiegazioni ? { spiegazioni: x.spiegazioni } : {}), lingua };
+}
+// Forme accettate per quella lingua (l'italiano: parola + forme di sempre)
+export const formeIn = (e, lingua) => { const v = inLingua(e, lingua); return [v.parola, ...(v.forme || [])]; };
 // Etichetta di ogni enigma (dicembre 2026): «internazionale» se esiste e regge in tutte e 6 le lingue,
 // altrimenti il codice della sola lingua in cui vale. Solo gli internazionali vanno in 1v1, tornei e Daily,
 // così due giocatori di lingue diverse hanno sempre lo stesso enigma. Senza etichetta vale come internazionale.
@@ -14,18 +32,29 @@ const formeClassiche = new Set([...percorsi.solo, ...percorsi.classica].flatMap(
   return [e.parola, ...e.forme].map(normalizza);
 }));
 const testoRisposta = x => typeof x === 'string' ? x.trim().toLowerCase().normalize('NFC').replace(/[’`]/g, "'").replace(/\s+/g,' ') : '';
-export function rispostaEsatta(forme, tentativo) {
+const senzaSegni = x => testoRisposta(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
+// Nelle altre lingue (lingua diversa da 'it') vale anche senza accenti/umlaut: «Bruecke» no, ma «brucke» = «brücke».
+// In italiano resta esatta (papa ≠ papà).
+export function rispostaEsatta(forme, tentativo, lingua = 'it') {
   const t = testoRisposta(tentativo);
-  return t !== '' && forme.some(x => testoRisposta(x) === t);
+  if (t === '') return false;
+  if (forme.some(x => testoRisposta(x) === t)) return true;
+  if (lingua === 'it') return false;
+  const s = senzaSegni(tentativo);
+  return forme.some(x => senzaSegni(x) === s);
 }
 export function soluzioneClassica(e) {
   return [e.parola, ...(e.forme || [])].some(f => formeClassiche.has(normalizza(f)));
 }
+// Duelli: una sola coda per tutte le lingue, solo enigmi internazionali. Nei classificati entrano anche gli
+// enigmi v2 di Mira approvati con tutte e 6 le lingue (enigmiV2), così non vengono più sostituiti.
+export const idsV2 = () => [...enigmiV2.keys()];
 export function scegliDuello(classica, proposto, esclusi = []) {
-  const candidati = soloInternazionali(classica ? percorsi.classica.filter(id => !esclusi.includes(id)) : percorsi.classificata);
+  const candidati = soloInternazionali(classica ? percorsi.classica.filter(id => !esclusi.includes(id)) : [...percorsi.classificata, ...idsV2()]);
   const lista = candidati.length ? candidati : soloInternazionali(percorsi.classica);
   return lista.includes(proposto) ? proposto : lista[crypto.getRandomValues(new Uint32Array(1))[0] % lista.length];
 }
+export const inPoolDuello = (classica, id) => (classica ? percorsi.classica : percorsi.classificata).includes(id) || (!classica && enigmiV2.has(id));
 
 async function storicoClassico(txn, uid) {
   const prefix = 'mv:' + uid + ':';
@@ -63,7 +92,9 @@ export async function registraSolo(st, uid, soluzioni) {
     const p = await recuperaPercorso(txn, uid);
     const precedenti = p.solo.length;
     for (const id of percorsi.solo.slice(precedenti)) {
-      if (!rispostaEsatta(enigmi.get(id).forme, soluzioni?.[id])) break;
+      // la soluzione può essere in una qualsiasi delle 6 lingue (il giocatore può aver cambiato lingua a metà)
+      const e = enigmi.get(id), x = soluzioni?.[id];
+      if (!rispostaEsatta(e.forme, x) && !LINGUE_GIOCO.some(l => l !== 'it' && inLingua(e, l) !== e && rispostaEsatta(formeIn(e, l), x, l))) break;
       p.solo.push(id);
     }
     if (p.solo.length !== precedenti) await txn.put('percorso:' + uid, p);

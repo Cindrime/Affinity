@@ -25,6 +25,13 @@ class Enigma {
   /// Categoria e sottocategoria scelte da Surrexi (per il catalogo stanno in categorie.json).
   final String? categoria, sottocategoria;
 
+  /// Le versioni nelle 6 lingue (dicembre 2026): per ogni codice ('en', 'de'...) risposte accettate,
+  /// 5 indizi e spiegazioni. Stessa parola per tutti: cambia solo la lingua in cui si gioca.
+  final Map<String, Map<String, dynamic>> lingue;
+
+  /// La lingua in cui sono scritti parola, indizi e forme di questo oggetto.
+  final String lingua;
+
   const Enigma({
     required this.id,
     required this.parola,
@@ -40,7 +47,37 @@ class Enigma {
     this.motivoPortata,
     this.categoria,
     this.sottocategoria,
+    this.lingue = const {},
+    this.lingua = 'it',
   });
+
+  /// Ha risposte e indizi in quella lingua?
+  bool haLingua(String l) {
+    if (l == lingua) return true;
+    final x = lingue[l];
+    return x != null && (x['accettate'] as List?)?.isNotEmpty == true && ((x['indizi'] as List?)?.length ?? 0) >= 3;
+  }
+
+  /// Lo stesso enigma nella lingua [l]: parola, indizi, forme e spiegazioni in quella lingua.
+  /// Se la traduzione manca resta com'è (di solito italiano).
+  Enigma inLingua(String l) {
+    if (l == lingua || !haLingua(l)) return this;
+    final x = lingue[l]!;
+    final acc = [for (final a in x['accettate'] as List) a.toString().trim().toLowerCase()];
+    // la versione attuale resta tra le lingue, così si può tornare indietro
+    final tutte = {
+      ...lingue,
+      lingua: {'accettate': {parola, ...forme}.toList(), 'indizi': indizi, if (spiegazioni.isNotEmpty) 'spiegazioni': spiegazioni},
+    };
+    return Enigma(
+      id: id, parola: acc.first, indizi: [for (final i in x['indizi'] as List) i.toString()], difficolta: difficolta,
+      forme: acc, daily: daily, autore: autore, tema: tema,
+      spiegazioni: [for (final i in x['spiegazioni'] as List? ?? const []) i.toString()],
+      portata: portata, motivoPortata: motivoPortata, categoria: categoria, sottocategoria: sottocategoria,
+      lingue: tutte, lingua: l,
+    );
+  }
+
 
   /// L'ultimo indizio è quasi una definizione: si mostra a fine partita.
   String get definizione => spiegazione ?? (indizi.isEmpty ? '' : indizi.last);
@@ -83,6 +120,11 @@ class Enigma {
       motivoPortata: j['motivoPortata'] as String?,
       categoria: j['categoria'] as String?,
       sottocategoria: j['sottocategoria'] as String?,
+      lingue: {
+        for (final e in (j['lingue'] as Map? ?? const {}).entries)
+          if (e.value is Map) e.key.toString(): Map<String, dynamic>.from(e.value as Map)
+      },
+      lingua: (j['lingua'] as String?) ?? 'it',
     );
   }
 
@@ -101,6 +143,8 @@ class Enigma {
         if (motivoPortata != null) 'motivoPortata': motivoPortata,
         if (categoria != null) 'categoria': categoria,
         if (sottocategoria != null) 'sottocategoria': sottocategoria,
+        if (lingue.isNotEmpty) 'lingue': lingue,
+        if (lingua != 'it') 'lingua': lingua,
       };
 
   static const nomiDifficolta = {
