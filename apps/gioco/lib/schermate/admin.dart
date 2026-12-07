@@ -25,6 +25,8 @@ class SchermataAdmin extends StatefulWidget {
   final List<Map<String, dynamic>>? enigmiProva;
   final List<Map<String, dynamic>>? utentiProva;
   final List<Map<String, dynamic>>? segnalazioniProva;
+  /// Prove: il campo «enigmi» di /api/gestione/segnalazioni.
+  final Map<String, dynamic>? segnalazioniEnigmiProva;
   final Map<String, dynamic>? numeriProva;
   final Map<String, dynamic>? pagellaProva;
   final Map<String, Map<String, dynamic>>? catalogoProva;
@@ -40,6 +42,7 @@ class SchermataAdmin extends StatefulWidget {
     this.enigmiProva,
     this.utentiProva,
     this.segnalazioniProva,
+    this.segnalazioniEnigmiProva,
     this.numeriProva,
     this.pagellaProva,
     this.catalogoProva,
@@ -59,7 +62,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
   List<Widget> get _pagine => [
     _Enigmi(gioco: widget.gioco, prova: widget.enigmiProva),
     _Catalogo(gioco: widget.gioco, prova: widget.catalogoProva),
-    _Segnalati(gioco: widget.gioco, prova: widget.segnalazioniProva),
+    _Segnalati(gioco: widget.gioco, prova: widget.segnalazioniProva, provaEnigmi: widget.segnalazioniEnigmiProva),
     _ProposteCategorie(gioco: widget.gioco),
     _Pagella(gioco: widget.gioco, prova: widget.pagellaProva),
     _Numeri(gioco: widget.gioco, prova: widget.numeriProva),
@@ -182,6 +185,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
               enigmiProva: widget.enigmiProva,
               utentiProva: widget.utentiProva,
               segnalazioniProva: widget.segnalazioniProva,
+              segnalazioniEnigmiProva: widget.segnalazioniEnigmiProva,
               numeriProva: widget.numeriProva,
               pagellaProva: widget.pagellaProva,
               catalogoProva: widget.catalogoProva,
@@ -2490,16 +2494,58 @@ class _Sfondo extends StatelessWidget {
 /// Per gli enigmi di Surrexi: «Manda a Surrexi» li rimanda in revisione, così impara.
 class _Segnalati extends StatefulWidget {
   final Gioco gioco;
+  /// Prove: come la risposta di /api/gestione/segnalazioni ({segnalazioni, enigmi}) oppure la sola lista.
   final List<Map<String, dynamic>>? prova;
-  const _Segnalati({required this.gioco, this.prova});
+  final Map<String, dynamic>? provaEnigmi;
+  const _Segnalati({required this.gioco, this.prova, this.provaEnigmi});
   @override
   State<_Segnalati> createState() => _SegnalatiState();
 }
 
+/// Un enigma con gli indizi bocciati dai giocatori (pollice giù), già unito ai dati per decidere.
+class _EnigmaSegnalato {
+  final String id;
+  final List<Map<String, dynamic>> voci; // le segnalazioni sg: (una per indizio)
+  final Map<String, dynamic> server; // versione sul server, voti, partite
+  final Enigma? locale; // lo stesso enigma nel catalogo dell'app
+  _EnigmaSegnalato(this.id, this.voci, this.server, this.locale);
+
+  String get parola => (server['parola'] as String?) ?? locale?.parola ?? (voci.first['parola'] as String?) ?? '';
+  List<String> get indizi {
+    final s = server['indizi'];
+    if (s is List && s.isNotEmpty) return [for (final x in s) '$x'];
+    return locale?.indizi ?? const [];
+  }
+
+  bool get daMira => id.startsWith('aehtra');
+  bool get esiste => indizi.isNotEmpty;
+  int get voti => voci.fold(0, (a, v) => a + ((v['n'] as num?) ?? 1).toInt());
+  bool get giaInRevisione => server['stato'] == 'revisione';
+
+  /// Quale indizio (da 0) è quello bocciato: si cerca il testo visto dal giocatore, altrimenti il numero.
+  int indiceDi(Map<String, dynamic> v) {
+    final i = indizi.indexOf('${v['testo']}');
+    if (i >= 0) return i;
+    final n = ((v['indizio'] as num?) ?? 0).toInt() - 1; // il gioco lo manda contato da 1
+    return n >= 0 && n < indizi.length ? n : -1;
+  }
+
+  /// Nome leggibile al posto di gen-… / advanced-…
+  String get etichetta {
+    if (daMira) return 'Creato da Mira · n. ${id.replaceFirst('aehtra-', '')}';
+    final d = (server['difficolta'] as String?)?.isNotEmpty == true ? server['difficolta'] as String : locale?.difficolta;
+    const nomi = {'easy': 'facile', 'normal': 'normale', 'medium': 'medio', 'hard': 'difficile', 'expert': 'esperto', 'legendary': 'leggendario'};
+    return 'Catalogo del gioco${d == null ? '' : ' · ${nomi[d] ?? d}'}';
+  }
+}
+
 class _SegnalatiState extends State<_Segnalati> with AutomaticKeepAliveClientMixin {
-  List<Map<String, dynamic>> _lista = [];
+  List<_EnigmaSegnalato> _lista = [];
   String? _errore;
   bool _carica = true;
+
+  static const _bandiere = {'it': '🇮🇹', 'en': '🇬🇧', 'es': '🇪🇸', 'pt': '🇧🇷', 'fr': '🇫🇷', 'de': '🇩🇪'};
+  static const _lingue = {'it': 'italiano', 'en': 'inglese', 'es': 'spagnolo', 'pt': 'portoghese', 'fr': 'francese', 'de': 'tedesco'};
 
   @override
   bool get wantKeepAlive => true;
@@ -2510,6 +2556,20 @@ class _SegnalatiState extends State<_Segnalati> with AutomaticKeepAliveClientMix
     _aggiorna();
   }
 
+  List<_EnigmaSegnalato> _raggruppa(List<Map<String, dynamic>> voci, Map<String, dynamic> enigmi) {
+    final per = <String, List<Map<String, dynamic>>>{};
+    for (final v in voci) {
+      per.putIfAbsent('${v['enigma']}', () => []).add(v);
+    }
+    final out = [
+      for (final e in per.entries)
+        _EnigmaSegnalato(e.key, e.value..sort((a, b) => ((a['indizio'] as num?) ?? 0).compareTo((b['indizio'] as num?) ?? 0)),
+            Map<String, dynamic>.from(enigmi[e.key] as Map? ?? const {}), widget.gioco.catalogo.perId(e.key)),
+    ];
+    out.sort((a, b) => b.voti.compareTo(a.voti));
+    return out;
+  }
+
   Future<void> _aggiorna() async {
     setState(() {
       _carica = true;
@@ -2517,7 +2577,7 @@ class _SegnalatiState extends State<_Segnalati> with AutomaticKeepAliveClientMix
     });
     if (widget.prova != null) {
       setState(() {
-        _lista = [...widget.prova!];
+        _lista = _raggruppa([...widget.prova!], widget.provaEnigmi ?? const {});
         _carica = false;
       });
       return;
@@ -2527,30 +2587,266 @@ class _SegnalatiState extends State<_Segnalati> with AutomaticKeepAliveClientMix
     setState(() {
       _carica = false;
       _errore = e;
-      if (j != null) _lista = [for (final x in j['segnalazioni'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
+      if (j != null) {
+        _lista = _raggruppa([for (final x in j['segnalazioni'] as List? ?? const []) Map<String, dynamic>.from(x as Map)],
+            Map<String, dynamic>.from(j['enigmi'] as Map? ?? const {}));
+      }
     });
   }
 
-  Future<void> _chiudi(Map<String, dynamic> s, {bool adAehtra = false}) async {
-    setState(() => _lista.remove(s));
-    if (widget.prova != null) return;
-    String? err;
-    if (adAehtra) {
-      final n = (s['n'] as num? ?? 1).toInt();
-      err = (await widget.gioco.account.gestione('segnala', {
-        'id': s['enigma'],
-        'indice': (s['indizio'] as num? ?? 0).toInt(),
-        'motivo': 'Bocciato da $n ${n == 1 ? 'giocatore' : 'giocatori'} con il pollice giù',
-      })).$2;
-    }
-    err ??= (await widget.gioco.account.gestione('segnalazione-chiudi', {'chiave': s['chiave']})).$2;
-    if (!mounted) return;
+  void _avviso(String testo, {bool errore = false}) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(err ?? (adAehtra ? 'Mandato a Surrexi: lo riscrive e impara dall\'errore.' : 'Segnalazione chiusa.')),
-      backgroundColor: err == null ? const Color(0xFF241C3A) : const Color(0xFF5A1F2A),
+      content: Text(testo),
+      duration: const Duration(seconds: 5),
+      backgroundColor: errore ? const Color(0xFF5A1F2A) : const Color(0xFF241C3A),
     ));
+  }
+
+  /// Chiude tutte le segnalazioni di questo enigma (le voci sg: sul server).
+  Future<String?> _chiudiVoci(_EnigmaSegnalato e) async {
+    for (final v in e.voci) {
+      final err = (await widget.gioco.account.gestione('segnalazione-chiudi', {'chiave': v['chiave']})).$2;
+      if (err != null) return err;
+    }
+    return null;
+  }
+
+  Future<void> _vaBene(_EnigmaSegnalato e) async {
+    setState(() => _lista.remove(e));
+    final err = widget.prova != null ? null : await _chiudiVoci(e);
+    if (!mounted) return;
+    _avviso(err ?? 'Chiusa. Gli indizi restano come sono; se altri giocatori li bocciano, l\'enigma torna qui.', errore: err != null);
     if (err != null) _aggiorna();
   }
+
+  Future<void> _rifai(_EnigmaSegnalato e) async {
+    final indici = {for (final v in e.voci) e.indiceDi(v)}..remove(-1);
+    final n = e.voti;
+    final ctrl = TextEditingController(text: 'Bocciato da $n ${n == 1 ? 'giocatore' : 'giocatori'} con il pollice giù');
+    final motivo = await showDialog<String>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: const Color(0xFF1B1738),
+        title: Text('Rifai «${e.parola}» con Mira', style: const TextStyle(color: kOroChiaro, fontSize: 18)),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(
+            'Mira riscrive solo ${indici.length == 1 ? 'l\'indizio ${indici.first + 1}' : 'gli indizi ${(indici.toList()..sort()).map((i) => i + 1).join(', ')}'}, '
+            'il resto non cambia. Finché non lo approvi in «Enigmi» non esce nelle partite.',
+            style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: ctrl,
+            maxLines: 3,
+            minLines: 1,
+            style: const TextStyle(color: kTesto, fontSize: 14),
+            decoration: const InputDecoration(labelText: 'Cosa non va (lo legge Mira)', labelStyle: TextStyle(color: kSmorto)),
+          ),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Annulla', style: TextStyle(color: kSmorto))),
+          TextButton(onPressed: () => Navigator.pop(c, ctrl.text.trim()), child: const Text('Manda a Mira', style: TextStyle(color: kCiano, fontWeight: FontWeight.w700))),
+        ],
+      ),
+    );
+    if (motivo == null || !mounted) return;
+    final m = motivo.length < 3 ? 'bocciato dai giocatori' : motivo;
+    setState(() => _lista.remove(e));
+    String? err;
+    for (final i in widget.prova != null ? const <int>[] : indici) {
+      err = e.daMira
+          ? (await widget.gioco.account.gestione('segnala', {'id': e.id, 'indice': i, 'motivo': m})).$2
+          : (await widget.gioco.account.gestione('catalogo-segnala', {
+              'enigma': {'id': e.id, 'parola': e.parola, 'indizi': e.indizi, 'difficolta': e.locale?.difficolta ?? 'normal'},
+              'indice': i,
+              'motivo': m,
+            })).$2;
+      if (err != null) break;
+    }
+    if (widget.prova == null) err ??= await _chiudiVoci(e);
+    if (!mounted) return;
+    _avviso(err ?? 'Mandato a Mira. Lo trovi tra i «Tornati» in «Enigmi» quando è pronto; intanto non esce nelle partite.', errore: err != null);
+    if (err != null) _aggiorna();
+  }
+
+  Future<void> _elimina(_EnigmaSegnalato e) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: const Color(0xFF1B1738),
+        title: Text('Eliminare «${e.parola}»?', style: const TextStyle(color: kOroChiaro, fontSize: 18)),
+        content: const Text('Non uscirà più nelle partite, su nessun telefono. Mira si ricorda il perché e non rifà quella struttura di indizi.',
+            style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla', style: TextStyle(color: kSmorto))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Elimina', style: TextStyle(color: Color(0xFFFF8A8A), fontWeight: FontWeight.w700))),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _lista.remove(e));
+    String? err;
+    if (widget.prova == null) {
+      err = (await widget.gioco.account.gestione('elimina', {
+        'id': e.id,
+        'motivo': 'bocciato dai giocatori (${e.voti} pollici giù) ed eliminato dall\'admin',
+        'enigma': {'parola': e.parola, 'indizi': e.indizi},
+      })).$2;
+      err ??= await _chiudiVoci(e);
+    }
+    if (!mounted) return;
+    _avviso(err ?? 'Eliminato: non esce più nelle partite.', errore: err != null);
+    if (err != null) _aggiorna();
+  }
+
+  Widget _spiegazione() => Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+        decoration: BoxDecoration(color: const Color(0xF0152A3A), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0x6671E1F4))),
+        child: const Text(
+          'Qui arrivano gli indizi che i giocatori bocciano con il pollice giù durante la partita. '
+          'Non scrivono il perché: guarda l\'indizio insieme agli altri e ai numeri delle partite, poi scegli.\n'
+          '• Rifai con Mira: Mira riscrive solo l\'indizio bocciato.\n'
+          '• Va bene così: resta com\'è; se lo bocciano ancora torna qui.\n'
+          '• Elimina: l\'enigma esce dal gioco.',
+          style: TextStyle(color: kTesto, fontSize: 12.5, height: 1.4),
+        ),
+      );
+
+  String _lingueDi(_EnigmaSegnalato e) {
+    final conta = <String, int>{};
+    var ignote = 0;
+    for (final v in e.voci) {
+      final l = v['lingue'];
+      if (l is Map && l.isNotEmpty) {
+        l.forEach((k, n) => conta['$k'] = (conta['$k'] ?? 0) + ((n as num?) ?? 0).toInt());
+      } else if (e.indizi.contains('${v['testo']}')) {
+        conta['it'] = (conta['it'] ?? 0) + ((v['n'] as num?) ?? 1).toInt(); // testo uguale all'italiano: giocava in italiano
+      } else {
+        ignote += ((v['n'] as num?) ?? 1).toInt();
+      }
+    }
+    final parti = [for (final x in conta.entries) '${_bandiere[x.key] ?? ''} ${_lingue[x.key] ?? x.key}${conta.length > 1 || ignote > 0 ? ' ${x.value}' : ''}'];
+    if (ignote > 0) parti.add('lingua non registrata${parti.isEmpty ? '' : ' $ignote'}');
+    return parti.join(' · ');
+  }
+
+  String _numeri(_EnigmaSegnalato e) {
+    final p = e.server['partite'] as Map?, v = e.server['voti'] as Map?;
+    final parti = <String>[];
+    if (p != null) {
+      final g = (p['giocate'] as num).toInt(), w = ((p['vinte'] as num?) ?? 0).toInt();
+      parti.add('giocato $g ${g == 1 ? 'volta' : 'volte'} · risolto ${g == 0 ? 0 : (w * 100 / g).round()}%');
+      if (w > 0) parti.add('in media al ${'${p['indizi']}'.replaceAll('.', ',')}° indizio');
+    }
+    if (v != null && ((v['su'] as num? ?? 0) + (v['giu'] as num? ?? 0)) > 0) parti.add('enigma intero: 👍 ${v['su']} 👎 ${v['giu']}');
+    return parti.isEmpty ? 'Ancora nessun numero sulle partite di questa parola.' : parti.join(' · ');
+  }
+
+  Widget _indizio(_EnigmaSegnalato e, int i, String testo) {
+    final voci = [for (final v in e.voci) if (e.indiceDi(v) == i) v];
+    final bocciato = voci.isNotEmpty;
+    final n = voci.fold(0, (a, v) => a + ((v['n'] as num?) ?? 1).toInt());
+    final visti = {for (final v in voci) '${v['testo']}'}..remove(testo);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      decoration: BoxDecoration(
+        color: bocciato ? const Color(0x33FF6B6B) : const Color(0x14FFFFFF),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: bocciato ? const Color(0xAAFF8A8A) : const Color(0x00000000)),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(
+          width: 22,
+          child: Text('${i + 1}', style: TextStyle(color: bocciato ? const Color(0xFFFF8A8A) : kSmorto, fontWeight: FontWeight.w800, fontSize: 14)),
+        ),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(testo, style: TextStyle(color: bocciato ? kTesto : kSmorto, fontSize: 14.5, height: 1.3)),
+            for (final t in visti)
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Text('Il giocatore ha visto: «$t»', style: const TextStyle(color: kSmorto, fontSize: 12, fontStyle: FontStyle.italic)),
+              ),
+          ]),
+        ),
+        if (bocciato) ...[
+          const SizedBox(width: 6),
+          Text('👎 $n', style: const TextStyle(color: Color(0xFFFF8A8A), fontWeight: FontWeight.w700, fontSize: 13)),
+        ],
+      ]),
+    );
+  }
+
+  Widget _scheda(_EnigmaSegnalato e) {
+    final senzaPosto = [for (final v in e.voci) if (e.indiceDi(v) < 0) v];
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1B1738),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFF3F3578)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(e.parola.isEmpty ? 'Enigma sconosciuto' : e.parola.toUpperCase(),
+                  style: const TextStyle(color: kOroChiaro, fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
+              const SizedBox(height: 2),
+              Text(e.etichetta, style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+            ]),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+            decoration: BoxDecoration(color: const Color(0x33FF6B6B), borderRadius: BorderRadius.circular(20)),
+            child: Text('👎 ${e.voti} ${e.voti == 1 ? 'voto' : 'voti'}', style: const TextStyle(color: Color(0xFFFF8A8A), fontSize: 12.5, fontWeight: FontWeight.w700)),
+          ),
+        ]),
+        const SizedBox(height: 6),
+        Text('Bocciato da chi gioca in: ${_lingueDi(e)}', style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+        if (e.giaInRevisione)
+          const Padding(
+            padding: EdgeInsets.only(top: 4),
+            child: Text('Già da Mira per essere riscritto.', style: TextStyle(color: kCiano, fontSize: 12.5)),
+          ),
+        const SizedBox(height: 10),
+        if (!e.esiste)
+          for (final v in e.voci) _indizioSolo(v)
+        else ...[
+          for (var i = 0; i < e.indizi.length; i++) _indizio(e, i, e.indizi[i]),
+          for (final v in senzaPosto) _indizioSolo(v),
+        ],
+        const SizedBox(height: 4),
+        Text(_numeri(e), style: const TextStyle(color: kSmorto, fontSize: 12.5, height: 1.3)),
+        const SizedBox(height: 6),
+        Wrap(alignment: WrapAlignment.end, spacing: 4, children: [
+          if (e.esiste)
+            TextButton.icon(
+              onPressed: () => _elimina(e),
+              icon: const Icon(Icons.delete_outline, color: Color(0xFFFF8A8A), size: 18),
+              label: const Text('Elimina', style: TextStyle(color: Color(0xFFFF8A8A))),
+            ),
+          TextButton(onPressed: () => _vaBene(e), child: Text(e.esiste ? 'Va bene così' : 'Chiudi', style: const TextStyle(color: kSmorto))),
+          if (e.esiste && senzaPosto.length < e.voci.length)
+            TextButton.icon(
+              onPressed: () => _rifai(e),
+              icon: const Icon(Icons.auto_fix_high, color: kCiano, size: 18),
+              label: const Text('Rifai con Mira', style: TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
+            ),
+        ]),
+      ]),
+    );
+  }
+
+  /// Un indizio che non si ritrova più nell'enigma (già corretto, o enigma tolto dal gioco).
+  Widget _indizioSolo(Map<String, dynamic> v) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Text('«${v['testo']}» · 👎 ${v['n']} (indizio non più nel gioco)',
+            style: const TextStyle(color: kSmorto, fontSize: 13.5, fontStyle: FontStyle.italic)),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -2564,41 +2860,8 @@ class _SegnalatiState extends State<_Segnalati> with AutomaticKeepAliveClientMix
       color: kOro,
       onRefresh: _aggiorna,
       child: ListView(padding: const EdgeInsets.fromLTRB(14, 12, 14, 24), children: [
-        for (final s in _lista)
-          Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1B1738),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFF3F3578)),
-            ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                const Icon(Icons.thumb_down_alt_outlined, color: Color(0xFFFF8A8A), size: 18),
-                const SizedBox(width: 6),
-                Text('${s['n']} ${(s['n'] as num? ?? 1) == 1 ? 'voto' : 'voti'}',
-                    style: const TextStyle(color: Color(0xFFFF8A8A), fontSize: 13, fontWeight: FontWeight.w700)),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text('${s['enigma']} · indizio ${(s['indizio'] as num? ?? 0).toInt() + 1}',
-                      overflow: TextOverflow.ellipsis, style: const TextStyle(color: kSmorto, fontSize: 12.5)),
-                ),
-              ]),
-              const SizedBox(height: 6),
-              Text('«${s['testo']}»', style: const TextStyle(color: kTesto, fontSize: 15.5, height: 1.3)),
-              const SizedBox(height: 4),
-              Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                TextButton(onPressed: () => _chiudi(s), child: const Text('Va bene così', style: TextStyle(color: kSmorto))),
-                if ('${s['enigma']}'.startsWith('aehtra'))
-                  TextButton.icon(
-                    onPressed: () => _chiudi(s, adAehtra: true),
-                    icon: const Icon(Icons.auto_fix_high, color: kCiano, size: 18),
-                    label: const Text('Manda a Surrexi', style: TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
-                  ),
-              ]),
-            ]),
-          ),
+        _spiegazione(),
+        for (final e in _lista) _scheda(e),
       ]),
     );
   }

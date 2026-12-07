@@ -993,7 +993,12 @@ export class Raccolta extends DurableObject {
       // pollice giù dei giocatori su un indizio: va nel pannello admin
       if (e && e.tipo === "indizio_voto" && e.voto === -1 && typeof e.enigma === "string") {
         const k = "sg:" + e.enigma.slice(0, 60) + ":" + (+e.indizio || 0), v = (await st.get(k)) || { enigma: e.enigma, indizio: +e.indizio || 0, testo: String(e.testo || "").slice(0, 300), n: 0 };
-        v.n++; v.ultimo = ora; await st.put(k, v);
+        v.n++; v.ultimo = ora;
+        // in che lingua giocava chi l'ha bocciato (dalle build di dicembre 2026 in poi)
+        if (!v.parola && typeof e.parola === "string") v.parola = e.parola.toLowerCase().trim().slice(0, 60);
+        const lg = String(e.lingua || "");
+        if (["it", "en", "es", "pt", "fr", "de"].includes(lg)) v.lingue = { ...(v.lingue || {}), [lg]: ((v.lingue || {})[lg] || 0) + 1 };
+        await st.put(k, v);
         continue;
       }
       // 👍/👎 dei giocatori su tutto l'enigma: con troppi 👎 torna da solo ad Aethra e l'admin lo vede
@@ -1533,7 +1538,20 @@ export class Raccolta extends DurableObject {
       const m = await st.list({ prefix: "sg:" }), out = [];
       for (const [k, v] of m) out.push({ ...v, chiave: k });
       out.sort((a, b) => b.n - a.n);
-      return Response.json({ segnalazioni: out.slice(0, 200) });
+      const lista = out.slice(0, 200), enigmi = {};
+      // per ogni enigma segnalato: la versione che c'è sul server (enigmi di Mira e quelli del catalogo già toccati),
+      // i 👍/👎 su tutto l'enigma e i numeri delle partite, così l'admin decide senza aprire altre schede
+      for (const id of new Set(lista.map((x) => x.enigma))) {
+        const k = chiaveEnigma(id), v = k ? await st.get(k) : null, d = {};
+        if (v) Object.assign(d, { parola: v.parola, indizi: v.indizi || [], stato: v.stato || "", difficolta: v.difficolta || "", lingue: Object.keys(v.lingue || {}), origine: k.startsWith("q:") ? "mira" : "catalogo" });
+        const ev = await st.get("ev:" + id);
+        if (ev) d.voti = { su: ev.tsu || 0, giu: ev.tgiu || 0 };
+        const parola = d.parola || (ev && ev.parola) || (lista.find((x) => x.enigma === id && x.parola) || {}).parola;
+        const pd = parola ? await st.get("pd:" + String(parola).toLowerCase()) : null;
+        if (pd && pd.g > 0) d.partite = { giocate: pd.g, vinte: pd.v || 0, indizi: +((pd.i || 0) / pd.g).toFixed(1) };
+        enigmi[id] = d;
+      }
+      return Response.json({ segnalazioni: lista, enigmi });
     }
     if (pth === "/api/mappa") {
       const st = this.ctx.storage, m = await st.list({ prefix: "m:" }), parole = {}, soglia = await this.sogliaMappa();
