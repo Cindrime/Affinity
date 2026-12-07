@@ -2483,5 +2483,12 @@
  "Nuovo caso": "New case",
  "Un nuovo giallo": "A new mystery",
  "Nuovo caso: «{titolo}»": "New case: “{titolo}”",
- "Caso in corso · {n}/{tot}": "Case in progress · {n}/{tot}"
+ "Caso in corso · {n}/{tot}": "Case in progress · {n}/{tot}",
+ "In corso · {n}/{tot}": "In progress · {n}/{tot}",
+ "Nuovo": "New",
+ "Letto": "Read",
+ "Fai scrivere un caso a Surrexi": "Have Surrexi write a case",
+ "Dove si svolge?": "Where does it take place?",
+ "Surrexi scrive il caso adesso: ci vuole qualche minuto.": "Surrexi writes the case now: it takes a few minutes.",
+ "Questo caso non si apre: riprova più tardi.": "This case won’t open: try again later."
 }

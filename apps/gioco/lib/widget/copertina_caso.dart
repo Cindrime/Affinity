@@ -123,3 +123,128 @@ class RiquadroCaso extends StatelessWidget {
                                 ]))),
                       ]))))));
 }
+
+
+/// Copertina provvisoria di un libro (caso senza immagine di Mira, o scritto al momento):
+/// rilegatura scura con cornice d'oro, una lente e il titolo inciso.
+class CopertinaLibro extends StatelessWidget {
+  final String titolo;
+  const CopertinaLibro({super.key, required this.titolo});
+  @override
+  Widget build(BuildContext context) => Container(
+      decoration: const BoxDecoration(
+          gradient: LinearGradient(
+              begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A2459), Color(0xFF1C1433), Color(0xFF120D22)])),
+      child: Container(
+          margin: const EdgeInsets.all(8),
+          decoration: BoxDecoration(border: Border.all(color: kOro.withValues(alpha: .55)), borderRadius: BorderRadius.circular(3)),
+          padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
+          child: Column(children: [
+            const Spacer(),
+            Icon(Icons.search_rounded, color: kOro.withValues(alpha: .8), size: 30),
+            const SizedBox(height: 10),
+            Text(titolo.isEmpty ? tr('Un nuovo giallo') : titolo,
+                textAlign: TextAlign.center, maxLines: 4, overflow: TextOverflow.ellipsis, style: serif(14.5, color: kOroChiaro)),
+            const Spacer(),
+            Container(width: 28, height: 1, color: kOro.withValues(alpha: .55)),
+          ])));
+}
+
+/// Un libro della vetrina del Detective: copertina 3:4 con un dorso a sinistra, un nastro
+/// («In corso», «Nuovo») e il titolo sotto. I libri già letti sono un po' spenti.
+class LibroCaso extends StatelessWidget {
+  final Gioco gioco;
+  final String? id;
+  final String titolo;
+  final String? nastro;
+  final bool letto;
+  final VoidCallback onTap;
+  const LibroCaso({super.key, required this.gioco, required this.id, required this.titolo, required this.onTap, this.nastro, this.letto = false});
+  @override
+  Widget build(BuildContext context) => Semantics(
+      button: true,
+      label: [if (nastro != null) nastro!, titolo, if (letto) tr('Letto')].join('. '),
+      child: ExcludeSemantics(
+          child: GestureDetector(
+              onTap: onTap,
+              behavior: HitTestBehavior.opaque,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                AspectRatio(
+                    aspectRatio: 3 / 4,
+                    child: Opacity(
+                        opacity: letto ? .62 : 1,
+                        child: Container(
+                            decoration: BoxDecoration(
+                                borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(3), bottomLeft: Radius.circular(3), topRight: Radius.circular(8), bottomRight: Radius.circular(8)),
+                                border: Border.all(color: nastro != null ? kOro : kBordoOro, width: nastro != null ? 1.4 : 1),
+                                boxShadow: const [BoxShadow(color: Color(0xAA000000), blurRadius: 14, offset: Offset(2, 7))]),
+                            child: ClipRRect(
+                                borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(2), bottomLeft: Radius.circular(2), topRight: Radius.circular(7), bottomRight: Radius.circular(7)),
+                                child: Stack(fit: StackFit.expand, children: [
+                                  ImmagineCaso(gioco: gioco, id: id, riserva: CopertinaLibro(titolo: titolo)),
+                                  // dorso del libro
+                                  const Positioned(
+                                      left: 0,
+                                      top: 0,
+                                      bottom: 0,
+                                      width: 12,
+                                      child: DecoratedBox(
+                                          decoration: BoxDecoration(
+                                              gradient: LinearGradient(colors: [Color(0xAA000000), Color(0x33FFFFFF), Color(0x00000000)], stops: [0, .45, 1])))),
+                                  if (nastro != null)
+                                    Positioned(
+                                        left: 16,
+                                        top: 0,
+                                        child: Container(
+                                            padding: const EdgeInsets.fromLTRB(8, 7, 8, 6),
+                                            decoration: const BoxDecoration(
+                                                gradient: LinearGradient(colors: [Color(0xFFF7D9A0), Color(0xFFE3A960)]),
+                                                borderRadius: BorderRadius.vertical(bottom: Radius.circular(6)),
+                                                boxShadow: [BoxShadow(color: Color(0x88000000), blurRadius: 6, offset: Offset(0, 2))]),
+                                            child: Text(nastro!.toUpperCase(),
+                                                style: const TextStyle(color: Color(0xFF2A1B10), fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: .8)))),
+                                  if (letto)
+                                    Positioned(
+                                        right: 6,
+                                        bottom: 6,
+                                        child: Container(
+                                            padding: const EdgeInsets.all(3),
+                                            decoration: const BoxDecoration(color: Color(0xCC120D22), shape: BoxShape.circle),
+                                            child: const Icon(Icons.check_rounded, color: kOroChiaro, size: 16))),
+                                ]))))),
+                const SizedBox(height: 8),
+                Text(titolo.isEmpty ? tr('Un nuovo giallo') : titolo,
+                    textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: serif(15.5, color: letto ? kSmorto : kOroTitolo)),
+              ]))));
+}
+
+/// Il posto in vetrina per far scrivere a Surrexi un caso nuovo: un libro vuoto, discreto.
+class LibroNuovo extends StatelessWidget {
+  final VoidCallback onTap;
+  const LibroNuovo({super.key, required this.onTap});
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        AspectRatio(
+            aspectRatio: 3 / 4,
+            child: Container(
+                decoration: BoxDecoration(
+                    color: const Color(0x331B1738),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: kOro.withValues(alpha: .35))),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Icon(Icons.edit_outlined, color: kOro.withValues(alpha: .75), size: 30),
+                  const SizedBox(height: 8),
+                  Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Text(tr('Fai scrivere un caso a Surrexi'),
+                          textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 12.5, height: 1.3))),
+                ]))),
+        const SizedBox(height: 8),
+        const Text(' ', style: TextStyle(fontSize: 15.5)),
+      ]));
+}

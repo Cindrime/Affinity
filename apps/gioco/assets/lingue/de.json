@@ -2483,5 +2483,12 @@
  "Nuovo caso": "Neuer Fall",
  "Un nuovo giallo": "Ein neuer Krimi",
  "Nuovo caso: «{titolo}»": "Neuer Fall: „{titolo}“",
- "Caso in corso · {n}/{tot}": "Laufender Fall · {n}/{tot}"
+ "Caso in corso · {n}/{tot}": "Laufender Fall · {n}/{tot}",
+ "In corso · {n}/{tot}": "Läuft · {n}/{tot}",
+ "Nuovo": "Neu",
+ "Letto": "Gelesen",
+ "Fai scrivere un caso a Surrexi": "Lass Surrexi einen Fall schreiben",
+ "Dove si svolge?": "Wo spielt er?",
+ "Surrexi scrive il caso adesso: ci vuole qualche minuto.": "Surrexi schreibt den Fall jetzt: Das dauert ein paar Minuten.",
+ "Questo caso non si apre: riprova più tardi.": "Dieser Fall lässt sich nicht öffnen: Versuch es später."
 }

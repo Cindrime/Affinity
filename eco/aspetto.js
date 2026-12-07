@@ -50,11 +50,16 @@ export class Aspetto extends DurableObject {
       if (!v) return new Response("non trovata", { status: 404 });
       return new Response(v.dati, { headers: { "content-type": v.tipo } });
     }
+    if (u.pathname === "/caso-togli" && req.method === "POST") {
+      const { chiave } = await req.json();
+      if (/^[a-z0-9-]{1,40}:(copertina|sfondo):(p[1-4])$/.test(chiave || "")) await st.delete("caso:" + chiave);
+      return Response.json({ ok: true });
+    }
     if (u.pathname === "/casi-indice" && req.method === "GET") return Response.json((await st.get("casiIndice")) || { fatte: {}, lavori: {} });
     if (u.pathname === "/casi-indice" && req.method === "POST") { await st.put("casiIndice", await req.json()); return Response.json({ ok: true }); }
     if (u.pathname === "/caso-salva" && req.method === "POST") {
       const meta = JSON.parse(decodeURIComponent(req.headers.get("x-meta") || "{}"));
-      if (!/^[a-z0-9-]{1,40}:(copertina|sfondo)$/.test(meta.chiave || "")) return new Response("chiave", { status: 400 });
+      if (!/^[a-z0-9-]{1,40}:(copertina|sfondo)(:(p[1-4]|prima))?$/.test(meta.chiave || "")) return new Response("chiave", { status: 400 });
       await st.put("caso:" + meta.chiave, { dati: await req.arrayBuffer(), tipo: meta.tipo, quando: Date.now(), prompt: meta.prompt || "" });
       return Response.json({ ok: true });
     }

@@ -40,7 +40,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   String _scritto = '';
   final List<(String, double)> _tentativi = [];
   final List<bool> _aiutato = [];
-  bool _indizio = false, _iniziale = false, _premiato = false, _nessunoPronto = false;
+  bool _indizio = false, _iniziale = false, _premiato = false;
 
   /// Scelta su ogni indizio, chiave "capitolo-indice": true = tenuto, false = scartato.
   final Map<String, bool> _scelte = {};
@@ -50,7 +50,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   /// Copertina e sfondo del caso, fatti da Mira sul server (eco/copertine_casi.js). Se mancano resta la scena di sempre.
   Uint8List? _copertina, _sfondo;
   /// Il prossimo caso pronto (per mostrarne la copertina) e il caso lasciato a metà, se c'è.
-  ({String id, String titolo})? _casoProssimo;
+  List<Map<String, dynamic>>? _vetrina = CopertineCasi.elencoNoto;
   Map<String, dynamic> _inSospeso = const {};
 
   static List<String> get _temi => [tr('Un museo di notte'), tr('Un treno per Venezia'), tr('Una villa sul lago'), tr('Un circo'), tr('Una nave da crociera'), tr('Un castello in montagna')];
@@ -66,8 +66,47 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
 
   Future<void> _cercaProssimo() async {
     if (widget.casoProva != null) return;
-    final p = await CopertineCasi.prossimo(g);
-    if (mounted) setState(() => _casoProssimo = p);
+    final l = await CopertineCasi.elenco(g);
+    if (mounted) setState(() => _vetrina = l ?? const []);
+  }
+
+  /// Apre un libro della vetrina (anche uno già letto: si rilegge da capo).
+  void _apri(Map<String, dynamic> x) {
+    final c = Caso.daJson(x, g.sasd.conosce);
+    if (c == null) {
+      setState(() => _avviso = tr('Questo caso non si apre: riprova più tardi.'));
+      return;
+    }
+    _aggiornaCaso(() => _inizia(c));
+  }
+
+  /// Il tasto discreto della vetrina: si sceglie dove si svolge e Surrexi scrive il caso adesso.
+  Future<void> _scegliLuogo() async {
+    final t = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (c) => Padding(
+        padding: const EdgeInsets.all(10),
+        child: Pannello(
+          raggio: 22,
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(tr('Dove si svolge?'), style: serif(21)),
+            const SizedBox(height: 4),
+            Text(tr('Surrexi scrive il caso adesso: ci vuole qualche minuto.'), style: TextStyle(color: kSmorto, fontSize: 13)),
+            const SizedBox(height: 8),
+            for (final t in _temi)
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                leading: const Icon(Icons.search, color: kOro),
+                title: Text(t, style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+                trailing: const Icon(Icons.chevron_right, color: kOroChiaro),
+                onTap: () => Navigator.pop(c, t),
+              ),
+          ]),
+        ),
+      ),
+    );
+    if (t != null && mounted) _nuovo(t);
   }
 
   void _leggiSospeso() {
@@ -149,24 +188,6 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
         _avviso = g.aehtra.ultimoStato == 503 || g.aehtra.ultimoStato == 0
             ? tr('Surrexi si sta svegliando: riprova tra un minuto.')
             : tr('Surrexi non è riuscita a scrivere un giallo convincente. Riprova.');
-      } else {
-        _inizia(c);
-      }
-    });
-  }
-
-  /// Prima scelta: un caso preparato da Surrexi e approvato, non ancora giocato.
-  Future<void> _pronto() async {
-    _aggiornaCaso(() {
-      _carica = true;
-      _avviso = null;
-    });
-    final c = await Creazioni.casoPronto(g);
-    if (!mounted) return;
-    _aggiornaCaso(() {
-      _carica = false;
-      if (c == null) {
-        _nessunoPronto = true;
       } else {
         _inizia(c);
       }
@@ -376,80 +397,61 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
         ),
       ));
 
-  Widget _scelta() => ListView(padding: const EdgeInsets.all(16), children: [
-        Pannello(
-          raggio: 20,
-          child: Row(children: [
-            Image.asset(kImgPersonaggio('nyx', 'base'), height: 96),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                  tr('Surrexi scrive un giallo a capitoli. In ogni capitolo trova la parola nascosta per sbloccare gli indizi, poi decidi quali tenere e quali sono piste false. Alla fine accusa il colpevole.'),
-                  style: TextStyle(color: kTesto, fontSize: 15, height: 1.4)),
-            ),
-          ]),
-        ),
-        const SizedBox(height: 16),
-        if (!_carica && _inSospeso['caso'] is Map) ...[
-          RiquadroCaso(
-              gioco: g,
-              id: _inSospeso['caso']['id']?.toString(),
-              etichetta: tr('Caso in corso · {n}/{tot}', {
-                'n': ((_inSospeso['capitolo'] as int?) ?? 0) + 1,
-                'tot': (_inSospeso['caso']['capitoli'] as List?)?.length ?? 4,
-              }),
-              titolo: (_inSospeso['caso']['titolo'] ?? '').toString(),
-              azione: tr('Riprendi'),
-              onTap: _riprendi),
+  /// Andrei (7/12/2026): una vetrina di libri pulita, solo copertine e titoli. Prima il caso in corso,
+  /// poi i casi nuovi (il primo col nastro «Nuovo»), poi quelli già letti; in fondo un libro vuoto
+  /// per far scrivere a Surrexi un caso adesso.
+  Widget _scelta() {
+    if (_carica) {
+      return Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const CircularProgressIndicator(color: kOro),
           const SizedBox(height: 12),
-        ],
-        if (!_carica) ...[
-          if (_casoProssimo case final p?)
-            RiquadroCaso(
-                gioco: g,
-                id: p.id,
-                etichetta: tr('Nuovo caso'),
-                titolo: p.titolo,
-                azione: tr('Apri un nuovo caso'),
-                inEvidenza: _inSospeso['caso'] is! Map,
-                onTap: _pronto)
-          else
-            PulsanteOro(tr('Apri un nuovo caso'), onTap: _pronto),
-          const SizedBox(height: 8),
-          Text(
-              _nessunoPronto
-                  ? tr('Hai già giocato tutti i casi pronti. Surrexi ne prepara di nuovi ogni giorno: intanto puoi fargliene scrivere uno adesso.')
-                  : tr('I casi pronti sono scritti da Surrexi e controllati prima di arrivare a te.'),
-              textAlign: TextAlign.center,
-              style: TextStyle(color: _nessunoPronto ? kOroChiaro : kSmorto, fontSize: 13)),
-          const SizedBox(height: 18),
-        ],
-        Text(tr('Oppure fai scrivere a Surrexi un caso adesso'), style: serif(17)),
-        const SizedBox(height: 4),
-        Text(tr('Scegli dove si svolge: ci vuole qualche minuto.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
-        const SizedBox(height: 10),
-        if (_carica)
-          Column(children: [
-            SizedBox(height: 20),
-            CircularProgressIndicator(color: kOro),
-            SizedBox(height: 10),
-            Text(tr('Surrexi sta preparando il caso…'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
-          ])
+          Text(tr('Surrexi sta preparando il caso…'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
+        ]),
+      );
+    }
+    final sospeso = _inSospeso['caso'] is Map ? Map<String, dynamic>.from(_inSospeso['caso'] as Map) : null;
+    final idSospeso = sospeso?['id']?.toString();
+    final giocati = CopertineCasi.giocati(g);
+    final elenco = [for (final x in _vetrina ?? const <Map<String, dynamic>>[]) if (x['id']?.toString() != idSospeso) x];
+    final nuovi = [for (final x in elenco) if (!giocati.contains(x['id'])) x];
+    final letti = [for (final x in elenco) if (giocati.contains(x['id'])) x];
+    final libri = <Widget>[
+      if (sospeso != null)
+        LibroCaso(
+          gioco: g,
+          id: idSospeso,
+          titolo: (sospeso['titolo'] ?? '').toString(),
+          nastro: tr('In corso · {n}/{tot}', {
+            'n': ((_inSospeso['capitolo'] as int?) ?? 0) + 1,
+            'tot': (sospeso['capitoli'] as List?)?.length ?? 4,
+          }),
+          onTap: _riprendi,
+        ),
+      for (var i = 0; i < nuovi.length; i++)
+        LibroCaso(gioco: g, id: nuovi[i]['id']?.toString(), titolo: (nuovi[i]['titolo'] ?? '').toString(),
+            nastro: i == 0 ? tr('Nuovo') : null, onTap: () => _apri(nuovi[i])),
+      for (final x in letti)
+        LibroCaso(gioco: g, id: x['id']?.toString(), titolo: (x['titolo'] ?? '').toString(), letto: true, onTap: () => _apri(x)),
+      LibroNuovo(onTap: _scegliLuogo),
+    ];
+    return LayoutBuilder(builder: (context, v) {
+      const spazio = 18.0;
+      final colonne = v.maxWidth > 560 ? 3 : 2;
+      final larghezza = (v.maxWidth - 40 - spazio * (colonne - 1)) / colonne;
+      return ListView(padding: const EdgeInsets.fromLTRB(20, 18, 20, 30), children: [
+        if (_vetrina == null && sospeso == null)
+          const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: CircularProgressIndicator(color: kOro)))
         else
-          for (final t in _temi)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: ListTile(
-                tileColor: const Color(0xFF1B1738),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Color(0xFF3F3578))),
-                leading: const Icon(Icons.search, color: kOro),
-                title: Text(t, style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                trailing: const Icon(Icons.chevron_right, color: kOroChiaro),
-                onTap: () => _nuovo(t),
-              ),
-            ),
-        if (_avviso != null) Text(_avviso!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFF9B9B))),
+          Wrap(spacing: spazio, runSpacing: 24, children: [for (final l in libri) SizedBox(width: larghezza, child: l)]),
+        if (_avviso != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: Text(_avviso!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFF9B9B))),
+          ),
       ]);
+    });
+  }
 
   /// I sospettati: toccarli li scarta (o li riporta tra le ipotesi).
   Widget _sospettati({bool tocco = true}) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -758,9 +760,6 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
             ]),
           ),
         const SizedBox(height: 14),
-        PulsanteOro(tr('Un altro caso'), onTap: () => _aggiornaCaso(() {
-              _caso = null;
-              _nessunoPronto = false;
-            })),
+        PulsanteOro(tr('Un altro caso'), onTap: _lascia),
       ]);
 }

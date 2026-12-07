@@ -42,10 +42,11 @@ const archivio = (env) => env.ASPETTO.get(env.ASPETTO.idFromName("aspetto"));
 const raccolta = (env) => env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
 
 /** Prompt inglese per FLUX dalla storia del caso (Workers AI, non passa da Mira). */
-export async function promptCaso(env, caso, tipo) {
+export async function promptCaso(env, caso, tipo, nota = "") {
   const t = await chiediAI(env,
     "You write prompts for the FLUX image model. Write ONE English prompt (max 70 words), concrete visual description only, " +
     "no people's faces in close-up, no blood, no text or letters. The image is " + TIPI_CASO[tipo].cosa + ".\n" +
+    (nota ? "The game's editor wants this, follow it closely (it may be in Italian): «" + nota + "».\n" : "") +
     "Detective story (Italian): title «" + caso.titolo + "», setting «" + (caso.tema || "") + "», intro: " + String(caso.intro || "").slice(0, 700) +
     '\nReply only with JSON {"prompt": "..."}.', 300);
   const p = (jsonAI(t)?.prompt || "").toString().trim() ||
@@ -71,6 +72,7 @@ export async function copertineCasi(env, { perGiro = PER_GIRO } = {}) {
     indice.fatte[chiave] = Date.now(); delete indice.lavori[chiave]; esito.salvate++;
   };
   let spento = false;
+  if (indice.proposte && Object.keys(indice.proposte).length) await ritiraProposte(env, ar, indice);
   // 1) lavori già in coda sul servizio immagini
   for (const [chiave, l] of Object.entries(indice.lavori)) {
     if (spento) break;
@@ -105,11 +107,125 @@ export async function copertineCasi(env, { perGiro = PER_GIRO } = {}) {
   return esito;
 }
 
-/** GET /api/casi/img/<id>/<copertina|sfondo>: pubblica, in cache un giorno. */
+// ---- Pannello admin (7/12/2026, Andrei): vedere e cambiare copertina e sfondo di ogni caso.
+// «Rifai con Mira» chiede 3 proposte (con una nota facoltativa che il prompt deve seguire); l'admin ne sceglie
+// una, la vecchia resta come «prima» per tornare indietro. Le proposte si ritirano a ogni apertura del pannello
+// e a ogni giro del cron.
+const PROPOSTE = 3;
+const chiaveOk = (id, tipo) => /^caso-\d{1,7}$/.test(id || "") && Object.hasOwn(TIPI_CASO, tipo || "");
+
+async function ritiraProposte(env, ar, indice) {
+  indice.proposte ||= {};
+  for (const [chiave, p] of Object.entries(indice.proposte)) {
+    for (const l of p.lavori || []) {
+      if (l.pronta || l.errore) continue;
+      if (Date.now() - l.quando > LAVORO_SCADUTO) { l.errore = "scaduta"; continue; }
+      const x = await immaginePod(env, { lavoro: l.lavoro }, { sfondo: true });
+      if (x.status === 200) {
+        const dati = daBase64(x.immagine), tipo = tipoDaByte(dati);
+        if (!tipo) { l.errore = "formato"; continue; }
+        await ar.fetch(new Request("https://x/caso-salva", { method: "POST", body: dati,
+          headers: { "x-meta": encodeURIComponent(JSON.stringify({ chiave: chiave + ":" + l.n, tipo, prompt: l.prompt })) } }));
+        l.pronta = true;
+      } else if (x.status === 404) l.errore = "persa";
+      else if (x.status === 503) return;
+    }
+  }
+}
+
+/** /api/gestione/casi-copertine (GET elenco, POST {azione: rifai|scegli|ripristina|scarta, id, tipo, nota, n}). */
+export async function copertineAdmin(env, req) {
+  if (!env.ASPETTO || !env.RACCOLTA) return Response.json({ errore: "Archivio immagini non collegato." }, { status: 503 });
+  const ar = archivio(env);
+  const indice = await (await ar.fetch("https://x/casi-indice")).json();
+  indice.fatte ||= {}; indice.lavori ||= {}; indice.proposte ||= {}; indice.prima ||= {};
+  const salvaIndice = () => ar.fetch(new Request("https://x/casi-indice", { method: "POST", body: JSON.stringify(indice) }));
+  const copia = async (da, a) => {
+    const r = await ar.fetch("https://x/caso/" + da);
+    if (!r.ok) return false;
+    await ar.fetch(new Request("https://x/caso-salva", { method: "POST", body: await r.arrayBuffer(),
+      headers: { "x-meta": encodeURIComponent(JSON.stringify({ chiave: a, tipo: r.headers.get("content-type") || "image/jpeg" })) } }));
+    return true;
+  };
+  if (req.method === "POST") {
+    let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
+    const { id, tipo } = b, chiave = id + ":" + tipo;
+    if (!chiaveOk(id, tipo)) return Response.json({ errore: "Caso o tipo non valido." }, { status: 400 });
+    if (b.azione === "rifai") {
+      const r = await raccolta(env).fetch(new Request("https://x/api/casi-revisione?filtro=tutti"));
+      const caso = ((await r.json()).casi || []).find((c) => c.id === id);
+      if (!caso) return Response.json({ errore: "Caso non trovato." }, { status: 404 });
+      const nota = String(b.nota || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 300);
+      const vecchie = indice.proposte[chiave];
+      for (const l of (vecchie && vecchie.lavori) || []) if (l.pronta) await ar.fetch(new Request("https://x/caso-togli", { method: "POST", body: JSON.stringify({ chiave: chiave + ":" + l.n }) }));
+      const { larghezza, altezza } = TIPI_CASO[tipo], lavori = [];
+      for (let n = 1; n <= PROPOSTE; n++) {
+        const prompt = await promptCaso(env, caso, tipo, nota);
+        const x = await immaginePod(env, { prompt, larghezza, altezza, riscrivi: false }, { sfondo: true });
+        if (x.status === 200) {
+          const dati = daBase64(x.immagine), t = tipoDaByte(dati);
+          if (t) await ar.fetch(new Request("https://x/caso-salva", { method: "POST", body: dati, headers: { "x-meta": encodeURIComponent(JSON.stringify({ chiave: chiave + ":p" + n, tipo: t, prompt })) } }));
+          lavori.push({ n: "p" + n, prompt, quando: Date.now(), pronta: Boolean(t), errore: t ? undefined : "formato" });
+        } else if (x.status === 202 && x.lavoro) lavori.push({ n: "p" + n, lavoro: x.lavoro, prompt, quando: Date.now() });
+        else { if (!lavori.length) return Response.json({ errore: x.errore || "Mira è spenta: riprova quando è accesa." }, { status: 503 }); break; }
+      }
+      indice.proposte[chiave] = { nota, quando: Date.now(), lavori };
+      await salvaIndice();
+      return Response.json({ ok: true, proposte: lavori.length });
+    }
+    if (b.azione === "scegli") {
+      const p = indice.proposte[chiave], l = p && (p.lavori || []).find((x) => x.n === b.n && x.pronta);
+      if (!l) return Response.json({ errore: "Proposta non pronta." }, { status: 404 });
+      if (indice.fatte[chiave] && await copia(chiave, chiave + ":prima")) indice.prima[chiave] = Date.now();
+      if (!(await copia(chiave + ":" + l.n, chiave))) return Response.json({ errore: "Proposta sparita." }, { status: 404 });
+      indice.fatte[chiave] = Date.now(); delete indice.lavori[chiave];
+      for (const x of p.lavori) if (x.pronta) await ar.fetch(new Request("https://x/caso-togli", { method: "POST", body: JSON.stringify({ chiave: chiave + ":" + x.n }) }));
+      delete indice.proposte[chiave];
+      await salvaIndice();
+      return Response.json({ ok: true });
+    }
+    if (b.azione === "ripristina") {
+      if (!indice.prima[chiave] || !(await copia(chiave + ":prima", chiave))) return Response.json({ errore: "Non c'è una versione precedente." }, { status: 404 });
+      indice.fatte[chiave] = Date.now(); delete indice.prima[chiave];
+      await salvaIndice();
+      return Response.json({ ok: true });
+    }
+    if (b.azione === "scarta") {
+      for (const x of (indice.proposte[chiave] || {}).lavori || []) if (x.pronta) await ar.fetch(new Request("https://x/caso-togli", { method: "POST", body: JSON.stringify({ chiave: chiave + ":" + x.n }) }));
+      delete indice.proposte[chiave];
+      await salvaIndice();
+      return Response.json({ ok: true });
+    }
+    return Response.json({ errore: "Azione sconosciuta." }, { status: 400 });
+  }
+  await ritiraProposte(env, ar, indice);
+  await salvaIndice();
+  const r = await raccolta(env).fetch(new Request("https://x/api/casi-revisione?filtro=tutti"));
+  const casi = ((await r.json()).casi || []).filter((c) => c.stato !== "no" && /^caso-\d+$/.test(c.id || ""));
+  casi.sort((a, b) => (a.stato === "ok" ? 0 : 1) - (b.stato === "ok" ? 0 : 1) || +b.id.slice(5) - +a.id.slice(5));
+  return Response.json({ casi: casi.map((c) => ({
+    id: c.id, titolo: c.titolo || "", stato: c.stato || "",
+    immagini: Object.fromEntries(Object.keys(TIPI_CASO).map((t) => {
+      const k = c.id + ":" + t, p = indice.proposte[k];
+      return [t, { fatta: indice.fatte[k] || 0, inCoda: Boolean(indice.lavori[k]), prima: Boolean(indice.prima[k]),
+        proposte: p ? { nota: p.nota, quando: p.quando, voci: p.lavori.map((l) => ({ n: l.n, pronta: Boolean(l.pronta), errore: l.errore || "" })) } : null }];
+    })),
+  })) });
+}
+
+/** GET /api/gestione/caso-img?chiave=caso-12:copertina[:p1|:prima] (solo admin, niente cache). */
+export async function immagineCasoAdmin(env, chiave) {
+  if (!env.ASPETTO || !/^caso-\d{1,7}:(copertina|sfondo)(:(p[1-4]|prima))?$/.test(chiave || "")) return new Response("non trovata", { status: 404 });
+  const r = await archivio(env).fetch("https://x/caso/" + chiave);
+  if (!r.ok) return new Response("non trovata", { status: 404 });
+  return new Response(r.body, { headers: { "content-type": r.headers.get("content-type") || "image/jpeg", "cache-control": "no-store" } });
+}
+
+/** GET /api/casi/img/<id>/<copertina|sfondo>: pubblica, in cache un'ora (l'admin può cambiarla). */
 export async function immagineCaso(env, percorso) {
   const m = /^\/api\/casi\/img\/(caso-\d{1,7})\/(copertina|sfondo)$/.exec(percorso);
   if (!m || !env.ASPETTO) return new Response("non trovata", { status: 404 });
   const r = await archivio(env).fetch("https://x/caso/" + m[1] + ":" + m[2]);
   if (!r.ok) return new Response("non trovata", { status: 404, headers: { "cache-control": "max-age=300" } });
-  return new Response(r.body, { headers: { "content-type": r.headers.get("content-type") || "image/jpeg", "cache-control": "public, max-age=86400" } });
+  return new Response(r.body, { headers: { "content-type": r.headers.get("content-type") || "image/jpeg", "cache-control": "public, max-age=3600" } });
 }
