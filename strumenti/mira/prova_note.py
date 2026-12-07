@@ -22,7 +22,7 @@ while True:
     da = d["n"]
 scelti, viste = [], set()
 for x in tutti:
-    if x.get("lingue") and len(x.get("indizi") or []) == 5 and x.get("parola") not in viste and x.get("stato") in ("nuovo", "ok", "approvato"):
+    if x.get("lingue") and len(x.get("indizi") or []) == 5 and x.get("parola") not in viste and x.get("stato") != "no":
         scelti.append(x); viste.add(x.get("parola"))
     if len(scelti) == len(NOTE):
         break
