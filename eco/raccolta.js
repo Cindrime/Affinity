@@ -521,7 +521,8 @@ export async function rotte(rac, pth, req, token, ora) {
             const id = k.slice(4);
             if (await txn.get("tu:" + id)) continue;
             const v = await txn.get(chiaveQ(id));
-            if (enigmaValido(v) && !soluzioneClassica(v)) liberi.push(v);
+            // come per duelli e Daily: con monete in palio solo enigmi che valgono in tutte le lingue
+            if (enigmaValido(v) && !soluzioneClassica(v) && internazionale(v)) liberi.push(v);
           }
           const min = Math.max(1, Math.min(n, +(u.searchParams.get("min") || n)));
           if (liberi.length < min) return { enigmi: [], mancano: min - liberi.length };
@@ -547,7 +548,7 @@ export async function rotte(rac, pth, req, token, ora) {
       let tot = 0, usati = 0;
       for (const [k, r] of await st.list({ prefix: "ris:" })) if (r && r.dest === "tornei") {
         const id = k.slice(4), v = await st.get(chiaveQ(id));
-        if (!enigmaValido(v) || soluzioneClassica(v)) continue;
+        if (!enigmaValido(v) || soluzioneClassica(v) || !internazionale(v)) continue;
         tot++; if (await st.get("tu:" + id)) usati++;
       }
       return R({ riservati: tot, usati, liberi: tot - usati });
