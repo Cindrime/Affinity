@@ -1,0 +1,28 @@
+{
+  "_nota": "Bozza dei prodotti da creare in App Store Connect (Allusive → Monetizzazione → Acquisti in-app). Gli ID devono essere IDENTICI a eco/config.js (PRODOTTI_APPSTORE) e lib/servizi/acquisti.dart. Prezzi in euro = fascia di prezzo Apple corrispondente; Apple calcola le altre valute. Nome max 30 caratteri, descrizione max 45. Per l'uscita: SOLO i 4 pacchetti di monete. Plus e i prodotti aethra_* servono solo quando Surrexi è aperta ai giocatori (oggi è spenta): crearli dopo.",
+  "alla_prima_uscita": [
+    {"id": "monete_1000", "tipo": "Consumabile", "prezzo_eur": "0,99", "monete": 1000,
+     "nome": {"it": "1.000 monete", "en": "1,000 coins", "es": "1.000 monedas", "pt-BR": "1.000 moedas", "fr": "1 000 pièces", "de": "1.000 Münzen"},
+     "descrizione": {"it": "Monete per il negozio di Allusive", "en": "Coins for the Allusive shop", "es": "Monedas para la tienda de Allusive", "pt-BR": "Moedas para a loja do Allusive", "fr": "Des pièces pour la boutique Allusive", "de": "Münzen für den Allusive-Shop"}},
+    {"id": "monete_3300", "tipo": "Consumabile", "prezzo_eur": "2,99", "monete": 3300,
+     "nome": {"it": "3.300 monete", "en": "3,300 coins", "es": "3.300 monedas", "pt-BR": "3.300 moedas", "fr": "3 300 pièces", "de": "3.300 Münzen"},
+     "descrizione": {"it": "3.000 monete + 300 in regalo", "en": "3,000 coins + 300 bonus", "es": "3.000 monedas + 300 de regalo", "pt-BR": "3.000 moedas + 300 de bônus", "fr": "3 000 pièces + 300 offertes", "de": "3.000 Münzen + 300 Bonus"}},
+    {"id": "monete_6000", "tipo": "Consumabile", "prezzo_eur": "4,99", "monete": 6000,
+     "nome": {"it": "6.000 monete", "en": "6,000 coins", "es": "6.000 monedas", "pt-BR": "6.000 moedas", "fr": "6 000 pièces", "de": "6.000 Münzen"},
+     "descrizione": {"it": "5.000 monete + 1.000 in regalo", "en": "5,000 coins + 1,000 bonus", "es": "5.000 monedas + 1.000 de regalo", "pt-BR": "5.000 moedas + 1.000 de bônus", "fr": "5 000 pièces + 1 000 offertes", "de": "5.000 Münzen + 1.000 Bonus"}},
+    {"id": "monete_13000", "tipo": "Consumabile", "prezzo_eur": "9,99", "monete": 13000,
+     "nome": {"it": "13.000 monete", "en": "13,000 coins", "es": "13.000 monedas", "pt-BR": "13.000 moedas", "fr": "13 000 pièces", "de": "13.000 Münzen"},
+     "descrizione": {"it": "10.000 monete + 3.000 in regalo", "en": "10,000 coins + 3,000 bonus", "es": "10.000 monedas + 3.000 de regalo", "pt-BR": "10.000 moedas + 3.000 de bônus", "fr": "10 000 pièces + 3 000 offertes", "de": "10.000 Münzen + 3.000 Bonus"}}
+  ],
+  "dopo_con_surrexi_aperta": [
+    {"id": "affinity_plus_mensile", "tipo": "Abbonamento auto-rinnovabile, gruppo «Allusive Plus», durata 1 mese", "prezzo_eur": "DA DECIDERE (proposta 2,99)",
+     "nome": {"it": "Allusive Plus", "en": "Allusive Plus", "es": "Allusive Plus", "pt-BR": "Allusive Plus", "fr": "Allusive Plus", "de": "Allusive Plus"},
+     "descrizione": {"it": "Surrexi con 100 messaggi al giorno", "en": "Surrexi with 100 messages a day", "es": "Surrexi con 100 mensajes al día", "pt-BR": "Surrexi com 100 mensagens por dia", "fr": "Surrexi avec 100 messages par jour", "de": "Surrexi mit 100 Nachrichten am Tag"}},
+    {"id": "aethra_pass", "tipo": "Consumabile", "prezzo_eur": "2,99"},
+    {"id": "aethra_60", "tipo": "Consumabile", "prezzo_eur": "1,99"},
+    {"id": "aethra_150", "tipo": "Consumabile", "prezzo_eur": "3,99"},
+    {"id": "aethra_7g", "tipo": "Consumabile", "prezzo_eur": "2,99"},
+    {"id": "aethra_28g", "tipo": "Consumabile", "prezzo_eur": "6,99"}
+  ],
+  "per_la_revisione": "Ogni prodotto vuole uno screenshot del negozio (va bene la schermata Negozio → Monete) e va aggiunto alla versione 1.x prima di inviarla in revisione."
+}
