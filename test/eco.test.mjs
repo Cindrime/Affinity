@@ -1025,6 +1025,29 @@ test("Pausa/ripresa della produzione di enigmi: tasto nel pannello, letto anche 
   assert.equal((await a.chiama("/api/aehtra/pausa-enigmi")).j.pausa, false);
 });
 
+test("Produzioni di Mira sulla A100: il guardiano legge gli interruttori e manda lo stato vero al pannello", async () => {
+  const a = crea();
+  const admin = await a.giocatore("admin1", { admin: true });
+  const k = "?k=segreto-di-prova";
+  assert.equal((await a.chiama("/api/produzione-mira")).status, 403, "senza chiave niente");
+  assert.equal((await a.chiama("/api/produzione-mira" + k)).j.enigmi.pausa, false);
+  await a.chiama("/api/gestione/pausa-enigmi", { token: admin.token, corpo: { pausa: true } });
+  await a.chiama("/api/gestione/casi-produzione", { token: admin.token, corpo: { pausa: true } });
+  let r = (await a.chiama("/api/produzione-mira" + k)).j;
+  assert.equal(r.enigmi.pausa, true); assert.equal(r.casi.pausa, true);
+  assert.equal((await a.chiama("/api/produzione-mira" + k, { corpo: { enigmi: { stato: "in pausa", processi: 2, dettaglio: "finisce «vulcano» <b>" }, casi: { stato: "ferma", processi: 0 } } })).status, 200);
+  const e = (await a.chiama("/api/gestione/pausa-enigmi-stato", { token: admin.token })).j;
+  assert.equal(e.pausa, true); assert.equal(e.macchina.stato, "in pausa"); assert.equal(e.macchina.processi, 2);
+  assert.ok(!e.macchina.dettaglio.includes("<"));
+  const c = (await a.chiama("/api/gestione/casi", { token: admin.token })).j;
+  assert.equal(c.produzione.pausa, true); assert.equal(c.produzione.macchina.stato, "ferma");
+  // una seconda macchina (A6000 solo enigmi): il pannello somma
+  await a.chiama("/api/produzione-mira" + k, { corpo: { nome: "A6000", enigmi: { stato: "lavora", processi: 3, dettaglio: "3 gruppi" } } });
+  const e2 = (await a.chiama("/api/gestione/pausa-enigmi-stato", { token: admin.token })).j;
+  assert.equal(e2.macchina.processi, 5); assert.equal(e2.macchina.stato, "lavora"); assert.match(e2.macchina.dettaglio, /A6000: 3 gruppi/);
+  assert.equal((await a.chiama("/api/gestione/casi", { token: admin.token })).j.produzione.macchina.stato, "ferma");
+});
+
 test("Rendi/togli admin a un giocatore, dalla scheda Giocatori del pannello nell'app", async () => {
   const a = crea();
   const admin = await a.giocatore("admin1", { admin: true });

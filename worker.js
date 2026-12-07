@@ -45,7 +45,7 @@ const ROTTE_POD = new Set([
   "/api/aehtra/dati-esito", "/api/aehtra/dati-elenco", "/api/aehtra/dati-scarica", "/api/aehtra/lotto-progresso", "/api/aehtra/lotto-stato", "/api/aehtra/chat",
   "/api/categorie-proposte", "/api/diario", "/api/diario-dati", "/api/difficolta", "/api/enigmi", "/api/enigmi-amati",
   "/api/enigmi-categoria", "/api/enigmi-crea-ora", "/api/enigmi-da-rivedere", "/api/enigmi-rivisto", "/api/espansioni-richieste", "/api/fb/eventi", "/api/lezioni",
-  "/api/casi", "/api/casi-da-rivedere", "/api/casi-rivisto",
+  "/api/casi", "/api/casi-da-rivedere", "/api/casi-rivisto", "/api/produzione-mira",
 ]);
 const casuale = () => crypto.randomUUID() + crypto.randomUUID();
 function prendiSegreti(env) {
@@ -1098,6 +1098,21 @@ export class Raccolta extends DurableObject {
     const er = (await st.get("qErrori")) || []; er.push({ parola: v.parola, indizio: (v.indizi || []).join(" / ").slice(0, 400), motivo: "tutto l'enigma: " + motivo }); await st.put("qErrori", er.slice(-200));
     await this.evento({ tipo: "enigma_rifare", enigma: v.id, parola: v.parola, motivo, indizi: v.indizi });
   }
+  // Stato delle produzioni di più macchine in uno solo (le macchine zitte da più di 5 minuti non contano).
+  static unisciMacchine(tutte, ora = Date.now()) {
+    const vive = Object.entries(tutte || {}).filter(([, m]) => m && ora - Date.parse(m.quando) < 5 * 60000);
+    if (!vive.length) return null;
+    const ordine = ["lavora", "si ferma", "in pausa", "ferma"];
+    const somma = (tipo) => {
+      const voci = vive.map(([n, m]) => [n, m[tipo]]).filter(([, x]) => x);
+      if (!voci.length) return null;
+      const attive = voci.filter(([, x]) => x.processi > 0 || x.stato !== "ferma");
+      const stato = voci.map(([, x]) => x.stato).sort((a, b) => (ordine.indexOf(a) + 9) % 9 - (ordine.indexOf(b) + 9) % 9)[0];
+      return { stato, processi: voci.reduce((n, [, x]) => n + (x.processi || 0), 0),
+        dettaglio: (vive.length > 1 ? (attive.length ? attive : voci).map(([n, x]) => n + ": " + x.dettaglio) : voci.map(([, x]) => x.dettaglio)).join(" · ").slice(0, 300) };
+    };
+    return { quando: vive.map(([, m]) => m.quando).sort().pop(), enigmi: somma("enigmi"), casi: somma("casi") };
+  }
   // Normalizza un caso arrivato dal pod (o riscritto): solo i campi attesi, testi puliti e corti.
   static pulisciCaso(x) {
     const t = (v, n = 400) => String(v == null ? "" : v).replace(/[<>\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
@@ -1165,7 +1180,27 @@ export class Raccolta extends DurableObject {
       const f = new URL(req.url).searchParams.get("filtro") || "nuovi", vuole = { nuovi: "nuovo", tenuti: "ok", scartati: "no", revisione: "revisione" }[f];
       const out = [];
       for (const [, v] of await st.list({ prefix: "gc:", reverse: true, limit: 500 })) if (f === "tutti" || v.stato === vuole) out.push(v);
-      return Response.json({ casi: out.slice(0, 100), conta: await conta(), produzione: (await st.get("pausaCasi")) || { pausa: false } });
+      const macchina = (await st.get("produzioneMacchina")) || null;
+      return Response.json({ casi: out.slice(0, 100), conta: await conta(),
+        produzione: { ...((await st.get("pausaCasi")) || { pausa: false }), macchina: macchina && { quando: macchina.quando, ...(macchina.casi || {}) } } });
+    }
+    // Interruttori del pannello e stato vero delle produzioni sulla A100 (guardiano_produzione.py, ogni minuto).
+    // (rotta interna sotto /api/casi perché passa da casi(): fuori la chiama /api/produzione-mira)
+    if (pth === "/api/casi-produzione-mira") {
+      if (req.method === "POST") {
+        const b = await leggi(); if (!b) return Response.json({ errore: "json" }, { status: 400 });
+        const pulisci = (x) => x && typeof x === "object" ? {
+          stato: String(x.stato || "").slice(0, 20), processi: Math.max(0, Math.min(20, +x.processi || 0)),
+          dettaglio: String(x.dettaglio || "").replace(/[<>\u0000-\u001f]/g, " ").slice(0, 160) } : null;
+        // più macchine (A100, A6000…): ognuna manda il suo stato col suo nome, il pannello li somma
+        const nome = String(b.nome || "A100").replace(/[^A-Za-z0-9 _-]/g, "").slice(0, 20) || "A100";
+        const tutte = (await st.get("produzioneMacchine")) || {};
+        tutte[nome] = { quando: new Date().toISOString(), enigmi: pulisci(b.enigmi), casi: pulisci(b.casi) };
+        await st.put("produzioneMacchine", tutte);
+        await st.put("produzioneMacchina", Raccolta.unisciMacchine(tutte));
+      }
+      return Response.json({ enigmi: (await st.get("pausaEnigmi")) || { pausa: false }, casi: (await st.get("pausaCasi")) || { pausa: false },
+        macchina: (await st.get("produzioneMacchina")) || null });
     }
     // interruttore della produzione di casi nuovi (pannello admin): il pod lo legge in /api/casi-da-rivedere
     if (pth === "/api/casi-pausa") {
@@ -2808,7 +2843,8 @@ export class Raccolta extends DurableObject {
         let j; try { j = await req.json(); } catch (e) { return new Response("json", { status: 400 }); }
         await st.put("pausaEnigmi", { pausa: !!j.pausa, quando: Date.now(), da: String(j.da || "pannello").slice(0, 20) });
       }
-      return Response.json((await st.get("pausaEnigmi")) || { pausa: false });
+      const macchina = (await st.get("produzioneMacchina")) || null;
+      return Response.json({ ...((await st.get("pausaEnigmi")) || { pausa: false }), macchina: macchina && { quando: macchina.quando, ...(macchina.enigmi || {}) } });
     }
     if (pth === "/api/aehtra/manutenzione") {
       const st = this.ctx.storage;
@@ -5693,6 +5729,12 @@ const Principale = {
       const h = new Headers(req.headers);
       h.set("x-aehtra-admin", TOKEN);
       req = new Request(req, { headers: h });
+    }
+    // Produzioni di Mira sulla A100 (7/12/2026): il guardiano legge gli interruttori del pannello e manda lo stato vero.
+    if (u.pathname === "/api/produzione-mira") {
+      if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
+      const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
+      return rac.fetch(new Request("https://x/api/casi-produzione-mira", { method: req.method, body: req.method === "POST" ? await req.text() : undefined }));
     }
     // Casi del Detective: il pod li carica e li rivede con il token, i giocatori leggono gli approvati.
     if (u.pathname === "/api/casi" || u.pathname === "/api/casi-da-rivedere" || u.pathname === "/api/casi-rivisto") {
