@@ -151,9 +151,9 @@ void main() {
   });
   tearDownAll(() {
     for (final l in _lingue) {
-      File('tool/qa/testi/$l.json')..createSync(recursive: true)..writeAsStringSync(const JsonEncoder.withIndent(' ').convert(risultati[l]));
+      File('tool/qa/testi${Platform.environment['AFFINITY_VUOTO'] == '1' ? '-vuoto' : ''}/$l.json')..createSync(recursive: true)..writeAsStringSync(const JsonEncoder.withIndent(' ').convert(risultati[l]));
     }
-    File('tool/qa/testi/errori.json').writeAsStringSync(const JsonEncoder.withIndent(' ').convert(errori));
+    File('tool/qa/testi${Platform.environment['AFFINITY_VUOTO'] == '1' ? '-vuoto' : ''}/errori.json').writeAsStringSync(const JsonEncoder.withIndent(' ').convert(errori));
   });
   final viste = <String, Widget Function(Gioco)>{
     'SchermataAltreModalita': (g) => SchermataAltreModalita(gioco: g),
@@ -248,7 +248,10 @@ void main() {
       final dati = Directory.systemTemp.createTempSync('affinity-qa');
       addTearDown(() => dati.deleteSync(recursive: true));
       PathProviderPlatform.instance = _Percorsi(dati.path);
-      SharedPreferences.setMockInitialValues({'affinity-percorso-ospite-solo': 10, 'affinity-percorso-ospite-vittorie': 10, 'allusive-lingua': lingua});
+      // AFFINITY_VUOTO=1: installazione nuova, profilo vuoto
+      SharedPreferences.setMockInitialValues(Platform.environment['AFFINITY_VUOTO'] == '1'
+          ? {'allusive-lingua': lingua}
+          : {'affinity-percorso-ospite-solo': 10, 'affinity-percorso-ospite-vittorie': 10, 'allusive-lingua': lingua});
       Lingua.perProve(lingua, lingua == 'it' ? const {} : _testiLingua[lingua]!);
       if (!_giochi.containsKey(lingua)) {
         // come sul telefono dopo il primo avvio: il motore della lingua è già scaricato
