@@ -559,6 +559,20 @@ def log(msg):
     print(time.strftime("%H:%M:%S"), msg, flush=True)
 
 
+def aspetta_se_in_pausa():
+    """Tasto Pausa/Riprendi del pannello admin (guardiano_produzione.py, PR Affinity 56): con il file
+    PAUSA_ENIGMI nella cartella di lavoro si finisce la parola in corso e si aspetta prima della prossima."""
+    if not os.path.exists("PAUSA_ENIGMI"):
+        return
+    segno = f"/tmp/enigmi_v2_in_pausa_{os.getpid()}"
+    open(segno, "w").close()
+    log("in pausa (PAUSA_ENIGMI)")
+    while os.path.exists("PAUSA_ENIGMI"):
+        time.sleep(30)
+    os.remove(segno)
+    log("ripresa")
+
+
 def main():
     if sys.argv[1] == "--invia-lotto":  # manda nella coda dell'admin un lotto già controllato
         enigmi = [e for f in sys.argv[2:] for e in json.load(open(f))]
@@ -577,6 +591,7 @@ def main():
         voci = scelta
     gia_inviati = set()
     for voce in voci:
+        aspetta_se_in_pausa()
         t0 = time.time()
         extra = {}
         if isinstance(voce, dict):
