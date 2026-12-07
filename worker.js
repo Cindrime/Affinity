@@ -89,6 +89,15 @@ const GOOGLE_WEB_CLIENT_ID_AEHTRA = "35793393749-gqsv32q9mogrqhm95k3dq4bevmd6tei
 // Unica email che sblocca il pannello admin nell'app Aethra Lab (vedi
 // /api/aehtra/account-google: solo chi accede con questo account Google si
 // vede restituire la chiave admin, usata poi per /api/aehtra/admin).
+// Email del codice per la nuova password, nella lingua dell'app (rotta /api/acc/recupera).
+const MAIL_RECUPERO = {
+  it: ["Allusive · codice per la nuova password", "Ciao @{nick},\n\nil tuo codice per scegliere una nuova password è: {codice}\n\nVale 15 minuti. Se non l'hai chiesto tu, ignora questa email."],
+  en: ["Allusive · code for your new password", "Hi @{nick},\n\nyour code to choose a new password is: {codice}\n\nIt is valid for 15 minutes. If you didn't ask for it, just ignore this email."],
+  es: ["Allusive · código para tu nueva contraseña", "Hola @{nick}:\n\ntu código para elegir una nueva contraseña es: {codice}\n\nEs válido durante 15 minutos. Si no lo has pedido tú, ignora este correo."],
+  pt: ["Allusive · código para a sua nova senha", "Olá @{nick},\n\no seu código para escolher uma nova senha é: {codice}\n\nÉ válido por 15 minutos. Se não foi você que pediu, ignore este e-mail."],
+  fr: ["Allusive · code pour ton nouveau mot de passe", "Salut @{nick},\n\nton code pour choisir un nouveau mot de passe est : {codice}\n\nIl est valable 15 minutes. Si tu ne l'as pas demandé, ignore cet e-mail."],
+  de: ["Allusive · Code für dein neues Passwort", "Hallo @{nick},\n\ndein Code für ein neues Passwort lautet: {codice}\n\nEr ist 15 Minuten gültig. Wenn du ihn nicht angefordert hast, ignoriere diese E-Mail einfach."],
+};
 const ADMIN_EMAIL_AEHTRA = "sascau1607@gmail.com";
 // Accensione/spegnimento del pod RunPod da /pod.html, senza passare dal sito di RunPod.
 let RUNPOD_API_KEY = ""; // su Cloudflare: segreto RUNPOD_API_KEY
@@ -3653,7 +3662,7 @@ export class Utenti extends DurableObject {
     if (p === "recupera") {
       // idea 97: codice di 6 cifre via email (serve una chiave Resend nei segreti di Cloudflare)
       const email = String(b.email || "").trim().toLowerCase();
-      if (!this.env.RESEND_API_KEY || !this.env.EMAIL_MITTENTE) return J({ errore: "Il recupero della password non è ancora attivo." }, 501);
+      if (!this.env.RESEND_API_KEY) return J({ errore: "Il recupero della password non è ancora attivo." }, 501);
       if (!okMail(email)) return J({ errore: "Email non valida." }, 400);
       const f = await this.tentativi("rc-" + email);
       if (f.n >= 3) return J({ errore: "Hai già chiesto un codice: controlla la posta o riprova tra 10 minuti." }, 429);
@@ -3662,11 +3671,14 @@ export class Utenti extends DurableObject {
       if (rec && rec.provider !== "google") {
         const codice = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
         await st.put("rc:" + email, { h: hex(await crypto.subtle.digest("SHA-256", enc(codice + rec.id))), t: Date.now(), n: 0 });
-        await fetch("https://api.resend.com/emails", {
+        const m = MAIL_RECUPERO[MAIL_RECUPERO[b.lingua] ? b.lingua : "it"];
+        const r = await fetch("https://api.resend.com/emails", {
           method: "POST", headers: { authorization: "Bearer " + this.env.RESEND_API_KEY, "content-type": "application/json" },
-          body: JSON.stringify({ from: this.env.EMAIL_MITTENTE, to: email, subject: "Allusive · codice per la nuova password",
-            text: "Ciao @" + rec.nick + ",\n\nil tuo codice per scegliere una nuova password è: " + codice + "\n\nVale 15 minuti. Se non l'hai chiesto tu, ignora questa email." }),
-        }).catch(() => null);
+          body: JSON.stringify({ from: this.env.EMAIL_MITTENTE || "Allusive <noreply@giveme1m.it>", to: email, subject: m[0],
+            text: m[1].replace("{nick}", rec.nick).replace("{codice}", codice) }),
+        }).catch(e => ({ ok: false, status: 0, text: async () => String(e) }));
+        // esito visibile nei log del Worker (Cloudflare → affinity → Logs) se Resend rifiuta l'invio
+        if (!r.ok) console.log("recupera: Resend ha rifiutato l'invio", r.status, (await r.text()).slice(0, 300));
       }
       // stessa risposta che l'email esista o no (non si scopre chi è registrato)
       return J({ ok: true });
