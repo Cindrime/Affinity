@@ -566,6 +566,9 @@ def main():
     if isinstance(dati.get("parole"), list):  # elenco nuovo: si scelgono le voci da DA ad A (escluso)
         da, a = (int(scelta[0]), int(scelta[1])) if len(scelta) >= 2 else (0, len(dati["parole"]))
         voci = dati["parole"][da:a]
+        # parole già pronte da un giro precedente (ENIGMI_V2_SALTA="origami,ritratto"): non si rifanno
+        salta = {w.strip().lower() for w in os.environ.get("ENIGMI_V2_SALTA", "").split(",") if w.strip()}
+        voci = [v for v in voci if not ({str(w).lower() for w in v["parole"].values() if w} & salta)]
     else:
         voci = scelta
     gia_inviati = set()
