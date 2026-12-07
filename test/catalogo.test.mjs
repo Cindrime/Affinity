@@ -171,7 +171,7 @@ test("catalogo fase 2: sfondo animato (immagine + video LTX) e ritratto, a monet
   assert.equal(v1.status, 202, JSON.stringify(v1.j));
   assert.match(a.pod[1].url, /\/v1\/surrexi2\/video$/);
   assert.equal(a.pod[1].altezza, 1024);
-  assert.match(a.pod[1].prompt, /^la neve cade\. Gentle seamless/);
+  assert.match(a.pod[1].prompt, /^la neve cade\. Subtle ambient loop/);
   const v2 = await a.chiama("/api/gestione/studio-genera-video", { token: ad.token, corpo: { lavoro: v1.j.lavoro } });
   assert.equal(v2.status, 200);
   assert.equal(v2.j.video, MP4);
