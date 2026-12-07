@@ -6,7 +6,10 @@
 // Se il cervello scelto non c'è, si usa l'altro: il gioco non resta mai muto se uno dei due è acceso.
 
 export const CERVELLI = ["mira", "surrexi"];
-const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+// Id delle macchine Thunder: come server/thunder.js di Surrexi. La A100 di Mira ha un id corto
+// (es. «5qbvdn14»), non un UUID lungo: con il controllo vecchio finiva trattata come RunPod (404).
+export const ID_THUNDER = /^[a-z0-9](?:[a-z0-9-]{4,38}[a-z0-9])$/i;
+const UUID = ID_THUNDER;
 const memo = { surrexi: { t: 0, url: "", ok: false } };
 
 /** Indirizzo del gateway di Mira adesso, oppure null se è spenta o non collegata. */

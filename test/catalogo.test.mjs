@@ -9,7 +9,7 @@ const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3
 const MP4 = Buffer.from([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d, 9, 9]).toString("base64");
 const PNG2 = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 4, 5, 6]).toString("base64");
 
-function ambiente() {
+function ambiente(pod0 = { id: "dziri4eaet9her", token: "tok" }) {
   const pod = [];
   const D = new Aspetto({ storage: storage() }, {});
   const a = crea({
@@ -20,7 +20,7 @@ function ambiente() {
       if (p.includes("Traduci")) return { response: '{"nome":{"en":"Ice Cup","es":"Copa de hielo","pt":"Taça de gelo","fr":"Coupe de glace","de":"Eispokal"}}' };
       return { response: "" };
     } },
-    AEHTRA_CHATPOD: { attuale: async () => ({ id: "dziri4eaet9her", token: "tok" }) },
+    AEHTRA_CHATPOD: { attuale: async () => pod0 },
     FETCH_POD: async (url, opz) => {
       pod.push({ ...JSON.parse(opz.body), url });
       if (url.endsWith("/video")) return JSON.parse(opz.body).lavoro ? Response.json({ video: MP4, seme: 2, ms: 50000 }) : Response.json({ lavoro: "abcdef123456", davanti: 0 }, { status: 202 });
@@ -195,4 +195,12 @@ test("catalogo fase 2: sfondo animato (immagine + video LTX) e ritratto, a monet
   await a.chiama("/api/gestione/aspetto-approva", { token: ad.token, corpo: { tipo: "scritta", chiave: "home.titolo", testo: "Ciao" } });
   assert.equal((await a.chiama("/api/aspetto/img/" + vid.j.impronta)).status, 200);
   assert.equal(pulisciPremio({ tipo: "sfondo", nome: "x", img, video: "nonvalido" })[1], "Video dello sfondo non valido.");
+});
+
+test("catalogo: immagini dalla A100 su Thunder con id corto (5qbvdn14), non da RunPod", async () => {
+  const a = ambiente({ provider: "thunder", id: "5qbvdn14", token: "tok" });
+  const ad = await a.giocatore("capo", { admin: true });
+  const g = await a.chiama("/api/gestione/aspetto-genera-immagine", { token: ad.token, corpo: { prompt: "una medaglia viola", oggetto: "medaglia" } });
+  assert.equal(g.status, 200, JSON.stringify(g.j));
+  assert.equal(a.pod[0].url, "https://5qbvdn14-8000.thundercompute.net/v1/surrexi2/immagini");
 });
