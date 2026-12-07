@@ -582,10 +582,11 @@ def storia(o, parole, buone, rec, t0):
     for giro in range(4):
         rev = mira(REVISORA_G, json.dumps({"ossatura": o, "parole_nascoste": pw, "introduzione": intro, "capitoli": capitoli}, ensure_ascii=False), pensa=True)
         rec[f"revisione_{giro + 1}"] = rev
-        if rev.get("ok") or not rev.get("problemi") or giro == 3:
+        gravi = [p for p in rev.get("problemi", []) if str(p.get("gravita", "grave")).lower() != "lieve"]
+        if not gravi or giro == 3:
             break  # il 4° giro è solo il giudizio finale sul testo corretto
-        for dove in {str(p.get("dove")) for p in rev["problemi"]}:
-            desc = "; ".join(p["descrizione"] for p in rev["problemi"] if str(p.get("dove")) == dove)
+        for dove in {str(p.get("dove")) for p in gravi}:
+            desc = "; ".join(p.get("descrizione", "") for p in gravi if str(p.get("dove")) == dove)
             if dove.lower().startswith("intro"):
                 nuova = rifinisci(ripara_parole(pulisci(mira(v3.CORREGGI % desc, intro, testo=True)), rec, dove), rec, dove)
                 if len(nuova) <= 800:
@@ -606,7 +607,8 @@ def storia(o, parole, buone, rec, t0):
     ultima = rev  # giudica l'ultima revisione fatta (prima si guardava sempre la 2ª)
     # i problemi «ossatura» qui non si riscrivono: la logica è garantita dal programma; si registrano.
     # Bloccano solo i problemi gravi: quelli lievi restano annotati per chi approva nel pannello.
-    rev_ok = ultima.get("ok") or not [p for p in ultima.get("problemi", []) if str(p.get("dove")).lower() != "ossatura"
+    # Mira a volte scrive "ok": true ma elenca problemi gravi: contano i problemi, non il sì
+    rev_ok = not [p for p in ultima.get("problemi", []) if str(p.get("dove")).lower() != "ossatura"
                                       and str(p.get("gravita", "grave")).lower() != "lieve"]
     nome_c = v3.nome_di(o, o["colpevole_id"])
     base = {"introduzione": intro, "capitoli": capitoli, "sospettati": o["sospettati"]}
