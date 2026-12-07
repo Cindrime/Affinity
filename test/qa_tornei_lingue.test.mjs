@@ -164,7 +164,9 @@ test('torneo a eliminazione con sei lingue: ogni sfida nella lingua di ciascuno,
       if (mia && mia.indizi.length) { assert.equal(mia.indizi[0], inLingua(tr.enigmi[mia.mano], la).indizi[0], la + ': indizi nella sua lingua'); controllate++; }
       // b prova la parola di a (se diversa): non vale per lui
       const pa = inLingua(e, la).parola, pb = inLingua(e, lb).parola;
-      if (pa !== pb && !inLingua(e, lb).forme.includes(pa)) {
+      // (accenti a parte: «agua» e «água» sono la stessa risposta, e vale senza accenti)
+      const senza = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      if (senza(pa) !== senza(pb) && !inLingua(e, lb).forme.some((f) => senza(f) === senza(pa))) {
         const r = (await mossa(gb, { parola: pa, mano: s.enigma })).j;
         if (r.giusta !== undefined) assert.equal(r.giusta, false, `${lb}: «${pa}» non vale`);
       }

@@ -162,7 +162,9 @@ class _SchermataAmiciState extends State<SchermataAmici> {
           enigma: e,
           modo: Modo.classic,
           titolo: 'SFIDA CON @${avversario.toString().toUpperCase()}',
-          onFine: (p) => esito = {'risolta': p.risolta, 'indizi': p.indiziUsati, 'tentativi': p.tentativi.length, 'secondi': p.durata.inSeconds},
+          onFine: (p) => esito = {'risolta': p.risolta, 'indizi': p.indiziUsati, 'tentativi': p.tentativi.length, 'secondi': p.durata.inSeconds,
+            // il server controlla la parola prima di dare la vittoria (QA 7/12)
+            if (p.risolta && p.tentativi.isNotEmpty) 'parola': p.tentativi.last.parola},
         ),
       ));
     }

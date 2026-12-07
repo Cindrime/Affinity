@@ -151,8 +151,8 @@ test('economia: partite idempotenti e tetto giornaliero anche con enigmi inventa
   assert.ok(await saldo(a, u) <= 600, 'tetto giornaliero: ' + await saldo(a, u));
 });
 
-// Difetti trovati e non corretti qui (servono scelte di gioco): restano come «todo» finché non si decide.
-test('economia: il 2 contro 2 con i simulati non dà monete a chi dice di aver risolto senza risposta', { todo: 'stanza-mossa accetta «risolta» senza controllare la parola: 40 monete a partita contro i simulati' }, async () => {
+// Buchi di monete chiusi il 7/12 (prima erano «todo»).
+test('economia: il 2 contro 2 con i simulati non dà monete a chi dice di aver risolto senza risposta', async () => {
   const a = crea(); await accendi(a);
   const u = await a.giocatore('qastanza', { saldoServer: true });
   const prima = await saldo(a, u);
@@ -175,16 +175,57 @@ test('economia: il 2 contro 2 con i simulati non dà monete a chi dice di aver r
   assert.equal(await saldo(a, u), prima, 'monete ricevute: ' + (await saldo(a, u) - prima));
 });
 
-test('economia: una sfida tra amici non dà 30 monete senza una partita verificata', { todo: 'sfida-esito si fida del risultato del telefono e non ha tetto: due account amici fanno 30 monete a sfida' }, async () => {
+test('economia: una sfida tra amici non dà 30 monete senza una partita verificata', async () => {
   const a = crea(); await accendi(a);
   const x = await a.giocatore('qasfida1', { saldoServer: true }), y = await a.giocatore('qasfida2', { saldoServer: true });
   await api(a, x, 'amico-aggiungi', { codice: (await api(a, y, 'amici')).j.codice });
   for (let i = 0; i < 5; i++) {
-    const sf = (await api(a, x, 'sfida-crea', { nick: y.nick, enigma: 'inventato-' + i })).j.sfida;
+    assert.equal((await api(a, x, 'sfida-crea', { nick: y.nick, enigma: 'inventato-' + i })).j.errore, 'Enigma sconosciuto.');
+    const sf = (await api(a, x, 'sfida-crea', { nick: y.nick, enigma: percorsi.classica[i] })).j.sfida;
     await api(a, y, 'sfida-esito', { id: sf.id, risolta: false, indizi: 5, tentativi: 9, secondi: 100 });
     await api(a, x, 'sfida-esito', { id: sf.id, risolta: true, indizi: 1, tentativi: 1, secondi: 10 });
   }
   assert.equal(await saldo(a, x), 0, 'monete create: ' + await saldo(a, x));
+});
+
+test('economia: la sfida vinta con la parola giusta paga 30, al massimo 3 volte al giorno', async () => {
+  const a = crea(); await accendi(a);
+  const x = await a.giocatore('qasfida3', { saldoServer: true }), y = await a.giocatore('qasfida4', { saldoServer: true });
+  await api(a, x, 'amico-aggiungi', { codice: (await api(a, y, 'amici')).j.codice });
+  for (let i = 0; i < 5; i++) {
+    const id = percorsi.classica[i];
+    const sf = (await api(a, x, 'sfida-crea', { nick: y.nick, enigma: id })).j.sfida;
+    await api(a, y, 'sfida-esito', { id: sf.id, risolta: false, indizi: 5, tentativi: 9, secondi: 100 });
+    const r = await api(a, x, 'sfida-esito', { id: sf.id, risolta: true, indizi: 1, tentativi: 1, secondi: 10, parola: parolaIn(id, 'de'), lingua: 'de' });
+    assert.equal(r.j.sfida.esito, 'vinta');
+  }
+  assert.equal(await saldo(a, x), 90, 'tre premi da 30: ' + await saldo(a, x));
+});
+
+test('economia: il 2 contro 2 paga ancora chi risolve davvero (parola nella sua lingua)', async () => {
+  const a = crea(); await accendi(a);
+  const u = await a.giocatore('qastanza2', { saldoServer: true });
+  const prima = await saldo(a, u);
+  const ids = percorsi.classica.slice(0, 3);
+  assert.equal((await api(a, u, 'stanza-crea', { modo: '2v2', enigmi: ['inventato-1', 'inventato-2', 'inventato-3'] })).j.errore, 'Enigma sconosciuto.');
+  const vero = Date.now;
+  let vinte = 0;
+  try {
+    let t = vero();
+    for (let k = 0; k < 3; k++) {
+      const s = (await api(a, u, 'stanza-crea', { modo: '2v2', enigmi: ids })).j.stanza;
+      await api(a, u, 'stanza-avvia', { codice: s.codice });
+      for (let r = 0; r < 3; r++) {
+        t += 10000; Date.now = () => t;
+        await api(a, u, 'stanza-mossa', { codice: s.codice, risolta: true, best: 100, parola: parolaIn(ids[r], 'fr'), lingua: 'fr' });
+        t += 121000; Date.now = () => t;
+        const st = (await api(a, u, 'stanza-stato', { codice: s.codice })).j.stanza;
+        if (r === 2 && st && st.finito && st.vinto) vinte++;
+      }
+    }
+  } finally { Date.now = vero; }
+  const preso = await saldo(a, u) - prima;
+  assert.ok(preso > 0 && preso % 40 === 0, 'monete: ' + preso);
 });
 
 test('testi del server: chi gioca in inglese riceve messaggi in italiano', { todo: 'il server non conosce la lingua del giocatore: errori, posta e attività sono solo in italiano' }, async () => {
