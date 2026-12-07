@@ -88,7 +88,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
           leading: const Icon(Icons.translate, color: kOro),
           title: Text(tr('Lingua'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
           subtitle: Text(
-              Lingua.codice.value != 'it' ? tr('Menu ed enigmi in questa lingua; il caldo/freddo per ora è in italiano') : Lingua.sceltaAMano ? tr('Menu, enigmi e parole in questa lingua') : tr('Come il telefono: menu, enigmi e parole in questa lingua'),
+              Lingua.sceltaAMano ? tr('Menu, enigmi e parole in questa lingua') : tr('Come il telefono: menu, enigmi e parole in questa lingua'),
               style: const TextStyle(color: kSmorto, fontSize: 12.5)),
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
             Text(Lingua.nomi[Lingua.codice.value]!, style: const TextStyle(color: kOroChiaro)),

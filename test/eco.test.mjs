@@ -1772,3 +1772,29 @@ test("migrazione: dal salvataggio del telefono al massimo MIGRAZIONE_MAX monete"
   await a.chiama("/api/acc/economia-avvia", { token: capo.token, corpo: {} });
   assert.equal((await saldo(a, capo)).saldo.monete, 50000, "gli admin portano tutto");
 });
+
+test("tornei in più lingue: indizi, risposta e caldo/freddo nella lingua del giocatore", async () => {
+  const a = crea();
+  const { g, t } = await preparaTorneo(a, { capienza: 8 });
+  for (const u of g) await iscrivi(a, u, t);
+  const { readFile } = await import("node:fs/promises");
+  a.env.ASSETS = { fetch: async r => { try { return new Response(await readFile(new URL(".." + new URL(r.url).pathname, import.meta.url))); } catch { return new Response("no", { status: 404 }); } } };
+  const st = a.U.ctx.storage, tr = await st.get("tr:" + t.id);
+  const montagna = [...catalogoPercorsi.values()].find(e => e.parola === "montagna");
+  tr.enigmi[0] = { id: montagna.id, parola: montagna.parola, indizi: montagna.indizi, forme: montagna.forme, lingue: montagna.lingue };
+  await st.put("tr:" + t.id, tr);
+  const de = g[0], it = g[1];
+  const mossa = (u, corpo, lingua) => a.chiama("/api/acc/torneo-mossa", { token: u.token, corpo: { id: t.id, indice: 0, lingua, ...corpo } });
+  await mossa(de, { azione: "apri" }, "de");
+  const vista = (await a.chiama("/api/acc/torneo-stato?id=" + t.id, { token: de.token, corpo: { id: t.id, lingua: "de" } })).j.torneo;
+  assert.equal(vista.mio.enigmi[0].indizi[0], montagna.lingue.de.indizi[0], "indizi in tedesco");
+  a.orologio.ora += 10000;
+  const sbagliata = (await mossa(de, { azione: "prova", parola: "gipfel" }, "de")).j;
+  assert.equal(sbagliata.giusta, false);
+  assert.ok(sbagliata.percentuale > 30, "caldo/freddo tedesco: " + sbagliata.percentuale);
+  assert.equal((await mossa(de, { azione: "prova", parola: "montagna" }, "de")).j.giusta, false, "l'italiano non vale per il tedesco");
+  assert.equal((await mossa(de, { azione: "prova", parola: "Berg" }, "de")).j.giusta, true);
+  await mossa(it, { azione: "apri" }, "it");
+  a.orologio.ora += 10000;
+  assert.equal((await mossa(it, { azione: "prova", parola: "montagna" }, "it")).j.giusta, true);
+});

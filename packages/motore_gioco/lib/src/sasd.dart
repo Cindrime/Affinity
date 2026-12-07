@@ -257,11 +257,91 @@ class Sasd {
     }
     final indice = _indicePercentuale(t);
     if (indice == null) return Affinita(null, scritta);
+    // Lingue senza archivio di percentuali (en, es, pt, fr, de: dicembre 2026): si calcola dai vettori,
+    // in base a quante parole del vocabolario sono più vicine alla soluzione del tentativo.
+    if (percentuali == null) {
+      final pr = percentualeDaVettori(e.parola, t);
+      return Affinita(pr, equivalente == null ? t : scritta, correttaDa: t != scritta && equivalente == null ? scritta : null);
+    }
     final pct = percentuali?.leggi(e.parola, indice);
     return Affinita(pct, equivalente == null ? t : scritta,
         motivo: percentuali?.motivo(e.parola, indice),
         legame: percentuali?.legame(e.id, e.parola, t),
         correttaDa: t != scritta && equivalente == null ? scritta : null, datiMancanti: pct == null);
+  }
+
+  /// Vettore di una parola; per le risposte di più parole («pavo real») la media dei pezzi.
+  Float32List? _vettore(String parola) {
+    final p = normalizza(parola);
+    final parti = _indice.containsKey(p) ? [p] : p.split(RegExp(r"[\s-]+")).where((x) => x.length >= 2).toList();
+    final ids = [for (final x in parti) _indice[x]].whereType<int>().where((i) => _norme[i] > 0).toList();
+    if (ids.isEmpty) return null;
+    final v = Float32List(dim);
+    for (final i in ids) {
+      final o = i * dim;
+      for (var k = 0; k < dim; k++) {
+        v[k] += _vettori[o + k] / _norme[i];
+      }
+    }
+    var n = 0.0;
+    for (var k = 0; k < dim; k++) {
+      n += v[k] * v[k];
+    }
+    n = math.sqrt(n);
+    if (n == 0) return null;
+    for (var k = 0; k < dim; k++) {
+      v[k] /= n;
+    }
+    return v;
+  }
+
+  double _coseno(Float32List t, int i) {
+    final ni = _norme[i];
+    if (ni == 0) return -1;
+    var s = 0.0;
+    final o = i * dim;
+    for (var k = 0; k < dim; k++) {
+      s += t[k] * _vettori[o + k];
+    }
+    return s / ni;
+  }
+
+  /// Per ogni soluzione: le somiglianze di tutto il vocabolario, in ordine crescente (si calcola una volta).
+  final _classifiche = <String, Float32List>{};
+
+  /// Percentuale (0..99.9) di un tentativo rispetto alla soluzione, solo dai vettori: conta quante parole del
+  /// vocabolario sono più vicine alla soluzione del tentativo (r) e usa 99.9 × (1 − (ln(1+r)/ln(1+N))^1.5).
+  /// Così le 10 parole più vicine stanno sopra il 90%, le 100 più vicine sopra il 70%, una parola a caso vicino a 0.
+  /// La stessa formula sta nel server (eco/motore_lingue.js) per i tornei.
+  double? percentualeDaVettori(String soluzione, String tentativo) {
+    final t = _vettore(soluzione), g = _vettore(tentativo);
+    if (t == null || g == null) return null;
+    final ordinate = _classifiche.putIfAbsent(soluzione, () {
+      if (_classifiche.length > 20) _classifiche.remove(_classifiche.keys.first);
+      final s = Float32List(_norme.length);
+      for (var i = 0; i < s.length; i++) {
+        s[i] = _coseno(t, i);
+      }
+      s.sort();
+      return s;
+    });
+    var c = 0.0;
+    for (var k = 0; k < dim; k++) {
+      c += t[k] * g[k];
+    }
+    // quante parole hanno somiglianza maggiore (ricerca binaria sull'elenco crescente); la soluzione stessa non conta
+    var lo = 0, hi = ordinate.length;
+    while (lo < hi) {
+      final m = (lo + hi) >> 1;
+      if (ordinate[m] <= c + 1e-6) { lo = m + 1; } else { hi = m; }
+    }
+    final r = math.max(0, ordinate.length - lo - 1);
+    return percentualeDaPosizione(r, ordinate.length);
+  }
+
+  static double percentualeDaPosizione(int r, int n) {
+    final x = math.log(1 + r) / math.log(1 + n);
+    return (99.9 * (1 - math.pow(x.clamp(0.0, 1.0), 1.5)) * 100).round() / 100;
   }
 
   /// Scala del gioco web: ancore di calibrazione, poi partenza da 0 (le parole senza legame vanno vicino a 0).

@@ -16,7 +16,7 @@ import '../servizi/lingua.dart';
 /// Parole del catalogo adatte ai minigiochi (una sola parola, conosciuta dal SASD), con il loro tema.
 List<(String, String)> _parole(Gioco g) => [
       for (final e in g.catalogo.liberi)
-        if (!e.parola.contains(' ') && g.sasd.percentuali!.contiene(e.parola)) (e.parola, g.temaDi(e) ?? 'Varie'),
+        if (!e.parola.contains(' ') && (g.sasd.percentuali?.contiene(e.parola) ?? g.sasd.conosce(e.parola))) (e.parola, g.temaDi(e) ?? 'Varie'),
     ];
 
 /// Somiglianza 0..100 come la vede il giocatore (stessa scala delle percentuali del gioco).
