@@ -1,6 +1,8 @@
 // Lato Utenti (account): saldo del server, espansioni comprate e tornei online.
 // cx = { st, ora, token, uid, nick, rac(percorso, corpo?) }  — rac parla con la Raccolta con la chiave interna.
-import { enigmi as catalogo, rispostaEsatta } from "./percorsi.js";
+import { enigmi as catalogo, rispostaEsatta, inLingua, linguaValida } from "./percorsi.js";
+// Tornei in più lingue (7/12/2026): ogni giocatore vede indizi e soluzione nella sua lingua e risponde in quella.
+const lgDi = (t, uid) => (t.lingue && t.lingue[uid]) || "it";
 import { percentualeTorneo, taraturaPrivata } from "./affinita.js";
 import {QUOTA_QUALIFICAZIONE, POSTI_QUALIFICAZIONE, orariQualificazioni, prenotazione,
   ingressoGratis, rimborsaQualificazione, premiaQualificazione} from "./qualificazioni.js";
@@ -834,15 +836,17 @@ function vistaGiocatorePunteggio(t, uid, ora) {
   const enigmi = t.enigmi.map((e, i) => {
     const s = g.enigmi[i];
     if (!s) return { indice: i, stato: "da_aprire" };
-    const out = { indice: i, stato: s.finito ? (s.risolto ? "risolto" : "finito") : "in_corso", indizi: e.indizi.slice(0, s.indizi), tentativi: s.tentativi, punti: s.punti || 0 };
+    const v = inLingua(e, lgDi(t, uid));
+    const out = { indice: i, stato: s.finito ? (s.risolto ? "risolto" : "finito") : "in_corso", indizi: v.indizi.slice(0, s.indizi), tentativi: s.tentativi, punti: s.punti || 0 };
     if (!s.finito) out.secondiRimasti = Math.max(0, C.SECONDI_ENIGMA - Math.floor((ora - s.inizio) / 1000));
-    else out.soluzione = e.parola; // la soluzione solo dopo aver finito il proprio enigma
+    else out.soluzione = v.parola; // la soluzione solo dopo aver finito il proprio enigma
     return out;
   });
   return { enigmi, ...statPunteggio(t, uid), uscito: !!g.uscito };
 }
-function giusta(e, parola) {
-  return rispostaEsatta([e.parola, ...(e.forme || [])], parola);
+function giusta(e, parola, lingua = "it") {
+  const v = inLingua(e, lingua);
+  return rispostaEsatta([v.parola, ...(v.forme || [])], parola, v === e ? "it" : lingua);
 }
 function mossaPunteggio(t, uid, b, ora) {
   const g = t.giocatori[uid];
@@ -863,7 +867,7 @@ function mossaPunteggio(t, uid, b, ora) {
   if (!parola || parola.length > 64) return {errore: "Inserisci una parola di massimo 64 caratteri.", status: 400};
   s.tentativi++;
   const traccia = {enigma:i, ordine:s.tentativi, parola};
-  if (giusta(e, parola)) {
+  if (giusta(e, parola, lgDi(t, uid))) {
     s.finito = true; s.risolto = true; s.secondi = Math.max(1, Math.round((ora - s.inizio) / 1000));
     s.punti = s.secondi >= 4 ? C.puntiEnigmaTorneo(true, s.indizi, s.secondi) : 0;
     return { ok: true, giusta: true, traccia };
@@ -974,7 +978,7 @@ function vistaTabellone(t, uid, ora) {
           decisiva:!s.vincitore && mio.vinte + 1 - (s.a === uid ? s.serie.b : s.serie.a).vinte > rimangono - 1};
       }
 
-      const e = t.enigmi[s.enigma], x = s.g[uid];
+      const e = inLingua(t.enigmi[s.enigma], lgDi(t, uid)), x = s.g[uid];
       out.mia = { mano:s.enigma, ...(s.serie ? {pausaSecondi:Math.max(0,Math.ceil((s.inizio-ora)/1000))} : {}), scade: iso(s.scade), indizi: x ? e.indizi.slice(0, x.indizi) : [], tentativi: x ? x.tentativi : 0, finito: !!(x && x.finito), risolto: !!(x && x.risolto),
         ...(x && !x.finito ? { secondiRimasti: Math.max(0, C.SECONDI_ENIGMA - Math.floor((ora - x.inizio) / 1000)) } : {}),
         ...(x && x.finito ? { soluzione: e.parola } : {}) };
@@ -1010,7 +1014,7 @@ function mossaEliminazione(t, uid, b, ora) {
   if (!parola || parola.length > 64) return {errore: "Inserisci una parola di massimo 64 caratteri.", status: 400};
   x.tentativi++;
   const traccia = {chiave: "cielo-duello:" + t.id + ":" + s.enigma, enigma: s.enigma, ordine: x.tentativi, parola};
-  if (giusta(e, parola)) { x.msFine = Math.min(C.SECONDI_ENIGMA*1000, ora-x.inizio); x.finito = true; x.risolto = true; x.secondi = Math.max(1, Math.round((ora - x.inizio) / 1000)); return { ok: true, giusta: true, traccia }; }
+  if (giusta(e, parola, lgDi(t, uid))) { x.msFine = Math.min(C.SECONDI_ENIGMA*1000, ora-x.inizio); x.finito = true; x.risolto = true; x.secondi = Math.max(1, Math.round((ora - x.inizio) / 1000)); return { ok: true, giusta: true, traccia }; }
   return { ok: true, giusta: false, parolaSegreta: e.parola, traccia };
 }
 
@@ -1055,7 +1059,10 @@ export async function torneoStato(cx, b) {
   const t0 = await trovaTorneo(st, b);
   if (!t0) return no("Torneo non trovato.", 404);
   await avanza(cx, t0.id);
-  const t = await st.get(TK(t0.id));
+  let t = await st.get(TK(t0.id));
+  // la lingua del giocatore si ricorda nel torneo (indizi e risposte nella sua lingua)
+  if (b.lingua && t.iscritti.some((x) => x.id === uid) && lgDi(t, uid) !== linguaValida(b.lingua))
+    t = await st.transaction(async (txn) => { const x = await txn.get(TK(t0.id)); x.lingue = { ...(x.lingue || {}), [uid]: linguaValida(b.lingua) }; await txn.put(TK(t0.id), x); return x; });
   if (t.visibilita === "party" && t.creatore !== uid && !t.iscritti.some((x) => x.id === uid) && String(b.codice || "").toUpperCase() !== t.codice) return no("Torneo privato.", 403);
   return J({ torneo: await vistaPersonale(st, t, uid, ora, b.storicoSerie === true), regole: REGOLE_PUBBLICHE });
 }
@@ -1078,7 +1085,7 @@ export async function torneoMossa(cx, b) {
       const indice = t.formato === "punteggio" ? Number(b.indice)
         : t.tabellone.sfide.at(-1).find(s => !s.bye && !s.vincitore && (s.a === uid || s.b === uid))?.enigma;
       const e = t.enigmi[indice];
-      if (e && !giusta(e, parola)) {
+      if (e && !giusta(e, parola, b.lingua ? linguaValida(b.lingua) : lgDi(t, uid))) {
         bersaglio = e.parola;
         try {
           percentuale = await percentualeTorneo(cx.env, bersaglio, parola.normalize("NFC").toLowerCase(), {obbligatoria: !!taraturaPrivata(cx.env)});
@@ -1094,6 +1101,7 @@ export async function torneoMossa(cx, b) {
     const ricevuta = k && await txn.get(k);
     if (ricevuta) return ricevuta.firma === firma ? ricevuta.esito : {errore:"Invio già usato per un’altra mossa.",status:409};
     if (t.stato !== "in_corso") return { errore: t.stato === "iscrizioni" ? "Il torneo non è ancora iniziato." : "Il torneo è finito.", status: 409 };
+    if (b.lingua) t.lingue = { ...(t.lingue || {}), [uid]: linguaValida(b.lingua) };
     const esito = t.formato === "punteggio" ? mossaPunteggio(t, uid, b, ora) : mossaEliminazione(t, uid, b, ora);
     if (esito.errore) return esito;
     if (esito.traccia) {

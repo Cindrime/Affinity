@@ -3,7 +3,7 @@ import * as L from './ledger.js';
 import {nuovoRating, RATING_INIZIALE} from './config.js';
 import lessico from "./lessico_rivali.json" with {type:"json"};
 import legami from '../apps/gioco/assets/dati/relazioni.json' with {type:'json'};
-import {enigmi, percorsi, rispostaEsatta, internazionale} from './percorsi.js';
+import {enigmi, percorsi, rispostaEsatta, internazionale, enigmaDa, formeIn} from './percorsi.js';
 import {percentualeTorneo} from './affinita.js';
 
 const definizioni = [
@@ -280,7 +280,7 @@ export async function assegnaRivale(st,codice,uid,ora) {
     }
     const p=scegli(candidati);
     d.b={...profilo(p),id:'bot:'+p.id,rivale:p.id,bot:true,best:0,tent:0,risolta:false};
-    d.passiRivale=pianoRivale(enigmi.get(d.enigma),p);
+    d.passiRivale=pianoRivale(enigmaDa(d.enigma),p);
     d.via=ora;
     await tx.put('rivali:ultimo:'+uid,p.id);
     if (!d.classica) { d.a.visto=ora; await tx.put('rivale-attivo:'+uid,codice); }
@@ -297,7 +297,7 @@ function conta(stats,id,esito) {
   if(esito===0)s.pari++;
 }
 export async function partitaRivale(st,env,d,uid,b,ora) {
-  const e=enigmi.get(d.enigma), scaduti=d.passiRivale.filter(m=>d.via+m.secondi*1000<=ora);
+  const e=enigmaDa(d.enigma), scaduti=d.passiRivale.filter(m=>d.via+m.secondi*1000<=ora);
   const inizio=d.b.tent;
   const dopoResa = ora >= d.via + 1000 * (d.passiRivale.at(-1).secondi + 20);
   if (d.vincitore || (d.classica && !b && scaduti.length===inizio && !dopoResa)) return d;
@@ -322,7 +322,7 @@ export async function partitaRivale(st,env,d,uid,b,ora) {
       io.best=Math.max(io.best,Math.min(99.99,+b.best||0));
       io.tent=Math.max(io.tent,Math.min(200,Math.floor(+b.tentativi||0)));
       if (b.arreso===true) { io.arreso=true; gara.motivo='resa';gara.vincitore=bot.nick; }
-      else if (b.risolta===true && rispostaEsatta([e.parola,...e.forme],b.parola)) {
+      else if (b.risolta===true && rispostaEsatta(formeIn(e,io.lingua||'it'),b.parola,io.lingua||'it')) {
         io.risolta=true;io.best=100;gara.vincitore=io.nick;
       }
     }

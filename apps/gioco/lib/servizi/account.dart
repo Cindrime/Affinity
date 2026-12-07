@@ -142,7 +142,10 @@ class Account {
       }));
 
   /// Risposta del server, oppure un errore leggibile.
-  Future<(Map<String, dynamic>?, String?)> _chiama(String rotta, Map<String, dynamic>? dati) => _richiesta('/api/acc/$rotta', dati);
+  /// Ogni chiamata con dati porta la lingua del giocatore (7/12/2026): duelli, tornei, lega e club
+  /// mandano indizi e accettano la risposta in quella lingua.
+  Future<(Map<String, dynamic>?, String?)> _chiama(String rotta, Map<String, dynamic>? dati) =>
+      _richiesta('/api/acc/$rotta', dati == null ? null : {'lingua': Lingua.codice.value, ...dati});
 
   /// Rotte dell'account (amici, sfide, inviti, lega…): /api/acc/...
   Future<(Map<String, dynamic>?, String?)> acc(String rotta, [Map<String, dynamic>? dati]) => _chiama(rotta, dati);

@@ -24,6 +24,10 @@ function enigmaValido(v) {
   return v && v.stato === "ok" && typeof v.parola === "string" && v.parola.trim().length >= 2 &&
     Array.isArray(v.indizi) && v.indizi.filter((x) => String(x || "").trim().length >= 1).length >= 5;
 }
+// Un enigma vale per tutti solo se ha risposte e 5 indizi in ognuna delle 6 lingue.
+export function completoIn6(v) {
+  return !!v && !!v.lingue && LINGUE.every((c) => { const x = v.lingue[c]; return x && Array.isArray(x.accettate) && x.accettate.length && Array.isArray(x.indizi) && x.indizi.length >= 5; });
+}
 export async function pool(st) {
   const out = [];
   for (const [k, r] of await st.list({ prefix: "ris:" })) {
@@ -486,7 +490,21 @@ export async function rotte(rac, pth, req, token, ora) {
     case "espansione-contenuto": { const c = await contenuto(st, u.searchParams.get("id") || ""); return R(c || { errore: "non trovato", status: 404 }); }
     case "risposta": {
       const v = await st.get(chiaveQ(u.searchParams.get("id") || ""));
-      return R(v ? { forme: [v.parola, ...(Array.isArray(v.forme) ? v.forme : [])] } : { forme: [] });
+      return R(v ? { forme: [v.parola, ...(Array.isArray(v.forme) ? v.forme : [])], ...(v.lingue ? { lingue: v.lingue } : {}) } : { forme: [] });
+    }
+    // Duelli in più lingue (7/12/2026): enigmi approvati, internazionali e completi in tutte e 6 le lingue.
+    // Esclusi quelli riservati (Daily, espansioni, tornei), come per la lista dei telefoni.
+    case "duello-pool": {
+      const riservati = new Set([...((await st.get("dyCoda")) || []), ...(await idsRiservati(st))]);
+      const paroleCatalogo = new Set([...base.values()].map((e) => e.parola));
+      const out = [];
+      for (const [, v] of await st.list({ prefix: "q:" })) {
+        // se la parola c'è già nel catalogo dell'app vale quella (già tradotta): niente doppioni
+        if (!enigmaValido(v) || riservati.has(v.id) || !internazionale(v) || !completoIn6(v) || paroleCatalogo.has(String(v.parola).trim().toLowerCase())) continue;
+        out.push({ id: v.id, parola: v.parola, forme: Array.isArray(v.forme) ? v.forme : [], indizi: v.indizi.slice(0, 5), difficolta: v.difficolta || "normal",
+          portata: "internazionale", lingue: v.lingue, ...(v.spiegazioni ? { spiegazioni: v.spiegazioni } : {}) });
+      }
+      return R({ enigmi: out });
     }
     case "torneo-enigmi": {
       const n = Math.max(1, Math.min(128, +(u.searchParams.get("n") || 5)));
@@ -510,7 +528,7 @@ export async function rotte(rac, pth, req, token, ora) {
           for (let i = liberi.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [liberi[i], liberi[j]] = [liberi[j], liberi[i]]; }
           const scelti = liberi.slice(0, n);
           for (const v of scelti) await txn.put("tu:" + v.id, { t: new Date(ora).toISOString() });
-          const esito = { enigmi: scelti.map((v) => ({ id: v.id, parola: v.parola, indizi: v.indizi.slice(0, 5), difficolta: v.difficolta || "normal", ...(v.forme ? { forme: v.forme } : {}) })) };
+          const esito = { enigmi: scelti.map((v) => ({ id: v.id, parola: v.parola, indizi: v.indizi.slice(0, 5), difficolta: v.difficolta || "normal", ...(v.forme ? { forme: v.forme } : {}), ...(v.lingue ? { lingue: v.lingue } : {}) })) };
           if (chiaveFinale) await txn.put(chiaveFinale, esito);
           return esito;
         }));
@@ -522,7 +540,7 @@ export async function rotte(rac, pth, req, token, ora) {
         if (enigmaValido(v) && !soluzioneClassica(v) && internazionale(v)) tutti.push(v);
       }
       for (let i = tutti.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [tutti[i], tutti[j]] = [tutti[j], tutti[i]]; }
-      return R({ enigmi: tutti.slice(0, n).map((v) => ({ id: v.id, parola: v.parola, indizi: v.indizi.slice(0, 5), difficolta: v.difficolta || "normal", ...(v.forme ? { forme: v.forme } : {}) })) });
+      return R({ enigmi: tutti.slice(0, n).map((v) => ({ id: v.id, parola: v.parola, indizi: v.indizi.slice(0, 5), difficolta: v.difficolta || "normal", ...(v.forme ? { forme: v.forme } : {}), ...(v.lingue ? { lingue: v.lingue } : {}) })) });
     }
     // ---- admin espansioni
     case "tornei-pool": {
