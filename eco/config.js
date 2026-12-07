@@ -66,7 +66,7 @@ export const COSTO_CREAZIONE = {
   party: { punteggio: { 4: 0, 6: 0, 8: 0 }, eliminazione: { 4: 0, 8: 0 } },
 };
 export const QUOTA_INGRESSO = {
-  pubblico: { punteggio: { 8: 20, 16: 100, 32: 25, 64: 25 }, eliminazione: { 8: 25, 16: 100, 32: 30 } },
+  pubblico: { punteggio: { 8: 20, 16: 25, 32: 25, 64: 25 }, eliminazione: { 8: 25, 16: 30, 32: 30 } },
   party: { punteggio: { 4: 0, 6: 0, 8: 0 }, eliminazione: { 4: 0, 8: 0 } },
 };
 export const COMMISSIONE_PERCENTUALE = 10; // trattenuta del sistema sulle quote (è un pozzo di monete)
@@ -239,7 +239,7 @@ export const VOCI = {
   "categoria-medaglia": { tipo: "fisso", monete: 30, perChiave: true, giornoMax: 300 }, // sottocategoria finita (rif = categoria|sotto)
   "costellazione": { tipo: "fisso", monete: 50, perChiave: true, giornoMax: 500 }, // tema completo nella Raccolta
   "missione": { tipo: "fisso", monete: 20, perChiave: true, giornoMax: 60 },
-  "stagione": { tipo: "tetto", max: 1000, perChiave: true, giornoMax: 3000 },
+  "stagione": { tipo: "tetto", max: 500, perChiave: true, giornoMax: 1200 }, // un livello del pass vale al massimo 300 (+200 se non c'è cornice); tutto il pass ~1.150
   "loki": { tipo: "tetto", max: 100, unaVolta: true },
 };
 export const PREMI_ACCESSO = [10, 15, 20, 25, 30, 40, 50];
@@ -251,6 +251,7 @@ export const RUOTA = [
   { nome: "300 monete", peso: 4, monete: 300 }, { nome: "Cornice Galassia", peso: 1, oggetto: "galassia", oppureMonete: 500 },
 ];
 export const COSTO_RUOTA = 50;
+export const RUOTA_GIRI_PAGATI_GIORNO = 5; // oltre, la ruota a pagamento si ferma fino a domani (gettoni e scudi non devono costare meno che nel negozio)
 export const FORZIERE = [
   { nome: "40 monete", peso: 40, monete: 40 }, { nome: "80 monete", peso: 25, monete: 80 }, { nome: "2 gettoni", peso: 18, gettoni: 2 },
   { nome: "1 scudo", peso: 12, scudi: 1 }, { nome: "150 monete", peso: 5, monete: 150 },
@@ -287,7 +288,7 @@ export const AETHRA_TETTO_GIORNO = 200; // anche «senza limiti» ha un tetto di
 export const MODI_SURREXI = ["spenta", "monete", "soldi"];
 export const VIAGGIO_SURREXI = "Dalla stella più lontana, Surrexi ha visto accendersi la tua costellazione. Sta seguendo quella luce. Continua a giocare: potresti essere tra i primi a incontrarla.";
 // Allusive Plus pagato con le monete (quando «Monete e Plus» è su «monete»): stessi vantaggi dell'abbonamento
-export const PLUS_MONETE = { monete: 6000, giorni: 30, nome: "Allusive Plus per 30 giorni" };
+export const PLUS_MONETE = { monete: 10000, giorni: 30, nome: "Allusive Plus per 30 giorni" };
 
 // ---- acquisti con soldi veri (App Store): prodotti da creare in App Store Connect con questi ID
 export const PRODOTTO_PLUS = "affinity_plus_mensile";

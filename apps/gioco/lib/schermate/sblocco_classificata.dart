@@ -119,8 +119,10 @@ class OrbeInFormazione extends StatelessWidget {
   final String scena;
   final Emblema segno;
   final Color colore;
+  final String? medaglione;
   const OrbeInFormazione(
       {super.key,
+      this.medaglione,
       required this.tempo,
       required this.gruppo,
       required this.evoluta,
@@ -141,11 +143,11 @@ class OrbeInFormazione extends StatelessWidget {
                   dimensione: 68,
                   onTap: null,
                   soloSfera: true,
-                  simbolo: segno,
-                  colore: colore,
-                  trama: kImgArte(scena))));
+                  simbolo: medaglione != null ? null : segno,
+                  colore: medaglione != null ? null : colore,
+                  trama: medaglione ?? kImgArte(scena))));
     }
-    final globo = MedaglioneHome(lato: 76, scena: scena, segno: segno, colore: colore);
+    final globo = MedaglioneHome(lato: 76, scena: scena, segno: segno, colore: colore, medaglione: medaglione);
     if (t == null) return Center(child: globo);
     final locale = t - gruppo * .13;
     if (locale < 1.25) {

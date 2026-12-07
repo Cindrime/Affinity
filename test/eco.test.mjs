@@ -593,6 +593,10 @@ test("movimenti dell'app: fissi decisi dal server, tetti, una volta, spese, ruot
   const r2b = await a.chiama("/api/acc/ruota-gira", { token: g.token, corpo: { gratis: false, chiave: "giro-0003" } });
   assert.equal(r2b.j.indice, r2.j.indice, "stesso giro: stesso premio, un solo addebito");
   assert.equal((await saldo(a, g)).saldo.monete, s + r1.j.monete + r2.j.monete - 50);
+  await a.U.ctx.storage.put("eco:" + g.id, { ...(await a.U.ctx.storage.get("eco:" + g.id)), monete: 5000 });
+  for (let i = 4; i <= 7; i++) assert.equal((await a.chiama("/api/acc/ruota-gira", { token: g.token, corpo: { gratis: false, chiave: "giro-000" + i } })).status, 200);
+  const r6 = await a.chiama("/api/acc/ruota-gira", { token: g.token, corpo: { gratis: false, chiave: "giro-0008" } });
+  assert.equal(r6.status, 429, "massimo 5 giri a pagamento al giorno");
   const f1 = (await a.chiama("/api/acc/forziere-apri", { token: g.token })).j, f2 = (await a.chiama("/api/acc/forziere-apri", { token: g.token })).j;
   assert.equal(f2.duplicato, true); assert.equal(f2.indice, f1.indice);
 });
@@ -1565,8 +1569,8 @@ test("Scheda iscrizione: incasso reale dopo un ritiro, scadenza, ripartizione e 
   const r = await a.chiama("/api/acc/torneo-preventivo-iscrizione",{token:creatore.token,corpo:{id:t.id}});
   assert.equal(r.status,200);
   assert.deepEqual([r.j.posti,r.j.quota,r.j.incassato,r.j.commissioneAttuale,r.j.montepremiAttuale,r.j.montepremiMassimo],
-    [4,100,400,40,360,1440]);
-  assert.deepEqual(r.j.premiAttuali,[180,108,72]);
+    [4,25,100,10,90,360]);
+  assert.deepEqual(r.j.premiAttuali,[45,27,18]);
   assert.equal(r.j.costoCreazione,250);
   assert.equal(r.j.minimo,4);
   assert.equal(r.j.iscrizioniFino,t.iscrizioniFino);
@@ -1665,7 +1669,7 @@ test("lega a divisioni: a fine settimana i primi 5 salgono e gli ultimi 5 scendo
 test("Surrexi per i giocatori: l'admin sceglie spenta, monete o soldi veri per la chat e per «Monete e Plus»", async () => {
   const a = crea();
   const admin = await a.giocatore("admin1", { admin: true });
-  const g = await a.giocatore("teo", { monete: 9000 });
+  const g = await a.giocatore("teo", { monete: 20000 });
   await attiva(a, admin);
   const pub = async () => (await a.chiama("/api/surrexi-giocatori")).j;
   const parla = (n) => a.chiama("/api/aethra-gioco/parla", { token: g.token, corpo: { chiave: "msg-modo-" + n + "000", messaggi: [{ role: "user", content: "ciao" }] } });
@@ -1718,4 +1722,18 @@ test("Surrexi a soldi veri: si sceglie solo con l'App Store pronto, e le monete 
   assert.equal(p.soldiPronti, true); assert.equal(p.chat, "soldi"); assert.equal(p.plus, "soldi");
   assert.equal((await a.chiama("/api/acc/aethra-acquista", { token: g.token, corpo: { offerta: "pass", chiave: "acq-soldi-0001" } })).status, 409);
   assert.equal((await a.chiama("/api/acc/plus-acquista", { token: g.token, corpo: { chiave: "plus-soldi-0001" } })).status, 409);
+});
+
+test("evento «monete doppie»: anche il server raddoppia le monete della partita (con lo stesso tetto)", async () => {
+  const a = crea();
+  const admin = await a.giocatore("admin1", { admin: true });
+  const g = await a.giocatore("ester", { monete: 0, punti: 0 });
+  await attiva(a, admin);
+  await a.R.ctx.storage.put("evento", { tipo: "monete", molt: 2, fino: new Date(Date.now() + 3600000).toISOString(), titolo: "Monete doppie" });
+  const p = await a.chiama("/api/acc/partita-esito", { token: g.token, corpo: { partita: "p-ev-0001", enigma: "aehtra-1", tentativi: 1, indizi: 1, secondi: 30, risolta: true } });
+  assert.equal(p.status, 200, JSON.stringify(p.j));
+  assert.equal(p.j.monete, 64); assert.equal(p.j.xp, 100);
+  await a.R.ctx.storage.put("evento", { tipo: "monete", molt: 2, fino: new Date(Date.now() - 1000).toISOString() });
+  const q = await a.chiama("/api/acc/partita-esito", { token: g.token, corpo: { partita: "p-ev-0002", enigma: "aehtra-2", tentativi: 1, indizi: 1, secondi: 30, risolta: true } });
+  assert.equal(q.j.monete, 32, "evento finito: monete normali");
 });

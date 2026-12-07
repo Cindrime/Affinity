@@ -3,6 +3,8 @@
 // (Natale, Carnevale, Halloween...), le altre settimane gira su un elenco fisso.
 // Il Daily sceglie prima gli enigmi del tema; se non ce ne sono, va avanti come sempre.
 
+import { romaGiorno, temaDailyOccasione } from "./temi_feste.js";
+
 export const TEMI = {
   spazio: { nome: "Settimana dello spazio", emoji: "🚀", parole: ["spazio", "astronom", "pianet", "stell", "galass", "cosmo", "universo", "orbita", "luna", "sole"] },
   cucina: { nome: "Settimana della cucina", emoji: "🍳", parole: ["cucin", "cibo", "aliment", "piatt", "frutta", "verdur", "dolc", "bevand", "spezi", "ricett"] },
@@ -22,18 +24,10 @@ export const TEMI = {
   miti: { nome: "Settimana dei miti", emoji: "🐉", parole: ["mit", "leggend", "fiab", "mostr", "magia", "storia"] },
 };
 
-// Occasioni: [mese-giorno inizio, mese-giorno fine, tema]. Stesse date del calendario dei temi stagionali.
-const OCCASIONI = [
-  ["12-08", "12-31", "natale"],
-  ["01-01", "01-06", "natale"],
-  ["01-07", "01-31", "inverno"],
-  ["02-10", "02-16", "emozioni"], // San Valentino
-  ["06-20", "08-31", "mare"], // estate e Ferragosto
-  ["10-25", "11-02", "miti"], // Halloween
-];
+// Le occasioni (Natale, San Valentino, Carnevale, Halloween...) vengono dallo stesso calendario dei
+// temi delle feste della Home (eco/temi_feste.js), più inverno ed estate che toccano solo il Daily.
 const GIRO = ["spazio", "cucina", "natura", "musica", "animali", "scienza", "arte", "viaggio", "mestieri", "corpo", "sport", "emozioni"];
 
-const romaGiorno = (d) => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" }); // AAAA-MM-GG
 
 // lunedì (ora di Roma) della settimana del giorno dato: il tema cambia il lunedì
 function lunedi(giorno) {
@@ -43,8 +37,8 @@ function lunedi(giorno) {
 }
 
 export function temaSettimana(d = new Date()) {
-  const giorno = romaGiorno(d), md = giorno.slice(5);
-  for (const [da, a, id] of OCCASIONI) if (md >= da && md <= a) return { id, ...TEMI[id], dal: romaGiorno(lunedi(giorno)) };
+  const giorno = romaGiorno(d), occasione = temaDailyOccasione(giorno);
+  if (occasione && TEMI[occasione]) return { id: occasione, ...TEMI[occasione], dal: romaGiorno(lunedi(giorno)) };
   const l = lunedi(giorno), n = Math.floor(l.getTime() / (7 * 86400000));
   const id = GIRO[((n % GIRO.length) + GIRO.length) % GIRO.length];
   return { id, ...TEMI[id], dal: romaGiorno(l) };
