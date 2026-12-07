@@ -75,7 +75,7 @@ class _PannelloServiziSurrexiState extends State<PannelloServiziSurrexi> {
         )
       else ...[
         _scelta(tr('Chat con Surrexi e «Chiedi a Surrexi»'), tr('Il pulsante al centro della barra in basso e l’aiuto in partita. Con le monete o con i soldi veri si comprano pass e messaggi.'), 'chat', s.chat, s.soldiPronti),
-        _scelta(tr('Monete e Plus'), tr('L’abbonamento Allusive Plus nel negozio (Surrexi inclusa, 50 messaggi al giorno). Con le monete costa {plusMonetePrezzo} monete per 30 giorni.', {'plusMonetePrezzo': plusMonetePrezzo}), 'plus', s.plus, s.soldiPronti),
+        _scelta(tr('Monete e Plus'), tr('L’abbonamento Allusive Plus nel negozio (Surrexi inclusa, 100 messaggi al giorno). Con le monete costa {plusMonetePrezzo} monete per 30 giorni.', {'plusMonetePrezzo': plusMonetePrezzo}), 'plus', s.plus, s.soldiPronti),
         if (!s.soldiPronti)
           Padding(
             padding: EdgeInsets.only(top: 10),

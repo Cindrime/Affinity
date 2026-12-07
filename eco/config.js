@@ -283,8 +283,8 @@ export const AETHRA_OFFERTE = {
   "tempo-7": { tipo: "tempo", monete: 3000, giorni: 7, euro: "2,99 €", nome: "7 giorni senza limiti" },
   "tempo-28": { tipo: "tempo", monete: 7000, giorni: 28, euro: "6,99 €", nome: "28 giorni senza limiti" },
 };
-export const AETHRA_PLUS_TETTO_GIORNO = 50;
-export const AETHRA_TETTO_GIORNO = 200; // anche «senza limiti» ha un tetto di sicurezza al giorno
+export const AETHRA_PLUS_TETTO_GIORNO = 100; // 7/12 Andrei: Plus e «senza limiti» con lo stesso tetto
+export const AETHRA_TETTO_GIORNO = 100; // anche «senza limiti» ha un tetto di sicurezza al giorno
 
 // ---- Surrexi per i giocatori (dicembre 2026): l'admin sceglie per la chat e per «Monete e Plus»
 // spenta = «Surrexi è in viaggio»; monete = si paga con le monete del gioco; soldi = si paga con l'App Store
