@@ -7,6 +7,7 @@ import '../servizi/account.dart' show kGoogleWebClientId;
 import '../servizi/dati.dart';
 import '../tema.dart';
 import 'home.dart';
+import '../servizi/lingua.dart';
 
 enum _Fase { scelta, crea, entra }
 
@@ -51,7 +52,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
   Future<void> _ospite() async {
     if (!g.account.registrato) {
       await g.prefs.remove('affinity-prima-sfida');
-      g.progressi.nome = 'Ospite';
+      g.progressi.nome = tr('Ospite');
       await g.progressi.salva();
     }
     if (mounted) _apriHome();
@@ -76,12 +77,12 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
   Future<void> _verificaNick() async {
     final n = _nick.text.trim().toLowerCase();
     if (n.isEmpty) return;
-    setState(() => _statoNick = 'Controllo…');
+    setState(() => _statoNick = tr('Controllo…'));
     final e = await g.account.controllaNick(n);
     if (!mounted || _nick.text.trim().toLowerCase() != n) return;
     setState(() {
       _nickOk = e == null;
-      _statoNick = e ?? 'Libero!';
+      _statoNick = e ?? tr('Libero!');
     });
   }
 
@@ -94,7 +95,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
     final String? e;
     if (_fase == _Fase.crea) {
       if (_password.text.length < 8) {
-        e = 'La password deve avere almeno 8 caratteri.';
+        e = tr('La password deve avere almeno 8 caratteri.');
       } else {
         e = await g.account.registra(email: _email.text, password: _password.text, nick: _nick.text, invito: _invito.text);
       }
@@ -120,25 +121,25 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
       builder: (c) => StatefulBuilder(
         builder: (c, set) => AlertDialog(
           backgroundColor: const Color(0xFF1B1738),
-          title: Text(inviato ? 'Controlla la posta' : 'Password dimenticata', style: const TextStyle(color: kTesto, fontSize: 18)),
+          title: Text(inviato ? tr('Controlla la posta') : tr('Password dimenticata'), style: const TextStyle(color: kTesto, fontSize: 18)),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(
                 controller: email,
                 enabled: !inviato,
                 keyboardType: TextInputType.emailAddress,
                 style: const TextStyle(color: kTesto),
-                decoration: const InputDecoration(labelText: 'Email dell\'account')),
+                decoration: InputDecoration(labelText: tr('Email dell\'account'))),
             if (inviato) ...[
               TextField(
                   controller: codice,
                   keyboardType: TextInputType.number,
                   style: const TextStyle(color: kTesto),
-                  decoration: const InputDecoration(labelText: 'Codice di 6 cifre')),
+                  decoration: InputDecoration(labelText: tr('Codice di 6 cifre'))),
               TextField(
                   controller: nuova,
                   obscureText: true,
                   style: const TextStyle(color: kTesto),
-                  decoration: const InputDecoration(labelText: 'Nuova password (almeno 8 caratteri)')),
+                  decoration: InputDecoration(labelText: tr('Nuova password (almeno 8 caratteri)'))),
             ],
             if (messaggio != null)
               Padding(
@@ -147,7 +148,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
               ),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
             TextButton(
               onPressed: occupato
                   ? null
@@ -170,7 +171,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
                         if (e == null && c.mounted) Navigator.pop(c, true);
                       }
                     },
-              child: Text(inviato ? 'Cambia password' : 'Mandami il codice'),
+              child: Text(inviato ? tr('Cambia password') : tr('Mandami il codice')),
             ),
           ],
         ),
@@ -203,20 +204,20 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
       ]);
 
   Widget _scelta() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Benvenuto', textAlign: TextAlign.center, style: serif(24)),
+        Text(tr('Benvenuto'), textAlign: TextAlign.center, style: serif(24)),
         const SizedBox(height: 6),
-        const Text(
-          'Con un account scegli il tuo nickname e i progressi restano salvati, anche se cambi telefono.',
+        Text(
+          tr('Con un account scegli il tuo nickname e i progressi restano salvati, anche se cambi telefono.'),
           textAlign: TextAlign.center,
           style: TextStyle(color: kSmorto, fontSize: 14, height: 1.35),
         ),
         const SizedBox(height: 18),
-        PulsanteOro('Crea account', onTap: () => _vai(_Fase.crea)),
+        PulsanteOro(tr('Crea account'), onTap: () => _vai(_Fase.crea)),
         const SizedBox(height: 10),
-        _PulsanteBordo('Ho già un account', onTap: () => _vai(_Fase.entra)),
+        _PulsanteBordo(tr('Ho già un account'), onTap: () => _vai(_Fase.entra)),
         if (kGoogleWebClientId.isNotEmpty) ...[
           const SizedBox(height: 10),
-          if (kIsWeb) pulsanteGoogleWeb(_google) else _PulsanteBordo('Continua con Google', icona: Icons.g_mobiledata_rounded, onTap: _googleOccupato ? null : _google),
+          if (kIsWeb) pulsanteGoogleWeb(_google) else _PulsanteBordo(tr('Continua con Google'), icona: Icons.g_mobiledata_rounded, onTap: _googleOccupato ? null : _google),
           if (_googleOccupato) const Padding(padding: EdgeInsets.only(top: 8), child: Center(child: CircularProgressIndicator())),
           if (_erroreGoogle != null)
             Padding(
@@ -227,9 +228,9 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         const SizedBox(height: 14),
         TextButton(
           onPressed: Navigator.canPop(context) ? () => Navigator.pop(context) : _ospite,
-          child: Text(Navigator.canPop(context) ? 'Torna al gioco' : 'Entra come ospite', style: const TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w600)),
+          child: Text(Navigator.canPop(context) ? tr('Torna al gioco') : tr('Entra come ospite'), style: const TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w600)),
         ),
-        const Text(kIsWeb ? 'Da ospite i progressi si salvano in questo browser.' : 'Da ospite i progressi restano solo su questo telefono.',
+        Text(kIsWeb ? tr('Da ospite i progressi si salvano in questo browser.') : tr('Da ospite i progressi restano solo su questo telefono.'),
             textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 12.5)),
       ]);
 
@@ -238,7 +239,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
         IconButton(onPressed: _occupato ? null : () => _vai(_Fase.scelta), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-        Expanded(child: Text(crea ? 'Crea il tuo account' : 'Entra', style: serif(22))),
+        Expanded(child: Text(crea ? tr('Crea il tuo account') : tr('Entra'), style: serif(22))),
       ]),
       const SizedBox(height: 10),
       if (crea) ...[
@@ -256,8 +257,8 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
               _statoNick = null;
               _nickOk = false;
             }),
-            decoration: _stile('Nickname', Icons.alternate_email,
-                aiuto: _statoNick ?? 'Il nome che vedranno gli altri giocatori',
+            decoration: _stile(tr('Nickname'), Icons.alternate_email,
+                aiuto: _statoNick ?? tr('Il nome che vedranno gli altri giocatori'),
                 coloreAiuto: _statoNick == null ? null : (_nickOk ? const Color(0xFF7BE0A0) : const Color(0xFFFF9B9B)),
                 fine: _nickOk ? const Icon(Icons.check_circle, color: Color(0xFF7BE0A0)) : null),
           ),
@@ -269,7 +270,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         keyboardType: crea ? TextInputType.emailAddress : TextInputType.text,
         autocorrect: false,
         style: const TextStyle(color: kTesto, fontSize: 16),
-        decoration: _stile(crea ? 'Email' : 'Email o nickname', Icons.mail_outline),
+        decoration: _stile(crea ? tr('Email') : tr('Email o nickname'), Icons.mail_outline),
       ),
       const SizedBox(height: 12),
       TextField(
@@ -277,8 +278,8 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         obscureText: !_vedi,
         style: const TextStyle(color: kTesto, fontSize: 16),
         onSubmitted: (_) => _invia(),
-        decoration: _stile('Password', Icons.lock_outline,
-            aiuto: crea ? 'Almeno 8 caratteri' : null,
+        decoration: _stile(tr('Password'), Icons.lock_outline,
+            aiuto: crea ? tr('Almeno 8 caratteri') : null,
             fine: IconButton(
               onPressed: () => setState(() => _vedi = !_vedi),
               icon: Icon(_vedi ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: kSmorto),
@@ -291,8 +292,8 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
           autocorrect: false,
           textCapitalization: TextCapitalization.characters,
           style: const TextStyle(color: kTesto, fontSize: 16),
-          decoration: _stile('Codice di un amico (facoltativo)', Icons.card_giftcard,
-              aiuto: 'AFF-… · dopo 5 partite ricevete 100 monete a testa'),
+          decoration: _stile(tr('Codice di un amico (facoltativo)'), Icons.card_giftcard,
+              aiuto: tr('AFF-… · dopo 5 partite ricevete 100 monete a testa')),
         ),
       ],
       if (!crea)
@@ -300,7 +301,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
           alignment: Alignment.centerRight,
           child: TextButton(
             onPressed: _occupato ? null : _recupera,
-            child: const Text('Password dimenticata?', style: TextStyle(color: kSmorto, fontSize: 13.5)),
+            child: Text(tr('Password dimenticata?'), style: TextStyle(color: kSmorto, fontSize: 13.5)),
           ),
         ),
       if (_errore != null) ...[
@@ -310,31 +311,31 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
       const SizedBox(height: 18),
       _occupato
           ? const Center(child: SizedBox(width: 30, height: 30, child: CircularProgressIndicator(strokeWidth: 2.4, color: kOro)))
-          : PulsanteOro(crea ? 'Crea account' : 'Entra', onTap: _invia),
+          : PulsanteOro(crea ? tr('Crea account') : tr('Entra'), onTap: _invia),
       if (crea)
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Wrap(alignment: WrapAlignment.center, children: [
-            const Text('Creando l\'account accetti i ', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+            Text(tr('Creando l\'account accetti i '), style: TextStyle(color: kSmorto, fontSize: 12.5)),
             GestureDetector(
               onTap: () => launchUrl(Uri.parse('https://affinity.sascau1607.workers.dev/legale/termini.html'), mode: LaunchMode.inAppBrowserView),
-              child: const Text('termini d\'uso', style: TextStyle(color: kCiano, fontSize: 12.5, decoration: TextDecoration.underline)),
+              child: Text(tr('termini d\'uso'), style: TextStyle(color: kCiano, fontSize: 12.5, decoration: TextDecoration.underline)),
             ),
-            const Text(' e leggi l\'', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+            Text(tr(' e leggi l\''), style: TextStyle(color: kSmorto, fontSize: 12.5)),
             GestureDetector(
               onTap: () => launchUrl(Uri.parse('https://affinity.sascau1607.workers.dev/legale/privacy.html'), mode: LaunchMode.inAppBrowserView),
-              child: const Text('informativa privacy', style: TextStyle(color: kCiano, fontSize: 12.5, decoration: TextDecoration.underline)),
+              child: Text(tr('informativa privacy'), style: TextStyle(color: kCiano, fontSize: 12.5, decoration: TextDecoration.underline)),
             ),
           ]),
         ),
       const SizedBox(height: 10),
       TextButton(
         onPressed: _occupato ? null : () => _vai(crea ? _Fase.entra : _Fase.crea),
-        child: Text(crea ? 'Hai già un account? Entra' : 'Non hai un account? Creane uno',
+        child: Text(crea ? tr('Hai già un account? Entra') : tr('Non hai un account? Creane uno'),
             style: const TextStyle(color: kOroChiaro, fontSize: 14.5)),
       ),
       if (crea)
-        const Text('La password viene salvata cifrata sul server di Allusive: nessuno può leggerla.',
+        Text(tr('La password viene salvata cifrata sul server di Allusive: nessuno può leggerla.'),
             textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 12)),
     ]);
   }
@@ -416,7 +417,7 @@ class InvitoAccount extends StatelessWidget {
     icona: Icons.account_circle_outlined,
     child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(testo, style: const TextStyle(color: kTesto, height: 1.35)),
-      TextButton(onPressed: () => Navigator.push(context, rottaBenvenuto(gioco)), child: const Text('Accedi o crea account')),
+      TextButton(onPressed: () => Navigator.push(context, rottaBenvenuto(gioco)), child: Text(tr('Accedi o crea account'))),
     ]),
   );
 }

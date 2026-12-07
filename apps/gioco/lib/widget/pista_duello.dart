@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../tema.dart';
 import '../servizi/qualita_vfx.dart';
 import 'sigillo_stellare.dart';
+import '../servizi/lingua.dart';
 
 /// I due cursori avanzano verso lo stesso traguardo mantenendo riservate le parole.
 class PistaDuello extends StatefulWidget {
@@ -53,8 +54,8 @@ class _PistaDuelloState extends State<PistaDuello> {
     final leader = posizione(widget);
     final animato = !MediaQuery.disableAnimationsOf(context) &&
         !MediaQuery.accessibleNavigationOf(context) && GraficaVfx.qualita.value != QualitaVfx.eco;
-    final stato = widget.altro == null ? 'In attesa del rivale' :
-        leader == 0 ? 'In parità' : leader > 0 ? 'Sei in vantaggio' : 'Rivale in vantaggio';
+    final stato = widget.altro == null ? tr('In attesa del rivale') :
+        leader == 0 ? tr('In parità') : leader > 0 ? tr('Sei in vantaggio') : tr('Rivale in vantaggio');
     return Column(children: [
       Stack(alignment: Alignment.center, children: [
         Row(children: [
@@ -98,7 +99,7 @@ class _Stemma extends StatelessWidget {
       border: Border.all(color: attivo ? kOroChiaro : tinta.withValues(alpha: .3),
         width: attivo ? 2 : 1)),
     child: Padding(padding: const EdgeInsets.all(4), child: SigilloStellare(Emblema.scudo, tinta, 23)),
-  ), if (vittorie != null) Semantics(label: '$vittorie vittorie nella serie',
+  ), if (vittorie != null) Semantics(label: tr('{vittorie} vittorie nella serie', {'vittorie': vittorie}),
     child: Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(vittorie! > 0 ? Icons.star_rounded : Icons.star_outline_rounded, size: 14,
         color: vittorie! > 0 ? kOroChiaro : kSmorto),

@@ -5,6 +5,7 @@ import '../tema.dart';
 import 'effetto_vittoria.dart';
 import 'portale_premio.dart';
 import '../servizi/qualita_vfx.dart';
+import '../servizi/lingua.dart';
 import '../servizi/ritmo.dart';
 
 /// Pacchetto Studio 6: lo sblocco di un premio Epico o più raro si vede a schermo intero,
@@ -19,7 +20,7 @@ Future<void> mostraSbloccoRaro(BuildContext context, PremioStudio x) async {
   await showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
-    barrierLabel: 'Chiudi',
+    barrierLabel: tr('Chiudi'),
     barrierColor: const Color(0xE6050611),
     transitionDuration: Duration(milliseconds: fermo ? 0 : 380),
     pageBuilder: (c, _, __) => _Sblocco(x: x, fermo: fermo),
@@ -30,11 +31,11 @@ Future<void> mostraSbloccoRaro(BuildContext context, PremioStudio x) async {
 }
 
 String _intestazione(String r) => switch (r) {
-      'Epica' => 'SBLOCCO EPICO',
-      'Leggendaria' => 'SBLOCCO LEGGENDARIO',
-      'Mitica' => 'SBLOCCO MITICO',
-      'Infinity' => 'SBLOCCO INFINITY',
-      _ => 'NUOVO PREMIO',
+      'Epica' => tr('SBLOCCO EPICO'),
+      'Leggendaria' => tr('SBLOCCO LEGGENDARIO'),
+      'Mitica' => tr('SBLOCCO MITICO'),
+      'Infinity' => tr('SBLOCCO INFINITY'),
+      _ => tr('NUOVO PREMIO'),
     };
 
 class _Sblocco extends StatefulWidget {
@@ -96,7 +97,7 @@ class _SbloccoState extends State<_Sblocco> {
             const SizedBox(height: 6),
             Text(x.come, textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 14)),
             const SizedBox(height: 26),
-            const Text('Tocca per continuare', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+            Text(tr('Tocca per continuare'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
           ]),
         ]),
       ),

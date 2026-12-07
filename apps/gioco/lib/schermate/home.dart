@@ -63,6 +63,7 @@ import '../servizi/diagnostica.dart';
 import '../servizi/parola_calda.dart';
 import '../servizi/tema_festa.dart';
 import '../widget/particelle_festa.dart';
+import '../servizi/lingua.dart';
 
 /// Home nello stile del gioco web: intestazione con monete e livello, hero con il
 /// castello e la rete, il grande GIOCA, le schede illustrate e la barra in basso.
@@ -104,22 +105,22 @@ class _SchermataHomeState extends State<SchermataHome> {
     final valore = Uri.decodeComponent(u.pathSegments.isNotEmpty ? u.pathSegments.first : '');
     if (u.host == 'amico' && valore.isNotEmpty) {
       if (!g.account.registrato) {
-        _avvisa('Crea un account dal profilo per aggiungere amici.');
+        _avvisa(tr('Crea un account dal profilo per aggiungere amici.'));
         return;
       }
       if (valore == g.account.codice) return;
       final (_, e) = await g.account.acc('amico-aggiungi', {'codice': valore});
-      _avvisa(e ?? 'Amicizia fatta! Lo trovi in Amici.');
+      _avvisa(e ?? tr('Amicizia fatta! Lo trovi in Amici.'));
       _contaSfide();
     } else if (u.host == 'enigma' && valore.isNotEmpty) {
-      if (g.prossimoSolo != null) { _avvisa('Completa prima i dieci enigmi in Solo.'); return; }
+      if (g.prossimoSolo != null) { _avvisa(tr('Completa prima i dieci enigmi in Solo.')); return; }
       final e = g.catalogo.perId(valore);
       if (e == null || !g.catalogo.liberi.any((x) => x.id == e.id)) {
-        _avvisa('Non trovo questo enigma: aggiorna il gioco.');
+        _avvisa(tr('Non trovo questo enigma: aggiorna il gioco.'));
         return;
       }
       await Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: 'ENIGMA CONDIVISO'),
+        builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: tr('ENIGMA CONDIVISO')),
       ));
       if (mounted) setState(() {});
     }
@@ -131,13 +132,13 @@ class _SchermataHomeState extends State<SchermataHome> {
     if (!mounted || _dailyInApertura) return;
     // se si è già dentro un'altra schermata (magari a metà partita) non la si chiude
     if (ModalRoute.of(context)?.isCurrent != true) return;
-    if (g.prossimoSolo != null) { _avvisa('Completa prima i dieci enigmi in Solo.'); return; }
+    if (g.prossimoSolo != null) { _avvisa(tr('Completa prima i dieci enigmi in Solo.')); return; }
     _dailyInApertura = true;
     try {
       final e = await g.dailyDiOggi();
       if (!mounted) return;
       if (g.progressi.dailyFatta(g.oggiDaily)) {
-        _avvisa('Daily di oggi già fatto · serie di ${g.progressi.serieDaily} giorni. Torna domani!');
+        _avvisa(tr('Daily di oggi già fatto · serie di {serieDaily} giorni. Torna domani!', {'serieDaily': g.progressi.serieDaily}));
         return;
       }
       await Navigator.of(context).push(MaterialPageRoute(
@@ -187,12 +188,12 @@ class _SchermataHomeState extends State<SchermataHome> {
         context: context,
         builder: (c) => AlertDialog(
           backgroundColor: const Color(0xFF1C1838),
-          title: Text('Duello dal vivo', style: serif(22)),
-          content: Text('@$da ti sfida a un duello: stesso enigma, vince chi trova prima la parola.',
+          title: Text(tr('Duello dal vivo'), style: serif(22)),
+          content: Text(tr('@{da} ti sfida a un duello: stesso enigma, vince chi trova prima la parola.', {'da': da}),
               style: const TextStyle(color: kTesto, height: 1.4)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Rifiuta', style: TextStyle(color: kSmorto))),
-            SizedBox(width: 120, child: PulsanteOro('Accetta', altezza: 42, dimensione: 15, onTap: () => Navigator.pop(c, true))),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Rifiuta'), style: TextStyle(color: kSmorto))),
+            SizedBox(width: 120, child: PulsanteOro(tr('Accetta'), altezza: 42, dimensione: 15, onTap: () => Navigator.pop(c, true))),
           ],
         ),
       );
@@ -250,22 +251,22 @@ class _SchermataHomeState extends State<SchermataHome> {
     final indizi = vinte.isEmpty ? 0.0 : vinte.map((x) => (x['i'] as num).toDouble()).reduce((a, b) => a + b) / vinte.length;
     final giorni = {for (final x in sett) '${x['q']}'.substring(0, 10)}.length;
     final frase = vinte.length >= sett.length * .7
-        ? 'Settimana da campione. Questa la metto nel diario.'
+        ? tr('Settimana da campione. Questa la metto nel diario.')
         : vinte.length >= sett.length * .4
-            ? 'Buon ritmo. Questa settimana proviamo a salire.'
-            : 'Le parole difficili ti stanno allenando. Si vede.';
+            ? tr('Buon ritmo. Questa settimana proviamo a salire.')
+            : tr('Le parole difficili ti stanno allenando. Si vede.');
     await Posta.aggiungi(
         g.prefs,
         Lettera(
           id: 'settimana-$chiave',
           tipo: 'settimana',
-          titolo: 'La tua settimana',
+          titolo: tr('La tua settimana'),
           testo: [
-            '🎮 ${sett.length} partite in $giorni giorni',
-            '🏆 ${vinte.length} parole trovate (${(100 * vinte.length / sett.length).round()}%)',
-            if (vinte.isNotEmpty) '💡 ${indizi.toStringAsFixed(1).replaceAll('.', ',')} indizi in media',
-            if (veloce != null) '⚡ La più veloce: «${veloce['p']}» in ${veloce['s']} s',
-            'Surrexi: «$frase»',
+            tr('🎮 {sett} partite in {giorni} giorni', {'sett': sett.length, 'giorni': giorni}),
+            tr('🏆 {vinte} parole trovate ({length}%)', {'vinte': vinte.length, 'length': (100 * vinte.length / sett.length).round()}),
+            if (vinte.isNotEmpty) tr('💡 {replaceAll} indizi in media', {'replaceAll': indizi.toStringAsFixed(1).replaceAll('.', ',')}),
+            if (veloce != null) tr('⚡ La più veloce: «{p}» in {s} s', {'p': veloce['p'], 's': veloce['s']}),
+            tr('Surrexi: «{frase}»', {'frase': frase}),
           ].join('\n'),
         ));
     if (mounted) setState(() {});
@@ -275,7 +276,7 @@ class _SchermataHomeState extends State<SchermataHome> {
     final n = await Obiettivi.ritira(g.progressi, id);
     if (!mounted || n == 0) return;
     setState(() {});
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(backgroundColor: const Color(0xFF1E3A2C), content: Text('Missione completata: +$n monete')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(backgroundColor: const Color(0xFF1E3A2C), content: Text(tr('Missione completata: +{n} monete', {'n': n}))));
   }
 
   Map? _torneoDaRiprendere;
@@ -304,8 +305,8 @@ class _SchermataHomeState extends State<SchermataHome> {
     if (enigma == null || da == null || pct == null) return null;
     return Padding(padding:const EdgeInsets.only(bottom:10),child:Pannello(child:ListTile(
       leading:const Icon(Icons.star_border, color:kOroChiaro),
-      title: Text(DateTime.now().isBefore(da) ? 'Rivincita pronta domani' : 'Riprendi il tuo enigma'),
-      subtitle: Text('Da superare · ${dati[1]} · ${formattaPct(pct)}'),
+      title: Text(DateTime.now().isBefore(da) ? tr('Rivincita pronta domani') : tr('Riprendi il tuo enigma')),
+      subtitle: Text(tr('Da superare · {dati} · {pct}', {'dati': dati[1], 'pct': formattaPct(pct)})),
       onTap: DateTime.now().isBefore(da) ? null : () async {
         await Navigator.of(context).push(MaterialPageRoute<bool>(
           builder: (_) => SchermataPartita(gioco:g,enigma:enigma,modo:Modo.classic,
@@ -318,7 +319,7 @@ class _SchermataHomeState extends State<SchermataHome> {
 
   Future<void> _sfidaLoki(Enigma e) async {
     await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: 'SFIDA DI LOKI'),
+      builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: tr('SFIDA DI LOKI')),
     ));
     if (!mounted) return;
     final vinta = await g.chiudiSfidaLoki(e);
@@ -327,7 +328,7 @@ class _SchermataHomeState extends State<SchermataHome> {
     if (vinta) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         backgroundColor: const Color(0xFF1E3A2C),
-        content: Text('LOKI: «Va bene, stavolta hai vinto tu.» +${Gioco.premioLoki} monete'),
+        content: Text(tr('LOKI: «Va bene, stavolta hai vinto tu.» +{premioLoki} monete', {'premioLoki': Gioco.premioLoki})),
       ));
     }
   }
@@ -440,7 +441,7 @@ class _SchermataHomeState extends State<SchermataHome> {
       w = _Avviso(
           icona: g.evento!['tipo'] == 'punti' ? '✨' : '🪙',
           titolo: g.evento!['titolo'].toString(),
-          testo: 'Fino a ${_finoA(g.evento!['fino'].toString())}: ogni partita vale il doppio di ${g.evento!['tipo'] == 'punti' ? 'punti' : 'monete'}!');
+          testo: tr('Fino a {evento}: ogni partita vale il doppio di {testo}!', {'evento': _finoA(g.evento!['fino'].toString()), 'testo': g.evento!['tipo'] == 'punti' ? 'punti' : 'monete'}));
     } else if (Gioco.festa() != null && g.enigmiFesta().isNotEmpty) {
       final f = Gioco.festa()!;
       w = GestureDetector(
@@ -450,12 +451,12 @@ class _SchermataHomeState extends State<SchermataHome> {
               .push(MaterialPageRoute(builder: (_) => SchermataPartita(gioco: g, enigma: l.first, modo: Modo.aehtra, titolo: 'SPECIALE ${f.$2.toUpperCase()}')));
           if (mounted) setState(() {});
         },
-        child: _Avviso(icona: '🎉', titolo: 'Speciale ${f.$2}', testo: '${g.enigmiFesta().length} enigmi a tema scritti da Surrexi: tocca per giocare'),
+        child: _Avviso(icona: '🎉', titolo: tr('Speciale {f}', {'f': f.$2}), testo: tr('{enigmiFesta} enigmi a tema scritti da Surrexi: tocca per giocare', {'enigmiFesta': g.enigmiFesta().length})),
       );
     } else if ([DateTime.saturday, DateTime.sunday].contains(DateTime.now().weekday)) {
       w = GestureDetector(
         onTap: () => _apri(SchermataTorneo(gioco: g)),
-        child: const _Avviso(icona: '🏆', titolo: 'Torneo del weekend', testo: '5 enigmi uguali per tutti: i primi 3 vincono la coppa. Tocca per giocare'),
+        child: _Avviso(icona: '🏆', titolo: tr('Torneo del weekend'), testo: tr('5 enigmi uguali per tutti: i primi 3 vincono la coppa. Tocca per giocare')),
       );
     } else if (g.sfidaLoki() case final loki?) {
       w = GestureDetector(
@@ -472,8 +473,8 @@ class _SchermataHomeState extends State<SchermataHome> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('LOKI TI SFIDA', style: serif(16, color: const Color(0xFFFF8FB1), spacing: .12)),
-                const Text('«Una parola difficile, solo per te. Vediamo.»',
+                Text(tr('LOKI TI SFIDA'), style: serif(16, color: const Color(0xFFFF8FB1), spacing: .12)),
+                Text(tr('«Una parola difficile, solo per te. Vediamo.»'),
                     style: TextStyle(color: kTesto, fontSize: 13, fontStyle: FontStyle.italic, height: 1.3)),
               ]),
             ),
@@ -484,18 +485,18 @@ class _SchermataHomeState extends State<SchermataHome> {
     } else if (nuovo != null && _nuoviArrivati > 0) {
       w = GestureDetector(
         onTap: () => _gioca(Modo.aehtra),
-        child: _Avviso(icona: '🧩', titolo: 'Nuovi enigmi', testo: '$_nuoviArrivati enigmi appena creati da Surrexi: tocca per giocare'),
+        child: _Avviso(icona: '🧩', titolo: tr('Nuovi enigmi'), testo: tr('{nuoviArrivati} enigmi appena creati da Surrexi: tocca per giocare', {'nuoviArrivati': _nuoviArrivati})),
       );
     } else if (ParolaCalda.pronta case final calda? when !g.progressi.risolti.contains(calda.id)) {
       // parola calda del giorno (dicembre 2026): risolverla la accende sulla mappa per tutti
       w = GestureDetector(
         onTap: () async {
           await Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => SchermataPartita(gioco: g, enigma: calda, modo: Modo.classic, titolo: 'PAROLA CALDA')));
+              builder: (_) => SchermataPartita(gioco: g, enigma: calda, modo: Modo.classic, titolo: tr('PAROLA CALDA'))));
           if (mounted) setState(() {});
         },
-        child: const _Avviso(icona: '🔥', titolo: 'Parola calda del giorno',
-            testo: 'Manca una sola scoperta per accenderla sulla mappa: risolvi il suo enigma e diventi il suo Scopritore'),
+        child: _Avviso(icona: '🔥', titolo: tr('Parola calda del giorno'),
+            testo: tr('Manca una sola scoperta per accenderla sulla mappa: risolvi il suo enigma e diventi il suo Scopritore')),
       );
     } else if (ParolaCalda.pronta == null && g.account.registrato) {
       ParolaCalda.di(g).then((e) { if (e != null && mounted) setState(() {}); });
@@ -529,7 +530,7 @@ class _SchermataHomeState extends State<SchermataHome> {
   }
 
   Future<void> _apri(Widget pagina) async {
-    Diagnostica.usa(pagina.runtimeType.toString().replaceFirst('Schermata', ''));
+    Diagnostica.usa(pagina.runtimeType.toString().replaceFirst(tr('Schermata'), ''));
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => pagina));
     if (!mounted) return;
     _sbloccaInHome();
@@ -640,14 +641,14 @@ class _SchermataHomeState extends State<SchermataHome> {
                 children: [
                   if (SchermataDuello.salvato(g) case final duello?)
                     Pannello(child:ListTile(leading:const Icon(Icons.bolt,color:kOroChiaro),
-                      title:const Text('Rientra nel duello'),
-                      subtitle:Text(duello['classificata'] == true ? 'Classificata 1v1' : 'Classica 1v1'),
+                      title:Text(tr('Rientra nel duello')),
+                      subtitle:Text(duello['classificata'] == true ? tr('Classificata 1v1') : tr('Classica 1v1')),
                       onTap:() => _apri(SchermataDuello(gioco:g,riprendi:true,
                         classificata:duello['classificata'] == true,amichevole:duello['amichevole'] == true)))),
                   if (_torneoDaRiprendere case final torneo?)
                     Padding(padding:const EdgeInsets.only(bottom:10),child:Pannello(child:ListTile(
-                      leading:const Icon(Icons.emoji_events,color:kOroChiaro), title:const Text('Rientra nel torneo'),
-                      subtitle:Text(torneo['mondiale'] == true ? 'Torneo mondiale' : 'Sfida in corso'),
+                      leading:const Icon(Icons.emoji_events,color:kOroChiaro), title:Text(tr('Rientra nel torneo')),
+                      subtitle:Text(torneo['mondiale'] == true ? tr('Torneo mondiale') : tr('Sfida in corso')),
                       onTap:() => _apri(SchermataTorneoOnline(gioco:g,id:torneo['id'].toString())),
                     ))),
                   if (riprendiSolo != null) riprendiSolo,
@@ -673,16 +674,16 @@ class _SchermataHomeState extends State<SchermataHome> {
                     TextButton(
                       onPressed: () => Navigator.of(context)
                           .pushAndRemoveUntil(rottaBenvenuto(g), (_) => false),
-                      child: const Text('Accedi al tuo account'),
+                      child: Text(tr('Accedi al tuo account')),
                     ),
                   const SizedBox(height: 14),
                   if (_versioneNuova != null) ...[
                     _Avviso(
                       icona: '⬆️',
-                      titolo: 'Versione ${_versioneNuova!['nome']} disponibile',
+                      titolo: tr('Versione {nome} disponibile', {'nome': _versioneNuova!['nome']}),
                       testo: (_versioneNuova!['note'] ?? '').toString().isEmpty
-                          ? 'Installa la nuova versione per avere le ultime correzioni.'
-                          : 'Novità: ${_versioneNuova!['note']}',
+                          ? tr('Installa la nuova versione per avere le ultime correzioni.')
+                          : tr('Novità: {note}', {'note': _versioneNuova!['note']}),
                     ),
                     const SizedBox(height: 12),
                   ],
@@ -701,11 +702,11 @@ class _SchermataHomeState extends State<SchermataHome> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(_daApprovare > 0 ? '$_daApprovare enigmi da approvare' : 'Nessun enigma da approvare',
+                              Text(_daApprovare > 0 ? tr('{daApprovare} enigmi da approvare', {'daApprovare': _daApprovare}) : tr('Nessun enigma da approvare'),
                                   style: const TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w700)),
                               Text(_inRevisione > 0
-                                  ? '$_inRevisione da rivedere · tocca per aprire il pannello'
-                                  : 'Revisioni e contenuti approvati',
+                                  ? tr('{inRevisione} da rivedere · tocca per aprire il pannello', {'inRevisione': _inRevisione})
+                                  : tr('Revisioni e contenuti approvati'),
                                   style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                             ]),
                           ),
@@ -719,7 +720,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                     Row(children: [
                       const Icon(Icons.auto_awesome, color: kOroChiaro, size: 20),
                       const SizedBox(width: 8),
-                      Text(Scritte.t('home.cielo', 'Dal cielo di oggi'), style: serif(18, color: kOroTitolo)),
+                      Text(Scritte.t('home.cielo', tr('Dal cielo di oggi')), style: serif(18, color: kOroTitolo)),
                     ]),
                     const SizedBox(height: 8),
                     ...evidenza,
@@ -755,18 +756,18 @@ class _Menu extends StatelessWidget {
         );
     return PopupMenuButton<String>(
       key: const ValueKey('menu-home'),
-      tooltip: 'Menu',
+      tooltip: tr('Menu'),
       color: const Color(0xFF1C1838),
       offset: const Offset(0, 54),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFF6E5DB0))),
       onSelected: onScelta,
       itemBuilder: (_) => [
-        voce('posta', Icons.mail_outline, 'Posta', badge: posta),
-        voce('profilo', Icons.person_outline, 'Profilo'),
-        voce('classifica', Icons.leaderboard_outlined, 'Classifica'),
-        voce('amici', Icons.group_outlined, 'Amici'),
-        voce('impostazioni', Icons.settings_outlined, 'Impostazioni'),
-        if (admin) voce('admin', Icons.admin_panel_settings_outlined, 'Admin'),
+        voce('posta', Icons.mail_outline, tr('Posta'), badge: posta),
+        voce('profilo', Icons.person_outline, tr('Profilo')),
+        voce('classifica', Icons.leaderboard_outlined, tr('Classifica')),
+        voce('amici', Icons.group_outlined, tr('Amici')),
+        voce('impostazioni', Icons.settings_outlined, tr('Impostazioni')),
+        if (admin) voce('admin', Icons.admin_panel_settings_outlined, tr('Admin')),
       ],
       child: Stack(clipBehavior: Clip.none, children: [
         Container(
@@ -862,9 +863,9 @@ class _HeroState extends State<_Hero> {
             carica: faseOrbita(t, 1.4, 5.2) * (1 - faseOrbita(t, 10.9, 14.7)),
             onTap: trasformando ? completa : _iniziale ? widget.onSolo : classificata ? widget.onClassificata : widget.onClassica)),
           if (_iniziale) ...[
-            Text(Scritte.t('home.prima', 'La tua prima costellazione'), textAlign: TextAlign.center, style: serif(22, color: kOroTitolo)),
+            Text(Scritte.t('home.prima', tr('La tua prima costellazione')), textAlign: TextAlign.center, style: serif(22, color: kOroTitolo)),
             const SizedBox(height: 4),
-            Text('${widget.enigmiSoloRisolti}/${widget.totaleSolo} risolti · Sblocca la Classica 1v1',
+            Text(tr('{enigmiSoloRisolti}/{totaleSolo} risolti · Sblocca la Classica 1v1', {'enigmiSoloRisolti': widget.enigmiSoloRisolti, 'totaleSolo': widget.totaleSolo}),
               textAlign: TextAlign.center, style: const TextStyle(color: kTesto)),
             const SizedBox(height: 10),
           ],
@@ -872,25 +873,25 @@ class _HeroState extends State<_Hero> {
             color: const Color(0xEB110D25), borderRadius: BorderRadius.circular(28),
             border: Border.all(color: kBordoOro)),
             child: Wrap(alignment: WrapAlignment.center, children: [
-              _ModalitaHomeChip(testo: _iniziale || widget.vittorie >= 10 ? 'Classificata' : 'Classificata · ${widget.vittorie}/10',
+              _ModalitaHomeChip(testo: _iniziale || widget.vittorie >= 10 ? tr('Classificata') : tr('Classificata · {vittorie}/10', {'vittorie': widget.vittorie}),
                 icona: !_iniziale && widget.vittorie >= 10 ? Icons.emoji_events_rounded : Icons.lock_outline,
                 selezionata: !_iniziale && classificata, onTap: () {
                   if (_iniziale) return widget.onBloccato();
                   if (widget.vittorie >= 10) { setState(() => _preferisceClassificata = true); return; }
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Vinci 10 partite in Classica 1v1 per sbloccare la Classificata.')));
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Vinci 10 partite in Classica 1v1 per sbloccare la Classificata.'))));
                 }),
-              _ModalitaHomeChip(testo: 'Classica', icona: _iniziale ? Icons.lock_outline : Icons.public_rounded,
+              _ModalitaHomeChip(testo: tr('Classica'), icona: _iniziale ? Icons.lock_outline : Icons.public_rounded,
                 selezionata: !_iniziale && !classificata, onTap: _iniziale ? widget.onBloccato
                   : () => setState(() => _preferisceClassificata = false)),
             ])))),
           const SizedBox(height: 16),
           Row(children: [
-            Expanded(child: _OrbeAccessoHome(sede: _sedi[0], gruppo: 0, tempo: tempo, evoluta: evoluta, titolo: Scritte.t('home.competizioni', 'Competizioni'), sotto: Scritte.t('home.competizioni.sotto', 'Tornei e leghe'),
+            Expanded(child: _OrbeAccessoHome(sede: _sedi[0], gruppo: 0, tempo: tempo, evoluta: evoluta, titolo: Scritte.t('home.competizioni', tr('Competizioni')), sotto: Scritte.t('home.competizioni.sotto', tr('Tornei e leghe')),
               icona: Icons.emoji_events_rounded, colore: kOroChiaro, bloccata: _iniziale,
               onTap: _iniziale ? widget.onBloccato : widget.onTornei)),
-            Expanded(child: _OrbeAccessoHome(sede: _sedi[1], gruppo: 1, tempo: tempo, evoluta: evoluta, titolo: Scritte.t('home.solo', 'Solo Mode'), sotto: Scritte.t('home.solo.sotto', 'In singolo'),
+            Expanded(child: _OrbeAccessoHome(sede: _sedi[1], gruppo: 1, tempo: tempo, evoluta: evoluta, titolo: Scritte.t('home.solo', tr('Solo Mode')), sotto: Scritte.t('home.solo.sotto', tr('In singolo')),
               icona: Icons.person_rounded, colore: kViola, onTap: widget.onSolo)),
-            Expanded(child: _OrbeAccessoHome(sede: _sedi[2], gruppo: 2, tempo: tempo, evoluta: evoluta, titolo: Scritte.t('home.party', 'Party Mode'), sotto: Scritte.t('home.party.sotto', 'Con gli amici'),
+            Expanded(child: _OrbeAccessoHome(sede: _sedi[2], gruppo: 2, tempo: tempo, evoluta: evoluta, titolo: Scritte.t('home.party', tr('Party Mode')), sotto: Scritte.t('home.party.sotto', tr('Con gli amici')),
               icona: Icons.groups_rounded, colore: const Color(0xFFFF9ACD), bloccata: _iniziale,
               onTap: _iniziale ? widget.onBloccato : widget.onParty)),
           ]),
@@ -901,7 +902,7 @@ class _HeroState extends State<_Hero> {
           style: OutlinedButton.styleFrom(backgroundColor: const Color(0xE321183C),
             foregroundColor: kOroChiaro, side: const BorderSide(color: kBordoOro),
             minimumSize: const Size(88, 44)),
-          icon: const Icon(Icons.auto_stories_rounded, size: 20), label: Text(Scritte.t('home.storie', 'Storie'), style: serif(19)),
+          icon: const Icon(Icons.auto_stories_rounded, size: 20), label: Text(Scritte.t('home.storie', tr('Storie')), style: serif(19)),
           onPressed: widget.onStorie)),
         Positioned(top: 5, right: 6, child: _PulsanteRuotaHome(onTap: widget.onRuota)),
       ]);
@@ -912,7 +913,7 @@ class _PulsanteRuotaHome extends StatelessWidget {
   final VoidCallback onTap;
   const _PulsanteRuotaHome({required this.onTap});
   @override
-  Widget build(BuildContext context) => Semantics(button: true, label: 'Ruota della fortuna',
+  Widget build(BuildContext context) => Semantics(button: true, label: tr('Ruota della fortuna'),
     child: InkWell(customBorder: const CircleBorder(), onTap: onTap,
       child: Image.asset('assets/grafica/arte/ruota_astrale.webp', width: 74, height: 74)));
 }
@@ -944,7 +945,7 @@ class _OrbeAccessoHome extends StatelessWidget {
         const SizedBox(height: 7),
         FittedBox(fit: BoxFit.scaleDown, child: Text(titolo, style: serif(17, spacing: 0))),
         if (bloccata)
-          Text(Scritte.t('home.bloccata', 'Dopo il Solo'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: kOroChiaro))
+          Text(Scritte.t('home.bloccata', tr('Dopo il Solo')), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: kOroChiaro))
         else
           Text(sotto, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: kTesto)),
       ])));
@@ -1073,11 +1074,11 @@ class _Dock extends StatelessWidget {
         boxShadow: [BoxShadow(color: Color(0x66000000), blurRadius: 18, offset: Offset(0, -5))],
       ),
       child: Row(children: [
-        voce(Icons.home_rounded, 'Home', onHome, attiva: true),
-        voce(Icons.auto_awesome_motion_rounded, 'Modalità', onModes),
+        voce(Icons.home_rounded, tr('Home'), onHome, attiva: true),
+        voce(Icons.auto_awesome_motion_rounded, tr('Modalità'), onModes),
         Expanded(child: _AccessoAethra(onTap: onAethra)),
-        voce(Icons.shopping_bag_rounded, 'Shop', onShop),
-        voce(Icons.shield_moon_rounded, 'Club', onClub),
+        voce(Icons.shopping_bag_rounded, tr('Shop'), onShop),
+        voce(Icons.shield_moon_rounded, tr('Club'), onClub),
       ]),
     );
   }
@@ -1091,7 +1092,7 @@ class _AccessoAethra extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(valueListenable: serviziSurrexi, builder: (context, _, __) => Semantics(
     button: true,
-    label: aethraDisponibile ? 'Parla con Surrexi' : 'Surrexi è in viaggio',
+    label: aethraDisponibile ? tr('Parla con Surrexi') : tr('Surrexi è in viaggio'),
     onTap: onTap,
     excludeSemantics: true,
     child: Material(
@@ -1119,7 +1120,7 @@ class _AccessoAethra extends StatelessWidget {
               const Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _FiligranaAethra()))),
             ]),
           )),
-          Text('Surrexi', textAlign: TextAlign.center, style: serif(16, color: kOroChiaro, spacing: .02)
+          Text(tr('Surrexi'), textAlign: TextAlign.center, style: serif(16, color: kOroChiaro, spacing: .02)
               .copyWith(height: 1, fontWeight: FontWeight.w700)),
         ]),
       ),
@@ -1166,7 +1167,7 @@ class _MissioniDelGiorno extends StatelessWidget {
           Row(children: [
             const Icon(Icons.flag_circle_outlined, color: kOro, size: 22),
             const SizedBox(width: 8),
-            Text('Missioni del giorno', style: serif(17)),
+            Text(tr('Missioni del giorno'), style: serif(17)),
             const Spacer(),
             Text('${lista.where((x) => x['ritirata'] == true).length}/${lista.length}', style: const TextStyle(color: kSmorto, fontSize: 13)),
           ]),
@@ -1202,7 +1203,7 @@ class _MissioniDelGiorno extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   if (fatta && !ritirata)
-                    SizedBox(width: 92, child: PulsanteOro('Ritira ${m.premio}', altezza: 34, dimensione: 13, onTap: () => onRitira(m.id)))
+                    SizedBox(width: 92, child: PulsanteOro(tr('Ritira {premio}', {'premio': m.premio}), altezza: 34, dimensione: 13, onTap: () => onRitira(m.id)))
                   else
                     Opacity(opacity: ritirata ? .4 : 1, child: Monete(m.premio, dimensione: 13)),
                 ]),
@@ -1233,8 +1234,8 @@ class _SchedaProva extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Prova di grado: $grado', style: const TextStyle(color: kOroChiaro, fontSize: 15.5, fontWeight: FontWeight.w700)),
-                const Text('3 enigmi un po\' sopra il tuo livello: risolvili tutti per salire', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+                Text(tr('Prova di grado: {grado}', {'grado': grado}), style: const TextStyle(color: kOroChiaro, fontSize: 15.5, fontWeight: FontWeight.w700)),
+                Text(tr('3 enigmi un po\' sopra il tuo livello: risolvili tutti per salire'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
               ]),
             ),
             const Icon(Icons.chevron_right, color: kOroChiaro),
@@ -1247,7 +1248,7 @@ String _finoA(String iso) {
   final d = DateTime.tryParse(iso)?.toLocal();
   if (d == null) return 'presto';
   const giorni = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'];
-  return '${giorni[d.weekday - 1]} alle ${d.hour}:${d.minute.toString().padLeft(2, '0')}';
+  return tr('{weekday} alle {hour}:{padLeft}', {'weekday': giorni[d.weekday - 1], 'hour': d.hour, 'padLeft': d.minute.toString().padLeft(2, '0')});
 }
 
 /// Riquadro in evidenza in Home (eventi a tempo, speciali delle feste).
@@ -1324,13 +1325,12 @@ class _Sezione extends StatefulWidget {
 class _SezioneState extends State<_Sezione> with TickerProviderStateMixin {
   bool _aperta = false;
 
-  IconData get _icona => switch (widget.titolo) {
-        'Da solo' => Icons.auto_awesome,
-        'Con gli amici' => Icons.people_alt_outlined,
-        'Competizioni' => Icons.emoji_events_outlined,
-        'Minigiochi' => Icons.casino_outlined,
-        _ => Icons.collections_bookmark_outlined,
-      };
+  IconData get _icona => {
+        tr('Da solo'): Icons.auto_awesome,
+        tr('Con gli amici'): Icons.people_alt_outlined,
+        tr('Competizioni'): Icons.emoji_events_outlined,
+        tr('Minigiochi'): Icons.casino_outlined,
+      }[widget.titolo] ?? Icons.collections_bookmark_outlined;
 
   @override
   Widget build(BuildContext context) {
@@ -1350,7 +1350,7 @@ class _SezioneState extends State<_Sezione> with TickerProviderStateMixin {
               const SizedBox(width: 12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(widget.titolo, style: serif(18, color: kOroTitolo)),
-                Text('${widget.tessere.length} attività', style: const TextStyle(color: kSmorto, fontSize: 12)),
+                Text(tr('{tessere} attività', {'tessere': widget.tessere.length}), style: const TextStyle(color: kSmorto, fontSize: 12)),
               ])),
               AnimatedRotation(turns: _aperta ? .5 : 0, duration: const Duration(milliseconds: 220),
                 child: const Icon(Icons.keyboard_arrow_down_rounded, color: kOroChiaro, size: 27)),

@@ -8,6 +8,7 @@ import 'club.dart';
 import 'modalita.dart' show SchermataDuello;
 import 'party.dart';
 import 'stanze.dart';
+import '../servizi/lingua.dart';
 
 class SchermataPartyHub extends StatelessWidget {
   final Gioco gioco;
@@ -20,36 +21,36 @@ class SchermataPartyHub extends StatelessWidget {
       TestataScena(arte: 'lanterne', child: Row(children: [
         IconButton(onPressed: () => Navigator.pop(context),
           icon: const Icon(Icons.arrow_back_rounded)),
-        Expanded(child: Text('Party Mode', style: serif(23))),
+        Expanded(child: Text(tr('Party Mode'), style: serif(23))),
       ])),
       Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 28), children: [
-        _SceltaParty(titolo: 'Un telefono sul tavolo', dettaglio: 'Scegli giocatori e round',
+        _SceltaParty(titolo: tr('Un telefono sul tavolo'), dettaglio: tr('Scegli giocatori e round'),
           scena: 'lanterne', icona: Icons.groups_rounded, tinta: const Color(0xFFFF9ACD),
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataParty(gioco: gioco)))),
         const SizedBox(height: 12),
-        _SceltaParty(titolo: 'Ognuno dal suo telefono', dettaglio: 'Crea stanza o entra con codice',
+        _SceltaParty(titolo: tr('Ognuno dal suo telefono'), dettaglio: tr('Crea stanza o entra con codice'),
           scena: 'osservatorio', icona: Icons.public_rounded, tinta: kCiano,
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataStanze(gioco: gioco)))),
         const SizedBox(height: 16),
-        CartaDestinazione(titolo: 'Sfida tra amici', descrizione: 'Un enigma in diretta, uno contro uno.',
+        CartaDestinazione(titolo: tr('Sfida tra amici'), descrizione: tr('Un enigma in diretta, uno contro uno.'),
           arte: 'assets/studio/banner/finale.webp', icona: Icons.sports_kabaddi_rounded,
-          azione: 'Crea la sfida',
+          azione: tr('Crea la sfida'),
           onTap: () => Navigator.push(context, MaterialPageRoute(
             builder: (_) => SchermataDuello(gioco: gioco, amichevole: true)))),
         const SizedBox(height: 12),
-        CartaDestinazione(titolo: 'Torneo tra amici', descrizione: 'Un torneo privato con codice, a punteggio o a eliminazione. Ingresso gratuito, senza montepremi.',
+        CartaDestinazione(titolo: tr('Torneo tra amici'), descrizione: tr('Un torneo privato con codice, a punteggio o a eliminazione. Ingresso gratuito, senza montepremi.'),
           arte: kImgArte('anfiteatro'), icona: Icons.emoji_events_outlined,
-          azione: 'Apri i tornei Party',
+          azione: tr('Apri i tornei Party'),
           onTap: () => Navigator.push(context, MaterialPageRoute(
             builder: (_) => SchermataTorneo(gioco: gioco, soloParty: true)))),
         const SizedBox(height: 18),
         Wrap(spacing: 10, runSpacing: 10, children: [
           OutlinedButton.icon(icon: const Icon(Icons.person_add_alt_1_rounded),
-            label: const Text('Amici e inviti'),
+            label: Text(tr('Amici e inviti')),
             onPressed: () => Navigator.push(context, MaterialPageRoute(
               builder: (_) => SchermataAmici(gioco: gioco)))),
           OutlinedButton.icon(icon: const Icon(Icons.shield_moon_rounded),
-            label: const Text('Il tuo club'),
+            label: Text(tr('Il tuo club')),
             onPressed: () => Navigator.push(context, MaterialPageRoute(
               builder: (_) => SchermataClub(gioco: gioco)))),
         ]),

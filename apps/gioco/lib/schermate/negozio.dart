@@ -14,6 +14,7 @@ import '../widget/orbi.dart';
 import '../widget/tastiera.dart';
 import '../widget/negozio_studio.dart';
 import 'espansioni.dart';
+import '../servizi/lingua.dart';
 
 /// Il negozio: monete gratis, offerta del giorno, aiuti (gettoni e scudi), pacchetti di monete,
 /// cornici con rarità, ritratti, titoli e Allusive Plus.
@@ -43,12 +44,12 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF211A45),
-        title: Text('Allusive Plus per 30 giorni', style: serif(20)),
-        content: const Text('Costo: $plusMonetePrezzo monete. Surrexi inclusa con 50 messaggi al giorno. Nessun rinnovo automatico.',
+        title: Text(tr('Allusive Plus per 30 giorni'), style: serif(20)),
+        content: Text(tr('Costo: {plusMonetePrezzo} monete. Surrexi inclusa con 50 messaggi al giorno. Nessun rinnovo automatico.', {'plusMonetePrezzo': plusMonetePrezzo}),
             style: TextStyle(color: kTesto)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Conferma', style: TextStyle(color: kOroChiaro))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Conferma'), style: TextStyle(color: kOroChiaro))),
         ],
       ),
     );
@@ -58,7 +59,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     if (!mounted) return;
     setState(() => _occupato = false);
     if (j != null) g.account.applicaSaldo(j['saldo']);
-    _avviso(e ?? 'Allusive Plus è attivo.');
+    _avviso(e ?? tr('Allusive Plus è attivo.'));
     await g.acquistiPlus.carica();
   }
 
@@ -77,9 +78,9 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       await pr.aggiungiMonete(premioVideo, 'video');
       Effetti.vibra(2);
     Effetti.suono('moneta');
-      _avviso('+$premioVideo monete!');
+      _avviso(tr('+{premioVideo} monete!', {'premioVideo': premioVideo}));
     } else {
-      _avviso('Nessun video disponibile in questo momento, riprova tra poco.');
+      _avviso(tr('Nessun video disponibile in questo momento, riprova tra poco.'));
     }
     if (mounted) setState(() => _occupato = false);
   }
@@ -94,20 +95,20 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
         title: Text('${p.totale} monete', style: serif(22)),
         content: Text(
           g.acquisti.modalitaProva
-              ? 'Modalità prova: ricevi le monete senza nessun pagamento. Il prezzo vero (${p.prezzo}) si attiverà con l\'uscita sull\'App Store.'
-              : 'Confermi l\'acquisto a ${p.prezzo}?',
+              ? tr('Modalità prova: ricevi le monete senza nessun pagamento. Il prezzo vero ({prezzo}) si attiverà con l\'uscita sull\'App Store.', {'prezzo': p.prezzo})
+              : tr('Confermi l\'acquisto a {prezzo}?', {'prezzo': p.prezzo}),
           style: const TextStyle(color: kSmorto),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla', style: TextStyle(color: kSmorto))),
-          SizedBox(width: 120, child: PulsanteOro('Compra', altezza: 42, dimensione: 15, onTap: () => Navigator.pop(c, true))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
+          SizedBox(width: 120, child: PulsanteOro(tr('Compra'), altezza: 42, dimensione: 15, onTap: () => Navigator.pop(c, true))),
         ],
       ),
     );
     if (si != true) return;
     if (g.account.economiaAttiva) {
       // i pacchetti di monete arriveranno con la verifica degli acquisti sul server
-      _avviso('I pacchetti di monete arriveranno presto.');
+      _avviso(tr('I pacchetti di monete arriveranno presto.'));
       return;
     }
     setState(() => _occupato = true);
@@ -117,7 +118,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       await pr.salva();
       Effetti.vibra(2);
     Effetti.suono('moneta');
-      _avviso('+$n monete!');
+      _avviso(tr('+{n} monete!', {'n': n}));
     }
     if (mounted) setState(() => _occupato = false);
   }
@@ -139,18 +140,18 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
           padding: const EdgeInsets.all(16),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(nome, style: serif(23)),
-            const Text('Anteprima', style: TextStyle(color: kCiano)),
+            Text(tr('Anteprima'), style: TextStyle(color: kCiano)),
             const SizedBox(height: 12),
             IgnorePointer(child: scena),
             const SizedBox(height: 12),
             if (requisito != null) Text(requisito, style: const TextStyle(color: kSmorto))
             else
-              PulsanteOro(prezzo == null ? 'Usa' : 'Sblocca · $prezzo monete',
+              PulsanteOro(prezzo == null ? tr('Usa') : tr('Sblocca · {prezzo} monete', {'prezzo': prezzo}),
                 onTap: prezzo == null || pr.monete >= prezzo ? () => Navigator.pop(context, true) : null,
                 dimensione: 15),
             if (prezzo != null && pr.monete < prezzo)
-              Text('Ti mancano ${prezzo - pr.monete} monete.', style: const TextStyle(color: kSmorto)),
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Chiudi anteprima')),
+              Text(tr('Ti mancano {monete} monete.', {'monete': prezzo - pr.monete}), style: const TextStyle(color: kSmorto)),
+            TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Chiudi anteprima'))),
           ]),
         ),
       ),
@@ -163,7 +164,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
         child: Row(children: [
           AvatarCornice(cornice: cornice, ritratto: ritratto, dimensione: 86, vivo: true),
           const SizedBox(width: 14),
-          Expanded(child: Text(g.account.registrato ? '@${g.account.nick}' : 'Ospite', style: serif(21))),
+          Expanded(child: Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'), style: serif(21))),
         ]),
       );
 
@@ -189,9 +190,9 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       pr.posseduti.add(c.id);
       pr.cornice = c.id;
       await pr.salva();
-      _avviso('Cornice «${c.nome}» sbloccata');
+      _avviso(tr('Cornice «{nome}» sbloccata', {'nome': c.nome}));
     } else {
-      _avviso('Ti servono ${c.prezzo - pr.monete} monete in più');
+      _avviso(tr('Ti servono {monete} monete in più', {'monete': c.prezzo - pr.monete}));
     }
     setState(() {});
   }
@@ -214,21 +215,21 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
         pr.posseduti.add(x.id);
         usa();
         await pr.salva();
-        _avviso('«${x.nome}» sbloccato');
+        _avviso(tr('«{nome}» sbloccato', {'nome': x.nome}));
       } else {
-        _avviso('Ti servono ${prezzo - pr.monete} monete in più, o arriva al livello ${x.soglia}');
+        _avviso(tr('Ti servono {monete} monete in più, o arriva al livello {soglia}', {'monete': prezzo - pr.monete, 'soglia': x.soglia}));
       }
     } else {
-      _avviso('${x.rarita}: si sblocca solo al livello ${x.soglia}');
+      _avviso(tr('{rarita}: si sblocca solo al livello {soglia}', {'rarita': x.raritaNome, 'soglia': x.soglia}));
     }
     setState(() {});
   }
 
   String _statoStudio(PremioStudio x, bool inUso) {
-    if (inUso) return 'In uso';
-    if (premioPosseduto(pr, x)) return 'Usa';
+    if (inUso) return tr('In uso');
+    if (premioPosseduto(pr, x)) return tr('Usa');
     final prezzo = prezzoStudio(x.rarita);
-    return prezzo == null ? 'Liv. ${x.soglia}' : '$prezzo';
+    return prezzo == null ? tr('Liv. {soglia}', {'soglia': x.soglia}) : '$prezzo';
   }
 
   /// I titoli non si comprano (scelta di Andrei, 6/12/2026): si usano solo quando li hai meritati.
@@ -237,7 +238,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       pr.titolo = pr.titolo == t.testo ? '' : t.testo;
       await pr.salva();
     } else {
-      _avviso('${t.come} per meritare questo titolo');
+      _avviso(tr('{come} per meritare questo titolo', {'come': t.come}));
     }
     setState(() {});
   }
@@ -250,9 +251,9 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       pr.posseduti.add(r.id);
       pr.ritratto = r.id;
       await pr.salva();
-      _avviso('Ritratto ${r.nome} sbloccato');
+      _avviso(tr('Ritratto {nome} sbloccato', {'nome': r.nome}));
     } else {
-      _avviso('Ti servono ${r.prezzo - pr.monete} monete in più');
+      _avviso(tr('Ti servono {monete} monete in più', {'monete': r.prezzo - pr.monete}));
     }
     setState(() {});
   }
@@ -266,7 +267,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       usa();
       _avviso('$nome sbloccato');
     } else {
-      _avviso('Ti servono ${prezzo - pr.monete} monete in più');
+      _avviso(tr('Ti servono {monete} monete in più', {'monete': prezzo - pr.monete}));
       return;
     }
     applicaAspetto(pr);
@@ -282,20 +283,20 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       );
 
   String _stato(String id, int prezzo, bool inUso) => inUso
-      ? 'In uso'
+      ? tr('In uso')
       : pr.posseduti.contains(id) || prezzo == 0
-          ? 'Usa'
+          ? tr('Usa')
           : '$prezzo';
 
   static const maxScudi = Progressi.maxScudi;
 
   Future<void> _aiuto({int gettoni = 0, int scudi = 0, required int prezzo}) async {
     if (scudi > 0 && pr.scudi + scudi > maxScudi) {
-      _avviso('Puoi tenere al massimo $maxScudi scudi');
+      _avviso(tr('Puoi tenere al massimo {maxScudi} scudi', {'maxScudi': maxScudi}));
       return;
     }
     if (!await pr.spendi(prezzo)) {
-      _avviso('Ti servono ${prezzo - pr.monete} monete in più');
+      _avviso(tr('Ti servono {monete} monete in più', {'monete': prezzo - pr.monete}));
       return;
     }
     pr.gettoni += gettoni;
@@ -303,7 +304,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     await pr.salva();
     Effetti.vibra(2);
     Effetti.suono('moneta');
-    _avviso(gettoni > 0 ? '+$gettoni gettoni indizio' : 'Scudo serie pronto');
+    _avviso(gettoni > 0 ? tr('+{gettoni} gettoni indizio', {'gettoni': gettoni}) : tr('Scudo serie pronto'));
     setState(() {});
   }
 
@@ -312,7 +313,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
   Future<void> _esploratore() async {
     if (pr.offerte.contains(_idEsploratore)) return;
     if (!await pr.spendi(250)) {
-      _avviso('Ti servono ${250 - pr.monete} monete in più');
+      _avviso(tr('Ti servono {monete} monete in più', {'monete': 250 - pr.monete}));
       return;
     }
     pr.offerte.add(_idEsploratore);
@@ -322,7 +323,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     await pr.salva();
     Effetti.vibra(2);
     Effetti.suono('moneta');
-    _avviso('Pacchetto Esploratore sbloccato!');
+    _avviso(tr('Pacchetto Esploratore sbloccato!'));
     setState(() {});
   }
 
@@ -343,9 +344,9 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       await pr.salva();
       Effetti.vibra(2);
     Effetti.suono('moneta');
-      _avviso('Cornice «${c.nome}» sbloccata a $prezzo monete');
+      _avviso(tr('Cornice «{nome}» sbloccata a {prezzo} monete', {'nome': c.nome, 'prezzo': prezzo}));
     } else {
-      _avviso('Ti servono ${prezzo - pr.monete} monete in più');
+      _avviso(tr('Ti servono {monete} monete in più', {'monete': prezzo - pr.monete}));
     }
     setState(() {});
   }
@@ -401,10 +402,10 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
         accento: kViola,
         child: SafeArea(
           child: Column(children: [
-            Intestazione(gioco: g, titolo: 'Shop'),
+            Intestazione(gioco: g, titolo: tr('Shop')),
             SingleChildScrollView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(children: [
-                for (final (i, nome) in ['Vetrina', 'Aiuti', 'Aspetto', plusDisponibile ? 'Monete e Plus' : 'Monete'].indexed)
+                for (final (i, nome) in [tr('Vetrina'), tr('Aiuti'), tr('Aspetto'), plusDisponibile ? tr('Monete e Plus') : tr('Monete')].indexed)
                   Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(
                     selected: _reparto == i, label: Text(nome, style: const TextStyle(fontFamily: 'AffinitySans')), onSelected: (_) => setState(() => _reparto = i))),
               ])),
@@ -412,11 +413,11 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
               child: ListView(key: PageStorageKey(_reparto), padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
                 if (_reparto == 0) ...[
                 if (_offertaDelGiorno case (final c, final prezzo)) ...[
-                  _sezione('Offerta del giorno'),
+                  _sezione(tr('Offerta del giorno')),
                   ApparizioneCosmica(
                     child: GestureDetector(
                       onTap: () => _provaCosmetico(
-                        nome: 'Cornice ${c.nome}',
+                        nome: tr('Cornice {nome}', {'nome': c.nome}),
                         scena: _provaAvatar(cornice: c.id, ritratto: pr.ritratto),
                         prezzo: prezzo,
                         usa: () => _compraOfferta(c, prezzo),
@@ -432,9 +433,9 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                         child: Row(children: [
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text('Cornice ${c.nome}', style: serif(22, spacing: .02)),
+                              Text(tr('Cornice {nome}', {'nome': c.nome}), style: serif(22, spacing: .02)),
                               const SizedBox(height: 4),
-                              Text('${c.rarita} · 40% di sconto', style: const TextStyle(color: kTesto, fontSize: 13)),
+                              Text(tr('{rarita} · 40% di sconto', {'rarita': tr(c.rarita)}), style: const TextStyle(color: kTesto, fontSize: 13)),
                               const SizedBox(height: 10),
                               Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                                 Text('${c.prezzo}',
@@ -471,7 +472,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                 PremiInVendita(pr: pr, cambiato: () => setState(() {})),
                 EspansioniNegozio(gioco: g),
                 if (!kIsWeb) ...[
-                _sezione('Premi'),
+                _sezione(tr('Premi')),
                 Pannello(
                   child: Row(children: [
                     Container(
@@ -486,21 +487,21 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        const Text('Monete gratis', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: kTesto)),
-                        Text('Guarda un video: +$premioVideo monete · ${pr.videoRimasti} su ${Progressi.videoAlGiorno} oggi',
+                        Text(tr('Monete gratis'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: kTesto)),
+                        Text(tr('Guarda un video: +{premioVideo} monete · {videoRimasti} su {videoAlGiorno} oggi', {'premioVideo': premioVideo, 'videoRimasti': pr.videoRimasti, 'videoAlGiorno': Progressi.videoAlGiorno}),
                             style: const TextStyle(fontSize: 13, color: kSmorto)),
                       ]),
                     ),
                     SizedBox(
                       width: 84,
-                      child: PulsanteOro('Guarda', altezza: 42, dimensione: 15, onTap: pr.videoRimasti > 0 && !_occupato ? _video : null),
+                      child: PulsanteOro(tr('Guarda'), altezza: 42, dimensione: 15, onTap: pr.videoRimasti > 0 && !_occupato ? _video : null),
                     ),
                   ]),
                 ),
                 ],
                 ],
                 if (_reparto == 1) ...[
-                _sezione('Aiuti'),
+                _sezione(tr('Aiuti')),
                 if (!pr.offerte.contains(_idEsploratore))
                   GestureDetector(
                     onTap: _esploratore,
@@ -517,8 +518,8 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('Pacchetto Esploratore', style: serif(18, spacing: .02)),
-                            const Text('5 gettoni indizio + 1 scudo serie + cornice Aurora · una volta sola',
+                            Text(tr('Pacchetto Esploratore'), style: serif(18, spacing: .02)),
+                            Text(tr('5 gettoni indizio + 1 scudo serie + cornice Aurora · una volta sola'),
                                 style: TextStyle(color: kSmorto, fontSize: 12.5)),
                           ]),
                         ),
@@ -529,31 +530,31 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                 _rigaAiuto(
                   icona: Icons.confirmation_number_outlined,
                   colori: const [Color(0xFF2FC6E6), Color(0xFF3B6BFF)],
-                  titolo: '3 gettoni indizio',
-                  testo: 'Un indizio extra senza video · ne hai ${pr.gettoni}',
+                  titolo: tr('3 gettoni indizio'),
+                  testo: tr('Un indizio extra senza video · ne hai {gettoni}', {'gettoni': pr.gettoni}),
                   prezzo: 75,
                   onTap: () => _aiuto(gettoni: 3, prezzo: 75),
                 ),
                 _rigaAiuto(
                   icona: Icons.local_activity_outlined,
                   colori: const [Color(0xFF7A5CFF), Color(0xFF2FC6E6)],
-                  titolo: '10 gettoni indizio',
-                  testo: 'Il pacco grande: risparmi 50 monete',
+                  titolo: tr('10 gettoni indizio'),
+                  testo: tr('Il pacco grande: risparmi 50 monete'),
                   prezzo: 200,
                   onTap: () => _aiuto(gettoni: 10, prezzo: 200),
                 ),
                 _rigaAiuto(
                   icona: Icons.shield_outlined,
                   colori: const [Color(0xFFFF9E40), Color(0xFFE2463B)],
-                  titolo: 'Scudo serie',
-                  testo: 'Salva la serie Daily se salti un giorno · ${pr.scudi}/$maxScudi',
+                  titolo: tr('Scudo serie'),
+                  testo: tr('Salva la serie Daily se salti un giorno · {scudi}/{maxScudi}', {'scudi': pr.scudi, 'maxScudi': maxScudi}),
                   prezzo: 120,
                   onTap: () => _aiuto(scudi: 1, prezzo: 120),
                 ),
                 ],
                 if (_reparto == 2) ...[
                 SkinPersonaggi(pr: pr, cambiato: () => setState(() {})),
-                _sezione('Skin dell\'orbe'),
+                _sezione(tr('Skin dell\'orbe')),
                 _riga([
                   for (final k in SkinOrbe.tutte)
                     _Oggetto(
@@ -565,13 +566,13 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                       prezzo: !pr.posseduti.contains(k.id) && k.prezzo > 0,
                       attivo: pr.skin == k.id,
                       onTap: () => _provaCosmetico(
-                        nome: 'Orbe ${k.nome}', scena: _provaOrbe(k),
+                        nome: tr('Orbe {nome}', {'nome': k.nome}), scena: _provaOrbe(k),
                         prezzo: k.prezzo > 0 && !pr.posseduti.contains(k.id) ? k.prezzo : null,
-                        usa: () => _aspetto(k.id, k.prezzo, 'Skin ${k.nome}', () => pr.skin = k.id),
+                        usa: () => _aspetto(k.id, k.prezzo, tr('Skin {nome}', {'nome': k.nome}), () => pr.skin = k.id),
                       ),
                     ),
                 ]),
-                _sezione('Sfondi'),
+                _sezione(tr('Sfondi')),
                 _riga([
                   for (final f in SfondoGioco.tutti)
                     _Oggetto(
@@ -582,13 +583,13 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                       prezzo: !pr.posseduti.contains(f.id) && f.prezzo > 0,
                       attivo: pr.sfondo == f.id,
                       onTap: () => _provaCosmetico(
-                        nome: 'Sfondo ${f.nome}', scena: _provaSfondo(f),
+                        nome: tr('Sfondo {nome}', {'nome': f.nome}), scena: _provaSfondo(f),
                         prezzo: f.prezzo > 0 && !pr.posseduti.contains(f.id) ? f.prezzo : null,
-                        usa: () => _aspetto(f.id, f.prezzo, 'Sfondo ${f.nome}', () => pr.sfondo = f.id),
+                        usa: () => _aspetto(f.id, f.prezzo, tr('Sfondo {nome}', {'nome': f.nome}), () => pr.sfondo = f.id),
                       ),
                     ),
                 ]),
-                _sezione('Cornici avatar'),
+                _sezione(tr('Cornici avatar')),
                 GridView.count(
                   crossAxisCount: 3,
                   shrinkWrap: true,
@@ -604,21 +605,21 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                         rarita: c.rarita,
                         coloreRarita: c.coloreRarita,
                         stato: pr.cornice == c.id
-                            ? 'In uso'
+                            ? tr('In uso')
                             : pr.posseduti.contains(c.id) || c.prezzo == 0
-                                ? 'Indossa'
+                                ? tr('Indossa')
                                 : '${c.prezzo}',
                         prezzo: !pr.posseduti.contains(c.id) && c.prezzo > 0,
                         attivo: pr.cornice == c.id,
                         onTap: () => _provaCosmetico(
-                          nome: 'Cornice ${c.nome}', scena: _provaAvatar(cornice: c.id, ritratto: pr.ritratto),
+                          nome: tr('Cornice {nome}', {'nome': c.nome}), scena: _provaAvatar(cornice: c.id, ritratto: pr.ritratto),
                           prezzo: c.prezzo > 0 && !pr.posseduti.contains(c.id) ? c.prezzo : null,
                           usa: () => _cornice(c),
                         ),
                       ),
                   ],
                 ),
-                _sezione('Cornici Studio'),
+                _sezione(tr('Cornici Studio')),
                 SizedBox(
                   height: 90 + MediaQuery.textScalerOf(context).scale(80),
                   child: ListView(scrollDirection: Axis.horizontal, children: [
@@ -636,14 +637,14 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                           onTap: () => _provaCosmetico(
                             nome: x.nome, scena: _provaAvatar(cornice: x.id, ritratto: pr.ritratto),
                             prezzo: premioPosseduto(pr, x) ? null : prezzoStudio(x.rarita),
-                            requisito: !premioPosseduto(pr, x) && prezzoStudio(x.rarita) == null ? 'Si sblocca al livello ${x.soglia}' : null,
+                            requisito: !premioPosseduto(pr, x) && prezzoStudio(x.rarita) == null ? tr('Si sblocca al livello {soglia}', {'soglia': x.soglia}) : null,
                             usa: () => _studio(x, cornice: true),
                           ),
                         ),
                       ),
                   ]),
                 ),
-                _sezione('Ritratti dei personaggi'),
+                _sezione(tr('Ritratti dei personaggi')),
                 SizedBox(
                   height: 90 + MediaQuery.textScalerOf(context).scale(80),
                   child: ListView(scrollDirection: Axis.horizontal, children: [
@@ -661,14 +662,14 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                           onTap: () => _provaCosmetico(
                             nome: x.nome, scena: _provaAvatar(cornice: pr.cornice, ritratto: x.id),
                             prezzo: premioPosseduto(pr, x) ? null : prezzoStudio(x.rarita),
-                            requisito: !premioPosseduto(pr, x) && prezzoStudio(x.rarita) == null ? 'Si sblocca al livello ${x.soglia}' : null,
+                            requisito: !premioPosseduto(pr, x) && prezzoStudio(x.rarita) == null ? tr('Si sblocca al livello {soglia}', {'soglia': x.soglia}) : null,
                             usa: () => _studio(x, cornice: false),
                           ),
                         ),
                       ),
                   ]),
                 ),
-                _sezione('Ritratti'),
+                _sezione(tr('Ritratti')),
                 SizedBox(
                   height: 90 + MediaQuery.textScalerOf(context).scale(80),
                   child: ListView(scrollDirection: Axis.horizontal, children: [
@@ -679,9 +680,9 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                           anteprima: AvatarCornice(cornice: pr.cornice, ritratto: r.id, dimensione: 70),
                           nome: r.nome,
                           stato: pr.ritratto == r.id
-                              ? 'In uso'
+                              ? tr('In uso')
                               : pr.posseduti.contains(r.id) || r.prezzo == 0
-                                  ? 'Usa'
+                                  ? tr('Usa')
                                   : '${r.prezzo}',
                           prezzo: !pr.posseduti.contains(r.id) && r.prezzo > 0,
                           attivo: pr.ritratto == r.id,
@@ -694,7 +695,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                       ),
                   ]),
                 ),
-                _sezione('Titoli · si meritano giocando'),
+                _sezione(tr('Titoli · si meritano giocando')),
                 for (final t in [...Titolo.premi.where((t) => pr.posseduti.contains(t.id)), ...Titolo.tutti])
                   Container(
                     margin: const EdgeInsets.symmetric(vertical: 4),
@@ -721,7 +722,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                             border: Border.all(color: const Color(0xFF4E4392)),
                           ),
                           child: t.sbloccato(pr)
-                              ? Text(pr.titolo == t.testo ? 'In uso' : 'Usa', style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600))
+                              ? Text(pr.titolo == t.testo ? tr('In uso') : tr('Usa'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600))
                               : Row(mainAxisSize: MainAxisSize.min, children: [
                                   const Icon(Icons.lock_outline, color: kSmorto, size: 15),
                                   const SizedBox(width: 4),
@@ -733,8 +734,8 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                   ),
                 ],
                 if (_reparto == 3) ...[
-                _sezione('Pacchetti di monete'),
-                if (kIsWeb) const Pannello(child: Text('I pacchetti di monete si acquistano nell’app mobile. Con il tuo account puoi usare le stesse monete anche qui.')) else ...[
+                _sezione(tr('Pacchetti di monete')),
+                if (kIsWeb) Pannello(child: Text(tr('I pacchetti di monete si acquistano nell’app mobile. Con il tuo account puoi usare le stesse monete anche qui.'))) else ...[
                 if (g.acquisti.modalitaProva)
                   Container(
                     margin: const EdgeInsets.only(bottom: 10),
@@ -744,11 +745,11 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                       color: const Color(0x2271E1F4),
                       border: Border.all(color: const Color(0x6671E1F4)),
                     ),
-                    child: const Row(children: [
+                    child: Row(children: [
                       Icon(Icons.science_outlined, color: kCiano, size: 18),
                       SizedBox(width: 8),
                       Expanded(
-                        child: Text('Modalità prova: nessun pagamento reale finché Allusive non è sull\'App Store.',
+                        child: Text(tr('Modalità prova: nessun pagamento reale finché Allusive non è sull\'App Store.'),
                             style: TextStyle(color: kCiano, fontSize: 12.5)),
                       ),
                     ]),
@@ -764,19 +765,19 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                 ),
                 ],
                 if (plusDisponibile) ...[
-                _sezione('Allusive Plus'),
+                _sezione(tr('Allusive Plus')),
                 Pannello(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
                       const Icon(Icons.workspace_premium, color: kOro, size: 28),
                       const SizedBox(width: 10),
-                      Text('Allusive Plus', style: serif(22)),
+                      Text(tr('Allusive Plus'), style: serif(22)),
                     ]),
                     const SizedBox(height: 10),
-                    const Row(children: [
+                    Row(children: [
                       Icon(Icons.check_circle, color: kCiano, size: 18),
                       SizedBox(width: 8),
-                      Expanded(child: Text('Surrexi inclusa con 50 messaggi al giorno', style: TextStyle(color: kTesto, fontSize: 14.5))),
+                      Expanded(child: Text(tr('Surrexi inclusa con 50 messaggi al giorno'), style: TextStyle(color: kTesto, fontSize: 14.5))),
                     ]),
                     const SizedBox(height: 12),
                     ListenableBuilder(
@@ -786,24 +787,24 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                         final prodotto = plus.prodotto;
                         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                           if (plus.attivo)
-                            const Text('Allusive Plus è attivo', style: TextStyle(color: kCiano))
+                            Text(tr('Allusive Plus è attivo'), style: TextStyle(color: kCiano))
                           else if (serviziSurrexi.value.plus == 'monete') ...[
-                            PulsanteOro('Attiva per 30 giorni · $plusMonetePrezzo 🪙', dimensione: 14, onTap: _occupato ? null : _plusConMonete),
+                            PulsanteOro(tr('Attiva per 30 giorni · {plusMonetePrezzo} 🪙', {'plusMonetePrezzo': plusMonetePrezzo}), dimensione: 14, onTap: _occupato ? null : _plusConMonete),
                             const SizedBox(height: 8),
-                            const Text('Si paga con le monete del gioco. Nessun rinnovo automatico.', style: TextStyle(color: kSmorto)),
+                            Text(tr('Si paga con le monete del gioco. Nessun rinnovo automatico.'), style: TextStyle(color: kSmorto)),
                           ] else if (!serviziSurrexi.value.soldiPronti)
-                            const Text('Non disponibile finché l’App Store non è pronto.', style: TextStyle(color: kSmorto))
+                            Text(tr('Non disponibile finché l’App Store non è pronto.'), style: TextStyle(color: kSmorto))
                           else if (plus.occupato)
-                            const Text('In attesa della conferma…', style: TextStyle(color: kSmorto))
+                            Text(tr('In attesa della conferma…'), style: TextStyle(color: kSmorto))
                           else if (prodotto != null) ...[
-                            PulsanteOro('Abbonati · ${prodotto.price}/mese', dimensione: 14, onTap: plus.compra),
+                            PulsanteOro(tr('Abbonati · {price}/mese', {'price': prodotto.price}), dimensione: 14, onTap: plus.compra),
                             const SizedBox(height: 8),
-                            const Text('Rinnovo mensile. Gestisci o annulla l’abbonamento dalle impostazioni dell’App Store.',
+                            Text(tr('Rinnovo mensile. Gestisci o annulla l’abbonamento dalle impostazioni dell’App Store.'),
                               style: TextStyle(color: kSmorto)),
                           ] else
-                            const Text('Disponibilità dell’abbonamento da App Store.', style: TextStyle(color: kSmorto)),
+                            Text(tr('Disponibilità dell’abbonamento da App Store.'), style: TextStyle(color: kSmorto)),
                           if (plus.ripristinabile && !plus.attivo)
-                            TextButton(onPressed: plus.occupato ? null : plus.ripristina, child: const Text('Ripristina acquisti')),
+                            TextButton(onPressed: plus.occupato ? null : plus.ripristina, child: Text(tr('Ripristina acquisti'))),
                           if (plus.avviso case final avviso?)
                             Text(avviso, style: const TextStyle(color: kOroChiaro)),
                         ]);
@@ -816,7 +817,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                     final plus = g.acquistiPlus;
                     if (!plus.ripristinabile) return const SizedBox.shrink();
                     return Column(children: [
-                      TextButton(onPressed: plus.occupato ? null : plus.ripristina, child: const Text('Ripristina acquisti')),
+                      TextButton(onPressed: plus.occupato ? null : plus.ripristina, child: Text(tr('Ripristina acquisti'))),
                       if (plus.avviso case final avviso?) Text(avviso),
                     ]);
                   }),
@@ -856,7 +857,7 @@ class _CartaPacchetto extends StatelessWidget {
             const SizedBox.square(dimension: 40, child: CustomPaint(painter: MonetaCosmica())),
             const SizedBox(height: 4),
             Text('${p.monete}', style: serif(24, spacing: 0)),
-            Text(p.bonus > 0 ? '+${p.bonus} in regalo' : 'monete', style: const TextStyle(color: kSmorto, fontSize: 12)),
+            Text(p.bonus > 0 ? tr('+{bonus} in regalo', {'bonus': p.bonus}) : 'monete', style: const TextStyle(color: kSmorto, fontSize: 12)),
             const Spacer(),
             PulsanteOro(p.prezzo, altezza: 36, dimensione: 15, onTap: onTap),
           ]),
@@ -900,7 +901,7 @@ class _Oggetto extends StatelessWidget {
             anteprima,
             const Spacer(),
             if (rarita != null)
-              Text(rarita!.toUpperCase(),
+              Text(tr(rarita!).toUpperCase(),
                   style: TextStyle(color: coloreRarita, fontSize: 9.5, letterSpacing: 1.2, fontWeight: FontWeight.w800)),
             Text(nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 13)),
             const SizedBox(height: 4),

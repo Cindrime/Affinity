@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '../tema.dart';
+import '../servizi/lingua.dart';
 
 /// Il link del profilo dentro il QR: inquadrandolo con la fotocamera dell'iPhone si apre una pagina
 /// con il tasto «Aggiungi in Allusive» (apre l'app e manda la richiesta d'amicizia).
@@ -30,10 +31,10 @@ Future<void> mostraQrAmico(BuildContext context, {required String codice, requir
               ),
             ),
             const SizedBox(height: 14),
-            const Text('Fai inquadrare questo QR con la fotocamera: si apre Allusive e arriva la richiesta d\'amicizia.',
+            Text(tr('Fai inquadrare questo QR con la fotocamera: si apre Allusive e arriva la richiesta d\'amicizia.'),
                 textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
             const SizedBox(height: 8),
-            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Chiudi', style: TextStyle(color: kOroChiaro))),
+            TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Chiudi'), style: TextStyle(color: kOroChiaro))),
           ]),
         ),
       ),

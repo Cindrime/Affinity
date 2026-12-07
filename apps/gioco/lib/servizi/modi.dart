@@ -1,4 +1,5 @@
 import 'dati.dart';
+import 'lingua.dart';
 
 /// Dati delle modalità migliorate (dicembre 2026), salvati in [Progressi.modi]
 /// insieme al resto dei progressi (telefono + account). Nessuno di questi dati
@@ -133,7 +134,7 @@ class Modi {
     return true;
   }
 
-  static String titoloCostellazione(String tema) => 'Custode · $tema';
+  static String titoloCostellazione(String tema) => tr('Custode · {tema}', {'tema': tema});
 
   // ------------------------------------------------------------ Catena del giorno
 
@@ -187,7 +188,7 @@ class Modi {
 /// Minigioco del giorno: cambia ogni giorno e dà monete doppie.
 class MinigiocoDelGiorno {
   static const giochi = ['filo', 'catena', 'intruso', 'ponte', 'ordina', 'svela'];
-  static const nomi = {'filo': 'Filo', 'catena': 'Catena', 'intruso': 'Intruso', 'ponte': 'Ponte', 'ordina': 'Ordina', 'svela': 'Svela'};
+  static Map<String, String> get nomi => {'filo': tr('Filo'), 'catena': tr('Catena'), 'intruso': tr('Intruso'), 'ponte': tr('Ponte'), 'ordina': tr('Ordina'), 'svela': tr('Svela')};
 
   static String di(DateTime giorno) {
     final n = DateTime.utc(giorno.year, giorno.month, giorno.day).difference(DateTime.utc(2026, 1, 1)).inDays;

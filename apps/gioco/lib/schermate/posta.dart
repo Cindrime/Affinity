@@ -4,6 +4,7 @@ import '../servizi/missioni.dart';
 import '../servizi/posta.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
+import '../servizi/lingua.dart';
 
 /// La Posta: premio del giorno da ritirare, regali, riepiloghi e avvisi.
 /// Niente finestre che si aprono da sole: arriva tutto qui e si legge quando si vuole.
@@ -32,7 +33,7 @@ class _SchermataPostaState extends State<SchermataPosta> {
     if (!mounted) return;
     setState(() {});
     if (monete == 0) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('+$monete monete${oggetto != null ? ' · $oggetto' : ''}')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('+{monete} monete{testo}', {'monete': monete, 'testo': oggetto != null ? ' · $oggetto' : ''}))));
   }
 
   Future<void> _elimina(Lettera lettera) async {
@@ -69,18 +70,18 @@ class _SchermataPostaState extends State<SchermataPosta> {
           child: Column(children: [
             TestataScena(arte: 'atlante', child: Row(children: [
               IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-              Expanded(child: Text('Posta', style: serif(24))),
+              Expanded(child: Text(tr('Posta'), style: serif(24))),
             ])),
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
-              child: Text('Inviti, regali e avvisi', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+              child: Text(tr('Inviti, regali e avvisi'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
             ),
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
                 if (giorno != null) _CartaAccesso(giorno: giorno, onRitira: () => _ritiraAccesso(giorno)),
                 if (_lettere.isEmpty && giorno == null)
-                  const MessaggioScena(icona: Icons.mark_email_read_rounded,
-                    child: Text('Nessun messaggio per ora.',
+                  MessaggioScena(icona: Icons.mark_email_read_rounded,
+                    child: Text(tr('Nessun messaggio per ora.'),
                       style: TextStyle(color: kSmorto, height: 1.5))),
                 for (final x in _lettere)
                   Container(
@@ -111,7 +112,7 @@ class _SchermataPostaState extends State<SchermataPosta> {
                         ]),
                       ),
                       IconButton(
-                        tooltip: 'Elimina messaggio',
+                        tooltip: tr('Elimina messaggio'),
                         onPressed: () => _elimina(x),
                         icon: const Icon(Icons.delete_outline_rounded, color: kSmorto, size: 20),
                       ),
@@ -141,9 +142,9 @@ class _CartaAccesso extends StatelessWidget {
           border: Border.all(color: kOro),
         ),
         child: Column(children: [
-          Text(giorno == 7 ? 'Il forziere ti aspetta!' : 'Premio del giorno', style: serif(20)),
+          Text(giorno == 7 ? tr('Il forziere ti aspetta!') : tr('Premio del giorno'), style: serif(20)),
           const SizedBox(height: 2),
-          Text('Giorno $giorno di 7 · torna domani per il premio dopo', style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+          Text(tr('Giorno {giorno} di 7 · torna domani per il premio dopo', {'giorno': giorno}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
           const SizedBox(height: 10),
           Wrap(alignment: WrapAlignment.center, spacing: 5, runSpacing: 5, children: [
             for (var i = 1; i <= 7; i++)
@@ -162,7 +163,7 @@ class _CartaAccesso extends StatelessWidget {
               ),
           ]),
           const SizedBox(height: 12),
-          PulsanteOro('Ritira', altezza: 44, dimensione: 16, onTap: onRitira),
+          PulsanteOro(tr('Ritira'), altezza: 44, dimensione: 16, onTap: onRitira),
         ]),
       );
 }

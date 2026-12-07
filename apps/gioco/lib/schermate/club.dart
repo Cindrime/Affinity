@@ -17,8 +17,9 @@ import 'negozio.dart' show Intestazione;
 import 'partita.dart';
 import 'sociale.dart' show SchermataProfiloPubblico;
 import 'stanze.dart';
+import '../servizi/lingua.dart';
 
-const nomiLeghe = ['Bronzo', 'Argento', 'Oro', 'Diamante'];
+List<String> get nomiLeghe => [tr('Bronzo'), tr('Argento'), tr('Oro'), tr('Diamante')];
 const coloriLeghe = [Color(0xFFCD8B5A), Color(0xFFC9D1E0), Color(0xFFE9C88D), Color(0xFF71E1F4)];
 
 /// Il club del giocatore salvato sul telefono (stemma, sigla, acquisti), per mostrarlo anche nel profilo.
@@ -148,7 +149,7 @@ class _SchermataClubState extends State<SchermataClub> {
     }
     final e = _enigma(id);
     if (e == null || !mounted) return;
-    final p = await _gioca(e, 'ENIGMA DEL CLUB');
+    final p = await _gioca(e, tr('ENIGMA DEL CLUB'));
     if (p != null && mounted) {
       final prima = (c['enigma'] as Map?)?['bonus'] == true;
       if (p.risolta && !prima) _chiusuraAppenaVista = (_c?['enigma'] as Map?)?['giorno']?.toString();
@@ -159,7 +160,7 @@ class _SchermataClubState extends State<SchermataClub> {
   Future<void> _giocaGuerra(int i, String id) async {
     if (g.prossimoSolo != null) return _avviso(context, Gioco.avvisoPercorsoSolo);
     final e = _enigma(id);
-    if (e == null) return _avviso(context, 'Enigma non disponibile su questo telefono: aggiorna l\'app.');
+    if (e == null) return _avviso(context, tr('Enigma non disponibile su questo telefono: aggiorna l\'app.'));
     final p = await _gioca(e, 'GUERRA · ${i + 1}/3');
     if (p != null) await _fai('club-guerra-esito', {'indice': i, 'risolta': p.risolta, 'indizi': p.indiziUsati});
   }
@@ -181,8 +182,8 @@ class _SchermataClubState extends State<SchermataClub> {
           decoration: InputDecoration(hintText: suggerimento, hintStyle: const TextStyle(color: kSmorto)),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Annulla', style: TextStyle(color: kSmorto))),
-          TextButton(onPressed: () => Navigator.pop(c, t.text.trim()), child: const Text('Conferma', style: TextStyle(color: kOroChiaro))),
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
+          TextButton(onPressed: () => Navigator.pop(c, t.text.trim()), child: Text(tr('Conferma'), style: TextStyle(color: kOroChiaro))),
         ],
       ),
     );
@@ -198,17 +199,17 @@ class _SchermataClubState extends State<SchermataClub> {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF1C1838),
-        title: Text('Nuovo indovinello', style: serif(20)),
+        title: Text(tr('Nuovo indovinello'), style: serif(20)),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text('Scegli una parola e 3 indizi: gli altri membri hanno 5 tentativi.', style: TextStyle(color: kSmorto, fontSize: 13)),
-          campo(parola, 'La parola segreta'),
-          campo(i1, 'Indizio 1'),
-          campo(i2, 'Indizio 2'),
-          campo(i3, 'Indizio 3'),
+          Text(tr('Scegli una parola e 3 indizi: gli altri membri hanno 5 tentativi.'), style: TextStyle(color: kSmorto, fontSize: 13)),
+          campo(parola, tr('La parola segreta')),
+          campo(i1, tr('Indizio 1')),
+          campo(i2, tr('Indizio 2')),
+          campo(i3, tr('Indizio 3')),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Annulla', style: TextStyle(color: kSmorto))),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Pubblica', style: TextStyle(color: kOroChiaro))),
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Pubblica'), style: TextStyle(color: kOroChiaro))),
         ],
       ),
     );
@@ -219,12 +220,12 @@ class _SchermataClubState extends State<SchermataClub> {
   }
 
   Future<void> _provaIndovinello(Map x) async {
-    final r = await _chiediTesto('Indizi: ${(x['indizi'] as List).join(' · ')}',
-        suggerimento: '${x['lettere']} lettere · ${5 - (x['tentativi'] as num).toInt()} tentativi rimasti', max: 20);
+    final r = await _chiediTesto(tr('Indizi: {x}', {'x': (x['indizi'] as List).join(' · ')}),
+        suggerimento: tr('{lettere} lettere · {x} tentativi rimasti', {'lettere': x['lettere'], 'x': 5 - (x['tentativi'] as num).toInt()}), max: 20);
     if (r == null || r.isEmpty) return;
     final j = await _fai('club-indovinello-prova', {'id': x['id'], 'parola': r});
     if (j == null || !mounted) return;
-    _avviso(context, j['giusto'] == true ? 'Esatto! +3 gettoni club' : (j['parola'] ?? '').toString().isNotEmpty ? 'Tentativi finiti: era «${j['parola']}»' : 'Non è quella. Riprova!');
+    _avviso(context, j['giusto'] == true ? tr('Esatto! +3 gettoni club') : (j['parola'] ?? '').toString().isNotEmpty ? tr('Tentativi finiti: era «{parola}»', {'parola': j['parola']}) : tr('Non è quella. Riprova!'));
   }
 
   Future<void> _editorStemma() async {
@@ -240,7 +241,7 @@ class _SchermataClubState extends State<SchermataClub> {
               for (var i = 0; i < n; i++)
                 GestureDetector(
                   onTap: () {
-                    if (liv < liv0(i)) return _avviso(context, 'Si sblocca al livello ${liv0(i)} del club');
+                    if (liv < liv0(i)) return _avviso(context, tr('Si sblocca al livello {i} del club', {'i': liv0(i)}));
                     set(() => st[k] = i);
                   },
                   child: Opacity(
@@ -260,19 +261,19 @@ class _SchermataClubState extends State<SchermataClub> {
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Center(child: Stemma(dati: st, dimensione: 96)),
               const SizedBox(height: 10),
-              const Text('Forma', style: TextStyle(color: kSmorto)),
+              Text(tr('Forma'), style: TextStyle(color: kSmorto)),
               scelta('f', 6, (i) => Stemma(dati: {...st, 'f': i}, dimensione: 38), (i) => i >= 3 ? 3 : 0),
               const SizedBox(height: 10),
-              const Text('Simbolo', style: TextStyle(color: kSmorto)),
+              Text(tr('Simbolo'), style: TextStyle(color: kSmorto)),
               scelta('s', simboliStemma.length, (i) => Icon(simboliStemma[i], color: kOroChiaro, size: 26), (i) => i >= 8 ? 5 : 0),
               const SizedBox(height: 10),
-              const Text('Colore di fondo', style: TextStyle(color: kSmorto)),
+              Text(tr('Colore di fondo'), style: TextStyle(color: kSmorto)),
               scelta('c1', 12, (i) => CircleAvatar(radius: 13, backgroundColor: coloriStemma[i]), (_) => 0),
               const SizedBox(height: 10),
-              const Text('Colore del bordo e del simbolo', style: TextStyle(color: kSmorto)),
+              Text(tr('Colore del bordo e del simbolo'), style: TextStyle(color: kSmorto)),
               scelta('c2', 12, (i) => CircleAvatar(radius: 13, backgroundColor: coloriStemma[i]), (_) => 0),
               const SizedBox(height: 14),
-              PulsanteOro('Salva lo stemma', altezza: 46, dimensione: 15, onTap: () => Navigator.pop(c2, st)),
+              PulsanteOro(tr('Salva lo stemma'), altezza: 46, dimensione: 15, onTap: () => Navigator.pop(c2, st)),
             ]),
           ),
         );
@@ -290,24 +291,24 @@ class _SchermataClubState extends State<SchermataClub> {
       builder: (c2) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(title: Text('@$nick', style: serif(19))),
-          ListTile(leading: const Icon(Icons.person_outline, color: kOro), title: const Text('Profilo', style: TextStyle(color: kTesto)), onTap: () => Navigator.pop(c2, 'profilo')),
+          ListTile(leading: const Icon(Icons.person_outline, color: kOro), title: Text(tr('Profilo'), style: TextStyle(color: kTesto)), onTap: () => Navigator.pop(c2, 'profilo')),
           if (m['io'] != true)
             ListTile(
                 leading: const Icon(Icons.sports_kabaddi_outlined, color: kOro),
-                title: const Text('Duello amichevole', style: TextStyle(color: kTesto)),
-                subtitle: const Text('Non cambia il punteggio duelli', style: TextStyle(color: kSmorto)),
+                title: Text(tr('Duello amichevole'), style: TextStyle(color: kTesto)),
+                subtitle: Text(tr('Non cambia il punteggio duelli'), style: TextStyle(color: kSmorto)),
                 onTap: () => Navigator.pop(c2, 'duello')),
           if (capo && m['io'] != true) ...[
             ListTile(
                 leading: const Icon(Icons.military_tech_outlined, color: kOro),
-                title: Text(m['ruolo'] == 'vice' ? 'Togli il ruolo di vice' : 'Nomina vice', style: const TextStyle(color: kTesto)),
+                title: Text(m['ruolo'] == 'vice' ? tr('Togli il ruolo di vice') : tr('Nomina vice'), style: const TextStyle(color: kTesto)),
                 onTap: () => Navigator.pop(c2, 'vice')),
-            ListTile(leading: const Icon(Icons.swap_horiz, color: kOro), title: const Text('Cedi il ruolo di capo', style: TextStyle(color: kTesto)), onTap: () => Navigator.pop(c2, 'cedi')),
+            ListTile(leading: const Icon(Icons.swap_horiz, color: kOro), title: Text(tr('Cedi il ruolo di capo'), style: TextStyle(color: kTesto)), onTap: () => Navigator.pop(c2, 'cedi')),
           ],
           if (staff && m['io'] != true && m['ruolo'] != 'capo' && (capo || m['ruolo'] != 'vice'))
             ListTile(
                 leading: const Icon(Icons.person_remove_outlined, color: Color(0xFFFF8A8A)),
-                title: const Text('Togli dal club', style: TextStyle(color: Color(0xFFFF8A8A))),
+                title: Text(tr('Togli dal club'), style: TextStyle(color: Color(0xFFFF8A8A))),
                 onTap: () => Navigator.pop(c2, 'espelli')),
         ]),
       ),
@@ -397,15 +398,15 @@ class _SchermataClubState extends State<SchermataClub> {
               Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 Text('[${c['sigla']}]', style: TextStyle(color: acq.contains('sigla_oro') ? kOro : kCiano, fontWeight: FontWeight.w800)),
                 _badgeLega((c['lega'] as num).toInt()),
-                Text('${c['posizione']}° tra i club', style: const TextStyle(color: kTesto, fontSize: 12)),
+                Text(tr('{posizione}° tra i club', {'posizione': c['posizione']}), style: const TextStyle(color: kTesto, fontSize: 12)),
               ]),
             ]),
           ),
         ]),
         const SizedBox(height: 10),
         Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Text('Livello $liv', style: serif(15, color: kOroChiaro)),
-          Text('$xp/$prossimo xp', style: const TextStyle(color: kTesto, fontSize: 11.5)),
+          Text(tr('Livello {liv}', {'liv': liv}), style: serif(15, color: kOroChiaro)),
+          Text(tr('{xp}/{prossimo} xp', {'xp': xp, 'prossimo': prossimo}), style: const TextStyle(color: kTesto, fontSize: 11.5)),
         ]),
         const SizedBox(height: 6),
         _barra((xp - base) / math.max(1, prossimo - base), colore: kCiano, altezza: 6),
@@ -422,41 +423,41 @@ class _SchermataClubState extends State<SchermataClub> {
     final mancano = math.max(0, servono - risolti);
     final quanti = math.max(servono, risolti);
     final autori = en?['autori'] as List? ?? const [];
-    String etichetta(int i) => i >= risolti ? 'Stella da accendere' :
-      i < autori.length && autori[i] != null ? 'Stella di @${autori[i]}' : 'Contributo del club';
+    String etichetta(int i) => i >= risolti ? tr('Stella da accendere') :
+      i < autori.length && autori[i] != null ? tr('Stella di @{i}', {'i': autori[i]}) : tr('Contributo del club');
     final boost = (c['boostFino'] as num? ?? 0).toInt() > DateTime.now().millisecondsSinceEpoch;
     return [
-      _titolo('Enigma del club'),
-      Text(en?['bonus'] == true ? (en?['chiusaDaMe'] == true ? 'La tua stella ha completato la figura' : 'Costellazione completata')
-          : servono == 0 ? 'Gioca insieme al club' : mancano == 1 ? 'Manca una stella' : 'Mancano $mancano stelle', style: serif(20, color: kOroChiaro)),
+      _titolo(tr('Enigma del club')),
+      Text(en?['bonus'] == true ? (en?['chiusaDaMe'] == true ? tr('La tua stella ha completato la figura') : tr('Costellazione completata'))
+          : servono == 0 ? tr('Gioca insieme al club') : mancano == 1 ? tr('Manca una stella') : tr('Mancano {mancano} stelle', {'mancano': mancano}), style: serif(20, color: kOroChiaro)),
       FiguraAtlante(identita: '${c['nome']} · ${en?['giorno'] ?? en?['id'] ?? ''}', altezza: 100,
         accese: [for (var i = 0; i < quanti; i++) i < risolti], chiusa: en?['bonus'] == true,
         animaChiusura: en?['chiusaDaMe'] == true && _chiusuraAppenaVista != null && _chiusuraAppenaVista == en?['giorno'],
         etichette: List.generate(quanti, etichetta),
         toccaStella: (i) => _avviso(context, etichetta(i))),
-      Text("${risolti == 1 ? '1 contributo' : '$risolti contributi'} · Obiettivo $servono", style: const TextStyle(color: kSmorto)),
+      Text(tr("{testo} · Obiettivo {servono}", {'testo': risolti == 1 ? tr('1 contributo') : '$risolti contributi', 'servono': servono}), style: const TextStyle(color: kSmorto)),
       const SizedBox(height: 8),
       if (en?['fatto'] == true)
-        const Text('Completato ✓', style: TextStyle(color: kCiano))
+        Text(tr('Completato ✓'), style: TextStyle(color: kCiano))
       else
-        PulsanteOro('Gioca l’enigma', onTap: _enigmaDelGiorno, altezza: 44, dimensione: 15),
-      if (en?['bonus'] == true) const Text('Bonus sbloccato: 20 monete a tutti!', style: TextStyle(color: Color(0xFF7BE0A0), fontSize: 12.5)),
+        PulsanteOro(tr('Gioca l’enigma'), onTap: _enigmaDelGiorno, altezza: 44, dimensione: 15),
+      if (en?['bonus'] == true) Text(tr('Bonus sbloccato: 20 monete a tutti!'), style: TextStyle(color: Color(0xFF7BE0A0), fontSize: 12.5)),
       if (c['atlante'] case final Map atlante) ...[
-        _titolo('Atlante settimanale'),
+        _titolo(tr('Atlante settimanale')),
         if (atlante['corrente'] case final Map figura) _SettimanaClub(figura),
         if ((atlante['archivio'] as List? ?? []).isNotEmpty) ExpansionTile(
-          title: const Text('Figure completate'), children: [
+          title: Text(tr('Figure completate')), children: [
             for(final figura in atlante['archivio'] as List)
               if(figura is Map) _SettimanaClub(figura),
           ]),
       ],
-      _titolo('Costellazione del club'),
+      _titolo(tr('Costellazione del club')),
       _Costellazione(stelle: [for (final x in c['stelle'] as List? ?? const []) Map<String, dynamic>.from(x as Map)]),
-      _titolo('Obiettivo della settimana', destra: c['obiettivoFatto'] == true ? const Icon(Icons.check_circle, color: Color(0xFF7BE0A0)) : null),
+      _titolo(tr('Obiettivo della settimana'), destra: c['obiettivoFatto'] == true ? const Icon(Icons.check_circle, color: Color(0xFF7BE0A0)) : null),
       _barra(punti / math.max(1, obiettivo)),
       Padding(
         padding: const EdgeInsets.only(top: 4),
-        child: Text('$punti / $obiettivo punti${c['obiettivoFatto'] == true ? ' · raggiunto: +150 monete a tutti!' : ' · premio: 150 monete a tutti'}${boost ? ' · BOOST punti doppi attivo' : ''}',
+        child: Text(tr('{punti} / {obiettivo} punti{testo}{testo2}', {'punti': punti, 'obiettivo': obiettivo, 'testo': c['obiettivoFatto'] == true ? tr(' · raggiunto: +150 monete a tutti!') : tr(' · premio: 150 monete a tutti'), 'testo2': boost ? tr(' · BOOST punti doppi attivo') : ''}),
             style: const TextStyle(color: kSmorto, fontSize: 12.5)),
       ),
 
@@ -468,7 +469,7 @@ class _SchermataClubState extends State<SchermataClub> {
     final g0 = c['guerra'] is Map ? Map<String, dynamic>.from(c['guerra'] as Map) : null;
     final ev = c['evento'] as Map?, riv = c['rivale'] as Map?, stanza = c['stanza'] as Map?;
     return [
-      _titolo('Missioni di oggi', destra: (c['serie'] as num) > 0 ? Text('🔥 serie di ${c['serie']} giorni', style: const TextStyle(color: Color(0xFFFFB566))) : null),
+      _titolo(tr('Missioni di oggi'), destra: (c['serie'] as num) > 0 ? Text(tr('🔥 serie di {serie} giorni', {'serie': c['serie']}), style: const TextStyle(color: Color(0xFFFFB566))) : null),
       for (final m in c['missioni'] as List? ?? const [])
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
@@ -479,74 +480,74 @@ class _SchermataClubState extends State<SchermataClub> {
             Text('${math.min((m['valore'] as num).toInt(), (m['obiettivo'] as num).toInt())}/${m['obiettivo']}', style: const TextStyle(color: kOroChiaro)),
           ]),
         ),
-      const Text('Ogni missione: +1 xp al club, 15 monete nella cassa e 2 gettoni club a tutti. La serie conta i giorni in cui giocano almeno 5 membri e aumenta i punti.',
+      Text(tr('Ogni missione: +1 xp al club, 15 monete nella cassa e 2 gettoni club a tutti. La serie conta i giorni in cui giocano almeno 5 membri e aumenta i punti.'),
           style: TextStyle(color: kSmorto, fontSize: 12)),
-      _titolo('Guerra tra club'),
+      _titolo(tr('Guerra tra club')),
       if (g0 == null || g0['chiusa'] == true) ...[
         if (g0 != null)
-          Text(g0['vince'] == c['nome'] ? 'Ultima guerra vinta contro «${g0['avversario']}» (${g0['noi']} a ${g0['loro']})' : g0['vince'] == '-' ? 'Ultima guerra pareggiata' : 'Ultima guerra persa contro «${g0['avversario']}» (${g0['noi']} a ${g0['loro']})',
+          Text(g0['vince'] == c['nome'] ? tr('Ultima guerra vinta contro «{avversario}» ({noi} a {loro})', {'avversario': g0['avversario'], 'noi': g0['noi'], 'loro': g0['loro']}) : g0['vince'] == '-' ? tr('Ultima guerra pareggiata') : tr('Ultima guerra persa contro «{avversario}» ({noi} a {loro})', {'avversario': g0['avversario'], 'noi': g0['noi'], 'loro': g0['loro']}),
               style: const TextStyle(color: kSmorto)),
         if (_staff)
-          _riga(Icons.flag_outlined, 'Dichiara guerra: 24 ore, 3 enigmi uguali per tutti', destra: 'Cerca', onTap: () => _fai('club-guerra-cerca', {'enigmi': _treEnigmi()}))
+          _riga(Icons.flag_outlined, tr('Dichiara guerra: 24 ore, 3 enigmi uguali per tutti'), destra: tr('Cerca'), onTap: () => _fai('club-guerra-cerca', {'enigmi': _treEnigmi()}))
         else
-          const Text('Il capo o un vice può dichiarare una guerra contro un club di forza simile.', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+          Text(tr('Il capo o un vice può dichiarare una guerra contro un club di forza simile.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
       ] else if (g0['cerca'] == true)
-        const Text('Cerco un club avversario… (al massimo qualche minuto)', style: TextStyle(color: kSmorto))
+        Text(tr('Cerco un club avversario… (al massimo qualche minuto)'), style: TextStyle(color: kSmorto))
       else ...[
         Row(children: [
-          Expanded(child: Text('Noi ${g0['noi']}', style: serif(18, color: kOro))),
+          Expanded(child: Text(tr('Noi {noi}', {'noi': g0['noi']}), style: serif(18, color: kOro))),
           Text('${g0['loro']}  «${g0['avversario']}»', style: serif(15, color: const Color(0xFFFF8FB1))),
         ]),
         const SizedBox(height: 4),
         _barra((g0['noi'] as num) / math.max(1, (g0['noi'] as num) + (g0['loro'] as num)), colore: kOro),
-        Text('Finisce ${_tra((g0['fine'] as num).toInt())}', style: const TextStyle(color: kSmorto, fontSize: 12)),
+        Text(tr('Finisce {g0}', {'g0': _tra((g0['fine'] as num).toInt())}), style: const TextStyle(color: kSmorto, fontSize: 12)),
         for (var i = 0; i < 3; i++)
-          _riga(Icons.extension_outlined, 'Enigma ${i + 1} della guerra',
-              destra: ((g0['fatti'] as List).length > i && ((g0['fatti'] as List)[i] as num) > 0) ? '+${(g0['fatti'] as List)[i]}' : 'Gioca',
+          _riga(Icons.extension_outlined, tr('Enigma {i} della guerra', {'i': i + 1}),
+              destra: ((g0['fatti'] as List).length > i && ((g0['fatti'] as List)[i] as num) > 0) ? '+${(g0['fatti'] as List)[i]}' : tr('Gioca'),
               onTap: ((g0['fatti'] as List).length > i && ((g0['fatti'] as List)[i] as num) > 0) ? null : () => _giocaGuerra(i, (g0['enigmi'] as List)[i].toString())),
       ],
-      _titolo('Stanza del club'),
+      _titolo(tr('Stanza del club')),
       if (stanza != null)
-        _riga(Icons.meeting_room_outlined, '@${stanza['nick']} ha aperto una battaglia', destra: 'Entra',
+        _riga(Icons.meeting_room_outlined, tr('@{nick} ha aperto una battaglia', {'nick': stanza['nick']}), destra: tr('Entra'),
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataStanze(gioco: g, codiceIniziale: stanza['codice'].toString()))))
       else
-        _riga(Icons.meeting_room_outlined, 'Apri una battaglia per i membri del club', destra: 'Apri',
+        _riga(Icons.meeting_room_outlined, tr('Apri una battaglia per i membri del club'), destra: tr('Apri'),
             onTap: () async {
               await Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataStanze(gioco: g, perClub: true)));
               _carica();
             }),
       if (ev != null) ...[
-        _titolo('Evento: ${ev['nome']}'),
+        _titolo(tr('Evento: {nome}', {'nome': ev['nome']})),
         _barra((ev['mie'] as num) / (ev['parole'] as num), colore: const Color(0xFFF47FA5)),
-        Text(ev['fatto'] == true ? 'Completato! Premio ricevuto.' : '${ev['mie']} / ${ev['parole']} parole trovate dal club · premio ${ev['monete']} monete a tutti · fino al ${ev['fino']}',
+        Text(ev['fatto'] == true ? tr('Completato! Premio ricevuto.') : tr('{mie} / {parole} parole trovate dal club · premio {monete} monete a tutti · fino al {fino}', {'mie': ev['mie'], 'parole': ev['parole'], 'monete': ev['monete'], 'fino': ev['fino']}),
             style: const TextStyle(color: kSmorto, fontSize: 12.5)),
       ],
-      _titolo('Club rivale', destra: _staff ? TextButton(onPressed: _scegliRivale, child: const Text('Scegli', style: TextStyle(color: kOroChiaro))) : null),
+      _titolo(tr('Club rivale'), destra: _staff ? TextButton(onPressed: _scegliRivale, child: Text(tr('Scegli'), style: TextStyle(color: kOroChiaro))) : null),
       if (riv == null)
-        const Text('Nessun rivale: il capo può sceglierne uno per un testa a testa ogni settimana.', style: TextStyle(color: kSmorto, fontSize: 12.5))
+        Text(tr('Nessun rivale: il capo può sceglierne uno per un testa a testa ogni settimana.'), style: TextStyle(color: kSmorto, fontSize: 12.5))
       else ...[
         Row(children: [
-          Expanded(child: Text('Noi $punti', style: serif(17, color: kOro))),
+          Expanded(child: Text(tr('Noi {punti}', {'punti': punti}), style: serif(17, color: kOro))),
           Text('${riv['punti']}  «${riv['nome']}»', style: serif(15, color: const Color(0xFFFF8FB1))),
         ]),
         const SizedBox(height: 4),
         _barra(punti / math.max(1, punti + (riv['punti'] as num).toInt())),
       ],
-      _titolo('Torneo dei club del weekend'),
-      Text((c['torneo'] as Map?)?['attivo'] == true ? 'In corso: conta la media dei 5 migliori membri nel torneo del weekend.' : 'Sabato e domenica: la media dei 5 migliori membri nel torneo decide il club vincitore (+50 monete a tutti).',
+      _titolo(tr('Torneo dei club del weekend')),
+      Text((c['torneo'] as Map?)?['attivo'] == true ? tr('In corso: conta la media dei 5 migliori membri nel torneo del weekend.') : tr('Sabato e domenica: la media dei 5 migliori membri nel torneo decide il club vincitore (+50 monete a tutti).'),
           style: const TextStyle(color: kSmorto, fontSize: 12.5)),
       for (final (i, x) in ((c['torneo'] as Map?)?['classifica'] as List? ?? const []).take(5).indexed)
         _riga(Icons.emoji_events_outlined, '${i + 1}° ${x['nome']}', destra: '${x['punti']}'),
       if ((c['aethra'] as Map?)?['commento'].toString().isNotEmpty == true) ...[
-        _titolo('Il commento di Surrexi'),
+        _titolo(tr('Il commento di Surrexi')),
         Text('«${testoDellaGuida((c['aethra'] as Map)['commento'].toString())}»', style: const TextStyle(color: kCiano, fontStyle: FontStyle.italic)),
       ],
       if ((c['onori'] as List? ?? const []).isNotEmpty) ...[
-        _titolo('Onori della settimana scorsa'),
+        _titolo(tr('Onori della settimana scorsa')),
         for (final o in c['onori'] as List) _riga(Icons.workspace_premium_outlined, o['titolo'].toString(), destra: '@${o['nick']}'),
       ],
-      _titolo('Trofei del club'),
-      if ((c['trofei'] as List? ?? const []).isEmpty) const Text('Ancora nessuno: il primo arriva con 100 parole trovate.', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+      _titolo(tr('Trofei del club')),
+      if ((c['trofei'] as List? ?? const []).isEmpty) Text(tr('Ancora nessuno: il primo arriva con 100 parole trovate.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
       Wrap(spacing: 6, runSpacing: 6, children: [
         for (final t in c['trofei'] as List? ?? const [])
           Chip(
@@ -561,8 +562,8 @@ class _SchermataClubState extends State<SchermataClub> {
 
   String _tra(int ms) {
     final d = DateTime.fromMillisecondsSinceEpoch(ms).difference(DateTime.now());
-    if (d.isNegative) return 'a momenti';
-    return d.inHours > 0 ? 'tra ${d.inHours} h ${d.inMinutes % 60} min' : 'tra ${d.inMinutes} min';
+    if (d.isNegative) return tr('a momenti');
+    return d.inHours > 0 ? tr('tra {inHours} h {inMinutes} min', {'inHours': d.inHours, 'inMinutes': d.inMinutes % 60}) : tr('tra {inMinutes} min', {'inMinutes': d.inMinutes});
   }
 
   Future<void> _scegliRivale() async {
@@ -572,8 +573,8 @@ class _SchermataClubState extends State<SchermataClub> {
       backgroundColor: const Color(0xFF1C1838),
       builder: (c2) => SafeArea(
         child: ListView(shrinkWrap: true, children: [
-          ListTile(title: Text('Scegli il club rivale', style: serif(19))),
-          ListTile(title: const Text('Nessun rivale', style: TextStyle(color: kSmorto)), onTap: () => Navigator.pop(c2, '')),
+          ListTile(title: Text(tr('Scegli il club rivale'), style: serif(19))),
+          ListTile(title: Text(tr('Nessun rivale'), style: TextStyle(color: kSmorto)), onTap: () => Navigator.pop(c2, '')),
           for (final x in lista.take(30))
             ListTile(
               leading: Stemma(dati: x['stemma'] as Map?, dimensione: 32),
@@ -592,7 +593,7 @@ class _SchermataClubState extends State<SchermataClub> {
     if (_sempre) membri.sort((a, b) => (b['sempre'] as num).compareTo(a['sempre'] as num));
     const medaglie = [Color(0xFFE9C88D), Color(0xFFC9D1E0), Color(0xFFCD8B5A)];
     return [
-      _titolo('Il club'),
+      _titolo(tr('Il club')),
         if ((c['motto'] ?? '').toString().isNotEmpty)
           Padding(padding: const EdgeInsets.only(top: 8), child: Text('«${c['motto']}»', style: const TextStyle(color: kSmorto, fontStyle: FontStyle.italic))),
         if ((c['annuncio'] ?? '').toString().isNotEmpty)
@@ -613,8 +614,8 @@ class _SchermataClubState extends State<SchermataClub> {
             TextSpan(text: testoDellaGuida(((c['aethra'] as Map?)?['motto'] ?? '').toString())),
           ]), style: const TextStyle(color: kCiano, fontStyle: FontStyle.italic, fontSize: 13.5)),
         ),
-      _titolo('Classifica interna', destra: SegmentedButton<bool>(
-        segments: const [ButtonSegment(value: false, label: Text('Settimana')), ButtonSegment(value: true, label: Text('Sempre'))],
+      _titolo(tr('Classifica interna'), destra: SegmentedButton<bool>(
+        segments: [ButtonSegment(value: false, label: Text(tr('Settimana'))), ButtonSegment(value: true, label: Text(tr('Sempre')))],
         selected: {_sempre},
         showSelectedIcon: false,
         onSelectionChanged: (s) => setState(() => _sempre = s.first),
@@ -641,7 +642,7 @@ class _SchermataClubState extends State<SchermataClub> {
                         if ((m['grado'] ?? '').toString().isNotEmpty) m['grado'],
                         'liv. ${m['livello']}',
                         '${m['parole']} parole',
-                        if (m['inattivo'] == true) 'inattivo da 14+ giorni',
+                        if (m['inattivo'] == true) tr('inattivo da 14+ giorni'),
                       ].join(' · '),
                       style: TextStyle(color: m['inattivo'] == true ? const Color(0xFFFF8A8A) : kSmorto, fontSize: 11.5)),
                 ]),
@@ -651,21 +652,21 @@ class _SchermataClubState extends State<SchermataClub> {
           ),
         ),
       if (_staff && (c['richieste'] as List? ?? const []).isNotEmpty) ...[
-        _titolo('Richieste di ingresso'),
+        _titolo(tr('Richieste di ingresso')),
         for (final r in c['richieste'] as List)
           Row(children: [
-            Expanded(child: Text('@${r['nick']} · liv. ${r['livello']}', style: const TextStyle(color: kTesto))),
+            Expanded(child: Text(tr('@{nick} · liv. {livello}', {'nick': r['nick'], 'livello': r['livello']}), style: const TextStyle(color: kTesto))),
             IconButton(onPressed: () => _fai('club-accetta', {'nick': r['nick']}), icon: const Icon(Icons.check_circle_outline, color: Color(0xFF7BE0A0))),
             IconButton(onPressed: () => _fai('club-rifiuta', {'nick': r['nick']}), icon: const Icon(Icons.cancel_outlined, color: Color(0xFFFF8A8A))),
           ]),
       ],
       if (_staff) ...[
-        _titolo('Reclutamento'),
-        _riga(Icons.person_add_alt, 'Invita un giocatore nel club (salta i requisiti)', destra: 'Invita', onTap: () async {
-          final n = await _chiediTesto('Chi vuoi invitare?', suggerimento: 'nickname', max: 16);
-          if (n != null && n.isNotEmpty && await _fai('club-invita', {'nick': n}) != null && mounted) _avviso(context, 'Invito mandato a @$n');
+        _titolo(tr('Reclutamento')),
+        _riga(Icons.person_add_alt, tr('Invita un giocatore nel club (salta i requisiti)'), destra: tr('Invita'), onTap: () async {
+          final n = await _chiediTesto(tr('Chi vuoi invitare?'), suggerimento: 'nickname', max: 16);
+          if (n != null && n.isNotEmpty && await _fai('club-invita', {'nick': n}) != null && mounted) _avviso(context, tr('Invito mandato a @{n}', {'n': n}));
         }),
-        const Text('Chi inviti, quando fa 5 partite nel club, ti fa guadagnare 50 monete.', style: TextStyle(color: kSmorto, fontSize: 12)),
+        Text(tr('Chi inviti, quando fa 5 partite nel club, ti fa guadagnare 50 monete.'), style: TextStyle(color: kSmorto, fontSize: 12)),
       ],
       const SizedBox(height: 18),
       Center(
@@ -675,15 +676,15 @@ class _SchermataClubState extends State<SchermataClub> {
                 context: context,
                 builder: (c2) => AlertDialog(
                       backgroundColor: const Color(0xFF1C1838),
-                      title: Text('Uscire dal club?', style: serif(20)),
+                      title: Text(tr('Uscire dal club?'), style: serif(20)),
                       actions: [
-                        TextButton(onPressed: () => Navigator.pop(c2), child: const Text('Resto', style: TextStyle(color: kSmorto))),
-                        TextButton(onPressed: () => Navigator.pop(c2, true), child: const Text('Esci', style: TextStyle(color: Color(0xFFFF8A8A)))),
+                        TextButton(onPressed: () => Navigator.pop(c2), child: Text(tr('Resto'), style: TextStyle(color: kSmorto))),
+                        TextButton(onPressed: () => Navigator.pop(c2, true), child: Text(tr('Esci'), style: TextStyle(color: Color(0xFFFF8A8A)))),
                       ],
                     ));
             if (ok == true) await _fai('club-esci');
           },
-          child: const Text('Esci dal club', style: TextStyle(color: Color(0xFFFF8A8A))),
+          child: Text(tr('Esci dal club'), style: TextStyle(color: Color(0xFFFF8A8A))),
         ),
       ),
     ];
@@ -695,32 +696,32 @@ class _SchermataClubState extends State<SchermataClub> {
     final giorni = Map<String, dynamic>.from(c['giorni'] as Map? ?? const {});
     final indov = [for (final x in c['indovinelli'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     return [
-      _titolo('Donazioni di gettoni'),
+      _titolo(tr('Donazioni di gettoni')),
       if (mia == null)
-        _riga(Icons.volunteer_activism_outlined, 'Bloccato? Chiedi gettoni indizio al club', destra: 'Chiedi', onTap: () => _fai('club-chiedi'))
+        _riga(Icons.volunteer_activism_outlined, tr('Bloccato? Chiedi gettoni indizio al club'), destra: tr('Chiedi'), onTap: () => _fai('club-chiedi'))
       else
-        Text('Hai chiesto aiuto: ricevuti ${mia['ricevuti']} gettoni su 3.', style: const TextStyle(color: kSmorto)),
+        Text(tr('Hai chiesto aiuto: ricevuti {ricevuti} gettoni su 3.', {'ricevuti': mia['ricevuti']}), style: const TextStyle(color: kSmorto)),
       for (final x in donaz.where((x) => x['io'] != true))
-        _riga(Icons.redeem_outlined, '@${x['nick']} chiede un gettone (${x['ricevuti']}/3)', destra: (x['ricevuti'] as num) >= 3 ? 'completo' : 'Dona 1', onTap: (x['ricevuti'] as num) >= 3
+        _riga(Icons.redeem_outlined, tr('@{nick} chiede un gettone ({ricevuti}/3)', {'nick': x['nick'], 'ricevuti': x['ricevuti']}), destra: (x['ricevuti'] as num) >= 3 ? 'completo' : tr('Dona 1'), onTap: (x['ricevuti'] as num) >= 3
             ? null
             : () async {
-                if (g.progressi.gettoni <= 0) return _avviso(context, 'Non hai gettoni da regalare.');
+                if (g.progressi.gettoni <= 0) return _avviso(context, tr('Non hai gettoni da regalare.'));
                 if (await _fai('club-dona', {'nick': x['nick']}) != null) {
                   g.progressi.gettoni--;
                   await g.progressi.salva();
-                  if (mounted) _avviso(context, 'Gettone regalato: +2 gettoni club e punti per il club');
+                  if (mounted) _avviso(context, tr('Gettone regalato: +2 gettoni club e punti per il club'));
                 }
               }),
-      Text('Hai ${g.progressi.gettoni} gettoni indizio.', style: const TextStyle(color: kSmorto, fontSize: 12)),
-      _titolo('Indovinelli tra membri', destra: TextButton(onPressed: _nuovoIndovinello, child: const Text('Crea', style: TextStyle(color: kOroChiaro)))),
-      if (indov.isEmpty) const Text('Nessun indovinello: creane uno con una parola e 3 indizi.', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+      Text(tr('Hai {gettoni} gettoni indizio.', {'gettoni': g.progressi.gettoni}), style: const TextStyle(color: kSmorto, fontSize: 12)),
+      _titolo(tr('Indovinelli tra membri'), destra: TextButton(onPressed: _nuovoIndovinello, child: Text(tr('Crea'), style: TextStyle(color: kOroChiaro)))),
+      if (indov.isEmpty) Text(tr('Nessun indovinello: creane uno con una parola e 3 indizi.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
       for (final x in indov.reversed)
         _riga(Icons.quiz_outlined, 'Di @${x['autore']}: ${(x['indizi'] as List).join(' · ')}',
-            destra: x['mio'] == true ? 'tuo · ${x['risolti']} risolti' : x['risolto'] == true ? 'risolto ✓' : (x['tentativi'] as num) >= 5 ? 'finiti' : 'Prova',
+            destra: x['mio'] == true ? tr('tuo · {risolti} risolti', {'risolti': x['risolti']}) : x['risolto'] == true ? tr('risolto ✓') : (x['tentativi'] as num) >= 5 ? 'finiti' : tr('Prova'),
             onTap: x['mio'] == true || x['risolto'] == true || (x['tentativi'] as num) >= 5 ? null : () => _provaIndovinello(x)),
-      _titolo('Statistiche della settimana'),
+      _titolo(tr('Statistiche della settimana')),
       _Grafico(giorni: giorni),
-      _titolo('Diario del club'),
+      _titolo(tr('Diario del club')),
       for (final x in (c['diario'] as List? ?? const []).take(25))
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
@@ -741,14 +742,14 @@ class _SchermataClubState extends State<SchermataClub> {
   List<Widget> _sezioneNegozio(Map<String, dynamic> c) {
     final acq = (c['acquisti'] as List? ?? const []).map((x) => x.toString()).toSet();
     final oggetti = [
-      ('titolo_club', 'Titolo «Orgoglio di ${c['nome']}»', 'Un titolo da mostrare sotto il tuo nome', 30, Icons.badge_outlined),
-      ('cornice_stemma', 'Cornice con stemma', 'Lo stemma del club sul tuo avatar, nel profilo', 60, Icons.account_circle_outlined),
-      ('sigla_oro', 'Sigla d\'oro', 'La sigla [${c['sigla']}] diventa dorata', 40, Icons.text_fields),
-      ('stemma_animato', 'Stemma luminoso', 'Lo stemma del club brilla e pulsa', 90, Icons.auto_awesome),
+      ('titolo_club', tr('Titolo «Orgoglio di {nome}»', {'nome': c['nome']}), tr('Un titolo da mostrare sotto il tuo nome'), 30, Icons.badge_outlined),
+      ('cornice_stemma', tr('Cornice con stemma'), tr('Lo stemma del club sul tuo avatar, nel profilo'), 60, Icons.account_circle_outlined),
+      ('sigla_oro', tr('Sigla d\'oro'), tr('La sigla [{sigla}] diventa dorata', {'sigla': c['sigla']}), 40, Icons.text_fields),
+      ('stemma_animato', tr('Stemma luminoso'), tr('Lo stemma del club brilla e pulsa'), 90, Icons.auto_awesome),
     ];
     return [
-      _titolo('Negozio del club', destra: Text('${c['gettoni']} gettoni club', style: const TextStyle(color: kOro, fontWeight: FontWeight.w700))),
-      const Text('I gettoni club si guadagnano giocando (1 a partita), con le missioni, le donazioni e gli indovinelli.', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+      _titolo(tr('Negozio del club'), destra: Text(tr('{gettoni} gettoni club', {'gettoni': c['gettoni']}), style: const TextStyle(color: kOro, fontWeight: FontWeight.w700))),
+      Text(tr('I gettoni club si guadagnano giocando (1 a partita), con le missioni, le donazioni e gli indovinelli.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
       const SizedBox(height: 6),
       for (final (id, nome, testo, prezzo, icona) in oggetti)
         Pannello(
@@ -766,11 +767,11 @@ class _SchermataClubState extends State<SchermataClub> {
               id == 'titolo_club'
                   ? TextButton(
                       onPressed: () async {
-                        g.progressi.titolo = 'Orgoglio di ${c['nome']}';
+                        g.progressi.titolo = tr('Orgoglio di {nome}', {'nome': c['nome']});
                         await g.progressi.salva();
-                        if (mounted) _avviso(context, 'Titolo in uso');
+                        if (mounted) _avviso(context, tr('Titolo in uso'));
                       },
-                      child: const Text('Usa', style: TextStyle(color: kOroChiaro)))
+                      child: Text(tr('Usa'), style: TextStyle(color: kOroChiaro)))
                   : const Icon(Icons.check, color: Color(0xFF7BE0A0))
             else
               TextButton(onPressed: () => _fai('club-negozio', {'oggetto': id}), child: Text('$prezzo', style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700))),
@@ -783,85 +784,85 @@ class _SchermataClubState extends State<SchermataClub> {
     final req = Map<String, dynamic>.from(c['req'] as Map? ?? const {});
     final fus = c['fusione'] as Map?;
     return [
-      _titolo('Aspetto'),
-      _riga(Icons.shield_outlined, 'Stemma del club', destra: 'Modifica', onTap: _editorStemma),
-      _riga(Icons.text_fields, 'Sigla [${c['sigla']}]', destra: 'Cambia', onTap: () async {
-        final s = await _chiediTesto('Sigla (2-4 lettere)', iniziale: c['sigla'].toString(), max: 4);
+      _titolo(tr('Aspetto')),
+      _riga(Icons.shield_outlined, tr('Stemma del club'), destra: tr('Modifica'), onTap: _editorStemma),
+      _riga(Icons.text_fields, tr('Sigla [{sigla}]', {'sigla': c['sigla']}), destra: tr('Cambia'), onTap: () async {
+        final s = await _chiediTesto(tr('Sigla (2-4 lettere)'), iniziale: c['sigla'].toString(), max: 4);
         if (s != null && s.isNotEmpty) await _fai('club-modifica', {'sigla': s});
       }),
-      _riga(Icons.format_quote, 'Motto', destra: 'Cambia', onTap: () async {
-        final s = await _chiediTesto('Motto del club', iniziale: c['motto'].toString());
+      _riga(Icons.format_quote, tr('Motto'), destra: tr('Cambia'), onTap: () async {
+        final s = await _chiediTesto(tr('Motto del club'), iniziale: c['motto'].toString());
         if (s != null) await _fai('club-modifica', {'motto': s});
       }),
-      _riga(Icons.campaign_outlined, 'Annuncio in cima alla pagina', destra: 'Scrivi', onTap: () async {
-        final s = await _chiediTesto('Annuncio del capo', iniziale: c['annuncio'].toString(), max: 200, righe: 3);
+      _riga(Icons.campaign_outlined, tr('Annuncio in cima alla pagina'), destra: tr('Scrivi'), onTap: () async {
+        final s = await _chiediTesto(tr('Annuncio del capo'), iniziale: c['annuncio'].toString(), max: 200, righe: 3);
         if (s != null) await _fai('club-modifica', {'annuncio': s});
       }),
-      _titolo('Ingresso'),
+      _titolo(tr('Ingresso')),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
         value: c['aperto'] != false,
         activeColor: kOro,
-        title: const Text('Club aperto', style: TextStyle(color: kTesto)),
-        subtitle: Text(c['aperto'] != false ? 'Chiunque rispetti i requisiti entra subito' : 'Si entra su richiesta, approvata da capo o vice', style: const TextStyle(color: kSmorto, fontSize: 12)),
+        title: Text(tr('Club aperto'), style: TextStyle(color: kTesto)),
+        subtitle: Text(c['aperto'] != false ? tr('Chiunque rispetti i requisiti entra subito') : tr('Si entra su richiesta, approvata da capo o vice'), style: const TextStyle(color: kSmorto, fontSize: 12)),
         onChanged: (v) => _fai('club-modifica', {'aperto': v}),
       ),
-      _riga(Icons.trending_up, 'Livello minimo: ${req['livello'] ?? 0}', destra: 'Cambia', onTap: () async {
-        final s = await _chiediTesto('Livello minimo per entrare', iniziale: '${req['livello'] ?? 0}', max: 2);
+      _riga(Icons.trending_up, tr('Livello minimo: {livello}', {'livello': req['livello'] ?? 0}), destra: tr('Cambia'), onTap: () async {
+        final s = await _chiediTesto(tr('Livello minimo per entrare'), iniziale: '${req['livello'] ?? 0}', max: 2);
         if (s != null) await _fai('club-modifica', {'req': {...req, 'livello': int.tryParse(s) ?? 0}});
       }),
-      _riga(Icons.sports_kabaddi_outlined, 'Punti duello minimi: ${req['duelli'] ?? 0}', destra: 'Cambia', onTap: () async {
-        final s = await _chiediTesto('Punti duello minimi per entrare', iniziale: '${req['duelli'] ?? 0}', max: 4);
+      _riga(Icons.sports_kabaddi_outlined, tr('Punti duello minimi: {duelli}', {'duelli': req['duelli'] ?? 0}), destra: tr('Cambia'), onTap: () async {
+        final s = await _chiediTesto(tr('Punti duello minimi per entrare'), iniziale: '${req['duelli'] ?? 0}', max: 4);
         if (s != null) await _fai('club-modifica', {'req': {...req, 'duelli': int.tryParse(s) ?? 0}});
       }),
-      _titolo('Cassa del club', destra: Text('${c['cassa']} monete', style: const TextStyle(color: kOro, fontWeight: FontWeight.w700))),
-      const Text('Si riempie da sola: 1 moneta per ogni partita dei membri e 15 per ogni missione compiuta.', style: TextStyle(color: kSmorto, fontSize: 12.5)),
-      _riga(Icons.bolt, 'Boost: punti doppi per 24 ore', destra: '300', onTap: () => _fai('club-cassa', {'azione': 'boost'})),
-      _riga(Icons.redeem_outlined, 'Forziere: 10 monete a ogni membro', destra: '${10 * (c['membri'] as List).length}', onTap: () => _fai('club-cassa', {'azione': 'forziere'})),
-      _titolo('Fusione'),
+      _titolo(tr('Cassa del club'), destra: Text('${c['cassa']} monete', style: const TextStyle(color: kOro, fontWeight: FontWeight.w700))),
+      Text(tr('Si riempie da sola: 1 moneta per ogni partita dei membri e 15 per ogni missione compiuta.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
+      _riga(Icons.bolt, tr('Boost: punti doppi per 24 ore'), destra: '300', onTap: () => _fai('club-cassa', {'azione': 'boost'})),
+      _riga(Icons.redeem_outlined, tr('Forziere: 10 monete a ogni membro'), destra: '${10 * (c['membri'] as List).length}', onTap: () => _fai('club-cassa', {'azione': 'forziere'})),
+      _titolo(tr('Fusione')),
       if (fus != null && c['ruolo'] == 'capo') ...[
-        Text('Il club «${fus['da']}» propone di unirsi al vostro: i suoi membri entrerebbero qui.', style: const TextStyle(color: kTesto)),
+        Text(tr('Il club «{da}» propone di unirsi al vostro: i suoi membri entrerebbero qui.', {'da': fus['da']}), style: const TextStyle(color: kTesto)),
         Row(children: [
-          TextButton(onPressed: () => _fai('club-fusione-rispondi', {'si': true}), child: const Text('Accetta', style: TextStyle(color: Color(0xFF7BE0A0)))),
-          TextButton(onPressed: () => _fai('club-fusione-rispondi', {'si': false}), child: const Text('Rifiuta', style: TextStyle(color: Color(0xFFFF8A8A)))),
+          TextButton(onPressed: () => _fai('club-fusione-rispondi', {'si': true}), child: Text(tr('Accetta'), style: TextStyle(color: Color(0xFF7BE0A0)))),
+          TextButton(onPressed: () => _fai('club-fusione-rispondi', {'si': false}), child: Text(tr('Rifiuta'), style: TextStyle(color: Color(0xFFFF8A8A)))),
         ]),
       ],
       if (c['ruolo'] == 'capo')
-        _riga(Icons.merge_type, 'Proponi a un altro club di unirsi', destra: 'Proponi', onTap: () async {
-          final n = await _chiediTesto('Nome del club da unire', max: 24);
-          if (n != null && n.isNotEmpty && await _fai('club-fusione', {'nome': n}) != null && mounted) _avviso(context, 'Proposta mandata al capo di «$n»');
+        _riga(Icons.merge_type, tr('Proponi a un altro club di unirsi'), destra: tr('Proponi'), onTap: () async {
+          final n = await _chiediTesto(tr('Nome del club da unire'), max: 24);
+          if (n != null && n.isNotEmpty && await _fai('club-fusione', {'nome': n}) != null && mounted) _avviso(context, tr('Proposta mandata al capo di «{n}»', {'n': n}));
         })
       else
-        const Text('Solo il capo può proporre o accettare una fusione.', style: TextStyle(color: kSmorto, fontSize: 12.5)),
+        Text(tr('Solo il capo può proporre o accettare una fusione.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
     ];
   }
 
   List<Widget> _sezioneClassifica(Map<String, dynamic>? c) {
     final lista = _risultati ?? [for (final x in _d?['classifica'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     return [
-      _titolo('Cerca un club'),
+      _titolo(tr('Cerca un club')),
       Row(children: [
         Expanded(
           child: TextField(
             controller: _cerca,
             style: const TextStyle(color: kTesto),
             decoration: InputDecoration(
-                hintText: 'Nome o sigla', isDense: true, filled: true, fillColor: const Color(0xFF15122C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+                hintText: tr('Nome o sigla'), isDense: true, filled: true, fillColor: const Color(0xFF15122C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
             onSubmitted: (_) => _cercaClub(),
           ),
         ),
         IconButton(onPressed: _cercaClub, icon: const Icon(Icons.search, color: kOro)),
       ]),
       Wrap(spacing: 6, children: [
-        FilterChip(label: const Text('Aperti', style: const TextStyle(fontFamily: 'AffinitySans')), selected: _filtri.contains('aperti'), onSelected: (v) => _filtro('aperti', v)),
-        FilterChip(label: const Text('Con posti liberi', style: const TextStyle(fontFamily: 'AffinitySans')), selected: _filtri.contains('posti'), onSelected: (v) => _filtro('posti', v)),
-        FilterChip(label: const Text('Livello 5+', style: const TextStyle(fontFamily: 'AffinitySans')), selected: _filtri.contains('livello'), onSelected: (v) => _filtro('livello', v)),
+        FilterChip(label: Text(tr('Aperti'), style: const TextStyle(fontFamily: 'AffinitySans')), selected: _filtri.contains('aperti'), onSelected: (v) => _filtro('aperti', v)),
+        FilterChip(label: Text(tr('Con posti liberi'), style: const TextStyle(fontFamily: 'AffinitySans')), selected: _filtri.contains('posti'), onSelected: (v) => _filtro('posti', v)),
+        FilterChip(label: Text(tr('Livello 5+'), style: const TextStyle(fontFamily: 'AffinitySans')), selected: _filtri.contains('livello'), onSelected: (v) => _filtro('livello', v)),
       ]),
-      _titolo(_risultati == null ? 'Classifica dei club' : 'Risultati'),
+      _titolo(_risultati == null ? tr('Classifica dei club') : tr('Risultati')),
       for (final (i, x) in lista.take(50).indexed)
         InkWell(
           onTap: c != null ? null : () => _fai('club-entra', {'nome': x['nome']}).then((j) {
-            if (j?['richiesta'] == true && mounted) _avviso(context, 'Richiesta mandata: aspetta che il capo ti accetti');
+            if (j?['richiesta'] == true && mounted) _avviso(context, tr('Richiesta mandata: aspetta che il capo ti accetti'));
           }),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 5),
@@ -872,7 +873,7 @@ class _SchermataClubState extends State<SchermataClub> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${x['nome']} [${x['sigla'] ?? ''}]', style: TextStyle(color: x['nome'] == c?['nome'] ? kCiano : kTesto, fontWeight: FontWeight.w700)),
-                  Text('liv. ${x['livello'] ?? 1} · ${nomiLeghe[((x['lega'] as num?) ?? 0).toInt().clamp(0, 3)]} · ${x['membri']}/30${x['aperto'] == false ? ' · su richiesta' : ''}',
+                  Text(tr('liv. {livello} · {clamp} · {membri}/30{testo}', {'livello': x['livello'] ?? 1, 'clamp': nomiLeghe[((x['lega'] as num?) ?? 0).toInt().clamp(0, 3)], 'membri': x['membri'], 'testo': x['aperto'] == false ? tr(' · su richiesta') : ''}),
                       style: const TextStyle(color: kSmorto, fontSize: 11.5)),
                 ]),
               ),
@@ -903,11 +904,11 @@ class _SchermataClubState extends State<SchermataClub> {
     final inviti = [for (final x in _d?['inviti'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     return [
       if (inviti.isNotEmpty) ...[
-        _titolo('Inviti'),
+        _titolo(tr('Inviti')),
         for (final x in inviti)
           Row(children: [
-            Expanded(child: Text('«${x['club']}» (da @${x['da']})', style: const TextStyle(color: kTesto))),
-            TextButton(onPressed: () => _fai('club-entra', {'nome': x['club']}), child: const Text('Entra', style: TextStyle(color: Color(0xFF7BE0A0)))),
+            Expanded(child: Text(tr('«{club}» (da @{da})', {'club': x['club'], 'da': x['da']}), style: const TextStyle(color: kTesto))),
+            TextButton(onPressed: () => _fai('club-entra', {'nome': x['club']}), child: Text(tr('Entra'), style: TextStyle(color: Color(0xFF7BE0A0)))),
             TextButton(onPressed: () => _fai('club-inviti-rifiuta', {'nome': x['club']}), child: const Text('No', style: TextStyle(color: kSmorto))),
           ]),
       ],
@@ -919,10 +920,10 @@ class _SchermataClubState extends State<SchermataClub> {
           image: immagineNebulosa(),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Fonda il tuo club', style: serif(24, spacing: .02)),
+          Text(tr('Fonda il tuo club'), style: serif(24, spacing: .02)),
           const SizedBox(height: 4),
           Text(
-              'Fino a 30 giocatori: obiettivi di squadra, missioni, guerre, leghe e premi ogni settimana.${_d?['primoIngresso'] == true ? ' Il primo club che fondi o in cui entri ti regala 50 monete.' : ''}',
+              tr('Fino a 30 giocatori: obiettivi di squadra, missioni, guerre, leghe e premi ogni settimana.{testo}', {'testo': _d?['primoIngresso'] == true ? tr(' Il primo club che fondi o in cui entri ti regala 50 monete.') : ''}),
               style: const TextStyle(color: kSmorto, height: 1.35)),
           const SizedBox(height: 10),
           Row(children: [
@@ -932,7 +933,7 @@ class _SchermataClubState extends State<SchermataClub> {
                   controller: _nome,
                   maxLength: 24,
                   style: const TextStyle(color: kTesto),
-                  decoration: InputDecoration(counterText: '', hintText: 'Nome del club', filled: true, fillColor: const Color(0xFF15122C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
+                  decoration: InputDecoration(counterText: '', hintText: tr('Nome del club'), filled: true, fillColor: const Color(0xFF15122C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
             ),
             const SizedBox(width: 6),
             Expanded(
@@ -941,11 +942,11 @@ class _SchermataClubState extends State<SchermataClub> {
                   maxLength: 4,
                   textCapitalization: TextCapitalization.characters,
                   style: const TextStyle(color: kTesto),
-                  decoration: InputDecoration(counterText: '', hintText: 'Sigla', filled: true, fillColor: const Color(0xFF15122C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
+                  decoration: InputDecoration(counterText: '', hintText: tr('Sigla'), filled: true, fillColor: const Color(0xFF15122C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
             ),
           ]),
           const SizedBox(height: 8),
-          PulsanteOro('Fonda', altezza: 46, dimensione: 15, onTap: () async {
+          PulsanteOro(tr('Fonda'), altezza: 46, dimensione: 15, onTap: () async {
             if (await _fai('club-crea', {'nome': _nome.text.trim(), 'sigla': _sigla.text.trim()}) != null) {
               _nome.clear();
               _sigla.clear();
@@ -960,13 +961,14 @@ class _SchermataClubState extends State<SchermataClub> {
   @override
   Widget build(BuildContext context) {
     final c = _c;
+    // i nomi restano in italiano perché decidono la sezione: si traducono solo quando si mostrano
     final sezioni = [
-      ('Oggi', Icons.today_outlined),
-      ('Membri', Icons.groups_outlined),
-      ('Attività', Icons.diversity_3_outlined),
-      ('Negozio', Icons.storefront_outlined),
-      ('Classifica', Icons.leaderboard_outlined),
-      if (_staff) ('Gestione', Icons.tune),
+      (tr('Oggi'), Icons.today_outlined),
+      (tr('Membri'), Icons.groups_outlined),
+      (tr('Attività'), Icons.diversity_3_outlined),
+      (tr('Negozio'), Icons.storefront_outlined),
+      (tr('Classifica'), Icons.leaderboard_outlined),
+      if (_staff) (tr('Gestione'), Icons.tune),
     ];
     final s = _sezione.clamp(0, sezioni.length - 1);
     return Scaffold(
@@ -975,7 +977,7 @@ class _SchermataClubState extends State<SchermataClub> {
         accento: kCiano,
         child: SafeArea(
           child: Column(children: [
-            Intestazione(gioco: g, titolo: 'Club'),
+            Intestazione(gioco: g, titolo: tr('Club')),
             if (_occupato) const LinearProgressIndicator(minHeight: 2, color: kOro, backgroundColor: Colors.transparent),
             if (c != null)
               SizedBox(
@@ -991,7 +993,7 @@ class _SchermataClubState extends State<SchermataClub> {
                     return Center(
                       child: ChoiceChip(
                         avatar: Icon(icona, size: 18, color: selezionata ? kInchiostro : kCiano),
-                        label: Text(titolo, style: const TextStyle(fontFamily: 'AffinitySans')),
+                        label: Text(tr(titolo), style: const TextStyle(fontFamily: 'AffinitySans')),
                         selected: selezionata,
                         showCheckmark: false,
                         selectedColor: kOro,
@@ -1006,7 +1008,7 @@ class _SchermataClubState extends State<SchermataClub> {
               ),
             Expanded(
               child: widget.prova == null && !g.account.registrato
-                  ? InvitoAccount(g, 'Accedi per trovare un club, crearne uno o raggiungere i tuoi compagni.')
+                  ? InvitoAccount(g, tr('Accedi per trovare un club, crearne uno o raggiungere i tuoi compagni.'))
                   : _d == null
                   ? Center(child: _errore != null ? ErroreCaricamento(_errore!, riprova: _carica) : const CircularProgressIndicator(color: kOro))
                   : ApparizioneCosmica(
@@ -1024,7 +1026,7 @@ class _SchermataClubState extends State<SchermataClub> {
                               if (s == 0) _intestazioneClub(c),
                               if (s != 0) Padding(
                                 padding: const EdgeInsets.only(bottom: 12),
-                                child: TitoloIllustrato(sezioni[s].$1, arte: switch (sezioni[s].$1) {
+                                child: TitoloIllustrato(tr(sezioni[s].$1), arte: switch (sezioni[s].$1) {
                                   'Membri' => 'lanterne', 'Negozio' => 'emporio',
                                   'Classifica' => 'trofei', 'Gestione' => 'neurale',
                                   _ => 'cittadella',
@@ -1059,13 +1061,12 @@ class _TitoloClub extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 5, bottom: 8),
     child: Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-      Icon(switch (titolo) {
-        'Enigma del club' => Icons.extension_rounded,
-        'Atlante settimanale' => Icons.auto_awesome_rounded,
-        'Costellazione del club' => Icons.hub_rounded,
-        'Obiettivo della settimana' => Icons.flag_rounded,
-        _ => Icons.shield_moon_rounded,
-      }, color: kCiano, size: 19),
+      Icon({
+        tr('Enigma del club'): Icons.extension_rounded,
+        tr('Atlante settimanale'): Icons.auto_awesome_rounded,
+        tr('Costellazione del club'): Icons.hub_rounded,
+        tr('Obiettivo della settimana'): Icons.flag_rounded,
+      }[titolo] ?? Icons.shield_moon_rounded, color: kCiano, size: 19),
       Text(titolo, style: serif(19, spacing: .03)),
       if (destra != null) destra!,
     ]),
@@ -1079,17 +1080,17 @@ class _Costellazione extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (stelle.isEmpty) {
-      return const Text('Ogni parola trovata dai membri questa settimana accende una stella qui.', style: TextStyle(color: kSmorto, fontSize: 12.5));
+      return Text(tr('Ogni parola trovata dai membri questa settimana accende una stella qui.'), style: TextStyle(color: kSmorto, fontSize: 12.5));
     }
     final parole = [for (final stella in stelle) stella['p'].toString()];
     final membri = {for (final stella in stelle) if ((stella['n'] ?? '').toString().isNotEmpty) stella['n'].toString().toLowerCase()};
     final recenti = parole.reversed.take(8).join(', ');
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(padding: const EdgeInsets.only(bottom: 8),
-        child: Text('${stelle.length} stelle accese${membri.isEmpty ? "" : " · ${membri.length} contributori"}',
+        child: Text(tr('{stelle} stelle accese{testo}', {'stelle': stelle.length, 'testo': membri.isEmpty ? "" : tr(" · {membri} contributori", {'membri': membri.length})}),
           style: const TextStyle(color: kOroChiaro))),
       Semantics(
-        label: 'Costellazione del club. Ultime parole trovate: $recenti',
+        label: tr('Costellazione del club. Ultime parole trovate: {recenti}', {'recenti': recenti}),
         child: Container(
           height: 200,
           decoration: BoxDecoration(
@@ -1122,7 +1123,7 @@ class _Costellazione extends StatelessWidget {
       ),
       TextButton.icon(
         icon: const Icon(Icons.list_alt),
-        label: const Text('Contributi dei membri'),
+        label: Text(tr('Contributi dei membri')),
         onPressed: () => showModalBottomSheet<void>(
           context: context,
           useSafeArea: true,
@@ -1132,7 +1133,7 @@ class _Costellazione extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.all(14),
               children: [
-                Text('Contributi dei membri', style: serif(21)),
+                Text(tr('Contributi dei membri'), style: serif(21)),
                 for (final stella in stelle.reversed)
                   ListTile(
                     leading: const Icon(Icons.star, color: kOro),
@@ -1153,8 +1154,8 @@ class _Costellazione extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(stella['p'].toString(), style: serif(22)),
-        content: Text(stella['n'] == null ? 'Autore non disponibile.' : 'Stella accesa da @${stella['n']}'),
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Chiudi'))],
+        content: Text(stella['n'] == null ? tr('Autore non disponibile.') : tr('Stella accesa da @{n}', {'n': stella['n']})),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Chiudi')))],
       ),
     );
   }
@@ -1259,9 +1260,9 @@ class _SettimanaClub extends StatelessWidget {
     final obiettivo=(figura['obiettivo'] as num?)?.toInt() ?? 5;
     final membri={for(final lista in giorni.values.whereType<List>()) ...lista.map((n)=>'@$n')};
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      Text('${figura['nome']} · settimana ${figura['settimana']}',style:serif(20)),
+      Text(tr('{nome} · settimana {settimana}', {'nome': figura['nome'], 'settimana': figura['settimana']}),style:serif(20)),
       FiguraAtlante(identita:figura['nome'].toString(),accese:List.generate(obiettivo,(i)=>i<giorni.length)),
-      Text(giorni.length>=obiettivo?'Figura completata':'${giorni.length} di $obiettivo giorni. Risolvete l’enigma del club in cinque giorni diversi.'),
+      Text(giorni.length>=obiettivo?tr('Figura completata'):tr('{giorni} di {obiettivo} giorni. Risolvete l’enigma del club in cinque giorni diversi.', {'giorni': giorni.length, 'obiettivo': obiettivo})),
       if(membri.isNotEmpty) Text(membri.join(' · '),style:const TextStyle(color:kOroChiaro)),
     ]);
   }

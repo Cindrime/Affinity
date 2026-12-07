@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'dati.dart';
 import 'stagioni.dart';
+import 'lingua.dart';
 import 'studio_remoto.dart';
+import 'lingua.dart';
 
 // Collezione Allusive Studio: 30 badge, 30 medaglie, 30 trofei (si vincono giocando),
 // 30 cornici e 30 ritratti (si sbloccano col livello, i meno rari anche in negozio),
@@ -24,10 +26,15 @@ Color coloreDiRarita(String r) => switch (r) {
     };
 
 class PremioStudio {
-  final String id, categoria, nome, rarita;
+  final String id, categoria, _nome, rarita;
   final Misura misura;
   final int soglia;
-  const PremioStudio(this.id, this.categoria, this.nome, this.rarita, this.misura, this.soglia);
+  const PremioStudio(this.id, this.categoria, this._nome, this.rarita, this.misura, this.soglia);
+  /// Nome e rarità nella lingua del giocatore (`rarita` resta in italiano: decide colori e prezzi).
+  String get nome => tr(_nome);
+  /// Il nome italiano, per i cataloghi che lo traducono da sé.
+  String get nomeIt => _nome;
+  String get raritaNome => tr(rarita);
 
   String get immagine => 'assets/studio/$categoria/${id.split('_').last}.webp';
   Color get colore => coloreDiRarita(rarita);
@@ -38,14 +45,14 @@ class PremioStudio {
   double avanzamento(Progressi p) => (valore(p) / soglia).clamp(0, 1).toDouble();
 
   String get come => switch (misura) {
-        Misura.risolti => soglia == 1 ? 'Risolvi il tuo primo enigma' : 'Risolvi $soglia enigmi',
-        Misura.serie => soglia == 1 ? 'Risolvi il Daily' : 'Daily risolto $soglia giorni di fila',
-        Misura.perfetti => soglia == 1 ? 'Un colpo perfetto (primo tentativo, primo indizio)' : '$soglia colpi perfetti',
-        Misura.pochiIndizi => 'Risolvi $soglia enigmi con al massimo 2 indizi',
-        Misura.partite => 'Gioca $soglia partite',
-        Misura.grado => 'Raggiungi il grado ${Progressi.gradi[soglia].$2}',
-        Misura.stagioni => soglia == 1 ? 'Completa il pass di una stagione' : 'Completa il pass in $soglia stagioni',
-        Misura.livello => 'Raggiungi il livello $soglia',
+        Misura.risolti => soglia == 1 ? tr('Risolvi il tuo primo enigma') : tr('Risolvi {n} enigmi', {'n': soglia}),
+        Misura.serie => soglia == 1 ? tr('Risolvi il Daily') : tr('Daily risolto {n} giorni di fila', {'n': soglia}),
+        Misura.perfetti => soglia == 1 ? tr('Un colpo perfetto (primo tentativo, primo indizio)') : tr('{n} colpi perfetti', {'n': soglia}),
+        Misura.pochiIndizi => tr('Risolvi {n} enigmi con al massimo 2 indizi', {'n': soglia}),
+        Misura.partite => tr('Gioca {n} partite', {'n': soglia}),
+        Misura.grado => tr('Raggiungi il grado {grado}', {'grado': Progressi.gradi[soglia].$2}),
+        Misura.stagioni => soglia == 1 ? tr('Completa il pass di una stagione') : tr('Completa il pass in {n} stagioni', {'n': soglia}),
+        Misura.livello => tr('Raggiungi il livello {n}', {'n': soglia}),
       };
 }
 
@@ -140,10 +147,11 @@ bool premioPosseduto(Progressi p, PremioStudio x) => p.posseduti.contains(x.id) 
 // ── Pacchetto Studio 4: titoli, sfondi del profilo, effetti di vittoria (col livello) ──
 
 class SfondoProfilo {
-  final String id, nome;
+  final String id, _nome;
   final int livello;
   final Color colore;
-  const SfondoProfilo(this.id, this.nome, this.livello, this.colore);
+  const SfondoProfilo(this.id, this._nome, this.livello, this.colore);
+  String get nome => tr(_nome);
   String get immagine => 'assets/studio/profilo/$id.webp';
 }
 
@@ -178,12 +186,13 @@ const sfondiProfilo = [
 /// Un'opzione di personalizzazione: si sblocca col livello; colore, motivo (0-4) e velocità
 /// decidono come si anima.
 class Cosmetico {
-  final String id, nome;
+  final String id, _nome;
   final int livello;
   final Color colore;
   final int motivo;
   final double velocita;
-  const Cosmetico(this.id, this.nome, this.livello, this.colore, this.motivo, this.velocita);
+  const Cosmetico(this.id, this._nome, this.livello, this.colore, this.motivo, this.velocita);
+  String get nome => tr(_nome);
 }
 
 /// L'opzione scelta di una categoria (o la prima, sempre libera).

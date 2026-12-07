@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'lingua.dart';
 
 /// Solo impostazioni visive: non modifica il salvataggio dei progressi.
 enum QualitaVfx { eco, standard, ultra, cinematic }
@@ -49,13 +50,13 @@ class GraficaVfx {
     String? motivo;
     if (_risparmio) {
       q = QualitaVfx.eco;
-      motivo = 'il Risparmio energetico è attivo';
+      motivo = tr('il Risparmio energetico è attivo');
     } else if (_calore >= 2) {
       q = QualitaVfx.eco;
-      motivo = 'il telefono è caldo';
+      motivo = tr('il telefono è caldo');
     } else if (_calore == 1 && s.index > QualitaVfx.standard.index) {
       q = QualitaVfx.standard;
-      motivo = 'il telefono si sta scaldando';
+      motivo = tr('il telefono si sta scaldando');
     }
     if (q.index > s.index) q = s; // mai più pesante della scelta del giocatore
     protezione.value = q == s ? null : motivo;

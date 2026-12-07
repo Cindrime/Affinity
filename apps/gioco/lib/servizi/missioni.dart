@@ -2,13 +2,18 @@ import 'dart:math' as math;
 import 'package:motore_gioco/motore_gioco.dart';
 import '../widget/avatar.dart';
 import 'dati.dart';
+import 'lingua.dart';
+import 'lingua.dart';
 
 /// Una missione del giorno (idea 91).
 class Missione {
-  final String id, testo;
+  final String id, _testo;
   final int obiettivo, premio;
-  const Missione(this.id, this.testo, this.obiettivo, this.premio);
+  const Missione(this.id, this._testo, this.obiettivo, this.premio);
+  /// Nella lingua del giocatore (il catalogo qui sotto resta in italiano).
+  String get testo => tr(_testo);
 
+  // no-tr: inizio (nomi tradotti dove si mostrano)
   static const tutte = [
     Missione('trova3', 'Trova 3 parole', 3, 20),
     Missione('pochi', 'Trova una parola con al massimo 2 indizi', 1, 20),
@@ -19,6 +24,7 @@ class Missione {
     Missione('mappa', 'Visita la Mappa universale', 1, 20),
     Missione('gioca5', 'Gioca 5 partite', 5, 20),
   ];
+  // no-tr: fine
 
   static Missione per(String id) => tutte.firstWhere((m) => m.id == id, orElse: () => tutte.first);
 }
@@ -103,10 +109,10 @@ class Obiettivi {
       final rare = [for (final c in Cornice.tutte) if (c.prezzo > 0 && c.prezzo <= 500 && !pr.posseduti.contains(c.id)) c]..shuffle();
       if (rare.isNotEmpty) {
         pr.posseduti.add(rare.first.id);
-        oggetto = 'Cornice «${rare.first.nome}»';
+        oggetto = tr('Cornice «{nome}»', {'nome': rare.first.nome});
       } else {
         pr.gettoni += 3;
-        oggetto = '3 gettoni indizio';
+        oggetto = tr('3 gettoni indizio');
       }
     }
     await pr.guadagna('accesso', monete, rif: '$giorno');

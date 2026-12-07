@@ -6,6 +6,9 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 
 import 'account.dart';
 import 'disponibilita_aethra.dart';
+import 'lingua.dart';
+import 'lingua.dart';
+import 'lingua.dart';
 
 /// Allusive Plus usa StoreKit e diventa attivo soltanto dopo la verifica del server.
 class AcquistiPlus extends ChangeNotifier {
@@ -55,11 +58,11 @@ class AcquistiPlus extends ChangeNotifier {
       _ricevute ??= store.purchaseStream.listen(
         (ricevute) => unawaited(_verifica(ricevute)),
         onError: (Object _) =>
-            _fine('App Store non disponibile. Riprova tra poco.'),
+            _fine(tr('App Store non disponibile. Riprova tra poco.')),
       );
       notifyListeners();
     } catch (_) {
-      _fine('App Store non disponibile. Riprova tra poco.');
+      _fine(tr('App Store non disponibile. Riprova tra poco.'));
     }
   }
 
@@ -74,36 +77,36 @@ class AcquistiPlus extends ChangeNotifier {
         purchaseParam:
             PurchaseParam(productDetails: articolo, applicationUserName: conto),
       );
-      if (!avviato) _fine('Acquisto non avviato. Riprova tra poco.');
+      if (!avviato) _fine(tr('Acquisto non avviato. Riprova tra poco.'));
     } catch (_) {
-      _fine('Impossibile avviare l’acquisto.');
+      _fine(tr('Impossibile avviare l’acquisto.'));
     }
   }
 
   /// Pass e messaggi di Surrexi con soldi veri (quando l'admin ha messo la chat su «soldi»).
   /// Il risultato arriva da StoreKit e viene verificato dal server come gli altri acquisti.
   Future<String?> compraSurrexi(String prodottoApple) async {
-    if (serviziSurrexi.value.chat != 'soldi') return 'Ora Surrexi non si compra con l’App Store.';
-    if (kIsWeb || !Platform.isIOS) return 'Disponibile solo su iPhone.';
+    if (serviziSurrexi.value.chat != 'soldi') return tr('Ora Surrexi non si compra con l’App Store.');
+    if (kIsWeb || !Platform.isIOS) return tr('Disponibile solo su iPhone.');
     if (_contoApple == null) await carica();
     final conto = _contoApple;
-    if (conto == null) return 'Non disponibile finché l’App Store non è pronto.';
+    if (conto == null) return tr('Non disponibile finché l’App Store non è pronto.');
     if (occupato) return null;
     try {
       final risposta = await InAppPurchase.instance.queryProductDetails({prodottoApple});
       final articolo = risposta.productDetails.firstOrNull;
-      if (articolo == null) return 'Questo acquisto non è ancora disponibile sull’App Store.';
+      if (articolo == null) return tr('Questo acquisto non è ancora disponibile sull’App Store.');
       occupato = true;
       avviso = null;
       notifyListeners();
       final avviato = await InAppPurchase.instance.buyConsumable(
         purchaseParam: PurchaseParam(productDetails: articolo, applicationUserName: conto),
       );
-      if (!avviato) _fine('Acquisto non avviato. Riprova tra poco.');
+      if (!avviato) _fine(tr('Acquisto non avviato. Riprova tra poco.'));
       return null;
     } catch (_) {
       _fine();
-      return 'Impossibile avviare l’acquisto.';
+      return tr('Impossibile avviare l’acquisto.');
     }
   }
 
@@ -111,20 +114,20 @@ class AcquistiPlus extends ChangeNotifier {
     if (!ripristinabile || occupato || _ripristinoInCorso) return;
     _ripristinoInCorso = true;
     try {
-      avviso = 'Ripristino acquisti in corso…';
+      avviso = tr('Ripristino acquisti in corso…');
       notifyListeners();
       await InAppPurchase.instance
           .restorePurchases(applicationUserName: _contoApple);
     } catch (_) {
-      _fine('Impossibile ripristinare l’acquisto.');
+      _fine(tr('Impossibile ripristinare l’acquisto.'));
     } finally {
       _ripristinoInCorso = false;
     }
   }
 
   Future<void> _verifica(List<PurchaseDetails> ricevute) async {
-    if (ricevute.isEmpty && avviso == 'Ripristino acquisti in corso…') {
-      _fine('Non risultano abbonamenti da ripristinare.');
+    if (ricevute.isEmpty && avviso == tr('Ripristino acquisti in corso…')) {
+      _fine(tr('Non risultano abbonamenti da ripristinare.'));
       return;
     }
     for (final ricevuta in ricevute) {
@@ -137,12 +140,12 @@ class AcquistiPlus extends ChangeNotifier {
         case PurchaseStatus.canceled:
           _fine();
         case PurchaseStatus.error:
-          _fine('Acquisto non riuscito. Riprova tra poco.');
+          _fine(tr('Acquisto non riuscito. Riprova tra poco.'));
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
           final transazione = ricevuta.purchaseID;
           if (!account.registrato || transazione == null) {
-            _fine('Accedi al tuo profilo e ripristina l’acquisto.');
+            _fine(tr('Accedi al tuo profilo e ripristina l’acquisto.'));
             continue;
           }
           if (!_inVerifica.add(transazione)) continue;
@@ -152,25 +155,25 @@ class AcquistiPlus extends ChangeNotifier {
                 .acc('acquisto-verifica', {'transazione': transazione});
             if (esito?['ok'] != true) {
               _fine(errore ??
-                  'Verifica non disponibile. Usa Ripristina acquisti per riprovare.');
+                  tr('Verifica non disponibile. Usa Ripristina acquisti per riprovare.'));
               continue;
             }
             if (ricevuta.pendingCompletePurchase)
               await InAppPurchase.instance.completePurchase(ricevuta);
             if (sessione != account.token) return;
             if (surrexi) {
-              _fine('Fatto: acquisto per Surrexi ricevuto.');
+              _fine(tr('Fatto: acquisto per Surrexi ricevuto.'));
               continue;
             }
             final (stato, _) = await account.acc('aethra-stato');
             if (sessione != account.token) return;
             attivo = stato?['inclusoInPlus'] == true;
             _fine(attivo
-                ? 'Allusive Plus è attivo.'
-                : 'Nessun abbonamento attivo trovato.');
+                ? tr('Allusive Plus è attivo.')
+                : tr('Nessun abbonamento attivo trovato.'));
           } catch (_) {
             _fine(
-                'Verifica non disponibile. Usa Ripristina acquisti per riprovare.');
+                tr('Verifica non disponibile. Usa Ripristina acquisti per riprovare.'));
           } finally {
             _inVerifica.remove(transazione);
           }

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'schermate/benvenuto.dart';
 import 'schermate/home.dart';
@@ -8,12 +9,14 @@ import 'schermate/intro.dart';
 import 'servizi/aspetto_remoto.dart';
 import 'servizi/diagnostica.dart';
 import 'servizi/dati.dart';
+import 'servizi/lingua.dart';
 import 'servizi/ritmo.dart';
 import 'tema.dart';
 import 'widget/intro_animata.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Lingua.carica(); // dal telefono la prima volta, poi quella scelta in Impostazioni
   Diagnostica.avvia();
   Ritmo.avvia(); // sa quando l'app va in secondo piano (animazioni e richieste al server si fermano)
   AspettoRemoto.avvia(); // immagini e scritte cambiate dal pannello admin
@@ -31,9 +34,15 @@ class AffinityApp extends StatelessWidget {
       // «Modifica aspetto»: le immagini approvate dall'admin passano dal bundle degli asset
       valueListenable: AspettoRemoto.versione,
       builder: (_, __, app) => DefaultAssetBundle(bundle: BundleAspetto(), child: app!),
-      child: MaterialApp(
-        title: 'Allusive',
+      child: ValueListenableBuilder<String>(
+        valueListenable: Lingua.codice,
+        builder: (_, __, ___) => MaterialApp(
+        title: tr('Allusive'),
         debugShowCheckedModeBanner: false,
+        // lingue (dicembre 2026): i bottoni di sistema (copia, incolla, calendario) seguono la lingua del gioco
+        locale: Lingua.locale,
+        supportedLocales: Lingua.locali,
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: temaAffinity,
         // idea 10: la modalità notte filtra tutta l'app
         builder: (c, figlio) => ValueListenableBuilder<String>(
@@ -53,7 +62,7 @@ class AffinityApp extends StatelessWidget {
           },
         ),
         home: _Avvio(gioco: gioco),
-      ));
+      )));
 }
 
 /// Carica dati e percentuali (un secondo circa), poi apre la home
@@ -105,7 +114,7 @@ class _AvvioState extends State<_Avvio> {
                 child: s.hasError
                     ? Padding(
                         padding: const EdgeInsets.all(24),
-                        child: Text('Non riesco ad aprire il gioco:\n${s.error}', textAlign: TextAlign.center),
+                        child: Text(tr('Non riesco ad aprire il gioco:\n{error}', {'error': s.error}), textAlign: TextAlign.center),
                       )
                     : switch (_primaApertura) {
                         null => const SizedBox.shrink(),

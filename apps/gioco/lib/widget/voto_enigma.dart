@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
+import '../servizi/lingua.dart';
 
 /// «Ti è piaciuto questo enigma?» con 👍 e 👎: si usa a fine partita e quando si esce.
 class VotoEnigma extends StatefulWidget {
@@ -27,7 +28,7 @@ class _VotoEnigmaState extends State<VotoEnigma> {
   @override
   Widget build(BuildContext context) => Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         Flexible(
-          child: Text(_voto == null ? 'Ti è piaciuto questo enigma?' : 'Grazie del voto!',
+          child: Text(_voto == null ? tr('Ti è piaciuto questo enigma?') : tr('Grazie del voto!'),
               style: const TextStyle(color: kSmorto, fontSize: 14)),
         ),
         const SizedBox(width: 10),
@@ -74,7 +75,7 @@ Future<bool> chiediVotoUscita(BuildContext context, Gioco g, Enigma e, {String e
       child: Pannello(
         raggio: 22,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Prima di uscire', textAlign: TextAlign.center, style: serif(21)),
+          Text(tr('Prima di uscire'), textAlign: TextAlign.center, style: serif(21)),
           const SizedBox(height: 12),
           VotoEnigma(gioco: g, enigma: e, onVotato: (_) => Future<void>.delayed(const Duration(milliseconds: 350), () {
             if (c.mounted) Navigator.pop(c, true);
@@ -84,13 +85,13 @@ Future<bool> chiediVotoUscita(BuildContext context, Gioco g, Enigma e, {String e
             Expanded(
               child: TextButton(
                 onPressed: () => Navigator.pop(c, false),
-                child: const Text('Resta', style: TextStyle(color: kSmorto, fontSize: 15)),
+                child: Text(tr('Resta'), style: TextStyle(color: kSmorto, fontSize: 15)),
               ),
             ),
             Expanded(
               child: TextButton(
                 onPressed: () => Navigator.pop(c, true),
-                child: Text('$esci senza votare', style: const TextStyle(color: kOroChiaro, fontSize: 15)),
+                child: Text(tr('{esci} senza votare', {'esci': esci}), style: const TextStyle(color: kOroChiaro, fontSize: 15)),
               ),
             ),
           ]),

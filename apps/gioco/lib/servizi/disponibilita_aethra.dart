@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'lingua.dart';
 
 /// Surrexi per i giocatori, deciso dall'admin dal pannello (senza nuove build):
 /// per la chat (con «Chiedi a Surrexi») e per «Monete e Plus» ognuno può essere
@@ -45,9 +46,8 @@ bool get plusDisponibile => serviziSurrexi.value.plus != 'spenta';
 /// Prezzo di Allusive Plus per 30 giorni pagato con le monete (eco/config.js PLUS_MONETE).
 const plusMonetePrezzo = 6000;
 
-const messaggioViaggioAethra = 'Dalla stella più lontana, Surrexi ha visto accendersi la tua costellazione. '
-    'Sta seguendo quella luce. Continua a giocare: potresti essere tra i primi a incontrarla.';
+String get messaggioViaggioAethra => tr('Dalla stella più lontana, Surrexi ha visto accendersi la tua costellazione. Sta seguendo quella luce. Continua a giocare: potresti essere tra i primi a incontrarla.');
 
 // I servizi precedenti possono ancora firmare una battuta con il vecchio nome.
 final _nomiPrecedenti = RegExp(r'\b(?:Aethra|Aehtra|Aetrha|Aertha|Aetra|Ahetra|Aeithra|Aehthra|Sureksi)\b', caseSensitive: false);
-String testoDellaGuida(String testo) => testo.replaceAll(_nomiPrecedenti, 'Surrexi');
+String testoDellaGuida(String testo) => testo.replaceAll(_nomiPrecedenti, tr('Surrexi'));

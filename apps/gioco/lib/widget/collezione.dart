@@ -7,17 +7,20 @@ import '../servizi/studio_remoto.dart';
 import '../tema.dart';
 import 'premio_laterale.dart';
 import 'sblocco_raro.dart';
+import '../servizi/lingua.dart';
 
 /// Skin dell'orbe dell'affinità (si comprano nel negozio).
 class SkinOrbe {
-  final String id, nome;
+  final String id, _nome;
   final int prezzo;
-  const SkinOrbe(this.id, this.nome, this.prezzo);
+  const SkinOrbe(this.id, this._nome, this.prezzo);
+  String get nome => tr(_nome);
 
   /// Immagine intera (per il negozio) e trama rotonda (dentro l'orbe).
   String get immagine => id == 'classico' ? kImgSfondo : 'assets/grafica/skin/$id.webp';
   String get trama => id == 'classico' ? kImgSfondo : 'assets/grafica/skin/${id}_trama.webp';
 
+  // no-tr: inizio (nomi tradotti dove si mostrano)
   static const tutte = [
     SkinOrbe('classico', 'Orizzonte', 0),
     SkinOrbe('orbe_nebulosa', 'Nebulosa', 250),
@@ -27,23 +30,27 @@ class SkinOrbe {
     SkinOrbe('orbe_buco_nero', 'Buco nero', 550),
     SkinOrbe('orbe_sole', 'Sole d\'oro', 650),
   ];
+  // no-tr: fine
   static SkinOrbe per(String id) => tutte.firstWhere((s) => s.id == id, orElse: () => tutte.first);
 }
 
 /// Sfondi del gioco (dietro a tutte le schermate).
 class SfondoGioco {
-  final String id, nome;
+  final String id, _nome;
   final int prezzo;
-  const SfondoGioco(this.id, this.nome, this.prezzo);
+  const SfondoGioco(this.id, this._nome, this.prezzo);
+  String get nome => tr(_nome);
   String? get immagine => id == 'classico' ? null : 'assets/grafica/sfondi/$id.jpg';
   String get anteprima => immagine ?? kImgSfondo;
 
+  // no-tr: inizio (nomi tradotti dove si mostrano)
   static const tutti = [
     SfondoGioco('classico', 'Cosmo', 0),
     SfondoGioco('sfondo_orizzonte', 'Orizzonte', 300),
     SfondoGioco('sfondo_aurora', 'Aurora', 400),
     SfondoGioco('sfondo_nebulosa', 'Nebulosa', 500),
   ];
+  // no-tr: fine
   static SfondoGioco per(String id) => tutti.firstWhere((s) => s.id == id, orElse: () => tutti.first);
 }
 
@@ -78,7 +85,7 @@ Future<void> annunciaTrofei(BuildContext context, Progressi p) async {
   await p.salva();
   for (final t in nuovi) {
     if (!context.mounted) return;
-    PremioLaterale.mostra(context, titolo: t.coppa ? 'Nuova coppa!' : 'Nuova medaglia!', testo: t.nome, immagine: t.immagine);
+    PremioLaterale.mostra(context, titolo: t.coppa ? tr('Nuova coppa!') : tr('Nuova medaglia!'), testo: t.nome, immagine: t.immagine);
     await Future<void>.delayed(const Duration(milliseconds: 3900));
   }
   // i rari (Epica e oltre) a schermo intero, al massimo 2; gli altri col banner, al massimo 3:
@@ -90,18 +97,18 @@ Future<void> annunciaTrofei(BuildContext context, Progressi p) async {
   }
   for (final x in studio.where((x) => !rari.contains(x)).take(3)) {
     if (!context.mounted) return;
-    PremioLaterale.mostra(context, titolo: _titoloStudio(x), testo: '${x.nome} · ${x.rarita}', immagine: x.immagine);
+    PremioLaterale.mostra(context, titolo: _titoloStudio(x), testo: '${x.nome} · ${x.raritaNome}', immagine: x.immagine);
     await Future<void>.delayed(const Duration(milliseconds: 3900));
   }
 }
 
 String _titoloStudio(PremioStudio x) => switch (x.categoria) {
-      'badge' => 'Nuovo badge!',
-      'medaglie' => 'Nuova medaglia!',
-      'trofei' => x is PremioRemoto && x.tipo == 'coppa' ? 'Nuova coppa!' : x is PremioRemoto && x.tipo == 'traguardo' ? 'Nuovo traguardo!' : 'Nuovo trofeo!',
-      'skin' => 'Nuova skin!',
-      'cornici' => 'Nuova cornice!',
-      _ => 'Nuovo ritratto!',
+      'badge' => tr('Nuovo badge!'),
+      'medaglie' => tr('Nuova medaglia!'),
+      'trofei' => x is PremioRemoto && x.tipo == 'coppa' ? tr('Nuova coppa!') : x is PremioRemoto && x.tipo == 'traguardo' ? tr('Nuovo traguardo!') : tr('Nuovo trofeo!'),
+      'skin' => tr('Nuova skin!'),
+      'cornici' => tr('Nuova cornice!'),
+      _ => tr('Nuovo ritratto!'),
     };
 
 /// Segna con la data i premi Studio appena vinti. La prima volta li segna tutti senza annunciarli.
@@ -140,24 +147,24 @@ class Trofeo {
   static bool _stagione(Progressi p, int livelli) => _stagioni(p, livelli) > 0;
 
   static final tutti = <Trofeo>[
-    Trofeo('coppa_lega_oro', 'Coppa d\'oro', '1° posto nella lega della settimana', (p) => p.posseduti.contains('coppa_lega_oro'), coppa: true),
-    Trofeo('coppa_lega_argento', 'Coppa d\'argento', '2° posto nella lega della settimana', (p) => p.posseduti.contains('coppa_lega_argento'),
+    Trofeo('coppa_lega_oro', tr('Coppa d\'oro'), tr('1° posto nella lega della settimana'), (p) => p.posseduti.contains('coppa_lega_oro'), coppa: true),
+    Trofeo('coppa_lega_argento', tr('Coppa d\'argento'), tr('2° posto nella lega della settimana'), (p) => p.posseduti.contains('coppa_lega_argento'),
         coppa: true),
-    Trofeo('coppa_lega_bronzo', 'Coppa di bronzo', '3° posto nella lega della settimana', (p) => p.posseduti.contains('coppa_lega_bronzo'),
+    Trofeo('coppa_lega_bronzo', tr('Coppa di bronzo'), tr('3° posto nella lega della settimana'), (p) => p.posseduti.contains('coppa_lega_bronzo'),
         coppa: true),
-    Trofeo('coppa_torneo', 'Coppa del torneo', 'Sul podio del torneo del weekend', (p) => p.posseduti.contains('coppa_torneo'), coppa: true),
-    Trofeo('coppa_daily_7', 'Luna dei 7 giorni', 'Daily risolto 7 giorni di fila', (p) => p.recordSerie >= 7, coppa: true),
-    Trofeo('coppa_stagione', 'Coppa delle stagioni', 'Pass completato in 2 stagioni', (p) => _stagioni(p, 20) >= 2, coppa: true),
-    Trofeo('coppa_campione', 'Coppa del campione', 'Diventa Leggenda di Allusive', (p) => p.gradoIndice >= Progressi.gradi.length - 1,
+    Trofeo('coppa_torneo', tr('Coppa del torneo'), tr('Sul podio del torneo del weekend'), (p) => p.posseduti.contains('coppa_torneo'), coppa: true),
+    Trofeo('coppa_daily_7', tr('Luna dei 7 giorni'), tr('Daily risolto 7 giorni di fila'), (p) => p.recordSerie >= 7, coppa: true),
+    Trofeo('coppa_stagione', tr('Coppa delle stagioni'), tr('Pass completato in 2 stagioni'), (p) => _stagioni(p, 20) >= 2, coppa: true),
+    Trofeo('coppa_campione', tr('Coppa del campione'), tr('Diventa Leggenda di Allusive'), (p) => p.gradoIndice >= Progressi.gradi.length - 1,
         coppa: true),
-    Trofeo('medaglia_prima_parola', 'Prima parola', 'Risolvi il tuo primo enigma', (p) => p.vittorie >= 1),
-    Trofeo('medaglia_perfetto', 'Colpo perfetto', 'Indovina al primo tentativo col primo indizio', (p) => p.perfetti >= 1),
-    Trofeo('medaglia_serie_30', 'Fiamma dei 30', 'Daily risolto 30 giorni di fila', (p) => p.recordSerie >= 30),
-    Trofeo('medaglia_filo', 'Filo d\'oro', 'Vinci 100 partite', (p) => p.vittorie >= 100),
-    Trofeo('medaglia_detective', 'Detective', 'Risolvi 25 enigmi con al massimo 2 indizi', (p) => p.risoltiConPoco >= 25),
-    Trofeo('medaglia_amicizia', 'Amicizia', 'Gioca una sfida con un amico', (p) => p.posseduti.contains('medaglia_amicizia')),
-    Trofeo('medaglia_stagione_bronzo', 'Stagione · bronzo', 'Livello 5 del pass di una stagione', (p) => _stagione(p, 5)),
-    Trofeo('medaglia_stagione_argento', 'Stagione · argento', 'Livello 12 del pass di una stagione', (p) => _stagione(p, 12)),
-    Trofeo('medaglia_stagione_oro', 'Stagione · oro', 'Pass di una stagione completato', (p) => _stagione(p, 20)),
+    Trofeo('medaglia_prima_parola', tr('Prima parola'), tr('Risolvi il tuo primo enigma'), (p) => p.vittorie >= 1),
+    Trofeo('medaglia_perfetto', tr('Colpo perfetto'), tr('Indovina al primo tentativo col primo indizio'), (p) => p.perfetti >= 1),
+    Trofeo('medaglia_serie_30', tr('Fiamma dei 30'), tr('Daily risolto 30 giorni di fila'), (p) => p.recordSerie >= 30),
+    Trofeo('medaglia_filo', tr('Filo d\'oro'), tr('Vinci 100 partite'), (p) => p.vittorie >= 100),
+    Trofeo('medaglia_detective', tr('Detective'), tr('Risolvi 25 enigmi con al massimo 2 indizi'), (p) => p.risoltiConPoco >= 25),
+    Trofeo('medaglia_amicizia', tr('Amicizia'), tr('Gioca una sfida con un amico'), (p) => p.posseduti.contains('medaglia_amicizia')),
+    Trofeo('medaglia_stagione_bronzo', tr('Stagione · bronzo'), tr('Livello 5 del pass di una stagione'), (p) => _stagione(p, 5)),
+    Trofeo('medaglia_stagione_argento', tr('Stagione · argento'), tr('Livello 12 del pass di una stagione'), (p) => _stagione(p, 12)),
+    Trofeo('medaglia_stagione_oro', tr('Stagione · oro'), tr('Pass di una stagione completato'), (p) => _stagione(p, 20)),
   ];
 }

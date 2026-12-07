@@ -6,6 +6,7 @@ import '../tema.dart';
 import '../servizi/qualita_vfx.dart';
 import 'vfx_cosmici.dart';
 import 'sigillo_stellare.dart';
+import '../servizi/lingua.dart';
 
 /// Ellisse d'orbita dorata inclinata, con qualche puntino luminoso (come nel web).
 class _Orbita extends CustomPainter {
@@ -108,8 +109,8 @@ class _OrbGiocaState extends State<OrbGioca> {
   }
 
   Widget _titolo(double d) {
-    final testo = Text(widget.titolo, key: widget.chiaveTitolo, maxLines: 1, softWrap: false,
-      style: serif(d * (widget.titolo.length > 9 ? .105 : widget.titolo.length > 5 ? .155 : .2), spacing: .02));
+    final testo = Text(tr(widget.titolo), key: widget.chiaveTitolo, maxLines: 1, softWrap: false,
+      style: serif(d * (tr(widget.titolo).length > 9 ? .105 : tr(widget.titolo).length > 5 ? .155 : .2), spacing: .02));
     final luce = widget.rivelazioneTitolo;
     if (luce == null || luce >= 1) return Opacity(opacity: luce == null ? widget.opacitaTitolo : 1, child: testo);
     if (luce <= 0) return Opacity(opacity: 0, child: testo);
@@ -166,8 +167,8 @@ class _OrbGiocaState extends State<OrbGioca> {
                     decoration: BoxDecoration(borderRadius: BorderRadius.circular(d), boxShadow: [
                       BoxShadow(color: Color.fromRGBO(10, 8, 26, .62 * widget.opacitaTitolo), blurRadius: d * .09, spreadRadius: d * .02)]),
                     child: _titolo(d))),
-                  Opacity(opacity: widget.opacitaTitolo, child: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.sotto,
-                      style: TextStyle(fontSize: d * (widget.sotto.length > 10 ? .06 : .075), letterSpacing: widget.sotto.length > 10 ? 1 : 2, color: const Color(0xFFE3D8F6))))),
+                  Opacity(opacity: widget.opacitaTitolo, child: FittedBox(fit: BoxFit.scaleDown, child: Text(tr(widget.sotto),
+                      style: TextStyle(fontSize: d * (tr(widget.sotto).length > 10 ? .06 : .075), letterSpacing: tr(widget.sotto).length > 10 ? 1 : 2, color: const Color(0xFFE3D8F6))))),
                 ])),
               )),
             ));
