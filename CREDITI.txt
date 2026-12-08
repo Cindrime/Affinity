@@ -118,3 +118,9 @@ Aehtra: Qwen3.5-9B (Alibaba Cloud, Apache 2.0), sul pod RedHatAI/Qwen3.5-9B-quan
 Le attribuzioni sono anche nell'app: Impostazioni → Crediti e licenze.
 
 Musica ambient e segnali di gioco: composizione e montaggio per AFFINITY con campioni VSCO 2 Community Edition (Versilian Studios e collaboratori, CC0 1.0). https://github.com/sgossner/VSCO-2-CE
+
+--- 8/12/2026: pulizia licenze (regola: solo licenze con sola citazione) ---
+Tolti dall'app plurali e sinonimi del Wikizionario: ora li scrive strumenti/lingue/forme_it.py (regole dell'italiano + eccezioni scritte a mano).
+Il Worker non pubblica più diz/, neural/, data/knowledge.p*.json e lezioni_*.json (restano solo nel repository).
+Testi del server con Workers AI: Mistral Small 3.1 e Qwen3 30B A3B (Apache 2.0) al posto di Llama e Gemma.
+Restano da sostituire: vettori italiani (fastText cc.it.300, CC BY-SA 3.0) e affinita.bin che ne deriva.

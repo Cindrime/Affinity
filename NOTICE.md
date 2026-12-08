@@ -22,11 +22,10 @@ Il testo mostrato ai giocatori sta in Impostazioni → Crediti e licenze
 
 ## Dati con licenza «stessa licenza» (CC BY-SA)
 
-I vettori delle parole (da fastText cc.it.300, CC BY-SA 3.0), il dizionario e le
-equivalenze (da Wikizionario, CC BY-SA 4.0) e le frasi da SQuAD-it e Wikipedia
-(CC BY-SA 4.0) sono opere derivate: si ridistribuiscono con la stessa licenza e
-con l'attribuzione, che l'app mostra in Impostazioni → Crediti e licenze.
-L'elenco completo delle fonti è in CREDITI.txt nella repo del server.
+Nell'app restano solo i vettori italiani (da fastText cc.it.300, CC BY-SA 3.0), in attesa
+di essere sostituiti con vettori addestrati da noi su Leipzig come le altre 5 lingue.
+Wikizionario, SQuAD-it e Wikipedia non sono più nell'app (8/12/2026); i vecchi file del
+gioco web (diz/, neural/) restano nel repository ma il server non li pubblica più.
 
 ## Dati non più usati
 

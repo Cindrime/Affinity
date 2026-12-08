@@ -13,7 +13,7 @@ import { proposteStile, pulisciStile } from "./stile_scritte.js";
 import { catalogoPubblico, immaginiCatalogo, operaCatalogo, traduci, STILE_PREMIO, STILE_OGGETTO, STILE_SCENA, TIPI_PREMIO, RARITA } from "./catalogo.js";
 import { FESTE, ORIGINALI, POSTI, immaginiTemi, occasioni, operaTemi, passoTemi, pulisciTemi, romaGiorno, temiPubblici } from "./temi_feste.js";
 
-const MODELLI_TESTO = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/google/gemma-4-26b-a4b-it"];
+import { MODELLI_TESTO_APERTI as MODELLI_TESTO, testoRisposta } from "./modelli_aperti.js";
 const MAX_IMMAGINE = 1500000; // byte: un valore del Durable Object arriva a 2 MB
 const TIPI_IMMAGINE = new Set(["image/jpeg", "image/png", "image/webp"]);
 const CHIAVE_IMMAGINE = /^assets\/[a-z0-9_\/.-]{3,160}\.(webp|png|jpg|jpeg)$/;
@@ -150,22 +150,13 @@ function tipoDaByte(b) {
   return null;
 }
 
-/** Una risposta di Workers AI, qualunque sia la forma (vecchia «response» o stile chat). */
-function testoAI(r) {
-  if (!r) return "";
-  if (typeof r === "string") return r;
-  if (typeof r.response === "string") return r.response;
-  if (r.response && typeof r.response === "object") return JSON.stringify(r.response);
-  const c = r.choices && r.choices[0];
-  return (c && c.message && c.message.content) || "";
-}
 
 async function chiediAI(env, prompt, maxToken = 400) {
   if (!env.AI) return null;
   for (const modello of MODELLI_TESTO) {
     try {
       const r = await env.AI.run(modello, { messages: [{ role: "user", content: prompt }], max_tokens: maxToken, temperature: 0.8 });
-      const t = testoAI(r).trim();
+      const t = testoRisposta(r);
       if (t) return t;
     } catch (e) { console.log("ASPETTO_AI", modello, String(e)); }
   }

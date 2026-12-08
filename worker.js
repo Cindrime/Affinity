@@ -7,6 +7,7 @@ import { rivincita } from "./eco/rivincita.js";
 import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
 import * as EcoR from "./eco/raccolta.js";
 import * as Cervello from "./eco/cervello.js";
+import { MODELLI_TESTO_APERTI, testoRisposta } from "./eco/modelli_aperti.js";
 import * as Semaforo from "./eco/semaforo.js";
 import * as EcoU from "./eco/utenti.js";
 import * as EcoL from "./eco/ledger.js";
@@ -631,7 +632,7 @@ const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers
 // di chi fa cosa nel pannello"). Mai critico: se fallisce non blocca l'azione
 // vera e propria, che è già stata fatta a questo punto.
 // Modelli di testo di Workers AI per la correzione rapida degli indizi: si prova il primo, poi il successivo se non risponde.
-const MODELLI_INDIZI = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.1-8b-instruct"];
+const MODELLI_INDIZI = MODELLI_TESTO_APERTI;
 
 /** 2-3 versioni nuove dell'indizio `i` che passano i controlli rossi del semaforo; null se Workers AI non risponde. */
 async function alternativeIndizio(env, e, i, motivo, ai = env.AI) {
@@ -647,7 +648,7 @@ async function alternativeIndizio(env, e, i, motivo, ai = env.AI) {
   for (const modello of MODELLI_INDIZI) {
     try {
       const r = await ai.run(modello, { messages: [{ role: "system", content: sistema }, { role: "user", content: utente }], max_tokens: 400, temperature: 0.7 });
-      testo = typeof r === "string" ? r : r && (typeof r.response === "string" ? r.response : r.response ? JSON.stringify(r.response) : null);
+      testo = testoRisposta(r) || null;
       if (testo) break;
     } catch (err) { /* modello non disponibile: si prova il successivo */ }
   }
@@ -785,7 +786,7 @@ function calcolaCosti(storicoAsc, tariffaOraria) {
 const enc = (s) => new TextEncoder().encode(s);
 const SOGLIA_MAPPA = 5, OBIETTIVO_SETTIMANA = 100, PREMI_LEGA = [150, 100, 60];
 // ---- Diario di Surrexi scritto dal Worker (6/12/2026) ----
-const DIARIO_MODELLI = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/google/gemma-4-26b-a4b-it"];
+const DIARIO_MODELLI = MODELLI_TESTO_APERTI;
 const DIARIO_INADATTE = /\b(cazz|merd|troi|puttan|stronz|vaffanc|coglion|froci|bastard|zoccol|suicid|porno|stupr|pedofil|sborr|minchi|droga|cocaina|eroina)/i;
 function leggiPaginaDiario(r) {
   let j = r;
@@ -1043,7 +1044,7 @@ export class Raccolta extends DurableObject {
       for (const modello of DIARIO_MODELLI) {
         try {
           const r = await ai.run(modello, { messages: [{ role: "user", content: prompt }], max_tokens: 700, temperature: 0.8 });
-          const p = leggiPaginaDiario(r && r.response);
+          const p = leggiPaginaDiario(testoRisposta(r));
           if (p) { pagina = p; fonte = r.cervello || fonte; break; }
         } catch (e) { console.log("DIARIO_AI", modello, String(e)); }
       }

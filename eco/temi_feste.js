@@ -1,3 +1,4 @@
+import { MODELLI_VISTA_APERTI, testoRisposta } from "./modelli_aperti.js";
 // Temi delle feste automatici per la Home di Allusive (dicembre 2026, richiesta di Andrei:
 // «non voglio mai mettere mano io nel gioco»).
 //
@@ -219,10 +220,10 @@ export async function haScritte(env, dati) {
   if (!env.AI) return false;
   const url = "data:image/jpeg;base64," + base64(dati);
   const domanda = "Look at this image. Does it contain any written text, letters, words, numbers or signatures? Answer only YES or NO.";
-  for (const modello of ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/google/gemma-3-12b-it"]) {
+  for (const modello of MODELLI_VISTA_APERTI) {
     try {
       const r = await env.AI.run(modello, { messages: [{ role: "user", content: [{ type: "text", text: domanda }, { type: "image_url", image_url: { url } }] }], max_tokens: 5, temperature: 0 });
-      const t = String(r?.response ?? r?.choices?.[0]?.message?.content ?? "").trim().toUpperCase();
+      const t = testoRisposta(r).toUpperCase();
       if (t.startsWith("YES")) return true;
       if (t.startsWith("NO")) return false;
     } catch (e) { console.log("TEMI_CONTROLLO", modello, String(e)); }
