@@ -24,4 +24,11 @@ Themenfaden, Kette, Ausreißer, Brücke, Sortieren und Aufdecken: Jeden Tag zäh
 SAMMLUNG
 Pokale, Medaillen, Rahmen, Porträts und Titel, die du dir erspielst. Die Universalkarte zeigt die Wörter, die die ganze Community entdeckt hat.
 
+FÜR DAS IPHONE GEMACHT
+• Widgets auf dem Home-Bildschirm mit dem ersten Hinweis des Daily und deinen Detektiv-Fällen
+• Tastatur mit den Akzenten deiner Sprache: Bei Tippfehlern versteht Allusive, was du meintest
+• Erinnerung am Abend für deine Serie und Archiv der letzten 30 Daily
+• Themen, die sich an Feiertagen von selbst ändern
+• Unterstützt VoiceOver und große Schrift
+
 Allusive gibt es auf Deutsch, Italienisch, Englisch, Spanisch, Portugiesisch und Französisch.

@@ -24,4 +24,11 @@ Filo tematico, Catena, Intruso, Ponte, Ordina e Svela: ogni giorno uno vale il d
 COLLEZIONE
 Coppe, medaglie, cornici, ritratti e titoli che si guadagnano giocando. La mappa universale mostra le parole scoperte da tutta la community.
 
+PENSATO PER IPHONE
+• Widget sulla schermata Home con il primo indizio del Daily e i tuoi casi Detective
+• Tastiera con gli accenti della tua lingua: se sbagli a scrivere, Allusive capisce cosa intendevi
+• Promemoria serale per non perdere la serie e archivio degli ultimi 30 Daily
+• Temi che cambiano da soli con le feste
+• VoiceOver e testo grande supportati
+
 Allusive è disponibile in italiano, inglese, spagnolo, portoghese, francese e tedesco.

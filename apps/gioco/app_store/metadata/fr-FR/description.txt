@@ -24,4 +24,11 @@ Fil thématique, Chaîne, Intrus, Pont, Classe et Dévoile : chaque jour, l'un d
 COLLECTION
 Coupes, médailles, cadres, portraits et titres à gagner en jouant. La carte universelle montre les mots découverts par toute la communauté.
 
+CONÇU POUR L'IPHONE
+• Widgets sur l'écran d'accueil avec le premier indice du Daily et tes enquêtes
+• Clavier avec les accents de ta langue : une faute de frappe, et Allusive comprend ce que tu voulais dire
+• Rappel le soir pour garder ta série et archive des 30 derniers Daily
+• Thèmes qui changent tout seuls pendant les fêtes
+• Compatible VoiceOver et grand texte
+
 Allusive est disponible en français, italien, anglais, espagnol, portugais et allemand.

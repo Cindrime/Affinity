@@ -24,4 +24,11 @@ Theme thread, Chain, Odd one out, Bridge, Sort and Reveal: every day one of them
 COLLECTION
 Cups, medals, frames, portraits and titles you earn by playing. The universal map shows the words discovered by the whole community.
 
+BUILT FOR IPHONE
+• Home Screen widgets with the first Daily clue and your Detective cases
+• A keyboard with the accents of your language: make a typo and Allusive knows what you meant
+• Evening reminder to keep your streak, plus an archive of the last 30 Dailies
+• Themes that change by themselves for the holidays
+• VoiceOver and larger text supported
+
 Allusive is available in English, Italian, Spanish, Portuguese, French and German.
