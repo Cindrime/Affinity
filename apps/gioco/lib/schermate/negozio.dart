@@ -18,7 +18,7 @@ import '../servizi/lingua.dart';
 import '../servizi/studio_remoto.dart';
 
 /// Il negozio: monete gratis, offerta del giorno, aiuti (gettoni e scudi), pacchetti di monete,
-/// cornici con rarità, ritratti, titoli e Allusive Plus.
+/// cornici con rarità, ritratti e Allusive Plus (i titoli no: si meritano e si scelgono nel Profilo).
 class SchermataNegozio extends StatefulWidget {
   final Gioco gioco;
   const SchermataNegozio({super.key, required this.gioco});
@@ -233,16 +233,8 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     return prezzo == null ? tr('Liv. {soglia}', {'soglia': x.soglia}) : '$prezzo';
   }
 
-  /// I titoli non si comprano (scelta di Andrei, 6/12/2026): si usano solo quando li hai meritati.
-  Future<void> _titolo(Titolo t) async {
-    if (t.sbloccato(pr)) {
-      pr.titolo = pr.titolo == t.testo ? '' : t.testo;
-      await pr.salva();
-    } else {
-      _avviso(tr('{come} per meritare questo titolo', {'come': t.come}));
-    }
-    setState(() {});
-  }
+  // I titoli non stanno nello Shop (scelta di Andrei, 8/12/2026): arrivano da soli quando
+  // si soddisfa la condizione (avviso a fine partita) e si scelgono nel Profilo › Personalizza.
 
   /// Ritratto dello Studio (fase 2) già tuo: comprato, regalato o vinto con la sua regola.
   bool _ritrattoTuo(Ritratto r) => pr.posseduti.contains(r.id) || (StudioRemoto.premio(r.id)?.vinto(pr) ?? false);
@@ -712,43 +704,6 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                       ),
                   ]),
                 ),
-                _sezione(tr('Titoli · si meritano giocando')),
-                for (final t in [...Titolo.premi.where((t) => pr.posseduti.contains(t.id)), ...Titolo.tutti])
-                  Container(
-                    margin: const EdgeInsets.symmetric(vertical: 4),
-                    padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1B1738),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: pr.titolo == t.testo ? kOro : const Color(0xFF3F3578)),
-                    ),
-                    child: Row(children: [
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(t.testo, style: serif(16, color: kOroTitolo, spacing: .02)),
-                          if (!t.sbloccato(pr)) Text(t.come, style: const TextStyle(color: kSmorto, fontSize: 12)),
-                        ]),
-                      ),
-                      GestureDetector(
-                        onTap: () => _titolo(t),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(10),
-                            color: const Color(0xFF2A2260),
-                            border: Border.all(color: const Color(0xFF4E4392)),
-                          ),
-                          child: t.sbloccato(pr)
-                              ? Text(pr.titolo == t.testo ? tr('In uso') : tr('Usa'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600))
-                              : Row(mainAxisSize: MainAxisSize.min, children: [
-                                  const Icon(Icons.lock_outline, color: kSmorto, size: 15),
-                                  const SizedBox(width: 4),
-                                  Text('${(t.avanzamento(pr) * 100).round()}%', style: const TextStyle(color: kSmorto, fontWeight: FontWeight.w600)),
-                                ]),
-                        ),
-                      ),
-                    ]),
-                  ),
                 ],
                 if (_reparto == 3) ...[
                 _sezione(tr('Pacchetti di monete')),

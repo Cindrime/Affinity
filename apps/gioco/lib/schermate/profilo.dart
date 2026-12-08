@@ -703,6 +703,27 @@ class _Personalizza extends StatelessWidget {
               ),
           ], 36),
         ],
+        // titoli di merito (8/12/2026: non più nello Shop, arrivano da soli giocando)
+        const SizedBox(height: 12),
+        Text(tr('Titoli meritati giocando'), style: TextStyle(color: kSmorto, fontSize: 13)),
+        const SizedBox(height: 6),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final t in [...Titolo.premi.where((t) => p.posseduti.contains(t.id)), ...Titolo.tutti])
+            _Pillola(
+              testo: t.sbloccato(p) ? t.testo : '${t.testo} · ${(t.avanzamento(p) * 100).round()}%',
+              colore: kOro,
+              scelto: p.titolo == t.testo,
+              bloccato: !t.sbloccato(p),
+              onTap: () {
+                if (!t.sbloccato(p)) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('{come} per meritare questo titolo', {'come': t.come}))));
+                  return;
+                }
+                p.titolo = p.titolo == t.testo ? '' : t.testo;
+                onCambia();
+              },
+            ),
+        ]),
         const SizedBox(height: 12),
         Text(tr('Titoli del cammino'), style: TextStyle(color: kSmorto, fontSize: 13)),
         const SizedBox(height: 6),
