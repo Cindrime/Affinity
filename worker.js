@@ -89,6 +89,110 @@ const GOOGLE_WEB_CLIENT_ID_AEHTRA = "35793393749-gqsv32q9mogrqhm95k3dq4bevmd6tei
 // Unica email che sblocca il pannello admin nell'app Aethra Lab (vedi
 // /api/aehtra/account-google: solo chi accede con questo account Google si
 // vede restituire la chiave admin, usata poi per /api/aehtra/admin).
+// ---- Notifica Daily «a mano» dal pannello admin (Andrei 8/12/2026): push remota via APNs.
+// Segreti sul Worker: APNS_KEY_P8 (testo della chiave .p8), APNS_KEY_ID, APNS_TEAM_ID;
+// facoltativi APNS_TOPIC (bundle, predefinito com.affinityla.affinity) e APNS_SANDBOX=1 (build di sviluppo).
+// I token arrivano dall'app (rotta /api/acc/push-token) solo se l'iPhone ha dato il permesso.
+const LINGUE_PUSH = ["it", "en", "es", "pt", "fr", "de"];
+// Messaggi pronti (tasti del pannello): ognuno arriva nella lingua impostata nel gioco.
+const MESSAGGI_PUSH = {
+  daily: {
+    it: "Il Daily di oggi ti aspetta: una parola nuova scelta da Surrexi.",
+    en: "Today's Daily is waiting for you: a new word chosen by Surrexi.",
+    es: "El Daily de hoy te espera: una palabra nueva elegida por Surrexi.",
+    pt: "O Daily de hoje está à sua espera: uma palavra nova escolhida por Surrexi.",
+    fr: "Le Daily du jour t'attend : un nouveau mot choisi par Surrexi.",
+    de: "Das heutige Daily wartet auf dich: ein neues Wort, ausgewählt von Surrexi.",
+  },
+  detective: {
+    it: "C'è un nuovo caso Detective da risolvere. Riesci a trovare il colpevole?",
+    en: "A new Detective case is waiting. Can you find the culprit?",
+    es: "Hay un nuevo caso Detective por resolver. ¿Encontrarás al culpable?",
+    pt: "Há um novo caso Detective para resolver. Consegue encontrar o culpado?",
+    fr: "Une nouvelle enquête Detective t'attend. Trouveras-tu le coupable ?",
+    de: "Ein neuer Detective-Fall wartet. Findest du den Täter?",
+  },
+  torneo: {
+    it: "Il torneo sta per iniziare: entra ora e sfida gli altri giocatori!",
+    en: "The tournament is about to start: join now and challenge the other players!",
+    es: "El torneo está a punto de empezar: ¡entra ahora y reta a los demás jugadores!",
+    pt: "O torneio vai começar: entre agora e desafie os outros jogadores!",
+    fr: "Le tournoi va commencer : rejoins-le maintenant et défie les autres joueurs !",
+    de: "Das Turnier beginnt gleich: Mach jetzt mit und fordere die anderen heraus!",
+  },
+  festa: {
+    it: "È arrivato un evento speciale in Allusive: temi nuovi e premi da non perdere.",
+    en: "A special event has arrived in Allusive: new themes and rewards not to miss.",
+    es: "Llega un evento especial a Allusive: temas nuevos y premios que no te puedes perder.",
+    pt: "Chegou um evento especial ao Allusive: temas novos e prémios imperdíveis.",
+    fr: "Un événement spécial arrive dans Allusive : de nouveaux thèmes et des récompenses à ne pas manquer.",
+    de: "Ein besonderes Event ist in Allusive: neue Themen und Belohnungen, die du nicht verpassen solltest.",
+  },
+  ritorno: {
+    it: "Ci manchi! Torna a giocare: ti aspettano enigmi nuovi.",
+    en: "We miss you! Come back and play: new puzzles are waiting.",
+    es: "¡Te echamos de menos! Vuelve a jugar: te esperan enigmas nuevos.",
+    pt: "Temos saudades suas! Volte a jogar: há enigmas novos à sua espera.",
+    fr: "Tu nous manques ! Reviens jouer : de nouvelles énigmes t'attendent.",
+    de: "Wir vermissen dich! Spiel wieder mit: Neue Rätsel warten auf dich.",
+  },
+};
+// Messaggio libero dell'admin: l'italiano viene tradotto con Workers AI (m2m100, licenza MIT;
+// niente macchine nostre), l'admin controlla l'anteprima e poi invia.
+async function traduciPush(env, testo) {
+  const out = { it: testo };
+  for (const l of LINGUE_PUSH.slice(1)) {
+    try {
+      const r = await env.AI.run("@cf/meta/m2m100-1.2b", { text: testo, source_lang: "it", target_lang: l });
+      out[l] = String(r && r.translated_text || "").trim();
+    } catch (e) { out[l] = ""; }
+  }
+  return out;
+}
+let jwtApns = null;
+async function tokenApns(env) {
+  if (jwtApns && Date.now() - jwtApns.t < 40 * 60000) return jwtApns.v;
+  const b64u = (x) => btoa(typeof x === "string" ? x : String.fromCharCode(...new Uint8Array(x))).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+  const pem = String(env.APNS_KEY_P8).replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  const chiave = await crypto.subtle.importKey("pkcs8", Uint8Array.from(atob(pem), (c) => c.charCodeAt(0)), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const testa = b64u(JSON.stringify({ alg: "ES256", kid: env.APNS_KEY_ID })) + "." + b64u(JSON.stringify({ iss: env.APNS_TEAM_ID, iat: Math.floor(Date.now() / 1000) }));
+  const firma = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, chiave, new TextEncoder().encode(testa));
+  jwtApns = { v: testa + "." + b64u(firma), t: Date.now() };
+  return jwtApns.v;
+}
+async function inviaPush(env, st, testi) {
+  if (!env.APNS_KEY_P8 || !env.APNS_KEY_ID || !env.APNS_TEAM_ID) return { errore: "Manca la chiave APNs di Apple sul server (APNS_KEY_P8, APNS_KEY_ID, APNS_TEAM_ID)." };
+  const host = env.APNS_SANDBOX ? "https://api.sandbox.push.apple.com" : "https://api.push.apple.com";
+  const jwt = await tokenApns(env), topic = env.APNS_TOPIC || "com.affinityla.affinity";
+  const tutti = [...(await st.list({ prefix: "pt:" }))];
+  let inviate = 0, tolti = 0, falliti = 0, ultimoErrore = "";
+  for (let i = 0; i < tutti.length; i += 50) {
+    await Promise.all(tutti.slice(i, i + 50).map(async ([k, v]) => {
+      const r = await fetch(host + "/3/device/" + k.slice(3), {
+        method: "POST",
+        headers: { authorization: "bearer " + jwt, "apns-topic": topic, "apns-push-type": "alert", "apns-priority": "10", "content-type": "application/json" },
+        body: JSON.stringify({ aps: { alert: { title: "Allusive", body: testi[v && v.l] || testi.it }, sound: "default" } }),
+      }).catch((e) => ({ ok: false, status: 0, text: async () => String(e) }));
+      if (r.ok) { inviate++; return; }
+      const t = await r.text();
+      // telefono che ha tolto il permesso o cancellato l'app: il token non serve più
+      if (r.status === 410 || /BadDeviceToken|Unregistered/.test(t)) { await st.delete(k); tolti++; return; }
+      falliti++; ultimoErrore = r.status + " " + t.slice(0, 120);
+    }));
+  }
+  if (falliti) console.log("push daily: invii falliti", falliti, ultimoErrore);
+  return { ok: true, telefoni: tutti.length, inviate, tolti, falliti, errore: falliti && !inviate ? "Apple ha rifiutato l'invio: " + ultimoErrore : undefined };
+}
+
+// Email del codice per la nuova password, nella lingua dell'app (rotta /api/acc/recupera).
+const MAIL_RECUPERO = {
+  it: ["Allusive · codice per la nuova password", "Ciao @{nick},\n\nil tuo codice per scegliere una nuova password è: {codice}\n\nVale 15 minuti. Se non l'hai chiesto tu, ignora questa email."],
+  en: ["Allusive · code for your new password", "Hi @{nick},\n\nyour code to choose a new password is: {codice}\n\nIt is valid for 15 minutes. If you didn't ask for it, just ignore this email."],
+  es: ["Allusive · código para tu nueva contraseña", "Hola @{nick}:\n\ntu código para elegir una nueva contraseña es: {codice}\n\nEs válido durante 15 minutos. Si no lo has pedido tú, ignora este correo."],
+  pt: ["Allusive · código para a sua nova senha", "Olá @{nick},\n\no seu código para escolher uma nova senha é: {codice}\n\nÉ válido por 15 minutos. Se não foi você que pediu, ignore este e-mail."],
+  fr: ["Allusive · code pour ton nouveau mot de passe", "Salut @{nick},\n\nton code pour choisir un nouveau mot de passe est : {codice}\n\nIl est valable 15 minutes. Si tu ne l'as pas demandé, ignore cet e-mail."],
+  de: ["Allusive · Code für dein neues Passwort", "Hallo @{nick},\n\ndein Code für ein neues Passwort lautet: {codice}\n\nEr ist 15 Minuten gültig. Wenn du ihn nicht angefordert hast, ignoriere diese E-Mail einfach."],
+};
 const ADMIN_EMAIL_AEHTRA = "sascau1607@gmail.com";
 // Accensione/spegnimento del pod RunPod da /pod.html, senza passare dal sito di RunPod.
 let RUNPOD_API_KEY = ""; // su Cloudflare: segreto RUNPOD_API_KEY
@@ -3531,6 +3635,17 @@ export class Utenti extends DurableObject {
       if (b.annulla) { l = l.filter((x) => x.id !== b.annulla); await st.put("rprog", l); }
       return J({ programmati: l.map((x) => ({ id: x.id, t: new Date(x.t).toISOString(), a: x.tutti ? "tutti" : "@" + x.nick, monete: x.reg.monete, punti: x.reg.punti || 0, gettoni: x.reg.gettoni, scudi: x.reg.scudi, oggetto: x.reg.oggetto, messaggio: x.reg.messaggio })) });
     }
+    if (p === "admin-push") {
+      if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
+      if (b.invia) {
+        const testi = b.tipo ? MESSAGGI_PUSH[b.tipo] : b.testi;
+        if (!testi || typeof testi.it !== "string" || !testi.it.trim()) return J({ errore: "Messaggio vuoto." }, 400);
+        const pulito = {};
+        for (const l of LINGUE_PUSH) pulito[l] = String(testi[l] || testi.it).trim().slice(0, 240);
+        return J(await inviaPush(this.env, st, pulito));
+      }
+      return J({ telefoni: [...(await st.list({ prefix: "pt:" }))].length, chiave: !!(this.env.APNS_KEY_P8 && this.env.APNS_KEY_ID && this.env.APNS_TEAM_ID) });
+    }
     if (p === "admin-problemi") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
       if (b.id && b.stato) { const k = "bug:" + String(b.id), v = await st.get(k); if (v) { v.stato = b.stato === "risolto" ? "risolto" : "nuovo"; await st.put(k, v); } }
@@ -3653,7 +3768,7 @@ export class Utenti extends DurableObject {
     if (p === "recupera") {
       // idea 97: codice di 6 cifre via email (serve una chiave Resend nei segreti di Cloudflare)
       const email = String(b.email || "").trim().toLowerCase();
-      if (!this.env.RESEND_API_KEY || !this.env.EMAIL_MITTENTE) return J({ errore: "Il recupero della password non è ancora attivo." }, 501);
+      if (!this.env.RESEND_API_KEY) return J({ errore: "Il recupero della password non è ancora attivo." }, 501);
       if (!okMail(email)) return J({ errore: "Email non valida." }, 400);
       const f = await this.tentativi("rc-" + email);
       if (f.n >= 3) return J({ errore: "Hai già chiesto un codice: controlla la posta o riprova tra 10 minuti." }, 429);
@@ -3662,11 +3777,14 @@ export class Utenti extends DurableObject {
       if (rec && rec.provider !== "google") {
         const codice = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
         await st.put("rc:" + email, { h: hex(await crypto.subtle.digest("SHA-256", enc(codice + rec.id))), t: Date.now(), n: 0 });
-        await fetch("https://api.resend.com/emails", {
+        const m = MAIL_RECUPERO[MAIL_RECUPERO[b.lingua] ? b.lingua : "it"];
+        const r = await fetch("https://api.resend.com/emails", {
           method: "POST", headers: { authorization: "Bearer " + this.env.RESEND_API_KEY, "content-type": "application/json" },
-          body: JSON.stringify({ from: this.env.EMAIL_MITTENTE, to: email, subject: "Allusive · codice per la nuova password",
-            text: "Ciao @" + rec.nick + ",\n\nil tuo codice per scegliere una nuova password è: " + codice + "\n\nVale 15 minuti. Se non l'hai chiesto tu, ignora questa email." }),
-        }).catch(() => null);
+          body: JSON.stringify({ from: this.env.EMAIL_MITTENTE || "Allusive <noreply@giveme1m.it>", to: email, subject: m[0],
+            text: m[1].replace("{nick}", rec.nick).replace("{codice}", codice) }),
+        }).catch(e => ({ ok: false, status: 0, text: async () => String(e) }));
+        // esito visibile nei log del Worker (Cloudflare → affinity → Logs) se Resend rifiuta l'invio
+        if (!r.ok) console.log("recupera: Resend ha rifiutato l'invio", r.status, (await r.text()).slice(0, 300));
       }
       // stessa risposta che l'email esista o no (non si scopre chi è registrato)
       return J({ ok: true });
@@ -3711,6 +3829,13 @@ export class Utenti extends DurableObject {
         if (r.errore) return J({errore:r.errore},r.status);
       }
       return J(await Rivali.quadro(st,true));
+    }
+    if (p === "push-token") {
+      // token APNs dell'iPhone (64 caratteri esadecimali): serve per la notifica Daily mandata dal pannello admin
+      const t = String(b.token || "").toLowerCase();
+      if (!/^[0-9a-f]{64,200}$/.test(t)) return J({ errore: "Token non valido." }, 400);
+      await st.put("pt:" + t, { id: s.id, l: String(b.lingua || "it").slice(0, 2), t: Date.now() });
+      return J({ ok: true });
     }
     if (p === "io") return J({ profilo: this.pub(s.u), salvataggio: (await st.get("d:" + s.id)) || null, economia: EcoL.vista(await EcoL.leggi(st, s.id)) });
     {
@@ -7135,6 +7260,23 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "backup-ora" && req.method === "POST") return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/backup", { method: "POST", body: JSON.stringify({ data: oggiRoma() + "-" + new Date().toISOString().slice(11, 16).replace(":", "") }) }));
       if (cosa === "ripristina" && req.method === "POST") return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/ripristina", { method: "POST", body: await req.text() }));
       if (cosa === "problemi") return ut.fetch(new Request("https://x/api/acc/admin-problemi", { method: "POST", body: req.method === "POST" ? await req.text() : "{}", headers: { "x-admin": TOKEN } }));
+      if (cosa === "push") {
+        // GET: quanti telefoni e se la chiave APNs c'è (più i messaggi pronti); POST: invia {tipo} oppure {testi}
+        if (req.method !== "POST") {
+          const j = await (await ut.fetch(new Request("https://x/api/acc/admin-push", { method: "POST", body: "{}", headers: { "x-admin": TOKEN } }))).json();
+          return J({ ...j, pronti: MESSAGGI_PUSH });
+        }
+        const corpo = await req.json().catch(() => ({}));
+        const r = await ut.fetch(new Request("https://x/api/acc/admin-push", { method: "POST", body: JSON.stringify({ invia: true, tipo: corpo.tipo, testi: corpo.testi }), headers: { "x-admin": TOKEN } }));
+        registraAzioneAdmin(rac, ctx, chiAdmin, "notifica a tutti: " + (corpo.tipo || String(corpo.testi && corpo.testi.it || "").slice(0, 40)));
+        return r;
+      }
+      if (cosa === "push-traduci" && req.method === "POST") {
+        const corpo = await req.json().catch(() => ({}));
+        const testo = String(corpo.testo || "").trim().slice(0, 240);
+        if (!testo) return J({ errore: "Scrivi prima il messaggio." }, 400);
+        return J({ testi: await traduciPush(env, testo) });
+      }
       if (cosa === "errori") return rac.fetch(new Request("https://x/api/errori"));
       if (cosa === "uso") return rac.fetch(new Request("https://x/api/uso"));
       if (cosa === "versione" && req.method === "POST") return rac.fetch(new Request("https://x/api/versione", { method: "POST", body: await req.text() }));
