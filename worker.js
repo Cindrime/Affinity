@@ -3767,9 +3767,9 @@ export class Utenti extends DurableObject {
       return J({ token: await this.nuovaSessione(id), profilo: this.pub(rec), nuovo, salvataggio: (await st.get("d:" + id)) || null });
     }
     if (p === "recupera") {
-      // idea 97: codice di 6 cifre via email (serve una chiave Resend nei segreti di Cloudflare)
+      // idea 97: codice di 6 cifre via email: Cloudflare Email Sending (binding EMAIL, mittente noreply@cindrime.eu); Resend solo come riserva
       const email = String(b.email || "").trim().toLowerCase();
-      if (!this.env.RESEND_API_KEY) return J({ errore: "Il recupero della password non è ancora attivo." }, 501);
+      if (!this.env.EMAIL && !this.env.RESEND_API_KEY) return J({ errore: "Il recupero della password non è ancora attivo." }, 501);
       if (!okMail(email)) return J({ errore: "Email non valida." }, 400);
       const f = await this.tentativi("rc-" + email);
       if (f.n >= 3) return J({ errore: "Hai già chiesto un codice: controlla la posta o riprova tra 10 minuti." }, 429);
@@ -3779,13 +3779,18 @@ export class Utenti extends DurableObject {
         const codice = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
         await st.put("rc:" + email, { h: hex(await crypto.subtle.digest("SHA-256", enc(codice + rec.id))), t: Date.now(), n: 0 });
         const m = MAIL_RECUPERO[MAIL_RECUPERO[b.lingua] ? b.lingua : "it"];
-        const r = await fetch("https://api.resend.com/emails", {
-          method: "POST", headers: { authorization: "Bearer " + this.env.RESEND_API_KEY, "content-type": "application/json" },
-          body: JSON.stringify({ from: this.env.EMAIL_MITTENTE || "Allusive <noreply@cindrime.eu>", to: email, subject: m[0],
-            text: m[1].replace("{nick}", rec.nick).replace("{codice}", codice) }),
-        }).catch(e => ({ ok: false, status: 0, text: async () => String(e) }));
-        // esito visibile nei log del Worker (Cloudflare → affinity → Logs) se Resend rifiuta l'invio
-        if (!r.ok) console.log("recupera: Resend ha rifiutato l'invio", r.status, (await r.text()).slice(0, 300));
+        const testo = m[1].replace("{nick}", rec.nick).replace("{codice}", codice);
+        if (this.env.EMAIL) {
+          try {
+            await this.env.EMAIL.send({ from: { email: "noreply@cindrime.eu", name: "Allusive" }, to: email, subject: m[0], text: testo });
+          } catch (e) { console.log("recupera: Email Sending ha rifiutato l'invio", e && e.code, String(e && e.message).slice(0, 300)); }
+        } else {
+          const r = await fetch("https://api.resend.com/emails", {
+            method: "POST", headers: { authorization: "Bearer " + this.env.RESEND_API_KEY, "content-type": "application/json" },
+            body: JSON.stringify({ from: this.env.EMAIL_MITTENTE || "Allusive <noreply@cindrime.eu>", to: email, subject: m[0], text: testo }),
+          }).catch(e => ({ ok: false, status: 0, text: async () => String(e) }));
+          if (!r.ok) console.log("recupera: Resend ha rifiutato l'invio", r.status, (await r.text()).slice(0, 300));
+        }
       }
       // stessa risposta che l'email esista o no (non si scopre chi è registrato)
       return J({ ok: true });
