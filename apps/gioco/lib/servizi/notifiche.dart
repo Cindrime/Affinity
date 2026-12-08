@@ -70,6 +70,17 @@ class Notifiche {
     }
   }
 
+  static const _chiaveChiesta = 'affinity-notifica-chiesta';
+
+  /// Andrei (8/12/2026): nessuna voce nel gioco. Alla fine del primo Daily giocato si chiede una
+  /// sola volta il permesso di iOS; se c'è, il promemoria del Daily parte alle 19:00 locali (o
+  /// all'ora già scelta in passato). Spegnerla o cambiarla si fa dalle impostazioni dell'iPhone.
+  static Future<void> dopoDaily(SharedPreferences p) async {
+    if (kIsWeb || (p.getBool(_chiaveChiesta) ?? false)) return;
+    await p.setBool(_chiaveChiesta, true);
+    if (!await imposta(p, ora(p) ?? 19)) await p.remove(_chiave);
+  }
+
   // ---- Torneo serale: avviso alle 20:50, ogni giorno, solo se il giocatore lo chiede (notifica 2).
   static const _chiaveSerale = 'affinity-avviso-serale';
 

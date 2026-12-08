@@ -16,6 +16,7 @@ import 'minigiochi.dart' show apriForziere;
 import '../widget/condividi.dart';
 import '../widget/voto_enigma.dart';
 import '../servizi/lingua.dart';
+import '../servizi/notifiche.dart';
 import '../servizi/recensione.dart';
 import 'dart:async' show unawaited;
 
@@ -50,6 +51,8 @@ Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompens
   );
   // F5: dopo il terzo Daily vinto, a fine partita già chiusa, la finestra di Apple per la recensione
   if (p.modo == Modo.daily && p.risolta && !senzaPremi) unawaited(Recensione.dailyVinto());
+  // promemoria del Daily: permesso di iOS chiesto una volta, dopo il primo Daily giocato
+  if (p.modo == Modo.daily) unawaited(Notifiche.dopoDaily(g.prefs));
   return esito ?? false;
 }
 

@@ -1,10 +1,8 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
 import '../servizi/qualita_vfx.dart';
-import '../servizi/notifiche.dart';
 import '../tema.dart';
 import '../servizi/tema_festa.dart';
 import 'tutorial.dart';
@@ -23,7 +21,6 @@ class SchermataImpostazioni extends StatefulWidget {
 }
 
 class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
-  late int? _ora = Notifiche.ora(widget.gioco.prefs);
 
   Widget _interruttore(String titolo, String testo, IconData icona, bool valore, ValueChanged<bool> cambia) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
@@ -41,43 +38,6 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
           ),
         ),
       );
-
-  Future<void> _scegliOra() async {
-    final scelta = await showModalBottomSheet<int>(
-      context: context, isScrollControlled: true, useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      builder: (c) => Padding(
-        padding: const EdgeInsets.all(10),
-        child: Pannello(
-          raggio: 20,
-          child: ColonnaFinestra(children: [
-            Text(tr('A che ora?'), style: serif(20)),
-            const SizedBox(height: 10),
-            Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
-              for (final h in [8, 9, 10, 12, 13, 15, 18, 19, 20, 21, 22])
-                ChoiceChip(
-                  label: Text('$h:00', style: const TextStyle(fontFamily: 'AffinitySans')),
-                  selected: _ora == h,
-                  selectedColor: kOro,
-                  backgroundColor: const Color(0xFF1B1738),
-                  labelStyle: TextStyle(color: _ora == h ? const Color(0xFF21132A) : kTesto),
-                  onSelected: (_) => Navigator.pop(c, h),
-                ),
-            ]),
-          ]),
-        ),
-      ),
-    );
-    if (scelta == null) return;
-    final ok = await Notifiche.imposta(widget.gioco.prefs, scelta);
-    if (!mounted) return;
-    setState(() => _ora = ok ? scelta : null);
-    if (!ok) {
-      await Notifiche.imposta(widget.gioco.prefs, null);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Permesso negato: attiva le notifiche di Allusive nelle impostazioni del telefono.'))));
-    }
-  }
 
   /// Lingue (dicembre 2026): la lingua del gioco. All'inizio segue quella del telefono.
   Widget _lingua() => Material(
@@ -218,36 +178,8 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                   ),
                 ]),
               ),
-              if (!kIsWeb) Material(
-                color: const Color(0xFF1B1738),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFF3F3578))),
-                clipBehavior: Clip.antiAlias,
-                child: Column(children: [
-                  SwitchListTile(
-                    value: _ora != null,
-                    activeColor: kOro,
-                    secondary: const Icon(Icons.notifications_none, color: kOro),
-                    title: Text(tr('Una notifica al giorno'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                    subtitle: Text(tr('Solo una, per ricordarti il Daily'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
-                    onChanged: (v) async {
-                      if (v) {
-                        await _scegliOra();
-                      } else {
-                        await Notifiche.imposta(widget.gioco.prefs, null);
-                        setState(() => _ora = null);
-                      }
-                    },
-                  ),
-                  if (_ora != null)
-                    ListTile(
-                      leading: const SizedBox(width: 24),
-                      title: Text(tr('Alle {ora}:00', {'ora': _ora}), style: const TextStyle(color: kOroChiaro)),
-                      trailing: Text(tr('Cambia'), style: TextStyle(color: kSmorto)),
-                      onTap: _scegliOra,
-                    ),
-                ]),
-              ),
-              const SizedBox(height: 12),
+              // Andrei (8/12/2026): niente voce per le notifiche nel gioco: le decide il giocatore
+              // dalle impostazioni dell'iPhone. Il permesso si chiede dopo il primo Daily (fine.dart).
               Material(
                 color: const Color(0xFF1B1738),
                 borderRadius: BorderRadius.circular(16),
