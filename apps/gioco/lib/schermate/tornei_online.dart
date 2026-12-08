@@ -597,7 +597,6 @@ class SchermataTorneoOnline extends StatefulWidget {
 
 class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
   Map<String, dynamic>? _t;
-  List<String> _regole = const [];
   String? _errore, _esito;
   bool _occupato = false;
   Timer? _timer;
@@ -633,7 +632,6 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
       _errore = e;
       if (j != null) {
         _t = Map<String, dynamic>.from(j['torneo'] as Map);
-        _regole = [for (final x in j['regole'] as List? ?? const []) x.toString()];
       }
     });
     if (_t?['stato'] == 'concluso' || _t?['stato'] == 'annullato') {
@@ -819,7 +817,9 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
     if (pausa > 0) return Pannello(child: Text(tr("Pausa ufficiale · {pausa}:{padLeft}", {'pausa': pausa ~/ 60, 'padLeft': (pausa % 60).toString().padLeft(2,'0')}), style: serif(21, color:kOroChiaro)));
     final daAprire = e['stato'] == 'da_aprire' || (indizi.isEmpty && e['finito'] != true);
     return Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(indice != null ? tr('Enigma {indice}', {'indice': indice + 1}) : tr('La tua sfida'), style: serif(20)),
+      Text(indice == null ? tr('La tua sfida') : _t?['enigmiTotali'] is num
+          ? tr('Enigma {indice} di {totale}', {'indice': indice + 1, 'totale': _t!['enigmiTotali']})
+          : tr('Enigma {indice}', {'indice': indice + 1}), style: serif(20)),
       if (e['secondiRimasti'] != null) Text(tr('Tempo rimasto: {secondiRimasti} s', {'secondiRimasti': e['secondiRimasti']}), style: const TextStyle(color: kArancio)),
       const SizedBox(height: 8),
       if (daAprire)
@@ -848,11 +848,470 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
     ]));
   }
 
+  // ---------------------------------------------------------------------------
+  // Schermata a schede (dicembre 2026): testata piccola con lo stato, poi
+  // Gioca / Classifica (o Tabellone) / Regole. Un torneo annullato mostra la sua storia.
+
+  int _scheda = 0;
+  int? _regolaAperta;
+
+  // Stessi numeri di eco/config.js (SECONDI_ENIGMA, ISCRIZIONI_ORE, MINIMO_PARTENZA):
+  // le regole qui sotto dicono le stesse cose di REGOLE_PUBBLICHE in eco/utenti.js.
+  static const _secondiEnigma = 120;
+  static const _oreIscrizioni = 24;
+  static const _minimoPartenza = 4;
+
+  bool _speciale(Map t) => t['mondiale'] == true || t['finaleCircuito'] == true || t['qualificazione'] == true;
+  bool _conTicket(Map t) => t['mondiale'] == true || t['finaleCircuito'] == true;
+
+  String _titolo(Map t) {
+    if (t['mondiale'] == true) return tr('Torneo mondiale');
+    if (t['finaleCircuito'] == true) return tr('Finale del circuito');
+    if (t['qualificazione'] == true) return tr('Qualificazione settimanale');
+    final creatore = (t['creatore'] ?? '').toString();
+    if (t['visibilita'] == 'party') return creatore.isEmpty ? tr('Party') : tr('Party di @{creatore}', {'creatore': creatore});
+    return t['formato'] == 'eliminazione' ? tr('Torneo a eliminazione') : tr('Torneo a punteggio');
+  }
+
+  String _sottotitolo(Map t) {
+    final quota = (t['quota'] as num? ?? 0);
+    final creatore = (t['creatore'] ?? '').toString();
+    return [
+      t['formato'] == 'eliminazione' ? tr('Eliminazione') : tr('Punteggio'),
+      tr('{posti}/{capienza} iscritti', {'posti': t['posti'] ?? 0, 'capienza': t['capienza'] ?? 0}),
+      if (t['visibilita'] == 'party') tr('senza quota')
+      else if (_conTicket(t)) tr('con ticket')
+      else if (quota > 0) trN(quota, 'quota {n} moneta', 'quota {n} monete')
+      else tr('ingresso libero'),
+      if (t['visibilita'] != 'party' && !_speciale(t) && creatore.isNotEmpty) tr('di @{creatore}', {'creatore': creatore}),
+    ].join(' · ');
+  }
+
+  Widget _etichettaStato(String? stato) {
+    final (testo, colore) = switch (stato) {
+      'iscrizioni' => (tr('Iscrizioni'), kOro),
+      'in_corso' => (tr('In corso'), kCiano),
+      'concluso' => (tr('Concluso'), kSmorto),
+      'annullato' => (tr('Annullato'), kArancio),
+      _ => (tr('In aggiornamento'), kSmorto),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(color: colore.withValues(alpha: .18), borderRadius: BorderRadius.circular(99), border: Border.all(color: colore.withValues(alpha: .7))),
+      child: Text(testo.toUpperCase(), style: TextStyle(color: colore, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .6)),
+    );
+  }
+
+  Widget _testata(Map t) {
+    final premio = t['mondiale'] == true ? tr('Eliminazione diretta')
+        : t['finaleCircuito'] == true ? (Pubblicita.guadagniAccesi ? tr('Podio · Ticket mondiale e giorni senza video') : tr('Podio · Ticket mondiale'))
+        : t['qualificazione'] == true ? tr('In palio · Ticket e prossimo ingresso gratuito')
+        : (t['visibilita'] != 'party' && t['stato'] != 'iscrizioni' && t['stato'] != 'annullato' && (t['montepremi'] as num? ?? 0) > 0)
+            ? tr('Montepremi: {montepremi} monete', {'montepremi': t['montepremi']}) : null;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(_titolo(t), style: serif(23)),
+          const SizedBox(height: 2),
+          Text(_sottotitolo(t), style: const TextStyle(color: kSmorto, fontSize: 14)),
+        ])),
+        const SizedBox(width: 10),
+        Padding(padding: const EdgeInsets.only(top: 4), child: _etichettaStato(t['stato']?.toString())),
+      ]),
+      if (premio != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(premio, style: const TextStyle(color: kOroChiaro))),
+    ]);
+  }
+
+  Widget _schede(Map t) {
+    final voci = [tr('Gioca'), t['formato'] == 'eliminazione' ? tr('Tabellone') : tr('Classifica'), tr('Regole')];
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(color: Colors.white.withValues(alpha: .07), borderRadius: BorderRadius.circular(14)),
+      child: Row(children: [
+        for (final (i, voce) in voci.indexed)
+          Expanded(child: Semantics(
+            button: true, selected: _scheda == i, label: voce, excludeSemantics: true,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(11),
+              onTap: () => setState(() => _scheda = i),
+              child: AnimatedContainer(
+                duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 180),
+                constraints: const BoxConstraints(minHeight: 44),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: _scheda == i ? kOro : Colors.transparent, borderRadius: BorderRadius.circular(11)),
+                child: Text(voce, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: _scheda == i ? const Color(0xFF2A1D05) : kSmorto, fontWeight: _scheda == i ? FontWeight.w700 : FontWeight.w400, fontSize: 15)),
+              ),
+            ),
+          )),
+      ]),
+    );
+  }
+
+  // --- Scheda «Gioca»
+
+  List<Widget> _schedaGioca(Map<String, dynamic> t) {
+    final (attuale, indice) = _attuale;
+    final stato = t['stato'];
+    if (stato == 'iscrizioni') return [_attesaIscrizioni(t)];
+    if (stato == 'concluso') return [_podio(t), _tastoTogli];
+    return [
+      for (final serie in _mieSerie(t))
+        if (serie['vincitore'] == null && attuale != null) _sala(serie)
+        else if (t['mondiale'] == true && serie['limite'] == 10 && serie['vinteA'] == 5 && serie['vinteB'] == 5 && serie['totaliA'] is Map) _verdetto(serie),
+      if (_inSospeso != null)
+        Pannello(child: Column(children: [
+          Text(_esito ?? tr('Una mossa è in attesa di conferma.')),
+          PulsanteOro(tr('Recupera invio'), onTap: _occupato ? null : () => _mossa('')),
+          TextButton(onPressed: _occupato ? null : () async {
+            await widget.gioco.prefs.remove(_chiaveInvio);
+            if (mounted) { setState(() => _inSospeso = null); await _aggiorna(); }
+          }, child: Text(tr('Torna allo stato del server'))),
+        ]))
+      else if (attuale != null) _gioco(attuale, indice),
+      if (t['iscritto'] == true && attuale == null && _inSospeso == null)
+        Pannello(child: Text(tr('Hai finito per ora: aspetta gli altri giocatori o il prossimo turno.'), style: const TextStyle(color: kTesto))),
+      if (t['iscritto'] != true)
+        Pannello(child: Text(tr('Non sei iscritto a questo torneo: puoi seguirlo da «{scheda}».', {'scheda': t['formato'] == 'eliminazione' ? tr('Tabellone') : tr('Classifica')}), style: const TextStyle(color: kTesto))),
+      if (t['mio'] is Map) _mieiPunti(t),
+    ];
+  }
+
+  Widget _mieiPunti(Map t) {
+    final mio = t['mio'] as Map;
+    final totali = (t['enigmiTotali'] as num?)?.toInt();
+    return Pannello(child: Row(children: [
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(tr('I tuoi punti'), style: const TextStyle(color: kSmorto)),
+        Text('${mio['punti'] ?? 0}', style: serif(28, color: kOroChiaro)),
+      ])),
+      Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Text(tr('Risolti'), style: const TextStyle(color: kSmorto)),
+        Text(totali == null ? '${mio['risolti'] ?? 0}' : tr('{risolti} su {totali}', {'risolti': mio['risolti'] ?? 0, 'totali': totali}), style: serif(28)),
+      ]),
+    ]));
+  }
+
+  Widget _attesaIscrizioni(Map t) {
+    final posti = (t['posti'] as num? ?? 0).toInt(), capienza = max(1, (t['capienza'] as num? ?? 1).toInt());
+    final minimo = min(capienza, (t['minimo'] as num?)?.toInt() ?? _minimoPartenza);
+    final codice = t['codice']?.toString();
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(tr('In attesa di giocatori'), style: serif(22, color: kOroChiaro)),
+        const SizedBox(height: 4),
+        Text(trN(posti, '{n} iscritto su {capienza}', '{n} iscritti su {capienza}', {'capienza': capienza}), style: const TextStyle(color: kTesto)),
+        const SizedBox(height: 8),
+        ClipRRect(borderRadius: BorderRadius.circular(9), child: LinearProgressIndicator(
+          value: posti / capienza, minHeight: 8, backgroundColor: Colors.white.withValues(alpha: .1), color: kCiano)),
+        const SizedBox(height: 10),
+        Text(_speciale(t)
+            ? tr('Inizio del torneo · {t}', {'t': _dataFinale(t['iscrizioniFino'])})
+            : tr('Parte appena è pieno. Se alla scadenza ({data}) non è pieno, parte con almeno {minimo} iscritti; altrimenti si annulla e tutti riprendono le monete.', {'data': _dataFinale(t['iscrizioniFino']), 'minimo': minimo}),
+            style: const TextStyle(color: kSmorto)),
+      ])),
+      if (codice != null && codice.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        Pannello(child: Row(children: [
+          const Icon(Icons.group_add_outlined, color: kCiano),
+          const SizedBox(width: 10),
+          Expanded(child: Text(tr('Codice per gli amici'), style: const TextStyle(color: kTesto))),
+          SelectableText(codice, style: serif(22, color: kOroChiaro, spacing: 2)),
+        ])),
+      ],
+      if (t['visibilita'] != 'party' && !_speciale(t)) ...[
+        const SizedBox(height: 12),
+        Pannello(child: _QuoteTorneo(t)),
+      ],
+    ]);
+  }
+
+  Widget _podio(Map t) {
+    final classifica = ((t['risultato'] as Map?)?['classifica'] as List? ?? const []).whereType<Map>().toList();
+    final io = widget.gioco.account.nick;
+    final mia = classifica.where((r) => r['nick'] == io).firstOrNull;
+    const medaglie = [Color(0xFFFFD86B), Color(0xFFD9DEEA), Color(0xFFE0A16B)];
+    return Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(tr('Torneo concluso'), style: serif(22, color: kOroChiaro)),
+      if (mia != null) Text(tr('La tua posizione: {posizione}°', {'posizione': mia['posizione']}), style: const TextStyle(color: kCiano, fontSize: 16)),
+      const SizedBox(height: 10),
+      for (final r in classifica.take(3))
+        Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Row(children: [
+          CircleAvatar(radius: 15, backgroundColor: medaglie[((r['posizione'] as num? ?? 1).toInt() - 1).clamp(0, 2)],
+              child: Text('${r['posizione']}', style: const TextStyle(color: Color(0xFF2A1D05), fontWeight: FontWeight.w700))),
+          const SizedBox(width: 10),
+          Expanded(child: Text('@${r['nick']}', style: TextStyle(color: kTesto, fontSize: 16, fontWeight: r['nick'] == io ? FontWeight.w700 : FontWeight.w400))),
+          if (r['punti'] != null) Text(trN(r['punti'] as num, '{n} punto', '{n} punti'), style: const TextStyle(color: kSmorto)),
+        ])),
+      if (classifica.isEmpty) Text(tr('Classifica in arrivo.'), style: const TextStyle(color: kSmorto)),
+      const SizedBox(height: 8),
+      TextButton(onPressed: () => setState(() => _scheda = 1),
+          child: Text(t['formato'] == 'eliminazione' ? tr('Vedi il tabellone') : tr('Vedi la classifica completa'))),
+    ]));
+  }
+
+  // --- Scheda «Classifica» / «Tabellone»
+
+  List<Widget> _schedaClassifica(Map<String, dynamic> t) {
+    final risultato = t['risultato'] as Map?;
+    final io = widget.gioco.account.nick;
+    return [
+      if (t['stato'] == 'iscrizioni')
+        Pannello(child: Text(tr('La classifica appare quando il torneo inizia.'), style: const TextStyle(color: kTesto))),
+      if (t['tabellone'] is Map) ...[
+        if (_mieSerie(t).isNotEmpty) Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: _apriStoricoSerie,
+            icon: const Icon(Icons.history), label: Text(tr('Le tue manche concluse')))),
+        for (final (i, turno) in ((t['tabellone'] as Map)['sfide'] as List? ?? const []).indexed)
+          Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(tr('Turno {i}', {'i': i + 1}), style: serif(19, color: kOroChiaro)),
+            for (final s in (turno as List).whereType<Map>()) _rigaSfida(s, io),
+          ])),
+        for (final turno in (t['tabellone']?['sfide'] as List? ?? const []))
+          for (final sfida in (turno as List).whereType<Map>())
+            if (sfida['mia'] case final Map mano when mano['finito'] == true && (mano['tentativi'] as num? ?? 0) > 0)
+              Pannello(child: _storico(mano)),
+      ],
+      if (t['mio'] is Map && ((t['mio'] as Map)['enigmi'] as List? ?? const []).any((e) => (e as Map)['soluzione'] != null))
+        Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(tr('I tuoi enigmi'), style: serif(19)),
+          for (final e in (t['mio'] as Map)['enigmi'] as List? ?? const [])
+            if ((e as Map)['soluzione'] != null) ...[
+              const SizedBox(height: 6),
+              Text(tr('Enigma {e}: {soluzione} · {punti} punti', {'e': (e['indice'] as num) + 1, 'soluzione': e['soluzione'], 'punti': e['punti']}), style: const TextStyle(color: kTesto)),
+              if ((e['tentativi'] as num? ?? 0) > 0) _storico(e),
+            ],
+        ])),
+      if (risultato != null)
+        Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(tr('Classifica finale'), style: serif(19)),
+          for (final r in (risultato['classifica'] as List? ?? const []).whereType<Map>())
+            Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: Text(
+              tr('{posizione}° @{nick}{testo}{testo2}{testo3}', {'posizione': r['posizione'], 'nick': r['nick'], 'testo': r['punti'] != null ? ' · ${trN(r['punti'] as num, '{n} punto', '{n} punti')}' : '', 'testo2': _premioCircuito(r['premioCircuito']), 'testo3': (r['premio'] as num? ?? 0) > 0 ? ' · +${trN(r['premio'] as num, '{n} moneta', '{n} monete')}' : ''}),
+              style: TextStyle(color: r['nick'] == io ? kOroChiaro : kTesto, fontWeight: r['nick'] == io ? FontWeight.w700 : FontWeight.w400))),
+        ]))
+      else if (t['stato'] == 'in_corso' && t['formato'] != 'eliminazione')
+        Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(tr('La classifica completa arriva alla fine del torneo.'), style: const TextStyle(color: kTesto)),
+          if ((t['iscrittiNick'] as List? ?? const []).isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(tr('Giocatori: {nomi}', {'nomi': [for (final n in t['iscrittiNick'] as List) '@$n'].join(', ')}), style: const TextStyle(color: kSmorto)),
+          ],
+        ])),
+    ];
+  }
+
+  /// I motivi arrivano dal server in italiano (eco/serie_torneo.js): qui diventano frasi tradotte.
+  static String _motivoSfida(String motivo) => switch (motivo) {
+    'vittorie nella serie' => tr('vittorie nella serie'),
+    'abbandono del torneo' => tr('abbandono del torneo'),
+    'meno indizi totali' => tr('meno indizi totali'),
+    'meno tentativi totali' => tr('meno tentativi totali'),
+    'meno tempo totale' => tr('meno tempo totale'),
+    'parità completa: ordine di iscrizione' => tr('parità completa: ordine di iscrizione'),
+    _ => motivo,
+  };
+
+  Widget _rigaSfida(Map s, String? io) {
+    final a = s['a']?.toString() ?? '—', b = s['b']?.toString() ?? '—';
+    final vincitore = s['vincitore']?.toString();
+    final mia = a == io || b == io;
+    TextStyle stile(String nome) => TextStyle(
+        color: vincitore == null ? kTesto : vincitore == nome ? kOroChiaro : kSmorto,
+        fontWeight: vincitore == nome || nome == io ? FontWeight.w700 : FontWeight.w400, fontSize: 15);
+    final dettagli = [
+      if (s['limite'] != null) tr('Enigma {manche}/{limite}', {'manche': s['manche'], 'limite': s['limite']}),
+      if ((s['spareggio'] as num? ?? 0) > 0) tr('spareggio'),
+      if (vincitore != null && s['motivo'] != null && s['motivo'] != 'bye') _motivoSfida(s['motivo'].toString()),
+    ];
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: mia ? .09 : .04), borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: mia ? kCiano.withValues(alpha: .5) : Colors.transparent)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(child: Text(a, style: stile(a), overflow: TextOverflow.ellipsis)),
+          Text(s['limite'] != null ? '${s['vinteA']} – ${s['vinteB']}' : tr('contro'), style: const TextStyle(color: kSmorto)),
+          Expanded(child: Text(b, style: stile(b), textAlign: TextAlign.end, overflow: TextOverflow.ellipsis)),
+        ]),
+        if (dettagli.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4),
+            child: Text(dettagli.join(' · '), style: const TextStyle(color: kSmorto, fontSize: 13), textAlign: TextAlign.center)),
+      ]),
+    );
+  }
+
+  // --- Scheda «Regole»: 4 riquadri, uno si apre con la spiegazione completa
+
+  List<(IconData, String, String, String)> _regole(Map t) {
+    final eliminazione = t['formato'] == 'eliminazione';
+    final sfide = [for (final turno in (t['tabellone']?['sfide'] as List? ?? const [])) ...(turno as List).whereType<Map>()];
+    final vecchioTabellone = eliminazione && sfide.isNotEmpty && sfide.every((s) => s['limite'] == null);
+    final tempo = (Icons.timer_outlined, tr('{n} secondi', {'n': _secondiEnigma}), tr('per ogni enigma. Il tempo corre anche se esci.'),
+        tr('Il tempo parte quando apri l\'enigma e non si ferma se esci dall\'app. Quando rientri ritrovi l\'enigma dove l\'avevi lasciato, con il tempo che resta.')
+        + (vecchioTabellone ? ' ${tr('Chi non apre l\'enigma entro il tempo perde la sfida.')}' : ''));
+    final vince = !eliminazione
+        ? (Icons.emoji_events_outlined, tr('Più punti'), tr('vince. A parità: più enigmi risolti, poi meno tempo.'),
+            tr('Vince chi fa più punti. A parità di punti vince chi ha risolto più enigmi, poi chi ha usato meno tempo. Se è tutto uguale è pari merito: i premi di quelle posizioni si dividono e quello che avanza va a chi si è iscritto prima.')
+            + (t['finaleCircuito'] == true ? ' ${tr('Per salire sul podio serve almeno un enigma risolto.')}' : ''))
+        : vecchioTabellone
+            ? (Icons.emoji_events_outlined, tr('Uno contro uno'), tr('vince chi usa meno indizi, poi meno tentativi.'),
+                tr('In ogni sfida vince chi risolve con meno indizi, poi con meno tentativi, poi in meno tempo. Se è ancora pari si gioca uno spareggio (al massimo {n}); poi passa chi si è iscritto prima.', {'n': 3}))
+            : t['mondiale'] == true
+                ? (Icons.emoji_events_outlined, tr('Sfide a serie'), tr('al meglio di 5, semifinale di 7, finale di 10.'),
+                    tr('Ogni sfida è uno contro uno. I quarti si giocano al meglio di 5, le semifinali al meglio di 7 (pausa di 90 secondi dopo il 4° enigma), la finale al meglio di 10 (pausa di 3 minuti dopo il 5°). Se la serie finisce pari contano indizi, tentativi e tempo totali, poi l\'ordine di iscrizione.'))
+                : (Icons.emoji_events_outlined, tr('Sfide a serie'), tr('al meglio di 3; semifinale e finale al meglio di 5.'),
+                    tr('Ogni sfida è uno contro uno: passa chi vince più enigmi. Si gioca al meglio di 3, semifinale e finale al meglio di 5. Se la serie finisce pari contano indizi, tentativi e tempo totali, poi l\'ordine di iscrizione.'));
+    final iscrizioni = tr('Iscrizioni aperte {ore} ore: il torneo parte appena è pieno, oppure alla scadenza con almeno {minimo} iscritti. Altrimenti si annulla.', {'ore': _oreIscrizioni, 'minimo': _minimoPartenza});
+    final creatore = tr('Chi l\'ha creato può annullarlo finché non si iscrive nessun altro; dopo, solo l\'admin.');
+    final soldi = t['visibilita'] == 'party'
+        ? (Icons.celebration_outlined, tr('Solo per gioco'), tr('Niente quota, niente premi, il rating non cambia.'),
+            '${tr('Il Party con amici non ha quota né montepremi e non cambia il rating.')} $iscrizioni $creatore')
+        : _conTicket(t)
+            ? (Icons.confirmation_number_outlined, tr('Ticket'), tr('torna se esci prima dell\'inizio o se si annulla.'),
+                '${t['mondiale'] == true ? tr('Si entra con il ticket mondiale. Torna disponibile se esci prima dell\'inizio o se il torneo viene annullato.') : tr('Si entra con quattro ticket. Tornano se esci prima dell\'inizio o se la finale viene annullata.')} ${tr('Se esci durante il torneo resti in classifica con quello che hai fatto.')}')
+            : (Icons.savings_outlined, tr('Quota e rimborsi'), tr('se il torneo si annulla, tutti riprendono le monete.'),
+                [
+                  if (t['qualificazione'] != true) iscrizioni,
+                  tr('Se il torneo si annulla, tutti riprendono le monete, anche il costo di creazione.'),
+                  tr('Se esci prima dell\'inizio la quota torna. Se esci durante il torneo resti in classifica con i punti fatti, ma la quota non torna.'),
+                  if (t['qualificazione'] != true) creatore,
+                ].join(' '));
+    final giusto = (Icons.lock_outline, tr('Tutto giusto'), tr('Enigmi scelti dal server. Nessuno vede la soluzione prima.'),
+        tr('Gli enigmi li sceglie il server. Nessuno vede la soluzione prima di aver finito il proprio enigma.'));
+    return [tempo, vince, soldi, giusto];
+  }
+
+  List<Widget> _schedaRegole(Map t) {
+    final regole = _regole(t);
+    Widget riquadro(int i) {
+      final (icona, titolo, riga, _) = regole[i];
+      final aperto = _regolaAperta == i;
+      return Semantics(
+        button: true, expanded: aperto, label: '$titolo, $riga', excludeSemantics: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => setState(() => _regolaAperta = aperto ? null : i),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 132),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: const Color(0xE0211A45), borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: aperto ? kCiano.withValues(alpha: .7) : kOro.withValues(alpha: .25))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(icona, color: aperto ? kCiano : kOro, size: 26),
+              const SizedBox(height: 6),
+              Text(titolo, style: serif(20, color: kOroChiaro)),
+              const SizedBox(height: 3),
+              Text(riga, style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.3)),
+            ]),
+          ),
+        ),
+      );
+    }
+    Widget coppia(int a) => IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Expanded(child: riquadro(a)), const SizedBox(width: 10), Expanded(child: riquadro(a + 1)),
+    ]));
+    final aperta = _regolaAperta;
+    return [
+      coppia(0),
+      const SizedBox(height: 10),
+      coppia(2),
+      const SizedBox(height: 12),
+      if (aperta != null)
+        Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(regole[aperta].$1, color: kCiano, size: 20),
+            const SizedBox(width: 8),
+            Expanded(child: Text(regole[aperta].$2, style: serif(20))),
+          ]),
+          const SizedBox(height: 6),
+          Text(regole[aperta].$4, style: const TextStyle(color: kTesto, fontSize: 15, height: 1.4)),
+        ]))
+      else
+        Text(tr('Tocca un riquadro per i dettagli'), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
+    ];
+  }
+
+  // Stessa rotta e stesse frasi del tasto nell'elenco (torneo-nascondi): vale solo per chi lo toglie.
+  Future<void> _togliDallElenco() async {
+    final si = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: const Color(0xFF201941),
+        content: Text(tr('Togliere questo torneo dal tuo elenco?'), style: const TextStyle(color: kTesto)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Togli dall’elenco'), style: const TextStyle(color: kArancio))),
+        ],
+      ),
+    );
+    if (si != true || !mounted) return;
+    final (j, e) = await widget.gioco.account.acc('torneo-nascondi', {'id': widget.id});
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e ?? tr('Torneo tolto dal tuo elenco.'))));
+    if (j?['ok'] == true) Navigator.of(context).maybePop();
+  }
+
+  Widget get _tastoTogli => OutlinedButton(
+    onPressed: _togliDallElenco,
+    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: kSmorto,
+        side: BorderSide(color: kSmorto.withValues(alpha: .4)), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+    child: Text(tr('Togli dall’elenco')),
+  );
+
+  // --- Torneo annullato: la sua storia passo per passo
+
+  Widget _storiaAnnullato(Map t) {
+    final annullato = (t['annullato'] as Map?) ?? const {};
+    final da = annullato['da']?.toString();
+    final capienza = (t['capienza'] as num? ?? 0).toInt(), posti = (t['posti'] as num? ?? 0).toInt();
+    final minimo = min(capienza, (t['minimo'] as num?)?.toInt() ?? _minimoPartenza);
+    final motivo = annullato['motivo']?.toString() ?? '';
+    final gratis = t['visibilita'] == 'party' && (t['quota'] as num? ?? 0) == 0 && (t['costoCreazione'] as num? ?? 0) == 0;
+    final passi = <(IconData, Color, String, String)>[
+      (Icons.check, kCiano, tr('Torneo creato'), [tr('{n} posti', {'n': capienza}), if (t['creato'] != null) _dataFinale(t['creato'])].join(' · ')),
+      (Icons.check, kCiano, trN(posti, '{n} iscritto su {capienza}', '{n} iscritti su {capienza}', {'capienza': capienza}),
+          da == 'sistema' ? tr('ne servivano almeno {minimo}', {'minimo': minimo}) : tr('il torneo non era ancora iniziato')),
+      switch (da) {
+        'creatore' => (Icons.close, kArancio, tr('Annullato dal creatore'), _dataFinale(annullato['quando'])),
+        'admin' => (Icons.close, kArancio, tr('Annullato dall\'admin'),
+            [if (motivo.isNotEmpty && motivo != 'annullato dall\'admin') motivo, _dataFinale(annullato['quando'])].join(' · ')),
+        'sistema' => (Icons.close, kArancio, tr('Annullato in automatico'), [tr('a iscrizioni chiuse'), _dataFinale(annullato['quando'])].join(' · ')),
+        _ => (Icons.close, kArancio, tr('Annullato'), [if (motivo.isNotEmpty) motivo, _dataFinale(annullato['quando'])].join(' · ')),
+      },
+      _conTicket(t)
+          ? (Icons.undo, kCiano, tr('Ticket restituiti'), tr('sono di nuovo nel tuo account'))
+          : gratis
+              ? (Icons.undo, kCiano, tr('Nessuna moneta persa'), tr('il Party è gratis'))
+              : (Icons.undo, kCiano, tr('Monete restituite'), tr('a tutti, anche il costo di creazione')),
+    ];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Pannello(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final (i, (icona, colore, titolo, sotto)) in passi.indexed) ...[
+          if (i > 0) Padding(padding: const EdgeInsets.only(left: 13),
+              child: Align(alignment: Alignment.centerLeft, child: Container(width: 2, height: 22, color: kSmorto.withValues(alpha: .3)))),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            CircleAvatar(radius: 14, backgroundColor: colore, child: Icon(icona, size: 16, color: const Color(0xFF14122D))),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(titolo, style: TextStyle(color: colore == kArancio ? kArancio : (i == passi.length - 1 ? kCiano : kTesto), fontSize: 16)),
+              if (sotto.isNotEmpty) Text(sotto, style: const TextStyle(color: kSmorto, fontSize: 13.5)),
+            ])),
+          ]),
+        ],
+      ])),
+      const SizedBox(height: 14),
+      PulsanteOro(tr('Torna ai tornei'), onTap: () => Navigator.of(context).maybePop()),
+      const SizedBox(height: 10),
+      _tastoTogli,
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = _t;
-    final (attuale, indice) = _attuale;
-    final risultato = t?['risultato'] as Map?;
+    final annullato = t?['stato'] == 'annullato';
     return Scaffold(
       backgroundColor: kInchiostro,
       appBar: AppBar(
@@ -865,72 +1324,15 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
           ? (_errore != null ? ErroreCaricamento(_errore!, riprova: _aggiorna) : const Center(child: CircularProgressIndicator(color: kOro)))
           : ListView(padding: const EdgeInsets.all(14), children: [
               if (_errore != null) ErroreCaricamento(_errore!, riprova: _aggiorna),
-              Text('${t['formato'] == 'eliminazione' ? 'Eliminazione' : 'Punteggio'} · ${t['posti']}/${t['capienza']} · ${_TorneiOnlineState._stati[t['stato']] ?? 'Stato in aggiornamento'}',
-                  style: const TextStyle(color: kSmorto)),
-              if (t['mondiale'] == true) Text(tr('Torneo mondiale · Eliminazione diretta'))
-              else if (t['finaleCircuito'] == true) Text(Pubblicita.guadagniAccesi ? tr('Podio · Ticket mondiale e giorni senza video') : tr('Podio · Ticket mondiale'), style: TextStyle(color: kOroChiaro))
-              else if (t['qualificazione'] == true) Text(tr('In palio · Ticket e prossimo ingresso gratuito'))
-              else if (t['stato'] == 'iscrizioni') _QuoteTorneo(t)
-              else if (t['visibilita'] != 'party') Text(tr('Montepremi: {montepremi} monete', {'montepremi': t['montepremi']}), style: const TextStyle(color: kOroChiaro)),
-              const SizedBox(height: 10),
-              if (t['stato'] == 'iscrizioni' && (t['mondiale'] == true || t['finaleCircuito'] == true || t['qualificazione'] == true))
-                Text(tr("Inizio del torneo · {t}", {'t': _dataFinale(t['iscrizioniFino'])})),
-              for (final serie in _mieSerie(t))
-                if (serie['vincitore'] == null && attuale != null) _sala(serie)
-                else if (t['mondiale'] == true && serie['limite'] == 10 && serie['vinteA'] == 5 && serie['vinteB'] == 5 && serie['totaliA'] is Map) _verdetto(serie),
-              for (final turno in (t['tabellone']?['sfide'] as List? ?? const []))
-                for (final sfida in (turno as List).whereType<Map>())
-                  if (sfida['mia'] case final Map mano when mano['finito'] == true && (mano['tentativi'] as num? ?? 0) > 0)
-                    _storico(mano),
-              if (_inSospeso != null)
-                Pannello(child: Column(children: [
-                  Text(_esito ?? tr('Una mossa è in attesa di conferma.')),
-                  PulsanteOro(tr('Recupera invio'), onTap: _occupato ? null : () => _mossa('')),
-                  TextButton(onPressed: _occupato ? null : () async {
-                    await widget.gioco.prefs.remove(_chiaveInvio);
-                    if (mounted) { setState(() => _inSospeso = null); await _aggiorna(); }
-                  }, child: Text(tr('Torna allo stato del server'))),
-                ]))
-              else if (attuale != null) _gioco(attuale, indice),
-              if (t['stato'] == 'in_corso' && t['iscritto'] == true && attuale == null)
-                Text(tr('Hai finito per ora: aspetta gli altri giocatori o il prossimo turno.'), style: TextStyle(color: kTesto)),
-              if (t['mio'] is Map) ...[
-                const SizedBox(height: 10),
-                Text(tr('I tuoi punti: {punti} · risolti {risolti}', {'punti': (t['mio'] as Map)['punti'], 'risolti': (t['mio'] as Map)['risolti']}), style: const TextStyle(color: kOroChiaro)),
-                for (final e in (t['mio'] as Map)['enigmi'] as List? ?? const [])
-                  if ((e as Map)['soluzione'] != null) ...[
-                    Text(tr('Enigma {e}: {soluzione} · {punti} punti', {'e': (e['indice'] as num) + 1, 'soluzione': e['soluzione'], 'punti': e['punti']}), style: const TextStyle(color: kSmorto)),
-                    if ((e['tentativi'] as num? ?? 0) > 0) _storico(e),
-                  ],
-              ],
-              if (t['tabellone'] is Map) ...[
-                const SizedBox(height: 10),
-                Text(tr('Tabellone'), style: serif(18)),
-                if (_mieSerie(t).isNotEmpty) TextButton.icon(onPressed:_apriStoricoSerie,
-                  icon:const Icon(Icons.history),label:Text(tr('Le tue manche concluse'))),
-                for (final (i, turno) in ((t['tabellone'] as Map)['sfide'] as List? ?? const []).indexed) ...[
-                  Text(tr('Turno {i}', {'i': i + 1}), style: const TextStyle(color: kOroChiaro)),
-                  for (final s in turno as List)
-                    Text('${(s as Map)['a'] ?? '—'} contro ${s['b'] ?? '—'}${s['vincitore'] != null ? ' → ${s['vincitore']}' : ''}'
-                        "${s['limite'] == null ? '' : ' · ${s['vinteA']}–${s['vinteB']} · Enigma ${s['manche']}/${s['limite']}'}${s['vincitore'] != null && s['limite'] != null ? ' · ${s['motivo']}' : ''}"
-                        '${s['spareggio'] != null && (s['spareggio'] as num) > 0 ? ' (spareggio)' : ''}',
-                        style: const TextStyle(color: kTesto)),
-                ],
-              ],
-              if (risultato != null) ...[
+              _testata(t),
+              const SizedBox(height: 12),
+              if (annullato) _storiaAnnullato(t)
+              else ...[
+                _schede(t),
                 const SizedBox(height: 12),
-                Text(tr('Classifica finale'), style: serif(19)),
-                for (final r in risultato['classifica'] as List? ?? const [])
-                  Text(tr('{posizione}° @{nick}{testo}{testo2}{testo3}', {'posizione': (r as Map)['posizione'], 'nick': r['nick'], 'testo': r['punti'] != null ? ' · ${trN(r['punti'] as num, '{n} punto', '{n} punti')}' : '', 'testo2': _premioCircuito(r['premioCircuito']), 'testo3': (r['premio'] as num? ?? 0) > 0 ? ' · +${trN(r['premio'] as num, '{n} moneta', '{n} monete')}' : ''}),
-                      style: const TextStyle(color: kTesto)),
+                for (final w in switch (_scheda) { 0 => _schedaGioca(t), 1 => _schedaClassifica(t), _ => _schedaRegole(t) })
+                  Padding(padding: const EdgeInsets.only(bottom: 12), child: w),
               ],
-              if (t['annullato'] is Map)
-                Text(tr("Annullato: {motivo}. {testo}.", {'motivo': (t['annullato'] as Map)['motivo'], 'testo': (t['mondiale'] == true || t['finaleCircuito'] == true) ? tr('Ticket restituiti') : tr('Monete restituite')}), style: const TextStyle(color: kArancio)),
-              const SizedBox(height: 14),
-              if (_regole.isNotEmpty) ExpansionTile(
-                title: Text(tr('Regole'), style: TextStyle(color: kOroChiaro)),
-                children: [for (final r in _regole) Padding(padding: const EdgeInsets.all(6), child: Text('• $r', style: const TextStyle(color: kSmorto)))],
-              ),
             ])),
     );
   }
