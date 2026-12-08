@@ -29,13 +29,16 @@ on:
       traccia_play:
         description: 'Traccia di Google Play (alpha = test chiuso, internal = test interno)'
         default: alpha
+      mac:
+        description: 'Mac di GitHub per iPhone (macos-26 spesso non ha posto: macos-15-intel con Xcode 26 parte subito)'
+        default: macos-15-intel
 permissions:
   contents: read
 jobs:
   ios:
     if: ${{ inputs.ios }}
     # Dal 28/4/2026 l'App Store accetta solo app compilate con Xcode 26 (SDK iOS 26)
-    runs-on: macos-26
+    runs-on: ${{ inputs.mac || 'macos-15-intel' }}
     defaults: { run: { working-directory: apps/gioco } }
     steps:
       - uses: actions/checkout@v4
