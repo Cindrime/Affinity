@@ -77,4 +77,4 @@ Categoria Gioco; violenza, paura, sesso, linguaggio volgare, droghe: No. Interaz
 - Per rifarli: `AFFINITY_LINGUA=xx flutter test --update-goldens tool/store/foto_store_test.dart` + `python3 tool/store/impagina_store.py`; per il video aggiungere `AFFINITY_VIDEO=1` e poi `python3 tool/store/video_store.py`.
 
 ## Da ricontrollare prima dell'invio
-- Nelle descrizioni delle 5 lingue straniere Detective e Avventure portano la nota «(per ora in italiano)». Andrei sta traducendo Detective in inglese: se all'invio la traduzione inglese è davvero nel gioco, togliere la nota dalla riga Detective in `metadata/en-US/description.txt` (le altre restano finché non sono tradotte).
+- Nelle descrizioni delle 5 lingue straniere Detective, Avventure e Diario portano la nota «(per ora in italiano)». Andrei sta traducendo Detective in inglese: se all'invio la traduzione inglese è davvero nel gioco, togliere la nota dalla riga Detective in `metadata/en-US/description.txt` (le altre restano finché non sono tradotte).
