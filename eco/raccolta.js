@@ -603,6 +603,8 @@ export async function rotte(rac, pth, req, token, ora) {
     case "surrexi-giocatori": {
       const prima = { chat: "spenta", plus: "spenta", ...((await st.get("cfg:surrexi-giocatori")) || {}) };
       const v = { ...prima, t: iso(ora), chi };
+      // «Creazioni» (Enigma infinito, «Fai scrivere un caso» del Detective): visibili ai giocatori solo se Mira le fa davvero (8/12/2026)
+      if (b.creazioni != null) v.creazioni = b.creazioni === true;
       for (const k of ["chat", "plus"]) if (b[k] != null) {
         if (!MODI_SURREXI.includes(b[k])) return R({ errore: "Scelta non valida.", status: 400 });
         v[k] = b[k];

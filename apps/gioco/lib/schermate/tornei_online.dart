@@ -547,8 +547,6 @@ class _TorneiOnlineState extends State<TorneiOnline> {
             Expanded(child: Text(_costo == null ? tr('Preventivo non disponibile') : tr('Creazione: {costo} monete', {'costo': _costo}), style: const TextStyle(color: kTesto))),
             if (_costo != null && _costo! > 0) Monete(_costo!, dimensione: 14),
           ]),
-          if (_dati?['scritture'] == false && _visibilita == 'pubblico')
-            Text(tr('I tornei con monete si attivano a breve: il Party si può già giocare.'), style: TextStyle(color: kSmorto, fontSize: 12)),
           const SizedBox(height: 10),
           PulsanteOro(tr('Crea torneo'), onTap: _costo == null || _occupato ? null : _crea),
         ])),

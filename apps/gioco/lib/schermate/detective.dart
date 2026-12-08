@@ -10,6 +10,7 @@ import '../tema.dart';
 import '../widget/avatar.dart';
 import '../widget/copertina_caso.dart';
 import '../widget/tastiera.dart';
+import '../servizi/disponibilita_aethra.dart';
 import '../servizi/lingua.dart';
 
 /// Detective, versione giallo (2/12/2026): Surrexi scrive un caso con sospettati e capitoli.
@@ -60,6 +61,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   @override
   void initState() {
     super.initState();
+    serviziSurrexi.addListener(_servizi);
     if (widget.casoProva != null) { _inizia(widget.casoProva!); } else { _ripristina(); }
     // dal widget: se il caso chiesto non è quello in corso, si parte dalla vetrina e lo si apre appena arriva l'elenco
     final chiesto = widget.apriCaso;
@@ -69,8 +71,11 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
     _cercaProssimo();
   }
 
+  void _servizi() { if (mounted) setState(() {}); }
+
   @override
   void dispose() {
+    serviziSurrexi.removeListener(_servizi);
     // il widget Detective della Home mostra il caso in corso e i nuovi: si aggiorna all'uscita
     if (widget.casoProva == null) CopertineCasi.aggiornaWidget(g);
     super.dispose();
@@ -470,7 +475,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
             nastro: i == 0 ? tr('Nuovo') : null, onTap: () => _apri(nuovi[i])),
       for (final x in letti)
         LibroCaso(gioco: g, id: x['id']?.toString(), titolo: (x['titolo'] ?? '').toString(), letto: true, onTap: () => _apri(x)),
-      LibroNuovo(onTap: _scegliLuogo),
+      if (creazioniDisponibili) LibroNuovo(onTap: _scegliLuogo),
     ];
     return LayoutBuilder(builder: (context, v) {
       const spazio = 18.0;
@@ -484,7 +489,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
         if (soloItaliano)
           Padding(
             padding: const EdgeInsets.only(top: 16),
-            child: Text(tr('I casi della vetrina per ora sono solo in italiano: arriveranno presto nella tua lingua. Intanto Surrexi può scriverne uno nuovo per te.'),
+            child: Text(tr('I casi della vetrina sono per ora disponibili solo in italiano.'),
                 textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 13.5)),
           ),
         if (_avviso != null)
