@@ -40,6 +40,14 @@ public class CaloreTelefonoPlugin: NSObject, FlutterPlugin {
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     if call.method == "stato" {
       result(stato())
+    } else if call.method == "modello" {
+      // codice del modello (es. "iPhone16,2"), per i pareri dei giocatori nel pannello admin
+      var u = utsname()
+      uname(&u)
+      let codice = withUnsafePointer(to: &u.machine) {
+        $0.withMemoryRebound(to: CChar.self, capacity: 1) { String(cString: $0) }
+      }
+      result(["codice": codice, "ios": UIDevice.current.systemVersion])
     } else if call.method == "tokenPush" {
       // il permesso l'ha già chiesto il gioco: qui solo la registrazione presso Apple
       attesaToken?(nil)

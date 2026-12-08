@@ -97,6 +97,26 @@ const GOOGLE_WEB_CLIENT_ID_AEHTRA = "35793393749-gqsv32q9mogrqhm95k3dq4bevmd6tei
 // facoltativi APNS_TOPIC (bundle, predefinito com.affinityla.affinity) e APNS_SANDBOX=1 (build di sviluppo).
 // I token arrivano dall'app (rotta /api/acc/push-token) solo se l'iPhone ha dato il permesso.
 const LINGUE_PUSH = ["it", "en", "es", "pt", "fr", "de"];
+// Nome leggibile del modello di iPhone (per i pareri nel pannello admin): codice Apple → nome.
+const TELEFONI_APPLE = {
+  "iPhone10,1": "iPhone 8", "iPhone10,4": "iPhone 8", "iPhone10,2": "iPhone 8 Plus", "iPhone10,5": "iPhone 8 Plus", "iPhone10,3": "iPhone X", "iPhone10,6": "iPhone X",
+  "iPhone11,2": "iPhone XS", "iPhone11,4": "iPhone XS Max", "iPhone11,6": "iPhone XS Max", "iPhone11,8": "iPhone XR",
+  "iPhone12,1": "iPhone 11", "iPhone12,3": "iPhone 11 Pro", "iPhone12,5": "iPhone 11 Pro Max", "iPhone12,8": "iPhone SE (2ª gen.)",
+  "iPhone13,1": "iPhone 12 mini", "iPhone13,2": "iPhone 12", "iPhone13,3": "iPhone 12 Pro", "iPhone13,4": "iPhone 12 Pro Max",
+  "iPhone14,4": "iPhone 13 mini", "iPhone14,5": "iPhone 13", "iPhone14,2": "iPhone 13 Pro", "iPhone14,3": "iPhone 13 Pro Max", "iPhone14,6": "iPhone SE (3ª gen.)",
+  "iPhone14,7": "iPhone 14", "iPhone14,8": "iPhone 14 Plus", "iPhone15,2": "iPhone 14 Pro", "iPhone15,3": "iPhone 14 Pro Max",
+  "iPhone15,4": "iPhone 15", "iPhone15,5": "iPhone 15 Plus", "iPhone16,1": "iPhone 15 Pro", "iPhone16,2": "iPhone 15 Pro Max",
+  "iPhone17,3": "iPhone 16", "iPhone17,4": "iPhone 16 Plus", "iPhone17,1": "iPhone 16 Pro", "iPhone17,2": "iPhone 16 Pro Max", "iPhone17,5": "iPhone 16e",
+  "iPhone18,3": "iPhone 17", "iPhone18,1": "iPhone 17 Pro", "iPhone18,2": "iPhone 17 Pro Max", "iPhone18,4": "iPhone Air",
+};
+function nomeTelefono(codice) {
+  const c = String(codice || "");
+  if (!c) return "";
+  if (TELEFONI_APPLE[c]) return TELEFONI_APPLE[c];
+  if (/^iPad/.test(c)) return "iPad (" + c + ")";
+  if (/^(x86_64|arm64|i386)$/.test(c)) return "Simulatore";
+  return c;
+}
 // Messaggi pronti (tasti del pannello): ognuno arriva nella lingua impostata nel gioco.
 const MESSAGGI_PUSH = {
   daily: {
@@ -3865,6 +3885,41 @@ export class Utenti extends DurableObject {
       if (rec.bloccato) return J({ errore: "Questo account è stato bloccato." }, 403);
       return J({ token: await this.nuovaSessione(id), profilo: this.pub(rec), salvataggio: (await st.get("d:" + id)) || null });
     }
+    // ---- «Invia un parere» (dicembre 2026): voto 1-5, testo e foto facoltativa; anche senza account.
+    // Arriva nel pannello admin (Pareri dei giocatori). Niente legame con la recensione dell'App Store.
+    if (p === "parere") {
+      const s = await this.sessione(req);
+      const stelle = Math.round(+b.stelle || 0), testo = String(b.testo || "").replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").trim().slice(0, 1500);
+      if (!(stelle >= 1 && stelle <= 5) && testo.length < 3) return J({ errore: "Scegli le stelle o scrivi due parole." }, 400);
+      let foto = typeof b.foto === "string" ? b.foto.replace(/^data:image\/[a-z]+;base64,/, "") : "";
+      if (foto && (foto.length > 900000 || !/^[A-Za-z0-9+/=]+$/.test(foto))) foto = "";
+      const chi = s ? "u:" + s.id : "ip:" + (req.headers.get("cf-connecting-ip") || String(b.dispositivo || "?").slice(0, 60));
+      const gk = "pgn:" + oggiRoma() + ":" + chi, n = (await st.get(gk)) || 0;
+      if (n >= 5) return J({ errore: "Hai già mandato 5 pareri oggi: grazie davvero!" }, 429);
+      await st.put(gk, n + 1);
+      const id = new Date().toISOString() + "-" + hex(crypto.getRandomValues(new Uint8Array(3)));
+      const modello = String(b.modello || "").slice(0, 40);
+      await st.put("par:" + id, {
+        id, nick: s ? s.u.nick : null, stelle: stelle >= 1 && stelle <= 5 ? stelle : null, testo,
+        lingua: String(b.lingua || "it").slice(0, 5), modello, telefono: nomeTelefono(modello), ios: String(b.ios || "").slice(0, 20),
+        sistema: String(b.sistema || "").slice(0, 80), versione: String(b.versione || "").slice(0, 20), dove: String(b.dove || "").slice(0, 60),
+        foto: !!foto, quando: new Date().toISOString(), stato: "nuovo",
+      });
+      if (foto) await st.put("parf:" + id, foto);
+      // si tengono gli ultimi 500 pareri (con le loro foto)
+      const tutti = [...(await st.list({ prefix: "par:" })).keys()];
+      for (const k of tutti.slice(0, Math.max(0, tutti.length - 500))) { await st.delete(k); await st.delete("parf:" + k.slice(4)); }
+      return J({ ok: true });
+    }
+    if (p === "admin-pareri") {
+      if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
+      if (b.foto) return J({ foto: (await st.get("parf:" + String(b.foto))) || null });
+      if (b.id && b.stato) { const k = "par:" + String(b.id), v = await st.get(k); if (v) { v.stato = b.stato === "letto" ? "letto" : "nuovo"; await st.put(k, v); } }
+      if (b.tuttiLetti) for (const [k, v] of await st.list({ prefix: "par:" })) if (v.stato === "nuovo") { v.stato = "letto"; await st.put(k, v); }
+      const out = [...(await st.list({ prefix: "par:", reverse: true, limit: 300 })).values()];
+      const votati = out.filter((x) => x.stelle);
+      return J({ pareri: out, nuovi: out.filter((x) => x.stato === "nuovo").length, media: votati.length ? Math.round(10 * votati.reduce((a, x) => a + x.stelle, 0) / votati.length) / 10 : null, votati: votati.length });
+    }
     const s = await this.sessione(req);
     if (!s) return J({ errore: "Sessione scaduta: accedi di nuovo." }, 401);
     // lingua del giocatore (bandierina nelle classifiche): si scrive solo quando cambia
@@ -5564,7 +5619,8 @@ async function paginaBackup(st, pth, req) {
   const opz = { limit: 400 }; if (b.dopo) opz.startAfter = b.dopo; if (b.prefisso) opz.prefix = b.prefisso;
   const voci = []; let peso = 0, ultimo = null, finito = true;
   for (const [k, v] of await st.list(opz)) {
-    if (k.startsWith("bk")) continue;
+    // le foto dei pareri non servono nei backup (sono grosse e si possono perdere)
+    if (k.startsWith("bk") || k.startsWith("parf:")) continue;
     voci.push([k, v]); ultimo = k; peso += JSON.stringify(v).length + k.length;
     if (peso > 400000) { finito = false; break; }
   }
@@ -7191,13 +7247,14 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "numerini") {
         const leggiJ = async (p) => { try { const r = await p; return r.ok ? await r.json() : null; } catch (e) { return null; } };
         const dal = String(u.searchParams.get("errori_dal") || new Date(Date.now() - 86400000).toISOString());
-        const [en, sg, cat, casi, par, prob, err, bk, reg] = await Promise.all([
+        const [en, sg, cat, casi, par, prob, pareri, err, bk, reg] = await Promise.all([
           leggiJ(rac.fetch(new Request("https://x/api/enigmi-conta"))),
           leggiJ(rac.fetch(new Request("https://x/api/segnalazioni"))),
           leggiJ(rac.fetch(new Request("https://x/api/categorie-proposte"))),
           leggiJ(rac.fetch(new Request("https://x/api/casi-revisione?filtro=nuovi"))),
           leggiJ(rac.fetch(new Request("https://x/api/eco-int/parole-sconosciute?stato=nuova", { headers: { "x-admin": TOKEN } }))),
           leggiJ(ut.fetch(new Request("https://x/api/acc/admin-problemi", { method: "POST", body: "{}", headers: { "x-admin": TOKEN } }))),
+          leggiJ(ut.fetch(new Request("https://x/api/acc/admin-pareri", { method: "POST", body: "{}", headers: { "x-admin": TOKEN } }))),
           leggiJ(rac.fetch(new Request("https://x/api/errori"))),
           leggiJ(env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/elenco"))),
           leggiJ(rac.fetch(new Request("https://x/api/aehtra/log-elenco"))),
@@ -7211,6 +7268,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
           casi: casi && casi.conta ? casi.conta.nuovo || 0 : null,
           parole: par ? (par.parole || []).length : null,
           problemi: prob ? prob.nuovi || 0 : null,
+          pareri: pareri ? pareri.nuovi || 0 : null,
           errori: err ? (err.errori || []).filter((x) => String(x.ultimo || "") > dal).length : null,
           backup: ultimoBackup ? { data: ultimoBackup.data, quando: ultimoBackup.quando, quanti: (bk.backup || []).length } : null,
           ultimaAzione: reg && reg.azioni && reg.azioni[0] ? reg.azioni[0] : null,
@@ -7370,6 +7428,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "backup-ora" && req.method === "POST") return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/backup", { method: "POST", body: JSON.stringify({ data: oggiRoma() + "-" + new Date().toISOString().slice(11, 16).replace(":", "") }) }));
       if (cosa === "ripristina" && req.method === "POST") return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/ripristina", { method: "POST", body: await req.text() }));
       if (cosa === "problemi") return ut.fetch(new Request("https://x/api/acc/admin-problemi", { method: "POST", body: req.method === "POST" ? await req.text() : "{}", headers: { "x-admin": TOKEN } }));
+      if (cosa === "pareri") return ut.fetch(new Request("https://x/api/acc/admin-pareri", { method: "POST", body: req.method === "POST" ? await req.text() : "{}", headers: { "x-admin": TOKEN } }));
       if (cosa === "push") {
         // GET: quanti telefoni e se la chiave APNs c'è (più i messaggi pronti); POST: invia {tipo} oppure {testi}
         if (req.method !== "POST") {

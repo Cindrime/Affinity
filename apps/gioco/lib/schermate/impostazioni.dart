@@ -9,6 +9,7 @@ import 'studio_vfx.dart';
 import 'crediti.dart';
 import '../servizi/diagnostica.dart';
 import '../servizi/legale.dart';
+import '../servizi/parere.dart';
 import '../servizi/lingua.dart';
 import '../widget/pannello_account.dart';
 
@@ -206,6 +207,13 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Nel tuo paese non ci sono scelte da fare sulla pubblicità.'))));
                       }
                     },
+                  ),
+                  ListTile(
+                    key: const ValueKey('impostazioni-parere'),
+                    leading: const Icon(Icons.rate_review_outlined, color: kOro),
+                    title: Text(tr('Invia un parere'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+                    subtitle: Text(tr('Stelle, due parole e, se vuoi, una foto della schermata'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
+                    onTap: () => Parere.apri(context, widget.gioco, dove: 'Impostazioni'),
                   ),
                   ListTile(
                     leading: const Icon(Icons.bug_report_outlined, color: kOro),
