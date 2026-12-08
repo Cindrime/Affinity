@@ -22,7 +22,7 @@ Poi, nel pannello admin, accendere i pagamenti (`cfg:pagamenti.attivi`) e **anch
 - **Categoria**: Giochi → Parole (secondaria: Rompicapo).
 - **Prezzo**: gratis. **Disponibilità**: tutti i paesi (oppure solo Italia per partire, vedi sotto).
 - **Acquisti in-app**: `app_store/prodotti_in_app.json`. All'uscita solo i 4 pacchetti di monete.
-- **Informazioni per la revisione**: `app_store/metadata/review_information/` (note in inglese già scritte; mancano nome, telefono ed email del referente).
+- **Informazioni per la revisione**: compilate direttamente in App Store Connect (contatto e note in inglese). Non stanno più nel repository, così il job «scheda» non le sovrascrive.
 
 ### Classificazione per età (questionario 2026)
 Tutte **No / Nessuno**, tranne:
