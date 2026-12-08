@@ -1,6 +1,7 @@
 import * as Rivali from "./eco/rivali.js";
 import { temaSettimana, adattoAlTema } from './eco/tema_settimana.js';
 import { preparaSchede, scriviSpiegazioni } from './eco/proposte_lingue.js';
+import { casiPerLingua, linguaCaso, motivoTraduzioneNonValida, soloTesto, titoloChiave } from "./eco/casi_lingue.js";
 import { percorsi, scegliDuello, percorsoUtente, registraSolo, registraVittoria, rispostaEsatta, internazionale, enigmi as catalogoEditoriale, enigmiV2, inLingua, linguaValida, inPoolDuello } from './eco/percorsi.js';
 import { accendiGiorno, atlanteClub } from "./eco/cielo_club.js";
 import { rivincita } from "./eco/rivincita.js";
@@ -49,8 +50,19 @@ const ROTTE_POD = new Set([
   "/api/aehtra/dati-esito", "/api/aehtra/dati-elenco", "/api/aehtra/dati-scarica", "/api/aehtra/lotto-progresso", "/api/aehtra/lotto-stato", "/api/aehtra/chat",
   "/api/categorie-proposte", "/api/diario", "/api/diario-dati", "/api/difficolta", "/api/enigmi", "/api/enigmi-amati",
   "/api/enigmi-categoria", "/api/enigmi-crea-ora", "/api/enigmi-da-rivedere", "/api/enigmi-rivisto", "/api/espansioni-richieste", "/api/fb/eventi", "/api/lezioni",
-  "/api/casi", "/api/casi-da-rivedere", "/api/casi-rivisto", "/api/produzione-mira",
+  "/api/casi", "/api/casi-da-rivedere", "/api/casi-rivisto", "/api/casi-lingua", "/api/produzione-mira",
 ]);
+// Traduzioni dei casi Detective fatte a mano (contenuti/casi-lingue.json), tenute in memoria 10 minuti.
+let _traduzioniCasi = null, _quandoTraduzioni = 0;
+async function traduzioniCasi(env) {
+  if (_traduzioniCasi && !env.ECO_TEST && Date.now() - _quandoTraduzioni < 600000) return _traduzioniCasi;
+  try {
+    const j = await (await env.ASSETS.fetch(new Request("https://x/contenuti/casi-lingue.json"))).json();
+    _traduzioniCasi = Array.isArray(j) ? j : Array.isArray(j && j.casi) ? j.casi : [];
+    _quandoTraduzioni = Date.now();
+  } catch (e) { _traduzioniCasi = _traduzioniCasi || []; }
+  return _traduzioniCasi;
+}
 const casuale = () => crypto.randomUUID() + crypto.randomUUID();
 function prendiSegreti(env) {
   TOKEN = String((env && env.AFFINITY_TOKEN) || "") || casuale();
@@ -1344,7 +1356,28 @@ export class Raccolta extends DurableObject {
       // ai giocatori solo quelli approvati (con la soluzione: serve all'app per chiudere la partita)
       const out = [];
       for (const [, v] of await st.list({ prefix: "gc:" })) if (v.stato === "ok") { const { segnalati, storia, verifica, ...pulito } = v; out.push(pulito); }
-      return Response.json({ casi: out });
+      // casi in più lingue (8/12/2026): le versioni per lingua le prepara il Worker (casiPerLingua) col file delle traduzioni
+      if (new URL(req.url).searchParams.get("grezzo") === "1") return Response.json({ casi: out });
+      return Response.json({ casi: casiPerLingua(out, [], Raccolta.pulisciCaso, linguaCaso(new URL(req.url).searchParams.get("lingua"))) });
+    }
+    // Traduzione di un caso già approvato o in coda (col token): [{ id | originale (titolo italiano), lingua, ...caso }].
+    // Si salva solo se racconta lo stesso caso (stessi sospettati e colpevole, stessi capitoli, un solo ___ per capitolo).
+    if (pth === "/api/casi-lingua" && req.method === "POST") {
+      let arr = await leggi(); if (!arr) return Response.json({ errore: "json" }, { status: 400 });
+      if (!Array.isArray(arr)) arr = [arr];
+      const tutti = [...(await st.list({ prefix: "gc:" }))];
+      const esiti = [];
+      for (const x of arr.slice(0, 50)) {
+        const lg = linguaCaso(x && x.lingua);
+        const trovato = tutti.find(([, v]) => (x && x.id && v.id === x.id) || (x && !x.id && titoloChiave(v.titolo) === titoloChiave(x.originale)));
+        if (!lg || lg === "it") { esiti.push({ titolo: x && x.titolo, salvato: false, motivo: "lingua non valida" }); continue; }
+        if (!trovato) { esiti.push({ titolo: x.titolo, salvato: false, motivo: "caso italiano non trovato" }); continue; }
+        const [k, v] = trovato, c = Raccolta.pulisciCaso({ ...x, tema: v.tema }), motivo = motivoTraduzioneNonValida(v, c);
+        if (motivo) { esiti.push({ titolo: x.titolo, id: v.id, salvato: false, motivo }); continue; }
+        v.lingue = { ...(v.lingue || {}), [lg]: soloTesto(c) }; await st.put(k, v);
+        esiti.push({ titolo: c.titolo, id: v.id, lingua: lg, salvato: true });
+      }
+      return Response.json({ esiti });
     }
     if (pth === "/api/casi-da-rivedere") {
       const out = [];
@@ -6140,11 +6173,28 @@ const Principale = {
       return rac.fetch(new Request("https://x/api/casi-produzione-mira", { method: req.method, body: req.method === "POST" ? await req.text() : undefined }));
     }
     // Casi del Detective: il pod li carica e li rivede con il token, i giocatori leggono gli approvati.
-    if (u.pathname === "/api/casi" || u.pathname === "/api/casi-da-rivedere" || u.pathname === "/api/casi-rivisto") {
+    // Controllo pubblico (sola lettura) delle traduzioni dei casi: quali sono collegate al caso italiano e perché no.
+    if (u.pathname === "/api/casi-lingue" && req.method === "GET") {
+      const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
+      const casi = (await (await rac.fetch(new Request("https://x/api/casi?grezzo=1"))).json()).casi || [];
+      const esiti = (await traduzioniCasi(env)).map((x) => {
+        const base = casi.find((c) => (x.id && c.id === x.id) || (!x.id && titoloChiave(c.titolo) === titoloChiave(x.originale)));
+        const lg = linguaCaso(x.lingua);
+        const motivo = !lg || lg === "it" ? "lingua non valida" : !base ? "caso italiano non trovato tra quelli pubblicati" : motivoTraduzioneNonValida(base, Raccolta.pulisciCaso({ ...x, tema: base.tema }));
+        return { titolo: x.titolo, lingua: x.lingua, originale: x.originale, id: base ? base.id : null, attiva: !motivo, ...(motivo ? { motivo } : {}) };
+      });
+      const salvate = casi.flatMap((c) => Object.keys(c.lingue || {}).map((l) => ({ id: c.id, lingua: l })));
+      return Response.json({ file: esiti, salvate, casi: casi.map((c) => ({ id: c.id, titolo: c.titolo })) }, { headers: { "cache-control": "no-store" } });
+    }
+    if (u.pathname === "/api/casi" || u.pathname === "/api/casi-da-rivedere" || u.pathname === "/api/casi-rivisto" || u.pathname === "/api/casi-lingua") {
       const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
       if (u.pathname === "/api/casi" && req.method === "GET") {
-        const r = await rac.fetch(new Request("https://x/api/casi"));
-        return new Response(r.body, { status: r.status, headers: { "content-type": "application/json", "cache-control": "max-age=120" } });
+        // casi in più lingue (8/12/2026): ?lingua=xx (build future) = un libro per caso nella lingua del giocatore;
+        // senza (build già uscite) = ogni caso una volta per ogni lingua che può leggerlo, stesso id.
+        const r = await rac.fetch(new Request("https://x/api/casi?grezzo=1"));
+        if (r.status !== 200) return new Response(r.body, { status: r.status, headers: { "content-type": "application/json" } });
+        const casi = casiPerLingua((await r.json()).casi || [], await traduzioniCasi(env), Raccolta.pulisciCaso, linguaCaso(u.searchParams.get("lingua")));
+        return Response.json({ casi }, { headers: { "cache-control": "max-age=120" } });
       }
       if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
       const dest = u.pathname === "/api/casi" ? "/api/casi-add" : u.pathname;

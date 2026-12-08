@@ -1,0 +1,559 @@
+[
+ {
+  "titolo": "The Codex That Vanished in the Storm",
+  "lingua": "en",
+  "originale": "Il codice sparito nel temporale",
+  "intro": "Valcerreto, a Thursday at the end of October. The town library is holding its Night of Books, with readings aloud, when at 9:04 pm a storm knocks out the power across the whole village. At 9:50 pm the lights come back on and the display case in the Reading Room, on the second floor, is open and empty: the Book of Hours of Saint Brigid, an illuminated fifteenth-century codex, is gone. Tomorrow the regional inspector was due to examine it. Four people had access to the key and knew the codex well: the director Ottavio Ferri, the restorer Livia Marchesi, the caretaker Bruno Castelli and the collector Teresa Galli, guest of the evening.",
+  "sospettati": [
+   {
+    "nome": "Ottavio Ferri",
+    "ruolo": "Library director"
+   },
+   {
+    "nome": "Livia Marchesi",
+    "ruolo": "Restorer of antique books"
+   },
+   {
+    "nome": "Bruno Castelli",
+    "ruolo": "Library caretaker"
+   },
+   {
+    "nome": "Teresa Galli",
+    "ruolo": "Collector, guest of the evening"
+   }
+  ],
+  "colpevole": "Livia Marchesi",
+  "movente": "During the restoration Livia had damaged a page of the codex with water and told no one. The regional inspector would have found out the next day: by stealing the codex she wanted to hide her mistake and save her career.",
+  "moventiFalsi": [
+   "Teresa Galli had offered a lot of money to buy the codex and the town council had turned her down.",
+   "Bruno Castelli was about to be laid off because of budget cuts and needed money."
+  ],
+  "capitoli": [
+   {
+    "testo": "When the lights come back on at 9:50 pm, Sergeant Rinaldi finds the Reading Room silent and the display case wide open. On the floor, next to the glass, lies a black umbrella, still wet: it belongs to the director, Ottavio Ferri, who recognises it at once with some embarrassment. On the ground floor the caretaker, Bruno Castelli, shows his bunch of keys, the one he keeps hanging behind the front desk: the key to the display case is missing, and nobody remembers taking it. The sergeant then goes up to talk to the town electrician, called in a hurry because of a leak. According to his work sheet, at 9:05 pm, right after the power cut, director Ferri climbed onto the ___ with him by the service ladder, to check the tiles moved by the wind. Rinaldi writes everything down and has the room locked.",
+    "parola": "roof",
+    "aiuto": "It sits above the top floor",
+    "indizi": [
+     {
+      "testo": "Next to the open display case lies director Ottavio Ferri's black umbrella, still wet with rain.",
+      "vero": false
+     },
+     {
+      "testo": "The display case key is missing from caretaker Bruno Castelli's bunch, which hangs behind the front desk.",
+      "vero": false
+     },
+     {
+      "testo": "At 9:05 pm director Ferri climbed onto the roof with the town electrician to check the tiles moved by the wind.",
+      "vero": true
+     }
+    ]
+   },
+   {
+    "testo": "The next day the electrician tells the rest of the evening. At 9:06 pm the wind slammed the service hatch shut and it jammed: it could no longer be opened from inside. The firefighters reopened it from below at 9:46 pm, and the person who had climbed up with him never left his side. Meanwhile the log of the emergency switchboard arrives at the station. From 9:08 to 9:42 pm there is one single call, with no break, made from the ___ at the front desk: the recorded voice is the caretaker Castelli's, reading out the water level in the flooded street every few minutes. At the market, though, people talk about the collector Teresa Galli: leaving the library she was carrying a big, heavy leather bag, and for months she had wanted to buy the codex. Livia Marchesi, the restorer, has a precise alibi instead: the badge reader of the workshop in the basement records her entering at 9:04 pm and leaving at 9:51 pm. She says she spent the blackout rescuing books from the water coming in through the low windows.",
+    "parola": "phone",
+    "aiuto": "Device for calling someone",
+    "indizi": [
+     {
+      "testo": "The roof hatch jammed at 9:06 pm and the firefighters reopened it from below at 9:46 pm: whoever had gone up with the electrician never left.",
+      "vero": true
+     },
+     {
+      "testo": "From 9:08 to 9:42 pm the emergency switchboard logs one single unbroken call from the front desk, with caretaker Castelli's voice.",
+      "vero": true
+     },
+     {
+      "testo": "Teresa Galli left the library with a big, heavy leather bag, and for months she had wanted to buy the codex.",
+      "vero": false
+     },
+     {
+      "testo": "The workshop badge records Livia Marchesi entering at 9:04 pm and leaving at 9:51 pm: she says she was saving books from the water.",
+      "vero": false
+     }
+    ]
+   },
+   {
+    "testo": "Sergeant Rinaldi goes to see the front desk for himself. The device is old and fixed to the wall, and the cord of the receiver is barely a metre long: whoever is talking cannot move away from the desk, and the Reading Room is two floors up. Then he listens to the witnesses of the Night of Books. Everyone remembers that at 9:10 pm, in the auditorium, Teresa Galli went up on stage and carried on reading by the light of a ___, so as not to leave the audience in the dark. A volunteer, meanwhile, brings news that looks decisive: on the floor of the Reading Room there are wet footprints of men's shoes, size 44, the same size the caretaker wears. Rinaldi has them photographed, but stays thoughtful: with that storm, half the village had wet shoes.",
+    "parola": "candle",
+    "aiuto": "Wax and a lit wick",
+    "indizi": [
+     {
+      "testo": "The front desk phone is fixed to the wall and the receiver cord is one metre long: whoever is talking cannot leave the desk.",
+      "vero": true
+     },
+     {
+      "testo": "At 9:10 pm Teresa Galli went up on the auditorium stage and carried on reading by candlelight.",
+      "vero": true
+     },
+     {
+      "testo": "On the Reading Room floor there are wet footprints of men's shoes, size 44, the caretaker's size.",
+      "vero": false
+     }
+    ]
+   },
+   {
+    "testo": "The organisers of the evening hand the sergeant the video of the Night of Books. The small camera ran on batteries and never stopped: from 9:00 to 9:45 pm the reader on stage never leaves the frame, lit by the little flame. Last of all, Rinaldi asks for the restoration report on the codex, signed by Livia Marchesi two weeks earlier. At the bottom there is a note written in pencil and then badly rubbed out: on page 112 there is a water ___ to be checked with the inspector. Rinaldi closes the file and goes down to the basement, towards the workshop.",
+    "parola": "stain",
+    "aiuto": "Mark left by water",
+    "indizi": [
+     {
+      "testo": "The battery-powered video of the evening never stops: from 9:00 to 9:45 pm the reader on stage never leaves the frame.",
+      "vero": true
+     },
+     {
+      "testo": "On the restoration report, signed by the restorer, a rubbed-out note mentions water damage on page 112 to show the inspector.",
+      "vero": true
+     }
+    ]
+   }
+  ],
+  "finale": "During the blackout the workshop badge, running on batteries, records only the first opening and the last closing: the door was held open with a wooden wedge, found right there. In a restoration box with a false shelf mark is the codex, with page 112 ruined by water. Livia had taken the key from the bunch at 8:30 pm, stopping by the front desk to say hello."
+ },
+ {
+  "titolo": "The Necklace of the Second Act",
+  "lingua": "en",
+  "originale": "La collana del secondo atto",
+  "intro": "Teatro Sociale in Borgo Alto, opening night. For the second act the leading lady wears a necklace of real pearls, lent by a noble family of the town. At 10:15 pm, during the interval, the velvet box in her dressing room is empty: the necklace is gone. The doors to the street had been locked since the start of the show. Four people could get into the dressing room: the director Carlo Fumagalli, the actress Silvia Neri, the lighting technician Matteo Donati and the seamstress Rosa Belli.",
+  "sospettati": [
+   {
+    "nome": "Carlo Fumagalli",
+    "ruolo": "Director of the company"
+   },
+   {
+    "nome": "Silvia Neri",
+    "ruolo": "Leading actress"
+   },
+   {
+    "nome": "Matteo Donati",
+    "ruolo": "Lighting technician"
+   },
+   {
+    "nome": "Rosa Belli",
+    "ruolo": "Theatre seamstress"
+   }
+  ],
+  "colpevole": "Carlo Fumagalli",
+  "movente": "The company was deep in debt and Carlo had already secretly sold the takings of the next performances. He wanted to sell the necklace and pin the blame on the technicians, badly paid and newly arrived.",
+  "moventiFalsi": [
+   "Silvia Neri wanted to leave the company and needed money to move to Rome.",
+   "Matteo Donati had been fired from his previous theatre over cash that went missing and was never explained."
+  ],
+  "capitoli": [
+   {
+    "testo": "The theatre manager immediately calls Sergeant Bruni, who shuts everyone in the foyer. In the leading lady's dressing room he finds a bent hairpin next to the velvet box: Silvia Neri admits it is hers, but says hairpins get lost everywhere. A stagehand then reports that Matteo Donati, the lighting technician, spent the first act asking around how much real pearls might be worth. Bruni makes a note and asks for the schedule of the evening: at 9:50 pm, at the end of the first act, the seamstress Rosa Belli went up to the sewing room on the top floor to mend the hem of a torn costume, with her ___ on her finger and the light on.",
+    "parola": "thimble",
+    "aiuto": "Protects your finger when sewing",
+    "indizi": [
+     {
+      "testo": "Next to the velvet box there is a bent hairpin belonging to Silvia Neri.",
+      "vero": false
+     },
+     {
+      "testo": "During the first act Matteo Donati asked how much real pearls might be worth.",
+      "vero": false
+     },
+     {
+      "testo": "At 9:50 pm the seamstress Rosa Belli went up to the sewing room, on the top floor, to mend a costume.",
+      "vero": true
+     }
+    ]
+   },
+   {
+    "testo": "The sewing room has only one door, and the assistant seamstress says that she and Rosa stayed there together from 9:50 to 10:20 pm: the costume had to be ready for the second act and neither of them could stop. Matteo Donati, meanwhile, explains that during the interval he stayed in the control booth at the back of the stalls: the lighting desk keeps an automatic log, which records every ___ pressed with the exact time, and that evening it shows one command a minute from 9:50 to 10:18 pm. Someone, though, says they saw Silvia Neri hurry out of her dressing room, her hands clasped to her chest. Finally the director, Carlo Fumagalli, has an alibi: he was in the stalls talking to the mayor, who confirms he had him beside him the whole interval.",
+    "parola": "button",
+    "aiuto": "You press it with a finger",
+    "indizi": [
+     {
+      "testo": "The sewing room has only one door: Rosa and the assistant seamstress stayed there together from 9:50 to 10:20 pm.",
+      "vero": true
+     },
+     {
+      "testo": "The lighting desk log records one command a minute from 9:50 to 10:18 pm.",
+      "vero": true
+     },
+     {
+      "testo": "Someone saw Silvia Neri hurry out of her dressing room with her hands clasped to her chest.",
+      "vero": false
+     },
+     {
+      "testo": "The mayor says he had Carlo Fumagalli beside him in the stalls for the whole interval.",
+      "vero": false
+     }
+    ]
+   },
+   {
+    "testo": "Bruni climbs up to the control booth. The lighting desk is old and can only be operated from there: there is no remote control, and the booth only opens from the inside. Then he talks to the audience in the front row. During the interval Silvia Neri was not in her dressing room: she came out on stage in front of the closed ___ to greet a school group that had been invited, and signed autographs for twenty minutes. A waiter from the bar, on the other hand, swears he saw Rosa Belli backstage with a small box in her hand.",
+    "parola": "curtain",
+    "aiuto": "It opens when the show begins",
+    "indizi": [
+     {
+      "testo": "The lighting desk can only be operated from the control booth, which only opens from the inside.",
+      "vero": true
+     },
+     {
+      "testo": "During the interval Silvia Neri came out on stage to sign autographs for a school group.",
+      "vero": true
+     },
+     {
+      "testo": "A waiter swears he saw Rosa Belli backstage with a small box in her hand.",
+      "vero": false
+     }
+    ]
+   },
+   {
+    "testo": "The schoolteacher shows the photos she took during the interval: from 9:50 to 10:15 pm Silvia is always in the middle of the stage, pen in hand, with the children around her. Finally Bruni goes back to the company's office and finds a letter from the bank on the desk: it demands a very large sum by Monday, otherwise the company will lose the ___ for the next performances.",
+    "parola": "contract",
+    "aiuto": "A written and signed agreement",
+    "indizi": [
+     {
+      "testo": "The teacher's photos show Silvia in the middle of the stage from 9:50 to 10:15 pm.",
+      "vero": true
+     },
+     {
+      "testo": "A letter from the bank demands that the company pay a very large sum by Monday.",
+      "vero": true
+     }
+    ]
+   }
+  ],
+  "finale": "The mayor admits he walked away for ten minutes to greet the guests in the royal box: the director was left on his own. In Carlo Fumagalli's coat, in the hand-sewn inside pocket, is the pearl necklace. And the only copy of the dressing-room key, apart from the leading lady's, hangs on his key ring."
+ },
+ {
+  "titolo": "The Mountain Hut Cash Box",
+  "lingua": "en",
+  "originale": "La cassetta del rifugio",
+  "intro": "Cima Bianca mountain hut, a January evening. A blizzard has closed the trail and only five people are left inside. At 11:20 pm, just down from the attic, the hut keeper Aldo Venturi opens the storeroom and finds the shelf empty: the iron cash box with the takings of the whole season is gone. Nobody has gone out: the main door is blocked by snow until morning. Four suspects remain: the mountain guide Marta Zeni, the cook Gino Ferrari, the student Paolo Righi and the photographer Elena Costa.",
+  "sospettati": [
+   {
+    "nome": "Marta Zeni",
+    "ruolo": "Mountain guide"
+   },
+   {
+    "nome": "Gino Ferrari",
+    "ruolo": "Hut cook"
+   },
+   {
+    "nome": "Paolo Righi",
+    "ruolo": "Geology student"
+   },
+   {
+    "nome": "Elena Costa",
+    "ruolo": "Mountain photographer"
+   }
+  ],
+  "colpevole": "Gino Ferrari",
+  "movente": "Gino had lost a lot of money playing cards with other cooks in the valley and had to pay it back within the week. He knew where Aldo kept the cash box and thought the blizzard would make the theft look like one of the guests' doing.",
+  "moventiFalsi": [
+   "Paolo Righi could no longer pay his rent in town and had asked Aldo for a loan, which was refused.",
+   "Marta Zeni was quarrelling with Aldo because he wanted to give the excursions to another guide."
+  ],
+  "capitoli": [
+   {
+    "testo": "Aldo Venturi gathers everyone in the dining room, with the fire still burning. He says that at 9:40 pm the cash box was in its place: he saw it while fetching a bottle of grappa. On the storeroom floor lies a red mountain glove, wet with snow: it belongs to Marta Zeni, who says she lost it in the afternoon. Under Paolo Righi's bed, a small screwdriver turns up, just right for opening a simple lock. Paolo swears he uses it for his rocks. Finally Aldo remembers a detail: at 9:45 pm the guide, Marta, had gone up to the attic with him to check the ___, which crackled in the wind and could no longer pick up the valley station.",
+    "parola": "radio",
+    "aiuto": "Device for the weather bulletins",
+    "indizi": [
+     {
+      "testo": "In the storeroom is Marta Zeni's red glove, still wet with snow.",
+      "vero": false
+     },
+     {
+      "testo": "Under Paolo Righi's bed there is a small screwdriver, just right for opening a simple lock.",
+      "vero": false
+     },
+     {
+      "testo": "At 9:45 pm Marta Zeni went up to the attic with the hut keeper to fix the radio.",
+      "vero": true
+     }
+    ]
+   },
+   {
+    "testo": "The next morning Aldo explains better what happened in the attic. He and Marta worked together on the aerial from 9:45 to 11:20 pm, and she never came down: he had removed the attic ladder for safety and only put it back at the end, when they came down together. Meanwhile the photographer, Elena Costa, shows her digital camera. From 9:35 to 11:25 pm she took one picture every two minutes from her bedroom window, to capture the blizzard: each image carries the time. Paolo Righi, though, remembers seeing Elena in the corridor at around eleven, with a heavy bag. And the cook, Gino Ferrari, says he stayed in the kitchen all evening: he left a ___ of soup on the stove for the next day, the shift register carries his signature until midnight, and Marta, coming down, heard the kitchen radio on.",
+    "parola": "pot",
+    "aiuto": "You put it on the stove",
+    "indizi": [
+     {
+      "testo": "From 9:45 to 11:20 pm Aldo and Marta stayed in the attic: the ladder was removed and put back only when they came down together.",
+      "vero": true
+     },
+     {
+      "testo": "Elena Costa's camera took one picture every two minutes from 9:35 to 11:25 pm, each with the time.",
+      "vero": true
+     },
+     {
+      "testo": "Paolo Righi says he saw Elena in the corridor at around eleven with a heavy bag.",
+      "vero": false
+     },
+     {
+      "testo": "Gino Ferrari says he stayed in the kitchen all evening: the shift register carries his signature until midnight.",
+      "vero": false
+     }
+    ]
+   },
+   {
+    "testo": "Aldo looks at Elena's photos one by one on the screen. They were all taken from the same window, with the same piece of balcony in the foreground: the camera was mounted on a tripod and could only be operated by hand, with the shutter button. Then he checks the guest book: at 9:30 pm Paolo Righi had signed up for the card game in the common room, which went on until 11:40 pm with eight people around the table next to the ___. Finally Marta points something out: on the corridor floor there are drops of red wax, the same as the candles Elena keeps in her room.",
+    "parola": "stove",
+    "aiuto": "It warms the room with firewood",
+    "indizi": [
+     {
+      "testo": "Elena's camera was mounted on a tripod and could only be operated by hand, by pressing the button.",
+      "vero": true
+     },
+     {
+      "testo": "From 9:30 to 11:40 pm Paolo Righi played cards in the common room with seven other people, next to the stove.",
+      "vero": true
+     },
+     {
+      "testo": "In the corridor there are drops of red wax, the same as the candles Elena keeps in her room.",
+      "vero": false
+     }
+    ]
+   },
+   {
+    "testo": "One doubt remains about Paolo's evening. The card game had a strict rule: whoever got up from the table lost their turn, and the score sheet, signed by everyone, shows no lost turn for him. And yet a wad of new banknotes held with a rubber band turns up in his rucksack, just like those in the cash box: Paolo says it is his scholarship money. Finally Aldo thinks back to a sentence he heard the day before in the hut: someone, on the phone, had promised to give back «everything by Sunday». He only remembers a low voice, muffled by the wind, and a grey wool ___ hanging on the coat rack by the entrance.",
+    "parola": "scarf",
+    "aiuto": "You wear it round your neck",
+    "indizi": [
+     {
+      "testo": "The card-game score sheet, signed by everyone, shows no lost turn for Paolo Righi.",
+      "vero": true
+     },
+     {
+      "testo": "The day before, in the hut, someone on the phone promised to give back «everything by Sunday».",
+      "vero": true
+     },
+     {
+      "testo": "In Paolo Righi's rucksack there is a wad of new banknotes held with a rubber band, like those in the cash box.",
+      "vero": false
+     }
+    ]
+   }
+  ],
+  "finale": "The shift register is signed at the start of the shift with the end time already written in: that signature proves nothing. In the kitchen freezer, under the bags of meat, is the iron cash box, still full. On the lid there is flour, the same as on the hands of Gino Ferrari, who that evening baked the bread for breakfast."
+ },
+ {
+  "titolo": "Night on Platform Two",
+  "lingua": "en",
+  "originale": "Notte sul binario due",
+  "intro": "San Vito station, a February night. The night train to Munich has been stuck for two hours because of snow on the tracks. At 2:00 am the lawyer Giorgio Sala leaves his compartment to sign the delay report with the chief conductor; when he comes back, at 2:40 am, he finds that a leather folder holding the original documents of an inheritance is gone: without those papers, tomorrow's trial is lost. Nobody has got off the train: the doors are frozen shut. Four suspects remain: the conductor Luca Bianchi, the lawyer's cousin Anna Sala, the engineer Franco Moretti and the student Giulia Riva.",
+  "sospettati": [
+   {
+    "nome": "Luca Bianchi",
+    "ruolo": "Train conductor"
+   },
+   {
+    "nome": "Anna Sala",
+    "ruolo": "The lawyer's cousin"
+   },
+   {
+    "nome": "Franco Moretti",
+    "ruolo": "Engineer on a business trip"
+   },
+   {
+    "nome": "Giulia Riva",
+    "ruolo": "Music student"
+   }
+  ],
+  "colpevole": "Anna Sala",
+  "movente": "The documents proved that their grandmother's inheritance belonged to Anna's brother, not to her. By making them disappear before the trial, Anna would keep the family house she had already promised to sell.",
+  "moventiFalsi": [
+   "Franco Moretti worked for the company that wanted to buy the family house and would gain if the trial were lost.",
+   "Luca Bianchi held a grudge against lawyer Sala, who had got him convicted years before."
+  ],
+  "capitoli": [
+   {
+    "testo": "The chief conductor calls the railway police, who arrive on foot from the station. Officer Ricci searches the sleeping car. Under Franco Moretti's seat he finds a business card from the company that wants to buy the Sala family house. In the corridor bin there is a list of compartments with the passengers' names: it is in the handwriting of the conductor, Luca Bianchi. Ricci then listens to the student, Giulia Riva, who says that at 2:00 am she went to the bar car to play her ___, kept in a case on the luggage rack.",
+    "parola": "violin",
+    "aiuto": "Four strings and a bow",
+    "indizi": [
+     {
+      "testo": "Under Franco Moretti's seat there is a business card from the company that wants to buy the Sala house.",
+      "vero": false
+     },
+     {
+      "testo": "In the bin there is a list of compartments written by the conductor, Luca Bianchi.",
+      "vero": false
+     },
+     {
+      "testo": "At 2:00 am Giulia Riva went to the bar car to play.",
+      "vero": true
+     }
+    ]
+   },
+   {
+    "testo": "The barman of the bar car says that Giulia played without ever stopping from 2:00 to 2:45 am, in front of ten passengers kept awake by the cold: nobody left the carriage, because the connecting door was frozen shut. The conductor, Luca Bianchi, shows his handheld device instead: every ___ checked is recorded with the time and the carriage, and from 2:00 to 2:45 am he was in second class, six carriages down. Franco Moretti, though, was seen in the corridor at 2:20 am with a dark bag. Anna Sala says she slept all night: her compartment, locked from the inside, had the bolt drawn, and she opened only when the alarm rang, in her pyjamas and still half asleep.",
+    "parola": "ticket",
+    "aiuto": "You show it to the conductor",
+    "indizi": [
+     {
+      "testo": "From 2:00 to 2:45 am Giulia played non-stop in front of ten passengers, in the carriage frozen shut.",
+      "vero": true
+     },
+     {
+      "testo": "The conductor's device records one check after another in second class from 2:00 to 2:45 am.",
+      "vero": true
+     },
+     {
+      "testo": "Franco Moretti was seen in the corridor at 2:20 am with a dark bag.",
+      "vero": false
+     },
+     {
+      "testo": "Anna Sala says she slept all night in her compartment, locked with the bolt.",
+      "vero": false
+     }
+    ]
+   },
+   {
+    "testo": "Officer Ricci checks the conductor's device. It only works when held against the ticket, and the second-class passengers remember Luca going seat by seat, never turning back. Then Ricci talks to Franco Moretti. The engineer explains that at 2:20 am he went with the cook to fetch a blanket from the staff locker: the cook confirms, because at 1:55 am Franco had asked him for help and from then on they stayed together fixing the broken ___ in his compartment, until the alarm. Meanwhile a passenger says he saw the student Giulia with her hands stained with black ink.",
+    "parola": "heating",
+    "aiuto": "Keeps the compartment warm",
+    "indizi": [
+     {
+      "testo": "The conductor's device only works held against the ticket, and passengers remember him going seat by seat.",
+      "vero": true
+     },
+     {
+      "testo": "From 1:55 am until the alarm the cook stayed with Franco Moretti fixing the heating in his compartment.",
+      "vero": true
+     },
+     {
+      "testo": "A passenger saw Giulia Riva with her hands stained with black ink.",
+      "vero": false
+     }
+    ]
+   },
+   {
+    "testo": "The cook adds that the fault was serious: to fix it he had to take apart the panel inside Franco's compartment, and the engineer held the torch next to him. And yet in Franco's suitcase there is a plan of the Sala family house, with the measurements of every room. Finally Ricci has the lawyer tell him the story of the inheritance. Tomorrow's trial must decide who keeps the grandmother's house, and whoever loses it will have to give back a deposit already received from a buyer. On the corridor ___, fogged by the cold, someone has drawn a circle with a finger.",
+    "parola": "window",
+    "aiuto": "Glass you look through",
+    "indizi": [
+     {
+      "testo": "To fix the fault the cook took apart the panel inside Franco's compartment, while Franco held the torch.",
+      "vero": true
+     },
+     {
+      "testo": "Whoever loses the trial will have to give back a deposit already received from a buyer of the house.",
+      "vero": true
+     },
+     {
+      "testo": "In Franco Moretti's suitcase there is a plan of the Sala house with the measurements of every room.",
+      "vero": false
+     }
+    ]
+   }
+  ],
+  "finale": "Anna's compartment bolt can also be drawn from outside with a hairpin: there are fresh scratches on the metal. In her vanity case, under the false bottom, is the leather folder with the inheritance documents. And the key to the lawyer's compartment, which he had lent her the evening before to fetch a book, was never given back."
+ },
+ {
+  "titolo": "The Darkness of the Lighthouse",
+  "lingua": "en",
+  "originale": "Il buio del faro",
+  "intro": "The islet of Gallinara, a November night with a raging sea. At 3:10 am the lighthouse beam goes out for forty minutes and a fishing boat nearly runs onto the rocks. The keeper, Ettore Gallo, finds the lamp switched off by hand and the lighthouse log with its last pages torn out. Nobody can reach or leave the islet in that sea. There are four people on it: the assistant Nicola Ferri, the biologist Sara Leoni, the fisherman Tonio Russo and the inspector Laura Marini, who came for an inspection.",
+  "sospettati": [
+   {
+    "nome": "Nicola Ferri",
+    "ruolo": "Keeper's assistant"
+   },
+   {
+    "nome": "Sara Leoni",
+    "ruolo": "Marine biologist"
+   },
+   {
+    "nome": "Tonio Russo",
+    "ruolo": "Fisherman stranded on the islet"
+   },
+   {
+    "nome": "Laura Marini",
+    "ruolo": "Lighthouse inspector"
+   }
+  ],
+  "colpevole": "Nicola Ferri",
+  "movente": "Nicola had skipped three night watches in a row and had written checks that never happened in the log. The inspector would have found out in the morning: by switching off the light he wanted it to look like a fault and to tear out the pages with his lies.",
+  "moventiFalsi": [
+   "Tonio Russo was quarrelling with the owner of the fishing boat, who had stolen his best fishing spot.",
+   "Sara Leoni wanted the lighthouse closed so the islet could become a bird reserve."
+  ],
+  "capitoli": [
+   {
+    "testo": "In the morning the sea is still high and the keeper, Ettore Gallo, gathers everyone in the kitchen. On the floor of the tower he has found a lock of red hair, like the biologist Sara Leoni's. The fisherman, Tonio Russo, admits he knows the owner of the fishing boat, and says there is bad blood between them. Ettore calmly goes over the night: at 3:00 am the inspector, Laura Marini, had gone down with him to the engine room to check the generator, because the oil warning ___ showed a level that was too low.",
+    "parola": "light",
+    "aiuto": "Glows to warn of a fault",
+    "indizi": [
+     {
+      "testo": "On the tower floor there is a lock of red hair, like Sara Leoni's.",
+      "vero": false
+     },
+     {
+      "testo": "Tonio Russo is quarrelling with the owner of the fishing boat.",
+      "vero": false
+     },
+     {
+      "testo": "At 3:00 am the inspector, Laura Marini, went down to the engine room with the keeper.",
+      "vero": true
+     }
+    ]
+   },
+   {
+    "testo": "Ettore says that he and the inspector stayed together in the engine room from 3:00 to 3:55 am: the generator was leaking oil and it took four hands to hold it still. Sara Leoni, meanwhile, shows her recorder: every night she records the bird calls from the laboratory window, and that night she spoke aloud over the ___ every five minutes, saying the time and the wind, from 2:50 to 3:50 am. Someone, though, saw Tonio Russo climbing the tower stairs just after three, with an unlit torch in his hand. Finally the assistant, Nicola Ferri, says he spent the night in his bunk: the watch log carries his signature for the 3:00 am check on the lamp, saying everything was in order, and Tonio, who sleeps in the same room, swears he heard him snoring.",
+    "parola": "recording",
+    "aiuto": "You listen to it afterwards",
+    "indizi": [
+     {
+      "testo": "From 3:00 to 3:55 am the keeper and the inspector stayed together holding the generator still.",
+      "vero": true
+     },
+     {
+      "testo": "Sara Leoni's recorder has her voice saying the time and the wind every five minutes, from 2:50 to 3:50 am.",
+      "vero": true
+     },
+     {
+      "testo": "Tonio Russo was seen climbing the tower stairs just after three, with an unlit torch.",
+      "vero": false
+     },
+     {
+      "testo": "The watch log carries Nicola Ferri's signature for the 3:00 am check, with everything in order.",
+      "vero": false
+     }
+    ]
+   },
+   {
+    "testo": "Ettore listens to the recorder to the very end. The microphone is fixed to the laboratory windowsill, and in every message you can hear the same window banging: nobody moved the device. Then he talks to Tonio. The fisherman explains that he went up to look at the sea from the terrace, but the tower ___ only opens with the keeper's key, and the key had stayed in Ettore's pocket, in the engine room. Meanwhile the inspector notices wet boot prints on the library floor, in the biologist's size.",
+    "parola": "door",
+    "aiuto": "You open it to go in",
+    "indizi": [
+     {
+      "testo": "The recorder's microphone is fixed to the windowsill and in every message you can hear the same window banging.",
+      "vero": true
+     },
+     {
+      "testo": "The tower door only opens with the keeper's key, which stayed in Ettore's pocket in the engine room.",
+      "vero": true
+     },
+     {
+      "testo": "There are wet boot prints in Sara Leoni's size on the library floor.",
+      "vero": false
+     }
+    ]
+   },
+   {
+    "testo": "Ettore checks: from 2:50 am the tower key never left his pocket, and the lock is new, with no marks. In the laboratory, meanwhile, the inspector finds a letter from Sara Leoni to the regional office: she asks for the lighthouse to be switched off on the nights when birds are migrating. The torn pages of the lighthouse log remain. In the previous days Ettore had noticed something odd: three nights in a row the ___ of the lamp, which must be cleaned on every watch, was crusted with salt.",
+    "parola": "glass",
+    "aiuto": "Clear material that can break",
+    "indizi": [
+     {
+      "testo": "From 2:50 am the tower key stayed in the keeper's pocket, and the lock has no marks.",
+      "vero": true
+     },
+     {
+      "testo": "Three nights in a row the lamp glass, which must be cleaned on every watch, was crusted with salt.",
+      "vero": true
+     },
+     {
+      "testo": "Sara Leoni wrote to the regional office asking for the lighthouse to be switched off on bird migration nights.",
+      "vero": false
+     }
+    ]
+   }
+  ],
+  "finale": "The tower has a second way in through the cistern, known only to those who do the night watches: on the grating there are blue wool threads from Nicola Ferri's sweater. The torn log pages are in the stove in his room, only half burnt. You can still read his signature on checks that, on those nights, nobody did."
+ }
+]
