@@ -733,6 +733,8 @@ function fraseAzioneAdmin(cosa, b) {
     case "aethra-regala": return "regalo di Surrexi a @" + id(b.nick);
     case "rinomina": return "rinominato @" + id(b.nick);
     case "blocca": return (b.blocca ? "bloccato @" : "sbloccato @") + id(b.nick);
+    case "elimina-account": return "ACCOUNT ELIMINATO @" + id(String(b.nick || "").trim().replace(/^@/, "")) + " (su richiesta del giocatore)";
+    case "codice-password": return "mandato il codice per una nuova password a @" + id(String(b.nick || "").trim().replace(/^@/, ""));
     case "economia": return Object.keys(b).length ? "economia del gioco modificata" : null;
     case "pubblicita": return Object.keys(b).length ? "pubblicità: " + Object.entries(b).map(([k, v]) => k + " " + id(v)).join(", ") : null;
     case "torneo-annulla": return "torneo annullato";
@@ -3649,6 +3651,68 @@ export class Utenti extends DurableObject {
       return { chiaveSessione: chiave, id: sessione.id, u };
     });
   }
+  // Codice di 6 cifre per scegliere una nuova password (vale 15 minuti), mandato per email.
+  // Lo usano «Password dimenticata?» nell'app e il tasto del pannello admin (supporto).
+  async mandaCodiceRecupero(email, rec, lingua) {
+    const st = this.ctx.storage;
+    const lg = MAIL_RECUPERO[lingua] ? lingua : "it";
+    const codice = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+    await st.put("rc:" + email, { h: hex(await crypto.subtle.digest("SHA-256", enc(codice + rec.id))), t: Date.now(), n: 0 });
+    const m = MAIL_RECUPERO[lg];
+    const { testo, html } = mailRecupero(m, rec.nick, codice, lg);
+    if (this.env.EMAIL) {
+      try {
+        await this.env.EMAIL.send({ from: { email: "noreply@cindrime.eu", name: "Allusive" }, to: email, subject: m[0], text: testo, html });
+        return true;
+      } catch (e) { console.log("recupera: Email Sending ha rifiutato l'invio", e && e.code, String(e && e.message).slice(0, 300)); return false; }
+    }
+    if (!this.env.RESEND_API_KEY) return false;
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST", headers: { authorization: "Bearer " + this.env.RESEND_API_KEY, "content-type": "application/json" },
+      body: JSON.stringify({ from: this.env.EMAIL_MITTENTE || "Allusive <noreply@cindrime.eu>", to: email, subject: m[0], text: testo, html }),
+    }).catch(e => ({ ok: false, status: 0, text: async () => String(e) }));
+    if (!r.ok) console.log("recupera: Resend ha rifiutato l'invio", r.status, (await r.text()).slice(0, 300));
+    return !!r.ok;
+  }
+
+  // Cancellazione completa di un account (richiesta da Apple e dalla privacy): la usano
+  // «Elimina account» nell'app e il tasto rosso del pannello admin (quando il giocatore lo chiede al supporto).
+  // Restano solo i pareri e le segnalazioni (24 mesi, vedi informativa) e i codici di idempotenza lk: senza dati personali.
+  async cancellaAccount(id, v) {
+    const st = this.ctx.storage;
+    for (const a of (await st.get("am:" + id)) || []) await st.put("am:" + a, ((await st.get("am:" + a)) || []).filter((x) => x !== id));
+    const club = await st.get("ucl:" + id);
+    if (club) {
+      const k = "cl:" + club.toLowerCase(), c = await st.get(k);
+      if (c) { c.membri = c.membri.filter((x) => x !== id); if (!c.membri.length) await st.delete(k); else { if (c.capo === id) c.capo = c.membri[0]; await st.put(k, c); } }
+    }
+    for (const [k, lg] of await st.list({ prefix: "lg:" + settimana() + ":" })) if (lg && lg.membri && lg.membri[id]) { delete lg.membri[id]; await st.put(k, lg); }
+    const email = String(v.email || "").toLowerCase();
+    const via = new Set();
+    // chiavi «prefisso:id» (e «prefisso:id:…»): profilo, salvataggio, regali, amici, club, economia, oggetti, sfide, rivali…
+    const conId = ["u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
+      "qualifica-gratis", "blk", "mv", "own", "trm", "tr-invio", "tr-parole", "dinv", "gc", "gcs", "cli", "rivale-attivo", "sfl", "dv", "gw", "mig", "ae",
+      "affinity-plus", "plusm", "nopub", "acc", "acq", "aeacq", "aec", "forziere", "fz", "rg", "rq", "tc", "cielo-duello"];
+    for (const pre of conId) {
+      via.add(pre + ":" + id);
+      for (const [k] of await st.list({ prefix: pre + ":" + id + ":" })) via.add(k);
+    }
+    // chiavi «prefisso:giorno/settimana:id» (classifiche settimanali e mensili, leghe, contatori del giorno)
+    for (const pre of ["pw:", "pm:", "lgd:", "lgp:", "lgr:", "lgdv:", "bgn:", "rgm:", "weekend:", "aeg:", "qualifica:", "tpg:", "vg:", "pgn:"])
+      for (const [k] of await st.list({ prefix: pre })) if (k.endsWith(":" + id)) via.add(k);
+    if (email) { via.add("e:" + email); via.add("rc:" + email); via.add("f:rc-" + email); }
+    if (v.email && v.email !== email) via.add("rc:" + v.email);
+    if (v.nick) via.add("n:" + v.nick);
+    if (v.codice) via.add("c:" + v.codice);
+    if (v.appleSub) via.add("siwa:" + v.appleSub);
+    for (const [k, x] of await st.list({ prefix: "s:" })) if (x && x.id === id) via.add(k);
+    // codici per le notifiche push di questo account (l'informativa privacy dice che spariscono con l'account)
+    for (const [k, x] of await st.list({ prefix: "pt:" })) if (x && x.id === id) via.add(k);
+    const tutte = [...via];
+    for (let i = 0; i < tutte.length; i += 128) await st.delete(tutte.slice(i, i + 128));
+    return tutte.length;
+  }
+
   async nuovaSessione(id) {
     const t = hex(crypto.getRandomValues(new Uint8Array(32)));
     await this.ctx.storage.put(await chiaveSessioneGioco(t), { id, at: this.adesso() });
@@ -3743,6 +3807,25 @@ export class Utenti extends DurableObject {
       if (!v) return J({ errore: "Giocatore non trovato." }, 404);
       v.admin = !!b.admin; await st.put("u:" + id, v);
       return J({ ok: true, admin: v.admin });
+    }
+    // Supporto (dicembre 2026): eliminare l'account di un giocatore che lo chiede per email,
+    // oppure mandargli di nuovo il codice per una nuova password. Mai sugli account admin.
+    if (p === "admin-elimina-account" || p === "admin-codice-password") {
+      if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
+      const nick = String(b.nick || "").trim().toLowerCase().replace(/^@/, "");
+      const id = await st.get("n:" + nick), v = id && (await st.get("u:" + id));
+      if (!v) return J({ errore: "Giocatore non trovato." }, 404);
+      if (v.admin) return J({ errore: "Gli account admin non si toccano da qui: prima togli il ruolo admin." }, 403);
+      if (p === "admin-elimina-account") {
+        if (String(b.conferma || "").trim().toLowerCase().replace(/^@/, "") !== v.nick) return J({ errore: "Per confermare scrivi esattamente il nome utente." }, 400);
+        return J({ ok: true, nick: v.nick, cancellate: await this.cancellaAccount(id, v) });
+      }
+      if (v.provider === "google" || v.provider === "apple") return J({ errore: "Questo account entra con " + (v.provider === "apple" ? "Apple" : "Google") + ": non ha una password. Digli di toccare «Accedi con " + (v.provider === "apple" ? "Apple" : "Google") + "»." }, 400);
+      const email = String(v.email || "").trim().toLowerCase();
+      if (!okMail(email)) return J({ errore: "Questo account non ha un'email valida." }, 400);
+      if (!this.env.EMAIL && !this.env.RESEND_API_KEY) return J({ errore: "Il recupero della password non è ancora attivo." }, 501);
+      if (!await this.mandaCodiceRecupero(email, v, v.lingua)) return J({ errore: "L'email non è partita: riprova tra poco." }, 502);
+      return J({ ok: true, nick: v.nick, email });
     }
     if (p === "admin-regalo") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
@@ -3854,21 +3937,7 @@ export class Utenti extends DurableObject {
       f.n++; await st.put("f:rc-" + email, f);
       const id = await st.get("e:" + email), rec = id && (await st.get("u:" + id));
       if (rec && rec.provider !== "google" && rec.provider !== "apple") {
-        const codice = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
-        await st.put("rc:" + email, { h: hex(await crypto.subtle.digest("SHA-256", enc(codice + rec.id))), t: Date.now(), n: 0 });
-        const m = MAIL_RECUPERO[MAIL_RECUPERO[b.lingua] ? b.lingua : "it"];
-        const { testo, html } = mailRecupero(m, rec.nick, codice, MAIL_RECUPERO[b.lingua] ? b.lingua : "it");
-        if (this.env.EMAIL) {
-          try {
-            await this.env.EMAIL.send({ from: { email: "noreply@cindrime.eu", name: "Allusive" }, to: email, subject: m[0], text: testo, html });
-          } catch (e) { console.log("recupera: Email Sending ha rifiutato l'invio", e && e.code, String(e && e.message).slice(0, 300)); }
-        } else {
-          const r = await fetch("https://api.resend.com/emails", {
-            method: "POST", headers: { authorization: "Bearer " + this.env.RESEND_API_KEY, "content-type": "application/json" },
-            body: JSON.stringify({ from: this.env.EMAIL_MITTENTE || "Allusive <noreply@cindrime.eu>", to: email, subject: m[0], text: testo, html }),
-          }).catch(e => ({ ok: false, status: 0, text: async () => String(e) }));
-          if (!r.ok) console.log("recupera: Resend ha rifiutato l'invio", r.status, (await r.text()).slice(0, 300));
-        }
+        await this.mandaCodiceRecupero(email, rec, b.lingua);
       }
       // stessa risposta che l'email esista o no (non si scopre chi è registrato)
       return J({ ok: true });
@@ -4038,29 +4107,7 @@ export class Utenti extends DurableObject {
     // ---- cancellazione dell'account (richiesta da Apple): tutto ciò che riguarda il giocatore sparisce dal server
     if (p === "elimina-account") {
       if (b.conferma !== "ELIMINA") return J({ errore: "Conferma mancante." }, 400);
-      const id = s.id, v = s.u;
-      for (const a of (await st.get("am:" + id)) || []) await st.put("am:" + a, ((await st.get("am:" + a)) || []).filter((x) => x !== id));
-      const club = await st.get("ucl:" + id);
-      if (club) {
-        const k = "cl:" + club.toLowerCase(), c = await st.get(k);
-        if (c) { c.membri = c.membri.filter((x) => x !== id); if (!c.membri.length) await st.delete(k); else { if (c.capo === id) c.capo = c.membri[0]; await st.put(k, c); } }
-      }
-      for (const [k, lg] of await st.list({ prefix: "lg:" + settimana() + ":" })) if (lg && lg.membri && lg.membri[id]) { delete lg.membri[id]; await st.put(k, lg); }
-      const via = ["u:" + id, "d:" + id, "r:" + id, "am:" + id, "ucl:" + id, "el:" + id, "de:" + id, "gi:" + id, "fl:" + id, "fe:" + id, "rc:" + (v.email || "")];
-      if (v.email) via.push("e:" + v.email.toLowerCase());
-      if (v.nick) via.push("n:" + v.nick);
-      // economia sul server: saldo, movimenti e proprietà delle espansioni (le chiavi di idempotenza lk: restano, senza dati personali)
-      via.push("eco:" + id, "percorso:" + id, "plus:" + id, "ticket-weekend:" + id, "podio-circuito:" + id, "affinita-quota:" + id, "qualifica-gratis:" + id);
-      for (const pre of ["mv:" + id + ":", "own:" + id + ":", "trm:" + id + ":", "tr-invio:" + id + ":", "tr-parole:" + id + ":"]) for (const [k] of await st.list({ prefix: pre })) via.push(k);
-      if (v.codice) via.push("c:" + v.codice);
-      if (v.appleSub) via.push("siwa:" + v.appleSub);
-      via.push("blk:" + id);
-      for (const pre of ["pw:", "pm:"]) for (const [k] of await st.list({ prefix: pre })) if (k.endsWith(":" + id)) via.push(k);
-      for (const [k, x] of await st.list({ prefix: "s:" })) if (x && x.id === id) via.push(k);
-      // codici per le notifiche push di questo account (l'informativa privacy dice che spariscono con l'account)
-      for (const [k, x] of await st.list({ prefix: "pt:" })) if (x && x.id === id) via.push(k);
-      for (const k of via) await st.delete(k);
-      return J({ ok: true, cancellate: via.length });
+      return J({ ok: true, cancellate: await this.cancellaAccount(s.id, s.u) });
     }
     // ---- idea 94: amici (con il codice AFF-…) e sfide dirette
     if (p === "amici") return J({ codice: (await this.conCodice(s.u)).codice, amici: await this.listaAmici(s.id) });
@@ -7415,6 +7462,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "categorie-proposte") return rac.fetch(new Request("https://x/api/categorie-proposte"));
       if (cosa === "categorie-esito" && req.method === "POST") return rac.fetch(new Request("https://x/api/categorie-esito", { method: "POST", body: await req.text() }));
       if (cosa === "segnalazione-chiudi" && req.method === "POST") return rac.fetch(new Request("https://x/api/segnalazioni", { method: "POST", body: await req.text() }));
+      if ((cosa === "elimina-account" || cosa === "codice-password") && req.method === "POST") return ut.fetch(new Request("https://x/api/acc/admin-" + cosa, { method: "POST", body: await req.text(), headers: { "x-admin": TOKEN } }));
       if ((cosa === "rinomina" || cosa === "blocca") && req.method === "POST") return ut.fetch(new Request("https://x/api/acc/admin-" + cosa, { method: "POST", body: await req.text(), headers: { "x-admin": TOKEN } }));
       if (cosa === "cruscotto") {
         const s = await (await rac.fetch(new Request("https://x/api/statistiche"))).json();
