@@ -52,8 +52,17 @@ Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompens
   // F5: dopo il terzo Daily vinto, a fine partita già chiusa, la finestra di Apple per la recensione
   if (p.modo == Modo.daily && p.risolta && !senzaPremi) unawaited(Recensione.dailyVinto());
   // promemoria del Daily: permesso di iOS chiesto una volta, dopo il primo Daily giocato
-  if (p.modo == Modo.daily) unawaited(Notifiche.dopoDaily(g.prefs));
+  if (p.modo == Modo.daily) unawaited(_notificheDopoDaily(g));
   return esito ?? false;
+}
+
+/// Dopo un Daily: permesso di iOS (una volta) e, se c'è, il token per le notifiche del pannello admin
+/// mandato al server, che così sa a chi inviarle e in che lingua.
+Future<void> _notificheDopoDaily(Gioco g) async {
+  await Notifiche.dopoDaily(g.prefs);
+  if (Notifiche.ora(g.prefs) == null || !g.account.registrato) return;
+  final token = await Notifiche.tokenPush();
+  if (token != null) await g.account.acc('push-token', {'token': token});
 }
 
 class _Fine extends StatelessWidget {

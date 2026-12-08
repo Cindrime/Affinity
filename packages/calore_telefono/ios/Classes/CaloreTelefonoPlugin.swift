@@ -5,12 +5,19 @@ import UIKit
 /// così Allusive passa da solo alla grafica Eco finché non torna fresco.
 public class CaloreTelefonoPlugin: NSObject, FlutterPlugin {
   private var canale: FlutterMethodChannel?
+  private var canalePush: FlutterMethodChannel?
+  private var attesaToken: FlutterResult?
 
   public static func register(with registrar: FlutterPluginRegistrar) {
     let canale = FlutterMethodChannel(name: "allusive/calore", binaryMessenger: registrar.messenger())
     let istanza = CaloreTelefonoPlugin()
     istanza.canale = canale
     registrar.addMethodCallDelegate(istanza, channel: canale)
+    // Notifiche mandate dal pannello admin (dicembre 2026): token APNs dell'iPhone, canale allusive/push.
+    let push = FlutterMethodChannel(name: "allusive/push", binaryMessenger: registrar.messenger())
+    istanza.canalePush = push
+    registrar.addMethodCallDelegate(istanza, channel: push)
+    registrar.addApplicationDelegate(istanza)
     NotificationCenter.default.addObserver(istanza, selector: #selector(cambiato),
       name: ProcessInfo.thermalStateDidChangeNotification, object: nil)
     NotificationCenter.default.addObserver(istanza, selector: #selector(cambiato),
@@ -33,8 +40,25 @@ public class CaloreTelefonoPlugin: NSObject, FlutterPlugin {
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     if call.method == "stato" {
       result(stato())
+    } else if call.method == "tokenPush" {
+      // il permesso l'ha già chiesto il gioco: qui solo la registrazione presso Apple
+      attesaToken?(nil)
+      attesaToken = result
+      DispatchQueue.main.async { UIApplication.shared.registerForRemoteNotifications() }
     } else {
       result(FlutterMethodNotImplemented)
     }
+  }
+
+  public func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+    let token = deviceToken.map { String(format: "%02x", $0) }.joined()
+    attesaToken?(token)
+    attesaToken = nil
+  }
+
+  public func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+    // succede con le build senza il permesso push di Apple (installate a mano): nessun token
+    attesaToken?(nil)
+    attesaToken = nil
   }
 }

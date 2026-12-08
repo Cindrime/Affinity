@@ -261,7 +261,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
               _voce(4, 'Leggi la pagella dei contenuti', Icons.rate_review_rounded, const Color(0xFFFFA86A)),
               _voce(5, 'Statistiche e uso dell’app', Icons.bar_chart_rounded, kCiano),
               _voce(12, 'Calibra le personalità e confronta i risultati', Icons.tune_rounded, kCiano),
-              _voce(6, 'Segnalazioni, errori e aggiornamenti', Icons.science_rounded, const Color(0xFFBBA6FF)),
+              _voce(6, 'Notifiche, segnalazioni, errori e aggiornamenti', Icons.science_rounded, const Color(0xFFBBA6FF)),
             ], const Color(0xFFFFA86A)),
             _gruppo('Surrexi e Shop', 'Espansioni e servizio dell’assistente', Icons.auto_awesome, [
               _voce(8, 'Crea, rivedi e pubblica espansioni', Icons.inventory_2_rounded, kOroChiaro),
@@ -3458,6 +3458,166 @@ class _BackupState extends State<_Backup> {
 
 
 /// Diagnostica: segnalazioni dei giocatori, errori dell'app, modalità più usate, versione da annunciare.
+/// Notifiche ai giocatori (Andrei, 8/12/2026): tasti con messaggi pronti e un messaggio libero
+/// scritto in italiano, tradotto dal server nelle altre 5 lingue, controllato qui e poi inviato.
+/// Ogni giocatore lo riceve nella lingua impostata nel gioco. Il promemoria delle 19 resta automatico.
+class _NotificheAdmin extends StatefulWidget {
+  final Gioco gioco;
+  const _NotificheAdmin({required this.gioco});
+  @override
+  State<_NotificheAdmin> createState() => _NotificheAdminState();
+}
+
+class _NotificheAdminState extends State<_NotificheAdmin> {
+  static const _nomiPronti = {
+    'daily': ('Daily pronto', Icons.wb_sunny_rounded),
+    'detective': ('Nuovo caso Detective', Icons.search_rounded),
+    'torneo': ('Torneo in partenza', Icons.emoji_events_rounded),
+    'festa': ('Evento speciale', Icons.celebration_rounded),
+    'ritorno': ('Torna a giocare', Icons.favorite_rounded),
+  };
+  static const _lingue = {'it': 'Italiano', 'en': 'English', 'es': 'Español', 'pt': 'Português', 'fr': 'Français', 'de': 'Deutsch'};
+  Map<String, dynamic>? _stato;
+  String? _errore;
+  bool _lavoro = false;
+  final _libero = TextEditingController();
+  Map<String, TextEditingController>? _traduzioni;
+
+  @override
+  void initState() {
+    super.initState();
+    _carica();
+  }
+
+  @override
+  void dispose() {
+    _libero.dispose();
+    for (final c in _traduzioni?.values ?? const <TextEditingController>[]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _carica() async {
+    final (j, e) = await widget.gioco.account.gestione('push');
+    if (mounted) setState(() { _stato = j; _errore = e; });
+  }
+
+  void _avviso(String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+
+  Future<void> _invia(Map<String, dynamic> corpo, String anteprima) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: const Color(0xFF201941),
+        title: Text('Inviare a tutti?', style: serif(20)),
+        content: Text('«$anteprima»\n\nArriva subito su tutti i telefoni che hanno dato il permesso, ognuno nella sua lingua.',
+            style: const TextStyle(color: kSmorto, height: 1.4)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Invia', style: TextStyle(color: kOroChiaro))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    setState(() => _lavoro = true);
+    final (j, e) = await widget.gioco.account.gestione('push', corpo);
+    if (!mounted) return;
+    setState(() => _lavoro = false);
+    _avviso(e ?? j?['errore']?.toString() ??
+        'Inviata a ${j?['inviate'] ?? 0} telefoni${(j?['tolti'] ?? 0) > 0 ? ' · ${j!['tolti']} non più attivi tolti' : ''}.');
+    _carica();
+  }
+
+  Future<void> _traduci() async {
+    final testo = _libero.text.trim();
+    if (testo.isEmpty) return;
+    setState(() => _lavoro = true);
+    final (j, e) = await widget.gioco.account.gestione('push-traduci', {'testo': testo});
+    if (!mounted) return;
+    setState(() {
+      _lavoro = false;
+      if (e != null) {
+        _avviso(e);
+        return;
+      }
+      final t = Map<String, dynamic>.from(j?['testi'] as Map? ?? const {});
+      _traduzioni = {for (final l in _lingue.keys) l: TextEditingController(text: '${t[l] ?? ''}')};
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final telefoni = (_stato?['telefoni'] as num?)?.toInt();
+    final chiave = _stato?['chiave'] == true;
+    final pronti = Map<String, dynamic>.from(_stato?['pronti'] as Map? ?? const {});
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: const Color(0xFF172036), borderRadius: BorderRadius.circular(14)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Notifiche ai giocatori', style: serif(19)),
+        const SizedBox(height: 6),
+        if (_errore != null)
+          ErroreCaricamento(_errore!, riprova: _carica)
+        else
+          Text(
+            _stato == null
+                ? 'Carico…'
+                : !chiave
+                    ? 'Manca la chiave APNs di Apple sul server: i tasti si attivano appena c\'è. Il promemoria del Daily alle 19 arriva comunque.'
+                    : '${telefoni ?? 0} telefoni con le notifiche attive. Ognuno riceve il messaggio nella sua lingua; il promemoria delle 19 resta automatico.',
+            style: const TextStyle(color: kSmorto, height: 1.4, fontSize: 13),
+          ),
+        const SizedBox(height: 10),
+        for (final e in _nomiPronti.entries)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: _Bottone(
+              testo: e.value.$1,
+              icona: e.value.$2,
+              colore: kOroChiaro,
+              attivo: chiave && !_lavoro,
+              onTap: () => _invia({'tipo': e.key}, '${(pronti[e.key] as Map?)?['it'] ?? e.value.$1}'),
+            ),
+          ),
+        const SizedBox(height: 8),
+        const Text('Messaggio tuo', style: TextStyle(color: kOroChiaro, fontWeight: FontWeight.w800)),
+        TextField(
+          controller: _libero,
+          maxLength: 240,
+          maxLines: 3,
+          minLines: 1,
+          style: const TextStyle(color: kTesto),
+          decoration: const InputDecoration(labelText: 'Scrivi in italiano'),
+          onChanged: (_) => setState(() => _traduzioni = null),
+        ),
+        _Bottone(testo: 'Traduci nelle 6 lingue', icona: Icons.translate, colore: kOroChiaro, attivo: !_lavoro, onTap: _traduci),
+        if (_traduzioni != null) ...[
+          const SizedBox(height: 10),
+          const Text('Controlla e correggi se serve:', style: TextStyle(color: kSmorto, fontSize: 13)),
+          for (final l in _lingue.entries)
+            TextField(
+              controller: _traduzioni![l.key],
+              maxLines: 3,
+              minLines: 1,
+              style: const TextStyle(color: kTesto, fontSize: 14),
+              decoration: InputDecoration(labelText: l.value),
+            ),
+          const SizedBox(height: 10),
+          _Bottone(
+            testo: 'Invia a tutti',
+            icona: Icons.send_rounded,
+            colore: kOro,
+            attivo: chiave && !_lavoro,
+            onTap: () => _invia({'testi': {for (final e in _traduzioni!.entries) e.key: e.value.text.trim()}}, _traduzioni!['it']!.text.trim()),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
 class _Diagnostica extends StatefulWidget {
   final Gioco gioco;
   const _Diagnostica({required this.gioco});
@@ -3530,6 +3690,7 @@ class _DiagnosticaState extends State<_Diagnostica> with AutomaticKeepAliveClien
       color: kOro,
       onRefresh: _aggiorna,
       child: ListView(padding: const EdgeInsets.fromLTRB(12, 4, 12, 24), children: [
+        _NotificheAdmin(gioco: widget.gioco),
         _titolo(_erroreProblemi == null ? 'Segnalazioni dei giocatori · $nuovi da guardare' : 'Segnalazioni dei giocatori'),
         if (_erroreProblemi != null) ErroreCaricamento(_erroreProblemi!, riprova: _aggiorna)
         else if (_problemi.isEmpty) const Text('Nessuna segnalazione.', style: TextStyle(color: kSmorto)),
