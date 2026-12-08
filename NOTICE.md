@@ -6,9 +6,9 @@ mostrato nell'app: è la nota di licenza conservata nel repository.
 
 ## Modello linguistico di base
 
-Il modello linguistico di Surrexi è stato addestrato a partire dal modello
-open source Qwen3.5-9B (© Alibaba Cloud; sul pod nella versione quantizzata
-RedHatAI/Qwen3.5-9B-quantized.w4a16), rilasciato sotto licenza
+Il modello linguistico di Surrexi è stato addestrato a partire da un modello
+open source della famiglia Qwen (© Alibaba Cloud; da dicembre 2026
+Qwen4-35B-A3B, prima Qwen3.5-9B), rilasciato sotto licenza
 Apache License 2.0 (<https://www.apache.org/licenses/LICENSE-2.0>), poi
 sottoposto a un ulteriore addestramento e affinamento specifico per
 diventare Surrexi. Il nome "Surrexi", l'app Allusive, il suo codice, i suoi
@@ -17,10 +17,8 @@ non sono affiliati né sponsorizzati da Alibaba Cloud o dal progetto Qwen.
 
 Copia della licenza Apache 2.0: <https://www.apache.org/licenses/LICENSE-2.0>
 
-## Voce
-
-La voce di Surrexi usa Qwen3-TTS-12Hz-1.7B-Base (© Alibaba Cloud), licenza
-Apache License 2.0.
+Il testo mostrato ai giocatori sta in Impostazioni → Crediti e licenze
+(apps/gioco/lib/schermate/crediti.dart); privacy e termini in strumenti/legale/.
 
 ## Dati con licenza «stessa licenza» (CC BY-SA)
 

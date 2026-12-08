@@ -3931,6 +3931,8 @@ export class Utenti extends DurableObject {
       if (v.codice) via.push("c:" + v.codice);
       for (const pre of ["pw:", "pm:"]) for (const [k] of await st.list({ prefix: pre })) if (k.endsWith(":" + id)) via.push(k);
       for (const [k, x] of await st.list({ prefix: "s:" })) if (x && x.id === id) via.push(k);
+      // codici per le notifiche push di questo account (l'informativa privacy dice che spariscono con l'account)
+      for (const [k, x] of await st.list({ prefix: "pt:" })) if (x && x.id === id) via.push(k);
       for (const k of via) await st.delete(k);
       return J({ ok: true, cancellate: via.length });
     }

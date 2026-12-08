@@ -2,11 +2,11 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import '../widget/marchio.dart';
 import '../widget/google_web_stub.dart' if (dart.library.js_interop) '../widget/google_web.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../servizi/account.dart' show kGoogleWebClientId;
 import '../servizi/dati.dart';
 import '../tema.dart';
 import 'home.dart';
+import '../servizi/legale.dart';
 import '../servizi/lingua.dart';
 
 enum _Fase { scelta, crea, entra }
@@ -320,12 +320,12 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
           child: Wrap(alignment: WrapAlignment.center, children: [
             Text(tr('Creando l\'account accetti i '), style: TextStyle(color: kSmorto, fontSize: 12.5)),
             GestureDetector(
-              onTap: () => launchUrl(Uri.parse('https://affinity.sascau1607.workers.dev/legale/termini.html'), mode: LaunchMode.inAppBrowserView),
+              onTap: () => apriPaginaLegale('termini'),
               child: Text(tr('termini d\'uso'), style: TextStyle(color: kCiano, fontSize: 12.5, decoration: TextDecoration.underline)),
             ),
             Text(tr(' e leggi l\''), style: TextStyle(color: kSmorto, fontSize: 12.5)),
             GestureDetector(
-              onTap: () => launchUrl(Uri.parse('https://affinity.sascau1607.workers.dev/legale/privacy.html'), mode: LaunchMode.inAppBrowserView),
+              onTap: () => apriPaginaLegale('privacy'),
               child: Text(tr('informativa privacy'), style: TextStyle(color: kCiano, fontSize: 12.5, decoration: TextDecoration.underline)),
             ),
           ]),

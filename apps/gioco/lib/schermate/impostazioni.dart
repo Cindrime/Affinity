@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
 import '../servizi/qualita_vfx.dart';
@@ -9,6 +8,7 @@ import 'tutorial.dart';
 import 'studio_vfx.dart';
 import 'crediti.dart';
 import '../servizi/diagnostica.dart';
+import '../servizi/legale.dart';
 import '../servizi/lingua.dart';
 import '../widget/pannello_account.dart';
 
@@ -216,12 +216,12 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                   ListTile(
                     leading: const Icon(Icons.privacy_tip_outlined, color: kOro),
                     title: Text(tr('Informativa privacy'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                    onTap: () => launchUrl(Uri.parse('https://affinity.sascau1607.workers.dev/legale/privacy.html'), mode: LaunchMode.inAppBrowserView),
+                    onTap: () => apriPaginaLegale('privacy'),
                   ),
                   ListTile(
                     leading: const Icon(Icons.gavel_outlined, color: kOro),
                     title: Text(tr('Termini d\'uso'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                    onTap: () => launchUrl(Uri.parse('https://affinity.sascau1607.workers.dev/legale/termini.html'), mode: LaunchMode.inAppBrowserView),
+                    onTap: () => apriPaginaLegale('termini'),
                   ),
                   ListTile(
                     leading: const Icon(Icons.copyright_outlined, color: kOro),
