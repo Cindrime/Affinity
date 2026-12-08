@@ -390,7 +390,7 @@ async function serviziSurrexi(env) {
   const pub = await (await ut.fetch(new Request("https://x/api/acc/pubblicita-regole", { method: "POST", body: "{}" }))).json().catch(() => ({}));
   const guadagni = !!(pub && pub.guadagni);
   const g = (v) => (!guadagni && v === "soldi" ? "spenta" : m(v));
-  return { chat: g(s.chat), plus: g(s.plus), soldiPronti: guadagni && !!(pg && pg.configurato && pg.attivi), guadagni, messaggio: EcoC.VIAGGIO_SURREXI };
+  return { chat: g(s.chat), plus: g(s.plus), creazioni: s.creazioni === true, soldiPronti: guadagni && !!(pg && pg.configurato && pg.attivi), guadagni, messaggio: EcoC.VIAGGIO_SURREXI };
 }
 
 async function avviaPodSeSpento(stub, podurlConosciuto) {
@@ -7371,6 +7371,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         if (req.method === "POST") {
           let corpo; try { corpo = JSON.parse((await req.text()) || "{}"); } catch (e) { return J({ errore: "json" }, 400); }
           const prima = await serviziSurrexi(env), nuovo = {};
+          if (corpo.creazioni != null) nuovo.creazioni = corpo.creazioni === true;
           for (const k of ["chat", "plus"]) if (corpo[k] != null) {
             if (!EcoC.MODI_SURREXI.includes(corpo[k])) return J({ errore: "Scelta non valida." }, 400);
             if (corpo[k] === "soldi" && !prima.soldiPronti) return J({ errore: "I pagamenti con soldi veri non sono ancora pronti: prima va preparato l'App Store." }, 409);

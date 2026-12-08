@@ -95,7 +95,8 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
             ),
             PulsanteOro(tr('Sorprendimi'), altezza: 46, dimensione: 16, onTap: _sorprendimi),
             const SizedBox(height: 14),
-            for (final c in cat.keys) _categoria(c, cat[c]!),
+            // niente «in arrivo»: le categorie e gli argomenti senza enigmi non si mostrano finché non ce ne sono
+            for (final c in cat.keys) if (g.quantiIn(c).$1 > 0) _categoria(c, cat[c]!),
           ]),
         ),
       ),
@@ -144,7 +145,7 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
           const Divider(height: 1, color: Color(0x33D5AF6A)),
           if (tot > 0) _riga(tr('Tutta la categoria'), tot, liberi, () => _gioca(c), forte: true),
           for (final s in subs)
-            () {
+            if (g.quantiIn(c, s).$1 > 0) () {
               final (t, l) = g.quantiIn(c, s);
               return _riga(nomeCategoria(s), t, l, t == 0 ? null : () => _gioca(c, s), medaglia: Modi(g.progressi).medaglieCategorie.contains('$c|$s'));
             }(),

@@ -168,11 +168,6 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
             child: Text(tr('Gli acquisti non sono disponibili finché l’App Store non è pronto. I regali dell\'admin funzionano già.'),
                 style: TextStyle(color: kSmorto, fontSize: 12.5)),
           ),
-        if (!incluso && !soldi && s['scritture'] == false)
-          Padding(
-            padding: EdgeInsets.only(top: 6),
-            child: Text(tr('Gli acquisti con le monete si attivano a breve. I regali dell\'admin funzionano già.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
-          ),
       ])),
       const SizedBox(height: 12),
       for (final e in offerte.entries)
