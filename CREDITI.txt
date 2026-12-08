@@ -123,4 +123,4 @@ Musica ambient e segnali di gioco: composizione e montaggio per AFFINITY con cam
 Tolti dall'app plurali e sinonimi del Wikizionario: ora li scrive strumenti/lingue/forme_it.py (regole dell'italiano + eccezioni scritte a mano).
 Il Worker non pubblica più diz/, neural/, data/knowledge.p*.json e lezioni_*.json (restano solo nel repository).
 Testi del server con Workers AI: Mistral Small 3.1 e Qwen3 30B A3B (Apache 2.0) al posto di Llama e Gemma.
-Restano da sostituire: vettori italiani (fastText cc.it.300, CC BY-SA 3.0) e affinita.bin che ne deriva.
+Vettori italiani rifatti come le altre 5 lingue: fastText (MIT) addestrato da noi sulle frasi Leipzig news 2023 (CC BY), workflow vettori-italiani su GitHub; vocabolario, vettori, evidenze e affinita.bin ricalcolati (confronto in strumenti/lingue/vettori_it/confronto.md).

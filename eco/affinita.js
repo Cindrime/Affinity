@@ -19,7 +19,8 @@ export const percorsoDati = '/apps/gioco/assets/dati/';
 
 export function indicizza(vocabolario, extra, base, extraVettori) {
   const parole = [...vocabolario.split('\n'), ...extra];
-  const dimensioni = 300;
+  // 300 per i vecchi vettori italiani, 150 per quelli addestrati da noi: si ricava dai file.
+  const dimensioni = Math.round((base.length + extraVettori.length) / parole.length);
   const vettori = new Int8Array(base.length + extraVettori.length);
   vettori.set(base);
   vettori.set(extraVettori, base.length);
