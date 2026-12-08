@@ -1,7 +1,7 @@
 {
   "_nota": "Dati del titolare usati in privacy, termini e supporto (6 lingue). Compila i tre campi DA COMPLETARE e rilancia: python3 strumenti/legale/genera.py",
-  "nome": "[DA COMPLETARE: nome e cognome o nome dell'attività]",
-  "indirizzo": "[DA COMPLETARE: città e paese]",
-  "email": "[DA COMPLETARE: email di supporto]",
+  "nome": "Andrei Marian Sascau",
+  "indirizzo": "Staranzano (GO), Italia",
+  "email": "supporto@cindrime.eu",
   "aggiornato": "2026-12-08"
 }

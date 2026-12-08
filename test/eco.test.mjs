@@ -586,6 +586,7 @@ test("movimenti dell'app: fissi decisi dal server, tetti, una volta, spese, ruot
   assert.equal((await mv("spesa:cornice", { monete: s + 1 })).status, 402, "spesa oltre il saldo");
   assert.equal((await mv("spesa:cornice", { monete: 150 })).j.saldo.monete, s - 150);
   s -= 150;
+  assert.equal((await mv("spesa:aiuto-scudo", { monete: 1 })).status, 409, "prezzo degli aiuti fisso sul server");
   const r1 = await a.chiama("/api/acc/ruota-gira", { token: g.token, corpo: { gratis: true, chiave: "giro-0001" } });
   assert.equal(r1.status, 200); assert.ok(r1.j.indice >= 0 && r1.j.indice < 8);
   assert.equal((await a.chiama("/api/acc/ruota-gira", { token: g.token, corpo: { gratis: true, chiave: "giro-0002" } })).status, 409, "un giro gratis al giorno");

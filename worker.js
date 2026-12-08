@@ -3781,7 +3781,7 @@ export class Utenti extends DurableObject {
         const m = MAIL_RECUPERO[MAIL_RECUPERO[b.lingua] ? b.lingua : "it"];
         const r = await fetch("https://api.resend.com/emails", {
           method: "POST", headers: { authorization: "Bearer " + this.env.RESEND_API_KEY, "content-type": "application/json" },
-          body: JSON.stringify({ from: this.env.EMAIL_MITTENTE || "Allusive <noreply@giveme1m.it>", to: email, subject: m[0],
+          body: JSON.stringify({ from: this.env.EMAIL_MITTENTE || "Allusive <noreply@cindrime.eu>", to: email, subject: m[0],
             text: m[1].replace("{nick}", rec.nick).replace("{codice}", codice) }),
         }).catch(e => ({ ok: false, status: 0, text: async () => String(e) }));
         // esito visibile nei log del Worker (Cloudflare → affinity → Logs) se Resend rifiuta l'invio

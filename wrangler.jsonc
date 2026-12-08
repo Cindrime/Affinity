@@ -1,6 +1,8 @@
 {
   "name": "affinity",
   "main": "eco/worker_avventure.js",
+  "workers_dev": true,
+  "routes": [{ "pattern": "cindrime.eu", "custom_domain": true }, { "pattern": "www.cindrime.eu", "custom_domain": true }],
   "compatibility_date": "2025-11-01",
   "build": { "command": "node strumenti/web/prepara.mjs" },
   "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*", "/pod/*"] },

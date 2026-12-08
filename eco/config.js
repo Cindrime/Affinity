@@ -248,6 +248,9 @@ export const VOCI = {
 export const PREMI_ACCESSO = [10, 15, 20, 25, 30, 40, 50];
 export const TETTO_GUADAGNI_GIORNO = 2000; // somma di tutte le voci a tetto/fisse in un giorno
 export const SPESA_MAX = 5000;
+// prezzi della scheda «Aiuti» del negozio (uguali alle costanti in schermate/negozio.dart): per queste voci il server
+// accetta solo l'importo giusto. Gettoni e scudi restano sul telefono, qui si controllano le monete.
+export const PREZZI_AIUTI = { "aiuto-gettoni3": 75, "aiuto-gettoni10": 200, "aiuto-scudo": 120, "esploratore": 250 };
 export const RUOTA = [
   { nome: "20 monete", peso: 30, monete: 20 }, { nome: "1 gettone", peso: 18, gettoni: 1 }, { nome: "50 monete", peso: 18, monete: 50 },
   { nome: "1 scudo", peso: 12, scudi: 1 }, { nome: "100 monete", peso: 10, monete: 100 }, { nome: "3 gettoni", peso: 7, gettoni: 3 },
