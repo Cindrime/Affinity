@@ -52,7 +52,7 @@ jobs:
         run: |
           flutter pub get
           flutter analyze --no-fatal-infos --no-fatal-warnings
-          flutter test test/vfx_test.dart test/schermo_test.dart test/premio_accesso_test.dart test/tastiera_interazione_test.dart test/classica_indizi_test.dart test/pubblicita_test.dart test/guadagni_spenti_test.dart
+          flutter test test/vfx_test.dart test/schermo_test.dart test/premio_accesso_test.dart test/tastiera_interazione_test.dart test/classica_indizi_test.dart test/pubblicita_test.dart test/guadagni_spenti_test.dart test/parere_test.dart test/recensione_test.dart
   android:
     # Andrei: di solito solo il file per iPhone; l'apk si costruisce lanciando a mano con «android» acceso
     if: ${{ inputs.android == true }}
@@ -159,6 +159,7 @@ jobs:
           # ATT: senza questa frase iOS chiude l'app quando la pubblicità chiede il permesso di tracciamento
           /usr/libexec/PlistBuddy -c "Add :NSUserTrackingUsageDescription string 'Se lo permetti, le pubblicità e i video con premio possono essere più adatti a te. Allusive non vende i tuoi dati.'" $P || true
           /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'Allusive usa il microfono solo quando tocchi il tasto per dettare una parola.'" $P || true
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Allusive apre le tue foto solo quando scegli una schermata da allegare a un parere.'" $P || true
           /usr/libexec/PlistBuddy -c "Add :NSSpeechRecognitionUsageDescription string 'Allusive trasforma in testo la parola che detti, per scriverla al posto tuo.'" $P || true
           /usr/libexec/PlistBuddy -c "Add :SKAdNetworkItems array" $P
           /usr/libexec/PlistBuddy -c "Add :SKAdNetworkItems:0 dict" $P

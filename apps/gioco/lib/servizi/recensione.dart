@@ -6,14 +6,18 @@ import '../versione.dart';
 
 /// Richiesta di recensione sull'App Store (proposta F5).
 ///
-/// Dopo il terzo Daily vinto (contati sul telefono), alla chiusura della fine partita, l'app chiede
-/// una valutazione con la finestra di sistema di Apple: al massimo una volta per versione dell'app.
+/// In un momento felice, alla chiusura della fine di un Daily vinto, l'app chiede una valutazione con la
+/// finestra di sistema di Apple: solo dalla quinta partita in poi e solo se il giocatore ha una serie Daily
+/// di almeno 3 giorni oppure ha vinto almeno 3 Daily; al massimo una volta per versione dell'app.
+/// Non dipende MAI dal voto dato in «Invia un parere» (Apple e Google vietano di filtrare le recensioni).
 /// Apple stessa la mostra al massimo 3 volte l'anno e mai a chi le ha spente nelle impostazioni,
 /// quindi il giocatore non viene mai disturbato in partita né più spesso di così.
 class Recensione {
   Recensione._();
 
   static const vittorieMinime = 3;
+  static const serieMinima = 3;
+  static const partiteMinime = 5;
   static const _chiaveVinti = 'recensione-daily-vinti';
   static const _chiaveVersione = 'recensione-chiesta-versione';
 
@@ -22,13 +26,15 @@ class Recensione {
   static Future<void> Function()? chiediPerProva;
 
   /// Da chiamare quando si chiude la fine di un Daily risolto. Vero se ha chiesto la recensione.
-  static Future<bool> dailyVinto({SharedPreferences? prefs, String? versione}) async {
+  /// [partite] sono le partite giocate in tutto, [serie] la serie Daily di adesso.
+  static Future<bool> dailyVinto({SharedPreferences? prefs, String? versione, int partite = partiteMinime, int serie = 0}) async {
     if (chiediPerProva == null && (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS)) return false;
     try {
       final p = prefs ?? await SharedPreferences.getInstance();
       final vinti = (p.getInt(_chiaveVinti) ?? 0) + 1;
       await p.setInt(_chiaveVinti, vinti);
-      if (vinti < vittorieMinime) return false;
+      if (partite < partiteMinime) return false;
+      if (vinti < vittorieMinime && serie < serieMinima) return false;
       final v = versione ?? (await VersioneApp.installata)?.versione;
       if (v == null || p.getString(_chiaveVersione) == v) return false;
       if (chiediPerProva != null) {

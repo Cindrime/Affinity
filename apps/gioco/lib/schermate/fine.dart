@@ -20,6 +20,7 @@ import '../widget/voto_enigma.dart';
 import '../servizi/lingua.dart';
 import '../servizi/notifiche.dart';
 import '../servizi/recensione.dart';
+import '../servizi/parere.dart';
 import 'dart:async' show unawaited;
 
 String _linkSfida(Enigma enigma) =>
@@ -42,6 +43,10 @@ String? _statisticheDifficolta(Map<String, dynamic>? dati) {
 /// Fine partita nello stile del gioco web: la parola, la definizione (resta leggibile
 /// finché non si va avanti), stelle e punti. Restituisce true per il prossimo enigma.
 Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompensa r, {String? uscita, String? continua, Commento? commento, bool percorsoSolo = false, bool salvaRivincita = false, bool senzaPremi = false, int? stelle, String? regolaStelle}) async {
+  // «Ti piace Allusive?»: una volta sola, dalla quinta partita, in fondo alla fine partita
+  final invito = !senzaPremi && Parere.invitoDaMostrare(g.prefs, g.progressi.partite);
+  if (invito) await Parere.invitoVisto(g.prefs);
+  if (!context.mounted) return false;
   final esito = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
@@ -49,10 +54,13 @@ Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompens
     isDismissible: false,
     enableDrag: false,
     backgroundColor: Colors.transparent,
-    builder: (c) => _Fine(p: p, g: g, r: r, uscita: uscita, continua: continua, commento: commento, percorsoSolo: percorsoSolo, salvaRivincita: salvaRivincita, senzaPremi: senzaPremi, stelle: stelle, regolaStelle: regolaStelle),
+    builder: (c) => _Fine(invitoParere: invito, p: p, g: g, r: r, uscita: uscita, continua: continua, commento: commento, percorsoSolo: percorsoSolo, salvaRivincita: salvaRivincita, senzaPremi: senzaPremi, stelle: stelle, regolaStelle: regolaStelle),
   );
   // F5: dopo il terzo Daily vinto, a fine partita già chiusa, la finestra di Apple per la recensione
-  if (p.modo == Modo.daily && p.risolta && !senzaPremi) unawaited(Recensione.dailyVinto());
+  // (mai insieme all'invito a dare un parere, per non chiedere due cose alla volta)
+  if (p.modo == Modo.daily && p.risolta && !senzaPremi && !invito) {
+    unawaited(Recensione.dailyVinto(partite: g.progressi.partite, serie: g.progressi.serieDaily));
+  }
   // promemoria del Daily: permesso di iOS chiesto una volta, dopo il primo Daily giocato
   if (p.modo == Modo.daily) unawaited(_notificheDopoDaily(g));
   return esito ?? false;
@@ -74,11 +82,13 @@ class _Fine extends StatelessWidget {
   final String? uscita, continua;
   final Commento? commento;
   final bool percorsoSolo, salvaRivincita, senzaPremi;
+  /// Mostra in fondo l'invito «Ti piace Allusive? Dicci cosa ne pensi» (una volta sola nella vita del gioco).
+  final bool invitoParere;
   /// Stelle di una modalità con regole sue (Avventura: dagli indizi), al posto di quelle della partita.
   final int? stelle;
   final String? regolaStelle;
   int get _stelle => stelle ?? p.stelle;
-  const _Fine({this.stelle, this.regolaStelle, required this.percorsoSolo, required this.salvaRivincita, required this.senzaPremi,required this.p, required this.g, required this.r, this.uscita, this.continua, this.commento});
+  const _Fine({this.invitoParere = false, this.stelle, this.regolaStelle, required this.percorsoSolo, required this.salvaRivincita, required this.senzaPremi,required this.p, required this.g, required this.r, this.uscita, this.continua, this.commento});
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +120,11 @@ class _Fine extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         bottomNavigationBar: SafeArea(top: false,
-          child: Padding(padding: const EdgeInsets.all(10), child: azioni)),
+          child: Padding(padding: const EdgeInsets.all(10), child: Column(mainAxisSize: MainAxisSize.min, children: [
+            if (invitoParere) Padding(padding: const EdgeInsets.only(bottom: 10),
+              child: InvitoParere(onApri: () => Parere.apri(context, g, dove: 'Fine partita'))),
+            azioni,
+          ]))),
         body: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Stack(children: [

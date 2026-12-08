@@ -36,6 +36,8 @@ class SchermataAdmin extends StatefulWidget {
   final Map<String, dynamic>? numeriniProva;
   final List<Map<String, dynamic>>? registroProva;
   final List<Map<String, dynamic>>? backupProva;
+  /// Prove: come la risposta di /api/gestione/pareri.
+  final Map<String, dynamic>? pareriProva;
   final int schedaIniziale;
   final bool dettaglio;
   const SchermataAdmin({
@@ -51,6 +53,7 @@ class SchermataAdmin extends StatefulWidget {
     this.numeriniProva,
     this.registroProva,
     this.backupProva,
+    this.pareriProva,
     this.schedaIniziale = 0,
     this.dettaglio = false,
   });
@@ -59,7 +62,7 @@ class SchermataAdmin extends StatefulWidget {
 }
 
 class _SchermataAdminState extends State<SchermataAdmin> {
-  static const _nomi = ['Enigmi', 'Catalogo', 'Segnalati', 'Categorie', 'Pagella', 'Numeri', 'Diagnostica', 'Giocatori e regali', 'Espansioni', 'Parole', 'Surrexi', 'Casi Detective', 'Rivali di Allusive', 'Aspetto, premi e negozio', 'Registro azioni', 'Backup', 'Guadagni e pubblicità'];
+  static const _nomi = ['Enigmi', 'Catalogo', 'Segnalati', 'Categorie', 'Pagella', 'Numeri', 'Diagnostica', 'Giocatori e regali', 'Espansioni', 'Parole', 'Surrexi', 'Casi Detective', 'Rivali di Allusive', 'Aspetto, premi e negozio', 'Registro azioni', 'Backup', 'Guadagni e pubblicità', 'Pareri dei giocatori'];
 
   List<Widget> get _pagine => [
     _Enigmi(gioco: widget.gioco, prova: widget.enigmiProva),
@@ -79,6 +82,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
     _RegistroAzioni(gioco: widget.gioco, prova: widget.registroProva),
     _BackupPagina(gioco: widget.gioco, prova: widget.backupProva),
     ListView(padding: const EdgeInsets.all(16), children: [PannelloPubblicita(gioco: widget.gioco)]),
+    _Pareri(gioco: widget.gioco, prova: widget.pareriProva),
   ];
 
   // ---- numerini (dicembre 2026): quante cose aspettano l'admin in ogni sezione, come i pallini rossi delle app
@@ -111,6 +115,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
         6 => _n('problemi') + _n('errori'),
         9 => _n('parole'),
         11 => _n('casi'),
+        17 => _n('pareri'),
         _ => 0,
       };
 
@@ -143,6 +148,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
       if (_n('enigmi') > 0) '${_n('enigmi')} enigmi da decidere',
       if (_n('segnalati') > 0) '${_n('segnalati')} segnalazioni',
       if (_n('casi') > 0) '${_n('casi')} gialli',
+      if (_n('pareri') > 0) '${_n('pareri')} pareri nuovi',
       if (_n('parole') > 0) '${_n('parole')} parole',
       if (_n('categorie') > 0) '${_n('categorie')} categorie',
       if (_n('problemi') + _n('errori') > 0) '${_n('problemi') + _n('errori')} problemi o errori nuovi',
@@ -195,6 +201,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
               numeriniProva: widget.numeriniProva,
               registroProva: widget.registroProva,
               backupProva: widget.backupProva,
+              pareriProva: widget.pareriProva,
               schedaIniziale: indice,
               dettaglio: true),
             ));
@@ -257,6 +264,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
               _voce(11, 'Approva o rimanda i gialli del Detective', Icons.manage_search_rounded, const Color(0xFFFFA86A)),
             ], kCiano),
             _gruppo('Community', 'Supporto ai giocatori', Icons.groups_rounded, [
+              _voce(17, 'Stelle, commenti e foto da «Invia un parere»', Icons.reviews_rounded, kArancio),
               _voce(7, 'Cerca giocatori e invia regali', Icons.card_giftcard_rounded, const Color(0xFFFFC2E8)),
             ], const Color(0xFFFFC2E8)),
             _gruppo('Controllo e qualità', 'Numeri, feedback e aggiornamenti', Icons.insights_rounded, [
@@ -3616,6 +3624,172 @@ class _NotificheAdminState extends State<_NotificheAdmin> {
             onTap: () => _invia({'testi': {for (final e in _traduzioni!.entries) e.key: e.value.text.trim()}}, _traduzioni!['it']!.text.trim()),
           ),
         ],
+      ]),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- pareri dei giocatori
+
+/// «Invia un parere» (dicembre 2026): stelle, testo e foto, con lingua, modello di iPhone e versione.
+class _Pareri extends StatefulWidget {
+  final Gioco gioco;
+  final Map<String, dynamic>? prova;
+  const _Pareri({required this.gioco, this.prova});
+  @override
+  State<_Pareri> createState() => _PareriState();
+}
+
+class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
+  Map<String, dynamic>? _dati;
+  String? _errore;
+  /// 0 = tutti, 1-5 = solo quel voto
+  int _filtro = 0;
+
+  static const _bandiere = {'it': '🇮🇹', 'en': '🇬🇧', 'es': '🇪🇸', 'pt': '🇧🇷', 'fr': '🇫🇷', 'de': '🇩🇪'};
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void initState() {
+    super.initState();
+    _aggiorna();
+  }
+
+  Future<void> _aggiorna([Map<String, dynamic>? corpo]) async {
+    if (widget.prova != null) {
+      setState(() => _dati = widget.prova);
+      return;
+    }
+    final (j, e) = await widget.gioco.account.gestione('pareri', corpo);
+    if (!mounted) return;
+    setState(() {
+      _errore = e;
+      if (j != null) _dati = j;
+    });
+  }
+
+  List<Map<String, dynamic>> get _pareri => [for (final x in _dati?['pareri'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
+
+  Future<void> _foto(Map<String, dynamic> x) async {
+    final (j, e) = await widget.gioco.account.gestione('pareri', {'foto': x['id']});
+    if (!mounted) return;
+    final b = j?['foto'] as String?;
+    if (b == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e ?? 'Foto non trovata.')));
+      return;
+    }
+    await showDialog<void>(context: context, builder: (c) => Dialog(
+      backgroundColor: Colors.black,
+      insetPadding: const EdgeInsets.all(12),
+      child: GestureDetector(onTap: () => Navigator.pop(c),
+        child: InteractiveViewer(child: Image.memory(base64Decode(b), fit: BoxFit.contain))),
+    ));
+  }
+
+  Widget _stelle(int? n, {double dim = 16}) => Row(mainAxisSize: MainAxisSize.min, children: [
+        for (var i = 1; i <= 5; i++)
+          Icon(n != null && i <= n ? Icons.star_rounded : Icons.star_outline_rounded, size: dim, color: n != null && i <= n ? kArancio : const Color(0xFF51477F)),
+      ]);
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    if (_dati == null && _errore == null) return const Center(child: CircularProgressIndicator(color: kOro));
+    final tutti = _pareri;
+    final visti = _filtro == 0 ? tutti : tutti.where((x) => x['stelle'] == _filtro).toList();
+    final conta = {for (var i = 1; i <= 5; i++) i: tutti.where((x) => x['stelle'] == i).length};
+    final nuovi = tutti.where((x) => x['stato'] == 'nuovo').length;
+    return RefreshIndicator(
+      color: kOro,
+      onRefresh: _aggiorna,
+      child: ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 24), children: [
+        if (_errore != null) ErroreCaricamento(_errore!, riprova: _aggiorna),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: const Color(0xFF1B1738), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFF3F3578))),
+          child: Row(children: [
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(_dati?['media'] == null ? '–' : '${_dati!['media']}'.replaceAll('.', ','), style: serif(34)),
+              _stelle(((_dati?['media'] as num?) ?? 0).round(), dim: 18),
+              const SizedBox(height: 2),
+              Text('${_dati?['votati'] ?? 0} voti · ${tutti.length} pareri', style: const TextStyle(color: kSmorto, fontSize: 12)),
+            ]),
+            const SizedBox(width: 16),
+            Expanded(child: Column(children: [
+              for (var i = 5; i >= 1; i--)
+                Row(children: [
+                  SizedBox(width: 14, child: Text('$i', style: const TextStyle(color: kSmorto, fontSize: 12))),
+                  Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(
+                    value: tutti.isEmpty ? 0 : conta[i]! / tutti.length, minHeight: 7, color: kArancio, backgroundColor: const Color(0x22FFFFFF)))),
+                  SizedBox(width: 30, child: Text('${conta[i]}', textAlign: TextAlign.right, style: const TextStyle(color: kOroChiaro, fontSize: 12))),
+                ]),
+            ])),
+          ]),
+        ),
+        const SizedBox(height: 10),
+        SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
+          for (final f in [0, 5, 4, 3, 2, 1])
+            Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(
+              label: f == 0 ? const Text('Tutti') : Row(mainAxisSize: MainAxisSize.min, children: [
+                Text('$f'),
+                Icon(Icons.star_rounded, size: 15, color: _filtro == f ? const Color(0xFF21132A) : kArancio),
+              ]),
+              showCheckmark: false,
+              visualDensity: VisualDensity.compact,
+              selected: _filtro == f,
+              selectedColor: kOro,
+              backgroundColor: const Color(0xFF221C45),
+              labelStyle: TextStyle(color: _filtro == f ? const Color(0xFF21132A) : kTesto),
+              onSelected: (_) => setState(() => _filtro = f),
+            )),
+        ])),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
+          child: Row(children: [
+            Expanded(child: Text('$nuovi da leggere', style: serif(19))),
+            if (nuovi > 0) TextButton(onPressed: () => _aggiorna({'tuttiLetti': true}), child: const Text('Segna tutti letti', style: TextStyle(color: kCiano))),
+          ]),
+        ),
+        if (visti.isEmpty) const Text('Nessun parere qui.', style: TextStyle(color: kSmorto)),
+        for (final x in visti)
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF1B1738),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: x['stato'] == 'nuovo' ? kArancio : const Color(0xFF3F3578)),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                _stelle((x['stelle'] as num?)?.toInt()),
+                const SizedBox(width: 8),
+                Expanded(child: Text('${_bandiere[x['lingua']] ?? x['lingua']} ${x['nick'] == null ? 'ospite' : '@${x['nick']}'}',
+                    overflow: TextOverflow.ellipsis, style: const TextStyle(color: kOroChiaro, fontSize: 12.5, fontWeight: FontWeight.w700))),
+                TextButton(
+                  onPressed: () => _aggiorna({'id': x['id'], 'stato': x['stato'] == 'nuovo' ? 'letto' : 'nuovo'}),
+                  child: Text(x['stato'] == 'nuovo' ? 'Letto' : 'Da rileggere', style: const TextStyle(color: kCiano)),
+                ),
+              ]),
+              if ('${x['testo'] ?? ''}'.isNotEmpty) Text('${x['testo']}', style: const TextStyle(color: kTesto, height: 1.35)),
+              if (x['foto'] == true)
+                TextButton.icon(
+                  onPressed: () => _foto(x),
+                  icon: const Icon(Icons.image_outlined, color: kCiano, size: 18),
+                  label: const Text('Vedi la foto della schermata', style: TextStyle(color: kCiano)),
+                ),
+              const SizedBox(height: 4),
+              Text([
+                if ('${x['telefono'] ?? ''}'.isNotEmpty) '${x['telefono']}' else if ('${x['sistema'] ?? ''}'.isNotEmpty) '${x['sistema']}',
+                if ('${x['ios'] ?? ''}'.isNotEmpty) 'iOS ${x['ios']}',
+                'v${x['versione']}',
+                if ('${x['dove'] ?? ''}'.isNotEmpty) 'da ${x['dove']}',
+                _quando(x['quando']?.toString() ?? ''),
+              ].join(' · '), style: const TextStyle(color: kSmorto, fontSize: 11.5)),
+            ]),
+          ),
       ]),
     );
   }

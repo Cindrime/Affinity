@@ -51,6 +51,7 @@ import '../servizi/tema_festa.dart';
 import '../widget/particelle_festa.dart';
 import '../servizi/lingua.dart';
 import '../servizi/date_lingua.dart';
+import '../servizi/parere.dart';
 
 /// Home nello stile del gioco web: intestazione con monete e livello, hero con il
 /// castello e la rete, il grande GIOCA, le schede illustrate e la barra in basso.
@@ -582,6 +583,7 @@ class _SchermataHomeState extends State<SchermataHome> {
         'classifica' => _apri(SchermataClassifica(gioco: g)),
         'amici' => _apri(SchermataAmici(gioco: g)),
         'impostazioni' => _apri(SchermataImpostazioni(gioco: g)),
+        'parere' => Parere.apri(context, g, dove: 'Menu'),
         'admin' => _apriAdmin(),
         _ => null,
       };
@@ -784,6 +786,7 @@ class _Menu extends StatelessWidget {
         voce('classifica', Icons.leaderboard_outlined, tr('Classifica')),
         voce('amici', Icons.group_outlined, tr('Amici')),
         voce('impostazioni', Icons.settings_outlined, tr('Impostazioni')),
+        voce('parere', Icons.rate_review_outlined, tr('Invia un parere')),
         if (admin) voce('admin', Icons.admin_panel_settings_outlined, tr('Admin')),
       ],
       child: Stack(clipBehavior: Clip.none, children: [

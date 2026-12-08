@@ -3,3 +3,4 @@
 "NSMicrophoneUsageDescription" = "Allusive usa el micrófono solo cuando tocas el botón para dictar una palabra.";
 "NSSpeechRecognitionUsageDescription" = "Allusive convierte en texto la palabra que dictas para escribirla por ti.";
 "NSUserTrackingUsageDescription" = "Si lo permites, los anuncios y los vídeos con premio pueden ser más adecuados para ti. Allusive no vende tus datos.";
+"NSPhotoLibraryUsageDescription" = "Allusive abre tus fotos solo cuando eliges una captura para adjuntarla a una opinión.";
