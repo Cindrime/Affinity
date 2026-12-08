@@ -66,7 +66,7 @@ class _PannelloServiziSurrexiState extends State<PannelloServiziSurrexi> {
     return Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(tr('Surrexi per i giocatori'), style: serif(20, color: kOroChiaro)),
       const SizedBox(height: 4),
-      Text(tr('Vale subito per tutti, senza aggiornare l’app. Spenta: i giocatori leggono «Surrexi è in viaggio». A rispondere in chat è chi hai scelto qui sopra.'),
+      Text(tr('Vale subito per tutti, senza aggiornare l’app. Spenta: il tasto Surrexi sparisce dalla barra in basso per i giocatori (tu, da admin, lo vedi sempre). A rispondere in chat è chi hai scelto qui sopra.'),
           style: TextStyle(color: kSmorto, fontSize: 12.5)),
       if (s == null)
         Padding(

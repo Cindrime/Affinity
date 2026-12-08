@@ -225,7 +225,11 @@ void main() {
     expect(find.text('Storie'), findsOneWidget);
     expect(find.text('Party Mode'), findsOneWidget);
     expect(find.text('Competizioni'), findsOneWidget);
-    expect(find.bySemanticsLabel('Surrexi è in viaggio'), findsOneWidget);
+    // Surrexi spenta: ai giocatori il tasto centrale e ogni «in viaggio» non si mostrano proprio
+    expect(find.bySemanticsLabel('Surrexi è in viaggio'), findsNothing);
+    expect(find.bySemanticsLabel('Parla con Surrexi'), findsNothing);
+    expect(find.text('Surrexi'), findsNothing);
+    expect(find.text('Club'), findsOneWidget);
     await tester.tap(find.text('Classica'));
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.text(Gioco.avvisoPercorsoSolo), findsOneWidget);
@@ -241,13 +245,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
     }
 
-    await tester.tap(find.bySemanticsLabel('Surrexi è in viaggio'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Surrexi è in viaggio'), findsOneWidget);
-    await tester.tap(find.text('Continua a giocare'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.text('Shop'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));

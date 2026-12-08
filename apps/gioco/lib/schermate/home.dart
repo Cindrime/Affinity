@@ -599,13 +599,15 @@ class _SchermataHomeState extends State<SchermataHome> {
     final festa = TemaFesta.attivo;
     return Scaffold(
       backgroundColor: kInchiostro,
-      bottomNavigationBar: _Dock(
+      // Surrexi spenta dall'admin: per i giocatori il tasto centrale non c'è proprio (nessun «in viaggio»);
+      // l'admin lo vede sempre, per poterla provare.
+      bottomNavigationBar: ValueListenableBuilder(valueListenable: serviziSurrexi, builder: (context, _, __) => _Dock(
         onHome: () {},
         onModes: () => _apri(SchermataAltreModalita(gioco: g)),
         onShop: _negozio,
         onClub: () => _apri(SchermataClub(gioco: g)),
-        onAethra: () => _apri(SchermataParlaAethra(gioco: g)),
-      ),
+        onAethra: aethraDisponibile || g.account.admin ? () => _apri(SchermataParlaAethra(gioco: g)) : null,
+      )),
       body: Cosmo(scena: 'osservatorio', 
         intensitaNebulosa: .36,
         accento: festa?.accento ?? kViola,
@@ -1120,7 +1122,9 @@ class _SchedaArte extends StatelessWidget {
 
 /// Accessi principali della Home.
 class _Dock extends StatelessWidget {
-  final VoidCallback onHome, onModes, onAethra, onShop, onClub;
+  final VoidCallback onHome, onModes, onShop, onClub;
+  /// null = Surrexi spenta per questo giocatore: il tasto centrale sparisce e le altre 4 voci si dividono la barra.
+  final VoidCallback? onAethra;
   const _Dock({required this.onHome, required this.onModes, required this.onAethra, required this.onShop, required this.onClub});
 
   @override
@@ -1153,7 +1157,7 @@ class _Dock extends StatelessWidget {
       child: Row(children: [
         voce(Icons.home_rounded, tr('Home'), onHome, attiva: true),
         voce(Icons.auto_awesome_motion_rounded, tr('Modalità'), onModes),
-        Expanded(child: _AccessoAethra(onTap: onAethra)),
+        if (onAethra != null) Expanded(child: _AccessoAethra(onTap: onAethra!)),
         voce(Icons.shopping_bag_rounded, tr('Shop'), onShop),
         voce(Icons.shield_moon_rounded, tr('Club'), onClub),
       ]),
