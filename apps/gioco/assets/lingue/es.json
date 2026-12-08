@@ -2855,5 +2855,16 @@
  "Blocca": "Bloquear",
  "@{nick} è bloccato.": "@{nick} está bloqueado.",
  "Segnala": "Reportar",
- "Tu: {pos}°": "Tú: {pos}.º"
+ "Tu: {pos}°": "Tú: {pos}.º",
+ "Accedi al tuo profilo per comprare: così l’acquisto resta tuo anche su un altro telefono.": "Inicia sesión en tu perfil para comprar: así la compra sigue siendo tuya también en otro teléfono.",
+ "Fatto: niente più pubblicità tra una partita e l’altra. Grazie!": "Listo: no más anuncios entre partidas. ¡Gracias!",
+ "Raddoppia le monete con un video (+{n})": "Duplica las monedas con un vídeo (+{n})",
+ "Per oggi hai visto tutti i video. Torna domani!": "Ya viste todos los vídeos de hoy. ¡Vuelve mañana!",
+ "+1 scudo serie!": "¡+1 escudo de racha!",
+ "Scudo serie gratis": "Escudo de racha gratis",
+ "Preso oggi. Torna domani!": "Ya lo tienes hoy. ¡Vuelve mañana!",
+ "Guarda un video: salva la serie Daily se salti un giorno · uno al giorno": "Mira un vídeo: salva tu racha del Daily si te saltas un día · uno al día",
+ "Togli pubblicità": "Quitar anuncios",
+ "Fatto: niente annunci tra una partita e l’altra. Grazie per il sostegno!": "Listo: sin anuncios entre partidas. ¡Gracias por tu apoyo!",
+ "Un acquisto, per sempre: niente annunci tra una partita e l’altra. I video con premio restano, solo se li scegli tu.": "Una compra, para siempre: sin anuncios entre partidas. Los vídeos con premio se quedan, solo si tú los eliges."
 }

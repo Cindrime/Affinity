@@ -14,6 +14,7 @@ import '../widget/avatar.dart';
 import '../widget/orbi.dart';
 import '../widget/tastiera.dart';
 import '../widget/negozio_studio.dart';
+import '../widget/pubblicita_negozio.dart';
 import 'espansioni.dart';
 import '../servizi/lingua.dart';
 import '../servizi/studio_remoto.dart';
@@ -28,7 +29,7 @@ class SchermataNegozio extends StatefulWidget {
 }
 
 class _SchermataNegozioState extends State<SchermataNegozio> {
-  static const premioVideo = 25;
+  int get premioVideo => g.pubblicita.regole.value.videoMonete;
   bool _occupato = false;
   @override
   void initState() {
@@ -72,11 +73,10 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       .showSnackBar(SnackBar(content: Text(t), backgroundColor: const Color(0xFF241C3A), behavior: SnackBarBehavior.floating));
 
   Future<void> _video() async {
-    if (_occupato || pr.videoRimasti == 0) return;
+    if (_occupato || !g.videoDisponibile) return;
     setState(() => _occupato = true);
     final ok = await g.guardaVideoPremio();
     if (ok) {
-      await pr.contaVideo();
       await pr.aggiungiMonete(premioVideo, 'video');
       Effetti.vibra(2);
     Effetti.suono('moneta');
@@ -495,10 +495,13 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                     ),
                     SizedBox(
                       width: 84,
-                      child: PulsanteOro(tr('Guarda'), altezza: 42, dimensione: 15, onTap: pr.videoRimasti > 0 && !_occupato ? _video : null),
+                      child: PulsanteOro(tr('Guarda'), altezza: 42, dimensione: 15, onTap: g.videoDisponibile && !_occupato ? _video : null),
                     ),
                   ]),
                 ),
+                // pubblicità gentili: uno scudo al giorno con un video e l'acquisto unico «Togli pubblicità»
+                ScudoConVideo(gioco: g, cambiato: () => setState(() {})),
+                OffertaSenzaPubblicita(gioco: g),
                 ],
                 ],
                 if (_reparto == 1) ...[

@@ -13,6 +13,7 @@ import * as EcoU from "./eco/utenti.js";
 import * as EcoL from "./eco/ledger.js";
 import * as EcoC from "./eco/config.js";
 import * as EcoP from "./eco/pagamenti.js";
+import * as EcoPub from "./eco/pubblicita.js";
 import { verificaTokenApple, BUNDLE_PREDEFINITO as BUNDLE_APPLE } from "./eco/accesso_apple.js";
 import { rispostaPronta } from "./eco/risposte_pronte.js";
 import { copertineAdmin, immagineCasoAdmin } from "./eco/copertine_casi.js";
@@ -684,6 +685,7 @@ function fraseAzioneAdmin(cosa, b) {
     case "rinomina": return "rinominato @" + id(b.nick);
     case "blocca": return (b.blocca ? "bloccato @" : "sbloccato @") + id(b.nick);
     case "economia": return Object.keys(b).length ? "economia del gioco modificata" : null;
+    case "pubblicita": return Object.keys(b).length ? "pubblicità: " + Object.entries(b).map(([k, v]) => k + " " + id(v)).join(", ") : null;
     case "torneo-annulla": return "torneo annullato";
     case "evento": return "evento: " + id(b.titolo || b.nome || b.tipo);
     case "programmati": return Object.keys(b).length ? "messaggi programmati modificati" : null;
@@ -3675,9 +3677,11 @@ export class Utenti extends DurableObject {
       if (!await salvaIdentita(st,{...v,nick:nuovo,nome:nuovo},v.nick)) return J({ errore: "Nickname già preso." }, 409);
       return J({ ok: true, nick: nuovo });
     }
-    if (p === "admin-economia" || p === "admin-torneo-annulla" || p === "admin-aethra-regala" || p === "admin-pagamenti") {
+    if (p === "pubblicita-regole") return J(await EcoPub.pubbliche(st)); // regole per l'app, senza account
+    if (p === "admin-economia" || p === "admin-torneo-annulla" || p === "admin-aethra-regala" || p === "admin-pagamenti" || p === "admin-pubblicita") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
       const cx = this.ecoCx(null); cx.nick = String(b.chi || "admin").slice(0, 30);
+      if (p === "admin-pubblicita") return EcoPub.admin(cx, b);
       if (p === "admin-aethra-regala") return EcoU.adminAethraRegala(cx, b);
       if (p === "admin-pagamenti") return EcoP.admin(cx, b);
       if (p === "admin-economia") return EcoU.adminEconomia(cx, b);
@@ -3882,7 +3886,7 @@ export class Utenti extends DurableObject {
         "torneo-esci": () => EcoU.torneoEsci(cx, b), "torneo-annulla": () => EcoU.torneoAnnulla(cx, b),
         "torneo-spettatore": () => EcoU.torneoSpettatore(cx, { ...b, partita: b.partita || u.searchParams.get("partita") }),
         "aethra-stato": () => EcoU.aethraStato(cx), "plus-acquista": () => EcoU.plusAcquista(cx, b), "aethra-acquista": () => EcoU.aethraAcquista(cx, b), "aethra-consuma": () => EcoU.aethraConsuma(cx, b), "aethra-rimborsa": () => EcoU.aethraRimborsa(cx, b),
-        "economia-avvia": () => EcoU.economiaAvvia(cx), "acquisto-verifica": () => EcoP.verifica(cx, b), "prodotti": () => EcoP.prodotti(cx), "movimento": () => EcoU.movimento(cx, b), "ruota-gira": () => EcoU.ruotaGira(cx, b), "forziere-apri": () => EcoU.forziereApri(cx),
+        "economia-avvia": () => EcoU.economiaAvvia(cx), "acquisto-verifica": () => EcoP.verifica(cx, b), "prodotti": () => EcoP.prodotti(cx), "pubblicita-stato": () => EcoPub.stato(cx), "movimento": () => EcoU.movimento(cx, b), "ruota-gira": () => EcoU.ruotaGira(cx, b), "forziere-apri": () => EcoU.forziereApri(cx),
         "proposte": async () => J(await cx.rac("proposte-mie?autore=" + encodeURIComponent(s.u.id || s.u.nick))),
         "proposta-ritira": async () => { const r = await cx.rac("proposta-ritira", { id: b.id, autoreId: s.u.id || s.u.nick }); return J(r, r.errore ? r.status || 409 : 200); } };
       const cx = ECO[p] ? this.ecoCx(s) : null;
@@ -6792,6 +6796,12 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
     // Come l'admin ha impostato Surrexi per i giocatori: chat e «Monete e Plus» (spenta | monete | soldi).
     // Pubblico: l'app lo legge all'avvio per mostrare «Parla con Surrexi» o «Surrexi è in viaggio».
     if (u.pathname === "/api/surrexi-giocatori" && req.method === "GET") return J(await serviziSurrexi(env));
+    // regole delle pubblicità gentili (pannello admin «Pubblicità»): l'app le legge all'avvio, senza nuove build
+    if (u.pathname === "/api/pubblicita" && req.method === "GET") {
+      const ut = env.UTENTI.get(env.UTENTI.idFromName("utenti"));
+      const r = await ut.fetch(new Request("https://x/api/acc/pubblicita-regole", { method: "POST", body: "{}" }));
+      return new Response(r.body, { status: r.status, headers: { "content-type": "application/json", "cache-control": "public, max-age=300" } });
+    }
     if (u.pathname === "/api/aethra-gioco/parla" && req.method === "POST") {
       // La chat dalla barra del gioco riserva un messaggio dal piano del giocatore.
       let b; try { b = await req.json(); } catch (e) { return J({ errore: "json" }, 400); }
@@ -7198,6 +7208,15 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "tornei-pool") return eco("tornei-pool");
       if (cosa === "crea-ora-stato") return eco("crea-ora-stato");
       if (cosa === "aethra-servizio-stato") return eco("aethra-servizio-stato");
+      if (cosa === "pubblicita") {
+        // pubblicità gentili: video con premio, interstiziali rari, «Togli pubblicità» (eco/pubblicita.js)
+        let corpo = {};
+        if (req.method === "POST") { try { corpo = JSON.parse((await req.text()) || "{}"); } catch (e) { return J({ errore: "json" }, 400); } }
+        const ut = env.UTENTI.get(env.UTENTI.idFromName("utenti"));
+        const r = await ut.fetch(new Request("https://x/api/acc/admin-pubblicita", { method: "POST", body: JSON.stringify({ ...corpo, chi: chiAdmin }), headers: { "x-admin": TOKEN } }));
+        const j = await r.json().catch(() => ({ errore: "Risposta non leggibile." }));
+        return J(j, r.status);
+      }
       if (cosa === "surrexi-giocatori") {
         if (req.method === "POST") {
           let corpo; try { corpo = JSON.parse((await req.text()) || "{}"); } catch (e) { return J({ errore: "json" }, 400); }

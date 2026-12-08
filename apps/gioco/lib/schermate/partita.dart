@@ -497,6 +497,10 @@ class _SchermataPartitaState extends State<SchermataPartita> {
   }
 
   Ricompensa? _premioSblocco;
+
+  bool get _contaPerPubblicita =>
+      widget.modo != Modo.daily && widget.onFine == null && widget.onMossa == null && widget.duelloConcluso == null &&
+      widget.salvaDuello == null && widget.ripresaDuello == null && widget.pistaAllenamento == null && !widget.allenamentoOffline;
   bool _conclusioneAvviata = false;
 
   Future<void> _concludi({bool mostraFine = true}) async {
@@ -527,6 +531,10 @@ class _SchermataPartitaState extends State<SchermataPartita> {
         stelle: widget.stelleDi?.call(_p), regolaStelle: widget.regolaStelle,
         salvaRivincita: !widget.allenamentoOffline && widget.pistaAllenamento == null &&
             widget.modo == Modo.classic && widget.onFine == null);
+    if (!mounted) return;
+    // pubblicità gentili: a partita chiusa e riepilogo già lasciato, mai nel Daily, in Classificata, duelli,
+    // sfide o tornei (onFine/onMossa) né in allenamento. Le regole (1 ogni N partite, minuti, giorni) sono in Pubblicita.
+    if (_contaPerPubblicita) await widget.gioco.pubblicita.dopoPartita();
     if (!mounted) return;
     await _chiudi(prossimo);
   }
@@ -711,7 +719,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
             const SizedBox(height: 8),
             Text(_effettoPremio(extra: true), style: const TextStyle(color: kTesto)),
             const SizedBox(height: 14),
-            if (!daily) ...[
+            if (!daily && widget.gioco.pubblicita.regole.value.premioIndizio && widget.gioco.videoDisponibile) ...[
               PulsanteOro(tr('▶  Guarda un video'), onTap: () => Navigator.pop(c, 'video')),
               const SizedBox(height: 10),
             ],

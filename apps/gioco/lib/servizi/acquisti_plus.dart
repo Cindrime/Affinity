@@ -8,15 +8,21 @@ import 'account.dart';
 import 'disponibilita_aethra.dart';
 import 'acquisti.dart';
 import 'lingua.dart';
+import 'pubblicita.dart';
 
 /// Allusive Plus usa StoreKit e diventa attivo soltanto dopo la verifica del server.
 class AcquistiPlus extends ChangeNotifier {
   static const prodottoId = 'affinity_plus_mensile';
+  /// Acquisto unico «Togli pubblicità» (niente interstiziali; i video con premio restano).
+  static const senzaPubblicitaId = 'allusive_senza_pubblicita';
   final Account account;
+  /// Per dire alla pubblicità se c'è Plus o «Togli pubblicità» (lo collega Gioco).
+  Pubblicita? pubblicita;
   StreamSubscription<List<PurchaseDetails>>? _ricevute;
   final _inVerifica = <String>{};
 
   ProductDetails? prodotto;
+  ProductDetails? prodottoSenzaPubblicita;
   /// Pacchetti di monete come li vende l'App Store (prezzo nella valuta del giocatore).
   Map<String, ProductDetails> pacchetti = {};
   bool attivo = false;
@@ -30,6 +36,7 @@ class AcquistiPlus extends ChangeNotifier {
 
   Future<void> carica() async {
     prodotto = null;
+    prodottoSenzaPubblicita = null;
     pacchetti = {};
     ripristinabile = false;
     _contoApple = null;
@@ -42,6 +49,10 @@ class AcquistiPlus extends ChangeNotifier {
     final (stato, _) = await account.acc('aethra-stato');
     if (account.token != sessione) return;
     attivo = stato?['inclusoInPlus'] == true;
+    pubblicita?.plusAttivo = attivo;
+    final (pub, _) = await account.acc('pubblicita-stato');
+    if (account.token != sessione) return;
+    if (pub?['senzaPubblicita'] == true) await pubblicita?.segnaSenzaPubblicita(true);
     notifyListeners();
     if (kIsWeb || !Platform.isIOS) return;
 
@@ -52,12 +63,13 @@ class AcquistiPlus extends ChangeNotifier {
     try {
       final store = InAppPurchase.instance;
       if (!await store.isAvailable() || account.token != sessione) return;
-      final risposta = await store.queryProductDetails({prodottoId, for (final p in Acquisti.pacchetti) p.id});
+      final risposta = await store.queryProductDetails({prodottoId, senzaPubblicitaId, for (final p in Acquisti.pacchetti) p.id});
       if (account.token != sessione) return;
       _contoApple = conto;
       ripristinabile = true;
       prodotto = risposta.productDetails.where((d) => d.id == prodottoId).firstOrNull;
-      pacchetti = {for (final d in risposta.productDetails) if (d.id != prodottoId) d.id: d};
+      prodottoSenzaPubblicita = risposta.productDetails.where((d) => d.id == senzaPubblicitaId).firstOrNull;
+      pacchetti = {for (final d in risposta.productDetails) if (d.id != prodottoId && d.id != senzaPubblicitaId) d.id: d};
       _ricevute ??= store.purchaseStream.listen(
         (ricevute) => unawaited(_verifica(ricevute)),
         onError: (Object _) =>
@@ -138,6 +150,29 @@ class AcquistiPlus extends ChangeNotifier {
     }
   }
 
+  /// Compra «Togli pubblicità» (acquisto unico). Vale dopo la verifica del server, anche con «Ripristina acquisti».
+  Future<String?> compraSenzaPubblicita() async {
+    if (kIsWeb || !Platform.isIOS) return tr('Disponibile solo su iPhone.');
+    if (!account.registrato) return tr('Accedi al tuo profilo per comprare: così l’acquisto resta tuo anche su un altro telefono.');
+    if (_contoApple == null) await carica();
+    final articolo = prodottoSenzaPubblicita, conto = _contoApple;
+    if (articolo == null || conto == null) return tr('Questo acquisto non è ancora disponibile sull’App Store.');
+    if (occupato) return null;
+    occupato = true;
+    avviso = null;
+    notifyListeners();
+    try {
+      final avviato = await InAppPurchase.instance.buyNonConsumable(
+        purchaseParam: PurchaseParam(productDetails: articolo, applicationUserName: conto),
+      );
+      if (!avviato) _fine(tr('Acquisto non avviato. Riprova tra poco.'));
+      return null;
+    } catch (_) {
+      _fine();
+      return tr('Impossibile avviare l’acquisto.');
+    }
+  }
+
   Future<void> ripristina() async {
     if (!ripristinabile || occupato || _ripristinoInCorso) return;
     _ripristinoInCorso = true;
@@ -161,7 +196,8 @@ class AcquistiPlus extends ChangeNotifier {
     for (final ricevuta in ricevute) {
       final surrexi = ricevuta.productID.startsWith('aethra_');
       final monete = ricevuta.productID.startsWith('monete_');
-      if (ricevuta.productID != prodottoId && !surrexi && !monete) continue;
+      final senzaPub = ricevuta.productID == senzaPubblicitaId;
+      if (ricevuta.productID != prodottoId && !surrexi && !monete && !senzaPub) continue;
       // le monete sono consumabili: un «ripristino» non le ridà (le ha già accreditate il server)
       if (monete && ricevuta.status == PurchaseStatus.restored) continue;
       switch (ricevuta.status) {
@@ -194,6 +230,11 @@ class AcquistiPlus extends ChangeNotifier {
             if (sessione != account.token) return;
             if (surrexi) {
               _fine(tr('Fatto: acquisto per Surrexi ricevuto.'));
+              continue;
+            }
+            if (senzaPub) {
+              await pubblicita?.segnaSenzaPubblicita(true);
+              _fine(tr('Fatto: niente più pubblicità tra una partita e l’altra. Grazie!'));
               continue;
             }
             if (monete) {

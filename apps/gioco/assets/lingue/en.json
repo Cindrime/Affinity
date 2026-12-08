@@ -2855,5 +2855,16 @@
  "Blocca": "Block",
  "@{nick} è bloccato.": "@{nick} is blocked.",
  "Segnala": "Report",
- "Tu: {pos}°": "You: {pos}"
+ "Tu: {pos}°": "You: {pos}",
+ "Accedi al tuo profilo per comprare: così l’acquisto resta tuo anche su un altro telefono.": "Sign in to your profile to buy: that way the purchase stays yours on another phone too.",
+ "Fatto: niente più pubblicità tra una partita e l’altra. Grazie!": "Done: no more ads between games. Thank you!",
+ "Raddoppia le monete con un video (+{n})": "Double your coins with a video (+{n})",
+ "Per oggi hai visto tutti i video. Torna domani!": "You’ve watched all of today’s videos. Come back tomorrow!",
+ "+1 scudo serie!": "+1 streak shield!",
+ "Scudo serie gratis": "Free streak shield",
+ "Preso oggi. Torna domani!": "Taken today. Come back tomorrow!",
+ "Guarda un video: salva la serie Daily se salti un giorno · uno al giorno": "Watch a video: saves your Daily streak if you skip a day · one a day",
+ "Togli pubblicità": "Remove ads",
+ "Fatto: niente annunci tra una partita e l’altra. Grazie per il sostegno!": "Done: no ads between games. Thanks for your support!",
+ "Un acquisto, per sempre: niente annunci tra una partita e l’altra. I video con premio restano, solo se li scegli tu.": "One purchase, forever: no ads between games. Rewarded videos stay, only when you choose them."
 }

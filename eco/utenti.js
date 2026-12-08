@@ -12,6 +12,7 @@ import {leggiRivali, pianoRivale, portafoglioRivale, esisteRivale} from "./rival
 import * as C from "./config.js";
 import { aggiornaPlus, statoPlus, chiavePlusMonete, configurato as pagamentiConfigurati, attivi as pagamentiAttivi } from "./pagamenti.js";
 import * as L from "./ledger.js";
+import { completa as regolePubblicita } from "./pubblicita.js";
 
 const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "content-type": "application/json" } });
 const no = (errore, st = 400, extra = {}) => J({ errore, ...extra }, st);
@@ -1242,8 +1243,14 @@ export async function movimento(cx, b) {
     if (!r.ok) return no(r.errore, 402, { saldo: r.saldo });
     return J({ ok: true, duplicato: r.duplicato, monete: -n, saldo: L.vista(r.eco) });
   }
-  const regola = C.VOCI[voce];
+  let regola = C.VOCI[voce];
   if (!regola) return no("Voce sconosciuta.", 400);
+  if (voce === "video" || voce === "video-daily") {
+    // video con premio: monete e tetto li decide l'admin (pannello «Pubblicità»)
+    const pub = regolePubblicita(await st.get("cfg:pubblicita"));
+    if (!pub.video || voce === "video-daily" && !pub.premioDoppioDaily) return J({ ok: true, monete: 0, motivo: "video spenti", saldo: L.vista(await st.get("eco:" + uid)) });
+    if (voce === "video") regola = { ...regola, monete: pub.videoMonete, volteGiorno: pub.videoAlGiorno };
+  }
   return st.transaction(async (txn) => {
     const ck = "mv:" + uid + ":" + chiave;
     if (await txn.get("lk:" + ck)) { const eco = await txn.get("eco:" + uid); return J({ ok: true, duplicato: true, saldo: L.vista(eco) }); }

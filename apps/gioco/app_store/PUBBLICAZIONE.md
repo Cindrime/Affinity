@@ -10,7 +10,7 @@ Le pagine legali si generano con `python3 strumenti/legale/genera.py` (dati del 
 - App ID `com.affinityla.affinity.daily` (widget): App Groups (stesso gruppo).
 - Chiave API di App Store Connect (Users and Access → Integrations → App Store Connect API) con ruolo **Admin**: serve alla firma automatica nel cloud.
 
-**Segreti GitHub di Cindrime/Affinity** (Settings → Secrets → Actions): `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `ADMOB_IOS_APP_ID`, `ADMOB_IOS_VIDEO`; per Android `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `ADMOB_ANDROID_APP_ID`, `ADMOB_ANDROID_VIDEO`, `PLAY_SERVICE_ACCOUNT_JSON` (facoltativo).
+**Segreti GitHub di Cindrime/Affinity** (Settings → Secrets → Actions): `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `ADMOB_IOS_APP_ID`, `ADMOB_IOS_VIDEO`, `ADMOB_IOS_INTERSTIZIALE`; per Android `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `ADMOB_ANDROID_APP_ID`, `ADMOB_ANDROID_VIDEO`, `ADMOB_ANDROID_INTERSTIZIALE`, `PLAY_SERVICE_ACCOUNT_JSON` (facoltativo).
 
 **Segreti Cloudflare del Worker** (per verificare gli acquisti): `APPLE_IAP_KEY_ID`, `APPLE_IAP_ISSUER_ID`, `APPLE_IAP_PRIVATE_KEY` (chiave In-App Purchase, .p8), `APPLE_BUNDLE_ID` = `com.affinityla.affinity`.
 Poi, nel pannello admin, accendere i pagamenti (`cfg:pagamenti.attivi`) e **anche «sandbox» finché l'app è in revisione**: i revisori di Apple comprano in sandbox, e se il server rifiuta l'acquisto l'app viene respinta (regola 2.1). Dopo l'approvazione la sandbox si può spegnere.
@@ -30,7 +30,7 @@ Tutte **No / Nessuno**, tranne:
 - Messaggi e chat tra utenti: **No** (non c'è una chat tra giocatori).
 - Acquisti in-app: **Sì**.
 - Contenuti con premi a caso (loot box): **Sì**, la Ruota si può girare con le monete. Le probabilità sono a schermo.
-- Pubblicità: **Sì** (solo video con premio scelti dal giocatore).
+- Pubblicità: **Sì** (video con premio scelti dal giocatore e, dopo la prima settimana, rari annunci tra le partite; niente banner; acquisto «Togli pubblicità»).
 - Accesso web libero: **No**.
 - Chatbot/IA: **Sì** se Surrexi è accesa per i giocatori (oggi spenta).
 Risultato atteso: **13+** (niente 18+: After Dark è stato tolto).

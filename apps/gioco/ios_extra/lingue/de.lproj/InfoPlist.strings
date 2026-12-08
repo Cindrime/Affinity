@@ -2,4 +2,4 @@
 "CFBundleDisplayName" = "Allusive";
 "NSMicrophoneUsageDescription" = "Allusive nutzt das Mikrofon nur, wenn du auf die Taste tippst, um ein Wort zu diktieren.";
 "NSSpeechRecognitionUsageDescription" = "Allusive wandelt das diktierte Wort in Text um und schreibt es für dich.";
-"NSUserTrackingUsageDescription" = "Wenn du es erlaubst, können Videos mit Belohnung besser zu dir passen. Allusive verkauft deine Daten nicht.";
+"NSUserTrackingUsageDescription" = "Wenn du es erlaubst, können Werbung und Videos mit Belohnung besser zu dir passen. Allusive verkauft deine Daten nicht.";

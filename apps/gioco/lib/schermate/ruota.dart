@@ -86,8 +86,13 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
     if (gratis) {
       // il video può non essere pronto: mai restare muti, dillo e lascia riprovare
       var visto = false;
+      final g = widget.gioco;
+      if (!g.pubblicita.regole.value.premioRuota || !g.videoDisponibile) {
+        setState(() { _gira = false; _errore = true; _esito = tr('Per oggi hai visto tutti i video. Torna domani!'); });
+        return;
+      }
       try {
-        visto = await widget.gioco.guardaVideoPremio();
+        visto = await g.guardaVideoPremio();
       } catch (_) {}
       if (!visto) {
         if (mounted) setState(() { _gira = false; _errore = true; _esito = tr('Video non disponibile ora. Riprova tra poco.'); });

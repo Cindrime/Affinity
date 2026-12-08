@@ -12,7 +12,10 @@
      "descrizione": {"it": "5.000 monete + 1.000 in regalo", "en": "5,000 coins + 1,000 bonus", "es": "5.000 monedas + 1.000 de regalo", "pt-BR": "5.000 moedas + 1.000 de bônus", "fr": "5 000 pièces + 1 000 offertes", "de": "5.000 Münzen + 1.000 Bonus"}},
     {"id": "monete_13000", "tipo": "Consumabile", "prezzo_eur": "9,99", "monete": 13000,
      "nome": {"it": "13.000 monete", "en": "13,000 coins", "es": "13.000 monedas", "pt-BR": "13.000 moedas", "fr": "13 000 pièces", "de": "13.000 Münzen"},
-     "descrizione": {"it": "10.000 monete + 3.000 in regalo", "en": "10,000 coins + 3,000 bonus", "es": "10.000 monedas + 3.000 de regalo", "pt-BR": "10.000 moedas + 3.000 de bônus", "fr": "10 000 pièces + 3 000 offertes", "de": "10.000 Münzen + 3.000 Bonus"}}
+     "descrizione": {"it": "10.000 monete + 3.000 in regalo", "en": "10,000 coins + 3,000 bonus", "es": "10.000 monedas + 3.000 de regalo", "pt-BR": "10.000 moedas + 3.000 de bônus", "fr": "10 000 pièces + 3 000 offertes", "de": "10.000 Münzen + 3.000 Bonus"}},
+    {"id": "allusive_senza_pubblicita", "tipo": "Non consumabile", "prezzo_eur": "2,99",
+     "nome": {"it": "Togli pubblicità", "en": "Remove ads", "es": "Quitar anuncios", "pt-BR": "Remover anúncios", "fr": "Supprimer les pubs", "de": "Werbung entfernen"},
+     "descrizione": {"it": "Niente annunci tra le partite, per sempre", "en": "No ads between games, forever", "es": "Sin anuncios entre partidas, siempre", "pt-BR": "Sem anúncios entre partidas, sempre", "fr": "Plus de pubs entre les parties", "de": "Keine Werbung zwischen Spielen"}}
   ],
   "dopo_con_surrexi_aperta": [
     {"id": "affinity_plus_mensile", "tipo": "Abbonamento auto-rinnovabile, gruppo «Allusive Plus», durata 1 mese", "prezzo_eur": "DA DECIDERE (proposta 2,99)",

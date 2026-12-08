@@ -2855,5 +2855,16 @@
  "Blocca": "Bloquer",
  "@{nick} è bloccato.": "@{nick} est bloqué.",
  "Segnala": "Signaler",
- "Tu: {pos}°": "Toi : {pos}e"
+ "Tu: {pos}°": "Toi : {pos}e",
+ "Accedi al tuo profilo per comprare: così l’acquisto resta tuo anche su un altro telefono.": "Connecte-toi à ton profil pour acheter : ainsi l’achat reste à toi même sur un autre téléphone.",
+ "Fatto: niente più pubblicità tra una partita e l’altra. Grazie!": "C’est fait : plus de pubs entre les parties. Merci !",
+ "Raddoppia le monete con un video (+{n})": "Double tes pièces avec une vidéo (+{n})",
+ "Per oggi hai visto tutti i video. Torna domani!": "Tu as vu toutes les vidéos d’aujourd’hui. Reviens demain !",
+ "+1 scudo serie!": "+1 bouclier de série !",
+ "Scudo serie gratis": "Bouclier de série gratuit",
+ "Preso oggi. Torna domani!": "Déjà pris aujourd’hui. Reviens demain !",
+ "Guarda un video: salva la serie Daily se salti un giorno · uno al giorno": "Regarde une vidéo : sauve ta série du Daily si tu sautes un jour · un par jour",
+ "Togli pubblicità": "Supprimer les pubs",
+ "Fatto: niente annunci tra una partita e l’altra. Grazie per il sostegno!": "C’est fait : plus de pubs entre les parties. Merci pour ton soutien !",
+ "Un acquisto, per sempre: niente annunci tra una partita e l’altra. I video con premio restano, solo se li scegli tu.": "Un achat, pour toujours : plus de pubs entre les parties. Les vidéos récompensées restent, seulement si tu les choisis."
 }
