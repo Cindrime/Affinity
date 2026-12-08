@@ -5682,6 +5682,7 @@ export class Archivio extends DurableObject {
   }
   percorso(nome, cosa) { return nome === "utenti" ? "https://x/api/acc/admin-" + cosa : "https://x/api/" + cosa; }
   async fetch(req) {
+    prendiSegreti(this.env); // senza il token l'archivio dei giocatori rifiuta le pagine e il backup restava senza giocatori
     const u = new URL(req.url), st = this.ctx.storage;
     let b = {}; if (req.method === "POST") { try { b = await req.json(); } catch (e) {} }
     if (u.pathname === "/backup") {
@@ -5690,12 +5691,14 @@ export class Archivio extends DurableObject {
         let dopo = null, n = 0, chiavi = 0;
         for (let giro = 0; giro < 900; giro++) {
           const r = await (await this.sorgente(nome).fetch(new Request(this.percorso(nome, "backup-pagina"), { method: "POST", headers: { "x-admin": TOKEN }, body: JSON.stringify({ dopo }) }))).json();
+          if (r.errore) { meta.errori = meta.errori || []; meta.errori.push(nome + ": " + r.errore); break; }
           if (r.voci && r.voci.length) { await st.put("bk:" + data + ":" + nome + ":" + String(n).padStart(4, "0"), r.voci); n++; chiavi += r.voci.length; }
           if (r.finito || !r.dopo) break;
           dopo = r.dopo;
         }
         meta.pezzi[nome] = n; meta.chiavi[nome] = chiavi;
       }
+      if (!meta.chiavi.utenti) { meta.errori = meta.errori || []; meta.errori.push("nessun giocatore nel backup"); }
       await st.put("bm:" + data, meta);
       // si tengono le ultime 7 notti
       const tutti = [...(await st.list({ prefix: "bm:" })).keys()].sort();
@@ -5704,7 +5707,7 @@ export class Archivio extends DurableObject {
         for (const [kk] of await st.list({ prefix: "bk:" + d + ":" })) await st.delete(kk);
         await st.delete(k);
       }
-      return Response.json({ ok: true, backup: meta });
+      return Response.json({ ok: !(meta.errori && meta.errori.length), backup: meta, ...(meta.errori && meta.errori.length ? { errore: "Backup incompleto: " + meta.errori.join("; ") } : {}) });
     }
     if (u.pathname === "/elenco") return Response.json({ backup: [...(await st.list({ prefix: "bm:" })).values()].reverse() });
     if (u.pathname === "/ripristina") {
