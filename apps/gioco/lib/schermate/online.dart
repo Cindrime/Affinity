@@ -14,6 +14,9 @@ import '../servizi/lingua.dart';
 
 // ---------------------------------------------------------------- idee 13 e 5: classifica globale e tra amici
 
+/// Bandierina della lingua del giocatore nelle classifiche (classifica mondiale in 6 lingue).
+const _bandiere = {'it': '🇮🇹', 'en': '🇬🇧', 'es': '🇪🇸', 'pt': '🇧🇷', 'fr': '🇫🇷', 'de': '🇩🇪'};
+
 class SchermataClassifica extends StatefulWidget {
   final Gioco gioco;
   final Map<String, dynamic>? prova;
@@ -60,7 +63,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
   Widget _scelta(String valore, String testo, String attuale, void Function(String) cambia) => Padding(
         padding: const EdgeInsets.only(right: 8),
         child: ChoiceChip(
-          label: Text(testo, style: const TextStyle(fontFamily: 'AffinitySans')),
+          label: Text(testo, style: const TextStyle(fontFamily: 'AffinitySans', fontFamilyFallback: ['Apple Color Emoji', 'Noto Color Emoji'])),
           selected: attuale == valore,
           selectedColor: kOro,
           showCheckmark: false,
@@ -127,7 +130,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                                     Pannello(
                                       margin: const EdgeInsets.only(bottom: 10),
                                       child: Row(children: [
-                                        Text('Tu: ${mia['pos']}°', style: serif(20)),
+                                        Text(tr('Tu: {pos}°', {'pos': mia['pos']}), style: serif(20)),
                                         const Spacer(),
                                         Text(tr('{mia} · su {totale}', {'mia': _valore(mia['valore'] as num), 'totale': _d!['totale']}),
                                             style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
@@ -154,6 +157,11 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                                           onTap: () => Navigator.of(context).push(
                                               MaterialPageRoute(builder: (_) => SchermataProfiloPubblico(gioco: g, nick: x['nick'].toString()))),
                                           child: Text.rich(TextSpan(children: [
+                                            if (_bandiere[x['lingua']] != null)
+                                              TextSpan(
+                                                  text: '${_bandiere[x['lingua']]} ',
+                                                  semanticsLabel: '',
+                                                  style: const TextStyle(fontFamilyFallback: ['Apple Color Emoji', 'Noto Color Emoji'])),
                                             if ((x['sigla'] ?? '').toString().isNotEmpty)
                                               TextSpan(text: '[${x['sigla']}] ', style: const TextStyle(color: kCiano, fontSize: 13, fontWeight: FontWeight.w800)),
                                             TextSpan(text: '@${x['nick']}'),

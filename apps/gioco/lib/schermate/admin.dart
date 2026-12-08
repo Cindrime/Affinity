@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../widget/pannello_cervello.dart';
 import '../widget/pannello_servizi_surrexi.dart';
+import '../widget/pannello_pubblicita.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:motore_gioco/motore_gioco.dart';
@@ -58,7 +59,7 @@ class SchermataAdmin extends StatefulWidget {
 }
 
 class _SchermataAdminState extends State<SchermataAdmin> {
-  static const _nomi = ['Enigmi', 'Catalogo', 'Segnalati', 'Categorie', 'Pagella', 'Numeri', 'Diagnostica', 'Giocatori e regali', 'Espansioni', 'Parole', 'Surrexi', 'Casi Detective', 'Rivali di Allusive', 'Aspetto, premi e negozio', 'Registro azioni', 'Backup'];
+  static const _nomi = ['Enigmi', 'Catalogo', 'Segnalati', 'Categorie', 'Pagella', 'Numeri', 'Diagnostica', 'Giocatori e regali', 'Espansioni', 'Parole', 'Surrexi', 'Casi Detective', 'Rivali di Allusive', 'Aspetto, premi e negozio', 'Registro azioni', 'Backup', 'Guadagni e pubblicità'];
 
   List<Widget> get _pagine => [
     _Enigmi(gioco: widget.gioco, prova: widget.enigmiProva),
@@ -77,6 +78,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
     AspettoAdmin(gioco: widget.gioco),
     _RegistroAzioni(gioco: widget.gioco, prova: widget.registroProva),
     _BackupPagina(gioco: widget.gioco, prova: widget.backupProva),
+    ListView(padding: const EdgeInsets.all(16), children: [PannelloPubblicita(gioco: widget.gioco)]),
   ];
 
   // ---- numerini (dicembre 2026): quante cose aspettano l'admin in ogni sezione, come i pallini rossi delle app
@@ -266,6 +268,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
             _gruppo('Surrexi e Shop', 'Espansioni e servizio dell’assistente', Icons.auto_awesome, [
               _voce(8, 'Crea, rivedi e pubblica espansioni', Icons.inventory_2_rounded, kOroChiaro),
               _voce(10, 'Stato e accessi Surrexi', Icons.support_agent_rounded, const Color(0xFF8FE5BE)),
+              _voce(16, 'Interruttore Guadagni, video con premio, annunci, «Togli pubblicità»', Icons.campaign_rounded, const Color(0xFFFFC2E8)),
             ], kOroChiaro),
             _gruppo('Aspetto del gioco', 'Immagini e scritte nuove senza aggiornare l’app', Icons.palette_rounded, [
               _voce(13, 'Crea premi, skin e bundle; cambia immagini e scritte', Icons.brush_rounded, const Color(0xFFBBA6FF)),

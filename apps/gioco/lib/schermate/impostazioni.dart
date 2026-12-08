@@ -194,7 +194,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                 color: const Color(0xFF1B1738),
                 borderRadius: BorderRadius.circular(16),
                 child: Column(children: [
-                  ListTile(
+                  if (widget.gioco.pubblicita.regole.value.guadagni) ListTile(
                     leading: const Icon(Icons.campaign_outlined, color: kOro),
                     title: Text(tr('Preferenze sulla pubblicità'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                     subtitle: Text(tr('Il consenso per i video con premio'), style: TextStyle(color: kSmorto, fontSize: 12.5)),

@@ -53,7 +53,8 @@ Future<Gioco> preparaGioco(WidgetTester tester, {MockClient? server}) async {
   final dir = Directory.systemTemp.createTempSync('classica-588');
   addTearDown(() => dir.deleteSync(recursive: true));
   PathProviderPlatform.instance = _Percorsi(dir.path);
-  SharedPreferences.setMockInitialValues({});
+  // queste prove guardano video e acquisti: l'interruttore «Guadagni» è acceso (spento lo prova guadagni_spenti_test)
+  SharedPreferences.setMockInitialValues({'pub-regole': '{"guadagni":true}'});
   return (await tester.runAsync(() => server == null
       ? Gioco.carica()
       : http.runWithClient(Gioco.carica, () => server)))!;
@@ -216,7 +217,7 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final server = MockClient((req) async => http.Response('{}', 200));
+    final server = MockClient((req) async => http.Response(req.url.path == '/api/pubblicita' ? '{"guadagni":true}' : '{}', 200));
     final g = await preparaGioco(tester, server: server);
     await tester.pumpWidget(MaterialApp(theme: temaAffinity, home: SchermataHome(gioco: g)));
     expect(find.text('La tua prima costellazione'), findsOneWidget);

@@ -9,6 +9,7 @@ SFIDE E TORNEI
 • Duelli 1v1 in tempo reale: stesso enigma, vince chi trova prima la parola
 • Leghe settimanali, tornei del weekend e torneo serale
 • Stanze 2 contro 2 e battaglie fino a 10 giocatori
+• Classificata 1v1 contro giocatori di tutto il mondo: ognuno gioca nella sua lingua
 
 PARTY MODE
 Da 2 a 6 amici su un solo telefono: Telepatia, Bomba, Impostore e Caos totale. Perfetto per le serate.
@@ -17,11 +18,19 @@ STORIE E MISTERI
 • Detective: casi da risolvere con Surrexi, la tua guida
 • Avventure a tappe e costellazioni da accendere
 • Infinito: scegli un tema e gioca senza fine
+• Diario di Surrexi: ogni domenica una pagina nuova
 
 MINIGIOCHI
 Filo tematico, Catena, Intruso, Ponte, Ordina e Svela: ogni giorno uno vale il doppio.
 
 COLLEZIONE
 Coppe, medaglie, cornici, ritratti e titoli che si guadagnano giocando. La mappa universale mostra le parole scoperte da tutta la community.
+
+PENSATO PER IPHONE
+• Widget sulla schermata Home con il primo indizio del Daily e i tuoi casi Detective
+• Tastiera con gli accenti della tua lingua: se sbagli a scrivere, Allusive capisce cosa intendevi
+• Promemoria serale per non perdere la serie e archivio degli ultimi 30 Daily
+• Temi che cambiano da soli con le feste
+• VoiceOver e testo grande supportati
 
 Allusive è disponibile in italiano, inglese, spagnolo, portoghese, francese e tedesco.

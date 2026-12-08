@@ -66,7 +66,8 @@ class Ricompensa {
 /// I progressi del giocatore: sul telefono e, per chi ha un account, anche sul server.
 class Progressi {
   static const _k = 'affinity-progressi-v1';
-  static const videoAlGiorno = 5;
+  /// Tetto dei video con premio al giorno: lo decide il pannello admin «Pubblicità» (Gioco.pubblicita).
+  static int videoAlGiorno = 6;
   static const maxScudi = 3;
   final SharedPreferences _p;
   Set<String> risolti = {};
@@ -695,18 +696,32 @@ class Gioco {
   }
 
   String get chiaveRivincitaSolo => 'affinity-rivincita-solo:${account.nick.toLowerCase()}';
-  final Pubblicita pubblicita = Pubblicita();
+  late final Pubblicita pubblicita = Pubblicita(prefs, () async {
+    final r = await server.get('/api/pubblicita', attesa: const Duration(seconds: 6));
+    return r.statusCode == 200 ? jsonDecode(utf8.decode(r.bodyBytes)) as Map : null;
+  })
+    ..regole.addListener(() => Progressi.videoAlGiorno = pubblicita.regole.value.videoAlGiorno);
+
+  /// Video con premio rimasti oggi (tutti i premi insieme: negozio, indizio, scudo, Daily, ruota).
+  bool get videoDisponibile => pubblicita.regole.value.videoAttivi && progressi.videoRimasti > 0;
+
+  /// Un video con premio scelto dal giocatore. Conta nel tetto del giorno deciso dall'admin.
   Future<bool> guardaVideoPremio() async {
+    Progressi.videoAlGiorno = pubblicita.regole.value.videoAlGiorno;
+    if (!videoDisponibile) return false;
+    var visto = false;
     if (account.registrato) {
       final (premio, _) = await account.acc('premio-circuito');
       final fino = premio?['senzaVideoFino'];
-      if (fino is num && fino > DateTime.now().millisecondsSinceEpoch) return true;
+      if (fino is num && fino > DateTime.now().millisecondsSinceEpoch) visto = true;
     }
-    return pubblicita.guarda();
+    if (!visto) visto = await pubblicita.guarda();
+    if (visto) await progressi.contaVideo();
+    return visto;
   }
   final Acquisti acquisti = Acquisti();
   final Account account;
-  late final AcquistiPlus acquistiPlus = AcquistiPlus(account);
+  late final AcquistiPlus acquistiPlus = AcquistiPlus(account)..pubblicita = pubblicita;
   late final AehtraGioco aehtra = AehtraGioco(server);
 
   String get _chiavePercorso => 'affinity-percorso-${account.registrato ? account.codice : "ospite"}';

@@ -32,6 +32,16 @@ final premiRuota = <PremioRuota>[
   }, raro: true),
 ];
 
+/// Elenco «premio X%» per ogni spicchio (stessi pesi di eco/config.js sul server).
+String probabilitaRuota() {
+  final totale = premiRuota.fold<int>(0, (a, p) => a + p.peso);
+  return premiRuota.map((p) {
+    final pc = p.peso * 100 / totale;
+    final testo = pc == pc.roundToDouble() ? pc.round().toString() : pc.toStringAsFixed(1);
+    return '${p.nome} $testo%';
+  }).join(' · ');
+}
+
 /// Ruota delle stelle: un giro gratis al giorno guardando un video, oppure 50 monete.
 class SchermataRuota extends StatefulWidget {
   final Gioco gioco;
@@ -50,6 +60,8 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
   final _rnd = math.Random();
 
   Progressi get _p => widget.gioco.progressi;
+  /// Con «Guadagni» acceso il giro del giorno si sblocca con un video; spento, è gratis e basta.
+  bool get _conVideo => widget.gioco.pubblicita.regole.value.guadagni;
   bool get _gratisOggi => _p.ruotaGiorno != Progressi.giorno(DateTime.now());
 
   @override
@@ -76,9 +88,19 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
     if (gratis) {
       // il video può non essere pronto: mai restare muti, dillo e lascia riprovare
       var visto = false;
-      try {
-        visto = await widget.gioco.guardaVideoPremio();
-      } catch (_) {}
+      final g = widget.gioco;
+      // «Guadagni» spento: il giro del giorno è gratis senza video (niente pubblicità nel gioco)
+      if (!_conVideo) {
+        visto = true;
+      } else if (!g.pubblicita.regole.value.premioRuota || !g.videoDisponibile) {
+        setState(() { _gira = false; _errore = true; _esito = tr('Per oggi hai visto tutti i video. Torna domani!'); });
+        return;
+      }
+      if (_conVideo) {
+        try {
+          visto = await g.guardaVideoPremio();
+        } catch (_) {}
+      }
       if (!visto) {
         if (mounted) setState(() { _gira = false; _errore = true; _esito = tr('Video non disponibile ora. Riprova tra poco.'); });
         return;
@@ -175,7 +197,8 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                   ]),
                 ),
                 Text(tr('Ruota delle stelle'), textAlign: TextAlign.center, style: serif(38, spacing: .015)),
-                Text(_gratisOggi ? tr('Giro con video disponibile') : tr('Prossimo giro con video domani'),
+                Text(_conVideo ? (_gratisOggi ? tr('Giro con video disponibile') : tr('Prossimo giro con video domani'))
+                    : (_gratisOggi ? tr('Giro gratuito disponibile') : tr('Prossimo giro gratuito domani')),
                   textAlign: TextAlign.center, style: const TextStyle(color: kCiano, fontSize: 13)),
                 Expanded(
                   child: Center(
@@ -237,9 +260,9 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Row(children: [
                     Expanded(child: _AzioneRuota(
-                      icona: Icons.play_circle_fill_rounded,
+                      icona: _conVideo ? Icons.play_circle_fill_rounded : Icons.card_giftcard_rounded,
                       titolo: _gratisOggi ? tr('GIRO GRATUITO') : tr('GIÀ USATO'),
-                      dettaglio: _gratisOggi ? tr('Guarda un breve video') : tr('Torna domani'),
+                      dettaglio: _gratisOggi ? (_conVideo ? tr('Guarda un breve video') : tr('Una volta al giorno')) : tr('Torna domani'),
                       evidenza: _gratisOggi,
                       onTap: _gratisOggi && !_gira ? () => _giro(gratis: true) : null,
                     )),
@@ -255,7 +278,8 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                 ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(16, 12, 16, 14),
-                  child: Text(tr('Premi rari: 300 monete e la cornice Galassia.'),
+                  // Apple 3.1.1 e Google Play: con i giri a pagamento le probabilità vanno mostrate prima di girare
+                  child: Text(tr('Probabilità di ogni premio: {elenco}', {'elenco': probabilitaRuota()}),
                     textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 11.5)),
                 ),
               ]);

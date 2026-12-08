@@ -3,6 +3,7 @@ import '../servizi/disponibilita_aethra.dart';
 import 'package:flutter/material.dart';
 import '../servizi/effetti.dart';
 import '../servizi/acquisti.dart';
+import '../servizi/legale.dart';
 import '../servizi/account.dart';
 import '../servizi/dati.dart';
 import '../servizi/premi.dart';
@@ -13,6 +14,7 @@ import '../widget/avatar.dart';
 import '../widget/orbi.dart';
 import '../widget/tastiera.dart';
 import '../widget/negozio_studio.dart';
+import '../widget/pubblicita_negozio.dart';
 import 'espansioni.dart';
 import '../servizi/lingua.dart';
 import '../servizi/studio_remoto.dart';
@@ -27,7 +29,9 @@ class SchermataNegozio extends StatefulWidget {
 }
 
 class _SchermataNegozioState extends State<SchermataNegozio> {
-  static const premioVideo = 25;
+  int get premioVideo => g.pubblicita.regole.value.videoMonete;
+  /// Interruttore «Guadagni» del pannello admin: spento = niente pubblicità né soldi veri a schermo.
+  bool get _guadagni => g.pubblicita.regole.value.guadagni;
   bool _occupato = false;
   @override
   void initState() {
@@ -71,11 +75,10 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       .showSnackBar(SnackBar(content: Text(t), backgroundColor: const Color(0xFF241C3A), behavior: SnackBarBehavior.floating));
 
   Future<void> _video() async {
-    if (_occupato || pr.videoRimasti == 0) return;
+    if (_occupato || !g.videoDisponibile) return;
     setState(() => _occupato = true);
     final ok = await g.guardaVideoPremio();
     if (ok) {
-      await pr.contaVideo();
       await pr.aggiungiMonete(premioVideo, 'video');
       Effetti.vibra(2);
     Effetti.suono('moneta');
@@ -88,18 +91,19 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
 
   Future<void> _compra(Pacchetto p) async {
     if (_occupato) return;
+    final negozio = g.acquistiPlus;
+    final prezzo = negozio.prezzoPacchetto(p.id);
+    if (prezzo == null) {
+      _avviso(tr('Questo acquisto non è ancora disponibile sull’App Store.'));
+      return;
+    }
     final si = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF1C1838),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: kBordoOro)),
         title: Text(trN(p.totale, '{n} moneta', '{n} monete'), style: serif(22)),
-        content: Text(
-          g.acquisti.modalitaProva
-              ? tr('Modalità prova: ricevi le monete senza nessun pagamento. Il prezzo vero ({prezzo}) si attiverà con l\'uscita sull\'App Store.', {'prezzo': p.prezzo})
-              : tr('Confermi l\'acquisto a {prezzo}?', {'prezzo': p.prezzo}),
-          style: const TextStyle(color: kSmorto),
-        ),
+        content: Text(tr('Confermi l\'acquisto a {prezzo}?', {'prezzo': prezzo}), style: const TextStyle(color: kSmorto)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
           SizedBox(width: 120, child: PulsanteOro(tr('Compra'), altezza: 42, dimensione: 15, onTap: () => Navigator.pop(c, true))),
@@ -107,21 +111,10 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
       ),
     );
     if (si != true) return;
-    if (g.account.economiaAttiva) {
-      // i pacchetti di monete arriveranno con la verifica degli acquisti sul server
-      _avviso(tr('I pacchetti di monete arriveranno presto.'));
-      return;
-    }
-    setState(() => _occupato = true);
-    final n = await g.acquisti.compra(p);
-    if (n > 0) {
-      pr.monete += n; // solo senza economia sul server (prima viene bloccato)
-      await pr.salva();
-      Effetti.vibra(2);
-    Effetti.suono('moneta');
-      _avviso(tr('+{n} monete!', {'n': n}));
-    }
-    if (mounted) setState(() => _occupato = false);
+    // il pagamento lo gestisce l'App Store; le monete arrivano dopo la verifica del server
+    // (il messaggio «+N monete!» lo mostra AcquistiPlus quando la verifica è andata bene)
+    final errore = await negozio.compraMonete(p.id);
+    if (errore != null) _avviso(errore);
   }
 
   Future<void> _provaCosmetico({
@@ -409,7 +402,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
             Intestazione(gioco: g, titolo: tr('Shop')),
             SingleChildScrollView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(children: [
-                for (final (i, nome) in [tr('Vetrina'), tr('Aiuti'), tr('Aspetto'), plusDisponibile ? tr('Monete e Plus') : tr('Monete')].indexed)
+                for (final (i, nome) in [tr('Vetrina'), tr('Aiuti'), tr('Aspetto'), if (_guadagni) plusDisponibile ? tr('Monete e Plus') : tr('Monete') else if (plusDisponibile && serviziSurrexi.value.plus == 'monete') tr('Plus')].indexed)
                   Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(
                     selected: _reparto == i, label: Text(nome, style: const TextStyle(fontFamily: 'AffinitySans')), onSelected: (_) => setState(() => _reparto = i))),
               ])),
@@ -476,7 +469,8 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                 PremiInVendita(pr: pr, cambiato: () => setState(() {})),
                 SfondiStudio(pr: pr, cambiato: () => setState(() {})),
                 EspansioniNegozio(gioco: g),
-                if (!kIsWeb) ...[
+                // «Guadagni» spento dall'admin: nessun video, offerta o prezzo in euro, nemmeno in grigio
+                if (!kIsWeb && _guadagni) ...[
                 _sezione(tr('Premi')),
                 Pannello(
                   child: Row(children: [
@@ -499,10 +493,13 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                     ),
                     SizedBox(
                       width: 84,
-                      child: PulsanteOro(tr('Guarda'), altezza: 42, dimensione: 15, onTap: pr.videoRimasti > 0 && !_occupato ? _video : null),
+                      child: PulsanteOro(tr('Guarda'), altezza: 42, dimensione: 15, onTap: g.videoDisponibile && !_occupato ? _video : null),
                     ),
                   ]),
                 ),
+                // pubblicità gentili: uno scudo al giorno con un video e l'acquisto unico «Togli pubblicità»
+                ScudoConVideo(gioco: g, cambiato: () => setState(() {})),
+                OffertaSenzaPubblicita(gioco: g),
                 ],
                 ],
                 if (_reparto == 1) ...[
@@ -536,7 +533,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                   icona: Icons.confirmation_number_outlined,
                   colori: const [Color(0xFF2FC6E6), Color(0xFF3B6BFF)],
                   titolo: tr('3 gettoni indizio'),
-                  testo: tr('Un indizio extra senza video · ne hai {gettoni}', {'gettoni': pr.gettoni}),
+                  testo: _guadagni ? tr('Un indizio extra senza video · ne hai {gettoni}', {'gettoni': pr.gettoni}) : tr('Un indizio extra · ne hai {gettoni}', {'gettoni': pr.gettoni}),
                   prezzo: _prezzoGettoni3,
                   onTap: () => _aiuto(gettoni: 3, prezzo: _prezzoGettoni3, voce: 'aiuto-gettoni3'),
                 ),
@@ -709,6 +706,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                 ),
                 ],
                 if (_reparto == 3) ...[
+                if (_guadagni) ...[
                 _sezione(tr('Pacchetti di monete')),
                 if (kIsWeb) Pannello(child: Text(tr('I pacchetti di monete si acquistano nell’app mobile. Con il tuo account puoi usare le stesse monete anche qui.'))) else ...[
                 if (g.acquisti.modalitaProva)
@@ -729,17 +727,24 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                       ),
                     ]),
                   ),
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
-                  mainAxisExtent: 195 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0),
-                  children: [for (final p in Acquisti.pacchetti) _CartaPacchetto(p: p, onTap: () => _compra(p))],
+                ListenableBuilder(
+                  listenable: g.acquistiPlus,
+                  builder: (context, _) => GridView.count(
+                    crossAxisCount: 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 10,
+                    crossAxisSpacing: 10,
+                    mainAxisExtent: 195 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0),
+                    children: [
+                      for (final p in Acquisti.pacchetti)
+                        _CartaPacchetto(p: p, prezzoStore: g.acquistiPlus.prezzoPacchetto(p.id), onTap: () => _compra(p)),
+                    ],
+                  ),
                 ),
                 ],
-                if (plusDisponibile) ...[
+                ],
+                if (plusDisponibile && (_guadagni || serviziSurrexi.value.plus == 'monete')) ...[
                 _sezione(tr('Allusive Plus')),
                 Pannello(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -776,6 +781,11 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                             const SizedBox(height: 8),
                             Text(tr('Rinnovo mensile. Gestisci o annulla l’abbonamento dalle impostazioni dell’App Store.'),
                               style: TextStyle(color: kSmorto)),
+                            // Apple 3.1.2: accanto all'abbonamento servono i link a termini d'uso e privacy
+                            Wrap(spacing: 4, children: [
+                              TextButton(onPressed: () => apriPaginaLegale('termini'), child: Text(tr('Termini d\'uso'))),
+                              TextButton(onPressed: () => apriPaginaLegale('privacy'), child: Text(tr('Informativa privacy'))),
+                            ]),
                           ] else
                             Text(tr('Disponibilità dell’abbonamento da App Store.'), style: TextStyle(color: kSmorto)),
                           if (plus.ripristinabile && !plus.attivo)
@@ -787,7 +797,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                     ),
                   ]),
                 ),
-                ] else
+                ] else if (_guadagni)
                   ListenableBuilder(listenable: g.acquistiPlus, builder: (context, _) {
                     final plus = g.acquistiPlus;
                     if (!plus.ripristinabile) return const SizedBox.shrink();
@@ -809,7 +819,9 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
 class _CartaPacchetto extends StatelessWidget {
   final Pacchetto p;
   final VoidCallback onTap;
-  const _CartaPacchetto({required this.p, required this.onTap});
+  /// Prezzo dell'App Store nella valuta del giocatore; null = non ancora in vendita.
+  final String? prezzoStore;
+  const _CartaPacchetto({required this.p, required this.onTap, this.prezzoStore});
   @override
   Widget build(BuildContext context) => GestureDetector(
         onTap: onTap,
@@ -834,7 +846,7 @@ class _CartaPacchetto extends StatelessWidget {
             Text('${p.monete}', style: serif(24, spacing: 0)),
             Text(p.bonus > 0 ? tr('+{bonus} in regalo', {'bonus': p.bonus}) : tr('monete'), style: const TextStyle(color: kSmorto, fontSize: 12)),
             const Spacer(),
-            PulsanteOro(p.prezzo, altezza: 36, dimensione: 15, onTap: onTap),
+            PulsanteOro(prezzoStore ?? tr('Presto'), altezza: 36, dimensione: 15, onTap: onTap),
           ]),
         ),
       );

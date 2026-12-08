@@ -1,0 +1,281 @@
+name: pubblica-store
+# Build FIRMATE per gli store (si lancia solo a mano, da Actions → pubblica-store → Run workflow).
+# iPhone: archivio firmato con la chiave API di App Store Connect e caricato su TestFlight.
+# Android: pacchetto .aab firmato con la chiave di caricamento; se c'è il segreto del service
+# account viene mandato anche al test chiuso di Google Play.
+# Niente di questo parte da solo: le build di prova di tutti i giorni restano in build-gioco.
+#
+# Segreti da creare (Settings → Secrets and variables → Actions):
+#   iPhone:  APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (contenuto del file .p8, ruolo Admin)
+#            ADMOB_IOS_APP_ID, ADMOB_IOS_VIDEO, ADMOB_IOS_INTERSTIZIALE (facoltativi: senza, pubblicità di PROVA)
+#   Android: ANDROID_KEYSTORE_B64 (file .jks in base64), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS,
+#            ANDROID_KEY_PASSWORD, ADMOB_ANDROID_APP_ID, ADMOB_ANDROID_VIDEO, ADMOB_ANDROID_INTERSTIZIALE,
+#            PLAY_SERVICE_ACCOUNT_JSON (facoltativo: senza, il file .aab si carica a mano)
+on:
+  workflow_dispatch:
+    inputs:
+      ios:
+        description: 'iPhone: build firmata e invio a TestFlight'
+        type: boolean
+        default: true
+      android:
+        description: 'Android: file .aab firmato (e invio al test chiuso se c''è il service account)'
+        type: boolean
+        default: false
+      scheda:
+        description: 'Aggiorna anche testi e screenshot della scheda App Store (fastlane deliver)'
+        type: boolean
+        default: false
+      traccia_play:
+        description: 'Traccia di Google Play (alpha = test chiuso, internal = test interno)'
+        default: alpha
+permissions:
+  contents: read
+jobs:
+  ios:
+    if: ${{ inputs.ios }}
+    # Dal 28/4/2026 l'App Store accetta solo app compilate con Xcode 26 (SDK iOS 26)
+    runs-on: macos-26
+    defaults: { run: { working-directory: apps/gioco } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chiave per scaricare aehtra_core
+        working-directory: .
+        env: { CHIAVE: '${{ secrets.AEHTRA_DEPLOY_KEY }}' }
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s' "$CHIAVE" | tr -d ' \r\n' | base64 -d > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Controllo segreti e Xcode
+        env:
+          TEAM: '${{ secrets.APPLE_TEAM_ID }}'
+          KID: '${{ secrets.ASC_KEY_ID }}'
+          ISS: '${{ secrets.ASC_ISSUER_ID }}'
+          P8: '${{ secrets.ASC_KEY_P8 }}'
+        run: |
+          mancano=""
+          for n in TEAM KID ISS P8; do [ -n "${!n}" ] || mancano="$mancano $n"; done
+          if [ -n "$mancano" ]; then echo "::error::Mancano i segreti di App Store Connect:$mancano (vedi l'intestazione di questo file)"; exit 1; fi
+          ultimo=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$ultimo" ]; then sudo xcode-select -s "$ultimo"; fi
+          xcodebuild -version
+          xcodebuild -version | head -1 | grep -q "Xcode 2[6-9]" || { echo "::error::Serve Xcode 26 o più nuovo"; exit 1; }
+          mkdir -p ~/private_keys
+          printf '%s\n' "$P8" > ~/private_keys/AuthKey_$KID.p8
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable }
+      - run: flutter create --platforms=android,ios --org com.affinityla --project-name affinity .
+      - name: Info.plist per lo store
+        env:
+          ADMOB_APP: '${{ secrets.ADMOB_IOS_APP_ID }}'
+        run: |
+          P=ios/Runner/Info.plist
+          /usr/bin/plutil -replace CFBundleDisplayName -string Allusive "$P"
+          /usr/bin/plutil -replace CFBundleName -string Allusive "$P"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLName string com.affinityla.affinity" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string affinity" $P
+          /usr/libexec/PlistBuddy -c "Add :GIDClientID string 35793393749-4i2ici3lrdvmfvk9urg3l8l2kncometa.apps.googleusercontent.com" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:1 dict" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:1:CFBundleURLSchemes array" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:1:CFBundleURLSchemes:0 string com.googleusercontent.apps.35793393749-4i2ici3lrdvmfvk9urg3l8l2kncometa" $P
+          /usr/libexec/PlistBuddy -c "Add :FlutterDeepLinkingEnabled bool false" $P || /usr/libexec/PlistBuddy -c "Set :FlutterDeepLinkingEnabled false" $P
+          # ID app AdMob vero se c'è il segreto, altrimenti quello di PROVA di Google
+          /usr/libexec/PlistBuddy -c "Add :GADApplicationIdentifier string ${ADMOB_APP:-ca-app-pub-3940256099942544~1458002511}" $P
+          /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'Allusive usa il microfono solo quando tocchi il tasto per dettare una parola.'" $P || true
+          /usr/libexec/PlistBuddy -c "Add :NSSpeechRecognitionUsageDescription string 'Allusive trasforma in testo la parola che detti, per scriverla al posto tuo.'" $P || true
+          /usr/libexec/PlistBuddy -c "Add :NSUserTrackingUsageDescription string 'Se lo permetti, le pubblicità e i video con premio possono essere più adatti a te. Allusive non vende i tuoi dati.'" $P
+          /usr/libexec/PlistBuddy -c "Add :SKAdNetworkItems array" $P
+          /usr/libexec/PlistBuddy -c "Add :SKAdNetworkItems:0 dict" $P
+          /usr/libexec/PlistBuddy -c "Add :SKAdNetworkItems:0:SKAdNetworkIdentifier string cstr6suwn9.skadnetwork" $P
+          # solo crittografia standard (HTTPS): niente domanda sull'export a ogni build
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $P
+          # le 6 lingue dell'app (senza, l'App Store mostrerebbe solo l'inglese)
+          /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations array" $P
+          i=0; for l in it en es pt-BR fr de; do /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations:$i string $l" $P; i=$((i+1)); done
+          sed -i '' "s/^# platform :ios.*/platform :ios, '14.0'/" ios/Podfile 2>/dev/null || true
+      - name: Widget, entitlements e lingue
+        run: |
+          set -e
+          base=$(sed -n 's/^version: .*+//p' pubspec.yaml)
+          V=$(sed -n 's/^version: *\([^+]*\)+.*/\1/p' pubspec.yaml)
+          BUILD=$((base + 2000 + GITHUB_RUN_NUMBER))
+          echo "AFFINITY_BUILD=$BUILD" >> "$GITHUB_ENV"
+          rm -rf ios/AllusiveWidget && cp -R ios_extra/AllusiveWidget ios/AllusiveWidget
+          sed -i '' "s/VERSIONE_APP/$V/; s/BUILD_APP/$BUILD/" ios/AllusiveWidget/Info.plist
+          # entitlements dello store: gruppo condiviso + Accedi con Apple
+          cp ios_extra/Runner-store.entitlements ios/Runner/Runner.entitlements
+          gem list -i xcodeproj >/dev/null 2>&1 || gem install xcodeproj --no-document
+          ruby ios_extra/aggiungi_widget.rb
+          ruby ios_extra/aggiungi_lingue.rb
+          # prima uscita solo per iPhone (niente schermate iPad obbligatorie)
+          sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2";/TARGETED_DEVICE_FAMILY = 1;/g' ios/Runner.xcodeproj/project.pbxproj
+          # firma automatica col team (aggiungi_widget la spegne per le build di prova)
+          sed -i '' 's/CODE_SIGNING_ALLOWED = NO;//g; s/CODE_SIGNING_REQUIRED = NO;//g' ios/Runner.xcodeproj/project.pbxproj
+      - run: flutter pub get
+      - name: Icona e schermata di avvio
+        run: |
+          dart run flutter_launcher_icons
+          dart run flutter_native_splash:create
+      - name: Archivio firmato
+        env:
+          TEAM: '${{ secrets.APPLE_TEAM_ID }}'
+          KID: '${{ secrets.ASC_KEY_ID }}'
+          ISS: '${{ secrets.ASC_ISSUER_ID }}'
+          ADMOB_IOS_VIDEO: '${{ secrets.ADMOB_IOS_VIDEO }}'
+          ADMOB_IOS_INTERSTIZIALE: '${{ secrets.ADMOB_IOS_INTERSTIZIALE }}'
+        run: |
+          set -e
+          defs=""
+          [ -n "$ADMOB_IOS_VIDEO" ] && defs="--dart-define=ADMOB_IOS_VIDEO=$ADMOB_IOS_VIDEO"
+          [ -n "$ADMOB_IOS_INTERSTIZIALE" ] && defs="$defs --dart-define=ADMOB_IOS_INTERSTIZIALE=$ADMOB_IOS_INTERSTIZIALE"
+          flutter build ios --release --config-only --build-number="$AFFINITY_BUILD" $defs
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Allusive.xcarchive" \
+            -allowProvisioningUpdates -authenticationKeyPath ~/private_keys/AuthKey_$KID.p8 \
+            -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS" \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic archive
+      - name: Invio a App Store Connect (TestFlight)
+        env:
+          TEAM: '${{ secrets.APPLE_TEAM_ID }}'
+          KID: '${{ secrets.ASC_KEY_ID }}'
+          ISS: '${{ secrets.ASC_ISSUER_ID }}'
+        run: |
+          sed "s/SQUADRA_APPLE/$TEAM/" ios_extra/ExportOptions-store.plist > "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Allusive.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates -authenticationKeyPath ~/private_keys/AuthKey_$KID.p8 \
+            -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS"
+          echo "### Allusive $AFFINITY_BUILD inviata a App Store Connect" >> "$GITHUB_STEP_SUMMARY"
+          echo "Tra 10-30 minuti compare in TestFlight (App Store Connect → Allusive → TestFlight)." >> "$GITHUB_STEP_SUMMARY"
+      - name: Pulizia chiave
+        if: always()
+        run: rm -rf ~/private_keys
+
+  scheda:
+    if: ${{ inputs.scheda }}
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/gioco/app_store } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: '3.3' }
+      - name: Testi e screenshot della scheda (fastlane deliver, MIT)
+        env:
+          KID: '${{ secrets.ASC_KEY_ID }}'
+          ISS: '${{ secrets.ASC_ISSUER_ID }}'
+          P8: '${{ secrets.ASC_KEY_P8 }}'
+        run: |
+          gem install fastlane --no-document
+          printf '%s\n' "$P8" > "$RUNNER_TEMP/chiave.p8"
+          printf '{"key_id":"%s","issuer_id":"%s","key_filepath":"%s"}' "$KID" "$ISS" "$RUNNER_TEMP/chiave.p8" > "$RUNNER_TEMP/api.json"
+          scr=""; [ -d screenshots ] && scr="--screenshots_path screenshots --overwrite_screenshots true" || scr="--skip_screenshots true"
+          fastlane deliver --api_key_path "$RUNNER_TEMP/api.json" --app_identifier com.affinityla.affinity \
+            --metadata_path metadata $scr --skip_binary_upload true --force true \
+            --run_precheck_before_submit false --submit_for_review false
+          rm -f "$RUNNER_TEMP/chiave.p8" "$RUNNER_TEMP/api.json"
+
+  android:
+    if: ${{ inputs.android }}
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/gioco } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chiave per scaricare aehtra_core
+        working-directory: .
+        env: { CHIAVE: '${{ secrets.AEHTRA_DEPLOY_KEY }}' }
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s' "$CHIAVE" | tr -d ' \r\n' | base64 -d > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Chiave di caricamento Android
+        env:
+          KS: '${{ secrets.ANDROID_KEYSTORE_B64 }}'
+        run: |
+          [ -n "$KS" ] || { echo "::error::Manca il segreto ANDROID_KEYSTORE_B64 (chiave di caricamento di Google Play)"; exit 1; }
+          printf '%s' "$KS" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/caricamento.jks"
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable }
+      - run: flutter create --platforms=android,ios --org com.affinityla --project-name affinity .
+      - name: Permessi, nome, AdMob e firma
+        env:
+          ADMOB_APP: '${{ secrets.ADMOB_ANDROID_APP_ID }}'
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' $M
+          sed -i 's#android:label="[^"]*"#android:label="Allusive"#' $M
+          sed -i "s#</application>#    <meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"${ADMOB_APP:-ca-app-pub-3940256099942544~3347511713}\"/>\n    </application>#" $M
+          printf '\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n' >> android/app/build.gradle.kts
+          printf '\nandroid {\n    compileOptions {\n        isCoreLibraryDesugaringEnabled = true\n    }\n}\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n' >> android/app/build.gradle.kts
+          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <application#' $M
+          sed -i 's#</application>#    <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>\n        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>\n    </application>#' $M
+          sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <application#' $M
+          sed -i 's#</manifest>#    <queries>\n        <intent><action android:name="android.speech.RecognitionService"/></intent>\n        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>\n    </queries>\n</manifest>#' $M
+          printf '%s\n' '-keep class androidx.work.** { *; }' '-keep class * extends androidx.room.RoomDatabase { *; }' '-keep class androidx.room.** { *; }' '-keep class androidx.startup.** { *; }' '-dontwarn androidx.work.**' >> android/app/proguard-rules.pro
+          # firma di caricamento per Google Play (le password arrivano dai segreti al momento della build)
+          cat >> android/app/build.gradle.kts <<'KTS'
+
+          android {
+              signingConfigs {
+                  create("store") {
+                      storeFile = file(System.getenv("ALLUSIVE_KEYSTORE") ?: "mancante.jks")
+                      storePassword = System.getenv("ALLUSIVE_KEYSTORE_PASSWORD")
+                      keyAlias = System.getenv("ALLUSIVE_KEY_ALIAS")
+                      keyPassword = System.getenv("ALLUSIVE_KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  getByName("release") {
+                      signingConfig = signingConfigs.getByName("store")
+                  }
+              }
+          }
+          KTS
+          grep -n "targetSdk" android/app/build.gradle.kts || true
+      - run: flutter pub get
+      - name: Icona e schermata di avvio
+        run: |
+          dart run flutter_launcher_icons
+          dart run flutter_native_splash:create
+      - name: Compila il pacchetto per Google Play (.aab)
+        env:
+          ALLUSIVE_KEYSTORE: '${{ runner.temp }}/caricamento.jks'
+          ALLUSIVE_KEYSTORE_PASSWORD: '${{ secrets.ANDROID_KEYSTORE_PASSWORD }}'
+          ALLUSIVE_KEY_ALIAS: '${{ secrets.ANDROID_KEY_ALIAS }}'
+          ALLUSIVE_KEY_PASSWORD: '${{ secrets.ANDROID_KEY_PASSWORD }}'
+          ADMOB_ANDROID_VIDEO: '${{ secrets.ADMOB_ANDROID_VIDEO }}'
+          ADMOB_ANDROID_INTERSTIZIALE: '${{ secrets.ADMOB_ANDROID_INTERSTIZIALE }}'
+        run: |
+          base=$(sed -n 's/^version: .*+//p' pubspec.yaml)
+          build=$((base + 2000 + GITHUB_RUN_NUMBER))
+          defs=""; [ -n "$ADMOB_ANDROID_VIDEO" ] && defs="--dart-define=ADMOB_ANDROID_VIDEO=$ADMOB_ANDROID_VIDEO"
+          [ -n "$ADMOB_ANDROID_INTERSTIZIALE" ] && defs="$defs --dart-define=ADMOB_ANDROID_INTERSTIZIALE=$ADMOB_ANDROID_INTERSTIZIALE"
+          flutter build appbundle --release --build-number="$build" $defs
+          cp build/app/outputs/bundle/release/app-release.aab Allusive.aab
+          echo "AAB_PRONTO=1" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Allusive-GooglePlay
+          path: apps/gioco/Allusive.aab
+          if-no-files-found: error
+      - name: Invio al test chiuso di Google Play
+        env: { SA: '${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}' }
+        if: ${{ env.AAB_PRONTO == '1' }}
+        run: |
+          if [ -z "$SA" ]; then echo "Nessun service account: scarica Allusive-GooglePlay e caricalo a mano in Play Console."; exit 0; fi
+          printf '%s' "$SA" > "$RUNNER_TEMP/play.json"
+          echo "PLAY_JSON=$RUNNER_TEMP/play.json" >> "$GITHUB_ENV"
+      - uses: r0adkll/upload-google-play@v1
+        if: ${{ env.PLAY_JSON != '' }}
+        with:
+          serviceAccountJson: ${{ env.PLAY_JSON }}
+          packageName: com.affinityla.affinity
+          releaseFiles: apps/gioco/Allusive.aab
+          track: ${{ inputs.traccia_play }}
+          status: completed

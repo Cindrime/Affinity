@@ -5,6 +5,7 @@
 // Interruttore: cfg:pagamenti.attivi (admin, con conferma). Finché è spento la rotta risponde 503.
 import * as C from "./config.js";
 import * as L from "./ledger.js";
+import { chiaveSenzaPubblicita, guadagniAccesi } from "./pubblicita.js";
 
 const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "content-type": "application/json" } });
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -24,7 +25,8 @@ export const chiavePlusMonete = (uid) => "plusm:" + uid;
 export function configurato(env) {
   return !!(env && env.APPLE_IAP_KEY_ID && env.APPLE_IAP_ISSUER_ID && env.APPLE_IAP_PRIVATE_KEY && env.APPLE_BUNDLE_ID);
 }
-export async function attivi(st) { return !!((await st.get("cfg:pagamenti")) || {}).attivi; }
+// Pagamenti attivi solo se l'admin li ha accesi E l'interruttore «Guadagni» è acceso (pannello «Pubblicità»)
+export async function attivi(st) { return !!((await st.get("cfg:pagamenti")) || {}).attivi && await guadagniAccesi(st); }
 
 // JWT per l'App Store Server API (ES256 con la chiave .p8)
 async function jwtApple(env, ora) {
@@ -170,6 +172,10 @@ export async function verifica(cx, b) {
     if (prodotto.monete) {
       const m = await L.muoviTxn(txn, uid, { chiave: "iap:" + id, tipo: "acquisto", monete: prodotto.monete * quantita, rif: info.productId, nota: prodotto.euro + (t.sandbox ? " (prova)" : "") }, ora);
       eco = m.eco; esito = { prodotto: info.productId, monete: prodotto.monete * quantita };
+    } else if (prodotto.senzaPubblicita) {
+      // acquisto unico: vale per sempre sull'account (anche dopo un «Ripristina acquisti»)
+      if (!(await txn.get(chiaveSenzaPubblicita(uid)))) await txn.put(chiaveSenzaPubblicita(uid), { t: iso(ora), transazione: id, sandbox: t.sandbox });
+      esito = { prodotto: info.productId, senzaPubblicita: true };
     } else if (prodotto.plus) {
       esito = await attivaPlus(txn, uid, info, t.sandbox, ora);
       if (esito.errore) return J({ errore: esito.errore }, esito.status);

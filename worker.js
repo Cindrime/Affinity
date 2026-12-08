@@ -13,6 +13,8 @@ import * as EcoU from "./eco/utenti.js";
 import * as EcoL from "./eco/ledger.js";
 import * as EcoC from "./eco/config.js";
 import * as EcoP from "./eco/pagamenti.js";
+import * as EcoPub from "./eco/pubblicita.js";
+import { verificaTokenApple, BUNDLE_PREDEFINITO as BUNDLE_APPLE } from "./eco/accesso_apple.js";
 import { rispostaPronta } from "./eco/risposte_pronte.js";
 import { copertineAdmin, immagineCasoAdmin } from "./eco/copertine_casi.js";
 import { runpodFetch, elencoPodCompleto, senzaGpu, usaChiamata } from "./eco/runpod.js";
@@ -364,7 +366,11 @@ async function serviziSurrexi(env) {
   const s = (j && j.servizi) || {}, m = (v) => EcoC.MODI_SURREXI.includes(v) ? v : "spenta";
   const ut = env.UTENTI.get(env.UTENTI.idFromName("utenti"));
   const pg = await (await ut.fetch(new Request("https://x/api/acc/admin-pagamenti", { method: "POST", body: "{}", headers: { "x-admin": TOKEN } }))).json().catch(() => ({}));
-  return { chat: m(s.chat), plus: m(s.plus), soldiPronti: !!(pg && pg.configurato && pg.attivi), messaggio: EcoC.VIAGGIO_SURREXI };
+  // interruttore «Guadagni» spento (pannello Pubblicità): niente soldi veri, quindi «soldi» diventa «spenta» per i giocatori
+  const pub = await (await ut.fetch(new Request("https://x/api/acc/pubblicita-regole", { method: "POST", body: "{}" }))).json().catch(() => ({}));
+  const guadagni = !!(pub && pub.guadagni);
+  const g = (v) => (!guadagni && v === "soldi" ? "spenta" : m(v));
+  return { chat: g(s.chat), plus: g(s.plus), soldiPronti: guadagni && !!(pg && pg.configurato && pg.attivi), guadagni, messaggio: EcoC.VIAGGIO_SURREXI };
 }
 
 async function avviaPodSeSpento(stub, podurlConosciuto) {
@@ -708,6 +714,7 @@ function fraseAzioneAdmin(cosa, b) {
     case "rinomina": return "rinominato @" + id(b.nick);
     case "blocca": return (b.blocca ? "bloccato @" : "sbloccato @") + id(b.nick);
     case "economia": return Object.keys(b).length ? "economia del gioco modificata" : null;
+    case "pubblicita": return Object.keys(b).length ? "pubblicità: " + Object.entries(b).map(([k, v]) => k + " " + id(v)).join(", ") : null;
     case "torneo-annulla": return "torneo annullato";
     case "evento": return "evento: " + id(b.titolo || b.nome || b.tipo);
     case "programmati": return Object.keys(b).length ? "messaggi programmati modificati" : null;
@@ -3699,9 +3706,11 @@ export class Utenti extends DurableObject {
       if (!await salvaIdentita(st,{...v,nick:nuovo,nome:nuovo},v.nick)) return J({ errore: "Nickname già preso." }, 409);
       return J({ ok: true, nick: nuovo });
     }
-    if (p === "admin-economia" || p === "admin-torneo-annulla" || p === "admin-aethra-regala" || p === "admin-pagamenti") {
+    if (p === "pubblicita-regole") return J(await EcoPub.pubbliche(st)); // regole per l'app, senza account
+    if (p === "admin-economia" || p === "admin-torneo-annulla" || p === "admin-aethra-regala" || p === "admin-pagamenti" || p === "admin-pubblicita") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
       const cx = this.ecoCx(null); cx.nick = String(b.chi || "admin").slice(0, 30);
+      if (p === "admin-pubblicita") return EcoPub.admin(cx, b);
       if (p === "admin-aethra-regala") return EcoU.adminAethraRegala(cx, b);
       if (p === "admin-pagamenti") return EcoP.admin(cx, b);
       if (p === "admin-economia") return EcoU.adminEconomia(cx, b);
@@ -3791,6 +3800,30 @@ export class Utenti extends DurableObject {
       if (!rec || rec.bloccato) return J({ errore: "Accesso a questo account non consentito." }, 403);
       return J({ token: await this.nuovaSessione(id), profilo: this.pub(rec), nuovo, salvataggio: (await st.get("d:" + id)) || null });
     }
+    if (p === "apple") {
+      // Accedi con Apple: l'account si ritrova con «siwa:<sub>» (Apple manda l'email solo la prima volta)
+      const a = await verificaTokenApple(b.credential, { bundle: this.env.APPLE_BUNDLE_ID || BUNDLE_APPLE, chiama: this.env.APPLE_CHIAVI_FETCH || fetch });
+      if (a.errore) return J({ errore: a.errore }, 401);
+      let id = await st.get("siwa:" + a.sub), nuovo = false, rec;
+      if (!id && a.email && a.emailVerificata) {
+        // stessa email di un account già esistente (non nascosta da Apple): lo collega
+        id = await st.get("e:" + a.email);
+        if (id) await st.put("siwa:" + a.sub, id);
+      }
+      if (!id) {
+        id = hex(crypto.getRandomValues(new Uint8Array(8))); nuovo = true;
+        const email = a.email || ("apple-" + hex(await crypto.subtle.digest("SHA-256", enc(a.sub))).slice(0, 16) + "@privaterelay.appleid.invalid");
+        const base = a.email && !/privaterelay\.appleid\.com$/.test(a.email) ? a.email.split("@")[0] : "giocatore";
+        let nick = (base.toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 12) || "giocatore"); if (nick.length < 3) nick += "000";
+        while (await nickOccupato(st,nick)) nick = nick.slice(0, 12) + Math.floor(Math.random() * 9000 + 1000);
+        rec = { id, codice: await this.nuovoCodice(), email, nick, nome: pulisciNome(b.nome || "") || nick, creato: new Date().toISOString(), provider: "apple", appleSub: a.sub };
+        if (!await salvaIdentita(st,rec)) return J({ errore: "Email o nickname già in uso." }, 409);
+        await st.put("siwa:" + a.sub, id);
+      } else rec = await st.get("u:" + id);
+      if (!rec || rec.bloccato) return J({ errore: "Accesso a questo account non consentito." }, 403);
+      if (!rec.appleSub) { rec.appleSub = a.sub; await st.put("u:" + id, rec); }
+      return J({ token: await this.nuovaSessione(id), profilo: this.pub(rec), nuovo, salvataggio: (await st.get("d:" + id)) || null });
+    }
     if (p === "recupera") {
       // idea 97: codice di 6 cifre via email: Cloudflare Email Sending (binding EMAIL, mittente noreply@cindrime.eu); Resend solo come riserva
       const email = String(b.email || "").trim().toLowerCase();
@@ -3800,7 +3833,7 @@ export class Utenti extends DurableObject {
       if (f.n >= 3) return J({ errore: "Hai già chiesto un codice: controlla la posta o riprova tra 10 minuti." }, 429);
       f.n++; await st.put("f:rc-" + email, f);
       const id = await st.get("e:" + email), rec = id && (await st.get("u:" + id));
-      if (rec && rec.provider !== "google") {
+      if (rec && rec.provider !== "google" && rec.provider !== "apple") {
         const codice = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
         await st.put("rc:" + email, { h: hex(await crypto.subtle.digest("SHA-256", enc(codice + rec.id))), t: Date.now(), n: 0 });
         const m = MAIL_RECUPERO[MAIL_RECUPERO[b.lingua] ? b.lingua : "it"];
@@ -3834,6 +3867,11 @@ export class Utenti extends DurableObject {
     }
     const s = await this.sessione(req);
     if (!s) return J({ errore: "Sessione scaduta: accedi di nuovo." }, 401);
+    // lingua del giocatore (bandierina nelle classifiche): si scrive solo quando cambia
+    if (b.lingua && linguaValida(b.lingua) === b.lingua && s.u.lingua !== b.lingua) {
+      const u = await st.get("u:" + s.id);
+      if (u) { u.lingua = b.lingua; s.u.lingua = b.lingua; await st.put("u:" + s.id, u); }
+    }
     if (p === "percorso") return J(req.method === "POST"
       ? await registraSolo(st, s.id, b.soluzioni) : await percorsoUtente(st, s.id));
     if (p.startsWith("duello-")) await this.poolV2();
@@ -3882,7 +3920,7 @@ export class Utenti extends DurableObject {
         "torneo-esci": () => EcoU.torneoEsci(cx, b), "torneo-annulla": () => EcoU.torneoAnnulla(cx, b),
         "torneo-spettatore": () => EcoU.torneoSpettatore(cx, { ...b, partita: b.partita || u.searchParams.get("partita") }),
         "aethra-stato": () => EcoU.aethraStato(cx), "plus-acquista": () => EcoU.plusAcquista(cx, b), "aethra-acquista": () => EcoU.aethraAcquista(cx, b), "aethra-consuma": () => EcoU.aethraConsuma(cx, b), "aethra-rimborsa": () => EcoU.aethraRimborsa(cx, b),
-        "economia-avvia": () => EcoU.economiaAvvia(cx), "acquisto-verifica": () => EcoP.verifica(cx, b), "prodotti": () => EcoP.prodotti(cx), "movimento": () => EcoU.movimento(cx, b), "ruota-gira": () => EcoU.ruotaGira(cx, b), "forziere-apri": () => EcoU.forziereApri(cx),
+        "economia-avvia": () => EcoU.economiaAvvia(cx), "acquisto-verifica": () => EcoP.verifica(cx, b), "prodotti": () => EcoP.prodotti(cx), "pubblicita-stato": () => EcoPub.stato(cx), "movimento": () => EcoU.movimento(cx, b), "ruota-gira": () => EcoU.ruotaGira(cx, b), "forziere-apri": () => EcoU.forziereApri(cx),
         "proposte": async () => J(await cx.rac("proposte-mie?autore=" + encodeURIComponent(s.u.id || s.u.nick))),
         "proposta-ritira": async () => { const r = await cx.rac("proposta-ritira", { id: b.id, autoreId: s.u.id || s.u.nick }); return J(r, r.errore ? r.status || 409 : 200); } };
       const cx = ECO[p] ? this.ecoCx(s) : null;
@@ -3960,6 +3998,8 @@ export class Utenti extends DurableObject {
       via.push("eco:" + id, "percorso:" + id, "plus:" + id, "ticket-weekend:" + id, "podio-circuito:" + id, "affinita-quota:" + id, "qualifica-gratis:" + id);
       for (const pre of ["mv:" + id + ":", "own:" + id + ":", "trm:" + id + ":", "tr-invio:" + id + ":", "tr-parole:" + id + ":"]) for (const [k] of await st.list({ prefix: pre })) via.push(k);
       if (v.codice) via.push("c:" + v.codice);
+      if (v.appleSub) via.push("siwa:" + v.appleSub);
+      via.push("blk:" + id);
       for (const pre of ["pw:", "pm:"]) for (const [k] of await st.list({ prefix: pre })) if (k.endsWith(":" + id)) via.push(k);
       for (const [k, x] of await st.list({ prefix: "s:" })) if (x && x.id === id) via.push(k);
       // codici per le notifiche push di questo account (l'informativa privacy dice che spariscono con l'account)
@@ -3973,12 +4013,33 @@ export class Utenti extends DurableObject {
       const id = await st.get("c:" + String(b.codice || "").trim().toUpperCase()) || await st.get("n:" + String(b.codice || "").trim().toLowerCase().replace(/^@/, ""));
       if (!id) return J({ errore: "Nessun giocatore con questo codice." }, 404);
       if (id === s.id) return J({ errore: "Questo è il tuo codice!" }, 400);
+      // chi ti ha bloccato (o chi hai bloccato) non può diventare tuo amico
+      if (((await st.get("blk:" + id)) || []).includes(s.id) || ((await st.get("blk:" + s.id)) || []).includes(id)) return J({ errore: "Non puoi aggiungere questo giocatore." }, 403);
       for (const [a, c] of [[s.id, id], [id, s.id]]) { const l = (await st.get("am:" + a)) || []; if (!l.includes(c)) { l.push(c); await st.put("am:" + a, l.slice(-100)); } }
       return J({ ok: true, amici: await this.listaAmici(s.id) });
     }
     if (p === "amico-togli") {
       const id = await st.get("n:" + String(b.nick || "").toLowerCase());
       for (const [a, c] of [[s.id, id], [id, s.id]]) if (a) await st.put("am:" + a, ((await st.get("am:" + a)) || []).filter((x) => x !== c));
+      return J({ ok: true, amici: await this.listaAmici(s.id) });
+    }
+    // ---- App Store 1.2: segnalare e bloccare un giocatore (nickname offensivo, comportamento scorretto)
+    if (p === "giocatore-segnala") {
+      const nick = String(b.nick || "").trim().toLowerCase().replace(/^@/, "").slice(0, 30);
+      const id = await st.get("n:" + nick);
+      if (!id || id === s.id) return J({ errore: "Giocatore non trovato." }, 404);
+      const motivo = String(b.motivo || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 300);
+      const k = new Date().toISOString() + "-" + hex(crypto.getRandomValues(new Uint8Array(3)));
+      await st.put("bug:" + k, { id: k, nick: s.u.nick, testo: "Segnalazione giocatore @" + nick + (motivo ? ": " + motivo : ""), dove: "segnalazione-giocatore", segnalato: nick, quando: new Date().toISOString(), stato: "nuovo" });
+      return J({ ok: true });
+    }
+    if (p === "giocatore-blocca") {
+      const id = await st.get("n:" + String(b.nick || "").trim().toLowerCase().replace(/^@/, ""));
+      if (!id || id === s.id) return J({ errore: "Giocatore non trovato." }, 404);
+      const l = (await st.get("blk:" + s.id)) || [];
+      if (!l.includes(id)) { l.push(id); await st.put("blk:" + s.id, l.slice(-500)); }
+      for (const [a, c] of [[s.id, id], [id, s.id]]) await st.put("am:" + a, ((await st.get("am:" + a)) || []).filter((x) => x !== c));
+      await st.put("dinv:" + s.id, ((await st.get("dinv:" + s.id)) || []).filter((x) => x.da !== String(b.nick || "").trim().toLowerCase().replace(/^@/, "")));
       return J({ ok: true, amici: await this.listaAmici(s.id) });
     }
     // ---- Duello dal vivo: due giocatori, stesso enigma, nello stesso momento (codice di 4 cifre, vale 1 ora)
@@ -4001,6 +4062,7 @@ export class Utenti extends DurableObject {
       const amico = id && ((await st.get("am:" + s.id)) || []).includes(id);
       const stessoClub = id && (await st.get("ucl:" + s.id)) && (await st.get("ucl:" + s.id)) === (await st.get("ucl:" + id));
       if (!id || (!amico && !stessoClub)) return J({ errore: "Puoi invitare solo i tuoi amici o i membri del tuo club." }, 400);
+      if (((await st.get("blk:" + id)) || []).includes(s.id)) return J({ errore: "Non puoi invitare questo giocatore." }, 403);
       const enigma = scegliDuello(!!b.amichevole, b.enigma);
       if (!enigma) return J({ errore: "Manca l'enigma." }, 400);
       let codice = "";
@@ -4335,7 +4397,7 @@ export class Utenti extends DurableObject {
         const u = await st.get("u:" + valori[i][0]); if (!u || u.bloccato) continue;
         const cn = await st.get("ucl:" + valori[i][0]); let sigla = "";
         if (cn) { sigle[cn] = sigle[cn] ?? ((await st.get("cl:" + cn.toLowerCase())) || {}).sigla ?? cn.replace(/[^a-z0-9]/gi, "").slice(0, 3).toUpperCase(); sigla = sigle[cn]; }
-        out.push({ pos: out.length + 1, nick: u.nick, valore: valori[i][1], io: valori[i][0] === s.id, sigla });
+        out.push({ pos: out.length + 1, nick: u.nick, valore: valori[i][1], io: valori[i][0] === s.id, sigla, lingua: u.lingua || "" });
       }
       const mia = valori.findIndex((x) => x[0] === s.id);
       return J({ tipo, ambito: amici ? "amici" : "tutti", classifica: out, mia: mia >= 0 ? { pos: mia + 1, valore: valori[mia][1] } : null, totale: valori.length });
@@ -6768,6 +6830,12 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
     // Come l'admin ha impostato Surrexi per i giocatori: chat e «Monete e Plus» (spenta | monete | soldi).
     // Pubblico: l'app lo legge all'avvio per mostrare «Parla con Surrexi» o «Surrexi è in viaggio».
     if (u.pathname === "/api/surrexi-giocatori" && req.method === "GET") return J(await serviziSurrexi(env));
+    // regole delle pubblicità gentili (pannello admin «Pubblicità»): l'app le legge all'avvio, senza nuove build
+    if (u.pathname === "/api/pubblicita" && req.method === "GET") {
+      const ut = env.UTENTI.get(env.UTENTI.idFromName("utenti"));
+      const r = await ut.fetch(new Request("https://x/api/acc/pubblicita-regole", { method: "POST", body: "{}" }));
+      return new Response(r.body, { status: r.status, headers: { "content-type": "application/json", "cache-control": "public, max-age=300" } });
+    }
     if (u.pathname === "/api/aethra-gioco/parla" && req.method === "POST") {
       // La chat dalla barra del gioco riserva un messaggio dal piano del giocatore.
       let b; try { b = await req.json(); } catch (e) { return J({ errore: "json" }, 400); }
@@ -7174,6 +7242,15 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "tornei-pool") return eco("tornei-pool");
       if (cosa === "crea-ora-stato") return eco("crea-ora-stato");
       if (cosa === "aethra-servizio-stato") return eco("aethra-servizio-stato");
+      if (cosa === "pubblicita") {
+        // pubblicità gentili: video con premio, interstiziali rari, «Togli pubblicità» (eco/pubblicita.js)
+        let corpo = {};
+        if (req.method === "POST") { try { corpo = JSON.parse((await req.text()) || "{}"); } catch (e) { return J({ errore: "json" }, 400); } }
+        const ut = env.UTENTI.get(env.UTENTI.idFromName("utenti"));
+        const r = await ut.fetch(new Request("https://x/api/acc/admin-pubblicita", { method: "POST", body: JSON.stringify({ ...corpo, chi: chiAdmin }), headers: { "x-admin": TOKEN } }));
+        const j = await r.json().catch(() => ({ errore: "Risposta non leggibile." }));
+        return J(j, r.status);
+      }
       if (cosa === "surrexi-giocatori") {
         if (req.method === "POST") {
           let corpo; try { corpo = JSON.parse((await req.text()) || "{}"); } catch (e) { return J({ errore: "json" }, 400); }

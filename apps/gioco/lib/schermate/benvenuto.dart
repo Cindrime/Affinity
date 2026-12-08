@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
+import 'package:sign_in_with_apple/sign_in_with_apple.dart' show SignInWithAppleButton, SignInWithAppleButtonStyle;
 import '../widget/marchio.dart';
 import '../widget/google_web_stub.dart' if (dart.library.js_interop) '../widget/google_web.dart';
 import 'package:flutter/material.dart';
@@ -65,6 +66,25 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
       _erroreGoogle = null;
     });
     final e = tokenWeb == null ? await g.account.accediConGoogle() : await g.account.accediConTokenGoogle(tokenWeb);
+    if (!mounted) return;
+    setState(() => _googleOccupato = false);
+    if (e == null && g.account.registrato) {
+      _apriHome();
+    } else {
+      setState(() => _erroreGoogle = e);
+    }
+  }
+
+  /// Accedi con Apple: solo su iPhone (Apple lo chiede se c'è anche Accedi con Google).
+  bool get _conApple => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
+  Future<void> _apple() async {
+    if (_googleOccupato) return;
+    setState(() {
+      _googleOccupato = true;
+      _erroreGoogle = null;
+    });
+    final e = await g.account.accediConApple();
     if (!mounted) return;
     setState(() => _googleOccupato = false);
     if (e == null && g.account.registrato) {
@@ -216,9 +236,25 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         PulsanteOro(tr('Crea account'), onTap: () => _vai(_Fase.crea)),
         const SizedBox(height: 10),
         _PulsanteBordo(tr('Ho già un account'), onTap: () => _vai(_Fase.entra)),
-        if (kGoogleWebClientId.isNotEmpty) ...[
+        if (_conApple) ...[
           const SizedBox(height: 10),
-          if (kIsWeb) pulsanteGoogleWeb(_google) else _PulsanteBordo(tr('Continua con Google'), icona: Icons.g_mobiledata_rounded, onTap: _googleOccupato ? null : _google),
+          // pulsante ufficiale di Apple (linee guida grafiche), largo come gli altri e messo prima di Google
+          SizedBox(
+            height: 50,
+            child: SignInWithAppleButton(
+              text: tr('Continua con Apple'),
+              style: SignInWithAppleButtonStyle.white,
+              borderRadius: const BorderRadius.all(Radius.circular(14)),
+              onPressed: () {
+                if (!_googleOccupato) _apple();
+              },
+            ),
+          ),
+        ],
+        if (kGoogleWebClientId.isNotEmpty || _conApple) ...[
+          if (kGoogleWebClientId.isNotEmpty) const SizedBox(height: 10),
+          if (kGoogleWebClientId.isEmpty) const SizedBox.shrink()
+          else if (kIsWeb) pulsanteGoogleWeb(_google) else _PulsanteBordo(tr('Continua con Google'), icona: Icons.g_mobiledata_rounded, onTap: _googleOccupato ? null : _google),
           if (_googleOccupato) const Padding(padding: EdgeInsets.only(top: 8), child: Center(child: CircularProgressIndicator())),
           if (_erroreGoogle != null)
             Padding(

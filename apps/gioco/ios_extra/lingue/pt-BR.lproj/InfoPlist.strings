@@ -1,0 +1,5 @@
+/* Testi delle richieste di permesso di iOS (pt-BR) */
+"CFBundleDisplayName" = "Allusive";
+"NSMicrophoneUsageDescription" = "O Allusive usa o microfone só quando você toca no botão para ditar uma palavra.";
+"NSSpeechRecognitionUsageDescription" = "O Allusive transforma em texto a palavra que você dita, para escrevê-la por você.";
+"NSUserTrackingUsageDescription" = "Se você permitir, os anúncios e os vídeos com prêmio podem ser mais adequados a você. O Allusive não vende seus dados.";

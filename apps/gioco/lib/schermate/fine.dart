@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+import '../servizi/effetti.dart';
 import '../servizi/disponibilita_aethra.dart';
 import '../widget/atlante_partita.dart';
 import '../widget/nascita_orbe.dart';
@@ -176,6 +178,8 @@ class _Fine extends StatelessWidget {
                 if (context.mounted) Navigator.pop(context, false);
               }),
           if (p.risolta && !senzaPremi) _ForzierePartita(gioco: g),
+          // pubblicità gentili: dopo il Daily vinto, le stesse monete ancora una volta con un video (scelta del giocatore)
+          if (p.modo == Modo.daily && p.risolta && !senzaPremi && r.monete + r.bonusDaily > 0) _DoppioDaily(gioco: g, monete: r.monete + r.bonusDaily),
           const SizedBox(height: 12),
           Container(
             width: double.infinity,
@@ -259,6 +263,48 @@ class _Fine extends StatelessWidget {
         if (p.risolta) Positioned.fill(child: EffettoVittoriaAnimato.di(cosmetico('effetti', g.progressi.effetto))),
           ]),
         ),
+      ),
+    );
+  }
+}
+
+class _DoppioDaily extends StatefulWidget {
+  final Gioco gioco;
+  final int monete;
+  const _DoppioDaily({required this.gioco, required this.monete});
+  static const chiave = 'pub-doppio-daily';
+  @override
+  State<_DoppioDaily> createState() => _DoppioDailyState();
+}
+
+class _DoppioDailyState extends State<_DoppioDaily> {
+  bool _occupato = false;
+  @override
+  Widget build(BuildContext context) {
+    final g = widget.gioco;
+    final oggi = Progressi.giorno(DateTime.now());
+    if (kIsWeb || !g.pubblicita.regole.value.premioDoppioDaily || g.prefs.getString(_DoppioDaily.chiave) == oggi || !g.videoDisponibile) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: OutlinedButton.icon(
+        onPressed: _occupato ? null : () async {
+          setState(() => _occupato = true);
+          final ok = await g.guardaVideoPremio();
+          if (ok) {
+            await g.prefs.setString(_DoppioDaily.chiave, oggi);
+            await g.progressi.aggiungiMonete(widget.monete, 'video-daily');
+            Effetti.suono('moneta');
+          }
+          if (!mounted) return;
+          setState(() => _occupato = false);
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(ok ? tr('+{n} monete!', {'n': widget.monete}) : tr('Nessun video disponibile in questo momento, riprova tra poco.')),
+              backgroundColor: const Color(0xFF241C3A)));
+        },
+        icon: const Icon(Icons.play_circle_outline),
+        label: Text(tr('Raddoppia le monete con un video (+{n})', {'n': widget.monete})),
       ),
     );
   }

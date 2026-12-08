@@ -221,7 +221,8 @@ export const VOCI = {
   "tutorial": { tipo: "fisso", monete: 20, unaVolta: true },
   "party-fine": { tipo: "fisso", monete: 30, volteGiorno: 3 },
   "duello-loki": { tipo: "fisso", monete: 15, volteGiorno: 10 },
-  "video": { tipo: "fisso", monete: 25, volteGiorno: 5 },
+  "video": { tipo: "fisso", monete: 25, volteGiorno: 6 }, // monete e tetto veri: pannello admin «Pubblicità» (eco/pubblicita.js)
+  "video-daily": { tipo: "tetto", max: 300, volteGiorno: 1 }, // dopo il Daily vinto: le stesse monete ancora una volta con un video
   "enigma-personale": { tipo: "fisso", monete: 40, volteGiorno: 1 },
   "accesso": { tipo: "accesso" }, // calendario dei 7 giorni: lo conta il server
   "daily-bonus": { tipo: "fisso", monete: 40, volteGiorno: 1 },
@@ -309,4 +310,5 @@ export const PRODOTTI_APPSTORE = {
   "aethra_150": { aethra: "crediti-150", euro: "3,99 €" },
   "aethra_7g": { aethra: "tempo-7", euro: "2,99 €" },
   "aethra_28g": { aethra: "tempo-28", euro: "6,99 €" },
+  "allusive_senza_pubblicita": { senzaPubblicita: true, euro: "2,99 €" }, // acquisto unico: niente interstiziali (i video con premio restano)
 };

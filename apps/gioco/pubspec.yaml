@@ -17,6 +17,10 @@ dependencies:
   # versione fissata (T1): un 10.x con cambi incompatibili non entra da solo nella build iOS
   google_mobile_ads: ">=9.2.0 <10.0.0"
   google_sign_in: ^6.2.1
+  # Accedi con Apple (App Store 4.8: obbligatorio se c'è Accedi con Google) · MIT
+  sign_in_with_apple: ^8.2.0
+  # richiesta di tracciamento (App Tracking Transparency) prima dei video con premio · MIT
+  app_tracking_transparency: ^2.0.7
   google_sign_in_web: ^0.12.4
   share_plus: ^10.1.4
   audioplayers: ^6.1.0

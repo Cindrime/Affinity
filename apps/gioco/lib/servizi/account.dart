@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:aehtra_core/aehtra_core.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dati.dart';
 import 'lingua.dart';
@@ -284,8 +285,29 @@ class Account {
     return accediConTokenGoogle(idToken);
   }
 
-  Future<String?> accediConTokenGoogle(String idToken) async {
-    final (j, e) = await _chiama('google', {'credential': idToken});
+  /// Accedi con Apple (solo iPhone): il server verifica l'identityToken con le chiavi pubbliche di
+  /// Apple (rotta /api/acc/apple), crea l'account al primo accesso o riprende quello già legato.
+  /// Apple manda nome ed email solo la prima volta: li passiamo al server insieme al token.
+  Future<String?> accediConApple() async {
+    AuthorizationCredentialAppleID c;
+    try {
+      c = await SignInWithApple.getAppleIDCredential(scopes: const [AppleIDAuthorizationScopes.email, AppleIDAuthorizationScopes.fullName]);
+    } on SignInWithAppleAuthorizationException catch (e) {
+      if (e.code == AuthorizationErrorCode.canceled) return null; // annullato dall'utente
+      return tr('Accesso con Apple non riuscito.');
+    } catch (_) {
+      return tr('Accesso con Apple non riuscito.');
+    }
+    final token = c.identityToken;
+    if (token == null) return tr('Accesso con Apple non riuscito.');
+    final nome = [c.givenName, c.familyName].whereType<String>().join(' ').trim();
+    return _entraConToken('apple', {'credential': token, if (nome.isNotEmpty) 'nome': nome});
+  }
+
+  Future<String?> accediConTokenGoogle(String idToken) => _entraConToken('google', {'credential': idToken});
+
+  Future<String?> _entraConToken(String via, Map<String, dynamic> dati) async {
+    final (j, e) = await _chiama(via, dati);
     if (e != null) return e;
     token = j!['token'] as String;
     _profilo(j['profilo'] as Map<String, dynamic>);

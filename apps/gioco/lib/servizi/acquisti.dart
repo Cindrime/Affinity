@@ -11,14 +11,14 @@ class Pacchetto {
   int get totale => monete + bonus;
 }
 
-/// Acquisti con soldi veri.
+/// Pacchetti di monete con soldi veri.
 ///
-/// I pagamenti reali passano dall'App Store / Google Play e funzionano solo quando l'app
-/// è pubblicata sugli store (con i prodotti creati in App Store Connect). Fino ad allora
-/// l'app è in MODALITÀ PROVA: l'acquisto dà le monete senza alcun addebito, ed è scritto
-/// chiaramente sullo schermo. I prezzi sono provvisori, da decidere.
+/// Il pagamento vero passa da StoreKit ([AcquistiPlus.compraMonete]) e il server accredita le
+/// monete dopo aver verificato la transazione con Apple (eco/pagamenti.js). La vecchia
+/// «modalità prova» (monete gratis) è spenta: un'app sullo store non può regalare ciò che vende.
+/// [prezzo] qui è solo di riserva: a schermo si usa quello dell'App Store, nella valuta del giocatore.
 class Acquisti {
-  final bool modalitaProva = true;
+  final bool modalitaProva = false;
 
   // stessi ID dei prodotti da creare in App Store Connect (e di eco/config.js sul server): circa 1.000 monete = 1 €
   // no-tr: inizio (nomi tradotti dove si mostrano)
