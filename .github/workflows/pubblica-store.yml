@@ -124,11 +124,42 @@ jobs:
         run: |
           dart run flutter_launcher_icons
           dart run flutter_native_splash:create
-      - name: Archivio firmato
+      - name: Certificato e profili di distribuzione (fastlane, MIT)
         env:
           TEAM: '${{ secrets.APPLE_TEAM_ID }}'
           KID: '${{ secrets.ASC_KEY_ID }}'
           ISS: '${{ secrets.ASC_ISSUER_ID }}'
+        run: |
+          set -e
+          gem list -i fastlane >/dev/null 2>&1 || gem install fastlane --no-document >/dev/null
+          F=$RUNNER_TEMP/firma; mkdir -p "$F"
+          jq -n --arg k "$KID" --arg i "$ISS" --rawfile p ~/private_keys/AuthKey_$KID.p8 '{key_id:$k, issuer_id:$i, key:$p, in_house:false}' > "$F/api.json"
+          KC="$F/firma.keychain-db"
+          security create-keychain -p ci "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p ci "$KC"
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          # certificato nuovo a ogni build: a fine job viene revocato (le app già inviate non ne risentono)
+          fastlane run get_certificates api_key_path:"$F/api.json" development:false force:true \
+            keychain_path:"$KC" keychain_password:ci output_path:"$F/cert"
+          CERT=$(ls "$F"/cert/*.cer | head -1 | xargs basename | sed 's/\.cer$//')
+          echo "CERT_ID=$CERT" >> "$GITHUB_ENV"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k ci "$KC" >/dev/null
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles
+          for coppia in "com.affinityla.affinity:app" "com.affinityla.affinity.daily:widget"; do
+            id=${coppia%%:*}; nome=${coppia##*:}
+            fastlane run get_provisioning_profile api_key_path:"$F/api.json" app_identifier:"$id" \
+              force:true cert_id:"$CERT" output_path:"$F" filename:"$nome.mobileprovision" skip_install:true
+            security cms -D -i "$F/$nome.mobileprovision" > "$F/$nome.plist"
+            uuid=$(/usr/libexec/PlistBuddy -c "Print :UUID" "$F/$nome.plist")
+            pnome=$(/usr/libexec/PlistBuddy -c "Print :Name" "$F/$nome.plist")
+            cp "$F/$nome.mobileprovision" ~/Library/MobileDevice/Provisioning\ Profiles/$uuid.mobileprovision
+            cp "$F/$nome.mobileprovision" ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/$uuid.mobileprovision
+            echo "PROFILO_$(echo $nome | tr a-z A-Z)=$pnome" >> "$GITHUB_ENV"
+          done
+      - name: Archivio firmato
+        env:
+          TEAM: '${{ secrets.APPLE_TEAM_ID }}'
           ADMOB_IOS_VIDEO: '${{ secrets.ADMOB_IOS_VIDEO }}'
           ADMOB_IOS_INTERSTIZIALE: '${{ secrets.ADMOB_IOS_INTERSTIZIALE }}'
         run: |
@@ -136,28 +167,31 @@ jobs:
           defs=""
           [ -n "$ADMOB_IOS_VIDEO" ] && defs="--dart-define=ADMOB_IOS_VIDEO=$ADMOB_IOS_VIDEO"
           [ -n "$ADMOB_IOS_INTERSTIZIALE" ] && defs="$defs --dart-define=ADMOB_IOS_INTERSTIZIALE=$ADMOB_IOS_INTERSTIZIALE"
-          flutter build ios --release --config-only --build-number="$AFFINITY_BUILD" $defs
+          flutter build ios --release --config-only --no-codesign --build-number="$AFFINITY_BUILD" $defs
+          ruby ios_extra/firma_manuale.rb "$TEAM" "$PROFILO_APP" "$PROFILO_WIDGET"
           xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
-            -sdk iphoneos -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Allusive.xcarchive" \
-            -allowProvisioningUpdates -authenticationKeyPath ~/private_keys/AuthKey_$KID.p8 \
-            -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS" \
-            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic archive
+            -sdk iphoneos -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Allusive.xcarchive" archive
       - name: Invio a App Store Connect (TestFlight)
         env:
           TEAM: '${{ secrets.APPLE_TEAM_ID }}'
           KID: '${{ secrets.ASC_KEY_ID }}'
           ISS: '${{ secrets.ASC_ISSUER_ID }}'
         run: |
-          sed "s/SQUADRA_APPLE/$TEAM/" ios_extra/ExportOptions-store.plist > "$RUNNER_TEMP/ExportOptions.plist"
+          sed "s/SQUADRA_APPLE/$TEAM/; s|PROFILO_APP|$PROFILO_APP|; s|PROFILO_WIDGET|$PROFILO_WIDGET|" ios_extra/ExportOptions-store.plist > "$RUNNER_TEMP/ExportOptions.plist"
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Allusive.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
-            -allowProvisioningUpdates -authenticationKeyPath ~/private_keys/AuthKey_$KID.p8 \
+            -authenticationKeyPath ~/private_keys/AuthKey_$KID.p8 \
             -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS"
           echo "### Allusive $AFFINITY_BUILD inviata a App Store Connect" >> "$GITHUB_STEP_SUMMARY"
           echo "Tra 10-30 minuti compare in TestFlight (App Store Connect → Allusive → TestFlight)." >> "$GITHUB_STEP_SUMMARY"
+      - name: Revoca del certificato usato
+        if: always()
+        run: |
+          [ -n "$CERT_ID" ] || exit 0
+          ruby -e 'require "spaceship"; Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from_json_file(ARGV[0]); c = Spaceship::ConnectAPI::Certificate.get(certificate_id: ARGV[1]) rescue nil; if c then c.delete!; puts "certificato revocato" end' "$RUNNER_TEMP/firma/api.json" "$CERT_ID" || true
       - name: Pulizia chiave
         if: always()
-        run: rm -rf ~/private_keys
+        run: rm -rf ~/private_keys "$RUNNER_TEMP/firma"
 
   scheda:
     if: ${{ inputs.scheda }}
