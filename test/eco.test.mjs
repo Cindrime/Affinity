@@ -1804,3 +1804,16 @@ test("tornei in più lingue: indizi, risposta e caldo/freddo nella lingua del gi
   a.orologio.ora += 10000;
   assert.equal((await mossa(it, { azione: "prova", parola: "montagna" }, "it")).j.giusta, true);
 });
+
+test("creazioni (Enigma infinito, «Fai scrivere un caso»): spente di base, l'admin le accende dal pannello e il server le dice all'app", async () => {
+  const a = crea();
+  const admin = await a.giocatore("capo", { admin: true });
+  assert.equal((await a.chiama("/api/surrexi-giocatori")).j.creazioni, false);
+  assert.equal((await a.chiama("/api/gestione/surrexi-giocatori", { token: admin.token, corpo: { creazioni: true } })).status, 200);
+  assert.equal((await a.chiama("/api/surrexi-giocatori")).j.creazioni, true);
+  // cambiare la chat non le spegne
+  await apriSurrexi(a, admin, { chat: "monete" });
+  assert.equal((await a.chiama("/api/surrexi-giocatori")).j.creazioni, true);
+  await a.chiama("/api/gestione/surrexi-giocatori", { token: admin.token, corpo: { creazioni: false } });
+  assert.equal((await a.chiama("/api/surrexi-giocatori")).j.creazioni, false);
+});

@@ -3,7 +3,9 @@
 // Con SURREXI_FOTO=/cartella salva anche le foto della Home.
 import 'dart:io';
 import 'dart:ui' as ui;
+import 'package:affinity/schermate/detective.dart';
 import 'package:affinity/schermate/home.dart';
+import 'package:affinity/schermate/modalita_hub.dart';
 import 'package:affinity/servizi/disponibilita_aethra.dart';
 import 'package:affinity/tema.dart';
 import 'package:flutter/material.dart';
@@ -70,5 +72,29 @@ void main() {
     expect(find.text('Surrexi'), findsOneWidget);
     expect(find.bySemanticsLabel('Parla con Surrexi'), findsOneWidget);
     await foto(tester, 'accesa_giocatore');
+  });
+
+  testWidgets('Senza Mira: Infinito e «Fai scrivere un caso» non si vedono; accesi dal server compaiono da soli', (tester) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final g = await preparaGioco(tester, server: MockClient((req) async => http.Response('{}', 200)));
+    await tester.pumpWidget(RepaintBoundary(key: const ValueKey('foto'), child: MaterialApp(theme: temaAffinity, home: SchermataModalita(gioco: g))));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Infinito'), findsNothing);
+    await foto(tester, 'modalita_senza_infinito');
+    serviziSurrexi.value = const ServiziSurrexi(creazioni: true);
+    await tester.pump();
+    expect(find.text('Infinito'), findsOneWidget);
+    await foto(tester, 'modalita_con_infinito');
+
+    serviziSurrexi.value = ServiziSurrexi.spenti;
+    await tester.pumpWidget(RepaintBoundary(key: const ValueKey('foto'), child: MaterialApp(theme: temaAffinity, home: SchermataDetective(gioco: g))));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Fai scrivere un caso a Surrexi'), findsNothing);
+    await foto(tester, 'detective_senza_scrivi');
+    serviziSurrexi.value = const ServiziSurrexi(creazioni: true);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Fai scrivere un caso a Surrexi'), findsOneWidget);
   });
 }

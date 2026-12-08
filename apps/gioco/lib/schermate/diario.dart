@@ -67,7 +67,7 @@ class _SchermataDiarioState extends State<SchermataDiario> {
               else if (_pagine!.isEmpty)
                 Padding(
                   padding: EdgeInsets.all(30),
-                  child: Text(tr('Surrexi scriverà la prima pagina questa settimana, la prossima volta che si sveglia.'),
+                  child: Text(tr('Il diario di Surrexi raccoglie una pagina per ogni settimana di gioco.'),
                       textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
                 ),
               for (final p in _pagine ?? const <Map<String, dynamic>>[])

@@ -11,13 +11,15 @@ import 'lingua.dart';
 class ServiziSurrexi {
   final String chat, plus;
   final bool soldiPronti;
-  const ServiziSurrexi({this.chat = 'spenta', this.plus = 'spenta', this.soldiPronti = false});
+  /// Enigma infinito e «Fai scrivere un caso» del Detective: Surrexi li crea al momento, quindi si vedono solo quando Mira è accesa.
+  final bool creazioni;
+  const ServiziSurrexi({this.chat = 'spenta', this.plus = 'spenta', this.soldiPronti = false, this.creazioni = false});
   static const spenti = ServiziSurrexi();
 
   static String _modo(Object? v) => const ['spenta', 'monete', 'soldi'].contains(v) ? v as String : 'spenta';
   factory ServiziSurrexi.da(Map j) =>
-      ServiziSurrexi(chat: _modo(j['chat']), plus: _modo(j['plus']), soldiPronti: j['soldiPronti'] == true);
-  Map<String, Object> get json => {'chat': chat, 'plus': plus, 'soldiPronti': soldiPronti};
+      ServiziSurrexi(chat: _modo(j['chat']), plus: _modo(j['plus']), soldiPronti: j['soldiPronti'] == true, creazioni: j['creazioni'] == true);
+  Map<String, Object> get json => {'chat': chat, 'plus': plus, 'soldiPronti': soldiPronti, 'creazioni': creazioni};
 
   static ServiziSurrexi? leggi(String? testo) {
     if (testo == null || testo.isEmpty) return null;
@@ -29,9 +31,9 @@ class ServiziSurrexi {
   }
 
   @override
-  bool operator ==(Object o) => o is ServiziSurrexi && o.chat == chat && o.plus == plus && o.soldiPronti == soldiPronti;
+  bool operator ==(Object o) => o is ServiziSurrexi && o.chat == chat && o.plus == plus && o.soldiPronti == soldiPronti && o.creazioni == creazioni;
   @override
-  int get hashCode => Object.hash(chat, plus, soldiPronti);
+  int get hashCode => Object.hash(chat, plus, soldiPronti, creazioni);
 }
 
 /// Ultima scelta nota (salvata anche sul telefono, così all'avvio non si aspetta il server).
@@ -39,6 +41,9 @@ final serviziSurrexi = ValueNotifier<ServiziSurrexi>(ServiziSurrexi.spenti);
 
 /// La chat, «Chiedi a Surrexi» in partita e il suo negozio.
 bool get aethraDisponibile => serviziSurrexi.value.chat != 'spenta';
+
+/// Enigma infinito e «Fai scrivere un caso»: compaiono da soli quando l'admin li accende (Mira attiva dietro le quinte).
+bool get creazioniDisponibili => serviziSurrexi.value.creazioni;
 
 /// La parte «Plus» del reparto «Monete e Plus» del negozio.
 bool get plusDisponibile => serviziSurrexi.value.plus != 'spenta';
