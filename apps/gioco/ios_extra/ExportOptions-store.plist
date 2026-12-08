@@ -8,7 +8,16 @@
 	<key>destination</key>
 	<string>upload</string>
 	<key>signingStyle</key>
-	<string>automatic</string>
+	<string>manual</string>
+	<key>signingCertificate</key>
+	<string>Apple Distribution</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>com.affinityla.affinity</key>
+		<string>PROFILO_APP</string>
+		<key>com.affinityla.affinity.daily</key>
+		<string>PROFILO_WIDGET</string>
+	</dict>
 	<key>teamID</key>
 	<string>SQUADRA_APPLE</string>
 	<key>uploadSymbols</key>
