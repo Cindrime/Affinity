@@ -1,6 +1,8 @@
 // Foto per la scheda dell'App Store, nella lingua scelta, in formato iPhone 6,9" (1320×2868).
 // Uso (una lingua alla volta):
 //   AFFINITY_LINGUA=en flutter test --update-goldens tool/store/foto_store_test.dart
+// Con AFFINITY_VIDEO=1 fa invece i fotogrammi del video di anteprima (886×1920) in tool/store/video/<xx>/,
+// poi tool/store/video_store.py li monta in app_store/anteprime/<locale>.mp4.
 // Poi tool/store/impagina_store.py aggiunge sopra a ogni foto la frase della scheda.
 // Il motore caldo/freddo della lingua si prende da data/motore/<xx> (lo stesso che l'app scarica).
 import 'dart:convert';
@@ -59,6 +61,7 @@ const _tentativi = {
 
 void main() {
   final lingua = Platform.environment['AFFINITY_LINGUA'] ?? 'it';
+  final video = Platform.environment['AFFINITY_VIDEO'] == '1';
   setUpAll(() async {
     if (lingua != 'it') {
       final m = jsonDecode(File('assets/lingue/$lingua.json').readAsStringSync()) as Map<String, dynamic>;
@@ -74,8 +77,9 @@ void main() {
 
   testWidgets('foto store $lingua', (tester) async {
     // 440×956 punti a 3x = 1320×2868, il formato 6,9" che l'App Store chiede
-    tester.view.physicalSize = const Size(1320, 2868);
-    tester.view.devicePixelRatio = 3;
+    // video: 443×960 punti a 2x = 886×1920, il formato delle anteprime 6,9"
+    tester.view.physicalSize = video ? const Size(886, 1920) : const Size(1320, 2868);
+    tester.view.devicePixelRatio = video ? 2 : 3;
     addTearDown(tester.view.reset);
     final cartella = Directory.systemTemp.createTempSync('allusive-store');
     PathProviderPlatform.instance = _Percorsi(cartella.path);
@@ -133,7 +137,29 @@ void main() {
       await tester.pump();
     }
 
-    Future<void> foto(String nome) => expectLater(find.byType(MaterialApp), matchesGoldenFile('foto/$lingua/$nome.png'));
+    // video: ogni fotogramma con quanto resta a schermo (secondi), scritto in durate.txt
+    var nFotogramma = 0;
+    final durate = <String>[];
+    Future<void> fotogramma(double secondi) async {
+      if (!video) return;
+      final nome = (nFotogramma++).toString().padLeft(4, '0');
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('video/$lingua/$nome.png'));
+      durate.add('$nome $secondi');
+    }
+
+    Future<void> foto(String nome) async {
+      if (video) return fotogramma(2.0);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('foto/$lingua/$nome.png'));
+    }
+
+    // video: qualche fotogramma mentre l'animazione va avanti
+    Future<void> anima(int n, [int ms = 120]) async {
+      if (!video) return;
+      for (var i = 0; i < n; i++) {
+        await tester.pump(Duration(milliseconds: ms));
+        await fotogramma(ms / 1000);
+      }
+    }
     Future<void> mostra(Widget w) async {
       // app nuova a ogni schermata: niente finestre rimaste aperte da quella prima
       await tester.pumpWidget(const SizedBox());
@@ -148,13 +174,22 @@ void main() {
     final candela = g.catalogo.base.firstWhere((e) => e.id == 'gen-0081176623181d6a7881').inLingua(lingua);
     await mostra(SchermataPartita(gioco: g, enigma: candela, modo: Modo.classic));
     final invia = Lingua.traduci('Invia');
+    await fotogramma(1.6);
     Future<void> scrivi(String parola) async {
       for (final l in parola.split('')) {
         await tester.tap(find.text(l).last);
         await tester.pump();
+        await fotogramma(0.14);
       }
+      await fotogramma(0.25);
       await tester.tap(find.text(invia).last);
-      await aspetta(200);
+      if (video) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+        await anima(10);
+        await fotogramma(0.9);
+      } else {
+        await aspetta(200);
+      }
     }
 
     final t = _tentativi[lingua]!;
@@ -169,12 +204,20 @@ void main() {
     for (final l in soluzione.split('')) {
       await tester.tap(find.text(l).last);
       await tester.pump();
+      await fotogramma(0.14);
     }
+    await fotogramma(0.3);
     await tester.runAsync(() => tester.tap(find.text(invia).last));
     final trovata = Lingua.traduci('Hai trovato la parola');
     for (var i = 0; i < 50 && find.text(trovata).evaluate().isEmpty; i++) {
-      await aspetta(100);
+      if (video) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+        await anima(1);
+      } else {
+        await aspetta(100);
+      }
     }
+    await anima(12);
     await tester.pump(const Duration(seconds: 1));
     await foto('2_trovata');
     await tester.pump(const Duration(seconds: 6));
@@ -192,5 +235,6 @@ void main() {
     await foto('7_bacheca');
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 6));
+    if (video) File('tool/store/video/$lingua/durate.txt').writeAsStringSync('${durate.join('\n')}\n');
   });
 }
