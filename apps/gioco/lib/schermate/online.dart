@@ -130,9 +130,9 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                                     Pannello(
                                       margin: const EdgeInsets.only(bottom: 10),
                                       child: Row(children: [
-                                        Text(tr('Tu: {pos}°', {'pos': mia['pos']}), style: serif(20)),
+                                        Text(tr('Tu: {pos}° su {totale}', {'pos': mia['pos'], 'totale': _d!['totale']}), style: serif(20)),
                                         const Spacer(),
-                                        Text(tr('{mia} · su {totale}', {'mia': _valore(mia['valore'] as num), 'totale': _d!['totale']}),
+                                        Text(tr('{n} punti', {'n': (mia['valore'] as num).round()}),
                                             style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
                                       ]),
                                     ),

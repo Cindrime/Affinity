@@ -2898,5 +2898,6 @@
  "Aggiungi una foto della schermata": "Add a screenshot",
  "Insieme al parere mandiamo solo lingua, modello del telefono e versione del gioco, per capire meglio i problemi.": "Along with your feedback we only send your language, phone model and game version, to understand problems better.",
  "Ti piace Allusive?": "Enjoying Allusive?",
- "Dicci cosa ne pensi": "Tell us what you think"
+ "Dicci cosa ne pensi": "Tell us what you think",
+ "Tu: {pos}° su {totale}": "You: #{pos} of {totale}"
 }

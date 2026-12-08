@@ -188,6 +188,17 @@ void main() {
     expect(find.text('serie record'),findsOneWidget);
   });
 
+  testWidgets('In classifica la riga personale dice «Tu: 5° su 27» e i punti a parte', (tester) async {
+    final g=await preparaGioco(tester);
+    g.account.token='sessione';
+    final righe=[{'nick':'luna','pos':5,'valore':1091,'io':true,'sigla':''}];
+    await tester.pumpWidget(MaterialApp(theme: temaAffinity,home: SchermataClassifica(gioco:g,prova:{'classifica':righe,'totale':27,'mia':{'pos':5,'valore':1091}})));
+    await tester.pump();
+    expect(find.text('Tu: 5° su 27'),findsOneWidget);
+    expect(find.text('1091 punti'),findsOneWidget);
+    expect(find.textContaining('· su'),findsNothing);
+  });
+
   testWidgets('Percorso iniziale: dieci risposte distinte, salvataggio e Classica separata', (tester) async {
     final g = await preparaGioco(tester);
     final intro = g.prossimoSolo!;
