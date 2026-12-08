@@ -5,6 +5,7 @@ import '../servizi/premi.dart';
 import '../servizi/stagioni.dart';
 import '../servizi/studio_remoto.dart';
 import '../tema.dart';
+import 'avatar.dart' show Titolo;
 import 'premio_laterale.dart';
 import 'sblocco_raro.dart';
 import '../servizi/lingua.dart';
@@ -80,9 +81,17 @@ Future<void> annunciaTrofei(BuildContext context, Progressi p) async {
   }
   final nuovi = [for (final t in vinti) if (!p.trofeiVisti!.contains(t.id)) t];
   final studio = await _premiStudioNuovi(p);
-  if (nuovi.isEmpty && studio.isEmpty) return;
+  final titoli = await _titoliNuovi(p);
+  if (nuovi.isEmpty && studio.isEmpty && titoli.isEmpty) return;
   p.trofeiVisti!.addAll(nuovi.map((t) => t.id));
   await p.salva();
+  // i titoli arrivano da soli (8/12/2026, non stanno nello Shop): avviso e, se non ne usi
+  // nessuno, il nuovo si mette subito sotto il nome
+  for (final t in titoli) {
+    if (!context.mounted) return;
+    PremioLaterale.mostra(context, titolo: tr('Nuovo titolo!'), testo: t.testo, icona: Icons.workspace_premium);
+    await Future<void>.delayed(const Duration(milliseconds: 3900));
+  }
   for (final t in nuovi) {
     if (!context.mounted) return;
     PremioLaterale.mostra(context, titolo: t.coppa ? tr('Nuova coppa!') : tr('Nuova medaglia!'), testo: t.nome, immagine: t.immagine);
@@ -110,6 +119,24 @@ String _titoloStudio(PremioStudio x) => switch (x.categoria) {
       'cornici' => tr('Nuova cornice!'),
       _ => tr('Nuovo ritratto!'),
     };
+
+/// Titoli di merito appena raggiunti (segnati in [Progressi.trofeiVisti] come «titolo:id»).
+/// La prima volta li segna tutti senza annunciarli, così non piovono avvisi per titoli già avuti.
+Future<List<Titolo>> _titoliNuovi(Progressi p) async {
+  final visti = p.trofeiVisti!;
+  final avuti = [for (final t in [...Titolo.tutti, ...Titolo.premi]) if (t.sbloccato(p)) t];
+  if (!visti.contains('titoli:inizio')) {
+    visti..add('titoli:inizio')..addAll(avuti.map((t) => 'titolo:${t.id}'));
+    await p.salva();
+    return const [];
+  }
+  final nuovi = [for (final t in avuti) if (!visti.contains('titolo:${t.id}')) t];
+  if (nuovi.isEmpty) return const [];
+  visti.addAll(nuovi.map((t) => 'titolo:${t.id}'));
+  if (p.titolo.isEmpty) p.titolo = nuovi.last.testo;
+  await p.salva();
+  return nuovi;
+}
 
 /// Segna con la data i premi Studio appena vinti. La prima volta li segna tutti senza annunciarli.
 Future<List<PremioStudio>> _premiStudioNuovi(Progressi p) async {

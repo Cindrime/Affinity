@@ -20,7 +20,7 @@ import '../servizi/lingua.dart';
 import '../servizi/studio_remoto.dart';
 
 /// Il negozio: monete gratis, offerta del giorno, aiuti (gettoni e scudi), pacchetti di monete,
-/// cornici con rarità, ritratti, titoli e Allusive Plus.
+/// cornici con rarità, ritratti e Allusive Plus (i titoli no: si meritano e si scelgono nel Profilo).
 class SchermataNegozio extends StatefulWidget {
   final Gioco gioco;
   const SchermataNegozio({super.key, required this.gioco});
@@ -226,16 +226,8 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     return prezzo == null ? tr('Liv. {soglia}', {'soglia': x.soglia}) : '$prezzo';
   }
 
-  /// I titoli non si comprano (scelta di Andrei, 6/12/2026): si usano solo quando li hai meritati.
-  Future<void> _titolo(Titolo t) async {
-    if (t.sbloccato(pr)) {
-      pr.titolo = pr.titolo == t.testo ? '' : t.testo;
-      await pr.salva();
-    } else {
-      _avviso(tr('{come} per meritare questo titolo', {'come': t.come}));
-    }
-    setState(() {});
-  }
+  // I titoli non stanno nello Shop (scelta di Andrei, 8/12/2026): arrivano da soli quando
+  // si soddisfa la condizione (avviso a fine partita) e si scelgono nel Profilo › Personalizza.
 
   /// Ritratto dello Studio (fase 2) già tuo: comprato, regalato o vinto con la sua regola.
   bool _ritrattoTuo(Ritratto r) => pr.posseduti.contains(r.id) || (StudioRemoto.premio(r.id)?.vinto(pr) ?? false);
@@ -292,12 +284,15 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
 
   static const maxScudi = Progressi.maxScudi;
 
-  Future<void> _aiuto({int gettoni = 0, int scudi = 0, required int prezzo}) async {
+  // prezzi della scheda Aiuti: uguali a PREZZI_AIUTI in eco/config.js (il server rifiuta importi diversi)
+  static const _prezzoGettoni3 = 75, _prezzoGettoni10 = 200, _prezzoScudo = 120, _prezzoEsploratore = 250;
+
+  Future<void> _aiuto({int gettoni = 0, int scudi = 0, required int prezzo, required String voce}) async {
     if (scudi > 0 && pr.scudi + scudi > maxScudi) {
       _avviso(tr('Puoi tenere al massimo {maxScudi} scudi', {'maxScudi': maxScudi}));
       return;
     }
-    if (!await pr.spendi(prezzo)) {
+    if (!await pr.spendi(prezzo, voce)) {
       _avviso(tr('Ti servono {monete} monete in più', {'monete': prezzo - pr.monete}));
       return;
     }
@@ -314,8 +309,8 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
 
   Future<void> _esploratore() async {
     if (pr.offerte.contains(_idEsploratore)) return;
-    if (!await pr.spendi(250)) {
-      _avviso(tr('Ti servono {monete} monete in più', {'monete': 250 - pr.monete}));
+    if (!await pr.spendi(_prezzoEsploratore, 'esploratore')) {
+      _avviso(tr('Ti servono {monete} monete in più', {'monete': _prezzoEsploratore - pr.monete}));
       return;
     }
     pr.offerte.add(_idEsploratore);
@@ -530,7 +525,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                                 style: TextStyle(color: kSmorto, fontSize: 12.5)),
                           ]),
                         ),
-                        Monete(250, dimensione: 16),
+                        Monete(_prezzoEsploratore, dimensione: 16),
                       ]),
                     ),
                   ),
@@ -539,24 +534,24 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                   colori: const [Color(0xFF2FC6E6), Color(0xFF3B6BFF)],
                   titolo: tr('3 gettoni indizio'),
                   testo: _guadagni ? tr('Un indizio extra senza video · ne hai {gettoni}', {'gettoni': pr.gettoni}) : tr('Un indizio extra · ne hai {gettoni}', {'gettoni': pr.gettoni}),
-                  prezzo: 75,
-                  onTap: () => _aiuto(gettoni: 3, prezzo: 75),
+                  prezzo: _prezzoGettoni3,
+                  onTap: () => _aiuto(gettoni: 3, prezzo: _prezzoGettoni3, voce: 'aiuto-gettoni3'),
                 ),
                 _rigaAiuto(
                   icona: Icons.local_activity_outlined,
                   colori: const [Color(0xFF7A5CFF), Color(0xFF2FC6E6)],
                   titolo: tr('10 gettoni indizio'),
                   testo: tr('Il pacco grande: risparmi 50 monete'),
-                  prezzo: 200,
-                  onTap: () => _aiuto(gettoni: 10, prezzo: 200),
+                  prezzo: _prezzoGettoni10,
+                  onTap: () => _aiuto(gettoni: 10, prezzo: _prezzoGettoni10, voce: 'aiuto-gettoni10'),
                 ),
                 _rigaAiuto(
                   icona: Icons.shield_outlined,
                   colori: const [Color(0xFFFF9E40), Color(0xFFE2463B)],
                   titolo: tr('Scudo serie'),
                   testo: tr('Salva la serie Daily se salti un giorno · {scudi}/{maxScudi}', {'scudi': pr.scudi, 'maxScudi': maxScudi}),
-                  prezzo: 120,
-                  onTap: () => _aiuto(scudi: 1, prezzo: 120),
+                  prezzo: _prezzoScudo,
+                  onTap: () => _aiuto(scudi: 1, prezzo: _prezzoScudo, voce: 'aiuto-scudo'),
                 ),
                 ],
                 if (_reparto == 2) ...[
@@ -709,43 +704,6 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                       ),
                   ]),
                 ),
-                _sezione(tr('Titoli · si meritano giocando')),
-                for (final t in [...Titolo.premi.where((t) => pr.posseduti.contains(t.id)), ...Titolo.tutti])
-                  Container(
-                    margin: const EdgeInsets.symmetric(vertical: 4),
-                    padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1B1738),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: pr.titolo == t.testo ? kOro : const Color(0xFF3F3578)),
-                    ),
-                    child: Row(children: [
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(t.testo, style: serif(16, color: kOroTitolo, spacing: .02)),
-                          if (!t.sbloccato(pr)) Text(t.come, style: const TextStyle(color: kSmorto, fontSize: 12)),
-                        ]),
-                      ),
-                      GestureDetector(
-                        onTap: () => _titolo(t),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(10),
-                            color: const Color(0xFF2A2260),
-                            border: Border.all(color: const Color(0xFF4E4392)),
-                          ),
-                          child: t.sbloccato(pr)
-                              ? Text(pr.titolo == t.testo ? tr('In uso') : tr('Usa'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600))
-                              : Row(mainAxisSize: MainAxisSize.min, children: [
-                                  const Icon(Icons.lock_outline, color: kSmorto, size: 15),
-                                  const SizedBox(width: 4),
-                                  Text('${(t.avanzamento(pr) * 100).round()}%', style: const TextStyle(color: kSmorto, fontWeight: FontWeight.w600)),
-                                ]),
-                        ),
-                      ),
-                    ]),
-                  ),
                 ],
                 if (_reparto == 3) ...[
                 if (_guadagni) ...[

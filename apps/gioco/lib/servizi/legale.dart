@@ -4,7 +4,7 @@ import 'lingua.dart';
 
 /// Pagine legali (privacy, termini, supporto) pubblicate dal Worker in /legale/.
 /// Italiano in /legale/<tipo>.html, le altre lingue in /legale/<lingua>/<tipo>.html.
-const kSitoLegale = 'https://affinity.sascau1607.workers.dev/legale';
+const kSitoLegale = 'https://cindrime.eu/legale';
 
 String indirizzoLegale(String tipo, [String? lingua]) {
   final l = lingua ?? Lingua.codice.value;

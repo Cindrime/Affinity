@@ -188,14 +188,39 @@ async function inviaPush(env, st, testi) {
 }
 
 // Email del codice per la nuova password, nella lingua dell'app (rotta /api/acc/recupera).
+// email del codice di recupero: [oggetto, saluto, testo, durata, avviso, firma]
 const MAIL_RECUPERO = {
-  it: ["Allusive · codice per la nuova password", "Ciao @{nick},\n\nil tuo codice per scegliere una nuova password è: {codice}\n\nVale 15 minuti. Se non l'hai chiesto tu, ignora questa email."],
-  en: ["Allusive · code for your new password", "Hi @{nick},\n\nyour code to choose a new password is: {codice}\n\nIt is valid for 15 minutes. If you didn't ask for it, just ignore this email."],
-  es: ["Allusive · código para tu nueva contraseña", "Hola @{nick}:\n\ntu código para elegir una nueva contraseña es: {codice}\n\nEs válido durante 15 minutos. Si no lo has pedido tú, ignora este correo."],
-  pt: ["Allusive · código para a sua nova senha", "Olá @{nick},\n\no seu código para escolher uma nova senha é: {codice}\n\nÉ válido por 15 minutos. Se não foi você que pediu, ignore este e-mail."],
-  fr: ["Allusive · code pour ton nouveau mot de passe", "Salut @{nick},\n\nton code pour choisir un nouveau mot de passe est : {codice}\n\nIl est valable 15 minutes. Si tu ne l'as pas demandé, ignore cet e-mail."],
-  de: ["Allusive · Code für dein neues Passwort", "Hallo @{nick},\n\ndein Code für ein neues Passwort lautet: {codice}\n\nEr ist 15 Minuten gültig. Wenn du ihn nicht angefordert hast, ignoriere diese E-Mail einfach."],
+  it: ["Il tuo codice Allusive per la nuova password", "Ciao @{nick},", "ecco il codice per scegliere una nuova password. Scrivilo nell'app Allusive:", "Il codice vale 15 minuti.", "Se non hai chiesto tu di cambiare password, ignora questa email: il tuo account resta com'è.", "A presto in gioco,\nAllusive"],
+  en: ["Your Allusive code for a new password", "Hi @{nick},", "here is the code to choose a new password. Enter it in the Allusive app:", "The code is valid for 15 minutes.", "If you didn't ask to change your password, just ignore this email: your account stays as it is.", "See you in the game,\nAllusive"],
+  es: ["Tu código de Allusive para la nueva contraseña", "Hola @{nick}:", "aquí tienes el código para elegir una nueva contraseña. Escríbelo en la app Allusive:", "El código es válido durante 15 minutos.", "Si no has pedido cambiar la contraseña, ignora este correo: tu cuenta sigue igual.", "Nos vemos en el juego,\nAllusive"],
+  pt: ["O seu código Allusive para a nova senha", "Olá @{nick},", "aqui está o código para escolher uma nova senha. Escreva-o na app Allusive:", "O código é válido por 15 minutos.", "Se não foi você que pediu para mudar a senha, ignore este e-mail: a sua conta continua igual.", "Até já no jogo,\nAllusive"],
+  fr: ["Ton code Allusive pour le nouveau mot de passe", "Salut @{nick},", "voici le code pour choisir un nouveau mot de passe. Saisis-le dans l'app Allusive :", "Le code est valable 15 minutes.", "Si tu n'as pas demandé à changer de mot de passe, ignore cet e-mail : ton compte reste tel quel.", "À bientôt dans le jeu,\nAllusive"],
+  de: ["Dein Allusive-Code für ein neues Passwort", "Hallo @{nick},", "hier ist der Code, um ein neues Passwort zu wählen. Gib ihn in der Allusive-App ein:", "Der Code ist 15 Minuten gültig.", "Wenn du keine Passwortänderung angefordert hast, ignoriere diese E-Mail einfach: dein Konto bleibt unverändert.", "Bis bald im Spiel,\nAllusive"],
 };
+const escHtml = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+// testo semplice e HTML (colori di Allusive: notte viola, oro, ciano) della mail di recupero
+function mailRecupero(m, nick, codice, lingua) {
+  const saluto = m[1].replace("{nick}", nick);
+  const testo = [saluto, "", m[2], "", codice, "", m[3], m[4], "", m[5], "", "cindrime.eu · supporto@cindrime.eu"].join("\n");
+  const firma = m[5].split("\n").map(escHtml).join("<br>");
+  const html = `<!DOCTYPE html><html lang="${lingua}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>${escHtml(m[0])}</title></head>
+<body style="margin:0;padding:0;background:#0d0a22">
+<div style="display:none;max-height:0;overflow:hidden">${escHtml(m[3])}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0d0a22"><tr><td align="center" style="padding:32px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#1b1738;border:1px solid #3f3578;border-radius:20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#ece8ff">
+<tr><td align="center" style="padding:30px 24px 6px"><img src="https://cindrime.eu/email/logo.png" width="72" height="72" alt="Allusive" style="display:block;border:0;border-radius:16px"></td></tr>
+<tr><td align="center" style="padding:6px 24px 0;font-size:24px;font-weight:600;letter-spacing:3px;color:#e9c88d">ALLUSIVE</td></tr>
+<tr><td style="padding:26px 28px 0;font-size:17px;line-height:1.5">${escHtml(saluto)}</td></tr>
+<tr><td style="padding:8px 28px 0;font-size:16px;line-height:1.5;color:#c0bbda">${escHtml(m[2])}</td></tr>
+<tr><td align="center" style="padding:22px 28px"><div style="display:inline-block;background:#0d0a22;border:2px solid #e9c88d;border-radius:14px;padding:14px 22px;font-family:'SF Mono',Menlo,Consolas,monospace;font-size:36px;font-weight:700;letter-spacing:10px;color:#e9c88d">${codice}</div></td></tr>
+<tr><td align="center" style="padding:0 28px;font-size:15px;color:#71e1f4">${escHtml(m[3])}</td></tr>
+<tr><td style="padding:22px 28px 0;font-size:14px;line-height:1.5;color:#c0bbda">${escHtml(m[4])}</td></tr>
+<tr><td style="padding:20px 28px 28px;font-size:15px;line-height:1.5">${firma}</td></tr>
+</table>
+<p style="max-width:480px;margin:16px auto 0;font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#8f88b8;text-align:center"><a href="https://cindrime.eu" style="color:#8f88b8">cindrime.eu</a> · <a href="mailto:supporto@cindrime.eu" style="color:#8f88b8">supporto@cindrime.eu</a></p>
+</td></tr></table></body></html>`;
+  return { testo, html };
+}
 const ADMIN_EMAIL_AEHTRA = "sascau1607@gmail.com";
 // Accensione/spegnimento del pod RunPod da /pod.html, senza passare dal sito di RunPod.
 let RUNPOD_API_KEY = ""; // su Cloudflare: segreto RUNPOD_API_KEY
@@ -3800,9 +3825,9 @@ export class Utenti extends DurableObject {
       return J({ token: await this.nuovaSessione(id), profilo: this.pub(rec), nuovo, salvataggio: (await st.get("d:" + id)) || null });
     }
     if (p === "recupera") {
-      // idea 97: codice di 6 cifre via email (serve una chiave Resend nei segreti di Cloudflare)
+      // idea 97: codice di 6 cifre via email: Cloudflare Email Sending (binding EMAIL, mittente noreply@cindrime.eu); Resend solo come riserva
       const email = String(b.email || "").trim().toLowerCase();
-      if (!this.env.RESEND_API_KEY) return J({ errore: "Il recupero della password non è ancora attivo." }, 501);
+      if (!this.env.EMAIL && !this.env.RESEND_API_KEY) return J({ errore: "Il recupero della password non è ancora attivo." }, 501);
       if (!okMail(email)) return J({ errore: "Email non valida." }, 400);
       const f = await this.tentativi("rc-" + email);
       if (f.n >= 3) return J({ errore: "Hai già chiesto un codice: controlla la posta o riprova tra 10 minuti." }, 429);
@@ -3812,13 +3837,18 @@ export class Utenti extends DurableObject {
         const codice = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
         await st.put("rc:" + email, { h: hex(await crypto.subtle.digest("SHA-256", enc(codice + rec.id))), t: Date.now(), n: 0 });
         const m = MAIL_RECUPERO[MAIL_RECUPERO[b.lingua] ? b.lingua : "it"];
-        const r = await fetch("https://api.resend.com/emails", {
-          method: "POST", headers: { authorization: "Bearer " + this.env.RESEND_API_KEY, "content-type": "application/json" },
-          body: JSON.stringify({ from: this.env.EMAIL_MITTENTE || "Allusive <noreply@giveme1m.it>", to: email, subject: m[0],
-            text: m[1].replace("{nick}", rec.nick).replace("{codice}", codice) }),
-        }).catch(e => ({ ok: false, status: 0, text: async () => String(e) }));
-        // esito visibile nei log del Worker (Cloudflare → affinity → Logs) se Resend rifiuta l'invio
-        if (!r.ok) console.log("recupera: Resend ha rifiutato l'invio", r.status, (await r.text()).slice(0, 300));
+        const { testo, html } = mailRecupero(m, rec.nick, codice, MAIL_RECUPERO[b.lingua] ? b.lingua : "it");
+        if (this.env.EMAIL) {
+          try {
+            await this.env.EMAIL.send({ from: { email: "noreply@cindrime.eu", name: "Allusive" }, to: email, subject: m[0], text: testo, html });
+          } catch (e) { console.log("recupera: Email Sending ha rifiutato l'invio", e && e.code, String(e && e.message).slice(0, 300)); }
+        } else {
+          const r = await fetch("https://api.resend.com/emails", {
+            method: "POST", headers: { authorization: "Bearer " + this.env.RESEND_API_KEY, "content-type": "application/json" },
+            body: JSON.stringify({ from: this.env.EMAIL_MITTENTE || "Allusive <noreply@cindrime.eu>", to: email, subject: m[0], text: testo, html }),
+          }).catch(e => ({ ok: false, status: 0, text: async () => String(e) }));
+          if (!r.ok) console.log("recupera: Resend ha rifiutato l'invio", r.status, (await r.text()).slice(0, 300));
+        }
       }
       // stessa risposta che l'email esista o no (non si scopre chi è registrato)
       return J({ ok: true });

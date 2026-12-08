@@ -1239,6 +1239,8 @@ export async function movimento(cx, b) {
   if (voce.startsWith("spesa:")) {
     const n = Math.floor(+b.monete || 0);
     if (!(n >= 1 && n <= C.SPESA_MAX)) return no("Importo non valido.");
+    const listino = C.PREZZI_AIUTI[voce.slice(6)];
+    if (listino != null && n !== listino) return no("Prezzo non aggiornato: riapri il negozio.", 409);
     const r = await L.muovi(st, uid, { chiave: "mv:" + uid + ":" + chiave, tipo: voce, monete: -n, rif }, ora);
     if (!r.ok) return no(r.errore, 402, { saldo: r.saldo });
     return J({ ok: true, duplicato: r.duplicato, monete: -n, saldo: L.vista(r.eco) });
