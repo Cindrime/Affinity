@@ -2854,5 +2854,6 @@
  "Non sarete più amici e non potrà più invitarti né sfidarti.": "Ihr seid keine Freunde mehr und die Person kann dich nicht mehr einladen oder herausfordern.",
  "Blocca": "Blockieren",
  "@{nick} è bloccato.": "@{nick} ist blockiert.",
- "Segnala": "Melden"
+ "Segnala": "Melden",
+ "Tu: {pos}°": "Du: Platz {pos}"
 }

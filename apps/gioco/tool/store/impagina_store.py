@@ -14,11 +14,13 @@ LOCALE = {'it': 'it', 'en': 'en-US', 'es': 'es-ES', 'pt': 'pt-BR', 'fr': 'fr-FR'
 FRASI = {
     '1_partita': {'it': 'Una parola segreta.\nPiù scotti, più sei vicino.', 'en': 'One secret word.\nThe hotter, the closer.', 'es': 'Una palabra secreta.\nMás caliente, más cerca.', 'pt': 'Uma palavra secreta.\nMais quente, mais perto.', 'fr': 'Un mot secret.\nPlus c’est chaud, plus c’est près.', 'de': 'Ein geheimes Wort.\nJe heißer, desto näher.'},
     '2_trovata': {'it': 'Meno indizi usi,\npiù punti fai.', 'en': 'Fewer clues,\nmore points.', 'es': 'Menos pistas,\nmás puntos.', 'pt': 'Menos pistas,\nmais pontos.', 'fr': 'Moins d’indices,\nplus de points.', 'de': 'Weniger Hinweise,\nmehr Punkte.'},
-    '3_home': {'it': 'Un Daily al giorno,\nuguale per tutti.', 'en': 'A new Daily every day,\nthe same for everyone.', 'es': 'Un Daily cada día,\nigual para todos.', 'pt': 'Um Daily por dia,\nigual para todos.', 'fr': 'Un Daily chaque jour,\nle même pour tous.', 'de': 'Jeden Tag ein Daily,\nfür alle gleich.'},
-    '4_competizioni': {'it': 'Duelli, leghe\ne tornei dal vivo.', 'en': 'Live duels,\nleagues and tournaments.', 'es': 'Duelos, ligas\ny torneos en directo.', 'pt': 'Duelos, ligas\ne torneios ao vivo.', 'fr': 'Duels, ligues\net tournois en direct.', 'de': 'Live-Duelle,\nLigen und Turniere.'},
-    '5_party': {'it': 'Party Mode:\nda 2 a 6 amici.', 'en': 'Party Mode:\n2 to 6 friends.', 'es': 'Party Mode:\nde 2 a 6 amigos.', 'pt': 'Party Mode:\nde 2 a 6 amigos.', 'fr': 'Party Mode :\nde 2 à 6 amis.', 'de': 'Party Mode:\n2 bis 6 Freunde.'},
-    '6_minigiochi': {'it': 'Sei minigiochi\nper allenare l’intuito.', 'en': 'Six mini-games\nto train your intuition.', 'es': 'Seis minijuegos\npara entrenar tu intuición.', 'pt': 'Seis minijogos\npara treinar a intuição.', 'fr': 'Six mini-jeux\npour entraîner ton intuition.', 'de': 'Sechs Minispiele\nfür dein Gespür.'},
-    '7_bacheca': {'it': 'Coppe, medaglie e titoli\nche si guadagnano giocando.', 'en': 'Trophies, medals and titles\nearned by playing.', 'es': 'Copas, medallas y títulos\nque se ganan jugando.', 'pt': 'Taças, medalhas e títulos\nconquistados jogando.', 'fr': 'Coupes, médailles et titres\nà gagner en jouant.', 'de': 'Pokale, Medaillen und Titel,\ndie man sich erspielt.'},
+    '3_classifica': ({'it': 'Sfida il mondo,\nognuno nella sua lingua.', 'en': 'Take on the world,\neach in your own language.', 'es': 'Desafía al mundo,\ncada uno en su idioma.', 'pt': 'Desafie o mundo,\ncada um no seu idioma.', 'fr': 'Défie le monde,\nchacun dans sa langue.', 'de': 'Fordere die Welt heraus,\njeder in seiner Sprache.'},
+                     {'it': 'Una classifica, 6 lingue, tutto il mondo.', 'en': 'One leaderboard, 6 languages, the whole world.', 'es': 'Una clasificación, 6 idiomas, todo el mundo.', 'pt': 'Um ranking, 6 idiomas, o mundo inteiro.', 'fr': 'Un classement, 6 langues, le monde entier.', 'de': 'Eine Rangliste, 6 Sprachen, die ganze Welt.'}),
+    '4_daily': {'it': 'Una parola nuova\nogni giorno.', 'en': 'A new word\nevery day.', 'es': 'Una palabra nueva\ncada día.', 'pt': 'Uma palavra nova\ntodo dia.', 'fr': 'Un nouveau mot\nchaque jour.', 'de': 'Jeden Tag\nein neues Wort.'},
+    '5_competizioni': {'it': 'Duelli, leghe\ne tornei dal vivo.', 'en': 'Live duels,\nleagues and tournaments.', 'es': 'Duelos, ligas\ny torneos en directo.', 'pt': 'Duelos, ligas\ne torneios ao vivo.', 'fr': 'Duels, ligues\net tournois en direct.', 'de': 'Live-Duelle,\nLigen und Turniere.'},
+    '6_party': {'it': 'Party Mode:\nda 2 a 6 amici.', 'en': 'Party Mode:\n2 to 6 friends.', 'es': 'Party Mode:\nde 2 a 6 amigos.', 'pt': 'Party Mode:\nde 2 a 6 amigos.', 'fr': 'Party Mode :\nde 2 à 6 amis.', 'de': 'Party Mode:\n2 bis 6 Freunde.'},
+    '7_minigiochi': {'it': 'Sei minigiochi\nper allenare l’intuito.', 'en': 'Six mini-games\nto train your intuition.', 'es': 'Seis minijuegos\npara entrenar tu intuición.', 'pt': 'Seis minijogos\npara treinar a intuição.', 'fr': 'Six mini-jeux\npour entraîner ton intuition.', 'de': 'Sechs Minispiele\nfür dein Gespür.'},
+    '8_bacheca': {'it': 'Coppe, medaglie e titoli\nche si guadagnano giocando.', 'en': 'Trophies, medals and titles\nearned by playing.', 'es': 'Copas, medallas y títulos\nque se ganan jugando.', 'pt': 'Taças, medalhas e títulos\nconquistados jogando.', 'fr': 'Coupes, médailles et titres\nà gagner en jouant.', 'de': 'Pokale, Medaillen und Titel,\ndie man sich erspielt.'},
 }
 
 
@@ -42,7 +44,8 @@ def main():
             continue
         out = os.path.join(GIOCO, 'app_store', 'screenshots', loc)
         os.makedirs(out, exist_ok=True)
-        for i, (nome, frasi) in enumerate(FRASI.items(), 1):
+        for i, (nome, tutte) in enumerate(FRASI.items(), 1):
+            frasi = tutte if isinstance(tutte, tuple) else tutte[l]
             f = os.path.join(src, nome + '.png')
             if not os.path.exists(f):
                 continue
@@ -53,7 +56,17 @@ def main():
                 font.set_variation_by_axes([600])
             except Exception:
                 pass
-            d.multiline_text((W / 2, 300), frasi[l], font=font, fill=(233, 200, 141), anchor='mm', align='center', spacing=18)
+            titolo, sotto = frasi if isinstance(frasi, tuple) else (frasi, None)
+            if sotto:
+                d.multiline_text((W / 2, 250), titolo[l], font=font, fill=(233, 200, 141), anchor='mm', align='center', spacing=18)
+                piccolo = ImageFont.truetype(serif, 62)
+                try:
+                    piccolo.set_variation_by_axes([500])
+                except Exception:
+                    pass
+                d.text((W / 2, 455), sotto[l], font=piccolo, fill=(214, 205, 235), anchor='mm')
+            else:
+                d.multiline_text((W / 2, 300), titolo, font=font, fill=(233, 200, 141), anchor='mm', align='center', spacing=18)
             sc = Image.open(f).convert('RGB')
             k = 0.78
             sc = sc.resize((int(W * k), int(H * k)), Image.LANCZOS)

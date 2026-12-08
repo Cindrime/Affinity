@@ -3829,6 +3829,11 @@ export class Utenti extends DurableObject {
     }
     const s = await this.sessione(req);
     if (!s) return J({ errore: "Sessione scaduta: accedi di nuovo." }, 401);
+    // lingua del giocatore (bandierina nelle classifiche): si scrive solo quando cambia
+    if (b.lingua && linguaValida(b.lingua) === b.lingua && s.u.lingua !== b.lingua) {
+      const u = await st.get("u:" + s.id);
+      if (u) { u.lingua = b.lingua; s.u.lingua = b.lingua; await st.put("u:" + s.id, u); }
+    }
     if (p === "percorso") return J(req.method === "POST"
       ? await registraSolo(st, s.id, b.soluzioni) : await percorsoUtente(st, s.id));
     if (p.startsWith("duello-")) await this.poolV2();
@@ -4354,7 +4359,7 @@ export class Utenti extends DurableObject {
         const u = await st.get("u:" + valori[i][0]); if (!u || u.bloccato) continue;
         const cn = await st.get("ucl:" + valori[i][0]); let sigla = "";
         if (cn) { sigle[cn] = sigle[cn] ?? ((await st.get("cl:" + cn.toLowerCase())) || {}).sigla ?? cn.replace(/[^a-z0-9]/gi, "").slice(0, 3).toUpperCase(); sigla = sigle[cn]; }
-        out.push({ pos: out.length + 1, nick: u.nick, valore: valori[i][1], io: valori[i][0] === s.id, sigla });
+        out.push({ pos: out.length + 1, nick: u.nick, valore: valori[i][1], io: valori[i][0] === s.id, sigla, lingua: u.lingua || "" });
       }
       const mia = valori.findIndex((x) => x[0] === s.id);
       return J({ tipo, ambito: amici ? "amici" : "tutti", classifica: out, mia: mia >= 0 ? { pos: mia + 1, valore: valori[mia][1] } : null, totale: valori.length });

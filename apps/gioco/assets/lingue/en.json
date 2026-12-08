@@ -2854,5 +2854,6 @@
  "Non sarete più amici e non potrà più invitarti né sfidarti.": "You will no longer be friends and they won’t be able to invite or challenge you.",
  "Blocca": "Block",
  "@{nick} è bloccato.": "@{nick} is blocked.",
- "Segnala": "Report"
+ "Segnala": "Report",
+ "Tu: {pos}°": "You: {pos}"
 }

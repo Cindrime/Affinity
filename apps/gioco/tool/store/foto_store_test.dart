@@ -3,19 +3,28 @@
 //   AFFINITY_LINGUA=en flutter test --update-goldens tool/store/foto_store_test.dart
 // Con AFFINITY_VIDEO=1 fa invece i fotogrammi del video di anteprima (886×1920) in tool/store/video/<xx>/,
 // poi tool/store/video_store.py li monta in app_store/anteprime/<locale>.mp4.
+// Con anche AFFINITY_NATALE=1 la Home passa al tema di Natale (neve e luci del tema vero)
+// e i fotogrammi vanno in tool/store/video_natale/<xx>/ (→ app_store/anteprime/natale/<locale>.mp4).
+// Le immagini FLUX del tema (le stesse che il server manda ai telefoni) si danno con
+// AFFINITY_TEMA_DIR=<cartella con scena_osservatorio.webp, scena_anfiteatro.webp, medaglione_*.webp>.
 // Poi tool/store/impagina_store.py aggiunge sopra a ogni foto la frase della scheda.
 // Il motore caldo/freddo della lingua si prende da data/motore/<xx> (lo stesso che l'app scarica).
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:affinity/schermate/altre_modalita.dart';
 import 'package:affinity/schermate/bacheca.dart';
 import 'package:affinity/schermate/competizioni_hub.dart';
 import 'package:affinity/schermate/minigiochi.dart';
+import 'package:affinity/schermate/online.dart';
 import 'package:affinity/schermate/home.dart';
 import 'package:affinity/schermate/partita.dart';
 import 'package:affinity/schermate/party_hub.dart';
+import 'package:affinity/servizi/aspetto_remoto.dart';
 import 'package:affinity/servizi/dati.dart';
 import 'package:affinity/servizi/lingua.dart';
+import 'package:affinity/servizi/tema_festa.dart';
 import 'package:affinity/tema.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -59,9 +68,33 @@ const _tentativi = {
   'de': ['feuer', 'wachs', 'lampe'],
 };
 
+/// Classifica di esempio (stessa forma della risposta /api/acc/classifica): 6 lingue, una sola classifica.
+const _classifica = {
+  'tipo': 'duelli',
+  'ambito': 'tutti',
+  'totale': 4812,
+  'mia': {'pos': 7, 'valore': 1712},
+  'classifica': [
+    {'pos': 1, 'nick': 'marie.lyon', 'valore': 2140, 'lingua': 'fr', 'sigla': 'LUX'},
+    {'pos': 2, 'nick': 'jonas_k', 'valore': 2096, 'lingua': 'de', 'sigla': ''},
+    {'pos': 3, 'nick': 'giulia.rm', 'valore': 2051, 'lingua': 'it', 'sigla': 'ORB'},
+    {'pos': 4, 'nick': 'lucas_sp', 'valore': 1987, 'lingua': 'pt', 'sigla': ''},
+    {'pos': 5, 'nick': 'emma_words', 'valore': 1903, 'lingua': 'en', 'sigla': 'NOVA'},
+    {'pos': 6, 'nick': 'sofia.mx', 'valore': 1844, 'lingua': 'es', 'sigla': ''},
+    {'pos': 7, 'nick': 'Andrei', 'valore': 1712, 'lingua': 'it', 'io': true, 'sigla': 'ORB'},
+    {'pos': 8, 'nick': 'oliver.b', 'valore': 1688, 'lingua': 'en', 'sigla': ''},
+    {'pos': 9, 'nick': 'camille_r', 'valore': 1640, 'lingua': 'fr', 'sigla': ''},
+    {'pos': 10, 'nick': 'mateo_b', 'valore': 1611, 'lingua': 'es', 'sigla': 'LUX'},
+    {'pos': 11, 'nick': 'lena.hh', 'valore': 1590, 'lingua': 'de', 'sigla': ''},
+    {'pos': 12, 'nick': 'ana.rio', 'valore': 1552, 'lingua': 'pt', 'sigla': ''},
+  ],
+};
+
 void main() {
   final lingua = Platform.environment['AFFINITY_LINGUA'] ?? 'it';
   final video = Platform.environment['AFFINITY_VIDEO'] == '1';
+  final natale = video && Platform.environment['AFFINITY_NATALE'] == '1';
+  final cartellaVideo = natale ? 'video_natale' : 'video';
   setUpAll(() async {
     if (lingua != 'it') {
       final m = jsonDecode(File('assets/lingue/$lingua.json').readAsStringSync()) as Map<String, dynamic>;
@@ -72,6 +105,7 @@ void main() {
     await _font('AffinitySerif', ['assets/caratteri/CormorantGaramond.ttf']);
     await _font('Roboto', ['Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Bold.ttf', 'Roboto-Italic.ttf', 'Roboto-Light.ttf', 'Roboto-Black.ttf'].map((f) => '$d/$f').followedBy(['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf']).toList());
     await _font('MaterialIcons', ['$d/MaterialIcons-Regular.otf']);
+    await _font('Noto Color Emoji', ['/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf']);
     await _font('Georgia', ['/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf']);
   });
 
@@ -140,15 +174,15 @@ void main() {
     // video: ogni fotogramma con quanto resta a schermo (secondi), scritto in durate.txt
     var nFotogramma = 0;
     final durate = <String>[];
-    Future<void> fotogramma(double secondi) async {
+    Future<void> fotogramma(double secondi, {String nota = ''}) async {
       if (!video) return;
       final nome = (nFotogramma++).toString().padLeft(4, '0');
-      await expectLater(find.byType(MaterialApp), matchesGoldenFile('video/$lingua/$nome.png'));
-      durate.add('$nome $secondi');
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('$cartellaVideo/$lingua/$nome.png'));
+      durate.add('$nome $secondi $nota'.trim());
     }
 
-    Future<void> foto(String nome) async {
-      if (video) return fotogramma(2.0);
+    Future<void> foto(String nome, [double secondi = 1.5]) async {
+      if (video) return fotogramma(secondi);
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('foto/$lingua/$nome.png'));
     }
 
@@ -222,19 +256,50 @@ void main() {
     await foto('2_trovata');
     await tester.pump(const Duration(seconds: 6));
 
-    // 3-6. le altre schermate principali
-    await mostra(SchermataHome(gioco: g));
-    await foto('3_home');
+    // video: la Home, e con AFFINITY_NATALE il passaggio al tema di Natale (neve e luci)
+    if (video) {
+      await mostra(SchermataHome(gioco: g));
+      await fotogramma(natale ? 1.3 : 2.0);
+      if (natale) {
+        // immagini vere del tema di Natale, come arrivano dal server
+        final dir = Platform.environment['AFFINITY_TEMA_DIR'];
+        final immagini = <String, String>{}, byte = <String, Uint8List>{};
+        if (dir != null) {
+          for (final f in Directory(dir).listSync().whereType<File>()) {
+            final posto = f.uri.pathSegments.last.split('.').first;
+            immagini[posto] = TemaFesta.percorso('natale', posto);
+            byte[immagini[posto]!] = f.readAsBytesSync();
+          }
+          AspettoRemoto.imposta(immagini: byte);
+        }
+        TemaFesta.prova = TemaFesta.diProva(id: 'natale', nome: 'Natale nel cosmo', immagini: immagini);
+        await mostra(SchermataHome(gioco: g));
+        // il primo fotogramma col tema entra con una dissolvenza circolare dall'orbe (video_store.py)
+        await fotogramma(0.07, nota: 'dissolvi');
+        await anima(40, 66);
+        TemaFesta.prova = null;
+        if (dir != null) AspettoRemoto.imposta();
+      }
+    }
+
+    // 3. classifica mondiale: giocatori di tutte le lingue nella stessa classifica (bandierina = lingua)
+    await mostra(SchermataClassifica(gioco: g, prova: _classifica));
+    await foto('3_classifica', 1.8);
+    // 4-8. Daily e le altre schermate principali
+    await mostra(SchermataAltreModalita(gioco: g));
+    await foto('4_daily');
     await mostra(SchermataCompetizioni(gioco: g));
-    await foto('4_competizioni');
+    await foto('5_competizioni');
     await mostra(SchermataPartyHub(gioco: g));
-    await foto('5_party');
-    await mostra(SchermataMinigiochi(gioco: g));
-    await foto('6_minigiochi');
-    await mostra(SchermataBacheca(gioco: g));
-    await foto('7_bacheca');
+    await foto('6_party');
+    if (!video) {
+      await mostra(SchermataMinigiochi(gioco: g));
+      await foto('7_minigiochi');
+      await mostra(SchermataBacheca(gioco: g));
+      await foto('8_bacheca');
+    }
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 6));
-    if (video) File('tool/store/video/$lingua/durate.txt').writeAsStringSync('${durate.join('\n')}\n');
+    if (video) File('tool/store/$cartellaVideo/$lingua/durate.txt').writeAsStringSync('${durate.join('\n')}\n');
   });
 }

@@ -2854,5 +2854,6 @@
  "Non sarete più amici e non potrà più invitarti né sfidarti.": "Vocês não serão mais amigos e essa pessoa não poderá mais convidar nem desafiar você.",
  "Blocca": "Bloquear",
  "@{nick} è bloccato.": "@{nick} foi bloqueado.",
- "Segnala": "Denunciar"
+ "Segnala": "Denunciar",
+ "Tu: {pos}°": "Você: {pos}º"
 }

@@ -2854,5 +2854,6 @@
  "Non sarete più amici e non potrà più invitarti né sfidarti.": "Vous ne serez plus amis et ce joueur ne pourra plus t’inviter ni te défier.",
  "Blocca": "Bloquer",
  "@{nick} è bloccato.": "@{nick} est bloqué.",
- "Segnala": "Signaler"
+ "Segnala": "Signaler",
+ "Tu: {pos}°": "Toi : {pos}e"
 }
