@@ -3560,7 +3560,7 @@ class _BackupState extends State<_Backup> {
                 dense: true,
                 title: Text(_titolo(b),
                     style: const TextStyle(color: kTesto)),
-                subtitle: Text('${(b['chiavi'] as Map?)?['utenti'] ?? 0} chiavi giocatori · ${(b['chiavi'] as Map?)?['raccolta'] ?? 0} enigmi e voti',
+                subtitle: Text(((b['chiavi'] as Map?)?['utenti'] ?? 0) == 0 ? '⚠ Nessun giocatore salvato · ${(b['chiavi'] as Map?)?['raccolta'] ?? 0} dati del gioco' : '${(b['chiavi'] as Map?)?['utenti'] ?? 0} chiavi giocatori · ${(b['chiavi'] as Map?)?['raccolta'] ?? 0} dati del gioco (enigmi, voti, casi…)',
                     style: const TextStyle(color: kSmorto, fontSize: 12)),
                 trailing: TextButton(onPressed: _lavoro ? null : () => _ripristina(b), child: const Text('Ripristina', style: TextStyle(color: kOroChiaro))),
               ),
