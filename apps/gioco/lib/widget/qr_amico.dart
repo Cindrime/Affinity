@@ -5,7 +5,7 @@ import '../servizi/lingua.dart';
 
 /// Il link del profilo dentro il QR: inquadrandolo con la fotocamera dell'iPhone si apre una pagina
 /// con il tasto «Aggiungi in Allusive» (apre l'app e manda la richiesta d'amicizia).
-String linkAmico(String codice) => 'https://affinity.sascau1607.workers.dev/a/${Uri.encodeComponent(codice)}';
+String linkAmico(String codice) => 'https://cindrime.eu/a/${Uri.encodeComponent(codice)}';
 
 Future<void> mostraQrAmico(BuildContext context, {required String codice, required String nick}) => showDialog<void>(
       context: context,
