@@ -139,7 +139,9 @@ jobs:
           security set-keychain-settings -lut 21600 "$KC"
           security unlock-keychain -p ci "$KC"
           security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
-          # certificato nuovo a ogni build: a fine job viene revocato (le app già inviate non ne risentono)
+          # certificato nuovo a ogni build. NON va revocato finché la build non è approvata:
+          # Apple segna «Invalid Binary» le build caricate e non ancora inviate firmate con un certificato revocato.
+          # Limite di Apple: pochi certificati Distribution per team; quelli vecchi si revocano a mano DOPO l'approvazione.
           fastlane run get_certificates api_key_path:"$F/api.json" development:false force:true \
             keychain_path:"$KC" keychain_password:ci output_path:"$F/cert"
           CERT=$(ls "$F"/cert/*.cer | head -1 | xargs basename | sed 's/\.cer$//')
@@ -184,11 +186,6 @@ jobs:
             -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS"
           echo "### Allusive $AFFINITY_BUILD inviata a App Store Connect" >> "$GITHUB_STEP_SUMMARY"
           echo "Tra 10-30 minuti compare in TestFlight (App Store Connect → Allusive → TestFlight)." >> "$GITHUB_STEP_SUMMARY"
-      - name: Revoca del certificato usato
-        if: always()
-        run: |
-          [ -n "$CERT_ID" ] || exit 0
-          ruby -e 'require "spaceship"; Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from_json_file(ARGV[0]); c = Spaceship::ConnectAPI::Certificate.get(certificate_id: ARGV[1]) rescue nil; if c then c.delete!; puts "certificato revocato" end' "$RUNNER_TEMP/firma/api.json" "$CERT_ID" || true
       - name: Pulizia chiave
         if: always()
         run: rm -rf ~/private_keys "$RUNNER_TEMP/firma"
