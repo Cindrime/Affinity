@@ -3954,6 +3954,45 @@ class _DiagnosticaState extends State<_Diagnostica> with AutomaticKeepAliveClien
     await _aggiorna();
   }
 
+  Future<bool> _chiedi(String titolo, String testo) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          backgroundColor: const Color(0xFF201941),
+          title: Text(titolo, style: serif(20)),
+          content: Text(testo, style: const TextStyle(color: kTesto)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+            TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Elimina', style: TextStyle(color: kArancio))),
+          ],
+        ),
+      ) ??
+      false;
+
+  Future<void> _eliminaSegnalazione(Map<String, dynamic> x) async {
+    if (!await _chiedi('Eliminare la segnalazione?', 'Sparisce per sempre.')) return;
+    await widget.gioco.account.gestione('problemi', {'id': x['id'], 'elimina': true});
+    await _aggiorna();
+  }
+
+  Future<void> _eliminaRisolte() async {
+    if (!await _chiedi('Eliminare le risolte?', 'Tutte le segnalazioni già segnate «Risolto» spariscono per sempre.')) return;
+    await widget.gioco.account.gestione('problemi', {'eliminaRisolte': true});
+    await _aggiorna();
+  }
+
+  Future<void> _eliminaErrore(Map<String, dynamic> x) async {
+    if (!await _chiedi('Eliminare questo errore?', 'Sparisce dall\'elenco.')) return;
+    await widget.gioco.account.gestione('errori', {'h': x['h']});
+    await _aggiorna();
+  }
+
+  Future<void> _svuotaErrori() async {
+    if (!await _chiedi('Svuotare tutti gli errori?', 'Tutti gli errori registrati spariscono per sempre.')) return;
+    await widget.gioco.account.gestione('errori', {'tutti': true});
+    await _aggiorna();
+  }
+
   Future<void> _pubblicaVersione() async {
     final build = int.tryParse(_build.text.trim());
     if (_nome.text.trim().isEmpty || build == null) return;
@@ -3996,12 +4035,24 @@ class _DiagnosticaState extends State<_Diagnostica> with AutomaticKeepAliveClien
                 TextButton(
                     onPressed: () => _segna(x),
                     child: Text(x['stato'] == 'risolto' ? 'Riapri' : 'Risolto', style: const TextStyle(color: kCiano))),
+                IconButton(
+                    tooltip: 'Elimina',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => _eliminaSegnalazione(x),
+                    icon: const Icon(Icons.delete_outline, color: kArancio, size: 22)),
               ]),
               Text(x['testo'].toString(), style: const TextStyle(color: kTesto, height: 1.35)),
               Text('${x['dispositivo']} · ${_quando(x['quando']?.toString() ?? '')}',
                   style: const TextStyle(color: kSmorto, fontSize: 11.5)),
             ]),
           ),
+        if (_problemi.any((x) => x['stato'] == 'risolto'))
+          Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                  onPressed: _eliminaRisolte,
+                  icon: const Icon(Icons.delete_sweep_outlined, color: kArancio),
+                  label: const Text('Elimina tutte le risolte', style: TextStyle(color: kArancio)))),
         _titolo(_erroreRegistro == null ? "Errori dell’app · ${_errori.length}" : "Errori dell’app"),
         if (_erroreRegistro != null) ErroreCaricamento(_erroreRegistro!, riprova: _aggiorna)
         else if (_errori.isEmpty) const Text('Nessun errore registrato.', style: TextStyle(color: kSmorto)),
@@ -4013,8 +4064,21 @@ class _DiagnosticaState extends State<_Diagnostica> with AutomaticKeepAliveClien
                 style: const TextStyle(color: kSmorto, fontSize: 12)),
             children: [
               SelectableText(x['stack'].toString(), style: const TextStyle(color: kSmorto, fontSize: 11, fontFamily: 'monospace')),
+              Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                      onPressed: () => _eliminaErrore(x),
+                      icon: const Icon(Icons.delete_outline, color: kArancio),
+                      label: const Text('Elimina', style: TextStyle(color: kArancio)))),
             ],
           ),
+        if (_errori.isNotEmpty)
+          Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                  onPressed: _svuotaErrori,
+                  icon: const Icon(Icons.delete_sweep_outlined, color: kArancio),
+                  label: const Text('Svuota tutti gli errori', style: TextStyle(color: kArancio)))),
         _titolo('Più usate negli ultimi 7 giorni'),
         if (_erroreUso != null) ErroreCaricamento(_erroreUso!, riprova: _aggiorna)
         else if (_uso.isEmpty) const Text('Ancora nessun dato.', style: TextStyle(color: kSmorto)),

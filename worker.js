@@ -741,7 +741,8 @@ function fraseAzioneAdmin(cosa, b) {
     case "evento": return "evento: " + id(b.titolo || b.nome || b.tipo);
     case "programmati": return Object.keys(b).length ? "messaggi programmati modificati" : null;
     case "versione": return "nuova versione annunciata " + id(b.nome);
-    case "problemi": return b.id && b.stato ? "problema segnato «" + id(b.stato) + "»" : null;
+    case "errori": return b.tutti ? "errori dell'app svuotati" : b.h ? "errore dell'app eliminato" : null;
+    case "problemi": return b.eliminaRisolte ? "segnalazioni risolte eliminate" : b.id && b.elimina ? "segnalazione eliminata" : b.id && b.stato ? "problema segnato «" + id(b.stato) + "»" : null;
     case "backup-ora": return "backup fatto a mano";
     case "ripristina": return "RIPRISTINO dal backup " + id(b.data) + (b.nick ? " (solo @" + id(b.nick) + ")" : " (tutto il gioco)");
     case "catalogo-ripartisci": return "catalogo ripartito";
@@ -1862,6 +1863,11 @@ export class Raccolta extends DurableObject {
       return Response.json({ ok: true });
     }
     if (pth === "/api/errori") {
+      if (req.method === "POST") {
+        let b = {}; try { b = await req.json(); } catch (e) {}
+        if (b.tutti) { for (const k of (await this.ctx.storage.list({ prefix: "err:" })).keys()) await this.ctx.storage.delete(k); }
+        else if (b.h) await this.ctx.storage.delete("err:" + String(b.h).replace(/[^0-9a-f]/g, "").slice(0, 16));
+      }
       const out = [...(await this.ctx.storage.list({ prefix: "err:" })).values()].sort((a, b) => String(b.ultimo).localeCompare(String(a.ultimo)));
       return Response.json({ errori: out.slice(0, 100) });
     }
@@ -3765,6 +3771,8 @@ export class Utenti extends DurableObject {
     }
     if (p === "admin-problemi") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
+      if (b.id && b.elimina) await st.delete("bug:" + String(b.id));
+      if (b.eliminaRisolte) for (const [k, v] of await st.list({ prefix: "bug:" })) if (v.stato === "risolto") await st.delete(k);
       if (b.id && b.stato) { const k = "bug:" + String(b.id), v = await st.get(k); if (v) { v.stato = b.stato === "risolto" ? "risolto" : "nuovo"; await st.put(k, v); } }
       const out = [...(await st.list({ prefix: "bug:", reverse: true, limit: 200 })).values()];
       return J({ problemi: out, nuovi: out.filter((x) => x.stato === "nuovo").length });
@@ -7497,7 +7505,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         if (!testo) return J({ errore: "Scrivi prima il messaggio." }, 400);
         return J({ testi: await traduciPush(env, testo) });
       }
-      if (cosa === "errori") return rac.fetch(new Request("https://x/api/errori"));
+      if (cosa === "errori") return rac.fetch(new Request("https://x/api/errori", req.method === "POST" ? { method: "POST", body: await req.text() } : undefined));
       if (cosa === "uso") return rac.fetch(new Request("https://x/api/uso"));
       if (cosa === "versione" && req.method === "POST") return rac.fetch(new Request("https://x/api/versione", { method: "POST", body: await req.text() }));
       if (cosa === "export") {
