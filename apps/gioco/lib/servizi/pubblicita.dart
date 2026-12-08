@@ -233,8 +233,13 @@ class Pubblicita {
 
   /// iPhone: la richiesta di Apple sul tracciamento (ATT) si fa una volta, solo quando il giocatore
   /// sceglie di guardare il primo video (non all'avvio). Se dice no, gli annunci restano non personalizzati.
+  /// La scritta ATT (NSUserTrackingUsageDescription) entra nell'Info.plist solo nelle build
+  /// fatte con il tracciamento acceso (pubblica-store, «tracciamento»). Senza la scritta iOS
+  /// chiude l'app se si chiede il permesso: quindi lo si chiede solo in quelle build.
+  static const _attNellaBuild = bool.fromEnvironment('ATT_ATTIVO');
+
   Future<void> _chiediTracciamento() async {
-    if (!Platform.isIOS) return;
+    if (!Platform.isIOS || !_attNellaBuild) return;
     try {
       if (await AppTrackingTransparency.trackingAuthorizationStatus == TrackingStatus.notDetermined) {
         await AppTrackingTransparency.requestTrackingAuthorization();
