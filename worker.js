@@ -4049,7 +4049,7 @@ export class Utenti extends DurableObject {
         "torneo-crea": () => EcoU.torneoCrea(cx, b), "torneo-preventivo-iscrizione": () => EcoU.torneoPreventivoIscrizione(cx, b), "torneo-unisciti": () => EcoU.torneoUnisciti(cx, b),
         "torneo-stato": () => EcoU.torneoStato(cx, { ...b, id: b.id || u.searchParams.get("id"), codice: b.codice || u.searchParams.get("codice") }),
         "torneo-mossa": () => EcoU.torneoMossa(cx, b), "torneo-risultato": () => EcoU.torneoRisultato(cx, { ...b, id: b.id || u.searchParams.get("id") }),
-        "torneo-esci": () => EcoU.torneoEsci(cx, b), "torneo-annulla": () => EcoU.torneoAnnulla(cx, b),
+        "torneo-esci": () => EcoU.torneoEsci(cx, b), "torneo-annulla": () => EcoU.torneoAnnulla(cx, b), "torneo-nascondi": () => req.method === "POST" ? EcoU.torneoNascondi(cx, b) : J({ errore: "Usa POST." }, 405),
         "torneo-spettatore": () => EcoU.torneoSpettatore(cx, { ...b, partita: b.partita || u.searchParams.get("partita") }),
         "aethra-stato": () => EcoU.aethraStato(cx), "plus-acquista": () => EcoU.plusAcquista(cx, b), "aethra-acquista": () => EcoU.aethraAcquista(cx, b), "aethra-consuma": () => EcoU.aethraConsuma(cx, b), "aethra-rimborsa": () => EcoU.aethraRimborsa(cx, b),
         "economia-avvia": () => EcoU.economiaAvvia(cx), "acquisto-verifica": () => EcoP.verifica(cx, b), "prodotti": () => EcoP.prodotti(cx), "pubblicita-stato": () => EcoPub.stato(cx), "movimento": () => EcoU.movimento(cx, b), "ruota-gira": () => EcoU.ruotaGira(cx, b), "forziere-apri": () => EcoU.forziereApri(cx),
