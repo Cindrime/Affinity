@@ -85,6 +85,10 @@ export default {
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    // domini secondari (cindrime.it/.online/.art/.shop e www.cindrime.eu) → cindrime.eu, stesso percorso
+    if (url.hostname !== 'cindrime.eu' && /(^|\.)cindrime\.(eu|it|online|art|shop)$/.test(url.hostname)) {
+      return Response.redirect('https://cindrime.eu' + url.pathname + url.search, 301);
+    }
     const percorso = url.pathname;
     if (percorso === '/api/affinita/disponibilita') return Response.json({privata:!!taraturaPrivata(env)}, {headers:{'cache-control':'no-store'}});
     if (percorso === '/api/affinita/riga') return percentualiHttp(req,env);

@@ -2,7 +2,7 @@
   "name": "affinity",
   "main": "eco/worker_avventure.js",
   "workers_dev": true,
-  "routes": [{ "pattern": "api.giveme1m.it", "custom_domain": true }, { "pattern": "cindrime.eu", "custom_domain": true }, { "pattern": "www.cindrime.eu", "custom_domain": true }],
+  "routes": [{ "pattern": "api.giveme1m.it", "custom_domain": true }, { "pattern": "cindrime.eu", "custom_domain": true }, { "pattern": "www.cindrime.eu", "custom_domain": true }, { "pattern": "cindrime.it", "custom_domain": true }, { "pattern": "www.cindrime.it", "custom_domain": true }, { "pattern": "cindrime.online", "custom_domain": true }, { "pattern": "www.cindrime.online", "custom_domain": true }, { "pattern": "cindrime.art", "custom_domain": true }, { "pattern": "www.cindrime.art", "custom_domain": true }, { "pattern": "cindrime.shop", "custom_domain": true }, { "pattern": "www.cindrime.shop", "custom_domain": true }],
   "compatibility_date": "2025-11-01",
   "build": { "command": "node strumenti/web/prepara.mjs" },
   "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*", "/pod/*"] },
