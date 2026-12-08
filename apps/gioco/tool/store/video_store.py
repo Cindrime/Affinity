@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.dirname(os.path.dirname(QUI))
-DISSOLVENZA = 30  # fotogrammi (1 s a 30 fps) per il passaggio alla Home di Natale
+DISSOLVENZA = 36  # fotogrammi (1,2 s a 30 fps) per il passaggio alla Home di Natale
 
 
 def dissolvi(cartella, prima, dopo):
@@ -21,7 +21,8 @@ def dissolvi(cartella, prima, dopo):
     a = Image.open(os.path.join(cartella, prima + ".png")).convert("RGB")
     b = Image.open(os.path.join(cartella, dopo + ".png")).convert("RGB")
     w, h = a.size
-    cx, cy, rmax = w / 2, h * 0.27, (w ** 2 + h ** 2) ** 0.5
+    cx, cy = w / 2, h * 0.27
+    rmax = max(((cx - x) ** 2 + (cy - y) ** 2) ** 0.5 for x in (0, w) for y in (0, h)) + 60
     nomi = []
     for i in range(1, DISSOLVENZA + 1):
         t = i / DISSOLVENZA

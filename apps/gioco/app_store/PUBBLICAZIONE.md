@@ -73,7 +73,7 @@ Categoria Gioco; violenza, paura, sesso, linguaggio volgare, droghe: No. Interaz
 ## Screenshot e video di anteprima
 
 - Screenshot: `app_store/screenshots/<lingua>/` (7 per lingua, 1320×2868, iPhone 6,9"). Li carica il job «scheda» di pubblica-store.
-- Video di anteprima (App Preview): `app_store/anteprime/<lingua>.mp4` (886×1920, 30 fps, 27-28 s, audio muto). Fastlane non carica i video: in App Store Connect → versione → lingua → «Anteprime e screenshot dell'app» → iPhone 6,9" → trascina il file della lingua (uno per lingua).
+- Video di anteprima (App Preview): `app_store/anteprime/natale/<lingua>.mp4` fino all'Epifania (Home che passa al tema di Natale), poi `app_store/anteprime/<lingua>.mp4` (886×1920, 30 fps, 27-28 s, audio muto). Fastlane non carica i video: in App Store Connect → versione → lingua → «Anteprime e screenshot dell'app» → iPhone 6,9" → trascina il file della lingua (uno per lingua).
 - Per rifarli: `AFFINITY_LINGUA=xx flutter test --update-goldens tool/store/foto_store_test.dart` + `python3 tool/store/impagina_store.py`; per il video aggiungere `AFFINITY_VIDEO=1` e poi `python3 tool/store/video_store.py`.
 
 ## Da ricontrollare prima dell'invio

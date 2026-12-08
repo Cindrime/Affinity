@@ -198,7 +198,9 @@ void main() {
       // app nuova a ogni schermata: niente finestre rimaste aperte da quella prima
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 1));
-      await tester.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: temaAffinity, locale: Lingua.locale, home: w));
+      // come in main.dart: le immagini arrivate dal server (temi delle feste) passano da BundleAspetto
+      await tester.pumpWidget(DefaultAssetBundle(
+          bundle: BundleAspetto(), child: MaterialApp(debugShowCheckedModeBanner: false, theme: temaAffinity, locale: Lingua.locale, home: w)));
       await tester.pump();
       await immagini();
       await aspetta();
@@ -282,21 +284,26 @@ void main() {
       }
     }
 
-    // 3. classifica mondiale: giocatori di tutte le lingue nella stessa classifica (bandierina = lingua)
+    // 3. la Classificata 1v1 (orbe della Home): giocatori di tutto il mondo, ognuno nella sua lingua
+    if (!video) {
+      await mostra(SchermataHome(gioco: g));
+      await foto('3_classificata');
+    }
+    // 4. classifica mondiale: giocatori di tutte le lingue nella stessa classifica (bandierina = lingua)
     await mostra(SchermataClassifica(gioco: g, prova: _classifica));
-    await foto('3_classifica', 1.8);
-    // 4-8. Daily e le altre schermate principali
+    await foto('4_classifica', 1.8);
+    // 5-9. Daily e le altre schermate principali
     await mostra(SchermataAltreModalita(gioco: g));
-    await foto('4_daily');
+    await foto('5_daily');
     await mostra(SchermataCompetizioni(gioco: g));
-    await foto('5_competizioni');
+    await foto('6_competizioni');
     await mostra(SchermataPartyHub(gioco: g));
-    await foto('6_party');
+    await foto('7_party');
     if (!video) {
       await mostra(SchermataMinigiochi(gioco: g));
-      await foto('7_minigiochi');
+      await foto('8_minigiochi');
       await mostra(SchermataBacheca(gioco: g));
-      await foto('8_bacheca');
+      await foto('9_bacheca');
     }
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 6));
