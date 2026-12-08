@@ -18,7 +18,8 @@ const NUMERI = {
   fr: "deux trois quatre cinq six sept huit neuf dix cent mille million millions",
   de: "zwei drei vier fünf sechs sieben acht neun zehn hundert tausend million millionen",
 };
-export const MODELLI = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/google/gemma-4-26b-a4b-it"];
+export { MODELLI_TESTO_APERTI as MODELLI } from "./modelli_aperti.js";
+import { MODELLI_TESTO_APERTI as MODELLI, testoRisposta } from "./modelli_aperti.js";
 
 const togliAccenti = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const radice = (w) => { const x = togliAccenti(w).trim(); return x.length <= 5 ? x : x.slice(0, Math.max(5, x.length - 2)); };
@@ -82,7 +83,7 @@ async function chiedi(ai, messaggi) {
   for (const m of MODELLI) {
     try {
       const r = await ai.run(m, { messages: messaggi, max_tokens: 3500, temperature: 0.4 });
-      const j = leggiJson(r && (r.response ?? r.result ?? r));
+      const j = leggiJson(testoRisposta(r));
       if (j) return { j, modello: m };
     } catch (e) { ultimo = e; }
   }
