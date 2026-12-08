@@ -10,6 +10,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Le decide il pannello admin «Pubblicità» e arrivano dal server (GET /api/pubblicita) senza nuove build;
 /// questi sono i valori di partenza, uguali a quelli del server (eco/pubblicita.js).
 class RegolePubblicita {
+  /// Interruttore generale «Guadagni» (8/12, Andrei): spento = niente pubblicità né acquisti con soldi veri,
+  /// e nell'app spariscono tasti, prezzi, offerte e accenni. Spento di base, come sul server.
+  final bool guadagni;
   final bool video, premioIndizio, premioScudo, premioDoppioDaily, premioRuota;
   final int videoAlGiorno, videoMonete;
   final bool interstiziali, saltaDopoVideo, senzaPubblicita;
@@ -17,6 +20,7 @@ class RegolePubblicita {
   final int ogniPartite, minutiTra, giorniNuovo, maxGiorno;
 
   const RegolePubblicita({
+    this.guadagni = false,
     this.video = true,
     this.videoAlGiorno = 6,
     this.videoMonete = 25,
@@ -41,6 +45,7 @@ class RegolePubblicita {
     int n(String k, int x) => j[k] is num ? (j[k] as num).toInt() : x;
     String s(String k, String x) => j[k] is String ? j[k] as String : x;
     return RegolePubblicita(
+      guadagni: b('guadagni', d.guadagni),
       video: b('video', d.video),
       videoAlGiorno: n('videoAlGiorno', d.videoAlGiorno),
       videoMonete: n('videoMonete', d.videoMonete),
@@ -61,8 +66,11 @@ class RegolePubblicita {
     );
   }
 
+  /// Video con premio davvero disponibili (interruttore generale e video accesi).
+  bool get videoAttivi => guadagni && video;
+
   Map<String, dynamic> get json => {
-        'video': video, 'videoAlGiorno': videoAlGiorno, 'videoMonete': videoMonete, 'premioIndizio': premioIndizio,
+        'guadagni': guadagni, 'video': video, 'videoAlGiorno': videoAlGiorno, 'videoMonete': videoMonete, 'premioIndizio': premioIndizio,
         'premioScudo': premioScudo, 'premioDoppioDaily': premioDoppioDaily, 'premioRuota': premioRuota,
         'interstiziali': interstiziali, 'interstizialiDal': interstizialiDal, 'ogniPartite': ogniPartite, 'minutiTra': minutiTra,
         'giorniNuovo': giorniNuovo, 'maxGiorno': maxGiorno, 'saltaDopoVideo': saltaDopoVideo,
@@ -114,12 +122,21 @@ class Pubblicita {
   @visibleForTesting
   String? ultimoMotivo;
 
+  /// Copia dell'interruttore «Guadagni» per le schermate che non hanno il Gioco a portata di mano.
+  static bool guadagniAccesi = false;
+
   Pubblicita([this._prefs, this._leggiRegole]) {
+    regole.addListener(() {
+      guadagniAccesi = regole.value.guadagni;
+      // acceso dall'admin mentre l'app è aperta: si preparano consenso e annunci solo adesso
+      if (regole.value.guadagni && _attesaAccensione) avvia();
+    });
     final p = _prefs;
     if (p == null) return;
     try {
       final r = p.getString(_kRegole);
       if (r != null) regole.value = RegolePubblicita.da(jsonDecode(r) as Map);
+      guadagniAccesi = regole.value.guadagni;
     } catch (_) {}
     senzaPubblicita.value = p.getBool(_kSenza) ?? false;
     if (p.getInt(_kPrimo) == null) p.setInt(_kPrimo, DateTime.now().millisecondsSinceEpoch);
@@ -141,8 +158,15 @@ class Pubblicita {
     await _prefs?.setBool(_kSenza, si);
   }
 
+  bool _attesaAccensione = false;
+
   Future<void> avvia() async {
-    unawaited(aggiornaRegole());
+    if (!_attesaAccensione) {
+      // prima le regole: con «Guadagni» spento niente consenso, niente ATT, nessun annuncio caricato
+      _attesaAccensione = true;
+      await aggiornaRegole().timeout(const Duration(seconds: 8), onTimeout: () {});
+    }
+    if (!regole.value.guadagni) return;
     if (!reale || _avviata) return;
     _avviata = true;
     try {
@@ -172,7 +196,7 @@ class Pubblicita {
 
   /// Le scelte sulla pubblicità si possono cambiare da Impostazioni (quando il modulo è previsto nel paese).
   Future<bool> puoiCambiareConsenso() async {
-    if (!reale) return false;
+    if (!reale || !regole.value.guadagni) return false;
     try {
       return await ConsentInformation.instance.getPrivacyOptionsRequirementStatus() == PrivacyOptionsRequirementStatus.required;
     } catch (_) {
@@ -220,7 +244,7 @@ class Pubblicita {
 
   /// Mostra un video. Restituisce true se il giocatore l'ha guardato fino al premio.
   Future<bool> guarda() async {
-    if (kIsWeb || !regole.value.video) return false;
+    if (kIsWeb || !regole.value.videoAttivi) return false;
     if (!reale) {
       await Future<void>.delayed(const Duration(milliseconds: 300));
       await _videoVisto();
@@ -274,6 +298,7 @@ class Pubblicita {
     required bool senzaPubblicita,
     required bool plus,
   }) {
+    if (!r.guadagni) return 'guadagni spenti';
     if (!r.interstiziali) return 'spenti';
     if (senzaPubblicita) return 'togli pubblicità';
     if (plus) return 'plus';

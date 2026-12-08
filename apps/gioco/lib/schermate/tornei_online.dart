@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../servizi/ritmo.dart';
 import '../servizi/dati.dart';
+import '../servizi/pubblicita.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
 import '../widget/figura_atlante.dart';
@@ -193,7 +194,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     final mondiale = f['mondiale'] == true;
     final si = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
       scrollable: true, title: Text(mondiale ? tr('Torneo mondiale') : tr('Finale del circuito')),
-      content: Text(mondiale ? tr("{inizio}\n\nTabellone da 4 a 8 giocatori. Quarti al meglio di 5. Semifinali al meglio di 7 con 90 secondi di pausa dopo il quarto enigma. Finale al meglio di 10 con tre minuti di pausa dopo il quinto. Sul 5–5 contano indizi, tentativi e tempo totali, poi l’ordine di iscrizione. Il ticket torna disponibile se esci prima dell’inizio o il torneo viene annullato.", {'inizio': _dataFinale(f['inizio'] ?? f['iscrizioniFino'])}) : tr('{inizio}\n\nTorneo a punteggio da 4 a 32 giocatori. A parità di punti contano soluzioni, tempo e ordine di iscrizione. Il podio richiede almeno una soluzione. Il primo vince il ticket mondiale e 30 giorni senza video. Il secondo ne vince 7, il terzo 3. Si accede con quattro ticket, che vengono restituiti se la finale viene annullata o se esci prima dell’inizio.', {'inizio': _dataFinale(f['inizio'] ?? f['iscrizioniFino'])})),
+      content: Text(mondiale ? tr("{inizio}\n\nTabellone da 4 a 8 giocatori. Quarti al meglio di 5. Semifinali al meglio di 7 con 90 secondi di pausa dopo il quarto enigma. Finale al meglio di 10 con tre minuti di pausa dopo il quinto. Sul 5–5 contano indizi, tentativi e tempo totali, poi l’ordine di iscrizione. Il ticket torna disponibile se esci prima dell’inizio o il torneo viene annullato.", {'inizio': _dataFinale(f['inizio'] ?? f['iscrizioniFino'])}) : (Pubblicita.guadagniAccesi ? tr('{inizio}\n\nTorneo a punteggio da 4 a 32 giocatori. A parità di punti contano soluzioni, tempo e ordine di iscrizione. Il podio richiede almeno una soluzione. Il primo vince il ticket mondiale e 30 giorni senza video. Il secondo ne vince 7, il terzo 3. Si accede con quattro ticket, che vengono restituiti se la finale viene annullata o se esci prima dell’inizio.', {'inizio': _dataFinale(f['inizio'] ?? f['iscrizioniFino'])}) : tr('{inizio}\n\nTorneo a punteggio da 4 a 32 giocatori. A parità di punti contano soluzioni, tempo e ordine di iscrizione. Il podio richiede almeno una soluzione. Il primo vince il ticket mondiale. Si accede con quattro ticket, che vengono restituiti se la finale viene annullata o se esci prima dell’inizio.', {'inizio': _dataFinale(f['inizio'] ?? f['iscrizioniFino'])}))),
       actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Indietro'))),
         FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(mondiale ? tr('Usa il ticket mondiale') : tr('Iscriviti con 4 ticket')))],
     ));
@@ -431,7 +432,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
         const SizedBox(height: 4),
         _qualificazioni(),
         _sigilloFinale(),
-        Text(tr('Finale: 1° ticket mondiale + 1 mese senza pubblicità · 2° una settimana · 3° tre giorni.'),
+        Text(Pubblicita.guadagniAccesi ? tr('Finale: 1° ticket mondiale + 1 mese senza pubblicità · 2° una settimana · 3° tre giorni.') : tr('Finale: il 1° vince il ticket mondiale.'),
           style: TextStyle(color: kOroChiaro, height: 1.3, fontSize: 12)),
       ])),
       const SizedBox(height: 12),
@@ -846,7 +847,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
               Text('${t['formato'] == 'eliminazione' ? 'Eliminazione' : 'Punteggio'} · ${t['posti']}/${t['capienza']} · ${_TorneiOnlineState._stati[t['stato']] ?? 'Stato in aggiornamento'}',
                   style: const TextStyle(color: kSmorto)),
               if (t['mondiale'] == true) Text(tr('Torneo mondiale · Eliminazione diretta'))
-              else if (t['finaleCircuito'] == true) Text(tr('Podio · Ticket mondiale e giorni senza video'), style: TextStyle(color: kOroChiaro))
+              else if (t['finaleCircuito'] == true) Text(Pubblicita.guadagniAccesi ? tr('Podio · Ticket mondiale e giorni senza video') : tr('Podio · Ticket mondiale'), style: TextStyle(color: kOroChiaro))
               else if (t['qualificazione'] == true) Text(tr('In palio · Ticket e prossimo ingresso gratuito'))
               else if (t['stato'] == 'iscrizioni') _QuoteTorneo(t)
               else if (t['visibilita'] != 'party') Text(tr('Montepremi: {montepremi} monete', {'montepremi': t['montepremi']}), style: const TextStyle(color: kOroChiaro)),
@@ -899,7 +900,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
                 const SizedBox(height: 12),
                 Text(tr('Classifica finale'), style: serif(19)),
                 for (final r in risultato['classifica'] as List? ?? const [])
-                  Text(tr('{posizione}° @{nick}{testo}{testo2}{testo3}', {'posizione': (r as Map)['posizione'], 'nick': r['nick'], 'testo': r['punti'] != null ? ' · ${trN(r['punti'] as num, '{n} punto', '{n} punti')}' : '', 'testo2': r['premioCircuito'] != null ? ' · ${r['premioCircuito']}' : '', 'testo3': (r['premio'] as num? ?? 0) > 0 ? ' · +${trN(r['premio'] as num, '{n} moneta', '{n} monete')}' : ''}),
+                  Text(tr('{posizione}° @{nick}{testo}{testo2}{testo3}', {'posizione': (r as Map)['posizione'], 'nick': r['nick'], 'testo': r['punti'] != null ? ' · ${trN(r['punti'] as num, '{n} punto', '{n} punti')}' : '', 'testo2': _premioCircuito(r['premioCircuito']), 'testo3': (r['premio'] as num? ?? 0) > 0 ? ' · +${trN(r['premio'] as num, '{n} moneta', '{n} monete')}' : ''}),
                       style: const TextStyle(color: kTesto)),
               ],
               if (t['annullato'] is Map)
@@ -1040,4 +1041,12 @@ class _IndicatoreLive extends StatelessWidget {
     const SizedBox(width: 5),
     const Text('LIVE', style: TextStyle(color: Color(0xFFFF8296), fontWeight: FontWeight.w900, fontSize: 11, letterSpacing: 1)),
   ]);
+}
+
+/// Premio del podio del circuito come lo scrive il server («Ticket mondiale · 30 giorni senza video»).
+/// Con «Guadagni» spento i giorni senza video non hanno senso: si mostra solo il ticket.
+String _premioCircuito(Object? premio) {
+  if (premio == null) return '';
+  if (Pubblicita.guadagniAccesi) return ' · $premio';
+  return '$premio'.startsWith('Ticket') ? ' · ${tr('Ticket mondiale')}' : '';
 }

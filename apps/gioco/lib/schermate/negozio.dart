@@ -30,6 +30,8 @@ class SchermataNegozio extends StatefulWidget {
 
 class _SchermataNegozioState extends State<SchermataNegozio> {
   int get premioVideo => g.pubblicita.regole.value.videoMonete;
+  /// Interruttore «Guadagni» del pannello admin: spento = niente pubblicità né soldi veri a schermo.
+  bool get _guadagni => g.pubblicita.regole.value.guadagni;
   bool _occupato = false;
   @override
   void initState() {
@@ -405,7 +407,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
             Intestazione(gioco: g, titolo: tr('Shop')),
             SingleChildScrollView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(children: [
-                for (final (i, nome) in [tr('Vetrina'), tr('Aiuti'), tr('Aspetto'), plusDisponibile ? tr('Monete e Plus') : tr('Monete')].indexed)
+                for (final (i, nome) in [tr('Vetrina'), tr('Aiuti'), tr('Aspetto'), if (_guadagni) plusDisponibile ? tr('Monete e Plus') : tr('Monete') else if (plusDisponibile && serviziSurrexi.value.plus == 'monete') tr('Plus')].indexed)
                   Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(
                     selected: _reparto == i, label: Text(nome, style: const TextStyle(fontFamily: 'AffinitySans')), onSelected: (_) => setState(() => _reparto = i))),
               ])),
@@ -472,7 +474,8 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                 PremiInVendita(pr: pr, cambiato: () => setState(() {})),
                 SfondiStudio(pr: pr, cambiato: () => setState(() {})),
                 EspansioniNegozio(gioco: g),
-                if (!kIsWeb) ...[
+                // «Guadagni» spento dall'admin: nessun video, offerta o prezzo in euro, nemmeno in grigio
+                if (!kIsWeb && _guadagni) ...[
                 _sezione(tr('Premi')),
                 Pannello(
                   child: Row(children: [
@@ -535,7 +538,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                   icona: Icons.confirmation_number_outlined,
                   colori: const [Color(0xFF2FC6E6), Color(0xFF3B6BFF)],
                   titolo: tr('3 gettoni indizio'),
-                  testo: tr('Un indizio extra senza video · ne hai {gettoni}', {'gettoni': pr.gettoni}),
+                  testo: _guadagni ? tr('Un indizio extra senza video · ne hai {gettoni}', {'gettoni': pr.gettoni}) : tr('Un indizio extra · ne hai {gettoni}', {'gettoni': pr.gettoni}),
                   prezzo: 75,
                   onTap: () => _aiuto(gettoni: 3, prezzo: 75),
                 ),
@@ -745,6 +748,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                   ),
                 ],
                 if (_reparto == 3) ...[
+                if (_guadagni) ...[
                 _sezione(tr('Pacchetti di monete')),
                 if (kIsWeb) Pannello(child: Text(tr('I pacchetti di monete si acquistano nell’app mobile. Con il tuo account puoi usare le stesse monete anche qui.'))) else ...[
                 if (g.acquisti.modalitaProva)
@@ -781,7 +785,8 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                   ),
                 ),
                 ],
-                if (plusDisponibile) ...[
+                ],
+                if (plusDisponibile && (_guadagni || serviziSurrexi.value.plus == 'monete')) ...[
                 _sezione(tr('Allusive Plus')),
                 Pannello(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -834,7 +839,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                     ),
                   ]),
                 ),
-                ] else
+                ] else if (_guadagni)
                   ListenableBuilder(listenable: g.acquistiPlus, builder: (context, _) {
                     final plus = g.acquistiPlus;
                     if (!plus.ripristinabile) return const SizedBox.shrink();

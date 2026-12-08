@@ -54,7 +54,7 @@ class AcquistiPlus extends ChangeNotifier {
     if (account.token != sessione) return;
     if (pub?['senzaPubblicita'] == true) await pubblicita?.segnaSenzaPubblicita(true);
     notifyListeners();
-    if (kIsWeb || !Platform.isIOS) return;
+    if (kIsWeb || !Platform.isIOS || !Pubblicita.guadagniAccesi) return;
 
     final (pagamenti, _) = await account.acc('prodotti');
     if (account.token != sessione || pagamenti?['attivi'] != true) return;

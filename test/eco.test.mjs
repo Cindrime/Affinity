@@ -8,6 +8,8 @@ import * as C from "../eco/config.js";
 const attiva = async (a, admin) => {
   const r = await a.chiama("/api/gestione/economia", { token: admin.token, corpo: { scritture: true, conferma: "ATTIVA", nota: "prova" } });
   assert.equal(r.status, 200, JSON.stringify(r.j)); assert.equal(r.j.scritture, true);
+  // interruttore «Guadagni» (pubblicità e soldi veri): spento di base, qui si prova il gioco con tutto acceso
+  assert.equal((await a.chiama("/api/gestione/pubblicita", { token: admin.token, corpo: { guadagni: true } })).status, 200);
 };
 const saldo = async (a, g) => (await a.chiama("/api/acc/economia", { token: g.token })).j;
 // Surrexi per i giocatori: di base è spenta («in viaggio»); l'admin la accende a monete o a soldi veri
@@ -726,6 +728,7 @@ test("acquisti App Store: verificati con Apple, una volta per transazione, mai p
   await attiva(a, admin);
   assert.equal((await a.chiama("/api/gestione/pagamenti", { token: admin.token, corpo: { attivi: true } })).status, 400, "serve la conferma");
   assert.equal((await a.chiama("/api/gestione/pagamenti", { token: g.token, corpo: { attivi: true, conferma: "ATTIVA PAGAMENTI" } })).status, 403);
+  await a.chiama("/api/gestione/pubblicita", { token: admin.token, corpo: { guadagni: true } });
   assert.equal((await a.chiama("/api/gestione/pagamenti", { token: admin.token, corpo: { attivi: true, conferma: "ATTIVA PAGAMENTI" } })).j.attivi, true);
   const [r1, r2] = await Promise.all([compra(g, "1000000001"), compra(g, "1000000001")]);
   assert.ok(r1.status === 200 && r2.status === 200);
@@ -778,6 +781,7 @@ test("AFFINITY Plus comprende Surrexi finché Apple conferma l’abbonamento", a
   }
   appleCorrente = transazioni.get(originale);
   await attiva(a, admin);
+  await a.chiama("/api/gestione/pubblicita", { token: admin.token, corpo: { guadagni: true } });
   await a.chiama("/api/gestione/pagamenti", { token: admin.token, corpo: { attivi: true, conferma: "ATTIVA PAGAMENTI" } });
   const acc = (p, corpo, token = g.token) => a.chiama("/api/acc/" + p, { token, corpo });
   const compra = (id, token) => acc("acquisto-verifica", { transazione: id }, token);
@@ -1740,6 +1744,7 @@ test("Surrexi a soldi veri: si sceglie solo con l'App Store pronto, e le monete 
   const g = await a.giocatore("ugo", { monete: 9000 });
   await attiva(a, admin);
   assert.equal((await a.chiama("/api/gestione/surrexi-giocatori", { token: admin.token, corpo: { chat: "soldi" } })).status, 409, "pagamenti ancora spenti");
+  await a.chiama("/api/gestione/pubblicita", { token: admin.token, corpo: { guadagni: true } });
   await a.chiama("/api/gestione/pagamenti", { token: admin.token, corpo: { attivi: true, conferma: "ATTIVA PAGAMENTI" } });
   const p = await apriSurrexi(a, admin, { chat: "soldi", plus: "soldi" });
   assert.equal(p.soldiPronti, true); assert.equal(p.chat, "soldi"); assert.equal(p.plus, "soldi");

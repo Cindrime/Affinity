@@ -1248,7 +1248,7 @@ export async function movimento(cx, b) {
   if (voce === "video" || voce === "video-daily") {
     // video con premio: monete e tetto li decide l'admin (pannello «Pubblicità»)
     const pub = regolePubblicita(await st.get("cfg:pubblicita"));
-    if (!pub.video || voce === "video-daily" && !pub.premioDoppioDaily) return J({ ok: true, monete: 0, motivo: "video spenti", saldo: L.vista(await st.get("eco:" + uid)) });
+    if (!pub.guadagni || !pub.video || voce === "video-daily" && !pub.premioDoppioDaily) return J({ ok: true, monete: 0, motivo: "video spenti", saldo: L.vista(await st.get("eco:" + uid)) });
     if (voce === "video") regola = { ...regola, monete: pub.videoMonete, volteGiorno: pub.videoAlGiorno };
   }
   return st.transaction(async (txn) => {

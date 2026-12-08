@@ -2866,5 +2866,14 @@
  "Guarda un video: salva la serie Daily se salti un giorno · uno al giorno": "Mira un vídeo: salva tu racha del Daily si te saltas un día · uno al día",
  "Togli pubblicità": "Quitar anuncios",
  "Fatto: niente annunci tra una partita e l’altra. Grazie per il sostegno!": "Listo: sin anuncios entre partidas. ¡Gracias por tu apoyo!",
- "Un acquisto, per sempre: niente annunci tra una partita e l’altra. I video con premio restano, solo se li scegli tu.": "Una compra, para siempre: sin anuncios entre partidas. Los vídeos con premio se quedan, solo si tú los eliges."
+ "Un acquisto, per sempre: niente annunci tra una partita e l’altra. I video con premio restano, solo se li scegli tu.": "Una compra, para siempre: sin anuncios entre partidas. Los vídeos con premio se quedan, solo si tú los eliges.",
+ "{inizio}\n\nTorneo a punteggio da 4 a 32 giocatori. A parità di punti contano soluzioni, tempo e ordine di iscrizione. Il podio richiede almeno una soluzione. Il primo vince il ticket mondiale. Si accede con quattro ticket, che vengono restituiti se la finale viene annullata o se esci prima dell’inizio.": "{inizio}\n\nTorneo por puntos de 4 a 32 jugadores. A igualdad de puntos cuentan soluciones, tiempo y orden de inscripción. El podio requiere al menos una solución. El primero gana el ticket mundial. Se entra con cuatro tickets, que se devuelven si la final se anula o si sales antes del inicio.",
+ "Finale: il 1° vince il ticket mondiale.": "Final: el 1.º gana el ticket mundial.",
+ "Podio · Ticket mondiale": "Podio · Ticket mundial",
+ "Ticket mondiale": "Ticket mundial",
+ "Un indizio extra · ne hai {gettoni}": "Una pista extra · tienes {gettoni}",
+ "Giro gratuito disponibile": "Giro gratis disponible",
+ "Prossimo giro gratuito domani": "Próximo giro gratis mañana",
+ "Una volta al giorno": "Una vez al día",
+ "Plus": "Plus"
 }

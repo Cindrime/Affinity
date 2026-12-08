@@ -60,6 +60,8 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
   final _rnd = math.Random();
 
   Progressi get _p => widget.gioco.progressi;
+  /// Con «Guadagni» acceso il giro del giorno si sblocca con un video; spento, è gratis e basta.
+  bool get _conVideo => widget.gioco.pubblicita.regole.value.guadagni;
   bool get _gratisOggi => _p.ruotaGiorno != Progressi.giorno(DateTime.now());
 
   @override
@@ -87,13 +89,18 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
       // il video può non essere pronto: mai restare muti, dillo e lascia riprovare
       var visto = false;
       final g = widget.gioco;
-      if (!g.pubblicita.regole.value.premioRuota || !g.videoDisponibile) {
+      // «Guadagni» spento: il giro del giorno è gratis senza video (niente pubblicità nel gioco)
+      if (!_conVideo) {
+        visto = true;
+      } else if (!g.pubblicita.regole.value.premioRuota || !g.videoDisponibile) {
         setState(() { _gira = false; _errore = true; _esito = tr('Per oggi hai visto tutti i video. Torna domani!'); });
         return;
       }
-      try {
-        visto = await g.guardaVideoPremio();
-      } catch (_) {}
+      if (_conVideo) {
+        try {
+          visto = await g.guardaVideoPremio();
+        } catch (_) {}
+      }
       if (!visto) {
         if (mounted) setState(() { _gira = false; _errore = true; _esito = tr('Video non disponibile ora. Riprova tra poco.'); });
         return;
@@ -190,7 +197,8 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                   ]),
                 ),
                 Text(tr('Ruota delle stelle'), textAlign: TextAlign.center, style: serif(38, spacing: .015)),
-                Text(_gratisOggi ? tr('Giro con video disponibile') : tr('Prossimo giro con video domani'),
+                Text(_conVideo ? (_gratisOggi ? tr('Giro con video disponibile') : tr('Prossimo giro con video domani'))
+                    : (_gratisOggi ? tr('Giro gratuito disponibile') : tr('Prossimo giro gratuito domani')),
                   textAlign: TextAlign.center, style: const TextStyle(color: kCiano, fontSize: 13)),
                 Expanded(
                   child: Center(
@@ -252,9 +260,9 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Row(children: [
                     Expanded(child: _AzioneRuota(
-                      icona: Icons.play_circle_fill_rounded,
+                      icona: _conVideo ? Icons.play_circle_fill_rounded : Icons.card_giftcard_rounded,
                       titolo: _gratisOggi ? tr('GIRO GRATUITO') : tr('GIÀ USATO'),
-                      dettaglio: _gratisOggi ? tr('Guarda un breve video') : tr('Torna domani'),
+                      dettaglio: _gratisOggi ? (_conVideo ? tr('Guarda un breve video') : tr('Una volta al giorno')) : tr('Torna domani'),
                       evidenza: _gratisOggi,
                       onTap: _gratisOggi && !_gira ? () => _giro(gratis: true) : null,
                     )),

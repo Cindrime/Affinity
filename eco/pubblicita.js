@@ -12,6 +12,9 @@ export const PRODOTTO_SENZA_PUBBLICITA = "allusive_senza_pubblicita";
 export const chiaveSenzaPubblicita = (uid) => "nopub:" + uid;
 
 export const PREDEFINITE = {
+  // INTERRUTTORE GENERALE «Guadagni» (8/12, Andrei: niente partita IVA per ora): spento = niente pubblicità
+  // e niente acquisti con soldi veri, tutto nascosto nell'app e rifiutato dal server. Spento di base.
+  guadagni: false,
   // video con premio
   video: true, // interruttore generale dei video con premio
   videoAlGiorno: 6, // tetto di tutti i video con premio insieme (negozio, indizio, scudo, Daily, ruota)
@@ -36,7 +39,7 @@ export const PREDEFINITE = {
 const LIMITI = {
   videoAlGiorno: [0, 20], videoMonete: [0, 200], ogniPartite: [2, 30], minutiTra: [1, 120], giorniNuovo: [0, 30], maxGiorno: [0, 20],
 };
-const SI_NO = ["video", "premioIndizio", "premioScudo", "premioDoppioDaily", "premioRuota", "interstiziali", "saltaDopoVideo", "senzaPubblicita"];
+const SI_NO = ["guadagni", "video", "premioIndizio", "premioScudo", "premioDoppioDaily", "premioRuota", "interstiziali", "saltaDopoVideo", "senzaPubblicita"];
 
 export function completa(c) {
   return { ...PREDEFINITE, ...(c || {}) };
@@ -82,6 +85,11 @@ export async function pubbliche(st) {
   const c = completa(await st.get("cfg:pubblicita"));
   delete c.audit;
   return c;
+}
+
+// Guadagni accesi? (pubblicità e acquisti con soldi veri)
+export async function guadagniAccesi(st) {
+  return completa(await st.get("cfg:pubblicita")).guadagni === true;
 }
 
 // GET /api/acc/pubblicita-stato: se questo giocatore ha comprato «Togli pubblicità»

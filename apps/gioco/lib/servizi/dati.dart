@@ -703,7 +703,7 @@ class Gioco {
     ..regole.addListener(() => Progressi.videoAlGiorno = pubblicita.regole.value.videoAlGiorno);
 
   /// Video con premio rimasti oggi (tutti i premi insieme: negozio, indizio, scudo, Daily, ruota).
-  bool get videoDisponibile => pubblicita.regole.value.video && progressi.videoRimasti > 0;
+  bool get videoDisponibile => pubblicita.regole.value.videoAttivi && progressi.videoRimasti > 0;
 
   /// Un video con premio scelto dal giocatore. Conta nel tetto del giorno deciso dall'admin.
   Future<bool> guardaVideoPremio() async {

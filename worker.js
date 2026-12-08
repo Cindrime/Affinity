@@ -341,7 +341,11 @@ async function serviziSurrexi(env) {
   const s = (j && j.servizi) || {}, m = (v) => EcoC.MODI_SURREXI.includes(v) ? v : "spenta";
   const ut = env.UTENTI.get(env.UTENTI.idFromName("utenti"));
   const pg = await (await ut.fetch(new Request("https://x/api/acc/admin-pagamenti", { method: "POST", body: "{}", headers: { "x-admin": TOKEN } }))).json().catch(() => ({}));
-  return { chat: m(s.chat), plus: m(s.plus), soldiPronti: !!(pg && pg.configurato && pg.attivi), messaggio: EcoC.VIAGGIO_SURREXI };
+  // interruttore «Guadagni» spento (pannello Pubblicità): niente soldi veri, quindi «soldi» diventa «spenta» per i giocatori
+  const pub = await (await ut.fetch(new Request("https://x/api/acc/pubblicita-regole", { method: "POST", body: "{}" }))).json().catch(() => ({}));
+  const guadagni = !!(pub && pub.guadagni);
+  const g = (v) => (!guadagni && v === "soldi" ? "spenta" : m(v));
+  return { chat: g(s.chat), plus: g(s.plus), soldiPronti: guadagni && !!(pg && pg.configurato && pg.attivi), guadagni, messaggio: EcoC.VIAGGIO_SURREXI };
 }
 
 async function avviaPodSeSpento(stub, podurlConosciuto) {

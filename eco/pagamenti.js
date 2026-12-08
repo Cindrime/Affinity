@@ -5,7 +5,7 @@
 // Interruttore: cfg:pagamenti.attivi (admin, con conferma). Finché è spento la rotta risponde 503.
 import * as C from "./config.js";
 import * as L from "./ledger.js";
-import { chiaveSenzaPubblicita } from "./pubblicita.js";
+import { chiaveSenzaPubblicita, guadagniAccesi } from "./pubblicita.js";
 
 const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "content-type": "application/json" } });
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -25,7 +25,8 @@ export const chiavePlusMonete = (uid) => "plusm:" + uid;
 export function configurato(env) {
   return !!(env && env.APPLE_IAP_KEY_ID && env.APPLE_IAP_ISSUER_ID && env.APPLE_IAP_PRIVATE_KEY && env.APPLE_BUNDLE_ID);
 }
-export async function attivi(st) { return !!((await st.get("cfg:pagamenti")) || {}).attivi; }
+// Pagamenti attivi solo se l'admin li ha accesi E l'interruttore «Guadagni» è acceso (pannello «Pubblicità»)
+export async function attivi(st) { return !!((await st.get("cfg:pagamenti")) || {}).attivi && await guadagniAccesi(st); }
 
 // JWT per l'App Store Server API (ES256 con la chiave .p8)
 async function jwtApple(env, ora) {

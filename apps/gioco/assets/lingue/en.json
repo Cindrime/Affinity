@@ -2866,5 +2866,14 @@
  "Guarda un video: salva la serie Daily se salti un giorno · uno al giorno": "Watch a video: saves your Daily streak if you skip a day · one a day",
  "Togli pubblicità": "Remove ads",
  "Fatto: niente annunci tra una partita e l’altra. Grazie per il sostegno!": "Done: no ads between games. Thanks for your support!",
- "Un acquisto, per sempre: niente annunci tra una partita e l’altra. I video con premio restano, solo se li scegli tu.": "One purchase, forever: no ads between games. Rewarded videos stay, only when you choose them."
+ "Un acquisto, per sempre: niente annunci tra una partita e l’altra. I video con premio restano, solo se li scegli tu.": "One purchase, forever: no ads between games. Rewarded videos stay, only when you choose them.",
+ "{inizio}\n\nTorneo a punteggio da 4 a 32 giocatori. A parità di punti contano soluzioni, tempo e ordine di iscrizione. Il podio richiede almeno una soluzione. Il primo vince il ticket mondiale. Si accede con quattro ticket, che vengono restituiti se la finale viene annullata o se esci prima dell’inizio.": "{inizio}\n\nPoints tournament for 4 to 32 players. On equal points, solutions, time and sign-up order count. The podium requires at least one solution. First place wins the world ticket. Entry costs four tickets, returned if the final is cancelled or if you leave before the start.",
+ "Finale: il 1° vince il ticket mondiale.": "Final: 1st place wins the world ticket.",
+ "Podio · Ticket mondiale": "Podium · World ticket",
+ "Ticket mondiale": "World ticket",
+ "Un indizio extra · ne hai {gettoni}": "An extra clue · you have {gettoni}",
+ "Giro gratuito disponibile": "Free spin available",
+ "Prossimo giro gratuito domani": "Next free spin tomorrow",
+ "Una volta al giorno": "Once a day",
+ "Plus": "Plus"
 }

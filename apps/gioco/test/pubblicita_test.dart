@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   final ora = DateTime(2026, 12, 30, 18);
-  const accesi = RegolePubblicita(interstiziali: true, interstizialiDal: '2026-12-21');
+  const accesi = RegolePubblicita(guadagni: true, interstiziali: true, interstizialiDal: '2026-12-21');
   String? motivo(RegolePubblicita r,
           {int partite = 5, DateTime? ultimo, int oggi = 0, bool dopoVideo = false, bool senza = false, bool plus = false, int giorniDaPrimo = 30}) =>
       Pubblicita.motivoNo(r,
@@ -19,9 +19,10 @@ void main() {
           plus: plus);
 
   test('al lancio niente annunci tra le partite', () {
-    expect(motivo(const RegolePubblicita()), 'spenti');
-    expect(motivo(const RegolePubblicita(interstiziali: true)), 'non ancora', reason: 'senza giorno di partenza');
-    expect(motivo(const RegolePubblicita(interstiziali: true, interstizialiDal: '2027-01-02')), 'non ancora');
+    expect(motivo(const RegolePubblicita()), 'guadagni spenti', reason: 'interruttore generale spento di base');
+    expect(motivo(const RegolePubblicita(guadagni: true)), 'spenti');
+    expect(motivo(const RegolePubblicita(guadagni: true, interstiziali: true)), 'non ancora', reason: 'senza giorno di partenza');
+    expect(motivo(const RegolePubblicita(guadagni: true, interstiziali: true, interstizialiDal: '2027-01-02')), 'non ancora');
   });
 
   test('regole gentili: 1 ogni 5 partite, 4 minuti, 3 giorni ai nuovi, salto dopo un video', () {
@@ -48,7 +49,7 @@ void main() {
   test('dopo una partita: conta, mostra al turno giusto, poi salta dopo un video con premio', () async {
     SharedPreferences.setMockInitialValues({'pub-primo-avvio': DateTime(2026, 1, 1).millisecondsSinceEpoch});
     final prefs = await SharedPreferences.getInstance();
-    final p = Pubblicita(prefs, () async => {'interstiziali': true, 'interstizialiDal': '2026-01-02', 'minutiTra': 1});
+    final p = Pubblicita(prefs, () async => {'guadagni': true, 'interstiziali': true, 'interstizialiDal': '2026-01-02', 'minutiTra': 1});
     await p.aggiornaRegole();
     for (var i = 0; i < 4; i++) {
       await p.dopoPartita();
@@ -70,5 +71,17 @@ void main() {
       await p.dopoPartita();
     }
     expect(p.ultimoMotivo, 'togli pubblicità');
+  });
+
+  test('«Guadagni» spento: nessun video, nessun annuncio', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final p = Pubblicita(prefs, () async => {'guadagni': false, 'interstiziali': true, 'interstizialiDal': '2026-01-02'});
+    await p.avvia();
+    expect(p.regole.value.videoAttivi, isFalse);
+    expect(Pubblicita.guadagniAccesi, isFalse);
+    expect(await p.guarda(), isFalse);
+    await p.dopoPartita();
+    expect(p.ultimoMotivo, 'guadagni spenti');
   });
 }

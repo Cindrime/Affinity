@@ -732,7 +732,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
               testo: tr('Usa {prezzoExtra} monete (ne hai {monete})', {'prezzoExtra': prezzoExtra, 'monete': pr.monete}),
               onTap: pr.monete >= prezzoExtra ? () => Navigator.pop(c, 'monete') : null,
             ),
-            if (daily)
+            if (daily && widget.gioco.pubblicita.regole.value.videoAttivi)
               Padding(
                 padding: EdgeInsets.only(top: 10),
                 child: Text(tr('Nel Daily niente video: è uguale per tutti.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),

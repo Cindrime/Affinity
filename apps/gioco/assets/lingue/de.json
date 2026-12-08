@@ -2866,5 +2866,14 @@
  "Guarda un video: salva la serie Daily se salti un giorno · uno al giorno": "Sieh ein Video: rettet deine Daily-Serie, wenn du einen Tag auslässt · eins pro Tag",
  "Togli pubblicità": "Werbung entfernen",
  "Fatto: niente annunci tra una partita e l’altra. Grazie per il sostegno!": "Erledigt: keine Werbung zwischen den Spielen. Danke für deine Unterstützung!",
- "Un acquisto, per sempre: niente annunci tra una partita e l’altra. I video con premio restano, solo se li scegli tu.": "Einmal kaufen, für immer: keine Werbung zwischen den Spielen. Videos mit Belohnung bleiben, nur wenn du sie wählst."
+ "Un acquisto, per sempre: niente annunci tra una partita e l’altra. I video con premio restano, solo se li scegli tu.": "Einmal kaufen, für immer: keine Werbung zwischen den Spielen. Videos mit Belohnung bleiben, nur wenn du sie wählst.",
+ "{inizio}\n\nTorneo a punteggio da 4 a 32 giocatori. A parità di punti contano soluzioni, tempo e ordine di iscrizione. Il podio richiede almeno una soluzione. Il primo vince il ticket mondiale. Si accede con quattro ticket, che vengono restituiti se la finale viene annullata o se esci prima dell’inizio.": "{inizio}\n\nPunkteturnier für 4 bis 32 Spieler. Bei Punktgleichheit zählen Lösungen, Zeit und Anmeldereihenfolge. Fürs Podium braucht es mindestens eine Lösung. Platz 1 gewinnt das Welt-Ticket. Eintritt mit vier Tickets, die erstattet werden, wenn das Finale abgesagt wird oder du vor dem Start gehst.",
+ "Finale: il 1° vince il ticket mondiale.": "Finale: Platz 1 gewinnt das Welt-Ticket.",
+ "Podio · Ticket mondiale": "Podium · Welt-Ticket",
+ "Ticket mondiale": "Welt-Ticket",
+ "Un indizio extra · ne hai {gettoni}": "Ein Extra-Hinweis · du hast {gettoni}",
+ "Giro gratuito disponibile": "Gratis-Dreh verfügbar",
+ "Prossimo giro gratuito domani": "Nächster Gratis-Dreh morgen",
+ "Una volta al giorno": "Einmal am Tag",
+ "Plus": "Plus"
 }
