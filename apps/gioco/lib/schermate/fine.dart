@@ -21,7 +21,7 @@ import '../servizi/recensione.dart';
 import 'dart:async' show unawaited;
 
 String _linkSfida(Enigma enigma) =>
-    'https://affinity.sascau1607.workers.dev/e/${Uri.encodeComponent(enigma.id)}';
+    'https://cindrime.eu/e/${Uri.encodeComponent(enigma.id)}';
 
 String? _statisticheDifficolta(Map<String, dynamic>? dati) {
   if (dati == null) return null;
