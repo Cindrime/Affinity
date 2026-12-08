@@ -496,7 +496,7 @@ void main() {
     await tester.tap(find.text('Invia'));
     await tester.pump();
     expect(partita.tentativi.last.parola, 'calice');
-    expect(find.text('+38,90 punti'), findsOneWidget);
+    expect(find.text('+38,54 punti'), findsOneWidget);
     expect(find.text('calice · Hai trovato un tipo più specifico'), findsOneWidget);
     final scia = find.descendant(of: find.byType(SciaRecord), matching: find.byType(CustomPaint));
     await tester.pump(const Duration(milliseconds: 220));
@@ -514,7 +514,7 @@ void main() {
     expect(partita.tentativi.last.parola, 'bottiglia');
     expect(find.byType(SciaRecord), findsNothing);
     expect(find.textContaining('Record · calice'), findsOneWidget);
-    expect(find.text('+38,90 punti'), findsNothing);
+    expect(find.text('+38,54 punti'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(minutes: 2));
   });
@@ -551,7 +551,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(theme: temaAffinity, home: const SchermataCrediti()));
     expect(find.text('Allusive By Cindrime'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Surrexi By Cindrime'), 320);
-    expect(find.textContaining('Surrexi è la chatbot di Allusive.'), findsOneWidget);
+    expect(find.textContaining('Surrexi, la guida di Allusive'), findsOneWidget);
   });
 
   testWidgets('Il viaggio di Surrexi precede chat, pass e crediti', (tester) async {

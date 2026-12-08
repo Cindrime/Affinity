@@ -301,7 +301,8 @@ void main() {
     expect(sasd.valuta(finto('candela'), 'cnadelx').esatta, isFalse); // due errori su 7 lettere
     final v = sasd.valuta(finto('bicchiere'), 'biccere'); // troppo lontana dalla soluzione, vicina a «viceré»
     expect(v.percentuale, isNull);
-    expect(v.suggerimenti, contains('viceré'));
+    expect(v.suggerimenti, isNotEmpty); // parole comuni vicine (con i vettori di dicembre 2026: vivere, vincere…)
+    expect(v.suggerimenti, isNot(contains('bicchiere')));
   });
 
   test('«Forse intendevi…?»: parole vicine, mai la soluzione né la sua famiglia', () {

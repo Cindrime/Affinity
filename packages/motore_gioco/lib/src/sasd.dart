@@ -47,7 +47,7 @@ class Riconosciuta {
 /// Per gli enigmi legge i punteggi prodotti sul server. I vettori locali
 /// rimangono disponibili per parole ponte e ricerca dei minigiochi.
 class Sasd {
-  /// Dimensione dei vettori: 300 per i vecchi dati italiani, 150 per i vettori fastText
+  /// Dimensione dei vettori: 300 per i vecchi dati italiani (fino all'8/12/2026), 150 per i vettori fastText
   /// addestrati da noi (dicembre 2026). Si ricava dalla grandezza di vettori.bin.
   final int dim;
   static const _ancore = [
@@ -338,7 +338,7 @@ class Sasd {
 
   /// Riconosce cosa voleva scrivere il giocatore (errori di battitura, dicembre 2026), senza percentuali:
   ///  - la soluzione vale anche senza accenti, spazi o apostrofi («citta» = «città»), tranne quando la
-  ///    parola scritta è un'altra parola vera e più comune («papa» non è «papà»);
+  ///    parola scritta è un'altra parola vera e comune almeno la metà («papa» non è «papà»);
   ///  - una parola che non esiste viene corretta se la parola vera più vicina è una sola
   ///    (o se è la soluzione stessa a mezzo errore: un solo tasto sbagliato);
   ///  - altrimenti [Riconosciuta.parola] è null e [Riconosciuta.suggerimenti] propone fino a 3 parole
@@ -352,9 +352,10 @@ class Sasd {
     final iScritta = _indicePercentuale(scritta);
     for (final x in esatte) {
       if (_piana(x) != piana) continue;
-      // in italiano «papa» (parola vera, più comune di «papà») resta una parola a sé
+      // in italiano «papa» (parola vera, comune quanto «papà») resta una parola a sé; «citta», «perche»
+      // (refusi dei giornali, molto più rari della forma accentata) valgono come la soluzione
       final ix = _indicePercentuale(x);
-      if (percentuali == null || iScritta == null || ix == null || iScritta > ix) {
+      if (percentuali == null || iScritta == null || ix == null || iScritta > ix * 2) {
         return Riconosciuta(x, esatta: true, correttaDa: _mostraCorrezione(x, scritta));
       }
     }

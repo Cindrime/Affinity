@@ -22,8 +22,8 @@ Il testo mostrato ai giocatori sta in Impostazioni → Crediti e licenze
 
 ## Dati con licenza «stessa licenza» (CC BY-SA)
 
-Nell'app restano solo i vettori italiani (da fastText cc.it.300, CC BY-SA 3.0), in attesa
-di essere sostituiti con vettori addestrati da noi su Leipzig come le altre 5 lingue.
+Dall'8/12/2026 nell'app non ci sono più dati CC BY-SA: anche i vettori italiani sono
+addestrati da noi su Leipzig (CC BY), come le altre 5 lingue.
 Wikizionario, SQuAD-it e Wikipedia non sono più nell'app (8/12/2026); i vecchi file del
 gioco web (diz/, neural/) restano nel repository ma il server non li pubblica più.
 
