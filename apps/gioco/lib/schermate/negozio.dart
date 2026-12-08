@@ -299,12 +299,15 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
 
   static const maxScudi = Progressi.maxScudi;
 
-  Future<void> _aiuto({int gettoni = 0, int scudi = 0, required int prezzo}) async {
+  // prezzi della scheda Aiuti: uguali a PREZZI_AIUTI in eco/config.js (il server rifiuta importi diversi)
+  static const _prezzoGettoni3 = 75, _prezzoGettoni10 = 200, _prezzoScudo = 120, _prezzoEsploratore = 250;
+
+  Future<void> _aiuto({int gettoni = 0, int scudi = 0, required int prezzo, required String voce}) async {
     if (scudi > 0 && pr.scudi + scudi > maxScudi) {
       _avviso(tr('Puoi tenere al massimo {maxScudi} scudi', {'maxScudi': maxScudi}));
       return;
     }
-    if (!await pr.spendi(prezzo)) {
+    if (!await pr.spendi(prezzo, voce)) {
       _avviso(tr('Ti servono {monete} monete in più', {'monete': prezzo - pr.monete}));
       return;
     }
@@ -321,8 +324,8 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
 
   Future<void> _esploratore() async {
     if (pr.offerte.contains(_idEsploratore)) return;
-    if (!await pr.spendi(250)) {
-      _avviso(tr('Ti servono {monete} monete in più', {'monete': 250 - pr.monete}));
+    if (!await pr.spendi(_prezzoEsploratore, 'esploratore')) {
+      _avviso(tr('Ti servono {monete} monete in più', {'monete': _prezzoEsploratore - pr.monete}));
       return;
     }
     pr.offerte.add(_idEsploratore);
@@ -533,7 +536,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                                 style: TextStyle(color: kSmorto, fontSize: 12.5)),
                           ]),
                         ),
-                        Monete(250, dimensione: 16),
+                        Monete(_prezzoEsploratore, dimensione: 16),
                       ]),
                     ),
                   ),
@@ -542,24 +545,24 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                   colori: const [Color(0xFF2FC6E6), Color(0xFF3B6BFF)],
                   titolo: tr('3 gettoni indizio'),
                   testo: tr('Un indizio extra senza video · ne hai {gettoni}', {'gettoni': pr.gettoni}),
-                  prezzo: 75,
-                  onTap: () => _aiuto(gettoni: 3, prezzo: 75),
+                  prezzo: _prezzoGettoni3,
+                  onTap: () => _aiuto(gettoni: 3, prezzo: _prezzoGettoni3, voce: 'aiuto-gettoni3'),
                 ),
                 _rigaAiuto(
                   icona: Icons.local_activity_outlined,
                   colori: const [Color(0xFF7A5CFF), Color(0xFF2FC6E6)],
                   titolo: tr('10 gettoni indizio'),
                   testo: tr('Il pacco grande: risparmi 50 monete'),
-                  prezzo: 200,
-                  onTap: () => _aiuto(gettoni: 10, prezzo: 200),
+                  prezzo: _prezzoGettoni10,
+                  onTap: () => _aiuto(gettoni: 10, prezzo: _prezzoGettoni10, voce: 'aiuto-gettoni10'),
                 ),
                 _rigaAiuto(
                   icona: Icons.shield_outlined,
                   colori: const [Color(0xFFFF9E40), Color(0xFFE2463B)],
                   titolo: tr('Scudo serie'),
                   testo: tr('Salva la serie Daily se salti un giorno · {scudi}/{maxScudi}', {'scudi': pr.scudi, 'maxScudi': maxScudi}),
-                  prezzo: 120,
-                  onTap: () => _aiuto(scudi: 1, prezzo: 120),
+                  prezzo: _prezzoScudo,
+                  onTap: () => _aiuto(scudi: 1, prezzo: _prezzoScudo, voce: 'aiuto-scudo'),
                 ),
                 ],
                 if (_reparto == 2) ...[
