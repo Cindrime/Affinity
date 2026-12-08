@@ -331,6 +331,25 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     _carica();
   }
 
+  Future<void> _nascondi(Map<String, dynamic> t) async {
+    final si = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: const Color(0xFF201941),
+        content: Text(tr('Togliere questo torneo dal tuo elenco?'), style: const TextStyle(color: kTesto)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Togli dall’elenco'), style: const TextStyle(color: kArancio))),
+        ],
+      ),
+    );
+    if (si != true) return;
+    final (_, e) = await widget.gioco.account.acc('torneo-nascondi', {'id': t['id']});
+    if (!mounted) return;
+    _avvisa(e ?? tr('Torneo tolto dal tuo elenco.'));
+    _carica();
+  }
+
   Future<void> _apri(Map<String, dynamic> t) async {
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataTorneoOnline(gioco: widget.gioco, id: t['id'].toString())));
     if (mounted) _carica();
@@ -557,6 +576,8 @@ class _TorneiOnlineState extends State<TorneiOnline> {
               ),
               if (t['creatoreIo'] == true && t['stato'] == 'iscrizioni' && ((t['posti'] as num? ?? 0) <= (t['visibilita'] == 'party' ? 1 : 0)))
                 TextButton(onPressed: () => _annulla(t), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
+              if (t['stato'] == 'annullato' || t['stato'] == 'concluso')
+                TextButton(onPressed: () => _nascondi(t), child: Text(tr('Togli dall’elenco'), style: const TextStyle(color: kArancio))),
             ]),
           ])),
       ],
