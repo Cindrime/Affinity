@@ -2153,6 +2153,8 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
   /// Idea 90: rinomina un nickname offensivo o blocca un account.
   Future<void> _azioni(Map<String, dynamic> u) async {
     final nick = u['nick'].toString(), bloccato = u['bloccato'] == true, admin = u['admin'] == true;
+    final provider = (u['provider'] ?? 'email').toString();
+    final conPassword = provider != 'apple' && provider != 'google' && (u['email'] ?? '').toString().contains('@');
     final scelta = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -2180,13 +2182,45 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
               subtitle: bloccato ? null : const Text('Non potrà più entrare finché non lo sblocchi', style: TextStyle(color: kSmorto, fontSize: 12)),
               onTap: () => Navigator.pop(c, 'blocca'),
             ),
+            // Supporto: il giocatore scrive a supporto@cindrime.eu perché non riesce a entrare o vuole andarsene.
+            if (!admin && conPassword)
+              ListTile(
+                leading: const Icon(Icons.mark_email_unread_outlined, color: kOroChiaro),
+                title: const Text('Manda il codice per una nuova password', style: TextStyle(color: kTesto)),
+                subtitle: Text('Arriva via email a ${u['email'] ?? '—'} (vale 15 minuti)', style: const TextStyle(color: kSmorto, fontSize: 12)),
+                onTap: () => Navigator.pop(c, 'codice-password'),
+              ),
+            if (!admin)
+              ListTile(
+                leading: const Icon(Icons.delete_forever_outlined, color: Color(0xFFFF6B6B)),
+                title: const Text('Elimina account', style: TextStyle(color: Color(0xFFFF8A8A), fontWeight: FontWeight.w700)),
+                subtitle: const Text('Cancella per sempre account e progressi', style: TextStyle(color: kSmorto, fontSize: 12)),
+                onTap: () => Navigator.pop(c, 'elimina-account'),
+              ),
           ]),
         ),
       ),
     );
     if (scelta == null || !mounted) return;
+    if (scelta == 'elimina-account') return _eliminaAccount(u);
     Map<String, dynamic> dati;
-    if (scelta == 'ruolo') {
+    if (scelta == 'codice-password') {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          backgroundColor: const Color(0xFF1B1738),
+          title: Text('Mandare a @$nick il codice per una nuova password?', style: const TextStyle(color: kTesto, fontSize: 17)),
+          content: Text('Arriva a ${u['email']}. Il giocatore apre Allusive, tocca «Password dimenticata?» e scrive il codice e la nuova password.',
+              style: const TextStyle(color: kSmorto, fontSize: 14, height: 1.35)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+            TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Manda')),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) return;
+      dati = {'nick': nick};
+    } else if (scelta == 'ruolo') {
       final ok = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
@@ -2237,13 +2271,82 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(err ??
-          (scelta == 'rinomina'
+          (scelta == 'codice-password'
+              ? 'Codice mandato a ${u['email']}.'
+              : scelta == 'rinomina'
               ? 'Nickname cambiato.'
               : scelta == 'ruolo'
                   ? (admin ? '@$nick non è più admin.' : '⭐ @$nick ora è admin.')
                   : (bloccato ? '@$nick sbloccato.' : '@$nick bloccato.'))),
       backgroundColor: err == null ? const Color(0xFF241C3A) : const Color(0xFF5A1F2A),
     ));
+    _aggiorna();
+  }
+
+  /// Elimina l'account su richiesta del giocatore (per esempio via email al supporto):
+  /// doppia conferma, la seconda scrivendo il nome utente. Stessa cancellazione completa di «Elimina account» nell'app.
+  Future<void> _eliminaAccount(Map<String, dynamic> u) async {
+    final nick = u['nick'].toString();
+    final primo = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: const Color(0xFF1B1738),
+        title: Text('Eliminare l\'account di @$nick?', style: const TextStyle(color: kTesto, fontSize: 17)),
+        content: Text(
+            'Si cancellano per sempre dal server profilo, email${(u['email'] ?? '').toString().isEmpty ? '' : ' (${u['email']})'}, salvataggi, monete e oggetti, amici, club, leghe, classifiche settimanali e notifiche. '
+            'Non si può annullare. Fallo solo se è il giocatore a chiederlo.',
+            style: const TextStyle(color: kSmorto, fontSize: 14, height: 1.35)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Continua', style: TextStyle(color: Color(0xFFFF8A8A)))),
+        ],
+      ),
+    );
+    if (primo != true || !mounted) return;
+    final ctl = TextEditingController();
+    final conferma = await showDialog<String>(
+      context: context,
+      builder: (c) => StatefulBuilder(
+        builder: (c, aggiorna) {
+          final giusto = ctl.text.trim().toLowerCase().replaceFirst('@', '') == nick.toLowerCase();
+          return AlertDialog(
+            backgroundColor: const Color(0xFF1B1738),
+            title: const Text('Ultima conferma', style: TextStyle(color: kTesto, fontSize: 17)),
+            content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Scrivi il nome utente «$nick» per eliminare l\'account.', style: const TextStyle(color: kSmorto, fontSize: 14)),
+              const SizedBox(height: 10),
+              TextField(
+                key: const Key('conferma-elimina'),
+                controller: ctl,
+                autofocus: true,
+                autocorrect: false,
+                onChanged: (_) => aggiorna(() {}),
+                style: const TextStyle(color: kTesto),
+                decoration: _stile(nick),
+              ),
+            ]),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(c), child: const Text('Annulla')),
+              TextButton(
+                onPressed: giusto ? () => Navigator.pop(c, ctl.text.trim()) : null,
+                child: Text('Elimina per sempre',
+                    style: TextStyle(color: giusto ? const Color(0xFFFF6B6B) : kSmorto, fontWeight: FontWeight.w800)),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    // si libera dopo l'animazione di chiusura della finestra (che usa ancora il campo)
+    Future<void>.delayed(const Duration(seconds: 1), ctl.dispose);
+    if (conferma == null || !mounted || widget.prova != null) return;
+    final (_, err) = await widget.gioco.account.gestione('elimina-account', {'nick': nick, 'conferma': conferma});
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(err ?? 'Account di @$nick eliminato.'),
+      backgroundColor: err == null ? const Color(0xFF241C3A) : const Color(0xFF5A1F2A),
+    ));
+    if (err == null && _chi == nick) setState(() => _chi = '*');
     _aggiorna();
   }
 
@@ -2628,6 +2731,11 @@ class _RigaGiocatore extends StatelessWidget {
               ]),
               if ((u['codice'] ?? '').toString().isNotEmpty)
                 Text(u['codice'].toString(), style: const TextStyle(color: kOroChiaro, fontSize: 12, letterSpacing: 1.2)),
+              if ((u['email'] ?? '').toString().isNotEmpty)
+                Text(
+                    '${u['email']}${u['provider'] == 'apple' ? ' · Apple' : u['provider'] == 'google' ? ' · Google' : ''}',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: kSmorto, fontSize: 12)),
               Text(
                   app == null
                       ? 'Non ha ancora giocato dall\'app'
