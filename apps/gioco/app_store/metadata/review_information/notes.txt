@@ -1,5 +1,0 @@
-Allusive is a word-association game. No login is required: tap "Entra come ospite" / "Play as guest" to play. Online modes (duels, tournaments) unlock after 10 solo puzzles; accounts can be created with email, Sign in with Apple or Google, and deleted in Settings > Account > Delete account.
-In-app purchases: coin packs (consumable) and Allusive Plus (auto-renewable monthly subscription). Restore purchases is in the Shop. Coins are virtual and cannot be exchanged for money. The Wheel shows the odds of every prize.
-Rewarded video ads (Google AdMob) are shown only when the player chooses to watch one; the ATT prompt appears before the first video.
-Some content (Detective cases, images, animations) is AI-generated and reviewed by us. Surrexi, the in-game AI guide, runs on our own model; it is disabled by default for players.
-Simulated opponents may appear in online modes when few players are online; this is disclosed in the Terms of Use. The game is available in Italian, English, Spanish, Portuguese, French and German.
