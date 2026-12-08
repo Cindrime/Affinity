@@ -8,16 +8,25 @@ import 'lingua.dart';
 /// Idea 16, 31, 32, 61: stagioni di 4 settimane con una storia di Surrexi (un capitolo a settimana),
 /// pass di stagione a 20 livelli con premi estetici e aiuti, medaglia a fine stagione e archivio.
 class Capitolo {
-  final String titolo, testo;
+  final String _titolo, _testo;
   /// Tema delle missioni della settimana (facoltativo, dicembre 2026).
   final String? tema;
-  const Capitolo(this.titolo, this.testo, [this.tema]);
+  /// Lo stesso capitolo nelle altre lingue: codice → (titolo, testo).
+  final Map<String, (String, String)> lingue;
+  const Capitolo(this._titolo, this._testo, [this.tema, this.lingue = const {}]);
+
+  /// Titolo e testo nella lingua del giocatore (italiano se manca la versione).
+  String get titolo => lingue[Lingua.codice.value]?.$1 ?? _titolo;
+  String get testo => lingue[Lingua.codice.value]?.$2 ?? _testo;
 }
 
 class Storia {
-  final String titolo, colore;
+  final String _titolo, colore;
   final List<Capitolo> capitoli;
-  const Storia(this.titolo, this.colore, this.capitoli);
+  final Map<String, String> titoli;
+  const Storia(this._titolo, this.colore, this.capitoli, [this.titoli = const {}]);
+
+  String get titolo => titoli[Lingua.codice.value] ?? _titolo;
 }
 
 class Stagioni {
@@ -33,11 +42,26 @@ class Stagioni {
       inizio = DateTime.tryParse(j['inizio'] as String? ?? '') ?? inizio;
       durata = (j['giorni'] as num? ?? 28).toInt();
       storie = [
-        for (final s in j['stagioni'] as List)
-          Storia(s['titolo'] as String, s['colore'] as String? ?? '#E9C88D',
-              [for (final c in s['capitoli'] as List) Capitolo(c['titolo'] as String, c['testo'] as String, c['tema'] as String?)])
+        for (final s in j['stagioni'] as List) _storia(s as Map<String, dynamic>)
       ];
     } catch (_) {}
+  }
+
+  /// Una stagione di stagioni.json, con le versioni nelle altre lingue (campo «lingue»).
+  static Storia _storia(Map<String, dynamic> s) {
+    final lingue = (s['lingue'] as Map? ?? const {}).cast<String, dynamic>();
+    final capitoli = s['capitoli'] as List;
+    return Storia(s['titolo'] as String, s['colore'] as String? ?? '#E9C88D', [
+      for (var i = 0; i < capitoli.length; i++)
+        Capitolo(capitoli[i]['titolo'] as String, capitoli[i]['testo'] as String, capitoli[i]['tema'] as String?, {
+          for (final l in lingue.entries)
+            if (l.value is Map && (l.value['capitoli'] as List?)?.length == capitoli.length)
+              l.key: ((l.value['capitoli'] as List)[i]['titolo'] as String, (l.value['capitoli'] as List)[i]['testo'] as String),
+        }),
+    ], {
+      for (final l in lingue.entries)
+        if (l.value is Map && l.value['titolo'] is String) l.key: l.value['titolo'] as String,
+    });
   }
 
   static int _giorni(DateTime d) => DateTime(d.year, d.month, d.day).difference(inizio).inDays;
@@ -96,9 +120,9 @@ class Stagioni {
   static String descrizionePremio(int liv) {
     final (m, g, s, c) = premio(liv);
     if (c) return tr('Cornice rara');
-    if (g > 0) return '$g gettoni';
-    if (s > 0) return '$s scudo';
-    return '$m monete';
+    if (g > 0) return trN(g, '{n} gettone', '{n} gettoni');
+    if (s > 0) return trN(s, '{n} scudo', '{n} scudi');
+    return trN(m, '{n} moneta', '{n} monete');
   }
 
   /// Ritira il premio di un livello raggiunto. Restituisce la descrizione, o null.

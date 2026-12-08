@@ -3,7 +3,6 @@ import 'package:motore_gioco/motore_gioco.dart';
 import '../widget/avatar.dart';
 import 'dati.dart';
 import 'lingua.dart';
-import 'lingua.dart';
 
 /// Una missione del giorno (idea 91).
 class Missione {
@@ -132,8 +131,7 @@ class Obiettivi {
           i.insert(1, primo);
           final s = [...e.spiegazioni];
           if (s.length == e.indizi.length) s.insert(1, s.removeAt(0));
-          return Enigma(id: e.id, parola: e.parola, indizi: i, difficolta: e.difficolta, forme: e.forme, autore: e.autore, tema: e.tema,
-              spiegazioni: s.length == i.length ? s : const [], portata: e.portata, motivoPortata: e.motivoPortata);
+          return e.copia(indizi: i, spiegazioni: s.length == i.length ? s : const []);
         }
       }
     }

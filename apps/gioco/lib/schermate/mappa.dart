@@ -10,12 +10,14 @@ import '../servizi/lingua.dart';
 /// Una stella della mappa: una parola degli enigmi, con il suo contatore mondiale.
 class _Stella {
   final String parola;
+  /// La parola italiana: il server conta le scoperte per questa, in tutte le lingue.
+  final String chiave;
   final Offset pos;
   int conta = 0;
   bool accesa = false;
   String chi = '';
   String? quando;
-  _Stella(this.parola, this.pos);
+  _Stella(this.parola, this.pos, {String? chiave}) : chiave = chiave ?? parola;
 }
 
 /// Mappa universale: tutte le parole del gioco come stelle. Ogni parola si accende per tutti
@@ -66,12 +68,14 @@ class _SchermataMappaState extends State<SchermataMappa> {
   }
 
   Future<void> _prepara() async {
-    final parole = {for (final e in g.catalogo.tutti) e.parola}.toList()..sort((a, b) => _hash(a).compareTo(_hash(b)));
+    // posizioni dalla parola italiana: la stessa stella è nello stesso posto in ogni lingua
+    final chiavi = {for (final e in g.catalogo.tutti) e.parolaItaliana: e.parola};
+    final parole = chiavi.keys.toList()..sort((a, b) => _hash(a).compareTo(_hash(b)));
     final passo = (lato / 2 - 60) / math.sqrt(parole.length + 1);
     _stelle = [
       for (var i = 0; i < parole.length; i++)
         _Stella(
-          parole[i],
+          chiavi[parole[i]]!, chiave: parole[i],
           Offset(lato / 2, lato / 2) +
               Offset.fromDirection(i * 2.399963, passo * math.sqrt(i + 1) + (_hash(parole[i]) % 17 - 8).toDouble()),
         ),
@@ -91,7 +95,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
     _obiettivo = (sett['obiettivo'] as num? ?? 100).toInt();
     final mondo = dati['parole'] as Map? ?? const {};
     for (final s in _stelle) {
-      final x = mondo[s.parola];
+      final x = mondo[s.chiave];
       if (x is Map) {
         s.conta = (x['c'] as num? ?? 0).toInt();
         s.accesa = x['s'] == true;
@@ -156,7 +160,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
       }
       vicine.sort((a, b) => b.$2.compareTo(a.$2));
     }
-    final futuro = s.accesa && widget.prova == null ? g.parolaMappa(s.parola) : null;
+    final futuro = s.accesa && widget.prova == null ? g.parolaMappa(s.chiave) : null;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -239,7 +243,11 @@ class _SchermataMappaState extends State<SchermataMappa> {
       FutureBuilder<Map<String, dynamic>?>(
         future: futuro,
         builder: (_, snap) {
-          final dentro = [for (final x in (snap.data?['dentro'] as List? ?? const [])) (x as Map)['parola'].toString()];
+          // solo parole della lingua del giocatore (il server le raccoglie da tutte le lingue)
+          final dentro = [
+            for (final x in (snap.data?['dentro'] as List? ?? const []))
+              if (Lingua.codice.value == 'it' || g.sasd.conosce((x as Map)['parola'].toString())) (x as Map)['parola'].toString()
+          ];
           if (futuro != null && snap.connectionState != ConnectionState.done) {
             return const Padding(padding: EdgeInsets.all(8), child: LinearProgressIndicator(color: kOro));
           }
@@ -306,7 +314,9 @@ class _SchermataMappaState extends State<SchermataMappa> {
                         minScale: .2,
                         maxScale: 3,
                         boundaryMargin: const EdgeInsets.all(400),
-                        child: GestureDetector(
+                        child: Semantics(
+                          label: tr('Mappa delle parole trovate da tutti: pizzica per ingrandire, tocca una stella'),
+                          child: GestureDetector(
                           onTapUp: (d) => _tocca(d.localPosition),
                           child: AnimatedBuilder(
                             animation: TickerMode.of(context) ? _battito : kAlwaysDismissedAnimation,
@@ -315,7 +325,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
                               painter: _PittoreMappa(_stelle, _linee, _battito.value, _soglia),
                             ),
                           ),
-                        ),
+                        )),
                       ),
                       Positioned(
                         left: 16,

@@ -183,7 +183,7 @@ class _SchermataPartyState extends State<SchermataParty> {
                             TextField(controller:_nomi[i],maxLength:14,textAlign:TextAlign.center,
                               style:const TextStyle(color:kTesto,fontSize:14,fontWeight:FontWeight.w600),
                               decoration:InputDecoration(counterText:'',isDense:true,filled:false,
-                                hintText:tr('Nome'),contentPadding:const EdgeInsets.symmetric(vertical:9),
+                                hintText:tr('Nome'),contentPadding:const EdgeInsets.symmetric(vertical:12),
                                 enabledBorder:InputBorder.none,
                                 focusedBorder:const UnderlineInputBorder(borderSide:BorderSide(color:kCiano)))),
                           ])),
@@ -320,7 +320,7 @@ class _SceltaRound extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(button:true,selected:scelto,enabled:!bloccato,
     child:Material(color:scelto?const Color(0xFF29354B):const Color(0xFF17182C),
       shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(11),side:BorderSide(color:scelto?kBordoOro:const Color(0xFF49445B))),
-      child:InkWell(onTap:bloccato?null:tocca,child:Padding(padding:const EdgeInsets.symmetric(vertical:11,horizontal:6),
+      child:InkWell(onTap:bloccato?null:tocca,child:Padding(padding:const EdgeInsets.symmetric(vertical:13,horizontal:6),
         child:Row(children:[Icon(icona,color:scelto?kOroChiaro:kSmorto,size:16),const SizedBox(width:4),
           Expanded(child:Text(nome,style:TextStyle(fontSize:13,color:scelto?kTesto:kSmorto))),
           Icon(bloccato?Icons.lock_outline:scelto?Icons.check_rounded:Icons.add_rounded,size:14,color:scelto?kCiano:kSmorto)])))));
@@ -370,7 +370,7 @@ class _SerataState extends State<_Serata> {
     if (_presentazione) {
       final p = presentazioni[_tipo]!;
       corpo = _Annuncio(
-        sopra: 'ROUND ${_round + 1} DI ${imp.round.length}',
+        sopra: tr('ROUND {numero} DI {totale}', {'numero': _round + 1, 'totale': imp.round.length}),
         titolo: tr(p.$1),
         testo: tr(p.$2),
         pulsante: tr('Via!'),
@@ -861,7 +861,7 @@ class _RoundTelepatiaState extends State<_RoundTelepatia> {
     if (_punti != null) {
       final ord = _punti!.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
       return _Annuncio(
-        sopra: 'TELEPATIA',
+        sopra: tr('TELEPATIA'),
         titolo: tr('Le vostre menti…'),
         testo: _tema,
         pulsante: tr('Classifica'),
@@ -884,7 +884,7 @@ class _RoundTelepatiaState extends State<_RoundTelepatia> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
       child: Column(children: [
-        Text('TELEPATIA', style: serif(17, color: kOro)),
+        Text(tr('TELEPATIA'), style: serif(17, color: kOro)),
         const SizedBox(height: 16),
         Expanded(
           child: Center(
@@ -985,7 +985,7 @@ class _RoundBombaState extends State<_RoundBomba> {
   Widget build(BuildContext context) {
     if (_esplosa) {
       return _Annuncio(
-          sopra: 'BOMBA ${_bombe + 1} DI 3',
+          sopra: tr('BOMBA {numero} DI 3', {'numero': _bombe + 1}),
           titolo: '💥',
           testo: tr('{esito}\nLa parola era «{parola}».', {'esito': _esito ?? '', 'parola': widget.enigma.parola}),
           pulsante: _bombe >= 2 ? tr('Classifica') : tr('Nuova bomba'),
@@ -1125,7 +1125,7 @@ class _RoundImpostoreState extends State<_RoundImpostore> {
     switch (_fase) {
       case _FaseImp.rivela:
         return _Annuncio(
-          sopra: 'IMPOSTORE',
+          sopra: tr('IMPOSTORE'),
           titolo: _preso ? tr('Scoperto!') : tr('Fatta franca!'),
           testo: _esito!,
           pulsante: _preso ? tr('Passa il telefono all\'impostore') : tr('Classifica'),
@@ -1142,7 +1142,7 @@ class _RoundImpostoreState extends State<_RoundImpostore> {
           ]),
         );
       case _FaseImp.fine:
-        return _Annuncio(sopra: 'IMPOSTORE', titolo: _parola.toUpperCase(), testo: _esito!, pulsante: tr('Classifica'), onTap: _chiudi);
+        return _Annuncio(sopra: tr('IMPOSTORE'), titolo: _parola.toUpperCase(), testo: _esito!, pulsante: tr('Classifica'), onTap: _chiudi);
       default:
         break;
     }

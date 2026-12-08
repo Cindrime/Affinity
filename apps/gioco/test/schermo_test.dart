@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// Partita a tutto schermo: su ogni iPhone indizi e tentativi devono avere almeno 96 px.
 void main() {
   double fisso((double, double, double) m, bool t) =>
-      24 + m.$1 * 1.05 + 8 + (t ? 22 : 0) + 17 + 6 + m.$2 + 6 + 6 + 50 + 8 + 5 * m.$3 + 16 + 8 + 50;
+      24 + m.$1 * 1.05 + 8 + (t ? 22 : 0) + 17 + 6 + m.$2 + 6 + 6 + 50 + 8 + 4 * (m.$3 + 10) + 11 + 52; // tastiera come l'iPhone: 4 righe
 
   // altezza libera dentro il riquadro della partita (schermo meno barre di sistema, intestazione e margini)
   const telefoni = {'iPhone SE': 577.0, 'iPhone 13 mini': 650.0, 'iPhone 14': 700.0, 'iPhone 14 Pro Max': 770.0, 'iPad': 1000.0};

@@ -6,7 +6,7 @@ import '../widget/orbi.dart';
 import '../widget/tastiera.dart';
 import '../servizi/lingua.dart';
 
-// no-tr: inizio (enigma del tutorial: ogni lingua avrà il suo, fase 3)
+// no-tr: inizio (enigma del tutorial, una versione per lingua: stessa parola per tutti)
 const primoEnigma = Enigma(id: 'intro-spiaggia', parola: 'spiaggia', forme: [
   'spiaggia',
   'spiagge'
@@ -14,7 +14,33 @@ const primoEnigma = Enigma(id: 'intro-spiaggia', parola: 'spiaggia', forme: [
   'Le mie impronte spariscono al passaggio delle onde.',
   'In estate mi copro di ombrelloni.',
   'Sono la distesa di sabbia sulla riva del mare.'
-]);
+], lingue: {
+  'en': {'accettate': ['beach', 'beaches', 'seashore'], 'indizi': [
+    'My footprints vanish when the waves roll in.',
+    'In summer I get covered in umbrellas.',
+    'I am the stretch of sand along the edge of the sea.'
+  ]},
+  'es': {'accettate': ['playa', 'playas'], 'indizi': [
+    'Mis huellas desaparecen cuando pasan las olas.',
+    'En verano me cubro de sombrillas.',
+    'Soy la franja de arena a la orilla del mar.'
+  ]},
+  'pt': {'accettate': ['praia', 'praias'], 'indizi': [
+    'Minhas pegadas somem quando as ondas passam.',
+    'No verão fico coberta de guarda-sóis.',
+    'Sou a faixa de areia na beira do mar.'
+  ]},
+  'fr': {'accettate': ['plage', 'plages'], 'indizi': [
+    'Mes empreintes disparaissent au passage des vagues.',
+    'En été, je me couvre de parasols.',
+    'Je suis l\'étendue de sable au bord de la mer.'
+  ]},
+  'de': {'accettate': ['strand', 'strände', 'sandstrand'], 'indizi': [
+    'Meine Fußspuren verschwinden, wenn die Wellen kommen.',
+    'Im Sommer bin ich voller Sonnenschirme.',
+    'Ich bin der Sandstreifen am Ufer des Meeres.'
+  ]},
+});
 // no-tr: fine
 
 /// Una partita di prova usa la valutazione reale, senza accreditare premi per i replay.
@@ -60,6 +86,8 @@ class _AllenamentoState extends State<Allenamento> {
   Widget build(BuildContext context) {
     final fine = partita.risolta || svelata;
     final t = partita.tentativi.lastOrNull;
+    // schermi bassi (iPhone SE) o testo grande: orbe e tasti più bassi, così la frase di Surrexi si vede senza scorrere
+    final basso = MediaQuery.sizeOf(context).height < 760;
     return Scaffold(
         body: Cosmo(
             scena: 'atlante',
@@ -78,7 +106,7 @@ class _AllenamentoState extends State<Allenamento> {
                         child: OrbAffinita(
                             percentuale: t?.percentuale ?? 0,
                             parola: t?.parola,
-                            dimensione: 100)),
+                            dimensione: basso ? 76 : 100)),
                     Pannello(
                         child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -137,6 +165,7 @@ class _AllenamentoState extends State<Allenamento> {
                               overflow: TextOverflow.ellipsis,
                               style: serif(20))),
                       Tastiera(
+                          altezzaTasto: basso ? 34 : null,
                           onLettera: (l) => setState(() {
                                 if (parola.length < 48) parola += l;
                               }),

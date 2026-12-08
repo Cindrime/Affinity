@@ -1,3 +1,4 @@
+import 'widget/porta_motore.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -50,14 +51,16 @@ class AffinityApp extends StatelessWidget {
           builder: (c, _, __) {
             final filtrato = Notte.attiva ? ColorFiltered(colorFilter: Notte.filtro, child: figlio!) : figlio!;
             // ogni tocco rimette in moto le animazioni d'ambiente (si fermano dopo 15 s senza tocchi)
+            // caldo/freddo nella lingua del giocatore: finché non è pronto si aspetta (mai parole italiane)
             final gioco = Listener(behavior: HitTestBehavior.translucent, onPointerDown: (_) => Ritmo.tocco(),
-              onPointerSignal: (_) => Ritmo.tocco(), child: filtrato);
+              onPointerSignal: (_) => Ritmo.tocco(), child: PortaMotore(child: filtrato));
             final media = MediaQuery.of(c);
-            if (!kIsWeb || media.size.width <= 640) return gioco;
+            final scritte = MediaQuery(data: media.copyWith(textScaler: media.textScaler.clamp(maxScaleFactor: testoMassimo)), child: gioco);
+            if (!kIsWeb || media.size.width <= 640) return scritte;
             return DecoratedBox(
               decoration: const BoxDecoration(gradient: RadialGradient(colors: [Color(0xff282449), Color(0xff090b18)], radius: 1.2)),
               child: Center(child: SizedBox(width: 640, height: media.size.height,
-                child: ClipRect(child: MediaQuery(data: media.copyWith(size: Size(640, media.size.height)), child: gioco)))),
+                child: ClipRect(child: MediaQuery(data: media.copyWith(size: Size(640, media.size.height), textScaler: media.textScaler.clamp(maxScaleFactor: testoMassimo)), child: gioco)))),
             );
           },
         ),
@@ -81,6 +84,9 @@ class _Avvio extends StatefulWidget {
 class _AvvioState extends State<_Avvio> {
   static const _chiaveLogoVisto = 'avvio_logo_visto';
 
+  /// Vero quando home o intro sono già state mostrate.
+  bool _aperto = false;
+
   /// null finché non si sa se è la prima apertura (pochi millisecondi).
   bool? _primaApertura;
 
@@ -99,10 +105,16 @@ class _AvvioState extends State<_Avvio> {
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<Gioco>(
+  Widget build(BuildContext context) => ValueListenableBuilder(
+      valueListenable: Gioco.statoMotore,
+      builder: (context, _, __) => FutureBuilder<Gioco>(
         future: _g,
         builder: (c, s) {
-          if (s.hasData) {
+          // le schermate di gioco nascono solo con il caldo/freddo della lingua già pronto
+          // (una partita tiene il motore con cui è iniziata): intanto resta il logo, coperto da PortaMotore
+          // (solo alla partenza: a un cambio di lingua dopo, PortaMotore copre e basta)
+          if (s.hasData && (Gioco.statoMotore.value == null || _aperto)) {
+            _aperto = true;
             final g = s.data!;
             final Widget dopo = g.account.registrato ? SchermataHome(gioco: g) : SchermataBenvenuto(gioco: g);
             if (SchermataIntro.daMostrare(g)) return SchermataIntro(gioco: g, dopo: dopo);
@@ -125,5 +137,5 @@ class _AvvioState extends State<_Avvio> {
             ),
           );
         },
-      );
+      ));
 }

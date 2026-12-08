@@ -7,6 +7,7 @@ import { rivincita } from "./eco/rivincita.js";
 import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
 import * as EcoR from "./eco/raccolta.js";
 import * as Cervello from "./eco/cervello.js";
+import { MODELLI_TESTO_APERTI, testoRisposta } from "./eco/modelli_aperti.js";
 import * as Semaforo from "./eco/semaforo.js";
 import * as EcoU from "./eco/utenti.js";
 import * as EcoL from "./eco/ledger.js";
@@ -90,6 +91,110 @@ const GOOGLE_WEB_CLIENT_ID_AEHTRA = "35793393749-gqsv32q9mogrqhm95k3dq4bevmd6tei
 // Unica email che sblocca il pannello admin nell'app Aethra Lab (vedi
 // /api/aehtra/account-google: solo chi accede con questo account Google si
 // vede restituire la chiave admin, usata poi per /api/aehtra/admin).
+// ---- Notifica Daily «a mano» dal pannello admin (Andrei 8/12/2026): push remota via APNs.
+// Segreti sul Worker: APNS_KEY_P8 (testo della chiave .p8), APNS_KEY_ID, APNS_TEAM_ID;
+// facoltativi APNS_TOPIC (bundle, predefinito com.affinityla.affinity) e APNS_SANDBOX=1 (build di sviluppo).
+// I token arrivano dall'app (rotta /api/acc/push-token) solo se l'iPhone ha dato il permesso.
+const LINGUE_PUSH = ["it", "en", "es", "pt", "fr", "de"];
+// Messaggi pronti (tasti del pannello): ognuno arriva nella lingua impostata nel gioco.
+const MESSAGGI_PUSH = {
+  daily: {
+    it: "Il Daily di oggi ti aspetta: una parola nuova scelta da Surrexi.",
+    en: "Today's Daily is waiting for you: a new word chosen by Surrexi.",
+    es: "El Daily de hoy te espera: una palabra nueva elegida por Surrexi.",
+    pt: "O Daily de hoje está à sua espera: uma palavra nova escolhida por Surrexi.",
+    fr: "Le Daily du jour t'attend : un nouveau mot choisi par Surrexi.",
+    de: "Das heutige Daily wartet auf dich: ein neues Wort, ausgewählt von Surrexi.",
+  },
+  detective: {
+    it: "C'è un nuovo caso Detective da risolvere. Riesci a trovare il colpevole?",
+    en: "A new Detective case is waiting. Can you find the culprit?",
+    es: "Hay un nuevo caso Detective por resolver. ¿Encontrarás al culpable?",
+    pt: "Há um novo caso Detective para resolver. Consegue encontrar o culpado?",
+    fr: "Une nouvelle enquête Detective t'attend. Trouveras-tu le coupable ?",
+    de: "Ein neuer Detective-Fall wartet. Findest du den Täter?",
+  },
+  torneo: {
+    it: "Il torneo sta per iniziare: entra ora e sfida gli altri giocatori!",
+    en: "The tournament is about to start: join now and challenge the other players!",
+    es: "El torneo está a punto de empezar: ¡entra ahora y reta a los demás jugadores!",
+    pt: "O torneio vai começar: entre agora e desafie os outros jogadores!",
+    fr: "Le tournoi va commencer : rejoins-le maintenant et défie les autres joueurs !",
+    de: "Das Turnier beginnt gleich: Mach jetzt mit und fordere die anderen heraus!",
+  },
+  festa: {
+    it: "È arrivato un evento speciale in Allusive: temi nuovi e premi da non perdere.",
+    en: "A special event has arrived in Allusive: new themes and rewards not to miss.",
+    es: "Llega un evento especial a Allusive: temas nuevos y premios que no te puedes perder.",
+    pt: "Chegou um evento especial ao Allusive: temas novos e prémios imperdíveis.",
+    fr: "Un événement spécial arrive dans Allusive : de nouveaux thèmes et des récompenses à ne pas manquer.",
+    de: "Ein besonderes Event ist in Allusive: neue Themen und Belohnungen, die du nicht verpassen solltest.",
+  },
+  ritorno: {
+    it: "Ci manchi! Torna a giocare: ti aspettano enigmi nuovi.",
+    en: "We miss you! Come back and play: new puzzles are waiting.",
+    es: "¡Te echamos de menos! Vuelve a jugar: te esperan enigmas nuevos.",
+    pt: "Temos saudades suas! Volte a jogar: há enigmas novos à sua espera.",
+    fr: "Tu nous manques ! Reviens jouer : de nouvelles énigmes t'attendent.",
+    de: "Wir vermissen dich! Spiel wieder mit: Neue Rätsel warten auf dich.",
+  },
+};
+// Messaggio libero dell'admin: l'italiano viene tradotto con Workers AI (m2m100, licenza MIT;
+// niente macchine nostre), l'admin controlla l'anteprima e poi invia.
+async function traduciPush(env, testo) {
+  const out = { it: testo };
+  for (const l of LINGUE_PUSH.slice(1)) {
+    try {
+      const r = await env.AI.run("@cf/meta/m2m100-1.2b", { text: testo, source_lang: "it", target_lang: l });
+      out[l] = String(r && r.translated_text || "").trim();
+    } catch (e) { out[l] = ""; }
+  }
+  return out;
+}
+let jwtApns = null;
+async function tokenApns(env) {
+  if (jwtApns && Date.now() - jwtApns.t < 40 * 60000) return jwtApns.v;
+  const b64u = (x) => btoa(typeof x === "string" ? x : String.fromCharCode(...new Uint8Array(x))).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+  const pem = String(env.APNS_KEY_P8).replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  const chiave = await crypto.subtle.importKey("pkcs8", Uint8Array.from(atob(pem), (c) => c.charCodeAt(0)), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const testa = b64u(JSON.stringify({ alg: "ES256", kid: env.APNS_KEY_ID })) + "." + b64u(JSON.stringify({ iss: env.APNS_TEAM_ID, iat: Math.floor(Date.now() / 1000) }));
+  const firma = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, chiave, new TextEncoder().encode(testa));
+  jwtApns = { v: testa + "." + b64u(firma), t: Date.now() };
+  return jwtApns.v;
+}
+async function inviaPush(env, st, testi) {
+  if (!env.APNS_KEY_P8 || !env.APNS_KEY_ID || !env.APNS_TEAM_ID) return { errore: "Manca la chiave APNs di Apple sul server (APNS_KEY_P8, APNS_KEY_ID, APNS_TEAM_ID)." };
+  const host = env.APNS_SANDBOX ? "https://api.sandbox.push.apple.com" : "https://api.push.apple.com";
+  const jwt = await tokenApns(env), topic = env.APNS_TOPIC || "com.affinityla.affinity";
+  const tutti = [...(await st.list({ prefix: "pt:" }))];
+  let inviate = 0, tolti = 0, falliti = 0, ultimoErrore = "";
+  for (let i = 0; i < tutti.length; i += 50) {
+    await Promise.all(tutti.slice(i, i + 50).map(async ([k, v]) => {
+      const r = await fetch(host + "/3/device/" + k.slice(3), {
+        method: "POST",
+        headers: { authorization: "bearer " + jwt, "apns-topic": topic, "apns-push-type": "alert", "apns-priority": "10", "content-type": "application/json" },
+        body: JSON.stringify({ aps: { alert: { title: "Allusive", body: testi[v && v.l] || testi.it }, sound: "default" } }),
+      }).catch((e) => ({ ok: false, status: 0, text: async () => String(e) }));
+      if (r.ok) { inviate++; return; }
+      const t = await r.text();
+      // telefono che ha tolto il permesso o cancellato l'app: il token non serve più
+      if (r.status === 410 || /BadDeviceToken|Unregistered/.test(t)) { await st.delete(k); tolti++; return; }
+      falliti++; ultimoErrore = r.status + " " + t.slice(0, 120);
+    }));
+  }
+  if (falliti) console.log("push daily: invii falliti", falliti, ultimoErrore);
+  return { ok: true, telefoni: tutti.length, inviate, tolti, falliti, errore: falliti && !inviate ? "Apple ha rifiutato l'invio: " + ultimoErrore : undefined };
+}
+
+// Email del codice per la nuova password, nella lingua dell'app (rotta /api/acc/recupera).
+const MAIL_RECUPERO = {
+  it: ["Allusive · codice per la nuova password", "Ciao @{nick},\n\nil tuo codice per scegliere una nuova password è: {codice}\n\nVale 15 minuti. Se non l'hai chiesto tu, ignora questa email."],
+  en: ["Allusive · code for your new password", "Hi @{nick},\n\nyour code to choose a new password is: {codice}\n\nIt is valid for 15 minutes. If you didn't ask for it, just ignore this email."],
+  es: ["Allusive · código para tu nueva contraseña", "Hola @{nick}:\n\ntu código para elegir una nueva contraseña es: {codice}\n\nEs válido durante 15 minutos. Si no lo has pedido tú, ignora este correo."],
+  pt: ["Allusive · código para a sua nova senha", "Olá @{nick},\n\no seu código para escolher uma nova senha é: {codice}\n\nÉ válido por 15 minutos. Se não foi você que pediu, ignore este e-mail."],
+  fr: ["Allusive · code pour ton nouveau mot de passe", "Salut @{nick},\n\nton code pour choisir un nouveau mot de passe est : {codice}\n\nIl est valable 15 minutes. Si tu ne l'as pas demandé, ignore cet e-mail."],
+  de: ["Allusive · Code für dein neues Passwort", "Hallo @{nick},\n\ndein Code für ein neues Passwort lautet: {codice}\n\nEr ist 15 Minuten gültig. Wenn du ihn nicht angefordert hast, ignoriere diese E-Mail einfach."],
+};
 const ADMIN_EMAIL_AEHTRA = "sascau1607@gmail.com";
 // Accensione/spegnimento del pod RunPod da /pod.html, senza passare dal sito di RunPod.
 let RUNPOD_API_KEY = ""; // su Cloudflare: segreto RUNPOD_API_KEY
@@ -528,7 +633,7 @@ const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers
 // di chi fa cosa nel pannello"). Mai critico: se fallisce non blocca l'azione
 // vera e propria, che è già stata fatta a questo punto.
 // Modelli di testo di Workers AI per la correzione rapida degli indizi: si prova il primo, poi il successivo se non risponde.
-const MODELLI_INDIZI = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.1-8b-instruct"];
+const MODELLI_INDIZI = MODELLI_TESTO_APERTI;
 
 /** 2-3 versioni nuove dell'indizio `i` che passano i controlli rossi del semaforo; null se Workers AI non risponde. */
 async function alternativeIndizio(env, e, i, motivo, ai = env.AI) {
@@ -544,7 +649,7 @@ async function alternativeIndizio(env, e, i, motivo, ai = env.AI) {
   for (const modello of MODELLI_INDIZI) {
     try {
       const r = await ai.run(modello, { messages: [{ role: "system", content: sistema }, { role: "user", content: utente }], max_tokens: 400, temperature: 0.7 });
-      testo = typeof r === "string" ? r : r && (typeof r.response === "string" ? r.response : r.response ? JSON.stringify(r.response) : null);
+      testo = testoRisposta(r) || null;
       if (testo) break;
     } catch (err) { /* modello non disponibile: si prova il successivo */ }
   }
@@ -682,7 +787,7 @@ function calcolaCosti(storicoAsc, tariffaOraria) {
 const enc = (s) => new TextEncoder().encode(s);
 const SOGLIA_MAPPA = 5, OBIETTIVO_SETTIMANA = 100, PREMI_LEGA = [150, 100, 60];
 // ---- Diario di Surrexi scritto dal Worker (6/12/2026) ----
-const DIARIO_MODELLI = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/google/gemma-4-26b-a4b-it"];
+const DIARIO_MODELLI = MODELLI_TESTO_APERTI;
 const DIARIO_INADATTE = /\b(cazz|merd|troi|puttan|stronz|vaffanc|coglion|froci|bastard|zoccol|suicid|porno|stupr|pedofil|sborr|minchi|droga|cocaina|eroina)/i;
 function leggiPaginaDiario(r) {
   let j = r;
@@ -940,7 +1045,7 @@ export class Raccolta extends DurableObject {
       for (const modello of DIARIO_MODELLI) {
         try {
           const r = await ai.run(modello, { messages: [{ role: "user", content: prompt }], max_tokens: 700, temperature: 0.8 });
-          const p = leggiPaginaDiario(r && r.response);
+          const p = leggiPaginaDiario(testoRisposta(r));
           if (p) { pagina = p; fonte = r.cervello || fonte; break; }
         } catch (e) { console.log("DIARIO_AI", modello, String(e)); }
       }
@@ -988,12 +1093,17 @@ export class Raccolta extends DurableObject {
     return { riprovate: attese.length };
   }
   async riempiCodaDaily(usati, tema = temaSettimana()) {
-    const st = this.ctx.storage, coda = ((await st.get("dyCoda")) || []).filter((x) => !usati.has(x));
+    const st = this.ctx.storage, coda = [];
+    for (const x of (await st.get("dyCoda")) || []) {
+      if (usati.has(x)) continue;
+      const v = await st.get("q:" + String(+String(x).replace("aehtra-", "")).padStart(9, "0"));
+      if (EcoR.completoIn6(v)) coda.push(x); // solo enigmi in tutte e 6 le lingue
+    }
     if (coda.length >= 3) return coda;
     const m = await st.list({ prefix: "q:" }), nuovi = [], vecchi = [], temaNuovi = [], temaVecchi = [], ris = await EcoR.idsRiservati(st);
     for (const [, v] of m) {
       if (v.stato !== "ok" || usati.has(v.id) || coda.includes(v.id) || ris.has(v.id)) continue;
-      if (!internazionale(v)) continue; // il Daily è uguale in tutte le lingue
+      if (!internazionale(v) || !EcoR.completoIn6(v)) continue; // il Daily è uguale in tutte le lingue (e c'è in tutte e 6)
       const pd = await st.get("pd:" + String(v.parola).toLowerCase()), giocato = pd && pd.g > 0;
       // tema della settimana: prima gli enigmi del tema, poi tutti gli altri
       if (adattoAlTema(v, tema)) (giocato ? temaVecchi : temaNuovi).push(v.id);
@@ -1457,17 +1567,18 @@ export class Raccolta extends DurableObject {
         let coda = await this.riempiCodaDaily(usati, tema);
         // la coda si riempie giorni prima: quando cambia il tema, si passa avanti un enigma del tema se c'è
         const delTema = [];
-        for (const c of coda) { const v = await st.get("q:" + String(+c.replace("aehtra-", "")).padStart(9, "0")); if (adattoAlTema(v, tema)) delTema.push(c); }
+        for (const c of coda) { const v = await st.get("q:" + String(+c.replace("aehtra-", "")).padStart(9, "0")); if (adattoAlTema(v, tema) && EcoR.completoIn6(v)) delTema.push(c); }
         if (!delTema.length) {
           const ris = await EcoR.idsRiservati(st);
           for (const [, v] of await st.list({ prefix: "q:" })) {
-            if (v.stato === "ok" && !usati.has(v.id) && !coda.includes(v.id) && !ris.has(v.id) && internazionale(v) && adattoAlTema(v, tema)) { delTema.push(v.id); break; }
+            if (v.stato === "ok" && !usati.has(v.id) && !coda.includes(v.id) && !ris.has(v.id) && internazionale(v) && EcoR.completoIn6(v) && adattoAlTema(v, tema)) { delTema.push(v.id); break; }
           }
         }
         coda = [...delTema, ...coda.filter((c) => !delTema.includes(c))];
         while (coda.length && !id) {
           const c = coda.shift(), v = await st.get("q:" + String(+c.replace("aehtra-", "")).padStart(9, "0"));
-          if (v && v.stato === "ok") id = c;
+          // 6 lingue (7/12/2026): il Daily è la stessa parola per tutti, quindi serve in tutte le lingue
+          if (v && v.stato === "ok" && EcoR.completoIn6(v)) id = c;
         }
         if (id) { usati.add(id); await st.put("dy:" + g, id); await st.put("dyUsati", [...usati].slice(-3000)); }
         await st.put("dyCoda", coda);
@@ -1479,14 +1590,15 @@ export class Raccolta extends DurableObject {
         const kd = "q:" + String(+id.replace("aehtra-", "")).padStart(9, "0"), v = await st.get(kd);
         // «Perché questi indizi?»: se il Daily non ha ancora le spiegazioni, le scrive Workers AI una volta sola
         // Cervello unico: le scrive Mira; se era spenta si riprova dopo un'ora
-        if (v && !Array.isArray(v.spiegazioni) && Array.isArray(v.indizi) && Date.now() - (+v.spiegazioniTentate || 0) > 3600000) {
+        if (v && EcoR.completoIn6(v) && !Array.isArray(v.spiegazioni) && Array.isArray(v.indizi) && Date.now() - (+v.spiegazioniTentate || 0) > 3600000) {
           v.spiegazioniTentate = Date.now(); await st.put(kd, v);
           // in sottofondo: il telefono non aspetta (le prende alla prossima apertura del Daily)
           this.ctx.waitUntil((async () => {
             try { prendiSegreti(this.env); const sp = await scriviSpiegazioni(Cervello.aiCervello(this.env, { fetch: (r) => this.fetch(r) }, TOKEN), v); if (sp) { const w = await st.get(kd); if (w) { w.spiegazioni = sp; await st.put(kd, w); } } } catch (e) {}
           })());
         }
-        if (v) { const { segnalati, storia, spiegazioniTentate, ...pulito } = v; enigma = { ...pulito, daily: true }; }
+        // senza tutte e 6 le lingue niente Daily di Surrexi: le app usano il Daily del catalogo (uguale per tutti, tradotto)
+        if (v && EcoR.completoIn6(v)) { const { segnalati, storia, spiegazioniTentate, ...pulito } = v; enigma = { ...pulito, daily: true }; }
       }
       const t = temaSettimana();
       return Response.json({ giorno: g, enigma, temaSettimana: { id: t.id, nome: t.nome, emoji: t.emoji, dal: t.dal } });
@@ -1501,7 +1613,7 @@ export class Raccolta extends DurableObject {
       const enigmi = Object.keys(chiavi).length ? await st.get(Object.values(chiavi)) : new Map(), out = [];
       for (const g of giorni) {
         const v = chiavi[g] && enigmi.get(chiavi[g]);
-        if (!v) continue;
+        if (!v || !EcoR.completoIn6(v)) continue; // quel giorno le app usano il Daily del catalogo
         const { segnalati, storia, ...pulito } = v;
         out.push({ giorno: g, enigma: { ...pulito, daily: true } });
       }
@@ -1512,7 +1624,10 @@ export class Raccolta extends DurableObject {
       const st = this.ctx.storage, g = oggiRoma(); let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
       const chi = String(b.chi || "");
       if (!/^(@[a-z0-9_.]{3,16}|ospite:[a-z0-9-]{8,40})$/.test(chi)) return Response.json({ errore: "chi" }, { status: 400 });
-      const k = "de:" + g + ":" + chi, prima = await st.get(k), idOggi = await st.get("dy:" + g);
+      const k = "de:" + g + ":" + chi, prima = await st.get(k), idDy = await st.get("dy:" + g);
+      // se il Daily di Surrexi di oggi non è in 6 lingue, le app giocano quello del catalogo: niente controllo sull'id
+      const vDy = idDy ? await st.get("q:" + String(+String(idDy).replace("aehtra-", "")).padStart(9, "0")) : null;
+      const idOggi = vDy && EcoR.completoIn6(vDy) ? idDy : null;
       const risolta = !!b.risolta, indizi = Math.floor(+b.indizi || 0), tent = Math.floor(+b.tentativi || 0), sec = Math.floor(+b.secondi || 0);
       let sospetto = "";
       if (idOggi && b.enigma !== idOggi) sospetto = "enigma diverso da quello di oggi";
@@ -3522,6 +3637,17 @@ export class Utenti extends DurableObject {
       if (b.annulla) { l = l.filter((x) => x.id !== b.annulla); await st.put("rprog", l); }
       return J({ programmati: l.map((x) => ({ id: x.id, t: new Date(x.t).toISOString(), a: x.tutti ? "tutti" : "@" + x.nick, monete: x.reg.monete, punti: x.reg.punti || 0, gettoni: x.reg.gettoni, scudi: x.reg.scudi, oggetto: x.reg.oggetto, messaggio: x.reg.messaggio })) });
     }
+    if (p === "admin-push") {
+      if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
+      if (b.invia) {
+        const testi = b.tipo ? MESSAGGI_PUSH[b.tipo] : b.testi;
+        if (!testi || typeof testi.it !== "string" || !testi.it.trim()) return J({ errore: "Messaggio vuoto." }, 400);
+        const pulito = {};
+        for (const l of LINGUE_PUSH) pulito[l] = String(testi[l] || testi.it).trim().slice(0, 240);
+        return J(await inviaPush(this.env, st, pulito));
+      }
+      return J({ telefoni: [...(await st.list({ prefix: "pt:" }))].length, chiave: !!(this.env.APNS_KEY_P8 && this.env.APNS_KEY_ID && this.env.APNS_TEAM_ID) });
+    }
     if (p === "admin-problemi") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
       if (b.id && b.stato) { const k = "bug:" + String(b.id), v = await st.get(k); if (v) { v.stato = b.stato === "risolto" ? "risolto" : "nuovo"; await st.put(k, v); } }
@@ -3668,7 +3794,7 @@ export class Utenti extends DurableObject {
     if (p === "recupera") {
       // idea 97: codice di 6 cifre via email (serve una chiave Resend nei segreti di Cloudflare)
       const email = String(b.email || "").trim().toLowerCase();
-      if (!this.env.RESEND_API_KEY || !this.env.EMAIL_MITTENTE) return J({ errore: "Il recupero della password non è ancora attivo." }, 501);
+      if (!this.env.RESEND_API_KEY) return J({ errore: "Il recupero della password non è ancora attivo." }, 501);
       if (!okMail(email)) return J({ errore: "Email non valida." }, 400);
       const f = await this.tentativi("rc-" + email);
       if (f.n >= 3) return J({ errore: "Hai già chiesto un codice: controlla la posta o riprova tra 10 minuti." }, 429);
@@ -3677,11 +3803,14 @@ export class Utenti extends DurableObject {
       if (rec && rec.provider !== "google" && rec.provider !== "apple") {
         const codice = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
         await st.put("rc:" + email, { h: hex(await crypto.subtle.digest("SHA-256", enc(codice + rec.id))), t: Date.now(), n: 0 });
-        await fetch("https://api.resend.com/emails", {
+        const m = MAIL_RECUPERO[MAIL_RECUPERO[b.lingua] ? b.lingua : "it"];
+        const r = await fetch("https://api.resend.com/emails", {
           method: "POST", headers: { authorization: "Bearer " + this.env.RESEND_API_KEY, "content-type": "application/json" },
-          body: JSON.stringify({ from: this.env.EMAIL_MITTENTE, to: email, subject: "Allusive · codice per la nuova password",
-            text: "Ciao @" + rec.nick + ",\n\nil tuo codice per scegliere una nuova password è: " + codice + "\n\nVale 15 minuti. Se non l'hai chiesto tu, ignora questa email." }),
-        }).catch(() => null);
+          body: JSON.stringify({ from: this.env.EMAIL_MITTENTE || "Allusive <noreply@giveme1m.it>", to: email, subject: m[0],
+            text: m[1].replace("{nick}", rec.nick).replace("{codice}", codice) }),
+        }).catch(e => ({ ok: false, status: 0, text: async () => String(e) }));
+        // esito visibile nei log del Worker (Cloudflare → affinity → Logs) se Resend rifiuta l'invio
+        if (!r.ok) console.log("recupera: Resend ha rifiutato l'invio", r.status, (await r.text()).slice(0, 300));
       }
       // stessa risposta che l'email esista o no (non si scopre chi è registrato)
       return J({ ok: true });
@@ -3726,6 +3855,13 @@ export class Utenti extends DurableObject {
         if (r.errore) return J({errore:r.errore},r.status);
       }
       return J(await Rivali.quadro(st,true));
+    }
+    if (p === "push-token") {
+      // token APNs dell'iPhone (64 caratteri esadecimali): serve per la notifica Daily mandata dal pannello admin
+      const t = String(b.token || "").toLowerCase();
+      if (!/^[0-9a-f]{64,200}$/.test(t)) return J({ errore: "Token non valido." }, 400);
+      await st.put("pt:" + t, { id: s.id, l: String(b.lingua || "it").slice(0, 2), t: Date.now() });
+      return J({ ok: true });
     }
     if (p === "io") return J({ profilo: this.pub(s.u), salvataggio: (await st.get("d:" + s.id)) || null, economia: EcoL.vista(await EcoL.leggi(st, s.id)) });
     {
@@ -3823,6 +3959,8 @@ export class Utenti extends DurableObject {
       via.push("blk:" + id);
       for (const pre of ["pw:", "pm:"]) for (const [k] of await st.list({ prefix: pre })) if (k.endsWith(":" + id)) via.push(k);
       for (const [k, x] of await st.list({ prefix: "s:" })) if (x && x.id === id) via.push(k);
+      // codici per le notifiche push di questo account (l'informativa privacy dice che spariscono con l'account)
+      for (const [k, x] of await st.list({ prefix: "pt:" })) if (x && x.id === id) via.push(k);
       for (const k of via) await st.delete(k);
       return J({ ok: true, cancellate: via.length });
     }
@@ -7174,6 +7312,23 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "backup-ora" && req.method === "POST") return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/backup", { method: "POST", body: JSON.stringify({ data: oggiRoma() + "-" + new Date().toISOString().slice(11, 16).replace(":", "") }) }));
       if (cosa === "ripristina" && req.method === "POST") return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/ripristina", { method: "POST", body: await req.text() }));
       if (cosa === "problemi") return ut.fetch(new Request("https://x/api/acc/admin-problemi", { method: "POST", body: req.method === "POST" ? await req.text() : "{}", headers: { "x-admin": TOKEN } }));
+      if (cosa === "push") {
+        // GET: quanti telefoni e se la chiave APNs c'è (più i messaggi pronti); POST: invia {tipo} oppure {testi}
+        if (req.method !== "POST") {
+          const j = await (await ut.fetch(new Request("https://x/api/acc/admin-push", { method: "POST", body: "{}", headers: { "x-admin": TOKEN } }))).json();
+          return J({ ...j, pronti: MESSAGGI_PUSH });
+        }
+        const corpo = await req.json().catch(() => ({}));
+        const r = await ut.fetch(new Request("https://x/api/acc/admin-push", { method: "POST", body: JSON.stringify({ invia: true, tipo: corpo.tipo, testi: corpo.testi }), headers: { "x-admin": TOKEN } }));
+        registraAzioneAdmin(rac, ctx, chiAdmin, "notifica a tutti: " + (corpo.tipo || String(corpo.testi && corpo.testi.it || "").slice(0, 40)));
+        return r;
+      }
+      if (cosa === "push-traduci" && req.method === "POST") {
+        const corpo = await req.json().catch(() => ({}));
+        const testo = String(corpo.testo || "").trim().slice(0, 240);
+        if (!testo) return J({ errore: "Scrivi prima il messaggio." }, 400);
+        return J({ testi: await traduciPush(env, testo) });
+      }
       if (cosa === "errori") return rac.fetch(new Request("https://x/api/errori"));
       if (cosa === "uso") return rac.fetch(new Request("https://x/api/uso"));
       if (cosa === "versione" && req.method === "POST") return rac.fetch(new Request("https://x/api/versione", { method: "POST", body: await req.text() }));

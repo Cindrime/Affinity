@@ -10,6 +10,7 @@ import 'minigiochi.dart' show giocaPersonale;
 import 'negozio.dart' show Intestazione;
 import 'partita.dart';
 import '../servizi/lingua.dart';
+import '../servizi/categorie_nomi.dart';
 
 /// Allenamento vero (dicembre 2026): enigmi del tema in cui vai peggio (o di quello che
 /// scegli), un po' sotto il tuo livello, con i progressi del tema e un piccolo premio.
@@ -71,7 +72,7 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
       final r = await Navigator.of(context).push<bool>(MaterialPageRoute(
         builder: (_) => SchermataPartita(
           gioco: g, enigma: e, modo: Modo.classic,
-          titolo: 'ALLENAMENTO · ${tema.toUpperCase()}',
+          titolo: tr('ALLENAMENTO · {tema}', {'tema': nomeCategoria(tema).toUpperCase()}),
           allenamentoOffline: offline,
           onFine: (p) {
             _m.registraAllenamento(tema, trovata: p.risolta, indizi: p.indiziUsati);
@@ -120,15 +121,15 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
                   tema == null
                       ? tr('Gioca ancora qualche partita: poi capisco in che tema allenarti.')
                       : _daDebole && tema == g.temaDebole
-                          ? tr('Ti alleni su «{tema}»: è il tema dove trovi meno parole. Enigmi un po\' più facili del solito, per prendere il ritmo.', {'tema': tema})
-                          : tr('Ti alleni su «{tema}». Enigmi un po\' più facili del solito, per prendere il ritmo.', {'tema': tema}),
+                          ? tr('Ti alleni su «{tema}»: è il tema dove trovi meno parole. Enigmi un po\' più facili del solito, per prendere il ritmo.', {'tema': nomeCategoria(tema)})
+                          : tr('Ti alleni su «{tema}». Enigmi un po\' più facili del solito, per prendere il ritmo.', {'tema': nomeCategoria(tema)}),
                   style: const TextStyle(color: kTesto, fontSize: 15, height: 1.4))),
               ])),
               if (tema != null) ...[
                 const SizedBox(height: 12),
                 BarraAllenamento(tema: tema, stat: s),
                 const SizedBox(height: 14),
-                PulsanteOro(tr('Allenati su «{tema}»', {'tema': tema}), onTap: _allenati),
+                PulsanteOro(tr('Allenati su «{tema}»', {'tema': nomeCategoria(tema)}), onTap: _allenati),
                 const SizedBox(height: 6),
                 Text(tr('Ogni parola trovata: 8 monete con 1-2 indizi, 5 con più indizi.'),
                     textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 12.5)),
@@ -194,7 +195,7 @@ class BarraAllenamento extends StatelessWidget {
       margin: compatta ? const EdgeInsets.only(bottom: 8) : EdgeInsets.zero,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text(tema, style: serif(compatta ? 16 : 18))),
+          Expanded(child: Text(nomeCategoria(tema), style: serif(compatta ? 16 : 18))),
           if (meglio != null && meglio != 0)
             Text(meglio > 0 ? '▲ +$meglio%' : '▼ $meglio%',
                 style: TextStyle(color: meglio > 0 ? const Color(0xFF8EE6B0) : const Color(0xFFFF9B9B), fontWeight: FontWeight.w700)),
@@ -208,7 +209,7 @@ class BarraAllenamento extends StatelessWidget {
         Text(
           s == null || s.partite == 0
               ? tr('Ancora nessuna partita di allenamento su questo tema.')
-              : tr('{pct}% trovate in {partite} {testo} · {mediaIndizi} indizi in media{testo2}', {'pct': pct, 'partite': s.partite, 'testo': s.partite == 1 ? 'partita' : 'partite', 'mediaIndizi': s.mediaIndizi.toStringAsFixed(1), 'testo2': prima == null ? '' : tr(' · prima {prima}%', {'prima': prima})}),
+              : tr('{pct}% trovate in {partite} {testo} · {mediaIndizi} indizi in media{testo2}', {'pct': pct, 'partite': s.partite, 'testo': trN(s.partite, 'partita', 'partite'), 'mediaIndizi': s.mediaIndizi.toStringAsFixed(1), 'testo2': prima == null ? '' : tr(' · prima {prima}%', {'prima': prima})}),
           style: const TextStyle(color: kSmorto, fontSize: 12.5),
         ),
       ]),

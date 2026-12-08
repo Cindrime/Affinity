@@ -45,8 +45,8 @@ class _SchermataStagioneState extends State<SchermataStagione> {
         child: SafeArea(
           child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
             TestataScena(arte: 'anfiteatro', child: Row(children: [
-              IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-              Expanded(child: Text(tr('Stagione {n}', {'n': n}), style: serif(24))),
+              IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+              Expanded(child: ParoleIntere(tr('Stagione {n}', {'n': n}), righe: 2, allineamento: TextAlign.start, stile: serif(24))),
               TextButton.icon(
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataArchivio(gioco: g))),
                 icon: const Icon(Icons.inventory_2_outlined, color: kOroChiaro, size: 18),
@@ -111,7 +111,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                         const SizedBox(width: 10),
                         Expanded(child: Text(
                             i == sett
-                                ? tr('Capitolo {i}: si svela tra {giorniAlCapitolo} {testo}', {'i': i + 1, 'giorniAlCapitolo': Stagioni.giorniAlCapitolo(), 'testo': Stagioni.giorniAlCapitolo() == 1 ? 'giorno' : 'giorni'})
+                                ? trN(Stagioni.giorniAlCapitolo(), 'Capitolo {i}: si svela tra {n} giorno', 'Capitolo {i}: si svela tra {n} giorni', {'i': i + 1})
                                 : tr('Capitolo {i}: settimana {i}', {'i': i + 1}),
                             style: const TextStyle(color: kSmorto))),
                       ]),
@@ -172,7 +172,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                             size: 16,
                             color: pr.stagioneRitirati.contains(l) ? const Color(0xFF7BE0A0) : kOroChiaro),
                         Text(Stagioni.descrizionePremio(l),
-                            textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(color: kSmorto, fontSize: 10)),
+                            textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(color: kSmorto, fontSize: Scala.minima)),
                       ]),
                     ),
                   ),
@@ -210,8 +210,8 @@ class SchermataArchivio extends StatelessWidget {
         child: SafeArea(
           child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
             TestataScena(arte: 'anfiteatro', child: Row(children: [
-              IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-              Expanded(child: Text(tr('Archivio delle stagioni'), style: serif(22))),
+              IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+              Expanded(child: ParoleIntere(tr('Archivio delle stagioni'), righe: 2, allineamento: TextAlign.start, stile: serif(22))),
             ])),
             if (l.isEmpty)
               MessaggioScena(icona: Icons.history, child: Text(tr('A fine stagione ritroverai qui la tua medaglia e tutti i capitoli della storia.'), style: TextStyle(color: kTesto))),

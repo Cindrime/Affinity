@@ -1,3 +1,5 @@
+import 'testo.dart';
+
 /// Un enigma: la parola da indovinare e 5 indizi, dal più vago alla definizione.
 class Enigma {
   final String id;
@@ -58,8 +60,26 @@ class Enigma {
     return x != null && (x['accettate'] as List?)?.isNotEmpty == true && ((x['indizi'] as List?)?.length ?? 0) >= 3;
   }
 
+  /// La parola in italiano (chiave comune per mappa, statistiche e server), in qualunque lingua si giochi.
+  String get parolaItaliana {
+    if (lingua == 'it') return parola;
+    final acc = lingue['it']?['accettate'];
+    return acc is List && acc.isNotEmpty ? acc.first.toString().trim().toLowerCase() : parola;
+  }
+
+  /// Le 6 lingue del gioco.
+  static const lingueGioco = ['it', 'en', 'es', 'pt', 'fr', 'de'];
+
+  /// Si può giocare davvero in [l]: l'etichetta lo permette E c'è la versione in quella lingua.
+  /// Un enigma senza traduzione non esce mai nelle altre lingue (prima restava in italiano).
+  bool disponibileIn(String l) => giocabileIn(l) && haLingua(l);
+
+  /// Ha la versione in tutte e 6 le lingue (serve per Daily, duelli e tornei).
+  bool get inTutteLeLingue => internazionale && lingueGioco.every(haLingua);
+
   /// Lo stesso enigma nella lingua [l]: parola, indizi, forme e spiegazioni in quella lingua.
-  /// Se la traduzione manca resta com'è (di solito italiano).
+  /// Se la traduzione manca resta com'è (di solito italiano): per sapere se si può giocare
+  /// in [l] usare [disponibileIn].
   Enigma inLingua(String l) {
     if (l == lingua || !haLingua(l)) return this;
     final x = lingue[l]!;
@@ -67,16 +87,45 @@ class Enigma {
     // la versione attuale resta tra le lingue, così si può tornare indietro
     final tutte = {
       ...lingue,
-      lingua: {'accettate': {parola, ...forme}.toList(), 'indizi': indizi, if (spiegazioni.isNotEmpty) 'spiegazioni': spiegazioni},
+      lingua: {
+        'accettate': {parola, ...forme}.toList(), 'indizi': indizi,
+        if (spiegazioni.isNotEmpty) 'spiegazioni': spiegazioni,
+        if (spiegazione != null) 'definizione': spiegazione,
+      },
     };
+    final def = x['definizione'];
     return Enigma(
       id: id, parola: acc.first, indizi: [for (final i in x['indizi'] as List) i.toString()], difficolta: difficolta,
       forme: acc, daily: daily, autore: autore, tema: tema,
+      // la definizione di fine partita: quella della lingua, altrimenti l'ultimo indizio (mai l'italiano)
+      spiegazione: def is String && def.trim().isNotEmpty ? def : null,
       spiegazioni: [for (final i in x['spiegazioni'] as List? ?? const []) i.toString()],
       portata: portata, motivoPortata: motivoPortata, categoria: categoria, sottocategoria: sottocategoria,
       lingue: tutte, lingua: l,
     );
   }
+
+  /// Copia con indizi (e spiegazioni) nuovi nella lingua [l] (correzioni dell'admin, scritte in italiano):
+  /// se l'enigma ora è in un'altra lingua, la correzione va nella sua versione [l] e quella mostrata resta.
+  Enigma conIndizi(String l, List<String> nuovi, List<String> nuoveSpiegazioni) {
+    if (l == lingua) {
+      return copia(indizi: nuovi, spiegazioni: nuoveSpiegazioni);
+    }
+    final x = Map<String, dynamic>.from(lingue[l] ?? {'accettate': [parola, ...forme]});
+    x['indizi'] = nuovi;
+    x['spiegazioni'] = nuoveSpiegazioni;
+    return copia(lingue: {...lingue, l: x});
+  }
+
+  /// Copia con alcuni campi cambiati (le lingue restano sempre).
+  Enigma copia({List<String>? indizi, List<String>? spiegazioni, String? portata, String? motivoPortata,
+          Map<String, Map<String, dynamic>>? lingue}) =>
+      Enigma(
+        id: id, parola: parola, indizi: indizi ?? this.indizi, difficolta: difficolta, forme: forme, daily: daily,
+        autore: autore, spiegazione: spiegazione, tema: tema, spiegazioni: spiegazioni ?? this.spiegazioni,
+        portata: portata ?? this.portata, motivoPortata: motivoPortata ?? this.motivoPortata,
+        categoria: categoria, sottocategoria: sottocategoria, lingue: lingue ?? this.lingue, lingua: lingua,
+      );
 
 
   /// L'ultimo indizio è quasi una definizione: si mostra a fine partita.
@@ -157,5 +206,11 @@ class Enigma {
     'impossible': 'Impossibile',
   };
 
-  String get nomeDifficolta => nomiDifficolta[difficolta] ?? difficolta;
+  /// Il nome della difficoltà nella lingua del giocatore (null se sconosciuta).
+  static String? nomeDifficoltaDi(Object? d) {
+    final n = nomiDifficolta[d];
+    return n == null ? null : traduciMotore(n, const {});
+  }
+
+  String get nomeDifficolta => nomeDifficoltaDi(difficolta) ?? difficolta;
 }

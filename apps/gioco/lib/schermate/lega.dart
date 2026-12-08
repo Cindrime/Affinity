@@ -59,7 +59,7 @@ class _SchermataLegaState extends State<SchermataLega> {
             onRefresh: _aggiorna,
             child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
               TestataScena(arte: 'anfiteatro', child: Row(children: [
-                IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+                IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
                 Expanded(child: Text(tr('Lega della settimana'), style: serif(24))),
               ])),
               if (!g.account.registrato && widget.prova == null)
@@ -91,7 +91,7 @@ class _SchermataLegaState extends State<SchermataLega> {
                         style: const TextStyle(color: kTesto, fontSize: 12.5)),
                     const SizedBox(height: 6),
                     Text(
-                        tr('Fino a 30 giocatori di livello simile. Partita trovata: da 60 punti (1 indizio) a 20; Daily +20. {testo}', {'testo': giorni == null ? '' : tr('Finisce tra {giorni} {testo}.', {'giorni': giorni, 'testo': giorni == 1 ? 'giorno' : 'giorni'})}),
+                        tr('Fino a 30 giocatori di livello simile. Partita trovata: da 60 punti (1 indizio) a 20; Daily +20. {testo}', {'testo': giorni == null ? '' : tr('Finisce tra {giorni} {testo}.', {'giorni': giorni, 'testo': trN(giorni, 'giorno', 'giorni')})}),
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: kSmorto, fontSize: 12.5, height: 1.35)),
                     const SizedBox(height: 10),
@@ -125,7 +125,7 @@ class _SchermataLegaState extends State<SchermataLega> {
                       Expanded(
                           child: Text('@${membri[i]['nick']}',
                               style: TextStyle(color: kTesto, fontWeight: membri[i]['io'] == true ? FontWeight.w800 : FontWeight.w600))),
-                      Text('${membri[i]['partite']} partite  ', style: const TextStyle(color: kSmorto, fontSize: 12)),
+                      Text('${trN(membri[i]['partite'] as num, '{n} partita', '{n} partite')}  ', style: const TextStyle(color: kSmorto, fontSize: 12)),
                       Text('${membri[i]['punti']}', style: const TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w800)),
                     ]),
                   ),

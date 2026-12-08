@@ -20,7 +20,9 @@ class _IntroAnimataState extends State<IntroAnimata> with SingleTickerProviderSt
   @override
   void initState() {
     super.initState();
-    if (widget.animata) {
+    // con «Riduci movimento» il logo compare già fermo
+    final ridotto = WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations;
+    if (widget.animata && !ridotto) {
       _c.forward();
     } else {
       _c.value = 1;

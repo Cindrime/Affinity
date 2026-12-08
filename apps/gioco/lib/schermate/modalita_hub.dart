@@ -71,7 +71,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Questa settimana non ci sono ancora enigmi dei giocatori.'))));
       return;
     }
-    await _partita(e, titolo: 'ENIGMA DELLA SETTIMANA · @${e.autore == 'aehtra' ? 'Surrexi' : e.autore}');
+    await _partita(e, titolo: tr('ENIGMA DELLA SETTIMANA · @{autore}', {'autore': e.autore == 'aehtra' ? 'Surrexi' : e.autore}));
   }
 
   @override
@@ -82,9 +82,9 @@ class _SchermataModalitaState extends State<SchermataModalita> {
       backgroundColor: kInchiostro,
       body: Cosmo(scena: 'atlante', child: SafeArea(child: Column(children: [
         TestataScena(arte: 'atlante', child: Row(children: [
-          IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
+          IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
           Expanded(child: Text(widget.soloFocus ? tr('Solo Mode') : tr('Modalità'), style: serif(23, color: kOroTitolo))),
-          Padding(padding: const EdgeInsets.only(right: 16), child: Text('${g.catalogo.totale} enigmi',
+          Padding(padding: const EdgeInsets.only(right: 16), child: Text(trN(g.catalogo.totale, '{n} enigma', '{n} enigmi'),
             style: const TextStyle(color: kCiano, fontSize: 11.5, fontWeight: FontWeight.w700))),
         ])),
         Expanded(child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
@@ -93,7 +93,8 @@ class _SchermataModalitaState extends State<SchermataModalita> {
             child: GestureDetector(
               onTap: dailyFatta ? null : _daily,
               child: Container(
-                height: 126,
+                // cresce se il testo è lungo (tedesco, testo grande) invece di uscire dal riquadro
+                constraints: const BoxConstraints(minHeight: 126),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(21),
                   border: Border.all(color: dailyFatta ? const Color(0xFF7169A3) : kOroChiaro, width: 1.3),
@@ -158,7 +159,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
               immagine: kImgArte('carta_infinito'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataInfinito(gioco: g)))),
           ]),
           _SezioneApribile(titolo: tr('Altri modi di giocare'), descrizione: tr('Categorie, Lampo, Allenamento e altro'), figli: [
-            CartaPortale(titolo: tr('Categorie'), descrizione: '${g.categorie.tassonomia.length} argomenti', icona: Icons.category_rounded, accento: kCiano, larghezza: _w,
+            CartaPortale(titolo: tr('Categorie'), descrizione: trN(g.categorie.tassonomia.length, '{n} argomento', '{n} argomenti'), icona: Icons.category_rounded, accento: kCiano, larghezza: _w,
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataCategorie(gioco: g)))),
             if (nuovo != null)
               CartaPortale(titolo: tr('Nuovi enigmi'), descrizione: tr('Appena creati da Surrexi'), icona: Icons.auto_awesome, accento: const Color(0xFFC9AEFF), larghezza: _w,

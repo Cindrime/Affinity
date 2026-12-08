@@ -41,7 +41,7 @@ class ParolaCalda {
     final h = oggi.codeUnits.fold(7, (a, b) => (a * 31 + b) & 0x7fffffff);
     for (var i = 0; i < calde.length; i++) {
       final p = calde[(h + i) % calde.length];
-      final e = g.catalogo.liberi.where((x) => x.parola == p && !g.progressi.risolti.contains(x.id) && !g.catalogoFermi.contains(x.id)).firstOrNull;
+      final e = g.catalogo.liberi.where((x) => x.parolaItaliana == p && !g.progressi.risolti.contains(x.id) && !g.catalogoFermi.contains(x.id)).firstOrNull;
       if (e != null) return e;
     }
     return null;

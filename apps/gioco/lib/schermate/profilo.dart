@@ -138,7 +138,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
       [tr('Parole trovate'), '$trovate', Icons.auto_awesome],
       [tr('Partite giocate'), '${pr.partite}', Icons.sports_esports_outlined],
       [tr('Vittorie'), '${pr.percentualeVittorie}%', Icons.emoji_events_outlined],
-      [tr('Media tentativi'), pr.mediaTentativi == 0 ? '—' : pr.mediaTentativi.toStringAsFixed(1).replaceAll('.', ','), Icons.ads_click],
+      [tr('Media tentativi'), pr.mediaTentativi == 0 ? '—' : Lingua.decimale(pr.mediaTentativi, 1), Icons.ads_click],
       [tr('Al primo colpo'), '${pr.perfetti}', Icons.bolt],
       [tr('Serie Daily'), tr('{serieDaily} · rec. {recordSerie}', {'serieDaily': pr.serieDaily, 'recordSerie': pr.recordSerie}), Icons.local_fire_department_outlined],
     ];
@@ -229,9 +229,9 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                     if (_scheda == 1) ...[
                     const SizedBox(height: 12),
                     Row(children: [
-                      Expanded(child: _Capsula(figlio: Monete(pr.monete, dimensione: 16), etichetta: 'monete')),
+                      Expanded(child: _Capsula(figlio: Monete(pr.monete, dimensione: 16), etichetta: tr('monete'))),
                       const SizedBox(width: 8),
-                      Expanded(child: _Capsula(figlio: Text('${pr.perfetti}', style: serif(18, spacing: 0)), etichetta: 'perfetti')),
+                      Expanded(child: _Capsula(figlio: Text('${pr.perfetti}', style: serif(18, spacing: 0)), etichetta: tr('perfetti'))),
                       const SizedBox(width: 8),
                       Expanded(child: _Capsula(figlio: Text('${pr.recordSerie}', style: serif(18, spacing: 0)), etichetta: tr('record serie'))),
                     ]),
@@ -291,10 +291,16 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                 if (_scheda == 0) ...[
                 const SizedBox(height: 10),
                 CartaDestinazione(
-                  titolo: tr('La tua costellazione'), descrizione: tr('{risolti} parole trovate, una stella per ciascuna.', {'risolti': pr.risolti.length}),
+                  titolo: tr('La tua costellazione'),
+                  // G5: chi ha appena installato non vede «0 parole trovate» ma un invito a giocare
+                  descrizione: pr.risolti.isEmpty
+                      ? tr('Il cielo è ancora buio. Trova la tua prima parola e si accende la prima stella.')
+                      : tr('{risolti} parole trovate, una stella per ciascuna.', {'risolti': pr.risolti.length}),
                   arte: kImgArte('atlante'), icona: Icons.auto_awesome_rounded,
-                  accento: kCiano, azione: tr('Esplora le tue stelle'),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  accento: kCiano, azione: pr.risolti.isEmpty ? tr('Gioca il primo enigma') : tr('Esplora le tue stelle'),
+                  onTap: pr.risolti.isEmpty
+                      ? () => Navigator.of(context).popUntil((r) => r.isFirst)
+                      : () => Navigator.of(context).push(MaterialPageRoute(
                     builder: (_) => SchermataRaccolta(gioco: g))),
                 ),
                 const SizedBox(height: 8),
@@ -312,7 +318,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Color(0xFF3F3578))),
                   leading: const Icon(Icons.history, color: kOro),
                   title: Text(tr('Storico partite'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                  subtitle: Text(tr('{storico} partite registrate', {'storico': pr.storico.length}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+                  subtitle: Text(pr.storico.isEmpty ? tr('Ancora nessuna partita') : trN(pr.storico.length, '{n} partita registrata', '{n} partite registrate'), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                   trailing: const Icon(Icons.chevron_right, color: kOroChiaro),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataStorico(gioco: g))),
                 ),
@@ -325,7 +331,8 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                   physics: const NeverScrollableScrollPhysics(),
                   mainAxisSpacing: 8,
                   crossAxisSpacing: 8,
-                  mainAxisExtent: 82 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0),
+                  // col testo grande le etichette lunghe (tedesco) vanno su due righe: la casella si alza
+                  mainAxisExtent: (MediaQuery.textScalerOf(context).scale(1) > 1.05 ? 100 : 82) * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0),
                   children: [
                     for (final s in statistiche)
                       Container(
@@ -343,7 +350,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                           Expanded(
                             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text(s[1] as String, style: serif(18, color: kOroTitolo, spacing: 0)),
-                              Text(s[0] as String, style: const TextStyle(color: kSmorto, fontSize: 12)),
+                              ParoleIntere(s[0] as String, righe: 2, allineamento: TextAlign.start, stile: const TextStyle(color: kSmorto, fontSize: 12)),
                             ]),
                           ),
                         ]),
@@ -450,7 +457,7 @@ class _Capsula extends StatelessWidget {
           color: const Color(0x55110E26),
           border: Border.all(color: const Color(0xFF3F3578)),
         ),
-        child: Column(children: [figlio, Text(etichetta, style: const TextStyle(color: kSmorto, fontSize: 11))]),
+        child: Column(children: [figlio, ParoleIntere(etichetta, righe: 2, stile: const TextStyle(color: kSmorto, fontSize: 11))]),
       );
 }
 
@@ -481,9 +488,9 @@ class _CartaTrofeo extends StatelessWidget {
           const SizedBox(height: 4),
           Text(t.nome, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
               style: TextStyle(color: vinto ? kTesto : kSmorto, fontSize: 11.5, fontWeight: FontWeight.w600)),
-          Text(vinto ? (t.coppa ? 'vinta' : 'ottenuta') : t.come,
+          Text(vinto ? (t.coppa ? tr('vinta') : tr('ottenuta')) : t.come,
               maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
-              style: TextStyle(color: vinto ? kOro : const Color(0xFF7D76A0), fontSize: 10, height: 1.2)),
+              style: TextStyle(color: vinto ? kOro : const Color(0xFFA39DC6), fontSize: Scala.minima, height: 1.2)),
         ]),
       );
 }
@@ -516,7 +523,7 @@ class _Medaglia extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: presa ? kTesto : kSmorto, fontSize: 11.5)),
-        Text(presa ? 'ottenuta' : '$trovate/$soglia', style: TextStyle(color: presa ? kOro : const Color(0xFF7D76A0), fontSize: 11)),
+        Text(presa ? tr('ottenuta') : '$trovate/$soglia', style: TextStyle(color: presa ? kOro : const Color(0xFFA39DC6), fontSize: 11)),
       ]),
     );
   }
@@ -543,8 +550,8 @@ class _CartaPersonaggio extends StatelessWidget {
             ]),
           ),
           Text(p.nome, style: serif(13, color: sbloccato ? kOro : kSmorto, spacing: .1)),
-          Text(sbloccato ? (p.campo.isEmpty ? p.carattere.split(',').first : p.campo) : tr('a {sblocco} parole', {'sblocco': p.sblocco}),
-              maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kSmorto, fontSize: 10.5)),
+          Text(sbloccato ? tr(p.campo.isEmpty ? p.carattere.split(',').first : p.campo) : tr('a {sblocco} parole', {'sblocco': p.sblocco}),
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kSmorto, fontSize: Scala.minima)),
         ]),
       );
 }
@@ -622,7 +629,7 @@ class _Personalizza extends StatelessWidget {
                   ),
                   alignment: Alignment.bottomCenter,
                   padding: const EdgeInsets.only(bottom: 4),
-                  child: Text('${s.video != null ? '▶ ' : ''}${s.nome}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 10.5)),
+                  child: Text('${s.video != null ? '▶ ' : ''}${s.nome}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: Scala.minima)),
                 ),
               ),
           for (final s in [...sfondiProfilo]..sort((a, b) => a.livello.compareTo(b.livello)))
@@ -643,8 +650,8 @@ class _Personalizza extends StatelessWidget {
                 alignment: Alignment.bottomCenter,
                 padding: const EdgeInsets.only(bottom: 4),
                 child: p.livello < s.livello
-                    ? Text(tr('Liv. {livello}', {'livello': s.livello}), style: const TextStyle(color: kSmorto, fontSize: 10.5))
-                    : Text(s.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 10.5)),
+                    ? Text(tr('Liv. {livello}', {'livello': s.livello}), style: const TextStyle(color: kSmorto, fontSize: Scala.minima))
+                    : Text(s.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: Scala.minima)),
               ),
             ),
         ], 100),
@@ -756,7 +763,7 @@ class _Personalizza extends StatelessWidget {
             Center(
               child: switch (cat) {
                 'aure' => AuraCosmetica(aura: c, dimensione: 120, child: AvatarCornice(cornice: p.cornice, ritratto: p.ritratto, dimensione: 120, vivo: true)),
-                'vittorie' => TitoloVittoria(testo: 'VITTORIA', stile: serif(40), vittoria: c),
+                'vittorie' => TitoloVittoria(testo: tr('VITTORIA'), stile: serif(40), vittoria: c),
                 'scie' => ScieDito(
                     scia: c,
                     child: Container(

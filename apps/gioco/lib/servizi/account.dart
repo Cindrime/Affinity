@@ -326,6 +326,9 @@ class Account {
   }
 
   /// Usa i progressi dell'account se sono più avanti di quelli sul telefono.
+  /// Solo per le prove: come al login, applica un salvataggio dell'account.
+  void riprendiPerProva(Object? salvataggio) => _riprendi(salvataggio);
+
   void _riprendi(Object? salvataggio) {
     if (salvataggio is! Map) return;
     final d = salvataggio['dati'];
@@ -336,7 +339,9 @@ class Account {
       // vale la copia più recente: così un salvataggio vecchio sull'account non riporta indietro
       // il telefono (per esempio il premio dei 7 giorni appena ritirato)
       final suo = (n['aggiornato'] as num? ?? 0).toInt();
-      final piuRecente = suo > 0 ? suo > progressi.aggiornato : ((n['punti'] ?? 0) as int) > progressi.punti;
+      // …oppure quella più avanti nel gioco: l'esperienza non cala mai, quindi più punti = copia più avanzata.
+      // (QA 7/12: dopo Esci il telefono vuoto risultava «più recente» e al nuovo accesso azzerava l'account.)
+      final piuRecente = (suo > 0 && suo > progressi.aggiornato) || ((n['punti'] ?? 0) as num) > progressi.punti;
       if (piuRecente || _p.getBool('allusive-web-ripristino') == true) {
         final mio = nick;
         final accesso = progressi.accessoUltimo, serie = progressi.accessoSerie, daily = progressi.ultimaDaily;
@@ -443,7 +448,8 @@ class Account {
     await _dimentica();
     progressi.applica({});
     progressi.nome = tr('Ospite');
-    await progressi.salva();
+    // il telefono vuoto non deve mai sembrare più nuovo del salvataggio dell'account
+    await progressi.salva(vuoto: true);
   }
 
   /// Cancella l'account dal server (e i progressi del telefono): non si può annullare.

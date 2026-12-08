@@ -20,7 +20,9 @@ from avvolgi import scansiona, sembra_testo  # noqa: E402
 # Cataloghi scritti in italiano nel codice e tradotti dove si mostrano (nome, testo, rarità…):
 # ogni frase per il giocatore che contengono è una chiave da tradurre.
 CATALOGHI = ['lib/servizi/premi.dart', 'lib/schermate/party_dati.dart',
-             'lib/widget/avatar.dart']
+             'lib/widget/avatar.dart',
+             # commenti dei personaggi del motore (tradotti con traduciMotore → tr)
+             '../../packages/motore_gioco/lib/src/commenti.dart']
 # svela_dati.dart non c'è: ogni lingua ha già il suo indovinello di Svela scritto a parte.
 
 LINGUE = ['en', 'es', 'pt', 'fr', 'de']
@@ -55,8 +57,25 @@ def valore(lit):
     return ''.join(out)
 
 
+# Il motore (packages/motore_gioco) scrive le battute dei personaggi con la sua `traduciMotore`,
+# che l'app collega a tr(): anche quelle frasi sono chiavi da tradurre.
+MOTORE = '../../packages/motore_gioco/lib'
+
+
 def frasi_del_codice(radice='lib'):
     trovate = {}
+    for p in [os.path.join(c, f) for c, _, fs in os.walk(MOTORE) for f in sorted(fs) if f.endswith('.dart')]:
+        src = open(p, encoding='utf8').read()
+        if 'traduciMotore' not in src:
+            continue
+        for lit in scansiona(src):
+            t = lit[4]
+            if lit[3] or '$' in t or not sembra_testo(t):
+                continue
+            riga = src[src.rfind('\n', 0, lit[0]) + 1:lit[0]]
+            if riga.lstrip().startswith(('import', '//')) or lit[0] < src.find('static const aehtra'):
+                continue
+            trovate.setdefault(valore(lit), p)
     for cartella, _, files in os.walk(radice):
         for f in sorted(files):
             if not f.endswith('.dart'):
@@ -71,12 +90,26 @@ def frasi_del_codice(radice='lib'):
                     continue
                 if m.group(1):
                     # trN(n, 'uno', 'molti'): le prime due stringhe dopo il numero
+                    # (il numero può contenere stringhe, es. m['parole']: si salta fino alla prima virgola fuori dalle parentesi)
+                    resto, prof, virgola = src[m.end():m.end() + 2000], 0, 0
+                    for i, ch in enumerate(resto):
+                        if ch in '([{':
+                            prof += 1
+                        elif ch in ')]}':
+                            prof -= 1
+                        elif ch == ',' and prof == 0:
+                            virgola = i
+                            break
+                    lits = [x for x in lits if x[0] > virgola]
                     for lit in lits[:2]:
                         trovate.setdefault(valore(lit), p)
                 elif lits[0][0] == 0 or src[m.end():m.end() + lits[0][0]].strip() == '':
                     trovate.setdefault(valore(lits[0]), p)
     for p in CATALOGHI:
         src = open(p, encoding='utf8').read()
+        if p.endswith('commenti.dart'):
+            # solo le battute del Regista (i temi dei personaggi sono chiavi interne)
+            src = ' ' * src.index('class Regista') + src[src.index('class Regista'):]
         for lit in scansiona(src):
             t = lit[4]
             if lit[3] or '$' in t or not (sembra_testo(t) or re.fullmatch(r'[A-ZÀ-Ý][a-zà-ÿ]+', t)):
@@ -85,6 +118,16 @@ def frasi_del_codice(radice='lib'):
             if riga.lstrip().startswith(('import', '//')) or 'assets/' in t:
                 continue
             trovate.setdefault(valore(lit), p)
+    # frasi del motore tradotte con traduciMotore('...') (aiuti extra della partita…)
+    for cartella, _, files in os.walk('../../packages/motore_gioco/lib'):
+        for f in sorted(files):
+            if not f.endswith('.dart'):
+                continue
+            src = open(os.path.join(cartella, f), encoding='utf8').read()
+            for m in re.finditer(r'\btraduciMotore\(', src):
+                lits = [x for x in scansiona(src[m.end():m.end() + 400])]
+                if lits and lits[0][0] == 0:
+                    trovate.setdefault(valore(lits[0]), f)
     # zone «no-tr» degli altri file (missioni, skin, pacchetti…)
     for cartella, _, files in os.walk(radice):
         for f in files:

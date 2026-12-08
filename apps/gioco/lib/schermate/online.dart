@@ -336,7 +336,7 @@ Future<void> giocaControLoki(BuildContext context, Gioco g) async {
       gioco: g,
       enigma: e,
       modo: Modo.classic,
-      titolo: 'DUELLO · LOKI',
+      titolo: tr('DUELLO · LOKI'),
       sopra: _BarraLoki(secondi: secondiLoki),
       onFine: (p) {
         if (p.risolta && p.durata.inSeconds < secondiLoki) {

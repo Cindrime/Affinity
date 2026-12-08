@@ -24,9 +24,6 @@ import '../widget/avatar.dart';
 import '../widget/orbi.dart';
 import '../widget/vfx_cosmici.dart' show ApparizioneCosmica;
 import 'admin.dart';
-import 'filo.dart';
-import 'mappa.dart';
-import 'costellazione_personale.dart';
 import 'negozio.dart';
 import 'partita.dart';
 import 'profilo.dart';
@@ -34,38 +31,26 @@ import 'prova.dart';
 import 'amici.dart';
 import 'detective.dart';
 import '../servizi/copertine_casi.dart';
-import 'diario.dart';
-import 'infinito.dart';
-import 'lega.dart';
 import 'modalita.dart';
 import 'benvenuto.dart' show rottaBenvenuto;
 import 'online.dart';
-import 'stagione.dart';
-import 'party.dart';
 import 'ruota.dart';
-import 'minigiochi.dart';
-import 'avventura.dart';
-import 'stanze.dart';
 import 'tutorial.dart';
-import 'bacheca.dart';
 import 'modalita_hub.dart';
 import 'altre_modalita.dart';
 import 'party_hub.dart';
 import 'competizioni_hub.dart';
 import 'club.dart';
-import 'categorie.dart';
 import 'parla_aethra.dart';
 import 'posta.dart';
 import 'impostazioni.dart';
 import '../servizi/posta.dart';
-import '../widget/ritratto_vivo.dart';
-import '../servizi/premi.dart' show premiBacheca;
-import '../servizi/stagioni.dart';
 import '../servizi/diagnostica.dart';
 import '../servizi/parola_calda.dart';
 import '../servizi/tema_festa.dart';
 import '../widget/particelle_festa.dart';
 import '../servizi/lingua.dart';
+import '../servizi/date_lingua.dart';
 
 /// Home nello stile del gioco web: intestazione con monete e livello, hero con il
 /// castello e la rete, il grande GIOCA, le schede illustrate e la barra in basso.
@@ -289,7 +274,7 @@ class _SchermataHomeState extends State<SchermataHome> {
           testo: [
             tr('🎮 {sett} partite in {giorni} giorni', {'sett': sett.length, 'giorni': giorni}),
             tr('🏆 {vinte} parole trovate ({length}%)', {'vinte': vinte.length, 'length': (100 * vinte.length / sett.length).round()}),
-            if (vinte.isNotEmpty) tr('💡 {replaceAll} indizi in media', {'replaceAll': indizi.toStringAsFixed(1).replaceAll('.', ',')}),
+            if (vinte.isNotEmpty) tr('💡 {replaceAll} indizi in media', {'replaceAll': Lingua.decimale(indizi, 1)}),
             if (veloce != null) tr('⚡ La più veloce: «{p}» in {s} s', {'p': veloce['p'], 's': veloce['s']}),
             tr('Surrexi: «{frase}»', {'frase': frase}),
           ].join('\n'),
@@ -335,7 +320,7 @@ class _SchermataHomeState extends State<SchermataHome> {
       onTap: DateTime.now().isBefore(da) ? null : () async {
         await Navigator.of(context).push(MaterialPageRoute<bool>(
           builder: (_) => SchermataPartita(gioco:g,enigma:enigma,modo:Modo.classic,
-            titolo:'ALLENAMENTO',pistaAllenamento:Tentativo(dati[1],pct,0)),
+            titolo:tr('ALLENAMENTO'),pistaAllenamento:Tentativo(dati[1],pct,0)),
         ));
         if (mounted) setState(() {});
       },
@@ -644,12 +629,14 @@ class _SchermataHomeState extends State<SchermataHome> {
                   const SizedBox(width: 8),
                   GestureDetector(
                     onTap: _negozio,
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    behavior: HitTestBehavior.opaque,
+                    child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                       Monete(pr.monete, dimensione: 15),
                       const SizedBox(height: 2),
                       Text('LV ${pr.livello} · ${pr.punti} XP',
-                          style: const TextStyle(color: Color(0xFFB9B2DF), fontSize: 10, letterSpacing: 1.2)),
-                    ]),
+                          style: const TextStyle(color: Color(0xFFB9B2DF), fontSize: Scala.minima, letterSpacing: 1.2)),
+                    ])),
                   ),
                   const SizedBox(width: 10),
                   _Menu(
@@ -882,8 +869,8 @@ class _HeroState extends State<_Hero> {
             chiaveTitolo: _titoloOrbe,
             rivelazioneTitolo: trasformando && classificata ? fuocoSulTitolo(t) : null,
             chiaveScritta: _iniziale ? null : classificata ? 'home.orbe.classificata' : 'home.orbe.classica',
-            titolo: _iniziale ? 'SOLO' : classificata ? Scritte.t('home.orbe.classificata', 'CLASSIFICATA') : Scritte.t('home.orbe.classica', 'CLASSICA'),
-            sotto: _iniziale ? 'ENIGMA ${widget.enigmiSoloRisolti! + 1} DI ${widget.totaleSolo}' : classificata ? '1V1' : Scritte.t('home.orbe.classica.sotto', 'ONLINE · 1 CONTRO 1'),
+            titolo: _iniziale ? 'SOLO' : classificata ? Scritte.t('home.orbe.classificata', tr('CLASSIFICATA')) : Scritte.t('home.orbe.classica', tr('CLASSICA')),
+            sotto: _iniziale ? tr('ENIGMA {numero} DI {totale}', {'numero': widget.enigmiSoloRisolti! + 1, 'totale': widget.totaleSolo}) : classificata ? '1V1' : Scritte.t('home.orbe.classica.sotto', tr('ONLINE · 1 CONTRO 1')),
             trama: Aspetto.orbe == kImgSfondo ? _scena(!_iniziale && classificata && !trasformando ? 'anfiteatro' : 'osservatorio') : Aspetto.orbe,
             secondaTrama: trasformando && Aspetto.orbe == kImgSfondo ? _scena('anfiteatro') : null,
             targhetta: Aspetto.orbe == kImgSfondo && TemaFesta.attivo != null,
@@ -941,7 +928,7 @@ class _PulsanteRuotaHome extends StatelessWidget {
   final VoidCallback onTap;
   const _PulsanteRuotaHome({required this.onTap});
   @override
-  Widget build(BuildContext context) => Semantics(button: true, label: tr('Ruota della fortuna'),
+  Widget build(BuildContext context) => Semantics(button: true, label: tr('Ruota delle stelle'),
     child: InkWell(customBorder: const CircleBorder(), onTap: onTap,
       child: Image.asset('assets/grafica/arte/ruota_astrale.webp', width: 74, height: 74)));
 }
@@ -972,11 +959,16 @@ class _OrbeAccessoHome extends StatelessWidget {
           child: OrbeInFormazione(tempo: tempo, gruppo: gruppo, evoluta: evoluta,
             scena: scena, segno: segno, colore: colore, medaglione: TemaFesta.medaglione(posto))),
         const SizedBox(height: 7),
-        FittedBox(fit: BoxFit.scaleDown, child: ScrittaStile(titolo, chiave: chiave, style: serif(17, spacing: 0))),
-        if (bloccata)
-          Text(Scritte.t('home.bloccata', tr('Dopo il Solo')), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: kOroChiaro))
-        else
-          Text(sotto, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: kTesto)),
+        // la Home non scorre: col testo grande le scritte sotto gli orbi crescono al massimo del 15%
+        // e vanno a capo solo tra le parole («Tournamen-ts» su iPhone SE, prova di dicembre 2026)
+        MediaQuery.withClampedTextScaling(maxScaleFactor: 1.15, child: Column(children: [
+          // un filo di spazio tra le tre scritte: «Wettbewerbe» e «Solo-Modus» non si toccano
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: FittedBox(fit: BoxFit.scaleDown, child: ScrittaStile(titolo, chiave: chiave, style: serif(17, spacing: 0)))),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: ParoleIntere(bloccata ? Scritte.t('home.bloccata', tr('Dopo il Solo')) : sotto, righe: 2,
+              stile: TextStyle(fontSize: 12, height: 1.15, color: bloccata ? kOroChiaro : kTesto))),
+        ])),
       ])));
   }
 }
@@ -1010,11 +1002,12 @@ class _ModalitaHomeChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           child: InkWell(
             borderRadius: BorderRadius.circular(20), onTap: onTap,
-            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Row(mainAxisSize: MainAxisSize.min, children: [
+            // almeno 44 punti di altezza, la misura minima di un tasto consigliata da Apple
+            child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(icona, size: 15, color: selezionata ? const Color(0xFF28183C) : kCiano),
               const SizedBox(width: 5),
               Text(testo, style: TextStyle(color: selezionata ? const Color(0xFF28183C) : kTesto, fontSize: 12, fontWeight: FontWeight.w800)),
-            ])),
+            ]))),
           ),
         ),
       );
@@ -1088,7 +1081,7 @@ class _Dock extends StatelessWidget {
               Icon(icona, size: 23, color: attiva ? kOroChiaro : const Color(0xFFB7A9E8)),
               const SizedBox(height: 3),
               Text(titolo, maxLines: 1, style: TextStyle(
-                fontSize: 10.5, fontWeight: FontWeight.w700,
+                fontSize: Scala.minima, fontWeight: FontWeight.w700,
                 color: attiva ? kOroChiaro : const Color(0xFFB7A9E8))),
             ]),
           ),
@@ -1149,8 +1142,8 @@ class _AccessoAethra extends StatelessWidget {
               const Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _FiligranaAethra()))),
             ]),
           )),
-          Text(tr('Surrexi'), textAlign: TextAlign.center, style: serif(16, color: kOroChiaro, spacing: .02)
-              .copyWith(height: 1, fontWeight: FontWeight.w700)),
+          FittedBox(fit: BoxFit.scaleDown, child: Text(tr('Surrexi'), textAlign: TextAlign.center, maxLines: 1,
+              style: serif(16, color: kOroChiaro, spacing: .02).copyWith(height: 1, fontWeight: FontWeight.w700))),
         ]),
       ),
     ),
@@ -1275,9 +1268,8 @@ class _SchedaProva extends StatelessWidget {
 
 String _finoA(String iso) {
   final d = DateTime.tryParse(iso)?.toLocal();
-  if (d == null) return 'presto';
-  const giorni = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'];
-  return tr('{weekday} alle {hour}:{padLeft}', {'weekday': giorni[d.weekday - 1], 'hour': d.hour, 'padLeft': d.minute.toString().padLeft(2, '0')});
+  if (d == null) return tr('presto');
+  return tr('{weekday} alle {hour}:{padLeft}', {'weekday': DateLingua.giorno(d.weekday), 'hour': d.hour, 'padLeft': d.minute.toString().padLeft(2, '0')});
 }
 
 /// Riquadro in evidenza in Home (eventi a tempo, speciali delle feste).

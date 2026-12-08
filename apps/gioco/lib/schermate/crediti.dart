@@ -3,22 +3,24 @@ import '../tema.dart';
 import '../versione.dart';
 import '../servizi/lingua.dart';
 
-/// Crediti e licenze (dicembre 2026): le attribuzioni richieste dalle licenze dei dati e dei modelli,
-/// più l'elenco automatico delle licenze dei componenti Flutter.
+/// Crediti e licenze (rivisti l'8/12/2026): le attribuzioni richieste dalle licenze dei dati, dei modelli,
+/// delle immagini e della musica, più l'elenco automatico delle licenze dei componenti Flutter.
+/// Tenere allineato con CREDITI.txt e con le pagine legali (strumenti/legale/testi.py).
 class SchermataCrediti extends StatelessWidget {
   const SchermataCrediti({super.key});
 
   static List<(String, String)> get voci => <(String, String)>[
-    (tr('Colonna sonora e suoni di gioco'), tr('Musica originale per Allusive. Registrazioni strumentali di Versilian Studios e dei collaboratori di VSCO 2 Community Edition, CC0 1.0.')),
-    (tr('Caratteri tipografici'), tr('DM Sans e Cormorant Garamond. SIL Open Font License 1.1.')),
-    (tr('Vettori delle parole'), tr('Derivati da fastText cc.it.300 (Facebook AI Research), licenza CC BY-SA 3.0. I vettori del gioco sono un\'opera derivata distribuita con la stessa licenza.')),
-    (tr('Dizionario, definizioni e sinonimi'), tr('Wikizionario italiano (it.wiktionary.org) tramite wiktextract e kaikki.org, licenza CC BY-SA 4.0. Le equivalenze tra parole e il dizionario sono opere derivate con la stessa licenza.')),
-    (tr('Frasi enciclopediche'), tr('SQuAD-it (Università di Roma Tor Vergata), licenza CC BY-SA 4.0; frasi di Wikipedia in italiano dal dataset «dialettometro», CC BY-SA 4.0.')),
-    (tr('Frasi di esempio'), tr('Tatoeba (tatoeba.org), contributori di Tatoeba, licenza CC BY 2.0 FR.')),
-    (tr('Paesi e capitali'), tr('«countries» di mledoze, licenza ODbL 1.0.')),
-    (tr('Comuni italiani'), tr('«comuni-italiani» di Michele Locati, dati ISTAT, licenza CC BY 4.0.')),
-    (tr('Lessico di informatica'), tr('MDN Web Docs in italiano (CC BY-SA 2.5), corso di C (CC BY 4.0) e documentazione di progetti con licenze MIT, BSD e Apache 2.0.')),
-    (firmaSurrexi, tr('Surrexi è la chatbot di Allusive. Modello linguistico basato su Qwen3.5-9B (© Alibaba Cloud, licenza Apache 2.0), con ulteriore addestramento per Allusive. Voce basata su Qwen3-TTS (Apache 2.0). Cindrime non è affiliata né sponsorizzata da Alibaba Cloud.')),
+    (tr("Musica e suoni"), tr("Musica originale composta per Allusive con i campioni strumentali di VSCO 2 Community Edition (Versilian Studios e collaboratori), CC0 1.0.")),
+    (tr("Caratteri tipografici"), tr("DM Sans e Cormorant Garamond, SIL Open Font License 1.1.")),
+    (tr("Parole e vettori nelle 6 lingue"), tr("Frequenze e vettori delle parole addestrati da noi con fastText (Facebook AI Research, licenza MIT) su testi della Leipzig Corpora Collection, CC BY. D. Goldhahn, T. Eckart, U. Quasthoff, «Building Large Monolingual Dictionaries at the Leipzig Corpora Collection: From 100 to 200 Languages», LREC 2012.")),
+    (tr("Frasi usate per creare gli enigmi"), tr("Tatoeba (tatoeba.org), contributori di Tatoeba, CC BY 2.0 FR; UD Italian-MarkIT (Paccosi, Palmero Aprosio, Tonelli), CC BY 4.0.")),
+    (tr("Relazioni tra le parole"), tr("MultiWordNet (Fondazione Bruno Kessler), CC BY 3.0; Princeton WordNet 3.0, licenza WordNet.")),
+    (tr("Paesi, capitali e comuni"), tr("«countries» di mledoze, licenza ODbL 1.0; «comuni-italiani» di Michele Locati, dati ISTAT, licenza CC BY 4.0.")),
+    (firmaSurrexi, tr("Surrexi, la guida di Allusive, è basata su un modello linguistico della famiglia Qwen (© Alibaba Cloud, licenza Apache 2.0), modificato con un nostro ulteriore addestramento, e gira sui nostri server con llama.cpp (licenza MIT). Allusive non è affiliato né sponsorizzato da Alibaba Cloud.")),
+    (tr("Immagini create con IA"), tr("Carte, sfondi, temi delle feste, premi e copertine dei casi Detective sono generati con FLUX.1 [schnell] (Black Forest Labs), licenza Apache 2.0.")),
+    (tr("Animazioni create con IA"), tr("Gli sfondi animati sono generati da una macchina con LTX-Video (Lightricks), LTXV Open Weights License; ognuno porta la scritta «Animazione creata con IA».")),
+    (tr("Testi automatici del server"), tr("Traduzioni, diario di Surrexi, testi dei temi delle feste e proposte di indizi sono preparati con Cloudflare Workers AI usando Mistral Small 3.1 (Mistral AI) e Qwen3 30B A3B (Alibaba Cloud), entrambi con licenza Apache 2.0, M2M100 (Meta, MIT) e BGE-M3 (BAAI, MIT).")),
+    (tr("Codice dell’app"), tr("Allusive è scritto con Flutter (Google, licenza BSD) e pacchetti open source: l’elenco completo, con il testo di ogni licenza, è nel tasto qui sotto.")),
   ];
 
   @override
@@ -28,7 +30,7 @@ class SchermataCrediti extends StatelessWidget {
         body: Cosmo(scena: 'atlante', child: ListView(padding: const EdgeInsets.all(16), children: [
           Text(firmaAllusive, style: serif(24)),
           const SizedBox(height: 8),
-          Text(tr('Qui trovi gli autori e le licenze dei dati, dei modelli e della musica del gioco.'),
+          Text(tr("Gli autori e le licenze dei dati, dei modelli, delle immagini e della musica usati nel gioco."),
               style: TextStyle(color: kSmorto, height: 1.4)),
           const SizedBox(height: 12),
           for (final (titolo, testo) in voci)

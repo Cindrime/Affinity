@@ -1,0 +1,47 @@
+# Vettori italiani nostri (fastText MIT su Leipzig news 2023, CC BY), sui server di GitHub: niente Thunder.
+# Parte quando cambia strumenti/lingue/vettori_it/avvia.txt sul ramo; rifà vocabolario, vettori,
+# evidenze e percentuali, scrive il confronto e mette tutto in un commit sullo stesso ramo.
+# Non tocca main: l'unione si fa solo dopo il sì di Andrei sul confronto.
+name: vettori-italiani
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['strumenti/lingue/vettori_it/avvia.txt']
+permissions:
+  contents: write
+jobs:
+  vettori:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - name: Programmi
+        run: pip install -q fasttext-wheel "numpy<2"
+      - name: Frasi Leipzig (italiano, news 2023, 1M, CC BY)
+        run: |
+          mkdir -p /tmp/lavoro
+          curl -sfL --retry 3 https://downloads.wortschatz-leipzig.de/corpora/ita_news_2023_1M.tar.gz \
+            | tar -xzO --wildcards '*-sentences.txt' > /tmp/lavoro/frasi.txt
+          wc -l /tmp/lavoro/frasi.txt
+      - name: Copia dei file attuali (per il confronto)
+        run: mkdir -p /tmp/vecchi && cp apps/gioco/assets/dati/vocabolario.txt apps/gioco/assets/dati/affinita.bin /tmp/vecchi/
+      - name: Addestramento e vocabolario
+        run: python3 strumenti/lingue/vettori_it/addestra.py /tmp/lavoro/frasi.txt /tmp/lavoro
+      - name: Plurali, evidenze e percentuali
+        run: |
+          python3 strumenti/lingue/forme_it.py
+          VETTORI_IT_TUTTE=/tmp/lavoro python3 strumenti/prepara_evidenze_affinita.py
+          node strumenti/prepara_percentuali.mjs
+      - name: Confronto
+        run: node strumenti/lingue/vettori_it/confronta.mjs /tmp/vecchi apps/gioco/assets/dati > strumenti/lingue/vettori_it/confronto.md && head -20 strumenti/lingue/vettori_it/confronto.md
+      - name: Salva sul ramo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add apps/gioco/assets/dati data/affinita strumenti/lingue/vettori_it/confronto.md
+          git commit -m "Vettori italiani nostri (Leipzig, CC BY): vocabolario, vettori, percentuali e confronto [no release]"
+          git push origin HEAD:${GITHUB_REF_NAME}

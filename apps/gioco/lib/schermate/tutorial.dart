@@ -101,7 +101,8 @@ class _SchermataTutorialState extends State<SchermataTutorial> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Image.asset(kImgPersonaggio('aehtra', _passo.isEven ? 'parla' : 'base'), height: gioca ? 90 : 150),
+                Image.asset(kImgPersonaggio('aehtra', _passo.isEven ? 'parla' : 'base'),
+                  height: gioca ? 90 : MediaQuery.sizeOf(context).width < 360 ? 108 : 150),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Container(
@@ -111,7 +112,7 @@ class _SchermataTutorialState extends State<SchermataTutorial> {
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: kCiano.withValues(alpha: .6)),
                     ),
-                    child: Text(_battuta, style: const TextStyle(color: kTesto, fontSize: 15, height: 1.35)),
+                    child: ParoleIntere(_battuta, allineamento: TextAlign.start, stile: const TextStyle(color: kTesto, fontSize: 15, height: 1.35)),
                   ),
                 ),
               ]),

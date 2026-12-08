@@ -6,9 +6,9 @@ mostrato nell'app: è la nota di licenza conservata nel repository.
 
 ## Modello linguistico di base
 
-Il modello linguistico di Surrexi è stato addestrato a partire dal modello
-open source Qwen3.5-9B (© Alibaba Cloud; sul pod nella versione quantizzata
-RedHatAI/Qwen3.5-9B-quantized.w4a16), rilasciato sotto licenza
+Il modello linguistico di Surrexi è stato addestrato a partire da un modello
+open source della famiglia Qwen (© Alibaba Cloud; da dicembre 2026
+Qwen4-35B-A3B, prima Qwen3.5-9B), rilasciato sotto licenza
 Apache License 2.0 (<https://www.apache.org/licenses/LICENSE-2.0>), poi
 sottoposto a un ulteriore addestramento e affinamento specifico per
 diventare Surrexi. Il nome "Surrexi", l'app Allusive, il suo codice, i suoi
@@ -17,18 +17,15 @@ non sono affiliati né sponsorizzati da Alibaba Cloud o dal progetto Qwen.
 
 Copia della licenza Apache 2.0: <https://www.apache.org/licenses/LICENSE-2.0>
 
-## Voce
-
-La voce di Surrexi usa Qwen3-TTS-12Hz-1.7B-Base (© Alibaba Cloud), licenza
-Apache License 2.0.
+Il testo mostrato ai giocatori sta in Impostazioni → Crediti e licenze
+(apps/gioco/lib/schermate/crediti.dart); privacy e termini in strumenti/legale/.
 
 ## Dati con licenza «stessa licenza» (CC BY-SA)
 
-I vettori delle parole (da fastText cc.it.300, CC BY-SA 3.0), il dizionario e le
-equivalenze (da Wikizionario, CC BY-SA 4.0) e le frasi da SQuAD-it e Wikipedia
-(CC BY-SA 4.0) sono opere derivate: si ridistribuiscono con la stessa licenza e
-con l'attribuzione, che l'app mostra in Impostazioni → Crediti e licenze.
-L'elenco completo delle fonti è in CREDITI.txt nella repo del server.
+Dall'8/12/2026 nell'app non ci sono più dati CC BY-SA: anche i vettori italiani sono
+addestrati da noi su Leipzig (CC BY), come le altre 5 lingue.
+Wikizionario, SQuAD-it e Wikipedia non sono più nell'app (8/12/2026); i vecchi file del
+gioco web (diz/, neural/) restano nel repository ma il server non li pubblica più.
 
 ## Dati non più usati
 

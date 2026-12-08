@@ -28,3 +28,9 @@ NOTICE.md
 consegna/
 
 strumenti/web/
+diz/
+neural/
+data/knowledge.p*.json
+lezioni_informatica.json
+lezioni_informatica_pratica.json
+lezioni_storia_cultura.json

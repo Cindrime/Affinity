@@ -4,6 +4,7 @@ import '../servizi/dati.dart';
 import '../tema.dart';
 import 'partita.dart';
 import '../servizi/lingua.dart';
+import '../servizi/date_lingua.dart';
 
 /// Archivio dei Daily (proposta F3, 6/12/2026): i Daily degli ultimi 30 giorni.
 /// Un giorno saltato si può recuperare: conta per la serie (così non si spezza per sbaglio),
@@ -20,9 +21,6 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
   List<(String, Enigma)>? _giorni;
   bool _inCorso = false;
 
-  static const _mesi = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
-  static const _settimana = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'];
-
   @override
   void initState() {
     super.initState();
@@ -36,8 +34,8 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
 
   String _data(String giorno, {bool lunga = false}) {
     final d = DateTime.parse(giorno);
-    final breve = '${d.day} ${_mesi[d.month - 1]}';
-    return lunga ? '${_settimana[d.weekday - 1]} $breve' : breve;
+    final breve = '${d.day} ${DateLingua.meseBreve(d.month)}';
+    return lunga ? '${DateLingua.giorno(d.weekday)} $breve' : breve;
   }
 
   Future<void> _gioca(String giorno, Enigma e) async {
@@ -60,7 +58,7 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
     if (!mounted) return;
     setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(serie > 0
-        ? tr('Daily del {giorno} recuperato. Serie: {serie} {testo}.', {'giorno': _data(giorno), 'serie': serie, 'testo': serie == 1 ? 'giorno' : 'giorni'})
+        ? tr('Daily del {giorno} recuperato. Serie: {serie} {testo}.', {'giorno': _data(giorno), 'serie': serie, 'testo': trN(serie, 'giorno', 'giorni')})
         : tr('Daily del {giorno} giocato.', {'giorno': _data(giorno)}))));
   }
 
@@ -68,24 +66,28 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
   Widget build(BuildContext context) {
     final giorni = _giorni;
     final pr = g.progressi;
-    final mancanti = giorni == null ? 0 : giorni.where((x) => !pr.dailyGiocato(x.$1)).length;
+    // «saltati» solo i giorni dopo il primo Daily giocato: a un giocatore nuovo non si dice che ne ha saltati 30 (QA 7/12)
+    final primo = pr.giorniDaily.keys.fold<String?>(null, (a, b) => a == null || b.compareTo(a) < 0 ? b : a);
+    final mancanti = giorni == null || primo == null ? 0 : giorni.where((x) => x.$1.compareTo(primo) > 0 && !pr.dailyGiocato(x.$1)).length;
     return Scaffold(
       backgroundColor: kInchiostro,
       body: Cosmo(scena: 'atlante', child: SafeArea(child: Column(children: [
         TestataScena(arte: 'atlante', child: Row(children: [
-          IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
+          IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
           Expanded(child: Text(tr('Archivio Daily'), style: serif(23, color: kOroTitolo))),
         ])),
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 10, 18, 6),
           child: Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(tr('Serie attuale: {serieDaily} {testo}', {'serieDaily': pr.serieDaily, 'testo': pr.serieDaily == 1 ? 'giorno' : 'giorni'}), style: serif(17, color: kOroChiaro)),
+            Text(tr('Serie attuale: {serieDaily} {testo}', {'serieDaily': pr.serieDaily, 'testo': trN(pr.serieDaily, 'giorno', 'giorni')}), style: serif(17, color: kOroChiaro)),
             const SizedBox(height: 4),
             Text(
               giorni == null
                   ? tr('Carico gli ultimi 30 giorni…')
+                  : primo == null
+                      ? tr('Qui trovi i Daily degli ultimi 30 giorni. Valgono per la serie, ma senza bonus del Daily e senza classifica.')
                   : mancanti == 0
-                      ? tr('Hai giocato tutti i Daily degli ultimi 30 giorni.')
+                      ? tr('Nessun Daily saltato. Puoi giocare anche quelli dei giorni prima: valgono per la serie, ma senza bonus del Daily e senza classifica.')
                       : tr('Hai saltato {mancanti} Daily: recuperali per tenere viva la serie. Valgono per la serie, ma senza bonus del Daily e senza classifica.', {'mancanti': mancanti}),
               style: const TextStyle(color: kSmorto, fontSize: 12.5),
             ),

@@ -263,7 +263,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
       if (round < 0 && s['ioHost'] == true) ...[
         const SizedBox(height: 14),
         Text(mancanti == 0 ? tr('Il tavolo è pronto') :
-          tr('Mancano {mancanti} {testo}. Se avvii ora, il tavolo si completa con altri giocatori.', {'mancanti': mancanti, 'testo': mancanti == 1 ? 'giocatore' : 'giocatori'}),
+          tr('Mancano {mancanti} {testo}. Se avvii ora, il tavolo si completa con altri giocatori.', {'mancanti': mancanti, 'testo': trN(mancanti, 'giocatore', 'giocatori')}),
           textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
         const SizedBox(height: 7),
         PulsanteOro(tr('Avvia la partita'), onTap: () => _chiama('stanza-avvia')),
@@ -284,7 +284,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
             tr('Enigma {e}{testo}', {'e': (e['round'] as num) + 1, 'testo': due ? ' · A ${e['A']} – B ${e['B']}${e['vince'] == '-' ? ' · pari' : ' · vince ${e['vince']}'}' : ''}),
             style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
         for (final r in e['righe'] as List)
-          Text('@${(r as Map)['nick']}: ${r['valore'] >= 100 ? 'trovata' : '${r['valore']}%'}${due ? '' : ' · +${r['punti']}'}',
+          Text('@${(r as Map)['nick']}: ${r['valore'] >= 100 ? tr('trovata') : '${r['valore']}%'}${due ? '' : ' · +${r['punti']}'}',
               style: const TextStyle(color: kSmorto, fontSize: 13.5)),
       ],
     ]);

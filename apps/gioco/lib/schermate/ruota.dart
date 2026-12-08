@@ -42,7 +42,7 @@ String probabilitaRuota() {
   }).join(' · ');
 }
 
-/// Ruota della fortuna: un giro gratis al giorno guardando un video, oppure 50 monete.
+/// Ruota delle stelle: un giro gratis al giorno guardando un video, oppure 50 monete.
 class SchermataRuota extends StatefulWidget {
   final Gioco gioco;
   const SchermataRuota({super.key, required this.gioco});
@@ -178,7 +178,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 4, 16, 0),
                   child: Row(children: [
-                    IconButton(onPressed: _gira ? null : () => Navigator.pop(context),
+                    IconButton(tooltip: tr('Indietro'), onPressed: _gira ? null : () => Navigator.pop(context),
                       icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
                     const Spacer(),
                     Monete(_p.monete, dimensione: 16),
@@ -256,7 +256,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                     const SizedBox(width: 12),
                     Expanded(child: _AzioneRuota(
                       icona: Icons.auto_awesome_rounded,
-                      titolo: '50 MONETE',
+                      titolo: tr('50 MONETE'),
                       dettaglio: _p.monete >= 50 ? tr('Gira ancora') : tr('Monete insufficienti'),
                       evidenza: true,
                       onTap: !_gira && _p.monete >= 50 ? () => _giro(gratis: false) : null,
@@ -292,7 +292,8 @@ class _AzioneRuota extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
         child: Container(
-          height: 68, padding: const EdgeInsets.symmetric(horizontal: 10),
+          constraints: const BoxConstraints(minHeight: 68),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(18),
             gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
               colors: evidenza ? const [Color(0xFF55428D), Color(0xFF2A2455), Color(0xFF352249)] : const [Color(0xFF303049), Color(0xFF202037)]),
@@ -305,8 +306,8 @@ class _AzioneRuota extends StatelessWidget {
               FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
                 child: Text(titolo, maxLines: 1, style: const TextStyle(color: kTesto, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: .5))),
               const SizedBox(height: 2),
-              Text(dettaglio, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: kSmorto, fontSize: 10)),
+              Text(dettaglio, maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: kSmorto, fontSize: Scala.minima)),
             ])),
           ]),
         ),

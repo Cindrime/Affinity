@@ -3,7 +3,6 @@ import 'dati.dart';
 import 'stagioni.dart';
 import 'lingua.dart';
 import 'studio_remoto.dart';
-import 'lingua.dart';
 
 // Collezione Allusive Studio: 30 badge, 30 medaglie, 30 trofei (si vincono giocando),
 // 30 cornici e 30 ritratti (si sbloccano col livello, i meno rari anche in negozio),

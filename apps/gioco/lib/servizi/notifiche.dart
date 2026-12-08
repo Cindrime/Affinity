@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
@@ -67,6 +68,28 @@ class Notifiche {
       return true;
     } catch (_) {
       return false;
+    }
+  }
+
+  static const _chiaveChiesta = 'affinity-notifica-chiesta';
+
+  /// Andrei (8/12/2026): nessuna voce nel gioco. Alla fine del primo Daily giocato si chiede una
+  /// sola volta il permesso di iOS; se c'è, il promemoria del Daily parte alle 19:00 locali (o
+  /// all'ora già scelta in passato). Spegnerla o cambiarla si fa dalle impostazioni dell'iPhone.
+  static Future<void> dopoDaily(SharedPreferences p) async {
+    if (kIsWeb || (p.getBool(_chiaveChiesta) ?? false)) return;
+    await p.setBool(_chiaveChiesta, true);
+    if (!await imposta(p, ora(p) ?? 19)) await p.remove(_chiave);
+  }
+
+  /// Token APNs dell'iPhone per le notifiche mandate dal pannello admin (null se Apple non lo dà,
+  /// per esempio nelle build installate a mano senza il permesso push).
+  static Future<String?> tokenPush() async {
+    if (kIsWeb || _prova || !Platform.isIOS) return null;
+    try {
+      return await const MethodChannel('allusive/push').invokeMethod<String>('tokenPush').timeout(const Duration(seconds: 20));
+    } catch (_) {
+      return null;
     }
   }
 

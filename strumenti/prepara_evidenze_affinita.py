@@ -30,12 +30,22 @@ for parola, vicine in editor['vicinanzeSolo'].items():
 for e in catalogo['enigmi'] + catalogo['classicaExtra']:
     extra.update(e['forme'])
 # Il dizionario mobile è un sottoinsieme del modello di gioco originale a 300 dimensioni.
-knowledge = json.loads(b''.join(p.read_bytes() for p in sorted((ROOT/'data').glob('knowledge.p*.json'))))
+# Vettori di tutte le parole: quelli nostri (Leipzig, VETTORI_IT_TUTTE=cartella con tutte.txt/tutte.bin)
+# oppure, se manca, il vecchio modello a 300 dimensioni del gioco web.
+import os
+_fonte = os.environ.get('VETTORI_IT_TUTTE')
+if _fonte:
+    _parole_tutte = Path(_fonte, 'tutte.txt').read_text().split('\n')
+    full_vec = Path(_fonte, 'tutte.bin').read_bytes()
+    knowledge = {'words': _parole_tutte}
+else:
+    knowledge = json.loads(b''.join(p.read_bytes() for p in sorted((ROOT/'data').glob('knowledge.p*.json'))))
+    full_vec = base64.b64decode(knowledge['vectors'])
+DIM = len(full_vec) // len(knowledge['words'])
 all_words = {w:i for i,w in enumerate(knowledge['words'])}
 for e in catalogo['enigmi'] + revisioni:
     for clue in e.get('indizi') or []:
         extra.update(w for w in re.findall(r'[^\W\d_]+',clue.lower()) if w in all_words)
-full_vec = base64.b64decode(knowledge['vectors'])
 del knowledge
 indice = {w: i for i, w in enumerate(parole)}
 indice.update((w, len(parole) + i) for i, w in enumerate(sorted(extra - indice.keys())))
@@ -116,7 +126,7 @@ out.mkdir(exist_ok=True)
 with (out/'vettori-extra.bin').open('wb') as file:
     for w in nomi[len(parole):]:
         i = all_words.get(w)
-        file.write(bytes(300) if i is None else full_vec[i*300:i*300+300])
+        file.write(bytes(DIM) if i is None else full_vec[i*DIM:i*DIM+DIM])
 # File statici piccoli: per una nuova soluzione il Worker legge un solo frammento.
 for shard in range(64):
     righe={}

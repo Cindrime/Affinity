@@ -3,8 +3,6 @@ import 'package:motore_gioco/motore_gioco.dart';
 import 'aehtra_gioco.dart';
 import 'dati.dart';
 import 'lingua.dart';
-import 'lingua.dart';
-import 'lingua.dart';
 
 /// Un indizio del giallo: vero se porta davvero al colpevole, falso se è una pista sbagliata.
 class IndizioGiallo {

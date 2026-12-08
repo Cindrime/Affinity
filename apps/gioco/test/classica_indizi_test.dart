@@ -427,7 +427,11 @@ void main() {
     await tester.tap(find.text('Rientra nel duello'));
     for (var i=0;i<8;i++) { await tester.pump(const Duration(milliseconds:150)); }
     expect(find.text('Record · vetro · 57,00% · Fuocherello'),findsOneWidget);
-    expect(find.text('Ultimo · fuoco · 1,61%'),findsOneWidget);
+    // l'ultima parola: freccia in giù (il record era prima), numero piccolo, parola e temperatura
+    expect(find.text('1,61'),findsOneWidget);
+    expect(find.text('fuoco'),findsWidgets); // anche nella costellazione
+    expect(find.text(' · Freddo'),findsOneWidget);
+    expect(find.byIcon(Icons.arrow_downward_rounded),findsOneWidget);
     expect(find.text(g.catalogo.perId(enigma)!.indizi[1]),findsOneWidget);
     expect(tester.takeException(),isNull);
     await tester.pumpWidget(const SizedBox());
@@ -492,7 +496,7 @@ void main() {
     await tester.tap(find.text('Invia'));
     await tester.pump();
     expect(partita.tentativi.last.parola, 'calice');
-    expect(find.text('+38,90 punti'), findsOneWidget);
+    expect(find.text('+38,54 punti'), findsOneWidget);
     expect(find.text('calice · Hai trovato un tipo più specifico'), findsOneWidget);
     final scia = find.descendant(of: find.byType(SciaRecord), matching: find.byType(CustomPaint));
     await tester.pump(const Duration(milliseconds: 220));
@@ -510,7 +514,7 @@ void main() {
     expect(partita.tentativi.last.parola, 'bottiglia');
     expect(find.byType(SciaRecord), findsNothing);
     expect(find.textContaining('Record · calice'), findsOneWidget);
-    expect(find.text('+38,90 punti'), findsNothing);
+    expect(find.text('+38,54 punti'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(minutes: 2));
   });
@@ -547,7 +551,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(theme: temaAffinity, home: const SchermataCrediti()));
     expect(find.text('Allusive By Cindrime'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Surrexi By Cindrime'), 320);
-    expect(find.textContaining('Surrexi è la chatbot di Allusive.'), findsOneWidget);
+    expect(find.textContaining('Surrexi, la guida di Allusive'), findsOneWidget);
   });
 
   testWidgets('Il viaggio di Surrexi precede chat, pass e crediti', (tester) async {
@@ -700,7 +704,7 @@ void main() {
 
       String anteprima(Partita p) {
         final a = p.anteprimaPremio(), b = p.anteprimaPremio(indiziInPiu: 1);
-        return 'Base al prossimo tentativo\n${a.punti} → ${b.punti} punti\n${a.monete} → ${b.monete} monete';
+        return '${a.punti} → ${b.punti} punti\n${a.monete} → ${b.monete} monete';
       }
 
       final modello =
@@ -977,7 +981,7 @@ void main() {
     expect(
         tester.widget<SchermataPartita>(find.byType(SchermataPartita)).classica,
         isTrue);
-    expect(find.textContaining('Base al prossimo tentativo'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'punti\n\d+ → \d+ monete')), findsOneWidget);
     tester.widget<Tastiera>(find.byType(Tastiera)).onDettata!('stoppino');
     await tester.pump();
     expect(find.text('stoppino · Hai trovato una sua parte'), findsOneWidget);
