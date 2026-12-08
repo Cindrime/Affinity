@@ -435,12 +435,14 @@ export async function tornei(cx) {
   const out = [];
   for (const id of await attivi(st)) {
     const t = await st.get(TK(id)); if (!t) continue;
+    if (await st.get("trh:" + uid + ":" + id)) continue; // nascosto da questo giocatore
     const mio = t.creatore === uid || t.iscritti.some((x) => x.id === uid);
     if (t.visibilita === "party" && !mio) continue;
     out.push(vistaTorneo(t, uid, ora));
   }
   for (const [k] of await st.list({ prefix: "trm:" + uid + ":", reverse: true, limit: 20 })) {
     const id = k.split(":").pop(); if (out.some((x) => x.id === id)) continue;
+    if (await st.get("trh:" + uid + ":" + id)) continue;
     const t = await st.get(TK(id)); if (t) out.push(vistaTorneo(t, uid, ora));
   }
   // costo per visibilità → formato → capienza (come lo legge l'app)
@@ -1135,6 +1137,18 @@ export async function torneoMossa(cx, b) {
   return J({ ...esito, torneo: await vistaPersonale(st, t, uid, ora) });
 }
 // Abbandono volontario: si resta in classifica con quanto fatto, la quota non torna
+// «Nascondi» dalla propria lista un torneo annullato o concluso: vale solo per chi lo chiede, il torneo e gli altri giocatori non cambiano.
+export async function torneoNascondi(cx, b) {
+  const { st, uid } = cx;
+  const id = String(b.id || "").replace(/[^\w]/g, "").slice(0, 40);
+  const t = await st.get(TK(id));
+  if (!t) return no("Torneo non trovato.", 404);
+  if (t.stato !== "annullato" && t.stato !== "concluso") return no("Si possono togliere solo tornei annullati o finiti.", 409);
+  await st.put("trh:" + uid + ":" + id, 1);
+  await st.delete("trm:" + uid + ":" + id);
+  return J({ ok: true });
+}
+
 export async function torneoEsci(cx, b) {
   const { st, uid, ora } = cx;
   const id = String(b.id || "").replace(/[^\w]/g, "").slice(0, 40);

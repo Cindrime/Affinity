@@ -390,7 +390,7 @@ async function serviziSurrexi(env) {
   const pub = await (await ut.fetch(new Request("https://x/api/acc/pubblicita-regole", { method: "POST", body: "{}" }))).json().catch(() => ({}));
   const guadagni = !!(pub && pub.guadagni);
   const g = (v) => (!guadagni && v === "soldi" ? "spenta" : m(v));
-  return { chat: g(s.chat), plus: g(s.plus), soldiPronti: guadagni && !!(pg && pg.configurato && pg.attivi), guadagni, messaggio: EcoC.VIAGGIO_SURREXI };
+  return { chat: g(s.chat), plus: g(s.plus), creazioni: s.creazioni === true, soldiPronti: guadagni && !!(pg && pg.configurato && pg.attivi), guadagni, messaggio: EcoC.VIAGGIO_SURREXI };
 }
 
 async function avviaPodSeSpento(stub, podurlConosciuto) {
@@ -4049,7 +4049,7 @@ export class Utenti extends DurableObject {
         "torneo-crea": () => EcoU.torneoCrea(cx, b), "torneo-preventivo-iscrizione": () => EcoU.torneoPreventivoIscrizione(cx, b), "torneo-unisciti": () => EcoU.torneoUnisciti(cx, b),
         "torneo-stato": () => EcoU.torneoStato(cx, { ...b, id: b.id || u.searchParams.get("id"), codice: b.codice || u.searchParams.get("codice") }),
         "torneo-mossa": () => EcoU.torneoMossa(cx, b), "torneo-risultato": () => EcoU.torneoRisultato(cx, { ...b, id: b.id || u.searchParams.get("id") }),
-        "torneo-esci": () => EcoU.torneoEsci(cx, b), "torneo-annulla": () => EcoU.torneoAnnulla(cx, b),
+        "torneo-esci": () => EcoU.torneoEsci(cx, b), "torneo-annulla": () => EcoU.torneoAnnulla(cx, b), "torneo-nascondi": () => req.method === "POST" ? EcoU.torneoNascondi(cx, b) : J({ errore: "Usa POST." }, 405),
         "torneo-spettatore": () => EcoU.torneoSpettatore(cx, { ...b, partita: b.partita || u.searchParams.get("partita") }),
         "aethra-stato": () => EcoU.aethraStato(cx), "plus-acquista": () => EcoU.plusAcquista(cx, b), "aethra-acquista": () => EcoU.aethraAcquista(cx, b), "aethra-consuma": () => EcoU.aethraConsuma(cx, b), "aethra-rimborsa": () => EcoU.aethraRimborsa(cx, b),
         "economia-avvia": () => EcoU.economiaAvvia(cx), "acquisto-verifica": () => EcoP.verifica(cx, b), "prodotti": () => EcoP.prodotti(cx), "pubblicita-stato": () => EcoPub.stato(cx), "movimento": () => EcoU.movimento(cx, b), "ruota-gira": () => EcoU.ruotaGira(cx, b), "forziere-apri": () => EcoU.forziereApri(cx),
@@ -7371,6 +7371,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         if (req.method === "POST") {
           let corpo; try { corpo = JSON.parse((await req.text()) || "{}"); } catch (e) { return J({ errore: "json" }, 400); }
           const prima = await serviziSurrexi(env), nuovo = {};
+          if (corpo.creazioni != null) nuovo.creazioni = corpo.creazioni === true;
           for (const k of ["chat", "plus"]) if (corpo[k] != null) {
             if (!EcoC.MODI_SURREXI.includes(corpo[k])) return J({ errore: "Scelta non valida." }, 400);
             if (corpo[k] === "soldi" && !prima.soldiPronti) return J({ errore: "I pagamenti con soldi veri non sono ancora pronti: prima va preparato l'App Store." }, 409);

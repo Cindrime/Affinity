@@ -76,6 +76,15 @@ class _PannelloServiziSurrexiState extends State<PannelloServiziSurrexi> {
       else ...[
         _scelta(tr('Chat con Surrexi e «Chiedi a Surrexi»'), tr('Il pulsante al centro della barra in basso e l’aiuto in partita. Con le monete o con i soldi veri si comprano pass e messaggi.'), 'chat', s.chat, s.soldiPronti),
         _scelta(tr('Monete e Plus'), tr('L’abbonamento Allusive Plus nel negozio (Surrexi inclusa, 100 messaggi al giorno). Con le monete costa {plusMonetePrezzo} monete per 30 giorni.', {'plusMonetePrezzo': plusMonetePrezzo}), 'plus', s.plus, s.soldiPronti),
+        const SizedBox(height: 12),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(tr('Enigma infinito e «Fai scrivere un caso»'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700, fontSize: 15)),
+          subtitle: Text(tr('Surrexi li crea al momento: vanno accesi solo quando Mira è attiva dietro le quinte. Spenti, i giocatori non li vedono e ricompaiono da soli appena li accendi, senza aggiornare l’app.'),
+              style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+          value: s.creazioni,
+          onChanged: _occupato ? null : (v) => _aggiorna({'creazioni': v}),
+        ),
         if (!s.soldiPronti)
           Padding(
             padding: EdgeInsets.only(top: 10),

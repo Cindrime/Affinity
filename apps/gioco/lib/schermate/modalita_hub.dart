@@ -17,6 +17,7 @@ import 'modalita.dart' show SchermataContrario, giocaAllenamento, giocaLampo;
 import 'raccolta.dart';
 import '../servizi/modi.dart';
 import 'partita.dart';
+import '../servizi/disponibilita_aethra.dart';
 import '../servizi/lingua.dart';
 
 /// Catalogo intero delle modalità: Daily, solitaria, minigiochi e collezione.
@@ -72,6 +73,18 @@ class _SchermataModalitaState extends State<SchermataModalita> {
       return;
     }
     await _partita(e, titolo: tr('ENIGMA DELLA SETTIMANA · @{autore}', {'autore': e.autore == 'aehtra' ? 'Surrexi' : e.autore}));
+  }
+
+  void _servizi() { if (mounted) setState(() {}); }
+  @override
+  void initState() {
+    super.initState();
+    serviziSurrexi.addListener(_servizi);
+  }
+  @override
+  void dispose() {
+    serviziSurrexi.removeListener(_servizi);
+    super.dispose();
   }
 
   @override
@@ -155,7 +168,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
               immagine: kImgArte('carta_detective'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataDetective(gioco: g)))),
             CartaPortale(titolo: tr('Avventura'), descrizione: tr('Mondi e costellazioni'), icona: Icons.explore_rounded, accento: const Color(0xFF8FE5BE), larghezza: _w,
               immagine: 'assets/grafica/arte/avventura.webp', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataAvventura(gioco: g)))),
-            CartaPortale(titolo: tr('Infinito'), descrizione: tr('Scegli un tema e continua'), icona: Icons.all_inclusive_rounded, accento: const Color(0xFFBBA6FF), larghezza: _w,
+            if (creazioniDisponibili) CartaPortale(titolo: tr('Infinito'), descrizione: tr('Scegli un tema e continua'), icona: Icons.all_inclusive_rounded, accento: const Color(0xFFBBA6FF), larghezza: _w,
               immagine: kImgArte('carta_infinito'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataInfinito(gioco: g)))),
           ]),
           _SezioneApribile(titolo: tr('Altri modi di giocare'), descrizione: tr('Categorie, Lampo, Allenamento e altro'), figli: [

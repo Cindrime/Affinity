@@ -1859,6 +1859,9 @@
  "Preventivo non disponibile": "Quote not available",
  "Creazione: {costo} monete": "Creation: {costo} coins",
  "I tornei con monete si attivano a breve: il Party si può già giocare.": "Coin tournaments are coming soon: Party can already be played.",
+ "Togli dall’elenco": "Remove from list",
+ "Togliere questo torneo dal tuo elenco?": "Remove this tournament from your list?",
+ "Torneo tolto dal tuo elenco.": "Tournament removed from your list.",
  "Nessun torneo da mostrare in questo elenco.": "No tournaments to show in this list.",
  "{testo} {testo2} di @{creatore}": "{testo} {testo2} by @{creatore}",
  "Torneo": "Tournament",
@@ -2899,5 +2902,9 @@
  "Insieme al parere mandiamo solo lingua, modello del telefono e versione del gioco, per capire meglio i problemi.": "Along with your feedback we only send your language, phone model and game version, to understand problems better.",
  "Ti piace Allusive?": "Enjoying Allusive?",
  "Dicci cosa ne pensi": "Tell us what you think",
- "Tu: {pos}° su {totale}": "You: #{pos} of {totale}"
+ "Tu: {pos}° su {totale}": "You: #{pos} of {totale}",
+ "I casi della vetrina sono per ora disponibili solo in italiano.": "The cases on the shelf are currently available in Italian only.",
+ "Enigma infinito e «Fai scrivere un caso»": "Infinite riddle and “Have a case written”",
+ "Surrexi li crea al momento: vanno accesi solo quando Mira è attiva dietro le quinte. Spenti, i giocatori non li vedono e ricompaiono da soli appena li accendi, senza aggiornare l’app.": "Surrexi creates them on the spot: turn them on only when Mira is running behind the scenes. Off, players don't see them, and they reappear on their own as soon as you turn them on, with no app update.",
+ "Il diario di Surrexi raccoglie una pagina per ogni settimana di gioco.": "Surrexi's diary collects one page for every week of play."
 }

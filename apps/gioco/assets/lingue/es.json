@@ -1859,6 +1859,9 @@
  "Preventivo non disponibile": "Presupuesto no disponible",
  "Creazione: {costo} monete": "Creación: {costo} monedas",
  "I tornei con monete si attivano a breve: il Party si può già giocare.": "Los torneos con monedas llegan pronto: la Party ya se puede jugar.",
+ "Togli dall’elenco": "Quitar de la lista",
+ "Togliere questo torneo dal tuo elenco?": "¿Quitar este torneo de tu lista?",
+ "Torneo tolto dal tuo elenco.": "Torneo quitado de tu lista.",
  "Nessun torneo da mostrare in questo elenco.": "No hay torneos que mostrar en esta lista.",
  "{testo} {testo2} di @{creatore}": "{testo} {testo2} de @{creatore}",
  "Torneo": "Torneo",
@@ -2899,5 +2902,9 @@
  "Insieme al parere mandiamo solo lingua, modello del telefono e versione del gioco, per capire meglio i problemi.": "Junto con tu opinión solo enviamos el idioma, el modelo del teléfono y la versión del juego, para entender mejor los problemas.",
  "Ti piace Allusive?": "¿Te gusta Allusive?",
  "Dicci cosa ne pensi": "Dinos qué opinas",
- "Tu: {pos}° su {totale}": "Tú: {pos}.º de {totale}"
+ "Tu: {pos}° su {totale}": "Tú: {pos}.º de {totale}",
+ "I casi della vetrina sono per ora disponibili solo in italiano.": "Los casos del escaparate están disponibles por ahora solo en italiano.",
+ "Enigma infinito e «Fai scrivere un caso»": "Enigma infinito y «Pide un caso»",
+ "Surrexi li crea al momento: vanno accesi solo quando Mira è attiva dietro le quinte. Spenti, i giocatori non li vedono e ricompaiono da soli appena li accendi, senza aggiornare l’app.": "Surrexi los crea al momento: enciéndelos solo cuando Mira esté activa entre bastidores. Apagados, los jugadores no los ven y reaparecen solos en cuanto los enciendes, sin actualizar la app.",
+ "Il diario di Surrexi raccoglie una pagina per ogni settimana di gioco.": "El diario de Surrexi reúne una página por cada semana de juego."
 }
