@@ -219,7 +219,12 @@ async function torneoMisto(formato, opzioni={}) {
   return {a,st,u,t,leggi};
 }
 
-test('Torneo misto: quote da quattro saldi, il bot primo resta in classifica ma il premio va al giocatore vero',async()=>{
+test('Torneo misto: quote da quattro saldi, il bot primo resta in classifica ma il premio va al giocatore vero',async(c)=>{
+  // Tempi dei rivali senza pari: con Math.random due bot potevano finire a pari tempo e il premio
+  // mostrato del primo posto si divideva (29 invece di 37), una volta ogni tanto.
+  const caso=Math.random; let k=0;
+  Math.random=()=>(++k*0.6180339887)%1;
+  c.after(()=>{ Math.random=caso; });
   const {a,st,t,leggi}=await torneoMisto('punteggio');
   assert.equal((await leggi()).posti,4);
   const gara=await st.get('tr:'+t.id);
