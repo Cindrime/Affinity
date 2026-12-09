@@ -1,1 +1,1 @@
-palavras,enigma,charada,adivinhação,dicas,quiz,daily,duelo,party,detetive,lógica,vocabulário
+jogo de palavras,palavra do dia,adivinhe a palavra,enigma,charada,quiz,duelo,detetive
