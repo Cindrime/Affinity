@@ -1,0 +1,29 @@
+# Sola lettura (9/12/2026): elenco pubblico dei casi Detective come lo vede l'app (/api/casi?tipi=mistero), riassunto.
+name: leggi-casi
+on:
+  push:
+    branches: ['claude/project-thread-qa6xzu']
+    paths: ['.github/workflows/leggi-casi.yml']
+permissions:
+  contents: read
+jobs:
+  leggi:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in "https://affinity.sascau1607.workers.dev" "https://cindrime.eu"; do
+            echo "== $u"
+            curl -s -m 30 "$u/api/casi?tipi=mistero" -o c.json -w "HTTP %{http_code}\n"
+            python3 -c "
+          import json
+          d=json.load(open('c.json'))['casi']
+          print(len(d),'voci')
+          for c in d: print(c.get('id'),'|',c.get('lingua'),'|',c.get('tipo') or '-','|',(c.get('saga') or {}).get('episodio'),'|',c.get('titolo'))
+          " || head -c 500 c.json
+            curl -s -m 30 "$u/api/casi?grezzo=1" -o g.json -w "grezzo HTTP %{http_code}\n"
+            python3 -c "
+          import json
+          d=json.load(open('g.json'))['casi']
+          for c in d: print('GREZZO',c.get('id'),'|',c.get('tipo') or '-','|',(c.get('saga') or {}).get('episodio'),'|',c.get('titolo'))
+          " || true
+          done
