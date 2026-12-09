@@ -7,7 +7,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Indizio 5 (tutte le lingue): dice «superficie di vetro/Glasfläche/surface vitrée»: un po' svelato ma non cita la parola. Da leggere. Portoghese in forme europee (casa de banho, câmara, Pai Natal, ligação…): regola Andrei = Brasile, da uniformare; testi non modificati.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Indizio 5 (tutte le lingue): dice «superficie di vetro/Glasfläche/surface vitrée»: un po' svelato ma non cita la parola. Da leggere. Portoghese riscritto in portoghese del Brasile.",
   "forme": [
    "specchi"
   ],
@@ -67,9 +67,9 @@
     "indizi": [
      "Costuma ser usado antes de sair de casa.",
      "Pode influenciar a forma como nos apresentamos aos outros.",
-     "É comum encontrá-lo na casa de banho ou no quarto.",
-     "É útil quando arranjamos o cabelo.",
-     "A sua superfície de vidro mostra-nos o rosto sem precisar de uma câmara."
+     "É comum encontrá-lo no banheiro ou no quarto.",
+     "É útil quando arrumamos o cabelo.",
+     "Sua superfície de vidro mostra o nosso rosto sem precisar de câmera."
     ]
    },
    "fr": {
@@ -107,7 +107,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. EN indizio 5 TROPPO SVELATO: cita «open hearth» e «chimney» (la soluzione è fireplace/hearth). ES, PT, FR, DE indizio 5: nominano hogar/lareira/foyer/Feuerstelle o conduto/conduit/Rauchabzug, quasi la soluzione. IT indizio 5 è più largo. Testi NON modificati. Risposte: camino, caminetto, focolare; comignolo (chimney) è un oggetto diverso, non accettato. Portoghese in forme europee (casa de banho, câmara, Pai Natal, ligação…): regola Andrei = Brasile, da uniformare; testi non modificati.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. EN indizio 5 TROPPO SVELATO: cita «open hearth» e «chimney» (la soluzione è fireplace/hearth). ES, PT, FR, DE indizio 5: nominano hogar/lareira/foyer/Feuerstelle o conduto/conduit/Rauchabzug, quasi la soluzione. IT indizio 5 è più largo. Testi NON modificati. Risposte: camino, caminetto, focolare; comignolo (chimney) è un oggetto diverso, non accettato.",
   "forme": [
    "caminetto"
   ],
@@ -166,11 +166,11 @@
      "lareiras"
     ],
     "indizi": [
-     "Torna-se especialmente útil durante o inverno.",
-     "Pode tornar mais agradável uma noite em família.",
+     "Fica especialmente útil durante o inverno.",
+     "Pode deixar mais agradável uma noite em família.",
      "Muitas vezes faz parte da própria sala de estar.",
-     "É habitual guardar lenha junto dela.",
-     "É o espaço aberto onde ardem os troncos, por baixo do conduto por onde desce o Pai Natal."
+     "É comum guardar lenha perto dela.",
+     "É o espaço aberto onde queimam as toras, embaixo do duto por onde desce o Papai Noel."
     ]
    },
    "fr": {
@@ -209,7 +209,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. IT indizio 5 cita «ago magnetico» e «nord»: forte ma non la parola. Testi non modificati. Portoghese in forme europee (casa de banho, câmara, Pai Natal, ligação…): regola Andrei = Brasile, da uniformare; testi non modificati.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. IT indizio 5 cita «ago magnetico» e «nord»: forte ma non la parola. Testi non modificati. Portoghese riscritto in portoghese del Brasile.",
   "forme": [
    "bussole"
   ],
@@ -271,8 +271,8 @@
      "Ajuda a decidir que caminho seguir.",
      "É especialmente útil em lugares desconhecidos.",
      "Pode ser levada no bolso durante uma caminhada.",
-     "A versão tradicional funciona sem pilhas nem ligação à internet.",
-     "Tem uma agulha magnética que aponta para norte."
+     "A versão tradicional funciona sem pilhas nem conexão com a internet.",
+     "Tem uma agulha magnética que aponta para o norte."
     ]
    },
    "fr": {
@@ -311,7 +311,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Indizio 5 descrive denti e serratura: quasi decisivo ma accettabile come ultimo. FR accetta clé e clef. Testi non modificati. Portoghese in forme europee (casa de banho, câmara, Pai Natal, ligação…): regola Andrei = Brasile, da uniformare; testi non modificati.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Indizio 5 descrive denti e serratura: quasi decisivo ma accettabile come ultimo. FR accetta clé e clef. Testi non modificati. Portoghese riscritto in portoghese del Brasile.",
   "forme": [
    "chiavi"
   ],
@@ -370,9 +370,9 @@
     "indizi": [
      "Pode influenciar a nossa rotina diária.",
      "Perdê-la pode causar um imprevisto desagradável.",
-     "Está frequentemente associada à segurança da casa.",
-     "Podemos guardá-la no bolso junto da carteira.",
-     "Os seus dentes metálicos têm de encaixar no mecanismo de uma fechadura."
+     "Costuma estar associada à segurança da casa.",
+     "Podemos guardá-la no bolso junto com a carteira.",
+     "Seus dentes metálicos precisam se encaixar no mecanismo de uma fechadura."
     ]
    },
    "fr": {
@@ -413,7 +413,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Indizio 5: le lingue straniere elencano i colori (rosso/giallo/verde) e l'italiano no («tre colori luminosi»): incoerenti tra loro. EN dice amber/FR orange/ES-PT-DE giallo. Testi NON modificati. EN accetta traffic light, stoplight, traffic signal. Portoghese in forme europee (casa de banho, câmara, Pai Natal, ligação…): regola Andrei = Brasile, da uniformare; testi non modificati.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Indizio 5: le lingue straniere elencano i colori (rosso/giallo/verde) e l'italiano no («tre colori luminosi»): incoerenti tra loro. EN dice amber/FR orange/ES-PT-DE giallo. Testi NON modificati. EN accetta traffic light, stoplight, traffic signal. Portoghese riscritto in portoghese del Brasile.",
   "forme": [
    "semafori"
   ],
@@ -471,12 +471,14 @@
     "accettate": [
      "semáforo",
      "semaforo",
-     "semáforos"
+     "sinal de trânsito",
+     "sinal",
+     "sinaleira"
     ],
     "indizi": [
-     "A sua presença pode alterar o comportamento das pessoas.",
-     "É particularmente importante nas deslocações.",
-     "É comum encontrá-lo nas zonas urbanas.",
+     "Sua presença pode mudar o comportamento das pessoas.",
+     "É particularmente importante nos deslocamentos.",
+     "É comum encontrá-lo nas áreas urbanas.",
      "Regula a circulação de pessoas e veículos.",
      "Nos cruzamentos, as luzes vermelha, amarela e verde indicam quando parar ou avançar."
     ]
@@ -520,7 +522,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo del gioco (390): se lo scegli è un doppione. Già in coda v2 di Mira: il server lo salta se ripresentato.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo e in coda v2 di Mira (non confrontabile da qui): indizi DIVERSI, tranne il nuovo #4 «Si apre sopra la testa», quasi identico all'esistente #4. Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "Lo portiamo soprattutto in certe giornate.",
    "Può essere lasciato vicino all'ingresso.",
@@ -573,7 +575,7 @@
     ],
     "indizi": [
      "Costumamos levá-lo em certos dias.",
-     "Pode ficar junto à entrada.",
+     "Pode ficar perto da entrada.",
      "É útil quando andamos ao ar livre.",
      "Abre-se por cima da cabeça.",
      "Tem uma cobertura de tecido sustentada por varetas e um cabo para segurar em dias de mau tempo."
@@ -614,7 +616,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole).",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole). Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "Può aiutare a rispettare un limite.",
    "Si usa anche durante alcuni giochi da tavolo.",
@@ -670,7 +672,7 @@
      "Pode ajudar a respeitar um limite.",
      "É usada em alguns jogos de tabuleiro.",
      "Não precisa de eletricidade.",
-     "Para recomeçar, basta virá-la ao contrário.",
+     "Para recomeçar, basta virá-la de cabeça para baixo.",
      "A areia passa por uma abertura estreita entre dois recipientes de vidro."
     ]
    },
@@ -709,7 +711,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Parola IT corrente anche «scolapasta» (accettata); in DE Nudelsieb è specifico per pasta, accettati Sieb/Seiher.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Parola IT corrente anche «scolapasta» (accettata); in DE Nudelsieb è specifico per pasta, accettati Sieb/Seiher. Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "Si trova spesso vicino al lavello.",
    "È utile quando si prepara il pranzo.",
@@ -767,11 +769,11 @@
      "coador"
     ],
     "indizi": [
-     "Costuma estar perto do lava-loiça.",
-     "É útil na preparação do almoço.",
+     "Costuma ficar perto da pia.",
+     "É útil no preparo do almoço.",
      "Também serve para lavar legumes.",
-     "Deixa sair a água sem perder os alimentos.",
-     "É um recipiente cheio de furos onde se deita a massa acabada de cozer."
+     "Deixa a água escorrer sem perder os alimentos.",
+     "É um recipiente cheio de furos onde se despeja o macarrão recém-cozido."
     ]
    },
    "fr": {
@@ -816,7 +818,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo del gioco (390): se lo scegli è un doppione.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo del gioco (390): se lo scegli è un doppione. Già nel catalogo: indizi DIVERSI (stessi concetti di costa e segnali luminosi, parole diverse). Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "È particolarmente utile quando cala il buio.",
    "Può essere visibile da molto lontano.",
@@ -868,8 +870,8 @@
     "indizi": [
      "É especialmente útil quando escurece.",
      "Pode ser visto de muito longe.",
-     "Encontra-se frequentemente em costas rochosas.",
-     "Ajuda os navegadores a localizar terra firme.",
+     "É encontrado com frequência em costas rochosas.",
+     "Ajuda os navegantes a localizar a terra firme.",
      "Do alto de uma torre emite sinais luminosos reconhecíveis pelos navios."
     ]
    },
@@ -908,7 +910,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo del gioco (390): se lo scegli è un doppione. Indizio 5 IT, FR ecc.: il timbro postale ricorda il francobollo ma non lo nomina.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco.: il timbro postale ricorda il francobollo ma non lo nomina. Già nel catalogo: indizi DIVERSI; stessi concetti (valore da collezione, busta) con parole diverse. Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "Può avere un valore anche dopo essere stato utilizzato.",
    "Alcune persone ne fanno collezione.",
@@ -958,14 +960,15 @@
    },
    "pt": {
     "accettate": [
-     "selo"
+     "selo",
+     "selo postal"
     ],
     "indizi": [
-     "Pode manter o seu valor mesmo depois de usado.",
+     "Pode manter seu valor mesmo depois de usado.",
      "Há pessoas que os colecionam.",
-     "Muitas vezes representa uma personalidade ou um monumento.",
-     "Coloca-se num envelope antes de o enviar.",
-     "Uma marca dos correios impede a reutilização desta pequena peça adesiva."
+     "Muitas vezes mostra uma personalidade ou um monumento.",
+     "Cola-se num envelope antes de enviá-lo.",
+     "Um carimbo dos correios impede a reutilização desta pequena peça adesiva."
     ]
    },
    "fr": {
@@ -1005,7 +1008,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole).",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole). Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "È associata ai momenti di riposo.",
    "Si usa volentieri nelle giornate calde.",
@@ -1058,9 +1061,9 @@
     "indizi": [
      "Está associada a momentos de descanso.",
      "É agradável usá-la nos dias quentes.",
-     "Pode ser montada num jardim.",
+     "Pode ser armada num jardim.",
      "Balança suavemente quando nos deitamos.",
-     "Um tecido suspenso pelas extremidades entre duas árvores sustenta o corpo inteiro."
+     "Um tecido suspenso pelas pontas entre duas árvores sustenta o corpo inteiro."
     ]
    },
    "fr": {
@@ -1099,7 +1102,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo del gioco (390): se lo scegli è un doppione. Già in coda v2 di Mira: il server lo salta se ripresentato.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo e in coda v2 di Mira (non confrontabile da qui): indizi con parole DIVERSE ma stessi concetti (inattivo, cratere, lava) in altro ordine. Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "Può modificare il paesaggio circostante.",
    "Attira sia turisti sia ricercatori.",
@@ -1151,11 +1154,11 @@
      "vulcao"
     ],
     "indizi": [
-     "Pode transformar a paisagem à sua volta.",
-     "Atrai turistas e investigadores.",
-     "Por vezes permanece inativo durante séculos.",
-     "Pode apresentar uma cratera no topo.",
-     "Durante uma erupção, a lava pode descer pelas suas encostas."
+     "Pode transformar a paisagem ao redor.",
+     "Atrai turistas e pesquisadores.",
+     "Às vezes fica inativo por séculos.",
+     "Pode ter uma cratera no topo.",
+     "Durante uma erupção, a lava pode descer por suas encostas."
     ]
    },
    "fr": {
@@ -1193,7 +1196,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole).",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole). Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "Può richiamare l'attenzione in mezzo alla confusione.",
    "Si usa spesso durante le attività sportive.",
@@ -1246,10 +1249,10 @@
     ],
     "indizi": [
      "Pode chamar a atenção no meio do barulho.",
-     "É frequentemente usado em atividades desportivas.",
-     "Por vezes é levado ao pescoço por um cordão.",
+     "É muito usado em atividades esportivas.",
+     "Às vezes é levado no pescoço, preso por um cordão.",
      "Não precisa de pilhas para funcionar.",
-     "O árbitro sopra nele para assinalar uma falta."
+     "O juiz sopra nele para marcar uma falta."
     ]
    },
    "fr": {
@@ -1291,7 +1294,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. PT in forma europea: mealheiro (BR: cofrinho). Regola Andrei = Brasile. Testo non modificato.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Testo non modificato. Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "Può aiutare a raggiungere un piccolo obiettivo.",
    "Si regala spesso ai bambini.",
@@ -1345,16 +1348,16 @@
    },
    "pt": {
     "accettate": [
-     "mealheiro",
      "cofrinho",
+     "mealheiro",
      "cofre"
     ],
     "indizi": [
-     "Pode ajudar a atingir um pequeno objetivo.",
-     "É muitas vezes oferecido às crianças.",
-     "Por vezes tem a forma de um animal.",
-     "O seu conteúdo aumenta pouco a pouco.",
-     "As moedas entram por uma ranhura e ficam guardadas no interior."
+     "Pode ajudar a alcançar um pequeno objetivo.",
+     "É muitas vezes dado de presente às crianças.",
+     "Às vezes tem a forma de um animal.",
+     "O que há dentro dele aumenta aos poucos.",
+     "As moedas entram por uma fenda e ficam guardadas lá dentro."
     ]
    },
    "fr": {
@@ -1396,7 +1399,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. PT in forma europea: fisga (BR: estilingue). Regola Andrei = Brasile. Testo non modificato. IT indizio 5 lungo (19 parole, limite 18).",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Testo non modificato. IT indizio 5 lungo (19 parole, limite 18). Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "Può essere usata all'aperto.",
    "Richiede una certa precisione.",
@@ -1449,17 +1452,17 @@
    },
    "pt": {
     "accettate": [
-     "fisga",
      "estilingue",
      "atiradeira",
+     "fisga",
      "funda"
     ],
     "indizi": [
      "Pode ser usada ao ar livre.",
      "Exige alguma pontaria.",
      "Segura-se com uma mão.",
-     "Com a outra estica-se um elástico.",
-     "Uma pequena pedra é lançada ao soltar o elástico preso a uma armação em Y."
+     "Com a outra, estica-se um elástico.",
+     "Uma pedrinha é lançada ao soltar o elástico preso a uma armação em Y."
     ]
    },
    "fr": {
@@ -1503,7 +1506,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole).",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole). Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "Si usa soprattutto al mattino.",
    "Si trova spesso sul piano della cucina.",
@@ -1558,9 +1561,9 @@
     "indizi": [
      "É muito usada de manhã.",
      "Costuma ficar na bancada da cozinha.",
-     "Ajuda a obter uma textura crocante.",
-     "As fatias de pão entram em ranhuras verticais.",
-     "Uma mola levanta as fatias no fim da preparação."
+     "Ajuda a deixar o alimento crocante.",
+     "As fatias de pão entram em fendas verticais.",
+     "Uma mola levanta as fatias no fim do preparo."
     ]
    },
    "fr": {
@@ -1602,7 +1605,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo del gioco (390): se lo scegli è un doppione. PT in forma europea: baloiço (BR: balanço). Regola Andrei = Brasile. Testo non modificato.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo: indizi DIVERSI (stessi temi parchi/oscillare). Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "È associata ai momenti di svago.",
    "Si trova spesso nei parchi.",
@@ -1649,17 +1652,16 @@
    },
    "pt": {
     "accettate": [
-     "baloiço",
      "balanço",
      "balanco",
-     "baloico"
+     "baloiço"
     ],
     "indizi": [
      "Está associado aos momentos de diversão.",
-     "É comum nos parques infantis.",
-     "Pode ganhar movimento com a ajuda das pernas.",
+     "É comum nos parquinhos.",
+     "Ganha impulso com a ajuda das pernas.",
      "Um assento fica suspenso por dois suportes flexíveis.",
-     "Quem se senta vai para a frente e para trás, suspenso da estrutura."
+     "Quem se senta vai para frente e para trás, pendurado na estrutura."
     ]
    },
    "fr": {
@@ -1698,7 +1700,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole).",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole). Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "È utile quando si lavora con documenti.",
    "Occupa pochissimo spazio sulla scrivania.",
@@ -1755,8 +1757,8 @@
      "clipe de papel"
     ],
     "indizi": [
-     "É útil ao organizar documentos.",
-     "Ocupa pouco espaço na secretária.",
+     "É útil na organização de documentos.",
+     "Ocupa pouco espaço na mesa.",
      "Mantém várias folhas juntas.",
      "Pode ser retirado sem deixar furos.",
      "O modelo clássico é um arame dobrado em duas voltas."
@@ -1802,7 +1804,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo del gioco (390): se lo scegli è un doppione. PT in forma europea: cato (BR: cacto). Regola Andrei = Brasile. Testo non modificato.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo: indizi MOLTO DIVERSI. Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "È spesso scelto da chi ha poco tempo.",
    "Può stare vicino a una finestra.",
@@ -1851,14 +1853,14 @@
    },
    "pt": {
     "accettate": [
-     "cato",
      "cacto",
-     "cactus"
+     "cactus",
+     "cato"
     ],
     "indizi": [
      "É uma escolha frequente de quem tem pouco tempo.",
-     "Pode ficar junto a uma janela soalheira.",
-     "Suporta longos períodos sem rega.",
+     "Pode ficar perto de uma janela ensolarada.",
+     "Aguenta longos períodos sem rega.",
      "Armazena água nos tecidos carnudos.",
      "Os espinhos nascem de pequenas aréolas no caule."
     ]
@@ -1900,7 +1902,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole).",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole). Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "Può comparire durante una serata tra amici.",
    "È associato ai giochi di fortuna.",
@@ -1960,7 +1962,7 @@
      "Pode aparecer numa noite de jogos.",
      "Está associado à sorte.",
      "Cabe facilmente numa mão.",
-     "Agita-se o conteúdo antes de o utilizar.",
+     "Agita-se o conteúdo antes de usá-lo.",
      "É um pequeno recipiente usado para lançar peças cúbicas numeradas sobre a mesa."
     ]
    },
@@ -2007,7 +2009,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo del gioco (390): se lo scegli è un doppione. PT in forma europea: fecho éclair (BR: zíper). Regola Andrei = Brasile. Testo non modificato.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo: indizi DIVERSI ma #4 e #5 quasi identici agli esistenti #4 e #5 (cursore, due file di dentini). Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "È utile quando bisogna aprire qualcosa rapidamente.",
    "Si trova spesso su abiti e borse.",
@@ -2061,18 +2063,18 @@
    },
    "pt": {
     "accettate": [
-     "fecho éclair",
-     "fecho de correr",
      "zíper",
      "ziper",
-     "fecho"
+     "fecho éclair",
+     "fecho ecler",
+     "fecho de correr"
     ],
     "indizi": [
      "É útil para abrir algo rapidamente.",
-     "É comum em roupa e malas.",
-     "Pode encravar se prender tecido.",
-     "Funciona através de uma pequena peça deslizante.",
-     "Essa peça une duas filas de dentes ao longo dos bordos."
+     "É comum em roupas e bolsas.",
+     "Pode emperrar se prender tecido.",
+     "Funciona por meio de uma pequena peça deslizante.",
+     "Essa peça une duas fileiras de dentes ao longo das bordas."
     ]
    },
    "fr": {
@@ -2118,7 +2120,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo del gioco (390): se lo scegli è un doppione.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo del gioco (390): se lo scegli è un doppione. Già nel catalogo: indizi con parole DIVERSE, concetti simili (accumulo di neve, massa che scorre). Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "Può modificare un paesaggio nel corso dei secoli.",
    "È sensibile ai cambiamenti climatici.",
@@ -2165,15 +2167,15 @@
    },
    "pt": {
     "accettate": [
-     "glaciar",
-     "geleira"
+     "geleira",
+     "glaciar"
     ],
     "indizi": [
      "Pode transformar uma paisagem ao longo dos séculos.",
-     "É sensível às alterações climáticas.",
+     "É sensível às mudanças climáticas.",
      "Existe nas altas montanhas e nas regiões polares.",
-     "Forma-se pela acumulação e compressão da neve.",
-     "A massa congelada desloca-se lentamente sob o próprio peso."
+     "Forma-se pelo acúmulo e pela compressão da neve.",
+     "A massa congelada desliza lentamente sob o próprio peso."
     ]
    },
    "fr": {
@@ -2211,7 +2213,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole).",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole). Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "Richiede spesso attenzione e precisione.",
    "È comune negli ambienti sanitari.",
@@ -2262,7 +2264,7 @@
      "seringa"
     ],
     "indizi": [
-     "A sua utilização exige cuidado e precisão.",
+     "Seu uso exige cuidado e precisão.",
      "É comum em ambientes de saúde.",
      "Pode conter uma pequena dose de líquido.",
      "Tem um cilindro graduado e um êmbolo.",
@@ -2304,7 +2306,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. IT indizio 3 «Nasconde ciò che viene preparato» ok; EN/PT: la risposta «stage curtain/cortina de palco» è composta, accettato anche «curtain/cortina».",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. IT indizio 3 «Nasconde ciò che viene preparato» ok; EN/PT: la risposta «stage curtain/cortina de palco» è composta, accettato anche «curtain/cortina». Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "Può creare attesa nel pubblico.",
    "Si trova in un luogo dedicato agli spettacoli.",
@@ -2364,11 +2366,11 @@
      "cortina de teatro"
     ],
     "indizi": [
-     "Pode criar expectativa no público.",
-     "Encontra-se em espaços de espetáculos.",
+     "Pode criar expectativa na plateia.",
+     "Fica em espaços de espetáculo.",
      "Esconde os preparativos feitos atrás dela.",
      "É frequentemente feita de tecido pesado.",
-     "Abre-se à frente da zona de representação quando começa a peça."
+     "Abre-se na frente do palco quando a peça começa."
     ]
    },
    "fr": {
@@ -2413,7 +2415,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole).",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole). Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "È associato a una comunità molto organizzata.",
    "Può essere osservato in campagna.",
@@ -2467,9 +2469,9 @@
     "indizi": [
      "Está associada a uma comunidade muito organizada.",
      "Pode ser vista no campo.",
-     "É frequentemente inspecionada com roupa de proteção.",
+     "É frequentemente inspecionada por pessoas com roupa de proteção.",
      "Contém células hexagonais de cera.",
-     "Aloja uma colónia de abelhas com rainha, obreiras e zangões."
+     "Abriga uma colônia de abelhas com rainha, operárias e zangões."
     ]
    },
    "fr": {
@@ -2510,7 +2512,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo del gioco (390): se lo scegli è un doppione.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo del gioco (390): se lo scegli è un doppione. Già nel catalogo: indizi DIVERSI (stessi concetti cima/catena, fondale). Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "È associata alla sicurezza durante una sosta.",
    "Si usa lontano dalla terraferma.",
@@ -2561,8 +2563,8 @@
      "ancora"
     ],
     "indizi": [
-     "Está associada à segurança durante uma paragem.",
-     "É usada longe de terra firme.",
+     "Está associada à segurança durante uma parada.",
+     "É usada longe da terra firme.",
      "Está ligada a um cabo ou a uma corrente.",
      "É lançada a partir de uma embarcação.",
      "Prende-se ao fundo para impedir que o barco fique à deriva."
@@ -2603,7 +2605,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole).",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole). Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "È utile per preparare alcuni ingredienti.",
    "Si trova spesso vicino agli utensili da cucina.",
@@ -2658,11 +2660,11 @@
      "crivo"
     ],
     "indizi": [
-     "É útil na preparação de certos ingredientes.",
+     "É útil no preparo de certos ingredientes.",
      "Costuma ficar junto dos utensílios de cozinha.",
      "Ajuda a eliminar pequenos grumos.",
-     "Usa-se agitando suavemente ingredientes em pó.",
-     "Uma rede fina deixa passar a farinha e retém os grumos."
+     "Usa-se sacudindo suavemente ingredientes em pó.",
+     "Uma tela fina deixa passar a farinha e retém os grumos."
     ]
    },
    "fr": {
@@ -2704,7 +2706,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo del gioco (390): se lo scegli è un doppione. IT indizio 5 molto descrittivo (uccello bianco e nero, emisfero australe): quasi decisivo.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo: indizi DIVERSI tranne il #4 «ali adatte al nuoto anziché al volo», quasi identico all'esistente #4. Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "È spesso associato al freddo.",
    "Si muove con agilità in acqua.",
@@ -2757,9 +2759,9 @@
     "indizi": [
      "É frequentemente associado ao frio.",
      "Move-se com agilidade na água.",
-     "Pode alimentar-se de peixes.",
-     "As suas asas estão adaptadas à natação e não ao voo.",
-     "É uma ave de plumagem geralmente preta e branca que caminha direita nas costas do hemisfério sul."
+     "Pode se alimentar de peixes.",
+     "Suas asas são adaptadas à natação e não ao voo.",
+     "É uma ave de plumagem geralmente preta e branca que anda ereta nas costas do hemisfério sul."
     ]
    },
    "fr": {
@@ -2798,7 +2800,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo del gioco (390): se lo scegli è un doppione.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo del gioco (390): se lo scegli è un doppione. Già nel catalogo: indizi DIVERSI; il #4 (arco metallico) ripete un concetto esistente. Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "Può proteggere qualcosa quando non siamo presenti.",
    "Si trova spesso negli spogliatoi.",
@@ -2850,10 +2852,10 @@
     ],
     "indizi": [
      "Pode proteger algo quando não estamos presentes.",
-     "É comum em balneários.",
-     "Pode ser transportado de um lugar para outro.",
-     "Coloca-se passando um arco metálico por uma abertura.",
-     "O arco fica preso num corpo que se abre com chave ou combinação."
+     "É comum em vestiários.",
+     "Pode ser levado de um lugar para outro.",
+     "Coloca-se passando uma haste metálica por uma abertura.",
+     "A haste fica presa num corpo que se abre com chave ou segredo."
     ]
    },
    "fr": {
@@ -2895,7 +2897,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole).",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole). Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "È utile durante alcune attività all'aperto.",
    "Si porta spesso in una custodia.",
@@ -2953,10 +2955,10 @@
     ],
     "indizi": [
      "São úteis em atividades ao ar livre.",
-     "Costumam ser transportados num estojo.",
-     "Ajudam a observar pormenores distantes.",
+     "Costumam ser levados numa capa.",
+     "Ajudam a observar detalhes distantes.",
      "Ajustam-se para obter uma imagem nítida.",
-     "Olha-se através de dois tubos óticos, um para cada olho."
+     "Olha-se através de dois tubos ópticos, um para cada olho."
     ]
    },
    "fr": {
@@ -2998,7 +3000,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo del gioco (390): se lo scegli è un doppione. PT in forma europea: papagaio de papel (BR: pipa). Regola Andrei = Brasile. Testo non modificato.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo: indizi DIVERSI (stessi concetti vento/filo). Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "È associato alle giornate trascorse all'aperto.",
    "Richiede uno spazio piuttosto libero.",
@@ -3048,17 +3050,17 @@
    },
    "pt": {
     "accettate": [
-     "papagaio de papel",
-     "papagaio",
      "pipa",
+     "papagaio",
+     "papagaio de papel",
      "pandorga"
     ],
     "indizi": [
-     "Está associado aos dias passados ao ar livre.",
-     "Precisa de um espaço bastante aberto.",
-     "O vento ajuda a fazê-lo funcionar.",
-     "Um fio mantém-no ligado à pessoa que o utiliza.",
-     "Uma superfície leve sobe no ar enquanto o fio é segurado a partir do chão."
+     "Está associada aos dias passados ao ar livre.",
+     "Precisa de um espaço bem aberto.",
+     "O vento ajuda a fazê-la funcionar.",
+     "Um fio a mantém ligada a quem a usa.",
+     "Uma superfície leve sobe no ar enquanto o fio é segurado do chão."
     ]
    },
    "fr": {
@@ -3097,7 +3099,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. PT in forma europea: metrónomo (BR: metrônomo). Regola Andrei = Brasile. Testo non modificato.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Testo non modificato. Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "È utile quando si vuole mantenere la regolarità.",
    "Si usa spesso durante le esercitazioni musicali.",
@@ -3145,15 +3147,15 @@
    },
    "pt": {
     "accettate": [
-     "metrónomo",
      "metrônomo",
-     "metronomo"
+     "metronomo",
+     "metrónomo"
     ],
     "indizi": [
-     "É útil quando se procura regularidade.",
+     "É útil quando se busca regularidade.",
      "É usado durante a prática musical.",
      "Pode ser ajustado a diferentes velocidades.",
-     "Emite sinais a intervalos constantes.",
+     "Emite sinais em intervalos constantes.",
      "Marca o andamento musical em batidas por minuto sem tocar uma melodia."
     ]
    },
@@ -3193,7 +3195,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo del gioco (390): se lo scegli è un doppione.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Già nel catalogo del gioco (390): se lo scegli è un doppione. Già nel catalogo: indizi DIVERSI; #1 simile all'esistente #1 e #5 stesso concetto (cono con beccuccio). Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "È utile quando si vuole evitare uno spreco.",
    "Si trova spesso in cucina o in officina.",
@@ -3243,11 +3245,11 @@
      "funil"
     ],
     "indizi": [
-     "É útil quando se pretende evitar desperdícios.",
+     "É útil quando se quer evitar desperdício.",
      "É comum em cozinhas e oficinas.",
-     "Ajuda a transferir líquidos entre recipientes.",
-     "Tem uma abertura larga e outra muito mais estreita.",
-     "O líquido passa por um cone oco e um tubo estreito até ao gargalo de uma garrafa."
+     "Ajuda a passar líquidos de um recipiente para outro.",
+     "Tem uma abertura larga e outra bem mais estreita.",
+     "O líquido passa por um cone oco e um bico estreito até o gargalo de uma garrafa."
     ]
    },
    "fr": {
@@ -3285,7 +3287,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole).",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai citata negli indizi, 5 indizi per lingua, ≤18 parole). Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "Fa parte di una struttura che sostiene il corpo.",
    "Può subire danni in seguito a una caduta.",
@@ -3339,10 +3341,10 @@
     ],
     "indizi": [
      "Faz parte de uma estrutura que sustenta o corpo.",
-     "Pode sofrer lesões numa queda.",
-     "Situa-se perto do ombro.",
-     "É um osso comprido e ligeiramente curvo.",
-     "Liga o esterno à omoplata na parte superior do peito."
+     "Pode se machucar numa queda.",
+     "Fica perto do ombro.",
+     "É um osso comprido e levemente curvo.",
+     "Liga o esterno à escápula na parte superior do peito."
     ]
    },
    "fr": {
@@ -3382,7 +3384,7 @@
   "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
   "origine": "mira-v2",
   "esito": "da rivedere",
-  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. PT in forma europea: carreto (BR: molinete). Regola Andrei = Brasile. Testo non modificato.",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Testo non modificato. Portoghese riscritto in portoghese del Brasile.",
   "indizi": [
    "È utile nelle attività che richiedono pazienza.",
    "Si usa spesso vicino all'acqua.",
@@ -3433,17 +3435,17 @@
    },
    "pt": {
     "accettate": [
-     "carreto de pesca",
-     "carreto",
      "molinete",
-     "carretilha"
+     "carretilha",
+     "carreto de pesca",
+     "carreto"
     ],
     "indizi": [
      "É útil em atividades que exigem paciência.",
-     "É frequentemente usado perto da água.",
+     "É muito usado perto da água.",
      "Ajuda a recuperar algo à distância.",
-     "Normalmente funciona ao rodar uma manivela.",
-     "Montado numa cana, recolhe a linha numa bobina."
+     "Normalmente funciona girando uma manivela.",
+     "Montado numa vara, recolhe a linha numa bobina."
     ]
    },
    "fr": {
