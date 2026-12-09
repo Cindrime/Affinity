@@ -2994,5 +2994,10 @@
  "Torna ai tornei": "Volver a los torneos",
  "{n} iscritto su {capienza}": "{n} inscrito de {capienza}",
  "{n} iscritti su {capienza}": "{n} inscritos de {capienza}",
- "Enigma {indice} di {totale}": "Enigma {indice} de {totale}"
+ "Enigma {indice} di {totale}": "Enigma {indice} de {totale}",
+ "Dopo l'episodio {n}": "Tras el episodio {n}",
+ "Come è andata davvero": "Lo que pasó de verdad",
+ "Ora si apre l'episodio {n} di «{saga}».": "Ya se abre el episodio {n} de «{saga}».",
+ "Si apre quando finisci l'episodio {n}.": "Se abre cuando terminas el episodio {n}.",
+ "Si apre quando finisci l'episodio {n} di «{saga}».": "Se abre cuando terminas el episodio {n} de «{saga}»."
 }

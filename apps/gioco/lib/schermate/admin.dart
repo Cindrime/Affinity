@@ -4477,6 +4477,8 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
   ];
   String _filtro = 'nuovi';
   List<Map<String, dynamic>> _casi = [];
+  /// Lingua mostrata per ogni caso nella sua scheda (id → it/en/es/pt/fr/de).
+  final Map<String, String> _linguaCaso = {};
   Map<String, dynamic> _conta = {};
   String? _errore;
   bool _carica = true;
@@ -4643,7 +4645,12 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
     _aggiorna();
   }
 
-  Widget _carta(Map<String, dynamic> c) {
+  Widget _carta(Map<String, dynamic> originale) {
+    // casi in più lingue (9/12/2026): la scheda si legge in ogni lingua che il caso ha
+    final lingue = originale['lingue'] is Map ? Map<String, dynamic>.from(originale['lingue'] as Map) : <String, dynamic>{};
+    final lingua = _linguaCaso['${originale['id']}'] ?? 'it';
+    final c = lingua != 'it' && lingue[lingua] is Map ? {...originale, ...Map<String, dynamic>.from(lingue[lingua] as Map)} : originale;
+    final saga = c['saga'] is Map ? Map<String, dynamic>.from(c['saga'] as Map) : null;
     final sospettati = [for (final x in c['sospettati'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     final capitoli = [for (final x in c['capitoli'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     final verifica = c['verifica'] is Map ? Map<String, dynamic>.from(c['verifica'] as Map) : null;
@@ -4660,7 +4667,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       child: ExpansionTile(
-        key: PageStorageKey(c['id']),
+        key: PageStorageKey(originale['id']),
         title: Text('${c['titolo']}', style: serif(17)),
         subtitle: Wrap(children: [
           if ((c['tema'] ?? '').toString().isNotEmpty) etichetta('${c['tema']}', kCiano),
@@ -4668,10 +4675,26 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
             etichetta(verifica['giusta'] == true ? 'Surrexi l\'ha risolto' : 'Non risolto da Surrexi',
                 verifica['giusta'] == true ? const Color(0xFF8EE6B0) : const Color(0xFFFF9B9B)),
           if (c['tornato'] == true) etichetta('Riscritto ×${c['rivisto'] ?? 1}', const Color(0xFFBBA6FF)),
+          if (saga != null) etichetta('${saga['titolo'] ?? 'Saga'} · episodio ${saga['episodio']}/${saga['totale']}', kOroChiaro),
+          if (lingue.isNotEmpty) etichetta('${lingue.length + 1} lingue', const Color(0xFF8EE6B0)),
         ]),
         childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (lingue.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Wrap(spacing: 6, runSpacing: 6, children: [
+                for (final l in ['it', ...['en', 'es', 'pt', 'fr', 'de'].where(lingue.containsKey)])
+                  ChoiceChip(
+                    label: Text(l.toUpperCase(), style: TextStyle(color: lingua == l ? kInchiostro : kTesto, fontSize: 12)),
+                    selected: lingua == l,
+                    selectedColor: kOroChiaro,
+                    backgroundColor: const Color(0xFF241C3A),
+                    onSelected: (_) => setState(() => _linguaCaso['${originale['id']}'] = l),
+                  ),
+              ]),
+            ),
           Text('${c['intro']}', style: corpo.copyWith(fontStyle: FontStyle.italic)),
           const SizedBox(height: 8),
           Text('Sospettati', style: serif(15, color: kOroTitolo)),
@@ -4698,6 +4721,11 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
           const SizedBox(height: 10),
           Text('Grande indizio', style: serif(15, color: kOroTitolo)),
           Text('${c['finale']}', style: corpo),
+          if ((saga?['epilogo'] ?? '').toString().isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text('Epilogo (dopo l\'accusa)', style: serif(15, color: kOroTitolo)),
+            Text('${saga!['epilogo']}', style: corpo),
+          ],
           if (verifica != null && verifica['giusta'] != true)
             Padding(padding: const EdgeInsets.only(top: 6), child: Text('Dagli indizi veri Surrexi aveva capito: ${verifica['risposta']}', style: piccolo)),
           if (segnalati.isNotEmpty) ...[
@@ -4710,15 +4738,15 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
           const SizedBox(height: 12),
           if (_filtro != 'revisione')
             Row(children: [
-              if (_filtro != 'scartati') Expanded(child: OutlinedButton(onPressed: () => _stato(c, 'no'), child: const Text('Scarta', style: TextStyle(color: kSmorto)))),
+              if (_filtro != 'scartati') Expanded(child: OutlinedButton(onPressed: () => _stato(originale, 'no'), child: const Text('Scarta', style: TextStyle(color: kSmorto)))),
               const SizedBox(width: 8),
-              Expanded(child: OutlinedButton(onPressed: () => _segnala(c), child: const Text('Segnala', style: TextStyle(color: Color(0xFFFF9B9B))))),
+              Expanded(child: OutlinedButton(onPressed: () => _segnala(originale), child: const Text('Segnala', style: TextStyle(color: Color(0xFFFF9B9B))))),
               if (_filtro != 'tenuti') ...[
                 const SizedBox(width: 8),
                 Expanded(
                     child: FilledButton(
                         style: FilledButton.styleFrom(backgroundColor: kOro),
-                        onPressed: () => _stato(c, 'ok'),
+                        onPressed: () => _stato(originale, 'ok'),
                         child: const Text('Approva', style: TextStyle(color: Color(0xFF1B1433))))),
               ],
             ])

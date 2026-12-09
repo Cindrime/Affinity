@@ -2994,5 +2994,10 @@
  "Torna ai tornei": "Zurück zu den Turnieren",
  "{n} iscritto su {capienza}": "{n} von {capienza} angemeldet",
  "{n} iscritti su {capienza}": "{n} von {capienza} angemeldet",
- "Enigma {indice} di {totale}": "Rätsel {indice} von {totale}"
+ "Enigma {indice} di {totale}": "Rätsel {indice} von {totale}",
+ "Dopo l'episodio {n}": "Nach Episode {n}",
+ "Come è andata davvero": "Was wirklich geschah",
+ "Ora si apre l'episodio {n} di «{saga}».": "Episode {n} von „{saga}“ ist jetzt freigeschaltet.",
+ "Si apre quando finisci l'episodio {n}.": "Wird freigeschaltet, wenn du Episode {n} beendest.",
+ "Si apre quando finisci l'episodio {n} di «{saga}».": "Wird freigeschaltet, wenn du Episode {n} von „{saga}“ beendest."
 }

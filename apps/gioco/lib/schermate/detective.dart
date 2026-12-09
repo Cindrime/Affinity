@@ -107,6 +107,11 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
 
   /// Apre un libro della vetrina (anche uno già letto: si rilegge da capo).
   void _apri(Map<String, dynamic> x) {
+    final prima = CopertineCasi.bloccatoDa(x, _vetrina ?? const [], CopertineCasi.conclusi(g));
+    if (prima != null) {
+      setState(() => _avviso = _avvisoBloccato(x, prima));
+      return;
+    }
     final c = Caso.daJson(x, g.sasd.conosce);
     if (c == null) {
       setState(() => _avviso = tr('Questo caso non si apre: riprova più tardi.'));
@@ -362,6 +367,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   Future<void> _premia() async {
     if (_premiato) return;
     _premiato = true;
+    await CopertineCasi.segnaConcluso(g, _caso!.id);
     await g.progressi.aggiungiMonete(_monete, 'detective');
     g.feedback.aggiungi({
       'tipo': 'detective',
@@ -456,7 +462,10 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
         if (x['id']?.toString() != idSospeso && (x['lingua'] ?? 'it').toString() == lingua) x
     ];
     final soloItaliano = lingua != 'it' && (_vetrina ?? const []).isNotEmpty && elenco.isEmpty;
-    final nuovi = [for (final x in elenco) if (!giocati.contains(x['id'])) x];
+    final conclusi = CopertineCasi.conclusi(g);
+    int? chiuso(Map<String, dynamic> x) => CopertineCasi.bloccatoDa(x, elenco, conclusi);
+    final nuovi = [for (final x in elenco) if (!giocati.contains(x['id']) && chiuso(x) == null) x];
+    final chiusi = [for (final x in elenco) if (!giocati.contains(x['id']) && chiuso(x) != null) x];
     final letti = [for (final x in elenco) if (giocati.contains(x['id'])) x];
     final libri = <Widget>[
       if (sospeso != null)
@@ -473,6 +482,9 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       for (var i = 0; i < nuovi.length; i++)
         LibroCaso(gioco: g, id: nuovi[i]['id']?.toString(), titolo: (nuovi[i]['titolo'] ?? '').toString(),
             nastro: i == 0 ? tr('Nuovo') : null, onTap: () => _apri(nuovi[i])),
+      for (final x in chiusi)
+        LibroCaso(gioco: g, id: x['id']?.toString(), titolo: (x['titolo'] ?? '').toString(), letto: true,
+            nastro: tr('Dopo l\'episodio {n}', {'n': chiuso(x)}), onTap: () => _apri(x)),
       for (final x in letti)
         LibroCaso(gioco: g, id: x['id']?.toString(), titolo: (x['titolo'] ?? '').toString(), letto: true, onTap: () => _apri(x)),
       if (creazioniDisponibili) LibroNuovo(onTap: _scegliLuogo),
@@ -807,7 +819,26 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
               ),
             ]),
           ),
+        if (_caso!.epilogo.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          Text(tr('Come è andata davvero'), style: serif(17, color: kOroTitolo)),
+          const SizedBox(height: 6),
+          Text(_caso!.epilogo, style: const TextStyle(color: kTesto, fontSize: 14.5, height: 1.45)),
+          if (_caso!.episodio > 0 && _caso!.episodio < _caso!.episodi) ...[
+            const SizedBox(height: 10),
+            Text(tr('Ora si apre l\'episodio {n} di «{saga}».', {'n': _caso!.episodio + 1, 'saga': _caso!.sagaTitolo}),
+                style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
+          ],
+        ],
         const SizedBox(height: 14),
         PulsanteOro(tr('Un altro caso'), onTap: _lascia),
       ]);
+
+  /// Saghe (9/12/2026): un episodio chiuso dice quale finire prima.
+  String _avvisoBloccato(Map<String, dynamic> x, int prima) {
+    final saga = x['saga'] is Map ? ((x['saga'] as Map)['titolo'] ?? '').toString() : '';
+    return saga.isEmpty
+        ? tr('Si apre quando finisci l\'episodio {n}.', {'n': prima})
+        : tr('Si apre quando finisci l\'episodio {n} di «{saga}».', {'n': prima, 'saga': saga});
+  }
 }
