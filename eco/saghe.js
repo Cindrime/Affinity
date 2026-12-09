@@ -4,10 +4,27 @@
 // Ai giocatori un episodio arriva solo se anche quello prima è approvato (sblocco in sequenza dal server).
 import { LINGUE_CASI, motivoTraduzioneNonValida, soloTesto } from "./casi_lingue.js";
 import corvo from "./saghe/eredita-del-corvo.json" with { type: "json" };
+import misteri from "./saghe/misteri-dicembre.json" with { type: "json" };
 
-export const SAGHE = [corvo];
+export const SAGHE = [corvo, misteri];
 
 const t = (v, n) => String(v == null ? "" : v).replace(/[<>\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+
+// «Mistero» (9/12/2026): un caso senza colpevole. Alla fine si sceglie la spiegazione giusta
+// (una sola vera tra 3 e 4) e poi si legge l'epilogo. Le app vecchie non li ricevono.
+export function pulisciMistero(x) {
+  if (!x || x.tipo !== "mistero") return {};
+  const spiegazioni = (Array.isArray(x.spiegazioni) ? x.spiegazioni : []).slice(0, 4)
+    .map((s) => ({ testo: t(s && s.testo, 200), vera: !!(s && s.vera === true) })).filter((s) => s.testo);
+  if (spiegazioni.length < 3 || spiegazioni.filter((s) => s.vera).length !== 1) return { tipo: "rotto" };
+  return { tipo: "mistero", domanda: t(x.domanda, 200), spiegazioni, epilogo: t(x.epilogo, 1200) };
+}
+
+// Solo i tipi di caso che l'app sa giocare: i misteri a chi manda ?tipi=mistero.
+export function soloTipiNoti(casi, tipi) {
+  const sa = new Set(String(tipi || "").split(",").map((x) => x.trim()));
+  return casi.filter((c) => !c.tipo || sa.has(c.tipo));
+}
 
 // Il campo «saga» di un caso: a che saga appartiene, che episodio è, e il riassunto finale (solo dopo l'accusa).
 export function pulisciSaga(x) {
@@ -27,7 +44,8 @@ export async function importaSaga(st, saga, pulisciCaso) {
     const chiaveSaga = "gsaga:" + saga.id + ":" + e.episodio;
     if (await st.get(chiaveSaga)) continue;
     const it = e.lingue && e.lingue.it;
-    const meta = (l) => ({ id: saga.id, episodio: e.episodio, totale, ...((e.lingue[l] || {}).saga || {}) });
+    // una «raccolta» è un gruppo di casi singoli (non una saga): niente episodi né sblocco in sequenza
+    const meta = (l) => (saga.raccolta ? undefined : { id: saga.id, episodio: e.episodio, totale, ...((e.lingue[l] || {}).saga || {}) });
     const base = it && pulisciCaso({ ...it, tema: (saga.titolo && saga.titolo.it) || saga.id, saga: meta("it") });
     if (!base) { esiti.push({ episodio: e.episodio, salvato: false, motivo: "episodio italiano non valido" }); continue; }
     const lingue = {}, scartate = {};

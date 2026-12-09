@@ -2999,5 +2999,11 @@
  "Come è andata davvero": "Was wirklich geschah",
  "Ora si apre l'episodio {n} di «{saga}».": "Episode {n} von „{saga}“ ist jetzt freigeschaltet.",
  "Si apre quando finisci l'episodio {n}.": "Wird freigeschaltet, wenn du Episode {n} beendest.",
- "Si apre quando finisci l'episodio {n} di «{saga}».": "Wird freigeschaltet, wenn du Episode {n} von „{saga}“ beendest."
+ "Si apre quando finisci l'episodio {n} di «{saga}».": "Wird freigeschaltet, wenn du Episode {n} von „{saga}“ beendest.",
+ "Scegli la spiegazione": "Wähle die Erklärung",
+ "Qual è la spiegazione giusta?": "Welche Erklärung stimmt?",
+ "Hai una sola scelta.": "Du hast nur eine Wahl.",
+ "Mistero risolto!": "Rätsel gelöst!",
+ "Non era questa la spiegazione": "Das war nicht die Erklärung",
+ "La spiegazione giusta: {s}": "Die richtige Erklärung: {s}"
 }

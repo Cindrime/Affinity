@@ -49,6 +49,8 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   final Map<String, bool> _scelte = {};
   final Set<String> _scartati = {};
   String? _accusato, _moventeScelto;
+  /// Misteri: le spiegazioni in ordine casuale (quella vera non è sempre la prima).
+  List<String> _spiegazioni = const [];
   List<String> _moventi = const [];
   /// Copertina e sfondo del caso, fatti da Mira sul server (eco/copertine_casi.js). Se mancano resta la scena di sempre.
   Uint8List? _copertina, _sfondo;
@@ -196,6 +198,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       _scelte.addAll(Map<String,bool>.from(j['scelte'])); _scartati.addAll(List<String>.from(j['scartati']));
       _aiutato.addAll(List<bool>.from(j['aiutato'])); _accusato = j['accusato'];
       _moventi = List<String>.from(j['moventi']);
+      _spiegazioni = [...c.spiegazioni]..shuffle();
       for (final t in j['tentativi'] as List) { _tentativi.add((t[0] as String,(t[1] as num).toDouble())); }
       _caso = c;
     } catch (_) { _caso = null; }
@@ -246,6 +249,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
     _moventeScelto = null;
     _premiato = false;
     _moventi = c.movente.isEmpty || c.moventiFalsi.isEmpty ? const [] : ([c.movente, ...c.moventiFalsi]..shuffle());
+    _spiegazioni = [...c.spiegazioni]..shuffle();
     _resetParola();
     _copertina = CopertineCasi.subito(c.id, 'copertina');
     _sfondo = CopertineCasi.subito(c.id, 'sfondo');
@@ -729,10 +733,29 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           ]),
         ),
         const SizedBox(height: 18),
-        PulsanteOro(tr('Accusa il colpevole'), onTap: () => _aggiornaCaso(() => _fase = _Fase.accusa)),
+        PulsanteOro(_caso!.mistero ? tr('Scegli la spiegazione') : tr('Accusa il colpevole'), onTap: () => _aggiornaCaso(() => _fase = _Fase.accusa)),
       ]);
 
-  Widget _accusaVista() => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
+  Widget _misteroVista() => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
+        Text(_caso!.domanda.isNotEmpty ? _caso!.domanda : tr('Qual è la spiegazione giusta?'), style: serif(22, color: kOroTitolo)),
+        const SizedBox(height: 4),
+        Text(tr('Hai una sola scelta.'), style: TextStyle(color: kSmorto)),
+        const SizedBox(height: 12),
+        for (final s in (_spiegazioni.isEmpty ? _caso!.spiegazioni : _spiegazioni))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: ListTile(
+              tileColor: const Color(0xFF1B1738),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: kOro.withValues(alpha: .5))),
+              leading: const Icon(Icons.lightbulb_outline_rounded, color: kOroChiaro),
+              title: Text(s, style: const TextStyle(color: kTesto, height: 1.35)),
+              onTap: () => _accusa(s),
+            ),
+          ),
+        TextButton(onPressed: () => _aggiornaCaso(() => _fase = _Fase.grandeIndizio), child: Text(tr('Rivedi gli indizi'), style: TextStyle(color: kSmorto))),
+      ]);
+
+  Widget _accusaVista() => _caso!.mistero ? _misteroVista() : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
         Text(tr('Chi è il colpevole?'), style: serif(22, color: kOroTitolo)),
         const SizedBox(height: 4),
         Text(tr('Hai una sola accusa.'), style: TextStyle(color: kSmorto)),
@@ -780,9 +803,12 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
             Icon(_colpevoleGiusto ? Icons.verified_rounded : Icons.help_outline_rounded,
                 color: _colpevoleGiusto ? const Color(0xFF8EE6B0) : const Color(0xFFFF9B9B), size: 40),
             const SizedBox(height: 6),
-            Text(_colpevoleGiusto ? tr('Caso risolto!') : tr('Il colpevole è sfuggito'), style: serif(24)),
+            Text(_caso!.mistero
+                ? (_colpevoleGiusto ? tr('Mistero risolto!') : tr('Non era questa la spiegazione'))
+                : (_colpevoleGiusto ? tr('Caso risolto!') : tr('Il colpevole è sfuggito')), style: serif(24)),
             const SizedBox(height: 8),
-            Text(tr('Il colpevole era {colpevole}.', {'colpevole': _caso!.colpevole}), style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w700)),
+            Text(_caso!.mistero ? tr('La spiegazione giusta: {s}', {'s': _caso!.colpevole}) : tr('Il colpevole era {colpevole}.', {'colpevole': _caso!.colpevole}),
+                textAlign: TextAlign.center, style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w700)),
             if (_caso!.movente.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(tr('Movente: {movente}', {'movente': _caso!.movente}), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, height: 1.35)),

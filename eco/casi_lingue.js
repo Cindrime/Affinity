@@ -26,6 +26,9 @@ export function motivoTraduzioneNonValida(base, tr) {
   if (nomi(base) !== nomi(tr)) return "sospettati diversi dall'originale";
   if (String(base.colpevole || "").trim().toLowerCase() !== String(tr.colpevole || "").trim().toLowerCase()) return "colpevole diverso dall'originale";
   if ((base.capitoli || []).length !== (tr.capitoli || []).length) return "numero di capitoli diverso";
+  // misteri: stesse spiegazioni, e quella vera nello stesso posto
+  const vere = (c) => (c.spiegazioni || []).map((s) => (s.vera ? 1 : 0)).join("");
+  if (vere(base) !== vere(tr)) return "spiegazioni diverse dall'originale";
   for (const [i, c] of tr.capitoli.entries()) {
     if (c.parola && (String(c.testo).match(/___/g) || []).length !== 1) return "capitolo " + (i + 1) + ": serve un solo ___";
     if (!c.parola && String(c.testo).includes("___")) return "capitolo " + (i + 1) + ": ___ senza parola";
@@ -34,7 +37,7 @@ export function motivoTraduzioneNonValida(base, tr) {
 }
 
 // Solo il testo della versione tradotta: id, tema, stato e date restano quelli del caso.
-const CAMPI_TESTO = ["titolo", "intro", "sospettati", "colpevole", "movente", "moventiFalsi", "capitoli", "finale", "saga"];
+const CAMPI_TESTO = ["tipo", "titolo", "intro", "sospettati", "colpevole", "movente", "moventiFalsi", "capitoli", "finale", "saga", "domanda", "spiegazioni", "epilogo"];
 export const soloTesto = (c) => Object.fromEntries(CAMPI_TESTO.filter((k) => c[k] !== undefined).map((k) => [k, c[k]]));
 
 // Tutte le versioni di un caso: { it: caso, en: {...}, ... } (le traduzioni sbagliate sono già scartate).
@@ -42,7 +45,7 @@ export function versioniCaso(caso, extra, pulisci) {
   const v = { it: soloTesto(caso) };
   const aggiungi = (l, x) => {
     const lg = linguaCaso(l); if (!lg || lg === "it" || !x) return;
-    const c = pulisci({ ...x, tema: caso.tema });
+    const c = pulisci({ ...x, tema: caso.tema, ...(caso.tipo ? { tipo: caso.tipo } : {}) });
     if (!c || motivoTraduzioneNonValida(caso, c)) return;
     v[lg] = soloTesto(c);
   };

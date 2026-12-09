@@ -2999,5 +2999,11 @@
  "Come è andata davvero": "Lo que pasó de verdad",
  "Ora si apre l'episodio {n} di «{saga}».": "Ya se abre el episodio {n} de «{saga}».",
  "Si apre quando finisci l'episodio {n}.": "Se abre cuando terminas el episodio {n}.",
- "Si apre quando finisci l'episodio {n} di «{saga}».": "Se abre cuando terminas el episodio {n} de «{saga}»."
+ "Si apre quando finisci l'episodio {n} di «{saga}».": "Se abre cuando terminas el episodio {n} de «{saga}».",
+ "Scegli la spiegazione": "Elige la explicación",
+ "Qual è la spiegazione giusta?": "¿Cuál es la explicación correcta?",
+ "Hai una sola scelta.": "Solo tienes una elección.",
+ "Mistero risolto!": "¡Misterio resuelto!",
+ "Non era questa la spiegazione": "No era esa la explicación",
+ "La spiegazione giusta: {s}": "La explicación correcta: {s}"
 }

@@ -56,7 +56,7 @@ class CopertineCasi {
       return _elenco;
     }
     try {
-      final r = await g.server.get('/api/casi');
+      final r = await g.server.get('/api/casi?tipi=mistero');
       if (r.statusCode != 200) return _elenco;
       final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
       _elenco = [
@@ -114,7 +114,7 @@ class CopertineCasi {
       return _prossimo;
     }
     try {
-      final r = await g.server.get('/api/casi');
+      final r = await g.server.get('/api/casi?tipi=mistero');
       if (r.statusCode != 200) return _prossimo;
       final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
       _prossimo = null;

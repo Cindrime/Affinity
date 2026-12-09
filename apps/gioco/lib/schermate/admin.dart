@@ -4702,7 +4702,13 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
             Text('${x['nome'] == c['colpevole'] ? '★ ' : '• '}${x['nome']}${(x['ruolo'] ?? '').toString().isEmpty ? '' : ' — ${x['ruolo']}'}${x['nome'] == c['colpevole'] ? '  (colpevole)' : ''}',
                 style: corpo.copyWith(color: x['nome'] == c['colpevole'] ? kOroChiaro : kTesto, fontWeight: x['nome'] == c['colpevole'] ? FontWeight.w700 : null)),
           const SizedBox(height: 6),
-          Text('Movente: ${c['movente']}', style: corpo),
+          if (c['tipo'] == 'mistero') ...[
+            Text('Mistero (niente colpevole) · ${c['domanda'] ?? ''}', style: serif(15, color: kOroTitolo)),
+            for (final x in c['spiegazioni'] as List? ?? const [])
+              Text('${x['vera'] == true ? '★ ' : '• '}${x['testo']}${x['vera'] == true ? '  (giusta)' : ''}',
+                  style: corpo.copyWith(color: x['vera'] == true ? kOroChiaro : kTesto, fontWeight: x['vera'] == true ? FontWeight.w700 : null)),
+          ] else
+            Text('Movente: ${c['movente']}', style: corpo),
           if ((c['moventiFalsi'] as List? ?? const []).isNotEmpty) Text('Moventi falsi: ${(c['moventiFalsi'] as List).join(' · ')}', style: piccolo),
           for (final (i, cap) in capitoli.indexed) ...[
             const SizedBox(height: 10),
@@ -4721,10 +4727,10 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
           const SizedBox(height: 10),
           Text('Grande indizio', style: serif(15, color: kOroTitolo)),
           Text('${c['finale']}', style: corpo),
-          if ((saga?['epilogo'] ?? '').toString().isNotEmpty) ...[
+          if ((saga?['epilogo'] ?? c['epilogo'] ?? '').toString().isNotEmpty) ...[
             const SizedBox(height: 10),
             Text('Epilogo (dopo l\'accusa)', style: serif(15, color: kOroTitolo)),
-            Text('${saga!['epilogo']}', style: corpo),
+            Text('${saga?['epilogo'] ?? c['epilogo']}', style: corpo),
           ],
           if (verifica != null && verifica['giusta'] != true)
             Padding(padding: const EdgeInsets.only(top: 6), child: Text('Dagli indizi veri Surrexi aveva capito: ${verifica['risposta']}', style: piccolo)),

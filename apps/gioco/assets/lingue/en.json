@@ -2999,5 +2999,11 @@
  "Come è andata davvero": "What really happened",
  "Ora si apre l'episodio {n} di «{saga}».": "Episode {n} of “{saga}” is now unlocked.",
  "Si apre quando finisci l'episodio {n}.": "Unlocks when you finish episode {n}.",
- "Si apre quando finisci l'episodio {n} di «{saga}».": "Unlocks when you finish episode {n} of “{saga}”."
+ "Si apre quando finisci l'episodio {n} di «{saga}».": "Unlocks when you finish episode {n} of “{saga}”.",
+ "Scegli la spiegazione": "Choose the explanation",
+ "Qual è la spiegazione giusta?": "Which is the right explanation?",
+ "Hai una sola scelta.": "You only get one choice.",
+ "Mistero risolto!": "Mystery solved!",
+ "Non era questa la spiegazione": "That wasn't the explanation",
+ "La spiegazione giusta: {s}": "The right explanation: {s}"
 }
