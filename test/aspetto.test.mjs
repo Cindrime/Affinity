@@ -156,3 +156,20 @@ test("aspetto: stili proposti dall'IA, ripuliti", async () => {
   assert.deepEqual(stili[0], { nome: "Brina", colori: ["#FFFFFF", "#AADDFF"], carattere: "sans", effetto: "neve", bagliore: "#CCEFFF" });
   assert.equal(stili[1].nome, "Neve d'argento");
 });
+
+test("aspetto: regole e frasi dal server arrivano al gioco e si tolgono", async () => {
+  const a = ambiente();
+  const ad = await a.giocatore("capo", { admin: true });
+  const ok = (corpo) => a.chiama("/api/gestione/aspetto-regola", { token: ad.token, corpo });
+  assert.equal((await ok({ tipo: "regola", chiave: "tornei.secondiEnigma", valore: 90 })).status, 200);
+  assert.equal((await ok({ tipo: "regola", chiave: "funzioni.lampo", valore: false })).status, 200);
+  assert.equal((await ok({ tipo: "testo", chiave: "en|Ciao", valore: "Hello" })).status, 200);
+  assert.equal((await ok({ tipo: "regola", chiave: "x y", valore: 1 })).status, 400);
+  assert.equal((await ok({ tipo: "testo", chiave: "xx|Ciao", valore: "Hello" })).status, 400);
+  const pub = await a.chiama("/api/aspetto");
+  assert.equal(pub.j.regole["tornei.secondiEnigma"].valore, 90);
+  assert.equal(pub.j.regole["funzioni.lampo"].valore, false);
+  assert.equal(pub.j.testi["en|Ciao"].valore, "Hello");
+  await a.chiama("/api/gestione/aspetto-ripristina", { token: ad.token, corpo: { tipo: "regola", chiave: "funzioni.lampo" } });
+  assert.equal((await a.chiama("/api/aspetto")).j.regole["funzioni.lampo"], undefined);
+});
