@@ -127,6 +127,28 @@ class AspettoRemoto {
 
   /// Voce del manifesto (chi l'ha cambiata, quando, con che richiesta) o null.
   static Map<String, dynamic>? voceImmagine(String percorso) => _attiva(_manifesto['immagini'], percorso);
+  /// Regola dal server (numero, sì/no, testo o mappa), o [ripiego] se non c'è / non è del tipo giusto.
+  /// Esempi: `AspettoRemoto.regola<int>('tornei.secondiEnigma', 120)`, `regola<bool>('funzioni.detective', true)`.
+  /// Si cambia dal pannello admin (rotta aspetto-regola) e vale all'avvio successivo, senza build.
+  static T regola<T>(String chiave, T ripiego) {
+    final x = _attiva(_manifesto['regole'], chiave)?['valore'];
+    if (x is T) return x;
+    if (ripiego is double && x is num) return x.toDouble() as T;
+    if (ripiego is int && x is num) return x.toInt() as T;
+    return ripiego;
+  }
+
+  /// Interruttore: la funzione è accesa salvo che il server la spenga (`funzioni.<nome>` = false).
+  static bool funzione(String nome, {bool ripiego = true}) => regola<bool>('funzioni.$nome', ripiego);
+
+  /// Frase corretta dal server per quella lingua (null = si usa il file di traduzione dell'app).
+  static String? testo(String lingua, String italiano) {
+    final g = _manifesto['testi'];
+    if (g is! Map || g.isEmpty) return null;
+    final x = _attiva(g, '$lingua|$italiano')?['valore'];
+    return x is String ? x : null;
+  }
+
   static Map<String, dynamic>? voceScritta(String chiave) => _attiva(_manifesto['scritte'], chiave);
 
   static Map<String, dynamic>? _attiva(Object? gruppo, String chiave) {

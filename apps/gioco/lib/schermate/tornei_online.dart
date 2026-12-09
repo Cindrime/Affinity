@@ -10,6 +10,7 @@ import '../tema.dart';
 import '../widget/avatar.dart';
 import '../widget/figura_atlante.dart';
 import '../widget/scena_destinazione.dart';
+import '../servizi/aspetto_remoto.dart';
 import '../servizi/lingua.dart';
 
 String _dataFinale(dynamic valore) {
@@ -22,15 +23,18 @@ String _dataFinale(dynamic valore) {
 /// Regole numeriche dei tornei decise dal server (`dettaglio` in GET tornei, da eco/config.js).
 /// Restano in memoria per la sessione; senza rete valgono i numeri di ripiego.
 class RegoleTorneoServer {
-  static int secondiEnigma = 120;
-  static int iscrizioniOre = 24;
-  static int minimoPartenza = 4;
+  static final Map<String, int> _dalServer = {};
+  // Vince la regola messa dal pannello admin (tornei.*), poi il numero del Worker, poi il ripiego.
+  static int _v(String k, int ripiego) => AspettoRemoto.regola<int>('tornei.$k', _dalServer[k] ?? ripiego);
+  static int get secondiEnigma => _v('secondiEnigma', 120);
+  static int get iscrizioniOre => _v('iscrizioniOre', 24);
+  static int get minimoPartenza => _v('minimoPartenza', 4);
   static void aggiorna(Object? dettaglio) {
     if (dettaglio is! Map) return;
-    int? n(String k) { final v = dettaglio[k]; return v is num && v > 0 ? v.toInt() : null; }
-    secondiEnigma = n('secondiEnigma') ?? secondiEnigma;
-    iscrizioniOre = n('iscrizioniOre') ?? iscrizioniOre;
-    minimoPartenza = n('minimoPartenza') ?? minimoPartenza;
+    for (final k in const ['secondiEnigma', 'iscrizioniOre', 'minimoPartenza']) {
+      final v = dettaglio[k];
+      if (v is num && v > 0) _dalServer[k] = v.toInt();
+    }
   }
 }
 

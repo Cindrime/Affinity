@@ -18,15 +18,16 @@ class AspettoAdmin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
-        length: 4,
+        length: 5,
         child: Column(children: [
-          const TabBar(isScrollable: true, tabs: [Tab(text: 'Studio'), Tab(text: 'Immagini'), Tab(text: 'Scritte'), Tab(text: 'Registro')]),
+          const TabBar(isScrollable: true, tabs: [Tab(text: 'Studio'), Tab(text: 'Immagini'), Tab(text: 'Scritte'), Tab(text: 'Regole'), Tab(text: 'Registro')]),
           Expanded(
             child: TabBarView(children: [
               // premi, skin dei personaggi e bundle del negozio (catalogo Studio)
               StudioAdmin(gioco: gioco),
               _ElencoImmagini(gioco: gioco),
               _ElencoScritte(gioco: gioco),
+              _EditorRegole(gioco: gioco),
               _Registro(gioco: gioco),
             ]),
           ),
@@ -657,4 +658,87 @@ class _RegistroState extends State<_Registro> {
       ]),
     );
   }
+}
+
+
+/// «Regole»: numeri, interruttori e frasi tradotte che il gioco legge dal server (senza build).
+/// Chiave `tornei.secondiEnigma` = 120, `funzioni.lampo` = false (spegne la carta Lampo),
+/// oppure una frase: lingua `en` + frase italiana + testo corretto. Il valore è JSON (120, true, "testo").
+class _EditorRegole extends StatefulWidget {
+  final Gioco gioco;
+  const _EditorRegole({required this.gioco});
+  @override
+  State<_EditorRegole> createState() => _EditorRegoleState();
+}
+
+class _EditorRegoleState extends State<_EditorRegole> {
+  final _chiave = TextEditingController(), _valore = TextEditingController();
+  bool _frase = false;
+  String _lingua = 'en';
+  String? _esito;
+  Map<String, dynamic> _regole = {}, _testi = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _leggi();
+  }
+
+  Future<void> _leggi() async {
+    final (j, _) = await _post(widget.gioco, 'aspetto', {}, secondi: 20);
+    final m = j?['manifesto'];
+    if (m is Map && mounted) setState(() {
+      _regole = Map<String, dynamic>.from(m['regole'] as Map? ?? {});
+      _testi = Map<String, dynamic>.from(m['testi'] as Map? ?? {});
+    });
+  }
+
+  Future<void> _salva({bool togli = false}) async {
+    final chiave = _frase ? '$_lingua|${_chiave.text.trim()}' : _chiave.text.trim();
+    final tipo = _frase ? 'testo' : 'regola';
+    Object? valore;
+    if (!togli) {
+      try {
+        valore = _frase ? _valore.text.trim() : jsonDecode(_valore.text.trim());
+      } catch (_) {
+        setState(() => _esito = 'Il valore non è valido: usa un numero (120), true/false o un testo tra virgolette.');
+        return;
+      }
+    }
+    final (j, e) = togli
+        ? await _post(widget.gioco, 'aspetto-ripristina', {'tipo': tipo, 'chiave': chiave})
+        : await _post(widget.gioco, 'aspetto-regola', {'tipo': tipo, 'chiave': chiave, 'valore': valore});
+    if (!mounted) return;
+    setState(() => _esito = e ?? (togli ? 'Tolta: torna il valore dell\'app.' : 'Salvata: i giocatori la vedono al prossimo avvio.'));
+    if (j != null) _leggi();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(14), children: [
+        Row(children: [
+          ChoiceChip(label: const Text('Regola / interruttore'), selected: !_frase, onSelected: (_) => setState(() => _frase = false)),
+          const SizedBox(width: 8),
+          ChoiceChip(label: const Text('Frase tradotta'), selected: _frase, onSelected: (_) => setState(() => _frase = true)),
+        ]),
+        if (_frase)
+          DropdownButton<String>(
+            value: _lingua,
+            items: [for (final l in const ['it', 'en', 'es', 'pt', 'fr', 'de']) DropdownMenuItem(value: l, child: Text(l))],
+            onChanged: (v) => setState(() => _lingua = v ?? 'en'),
+          ),
+        TextField(controller: _chiave, decoration: InputDecoration(labelText: _frase ? 'Frase in italiano (com\'è nell\'app)' : 'Chiave (es. tornei.secondiEnigma, funzioni.lampo)')),
+        TextField(controller: _valore, decoration: InputDecoration(labelText: _frase ? 'Come deve comparire' : 'Valore (120, true, false, "testo")')),
+        const SizedBox(height: 8),
+        Row(children: [
+          FilledButton(onPressed: _salva, child: const Text('Salva')),
+          const SizedBox(width: 8),
+          OutlinedButton(onPressed: () => _salva(togli: true), child: const Text('Togli')),
+        ]),
+        if (_esito != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_esito!)),
+        const Divider(height: 28),
+        const Text('Attive adesso', style: TextStyle(fontWeight: FontWeight.w700)),
+        for (final e in _regole.entries) ListTile(dense: true, title: Text(e.key), subtitle: Text('${(e.value as Map)['valore']}')),
+        for (final e in _testi.entries) ListTile(dense: true, title: Text(e.key), subtitle: Text('${(e.value as Map)['valore']}')),
+        if (_regole.isEmpty && _testi.isEmpty) const Text('Nessuna: il gioco usa i valori dell\'app.'),
+      ]);
 }
