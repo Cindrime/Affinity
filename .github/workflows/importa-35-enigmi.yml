@@ -4,7 +4,7 @@ name: importa-35-enigmi
 on:
   push:
     branches: [claude/project-thread-h7jajs]
-    paths: ['strumenti/enigmi_import/35-enigmi.json', '.github/workflows/importa-5-enigmi.yml']
+    paths: ['strumenti/enigmi_import/*.json', '.github/workflows/importa-5-enigmi.yml']
 permissions:
   contents: read
 jobs:
@@ -17,8 +17,11 @@ jobs:
         run: |
           if [ -z "$T" ]; then echo "SEGRETO AFFINITY_TOKEN MANCANTE"; exit 1; fi
           S=https://affinity.sascau1607.workers.dev
-          jq -e 'length==35' strumenti/enigmi_import/35-enigmi.json >/dev/null
-          curl -sS -m 60 -A allusive-import/1.0 -X POST -H 'content-type: application/json' \
-            --data @strumenti/enigmi_import/35-enigmi.json "$S/api/enigmi?k=$T" | tee esito.json
-          echo
-          jq -e '.salvati != null' esito.json >/dev/null
+          for f in strumenti/enigmi_import/*.json; do
+            echo "== $f"
+            jq -e 'length>0 and all(.[]; (.lingue|length)==6)' "$f" >/dev/null
+            curl -sS -m 60 -A allusive-import/1.0 -X POST -H 'content-type: application/json' \
+              --data @"$f" "$S/api/enigmi?k=$T" | tee esito.json
+            echo
+            jq -e '.salvati != null' esito.json >/dev/null
+          done

@@ -1,0 +1,1973 @@
+[
+ {
+  "id": "rev-blocco03-01",
+  "parola": "mongolfiera",
+  "difficolta": "normal",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin (blocco 03), da approvare nel pannello prima di entrare nel gioco. EN/ES/PT: accettate anche «balloon/globo/balão».",
+  "indizi": [
+   "Si può ammirare durante una festa all’aperto.",
+   "Dipende dalle condizioni del vento.",
+   "Può trasportare persone sopra la campagna.",
+   "I passeggeri stanno in una cesta.",
+   "Un bruciatore a gas sotto l’involucro permette di guadagnare quota."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "mongolfiera",
+     "pallone aerostatico"
+    ],
+    "indizi": [
+     "Si può ammirare durante una festa all’aperto.",
+     "Dipende dalle condizioni del vento.",
+     "Può trasportare persone sopra la campagna.",
+     "I passeggeri stanno in una cesta.",
+     "Un bruciatore a gas sotto l’involucro permette di guadagnare quota."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "hot-air balloon",
+     "balloon",
+     "hot air balloon"
+    ],
+    "indizi": [
+     "You might see it at an outdoor festival.",
+     "Its journey depends on the wind.",
+     "It can carry passengers above the countryside.",
+     "The passengers stand in a basket.",
+     "A gas burner below the envelope helps it gain altitude."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "globo aerostático",
+     "globo",
+     "globo de aire caliente"
+    ],
+    "indizi": [
+     "Se puede admirar en una fiesta al aire libre.",
+     "Su recorrido depende del viento.",
+     "Puede llevar pasajeros sobre el campo.",
+     "Los pasajeros viajan en una cesta.",
+     "Un quemador de gas bajo la envoltura le permite ganar altura."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "balão de ar quente",
+     "balão"
+    ],
+    "indizi": [
+     "Pode ser visto em uma festa ao ar livre.",
+     "Seu trajeto depende do vento.",
+     "Pode levar passageiros sobre o campo.",
+     "Os passageiros ficam em um cesto.",
+     "Um queimador a gás abaixo do tecido permite ganhar altitude."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "montgolfière",
+     "ballon à air chaud"
+    ],
+    "indizi": [
+     "On peut l’admirer lors d’une fête en plein air.",
+     "Son trajet dépend du vent.",
+     "Elle peut transporter des passagers au-dessus des champs.",
+     "Les passagers prennent place dans une nacelle.",
+     "Un brûleur à gaz sous l’enveloppe lui permet de prendre de l’altitude."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "heißluftballon",
+     "ballon",
+     "heissluftballon"
+    ],
+    "indizi": [
+     "Man kann ihn bei einem Fest im Freien bestaunen.",
+     "Seine Fahrt hängt vom Wind ab.",
+     "Er kann Menschen über Felder tragen.",
+     "Die Fahrgäste stehen in einem Korb.",
+     "Ein Gasbrenner unter der Hülle lässt ihn höher steigen."
+    ]
+   }
+  },
+  "forme": [
+   "pallone aerostatico"
+  ]
+ },
+ {
+  "id": "rev-blocco03-02",
+  "parola": "cavalluccio marino",
+  "difficolta": "normal",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin (blocco 03), da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai nominata, 5 indizi per lingua, ≤18 parole, forza simile tra le lingue).",
+  "indizi": [
+   "Si incontra in acque tranquille.",
+   "Può vivere tra le alghe.",
+   "Si aggrappa ai sostegni con la coda.",
+   "Nuota in posizione quasi verticale.",
+   "Il maschio porta le uova in una tasca fino alla nascita dei piccoli."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cavalluccio marino",
+     "ippocampo"
+    ],
+    "indizi": [
+     "Si incontra in acque tranquille.",
+     "Può vivere tra le alghe.",
+     "Si aggrappa ai sostegni con la coda.",
+     "Nuota in posizione quasi verticale.",
+     "Il maschio porta le uova in una tasca fino alla nascita dei piccoli."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "seahorse",
+     "sea horse"
+    ],
+    "indizi": [
+     "It is found in calm waters.",
+     "It can live among seaweed.",
+     "It grips supports with its tail.",
+     "It swims almost upright.",
+     "The male carries the eggs in a pouch until the young emerge."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "caballito de mar",
+     "hipocampo"
+    ],
+    "indizi": [
+     "Se encuentra en aguas tranquilas.",
+     "Puede vivir entre las algas.",
+     "Se agarra a los soportes con la cola.",
+     "Nada en posición casi vertical.",
+     "El macho lleva los huevos en una bolsa hasta que nacen las crías."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cavalo-marinho",
+     "cavalo marinho",
+     "hipocampo"
+    ],
+    "indizi": [
+     "É encontrado em águas tranquilas.",
+     "Pode viver entre as algas.",
+     "Usa a cauda para se prender a suportes.",
+     "Nada em posição quase vertical.",
+     "O macho carrega os ovos em uma bolsa até os filhotes nascerem."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "hippocampe",
+     "cheval marin"
+    ],
+    "indizi": [
+     "On le rencontre dans des eaux calmes.",
+     "Il peut vivre parmi les algues.",
+     "Il s’accroche aux supports avec sa queue.",
+     "Il nage presque à la verticale.",
+     "Le mâle porte les œufs dans une poche jusqu’à la naissance des petits."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "seepferdchen"
+    ],
+    "indizi": [
+     "Man findet es in ruhigen Gewässern.",
+     "Es kann zwischen Algen leben.",
+     "Es hält sich mit dem Schwanz an Pflanzen fest.",
+     "Es schwimmt fast aufrecht.",
+     "Das Männchen trägt die Eier in einer Bruttasche, bis die Jungen schlüpfen."
+    ]
+   }
+  },
+  "forme": [
+   "ippocampo"
+  ]
+ },
+ {
+  "id": "rev-blocco03-03",
+  "parola": "meridiana",
+  "difficolta": "normal",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin (blocco 03), da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai nominata, 5 indizi per lingua, ≤18 parole, forza simile tra le lingue).",
+  "indizi": [
+   "Può funzionare senza elettricità.",
+   "Può essere parte di una facciata antica.",
+   "È poco utile di notte.",
+   "Una parte sporgente proietta un’ombra.",
+   "L’ombra indica l’ora su una scala fissa."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "meridiana",
+     "orologio solare"
+    ],
+    "indizi": [
+     "Può funzionare senza elettricità.",
+     "Può essere parte di una facciata antica.",
+     "È poco utile di notte.",
+     "Una parte sporgente proietta un’ombra.",
+     "L’ombra indica l’ora su una scala fissa."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "sundial",
+     "sun dial"
+    ],
+    "indizi": [
+     "It can work without electricity.",
+     "It may form part of an old building’s wall.",
+     "It is of little use at night.",
+     "A projecting piece casts a shadow.",
+     "The shadow marks the hour on a fixed scale."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "reloj de sol"
+    ],
+    "indizi": [
+     "Puede funcionar sin electricidad.",
+     "Puede formar parte de una fachada antigua.",
+     "De noche resulta poco útil.",
+     "Una pieza saliente proyecta una sombra.",
+     "La sombra indica la hora en una escala fija."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "relógio de sol",
+     "relogio de sol"
+    ],
+    "indizi": [
+     "Pode funcionar sem eletricidade.",
+     "Pode fazer parte de uma fachada antiga.",
+     "À noite tem pouca utilidade.",
+     "Uma peça saliente projeta uma sombra.",
+     "A sombra indica a hora em uma escala fixa."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "cadran solaire"
+    ],
+    "indizi": [
+     "Il peut fonctionner sans électricité.",
+     "Il peut orner une ancienne façade.",
+     "Il est peu utile la nuit.",
+     "Une tige projette une ombre.",
+     "Cette ombre indique l’heure sur une échelle fixe."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "sonnenuhr"
+    ],
+    "indizi": [
+     "Sie kann ohne Strom funktionieren.",
+     "Sie kann an einer alten Fassade angebracht sein.",
+     "Nachts ist sie kaum zu gebrauchen.",
+     "Ein hervorstehendes Teil wirft einen Schatten.",
+     "Der Schatten zeigt die Stunde auf einer festen Skala an."
+    ]
+   }
+  },
+  "forme": [
+   "orologio solare"
+  ]
+ },
+ {
+  "id": "rev-blocco03-04",
+  "parola": "dado",
+  "difficolta": "normal",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin (blocco 03), da approvare nel pannello prima di entrare nel gioco. «Dado» in IT è anche l'oggetto del bullone o del brodo: IT indizi 1-3 funzionano per più cose (ok al livello medio). FR «dé» è breve: accettate anche «des», controllare falsi positivi.",
+  "indizi": [
+   "Può decidere il destino di una mossa.",
+   "Si trova spesso nelle scatole dei giochi.",
+   "Si lancia su un tavolo.",
+   "La posizione in cui si ferma determina un numero.",
+   "Nella versione classica ha sei facce con puntini."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "dado",
+     "dadi"
+    ],
+    "indizi": [
+     "Può decidere il destino di una mossa.",
+     "Si trova spesso nelle scatole dei giochi.",
+     "Si lancia su un tavolo.",
+     "La posizione in cui si ferma determina un numero.",
+     "Nella versione classica ha sei facce con puntini."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "die",
+     "dice"
+    ],
+    "indizi": [
+     "It can determine the fate of a move.",
+     "It is often found in game boxes.",
+     "It is thrown onto a table.",
+     "Its resting position determines a number.",
+     "The classic single piece has six faces marked with dots."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "dado",
+     "dados"
+    ],
+    "indizi": [
+     "Puede decidir el destino de una jugada.",
+     "Suele estar en cajas de juegos.",
+     "Se lanza sobre una mesa.",
+     "La posición en que cae determina un número.",
+     "El modelo clásico tiene seis caras con puntos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "dado",
+     "dados"
+    ],
+    "indizi": [
+     "Pode decidir o destino de uma jogada.",
+     "Costuma vir em caixas de jogos.",
+     "É lançado sobre uma mesa.",
+     "A posição em que para determina um número.",
+     "O modelo clássico tem seis faces com pontos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "dé",
+     "dés",
+     "de"
+    ],
+    "indizi": [
+     "Il peut décider du sort d’un coup.",
+     "On le trouve souvent dans les boîtes de jeux.",
+     "On le lance sur une table.",
+     "Sa position finale détermine un nombre.",
+     "Le modèle classique possède six faces à points."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "würfel",
+     "wuerfel"
+    ],
+    "indizi": [
+     "Er kann über einen Spielzug entscheiden.",
+     "Er liegt oft in Spielschachteln.",
+     "Man wirft ihn auf einen Tisch.",
+     "Seine Lage nach dem Wurf bestimmt eine Zahl.",
+     "Die klassische Ausführung hat sechs Seiten mit Punkten."
+    ]
+   }
+  },
+  "forme": [
+   "dadi"
+  ]
+ },
+ {
+  "id": "rev-blocco03-05",
+  "parola": "termometro",
+  "difficolta": "easy",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin (blocco 03), da approvare nel pannello prima di entrare nel gioco. Parola già nel catalogo (indizi DIVERSI, concetti diversi) e già in coda v2 di Mira (non confrontabile da qui). L'indizio 5 contiene un numero («37 °C» in tutte le lingue): contro la regola «niente numeri». Testi non modificati. DE indizio 3: lunghezza molto diversa dall'IT",
+  "indizi": [
+   "Si consulta quando si sospetta un cambiamento fisico.",
+   "Si trova nelle case e nei laboratori.",
+   "Può aiutare a capire se si ha la febbre.",
+   "Alcuni modelli si usano sotto l’ascella.",
+   "Per il corpo umano, 37 °C è un valore familiare sul suo display o sulla sua scala."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "termometro"
+    ],
+    "indizi": [
+     "Si consulta quando si sospetta un cambiamento fisico.",
+     "Si trova nelle case e nei laboratori.",
+     "Può aiutare a capire se si ha la febbre.",
+     "Alcuni modelli si usano sotto l’ascella.",
+     "Per il corpo umano, 37 °C è un valore familiare sul suo display o sulla sua scala."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "thermometer"
+    ],
+    "indizi": [
+     "People check it when they suspect a physical change.",
+     "It is found in homes and laboratories.",
+     "It can help detect a fever.",
+     "Some models are placed under the arm.",
+     "For the human body, 37 °C is a familiar reading on its display or scale."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "termómetro",
+     "termometro"
+    ],
+    "indizi": [
+     "Se consulta cuando se sospecha un cambio físico.",
+     "Se encuentra en casas y laboratorios.",
+     "Ayuda a detectar la fiebre.",
+     "Algunos modelos se colocan bajo la axila.",
+     "Para el cuerpo humano, 37 °C es un valor habitual en su pantalla o escala."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "termômetro",
+     "termometro"
+    ],
+    "indizi": [
+     "É consultado quando se suspeita de uma mudança física.",
+     "É encontrado em casas e laboratórios.",
+     "Pode ajudar a identificar uma febre.",
+     "Alguns modelos são colocados na axila.",
+     "Para o corpo humano, 37 °C é um valor familiar no visor ou na escala."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "thermomètre",
+     "thermometre"
+    ],
+    "indizi": [
+     "On le consulte quand on soupçonne un changement physique.",
+     "On le trouve chez soi et en laboratoire.",
+     "Il aide à détecter une fièvre.",
+     "Certains modèles se placent sous le bras.",
+     "Pour le corps humain, 37 °C est une valeur familière sur son écran ou son échelle."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "thermometer",
+     "fieberthermometer"
+    ],
+    "indizi": [
+     "Man schaut darauf, wenn man eine körperliche Veränderung vermutet.",
+     "Man findet es zu Hause und im Labor.",
+     "Es hilft, Fieber festzustellen.",
+     "Manche Modelle legt man unter die Achsel.",
+     "Beim menschlichen Körper sind 37 °C ein vertrauter Wert auf seiner Anzeige oder Skala."
+    ]
+   }
+  },
+  "forme": []
+ },
+ {
+  "id": "rev-blocco03-06",
+  "parola": "ragnatela",
+  "difficolta": "easy",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin (blocco 03), da approvare nel pannello prima di entrare nel gioco. Già nel catalogo: indizi con parole diverse ma concetti MOLTO vicini (insetti intrappolati, fili sottili/di seta, animale che la costruisce): è il doppione più somigliante. Decidere se tenerlo.",
+  "indizi": [
+   "Può comparire in un luogo trascurato.",
+   "Si nota meglio quando è coperta di rugiada.",
+   "Alcuni insetti vi rimangono intrappolati.",
+   "È composta da fili sottili disposti tra supporti.",
+   "Viene costruita da un animale con otto zampe."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "ragnatela",
+     "tela di ragno",
+     "ragnatele"
+    ],
+    "indizi": [
+     "Può comparire in un luogo trascurato.",
+     "Si nota meglio quando è coperta di rugiada.",
+     "Alcuni insetti vi rimangono intrappolati.",
+     "È composta da fili sottili disposti tra supporti.",
+     "Viene costruita da un animale con otto zampe."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "spiderweb",
+     "spider web",
+     "web",
+     "cobweb"
+    ],
+    "indizi": [
+     "It can appear in a neglected corner.",
+     "Dew makes it easier to notice.",
+     "Some insects become trapped in it.",
+     "Fine threads stretch between supports.",
+     "An eight-legged animal makes it."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "telaraña",
+     "telarana"
+    ],
+    "indizi": [
+     "Puede aparecer en un rincón descuidado.",
+     "Se distingue mejor con el rocío.",
+     "Algunos insectos quedan atrapados en ella.",
+     "Sus hilos finos se extienden entre soportes.",
+     "La construye un animal de ocho patas."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "teia de aranha",
+     "teia"
+    ],
+    "indizi": [
+     "Pode aparecer em um canto esquecido.",
+     "Fica mais visível quando coberta de orvalho.",
+     "Alguns insetos ficam presos nela.",
+     "Fios finos se estendem entre pontos de apoio.",
+     "É construída por um animal de oito patas."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "toile d’araignée",
+     "toile d'araignée",
+     "toile"
+    ],
+    "indizi": [
+     "Elle peut apparaître dans un coin négligé.",
+     "La rosée la rend plus visible.",
+     "Certains insectes s’y retrouvent piégés.",
+     "Des fils fins relient plusieurs supports.",
+     "Un animal à huit pattes la construit."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "spinnennetz",
+     "spinnweb",
+     "netz"
+    ],
+    "indizi": [
+     "Es kann in einer vernachlässigten Ecke auftauchen.",
+     "Tau macht es besser sichtbar.",
+     "Manche Insekten bleiben darin hängen.",
+     "Dünne Fäden verbinden mehrere Haltepunkte.",
+     "Ein achtbeiniges Tier baut es."
+    ]
+   }
+  },
+  "forme": [
+   "tela di ragno",
+   "ragnatele"
+  ]
+ },
+ {
+  "id": "rev-blocco03-07",
+  "parola": "cerotto",
+  "difficolta": "easy",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin (blocco 03), da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai nominata, 5 indizi per lingua, ≤18 parole, forza simile tra le lingue).",
+  "indizi": [
+   "Si tiene spesso a portata di mano.",
+   "È comune nelle cassette di pronto soccorso.",
+   "Protegge una piccola ferita.",
+   "Una parte morbida va sulla pelle lesa.",
+   "Una piccola garza centrale è fissata alla pelle da due estremità appiccicose."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cerotto",
+     "cerotti",
+     "bendaggio adesivo"
+    ],
+    "indizi": [
+     "Si tiene spesso a portata di mano.",
+     "È comune nelle cassette di pronto soccorso.",
+     "Protegge una piccola ferita.",
+     "Una parte morbida va sulla pelle lesa.",
+     "Una piccola garza centrale è fissata alla pelle da due estremità appiccicose."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "adhesive bandage",
+     "band-aid",
+     "bandaid",
+     "plaster",
+     "bandage"
+    ],
+    "indizi": [
+     "It is often kept within reach.",
+     "It is common in first-aid kits.",
+     "It protects a small wound.",
+     "A soft pad covers the injured skin.",
+     "Two sticky ends secure a small central pad of gauze to the skin."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "tirita",
+     "curita",
+     "apósito adhesivo",
+     "venda adhesiva"
+    ],
+    "indizi": [
+     "Suele tenerse a mano.",
+     "Es habitual en los botiquines.",
+     "Protege una herida pequeña.",
+     "Una almohadilla cubre la zona lesionada.",
+     "Dos extremos pegajosos sujetan una pequeña gasa central a la piel."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "curativo adesivo",
+     "curativo",
+     "band-aid",
+     "esparadrapo"
+    ],
+    "indizi": [
+     "Costuma ficar à mão.",
+     "É comum em kits de primeiros socorros.",
+     "Protege um pequeno ferimento.",
+     "Uma parte macia cobre a pele machucada.",
+     "Duas pontas que grudam na pele prendem uma pequena gaze central."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "pansement adhésif",
+     "pansement"
+    ],
+    "indizi": [
+     "On le garde souvent à portée de main.",
+     "Il est courant dans les trousses de secours.",
+     "Il protège une petite plaie.",
+     "Une compresse couvre la peau blessée.",
+     "Deux extrémités collantes fixent une petite compresse centrale sur la peau."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "pflaster"
+    ],
+    "indizi": [
+     "Man hält es oft griffbereit.",
+     "Es gehört in viele Erste-Hilfe-Kästen.",
+     "Es schützt eine kleine Wunde.",
+     "Eine weiche Auflage bedeckt die verletzte Haut.",
+     "Zwei klebende Enden befestigen ein kleines mittiges Mullpolster auf der Haut."
+    ]
+   }
+  },
+  "forme": [
+   "cerotti",
+   "bendaggio adesivo"
+  ]
+ },
+ {
+  "id": "rev-blocco03-08",
+  "parola": "serranda",
+  "difficolta": "normal",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin (blocco 03), da approvare nel pannello prima di entrare nel gioco. Parola lunga e traduzioni diverse da lingua a lingua; accettate le varianti (saracinesca, roller shutter, Rollladen…). Da controllare.",
+  "indizi": [
+   "Può cambiare l’aspetto di una strada.",
+   "Si usa spesso all’apertura e alla chiusura dei negozi.",
+   "Protegge una vetrina dopo l’orario di apertura.",
+   "È formata da stecche metalliche orizzontali collegate.",
+   "Quando viene sollevata, le stecche si avvolgono attorno a un asse sopra l’ingresso."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "serranda",
+     "saracinesca"
+    ],
+    "indizi": [
+     "Può cambiare l’aspetto di una strada.",
+     "Si usa spesso all’apertura e alla chiusura dei negozi.",
+     "Protegge una vetrina dopo l’orario di apertura.",
+     "È formata da stecche metalliche orizzontali collegate.",
+     "Quando viene sollevata, le stecche si avvolgono attorno a un asse sopra l’ingresso."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "roll-up shop shutter",
+     "roller shutter",
+     "shutter",
+     "rolling shutter",
+     "rolling shop shutter"
+    ],
+    "indizi": [
+     "It can change the appearance of a street.",
+     "It is often used when shops open and close.",
+     "It protects a storefront after business hours.",
+     "It consists of connected horizontal metal slats.",
+     "When raised, the slats wind around a shaft above the entrance."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cierre metálico enrollable",
+     "cierre metálico",
+     "persiana metálica",
+     "cierre enrollable"
+    ],
+    "indizi": [
+     "Puede cambiar el aspecto de una calle.",
+     "Se usa al abrir y cerrar comercios.",
+     "Protege un escaparate fuera del horario comercial.",
+     "Está formado por lamas metálicas horizontales unidas.",
+     "Al subirlo, las lamas se recogen alrededor de un eje sobre la entrada."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "porta de enrolar",
+     "porta de aço",
+     "porta de aco"
+    ],
+    "indizi": [
+     "Pode mudar a aparência de uma rua.",
+     "É usada na abertura e no fechamento de lojas.",
+     "Protege uma vitrine depois do horário comercial.",
+     "É formada por lâminas metálicas horizontais ligadas.",
+     "Ao subir, as lâminas se enrolam em um eixo acima da entrada."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "rideau métallique",
+     "rideau de fer"
+    ],
+    "indizi": [
+     "Il peut changer l’aspect d’une rue.",
+     "On l’utilise à l’ouverture et à la fermeture des commerces.",
+     "Il protège une vitrine après la fermeture du commerce.",
+     "Il est constitué de lames métalliques horizontales reliées.",
+     "Quand on le relève, les lames s’enroulent autour d’un axe au-dessus de l’entrée."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "rolltor",
+     "rollladen",
+     "rolladen",
+     "rollgitter"
+    ],
+    "indizi": [
+     "Es kann das Aussehen einer Straße verändern.",
+     "Man nutzt es beim Öffnen und Schließen von Geschäften.",
+     "Es schützt ein Schaufenster nach Geschäftsschluss.",
+     "Es besteht aus verbundenen waagerechten Metalllamellen.",
+     "Beim Hochziehen wickeln sich die Lamellen um eine Welle über dem Eingang."
+    ]
+   }
+  },
+  "forme": [
+   "saracinesca"
+  ]
+ },
+ {
+  "id": "rev-blocco03-09",
+  "parola": "pupilla",
+  "difficolta": "easy",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin (blocco 03), da approvare nel pannello prima di entrare nel gioco. ES indizio 2: lunghezza molto diversa dall'IT PT indizio 2: lunghezza molto diversa dall'IT",
+  "indizi": [
+   "Può cambiare dimensione senza che ce ne accorgiamo.",
+   "Reagisce a ciò che ci circonda.",
+   "Diventa più grande al buio.",
+   "Si trova al centro della parte colorata dell’occhio.",
+   "È l’apertura attraverso cui entra la luce."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "pupilla",
+     "pupille"
+    ],
+    "indizi": [
+     "Può cambiare dimensione senza che ce ne accorgiamo.",
+     "Reagisce a ciò che ci circonda.",
+     "Diventa più grande al buio.",
+     "Si trova al centro della parte colorata dell’occhio.",
+     "È l’apertura attraverso cui entra la luce."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "pupil"
+    ],
+    "indizi": [
+     "It can change size without us noticing.",
+     "It responds to our surroundings.",
+     "It grows larger in darkness.",
+     "It lies at the centre of the coloured part of the eye.",
+     "It is the opening through which light enters."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "pupila"
+    ],
+    "indizi": [
+     "Puede cambiar de tamaño sin que nos demos cuenta.",
+     "Reacciona al entorno.",
+     "Aumenta de tamaño en la oscuridad.",
+     "Está en el centro de la parte coloreada del ojo.",
+     "Es la abertura por donde entra la luz."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "pupila"
+    ],
+    "indizi": [
+     "Pode mudar de tamanho sem que a gente perceba.",
+     "Reage ao ambiente.",
+     "Fica maior no escuro.",
+     "Está no centro da parte colorida do olho.",
+     "É a abertura por onde entra a luz."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "pupille"
+    ],
+    "indizi": [
+     "Elle peut changer de taille sans qu’on s’en aperçoive.",
+     "Elle réagit à son environnement.",
+     "Elle s’agrandit dans l’obscurité.",
+     "Elle se trouve au centre de la partie colorée de l’œil.",
+     "C’est l’ouverture par laquelle entre la lumière."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "pupille"
+    ],
+    "indizi": [
+     "Sie kann ihre Größe ändern, ohne dass wir es bemerken.",
+     "Sie reagiert auf die Umgebung.",
+     "Im Dunkeln wird sie größer.",
+     "Sie liegt in der Mitte des farbigen Teils des Auges.",
+     "Durch diese Öffnung fällt Licht ins Auge."
+    ]
+   }
+  },
+  "forme": [
+   "pupille"
+  ]
+ },
+ {
+  "id": "rev-blocco03-10",
+  "parola": "paracadute",
+  "difficolta": "easy",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin (blocco 03), da approvare nel pannello prima di entrare nel gioco. Già nel catalogo: formulazioni diverse ma concetti vicini (si apre e aumenta la resistenza dell'aria, telo, lancio da un aereo): doppione abbastanza somigliante.",
+  "indizi": [
+   "Può salvare una vita.",
+   "Si trasporta ripiegato in uno zaino.",
+   "Si usa durante una discesa in aria.",
+   "Una volta aperto aumenta la resistenza dell’aria.",
+   "Un telo collegato a un’imbracatura permette di atterrare dopo un lancio da un aereo."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "paracadute"
+    ],
+    "indizi": [
+     "Può salvare una vita.",
+     "Si trasporta ripiegato in uno zaino.",
+     "Si usa durante una discesa in aria.",
+     "Una volta aperto aumenta la resistenza dell’aria.",
+     "Un telo collegato a un’imbracatura permette di atterrare dopo un lancio da un aereo."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "parachute"
+    ],
+    "indizi": [
+     "It can save a life.",
+     "It is carried folded in a pack.",
+     "It is used during a descent through the air.",
+     "Opening it increases air resistance.",
+     "A fabric canopy attached to a harness lets someone land after jumping from a plane."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "paracaídas",
+     "paracaidas"
+    ],
+    "indizi": [
+     "Puede salvar una vida.",
+     "Se lleva plegado en una mochila.",
+     "Se usa durante un descenso por el aire.",
+     "Al abrirse aumenta la resistencia del aire.",
+     "Una cubierta de tela unida a un arnés permite aterrizar tras saltar de un avión."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "paraquedas"
+    ],
+    "indizi": [
+     "Pode salvar uma vida.",
+     "É transportado dobrado em uma mochila.",
+     "É usado durante uma descida pelo ar.",
+     "Ao abrir, aumenta a resistência do ar.",
+     "Uma cobertura de tecido presa a um arnês permite pousar após um salto de avião."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "parachute"
+    ],
+    "indizi": [
+     "Il peut sauver une vie.",
+     "On le transporte plié dans un sac.",
+     "Il sert lors d’une descente dans les airs.",
+     "Son ouverture augmente la résistance de l’air.",
+     "Une voile reliée à un harnais permet d’atterrir après un saut depuis un avion."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "fallschirm"
+    ],
+    "indizi": [
+     "Er kann ein Leben retten.",
+     "Man trägt ihn gefaltet in einem Rucksack.",
+     "Er wird beim Abstieg durch die Luft eingesetzt.",
+     "Beim Öffnen steigt der Luftwiderstand.",
+     "Eine Stoffkappe am Gurtzeug ermöglicht die Landung nach einem Sprung aus einem Flugzeug."
+    ]
+   }
+  },
+  "forme": []
+ },
+ {
+  "id": "rev-blocco03-11",
+  "parola": "mosaico",
+  "difficolta": "normal",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin (blocco 03), da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai nominata, 5 indizi per lingua, ≤18 parole, forza simile tra le lingue).",
+  "indizi": [
+   "Può raccontare una storia senza parole.",
+   "Si incontra in edifici antichi.",
+   "Si osserva meglio a una certa distanza.",
+   "L’immagine è composta da molti elementi colorati.",
+   "Piccoli pezzi di pietra o ceramica fissati nella malta formano un disegno anche sui pavimenti."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "mosaico",
+     "mosaici"
+    ],
+    "indizi": [
+     "Può raccontare una storia senza parole.",
+     "Si incontra in edifici antichi.",
+     "Si osserva meglio a una certa distanza.",
+     "L’immagine è composta da molti elementi colorati.",
+     "Piccoli pezzi di pietra o ceramica fissati nella malta formano un disegno anche sui pavimenti."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "mosaic"
+    ],
+    "indizi": [
+     "It can tell a story without words.",
+     "It is found in ancient buildings.",
+     "Its image is clearer from a little distance.",
+     "The picture consists of many coloured pieces.",
+     "Small pieces of stone or ceramic set in mortar form pictures even on floors."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "mosaico"
+    ],
+    "indizi": [
+     "Puede contar una historia sin palabras.",
+     "Se encuentra en edificios antiguos.",
+     "Se aprecia mejor a cierta distancia.",
+     "La imagen se compone de muchas piezas de colores.",
+     "Pequeñas piezas de piedra o cerámica fijadas con mortero forman dibujos incluso en suelos."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "mosaico"
+    ],
+    "indizi": [
+     "Pode contar uma história sem palavras.",
+     "É encontrado em construções antigas.",
+     "A imagem fica mais clara a certa distância.",
+     "É composto por muitas peças coloridas.",
+     "Pequenas peças de pedra ou cerâmica fixadas com argamassa formam desenhos até em pisos."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "mosaïque",
+     "mosaique"
+    ],
+    "indizi": [
+     "Elle peut raconter une histoire sans mots.",
+     "On la trouve dans des bâtiments anciens.",
+     "On distingue mieux son image avec un peu de recul.",
+     "L’image est composée de nombreuses pièces colorées.",
+     "De petits morceaux de pierre ou de céramique fixés au mortier forment des motifs jusque sur les sols."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "mosaik"
+    ],
+    "indizi": [
+     "Es kann eine Geschichte ohne Worte erzählen.",
+     "Man findet es in alten Gebäuden.",
+     "Mit etwas Abstand erkennt man das Bild besser.",
+     "Das Bild besteht aus vielen bunten Teilen.",
+     "Kleine Stein- oder Keramikstücke im Mörtel bilden sogar auf Böden ein Bild."
+    ]
+   }
+  },
+  "forme": [
+   "mosaici"
+  ]
+ },
+ {
+  "id": "rev-blocco03-12",
+  "parola": "cavatappi",
+  "difficolta": "normal",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin (blocco 03), da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai nominata, 5 indizi per lingua, ≤18 parole, forza simile tra le lingue).",
+  "indizi": [
+   "È utile durante alcune occasioni conviviali.",
+   "Si trova spesso vicino ai bicchieri.",
+   "Serve per aprire un contenitore.",
+   "Una punta entra nel materiale che lo chiude.",
+   "Una spirale metallica permette di estrarre in un pezzo solo la chiusura cilindrica di una bottiglia di vino."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cavatappi",
+     "cavaturaccioli"
+    ],
+    "indizi": [
+     "È utile durante alcune occasioni conviviali.",
+     "Si trova spesso vicino ai bicchieri.",
+     "Serve per aprire un contenitore.",
+     "Una punta entra nel materiale che lo chiude.",
+     "Una spirale metallica permette di estrarre in un pezzo solo la chiusura cilindrica di una bottiglia di vino."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "corkscrew",
+     "wine opener"
+    ],
+    "indizi": [
+     "It is useful at certain social gatherings.",
+     "It is often found near glasses.",
+     "It helps open a container.",
+     "A pointed end enters the material sealing it.",
+     "A metal spiral removes the cylindrical closure of a wine bottle in one piece."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "sacacorchos",
+     "sacacorcho",
+     "descorchador"
+    ],
+    "indizi": [
+     "Es útil en algunas reuniones.",
+     "Suele estar cerca de las copas.",
+     "Sirve para abrir un recipiente.",
+     "Una punta penetra en el material que lo cierra.",
+     "Una espiral metálica permite extraer de una pieza el cierre cilíndrico de una botella de vino."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "saca-rolhas",
+     "saca rolhas",
+     "sacarrolhas",
+     "abridor de vinho"
+    ],
+    "indizi": [
+     "É útil em algumas reuniões.",
+     "Costuma ficar perto das taças.",
+     "Serve para abrir um recipiente.",
+     "Uma ponta penetra no material que o fecha.",
+     "Uma espiral de metal permite retirar inteira a vedação cilíndrica de uma garrafa de vinho."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "tire-bouchon",
+     "tire bouchon"
+    ],
+    "indizi": [
+     "Il est utile lors de certaines réunions conviviales.",
+     "On le trouve souvent près des verres.",
+     "Il sert à ouvrir un récipient.",
+     "Une pointe pénètre dans le matériau qui le ferme.",
+     "Une spirale métallique permet de retirer en un seul morceau la fermeture cylindrique d’une bouteille de vin."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "korkenzieher"
+    ],
+    "indizi": [
+     "Er ist bei manchen geselligen Anlässen nützlich.",
+     "Er liegt oft in der Nähe von Gläsern.",
+     "Er hilft, einen Behälter zu öffnen.",
+     "Eine Spitze dringt in das Verschlussmaterial ein.",
+     "Eine Metallspirale zieht den zylindrischen Verschluss einer Weinflasche in einem Stück heraus."
+    ]
+   }
+  },
+  "forme": [
+   "cavaturaccioli"
+  ]
+ },
+ {
+  "id": "rev-blocco03-13",
+  "parola": "eco",
+  "difficolta": "normal",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin (blocco 03), da approvare nel pannello prima di entrare nel gioco. Già nel catalogo: indizi DIVERSI (stesse idee di ripetizione del suono e luoghi aperti).",
+  "indizi": [
+   "Può sorprendere chi è da solo.",
+   "È frequente in luoghi ampi e vuoti.",
+   "Si percepisce anche in montagna.",
+   "Riproduce qualcosa appena udito.",
+   "Una parola gridata verso una parete lontana torna udibile come una ripetizione distinta."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "eco"
+    ],
+    "indizi": [
+     "Può sorprendere chi è da solo.",
+     "È frequente in luoghi ampi e vuoti.",
+     "Si percepisce anche in montagna.",
+     "Riproduce qualcosa appena udito.",
+     "Una parola gridata verso una parete lontana torna udibile come una ripetizione distinta."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "echo"
+    ],
+    "indizi": [
+     "It can surprise someone who is alone.",
+     "It is common in large empty places.",
+     "It can also be heard in the mountains.",
+     "It repeats something just heard.",
+     "A word shouted towards a distant wall returns as a distinct repetition."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "eco"
+    ],
+    "indizi": [
+     "Puede sorprender a quien está solo.",
+     "Es frecuente en espacios amplios y vacíos.",
+     "También se percibe en la montaña.",
+     "Repite algo que acaba de oírse.",
+     "Una palabra gritada hacia una pared lejana vuelve a oírse como una repetición distinta."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "eco"
+    ],
+    "indizi": [
+     "Pode surpreender quem está sozinho.",
+     "É comum em espaços grandes e vazios.",
+     "Também pode ser ouvido nas montanhas.",
+     "Repete algo que acabou de ser ouvido.",
+     "Uma palavra gritada em direção a uma parede distante volta como uma repetição distinta."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "écho",
+     "echo"
+    ],
+    "indizi": [
+     "Il peut surprendre une personne seule.",
+     "Il est fréquent dans les grands espaces vides.",
+     "On l’entend aussi en montagne.",
+     "Il répète ce qu’on vient d’entendre.",
+     "Un mot crié vers une paroi éloignée revient sous forme de répétition distincte."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "echo"
+    ],
+    "indizi": [
+     "Es kann jemanden überraschen, der allein ist.",
+     "Es tritt häufig in großen leeren Räumen auf.",
+     "Man hört es auch in den Bergen.",
+     "Es wiederholt etwas gerade Gehörtes.",
+     "Ein Ruf gegen eine entfernte Wand kommt als deutlich getrennte Wiederholung zurück."
+    ]
+   }
+  },
+  "forme": []
+ },
+ {
+  "id": "rev-blocco03-14",
+  "parola": "grembiule",
+  "difficolta": "easy",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin (blocco 03), da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai nominata, 5 indizi per lingua, ≤18 parole, forza simile tra le lingue).",
+  "indizi": [
+   "Si indossa prima di alcune attività.",
+   "È comune nei laboratori e nelle cucine.",
+   "Protegge gli abiti da macchie e schizzi.",
+   "Copre soprattutto la parte anteriore del corpo.",
+   "Si lega spesso dietro la vita senza avvolgere completamente il busto."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "grembiule"
+    ],
+    "indizi": [
+     "Si indossa prima di alcune attività.",
+     "È comune nei laboratori e nelle cucine.",
+     "Protegge gli abiti da macchie e schizzi.",
+     "Copre soprattutto la parte anteriore del corpo.",
+     "Si lega spesso dietro la vita senza avvolgere completamente il busto."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "apron"
+    ],
+    "indizi": [
+     "People put it on before certain activities.",
+     "It is common in workshops and kitchens.",
+     "It protects clothes from stains and splashes.",
+     "It mainly covers the front of the body.",
+     "It often ties behind the waist without enclosing the torso."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "delantal"
+    ],
+    "indizi": [
+     "Se pone antes de ciertas tareas.",
+     "Es habitual en talleres y cocinas.",
+     "Protege la ropa de manchas y salpicaduras.",
+     "Cubre principalmente la parte delantera del cuerpo.",
+     "Suele atarse detrás de la cintura sin envolver todo el torso."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "avental"
+    ],
+    "indizi": [
+     "É colocado antes de certas tarefas.",
+     "É comum em oficinas e cozinhas.",
+     "Protege a roupa de manchas e respingos.",
+     "Cobre principalmente a parte da frente do corpo.",
+     "Costuma ser amarrado atrás da cintura sem envolver todo o tronco."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "tablier"
+    ],
+    "indizi": [
+     "On l’enfile avant certaines activités.",
+     "Il est courant dans les ateliers et les cuisines.",
+     "Il protège les vêtements des taches et projections.",
+     "Il couvre surtout le devant du corps.",
+     "Il s’attache souvent derrière la taille sans envelopper tout le torse."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "schürze",
+     "schuerze"
+    ],
+    "indizi": [
+     "Man zieht sie vor bestimmten Tätigkeiten an.",
+     "Sie ist in Werkstätten und Küchen üblich.",
+     "Sie schützt Kleidung vor Flecken und Spritzern.",
+     "Sie bedeckt hauptsächlich die Vorderseite des Körpers.",
+     "Oft bindet man sie hinter der Taille, ohne den ganzen Oberkörper zu umschließen."
+    ]
+   }
+  },
+  "forme": []
+ },
+ {
+  "id": "rev-blocco03-15",
+  "parola": "sella",
+  "difficolta": "easy",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin (blocco 03), da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai nominata, 5 indizi per lingua, ≤18 parole, forza simile tra le lingue).",
+  "indizi": [
+   "Permette di mantenere una posizione più comoda.",
+   "Si usa durante alcuni spostamenti.",
+   "È associata alle attività equestri.",
+   "Si appoggia sulla schiena del cavallo.",
+   "Ha una seduta sagomata per il cavaliere e spesso due staffe ai lati."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "sella"
+    ],
+    "indizi": [
+     "Permette di mantenere una posizione più comoda.",
+     "Si usa durante alcuni spostamenti.",
+     "È associata alle attività equestri.",
+     "Si appoggia sulla schiena del cavallo.",
+     "Ha una seduta sagomata per il cavaliere e spesso due staffe ai lati."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "saddle"
+    ],
+    "indizi": [
+     "It helps someone stay in a comfortable position.",
+     "It is used during certain journeys.",
+     "It is associated with equestrian activities.",
+     "It rests on a horse’s back.",
+     "It has a shaped seat for the rider and often a stirrup on each side."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "silla de montar",
+     "silla"
+    ],
+    "indizi": [
+     "Ayuda a mantener una postura cómoda.",
+     "Se usa durante ciertos desplazamientos.",
+     "Se asocia con la equitación.",
+     "Se coloca sobre el lomo del caballo.",
+     "Tiene un asiento moldeado para el jinete y suele llevar un estribo a cada lado."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "sela"
+    ],
+    "indizi": [
+     "Ajuda a manter uma posição confortável.",
+     "É usada durante certos deslocamentos.",
+     "Está associada à equitação.",
+     "Fica sobre o dorso do cavalo.",
+     "Tem um assento moldado para o cavaleiro e costuma ter um estribo de cada lado."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "selle"
+    ],
+    "indizi": [
+     "Elle aide à garder une position confortable.",
+     "On l’utilise lors de certains déplacements.",
+     "Elle est associée aux activités équestres.",
+     "Elle repose sur le dos du cheval.",
+     "Elle comporte un siège formé pour le cavalier et souvent un étrier de chaque côté."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "sattel"
+    ],
+    "indizi": [
+     "Er hilft, eine bequeme Haltung einzunehmen.",
+     "Er wird bei bestimmten Fortbewegungsarten benutzt.",
+     "Er gehört zum Reitsport.",
+     "Er liegt auf dem Rücken des Pferdes.",
+     "Er hat eine geformte Sitzfläche für den Reiter und oft auf jeder Seite einen Steigbügel."
+    ]
+   }
+  },
+  "forme": []
+ },
+ {
+  "id": "rev-blocco03-16",
+  "parola": "timbro",
+  "difficolta": "normal",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin (blocco 03), da approvare nel pannello prima di entrare nel gioco. Attenzione: ES «sello» e FR «timbre» sono anche il francobollo (altro enigma) e IT «timbro» compare nell'indizio 5 di francobollo. Qui FR è «tampon»; accettato anche ES «sello»: rischio di confusione nel duello.",
+  "indizi": [
+   "Può rendere riconoscibile un documento.",
+   "È comune negli uffici.",
+   "Prima dell’uso può essere premuto su un tampone colorato.",
+   "La stessa figura può essere riprodotta molte volte.",
+   "Una matrice in rilievo imprime un segno quando viene premuta sulla carta."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "timbro",
+     "timbri"
+    ],
+    "indizi": [
+     "Può rendere riconoscibile un documento.",
+     "È comune negli uffici.",
+     "Prima dell’uso può essere premuto su un tampone colorato.",
+     "La stessa figura può essere riprodotta molte volte.",
+     "Una matrice in rilievo imprime un segno quando viene premuta sulla carta."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "rubber stamp",
+     "stamp"
+    ],
+    "indizi": [
+     "It can make a document recognisable.",
+     "It is common in offices.",
+     "Before use it may be pressed against a coloured pad.",
+     "The same design can be reproduced many times.",
+     "A raised matrix prints a mark when pressed against paper."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "sello de caucho",
+     "sello de goma",
+     "sello"
+    ],
+    "indizi": [
+     "Puede hacer reconocible un documento.",
+     "Es común en oficinas.",
+     "Antes de usarlo, puede presionarse sobre una almohadilla de tinta.",
+     "Permite reproducir muchas veces la misma figura.",
+     "Una matriz en relieve imprime una marca al presionarse sobre el papel."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "carimbo"
+    ],
+    "indizi": [
+     "Pode tornar um documento reconhecível.",
+     "É comum em escritórios.",
+     "Antes do uso, pode ser pressionado contra uma almofada com tinta.",
+     "A mesma figura pode ser reproduzida muitas vezes.",
+     "Uma matriz em relevo imprime uma marca quando pressionada contra o papel."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "tampon",
+     "tampon encreur",
+     "cachet"
+    ],
+    "indizi": [
+     "Il permet de reconnaître un document.",
+     "Il est courant dans les bureaux.",
+     "Avant utilisation, on peut le presser sur un coussinet coloré.",
+     "Le même motif peut être reproduit de nombreuses fois.",
+     "Une matrice en relief imprime une marque lorsqu’on la presse sur le papier."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "stempel"
+    ],
+    "indizi": [
+     "Er kann ein Dokument kenntlich machen.",
+     "Er ist in Büros üblich.",
+     "Vor dem Gebrauch drückt man ihn manchmal auf ein farbiges Kissen.",
+     "Dasselbe Motiv lässt sich vielfach wiederholen.",
+     "Eine erhabene Druckfläche hinterlässt beim Aufdrücken eine Markierung auf Papier."
+    ]
+   }
+  },
+  "forme": [
+   "timbri"
+  ]
+ },
+ {
+  "id": "rev-blocco03-17",
+  "parola": "cascata",
+  "difficolta": "easy",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin (blocco 03), da approvare nel pannello prima di entrare nel gioco. Già nel catalogo: indizi DIVERSI; #3 e #4 ripetono concetti (fiumi, cambio di altezza del terreno).",
+  "indizi": [
+   "Si può sentire prima di vederla.",
+   "Attira spesso escursionisti.",
+   "È legata al percorso di fiumi e torrenti.",
+   "Si forma dove il terreno cambia bruscamente altezza.",
+   "Un torrente scavalca un salto di roccia e precipita nel vuoto, spesso formando una pozza alla base."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cascata",
+     "cascate"
+    ],
+    "indizi": [
+     "Si può sentire prima di vederla.",
+     "Attira spesso escursionisti.",
+     "È legata al percorso di fiumi e torrenti.",
+     "Si forma dove il terreno cambia bruscamente altezza.",
+     "Un torrente scavalca un salto di roccia e precipita nel vuoto, spesso formando una pozza alla base."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "waterfall"
+    ],
+    "indizi": [
+     "You may hear it before seeing it.",
+     "It often attracts hikers.",
+     "It is linked to the course of rivers and streams.",
+     "It forms where the ground changes height abruptly.",
+     "A stream spills over a rocky ledge into open space, often forming a pool below."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cascada"
+    ],
+    "indizi": [
+     "Puede oírse antes de verse.",
+     "Suele atraer a excursionistas.",
+     "Está vinculada al recorrido de ríos y arroyos.",
+     "Se forma donde el terreno cambia bruscamente de altura.",
+     "Una corriente se precipita por un desnivel rocoso y suele formar una poza al pie."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cachoeira",
+     "cascata",
+     "queda d’água",
+     "queda d'água"
+    ],
+    "indizi": [
+     "Pode ser ouvida antes de ser vista.",
+     "Costuma atrair trilheiros.",
+     "Está ligada ao curso de rios e riachos.",
+     "Forma-se onde o terreno muda bruscamente de altura.",
+     "Um riacho despenca de uma saliência rochosa e costuma formar um poço na base."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "cascade",
+     "chute d’eau"
+    ],
+    "indizi": [
+     "On peut l’entendre avant de la voir.",
+     "Elle attire souvent les randonneurs.",
+     "Elle est liée au parcours des rivières et des torrents.",
+     "Elle se forme là où le terrain change brusquement de hauteur.",
+     "Un torrent franchit un ressaut rocheux et se précipite dans le vide, formant souvent un bassin en bas."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "wasserfall"
+    ],
+    "indizi": [
+     "Man kann ihn hören, bevor man ihn sieht.",
+     "Er zieht oft Wanderer an.",
+     "Er hängt mit dem Verlauf von Flüssen und Bächen zusammen.",
+     "Er entsteht bei einem plötzlichen Höhenunterschied im Gelände.",
+     "Ein Bach stürzt über eine Felskante ins Freie und bildet unten oft ein Becken."
+    ]
+   }
+  },
+  "forme": [
+   "cascate"
+  ]
+ },
+ {
+  "id": "rev-blocco03-18",
+  "parola": "gessetto",
+  "difficolta": "easy",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin (blocco 03), da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai nominata, 5 indizi per lingua, ≤18 parole, forza simile tra le lingue).",
+  "indizi": [
+   "Si consuma durante l’uso.",
+   "È associato alle aule scolastiche.",
+   "Lascia un segno facilmente cancellabile.",
+   "Può produrre polvere sulle dita.",
+   "Un bastoncino di materiale minerale lascia una traccia bianca su una lavagna scura."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "gessetto",
+     "gessetti"
+    ],
+    "indizi": [
+     "Si consuma durante l’uso.",
+     "È associato alle aule scolastiche.",
+     "Lascia un segno facilmente cancellabile.",
+     "Può produrre polvere sulle dita.",
+     "Un bastoncino di materiale minerale lascia una traccia bianca su una lavagna scura."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "chalk"
+    ],
+    "indizi": [
+     "It wears down with use.",
+     "It is associated with classrooms.",
+     "It leaves a mark that is easy to erase.",
+     "It can leave dust on fingers.",
+     "A stick of mineral material leaves a white mark on a dark blackboard."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "tiza",
+     "gis"
+    ],
+    "indizi": [
+     "Se desgasta con el uso.",
+     "Se asocia con las aulas.",
+     "Deja una marca fácil de borrar.",
+     "Puede dejar polvo en los dedos.",
+     "Una barrita de material mineral deja una marca blanca en una pizarra oscura."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "giz"
+    ],
+    "indizi": [
+     "Desgasta-se com o uso.",
+     "É associado às salas de aula.",
+     "Deixa uma marca fácil de apagar.",
+     "Pode deixar pó nos dedos.",
+     "Um bastão de material mineral deixa uma marca branca em um quadro escuro."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "craie"
+    ],
+    "indizi": [
+     "Elle s’use à mesure qu’on l’utilise.",
+     "Elle est associée aux salles de classe.",
+     "Elle laisse une trace facile à effacer.",
+     "Elle peut laisser de la poudre sur les doigts.",
+     "Un bâtonnet de matière minérale laisse une trace blanche sur un tableau sombre."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "kreide"
+    ],
+    "indizi": [
+     "Sie nutzt sich beim Gebrauch ab.",
+     "Sie wird mit Klassenzimmern verbunden.",
+     "Sie hinterlässt leicht abwischbare Spuren.",
+     "Sie kann Staub an den Fingern hinterlassen.",
+     "Ein Stäbchen aus mineralischem Material hinterlässt eine weiße Spur auf einer dunklen Tafel."
+    ]
+   }
+  },
+  "forme": [
+   "gessetti"
+  ]
+ },
+ {
+  "id": "rev-blocco03-19",
+  "parola": "cuculo",
+  "difficolta": "hard",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin (blocco 03), da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai nominata, 5 indizi per lingua, ≤18 parole, forza simile tra le lingue).",
+  "indizi": [
+   "Si riconosce spesso senza vederlo.",
+   "Compare in molti racconti sulla primavera.",
+   "È un uccello migratore nella specie europea più nota.",
+   "Depone le uova nei nidi di altre specie.",
+   "Il richiamo maschile a due note è imitato da alcuni orologi."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "cuculo",
+     "cuculi"
+    ],
+    "indizi": [
+     "Si riconosce spesso senza vederlo.",
+     "Compare in molti racconti sulla primavera.",
+     "È un uccello migratore nella specie europea più nota.",
+     "Depone le uova nei nidi di altre specie.",
+     "Il richiamo maschile a due note è imitato da alcuni orologi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "cuckoo"
+    ],
+    "indizi": [
+     "It is often recognised without being seen.",
+     "It appears in many stories about spring.",
+     "Its familiar European species is migratory.",
+     "It lays eggs in the nests of other species.",
+     "The male’s two-note call is imitated by certain clocks."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "cuco"
+    ],
+    "indizi": [
+     "Suele reconocerse sin verlo.",
+     "Aparece en muchos relatos sobre la primavera.",
+     "Su especie europea más conocida es migratoria.",
+     "Pone huevos en nidos de otras especies.",
+     "Algunos relojes imitan la llamada de dos notas del macho."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "cuco"
+    ],
+    "indizi": [
+     "Costuma ser reconhecido sem ser visto.",
+     "Aparece em muitas histórias sobre a primavera.",
+     "Sua espécie europeia mais conhecida é migratória.",
+     "Põe ovos nos ninhos de outras espécies.",
+     "Alguns relógios imitam o chamado de duas notas do macho."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "coucou"
+    ],
+    "indizi": [
+     "On le reconnaît souvent sans le voir.",
+     "Il apparaît dans de nombreux récits sur le printemps.",
+     "Son espèce européenne la plus connue est migratrice.",
+     "Il pond dans les nids d’autres espèces.",
+     "Certaines horloges imitent le chant à deux notes du mâle."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "kuckuck"
+    ],
+    "indizi": [
+     "Man erkennt ihn oft, ohne ihn zu sehen.",
+     "Er kommt in vielen Geschichten über den Frühling vor.",
+     "Seine bekannteste europäische Art ist ein Zugvogel.",
+     "Er legt Eier in die Nester anderer Arten.",
+     "Bestimmte Uhren ahmen den zweisilbigen Ruf des Männchens nach."
+    ]
+   }
+  },
+  "forme": [
+   "cuculi"
+  ]
+ },
+ {
+  "id": "rev-blocco03-20",
+  "parola": "tendine",
+  "difficolta": "normal",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin (blocco 03), da approvare nel pannello prima di entrare nel gioco. Nessun problema rilevato dai controlli automatici (soluzione mai nominata, 5 indizi per lingua, ≤18 parole, forza simile tra le lingue).",
+  "indizi": [
+   "È importante quando ci muoviamo.",
+   "Può essere dolorante dopo uno sforzo.",
+   "Si trova anche dietro la caviglia.",
+   "Trasmette la forza prodotta da un muscolo.",
+   "Collega generalmente un muscolo a un osso."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "tendine",
+     "tendini"
+    ],
+    "indizi": [
+     "È importante quando ci muoviamo.",
+     "Può essere dolorante dopo uno sforzo.",
+     "Si trova anche dietro la caviglia.",
+     "Trasmette la forza prodotta da un muscolo.",
+     "Collega generalmente un muscolo a un osso."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "tendon"
+    ],
+    "indizi": [
+     "It matters when we move.",
+     "It can become sore after exertion.",
+     "One can be found behind the ankle.",
+     "It transmits the force produced by a muscle.",
+     "It generally connects a muscle to a bone."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "tendón",
+     "tendon"
+    ],
+    "indizi": [
+     "Es importante al movernos.",
+     "Puede doler después de un esfuerzo.",
+     "También se encuentra detrás del tobillo.",
+     "Transmite la fuerza producida por un músculo.",
+     "Por lo general une un músculo a un hueso."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "tendão",
+     "tendao"
+    ],
+    "indizi": [
+     "É importante quando nos movimentamos.",
+     "Pode doer depois de um esforço.",
+     "Também é encontrado atrás do tornozelo.",
+     "Transmite a força produzida por um músculo.",
+     "Geralmente liga um músculo a um osso."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "tendon"
+    ],
+    "indizi": [
+     "Il est important lorsque nous bougeons.",
+     "Il peut devenir douloureux après un effort.",
+     "On en trouve notamment derrière la cheville.",
+     "Il transmet la force produite par un muscle.",
+     "Il relie généralement un muscle à un os."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "sehne"
+    ],
+    "indizi": [
+     "Sie ist bei Bewegungen wichtig.",
+     "Nach Anstrengung kann sie schmerzen.",
+     "Man findet sie auch hinter dem Knöchel.",
+     "Sie überträgt die Kraft eines Muskels.",
+     "Sie verbindet in der Regel einen Muskel mit einem Knochen."
+    ]
+   }
+  },
+  "forme": [
+   "tendini"
+  ]
+ }
+]
