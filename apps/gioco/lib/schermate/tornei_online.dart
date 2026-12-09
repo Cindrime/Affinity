@@ -19,6 +19,21 @@ String _dataFinale(dynamic valore) {
   return '${due(d.day)}/${due(d.month)}/${d.year} · ${due(d.hour)}:${due(d.minute)}';
 }
 
+/// Regole numeriche dei tornei decise dal server (`dettaglio` in GET tornei, da eco/config.js).
+/// Restano in memoria per la sessione; senza rete valgono i numeri di ripiego.
+class RegoleTorneoServer {
+  static int secondiEnigma = 120;
+  static int iscrizioniOre = 24;
+  static int minimoPartenza = 4;
+  static void aggiorna(Object? dettaglio) {
+    if (dettaglio is! Map) return;
+    int? n(String k) { final v = dettaglio[k]; return v is num && v > 0 ? v.toInt() : null; }
+    secondiEnigma = n('secondiEnigma') ?? secondiEnigma;
+    iscrizioniOre = n('iscrizioniOre') ?? iscrizioniOre;
+    minimoPartenza = n('minimoPartenza') ?? minimoPartenza;
+  }
+}
+
 class _QuoteTorneo extends StatelessWidget {
   final Map dati;
   const _QuoteTorneo(this.dati);
@@ -100,6 +115,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
       setState(() => _erroreTornei = e ?? tr('Tornei non disponibili.'));
       return;
     }
+    RegoleTorneoServer.aggiorna(j['dettaglio']);
     setState(() {
       _erroreTornei = null;
       _dati = j;
@@ -855,9 +871,10 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
 
   // Stessi numeri di eco/config.js (SECONDI_ENIGMA, ISCRIZIONI_ORE, MINIMO_PARTENZA):
   // le regole qui sotto dicono le stesse cose di REGOLE_PUBBLICHE in eco/utenti.js.
-  static const _secondiEnigma = 120;
-  static const _oreIscrizioni = 24;
-  static const _minimoPartenza = 4;
+  // Valori di ripiego: quelli veri arrivano dal server (RegoleTorneoServer) e cambiano senza build.
+  static int get _secondiEnigma => RegoleTorneoServer.secondiEnigma;
+  static int get _oreIscrizioni => RegoleTorneoServer.iscrizioniOre;
+  static int get _minimoPartenza => RegoleTorneoServer.minimoPartenza;
 
   bool _speciale(Map t) => t['mondiale'] == true || t['finaleCircuito'] == true || t['qualificazione'] == true;
   bool _conTicket(Map t) => t['mondiale'] == true || t['finaleCircuito'] == true;
