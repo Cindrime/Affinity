@@ -1,1 +1,1 @@
-mots,énigme,devinette,quiz,indices,daily,duel,party,détective,logique,vocabulaire,cerveau
+mots,énigme,devinette,quiz,indices,daily,duel,party,détective,logique,vocabulaire,cerveau,casse-tête
