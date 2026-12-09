@@ -34,7 +34,7 @@ export function motivoTraduzioneNonValida(base, tr) {
 }
 
 // Solo il testo della versione tradotta: id, tema, stato e date restano quelli del caso.
-const CAMPI_TESTO = ["titolo", "intro", "sospettati", "colpevole", "movente", "moventiFalsi", "capitoli", "finale"];
+const CAMPI_TESTO = ["titolo", "intro", "sospettati", "colpevole", "movente", "moventiFalsi", "capitoli", "finale", "saga"];
 export const soloTesto = (c) => Object.fromEntries(CAMPI_TESTO.filter((k) => c[k] !== undefined).map((k) => [k, c[k]]));
 
 // Tutte le versioni di un caso: { it: caso, en: {...}, ... } (le traduzioni sbagliate sono già scartate).

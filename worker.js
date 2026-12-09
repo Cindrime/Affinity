@@ -2,6 +2,7 @@ import * as Rivali from "./eco/rivali.js";
 import { temaSettimana, adattoAlTema } from './eco/tema_settimana.js';
 import { preparaSchede, scriviSpiegazioni } from './eco/proposte_lingue.js';
 import { casiPerLingua, linguaCaso, motivoTraduzioneNonValida, soloTesto, titoloChiave } from "./eco/casi_lingue.js";
+import { SAGHE, pulisciSaga, importaSaga, sbloccoInSequenza } from "./eco/saghe.js";
 import { percorsi, scegliDuello, percorsoUtente, registraSolo, registraVittoria, rispostaEsatta, internazionale, enigmi as catalogoEditoriale, enigmiV2, inLingua, linguaValida, inPoolDuello } from './eco/percorsi.js';
 import { accendiGiorno, atlanteClub } from "./eco/cielo_club.js";
 import { rivincita } from "./eco/rivincita.js";
@@ -1326,6 +1327,7 @@ export class Raccolta extends DurableObject {
       titolo: t(x.titolo, 80), intro: t(x.intro, 800), tema: t(x.tema, 60), sospettati, colpevole: t(x.colpevole, 40),
       movente: t(x.movente, 300), moventiFalsi: (Array.isArray(x.moventiFalsi) ? x.moventiFalsi : []).slice(0, 3).map((m) => t(m, 300)).filter(Boolean),
       capitoli, finale: t(x.finale, 500),
+      ...(pulisciSaga(x.saga) ? { saga: pulisciSaga(x.saga) } : {}),
       ...(x.verifica && typeof x.verifica === "object" ? { verifica: { risposta: t(x.verifica.risposta, 40), giusta: !!x.verifica.giusta } } : {}),
     };
     const indizi = capitoli.flatMap((c) => c.indizi);
@@ -1356,9 +1358,16 @@ export class Raccolta extends DurableObject {
       // ai giocatori solo quelli approvati (con la soluzione: serve all'app per chiudere la partita)
       const out = [];
       for (const [, v] of await st.list({ prefix: "gc:" })) if (v.stato === "ok") { const { segnalati, storia, verifica, ...pulito } = v; out.push(pulito); }
+      // saghe (9/12/2026): un episodio arriva ai giocatori solo se anche quelli prima sono approvati, e in ordine
+      const casi = sbloccoInSequenza(out);
       // casi in più lingue (8/12/2026): le versioni per lingua le prepara il Worker (casiPerLingua) col file delle traduzioni
-      if (new URL(req.url).searchParams.get("grezzo") === "1") return Response.json({ casi: out });
-      return Response.json({ casi: casiPerLingua(out, [], Raccolta.pulisciCaso, linguaCaso(new URL(req.url).searchParams.get("lingua"))) });
+      if (new URL(req.url).searchParams.get("grezzo") === "1") return Response.json({ casi });
+      return Response.json({ casi: casiPerLingua(casi, [], Raccolta.pulisciCaso, linguaCaso(new URL(req.url).searchParams.get("lingua"))) });
+    }
+    // Saghe del Detective (9/12/2026): il pannello admin manda il file della saga, qui si caricano gli episodi mancanti come «nuovi».
+    if (pth === "/api/casi-saga-importa" && req.method === "POST") {
+      const saga = await leggi(); if (!saga) return Response.json({ errore: "json" }, { status: 400 });
+      return Response.json({ esiti: await importaSaga(st, saga, Raccolta.pulisciCaso) });
     }
     // Traduzione di un caso già approvato o in coda (col token): [{ id | originale (titolo italiano), lingua, ...caso }].
     // Si salva solo se racconta lo stesso caso (stessi sospettati e colpevole, stessi capitoli, un solo ___ per capitolo).
@@ -1381,13 +1390,14 @@ export class Raccolta extends DurableObject {
     }
     if (pth === "/api/casi-da-rivedere") {
       const out = [];
-      for (const [, v] of await st.list({ prefix: "gc:" })) if (v.stato === "revisione") out.push(v);
+      for (const [, v] of await st.list({ prefix: "gc:" })) if (v.stato === "revisione" && !v.saga) out.push(v); // le saghe non si fanno riscrivere a Mira
       return Response.json({ casi: out, pausa: !!((await st.get("pausaCasi")) || {}).pausa, errori: ((await st.get("gcErrori")) || []).slice(-20), titoli: [...(await st.list({ prefix: "gcd:" })).keys()].map((k) => k.slice(4)).slice(-80), conta: await conta() });
     }
     if (pth === "/api/casi-rivisto" && req.method === "POST") {
       const b = await leggi(); if (!b) return Response.json({ errore: "json" }, { status: 400 });
       const k = chiave(b.id), v = k && (await st.get(k));
       if (!v) return Response.json({ errore: "Caso non trovato." }, { status: 404 });
+      if (v.saga) return Response.json({ errore: "Gli episodi delle saghe si correggono a mano, non da Mira." }, { status: 409 });
       const c = Raccolta.pulisciCaso({ ...b.caso, tema: v.tema });
       if (!c) return Response.json({ errore: "Caso riscritto non valido." }, { status: 400 });
       const { segnalati, storia, stato, ...prima } = v;
@@ -1442,6 +1452,8 @@ export class Raccolta extends DurableObject {
       if (!v) return Response.json({ errore: "Caso non trovato." }, { status: 404 });
       const motivo = String(b.motivo || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 300), dove = String(b.dove || "tutto il caso").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 80);
       if (motivo.length < 3) return Response.json({ errore: "Scrivi cosa non va." }, { status: 400 });
+      // saghe: la segnalazione resta come nota sul caso (si corregge a mano), l'episodio non va a Mira e resta da approvare
+      if (v.saga) { v.segnalati = [...(v.segnalati || []), { dove, motivo, quando: new Date().toISOString() }].slice(-20); if (v.stato === "ok") v.stato = "nuovo"; await st.put(k, v); return Response.json({ ok: true, nota: true }); }
       v.segnalati = [...(v.segnalati || []), { dove, motivo, quando: new Date().toISOString() }].slice(-8); v.stato = "revisione"; await st.put(k, v);
       const er = (await st.get("gcErrori")) || []; er.push({ titolo: v.titolo, dove, motivo }); await st.put("gcErrori", er.slice(-100));
       await this.evento({ tipo: "caso_sbagliato", caso: v.id, titolo: v.titolo, dove, motivo });
@@ -7456,7 +7468,14 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         return rac.fetch(new Request("https://x/api/" + (cosa === "enigma" ? "enigmi-stato" : "enigmi-" + cosa), { method: "POST", body: JSON.stringify({ ...corpo, chi: chiAdmin }) }));
       }
       // Casi del Detective (2/12/2026): elenco, approva/scarta, segnala qualcosa che non va
-      if (cosa === "casi") return rac.fetch(new Request("https://x/api/casi-revisione?filtro=" + encodeURIComponent(u.searchParams.get("filtro") || "nuovi")));
+      if (cosa === "casi") {
+        // saghe (9/12/2026): gli episodi che mancano entrano da soli tra quelli da approvare
+        for (const saga of env.SAGHE_SPENTE ? [] : SAGHE) {
+          try { await rac.fetch(new Request("https://x/api/casi-saga-importa", { method: "POST", body: JSON.stringify(saga) })); }
+          catch (e) { /* saga rotta: il pannello mostra comunque gli altri casi */ }
+        }
+        return rac.fetch(new Request("https://x/api/casi-revisione?filtro=" + encodeURIComponent(u.searchParams.get("filtro") || "nuovi")));
+      }
       if (cosa === "casi-produzione" && req.method === "POST") {
         const corpo = await req.json().catch(() => ({}));
         registraAzioneAdmin(rac, ctx, chiAdmin, corpo.pausa ? "produzione casi fermata" : "produzione casi avviata");
