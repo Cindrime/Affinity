@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:aehtra_core/aehtra_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
+import 'package:flutter/widgets.dart' show Widget;
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'tema_festa.dart';
@@ -140,6 +141,14 @@ class AspettoRemoto {
 
   /// Interruttore: la funzione è accesa salvo che il server la spenga (`funzioni.<nome>` = false).
   static bool funzione(String nome, {bool ripiego = true}) => regola<bool>('funzioni.$nome', ripiego);
+
+  /// Mette le voci nell'ordine deciso dal server (`ordine.<sezione>` = lista di nomi);
+  /// quelle non nominate seguono nell'ordine dell'app. Senza regola l'ordine è quello dell'app.
+  static List<Widget> ordina(String sezione, Map<String, Widget> voci) {
+    final o = regola<List>('ordine.$sezione', const []);
+    final nomi = [for (final x in o) if (x is String && voci.containsKey(x)) x];
+    return [for (final k in nomi) voci[k]!, for (final e in voci.entries) if (!nomi.contains(e.key)) e.value];
+  }
 
   /// Frase corretta dal server per quella lingua (null = si usa il file di traduzione dell'app).
   static String? testo(String lingua, String italiano) {

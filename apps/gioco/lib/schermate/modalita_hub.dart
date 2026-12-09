@@ -162,21 +162,21 @@ class _SchermataModalitaState extends State<SchermataModalita> {
           ),
           // Riordino (2/12/2026): poche modalità principali in evidenza; le varianti della
           // Classica e i minigiochi restano tutti, ma raccolti in sezioni da aprire.
-          SezionePortale(titolo: tr('Modalità principali'), figli: [
-            CartaPortale(titolo: tr('Classica'), descrizione: tr('Indovina la parola'), icona: Icons.blur_circular_rounded, accento: kOroChiaro, larghezza: _w,
+          SezionePortale(titolo: tr('Modalità principali'), figli: AspettoRemoto.ordina('principali', {
+            'classica': CartaPortale(titolo: tr('Classica'), descrizione: tr('Indovina la parola'), icona: Icons.blur_circular_rounded, accento: kOroChiaro, larghezza: _w,
               immagine: kImgArte('carta_classica'), onTap: () => _partita(g.enigmaDuello(), classica: true)),
             if (AspettoRemoto.funzione('detective')) CartaPortale(titolo: tr('Detective'), descrizione: tr('Un giallo di Surrexi: trova il colpevole'), icona: Icons.manage_search_rounded, accento: const Color(0xFFFFA86A), larghezza: _w,
               immagine: kImgArte('carta_detective'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataDetective(gioco: g)))),
             if (AspettoRemoto.funzione('avventura')) CartaPortale(titolo: tr('Avventura'), descrizione: tr('Mondi e costellazioni'), icona: Icons.explore_rounded, accento: const Color(0xFF8FE5BE), larghezza: _w,
               immagine: 'assets/grafica/arte/avventura.webp', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataAvventura(gioco: g)))),
-            if (creazioniDisponibili) CartaPortale(titolo: tr('Infinito'), descrizione: tr('Scegli un tema e continua'), icona: Icons.all_inclusive_rounded, accento: const Color(0xFFBBA6FF), larghezza: _w,
+            if (creazioniDisponibili) 'infinito': CartaPortale(titolo: tr('Infinito'), descrizione: tr('Scegli un tema e continua'), icona: Icons.all_inclusive_rounded, accento: const Color(0xFFBBA6FF), larghezza: _w,
               immagine: kImgArte('carta_infinito'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataInfinito(gioco: g)))),
-          ]),
-          _SezioneApribile(titolo: tr('Altri modi di giocare'), descrizione: tr('Categorie, Lampo, Allenamento e altro'), figli: [
+          })),
+          _SezioneApribile(titolo: tr('Altri modi di giocare'), descrizione: tr('Categorie, Lampo, Allenamento e altro'), figli: AspettoRemoto.ordina('altri', {
             if (AspettoRemoto.funzione('categorie')) CartaPortale(titolo: tr('Categorie'), descrizione: trN(g.categorie.tassonomia.length, '{n} argomento', '{n} argomenti'), icona: Icons.category_rounded, accento: kCiano, larghezza: _w,
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataCategorie(gioco: g)))),
             if (nuovo != null)
-              CartaPortale(titolo: tr('Nuovi enigmi'), descrizione: tr('Appena creati da Surrexi'), icona: Icons.auto_awesome, accento: const Color(0xFFC9AEFF), larghezza: _w,
+              'nuovi_enigmi': CartaPortale(titolo: tr('Nuovi enigmi'), descrizione: tr('Appena creati da Surrexi'), icona: Icons.auto_awesome, accento: const Color(0xFFC9AEFF), larghezza: _w,
                 onTap: () => _partita(nuovo, modo: Modo.aehtra, titolo: 'SURREXI')),
             if (AspettoRemoto.funzione('lampo')) CartaPortale(titolo: tr('Lampo'), descrizione: tr('90 secondi · serie e bonus'), icona: Icons.bolt_rounded, accento: const Color(0xFFFFD978), larghezza: _w,
               onTap: () => giocaLampo(context, g)),
@@ -186,8 +186,8 @@ class _SchermataModalitaState extends State<SchermataModalita> {
               onTap: _settimana),
             if (AspettoRemoto.funzione('al_contrario')) CartaPortale(titolo: tr('Al contrario'), descrizione: tr('Dai gli indizi: Surrexi indovina'), icona: Icons.swap_horiz_rounded, accento: const Color(0xFFC7AEFF), larghezza: _w,
               immagine: kImgArte('carta_contrario'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataContrario(gioco: g)))),
-          ]),
-          _SezioneApribile(titolo: tr('Minigiochi'), descrizione: tr('Oggi monete ×2 a {nomeOggi} · Filo, Catena, Intruso, Ponte, Ordina, Svela', {'nomeOggi': MinigiocoDelGiorno.nomeOggi}), figli: [
+          })),
+          _SezioneApribile(titolo: tr('Minigiochi'), descrizione: tr('Oggi monete ×2 a {nomeOggi} · Filo, Catena, Intruso, Ponte, Ordina, Svela', {'nomeOggi': MinigiocoDelGiorno.nomeOggi}), figli: AspettoRemoto.ordina('minigiochi', {
             if (AspettoRemoto.funzione('filo')) CartaPortale(titolo: tr('Filo'), descrizione: tr('Scopri il tema nascosto'), icona: Icons.linear_scale_rounded, accento: kCiano, larghezza: _w,
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataFilo(gioco: g)))),
             if (AspettoRemoto.funzione('catena')) CartaPortale(titolo: tr('Catena'), descrizione: tr('60 secondi'), icona: Icons.link_rounded, accento: kCiano, larghezza: _w,
@@ -200,8 +200,8 @@ class _SchermataModalitaState extends State<SchermataModalita> {
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataOrdina(gioco: g)))),
             if (AspettoRemoto.funzione('svela')) CartaPortale(titolo: tr('Svela'), descrizione: tr('Scopri l’immagine nascosta'), icona: Icons.grid_view_rounded, accento: const Color(0xFF8FE5BE), larghezza: _w,
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataSvela(gioco: g)))),
-          ]),
-          SezionePortale(titolo: tr('Esplora e collezione'), figli: [
+          })),
+          SezionePortale(titolo: tr('Esplora e collezione'), figli: AspettoRemoto.ordina('esplora', {
             if (AspettoRemoto.funzione('mappa')) CartaPortale(titolo: tr('Mappa'), descrizione: tr('Esplora le parole della community'), icona: Icons.public_rounded, accento: const Color(0xFF8FE5BE), larghezza: _w,
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataMappa(gioco: g)))),
             if (AspettoRemoto.funzione('raccolta')) CartaPortale(titolo: tr('Raccolta'), descrizione: tr('Le tue stelle, i temi e le parole'), icona: Icons.auto_awesome, accento: const Color(0xFF8DDCF2), larghezza: _w,
@@ -210,7 +210,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataBacheca(gioco: g)))),
             if (AspettoRemoto.funzione('diario')) CartaPortale(titolo: tr('Diario di Surrexi'), descrizione: tr('Ricordi di gioco'), icona: Icons.menu_book_rounded, accento: const Color(0xFFFFC2E8), larghezza: _w,
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataDiario(gioco: g)))),
-          ]),
+          })),
         ])),
       ]))),
     );
