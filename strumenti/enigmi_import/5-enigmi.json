@@ -1,0 +1,515 @@
+[
+ {
+  "id": "rev-5enigmi-001",
+  "parola": "specchio",
+  "difficolta": "easy",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Indizio 5 (tutte le lingue): dice «superficie di vetro/Glasfläche/surface vitrée»: un po' svelato ma non cita la parola. Da leggere.",
+  "forme": [
+   "specchi"
+  ],
+  "indizi": [
+   "Si usa spesso prima di uscire di casa.",
+   "Può cambiare il modo in cui ci presentiamo agli altri.",
+   "Si trova frequentemente in bagno o in camera da letto.",
+   "È utile quando ci sistemiamo i capelli.",
+   "Ci permette di vedere il nostro volto senza scattare una fotografia."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "specchio",
+     "specchi",
+     "specchietto"
+    ],
+    "indizi": [
+     "Si usa spesso prima di uscire di casa.",
+     "Può cambiare il modo in cui ci presentiamo agli altri.",
+     "Si trova frequentemente in bagno o in camera da letto.",
+     "È utile quando ci sistemiamo i capelli.",
+     "Ci permette di vedere il nostro volto senza scattare una fotografia."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "mirror",
+     "mirrors"
+    ],
+    "indizi": [
+     "People often use it before leaving home.",
+     "It can affect how we present ourselves to others.",
+     "It is often found in bathrooms and bedrooms.",
+     "It comes in handy when fixing your hair.",
+     "A plain glass surface shows your face without taking a picture."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "espejo",
+     "espejos"
+    ],
+    "indizi": [
+     "Se suele usar antes de salir de casa.",
+     "Puede influir en cómo nos presentamos ante los demás.",
+     "Es habitual encontrarlo en el baño o en el dormitorio.",
+     "Resulta útil al arreglarse el pelo.",
+     "Su superficie de vidrio nos devuelve nuestra imagen sin necesidad de una cámara."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "espelho",
+     "espelhos"
+    ],
+    "indizi": [
+     "Costuma ser usado antes de sair de casa.",
+     "Pode influenciar a forma como nos apresentamos aos outros.",
+     "É comum encontrá-lo na casa de banho ou no quarto.",
+     "É útil quando arranjamos o cabelo.",
+     "A sua superfície de vidro mostra-nos o rosto sem precisar de uma câmara."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "miroir",
+     "miroirs"
+    ],
+    "indizi": [
+     "On l’utilise souvent avant de sortir de chez soi.",
+     "Il peut influencer la façon dont on se présente aux autres.",
+     "On le trouve souvent dans une salle de bains ou une chambre.",
+     "Il est pratique pour se coiffer.",
+     "Sa surface vitrée renvoie notre image sans appareil photo."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Spiegel"
+    ],
+    "indizi": [
+     "Man benutzt ihn oft, bevor man das Haus verlässt.",
+     "Er kann beeinflussen, wie wir auf andere wirken.",
+     "Man findet ihn häufig im Bad oder im Schlafzimmer.",
+     "Beim Frisieren ist er besonders hilfreich.",
+     "Seine Glasfläche zeigt uns unser Gesicht ganz ohne Kamera."
+    ]
+   }
+  }
+ },
+ {
+  "id": "rev-5enigmi-002",
+  "parola": "camino",
+  "difficolta": "normal",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. EN indizio 5 TROPPO SVELATO: cita «open hearth» e «chimney» (la soluzione è fireplace/hearth). ES, PT, FR, DE indizio 5: nominano hogar/lareira/foyer/Feuerstelle o conduto/conduit/Rauchabzug, quasi la soluzione. IT indizio 5 è più largo. Testi NON modificati. Risposte: camino, caminetto, focolare; comignolo (chimney) è un oggetto diverso, non accettato.",
+  "forme": [
+   "caminetto"
+  ],
+  "indizi": [
+   "Diventa particolarmente utile durante l'inverno.",
+   "Può rendere più piacevole una serata in compagnia.",
+   "Si trova soprattutto nelle abitazioni.",
+   "La legna viene spesso accatastata nelle sue vicinanze.",
+   "Babbo Natale, secondo la tradizione, lo attraversa per entrare nelle case."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "camino",
+     "caminetto",
+     "focolare"
+    ],
+    "indizi": [
+     "Diventa particolarmente utile durante l'inverno.",
+     "Può rendere più piacevole una serata in compagnia.",
+     "Si trova soprattutto nelle abitazioni.",
+     "La legna viene spesso accatastata nelle sue vicinanze.",
+     "Babbo Natale, secondo la tradizione, lo attraversa per entrare nelle case."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "fireplace",
+     "fireplaces",
+     "hearth"
+    ],
+    "indizi": [
+     "It becomes especially useful in winter.",
+     "It can make an evening with friends feel cosier.",
+     "It is often a permanent feature of a living room.",
+     "Firewood is sometimes stacked beside it.",
+     "It is the open hearth at the foot of the chimney, where Christmas stockings are traditionally hung nearby."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "chimenea",
+     "chimeneas"
+    ],
+    "indizi": [
+     "Resulta especialmente útil durante el invierno.",
+     "Puede hacer más agradable una velada en compañía.",
+     "Suele formar parte de la estructura del salón.",
+     "A menudo se apila leña a su lado.",
+     "Tiene un hogar abierto y un conducto por el que, según la tradición, baja Papá Noel."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "lareira",
+     "lareiras"
+    ],
+    "indizi": [
+     "Torna-se especialmente útil durante o inverno.",
+     "Pode tornar mais agradável uma noite em família.",
+     "Muitas vezes faz parte da própria sala de estar.",
+     "É habitual guardar lenha junto dela.",
+     "É o espaço aberto onde ardem os troncos, por baixo do conduto por onde desce o Pai Natal."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "cheminée",
+     "cheminées"
+    ],
+    "indizi": [
+     "Elle devient particulièrement utile en hiver.",
+     "Elle peut rendre une soirée entre amis plus chaleureuse.",
+     "Elle fait souvent partie intégrante du salon.",
+     "On empile parfois des bûches à proximité.",
+     "Son foyer ouvert se trouve sous le conduit par lequel le père Noël est censé descendre."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kamin",
+     "Kamine"
+    ],
+    "indizi": [
+     "Im Winter ist er besonders nützlich.",
+     "Er kann einen Abend mit Freunden gemütlicher machen.",
+     "Oft ist er fest in die Wand eines Wohnzimmers eingebaut.",
+     "Brennholz wird häufig daneben gestapelt.",
+     "In seiner offenen Feuerstelle brennen die Scheite direkt unter dem Rauchabzug, durch den der Weihnachtsmann der Legende nach kommt."
+    ]
+   }
+  }
+ },
+ {
+  "id": "rev-5enigmi-003",
+  "parola": "bussola",
+  "difficolta": "normal",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. IT indizio 5 cita «ago magnetico» e «nord»: forte ma non la parola. Testi non modificati.",
+  "forme": [
+   "bussole"
+  ],
+  "indizi": [
+   "Aiuta a prendere una decisione.",
+   "È particolarmente utile nei luoghi sconosciuti.",
+   "Può essere portata durante un'escursione.",
+   "Funziona anche senza connessione a Internet né batterie, nella versione tradizionale.",
+   "Possiede un ago magnetico che indica il nord."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "bussola",
+     "bussole"
+    ],
+    "indizi": [
+     "Aiuta a prendere una decisione.",
+     "È particolarmente utile nei luoghi sconosciuti.",
+     "Può essere portata durante un'escursione.",
+     "Funziona anche senza connessione a Internet né batterie, nella versione tradizionale.",
+     "Possiede un ago magnetico che indica il nord."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "compass",
+     "compasses"
+    ],
+    "indizi": [
+     "It helps you decide which way to go.",
+     "It is especially useful in unfamiliar places.",
+     "Hikers sometimes carry one in their pockets.",
+     "The traditional version needs neither batteries nor an internet connection.",
+     "Its magnetic needle points north."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "brújula",
+     "brujula",
+     "brújulas"
+    ],
+    "indizi": [
+     "Ayuda a decidir qué dirección tomar.",
+     "Es especialmente útil en lugares desconocidos.",
+     "Se puede llevar en el bolsillo durante una excursión.",
+     "Su versión tradicional no necesita pilas ni conexión a internet.",
+     "Tiene una aguja magnética que señala el norte."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "bússola",
+     "bussola",
+     "bússolas"
+    ],
+    "indizi": [
+     "Ajuda a decidir que caminho seguir.",
+     "É especialmente útil em lugares desconhecidos.",
+     "Pode ser levada no bolso durante uma caminhada.",
+     "A versão tradicional funciona sem pilhas nem ligação à internet.",
+     "Tem uma agulha magnética que aponta para norte."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "boussole",
+     "boussoles"
+    ],
+    "indizi": [
+     "Elle aide à choisir une direction.",
+     "Elle est particulièrement utile dans les endroits inconnus.",
+     "On peut la glisser dans sa poche avant une randonnée.",
+     "Dans sa version traditionnelle, elle fonctionne sans piles ni connexion à Internet.",
+     "Son aiguille aimantée indique le nord."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Kompass",
+     "Kompasse"
+    ],
+    "indizi": [
+     "Er hilft bei der Entscheidung, welchen Weg man nimmt.",
+     "In unbekannter Umgebung ist er besonders nützlich.",
+     "Beim Wandern passt er bequem in die Tasche.",
+     "Die klassische Ausführung braucht weder Batterien noch Internet.",
+     "Seine Magnetnadel zeigt nach Norden."
+    ]
+   }
+  }
+ },
+ {
+  "id": "rev-5enigmi-004",
+  "parola": "chiave",
+  "difficolta": "hard",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Indizio 5 descrive denti e serratura: quasi decisivo ma accettabile come ultimo. FR accetta clé e clef. Testi non modificati.",
+  "forme": [
+   "chiavi"
+  ],
+  "indizi": [
+   "Può condizionare le nostre abitudini quotidiane.",
+   "La sua assenza può provocare un improvviso disagio.",
+   "Viene spesso associata alla sicurezza domestica.",
+   "Può essere riposta in tasca insieme al portafoglio.",
+   "I suoi denti devono combaciare con il meccanismo di una serratura."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "chiave",
+     "chiavi"
+    ],
+    "indizi": [
+     "Può condizionare le nostre abitudini quotidiane.",
+     "La sua assenza può provocare un improvviso disagio.",
+     "Viene spesso associata alla sicurezza domestica.",
+     "Può essere riposta in tasca insieme al portafoglio.",
+     "I suoi denti devono combaciare con il meccanismo di una serratura."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "key",
+     "keys"
+    ],
+    "indizi": [
+     "It can affect your daily routine.",
+     "Losing it can cause an unexpected inconvenience.",
+     "It is often associated with home security.",
+     "You might keep it in your pocket with your wallet.",
+     "Its metal teeth must match the mechanism inside a lock."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "llave",
+     "llaves"
+    ],
+    "indizi": [
+     "Puede condicionar nuestra rutina diaria.",
+     "Perderla puede causar un contratiempo inesperado.",
+     "Suele estar relacionada con la seguridad del hogar.",
+     "Podemos llevarla en el bolsillo junto a la cartera.",
+     "Sus dientes metálicos deben encajar en el mecanismo de una cerradura."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "chave",
+     "chaves"
+    ],
+    "indizi": [
+     "Pode influenciar a nossa rotina diária.",
+     "Perdê-la pode causar um imprevisto desagradável.",
+     "Está frequentemente associada à segurança da casa.",
+     "Podemos guardá-la no bolso junto da carteira.",
+     "Os seus dentes metálicos têm de encaixar no mecanismo de uma fechadura."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "clé",
+     "clef",
+     "clés",
+     "clefs"
+    ],
+    "indizi": [
+     "Elle peut influencer nos habitudes quotidiennes.",
+     "La perdre peut vite devenir gênant.",
+     "Elle est souvent associée à la sécurité du logement.",
+     "On peut la garder dans sa poche avec son portefeuille.",
+     "Ses dents métalliques doivent correspondre au mécanisme d’une serrure."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Schlüssel",
+     "Schluessel"
+    ],
+    "indizi": [
+     "Er kann unseren Alltag beeinflussen.",
+     "Ihn zu verlieren kann plötzlich zum Problem werden.",
+     "Er spielt oft eine Rolle bei der Sicherheit der eigenen Wohnung.",
+     "Man kann ihn zusammen mit dem Geldbeutel in der Tasche tragen.",
+     "Seine Metallzähne müssen zum Mechanismus eines Schlosses passen."
+    ]
+   }
+  }
+ },
+ {
+  "id": "rev-5enigmi-005",
+  "parola": "semaforo",
+  "difficolta": "hard",
+  "portata": "internazionale",
+  "motivoPortata": "parola comune, indizi pensati per tutte e 6 le lingue",
+  "origine": "mira-v2",
+  "esito": "da rivedere",
+  "motivo": "Proposta dell'admin, da approvare nel pannello prima di entrare nel gioco. Indizio 5: le lingue straniere elencano i colori (rosso/giallo/verde) e l'italiano no («tre colori luminosi»): incoerenti tra loro. EN dice amber/FR orange/ES-PT-DE giallo. Testi NON modificati. EN accetta traffic light, stoplight, traffic signal.",
+  "forme": [
+   "semafori"
+  ],
+  "indizi": [
+   "La sua presenza può cambiare il comportamento delle persone.",
+   "È particolarmente importante quando si viaggia.",
+   "Si incontra frequentemente nelle aree urbane.",
+   "Regola il movimento di persone e veicoli.",
+   "Utilizza tre colori luminosi per stabilire quando procedere o fermarsi."
+  ],
+  "lingue": {
+   "it": {
+    "accettate": [
+     "semaforo",
+     "semafori"
+    ],
+    "indizi": [
+     "La sua presenza può cambiare il comportamento delle persone.",
+     "È particolarmente importante quando si viaggia.",
+     "Si incontra frequentemente nelle aree urbane.",
+     "Regola il movimento di persone e veicoli.",
+     "Utilizza tre colori luminosi per stabilire quando procedere o fermarsi."
+    ]
+   },
+   "en": {
+    "accettate": [
+     "traffic light",
+     "traffic lights",
+     "stoplight",
+     "traffic signal"
+    ],
+    "indizi": [
+     "Its presence can change how people behave.",
+     "It plays an important role when travelling.",
+     "It is a common sight in urban areas.",
+     "It controls the movement of people and vehicles.",
+     "At road junctions, its red, amber and green lamps tell drivers when to stop or go."
+    ]
+   },
+   "es": {
+    "accettate": [
+     "semáforo",
+     "semaforo",
+     "semáforos"
+    ],
+    "indizi": [
+     "Su presencia puede cambiar el comportamiento de las personas.",
+     "Desempeña un papel importante cuando nos desplazamos.",
+     "Es habitual verlo en zonas urbanas.",
+     "Regula el paso de personas y vehículos.",
+     "En los cruces, sus luces roja, amarilla y verde indican cuándo detenerse o avanzar."
+    ]
+   },
+   "pt": {
+    "accettate": [
+     "semáforo",
+     "semaforo",
+     "semáforos"
+    ],
+    "indizi": [
+     "A sua presença pode alterar o comportamento das pessoas.",
+     "É particularmente importante nas deslocações.",
+     "É comum encontrá-lo nas zonas urbanas.",
+     "Regula a circulação de pessoas e veículos.",
+     "Nos cruzamentos, as luzes vermelha, amarela e verde indicam quando parar ou avançar."
+    ]
+   },
+   "fr": {
+    "accettate": [
+     "feu tricolore",
+     "feu de circulation",
+     "feu rouge",
+     "feux tricolores"
+    ],
+    "indizi": [
+     "Sa présence peut modifier le comportement des gens.",
+     "Il joue un rôle important dans nos déplacements.",
+     "On le rencontre fréquemment en ville.",
+     "Il régule la circulation des personnes et des véhicules.",
+     "Aux carrefours, ses lampes rouge, orange et verte indiquent quand s’arrêter ou repartir."
+    ]
+   },
+   "de": {
+    "accettate": [
+     "Ampel",
+     "Ampeln",
+     "Verkehrsampel"
+    ],
+    "indizi": [
+     "Ihre Anwesenheit kann das Verhalten von Menschen verändern.",
+     "Unterwegs spielt sie eine wichtige Rolle.",
+     "In Städten begegnet man ihr besonders häufig.",
+     "Sie regelt den Verkehr von Fußgängern und Fahrzeugen.",
+     "An Kreuzungen zeigen ihre roten, gelben und grünen Lichter an, wann man anhalten oder weiterfahren darf."
+    ]
+   }
+  }
+ }
+]
