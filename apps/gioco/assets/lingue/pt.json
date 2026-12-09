@@ -2994,5 +2994,16 @@
  "Torna ai tornei": "Voltar aos torneios",
  "{n} iscritto su {capienza}": "{n} inscrito de {capienza}",
  "{n} iscritti su {capienza}": "{n} inscritos de {capienza}",
- "Enigma {indice} di {totale}": "Enigma {indice} de {totale}"
+ "Enigma {indice} di {totale}": "Enigma {indice} de {totale}",
+ "Dopo l'episodio {n}": "Depois do episódio {n}",
+ "Come è andata davvero": "O que aconteceu de verdade",
+ "Ora si apre l'episodio {n} di «{saga}».": "Agora o episódio {n} de «{saga}» está liberado.",
+ "Si apre quando finisci l'episodio {n}.": "Libera quando você terminar o episódio {n}.",
+ "Si apre quando finisci l'episodio {n} di «{saga}».": "Libera quando você terminar o episódio {n} de «{saga}».",
+ "Scegli la spiegazione": "Escolha a explicação",
+ "Qual è la spiegazione giusta?": "Qual é a explicação certa?",
+ "Hai una sola scelta.": "Você só tem uma escolha.",
+ "Mistero risolto!": "Mistério resolvido!",
+ "Non era questa la spiegazione": "Não era essa a explicação",
+ "La spiegazione giusta: {s}": "A explicação certa: {s}"
 }

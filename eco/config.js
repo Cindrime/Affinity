@@ -96,7 +96,9 @@ export function capienzaValida(visibilita, formato, capienza) {
   return !!f && f.includes(Math.floor(capienza));
 }
 export function regolePubbliche() {
-  const out = { costoCreazione: COSTO_CREAZIONE, quotaIngresso: QUOTA_INGRESSO, commissionePercentuale: COMMISSIONE_PERCENTUALE, premiati: PREMIATI, capienze: CAPIENZE };
+  const out = { costoCreazione: COSTO_CREAZIONE, quotaIngresso: QUOTA_INGRESSO, commissionePercentuale: COMMISSIONE_PERCENTUALE, premiati: PREMIATI, capienze: CAPIENZE,
+    // numeri letti dall'app (tornei_online.dart): cambiarli qui li cambia senza una nuova build
+    secondiEnigma: SECONDI_ENIGMA, iscrizioniOre: ISCRIZIONI_ORE, minimoPartenza: MINIMO_PARTENZA.punteggio };
   return out;
 }
 export function montepremiDa(quote) {

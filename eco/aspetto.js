@@ -32,7 +32,7 @@ const J = (x, status = 200, extra = {}) => Response.json(x, { status, headers: {
 /** Archivio delle modifiche: manifesto, immagini approvate e registro delle azioni. */
 export class Aspetto extends DurableObject {
   async manifesto() {
-    return (await this.ctx.storage.get("manifesto")) || { versione: 0, immagini: {}, scritte: {}, premi: {}, bundle: {} };
+    return (await this.ctx.storage.get("manifesto")) || { versione: 0, immagini: {}, scritte: {}, premi: {}, bundle: {}, regole: {}, testi: {} };
   }
 
   async fetch(req) {
@@ -95,8 +95,13 @@ export class Aspetto extends DurableObject {
     } else if (u.pathname === "/approva-scritta") {
       m.scritte[b.chiave] = { testo: b.testo, quando: ora, chi: b.chi, prompt: b.prompt || "", ...(b.stile ? { stile: b.stile } : {}), ...finestra };
       azione = "scritta " + b.chiave + " → «" + b.testo + "»" + (b.stile ? " · stile " + b.stile.nome : "");
+    } else if (u.pathname === "/approva-regola") {
+      // regole numeriche e interruttori (regole) e traduzioni/testi corretti dal server (testi)
+      const g = b.tipo === "testo" ? (m.testi ||= {}) : (m.regole ||= {});
+      g[b.chiave] = { valore: b.valore, quando: ora, chi: b.chi, ...finestra };
+      azione = (b.tipo === "testo" ? "testo " : "regola ") + b.chiave + " → " + JSON.stringify(b.valore).slice(0, 120);
     } else if (u.pathname === "/ripristina") {
-      const gruppo = b.tipo === "scritta" ? m.scritte : m.immagini;
+      const gruppo = b.tipo === "scritta" ? m.scritte : b.tipo === "regola" ? (m.regole ||= {}) : b.tipo === "testo" ? (m.testi ||= {}) : m.immagini;
       if (!gruppo[b.chiave]) return Response.json({ ok: true, gia: true, manifesto: m });
       delete gruppo[b.chiave];
       azione = "ripristinato l'originale di " + b.chiave;
@@ -125,7 +130,7 @@ const archivio = (env) => env.ASPETTO.get(env.ASPETTO.idFromName("aspetto"));
 export function attive(m, ora = Date.now()) {
   const filtra = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, x]) =>
     (!x.dal || Date.parse(x.dal) <= ora) && (!x.al || Date.parse(x.al) > ora)));
-  return { versione: m.versione || 0, immagini: filtra(m.immagini), scritte: filtra(m.scritte), ...catalogoPubblico(m, ora), temi: temiPubblici(m, ora) };
+  return { versione: m.versione || 0, immagini: filtra(m.immagini), scritte: filtra(m.scritte), regole: filtra(m.regole), testi: filtra(m.testi), ...catalogoPubblico(m, ora), temi: temiPubblici(m, ora) };
 }
 
 async function impronta(buf) {
@@ -276,7 +281,7 @@ export async function rotteAspetto(req, env, ctx) {
     });
     return J({ temi, feste: FESTE.map((f) => f.id) });
   }
-  if (cosa === "aspetto" && req.method === "GET") {
+  if (cosa === "aspetto") {
     const a = archivio(env);
     const m = await (await a.fetch(new Request("https://x/manifesto"))).json();
     const reg = await (await a.fetch(new Request("https://x/registro"))).json();
@@ -374,8 +379,20 @@ export async function rotteAspetto(req, env, ctx) {
     const r = await archivio(env).fetch(new Request("https://x/approva-immagine", { method: "POST", body: dati, headers: { "x-meta": meta } }));
     return J(await r.json(), r.status);
   }
+  if (cosa === "aspetto-regola") {
+    // Regole dal server: {tipo:"regola", chiave:"tornei.secondiEnigma", valore:120} oppure
+    // {tipo:"testo", chiave:"en|Parola del giorno", valore:"Word of the day"}; dal/al facoltativi.
+    const tipo = b.tipo === "testo" ? "testo" : "regola", chiave = String(b.chiave || "");
+    if (tipo === "regola" ? !/^[A-Za-z0-9_.:-]{1,80}$/.test(chiave) : !/^(it|en|es|pt|fr|de)\|.{1,300}$/s.test(chiave)) return J({ errore: "Chiave non valida." }, 400);
+    const v = b.valore;
+    const ok = tipo === "testo" ? typeof v === "string" && v.length >= 1 && v.length <= 400
+      : (typeof v === "number" && isFinite(v)) || typeof v === "boolean" || (typeof v === "string" && v.length <= 300) || (v && typeof v === "object" && JSON.stringify(v).length <= 2000);
+    if (!ok) return J({ errore: "Valore non valido." }, 400);
+    const r = await archivio(env).fetch(new Request("https://x/approva-regola", { method: "POST", body: JSON.stringify({ tipo, chiave, valore: v, chi: admin, dal: b.dal, al: b.al }) }));
+    return J(await r.json(), r.status);
+  }
   if (cosa === "aspetto-ripristina") {
-    const r = await archivio(env).fetch(new Request("https://x/ripristina", { method: "POST", body: JSON.stringify({ tipo: b.tipo === "scritta" ? "scritta" : "immagine", chiave: String(b.chiave || ""), chi: admin }) }));
+    const r = await archivio(env).fetch(new Request("https://x/ripristina", { method: "POST", body: JSON.stringify({ tipo: ["scritta", "regola", "testo"].includes(b.tipo) ? b.tipo : "immagine", chiave: String(b.chiave || ""), chi: admin }) }));
     return J(await r.json(), r.status);
   }
   return J({ errore: "non trovato" }, 404);

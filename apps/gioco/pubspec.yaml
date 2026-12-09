@@ -78,6 +78,9 @@ flutter:
     - assets/grafica/avatar/
     - assets/grafica/sfondi/
     - assets/grafica/svela/
+    - assets/grafica/interfaccia/
+    - assets/grafica/icone/
+    - assets/grafica/temi/
     - assets/suoni/
     - assets/studio/
     - assets/studio/badge/

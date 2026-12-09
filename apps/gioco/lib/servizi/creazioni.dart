@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:motore_gioco/motore_gioco.dart';
 import 'aehtra_gioco.dart';
+import 'copertine_casi.dart';
 import 'dati.dart';
 import 'lingua.dart';
 
@@ -36,8 +37,19 @@ class Caso {
   final List<Sospettato> sospettati;
   final List<String> moventiFalsi;
   final List<CapitoloCaso> capitoli;
+  /// Saghe (9/12/2026): episodi collegati da giocare in ordine. [episodio] 0 = caso singolo.
+  /// [epilogo] è la ricostruzione dell'episodio, mostrata solo alla fine (dopo l'accusa).
+  final String sagaId, sagaTitolo, epilogo;
+  final int episodio, episodi;
+  /// «Mistero» (9/12/2026): niente colpevole. Alla fine si sceglie la spiegazione giusta tra [spiegazioni]
+  /// (risposta a [domanda]); [colpevole] contiene il testo della spiegazione vera.
+  final String tipo, domanda;
+  final List<String> spiegazioni;
+  bool get mistero => tipo == 'mistero';
   const Caso(this.titolo, this.intro, this.capitoli,
-      {this.id = '', this.sospettati = const [], this.colpevole = '', this.movente = '', this.moventiFalsi = const [], this.indizioFinale = ''});
+      {this.id = '', this.sospettati = const [], this.colpevole = '', this.movente = '', this.moventiFalsi = const [], this.indizioFinale = '',
+      this.sagaId = '', this.sagaTitolo = '', this.epilogo = '', this.episodio = 0, this.episodi = 0,
+      this.tipo = '', this.domanda = '', this.spiegazioni = const []});
   /// Un caso preparato da Surrexi e approvato dall'admin (da /api/casi). Le parole nascoste
   /// che il gioco non conosce non si possono valutare: quel capitolo si legge subito.
   static Caso? daJson(Map j, bool Function(String) conosce) {
@@ -57,14 +69,28 @@ class Caso {
         ]));
       }
       final sospettati = [for (final x in j['sospettati'] as List? ?? const []) Sospettato(s(x['nome']), s(x['ruolo']))];
-      if (capitoli.length < 3 || sospettati.length < 3 || s(j['colpevole']).isEmpty) return null;
+      final mistero = s(j['tipo']) == 'mistero';
+      final spiegazioni = [for (final x in j['spiegazioni'] as List? ?? const []) if (s(x['testo']).isNotEmpty) x as Map];
+      final vere = [for (final x in spiegazioni) if (x['vera'] == true) s(x['testo'])];
+      final colpevole = mistero ? (vere.length == 1 ? vere.first : '') : s(j['colpevole']);
+      if (capitoli.length < 3 || sospettati.length < (mistero ? 2 : 3) || colpevole.isEmpty) return null;
+      if (mistero && spiegazioni.length < 3) return null;
+      final saga = j['saga'] is Map ? j['saga'] as Map : const {};
       return Caso(s(j['titolo']), s(j['intro']), capitoli,
           id: s(j['id']),
           sospettati: sospettati,
-          colpevole: s(j['colpevole']),
+          colpevole: colpevole,
+          tipo: mistero ? 'mistero' : '',
+          domanda: s(j['domanda']),
+          spiegazioni: [for (final x in spiegazioni) s(x['testo'])],
           movente: s(j['movente']),
           moventiFalsi: [for (final m in j['moventiFalsi'] as List? ?? const []) s(m)],
-          indizioFinale: s(j['finale']));
+          indizioFinale: s(j['finale']),
+          sagaId: s(saga['id']),
+          sagaTitolo: s(saga['titolo']),
+          epilogo: s(saga['epilogo']).isNotEmpty ? s(saga['epilogo']) : s(j['epilogo']),
+          episodio: (saga['episodio'] as num?)?.toInt() ?? 0,
+          episodi: (saga['totale'] as num?)?.toInt() ?? 0);
     } catch (_) {
       return null;
     }
@@ -72,7 +98,9 @@ class Caso {
 
   Map<String, dynamic> toJson() => {
     'id': id, 'titolo': titolo, 'intro': intro, 'colpevole': colpevole, 'movente': movente,
-    'moventiFalsi': moventiFalsi, 'finale': indizioFinale,
+    'moventiFalsi': moventiFalsi, 'finale': indizioFinale, 'epilogo': epilogo,
+    if (mistero) ...{'tipo': tipo, 'domanda': domanda, 'spiegazioni': [for (final x in spiegazioni) {'testo': x, 'vera': x == colpevole}]},
+    if (episodio > 0) 'saga': {'id': sagaId, 'titolo': sagaTitolo, 'epilogo': epilogo, 'episodio': episodio, 'totale': episodi},
     'sospettati': [for (final s in sospettati) {'nome': s.nome, 'ruolo': s.ruolo}],
     'capitoli': [for (final c in capitoli) {'testo': c.testo, 'parola': c.parola, 'aiuto': c.aiuto,
       'indizi': [for (final i in c.indizi) {'testo': i.testo, 'vero': i.vero}]}],
@@ -150,12 +178,14 @@ class Creazioni {
   /// null se non ce ne sono (o il server non risponde): allora resta il caso scritto al momento.
   static Future<Caso?> casoPronto(Gioco g) async {
     try {
-      final r = await g.server.get('/api/casi');
+      final r = await g.server.get('/api/casi?tipi=mistero');
       if (r.statusCode != 200) return null;
       final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
       final giocati = (g.prefs.getStringList(_kGiocati) ?? const []).toSet();
-      for (final x in j['casi'] as List? ?? const []) {
-        if (x is! Map || giocati.contains(x['id'])) continue;
+      final tutti = [for (final x in j['casi'] as List? ?? const []) if (x is Map) Map<String, dynamic>.from(x)];
+      final conclusi = CopertineCasi.conclusi(g);
+      for (final x in tutti) {
+        if (giocati.contains(x['id']) || CopertineCasi.bloccatoDa(x, tutti, conclusi) != null) continue;
         final c = Caso.daJson(x, g.sasd.conosce);
         if (c != null) return c;
       }

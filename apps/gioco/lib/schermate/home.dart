@@ -1,3 +1,4 @@
+import '../widget/barra_grafica.dart';
 import '../widget/scritta_stile.dart';
 import 'sblocco_classificata.dart';
 import 'tornei_online.dart' show SchermataTorneoOnline;
@@ -1129,38 +1130,18 @@ class _Dock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget voce(IconData icona, String titolo, VoidCallback onTap, {bool attiva = false}) => Expanded(
-      child: Semantics(
-        button: true, selected: attiva, label: titolo,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icona, size: 23, color: attiva ? kOroChiaro : const Color(0xFFB7A9E8)),
-              const SizedBox(height: 3),
-              Text(titolo, maxLines: 1, style: TextStyle(
-                fontSize: Scala.minima, fontWeight: FontWeight.w700,
-                color: attiva ? kOroChiaro : const Color(0xFFB7A9E8))),
-            ]),
-          ),
-        ),
-      ),
-    );
-    return Container(
-      padding: EdgeInsets.fromLTRB(5, 6, 5, 5 + MediaQuery.of(context).padding.bottom),
-      decoration: const BoxDecoration(
-        color: Color(0xF20E0A24),
-        border: Border(top: BorderSide(color: Color(0xA6D8AF70))),
-        boxShadow: [BoxShadow(color: Color(0x66000000), blurRadius: 18, offset: Offset(0, -5))],
-      ),
-      child: Row(children: [
-        voce(Icons.home_rounded, tr('Home'), onHome, attiva: true),
-        voce(Icons.auto_awesome_motion_rounded, tr('Modalità'), onModes),
-        if (onAethra != null) Expanded(child: _AccessoAethra(onTap: onAethra!)),
-        voce(Icons.shopping_bag_rounded, tr('Shop'), onShop),
-        voce(Icons.shield_moon_rounded, tr('Club'), onClub),
-      ]),
+    VoceBarra v(int n, String titolo, VoidCallback onTap, {bool attiva = false}) => VoceBarra(
+      icona: 'assets/grafica/icone/I${n * 2 - 1}.png', iconaAttiva: 'assets/grafica/icone/I${n * 2}.png',
+      titolo: titolo, onTap: onTap, attiva: attiva);
+    // grafica nuova (9/12/2026): targa dorata a 4 voci; con Surrexi accesa il cammeo sta al centro (targa a 5 voci)
+    return BarraInferiore(
+      centro: onAethra == null ? null : SizedBox(height: 62, child: FittedBox(fit: BoxFit.scaleDown, child: _AccessoAethra(onTap: onAethra!))),
+      voci: [
+        v(1, tr('Home'), onHome, attiva: true),
+        v(2, tr('Modalità'), onModes),
+        v(3, tr('Shop'), onShop),
+        v(4, tr('Club'), onClub),
+      ],
     );
   }
 }

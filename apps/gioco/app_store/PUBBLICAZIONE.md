@@ -3,6 +3,10 @@
 Questa pagina raccoglie le risposte da copiare in App Store Connect e in Google Play Console.
 Le pagine legali si generano con `python3 strumenti/legale/genera.py` (dati del titolare in `strumenti/legale/dati.json`).
 
+## Stato (8/12/2026)
+- Pronti: pagine legali online su https://cindrime.eu/legale/privacy.html, termini.html, supporto.html (6 lingue, titolare Andrei Marian Sascau, Staranzano GO; supporto@cindrime.eu inoltra alla sua email). I link della scheda e dell'app (`kSitoLegale`) puntano già lì.
+- Mancano: i segreti Apple (arrivano quando Apple conferma l'account sviluppatore) e il contatto per i revisori (`metadata/review_information/`).
+
 ## 1. Segreti e identificativi (una volta sola)
 
 **Apple Developer (developer.apple.com → Certificates, Identifiers & Profiles)**

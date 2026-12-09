@@ -10,6 +10,7 @@
 /// La lingua si sceglie da sola dal telefono la prima volta (se il telefono è in una
 /// lingua che non abbiamo si parte in inglese) e si cambia in Impostazioni → Lingua.
 library;
+import 'aspetto_remoto.dart' show AspettoRemoto;
 
 import 'dart:convert';
 import 'dart:ui' show Locale, PlatformDispatcher;
@@ -122,7 +123,7 @@ class Lingua {
   }
 
   static String traduci(String italiano, [Map<String, Object?>? valori]) {
-    var s = _testi[italiano] ?? italiano;
+    var s = AspettoRemoto.testo(codice.value, italiano) ?? _testi[italiano] ?? italiano;
     if (valori != null && valori.isNotEmpty) {
       s = s.replaceAllMapped(RegExp(r'\{(\w+)\}'), (m) {
         final k = m.group(1)!;

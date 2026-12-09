@@ -10,6 +10,7 @@ import '../tema.dart';
 import '../widget/avatar.dart';
 import '../widget/figura_atlante.dart';
 import '../widget/scena_destinazione.dart';
+import '../servizi/aspetto_remoto.dart';
 import '../servizi/lingua.dart';
 
 String _dataFinale(dynamic valore) {
@@ -17,6 +18,24 @@ String _dataFinale(dynamic valore) {
   if (d == null) return '';
   String due(int n) => n.toString().padLeft(2, '0');
   return '${due(d.day)}/${due(d.month)}/${d.year} · ${due(d.hour)}:${due(d.minute)}';
+}
+
+/// Regole numeriche dei tornei decise dal server (`dettaglio` in GET tornei, da eco/config.js).
+/// Restano in memoria per la sessione; senza rete valgono i numeri di ripiego.
+class RegoleTorneoServer {
+  static final Map<String, int> _dalServer = {};
+  // Vince la regola messa dal pannello admin (tornei.*), poi il numero del Worker, poi il ripiego.
+  static int _v(String k, int ripiego) => AspettoRemoto.regola<int>('tornei.$k', _dalServer[k] ?? ripiego);
+  static int get secondiEnigma => _v('secondiEnigma', 120);
+  static int get iscrizioniOre => _v('iscrizioniOre', 24);
+  static int get minimoPartenza => _v('minimoPartenza', 4);
+  static void aggiorna(Object? dettaglio) {
+    if (dettaglio is! Map) return;
+    for (final k in const ['secondiEnigma', 'iscrizioniOre', 'minimoPartenza']) {
+      final v = dettaglio[k];
+      if (v is num && v > 0) _dalServer[k] = v.toInt();
+    }
+  }
 }
 
 class _QuoteTorneo extends StatelessWidget {
@@ -100,6 +119,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
       setState(() => _erroreTornei = e ?? tr('Tornei non disponibili.'));
       return;
     }
+    RegoleTorneoServer.aggiorna(j['dettaglio']);
     setState(() {
       _erroreTornei = null;
       _dati = j;
@@ -855,9 +875,10 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
 
   // Stessi numeri di eco/config.js (SECONDI_ENIGMA, ISCRIZIONI_ORE, MINIMO_PARTENZA):
   // le regole qui sotto dicono le stesse cose di REGOLE_PUBBLICHE in eco/utenti.js.
-  static const _secondiEnigma = 120;
-  static const _oreIscrizioni = 24;
-  static const _minimoPartenza = 4;
+  // Valori di ripiego: quelli veri arrivano dal server (RegoleTorneoServer) e cambiano senza build.
+  static int get _secondiEnigma => RegoleTorneoServer.secondiEnigma;
+  static int get _oreIscrizioni => RegoleTorneoServer.iscrizioniOre;
+  static int get _minimoPartenza => RegoleTorneoServer.minimoPartenza;
 
   bool _speciale(Map t) => t['mondiale'] == true || t['finaleCircuito'] == true || t['qualificazione'] == true;
   bool _conTicket(Map t) => t['mondiale'] == true || t['finaleCircuito'] == true;

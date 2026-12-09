@@ -215,6 +215,8 @@ jobs:
           gem install fastlane --no-document
           printf '%s\n' "$P8" > "$RUNNER_TEMP/chiave.p8"
           jq -n --arg k "$KID" --arg i "$ISS" --rawfile p "$RUNNER_TEMP/chiave.p8" '{key_id:$k, issuer_id:$i, key:$p, in_house:false}' > "$RUNNER_TEMP/api.json"
+          # lingue in più (solo per le parole chiave dei paesi): stessi screenshot della lingua madre
+          for c in en-GB:en-US es-MX:es-ES; do n=${c%%:*}; o=${c##*:}; if [ -d "screenshots/$o" ] && [ ! -d "screenshots/$n" ]; then cp -r "screenshots/$o" "screenshots/$n"; fi; done
           scr=""; [ -d screenshots ] && scr="--screenshots_path screenshots --overwrite_screenshots true" || scr="--skip_screenshots true"
           fastlane deliver --api_key_path "$RUNNER_TEMP/api.json" --app_identifier com.affinityla.affinity \
             --metadata_path metadata $scr --skip_binary_upload true --force true \
