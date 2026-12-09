@@ -35,14 +35,18 @@ export function pulisciSaga(x) {
 }
 
 // Carica nel magazzino dei casi gli episodi che mancano (stato «nuovo»). Si può chiamare tante volte:
-// un episodio già caricato non si tocca più (nemmeno se nel frattempo è stato approvato o scartato).
+// un episodio già caricato non si tocca più, a meno che nel file abbia una «versione» più alta (revisione):
+// allora si riscrive lo stesso caso (stesso id) e torna «nuovo», anche se era già approvato o scartato.
 export async function importaSaga(st, saga, pulisciCaso) {
   const esiti = [];
   if (!saga || !Array.isArray(saga.episodi)) return esiti;
   const totale = saga.episodi.length;
   for (const e of saga.episodi) {
     const chiaveSaga = "gsaga:" + saga.id + ":" + e.episodio;
-    if (await st.get(chiaveSaga)) continue;
+    const versione = Math.max(1, Math.floor(+e.versione || 1)), chiaveVersione = "gsagav:" + saga.id + ":" + e.episodio;
+    const gia = await st.get(chiaveSaga);
+    // versione nuova di un episodio già caricato (revisione): si riscrive lo stesso caso e torna «da approvare»
+    if (gia && versione <= ((await st.get(chiaveVersione)) || 1)) continue;
     const it = e.lingue && e.lingue.it;
     // una «raccolta» è un gruppo di casi singoli (non una saga): niente episodi né sblocco in sequenza
     const meta = (l) => (saga.raccolta ? undefined : { id: saga.id, episodio: e.episodio, totale, ...((e.lingue[l] || {}).saga || {}) });
@@ -55,12 +59,25 @@ export async function importaSaga(st, saga, pulisciCaso) {
       const motivo = motivoTraduzioneNonValida(base, c);
       if (motivo) scartate[l] = motivo; else lingue[l] = soloTesto(c);
     }
+    const ora = new Date().toISOString();
+    const vecchio = gia && (await st.get("gc:" + String(gia).replace(/^caso-/, "").padStart(7, "0")));
+    if (vecchio) {
+      // stesso id (stessa copertina, stesso «già letto»): cambia solo il testo, e Andrei lo rivede prima che torni live
+      const storia = [...(vecchio.storia || []), { quando: ora, cosa: "revisione " + versione, statoPrima: vecchio.stato }].slice(-20);
+      await st.put("gc:" + String(gia).replace(/^caso-/, "").padStart(7, "0"), { ...vecchio, ...base, id: gia, stato: "nuovo", rivisto: ora, versione, storia, lingue });
+      if (vecchio.titolo && vecchio.titolo !== base.titolo) await st.delete("gcd:" + vecchio.titolo.toLowerCase());
+      await st.put("gcd:" + base.titolo.toLowerCase(), 1);
+      await st.put(chiaveVersione, versione);
+      esiti.push({ episodio: e.episodio, id: gia, salvato: true, versione, lingue: Object.keys(lingue), ...(Object.keys(scartate).length ? { scartate } : {}) });
+      continue;
+    }
     let n = (await st.get("gcN")) || 0; n++;
     const id = "caso-" + n;
-    await st.put("gc:" + String(n).padStart(7, "0"), { ...base, id, stato: "nuovo", creato: new Date().toISOString(), autore: "saga", lingue });
+    await st.put("gc:" + String(n).padStart(7, "0"), { ...base, id, stato: "nuovo", creato: ora, autore: "saga", versione, lingue });
     await st.put("gcN", n);
     await st.put("gcd:" + base.titolo.toLowerCase(), 1);
     await st.put(chiaveSaga, id);
+    await st.put(chiaveVersione, versione);
     esiti.push({ episodio: e.episodio, id, salvato: true, lingue: Object.keys(lingue), ...(Object.keys(scartate).length ? { scartate } : {}) });
   }
   return esiti;
