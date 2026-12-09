@@ -35,10 +35,12 @@ void main() {
     expect(t.id, 'capodanno-2026');
     expect(t.effetto, 'coriandoli');
     expect(t.luce, const Color(0xFFE0434F));
-    expect(TemaFesta.scena('osservatorio', 'originale'), TemaFesta.percorso('capodanno-2026', 'scena_osservatorio'));
-    // immagine non ancora arrivata sul telefono: resta l'originale
-    expect(TemaFesta.scena('anfiteatro', 'originale'), 'originale');
+    // la grafica fatta a mano dentro l'app vince su quella del server
+    expect(TemaFesta.scena('osservatorio', 'originale'), 'assets/grafica/temi/capodanno_home.jpg');
+    expect(TemaFesta.scena('anfiteatro', 'originale'), 'assets/grafica/temi/capodanno_anfiteatro.jpg');
+    // il medaglione «solo» di Capodanno non c'è né nell'app né sul telefono: resta l'incisione di sempre
     expect(TemaFesta.medaglione('solo'), isNull);
+    expect(TemaFesta.medaglione('party'), 'assets/grafica/temi/capodanno_medaglione_party.png');
   });
 
   test('scaduto o spento dalle impostazioni: Home di sempre', () {

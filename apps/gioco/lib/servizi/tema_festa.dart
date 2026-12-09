@@ -94,8 +94,29 @@ class TemaFesta {
 
   /// L'immagine del tema per quel posto (es. «scena_osservatorio»), solo se è arrivata davvero.
   String? immagine(String posto) {
+    final b = _inApp(posto);
+    if (b != null) return b;
     final p = _immagini[posto];
     return p != null && AspettoRemoto.immagine(p) != null ? p : null;
+  }
+
+  /// Grafica fatta a mano e già dentro l'app (assets/grafica/temi), per le feste che l'hanno: vince su quella
+  /// preparata dal server, che resta come ripiego per i posti che mancano.
+  static const _graficaInApp = <String, Map<String, String>>{
+    'natale': {
+      'scena_osservatorio': 'home_natale.jpg', 'scena_anfiteatro': 'natale_anfiteatro.jpg',
+      'medaglione_competizioni': 'natale_medaglione_competizioni.png', 'medaglione_solo': 'natale_medaglione_solo.png',
+      'medaglione_party': 'natale_medaglione_party.png',
+    },
+    'capodanno': {
+      'scena_osservatorio': 'capodanno_home.jpg', 'scena_anfiteatro': 'capodanno_anfiteatro.jpg',
+      'medaglione_competizioni': 'capodanno_medaglione_competizioni.png', 'medaglione_party': 'capodanno_medaglione_party.png',
+    },
+  };
+
+  String? _inApp(String posto) {
+    final f = _graficaInApp[id.split('-').first]?[posto];
+    return f == null ? null : 'assets/grafica/temi/$f';
   }
 
   /// Scena della Home: quella del tema, se c'è, altrimenti l'originale.
