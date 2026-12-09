@@ -1,0 +1,2972 @@
+{
+ "id": "eredita-del-corvo",
+ "titolo": {
+  "it": "L’eredità del Corvo",
+  "en": "The Raven’s Legacy",
+  "es": "El legado del Cuervo",
+  "pt": "O legado do Corvo",
+  "fr": "L’héritage du Corbeau",
+  "de": "Das Vermächtnis des Raben"
+ },
+ "episodi": [
+  {
+   "episodio": 1,
+   "lingue": {
+    "it": {
+     "titolo": "La caduta del Corvo",
+     "intro": "Valdombra, 3 novembre. Alla mostra sulla piena del 1998 sparisce il registro delle autorizzazioni idrauliche. Una piuma nera giace nella teca. L'ispettore Elia Serra riconosce il nome di suo padre, condannato all'epoca per aver ordinato l'apertura della diga. La custode Ada Riva gli chiede di non confondere ciò che è scritto con ciò che è accaduto.",
+     "sospettati": [
+      {
+       "nome": "Dario Neri",
+       "ruolo": "restauratore orgoglioso e indebitato"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "archivista riservata e precisa"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "giornalista impaziente in cerca di uno scoop"
+      },
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "presidente della fondazione, elegante e attento alla reputazione"
+      }
+     ],
+     "colpevole": "Dario Neri",
+     "movente": "Era pieno di debiti e un intermediario sconosciuto lo ha pagato per sottrarre il registro.",
+     "moventiFalsi": [
+      "Voleva creare uno scoop clamoroso sul ritorno del Corvo.",
+      "Voleva vendicarsi della fondazione, che gli aveva tolto un incarico."
+     ],
+     "capitoli": [
+      {
+       "testo": "Alle 18:00 una fotografia mostra il registro ancora nella teca. Alle 18:12 è vuota. Nessuna rottura: il custode nota che il cartellino di inventario sul fianco è intatto: la serratura non è stata forzata. Sul pavimento c'è una piuma, vicino a un ___ che indica le 18:07 ma ha la batteria scarica: non può datare il furto.",
+       "parola": "orologio",
+       "aiuto": "Segna le ore",
+       "indizi": [
+        {
+         "testo": "L'orologio accanto alla piuma segna le 18:07.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Ada mostra il registro degli accessi. Fra le 18:00 e le 18:15 ha assistito a una consegna nel cortile, ripresa senza interruzioni. Marta sostiene di aver intervistato Valli: il loro colloquio è registrato integralmente nello studio dalle 17:58 alle 18:16. Neri dice di essere rimasto solo nel laboratorio. Una ricevuta spunta dalla sua ___ da lavoro.",
+       "parola": "borsa",
+       "aiuto": "Contiene attrezzi e si trasporta a mano",
+       "indizi": [
+        {
+         "testo": "Ada, Marta e Valli sono ripresi altrove, senza interruzioni, per tutta la finestra del furto.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Il documento attesta il prestito di una chiave a Neri per sistemare la teca. Non l'ha restituita. Nel laboratorio, su un ___ da lavoro, Serra vede carta assorbente ancora umida e un cartoncino con la sigla R17, identica a quella del supporto del registro.",
+       "parola": "tavolo",
+       "aiuto": "Mobile con piano orizzontale per lavorare",
+       "indizi": [
+        {
+         "testo": "Neri ha avuto in prestito la chiave della teca e non l'ha mai restituita.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Neri afferma di aver riparato una copia. Ma la fotografia del mattino mostra R17 sul pezzo autentico, e il catalogo non registra copie. La telecamera del corridoio mostra soltanto Neri entrare nella sala durante la finestra del furto, portando una custodia rigida. Serra chiede di aprire il suo ___.",
+       "parola": "armadietto",
+       "aiuto": "Mobile personale chiuso a chiave",
+       "indizi": [
+        {
+         "testo": "Durante la finestra del furto la telecamera mostra entrare nella sala soltanto Neri, con una custodia rigida.",
+         "vero": true
+        },
+        {
+         "testo": "Neri sostiene di aver riparato soltanto una copia del registro.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Dentro la custodia riposta nell’armadietto c’è il registro. Neri ammette di aver ricevuto denaro da un intermediario sconosciuto. Fra le pagine, Serra trova un vecchio ___ senza francobollo, con la scritta «controprova — R17». È vuoto.",
+       "parola": "busta",
+       "aiuto": "Involucro per lettere",
+       "indizi": []
+      },
+      {
+       "testo": "Nel fondo della custodia si trova una scatola di piume decorative, uguali a quella della teca. Neri aveva firmato una lettera «Il Corvo» per rivendicare il furto. Ada osserva che la piuma della vecchia foto allegata al fascicolo del 1998 era invece disegnata a ___.",
+       "parola": "matita",
+       "aiuto": "Strumento con mina di grafite",
+       "indizi": [
+        {
+         "testo": "Il furto è rivendicato con una lettera firmata «Il Corvo».",
+         "vero": false
+        }
+       ]
+      }
+     ],
+     "finale": "Una chiave mai restituita e un solo ingresso ripreso durante il furto: chi è entrato con la custodia rigida ha portato via il registro. La piuma è soltanto una firma presa in prestito.",
+     "saga": {
+      "titolo": "L’eredità del Corvo",
+      "epilogo": "Neri è responsabile del furto: accesso esclusivo, chiave e refurtiva concordano. Viene arrestato. La firma è una messinscena, non prova dell'identità del Corvo. R17 e la busta vuota restano aperti."
+     }
+    },
+    "en": {
+     "titolo": "The Fall of the Raven",
+     "intro": "Valdombra, 3 November. A waterworks authorisation ledger vanishes from an exhibition about the 1998 flood. A black feather lies in the display case. Inspector Elia Serra recognises his father's name: he was convicted of ordering the dam gates opened. Archivist Ada Riva warns him not to confuse what is written with what happened.",
+     "sospettati": [
+      {
+       "nome": "Dario Neri",
+       "ruolo": "proud restorer in debt"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "reserved and meticulous archivist"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "impatient reporter chasing a scoop"
+      },
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "polished foundation chairman protective of his reputation"
+      }
+     ],
+     "colpevole": "Dario Neri",
+     "movente": "He was deep in debt and an unknown intermediary paid him to take the ledger.",
+     "moventiFalsi": [
+      "They wanted to create a sensational scoop about the Raven's return.",
+      "They wanted revenge on the foundation for taking away a commission."
+     ],
+     "capitoli": [
+      {
+       "testo": "A photograph at 6 pm shows the ledger in the case. At 6:12 it is gone. Nothing is broken and the inventory label on the side is intact and the lock is undamaged. A feather lies beside a ___ showing 6:07, but its battery is dead: it cannot date the theft.",
+       "parola": "clock",
+       "aiuto": "Tells the time",
+       "indizi": [
+        {
+         "testo": "The clock beside the feather shows 6:07.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Ada was overseeing a delivery in the courtyard from 6 to 6:15, continuously filmed. Marta's interview with Valli in his office was recorded in full from 5:58 to 6:16. Neri claims he stayed alone in his workshop. A receipt sticks out of his tool ___.",
+       "parola": "bag",
+       "aiuto": "Portable container with handles",
+       "indizi": [
+        {
+         "testo": "Ada, Marta and Valli are filmed elsewhere, without interruption, for the whole theft window.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "The receipt records a display-case key loaned to Neri for maintenance. He never returned it. On a work ___ in his studio, Serra sees damp blotting paper and a card marked R17, matching the ledger's support.",
+       "parola": "table",
+       "aiuto": "Furniture with a flat working surface",
+       "indizi": [
+        {
+         "testo": "Neri borrowed the display-case key and never returned it.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Neri claims he repaired a replica. The morning photograph shows R17 on the original, however, and the catalogue lists no replicas. Corridor footage shows only Neri entering the room during the theft window, carrying a rigid case. Serra asks him to open his ___.",
+       "parola": "locker",
+       "aiuto": "Lockable personal storage compartment",
+       "indizi": [
+        {
+         "testo": "During the theft window the camera shows only Neri entering the room, carrying a rigid case.",
+         "vero": true
+        },
+        {
+         "testo": "Neri claims he only repaired a replica of the ledger.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "The rigid case is in the locker, and the ledger is inside it. Neri admits receiving money from an unknown intermediary. Between its pages Serra finds an old ___ without a stamp, marked 'counterproof — R17'. It is empty.",
+       "parola": "envelope",
+       "aiuto": "Paper container for a letter",
+       "indizi": []
+      },
+      {
+       "testo": "A box of decorative feathers at the bottom of the case matches the one found at the exhibition. Neri signed a claim of responsibility 'The Raven'. Ada points out that the feather in an old photograph attached to the 1998 file was drawn in ___.",
+       "parola": "pencil",
+       "aiuto": "Writing tool with a graphite core",
+       "indizi": [
+        {
+         "testo": "The theft is claimed in a letter signed 'The Raven'.",
+         "vero": false
+        }
+       ]
+      }
+     ],
+     "finale": "A key never returned and a single filmed entry during the theft: whoever came in with the rigid case took the ledger. The feather is only a borrowed signature.",
+     "saga": {
+      "titolo": "The Raven’s Legacy",
+      "epilogo": "Neri committed the theft: exclusive access, the key and the recovered ledger agree. He is arrested. His signature was staged and does not establish the Raven's identity. R17 and the empty envelope remain unexplained."
+     }
+    },
+    "es": {
+     "titolo": "La caída del Cuervo",
+     "intro": "Valdombra, 3 de noviembre. Desaparece un registro de autorizaciones hidráulicas de una exposición sobre la inundación de 1998. Una pluma negra queda en la vitrina. El inspector Elia Serra reconoce el nombre de su padre, condenado por ordenar la apertura de la presa. La archivera Ada Riva le advierte que lo escrito no siempre coincide con lo ocurrido.",
+     "sospettati": [
+      {
+       "nome": "Dario Neri",
+       "ruolo": "restaurador orgulloso y endeudado"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "archivera reservada y meticulosa"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "periodista impaciente en busca de una exclusiva"
+      },
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "elegante presidente de la fundación preocupado por su reputación"
+      }
+     ],
+     "colpevole": "Dario Neri",
+     "movente": "Estaba lleno de deudas y un intermediario desconocido le pagó para llevarse el registro.",
+     "moventiFalsi": [
+      "Quería crear una exclusiva sensacional sobre el regreso del Cuervo.",
+      "Quería vengarse de la fundación, que le había quitado un encargo."
+     ],
+     "capitoli": [
+      {
+       "testo": "Una foto de las 18:00 muestra el registro en la vitrina. A las 18:12 ya no está. No hay roturas y la etiqueta de inventario del lateral está intacta y la cerradura no presenta daños. Junto a una pluma hay un ___ que marca las 18:07, pero tiene la pila agotada: no permite fechar el robo.",
+       "parola": "reloj",
+       "aiuto": "Indica la hora",
+       "indizi": [
+        {
+         "testo": "El reloj junto a la pluma marca las 18:07.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Ada supervisó una entrega en el patio entre las 18:00 y las 18:15, grabada sin interrupciones. La entrevista de Marta a Valli en su despacho se grabó íntegra entre las 17:58 y las 18:16. Neri dice que estuvo solo en el taller. Un recibo sobresale de su ___ de herramientas.",
+       "parola": "bolsa",
+       "aiuto": "Recipiente flexible con asas",
+       "indizi": [
+        {
+         "testo": "Ada, Marta y Valli aparecen grabados en otro lugar, sin interrupción, durante todo el intervalo del robo.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "El recibo acredita el préstamo a Neri de la llave de la vitrina, que no devolvió. Sobre una ___ de trabajo hay papel secante húmedo y una tarjeta R17, igual a la del soporte del registro.",
+       "parola": "mesa",
+       "aiuto": "Mueble con superficie plana",
+       "indizi": [
+        {
+         "testo": "Neri tomó prestada la llave de la vitrina y nunca la devolvió.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Neri dice haber reparado una réplica, pero la foto de la mañana muestra R17 en el original y el catálogo no recoge copias. Solo Neri entró en la sala durante el robo, según la cámara, con un estuche rígido. Serra pide abrir su ___.",
+       "parola": "taquilla",
+       "aiuto": "Compartimento individual con cerradura",
+       "indizi": [
+        {
+         "testo": "Durante el intervalo del robo la cámara muestra que solo Neri entra en la sala, con un estuche rígido.",
+         "vero": true
+        },
+        {
+         "testo": "Neri sostiene que solo reparó una réplica del registro.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "El estuche está en la taquilla y dentro de él está el registro. Neri admite haber cobrado de un intermediario desconocido. Entre las páginas hay un ___ antiguo sin sello postal, marcado «contraprueba — R17». Está vacío.",
+       "parola": "sobre",
+       "aiuto": "Envoltorio de papel para cartas",
+       "indizi": []
+      },
+      {
+       "testo": "Una caja contiene plumas decorativas iguales a la hallada en la vitrina. Neri firmó una reivindicación como «El Cuervo». Ada señala que la pluma de una foto antigua del expediente de 1998 estaba dibujada a ___.",
+       "parola": "lápiz",
+       "aiuto": "Instrumento de escritura con mina de grafito",
+       "indizi": [
+        {
+         "testo": "El robo se reivindica con una carta firmada «El Cuervo».",
+         "vero": false
+        }
+       ]
+      }
+     ],
+     "finale": "Una llave nunca devuelta y una sola entrada grabada durante el robo: quien entró con el estuche rígido se llevó el registro. La pluma es solo una firma prestada.",
+     "saga": {
+      "titolo": "El legado del Cuervo",
+      "epilogo": "Neri es el ladrón: coinciden el acceso exclusivo, la llave y el objeto recuperado. Es detenido. Su firma es una puesta en escena, no prueba de la identidad del Cuervo. R17 y el sobre vacío quedan sin explicación."
+     }
+    },
+    "pt": {
+     "titolo": "A queda do Corvo",
+     "intro": "Valdombra, 3 de novembro. Some de uma exposição sobre a enchente de 1998 um registro de autorizações hidráulicas. Uma pena preta fica na vitrine. O inspetor Elia Serra reconhece o nome do pai, condenado por ter mandado abrir as comportas da barragem. A arquivista Ada Riva o alerta: o que está escrito nem sempre corresponde ao que aconteceu.",
+     "sospettati": [
+      {
+       "nome": "Dario Neri",
+       "ruolo": "restaurador orgulhoso e endividado"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "arquivista reservada e meticulosa"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "jornalista impaciente em busca de um furo"
+      },
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "presidente elegante da fundação, obcecado pela reputação"
+      }
+     ],
+     "colpevole": "Dario Neri",
+     "movente": "Estava cheio de dívidas e um intermediário desconhecido pagou para ele levar o registro.",
+     "moventiFalsi": [
+      "Queria criar um furo sensacional sobre a volta do Corvo.",
+      "Queria se vingar da fundação, que tinha tirado dele um trabalho."
+     ],
+     "capitoli": [
+      {
+       "testo": "Uma foto tirada às 18h00 mostra o registro ainda na vitrine. Às 18h12 ele já sumiu. Nada foi quebrado: a etiqueta lateral do inventário continua intacta e a fechadura não foi arrombada. Ao lado da pena há um ___ marcando 18h07, mas a pilha acabou: ele não serve para datar o furto.",
+       "parola": "relógio",
+       "aiuto": "Marca as horas",
+       "indizi": [
+        {
+         "testo": "O relógio ao lado da pena marca 18h07.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Ada acompanhou uma entrega no pátio entre 18h00 e 18h15, tudo filmado sem interrupção. A entrevista de Marta com Valli no escritório foi gravada por inteiro, das 17h58 às 18h16. Neri diz que ficou sozinho no ateliê. Um recibo aparece saindo da sua ___ de ferramentas.",
+       "parola": "bolsa",
+       "aiuto": "Recipiente flexível com alças",
+       "indizi": [
+        {
+         "testo": "Ada, Marta e Valli foram filmados em outro lugar, sem interrupção, durante todo o período do furto.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "O recibo comprova que Neri pegou emprestada a chave da vitrine e não a devolveu. Sobre uma ___ de trabalho há papel absorvente úmido e um cartão R17, igual ao do suporte do registro.",
+       "parola": "mesa",
+       "aiuto": "Móvel com superfície plana",
+       "indizi": [
+        {
+         "testo": "Neri pegou emprestada a chave da vitrine e nunca a devolveu.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Neri afirma que estava restaurando uma réplica. Só que a foto da manhã mostra o R17 no original, e o catálogo não registra nenhuma cópia. A câmera mostra apenas Neri entrando na sala durante o período do furto, carregando um estojo rígido. Serra manda que ele abra seu ___.",
+       "parola": "armário",
+       "aiuto": "Compartimento individual com fechadura",
+       "indizi": [
+        {
+         "testo": "Durante o período do furto, a câmera mostra apenas Neri entrando na sala, com um estojo rígido.",
+         "vero": true
+        },
+        {
+         "testo": "Neri afirma que só restaurou uma réplica do registro.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "O estojo está no armário, e o registro está lá dentro. Neri admite que recebeu dinheiro de um intermediário desconhecido. Entre as páginas há um ___ antigo, sem selo postal, marcado «contraprova — R17». Está vazio.",
+       "parola": "envelope",
+       "aiuto": "Invólucro de papel para cartas",
+       "indizi": []
+      },
+      {
+       "testo": "Uma caixa contém penas decorativas idênticas à da vitrine. Neri assinou uma reivindicação como «O Corvo». Ada observa que, numa foto antiga do caso de 1998, a pena tinha sido desenhada a ___.",
+       "parola": "lápis",
+       "aiuto": "Instrumento de escrita com grafite",
+       "indizi": [
+        {
+         "testo": "O furto é reivindicado em uma carta assinada «O Corvo».",
+         "vero": false
+        }
+       ]
+      }
+     ],
+     "finale": "Uma chave nunca devolvida e uma única entrada filmada durante o furto: quem entrou com o estojo rígido levou o registro. A pena é só uma assinatura emprestada.",
+     "saga": {
+      "titolo": "O legado do Corvo",
+      "epilogo": "Neri é o ladrão: coincidem o acesso exclusivo, a chave emprestada e a recuperação do registro. Ele é preso. A assinatura é uma encenação e não prova a identidade do Corvo. O R17 e o envelope vazio continuam sem explicação."
+     }
+    },
+    "fr": {
+     "titolo": "La chute du Corbeau",
+     "intro": "Valdombra, 3 novembre. Un registre d'autorisations hydrauliques disparaît d'une exposition sur l'inondation de 1998. Une plume noire reste dans la vitrine. L'inspecteur Elia Serra reconnaît le nom de son père, condamné pour avoir ordonné l'ouverture du barrage. L'archiviste Ada Riva lui rappelle que l'écrit ne reflète pas toujours les faits.",
+     "sospettati": [
+      {
+       "nome": "Dario Neri",
+       "ruolo": "restaurateur fier et endetté"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "archiviste réservée et méticuleuse"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "journaliste impatiente en quête d'un scoop"
+      },
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "président élégant de la fondation, soucieux de sa réputation"
+      }
+     ],
+     "colpevole": "Dario Neri",
+     "movente": "Il était criblé de dettes et un intermédiaire inconnu l'a payé pour prendre le registre.",
+     "moventiFalsi": [
+      "Il fallait créer un scoop retentissant sur le retour du Corbeau.",
+      "Il s'agissait de se venger de la fondation, qui avait retiré une mission."
+     ],
+     "capitoli": [
+      {
+       "testo": "Une photo de 18 h montre le registre dans la vitrine. À 18 h 12, il a disparu. Rien n'est cassé et l’étiquette d’inventaire latérale est intacte et la serrure n’est pas forcée. Près d'une plume se trouve une ___ indiquant 18 h 07, mais sa pile est épuisée : elle ne permet pas de dater le vol.",
+       "parola": "horloge",
+       "aiuto": "Indique l'heure, sans se porter au poignet",
+       "indizi": [
+        {
+         "testo": "L'horloge près de la plume indique 18 h 07.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Ada surveillait une livraison dans la cour de 18 h à 18 h 15, filmée sans interruption. L'entretien de Marta avec Valli dans son bureau a été enregistré intégralement de 17 h 58 à 18 h 16. Neri prétend être resté seul dans son atelier. Un reçu dépasse de son ___ à outils.",
+       "parola": "sac",
+       "aiuto": "Contenant souple à poignées",
+       "indizi": [
+        {
+         "testo": "Ada, Marta et Valli sont filmés ailleurs, sans interruption, pendant toute la durée du vol.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Le reçu atteste le prêt à Neri de la clé de la vitrine, jamais rendue. Sur une ___ de travail, Serra remarque du papier buvard humide et une fiche R17 identique à celle du support du registre.",
+       "parola": "table",
+       "aiuto": "Meuble à surface horizontale",
+       "indizi": [
+        {
+         "testo": "Neri a emprunté la clé de la vitrine et ne l'a jamais rendue.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Neri prétend avoir réparé une réplique. La photo du matin montre pourtant R17 sur l'original, et le catalogue ne mentionne aucune copie. La caméra montre que seul Neri est entré dans la salle pendant le vol, avec un étui rigide. Serra lui demande d'ouvrir son ___.",
+       "parola": "casier",
+       "aiuto": "Compartiment individuel verrouillable",
+       "indizi": [
+        {
+         "testo": "Pendant la durée du vol, la caméra montre que seul Neri entre dans la salle, avec un étui rigide.",
+         "vero": true
+        },
+        {
+         "testo": "Neri affirme n'avoir réparé qu'une réplique du registre.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "L’étui est dans le casier et le registre est à l’intérieur. Neri avoue avoir reçu de l'argent d'un intermédiaire inconnu. Entre les pages, Serra trouve une vieille ___ sans timbre, marquée « contre-preuve — R17 ». Elle est vide.",
+       "parola": "enveloppe",
+       "aiuto": "Pochette en papier pour une lettre",
+       "indizi": []
+      },
+      {
+       "testo": "Une boîte contient des plumes décoratives identiques à celle de la vitrine. Neri a signé une revendication « Le Corbeau ». Ada remarque que la plume sur une ancienne photo du dossier de 1998 était dessinée au ___.",
+       "parola": "crayon",
+       "aiuto": "Instrument à mine de graphite",
+       "indizi": [
+        {
+         "testo": "Le vol est revendiqué dans une lettre signée « Le Corbeau ».",
+         "vero": false
+        }
+       ]
+      }
+     ],
+     "finale": "Une clé jamais rendue et une seule entrée filmée pendant le vol : celui qui est entré avec l'étui rigide a emporté le registre. La plume n'est qu'une signature empruntée.",
+     "saga": {
+      "titolo": "L’héritage du Corbeau",
+      "epilogo": "Neri a commis le vol : accès exclusif, clé et registre retrouvé concordent. Il est arrêté. Sa signature est une mise en scène, non une preuve de l'identité du Corbeau. R17 et l'enveloppe vide restent inexpliqués."
+     }
+    },
+    "de": {
+     "titolo": "Der Sturz des Raben",
+     "intro": "Valdombra, 3. November. Ein Genehmigungsbuch für den Wasserbau verschwindet aus einer Ausstellung zur Flut von 1998. Eine schwarze Feder liegt in der Vitrine. Inspektor Elia Serra erkennt den Namen seines Vaters, der wegen der Anordnung zur Öffnung der Stauanlage verurteilt wurde. Archivarin Ada Riva warnt ihn davor, Schriftstücke mit Tatsachen gleichzusetzen.",
+     "sospettati": [
+      {
+       "nome": "Dario Neri",
+       "ruolo": "stolzer verschuldeter Restaurator"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "zurückhaltende gewissenhafte Archivarin"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "ungeduldige Reporterin auf der Suche nach einer Enthüllung"
+      },
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "eleganter Stiftungsvorsitzender, der um seinen Ruf fürchtet"
+      }
+     ],
+     "colpevole": "Dario Neri",
+     "movente": "Er war hoch verschuldet, und ein unbekannter Vermittler bezahlte ihn dafür, das Buch zu entwenden.",
+     "moventiFalsi": [
+      "Es ging darum, eine spektakuläre Enthüllung über die Rückkehr des Raben zu schaffen.",
+      "Es ging um Rache an der Stiftung, die einen Auftrag entzogen hatte."
+     ],
+     "capitoli": [
+      {
+       "testo": "Ein Foto von 18 Uhr zeigt das Buch in der Vitrine. Um 18:12 Uhr fehlt es. Nichts ist zerbrochen, das seitliche Inventaretikett und das Schloss sind unbeschädigt. Neben einer Feder liegt eine ___, die 18:07 Uhr anzeigt, deren Batterie aber leer ist: Sie kann den Tatzeitpunkt nicht belegen.",
+       "parola": "uhr",
+       "aiuto": "Zeigt die Zeit an",
+       "indizi": [
+        {
+         "testo": "Die Uhr neben der Feder zeigt 18:07 Uhr.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Ada überwachte von 18 bis 18:15 Uhr eine Lieferung im Hof, durchgehend gefilmt. Martas Gespräch mit Valli in dessen Büro wurde von 17:58 bis 18:16 Uhr vollständig aufgezeichnet. Neri behauptet, allein in der Werkstatt gewesen zu sein. Ein Beleg ragt aus seiner ___ für Werkzeuge.",
+       "parola": "tasche",
+       "aiuto": "Tragbarer Behälter aus flexiblem Material",
+       "indizi": [
+        {
+         "testo": "Ada, Marta und Valli werden während des gesamten Tatzeitraums ununterbrochen anderswo gefilmt.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Der Beleg dokumentiert, dass Neri den Vitrinenschlüssel ausgeliehen und nicht zurückgegeben hat. Auf einem ___ liegen feuchtes Löschpapier und eine Karte R17, passend zur Unterlage des Buches.",
+       "parola": "tisch",
+       "aiuto": "Möbelstück mit ebener Arbeitsfläche",
+       "indizi": [
+        {
+         "testo": "Neri lieh sich den Vitrinenschlüssel und gab ihn nie zurück.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Neri behauptet, eine Kopie repariert zu haben. Das Morgenfoto zeigt R17 jedoch am Original; der Katalog nennt keine Kopie. Laut Kamera betrat nur Neri während des Diebstahls den Raum, mit einem festen Etui. Serra bittet ihn, sein ___ zu öffnen.",
+       "parola": "schließfach",
+       "aiuto": "Abschließbares Fach für persönliche Sachen",
+       "indizi": [
+        {
+         "testo": "Im Tatzeitraum zeigt die Kamera nur Neri, der mit einem festen Etui den Raum betritt.",
+         "vero": true
+        },
+        {
+         "testo": "Neri behauptet, nur eine Kopie des Buches repariert zu haben.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Das Etui liegt im Schließfach, darin das Buch. Neri gesteht, Geld von einem unbekannten Vermittler bekommen zu haben. Zwischen den Seiten findet Serra einen alten ___ ohne Briefmarke, beschriftet mit „Gegenbeweis — R17“. Er ist leer.",
+       "parola": "umschlag",
+       "aiuto": "Papierhülle für einen Brief",
+       "indizi": []
+      },
+      {
+       "testo": "Eine Schachtel enthält Zierfedern wie jene in der Vitrine. Neri unterschrieb ein Bekennerschreiben als „Der Rabe“. Ada bemerkt, dass die Feder auf einem alten Foto in der Akte von 1998 mit ___ gezeichnet wurde.",
+       "parola": "bleistift",
+       "aiuto": "Schreibgerät mit Graphitmine",
+       "indizi": [
+        {
+         "testo": "Der Diebstahl wird in einem Schreiben mit der Unterschrift „Der Rabe“ beansprucht.",
+         "vero": false
+        }
+       ]
+      }
+     ],
+     "finale": "Ein nie zurückgegebener Schlüssel und ein einziger gefilmter Zutritt während des Diebstahls: Wer mit dem festen Etui hereinkam, nahm das Buch mit. Die Feder ist nur eine geliehene Unterschrift.",
+     "saga": {
+      "titolo": "Das Vermächtnis des Raben",
+      "epilogo": "Neri hat das Buch gestohlen: exklusiver Zugang, Schlüssel und Fund stimmen überein. Er wird festgenommen. Seine Unterschrift ist inszeniert und beweist nicht die Identität des Raben. R17 und der leere Umschlag bleiben rätselhaft."
+     }
+    }
+   }
+  },
+  {
+   "episodio": 2,
+   "lingue": {
+    "it": {
+     "titolo": "Il Corvo non muore mai",
+     "intro": "5 novembre. Neri è detenuto. Marta riceve per posta una fotografia cartacea anonima del documento R17, ma questa sparisce dalla redazione prima che possa esaminarla. Una piuma disegnata compare sulla sua scrivania. Serra deve trovare il ladro senza presumere che sia lo stesso del museo.",
+     "sospettati": [
+      {
+       "nome": "Luca Bassi",
+       "ruolo": "tecnico informatico che teme di perdere il lavoro"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "giornalista ambiziosa"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "archivista prudente"
+      },
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "presidente desideroso di controllare la notizia"
+      }
+     ],
+     "colpevole": "Luca Bassi",
+     "movente": "Gli era stato promesso un contratto e temeva di perdere il lavoro.",
+     "moventiFalsi": [
+      "Voleva tenere per sé l'esclusiva della fotografia.",
+      "Voleva rivendere la fotografia a un collezionista."
+     ],
+     "capitoli": [
+      {
+       "testo": "Alle 10:00 Marta estrae la fotografia dalla busta e la mette in un cassetto. Alle 10:20 non c'è più. Il gesto di Marta è visibile nelle immagini della ___ di sicurezza interna.",
+       "parola": "telecamera",
+       "aiuto": "Riprende immagini in movimento",
+       "indizi": [
+        {
+         "testo": "Sulla scrivania compare una piuma disegnata, la stessa firma lasciata al museo.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Marta è ripresa in diretta alla radio dalle 10:02 alle 10:22. Ada e Valli partecipano insieme a una riunione pubblica filmata dalle 9:55 alle 10:25. Luca sostiene di essere rimasto al piano inferiore, a riparare una ___.",
+       "parola": "stampante",
+       "aiuto": "Produce copie su carta",
+       "indizi": [
+        {
+         "testo": "Marta è in diretta alla radio e Ada e Valli sono filmati in riunione per tutta la finestra del furto.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Il rapporto del guasto indica che l'intervento è terminato alle 9:51. Il corridoio della redazione ha un unico ingresso e il video mostra Luca entrarvi alle 10:11, con una cartellina. Nel disegno della piuma è rimasta una traccia di ___ blu.",
+       "parola": "inchiostro",
+       "aiuto": "Liquido colorato per scrivere",
+       "indizi": [
+        {
+         "testo": "La riparazione era finita alle 9:51, ma alle 10:11 Luca entra nel corridoio della redazione con una cartellina.",
+         "vero": true
+        },
+        {
+         "testo": "Il disegno della piuma porta tracce di inchiostro blu, come una firma a mano.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Nel cestino di Luca c'è una prova di stampa del disegno, con una riga bianca identica a quella del foglio lasciato sulla scrivania di Marta. Serra apre la cartellina che Luca ha posato sul ___.",
+       "parola": "sedia",
+       "aiuto": "Sedile per una persona",
+       "indizi": [
+        {
+         "testo": "Nel cestino di Luca c'è una prova di stampa con la stessa riga bianca del foglio lasciato a Marta.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "La fotografia originale è nella cartellina. Sul retro, in caratteri piccoli, compare il numero 42, accanto alla parola «duplicato». Luca ammette di aver ricevuto la promessa di un contratto; il messaggio è conservato sul suo ___.",
+       "parola": "telefono",
+       "aiuto": "Dispositivo portatile per chiamate",
+       "indizi": []
+      },
+      {
+       "testo": "Il messaggio proviene da un mittente indicato soltanto come BV. Ada osserva la fotografia recuperata: mostra un duplicato a carbone della pagina R17, con una firma poco leggibile e l'impronta di un ___ con le iniziali BV.",
+       "parola": "timbro",
+       "aiuto": "Oggetto che imprime un marchio su carta",
+       "indizi": [
+        {
+         "testo": "Il messaggio arriva da un mittente indicato solo come BV.",
+         "vero": false
+        }
+       ]
+      }
+     ],
+     "finale": "Una riparazione già finita, un ingresso ripreso a furto in corso e una prova di stampa nel cestino: chi portava la cartellina ha preso la fotografia.",
+     "saga": {
+      "titolo": "L’eredità del Corvo",
+      "epilogo": "Luca ha sottratto la stampa; video e refurtiva lo provano. Il messaggio BV non identifica con certezza il mandante. La foto dimostra che esiste una controprova, ma non basta a stabilirne l'autenticità. Neri non può essere l'autore di questo secondo furto."
+     }
+    },
+    "en": {
+     "titolo": "The Raven Never Dies",
+     "intro": "5 November. Neri is in custody. Marta receives an anonymous photographic print of document R17 by post, but it vanishes from the newsroom before she can examine it. A drawn feather appears on her desk. Serra must find the thief without assuming it is the museum culprit.",
+     "sospettati": [
+      {
+       "nome": "Luca Bassi",
+       "ruolo": "IT technician afraid of losing his job"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "ambitious reporter"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "cautious archivist"
+      },
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "chairman eager to control the news"
+      }
+     ],
+     "colpevole": "Luca Bassi",
+     "movente": "He had been promised a contract and was afraid of losing his job.",
+     "moventiFalsi": [
+      "They wanted to keep the photograph's scoop for themselves.",
+      "They wanted to sell the photograph to a collector."
+     ],
+     "capitoli": [
+      {
+       "testo": "At 10 am Marta takes the photograph out of its envelope and puts it in a drawer. At 10:20 it is gone. Marta's action is visible on the internal security ___.",
+       "parola": "camera",
+       "aiuto": "Records moving images",
+       "indizi": [
+        {
+         "testo": "A drawn feather appears on the desk, the same signature left at the museum.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Marta is filmed during a live radio broadcast from 10:02 to 10:22. Ada and Valli attend a filmed public meeting from 9:55 to 10:25. Luca claims he stayed downstairs repairing a ___.",
+       "parola": "printer",
+       "aiuto": "Produces copies on paper",
+       "indizi": [
+        {
+         "testo": "Marta is live on the radio and Ada and Valli are filmed at the meeting for the whole theft window.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "The service report says the repair ended at 9:51. The newsroom corridor has one entrance, and footage shows Luca entering at 10:11 with a folder. The feather drawing bears traces of blue ___.",
+       "parola": "ink",
+       "aiuto": "Coloured writing fluid",
+       "indizi": [
+        {
+         "testo": "The repair ended at 9:51, yet at 10:11 Luca enters the newsroom corridor with a folder.",
+         "vero": true
+        },
+        {
+         "testo": "The feather drawing bears traces of blue ink, like a handwritten signature.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Luca's bin contains a test print of the drawing with the same white streak as the sheet left on Marta's desk. Serra opens the folder Luca placed on the ___.",
+       "parola": "chair",
+       "aiuto": "Seat for one person",
+       "indizi": [
+        {
+         "testo": "Luca's bin holds a test print with the same white streak as the sheet left for Marta.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "The stolen print is inside. On the back, tiny lettering shows number 42 beside the word 'duplicate'. Luca admits he was promised a contract; the message is stored on his ___.",
+       "parola": "phone",
+       "aiuto": "Portable device for making calls",
+       "indizi": []
+      },
+      {
+       "testo": "The sender is labelled only BV. Ada examines the recovered photograph: it shows a carbon duplicate of page R17, with a barely legible signature and the impression of a ___ bearing the initials BV.",
+       "parola": "stamp",
+       "aiuto": "Object that imprints a mark on paper",
+       "indizi": [
+        {
+         "testo": "The message comes from a sender labelled only BV.",
+         "vero": false
+        }
+       ]
+      }
+     ],
+     "finale": "A repair already finished, an entry filmed during the theft and a test print in the bin: whoever carried the folder took the photograph.",
+     "saga": {
+      "titolo": "The Raven’s Legacy",
+      "epilogo": "Luca stole the print; footage and recovery establish it. The BV message does not conclusively identify the instigator. The photograph shows that counterevidence exists but cannot establish its authenticity. Neri cannot have committed this second theft."
+     }
+    },
+    "es": {
+     "titolo": "El Cuervo nunca muere",
+     "intro": "5 de noviembre. Neri está detenido. Marta recibe por correo una fotografía anónima en papel del documento R17, pero desaparece de la redacción antes de que pueda examinarla. Una pluma dibujada aparece en su escritorio. Serra busca al ladrón sin dar por hecho que sea el del museo.",
+     "sospettati": [
+      {
+       "nome": "Luca Bassi",
+       "ruolo": "técnico informático que teme perder su empleo"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "periodista ambiciosa"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "archivera prudente"
+      },
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "presidente deseoso de controlar la noticia"
+      }
+     ],
+     "colpevole": "Luca Bassi",
+     "movente": "Le habían prometido un contrato y temía perder su empleo.",
+     "moventiFalsi": [
+      "Quería quedarse con la exclusiva de la fotografía.",
+      "Quería revender la fotografía a un coleccionista."
+     ],
+     "capitoli": [
+      {
+       "testo": "A las 10:00 Marta saca la fotografía del sobre y la guarda en un cajón. A las 10:20 ha desaparecido. El gesto de Marta aparece en las imágenes de la ___ de seguridad interior.",
+       "parola": "cámara",
+       "aiuto": "Graba imágenes en movimiento",
+       "indizi": [
+        {
+         "testo": "En el escritorio aparece una pluma dibujada, la misma firma dejada en el museo.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Marta aparece en la emisión de radio en directo de 10:02 a 10:22. Ada y Valli asisten a una reunión pública grabada de 9:55 a 10:25. Luca afirma que estaba abajo reparando una ___.",
+       "parola": "impresora",
+       "aiuto": "Produce copias en papel",
+       "indizi": [
+        {
+         "testo": "Marta está en directo en la radio y Ada y Valli aparecen grabados en la reunión durante todo el intervalo del robo.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "El parte indica que la reparación acabó a las 9:51. El pasillo de la redacción tiene un único acceso y la grabación muestra a Luca entrando a las 10:11 con una carpeta. En el dibujo de la pluma quedan restos de ___ azul.",
+       "parola": "tinta",
+       "aiuto": "Líquido de color para escribir",
+       "indizi": [
+        {
+         "testo": "La reparación terminó a las 9:51, pero a las 10:11 Luca entra en el pasillo de la redacción con una carpeta.",
+         "vero": true
+        },
+        {
+         "testo": "El dibujo de la pluma tiene restos de tinta azul, como una firma a mano.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "En la papelera de Luca hay una prueba del dibujo con la misma raya blanca que la hoja dejada en el escritorio de Marta. Serra abre la carpeta que Luca dejó sobre la ___.",
+       "parola": "silla",
+       "aiuto": "Asiento para una persona",
+       "indizi": [
+        {
+         "testo": "En la papelera de Luca hay una prueba de impresión con la misma raya blanca que la hoja dejada a Marta.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "La copia robada está dentro. Al dorso figura el número 42 junto a «duplicado». Luca admite que le prometieron un contrato; el mensaje está guardado en su ___.",
+       "parola": "teléfono",
+       "aiuto": "Dispositivo portátil para llamar",
+       "indizi": []
+      },
+      {
+       "testo": "El remitente figura solo como BV. Ada examina la fotografía recuperada: muestra un duplicado al carbón de la página R17, con una firma apenas legible y la impresión de un ___ con las iniciales BV.",
+       "parola": "sello",
+       "aiuto": "Objeto que imprime una marca en papel",
+       "indizi": [
+        {
+         "testo": "El mensaje llega de un remitente identificado solo como BV.",
+         "vero": false
+        }
+       ]
+      }
+     ],
+     "finale": "Una reparación ya terminada, una entrada grabada durante el robo y una prueba de impresión en la papelera: quien llevaba la carpeta se llevó la fotografía.",
+     "saga": {
+      "titolo": "El legado del Cuervo",
+      "epilogo": "Luca robó la copia; lo prueban la grabación y el hallazgo. El mensaje BV no identifica con certeza al instigador. La foto muestra que existe una contraprueba, pero no acredita su autenticidad. Neri no pudo cometer este segundo robo."
+     }
+    },
+    "pt": {
+     "titolo": "O Corvo nunca morre",
+     "intro": "5 de novembro. Neri está preso. Marta recebe pelo correio uma foto anônima em papel do documento R17, mas ela desaparece da redação antes que possa ser analisada. Um desenho de pena aparece sobre a mesa. Serra procura o ladrão sem partir do princípio de que seja o mesmo do museu.",
+     "sospettati": [
+      {
+       "nome": "Luca Bassi",
+       "ruolo": "técnico de informática com medo de perder o emprego"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "jornalista ambiciosa"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "arquivista prudente"
+      },
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "presidente interessado em controlar a notícia"
+      }
+     ],
+     "colpevole": "Luca Bassi",
+     "movente": "Tinham prometido um contrato a ele, e ele tinha medo de perder o emprego.",
+     "moventiFalsi": [
+      "Queria ficar com o furo da foto só para si.",
+      "Queria revender a foto para um colecionador."
+     ],
+     "capitoli": [
+      {
+       "testo": "Às 10h00 Marta tira a foto de dentro do envelope e a guarda numa gaveta. Às 10h20 ela desaparece. O gesto de Marta aparece nas imagens da ___ de segurança interna.",
+       "parola": "câmera",
+       "aiuto": "Grava imagens em movimento",
+       "indizi": [
+        {
+         "testo": "Um desenho de pena aparece na mesa, a mesma assinatura deixada no museu.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Marta aparece ao vivo na transmissão de rádio das 10h02 às 10h22. Ada e Valli participam de uma reunião pública filmada das 9h55 às 10h25. Luca diz que estava no andar de baixo consertando uma ___.",
+       "parola": "impressora",
+       "aiuto": "Produz cópias em papel",
+       "indizi": [
+        {
+         "testo": "Marta está ao vivo no rádio, e Ada e Valli foram filmados na reunião durante todo o período do furto.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "O relatório diz que o conserto terminou às 9h51. O corredor da redação tem uma única entrada, e a filmagem mostra Luca entrando às 10h11 com uma pasta. O desenho da pena tem vestígios de ___ azul.",
+       "parola": "tinta",
+       "aiuto": "Líquido colorido usado para escrever",
+       "indizi": [
+        {
+         "testo": "O conserto terminou às 9h51, mas às 10h11 Luca entra no corredor da redação com uma pasta.",
+         "vero": true
+        },
+        {
+         "testo": "O desenho da pena tem vestígios de tinta azul, como uma assinatura à mão.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "No lixo de Luca há uma folha de teste com o mesmo traço branco do papel deixado na mesa de Marta. Serra abre a pasta que Luca apoiou na ___.",
+       "parola": "cadeira",
+       "aiuto": "Assento individual",
+       "indizi": [
+        {
+         "testo": "No lixo de Luca há uma folha de teste com o mesmo traço branco do papel deixado para Marta.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "A impressão roubada está lá dentro. No verso aparece o número 42 ao lado da palavra «duplicado». Luca admite que lhe prometeram um contrato; a mensagem está guardada no seu ___.",
+       "parola": "celular",
+       "aiuto": "Aparelho portátil usado para fazer chamadas",
+       "indizi": []
+      },
+      {
+       "testo": "O remetente aparece apenas como BV. Ada examina a foto recuperada: ela mostra um duplicado em papel-carbono da página R17, com uma assinatura pouco legível e a marca de um ___ com as iniciais BV.",
+       "parola": "carimbo",
+       "aiuto": "Objeto que imprime uma marca em papel",
+       "indizi": [
+        {
+         "testo": "A mensagem vem de um remetente identificado apenas como BV.",
+         "vero": false
+        }
+       ]
+      }
+     ],
+     "finale": "Um conserto já terminado, uma entrada filmada durante o furto e uma folha de teste no lixo: quem carregava a pasta levou a foto.",
+     "saga": {
+      "titolo": "O legado do Corvo",
+      "epilogo": "Luca roubou a impressão; a filmagem e a recuperação do documento provam isso. A mensagem de BV não identifica de forma inequívoca o mandante. A foto mostra que existe uma contraprova, mas não garante a sua autenticidade. Neri não pode ter cometido este segundo furto."
+     }
+    },
+    "fr": {
+     "titolo": "Le Corbeau ne meurt jamais",
+     "intro": "5 novembre. Neri est détenu. Marta reçoit par courrier un tirage photographique anonyme du document R17, mais il disparaît de la rédaction avant qu'elle puisse l'examiner. Une plume dessinée apparaît sur son bureau. Serra doit trouver le voleur sans supposer qu'il s'agit de celui du musée.",
+     "sospettati": [
+      {
+       "nome": "Luca Bassi",
+       "ruolo": "informaticien craignant de perdre son emploi"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "journaliste ambitieuse"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "archiviste prudente"
+      },
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "président désireux de maîtriser l'information"
+      }
+     ],
+     "colpevole": "Luca Bassi",
+     "movente": "On lui avait promis un contrat et il craignait de perdre son emploi.",
+     "moventiFalsi": [
+      "Il s'agissait de garder pour soi l'exclusivité de la photographie.",
+      "Il s'agissait de revendre la photographie à un collectionneur."
+     ],
+     "capitoli": [
+      {
+       "testo": "À 10 h, Marta sort la photographie de son enveloppe et la range dans un tiroir. À 10 h 20, elle a disparu. Le geste de Marta apparaît sur les images de la ___ de surveillance intérieure.",
+       "parola": "caméra",
+       "aiuto": "Enregistre des images animées",
+       "indizi": [
+        {
+         "testo": "Une plume dessinée apparaît sur le bureau, la même signature qu'au musée.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Marta est filmée pendant une émission de radio en direct de 10 h 02 à 10 h 22. Ada et Valli assistent à une réunion publique filmée de 9 h 55 à 10 h 25. Luca affirme avoir réparé une ___ à l'étage inférieur.",
+       "parola": "imprimante",
+       "aiuto": "Produit des copies sur papier",
+       "indizi": [
+        {
+         "testo": "Marta est en direct à la radio, et Ada et Valli sont filmés en réunion pendant toute la durée du vol.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Le rapport indique que la réparation s'est achevée à 9 h 51. Le couloir de la rédaction n'a qu'un accès et la vidéo montre Luca y entrer à 10 h 11 avec une chemise. Le dessin de la plume porte des traces d'___ bleue.",
+       "parola": "encre",
+       "aiuto": "Liquide coloré pour écrire",
+       "indizi": [
+        {
+         "testo": "La réparation s'est achevée à 9 h 51, mais à 10 h 11 Luca entre dans le couloir de la rédaction avec une chemise.",
+         "vero": true
+        },
+        {
+         "testo": "Le dessin de la plume porte des traces d'encre bleue, comme une signature manuscrite.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Dans la corbeille de Luca se trouve un essai du dessin avec la même ligne blanche que sur la feuille laissée à Marta. Serra ouvre la chemise que Luca a posée sur la ___.",
+       "parola": "chaise",
+       "aiuto": "Siège individuel avec dossier",
+       "indizi": [
+        {
+         "testo": "La corbeille de Luca contient un essai d'impression avec la même ligne blanche que la feuille laissée à Marta.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Le tirage volé est dedans. Au verso figure le numéro 42 près du mot « duplicata ». Luca reconnaît qu'on lui a promis un contrat ; le message est conservé sur son ___.",
+       "parola": "téléphone",
+       "aiuto": "Appareil portable pour passer des appels",
+       "indizi": []
+      },
+      {
+       "testo": "L'expéditeur est simplement nommé BV. Ada examine la photographie : elle montre un duplicata carbone de la page R17, avec une signature à peine lisible et l'empreinte d'un ___ portant les initiales BV.",
+       "parola": "tampon",
+       "aiuto": "Objet qui imprime une marque sur papier",
+       "indizi": [
+        {
+         "testo": "Le message provient d'un expéditeur simplement nommé BV.",
+         "vero": false
+        }
+       ]
+      }
+     ],
+     "finale": "Une réparation déjà terminée, une entrée filmée pendant le vol et un essai d'impression dans la corbeille : celui qui portait la chemise a pris la photographie.",
+     "saga": {
+      "titolo": "L’héritage du Corbeau",
+      "epilogo": "Luca a volé le tirage ; la vidéo et sa découverte le prouvent. Le message BV ne désigne pas avec certitude le commanditaire. La photo montre l'existence d'une contre-preuve sans en établir l'authenticité. Neri n'a pas pu commettre ce second vol."
+     }
+    },
+    "de": {
+     "titolo": "Der Rabe stirbt nie",
+     "intro": "5. November. Neri sitzt in Haft. Marta erhält per Post einen anonymen Fotoabzug des Dokuments R17, doch er verschwindet aus der Redaktion, bevor sie ihn prüfen kann. Eine gezeichnete Feder erscheint auf ihrem Schreibtisch. Serra muss den Dieb finden, ohne denselben Täter wie im Museum vorauszusetzen.",
+     "sospettati": [
+      {
+       "nome": "Luca Bassi",
+       "ruolo": "IT-Techniker mit Angst um seinen Arbeitsplatz"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "ehrgeizige Reporterin"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "vorsichtige Archivarin"
+      },
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "Vorsitzender, der die Berichterstattung kontrollieren will"
+      }
+     ],
+     "colpevole": "Luca Bassi",
+     "movente": "Ihm war ein Vertrag versprochen worden, und er fürchtete um seinen Arbeitsplatz.",
+     "moventiFalsi": [
+      "Es ging darum, die Enthüllung mit dem Foto für sich zu behalten.",
+      "Es ging darum, das Foto an einen Sammler zu verkaufen."
+     ],
+     "capitoli": [
+      {
+       "testo": "Um 10 Uhr nimmt Marta das Foto aus dem Umschlag und legt es in eine Schublade. Um 10:20 Uhr fehlt es. Martas Handlung ist auf den Aufnahmen der internen ___ zu sehen.",
+       "parola": "überwachungskamera",
+       "aiuto": "Gerät zur Aufnahme bewegter Bilder",
+       "indizi": [
+        {
+         "testo": "Auf dem Schreibtisch erscheint eine gezeichnete Feder, dasselbe Zeichen wie im Museum.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Marta ist von 10:02 bis 10:22 Uhr in einer gefilmten Radiosendung zu sehen. Ada und Valli nehmen von 9:55 bis 10:25 Uhr an einer gefilmten öffentlichen Sitzung teil. Luca behauptet, unten einen ___ repariert zu haben.",
+       "parola": "drucker",
+       "aiuto": "Gerät für Ausdrucke auf Papier",
+       "indizi": [
+        {
+         "testo": "Marta ist live im Radio, Ada und Valli werden während des gesamten Tatzeitraums in der Sitzung gefilmt.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Laut Arbeitsbericht war die Reparatur um 9:51 Uhr beendet. Der Redaktionsflur hat nur einen Eingang; das Video zeigt Luca um 10:11 Uhr mit einer Mappe. Die gezeichnete Feder weist Spuren blauer ___ auf.",
+       "parola": "tinte",
+       "aiuto": "Farbige Schreibflüssigkeit",
+       "indizi": [
+        {
+         "testo": "Die Reparatur war um 9:51 Uhr beendet, doch um 10:11 Uhr betritt Luca mit einer Mappe den Redaktionsflur.",
+         "vero": true
+        },
+        {
+         "testo": "Die gezeichnete Feder trägt Spuren blauer Tinte, wie eine handschriftliche Unterschrift.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "In Lucas Papierkorb liegt ein Probedruck mit demselben weißen Streifen wie auf Martas Blatt. Serra öffnet die Mappe, die Luca auf den ___ gelegt hat.",
+       "parola": "stuhl",
+       "aiuto": "Sitzmöbel für eine Person mit Lehne",
+       "indizi": [
+        {
+         "testo": "In Lucas Papierkorb liegt ein Probedruck mit demselben weißen Streifen wie auf dem Blatt für Marta.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Der gestohlene Ausdruck liegt darin. Auf der Rückseite stehen die Nummer 42 und „Duplikat“. Luca gesteht, dass ihm ein Vertrag versprochen wurde; die Nachricht liegt auf seinem ___.",
+       "parola": "handy",
+       "aiuto": "Tragbares Gerät zum Telefonieren",
+       "indizi": []
+      },
+      {
+       "testo": "Der Absender heißt lediglich BV. Ada betrachtet das Foto: Es zeigt einen Kohlepapierdurchschlag der Seite R17 mit kaum lesbarer Unterschrift und dem Abdruck eines ___ mit den Initialen BV.",
+       "parola": "stempels",
+       "aiuto": "Gegenstand zum Aufdrücken eines Zeichens auf Papier",
+       "indizi": [
+        {
+         "testo": "Die Nachricht stammt von einem Absender, der nur BV heißt.",
+         "vero": false
+        }
+       ]
+      }
+     ],
+     "finale": "Eine längst beendete Reparatur, ein während der Tat gefilmter Zutritt und ein Probedruck im Papierkorb: Wer die Mappe trug, nahm das Foto.",
+     "saga": {
+      "titolo": "Das Vermächtnis des Raben",
+      "epilogo": "Luca hat den Ausdruck gestohlen; Video und Fund belegen es. Die Nachricht BV identifiziert den Auftraggeber nicht eindeutig. Das Foto zeigt die Existenz eines Gegenbeweises, belegt aber nicht dessen Echtheit. Neri kann diesen zweiten Diebstahl nicht begangen haben."
+     }
+    }
+   }
+  },
+  {
+   "episodio": 3,
+   "lingue": {
+    "it": {
+     "titolo": "Le confessioni del Corvo",
+     "intro": "7 novembre. Il numero 42 della fotografia conduce a una cassetta di testimonianze dell'alluvione. Prima che Serra possa consultarla, viene diffusa una registrazione di Neri che sembra attribuire ad Ada tutti i furti. Neri nega di averlo detto. Il file è stato alterato nell'ufficio che gestisce i colloqui con i detenuti.",
+     "sospettati": [
+      {
+       "nome": "Silvia Conti",
+       "ruolo": "assistente legale di Valli, scrupolosa ma dipendente dal suo stipendio"
+      },
+      {
+       "nome": "Dario Neri",
+       "ruolo": "detenuto e impaurito"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "giornalista sotto pressione"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "archivista determinata a tutelare le fonti"
+      }
+     ],
+     "colpevole": "Silvia Conti",
+     "movente": "In cambio le avevano promesso il pagamento di una fattura arretrata.",
+     "moventiFalsi": [
+      "Voleva che la registrazione facesse notizia e lanciasse un articolo.",
+      "Voleva scaricare la colpa su Ada per alleggerire la propria posizione."
+     ],
+     "capitoli": [
+      {
+       "testo": "Il colloquio è terminato alle 14:20. Alle 14:35 viene esportato il file incriminato. Un archivista consegna a Serra la registrazione originale su una piccola ___ USB, sigillata prima dell'esportazione.",
+       "parola": "chiavetta",
+       "aiuto": "Supporto tascabile per conservare file",
+       "indizi": [
+        {
+         "testo": "L'originale del colloquio, sigillato prima dell'esportazione, è rimasto intatto.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Marta aveva incontrato Neri al mattino, ma la sessione video del suo articolo in diretta va dalle 14:25 alle 14:45. Ada è ripresa al museo nello stesso intervallo. Neri resta in cella. Silvia dichiara di aver lasciato l'ufficio alle 14:22 e mostra un ___ del parcheggio.",
+       "parola": "ricevuta",
+       "aiuto": "Documento che attesta un pagamento",
+       "indizi": [
+        {
+         "testo": "Mentre il file viene modificato Marta è in diretta, Ada è ripresa al museo e Neri è in cella.",
+         "vero": true
+        },
+        {
+         "testo": "Silvia mostra una ricevuta del parcheggio pagata alle 14:22.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Il biglietto attesta soltanto il pagamento, non la partenza. La telecamera dell'uscita mostra Silvia alle 14:40. L'accesso al computer alle 14:29 è confermato dal suo badge e dal suo volto sul video. Sul ___ si legge il nome del file originale.",
+       "parola": "monitor",
+       "aiuto": "Superficie su cui si vedono le immagini",
+       "indizi": [
+        {
+         "testo": "Alle 14:29 badge e video confermano chi era davanti al computer dell'ufficio.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Serra confronta i due audio. Nell'originale Neri dice «Ada non mi ha incaricato». Nel montaggio manca il «non». Anche il rumore di una ___ che sbatte nel corridoio si ripete identico due volte, segnalando un taglio.",
+       "parola": "porta",
+       "aiuto": "Si apre e si chiude per passare in una stanza",
+       "indizi": [
+        {
+         "testo": "Nella registrazione diffusa Neri sembra dire che è stata Ada a incaricarlo.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Il progetto di modifica è salvato nella cartella personale di Silvia; i tempi di esportazione coincidono. In un messaggio, Silvia chiede a BV il saldo della propria ___ professionale.",
+       "parola": "fattura",
+       "aiuto": "Documento con importo dovuto per una prestazione",
+       "indizi": [
+        {
+         "testo": "Il progetto di montaggio è salvato nella cartella personale di Silvia e gli orari coincidono.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Silvia consegna una lettera ricevuta insieme all'incarico: contiene l'ordine di recuperare la controprova prima del consiglio del 12 novembre. A piè di pagina c'è il disegno di una ___ di fiume con il numero 42.",
+       "parola": "mappa",
+       "aiuto": "Rappresentazione grafica di un territorio",
+       "indizi": []
+      }
+     ],
+     "finale": "L'originale sigillato smaschera il taglio, la ricevuta prova solo un pagamento e il badge delle 14:29 indica chi era davanti al computer.",
+     "saga": {
+      "titolo": "L’eredità del Corvo",
+      "epilogo": "Silvia ha alterato l'audio per indirizzare i sospetti su Ada in cambio del pagamento di una fattura arretrata. Originale, progetto e video convergono. La lettera permette di cercare il deposito 42, ma l'identità di BV resta da corroborare."
+     }
+    },
+    "en": {
+     "titolo": "The Raven's Confessions",
+     "intro": "7 November. Number 42 in the photograph leads to a box of flood testimonies. Before Serra can consult it, an audio recording of Neri is released that seems to blame Ada for all the thefts. Neri denies saying it. The file was altered in the office handling interviews with detainees.",
+     "sospettati": [
+      {
+       "nome": "Silvia Conti",
+       "ruolo": "Valli's diligent legal assistant dependent on her wages"
+      },
+      {
+       "nome": "Dario Neri",
+       "ruolo": "frightened detainee"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "reporter under pressure"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "archivist determined to protect sources"
+      }
+     ],
+     "colpevole": "Silvia Conti",
+     "movente": "In exchange she was promised payment of an overdue invoice.",
+     "moventiFalsi": [
+      "They wanted the recording to make headlines and launch an article.",
+      "They wanted to shift the blame onto Ada to lighten their own position."
+     ],
+     "capitoli": [
+      {
+       "testo": "The interview ends at 2:20 pm. The incriminating file is exported at 2:35. An archivist gives Serra the original recording on a sealed USB flash ___, secured before the export.",
+       "parola": "drive",
+       "aiuto": "Pocket-sized file storage device",
+       "indizi": [
+        {
+         "testo": "The original interview recording, sealed before the export, is intact.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Marta met Neri in the morning, but her live video report ran from 2:25 to 2:45. Ada was filmed at the museum throughout. Neri remained in his cell. Silvia claims she left the office at 2:22 and presents a parking ___.",
+       "parola": "receipt",
+       "aiuto": "Written proof of payment",
+       "indizi": [
+        {
+         "testo": "While the file is being altered, Marta is live, Ada is filmed at the museum and Neri is in his cell.",
+         "vero": true
+        },
+        {
+         "testo": "Silvia shows a parking receipt paid at 2:22 pm.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "The slip proves payment, not departure. Exit footage shows Silvia at 2:40. Her badge and face on video confirm computer access at 2:29. The name of the original file appears on the computer ___.",
+       "parola": "screen",
+       "aiuto": "Surface that displays images",
+       "indizi": [
+        {
+         "testo": "At 2:29 pm badge and footage confirm who was at the office computer.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Serra compares the recordings. Originally Neri says 'Ada did not hire me'. The edited version removes 'not'. Even the sound of a ___ slamming in the corridor repeats exactly, revealing a cut.",
+       "parola": "door",
+       "aiuto": "Opens and closes to let people into a room",
+       "indizi": [
+        {
+         "testo": "In the released recording Neri seems to say that Ada hired him.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "The editing project is saved in Silvia's personal folder; export times match. In a message Silvia asks BV to settle her outstanding ___.",
+       "parola": "invoice",
+       "aiuto": "Document requesting payment for services",
+       "indizi": [
+        {
+         "testo": "The editing project is saved in Silvia's personal folder and the times match.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Silvia hands over a letter received with the assignment: it orders recovery of the counterevidence before the board meeting on 12 November. At the bottom is a river ___ marked 42.",
+       "parola": "map",
+       "aiuto": "Graphic representation of an area",
+       "indizi": []
+      }
+     ],
+     "finale": "The sealed original exposes the cut, the receipt proves only a payment, and the 2:29 badge shows who was at the computer.",
+     "saga": {
+      "titolo": "The Raven’s Legacy",
+      "epilogo": "Silvia altered the audio to divert suspicion onto Ada in exchange for payment of an overdue invoice. Original audio, editing project and footage agree. The letter enables a search for depot 42, but BV's identity still needs corroboration."
+     }
+    },
+    "es": {
+     "titolo": "Las confesiones del Cuervo",
+     "intro": "7 de noviembre. El número 42 de la fotografía conduce a una caja de testimonios de la inundación. Antes de que Serra pueda consultarla, se difunde una grabación de Neri que parece atribuir a Ada todos los robos. Neri niega haberlo dicho. El archivo fue alterado en la oficina que gestiona las entrevistas con detenidos.",
+     "sospettati": [
+      {
+       "nome": "Silvia Conti",
+       "ruolo": "asistente jurídica de Valli, meticulosa y dependiente de su sueldo"
+      },
+      {
+       "nome": "Dario Neri",
+       "ruolo": "detenido asustado"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "periodista bajo presión"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "archivera decidida a proteger sus fuentes"
+      }
+     ],
+     "colpevole": "Silvia Conti",
+     "movente": "A cambio le prometieron el pago de una factura pendiente.",
+     "moventiFalsi": [
+      "Quería que la grabación fuera noticia y lanzara un artículo.",
+      "Quería echarle la culpa a Ada para aliviar su propia situación."
+     ],
+     "capitoli": [
+      {
+       "testo": "La entrevista termina a las 14:20. El archivo incriminatorio se exporta a las 14:35. Un archivero entrega a Serra la grabación original en una ___ USB, precintada antes de la exportación.",
+       "parola": "memoria",
+       "aiuto": "Dispositivo pequeño para almacenar archivos",
+       "indizi": [
+        {
+         "testo": "La grabación original de la entrevista, precintada antes de la exportación, está intacta.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Marta vio a Neri por la mañana, pero su reportaje en directo duró de 14:25 a 14:45. Ada aparece grabada en el museo durante ese intervalo. Neri sigue en su celda. Silvia dice haber salido a las 14:22 y muestra un ___ del aparcamiento.",
+       "parola": "recibo",
+       "aiuto": "Justificante de pago",
+       "indizi": [
+        {
+         "testo": "Mientras se altera el archivo, Marta está en directo, Ada aparece grabada en el museo y Neri está en su celda.",
+         "vero": true
+        },
+        {
+         "testo": "Silvia muestra un recibo del aparcamiento pagado a las 14:22.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "El papel demuestra el pago, no la salida. La cámara de la salida muestra a Silvia a las 14:40. Su tarjeta y su rostro en la grabación confirman el acceso al ordenador a las 14:29. El nombre del archivo original aparece en la ___.",
+       "parola": "pantalla",
+       "aiuto": "Superficie donde se muestran imágenes",
+       "indizi": [
+        {
+         "testo": "A las 14:29 la tarjeta y la grabación confirman quién estaba ante el ordenador de la oficina.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Serra compara los audios. En el original Neri dice «Ada no me contrató». En el montaje falta «no». Incluso el sonido de una ___ que se cierra de golpe en el pasillo se repite exactamente, revelando un corte.",
+       "parola": "puerta",
+       "aiuto": "Se abre para entrar en una habitación",
+       "indizi": [
+        {
+         "testo": "En la grabación difundida Neri parece decir que fue Ada quien lo contrató.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "El proyecto de edición está guardado en la carpeta personal de Silvia; las horas de exportación coinciden. En un mensaje pide a BV que abone su ___ pendiente.",
+       "parola": "factura",
+       "aiuto": "Documento que indica el importe de un servicio",
+       "indizi": [
+        {
+         "testo": "El proyecto de edición está guardado en la carpeta personal de Silvia y las horas coinciden.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Silvia entrega una carta recibida con el encargo: ordena recuperar la contraprueba antes de la reunión del consejo del 12 de noviembre. Al pie hay un ___ del río con el número 42.",
+       "parola": "mapa",
+       "aiuto": "Representación gráfica de un territorio",
+       "indizi": []
+      }
+     ],
+     "finale": "El original precintado delata el corte, el recibo solo prueba un pago y la tarjeta de las 14:29 indica quién estaba ante el ordenador.",
+     "saga": {
+      "titolo": "El legado del Cuervo",
+      "epilogo": "Silvia alteró el audio para desviar las sospechas hacia Ada a cambio del pago de una factura pendiente. Original, proyecto y vídeo coinciden. La carta permite buscar el depósito 42, pero falta corroborar la identidad de BV."
+     }
+    },
+    "pt": {
+     "titolo": "As confissões do Corvo",
+     "intro": "7 de novembro. O número 42 da foto leva a uma caixa de depoimentos sobre a enchente. Antes que Serra consiga consultá-la, vaza uma gravação de Neri que parece atribuir todos os furtos a Ada. Neri nega ter dito aquilo. O arquivo foi alterado na sala responsável pelas entrevistas com os detidos.",
+     "sospettati": [
+      {
+       "nome": "Silvia Conti",
+       "ruolo": "assistente jurídica de Valli, meticulosa e dependente do salário"
+      },
+      {
+       "nome": "Dario Neri",
+       "ruolo": "detido e assustado"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "jornalista sob pressão"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "arquivista decidida a proteger as fontes"
+      }
+     ],
+     "colpevole": "Silvia Conti",
+     "movente": "Em troca, prometeram pagar uma fatura atrasada dela.",
+     "moventiFalsi": [
+      "Queria que a gravação virasse notícia e lançasse uma reportagem.",
+      "Queria jogar a culpa em Ada para aliviar a própria situação."
+     ],
+     "capitoli": [
+      {
+       "testo": "A entrevista termina às 14h20. O arquivo incriminador é exportado às 14h35. Um arquivista entrega a Serra a gravação original em um ___ USB, lacrado antes da exportação.",
+       "parola": "pen drive",
+       "aiuto": "Pequeno dispositivo para guardar arquivos",
+       "indizi": [
+        {
+         "testo": "A gravação original da entrevista, lacrada antes da exportação, continua intacta.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Marta encontrou Neri pela manhã, mas sua reportagem ao vivo foi ao ar das 14h25 às 14h45. Ada foi filmada no museu durante esse intervalo. Neri permaneceu na cela. Silvia diz que saiu às 14h22 e apresenta um ___ do estacionamento.",
+       "parola": "recibo",
+       "aiuto": "Comprovante de pagamento",
+       "indizi": [
+        {
+         "testo": "Enquanto o arquivo é alterado, Marta está ao vivo, Ada é filmada no museu e Neri está na cela.",
+         "vero": true
+        },
+        {
+         "testo": "Silvia mostra um recibo do estacionamento pago às 14h22.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "O papel comprova o pagamento, não a saída. A câmera da saída mostra Silvia às 14h40. O crachá e o rosto gravado confirmam seu acesso ao computador às 14h29. O nome do arquivo original aparece na ___.",
+       "parola": "tela",
+       "aiuto": "Superfície onde se veem imagens digitais",
+       "indizi": [
+        {
+         "testo": "Às 14h29, o crachá e a filmagem confirmam quem estava no computador da sala.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Serra compara os áudios. No original, Neri diz: «Ada não me contratou». Na montagem, o «não» desapareceu. Até o barulho de uma ___ batendo no corredor se repete exatamente, revelando um corte.",
+       "parola": "porta",
+       "aiuto": "Abre-se para entrar em um cômodo",
+       "indizi": [
+        {
+         "testo": "Na gravação que vazou, Neri parece dizer que foi Ada quem o contratou.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "O projeto de edição está salvo na pasta pessoal de Silvia; os horários de exportação coincidem. Em uma mensagem, ela pede a BV que quite sua ___ atrasada.",
+       "parola": "fatura",
+       "aiuto": "Documento que informa um valor a ser pago por um serviço",
+       "indizi": [
+        {
+         "testo": "O projeto de edição está salvo na pasta pessoal de Silvia, e os horários coincidem.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Silvia entrega uma carta recebida com a tarefa: ela ordena recuperar a contraprova antes da reunião do conselho em 12 de novembro. No rodapé há um ___ do rio com o número 42.",
+       "parola": "mapa",
+       "aiuto": "Representação gráfica de um território",
+       "indizi": []
+      }
+     ],
+     "finale": "O original lacrado denuncia o corte, o recibo só prova um pagamento e o crachá das 14h29 mostra quem estava no computador.",
+     "saga": {
+      "titolo": "O legado do Corvo",
+      "epilogo": "Silvia alterou o áudio para desviar as suspeitas para Ada em troca do pagamento de uma conta em atraso. O original, o projeto e o vídeo confirmam isso. A carta aponta para o depósito 42, mas a identidade de BV ainda precisa ser comprovada."
+     }
+    },
+    "fr": {
+     "titolo": "Les confessions du Corbeau",
+     "intro": "7 novembre. Le numéro 42 de la photographie mène à une boîte de témoignages sur l'inondation. Avant que Serra puisse la consulter, un enregistrement de Neri est diffusé, semblant attribuer tous les vols à Ada. Neri nie avoir dit cela. Le fichier a été modifié au bureau chargé des entretiens avec les détenus.",
+     "sospettati": [
+      {
+       "nome": "Silvia Conti",
+       "ruolo": "assistante juridique de Valli, méticuleuse et dépendante de son salaire"
+      },
+      {
+       "nome": "Dario Neri",
+       "ruolo": "détenu effrayé"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "journaliste sous pression"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "archiviste décidée à protéger ses sources"
+      }
+     ],
+     "colpevole": "Silvia Conti",
+     "movente": "En échange, on lui avait promis le règlement d'une facture impayée.",
+     "moventiFalsi": [
+      "Il s'agissait de faire de l'enregistrement une nouvelle et de lancer un article.",
+      "Il s'agissait de rejeter la faute sur Ada pour alléger sa propre situation."
+     ],
+     "capitoli": [
+      {
+       "testo": "L'entretien se termine à 14 h 20. Le fichier incriminant est exporté à 14 h 35. Un archiviste remet à Serra l'enregistrement original sur une ___ USB, mise sous scellés avant l'exportation.",
+       "parola": "clé",
+       "aiuto": "Petit support pour stocker des fichiers",
+       "indizi": [
+        {
+         "testo": "L'enregistrement original de l'entretien, mis sous scellés avant l'exportation, est intact.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Marta a vu Neri le matin, mais son reportage en direct dure de 14 h 25 à 14 h 45. Ada est filmée au musée pendant cet intervalle. Neri reste en cellule. Silvia dit être partie à 14 h 22 et présente un ___ de parking.",
+       "parola": "reçu",
+       "aiuto": "Papier attestant un paiement",
+       "indizi": [
+        {
+         "testo": "Pendant que le fichier est modifié, Marta est en direct, Ada est filmée au musée et Neri est en cellule.",
+         "vero": true
+        },
+        {
+         "testo": "Silvia présente un reçu de parking payé à 14 h 22.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Le papier prouve le paiement, pas le départ. La caméra de sortie montre Silvia à 14 h 40. Son badge et son visage filmé confirment l'accès à l'ordinateur à 14 h 29. Le nom du fichier original apparaît à l'___.",
+       "parola": "écran",
+       "aiuto": "Surface affichant des images numériques",
+       "indizi": [
+        {
+         "testo": "À 14 h 29, le badge et la vidéo confirment qui était devant l'ordinateur du bureau.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Serra compare les enregistrements. Dans l'original, Neri dit « Ada n'est pas mon commanditaire ». Le montage supprime la négation. Même le bruit d'une ___ qui claque dans le couloir se répète exactement, révélant une coupure.",
+       "parola": "porte",
+       "aiuto": "S'ouvre pour entrer dans une pièce",
+       "indizi": [
+        {
+         "testo": "Dans l'enregistrement diffusé, Neri semble dire qu'Ada est sa commanditaire.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Le projet de montage est sauvegardé dans le dossier personnel de Silvia ; les heures d'exportation concordent. Dans un message, elle demande à BV de régler sa ___ impayée.",
+       "parola": "facture",
+       "aiuto": "Document indiquant le prix dû pour une prestation",
+       "indizi": [
+        {
+         "testo": "Le projet de montage est sauvegardé dans le dossier personnel de Silvia et les heures concordent.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Silvia remet une lettre reçue avec la mission : elle ordonne de récupérer la contre-preuve avant la réunion du conseil du 12 novembre. En bas figure une ___ de la rivière portant le numéro 42.",
+       "parola": "carte",
+       "aiuto": "Représentation graphique d'un territoire",
+       "indizi": []
+      }
+     ],
+     "finale": "L'original sous scellés trahit la coupure, le reçu ne prouve qu'un paiement et le badge de 14 h 29 désigne qui était devant l'ordinateur.",
+     "saga": {
+      "titolo": "L’héritage du Corbeau",
+      "epilogo": "Silvia a modifié l'audio pour détourner les soupçons vers Ada en échange du règlement d'une facture impayée. Original, projet et vidéo concordent. La lettre permet de rechercher le dépôt 42, mais l'identité de BV doit être corroborée."
+     }
+    },
+    "de": {
+     "titolo": "Die Geständnisse des Raben",
+     "intro": "7. November. Die Nummer 42 auf dem Foto führt zu einer Schachtel mit Zeugenaussagen zur Flut. Bevor Serra sie einsehen kann, wird eine Aufnahme von Neri veröffentlicht, die Ada scheinbar für alle Diebstähle verantwortlich macht. Neri bestreitet die Aussage. Die Datei wurde im Büro für Gespräche mit Gefangenen verändert.",
+     "sospettati": [
+      {
+       "nome": "Silvia Conti",
+       "ruolo": "gewissenhafte und finanziell abhängige Rechtsassistentin Vallis"
+      },
+      {
+       "nome": "Dario Neri",
+       "ruolo": "verängstigter Gefangener"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "Reporterin unter Druck"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "Archivarin, die ihre Quellen schützen will"
+      }
+     ],
+     "colpevole": "Silvia Conti",
+     "movente": "Im Gegenzug wurde ihr die Begleichung einer offenen Rechnung versprochen.",
+     "moventiFalsi": [
+      "Die Aufnahme sollte Schlagzeilen machen und einen Artikel anstoßen.",
+      "Die Schuld sollte auf Ada fallen, um die eigene Lage zu verbessern."
+     ],
+     "capitoli": [
+      {
+       "testo": "Das Gespräch endet um 14:20 Uhr. Die belastende Datei wird um 14:35 Uhr exportiert. Ein Archivar übergibt Serra die Originalaufnahme auf einem USB-___, der vor dem Export versiegelt wurde.",
+       "parola": "stick",
+       "aiuto": "Kleiner tragbarer Datenspeicher",
+       "indizi": [
+        {
+         "testo": "Die vor dem Export versiegelte Originalaufnahme des Gesprächs ist unversehrt.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Marta sah Neri morgens, doch ihr Livebericht lief von 14:25 bis 14:45 Uhr. Ada wurde währenddessen im Museum gefilmt. Neri blieb in seiner Zelle. Silvia behauptet, um 14:22 Uhr gegangen zu sein, und zeigt eine ___ fürs Parken.",
+       "parola": "quittung",
+       "aiuto": "Schriftlicher Nachweis einer Zahlung",
+       "indizi": [
+        {
+         "testo": "Während die Datei verändert wird, ist Marta live, Ada wird im Museum gefilmt und Neri sitzt in seiner Zelle.",
+         "vero": true
+        },
+        {
+         "testo": "Silvia zeigt eine um 14:22 Uhr bezahlte Parkquittung.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Der Beleg beweist die Zahlung, nicht das Verlassen des Büros. Die Ausgangskamera zeigt Silvia um 14:40 Uhr. Ihre Zugangskarte und ihr Gesicht im Video belegen den Rechnerzugriff um 14:29 Uhr. Der ursprüngliche Dateiname ist auf dem ___ zu sehen.",
+       "parola": "bildschirm",
+       "aiuto": "Fläche zur Anzeige digitaler Bilder",
+       "indizi": [
+        {
+         "testo": "Um 14:29 Uhr belegen Zugangskarte und Video, wer am Bürorechner saß.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Serra vergleicht die Aufnahmen. Im Original sagt Neri: „Ada hat mich nicht beauftragt.“ In der bearbeiteten Fassung fehlt „nicht“. Selbst das Geräusch einer zuschlagenden ___ im Flur wiederholt sich exakt und verrät einen Schnitt.",
+       "parola": "tür",
+       "aiuto": "Wird geöffnet, um einen Raum zu betreten",
+       "indizi": [
+        {
+         "testo": "In der veröffentlichten Aufnahme scheint Neri zu sagen, Ada habe ihn beauftragt.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Das Schnittprojekt liegt in Silvias persönlichem Ordner; die Exportzeiten stimmen überein. In einer Nachricht bittet sie BV, ihre offene ___ zu bezahlen.",
+       "parola": "rechnung",
+       "aiuto": "Dokument über den Preis einer erbrachten Leistung",
+       "indizi": [
+        {
+         "testo": "Das Schnittprojekt liegt in Silvias persönlichem Ordner, und die Zeiten stimmen überein.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Silvia übergibt einen Brief, den sie mit dem Auftrag erhalten hatte: Der Gegenbeweis soll vor der Vorstandssitzung am 12. November beschafft werden. Unten steht die Nummer 42 auf einer ___ des Flussgebiets.",
+       "parola": "karte",
+       "aiuto": "Grafische Darstellung eines Gebiets",
+       "indizi": []
+      }
+     ],
+     "finale": "Das versiegelte Original verrät den Schnitt, die Quittung beweist nur eine Zahlung, und die Zugangskarte von 14:29 Uhr zeigt, wer am Rechner saß.",
+     "saga": {
+      "titolo": "Das Vermächtnis des Raben",
+      "epilogo": "Silvia veränderte die Aufnahme gegen Begleichung einer offenen Rechnung, um Ada zu belasten. Original, Schnittprojekt und Video stimmen überein. Der Brief ermöglicht die Suche nach Depot 42, doch BVs Identität muss noch belegt werden."
+     }
+    }
+   }
+  },
+  {
+   "episodio": 4,
+   "lingue": {
+    "it": {
+     "titolo": "Il Corvo senza volto",
+     "intro": "10 novembre. Il deposito 42 è una stanza del vecchio osservatorio fluviale. Serra e Ada arrivano per ritirare la cassetta delle testimonianze, ma il suo scaffale è vuoto. Sul pavimento trovano un biglietto: «Il Corvo ha mentito». Quella frase sembra accusare Ada, che conosceva il deposito da anni.",
+     "sospettati": [
+      {
+       "nome": "Paolo Ferretti",
+       "ruolo": "guardiano prossimo al pensionamento e preoccupato per la figlia"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "archivista legata al passato"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "giornalista che vuole proteggere la fonte"
+      },
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "presidente impegnato a difendere il progetto di vendita dell'osservatorio"
+      }
+     ],
+     "colpevole": "Paolo Ferretti",
+     "movente": "Un ricattatore gli aveva promesso di cancellare il debito della figlia.",
+     "moventiFalsi": [
+      "Voleva far sparire una testimonianza scomoda sul proprio passato.",
+      "Voleva vendere la cassetta a un giornale."
+     ],
+     "capitoli": [
+      {
+       "testo": "La cassetta è stata fotografata alle 8:00 durante l'inventario; alle 8:30 manca. La polvere lascia un rettangolo chiaro sul ripiano. Il vecchio ___ appeso al muro mostra una planimetria del deposito, con un solo ingresso praticabile.",
+       "parola": "calendario",
+       "aiuto": "Oggetto con fogli per i mesi dell'anno",
+       "indizi": [
+        {
+         "testo": "Il biglietto «Il Corvo ha mentito» sembra accusare Ada, che conosce il deposito da anni.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Ada e Marta compaiono in una ripresa continua della conferenza stampa di Serra dalle 7:55 alle 8:35. Valli è in municipio per una seduta filmata dalle 7:50 alle 8:40. Paolo, unico custode di turno, dice di non essere entrato: stava pulendo il cortile con una ___.",
+       "parola": "scopa",
+       "aiuto": "Ha un manico e setole per spazzare",
+       "indizi": [
+        {
+         "testo": "Ada e Marta sono riprese alla conferenza stampa e Valli in municipio per tutta la finestra del furto.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Il sensore della porta registra un'apertura alle 8:12. La telecamera esterna mostra Paolo entrare a mani vuote e uscire due minuti dopo con un oggetto coperto da una ___ di lana. Non si vedono altri passaggi.",
+       "parola": "coperta",
+       "aiuto": "Tessuto spesso usato per scaldarsi",
+       "indizi": [
+        {
+         "testo": "Il sensore registra un'unica apertura alle 8:12 e la telecamera mostra uscire Paolo con un oggetto avvolto nella lana.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Paolo sostiene che fosse un vecchio radiatore. Ma sotto il sedile del suo furgone, Serra trova la cassetta: l'etichetta 42 e la scheggiatura sul coperchio coincidono con la foto. Una ___ scritta a mano contiene la promessa di annullare un debito della figlia.",
+       "parola": "lettera",
+       "aiuto": "Messaggio su carta destinato a qualcuno",
+       "indizi": [
+        {
+         "testo": "Sotto il sedile del furgone c'è la cassetta con l'etichetta 42 e la stessa scheggiatura della foto.",
+         "vero": true
+        },
+        {
+         "testo": "Paolo dice che sotto la coperta c'era un vecchio radiatore.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Nella cassetta c'è una testimonianza firmata da Ada nel 1998: allora giovane impiegata, aveva visto Valli sostituire un foglio dopo l'alluvione. Aveva segnalato il fatto anonimamente con una piuma disegnata, simbolo della sua famiglia. Ada mostra un vecchio ___ che conserva il negativo della foto R17. Ada confessa che è stata lei a spedire la fotografia a Marta: temeva che la vendita facesse sparire le ultime prove. Non si era fidata della propria memoria dopo tanti anni, e voleva ritrovare il verbale prima di fare un'accusa pubblica.",
+       "parola": "contenitore",
+       "aiuto": "Involucro per rullini fotografici",
+       "indizi": []
+      },
+      {
+       "testo": "La testimonianza rimanda a un originale conservato nel cilindro di un vecchio strumento per registrare il livello dell'acqua, al piano superiore dell'osservatorio. Una foto indica la sua posizione sotto una ___ di vetro. Ada aveva nascosto lì la copia autentica della controprova nel 1998. Paolo ammette di aver fotografato la testimonianza e di averla inviata al suo ricattatore prima di essere scoperto. Ammette anche di aver lasciato il biglietto su ordine del mittente. Serra chiede l'accesso giudiziario al locale superiore, ancora sotto la gestione della fondazione.",
+       "parola": "campana",
+       "aiuto": "Protezione trasparente a forma di cupola",
+       "indizi": []
+      }
+     ],
+     "finale": "Un'unica apertura alle 8:12, un oggetto avvolto nella lana e una cassetta ritrovata con gli stessi segni della foto: il cortile quella mattina non è stato soltanto spazzato.",
+     "saga": {
+      "titolo": "L’eredità del Corvo",
+      "epilogo": "Paolo ha sottratto la cassetta per proteggere la figlia da un debito; video e refurtiva sono decisivi. La lettera di ricatto è sequestrata. Ada ammette di essere l'autrice della firma originale del Corvo, usata per denunciare una manipolazione, non per commettere furti. L'originale deve ancora essere recuperato e autenticato."
+     }
+    },
+    "en": {
+     "titolo": "The Faceless Raven",
+     "intro": "10 November. Depot 42 is a room in the old river observatory. Serra and Ada arrive for the testimony box, but its shelf is empty. A note reads 'The Raven lied'. It seems to implicate Ada, who has known the depot for years.",
+     "sospettati": [
+      {
+       "nome": "Paolo Ferretti",
+       "ruolo": "guard nearing retirement and worried about his daughter"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "archivist burdened by the past"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "reporter protecting a source"
+      },
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "chairman defending the proposed sale of the observatory"
+      }
+     ],
+     "colpevole": "Paolo Ferretti",
+     "movente": "A blackmailer had promised to cancel his daughter's debt.",
+     "moventiFalsi": [
+      "They wanted to make an awkward testimony about their own past disappear.",
+      "They wanted to sell the box to a newspaper."
+     ],
+     "capitoli": [
+      {
+       "testo": "The box was photographed during inventory at 8 am; at 8:30 it is missing. Dust outlines a clear rectangle on the shelf. An old wall ___ displays the depot plan on its current monthly page, showing just one usable entrance.",
+       "parola": "calendar",
+       "aiuto": "Has pages for the months of the year",
+       "indizi": [
+        {
+         "testo": "The note 'The Raven lied' seems to implicate Ada, who has known the depot for years.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Ada and Marta appear throughout Serra's filmed press conference from 7:55 to 8:35. Valli attends a filmed council meeting from 7:50 to 8:40. Paolo, the only guard on duty, denies entering: he was cleaning the courtyard with a ___.",
+       "parola": "broom",
+       "aiuto": "Long handle and bristles for sweeping",
+       "indizi": [
+        {
+         "testo": "Ada and Marta are filmed at the press conference and Valli at the town hall for the whole theft window.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "The door sensor records an opening at 8:12. Exterior footage shows Paolo entering empty-handed and leaving two minutes later with an object wrapped in a woollen ___. No other passage is recorded.",
+       "parola": "blanket",
+       "aiuto": "Thick fabric used to keep warm",
+       "indizi": [
+        {
+         "testo": "The sensor records a single opening at 8:12 and the camera shows Paolo leaving with an object wrapped in wool.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Paolo claims it was an old radiator. Under his van seat Serra finds the box: label 42 and a chip on the lid match the photograph. A handwritten ___ promises cancellation of his daughter's debt.",
+       "parola": "letter",
+       "aiuto": "Written message addressed to someone",
+       "indizi": [
+        {
+         "testo": "Under the van seat is the box with label 42 and the same chip as in the photograph.",
+         "vero": true
+        },
+        {
+         "testo": "Paolo says the blanket was wrapped around an old radiator.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Inside is a testimony signed by Ada in 1998. As a young clerk she saw Valli replace a sheet after the flood. She reported it anonymously with a drawn feather, a family symbol. Ada shows an old film ___ containing the negative of photograph R17. Ada admits she mailed Marta the photograph: she feared the sale would erase the remaining evidence. After so many years she distrusted her memory and wanted the written testimony before making a public accusation.",
+       "parola": "canister",
+       "aiuto": "Small receptacle for a roll of film",
+       "indizi": []
+      },
+      {
+       "testo": "The testimony points to an original kept in the cylinder of an old water-level recorder upstairs. A photograph locates it under a glass ___. Ada hid the authentic counterproof there in 1998. Paolo admits photographing the testimony and sending it to his blackmailer before being caught. He also left the note on the sender's instructions. Serra requests judicial access to the upper room, still managed by the foundation.",
+       "parola": "bell jar",
+       "aiuto": "Transparent dome-shaped protective cover",
+       "indizi": []
+      }
+     ],
+     "finale": "A single opening at 8:12, an object wrapped in wool and a box found with the same marks as in the photograph: that morning the courtyard was not just swept.",
+     "saga": {
+      "titolo": "The Raven’s Legacy",
+      "epilogo": "Paolo stole the box to protect his daughter from a debt; footage and recovery are decisive. The threatening letter is seized. Ada admits she was the original Raven, a whistleblower's signature rather than a thief's. The original still needs recovery and authentication."
+     }
+    },
+    "es": {
+     "titolo": "El Cuervo sin rostro",
+     "intro": "10 de noviembre. El depósito 42 es una sala del antiguo observatorio fluvial. Serra y Ada llegan a buscar la caja de testimonios, pero su estante está vacío. Una nota dice «El Cuervo mintió». Parece acusar a Ada, que conocía el depósito desde hacía años.",
+     "sospettati": [
+      {
+       "nome": "Paolo Ferretti",
+       "ruolo": "vigilante próximo a jubilarse y preocupado por su hija"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "archivera marcada por el pasado"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "periodista que protege a su fuente"
+      },
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "presidente que defiende la venta del observatorio"
+      }
+     ],
+     "colpevole": "Paolo Ferretti",
+     "movente": "Un chantajista le había prometido cancelar la deuda de su hija.",
+     "moventiFalsi": [
+      "Quería hacer desaparecer un testimonio incómodo sobre su propio pasado.",
+      "Quería vender la caja a un periódico."
+     ],
+     "capitoli": [
+      {
+       "testo": "La caja fue fotografiada a las 8:00 durante el inventario; a las 8:30 falta. El polvo deja un rectángulo claro en el estante. Un viejo ___ de pared muestra en la hoja del mes el plano del depósito, con una sola entrada practicable.",
+       "parola": "calendario",
+       "aiuto": "Tiene hojas para los meses del año",
+       "indizi": [
+        {
+         "testo": "La nota «El Cuervo mintió» parece acusar a Ada, que conoce el depósito desde hace años.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Ada y Marta aparecen durante toda la rueda de prensa filmada de Serra, de 7:55 a 8:35. Valli asiste a una sesión municipal grabada de 7:50 a 8:40. Paolo, único vigilante de turno, niega haber entrado: limpiaba el patio con una ___.",
+       "parola": "escoba",
+       "aiuto": "Tiene mango y cerdas para barrer",
+       "indizi": [
+        {
+         "testo": "Ada y Marta aparecen grabadas en la rueda de prensa y Valli en el ayuntamiento durante todo el intervalo del robo.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "El sensor de la puerta registra una apertura a las 8:12. La cámara exterior muestra a Paolo entrar sin nada y salir dos minutos después con un objeto envuelto en una ___ de lana. No se registra ningún otro paso.",
+       "parola": "manta",
+       "aiuto": "Tejido grueso para abrigarse",
+       "indizi": [
+        {
+         "testo": "El sensor registra una única apertura a las 8:12 y la cámara muestra a Paolo saliendo con un objeto envuelto en lana.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Paolo dice que era un radiador viejo. Bajo el asiento de su furgoneta, Serra encuentra la caja: la etiqueta 42 y una muesca en la tapa coinciden con la foto. Una ___ manuscrita promete cancelar la deuda de su hija.",
+       "parola": "carta",
+       "aiuto": "Mensaje escrito dirigido a alguien",
+       "indizi": [
+        {
+         "testo": "Bajo el asiento de la furgoneta está la caja con la etiqueta 42 y la misma muesca que en la foto.",
+         "vero": true
+        },
+        {
+         "testo": "Paolo dice que bajo la manta había un radiador viejo.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Dentro hay un testimonio firmado por Ada en 1998. Siendo una joven empleada, vio a Valli sustituir una hoja tras la inundación. Lo denunció anónimamente con una pluma dibujada, símbolo familiar. Ada muestra un viejo ___ de película que guarda el negativo de la foto R17. Ada admite que envió la fotografía a Marta: temía que la venta hiciera desaparecer las últimas pruebas. Después de tantos años desconfiaba de su memoria y quería recuperar el testimonio escrito antes de acusar públicamente a nadie.",
+       "parola": "bote",
+       "aiuto": "Recipiente para un rollo fotográfico",
+       "indizi": []
+      },
+      {
+       "testo": "El testimonio remite a un original guardado en el cilindro de un antiguo registrador del nivel del agua, en el piso superior. Una foto lo sitúa bajo una ___ de vidrio. Ada escondió allí la contraprueba auténtica en 1998. Paolo admite haber fotografiado el testimonio y haberlo enviado a su chantajista antes de ser descubierto. También dejó la nota por orden del remitente. Serra solicita autorización judicial para entrar en la sala superior, aún gestionada por la fundación.",
+       "parola": "campana",
+       "aiuto": "Cubierta transparente en forma de cúpula",
+       "indizi": []
+      }
+     ],
+     "finale": "Una única apertura a las 8:12, un objeto envuelto en lana y una caja hallada con las mismas marcas de la foto: esa mañana el patio no solo se barrió.",
+     "saga": {
+      "titolo": "El legado del Cuervo",
+      "epilogo": "Paolo sustrajo la caja para proteger a su hija de una deuda; la grabación y el hallazgo son decisivos. Se incauta la carta amenazante. Ada reconoce que fue el Cuervo original, la firma de una denunciante y no de una ladrona. Aún hay que recuperar y autenticar el original."
+     }
+    },
+    "pt": {
+     "titolo": "O Corvo sem rosto",
+     "intro": "10 de novembro. O depósito 42 é uma sala do antigo observatório fluvial. Serra e Ada chegam para recolher a caixa de depoimentos, mas a prateleira está vazia. Um bilhete diz: «O Corvo mentiu». A mensagem parece acusar Ada, que conhece o depósito há anos.",
+     "sospettati": [
+      {
+       "nome": "Paolo Ferretti",
+       "ruolo": "vigia perto da aposentadoria e preocupado com a filha"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "arquivista marcada pelo passado"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "jornalista que protege a fonte"
+      },
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "presidente que defende a venda do observatório"
+      }
+     ],
+     "colpevole": "Paolo Ferretti",
+     "movente": "Um chantagista tinha prometido anular a dívida da filha dele.",
+     "moventiFalsi": [
+      "Queria sumir com um depoimento incômodo sobre o próprio passado.",
+      "Queria vender a caixa para um jornal."
+     ],
+     "capitoli": [
+      {
+       "testo": "A caixa foi fotografada às 8h00 durante o inventário; às 8h30 ela já tinha sumido. A poeira deixa um retângulo claro na prateleira. Um velho ___ de parede mostra, na folha do mês, a planta do depósito, com uma única entrada utilizável.",
+       "parola": "calendário",
+       "aiuto": "Tem folhas para os meses do ano",
+       "indizi": [
+        {
+         "testo": "O bilhete «O Corvo mentiu» parece acusar Ada, que conhece o depósito há anos.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Ada e Marta aparecem durante toda a coletiva de imprensa filmada de Serra, das 7h55 às 8h35. Valli participa de uma sessão municipal filmada das 7h50 às 8h40. Paolo, único vigia de serviço, nega ter entrado: estava limpando o pátio com uma ___.",
+       "parola": "vassoura",
+       "aiuto": "Tem cabo e cerdas para varrer",
+       "indizi": [
+        {
+         "testo": "Ada e Marta foram filmadas na coletiva, e Valli na prefeitura, durante todo o período do furto.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "O sensor da porta registra uma abertura às 8h12. A câmera externa mostra Paolo entrando de mãos vazias e saindo dois minutos depois com um objeto envolto em uma ___ de lã. Não há outros acessos registrados.",
+       "parola": "manta",
+       "aiuto": "Tecido grosso usado para aquecer",
+       "indizi": [
+        {
+         "testo": "O sensor registra uma única abertura às 8h12, e a câmera mostra Paolo saindo com um objeto envolto em lã.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Paolo afirma que era um radiador velho. Debaixo do banco da van, Serra encontra a caixa: a etiqueta 42 e uma falha na tampa coincidem com a foto. Uma ___ escrita à mão promete anular a dívida da filha.",
+       "parola": "carta",
+       "aiuto": "Mensagem escrita destinada a alguém",
+       "indizi": [
+        {
+         "testo": "Debaixo do banco da van está a caixa com a etiqueta 42 e a mesma falha da foto.",
+         "vero": true
+        },
+        {
+         "testo": "Paolo diz que debaixo da manta havia um radiador velho.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Dentro da caixa há um depoimento assinado por Ada em 1998. Quando era uma jovem funcionária, ela viu Valli substituir uma folha depois da enchente. Ada o denunciou anonimamente com uma pena desenhada, símbolo da família. Ada mostra um velho ___ fotográfico com o negativo da foto R17. Ela admite ter enviado a imagem a Marta: temia que a venda do observatório fizesse desaparecer as últimas provas. Depois de tantos anos, desconfiava da própria memória e queria recuperar o depoimento escrito antes de acusar alguém em público.",
+       "parola": "frasco",
+       "aiuto": "Recipiente para um rolo fotográfico",
+       "indizi": []
+      },
+      {
+       "testo": "O depoimento aponta para um original guardado no cilindro de um antigo registrador do nível da água, no piso superior. Uma foto o localiza sob uma ___ de vidro. Ada escondeu ali a contraprova autêntica em 1998. Paolo admite ter fotografado o depoimento e enviado a imagem ao chantagista antes de ser descoberto. Também deixou o bilhete por ordem do remetente. Serra pede autorização judicial para acessar a sala superior, ainda administrada pela fundação.",
+       "parola": "redoma",
+       "aiuto": "Cobertura transparente em forma de cúpula",
+       "indizi": []
+      }
+     ],
+     "finale": "Uma única abertura às 8h12, um objeto envolto em lã e uma caixa encontrada com as mesmas marcas da foto: naquela manhã o pátio não foi apenas varrido.",
+     "saga": {
+      "titolo": "O legado do Corvo",
+      "epilogo": "Paolo roubou a caixa para proteger a filha de uma dívida; a filmagem e a recuperação do objeto são decisivas. A carta de ameaça é apreendida. Ada admite ter sido o Corvo original, assinatura de uma denunciante e não de uma ladra. Ainda falta recuperar e autenticar o documento original."
+     }
+    },
+    "fr": {
+     "titolo": "Le Corbeau sans visage",
+     "intro": "10 novembre. Le dépôt 42 est une salle de l'ancien observatoire fluvial. Serra et Ada viennent chercher la boîte de témoignages, mais son étagère est vide. Un billet dit « Le Corbeau a menti ». Il semble accuser Ada, qui connaît le dépôt depuis des années.",
+     "sospettati": [
+      {
+       "nome": "Paolo Ferretti",
+       "ruolo": "gardien proche de la retraite inquiet pour sa fille"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "archiviste marquée par le passé"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "journaliste protégeant sa source"
+      },
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "président défendant la vente de l'observatoire"
+      }
+     ],
+     "colpevole": "Paolo Ferretti",
+     "movente": "Un maître chanteur lui avait promis d'annuler la dette de sa fille.",
+     "moventiFalsi": [
+      "Il s'agissait de faire disparaître un témoignage gênant sur son propre passé.",
+      "Il s'agissait de vendre la boîte à un journal."
+     ],
+     "capitoli": [
+      {
+       "testo": "La boîte a été photographiée à 8 h lors de l'inventaire ; à 8 h 30, elle a disparu. La poussière laisse un rectangle clair sur l'étagère. Un vieux ___ mural présente sur sa page du mois le plan du dépôt, avec une seule entrée praticable.",
+       "parola": "calendrier",
+       "aiuto": "Possède des pages pour les mois de l'année",
+       "indizi": [
+        {
+         "testo": "Le billet « Le Corbeau a menti » semble accuser Ada, qui connaît le dépôt depuis des années.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Ada et Marta apparaissent pendant toute la conférence de presse filmée de Serra, de 7 h 55 à 8 h 35. Valli assiste à une séance municipale filmée de 7 h 50 à 8 h 40. Paolo, seul gardien de service, nie être entré : il nettoyait la cour avec un ___.",
+       "parola": "balai",
+       "aiuto": "Long manche et poils pour nettoyer le sol",
+       "indizi": [
+        {
+         "testo": "Ada et Marta sont filmées à la conférence de presse et Valli à la mairie pendant toute la durée du vol.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Le capteur de la porte enregistre une ouverture à 8 h 12. La caméra extérieure montre Paolo entrer les mains vides et ressortir deux minutes plus tard avec un objet enveloppé dans une ___ de laine. Aucun autre passage n'est enregistré.",
+       "parola": "couverture",
+       "aiuto": "Étoffe épaisse utilisée pour se tenir chaud",
+       "indizi": [
+        {
+         "testo": "Le capteur enregistre une seule ouverture à 8 h 12 et la caméra montre Paolo sortir avec un objet enveloppé de laine.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Paolo prétend qu'il s'agissait d'un vieux radiateur. Sous le siège de sa camionnette, Serra trouve la boîte : l'étiquette 42 et l'ébréchure du couvercle correspondent à la photo. Une ___ manuscrite promet d'annuler la dette de sa fille.",
+       "parola": "lettre",
+       "aiuto": "Message écrit destiné à quelqu'un",
+       "indizi": [
+        {
+         "testo": "Sous le siège de la camionnette se trouve la boîte avec l'étiquette 42 et la même ébréchure que sur la photo.",
+         "vero": true
+        },
+        {
+         "testo": "Paolo dit que la couverture enveloppait un vieux radiateur.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "La boîte contient un témoignage signé par Ada en 1998. Jeune employée, elle a vu Valli remplacer une feuille après l'inondation. Elle l'a signalé anonymement avec une plume dessinée, symbole familial. Ada montre une vieille ___ à pellicule contenant le négatif de la photo R17. Ada reconnaît avoir envoyé la photographie à Marta : elle craignait que la vente fasse disparaître les dernières preuves. Après tant d'années, elle doutait de sa mémoire et voulait retrouver son témoignage écrit avant d'accuser publiquement quelqu'un.",
+       "parola": "boîte",
+       "aiuto": "Petit récipient pour un rouleau photographique",
+       "indizi": []
+      },
+      {
+       "testo": "Le témoignage renvoie à un original conservé dans le cylindre d'un ancien enregistreur du niveau de l'eau, à l'étage. Une photo le situe sous une ___ de verre. Ada y avait caché la contre-preuve authentique en 1998. Paolo reconnaît avoir photographié le témoignage et envoyé l'image à son maître chanteur avant d'être découvert. Il a aussi laissé le billet sur ordre de l'expéditeur. Serra demande une autorisation judiciaire pour accéder à la salle supérieure, toujours gérée par la fondation.",
+       "parola": "cloche",
+       "aiuto": "Protection transparente en forme de dôme",
+       "indizi": []
+      }
+     ],
+     "finale": "Une seule ouverture à 8 h 12, un objet enveloppé de laine et une boîte retrouvée avec les mêmes marques que sur la photo : ce matin-là, la cour n'a pas seulement été balayée.",
+     "saga": {
+      "titolo": "L’héritage du Corbeau",
+      "epilogo": "Paolo a volé la boîte pour protéger sa fille d'une dette ; la vidéo et la découverte sont décisives. La lettre menaçante est saisie. Ada reconnaît avoir été le Corbeau original, signature d'une lanceuse d'alerte et non d'une voleuse. Il reste à retrouver et authentifier l'original."
+     }
+    },
+    "de": {
+     "titolo": "Der Rabe ohne Gesicht",
+     "intro": "10. November. Depot 42 ist ein Raum im alten Flussobservatorium. Serra und Ada wollen die Schachtel mit Zeugenaussagen holen, doch das Regal ist leer. Ein Zettel lautet: „Der Rabe hat gelogen.“ Er scheint Ada zu belasten, die das Depot seit Jahren kennt.",
+     "sospettati": [
+      {
+       "nome": "Paolo Ferretti",
+       "ruolo": "Wächter kurz vor dem Ruhestand, besorgt um seine Tochter"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "Archivarin mit belastender Vergangenheit"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "Reporterin, die ihre Quelle schützt"
+      },
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "Vorsitzender, der den Verkauf des Observatoriums verteidigt"
+      }
+     ],
+     "colpevole": "Paolo Ferretti",
+     "movente": "Ein Erpresser hatte ihm versprochen, die Schulden seiner Tochter zu erlassen.",
+     "moventiFalsi": [
+      "Eine unangenehme Aussage über die eigene Vergangenheit sollte verschwinden.",
+      "Die Schachtel sollte an eine Zeitung verkauft werden."
+     ],
+     "capitoli": [
+      {
+       "testo": "Die Schachtel wurde um 8 Uhr beim Inventar fotografiert; um 8:30 Uhr fehlt sie. Der Staub hinterlässt ein helles Rechteck im Regal. Ein alter ___ an der Wand zeigt auf seinem Monatsblatt den Grundriss des Depots mit nur einem nutzbaren Eingang.",
+       "parola": "kalender",
+       "aiuto": "Hat Blätter für die Monate des Jahres",
+       "indizi": [
+        {
+         "testo": "Der Zettel „Der Rabe hat gelogen“ scheint Ada zu belasten, die das Depot seit Jahren kennt.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Ada und Marta sind während Serras gefilmter Pressekonferenz von 7:55 bis 8:35 Uhr zu sehen. Valli nimmt von 7:50 bis 8:40 Uhr an einer gefilmten Ratssitzung teil. Paolo, einziger Wachmann im Dienst, bestreitet den Zutritt: Er habe den Hof mit einem ___ gereinigt.",
+       "parola": "besen",
+       "aiuto": "Langer Stiel mit Borsten zum Kehren",
+       "indizi": [
+        {
+         "testo": "Ada und Marta werden bei der Pressekonferenz, Valli im Rathaus während des gesamten Tatzeitraums gefilmt.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Der Türsensor meldet um 8:12 Uhr eine Öffnung. Die Außenkamera zeigt Paolo mit leeren Händen hineingehen und zwei Minuten später mit einem in eine ___ aus Wolle gewickelten Gegenstand herauskommen. Keine weiteren Durchgänge sind aufgezeichnet.",
+       "parola": "decke",
+       "aiuto": "Dickes Textil zum Warmhalten",
+       "indizi": [
+        {
+         "testo": "Der Sensor meldet eine einzige Öffnung um 8:12 Uhr, und die Kamera zeigt Paolo mit einem in Wolle gewickelten Gegenstand.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Paolo behauptet, es sei ein alter Heizkörper gewesen. Unter dem Sitz seines Lieferwagens findet Serra die Schachtel: Etikett 42 und die Macke im Deckel passen zum Foto. Ein handgeschriebener ___ verspricht, die Schulden seiner Tochter zu erlassen.",
+       "parola": "brief",
+       "aiuto": "Schriftliche Nachricht an jemanden",
+       "indizi": [
+        {
+         "testo": "Unter dem Sitz des Lieferwagens liegt die Schachtel mit Etikett 42 und derselben Macke wie auf dem Foto.",
+         "vero": true
+        },
+        {
+         "testo": "Paolo sagt, in der Decke sei ein alter Heizkörper gewesen.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Darin liegt eine Aussage, die Ada 1998 unterschrieb. Als junge Angestellte sah sie Valli nach der Flut ein Blatt austauschen. Sie meldete es anonym mit einer gezeichneten Feder, einem Familiensymbol. Ada zeigt eine alte ___ für Filme mit dem Negativ des Fotos R17. Ada räumt ein, Marta das Foto geschickt zu haben: Sie fürchtete, durch den Verkauf würden die letzten Beweise verschwinden. Nach so vielen Jahren misstraute sie ihrer Erinnerung und wollte die schriftliche Aussage vor einer öffentlichen Beschuldigung wiederfinden.",
+       "parola": "dose",
+       "aiuto": "Kleiner Behälter für eine Filmrolle",
+       "indizi": []
+      },
+      {
+       "testo": "Die Aussage verweist auf ein Original im Zylinder eines alten Wasserstandsschreibers im Obergeschoss. Ein Foto zeigt den Standort unter einer gläsernen ___. Ada versteckte dort 1998 den echten Gegenbeweis. Paolo gibt zu, die Aussage fotografiert und seinem Erpresser geschickt zu haben, bevor er entdeckt wurde. Auch den Zettel hinterließ er auf dessen Anweisung. Serra beantragt gerichtlichen Zugang zum oberen Raum, der noch von der Stiftung verwaltet wird.",
+       "parola": "glocke",
+       "aiuto": "Durchsichtige kuppelförmige Abdeckung",
+       "indizi": []
+      }
+     ],
+     "finale": "Eine einzige Öffnung um 8:12 Uhr, ein in Wolle gewickelter Gegenstand und eine Schachtel mit denselben Spuren wie auf dem Foto: An diesem Morgen wurde der Hof nicht nur gekehrt.",
+     "saga": {
+      "titolo": "Das Vermächtnis des Raben",
+      "epilogo": "Paolo stahl die Schachtel, um seine Tochter vor Schulden zu schützen; Video und Fund sind entscheidend. Der Drohbrief wird sichergestellt. Ada gibt zu, der ursprüngliche Rabe gewesen zu sein: das Zeichen einer Hinweisgeberin, nicht einer Diebin. Das Original muss noch geborgen und authentifiziert werden."
+     }
+    }
+   }
+  },
+  {
+   "episodio": 5,
+   "lingue": {
+    "it": {
+     "titolo": "L'ultimo volo del Corvo",
+     "intro": "12 novembre. La vendita dell'osservatorio è sospesa in attesa dell'ispezione. Ottenuta l’autorizzazione, Serra arriva per recuperare la controprova; il tecnico ha iniziato l’ispezione e Valli è presente come responsabile del sito. La campana di vetro è sollevata, il cilindro è vuoto e dal locale amministrativo giunge una richiesta di soccorso: qualcuno ha tentato di distruggere il documento. È l'ultima occasione per chiarire la condanna del padre.",
+     "sospettati": [
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "presidente ormai alle strette"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "testimone pronta a rendere pubblica la sua identità"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "giornalista combattuta fra esclusiva e giustizia"
+      },
+      {
+       "nome": "Silvia Conti",
+       "ruolo": "collaboratrice sotto indagine e desiderosa di riparare al proprio errore"
+      }
+     ],
+     "colpevole": "Bruno Valli",
+     "movente": "Voleva distruggere la prova che nel 1998 era stato lui ad autorizzare l'apertura della diga e a far ricadere la colpa sul padre di Serra.",
+     "moventiFalsi": [
+      "Voleva vendere la controprova al miglior offerente prima dell'ispezione.",
+      "Voleva cancellare ogni traccia dell'audio manipolato."
+     ],
+     "capitoli": [
+      {
+       "testo": "Alle 8:45 il tecnico incaricato dell'ispezione fotografa la controprova dentro il cilindro, senza toccarla. Alle 9:00 non c'è più. Valli sostiene di non essersi mosso dalla sala riunioni. Sul corridoio parte una sola ___ per accedere al locale dello strumento.",
+       "parola": "scala",
+       "aiuto": "Serie di gradini che sale al piano superiore",
+       "indizi": [
+        {
+         "testo": "Una sola scala porta dal corridoio alla stanza dello strumento.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Il tecnico conferma che Ada, Marta e Silvia sono con lui dalle 8:46 alle 9:05, in un collegamento video registrato. La ripresa della scala mostra Valli salire alle 8:50 e scendere alle 8:53 con un foglio nella mano. La sua agenda, lasciata accanto a una ___ di caffè, indica la riunione soltanto alle 9:15.",
+       "parola": "tazza",
+       "aiuto": "Recipiente con manico per una bevanda calda",
+       "indizi": [
+        {
+         "testo": "Ada, Marta e Silvia sono in videochiamata registrata con il tecnico dalle 8:46 alle 9:05.",
+         "vero": true
+        },
+        {
+         "testo": "La telecamera della scala mostra Valli salire alle 8:50 e scendere alle 8:53 con un foglio.",
+         "vero": true
+        },
+        {
+         "testo": "Valli dice di non essersi mai mosso dalla sala riunioni.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Nel locale amministrativo il personale trova Valli davanti a una macchina bloccata. La lama non ha raggiunto il foglio, rimasto piegato all'ingresso del ___. La fotografia delle 8:45 permette di riconoscere una macchia e due fori sul margine.",
+       "parola": "distruggidocumenti",
+       "aiuto": "Apparecchio da ufficio che riduce la carta in strisce",
+       "indizi": []
+      },
+      {
+       "testo": "Il foglio è il duplicato a carbone dell'ordine del 1998. Contiene l'autorizzazione di Valli alle 16:40, non quella di Serra padre. Nel plico sequestrato all'ufficio fluviale esiste anche un verbale radio originale: alle 16:40 Serra padre era in ospedale, come attestato separatamente dal ___ clinico d'ingresso. Nel plico compare anche un fax contemporaneo di Valli che chiede di proteggere il cantiere della sua società prima della piena, e la relazione idrologica del 1998 attribuisce la piena all'apertura autorizzata alle 16:40.",
+       "parola": "registro",
+       "aiuto": "Documento che registra un evento ufficiale",
+       "indizi": []
+      },
+      {
+       "testo": "La perizia del documento, consegnata dopo il sequestro, conferma la carta dell'epoca e l'impronta del timbro BV. Il negativo di Ada coincide con il foglio, compresi i fori. I registri contabili di Valli, acquisiti con autorizzazione, attestano i pagamenti all'intermediario di Neri e a Silvia, il contratto promesso a Luca e il debito di Paolo. In una ___ di posta inviata compaiono anche gli ordini corrispondenti. L'ordine di Neri indica anche di prelevare il registro R17 e lasciare la firma del Corvo; gli ordini successivi chiedono di sottrarre la foto, alterare l'audio e recuperare la cassetta 42. Un messaggio a Paolo conferma il ricevimento della fotografia della testimonianza.",
+       "parola": "cartella",
+       "aiuto": "Cartella digitale che raccoglie messaggi",
+       "indizi": []
+      },
+      {
+       "testo": "La vendita avrebbe comportato un controllo completo delle carte della diga: Valli rischiava la riapertura del caso. Serra confronta l'ordine autentico e il registro del museo: la pagina mancante R17 era stata sostituita nel 1998 con un foglio che attribuiva l'ordine a suo padre. Ada consegna l'originale della denuncia firmata con una piuma disegnata, custodita in una ___ trasparente per documenti. Il tecnico rileva che il foglio attribuito a Serra padre è una sostituzione successiva, non un secondo ordine: la numerazione e le impronte del duplicato coincidono con l'originale R17.",
+       "parola": "busta",
+       "aiuto": "Involucro protettivo piatto per un foglio",
+       "indizi": [
+        {
+         "testo": "La denuncia originale è firmata con una piuma disegnata, la firma del Corvo.",
+         "vero": false
+        }
+       ]
+      }
+     ],
+     "finale": "Una sola scala, tre minuti senza testimoni e un foglio che non è arrivato alle lame: chi ha fissato la riunione alle 9:15 ha cercato di cancellare il 1998.",
+     "saga": {
+      "titolo": "L’eredità del Corvo",
+      "epilogo": "Valli è responsabile del tentativo di distruzione e mandante dei quattro reati recenti: filmati, refurtiva e ordini documentati convergono. Nel 1998 aveva autorizzato l'apertura della diga per salvaguardare un cantiere della sua società, causando la piena; aveva poi falsificato l'ordine per attribuirlo a Serra padre. La controprova e i documenti indipendenti consentono di chiedere la revisione della condanna. Ada era il Corvo originale, non un criminale: Valli ha appropriato la sua firma per screditarla. Serra consegna le prove alla procura, senza promettere un esito giudiziario. La piuma, finalmente, torna a essere la firma di una denuncia."
+     }
+    },
+    "en": {
+     "titolo": "The Raven's Last Flight",
+     "intro": "12 November. The observatory sale is suspended pending inspection. With judicial permission granted, Serra arrives to recover the counterproof; the technician has begun the inspection and Valli is present as site manager. The glass dome is raised, the cylinder empty, and a call for help comes from the administrative office: someone has tried to destroy the document. This is the last chance to clarify his father's conviction.",
+     "sospettati": [
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "chairman under mounting pressure"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "witness ready to reveal her identity"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "reporter torn between a scoop and justice"
+      },
+      {
+       "nome": "Silvia Conti",
+       "ruolo": "assistant under investigation hoping to make amends"
+      }
+     ],
+     "colpevole": "Bruno Valli",
+     "movente": "He wanted to destroy the proof that in 1998 he had authorised opening the dam and shifted the blame onto Serra's father.",
+     "moventiFalsi": [
+      "They wanted to sell the counterproof to the highest bidder before the inspection.",
+      "They wanted to erase every trace of the altered audio."
+     ],
+     "capitoli": [
+      {
+       "testo": "At 8:45 am the inspecting technician photographs the counterproof inside the cylinder without touching it. At 9 it is gone. Valli says he never left the meeting room. A single flight of ___ leads from the corridor to the instrument room.",
+       "parola": "stairs",
+       "aiuto": "Steps connecting two floors",
+       "indizi": [
+        {
+         "testo": "A single staircase leads from the corridor to the instrument room.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "The technician confirms that Ada, Marta and Silvia were with him on a recorded video call from 8:46 to 9:05. Footage of the stairs shows Valli going up at 8:50 and returning at 8:53 holding a sheet. His diary, beside a ___ of coffee, schedules the meeting for 9:15.",
+       "parola": "cup",
+       "aiuto": "Handled vessel for a hot drink",
+       "indizi": [
+        {
+         "testo": "Ada, Marta and Silvia are on a recorded video call with the technician from 8:46 to 9:05.",
+         "vero": true
+        },
+        {
+         "testo": "The stair camera shows Valli going up at 8:50 and coming down at 8:53 with a sheet.",
+         "vero": true
+        },
+        {
+         "testo": "Valli says he never left the meeting room.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "In the administrative office staff find Valli beside a jammed machine. Its blades have not reached the folded sheet, stuck at the mouth of the ___. The 8:45 photograph identifies a stain and two holes along its margin.",
+       "parola": "shredder",
+       "aiuto": "Office appliance that cuts paper into strips",
+       "indizi": []
+      },
+      {
+       "testo": "The sheet is the carbon duplicate of the 1998 order. It bears Valli's authorisation at 4:40 pm, not Serra's father's. A seized waterworks file also contains the original radio log: at 4:40 Serra's father was in hospital, independently confirmed by the hospital admission ___. The file also contains a contemporary fax from Valli asking that his company's construction site be protected before the flood, and the 1998 hydrological report attributes the flood to the opening authorised at 4:40 pm.",
+       "parola": "register",
+       "aiuto": "Official record of events or entries",
+       "indizi": []
+      },
+      {
+       "testo": "A forensic examination after seizure confirms period paper and the BV stamp impression. Ada's negative matches the sheet, including the holes. Valli's lawfully obtained accounts record payments to Neri's intermediary and Silvia, the contract promised to Luca and Paolo's debt. The corresponding instructions also appear in a sent-mail ___. Neri's order also specifies taking the R17 ledger and leaving the Raven signature; later instructions request the photograph theft, audio alteration and recovery of box 42. A message to Paolo acknowledges receipt of the testimony photograph.",
+       "parola": "folder",
+       "aiuto": "Digital container for messages",
+       "indizi": []
+      },
+      {
+       "testo": "The sale would have triggered a full inspection of the dam records, risking reopening the case. Serra compares the genuine order with the museum ledger: missing page R17 was replaced in 1998 with a sheet blaming his father. Ada hands over her original report signed with a drawn feather, kept in a transparent document ___. The examiner establishes that the sheet blaming Serra's father is a later replacement, not a second order: its numbering and the duplicate's impressions correspond to original R17.",
+       "parola": "sleeve",
+       "aiuto": "Flat protective cover for a sheet of paper",
+       "indizi": [
+        {
+         "testo": "The original report is signed with a drawn feather, the Raven's signature.",
+         "vero": false
+        }
+       ]
+      }
+     ],
+     "finale": "One staircase, three minutes without witnesses and a sheet that never reached the blades: whoever set the meeting for 9:15 tried to erase 1998.",
+     "saga": {
+      "titolo": "The Raven’s Legacy",
+      "epilogo": "Valli is responsible for the attempted destruction and commissioned the four recent offences: footage, recovered material and documented orders agree. In 1998 he authorised opening the dam to protect his company's construction site, causing the flood, then forged the order to blame Serra's father. The counterproof and independent records support a request to review the conviction. Ada was the original Raven, a whistleblower, not a criminal; Valli appropriated her signature to discredit her. Serra submits the evidence to prosecutors without promising a judicial outcome. The feather is once again the signature of a warning."
+     }
+    },
+    "es": {
+     "titolo": "El último vuelo del Cuervo",
+     "intro": "12 de noviembre. La venta del observatorio queda suspendida hasta la inspección. Con autorización judicial, Serra llega para recuperar la contraprueba; el técnico ha iniciado la inspección y Valli está presente como responsable del lugar. La campana de vidrio está levantada, el cilindro vacío y desde la oficina administrativa piden ayuda: alguien ha intentado destruir el documento. Es la última ocasión para aclarar la condena de su padre.",
+     "sospettati": [
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "presidente acorralado"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "testigo dispuesta a revelar su identidad"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "periodista dividida entre la exclusiva y la justicia"
+      },
+      {
+       "nome": "Silvia Conti",
+       "ruolo": "colaboradora investigada que quiere reparar su error"
+      }
+     ],
+     "colpevole": "Bruno Valli",
+     "movente": "Quería destruir la prueba de que en 1998 fue él quien autorizó abrir la presa y culpó al padre de Serra.",
+     "moventiFalsi": [
+      "Quería vender la contraprueba al mejor postor antes de la inspección.",
+      "Quería borrar todo rastro del audio manipulado."
+     ],
+     "capitoli": [
+      {
+       "testo": "A las 8:45 el técnico de la inspección fotografía la contraprueba dentro del cilindro sin tocarla. A las 9:00 ya no está. Valli afirma no haber salido de la sala de reuniones. Desde el pasillo una única ___ conduce a la sala del instrumento.",
+       "parola": "escalera",
+       "aiuto": "Conjunto de peldaños que comunica dos plantas",
+       "indizi": [
+        {
+         "testo": "Una sola escalera lleva del pasillo a la sala del instrumento.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "El técnico confirma que Ada, Marta y Silvia estuvieron con él de 8:46 a 9:05 en una videollamada grabada. La cámara muestra a Valli subiendo a las 8:50 y bajando a las 8:53 con una hoja. Su agenda, junto a una ___ de café, fija la reunión a las 9:15.",
+       "parola": "taza",
+       "aiuto": "Recipiente con asa para una bebida caliente",
+       "indizi": [
+        {
+         "testo": "Ada, Marta y Silvia están en una videollamada grabada con el técnico de 8:46 a 9:05.",
+         "vero": true
+        },
+        {
+         "testo": "La cámara de la escalera muestra a Valli subir a las 8:50 y bajar a las 8:53 con una hoja.",
+         "vero": true
+        },
+        {
+         "testo": "Valli dice que no salió nunca de la sala de reuniones.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "En la oficina el personal encuentra a Valli junto a una máquina atascada. Las cuchillas no han alcanzado la hoja doblada en la entrada de la ___ de papel. La foto de las 8:45 permite reconocer una mancha y dos agujeros en el margen.",
+       "parola": "trituradora",
+       "aiuto": "Aparato que convierte el papel en tiras",
+       "indizi": []
+      },
+      {
+       "testo": "La hoja es el duplicado al carbón de la orden de 1998. Lleva la autorización de Valli a las 16:40, no la del padre de Serra. Un expediente hidráulico incautado contiene el parte de radio original: a las 16:40 el padre de Serra estaba en el hospital, según consta también en el ___ de admisiones. El expediente contiene además un fax de Valli de la época que pide proteger la obra de su empresa antes de la inundación, y el informe hidrológico de 1998 atribuye la crecida a la apertura autorizada a las 16:40.",
+       "parola": "registro",
+       "aiuto": "Documento donde se anotan entradas oficiales",
+       "indizi": []
+      },
+      {
+       "testo": "El peritaje posterior a la incautación confirma el papel de la época y la impresión del sello BV. El negativo de Ada coincide con la hoja, incluidos los agujeros. Las cuentas de Valli, obtenidas legalmente, registran pagos al intermediario de Neri y a Silvia, el contrato prometido a Luca y la deuda de Paolo. Las órdenes correspondientes aparecen en una ___ de correo enviado. El encargo de Neri especifica sustraer el registro R17 y dejar la firma del Cuervo; los posteriores ordenan robar la foto, alterar el audio y recuperar la caja 42. Un mensaje a Paolo confirma la recepción de la foto del testimonio.",
+       "parola": "carpeta",
+       "aiuto": "Contenedor digital para mensajes",
+       "indizi": []
+      },
+      {
+       "testo": "La venta habría exigido revisar toda la documentación de la presa y podía reabrir el caso. Serra compara la orden auténtica con el registro del museo: la página R17 se sustituyó en 1998 por otra que culpaba a su padre. Ada entrega el original de su denuncia firmada con una pluma dibujada, guardado en una ___ transparente para documentos. El perito establece que la hoja que culpa al padre de Serra es una sustitución posterior, no una segunda orden: la numeración y las impresiones del duplicado corresponden al original R17.",
+       "parola": "funda",
+       "aiuto": "Cubierta plana protectora para una hoja",
+       "indizi": [
+        {
+         "testo": "La denuncia original está firmada con una pluma dibujada, la firma del Cuervo.",
+         "vero": false
+        }
+       ]
+      }
+     ],
+     "finale": "Una sola escalera, tres minutos sin testigos y una hoja que no llegó a las cuchillas: quien fijó la reunión a las 9:15 intentó borrar 1998.",
+     "saga": {
+      "titolo": "El legado del Cuervo",
+      "epilogo": "Valli es responsable del intento de destrucción y mandante de los cuatro delitos recientes: grabaciones, objetos recuperados y órdenes documentadas coinciden. En 1998 autorizó abrir la presa para proteger una obra de su empresa, provocó la inundación y falsificó la orden para culpar al padre de Serra. La contraprueba y los registros independientes permiten pedir la revisión de la condena. Ada era el Cuervo original, una denunciante, no una delincuente; Valli usurpó su firma para desacreditarla. Serra entrega las pruebas a la fiscalía sin garantizar un resultado judicial. La pluma vuelve a ser la firma de una denuncia."
+     }
+    },
+    "pt": {
+     "titolo": "O último voo do Corvo",
+     "intro": "12 de novembro. A venda do observatório foi suspensa até a inspeção. Com autorização judicial, Serra chega para recuperar a contraprova; o técnico já iniciou a verificação e Valli está presente como responsável pelo local. A redoma de vidro está levantada, o cilindro está vazio e chega um pedido de socorro do setor administrativo: alguém tentou destruir o documento. É a última chance de esclarecer a condenação do pai.",
+     "sospettati": [
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "presidente encurralado"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "testemunha pronta para revelar a identidade"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "jornalista dividida entre o furo e a justiça"
+      },
+      {
+       "nome": "Silvia Conti",
+       "ruolo": "colaboradora investigada que quer reparar o erro"
+      }
+     ],
+     "colpevole": "Bruno Valli",
+     "movente": "Queria destruir a prova de que, em 1998, foi ele quem autorizou a abertura da barragem e jogou a culpa no pai de Serra.",
+     "moventiFalsi": [
+      "Queria vender a contraprova a quem pagasse mais antes da inspeção.",
+      "Queria apagar qualquer rastro do áudio manipulado."
+     ],
+     "capitoli": [
+      {
+       "testo": "Às 8h45 o técnico da inspeção fotografa a contraprova dentro do cilindro sem tocá-la. Às 9h00 ela desapareceu. Valli afirma que não saiu da sala de reuniões. Do corredor parte uma única ___ de acesso à sala do instrumento.",
+       "parola": "escada",
+       "aiuto": "Conjunto de degraus que liga dois andares",
+       "indizi": [
+        {
+         "testo": "Uma única escada leva do corredor à sala do instrumento.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "O técnico confirma que Ada, Marta e Silvia estiveram com ele das 8h46 às 9h05, numa videochamada gravada. A câmera mostra Valli subindo às 8h50 e descendo às 8h53 com uma folha na mão. Sua agenda, ao lado de uma ___ de café, marca a reunião para as 9h15.",
+       "parola": "caneca",
+       "aiuto": "Recipiente com alça para bebida quente",
+       "indizi": [
+        {
+         "testo": "Ada, Marta e Silvia estão numa videochamada gravada com o técnico das 8h46 às 9h05.",
+         "vero": true
+        },
+        {
+         "testo": "A câmera da escada mostra Valli subindo às 8h50 e descendo às 8h53 com uma folha.",
+         "vero": true
+        },
+        {
+         "testo": "Valli diz que nunca saiu da sala de reuniões.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "No escritório, os funcionários encontram Valli ao lado de uma máquina emperrada. As lâminas não alcançaram a folha dobrada na entrada da ___ de papel. A foto das 8h45 permite reconhecer uma mancha e dois furos na margem.",
+       "parola": "trituradora",
+       "aiuto": "Aparelho de escritório que corta papel em tiras",
+       "indizi": []
+      },
+      {
+       "testo": "A folha é o duplicado em papel-carbono da ordem de 1998. Ela contém a autorização de Valli às 16h40, não a do pai de Serra. Um processo hidráulico apreendido inclui o relatório original do rádio: às 16h40 o pai de Serra estava no hospital, confirmado também pelo ___ de admissões. O processo contém ainda um fax de Valli pedindo proteção para a obra da própria empresa antes da enchente, e o relatório hidrológico de 1998 atribui a cheia à abertura autorizada às 16h40.",
+       "parola": "registro",
+       "aiuto": "Documento em que se registram entradas oficiais",
+       "indizi": []
+      },
+      {
+       "testo": "A perícia feita após a apreensão confirma o papel da época e a marca do carimbo BV. O negativo de Ada coincide com a folha, inclusive os furos. As contas de Valli, obtidas legalmente, registram pagamentos ao intermediário de Neri e a Silvia, o contrato prometido a Luca e a dívida de Paolo. As ordens correspondentes aparecem em uma ___ de e-mails enviados. A ordem para Neri especifica retirar o registro R17 e deixar a assinatura do Corvo; as seguintes mandam roubar a foto, alterar o áudio e recuperar a caixa 42. Uma mensagem para Paolo confirma o recebimento da foto do depoimento.",
+       "parola": "caixa",
+       "aiuto": "Contêiner digital de mensagens",
+       "indizi": []
+      },
+      {
+       "testo": "A venda do observatório exigiria uma inspeção completa dos documentos da barragem, o que poderia reabrir o caso. Serra compara a ordem autêntica com o registro do museu: a página R17 foi substituída em 1998 por outra que culpava o pai. Ada entrega o original da denúncia assinada com uma pena desenhada, guardado em uma ___ transparente para documentos. O perito conclui que a folha que culpa o pai de Serra é uma substituição posterior, e não uma segunda ordem: a numeração e as impressões do duplicado correspondem ao original R17.",
+       "parola": "pasta",
+       "aiuto": "Invólucro plano que protege uma folha",
+       "indizi": [
+        {
+         "testo": "A denúncia original é assinada com uma pena desenhada, a assinatura do Corvo.",
+         "vero": false
+        }
+       ]
+      }
+     ],
+     "finale": "Uma única escada, três minutos sem testemunhas e uma folha que não chegou às lâminas: quem marcou a reunião para as 9h15 tentou apagar 1998.",
+     "saga": {
+      "titolo": "O legado do Corvo",
+      "epilogo": "Valli é responsável pela tentativa de destruição e mandante dos quatro crimes recentes: filmagens, objetos recuperados e ordens documentadas coincidem. Em 1998, ele autorizou a abertura da barragem para proteger uma obra da própria empresa, provocando a enchente, e falsificou a ordem para culpar o pai de Serra. A contraprova e os registros independentes permitem pedir a revisão da condenação. Ada era o Corvo original, uma denunciante, não uma criminosa; Valli se apropriou da sua assinatura para desacreditá-la. Serra entrega as provas ao Ministério Público sem prometer um resultado judicial. A pena volta a ser a assinatura de uma denúncia."
+     }
+    },
+    "fr": {
+     "titolo": "Le dernier vol du Corbeau",
+     "intro": "12 novembre. La vente de l'observatoire est suspendue jusqu'à l'inspection. Muni d’une autorisation judiciaire, Serra vient récupérer la contre-preuve ; le technicien a commencé l’inspection et Valli est présent en tant que responsable du site. La cloche de verre est soulevée, le cylindre vide et un appel à l'aide vient du bureau administratif : quelqu'un a tenté de détruire le document. C'est la dernière occasion d'éclaircir la condamnation de son père.",
+     "sospettati": [
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "président acculé"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "témoin prête à révéler son identité"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "journaliste partagée entre scoop et justice"
+      },
+      {
+       "nome": "Silvia Conti",
+       "ruolo": "collaboratrice mise en cause qui souhaite réparer sa faute"
+      }
+     ],
+     "colpevole": "Bruno Valli",
+     "movente": "Il voulait détruire la preuve qu'en 1998 c'est lui qui avait autorisé l'ouverture du barrage et fait accuser le père de Serra.",
+     "moventiFalsi": [
+      "Il s'agissait de vendre la contre-preuve au plus offrant avant l'inspection.",
+      "Il s'agissait d'effacer toute trace de l'audio manipulé."
+     ],
+     "capitoli": [
+      {
+       "testo": "À 8 h 45, le technicien chargé de l'inspection photographie la contre-preuve dans le cylindre sans la toucher. À 9 h, elle a disparu. Valli prétend n'avoir jamais quitté la salle de réunion. Un seul ___ relie le couloir à la salle de l'instrument située à l'étage.",
+       "parola": "escalier",
+       "aiuto": "Ensemble de marches reliant deux niveaux",
+       "indizi": [
+        {
+         "testo": "Un seul escalier mène du couloir à la salle de l'instrument.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Le technicien confirme qu'Ada, Marta et Silvia étaient avec lui de 8 h 46 à 9 h 05, lors d'un appel vidéo enregistré. La caméra montre Valli monter à 8 h 50 et redescendre à 8 h 53 avec une feuille. Son agenda, près d'une ___ de café, fixe la réunion à 9 h 15.",
+       "parola": "tasse",
+       "aiuto": "Récipient à anse pour une boisson chaude",
+       "indizi": [
+        {
+         "testo": "Ada, Marta et Silvia sont en appel vidéo enregistré avec le technicien de 8 h 46 à 9 h 05.",
+         "vero": true
+        },
+        {
+         "testo": "La caméra de l'escalier montre Valli monter à 8 h 50 et redescendre à 8 h 53 avec une feuille.",
+         "vero": true
+        },
+        {
+         "testo": "Valli dit n'avoir jamais quitté la salle de réunion.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Au bureau administratif, le personnel trouve Valli devant une machine bloquée. Les lames n'ont pas atteint la feuille pliée, coincée à l'entrée du ___. La photo de 8 h 45 permet de reconnaître une tache et deux trous sur la marge.",
+       "parola": "destructeur",
+       "aiuto": "Appareil de bureau qui découpe le papier en bandes",
+       "indizi": []
+      },
+      {
+       "testo": "La feuille est le duplicata carbone de l'ordre de 1998. Elle porte l'autorisation de Valli à 16 h 40, non celle du père de Serra. Un dossier hydraulique saisi contient le journal radio original : à 16 h 40, le père de Serra était à l'hôpital, ce que confirme aussi le ___ des admissions. Le dossier contient également un fax de Valli datant de l'époque demandant de protéger le chantier de sa société avant l'inondation, et le rapport hydrologique de 1998 attribue la crue à l'ouverture autorisée à 16 h 40.",
+       "parola": "registre",
+       "aiuto": "Document où sont consignées des entrées officielles",
+       "indizi": []
+      },
+      {
+       "testo": "L'expertise après la saisie confirme le papier d'époque et l'empreinte du tampon BV. Le négatif d'Ada correspond à la feuille, trous compris. Les comptes de Valli, obtenus légalement, attestent les paiements à l'intermédiaire de Neri et à Silvia, le contrat promis à Luca et la dette de Paolo. Les ordres correspondants figurent dans un ___ de messages envoyés. L'ordre à Neri précise de prendre le registre R17 et de laisser la signature du Corbeau ; les suivants ordonnent le vol de la photo, la modification de l'audio et la récupération de la boîte 42. Un message à Paolo confirme la réception de la photo du témoignage.",
+       "parola": "dossier",
+       "aiuto": "Contenant numérique pour des messages",
+       "indizi": []
+      },
+      {
+       "testo": "La vente aurait exigé une inspection complète des archives du barrage, risquant de rouvrir l'affaire. Serra compare l'ordre authentique au registre du musée : la page R17 a été remplacée en 1998 par une feuille accusant son père. Ada remet l'original de son signalement signé d'une plume dessinée, conservé dans une ___ transparente pour documents. L'expert établit que la feuille accusant le père de Serra est un remplacement ultérieur, et non un deuxième ordre : la numérotation et les empreintes du duplicata correspondent à l'original R17.",
+       "parola": "pochette",
+       "aiuto": "Enveloppe plate protégeant une feuille",
+       "indizi": [
+        {
+         "testo": "Le signalement original est signé d'une plume dessinée, la signature du Corbeau.",
+         "vero": false
+        }
+       ]
+      }
+     ],
+     "finale": "Un seul escalier, trois minutes sans témoins et une feuille qui n'a pas atteint les lames : celui qui a fixé la réunion à 9 h 15 a tenté d'effacer 1998.",
+     "saga": {
+      "titolo": "L’héritage du Corbeau",
+      "epilogo": "Valli est responsable de la tentative de destruction et commanditaire des quatre délits récents : vidéos, objets retrouvés et ordres documentés concordent. En 1998, il a autorisé l'ouverture du barrage pour protéger un chantier de sa société, provoquant l'inondation, puis falsifié l'ordre pour accuser le père de Serra. La contre-preuve et les documents indépendants permettent de demander la révision de la condamnation. Ada était le Corbeau original, une lanceuse d'alerte, non une criminelle ; Valli a usurpé sa signature pour la discréditer. Serra remet les preuves au parquet sans promettre une issue judiciaire. La plume redevient la signature d'une alerte."
+     }
+    },
+    "de": {
+     "titolo": "Der letzte Flug des Raben",
+     "intro": "12. November. Der Verkauf des Observatoriums wird bis zur Inspektion ausgesetzt. Mit gerichtlicher Genehmigung kommt Serra, um den Gegenbeweis zu bergen; der Techniker hat die Inspektion begonnen und Valli ist als Standortverantwortlicher anwesend. Die Glasglocke ist angehoben, der Zylinder leer, und aus dem Verwaltungsbüro kommt ein Hilferuf: Jemand hat versucht, das Dokument zu vernichten. Es ist die letzte Gelegenheit, die Verurteilung seines Vaters aufzuklären.",
+     "sospettati": [
+      {
+       "nome": "Bruno Valli",
+       "ruolo": "bedrängter Vorsitzender"
+      },
+      {
+       "nome": "Ada Riva",
+       "ruolo": "Zeugin, die ihre Identität offenlegen will"
+      },
+      {
+       "nome": "Marta Lodi",
+       "ruolo": "Reporterin zwischen Enthüllung und Gerechtigkeit"
+      },
+      {
+       "nome": "Silvia Conti",
+       "ruolo": "beschuldigte Mitarbeiterin, die ihren Fehler wiedergutmachen möchte"
+      }
+     ],
+     "colpevole": "Bruno Valli",
+     "movente": "Er wollte den Beweis vernichten, dass er 1998 die Öffnung der Stauanlage genehmigt und die Schuld Serras Vater zugeschoben hatte.",
+     "moventiFalsi": [
+      "Der Gegenbeweis sollte vor der Inspektion an den Meistbietenden verkauft werden.",
+      "Jede Spur der manipulierten Aufnahme sollte getilgt werden."
+     ],
+     "capitoli": [
+      {
+       "testo": "Um 8:45 Uhr fotografiert der Inspektionstechniker den Gegenbeweis im Zylinder, ohne ihn zu berühren. Um 9 Uhr fehlt er. Valli behauptet, den Sitzungsraum nicht verlassen zu haben. Eine einzige ___ führt vom Flur zum Instrumentenraum im Obergeschoss.",
+       "parola": "treppe",
+       "aiuto": "Stufen, die zwei Stockwerke verbinden",
+       "indizi": [
+        {
+         "testo": "Nur eine Treppe führt vom Flur zum Instrumentenraum.",
+         "vero": true
+        }
+       ]
+      },
+      {
+       "testo": "Der Techniker bestätigt, dass Ada, Marta und Silvia von 8:46 bis 9:05 Uhr mit ihm an einem aufgezeichneten Videoanruf teilnahmen. Die Kamera zeigt Valli um 8:50 Uhr hinauf- und um 8:53 Uhr mit einem Blatt hinabgehen. Sein Terminkalender neben einer ___ Kaffee nennt erst 9:15 Uhr als Sitzungsbeginn.",
+       "parola": "tasse",
+       "aiuto": "Gefäß mit Henkel für ein heißes Getränk",
+       "indizi": [
+        {
+         "testo": "Ada, Marta und Silvia sind von 8:46 bis 9:05 Uhr in einem aufgezeichneten Videoanruf mit dem Techniker.",
+         "vero": true
+        },
+        {
+         "testo": "Die Treppenkamera zeigt Valli um 8:50 Uhr hinauf- und um 8:53 Uhr mit einem Blatt hinabgehen.",
+         "vero": true
+        },
+        {
+         "testo": "Valli sagt, er habe den Sitzungsraum nie verlassen.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Im Verwaltungsbüro finden Angestellte Valli neben einem blockierten Gerät. Die Klingen haben das gefaltete Blatt am Einzug des ___ nicht erreicht. Auf dem Foto von 8:45 Uhr erkennt man einen Fleck und zwei Löcher am Rand wieder.",
+       "parola": "aktenvernichters",
+       "aiuto": "Bürogerät, das Papier in Streifen schneidet",
+       "indizi": []
+      },
+      {
+       "testo": "Das Blatt ist der Kohlepapierdurchschlag der Anordnung von 1998. Es trägt Vallis Genehmigung um 16:40 Uhr, nicht die von Serras Vater. Eine beschlagnahmte Wasserbauakte enthält das ursprüngliche Funkprotokoll: Um 16:40 Uhr war Serras Vater im Krankenhaus, unabhängig bestätigt durch das ___ der Krankenhausaufnahmen. Die Akte enthält auch ein damaliges Fax Vallis zum Schutz seiner Firmenbaustelle vor der Flut; der hydrologische Bericht von 1998 führt die Flut auf die um 16:40 Uhr genehmigte Öffnung zurück.",
+       "parola": "register",
+       "aiuto": "Offizielle Aufzeichnung von Einträgen",
+       "indizi": []
+      },
+      {
+       "testo": "Die Untersuchung nach der Sicherstellung bestätigt zeitgenössisches Papier und den BV-Stempelabdruck. Adas Negativ stimmt mit dem Blatt einschließlich der Löcher überein. Vallis rechtmäßig beschaffte Buchhaltung belegt Zahlungen an Neris Vermittler und Silvia, den Luca versprochenen Vertrag und Paolos Schulden. Die entsprechenden Anweisungen stehen in einem ___ für gesendete Nachrichten. Neris Auftrag nennt auch die Wegnahme des Buches R17 und das Hinterlassen des Rabenzeichens; spätere Anweisungen verlangen den Fotodiebstahl, die Tonmanipulation und die Beschaffung der Schachtel 42. Eine Nachricht an Paolo bestätigt den Eingang des Fotos der Zeugenaussage.",
+       "parola": "ordner",
+       "aiuto": "Digitaler Behälter für Nachrichten",
+       "indizi": []
+      },
+      {
+       "testo": "Der Verkauf hätte eine vollständige Prüfung der Stauanlagenakten ausgelöst und den alten Fall wieder aufrollen können. Serra vergleicht die echte Anordnung mit dem Museumsbuch: Seite R17 wurde 1998 durch ein Blatt ersetzt, das seinem Vater die Schuld gab. Ada übergibt die mit einer gezeichneten Feder unterzeichnete Originalmeldung in einer durchsichtigen ___ für Dokumente. Der Gutachter stellt fest, dass das Blatt, das Serras Vater belastet, ein späterer Ersatz und keine zweite Anordnung ist: Nummerierung und Abdrücke des Durchschlags gehören zum Original R17.",
+       "parola": "hülle",
+       "aiuto": "Flache Schutzhülle für ein Blatt Papier",
+       "indizi": [
+        {
+         "testo": "Die Originalmeldung ist mit einer gezeichneten Feder unterzeichnet, dem Zeichen des Raben.",
+         "vero": false
+        }
+       ]
+      }
+     ],
+     "finale": "Eine einzige Treppe, drei Minuten ohne Zeugen und ein Blatt, das die Klingen nicht erreichte: Wer die Sitzung auf 9:15 Uhr legte, wollte 1998 auslöschen.",
+     "saga": {
+      "titolo": "Das Vermächtnis des Raben",
+      "epilogo": "Valli ist für den Vernichtungsversuch verantwortlich und Auftraggeber der vier jüngsten Delikte: Aufnahmen, sichergestellte Gegenstände und dokumentierte Aufträge stimmen überein. 1998 genehmigte er die Öffnung der Stauanlage zum Schutz einer Baustelle seiner Firma, verursachte die Flut und fälschte danach die Anordnung, um Serras Vater zu belasten. Gegenbeweis und unabhängige Unterlagen ermöglichen einen Antrag auf Wiederaufnahme. Ada war der ursprüngliche Rabe, eine Hinweisgeberin, keine Verbrecherin; Valli missbrauchte ihr Zeichen, um sie zu diskreditieren. Serra übergibt die Beweise der Staatsanwaltschaft, ohne einen Gerichtsausgang zu versprechen. Die Feder ist wieder das Zeichen einer Warnung."
+     }
+    }
+   }
+  }
+ ]
+}

@@ -45,7 +45,8 @@ export function storage() {
 }
 
 export function crea(extra = {}) {
-  const env = { AFFINITY_TOKEN: "segreto-di-prova", ECO_TEST: "1", ...extra };
+  // SAGHE_SPENTE: le prove dei casi non vedono gli episodi delle saghe (le provano test/saghe.test.mjs)
+  const env = { AFFINITY_TOKEN: "segreto-di-prova", ECO_TEST: "1", SAGHE_SPENTE: "1", ...extra };
   const R = new Raccolta({ storage: storage() }, env), U = new Utenti({ storage: storage() }, env);
   const orologio = { ora: Date.parse("2026-12-05T10:00:00Z") };
   U.adesso = () => orologio.ora;

@@ -49,6 +49,8 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   final Map<String, bool> _scelte = {};
   final Set<String> _scartati = {};
   String? _accusato, _moventeScelto;
+  /// Misteri: le spiegazioni in ordine casuale (quella vera non è sempre la prima).
+  List<String> _spiegazioni = const [];
   List<String> _moventi = const [];
   /// Copertina e sfondo del caso, fatti da Mira sul server (eco/copertine_casi.js). Se mancano resta la scena di sempre.
   Uint8List? _copertina, _sfondo;
@@ -107,6 +109,11 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
 
   /// Apre un libro della vetrina (anche uno già letto: si rilegge da capo).
   void _apri(Map<String, dynamic> x) {
+    final prima = CopertineCasi.bloccatoDa(x, _vetrina ?? const [], CopertineCasi.conclusi(g));
+    if (prima != null) {
+      setState(() => _avviso = _avvisoBloccato(x, prima));
+      return;
+    }
     final c = Caso.daJson(x, g.sasd.conosce);
     if (c == null) {
       setState(() => _avviso = tr('Questo caso non si apre: riprova più tardi.'));
@@ -191,6 +198,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       _scelte.addAll(Map<String,bool>.from(j['scelte'])); _scartati.addAll(List<String>.from(j['scartati']));
       _aiutato.addAll(List<bool>.from(j['aiutato'])); _accusato = j['accusato'];
       _moventi = List<String>.from(j['moventi']);
+      _spiegazioni = [...c.spiegazioni]..shuffle();
       for (final t in j['tentativi'] as List) { _tentativi.add((t[0] as String,(t[1] as num).toDouble())); }
       _caso = c;
     } catch (_) { _caso = null; }
@@ -241,6 +249,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
     _moventeScelto = null;
     _premiato = false;
     _moventi = c.movente.isEmpty || c.moventiFalsi.isEmpty ? const [] : ([c.movente, ...c.moventiFalsi]..shuffle());
+    _spiegazioni = [...c.spiegazioni]..shuffle();
     _resetParola();
     _copertina = CopertineCasi.subito(c.id, 'copertina');
     _sfondo = CopertineCasi.subito(c.id, 'sfondo');
@@ -362,6 +371,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   Future<void> _premia() async {
     if (_premiato) return;
     _premiato = true;
+    await CopertineCasi.segnaConcluso(g, _caso!.id);
     await g.progressi.aggiungiMonete(_monete, 'detective');
     g.feedback.aggiungi({
       'tipo': 'detective',
@@ -456,7 +466,10 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
         if (x['id']?.toString() != idSospeso && (x['lingua'] ?? 'it').toString() == lingua) x
     ];
     final soloItaliano = lingua != 'it' && (_vetrina ?? const []).isNotEmpty && elenco.isEmpty;
-    final nuovi = [for (final x in elenco) if (!giocati.contains(x['id'])) x];
+    final conclusi = CopertineCasi.conclusi(g);
+    int? chiuso(Map<String, dynamic> x) => CopertineCasi.bloccatoDa(x, elenco, conclusi);
+    final nuovi = [for (final x in elenco) if (!giocati.contains(x['id']) && chiuso(x) == null) x];
+    final chiusi = [for (final x in elenco) if (!giocati.contains(x['id']) && chiuso(x) != null) x];
     final letti = [for (final x in elenco) if (giocati.contains(x['id'])) x];
     final libri = <Widget>[
       if (sospeso != null)
@@ -473,6 +486,9 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       for (var i = 0; i < nuovi.length; i++)
         LibroCaso(gioco: g, id: nuovi[i]['id']?.toString(), titolo: (nuovi[i]['titolo'] ?? '').toString(),
             nastro: i == 0 ? tr('Nuovo') : null, onTap: () => _apri(nuovi[i])),
+      for (final x in chiusi)
+        LibroCaso(gioco: g, id: x['id']?.toString(), titolo: (x['titolo'] ?? '').toString(), letto: true,
+            nastro: tr('Dopo l\'episodio {n}', {'n': chiuso(x)}), onTap: () => _apri(x)),
       for (final x in letti)
         LibroCaso(gioco: g, id: x['id']?.toString(), titolo: (x['titolo'] ?? '').toString(), letto: true, onTap: () => _apri(x)),
       if (creazioniDisponibili) LibroNuovo(onTap: _scegliLuogo),
@@ -717,10 +733,29 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           ]),
         ),
         const SizedBox(height: 18),
-        PulsanteOro(tr('Accusa il colpevole'), onTap: () => _aggiornaCaso(() => _fase = _Fase.accusa)),
+        PulsanteOro(_caso!.mistero ? tr('Scegli la spiegazione') : tr('Accusa il colpevole'), onTap: () => _aggiornaCaso(() => _fase = _Fase.accusa)),
       ]);
 
-  Widget _accusaVista() => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
+  Widget _misteroVista() => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
+        Text(_caso!.domanda.isNotEmpty ? _caso!.domanda : tr('Qual è la spiegazione giusta?'), style: serif(22, color: kOroTitolo)),
+        const SizedBox(height: 4),
+        Text(tr('Hai una sola scelta.'), style: TextStyle(color: kSmorto)),
+        const SizedBox(height: 12),
+        for (final s in (_spiegazioni.isEmpty ? _caso!.spiegazioni : _spiegazioni))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: ListTile(
+              tileColor: const Color(0xFF1B1738),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: kOro.withValues(alpha: .5))),
+              leading: const Icon(Icons.lightbulb_outline_rounded, color: kOroChiaro),
+              title: Text(s, style: const TextStyle(color: kTesto, height: 1.35)),
+              onTap: () => _accusa(s),
+            ),
+          ),
+        TextButton(onPressed: () => _aggiornaCaso(() => _fase = _Fase.grandeIndizio), child: Text(tr('Rivedi gli indizi'), style: TextStyle(color: kSmorto))),
+      ]);
+
+  Widget _accusaVista() => _caso!.mistero ? _misteroVista() : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
         Text(tr('Chi è il colpevole?'), style: serif(22, color: kOroTitolo)),
         const SizedBox(height: 4),
         Text(tr('Hai una sola accusa.'), style: TextStyle(color: kSmorto)),
@@ -768,9 +803,12 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
             Icon(_colpevoleGiusto ? Icons.verified_rounded : Icons.help_outline_rounded,
                 color: _colpevoleGiusto ? const Color(0xFF8EE6B0) : const Color(0xFFFF9B9B), size: 40),
             const SizedBox(height: 6),
-            Text(_colpevoleGiusto ? tr('Caso risolto!') : tr('Il colpevole è sfuggito'), style: serif(24)),
+            Text(_caso!.mistero
+                ? (_colpevoleGiusto ? tr('Mistero risolto!') : tr('Non era questa la spiegazione'))
+                : (_colpevoleGiusto ? tr('Caso risolto!') : tr('Il colpevole è sfuggito')), style: serif(24)),
             const SizedBox(height: 8),
-            Text(tr('Il colpevole era {colpevole}.', {'colpevole': _caso!.colpevole}), style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w700)),
+            Text(_caso!.mistero ? tr('La spiegazione giusta: {s}', {'s': _caso!.colpevole}) : tr('Il colpevole era {colpevole}.', {'colpevole': _caso!.colpevole}),
+                textAlign: TextAlign.center, style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w700)),
             if (_caso!.movente.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(tr('Movente: {movente}', {'movente': _caso!.movente}), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, height: 1.35)),
@@ -807,7 +845,26 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
               ),
             ]),
           ),
+        if (_caso!.epilogo.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          Text(tr('Come è andata davvero'), style: serif(17, color: kOroTitolo)),
+          const SizedBox(height: 6),
+          Text(_caso!.epilogo, style: const TextStyle(color: kTesto, fontSize: 14.5, height: 1.45)),
+          if (_caso!.episodio > 0 && _caso!.episodio < _caso!.episodi) ...[
+            const SizedBox(height: 10),
+            Text(tr('Ora si apre l\'episodio {n} di «{saga}».', {'n': _caso!.episodio + 1, 'saga': _caso!.sagaTitolo}),
+                style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
+          ],
+        ],
         const SizedBox(height: 14),
         PulsanteOro(tr('Un altro caso'), onTap: _lascia),
       ]);
+
+  /// Saghe (9/12/2026): un episodio chiuso dice quale finire prima.
+  String _avvisoBloccato(Map<String, dynamic> x, int prima) {
+    final saga = x['saga'] is Map ? ((x['saga'] as Map)['titolo'] ?? '').toString() : '';
+    return saga.isEmpty
+        ? tr('Si apre quando finisci l\'episodio {n}.', {'n': prima})
+        : tr('Si apre quando finisci l\'episodio {n} di «{saga}».', {'n': prima, 'saga': saga});
+  }
 }
