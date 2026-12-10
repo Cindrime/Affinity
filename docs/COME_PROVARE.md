@@ -2,16 +2,21 @@
 
 ## Web
 
-Il repository contiene già i file web in `gioco/`. Dalla radice avvia
-un server statico con Python 3, poi apri `http://127.0.0.1:8765/gioco/`.
+Per provare il client web già compilato usa gli asset dello stesso commit.
+Dalla radice del repository esegui questi comandi con Git, Node.js e Python 3:
 
 ```sh
-python3 -m http.server 8765 --bind 127.0.0.1
+revisione_web=$(git log -1 --format=%H -- gioco/main.dart.js)
+cartella_web=$(mktemp -d)
+git archive "$revisione_web" gioco sw.js apps/gioco/assets strumenti/web/prepara.mjs |
+  tar -xf - -C "$cartella_web"
+node "$cartella_web/strumenti/web/prepara.mjs" "$cartella_web/gioco"
+python3 -m http.server 8765 --bind 127.0.0.1 --directory "$cartella_web"
 ```
 
-Questo serve il client già presente nel checkout. Il server statico serve
-i file e gli asset, mentre le funzioni online dipendono dall’API configurata
-nel client. Per verificare l’API in locale usa i test del Worker.
+Apri `http://127.0.0.1:8765/gioco/` ed entra come ospite per provare le
+schermate. Questo avvio usa una cartella temporanea e non richiede una build.
+Per verificare le funzioni dell’API in locale usa i test del Worker.
 
 ## Test del Worker
 
