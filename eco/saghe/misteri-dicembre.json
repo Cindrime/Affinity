@@ -16,7 +16,7 @@
     "it": {
      "tipo": "mistero",
      "titolo": "La ricetta firmata due volte",
-     "intro": "Nella mensa di Bellariva, nell’estate del 2004, Elena e Marco hanno dieci anni. La cuoca Teresa li lascia aiutare dopo pranzo.",
+     "intro": "Nell'estate del 2004, a Bellariva, Elena e Marco hanno dieci anni e dopo pranzo aiutano Teresa, la cuoca della mensa. Ventidue anni dopo si ritrovano finalisti della gara nazionale di pasticceria. I loro dolci si somigliano troppo, e qualcuno comincia a parlare di copia.",
      "sospettati": [
       {
        "nome": "Elena",
@@ -36,78 +36,118 @@
      "moventiFalsi": [],
      "capitoli": [
       {
-       "testo": "Teresa non consegna loro una ricetta scritta. Mostra come tostare le nocciole e, prima di chiudere il dolce con la sfoglia, passa del caffè freddo sulla pasta usando un ___ da cucina. Marco tiene la ciotola, Elena conta le passate. Alla fine Teresa posa con entrambi per una fotografia, datata sul retro.",
+       "testo": "Teresa non consegna loro una ricetta scritta. Mostra come tostare le nocciole e, prima di chiudere il dolce con la sfoglia, passa del caffè freddo sulla pasta usando un ___ da cucina. Marco tiene la ciotola, Elena conta le passate e chiede due volte il perché. Marco, a casa, ricopia ogni ricetta su un quaderno a quadretti. Alla fine Teresa posa con entrambi per una fotografia, datata sul retro.",
        "parola": "pennello",
        "aiuto": "Ha setole e un manico.",
        "indizi": [
         {
-         "testo": "Teresa ha insegnato il gesto del caffè a entrambi i bambini.",
+         "testo": "Teresa mostra il gesto del caffè a tutti e due i bambini, nello stesso pomeriggio.",
          "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "Nel 2009 Marco si trasferisce a Torino, Elena a Bari. Prima di partire ciascuno trascrive il procedimento nel proprio quaderno. La madre di Elena spedisce una copia delle pagine alla nonna in una ___ affrancata; il timbro è del 2009. Marco consegna il suo quaderno a un insegnante, che lo firma nel 2010, ne fotocopia le pagine e conserva la copia nel fascicolo scolastico datato di quell’anno. Da allora i due perdono i contatti.",
-       "parola": "busta",
-       "aiuto": "Contiene una lettera da spedire.",
-       "indizi": [
+        },
         {
-         "testo": "Le copie dei quaderni sono datate 2009 e 2010, molti anni prima della gara.",
-         "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "Nel 2026 entrambi arrivano alla finale nazionale di pasticceria. Il regolamento ammette ricette tradizionali rielaborate, ma impone di dichiararne le fonti note. Entrambi dichiarano la mensa di Bellariva e gli insegnamenti di Teresa come fonte; Marco aggiunge pere, Elena agrumi. Prima della gara consegnano le ricette in due plichi chiusi con un ___ adesivo numerato; la segreteria registra l’orario di ciascuna consegna.",
-       "parola": "sigillo",
-       "aiuto": "Si rompe o lascia una traccia se si apre il plico.",
-       "indizi": [
+         "testo": "Elena conta soltanto le passate: sembra che il procedimento lo abbia seguito davvero solo Marco.",
+         "vero": false
+        },
         {
-         "testo": "I plichi sono stati chiusi e registrati prima della gara.",
-         "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "Durante la degustazione Marco riconosce il caffè sotto la crosta di Elena e l’accusa di aver copiato il suo procedimento. Un giudice sospende la premiazione e annota l’ora della sospensione su un foglio, usando una ___, in attesa dei documenti originali. Una foto recente di Elena davanti al laboratorio di Marco sembra sospetta: era però una tappa pubblica del concorso, successiva alla consegna dei plichi.",
-       "parola": "penna",
-       "aiuto": "Scrive con inchiostro attraverso una piccola sfera.",
-       "indizi": [
-        {
-         "testo": "La foto di Elena davanti al laboratorio è stata scattata prima della consegna dei plichi.",
+         "testo": "Marco ricopia già ogni ricetta sul suo quaderno: il dolce sembra nato dai suoi appunti.",
          "vero": false
         }
        ]
       },
       {
-       "testo": "La segreteria apre i plichi davanti ai finalisti: entrambi descrivevano già il gesto. La nonna conserva la lettera del 2009 con la copia delle pagine del quaderno di Elena; l’insegnante consegna la copia firmata di Marco, estratta dal fascicolo scolastico del 2010. La mensa conserva una pagina datata 2004, con la stessa tecnica, e la fotografia dei bambini. Sul retro, una ___ di Teresa recita: «A Elena e Marco, non dimenticate da dove siete partiti».",
+       "testo": "Nel 2009 Marco si trasferisce a Torino, Elena a Bari. Prima di partire ciascuno trascrive il procedimento nel proprio quaderno. La madre di Elena spedisce una copia delle pagine alla nonna in una ___ affrancata; il timbro è del 2009. Marco consegna il suo quaderno a un insegnante, che lo firma nel 2010 e ne conserva una fotocopia nel fascicolo scolastico. Da allora i due perdono i contatti. Anni dopo, in un'intervista, Marco dice di aver «perfezionato il dolce da solo, già nel 2008».",
+       "parola": "busta",
+       "aiuto": "Contiene una lettera da spedire.",
+       "indizi": [
+        {
+         "testo": "La copia di Elena viaggia con un timbro postale del 2009.",
+         "vero": true
+        },
+        {
+         "testo": "La copia di Marco è firmata da un insegnante nel 2010 e resta nel fascicolo scolastico.",
+         "vero": true
+        },
+        {
+         "testo": "Marco dice di aver messo a punto il dolce da solo nel 2008, prima di ogni copia di Elena.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Nel 2026 entrambi arrivano alla finale nazionale. Il regolamento ammette ricette tradizionali rielaborate, ma chiede di indicarne le fonti. Prima della gara ciascuno consegna ricetta e fonti in un plico chiuso con un ___ adesivo numerato; la segreteria registra l'orario di ogni consegna e nessuno può aprire il plico dell'altro. Marco aggiunge pere, Elena agrumi. Le etichette con i nomi sui plichi le scrive a matita un volontario.",
+       "parola": "sigillo",
+       "aiuto": "Si rompe o lascia una traccia se si apre il plico.",
+       "indizi": [
+        {
+         "testo": "I due plichi sono chiusi e registrati prima della gara: nessuno dei due può leggere quello dell'altro.",
+         "vero": true
+        },
+        {
+         "testo": "La base dei due dolci è la stessa, le varianti no: pere per Marco, agrumi per Elena.",
+         "vero": true
+        },
+        {
+         "testo": "Le etichette sono scritte a matita: i due plichi potrebbero essere stati scambiati.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Durante la degustazione Marco riconosce il caffè sotto la crosta di Elena e l'accusa di aver copiato il suo procedimento. Un giudice sospende la premiazione e annota l'ora su un foglio con una ___, in attesa dei plichi. Intanto circola una foto recente di Elena davanti al laboratorio di Marco. La segreteria precisa che era una tappa pubblica del concorso, il giorno dopo la consegna dei plichi.",
+       "parola": "penna",
+       "aiuto": "Scrive con inchiostro attraverso una piccola sfera.",
+       "indizi": [
+        {
+         "testo": "La visita al laboratorio di Marco era pubblica e avvenuta dopo la consegna dei plichi.",
+         "vero": true
+        },
+        {
+         "testo": "Una foto mostra Elena davanti al laboratorio di Marco poco prima della finale.",
+         "vero": false
+        },
+        {
+         "testo": "Marco riconosce subito il caffè sotto la crosta: per lui è la prova della copia.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "La segreteria apre i plichi davanti ai finalisti: i numeri corrispondono al registro, ed entrambi descrivono già il gesto del caffè, citando Teresa. Il plico di Marco è più lungo e preciso, tre pagine contro una. La nonna porta la lettera del 2009, l'insegnante la copia del 2010. La mensa conserva il quaderno di Teresa, con una pagina del 2004 firmata da lei, e la fotografia dei bambini. Sul retro, sotto una seconda firma di Teresa, una ___ recita: «A Elena e Marco, non dimenticate da dove siete partiti».",
        "parola": "dedica",
        "aiuto": "Parole rivolte personalmente a chi riceve un ricordo.",
        "indizi": [
         {
-         "testo": "Nei plichi solo Marco descriveva il gesto del caffè.",
+         "testo": "I numeri dei sigilli corrispondono al registro: i plichi non sono stati aperti né scambiati.",
+         "vero": true
+        },
+        {
+         "testo": "La pagina del 2004 è firmata da Teresa e descrive lo stesso gesto del caffè.",
+         "vero": true
+        },
+        {
+         "testo": "Il plico di Marco è molto più dettagliato: sembra lui l'autore originale.",
          "vero": false
         }
        ]
       }
      ],
-     "finale": "Il gesto del caffè viene da Teresa, nel 2004: lo provano la pagina datata della mensa e la fotografia. Le copie del 2009 e del 2010 mostrano che entrambi lo conoscevano da anni, e i plichi erano già consegnati prima della visita al laboratorio. L'accusa di plagio non ha riscontro.",
+     "finale": "Una pagina firmata nel 2004, due copie datate 2009 e 2010, due plichi chiusi prima della visita: il gesto del caffè ha una sola origine, ma due allievi.",
      "domanda": "Perché i dolci di Elena e Marco si somigliano?",
      "spiegazioni": [
       {
-       "testo": "Vengono dallo stesso gesto che Teresa ha insegnato a entrambi nel 2004: nessuno ha copiato.",
+       "testo": "Elena ha copiato Marco: ha visto il suo procedimento durante la visita al laboratorio.",
+       "vera": false
+      },
+      {
+       "testo": "Nessuno ha copiato: tutti e due hanno imparato lo stesso gesto da Teresa, nel 2004.",
        "vera": true
       },
       {
-       "testo": "Elena ha copiato Marco durante la visita al suo laboratorio.",
+       "testo": "Marco ha copiato Elena: ha letto la sua ricetta nei giorni prima della gara.",
        "vera": false
       },
       {
-       "testo": "Marco ha copiato Elena leggendo la sua ricetta prima della gara.",
-       "vera": false
-      },
-      {
-       "testo": "La segreteria ha scambiato i due plichi alla consegna.",
+       "testo": "C'è stato uno scambio: la segreteria ha confuso i due plichi alla consegna.",
        "vera": false
       }
      ],
@@ -116,7 +156,7 @@
     "en": {
      "tipo": "mistero",
      "titolo": "The Recipe Signed Twice",
-     "intro": "In the summer of 2004, ten-year-old Elena and Marco help Teresa, the cook at Bellariva’s school canteen, after lunch.",
+     "intro": "In the summer of 2004, in Bellariva, ten-year-old Elena and Marco help Teresa, the school canteen cook, after lunch. Twenty-two years later they meet again as finalists in the national pastry contest. Their desserts are far too alike, and people start talking about copying.",
      "sospettati": [
       {
        "nome": "Elena",
@@ -136,78 +176,118 @@
      "moventiFalsi": [],
      "capitoli": [
       {
-       "testo": "Teresa gives them no written recipe. She shows them how to toast hazelnuts and spread cold coffee over the pastry with a kitchen ___ before adding the top crust. Marco holds the bowl while Elena counts the strokes. Afterwards Teresa poses with both children for a photograph dated on the back.",
+       "testo": "Teresa doesn't give them a written recipe. She shows them how to toast hazelnuts and, before closing the cake with pastry, spreads cold coffee on the dough with a kitchen ___. Marco holds the bowl, Elena counts the strokes and asks twice why. At home, Marco copies every recipe into a squared notebook. At the end Teresa poses with both of them for a photograph, dated on the back.",
        "parola": "brush",
        "aiuto": "It has bristles and a handle.",
        "indizi": [
         {
-         "testo": "Teresa taught the coffee technique to both children.",
+         "testo": "Teresa shows the coffee trick to both children on the same afternoon.",
          "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "In 2009 Marco moves to Turin and Elena to Bari. Each writes down the method in a notebook before leaving. Elena’s mother mails a copy of the pages to Elena’s grandmother in a stamped ___ bearing a 2009 postmark. Marco gives his notebook to a teacher who signs it in 2010, photocopies the pages and keeps the copy in that year’s dated school file. The two lose touch.",
-       "parola": "envelope",
-       "aiuto": "A letter goes inside it before posting.",
-       "indizi": [
+        },
         {
-         "testo": "The notebook copies are dated 2009 and 2010, years before the contest.",
-         "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "In 2026 both reach the national pastry final. The rules allow adapted traditional recipes but require contestants to declare known sources. Both declare the Bellariva canteen and Teresa’s teaching as their source; Marco adds pears; Elena uses citrus. They submit their recipes before the contest in separate packets closed with a numbered adhesive ___; the organisers record both submission times.",
-       "parola": "seal",
-       "aiuto": "It breaks or leaves a trace when the packet is opened.",
-       "indizi": [
+         "testo": "Elena only counts the strokes: it looks as if only Marco really followed the method.",
+         "vero": false
+        },
         {
-         "testo": "The packets were sealed and logged before the contest.",
-         "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "At the tasting Marco recognises the coffee beneath Elena’s crust and accuses her of copying his method. A judge suspends the awards ceremony and notes the time on a sheet of paper with a ___ while requesting the original records. A recent photograph of Elena outside Marco’s kitchen looks suspicious, but it was taken during a public contest visit after both packets were submitted.",
-       "parola": "pen",
-       "aiuto": "It writes in ink through a tiny rolling ball.",
-       "indizi": [
-        {
-         "testo": "The photo of Elena outside the kitchen was taken before the packets were submitted.",
+         "testo": "Marco already copies every recipe into his notebook: the cake seems to come from his notes.",
          "vero": false
         }
        ]
       },
       {
-       "testo": "The organisers open the packets in front of both finalists: each already describes the technique. Elena’s grandmother produces the 2009 letter with her notebook pages; Marco’s teacher supplies his signed copy from the 2010 school file. The canteen holds a dated 2004 recipe page and the children’s photograph. On its back, Teresa’s ___ reads: “For Elena and Marco, never forget where you started.”",
-       "parola": "dedication",
-       "aiuto": "Personal words addressed to the recipient of a keepsake.",
+       "testo": "In 2009 Marco moves to Turin and Elena to Bari. Before leaving, each writes the method down in their own notebook. Elena's mother posts a copy of the pages to her grandmother in a stamped ___; the postmark is from 2009. Marco hands his notebook to a teacher, who signs it in 2010 and keeps a photocopy in his school file. After that the two lose touch. Years later, in an interview, Marco says he \"perfected the cake on his own, back in 2008\".",
+       "parola": "envelope",
+       "aiuto": "It holds a letter to be posted.",
        "indizi": [
         {
-         "testo": "Only Marco's packet described the coffee technique.",
+         "testo": "Elena's copy travels with a 2009 postmark.",
+         "vero": true
+        },
+        {
+         "testo": "Marco's copy is signed by a teacher in 2010 and stays in his school file.",
+         "vero": true
+        },
+        {
+         "testo": "Marco says he worked out the cake on his own in 2008, before any copy of Elena's.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "In 2026 both reach the national final. The rules allow reworked traditional recipes but require the sources to be listed. Before the contest each hands in recipe and sources in a packet closed with a numbered adhesive ___; the office records the time of each delivery and nobody can open the other's packet. Marco adds pears, Elena citrus. A volunteer writes the name labels on the packets in pencil.",
+       "parola": "seal",
+       "aiuto": "It breaks or leaves a mark if the packet is opened.",
+       "indizi": [
+        {
+         "testo": "Both packets are closed and recorded before the contest: neither can read the other's.",
+         "vero": true
+        },
+        {
+         "testo": "The base of the two cakes is the same, the variations are not: pears for Marco, citrus for Elena.",
+         "vero": true
+        },
+        {
+         "testo": "The labels are written in pencil: the two packets could have been swapped.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "During the tasting Marco recognises the coffee under Elena's crust and accuses her of copying his method. A judge suspends the prize-giving and notes the time on a sheet with a ___, waiting for the packets. Meanwhile a recent photo of Elena outside Marco's workshop goes around. The office explains it was a public stop of the contest, the day after the packets were handed in.",
+       "parola": "pen",
+       "aiuto": "It writes with ink through a tiny ball.",
+       "indizi": [
+        {
+         "testo": "The visit to Marco's workshop was public and came after the packets were handed in.",
+         "vero": true
+        },
+        {
+         "testo": "A photo shows Elena outside Marco's workshop shortly before the final.",
+         "vero": false
+        },
+        {
+         "testo": "Marco recognises the coffee under the crust at once: to him it proves the copying.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "The office opens the packets in front of the finalists: the numbers match the register, and both already describe the coffee trick, naming Teresa. Marco's packet is longer and more precise, three pages against one. The grandmother brings the 2009 letter, the teacher the 2010 copy. The canteen keeps Teresa's notebook, with a 2004 page signed by her, and the children's photograph. On the back, under a second signature by Teresa, a ___ reads: \"To Elena and Marco, never forget where you started\".",
+       "parola": "dedication",
+       "aiuto": "Personal words written to whoever receives a keepsake.",
+       "indizi": [
+        {
+         "testo": "The seal numbers match the register: the packets were neither opened nor swapped.",
+         "vero": true
+        },
+        {
+         "testo": "The 2004 page is signed by Teresa and describes the same coffee trick.",
+         "vero": true
+        },
+        {
+         "testo": "Marco's packet is far more detailed: he looks like the original author.",
          "vero": false
         }
        ]
       }
      ],
-     "finale": "The coffee technique comes from Teresa in 2004, as the dated canteen page and the photograph show. The 2009 and 2010 copies prove both knew it for years, and the packets were submitted before the kitchen visit. The copying accusation has no support.",
+     "finale": "A page signed in 2004, two copies dated 2009 and 2010, two packets closed before the visit: the coffee trick has a single origin, but two pupils.",
      "domanda": "Why are Elena's and Marco's desserts so alike?",
      "spiegazioni": [
       {
-       "testo": "Both come from the technique Teresa taught them in 2004: nobody copied.",
+       "testo": "Elena copied Marco: she saw his method during the visit to his workshop.",
+       "vera": false
+      },
+      {
+       "testo": "Nobody copied: both of them learned the same trick from Teresa, in 2004.",
        "vera": true
       },
       {
-       "testo": "Elena copied Marco during the visit to his kitchen.",
+       "testo": "Marco copied Elena: he read her recipe in the days before the contest.",
        "vera": false
       },
       {
-       "testo": "Marco copied Elena by reading her recipe before the contest.",
-       "vera": false
-      },
-      {
-       "testo": "The organisers swapped the two packets at submission.",
+       "testo": "There was a mix-up: the office confused the two packets when they were handed in.",
        "vera": false
       }
      ],
@@ -216,7 +296,7 @@
     "es": {
      "tipo": "mistero",
      "titolo": "La receta firmada dos veces",
-     "intro": "En el verano de 2004, Elena y Marco, de diez años, ayudan a Teresa, la cocinera del comedor escolar de Bellariva, después de comer.",
+     "intro": "En el verano de 2004, en Bellariva, Elena y Marco tienen diez años y después de comer ayudan a Teresa, la cocinera del comedor escolar. Veintidós años después se reencuentran como finalistas del concurso nacional de pastelería. Sus postres se parecen demasiado, y alguien empieza a hablar de copia.",
      "sospettati": [
       {
        "nome": "Elena",
@@ -236,78 +316,118 @@
      "moventiFalsi": [],
      "capitoli": [
       {
-       "testo": "Teresa no les da una receta escrita. Les enseña a tostar avellanas y a extender café frío sobre la masa con un ___ de cocina antes de cubrir el dulce. Marco sostiene el cuenco y Elena cuenta las pasadas. Después los tres posan para una foto fechada al dorso.",
+       "testo": "Teresa no les da una receta escrita. Les enseña a tostar las avellanas y, antes de cerrar el pastel con el hojaldre, pasa café frío por la masa con un ___ de cocina. Marco sujeta el bol, Elena cuenta las pasadas y pregunta dos veces por qué. En casa, Marco copia cada receta en un cuaderno de cuadros. Al final Teresa posa con los dos para una foto, fechada por detrás.",
        "parola": "pincel",
-       "aiuto": "Tiene cerdas y mango.",
+       "aiuto": "Tiene cerdas y un mango.",
        "indizi": [
         {
-         "testo": "Teresa enseñó el gesto del café a los dos niños.",
+         "testo": "Teresa enseña el truco del café a los dos niños la misma tarde.",
          "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "En 2009 Marco se muda a Turín y Elena a Bari. Cada uno anota el procedimiento en su propio cuaderno antes de marcharse. La madre de Elena envía una copia de las páginas a la abuela en un ___ franqueado con matasellos de 2009. Marco entrega su cuaderno a un profesor, que lo firma en 2010, fotocopia las páginas y conserva la copia en el expediente escolar fechado de ese año. Los dos pierden el contacto.",
-       "parola": "sobre",
-       "aiuto": "Contiene una carta que se envía por correo.",
-       "indizi": [
+        },
         {
-         "testo": "Las copias de los cuadernos son de 2009 y 2010, años antes del concurso.",
-         "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "En 2026 ambos llegan a la final nacional de repostería. Se permiten adaptaciones tradicionales, pero hay que declarar las fuentes conocidas. Ambos declaran como fuente el comedor de Bellariva y las enseñanzas de Teresa. Marco añade peras; Elena, cítricos. Entregan sus recetas antes del concurso en paquetes separados cerrados con un ___ adhesivo numerado; la organización registra las horas de entrega.",
-       "parola": "sello",
-       "aiuto": "Se rompe o deja una marca al abrir el paquete.",
-       "indizi": [
+         "testo": "Elena solo cuenta las pasadas: parece que el método lo siguió de verdad solo Marco.",
+         "vero": false
+        },
         {
-         "testo": "Los sobres se cerraron y registraron antes del concurso.",
-         "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "Durante la degustación Marco reconoce el café bajo la corteza de Elena y la acusa de copiar su técnica. Un juez suspende la entrega de premios y anota la hora en una hoja con un ___ mientras solicita los documentos originales. Una foto reciente de Elena ante el obrador de Marco parece sospechosa, pero corresponde a una visita pública posterior a la entrega de las recetas.",
-       "parola": "bolígrafo",
-       "aiuto": "Escribe con tinta mediante una pequeña bola giratoria.",
-       "indizi": [
-        {
-         "testo": "La foto de Elena frente al obrador se tomó antes de entregar los sobres.",
+         "testo": "Marco ya copia cada receta en su cuaderno: el pastel parece salir de sus apuntes.",
          "vero": false
         }
        ]
       },
       {
-       "testo": "La organización abre los paquetes ante ambos: los dos describían ya la técnica. La abuela conserva la carta de 2009 con las páginas de Elena; el profesor aporta la copia firmada de Marco, conservada en el expediente escolar de 2010. El comedor conserva una receta fechada en 2004 y la foto infantil. Al dorso, una ___ de Teresa dice: «Para Elena y Marco, no olvidéis de dónde venís».",
-       "parola": "dedicatoria",
-       "aiuto": "Palabras personales destinadas a quien recibe un recuerdo.",
+       "testo": "En 2009 Marco se muda a Turín y Elena a Bari. Antes de irse, cada uno copia el método en su propio cuaderno. La madre de Elena envía una copia de las páginas a la abuela en un ___ con sello postal; el matasellos es de 2009. Marco entrega su cuaderno a un profesor, que lo firma en 2010 y guarda una fotocopia en su expediente escolar. Desde entonces pierden el contacto. Años después, en una entrevista, Marco dice que «perfeccionó el pastel él solo, ya en 2008».",
+       "parola": "sobre",
+       "aiuto": "Guarda una carta que se va a enviar.",
        "indizi": [
         {
-         "testo": "Solo el sobre de Marco describía el gesto del café.",
+         "testo": "La copia de Elena viaja con un matasellos de 2009.",
+         "vero": true
+        },
+        {
+         "testo": "La copia de Marco la firma un profesor en 2010 y queda en el expediente escolar.",
+         "vero": true
+        },
+        {
+         "testo": "Marco dice que creó el pastel él solo en 2008, antes de cualquier copia de Elena.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "En 2026 los dos llegan a la final nacional. Las bases admiten recetas tradicionales reelaboradas, pero piden indicar las fuentes. Antes del concurso cada uno entrega receta y fuentes en un paquete cerrado con un ___ adhesivo numerado; la secretaría anota la hora de cada entrega y nadie puede abrir el paquete del otro. Marco añade peras, Elena cítricos. Un voluntario escribe a lápiz las etiquetas con los nombres.",
+       "parola": "sello",
+       "aiuto": "Se rompe o deja una marca si se abre el paquete.",
+       "indizi": [
+        {
+         "testo": "Los dos paquetes se cierran y registran antes del concurso: ninguno puede leer el del otro.",
+         "vero": true
+        },
+        {
+         "testo": "La base de los dos pasteles es la misma, las variantes no: peras para Marco, cítricos para Elena.",
+         "vero": true
+        },
+        {
+         "testo": "Las etiquetas están escritas a lápiz: los dos paquetes podrían haberse cambiado.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Durante la cata Marco reconoce el café bajo la corteza de Elena y la acusa de haber copiado su método. Un juez suspende la entrega de premios y anota la hora en una hoja con un ___, a la espera de los paquetes. Mientras tanto circula una foto reciente de Elena delante del obrador de Marco. La secretaría aclara que era una parada pública del concurso, el día después de la entrega de los paquetes.",
+       "parola": "bolígrafo",
+       "aiuto": "Escribe con tinta gracias a una pequeña bola.",
+       "indizi": [
+        {
+         "testo": "La visita al obrador de Marco fue pública y posterior a la entrega de los paquetes.",
+         "vero": true
+        },
+        {
+         "testo": "Una foto muestra a Elena delante del obrador de Marco poco antes de la final.",
+         "vero": false
+        },
+        {
+         "testo": "Marco reconoce enseguida el café bajo la corteza: para él es la prueba de la copia.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "La secretaría abre los paquetes delante de los finalistas: los números coinciden con el registro, y los dos ya describen el truco del café citando a Teresa. El paquete de Marco es más largo y preciso, tres páginas contra una. La abuela trae la carta de 2009 y el profesor la copia de 2010. El comedor conserva el cuaderno de Teresa, con una página de 2004 firmada por ella, y la foto de los niños. Por detrás, bajo una segunda firma de Teresa, una ___ dice: «A Elena y Marco, no olvidéis de dónde salisteis».",
+       "parola": "dedicatoria",
+       "aiuto": "Palabras personales para quien recibe un recuerdo.",
+       "indizi": [
+        {
+         "testo": "Los números de los sellos coinciden con el registro: los paquetes no se abrieron ni se cambiaron.",
+         "vero": true
+        },
+        {
+         "testo": "La página de 2004 está firmada por Teresa y describe el mismo truco del café.",
+         "vero": true
+        },
+        {
+         "testo": "El paquete de Marco es mucho más detallado: parece él el autor original.",
          "vero": false
         }
        ]
       }
      ],
-     "finale": "El gesto del café viene de Teresa, en 2004: lo prueban la página fechada del comedor y la fotografía. Las copias de 2009 y 2010 muestran que ambos lo conocían desde hacía años, y los sobres se entregaron antes de la visita al obrador. La acusación de plagio no se sostiene.",
+     "finale": "Una página firmada en 2004, dos copias fechadas en 2009 y 2010, dos paquetes cerrados antes de la visita: el truco del café tiene un solo origen, pero dos alumnos.",
      "domanda": "¿Por qué se parecen los postres de Elena y Marco?",
      "spiegazioni": [
       {
-       "testo": "Vienen del mismo gesto que Teresa les enseñó a los dos en 2004: nadie copió.",
+       "testo": "Elena copió a Marco: vio su método durante la visita a su obrador.",
+       "vera": false
+      },
+      {
+       "testo": "Nadie copió: los dos aprendieron el mismo truco de Teresa, en 2004.",
        "vera": true
       },
       {
-       "testo": "Elena copió a Marco durante la visita a su obrador.",
+       "testo": "Marco copió a Elena: leyó su receta en los días antes del concurso.",
        "vera": false
       },
       {
-       "testo": "Marco copió a Elena leyendo su receta antes del concurso.",
-       "vera": false
-      },
-      {
-       "testo": "La secretaría intercambió los dos sobres al recibirlos.",
+       "testo": "Hubo un cambio: la secretaría confundió los dos paquetes en la entrega.",
        "vera": false
       }
      ],
@@ -316,7 +436,7 @@
     "pt": {
      "tipo": "mistero",
      "titolo": "A receita assinada duas vezes",
-     "intro": "No verão de 2004, Elena e Marco, de dez anos, ajudam Teresa, a cozinheira do refeitório escolar de Bellariva, depois do almoço.",
+     "intro": "No verão de 2004, em Bellariva, Elena e Marco têm dez anos e, depois do almoço, ajudam Teresa, a cozinheira do refeitório da escola. Vinte e dois anos depois, eles se reencontram como finalistas do concurso nacional de confeitaria. As sobremesas dos dois são parecidas demais, e alguém começa a falar em cópia.",
      "sospettati": [
       {
        "nome": "Elena",
@@ -336,78 +456,118 @@
      "moventiFalsi": [],
      "capitoli": [
       {
-       "testo": "Teresa não entrega uma receita escrita. Ensina a torrar avelãs e a espalhar café frio sobre a massa com um ___ culinário antes de cobrir o doce. Marco segura a tigela e Elena conta quantas vezes Teresa passa o café. Depois os três posam para uma foto datada no verso.",
+       "testo": "Teresa não entrega uma receita escrita. Mostra como tostar as avelãs e, antes de fechar o doce com a massa folhada, passa café frio na massa com um ___ de cozinha. Marco segura a tigela, Elena conta as passadas e pergunta duas vezes por quê. Em casa, Marco copia cada receita num caderno quadriculado. No fim, Teresa posa com os dois para uma foto, datada no verso.",
        "parola": "pincel",
        "aiuto": "Tem cerdas e um cabo.",
        "indizi": [
         {
-         "testo": "Teresa ensinou o gesto do café às duas crianças.",
+         "testo": "Teresa mostra o truque do café para as duas crianças na mesma tarde.",
          "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "Em 2009 Marco se muda para Turim e Elena para Bari. Cada um anota o procedimento no próprio caderno antes de partir. A mãe de Elena envia uma cópia das páginas à avó em um ___ com selo e carimbo postal de 2009. Marco entrega seu caderno a um professor, que o assina em 2010, tira cópias das páginas e guarda a cópia no arquivo escolar datado daquele ano. Os dois perdem contato.",
-       "parola": "envelope",
-       "aiuto": "Recebe uma carta antes da postagem.",
-       "indizi": [
+        },
         {
-         "testo": "As cópias dos cadernos são de 2009 e 2010, anos antes da competição.",
-         "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "Em 2026 os dois chegam à final nacional de confeitaria. O regulamento permite adaptações de receitas tradicionais, mas exige declarar as fontes conhecidas. Os dois declaram como fonte o refeitório de Bellariva e os ensinamentos de Teresa. Marco acrescenta peras; Elena usa frutas cítricas. Antes da prova, entregam as receitas em pacotes separados, fechados com um ___ adesivo numerado; a organização registra os horários.",
-       "parola": "lacre",
-       "aiuto": "Rompe-se ou deixa uma marca quando o pacote é aberto.",
-       "indizi": [
+         "testo": "Elena só conta as passadas: parece que quem seguiu o método de verdade foi só Marco.",
+         "vero": false
+        },
         {
-         "testo": "Os envelopes foram fechados e registrados antes da competição.",
-         "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "Na degustação, Marco reconhece o café sob a crosta de Elena e a acusa de copiar sua técnica. Um jurado suspende a premiação e anota o horário em uma folha com uma ___ enquanto solicita os documentos originais. Uma foto recente de Elena diante da cozinha de Marco parece suspeita, mas foi tirada durante uma visita pública após a entrega dos pacotes.",
-       "parola": "caneta",
-       "aiuto": "Escreve com tinta por meio de uma pequena esfera giratória.",
-       "indizi": [
-        {
-         "testo": "A foto de Elena em frente à cozinha foi tirada antes da entrega dos envelopes.",
+         "testo": "Marco já copia cada receita no caderno: o doce parece ter saído das anotações dele.",
          "vero": false
         }
        ]
       },
       {
-       "testo": "A organização abre os pacotes diante dos dois: ambos já descreviam a técnica. A avó apresenta a carta de 2009 com as páginas de Elena; o professor entrega a cópia assinada de Marco, guardada no arquivo escolar de 2010. O refeitório conserva uma receita datada de 2004 e a foto das crianças. No verso, uma ___ de Teresa diz: «Para Elena e Marco, nunca esqueçam de onde vieram».",
-       "parola": "dedicatória",
-       "aiuto": "Palavras pessoais dirigidas a quem recebe uma lembrança.",
+       "testo": "Em 2009 Marco se muda para Turim e Elena para Bari. Antes de partir, cada um anota o método no próprio caderno. A mãe de Elena manda uma cópia das páginas para a avó num ___ selado; o carimbo do correio é de 2009. Marco entrega o caderno a um professor, que o assina em 2010 e guarda uma fotocópia na ficha escolar. Desde então os dois perdem o contato. Anos depois, numa entrevista, Marco diz que «aperfeiçoou o doce sozinho, já em 2008».",
+       "parola": "envelope",
+       "aiuto": "Guarda uma carta que vai pelo correio.",
        "indizi": [
         {
-         "testo": "Só o envelope de Marco descrevia o gesto do café.",
+         "testo": "A cópia de Elena viaja com um carimbo do correio de 2009.",
+         "vero": true
+        },
+        {
+         "testo": "A cópia de Marco é assinada por um professor em 2010 e fica na ficha escolar.",
+         "vero": true
+        },
+        {
+         "testo": "Marco diz que criou o doce sozinho em 2008, antes de qualquer cópia de Elena.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Em 2026 os dois chegam à final nacional. O regulamento aceita receitas tradicionais reelaboradas, mas pede que as fontes sejam indicadas. Antes do concurso, cada um entrega receita e fontes num pacote fechado com um ___ adesivo numerado; a secretaria registra o horário de cada entrega e ninguém pode abrir o pacote do outro. Marco acrescenta peras, Elena frutas cítricas. Um voluntário escreve a lápis as etiquetas com os nomes.",
+       "parola": "lacre",
+       "aiuto": "Rompe ou deixa marca se o pacote for aberto.",
+       "indizi": [
+        {
+         "testo": "Os dois pacotes são fechados e registrados antes do concurso: nenhum dos dois pode ler o do outro.",
+         "vero": true
+        },
+        {
+         "testo": "A base dos dois doces é a mesma, as variações não: peras para Marco, cítricas para Elena.",
+         "vero": true
+        },
+        {
+         "testo": "As etiquetas estão escritas a lápis: os dois pacotes podem ter sido trocados.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Durante a degustação, Marco reconhece o café sob a casca do doce de Elena e a acusa de ter copiado o método dele. Um jurado suspende a premiação e anota o horário numa folha com uma ___, à espera dos pacotes. Enquanto isso, circula uma foto recente de Elena na frente do ateliê de Marco. A secretaria esclarece que era uma etapa pública do concurso, no dia seguinte à entrega dos pacotes.",
+       "parola": "caneta",
+       "aiuto": "Escreve com tinta graças a uma pequena esfera.",
+       "indizi": [
+        {
+         "testo": "A visita ao ateliê de Marco foi pública e aconteceu depois da entrega dos pacotes.",
+         "vero": true
+        },
+        {
+         "testo": "Uma foto mostra Elena na frente do ateliê de Marco pouco antes da final.",
+         "vero": false
+        },
+        {
+         "testo": "Marco reconhece o café na hora: para ele, é a prova da cópia.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "A secretaria abre os pacotes diante dos finalistas: os números batem com o registro, e os dois já descrevem o truque do café citando Teresa. O pacote de Marco é mais longo e preciso, três páginas contra uma. A avó traz a carta de 2009, o professor a cópia de 2010. O refeitório guarda o caderno de Teresa, com uma página de 2004 assinada por ela, e a foto das crianças. No verso, embaixo de uma segunda assinatura de Teresa, uma ___ diz: «Para Elena e Marco, não esqueçam de onde vocês partiram».",
+       "parola": "dedicatória",
+       "aiuto": "Palavras pessoais para quem recebe uma lembrança.",
+       "indizi": [
+        {
+         "testo": "Os números dos lacres batem com o registro: os pacotes não foram abertos nem trocados.",
+         "vero": true
+        },
+        {
+         "testo": "A página de 2004 é assinada por Teresa e descreve o mesmo truque do café.",
+         "vero": true
+        },
+        {
+         "testo": "O pacote de Marco é muito mais detalhado: parece que o autor original é ele.",
          "vero": false
         }
        ]
       }
      ],
-     "finale": "O gesto do café vem de Teresa, em 2004: provam isso a página datada do refeitório e a fotografia. As cópias de 2009 e 2010 mostram que os dois o conheciam havia anos, e os envelopes foram entregues antes da visita à cozinha. A acusação de plágio não se sustenta.",
+     "finale": "Uma página assinada em 2004, duas cópias datadas de 2009 e 2010, dois pacotes fechados antes da visita: o truque do café tem uma só origem, mas dois alunos.",
      "domanda": "Por que as sobremesas de Elena e Marco são tão parecidas?",
      "spiegazioni": [
       {
-       "testo": "Vêm do mesmo gesto que Teresa ensinou aos dois em 2004: ninguém copiou.",
+       "testo": "Elena copiou Marco: viu o método dele durante a visita ao ateliê.",
+       "vera": false
+      },
+      {
+       "testo": "Ninguém copiou: os dois aprenderam o mesmo truque com Teresa, em 2004.",
        "vera": true
       },
       {
-       "testo": "Elena copiou Marco durante a visita à cozinha dele.",
+       "testo": "Marco copiou Elena: leu a receita dela nos dias antes do concurso.",
        "vera": false
       },
       {
-       "testo": "Marco copiou Elena lendo a receita dela antes da competição.",
-       "vera": false
-      },
-      {
-       "testo": "A secretaria trocou os dois envelopes na entrega.",
+       "testo": "Houve uma troca: a secretaria confundiu os dois pacotes na entrega.",
        "vera": false
       }
      ],
@@ -416,7 +576,7 @@
     "fr": {
      "tipo": "mistero",
      "titolo": "La recette signée deux fois",
-     "intro": "À l’été 2004, Elena et Marco, dix ans, aident Teresa, la cuisinière de la cantine scolaire de Bellariva, après le déjeuner.",
+     "intro": "À l'été 2004, à Bellariva, Elena et Marco ont dix ans et, après le déjeuner, aident Teresa, la cuisinière de la cantine scolaire. Vingt-deux ans plus tard, ils se retrouvent finalistes du concours national de pâtisserie. Leurs desserts se ressemblent beaucoup trop, et certains commencent à parler de copie.",
      "sospettati": [
       {
        "nome": "Elena",
@@ -436,78 +596,118 @@
      "moventiFalsi": [],
      "capitoli": [
       {
-       "testo": "Teresa ne leur donne aucune recette écrite. Elle leur apprend à torréfier des noisettes puis à étaler du café froid sur la pâte avec un ___ de cuisine avant de recouvrir le gâteau. Marco tient le bol, Elena compte les passages. Tous trois posent ensuite pour une photo datée au dos.",
+       "testo": "Teresa ne leur donne pas de recette écrite. Elle montre comment torréfier les noisettes et, avant de fermer le gâteau avec la pâte feuilletée, passe du café froid sur la pâte avec un ___ de cuisine. Marco tient le bol, Elena compte les passages et demande deux fois pourquoi. À la maison, Marco recopie chaque recette dans un cahier à carreaux. À la fin, Teresa pose avec les deux pour une photo, datée au dos.",
        "parola": "pinceau",
-       "aiuto": "Il possède des poils et un manche.",
+       "aiuto": "Il a des poils et un manche.",
        "indizi": [
         {
-         "testo": "Teresa a appris le geste du café aux deux enfants.",
+         "testo": "Teresa montre le geste du café aux deux enfants le même après-midi.",
          "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "En 2009 Marco part à Turin et Elena à Bari. Chacun note le procédé dans son propre carnet avant de partir. La mère d’Elena envoie une copie des pages à la grand-mère dans une ___ affranchie portant un cachet postal de 2009. Marco remet son carnet à un professeur, qui le signe en 2010, photocopie les pages et conserve la copie dans le dossier scolaire daté de cette année-là. Ils perdent contact.",
-       "parola": "enveloppe",
-       "aiuto": "On y glisse une lettre avant de la poster.",
-       "indizi": [
+        },
         {
-         "testo": "Les copies des cahiers datent de 2009 et 2010, des années avant le concours.",
-         "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "En 2026 ils atteignent la finale nationale de pâtisserie. Le règlement autorise les adaptations de recettes traditionnelles mais exige de déclarer les sources connues. Tous deux déclarent comme source la cantine de Bellariva et les enseignements de Teresa. Marco ajoute des poires, Elena des agrumes. Ils déposent leurs recettes avant le concours dans des plis distincts fermés par un ___ adhésif numéroté ; les organisateurs enregistrent les heures.",
-       "parola": "scellé",
-       "aiuto": "Il se brise ou laisse une trace à l’ouverture du pli.",
-       "indizi": [
+         "testo": "Elena ne fait que compter les passages : on dirait que seul Marco a vraiment suivi la méthode.",
+         "vero": false
+        },
         {
-         "testo": "Les plis ont été fermés et enregistrés avant le concours.",
-         "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "Pendant la dégustation, Marco reconnaît le café sous la croûte d’Elena et l’accuse de copier son procédé. Un juré suspend la remise des prix et note l’heure sur une feuille avec un ___ en attendant les documents originaux. Une photo récente d’Elena devant le laboratoire de Marco paraît suspecte, mais elle date d’une visite publique après le dépôt des plis.",
-       "parola": "stylo",
-       "aiuto": "Il écrit à l’encre grâce à une petite bille qui tourne.",
-       "indizi": [
-        {
-         "testo": "La photo d'Elena devant le laboratoire a été prise avant la remise des plis.",
+         "testo": "Marco recopie déjà chaque recette dans son cahier : le gâteau semble venir de ses notes.",
          "vero": false
         }
        ]
       },
       {
-       "testo": "Les organisateurs ouvrent les plis devant les finalistes : tous deux décrivaient déjà le geste. La grand-mère présente la lettre de 2009 et les pages d’Elena ; le professeur fournit la copie signée de Marco, conservée dans le dossier scolaire de 2010. La cantine conserve une recette datée de 2004 et la photo des enfants. Au dos, une ___ de Teresa dit : « À Elena et Marco, n’oubliez jamais d’où vous venez. »",
-       "parola": "dédicace",
-       "aiuto": "Mots personnels adressés au destinataire d’un souvenir.",
+       "testo": "En 2009, Marco part à Turin et Elena à Bari. Avant de partir, chacun note la méthode dans son propre cahier. La mère d'Elena envoie une copie des pages à la grand-mère dans une ___ timbrée ; le cachet de la poste date de 2009. Marco confie son cahier à un professeur, qui le signe en 2010 et en garde une photocopie dans son dossier scolaire. Ensuite, ils se perdent de vue. Des années plus tard, dans une interview, Marco dit avoir « mis au point le gâteau tout seul, dès 2008 ».",
+       "parola": "enveloppe",
+       "aiuto": "Elle contient une lettre à poster.",
        "indizi": [
         {
-         "testo": "Seul le pli de Marco décrivait le geste du café.",
+         "testo": "La copie d'Elena voyage avec un cachet de la poste de 2009.",
+         "vero": true
+        },
+        {
+         "testo": "La copie de Marco est signée par un professeur en 2010 et reste dans son dossier scolaire.",
+         "vero": true
+        },
+        {
+         "testo": "Marco dit avoir créé le gâteau tout seul en 2008, avant toute copie d'Elena.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "En 2026, tous deux arrivent en finale nationale. Le règlement accepte les recettes traditionnelles retravaillées, mais demande d'en indiquer les sources. Avant le concours, chacun remet recette et sources dans un pli fermé par un ___ adhésif numéroté ; le secrétariat note l'heure de chaque remise et personne ne peut ouvrir le pli de l'autre. Marco ajoute des poires, Elena des agrumes. Un bénévole écrit au crayon les étiquettes avec les noms.",
+       "parola": "scellé",
+       "aiuto": "Il se brise ou laisse une trace si le pli est ouvert.",
+       "indizi": [
+        {
+         "testo": "Les deux plis sont fermés et enregistrés avant le concours : aucun des deux ne peut lire celui de l'autre.",
+         "vero": true
+        },
+        {
+         "testo": "La base des deux gâteaux est la même, pas les variantes : poires pour Marco, agrumes pour Elena.",
+         "vero": true
+        },
+        {
+         "testo": "Les étiquettes sont écrites au crayon : les deux plis ont pu être échangés.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Pendant la dégustation, Marco reconnaît le café sous la croûte d'Elena et l'accuse d'avoir copié sa méthode. Un juge suspend la remise des prix et note l'heure sur une feuille avec un ___, en attendant les plis. Pendant ce temps circule une photo récente d'Elena devant l'atelier de Marco. Le secrétariat précise qu'il s'agissait d'une étape publique du concours, le lendemain de la remise des plis.",
+       "parola": "stylo",
+       "aiuto": "Il écrit à l'encre grâce à une petite bille.",
+       "indizi": [
+        {
+         "testo": "La visite de l'atelier de Marco était publique et a eu lieu après la remise des plis.",
+         "vero": true
+        },
+        {
+         "testo": "Une photo montre Elena devant l'atelier de Marco peu avant la finale.",
+         "vero": false
+        },
+        {
+         "testo": "Marco reconnaît tout de suite le café sous la croûte : pour lui, c'est la preuve de la copie.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Le secrétariat ouvre les plis devant les finalistes : les numéros correspondent au registre, et tous deux décrivent déjà le geste du café en citant Teresa. Le pli de Marco est plus long et plus précis, trois pages contre une. La grand-mère apporte la lettre de 2009, le professeur la copie de 2010. La cantine garde le cahier de Teresa, avec une page de 2004 signée de sa main, et la photo des enfants. Au dos, sous une deuxième signature de Teresa, une ___ dit : « À Elena et Marco, n'oubliez pas d'où vous êtes partis ».",
+       "parola": "dédicace",
+       "aiuto": "Mots personnels adressés à qui reçoit un souvenir.",
+       "indizi": [
+        {
+         "testo": "Les numéros des scellés correspondent au registre : les plis n'ont été ni ouverts ni échangés.",
+         "vero": true
+        },
+        {
+         "testo": "La page de 2004 est signée par Teresa et décrit le même geste du café.",
+         "vero": true
+        },
+        {
+         "testo": "Le pli de Marco est bien plus détaillé : il semble être l'auteur d'origine.",
          "vero": false
         }
        ]
       }
      ],
-     "finale": "Le geste du café vient de Teresa, en 2004 : la page datée de la cantine et la photographie le prouvent. Les copies de 2009 et 2010 montrent que tous deux le connaissaient depuis des années, et les plis étaient remis avant la visite du laboratoire. L'accusation de plagiat ne tient pas.",
+     "finale": "Une page signée en 2004, deux copies datées de 2009 et 2010, deux plis fermés avant la visite : le geste du café a une seule origine, mais deux élèves.",
      "domanda": "Pourquoi les desserts d'Elena et de Marco se ressemblent-ils ?",
      "spiegazioni": [
       {
-       "testo": "Ils viennent du geste que Teresa leur a appris en 2004 : personne n'a copié.",
+       "testo": "Elena a copié Marco : elle a vu sa méthode pendant la visite de son atelier.",
+       "vera": false
+      },
+      {
+       "testo": "Personne n'a copié : tous les deux ont appris le même geste avec Teresa, en 2004.",
        "vera": true
       },
       {
-       "testo": "Elena a copié Marco pendant la visite de son laboratoire.",
+       "testo": "Marco a copié Elena : il a lu sa recette dans les jours avant le concours.",
        "vera": false
       },
       {
-       "testo": "Marco a copié Elena en lisant sa recette avant le concours.",
-       "vera": false
-      },
-      {
-       "testo": "Le secrétariat a échangé les deux plis à la remise.",
+       "testo": "Il y a eu une confusion : le secrétariat a échangé les deux plis à la remise.",
        "vera": false
       }
      ],
@@ -516,7 +716,7 @@
     "de": {
      "tipo": "mistero",
      "titolo": "Das zweimal unterschriebene Rezept",
-     "intro": "Im Sommer 2004 helfen die zehnjährigen Elena und Marco nach dem Mittagessen Teresa, der Köchin der Schulkantine von Bellariva.",
+     "intro": "Im Sommer 2004 sind Elena und Marco in Bellariva zehn Jahre alt und helfen nach dem Mittagessen Teresa, der Köchin der Schulkantine. Zweiundzwanzig Jahre später treffen sie sich als Finalisten des nationalen Konditorwettbewerbs wieder. Ihre Desserts ähneln sich viel zu sehr, und manche sprechen schon von Abschreiben.",
      "sospettati": [
       {
        "nome": "Elena",
@@ -536,84 +736,125 @@
      "moventiFalsi": [],
      "capitoli": [
       {
-       "testo": "Teresa gibt ihnen kein schriftliches Rezept. Sie zeigt ihnen, wie man Haselnüsse röstet und kalten Kaffee mit einem ___ auf dem Teig verteilt, bevor die obere Teigschicht daraufkommt. Marco hält die Schüssel, Elena zählt die Striche. Danach posieren alle drei für ein Foto mit Datum auf der Rückseite.",
+       "testo": "Teresa gibt ihnen kein geschriebenes Rezept. Sie zeigt, wie man Haselnüsse röstet, und bevor sie den Kuchen mit Blätterteig schließt, streicht sie mit einem Küchen-___ kalten Kaffee auf den Teig. Marco hält die Schüssel, Elena zählt die Striche und fragt zweimal, warum. Zu Hause schreibt Marco jedes Rezept in ein kariertes Heft ab. Zum Schluss lässt sich Teresa mit beiden fotografieren; das Foto ist auf der Rückseite datiert.",
        "parola": "pinsel",
        "aiuto": "Er hat Borsten und einen Stiel.",
        "indizi": [
         {
-         "testo": "Teresa hat beiden Kindern den Kaffee-Handgriff beigebracht.",
+         "testo": "Teresa zeigt beiden Kindern am selben Nachmittag den Kaffeetrick.",
          "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "2009 zieht Marco nach Turin, Elena nach Bari. Beide schreiben das Verfahren vor dem Umzug in ihr eigenes Heft. Elenas Mutter schickt der Großmutter eine Kopie der Seiten in einem frankierten ___ mit Poststempel von 2009. Marco gibt sein Heft einem Lehrer, der es 2010 unterschreibt, die Seiten kopiert und die Kopie in der datierten Schulakte dieses Jahres aufbewahrt. Die beiden verlieren den Kontakt.",
-       "parola": "umschlag",
-       "aiuto": "Darin verschickt man einen Brief.",
-       "indizi": [
+        },
         {
-         "testo": "Die Heftkopien stammen von 2009 und 2010, Jahre vor dem Wettbewerb.",
-         "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "2026 erreichen beide das nationale Konditoreifinale. Abgewandelte traditionelle Rezepte sind erlaubt, bekannte Quellen müssen angegeben werden. Beide geben die Schulkantine von Bellariva und Teresas Unterricht als Quelle an. Marco verwendet Birnen, Elena Zitrusfrüchte. Vor dem Wettbewerb reichen sie ihre Rezepte in getrennten Sendungen ein, jeweils mit einem nummerierten, selbstklebenden ___ verschlossen; die Abgabezeiten werden erfasst.",
-       "parola": "siegel",
-       "aiuto": "Es reißt oder hinterlässt beim Öffnen eine Spur.",
-       "indizi": [
+         "testo": "Elena zählt nur die Striche: Es sieht so aus, als hätte nur Marco die Methode wirklich verfolgt.",
+         "vero": false
+        },
         {
-         "testo": "Die Umschläge wurden vor dem Wettbewerb verschlossen und registriert.",
-         "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "Bei der Verkostung erkennt Marco den Kaffee unter Elenas Kruste und wirft ihr vor, sein Verfahren kopiert zu haben. Ein Juror unterbricht die Siegerehrung und notiert die Uhrzeit mit einem ___ auf einem Blatt Papier, während er die Originalunterlagen anfordert. Ein aktuelles Foto von Elena vor Marcos Backstube wirkt verdächtig, entstand aber bei einem öffentlichen Besuch nach der Abgabe der Rezepte.",
-       "parola": "kugelschreiber",
-       "aiuto": "Er schreibt mit Tinte über eine kleine rollende Kugel.",
-       "indizi": [
-        {
-         "testo": "Das Foto von Elena vor der Backstube entstand vor der Abgabe der Umschläge.",
+         "testo": "Marco schreibt schon jedes Rezept in sein Heft: Der Kuchen scheint aus seinen Notizen zu stammen.",
          "vero": false
         }
        ]
       },
       {
-       "testo": "Die Veranstalter öffnen die Sendungen vor beiden Finalisten: Beide beschrieben den Handgriff bereits. Die Großmutter legt den Brief von 2009 mit Elenas Seiten vor; der Lehrer bringt Marcos unterschriebene Kopie aus der Schulakte von 2010. Die Kantine bewahrt ein Rezeptblatt von 2004 und das Kinderfoto auf. Auf dessen Rückseite steht Teresas ___: „Für Elena und Marco, vergesst nie, woher ihr kommt.“",
-       "parola": "widmung",
-       "aiuto": "Persönliche Worte an den Empfänger eines Erinnerungsstücks.",
+       "testo": "2009 zieht Marco nach Turin, Elena nach Bari. Vor dem Umzug schreibt jeder die Methode in sein eigenes Heft. Elenas Mutter schickt der Großmutter eine Kopie der Seiten in einem frankierten ___; der Poststempel ist von 2009. Marco gibt sein Heft einem Lehrer, der es 2010 unterschreibt und eine Fotokopie in seiner Schulakte aufbewahrt. Danach verlieren sich die beiden aus den Augen. Jahre später sagt Marco in einem Interview, er habe „den Kuchen schon 2008 allein perfektioniert“.",
+       "parola": "umschlag",
+       "aiuto": "Darin steckt ein Brief, der verschickt wird.",
        "indizi": [
         {
-         "testo": "Nur Marcos Umschlag beschrieb den Kaffee-Handgriff.",
+         "testo": "Elenas Kopie ist mit einem Poststempel von 2009 unterwegs.",
+         "vero": true
+        },
+        {
+         "testo": "Marcos Kopie unterschreibt ein Lehrer 2010, sie bleibt in der Schulakte.",
+         "vero": true
+        },
+        {
+         "testo": "Marco sagt, er habe den Kuchen 2008 allein entwickelt, vor jeder Kopie von Elena.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "2026 erreichen beide das nationale Finale. Die Regeln erlauben überarbeitete traditionelle Rezepte, verlangen aber die Angabe der Quellen. Vor dem Wettbewerb gibt jeder Rezept und Quellen in einem Umschlag ab, verschlossen mit einem nummerierten Klebe-___; das Büro notiert die Uhrzeit jeder Abgabe, und niemand kann den Umschlag des anderen öffnen. Marco fügt Birnen hinzu, Elena Zitrusfrüchte. Ein Helfer schreibt die Namensschilder mit Bleistift.",
+       "parola": "siegel",
+       "aiuto": "Es bricht oder hinterlässt eine Spur, wenn der Umschlag geöffnet wird.",
+       "indizi": [
+        {
+         "testo": "Beide Umschläge werden vor dem Wettbewerb verschlossen und erfasst: Keiner kann den des anderen lesen.",
+         "vero": true
+        },
+        {
+         "testo": "Die Grundlage beider Kuchen ist gleich, die Varianten nicht: Birnen bei Marco, Zitrusfrüchte bei Elena.",
+         "vero": true
+        },
+        {
+         "testo": "Die Namensschilder sind mit Bleistift geschrieben: Die beiden Umschläge könnten vertauscht worden sein.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Bei der Verkostung erkennt Marco den Kaffee unter Elenas Kruste und wirft ihr vor, seine Methode abgeschaut zu haben. Ein Juror unterbricht die Preisverleihung und notiert die Uhrzeit mit einem ___ auf einem Blatt, bis die Umschläge kommen. Inzwischen macht ein neues Foto von Elena vor Marcos Backstube die Runde. Das Büro erklärt, es sei eine öffentliche Station des Wettbewerbs gewesen, am Tag nach der Abgabe der Umschläge.",
+       "parola": "kugelschreiber",
+       "aiuto": "Er schreibt mit Tinte über eine winzige Kugel.",
+       "indizi": [
+        {
+         "testo": "Der Besuch in Marcos Backstube war öffentlich und fand nach der Abgabe der Umschläge statt.",
+         "vero": true
+        },
+        {
+         "testo": "Ein Foto zeigt Elena kurz vor dem Finale vor Marcos Backstube.",
+         "vero": false
+        },
+        {
+         "testo": "Marco erkennt den Kaffee unter der Kruste sofort: Für ihn ist das der Beweis.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Das Büro öffnet die Umschläge vor den Finalisten: Die Nummern stimmen mit dem Register überein, und beide beschreiben schon den Kaffeetrick und nennen Teresa. Marcos Umschlag ist länger und genauer, drei Seiten gegen eine. Die Großmutter bringt den Brief von 2009, der Lehrer die Kopie von 2010. Die Kantine bewahrt Teresas Heft auf, mit einer von ihr unterschriebenen Seite von 2004, und das Foto der Kinder. Auf der Rückseite, unter einer zweiten Unterschrift von Teresa, steht eine ___: „Für Elena und Marco, vergesst nie, wo ihr angefangen habt“.",
+       "parola": "widmung",
+       "aiuto": "Persönliche Worte an jemanden, der ein Andenken bekommt.",
+       "indizi": [
+        {
+         "testo": "Die Nummern der Siegel stimmen mit dem Register überein: Die Umschläge wurden weder geöffnet noch vertauscht.",
+         "vero": true
+        },
+        {
+         "testo": "Die Seite von 2004 ist von Teresa unterschrieben und beschreibt denselben Kaffeetrick.",
+         "vero": true
+        },
+        {
+         "testo": "Marcos Umschlag ist viel ausführlicher: Er wirkt wie der eigentliche Urheber.",
          "vero": false
         }
        ]
       }
      ],
-     "finale": "Der Kaffee-Handgriff stammt von Teresa aus dem Jahr 2004, wie die datierte Kantinenseite und das Foto zeigen. Die Kopien von 2009 und 2010 beweisen, dass beide ihn seit Jahren kannten, und die Umschläge wurden vor dem Besuch der Backstube abgegeben. Der Plagiatsvorwurf ist unbegründet.",
+     "finale": "Eine 2004 unterschriebene Seite, zwei Kopien von 2009 und 2010, zwei vor dem Besuch verschlossene Umschläge: Der Kaffeetrick hat einen einzigen Ursprung, aber zwei Schüler.",
      "domanda": "Warum ähneln sich die Desserts von Elena und Marco?",
      "spiegazioni": [
       {
-       "testo": "Beide stammen von dem Handgriff, den Teresa ihnen 2004 beigebracht hat: Niemand hat abgeschrieben.",
+       "testo": "Elena hat bei Marco abgeschaut: Sie sah seine Methode beim Besuch seiner Backstube.",
+       "vera": false
+      },
+      {
+       "testo": "Niemand hat abgeschaut: Beide haben denselben Trick 2004 bei Teresa gelernt.",
        "vera": true
       },
       {
-       "testo": "Elena hat Marco beim Besuch in seiner Backstube kopiert.",
+       "testo": "Marco hat bei Elena abgeschaut: Er las ihr Rezept in den Tagen vor dem Wettbewerb.",
        "vera": false
       },
       {
-       "testo": "Marco hat Elena kopiert, indem er ihr Rezept vor dem Wettbewerb las.",
-       "vera": false
-      },
-      {
-       "testo": "Die Organisatoren haben die beiden Umschläge bei der Abgabe vertauscht.",
+       "testo": "Es gab eine Verwechslung: Das Büro hat die beiden Umschläge bei der Abgabe vertauscht.",
        "vera": false
       }
      ],
      "epilogo": "Elena gewinnt durch ihre Verwendung von Zitrusfrüchten. Marco entschuldigt sich. Sie sagt: „Ich verzeihe dir, dass du an meinem Rezept gezweifelt hast. Nicht, dass du an mir gezweifelt hast.“ Sie nimmt ihren Mantel und geht. Das Foto bleibt auf dem Tisch."
     }
-   }
+   },
+   "versione": 2
   },
   {
    "episodio": 2,
@@ -621,7 +862,7 @@
     "it": {
      "tipo": "mistero",
      "titolo": "La voce delle 18:12",
-     "intro": "Durante una commemorazione a Portoquieto, una registrazione diffusa dagli altoparlanti sembra far pronunciare alla sindaca Lucia una frase offensiva. La diretta video viene sospesa dopo le proteste. Il tecnico Omar, la volontaria Nina e l’attore Paolo erano presenti.",
+     "intro": "Durante una commemorazione a Portoquieto, alle 18:12 gli altoparlanti diffondono una frase offensiva che sembra pronunciata dalla sindaca Lucia. Dopo le proteste la diretta video viene sospesa. Sul posto ci sono il tecnico Omar, la volontaria Nina e l'attore Paolo.",
      "sospettati": [
       {
        "nome": "Lucia",
@@ -645,78 +886,118 @@
      "moventiFalsi": [],
      "capitoli": [
       {
-       "testo": "Alle 18:12 dagli altoparlanti si sente «Non meritano il nostro rispetto». Lucia è davanti alla folla; alcuni spettatori protestano. Nina conserva il filmato del suo ___, che riprende il palco e le labbra della sindaca.",
+       "testo": "Alle 18:12 dagli altoparlanti si sente «Non meritano il nostro rispetto». Lucia è davanti alla folla, vicino al palco; alcuni spettatori protestano e giurano di averla vista parlare. Un consigliere ricorda che la settimana prima la sindaca aveva litigato con l'associazione delle vittime. Nina conserva il filmato del suo ___, che riprende senza interruzioni il palco e il volto della sindaca.",
        "parola": "cellulare",
        "aiuto": "Apparecchio tascabile con fotocamera e possibilità di chiamare.",
        "indizi": [
         {
-         "testo": "Il filmato di Nina riprende le labbra della sindaca durante la frase.",
+         "testo": "Il filmato di Nina riprende senza interruzioni il volto della sindaca alle 18:12.",
          "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "Il filmato continuo mostra Lucia in silenzio durante tutta la frase; l’audio proviene dagli altoparlanti. Omar mostra il programma: alle 18:12 doveva partire una testimonianza del 1952, letta da Paolo. La registrazione era stata preparata il giorno prima in una sala con un ___ davanti al leggio.",
-       "parola": "microfono",
-       "aiuto": "Trasforma la voce in un segnale audio.",
-       "indizi": [
+        },
         {
-         "testo": "Alle 18:12 doveva partire una testimonianza del 1952 letta da Paolo.",
-         "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "Paolo riconosce la propria voce, ma ricorda una frase più lunga. Nina trova la trascrizione approvata, conservata dentro un ___ ad anelli: «Non meritano il nostro rispetto coloro che cancellano i nomi delle vittime». La prima metà è identica alla frase trasmessa.",
-       "parola": "raccoglitore",
-       "aiuto": "Tiene insieme fogli perforati.",
-       "indizi": [
+         "testo": "Alcuni spettatori giurano di aver visto la sindaca parlare in quel momento.",
+         "vero": false
+        },
         {
-         "testo": "La trascrizione approvata è identica alla frase trasmessa, parola per parola.",
+         "testo": "La settimana prima Lucia aveva litigato con l'associazione delle vittime.",
          "vero": false
         }
        ]
       },
       {
-       "testo": "Omar consegna il registro automatico: il file corretto è partito alle 18:12. Il lettore aveva un ___ impostato per interrompere ogni riproduzione dopo quattro secondi. Il giorno prima Nina aveva usato quel limite per una prova tra due interventi. Il registro degli eventi conserva sia la modifica del giorno precedente sia l’arresto automatico alle 18:12:04. La registrazione del mixer, conservata separatamente, coincide con i primi quattro secondi del file di Paolo.",
-       "parola": "timer",
-       "aiuto": "Conta alla rovescia un intervallo impostato prima di attivare un’azione.",
+       "testo": "Il filmato mostra Lucia con le labbra chiuse durante tutta la frase: l'audio arriva solo dagli altoparlanti. Omar mostra il programma: alle 18:12 doveva partire una testimonianza del 1952, letta da Paolo e registrata il giorno prima in una sala con un ___ davanti al leggio. Nella cartella del lettore c'è anche un vecchio file del 2019 con discorsi della sindaca. Omar ammette di aver discusso con il Comune per un compenso non pagato.",
+       "parola": "microfono",
+       "aiuto": "Trasforma la voce in un segnale audio.",
        "indizi": [
         {
-         "testo": "Il lettore si è fermato da solo alle 18:12:04.",
+         "testo": "Durante tutta la frase Lucia tiene le labbra chiuse.",
          "vero": true
+        },
+        {
+         "testo": "Alle 18:12 era previsto un file con una testimonianza del 1952 letta da Paolo.",
+         "vero": true
+        },
+        {
+         "testo": "Nel lettore c'è anche un file del 2019 con discorsi della sindaca.",
+         "vero": false
+        },
+        {
+         "testo": "Omar aveva litigato con il Comune per un compenso non pagato.",
+         "vero": false
         }
        ]
       },
       {
-       "testo": "La commissione civica ascolta il file originale dall’inizio alla fine, confronta il filmato di Nina e il registro del lettore. Il tecnico ripete la prova senza pubblico: con il limite attivo si sente soltanto l’inizio; disattivandolo si ascolta tutto. Sul tavolo rimane il ___ della seduta, che riporta la rettifica.",
+       "testo": "Paolo ascolta la registrazione e riconosce la propria voce, ma ricorda una frase più lunga. Un consigliere insiste che il tono era proprio quello della sindaca. Nina trova la trascrizione approvata, conservata dentro un ___ ad anelli: «Non meritano il nostro rispetto coloro che cancellano i nomi delle vittime».",
+       "parola": "raccoglitore",
+       "aiuto": "Tiene insieme fogli perforati.",
+       "indizi": [
+        {
+         "testo": "Paolo riconosce la propria voce nella registrazione.",
+         "vero": true
+        },
+        {
+         "testo": "La trascrizione approvata continua dopo «rispetto»: la frase trasmessa è solo l'inizio.",
+         "vero": true
+        },
+        {
+         "testo": "Un consigliere giura che il tono era proprio quello della sindaca.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Omar consegna il registro automatico del lettore: alle 18:12 è partito il file giusto. Il lettore aveva un ___ impostato per fermare ogni riproduzione dopo quattro secondi: il giorno prima Nina lo aveva usato per una prova tra due interventi. Il registro segna l'arresto automatico alle 18:12:04. Nina ricorda però che, prima della cerimonia, il mixer è rimasto senza nessuno per dieci minuti.",
+       "parola": "timer",
+       "aiuto": "Conta alla rovescia un intervallo impostato prima di attivare un'azione.",
+       "indizi": [
+        {
+         "testo": "Alle 18:12 è partito il file giusto, quello della testimonianza.",
+         "vero": true
+        },
+        {
+         "testo": "La riproduzione si è fermata da sola alle 18:12:04, dopo quattro secondi.",
+         "vero": true
+        },
+        {
+         "testo": "Prima della cerimonia il mixer è rimasto incustodito per dieci minuti.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "La commissione civica ascolta il file originale per intero e lo confronta con il filmato di Nina e con il registro del lettore. Sul mixer si trovano solo le impronte di Omar. Il tecnico della commissione ripete la prova senza pubblico: con il limite attivo si sente soltanto l'inizio della frase; disattivandolo si ascolta tutta. Sul tavolo rimane il ___ della seduta.",
        "parola": "verbale",
        "aiuto": "Documento ufficiale che registra quanto accaduto in una riunione.",
        "indizi": [
         {
-         "testo": "Anche senza il limite di quattro secondi la frase si sente tagliata.",
+         "testo": "Con il limite di quattro secondi attivo si sente solo l'inizio della frase.",
+         "vero": true
+        },
+        {
+         "testo": "Sul mixer ci sono soltanto le impronte di Omar.",
          "vero": false
         }
        ]
       }
      ],
-     "finale": "Nel filmato di Nina Lucia resta in silenzio: la voce è quella di Paolo, registrata il giorno prima. Il limite di quattro secondi, rimasto attivo dopo una prova, ha tagliato la frase a metà e ne ha cambiato il senso. Il registro del lettore e la prova ripetuta lo dimostrano: un errore, non un sabotaggio.",
+     "finale": "Un volto in silenzio, la voce di Paolo, una trascrizione più lunga e un arresto alle 18:12:04: la frase non è stata detta né inventata, ma tagliata.",
      "domanda": "Che cosa è successo davvero alle 18:12?",
      "spiegazioni": [
       {
-       "testo": "Era la voce di Paolo: un timer di quattro secondi, impostato il giorno prima, ha tagliato la frase.",
+       "testo": "Nessun errore: la sindaca Lucia ha pronunciato davvero la frase davanti alla folla.",
+       "vera": false
+      },
+      {
+       "testo": "Un sabotaggio: qualcuno ha montato di nascosto una falsa registrazione della sindaca.",
+       "vera": false
+      },
+      {
+       "testo": "Un taglio: la frase era di Paolo, e un timer di quattro secondi l'ha fermata a metà.",
        "vera": true
       },
       {
-       "testo": "La sindaca Lucia ha pronunciato la frase davanti alla folla.",
-       "vera": false
-      },
-      {
-       "testo": "Qualcuno ha montato di nascosto una falsa registrazione della sindaca.",
-       "vera": false
-      },
-      {
-       "testo": "Omar ha fatto partire per sbaglio il file di un'altra cerimonia.",
+       "testo": "Uno scambio: Omar ha fatto partire per sbaglio il file di un'altra cerimonia.",
        "vera": false
       }
      ],
@@ -725,7 +1006,7 @@
     "en": {
      "tipo": "mistero",
      "titolo": "The Voice at 6:12",
-     "intro": "At a memorial in Portoquieto, a recording over the loudspeakers seems to attribute an offensive remark to Mayor Lucia. The live video broadcast is suspended after the protests. Technician Omar, volunteer Nina and actor Paolo are present.",
+     "intro": "At a memorial in Portoquieto, at 6:12 pm the loudspeakers play an offensive remark that seems to come from Mayor Lucia. After the protests, the live video broadcast is suspended. Technician Omar, volunteer Nina and actor Paolo are on site.",
      "sospettati": [
       {
        "nome": "Lucia",
@@ -749,78 +1030,118 @@
      "moventiFalsi": [],
      "capitoli": [
       {
-       "testo": "At 6:12 pm the speakers say, “They do not deserve our respect.” Lucia stands before the crowd; some spectators protest. Nina keeps footage from her ___, showing the stage and the mayor’s lips.",
+       "testo": "At 6:12 pm the loudspeakers say \"They do not deserve our respect\". Lucia is in front of the crowd, near the stage; some onlookers protest and swear they saw her speak. A councillor recalls that the week before the mayor had quarrelled with the victims' association. Nina keeps the video from her ___, which films the stage and the mayor's face without a break.",
        "parola": "phone",
-       "aiuto": "A pocket device with a camera that can make calls.",
+       "aiuto": "Pocket device with a camera that can make calls.",
        "indizi": [
         {
-         "testo": "Nina's video shows the mayor's lips while the words are heard.",
+         "testo": "Nina's video films the mayor's face without a break at 6:12 pm.",
          "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "The continuous footage shows Lucia silent throughout the remark; the sound comes from the loudspeakers. Omar produces the schedule: at 6:12 a statement from 1952, read by Paolo, was due to play. It was recorded the day before in a room with a ___ in front of the lectern.",
-       "parola": "microphone",
-       "aiuto": "It converts a voice into an audio signal.",
-       "indizi": [
+        },
         {
-         "testo": "At 6:12 pm a 1952 statement read by Paolo was due to play.",
-         "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "Paolo recognises his voice but remembers a longer sentence. Nina finds the approved transcript in a ___: “They do not deserve our respect, those who erase the victims’ names.” The opening matches the broadcast.",
-       "parola": "binder",
-       "aiuto": "It has metal rings that hold punched sheets together.",
-       "indizi": [
+         "testo": "Some onlookers swear they saw the mayor speaking at that moment.",
+         "vero": false
+        },
         {
-         "testo": "The approved transcript matches the broadcast words exactly.",
+         "testo": "The week before, Lucia had quarrelled with the victims' association.",
          "vero": false
         }
        ]
       },
       {
-       "testo": "Omar supplies the automatic log: the correct file started at 6:12 pm. The player had a ___ set to stop each playback after four seconds. Nina had used that limit in a rehearsal between speeches the previous day. The event log records both the previous day’s setting change and the automatic stop at 6:12:04 pm. A separately saved recording from the mixing desk matches the first four seconds of Paolo’s file.",
-       "parola": "timer",
-       "aiuto": "It counts down a preset interval before triggering an action.",
+       "testo": "The video shows Lucia with her lips closed throughout the remark: the sound comes only from the loudspeakers. Omar shows the programme: at 6:12 pm a 1952 testimony read by Paolo was due, recorded the day before in a room with a ___ in front of the lectern. The player's folder also holds an old 2019 file of the mayor's speeches. Omar admits he argued with the council over an unpaid fee.",
+       "parola": "microphone",
+       "aiuto": "It turns a voice into an audio signal.",
        "indizi": [
         {
-         "testo": "The player stopped by itself at 6:12:04 pm.",
+         "testo": "Lucia keeps her lips closed throughout the remark.",
          "vero": true
+        },
+        {
+         "testo": "At 6:12 pm a file with a 1952 testimony read by Paolo was scheduled.",
+         "vero": true
+        },
+        {
+         "testo": "The player also holds a 2019 file of the mayor's speeches.",
+         "vero": false
+        },
+        {
+         "testo": "Omar had argued with the council over an unpaid fee.",
+         "vero": false
         }
        ]
       },
       {
-       "testo": "The civic panel listens to the original file in full and compares Nina’s footage with the player log. Omar repeats the test without an audience: with the limit active only the beginning plays; without it the whole sentence plays. The meeting ___ record the correction.",
+       "testo": "Paolo listens to the recording and recognises his own voice, but remembers a longer sentence. A councillor insists the tone was exactly the mayor's. Nina finds the approved transcript, kept in a ring ___: \"They do not deserve our respect, those who erase the names of the victims\".",
+       "parola": "binder",
+       "aiuto": "It holds hole-punched sheets together.",
+       "indizi": [
+        {
+         "testo": "Paolo recognises his own voice in the recording.",
+         "vero": true
+        },
+        {
+         "testo": "The approved transcript goes on after \"respect\": the remark that was played is only the beginning.",
+         "vero": true
+        },
+        {
+         "testo": "A councillor swears the tone was exactly the mayor's.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Omar hands over the player's automatic log: at 6:12 pm the right file started. The player had a ___ set to stop any playback after four seconds: the day before, Nina had used it for a test between two speeches. The log shows the automatic stop at 6:12:04. Nina recalls, though, that before the ceremony the mixer was left unattended for ten minutes.",
+       "parola": "timer",
+       "aiuto": "It counts down a set interval before triggering an action.",
+       "indizi": [
+        {
+         "testo": "At 6:12 pm the right file started, the one with the testimony.",
+         "vero": true
+        },
+        {
+         "testo": "Playback stopped by itself at 6:12:04, after four seconds.",
+         "vero": true
+        },
+        {
+         "testo": "Before the ceremony the mixer was left unattended for ten minutes.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "The civic committee listens to the original file in full and compares it with Nina's video and the player's log. Only Omar's fingerprints are found on the mixer. The committee's technician repeats the test without an audience: with the limit on, only the beginning of the sentence is heard; with it off, the whole sentence plays. The ___ of the session remain on the table.",
        "parola": "minutes",
        "aiuto": "Official written record of what happened at a meeting.",
        "indizi": [
         {
-         "testo": "Even without the four-second limit the sentence is cut short.",
+         "testo": "With the four-second limit on, only the beginning of the sentence is heard.",
+         "vero": true
+        },
+        {
+         "testo": "Only Omar's fingerprints are on the mixer.",
          "vero": false
         }
        ]
       }
      ],
-     "finale": "In Nina's video Lucia stays silent: the voice is Paolo's, recorded the day before. The four-second limit, left on after a test, cut the sentence in half and changed its meaning. The player log and the repeated test prove it: a mistake, not sabotage.",
+     "finale": "A silent face, Paolo's voice, a longer transcript and a stop at 6:12:04: the remark was neither spoken nor invented, it was cut short.",
      "domanda": "What really happened at 6:12 pm?",
      "spiegazioni": [
       {
-       "testo": "It was Paolo's voice: a four-second timer, set the day before, cut the sentence short.",
+       "testo": "No mistake: Mayor Lucia really said the remark in front of the crowd.",
+       "vera": false
+      },
+      {
+       "testo": "Sabotage: someone secretly edited together a fake recording of the mayor.",
+       "vera": false
+      },
+      {
+       "testo": "A cut: the remark was Paolo's, and a four-second timer stopped it halfway.",
        "vera": true
       },
       {
-       "testo": "Mayor Lucia spoke the words in front of the crowd.",
-       "vera": false
-      },
-      {
-       "testo": "Someone secretly edited together a fake recording of the mayor.",
-       "vera": false
-      },
-      {
-       "testo": "Omar played a file from another ceremony by mistake.",
+       "testo": "A mix-up: Omar started the file from another ceremony by mistake.",
        "vera": false
       }
      ],
@@ -829,7 +1150,7 @@
     "es": {
      "tipo": "mistero",
      "titolo": "La voz de las 18:12",
-     "intro": "Durante un homenaje en Portoquieto, una grabación por los altavoces parece atribuir a la alcaldesa Lucia una frase ofensiva. La emisión de vídeo en directo se suspende tras las protestas. Están presentes el técnico Omar, la voluntaria Nina y el actor Paolo.",
+     "intro": "Durante un homenaje en Portoquieto, a las 18:12 los altavoces emiten una frase ofensiva que parece pronunciada por la alcaldesa Lucia. Tras las protestas se suspende la emisión de vídeo en directo. En el lugar están el técnico Omar, la voluntaria Nina y el actor Paolo.",
      "sospettati": [
       {
        "nome": "Lucia",
@@ -853,78 +1174,118 @@
      "moventiFalsi": [],
      "capitoli": [
       {
-       "testo": "A las 18:12 se oye: «No merecen nuestro respeto». Lucia está ante el público; algunos protestan. Nina conserva el vídeo de su ___, que muestra el escenario y los labios de la alcaldesa.",
+       "testo": "A las 18:12 los altavoces dicen «No merecen nuestro respeto». Lucia está delante del público, cerca del escenario; algunos asistentes protestan y juran haberla visto hablar. Un concejal recuerda que la semana anterior la alcaldesa había discutido con la asociación de víctimas. Nina conserva el vídeo de su ___, que graba sin cortes el escenario y la cara de la alcaldesa.",
        "parola": "móvil",
-       "aiuto": "Dispositivo de bolsillo con cámara que permite llamar.",
+       "aiuto": "Aparato de bolsillo con cámara que sirve para llamar.",
        "indizi": [
         {
-         "testo": "El vídeo de Nina muestra los labios de la alcaldesa durante la frase.",
+         "testo": "El vídeo de Nina graba sin cortes la cara de la alcaldesa a las 18:12.",
          "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "El vídeo continuo muestra a Lucia en silencio durante toda la frase; el sonido sale de los altavoces. Omar presenta el programa: a las 18:12 debía sonar un testimonio de 1952 leído por Paolo. Se había grabado el día anterior con un ___ delante del atril.",
-       "parola": "micrófono",
-       "aiuto": "Convierte la voz en una señal de audio.",
-       "indizi": [
+        },
         {
-         "testo": "A las 18:12 debía sonar un testimonio de 1952 leído por Paolo.",
-         "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "Paolo reconoce su voz, pero recuerda una frase más larga. Nina encuentra la transcripción aprobada en un ___ de anillas: «No merecen nuestro respeto quienes borran los nombres de las víctimas». El comienzo coincide con lo emitido.",
-       "parola": "archivador",
-       "aiuto": "Sujeta hojas perforadas.",
-       "indizi": [
+         "testo": "Algunos asistentes juran haber visto hablar a la alcaldesa en ese momento.",
+         "vero": false
+        },
         {
-         "testo": "La transcripción aprobada es idéntica a la frase emitida, palabra por palabra.",
+         "testo": "La semana anterior Lucia había discutido con la asociación de víctimas.",
          "vero": false
         }
        ]
       },
       {
-       "testo": "Omar entrega el registro automático: el archivo correcto empezó a las 18:12. El reproductor tenía un ___ configurado para detener cada reproducción al cabo de cuatro segundos. Nina había usado ese límite en una prueba entre discursos el día anterior. El registro de eventos conserva tanto el cambio del día anterior como la parada automática a las 18:12:04. Una grabación de la mesa de mezclas, guardada por separado, coincide con los primeros cuatro segundos del archivo de Paolo.",
-       "parola": "temporizador",
-       "aiuto": "Cuenta hacia atrás un intervalo fijado antes de activar una acción.",
+       "testo": "El vídeo muestra a Lucia con los labios cerrados durante toda la frase: el sonido sale solo de los altavoces. Omar enseña el programa: a las 18:12 tenía que sonar un testimonio de 1952 leído por Paolo, grabado el día anterior en una sala con un ___ delante del atril. En la carpeta del reproductor hay también un archivo antiguo de 2019 con discursos de la alcaldesa. Omar admite que discutió con el ayuntamiento por unos honorarios sin pagar.",
+       "parola": "micrófono",
+       "aiuto": "Convierte la voz en una señal de audio.",
        "indizi": [
         {
-         "testo": "El reproductor se detuvo solo a las 18:12:04.",
+         "testo": "Lucia tiene los labios cerrados durante toda la frase.",
          "vero": true
+        },
+        {
+         "testo": "A las 18:12 estaba previsto un archivo con un testimonio de 1952 leído por Paolo.",
+         "vero": true
+        },
+        {
+         "testo": "En el reproductor hay también un archivo de 2019 con discursos de la alcaldesa.",
+         "vero": false
+        },
+        {
+         "testo": "Omar había discutido con el ayuntamiento por unos honorarios sin pagar.",
+         "vero": false
         }
        ]
       },
       {
-       "testo": "La comisión escucha el archivo completo y compara el vídeo con el registro del reproductor. Omar repite la prueba sin público: con el límite solo suena el comienzo; sin él, la frase entera. El ___ de la sesión recoge la rectificación.",
-       "parola": "acta",
-       "aiuto": "Documento oficial de lo ocurrido en una reunión.",
+       "testo": "Paolo escucha la grabación y reconoce su propia voz, pero recuerda una frase más larga. Un concejal insiste en que el tono era justo el de la alcaldesa. Nina encuentra la transcripción aprobada, guardada en una ___ de anillas: «No merecen nuestro respeto quienes borran los nombres de las víctimas».",
+       "parola": "carpeta",
+       "aiuto": "Guarda juntas las hojas perforadas.",
        "indizi": [
         {
-         "testo": "Incluso sin el límite de cuatro segundos la frase se oye cortada.",
+         "testo": "Paolo reconoce su propia voz en la grabación.",
+         "vero": true
+        },
+        {
+         "testo": "La transcripción aprobada sigue después de «respeto»: la frase emitida es solo el principio.",
+         "vero": true
+        },
+        {
+         "testo": "Un concejal jura que el tono era justo el de la alcaldesa.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Omar entrega el registro automático del reproductor: a las 18:12 empezó el archivo correcto. El reproductor tenía un ___ programado para parar cualquier reproducción a los cuatro segundos: el día anterior Nina lo había usado para una prueba entre dos discursos. El registro marca la parada automática a las 18:12:04. Nina recuerda, eso sí, que antes de la ceremonia la mesa de mezclas se quedó sin nadie diez minutos.",
+       "parola": "temporizador",
+       "aiuto": "Cuenta atrás un intervalo fijado antes de activar una acción.",
+       "indizi": [
+        {
+         "testo": "A las 18:12 empezó el archivo correcto, el del testimonio.",
+         "vero": true
+        },
+        {
+         "testo": "La reproducción se paró sola a las 18:12:04, a los cuatro segundos.",
+         "vero": true
+        },
+        {
+         "testo": "Antes de la ceremonia la mesa de mezclas se quedó sin vigilancia diez minutos.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "La comisión ciudadana escucha el archivo original entero y lo compara con el vídeo de Nina y con el registro del reproductor. En la mesa de mezclas solo hay huellas de Omar. El técnico de la comisión repite la prueba sin público: con el límite puesto solo se oye el principio de la frase; al quitarlo se oye entera. Sobre la mesa queda el ___ de la sesión.",
+       "parola": "acta",
+       "aiuto": "Documento oficial que recoge lo ocurrido en una reunión.",
+       "indizi": [
+        {
+         "testo": "Con el límite de cuatro segundos puesto solo se oye el principio de la frase.",
+         "vero": true
+        },
+        {
+         "testo": "En la mesa de mezclas solo hay huellas de Omar.",
          "vero": false
         }
        ]
       }
      ],
-     "finale": "En el vídeo de Nina, Lucia permanece en silencio: la voz es de Paolo, grabada el día anterior. El límite de cuatro segundos, activo desde una prueba, cortó la frase a la mitad y cambió su sentido. El registro del reproductor y la prueba repetida lo demuestran: un error, no un sabotaje.",
+     "finale": "Una cara en silencio, la voz de Paolo, una transcripción más larga y una parada a las 18:12:04: la frase no se dijo ni se inventó, se cortó.",
      "domanda": "¿Qué pasó realmente a las 18:12?",
      "spiegazioni": [
       {
-       "testo": "Era la voz de Paolo: un temporizador de cuatro segundos, programado el día anterior, cortó la frase.",
+       "testo": "Ningún error: la alcaldesa Lucia pronunció de verdad la frase delante del público.",
+       "vera": false
+      },
+      {
+       "testo": "Un sabotaje: alguien montó a escondidas una grabación falsa de la alcaldesa.",
+       "vera": false
+      },
+      {
+       "testo": "Un corte: la frase era de Paolo, y un temporizador de cuatro segundos la paró a medias.",
        "vera": true
       },
       {
-       "testo": "La alcaldesa Lucia pronunció la frase delante del público.",
-       "vera": false
-      },
-      {
-       "testo": "Alguien montó a escondidas una grabación falsa de la alcaldesa.",
-       "vera": false
-      },
-      {
-       "testo": "Omar puso por error el archivo de otra ceremonia.",
+       "testo": "Una confusión: Omar puso por error el archivo de otra ceremonia.",
        "vera": false
       }
      ],
@@ -933,7 +1294,7 @@
     "pt": {
      "tipo": "mistero",
      "titolo": "A voz das 18h12",
-     "intro": "Durante uma homenagem em Portoquieto, uma gravação nos alto-falantes parece atribuir à prefeita Lucia uma frase ofensiva. A transmissão de vídeo ao vivo é suspensa após os protestos. Estão presentes o técnico Omar, a voluntária Nina e o ator Paolo.",
+     "intro": "Durante uma homenagem em Portoquieto, às 18h12 os alto-falantes transmitem uma frase ofensiva que parece ter sido dita pela prefeita Lucia. Depois dos protestos, a transmissão de vídeo ao vivo é suspensa. No local estão o técnico Omar, a voluntária Nina e o ator Paolo.",
      "sospettati": [
       {
        "nome": "Lucia",
@@ -957,78 +1318,118 @@
      "moventiFalsi": [],
      "capitoli": [
       {
-       "testo": "Às 18h12 ouve-se: «Não merecem o nosso respeito». Lucia está diante do público; algumas pessoas protestam. Nina guarda o vídeo do seu ___, que mostra o palco e os lábios da prefeita.",
+       "testo": "Às 18h12 os alto-falantes dizem «Eles não merecem o nosso respeito». Lucia está diante do público, perto do palco; alguns espectadores protestam e juram que a viram falar. Um vereador lembra que, na semana anterior, a prefeita tinha brigado com a associação das vítimas. Nina guarda o vídeo do seu ___, que filma sem interrupção o palco e o rosto da prefeita.",
        "parola": "celular",
-       "aiuto": "Aparelho de bolso com câmera que permite fazer chamadas.",
+       "aiuto": "Aparelho de bolso com câmera que serve para ligar.",
        "indizi": [
         {
-         "testo": "O vídeo de Nina mostra os lábios da prefeita durante a frase.",
+         "testo": "O vídeo de Nina filma sem interrupção o rosto da prefeita às 18h12.",
          "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "O vídeo contínuo mostra Lucia em silêncio durante toda a frase; o som vem dos alto-falantes. Omar apresenta a programação: às 18h12 deveria tocar um depoimento de 1952, lido por Paolo. A gravação foi feita no dia anterior com um ___ diante do suporte de leitura.",
-       "parola": "microfone",
-       "aiuto": "Transforma a voz em um sinal de áudio.",
-       "indizi": [
+        },
         {
-         "testo": "Às 18h12 devia tocar um depoimento de 1952 lido por Paolo.",
-         "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "Paolo reconhece a própria voz, mas lembra de uma frase mais longa. Nina encontra a transcrição aprovada em um ___ de argolas: «Não merecem o nosso respeito aqueles que apagam os nomes das vítimas». O começo coincide com o trecho transmitido.",
-       "parola": "fichário",
-       "aiuto": "Mantém juntas folhas perfuradas.",
-       "indizi": [
+         "testo": "Alguns espectadores juram ter visto a prefeita falando naquele momento.",
+         "vero": false
+        },
         {
-         "testo": "A transcrição aprovada é idêntica à frase transmitida, palavra por palavra.",
+         "testo": "Na semana anterior, Lucia tinha brigado com a associação das vítimas.",
          "vero": false
         }
        ]
       },
       {
-       "testo": "Omar entrega o registro automático: o arquivo correto começou às 18h12. O programa de reprodução tinha um ___ configurado para interromper cada reprodução após quatro segundos. Nina havia usado esse limite em um teste entre discursos no dia anterior. O registro de eventos mostra tanto a alteração do dia anterior quanto a interrupção automática às 18h12min04s. Uma gravação da mesa de som, salva separadamente, coincide com os primeiros quatro segundos do arquivo de Paolo.",
-       "parola": "temporizador",
-       "aiuto": "Faz uma contagem regressiva de um intervalo definido antes de acionar uma função.",
+       "testo": "O vídeo mostra Lucia de lábios fechados durante a frase inteira: o som sai só dos alto-falantes. Omar mostra a programação: às 18h12 devia tocar um depoimento de 1952 lido por Paolo, gravado na véspera numa sala com um ___ diante do púlpito. Na pasta do reprodutor também há um arquivo antigo de 2019 com discursos da prefeita. Omar admite que brigou com a prefeitura por um cachê não pago.",
+       "parola": "microfone",
+       "aiuto": "Transforma a voz em sinal de áudio.",
        "indizi": [
         {
-         "testo": "O reprodutor parou sozinho às 18h12min04s.",
+         "testo": "Lucia fica de lábios fechados durante a frase inteira.",
          "vero": true
+        },
+        {
+         "testo": "Às 18h12 estava previsto um arquivo com um depoimento de 1952 lido por Paolo.",
+         "vero": true
+        },
+        {
+         "testo": "No reprodutor também há um arquivo de 2019 com discursos da prefeita.",
+         "vero": false
+        },
+        {
+         "testo": "Omar tinha brigado com a prefeitura por um cachê não pago.",
+         "vero": false
         }
        ]
       },
       {
-       "testo": "A comissão ouve o arquivo inteiro e compara o vídeo com o registro do programa de reprodução. Omar repete o teste sem público: com o limite, toca apenas o começo; sem ele, a frase inteira. A ___ da reunião registra a retratação.",
-       "parola": "ata",
-       "aiuto": "Documento oficial que registra o que aconteceu em uma reunião.",
+       "testo": "Paolo ouve a gravação e reconhece a própria voz, mas lembra de uma frase mais longa. Um vereador insiste que o tom era exatamente o da prefeita. Nina encontra a transcrição aprovada, guardada numa ___ de argolas: «Eles não merecem o nosso respeito, os que apagam os nomes das vítimas».",
+       "parola": "pasta",
+       "aiuto": "Guarda juntas folhas furadas.",
        "indizi": [
         {
-         "testo": "Mesmo sem o limite de quatro segundos a frase sai cortada.",
+         "testo": "Paolo reconhece a própria voz na gravação.",
+         "vero": true
+        },
+        {
+         "testo": "A transcrição aprovada continua depois de «respeito»: a frase transmitida é só o começo.",
+         "vero": true
+        },
+        {
+         "testo": "Um vereador jura que o tom era exatamente o da prefeita.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Omar entrega o histórico automático do reprodutor: às 18h12 começou o arquivo certo. O reprodutor tinha um ___ programado para parar qualquer reprodução depois de quatro segundos: na véspera, Nina o tinha usado num teste entre dois discursos. O histórico marca a parada automática às 18h12min04. Nina lembra, porém, que antes da cerimônia a mesa de som ficou dez minutos sem ninguém.",
+       "parola": "temporizador",
+       "aiuto": "Faz a contagem regressiva de um intervalo antes de acionar algo.",
+       "indizi": [
+        {
+         "testo": "Às 18h12 começou o arquivo certo, o do depoimento.",
+         "vero": true
+        },
+        {
+         "testo": "A reprodução parou sozinha às 18h12min04, depois de quatro segundos.",
+         "vero": true
+        },
+        {
+         "testo": "Antes da cerimônia, a mesa de som ficou dez minutos sem vigilância.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "A comissão cívica ouve o arquivo original inteiro e o compara com o vídeo de Nina e com o histórico do reprodutor. Na mesa de som só há impressões digitais de Omar. O técnico da comissão repete o teste sem público: com o limite ligado, só se ouve o começo da frase; desligando, ouve-se a frase inteira. Sobre a mesa fica a ___ da sessão.",
+       "parola": "ata",
+       "aiuto": "Documento oficial que registra o que aconteceu numa reunião.",
+       "indizi": [
+        {
+         "testo": "Com o limite de quatro segundos ligado, só se ouve o começo da frase.",
+         "vero": true
+        },
+        {
+         "testo": "Na mesa de som só há impressões digitais de Omar.",
          "vero": false
         }
        ]
       }
      ],
-     "finale": "No vídeo de Nina, Lucia fica em silêncio: a voz é de Paolo, gravada no dia anterior. O limite de quatro segundos, ativo desde um teste, cortou a frase ao meio e mudou o sentido. O registro do reprodutor e o teste repetido provam isso: um erro, não sabotagem.",
+     "finale": "Um rosto em silêncio, a voz de Paolo, uma transcrição mais longa e uma parada às 18h12min04: a frase não foi dita nem inventada, foi cortada.",
      "domanda": "O que realmente aconteceu às 18h12?",
      "spiegazioni": [
       {
-       "testo": "Era a voz de Paolo: um timer de quatro segundos, programado no dia anterior, cortou a frase.",
+       "testo": "Nenhum erro: a prefeita Lucia disse mesmo a frase na frente do público.",
+       "vera": false
+      },
+      {
+       "testo": "Uma sabotagem: alguém montou escondido uma gravação falsa da prefeita.",
+       "vera": false
+      },
+      {
+       "testo": "Um corte: a frase era de Paolo, e um temporizador de quatro segundos a parou no meio.",
        "vera": true
       },
       {
-       "testo": "A prefeita Lucia disse a frase diante do público.",
-       "vera": false
-      },
-      {
-       "testo": "Alguém montou escondido uma gravação falsa da prefeita.",
-       "vera": false
-      },
-      {
-       "testo": "Omar soltou por engano o arquivo de outra cerimônia.",
+       "testo": "Uma troca: Omar tocou por engano o arquivo de outra cerimônia.",
        "vera": false
       }
      ],
@@ -1037,7 +1438,7 @@
     "fr": {
      "tipo": "mistero",
      "titolo": "La voix de 18 h 12",
-     "intro": "Lors d’une commémoration à Portoquieto, un enregistrement diffusé par les haut-parleurs semble attribuer des propos offensants à la maire Lucia. La retransmission vidéo en direct est suspendue après les protestations. Le technicien Omar, la bénévole Nina et le comédien Paolo sont présents.",
+     "intro": "Lors d'une commémoration à Portoquieto, à 18 h 12, les haut-parleurs diffusent des propos offensants qui semblent venir de la maire Lucia. Après les protestations, la retransmission vidéo en direct est suspendue. Sur place se trouvent le technicien Omar, la bénévole Nina et le comédien Paolo.",
      "sospettati": [
       {
        "nome": "Lucia",
@@ -1061,78 +1462,118 @@
      "moventiFalsi": [],
      "capitoli": [
       {
-       "testo": "À 18 h 12, on entend : « Ils ne méritent pas notre respect. » Lucia se tient devant la foule ; des spectateurs protestent. Nina conserve la vidéo de son ___, où l’on voit la scène et les lèvres de la maire.",
+       "testo": "À 18 h 12, les haut-parleurs disent « Ils ne méritent pas notre respect ». Lucia est devant la foule, près de la scène ; quelques spectateurs protestent et jurent l'avoir vue parler. Un conseiller rappelle que la semaine précédente, la maire s'était disputée avec l'association des victimes. Nina garde la vidéo de son ___, qui filme sans interruption la scène et le visage de la maire.",
        "parola": "téléphone",
-       "aiuto": "Appareil de poche avec caméra permettant de passer des appels.",
+       "aiuto": "Appareil de poche avec un appareil photo, qui sert à appeler.",
        "indizi": [
         {
-         "testo": "La vidéo de Nina montre les lèvres de la maire pendant la phrase.",
+         "testo": "La vidéo de Nina filme sans interruption le visage de la maire à 18 h 12.",
          "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "La vidéo continue montre Lucia silencieuse pendant toute la phrase ; le son vient des haut-parleurs. Omar présente le programme : à 18 h 12 devait être diffusé un témoignage de 1952 lu par Paolo. Il avait été enregistré la veille avec un ___ devant le pupitre.",
-       "parola": "microphone",
-       "aiuto": "Il transforme la voix en signal audio.",
-       "indizi": [
+        },
         {
-         "testo": "À 18 h 12 devait passer un témoignage de 1952 lu par Paolo.",
-         "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "Paolo reconnaît sa voix, mais se souvient d’une phrase plus longue. Nina retrouve la transcription validée dans un ___ à anneaux : « Ils ne méritent pas notre respect, ceux qui effacent les noms des victimes. » Le début correspond à l’extrait diffusé.",
-       "parola": "classeur",
-       "aiuto": "Il maintient ensemble des feuilles perforées.",
-       "indizi": [
+         "testo": "Quelques spectateurs jurent avoir vu la maire parler à ce moment-là.",
+         "vero": false
+        },
         {
-         "testo": "La transcription approuvée est identique mot pour mot à la phrase diffusée.",
+         "testo": "La semaine précédente, Lucia s'était disputée avec l'association des victimes.",
          "vero": false
         }
        ]
       },
       {
-       "testo": "Omar remet le journal automatique : le bon fichier a démarré à 18 h 12. Le lecteur disposait d’un ___ réglé pour arrêter chaque lecture après quatre secondes. Nina avait utilisé cette limite la veille lors d’un essai entre deux interventions. Le journal des événements conserve la modification de la veille et l’arrêt automatique à 18 h 12 min 04 s. Un enregistrement de la console de mixage, conservé séparément, correspond aux quatre premières secondes du fichier de Paolo.",
-       "parola": "minuteur",
-       "aiuto": "Il décompte une durée prédéfinie avant de déclencher une action.",
+       "testo": "La vidéo montre Lucia les lèvres fermées pendant toute la phrase : le son vient seulement des haut-parleurs. Omar montre le programme : à 18 h 12 devait passer un témoignage de 1952 lu par Paolo, enregistré la veille dans une salle avec un ___ devant le pupitre. Le dossier du lecteur contient aussi un vieux fichier de 2019 avec des discours de la maire. Omar reconnaît s'être disputé avec la mairie pour un cachet impayé.",
+       "parola": "microphone",
+       "aiuto": "Il transforme la voix en signal audio.",
        "indizi": [
         {
-         "testo": "Le lecteur s'est arrêté tout seul à 18 h 12 min 04.",
+         "testo": "Lucia garde les lèvres fermées pendant toute la phrase.",
          "vero": true
+        },
+        {
+         "testo": "À 18 h 12 était prévu un fichier avec un témoignage de 1952 lu par Paolo.",
+         "vero": true
+        },
+        {
+         "testo": "Le lecteur contient aussi un fichier de 2019 avec des discours de la maire.",
+         "vero": false
+        },
+        {
+         "testo": "Omar s'était disputé avec la mairie pour un cachet impayé.",
+         "vero": false
         }
        ]
       },
       {
-       "testo": "La commission écoute le fichier intégral et compare la vidéo au journal du lecteur. Omar refait le test sans public : avec la limite, seul le début est audible ; sans elle, toute la phrase passe. Le ___ de la séance consigne le rectificatif.",
-       "parola": "procès-verbal",
-       "aiuto": "Document officiel relatant le déroulement d’une réunion.",
+       "testo": "Paolo écoute l'enregistrement et reconnaît sa propre voix, mais se souvient d'une phrase plus longue. Un conseiller insiste : le ton était exactement celui de la maire. Nina retrouve la transcription approuvée, rangée dans un ___ à anneaux : « Ils ne méritent pas notre respect, ceux qui effacent les noms des victimes ».",
+       "parola": "classeur",
+       "aiuto": "Il tient ensemble des feuilles perforées.",
        "indizi": [
         {
-         "testo": "Même sans la limite de quatre secondes, la phrase est coupée.",
+         "testo": "Paolo reconnaît sa propre voix dans l'enregistrement.",
+         "vero": true
+        },
+        {
+         "testo": "La transcription approuvée continue après « respect » : la phrase diffusée n'est que le début.",
+         "vero": true
+        },
+        {
+         "testo": "Un conseiller jure que le ton était exactement celui de la maire.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Omar remet le journal automatique du lecteur : à 18 h 12, c'est le bon fichier qui a démarré. Le lecteur avait un ___ réglé pour arrêter toute lecture après quatre secondes : la veille, Nina l'avait utilisé pour un essai entre deux discours. Le journal indique l'arrêt automatique à 18 h 12 min 04. Nina se souvient pourtant qu'avant la cérémonie, la table de mixage est restée dix minutes sans personne.",
+       "parola": "minuteur",
+       "aiuto": "Il décompte une durée fixée avant de déclencher une action.",
+       "indizi": [
+        {
+         "testo": "À 18 h 12, c'est le bon fichier qui a démarré, celui du témoignage.",
+         "vero": true
+        },
+        {
+         "testo": "La lecture s'est arrêtée toute seule à 18 h 12 min 04, après quatre secondes.",
+         "vero": true
+        },
+        {
+         "testo": "Avant la cérémonie, la table de mixage est restée dix minutes sans surveillance.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "La commission citoyenne écoute le fichier original en entier et le compare à la vidéo de Nina et au journal du lecteur. Sur la table de mixage, on ne trouve que les empreintes d'Omar. Le technicien de la commission refait l'essai sans public : avec la limite active, on n'entend que le début de la phrase ; sans elle, on l'entend en entier. Sur la table reste le ___ de la séance.",
+       "parola": "registre",
+       "aiuto": "Document officiel où l'on consigne le déroulement d'une séance.",
+       "indizi": [
+        {
+         "testo": "Avec la limite de quatre secondes active, on n'entend que le début de la phrase.",
+         "vero": true
+        },
+        {
+         "testo": "Sur la table de mixage, il n'y a que les empreintes d'Omar.",
          "vero": false
         }
        ]
       }
      ],
-     "finale": "Dans la vidéo de Nina, Lucia reste silencieuse : la voix est celle de Paolo, enregistrée la veille. La limite de quatre secondes, restée active après un essai, a coupé la phrase en deux et en a changé le sens. Le journal du lecteur et l'essai répété le prouvent : une erreur, pas un sabotage.",
+     "finale": "Un visage silencieux, la voix de Paolo, une transcription plus longue et un arrêt à 18 h 12 min 04 : la phrase n'a été ni prononcée ni inventée, mais coupée.",
      "domanda": "Que s'est-il vraiment passé à 18 h 12 ?",
      "spiegazioni": [
       {
-       "testo": "C'était la voix de Paolo : un minuteur de quatre secondes, réglé la veille, a coupé la phrase.",
+       "testo": "Aucune erreur : la maire Lucia a vraiment prononcé la phrase devant la foule.",
+       "vera": false
+      },
+      {
+       "testo": "Un sabotage : quelqu'un a monté en secret un faux enregistrement de la maire.",
+       "vera": false
+      },
+      {
+       "testo": "Une coupure : la phrase était de Paolo, et un minuteur de quatre secondes l'a arrêtée à mi-chemin.",
        "vera": true
       },
       {
-       "testo": "La maire Lucia a prononcé la phrase devant la foule.",
-       "vera": false
-      },
-      {
-       "testo": "Quelqu'un a monté en secret un faux enregistrement de la maire.",
-       "vera": false
-      },
-      {
-       "testo": "Omar a lancé par erreur le fichier d'une autre cérémonie.",
+       "testo": "Une confusion : Omar a lancé par erreur le fichier d'une autre cérémonie.",
        "vera": false
       }
      ],
@@ -1141,7 +1582,7 @@
     "de": {
      "tipo": "mistero",
      "titolo": "Die Stimme um 18:12 Uhr",
-     "intro": "Bei einer Gedenkfeier in Portoquieto scheint eine über Lautsprecher abgespielte Aufnahme der Bürgermeisterin Lucia eine beleidigende Aussage zuzuschreiben. Die Live-Videoübertragung wird nach den Protesten ausgesetzt. Techniker Omar, Helferin Nina und Schauspieler Paolo sind anwesend.",
+     "intro": "Bei einer Gedenkfeier in Portoquieto spielen die Lautsprecher um 18:12 Uhr eine beleidigende Aussage ab, die von Bürgermeisterin Lucia zu stammen scheint. Nach den Protesten wird die Live-Videoübertragung ausgesetzt. Vor Ort sind Techniker Omar, Helferin Nina und Schauspieler Paolo.",
      "sospettati": [
       {
        "nome": "Lucia",
@@ -1165,84 +1606,125 @@
      "moventiFalsi": [],
      "capitoli": [
       {
-       "testo": "Um 18:12 Uhr ist zu hören: „Sie verdienen unseren Respekt nicht.“ Lucia steht vor der Menge; einige protestieren. Nina hat ein Video auf ihrem ___, das die Bühne und Lucias Lippen zeigt.",
+       "testo": "Um 18:12 Uhr kommt aus den Lautsprechern: „Sie verdienen unseren Respekt nicht.“ Lucia steht vor der Menge, nahe der Bühne; einige Zuschauer protestieren und schwören, sie sprechen gesehen zu haben. Ein Stadtrat erinnert daran, dass sich die Bürgermeisterin eine Woche zuvor mit dem Opferverband gestritten hatte. Nina hat das Video von ihrem ___, das die Bühne und das Gesicht der Bürgermeisterin ohne Unterbrechung filmt.",
        "parola": "handy",
-       "aiuto": "Ein Taschengerät mit Kamera, mit dem man telefonieren kann.",
+       "aiuto": "Taschengerät mit Kamera, mit dem man telefoniert.",
        "indizi": [
         {
-         "testo": "Ninas Video zeigt die Lippen der Bürgermeisterin während des Satzes.",
+         "testo": "Ninas Video filmt um 18:12 Uhr ohne Unterbrechung das Gesicht der Bürgermeisterin.",
          "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "Im durchgehenden Video schweigt Lucia während der gesamten Aussage; der Ton kommt aus den Lautsprechern. Omar zeigt das Programm: Um 18:12 sollte ein von Paolo gelesener Bericht aus dem Jahr 1952 abgespielt werden. Am Vortag war er mit einem ___ vor dem Rednerpult aufgenommen worden.",
-       "parola": "mikrofon",
-       "aiuto": "Es wandelt die Stimme in ein Audiosignal um.",
-       "indizi": [
+        },
         {
-         "testo": "Um 18:12 Uhr sollte ein von Paolo gelesenes Zeugnis von 1952 laufen.",
-         "vero": true
-        }
-       ]
-      },
-      {
-       "testo": "Paolo erkennt seine Stimme, erinnert sich aber an einen längeren Satz. Nina findet den genehmigten Text in einem ___ mit Ringen: „Sie verdienen unseren Respekt nicht, diejenigen, die die Namen der Opfer auslöschen.“ Der Anfang stimmt mit dem Ausschnitt überein.",
-       "parola": "ordner",
-       "aiuto": "Er hält gelochte Blätter zusammen.",
-       "indizi": [
+         "testo": "Einige Zuschauer schwören, die Bürgermeisterin in diesem Moment sprechen gesehen zu haben.",
+         "vero": false
+        },
         {
-         "testo": "Die genehmigte Abschrift stimmt Wort für Wort mit dem gesendeten Satz überein.",
+         "testo": "Eine Woche zuvor hatte sich Lucia mit dem Opferverband gestritten.",
          "vero": false
         }
        ]
       },
       {
-       "testo": "Omar legt das automatische Protokoll vor: Die richtige Datei startete um 18:12 Uhr. Am Gerät war ein ___ eingestellt, der jede Wiedergabe nach vier Sekunden stoppte. Nina hatte diese Begrenzung am Vortag bei einer Probe zwischen zwei Reden genutzt. Das Ereignisprotokoll enthält sowohl die Änderung vom Vortag als auch den automatischen Stopp um 18:12:04 Uhr. Eine separat gespeicherte Aufnahme vom Mischpult stimmt mit den ersten vier Sekunden von Paolos Datei überein.",
-       "parola": "timer",
-       "aiuto": "Er zählt eine eingestellte Zeit herunter, bevor er eine Aktion auslöst.",
+       "testo": "Das Video zeigt Lucia während des ganzen Satzes mit geschlossenen Lippen: Der Ton kommt nur aus den Lautsprechern. Omar zeigt das Programm: Um 18:12 Uhr sollte ein von Paolo gelesenes Zeugnis von 1952 laufen, aufgenommen am Vortag in einem Saal mit einem ___ vor dem Rednerpult. Im Ordner des Abspielgeräts liegt außerdem eine alte Datei von 2019 mit Reden der Bürgermeisterin. Omar gibt zu, mit der Gemeinde wegen eines unbezahlten Honorars gestritten zu haben.",
+       "parola": "mikrofon",
+       "aiuto": "Es wandelt die Stimme in ein Audiosignal um.",
        "indizi": [
         {
-         "testo": "Der Player stoppte um 18:12:04 Uhr von selbst.",
+         "testo": "Lucia hält während des ganzen Satzes die Lippen geschlossen.",
          "vero": true
+        },
+        {
+         "testo": "Für 18:12 Uhr war eine Datei mit einem von Paolo gelesenen Zeugnis von 1952 geplant.",
+         "vero": true
+        },
+        {
+         "testo": "Im Abspielgerät liegt auch eine Datei von 2019 mit Reden der Bürgermeisterin.",
+         "vero": false
+        },
+        {
+         "testo": "Omar hatte mit der Gemeinde wegen eines unbezahlten Honorars gestritten.",
+         "vero": false
         }
        ]
       },
       {
-       "testo": "Der Ausschuss hört die vollständige Datei und vergleicht Ninas Video mit dem Geräteprotokoll. Omar wiederholt den Test ohne Publikum: Mit der Begrenzung ist nur der Anfang zu hören, ohne sie der ganze Satz. Das ___ der Sitzung enthält die Richtigstellung.",
-       "parola": "protokoll",
-       "aiuto": "Offizielle schriftliche Aufzeichnung einer Sitzung.",
+       "testo": "Paolo hört die Aufnahme und erkennt seine eigene Stimme, erinnert sich aber an einen längeren Satz. Ein Stadtrat beharrt darauf, der Tonfall sei genau der der Bürgermeisterin gewesen. Nina findet die genehmigte Abschrift in einem ___ mit Ringmechanik: „Sie verdienen unseren Respekt nicht, die die Namen der Opfer auslöschen.“",
+       "parola": "ordner",
+       "aiuto": "Er hält gelochte Blätter zusammen.",
        "indizi": [
         {
-         "testo": "Auch ohne das Vier-Sekunden-Limit ist der Satz abgeschnitten.",
+         "testo": "Paolo erkennt seine eigene Stimme in der Aufnahme.",
+         "vero": true
+        },
+        {
+         "testo": "Die genehmigte Abschrift geht nach „Respekt nicht“ weiter: Der abgespielte Satz ist nur der Anfang.",
+         "vero": true
+        },
+        {
+         "testo": "Ein Stadtrat schwört, der Tonfall sei genau der der Bürgermeisterin gewesen.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Omar übergibt das automatische Log des Abspielgeräts: Um 18:12 Uhr ist die richtige Datei gestartet. Das Gerät hatte einen ___, der jede Wiedergabe nach vier Sekunden stoppt: Am Vortag hatte Nina ihn für einen Test zwischen zwei Reden benutzt. Das Log zeigt den automatischen Stopp um 18:12:04 Uhr. Nina erinnert sich allerdings, dass das Mischpult vor der Feier zehn Minuten lang unbeaufsichtigt war.",
+       "parola": "timer",
+       "aiuto": "Er zählt eine eingestellte Zeit herunter und löst dann etwas aus.",
+       "indizi": [
+        {
+         "testo": "Um 18:12 Uhr ist die richtige Datei gestartet, die mit dem Zeugnis.",
+         "vero": true
+        },
+        {
+         "testo": "Die Wiedergabe hat um 18:12:04 Uhr von selbst gestoppt, nach vier Sekunden.",
+         "vero": true
+        },
+        {
+         "testo": "Vor der Feier war das Mischpult zehn Minuten lang unbeaufsichtigt.",
+         "vero": false
+        }
+       ]
+      },
+      {
+       "testo": "Der Bürgerausschuss hört die Originaldatei ganz an und vergleicht sie mit Ninas Video und dem Log des Abspielgeräts. Auf dem Mischpult finden sich nur Omars Fingerabdrücke. Der Techniker des Ausschusses wiederholt den Versuch ohne Publikum: Mit aktiver Begrenzung hört man nur den Anfang des Satzes, ohne sie den ganzen Satz. Auf dem Tisch bleibt das ___ der Sitzung.",
+       "parola": "protokoll",
+       "aiuto": "Offizielle schriftliche Aufzeichnung über den Ablauf einer Sitzung.",
+       "indizi": [
+        {
+         "testo": "Mit aktiver Vier-Sekunden-Begrenzung hört man nur den Anfang des Satzes.",
+         "vero": true
+        },
+        {
+         "testo": "Auf dem Mischpult sind nur Omars Fingerabdrücke.",
          "vero": false
         }
        ]
       }
      ],
-     "finale": "In Ninas Video schweigt Lucia: Die Stimme gehört Paolo und wurde am Vortag aufgenommen. Das Vier-Sekunden-Limit, nach einem Test aktiv geblieben, hat den Satz halbiert und seinen Sinn verändert. Das Abspielprotokoll und der wiederholte Test beweisen es: ein Fehler, keine Sabotage.",
+     "finale": "Ein stummes Gesicht, Paolos Stimme, eine längere Abschrift und ein Stopp um 18:12:04 Uhr: Der Satz wurde weder gesagt noch erfunden, sondern abgeschnitten.",
      "domanda": "Was ist um 18:12 Uhr wirklich passiert?",
      "spiegazioni": [
       {
-       "testo": "Es war Paolos Stimme: Ein Vier-Sekunden-Timer, am Vortag eingestellt, hat den Satz abgeschnitten.",
+       "testo": "Kein Irrtum: Bürgermeisterin Lucia hat den Satz wirklich vor der Menge gesagt.",
+       "vera": false
+      },
+      {
+       "testo": "Sabotage: Jemand hat heimlich eine gefälschte Aufnahme der Bürgermeisterin zusammengeschnitten.",
+       "vera": false
+      },
+      {
+       "testo": "Ein Schnitt: Der Satz stammte von Paolo, und ein Vier-Sekunden-Timer hat ihn mittendrin gestoppt.",
        "vera": true
       },
       {
-       "testo": "Bürgermeisterin Lucia hat den Satz vor der Menge gesagt.",
-       "vera": false
-      },
-      {
-       "testo": "Jemand hat heimlich eine gefälschte Aufnahme der Bürgermeisterin zusammengeschnitten.",
-       "vera": false
-      },
-      {
-       "testo": "Omar hat versehentlich die Datei einer anderen Feier abgespielt.",
+       "testo": "Eine Verwechslung: Omar hat aus Versehen die Datei einer anderen Feier gestartet.",
        "vera": false
       }
      ],
      "epilogo": "Es steht fest, dass Lucia die Aussage nicht selbst gemacht hat. Omar und Nina räumen die versäumte Kontrolle ein; Paolo erlaubt die Veröffentlichung des vollständigen Textes. Die Richtigstellung erscheint, doch manche Einwohner teilen weiterhin den ersten Ausschnitt."
     }
-   }
+   },
+   "versione": 2
   }
  ]
 }

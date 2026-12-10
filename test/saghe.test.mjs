@@ -80,11 +80,29 @@ test("misteri: due casi senza colpevole, nascosti alle app vecchie, visibili con
   const it = (await a.chiama("/api/casi?lingua=it&tipi=mistero")).j.casi;
   assert.equal(it.length, 2);
   const pt = (await a.chiama("/api/casi?lingua=pt&tipi=mistero")).j.casi;
-  assert.ok(pt.some((c) => c.titolo === "A voz das 18h12" && c.spiegazioni[0].vera));
+  assert.ok(pt.some((c) => c.titolo === "A voz das 18h12" && c.spiegazioni.filter((x) => x.vera).length === 1));
 });
 
 test("un mistero con le spiegazioni sbagliate non entra", async () => {
   const { pulisciMistero } = await import("../eco/saghe.js");
   assert.equal(pulisciMistero({ tipo: "mistero", spiegazioni: [{ testo: "a", vera: true }, { testo: "b", vera: true }, { testo: "c" }] }).tipo, "rotto");
   assert.deepEqual(pulisciMistero({}), {});
+});
+
+test("episodio rivisto (versione più alta): stesso id, torna «Da approvare» anche se era approvato", async () => {
+  const { a, lista, stato } = await ambiente();
+  const ep1 = (await lista()).find((c) => c.saga && c.saga.episodio === 1);
+  await stato(ep1.id, "ok");
+  assert.equal((await a.chiama("/api/casi?lingua=it")).j.casi.length, 1);
+  const e = saga.episodi.find((x) => x.episodio === 1), prima = e.versione;
+  e.versione = (prima || 1) + 1;
+  try {
+    const nuovi = (await lista()).filter((c) => c.saga);
+    const r = nuovi.find((c) => c.saga.episodio === 1);
+    assert.equal(nuovi.length, 5, "nessun doppione");
+    assert.equal(r.id, ep1.id, "stesso id");
+    assert.equal(r.stato, "nuovo");
+    assert.equal((await a.chiama("/api/casi?lingua=it")).j.casi.length, 0, "non più live finché non lo riapprovi");
+    assert.equal((await lista()).filter((c) => c.saga).length, 5, "riaprire il pannello non lo ricarica di nuovo");
+  } finally { e.versione = prima; }
 });
