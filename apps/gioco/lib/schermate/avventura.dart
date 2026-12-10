@@ -227,13 +227,18 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
     }
     final m = _mondi[_aperto];
     final apertoOk = _sbloccato(_aperto);
+    final scalaTesto = MediaQuery.textScalerOf(context);
+    final larghezzaMondo = math.max(
+      108.0,
+      math.min(MediaQuery.sizeOf(context).width - 24, 188 * scalaTesto.scale(14) / 14),
+    );
     return Scaffold(
       body: Cosmo(scena: 'avventura', intensitaNebulosa: .43, accento: kCiano,
         child: SafeArea(
           child: Column(children: [
             Intestazione(gioco: widget.gioco, titolo: tr('Avventura')),
             SizedBox(
-              height: 30 + MediaQuery.textScalerOf(context).scale(78),
+              height: 30 + scalaTesto.scale(78),
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -244,7 +249,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                   return GestureDetector(
                     onTap: () => setState(() => _aperto = i),
                     child: Container(
-                      width: 108,
+                      constraints: BoxConstraints(minWidth: 108, maxWidth: larghezzaMondo),
                       margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
@@ -420,9 +425,22 @@ class SchermataCostellazioni extends StatelessWidget {
                           Expanded(child: CustomPaint(size: Size.infinite, painter: _Costellazione(t, per[t]!, ris))),
                           Padding(
                             padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
-                            child: Text('${nomeTema(t)} · ${per[t]!.where((e) => ris.contains(e.id)).length}/${per[t]!.length}',
-                                maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
-                                style: const TextStyle(color: kOroChiaro, fontSize: 12.5)),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  nomeTema(t),
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(color: kOroChiaro, fontSize: 12.5),
+                                ),
+                                Text(
+                                  '${per[t]!.where((e) => ris.contains(e.id)).length}/${per[t]!.length}',
+                                  style: const TextStyle(color: kOroChiaro, fontSize: 12.5),
+                                ),
+                              ],
+                            ),
                           ),
                         ]),
                       ),
