@@ -233,13 +233,14 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
           child: Column(children: [
             Intestazione(gioco: widget.gioco, titolo: tr('Avventura')),
             SizedBox(
-              height: 30 + MediaQuery.textScalerOf(context).scale(62),
+              height: 30 + MediaQuery.textScalerOf(context).scale(78),
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 itemCount: _mondi.length,
                 itemBuilder: (_, i) {
                   final ok = _sbloccato(i);
+                  final tema = nomeTema(_mondi[i].tema);
                   return GestureDetector(
                     onTap: () => setState(() => _aperto = i),
                     child: Container(
@@ -253,7 +254,10 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                       ),
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         Text(tr('Mondo {i}', {'i': i + 1}), style: const TextStyle(color: kSmorto, fontSize: 11)),
-                        Text(nomeTema(_mondi[i].tema), maxLines: 1, overflow: TextOverflow.ellipsis, style: serif(14)),
+                        Tooltip(
+                          message: tema,
+                          child: Text(tema, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: serif(14)),
+                        ),
                         Text(ok ? '★ ${_stelleMondo(_mondi[i])}/30' : '🔒', style: const TextStyle(color: kOro, fontSize: 12.5)),
                       ]),
                     ),
@@ -415,9 +419,10 @@ class SchermataCostellazioni extends StatelessWidget {
                         child: Column(children: [
                           Expanded(child: CustomPaint(size: Size.infinite, painter: _Costellazione(t, per[t]!, ris))),
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
+                            padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
                             child: Text('${nomeTema(t)} · ${per[t]!.where((e) => ris.contains(e.id)).length}/${per[t]!.length}',
-                                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kOroChiaro, fontSize: 12.5)),
+                                maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
+                                style: const TextStyle(color: kOroChiaro, fontSize: 12.5)),
                           ),
                         ]),
                       ),
