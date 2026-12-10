@@ -80,7 +80,7 @@ SUPPORTO['it'] = [
                            "<p><b>Ho comprato monete ma non sono arrivate.</b> Apri il Negozio con la connessione attiva: l’acquisto viene verificato e accreditato. Se non basta, scrivici indicando la data dell’acquisto.</p>"
                            "<p><b>Come annullo un abbonamento?</b> Impostazioni dell’iPhone → il tuo nome → Abbonamenti → Allusive.</p>"
                            "<p><b>Come attivo o disattivo le notifiche?</b> Impostazioni dell’iPhone → Notifiche → Allusive.</p>"
-                           "<p><b>Come elimino l’account?</b> Nel gioco: Impostazioni → Account → Elimina account.</p>"
+                           "<p><b>Come elimino l’account?</b> Nel gioco: Impostazioni → Account → Elimina account. Per confermare, scrivi <b>ELIMINA</b> e tocca «Elimina per sempre».</p>"
                            "<p><b>Rimborsi</b>: li gestisce Apple su reportaproblem.apple.com.</p>"),
     ('Documenti', "<p>Titolare: {NOME}, {INDIRIZZO}, " + M + ".</p>"),
 ]
@@ -153,7 +153,7 @@ SUPPORTO['en'] = [
             "<p><b>I bought coins but they did not arrive.</b> Open the Shop while online: the purchase is verified and credited. If that does not help, write to us with the purchase date.</p>"
             "<p><b>How do I cancel a subscription?</b> iPhone Settings → your name → Subscriptions → Allusive.</p>"
             "<p><b>How do I turn notifications on or off?</b> iPhone Settings → Notifications → Allusive.</p>"
-            "<p><b>How do I delete my account?</b> In the game: Settings → Account → Delete account.</p>"
+            "<p><b>How do I delete my account?</b> In the game: Settings → Account → Delete account. To confirm, type <b>ELIMINA</b> and tap “Delete forever”.</p>"
             "<p><b>Refunds</b> are handled by Apple at reportaproblem.apple.com.</p>"),
     ('Provider', "<p>{NOME}, {INDIRIZZO}, " + M + ".</p>"),
 ]
@@ -226,7 +226,7 @@ SUPPORTO['es'] = [
                               "<p><b>He comprado monedas pero no han llegado.</b> Abre la Tienda con conexión: la compra se verifica y se abona. Si no basta, escríbenos indicando la fecha de la compra.</p>"
                               "<p><b>¿Cómo cancelo una suscripción?</b> Ajustes del iPhone → tu nombre → Suscripciones → Allusive.</p>"
                               "<p><b>¿Cómo activo o desactivo las notificaciones?</b> Ajustes del iPhone → Notificaciones → Allusive.</p>"
-                              "<p><b>¿Cómo elimino la cuenta?</b> En el juego: Ajustes → Cuenta → Eliminar cuenta.</p>"
+                              "<p><b>¿Cómo elimino la cuenta?</b> En el juego: Ajustes → Cuenta → Eliminar cuenta. Para confirmar, escribe <b>ELIMINA</b> y toca «Eliminar para siempre».</p>"
                               "<p><b>Reembolsos</b>: los gestiona Apple en reportaproblem.apple.com.</p>"),
     ('Responsable', "<p>{NOME}, {INDIRIZZO}, " + M + ".</p>"),
 ]
@@ -299,7 +299,7 @@ SUPPORTO['pt'] = [
                               "<p><b>Comprei moedas, mas elas não chegaram.</b> Abra a Loja com conexão: a compra é verificada e creditada. Se não resolver, escreva para nós informando a data da compra.</p>"
                               "<p><b>Como cancelo uma assinatura?</b> Ajustes do iPhone → seu nome → Assinaturas → Allusive.</p>"
                               "<p><b>Como ativo ou desativo as notificações?</b> Ajustes do iPhone → Notificações → Allusive.</p>"
-                              "<p><b>Como excluo a conta?</b> No jogo: Configurações → Conta → Excluir conta.</p>"
+                              "<p><b>Como excluo a conta?</b> No jogo: Configurações → Conta → Excluir conta. Para confirmar, digite <b>ELIMINA</b> e toque em «Excluir para sempre».</p>"
                               "<p><b>Reembolsos</b>: são feitos pela Apple em reportaproblem.apple.com.</p>"),
     ('Responsável', "<p>{NOME}, {INDIRIZZO}, " + M + ".</p>"),
 ]
@@ -372,7 +372,7 @@ SUPPORTO['fr'] = [
                               "<p><b>J’ai acheté des pièces mais elles ne sont pas arrivées.</b> Ouvrez la Boutique avec une connexion active : l’achat est vérifié et crédité. Sinon, écrivez-nous en indiquant la date de l’achat.</p>"
                               "<p><b>Comment résilier un abonnement ?</b> Réglages de l’iPhone → votre nom → Abonnements → Allusive.</p>"
                               "<p><b>Comment activer ou désactiver les notifications ?</b> Réglages de l’iPhone → Notifications → Allusive.</p>"
-                              "<p><b>Comment supprimer mon compte ?</b> Dans le jeu : Réglages → Compte → Supprimer le compte.</p>"
+                              "<p><b>Comment supprimer mon compte ?</b> Dans le jeu : Réglages → Compte → Supprimer le compte. Pour confirmer, saisissez <b>ELIMINA</b> et touchez « Supprimer définitivement ».</p>"
                               "<p><b>Remboursements</b> : ils sont gérés par Apple sur reportaproblem.apple.com.</p>"),
     ('Éditeur', "<p>{NOME}, {INDIRIZZO}, " + M + ".</p>"),
 ]
@@ -445,7 +445,7 @@ SUPPORTO['de'] = [
                         "<p><b>Ich habe Münzen gekauft, aber sie sind nicht angekommen.</b> Öffne den Shop mit Internetverbindung: Der Kauf wird geprüft und gutgeschrieben. Falls das nicht hilft, schreib uns mit dem Kaufdatum.</p>"
                         "<p><b>Wie kündige ich ein Abo?</b> iPhone-Einstellungen → dein Name → Abonnements → Allusive.</p>"
                         "<p><b>Wie schalte ich Benachrichtigungen ein oder aus?</b> iPhone-Einstellungen → Mitteilungen → Allusive.</p>"
-                        "<p><b>Wie lösche ich mein Konto?</b> Im Spiel: Einstellungen → Konto → Konto löschen.</p>"
+                        "<p><b>Wie lösche ich mein Konto?</b> Im Spiel: Einstellungen → Konto → Konto löschen. Gib zur Bestätigung <b>ELIMINA</b> ein und tippe auf „Endgültig löschen“.</p>"
                         "<p><b>Erstattungen</b> wickelt Apple über reportaproblem.apple.com ab.</p>"),
     ('Anbieter', "<p>{NOME}, {INDIRIZZO}, " + M + ".</p>"),
 ]
