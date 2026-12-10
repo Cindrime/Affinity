@@ -1,1 +1,1 @@
-word,puzzle,riddle,guess,clues,trivia,daily,brain,duel,party,detective,vocabulary,semantic,hot cold
+puzzle,riddle,guess,trivia,daily,brain,duel,party,detective,vocabulary,semantic,hot cold
