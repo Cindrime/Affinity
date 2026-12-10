@@ -600,6 +600,7 @@ class _SchermataHomeState extends State<SchermataHome> {
     final festa = TemaFesta.attivo;
     return Scaffold(
       backgroundColor: kInchiostro,
+      extendBody: true, // la barra è trasparente: lo sfondo prosegue sotto la targa, senza fascia nera
       // Surrexi spenta dall'admin: per i giocatori il tasto centrale non c'è proprio (nessun «in viaggio»);
       // l'admin lo vede sempre, per poterla provare.
       bottomNavigationBar: ValueListenableBuilder(valueListenable: serviziSurrexi, builder: (context, _, __) => _Dock(
@@ -618,7 +619,9 @@ class _SchermataHomeState extends State<SchermataHome> {
         child: Stack(fit: StackFit.expand, children: [
           if (festa != null && festa.effetto.isNotEmpty)
             Positioned.fill(child: ParticelleFesta(tipo: festa.effetto, colore: festa.colorePartic, accento: festa.accento)),
-          SafeArea(
+          Padding(
+          padding: EdgeInsets.only(bottom: BarraInferiore.altezza(context, cinque: aethraDisponibile || g.account.admin)),
+          child: SafeArea(
           bottom: false,
           child: Column(children: [
             // intestazione: logo, monete e livello, menu
@@ -751,7 +754,7 @@ class _SchermataHomeState extends State<SchermataHome> {
             ),
 
           ]),
-        ),
+        )),
         ]),
       ),
     );

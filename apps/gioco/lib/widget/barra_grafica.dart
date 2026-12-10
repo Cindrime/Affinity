@@ -23,6 +23,12 @@ class BarraInferiore extends StatelessWidget {
   // misure delle immagini ritagliate (larghezza / altezza)
   static const _rapportoQuattro = 892 / 186, _rapportoCinque = 1013 / 258;
 
+  /// Altezza totale occupata dalla barra: serve alla pagina per lasciarle lo spazio sotto il contenuto.
+  static double altezza(BuildContext context, {required bool cinque}) {
+    final mq = MediaQuery.of(context);
+    return mq.size.width / (cinque ? _rapportoCinque : _rapportoQuattro) + mq.padding.bottom * .6;
+  }
+
   Widget _voce(VoceBarra v) => Expanded(
     child: Semantics(
       button: true, selected: v.attiva, label: v.titolo, excludeSemantics: true,
@@ -32,9 +38,17 @@ class BarraInferiore extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Image.asset(v.attiva ? v.iconaAttiva : v.icona, width: 34, height: 34, fit: BoxFit.contain),
           const SizedBox(height: 1),
-          FittedBox(fit: BoxFit.scaleDown, child: Text(v.titolo, maxLines: 1, style: TextStyle(
-            fontSize: Scala.minima, fontWeight: FontWeight.w700, height: 1.1,
-            color: v.attiva ? kOroChiaro : const Color(0xFFB7A9E8)))),
+          // scritta su una piccola targa scura, così si legge anche sopra le decorazioni dorate
+          DecoratedBox(
+            decoration: BoxDecoration(color: const Color(0xCC0E0A24), borderRadius: BorderRadius.circular(8)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text(v.titolo, maxLines: 1, style: TextStyle(
+                fontSize: Scala.minima + 1, fontWeight: FontWeight.w800, height: 1.15,
+                shadows: const [Shadow(color: Color(0xFF000000), blurRadius: 3)],
+                color: v.attiva ? kOroChiaro : const Color(0xFFF1ECFF)))),
+            ),
+          ),
         ]),
       ),
     ),
@@ -45,11 +59,8 @@ class BarraInferiore extends StatelessWidget {
     final cinque = centro != null;
     final rapporto = cinque ? _rapportoCinque : _rapportoQuattro;
     final sotto = MediaQuery.of(context).padding.bottom;
-    return DecoratedBox(
-      // sfumatura scura sotto la targa, così i contenuti della pagina non si leggono attraverso la barra
-      decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-        colors: [Color(0x000E0A24), Color(0xF20E0A24)], stops: [0, .55])),
-      child: Padding(
+    // niente fondo scuro: sotto la targa si vede lo sfondo della pagina (la pagina lascia lo spazio con altezza())
+    return Padding(
         padding: EdgeInsets.only(bottom: sotto * .6),
         child: LayoutBuilder(builder: (context, c) {
           final w = c.maxWidth;
@@ -71,7 +82,6 @@ class BarraInferiore extends StatelessWidget {
             ]),
           );
         }),
-      ),
     );
   }
 }
