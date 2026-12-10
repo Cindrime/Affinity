@@ -33,4 +33,4 @@ BUILT FOR IPHONE
 • Themes that change by themselves for the holidays
 • VoiceOver and larger text supported
 
-Allusive is available in English, Italian, Spanish, Portuguese, French and German.
+Allusive is available in English, Italian, Spanish, Brazilian Portuguese, French and German.
