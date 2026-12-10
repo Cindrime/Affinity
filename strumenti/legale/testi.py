@@ -76,7 +76,7 @@ TERMINI['it'] = [
 SUPPORTO['it'] = [
     (None, "<p>Hai un problema con Allusive o un’idea? Scrivici a " + M + ": rispondiamo di solito entro 2 giorni lavorativi. Dal gioco puoi usare anche <b>Impostazioni → Segnala un problema</b>, che ci manda insieme al messaggio la versione dell’app e il modello del telefono.</p>"),
     ('Domande frequenti', "<p><b>Ho cambiato telefono: come ritrovo i progressi?</b> Entra con lo stesso account (email, Apple o Google): i progressi sono salvati sul server. Chi gioca come ospite ha i progressi solo sul vecchio telefono.</p>"
-                           "<p><b>Ho dimenticato la password.</b> Nella schermata Entra tocca «Password dimenticata?»: ti mandiamo un’email per sceglierne una nuova.</p>"
+                           "<p><b>Ho dimenticato la password.</b> Nella schermata Entra tocca «Password dimenticata?»: ricevi via email un codice di 6 cifre. Inseriscilo nell’app e scegli una nuova password.</p>"
                            "<p><b>Ho comprato monete ma non sono arrivate.</b> Apri il Negozio con la connessione attiva: l’acquisto viene verificato e accreditato. Se non basta, scrivici indicando la data dell’acquisto.</p>"
                            "<p><b>Come annullo un abbonamento?</b> Impostazioni dell’iPhone → il tuo nome → Abbonamenti → Allusive.</p>"
                            "<p><b>Come attivo o disattivo le notifiche?</b> Impostazioni dell’iPhone → Notifiche → Allusive.</p>"
@@ -149,7 +149,7 @@ TERMINI['en'] = [
 SUPPORTO['en'] = [
     (None, "<p>Having trouble with Allusive, or got an idea? Write to " + M + ": we usually reply within 2 working days. In the game you can also use <b>Settings → Report a problem</b>, which sends us the app version and phone model along with your message.</p>"),
     ('FAQ', "<p><b>I changed phone: how do I get my progress back?</b> Sign in with the same account (email, Apple or Google): progress is saved on the server. Guest progress stays only on the old phone.</p>"
-            "<p><b>I forgot my password.</b> On the Sign in screen tap “Forgot your password?”: we will email you a link to choose a new one.</p>"
+            "<p><b>I forgot my password.</b> On the Sign in screen tap “Forgot your password?”: we’ll email you a 6-digit code. Enter it in the app and choose a new password.</p>"
             "<p><b>I bought coins but they did not arrive.</b> Open the Shop while online: the purchase is verified and credited. If that does not help, write to us with the purchase date.</p>"
             "<p><b>How do I cancel a subscription?</b> iPhone Settings → your name → Subscriptions → Allusive.</p>"
             "<p><b>How do I turn notifications on or off?</b> iPhone Settings → Notifications → Allusive.</p>"
@@ -222,7 +222,7 @@ TERMINI['es'] = [
 SUPPORTO['es'] = [
     (None, "<p>¿Tienes un problema con Allusive o una idea? Escríbenos a " + M + ": solemos responder en 2 días laborables. Desde el juego también puedes usar <b>Ajustes → Informar de un problema</b>, que nos envía junto con el mensaje la versión de la app y el modelo del teléfono.</p>"),
     ('Preguntas frecuentes', "<p><b>He cambiado de teléfono: ¿cómo recupero mi progreso?</b> Entra con la misma cuenta (correo, Apple o Google): el progreso está guardado en el servidor. Quien juega como invitado tiene el progreso solo en el teléfono anterior.</p>"
-                              "<p><b>He olvidado la contraseña.</b> En la pantalla Entrar toca «¿Has olvidado la contraseña?»: te enviamos un correo para elegir una nueva.</p>"
+                              "<p><b>He olvidado la contraseña.</b> En la pantalla Entrar toca «¿Has olvidado la contraseña?»: recibirás por correo un código de 6 dígitos. Introdúcelo en la app y elige una contraseña nueva.</p>"
                               "<p><b>He comprado monedas pero no han llegado.</b> Abre la Tienda con conexión: la compra se verifica y se abona. Si no basta, escríbenos indicando la fecha de la compra.</p>"
                               "<p><b>¿Cómo cancelo una suscripción?</b> Ajustes del iPhone → tu nombre → Suscripciones → Allusive.</p>"
                               "<p><b>¿Cómo activo o desactivo las notificaciones?</b> Ajustes del iPhone → Notificaciones → Allusive.</p>"
@@ -295,7 +295,7 @@ TERMINI['pt'] = [
 SUPPORTO['pt'] = [
     (None, "<p>Tem um problema com o Allusive ou uma ideia? Escreva para " + M + ": costumamos responder em até 2 dias úteis. No jogo você também pode usar <b>Configurações → Relatar um problema</b>, que nos envia junto com a mensagem a versão do app e o modelo do celular.</p>"),
     ('Perguntas frequentes', "<p><b>Troquei de celular: como recupero o progresso?</b> Entre com a mesma conta (e-mail, Apple ou Google): o progresso fica salvo no servidor. Quem joga como convidado tem o progresso só no celular antigo.</p>"
-                              "<p><b>Esqueci a senha.</b> Na tela Entrar toque em «Esqueceu a senha?»: enviaremos um e-mail para você escolher uma nova.</p>"
+                              "<p><b>Esqueci a senha.</b> Na tela Entrar toque em «Esqueceu a senha?»: você receberá um código de 6 dígitos por e-mail. Digite-o no app e escolha uma nova senha.</p>"
                               "<p><b>Comprei moedas, mas elas não chegaram.</b> Abra a Loja com conexão: a compra é verificada e creditada. Se não resolver, escreva para nós informando a data da compra.</p>"
                               "<p><b>Como cancelo uma assinatura?</b> Ajustes do iPhone → seu nome → Assinaturas → Allusive.</p>"
                               "<p><b>Como ativo ou desativo as notificações?</b> Ajustes do iPhone → Notificações → Allusive.</p>"
@@ -368,7 +368,7 @@ TERMINI['fr'] = [
 SUPPORTO['fr'] = [
     (None, "<p>Un problème avec Allusive ou une idée ? Écrivez-nous à " + M + " : nous répondons généralement sous 2 jours ouvrés. Dans le jeu, vous pouvez aussi utiliser <b>Réglages → Signaler un problème</b>, qui nous envoie avec votre message la version de l’app et le modèle du téléphone.</p>"),
     ('Questions fréquentes', "<p><b>J’ai changé de téléphone : comment retrouver ma progression ?</b> Connectez-vous avec le même compte (e-mail, Apple ou Google) : la progression est enregistrée sur le serveur. En mode invité, la progression reste uniquement sur l’ancien téléphone.</p>"
-                              "<p><b>J’ai oublié mon mot de passe.</b> Sur l’écran Se connecter, touchez « Mot de passe oublié ? » : nous vous envoyons un e-mail pour en choisir un nouveau.</p>"
+                              "<p><b>J’ai oublié mon mot de passe.</b> Sur l’écran Se connecter, touchez « Mot de passe oublié ? » : vous recevrez un code à 6 chiffres par e-mail. Saisissez-le dans l’app et choisissez un nouveau mot de passe.</p>"
                               "<p><b>J’ai acheté des pièces mais elles ne sont pas arrivées.</b> Ouvrez la Boutique avec une connexion active : l’achat est vérifié et crédité. Sinon, écrivez-nous en indiquant la date de l’achat.</p>"
                               "<p><b>Comment résilier un abonnement ?</b> Réglages de l’iPhone → votre nom → Abonnements → Allusive.</p>"
                               "<p><b>Comment activer ou désactiver les notifications ?</b> Réglages de l’iPhone → Notifications → Allusive.</p>"
@@ -441,7 +441,7 @@ TERMINI['de'] = [
 SUPPORTO['de'] = [
     (None, "<p>Probleme mit Allusive oder eine Idee? Schreib uns an " + M + ": Wir antworten meist innerhalb von 2 Werktagen. Im Spiel kannst du auch <b>Einstellungen → Problem melden</b> nutzen; dabei werden App-Version und Handymodell mitgeschickt.</p>"),
     ('Häufige Fragen', "<p><b>Ich habe ein neues Handy: Wie bekomme ich meinen Fortschritt zurück?</b> Melde dich mit demselben Konto an (E-Mail, Apple oder Google): Der Fortschritt ist auf dem Server gespeichert. Als Gast bleibt der Fortschritt nur auf dem alten Handy.</p>"
-                        "<p><b>Ich habe mein Passwort vergessen.</b> Tippe auf dem Bildschirm Anmelden auf „Passwort vergessen?“: Wir schicken dir eine E-Mail, um ein neues festzulegen.</p>"
+                        "<p><b>Ich habe mein Passwort vergessen.</b> Tippe auf dem Bildschirm Anmelden auf „Passwort vergessen?“: Du erhältst per E-Mail einen 6-stelligen Code. Gib ihn in der App ein und lege ein neues Passwort fest.</p>"
                         "<p><b>Ich habe Münzen gekauft, aber sie sind nicht angekommen.</b> Öffne den Shop mit Internetverbindung: Der Kauf wird geprüft und gutgeschrieben. Falls das nicht hilft, schreib uns mit dem Kaufdatum.</p>"
                         "<p><b>Wie kündige ich ein Abo?</b> iPhone-Einstellungen → dein Name → Abonnements → Allusive.</p>"
                         "<p><b>Wie schalte ich Benachrichtigungen ein oder aus?</b> iPhone-Einstellungen → Mitteilungen → Allusive.</p>"
