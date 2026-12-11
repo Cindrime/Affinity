@@ -1,1 +1,1 @@
-wörter,rätsel,worträtsel,raten,quiz,hinweise,daily,duell,party,detektiv,logik,wortschatz,spiele
+wörter,rätsel,worträtsel,raten,quiz,daily,duell,party,detektiv,logik,wortschatz,spiele

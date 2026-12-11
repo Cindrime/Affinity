@@ -13,6 +13,7 @@ import testi as T
 RADICE = os.path.join(os.path.dirname(__file__), '..', '..')
 DATI = json.load(open(os.path.join(os.path.dirname(__file__), 'dati.json')))
 LINGUE = ['it', 'en', 'es', 'pt', 'fr', 'de']
+TAG_LINGUA = {'pt': 'pt-BR'}
 NOMI = {'it': 'Italiano', 'en': 'English', 'es': 'Español', 'pt': 'Português', 'fr': 'Français', 'de': 'Deutsch'}
 STILE = ("body{font-family:-apple-system,system-ui,sans-serif;background:#0d0a22;color:#ece8ff;max-width:760px;margin:0 auto;padding:24px 18px 60px;line-height:1.55}"
          "h1{color:#e9c88d;font-weight:600}h2{color:#e9c88d;margin-top:32px}a{color:#71e1f4}"
@@ -47,11 +48,11 @@ def pagina(l, tipo, sezioni):
             corpo.append(t + '</table>')
         else:
             corpo.append(contenuto)
-    altre = ' '.join(f'<a href="{percorso(x, tipo, l)}" lang="{x}">{NOMI[x]}</a>' for x in LINGUE if x != l)
+    altre = ' '.join(f'<a href="{percorso(x, tipo, l)}" lang="{TAG_LINGUA.get(x, x)}">{NOMI[x]}</a>' for x in LINGUE if x != l)
     menu = ' '.join(f'<a href="{percorso(l, t, l)}">{T.ETICHETTE[l][t]}</a>' for t in ('privacy', 'termini', 'supporto'))
     rif = f'<p class="nota">{html.escape(e["riferimento"])}</p>' if e['riferimento'] else ''
     return riempi(
-        f'<!DOCTYPE html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'<!DOCTYPE html><html lang="{TAG_LINGUA.get(l, l)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         f'<title>{html.escape(e[tipo])} · Allusive</title><style>{STILE}</style></head><body>'
         f'<nav>{menu}<br>{e["lingue"]}: {altre}</nav>'
         f'<h1>{html.escape(e[tipo])}</h1><p class="nota">{e["aggiornato"]}: {{DATA}}</p>{rif}'
