@@ -15,10 +15,10 @@ MODO PARTY
 De 2 a 6 amigos en un solo teléfono: Telepatía, Bomba, Impostor y Caos total. Ideal para una noche de juegos.
 
 HISTORIAS Y MISTERIOS
-• Detective: casos que resolver con Surrexi, tu guía (por ahora en italiano e inglés)
-• Aventuras por etapas y constelaciones que encender (por ahora en italiano)
+• Detective: casos que resolver (los idiomas disponibles varían según el caso)
+• Aventuras por etapas (por ahora en italiano) y constelaciones que encender
 • Infinito: elige un tema y juega sin fin
-• Diario de Surrexi: una página nueva cada domingo (por ahora en italiano)
+• Diario: una página nueva cada domingo (por ahora en italiano)
 
 MINIJUEGOS
 Hilo temático, Cadena, Intruso, Puente, Ordena y Descubre: cada día uno vale el doble.
@@ -33,4 +33,4 @@ PENSADO PARA IPHONE
 • Temas que cambian solos en las fiestas
 • Compatible con VoiceOver y texto grande
 
-Allusive está disponible en español, italiano, inglés, portugués, francés y alemán.
+Allusive está disponible en español, italiano, inglés, portugués de Brasil, francés y alemán.

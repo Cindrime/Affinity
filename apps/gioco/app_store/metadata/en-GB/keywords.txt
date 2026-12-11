@@ -1,1 +1,1 @@
-word,puzzle,riddle,games,brain,detective,trivia,giochi,mente,juegos,jeux,gehirnjogging
+puzzle,riddle,games,brain,detective,trivia

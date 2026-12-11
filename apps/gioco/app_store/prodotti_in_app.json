@@ -1,5 +1,5 @@
 {
-  "_nota": "Bozza dei prodotti da creare in App Store Connect (Allusive → Monetizzazione → Acquisti in-app). Gli ID devono essere IDENTICI a eco/config.js (PRODOTTI_APPSTORE) e lib/servizi/acquisti.dart. Prezzi in euro = fascia di prezzo Apple corrispondente; Apple calcola le altre valute. Nome max 30 caratteri, descrizione max 45. Per l'uscita: SOLO i 4 pacchetti di monete. Plus e i prodotti aethra_* servono solo quando Surrexi è aperta ai giocatori (oggi è spenta): crearli dopo.",
+  "_nota": "Bozza dei prodotti da creare in App Store Connect (Allusive → Monetizzazione → Acquisti in-app). Gli ID devono essere IDENTICI a eco/config.js (PRODOTTI_APPSTORE) e lib/servizi/acquisti.dart. Prezzi in euro = fascia di prezzo Apple corrispondente; Apple calcola le altre valute. Nome max 30 caratteri, descrizione max 45. Il catalogo di prima uscita conserva tutti e cinque i prodotti elencati. Con Guadagni spento, nessuno dei cinque è in vendita alla prima uscita. Plus e i prodotti aethra_* servono solo quando Surrexi è aperta ai giocatori (oggi è spenta): crearli dopo.",
   "alla_prima_uscita": [
     {"id": "monete_1000", "tipo": "Consumabile", "prezzo_eur": "0,99", "monete": 1000,
      "nome": {"it": "1.000 monete", "en": "1,000 coins", "es": "1.000 monedas", "pt-BR": "1.000 moedas", "fr": "1 000 pièces", "de": "1.000 Münzen"},
