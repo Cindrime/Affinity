@@ -1,1 +1,1 @@
-palabras,enigmas,adivinanza,acertijo,pistas,quiz,daily,duelo,party,detective,lógica,vocabulario
+palabras,enigmas,adivinanza,acertijo,quiz,daily,duelo,party,detective,lógica,vocabulario
