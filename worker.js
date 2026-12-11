@@ -10,6 +10,7 @@ import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
 import * as EcoR from "./eco/raccolta.js";
 import * as Cervello from "./eco/cervello.js";
 import { MODELLI_TESTO_APERTI, testoRisposta } from "./eco/modelli_aperti.js";
+import * as DiarioLingue from "./eco/diario_lingue.js";
 import * as Semaforo from "./eco/semaforo.js";
 import * as EcoU from "./eco/utenti.js";
 import * as EcoL from "./eco/ledger.js";
@@ -1122,6 +1123,14 @@ export class Raccolta extends DurableObject {
     await st.put("di:" + sett, { settimana: sett, testo: pagina.testo, titolo: pagina.titolo, quando: ora.toISOString(), fonte });
     return { scritto: true, fonte };
   }
+  // Diario nelle 6 lingue (11/12/2026): a ogni giro del cron traduce le pagine a cui manca qualche lingua
+  // (anche quelle vecchie) con i modelli aperti di Workers AI, e cancella le impronte degli indirizzi scadute.
+  async traduciDiario(max = 10) {
+    const st = this.ctx.storage;
+    const r = await DiarioLingue.traduciDiario(st, this.env.AI, { max });
+    await DiarioLingue.pulisciImpronte(st).catch(() => 0);
+    return r;
+  }
   // Separazione di Aethra (1/12/2026): il server di Aethra copia da qui i suoi dati, a pagine,
   // con RPC (così passano anche i Float32Array). Si chiama solo dall'ingresso «Verifica».
   async esportaChiavi(prefisso, dopo, limite = 300) {
@@ -1618,8 +1627,25 @@ export class Raccolta extends DurableObject {
         await st.put("di:" + settimana(), { settimana: settimana(), testo, titolo: String(b.titolo || "").slice(0, 80), quando: new Date().toISOString() });
         return Response.json({ ok: true });
       }
+      // 6 lingue (11/12/2026): la pagina arriva nella lingua del giocatore se è già tradotta, se no in italiano.
+      // Le build uscite non mandano la lingua: la deduce eco/diario_lingue.js (stessa forma della risposta di prima).
       const m = await st.list({ prefix: "di:", reverse: true, limit: 20 });
-      return Response.json({ pagine: [...m.values()], questa: settimana() });
+      const { lingua, da } = await DiarioLingue.scegliLingua(st, req);
+      return Response.json({ pagine: [...m.values()].map((p) => DiarioLingue.paginaInLingua(p, lingua)), questa: settimana(), lingua, linguaDa: da });
+    }
+    if (pth === "/api/diario-lingua-ip") {
+      // interna: il Worker d'ingresso ricorda la lingua di gioco vista da un indirizzo (solo l'impronta)
+      if (req.method !== "POST" || req.headers.get("x-admin") !== TOKEN) return Response.json({ errore: "no" }, { status: 403 });
+      let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
+      return Response.json({ ok: await DiarioLingue.salvaLinguaIp(this.ctx.storage, b.chiave, b.lingua) });
+    }
+    if (pth === "/api/diario-lingue") {
+      // admin: GET = quali pagine hanno già le 6 lingue; POST = traduce subito (?max=N, al massimo 40)
+      if (req.method === "POST") {
+        const max = Math.min(40, Math.max(1, +new URL(req.url).searchParams.get("max") || 10));
+        return Response.json({ ...(await this.traduciDiario(max)), ...(await DiarioLingue.statoLingue(this.ctx.storage)) });
+      }
+      return Response.json(await DiarioLingue.statoLingue(this.ctx.storage));
     }
     if (pth === "/api/diario-dati") {
       // quello che serve ad Aethra per scrivere il diario della settimana
@@ -6134,7 +6160,12 @@ const Principale = {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(env.UTENTI.get(env.UTENTI.idFromName("utenti")).incontroRivali(event.scheduledTime));
     // Diario di Surrexi: si scrive da solo la domenica sera se manca la pagina della settimana.
-    ctx.waitUntil(env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).diarioAutomatico(event.scheduledTime).catch((e) => console.log("DIARIO", String(e))));
+    // Poi (11/12/2026) le pagine si traducono nelle altre 5 lingue, anche quelle già scritte.
+    {
+      const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
+      ctx.waitUntil(rac.diarioAutomatico(event.scheduledTime).catch((e) => console.log("DIARIO", String(e)))
+        .then(() => rac.traduciDiario(10)).catch((e) => console.log("DIARIO_LINGUE", String(e))));
+    }
     // Proposte dei giocatori rimaste senza le 6 lingue perché Mira era spenta: si riprova da soli.
     ctx.waitUntil(env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).riprovaProposte(event.scheduledTime).catch((e) => console.log("PROPOSTE", String(e))));
     // Lascia backup e controlli del repository alla cadenza originale di due ore.
@@ -6246,7 +6277,12 @@ const Principale = {
     }
     if (u.pathname === "/api/diario") {
       if (req.method === "POST" && u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
-      return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/diario", { method: req.method, body: req.method === "POST" ? await req.text() : undefined }));
+      const headers = req.method === "POST" ? {} : await DiarioLingue.intestazioniDiario(req, TOKEN);
+      return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/diario", { method: req.method, headers, body: req.method === "POST" ? await req.text() : undefined }));
+    }
+    if (u.pathname === "/api/diario-lingue") {
+      if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
+      return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/diario-lingue" + u.search, { method: req.method === "POST" ? "POST" : "GET" }));
     }
     if (u.pathname === "/api/diario-dati") {
       if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });

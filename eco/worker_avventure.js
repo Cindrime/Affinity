@@ -7,6 +7,7 @@ import principale, { Utenti as Account } from '../worker.js';
 import { progresso, registraTappa } from './avventure.js';
 import { rotteAspetto, cronTemi } from './aspetto.js';
 import { copertineCasi, immagineCaso } from './copertine_casi.js';
+import { ricordaLingua } from './diario_lingue.js';
 export { Raccolta, Archivio, Verifica } from '../worker.js';
 export { Aspetto } from './aspetto.js';
 
@@ -90,6 +91,12 @@ export default {
       return Response.redirect('https://cindrime.eu' + url.pathname + url.search, 301);
     }
     const percorso = url.pathname;
+    // Diario di Surrexi nelle 6 lingue (11/12/2026): le build uscite non dicono la lingua quando lo chiedono,
+    // quindi si ricorda (in sottofondo, solo un'impronta dell'indirizzo) la lingua di gioco che l'app usa
+    // nelle altre chiamate: partite, account, motori delle lingue. La richiesta si copia prima di inoltrarla.
+    if (typeof ctx?.waitUntil === 'function' && env.AFFINITY_TOKEN && env.RACCOLTA && (percorso === '/api/fb/eventi' || percorso.startsWith('/api/acc/') || percorso.startsWith('/api/motore/'))) {
+      ctx.waitUntil(ricordaLingua(env, req, percorso, env.AFFINITY_TOKEN).catch((e) => console.log('DIARIO_LINGUA_IP', String(e))));
+    }
     if (percorso === '/api/affinita/disponibilita') return Response.json({privata:!!taraturaPrivata(env)}, {headers:{'cache-control':'no-store'}});
     if (percorso === '/api/affinita/riga') return percentualiHttp(req,env);
     // motori caldo/freddo delle altre lingue (eco/motore_lingue.js), scaricati dall'app una volta
