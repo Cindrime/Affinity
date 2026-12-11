@@ -79,7 +79,67 @@ test("partite: importi calcolati dal server, idempotenti, XP una volta per enigm
   assert.equal(riv.j.xp, 0, "la rivincita non riaccredita XP"); assert.equal(riv.j.monete, 0, "né monete");
   assert.equal((await gioca("p-bad", "aehtra-2", { indizi: 9 })).status, 400);
   for (let i = 0; i < 25; i++) await gioca("p-cap-" + i, "aehtra-c" + i);
-  assert.equal((await saldo(a, g)).saldo.monete, C.TETTO_MONETE_PARTITE_GIORNO, "tetto giornaliero delle monete dalle partite");
+  assert.equal((await saldo(a, g)).saldo.monete, 600, "tetto giornaliero delle monete dalle partite");
+});
+
+test("economia: tetto di migrazione, spesa massima e prezzi degli Aiuti", async () => {
+  const a = crea();
+  const admin = await a.giocatore("admin1", { admin: true });
+  const g = await a.giocatore("limite", { monete: 9000 });
+  assert.equal((await saldo(a, g)).anteprima.monete, 5000);
+  await attiva(a, admin);
+  const avvio = await a.chiama("/api/acc/economia-avvia", { token: g.token });
+  assert.equal(avvio.j.saldo.monete, 5000);
+
+  const spesa = (voce, monete, chiave) => a.chiama("/api/acc/movimento", {
+    token: g.token, corpo: { voce: "spesa:" + voce, monete, chiave },
+  });
+  assert.equal((await spesa("cornice", 5001, "spesa-alta")).status, 400);
+  const massimo = await spesa("cornice", 5000, "spesa-massima");
+  assert.equal(massimo.status, 200);
+  assert.equal(massimo.j.saldo.monete, 0);
+
+  const h = await a.giocatore("aiuti", { monete: 1000 });
+  const prezzi = { "aiuto-gettoni3": 75, "aiuto-gettoni10": 200, "aiuto-scudo": 120, esploratore: 250 };
+  let residuo = 1000;
+  for (const [voce, prezzo] of Object.entries(prezzi)) {
+    const compra = (monete) => a.chiama("/api/acc/movimento", {
+      token: h.token, corpo: { voce: "spesa:" + voce, monete, chiave: "negozio-" + voce },
+    });
+    assert.equal((await compra(prezzo - 1)).status, 409);
+    const acquisto = await compra(prezzo);
+    assert.equal(acquisto.status, 200);
+    residuo -= prezzo;
+    assert.equal(acquisto.j.saldo.monete, residuo);
+  }
+});
+
+test("economia: i guadagni dei movimenti insieme si fermano a 2000 al giorno", async () => {
+  const a = crea();
+  const admin = await a.giocatore("admin1", { admin: true });
+  const g = await a.giocatore("guadagni", { monete: 0 });
+  await attiva(a, admin);
+  let progressivo = 0;
+  const guadagna = async (voce, monete, atteso) => {
+    const chiave = "guadagno-" + ++progressivo;
+    const r = await a.chiama("/api/acc/movimento", {
+      token: g.token, corpo: { voce, monete, chiave, rif: chiave },
+    });
+    assert.equal(r.status, 200);
+    assert.equal(r.j.monete, atteso);
+  };
+  await guadagna("stagione", 500, 500);
+  await guadagna("stagione", 500, 500);
+  await guadagna("stagione", 500, 200);
+  for (let i = 0; i < 5; i++) await guadagna("lampo", 60, 60);
+  for (let i = 0; i < 3; i++) await guadagna("detective", 100, 100);
+  await guadagna("minigioco", 120, 120);
+  await guadagna("minigioco", 120, 80);
+  await guadagna("avventura", 30, 0);
+  assert.equal((await saldo(a, g)).saldo.monete, 2000);
+  a.orologio.ora += 86400000;
+  await guadagna("avventura", 30, 30);
+  assert.equal((await saldo(a, g)).saldo.monete, 2030);
 });
 
 // ---------------- ESPANSIONI ----------------
