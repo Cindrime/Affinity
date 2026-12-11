@@ -118,7 +118,6 @@ jobs:
           gh release create "affinity-android-${{ github.run_number }}" Allusive.apk --target "$GITHUB_SHA" --title "Allusive Android ${{ github.run_number }}" --notes "Il gioco Allusive per Android (da installare a mano)."
   ios:
     if: ${{ inputs.solo_android != true }}
-    needs: verifica
     runs-on: ${{ inputs.mac || 'macos-15-intel' }}
     defaults: { run: { working-directory: apps/gioco } }
     steps:
