@@ -1,1 +1,1 @@
-enigmi,parole,indovinello,quiz,cruciverba,intuito,daily,duello,party,detective,logica,vocabolario
+enigmi,parole,indovinello,quiz,cruciverba,daily,duello,party,detective,logica,vocabolario

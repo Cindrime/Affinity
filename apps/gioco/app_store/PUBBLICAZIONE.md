@@ -71,7 +71,7 @@ Categoria Gioco; violenza, paura, sesso, linguaggio volgare, droghe: No. Interaz
 
 ## 4. Cose note da tenere d'occhio
 - **Avversari simulati** nelle classifiche: sono spiegati nei Termini. Se un revisore lo considera ingannevole, si può aggiungere un'etichetta «bot» accanto al nome.
-- **Contenuti nelle 6 lingue**: interfaccia, enigmi del catalogo e caldo/freddo ci sono; Detective, Diario e Avventure restano in italiano. Per non avere recensioni negative si può uscire prima in Italia e poi aprire gli altri paesi.
+- **Contenuti nelle 6 lingue**: interfaccia, enigmi del catalogo e caldo/freddo sono localizzati. Le lingue disponibili per il Detective variano per caso. Diario e Avventure sono indicati come disponibili per ora in italiano. Per non avere recensioni negative si può uscire prima in Italia e poi aprire gli altri paesi.
 - **Accedi con Apple e cancellazione dell'account**: Apple chiede anche di revocare il token con la sua API quando l'account si elimina. Serve una chiave «Sign in with Apple». Non è ancora fatto: si può aggiungere dopo l'uscita.
 
 ## Screenshot e video di anteprima
@@ -81,4 +81,4 @@ Categoria Gioco; violenza, paura, sesso, linguaggio volgare, droghe: No. Interaz
 - Per rifarli: `AFFINITY_LINGUA=xx flutter test --update-goldens tool/store/foto_store_test.dart` + `python3 tool/store/impagina_store.py`; per il video aggiungere `AFFINITY_VIDEO=1` e poi `python3 tool/store/video_store.py`.
 
 ## Da ricontrollare prima dell'invio
-- Nelle descrizioni delle 5 lingue straniere Detective, Avventure e Diario portano la nota «(per ora in italiano)». Andrei sta traducendo Detective in inglese: se all'invio la traduzione inglese è davvero nel gioco, togliere la nota dalla riga Detective in `metadata/en-US/description.txt` (le altre restano finché non sono tradotte).
+- Confrontare le lingue dichiarate nelle schede con quelle dei casi Detective disponibili.
