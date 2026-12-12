@@ -56,7 +56,13 @@ class _TorneoSeraleState extends State<TorneoSerale> {
     final sera = _d!['sera'].toString();
     Partita? fatta;
     await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: 'SERALE · ${i + 1}/5', onFine: (p) => fatta = p),
+      builder: (_) => SchermataPartita(
+        gioco: g,
+        enigma: e,
+        modo: Modo.classic,
+        titolo: '${tr('Torneo serale').toUpperCase()} · ${i + 1}/5',
+        onFine: (p) => fatta = p,
+      ),
     ));
     final p = fatta;
     if (p != null) {
