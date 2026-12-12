@@ -1,5 +1,5 @@
 import * as Rivali from "./eco/rivali.js";
-import { temaSettimana, adattoAlTema } from './eco/tema_settimana.js';
+import { temaSettimana, adattoAlTema, nomeTemaSettimana } from './eco/tema_settimana.js';
 import { preparaSchede, scriviSpiegazioni } from './eco/proposte_lingue.js';
 import { casiPerLingua, linguaCaso, motivoTraduzioneNonValida, soloTesto, titoloChiave } from "./eco/casi_lingue.js";
 import { SAGHE, pulisciSaga, pulisciMistero, importaSaga, sbloccoInSequenza, soloTipiNoti } from "./eco/saghe.js";
@@ -1730,7 +1730,8 @@ export class Raccolta extends DurableObject {
         if (v && EcoR.completoIn6(v)) { const { segnalati, storia, spiegazioniTentate, ...pulito } = v; enigma = { ...pulito, daily: true }; }
       }
       const t = temaSettimana();
-      return Response.json({ giorno: g, enigma, temaSettimana: { id: t.id, nome: t.nome, emoji: t.emoji, dal: t.dal } });
+      const lingua = linguaValida(new URL(req.url).searchParams.get("lingua")?.toLowerCase().split("-")[0]);
+      return Response.json({ giorno: g, enigma, temaSettimana: { id: t.id, nome: nomeTemaSettimana(t, lingua), emoji: t.emoji, dal: t.dal, lingua } });
     }
     if (pth === "/api/daily/archivio") {
       // F3 (6/12/2026): i Daily degli ultimi 30 giorni (oggi escluso), per recuperare un giorno saltato.
@@ -6331,7 +6332,10 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/difficolta?" + q));
     }
     if (u.pathname === "/api/daily" || u.pathname === "/api/daily/archivio" || u.pathname === "/api/catalogo-modifiche" || u.pathname === "/api/enigma-settimana") {
-      return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x" + u.pathname));
+      const interno = new URL("https://x" + u.pathname);
+      const lingua = u.searchParams.get("lingua");
+      if (u.pathname === "/api/daily" && lingua) interno.searchParams.set("lingua", lingua);
+      return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request(interno));
     }
     if (u.pathname === "/api/daily/esito" && req.method === "POST") {
       // chi gioca: il nickname lo decide la sessione dell'account (non il telefono), altrimenti è un ospite

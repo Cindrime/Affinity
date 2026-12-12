@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {crea} from './ambiente.mjs';
+import {TEMI, nomeTemaSettimana} from '../eco/tema_settimana.js';
 
 const indizi = ['uno', 'due', 'tre', 'quattro', 'cinque'];
 const sei = (parola) => Object.fromEntries(['it', 'en', 'es', 'pt', 'fr', 'de'].map((l) => [l, {accettate: [parola + '-' + l], indizi}]));
@@ -13,6 +14,42 @@ async function metti(a, n, v) {
 }
 const daily = async (a, p = '/api/daily') => (await a.R.fetch(new Request('https://x' + p))).json();
 const esito = async (a, corpo) => (await a.R.fetch(new Request('https://x/api/daily/esito', {method: 'POST', body: JSON.stringify(corpo)}))).json();
+
+test('Daily: il tema settimanale è tradotto senza cambiare il Daily', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-02-23T12:00:00Z') });
+  const a = crea();
+  await metti(a, 2, {parola: 'ombrello', lingue: sei('ombrello'), spiegazioni: []});
+  const base = await a.chiama('/api/daily');
+  assert.equal(base.status, 200);
+  assert.equal(base.j.temaSettimana.nome, 'Settimana della cucina');
+  assert.equal(base.j.temaSettimana.lingua, 'it');
+  assert.equal(base.j.enigma.id, 'aehtra-2');
+
+  const nomi = {
+    en: 'Cooking Week',
+    es: 'Semana de la cocina',
+    fr: 'Semaine de la cuisine',
+    de: 'Kochwoche',
+    'pt-BR': 'Semana da culinária',
+    it: 'Settimana della cucina',
+  };
+  for (const [lingua, nome] of Object.entries(nomi)) {
+    const r = await a.chiama('/api/daily?lingua=' + lingua);
+    assert.equal(r.status, 200, lingua);
+    assert.equal(r.j.temaSettimana.nome, nome, lingua);
+    assert.deepEqual(r.j.temaSettimana, { ...base.j.temaSettimana, nome, lingua: lingua === 'pt-BR' ? 'pt' : lingua });
+    assert.deepEqual(r.j.enigma, base.j.enigma);
+    assert.equal(r.j.giorno, base.j.giorno);
+  }
+
+  for (const [id, tema] of Object.entries(TEMI)) {
+    assert.equal(nomeTemaSettimana({ id, ...tema }, 'it'), tema.nome);
+    for (const lingua of ['en', 'es', 'fr', 'de', 'pt']) {
+      const nome = nomeTemaSettimana({ id, ...tema }, lingua);
+      assert.ok(nome.trim() && nome !== tema.nome, id + ' ' + lingua);
+    }
+  }
+});
 
 test('Daily: solo enigmi in 6 lingue; un solo italiano non esce', async () => {
   const a = crea();
