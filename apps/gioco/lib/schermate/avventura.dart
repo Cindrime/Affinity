@@ -480,12 +480,20 @@ class _Costellazione extends CustomPainter {
       if (prima != null) canvas.drawLine(prima, pt[i], linea);
       prima = pt[i];
     }
+    // Stessi colori della costellazione personale.
+    const coloriStelle = [
+      kCiano, kViola, kOro, Color(0xFFEB89D2), Color(0xFF76E8AA), Color(0xFFFF986B),
+    ];
+    final contornoSpento = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
     for (var i = 0; i < n; i++) {
       if (accese[i]) {
         canvas.drawCircle(pt[i], grande ? 7 : 5, Paint()..color = const Color(0x55FFE9B0));
         canvas.drawCircle(pt[i], grande ? 3 : 2.2, Paint()..color = const Color(0xFFFFF4D6));
       } else {
-        canvas.drawCircle(pt[i], 1.4, Paint()..color = const Color(0x66C0BBDA));
+        contornoSpento.color = coloriStelle[i % coloriStelle.length].withAlpha(217);
+        canvas.drawCircle(pt[i], grande ? 2.8 : 2, contornoSpento);
       }
     }
   }

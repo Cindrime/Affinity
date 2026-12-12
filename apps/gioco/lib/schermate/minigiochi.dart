@@ -243,7 +243,15 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                       child: Row(children: [
                         Text('⏱ $_resta s', style: TextStyle(color: _resta <= 10 ? const Color(0xFFFF7A7A) : kOroChiaro, fontWeight: FontWeight.w800, fontSize: 18)),
                         const Spacer(),
-                        Text(trN(_punti, '{n} punto', '{n} punti'), style: serif(18, color: kOro)),
+                        Text(
+                          trN(_punti, '{n} punto', '{n} punti'),
+                          style: const TextStyle(
+                            fontFamily: 'AffinitySans',
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: kOro,
+                          ),
+                        ),
                       ]),
                     ),
                     Padding(
