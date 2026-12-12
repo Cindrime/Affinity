@@ -113,7 +113,7 @@ export async function percentualeTorneo(env, parola, tentativo, {obbligatoria = 
 }
 
 export async function percentualiHttp(req, env) {
-  if (req.method !== 'GET') return new Response(null, {status: 405});
+  if (req.method !== 'GET') return new Response(null, {status: 405, headers: {allow: 'GET'}});
   const url = new URL(req.url);
   const parola = (url.searchParams.get('parola') || '').trim().toLowerCase();
   if (!parola || parola.length > 64) return new Response(null, {status: 400});
