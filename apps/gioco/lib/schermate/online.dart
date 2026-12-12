@@ -221,7 +221,13 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
     final weekend = _d!['weekend'].toString();
     Partita? fatta;
     await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: 'TORNEO · ${i + 1}/5', onFine: (p) => fatta = p),
+      builder: (_) => SchermataPartita(
+        gioco: g,
+        enigma: e,
+        modo: Modo.classic,
+        titolo: '${tr('Torneo').toUpperCase()} · ${i + 1}/5',
+        onFine: (p) => fatta = p,
+      ),
     ));
     final p = fatta;
     if (p != null) {
