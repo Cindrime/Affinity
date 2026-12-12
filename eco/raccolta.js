@@ -26,7 +26,12 @@ function enigmaValido(v) {
 }
 // Un enigma vale per tutti solo se ha risposte e 5 indizi in ognuna delle 6 lingue.
 export function completoIn6(v) {
-  return !!v && !!v.lingue && LINGUE.every((c) => { const x = v.lingue[c]; return x && Array.isArray(x.accettate) && x.accettate.length && Array.isArray(x.indizi) && x.indizi.length >= 5; });
+  const testoValido = (x) => typeof x === "string" && x.trim().length > 0;
+  return !!v?.lingue && LINGUE.every((c) => {
+    const x = v.lingue[c];
+    return Array.isArray(x?.accettate) && x.accettate.length > 0 && x.accettate.every(testoValido) &&
+      Array.isArray(x.indizi) && x.indizi.length >= 5 && x.indizi.every(testoValido);
+  });
 }
 export async function pool(st) {
   const out = [];
