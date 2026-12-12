@@ -223,7 +223,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                     ),
                     const SizedBox(height: 6),
                     Wrap(alignment: WrapAlignment.spaceBetween, spacing: 16, runSpacing: 4, children: [
-                      Text('${pr.punti} XP', style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+                      Text('${Lingua.numero(pr.punti)} XP', style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                       Text(tr('{puntiAlProssimo} XP al livello {livello}', {'puntiAlProssimo': pr.puntiAlProssimo, 'livello': pr.livello + 1}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                     ]),
                     if (_scheda == 1) ...[
