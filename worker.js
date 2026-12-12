@@ -4313,7 +4313,17 @@ export class Utenti extends DurableObject {
       if (!io) return J({ errore: "Non sei in questo duello." }, 403);
       if (b.lingua) io.lingua = linguaValida(b.lingua);
       if (await this.muoviBot(d)) await st.put("dl:" + d.codice, d);
-      if (p === "duello-mossa" && !d.b) return J({ errore: "In attesa del secondo giocatore." }, 409);
+      if (p === "duello-mossa" && !d.b) {
+        const messaggiAttesa = {
+          it: "In attesa del secondo giocatore.",
+          en: "Waiting for the second player.",
+          es: "Esperando al segundo jugador.",
+          fr: "En attente du deuxième joueur.",
+          de: "Warten auf den zweiten Spieler.",
+          pt: "Aguardando o segundo jogador.",
+        };
+        return J({ errore: messaggiAttesa[linguaValida(io.lingua ?? s.u.lingua)] }, 409);
+      }
       if (!d.b) return J({ok:true,duello:this.vistaDuello(d,s.id)});
       // Chi si arrende o sparisce (app chiusa: nessuna notizia da 45 secondi) perde; chi resta vince e ha il premio
       {
