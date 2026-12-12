@@ -5,8 +5,47 @@ import { crea, storage } from "./ambiente.mjs";
 import { Aspetto, cronTemi } from "../eco/aspetto.js";
 import { POSTI, istanza, FESTE, mezzanotteRoma, occasioni, pasqua, temaDailyOccasione } from "../eco/temi_feste.js";
 import { temaSettimana } from "../eco/tema_settimana.js";
+import nomiFeste from "../eco/temi_feste_lingue.json" with { type: "json" };
 
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 5, 6, 7, 8]);
+
+test("aspetto: i nomi delle sette feste seguono la lingua richiesta", async () => {
+  const chiavi = FESTE.map(({ id }) => id).sort();
+  assert.deepEqual(Object.keys(nomiFeste).sort(), ["de", "en", "es", "fr", "it", "pt"]);
+  for (const nomi of Object.values(nomiFeste)) assert.deepEqual(Object.keys(nomi).sort(), chiavi);
+  assert.deepEqual(nomiFeste.it, Object.fromEntries(FESTE.map(({ id, nome }) => [id, nome])));
+
+  const st = storage();
+  const d = new Aspetto({ storage: st }, {});
+  const a = crea({ ASPETTO: { idFromName: () => 1, get: () => d } });
+  const ora = Date.now();
+  const dal = new Date(ora - 86400000).toISOString(), al = new Date(ora + 86400000).toISOString();
+  const temi = Object.fromEntries(FESTE.map((f) => [f.id + "-2026", {
+    festa: f.id, nome: f.nome, stato: "pronto", dal, al, priorita: f.priorita, immagini: {},
+  }]));
+  await st.put("manifesto", { temi });
+
+  const base = await a.chiama("/api/aspetto");
+  assert.equal(base.status, 200);
+  assert.deepEqual(base.j.temi.map(({ nome }) => nome), FESTE.map(({ nome }) => nome));
+  assert.equal(base.j.temi.length, 7);
+  const attesi = {
+    en: "Cosmic Christmas", es: "Navidad en el cosmos", fr: "Noël dans le cosmos",
+    de: "Weihnachten im Kosmos", "pt-BR": "Natal no cosmos",
+  };
+  for (const [lingua, natale] of Object.entries(attesi)) {
+    const risposta = await a.chiama("/api/aspetto?lingua=" + lingua);
+    assert.equal(risposta.status, 200, lingua);
+    assert.equal(risposta.j.temi.find(({ id }) => id === "natale-2026")?.nome, natale, lingua);
+    assert.deepEqual(risposta.j.temi.map(({ nome, ...tema }) => tema), base.j.temi.map(({ nome, ...tema }) => tema));
+    for (const [i, tema] of risposta.j.temi.entries()) {
+      assert.ok(tema.nome.trim() && tema.nome !== base.j.temi[i].nome, lingua + " " + tema.id);
+    }
+  }
+  for (const lingua of ["it", "xx"]) {
+    assert.deepEqual((await a.chiama("/api/aspetto?lingua=" + lingua)).j, base.j, lingua);
+  }
+});
 
 test("temi: calendario, Pasqua e mezzanotte di Roma", () => {
   assert.equal(pasqua(2027), "2027-03-28");
