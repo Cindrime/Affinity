@@ -206,6 +206,6 @@ class _TicketMondialiState extends State<_TicketMondiali> {
   }
   String _data(dynamic valore) {
     final d = DateTime.tryParse(valore.toString())?.toLocal();
-    return d == null ? tr('Data non disponibile') : '${d.day}/${d.month}/${d.year}';
+    return d == null ? tr('Data non disponibile') : MaterialLocalizations.of(context).formatCompactDate(d);
   }
 }
