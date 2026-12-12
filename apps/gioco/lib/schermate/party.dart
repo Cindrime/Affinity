@@ -1207,6 +1207,16 @@ class _Classifica extends StatelessWidget {
   final bool ultimo;
   final VoidCallback onAvanti;
   const _Classifica({required this.imp, required this.ultimo, required this.onAvanti});
+
+  String _etichettaPosizione(int posizione) => switch (Lingua.codice.value) {
+    'en' => '#$posizione',
+    'de' => '$posizione.',
+    'es' => '$posizione.º',
+    'fr' => posizione == 1 ? '${posizione}er' : '${posizione}e',
+    'pt' => '${posizione}º',
+    _ => '${posizione}°',
+  };
+
   @override
   Widget build(BuildContext context) {
     final ord = [...imp.giocatori]..sort((a, b) => b.punti.compareTo(a.punti));
@@ -1232,7 +1242,7 @@ class _Classifica extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(children: [
-                  SizedBox(width: 30, child: Text('${i + 1}°', style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700))),
+                  SizedBox(width: 30, child: Text(_etichettaPosizione(i + 1), style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700))),
                   AvatarCornice(cornice: 'nessuna', ritratto: ord[i].ritratto, dimensione: 34),
                   const SizedBox(width: 10),
                   Expanded(child: Text(imp.squadre ? '${ord[i].nome} ${nomiSquadre[ord[i].squadra].characters.first}' : ord[i].nome,
