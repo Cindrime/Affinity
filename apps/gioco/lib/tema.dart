@@ -475,9 +475,19 @@ class MedagliaPodio extends StatelessWidget {
   const MedagliaPodio(this.posto,{super.key,this.lato=30});
   @override
   Widget build(BuildContext context) {
-    final metallo = const ['oro','argento','bronzo'][posto-1];
-    return Image.asset('assets/grafica/medaglie/medaglia_stagione_$metallo.webp',
-        width:lato,height:lato,semanticLabel:tr('{posto}° posto', {'posto': posto}));
+    final indice = posto - 1;
+    final metallo = const ['oro', 'argento', 'bronzo'][indice];
+    final etichetta = switch (Lingua.codice.value) {
+      'en' => const ['First place', 'Second place', 'Third place'][indice],
+      'fr' when posto == 1 => 'Première place',
+      _ => tr('{posto}° posto', {'posto': posto}),
+    };
+    return Image.asset(
+      'assets/grafica/medaglie/medaglia_stagione_$metallo.webp',
+      width: lato,
+      height: lato,
+      semanticLabel: etichetta,
+    );
   }
 }
 
