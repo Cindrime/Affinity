@@ -16,7 +16,7 @@ test('Party battaglia: la lettura ripetuta del risultato conta una sola partita'
     mosse:[{[secondo.id]:{arreso:true,best:20},[terzo.id]:{arreso:true,best:10}}]
   });
   for (const rotta of ['stanza-mossa','stanza-stato']) {
-    const r = await a.chiama('/api/acc/'+rotta,{token:primo.token,corpo:{codice,risolta:true}});
+    const r = await a.chiama('/api/acc/'+rotta,{token:primo.token,corpo:{codice,risolta:true,parola:(await a.R.ctx.storage.get('q:000000001')).parola}});
     assert.equal(r.status,200);
     assert.equal(r.j.stanza.finito,true);
     assert.equal(r.j.stanza.vince,primo.nick);

@@ -133,11 +133,14 @@ class _SchermataStanzeState extends State<SchermataStanze> {
           'codice': codice,
           'best': p.tentativi.isEmpty ? 0 : p.tentativi.map((t) => t.percentuale).reduce(math.max),
           'risolta': p.risolta,
+          if (p.risolta && p.tentativi.isNotEmpty) 'parola': p.tentativi.last.parola,
         }),
         onFine: (p) => g.account.acc('stanza-mossa', {
           'codice': codice,
           'best': p.tentativi.isEmpty ? 0 : p.tentativi.map((t) => t.percentuale).reduce(math.max),
           'risolta': p.risolta,
+          // il server controlla la parola prima di contare la vittoria per le monete (QA 7/12)
+          if (p.risolta && p.tentativi.isNotEmpty) 'parola': p.tentativi.last.parola,
           if (!p.risolta) 'arreso': true,
         }),
       ),
