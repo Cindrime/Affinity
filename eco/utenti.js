@@ -1,3 +1,4 @@
+import {bonusOrario} from './bonus_orario_5a.js';
 import {calendario} from "./fasce_tornei.js";
 import { conta, piazzamento } from "./badge_6a.js";
 // Lato Utenti (account): saldo del server, espansioni comprate e tornei online.
@@ -126,7 +127,7 @@ export async function partitaEsito(cx, b) {
     const tk = "tpg:" + giorno + ":" + uid, t = (await txn.get(tk)) || { monete: 0, partite: 0 };
     // monete e XP una sola volta per enigma (come nell'app): la rivincita non riaccredita
     const giaRisolto = risolta && !!(await txn.get("lk:xp:" + uid + ":" + enigma));
-    let monete = risolta && !giaRisolto ? C.moneteDiPartita(tent, ind, extra) * doppieMonete : 0;
+    let monete = risolta && !giaRisolto ? C.moneteDiPartita(tent, ind, extra) * Math.max(doppieMonete, await bonusOrario(txn, ora)) : 0;
     if (t.partite >= C.TETTO_PARTITE_GIORNO) monete = 0;
     monete = Math.max(0, Math.min(monete, C.TETTO_MONETE_PARTITE_GIORNO - t.monete));
     const xp = risolta && !giaRisolto ? C.xpDiPartita(tent, ind) * doppiPunti : 0;

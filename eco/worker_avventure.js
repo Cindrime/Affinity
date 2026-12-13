@@ -1,3 +1,4 @@
+import {adminBonus} from './bonus_orario_5a.js';
 import {eventi} from "./eventi_5a.js";
 import { diretta } from './sfida_diretta.js';
 const richiestaSfida = u => u.pathname === '/api/admin/sfida-diretta' || (u.pathname.startsWith('/e/') && u.searchParams.has('avvio') && u.searchParams.get('formato') === 'json');
@@ -35,6 +36,7 @@ export class Utenti extends Account {
   async fetch(req) {
     const url = new URL(req.url), rotta = url.pathname;
     if (rotta==="/api/eventi" || rotta==="/api/admin/eventi") return eventi(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
+    if (rotta === '/api/admin/bonus-orario') return adminBonus(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     if (rotta === '/api/admin/badge') return adminBadge(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     if (richiestaSfida(url)) return diretta(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     const editor = admin.get(rotta), tappa = rotta === '/api/acc/espansione-tappa';
@@ -105,6 +107,7 @@ export default {
     const percorso = url.pathname;
     if (percorso.startsWith('/condividi/')) return paginaCondivisione(req, env, percorso);
     if (percorso==="/api/eventi" || percorso==="/api/admin/eventi") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso === '/api/admin/bonus-orario') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     if (percorso === '/api/admin/badge') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     if (richiestaSfida(url)) return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     // Diario di Surrexi nelle 6 lingue (11/12/2026): le build uscite non dicono la lingua quando lo chiedono,

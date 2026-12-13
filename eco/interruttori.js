@@ -63,6 +63,7 @@ export const INTERRUTTORI = [
   { id: "parola-settimana", sezione: "eventi", nome: "Parola della settimana", cosa: "Calendario della parola della settimana.", dove: "utenti", inArrivo: "PR 321", predefinito: false },
 
   // ---------------------------------------------------------------- monete, guadagni e pubblicità
+  { id: "bonus-orario", sezione: "guadagni", nome: "Bonus monete a orario", cosa: "Moltiplica i premi delle partite nella finestra scelta, entro il tetto giornaliero.", dove: "utenti", chiave: "bonus-orario:v1", campo: "attivo", predefinito: false, delicato: true, pannello: "Bonus monete a orario", inArrivo: "PR 5A bonus" },
   { id: "monete.scritture", sezione: "guadagni", nome: "Operazioni con monete", cosa: "Guadagni e spese di monete registrati dal server. Spento = niente acquisti con monete, premi né regali.", dove: "utenti", chiave: "cfg:eco", campo: "scritture", predefinito: false, delicato: true },
   { id: "pubblicita.guadagni", sezione: "guadagni", nome: "Guadagni (interruttore generale)", cosa: "Pubblicità e acquisti in euro. Spento = tutto nascosto nell'app e rifiutato dal server.", dove: "utenti", chiave: "cfg:pubblicita", campo: "guadagni", predefinito: false, delicato: true, pannello: "Guadagni e pubblicità" },
   { id: "pagamenti", sezione: "guadagni", nome: "Acquisti con soldi veri", cosa: "Accetta gli acquisti dell'App Store. Funziona solo se anche «Guadagni» è acceso.", dove: "utenti", chiave: "cfg:pagamenti", campo: "attivi", predefinito: false, delicato: true },
