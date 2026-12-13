@@ -14,7 +14,8 @@ test('spento, zero, anteprima senza modifiche e nessuna assegnazione pregressa',
   assert.deepEqual(st.mem,prima);
   await st.put('config:badge6',{version:1,attivo:true});
   await a.chiama('/api/acc/io',{token});
-  assert.equal((await st.get('r:'+id)||[]).length,0);
+  // Il saluto di benvenuto in posta (#436) non è un badge.
+  assert.equal((await st.get('r:'+id)||[]).filter(r=>r.id!=='benvenuto-v1').length,0);
 });
 test('soglia esatta, duplicato, anniversario e podio',async()=>{
   const a=crea(), {id}=await a.giocatore('luna'), st=a.U.ctx.storage;
