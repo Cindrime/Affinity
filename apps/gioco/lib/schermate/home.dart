@@ -18,6 +18,8 @@ import '../widget/regali.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/aspetto_remoto.dart';
 import '../servizi/dati.dart';
+import '../servizi/serie.dart';
+import 'archivio_daily.dart' show SchermataArchivioDaily;
 import '../servizi/account.dart' show Regalo;
 import '../servizi/missioni.dart';
 import '../tema.dart';
@@ -455,6 +457,31 @@ class _SchermataHomeState extends State<SchermataHome> {
     }
   }
 
+  /// Salvaserie (13/12/2026): avviso sulla serie Daily, solo quando serve davvero (vedi servizi/serie.dart).
+  List<Widget>? _avvisoSerie(bool iniziale) {
+    if (iniziale || !SerieDaily.acceso) return null;
+    final stato = g.progressi.statoSerie(Progressi.giorno(g.oggiDaily));
+    if (!stato.avvisoHome(DateTime.now().hour)) return null;
+    final (titolo, testo) = stato.avviso;
+    return [
+      Semantics(
+        button: true,
+        child: GestureDetector(
+          onTap: () async {
+            if (stato.tipo == TipoSerie.interrotta) {
+              await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SchermataArchivioDaily(gioco: g)));
+              if (mounted) setState(() {});
+            } else {
+              await _apriDailyDalWidget();
+            }
+          },
+          child: _Avviso(icona: stato.tipo == TipoSerie.accesa ? Icons.local_fire_department_rounded : Icons.shield_rounded, titolo: titolo, testo: testo),
+        ),
+      ),
+      const SizedBox(height: 10),
+    ];
+  }
+
   /// Una sola cosa in evidenza, la più importante del momento.
   List<Widget> _inEvidenza(Enigma? nuovo) {
     final pr = g.progressi;
@@ -756,6 +783,8 @@ class _SchermataHomeState extends State<SchermataHome> {
                     ),
                     const SizedBox(height: 12),
                   ],
+                  // salvaserie: la serie Daily da difendere stasera, coperta da uno scudo o da ricucire dall'Archivio
+                  ...?_avvisoSerie(iniziale),
                   if (evidenza.isNotEmpty) ...[
                     Row(children: [
                       const Icon(Icons.auto_awesome, color: kOroChiaro, size: 20),
