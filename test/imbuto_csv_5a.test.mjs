@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker from '../eco/worker_avventure.js';
+import {crea} from './ambiente.mjs';
+
+test('CSV admin limitato a date e conteggi giornalieri',async()=>{
+  const a=crea(), capo=await a.giocatore('capo',{admin:true}), io=await a.giocatore('sole');
+  const csv=token=>worker.fetch(new Request('https://affinity.test/api/gestione/imbuto.csv',
+    {headers:{authorization:'Bearer '+token}}),a.env,{waitUntil(){}});
+  assert.equal((await csv(io.token)).status,403);
+  const oggi=(await a.chiama('/api/gestione/imbuto',{token:capo.token})).j.oggi;
+  await a.R.ctx.storage.put('imb:'+oggi,{app:{inst:3,gioc:2,trov:1,nick:'privato'},web:{inst:1}});
+  const r=await csv(capo.token);
+  assert.equal(r.status,200);
+  assert.match(r.headers.get('content-type'),/^text\/csv/);
+  assert.equal(await r.text(),'giorno,inst,gioc,trov,g2,g7,web,introV,introS,introX\r\n'+oggi+',4,2,1,0,0,1,0,0,0\r\n');
+});
