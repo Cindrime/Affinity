@@ -4928,23 +4928,26 @@ export class Utenti extends DurableObject {
       const amici = b.ambito === "amici" ? new Set([s.id, ...((await st.get("am:" + s.id)) || [])]) : null;
       // beta: l'elenco ordinato di tutti si ricalcola al massimo una volta al minuto (con tanti giocatori list() costa)
       this.cache = this.cache || new Map();
+      const periodo = tipo === "settimana" ? settimana() : tipo === "mese" ? oggiRoma().slice(0, 7) : "";
       const ck = "cl-" + tipo, c = this.cache.get(ck);
       let tutti;
       const slot = await lettura(st,"classifica",tipo,["mese","settimana"].includes(tipo) ? oggiRoma() : tipo,Date.now());
       if (slot?.valore) tutti = slot.valore;
       else if (!slot && c && Date.now() - c.t < 60000) tutti = c.valori;
+      if (c && c.periodo === periodo && Date.now() - c.t < 60000) tutti = c.valori;
       else {
         tutti = [];
         if (tipo === "livello" || tipo === "duelli") {
           const pre = tipo === "livello" ? "el:" : "de:";
           for (const [k, v] of await st.list({ prefix: pre })) tutti.push([k.slice(3), v]);
         } else {
-          const pre = (tipo === "settimana" ? "pw:" + settimana() : "pm:" + oggiRoma().slice(0, 7)) + ":";
+          const pre = (tipo === "settimana" ? "pw:" : "pm:") + periodo + ":";
           for (const [k, v] of await st.list({ prefix: pre })) tutti.push([k.slice(pre.length), v]);
         }
         tutti.sort((a, b) => b[1] - a[1]);
         if (slot) slot.salva(tutti);
         else this.cache.set(ck, { t: Date.now(), valori: tutti });
+        this.cache.set(ck, { t: Date.now(), periodo, valori: tutti });
       }
       const valori = amici ? tutti.filter((x) => amici.has(x[0])) : tutti;
       const out = [], sigle = {};
