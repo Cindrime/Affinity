@@ -6,7 +6,6 @@ import '../servizi/serie.dart';
 import '../tema.dart';
 import 'partita.dart';
 import '../servizi/lingua.dart';
-import '../servizi/date_lingua.dart';
 
 /// Archivio dei Daily (proposta F3, 6/12/2026): i Daily degli ultimi 30 giorni.
 /// Un giorno saltato si può recuperare: conta per la serie (così non si spezza per sbaglio),
@@ -34,10 +33,10 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
     if (mounted) setState(() => _giorni = x);
   }
 
-  String _data(String giorno, {bool lunga = false}) {
+  String _data(BuildContext context, String giorno, {bool lunga = false}) {
     final d = DateTime.parse(giorno);
-    final breve = '${d.day} ${DateLingua.meseBreve(d.month)}';
-    return lunga ? '${DateLingua.giorno(d.weekday)} $breve' : breve;
+    final formato = MaterialLocalizations.of(context);
+    return lunga ? formato.formatMediumDate(d) : formato.formatShortMonthDay(d);
   }
 
   Future<void> _gioca(String giorno, Enigma e) async {
@@ -45,9 +44,9 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
     _inCorso = true;
     Partita? finita;
     await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => SchermataPartita(
+      builder: (context) => SchermataPartita(
         gioco: g, enigma: e, modo: Modo.classic,
-        titolo: 'DAILY · ${_data(giorno).toUpperCase()}',
+        titolo: 'DAILY · ${_data(context, giorno).toUpperCase()}',
         onFine: (p) => finita = p,
       ),
     ));
@@ -67,8 +66,8 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
     if (!mounted) return;
     setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(serie > 0
-        ? tr('Daily del {giorno} recuperato. Serie: {serie} {testo}.', {'giorno': _data(giorno), 'serie': serie, 'testo': trN(serie, 'giorno', 'giorni')})
-        : tr('Daily del {giorno} giocato.', {'giorno': _data(giorno)}))));
+        ? tr('Daily del {giorno} recuperato. Serie: {serie} {testo}.', {'giorno': _data(context, giorno), 'serie': serie, 'testo': trN(serie, 'giorno', 'giorni')})
+        : tr('Daily del {giorno} giocato.', {'giorno': _data(context, giorno)}))));
   }
 
   @override
@@ -128,7 +127,7 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
                               color: fatto ? const Color(0xFF8EE6B0) : kOroChiaro, size: 24),
                           const SizedBox(width: 12),
                           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(_data(giorno, lunga: true), style: TextStyle(color: fatto ? kSmorto : kTesto, fontSize: 15, fontWeight: FontWeight.w700)),
+                            Text(_data(context, giorno, lunga: true), style: TextStyle(color: fatto ? kSmorto : kTesto, fontSize: 15, fontWeight: FontWeight.w700)),
                             Text(fatto ? tr('Giocato') : tr('Da recuperare'), style: const TextStyle(color: kSmorto, fontSize: 12)),
                           ])),
                           if (!fatto) const Icon(Icons.play_circle_fill_rounded, color: kOroChiaro, size: 26),
