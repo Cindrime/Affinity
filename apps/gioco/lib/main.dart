@@ -1,4 +1,3 @@
-import 'servizi/sfida_diretta.dart';
 import 'widget/porta_motore.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -9,6 +8,7 @@ import 'schermate/benvenuto.dart';
 import 'schermate/home.dart';
 import 'schermate/intro.dart';
 import 'servizi/aspetto_remoto.dart';
+import 'servizi/sfida_diretta.dart';
 import 'servizi/diagnostica.dart';
 import 'servizi/dati.dart';
 import 'servizi/lingua.dart';
