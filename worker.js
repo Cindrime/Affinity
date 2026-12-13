@@ -1,3 +1,4 @@
+import {promemoriaDaily} from "./eco/promemoria_daily_5a.js";
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -4377,6 +4378,7 @@ export class Utenti extends DurableObject {
       return J({ ok: true, confermata: true, premio, profilo: this.pub(u), saldo: EcoL.vista(await st.get("eco:" + s.id)) });
     }
     if (p === "regali") {
+      await promemoriaDaily(st, s.u, this.adesso());
       await this.consegnaProgrammati();
       return J({ regali: (await st.get("r:" + s.id)) || [] });
     }
