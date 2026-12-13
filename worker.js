@@ -1,3 +1,4 @@
+import {pagina as paginaLista} from "./eco/pagine_5a.js";
 import * as Fasce from "./eco/fasce_tornei.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
 import { quadro, pannello } from './eco/nuovi.js';
@@ -4210,9 +4211,18 @@ export class Utenti extends DurableObject {
       }
       return J({ ok: true });
     }
+    if (p === "storico") {
+      const pagina = paginaLista(u,b,150);
+      if (!pagina) return J({errore:"pagina"},400);
+      const dati = (await st.get("d:" + s.id))?.dati?.nativa?.storico;
+      const storico = Array.isArray(dati) ? dati.slice(0,150) : [];
+      return J({storico:storico.slice(pagina.inizio,pagina.inizio+pagina.limite)});
+    }
     if (p === "regali") {
+      const pagina = paginaLista(u,b,100);
+      if (!pagina) return J({errore:"pagina"},400);
       await this.consegnaProgrammati();
-      return J({ regali: (await st.get("r:" + s.id)) || [] });
+      return J({ regali: ((await st.get("r:" + s.id)) || []).slice(pagina.inizio,pagina.inizio+pagina.limite) });
     }
     if (p === "regali-ok") {
       const via = new Set((Array.isArray(b.ids) ? b.ids : []).map(String));
@@ -4616,6 +4626,9 @@ export class Utenti extends DurableObject {
     }
     // ---- classifica globale (idea 13) e tra amici (idea 5)
     if (p === "classifica") {
+      const pagina = paginaLista(u,b,100);
+      if (!pagina) return J({errore:"pagina"},400);
+      let visibili = 0;
       const tipo = ["livello", "settimana", "mese", "duelli"].includes(b.tipo) ? b.tipo : "livello";
       const amici = b.ambito === "amici" ? new Set([s.id, ...((await st.get("am:" + s.id)) || [])]) : null;
       // beta: l'elenco ordinato di tutti si ricalcola al massimo una volta al minuto (con tanti giocatori list() costa)
@@ -4638,16 +4651,18 @@ export class Utenti extends DurableObject {
       const valori = amici ? tutti.filter((x) => amici.has(x[0])) : tutti;
       const out = [], sigle = {};
       const profili = tipo === "duelli" ? await Rivali.leggiRivali(st,{conArchiviati:true}) : [];
-      for (let i = 0; i < valori.length && out.length < 100; i++) {
+      for (let i = 0; i < valori.length && out.length < pagina.limite; i++) {
         const rivale = tipo === "duelli" && Rivali.profiloRivale(valori[i][0], profili);
         if (rivale) {
-          out.push({...Rivali.comeGiocatore(rivale), pos:out.length+1, valore:valori[i][1], io:false, sigla:""});
+          if (visibili++ < pagina.inizio) continue;
+          out.push({...Rivali.comeGiocatore(rivale), pos:visibili, valore:valori[i][1], io:false, sigla:""});
           continue;
         }
         const u = await st.get("u:" + valori[i][0]); if (!u || u.bloccato) continue;
+        if (visibili++ < pagina.inizio) continue;
         const cn = await st.get("ucl:" + valori[i][0]); let sigla = "";
         if (cn) { sigle[cn] = sigle[cn] ?? ((await st.get("cl:" + cn.toLowerCase())) || {}).sigla ?? cn.replace(/[^a-z0-9]/gi, "").slice(0, 3).toUpperCase(); sigla = sigle[cn]; }
-        out.push({ pos: out.length + 1, nick: u.nick, valore: valori[i][1], io: valori[i][0] === s.id, sigla, lingua: u.lingua || "" });
+        out.push({ pos: visibili, nick: u.nick, valore: valori[i][1], io: valori[i][0] === s.id, sigla, lingua: u.lingua || "" });
       }
       const mia = valori.findIndex((x) => x[0] === s.id);
       return J({ tipo, ambito: amici ? "amici" : "tutti", classifica: out, mia: mia >= 0 ? { pos: mia + 1, valore: valori[mia][1] } : null, totale: valori.length });
