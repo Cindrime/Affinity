@@ -13,8 +13,9 @@ class MarchioAffinity extends StatelessWidget {
   Widget build(BuildContext context) {
     final chiaro = Theme.of(context).brightness == Brightness.light;
     final nome = scritta ? 'allusive' : 'segno';
-    // grafica nuova: simbolo e scritta dorati dipinti (sul tema scuro, quello del gioco)
-    final dipinto = chiaro ? null : GraficaNuova.se('assets/grafica/marchio/${scritta ? 'logo_scritta' : 'logo_simbolo'}.png');
+    // grafica nuova: la scritta dorata dipinta (sul tema scuro, quello del gioco). Il simbolo resta sempre la
+    // «A» di Allusive (regola fissa di Andrei, 13/12/2026): l'orbe dipinto (logo_simbolo) non la sostituisce più.
+    final dipinto = chiaro || !scritta ? null : GraficaNuova.se('assets/grafica/marchio/logo_scritta.png');
     if (dipinto != null) {
       return Image.asset(dipinto, height: altezza * (scritta ? 1.5 : 1.25), fit: BoxFit.contain, alignment: Alignment.centerLeft,
           semanticLabel: tr('Allusive'));

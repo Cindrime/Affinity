@@ -3165,5 +3165,8 @@
  "Ti abbiamo mandato un codice di 6 cifre a {email}.": "We've sent a 6-digit code to {email}.",
  "Ti mandiamo un codice di 6 cifre a {email}.": "We'll send a 6-digit code to {email}.",
  "Usa un'email vera: senza, non potrai recuperare la password.": "Use a real email: without it you won't be able to recover your password.",
- "Non ancora vinto": "Not won yet"
+ "Non ancora vinto": "Not won yet",
+ "Il forziere non si apre adesso: riprova tra poco.": "The chest won't open right now: try again in a moment.",
+ "Ogni enigma di Solo accende una costellazione: ne manca una.": "Every Solo riddle lights up a constellation: one to go.",
+ "Ogni enigma di Solo accende una costellazione: ne mancano {n}.": "Every Solo riddle lights up a constellation: {n} to go."
 }

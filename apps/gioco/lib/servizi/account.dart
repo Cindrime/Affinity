@@ -61,9 +61,26 @@ class Account {
 
   bool get registrato => token != null;
 
-  /// Vero subito dopo aver creato un account nuovo (email, Google o Apple) su questo telefono:
-  /// la Benvenuto apre la prima partita guidata anche se il telefono l'ha già vista con un altro account.
-  bool appenaCreato = false;
+  /// Vero dopo aver creato un account nuovo (email, Google o Apple) su questo telefono, finché la prima
+  /// partita guidata non è stata giocata: la Benvenuto la apre anche se il telefono l'ha già vista con un
+  /// altro account. Resta salvato sul telefono (build 685: se l'app si chiudeva o veniva riaperta dopo la
+  /// registrazione, per esempio per leggere il codice nella Mail, la guida si perdeva e si finiva in Home).
+  bool get appenaCreato => registrato && codice.isNotEmpty && _p.getString(kGuidaDaFare) == codice;
+  set appenaCreato(bool v) {
+    if (v && codice.isNotEmpty) {
+      _p.setString(kGuidaDaFare, codice);
+    } else if (!v) {
+      _p.remove(kGuidaDaFare);
+    }
+    _guidaInAttesa = v && codice.isEmpty;
+  }
+
+  /// Il codice dell'account arriva con il profilo, dopo il token: [appenaCreato] lo segna appena c'è.
+  bool _guidaInAttesa = false;
+  static const kGuidaDaFare = 'affinity-guida-account';
+
+  /// La prima partita guidata è stata giocata (o saltata).
+  Future<void> guidaFatta() async => _p.remove(kGuidaDaFare);
 
   // ---- economia sul server (dicembre 2026): quando il server la attiva, vale il suo saldo
   bool economiaAttiva = false;
@@ -282,6 +299,7 @@ class Account {
     admin = p['admin'] == true;
     if (p['emailConfermata'] is bool) emailConfermata = p['emailConfermata'] as bool;
     progressi.nome = nick;
+    if (_guidaInAttesa && codice.isNotEmpty) appenaCreato = true;
   }
 
   /// Controlla se un nickname è libero. Restituisce null se va bene, altrimenti il motivo.
@@ -571,6 +589,10 @@ class Account {
     admin = false;
     emailConfermata = null;
     confermaDopoRegistrazione = null;
+    // l'economia sul server è dell'account: da ospite si torna alle monete del telefono
+    // (build 685: dopo «Esci» restava accesa e il forziere chiedeva al server senza sessione)
+    economiaAttiva = false;
+    xpServer = ratingServer = null;
     _altri = {};
     ultimoSalvataggio = null;
     await _p.remove(_k);

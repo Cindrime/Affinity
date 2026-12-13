@@ -3165,5 +3165,8 @@
  "Ti abbiamo mandato un codice di 6 cifre a {email}.": "Enviámos um código de 6 dígitos para {email}.",
  "Ti mandiamo un codice di 6 cifre a {email}.": "Vamos enviar um código de 6 dígitos para {email}.",
  "Usa un'email vera: senza, non potrai recuperare la password.": "Use um e-mail verdadeiro: sem ele não poderá recuperar a senha.",
- "Non ancora vinto": "Ainda não conquistado"
+ "Non ancora vinto": "Ainda não conquistado",
+ "Il forziere non si apre adesso: riprova tra poco.": "O baú não abre agora: tente de novo daqui a pouco.",
+ "Ogni enigma di Solo accende una costellazione: ne manca una.": "Cada enigma do Solo acende uma constelação: falta uma.",
+ "Ogni enigma di Solo accende una costellazione: ne mancano {n}.": "Cada enigma do Solo acende uma constelação: faltam {n}."
 }

@@ -112,12 +112,14 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: grafica_build/icona_app.png
+  # la «A» di Allusive è il logo fisso (regola di Andrei, 13/12/2026): non si cambia
+  image_path: assets/grafica/sigillo_affinity.png
   remove_alpha_ios: true
 
 flutter_native_splash:
   background_image: grafica_build/avvio_splash.jpg
-  image: assets/grafica/marchio/logo_simbolo.png
+  # la «A» al centro dell'anello; la schermata Flutter di avvio riparte da qui identica (main.dart)
+  image: assets/grafica/marchio/a_allusive.png
   android_12:
     color: "#0D1020"
     image: assets/grafica/sigillo_affinity.png

@@ -57,6 +57,7 @@ class _SchermataIntroState extends State<SchermataIntro> {
     uscita = true;
     final g = widget.gioco;
     await g.prefs.setBool('affinity-intro', true);
+    await g.account.guidaFatta();
     // imbuto: come è andata la prima partita (nessun dato personale)
     unawaited(g.segnaIntro(
         esito: _esito ?? 'saltata', tentativi: _tentativi, aiuti: _aiuti, guidata: guidata, enigma: enigma.id,

@@ -3165,5 +3165,8 @@
  "Ti abbiamo mandato un codice di 6 cifre a {email}.": "Wir haben dir einen 6-stelligen Code an {email} geschickt.",
  "Ti mandiamo un codice di 6 cifre a {email}.": "Wir schicken dir einen 6-stelligen Code an {email}.",
  "Usa un'email vera: senza, non potrai recuperare la password.": "Nutze eine echte E-Mail: ohne sie kannst du dein Passwort nicht zurücksetzen.",
- "Non ancora vinto": "Noch nicht gewonnen"
+ "Non ancora vinto": "Noch nicht gewonnen",
+ "Il forziere non si apre adesso: riprova tra poco.": "Die Truhe lässt sich gerade nicht öffnen: Versuch es gleich noch einmal.",
+ "Ogni enigma di Solo accende una costellazione: ne manca una.": "Jedes Solo-Rätsel lässt ein Sternbild leuchten: noch eins.",
+ "Ogni enigma di Solo accende una costellazione: ne mancano {n}.": "Jedes Solo-Rätsel lässt ein Sternbild leuchten: noch {n}."
 }
