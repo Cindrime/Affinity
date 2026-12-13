@@ -1,7 +1,11 @@
 // Snapshot offline delle righe prodotte dallo stesso motore usato dal Worker.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync, gunzipSync } from 'node:zlib';
-import { indicizza, rigaPercentuali } from '../eco/affinita.js';
+import { indicizza, rigaPercentuali, pesi4 } from '../eco/affinita.js';
+// Con AFFINITY_PESI_4="54.2,38.5,1,6.3" l'archivio del telefono usa il modello a 4 pesi (come il Worker
+// con la stessa variabile). Senza, resta il modello di prima.
+const quattro = pesi4(process.env);
+if (process.env.AFFINITY_PESI_4 && !quattro) throw new Error('AFFINITY_PESI_4 non valido');
 const dati = new URL('../apps/gioco/assets/dati/',import.meta.url);
 const profili = new URL('../data/affinita/',import.meta.url);
 const leggi = (nome,base=dati)=>JSON.parse(readFileSync(new URL(nome,base),'utf8'));
@@ -37,7 +41,7 @@ for(let i=0;i<64;i++){
   for(const parola of parole){
     if(modello.indice.get(parola)%64!==i) continue;
     motivi[parola] = motiviRecord(profilo[parola] || []);
-    const riga=rigaPercentuali(modello,parola,profilo[parola]||[]);
+    const riga=rigaPercentuali(modello,parola,profilo[parola]||[],{quattro});
     const z=gzipSync(new Uint8Array(riga.buffer),{level:6});
     indice[parola]=[offset,z.length]; offset+=z.length; blocchi.push(z);
   }

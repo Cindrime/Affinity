@@ -35,27 +35,130 @@ export function indicizza(vocabolario, extra, base, extraVettori) {
   return { indice, norme, vettori, dimensioni };
 }
 
-function valutaCoppia(modello, target, ipotesi, segnali, privata) {
-  const { norme, vettori, dimensioni } = modello;
-  let neurale = 0;
-  if (norme[target] && norme[ipotesi]) {
-    let dot = 0;
-    const a = ipotesi * dimensioni, b = target * dimensioni;
-    for (let k = 0; k < dimensioni; k++) dot += vettori[a + k] * vettori[b + k];
-    neurale = 100 * Math.max(0, Math.min(1, dot / (norme[target] * norme[ipotesi])));
+// ── Modello a 4 pesi (documento «Motore di affinità», 10/12/2026) ─────────────────────────────
+// A = wC·C + wR·R + wK·K + wF·F, con C contestuale-semantico, R relazionale, K concettuale,
+// F famiglia, tutti da 0 a 100. I quattro criteri NON si stimano a mano: si ricavano sempre dagli
+// stessi dati (i 4 byte già preparati per ogni coppia + la posizione nei vettori) con la tabella
+// in criteri4(). Le due scale continue (co-occorrenza e vettori) si tarano con
+// `node strumenti/affinita_4pesi/calibra.mjs --scrivi`, a seme fisso: stessi file, stessi numeri.
+// Spento finché non si imposta la variabile del Worker AFFINITY_PESI_4 (es. "54.2,38.5,1,6.3").
+export const TARATURA_4 = Object.freeze({"cooc":[[1,0],[2,0.1],[3,2.9],[4,11.2],[5,22.5],[6,34.1],[7,44.4],[8,53.4],[9,60.7],[10,66.8],[11,71.9],[12,76],[13,79.4],[14,82.3],[15,84.7],[16,86.7],[17,88.4],[18,89.8],[19,91.1],[20,92.1],[21,93],[22,93.8],[23,94.5],[24,95.1],[25,95.6],[26,96.1],[27,96.5],[28,96.8],[29,97.1],[30,97.4],[40,98.9],[50,99.5],[100,100]],"vettori":[[0,85],[2.908,53.4],[4.021,32.4],[5.16,19.4],[6.308,9.8],[7.458,5.6],[8.609,3.3],[9.76,2],[10.8,1],[11.292,0]]});
+
+export const ACCORDO_4 = Object.freeze([[Math.log1p(10000), 1], [Math.log1p(50000), 0.5]]);
+
+// Variabile del Worker: quattro numeri positivi (contesto, relazioni, concetto, famiglia) che
+// sommano a 100. Valore assente o non valido: resta il modello di prima.
+export function pesi4(env) {
+  const campi = env?.AFFINITY_PESI_4?.split(",").map(x=>Number(x.trim()));
+  if (campi?.length !== 4 || campi.some(x=>!Number.isFinite(x) || x < 0) ||
+      Math.abs(campi.reduce((a,b)=>a+b,0)-100) > 1e-6) return null;
+  return campi;
+}
+
+// Interpolazione lineare a tratti su punti [x, y] ordinati per x (fuori dai bordi: valore del bordo).
+function tratti(punti, x) {
+  if (x <= punti[0][0]) return punti[0][1];
+  for (let i = 1; i < punti.length; i++) {
+    const [a, ya] = punti[i - 1], [b, yb] = punti[i];
+    if (x <= b) return ya + (x - a) * (yb - ya) / (b - a);
   }
+  return punti[punti.length - 1][1];
+}
+
+// I quattro criteri di una coppia. segnali = i 4 byte preparati (contesto, relazione, categoria,
+// semantica); posizione = quante parole del vocabolario sono più vicine alla soluzione nei vettori.
+// Ogni criterio è il massimo delle sue fonti:
+//   co-occorrenza nelle frasi (byte contesto, tarato in percentile) → C e R (legame associativo)
+//   relazione tipizzata (WordNet parte/causa/luogo/implica, legami editoriali) → R
+//   categoria forte ≥75 (iperonimo 85, stesso gruppo 75, stessa categoria 100) → C, R, K, F
+//   categoria debole <75 (stessa macro-area 45) → K, F
+//   semantica (sinonimo 100, simile 85, gruppo verbale 70, iperonimo 65, «vedi anche» 45) → C, K
+//   vettori (posizione, curva tarata) → C
+export function criteri4(segnali, posizione) {
+  const contesto = segnali & 255, relazione = (segnali >>> 8) & 255,
+    categoria = (segnali >>> 16) & 255, semantica = segnali >>> 24;
+  // Accordo fra fonti: se nei vettori la parola è lontanissima dalla soluzione (oltre 10.000 posizioni)
+  // la co-occorrenza vale meno, fino a metà oltre 50.000. Così «aveva», «sotto», «verso», che stanno
+  // in tante frasi con «cane», non salgono come «guinzaglio».
+  const accordo = posizione == null ? 1 : tratti(ACCORDO_4, Math.log1p(posizione));
+  const cooc = contesto ? accordo * tratti(TARATURA_4.cooc, contesto) : 0;
+  const vettori = posizione == null ? 0 : tratti(TARATURA_4.vettori, Math.log1p(posizione));
+  const forte = categoria >= 75 ? categoria : 0;
+  return [
+    Math.max(cooc, vettori, forte, semantica),
+    Math.max(cooc, relazione, forte),
+    Math.max(categoria, semantica),
+    categoria,
+  ];
+}
+
+export function centesimi4(criteri, pesi) {
+  let totale = 0;
+  for (let i = 0; i < 4; i++) totale += criteri[i] * pesi[i];
+  return Math.min(9999, Math.max(0, Math.round(totale)));
+}
+
+function coseno(modello, target, ipotesi) {
+  const { norme, vettori, dimensioni } = modello;
+  if (!norme[target] || !norme[ipotesi]) return 0;
+  let dot = 0;
+  const a = ipotesi * dimensioni, b = target * dimensioni;
+  for (let k = 0; k < dimensioni; k++) dot += vettori[a + k] * vettori[b + k];
+  return dot / (norme[target] * norme[ipotesi]);
+}
+
+// Coseni di tutto il vocabolario con la soluzione, in ordine crescente (per contare le posizioni).
+const classifiche = new WeakMap();
+export function classifica(modello, target) {
+  let perModello = classifiche.get(modello);
+  if (!perModello) classifiche.set(modello, perModello = new Map());
+  let ordinati = perModello.get(target);
+  if (!ordinati) {
+    ordinati = new Float64Array(modello.norme.length);
+    for (let i = 0; i < ordinati.length; i++) ordinati[i] = i === target || !modello.norme[i] ? -2 : coseno(modello, target, i);
+    ordinati.sort();
+    if (perModello.size >= 8) perModello.delete(perModello.keys().next().value);
+    perModello.set(target, ordinati);
+  }
+  return ordinati;
+}
+
+// Quante parole sono più vicine alla soluzione dell'ipotesi (la soluzione stessa non conta).
+export function posizione(ordinati, c) {
+  let lo = 0, hi = ordinati.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (ordinati[m] <= c + 1e-9) lo = m + 1; else hi = m; }
+  return ordinati.length - lo;
+}
+
+function valutaCoppia(modello, target, ipotesi, segnali, privata, quattro) {
+  const c = coseno(modello, target, ipotesi);
+  if (quattro) {
+    const pos = ipotesi === target || !modello.norme[ipotesi] || !modello.norme[target]
+      ? null : posizione(classifica(modello, target), c);
+    return centesimi4(criteri4(segnali, pos), quattro);
+  }
+  const neurale = 100 * Math.max(0, Math.min(1, c));
   const componenti = [segnali & 255, (segnali >>> 8) & 255, (segnali >>> 16) & 255, segnali >>> 24, neurale];
   if (!privata) return centesimi(...componenti);
   return Math.min(9999, Math.max(0, Math.round(componenti.reduce((n,x,i)=>n+x*privata[i],0))));
 }
 
-export function rigaPercentuali(modello, parola, evidenze) {
+export function rigaPercentuali(modello, parola, evidenze, {quattro = null} = {}) {
   const target = modello.indice.get(parola);
   if (target === undefined) return null;
   const riga = new Uint16Array(modello.norme.length);
   const pesi = new Uint32Array(riga.length);
   for (let i = 0; i < evidenze.length; i += 2) pesi[evidenze[i]] = evidenze[i + 1];
-  for (let i = 0; i < riga.length; i++) riga[i] = valutaCoppia(modello, target, i, pesi[i]);
+  if (!quattro) {
+    for (let i = 0; i < riga.length; i++) riga[i] = valutaCoppia(modello, target, i, pesi[i], null, null);
+    return riga;
+  }
+  // Riga intera col modello a 4 pesi: i coseni si calcolano una volta sola.
+  const coseni = new Float64Array(riga.length);
+  for (let i = 0; i < riga.length; i++) coseni[i] = i === target || !modello.norme[i] || !modello.norme[target] ? -2 : coseno(modello, target, i);
+  const ordinati = Float64Array.from(coseni).sort();
+  for (let i = 0; i < riga.length; i++)
+    riga[i] = centesimi4(criteri4(pesi[i], coseni[i] < -1 ? null : posizione(ordinati, coseni[i])), quattro);
   return riga;
 }
 
@@ -105,7 +208,7 @@ export async function percentualeTorneo(env, parola, tentativo, {obbligatoria = 
     const riga = await evidenzePer(env, archivio, a, parola);
     let segnali = 0;
     for (let i = 0; i < riga.length; i += 2) if (riga[i] === b) { segnali = riga[i + 1]; break; }
-    return valutaCoppia(archivio.modello, a, b, segnali, taraturaPrivata(env)) / 100;
+    return valutaCoppia(archivio.modello, a, b, segnali, taraturaPrivata(env), pesi4(env)) / 100;
   } catch (errore) {
     if (obbligatoria) throw errore;
     return null;
@@ -122,11 +225,14 @@ export async function percentualiHttp(req, env) {
     const id = archivio.modello.indice.get(parola);
     if (id === undefined) return new Response(null, {status: 404});
     const cache = globalThis.caches?.default;
-    const chiave = new Request(new URL('/api/affinita/riga/v1/' + archivio.firma + '/' + encodeURIComponent(parola), url.origin));
+    const quattro = pesi4(env);
+    // Con il modello a 4 pesi la riga cambia: la chiave della cache porta anche i pesi.
+    const versione = quattro ? archivio.firma + '-4p' + quattro.join('_') : archivio.firma;
+    const chiave = new Request(new URL('/api/affinita/riga/v1/' + versione + '/' + encodeURIComponent(parola), url.origin));
     const nota = await cache?.match(chiave);
     if (nota) return nota;
     const evidenze = await evidenzePer(env, archivio, id, parola);
-    const riga = rigaPercentuali(archivio.modello, parola, evidenze);
+    const riga = rigaPercentuali(archivio.modello, parola, evidenze, {quattro});
     const risposta = new Response(riga.buffer, {headers: {
       'content-type': 'application/octet-stream',
       'x-affinity-vocabolario': archivio.firma,
