@@ -3736,11 +3736,27 @@ export class Utenti extends DurableObject {
       for (const e of r.enigmi) if (e && e.id && !catalogoEditoriale.has(e.id)) enigmiV2.set(e.id, e);
     } catch (e) { /* senza Raccolta restano quelli di prima */ }
   }
-  // Accredito di un regalo nel saldo del server (solo con le scritture attive e se il giocatore ha già il saldo sul server)
-  async accreditaRegalo(id, reg, chiave) {
-    if (!reg.monete || !(await EcoU.scrittureAttive(this.ctx.storage)) || !(await this.ctx.storage.get("eco:" + id))) return reg;
-    const r = await EcoL.muovi(this.ctx.storage, id, { chiave: chiave || "regalo:" + id + ":" + reg.id, tipo: "regalo", monete: reg.monete, nota: reg.messaggio }, this.adesso());
-    return r.ok ? { ...reg, accreditato: true } : reg;
+  // Consegna e accredito devono sopravvivere insieme anche a due richieste concorrenti.
+  async consegnaRegalo(id, reg, chiave, admin = false) {
+    const visto = chiave && (admin ? "lk:" + chiave + ":visto" : "premio-inviato:" + id + ":" + chiave);
+    const ora = this.adesso();
+    await this.ctx.storage.transaction(async tx => {
+      if (visto && await tx.get(visto)) return;
+      const posta = (await tx.get("r:" + id)) || [];
+      // I regali interni precedenti alla migrazione potevano essere già in posta.
+      if (chiave && !admin && posta.some(r => r.chiave === chiave)) {
+        await tx.put(visto, 1);
+        return;
+      }
+      let mio = reg;
+      if (reg.monete && await EcoU.scrittureAttive(tx) && await tx.get("eco:" + id)) {
+        const esito = await EcoL.muoviTxn(tx, id, { chiave: chiave || "regalo:" + id + ":" + reg.id,
+          tipo: "regalo", monete: reg.monete, nota: reg.messaggio }, ora);
+        if (esito.ok) mio = { ...reg, accreditato: true };
+      }
+      await tx.put("r:" + id, [...posta, mio].slice(-50));
+      if (visto) await tx.put(visto, 1);
+    });
   }
   async sessione(req) {
     const t = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
@@ -3804,7 +3820,7 @@ export class Utenti extends DurableObject {
     const email = String(v.email || "").toLowerCase();
     const via = new Set();
     // chiavi «prefisso:id» (e «prefisso:id:…»): profilo, salvataggio, regali, amici, club, economia, oggetti, sfide, rivali…
-    const conId = ["badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
+    const conId = ["premio-inviato", "badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
       "qualifica-gratis", "blk", "mv", "own", "trm", "tr-invio", "tr-parole", "dinv", "gc", "gcs", "cli", "rivale-attivo", "sfl", "dv", "gw", "mig", "ae",
       "affinity-plus", "plusm", "nopub", "acc", "acq", "aeacq", "aec", "forziere", "fz", "rg", "rq", "tc", "cielo-duello"];
     for (const pre of conId) {
@@ -3968,11 +3984,7 @@ export class Utenti extends DurableObject {
         return J({ ok: true, programmato: new Date(quando).toISOString() });
       }
       for (const id of ids) {
-        // chiave stabile (es. premio di una proposta): un secondo invio non accredita di nuovo
-        if (b.chiave && (await st.get("lk:" + String(b.chiave).slice(0, 80) + ":" + id + ":visto"))) continue;
-        const mio = await this.accreditaRegalo(id, reg, b.chiave ? String(b.chiave).slice(0, 80) + ":" + id : null);
-        const l = (await st.get("r:" + id)) || []; l.push(mio); await st.put("r:" + id, l.slice(-50));
-        if (b.chiave) await st.put("lk:" + String(b.chiave).slice(0, 80) + ":" + id + ":visto", 1);
+        await this.consegnaRegalo(id, reg, b.chiave ? String(b.chiave).slice(0, 80) + ":" + id : null, true);
       }
       return J({ ok: true, a: ids.length });
     }
@@ -4881,10 +4893,7 @@ export class Utenti extends DurableObject {
   }
   async regalo(id, r) {
     if (String(id).startsWith("bot:")) return;
-    const l = (await this.ctx.storage.get("r:" + id)) || [];
-    const reg = await this.accreditaRegalo(id, { id: hex(crypto.getRandomValues(new Uint8Array(6))), monete: 0, gettoni: 0, scudi: 0, oggetto: "", messaggio: "", ...r, quando: new Date().toISOString() }, r.chiave);
-    l.push(reg);
-    await this.ctx.storage.put("r:" + id, l.slice(-50));
+    await this.consegnaRegalo(id, { id: hex(crypto.getRandomValues(new Uint8Array(6))), monete: 0, gettoni: 0, scudi: 0, oggetto: "", messaggio: "", ...r, quando: new Date().toISOString() }, r.chiave);
   }
   async listaAmici(id) {
     const out = [];
