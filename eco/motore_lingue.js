@@ -15,6 +15,7 @@ async function carica(env, lingua) {
         return r;
       };
       const [voc, vet] = await Promise.all([leggi('vocabolario.txt').then(r => r.text()), leggi('vettori.bin').then(r => r.arrayBuffer())]);
+      if (!voc.trim() || vet.byteLength !== voc.split('\n').length * 150) throw Error('Dati lingua incompleti');
       return modello(voc, new Int8Array(vet));
     })().catch((e) => { motori.delete(lingua); throw e; });
     motori.set(lingua, p);
@@ -83,7 +84,7 @@ export async function percentualeLingua(env, lingua, soluzione, tentativo) {
 export async function fileMotore(env, percorso) {
   const m = /^\/api\/motore\/([a-z]{2})\/(vocabolario\.txt|vettori\.bin)$/.exec(percorso);
   if (!m || !LINGUE_MOTORE.includes(m[1])) return new Response('non trovato', { status: 404 });
-  const r = await env.ASSETS.fetch(new Request('https://affinity.invalid/data/motore/' + m[1] + '/' + m[2]));
+  let r; try { r = await env.ASSETS.fetch(new Request('https://affinity.invalid/data/motore/' + m[1] + '/' + m[2])); } catch { return new Response(null, {status:503,headers:{'retry-after':'60'}}); }
   if (!r.ok) return new Response('non trovato', { status: 404 });
   return new Response(r.body, { headers: { 'content-type': m[2].endsWith('.txt') ? 'text/plain; charset=utf-8' : 'application/octet-stream', 'cache-control': 'public, max-age=86400' } });
 }
