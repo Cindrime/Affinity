@@ -1,3 +1,4 @@
+import {aggrega,rapporto as rapportoErrori,vistaErrori} from "./eco/errori_aggregati_5a.js";
 import {traguardiPosta} from './eco/traguardi_posta_5a.js';
 import {bonusOrario} from './eco/bonus_orario_5a.js';
 import {riepilogoMotivi} from './eco/motivi_segnalazioni_5a.js';
@@ -1119,6 +1120,7 @@ function inoltraFeedbackAllusive(v, id, destinazione) {
   return { id, tipo: "feedback_riservato_allusive", destinazione: "allusive" };
 }
 export class Raccolta extends DurableObject {
+  async pulisciAggregati(ora) { await rapportoErrori(this.ctx.storage,ora); }
   // Quello che serve per scrivere il diario di Surrexi della settimana (prima stava solo in /api/diario-dati).
   async datiDiario() {
     const st = this.ctx.storage, sett = settimana(), m = await st.list({ prefix: "pd:" }), parole = [];
@@ -1986,6 +1988,10 @@ export class Raccolta extends DurableObject {
       return Response.json({ ok: true });
     }
     // idea 12: evento a tempo (monete o punti doppi), deciso dall'admin
+    if (pth === "/errori-aggregati-int") {
+      if (!this.env.AFFINITY_TOKEN || req.headers.get("x-admin")!==this.env.AFFINITY_TOKEN) return new Response(null,{status:403});
+      return Response.json(await rapportoErrori(this.ctx.storage,Date.now()));
+    }
     if (pth === "/api/errore" && req.method === "POST") {
       // beta: errori dell'app, raggruppati per messaggio (stesso errore = un solo record con il conteggio)
       const st = this.ctx.storage; let b = {}; try { b = await req.json(); } catch (e) {}
@@ -1997,6 +2003,7 @@ export class Raccolta extends DurableObject {
       const ver = String(b.versione || "").slice(0, 20); if (ver && !v.versioni.includes(ver)) v.versioni = [...v.versioni, ver].slice(-5);
       await st.put(k, v);
       await contaErrore(st,Date.now());
+      await aggrega(st,msg,ver,h,Date.now());
       return Response.json({ ok: true });
     }
     if (pth === "/api/allarme-int") {
@@ -6523,6 +6530,7 @@ const Principale = {
   // privato risponde 404 alla stessa chiamata, che trattiamo come "non
   // pubblico" anche se in realtà non sappiamo se esiste).
   async scheduled(event, env, ctx) {
+    if (event.scheduledTime % 86400000 < 900000) ctx.waitUntil(env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).pulisciAggregati(event.scheduledTime));
     ctx.waitUntil(env.UTENTI.get(env.UTENTI.idFromName("utenti")).incontroRivali(event.scheduledTime));
     // Diario di Surrexi: si scrive da solo la domenica sera se manca la pagina della settimana.
     // Poi (11/12/2026) le pagine si traducono nelle altre 5 lingue, anche quelle già scritte.
@@ -8119,6 +8127,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         "<a href='/api/admin/sfida-diretta?k=" + e(encodeURIComponent(TOKEN)) + "'>Sfida diretta</a>" +
         "<a href='/api/admin/bonus-orario?k=" + e(encodeURIComponent(TOKEN)) + "'>Bonus monete a orario</a>" +
         (await avvisoErrori(env,TOKEN)) +
+        (await vistaErrori(env,TOKEN).catch(()=>"")) +
         "<a href='/api/admin/limite-amici?k=" + e(encodeURIComponent(TOKEN)) + "'>Numero massimo di amici</a>" +
         "<a href='/api/admin/limite-club?k=" + e(encodeURIComponent(TOKEN)) + "'>Numero massimo di membri del Club</a>" +
         "<h1>Allusive · Account (" + d.totale + ")</h1>" + (avviso ? "<p class=ok>" + e(avviso) + "</p>" : "") +
