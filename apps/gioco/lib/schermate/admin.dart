@@ -4990,7 +4990,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
                 style: corpo.copyWith(color: x['nome'] == c['colpevole'] ? kOroChiaro : kTesto, fontWeight: x['nome'] == c['colpevole'] ? FontWeight.w700 : null)),
           const SizedBox(height: 6),
           if (c['tipo'] == 'mistero') ...[
-            Text('Mistero (niente colpevole) · ${c['domanda'] ?? ''}', style: serif(15, color: kOroTitolo)),
+            Text('Domanda finale · ${c['domanda'] ?? ''}', style: serif(15, color: kOroTitolo)),
             for (final x in c['spiegazioni'] as List? ?? const [])
               Text('${x['vera'] == true ? '★ ' : '• '}${x['testo']}${x['vera'] == true ? '  (giusta)' : ''}',
                   style: corpo.copyWith(color: x['vera'] == true ? kOroChiaro : kTesto, fontWeight: x['vera'] == true ? FontWeight.w700 : null)),
