@@ -1,4 +1,3 @@
-import {valido as nomeValido6} from "./eco/nomi6.js";
 import * as Rivali from "./eco/rivali.js";
 import { temaSettimana, adattoAlTema } from './eco/tema_settimana.js';
 import { preparaSchede, scriviSpiegazioni } from './eco/proposte_lingue.js';
@@ -6,6 +5,7 @@ import { casiPerLingua, linguaCaso, motivoTraduzioneNonValida, soloTesto, titolo
 import { SAGHE, pulisciSaga, pulisciMistero, importaSaga, sbloccoInSequenza, soloTipiNoti } from "./eco/saghe.js";
 import { percorsi, scegliDuello, percorsoUtente, registraSolo, registraVittoria, rispostaEsatta, internazionale, enigmi as catalogoEditoriale, enigmiV2, inLingua, linguaValida, inPoolDuello } from './eco/percorsi.js';
 import { accendiGiorno, atlanteClub } from "./eco/cielo_club.js";
+import {valido as nomeValido6} from "./eco/nomi6.js";
 import { rivincita } from "./eco/rivincita.js";
 import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
 import * as EcoR from "./eco/raccolta.js";
