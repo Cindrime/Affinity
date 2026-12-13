@@ -4166,6 +4166,7 @@ export class Utenti extends DurableObject {
         "proposte": async () => J(await cx.rac("proposte-mie?autore=" + encodeURIComponent(s.u.id || s.u.nick))),
         "proposta-ritira": async () => { const r = await cx.rac("proposta-ritira", { id: b.id, autoreId: s.u.id || s.u.nick }); return J(r, r.errore ? r.status || 409 : 200); } };
       const cx = ECO[p] ? this.ecoCx(s) : null;
+      if (p === "tornei") cx.lingua = b?.lingua || u.searchParams.get("lingua") || s.u.lingua;
       if (p === "tornei" || p === "qualificazione-iscriviti") cx.fuso = b?.fuso || u.searchParams.get("fuso") || req.headers.get("x-timezone") || req.cf?.timezone;
       if (ECO[p]) return await ECO[p]();
     }

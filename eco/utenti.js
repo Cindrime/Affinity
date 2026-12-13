@@ -1,3 +1,4 @@
+import {messaggiFasce} from './stati_fasce.js';
 import {calendario} from "./fasce_tornei.js";
 import { conta, piazzamento } from "./badge_6a.js";
 // Lato Utenti (account): saldo del server, espansioni comprate e tornei online.
@@ -466,6 +467,7 @@ export async function tornei(cx) {
   const scelta = orari[0] ? await st.get(prenotazione(orari[0].settimana,uid)) : null;
   const qualifica = {quota: await st.get(ingressoGratis(uid)) ? 0 : QUOTA_QUALIFICAZIONE, scelta,
     fasce:orari.map(f=>({...f, tabelloni:out.filter(t=>t.fascia===f.fascia && t.stato==="iscrizioni")}))};
+  await messaggiFasce(st,qualifica,ora,cx.lingua);
   const premio = await st.get("podio-circuito:" + uid);
   const m = calendarioMondiale(ora), tab = out.find(t=>t.id===m.id);
   const mondiale = {...m, iscritto:!!tab?.iscritto, disponibile:!!premio?.mondiali?.some(id=>!premio.utilizzati?.[id]),

@@ -1,0 +1,11 @@
+{
+  "version":1,"messaggi":false,
+  "testi":{
+    "it":["Iscrizioni aperte","Iscrizioni chiuse","Inizia fra {n} min"],
+    "en":["Registration open","Registration closed","Starts in {n} min"],
+    "es":["Inscripción abierta","Inscripción cerrada","Empieza en {n} min"],
+    "fr":["Inscriptions ouvertes","Inscriptions closes","Début dans {n} min"],
+    "de":["Anmeldung offen","Anmeldung geschlossen","Start in {n} Min."],
+    "pt-BR":["Inscrições abertas","Inscrições encerradas","Começa em {n} min"]
+  }
+}

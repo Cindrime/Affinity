@@ -33,16 +33,22 @@ export async function calendario(st,ora,fuso) {
 export async function impostazioni(st,req,b,token) {
   if (!token || req.headers.get("x-admin")!==token) return new Response(null,{status:403});
   if (req.method==="POST") {
-    if (typeof b?.attivo!=="boolean") return new Response(null,{status:400});
-    await st.put(key,{versione:1,attivo:b.attivo});
+    const campo = b?.messaggi !== undefined ? "messaggi" : "attivo";
+    if (typeof b?.[campo]!=="boolean") return new Response(null,{status:400});
+    await st.transaction(async tx=>{
+      const prima=await tx.get(key);
+      const cfg=prima?.versione===1 ? prima : {versione:1,attivo:false};
+      await tx.put(key,{...cfg,[campo]:b[campo]});
+    });
   }
   return Response.json(await st.get(key) || {versione:1,attivo:false});
 }
 export async function pannello(ut,token,form) {
   const r=await ut.fetch(new Request("https://x/api/acc/admin-fasce",{headers:{"x-admin":token},
-    ...(form?{method:"POST",body:JSON.stringify({attivo:form.get("attivo")==="1"})}:{})}));
+    ...(form?{method:"POST",body:JSON.stringify(form.has("messaggi") ? {messaggi:form.get("messaggi")==="1"} : {attivo:form.get("attivo")==="1"})}:{})}));
   if (!r.ok) return "Fasce non disponibili";
-  const {attivo}=await r.json();
+  const {attivo,messaggi}=await r.json();
+  if (form?.has("messaggi")) return messaggi?"Messaggi fasce attivati":"Messaggi fasce disattivati";
   if (form) return attivo?"Fasce attivate":"Fasce disattivate";
-  return '<form class=box method=post><h2>Qualificazioni regionali</h2><input type=hidden name=azione value=fasce><button name=attivo value="'+(attivo?'0>Disattiva':'1>Attiva')+' fasce regionali</button></form>';
+  return '<form class=box method=post><h2>Qualificazioni regionali</h2><input type=hidden name=azione value=fasce><button name=attivo value="'+(attivo?'0">Disattiva':'1">Attiva')+' fasce regionali</button><button name=messaggi value="'+(messaggi?'0">Disattiva':'1">Attiva')+' messaggi nelle sei lingue</button></form>';
 }
