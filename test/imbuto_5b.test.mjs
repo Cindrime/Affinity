@@ -32,6 +32,15 @@ for (const [nome,eventi,atteso] of casi) test('Imbuto · '+nome, async () => {
 test('Sfida pubblica · un ospite riapre lo stesso indirizzo in un’altra lingua anche dopo la data indicata', async () => {
   const a = crea();
   const url = 'https://cindrime.eu/e/aehtra-42?expires=1';
+  const dispositivo = 'tel-1234567890';
+  const esito = await a.chiama('/api/fb/eventi',{corpo:[
+    {...avvio,dispositivo},
+    {...vittoria,dispositivo,enigma:'aehtra-42',lingua:'it'}
+  ]});
+  assert.equal(esito.status,200);
+  assert.equal(esito.j.salvati,1);
+  const st = a.R.ctx.storage;
+  assert.equal((await riepilogo(st)).totale.trov,1);
   for (const lingua of ['it','fr','de']) {
     const r = await worker.fetch(new Request(url,{headers:{'accept-language':lingua}}),a.env,{waitUntil(){}});
     assert.equal(r.status,200);
@@ -40,5 +49,8 @@ test('Sfida pubblica · un ospite riapre lo stesso indirizzo in un’altra lingu
     assert.ok(html.includes('<html lang="'+lingua+'">'));
     assert.ok(html.includes('href="/gioco/?e=aehtra-42"'));
     assert.ok(!html.includes('expires=1'));
+    assert.ok(!html.includes(dispositivo));
   }
+  const {gioc,trov} = (await riepilogo(st)).totale;
+  assert.deepEqual([gioc,trov],[1,1]);
 });
