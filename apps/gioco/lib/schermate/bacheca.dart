@@ -149,7 +149,13 @@ class _TesseraNuova extends StatelessWidget {
               if (!vinto) const Icon(Icons.lock_outline, color: kSmorto, size: 20),
             ]),
           ),
-          Text(t.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: vinto ? kTesto : kSmorto, fontSize: 12.5)),
+          Text(
+            t.nome,
+            maxLines: 2,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: vinto ? kTesto : kSmorto, fontSize: 12.5),
+          ),
           const SizedBox(height: 4),
           FittedBox(
             fit: BoxFit.scaleDown,
