@@ -4,6 +4,7 @@ import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'widget/vfx_cosmici.dart';
 import 'servizi/lingua.dart';
+import 'servizi/grafica_nuova.dart';
 
 /// Testo grande del telefono: oltre questa misura le scritte non crescono più (1,35× = «Molto grande» di iOS).
 const testoMassimo = 1.35;
@@ -78,7 +79,22 @@ String kImgArte(String nome) => 'assets/grafica/arte/$nome.webp';
 /// Scene che in arte/ hanno solo una miniatura: come sfondo a tutto schermo usano
 /// la versione grande in sfondi/, altrimenti su iPhone si vedono sfocate.
 const _scenaGrande = {'passaporto', 'trofei', 'avventura', 'carte', 'castello', 'neurale'};
-String kImgScena(String nome) => _scenaGrande.contains(nome) ? 'assets/grafica/sfondi/scena_$nome.webp' : kImgArte(nome);
+String kImgScena(String nome) {
+  final nuova = _sceneNuove[nome];
+  if (nuova != null) return GraficaNuova.o('assets/grafica/sfondi/${nuova.$1}', kImgScena(nuova.$2));
+  return _scenaGrande.contains(nome) ? 'assets/grafica/sfondi/scena_$nome.webp' : kImgArte(nome);
+}
+
+/// Grafica nuova: sfondi propri di alcune schermate. Se l'immagine non c'è nella build si usa la scena di prima.
+const _sceneNuove = <String, (String, String)>{
+  'accesso': ('sfondo_accesso.jpg', 'osservatorio'),
+  'daily': ('sfondo_daily.jpg', 'osservatorio'),
+  'lega': ('sfondo_lega.jpg', 'trofei'),
+  'stagione': ('sfondo_salita_grado.jpg', 'trofei'),
+  'profilo': ('sfondo_profilo.jpg', 'passaporto'),
+  'torneo': ('sfondo_torneo.jpg', 'anfiteatro'),
+  'party': ('sfondo_party.jpg', 'lanterne'),
+};
 String kImgPersonaggio(String id, String posa) => 'assets/grafica/personaggi/${id}_$posa.png';
 
 /// Titoli in Georgia, come nel web (su Android ripiega su un serif).

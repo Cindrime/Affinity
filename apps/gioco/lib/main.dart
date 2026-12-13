@@ -9,6 +9,7 @@ import 'schermate/home.dart';
 import 'schermate/intro.dart';
 import 'servizi/aspetto_remoto.dart';
 import 'servizi/diagnostica.dart';
+import 'servizi/grafica_nuova.dart';
 import 'servizi/dati.dart';
 import 'servizi/lingua.dart';
 import 'servizi/ritmo.dart';
@@ -21,6 +22,7 @@ Future<void> main() async {
   Diagnostica.avvia();
   Ritmo.avvia(); // sa quando l'app va in secondo piano (animazioni e richieste al server si fermano)
   AspettoRemoto.avvia(); // immagini e scritte cambiate dal pannello admin
+  await GraficaNuova.carica(); // grafica nuova: quali immagini ci sono in questa build
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(const AffinityApp());

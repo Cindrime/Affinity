@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../servizi/premi.dart' show Cosmetico;
+import '../servizi/grafica_nuova.dart';
 
 /// Effetto di vittoria (pacchetto Studio 4): un'esplosione di scintille del colore scelto,
 /// una volta sola. Con «riduci movimento» attivo non si vede.
@@ -26,6 +27,8 @@ class _EffettoVittoriaAnimatoState extends State<EffettoVittoriaAnimato> with Si
   late final AnimationController _a =
       AnimationController(vsync: this, duration: Duration(milliseconds: (1900 / widget.velocita.clamp(.5, 2)).round()));
   late final List<_Scintilla> _s;
+  final _alone = GraficaNuova.se('assets/grafica/effetti/alone_premio.png');
+  final _esplosione = GraficaNuova.se('assets/grafica/effetti/esplosione_stelle.png');
 
   @override
   void initState() {
@@ -55,7 +58,27 @@ class _EffettoVittoriaAnimatoState extends State<EffettoVittoriaAnimato> with Si
     return IgnorePointer(
       child: AnimatedBuilder(
         animation: _a,
-        builder: (_, __) => CustomPaint(painter: _Pittore(_s, _a.value, widget.colore, widget.motivo, widget.centroY), size: Size.infinite),
+        builder: (_, __) {
+          final scintille = CustomPaint(painter: _Pittore(_s, _a.value, widget.colore, widget.motivo, widget.centroY), size: Size.infinite);
+          // grafica nuova: alone dorato ed esplosione di stelle dipinti, sotto le scintille (solo se ci sono nella build)
+          if (_alone == null && _esplosione == null) return scintille;
+          final t = _a.value;
+          final centro = Alignment(0, widget.centroY * 2 - 1);
+          return LayoutBuilder(builder: (_, box) {
+            final lato = math.min(box.maxWidth, box.maxHeight) * .78;
+            return Stack(fit: StackFit.expand, children: [
+              if (_esplosione case final e?)
+                Align(alignment: centro, child: Opacity(opacity: (1 - t).clamp(0, 1).toDouble(),
+                  child: Transform.scale(scale: .35 + Curves.easeOutCubic.transform(t) * 1.05,
+                    child: Image.asset(e, width: lato, height: lato, gaplessPlayback: true)))),
+              if (_alone case final a?)
+                Align(alignment: centro, child: Opacity(opacity: (t < .2 ? t / .2 : 1 - (t - .2) / .8).clamp(0, 1).toDouble(),
+                  child: Transform.rotate(angle: t * .6,
+                    child: Image.asset(a, width: lato * .8, height: lato * .8, gaplessPlayback: true)))),
+              scintille,
+            ]);
+          });
+        },
       ),
     );
   }
