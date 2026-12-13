@@ -236,6 +236,9 @@ export async function percentualiHttp(req, env) {
     const risposta = new Response(riga.buffer, {headers: {
       'content-type': 'application/octet-stream',
       'x-affinity-vocabolario': archivio.firma,
+      // versione delle righe (firma + pesi): l'app la usa nel nome dei file salvati, così un cambio di pesi
+      // non lascia sul telefono righe vecchie
+      'x-affinity-righe': versione,
       'cache-control': 'public, max-age=86400',
     }});
     if (cache) await cache.put(chiave, risposta.clone());
