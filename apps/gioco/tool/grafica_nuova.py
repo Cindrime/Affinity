@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+"""Grafica nuova (dicembre 2026): porta nell'app le immagini del rifacimento grafico.
+
+Le immagini arrivano a lotti nella repo della grafica (cartelle lotto-NN/assets/grafica/... con gli
+stessi percorsi dell'app). Dopo il controllo di ogni lotto si lancia questo script: copia le immagini
+in apps/gioco/assets, aggiunge al pubspec le cartelle nuove e usa la nuova icona e la nuova schermata
+di avvio (file in grafica_build/, fuori dal bundle). Il codice usa un'immagine nuova solo se c'è
+(GraficaNuova), altrimenti quella di prima.
+
+Uso (da apps/gioco):  python3 tool/grafica_nuova.py <cartella della repo grafica>
 """Grafica nuova (dicembre 2026): porta nella build le immagini del rifacimento grafico.
 
 Le immagini NON stanno in questa repo (è pubblica): stanno nella repo privata della grafica,

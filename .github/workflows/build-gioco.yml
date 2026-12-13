@@ -19,10 +19,6 @@ on:
         description: 'Salta il file per iPhone (solo apk)'
         type: boolean
         default: false
-      grafica_nuova:
-        description: 'Build con la GRAFICA NUOVA (immagini dalla repo privata della grafica)'
-        type: boolean
-        default: false
 permissions:
   contents: write
 jobs:
@@ -104,23 +100,6 @@ jobs:
           # instance of androidx.work.impl.WorkDatabase». Queste regole la tengono.
           printf '%s\n' '-keep class androidx.work.** { *; }' '-keep class * extends androidx.room.RoomDatabase { *; }' '-keep class androidx.room.** { *; }' '-keep class androidx.startup.** { *; }' '-dontwarn androidx.work.**' >> android/app/proguard-rules.pro
           cat android/app/proguard-rules.pro
-      # Grafica nuova: le immagini stanno nella repo privata Cindrime/allusive-grafica (questa è pubblica)
-      # e entrano nell'app solo quando si chiede la build con «grafica_nuova». Chiave di sola lettura
-      # (deploy key) nel segreto GRAFICA_DEPLOY_KEY: il file della chiave così com'è, o in base64 su una riga.
-      - name: Grafica nuova
-        if: ${{ inputs.grafica_nuova == true }}
-        env: { CHIAVE: '${{ secrets.GRAFICA_DEPLOY_KEY }}' }
-        run: |
-          set -e
-          if [ -z "$CHIAVE" ]; then echo "::error::Manca il segreto GRAFICA_DEPLOY_KEY"; exit 1; fi
-          # la chiave si può incollare così com'è (file id_ed25519) oppure in base64 su una riga
-          if printf '%s' "$CHIAVE" | grep -q 'BEGIN OPENSSH'; then printf '%s\n' "$CHIAVE" | tr -d '\r' > ~/.ssh/grafica
-          else printf '%s' "$CHIAVE" | tr -d ' \r\n' | base64 -d > ~/.ssh/grafica; fi
-          chmod 600 ~/.ssh/grafica
-          GIT_SSH_COMMAND="ssh -i ~/.ssh/grafica -o IdentitiesOnly=yes" \
-            git clone --depth 1 -b grafica-lotti git@github.com:Cindrime/allusive-grafica.git "$RUNNER_TEMP/grafica"
-          python3 tool/grafica_nuova.py "$RUNNER_TEMP/grafica"
-          rm -f ~/.ssh/grafica
       - run: flutter pub get
       - name: Icona e schermata di avvio
         run: |
@@ -207,23 +186,6 @@ jobs:
           gem list -i xcodeproj >/dev/null 2>&1 || gem install xcodeproj --no-document
           ruby ios_extra/aggiungi_widget.rb
           echo "CON_WIDGET=1" >> "$GITHUB_ENV"
-      # Grafica nuova: le immagini stanno nella repo privata Cindrime/allusive-grafica (questa è pubblica)
-      # e entrano nell'app solo quando si chiede la build con «grafica_nuova». Chiave di sola lettura
-      # (deploy key) nel segreto GRAFICA_DEPLOY_KEY: il file della chiave così com'è, o in base64 su una riga.
-      - name: Grafica nuova
-        if: ${{ inputs.grafica_nuova == true }}
-        env: { CHIAVE: '${{ secrets.GRAFICA_DEPLOY_KEY }}' }
-        run: |
-          set -e
-          if [ -z "$CHIAVE" ]; then echo "::error::Manca il segreto GRAFICA_DEPLOY_KEY"; exit 1; fi
-          # la chiave si può incollare così com'è (file id_ed25519) oppure in base64 su una riga
-          if printf '%s' "$CHIAVE" | grep -q 'BEGIN OPENSSH'; then printf '%s\n' "$CHIAVE" | tr -d '\r' > ~/.ssh/grafica
-          else printf '%s' "$CHIAVE" | tr -d ' \r\n' | base64 -d > ~/.ssh/grafica; fi
-          chmod 600 ~/.ssh/grafica
-          GIT_SSH_COMMAND="ssh -i ~/.ssh/grafica -o IdentitiesOnly=yes" \
-            git clone --depth 1 -b grafica-lotti git@github.com:Cindrime/allusive-grafica.git "$RUNNER_TEMP/grafica"
-          python3 tool/grafica_nuova.py "$RUNNER_TEMP/grafica"
-          rm -f ~/.ssh/grafica
       - run: flutter pub get
       - name: Icona e schermata di avvio
         run: |
