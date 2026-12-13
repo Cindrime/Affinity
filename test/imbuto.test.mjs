@@ -14,6 +14,31 @@ async function pagina(a, percorso, intestazioni = {}) {
 }
 const pausa = () => new Promise((r) => setTimeout(r, 10));
 
+test("il link di sfida rispetta le varianti regionali e le preferenze del browser", async () => {
+  const a = crea();
+  const varianti = [
+    ["it-IT", "it"], ["en-GB", "en"], ["es-MX", "es"],
+    ["fr-CA", "fr"], ["de-AT", "de"], ["pt-BR", "pt"],
+  ];
+  for (const [tag, lingua] of varianti) {
+    const preferenzaDiversa = lingua === "de" ? "en" : "de";
+    const esplicita = await pagina(a, "/e/x1?l=" + tag, { "accept-language": preferenzaDiversa });
+    assert.equal(esplicita.status, 200);
+    assert.match(esplicita.testo, new RegExp(`<html lang="${lingua}">`), tag);
+    if (lingua === "pt") assert.match(esplicita.testo, /Um amigo desafia você/);
+  }
+  for (const [intestazione, lingua] of [
+    ["es-MX;q=0,fr-CA;q=0.8", "fr"],
+    ["ja-JP,pt-BR;q=0,fr;q=0.0", "en"],
+    ["fr-CA;q=0.6,es-MX;q=0.8", "es"],
+    ["fr-CA;q=0.8,es-MX;q=0.8", "fr"],
+  ]) {
+    const r = await pagina(a, "/e/x1", { "accept-language": intestazione });
+    assert.equal(r.status, 200);
+    assert.match(r.testo, new RegExp(`<html lang="${lingua}">`), intestazione);
+  }
+});
+
 test("imbuto: installazione, prima partita, prima parola, giorno dopo e 7 giorni, solo conteggi", async () => {
   const a = crea();
   const capo = await a.giocatore("capo", { admin: true });
