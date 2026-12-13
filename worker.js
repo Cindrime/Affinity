@@ -9,6 +9,7 @@ import {solaLettura} from './eco/sola_lettura_5a.js';
 import {rapportoCopertura} from './eco/copertura_enigmi_5a.js';
 import {limite_amici} from './eco/limite_amici_5a.js';
 import {limite_club,massimoClub} from './eco/limite_club_5a.js';
+import {statiProfilo,statoVisibile} from './eco/stato_profilo_5a.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -4324,6 +4325,9 @@ export class Utenti extends DurableObject {
     }
     if (!lettura && p === "io") await st.transaction(tx=>conta(tx,s.id));
     if (p === "io") return J({ profilo: this.pub(s.u), salvataggio: (await st.get("d:" + s.id)) || null, economia: EcoL.vista(await EcoL.leggi(st, s.id)) });
+    if (p === "io") await st.transaction(tx=>conta(tx,s.id));
+    if (p === "stati-profilo") return J({frasi:await statiProfilo(st) || {}});
+    if (p === "io") return J({ profilo: {...this.pub(s.u),...statoVisibile(await statiProfilo(st),s.u)}, salvataggio: (await st.get("d:" + s.id)) || null, economia: EcoL.vista(await EcoL.leggi(st, s.id)) });
     {
       const ECO = { "affinita-tentativo": () => req.method === "POST" ? EcoU.affinitaTentativo(cx,b) : J({errore:"Usa POST."},405),
         "qualificazione-iscriviti": () => req.method === "POST" ? EcoU.qualificazioneIscriviti(cx,b) : J({errore:"Usa POST."},405),
@@ -4345,6 +4349,12 @@ export class Utenti extends DurableObject {
       if (ECO[p]) return await ECO[p]();
     }
     if (p === "profilo") {
+      const frasi = await statiProfilo(st);
+      if (frasi && Object.hasOwn(b,"statoId")) {
+        if (b.statoId === null) delete s.u.statoId;
+        else if (typeof b.statoId === "string" && Object.hasOwn(frasi,b.statoId)) s.u.statoId = b.statoId;
+        else return J({errore:"Stato non disponibile."},400);
+      }
       const nick = String(b.nick || s.u.nick).trim().toLowerCase(), nome = pulisciNome(b.nome || s.u.nome);
       if (!okNick(nick)) return J({ errore: "Nickname: 3-16 caratteri, solo lettere, numeri, _ e ." }, 400);
       if (!nome) return J({ errore: "Scegli un nome." }, 400);
@@ -4352,7 +4362,7 @@ export class Utenti extends DurableObject {
         if (!await salvaIdentita(st,{...s.u,nick,nome},s.u.nick)) return J({ errore: "Nickname già preso." }, 409);
       } else await st.put("u:"+s.id,{...s.u,nome});
       s.u.nick = nick; s.u.nome = nome;
-      return J({ profilo: this.pub(s.u) });
+      return J({ profilo: {...this.pub(s.u),...statoVisibile(frasi,s.u)} });
     }
     if (p === "salva") {
       const d = b.dati;
@@ -4764,6 +4774,7 @@ export class Utenti extends DurableObject {
         settimana: (await st.get("pw:" + settimana() + ":" + id)) || 0, mese: (await st.get("pm:" + oggiRoma().slice(0, 7) + ":" + id)) || 0,
         duello: (await st.get("de:" + id)) || 1000, gradoIndice: +n.gradoIndice || 0, ritratto: n.ritratto || "", cornice: n.cornice || "", titolo: n.titolo || "",
         partite: +n.partite || 0, vittorie: +n.vittorie || 0, serie: +n.record || 0, club: (await st.get("ucl:" + id)) || "",
+        ...statoVisibile(await statiProfilo(st),v),
         amico: amici.includes(id), io: id === s.id, ultimo: d ? d.quando : "", da: v.creato || "",
       });
     }
