@@ -61,9 +61,26 @@ class Account {
 
   bool get registrato => token != null;
 
-  /// Vero subito dopo aver creato un account nuovo (email, Google o Apple) su questo telefono:
-  /// la Benvenuto apre la prima partita guidata anche se il telefono l'ha già vista con un altro account.
-  bool appenaCreato = false;
+  /// Vero dopo aver creato un account nuovo (email, Google o Apple) su questo telefono, finché la prima
+  /// partita guidata non è stata giocata: la Benvenuto la apre anche se il telefono l'ha già vista con un
+  /// altro account. Resta salvato sul telefono (build 685: se l'app si chiudeva o veniva riaperta dopo la
+  /// registrazione, per esempio per leggere il codice nella Mail, la guida si perdeva e si finiva in Home).
+  bool get appenaCreato => registrato && codice.isNotEmpty && _p.getString(kGuidaDaFare) == codice;
+  set appenaCreato(bool v) {
+    if (v && codice.isNotEmpty) {
+      _p.setString(kGuidaDaFare, codice);
+    } else if (!v) {
+      _p.remove(kGuidaDaFare);
+    }
+    _guidaInAttesa = v && codice.isEmpty;
+  }
+
+  /// Il codice dell'account arriva con il profilo, dopo il token: [appenaCreato] lo segna appena c'è.
+  bool _guidaInAttesa = false;
+  static const kGuidaDaFare = 'affinity-guida-account';
+
+  /// La prima partita guidata è stata giocata (o saltata).
+  Future<void> guidaFatta() async => _p.remove(kGuidaDaFare);
 
   // ---- economia sul server (dicembre 2026): quando il server la attiva, vale il suo saldo
   bool economiaAttiva = false;
@@ -258,6 +275,12 @@ class Account {
           : await _s.post(percorso, dati, intestazioni: h, attesa: const Duration(seconds: 20));
       stato = r.statusCode;
       final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+      if (r.statusCode == 401 && token != null && h['authorization'] == 'Bearer $token' && '${j['errore']}'.startsWith('Sessione scaduta')) {
+        // il server non riconosce più questo accesso (scaduto, password cambiata, Esci da un altro telefono…):
+        // il telefono torna ospite SUBITO, così nessuna schermata resta a metà (bug Ruota build 685, 13/12/2026)
+        await _sessioneScaduta();
+        return (null, tr('Sessione scaduta: accedi di nuovo.'));
+      }
       if (r.statusCode >= 400 || j['errore'] != null) return (null, (j['errore'] ?? tr('Errore del server.')).toString());
       return (j, null);
     } catch (e) {
@@ -267,6 +290,19 @@ class Account {
       if (d.length > 160) d = '${d.substring(0, 160)}…';
       ultimoErroreRete = '$percorso · $d';
       return (null, '$_senzaRete\n[$d]');
+    }
+  }
+
+  bool _uscendo = false;
+
+  /// Accesso non più valido sul server: una sola uscita anche se più chiamate tornano 401 insieme.
+  Future<void> _sessioneScaduta() async {
+    if (_uscendo || token == null) return;
+    _uscendo = true;
+    try {
+      await _tornaOspite();
+    } finally {
+      _uscendo = false;
     }
   }
 
@@ -282,6 +318,7 @@ class Account {
     admin = p['admin'] == true;
     if (p['emailConfermata'] is bool) emailConfermata = p['emailConfermata'] as bool;
     progressi.nome = nick;
+    if (_guidaInAttesa && codice.isNotEmpty) appenaCreato = true;
   }
 
   /// Controlla se un nickname è libero. Restituisce null se va bene, altrimenti il motivo.
@@ -448,10 +485,8 @@ class Account {
   Future<void> aggiorna() async {
     if (!registrato) return;
     final (j, e) = await _chiama('io', null);
-    if (e != null) {
-      if (e.contains('Sessione')) await _tornaOspite();
-      return;
-    }
+    // sessione non più valida: ci pensa già _richiesta (il telefono torna ospite)
+    if (e != null) return;
     if (j == null || j['profilo'] is! Map<String, dynamic>) return;
     _profilo(j['profilo'] as Map<String, dynamic>);
     _riprendi(j['salvataggio']);
@@ -567,10 +602,17 @@ class Account {
 
   Future<void> _dimentica() async {
     token = null;
+    // senza account niente saldo del server: Ruota, Forziere e partite tornano a usare il telefono
+    economiaAttiva = false;
+    xpServer = ratingServer = null;
     nick = codice = email = '';
     admin = false;
     emailConfermata = null;
     confermaDopoRegistrazione = null;
+    // l'economia sul server è dell'account: da ospite si torna alle monete del telefono
+    // (build 685: dopo «Esci» restava accesa e il forziere chiedeva al server senza sessione)
+    economiaAttiva = false;
+    xpServer = ratingServer = null;
     _altri = {};
     ultimoSalvataggio = null;
     await _p.remove(_k);

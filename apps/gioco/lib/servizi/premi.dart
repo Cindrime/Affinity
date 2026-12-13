@@ -43,7 +43,7 @@ class PremioStudio {
   String get immagine {
     if (percorso != null) return percorso!;
     final n = id.split('_').last;
-    return GraficaNuova.o('assets/grafica/studio/$categoria/$n.png', 'assets/studio/$categoria/$n.webp');
+    return GraficaNuova.o('assets/grafica/studio/$categoria/$n.webp', 'assets/studio/$categoria/$n.webp');
   }
   Color get colore => coloreDiRarita(rarita);
 

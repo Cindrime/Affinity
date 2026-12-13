@@ -25,7 +25,9 @@ class TemaFesta {
 
   static void carica(SharedPreferences p) {
     _prefs = p;
-    acceso.value = p.getBool(chiave) ?? true;
+    // le feste le accende il server da solo (Andrei, 13/12/2026: niente interruttore per il giocatore);
+    // un «spento» salvato da una build vecchia non vale più
+    acceso.value = true;
   }
 
   static Future<void> imposta(bool v) async {

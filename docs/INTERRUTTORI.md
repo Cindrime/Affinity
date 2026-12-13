@@ -65,6 +65,7 @@ della loro sezione: gli Interruttori sono solo acceso/spento.
 | Consigli di Surrexi nella prima partita | Frasi brevi che spiegano cosa fare durante la prima partita. | acceso | Aspetto › Regole (regole pronte) |
 | Salvaserie | Avviso nella Home e frase a fine Daily per non perdere la serie. | acceso | Aspetto › Regole (regole pronte) |
 | Serie nel promemoria serale | La notifica della sera dice a che punto è la serie del giocatore. | acceso | Aspetto › Regole (regole pronte) |
+| Coach personali (personaggi) | Nova, Atlas, Loki, Nyx ed Echo commentano il momento del giocatore a inizio e fine partita; scelta del coach nel Profilo e tono di Loki nelle Impostazioni. | acceso | nuovo (coach personali) |
 | Premi di valore solo con email confermata _(in arrivo, PR 306)_ | Chi non ha confermato l'email non riceve i premi di valore. | spento | Giocatori e regali (PR 306) |
 
 ### Eventi e tornei

@@ -9,6 +9,7 @@ import { verifica } from './nuovi.js';
 //
 // Ogni voce può avere «dal» e «al» (ISO): i temi delle feste useranno lo stesso manifesto, con le date.
 import { DurableObject } from "cloudflare:workers";
+import * as Interruttori from "./interruttori.js";
 import { ID_THUNDER } from "./cervello.js";
 import { proposteStile, pulisciStile } from "./stile_scritte.js";
 import { catalogoPubblico, immaginiCatalogo, operaCatalogo, traduci, STILE_PREMIO, STILE_OGGETTO, STILE_SCENA, TIPI_PREMIO, RARITA } from "./catalogo.js";
@@ -38,6 +39,11 @@ export class Aspetto extends DurableObject {
 
   async fetch(req) {
     const u = new URL(req.url), st = this.ctx.storage;
+    // funzioni nuove accese una volta sola (13/12/2026, eco/interruttori.js)
+    if (!this.accesiFatti) {
+      this.accesiFatti = true;
+      if (this.env?.ASPETTO && !this.env.ECO_TEST) await Interruttori.accendiRegoleUnaVolta(st, (b) => this.fetch(new Request("https://x/approva-regola", { method: "POST", body: JSON.stringify(b) })));
+    }
     if (u.pathname === "/manifesto") return Response.json(await this.manifesto());
     if (u.pathname === "/registro") return Response.json({ registro: (await st.get("registro")) || [] });
     if (u.pathname.startsWith("/img/")) {

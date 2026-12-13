@@ -1,11 +1,12 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
 import '../servizi/qualita_vfx.dart';
 import '../tema.dart';
-import '../servizi/tema_festa.dart';
+import '../servizi/coach.dart';
+import '../widget/coach_scelte.dart';
 import 'tutorial.dart';
-import 'studio_vfx.dart';
 import 'crediti.dart';
 import '../servizi/diagnostica.dart';
 import '../servizi/legale.dart';
@@ -110,10 +111,33 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                 const SizedBox(height: 8),
                 ValueListenableBuilder<QualitaVfx>(
                   valueListenable: GraficaVfx.scelta,
-                  builder: (context, q, _) => Wrap(spacing: 8, runSpacing: 4, children: [
-                    for (final (valore, titolo) in [(QualitaVfx.eco, tr('Eco')), (QualitaVfx.standard, tr('Standard')), (QualitaVfx.ultra, tr('Ultra')), (QualitaVfx.cinematic, tr('Cinematic'))])
-                      ChoiceChip(label: Text(titolo, style: const TextStyle(fontFamily: 'AffinitySans')), selected: q == valore, onSelected: (_) => GraficaVfx.imposta(valore)),
-                  ]),
+                  // griglia fissa 2×2 con tasti della stessa misura: con le «chip» la spunta allargava il tasto
+                  // scelto e l'ultimo andava a capo, quindi tutto il riquadro saltava a ogni tocco (build 685)
+                  builder: (context, q, _) {
+                    final scelte = [(QualitaVfx.eco, tr('Eco')), (QualitaVfx.standard, tr('Standard')), (QualitaVfx.ultra, tr('Ultra')), (QualitaVfx.cinematic, tr('Cinematic'))];
+                    Widget tasto((QualitaVfx, String) x) {
+                      final (valore, titolo) = x;
+                      final scelto = q == valore;
+                      return Expanded(child: Semantics(selected: scelto, button: true, child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: scelto ? kViola.withValues(alpha: .45) : null,
+                          foregroundColor: scelto ? kTesto : kOroChiaro,
+                          side: BorderSide(color: scelto ? kOro : kBordoTasto, width: scelto ? 1.6 : 1),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          minimumSize: const Size(0, 44),
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                        ),
+                        onPressed: () => GraficaVfx.imposta(valore),
+                        child: FittedBox(fit: BoxFit.scaleDown, child: Text(titolo, maxLines: 1,
+                          style: TextStyle(fontFamily: 'AffinitySans', fontWeight: scelto ? FontWeight.w700 : FontWeight.w500))),
+                      )));
+                    }
+                    return Column(children: [
+                      Row(children: [tasto(scelte[0]), const SizedBox(width: 8), tasto(scelte[1])]),
+                      const SizedBox(height: 8),
+                      Row(children: [tasto(scelte[2]), const SizedBox(width: 8), tasto(scelte[3])]),
+                    ]);
+                  },
                 ),
                 ValueListenableBuilder<String?>(
                   valueListenable: GraficaVfx.protezione,
@@ -125,22 +149,39 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                 ),
               ])),
               const SizedBox(height: 10),
-              ListTile(leading: const Icon(Icons.auto_awesome, color: kOro), title: Text(tr('Studio VFX')), subtitle: Text(tr('Prova orbe, premi e personaggi')), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StudioVfx()))),
-              const SizedBox(height: 10),
-              _interruttore(tr('Temi delle feste'), tr('A Natale, Halloween e nelle altre feste la Home si veste a tema'), Icons.celebration_outlined, TemaFesta.acceso.value, (v) async {
-                await TemaFesta.imposta(v);
-                setState(() {});
-              }),
               _interruttore(tr('Suoni'), tr('Tentativi, parola trovata, monete'), Icons.volume_up_outlined, Effetti.suoni, (v) async {
                 await Effetti.imposta(suoni: v);
                 if (v) Effetti.suono('trovata');
                 setState(() {});
               }),
-              _interruttore(tr('Vibrazioni'), tr('Leggera se lontano, media se vicino, doppia alla soluzione'), Icons.vibration, Effetti.vibrazioni, (v) async {
+              _interruttore(tr('Vibrazioni'), tr('Leggera se lontano, doppia se vicino, tripla alla soluzione'), Icons.vibration, Effetti.vibrazioni, (v) async {
                 await Effetti.imposta(vibrazioni: v);
                 if (v) Effetti.provaVibrazioni();
                 setState(() {});
               }),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10, left: 4, right: 4),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: Text(
+                      tr('Se non senti nulla: sul telefono controlla «Feedback aptico» nelle impostazioni di sistema e spegni il risparmio energetico.'),
+                      style: const TextStyle(color: kSmorto, fontSize: 12),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  TextButton.icon(
+                    // la prova funziona anche con l'interruttore spento: così si capisce se è il telefono a bloccare
+                    onPressed: () {
+                      final eraAcceso = Effetti.vibrazioni;
+                      Effetti.vibrazioni = true;
+                      Effetti.provaVibrazioni();
+                      Timer(const Duration(milliseconds: 1600), () => Effetti.vibrazioni = eraAcceso);
+                    },
+                    icon: const Icon(Icons.vibration, color: kOro, size: 18),
+                    label: Text(tr('Prova'), style: const TextStyle(color: kOro)),
+                  ),
+                ]),
+              ),
               _interruttore(tr('Musica ambient'), tr('Cosmica, si scalda quando sei vicino alla parola'), Icons.music_note_outlined, Effetti.musica, (v) async {
                 await Effetti.imposta(musica: v);
                 setState(() {});
@@ -180,6 +221,8 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                   ),
                 ]),
               ),
+              // coach personali (13/12/2026): quanto può provocare Loki
+              if (CoachGioco.attivo) SceltaTonoLoki(prefs: widget.gioco.prefs),
               // Andrei (8/12/2026): niente voce per le notifiche nel gioco: le decide il giocatore
               // dalle impostazioni dell'iPhone. Il permesso si chiede dopo il primo Daily (fine.dart).
               Material(

@@ -809,6 +809,8 @@
  "Tentativi, parola trovata, monete": "Tentativas, palavra achada, moedas",
  "Vibrazioni": "Vibração",
  "Leggera se lontano, media se vicino, doppia alla soluzione": "Leve se longe, média se perto, dupla na solução",
+ "Leggera se lontano, doppia se vicino, tripla alla soluzione": "Leve se longe, dupla se perto, tripla na solução",
+ "Se non senti nulla: sul telefono controlla «Feedback aptico» nelle impostazioni di sistema e spegni il risparmio energetico.": "Se não sentir nada: verifique «Resposta tátil do sistema» nas configurações do telefone e desligue o modo de economia de energia.",
  "Musica ambient": "Música ambiente",
  "Cosmica, si scalda quando sei vicino alla parola": "Cósmica, esquenta quando você está perto da palavra",
  "Modalità notte": "Modo noturno",
@@ -3165,5 +3167,9 @@
  "Ti abbiamo mandato un codice di 6 cifre a {email}.": "Enviámos um código de 6 dígitos para {email}.",
  "Ti mandiamo un codice di 6 cifre a {email}.": "Vamos enviar um código de 6 dígitos para {email}.",
  "Usa un'email vera: senza, non potrai recuperare la password.": "Use um e-mail verdadeiro: sem ele não poderá recuperar a senha.",
- "Non ancora vinto": "Ainda não conquistado"
+ "Non ancora vinto": "Ainda não conquistado",
+ "Sessione scaduta: accedi di nuovo.": "Sessão expirada: entre novamente.",
+ "Il forziere non si apre adesso: riprova tra poco.": "O baú não abre agora: tente de novo daqui a pouco.",
+ "Ogni enigma di Solo accende una costellazione: ne manca una.": "Cada enigma do Solo acende uma constelação: falta uma.",
+ "Ogni enigma di Solo accende una costellazione: ne mancano {n}.": "Cada enigma do Solo acende uma constelação: faltam {n}."
 }

@@ -16,7 +16,7 @@ import 'servizi/lingua.dart';
 import 'servizi/notifiche.dart';
 import 'servizi/ritmo.dart';
 import 'tema.dart';
-import 'widget/intro_animata.dart';
+import 'widget/avvio_allusive.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -75,9 +75,10 @@ class AffinityApp extends StatelessWidget {
 /// Carica dati e percentuali (un secondo circa), poi apre la home
 /// (o il benvenuto con «Crea account · Entra · Ospite» se non hai fatto l'accesso).
 ///
-/// L'animazione del logo si vede per intero (2,8 secondi) solo alla prima
-/// apertura; dalle successive il gioco entra appena i dati sono pronti e,
-/// nell'attesa, resta il logo già composto.
+/// L'avvio ([AvvioAllusive]) parte identico a quello del sistema e resta almeno 2,6 secondi alla prima
+/// apertura e 1,6 dalle successive (regola `avvio.ms` dal pannello, in millesimi), poi il gioco entra in
+/// dissolvenza. Build 685: dalle aperture successive il gioco entrava appena pronto, l'avvio durava un
+/// attimo e il cambio brusco di schermata sembrava un crash.
 class _Avvio extends StatefulWidget {
   final Future<Gioco>? gioco;
   const _Avvio({this.gioco});
@@ -91,9 +92,6 @@ class _AvvioState extends State<_Avvio> {
   /// Vero quando home o intro sono già state mostrate.
   bool _aperto = false;
 
-  /// null finché non si sa se è la prima apertura (pochi millisecondi).
-  bool? _primaApertura;
-
   // nei test il gioco arriva già caricato e non si aspetta nulla
   late final Future<Gioco> _g = widget.gioco ?? _carica();
 
@@ -102,11 +100,9 @@ class _AvvioState extends State<_Avvio> {
     // promemoria del Daily nel fuso del telefono (riprogramma quelli vecchi fissati sull'ora di Roma)
     unawaited(Notifiche.allineaFuso(prefs));
     final prima = !(prefs.getBool(_chiaveLogoVisto) ?? false);
-    if (mounted) setState(() => _primaApertura = prima);
-    final gioco = Gioco.carica();
-    if (!prima) return gioco;
-    final l = await Future.wait<Object>([gioco, Future<void>.delayed(const Duration(milliseconds: 2800)).then((_) => 0)]);
-    await prefs.setBool(_chiaveLogoVisto, true);
+    final minimo = prima ? 2600 : AspettoRemoto.regola<int>('avvio.ms', 1600).clamp(0, 6000);
+    final l = await Future.wait<Object>([Gioco.carica(), Future<void>.delayed(Duration(milliseconds: minimo)).then((_) => 0)]);
+    if (prima) await prefs.setBool(_chiaveLogoVisto, true);
     return l.first as Gioco;
   }
 
@@ -117,31 +113,33 @@ class _AvvioState extends State<_Avvio> {
         future: _g,
         builder: (c, s) {
           // le schermate di gioco nascono solo con il caldo/freddo della lingua già pronto
-          // (una partita tiene il motore con cui è iniziata): intanto resta il logo, coperto da PortaMotore
+          // (una partita tiene il motore con cui è iniziata): intanto resta l'avvio, coperto da PortaMotore
           // (solo alla partenza: a un cambio di lingua dopo, PortaMotore copre e basta)
+          final Widget schermata;
           if (s.hasData && (Gioco.statoMotore.value == null || _aperto)) {
             _aperto = true;
             final g = s.data!;
             final Widget dopo = g.account.registrato ? SchermataHome(gioco: g) : SchermataBenvenuto(gioco: g);
-            if (SchermataIntro.daMostrare(g)) return SchermataIntro(gioco: g, dopo: dopo);
-            return dopo;
-          }
-          return Scaffold(
-            body: Cosmo(
-              child: Center(
-                child: s.hasError
-                    ? Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Text(tr('Non riesco ad aprire il gioco:\n{error}', {'error': s.error}), textAlign: TextAlign.center),
-                      )
-                    : switch (_primaApertura) {
-                        null => const SizedBox.shrink(),
-                        true => const IntroAnimata(),
-                        false => const IntroAnimata(animata: false),
-                      },
+            // anche un account appena creato che non ha ancora giocato la guida (app chiusa o riaperta subito dopo)
+            schermata = SchermataIntro.daMostrare(g) || SchermataIntro.perAccountNuovo(g)
+                ? SchermataIntro(key: const ValueKey('intro'), gioco: g, dopo: dopo)
+                : KeyedSubtree(key: const ValueKey('gioco'), child: dopo);
+          } else if (s.hasError) {
+            schermata = Scaffold(
+              key: const ValueKey('errore'),
+              body: Cosmo(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(tr('Non riesco ad aprire il gioco:\n{error}', {'error': s.error}), textAlign: TextAlign.center),
+                  ),
+                ),
               ),
-            ),
-          );
+            );
+          } else {
+            schermata = const Scaffold(key: ValueKey('avvio'), body: AvvioAllusive());
+          }
+          return AnimatedSwitcher(duration: const Duration(milliseconds: 450), child: schermata);
         },
       ));
 }

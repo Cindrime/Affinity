@@ -48,18 +48,15 @@ nuove = [c for c in sorted(cartelle) if not re.search(r'^    - ' + re.escape(c) 
 if nuove:
     p = p.replace('    - assets/grafica/\n', '    - assets/grafica/\n' + ''.join(f'    - {c}\n' for c in nuove), 1)
 
-def blocco(nome, testo):
-    """Sostituisce il blocco di primo livello «nome:» del pubspec."""
-    global p
-    p = re.sub(r'^' + nome + r':\n(?:[ \t]+.*\n|\n)*?(?=^\S)', testo, p, count=1, flags=re.M)
-
-if os.path.exists(os.path.join(cartella_native, 'icona_app.png')):
-    blocco('flutter_launcher_icons', 'flutter_launcher_icons:\n  android: true\n  ios: true\n'
-           '  image_path: grafica_build/icona_app.png\n  remove_alpha_ios: true\n\n')
-logo = 'assets/grafica/marchio/logo_simbolo.png'
-if os.path.exists(os.path.join(cartella_native, 'avvio_splash.jpg')) and os.path.exists(logo):
-    # Android 12 non accetta un'immagine di sfondo: lì resta il sigillo su fondo scuro.
-    blocco('flutter_native_splash', 'flutter_native_splash:\n  background_image: grafica_build/avvio_splash.jpg\n'
-           f'  image: {logo}\n  android_12:\n    color: "#0D1020"\n    image: assets/grafica/sigillo_affinity.png\n\n')
+# Icona dell'app e simbolo della schermata di avvio restano la «A» di Allusive (regola fissa di Andrei,
+# 13/12/2026): lo script non li sostituisce più con le immagini dei lotti. Cambia solo lo sfondo dell'avvio,
+# che va copiato anche nel bundle (assets/grafica/marchio/avvio_sfondo.jpg) per la schermata Flutter.
+sfondo = os.path.join(cartella_native, 'avvio_splash.jpg')
+if os.path.exists(sfondo):
+    try:
+        from PIL import Image
+        Image.open(sfondo).convert('RGB').save(os.path.join(app, 'assets/grafica/marchio/avvio_sfondo.jpg'), quality=82)
+    except ImportError:
+        shutil.copy2(sfondo, os.path.join(app, 'assets/grafica/marchio/avvio_sfondo.jpg'))
 open('pubspec.yaml', 'w', encoding='utf-8').write(p)
 print(f'Grafica nuova: {copiate} immagini copiate, cartelle nuove nel pubspec: {", ".join(nuove) or "nessuna"}')

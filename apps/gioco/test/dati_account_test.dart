@@ -20,6 +20,7 @@ class _ServerFinto {
   };
   final nick = {'AFF-ADM': 'andrei', 'AFF-ALT': 'secondo'};
   bool sessioneScaduta = false;
+  Map<String, dynamic>? economia;
   String? dentro;
 
   Map<String, dynamic> _profilo(String c) => {'nick': nick[c], 'codice': c, 'email': '${nick[c]}@esempio.it', 'admin': c == 'AFF-ADM'};
@@ -42,9 +43,11 @@ class _ServerFinto {
             salvati[codice] = Map<String, dynamic>.from((dati['dati'] as Map)['nativa'] as Map);
             j = {'ok': true};
           case 'io':
-            j = sessioneScaduta ? {'errore': 'Sessione scaduta: accedi di nuovo.'} : {'profilo': _profilo(codice), 'salvataggio': _salvataggio(codice)};
+            j = sessioneScaduta
+                ? {'errore': 'Sessione scaduta: accedi di nuovo.'}
+                : {'profilo': _profilo(codice), 'salvataggio': _salvataggio(codice), if (economia != null) 'economia': economia};
           default:
-            j = {'ok': true};
+            j = sessioneScaduta ? {'errore': 'Sessione scaduta: accedi di nuovo.'} : {'ok': true};
         }
         return http.Response(jsonEncode(j), j['errore'] != null ? 401 : 200, headers: {'content-type': 'application/json; charset=utf-8'});
       });
@@ -124,6 +127,44 @@ void main() {
       expect(await a.registra(email: 'nuovo@esempio.it', password: 'password1', nick: 'nuovo'), isNull);
       expect(s.salvati['AFF-NEW']!['punti'], 0, reason: 'il nuovo account non riceve i progressi dell\'admin');
       expect(Posta.tutte(p), isEmpty);
+    }, () => s.client);
+  });
+
+  test('Sessione scaduta a gioco aperto (Ruota, build 685): il telefono torna ospite e il saldo del server non resta acceso', () async {
+    SharedPreferences.setMockInitialValues({});
+    final p = await SharedPreferences.getInstance();
+    final s = _ServerFinto()..economia = {'monete': 436, 'xp': 500, 'rating': 1000};
+    await http.runWithClient(() async {
+      final a = Account(p, Server(base: 'https://prova.invalid'), Progressi(p));
+      await DatiAccount.allinea(p, '');
+      await a.entra(chi: 'andrei', password: 'x');
+      await a.aggiorna();
+      expect(a.economiaAttiva, isTrue);
+      expect(a.progressi.monete, 436);
+      // il server non riconosce più l'accesso mentre la Home è aperta
+      s.sessioneScaduta = true;
+      final (j, e) = await a.acc('ruota-gira', {'gratis': true, 'chiave': 'k1'});
+      expect(j, isNull);
+      expect(e, 'Sessione scaduta: accedi di nuovo.');
+      expect(a.registrato, isFalse, reason: 'non resta un account a metà che manda chiamate senza accesso valido');
+      expect(a.economiaAttiva, isFalse, reason: 'da ospite Ruota, Forziere e partite usano il telefono');
+      expect(a.progressi.monete, isNot(436), reason: 'l\'ospite non tiene il saldo dell\'account');
+    }, () => s.client);
+  });
+
+  test('Esci: il saldo del server si spegne con l\'account', () async {
+    SharedPreferences.setMockInitialValues({});
+    final p = await SharedPreferences.getInstance();
+    final s = _ServerFinto()..economia = {'monete': 436};
+    await http.runWithClient(() async {
+      final a = Account(p, Server(base: 'https://prova.invalid'), Progressi(p));
+      await DatiAccount.allinea(p, '');
+      await a.entra(chi: 'andrei', password: 'x');
+      await a.aggiorna();
+      expect(a.economiaAttiva, isTrue);
+      await a.esci();
+      expect(a.registrato, isFalse);
+      expect(a.economiaAttiva, isFalse);
     }, () => s.client);
   });
 

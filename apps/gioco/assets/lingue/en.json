@@ -809,6 +809,8 @@
  "Tentativi, parola trovata, monete": "Guesses, word found, coins",
  "Vibrazioni": "Vibration",
  "Leggera se lontano, media se vicino, doppia alla soluzione": "Light when far, medium when close, double at the solution",
+ "Leggera se lontano, doppia se vicino, tripla alla soluzione": "Light when far, double when close, triple at the solution",
+ "Se non senti nulla: sul telefono controlla «Feedback aptico» nelle impostazioni di sistema e spegni il risparmio energetico.": "If you feel nothing: check «System Haptics» in your phone's system settings and turn off low power mode.",
  "Musica ambient": "Ambient music",
  "Cosmica, si scalda quando sei vicino alla parola": "Cosmic, it warms up when you're close to the word",
  "Modalità notte": "Night mode",
@@ -3165,5 +3167,9 @@
  "Ti abbiamo mandato un codice di 6 cifre a {email}.": "We've sent a 6-digit code to {email}.",
  "Ti mandiamo un codice di 6 cifre a {email}.": "We'll send a 6-digit code to {email}.",
  "Usa un'email vera: senza, non potrai recuperare la password.": "Use a real email: without it you won't be able to recover your password.",
- "Non ancora vinto": "Not won yet"
+ "Non ancora vinto": "Not won yet",
+ "Sessione scaduta: accedi di nuovo.": "Session expired: please sign in again.",
+ "Il forziere non si apre adesso: riprova tra poco.": "The chest won't open right now: try again in a moment.",
+ "Ogni enigma di Solo accende una costellazione: ne manca una.": "Every Solo riddle lights up a constellation: one to go.",
+ "Ogni enigma di Solo accende una costellazione: ne mancano {n}.": "Every Solo riddle lights up a constellation: {n} to go."
 }

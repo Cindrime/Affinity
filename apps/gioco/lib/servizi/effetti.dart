@@ -72,15 +72,22 @@ class Effetti {
 
   /// Suono e vibrazione di un tentativo valido, con la stessa soglia.
   static void tentativo(double percentuale) {
-    vibra(forzaTentativo(percentuale));
+    if (percentuale >= sogliaCaldo) {
+      // vicino: doppio colpetto medio, ben diverso dal tocco leggero del «lontano»
+      vibra(2);
+      Timer(const Duration(milliseconds: 120), () => vibra(2));
+    } else {
+      vibra(1);
+    }
     suono(percentuale >= sogliaCaldo ? 'vicino' : 'freddo');
   }
 
-  /// Parola trovata: colpo forte doppio, così non si confonde con un tentativo caldo.
+  /// Parola trovata: tre colpi forti, così non si confonde con il doppio colpetto «vicino».
   static void vibraSoluzione() {
     if (!vibrazioni) return;
     vibra(3);
     Timer(const Duration(milliseconds: 140), () => vibra(3));
+    Timer(const Duration(milliseconds: 280), () => vibra(3));
   }
 
   /// Fa sentire in fila i tre livelli (leggera, media, soluzione) quando si
@@ -88,7 +95,8 @@ class Effetti {
   static void provaVibrazioni() {
     vibra(1);
     Timer(const Duration(milliseconds: 450), () => vibra(2));
-    Timer(const Duration(milliseconds: 900), vibraSoluzione);
+    Timer(const Duration(milliseconds: 570), () => vibra(2));
+    Timer(const Duration(milliseconds: 1100), vibraSoluzione);
   }
 
   /// Nomi: tocco, freddo, vicino, trovata, moneta, persa.

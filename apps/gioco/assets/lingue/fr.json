@@ -809,6 +809,8 @@
  "Tentativi, parola trovata, monete": "Essais, mot trouvé, pièces",
  "Vibrazioni": "Vibrations",
  "Leggera se lontano, media se vicino, doppia alla soluzione": "Légère si loin, moyenne si proche, double à la solution",
+ "Leggera se lontano, doppia se vicino, tripla alla soluzione": "Légère si loin, double si proche, triple à la solution",
+ "Se non senti nulla: sul telefono controlla «Feedback aptico» nelle impostazioni di sistema e spegni il risparmio energetico.": "Si tu ne sens rien : vérifie «Retour haptique du système» dans les réglages du téléphone et désactive le mode économie d'énergie.",
  "Musica ambient": "Musique d'ambiance",
  "Cosmica, si scalda quando sei vicino alla parola": "Cosmique, elle se réchauffe quand tu es proche du mot",
  "Modalità notte": "Mode nuit",
@@ -3165,5 +3167,9 @@
  "Ti abbiamo mandato un codice di 6 cifre a {email}.": "On t'a envoyé un code à 6 chiffres à {email}.",
  "Ti mandiamo un codice di 6 cifre a {email}.": "On va t'envoyer un code à 6 chiffres à {email}.",
  "Usa un'email vera: senza, non potrai recuperare la password.": "Utilise un vrai e-mail : sans lui, tu ne pourras pas récupérer ton mot de passe.",
- "Non ancora vinto": "Pas encore gagné"
+ "Non ancora vinto": "Pas encore gagné",
+ "Sessione scaduta: accedi di nuovo.": "Session expirée : reconnecte-toi.",
+ "Il forziere non si apre adesso: riprova tra poco.": "Le coffre ne s'ouvre pas pour l'instant : réessaie dans un moment.",
+ "Ogni enigma di Solo accende una costellazione: ne manca una.": "Chaque énigme Solo allume une constellation : plus qu’une.",
+ "Ogni enigma di Solo accende una costellazione: ne mancano {n}.": "Chaque énigme Solo allume une constellation : encore {n}."
 }

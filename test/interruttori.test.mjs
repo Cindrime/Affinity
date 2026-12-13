@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { crea, storage } from "./ambiente.mjs";
 import { Aspetto } from "../eco/aspetto.js";
-import { INTERRUTTORI, SEZIONI } from "../eco/interruttori.js";
+import { INTERRUTTORI, SEZIONI, ACCESE_13_12, accendiUnaVolta, accendiRegoleUnaVolta } from "../eco/interruttori.js";
 import { calendario } from "../eco/fasce_tornei.js";
 import { guadagniAccesi } from "../eco/pubblicita.js";
 import { scrittureAttive } from "../eco/utenti.js";
@@ -119,4 +119,29 @@ test("ogni AspettoRemoto.funzione() dell'app ha la sua voce negli interruttori",
     }
   }
   assert.deepEqual(mancanti, [], "aggiungi queste funzioni a eco/interruttori.js (regola in docs/INTERRUTTORI.md)");
+});
+
+test("accensione una tantum del 13/12: accende le funzioni nuove una volta sola, mai quelle della partita IVA", async () => {
+  const st = storage();
+  await st.put("cfg:fasce:v1", { versione: 1, attivo: false, altro: 7 });
+  await accendiUnaVolta(st, "utenti");
+  assert.deepEqual(await st.get("cfg:fasce:v1"), { versione: 1, attivo: true, altro: 7 });
+  assert.equal((await st.get("config:badge6")).attivo, true);
+  assert.equal((await st.get("config:sfida-diretta")).attivo, true);
+  assert.equal((await st.get("eventi:v1")).attivo, true);
+  assert.equal(await st.get("cfg:pubblicita"), undefined, "Guadagni non si tocca");
+  assert.equal(await st.get("cfg:pagamenti"), undefined, "acquisti in euro non si toccano");
+  assert.equal(await st.get("cfg:email-conferma"), undefined, "il blocco dei premi non si accende");
+  // se l'admin poi spegne, resta spento
+  await st.put("cfg:fasce:v1", { versione: 1, attivo: false });
+  await accendiUnaVolta(st, "utenti");
+  assert.equal((await st.get("cfg:fasce:v1")).attivo, false);
+  const r = storage();
+  await accendiUnaVolta(r, "raccolta");
+  assert.equal((await r.get("cfg:espansioni")).auto, true);
+  const a = storage(), regole = [];
+  await accendiRegoleUnaVolta(a, async (b) => regole.push(b.chiave + "=" + b.valore));
+  await accendiRegoleUnaVolta(a, async (b) => regole.push("di nuovo"));
+  assert.deepEqual(regole, ["funzioni.domanda_eta=true", "funzioni.avviso_genitori=true"]);
+  for (const id of ACCESE_13_12) assert.ok(INTERRUTTORI.find((v) => v.id === id), id);
 });
