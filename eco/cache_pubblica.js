@@ -1,4 +1,4 @@
-import base from './cache_pubblica.json' with {type:'json'};
+import {cache_pubblica as base} from './cataloghi_lotti_5a.js';
 
 // Una mappa per istanza Durable Object e per sezione. Sostituirla evita che
 // una richiesta iniziata prima di una modifica ripopoli la cache invalidata.

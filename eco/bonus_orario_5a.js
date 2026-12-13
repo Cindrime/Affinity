@@ -1,4 +1,4 @@
-import base from './bonus_orario_5a.json' with {type:'json'};
+import {bonus_orario_5a as base} from './cataloghi_lotti_5a.js';
 
 const chiave = 'bonus-orario:v1';
 const istante = s => typeof s === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(s) &&

@@ -1,4 +1,4 @@
-import base from './caso_settimana_5a.json' with {type:'json'};
+import {caso_settimana_5a as base} from './cataloghi_lotti_5a.js';
 import {romaGiorno} from './temi_feste.js';
 
 export function sceltaSettimanale(ora) {

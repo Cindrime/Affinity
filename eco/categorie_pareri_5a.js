@@ -1,4 +1,4 @@
-import base from './categorie_pareri_5a.json' with {type:'json'};
+import {categorie_pareri_5a as base} from './cataloghi_lotti_5a.js';
 
 export async function categoriePareri(st) {
   const stato = await st.get('categorie-pareri:v1') ?? base;

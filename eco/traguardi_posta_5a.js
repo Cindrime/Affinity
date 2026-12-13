@@ -1,4 +1,4 @@
-import base from './traguardi_posta_5a.json' with {type:'json'};
+import {traguardi_posta_5a as base} from './cataloghi_lotti_5a.js';
 
 // La conferma di lettura svuota la posta. Il traguardo resta nei contatori del profilo.
 export async function traguardiPosta(tx, id, partite, lingua, ora) {

@@ -1,4 +1,4 @@
-import base from './annuncio_5a.json' with {type:'json'};
+import {annuncio_5a as base} from './cataloghi_lotti_5a.js';
 import {romaGiorno} from './temi_feste.js';
 
 export const chiaveAnnuncio = 'annuncio:v1';

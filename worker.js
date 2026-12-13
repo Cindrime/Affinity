@@ -1,6 +1,7 @@
 import {sfidaGiorno} from "./eco/sfide_giorno_5a.js";
 import {rapportoAttivi} from "./eco/attivi_csv_5a.js";
 import {creaControllo,accessi as accessiLimitati,pannelloVelocita} from "./eco/velocita_rotte_5a.js";
+import {leggiContenuto} from './eco/contenuti_versionati_5a.js';
 import {traguardiPosta} from './eco/traguardi_posta_5a.js';
 import {bonusOrario} from './eco/bonus_orario_5a.js';
 import {riepilogoMotivi} from './eco/motivi_segnalazioni_5a.js';
@@ -95,11 +96,10 @@ const ROTTE_POD = new Set([
 let _traduzioniCasi = null, _quandoTraduzioni = 0;
 async function traduzioniCasi(env) {
   if (_traduzioniCasi && !env.ECO_TEST && Date.now() - _quandoTraduzioni < 600000) return _traduzioniCasi;
-  try {
-    const j = await (await env.ASSETS.fetch(new Request("https://x/contenuti/casi-lingue.json"))).json();
-    _traduzioniCasi = Array.isArray(j) ? j : Array.isArray(j && j.casi) ? j.casi : [];
-    _quandoTraduzioni = Date.now();
-  } catch (e) { _traduzioniCasi = _traduzioniCasi || []; }
+  const casi = await leggiContenuto(env,'casi-lingue.json');
+  if (casi===null) return env.ECO_TEST ? [] : (_traduzioniCasi || []);
+  _traduzioniCasi = casi;
+  _quandoTraduzioni = Date.now();
   return _traduzioniCasi;
 }
 const casuale = () => crypto.randomUUID() + crypto.randomUUID();
@@ -1343,8 +1343,7 @@ export class Raccolta extends DurableObject {
   async difficolta(subito) {
     const st = this.ctx.storage, c = await st.get("dvCache");
     if (!subito && c && Date.now() - c.t < 3600000) return c.dati;
-    let analisi = {};
-    try { analisi = (await (await this.env.ASSETS.fetch(new Request("https://x/contenuti/difficolta_analisi.json"))).json()).parole || {}; } catch (e) {}
+    const analisi = await leggiContenuto(this.env,'difficolta_analisi.json') || {};
     const pds = {}, stime = {};
     for (const [k, v] of await st.list({ prefix: "pd:" })) pds[k.slice(3)] = v;
     for (const [, v] of await st.list({ prefix: "q:" })) if (v.stima && v.parola) stime[String(v.parola).toLowerCase()] = String(v.stima);
@@ -6720,7 +6719,7 @@ const Principale = {
     if (u.pathname === "/api/categorie") {
       // elenco per l'app e per il pod: quello scelto a mano (contenuti/categorie.json) + le sottocategorie approvate + i conteggi
       const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
-      const base = await (await env.ASSETS.fetch(new Request("https://x/contenuti/categorie.json"))).json();
+      const base = await leggiContenuto(env,'categorie.json') || {tassonomia:{},parole:{}};
       const s = await (await rac.fetch(new Request("https://x/api/categorie-stato"))).json();
       for (const [c, subs] of Object.entries(s.extra || {})) base.tassonomia[c] = [...new Set([...(base.tassonomia[c] || []), ...subs])];
       base.conteggi = s.conteggi; base.senzaCategoria = s.senzaCategoria; base.proposte = s.proposte;

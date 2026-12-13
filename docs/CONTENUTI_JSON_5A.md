@@ -1,0 +1,49 @@
+# Cataloghi JSON del server e del gioco
+
+Su `main` al commit `8d925c01` ci sono 513 file JSON. L’[indice iniziale](https://github.com/Cindrime/Affinity/blob/afce81ada57c1e5399100e34fddc1e75d5c25540/docs/INDICE_JSON_5A.md) e la [seconda tabella](https://github.com/Cindrime/Affinity/blob/13b9cd1afbe0fbef0979b529b3f7c90466acf3e3/docs/REGOLE_JSON_5A.md) ne elencano 491. Qui si aggiungono gli altri 22. Il censimento include anche file di prova e archivi esterni, che hanno regole proprie.
+
+## Quattro letture già censite
+
+| File | Controllo e comportamento in caso di errore |
+|---|---|
+| `contenuti/categorie.json` | Versione 1. Conserva le aggiunte approvate e i conteggi, con base vuota. |
+| `contenuti/difficolta_analisi.json` | Versione 1. Mantiene i dati di gioco e le stime disponibili. |
+| `contenuti/casi-lingue.json` | Per la lista storica il formato 1 è dichiarato in [un indice separato](../eco/formati_contenuti_5a.json). Il server conserva l’ultima copia valida in memoria, se disponibile. |
+| `apps/gioco/assets/dati/categorie.json` | Il rapporto di copertura richiede `version` 1. Senza tassonomia usa le categorie esplicite o «Senza categoria». |
+
+Il server accetta anche la chiave storica `versione` nei contenuti scaricati. Se sono presenti entrambe devono coincidere. Per le liste l’indice indica il formato atteso e il lettore controlla la struttura. Il nuovo indice della bozza ha a sua volta `version` 1.
+
+## Manifesto generato per il download delle percentuali
+
+Il file `affinita-archivio.json` viene generato dai dati binari e resta fuori dal conteggio dei file sorgente. `version` e `formato` indicano lo schema 1. La chiave `versione` identifica il contenuto scaricabile. Per i manifesti precedenti il server accetta il solo `formato` 1 e registra un avviso.
+
+Prima di consentire il download, il server verifica la descrizione delle due parti e dei motivi, la somma delle dimensioni e il formato dei codici CRC. Il confronto dei CRC con i byte ricevuti resta all’app. Un manifesto incompatibile produce una risposta 503 e consente un nuovo tentativo. [Prove di compatibilità e ripristino](../test/manifesto_archivio_5a.test.mjs)
+
+## File aggiunti dal censimento precedente
+
+| File | Controllo |
+|---|---|
+| [`apps/gioco/assets/dati/coach_frasi.json`](../apps/gioco/assets/dati/coach_frasi.json) | Applicazione, versione 1 |
+| [`apps/gioco/assets/dati/versioni_cataloghi.json`](../apps/gioco/assets/dati/versioni_cataloghi.json) | Applicazione, versione 1 |
+| [`apps/gioco/test/dati/imbuto_prova.json`](../apps/gioco/test/dati/imbuto_prova.json) | Dati di prova |
+| [`eco/allarme_errori_5a.json`](../eco/allarme_errori_5a.json) | Server, versione 1 e struttura |
+| [`eco/annuncio_5a.json`](../eco/annuncio_5a.json) | Server, versione 1 e struttura |
+| [`eco/bonus_orario_5a.json`](../eco/bonus_orario_5a.json) | Server, versione 1 e struttura |
+| [`eco/cache_pubblica.json`](../eco/cache_pubblica.json) | Server, versione 1 e struttura |
+| [`eco/caso_settimana_5a.json`](../eco/caso_settimana_5a.json) | Server, versione 1 e struttura |
+| [`eco/categorie_pareri_5a.json`](../eco/categorie_pareri_5a.json) | Server, versione 1 e struttura |
+| [`eco/consigli_5a.json`](../eco/consigli_5a.json) | Server, versione 1 e struttura |
+| [`eco/copertura_enigmi_5a.json`](../eco/copertura_enigmi_5a.json) | Server, versione 1 e struttura |
+| [`eco/filtro_nick_5a.json`](../eco/filtro_nick_5a.json) | Server, versione 1 e struttura |
+| [`eco/frase_giorno_5a.json`](../eco/frase_giorno_5a.json) | Server, versione 1 e struttura |
+| [`eco/limite_amici_5a.json`](../eco/limite_amici_5a.json) | Server, versione 1 e struttura |
+| [`eco/limite_club_5a.json`](../eco/limite_club_5a.json) | Server, versione 1 e struttura |
+| [`eco/novita_app_5a.json`](../eco/novita_app_5a.json) | Server, versione 1 e struttura |
+| [`eco/promemoria_daily_5a.json`](../eco/promemoria_daily_5a.json) | Server, versione 1 e struttura |
+| [`eco/promemoria_ospite_5a.json`](../eco/promemoria_ospite_5a.json) | Server, versione 1 e struttura |
+| [`eco/reazioni_sfide_5a.json`](../eco/reazioni_sfide_5a.json) | Server, versione 1 e struttura |
+| [`eco/sola_lettura_5a.json`](../eco/sola_lettura_5a.json) | Server, versione 1 e struttura |
+| [`eco/stato_profilo_5a.json`](../eco/stato_profilo_5a.json) | Server, versione 1 e struttura |
+| [`eco/traguardi_posta_5a.json`](../eco/traguardi_posta_5a.json) | Server, versione 1 e struttura |
+
+[Prove sui contenuti](../test/contenuti_versionati_5a.test.mjs) · [Prove sui 19 cataloghi del server](../test/cataloghi_lotti_5a.test.mjs) · [Lettore del gioco](../apps/gioco/lib/servizi/versione_catalogo.dart)
