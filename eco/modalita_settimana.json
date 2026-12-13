@@ -1,0 +1,9 @@
+{
+  "version":1,"attivo":false,"inizio":"2026-12-07",
+  "settimane":[
+    {"id":"daily","it":"Prova il Daily","en":"Try the Daily","es":"Prueba el Daily","fr":"Essaie le Daily","de":"Spiel das Daily","pt-BR":"Experimente o Daily"},
+    {"id":"detective","it":"Risolvi un caso","en":"Solve a case","es":"Resuelve un caso","fr":"Résous une enquête","de":"Löse einen Fall","pt-BR":"Resolva um caso"},
+    {"id":"solo","it":"Gioca in singolo","en":"Play solo","es":"Juega en solitario","fr":"Joue en solo","de":"Spiel allein","pt-BR":"Jogue no modo solo"},
+    {"id":"party","it":"Gioca con gli amici","en":"Play with friends","es":"Juega con amigos","fr":"Joue avec tes amis","de":"Spiel mit Freunden","pt-BR":"Jogue com os amigos"}
+  ]
+}
