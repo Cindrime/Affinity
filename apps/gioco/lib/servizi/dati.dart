@@ -1635,7 +1635,7 @@ class Gioco {
         'enigma': p.enigma.id,
       });
     }
-    final r = await progressi.registra(p, tema: temaDi(p.enigma), difficolta: difficoltaDi(p.enigma), oggiDaily: oggiDaily, saldoServer: account.economiaAttiva);
+    final r = await progressi.registra(p, tema: temaDi(p.enigma), difficolta: difficoltaDi(p.enigma), oggiDaily: oggiDaily, saldoServer: account.economiaAttiva && account.registrato);
     if (p.modo == Modo.daily) {
       aggiornaWidget();
       if (r.scudiUsati > 0) unawaited(segnaSerie('scudo', progressi.serieDaily));

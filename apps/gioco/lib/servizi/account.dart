@@ -258,6 +258,12 @@ class Account {
           : await _s.post(percorso, dati, intestazioni: h, attesa: const Duration(seconds: 20));
       stato = r.statusCode;
       final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+      if (r.statusCode == 401 && token != null && h['authorization'] == 'Bearer $token' && '${j['errore']}'.startsWith('Sessione scaduta')) {
+        // il server non riconosce più questo accesso (scaduto, password cambiata, Esci da un altro telefono…):
+        // il telefono torna ospite SUBITO, così nessuna schermata resta a metà (bug Ruota build 685, 13/12/2026)
+        await _sessioneScaduta();
+        return (null, tr('Sessione scaduta: accedi di nuovo.'));
+      }
       if (r.statusCode >= 400 || j['errore'] != null) return (null, (j['errore'] ?? tr('Errore del server.')).toString());
       return (j, null);
     } catch (e) {
@@ -267,6 +273,19 @@ class Account {
       if (d.length > 160) d = '${d.substring(0, 160)}…';
       ultimoErroreRete = '$percorso · $d';
       return (null, '$_senzaRete\n[$d]');
+    }
+  }
+
+  bool _uscendo = false;
+
+  /// Accesso non più valido sul server: una sola uscita anche se più chiamate tornano 401 insieme.
+  Future<void> _sessioneScaduta() async {
+    if (_uscendo || token == null) return;
+    _uscendo = true;
+    try {
+      await _tornaOspite();
+    } finally {
+      _uscendo = false;
     }
   }
 
@@ -448,10 +467,8 @@ class Account {
   Future<void> aggiorna() async {
     if (!registrato) return;
     final (j, e) = await _chiama('io', null);
-    if (e != null) {
-      if (e.contains('Sessione')) await _tornaOspite();
-      return;
-    }
+    // sessione non più valida: ci pensa già _richiesta (il telefono torna ospite)
+    if (e != null) return;
     if (j == null || j['profilo'] is! Map<String, dynamic>) return;
     _profilo(j['profilo'] as Map<String, dynamic>);
     _riprendi(j['salvataggio']);
@@ -567,6 +584,9 @@ class Account {
 
   Future<void> _dimentica() async {
     token = null;
+    // senza account niente saldo del server: Ruota, Forziere e partite tornano a usare il telefono
+    economiaAttiva = false;
+    xpServer = ratingServer = null;
     nick = codice = email = '';
     admin = false;
     emailConfermata = null;

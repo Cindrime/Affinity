@@ -758,7 +758,7 @@ Future<void> apriForziere(BuildContext context, Gioco g) async {
   ];
   final pesi = [40, 25, 18, 12, 5];
   var k = 0;
-  if (g.account.economiaAttiva) {
+  if (g.account.economiaAttiva && g.account.registrato) {
     // economia sul server: il premio lo estrae il server, una volta al giorno
     final (j, _) = await g.account.acc('forziere-apri');
     if (j == null) return;
