@@ -12,19 +12,8 @@ import {scartaConfig} from "./cache_pubblica.js";
 
 import baseEventi from "./eventi_5a.json" with { type: "json" };
 import baseSfida from "./sfida_diretta.json" with { type: "json" };
-import base_promemoria_ospite from "./promemoria_ospite_5a.json" with { type: "json" };
-import base_traguardi_posta from "./traguardi_posta_5a.json" with { type: "json" };
-import base_consigli from "./consigli_5a.json" with { type: "json" };
-import base_limite_amici from "./limite_amici_5a.json" with { type: "json" };
-import base_limite_club from "./limite_club_5a.json" with { type: "json" };
-import base_stato_profilo from "./stato_profilo_5a.json" with { type: "json" };
-import base_reazioni_sfide from "./reazioni_sfide_5a.json" with { type: "json" };
-import base_annuncio from "./annuncio_5a.json" with { type: "json" };
-import base_caso_settimana from "./caso_settimana_5a.json" with { type: "json" };
-import base_bonus_orario from "./bonus_orario_5a.json" with { type: "json" };
-import base_categorie_pareri from "./categorie_pareri_5a.json" with { type: "json" };
-import base_novita_app from "./novita_app_5a.json" with { type: "json" };
-import base_allarme_errori from "./allarme_errori_5a.json" with { type: "json" };
+
+import * as cataloghi from './cataloghi_lotti_5a.js';
 
 export const SEZIONI = [
   { id: "gioco", nome: "Modalità di gioco", nota: "Carte delle modalità: spenta = la carta sparisce per tutti al prossimo avvio dell'app." },
@@ -71,14 +60,14 @@ export const INTERRUTTORI = [
   carta("diario", "Diario di Surrexi", "Carta «Diario di Surrexi»."),
 
   // ---------------------------------------------------------------- nuovi giocatori e serie (PR 203)
-  { id: "promemoria-ospite", sezione: "giocatori", nome: "Promemoria per gli ospiti", cosa: "Suggerisce di creare un account alla soglia di partite prevista.", dove: "utenti", chiave: "promemoria-ospite:v1", campo: "attivo", base: base_promemoria_ospite, predefinito: false },
+  { id: "promemoria-ospite", sezione: "giocatori", nome: "Promemoria per gli ospiti", cosa: "Suggerisce di creare un account alla soglia di partite prevista.", dove: "utenti", chiave: "promemoria-ospite:v1", campo: "attivo", base: cataloghi.promemoria_ospite_5a, predefinito: false },
   { id: "funzioni.primi_guidati", sezione: "giocatori", nome: "Prima partita guidata", cosa: "Chi installa l'app gioca una prima partita facile e accompagnata.", dove: "aspetto", chiave: "funzioni.primi_guidati", predefinito: true, pannello: "Aspetto, premi e negozio" },
-  { id: "traguardi-posta", sezione: "giocatori", nome: "Traguardi in posta", cosa: "Invia un messaggio senza premi a 10, 50 e 100 partite.", dove: "utenti", chiave: "traguardi-posta:v1", campo: "attivo", base: base_traguardi_posta, predefinito: false },
-  { id: "consigli-caricamento", sezione: "giocatori", nome: "Consigli durante il caricamento", cosa: "Rende disponibili trenta consigli brevi in sei lingue.", dove: "utenti", chiave: "consigli-caricamento:v1", campo: "attivo", base: base_consigli, predefinito: false },
-  { id: "limite-amici", sezione: "giocatori", nome: "Numero massimo di amici", cosa: "Blocca nuove aggiunte oltre il limite senza rimuovere nessuno.", dove: "utenti", chiave: "limite-amici:v1", campo: "attivo", base: base_limite_amici, predefinito: false, pannello: "Numero massimo di amici" },
-  { id: "limite-club", sezione: "giocatori", nome: "Numero massimo di membri del Club", cosa: "Blocca nuove aggiunte oltre il limite senza rimuovere nessuno.", dove: "utenti", chiave: "limite-club:v1", campo: "attivo", base: base_limite_club, predefinito: false, pannello: "Numero massimo di membri del Club" },
-  { id: "stato-profilo", sezione: "giocatori", nome: "Frase di stato", cosa: "Consente di scegliere una frase tra venti frasi per il profilo.", dove: "utenti", chiave: "stato-profilo:v1", campo: "attivo", base: base_stato_profilo, predefinito: false },
-  { id: "reazioni-sfide", sezione: "giocatori", nome: "Reazioni dopo la sfida", cosa: "Permette una sola reazione predefinita per sfida conclusa tra amici.", dove: "utenti", chiave: "reazioni-sfide:v1", campo: "attivo", base: base_reazioni_sfide, predefinito: false },
+  { id: "traguardi-posta", sezione: "giocatori", nome: "Traguardi in posta", cosa: "Invia un messaggio senza premi a 10, 50 e 100 partite.", dove: "utenti", chiave: "traguardi-posta:v1", campo: "attivo", base: cataloghi.traguardi_posta_5a, predefinito: false },
+  { id: "consigli-caricamento", sezione: "giocatori", nome: "Consigli durante il caricamento", cosa: "Rende disponibili trenta consigli brevi in sei lingue.", dove: "utenti", chiave: "consigli-caricamento:v1", campo: "attivo", base: cataloghi.consigli_5a, predefinito: false },
+  { id: "limite-amici", sezione: "giocatori", nome: "Numero massimo di amici", cosa: "Blocca nuove aggiunte oltre il limite senza rimuovere nessuno.", dove: "utenti", chiave: "limite-amici:v1", campo: "attivo", base: cataloghi.limite_amici_5a, predefinito: false, pannello: "Numero massimo di amici" },
+  { id: "limite-club", sezione: "giocatori", nome: "Numero massimo di membri del Club", cosa: "Blocca nuove aggiunte oltre il limite senza rimuovere nessuno.", dove: "utenti", chiave: "limite-club:v1", campo: "attivo", base: cataloghi.limite_club_5a, predefinito: false, pannello: "Numero massimo di membri del Club" },
+  { id: "stato-profilo", sezione: "giocatori", nome: "Frase di stato", cosa: "Consente di scegliere una frase tra venti frasi per il profilo.", dove: "utenti", chiave: "stato-profilo:v1", campo: "attivo", base: cataloghi.stato_profilo_5a, predefinito: false },
+  { id: "reazioni-sfide", sezione: "giocatori", nome: "Reazioni dopo la sfida", cosa: "Permette una sola reazione predefinita per sfida conclusa tra amici.", dove: "utenti", chiave: "reazioni-sfide:v1", campo: "attivo", base: cataloghi.reazioni_sfide_5a, predefinito: false },
   { id: "primi.consigli", sezione: "giocatori", nome: "Consigli di Surrexi nella prima partita", cosa: "Frasi brevi che spiegano cosa fare durante la prima partita.", dove: "aspetto", chiave: "primi.consigli", predefinito: true, pannello: "Aspetto, premi e negozio" },
   { id: "funzioni.salvaserie", sezione: "giocatori", nome: "Salvaserie", cosa: "Avviso nella Home e frase a fine Daily per non perdere la serie.", dove: "aspetto", chiave: "funzioni.salvaserie", predefinito: true, pannello: "Aspetto, premi e negozio" },
   { id: "serie.notifiche", sezione: "giocatori", nome: "Serie nel promemoria serale", cosa: "La notifica della sera dice a che punto è la serie del giocatore.", dove: "aspetto", chiave: "serie.notifiche", predefinito: true, pannello: "Aspetto, premi e negozio" },
@@ -89,16 +78,16 @@ export const INTERRUTTORI = [
 
   // ---------------------------------------------------------------- eventi e tornei (Codex 5A/6A, PR 209 e 216)
   { id: "fasce", sezione: "eventi", nome: "Tornei per fuso orario", cosa: "Chi gioca dalle Americhe vede le qualificazioni nelle fasce Est, Ovest e Sud invece che all'ora di Roma.", dove: "utenti", chiave: "cfg:fasce:v1", campo: "attivo", base: { versione: 1 }, predefinito: false, delicato: true },
-  { id: "annuncio-giorno", sezione: "eventi", nome: "Annuncio del giorno", cosa: "Rende disponibile in Home il messaggio nelle date scelte.", dove: "utenti", chiave: "annuncio:v1", campo: "attivo", base: base_annuncio, predefinito: false, delicato: true, pannello: "Annuncio del giorno" },
+  { id: "annuncio-giorno", sezione: "eventi", nome: "Annuncio del giorno", cosa: "Rende disponibile in Home il messaggio nelle date scelte.", dove: "utenti", chiave: "annuncio:v1", campo: "attivo", base: cataloghi.annuncio_5a, predefinito: false, delicato: true, pannello: "Annuncio del giorno" },
   { id: "eventi", sezione: "eventi", nome: "Calendario eventi", cosa: "Mostra ai giocatori gli eventi programmati (ognuno va anche acceso nel calendario).", dove: "utenti", chiave: "eventi:v1", campo: "attivo", base: baseEventi, predefinito: false, delicato: true },
   { id: "badge", sezione: "eventi", nome: "Badge automatici", cosa: "Il server assegna da solo i badge (podi, tornei vinti, traguardi) quando si raggiungono.", dove: "utenti", chiave: "config:badge6", campo: "attivo", base: { version: 1 }, predefinito: false, delicato: true },
   { id: "sfida-diretta", sezione: "eventi", nome: "Sfida diretta dal link", cosa: "Chi apre un link di sfida da ospite gioca subito l'enigma, senza l'introduzione.", dove: "utenti", chiave: "config:sfida-diretta", campo: "attivo", base: baseSfida, predefinito: false },
   { id: "archivio-stagioni", sezione: "eventi", nome: "Archivio stagioni", cosa: "Mostra i primi dieci giocatori delle stagioni concluse.", dove: "utenti", chiave: "archivio-stagioni:v1", campo: "attivo", predefinito: false },
-  { id: "caso-settimana", sezione: "eventi", nome: "Caso della settimana", cosa: "Mette in evidenza un caso Detective già approvato ogni lunedì.", dove: "utenti", chiave: "caso-settimana:v1", campo: "attivo", base: base_caso_settimana, predefinito: false },
+  { id: "caso-settimana", sezione: "eventi", nome: "Caso della settimana", cosa: "Mette in evidenza un caso Detective già approvato ogni lunedì.", dove: "utenti", chiave: "caso-settimana:v1", campo: "attivo", base: cataloghi.caso_settimana_5a, predefinito: false },
   { id: "parola-settimana", sezione: "eventi", nome: "Parola della settimana", cosa: "Calendario della parola della settimana.", dove: "utenti", inArrivo: "PR 321", predefinito: false },
 
   // ---------------------------------------------------------------- monete, guadagni e pubblicità
-  { id: "bonus-orario", sezione: "guadagni", nome: "Bonus monete a orario", cosa: "Moltiplica i premi delle partite nella finestra scelta, entro il tetto giornaliero.", dove: "utenti", chiave: "bonus-orario:v1", campo: "attivo", base: base_bonus_orario, predefinito: false, delicato: true, pannello: "Bonus monete a orario" },
+  { id: "bonus-orario", sezione: "guadagni", nome: "Bonus monete a orario", cosa: "Moltiplica i premi delle partite nella finestra scelta, entro il tetto giornaliero.", dove: "utenti", chiave: "bonus-orario:v1", campo: "attivo", base: cataloghi.bonus_orario_5a, predefinito: false, delicato: true, pannello: "Bonus monete a orario" },
   { id: "monete.scritture", sezione: "guadagni", nome: "Operazioni con monete", cosa: "Guadagni e spese di monete registrati dal server. Spento = niente acquisti con monete, premi né regali.", dove: "utenti", chiave: "cfg:eco", campo: "scritture", predefinito: false, delicato: true },
   { id: "pubblicita.guadagni", sezione: "guadagni", nome: "Guadagni (interruttore generale)", cosa: "Pubblicità e acquisti in euro. Spento = tutto nascosto nell'app e rifiutato dal server.", dove: "utenti", chiave: "cfg:pubblicita", campo: "guadagni", predefinito: false, delicato: true, pannello: "Guadagni e pubblicità" },
   { id: "pagamenti", sezione: "guadagni", nome: "Acquisti con soldi veri", cosa: "Accetta gli acquisti dell'App Store. Funziona solo se anche «Guadagni» è acceso.", dove: "utenti", chiave: "cfg:pagamenti", campo: "attivi", predefinito: false, delicato: true },
@@ -119,9 +108,9 @@ export const INTERRUTTORI = [
   { id: "surrexi.fuori", sezione: "contenuti", nome: "Surrexi fuori servizio", cosa: "Acceso = i giocatori vedono «Surrexi è fuori servizio» e i messaggi non si consumano.", dove: "raccolta", chiave: "cfg:aethra-fuori", campo: "fuori", predefinito: false, delicato: true, pannello: "Surrexi" },
 
   // ---------------------------------------------------------------- avanzate
-  { id: "categorie-pareri", sezione: "tecnico", nome: "Categorie dei pareri", cosa: "Permette di filtrare i pareri per idea, errore, enigma o altro.", dove: "utenti", chiave: "categorie-pareri:v1", campo: "attivo", base: base_categorie_pareri, predefinito: false },
-  { id: "novita-app", sezione: "tecnico", nome: "Novità dell’app", cosa: "Pubblica le ultime cinque novità con la versione corrispondente.", dove: "utenti", chiave: "novita-app:v1", campo: "attivo", base: base_novita_app, predefinito: false },
-  { id: "allarme-errori", sezione: "tecnico", nome: "Allarme errori", cosa: "Avvisa nel pannello quando gli errori dell’app superano la soglia oraria.", dove: "raccolta", chiave: "allarme-errori:v1", campo: "attivo", base: base_allarme_errori, predefinito: false },
+  { id: "categorie-pareri", sezione: "tecnico", nome: "Categorie dei pareri", cosa: "Permette di filtrare i pareri per idea, errore, enigma o altro.", dove: "utenti", chiave: "categorie-pareri:v1", campo: "attivo", base: cataloghi.categorie_pareri_5a, predefinito: false },
+  { id: "novita-app", sezione: "tecnico", nome: "Novità dell’app", cosa: "Pubblica le ultime cinque novità con la versione corrispondente.", dove: "utenti", chiave: "novita-app:v1", campo: "attivo", base: cataloghi.novita_app_5a, predefinito: false },
+  { id: "allarme-errori", sezione: "tecnico", nome: "Allarme errori", cosa: "Avvisa nel pannello quando gli errori dell’app superano la soglia oraria.", dove: "raccolta", chiave: "allarme-errori:v1", campo: "attivo", base: cataloghi.allarme_errori_5a, predefinito: false },
   { id: "sola-lettura", sezione: "tecnico", nome: "Sola lettura", cosa: "Sospende le richieste di modifica dei giocatori durante un’emergenza.", dove: "utenti", chiave: "sola-lettura:v1", campo: "attivo", predefinito: false, delicato:true },
   { id: "pagamenti.sandbox", sezione: "tecnico", nome: "Accetta acquisti di prova", cosa: "Acquisti di prova (TestFlight, sandbox Apple). Da tenere spento quando l'app è sullo store.", dove: "utenti", chiave: "cfg:pagamenti", campo: "sandbox", predefinito: false, delicato: true },
   { id: "ambiente.saghe", sezione: "tecnico", nome: "Saghe Detective in arrivo da sole", cosa: "Gli episodi delle saghe entrano da soli tra i casi da approvare. Si cambia su Cloudflare (SAGHE_SPENTE).", dove: "ambiente", variabile: "SAGHE_SPENTE", inverso: true, predefinito: true },

@@ -1,4 +1,4 @@
-import base from './promemoria_ospite_5a.json' with {type:'json'};
+import {promemoria_ospite_5a as base} from './cataloghi_lotti_5a.js';
 
 // Il contatore locale serve solo al suggerimento, mai per assegnare premi.
 export function suggerimento(config, partite) {

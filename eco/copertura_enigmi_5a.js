@@ -1,6 +1,6 @@
 import {enigmi,inLingua,LINGUE_GIOCO} from './percorsi.js';
 import tassonomia from '../apps/gioco/assets/dati/categorie.json' with {type:'json'};
-import regola from './copertura_enigmi_5a.json' with {type:'json'};
+import {copertura_enigmi_5a as regola} from './cataloghi_lotti_5a.js';
 
 function riga() {
   return {totale:0,lingue:Object.fromEntries(LINGUE_GIOCO.map(l=>[l==='pt'?'pt-BR':l,0]))};

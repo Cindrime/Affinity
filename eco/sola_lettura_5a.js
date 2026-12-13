@@ -1,4 +1,4 @@
-import base from './sola_lettura_5a.json' with {type:'json'};
+import {sola_lettura_5a as base} from './cataloghi_lotti_5a.js';
 
 export const solaLettura = async st => ((await st.get('sola-lettura:v1')) ?? base).attivo === true;
 

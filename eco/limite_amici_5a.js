@@ -1,4 +1,4 @@
-import base from './limite_amici_5a.json' with {type:'json'};
+import {limite_amici_5a as base} from './cataloghi_lotti_5a.js';
 
 const chiave = 'limite-amici:v1';
 const valido = n => Number.isSafeInteger(n) && n >= 1 && n <= 100;
