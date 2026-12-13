@@ -1,3 +1,4 @@
+import 'servizi/sfida_diretta.dart';
 import 'widget/porta_motore.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -89,6 +90,7 @@ class _AvvioState extends State<_Avvio> {
 
   /// null finché non si sa se è la prima apertura (pochi millisecondi).
   bool? _primaApertura;
+  String? _sfida;
 
   // nei test il gioco arriva già caricato e non si aspetta nulla
   late final Future<Gioco> _g = widget.gioco ?? _carica();
@@ -100,6 +102,9 @@ class _AvvioState extends State<_Avvio> {
     final gioco = Gioco.carica();
     if (!prima) return gioco;
     final l = await Future.wait<Object>([gioco, Future<void>.delayed(const Duration(milliseconds: 2800)).then((_) => 0)]);
+    if (SchermataIntro.daMostrare(l.first as Gioco)) {
+      _sfida = await sfidaIniziale(l.first as Gioco).timeout(const Duration(seconds: 2), onTimeout: () => null);
+    }
     await prefs.setBool(_chiaveLogoVisto, true);
     return l.first as Gioco;
   }
@@ -117,7 +122,7 @@ class _AvvioState extends State<_Avvio> {
             _aperto = true;
             final g = s.data!;
             final Widget dopo = g.account.registrato ? SchermataHome(gioco: g) : SchermataBenvenuto(gioco: g);
-            if (SchermataIntro.daMostrare(g)) return SchermataIntro(gioco: g, dopo: dopo);
+            if (SchermataIntro.daMostrare(g)) return SchermataIntro(gioco: g, dopo: dopo, sfida: _sfida);
             return dopo;
           }
           return Scaffold(
