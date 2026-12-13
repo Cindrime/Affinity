@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'widget/porta_motore.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ import 'servizi/aspetto_remoto.dart';
 import 'servizi/diagnostica.dart';
 import 'servizi/dati.dart';
 import 'servizi/lingua.dart';
+import 'servizi/notifiche.dart';
 import 'servizi/ritmo.dart';
 import 'tema.dart';
 import 'widget/intro_animata.dart';
@@ -95,6 +97,8 @@ class _AvvioState extends State<_Avvio> {
 
   Future<Gioco> _carica() async {
     final prefs = await SharedPreferences.getInstance();
+    // promemoria del Daily nel fuso del telefono (riprogramma quelli vecchi fissati sull'ora di Roma)
+    unawaited(Notifiche.allineaFuso(prefs));
     final prima = !(prefs.getBool(_chiaveLogoVisto) ?? false);
     if (mounted) setState(() => _primaApertura = prima);
     final gioco = Gioco.carica();

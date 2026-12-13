@@ -1235,6 +1235,9 @@ export async function adminEconomia(cx, b) {
 
 // ================= MOVIMENTI DELL'APP (oltre a partite, espansioni e tornei) =================
 const giornoRoma = (ora) => new Date(ora).toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" });
+// Giorno di calendario prima di «g» (AAAA-MM-GG). Non si toglie 24 h dall'ora: il giorno dopo il passaggio
+// all'ora legale, tra mezzanotte e l'una, «adesso − 24 h» cade due giorni prima e la serie ripartiva da 10.
+export const giornoPrima = (g) => new Date(Date.parse(g + "T12:00:00Z") - 86400000).toISOString().slice(0, 10);
 // Il saldo sul server nasce qui (dopo che l'app ha salvato i progressi): da quel momento il telefono manda i movimenti.
 export async function economiaAvvia(cx) {
   const { st, uid, ora } = cx;
@@ -1285,7 +1288,7 @@ export async function movimento(cx, b) {
       const a = (await txn.get("acc:" + uid)) || { ultimo: "", serie: 0 };
       if (a.ultimo === giorno) monete = 0;
       else {
-        const ieri = giornoRoma(ora - 86400000);
+        const ieri = giornoPrima(giorno);
         a.serie = a.ultimo === ieri ? (a.serie % 7) + 1 : 1; a.ultimo = giorno;
         await txn.put("acc:" + uid, a);
         monete = C.PREMI_ACCESSO[a.serie - 1];
