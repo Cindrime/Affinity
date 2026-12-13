@@ -1423,6 +1423,36 @@ test("Revisione del catalogo, blocco delle modifiche concorrenti e bozze pubblic
   }
 });
 
+test("Affinità: modello a 4 pesi spento senza variabile, acceso e coerente con AFFINITY_PESI_4", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { pesi4, criteri4, centesimi4, percentualiHttp, percentualeTorneo } = await import("../eco/affinita.js");
+  assert.equal(pesi4({}), null);
+  assert.equal(pesi4({AFFINITY_PESI_4:"50,50,1,1"}), null);
+  assert.equal(pesi4({AFFINITY_PESI_4:"54.2,38.5,1"}), null);
+  assert.deepEqual(pesi4({AFFINITY_PESI_4:"54.2, 38.5, 1, 6.3"}), [54.2,38.5,1,6.3]);
+  const p = [54.2,38.5,1,6.3];
+  assert.equal(centesimi4([100,100,100,100], p), 9999);
+  // relazione tipizzata → solo R; categoria debole (45) → solo K e F; categoria forte → tutti e quattro
+  assert.deepEqual(criteri4(100 << 8, null), [0,100,0,0]);
+  assert.deepEqual(criteri4(45 << 16, null), [0,0,45,45]);
+  assert.deepEqual(criteri4(85 << 16, null), [85,85,85,85]);
+  assert.deepEqual(criteri4(100 * 2 ** 24, null), [100,0,100,0]);
+  assert.equal(criteri4(0, 0)[0], 85);
+  assert.ok(criteri4(0, 80000)[0] < 1);
+  const root = new URL("../",import.meta.url);
+  const assets = {fetch:async req => new Response(await readFile(new URL(new URL(req.url).pathname.slice(1),root)))};
+  const spento = {ASSETS:assets}, acceso = {ASSETS:assets, AFFINITY_PESI_4:"54.2,38.5,1,6.3"};
+  const vocab = (await readFile(new URL("apps/gioco/assets/dati/vocabolario.txt",root),"utf8")).split("\n")
+    .concat(JSON.parse(await readFile(new URL("data/affinita/extra.json",root),"utf8")));
+  const riga = async env => Buffer.from(await (await percentualiHttp(new Request("https://esempio.test/api/affinita/riga?parola=cane"),env)).arrayBuffer());
+  const r4 = await riga(acceso), r0 = await riga(spento);
+  const v = (r,w) => r.readUInt16LE(2*vocab.indexOf(w))/100;
+  assert.ok(v(r4,"guinzaglio") > 60 && v(r0,"guinzaglio") < 10);
+  assert.ok(v(r4,"parlamento") < 5);
+  assert.equal(await percentualeTorneo(acceso,"cane","guinzaglio"), v(r4,"guinzaglio"));
+  assert.equal(await percentualeTorneo(spento,"cane","guinzaglio"), v(r0,"guinzaglio"));
+});
+
 test("Affinità: pesi, tetto, vettori reali e parità fra il Worker e l'archivio mobile", async () => {
   const { readFile } = await import("node:fs/promises");
   const { gunzipSync } = await import("node:zlib");
