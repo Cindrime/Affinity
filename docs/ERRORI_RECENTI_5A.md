@@ -4,6 +4,9 @@ Gli errori sotto restituiscono un solo campo JSON, `errore`. I codici HTTP resta
 
 | Rotta | Esito controllato |
 |---|---|
+| /api/motore/… | 404 |
+| /api/diario-lingue | 403 |
+| /api/imbuto/link | 400 e 413 |
 | /api/admin/eventi | 403 e 400 |
 | /api/admin/badge | 403 e 400 |
 | /api/admin/sfida-diretta | 403 e 400 |
