@@ -145,3 +145,13 @@ test("accensione una tantum del 13/12: accende le funzioni nuove una volta sola,
   assert.deepEqual(regole, ["funzioni.domanda_eta=true", "funzioni.avviso_genitori=true"]);
   for (const id of ACCESE_13_12) assert.ok(INTERRUTTORI.find((v) => v.id === id), id);
 });
+
+test("secondo giro del 13/12: accende «premi di valore solo con email confermata» una volta sola", async () => {
+  const { accendiUnaVoltaB } = await import("../eco/interruttori.js");
+  const st = storage();
+  await accendiUnaVoltaB(st);
+  assert.equal((await st.get("cfg:email-conferma")).premiValore, true);
+  await st.put("cfg:email-conferma", { premiValore: false });
+  await accendiUnaVoltaB(st);
+  assert.equal((await st.get("cfg:email-conferma")).premiValore, false);
+});
