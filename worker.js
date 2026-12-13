@@ -24,6 +24,7 @@ import {alRientro} from './eco/bentornato.js';
 import {erroreRotta} from "./eco/errore_rotta.js";
 import {controllaLunghezze} from './eco/lunghezze.js';
 import {indicatori, paginaStato} from "./eco/stato_5a.js";
+import {preferenze, destinatari} from "./eco/preferenze_5a.js";
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento, rapportoBadge } from "./eco/badge_6a.js";
@@ -232,11 +233,11 @@ async function tokenApns(env) {
   jwtApns = { v: testa + "." + b64u(firma), t: Date.now() };
   return jwtApns.v;
 }
-async function inviaPush(env, st, testi) {
+async function inviaPush(env, st, testi, tipo) {
   if (!env.APNS_KEY_P8 || !env.APNS_KEY_ID || !env.APNS_TEAM_ID) return { errore: "Manca la chiave APNs di Apple sul server (APNS_KEY_P8, APNS_KEY_ID, APNS_TEAM_ID)." };
   const host = env.APNS_SANDBOX ? "https://api.sandbox.push.apple.com" : "https://api.push.apple.com";
   const jwt = await tokenApns(env), topic = env.APNS_TOPIC || "com.affinityla.affinity";
-  const tutti = [...(await st.list({ prefix: "pt:" }))];
+  const tutti = await destinatari(st,tipo);
   let inviate = 0, tolti = 0, falliti = 0, ultimoErrore = "";
   for (let i = 0; i < tutti.length; i += 50) {
     await Promise.all(tutti.slice(i, i + 50).map(async ([k, v]) => {
@@ -3932,7 +3933,7 @@ export class Utenti extends DurableObject {
     const email = String(v.email || "").toLowerCase();
     const via = new Set();
     // chiavi «prefisso:id» (e «prefisso:id:…»): profilo, salvataggio, regali, amici, club, economia, oggetti, sfide, rivali…
-    const conId = ["limiti5a", "rientro", "premio-inviato", "badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
+    const conId = ["preferenze-push", "limiti5a", "rientro", "premio-inviato", "badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
       "qualifica-gratis", "blk", "mv", "own", "trm", "tr-invio", "tr-parole", "dinv", "gc", "gcs", "cli", "rivale-attivo", "sfl", "dv", "gw", "mig", "ae",
       "affinity-plus", "plusm", "nopub", "acc", "acq", "aeacq", "aec", "forziere", "fz", "rg", "rq", "tc", "cielo-duello", "ec", "ecp"];
     for (const pre of conId) {
@@ -4012,7 +4013,7 @@ export class Utenti extends DurableObject {
         if (!testi || typeof testi.it !== "string" || !testi.it.trim()) return J({ errore: "Messaggio vuoto." }, 400);
         const pulito = {};
         for (const l of LINGUE_PUSH) pulito[l] = String(testi[l] || testi.it).trim().slice(0, 240);
-        return J(await inviaPush(this.env, st, pulito));
+        return J(await inviaPush(this.env, st, pulito, b.tipo));
       }
       return J({ telefoni: [...(await st.list({ prefix: "pt:" }))].length, chiave: !!(this.env.APNS_KEY_P8 && this.env.APNS_KEY_ID && this.env.APNS_TEAM_ID) });
     }
@@ -4396,6 +4397,7 @@ export class Utenti extends DurableObject {
       }
       return J(await Rivali.quadro(st,true));
     }
+    if (p === "preferenze-notifiche") return preferenze(st,s.id,req.method,b);
     if (p === "push-token") {
       // token APNs dell'iPhone (64 caratteri esadecimali): serve per la notifica Daily mandata dal pannello admin
       const t = String(b.token || "").toLowerCase();
