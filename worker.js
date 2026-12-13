@@ -19,7 +19,7 @@ import {registraBackup,rapportoBackup} from './eco/registro_backup_5a.js';
 import {rapportoMonete} from "./eco/coerenza_monete_5a.js";
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
-import { conta, piazzamento } from "./eco/badge_6a.js";
+import { conta, piazzamento, rapportoBadge } from "./eco/badge_6a.js";
 import { quadro, pannello } from './eco/nuovi.js';
 import * as Rivali from "./eco/rivali.js";
 import { temaSettimana, adattoAlTema, nomeTemaSettimana } from './eco/tema_settimana.js';
@@ -4001,6 +4001,11 @@ export class Utenti extends DurableObject {
     if (p === "admin-registro-backup") {
       if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
       return J({attivo:(await st.get("cfg:registro-backup:v1"))?.attivo !== false});
+    }
+    if (p === "admin-rapporto-badge") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
+      if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
+      return rapportoBadge(st,this.adesso(),u.searchParams.get("dopo"));
     }
     if (p === "admin-coerenza-monete") {
       if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
@@ -7999,6 +8004,11 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         const r = await ut.fetch(new Request("https://x/api/acc/admin-registro-backup",{headers:{"x-admin":TOKEN}}));
         if (!r.ok || !(await r.json()).attivo) return J({errore:"non_trovato"},404);
         return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/registro-backup"));
+      }
+      if (cosa === "rapporto-badge") {
+        if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
+        const dopo = encodeURIComponent(u.searchParams.get("dopo") || "");
+        return ut.fetch(new Request("https://x/api/acc/admin-rapporto-badge?dopo="+dopo,{headers:{"x-admin":TOKEN}}));
       }
       if (cosa === "coerenza-monete") {
         if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
