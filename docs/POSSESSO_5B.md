@@ -1,0 +1,1 @@
+Il negozio controlla il possesso delle cornici prima di spendere. I titoli e i badge non hanno una vendita diretta in questa schermata. Verifica statica delle condizioni Dart, senza eseguire acquisti nell’app.
