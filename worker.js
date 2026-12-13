@@ -1,4 +1,5 @@
 import * as Fasce from "./eco/fasce_tornei.js";
+import { conta, piazzamento } from "./eco/badge_6a.js";
 import * as Rivali from "./eco/rivali.js";
 import { temaSettimana, adattoAlTema, nomeTemaSettimana } from './eco/tema_settimana.js';
 import { preparaSchede, scriviSpiegazioni } from './eco/proposte_lingue.js';
@@ -3802,7 +3803,7 @@ export class Utenti extends DurableObject {
     const email = String(v.email || "").toLowerCase();
     const via = new Set();
     // chiavi «prefisso:id» (e «prefisso:id:…»): profilo, salvataggio, regali, amici, club, economia, oggetti, sfide, rivali…
-    const conId = ["u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
+    const conId = ["badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
       "qualifica-gratis", "blk", "mv", "own", "trm", "tr-invio", "tr-parole", "dinv", "gc", "gcs", "cli", "rivale-attivo", "sfl", "dv", "gw", "mig", "ae",
       "affinity-plus", "plusm", "nopub", "acc", "acq", "aeacq", "aec", "forziere", "fz", "rg", "rq", "tc", "cielo-duello"];
     for (const pre of conId) {
@@ -4145,6 +4146,7 @@ export class Utenti extends DurableObject {
       await st.put("pt:" + t, { id: s.id, l: String(b.lingua || "it").slice(0, 2), t: Date.now() });
       return J({ ok: true });
     }
+    if (p === "io") await st.transaction(tx=>conta(tx,s.id));
     if (p === "io") return J({ profilo: this.pub(s.u), salvataggio: (await st.get("d:" + s.id)) || null, economia: EcoL.vista(await EcoL.leggi(st, s.id)) });
     {
       const ECO = { "affinita-tentativo": () => req.method === "POST" ? EcoU.affinitaTentativo(cx,b) : J({errore:"Usa POST."},405),
@@ -4186,6 +4188,15 @@ export class Utenti extends DurableObject {
         if (eco) { d.nativa.monete = eco.monete; d.nativa.punti = Math.max(+d.nativa.punti || 0, eco.xp); }
       }
       await st.put("d:" + s.id, { quando: new Date().toISOString(), dati: d });
+      await st.transaction(async tx=>{
+        await conta(tx,s.id);
+        const casi = d.nativa?.casiDetective;
+        if (Array.isArray(casi)) for (const x of casi.slice(0,100)) {
+          if (typeof x?.id !== "string" || !/^caso-[1-9]\d{0,7}$/.test(x.id) || typeof x.risolto !== "boolean") continue;
+          await conta(tx,s.id,"caso:"+x.id,{chiusi:1});
+          if (x.risolto) await conta(tx,s.id,"risolto:"+x.id,{risolti:1});
+        }
+      });
       // idea 95: dopo 5 partite dell'invitato, 100 monete a lui e a chi l'ha invitato (max 20 premi a testa)
       if (s.u.invitatoDa && !s.u.invitoPremiato && d.nativa && +d.nativa.partite >= 5) {
         const chi = await st.get("u:" + s.u.invitatoDa);
@@ -4233,6 +4244,7 @@ export class Utenti extends DurableObject {
       if (id === s.id) return J({ errore: "Questo è il tuo codice!" }, 400);
       // chi ti ha bloccato (o chi hai bloccato) non può diventare tuo amico
       if (((await st.get("blk:" + id)) || []).includes(s.id) || ((await st.get("blk:" + s.id)) || []).includes(id)) return J({ errore: "Non puoi aggiungere questo giocatore." }, 403);
+      await st.transaction(tx=>conta(tx,s.id,"amico:"+id,{amici:1}));
       for (const [a, c] of [[s.id, id], [id, s.id]]) { const l = (await st.get("am:" + a)) || []; if (!l.includes(c)) { l.push(c); await st.put("am:" + a, l.slice(-100)); } }
       return J({ ok: true, amici: await this.listaAmici(s.id) });
     }
@@ -4420,6 +4432,7 @@ export class Utenti extends DurableObject {
         // anti-trucchi: un risultato impossibile vale come sfida persa
         if ((e.risolta && e.secondi < 3) || e.indizi < 0 || e.indizi > 5 || e.secondi > 86400 || e.punti < 0 || e.punti > 500) { e.risolta = false; e.punti = 0; e.sospetto = true; }
         sf.esiti[s.id] = e; await st.put("sf:" + sf.id, sf);
+        await st.transaction(tx=>conta(tx,s.id,"sfida:"+sf.id,{sfide:1}));
         const v = this.vincitore(sf);
         if (v && !sf.premiata) {
           sf.premiata = true; await st.put("sf:" + sf.id, sf);
@@ -4500,7 +4513,13 @@ export class Utenti extends DurableObject {
         m[s.id] = x;
       }
       await this.botStanza(sa, false);
+      const inCorso = !sa.finito;
       await this.avanzaStanza(sa);
+      if (inCorso && sa.finito) await st.transaction(async tx=>{
+        for (const g of sa.giocatori) if (!g.bot) await conta(tx,g.id,"party:"+sa.codice+":"+sa.inizio,{
+          party:1,partyVinte:sa.vince===(sa.modo==="2v2"?g.squadra:g.nick) && !(sa.motivo==="ritiro" && (g.assente || g.uscito))
+        });
+      });
       await st.put(k, sa);
       return J({ ok: true, stanza: this.vistaStanza(sa, s.id) });
     }
@@ -4568,7 +4587,9 @@ export class Utenti extends DurableObject {
         await st.put(rk, 1);
       }
       // se l'app dice quale enigma era, la parola deve essere la sua risposta
-      if (risolta && b.enigma && (await this.rispostaGiusta(String(b.enigma), b.parola, linguaValida(b.lingua))) === false) return J({ ok: true, contata: false, motivo: "risposta non valida" });
+      const rispostaBadge = risolta && b.enigma ? await this.rispostaGiusta(String(b.enigma), b.parola, linguaValida(b.lingua)) : null;
+      if (rispostaBadge === false) return J({ ok: true, contata: false, motivo: "risposta non valida" });
+      if (rispostaBadge === true) await st.transaction(tx=>conta(tx,s.id,"lingua:"+linguaValida(b.lingua),{lingue:1}));
       await st.put(dk, fatte + 1);
       const lk = await this.legaDi(s.id, sett, Math.max(400, Math.min(2600, +b.elo || 1000)));
       const lg = await st.get(lk), m = lg.membri[s.id];
@@ -4652,7 +4673,7 @@ export class Utenti extends DurableObject {
           ? Math.max(20, 100 - 15 * (indizi - 1)) + (sec < 60 ? 10 : 0) : 0;
         tn.membri = (await st.transaction(async (tx) => {
           const c = await tx.get(tk), m = c.membri[s.id] || { p: 0, fatti: [] };
-          if (!m.fatti.includes(i)) { m.fatti.push(i); m.p += punti; c.membri[s.id] = m; await tx.put(tk, c); }
+          if (!m.fatti.includes(i)) { m.fatti.push(i); m.p += punti; c.membri[s.id] = m; await tx.put(tk, c); await conta(tx,s.id,"serale:"+w.chiave,{tornei:1}); }
           return c;
         })).membri;
       }
@@ -4695,6 +4716,7 @@ export class Utenti extends DurableObject {
           if (!m.fatti.includes(i)) {
             m.fatti.push(i); m.p += punti; corrente.membri[s.id] = m;
             await txn.put(tk, corrente);
+            await conta(txn,s.id,"weekend:"+w.chiave,{tornei:1});
           }
           return corrente;
         });
@@ -4912,6 +4934,7 @@ export class Utenti extends DurableObject {
       const gara = await st.get("tsr:" + g);
       if (!gara) continue;
       const ord = Object.entries(gara.membri).filter(([, m]) => m.p > 0).sort((a, b) => b[1].p - a[1].p);
+      for (const [i,[id]] of ord.slice(0,3).entries()) await st.transaction(tx=>conta(tx,id,"podio-serale:"+g,piazzamento(i+1)));
       for (let i = 0; i < Math.min(3, ord.length); i++)
         await this.regalo(ord[i][0], { chiave: "tsr-premio:" + g + ":" + ord[i][0], monete: PREMI_SERALE[i], messaggio: (i + 1) + "° posto nel torneo serale: +" + PREMI_SERALE[i] + " monete!" });
     }
@@ -4939,6 +4962,7 @@ export class Utenti extends DurableObject {
     const ord = Object.entries(tn.membri).filter(([id, m]) => m.p > 0 && !String(id).startsWith("bot:")).sort((a, b) => b[1].p - a[1].p || b[1].fatti.length - a[1].fatti.length);
     for (let i = 0; i < Math.min(3, ord.length); i++) {
       const id=ord[i][0], rif="weekend:"+w.chiave+":"+id;
+      await st.transaction(tx=>conta(tx,id,"podio:"+w.chiave,piazzamento(i+1)));
       await this.regalo(id, { monete: PREMI_TORNEO[i], chiave:rif, oggetto: "coppa_torneo", messaggio: (i + 1) + "° posto nel torneo del weekend: ecco la tua coppa!" });
     }
   }
@@ -7749,6 +7773,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         "<h1>Allusive · Account (" + d.totale + ")</h1>" + (avviso ? "<p class=ok>" + e(avviso) + "</p>" : "") +
         "<div class=box><h2>🎁 Manda un regalo</h2><form method=post><div class=grid><div><label>A chi</label><select name=nick>" + scelte + "</select></div><div><label>Monete</label><input name=monete type=number min=0 max=100000 value=100></div><div><label>Gettoni indizio</label><input name=gettoni type=number min=0 max=100 value=0></div><div><label>Scudi serie (max 3)</label><input name=scudi type=number min=0 max=3 value=0></div><div><label>Oggetto (facoltativo)</label><select name=oggetto>" + oggetti + "</select></div></div><label>Messaggio (facoltativo)</label><input name=messaggio maxlength=140 placeholder='Grazie per giocare ad Allusive!'><button>Invia regalo</button></form></div>" +
         await Fasce.pannello(ut,TOKEN) +
+        "<a href='/api/admin/badge?k=" + e(encodeURIComponent(TOKEN)) + "'>Badge automatici</a>" +
         await boxImbuto(env, e) +
         "<div class='box scroll'><table><tr><th>Giocatore</th><th>Codice</th><th>Livello</th><th>Monete</th><th>Iscritto</th><th>Ultimo salvataggio</th><th>Regali</th><th>Ruolo</th></tr>" + righe + "</table></div>";
       return new Response(html, { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY" } });

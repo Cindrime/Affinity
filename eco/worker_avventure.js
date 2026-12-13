@@ -1,6 +1,7 @@
 import {eventi} from "./eventi_5a.js";
 // Punto d’ingresso del Worker. Le avventure usano le classi e i dati esistenti
 // (stessi nomi dei Durable Object e stessi ID), con rotte editoriali dedicate.
+import { adminBadge } from './badge_6a.js';
 import { percorsoUtente } from './percorsi.js';
 import { percentualiHttp, taraturaPrivata } from './affinita.js';
 import { limitaPubbliche } from './limiti_5a.js';
@@ -32,6 +33,7 @@ export class Utenti extends Account {
   async fetch(req) {
     const url = new URL(req.url), rotta = url.pathname;
     if (rotta==="/api/eventi" || rotta==="/api/admin/eventi") return eventi(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
+    if (rotta === '/api/admin/badge') return adminBadge(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     const editor = admin.get(rotta), tappa = rotta === '/api/acc/espansione-tappa';
     const catalogo = rotta === '/api/acc/espansioni', rimuovi = rotta === '/api/acc/elimina-account';
     if (!editor && !tappa && !catalogo && !rimuovi) return super.fetch(req);
@@ -100,6 +102,7 @@ export default {
     const percorso = url.pathname;
     if (percorso.startsWith('/condividi/')) return paginaCondivisione(req, env, percorso);
     if (percorso==="/api/eventi" || percorso==="/api/admin/eventi") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso === '/api/admin/badge') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     // Diario di Surrexi nelle 6 lingue (11/12/2026): le build uscite non dicono la lingua quando lo chiedono,
     // quindi si ricorda (in sottofondo, solo un'impronta dell'indirizzo) la lingua di gioco che l'app usa
     // nelle altre chiamate: partite, account, motori delle lingue. La richiesta si copia prima di inoltrarla.

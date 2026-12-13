@@ -1,4 +1,5 @@
 import {calendario} from "./fasce_tornei.js";
+import { conta, piazzamento } from "./badge_6a.js";
 // Lato Utenti (account): saldo del server, espansioni comprate e tornei online.
 // cx = { st, ora, token, uid, nick, rac(percorso, corpo?) }  — rac parla con la Raccolta con la chiave interna.
 import { enigmi as catalogo, rispostaEsatta, inLingua, linguaValida } from "./percorsi.js";
@@ -783,6 +784,7 @@ async function premia(txn, t, ora) {
   // I rivali simulati restano in classifica, ma le monete del montepremi vanno solo ai giocatori
   // veri, in ordine tra loro: chi segue un rivale prende il premio del posto che il rivale occupa.
   const veri = classificaSenzaRivali(t, classifica);
+  for (const g of veri) await conta(txn,g.id,"gara:"+t.id,{tornei:1,...piazzamento(g.posizione)},ora);
   const quote = C.distribuisciPremi(veri, premi), mostrate = {...C.distribuisciPremi(classifica, premi), ...quote};
   for (const [id, m] of Object.entries(quote)) if (m > 0)
     await L.muoviTxn(txn, id, { chiave: "tp:" + id + ":" + t.id, tipo: "torneo-premio", monete: m, rif: t.id, nota: "piazzamento nel torneo" }, ora);
