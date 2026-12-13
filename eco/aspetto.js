@@ -1,4 +1,5 @@
-import { verifica } from './nuovi.js';
+import {salvaRegole,leggiRegistro,impostazioniApp} from './registro_regole.js';
+import { verifica, valori } from './nuovi.js';
 // «Modifica aspetto» (6/12/2026): dal pannello admin si cambia un'immagine o una scritta del gioco
 // senza una nuova build. L'admin scrive cosa vuole, vede l'anteprima (immagini con FLUX sul pod,
 // scritte con Workers AI), e se approva la nuova versione arriva a tutti i giocatori.
@@ -46,6 +47,7 @@ export class Aspetto extends DurableObject {
       if (this.env?.ASPETTO && !this.env.ECO_TEST) await Interruttori.accendiRegoleUnaVolta(st, (b) => this.fetch(new Request("https://x/approva-regola", { method: "POST", body: JSON.stringify(b) })));
     }
     if (u.pathname === "/manifesto") return Response.json(await this.manifesto());
+    if (u.pathname === "/registro-regole") return J(await leggiRegistro(st));
     if (u.pathname === "/registro") return Response.json({ registro: (await st.get("registro")) || [] });
     if (u.pathname.startsWith("/img/")) {
       const v = await st.get("img:" + u.pathname.slice(5));
@@ -124,7 +126,9 @@ export class Aspetto extends DurableObject {
     pulisciTemi(m);
     m.versione = (m.versione || 0) + 1;
     m.aggiornato = ora;
-    await st.put("manifesto", m);
+    if (u.pathname === "/regole-nuovi" || b.tipo === "regola" || u.pathname === "/approva-regola")
+      await st.transaction(tx=>salvaRegole(tx,"manifesto",m,"regole",{...valori(),...impostazioniApp()},x=>({...valori(x.regole),...impostazioniApp(x.regole)})));
+    else await st.put("manifesto", m);
     // le immagini non più usate si cancellano (il registro tiene solo il testo); quelle del catalogo
     // appena caricate (meno di un giorno) restano, perché la bozza che le userà può ancora arrivare
     const usate = new Set([...Object.values(m.immagini).map((x) => x.v), ...immaginiCatalogo(m), ...immaginiTemi(m)]);

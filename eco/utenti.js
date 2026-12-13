@@ -1,3 +1,4 @@
+import {salvaRegole} from './registro_regole.js';
 import {messaggiFasce} from './stati_fasce.js';
 import {bonusOrario} from './bonus_orario_5a.js';
 import {calendario, orariLocali} from "./fasce_tornei.js";
@@ -1233,7 +1234,7 @@ export async function adminEconomia(cx, b) {
     if (vuole && b.conferma !== "ATTIVA") return no("Per attivare scrivi conferma: «ATTIVA». Fallo solo dopo la verifica completa.");
     cfg.scritture = vuole;
     cfg.audit = [...(cfg.audit || []), { t: iso(ora), chi: cx.nick || "admin", scritture: vuole, nota: String(b.nota || "").slice(0, 200) }].slice(-50);
-    await st.put("cfg:eco", cfg);
+    await st.transaction(tx=>salvaRegole(tx,"cfg:eco", cfg,'economia',{scritture:false}));
   }
   let giocatore = null;
   if (b.nick) {

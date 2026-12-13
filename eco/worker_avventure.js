@@ -22,6 +22,7 @@ import {accessi} from './accessi_admin.js';
 import {rapportoMonete} from './rapporto_monete.js';
 import {modalitaSettimana} from './modalita_settimana.js';
 import {consiglio} from './enigma_consigliato.js';
+import {registroRegole} from './registro_regole.js';
 import {eventi} from "./eventi_5a.js";
 import { diretta } from './sfida_diretta.js';
 const richiestaSfida = u => u.pathname === '/api/admin/sfida-diretta' || (u.pathname.startsWith('/e/') && u.searchParams.has('avvio') && u.searchParams.get('formato') === 'json');
@@ -92,6 +93,7 @@ export class Utenti extends Account {
     if (rotta==="/api/admin/accessi-admin" || rotta==="/interno/accesso-pannello") return accessi(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
     if (rotta==="/api/admin/modalita-settimana" || rotta==="/api/modalita-settimana") return modalitaSettimana(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
     if (rotta==="/api/admin/enigma-consigliato" || rotta==="/api/enigma-consigliato") return consiglio(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
+    if (rotta==="/api/admin/registro-regole") return registroRegole(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.env);
     if (rotta==="/api/eventi" || rotta==="/api/admin/eventi") return eventi(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
     if (rotta === '/api/admin/bonus-orario') return adminBonus(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     if (rotta === '/api/caso-settimana') return casoSettimana(req,this.ctx.storage,this.env,this.adesso());
@@ -203,6 +205,7 @@ export default {
     if (percorso==="/api/admin/accessi-admin") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso==="/api/admin/modalita-settimana" || percorso==="/api/modalita-settimana") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso==="/api/admin/enigma-consigliato" || percorso==="/api/enigma-consigliato") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso==="/api/admin/registro-regole") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso==="/api/eventi" || percorso==="/api/admin/eventi") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso === '/api/admin/bonus-orario') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     if (percorso === '/api/caso-settimana') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);

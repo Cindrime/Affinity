@@ -1,3 +1,4 @@
+import {salvaRegole} from './registro_regole.js';
 import {lettura,invalida} from './cache_pubblica.js';
 import base from "./eventi_5a.json" with {type:"json"};
 import {FESTE,romaGiorno} from "./temi_feste.js";
@@ -51,7 +52,9 @@ export async function eventi(req,st,token,ora) {
     if (!f || !await st.transaction(async tx=>{
       const c=aggiorna(await tx.get(key)||base,f);
       if (!c) return false;
-      await tx.put(key,c);
+      const stati=x=>({attivo:x.attivo,...Object.fromEntries((x.eventi??[]).map((e,i)=>['evento'+i,e.attivo]))});
+      const defaultEventi=Object.fromEntries(c.eventi.map((e,i)=>['evento'+i,false]));
+      await salvaRegole(tx,key,c,'calendario',{attivo:false,...defaultEventi},x=>stati(x.eventi?x:base));
       return true;
     })) return new Response("Controlla codice, sei nomi, date e premio.",{status:400});
     invalida(st,"eventi");
