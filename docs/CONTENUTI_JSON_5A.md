@@ -13,6 +13,10 @@ Su `main` al commit `8d925c01` ci sono 513 file JSON. L’[indice iniziale](http
 
 Il server accetta anche la chiave storica `versione` nei contenuti scaricati. Se sono presenti entrambe devono coincidere. Per le liste l’indice indica il formato atteso e il lettore controlla la struttura. Il nuovo indice della bozza ha a sua volta `version` 1.
 
+## Ripristino del calendario
+
+Il ripristino usa la stessa base del pannello. Il calendario deve indicare `versione` 1 e, se presente, `version` 1. Se la versione o i campi necessari sono incompatibili, il server risponde con 503 senza modificare le bozze o svuotare la cache. Se il calendario è valido, il ripristino disattiva gli eventi conservandone i dati. [Prove sul ripristino](../test/ripristino_eventi_5a.test.mjs)
+
 ## Rigenerare le categorie e le difficoltà
 
 I [due strumenti](../strumenti/catalogo_enigmi_5a.py) accettano il catalogo con `version` 1. Se il campo manca, cercano la versione di `enigmi.json` in `versioni_cataloghi.json` nella stessa cartella. Se i dati sono incompatibili, si fermano prima di aprire il file di uscita. I risultati conservano sia `version` sia `versione`.

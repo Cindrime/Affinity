@@ -1,6 +1,7 @@
 import {invalida} from "./cache_pubblica.js";
 import {valori} from './nuovi.js';
-import eventi from './eventi_5a.json' with {type:'json'};
+import {perId} from './interruttori.js';
+import {ripristinaEventi} from './ripristino_eventi_5a.js';
 
 const sezioni = new Map([
   ['badge',['Badge automatici','config:badge6']],
@@ -37,10 +38,8 @@ export async function ripristina(req,st,token,env) {
       method:'POST',body:JSON.stringify({version:1,campi:valori()})}));
     if (!r.ok) return new Response(null,{status:503});
   } else if (id==='eventi') {
-    await st.transaction(async tx=>{
-      const c=await tx.get(key);
-      if (c) await tx.put(key,{...c,attivo:eventi.attivo,eventi:c.eventi.map(e=>({...e,attivo:false}))});
-    });
+    if (!await ripristinaEventi(st,key,perId.get('eventi')?.base))
+      return new Response(null,{status:503});
   } else {
     // Solo chiavi di configurazione. Il lettore riprende i valori di fabbrica.
     await st.delete(key);
