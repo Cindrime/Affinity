@@ -35,6 +35,7 @@ export const INTERRUTTORI = [
   { id: "posta-daily", sezione: "giocatori", nome: "Promemoria Daily in posta", cosa: "Avvisa una volta al giorno chi ha saltato il Daily di ieri, senza premi.", dove: "utenti", chiave: "cfg:posta-daily:v1", campo: "attivo", base: { version: 1 }, predefinito: true, inArrivo: "PR 403" },
   { id: "filtro-nick", sezione: "giocatori", nome: "Elenco nickname offensivi", cosa: "Controlla i nomi interi con la lista breve scelta nel pannello.", dove: "utenti", chiave: "cfg:filtro-nick:v1", campo: "attivo", base: { version: 1 }, predefinito: true, inArrivo: "PR 404" },
   { id: "retro-badge", sezione: "giocatori", nome: "Assegnazione badge precedenti", cosa: "Abilita il pulsante per assegnare i badge già maturati, con conferma.", dove: "utenti", chiave: "cfg:retro-badge:v1", campo: "attivo", base: { version: 1 }, predefinito: true, delicato: true, inArrivo: "PR 406" },
+  { id: "frase-giorno", sezione: "giocatori", nome: "Frase del giorno", cosa: "Pubblica una frase al giorno a mezzanotte di Roma.", dove: "utenti", chiave: "cfg:frase-giorno:v1", campo: "attivo", base: { version: 1 }, predefinito: true, inArrivo: "PR 408" },
   // ---------------------------------------------------------------- modalità (carte di modalita_hub.dart)
   carta("detective", "Detective", "Carta «Detective»: i gialli di Surrexi."),
   carta("avventura", "Avventura", "Carta «Avventura»: mondi e costellazioni."),

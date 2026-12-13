@@ -10,6 +10,7 @@ import {pannello_amici} from './limite_amici_5a.js';
 import {pannello_club} from './limite_club_5a.js';
 import {ripristina} from "./ripristino_regole.js";
 import {pannelloCache} from './cache_pubblica.js';
+import {fraseGiorno} from "./frase_giorno_5a.js";
 import {eventi} from "./eventi_5a.js";
 import { diretta } from './sfida_diretta.js';
 const richiestaSfida = u => u.pathname === '/api/admin/sfida-diretta' || (u.pathname.startsWith('/e/') && u.searchParams.has('avvio') && u.searchParams.get('formato') === 'json');
@@ -61,6 +62,7 @@ export class Utenti extends Account {
       }
       return risposta;
     }
+    if (rotta==="/api/frase-del-giorno") return fraseGiorno(req,this.ctx.storage,this.adesso());
     if (rotta==="/api/eventi" || rotta==="/api/admin/eventi") return eventi(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
     if (rotta === '/api/admin/bonus-orario') return adminBonus(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     if (rotta === '/api/caso-settimana') return casoSettimana(req,this.ctx.storage,this.env,this.adesso());
@@ -148,6 +150,7 @@ export default {
     if (percorso==="/api/admin/cache/daily") return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(req);
     if (percorso==="/api/admin/cache/eventi" || percorso==="/api/admin/cache/classifica")
       return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso==="/api/frase-del-giorno") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso==="/api/eventi" || percorso==="/api/admin/eventi") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso === '/api/admin/bonus-orario') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     if (percorso === '/api/caso-settimana') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
