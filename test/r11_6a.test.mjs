@@ -1,8 +1,11 @@
+import {mkdtemp,writeFile,readFile,readdir,unlink,rmdir} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import test from "node:test";
 import assert from "node:assert/strict";
 import {crea,storage} from './ambiente.mjs';
 import {Archivio} from '../worker.js';
-test('due archivi vuoti, ripristino e verifica dei valori',async()=>{
+test('due archivi vuoti, ripristino e verifica dei valori',async t=>{
  const a=crea(),b=crea(),st=storage();
  const ut={'u:finto':{id:'finto',nick:'prova'},'d:finto':{dati:{nativa:{punti:37}}}};
  const rac={'q:1':{testo:'Esempio'}};
@@ -12,9 +15,18 @@ test('due archivi vuoti, ripristino e verifica dei valori',async()=>{
  const sorgente=new Archivio({storage:st},a.env);
  const salva=await (await sorgente.fetch(richiesta('backup'))).json();
  assert.ok(!salva.backup.errori);
- const copia=new Archivio({storage:st},b.env);
+ const dir=await mkdtemp(join(tmpdir(),'ripristino-5a-'));
+ const file=join(dir,'backup.json');
+ t.after(async()=>{ await unlink(file).catch(e=>{if(e.code!=='ENOENT') throw e;}); await rmdir(dir); });
+ assert.deepEqual(await readdir(dir),[]);
+ const dati=Object.fromEntries(await st.list());
+ await writeFile(file,JSON.stringify(dati),{flag:'wx'});
+ const disco=storage();
+ await disco.put(JSON.parse(await readFile(file,'utf8')));
+ assert.deepEqual(Object.fromEntries(await disco.list()),dati);
+ const copia=new Archivio({storage:disco},b.env);
  for(const [db,v] of [[b.U,ut],[b.R,rac]]) for(const k of Object.keys(v)) assert.equal(await db.ctx.storage.get(k),undefined);
  assert.equal((await copia.fetch(richiesta('ripristina','assente'))).status,404);
  assert.equal((await copia.fetch(richiesta('ripristina'))).status,200);
- for(const [db,v] of [[b.U,ut],[b.R,rac]]) for(const k of Object.keys(v)) assert.deepEqual(await db.ctx.storage.get(k),v[k]);
+ for(const [db,v] of [[b.U,ut],[b.R,rac]]) assert.deepEqual(Object.fromEntries(await db.ctx.storage.list()),v);
 });
