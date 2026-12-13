@@ -774,7 +774,7 @@ function fraseAzioneAdmin(cosa, b) {
     case "backup-ora": return "backup fatto a mano";
     case "ripristina": return "RIPRISTINO dal backup " + id(b.data) + (b.nick ? " (solo @" + id(b.nick) + ")" : " (tutto il gioco)");
     case "catalogo-ripartisci": return "catalogo ripartito";
-    case "crea-ora-chiedi": return "chiesti enigmi nuovi a Surrexi";
+    case "crea-ora-chiedi": return "chiesti enigmi nuovi a Mira";
     case "aethra-servizio": return "servizio Surrexi cambiato";
     default:
       if (cosa.startsWith("espansion")) return cosa.replace(/-/g, " ") + (b.id ? " " + id(b.id) : "");

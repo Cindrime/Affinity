@@ -400,7 +400,7 @@ class _EspansioniAdminState extends State<_EspansioniAdmin> {
     if (att != null && att['stato'] != 'fatta') {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
-          att['stato'] == 'in_attesa' ? 'Richiesta già inviata: il pod la prende entro 10 minuti.' : 'Surrexi sta già creando il lotto (${att['quanti']} enigmi).')));
+          att['stato'] == 'in_attesa' ? 'Richiesta già inviata: il pod la prende entro 10 minuti.' : 'Mira sta già creando il lotto (${att['quanti']} enigmi).')));
       return;
     }
     final bozze = [for (final x in _dati?['pacchetti'] as List? ?? const []) if ((x as Map)['stato'] == 'bozza') x];
@@ -418,7 +418,7 @@ class _EspansioniAdminState extends State<_EspansioniAdmin> {
           TextField(controller: cat, style: const TextStyle(color: kTesto), decoration: const InputDecoration(labelText: 'Categoria (facoltativa)')),
           TextField(controller: sub, style: const TextStyle(color: kTesto), decoration: const InputDecoration(labelText: 'Sottocategoria (facoltativa)')),
           const SizedBox(height: 10),
-          for (final (v, t) in [('auto', 'Come decide Surrexi'), ('gratis', 'Per il gioco gratuito'), if (bozze.isNotEmpty) ('espansione', 'Per un\'espansione che ho creato')])
+          for (final (v, t) in [('auto', 'Come decide Mira'), ('gratis', 'Per il gioco gratuito'), if (bozze.isNotEmpty) ('espansione', 'Per un\'espansione che ho creato')])
             RadioListTile<String>(value: v, groupValue: dest, onChanged: (x) => set(() => dest = x ?? 'auto'), dense: true,
                 activeColor: kOroChiaro, title: Text(t, style: const TextStyle(color: kTesto, fontSize: 14))),
           if (dest == 'espansione')
@@ -428,7 +428,7 @@ class _EspansioniAdminState extends State<_EspansioniAdmin> {
         ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Chiedi a Surrexi', style: TextStyle(color: kOroChiaro))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Chiedi a Mira', style: TextStyle(color: kOroChiaro))),
         ],
       )),
     );
