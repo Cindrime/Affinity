@@ -8,7 +8,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'schermate/benvenuto.dart';
 import 'schermate/home.dart';
 import 'schermate/intro.dart';
+import 'schermate/partita.dart';
+import 'package:motore_gioco/motore_gioco.dart' show Modo;
 import 'servizi/aspetto_remoto.dart';
+import 'servizi/sfida_diretta.dart';
 import 'servizi/diagnostica.dart';
 import 'servizi/grafica_nuova.dart';
 import 'servizi/dati.dart';
@@ -92,6 +95,10 @@ class _AvvioState extends State<_Avvio> {
   /// Vero quando home o intro sono già state mostrate.
   bool _aperto = false;
 
+  /// Enigma di un link di sfida aperto alla prima installazione (PR 241, interruttore «Sfida diretta»):
+  /// chi arriva da un link lo gioca subito, poi trova la Benvenuto per scegliere ospite o account.
+  String? _sfida;
+
   // nei test il gioco arriva già caricato e non si aspetta nulla
   late final Future<Gioco> _g = widget.gioco ?? _carica();
 
@@ -102,7 +109,10 @@ class _AvvioState extends State<_Avvio> {
     final prima = !(prefs.getBool(_chiaveLogoVisto) ?? false);
     final minimo = prima ? 2600 : AspettoRemoto.regola<int>('avvio.ms', 1600).clamp(0, 6000);
     final l = await Future.wait<Object>([Gioco.carica(), Future<void>.delayed(Duration(milliseconds: minimo)).then((_) => 0)]);
-    if (prima) await prefs.setBool(_chiaveLogoVisto, true);
+    if (prima) {
+      _sfida = await sfidaIniziale(l.first as Gioco).timeout(const Duration(seconds: 2), onTimeout: () => null);
+      await prefs.setBool(_chiaveLogoVisto, true);
+    }
     return l.first as Gioco;
   }
 
@@ -123,7 +133,9 @@ class _AvvioState extends State<_Avvio> {
             // partita guidata (build 686: la guida partiva prima della scelta). Un account appena creato che
             // non l'ha ancora giocata (app chiusa o riaperta subito dopo) la ritrova qui.
             schermata = !g.account.registrato
-                ? KeyedSubtree(key: const ValueKey('benvenuto'), child: SchermataBenvenuto(gioco: g))
+                ? KeyedSubtree(
+                    key: const ValueKey('benvenuto'),
+                    child: _ApriSfida(gioco: g, id: _sfida, child: SchermataBenvenuto(gioco: g)))
                 : SchermataIntro.dopoLaScelta(g)
                     ? SchermataIntro(key: const ValueKey('intro'), gioco: g, dopo: SchermataHome(gioco: g))
                     : KeyedSubtree(key: const ValueKey('gioco'), child: SchermataHome(gioco: g));
@@ -145,4 +157,34 @@ class _AvvioState extends State<_Avvio> {
           return AnimatedSwitcher(duration: const Duration(milliseconds: 450), child: schermata);
         },
       ));
+}
+
+/// Apre una volta sola l'enigma del link di sfida sopra la schermata che avvolge (PR 241).
+class _ApriSfida extends StatefulWidget {
+  final Gioco gioco;
+  final String? id;
+  final Widget child;
+  const _ApriSfida({required this.gioco, required this.id, required this.child});
+  @override
+  State<_ApriSfida> createState() => _ApriSfidaState();
+}
+
+class _ApriSfidaState extends State<_ApriSfida> {
+  @override
+  void initState() {
+    super.initState();
+    final id = widget.id;
+    if (id == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final g = widget.gioco;
+      final e = g.catalogo.perId(id);
+      if (e == null || g.account.registrato) return;
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) =>
+          SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: tr('ENIGMA CONDIVISO'))));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
