@@ -1,3 +1,4 @@
+import {serieRischio} from "./eco/serie_rischio_5a.js";
 import {traguardiPosta} from './eco/traguardi_posta_5a.js';
 import {bonusOrario} from './eco/bonus_orario_5a.js';
 import {riepilogoMotivi} from './eco/motivi_segnalazioni_5a.js';
@@ -4458,6 +4459,7 @@ export class Utenti extends DurableObject {
     if (p === "regali") {
       if (!soloLettura) {
         await promemoriaDaily(st, s.u, this.adesso());
+        await serieRischio(st,s.id,this.adesso());
         await this.consegnaProgrammati();
       }
       return J({ regali: (await st.get("r:" + s.id)) || [] });
