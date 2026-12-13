@@ -2,7 +2,7 @@ name: Allusive Web
 on:
   push:
     branches: [main]
-    paths: ['apps/gioco/**', 'packages/motore_gioco/**', 'strumenti/web/**', '.github/workflows/gioco-web.yml']
+    paths: ['apps/gioco/**', '!apps/gioco/assets/dati/affinita.bin', '!apps/gioco/assets/dati/motivi_affinita.gz', 'packages/motore_gioco/**', 'strumenti/web/**', '.github/workflows/gioco-web.yml']
   workflow_dispatch:
 permissions:
   contents: write
