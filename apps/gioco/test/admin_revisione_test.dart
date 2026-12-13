@@ -126,6 +126,17 @@ void main() {
     await tester.drag(find.byType(Scrollable).last, const Offset(0, 3000));
     await tester.pump(const Duration(milliseconds: 600));
 
+    // «Rifai»: i motivi del semaforo sono già scritti nel motivo per Surrexi
+    await tester.ensureVisible(find.widgetWithText(InkWell, 'Rifai').first);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.widgetWithText(InkWell, 'Rifai').first);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.textContaining('Semaforo: EN indizio 5: contiene la traduzione'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+    await scatta('4_rifai_motivi_semaforo');
+    await tester.tapAt(const Offset(20, 20)); // chiude senza mandare
+    await tester.pump(const Duration(milliseconds: 600));
+
     // una carta alla volta: approva, poi annulla, e la carta torna
     await tester.tap(find.text('Una alla volta'));
     await tester.pump(const Duration(milliseconds: 600));
