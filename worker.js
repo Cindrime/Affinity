@@ -16,6 +16,7 @@ import {lettura, invalida, pannelloCache} from './eco/cache_pubblica.js';
 import {promemoriaDaily} from "./eco/promemoria_daily_5a.js";
 import {offensivo,filtroAdmin} from './eco/filtro_nick_5a.js';
 import {registraBackup,rapportoBackup} from './eco/registro_backup_5a.js';
+import {rapportoMonete} from "./eco/coerenza_monete_5a.js";
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -4002,6 +4003,10 @@ export class Utenti extends DurableObject {
     if (p === "admin-registro-backup") {
       if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
       return J({attivo:(await st.get("cfg:registro-backup:v1"))?.attivo !== false});
+    }
+    if (p === "admin-coerenza-monete") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
+      return rapportoMonete(st,u.searchParams.get("dopo"));
     }
     if (p === "admin-elenco") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
@@ -7997,6 +8002,11 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         const r = await ut.fetch(new Request("https://x/api/acc/admin-registro-backup",{headers:{"x-admin":TOKEN}}));
         if (!r.ok || !(await r.json()).attivo) return J({errore:"non_trovato"},404);
         return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/registro-backup"));
+      }
+      if (cosa === "coerenza-monete") {
+        if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
+        const dopo = encodeURIComponent(u.searchParams.get("dopo") || "");
+        return ut.fetch(new Request("https://x/api/acc/admin-coerenza-monete?dopo="+dopo,{headers:{"x-admin":TOKEN}}));
       }
       if (cosa === "backup-elenco") return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/elenco"));
       if (cosa === "backup-ora" && req.method === "POST") return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/backup", { method: "POST", body: JSON.stringify({ data: oggiRoma() + "-" + new Date().toISOString().slice(11, 16).replace(":", "") }) }));
