@@ -12,6 +12,7 @@ import * as Cervello from "./eco/cervello.js";
 import { MODELLI_TESTO_APERTI, testoRisposta } from "./eco/modelli_aperti.js";
 import * as DiarioLingue from "./eco/diario_lingue.js";
 import * as Semaforo from "./eco/semaforo.js";
+import * as Imbuto from "./eco/imbuto.js";
 import * as EcoU from "./eco/utenti.js";
 import * as EcoL from "./eco/ledger.js";
 import * as EcoC from "./eco/config.js";
@@ -768,6 +769,19 @@ function fraseAzioneAdmin(cosa, b) {
   }
 }
 
+// Riquadro «Nuovi giocatori» della pagina /api/admin: imbuto, link di sfida e link App Store (dicembre 2026).
+async function boxImbuto(env, e) {
+  let d;
+  try { d = await (await env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/imbuto-int/riepilogo"))).json(); } catch (err) { return ""; }
+  const pc = (v) => (v == null ? "—" : v + "%"), t = d.totale, l = d.link.totale;
+  const righe = d.righe.map((r) => "<tr><td>" + e(r.giorno) + "</td><td>" + r.inst + (r.web ? " <small>(" + r.web + " web)</small>" : "") + "</td><td>" + r.gioc + "</td><td>" + r.trov + "</td><td>" + (r.g2Pronto ? r.g2 : "<small>in corso</small>") + "</td><td>" + (r.g7Pronto ? r.g7 : "<small>in corso</small>") + "</td></tr>").join("");
+  return "<div class=box><h2>📈 Nuovi giocatori (ultimi " + d.giorni + " giorni)</h2>" +
+    "<p>Installazioni <b>" + t.inst + "</b> (" + t.web + " dal browser) · prima partita <b>" + pc(d.percentuali.gioc) + "</b> · prima parola trovata <b>" + pc(d.percentuali.trov) + "</b> · tornati il giorno dopo <b>" + pc(d.percentuali.g2) + "</b> · ancora attivi dopo 7 giorni <b>" + pc(d.percentuali.g7) + "</b></p>" +
+    "<p><small>Solo conteggi anonimi per giorno di installazione (ora di Roma). Le percentuali dei ritorni contano solo i giorni già conclusi." + (d.ricostruzione ? " Sto ancora leggendo gli eventi passati: ne mancano " + d.ricostruzione.mancano + "." : "") + "</small></p>" +
+    (righe ? "<div class=scroll><table><tr><th>Giorno</th><th>Installati</th><th>Prima partita</th><th>Prima parola</th><th>Giorno dopo</th><th>Dopo 7 giorni</th></tr>" + righe + "</table></div>" : "<p>Ancora nessun dato.</p>") +
+    "<h2>🔗 Link di sfida</h2><p>Pagine aperte <b>" + l.visite + "</b> · anteprime dei social " + l.anteprime + " · tocchi: apri l'app <b>" + l.app + "</b>, gioca nel browser <b>" + l.web + "</b>, App Store <b>" + l.store + "</b></p>" +
+    "<form method=post><input type=hidden name=azione value=appstore><label>Link App Store nella pagina sfida (vuoto = tasto nascosto)</label><input name=url value=\"" + e(d.appStore) + "\" style='width:100%'><button>Salva</button></form></div>";
+}
 const registraAzioneAdmin = (stub, ctx, chi, azione) => {
   ctx.waitUntil(stub.fetch(new Request("https://x/api/aehtra/log-azione", {
     method: "POST",
@@ -1952,6 +1966,10 @@ export class Raccolta extends DurableObject {
       if (req.method === "POST") { let b = {}; try { b = await req.json(); } catch (e) {} await st.put("versione", { nome: String(b.nome || "").slice(0, 20), build: Math.floor(+b.build || 0), note: String(b.note || "").slice(0, 400), quando: new Date().toISOString() }); }
       return Response.json({ versione: (await st.get("versione")) || null });
     }
+    if (pth.startsWith("/api/imbuto-int/")) {
+      const r = await Imbuto.rotteImbuto(this.ctx.storage, pth, req);
+      if (r) return r;
+    }
     if (pth === "/api/uso") {
       // beta: quante volte si apre ogni modalità (per giorno), per capire cosa piace
       const st = this.ctx.storage;
@@ -2222,6 +2240,9 @@ export class Raccolta extends DurableObject {
         let arr; try { arr = await req.json(); } catch (e) { return new Response("json", { status: 400 }); }
         if (!Array.isArray(arr)) arr = [arr];
         arr = arr.filter((x) => x && typeof x === "object" && !feedbackAllusive(x.tipo)).slice(0, 300);
+        // «avvio» (build nuove, una volta al giorno) serve solo all'imbuto dei nuovi giocatori: non va nel registro
+        const avvii = arr.filter((x) => x.tipo === "avvio");
+        arr = arr.filter((x) => x.tipo !== "avvio");
         let n = (await st.get("eN")) || 0; const ora = new Date().toISOString();
         for (let i = 0; i < arr.length; i += 100) {
           const lotto = {};
@@ -2231,6 +2252,8 @@ export class Raccolta extends DurableObject {
         await st.put("eN", n);
         if (arr.length > 0) await st.put("eData", new Date().toISOString());
         try { await this.aggiornaMappa(arr); } catch (e) {}
+        // imbuto: prima gli «avvio» (dicono se il telefono aveva già l'app), poi gli eventi del registro non ancora contati (compresi questi)
+        try { await Imbuto.contaEventi(st, avvii.map((x) => ({ ...x, ricevuto: ora }))); await Imbuto.recupera(st); } catch (e) {}
         return Response.json({ n, salvati: arr.length });
       }
       const parametri = new URL(req.url).searchParams;
@@ -6310,14 +6333,26 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
 <p>Se il tasto non funziona: apri Allusive → <b>Amici</b> e scrivi questo codice.</p></div></body></html>`;
       return new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } });
     }
-    // idea 6: link per condividere un enigma (chi non ha l'app vede come giocarlo)
+    // idea 6 + imbuto (dicembre 2026): link per sfidare un amico su un enigma, nella lingua di chi lo apre,
+    // con anteprima per i social. Apre l'app se c'è, altrimenti il gioco nel browser (anche da ospite) o l'App Store.
     if (u.pathname.startsWith("/e/")) {
       const id = decodeURIComponent(u.pathname.slice(3)).replace(/[^\w.-]/g, "").slice(0, 80);
-      const html = `<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Una sfida su Allusive</title>
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0d1020;color:#f3ecff;font-family:system-ui,sans-serif;text-align:center}
-.c{max-width:420px;padding:28px}h1{color:#e9c88d;font-family:Georgia,serif;letter-spacing:.08em}code{display:block;margin:18px 0;padding:14px;border:1px solid #8a7049;border-radius:12px;background:#1b1738;color:#f6d999;font-size:17px;word-break:break-all}p{color:#c9c0e6;line-height:1.5}</style></head>
-<body><div class="c"><h1>Allusive</h1><p>Un amico ti sfida a trovare la parola nascosta di questo enigma.</p><code>${id}</code><a style="display:block;margin:14px 0;padding:16px;border-radius:14px;background:linear-gradient(#f3dfb0,#c9a46a);color:#21132a;font-weight:800;font-size:18px;text-decoration:none" href="affinity://enigma/${encodeURIComponent(id)}">Gioca in Allusive</a><p>Se il tasto non funziona: apri Allusive → <b>Amici</b> → <b>Gioca un enigma condiviso</b> e incolla questo codice.</p></div></body></html>`;
-      return new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } });
+      const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
+      const robot = Imbuto.eRobot(req);
+      if (ctx && ctx.waitUntil) ctx.waitUntil(rac.fetch(new Request("https://x/api/imbuto-int/link", { method: "POST", body: JSON.stringify({ cosa: robot ? "anteprime" : "visite" }) })).catch(() => {}));
+      let appStore = Imbuto.APP_STORE_PREDEFINITO;
+      try { appStore = (await (await rac.fetch(new Request("https://x/api/imbuto-int/app-store"))).json()).appStore; } catch (e) {}
+      const html = Imbuto.paginaSfida({ id, lingua: Imbuto.linguaVisitatore(req), origine: u.origin, appStore });
+      return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", vary: "accept-language" } });
+    }
+    if (u.pathname === "/.well-known/apple-app-site-association" || u.pathname === "/apple-app-site-association") {
+      return J(Imbuto.associazioneApple());
+    }
+    if (u.pathname === "/api/imbuto/link" && req.method === "POST") {
+      if (+(req.headers.get("content-length") || 0) > 200) return new Response("grande", { status: 413 });
+      let b = {}; try { b = JSON.parse(await req.text()); } catch (e) {}
+      if (!Imbuto.CLIC.includes(b.cosa)) return J({ errore: "cosa" }, 400);
+      return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/imbuto-int/link", { method: "POST", body: JSON.stringify({ cosa: b.cosa }) }));
     }
     if (u.pathname === "/api/difficolta/ricostruisci" && req.method === "POST") {
       if (u.searchParams.get("k") !== TOKEN) return J({ errore: "non autorizzato" }, 401);
@@ -7618,6 +7653,16 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       }
       if (cosa === "errori") return rac.fetch(new Request("https://x/api/errori", req.method === "POST" ? { method: "POST", body: await req.text() } : undefined));
       if (cosa === "uso") return rac.fetch(new Request("https://x/api/uso"));
+      // imbuto dei nuovi giocatori + link di sfida (GET); POST {appStore} cambia il link dell'App Store ("" = nascosto)
+      if (cosa === "imbuto") {
+        if (req.method === "POST") {
+          const corpo = await req.json().catch(() => ({}));
+          const r = await rac.fetch(new Request("https://x/api/imbuto-int/app-store", { method: "POST", body: JSON.stringify({ url: corpo.appStore }) }));
+          if (r.ok) registraAzioneAdmin(rac, ctx, chiAdmin, "link App Store della pagina sfida: " + (String(corpo.appStore || "").trim() || "nascosto"));
+          if (!r.ok) return r;
+        }
+        return rac.fetch(new Request("https://x/api/imbuto-int/riepilogo"));
+      }
       if (cosa === "versione" && req.method === "POST") return rac.fetch(new Request("https://x/api/versione", { method: "POST", body: await req.text() }));
       if (cosa === "export") {
         // idea 42: tutti i giocatori in CSV (si apre con Excel o Numbers)
@@ -7651,7 +7696,11 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (req.method === "POST") {
         const f = await req.formData();
         const chi = String(f.get("nick") || "");
-        if (f.get("azione") === "ruolo") {
+        if (f.get("azione") === "appstore") {
+          const r = await env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/imbuto-int/app-store", { method: "POST", body: JSON.stringify({ url: String(f.get("url") || "") }) }));
+          const x = await r.json();
+          avviso = r.ok ? (x.appStore ? "Link App Store della pagina sfida: " + x.appStore : "Tasto App Store nascosto dalla pagina sfida.") : "Errore: " + (x.errore || r.status);
+        } else if (f.get("azione") === "ruolo") {
           const r = await ut.fetch(new Request("https://x/api/acc/admin-ruolo", { method: "POST", headers: { "x-admin": TOKEN }, body: JSON.stringify({ nick: chi, admin: f.get("admin") === "1" }) }));
           const x = await r.json();
           avviso = x.ok ? (x.admin ? "⭐ @" + chi + " ora è admin: nell'app vede la sezione Admin." : "@" + chi + " non è più admin.") : "Errore: " + (x.errore || r.status);
@@ -7673,6 +7722,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       const html = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><meta name=robots content=noindex><title>Allusive admin</title><style>body{font:15px system-ui;background:#09091a;color:#f8f3ff;padding:14px;max-width:1100px;margin:auto}h1,h2{font-family:Georgia,serif;color:#ffefc9;font-weight:600}.box{border:1px solid #b68b57;border-radius:16px;padding:14px;background:#16132d;margin:12px 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #2e2860;padding:8px;text-align:left;vertical-align:top}th{color:#e9c88d}small{color:#c0bbda}label{display:block;margin:8px 0 4px;color:#c0bbda}select,input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #4e4392;background:#110e26;color:#f8f3ff;font-size:15px}button{margin-top:12px;padding:12px 18px;border:1px solid #ffdf9a;border-radius:12px;background:linear-gradient(#f9e3b1,#c69755);color:#21132a;font-weight:800;font-size:16px;cursor:pointer}.ok{background:#1e3a2c;border:1px solid #66e9ae;padding:10px;border-radius:10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.scroll{overflow-x:auto}</style>" +
         "<h1>Allusive · Account (" + d.totale + ")</h1>" + (avviso ? "<p class=ok>" + e(avviso) + "</p>" : "") +
         "<div class=box><h2>🎁 Manda un regalo</h2><form method=post><div class=grid><div><label>A chi</label><select name=nick>" + scelte + "</select></div><div><label>Monete</label><input name=monete type=number min=0 max=100000 value=100></div><div><label>Gettoni indizio</label><input name=gettoni type=number min=0 max=100 value=0></div><div><label>Scudi serie (max 3)</label><input name=scudi type=number min=0 max=3 value=0></div><div><label>Oggetto (facoltativo)</label><select name=oggetto>" + oggetti + "</select></div></div><label>Messaggio (facoltativo)</label><input name=messaggio maxlength=140 placeholder='Grazie per giocare ad Allusive!'><button>Invia regalo</button></form></div>" +
+        await boxImbuto(env, e) +
         "<div class='box scroll'><table><tr><th>Giocatore</th><th>Codice</th><th>Livello</th><th>Monete</th><th>Iscritto</th><th>Ultimo salvataggio</th><th>Regali</th><th>Ruolo</th></tr>" + righe + "</table></div>";
       return new Response(html, { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY" } });
     }
