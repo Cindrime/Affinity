@@ -1,4 +1,5 @@
 import * as Fasce from "./eco/fasce_tornei.js";
+import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
 import { quadro, pannello } from './eco/nuovi.js';
 import * as Rivali from "./eco/rivali.js";
@@ -745,6 +746,7 @@ function fraseAzioneAdmin(cosa, b) {
   switch (cosa) {
     case "enigma": return "enigma " + id(b.id) + " " + (statoEnigma[b.stato] || "→ " + id(b.stato));
     case "rifai": return "enigma " + id(b.id) + " mandato a rifare";
+    case "interruttori": return Interruttori.frase(b);
     case "elimina": return "enigma " + id(b.id) + " eliminato";
     case "segnala": return "enigma " + id(b.id) + " segnalato";
     case "catalogo-segnala": return "enigma del catalogo " + id(b.id) + " segnalato";
@@ -3910,6 +3912,11 @@ export class Utenti extends DurableObject {
     let b = {};
     if (req.method === "POST") { try { b = JSON.parse(await req.text()); } catch (e) { return J({ errore: "json" }, 400); } }
     if (p === "admin-fasce") return Fasce.impostazioni(st,req,b,TOKEN);
+    // Interruttori del pannello admin (eco/interruttori.js): quelli salvati in questo Durable Object
+    if (p === "admin-interruttori") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
+      return Interruttori.nelDO(st, "utenti", req, b);
+    }
     if (p === "admin-programmati") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
       let l = (await st.get("rprog")) || [];
@@ -7670,6 +7677,23 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         });
       }
       if (cosa === "registro") return rac.fetch(new Request("https://x/api/aehtra/log-elenco"));
+      // Interruttori (13/12/2026): tutte le funzioni accendibili in un solo elenco, dovunque siano salvate
+      if (cosa === "interruttori") {
+        const verso = (stub, testa) => (percorso, opz = {}) => stub.fetch(new Request("https://x" + percorso, { ...opz, headers: testa }));
+        const fetchers = {
+          utenti: verso(ut, { "x-admin": TOKEN }),
+          raccolta: verso(rac, { "x-admin": TOKEN }),
+          aspetto: verso(env.ASPETTO.get(env.ASPETTO.idFromName("aspetto")), {}),
+        };
+        if (req.method === "POST") {
+          const corpo = await req.json().catch(() => null);
+          const esito = await Interruttori.cambia(env, fetchers, corpo, chiAdmin);
+          if (esito.errore) return J({ errore: esito.errore }, esito.status || 400);
+          if (fraseRegistro) registraAzioneAdmin(rac, ctx, chiAdmin, fraseRegistro);
+          return J(esito);
+        }
+        return J(await Interruttori.elenco(env, fetchers));
+      }
       const risposta = await (async () => {
       if (cosa === "affinita-anteprima") {
         if (req.method !== "POST") return J({errore:"Usa POST."}, 405);

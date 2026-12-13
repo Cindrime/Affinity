@@ -13,6 +13,7 @@ import '../widget/pannello_pubblicita.dart';
 import '../widget/pannello_conferma_email.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../servizi/studio_remoto.dart';
@@ -20,6 +21,7 @@ import '../tema.dart';
 import '../widget/avatar.dart';
 
 part 'admin_revisione.dart';
+part 'admin_interruttori.dart';
 
 /// Pannello admin (solo account con il ruolo admin):
 /// revisione degli enigmi creati da Surrexi e regali ai giocatori.
@@ -39,6 +41,8 @@ class SchermataAdmin extends StatefulWidget {
   final List<Map<String, dynamic>>? backupProva;
   /// Prove: come la risposta di /api/gestione/pareri.
   final Map<String, dynamic>? pareriProva;
+  /// Prove: come la risposta di /api/gestione/interruttori.
+  final Map<String, dynamic>? interruttoriProva;
   final int schedaIniziale;
   final bool dettaglio;
   const SchermataAdmin({
@@ -55,6 +59,7 @@ class SchermataAdmin extends StatefulWidget {
     this.registroProva,
     this.backupProva,
     this.pareriProva,
+    this.interruttoriProva,
     this.schedaIniziale = 0,
     this.dettaglio = false,
   });
@@ -63,7 +68,7 @@ class SchermataAdmin extends StatefulWidget {
 }
 
 class _SchermataAdminState extends State<SchermataAdmin> {
-  static const _nomi = ['Enigmi', 'Catalogo', 'Segnalati', 'Categorie', 'Pagella', 'Numeri', 'Diagnostica', 'Giocatori e regali', 'Espansioni', 'Parole', 'Surrexi', 'Casi Detective', 'Rivali di Allusive', 'Aspetto, premi e negozio', 'Registro azioni', 'Backup', 'Guadagni e pubblicità', 'Pareri dei giocatori'];
+  static const _nomi = ['Enigmi', 'Catalogo', 'Segnalati', 'Categorie', 'Pagella', 'Numeri', 'Diagnostica', 'Giocatori e regali', 'Espansioni', 'Parole', 'Surrexi', 'Casi Detective', 'Rivali di Allusive', 'Aspetto, premi e negozio', 'Registro azioni', 'Backup', 'Guadagni e pubblicità', 'Pareri dei giocatori', 'Interruttori'];
 
   List<Widget> get _pagine => [
     _Enigmi(gioco: widget.gioco, prova: widget.enigmiProva),
@@ -84,6 +89,8 @@ class _SchermataAdminState extends State<SchermataAdmin> {
     _BackupPagina(gioco: widget.gioco, prova: widget.backupProva),
     ListView(padding: const EdgeInsets.all(16), children: [PannelloPubblicita(gioco: widget.gioco)]),
     _Pareri(gioco: widget.gioco, prova: widget.pareriProva),
+    AdminInterruttori(gioco: widget.gioco, prova: widget.interruttoriProva,
+        apriPannello: (nome) { final i = _nomi.indexOf(nome); if (i >= 0) _apri(i); }),
   ];
 
   // ---- numerini (dicembre 2026): quante cose aspettano l'admin in ogni sezione, come i pallini rossi delle app
@@ -158,6 +165,33 @@ class _SchermataAdminState extends State<SchermataAdmin> {
     return 'Da guardare: ${parti.join(', ')}. I numerini rossi ti dicono dove.';
   }
 
+  /// Apre una sezione del pannello (anche dagli Interruttori: «Altre impostazioni in …»).
+  Future<void> _apri(int indice) async {
+    // Aprendo la Diagnostica gli errori di adesso diventano «visti»: il numerino riparte da zero.
+    if (indice == 6 && widget.numeriniProva == null) {
+      await widget.gioco.prefs.setString(_visteErrori, DateTime.now().toUtc().toIso8601String());
+    }
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => SchermataAdmin(gioco: widget.gioco,
+        enigmiProva: widget.enigmiProva,
+        utentiProva: widget.utentiProva,
+        segnalazioniProva: widget.segnalazioniProva,
+        segnalazioniEnigmiProva: widget.segnalazioniEnigmiProva,
+        numeriProva: widget.numeriProva,
+        pagellaProva: widget.pagellaProva,
+        catalogoProva: widget.catalogoProva,
+        numeriniProva: widget.numeriniProva,
+        registroProva: widget.registroProva,
+        backupProva: widget.backupProva,
+        pareriProva: widget.pareriProva,
+        interruttoriProva: widget.interruttoriProva,
+        schedaIniziale: indice,
+        dettaglio: true),
+    ));
+    if (mounted && !widget.dettaglio) _caricaNumerini();
+  }
+
   Widget _voce(int indice, String descrizione, IconData icona, Color accento, {String? nota, bool allarme = false}) {
     final n = _numerino(indice);
     return Padding(
@@ -184,33 +218,85 @@ class _SchermataAdminState extends State<SchermataAdmin> {
             if (n > 0 || allarme) Numerino(allarme && n == 0 ? '!' : (n > 99 ? '99+' : '$n')),
             const Icon(Icons.chevron_right_rounded, color: kOroChiaro),
           ]),
-          onTap: () async {
-            // Aprendo la Diagnostica gli errori di adesso diventano «visti»: il numerino riparte da zero.
-            if (indice == 6 && widget.numeriniProva == null) {
-              await widget.gioco.prefs.setString(_visteErrori, DateTime.now().toUtc().toIso8601String());
-            }
-            if (!mounted) return;
-            await Navigator.of(context).push(MaterialPageRoute(
-            builder: (_) => SchermataAdmin(gioco: widget.gioco,
-              enigmiProva: widget.enigmiProva,
-              utentiProva: widget.utentiProva,
-              segnalazioniProva: widget.segnalazioniProva,
-              segnalazioniEnigmiProva: widget.segnalazioniEnigmiProva,
-              numeriProva: widget.numeriProva,
-              pagellaProva: widget.pagellaProva,
-              catalogoProva: widget.catalogoProva,
-              numeriniProva: widget.numeriniProva,
-              registroProva: widget.registroProva,
-              backupProva: widget.backupProva,
-              pareriProva: widget.pareriProva,
-              schedaIniziale: indice,
-              dettaglio: true),
-            ));
-            if (mounted && !widget.dettaglio) _caricaNumerini();
-          },
+          onTap: () => _apri(indice),
         ),
       ),
     );
+  }
+
+  // Home del pannello in sezioni (13/12/2026, «pannello più professionale»): prima gli Interruttori,
+  // poi le sezioni per argomento. Ogni voce: (indice in _nomi, descrizione, icona, colore).
+  final _cercaHome = TextEditingController();
+
+  @override
+  void dispose() {
+    _cercaHome.dispose();
+    super.dispose();
+  }
+
+  static const _rosa = Color(0xFFFFC2E8), _verde = Color(0xFF8FE5BE), _lilla = Color(0xFFBBA6FF), _pesca = Color(0xFFFFA86A);
+  static const _sezioniHome = <(String, String, IconData, Color, List<(int, String, IconData, Color)>)>[
+    ('Impostazioni', 'Tutto ciò che si accende e si spegne, in un posto solo', Icons.toggle_on_rounded, _verde, [
+      (18, 'Modalità, tornei, eventi, badge, guadagni, Surrexi: acceso o spento', Icons.toggle_on_rounded, _verde),
+    ]),
+    ('Contenuti', 'Enigmi, gialli e pacchetti dello Shop', Icons.auto_awesome_rounded, kCiano, [
+      (0, 'Approva, revisiona o scarta le proposte', Icons.extension_rounded, kOroChiaro),
+      (1, 'Gestisci il catalogo pubblicato', Icons.menu_book_rounded, kCiano),
+      (2, 'Leggi e risolvi le segnalazioni', Icons.flag_rounded, Color(0xFFFF8FA8)),
+      (3, 'Valuta le nuove categorie proposte', Icons.category_rounded, _lilla),
+      (9, 'Decidi le parole sconosciute', Icons.spellcheck_rounded, _verde),
+      (11, 'Approva o rimanda i gialli del Detective', Icons.manage_search_rounded, _pesca),
+      (8, 'Crea, rivedi e pubblica espansioni', Icons.inventory_2_rounded, kOroChiaro),
+    ]),
+    ('Giocatori', 'Supporto, regali e opinioni', Icons.groups_rounded, _rosa, [
+      (7, 'Cerca giocatori, invia regali, elimina account', Icons.card_giftcard_rounded, _rosa),
+      (17, 'Stelle, commenti e foto da «Invia un parere»', Icons.reviews_rounded, kArancio),
+    ]),
+    ('Numeri e qualità', 'Statistiche, controlli e tornei', Icons.insights_rounded, _pesca, [
+      (5, 'Statistiche e uso dell’app', Icons.bar_chart_rounded, kCiano),
+      (4, 'Leggi la pagella dei contenuti', Icons.rate_review_rounded, _pesca),
+      (12, 'Rivali dei tornei: personalità e risultati', Icons.tune_rounded, kCiano),
+      (6, 'Notifiche, segnalazioni, errori e aggiornamenti', Icons.science_rounded, _lilla),
+    ]),
+    ('Guadagni e Surrexi', 'Pubblicità, acquisti e assistente', Icons.payments_rounded, kOroChiaro, [
+      (16, 'Interruttore Guadagni, video con premio, annunci, «Togli pubblicità»', Icons.campaign_rounded, _rosa),
+      (10, 'Stato e accessi Surrexi', Icons.support_agent_rounded, _verde),
+    ]),
+    ('Grafica', 'Immagini, scritte, premi e regole senza aggiornare l’app', Icons.palette_rounded, _lilla, [
+      (13, 'Crea premi, skin e bundle; cambia immagini, scritte e regole', Icons.brush_rounded, _lilla),
+    ]),
+    ('Sicurezza', 'Copie dei dati e chi ha fatto cosa', Icons.shield_rounded, _verde, [
+      (15, 'Copie di giocatori ed enigmi, ogni notte', Icons.backup_rounded, _verde),
+      (14, 'Chi ha fatto cosa nel pannello, e quando', Icons.history_rounded, kOroChiaro),
+    ]),
+  ];
+
+  Widget _voceHome((int, String, IconData, Color) v) {
+    final (i, descrizione, icona, colore) = v;
+    if (i == 15) return _voce(i, descrizione, icona, colore, nota: _notaBackup, allarme: _backupVecchio);
+    if (i == 14) return _voce(i, descrizione, icona, colore, nota: _notaRegistro);
+    return _voce(i, descrizione, icona, colore);
+  }
+
+  List<Widget> _gruppiHome() {
+    final q = _cercaHome.text.trim().toLowerCase();
+    if (q.isEmpty) {
+      return [for (final (titolo, nota, icona, colore, voci) in _sezioniHome) _gruppo(titolo, nota, icona, [for (final v in voci) _voceHome(v)], colore)];
+    }
+    final trovate = [
+      for (final (titolo, _, _, _, voci) in _sezioniHome)
+        for (final v in voci) if ('${_nomi[v.$1]} ${v.$2} $titolo'.toLowerCase().contains(q)) v,
+    ];
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (trovate.isEmpty) const Padding(padding: EdgeInsets.all(20),
+              child: Text('Nessuna sezione con questo nome. Gli interruttori si cercano dentro «Interruttori».', textAlign: TextAlign.center, style: TextStyle(color: kSmorto))),
+          for (final v in trovate) _voceHome(v),
+        ]),
+      ),
+    ];
   }
 
   Widget _gruppo(String titolo, String nota, IconData icona, List<Widget> voci, Color accento) => Padding(
@@ -252,41 +338,28 @@ class _SchermataAdminState extends State<SchermataAdmin> {
             Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
               child: ScenaDestinazione(arte: kImgArte('neurale'), accento: kCiano,
                 altezzaArte: 90, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Revisione e pubblicazione', style: serif(24)),
+                  Text('Riepilogo', style: serif(24)),
                   const SizedBox(height: 6),
                   Text(_riepilogo, style: const TextStyle(color: kSmorto, height: 1.4)),
                 ]))),
-            _gruppo('Contenuti', 'Revisione e organizzazione degli enigmi', Icons.auto_awesome_rounded, [
-              _voce(0, 'Approva, revisiona o scarta le proposte', Icons.extension_rounded, kOroChiaro),
-              _voce(1, 'Gestisci il catalogo pubblicato', Icons.menu_book_rounded, kCiano),
-              _voce(2, 'Leggi e risolvi le segnalazioni', Icons.flag_rounded, const Color(0xFFFF8FA8)),
-              _voce(3, 'Valuta le nuove categorie proposte', Icons.category_rounded, const Color(0xFFBBA6FF)),
-              _voce(9, 'Decidi le parole sconosciute', Icons.spellcheck_rounded, const Color(0xFF8FE5BE)),
-              _voce(11, 'Approva o rimanda i gialli del Detective', Icons.manage_search_rounded, const Color(0xFFFFA86A)),
-            ], kCiano),
-            _gruppo('Community', 'Supporto ai giocatori', Icons.groups_rounded, [
-              _voce(17, 'Stelle, commenti e foto da «Invia un parere»', Icons.reviews_rounded, kArancio),
-              _voce(7, 'Cerca giocatori e invia regali', Icons.card_giftcard_rounded, const Color(0xFFFFC2E8)),
-            ], const Color(0xFFFFC2E8)),
-            _gruppo('Controllo e qualità', 'Numeri, feedback e aggiornamenti', Icons.insights_rounded, [
-              _voce(4, 'Leggi la pagella dei contenuti', Icons.rate_review_rounded, const Color(0xFFFFA86A)),
-              _voce(5, 'Statistiche e uso dell’app', Icons.bar_chart_rounded, kCiano),
-              _voce(12, 'Calibra le personalità e confronta i risultati', Icons.tune_rounded, kCiano),
-              _voce(6, 'Notifiche, segnalazioni, errori e aggiornamenti', Icons.science_rounded, const Color(0xFFBBA6FF)),
-            ], const Color(0xFFFFA86A)),
-            _gruppo('Surrexi e Shop', 'Espansioni e servizio dell’assistente', Icons.auto_awesome, [
-              _voce(8, 'Crea, rivedi e pubblica espansioni', Icons.inventory_2_rounded, kOroChiaro),
-              _voce(10, 'Stato e accessi Surrexi', Icons.support_agent_rounded, const Color(0xFF8FE5BE)),
-              _voce(16, 'Interruttore Guadagni, video con premio, annunci, «Togli pubblicità»', Icons.campaign_rounded, const Color(0xFFFFC2E8)),
-            ], kOroChiaro),
-            _gruppo('Aspetto del gioco', 'Immagini e scritte nuove senza aggiornare l’app', Icons.palette_rounded, [
-              _voce(13, 'Crea premi, skin e bundle; cambia immagini e scritte', Icons.brush_rounded, const Color(0xFFBBA6FF)),
-            ], const Color(0xFFBBA6FF)),
-            _gruppo('Sicurezza', 'Copie dei dati e chi ha fatto cosa', Icons.shield_rounded, [
-              _voce(15, 'Copie di giocatori ed enigmi, ogni notte', Icons.backup_rounded, const Color(0xFF8FE5BE),
-                  nota: _notaBackup, allarme: _backupVecchio),
-              _voce(14, 'Chi ha fatto cosa nel pannello, e quando', Icons.history_rounded, kOroChiaro, nota: _notaRegistro),
-            ], const Color(0xFF8FE5BE)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+              child: TextField(
+                controller: _cercaHome,
+                onChanged: (_) => setState(() {}),
+                style: const TextStyle(color: kTesto),
+                decoration: InputDecoration(
+                  hintText: 'Cerca una sezione (es. backup, pareri, pubblicità)',
+                  prefixIcon: const Icon(Icons.search_rounded, color: kSmorto),
+                  suffixIcon: _cercaHome.text.isEmpty ? null : IconButton(tooltip: 'Cancella la ricerca',
+                      onPressed: () => setState(_cercaHome.clear), icon: const Icon(Icons.close_rounded, color: kSmorto)),
+                  filled: true,
+                  fillColor: const Color(0xFF172036),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+                ),
+              ),
+            ),
+            ..._gruppiHome(),
           ])),
       ]))),
     );
