@@ -27,7 +27,7 @@ const carta = (nome, titolo, cosa) => ({
 });
 
 export const INTERRUTTORI = [
-  { id: "posta-daily", sezione: "giocatori", nome: "Promemoria Daily in posta", cosa: "Avvisa una volta al giorno chi ha saltato il Daily di ieri, senza premi.", dove: "utenti", chiave: "cfg:posta-daily:v1", campo: "attivo", base: { version: 1 }, predefinito: true, inArrivo: "PR POSTA" },
+  { id: "posta-daily", sezione: "giocatori", nome: "Promemoria Daily in posta", cosa: "Avvisa una volta al giorno chi ha saltato il Daily di ieri, senza premi.", dove: "utenti", chiave: "cfg:posta-daily:v1", campo: "attivo", base: { version: 1 }, predefinito: true, inArrivo: "PR 403" },
   // ---------------------------------------------------------------- modalità (carte di modalita_hub.dart)
   carta("detective", "Detective", "Carta «Detective»: i gialli di Surrexi."),
   carta("avventura", "Avventura", "Carta «Avventura»: mondi e costellazioni."),
