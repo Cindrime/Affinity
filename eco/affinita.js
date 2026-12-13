@@ -35,27 +35,73 @@ export function indicizza(vocabolario, extra, base, extraVettori) {
   return { indice, norme, vettori, dimensioni };
 }
 
-function valutaCoppia(modello, target, ipotesi, segnali, privata) {
-  const { norme, vettori, dimensioni } = modello;
-  let neurale = 0;
-  if (norme[target] && norme[ipotesi]) {
-    let dot = 0;
-    const a = ipotesi * dimensioni, b = target * dimensioni;
-    for (let k = 0; k < dimensioni; k++) dot += vettori[a + k] * vettori[b + k];
-    neurale = 100 * Math.max(0, Math.min(1, dot / (norme[target] * norme[ipotesi])));
+// Ripiego per le coppie senza nessun criterio preparato (contesto, relazioni, categoria e
+// semantica tutti a zero): prima contava solo il 5% dei vettori e le parole restavano all'1-3%.
+// Ora la coppia prende quanto prende, di solito, una coppia preparata con la stessa vicinanza nei
+// vettori: punti [posizione fra le parole più vicine alla soluzione, centesimi], calcolati da
+// strumenti/affinita_ripiego/calibra.mjs sulle righe preparate. Le coppie preparate non cambiano.
+export const RIPIEGO = Object.freeze([[3,1363],[17,1304],[55,1271],[173,984],[548,893],[1732,670],[5477,500],[10000,500],[30000,0]]);
+
+export function centesimiRipiego(posizione) {
+  const p = Math.log1p(Math.max(0, posizione));
+  if (p <= Math.log1p(RIPIEGO[0][0])) return RIPIEGO[0][1];
+  for (let i = 1; i < RIPIEGO.length; i++) {
+    const a = Math.log1p(RIPIEGO[i - 1][0]), b = Math.log1p(RIPIEGO[i][0]);
+    if (p <= b) return Math.round(RIPIEGO[i - 1][1] + (p - a) * (RIPIEGO[i][1] - RIPIEGO[i - 1][1]) / (b - a));
   }
-  const componenti = [segnali & 255, (segnali >>> 8) & 255, (segnali >>> 16) & 255, segnali >>> 24, neurale];
-  if (!privata) return centesimi(...componenti);
-  return Math.min(9999, Math.max(0, Math.round(componenti.reduce((n,x,i)=>n+x*privata[i],0))));
+  return RIPIEGO[RIPIEGO.length - 1][1];
 }
 
-export function rigaPercentuali(modello, parola, evidenze) {
+function coseno(modello, target, ipotesi) {
+  const { norme, vettori, dimensioni } = modello;
+  if (!norme[target] || !norme[ipotesi]) return 0;
+  let dot = 0;
+  const a = ipotesi * dimensioni, b = target * dimensioni;
+  for (let k = 0; k < dimensioni; k++) dot += vettori[a + k] * vettori[b + k];
+  return dot / (norme[target] * norme[ipotesi]);
+}
+
+// Coseni di tutto il vocabolario con la soluzione, in ordine crescente (per contare le posizioni).
+const classifiche = new WeakMap();
+export function classifica(modello, target) {
+  let perModello = classifiche.get(modello);
+  if (!perModello) classifiche.set(modello, perModello = new Map());
+  let ordinati = perModello.get(target);
+  if (!ordinati) {
+    ordinati = new Float64Array(modello.norme.length);
+    for (let i = 0; i < ordinati.length; i++) ordinati[i] = coseno(modello, target, i);
+    ordinati.sort();
+    if (perModello.size >= 8) perModello.delete(perModello.keys().next().value);
+    perModello.set(target, ordinati);
+  }
+  return ordinati;
+}
+
+// Quante parole sono più vicine alla soluzione dell'ipotesi (la soluzione stessa non conta).
+export function posizione(ordinati, c) {
+  let lo = 0, hi = ordinati.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (ordinati[m] <= c + 1e-9) lo = m + 1; else hi = m; }
+  return Math.max(0, ordinati.length - lo - 1);
+}
+
+function valutaCoppia(modello, target, ipotesi, segnali, privata, ripiego = true) {
+  const c = coseno(modello, target, ipotesi);
+  const neurale = 100 * Math.max(0, Math.min(1, c));
+  const componenti = [segnali & 255, (segnali >>> 8) & 255, (segnali >>> 16) & 255, segnali >>> 24, neurale];
+  const valore = privata
+    ? Math.min(9999, Math.max(0, Math.round(componenti.reduce((n,x,i)=>n+x*privata[i],0))))
+    : centesimi(...componenti);
+  if (segnali !== 0 || !ripiego || ipotesi === target || !modello.norme[ipotesi]) return valore;
+  return Math.max(valore, centesimiRipiego(posizione(classifica(modello, target), c)));
+}
+
+export function rigaPercentuali(modello, parola, evidenze, {ripiego = true} = {}) {
   const target = modello.indice.get(parola);
   if (target === undefined) return null;
   const riga = new Uint16Array(modello.norme.length);
   const pesi = new Uint32Array(riga.length);
   for (let i = 0; i < evidenze.length; i += 2) pesi[evidenze[i]] = evidenze[i + 1];
-  for (let i = 0; i < riga.length; i++) riga[i] = valutaCoppia(modello, target, i, pesi[i]);
+  for (let i = 0; i < riga.length; i++) riga[i] = valutaCoppia(modello, target, i, pesi[i], null, ripiego);
   return riga;
 }
 
