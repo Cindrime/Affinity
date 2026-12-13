@@ -17,6 +17,11 @@ export const APP_STORE_PREDEFINITO = "https://apps.apple.com/app/id6844633164";
 export const APP_ID_APPLE = "B3WZBQYVT9.com.affinityla.affinity";
 export const CLIC = ["app", "web", "store"];
 const PASSI = ["inst", "gioc", "trov", "g2", "g7"];
+// Primi 3 minuti (13/12/2026): com'è andata la prima partita, per giorno di installazione.
+// introV/introS/introX = vinta/svelata/saltata; introT = tentativi delle vinte (per la media); introA = aiuti dati.
+const INTRO = { vinta: "introV", svelata: "introS", saltata: "introX" };
+// Salvaserie: per giorno dell'evento (non di installazione): scudo usato, serie fermata, serie ricucita dall'Archivio.
+export const SERIE = { scudo: "scudo", fermata: "fermata", ricucita: "ricucita" };
 
 const giornoRoma = (ms) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(new Date(ms));
 export const piuGiorni = (g, n) => new Date(Date.parse(g + "T12:00:00Z") + n * 86400000).toISOString().slice(0, 10);
@@ -62,11 +67,17 @@ export async function contaEventi(st, eventi, adesso = Date.now()) {
   const chiaviR = [...perId.values()].map((v) => "imbv:" + v.h);
   const record = await st.get(chiaviR);
   const somme = new Map(); // giorno → { app: {...}, web: {...} }
-  const piu = (giorno, web, passo) => {
+  const piu = (giorno, web, passo, n = 1) => {
     if (!somme.has(giorno)) somme.set(giorno, {});
     const g = somme.get(giorno), p = web ? "web" : "app";
     g[p] = g[p] || {};
-    g[p][passo] = (g[p][passo] || 0) + 1;
+    g[p][passo] = (g[p][passo] || 0) + n;
+  };
+  const piuSerie = (giorno, cosa) => {
+    if (!somme.has(giorno)) somme.set(giorno, {});
+    const g = somme.get(giorno);
+    g.serie = g.serie || {};
+    g.serie[cosa] = (g.serie[cosa] || 0) + 1;
   };
   const nuovi = {};
   for (const v of perId.values()) {
@@ -75,6 +86,8 @@ export async function contaEventi(st, eventi, adesso = Date.now()) {
     const prima = JSON.stringify(r);
     for (const x of v.ev) {
       const giorno = giornoRoma(momento(x, adesso));
+      // salvaserie: conta per giorno dell'evento e non fa da installazione (chi ha una serie gioca da giorni)
+      if (x.tipo === "serie") { if (SERIE[x.cosa]) piuSerie(giorno, SERIE[x.cosa]); continue; }
       if (!r) {
         // chi aveva già l'app prima delle misure (prima apertura di una build nuova): non è un'installazione
         if (x.tipo === "avvio" && x.primo === false) { r = { c: null }; continue; }
@@ -83,6 +96,13 @@ export async function contaEventi(st, eventi, adesso = Date.now()) {
         piu(giorno, v.web, "inst");
       }
       if (!r.c) continue;
+      if (x.tipo === "intro" && INTRO[x.esito] && !r.i) {
+        r.i = 1;
+        piu(r.c, v.web, INTRO[x.esito]);
+        const n = Math.max(0, Math.min(200, Math.round(+x.tentativi || 0))), a = Math.max(0, Math.min(50, Math.round(+x.aiuti || 0)));
+        if (x.esito === "vinta") piu(r.c, v.web, "introT", n);
+        piu(r.c, v.web, "introA", a);
+      }
       if (x.tipo === "partita") {
         if (!r.p) { r.p = 1; piu(r.c, v.web, "gioc"); }
         if (x.risolta === true && !r.t) { r.t = 1; piu(r.c, v.web, "trov"); }
@@ -156,9 +176,17 @@ export async function riepilogo(st, giorni = 30, adesso = Date.now()) {
   const link = await st.get(elenco.map((g) => "imbl:" + g));
   const vuoto = () => Object.fromEntries(PASSI.map((p) => [p, 0]));
   const righe = [], totale = { ...vuoto(), web: 0 }, maturi = { inst: 0, g2: 0, instG7: 0, g7: 0 };
+  const intro = { vinta: 0, svelata: 0, saltata: 0, tentativiVinte: 0, aiuti: 0 }, serie = { scudo: 0, fermata: 0, ricucita: 0 };
   for (const g of elenco) {
     const t = dati.get("imb:" + g) || {}, r = vuoto();
     for (const p of PASSI) r[p] = ((t.app || {})[p] || 0) + ((t.web || {})[p] || 0);
+    const somma = (k) => ((t.app || {})[k] || 0) + ((t.web || {})[k] || 0);
+    r.introV = somma("introV");
+    r.introS = somma("introS");
+    r.introX = somma("introX");
+    intro.vinta += r.introV; intro.svelata += r.introS; intro.saltata += r.introX;
+    intro.tentativiVinte += somma("introT"); intro.aiuti += somma("introA");
+    for (const k of Object.keys(serie)) serie[k] += (t.serie || {})[k] || 0;
     r.web = (t.web || {}).inst || 0;
     const eta = distanza(g, oggi);
     r.giorno = g;
@@ -168,7 +196,7 @@ export async function riepilogo(st, giorni = 30, adesso = Date.now()) {
     totale.web += r.web;
     if (r.g2Pronto) { maturi.inst += r.inst; maturi.g2 += r.g2; }
     if (r.g7Pronto) { maturi.instG7 += r.inst; maturi.g7 += r.g7; }
-    if (r.inst || r.gioc || r.trov || r.g2 || r.g7) righe.push(r);
+    if (r.inst || r.gioc || r.trov || r.g2 || r.g7 || r.introV || r.introS || r.introX) righe.push(r);
   }
   const pc = (a, b) => (b ? Math.round((a / b) * 100) : null);
   const tl = { visite: 0, anteprime: 0, app: 0, web: 0, store: 0 }, righeLink = [];
@@ -187,6 +215,14 @@ export async function riepilogo(st, giorni = 30, adesso = Date.now()) {
       g7: pc(maturi.g7, maturi.instG7),
     },
     link: { totale: tl, righe: righeLink },
+    // primi 3 minuti: la prima partita (solo build nuove); salvaserie: scudi, serie fermate e ricucite
+    intro: {
+      ...intro,
+      giocate: intro.vinta + intro.svelata + intro.saltata,
+      vinte: pc(intro.vinta, intro.vinta + intro.svelata + intro.saltata),
+      mediaTentativi: intro.vinta ? Math.round((intro.tentativiVinte / intro.vinta) * 10) / 10 : null,
+    },
+    serie,
     appStore: await linkAppStore(st),
     ricostruzione: recupero.mancano ? { mancano: recupero.mancano } : null,
   };

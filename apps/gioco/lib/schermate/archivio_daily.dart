@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
+import 'dart:async' show unawaited;
 import '../servizi/dati.dart';
+import '../servizi/serie.dart';
 import '../tema.dart';
 import 'partita.dart';
 import '../servizi/lingua.dart';
@@ -54,7 +56,14 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
       if (mounted) setState(() {});
       return;
     }
+    final prima = g.progressi.statoSerie(Progressi.giorno(g.oggiDaily)), vecchia = g.progressi.serieDaily;
     final serie = await g.progressi.recuperaDaily(giorno, g.oggiDaily);
+    // salvaserie: se il recupero ha ricucito una serie interrotta lo si conta (anonimo) e il promemoria si aggiorna
+    final dopo = g.progressi.statoSerie(Progressi.giorno(g.oggiDaily));
+    if ((prima.tipo == TipoSerie.interrotta && dopo.tipo != TipoSerie.interrotta) || g.progressi.serieDaily > vecchia + 1) {
+      unawaited(g.segnaSerie('ricucita', serie));
+    }
+    g.aggiornaWidget();
     if (!mounted) return;
     setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(serie > 0

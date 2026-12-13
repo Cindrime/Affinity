@@ -116,3 +116,25 @@ test("link di sfida: lingua di chi lo apre, anteprima social, app, browser e App
   assert.match(adm.testo, /Nuovi giocatori/);
   assert.match(adm.testo, /name=azione value=appstore/);
 });
+
+test("imbuto: prima partita guidata (vinta, svelata, saltata) e salvaserie", async () => {
+  const a = crea();
+  const capo = await a.giocatore("capo", { admin: true });
+  const manda = (eventi) => a.chiama("/api/fb/eventi", { corpo: eventi });
+  const q = giorniFa(3);
+  await manda([{ tipo: "avvio", primo: true, dispositivo: "tel-intro0001", quando: q }, { tipo: "intro", esito: "vinta", tentativi: 4, aiuti: 1, dispositivo: "tel-intro0001", quando: q }]);
+  await manda([{ tipo: "avvio", primo: true, dispositivo: "tel-intro0002", quando: q }, { tipo: "intro", esito: "vinta", tentativi: 6, aiuti: 2, dispositivo: "tel-intro0002", quando: q }]);
+  await manda([{ tipo: "avvio", primo: true, dispositivo: "tel-intro0003", quando: q }, { tipo: "intro", esito: "svelata", tentativi: 9, aiuti: 5, dispositivo: "tel-intro0003", quando: q }]);
+  // una seconda «intro» dallo stesso telefono (reinstallazione dei dati) non conta due volte
+  await manda([{ tipo: "avvio", primo: true, dispositivo: "tel-intro0004", quando: q }, { tipo: "intro", esito: "saltata", dispositivo: "tel-intro0004", quando: q }, { tipo: "intro", esito: "vinta", tentativi: 1, dispositivo: "tel-intro0004", quando: q }]);
+  // salvaserie: eventi per giorno, anche da chi aveva l'app da prima, e non fanno da installazione
+  await manda([{ tipo: "serie", cosa: "scudo", serie: 12, dispositivo: "tel-vecchio99", quando: giorniFa(1) }, { tipo: "serie", cosa: "fermata", serie: 8, dispositivo: "tel-vecchio98", quando: giorniFa(1) }, { tipo: "serie", cosa: "ricucita", serie: 9, dispositivo: "tel-vecchio98", quando: giorniFa(1) }, { tipo: "serie", cosa: "boh", dispositivo: "tel-vecchio98", quando: giorniFa(1) }]);
+
+  const r = await a.chiama("/api/gestione/imbuto", { token: capo.token });
+  assert.equal(r.status, 200);
+  assert.deepEqual({ v: r.j.intro.vinta, s: r.j.intro.svelata, x: r.j.intro.saltata, g: r.j.intro.giocate, pc: r.j.intro.vinte, m: r.j.intro.mediaTentativi, a: r.j.intro.aiuti }, { v: 2, s: 1, x: 1, g: 4, pc: 50, m: 5, a: 8 });
+  assert.deepEqual(r.j.serie, { scudo: 1, fermata: 1, ricucita: 1 });
+  assert.equal(r.j.totale.inst, 4);
+  const g = r.j.righe.find((x) => x.giorno === giornoRoma(Date.parse(q)));
+  assert.deepEqual([g.introV, g.introS, g.introX], [2, 1, 1]);
+});
