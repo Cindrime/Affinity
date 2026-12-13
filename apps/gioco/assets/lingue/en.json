@@ -3133,5 +3133,6 @@
  "🛡 La tua serie di {serie} giorni si era fermata: recupera il giorno saltato dall’Archivio Daily e riprende da lì.": "🛡 Your {serie}-day streak had stopped: play the missed day from the Daily archive and it picks up from there.",
  "🛡 La tua serie di {serie} giorni si era fermata: recupera i {n} giorni saltati dall’Archivio Daily e riprende da lì.": "🛡 Your {serie}-day streak had stopped: play the {n} missed days from the Daily archive and it picks up from there.",
  "Salva la serie": "Save the streak",
- "+20 monete di benvenuto": "+20 welcome coins"
+ "+20 monete di benvenuto": "+20 welcome coins",
+ "Non ancora vinto": "Not won yet"
 }
