@@ -249,3 +249,55 @@ class FinestraEta extends StatelessWidget {
     );
   }
 }
+
+/// Avviso «chiedi a un genitore» nella registrazione (13/12/2026), interruttore admin
+/// «Avviso genitori nella registrazione» (`funzioni.avviso_genitori`, spento di base). Non blocca nulla:
+/// - chi ha detto di avere meno di 14 anni vede un riquadro evidente;
+/// - chi non ha risposto (o preferisce non dirlo) vede una riga breve sull'età minima;
+/// - chi ha 14 anni o più non vede niente.
+class AvvisoGenitori extends StatelessWidget {
+  final SharedPreferences prefs;
+  /// Per le prove: forza l'interruttore.
+  final bool? acceso;
+  const AvvisoGenitori({super.key, required this.prefs, this.acceso});
+
+  static bool get attivo => AspettoRemoto.funzione('avviso_genitori', ripiego: false);
+
+  @override
+  Widget build(BuildContext context) {
+    if (!(acceso ?? attivo)) return const SizedBox.shrink();
+    final f = Eta.fascia(prefs);
+    if (f == FasciaEta.sotto14) {
+      return Container(
+        key: const ValueKey('avviso-genitori'),
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: BoxDecoration(
+          color: const Color(0x332E2560),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: kOro.withValues(alpha: .7)),
+        ),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Icon(Icons.family_restroom_rounded, color: kOro, size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              tr('Hai detto di avere meno di 14 anni: prima di creare un account chiedi a un genitore. Puoi sempre giocare come ospite, senza account.'),
+              style: const TextStyle(color: kTesto, fontSize: 13.5, height: 1.35),
+            ),
+          ),
+        ]),
+      );
+    }
+    if (f.minorenne == false || f == FasciaEta.da14a17) return const SizedBox.shrink();
+    return Padding(
+      key: const ValueKey('avviso-genitori-breve'),
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Text(
+        tr('Per creare un account servono almeno 14 anni (in alcuni paesi di più), oppure il permesso di un genitore.'),
+        textAlign: TextAlign.center,
+        style: const TextStyle(color: kSmorto, fontSize: 12.5, height: 1.3),
+      ),
+    );
+  }
+}

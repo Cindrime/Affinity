@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:affinity/schermate/admin.dart';
+import 'package:affinity/schermate/benvenuto.dart';
 import 'package:affinity/schermate/fine.dart';
 import 'package:affinity/schermate/impostazioni.dart';
 import 'package:affinity/servizi/dati.dart';
@@ -222,6 +223,31 @@ void main() {
     expect(find.text('Età dei giocatori'), findsOneWidget);
     expect(find.textContaining('27 minorenni'), findsOneWidget);
     await scatta(tester, '4_admin');
+    await chiudi(tester);
+  });
+
+  testWidgets('registrazione: avviso «chiedi a un genitore» solo con interruttore acceso', (tester) async {
+    final g = await prepara(tester);
+    // spento: niente avviso anche per chi ha detto meno di 14
+    await g.prefs.setString(Eta.chiave, 'sotto14');
+    await mostra(tester, SchermataBenvenuto(gioco: g));
+    expect(find.byKey(const ValueKey('avviso-genitori')), findsNothing);
+    await chiudi(tester);
+    AspettoRemoto.imposta(regole: {'funzioni.avviso_genitori': true});
+    addTearDown(() => AspettoRemoto.imposta());
+    await mostra(tester, SchermataBenvenuto(gioco: g));
+    expect(find.byKey(const ValueKey('avviso-genitori')), findsOneWidget);
+    await scatta(tester, '5_registrazione_sotto14');
+    await chiudi(tester);
+    // senza risposta: riga breve; 18+: niente
+    await g.prefs.remove(Eta.chiave);
+    await mostra(tester, SchermataBenvenuto(gioco: g));
+    expect(find.byKey(const ValueKey('avviso-genitori-breve')), findsOneWidget);
+    await chiudi(tester);
+    await g.prefs.setString(Eta.chiave, '18-24');
+    await mostra(tester, SchermataBenvenuto(gioco: g));
+    expect(find.byKey(const ValueKey('avviso-genitori')), findsNothing);
+    expect(find.byKey(const ValueKey('avviso-genitori-breve')), findsNothing);
     await chiudi(tester);
   });
 }
