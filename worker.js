@@ -4636,6 +4636,7 @@ export class Utenti extends DurableObject {
       if (id === s.id) return J({ errore: "Questo è il tuo codice!" }, 400);
       // chi ti ha bloccato (o chi hai bloccato) non può diventare tuo amico
       if (((await st.get("blk:" + id)) || []).includes(s.id) || ((await st.get("blk:" + s.id)) || []).includes(id)) return J({ errore: "Non puoi aggiungere questo giocatore." }, 403);
+      if (s && await supera(st,s.id,"amicizie",oggiRoma())) return J({ errore: "limite_giornaliero" },429);
       const erroreLimite = await st.transaction(async tx => {
         const modifiche = [];
         for (const [a,c] of [[s.id,id],[id,s.id]]) {
@@ -4650,9 +4651,6 @@ export class Utenti extends DurableObject {
         return null;
       });
       if (erroreLimite) return J({errore:erroreLimite},409);
-      if (s && await supera(st,s.id,"amicizie",oggiRoma())) return J({ errore: "limite_giornaliero" },429);
-      await st.transaction(tx=>conta(tx,s.id,"amico:"+id,{amici:1}));
-      for (const [a, c] of [[s.id, id], [id, s.id]]) { const l = (await st.get("am:" + a)) || []; if (!l.includes(c)) { l.push(c); await st.put("am:" + a, l.slice(-100)); } }
       return J({ ok: true, amici: await this.listaAmici(s.id) });
     }
     if (p === "amico-togli") {
@@ -6019,6 +6017,7 @@ export class Utenti extends DurableObject {
       if (!staff) return no("Solo il capo e i vice possono invitare.", 403);
       const id = await nick2id(b.nick); if (!id) return no("Giocatore non trovato.", 404);
       if (c.membri.includes(id)) return no("È già nel club.", 409);
+      if (s && await supera(st,s.id,"inviti",oggiRoma())) return J({ errore: "limite_giornaliero" },429);
       const ora = Date.now();
       const nuovo = await st.transaction(async tx => {
         const l = ((await tx.get("cli:" + id)) || []).filter(i => ora - i.t < 7 * 86400000);
@@ -6028,10 +6027,6 @@ export class Utenti extends DurableObject {
         return true;
       });
       if (nuovo) await this.regalo(id, { messaggio: "@" + s.u.nick + " ti invita nel club «" + c.nome + "». Lo trovi nella sezione Club." });
-      if (s && await supera(st,s.id,"inviti",oggiRoma())) return J({ errore: "limite_giornaliero" },429);
-      const l = ((await st.get("cli:" + id)) || []).filter((i) => i.club !== c.nome && Date.now() - i.t < 7 * 86400000);
-      l.push({ club: c.nome, da: s.u.nick, t: Date.now() }); await st.put("cli:" + id, l.slice(-10));
-      await this.regalo(id, { messaggio: "@" + s.u.nick + " ti invita nel club «" + c.nome + "». Lo trovi nella sezione Club." });
       return await fine({ invitato: true });
     }
     if (p === "club-rivale") {
