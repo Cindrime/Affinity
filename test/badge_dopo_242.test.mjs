@@ -54,6 +54,8 @@ test('Weekend: due enigmi e due chiusure valgono una partecipazione e un podio',
 test('Detective: profilo vecchio, esiti incompleti e sincronizzazioni ripetute', async () => {
   const a = crea(), st = a.U.ctx.storage;
   const {id,token} = await a.giocatore('Indagine');
+  // La #399 controlla i casi approvati. Questa prova copre anche il formato precedente.
+  await st.put('cfg:esito-detective:v1',{attivo:false});
   const salva = async nativa => {
     const r = await a.chiama('/api/acc/salva',{token,corpo:{dati:{nativa}}});
     assert.equal(r.status,200);
