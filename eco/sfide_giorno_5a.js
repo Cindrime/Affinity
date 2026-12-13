@@ -1,0 +1,36 @@
+import dati from './sfide_giorno_5a.json' with {type:'json'};
+import {muoviTxn} from './ledger.js';
+import {moneteDiPartita} from './config.js';
+import {scrittureAttive} from './utenti.js';
+
+const roma = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'});
+const premio = moneteDiPartita(21,5,1);
+export function scegli(ora, lingua) {
+  const giorno = roma.format(ora);
+  const i = Date.parse(giorno+'T00:00Z') / 86400000;
+  const n = (i % 60 + 60) % 60;
+  const l = Math.max(0,dati.lingue.indexOf(lingua === 'pt' ? 'pt-BR' : lingua));
+  const soluzione = dati.parole[n][l].toLowerCase();
+  const lettere = [...soluzione];
+  const resto = lettere.slice(1).sort();
+  if (lettere[0]+resto.join('') === soluzione) resto.reverse();
+  return {soluzione, sfida:{giorno,lingua:dati.lingue[l],istruzioni:dati.istruzioni[l],
+    lettere:lettere[0]+resto.join(''),monete:premio}};
+}
+
+export async function sfidaGiorno({st,uid,ora},metodo,b,lingua) {
+  const {soluzione,sfida} = scegli(ora,lingua);
+  const chiave = 'sfida-giorno:'+uid+':'+sfida.giorno;
+  const risposta = (dati,status=200) => Response.json(dati,{status,headers:{'cache-control':'no-store'}});
+  return st.transaction(async tx => {
+    if ((await tx.get('cfg:sfida-giorno:v1'))?.attivo === false) return risposta({},404);
+    if (metodo === 'GET') return risposta({...sfida,ritirato:!!await tx.get('lk:'+chiave)});
+    if (metodo !== 'POST') return risposta({},405);
+    if (b.giorno !== sfida.giorno) return risposta({codice:'scaduta'},409);
+    if (typeof b.risposta !== 'string' || b.risposta.length > 64 ||
+        b.risposta.trim().normalize('NFC').toLowerCase() !== soluzione) return risposta({corretta:false});
+    if (!await scrittureAttive(tx)) return risposta({codice:'scritture_disabilitate'},503);
+    const mov = await muoviTxn(tx,uid,{chiave,tipo:'sfida-giorno',monete:premio,rif:sfida.giorno},ora);
+    return risposta({corretta:true,duplicato:mov.duplicato,monete:mov.duplicato ? 0 : mov.voce.monete});
+  });
+}
