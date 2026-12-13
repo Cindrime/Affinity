@@ -766,6 +766,7 @@ function fraseAzioneAdmin(cosa, b) {
     case "programmati": return Object.keys(b).length ? "messaggi programmati modificati" : null;
     case "versione": return "nuova versione annunciata " + id(b.nome);
     case "errori": return b.tutti ? "errori dell'app svuotati" : b.h ? "errore dell'app eliminato" : null;
+    case "pareri": return b.eliminaArchiviati ? "pareri archiviati eliminati" : b.archiviaLetti ? "pareri letti archiviati" : b.id && b.elimina ? "parere eliminato" : b.giorniArchivio !== undefined ? "archivio automatico dei pareri: " + id(b.giorniArchivio) + " giorni" : null;
     case "problemi": return b.eliminaRisolte ? "segnalazioni risolte eliminate" : b.id && b.elimina ? "segnalazione eliminata" : b.id && b.stato ? "problema segnato «" + id(b.stato) + "»" : null;
     case "backup-ora": return "backup fatto a mano";
     case "ripristina": return "RIPRISTINO dal backup " + id(b.data) + (b.nick ? " (solo @" + id(b.nick) + ")" : " (tutto il gioco)");
@@ -3831,6 +3832,12 @@ export class Utenti extends DurableObject {
     return { ok: true, premio: premioDato ? 0 : premio };
   }
 
+  // Elimina un parere con la sua foto (privacy: dal server non resta niente del contenuto).
+  async eliminaParere(id) {
+    await this.ctx.storage.delete("par:" + id);
+    await this.ctx.storage.delete("parf:" + id);
+  }
+
   // Cancellazione completa di un account (richiesta da Apple e dalla privacy): la usano
   // «Elimina account» nell'app e il tasto rosso del pannello admin (quando il giocatore lo chiede al supporto).
   // Restano solo i pareri e le segnalazioni (24 mesi, vedi informativa) e i codici di idempotenza lk: senza dati personali.
@@ -4139,28 +4146,74 @@ export class Utenti extends DurableObject {
       const gk = "pgn:" + oggiRoma() + ":" + chi, n = (await st.get(gk)) || 0;
       if (n >= 5) return J({ errore: "Hai già mandato 5 pareri oggi: grazie davvero!" }, 429);
       await st.put(gk, n + 1);
-      const id = new Date().toISOString() + "-" + hex(crypto.getRandomValues(new Uint8Array(3)));
+      const ora = this.adesso();
+      const id = new Date(ora).toISOString() + "-" + hex(crypto.getRandomValues(new Uint8Array(3)));
       const modello = String(b.modello || "").slice(0, 40);
       await st.put("par:" + id, {
         id, nick: s ? s.u.nick : null, stelle: stelle >= 1 && stelle <= 5 ? stelle : null, testo,
         lingua: String(b.lingua || "it").slice(0, 5), modello, telefono: nomeTelefono(modello), ios: String(b.ios || "").slice(0, 20),
         sistema: String(b.sistema || "").slice(0, 80), versione: String(b.versione || "").slice(0, 20), dove: String(b.dove || "").slice(0, 60),
-        foto: !!foto, quando: new Date().toISOString(), stato: "nuovo",
+        foto: !!foto, quando: new Date(ora).toISOString(), stato: "nuovo",
       });
       if (foto) await st.put("parf:" + id, foto);
-      // si tengono gli ultimi 500 pareri (con le loro foto)
-      const tutti = [...(await st.list({ prefix: "par:" })).keys()];
-      for (const k of tutti.slice(0, Math.max(0, tutti.length - 500))) { await st.delete(k); await st.delete("parf:" + k.slice(4)); }
+      // Rete di sicurezza contro gli abusi: oltre 2000 pareri si tolgono i più vecchi tra gli ARCHIVIATI
+      // (mai quelli da leggere o letti). L'eliminazione normale è solo a mano dal pannello.
+      const tutti = await st.list({ prefix: "par:" });
+      if (tutti.size > 2000) {
+        let troppi = tutti.size - 2000;
+        for (const [k, v] of tutti) { if (troppi <= 0) break; if (v.stato === "archiviato") { await this.eliminaParere(k.slice(4)); troppi--; } }
+      }
       return J({ ok: true });
     }
+    // Pannello admin «Pareri dei giocatori»: stati Da leggere (nuovo) → Letto → Archiviato.
+    // I letti si archiviano da soli dopo N giorni (regolabile, chiave parcfg); eliminare è solo a mano,
+    // tranne il limite della privacy (24 mesi). Conteggi e media restano su TUTTI i pareri, archiviati compresi.
     if (p === "admin-pareri") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
       if (b.foto) return J({ foto: (await st.get("parf:" + String(b.foto))) || null });
-      if (b.id && b.stato) { const k = "par:" + String(b.id), v = await st.get(k); if (v) { v.stato = b.stato === "letto" ? "letto" : "nuovo"; await st.put(k, v); } }
-      if (b.tuttiLetti) for (const [k, v] of await st.list({ prefix: "par:" })) if (v.stato === "nuovo") { v.stato = "letto"; await st.put(k, v); }
-      const out = [...(await st.list({ prefix: "par:", reverse: true, limit: 300 })).values()];
-      const votati = out.filter((x) => x.stelle);
-      return J({ pareri: out, nuovi: out.filter((x) => x.stato === "nuovo").length, media: votati.length ? Math.round(10 * votati.reduce((a, x) => a + x.stelle, 0) / votati.length) / 10 : null, votati: votati.length });
+      const ora = this.adesso(), giorno = 86400000;
+      const cfg = (await st.get("parcfg")) || {};
+      if (b.giorniArchivio !== undefined) {
+        const g = Math.round(+b.giorniArchivio);
+        if (g >= 1 && g <= 365) { cfg.giorniArchivio = g; await st.put("parcfg", cfg); }
+      }
+      const giorni = cfg.giorniArchivio || 14;
+      const cambia = async (k, v, stato) => {
+        if (v.stato === stato) return;
+        v.stato = stato;
+        if (stato === "letto") v.lettoIl = new Date(ora).toISOString();
+        if (stato === "archiviato") v.archiviatoIl = new Date(ora).toISOString();
+        if (stato === "nuovo") { delete v.lettoIl; delete v.archiviatoIl; }
+        if (stato === "letto") delete v.archiviatoIl;
+        await st.put(k, v);
+      };
+      if (b.id && b.elimina) await this.eliminaParere(String(b.id));
+      else if (b.id && b.stato) {
+        const k = "par:" + String(b.id), v = await st.get(k);
+        if (v) await cambia(k, v, ["nuovo", "letto", "archiviato"].includes(b.stato) ? b.stato : "nuovo");
+      }
+      let mappa = await st.list({ prefix: "par:" });
+      for (const [k, v] of mappa) {
+        if (b.tuttiLetti && v.stato === "nuovo") await cambia(k, v, "letto");
+        if (b.archiviaLetti && v.stato === "letto") await cambia(k, v, "archiviato");
+        if (b.eliminaArchiviati && v.stato === "archiviato") { await this.eliminaParere(v.id); mappa.delete(k); continue; }
+        // privacy: i pareri restano al massimo 24 mesi
+        if (ora - Date.parse(v.quando) > 730 * giorno) { await this.eliminaParere(v.id); mappa.delete(k); continue; }
+        // archiviazione automatica dei letti (se manca la data di lettura vale quella di arrivo)
+        if (v.stato === "letto" && ora - Date.parse(v.lettoIl || v.quando) > giorni * giorno) await cambia(k, v, "archiviato");
+      }
+      const tutti = [...mappa.values()].reverse();
+      const votati = tutti.filter((x) => x.stelle);
+      const conta = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      for (const x of votati) conta[x.stelle]++;
+      const quanti = (s) => tutti.filter((x) => x.stato === s).length;
+      const archiviati = b.vista === "archiviati";
+      return J({
+        pareri: tutti.filter((x) => (x.stato === "archiviato") === archiviati).slice(0, 300),
+        nuovi: quanti("nuovo"), letti: quanti("letto"), archiviati: quanti("archiviato"), totale: tutti.length,
+        media: votati.length ? Math.round(10 * votati.reduce((a, x) => a + x.stelle, 0) / votati.length) / 10 : null,
+        votati: votati.length, conta, giorniArchivio: giorni,
+      });
     }
     const s = await this.sessione(req);
     if (!s) return J({ errore: "Sessione scaduta: accedi di nuovo." }, 401);

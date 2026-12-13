@@ -176,19 +176,67 @@ void main() {
     final g = await prepara(tester);
     await mostra(tester, SchermataAdmin(gioco: g, schedaIniziale: 17, dettaglio: true, pareriProva: {
       'media': 4.3,
-      'votati': 3,
+      'votati': 4,
+      'totale': 4,
       'nuovi': 2,
+      'letti': 1,
+      'archiviati': 1,
+      'conta': {'1': 0, '2': 0, '3': 1, '4': 0, '5': 3},
+      'giorniArchivio': 14,
       'pareri': [
         {'id': 'a', 'nick': 'luna_88', 'stelle': 5, 'testo': 'Il Daily è la prima cosa che apro la mattina!', 'lingua': 'it', 'telefono': 'iPhone 15 Pro', 'ios': '19.1', 'versione': '1.26.2+658', 'dove': 'Fine partita', 'foto': false, 'quando': '2026-12-08T15:40:00Z', 'stato': 'nuovo'},
         {'id': 'b', 'nick': null, 'stelle': 3, 'testo': 'In the duel the percentage froze for a few seconds.', 'lingua': 'en', 'telefono': 'iPhone 13', 'ios': '18.6', 'versione': '1.26.2+658', 'dove': 'Menu', 'foto': true, 'quando': '2026-12-08T14:02:00Z', 'stato': 'nuovo'},
         {'id': 'c', 'nick': 'pablo', 'stelle': 5, 'testo': '', 'lingua': 'es', 'telefono': 'iPhone 16', 'ios': '19.0', 'versione': '1.26.2+657', 'dove': 'Impostazioni', 'foto': false, 'quando': '2026-12-07T21:15:00Z', 'stato': 'letto'},
+        {'id': 'd', 'nick': 'marie', 'stelle': 5, 'testo': 'Archivé', 'lingua': 'fr', 'telefono': 'iPhone 14', 'ios': '19.0', 'versione': '1.26.2+650', 'dove': 'Menu', 'foto': false, 'quando': '2026-11-20T10:00:00Z', 'stato': 'archiviato'},
       ],
     }));
     expect(find.text('Pareri dei giocatori'), findsWidgets);
     expect(find.textContaining('iPhone 15 Pro'), findsOneWidget);
     expect(find.textContaining('ospite'), findsOneWidget);
     expect(find.text('Vedi la foto della schermata'), findsOneWidget);
+    // conteggi su tutti (anche l'archiviato), elenco principale senza archiviati
+    expect(find.text('4 voti · 4 pareri'), findsOneWidget);
+    expect(find.text('2 da leggere · 1 letto'), findsOneWidget);
+    expect(find.text('Archivé'), findsNothing);
+    expect(find.text('Segna letto'), findsNWidgets(2));
+    expect(find.text('Archivia tutti i letti'), findsOneWidget);
+    expect(find.text('Archivia'), findsNWidgets(3));
+    expect(find.text('Elimina'), findsNWidgets(3));
     await scatta(tester, '5_admin_pareri');
+    // scheda Da leggere: solo i nuovi
+    await tester.tap(find.text('Da leggere · 2'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('iPhone 16'), findsNothing);
+    // scheda Archiviati
+    await tester.tap(find.text('Archiviati · 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Archivé'), findsOneWidget);
+    expect(find.text('Ripristina'), findsOneWidget);
+    expect(find.text('Elimina archiviati'), findsOneWidget);
+    // eliminare chiede conferma
+    await tester.tap(find.text('Elimina archiviati'));
+    await tester.pumpAndSettle();
+    expect(find.text('Eliminare il parere archiviato?'), findsOneWidget);
+    await tester.tap(find.text('Annulla'));
+    await tester.pumpAndSettle();
+    await scatta(tester, '6_admin_pareri_archivio');
+    await chiudi(tester);
+  });
+
+  testWidgets('pannello admin: un solo parere al singolare e archivio automatico in fondo', (tester) async {
+    final g = await prepara(tester);
+    await mostra(tester, SchermataAdmin(gioco: g, schedaIniziale: 17, dettaglio: true, pareriProva: {
+      'media': 5, 'votati': 1, 'totale': 1, 'nuovi': 0, 'letti': 1, 'archiviati': 0,
+      'conta': {'1': 0, '2': 0, '3': 0, '4': 0, '5': 1}, 'giorniArchivio': 14,
+      'pareri': [
+        {'id': 'x', 'nick': 'testtest', 'stelle': 5, 'testo': 'tutto molto bello', 'lingua': 'it', 'telefono': 'iPhone 14 Pro Max', 'ios': '27.2.1', 'versione': '1.26.2+682', 'dove': 'Menu', 'foto': false, 'quando': '2026-12-13T16:26:00Z', 'stato': 'letto'},
+      ],
+    }));
+    expect(find.text('1 voto · 1 parere'), findsOneWidget);
+    expect(find.text('Tutto letto'), findsOneWidget);
+    expect(find.text('Archivio automatico'), findsOneWidget);
+    expect(find.textContaining('dopo 14 giorni'), findsOneWidget);
+    await scatta(tester, '7_admin_pareri_uno');
     await chiudi(tester);
   });
 }
