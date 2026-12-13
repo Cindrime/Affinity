@@ -48,6 +48,7 @@ export const INTERRUTTORI = [
   carta("diario", "Diario di Surrexi", "Carta «Diario di Surrexi»."),
 
   // ---------------------------------------------------------------- nuovi giocatori e serie (PR 203)
+  { id: "promemoria-ospite", sezione: "giocatori", nome: "Promemoria per gli ospiti", cosa: "Suggerisce di creare un account alla soglia di partite prevista.", dove: "utenti", chiave: "promemoria-ospite:v1", campo: "attivo", predefinito: false, inArrivo: "PR 370" },
   { id: "funzioni.primi_guidati", sezione: "giocatori", nome: "Prima partita guidata", cosa: "Chi installa l'app gioca una prima partita facile e accompagnata.", dove: "aspetto", chiave: "funzioni.primi_guidati", predefinito: true, pannello: "Aspetto, premi e negozio" },
   { id: "traguardi-posta", sezione: "giocatori", nome: "Traguardi in posta", cosa: "Invia un messaggio senza premi a 10, 50 e 100 partite.", dove: "utenti", chiave: "traguardi-posta:v1", campo: "attivo", predefinito: false, inArrivo: "PR 372" },
   { id: "primi.consigli", sezione: "giocatori", nome: "Consigli di Surrexi nella prima partita", cosa: "Frasi brevi che spiegano cosa fare durante la prima partita.", dove: "aspetto", chiave: "primi.consigli", predefinito: true, pannello: "Aspetto, premi e negozio" },
