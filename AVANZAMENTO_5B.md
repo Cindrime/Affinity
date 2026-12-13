@@ -3,3 +3,4 @@
 Ora UTC | Voce | Esito | PR
 ---|---|---|---
 13:35 | 1 | 81 PR, 74 compatibili nella simulazione, 7 coppie in conflitto. | [#206](https://github.com/Cindrime/Affinity/pull/206)
+13:37 | 2 | 11 prove su main, 2 sui moduli #200. Da provare la partita già conclusa sul telefono. | [#208](https://github.com/Cindrime/Affinity/pull/208)
