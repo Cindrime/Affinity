@@ -269,15 +269,15 @@ class Cosmo extends StatelessWidget {
           ),
         DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
           begin: Alignment.topCenter, end: Alignment.bottomCenter,
-          colors: [const Color(0x200B142A), Color.lerp(const Color(0x7210213B),
-            const Color(0xBB11142E), opacita.clamp(0, 1).toDouble())!, const Color(0xDC090A19)],
+          colors: [const Color(0x140B142A), Color.lerp(const Color(0x5A10213B),
+            const Color(0x9A11142E), opacita.clamp(0, 1).toDouble())!, const Color(0xC8090A19)],
           stops: const [0, .56, 1]))),
         if (intensitaNebulosa > 0) Opacity(opacity: intensitaNebulosa.clamp(0, 1).toDouble() * .5,
           child: const CustomPaint(painter: _Stelle())),
         if (sfondoAnimato) NebulosaViva(accento: accento),
         if (lettura) const DecoratedBox(decoration: BoxDecoration(
           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-            colors: [Color(0x19161131), Color(0x99110F29), Color(0x99100E21), Color(0x44131128)],
+            colors: [Color(0x19161131), Color(0x80110F29), Color(0x80100E21), Color(0x40131128)],
             stops: [0, .28, .73, 1]))),
         ])),
         child,
