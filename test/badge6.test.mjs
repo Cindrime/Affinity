@@ -32,6 +32,7 @@ test('soglia esatta, duplicato, anniversario e podio',async()=>{
 test('salvataggio e amicizia ripetuti',async()=>{
   const a=crea(), {id,token}=await a.giocatore('sole'), st=a.U.ctx.storage;
   await a.giocatore('stella');
+  await st.put('cfg:esito-detective:v1',{attivo:false}); // compatibilità dei vecchi salvataggi
   for(let i=0;i<2;i++) {
     await a.chiama('/api/acc/amico-aggiungi',{token,corpo:{codice:'stella'}});
     await a.chiama('/api/acc/salva',{token,corpo:{dati:{nativa:{record:7,casiDetective:[{id:'caso-1',risolto:true},{id:'caso-2',risolto:false}]}}}});
