@@ -24,6 +24,7 @@ import {controllaLunghezze} from './eco/lunghezze.js';
 import {indicatori, paginaStato} from "./eco/stato_5a.js";
 import {pulizia} from "./eco/pulizia_5a.js";
 import {registraAccesso} from "./eco/accessi_admin.js";
+import {settimanaAdmin,riepilogoAdmin} from "./eco/settimana_admin.js";
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento, rapportoBadge } from "./eco/badge_6a.js";
@@ -1551,6 +1552,10 @@ export class Raccolta extends DurableObject {
     if (pth === "/esiti-detective-int" && req.method === "POST")
       return Response.json(await verificaCasi(this.ctx.storage, await req.json()));
     if (!this.accesiFatti) { this.accesiFatti = true; if (!this.env.ECO_TEST) { await Interruttori.accendiUnaVolta(this.ctx.storage, "raccolta"); await Interruttori.accendiUnaVoltaC(this.ctx.storage, "raccolta"); } }
+    if (pth === "/api/acc/admin-conteggi-settimana") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return new Response(null,{status:403});
+      return Response.json(await settimanaAdmin(this.ctx.storage,Number(new URL(req.url).searchParams.get("ora")),false));
+    }
     { const r = await EcoR.rotte(this, pth, req, TOKEN, Date.now()); if (r) return r; }
     // Pod e costi (2/12/2026): li gestisce il server di Aethra. Il resto del gioco continua a chiamare queste rotte come prima.
     if (this.env.AEHTRA_POD && ROTTE_POD_AETHRA.has(pth)) {
@@ -3988,6 +3993,10 @@ export class Utenti extends DurableObject {
         cursore = pagina.prossimo;
       } while (cursore);
       return J({inviti,impronte,applica});
+    }
+    if (p === "admin-conteggi-settimana") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return new Response(null,{status:403});
+      return Response.json(await settimanaAdmin(this.ctx.storage,Number(new URL(req.url).searchParams.get("ora")),true));
     }
     if (p === "admin-fasce") return Fasce.impostazioni(st,req,b,TOKEN);
     // Interruttori del pannello admin (eco/interruttori.js): quelli salvati in questo Durable Object
@@ -7864,6 +7873,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
           method:req.method, headers:{"x-admin":TOKEN}, body:req.method==="POST"?await req.text():undefined
         }));
       }
+      if (cosa === "riepilogo-settimanale") return riepilogoAdmin(req,ut,rac,TOKEN);
       if (cosa === "numerini") {
         const leggiJ = async (p) => { try { const r = await p; return r.ok ? await r.json() : null; } catch (e) { return null; } };
         const dal = String(u.searchParams.get("errori_dal") || new Date(Date.now() - 86400000).toISOString());
