@@ -86,12 +86,13 @@ export async function contaEventi(st, eventi, adesso = Date.now()) {
     const prima = JSON.stringify(r);
     for (const x of v.ev) {
       const giorno = giornoRoma(momento(x, adesso));
+      if (r && (!r.u || r.u < giorno)) r.u = giorno;
       // salvaserie: conta per giorno dell'evento e non fa da installazione (chi ha una serie gioca da giorni)
       if (x.tipo === "serie") { if (SERIE[x.cosa]) piuSerie(giorno, SERIE[x.cosa]); continue; }
       if (!r) {
         // chi aveva già l'app prima delle misure (prima apertura di una build nuova): non è un'installazione
-        if (x.tipo === "avvio" && x.primo === false) { r = { c: null }; continue; }
-        r = { c: giorno };
+        if (x.tipo === "avvio" && x.primo === false) { r = { c: null, u: giorno }; continue; }
+        r = { c: giorno, u: giorno };
         if (v.web) r.w = 1;
         piu(giorno, v.web, "inst");
       }
@@ -130,6 +131,36 @@ export async function contaEventi(st, eventi, adesso = Date.now()) {
   return validi.length;
 }
 
+// Privacy (13/12/2026, deciso da Andrei): l'impronta del telefono si cancella dopo 90 giorni senza attività.
+export const GIORNI_CONSERVAZIONE = 90;
+
+/**
+ * Cancella le impronte dei telefoni senza eventi da più di [giorni] giorni (giorno di Roma dell'ultimo evento
+ * in «u»). Le impronte salvate prima di questa regola non hanno «u»: il conto parte da oggi. I conteggi
+ * per giorno («imb:») restano, perché non contengono impronte.
+ */
+export async function pulisciImpronte(st, adesso = Date.now(), giorni = GIORNI_CONSERVAZIONE) {
+  const oggi = giornoRoma(adesso), limite = piuGiorni(oggi, -giorni);
+  let start, tolte = 0;
+  for (;;) {
+    const m = await st.list({ prefix: "imbv:", limit: 1000, ...(start ? { start: start + "\u0000" } : {}) });
+    if (!m.size) break;
+    const via = [], datare = {};
+    for (const [k, r] of m) {
+      start = k;
+      const u = r && r.u;
+      if (!u) datare[k] = { ...(r || {}), u: oggi };
+      else if (u < limite) via.push(k);
+    }
+    for (let i = 0; i < via.length; i += 128) await st.delete(via.slice(i, i + 128));
+    const d = Object.entries(datare);
+    for (let i = 0; i < d.length; i += 100) await st.put(Object.fromEntries(d.slice(i, i + 100)));
+    tolte += via.length;
+    if (m.size < 1000) break;
+  }
+  return tolte;
+}
+
 /** Legge dal registro degli eventi quelli non ancora contati (al massimo [massimo] per volta). */
 export async function recupera(st, massimo = 3000, adesso = Date.now()) {
   const tot = (await st.get("eN")) || 0;
@@ -144,6 +175,12 @@ export async function recupera(st, massimo = 3000, adesso = Date.now()) {
     await st.put("imbCur", cur);
   }
   if (cur >= tot) await st.put("imbCur", tot);
+  // una volta al giorno: via le impronte ferme da più di 90 giorni
+  const oggi = giornoRoma(adesso);
+  if ((await st.get("imbPulito")) !== oggi) {
+    await st.put("imbPulito", oggi);
+    try { await pulisciImpronte(st, adesso); } catch (e) {}
+  }
   return { letti, mancano: Math.max(0, tot - cur) };
 }
 

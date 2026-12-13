@@ -138,3 +138,27 @@ test("imbuto: prima partita guidata (vinta, svelata, saltata) e salvaserie", asy
   const g = r.j.righe.find((x) => x.giorno === giornoRoma(Date.parse(q)));
   assert.deepEqual([g.introV, g.introS, g.introX], [2, 1, 1]);
 });
+
+test("imbuto: impronte dei telefoni cancellate dopo 90 giorni senza attività (privacy)", async () => {
+  const { storage } = await import("./ambiente.mjs");
+  const { contaEventi, pulisciImpronte, recupera } = await import("../eco/imbuto.js");
+  const st = storage();
+  const adesso = Date.parse("2027-04-01T10:00:00Z");
+  const giorno = (n) => new Date(adesso - n * 86400000).toISOString();
+  await contaEventi(st, [{ tipo: "avvio", primo: true, dispositivo: "tel-vecchio01", quando: giorno(120) }], adesso);
+  await contaEventi(st, [{ tipo: "avvio", primo: true, dispositivo: "tel-attivo001", quando: giorno(120) }], adesso);
+  await contaEventi(st, [{ tipo: "partita", risolta: true, dispositivo: "tel-attivo001", quando: giorno(10) }], adesso);
+  await st.put("imbv:senzadata", { c: "2026-12-01" }); // salvata prima della regola: il conto parte da oggi
+  const prima = [...(await st.list({ prefix: "imbv:" })).values()];
+  assert.equal(prima.length, 3);
+  assert.equal(await pulisciImpronte(st, adesso), 1);
+  const dopo = await st.list({ prefix: "imbv:" });
+  assert.equal(dopo.size, 2);
+  assert.equal(dopo.get("imbv:senzadata").u, "2027-04-01");
+  assert.ok([...dopo.values()].every((r) => r.u >= "2027-01-01"));
+  // i conteggi per giorno restano
+  assert.ok((await st.list({ prefix: "imb:" })).size >= 1);
+  // recupera la fa una volta al giorno
+  await recupera(st, 10, adesso);
+  assert.equal(await st.get("imbPulito"), "2027-04-01");
+});
