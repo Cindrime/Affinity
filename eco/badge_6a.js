@@ -1,3 +1,4 @@
+import {erroreRotta} from './errore_rotta.js';
 import dati from './badge_6a.json' with {type:'json'};
 
 const regole = {...dati.speciali};
@@ -56,15 +57,15 @@ export function piazzamento(posizione) {
 }
 export async function adminBadge(req, st, token) {
   const url = new URL(req.url);
-  if (!token || url.searchParams.get('k')!==token) return new Response(null,{status:403});
+  if (!token || url.searchParams.get('k')!==token) return erroreRotta(403);
   if (req.method==='POST') {
-    if (req.headers.get('origin')!==url.origin) return new Response(null,{status:403});
-    const valore = (await req.formData()).get('attivo');
-    if (!['0','1'].includes(valore)) return new Response(null,{status:400});
+    if (req.headers.get('origin')!==url.origin) return erroreRotta(403);
+    const valore = (await req.formData().catch(()=>null))?.get('attivo');
+    if (!['0','1'].includes(valore)) return erroreRotta(400);
     await st.put(config,{version:1,attivo:valore==='1'});
     return Response.redirect(req.url,303);
   }
-  if (req.method!=='GET') return new Response(null,{status:405});
+  if (req.method!=='GET') return erroreRotta(405);
   const totali = Object.fromEntries(Object.keys(regole).map(k=>[k,0]));
   const ora = Date.now();
   let startAfter;
