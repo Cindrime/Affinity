@@ -59,11 +59,15 @@ void main() {
       theme: temaAffinity,
       home: Scaffold(
         backgroundColor: kInchiostro,
-        body: ListView(padding: const EdgeInsets.fromLTRB(12, 50, 12, 28), children: [
-          ColpoDOcchio(segnalazioniDaGuardare: 0, errori: 0, erroriVolte: 0, imbuto: NumeriImbuto.da(dati)),
-          PannelloNuoviGiocatori(dati: dati),
-          PannelloLinkSfida(dati: dati, appStore: appStore, onSalva: () {}),
-        ]),
+        // tutto costruito subito (una ListView costruisce solo ciò che entra nello schermo)
+        body: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(12, 50, 12, 28), child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ColpoDOcchio(segnalazioniDaGuardare: 0, errori: 0, erroriVolte: 0, imbuto: NumeriImbuto.da(dati)),
+            PannelloNuoviGiocatori(dati: dati),
+            PannelloLinkSfida(dati: dati, appStore: appStore, onSalva: () {}),
+          ],
+        )),
       ),
     ));
     await tester.pump(const Duration(seconds: 1));
@@ -73,7 +77,7 @@ void main() {
     expect(find.text('Instal-\nlazioni'), findsOneWidget);
     expect(find.text('Giorno\ndopo'), findsOneWidget);
     expect(find.text('—'), findsNWidgets(5)); // 13/12 senza giorno dopo né 7 giorni, 11/12-06/12 senza 7 giorni
-    expect(find.text('Anteprime social'), findsOneWidget);
+    expect(find.text('Anteprime social', skipOffstage: false), findsOneWidget);
     if (fare) await expectLater(find.byType(MaterialApp), matchesGoldenFile('foto_diagnostica/diagnostica.png'));
   });
 }
