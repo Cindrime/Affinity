@@ -54,6 +54,10 @@ class Account {
 
   bool get registrato => token != null;
 
+  /// Vero subito dopo aver creato un account nuovo (email, Google o Apple) su questo telefono:
+  /// la Benvenuto apre la prima partita guidata anche se il telefono l'ha già vista con un altro account.
+  bool appenaCreato = false;
+
   // ---- economia sul server (dicembre 2026): quando il server la attiva, vale il suo saldo
   bool economiaAttiva = false;
   int? xpServer, ratingServer;
@@ -258,6 +262,7 @@ class Account {
         await _chiama('registra', {'email': email.trim(), 'password': password, 'nick': n, 'nome': n, if (invito.trim().isNotEmpty) 'invito': invito.trim()});
     if (e != null) return e;
     token = j!['token'] as String;
+    appenaCreato = true;
     _altri = {};
     _profilo(j['profilo'] as Map<String, dynamic>);
     await _diventa();
@@ -272,6 +277,7 @@ class Account {
     final (j, e) = await _chiama('entra', {'chi': chi.trim(), 'password': password});
     if (e != null) return e;
     token = j!['token'] as String;
+    appenaCreato = false;
     _profilo(j['profilo'] as Map<String, dynamic>);
     await _diventa();
     _riprendi(j['salvataggio']);
@@ -326,6 +332,7 @@ class Account {
     final (j, e) = await _chiama(via, dati);
     if (e != null) return e;
     token = j!['token'] as String;
+    appenaCreato = j['nuovo'] == true;
     _profilo(j['profilo'] as Map<String, dynamic>);
     await _diventa();
     if (j['nuovo'] == true) {
@@ -483,6 +490,7 @@ class Account {
 
   /// Esce dall'account: i progressi restano salvati sul server, il telefono torna ospite.
   Future<void> esci() async {
+    appenaCreato = false;
     await salvaSulServer();
     await _chiama('esci', {});
     await _tornaOspite();
