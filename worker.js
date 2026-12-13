@@ -3,6 +3,7 @@ import {rapportoAttivi} from "./eco/attivi_csv_5a.js";
 import {creaControllo,accessi as accessiLimitati,pannelloVelocita} from "./eco/velocita_rotte_5a.js";
 import {leggiContenuto} from './eco/contenuti_versionati_5a.js';
 import {FasceGiocatori} from "./eco/regioni_5a.js";
+import {benvenuto as postaBenvenuto} from "./eco/benvenuto_posta_5a.js";
 import {traguardiPosta} from './eco/traguardi_posta_5a.js';
 import {bonusOrario} from './eco/bonus_orario_5a.js';
 import {riepilogoMotivi} from './eco/motivi_segnalazioni_5a.js';
@@ -4431,6 +4432,7 @@ export class Utenti extends DurableObject {
       return J({ ok: true });
     }
     if (!soloLettura && p === "io") await st.transaction(tx=>conta(tx,s.id));
+    if (!soloLettura && p === "io") await postaBenvenuto(st,s.id,this.adesso());
     if (p === "stati-profilo") return J({frasi:await statiProfilo(st) || {}});
     if (p === "io") return J({ profilo: {...this.pub(s.u),...statoVisibile(await statiProfilo(st),s.u)}, salvataggio: (await st.get("d:" + s.id)) || null, economia: EcoL.vista(await EcoL.leggi(st, s.id)) });
     {
