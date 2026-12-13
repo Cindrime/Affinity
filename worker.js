@@ -26,6 +26,7 @@ import { verificaTokenApple, BUNDLE_PREDEFINITO as BUNDLE_APPLE } from "./eco/ac
 import { rispostaPronta } from "./eco/risposte_pronte.js";
 import { copertineAdmin, immagineCasoAdmin } from "./eco/copertine_casi.js";
 import { runpodFetch, elencoPodCompleto, senzaGpu, usaChiamata } from "./eco/runpod.js";
+import * as Eta from "./eco/eta.js";
 import RISPOSTE from "./eco/risposte.js"; // risposte del catalogo base: solo per i controlli del server, non sono servite al pubblico
 // I segreti stanno su Cloudflare (Settings → Variabili e segreti), non nel codice:
 // AFFINITY_TOKEN (admin, pod) e RUNPOD_API_KEY (accendi/spegni pod).
@@ -4106,6 +4107,12 @@ export class Utenti extends DurableObject {
       const votati = out.filter((x) => x.stelle);
       return J({ pareri: out, nuovi: out.filter((x) => x.stato === "nuovo").length, media: votati.length ? Math.round(10 * votati.reduce((a, x) => a + x.stelle, 0) / votati.length) / 10 : null, votati: votati.length });
     }
+    // ---- fascia d'età (13/12/2026): anche da ospite (solo il contatore anonimo «sotto i 14»). Vedi eco/eta.js.
+    if (p === "eta") return J(await Eta.rotta(st, await this.sessione(req), b, req.method));
+    if (p === "admin-eta") {
+      if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
+      return J(await Eta.statistiche(st));
+    }
     const s = await this.sessione(req);
     if (!s) return J({ errore: "Sessione scaduta: accedi di nuovo." }, 401);
     // lingua del giocatore (bandierina nelle classifiche): si scrive solo quando cambia
@@ -7676,7 +7683,9 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         const settimana = new Set(); let monete = 0, nuovi7 = 0;
         const limite = new Date(Date.now() - 7 * 86400000).toISOString();
         for (const x of u.utenti) { if (x.app) monete += +x.app.monete || 0; if (String(x.creato) >= limite) nuovi7++; if (String(x.salvataggio) >= limite) settimana.add(x.nick); }
-        return J({ ...s, registrati: u.totale, nuovi7, attivi7: settimana.size, monete });
+        // fasce d'età: solo conteggi (eco/eta.js)
+        const eta = await ut.fetch(new Request("https://x/api/acc/admin-eta", { method: "POST", body: "{}", headers: { "x-admin": TOKEN } })).then((r) => r.json()).catch(() => null);
+        return J({ ...s, registrati: u.totale, nuovi7, attivi7: settimana.size, monete, eta });
       }
       if (cosa === "backup-elenco") return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/elenco"));
       if (cosa === "backup-ora" && req.method === "POST") return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/backup", { method: "POST", body: JSON.stringify({ data: oggiRoma() + "-" + new Date().toISOString().slice(11, 16).replace(":", "") }) }));

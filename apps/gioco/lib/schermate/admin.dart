@@ -1,6 +1,7 @@
 import 'progetto_avventura.dart';
 import 'admin_aspetto.dart';
 import 'admin_copertine.dart';
+import 'admin_eta.dart';
 import '../widget/scena_destinazione.dart';
 import 'revisione_cieca.dart';
 import 'rivali.dart';
@@ -3239,6 +3240,7 @@ class _NumeriState extends State<_Numeri> with AutomaticKeepAliveClientMixin {
           _cifra('Daily sospetti oggi', d['sospettiOggi'] ?? 0, Icons.gpp_maybe_outlined),
           _cifra('parole con difficoltà vera', d['parole'] ?? 0, Icons.query_stats),
         ]),
+        if (d['eta'] is Map) ...[const SizedBox(height: 12), PannelloEtaAdmin(dati: Map<String, dynamic>.from(d['eta'] as Map))],
         const SizedBox(height: 12),
         Pannello(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -22,6 +22,7 @@ import '../servizi/lingua.dart';
 import '../servizi/notifiche.dart';
 import '../servizi/recensione.dart';
 import '../servizi/parere.dart';
+import '../servizi/eta.dart';
 import 'dart:async' show unawaited;
 
 String _linkSfida(Enigma enigma) =>
@@ -57,9 +58,17 @@ Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompens
     backgroundColor: Colors.transparent,
     builder: (c) => _Fine(invitoParere: invito, p: p, g: g, r: r, uscita: uscita, continua: continua, commento: commento, percorsoSolo: percorsoSolo, salvaRivincita: salvaRivincita, senzaPremi: senzaPremi, stelle: stelle, regolaStelle: regolaStelle),
   );
+  // fascia d'età (13/12/2026): una volta sola dalla terza partita, se l'admin l'ha accesa; mai insieme
+  // all'invito a dare un parere né alla finestra della recensione. Altrimenti manda ciò che è rimasto indietro.
+  final domandaEta = !senzaPremi && !invito && context.mounted && Eta.daChiedere(g.prefs, g.progressi.partite);
+  if (domandaEta) {
+    await Eta.chiedi(context, g);
+  } else {
+    unawaited(Eta.sincronizza(g));
+  }
   // F5: dopo il terzo Daily vinto, a fine partita già chiusa, la finestra di Apple per la recensione
   // (mai insieme all'invito a dare un parere, per non chiedere due cose alla volta)
-  if (p.modo == Modo.daily && p.risolta && !senzaPremi && !invito) {
+  if (p.modo == Modo.daily && p.risolta && !senzaPremi && !invito && !domandaEta) {
     unawaited(Recensione.dailyVinto(partite: g.progressi.partite, serie: g.progressi.serieDaily));
   }
   // promemoria del Daily: permesso di iOS chiesto una volta, dopo il primo Daily giocato
