@@ -121,3 +121,22 @@ test('un ripristino svuota Daily e classifica anche con letture in volo',async()
   await a.U.ctx.storage.put('cfg:reset-regole:v1',{attivo:false});
   assert.equal((await post(a,path,{sezione:'badge'})).status,404);
 });
+
+test('classifica con profili in gruppi, blocchi immediati e stessa risposta',async()=>{
+  const a=crea(), st=a.U.ctx.storage, {token}=await a.giocatore('Cielo');
+  for(let i=0;i<120;i++){
+    const id='finto'+i;
+    await st.put('u:'+id,{id,nick:id,bloccato:i%12===0});
+    await st.put('el:'+id,i);
+  }
+  const leggi=async()=>(await a.chiama('/api/acc/classifica',{token,corpo:{tipo:'livello'}})).j.classifica;
+  await imposta(a,'classifica','0');
+  const prima=await leggi();
+  assert.equal(prima.length,100);
+  await imposta(a,'classifica');
+  assert.deepEqual(await leggi(),prima);
+  await st.put('u:finto119',{id:'finto119',nick:'finto119',bloccato:true});
+  const dopo=await leggi();
+  assert.equal(dopo.length,100);
+  assert.ok(!dopo.some(x=>x.nick==='finto119'));
+});

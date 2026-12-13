@@ -10,7 +10,11 @@ const giorno=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'}).format(ne
 await st.put('dy:'+giorno,'aehtra-1');
 await st.put('q:000000001',{id:'aehtra-1',stato:'ok',indizi,lingue,parola:'rosa',spiegazioni:[]});
 await a.U.ctx.storage.put('el:'+id,1500);
-for(let i=0;i<999;i++) await a.U.ctx.storage.put('el:finto'+i,i);
+for(let i=0;i<999;i++) {
+  const uid='finto'+i;
+  await a.U.ctx.storage.put('el:'+uid,i);
+  await a.U.ctx.storage.put('u:'+uid,{id:uid,nick:uid,lingua:'it',bloccato:i%13===0});
+}
 for(const nome of ['daily','classifica']){
   const leggi=()=>nome==='daily'?a.chiama('/api/daily?lingua=it'):a.chiama('/api/acc/classifica',{token,corpo:{tipo:'livello'}});
   const tempi=[[],[]];
@@ -22,7 +26,7 @@ for(const nome of ['daily','classifica']){
       const t=performance.now(), esito=await leggi(), ms=performance.now()-t;
       assert.equal(esito.status,200);
       if(nome==='daily') assert.equal(esito.j.enigma.parola,'rosa');
-      else assert.ok(esito.j.mia);
+      else { assert.equal(esito.j.mia.pos,1); assert.equal(esito.j.classifica.length,100); }
       if(j) tempi[attivo].push(ms);
     }
   }

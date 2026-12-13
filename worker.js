@@ -4799,7 +4799,7 @@ export class Utenti extends DurableObject {
       this.cache = this.cache || new Map();
       const ck = "cl-" + tipo, c = this.cache.get(ck);
       let tutti;
-      const slot = await lettura(st,"classifica",tipo,oggiRoma(),Date.now());
+      const slot = await lettura(st,"classifica",tipo,["mese","settimana"].includes(tipo) ? oggiRoma() : tipo,Date.now());
       if (slot?.valore) tutti = slot.valore;
       else if (!slot && c && Date.now() - c.t < 60000) tutti = c.valori;
       else {
@@ -4818,14 +4818,23 @@ export class Utenti extends DurableObject {
       const valori = amici ? tutti.filter((x) => amici.has(x[0])) : tutti;
       const out = [], sigle = {};
       const profili = tipo === "duelli" ? await Rivali.leggiRivali(st,{conArchiviati:true}) : [];
+      let gruppo;
       for (let i = 0; i < valori.length && out.length < 100; i++) {
+        // I profili si rileggono a ogni richiesta per rispettare subito i blocchi.
+        // Una lettura multipla accetta al massimo 128 chiavi.
+        if (slot && i % 50 === 0) {
+          gruppo = await st.get(valori.slice(i,i+50).flatMap(([id])=>["u:"+id,"ucl:"+id]));
+        }
         const rivale = tipo === "duelli" && Rivali.profiloRivale(valori[i][0], profili);
         if (rivale) {
           out.push({...Rivali.comeGiocatore(rivale), pos:out.length+1, valore:valori[i][1], io:false, sigla:""});
           continue;
         }
-        const u = await st.get("u:" + valori[i][0]); if (!u || u.bloccato) continue;
-        const cn = await st.get("ucl:" + valori[i][0]); let sigla = "";
+        const id = valori[i][0];
+        const u = gruppo ? gruppo.get("u:"+id) : await st.get("u:"+id);
+        if (!u || u.bloccato) continue;
+        const cn = gruppo ? gruppo.get("ucl:"+id) : await st.get("ucl:"+id);
+        let sigla = "";
         if (cn) { sigle[cn] = sigle[cn] ?? ((await st.get("cl:" + cn.toLowerCase())) || {}).sigla ?? cn.replace(/[^a-z0-9]/gi, "").slice(0, 3).toUpperCase(); sigla = sigle[cn]; }
         out.push({ pos: out.length + 1, nick: u.nick, valore: valori[i][1], io: valori[i][0] === s.id, sigla, lingua: u.lingua || "" });
       }
