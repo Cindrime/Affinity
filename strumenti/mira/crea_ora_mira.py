@@ -68,7 +68,8 @@ def parole_note():
 
 SCEGLI = """Sei Mira e scegli parole per Allusive, un gioco in cui si indovina una parola nascosta da 5 indizi.
 Proponi {n} parole italiane NUOVE{cat}: nomi comuni, concreti o concetti noti a tutti, che una persona di qualunque
-paese conosce (portata internazionale), adatte a 5 indizi dal più vago al più preciso. Niente nomi propri, marche,
+paese conosce (portata internazionale), adatte a 5 indizi dal più vago al più preciso. Evita le parole più ovvie
+che vengono in mente per prime (albero, casa, sole): scegli cose concrete ma meno scontate (es. clessidra, mongolfiera, astrolabio). Niente nomi propri, marche,
 parole volgari o per adulti, niente parole troppo rare o troppo tecniche. NON usare queste parole (già nel gioco): {noti}.
 Per ogni parola dai la traduzione più comune (una parola) in inglese, spagnolo, portoghese del Brasile, francese e tedesco.
 Rispondi SOLO con JSON: {{"parole": [{{"it": "...", "en": "...", "es": "...", "pt": "...", "fr": "...", "de": "...", "categoria": "...", "temi": ["..."]}}]}}"""
@@ -96,7 +97,7 @@ def un_enigma(voce, tag):
     os.makedirs("lavoro", exist_ok=True)
     f = f"lavoro/{tag}.json"
     json.dump({"parole": [voce]}, open(f, "w"), ensure_ascii=False)
-    env = dict(os.environ, INVIA="1", MIRA_URL=MIRA, ENIGMI_V2_AVANZAMENTO=f"lavoro/{tag}_avanzamento.json",
+    env = dict(os.environ, INVIA="1", MIRA_URL=MIRA, ENIGMI_V2_AVANZAMENTO=f"lavoro/{tag}_avanzamento.json", ENIGMI_V2_MADRI=os.environ.get("ENIGMI_V2_MADRI", "4"),
                ENIGMI_V2_VELOCE=os.environ.get("ENIGMI_V2_VELOCE", "0"))
     with open(f"lavoro/{tag}.log", "w") as lg:
         subprocess.run([sys.executable, os.path.join(QUI, "enigmi_v2.py"), f, "-", f"lavoro/{tag}_uscita.json"],
@@ -121,7 +122,7 @@ def esegui(richiesta):
     log(f"richiesta {richiesta.get('id')}: {quanti} enigmi, categoria {richiesta.get('categoria') or '-'}")
     noti = parole_note()
     creati = tentate = 0
-    while creati < quanti and tentate < quanti * 3:
+    while creati < quanti and tentate < max(6, quanti * 4):
         try:
             voci = scegli(min(10, (quanti - creati) * 2), richiesta, noti)
         except Exception as ex:
@@ -129,7 +130,7 @@ def esegui(richiesta):
         if not voci:
             tentate += 1; continue
         for v in voci:
-            if creati >= quanti or tentate >= quanti * 3:
+            if creati >= quanti or tentate >= max(6, quanti * 4):
                 break
             tentate += 1
             t0 = time.time()
