@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "attivo": false,
+  "massimo": 100,
+  "testi": {
+    "it": "Una delle due liste amici ha raggiunto il limite di {n}.",
+    "en": "One of the two friends lists has reached the limit of {n}.",
+    "es": "Una de las listas de amigos ha alcanzado el límite de {n}.",
+    "fr": "Une des deux listes d’amis a atteint la limite de {n}.",
+    "de": "Eine der beiden Freundeslisten hat das Limit von {n} erreicht.",
+    "pt-BR": "Uma das listas de amigos atingiu o limite de {n}."
+  }
+}
