@@ -95,6 +95,8 @@ export async function contaEventi(st, eventi, adesso = Date.now()) {
         r = { c: giorno, u: giorno };
         if (v.web) r.w = 1;
         piu(giorno, v.web, "inst");
+        r.ritorni = 0;
+        piu(giorno, v.web, "baseRitorni");
       }
       if (!r.c) continue;
       if (x.tipo === "intro" && INTRO[x.esito] && !r.i) {
@@ -109,6 +111,11 @@ export async function contaEventi(st, eventi, adesso = Date.now()) {
         if (x.risolta === true && !r.t) { r.t = 1; piu(r.c, v.web, "trov"); }
       }
       const d = distanza(r.c, giorno);
+      const bit = d === 1 ? 1 : d === 7 ? 2 : d === 30 ? 4 : 0;
+      if (bit && Number.isInteger(r.ritorni) && !(r.ritorni & bit)) {
+        r.ritorni |= bit;
+        piu(r.c, v.web, "esatto" + d);
+      }
       if (d === 1 && !r.r1) { r.r1 = 1; piu(r.c, v.web, "g2"); }
       if (d >= 7 && !r.r7) { r.r7 = 1; piu(r.c, v.web, "g7"); }
     }
