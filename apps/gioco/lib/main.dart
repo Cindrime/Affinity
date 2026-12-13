@@ -17,6 +17,7 @@ import 'servizi/grafica_nuova.dart';
 import 'servizi/dati.dart';
 import 'servizi/lingua.dart';
 import 'servizi/notifiche.dart';
+import 'servizi/qualita_vfx.dart';
 import 'servizi/ritmo.dart';
 import 'tema.dart';
 import 'widget/avvio_allusive.dart';
@@ -27,6 +28,10 @@ Future<void> main() async {
   Diagnostica.avvia();
   Ritmo.avvia(); // sa quando l'app va in secondo piano (animazioni e richieste al server si fermano)
   AspettoRemoto.avvia(); // immagini e scritte cambiate dal pannello admin
+  // interruttore admin «Protezione dal calore»: segue il manifesto del server a ogni aggiornamento
+  void protezioneCalore() => GraficaVfx.tiepidoEco.value = AspettoRemoto.funzione('risparmio_calore');
+  protezioneCalore();
+  AspettoRemoto.versione.addListener(protezioneCalore);
   await GraficaNuova.carica(); // grafica nuova: quali immagini ci sono in questa build
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);

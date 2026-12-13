@@ -166,6 +166,7 @@ class Effetti {
   static final _coda = <String>[];
   static String? _ultimo;
   static const _dissolvenza = Duration(seconds: 4);
+  static const _passoControllo = Duration(seconds: 2);
 
   /// iPhone: la musica (e i suoni) seguono il tasto silenzioso e non fermano la musica di altre app.
   static Future<void> _contestoAudio() async {
@@ -218,7 +219,8 @@ class Effetti {
         return false;
       }
       _orologio?.cancel();
-      _orologio = Timer.periodic(const Duration(milliseconds: 500), (_) => unawaited(_controlla(giro)));
+      // ogni 2 secondi (prima ogni mezzo secondo, 13/12/2026: meno chiamate al lettore audio = telefono più fresco)
+      _orologio = Timer.periodic(_passoControllo, (_) => unawaited(_controlla(giro)));
       return true;
     } catch (_) {
       _modoRemoto = false;
@@ -284,7 +286,8 @@ class Effetti {
     try { await _piatti[esce]?.stop(); } catch (_) {}
   }
 
-  /// Ogni mezzo secondo: quando mancano 4 secondi alla fine del brano parte il prossimo in dissolvenza.
+  /// Ogni 2 secondi: quando mancano 4-6 secondi alla fine del brano parte il prossimo in dissolvenza
+  /// (il margine di un passo fa sì che la dissolvenza di 4 secondi finisca prima che il brano si chiuda).
   static Future<void> _controlla(int giro) async {
     if (giro != _giro || !_modoRemoto || !_musicaAccesa || _incrocio || !_visibile) return;
     try {
@@ -292,7 +295,7 @@ class Effetti {
       if (p == null) return;
       final pos = await p.getCurrentPosition(), dur = await p.getDuration();
       if (pos == null || dur == null || dur.inMilliseconds <= 0) return;
-      if (dur - pos <= _dissolvenza) await _passa(giro);
+      if (dur - pos <= _dissolvenza + _passoControllo) await _passa(giro);
     } catch (_) {}
   }
 
