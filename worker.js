@@ -3890,7 +3890,19 @@ export class Utenti extends DurableObject {
     const club = await st.get("ucl:" + id);
     if (club) {
       const k = "cl:" + club.toLowerCase(), c = await st.get(k);
-      if (c) { c.membri = c.membri.filter((x) => x !== id); if (!c.membri.length) await st.delete(k); else { if (c.capo === id) c.capo = c.membri[0]; await st.put(k, c); } }
+      if (c) {
+        c.membri = c.membri.filter(x => x !== id);
+        if (!c.membri.length) await st.delete(k);
+        else {
+          if (c.capo === id) c.capo = c.membri[0];
+          if (Array.isArray(c.vice)) c.vice = c.vice.filter(x => x !== id && x !== c.capo);
+          if (Array.isArray(c.richieste)) c.richieste = c.richieste.filter(x => x?.id !== id);
+          for (const campo of ["ingresso","ultimoGioco","totMembri"]) {
+            if (c[campo] && typeof c[campo] === "object") delete c[campo][id];
+          }
+          await st.put(k,c);
+        }
+      }
     }
     for (const [k, lg] of await st.list({ prefix: "lg:" + settimana() + ":" })) if (lg && lg.membri && lg.membri[id]) { delete lg.membri[id]; await st.put(k, lg); }
     const email = String(v.email || "").toLowerCase();
