@@ -1,0 +1,47 @@
+import {valori} from './nuovi.js';
+import eventi from './eventi_5a.json' with {type:'json'};
+
+const sezioni = new Map([
+  ['badge',['Badge automatici','config:badge6']],
+  ['sfida',['Sfida diretta','config:sfida-diretta']],
+  ['fasce',['Qualificazioni regionali','cfg:fasce:v1']],
+  ['eventi',['Calendario eventi','eventi:v1']],
+  ['nuovi',['Nuovi giocatori']],
+  ['bentornato',['Bentornato','cfg:bentornato']],
+  ['parola',['Parola della settimana','cfg:parola-settimana']],
+  ['limiti',['Limiti giornalieri','cfg:limiti-scritture']]
+]);
+
+export async function ripristina(req,st,token,env) {
+  const url = new URL(req.url);
+  if (!token || url.searchParams.get('k')!==token) return new Response(null,{status:403});
+  if (req.method==='GET') {
+    const moduli = [...sezioni].map(([id,[titolo]])=>
+      `<form method=post><button name=sezione value="${id}">Ripristina valori iniziali · ${titolo}</button></form>`);
+    return new Response('<meta charset=utf-8><h1>Regole</h1><p>Le bozze degli eventi restano salvate. Le impostazioni senza modifiche rimangono invariate.</p>'+moduli.join(''),
+      {headers:{'content-type':'text/html;charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer',
+        'content-security-policy':"default-src 'none'; frame-ancestors 'none'; form-action 'self'"}});
+  }
+  if (req.method!=='POST') return new Response(null,{status:405});
+  if (req.headers.get('origin')!==url.origin) return new Response(null,{status:403});
+  const f=await req.formData().catch(()=>null);
+  const id=f?.get('sezione');
+  if (!sezioni.has(id) || f.getAll('sezione').length!==1) return new Response(null,{status:400});
+  const [,key]=sezioni.get(id);
+  if (id==='nuovi') {
+    if (!env.ASPETTO) return new Response(null,{status:503});
+    const archivio=env.ASPETTO.get(env.ASPETTO.idFromName('aspetto'));
+    const r=await archivio.fetch(new Request('https://x/regole-nuovi',{
+      method:'POST',body:JSON.stringify({version:1,campi:valori()})}));
+    if (!r.ok) return new Response(null,{status:503});
+  } else if (id==='eventi') {
+    await st.transaction(async tx=>{
+      const c=await tx.get(key);
+      if (c) await tx.put(key,{...c,attivo:eventi.attivo,eventi:c.eventi.map(e=>({...e,attivo:false}))});
+    });
+  } else {
+    // Solo chiavi di configurazione. Il lettore riprende i valori di fabbrica.
+    await st.delete(key);
+  }
+  return Response.redirect(req.url,303);
+}
