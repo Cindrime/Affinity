@@ -1,3 +1,4 @@
+import {fusoValido,filtraOrario} from './eco/silenzio.js';
 import {preferenze, destinatari} from "./eco/preferenze_5a.js";
 import * as Fasce from "./eco/fasce_tornei.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -207,7 +208,7 @@ async function inviaPush(env, st, testi, tipo) {
   if (!env.APNS_KEY_P8 || !env.APNS_KEY_ID || !env.APNS_TEAM_ID) return { errore: "Manca la chiave APNs di Apple sul server (APNS_KEY_P8, APNS_KEY_ID, APNS_TEAM_ID)." };
   const host = env.APNS_SANDBOX ? "https://api.sandbox.push.apple.com" : "https://api.push.apple.com";
   const jwt = await tokenApns(env), topic = env.APNS_TOPIC || "com.affinityla.affinity";
-  const tutti = await destinatari(st,tipo);
+  const tutti = await filtraOrario(st,await destinatari(st,tipo),Date.now());
   let inviate = 0, tolti = 0, falliti = 0, ultimoErrore = "";
   for (let i = 0; i < tutti.length; i += 50) {
     await Promise.all(tutti.slice(i, i + 50).map(async ([k, v]) => {
@@ -4146,7 +4147,7 @@ export class Utenti extends DurableObject {
       // token APNs dell'iPhone (64 caratteri esadecimali): serve per la notifica Daily mandata dal pannello admin
       const t = String(b.token || "").toLowerCase();
       if (!/^[0-9a-f]{64,200}$/.test(t)) return J({ errore: "Token non valido." }, 400);
-      await st.put("pt:" + t, { id: s.id, l: String(b.lingua || "it").slice(0, 2), t: Date.now() });
+      await st.put("pt:" + t, { id: s.id, fuso: fusoValido(b.fuso), l: String(b.lingua || "it").slice(0, 2), t: Date.now() });
       return J({ ok: true });
     }
     if (p === "io") await st.transaction(tx=>conta(tx,s.id));
@@ -7773,6 +7774,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         ...[["cacciatore", "Cacciatore di parole"], ["brillante", "Mente brillante"], ["poeta", "Poeta delle parole"], ["cosmico", "Esploratore cosmico"], ["stratega", "Stratega del lessico"], ["connessioni", "Re delle connessioni"], ["oracolo", "Oracolo"], ["leggenda", "Leggenda di Allusive"]].map(([v, n]) => [v, "Titolo " + n]),
         ...[["ritratto_nova", "NOVA"], ["ritratto_atlas", "ATLAS"], ["ritratto_loki", "LOKI"], ["ritratto_nyx", "NYX"], ["ritratto_echo", "ECHO"]].map(([v, n]) => [v, "Ritratto " + n])].map(([v, n]) => "<option value='" + v + "'>" + e(n) + "</option>").join("");
       const html = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><meta name=robots content=noindex><title>Allusive admin</title><style>body{font:15px system-ui;background:#09091a;color:#f8f3ff;padding:14px;max-width:1100px;margin:auto}h1,h2{font-family:Georgia,serif;color:#ffefc9;font-weight:600}.box{border:1px solid #b68b57;border-radius:16px;padding:14px;background:#16132d;margin:12px 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #2e2860;padding:8px;text-align:left;vertical-align:top}th{color:#e9c88d}small{color:#c0bbda}label{display:block;margin:8px 0 4px;color:#c0bbda}select,input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #4e4392;background:#110e26;color:#f8f3ff;font-size:15px}button{margin-top:12px;padding:12px 18px;border:1px solid #ffdf9a;border-radius:12px;background:linear-gradient(#f9e3b1,#c69755);color:#21132a;font-weight:800;font-size:16px;cursor:pointer}.ok{background:#1e3a2c;border:1px solid #66e9ae;padding:10px;border-radius:10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.scroll{overflow-x:auto}</style>" +
+        '<a href="/api/admin/silenzio?k='+encodeURIComponent(TOKEN)+'">Silenzio notturno</a>' +
         "<a style=\"color:#ffefc9\" href=\"/api/admin/eventi?k=" + encodeURIComponent(TOKEN) + "\">Calendario eventi</a>" +
         "<a href='/api/admin/sfida-diretta?k=" + e(encodeURIComponent(TOKEN)) + "'>Sfida diretta</a>" +
         "<h1>Allusive · Account (" + d.totale + ")</h1>" + (avviso ? "<p class=ok>" + e(avviso) + "</p>" : "") +
