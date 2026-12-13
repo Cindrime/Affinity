@@ -7,6 +7,7 @@ import '../servizi/account.dart' show kGoogleWebClientId;
 import '../servizi/dati.dart';
 import '../tema.dart';
 import 'home.dart';
+import 'intro.dart';
 import '../servizi/legale.dart';
 import '../servizi/lingua.dart';
 
@@ -45,7 +46,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
       });
 
   void _apriHome() => Navigator.of(context).pushAndRemoveUntil(PageRouteBuilder(
-        pageBuilder: (_, __, ___) => SchermataHome(gioco: g),
+        pageBuilder: (_, __, ___) => dopoAccesso(g),
         transitionsBuilder: (_, a, __, c) => FadeTransition(opacity: a, child: c),
         transitionDuration: const Duration(milliseconds: 450),
       ), (_) => false);
@@ -459,6 +460,11 @@ class InvitoAccount extends StatelessWidget {
     ]),
   );
 }
+
+/// Dove si arriva dopo aver creato un account, essere entrati o aver scelto Ospite:
+/// un account appena creato gioca prima la partita guidata, poi la Home.
+Widget dopoAccesso(Gioco g) =>
+    SchermataIntro.perAccountNuovo(g) ? SchermataIntro(gioco: g, dopo: SchermataHome(gioco: g)) : SchermataHome(gioco: g);
 
 /// Usato da altre schermate per riportare al benvenuto (dopo «Esci dall'account»).
 Route<void> rottaBenvenuto(Gioco g) => MaterialPageRoute(builder: (_) => SchermataBenvenuto(gioco: g));
