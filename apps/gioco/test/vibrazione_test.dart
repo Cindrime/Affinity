@@ -23,10 +23,20 @@ void main() {
     expect(Effetti.forzaTentativo(95), 2);
   });
 
-  testWidgets('la soluzione dà due colpi forti', (tester) async {
+  testWidgets('la soluzione dà tre colpi forti', (tester) async {
     Effetti.vibraSoluzione();
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(colpi, ['HapticFeedbackType.heavyImpact', 'HapticFeedbackType.heavyImpact']);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(colpi, List.filled(3, 'HapticFeedbackType.heavyImpact'));
+  });
+
+  testWidgets('tentativo vicino: doppio colpo medio; lontano: uno leggero', (tester) async {
+    Effetti.tentativo(80);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(colpi, List.filled(2, 'HapticFeedbackType.mediumImpact'));
+    colpi.clear();
+    Effetti.tentativo(20);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(colpi, ['HapticFeedbackType.lightImpact']);
   });
 
   testWidgets('con le vibrazioni spente non vibra niente', (tester) async {
@@ -41,6 +51,11 @@ void main() {
   testWidgets('la prova nelle impostazioni fa sentire i tre livelli', (tester) async {
     Effetti.provaVibrazioni();
     await tester.pump(const Duration(seconds: 2));
-    expect(colpi, ['HapticFeedbackType.lightImpact', 'HapticFeedbackType.mediumImpact', 'HapticFeedbackType.heavyImpact', 'HapticFeedbackType.heavyImpact']);
+    expect(colpi, [
+      'HapticFeedbackType.lightImpact',
+      'HapticFeedbackType.mediumImpact',
+      'HapticFeedbackType.mediumImpact',
+      ...List.filled(3, 'HapticFeedbackType.heavyImpact'),
+    ]);
   });
 }

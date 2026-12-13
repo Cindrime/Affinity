@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
@@ -153,11 +154,34 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                 if (v) Effetti.suono('trovata');
                 setState(() {});
               }),
-              _interruttore(tr('Vibrazioni'), tr('Leggera se lontano, media se vicino, doppia alla soluzione'), Icons.vibration, Effetti.vibrazioni, (v) async {
+              _interruttore(tr('Vibrazioni'), tr('Leggera se lontano, doppia se vicino, tripla alla soluzione'), Icons.vibration, Effetti.vibrazioni, (v) async {
                 await Effetti.imposta(vibrazioni: v);
                 if (v) Effetti.provaVibrazioni();
                 setState(() {});
               }),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10, left: 4, right: 4),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: Text(
+                      tr('Se non senti nulla: sul telefono controlla «Feedback aptico» nelle impostazioni di sistema e spegni il risparmio energetico.'),
+                      style: const TextStyle(color: kSmorto, fontSize: 12),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  TextButton.icon(
+                    // la prova funziona anche con l'interruttore spento: così si capisce se è il telefono a bloccare
+                    onPressed: () {
+                      final eraAcceso = Effetti.vibrazioni;
+                      Effetti.vibrazioni = true;
+                      Effetti.provaVibrazioni();
+                      Timer(const Duration(milliseconds: 1600), () => Effetti.vibrazioni = eraAcceso);
+                    },
+                    icon: const Icon(Icons.vibration, color: kOro, size: 18),
+                    label: Text(tr('Prova'), style: const TextStyle(color: kOro)),
+                  ),
+                ]),
+              ),
               _interruttore(tr('Musica ambient'), tr('Cosmica, si scalda quando sei vicino alla parola'), Icons.music_note_outlined, Effetti.musica, (v) async {
                 await Effetti.imposta(musica: v);
                 setState(() {});
