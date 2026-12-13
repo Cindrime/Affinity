@@ -1,3 +1,4 @@
+import {lettura,invalida} from './cache_pubblica.js';
 import base from "./eventi_5a.json" with {type:"json"};
 import {FESTE,romaGiorno} from "./temi_feste.js";
 import {TETTO_GUADAGNI_GIORNO,TETTO_MONETE_PARTITE_GIORNO} from "./config.js";
@@ -53,10 +54,19 @@ export async function eventi(req,st,token,ora) {
       await tx.put(key,c);
       return true;
     })) return new Response("Controlla codice, sei nomi, date e premio.",{status:400});
+    invalida(st,"eventi");
     return new Response(null,{status:303,headers:{location:req.url,"referrer-policy":"no-referrer"}});
   }
   if (req.method!=="GET") return new Response(null,{status:405});
-  const c=await st.get(key)||base,g=romaGiorno(new Date(ora));
-  if (!admin) return Response.json({versione:1,eventi:visibili(c,g)},{headers:{"cache-control":"no-store"}});
+  const g=romaGiorno(new Date(ora));
+  const slot=admin ? null : await lettura(st,"eventi","calendario",g,ora);
+  const headers={"cache-control":"no-store"};
+  if (slot?.valore) return Response.json(slot.valore,{headers});
+  const c=await st.get(key)||base;
+  if (!admin) {
+    const risposta={versione:1,eventi:visibili(c,g)};
+    slot?.salva(risposta);
+    return Response.json(risposta,{headers});
+  }
   return new Response(pannello(c,g),{headers:{"content-type":"text/html;charset=utf-8","cache-control":"no-store","referrer-policy":"no-referrer","content-security-policy":"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'"}});
 }
