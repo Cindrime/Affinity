@@ -1,0 +1,259 @@
+Percorso o prefisso,Area,Prima occorrenza
+/api/acc/,Account e gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/eco/worker_avventure.js#L97
+/api/acc/aethra-consuma,Account e gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7733
+/api/acc/aethra-rimborsa,Account e gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7733
+/api/acc/config,Account e gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7732
+/api/acc/elimina-account,Account e gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/eco/worker_avventure.js#L31
+/api/acc/espansione-tappa,Account e gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/eco/worker_avventure.js#L30
+/api/acc/espansioni,Account e gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/eco/worker_avventure.js#L31
+/api/admin,Amministrazione,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7695
+/api/aehtra/account,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2395
+/api/aehtra/account-esci,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2535
+/api/aehtra/account-google,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2552
+/api/aehtra/adattatore,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L52
+/api/aehtra/addestra-adesso,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7010
+/api/aehtra/addestramento,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L51
+/api/aehtra/admin,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6598
+/api/aehtra/admin-dati,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2584
+/api/aehtra/auto-stato,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L47
+/api/aehtra/azione-in-attesa,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2963
+/api/aehtra/broadcast,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6726
+/api/aehtra/cache-ricerca,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2943
+/api/aehtra/calibra,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L52
+/api/aehtra/chat,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L53
+/api/aehtra/chiavi,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6629
+/api/aehtra/chiavi-azione,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3242
+/api/aehtra/comando-admin,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2858
+/api/aehtra/dati-carica,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3074
+/api/aehtra/dati-elenco,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L53
+/api/aehtra/dati-esito,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L53
+/api/aehtra/dati-scarica,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L53
+/api/aehtra/esame-adesso,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7034
+/api/aehtra/esame-bersaglio,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3130
+/api/aehtra/export-training,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3396
+/api/aehtra/feedback-approva,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3358
+/api/aehtra/feedback-approvati,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L51
+/api/aehtra/feedback-da-approvare,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3347
+/api/aehtra/feedback-tag,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3333
+/api/aehtra/file,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6943
+/api/aehtra/file-cerca,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2993
+/api/aehtra/file-da-studiare,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L51
+/api/aehtra/file-elenco,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3017
+/api/aehtra/file-elimina,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3023
+/api/aehtra/file-prova,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6975
+/api/aehtra/file-salva,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2971
+/api/aehtra/forza-riaddestramento,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L51
+/api/aehtra/insegna-blocco,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7385
+/api/aehtra/log-accesso,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2775
+/api/aehtra/log-azione,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2790
+/api/aehtra/log-elenco,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2801
+/api/aehtra/lotto-progresso,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L53
+/api/aehtra/lotto-stato,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L53
+/api/aehtra/macchina,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L46
+/api/aehtra/manutenzione,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3162
+/api/aehtra/nome-redatto,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3232
+/api/aehtra/notifiche-token,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L47
+/api/aehtra/pausa-enigmi,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L52
+/api/aehtra/personalita,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2275
+/api/aehtra/piani-elenco,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2501
+/api/aehtra/piano,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6456
+/api/aehtra/piano-imposta,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2483
+/api/aehtra/pod,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L46
+/api/aehtra/pod-accendi,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6536
+/api/aehtra/pod-elenco,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6474
+/api/aehtra/pod-preferito,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L48
+/api/aehtra/pod-riavvia,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6505
+/api/aehtra/pod-riepilogo,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L48
+/api/aehtra/pod-scegli,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6488
+/api/aehtra/pod-scelto,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L46
+/api/aehtra/pod-spegni,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6536
+/api/aehtra/pod-stato-macchina,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6445
+/api/aehtra/podurl-attuale,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L46
+/api/aehtra/repo-pubblico-stato,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3290
+/api/aehtra/revoca-chiave,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6645
+/api/aehtra/revocata,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3300
+/api/aehtra/salute,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6830
+/api/aehtra/salva-adesso,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7055
+/api/aehtra/salva-stato,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7055
+/api/aehtra/scheda-admin,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2901
+/api/aehtra/sessione-valida,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2516
+/api/aehtra/sondaggio,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3175
+/api/aehtra/sondaggio-attivo,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6749
+/api/aehtra/sondaggio-vota,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3203
+/api/aehtra/stato,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6851
+/api/aehtra/storico-add,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L48
+/api/aehtra/tariffa,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L48
+/api/aehtra/token-fcm,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L47
+/api/aehtra/ultimo-avvio,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L47
+/api/aehtra/usato,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L46
+/api/aehtra/uso,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2453
+/api/aehtra/utente-dettaglio,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3316
+/api/aehtra/verifica-accesso-lab,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2511
+/api/aehtra/vicinanza,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6989
+/api/aehtra/voce,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6905
+/api/aehtra/voce-campione,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L52
+/api/aehtra/voce-flusso,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6878
+/api/aehtra/voce-riferimento,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6934
+/api/aethra-gioco/parla,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7094
+/api/aethra/parla,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L367
+/api/affinita/disponibilita,Percentuali,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/eco/worker_avventure.js#L100
+/api/affinita/riga,Percentuali,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/eco/worker_avventure.js#L101
+/api/affinita/riga/v1/,Percentuali,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/eco/affinita.js#L125
+/api/aspetto,Personalizzazione,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/eco/worker_avventure.js#L107
+/api/aspetto/,Personalizzazione,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/eco/worker_avventure.js#L107
+/api/aspetto/img/,Personalizzazione,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/eco/aspetto.js#L255
+/api/backup-pagina,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2016
+/api/backup-scrivi,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2016
+/api/bc/,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6758
+/api/bc/aehtra,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6789
+/api/bc/lezioni-flag,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3426
+/api/bc/partita,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3409
+/api/bc/partite,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3418
+/api/bc/stato,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6768
+/api/casi,Detective,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L56
+/api/casi-add,Detective,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1372
+/api/casi-da-rivedere,Detective,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L56
+/api/casi-lingua,Detective,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L56
+/api/casi-lingue,Detective,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6250
+/api/casi-pausa,Detective,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1465
+/api/casi-produzione-mira,Detective,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1448
+/api/casi-revisione,Detective,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1438
+/api/casi-rivisto,Detective,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L56
+/api/casi-saga-importa,Detective,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1398
+/api/casi-segnala,Detective,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1480
+/api/casi-stato,Detective,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1472
+/api/casi/img/,Detective,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/eco/worker_avventure.js#L105
+/api/catalogo-modifiche,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2088
+/api/catalogo-revisione,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2077
+/api/catalogo-segnala,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2059
+/api/categorie,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6286
+/api/categorie-esito,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1615
+/api/categorie-proposte,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L54
+/api/categorie-stato,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1626
+/api/daily,Daily,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1706
+/api/daily/archivio,Daily,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1752
+/api/daily/esito,Daily,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1768
+/api/diario,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L54
+/api/diario-dati,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L54
+/api/diario-lingua-ip,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1653
+/api/diario-lingue,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1659
+/api/difficolta,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L54
+/api/difficolta/ricostruisci,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1682
+/api/eco-int/,Economia interna,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/eco/raccolta.js#L471
+/api/enigma-portata,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2101
+/api/enigma-proponi,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7422
+/api/enigma-settimana,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2020
+/api/enigmi,Catalogo,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L54
+/api/enigmi-add,Catalogo,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1535
+/api/enigmi-amati,Catalogo,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L54
+/api/enigmi-categoria,Catalogo,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L55
+/api/enigmi-conta,Catalogo,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2811
+/api/enigmi-crea-ora,Catalogo,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L55
+/api/enigmi-da-rivedere,Catalogo,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L55
+/api/enigmi-elimina,Catalogo,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1917
+/api/enigmi-indizio,Catalogo,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1869
+/api/enigmi-proposta,Catalogo,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2045
+/api/enigmi-revisione,Catalogo,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2145
+/api/enigmi-rifai,Catalogo,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1901
+/api/enigmi-rivisto,Catalogo,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L55
+/api/enigmi-segnala,Catalogo,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1890
+/api/enigmi-stato,Catalogo,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2185
+/api/enigmi-uno,Catalogo,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1864
+/api/errore,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1945
+/api/errori,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1957
+/api/espansioni-richieste,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L55
+/api/evento,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1990
+/api/fb,Feedback,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7401
+/api/fb/eventi,Feedback,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/eco/worker_avventure.js#L97
+/api/gestione/,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7431
+/api/gestione/aethra-regala,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7539
+/api/gestione/aethra-servizio-stato,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7501
+/api/gestione/affinita-anteprima,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7478
+/api/gestione/avventura-anteprima,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/eco/worker_avventure.js#L15
+/api/gestione/avventura-enigma-modifica,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/eco/worker_avventure.js#L17
+/api/gestione/avventura-importa,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/eco/worker_avventure.js#L16
+/api/gestione/backup-elenco,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7635
+/api/gestione/backup-ora,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7636
+/api/gestione/blocca,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7626
+/api/gestione/casi,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7550
+/api/gestione/casi-copertine,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7615
+/api/gestione/casi-produzione,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7558
+/api/gestione/caso,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7563
+/api/gestione/caso-img,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7619
+/api/gestione/caso-segnala,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7563
+/api/gestione/catalogo,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7607
+/api/gestione/catalogo-segnala,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7614
+/api/gestione/categorie-esito,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7623
+/api/gestione/categorie-proposte,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7622
+/api/gestione/cervello,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7490
+/api/gestione/codice-password,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7625
+/api/gestione/crea-ora-stato,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7500
+/api/gestione/cruscotto,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7627
+/api/gestione/economia,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7539
+/api/gestione/elimina,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7545
+/api/gestione/elimina-account,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7625
+/api/gestione/enigma,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7545
+/api/gestione/enigmi,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7568
+/api/gestione/enigmi-approva-verdi,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7571
+/api/gestione/errori,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7657
+/api/gestione/espansioni,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7488
+/api/gestione/evento,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7605
+/api/gestione/export,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7670
+/api/gestione/imbuto,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7660
+/api/gestione/indizio-alternative,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7586
+/api/gestione/indizio-sostituisci,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7597
+/api/gestione/numerini,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7446
+/api/gestione/pagamenti,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7539
+/api/gestione/pagella,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7621
+/api/gestione/pareri,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7639
+/api/gestione/parola-esito,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7535
+/api/gestione/parole-sconosciute,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7534
+/api/gestione/pausa-enigmi,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7529
+/api/gestione/pausa-enigmi-stato,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7528
+/api/gestione/portata,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7609
+/api/gestione/problemi,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7638
+/api/gestione/programmati,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7606
+/api/gestione/proposta-prepara,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7608
+/api/gestione/proposte,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7538
+/api/gestione/pubblicita,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7502
+/api/gestione/push,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7640
+/api/gestione/push-traduci,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7651
+/api/gestione/regalo,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7689
+/api/gestione/registro,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7476
+/api/gestione/rifai,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7545
+/api/gestione/rinomina,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7626
+/api/gestione/ripristina,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7637
+/api/gestione/ruolo,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7681
+/api/gestione/segnala,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7603
+/api/gestione/segnalazione-chiudi,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7624
+/api/gestione/segnalazioni,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7620
+/api/gestione/surrexi-giocatori,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7511
+/api/gestione/tornei-pool,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7499
+/api/gestione/torneo-annulla,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7539
+/api/gestione/uso,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7658
+/api/gestione/utenti,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7678
+/api/gestione/versione,Pannello,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7669
+/api/imbuto-int/,Statistiche interne,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1972
+/api/imbuto-int/app-store,Statistiche interne,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/eco/imbuto.js#L202
+/api/imbuto-int/link,Statistiche interne,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/eco/imbuto.js#L198
+/api/imbuto-int/riepilogo,Statistiche interne,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/eco/imbuto.js#L197
+/api/imbuto/link,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L6354
+/api/lezioni,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L55
+/api/lezioni-add,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3431
+/api/lezioni-add-insegnato,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3431
+/api/mappa,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1845
+/api/mappa/parola,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1851
+/api/motore/,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/eco/worker_avventure.js#L97
+/api/pagella,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1795
+/api/parole-extra,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7416
+/api/parole-sconosciute,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7412
+/api/produzione-mira,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L56
+/api/proposta-prepara,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L2054
+/api/pubblicita,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7089
+/api/riaddestramento,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3445
+/api/segnalazioni,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1824
+/api/statistiche,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1812
+/api/stato,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L3458
+/api/surrexi-giocatori,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L7087
+/api/uso,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1976
+/api/versione,Servizi del gioco,https://github.com/Cindrime/Affinity/blob/422f01489ced18adde3e199ae74c09f4f77a82bf/worker.js#L1966
