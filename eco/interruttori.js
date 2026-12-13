@@ -195,3 +195,40 @@ export const frase = (b) => {
   const v = perId.get(String(b && b.id || ""));
   return v && typeof b.acceso === "boolean" ? "interruttore «" + v.nome + "» " + (b.acceso ? "ACCESO" : "spento") : null;
 };
+
+// ---------------------------------------------------------------- accensione una tantum (13/12/2026)
+// Andrei, 13/12 19:54: «solo quelli che mi costringono ad aprire iva spenti, tutto il resto lo voglio acceso».
+// Le funzioni qui sotto si accendono UNA volta sola al primo avvio del server aggiornato; se poi l'admin
+// le spegne dal pannello restano spente. Restano spente: Guadagni, acquisti in euro, annunci e acquisti
+// di prova (partita IVA), Creazioni di Surrexi (serve Mira accesa per i giocatori), «Surrexi fuori servizio»
+// (non è una funzione), «premi di valore solo con email confermata» (è un blocco, non una funzione).
+export const ACCESE_13_12 = ["funzioni.domanda_eta", "funzioni.avviso_genitori", "fasce", "eventi", "badge", "sfida-diretta", "espansioni.auto"];
+const SEGNO_ACCESE = "interruttori:accese-20261213";
+const CHI_ACCESE = "andrei (13/12: funzioni nuove accese)";
+
+// dentro i Durable Object Utenti e Raccolta
+export async function accendiUnaVolta(st, dove, ora = Date.now()) {
+  if (await st.get(SEGNO_ACCESE)) return;
+  await st.put(SEGNO_ACCESE, new Date(ora).toISOString());
+  const quando = new Date(ora).toISOString();
+  const storia = (await st.get("interruttori:storia")) || {};
+  for (const v of INTERRUTTORI) {
+    if (v.dove !== dove || v.inArrivo || !ACCESE_13_12.includes(v.id)) continue;
+    const prima = (await st.get(v.chiave)) || {};
+    const dopo = { ...(v.base || {}), ...prima, [v.campo]: true };
+    if (v.chiave === "cfg:espansioni") { dopo.da = CHI_ACCESE; dopo.t = quando; }
+    await st.put(v.chiave, dopo);
+    storia[v.id] = { quando, chi: CHI_ACCESE };
+  }
+  await st.put("interruttori:storia", storia);
+}
+
+// regole del manifesto (Durable Object Aspetto): `approva` scrive una regola come «/approva-regola»
+export async function accendiRegoleUnaVolta(st, approva) {
+  if (await st.get(SEGNO_ACCESE)) return;
+  await st.put(SEGNO_ACCESE, new Date().toISOString());
+  for (const v of INTERRUTTORI) {
+    if (v.dove !== "aspetto" || v.inArrivo || !ACCESE_13_12.includes(v.id)) continue;
+    await approva({ tipo: "regola", chiave: v.chiave, valore: true, chi: CHI_ACCESE });
+  }
+}

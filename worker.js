@@ -1522,6 +1522,7 @@ export class Raccolta extends DurableObject {
   async fetch(req) {
     prendiSegreti(this.env);
     const pth = new URL(req.url).pathname;
+    if (!this.accesiFatti) { this.accesiFatti = true; if (!this.env.ECO_TEST) await Interruttori.accendiUnaVolta(this.ctx.storage, "raccolta"); }
     { const r = await EcoR.rotte(this, pth, req, TOKEN, Date.now()); if (r) return r; }
     // Pod e costi (2/12/2026): li gestisce il server di Aethra. Il resto del gioco continua a chiamare queste rotte come prima.
     if (this.env.AEHTRA_POD && ROTTE_POD_AETHRA.has(pth)) {
@@ -3904,6 +3905,7 @@ export class Utenti extends DurableObject {
     prendiSegreti(this.env);
     const u = new URL(req.url), p = u.pathname.replace("/api/acc/", ""), st = this.ctx.storage;
     if (!this.ecoAttivazioneFatta) { this.ecoAttivazioneFatta = true; if (!this.env.ECO_TEST) await EcoU.attivazioneUnaTantum(st); }
+    if (!this.accesiFatti) { this.accesiFatti = true; if (!this.env.ECO_TEST) await Interruttori.accendiUnaVolta(st, "utenti"); }
     if (p === "nick" && req.method === "GET") {
       const n = (u.searchParams.get("n") || "").toLowerCase();
       if (!okNick(n)) return J({ libero: false, motivo: /^[a-z0-9_.]{3,16}$/.test(n) ? "Questo nickname non è permesso." : "3-16 caratteri: lettere, numeri, _ e ." });
