@@ -3753,8 +3753,14 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
   String? _errore;
   /// 0 = tutti, 1-5 = solo quel voto
   int _filtro = 0;
+  /// 'tutti' (da leggere + letti), 'nuovi' (solo da leggere), 'archiviati'
+  String _vista = 'tutti';
 
   static const _bandiere = {'it': '🇮🇹', 'en': '🇬🇧', 'es': '🇪🇸', 'pt': '🇧🇷', 'fr': '🇫🇷', 'de': '🇩🇪'};
+  static const _rosso = Color(0xFFFF8A8A);
+  static const _giorniScelta = [3, 7, 14, 30, 60, 90];
+  /// Numeri "normali" nel carattere serif (senza, lo zero sembra una «o»).
+  static const _cifre = [FontFeature.liningFigures()];
 
   @override
   bool get wantKeepAlive => true;
@@ -3770,7 +3776,7 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
       setState(() => _dati = widget.prova);
       return;
     }
-    final (j, e) = await widget.gioco.account.gestione('pareri', corpo);
+    final (j, e) = await widget.gioco.account.gestione('pareri', {...?corpo, if (_vista == 'archiviati') 'vista': 'archiviati'});
     if (!mounted) return;
     setState(() {
       _errore = e;
@@ -3778,7 +3784,43 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
     });
   }
 
+  Future<void> _cambiaVista(String v) async {
+    if (v == _vista) return;
+    final serve = (v == 'archiviati') != (_vista == 'archiviati');
+    setState(() => _vista = v);
+    if (serve) await _aggiorna();
+  }
+
   List<Map<String, dynamic>> get _pareri => [for (final x in _dati?['pareri'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
+
+  int _num(String k) => (_dati?[k] as num?)?.toInt() ?? 0;
+
+  Future<bool> _conferma(String titolo, String testo, String si) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          backgroundColor: const Color(0xFF1B1738),
+          title: Text(titolo, style: const TextStyle(color: kTesto, fontSize: 17)),
+          content: Text(testo, style: const TextStyle(color: kSmorto, fontSize: 14, height: 1.35)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+            TextButton(onPressed: () => Navigator.pop(c, true), child: Text(si, style: const TextStyle(color: _rosso))),
+          ],
+        ),
+      ) ==
+      true;
+
+  Future<void> _elimina(Map<String, dynamic> x) async {
+    if (!await _conferma('Eliminare questo parere?', 'Il parere e la sua foto vengono cancellati dal server per sempre.', 'Elimina')) return;
+    await _aggiorna({'id': x['id'], 'elimina': true});
+  }
+
+  Future<void> _eliminaArchiviati() async {
+    final n = _num('archiviati');
+    if (!await _conferma(n == 1 ? 'Eliminare il parere archiviato?' : 'Eliminare i $n pareri archiviati?',
+        'Vengono cancellati dal server per sempre, con le loro foto. Spariscono anche dai conteggi e dalla media.', 'Elimina')) return;
+    await _aggiorna({'eliminaArchiviati': true});
+  }
 
   Future<void> _foto(Map<String, dynamic> x) async {
     final (j, e) = await widget.gioco.account.gestione('pareri', {'foto': x['id']});
@@ -3801,28 +3843,59 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
           Icon(n != null && i <= n ? Icons.star_rounded : Icons.star_outline_rounded, size: dim, color: n != null && i <= n ? kArancio : const Color(0xFF51477F)),
       ]);
 
+  Widget _chip(String etichetta, bool scelto, VoidCallback tocca, {Widget? icona}) => Padding(
+        padding: const EdgeInsets.only(right: 6),
+        child: ChoiceChip(
+          label: Row(mainAxisSize: MainAxisSize.min, children: [Text(etichetta), if (icona != null) icona]),
+          showCheckmark: false,
+          visualDensity: VisualDensity.compact,
+          selected: scelto,
+          selectedColor: kOro,
+          backgroundColor: const Color(0xFF221C45),
+          labelStyle: TextStyle(color: scelto ? const Color(0xFF21132A) : kTesto),
+          onSelected: (_) => tocca(),
+        ),
+      );
+
+  Widget _tasto(String testo, IconData icona, VoidCallback tocca, {Color colore = kCiano}) => TextButton.icon(
+        onPressed: tocca,
+        style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 8)),
+        icon: Icon(icona, size: 17, color: colore),
+        label: Text(testo, style: TextStyle(color: colore, fontSize: 13)),
+      );
+
+  String _plurale(int n, String uno, String tanti) => '$n ${n == 1 ? uno : tanti}';
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
     if (_dati == null && _errore == null) return const Center(child: CircularProgressIndicator(color: kOro));
-    final tutti = _pareri;
-    final visti = _filtro == 0 ? tutti : tutti.where((x) => x['stelle'] == _filtro).toList();
-    final conta = {for (var i = 1; i <= 5; i++) i: tutti.where((x) => x['stelle'] == i).length};
-    final nuovi = tutti.where((x) => x['stato'] == 'nuovo').length;
+    // L'intestazione conta TUTTI i pareri (anche archiviati): il server manda i conteggi già fatti.
+    final conta = <int, int>{for (var i = 1; i <= 5; i++) i: ((_dati?['conta'] as Map?)?['$i'] as num?)?.toInt() ?? 0};
+    final votati = _num('votati'), totale = _num('totale');
+    final nuovi = _num('nuovi'), letti = _num('letti'), archiviati = _num('archiviati');
+    final giorni = _num('giorniArchivio') == 0 ? 14 : _num('giorniArchivio');
+    final inVista = _pareri.where((x) => _vista == 'archiviati' ? x['stato'] == 'archiviato' : _vista == 'nuovi' ? x['stato'] == 'nuovo' : x['stato'] != 'archiviato');
+    final visti = (_filtro == 0 ? inVista : inVista.where((x) => x['stelle'] == _filtro)).toList();
+    final titolo = switch (_vista) {
+      'archiviati' => archiviati == 0 ? 'Archivio vuoto' : _plurale(archiviati, 'archiviato', 'archiviati'),
+      'nuovi' => nuovi == 0 ? 'Niente da leggere' : '$nuovi da leggere',
+      _ => nuovi == 0 ? 'Tutto letto' : '$nuovi da leggere${letti > 0 ? ' · ${_plurale(letti, 'letto', 'letti')}' : ''}',
+    };
     return RefreshIndicator(
       color: kOro,
       onRefresh: _aggiorna,
-      child: ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 24), children: [
+      child: ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 32), children: [
         if (_errore != null) ErroreCaricamento(_errore!, riprova: _aggiorna),
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(color: const Color(0xFF1B1738), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFF3F3578))),
           child: Row(children: [
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(_dati?['media'] == null ? '–' : '${_dati!['media']}'.replaceAll('.', ','), style: serif(34)),
+              Text(_dati?['media'] == null ? '–' : '${_dati!['media']}'.replaceAll('.', ','), style: serif(34).copyWith(fontFeatures: _cifre)),
               _stelle(((_dati?['media'] as num?) ?? 0).round(), dim: 18),
               const SizedBox(height: 2),
-              Text('${_dati?['votati'] ?? 0} voti · ${tutti.length} pareri', style: const TextStyle(color: kSmorto, fontSize: 12)),
+              Text('${_plurale(votati, 'voto', 'voti')} · ${_plurale(totale, 'parere', 'pareri')}', style: const TextStyle(color: kSmorto, fontSize: 12)),
             ]),
             const SizedBox(width: 16),
             Expanded(child: Column(children: [
@@ -3830,7 +3903,7 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
                 Row(children: [
                   SizedBox(width: 14, child: Text('$i', style: const TextStyle(color: kSmorto, fontSize: 12))),
                   Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(
-                    value: tutti.isEmpty ? 0 : conta[i]! / tutti.length, minHeight: 7, color: kArancio, backgroundColor: const Color(0x22FFFFFF)))),
+                    value: votati == 0 ? 0 : conta[i]! / votati, minHeight: 7, color: kArancio, backgroundColor: const Color(0x22FFFFFF)))),
                   SizedBox(width: 30, child: Text('${conta[i]}', textAlign: TextAlign.right, style: const TextStyle(color: kOroChiaro, fontSize: 12))),
                 ]),
             ])),
@@ -3838,69 +3911,125 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
         ),
         const SizedBox(height: 10),
         SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
+          _chip('Tutti · ${nuovi + letti}', _vista == 'tutti', () => _cambiaVista('tutti')),
+          _chip('Da leggere · $nuovi', _vista == 'nuovi', () => _cambiaVista('nuovi')),
+          _chip('Archiviati · $archiviati', _vista == 'archiviati', () => _cambiaVista('archiviati')),
+        ])),
+        const SizedBox(height: 4),
+        SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
           for (final f in [0, 5, 4, 3, 2, 1])
-            Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(
-              label: f == 0 ? const Text('Tutti') : Row(mainAxisSize: MainAxisSize.min, children: [
-                Text('$f'),
-                Icon(Icons.star_rounded, size: 15, color: _filtro == f ? const Color(0xFF21132A) : kArancio),
-              ]),
-              showCheckmark: false,
-              visualDensity: VisualDensity.compact,
-              selected: _filtro == f,
-              selectedColor: kOro,
-              backgroundColor: const Color(0xFF221C45),
-              labelStyle: TextStyle(color: _filtro == f ? const Color(0xFF21132A) : kTesto),
-              onSelected: (_) => setState(() => _filtro = f),
-            )),
+            _chip(f == 0 ? 'Tutte le stelle' : '$f', _filtro == f, () => setState(() => _filtro = f),
+                icona: f == 0 ? null : Icon(Icons.star_rounded, size: 15, color: _filtro == f ? const Color(0xFF21132A) : kArancio)),
         ])),
         Padding(
-          padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
-          child: Row(children: [
-            Expanded(child: Text('$nuovi da leggere', style: serif(19))),
-            if (nuovi > 0) TextButton(onPressed: () => _aggiorna({'tuttiLetti': true}), child: const Text('Segna tutti letti', style: TextStyle(color: kCiano))),
-          ]),
+          padding: const EdgeInsets.fromLTRB(4, 14, 4, 2),
+          child: Text(titolo, style: serif(21).copyWith(fontFeatures: _cifre)),
         ),
-        if (visti.isEmpty) const Text('Nessun parere qui.', style: TextStyle(color: kSmorto)),
-        for (final x in visti)
-          Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1B1738),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: x['stato'] == 'nuovo' ? kArancio : const Color(0xFF3F3578)),
-            ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                _stelle((x['stelle'] as num?)?.toInt()),
-                const SizedBox(width: 8),
-                Expanded(child: Text('${_bandiere[x['lingua']] ?? x['lingua']} ${x['nick'] == null ? 'ospite' : '@${x['nick']}'}',
-                    overflow: TextOverflow.ellipsis, style: const TextStyle(color: kOroChiaro, fontSize: 12.5, fontWeight: FontWeight.w700))),
-                TextButton(
-                  onPressed: () => _aggiorna({'id': x['id'], 'stato': x['stato'] == 'nuovo' ? 'letto' : 'nuovo'}),
-                  child: Text(x['stato'] == 'nuovo' ? 'Letto' : 'Da rileggere', style: const TextStyle(color: kCiano)),
-                ),
-              ]),
-              if ('${x['testo'] ?? ''}'.isNotEmpty) Text('${x['testo']}', style: const TextStyle(color: kTesto, height: 1.35)),
-              if (x['foto'] == true)
-                TextButton.icon(
-                  onPressed: () => _foto(x),
-                  icon: const Icon(Icons.image_outlined, color: kCiano, size: 18),
-                  label: const Text('Vedi la foto della schermata', style: TextStyle(color: kCiano)),
-                ),
-              const SizedBox(height: 4),
-              Text([
-                if ('${x['telefono'] ?? ''}'.isNotEmpty) '${x['telefono']}' else if ('${x['sistema'] ?? ''}'.isNotEmpty) '${x['sistema']}',
-                if ('${x['ios'] ?? ''}'.isNotEmpty) 'iOS ${x['ios']}',
-                'v${x['versione']}',
-                if ('${x['dove'] ?? ''}'.isNotEmpty) 'da ${x['dove']}',
-                _quando(x['quando']?.toString() ?? ''),
-              ].join(' · '), style: const TextStyle(color: kSmorto, fontSize: 11.5)),
-            ]),
+        Wrap(spacing: 2, children: [
+          if (_vista != 'archiviati' && nuovi > 0) _tasto('Segna tutti letti', Icons.done_all_rounded, () => _aggiorna({'tuttiLetti': true})),
+          if (_vista != 'archiviati' && letti > 0) _tasto('Archivia tutti i letti', Icons.archive_outlined, () => _aggiorna({'archiviaLetti': true})),
+          if (_vista == 'archiviati' && archiviati > 0) _tasto('Elimina archiviati', Icons.delete_sweep_outlined, _eliminaArchiviati, colore: _rosso),
+        ]),
+        const SizedBox(height: 6),
+        if (visti.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            child: Text(
+                _vista == 'archiviati'
+                    ? 'Qui finiscono i pareri archiviati: restano nei conteggi e nella media finché non li elimini.'
+                    : 'Nessun parere qui. I nuovi arrivano in cima con il bordo arancione.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: kSmorto, height: 1.35)),
           ),
+        for (final x in visti) _scheda(x),
+        const SizedBox(height: 16),
+        _archivioAutomatico(giorni),
       ]),
     );
   }
+
+  Widget _scheda(Map<String, dynamic> x) {
+    final stato = '${x['stato']}';
+    return Container(
+      key: ValueKey('parere-${x['id']}'),
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(12, 12, 6, 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1B1738),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: stato == 'nuovo' ? kArancio : const Color(0xFF3F3578)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(
+          padding: const EdgeInsets.only(right: 6),
+          child: Row(children: [
+            _stelle((x['stelle'] as num?)?.toInt()),
+            const SizedBox(width: 8),
+            Expanded(child: Text('${_bandiere[x['lingua']] ?? x['lingua']} ${x['nick'] == null ? 'ospite' : '@${x['nick']}'}',
+                overflow: TextOverflow.ellipsis, style: const TextStyle(color: kOroChiaro, fontSize: 12.5, fontWeight: FontWeight.w700))),
+            Text(switch (stato) { 'nuovo' => 'Da leggere', 'letto' => 'Letto', _ => 'Archiviato' },
+                style: TextStyle(color: stato == 'nuovo' ? kArancio : kSmorto, fontSize: 11.5, fontWeight: FontWeight.w700)),
+          ]),
+        ),
+        const SizedBox(height: 6),
+        if ('${x['testo'] ?? ''}'.isNotEmpty)
+          Padding(padding: const EdgeInsets.only(right: 6), child: Text('${x['testo']}', style: const TextStyle(color: kTesto, height: 1.35))),
+        if (x['foto'] == true)
+          TextButton.icon(
+            onPressed: () => _foto(x),
+            icon: const Icon(Icons.image_outlined, color: kCiano, size: 18),
+            label: const Text('Vedi la foto della schermata', style: TextStyle(color: kCiano)),
+          ),
+        const SizedBox(height: 4),
+        Padding(
+          padding: const EdgeInsets.only(right: 6),
+          child: Text([
+            if ('${x['telefono'] ?? ''}'.isNotEmpty) '${x['telefono']}' else if ('${x['sistema'] ?? ''}'.isNotEmpty) '${x['sistema']}',
+            if ('${x['ios'] ?? ''}'.isNotEmpty) 'iOS ${x['ios']}',
+            'v${x['versione']}',
+            if ('${x['dove'] ?? ''}'.isNotEmpty) 'da ${x['dove']}',
+            _quando(x['quando']?.toString() ?? ''),
+          ].join(' · '), style: const TextStyle(color: kSmorto, fontSize: 11.5)),
+        ),
+        Wrap(alignment: WrapAlignment.end, spacing: 0, children: [
+          if (stato == 'nuovo') _tasto('Segna letto', Icons.done_rounded, () => _aggiorna({'id': x['id'], 'stato': 'letto'})),
+          if (stato == 'letto') _tasto('Da leggere', Icons.mark_email_unread_outlined, () => _aggiorna({'id': x['id'], 'stato': 'nuovo'})),
+          if (stato != 'archiviato') _tasto('Archivia', Icons.archive_outlined, () => _aggiorna({'id': x['id'], 'stato': 'archiviato'})),
+          if (stato == 'archiviato') _tasto('Ripristina', Icons.unarchive_outlined, () => _aggiorna({'id': x['id'], 'stato': 'letto'})),
+          _tasto('Elimina', Icons.delete_outline_rounded, () => _elimina(x), colore: _rosso),
+        ]),
+      ]),
+    );
+  }
+
+  /// Fondo della scheda: dopo quanti giorni i pareri letti vanno da soli in archivio (si salva sul server).
+  Widget _archivioAutomatico(int giorni) => Container(
+        padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+        decoration: BoxDecoration(color: const Color(0x991B1738), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF3F3578))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.auto_delete_outlined, color: kOroChiaro, size: 18),
+            const SizedBox(width: 8),
+            const Expanded(child: Text('Archivio automatico', style: TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700))),
+            DropdownButton<int>(
+              value: _giorniScelta.contains(giorni) ? giorni : null,
+              hint: Text('$giorni giorni', style: const TextStyle(color: kTesto)),
+              dropdownColor: const Color(0xFF221C45),
+              underline: const SizedBox.shrink(),
+              style: const TextStyle(color: kTesto, fontSize: 14),
+              items: [for (final g in _giorniScelta) DropdownMenuItem(value: g, child: Text('$g giorni'))],
+              onChanged: (g) {
+                if (g != null) _aggiorna({'giorniArchivio': g});
+              },
+            ),
+          ]),
+          Text(
+            'I pareri letti passano da soli in Archiviati dopo $giorni giorni. Quelli da leggere restano finché non li apri. '
+            'Eliminare è sempre a mano (il server toglie da solo solo i pareri più vecchi di 24 mesi, come dice la privacy).',
+            style: const TextStyle(color: kSmorto, fontSize: 12, height: 1.35),
+          ),
+        ]),
+      );
 }
 
 class _Diagnostica extends StatefulWidget {
