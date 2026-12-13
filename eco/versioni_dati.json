@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "file": {
+    "apps/gioco/assets/dati/enigmi.json": {
+      "version": 1,
+      "esterno": false
+    },
+    "apps/gioco/assets/dati/enigmi_lingue.json": {
+      "version": 1,
+      "esterno": true
+    },
+    "eco/revisione_catalogo.json": {
+      "version": 1,
+      "esterno": true
+    },
+    "eco/lessico_rivali.json": {
+      "version": 1,
+      "esterno": true
+    },
+    "apps/gioco/assets/dati/relazioni.json": {
+      "version": 1,
+      "esterno": true
+    },
+    "eco/saghe/eredita-del-corvo.json": {
+      "version": 1,
+      "esterno": false
+    },
+    "eco/saghe/misteri-dicembre.json": {
+      "version": 1,
+      "esterno": false
+    }
+  }
+}

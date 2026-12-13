@@ -1,10 +1,14 @@
 // Identità simulate stabili, senza credenziali di accesso.
 import * as L from './ledger.js';
 import {nuovoRating, RATING_INIZIALE} from './config.js';
-import lessico from "./lessico_rivali.json" with {type:"json"};
-import legami from '../apps/gioco/assets/dati/relazioni.json' with {type:'json'};
+import lessicoJson from "./lessico_rivali.json" with {type:"json"};
+import legamiJson from '../apps/gioco/assets/dati/relazioni.json' with {type:'json'};
 import {enigmi, percorsi, rispostaEsatta, internazionale, enigmaDa, formeIn} from './percorsi.js';
 import {percentualeTorneo} from './affinita.js';
+import {leggiDati} from './versioni_dati.js';
+const lessico = leggiDati('eco/lessico_rivali.json', lessicoJson, {});
+const legami = leggiDati('apps/gioco/assets/dati/relazioni.json', legamiJson, {});
+
 
 const definizioni = [
   ['nora','nora-di-carta','Nora','Libraia di Orione. Segue il filo degli indizi.',14,2,75,18],

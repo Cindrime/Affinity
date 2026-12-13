@@ -1,7 +1,12 @@
-import catalogo from '../apps/gioco/assets/dati/enigmi.json' with { type: 'json' };
-import revisione from './revisione_catalogo.json' with { type: 'json' };
-import traduzioni from '../apps/gioco/assets/dati/enigmi_lingue.json' with { type: 'json' };
+import catalogoJson from '../apps/gioco/assets/dati/enigmi.json' with { type: 'json' };
+import revisioneJson from './revisione_catalogo.json' with { type: 'json' };
+import traduzioniJson from '../apps/gioco/assets/dati/enigmi_lingue.json' with { type: 'json' };
 import { PREZZI_ESPANSIONI, normalizza } from './config.js';
+import {leggiDati} from './versioni_dati.js';
+const catalogo = leggiDati('apps/gioco/assets/dati/enigmi.json', catalogoJson, {enigmi:[],classicaExtra:[],daily:[],percorsi:{solo:[],classica:[],classificata:[],weekend:[],espansioni:{},aethraAssegnati:[]}});
+const traduzioni = leggiDati('apps/gioco/assets/dati/enigmi_lingue.json', traduzioniJson, {});
+const revisione = leggiDati('eco/revisione_catalogo.json', revisioneJson, []);
+
 
 export const percorsi = catalogo.percorsi;
 // dicembre 2026: ogni enigma del catalogo porta anche etichetta e versioni nelle altre 5 lingue

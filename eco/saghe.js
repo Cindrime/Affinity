@@ -3,10 +3,14 @@
 // la carica da sola come casi «nuovi» (da approvare): finché Andrei non approva, nessun giocatore la vede.
 // Ai giocatori un episodio arriva solo se anche quello prima è approvato (sblocco in sequenza dal server).
 import { LINGUE_CASI, motivoTraduzioneNonValida, soloTesto } from "./casi_lingue.js";
-import corvo from "./saghe/eredita-del-corvo.json" with { type: "json" };
-import misteri from "./saghe/misteri-dicembre.json" with { type: "json" };
+import corvoJson from "./saghe/eredita-del-corvo.json" with { type: "json" };
+import misteriJson from "./saghe/misteri-dicembre.json" with { type: "json" };
+import {leggiDati} from './versioni_dati.js';
+const corvo = leggiDati('eco/saghe/eredita-del-corvo.json', corvoJson, null);
+const misteri = leggiDati('eco/saghe/misteri-dicembre.json', misteriJson, null);
 
-export const SAGHE = [corvo, misteri];
+
+export const SAGHE = [corvo, misteri].filter(Boolean);
 
 const t = (v, n) => String(v == null ? "" : v).replace(/[<>\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 
