@@ -1,6 +1,6 @@
 const key='cfg:velocita-rotte:v1';
 const base={version:1,attivo:true,giocatore:120,ip:600};
-const letture=new Set(('affinita-tentativo io classifica profilo-pubblico amici regali sfide inviti club-cerca economia prodotti proposte email-stato attivita-amici espansioni pubblicita-regole aethra-stato premio-circuito stati-profilo sfida-reazioni duello-inviti duello-stato stanza-stato tornei torneo-stato torneo-risultato torneo-preventivo torneo-spettatore lega rivali-circuito collezione-mondiale pubblicita-stato').split(' '));
+const letture=new Set(('io classifica profilo-pubblico amici regali sfide inviti club-cerca economia prodotti proposte email-stato attivita-amici espansioni pubblicita-regole aethra-stato premio-circuito stati-profilo sfida-reazioni duello-inviti duello-stato stanza-stato tornei torneo-stato torneo-risultato torneo-preventivo torneo-spettatore lega rivali-circuito collezione-mondiale pubblicita-stato').split(' '));
 export const accessi=new Set(['registra','entra','google','apple','recupera','reimposta']);
 
 // Usiamo il Durable Object Utenti condiviso. I contatori volatili non persistono gli IP.
@@ -20,7 +20,7 @@ export function creaControllo() {
     const chiavi=[];
     if(ip) chiavi.push(['ip',ip]);
     if(id) chiavi.push(['giocatore',id]);
-    const limiti=cfg.rotte?.[rotta] ?? cfg;
+    const limiti=cfg.rotte?.[rotta] ?? (rotta==='affinita-tentativo' ? {giocatore:600,ip:1200} : cfg);
     const incrementi=[];
     for(const [tipo,valore] of chiavi) {
       const k=JSON.stringify([rotta,tipo,valore]);
