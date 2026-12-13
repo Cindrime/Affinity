@@ -46,3 +46,17 @@ export async function pannello(ut,token,form) {
   if (form) return attivo?"Fasce attivate":"Fasce disattivate";
   return '<form class=box method=post><h2>Qualificazioni regionali</h2><input type=hidden name=azione value=fasce><button name=attivo value="'+(attivo?'0>Disattiva':'1>Attiva')+' fasce regionali</button></form>';
 }
+
+// Mantiene l'istante UTC originale e aggiunge il giorno civile del giocatore.
+export async function orariLocali(st, fasce, fuso) {
+  if (typeof fuso !== 'string' || !fuso || fuso.length > 80 ||
+      (await st.get('cfg:orari-locali:v1'))?.attivo === false) return fasce;
+  let formato;
+  try {
+    formato = new Intl.DateTimeFormat('sv-SE', {timeZone:fuso, dateStyle:'short', timeStyle:'short', hourCycle:'h23'});
+  } catch {
+    return fasce;
+  }
+  return fasce.map(f => ({...f, fusoLocale:formato.resolvedOptions().timeZone,
+    inizioLocale:formato.format(Date.parse(f.inizio))}));
+}
