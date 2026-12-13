@@ -1460,7 +1460,9 @@ test("Affinità: pesi, tetto, vettori reali e parità fra il Worker e l'archivio
   assert.deepEqual([[100,0,0,0,0],[0,100,0,0,0],[0,0,100,0,0],[0,0,0,100,0],[0,0,0,0,100],[100,100,100,100,100]]
     .map(v => centesimi(...v)),[3000,3000,2500,1000,500,9999]);
   const root = new URL("../",import.meta.url);
-  const env = {ASSETS:{fetch:async req => new Response(await readFile(new URL(new URL(req.url).pathname.slice(1),root)))}};
+  // stessi pesi del Worker in produzione (wrangler.jsonc): l'archivio dei telefoni è rigenerato con questi
+  const AFFINITY_PESI_4 = JSON.parse((await readFile(new URL("wrangler.jsonc",root),"utf8")).replace(/^\s*\/\/.*$/gm,"")).vars?.AFFINITY_PESI_4;
+  const env = {ASSETS:{fetch:async req => new Response(await readFile(new URL(new URL(req.url).pathname.slice(1),root)))}, ...(AFFINITY_PESI_4 ? {AFFINITY_PESI_4} : {})};
   const file = await readFile(new URL("apps/gioco/assets/dati/affinita.bin",root));
   const size = file.readUInt32LE(0), h = JSON.parse(file.subarray(4,size+4));
   const vocab = (await readFile(new URL("apps/gioco/assets/dati/vocabolario.txt",root),"utf8")).split("\n").concat(h.extra);
