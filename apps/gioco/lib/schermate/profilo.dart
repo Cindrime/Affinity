@@ -20,6 +20,8 @@ import 'negozio.dart';
 import 'prova.dart';
 import 'impostazioni.dart';
 import 'modalita.dart';
+import '../servizi/coach.dart';
+import '../widget/coach_scelte.dart';
 import '../servizi/lingua.dart';
 import '../servizi/studio_remoto.dart';
 import '../widget/sfondo_animato.dart';
@@ -408,6 +410,11 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                   childAspectRatio: .72,
                   children: [for (final t in Trofeo.tutti) _CartaTrofeo(t: t, vinto: t.vinto(pr))],
                 ),
+                // coach personali (13/12/2026): i personaggi diventano la scelta del proprio coach
+                if (CoachGioco.attivo) ...[
+                  _sezione(CoachGioco.testo('coach.titolo', 'Il tuo coach')),
+                  SceltaCoach(prefs: g.prefs, risolti: trovate),
+                ] else ...[
                 _sezione(tr('Personaggi')),
                 SizedBox(
                   height: 132,
@@ -419,6 +426,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                       ),
                   ]),
                 ),
+                ],
                 if (pr.ultime.isNotEmpty) ...[
                   _sezione(tr('Ultime parole trovate')),
                   Wrap(spacing: 8, runSpacing: 8, children: [

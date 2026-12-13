@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/semantics.dart' show SemanticsService;
 import '../servizi/voci_classica.dart';
+import '../servizi/coach.dart';
 import '../widget/cosmetici.dart';
 import '../widget/costellazione_tentativi.dart';
 import '../widget/scia_record.dart';
@@ -134,6 +135,8 @@ class _SchermataPartitaState extends State<SchermataPartita> {
   int _chiaveCommento = 0;
 
   Regista get _regista => widget.gioco.regista;
+  /// Coach personali: il profilo del giocatore a inizio partita (null = funzione spenta).
+  ProfiloCoach? _profiloCoach;
   int get _risolti => widget.gioco.progressi.risolti.length;
 
   /// Frasi di Surrexi che partono dai tentativi sbagliati (idea 2): (tentativo, frase).
@@ -178,11 +181,19 @@ class _SchermataPartitaState extends State<SchermataPartita> {
       });
     }
     Effetti.avviaMusica();
+    // coach personali (13/12/2026): quello che il coach sa del giocatore va preso PRIMA della partita
+    if (CoachGioco.attivo && widget.ripresaDuello == null) _profiloCoach = CoachGioco.profilo(widget.gioco, widget.enigma, widget.modo);
     if (widget.classica) return;
     _partiteAperte++;
     // idea 28: se la parola è del campo di un personaggio, è lui a presentarsi e a guidare la partita
     final spec = _regista.inizia(widget.gioco.temaDi(widget.enigma), _risolti);
-    if (spec != null) {
+    if (_profiloCoach case final profilo?) {
+      // apertura per «momento» (primo giorno, ritorno, serie, tema debole/forte, ieri…); se non c'è niente di vero, silenzio
+      Future<void>.delayed(const Duration(milliseconds: 1400), () async {
+        final f = await CoachGioco.apertura(widget.gioco, widget.enigma, profilo, specialista: _regista.specialista);
+        if (f != null && mounted && _p.tentativi.isEmpty) unawaited(_mostraConPrioritaAethra(f));
+      });
+    } else if (spec != null) {
       Future<void>.delayed(const Duration(milliseconds: 1400), () {
         if (mounted && _p.tentativi.isEmpty) unawaited(_mostraConPrioritaAethra(spec));
       });
@@ -525,6 +536,12 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     }
     await Future<void>.delayed(const Duration(milliseconds: 900));
     if (!mounted) return;
+    // coach: il commento finale si lega alla partita e la fine partita lo mostra al posto di quello fisso
+    if (_profiloCoach case final prima?) {
+      await CoachGioco.preparaFinale(widget.gioco, _p, prima, r,
+          specialista: Personaggio.specialista(widget.gioco.temaDi(widget.enigma), prima.risolti));
+      if (!mounted) return;
+    }
     final prossimo = await mostraFineGioco(context, _p, widget.gioco, r, uscita: widget.etichettaUscita, continua: widget.etichettaContinua,
         commento: widget.classica ? VociClassica.finale(_p) : null, percorsoSolo: widget.percorsoSolo,
         senzaPremi: widget.pistaAllenamento != null || widget.allenamentoOffline,
