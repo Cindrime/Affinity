@@ -13,6 +13,7 @@ import * as Cervello from "./eco/cervello.js";
 import { MODELLI_TESTO_APERTI, testoRisposta } from "./eco/modelli_aperti.js";
 import * as DiarioLingue from "./eco/diario_lingue.js";
 import * as Semaforo from "./eco/semaforo.js";
+import {paginaDaily} from "./eco/daily_scheda.js";
 import * as Imbuto from "./eco/imbuto.js";
 import * as EcoU from "./eco/utenti.js";
 import * as EcoL from "./eco/ledger.js";
@@ -6354,6 +6355,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
     }
     // idea 6 + imbuto (dicembre 2026): link per sfidare un amico su un enigma, nella lingua di chi lo apre,
     // con anteprima per i social. Apre l'app se c'è, altrimenti il gioco nel browser (anche da ospite) o l'App Store.
+    if (u.pathname.startsWith("/daily/scheda/")) return paginaDaily(req);
     if (u.pathname.startsWith("/e/")) {
       const id = decodeURIComponent(u.pathname.slice(3)).replace(/[^\w.-]/g, "").slice(0, 80);
       const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
