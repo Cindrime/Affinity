@@ -1,7 +1,10 @@
 # Quando suona il Daily?
 
-Il [telefono](../apps/gioco/lib/servizi/notifiche.dart#L24) imposta Roma. Il 15 gennaio le 21 a Roma corrispondono alle 15 a New York e alle 5 del giorno dopo a Tokyo. La scelta del giocatore non segue automaticamente il fuso del luogo.
+**Aggiornamento dopo la [#242](https://github.com/Cindrime/Affinity/pull/242).** Durante il controllo è cambiato il codice di riferimento.
 
-La [pianificazione](../apps/gioco/lib/servizi/notifiche.dart#L52) aggiunge 24 ore se l'ora è passata. Al cambio di ora legale, verificare lo scarto di un'ora. Manca una fascia generale di silenzio notturno. Il promemoria locale usa la traduzione disponibile quando viene programmato.
+- [Nuova versione](https://github.com/Cindrime/Affinity/blob/49c50b98/apps/gioco/lib/servizi/notifiche.dart#L19) · Il promemoria usa l'ora locale. Sono ammessi gli orari dalle 8 alle 21 comprese. Una scelta fuori fascia viene riportata alle 19. Il giorno successivo è calcolato sul calendario locale anche al cambio d'ora.
+- [Viaggio](https://github.com/Cindrime/Affinity/blob/49c50b98/apps/gioco/lib/servizi/notifiche.dart#L46) · Quando manca il nome del fuso l'app ne sceglie uno con lo stesso scarto attuale. Potrebbe avere regole estive diverse. Verificare su telefono il passaggio in un altro paese.
+- [Versione iniziale](https://github.com/Cindrime/Affinity/blob/422f0148/apps/gioco/lib/servizi/notifiche.dart#L24) · Il 15 gennaio le 21 di Roma corrispondevano alle 15 a New York e alle 5 del giorno dopo a Tokyo. La prova in Node verifica questa differenza e le cinque traduzioni del promemoria italiano.
+- [Invio manuale](https://github.com/Cindrime/Affinity/blob/49c50b98/worker.js#L215) · La lingua viene dal dispositivo con ripiego italiano. La fascia locale del promemoria non equivale a un filtro per il pulsante di invio manuale.
 
-La [notifica manuale](../worker.js#L212) usa la lingua del dispositivo, con ripiego italiano. Parte al momento dell'invio senza filtro locale. Test su date e traduzioni, nessun invio reale.
+Nessuna notifica reale inviata. La prova sul dispositivo resta aperta.
