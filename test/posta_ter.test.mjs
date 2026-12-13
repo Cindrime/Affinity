@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {crea} from './ambiente.mjs';
+test('Posta server, limite e doppia conferma',async()=>{
+  const a=crea(),st=a.U.ctx.storage,g=await a.giocatore('posta',{saldoServer:true});
+  await st.put('cfg:eco',{scritture:true});
+  const api=(via,corpo)=>a.chiama('/api/acc/'+via,{token:g.token,corpo});
+  const leggi=async()=>(await api('regali')).j.regali;
+  for(let i=0;i<50;i++) await a.U.regalo(g.id,{messaggio:'nota'+i});
+  assert.equal((await leggi()).length,50);
+  await a.U.regalo(g.id,{monete:25,chiave:'dono-unico'});
+  const prima=await leggi();
+  assert.equal(prima.length,50);
+  assert.equal(prima[0].messaggio,'nota1');
+  assert.deepEqual(await leggi(),prima);
+  const ids=[prima.at(-1).id];
+  for(let i=0;i<2;i++) assert.equal((await api('regali-ok',{ids})).status,200);
+  assert.equal((await leggi()).length,49);
+  assert.equal((await st.get('eco:'+g.id)).monete,25);
+});
