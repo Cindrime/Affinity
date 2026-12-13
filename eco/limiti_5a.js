@@ -1,3 +1,4 @@
+import {erroreRotta} from './errore_rotta.js';
 // Protezione locale per istanza del Worker. Nessuna scrittura persistente.
 export function creaLimite() {
   let minuto=-1;
@@ -14,10 +15,10 @@ export function creaLimite() {
     const chiave=gruppo+":"+(req.headers.get("cf-connecting-ip")||"anonimo");
     const n=conteggi.get(chiave)||0;
     if (n>=60 || (!n && conteggi.size>=10000)) {
-      return new Response(null,{status:429,headers:{
+      return erroreRotta(429, {
         "Retry-After":String(60-Math.floor(ora%60000/1000)),
         "Cache-Control":"no-store"
-      }});
+      }, req);
     }
     conteggi.set(chiave,n+1);
   };

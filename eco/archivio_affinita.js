@@ -1,3 +1,4 @@
+import {erroreRotta} from './errore_rotta.js';
 // L'archivio delle percentuali (affinita.bin) scaricato dall'app (13/12/2026).
 // Prima stava solo nella build: ogni ritocco alle affinità voleva una build iOS. Ora l'app chiede
 // GET /api/affinita/archivio (manifesto: versione, firma del vocabolario, misure e CRC) e, se la versione
@@ -30,10 +31,10 @@ export function versioneRighe(firma, env) {
 }
 
 export async function archivioHttp(req, env, percorso) {
-  if (req.method !== 'GET' && req.method !== 'HEAD') return new Response(null, { status: 405 });
+  if (req.method !== 'GET' && req.method !== 'HEAD') return erroreRotta(405, {}, req);
   let m;
   try { m = await leggiManifesto(env); } catch {
-    return new Response(null, { status: 503, headers: { 'retry-after': '300' } });
+    return erroreRotta(503, { 'retry-after': '300' }, req);
   }
   if (percorso === '/api/affinita/archivio') {
     // pesiServer ≠ pesi: il Worker usa altri pesi rispetto all'archivio (rigeneralo con gli stessi).
@@ -43,9 +44,9 @@ export async function archivioHttp(req, env, percorso) {
   }
   const x = /^\/api\/affinita\/archivio\/([0-9a-f]{8}-\d+)\/(0|1|motivi)$/.exec(percorso);
   // una versione vecchia non si serve: l'app non deve mai attaccare parti di versioni diverse
-  if (!x || x[1] !== m.versione || (x[2] !== 'motivi' && !m.parti[+x[2]])) return new Response('non trovato', { status: 404 });
+  if (!x || x[1] !== m.versione || (x[2] !== 'motivi' && !m.parti[+x[2]])) return erroreRotta(404, {}, req);
   const r = await env.ASSETS.fetch(new Request('https://affinity.invalid' + BASE + FILE[x[2]]));
-  if (!r.ok) return new Response('non trovato', { status: 404 });
+  if (!r.ok) return erroreRotta(404, {}, req);
   const atteso = x[2] === 'motivi' ? m.motivi : m.parti[+x[2]];
   return new Response(req.method === 'HEAD' ? null : r.body, { headers: {
     'content-type': 'application/octet-stream',

@@ -1,3 +1,4 @@
+import {erroreRotta} from './errore_rotta.js';
 import {orariQualificazioni} from "./qualificazioni.js";
 
 const key = "cfg:fasce:v1";
@@ -31,9 +32,9 @@ export async function calendario(st,ora,fuso) {
 }
 
 export async function impostazioni(st,req,b,token) {
-  if (!token || req.headers.get("x-admin")!==token) return new Response(null,{status:403});
+  if (!token || req.headers.get("x-admin")!==token) return erroreRotta(403, {}, req);
   if (req.method==="POST") {
-    if (typeof b?.attivo!=="boolean") return new Response(null,{status:400});
+    if (typeof b?.attivo!=="boolean") return erroreRotta(400, {}, req);
     await st.put(key,{versione:1,attivo:b.attivo});
   }
   return Response.json(await st.get(key) || {versione:1,attivo:false});
