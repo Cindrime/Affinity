@@ -16,7 +16,7 @@ const voci = [...cat.enigmi, ...cat.classicaExtra, ...rev.filter(r => r.indizi)]
 const esatte = new Map();
 for (const e of voci) { const s = esatte.get(e.parola) || new Set([e.parola]); for (const f of e.forme || []) s.add(f); esatte.set(e.parola, s); }
 const parole = []; for (const [w, i] of m.indice) parole[i] = w;
-const LIM = 30000, N4 = 80, TOT = 130;
+const LIM = 30000, N4 = +(process.env.N4 || 80), TOT = +(process.env.TOT || 130);
 const ok = i => i < LIM && /^[a-zà-ù]{3,}$/.test(parole[i]);
 const out = {};
 // + le 20 soluzioni della prova (strumenti/affinita_4pesi/soluzioni20.json): 7 non sono nel catalogo
@@ -34,6 +34,6 @@ for (const s of sol) {
   for (const i of [...idx].sort((a, b) => cos[b] - cos[a])) { if (set.size >= TOT) break; set.add(parole[i]); }
   out[s] = [...set];
 }
-writeFileSync(new URL('candidati_catalogo.json', import.meta.url), JSON.stringify(out));
+writeFileSync(new URL(process.env.USCITA || 'candidati_catalogo.json', import.meta.url), JSON.stringify(out));
 const n = Object.values(out).reduce((a, x) => a + x.length, 0);
 console.log(sol.length + ' soluzioni, ' + n + ' coppie (senza le 40 parole che aggiunge Mira).');
