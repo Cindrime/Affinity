@@ -27,6 +27,7 @@ const carta = (nome, titolo, cosa) => ({
 });
 
 export const INTERRUTTORI = [
+  { id: "frase-giorno", sezione: "giocatori", nome: "Frase del giorno", cosa: "Pubblica una frase al giorno a mezzanotte di Roma.", dove: "utenti", chiave: "cfg:frase-giorno:v1", campo: "attivo", base: { version: 1 }, predefinito: true, inArrivo: "PR FRASE" },
   // ---------------------------------------------------------------- modalità (carte di modalita_hub.dart)
   carta("detective", "Detective", "Carta «Detective»: i gialli di Surrexi."),
   carta("avventura", "Avventura", "Carta «Avventura»: mondi e costellazioni."),

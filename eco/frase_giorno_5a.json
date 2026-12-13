@@ -1,0 +1,485 @@
+{
+  "version": 1,
+  "frasi": [
+    {
+      "it": "Ogni enigma ha una porta.",
+      "en": "Every puzzle has a door.",
+      "es": "Cada enigma tiene una puerta.",
+      "fr": "Chaque énigme a sa porte.",
+      "de": "Jedes Rätsel hat eine Tür.",
+      "pt-BR": "Todo enigma tem uma porta."
+    },
+    {
+      "it": "Le parole lasciano impronte.",
+      "en": "Words leave footprints.",
+      "es": "Las palabras dejan huellas.",
+      "fr": "Les mots laissent des traces.",
+      "de": "Wörter hinterlassen Spuren.",
+      "pt-BR": "As palavras deixam pegadas."
+    },
+    {
+      "it": "Segui la pista più curiosa.",
+      "en": "Follow the strangest trail.",
+      "es": "Sigue la pista más curiosa.",
+      "fr": "Suis la piste la plus intrigante.",
+      "de": "Folge der seltsamsten Spur.",
+      "pt-BR": "Siga a pista mais curiosa."
+    },
+    {
+      "it": "Un dubbio è già un inizio.",
+      "en": "A doubt is a start.",
+      "es": "Una duda ya es un comienzo.",
+      "fr": "Un doute, c’est déjà un début.",
+      "de": "Ein Zweifel ist schon ein Anfang.",
+      "pt-BR": "Uma dúvida já é um começo."
+    },
+    {
+      "it": "Anche il silenzio dà indizi.",
+      "en": "Even silence offers clues.",
+      "es": "Hasta el silencio da pistas.",
+      "fr": "Même le silence donne des indices.",
+      "de": "Auch Stille gibt Hinweise.",
+      "pt-BR": "Até o silêncio dá pistas."
+    },
+    {
+      "it": "Cambia posto alle idee.",
+      "en": "Shuffle your ideas.",
+      "es": "Cambia tus ideas de sitio.",
+      "fr": "Bouscule tes idées.",
+      "de": "Misch deine Ideen neu.",
+      "pt-BR": "Troque as ideias de lugar."
+    },
+    {
+      "it": "Una lettera può cambiare tutto.",
+      "en": "One letter can change everything.",
+      "es": "Una letra puede cambiarlo todo.",
+      "fr": "Une lettre peut tout changer.",
+      "de": "Ein Buchstabe kann alles ändern.",
+      "pt-BR": "Uma letra pode mudar tudo."
+    },
+    {
+      "it": "Rileggi la prima parola.",
+      "en": "Read the first word again.",
+      "es": "Vuelve a leer la primera palabra.",
+      "fr": "Relis le premier mot.",
+      "de": "Lies das erste Wort noch einmal.",
+      "pt-BR": "Releia a primeira palavra."
+    },
+    {
+      "it": "A volte serve un passo indietro.",
+      "en": "Sometimes it helps to step back.",
+      "es": "A veces ayuda dar un paso atrás.",
+      "fr": "Parfois, il faut prendre du recul.",
+      "de": "Manchmal hilft ein Schritt zurück.",
+      "pt-BR": "Às vezes ajuda dar um passo atrás."
+    },
+    {
+      "it": "Che colore ha la tua ipotesi?",
+      "en": "What color is your guess?",
+      "es": "¿De qué color es tu idea?",
+      "fr": "De quelle couleur est ton idée ?",
+      "de": "Welche Farbe hat deine Idee?",
+      "pt-BR": "Qual é a cor do seu palpite?"
+    },
+    {
+      "it": "La fretta salta le virgole.",
+      "en": "Haste skips the commas.",
+      "es": "La prisa se salta las comas.",
+      "fr": "La hâte oublie les virgules.",
+      "de": "Wer eilt, übersieht die Kommas.",
+      "pt-BR": "A pressa pula as vírgulas."
+    },
+    {
+      "it": "Un errore chiude una pista.",
+      "en": "A mistake rules out one path.",
+      "es": "Un error descarta una pista.",
+      "fr": "Une erreur élimine une piste.",
+      "de": "Ein Fehler schließt einen Weg aus.",
+      "pt-BR": "Um erro elimina uma pista."
+    },
+    {
+      "it": "Prova a dirlo ad alta voce.",
+      "en": "Try saying it out loud.",
+      "es": "Prueba a decirlo en voz alta.",
+      "fr": "Essaie de le dire à voix haute.",
+      "de": "Sag es mal laut.",
+      "pt-BR": "Tente dizer em voz alta."
+    },
+    {
+      "it": "Due indizi possono fare rima.",
+      "en": "Two clues can rhyme.",
+      "es": "Dos pistas pueden rimar.",
+      "fr": "Deux indices peuvent rimer.",
+      "de": "Zwei Hinweise können sich reimen.",
+      "pt-BR": "Duas pistas podem rimar."
+    },
+    {
+      "it": "Ogni pausa fa spazio a un’idea.",
+      "en": "A pause makes room for an idea.",
+      "es": "Una pausa deja sitio a una idea.",
+      "fr": "Une pause fait place à une idée.",
+      "de": "Eine Pause schafft Raum für Ideen.",
+      "pt-BR": "Uma pausa abre espaço para uma ideia."
+    },
+    {
+      "it": "Cerca il filo che unisce gli indizi.",
+      "en": "Find the thread connecting the clues.",
+      "es": "Busca el hilo que une las pistas.",
+      "fr": "Cherche le fil qui relie les indices.",
+      "de": "Finde den roten Faden.",
+      "pt-BR": "Procure o fio que une as pistas."
+    },
+    {
+      "it": "Le idee amano le deviazioni.",
+      "en": "Ideas love detours.",
+      "es": "A las ideas les encantan los rodeos.",
+      "fr": "Les idées aiment les détours.",
+      "de": "Ideen lieben Umwege.",
+      "pt-BR": "As ideias adoram desvios."
+    },
+    {
+      "it": "Una domanda può accendere la notte.",
+      "en": "A question can light up the night.",
+      "es": "Una pregunta puede iluminar la noche.",
+      "fr": "Une question peut éclairer la nuit.",
+      "de": "Eine Frage kann die Nacht erhellen.",
+      "pt-BR": "Uma pergunta pode iluminar a noite."
+    },
+    {
+      "it": "Dai un nome alla sorpresa.",
+      "en": "Give surprise a name.",
+      "es": "Ponle nombre a la sorpresa.",
+      "fr": "Donne un nom à la surprise.",
+      "de": "Gib der Überraschung einen Namen.",
+      "pt-BR": "Dê um nome à surpresa."
+    },
+    {
+      "it": "Che cosa manca alla storia?",
+      "en": "What’s missing from the story?",
+      "es": "¿Qué le falta a la historia?",
+      "fr": "Que manque-t-il à cette histoire ?",
+      "de": "Was fehlt in der Geschichte?",
+      "pt-BR": "O que falta na história?"
+    },
+    {
+      "it": "Ogni parola ha un’eco.",
+      "en": "Every word has an echo.",
+      "es": "Cada palabra tiene un eco.",
+      "fr": "Chaque mot a un écho.",
+      "de": "Jedes Wort hat ein Echo.",
+      "pt-BR": "Cada palavra tem um eco."
+    },
+    {
+      "it": "Ascolta l’ultima sillaba.",
+      "en": "Listen to the last syllable.",
+      "es": "Escucha la última sílaba.",
+      "fr": "Écoute la dernière syllabe.",
+      "de": "Hör auf die letzte Silbe.",
+      "pt-BR": "Escute a última sílaba."
+    },
+    {
+      "it": "Anche una briciola è una traccia.",
+      "en": "Even a crumb is a clue.",
+      "es": "Hasta una miga es una pista.",
+      "fr": "Même une miette est un indice.",
+      "de": "Auch ein Krümel ist eine Spur.",
+      "pt-BR": "Até uma migalha é uma pista."
+    },
+    {
+      "it": "Unisci due idee lontane.",
+      "en": "Connect two distant ideas.",
+      "es": "Une dos ideas lejanas.",
+      "fr": "Relie deux idées éloignées.",
+      "de": "Verbinde zwei ferne Ideen.",
+      "pt-BR": "Junte duas ideias distantes."
+    },
+    {
+      "it": "La notte nasconde verbi luminosi.",
+      "en": "Night hides glowing verbs.",
+      "es": "La noche esconde verbos luminosos.",
+      "fr": "La nuit cache des verbes lumineux.",
+      "de": "Die Nacht birgt leuchtende Verben.",
+      "pt-BR": "A noite esconde verbos luminosos."
+    },
+    {
+      "it": "Oggi parti dalla fine.",
+      "en": "Start at the end today.",
+      "es": "Hoy empieza por el final.",
+      "fr": "Aujourd’hui, commence par la fin.",
+      "de": "Fang heute am Ende an.",
+      "pt-BR": "Hoje, comece pelo fim."
+    },
+    {
+      "it": "La curiosità trova scale segrete.",
+      "en": "Curiosity finds hidden stairs.",
+      "es": "La curiosidad encuentra escaleras secretas.",
+      "fr": "La curiosité trouve des escaliers secrets.",
+      "de": "Neugier entdeckt geheime Treppen.",
+      "pt-BR": "A curiosidade encontra escadas secretas."
+    },
+    {
+      "it": "Le risposte sanno giocare a nascondino.",
+      "en": "Answers play hide-and-seek.",
+      "es": "Las respuestas juegan al escondite.",
+      "fr": "Les réponses jouent à cache-cache.",
+      "de": "Antworten spielen Verstecken.",
+      "pt-BR": "As respostas brincam de esconde-esconde."
+    },
+    {
+      "it": "Quale indizio ti fa sorridere?",
+      "en": "Which clue makes you smile?",
+      "es": "¿Qué pista te hace sonreír?",
+      "fr": "Quel indice te fait sourire ?",
+      "de": "Welcher Hinweis bringt dich zum Lächeln?",
+      "pt-BR": "Qual pista faz você sorrir?"
+    },
+    {
+      "it": "Le stelle sembrano punti sulle i.",
+      "en": "Stars look like dots over i’s.",
+      "es": "Las estrellas parecen puntos sobre las íes.",
+      "fr": "Les étoiles ressemblent à des points sur les i.",
+      "de": "Sterne sehen aus wie i-Punkte.",
+      "pt-BR": "As estrelas parecem pingos nos is."
+    },
+    {
+      "it": "Un buon mistero resta a cena.",
+      "en": "A good mystery stays for dinner.",
+      "es": "Un buen misterio se queda a cenar.",
+      "fr": "Un bon mystère reste dîner.",
+      "de": "Ein gutes Rätsel bleibt zum Abendessen.",
+      "pt-BR": "Um bom mistério fica para o jantar."
+    },
+    {
+      "it": "Prova la parola più semplice.",
+      "en": "Try the simplest word.",
+      "es": "Prueba la palabra más sencilla.",
+      "fr": "Essaie le mot le plus simple.",
+      "de": "Versuch das einfachste Wort.",
+      "pt-BR": "Tente a palavra mais simples."
+    },
+    {
+      "it": "Che suono ha la soluzione?",
+      "en": "What does the answer sound like?",
+      "es": "¿Cómo suena la solución?",
+      "fr": "Quel son a la solution ?",
+      "de": "Wie klingt die Lösung?",
+      "pt-BR": "Que som tem a solução?"
+    },
+    {
+      "it": "Le parentesi custodiscono segreti.",
+      "en": "Brackets keep secrets.",
+      "es": "Los paréntesis guardan secretos.",
+      "fr": "Les parenthèses gardent des secrets.",
+      "de": "Klammern hüten Geheimnisse.",
+      "pt-BR": "Os parênteses guardam segredos."
+    },
+    {
+      "it": "Fai una domanda all’indizio.",
+      "en": "Ask the clue a question.",
+      "es": "Hazle una pregunta a la pista.",
+      "fr": "Pose une question à l’indice.",
+      "de": "Stell dem Hinweis eine Frage.",
+      "pt-BR": "Faça uma pergunta à pista."
+    },
+    {
+      "it": "Una mappa nasce dal primo punto.",
+      "en": "A map begins with a single dot.",
+      "es": "Un mapa empieza con un punto.",
+      "fr": "Une carte commence par un point.",
+      "de": "Eine Karte beginnt mit einem Punkt.",
+      "pt-BR": "Um mapa começa com um ponto."
+    },
+    {
+      "it": "Cerca un dettaglio fuori posto.",
+      "en": "Look for a detail out of place.",
+      "es": "Busca un detalle fuera de lugar.",
+      "fr": "Cherche un détail qui détonne.",
+      "de": "Suche ein Detail, das nicht passt.",
+      "pt-BR": "Procure um detalhe fora do lugar."
+    },
+    {
+      "it": "Ogni tentativo cambia la vista.",
+      "en": "Each try changes the view.",
+      "es": "Cada intento cambia la perspectiva.",
+      "fr": "Chaque essai change la perspective.",
+      "de": "Jeder Versuch verändert den Blick.",
+      "pt-BR": "Cada tentativa muda a perspectiva."
+    },
+    {
+      "it": "Una parola può avere due vite.",
+      "en": "A word can have two lives.",
+      "es": "Una palabra puede tener dos vidas.",
+      "fr": "Un mot peut avoir deux vies.",
+      "de": "Ein Wort kann zwei Leben haben.",
+      "pt-BR": "Uma palavra pode ter duas vidas."
+    },
+    {
+      "it": "Lascia decantare il dubbio.",
+      "en": "Give your doubts time to settle.",
+      "es": "Deja reposar la duda.",
+      "fr": "Laisse le doute se décanter.",
+      "de": "Lass deine Zweifel zur Ruhe kommen.",
+      "pt-BR": "Deixe a dúvida descansar."
+    },
+    {
+      "it": "Un lampo basta a vedere il sentiero.",
+      "en": "One flash can reveal the path.",
+      "es": "Un destello basta para ver el camino.",
+      "fr": "Un éclair suffit à révéler le chemin.",
+      "de": "Ein Blitz kann den Weg zeigen.",
+      "pt-BR": "Um clarão basta para revelar o caminho."
+    },
+    {
+      "it": "Il primo indizio ha un vicino.",
+      "en": "The first clue has a neighbor.",
+      "es": "La primera pista tiene una vecina.",
+      "fr": "Le premier indice a un voisin.",
+      "de": "Der erste Hinweis hat einen Nachbarn.",
+      "pt-BR": "A primeira pista tem uma vizinha."
+    },
+    {
+      "it": "Prova a immaginare il contrario.",
+      "en": "Try imagining the opposite.",
+      "es": "Imagina lo contrario.",
+      "fr": "Imagine le contraire.",
+      "de": "Stell dir das Gegenteil vor.",
+      "pt-BR": "Imagine o contrário."
+    },
+    {
+      "it": "Un segreto pesa meno in due.",
+      "en": "A secret feels lighter when shared.",
+      "es": "Un secreto pesa menos entre dos.",
+      "fr": "À deux, un secret pèse moins lourd.",
+      "de": "Zu zweit wiegt ein Geheimnis weniger.",
+      "pt-BR": "Um segredo pesa menos a dois."
+    },
+    {
+      "it": "Le ipotesi si possono piegare.",
+      "en": "Guesses can bend.",
+      "es": "Las hipótesis se pueden doblar.",
+      "fr": "Les hypothèses peuvent se plier.",
+      "de": "Vermutungen sind biegsam.",
+      "pt-BR": "As hipóteses podem se dobrar."
+    },
+    {
+      "it": "Cosa direbbe un altro detective?",
+      "en": "What would another detective say?",
+      "es": "¿Qué diría otro detective?",
+      "fr": "Que dirait un autre détective ?",
+      "de": "Was würde ein anderer Detektiv sagen?",
+      "pt-BR": "O que outro detetive diria?"
+    },
+    {
+      "it": "Un minuto di calma vale tre tentativi.",
+      "en": "A quiet minute is worth three guesses.",
+      "es": "Un minuto de calma vale tres intentos.",
+      "fr": "Une minute de calme vaut trois essais.",
+      "de": "Eine ruhige Minute ist drei Versuche wert.",
+      "pt-BR": "Um minuto de calma vale três tentativas."
+    },
+    {
+      "it": "Le parole corte fanno viaggi lunghi.",
+      "en": "Short words travel far.",
+      "es": "Las palabras cortas viajan lejos.",
+      "fr": "Les mots courts voyagent loin.",
+      "de": "Kurze Wörter reisen weit.",
+      "pt-BR": "Palavras curtas viajam longe."
+    },
+    {
+      "it": "Metti una lente sul dettaglio.",
+      "en": "Zoom in on the detail.",
+      "es": "Mira el detalle con lupa.",
+      "fr": "Regarde le détail à la loupe.",
+      "de": "Nimm das Detail unter die Lupe.",
+      "pt-BR": "Olhe o detalhe com uma lupa."
+    },
+    {
+      "it": "Anche un vicolo cieco ha un’uscita.",
+      "en": "Even a dead end has a way out.",
+      "es": "Hasta un callejón sin salida tiene vuelta.",
+      "fr": "Même une impasse permet de faire demi-tour.",
+      "de": "Auch aus einer Sackgasse kommt man zurück.",
+      "pt-BR": "Até um beco sem saída tem volta."
+    },
+    {
+      "it": "C’è una storia dietro ogni nome.",
+      "en": "Every name has a story.",
+      "es": "Cada nombre tiene una historia.",
+      "fr": "Chaque nom a son histoire.",
+      "de": "Jeder Name hat eine Geschichte.",
+      "pt-BR": "Cada nome tem uma história."
+    },
+    {
+      "it": "Le idee arrivano senza bussare.",
+      "en": "Ideas come in without knocking.",
+      "es": "Las ideas entran sin llamar.",
+      "fr": "Les idées entrent sans frapper.",
+      "de": "Ideen kommen ohne anzuklopfen.",
+      "pt-BR": "As ideias entram sem bater."
+    },
+    {
+      "it": "Segui il ritmo della frase.",
+      "en": "Follow the rhythm of the sentence.",
+      "es": "Sigue el ritmo de la frase.",
+      "fr": "Suis le rythme de la phrase.",
+      "de": "Folge dem Rhythmus des Satzes.",
+      "pt-BR": "Siga o ritmo da frase."
+    },
+    {
+      "it": "Un indizio può cambiare volto.",
+      "en": "A clue can change its face.",
+      "es": "Una pista puede cambiar de cara.",
+      "fr": "Un indice peut changer de visage.",
+      "de": "Ein Hinweis kann sein Gesicht ändern.",
+      "pt-BR": "Uma pista pode mudar de cara."
+    },
+    {
+      "it": "Quanto è lunga la tua parola?",
+      "en": "How long is your word?",
+      "es": "¿Cuánto mide tu palabra?",
+      "fr": "Quelle est la longueur de ton mot ?",
+      "de": "Wie lang ist dein Wort?",
+      "pt-BR": "Qual é o tamanho da sua palavra?"
+    },
+    {
+      "it": "La soluzione sa aspettare.",
+      "en": "The answer can wait.",
+      "es": "La solución sabe esperar.",
+      "fr": "La solution sait attendre.",
+      "de": "Die Lösung kann warten.",
+      "pt-BR": "A solução sabe esperar."
+    },
+    {
+      "it": "Unisci i punti e guarda il cielo.",
+      "en": "Connect the dots and look up.",
+      "es": "Une los puntos y mira al cielo.",
+      "fr": "Relie les points et regarde le ciel.",
+      "de": "Verbinde die Punkte und schau zum Himmel.",
+      "pt-BR": "Ligue os pontos e olhe para o céu."
+    },
+    {
+      "it": "La prossima idea potrebbe essere quella giusta.",
+      "en": "Your next idea might be the one.",
+      "es": "Tu próxima idea podría ser la buena.",
+      "fr": "La prochaine idée sera peut-être la bonne.",
+      "de": "Die nächste Idee könnte die richtige sein.",
+      "pt-BR": "A próxima ideia pode ser a certa."
+    },
+    {
+      "it": "Resta ancora una pista da seguire.",
+      "en": "There’s still a trail to follow.",
+      "es": "Aún queda una pista por seguir.",
+      "fr": "Il reste une piste à suivre.",
+      "de": "Eine Spur bleibt noch.",
+      "pt-BR": "Ainda há uma pista a seguir."
+    },
+    {
+      "it": "Domani avremo nuove domande.",
+      "en": "Tomorrow brings new questions.",
+      "es": "Mañana tendremos nuevas preguntas.",
+      "fr": "Demain, de nouvelles questions nous attendent.",
+      "de": "Morgen gibt es neue Fragen.",
+      "pt-BR": "Amanhã teremos novas perguntas."
+    }
+  ]
+}
