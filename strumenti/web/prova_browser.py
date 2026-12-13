@@ -85,7 +85,9 @@ with sync_playwright() as pw:
             cartella.mkdir(parents=True, exist_ok=True)
             try:
                 page.screenshot(path=str(cartella / "schermata.png"))
-                (cartella / "accessibilita.txt").write_text(page.locator("body").aria_snapshot())
+                albero = page.locator("body").aria_snapshot()
+                (cartella / "accessibilita.txt").write_text(albero)
+                print("--- schermo al momento dell'errore ---\n" + albero[:4000], flush=True)
             except Exception as errore:
                 (cartella / "errore.txt").write_text(str(errore))
         raise
