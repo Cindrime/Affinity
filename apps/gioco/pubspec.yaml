@@ -68,14 +68,6 @@ flutter:
     - assets/dati/
     - assets/lingue/
     - assets/grafica/
-    - assets/grafica/badge/
-    - assets/grafica/benvenuto/
-    - assets/grafica/cornici/
-    - assets/grafica/effetti/
-    - assets/grafica/ricompense/
-    - assets/grafica/serie/
-    - assets/grafica/store/
-    - assets/grafica/trofei/
     - assets/grafica/marchio/
     - assets/grafica/personaggi/
     - assets/grafica/medaglie/
@@ -112,12 +104,11 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: grafica_build/icona_app.png
+  image_path: assets/grafica/sigillo_affinity.png
   remove_alpha_ios: true
-
 flutter_native_splash:
-  background_image: grafica_build/avvio_splash.jpg
-  image: assets/grafica/marchio/logo_simbolo.png
+  color: "#0D1020"
+  image: assets/grafica/sigillo_affinity.png
   android_12:
     color: "#0D1020"
     image: assets/grafica/sigillo_affinity.png

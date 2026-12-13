@@ -89,13 +89,12 @@ class Obiettivi {
   static const premiAccesso = [10, 15, 20, 25, 30, 40, 50];
 
   /// Consulta il prossimo premio senza consumarlo durante la costruzione della Home.
-  /// [adesso] serve solo alle prove.
-  static int? accessoDiOggi(Progressi pr, [DateTime? adesso]) {
-    final oggi = adesso ?? DateTime.now();
+  static int? accessoDiOggi(Progressi pr) {
+    final oggi = DateTime.now();
     final g = Progressi.giorno(oggi);
     if (pr.accessoUltimo == g) return null;
-    // giorno di calendario prima: «adesso − 24 h» il giorno dopo l'ora legale (00-01) cadeva due giorni prima
-    return pr.accessoUltimo == Progressi.ieri(oggi) ? pr.accessoSerie % 7 + 1 : 1;
+    final ieri = Progressi.giorno(oggi.subtract(const Duration(days: 1)));
+    return pr.accessoUltimo == ieri ? pr.accessoSerie % 7 + 1 : 1;
   }
 
   /// Dà il premio del giorno. Il 7° giorno c'è il forziere: una cornice rara che non hai (o 3 gettoni).

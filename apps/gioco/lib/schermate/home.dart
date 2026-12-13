@@ -18,8 +18,6 @@ import '../widget/regali.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/aspetto_remoto.dart';
 import '../servizi/dati.dart';
-import '../servizi/serie.dart';
-import 'archivio_daily.dart' show SchermataArchivioDaily;
 import '../servizi/account.dart' show Regalo;
 import '../servizi/missioni.dart';
 import '../tema.dart';
@@ -408,8 +406,6 @@ class _SchermataHomeState extends State<SchermataHome> {
     g.scaricaDifficolta();
     g.aggiornaCategorie();
     g.aggiornaEquivalenze();
-    // percentuali aggiornate dal server senza build (non durante i test, che non hanno rete)
-    if (!kIsWeb && !Platform.environment.containsKey('FLUTTER_TEST')) unawaited(g.aggiornaArchivioAffinita());
     g.inviaSconosciute();
     g.scaricaModificheCatalogo();
     if (kIsWeb || !Platform.environment.containsKey('FLUTTER_TEST')) {
@@ -418,8 +414,6 @@ class _SchermataHomeState extends State<SchermataHome> {
         if (!Ritmo.inPrimoPiano) return; // niente richieste al server in secondo piano
         _controllaInviti();
         if (mounted && ModalRoute.of(context)?.isCurrent == true) unawaited(_aggiornaTorneo());
-        // chi tiene l'app aperta (o in sottofondo) per giorni riceve lo stesso le percentuali nuove
-        if (!kIsWeb) unawaited(g.aggiornaArchivioAffinita(seServe: true));
       });
     }
     if (kIsWeb || !Platform.environment.containsKey('FLUTTER_TEST')) {
@@ -459,31 +453,6 @@ class _SchermataHomeState extends State<SchermataHome> {
       prossimo = r == true && modo != Modo.daily;
       if (mounted) setState(() {});
     }
-  }
-
-  /// Salvaserie (13/12/2026): avviso sulla serie Daily, solo quando serve davvero (vedi servizi/serie.dart).
-  List<Widget>? _avvisoSerie(bool iniziale) {
-    if (iniziale || !SerieDaily.acceso) return null;
-    final stato = g.progressi.statoSerie(Progressi.giorno(g.oggiDaily));
-    if (!stato.avvisoHome(DateTime.now().hour)) return null;
-    final (titolo, testo) = stato.avviso;
-    return [
-      Semantics(
-        button: true,
-        child: GestureDetector(
-          onTap: () async {
-            if (stato.tipo == TipoSerie.interrotta) {
-              await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SchermataArchivioDaily(gioco: g)));
-              if (mounted) setState(() {});
-            } else {
-              await _apriDailyDalWidget();
-            }
-          },
-          child: _Avviso(icona: stato.tipo == TipoSerie.accesa ? Icons.local_fire_department_rounded : Icons.shield_rounded, titolo: titolo, testo: testo),
-        ),
-      ),
-      const SizedBox(height: 10),
-    ];
   }
 
   /// Una sola cosa in evidenza, la più importante del momento.
@@ -690,7 +659,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                       mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                       Monete(pr.monete, dimensione: 15),
                       const SizedBox(height: 2),
-                      Text('LV ${pr.livello} · ${Lingua.numero(pr.punti)} XP',
+                      Text('LV ${pr.livello} · ${pr.punti} XP',
                           style: const TextStyle(color: Color(0xFFB9B2DF), fontSize: Scala.minima, letterSpacing: 1.2)),
                     ])),
                   ),
@@ -787,8 +756,6 @@ class _SchermataHomeState extends State<SchermataHome> {
                     ),
                     const SizedBox(height: 12),
                   ],
-                  // salvaserie: la serie Daily da difendere stasera, coperta da uno scudo o da ricucire dall'Archivio
-                  ...?_avvisoSerie(iniziale),
                   if (evidenza.isNotEmpty) ...[
                     Row(children: [
                       const Icon(Icons.auto_awesome, color: kOroChiaro, size: 20),

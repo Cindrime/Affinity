@@ -1,9 +1,0 @@
-{
-  "versione": 1,
-  "attivo": false,
-  "eventi": [{
-    "id": "notte-stelle", "attivo": false,
-    "nome": {"it":"Notte delle stelle","en":"Starry Night","es":"Noche de estrellas","fr":"Nuit étoilée","de":"Sternennacht","pt-BR":"Noite estrelada"},
-    "dal":"2027-08-10","al":"2027-08-15","tema":"ferragosto","modalita":"Daily","premio":1
-  }]
-}

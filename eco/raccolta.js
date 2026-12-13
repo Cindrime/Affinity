@@ -26,12 +26,7 @@ function enigmaValido(v) {
 }
 // Un enigma vale per tutti solo se ha risposte e 5 indizi in ognuna delle 6 lingue.
 export function completoIn6(v) {
-  const testoValido = (x) => typeof x === "string" && x.trim().length > 0;
-  return !!v?.lingue && LINGUE.every((c) => {
-    const x = v.lingue[c];
-    return Array.isArray(x?.accettate) && x.accettate.length > 0 && x.accettate.every(testoValido) &&
-      Array.isArray(x.indizi) && x.indizi.length >= 5 && x.indizi.every(testoValido);
-  });
+  return !!v && !!v.lingue && LINGUE.every((c) => { const x = v.lingue[c]; return x && Array.isArray(x.accettate) && x.accettate.length && Array.isArray(x.indizi) && x.indizi.length >= 5; });
 }
 export async function pool(st) {
   const out = [];
@@ -517,7 +512,7 @@ export async function rotte(rac, pth, req, token, ora) {
         // tornei con monete: solo enigmi riservati ai tornei (mai sui telefoni), ognuno usato in un solo torneo
         return R(await st.transaction(async (txn) => {
           const finale = u.searchParams.get("finale");
-          const chiaveFinale = /^(?:finale(?:[0-9]{6}|[0-9]{8})|mondiale[0-9]{4}|qual[0-9]{8}(?:est|ovest|sud)?t[0-9]+)$/.test(finale || "") ? "riserva:" + finale : null;
+          const chiaveFinale = /^(?:finale(?:[0-9]{6}|[0-9]{8})|mondiale[0-9]{4}|qual[0-9]{8}t[0-9]+)$/.test(finale || "") ? "riserva:" + finale : null;
           const gia = chiaveFinale && await txn.get(chiaveFinale);
           if (gia) return gia;
           const liberi = [];

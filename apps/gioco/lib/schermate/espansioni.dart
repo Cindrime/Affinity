@@ -392,7 +392,7 @@ class _AlbumEspansioneState extends State<_AlbumEspansione> {
   Future<void> _gioca(Enigma enigma) async {
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => SchermataPartita(gioco: widget.gioco, enigma: enigma, modo: Modo.classic,
-        titolo: '${tr('Espansione').toUpperCase()} · ${widget.pacchetto['titolo'] ?? ''}'),
+        titolo: 'ESPANSIONE · ${widget.pacchetto['titolo'] ?? ''}'),
     ));
     if (mounted) setState(() {});
   }

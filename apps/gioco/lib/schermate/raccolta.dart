@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../servizi/contenuti_lingua.dart' show nomeTema;
 import '../servizi/dati.dart';
 import '../servizi/modi.dart';
 import '../tema.dart';
@@ -75,11 +74,7 @@ Future<void> controllaCostellazioni(BuildContext context, Gioco g) async {
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF14102C),
         icon: const Icon(Icons.auto_awesome, color: kOro, size: 48),
-        title: Text(
-          tr('Costellazione completa: {t}', {'t': nomeTema(t)}),
-          style: serif(21),
-          textAlign: TextAlign.center,
-        ),
+        title: Text(tr('Costellazione completa: {t}', {'t': t}), style: serif(21), textAlign: TextAlign.center),
         content: Text(tr('Hai acceso tutte le {t} stelle.\n+{premioCostellazione} monete e il titolo «{t2}» per il profilo.', {'t': per[t]!.length, 'premioCostellazione': premioCostellazione, 't2': Modi.titoloCostellazione(t)}),
             textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
         actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Splendido')))],

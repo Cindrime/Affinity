@@ -57,13 +57,12 @@ Future<void> mostraRegali(BuildContext context, List<Regalo> regali) {
           if (gettoni > 0)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text('🎟 ${trN(gettoni, '{n} gettone', '{n} gettoni indizio')}',
-                  style: const TextStyle(color: kCiano, fontSize: 16, fontWeight: FontWeight.w600)),
+              child: Text(tr('🎟 {gettoni} gettoni indizio', {'gettoni': gettoni}), style: const TextStyle(color: kCiano, fontSize: 16, fontWeight: FontWeight.w600)),
             ),
           if (scudi > 0)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text('🛡 ${trN(scudi, '{n} scudo serie', '{n} scudi serie')}',
+              child: Text(tr('🛡 {scudi} {testo} serie', {'scudi': scudi, 'testo': trN(scudi, 'scudo', 'scudi')}),
                   style: const TextStyle(color: Color(0xFFFFB566), fontSize: 16, fontWeight: FontWeight.w600)),
             ),
           for (final o in oggetti)
@@ -90,7 +89,7 @@ Future<void> mostraRegali(BuildContext context, List<Regalo> regali) {
 Lettera letteraDaRegalo(Regalo r) {
   final cose = [
     if (r.punti > 0) tr('+{punti} punti', {'punti': r.punti}),
-    if (r.gettoni > 0) trN(r.gettoni, '{n} gettone', '{n} gettoni indizio'),
+    if (r.gettoni > 0) tr('{gettoni} gettoni indizio', {'gettoni': r.gettoni}),
     if (r.scudi > 0) trN(r.scudi, '{n} scudo serie', '{n} scudi serie'),
     if (r.oggetto.isNotEmpty) _nomeOggetto(r.oggetto),
   ];

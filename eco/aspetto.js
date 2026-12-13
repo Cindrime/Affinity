@@ -1,4 +1,3 @@
-import { verifica } from './nuovi.js';
 // «Modifica aspetto» (6/12/2026): dal pannello admin si cambia un'immagine o una scritta del gioco
 // senza una nuova build. L'admin scrive cosa vuole, vede l'anteprima (immagini con FLUX sul pod,
 // scritte con Workers AI), e se approva la nuova versione arriva a tutti i giocatori.
@@ -78,14 +77,7 @@ export class Aspetto extends DurableObject {
       return Response.json({ ok: true, impronta: b.impronta });
     }
     let idCatalogo;
-    if (u.pathname === "/regole-nuovi") {
-      if (!verifica(b)) return J({errore:"Dati non validi"},400);
-      for (const [k,valore] of Object.entries(b.campi)) {
-        const vecchia=m.regole?.[k];
-        (m.regole ??= {})[k]={...vecchia,valore,quando:ora,chi:"admin"};
-      }
-      azione="Regole nuovi giocatori "+Object.keys(b.campi).join(", ");
-    } else if (u.pathname.startsWith("/temi-")) {
+    if (u.pathname.startsWith("/temi-")) {
       // temi delle feste (eco/temi_feste.js): li prepara da solo il cron
       const [a, errore] = operaTemi(m, u.pathname, b, ora);
       if (errore) return Response.json({ errore }, { status: errore === "non trovato" ? 404 : 400 });
@@ -135,10 +127,10 @@ export class Aspetto extends DurableObject {
 const archivio = (env) => env.ASPETTO.get(env.ASPETTO.idFromName("aspetto"));
 
 /** Voci del manifesto attive adesso (le altre restano salvate ma il gioco non le vede). */
-export function attive(m, ora = Date.now(), lingua = "it") {
+export function attive(m, ora = Date.now()) {
   const filtra = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, x]) =>
     (!x.dal || Date.parse(x.dal) <= ora) && (!x.al || Date.parse(x.al) > ora)));
-  return { versione: m.versione || 0, immagini: filtra(m.immagini), scritte: filtra(m.scritte), regole: filtra(m.regole), testi: filtra(m.testi), ...catalogoPubblico(m, ora), temi: temiPubblici(m, ora, lingua) };
+  return { versione: m.versione || 0, immagini: filtra(m.immagini), scritte: filtra(m.scritte), regole: filtra(m.regole), testi: filtra(m.testi), ...catalogoPubblico(m, ora), temi: temiPubblici(m, ora) };
 }
 
 async function impronta(buf) {
@@ -258,8 +250,7 @@ export async function rotteAspetto(req, env, ctx) {
   // ---- pubbliche: il gioco legge il manifesto e scarica le immagini
   if (p === "/api/aspetto") {
     const m = await (await archivio(env).fetch(new Request("https://x/manifesto"))).json();
-    const lingua = u.searchParams.get("lingua")?.toLowerCase().split("-")[0];
-    return J(attive(m, Date.now(), lingua), 200, { "cache-control": "public, max-age=60" });
+    return J(attive(m), 200, { "cache-control": "public, max-age=60" });
   }
   if (p.startsWith("/api/aspetto/img/")) {
     const id = p.slice("/api/aspetto/img/".length);

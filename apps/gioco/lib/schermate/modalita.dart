@@ -45,7 +45,7 @@ Future<void> giocaLampo(BuildContext context, Gioco g) async {
           gioco: g,
           enigma: e,
           modo: Modo.classic,
-          titolo: '${tr('Lampo').toUpperCase()} · ${giocate + 1}/$enigmi${serie > 0 ? ' · ×${serie + 1}' : ''}',
+          titolo: 'LAMPO · ${giocate + 1}/$enigmi${serie > 0 ? ' · ×${serie + 1}' : ''}',
           etichettaContinua: giocate + 1 < enigmi ? tr('Prossimo enigma') : tr('Vedi il risultato'),
           limite: limite,
           onFine: (p) {

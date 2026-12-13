@@ -48,9 +48,6 @@ public class CaloreTelefonoPlugin: NSObject, FlutterPlugin {
         $0.withMemoryRebound(to: CChar.self, capacity: 1) { String(cString: $0) }
       }
       result(["codice": codice, "ios": UIDevice.current.systemVersion])
-    } else if call.method == "fuso" {
-      // fuso orario del telefono (es. "America/New_York"): il promemoria del Daily parte nell'ora del giocatore
-      result(TimeZone.current.identifier)
     } else if call.method == "tokenPush" {
       // il permesso l'ha già chiesto il gioco: qui solo la registrazione presso Apple
       attesaToken?(nil)

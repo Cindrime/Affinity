@@ -1,6 +1,0 @@
-{
-"_nota": "Valori del documento «Motore di affinità» (10/12/2026, ChatGPT): stime a mano, non misure. Servono solo da confronto.",
-"albero": {"pino": 96.5, "fungo": 80.81, "acqua": 78.54, "vento": 77.87, "rimprovero": 2.03},
-"fungo": {"porcino": 98.13, "tartufo": 93.69, "muffa": 89.6, "bosco": 91.0, "albero": 80.81, "muschio": 79.46, "pioggia": 77.35, "acqua": 73.8, "vento": 41.68, "rimprovero": 1.48},
-"ombrello": {"ombrellone": 96.4, "pioggia": 92.84, "impermeabile": 90.79, "temporale": 87.46, "acqua": 82.46, "nuvola": 77.77, "vento": 75.83, "sole": 72.59, "cappello": 68.28, "albero": 27.44, "rimprovero": 1.48}
-}

@@ -10,10 +10,6 @@ class Percentuali {
   late final int _inizio;
   late final Map<String, dynamic> _righe;
   late final String firma;
-
-  /// Versione dell'archivio (CRC + misura, da strumenti/prepara_percentuali.mjs). Null negli archivi
-  /// di prima del 13/12/2026. È quella che il server mette nel manifesto di /api/affinita/archivio.
-  late final String? contenuto;
   late final Set<String> idsEditoriali;
   final _recenti = <String, ByteData>{};
 
@@ -21,19 +17,10 @@ class Percentuali {
 
   Map<String, dynamic> _relazioni = const {};
 
-  /// L'intestazione JSON in testa all'archivio (senza leggere le righe).
-  static Map<String, dynamic> intestazione(Uint8List archivio) {
-    if (archivio.length < 4) throw const FormatException('Archivio percentuali troppo corto');
-    final n = ByteData.sublistView(archivio).getUint32(0, Endian.little);
-    if (n <= 0 || 4 + n > archivio.length) throw const FormatException('Archivio percentuali rovinato');
-    return Map<String, dynamic>.from(jsonDecode(utf8.decode(Uint8List.sublistView(archivio, 4, 4 + n))) as Map);
-  }
-
   Percentuali(this.archivio, int base, [Uint8List? motivi]) {
     final n = ByteData.sublistView(archivio).getUint32(0, Endian.little);
-    final j = intestazione(archivio);
+    final j = jsonDecode(utf8.decode(Uint8List.sublistView(archivio, 4, 4+n))) as Map;
     if (j['versione'] != 1) throw const FormatException('Archivio percentuali incompatibile');
-    contenuto = j['contenuto'] as String?;
     final aggiunte = List<String>.from(j['extra'] as List);
     parole = base + aggiunte.length;
     extra = {for (var i=0; i<aggiunte.length; i++) aggiunte[i]: base+i};
@@ -49,51 +36,6 @@ class Percentuali {
     }
     idsEditoriali = Set<String>.from(j['ids'] as List);
   }
-
-  /// Vero se ogni riga sta dentro l'archivio e le prime e ultime si decomprimono alla misura giusta
-  /// (controllo di un archivio scaricato prima di usarlo).
-  bool get sano {
-    try {
-      final fine = archivio.length - _inizio;
-      for (final v in _righe.values) {
-        final l = v as List;
-        final da = l[0] as int, n = l[1] as int;
-        if (da < 0 || n <= 0 || da + n > fine) return false;
-      }
-      final chiavi = _righe.keys.toList();
-      for (final p in {if (chiavi.isNotEmpty) chiavi.first, if (chiavi.isNotEmpty) chiavi.last}) {
-        final l = _righe[p] as List;
-        final start = _inizio + (l[0] as int);
-        if (GZipDecoder().decodeBytes(Uint8List.sublistView(archivio, start, start + (l[1] as int))).length != 2 * parole) return false;
-      }
-      return chiavi.isNotEmpty;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  /// CRC-32 (come zip/gzip) in esadecimale di 8 cifre: lo stesso di strumenti/archivio_affinita.mjs.
-  static String crc32(List<Uint8List> pezzi) {
-    var c = 0xffffffff;
-    for (final p in pezzi) {
-      for (var i = 0; i < p.length; i++) {
-        c = _tabella[(c ^ p[i]) & 255] ^ (c >> 8);
-      }
-    }
-    return ((c ^ 0xffffffff) & 0xffffffff).toRadixString(16).padLeft(8, '0');
-  }
-
-  static final Uint32List _tabella = () {
-    final t = Uint32List(256);
-    for (var n = 0; n < 256; n++) {
-      var c = n;
-      for (var k = 0; k < 8; k++) {
-        c = (c & 1) != 0 ? 0xedb88320 ^ (c >> 1) : c >> 1;
-      }
-      t[n] = c;
-    }
-    return t;
-  }();
 
   /// Una spiegazione dopo la partita richiede la coppia revisionata nel senso dell'enigma.
   String? spiegaLegame(String id, String soluzione, String parola) {
