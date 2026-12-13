@@ -411,6 +411,7 @@ class _SchermataHomeState extends State<SchermataHome> {
     g.aggiornaEquivalenze();
     // percentuali aggiornate dal server senza build (non durante i test, che non hanno rete)
     if (!kIsWeb && !Platform.environment.containsKey('FLUTTER_TEST')) unawaited(g.aggiornaArchivioAffinita());
+    if (!kIsWeb && !Platform.environment.containsKey('FLUTTER_TEST')) unawaited(g.aggiornaPunteggiMira());
     g.inviaSconosciute();
     g.scaricaModificheCatalogo();
     if (kIsWeb || !Platform.environment.containsKey('FLUTTER_TEST')) {
@@ -421,6 +422,7 @@ class _SchermataHomeState extends State<SchermataHome> {
         if (mounted && ModalRoute.of(context)?.isCurrent == true) unawaited(_aggiornaTorneo());
         // chi tiene l'app aperta (o in sottofondo) per giorni riceve lo stesso le percentuali nuove
         if (!kIsWeb) unawaited(g.aggiornaArchivioAffinita(seServe: true));
+        if (!kIsWeb) unawaited(g.aggiornaPunteggiMira(seServe: true));
       });
     }
     if (kIsWeb || !Platform.environment.containsKey('FLUTTER_TEST')) {

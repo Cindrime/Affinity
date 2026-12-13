@@ -7,6 +7,7 @@ import { enigmi as catalogo, rispostaEsatta, inLingua, linguaValida } from "./pe
 const lgDi = (t, uid) => (t.lingue && t.lingue[uid]) || "it";
 import { percentualeTorneo, taraturaPrivata } from "./affinita.js";
 import { percentualeLingua } from "./motore_lingue.js";
+import { percentualeConMira } from "./affinita_mira.js";
 import {QUOTA_QUALIFICAZIONE, POSTI_QUALIFICAZIONE, prenotazione,
   ingressoGratis, rimborsaQualificazione, premiaQualificazione} from "./qualificazioni.js";
 import {regolaSerie, riservaSerie, nuovaSerie, chiudiManche} from "./serie_torneo.js";
@@ -1098,6 +1099,8 @@ export async function torneoMossa(cx, b) {
           // nelle altre lingue il caldo/freddo viene dal motore di quella lingua (eco/motore_lingue.js)
           percentuale = v !== e ? await percentualeLingua(cx.env, lg, v.parola, parola)
             : await percentualeTorneo(cx.env, bersaglio, parola.normalize("NFC").toLowerCase(), {obbligatoria: !!taraturaPrivata(cx.env)});
+          // punteggi di Mira, stessa regola in tutte le lingue (eco/affinita_mira.js)
+          percentuale = await percentualeConMira(cx.env, v !== e ? lg : "it", e.id, parola.normalize("NFC").toLowerCase().trim(), percentuale);
         } catch { return no("Percentuale temporaneamente indisponibile. Riprova.", 503); }
       }
     }

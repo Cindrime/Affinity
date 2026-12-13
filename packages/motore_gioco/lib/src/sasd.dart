@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'enigma.dart';
 import 'testo.dart';
 import 'percentuali.dart';
+import 'mira.dart';
 
 /// Risultato del calcolo dell'affinità per un tentativo.
 class Affinita {
@@ -61,6 +62,9 @@ class Sasd {
   /// L'archivio delle percentuali in uso. Si può sostituire con quello scaricato dal server
   /// (vedi [cambiaPercentuali]); le partite in corso usano il nuovo dal tentativo dopo.
   Percentuali? percentuali;
+  /// Punteggi di Mira per la lingua di questo motore (uguali in tutte le lingue), scaricati dal server.
+  /// null = motore di base com'era (interruttore spento o non ancora scaricati).
+  PunteggiMira? mira;
   final Map<String, Set<String>> _plurali;
   final Map<String, List<String>> _sinonimi;
 
@@ -429,11 +433,16 @@ class Sasd {
     if (indice == null) return Affinita(null, scritta);
     // Lingue senza archivio di percentuali (en, es, pt, fr, de: dicembre 2026): si calcola dai vettori,
     // in base a quante parole del vocabolario sono più vicine alla soluzione del tentativo.
+    // Punteggi di Mira (stessa regola in tutte le lingue, vedi [PunteggiMira]): una parola giudicata
+    // prende il punteggio di Mira, senza guardare il motore di base.
+    final m = mira;
+    if (m != null && m.giudicata(e.id, t)) return Affinita(m.applica(e.id, t, null), mostrata, correttaDa: r.correttaDa);
     if (percentuali == null) {
       final pr = percentualeDaVettori(e.parola, t);
-      return Affinita(pr, mostrata, correttaDa: r.correttaDa);
+      return Affinita(m == null ? pr : m.applica(e.id, t, pr), mostrata, correttaDa: r.correttaDa);
     }
-    final pct = percentuali?.leggi(e.parola, indice);
+    final base = percentuali?.leggi(e.parola, indice);
+    final pct = m == null || base == null ? base : m.applica(e.id, t, base);
     return Affinita(pct, mostrata,
         motivo: percentuali?.motivo(e.parola, indice),
         legame: percentuali?.legame(e.id, e.parola, t),

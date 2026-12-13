@@ -6,6 +6,7 @@ export 'src/catalogo.dart';
 export 'src/coach.dart';
 export 'src/commenti.dart';
 export 'src/enigma.dart';
+export 'src/mira.dart';
 export 'src/filo.dart';
 export 'src/partita.dart';
 export 'src/percentuali.dart' show Percentuali;

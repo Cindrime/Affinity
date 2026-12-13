@@ -1423,71 +1423,6 @@ test("Revisione del catalogo, blocco delle modifiche concorrenti e bozze pubblic
   }
 });
 
-// Durable Object dell'aspetto finto con la regola dell'interruttore «Affinità di Mira»
-function aspettoMira(valore) {
-  const regole = valore == null ? {} : {"funzioni.affinita_mira": {valore}};
-  return {idFromName: () => "aspetto", get: () => ({fetch: async () => Response.json({regole})})};
-}
-
-test("Affinità di Mira: righe, tornei e archivio del telefono con i punteggi di Mira; spenta = come prima", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const { gunzipSync } = await import("node:zlib");
-  const { percentualiHttp, percentualeTorneo } = await import("../eco/affinita.js");
-  const { archivioConMira, indiceParole } = await import("../strumenti/archivio_mira.mjs");
-  const { manifesto, parti, intestazione, crc32 } = await import("../strumenti/archivio_affinita.mjs");
-  const { archivioHttp } = await import("../eco/archivio_affinita.js");
-  const root = new URL("../",import.meta.url);
-  const leggi = p => readFile(new URL(p, root));
-  const mira = JSON.parse(gunzipSync(await leggi("data/affinita/mira.json.gz")));
-  const archivio = new Uint8Array(await leggi("apps/gioco/assets/dati/affinita.bin"));
-  const motivi = await leggi("apps/gioco/assets/dati/motivi_affinita.gz");
-  const voc = await readFile(new URL("apps/gioco/assets/dati/vocabolario.txt", root), "utf8");
-  const extra = JSON.parse(await readFile(new URL("data/affinita/extra.json", root), "utf8"));
-  const indice = indiceParole(voc, extra);
-  // come strumenti/web/prepara.mjs al deploy
-  const { archivio: conMira } = archivioConMira(archivio, motivi, mira, indice);
-  const B = "/gioco/assets/assets/dati/";
-  const finti = {
-    [B + "affinita.bin.0"]: parti(archivio)[0], [B + "affinita.bin.1"]: parti(archivio)[1],
-    [B + "affinita-mira.bin.0"]: parti(conMira)[0], [B + "affinita-mira.bin.1"]: parti(conMira)[1],
-    [B + "motivi_affinita.gz"]: motivi,
-    [B + "affinita-archivio.json"]: JSON.stringify(manifesto(archivio, motivi)),
-    [B + "affinita-archivio-mira.json"]: JSON.stringify({...manifesto(conMira, motivi), mira: mira.versione}),
-  };
-  const assets = {fetch: async req => { const p = new URL(req.url).pathname; return finti[p] ? new Response(finti[p]) : new Response(await readFile(new URL(p.slice(1), root))); }};
-  const acceso = {ASSETS: assets, ASPETTO: aspettoMira(null)}, spento = {ASSETS: assets, ASPETTO: aspettoMira(false)};
-  // soluzione nel catalogo con punteggi di Mira e coppia senza dati nel modello di base
-  const [s, w] = ["albero", "pino"];
-  assert.ok(mira.soluzioni[s]?.[w] > 9000, "albero/pino da Mira");
-  const riga = async env => { const r = await percentualiHttp(new Request("https://esempio.test/api/affinita/riga?parola=" + s), env); return {b: Buffer.from(await r.arrayBuffer()), v: r.headers.get("x-affinity-righe")}; };
-  const con = await riga(acceso), senza = await riga(spento);
-  const pos = indice.get(w);
-  assert.equal(con.b.readUInt16LE(2 * pos), mira.soluzioni[s][w]);
-  assert.ok(senza.b.readUInt16LE(2 * pos) < 1000);
-  assert.notEqual(con.v, senza.v); // le righe salvate sul telefono cambiano nome quando si accende/spegne
-  assert.equal(await percentualeTorneo(acceso, s, w), mira.soluzioni[s][w] / 100);
-  assert.equal(await percentualeTorneo(spento, s, w), senza.b.readUInt16LE(2 * pos) / 100);
-  // archivio del telefono: acceso → versione con Mira, righe identiche a quelle del server; spento → quello della build
-  const chiedi = (e, p) => archivioHttp(new Request("https://cindrime.eu" + p), e, p);
-  const ja = await (await chiedi(acceso, "/api/affinita/archivio")).json();
-  const js = await (await chiedi(spento, "/api/affinita/archivio")).json();
-  assert.equal(js.versione, intestazione(archivio).contenuto);
-  assert.equal(ja.versione, intestazione(conMira).contenuto);
-  assert.notEqual(ja.versione, js.versione);
-  assert.equal(ja.mira, mira.versione); assert.equal(js.mira, null);
-  assert.equal(ja.righe, con.v); assert.equal(js.righe, senza.v);
-  const pezzi = [];
-  for (const n of ["0", "1"]) pezzi.push(new Uint8Array(await (await chiedi(acceso, `/api/affinita/archivio/${ja.versione}/${n}`)).arrayBuffer()));
-  assert.equal(crc32(...pezzi), ja.crc);
-  assert.equal((await chiedi(spento, `/api/affinita/archivio/${ja.versione}/0`)).status, 404);
-  const tutto = Buffer.concat(pezzi), h = intestazione(tutto), n = tutto.readUInt32LE(0);
-  const [o, l] = h.righe[s];
-  assert.deepEqual(gunzipSync(tutto.subarray(4 + n + o, 4 + n + o + l)), con.b);
-  // le parole che Mira non ha giudicato restano come nel modello di base
-  const nonGiudicata = [...indice.keys()].find(x => x && !(x in mira.soluzioni[s]) && x !== s);
-  assert.equal(con.b.readUInt16LE(2 * indice.get(nonGiudicata)), senza.b.readUInt16LE(2 * indice.get(nonGiudicata)));
-});
-
 test("Affinità: modello a 4 pesi spento senza variabile, acceso e coerente con AFFINITY_PESI_4", async () => {
   const { readFile } = await import("node:fs/promises");
   const { pesi4, criteri4, centesimi4, percentualiHttp, percentualeTorneo } = await import("../eco/affinita.js");
@@ -1506,9 +1441,7 @@ test("Affinità: modello a 4 pesi spento senza variabile, acceso e coerente con 
   assert.ok(criteri4(0, 80000)[0] < 1);
   const root = new URL("../",import.meta.url);
   const assets = {fetch:async req => new Response(await readFile(new URL(new URL(req.url).pathname.slice(1),root)))};
-  // qui si prova il modello di base: interruttore «Affinità di Mira» spento (la prova con Mira è più sotto)
-  const senzaMira = aspettoMira(false);
-  const spento = {ASSETS:assets, ASPETTO:senzaMira}, acceso = {ASSETS:assets, ASPETTO:senzaMira, AFFINITY_PESI_4:"54.2,38.5,1,6.3"};
+  const spento = {ASSETS:assets}, acceso = {ASSETS:assets, AFFINITY_PESI_4:"54.2,38.5,1,6.3"};
   const vocab = (await readFile(new URL("apps/gioco/assets/dati/vocabolario.txt",root),"utf8")).split("\n")
     .concat(JSON.parse(await readFile(new URL("data/affinita/extra.json",root),"utf8")));
   const riga = async env => Buffer.from(await (await percentualiHttp(new Request("https://esempio.test/api/affinita/riga?parola=cane"),env)).arrayBuffer());
@@ -1527,7 +1460,7 @@ test("Affinità: pesi, tetto, vettori reali e parità fra il Worker e l'archivio
   assert.deepEqual([[100,0,0,0,0],[0,100,0,0,0],[0,0,100,0,0],[0,0,0,100,0],[0,0,0,0,100],[100,100,100,100,100]]
     .map(v => centesimi(...v)),[3000,3000,2500,1000,500,9999]);
   const root = new URL("../",import.meta.url);
-  const env = {ASSETS:{fetch:async req => new Response(await readFile(new URL(new URL(req.url).pathname.slice(1),root)))}, ASPETTO:aspettoMira(false)};
+  const env = {ASSETS:{fetch:async req => new Response(await readFile(new URL(new URL(req.url).pathname.slice(1),root)))}};
   const file = await readFile(new URL("apps/gioco/assets/dati/affinita.bin",root));
   const size = file.readUInt32LE(0), h = JSON.parse(file.subarray(4,size+4));
   const vocab = (await readFile(new URL("apps/gioco/assets/dati/vocabolario.txt",root),"utf8")).split("\n").concat(h.extra);
@@ -1956,7 +1889,13 @@ test("tornei in più lingue: indizi, risposta e caldo/freddo nella lingua del gi
   a.orologio.ora += 10000;
   const sbagliata = (await mossa(de, { azione: "prova", parola: "gipfel" }, "de")).j;
   assert.equal(sbagliata.giusta, false);
-  assert.ok(sbagliata.percentuale > 30, "caldo/freddo tedesco: " + sbagliata.percentuale);
+  // con i punteggi di Mira (eco/affinita_mira.js) vale la stessa regola dell'italiano: parola giudicata = numero
+  // di Mira, altrimenti vettori tedeschi al massimo al 30%; senza punteggi per l'enigma, i vettori com'erano
+  const { gunzipSync } = await import("node:zlib");
+  const mira = JSON.parse(gunzipSync(await readFile(new URL("../data/affinita/mira-de.json.gz", import.meta.url)))).soluzioni[montagna.id];
+  if (mira?.gipfel !== undefined) assert.equal(sbagliata.percentuale, mira.gipfel / 100);
+  else if (mira) assert.ok(sbagliata.percentuale > 0 && sbagliata.percentuale <= 30, "caldo/freddo tedesco: " + sbagliata.percentuale);
+  else assert.ok(sbagliata.percentuale > 30, "caldo/freddo tedesco: " + sbagliata.percentuale);
   assert.equal((await mossa(de, { azione: "prova", parola: "montagna" }, "de")).j.giusta, false, "l'italiano non vale per il tedesco");
   assert.equal((await mossa(de, { azione: "prova", parola: "Berg" }, "de")).j.giusta, true);
   await mossa(it, { azione: "apri" }, "it");
