@@ -4,6 +4,7 @@ import {riepilogoMotivi} from './eco/motivi_segnalazioni_5a.js';
 import {categoriePareri,categoriaParere} from './eco/categorie_pareri_5a.js';
 import {giocatoriPerLingua} from './eco/giocatori_lingua_5a.js';
 import {ritornoGiocatori} from './eco/ritorno_5a.js';
+import {allarme,avvisoErrori,contaErrore} from './eco/allarme_errori_5a.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -1972,7 +1973,12 @@ export class Raccolta extends DurableObject {
       v.n++; v.ultimo = new Date().toISOString(); v.dove = String(b.dove || "").slice(0, 80);
       const ver = String(b.versione || "").slice(0, 20); if (ver && !v.versioni.includes(ver)) v.versioni = [...v.versioni, ver].slice(-5);
       await st.put(k, v);
+      await contaErrore(st,Date.now());
       return Response.json({ ok: true });
+    }
+    if (pth === "/api/allarme-int") {
+      if (!this.env.AFFINITY_TOKEN || req.headers.get("x-admin") !== this.env.AFFINITY_TOKEN) return new Response(null,{status:403});
+      return Response.json({attivo:await allarme(this.ctx.storage,Date.now())});
     }
     if (pth === "/api/errori") {
       if (req.method === "POST") {
@@ -8006,6 +8012,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         "<a style=\"color:#ffefc9\" href=\"/api/admin/eventi?k=" + encodeURIComponent(TOKEN) + "\">Calendario eventi</a>" +
         "<a href='/api/admin/sfida-diretta?k=" + e(encodeURIComponent(TOKEN)) + "'>Sfida diretta</a>" +
         "<a href='/api/admin/bonus-orario?k=" + e(encodeURIComponent(TOKEN)) + "'>Bonus monete a orario</a>" +
+        (await avvisoErrori(env,TOKEN)) +
         "<h1>Allusive · Account (" + d.totale + ")</h1>" + (avviso ? "<p class=ok>" + e(avviso) + "</p>" : "") +
         "<div class=box><h2>🎁 Manda un regalo</h2><form method=post><div class=grid><div><label>A chi</label><select name=nick>" + scelte + "</select></div><div><label>Monete</label><input name=monete type=number min=0 max=100000 value=100></div><div><label>Gettoni indizio</label><input name=gettoni type=number min=0 max=100 value=0></div><div><label>Scudi serie (max 3)</label><input name=scudi type=number min=0 max=3 value=0></div><div><label>Oggetto (facoltativo)</label><select name=oggetto>" + oggetti + "</select></div></div><label>Messaggio (facoltativo)</label><input name=messaggio maxlength=140 placeholder='Grazie per giocare ad Allusive!'><button>Invia regalo</button></form></div>" +
         await Fasce.pannello(ut,TOKEN) +
