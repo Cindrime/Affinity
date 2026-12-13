@@ -1,3 +1,4 @@
+import { rispostaSicura } from './errori_5a.js';
 // Punto d’ingresso del Worker. Le avventure usano le classi e i dati esistenti
 // (stessi nomi dei Durable Object e stessi ID), con rotte editoriali dedicate.
 import { percorsoUtente } from './percorsi.js';
@@ -75,7 +76,7 @@ export class Utenti extends Account {
   }
 }
 
-export default {
+const ingresso = {
   ...principale,
   async scheduled(event, env, ctx) {
     await principale.scheduled?.(event, env, ctx);
@@ -119,3 +120,4 @@ export default {
     return privata;
   },
 };
+export default {...ingresso,fetch(req,env,ctx){return rispostaSicura(req,()=>ingresso.fetch(req,env,ctx));}};
