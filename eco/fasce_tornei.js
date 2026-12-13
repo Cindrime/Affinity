@@ -1,3 +1,4 @@
+import {salvaRegole} from './registro_regole.js';
 import {orariQualificazioni} from "./qualificazioni.js";
 
 const key = "cfg:fasce:v1";
@@ -34,7 +35,7 @@ export async function impostazioni(st,req,b,token) {
   if (!token || req.headers.get("x-admin")!==token) return new Response(null,{status:403});
   if (req.method==="POST") {
     if (typeof b?.attivo!=="boolean") return new Response(null,{status:400});
-    await st.put(key,{versione:1,attivo:b.attivo});
+    await st.transaction(tx=>salvaRegole(tx,key,{versione:1,attivo:b.attivo},'fasce',{attivo:false}));
   }
   return Response.json(await st.get(key) || {versione:1,attivo:false});
 }

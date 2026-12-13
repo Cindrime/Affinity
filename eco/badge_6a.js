@@ -1,3 +1,4 @@
+import {salvaRegole} from './registro_regole.js';
 import dati from './badge_6a.json' with {type:'json'};
 
 const regole = {...dati.speciali};
@@ -61,7 +62,7 @@ export async function adminBadge(req, st, token) {
     if (req.headers.get('origin')!==url.origin) return new Response(null,{status:403});
     const valore = (await req.formData()).get('attivo');
     if (!['0','1'].includes(valore)) return new Response(null,{status:400});
-    await st.put(config,{version:1,attivo:valore==='1'});
+    await st.transaction(tx=>salvaRegole(tx,config,{version:1,attivo:valore==='1'},'badge',{attivo:false}));
     return Response.redirect(req.url,303);
   }
   if (req.method!=='GET') return new Response(null,{status:405});

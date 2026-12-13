@@ -1,3 +1,4 @@
+import {salvaRegole} from './registro_regole.js';
 // Pubblicità gentili di Allusive (dicembre 2026, piano approvato da Andrei l'8/12).
 // - Video con premio solo quando li sceglie il giocatore (monete, indizio extra, scudo serie, doppio premio Daily, ruota),
 //   con un tetto al giorno. Restano anche per chi ha comprato «Togli pubblicità».
@@ -76,7 +77,7 @@ export async function admin(cx, b) {
   const r = applica(prima, b);
   if (r.errore) return J({ errore: r.errore }, 400);
   const audit = [...((prima && prima.audit) || []), { t: new Date(ora).toISOString(), chi: cx.nick }].slice(-30);
-  await st.put("cfg:pubblicita", { ...r.regole, audit });
+  await st.transaction(tx=>salvaRegole(tx,"cfg:pubblicita", { ...r.regole, audit },'pubblicita',PREDEFINITE));
   return J({ ok: true, regole: r.regole });
 }
 

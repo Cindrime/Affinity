@@ -1,3 +1,4 @@
+import {salvaRegole} from './registro_regole.js';
 import base from './sfida_diretta.json' with {type:'json'};
 import {linguaVisitatore} from './imbuto.js';
 import {enigmaDa} from './percorsi.js';
@@ -13,7 +14,7 @@ export async function diretta(req,st,token) {
       if(req.headers.get('origin')!==u.origin) return new Response(null,{status:403});
       const v=(await req.formData()).get('attivo');
       if(!['0','1'].includes(v)) return new Response(null,{status:400});
-      await st.put(key,{...base,attivo:v==='1'});
+      await st.transaction(tx=>salvaRegole(tx,key,{...base,attivo:v==='1'},'sfida',{attivo:false}));
       return Response.redirect(req.url,303);
     }
     if(req.method!=='GET') return new Response(null,{status:405});
