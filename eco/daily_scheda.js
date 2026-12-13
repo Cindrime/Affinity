@@ -1,3 +1,4 @@
+import {erroreRotta} from './errore_rotta.js';
 import {testi} from "./daily_scheda_lingue.js";
 
 export const limite = 240;
@@ -16,11 +17,11 @@ export function scheda({lingua, id, risolta, indizi}, origine="https://cindrime.
 }
 
 export function paginaDaily(req) {
-  if (!["GET","HEAD"].includes(req.method)) return new Response(null,{status:405,headers:{Allow:"GET, HEAD"}});
+  if (!["GET","HEAD"].includes(req.method)) return erroreRotta(405, {Allow:"GET, HEAD"}, req);
   const u=new URL(req.url);
   const match=/^\/daily\/scheda\/([a-zA-Z-]+)\/([\w.-]+)\/([01])\/([1-5])$/.exec(u.pathname);
   const s=match && scheda({lingua:match[1],id:match[2],risolta:match[3]==="1",indizi:+match[4]},u.origin);
-  if (!s) return new Response(null,{status:404});
+  if (!s) return erroreRotta(404, {}, req);
   const {lingua,titolo,griglia,risultato,url,locale,sfida,invito}=s;
   const html=`<!doctype html><html lang="${lingua}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">

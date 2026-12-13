@@ -21,6 +21,7 @@ import {rapportoMonete} from "./eco/coerenza_monete_5a.js";
 import {supera} from './eco/limiti_scritture.js';
 import {esportaGiocatore} from './eco/esporta_giocatore.js';
 import {alRientro} from './eco/bentornato.js';
+import {erroreRotta} from "./eco/errore_rotta.js";
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento, rapportoBadge } from "./eco/badge_6a.js";
@@ -6689,7 +6690,7 @@ const Principale = {
       return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/diario", { method: req.method, headers, body: req.method === "POST" ? await req.text() : undefined }));
     }
     if (u.pathname === "/api/diario-lingue") {
-      if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
+      if (u.searchParams.get("k") !== TOKEN) return erroreRotta(403,{},req);
       return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/diario-lingue" + u.search, { method: req.method === "POST" ? "POST" : "GET" }));
     }
     if (u.pathname === "/api/diario-dati") {
@@ -6735,9 +6736,9 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       return J(Imbuto.associazioneApple());
     }
     if (u.pathname === "/api/imbuto/link" && req.method === "POST") {
-      if (+(req.headers.get("content-length") || 0) > 200) return new Response("grande", { status: 413 });
+      if (+(req.headers.get("content-length") || 0) > 200) return erroreRotta(413);
       let b = {}; try { b = JSON.parse(await req.text()); } catch (e) {}
-      if (!Imbuto.CLIC.includes(b.cosa)) return J({ errore: "cosa" }, 400);
+      if (!Imbuto.CLIC.includes(b?.cosa)) return erroreRotta(400);
       return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/imbuto-int/link", { method: "POST", body: JSON.stringify({ cosa: b.cosa }) }));
     }
     if (u.pathname === "/api/difficolta/ricostruisci" && req.method === "POST") {

@@ -1,3 +1,4 @@
+import {erroreRotta} from './errore_rotta.js';
 // Caldo/freddo nelle altre lingue (en, es, pt, fr, de: 7/12/2026).
 // I motori (vocabolario.txt + vettori.bin int8, 150 dimensioni) sono addestrati da noi con fastText (MIT)
 // su frasi Leipzig (CC BY) e stanno in data/motore/<xx>/: li scarica l'app, e il server li usa per i tornei.
