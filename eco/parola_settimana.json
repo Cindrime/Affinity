@@ -1,0 +1,11 @@
+{
+  "version":1,"attivo":false,"inizio":"2026-12-07",
+  "settimane":[
+    {"it":"aurora","en":"dawn","es":"amanecer","fr":"aube","de":"Morgenrot","pt-BR":"amanhecer"},
+    {"it":"cometa","en":"comet","es":"cometa","fr":"comète","de":"Komet","pt-BR":"cometa"},
+    {"it":"scintilla","en":"spark","es":"chispa","fr":"étincelle","de":"Funke","pt-BR":"faísca"},
+    {"it":"orizzonte","en":"horizon","es":"horizonte","fr":"horizon","de":"Horizont","pt-BR":"horizonte"},
+    {"it":"eclissi","en":"eclipse","es":"eclipse","fr":"éclipse","de":"Finsternis","pt-BR":"eclipse"},
+    {"it":"costellazione","en":"constellation","es":"constelación","fr":"constellation","de":"Sternbild","pt-BR":"constelação"}
+  ]
+}
