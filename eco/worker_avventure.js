@@ -18,6 +18,7 @@ import {interruttori} from './interruttori_pubblici.js';
 import {versioneMinima} from './versione_minima.js';
 import {controllaCorpo} from './dimensione_corpo.js';
 import {accessi} from './accessi_admin.js';
+import {rapportoMonete} from './rapporto_monete.js';
 import {eventi} from "./eventi_5a.js";
 import { diretta } from './sfida_diretta.js';
 const richiestaSfida = u => u.pathname === '/api/admin/sfida-diretta' || (u.pathname.startsWith('/e/') && u.searchParams.has('avvio') && u.searchParams.get('formato') === 'json');
@@ -41,6 +42,7 @@ export { Raccolta, Archivio, Verifica } from '../worker.js';
 export { Aspetto } from './aspetto.js';
 
 const admin = new Map([
+  ['/api/gestione/rapporto-monete', ['GET', 'rapporto-monete']],
   ['/api/gestione/avventura-anteprima', ['GET', 'avventura-anteprima']],
   ['/api/gestione/avventura-importa', ['POST', 'avventura-importa']],
   ['/api/gestione/avventura-enigma-modifica', ['POST', 'avventura-enigma-modifica']],
@@ -100,6 +102,7 @@ export class Utenti extends Account {
     if (editor && !sessione?.u.admin) return no('Solo per gli admin.', 403);
     if (!sessione) return no('Accedi di nuovo.', 401);
     const uid = sessione.id, st = this.ctx.storage;
+    if (rotta==='/api/gestione/rapporto-monete') return rapportoMonete(st,this.adesso());
     if (tappa && (await percorsoUtente(st, uid)).solo.length < 10) return no('Completa prima i dieci enigmi in Solo.', 403);
     if (rimuovi) {
       const r = await super.fetch(req);
