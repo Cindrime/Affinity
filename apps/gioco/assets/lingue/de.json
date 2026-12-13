@@ -3165,5 +3165,6 @@
  "Ti abbiamo mandato un codice di 6 cifre a {email}.": "Wir haben dir einen 6-stelligen Code an {email} geschickt.",
  "Ti mandiamo un codice di 6 cifre a {email}.": "Wir schicken dir einen 6-stelligen Code an {email}.",
  "Usa un'email vera: senza, non potrai recuperare la password.": "Nutze eine echte E-Mail: ohne sie kannst du dein Passwort nicht zurücksetzen.",
- "Non ancora vinto": "Noch nicht gewonnen"
+ "Non ancora vinto": "Noch nicht gewonnen",
+ "Sessione scaduta: accedi di nuovo.": "Sitzung abgelaufen: Melde dich erneut an."
 }

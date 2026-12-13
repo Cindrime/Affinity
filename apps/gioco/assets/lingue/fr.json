@@ -3165,5 +3165,6 @@
  "Ti abbiamo mandato un codice di 6 cifre a {email}.": "On t'a envoyé un code à 6 chiffres à {email}.",
  "Ti mandiamo un codice di 6 cifre a {email}.": "On va t'envoyer un code à 6 chiffres à {email}.",
  "Usa un'email vera: senza, non potrai recuperare la password.": "Utilise un vrai e-mail : sans lui, tu ne pourras pas récupérer ton mot de passe.",
- "Non ancora vinto": "Pas encore gagné"
+ "Non ancora vinto": "Pas encore gagné",
+ "Sessione scaduta: accedi di nuovo.": "Session expirée : reconnecte-toi."
 }

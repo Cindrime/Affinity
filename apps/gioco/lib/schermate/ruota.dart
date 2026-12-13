@@ -136,7 +136,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
       }
       if (!mounted) return;
     }
-    if (account.economiaAttiva) {
+    if (account.economiaAttiva && account.registrato) {
       // economia sul server: costo e premio li decide il server (lo stesso giro inviato due volte vale una volta)
       Map<String, dynamic>? j;
       String? e;
