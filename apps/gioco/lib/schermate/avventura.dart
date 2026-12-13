@@ -227,23 +227,29 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
     }
     final m = _mondi[_aperto];
     final apertoOk = _sbloccato(_aperto);
+    final scalaTesto = MediaQuery.textScalerOf(context);
+    final larghezzaMondo = math.max(
+      108.0,
+      math.min(MediaQuery.sizeOf(context).width - 24, 188 * scalaTesto.scale(14) / 14),
+    );
     return Scaffold(
       body: Cosmo(scena: 'avventura', intensitaNebulosa: .43, accento: kCiano,
         child: SafeArea(
           child: Column(children: [
             Intestazione(gioco: widget.gioco, titolo: tr('Avventura')),
             SizedBox(
-              height: 30 + MediaQuery.textScalerOf(context).scale(62),
+              height: 30 + scalaTesto.scale(78),
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 itemCount: _mondi.length,
                 itemBuilder: (_, i) {
                   final ok = _sbloccato(i);
+                  final tema = nomeTema(_mondi[i].tema);
                   return GestureDetector(
                     onTap: () => setState(() => _aperto = i),
                     child: Container(
-                      width: 108,
+                      constraints: BoxConstraints(minWidth: 108, maxWidth: larghezzaMondo),
                       margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
@@ -253,7 +259,10 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                       ),
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         Text(tr('Mondo {i}', {'i': i + 1}), style: const TextStyle(color: kSmorto, fontSize: 11)),
-                        Text(nomeTema(_mondi[i].tema), maxLines: 1, overflow: TextOverflow.ellipsis, style: serif(14)),
+                        Tooltip(
+                          message: tema,
+                          child: Text(tema, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: serif(14)),
+                        ),
                         Text(ok ? '★ ${_stelleMondo(_mondi[i])}/30' : '🔒', style: const TextStyle(color: kOro, fontSize: 12.5)),
                       ]),
                     ),
@@ -415,9 +424,23 @@ class SchermataCostellazioni extends StatelessWidget {
                         child: Column(children: [
                           Expanded(child: CustomPaint(size: Size.infinite, painter: _Costellazione(t, per[t]!, ris))),
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Text('${nomeTema(t)} · ${per[t]!.where((e) => ris.contains(e.id)).length}/${per[t]!.length}',
-                                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kOroChiaro, fontSize: 12.5)),
+                            padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  nomeTema(t),
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(color: kOroChiaro, fontSize: 12.5),
+                                ),
+                                Text(
+                                  '${per[t]!.where((e) => ris.contains(e.id)).length}/${per[t]!.length}',
+                                  style: const TextStyle(color: kOroChiaro, fontSize: 12.5),
+                                ),
+                              ],
+                            ),
                           ),
                         ]),
                       ),
@@ -457,12 +480,20 @@ class _Costellazione extends CustomPainter {
       if (prima != null) canvas.drawLine(prima, pt[i], linea);
       prima = pt[i];
     }
+    // Stessi colori della costellazione personale.
+    const coloriStelle = [
+      kCiano, kViola, kOro, Color(0xFFEB89D2), Color(0xFF76E8AA), Color(0xFFFF986B),
+    ];
+    final contornoSpento = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
     for (var i = 0; i < n; i++) {
       if (accese[i]) {
         canvas.drawCircle(pt[i], grande ? 7 : 5, Paint()..color = const Color(0x55FFE9B0));
         canvas.drawCircle(pt[i], grande ? 3 : 2.2, Paint()..color = const Color(0xFFFFF4D6));
       } else {
-        canvas.drawCircle(pt[i], 1.4, Paint()..color = const Color(0x66C0BBDA));
+        contornoSpento.color = coloriStelle[i % coloriStelle.length].withAlpha(217);
+        canvas.drawCircle(pt[i], grande ? 2.8 : 2, contornoSpento);
       }
     }
   }
