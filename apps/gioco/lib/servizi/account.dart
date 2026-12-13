@@ -328,8 +328,8 @@ class Account {
     final (j, e) = await _chiama(via, dati);
     if (e != null) return e;
     token = j!['token'] as String;
-    _profilo(j['profilo'] as Map<String, dynamic>);
     appenaCreato = j['nuovo'] == true;
+    _profilo(j['profilo'] as Map<String, dynamic>);
     if (j['nuovo'] == true) {
       // account nuovo: i progressi da ospite sul telefono migrano sul nuovo account.
       _altri = {};
