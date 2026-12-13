@@ -679,7 +679,7 @@ const regolePronte = <(String, String, String)>[
   ('serie.minima', '2', 'Serie minima di cui si parla (più bassa = più avvisi)'),
   ('serie.notifiche', 'true', 'Il promemoria serale dice a che punto è la serie'),
   ('funzioni.primi_guidati', 'true', 'Prima partita guidata per chi installa'),
-  ('primi.enigma', '"solo"', 'Enigma della prima partita: "solo", "spiaggia" o id del catalogo'),
+  ('primi.enigma', '"spiaggia"', 'Enigma della prima partita: "spiaggia" (facilissimo), "solo" o id del catalogo'),
   ('primi.indiziFacili', '2', 'Prima partita: quanti indizi, dai più chiari (0 = tutti)'),
   ('primi.aiutoDopo', '3', 'Prima partita: aiuto automatico ogni N tentativi (0 = mai)'),
   ('primi.consigli', 'true', 'Prima partita: frasi brevi di Surrexi su cosa fare'),

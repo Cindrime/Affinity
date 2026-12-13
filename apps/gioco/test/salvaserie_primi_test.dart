@@ -134,10 +134,11 @@ void main() {
 
   testWidgets('La regola primi.enigma sceglie l\'enigma della prima partita', (tester) async {
     final g = await preparaGioco(tester, server: MockClient((req) async => http.Response('{}', 200)));
-    expect(SchermataIntro.scegliEnigma(g).id, g.prossimoSolo!.id);
-    AspettoRemoto.imposta(regole: {'primi.enigma': 'spiaggia'});
+    // build 686: il predefinito è l'enigma facilissimo (il primo di Solo era troppo difficile per cominciare)
     expect(SchermataIntro.scegliEnigma(g).id, 'intro-spiaggia');
-    AspettoRemoto.imposta(regole: {'primi.enigma': 'non-esiste'});
+    AspettoRemoto.imposta(regole: {'primi.enigma': 'solo'});
     expect(SchermataIntro.scegliEnigma(g).id, g.prossimoSolo!.id);
+    AspettoRemoto.imposta(regole: {'primi.enigma': 'non-esiste'});
+    expect(SchermataIntro.scegliEnigma(g).id, 'intro-spiaggia');
   });
 }
