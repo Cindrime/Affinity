@@ -33,6 +33,16 @@ class _SchermataProvaState extends State<SchermataProva> {
   bool get _fallita => _esiti.contains(false);
   bool get _superata => !_esiti.contains(null) && !_fallita;
 
+  String _titoloEnigma(int indice) {
+    final difficolta = indice < _enigmi.length
+        ? Enigma.nomeDifficoltaDi(g.difficoltaDi(_enigmi[indice]))
+        : null;
+    return tr('Enigma {i}{testo}', {
+      'i': indice + 1,
+      'testo': difficolta == null ? '' : ' · $difficolta',
+    });
+  }
+
   Future<void> _gioca() async {
     final i = _prossimo;
     if (i < 0 || i >= _enigmi.length) return;
@@ -130,7 +140,7 @@ class _SchermataProvaState extends State<SchermataProva> {
                   Expanded(
                     child: Text(
                         _esiti[i] == null
-                            ? tr('Enigma {i}{testo}', {'i': i + 1, 'testo': i < _enigmi.length ? ' · ${Enigma.nomeDifficoltaDi(g.difficoltaDi(_enigmi[i])) ?? ''}' : ''})
+                            ? _titoloEnigma(i)
                             : tr(_esiti[i]! ? '«{parola}» trovata' : '«{parola}» sfuggita', {'parola': i < _enigmi.length ? _enigmi[i].parola : '?'}),
                         style: const TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w600)),
                   ),
