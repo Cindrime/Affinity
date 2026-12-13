@@ -85,3 +85,20 @@ Ordine | PR | Titolo | Cosa cambia | Conflitto con main | Conflitti con altre PR
 — | [#202](https://github.com/Cindrime/Affinity/pull/202) | Affinità: punteggi di Mira su 20 soluzioni (prova, provvisori) | Confronta 20 soluzioni di prova. Base #197. | No | [#193](https://github.com/Cindrime/Affinity/pull/193) | ?
 73 | [#203](https://github.com/Cindrime/Affinity/pull/203) | [no release] Salvaserie e prima partita guidata, regolabili dal pannello admin | Aggiunge due opzioni per la prima partita e la serie. | No | [#20](https://github.com/Cindrime/Affinity/pull/20) | ?
 74 | [#204](https://github.com/Cindrime/Affinity/pull/204) | [no release] Scaletta 2, voce 3 · Verifica il riepilogo delle attività degli amici | Verifica il riepilogo delle attività degli amici | No | No | Sì¹
+
+## Proposte aperte durante il controllo
+
+Queste dieci bozze si aggiungono alle 81 iniziali. Non entrano nel conteggio delle coppie in conflitto.
+
+PR | Stato o titolo | Verifiche
+---|---|---
+[#206](https://github.com/Cindrime/Affinity/pull/206) | [no release] 5B · Ordine delle 81 PR aperte | Documentazione
+[#207](https://github.com/Cindrime/Affinity/pull/207) | [no release] 5B · Registro e decisioni per Andrei | Documentazione
+[#208](https://github.com/Cindrime/Affinity/pull/208) | [no release] 5B · Sfide, imbuto e archivio delle percentuali | 208 test superati e 2 sui moduli #200
+[#209](https://github.com/Cindrime/Affinity/pull/209) | in lavorazione dall’altra chat | —
+[#210](https://github.com/Cindrime/Affinity/pull/210) | [no release] 5B · Controllo delle sei lingue | 2 test superati
+[#211](https://github.com/Cindrime/Affinity/pull/211) | in lavorazione dall’altra chat | —
+[#212](https://github.com/Cindrime/Affinity/pull/212) | [no release] 5B · Guida alle 18 sezioni del pannello | Documentazione
+[#213](https://github.com/Cindrime/Affinity/pull/213) | in lavorazione dall’altra chat | —
+[#214](https://github.com/Cindrime/Affinity/pull/214) | [no release] 5B · Accessi al pannello senza dati personali | 199 test superati
+[#215](https://github.com/Cindrime/Affinity/pull/215) | [no release] 5B · Verifiche dei testi e delle guide | Documentazione
