@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'contenuti_lingua.dart';
 import 'dati.dart';
 
 /// Solo riferimenti di navigazione. Il catalogo autenticato determina il possesso.
@@ -17,6 +18,9 @@ class SegnalibroStorie {
   static Future<void> scrivi(Gioco g, String voce, Map dati) async {
     await g.prefs.setString(chiave(g, voce), jsonEncode(dati));
   }
+
+  static String titoloMondo(Map<String, dynamic> mondo) =>
+      nomeTema(mondo['tema']?.toString() ?? 'Mondi del viaggio');
 
   static void tocca(Gioco g, String id) =>
       g.prefs.setString(chiave(g, 'ultima'), id);
