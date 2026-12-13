@@ -1,4 +1,5 @@
 import {sfidaGiorno} from "./eco/sfide_giorno_5a.js";
+import {rapportoAttivi} from "./eco/attivi_csv_5a.js";
 import {traguardiPosta} from './eco/traguardi_posta_5a.js';
 import {bonusOrario} from './eco/bonus_orario_5a.js';
 import {riepilogoMotivi} from './eco/motivi_segnalazioni_5a.js';
@@ -4050,6 +4051,10 @@ export class Utenti extends DurableObject {
       if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
       return rapportoBadge(st,this.adesso(),u.searchParams.get("dopo"));
     }
+    if (p === "admin-attivi") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
+      return rapportoAttivi(st,this.adesso(),u.searchParams.get("formato")==="csv");
+    }
     if (p === "admin-coerenza-monete") {
       if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
       return rapportoMonete(st,u.searchParams.get("dopo"));
@@ -8092,6 +8097,11 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
         const dopo = encodeURIComponent(u.searchParams.get("dopo") || "");
         return ut.fetch(new Request("https://x/api/acc/admin-rapporto-badge?dopo="+dopo,{headers:{"x-admin":TOKEN}}));
+      }
+      if (cosa === "attivi") {
+        if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
+        const csv = u.searchParams.get("formato")==="csv";
+        return ut.fetch(new Request("https://x/api/acc/admin-attivi"+(csv?"?formato=csv":""),{headers:{"x-admin":TOKEN}}));
       }
       if (cosa === "coerenza-monete") {
         if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
