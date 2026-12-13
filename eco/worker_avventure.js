@@ -2,6 +2,7 @@ import {annuncio} from './annuncio_5a.js';
 import {adminBonus} from './bonus_orario_5a.js';
 import {promemoriaOspite} from './promemoria_ospite_5a.js';
 import {archivioStagioni} from './archivio_stagioni_5a.js';
+import {casoSettimana} from './caso_settimana_5a.js';
 import {eventi} from "./eventi_5a.js";
 import { diretta } from './sfida_diretta.js';
 const richiestaSfida = u => u.pathname === '/api/admin/sfida-diretta' || (u.pathname.startsWith('/e/') && u.searchParams.has('avvio') && u.searchParams.get('formato') === 'json');
@@ -41,6 +42,7 @@ export class Utenti extends Account {
     if (rotta==="/api/annuncio" || rotta==="/api/admin/annuncio") return annuncio(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
     if (rotta==="/api/eventi" || rotta==="/api/admin/eventi") return eventi(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
     if (rotta === '/api/admin/bonus-orario') return adminBonus(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
+    if (rotta === '/api/caso-settimana') return casoSettimana(req,this.ctx.storage,this.env,this.adesso());
     if (rotta === '/api/admin/badge') return adminBadge(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     if (url.pathname === '/api/promemoria-ospite') return promemoriaOspite(req,this.ctx.storage);
     if (rotta === '/api/stagioni') return archivioStagioni(req,this.ctx.storage,this.adesso());
@@ -115,6 +117,7 @@ export default {
     if (percorso==="/api/annuncio" || percorso==="/api/admin/annuncio") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso==="/api/eventi" || percorso==="/api/admin/eventi") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso === '/api/admin/bonus-orario') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
+    if (percorso === '/api/caso-settimana') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     if (percorso === '/api/admin/badge') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     if (url.pathname === '/api/promemoria-ospite') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     if (percorso === '/api/stagioni') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
