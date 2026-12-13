@@ -106,7 +106,7 @@ class Account {
   Future<void> _inviaEco(String rotta, Map<String, dynamic> dati) async {
     await svuotaCodaEconomia();
     final (j, e) = await _chiama(rotta, dati);
-    if (e == _senzaRete) {
+    if (_eSenzaRete(e)) {
       final coda = _p.getStringList(_kCodaEco) ?? [];
       coda.add(jsonEncode({'r': rotta, 'd': dati}));
       await _p.setStringList(_kCodaEco, coda.length > 200 ? coda.sublist(coda.length - 200) : coda);
@@ -122,7 +122,7 @@ class Account {
     for (; i < coda.length; i++) {
       final m = jsonDecode(coda[i]) as Map<String, dynamic>;
       final (j, e) = await _chiama(m['r'] as String, (m['d'] as Map).cast<String, dynamic>());
-      if (e == _senzaRete) break;
+      if (_eSenzaRete(e)) break;
       if (j != null) applicaSaldo(j['saldo']);
     }
     await _p.setStringList(_kCodaEco, coda.sublist(i));
@@ -158,7 +158,7 @@ class Account {
   Future<void> accInCoda(String rotta, Map<String, dynamic> dati) async {
     await svuotaCoda();
     final (_, e) = await _chiama(rotta, {...dati, 'quando': DateTime.now().toUtc().toIso8601String()});
-    if (e == _senzaRete) {
+    if (_eSenzaRete(e)) {
       final coda = _p.getStringList(_kCoda) ?? [];
       coda.add(jsonEncode({'r': rotta, 'd': {...dati, 'quando': DateTime.now().toUtc().toIso8601String()}}));
       await _p.setStringList(_kCoda, coda.length > 60 ? coda.sublist(coda.length - 60) : coda);
@@ -173,7 +173,7 @@ class Account {
     for (; i < coda.length; i++) {
       final m = jsonDecode(coda[i]) as Map<String, dynamic>;
       final (_, e) = await _chiama(m['r'] as String, (m['d'] as Map).cast<String, dynamic>());
-      if (e == _senzaRete) break;
+      if (_eSenzaRete(e)) break;
     }
     await _p.setStringList(_kCoda, coda.sublist(i));
     return coda.length - i;
@@ -207,18 +207,30 @@ class Account {
   Future<(Map<String, dynamic>?, String?)> richiestaLibera(String percorso, Map<String, dynamic>? dati) => _richiesta(percorso, dati);
 
   Future<(Map<String, dynamic>?, String?)> _richiesta(String percorso, Map<String, dynamic>? dati, {Map<String, String> extra = const {}}) async {
+    int? stato;
     try {
       final h = {...auth, ...extra};
       final r = dati == null
           ? await _s.get(percorso, intestazioni: h, attesa: const Duration(seconds: 20))
           : await _s.post(percorso, dati, intestazioni: h, attesa: const Duration(seconds: 20));
+      stato = r.statusCode;
       final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
       if (r.statusCode >= 400 || j['errore'] != null) return (null, (j['errore'] ?? tr('Errore del server.')).toString());
       return (j, null);
-    } catch (_) {
-      return (null, _senzaRete);
+    } catch (e) {
+      // il dettaglio tecnico (tipo di errore e prime parole) resta sotto il messaggio, per capire la causa
+      // vera (rete, certificato, tempo scaduto, risposta non JSON…) senza strumenti di debug sul telefono
+      var d = '${stato == null ? '' : 'HTTP $stato · '}${e.runtimeType}: $e'.replaceAll(RegExp(r'\s+'), ' ');
+      if (d.length > 160) d = '${d.substring(0, 160)}…';
+      ultimoErroreRete = '$percorso · $d';
+      return (null, '$_senzaRete\n[$d]');
     }
   }
+
+  /// Ultimo errore di rete visto (percorso e dettaglio tecnico), anche per la Diagnostica.
+  static String? ultimoErroreRete;
+
+  static bool _eSenzaRete(String? e) => e != null && e.startsWith(_senzaRete);
 
   void _profilo(Map<String, dynamic> p) {
     nick = (p['nick'] ?? '').toString();
