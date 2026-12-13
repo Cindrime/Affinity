@@ -3133,5 +3133,21 @@
  "🛡 La tua serie di {serie} giorni si era fermata: recupera il giorno saltato dall’Archivio Daily e riprende da lì.": "🛡 Tu racha de {serie} días se había detenido: recupera el día que te saltaste desde el Archivo del Daily y sigue desde ahí.",
  "🛡 La tua serie di {serie} giorni si era fermata: recupera i {n} giorni saltati dall’Archivio Daily e riprende da lì.": "🛡 Tu racha de {serie} días se había detenido: recupera los {n} días que te saltaste desde el Archivo del Daily y sigue desde ahí.",
  "Salva la serie": "Salvar la racha",
- "+20 monete di benvenuto": "+20 monedas de bienvenida"
+ "+20 monete di benvenuto": "+20 monedas de bienvenida",
+ "Codice mandato: controlla la posta (anche lo spam).": "Código enviado: revisa tu correo (también el spam).",
+ "Con l'email confermata puoi sempre recuperare la password.": "Con el correo confirmado siempre puedes recuperar la contraseña.",
+ "Conferma e ricevi {n} monete in regalo.": "Confirma y recibe {n} monedas de regalo.",
+ "Conferma email": "Confirmar correo",
+ "Conferma email · +{n} monete": "Confirmar correo · +{n} monedas",
+ "Conferma la tua email": "Confirma tu correo",
+ "Email confermata!": "¡Correo confirmado!",
+ "Email confermata! {n} monete ti aspettano nella Posta.": "¡Correo confirmado! {n} monedas te esperan en el Correo.",
+ "Email da confermare": "Correo por confirmar",
+ "Il codice ha 6 cifre.": "El código tiene 6 cifras.",
+ "Più tardi": "Más tarde",
+ "Rimanda il codice": "Reenviar el código",
+ "Senza un'email confermata non puoi recuperare la password.": "Sin un correo confirmado no puedes recuperar la contraseña.",
+ "Ti abbiamo mandato un codice di 6 cifre a {email}.": "Te hemos enviado un código de 6 cifras a {email}.",
+ "Ti mandiamo un codice di 6 cifre a {email}.": "Te enviaremos un código de 6 cifras a {email}.",
+ "Usa un'email vera: senza, non potrai recuperare la password.": "Usa un correo real: sin él no podrás recuperar la contraseña."
 }

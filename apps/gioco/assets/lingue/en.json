@@ -3133,5 +3133,21 @@
  "🛡 La tua serie di {serie} giorni si era fermata: recupera il giorno saltato dall’Archivio Daily e riprende da lì.": "🛡 Your {serie}-day streak had stopped: play the missed day from the Daily archive and it picks up from there.",
  "🛡 La tua serie di {serie} giorni si era fermata: recupera i {n} giorni saltati dall’Archivio Daily e riprende da lì.": "🛡 Your {serie}-day streak had stopped: play the {n} missed days from the Daily archive and it picks up from there.",
  "Salva la serie": "Save the streak",
- "+20 monete di benvenuto": "+20 welcome coins"
+ "+20 monete di benvenuto": "+20 welcome coins",
+ "Codice mandato: controlla la posta (anche lo spam).": "Code sent: check your inbox (and spam).",
+ "Con l'email confermata puoi sempre recuperare la password.": "With a confirmed email you can always recover your password.",
+ "Conferma e ricevi {n} monete in regalo.": "Confirm and get {n} coins as a gift.",
+ "Conferma email": "Confirm email",
+ "Conferma email · +{n} monete": "Confirm email · +{n} coins",
+ "Conferma la tua email": "Confirm your email",
+ "Email confermata!": "Email confirmed!",
+ "Email confermata! {n} monete ti aspettano nella Posta.": "Email confirmed! {n} coins are waiting for you in your Mail.",
+ "Email da confermare": "Email not confirmed yet",
+ "Il codice ha 6 cifre.": "The code has 6 digits.",
+ "Più tardi": "Later",
+ "Rimanda il codice": "Resend the code",
+ "Senza un'email confermata non puoi recuperare la password.": "Without a confirmed email you can't recover your password.",
+ "Ti abbiamo mandato un codice di 6 cifre a {email}.": "We've sent a 6-digit code to {email}.",
+ "Ti mandiamo un codice di 6 cifre a {email}.": "We'll send a 6-digit code to {email}.",
+ "Usa un'email vera: senza, non potrai recuperare la password.": "Use a real email: without it you won't be able to recover your password."
 }
