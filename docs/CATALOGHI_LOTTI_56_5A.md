@@ -1,0 +1,13 @@
+# Cataloghi della sfida e della posta
+
+I tre cataloghi presenti su `main` al commit `3b98f0be` usano la versione numerica 1. Il server controlla ogni catalogo separatamente dopo la lettura del JSON. Un errore genera un avviso con il nome del file, senza riportare i testi.
+
+| File | Controllo | Se i dati sono incompatibili |
+|---|---|---|
+| [Sfide giornaliere](../eco/sfide_giorno_5a.json) | Sei lingue nell’ordine previsto, sei istruzioni, 60 soluzioni diverse per lingua. Dopo la prima lettera devono restare almeno due lettere diverse. | La richiesta e la risposta alla sfida ricevono HTTP 503. Il server non assegna monete. |
+| [Benvenuto](../eco/benvenuto_posta_5a.json) | Un saluto non vuoto per ogni lingua. | Nessun invio. Il saluto resta da consegnare. |
+| [Serie Daily](../eco/serie_rischio_5a.json) | Sei messaggi e un’ora intera da 0 a 23 nel fuso di Roma. | Nessun invio. Il promemoria del giorno resta disponibile se il catalogo torna valido in tempo. |
+
+I controlli riguardano i dati già decodificati. Un file mancante o con sintassi JSON invalida può impedire l’importazione del modulo prima che questi controlli vengano eseguiti.
+
+[Controlli del server](../eco/formati_lotti_56_5a.js) · [Prove sui tre cataloghi](../test/cataloghi_lotti_56_5a.test.mjs)
