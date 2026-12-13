@@ -1,0 +1,1 @@
+Dopo la cancellazione, il profilo pubblico risponde 404. Classifica, amici e attività amici rispondono 200 senza i marcatori sintetici del profilo eliminato. Può restare il totale aggregato in cache, come nella [prova di classifica](https://github.com/Cindrime/Affinity/pull/313). Il test non riguarda copie di backup o tempi di conservazione.
