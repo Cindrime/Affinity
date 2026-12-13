@@ -1,3 +1,4 @@
+import {rapportoCopertura} from './eco/copertura_enigmi_5a.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -7887,6 +7888,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "errori") return rac.fetch(new Request("https://x/api/errori", req.method === "POST" ? { method: "POST", body: await req.text() } : undefined));
       if (cosa === "uso") return rac.fetch(new Request("https://x/api/uso"));
       // imbuto dei nuovi giocatori + link di sfida (GET); POST {appStore} cambia il link dell'App Store ("" = nascosto)
+      if (cosa === "copertura-enigmi") return req.method === "GET" ? rapportoCopertura(rac) : new Response(null,{status:405});
       if (cosa === "imbuto") {
         if (req.method === "POST") {
           const corpo = await req.json().catch(() => ({}));
