@@ -278,7 +278,8 @@ ${appStore ? `<a class="b vuoto" id="store" href="${esc(appStore)}" data-c="stor
 </script></body></html>`;
 }
 
-/** File che dice ad iOS quali link di cindrime.eu aprono l'app (serve anche «Associated Domains» nell'app). */
+/** File che dice ad iOS quali link di cindrime.eu aprono l'app (entitlement applinks:cindrime.eu nelle build store).
+ *  Formato nuovo (appIDs + components) e vecchio (appID + paths) insieme, come consiglia Apple. */
 export function associazioneApple() {
-  return { applinks: { details: [{ appIDs: [APP_ID_APPLE], components: [{ "/": "/e/*" }, { "/": "/a/*" }] }] } };
+  return { applinks: { apps: [], details: [{ appIDs: [APP_ID_APPLE], appID: APP_ID_APPLE, paths: ["/e/*", "/a/*"], components: [{ "/": "/e/*" }, { "/": "/a/*" }] }] } };
 }

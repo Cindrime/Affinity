@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- build per l'App Store: gruppo condiviso col widget + Accedi con Apple -->
+	<!-- build per l'App Store: gruppo condiviso col widget + Accedi con Apple + link universali -->
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>group.com.affinityla.affinity</string>
@@ -10,6 +10,13 @@
 	<key>com.apple.developer.applesignin</key>
 	<array>
 		<string>Default</string>
+	</array>
+	<!-- link universali: cindrime.eu/e/<id> (sfide) e /a/<codice> (amici) aprono l'app.
+	     Serve «Associated Domains» sull'App ID (attivato il 13/12/2026) e il file
+	     /.well-known/apple-app-site-association servito dal Worker (eco/imbuto.js). -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:cindrime.eu</string>
 	</array>
 </dict>
 </plist>
