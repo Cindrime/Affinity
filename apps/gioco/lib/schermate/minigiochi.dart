@@ -760,8 +760,15 @@ Future<void> apriForziere(BuildContext context, Gioco g) async {
   var k = 0;
   if (g.account.economiaAttiva && g.account.registrato) {
     // economia sul server: il premio lo estrae il server, una volta al giorno
-    final (j, _) = await g.account.acc('forziere-apri');
-    if (j == null) return;
+    final (j, errore) = await g.account.acc('forziere-apri');
+    if (j == null) {
+      // build 685: qui si usciva in silenzio e il tasto sembrava non fare nulla
+      if (context.mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+            content: Text(errore ?? tr('Il forziere non si apre adesso: riprova tra poco.')), backgroundColor: const Color(0xFF241C3A)));
+      }
+      return;
+    }
     k = (j['indice'] as num? ?? 0).toInt().clamp(0, premi.length - 1);
     p.gettoni += (j['gettoni'] as num? ?? 0).toInt();
     p.scudi = (p.scudi + (j['scudi'] as num? ?? 0).toInt()).clamp(0, Progressi.maxScudi);

@@ -28,6 +28,9 @@ import '../servizi/parere.dart';
 import '../servizi/eta.dart';
 import 'dart:async' show unawaited;
 
+/// Fondo della fascia con Home / Prossimo enigma in fondo alla fine partita.
+const kFondoTastiFine = Color(0xFF0D1020);
+
 String _linkSfida(Enigma enigma) =>
     'https://cindrime.eu/e/${Uri.encodeComponent(enigma.id)}';
 
@@ -138,12 +141,15 @@ class _Fine extends StatelessWidget {
       height: MediaQuery.sizeOf(context).height * .94,
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        bottomNavigationBar: SafeArea(top: false,
+        // fondo pieno sotto i tasti: senza, la tastiera della partita (sotto il foglio) si vedeva tra i tasti (build 685)
+        bottomNavigationBar: DecoratedBox(
+          decoration: const BoxDecoration(color: kFondoTastiFine),
+          child: SafeArea(top: false,
           child: Padding(padding: const EdgeInsets.all(10), child: Column(mainAxisSize: MainAxisSize.min, children: [
             if (invitoParere) Padding(padding: const EdgeInsets.only(bottom: 10),
               child: InvitoParere(onApri: () => Parere.apri(context, g, dove: 'Fine partita'))),
             azioni,
-          ]))),
+          ])))),
         body: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Stack(children: [
@@ -266,8 +272,6 @@ class _Fine extends StatelessWidget {
             _Dato('XP', '+${r.esperienza}'),
             if (p.comboMassima >= 2) _Dato(tr('Combo'), '×${p.comboMassima + 1}'),
           ]),
-          const SizedBox(height: 8),
-          _DettaglioRicompensa(p: p, stelle: _stelle, regola: regolaStelle),
 
           if (r.scudiUsati > 0) ...[
             const SizedBox(height: 8),
@@ -390,40 +394,6 @@ class _ForzierePartitaState extends State<_ForzierePartita> {
   }
 }
 
-class _DettaglioRicompensa extends StatelessWidget {
-  final Partita p;
-  final int stelle;
-  final String? regola;
-  const _DettaglioRicompensa({required this.p, required this.stelle, this.regola});
-
-  @override
-  Widget build(BuildContext context) {
-    final f = p.fattoriPunti;
-    String fattore(double valore) => '×${Lingua.decimale(valore, 2)}';
-    return Pannello(
-      opaco: true,
-      padding: EdgeInsets.zero,
-      child: ExpansionTile(
-        title: Text(tr('Come è calcolato il premio')),
-        childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-        children: [
-          if (p.risolta) ...[
-            Text(tr('Difficoltà: {base} punti base', {'base': f.base})),
-            Text(tr('Indizi: {indizi} · Tentativi: {tentativi} · Extra: {extra}', {'indizi': fattore(f.indizi), 'tentativi': fattore(f.tentativi), 'extra': fattore(f.extra)})),
-            const SizedBox(height: 6),
-            Text(tr('{punti} punti partita · {monete} monete base · {stelle}/3 stelle', {'punti': p.punti, 'monete': p.monete, 'stelle': stelle}), style: const TextStyle(color: kOroChiaro)),
-            if (regola != null) Text(regola!, style: TextStyle(color: kSmorto)),
-            Text(tr('Le monete base dipendono da tentativi e indizi. Con un extra, si dimezzano e il risultato vale una stella.'),
-              style: TextStyle(color: kSmorto)),
-          ] else
-            Text(tr('Il premio della partita si ottiene trovando la soluzione.'), style: TextStyle(color: kSmorto)),
-        ],
-      ),
-    );
-  }
-}
-
-/// Idea 9: dopo una partita persa, dove ti sei fermato e quale parola ti avrebbe portato alla risposta.
 class _Spiegazione extends StatelessWidget {
   final Partita p;
   final Gioco g;

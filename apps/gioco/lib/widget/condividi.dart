@@ -11,13 +11,14 @@ Future<void> condividi(BuildContext context, String testo, {Future<Uint8List> Fu
   final box = context.findRenderObject() as RenderBox?;
   final origine = box == null || !box.hasSize ? const Rect.fromLTWH(0, 0, 1, 1) : box.localToGlobal(Offset.zero) & box.size;
   final messenger = ScaffoldMessenger.maybeOf(context);
-  if (immagine != null) {
-    try {
-      final png = XFile.fromData(await immagine(), mimeType: 'image/png', name: 'Allusive.png');
-      await Share.shareXFiles([png], fileNameOverrides: ['Allusive.png'], text: testo, sharePositionOrigin: origine);
-      return;
-    } catch (_) { /* Il canale testuale resta disponibile anche senza allegati. */ }
-  }
+  // senza un'immagine il pannello di iOS mostrava un'icona generica a griglia (build 685): ogni
+  // condivisione porta almeno la «A» di Allusive, che fa da anteprima
+  immagine ??= _logo;
+  try {
+    final png = XFile.fromData(await immagine(), mimeType: 'image/png', name: 'Allusive.png');
+    await Share.shareXFiles([png], fileNameOverrides: ['Allusive.png'], text: testo, sharePositionOrigin: origine);
+    return;
+  } catch (_) { /* Il canale testuale resta disponibile anche senza allegati. */ }
   try {
     await Share.share(testo, sharePositionOrigin: origine);
   } catch (_) {
@@ -25,3 +26,8 @@ Future<void> condividi(BuildContext context, String testo, {Future<Uint8List> Fu
     messenger?.showSnackBar(SnackBar(content: Text(tr('Testo copiato: incollalo dove vuoi'))));
   }
 }
+
+/// La «A» di Allusive su fondo scuro (logo fisso del gioco), per l'anteprima delle condivisioni.
+const kLogoCondividi = 'assets/grafica/marchio/a_condividi.png';
+
+Future<Uint8List> _logo() async => (await rootBundle.load(kLogoCondividi)).buffer.asUint8List();

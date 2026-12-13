@@ -407,7 +407,9 @@ class NascitaOrbe extends CustomPainter {
       old.raggio != raggio;
 }
 
-/// La stessa geometria che si disgrega all'inizio della sequenza di sblocco.
+/// Le dieci costellazioni del percorso Solo: due file da cinque caselle, quelle accese con la loro
+/// costellazione a colori, quelle da fare con una stella spenta. (Build 685: disposte in cerchio
+/// sembravano la rotellina di caricamento che non finisce mai.)
 class MappaSolo extends StatelessWidget {
   final List<String> semi;
   final int completate;
@@ -416,16 +418,28 @@ class MappaSolo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final titolo = tr('Costellazioni Solo · {completate}/{semi}', {'completate': completate, 'semi': semi.length});
+    final mancano = semi.length - completate;
     return Column(children: [
       Text(titolo,
           textAlign: TextAlign.center, style: serif(17, color: kOroChiaro)),
-      ExcludeSemantics(
+      const SizedBox(height: 6),
+      Semantics(
+          label: titolo,
           child: SizedBox(
-              width: 188,
-              height: 130,
+              width: 230,
+              height: semi.length > 5 ? 92 : 46,
               child: CustomPaint(
                   painter: _MappaSolo(
                       CieloSblocco(semi, QualitaVfx.eco), completate)))),
+      if (mancano > 0) ...[
+        const SizedBox(height: 4),
+        Text(
+            mancano == 1
+                ? tr('Ogni enigma di Solo accende una costellazione: ne manca una.')
+                : tr('Ogni enigma di Solo accende una costellazione: ne mancano {n}.', {'n': mancano}),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+      ],
     ]);
   }
 }
@@ -437,28 +451,46 @@ class _MappaSolo extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final centro = size.center(Offset.zero);
-    final r = math.min(size.width / 3.5, size.height / 3.8);
+    final n = cielo.gruppi.length;
+    if (n == 0) return;
+    const perFila = 5;
+    final file = (n / perFila).ceil();
+    final lato = math.min(size.width / perFila, size.height / file);
     final pennello = Paint()..strokeCap = StrokeCap.round;
-    for (var i = 0; i < cielo.gruppi.length; i++) {
-      final origine = centro + cielo.centri[i] * r;
+    for (var i = 0; i < n; i++) {
+      final centro = Offset((i % perFila + .5) * size.width / perFila, (i ~/ perFila + .5) * lato);
       if (i >= completate) {
-        canvas.drawCircle(
-            origine, 2, pennello..color = kSmorto.withValues(alpha: .45));
+        // casella da fare: piccola stella spenta dentro un cerchio sottile
+        canvas.drawCircle(centro, lato * .3, Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = kSmorto.withValues(alpha: .35));
+        canvas.drawPath(_stellina(centro, lato * .1), pennello..color = kSmorto.withValues(alpha: .45));
         continue;
       }
       final colore = _palette[i % _palette.length];
+      canvas.drawCircle(centro, lato * .36, Paint()..color = colore.withValues(alpha: .12));
+      // la costellazione dell'enigma risolto, ingrandita nella sua casella
+      final scala = lato * 1.25;
       Offset? prima;
       for (final nodo in cielo.gruppi[i]) {
-        final punto = origine + nodo * r;
-        if (prima != null)
-          canvas.drawLine(
-              prima, punto, pennello..color = colore.withValues(alpha: .7));
-        canvas.drawCircle(
-            punto, i == completate - 1 ? 2 : 1.5, pennello..color = colore);
+        final punto = centro + nodo * scala;
+        if (prima != null) canvas.drawLine(prima, punto, pennello..color = colore.withValues(alpha: .8)..strokeWidth = 1.2);
+        canvas.drawCircle(punto, i == completate - 1 ? 2.4 : 1.9, pennello..color = colore);
         prima = punto;
       }
     }
+  }
+
+  Path _stellina(Offset c, double r) {
+    final p = Path();
+    for (var k = 0; k < 8; k++) {
+      final a = k * math.pi / 4 - math.pi / 2;
+      final d = k.isEven ? r : r * .4;
+      final q = c + Offset(math.cos(a) * d, math.sin(a) * d);
+      k == 0 ? p.moveTo(q.dx, q.dy) : p.lineTo(q.dx, q.dy);
+    }
+    return p..close();
   }
 
   @override
