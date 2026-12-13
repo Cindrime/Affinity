@@ -8,15 +8,6 @@ di avvio (file in grafica_build/, fuori dal bundle). Il codice usa un'immagine n
 (GraficaNuova), altrimenti quella di prima.
 
 Uso (da apps/gioco):  python3 tool/grafica_nuova.py <cartella della repo grafica>
-"""Grafica nuova (dicembre 2026): porta nella build le immagini del rifacimento grafico.
-
-Le immagini NON stanno in questa repo (è pubblica): stanno nella repo privata della grafica,
-cartelle lotto-NN/assets/grafica/... con gli stessi percorsi dell'app. Questo script, lanciato
-da build-gioco solo quando si chiede la build con la grafica nuova, le copia in apps/gioco/assets,
-aggiunge al pubspec le cartelle nuove e usa la nuova icona e la nuova schermata di avvio.
-Il codice del gioco usa un'immagine nuova solo se c'è (GraficaNuova), altrimenti quella di prima.
-
-Uso (da apps/gioco):  python3 tool/grafica_nuova.py <cartella della repo grafica>
 """
 import os, re, shutil, sys
 

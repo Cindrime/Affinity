@@ -18,6 +18,7 @@ import '../widget/pubblicita_negozio.dart';
 import 'espansioni.dart';
 import '../servizi/lingua.dart';
 import '../servizi/studio_remoto.dart';
+import '../servizi/grafica_nuova.dart';
 
 /// Il negozio: monete gratis, offerta del giorno, aiuti (gettoni e scudi), pacchetti di monete,
 /// cornici con rarità, ritratti e Allusive Plus (i titoli no: si meritano e si scelgono nel Profilo).
@@ -348,7 +349,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     setState(() {});
   }
 
-  Widget _rigaAiuto({required IconData icona, required List<Color> colori, required String titolo, required String testo, required int prezzo, required VoidCallback onTap}) =>
+  Widget _rigaAiuto({required IconData icona, required List<Color> colori, required String titolo, required String testo, required int prezzo, required VoidCallback onTap, String? immagine}) =>
       Container(
         margin: const EdgeInsets.symmetric(vertical: 5),
         padding: const EdgeInsets.all(12),
@@ -358,12 +359,15 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
           border: Border.all(color: const Color(0xFF3F3578)),
         ),
         child: Row(children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), gradient: LinearGradient(colors: colori)),
-            child: Icon(icona, color: Colors.white, size: 26),
-          ),
+          if (immagine != null && GraficaNuova.c(immagine))
+            Image.asset(immagine, width: 48, height: 48, fit: BoxFit.contain)
+          else
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), gradient: LinearGradient(colors: colori)),
+              child: Icon(icona, color: Colors.white, size: 26),
+            ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -551,6 +555,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                   titolo: tr('Scudo serie'),
                   testo: tr('Salva la serie Daily se salti un giorno · {scudi}/{maxScudi}', {'scudi': pr.scudi, 'maxScudi': maxScudi}),
                   prezzo: _prezzoScudo,
+                  immagine: 'assets/grafica/ricompense/scudo_serie.png',
                   onTap: () => _aiuto(scudi: 1, prezzo: _prezzoScudo, voce: 'aiuto-scudo'),
                 ),
                 ],
@@ -841,7 +846,11 @@ class _CartaPacchetto extends StatelessWidget {
                   : Text(p.etichetta!.toUpperCase(), style: const TextStyle(color: kCiano, fontSize: Scala.minima, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
             ),
             const Spacer(),
-            const SizedBox.square(dimension: 40, child: CustomPaint(painter: MonetaCosmica())),
+            // grafica nuova: sacchetti e scrigni di monete dipinti, più ricchi a ogni pacchetto
+            if (GraficaNuova.se('assets/grafica/ricompense/monete_pacchetto_${Acquisti.pacchetti.indexOf(p) + 1}.png') case final img?)
+              Image.asset(img, width: 64, height: 64, fit: BoxFit.contain)
+            else
+              const SizedBox.square(dimension: 40, child: CustomPaint(painter: MonetaCosmica())),
             const SizedBox(height: 4),
             Text('${p.monete}', style: serif(24, spacing: 0)),
             Text(p.bonus > 0 ? tr('+{bonus} in regalo', {'bonus': p.bonus}) : tr('monete'), style: const TextStyle(color: kSmorto, fontSize: 12)),
