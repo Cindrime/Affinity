@@ -21,6 +21,7 @@ import {rapportoMonete} from "./eco/coerenza_monete_5a.js";
 import {supera} from './eco/limiti_scritture.js';
 import {esportaGiocatore} from './eco/esporta_giocatore.js';
 import {controllaLunghezze} from './eco/lunghezze.js';
+import {indicatori, paginaStato} from "./eco/stato_5a.js";
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento, rapportoBadge } from "./eco/badge_6a.js";
@@ -3971,6 +3972,7 @@ export class Utenti extends DurableObject {
     if (req.method !== "POST" && req.method !== "GET") return J({ errore: "metodo" }, 405);
     let b = {};
     if (req.method === "POST") { try { b = JSON.parse(await req.text()); } catch (e) { return J({ errore: "json" }, 400); } }
+    if (p === "admin-stato-5a") return indicatori(st,req,TOKEN);
     if (p === "admin-fasce") return Fasce.impostazioni(st,req,b,TOKEN);
     // Interruttori del pannello admin (eco/interruttori.js): quelli salvati in questo Durable Object
     if (p === "admin-interruttori") {
@@ -8135,6 +8137,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       return risposta;
     }
     if (u.pathname === "/api/admin/filtro-nick") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (u.pathname === "/api/admin/stato") return paginaStato(req,env,TOKEN);
     if (u.pathname === "/api/admin/nuovi") return pannello(req,env,TOKEN);
     if (u.pathname === "/api/admin") {
       if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
@@ -8186,6 +8189,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         "<a href='/api/admin/badge?k=" + e(encodeURIComponent(TOKEN)) + "'>Badge automatici</a>" +
         await boxImbuto(env, e) +
         "<a href='/api/admin/filtro-nick?k="+e(encodeURIComponent(TOKEN))+"'>Nickname offensivi</a> " +
+        "<a href='/api/admin/stato?k="+e(encodeURIComponent(TOKEN))+"'>Stato</a> " +
         "<a href='/api/admin/nuovi?k="+e(encodeURIComponent(TOKEN))+"'>Regole nuovi giocatori</a>" +
         "<div class='box scroll'><table><tr><th>Giocatore</th><th>Codice</th><th>Livello</th><th>Monete</th><th>Iscritto</th><th>Ultimo salvataggio</th><th>Regali</th><th>Ruolo</th></tr>" + righe + "</table></div>";
       return new Response(html, { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY" } });
