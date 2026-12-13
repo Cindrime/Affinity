@@ -68,6 +68,10 @@ flutter:
     - assets/dati/
     - assets/lingue/
     - assets/grafica/
+    - assets/grafica/sigilli/
+    - assets/grafica/studio/banner/
+    - assets/grafica/studio/cornici/
+    - assets/grafica/studio/profilo/
     - assets/grafica/studio/badge/
     - assets/grafica/studio/medaglie/
     - assets/grafica/studio/trofei/

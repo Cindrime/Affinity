@@ -195,7 +195,7 @@ function json(testo) {
 }
 
 /** La richiesta dell'admin (in italiano) diventa un prompt inglese per FLUX, senza passare da Mira. */
-export { chiediAI, json as jsonAI, daBase64, tipoDaByte };
+export { chiediAI, json as jsonAI, daBase64, tipoDaByte, impronta };
 
 export async function promptImmagine(env, richiesta, { stile = true, descrizione = "", oggetto = "", rarita = "" } = {}) {
   const t = await chiediAI(env,

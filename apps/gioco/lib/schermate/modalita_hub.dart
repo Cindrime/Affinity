@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
+import '../servizi/grafica_nuova.dart';
 import '../widget/portale_affinity.dart';
 import 'archivio_daily.dart';
 import 'avventura.dart';
@@ -215,27 +216,27 @@ class _SchermataModalitaState extends State<SchermataModalita> {
           })),
           _SezioneApribile(titolo: tr('Minigiochi'), descrizione: tr('Oggi monete ×2 a {nomeOggi} · Filo, Catena, Intruso, Ponte, Ordina, Svela', {'nomeOggi': MinigiocoDelGiorno.nomeOggi}), figli: AspettoRemoto.ordina('minigiochi', {
             if (AspettoRemoto.funzione('filo')) 'filo': CartaPortale(titolo: tr('Filo'), descrizione: tr('Scopri il tema nascosto'), icona: Icons.linear_scale_rounded, accento: kCiano, larghezza: _w,
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataFilo(gioco: g)))),
+              immagine: GraficaNuova.se(kImgArte('carta_filo')), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataFilo(gioco: g)))),
             if (AspettoRemoto.funzione('catena')) 'catena': CartaPortale(titolo: tr('Catena'), descrizione: tr('60 secondi'), icona: Icons.link_rounded, accento: kCiano, larghezza: _w,
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataCatena(gioco: g)))),
+              immagine: GraficaNuova.se(kImgArte('carta_catena')), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataCatena(gioco: g)))),
             if (AspettoRemoto.funzione('intruso')) 'intruso': CartaPortale(titolo: tr('Intruso'), descrizione: tr('Trova chi non c’entra'), icona: Icons.person_search_rounded, accento: const Color(0xFFFFA86A), larghezza: _w,
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataIntruso(gioco: g)))),
+              immagine: GraficaNuova.se(kImgArte('carta_intruso')), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataIntruso(gioco: g)))),
             if (AspettoRemoto.funzione('ponte')) 'ponte': CartaPortale(titolo: tr('Ponte'), descrizione: tr('Collega due parole'), icona: Icons.alt_route_rounded, accento: const Color(0xFFBBA6FF), larghezza: _w,
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataPonte(gioco: g)))),
+              immagine: GraficaNuova.se(kImgArte('carta_ponte')), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataPonte(gioco: g)))),
             if (AspettoRemoto.funzione('ordina')) 'ordina': CartaPortale(titolo: tr('Ordina'), descrizione: tr('Metti in ordine le affinità'), icona: Icons.format_list_numbered_rounded, accento: const Color(0xFFFFD978), larghezza: _w,
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataOrdina(gioco: g)))),
+              immagine: GraficaNuova.se(kImgArte('carta_ordina')), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataOrdina(gioco: g)))),
             if (AspettoRemoto.funzione('svela')) 'svela': CartaPortale(titolo: tr('Svela'), descrizione: tr('Scopri l’immagine nascosta'), icona: Icons.grid_view_rounded, accento: const Color(0xFF8FE5BE), larghezza: _w,
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataSvela(gioco: g)))),
+              immagine: GraficaNuova.se(kImgArte('carta_svela')), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataSvela(gioco: g)))),
           })),
           SezionePortale(titolo: tr('Esplora e collezione'), figli: AspettoRemoto.ordina('esplora', {
             if (AspettoRemoto.funzione('mappa')) 'mappa': CartaPortale(titolo: tr('Mappa'), descrizione: tr('Esplora le parole della community'), icona: Icons.public_rounded, accento: const Color(0xFF8FE5BE), larghezza: _w,
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataMappa(gioco: g)))),
+              immagine: GraficaNuova.se(kImgArte('carta_mappa')), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataMappa(gioco: g)))),
             if (AspettoRemoto.funzione('raccolta')) 'raccolta': CartaPortale(titolo: tr('Raccolta'), descrizione: tr('Le tue stelle, i temi e le parole'), icona: Icons.auto_awesome, accento: const Color(0xFF8DDCF2), larghezza: _w,
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataRaccolta(gioco: g)))),
+              immagine: GraficaNuova.se(kImgArte('carta_raccolta')), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataRaccolta(gioco: g)))),
             if (AspettoRemoto.funzione('bacheca')) 'bacheca': CartaPortale(titolo: tr('Bacheca'), descrizione: tr('Premi e traguardi'), icona: Icons.workspace_premium_rounded, accento: kOroChiaro, larghezza: _w,
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataBacheca(gioco: g)))),
+              immagine: GraficaNuova.se(kImgArte('carta_bacheca')), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataBacheca(gioco: g)))),
             if (AspettoRemoto.funzione('diario')) 'diario': CartaPortale(titolo: tr('Diario di Surrexi'), descrizione: tr('Ricordi di gioco'), icona: Icons.menu_book_rounded, accento: const Color(0xFFFFC2E8), larghezza: _w,
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataDiario(gioco: g)))),
+              immagine: GraficaNuova.se(kImgArte('carta_diario')), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataDiario(gioco: g)))),
           })),
         ])),
       ]))),

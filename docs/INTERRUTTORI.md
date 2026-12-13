@@ -115,3 +115,11 @@ della loro sezione: gli Interruttori sono solo acceso/spento.
 Restano fuori (non sono acceso/spento o toccano le macchine): cervello dell'IA (Mira/Surrexi, in «Surrexi»),
 modi della chat e di Plus (spenta/monete/soldi, in «Surrexi»), Pausa/Riprendi della produzione di enigmi e casi
 sulla A100 (in «Enigmi» e «Casi Detective»), regole numeriche della pubblicità e delle serie.
+
+### Grafica nuova (13/12/2026 sera, PR «Collegare tutta la grafica nuova rimasta fuori»)
+
+| Interruttore | Cosa fa | Predefinito | Sezione |
+|---|---|---|---|
+| Skin delle feste e copertine dipinte (`funzioni.grafica_server`) | Il server carica una volta le 15 skin delle feste (Natale/Capodanno per tutti nei giorni della festa, Leggendaria nello Studio) e le copertine dipinte dei casi del Corvo e dei due misteri (`eco/grafica_server.js`, immagini in `contenuti/grafica/`). | acceso | Contenuti e Surrexi |
+| Cornici delle feste (`funzioni.cornici_feste`) | Una partita durante una festa dà la cornice di quella festa per sempre (`servizi/cornici_speciali.dart`). | acceso | Nuovi giocatori e serie |
+| Scene della pagina di benvenuto (`funzioni.benvenuto_scene`) | Lo sfondo della prima schermata passa tra benvenuto_1-3. | acceso | Nuovi giocatori e serie |

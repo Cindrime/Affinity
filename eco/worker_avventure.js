@@ -45,6 +45,7 @@ import {salute} from './salute.js';
 import { progresso, registraTappa } from './avventure.js';
 import { rotteAspetto, cronTemi } from './aspetto.js';
 import {registro,osserva} from './registro6.js';
+import { graficaServer } from './grafica_server.js';
 import { copertineCasi, immagineCaso } from './copertine_casi.js';
 import { ricordaLingua } from './diario_lingue.js';
 export { Raccolta, Archivio, Verifica } from '../worker.js';
@@ -171,7 +172,10 @@ export default {
   async scheduled(event, env, ctx) {
     await principale.scheduled?.(event, env, ctx);
     // ogni giro del cron: al massimo due immagini nuove per i casi Detective (coda a bassa priorità)
-    ctx.waitUntil(copertineCasi(env).catch((e) => console.log('COPERTINE_CASI errore', String(e))));
+    // grafica nuova (eco/grafica_server.js): skin delle feste e copertine dipinte, una volta sola; poi le copertine di Mira
+    // (in fila, non insieme: tutte e due scrivono l'indice delle copertine)
+    ctx.waitUntil(graficaServer(env).catch((e) => console.log('GRAFICA_SERVER errore', String(e)))
+      .then(() => copertineCasi(env)).catch((e) => console.log('COPERTINE_CASI errore', String(e))));
     // temi delle feste della Home (eco/temi_feste.js): si preparano da soli, anche loro in sottofondo
     ctx.waitUntil(cronTemi(env, event.scheduledTime));
   },

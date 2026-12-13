@@ -25,6 +25,7 @@ import 'effetti.dart';
 import 'qualita_vfx.dart';
 import 'widget_home.dart';
 import 'aspetto_remoto.dart';
+import 'cornici_speciali.dart';
 import 'notifiche.dart';
 import 'serie.dart';
 import 'stagioni.dart';
@@ -1686,6 +1687,8 @@ class Gioco {
       });
     }
     final r = await progressi.registra(p, tema: temaDi(p.enigma), difficolta: difficoltaDi(p.enigma), oggiDaily: oggiDaily, saldoServer: account.economiaAttiva && account.registrato);
+    // cornice della festa in corso (Natale, Capodanno…): tua per sempre giocando durante la festa
+    if (CorniciSpeciali.dopoPartita(progressi).isNotEmpty) await progressi.salva();
     if (p.modo == Modo.daily) {
       aggiornaWidget();
       if (r.scudiUsati > 0) unawaited(segnaSerie('scudo', progressi.serieDaily));
