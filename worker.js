@@ -45,6 +45,7 @@ import { casiPerLingua, linguaCaso, motivoTraduzioneNonValida, soloTesto, titolo
 import { SAGHE, pulisciSaga, pulisciMistero, importaSaga, sbloccoInSequenza, soloTipiNoti } from "./eco/saghe.js";
 import { percorsi, scegliDuello, percorsoUtente, registraSolo, registraVittoria, rispostaEsatta, internazionale, enigmi as catalogoEditoriale, enigmiV2, inLingua, linguaValida, inPoolDuello } from './eco/percorsi.js';
 import { accendiGiorno, atlanteClub } from "./eco/cielo_club.js";
+import {nomeAmmesso as nomeValido6, gestisciEccezioni} from "./eco/nomi6.js";
 import { rivincita } from "./eco/rivincita.js";
 import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
 import * as EcoR from "./eco/raccolta.js";
@@ -4030,6 +4031,7 @@ export class Utenti extends DurableObject {
       if (b.annulla) { l = l.filter((x) => x.id !== b.annulla); await st.put("rprog", l); }
       return J({ programmati: l.map((x) => ({ id: x.id, t: new Date(x.t).toISOString(), a: x.tutti ? "tutti" : "@" + x.nick, monete: x.reg.monete, punti: x.reg.punti || 0, gettoni: x.reg.gettoni, scudi: x.reg.scudi, oggetto: x.reg.oggetto, messaggio: x.reg.messaggio })) });
     }
+    if (p === "admin-eccezioni-nomi") return gestisciEccezioni(st,req,b,TOKEN);
     if (p === "admin-push") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
       if (b.invia) {
@@ -4189,6 +4191,7 @@ export class Utenti extends DurableObject {
       return J({ ok: true, a: ids.length });
     }
     if (p === "registra") {
+      if (!(await nomeValido6(st,b.nome))) return J({errore:"Scegli un nome."},400);
       const erroreTesto = controllaLunghezze(p,b);
       if (erroreTesto) return J(erroreTesto,400);
       const email = String(b.email || "").trim().toLowerCase(), nick = String(b.nick || "").trim().toLowerCase(), nome = pulisciNome(b.nome), pw = String(b.password || "");
@@ -4474,6 +4477,7 @@ export class Utenti extends DurableObject {
       if (ECO[p]) return await ECO[p]();
     }
     if (p === "profilo") {
+      if (b.nome != null && !(await nomeValido6(st,b.nome))) return J({errore:"Scegli un nome."},400);
       const frasi = await statiProfilo(st);
       if (frasi && Object.hasOwn(b,"statoId")) {
         if (b.statoId === null) delete s.u.statoId;
@@ -8092,6 +8096,12 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "segnala" && req.method === "POST") return rac.fetch(new Request("https://x/api/enigmi-segnala", { method: "POST", body: await req.text() }));
       if ((cosa === "rifai" || cosa === "elimina") && req.method === "POST") return rac.fetch(new Request("https://x/api/enigmi-" + cosa, { method: "POST", body: await req.text() }));
       if (cosa === "evento" && req.method === "POST") return rac.fetch(new Request("https://x/api/evento", { method: "POST", body: await req.text() }));
+      if (cosa === "eccezioni-nomi") {
+        if (!["GET","POST"].includes(req.method)) return J({errore:"metodo"},405);
+        return ut.fetch(new Request("https://x/api/acc/admin-eccezioni-nomi", {
+          method:req.method, headers:{"x-admin":TOKEN}, body:req.method==="POST"?await req.text():undefined
+        }));
+      }
       if (cosa === "programmati") return ut.fetch(new Request("https://x/api/acc/admin-programmati", { method: "POST", body: req.method === "POST" ? await req.text() : "{}", headers: { "x-admin": TOKEN } }));
       if (cosa === "catalogo") return rac.fetch(new Request("https://x/api/catalogo-revisione"));
       if (cosa === "proposta-prepara" && req.method === "POST") return rac.fetch(new Request("https://x/api/proposta-prepara", { method: "POST", body: await req.text() }));
