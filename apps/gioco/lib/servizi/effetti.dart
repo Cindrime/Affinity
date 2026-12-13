@@ -14,7 +14,7 @@ import 'musica_remota.dart';
 /// Se il server manda dei brani (eco/musica.js) suonano quelli, in fila con dissolvenza.
 class Effetti {
   static SharedPreferences? _p;
-  static bool suoni = true, vibrazioni = true, musica = false;
+  static bool suoni = true, vibrazioni = true, musica = true;
 
   /// Nelle prove automatiche non c'è audio.
   static final bool _prova = !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
@@ -35,7 +35,7 @@ class Effetti {
     _p = p;
     suoni = p.getBool('affinity-suoni') ?? true;
     vibrazioni = p.getBool('affinity-vibrazioni') ?? true;
-    musica = p.getBool('affinity-musica') ?? false;
+    musica = p.getBool('affinity-musica') ?? true; // accesa di default (13/12/2026, regola di Andrei: funzioni nuove accese)
   }
 
   static Future<void> imposta({bool? suoni, bool? vibrazioni, bool? musica}) async {
