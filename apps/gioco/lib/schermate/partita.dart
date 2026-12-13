@@ -1624,14 +1624,14 @@ class _Azione extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             onTap: onTap,
             child: Ink(
-              constraints: BoxConstraints(minHeight: dettaglio == null ? 46 : 52),
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(colors: [Color(0xFF236580), Color(0xFF353060)]),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: evidenziato ? kOro : const Color(0xFF4E4392), width: evidenziato ? 1.4 : 1),
               ),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              // Ink non ha «constraints»: l'altezza minima (46/52 meno i 4+4 di padding) sta sul contenuto
+              child: ConstrainedBox(constraints: BoxConstraints(minHeight: dettaglio == null ? 38 : 44), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 IconaAffinity(icona, colore: evidenziato ? kOroChiaro : kCiano, lato: 20),
                 const SizedBox(width: 6),
                 Flexible(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1641,7 +1641,7 @@ class _Azione extends StatelessWidget {
                   if (dettaglio != null)
                     Text(dettaglio!, style: const TextStyle(fontSize: 11, height: 1.1, color: kTesto)),
                 ])),
-              ]),
+              ])),
             ),
           ),
         ),
