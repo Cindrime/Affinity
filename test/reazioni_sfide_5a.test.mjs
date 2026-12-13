@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {crea} from './ambiente.mjs';
+import {INTERRUTTORI} from '../eco/interruttori.js';
+
+test('una reazione in totale, solo amici e solo a sfida finita',async()=>{
+  const a=crea(), st=a.U.ctx.storage, v=INTERRUTTORI.find(x=>x.id==='reazioni-sfide');
+  const x=await a.giocatore('luna'), y=await a.giocatore('sole'), z=await a.giocatore('mare');
+  const api=(g,via,corpo)=>a.chiama('/api/acc/'+via,{token:g.token,corpo});
+  await api(x,'amico-aggiungi',{codice:y.nick});
+  const {id}=(await api(x,'sfida-crea',{nick:y.nick,enigma:'prova'})).j.sfida;
+  const invia=(g,reazione='bella')=>api(g,'sfida-reagisci',{id,reazione});
+  assert.equal((await invia(x)).status,404);
+  await st.put(v.chiave,{[v.campo]:true});
+  const elenco=(await api(x,'sfida-reazioni')).j.reazioni;
+  assert.equal(Object.keys(elenco).length,8);
+  for(const r of Object.values(elenco)) assert.deepEqual(Object.keys(r),['it','en','es','fr','de','pt-BR']);
+  assert.equal((await invia(x)).status,409);
+  for(const g of [x,y]) assert.equal((await api(g,'sfida-esito',{id,risolta:true,secondi:10,indizi:2,tentativi:3})).status,200);
+  assert.equal((await invia(z)).status,404);
+  for(const r of ['constructor','libera',{}]) assert.equal((await invia(x,r)).status,400);
+  await st.put('am:'+y.id,[]);
+  assert.equal((await invia(x)).status,403);
+  await st.put('am:'+y.id,[x.id]);
+  const rs=await Promise.all([invia(x),invia(x)]);
+  assert.deepEqual(rs.map(r=>r.status).sort(),[200,409]);
+  assert.equal((await invia(y)).status,409);
+  const leggi=async g=>(await api(g,'sfide')).j.sfide[0].reazione;
+  assert.deepEqual(await leggi(x),{id:'bella',mia:true});
+  assert.deepEqual(await leggi(y),{id:'bella',mia:false});
+  await st.put(v.chiave,{attivo:false});
+  assert.equal(await leggi(x),undefined);
+});

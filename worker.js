@@ -10,6 +10,7 @@ import {rapportoCopertura} from './eco/copertura_enigmi_5a.js';
 import {limite_amici} from './eco/limite_amici_5a.js';
 import {limite_club,massimoClub} from './eco/limite_club_5a.js';
 import {statiProfilo,statoVisibile} from './eco/stato_profilo_5a.js';
+import {reazioni,reagisci,vistaReazione} from './eco/reazioni_sfide_5a.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -4653,9 +4654,12 @@ export class Utenti extends DurableObject {
       for (const x of [s.id, id]) { const l = (await st.get("sfl:" + x)) || []; l.push(sf.id); await st.put("sfl:" + x, l.slice(-30)); }
       return J({ ok: true, sfida: await this.vistaSfida(sf, s.id) });
     }
+    if (p === "sfida-reazioni") return J({reazioni:await reazioni(st) || {}});
+    if (p === "sfida-reagisci") return req.method === "POST" ? reagisci(st,s.id,b) : J({errore:"Usa POST."},405);
     if (p === "sfide") {
+      const elenco = await reazioni(st);
       const out = [];
-      for (const k of ((await st.get("sfl:" + s.id)) || []).slice().reverse()) { const sf = await st.get("sf:" + k); if (sf) out.push(await this.vistaSfida(sf, s.id)); }
+      for (const k of ((await st.get("sfl:" + s.id)) || []).slice().reverse()) { const sf = await st.get("sf:" + k); if (sf) out.push({...await this.vistaSfida(sf, s.id),...vistaReazione(sf,s.id,elenco)}); }
       return J({ sfide: out });
     }
     if (p === "sfida-esito") {
