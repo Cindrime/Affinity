@@ -1,0 +1,12 @@
+--- a/apps/gioco/assets/lingue/pt.json
++++ b/apps/gioco/assets/lingue/pt.json
+@@ -3060,3 +3060,3 @@
+  "Lupo d'argento": "Lobo de prata",
+- "Maestro dei sinonimi": "Mestre dos sinónimos",
++ "Maestro dei sinonimi": "Mestre dos sinônimos",
+  "Maga delle stelle": "Maga das estrelas",
+@@ -3077,3 +3077,3 @@
+  "Primo nella classifica mondiale": "Primeiro na classificação mundial",
+- "Raccogli 50 premi in bacheca": "Reúne 50 prémios na vitrine",
++ "Raccogli 50 premi in bacheca": "Reúne 50 prêmios na vitrine",
+  "Raggiungi il grado più alto": "Alcança o posto mais alto",
