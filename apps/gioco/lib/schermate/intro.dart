@@ -22,6 +22,12 @@ class SchermataIntro extends StatefulWidget {
   const SchermataIntro({super.key, required this.gioco, required this.dopo});
   static bool daMostrare(Gioco g) => g.prefs.getBool('affinity-intro') != true;
 
+  /// Account appena creato e ancora senza partite: la prima partita guidata parte anche se il telefono
+  /// l'ha già mostrata (a un ospite o a un altro account, es. l'admin che è uscito). Chi l'ha giocata da
+  /// ospite e poi crea l'account porta con sé le partite e non la rivede.
+  static bool perAccountNuovo(Gioco g) =>
+      g.account.registrato && g.account.appenaCreato && g.progressi.partite == 0 && g.soloRisolti == 0;
+
   /// L'enigma della prima partita secondo la regola `primi.enigma`.
   static Enigma scegliEnigma(Gioco g) {
     final facile = primoEnigma.inLingua(Lingua.codice.value);

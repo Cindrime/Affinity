@@ -14,6 +14,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:math' as math;
 import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
+import '../widget/icona_ricompensa.dart';
 import '../widget/regali.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/aspetto_remoto.dart';
@@ -131,7 +132,7 @@ class _SchermataHomeState extends State<SchermataHome> {
         return;
       }
       await Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: tr('ENIGMA CONDIVISO')),
+        builder: (_) => SchermataPartita(unoSolo: true, gioco: g, enigma: e, modo: Modo.classic, titolo: tr('ENIGMA CONDIVISO')),
       ));
       if (mounted) setState(() {});
     }
@@ -338,7 +339,7 @@ class _SchermataHomeState extends State<SchermataHome> {
       subtitle: Text(tr('Da superare · {dati} · {pct}', {'dati': dati[1], 'pct': formattaPct(pct)})),
       onTap: DateTime.now().isBefore(da) ? null : () async {
         await Navigator.of(context).push(MaterialPageRoute<bool>(
-          builder: (_) => SchermataPartita(gioco:g,enigma:enigma,modo:Modo.classic,
+          builder: (_) => SchermataPartita(unoSolo: true, gioco:g,enigma:enigma,modo:Modo.classic,
             titolo:tr('ALLENAMENTO'),pistaAllenamento:Tentativo(dati[1],pct,0)),
         ));
         if (mounted) setState(() {});
@@ -348,7 +349,7 @@ class _SchermataHomeState extends State<SchermataHome> {
 
   Future<void> _sfidaLoki(Enigma e) async {
     await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: tr('SFIDA DI LOKI')),
+      builder: (_) => SchermataPartita(unoSolo: true, gioco: g, enigma: e, modo: Modo.classic, titolo: tr('SFIDA DI LOKI')),
     ));
     if (!mounted) return;
     final vinta = await g.chiudiSfidaLoki(e);
@@ -509,7 +510,7 @@ class _SchermataHomeState extends State<SchermataHome> {
         onTap: () async {
           final l = g.enigmiFesta();
           await Navigator.of(context)
-              .push(MaterialPageRoute(builder: (_) => SchermataPartita(gioco: g, enigma: l.first, modo: Modo.aehtra, titolo: 'SPECIALE ${f.$2.toUpperCase()}')));
+              .push(MaterialPageRoute(builder: (_) => SchermataPartita(unoSolo: true, gioco: g, enigma: l.first, modo: Modo.aehtra, titolo: 'SPECIALE ${f.$2.toUpperCase()}')));
           if (mounted) setState(() {});
         },
         child: _Avviso(icona: Icons.celebration_rounded, titolo: tr('Speciale {f}', {'f': f.$2}), testo: tr('{enigmiFesta} enigmi a tema scritti da Surrexi: tocca per giocare', {'enigmiFesta': g.enigmiFesta().length})),
@@ -553,7 +554,7 @@ class _SchermataHomeState extends State<SchermataHome> {
       w = GestureDetector(
         onTap: () async {
           await Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => SchermataPartita(gioco: g, enigma: calda, modo: Modo.classic, titolo: tr('PAROLA CALDA'))));
+              builder: (_) => SchermataPartita(unoSolo: true, gioco: g, enigma: calda, modo: Modo.classic, titolo: tr('PAROLA CALDA'))));
           if (mounted) setState(() {});
         },
         child: _Avviso(icona: Icons.local_fire_department_rounded, titolo: tr('Parola calda del giorno'),
@@ -666,8 +667,10 @@ class _SchermataHomeState extends State<SchermataHome> {
         child: Stack(fit: StackFit.expand, children: [
           if (festa != null && festa.effetto.isNotEmpty)
             Positioned.fill(child: ParticelleFesta(tipo: festa.effetto, colore: festa.colorePartic, accento: festa.accento)),
+          // niente margine fisso sopra la barra: l'elenco scorre fin sotto la targa (che è trasparente ai lati)
+          // e ha in fondo lo spazio della barra, così l'ultima voce non resta mai tagliata a metà.
           Padding(
-          padding: EdgeInsets.only(bottom: BarraInferiore.altezza(context, cinque: aethraDisponibile || g.account.admin)),
+          padding: EdgeInsets.zero,
           child: SafeArea(
           bottom: false,
           child: Column(children: [
@@ -707,7 +710,7 @@ class _SchermataHomeState extends State<SchermataHome> {
               child: ListView(
                 controller: _elenco,
                 physics: _percorsoInScena == null ? null : const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+                padding: EdgeInsets.fromLTRB(16, 12, 16, 18 + BarraInferiore.altezza(context, cinque: aethraDisponibile || g.account.admin)),
                 children: [
                   if (SchermataDuello.salvato(g) case final duello?)
                     Pannello(child:ListTile(leading:const Icon(Icons.bolt,color:kOroChiaro),
@@ -938,6 +941,7 @@ class _HeroState extends State<_Hero> {
             trama: Aspetto.orbe == kImgSfondo ? _scena(!_iniziale && classificata && !trasformando ? 'anfiteatro' : 'osservatorio') : Aspetto.orbe,
             secondaTrama: trasformando && Aspetto.orbe == kImgSfondo ? _scena('anfiteatro') : null,
             targhetta: Aspetto.orbe == kImgSfondo && TemaFesta.attivo != null,
+            allineamentoTrama: allineamentoScena(Aspetto.orbe == kImgSfondo ? _scena(!_iniziale && classificata && !trasformando ? 'anfiteatro' : 'osservatorio') : null),
             fusione: faseOrbita(t, 6.85, 13.65),
             carica: faseOrbita(t, 1.4, 5.2) * (1 - faseOrbita(t, 10.9, 14.7)),
             onTap: trasformando ? completa : _iniziale ? widget.onSolo : classificata ? widget.onClassificata : widget.onClassica)),
@@ -1234,8 +1238,7 @@ class _AccessoAethra extends StatelessWidget {
               const Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _FiligranaAethra()))),
             ]),
           )),
-          FittedBox(fit: BoxFit.scaleDown, child: Text(tr('Surrexi'), textAlign: TextAlign.center, maxLines: 1,
-              style: serif(16, color: kOroChiaro, spacing: .02).copyWith(height: 1, fontWeight: FontWeight.w700))),
+          // niente scritta «Surrexi» sotto il ritratto: nel cerchio della targa non c'è posto (come le altre voci)
         ]),
       ),
     ),
@@ -1378,7 +1381,12 @@ class _Avviso extends StatelessWidget {
           border: Border.all(color: kOro),
         ),
         child: Row(children: [
-          Icon(icona, size: 30, color: kOroChiaro),
+          switch (icona) {
+            Icons.shield_rounded => IconaRicompensa(Bottino.scudo, ripiego: icona, colore: kOroChiaro, lato: 30),
+            Icons.monetization_on_rounded => IconaRicompensa(Bottino.moneta, ripiego: icona, colore: kOroChiaro, lato: 30),
+            Icons.emoji_events_rounded => IconaRicompensa(Bottino.coppa, ripiego: icona, colore: kOroChiaro, lato: 30),
+            _ => Icon(icona, size: 30, color: kOroChiaro),
+          },
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -13,6 +13,7 @@ import 'package:motore_gioco/motore_gioco.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'account.dart';
+import 'dati_account.dart';
 import 'acquisti.dart';
 import 'acquisti_plus.dart';
 import 'aehtra_gioco.dart';
@@ -1503,6 +1504,8 @@ class Gioco {
     final g = Gioco._(sasd, catalogo, Progressi(prefs), FeedbackGioco.crea(cartella, prefs, ArchivioTelefono(prefs), server), server, cartella, prefs);
     g._intestazioneInclusa = intestazioneInclusa;
     g._archivioSalvatoInUso = archivioSalvato;
+    // dati del telefono separati per account (Posta, riepilogo…): alla prima apertura si assegnano all'account attuale
+    await DatiAccount.allinea(prefs, g.account.registrato ? g.account.codice : '');
     // caldo/freddo nella lingua del giocatore: dal telefono se c'è già, altrimenti si scarica in sottofondo
     // (finché non è pronto PortaMotore copre l'app: mai caldo/freddo italiano in un'altra lingua)
     final avvioMotore = g.usaMotoreLingua(Lingua.codice.value);

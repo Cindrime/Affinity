@@ -5,6 +5,8 @@ import '../servizi/premi.dart';
 import '../tema.dart';
 import '../servizi/lingua.dart';
 import '../servizi/date_lingua.dart';
+import '../servizi/grafica_nuova.dart';
+import '../widget/collezione.dart' show Trofeo;
 
 /// La bacheca della collezione Allusive: badge, medaglie e trofei che si vincono giocando.
 /// Quelli non ancora vinti restano in ombra con la barra di quanto manca.
@@ -16,7 +18,12 @@ class SchermataBacheca extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = gioco.progressi;
-    final vinti = premiBacheca.where((x) => x.vinto(p)).length;
+    // grafica nuova: badge, medaglie, coppe e trofei a livelli stanno in cima alla scheda giusta
+    final nuovi = Trofeo.tutti.where((t) => GraficaNuova.c(t.immagine)).toList();
+    List<Trofeo> di(List<String> cartelle) => nuovi.where((t) => cartelle.any((c) => t.immagine.contains('/grafica/$c/'))).toList();
+    final nBadge = di(['badge']), nMedaglie = di(['medaglie']), nTrofei = di(['coppe', 'trofei']);
+    final vinti = premiBacheca.where((x) => x.vinto(p)).length + [...nBadge, ...nMedaglie, ...nTrofei].where((t) => t.vinto(p)).length;
+    final totale = premiBacheca.length + nBadge.length + nMedaglie.length + nTrofei.length;
     return DefaultTabController(
       length: 4,
       initialIndex: scheda,
@@ -29,7 +36,7 @@ class SchermataBacheca extends StatelessWidget {
                 Expanded(child: Text(tr('Bacheca'), style: serif(24))),
                 Padding(
                   padding: const EdgeInsets.only(right: 16),
-                  child: Text('$vinti/${premiBacheca.length}', style: const TextStyle(color: kOro, fontSize: 15, fontWeight: FontWeight.w700)),
+                  child: Text('$vinti/$totale', style: const TextStyle(color: kOro, fontSize: 15, fontWeight: FontWeight.w700)),
                 ),
               ])),
               TabBar(
@@ -46,9 +53,9 @@ class SchermataBacheca extends StatelessWidget {
               ),
               Expanded(
                 child: TabBarView(children: [
-                  _Griglia(p: p, premi: premiBadge),
-                  _Griglia(p: p, premi: premiMedaglie),
-                  _Griglia(p: p, premi: premiTrofei),
+                  _Griglia(p: p, premi: premiBadge, nuovi: nBadge),
+                  _Griglia(p: p, premi: premiMedaglie, nuovi: nMedaglie),
+                  _Griglia(p: p, premi: premiTrofei, nuovi: nTrofei),
                   _TicketMondiali(gioco: gioco),
                 ]),
               ),
@@ -63,7 +70,8 @@ class SchermataBacheca extends StatelessWidget {
 class _Griglia extends StatelessWidget {
   final Progressi p;
   final List<PremioStudio> premi;
-  const _Griglia({required this.p, required this.premi});
+  final List<Trofeo> nuovi;
+  const _Griglia({required this.p, required this.premi, this.nuovi = const []});
   @override
   Widget build(BuildContext context) => GridView.count(
         padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
@@ -71,21 +79,15 @@ class _Griglia extends StatelessWidget {
         mainAxisSpacing: 10,
         crossAxisSpacing: 10,
         childAspectRatio: .74,
-        children: [for (final x in premi) _Tessera(p: p, x: x)],
+        children: [
+          for (final t in nuovi) _TesseraNuova(p: p, t: t),
+          for (final x in premi) _Tessera(p: p, x: x),
+        ],
       );
 }
 
-/// Immagine del premio: a colori se vinto, in ombra se no.
-class ImmaginePremio extends StatelessWidget {
-  final PremioStudio x;
-  final bool vinto;
-  final double dimensione;
-  const ImmaginePremio({super.key, required this.x, required this.vinto, required this.dimensione});
-  @override
-  Widget build(BuildContext context) {
-    final img = Image.asset(x.immagine, width: dimensione, height: dimensione, fit: BoxFit.contain);
-    if (vinto) return img;
-    return Opacity(
+/// In ombra (grigio e trasparente) i premi non ancora vinti.
+Widget _ombra(Widget img) => Opacity(
       opacity: .35,
       child: ColorFiltered(
         colorFilter: const ColorFilter.matrix([
@@ -97,6 +99,78 @@ class ImmaginePremio extends StatelessWidget {
         child: img,
       ),
     );
+
+/// Tessera di un premio della grafica nuova (badge a livelli, medaglie, coppe, trofei).
+class _TesseraNuova extends StatelessWidget {
+  final Progressi p;
+  final Trofeo t;
+  const _TesseraNuova({required this.p, required this.t});
+  @override
+  Widget build(BuildContext context) {
+    final vinto = t.vinto(p);
+    Widget img(double d) {
+      final i = Image.asset(t.immagine, width: d, height: d, fit: BoxFit.contain);
+      return vinto ? i : _ombra(i);
+    }
+
+    return GestureDetector(
+      onTap: () => showDialog<void>(
+        context: context,
+        builder: (c) => Dialog(
+          backgroundColor: Colors.transparent,
+          child: Pannello(
+            raggio: 22,
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              img(170),
+              const SizedBox(height: 8),
+              Text(t.nome, textAlign: TextAlign.center, style: serif(24)),
+              const SizedBox(height: 10),
+              Text(t.come, textAlign: TextAlign.center, style: const TextStyle(color: kTesto, fontSize: 15)),
+              const SizedBox(height: 8),
+              Text(vinto ? tr('Vinto') : tr('Non ancora vinto'), style: TextStyle(color: vinto ? kCiano : kSmorto, fontSize: 13)),
+              const SizedBox(height: 12),
+              PulsanteScuro(icona: Icons.close, testo: tr('Chiudi'), onTap: () => Navigator.pop(c)),
+            ]),
+          ),
+        ),
+      ),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          color: const Color(0xFF17132E),
+          border: Border.all(color: vinto ? kOro.withValues(alpha: .7) : const Color(0xFF3A3268)),
+        ),
+        child: Column(children: [
+          Expanded(
+            child: Stack(alignment: Alignment.center, children: [
+              img(86),
+              if (!vinto) const Icon(Icons.lock_outline, color: kSmorto, size: 20),
+            ]),
+          ),
+          Text(t.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: vinto ? kTesto : kSmorto, fontSize: 12.5)),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(vinto ? tr('Vinto') : t.come, maxLines: 1, style: TextStyle(color: vinto ? kOro : kSmorto, fontSize: Scala.minima)),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Immagine del premio: a colori se vinto, in ombra se no.
+class ImmaginePremio extends StatelessWidget {
+  final PremioStudio x;
+  final bool vinto;
+  final double dimensione;
+  const ImmaginePremio({super.key, required this.x, required this.vinto, required this.dimensione});
+  @override
+  Widget build(BuildContext context) {
+    final img = Image.asset(x.immagine, width: dimensione, height: dimensione, fit: BoxFit.contain);
+    return vinto ? img : _ombra(img);
   }
 }
 

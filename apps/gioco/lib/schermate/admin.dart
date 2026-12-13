@@ -1,6 +1,7 @@
 import 'progetto_avventura.dart';
 import 'admin_aspetto.dart';
 import 'admin_copertine.dart';
+import 'admin_eta.dart';
 import '../widget/scena_destinazione.dart';
 import 'revisione_cieca.dart';
 import 'rivali.dart';
@@ -10,8 +11,10 @@ import 'package:flutter/material.dart';
 import '../widget/pannello_cervello.dart';
 import '../widget/pannello_servizi_surrexi.dart';
 import '../widget/pannello_pubblicita.dart';
+import '../widget/pannello_conferma_email.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../servizi/studio_remoto.dart';
@@ -19,6 +22,7 @@ import '../tema.dart';
 import '../widget/avatar.dart';
 
 part 'admin_revisione.dart';
+part 'admin_interruttori.dart';
 
 /// Pannello admin (solo account con il ruolo admin):
 /// revisione degli enigmi creati da Surrexi e regali ai giocatori.
@@ -38,6 +42,8 @@ class SchermataAdmin extends StatefulWidget {
   final List<Map<String, dynamic>>? backupProva;
   /// Prove: come la risposta di /api/gestione/pareri.
   final Map<String, dynamic>? pareriProva;
+  /// Prove: come la risposta di /api/gestione/interruttori.
+  final Map<String, dynamic>? interruttoriProva;
   final int schedaIniziale;
   final bool dettaglio;
   const SchermataAdmin({
@@ -54,6 +60,7 @@ class SchermataAdmin extends StatefulWidget {
     this.registroProva,
     this.backupProva,
     this.pareriProva,
+    this.interruttoriProva,
     this.schedaIniziale = 0,
     this.dettaglio = false,
   });
@@ -62,7 +69,7 @@ class SchermataAdmin extends StatefulWidget {
 }
 
 class _SchermataAdminState extends State<SchermataAdmin> {
-  static const _nomi = ['Enigmi', 'Catalogo', 'Segnalati', 'Categorie', 'Pagella', 'Numeri', 'Diagnostica', 'Giocatori e regali', 'Espansioni', 'Parole', 'Surrexi', 'Casi Detective', 'Rivali di Allusive', 'Aspetto, premi e negozio', 'Registro azioni', 'Backup', 'Guadagni e pubblicità', 'Pareri dei giocatori'];
+  static const _nomi = ['Enigmi', 'Catalogo', 'Segnalati', 'Categorie', 'Pagella', 'Numeri', 'Diagnostica', 'Giocatori e regali', 'Espansioni', 'Parole', 'Surrexi', 'Casi Detective', 'Rivali di Allusive', 'Aspetto, premi e negozio', 'Registro azioni', 'Backup', 'Guadagni e pubblicità', 'Pareri dei giocatori', 'Interruttori'];
 
   List<Widget> get _pagine => [
     _Enigmi(gioco: widget.gioco, prova: widget.enigmiProva),
@@ -83,6 +90,8 @@ class _SchermataAdminState extends State<SchermataAdmin> {
     _BackupPagina(gioco: widget.gioco, prova: widget.backupProva),
     ListView(padding: const EdgeInsets.all(16), children: [PannelloPubblicita(gioco: widget.gioco)]),
     _Pareri(gioco: widget.gioco, prova: widget.pareriProva),
+    AdminInterruttori(gioco: widget.gioco, prova: widget.interruttoriProva,
+        apriPannello: (nome) { final i = _nomi.indexOf(nome); if (i >= 0) _apri(i); }),
   ];
 
   // ---- numerini (dicembre 2026): quante cose aspettano l'admin in ogni sezione, come i pallini rossi delle app
@@ -157,6 +166,33 @@ class _SchermataAdminState extends State<SchermataAdmin> {
     return 'Da guardare: ${parti.join(', ')}. I numerini rossi ti dicono dove.';
   }
 
+  /// Apre una sezione del pannello (anche dagli Interruttori: «Altre impostazioni in …»).
+  Future<void> _apri(int indice) async {
+    // Aprendo la Diagnostica gli errori di adesso diventano «visti»: il numerino riparte da zero.
+    if (indice == 6 && widget.numeriniProva == null) {
+      await widget.gioco.prefs.setString(_visteErrori, DateTime.now().toUtc().toIso8601String());
+    }
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => SchermataAdmin(gioco: widget.gioco,
+        enigmiProva: widget.enigmiProva,
+        utentiProva: widget.utentiProva,
+        segnalazioniProva: widget.segnalazioniProva,
+        segnalazioniEnigmiProva: widget.segnalazioniEnigmiProva,
+        numeriProva: widget.numeriProva,
+        pagellaProva: widget.pagellaProva,
+        catalogoProva: widget.catalogoProva,
+        numeriniProva: widget.numeriniProva,
+        registroProva: widget.registroProva,
+        backupProva: widget.backupProva,
+        pareriProva: widget.pareriProva,
+        interruttoriProva: widget.interruttoriProva,
+        schedaIniziale: indice,
+        dettaglio: true),
+    ));
+    if (mounted && !widget.dettaglio) _caricaNumerini();
+  }
+
   Widget _voce(int indice, String descrizione, IconData icona, Color accento, {String? nota, bool allarme = false}) {
     final n = _numerino(indice);
     return Padding(
@@ -183,33 +219,85 @@ class _SchermataAdminState extends State<SchermataAdmin> {
             if (n > 0 || allarme) Numerino(allarme && n == 0 ? '!' : (n > 99 ? '99+' : '$n')),
             const Icon(Icons.chevron_right_rounded, color: kOroChiaro),
           ]),
-          onTap: () async {
-            // Aprendo la Diagnostica gli errori di adesso diventano «visti»: il numerino riparte da zero.
-            if (indice == 6 && widget.numeriniProva == null) {
-              await widget.gioco.prefs.setString(_visteErrori, DateTime.now().toUtc().toIso8601String());
-            }
-            if (!mounted) return;
-            await Navigator.of(context).push(MaterialPageRoute(
-            builder: (_) => SchermataAdmin(gioco: widget.gioco,
-              enigmiProva: widget.enigmiProva,
-              utentiProva: widget.utentiProva,
-              segnalazioniProva: widget.segnalazioniProva,
-              segnalazioniEnigmiProva: widget.segnalazioniEnigmiProva,
-              numeriProva: widget.numeriProva,
-              pagellaProva: widget.pagellaProva,
-              catalogoProva: widget.catalogoProva,
-              numeriniProva: widget.numeriniProva,
-              registroProva: widget.registroProva,
-              backupProva: widget.backupProva,
-              pareriProva: widget.pareriProva,
-              schedaIniziale: indice,
-              dettaglio: true),
-            ));
-            if (mounted && !widget.dettaglio) _caricaNumerini();
-          },
+          onTap: () => _apri(indice),
         ),
       ),
     );
+  }
+
+  // Home del pannello in sezioni (13/12/2026, «pannello più professionale»): prima gli Interruttori,
+  // poi le sezioni per argomento. Ogni voce: (indice in _nomi, descrizione, icona, colore).
+  final _cercaHome = TextEditingController();
+
+  @override
+  void dispose() {
+    _cercaHome.dispose();
+    super.dispose();
+  }
+
+  static const _rosa = Color(0xFFFFC2E8), _verde = Color(0xFF8FE5BE), _lilla = Color(0xFFBBA6FF), _pesca = Color(0xFFFFA86A);
+  static const _sezioniHome = <(String, String, IconData, Color, List<(int, String, IconData, Color)>)>[
+    ('Impostazioni', 'Tutto ciò che si accende e si spegne, in un posto solo', Icons.toggle_on_rounded, _verde, [
+      (18, 'Modalità, tornei, eventi, badge, guadagni, Surrexi: acceso o spento', Icons.toggle_on_rounded, _verde),
+    ]),
+    ('Contenuti', 'Enigmi, gialli e pacchetti dello Shop', Icons.auto_awesome_rounded, kCiano, [
+      (0, 'Approva, revisiona o scarta le proposte', Icons.extension_rounded, kOroChiaro),
+      (1, 'Gestisci il catalogo pubblicato', Icons.menu_book_rounded, kCiano),
+      (2, 'Leggi e risolvi le segnalazioni', Icons.flag_rounded, Color(0xFFFF8FA8)),
+      (3, 'Valuta le nuove categorie proposte', Icons.category_rounded, _lilla),
+      (9, 'Decidi le parole sconosciute', Icons.spellcheck_rounded, _verde),
+      (11, 'Approva o rimanda i gialli del Detective', Icons.manage_search_rounded, _pesca),
+      (8, 'Crea, rivedi e pubblica espansioni', Icons.inventory_2_rounded, kOroChiaro),
+    ]),
+    ('Giocatori', 'Supporto, regali e opinioni', Icons.groups_rounded, _rosa, [
+      (7, 'Cerca giocatori, invia regali, elimina account', Icons.card_giftcard_rounded, _rosa),
+      (17, 'Stelle, commenti e foto da «Invia un parere»', Icons.reviews_rounded, kArancio),
+    ]),
+    ('Numeri e qualità', 'Statistiche, controlli e tornei', Icons.insights_rounded, _pesca, [
+      (5, 'Statistiche e uso dell’app', Icons.bar_chart_rounded, kCiano),
+      (4, 'Leggi la pagella dei contenuti', Icons.rate_review_rounded, _pesca),
+      (12, 'Rivali dei tornei: personalità e risultati', Icons.tune_rounded, kCiano),
+      (6, 'Notifiche, segnalazioni, errori e aggiornamenti', Icons.science_rounded, _lilla),
+    ]),
+    ('Guadagni e Surrexi', 'Pubblicità, acquisti e assistente', Icons.payments_rounded, kOroChiaro, [
+      (16, 'Interruttore Guadagni, video con premio, annunci, «Togli pubblicità»', Icons.campaign_rounded, _rosa),
+      (10, 'Stato e accessi Surrexi', Icons.support_agent_rounded, _verde),
+    ]),
+    ('Grafica', 'Immagini, scritte, premi e regole senza aggiornare l’app', Icons.palette_rounded, _lilla, [
+      (13, 'Crea premi, skin e bundle; cambia immagini, scritte e regole', Icons.brush_rounded, _lilla),
+    ]),
+    ('Sicurezza', 'Copie dei dati e chi ha fatto cosa', Icons.shield_rounded, _verde, [
+      (15, 'Copie di giocatori ed enigmi, ogni notte', Icons.backup_rounded, _verde),
+      (14, 'Chi ha fatto cosa nel pannello, e quando', Icons.history_rounded, kOroChiaro),
+    ]),
+  ];
+
+  Widget _voceHome((int, String, IconData, Color) v) {
+    final (i, descrizione, icona, colore) = v;
+    if (i == 15) return _voce(i, descrizione, icona, colore, nota: _notaBackup, allarme: _backupVecchio);
+    if (i == 14) return _voce(i, descrizione, icona, colore, nota: _notaRegistro);
+    return _voce(i, descrizione, icona, colore);
+  }
+
+  List<Widget> _gruppiHome() {
+    final q = _cercaHome.text.trim().toLowerCase();
+    if (q.isEmpty) {
+      return [for (final (titolo, nota, icona, colore, voci) in _sezioniHome) _gruppo(titolo, nota, icona, [for (final v in voci) _voceHome(v)], colore)];
+    }
+    final trovate = [
+      for (final (titolo, _, _, _, voci) in _sezioniHome)
+        for (final v in voci) if ('${_nomi[v.$1]} ${v.$2} $titolo'.toLowerCase().contains(q)) v,
+    ];
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (trovate.isEmpty) const Padding(padding: EdgeInsets.all(20),
+              child: Text('Nessuna sezione con questo nome. Gli interruttori si cercano dentro «Interruttori».', textAlign: TextAlign.center, style: TextStyle(color: kSmorto))),
+          for (final v in trovate) _voceHome(v),
+        ]),
+      ),
+    ];
   }
 
   Widget _gruppo(String titolo, String nota, IconData icona, List<Widget> voci, Color accento) => Padding(
@@ -251,41 +339,28 @@ class _SchermataAdminState extends State<SchermataAdmin> {
             Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
               child: ScenaDestinazione(arte: kImgArte('neurale'), accento: kCiano,
                 altezzaArte: 90, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Revisione e pubblicazione', style: serif(24)),
+                  Text('Riepilogo', style: serif(24)),
                   const SizedBox(height: 6),
                   Text(_riepilogo, style: const TextStyle(color: kSmorto, height: 1.4)),
                 ]))),
-            _gruppo('Contenuti', 'Revisione e organizzazione degli enigmi', Icons.auto_awesome_rounded, [
-              _voce(0, 'Approva, revisiona o scarta le proposte', Icons.extension_rounded, kOroChiaro),
-              _voce(1, 'Gestisci il catalogo pubblicato', Icons.menu_book_rounded, kCiano),
-              _voce(2, 'Leggi e risolvi le segnalazioni', Icons.flag_rounded, const Color(0xFFFF8FA8)),
-              _voce(3, 'Valuta le nuove categorie proposte', Icons.category_rounded, const Color(0xFFBBA6FF)),
-              _voce(9, 'Decidi le parole sconosciute', Icons.spellcheck_rounded, const Color(0xFF8FE5BE)),
-              _voce(11, 'Approva o rimanda i gialli del Detective', Icons.manage_search_rounded, const Color(0xFFFFA86A)),
-            ], kCiano),
-            _gruppo('Community', 'Supporto ai giocatori', Icons.groups_rounded, [
-              _voce(17, 'Stelle, commenti e foto da «Invia un parere»', Icons.reviews_rounded, kArancio),
-              _voce(7, 'Cerca giocatori e invia regali', Icons.card_giftcard_rounded, const Color(0xFFFFC2E8)),
-            ], const Color(0xFFFFC2E8)),
-            _gruppo('Controllo e qualità', 'Numeri, feedback e aggiornamenti', Icons.insights_rounded, [
-              _voce(4, 'Leggi la pagella dei contenuti', Icons.rate_review_rounded, const Color(0xFFFFA86A)),
-              _voce(5, 'Statistiche e uso dell’app', Icons.bar_chart_rounded, kCiano),
-              _voce(12, 'Calibra le personalità e confronta i risultati', Icons.tune_rounded, kCiano),
-              _voce(6, 'Notifiche, segnalazioni, errori e aggiornamenti', Icons.science_rounded, const Color(0xFFBBA6FF)),
-            ], const Color(0xFFFFA86A)),
-            _gruppo('Surrexi e Shop', 'Espansioni e servizio dell’assistente', Icons.auto_awesome, [
-              _voce(8, 'Crea, rivedi e pubblica espansioni', Icons.inventory_2_rounded, kOroChiaro),
-              _voce(10, 'Stato e accessi Surrexi', Icons.support_agent_rounded, const Color(0xFF8FE5BE)),
-              _voce(16, 'Interruttore Guadagni, video con premio, annunci, «Togli pubblicità»', Icons.campaign_rounded, const Color(0xFFFFC2E8)),
-            ], kOroChiaro),
-            _gruppo('Aspetto del gioco', 'Immagini e scritte nuove senza aggiornare l’app', Icons.palette_rounded, [
-              _voce(13, 'Crea premi, skin e bundle; cambia immagini e scritte', Icons.brush_rounded, const Color(0xFFBBA6FF)),
-            ], const Color(0xFFBBA6FF)),
-            _gruppo('Sicurezza', 'Copie dei dati e chi ha fatto cosa', Icons.shield_rounded, [
-              _voce(15, 'Copie di giocatori ed enigmi, ogni notte', Icons.backup_rounded, const Color(0xFF8FE5BE),
-                  nota: _notaBackup, allarme: _backupVecchio),
-              _voce(14, 'Chi ha fatto cosa nel pannello, e quando', Icons.history_rounded, kOroChiaro, nota: _notaRegistro),
-            ], const Color(0xFF8FE5BE)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+              child: TextField(
+                controller: _cercaHome,
+                onChanged: (_) => setState(() {}),
+                style: const TextStyle(color: kTesto),
+                decoration: InputDecoration(
+                  hintText: 'Cerca una sezione (es. backup, pareri, pubblicità)',
+                  prefixIcon: const Icon(Icons.search_rounded, color: kSmorto),
+                  suffixIcon: _cercaHome.text.isEmpty ? null : IconButton(tooltip: 'Cancella la ricerca',
+                      onPressed: () => setState(_cercaHome.clear), icon: const Icon(Icons.close_rounded, color: kSmorto)),
+                  filled: true,
+                  fillColor: const Color(0xFF172036),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+                ),
+              ),
+            ),
+            ..._gruppiHome(),
           ])),
       ]))),
     );
@@ -2532,6 +2607,8 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
       color: kOro,
       onRefresh: _aggiorna,
       child: ListView(padding: const EdgeInsets.fromLTRB(14, 12, 14, 24), children: [
+        PannelloConfermaEmail(gioco: widget.gioco, prova: widget.prova == null ? null : const {'premio': 100, 'premioMax': 500, 'premiValore': false, 'account': 12, 'confermati': 7}),
+        const SizedBox(height: 12),
         Pannello(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text('🎁  Manda un regalo', style: serif(19)),
@@ -3239,6 +3316,7 @@ class _NumeriState extends State<_Numeri> with AutomaticKeepAliveClientMixin {
           _cifra('Daily sospetti oggi', d['sospettiOggi'] ?? 0, Icons.gpp_maybe_outlined),
           _cifra('parole con difficoltà vera', d['parole'] ?? 0, Icons.query_stats),
         ]),
+        if (d['eta'] is Map) ...[const SizedBox(height: 12), PannelloEtaAdmin(dati: Map<String, dynamic>.from(d['eta'] as Map))],
         const SizedBox(height: 12),
         Pannello(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -3753,8 +3831,14 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
   String? _errore;
   /// 0 = tutti, 1-5 = solo quel voto
   int _filtro = 0;
+  /// 'tutti' (da leggere + letti), 'nuovi' (solo da leggere), 'archiviati'
+  String _vista = 'tutti';
 
   static const _bandiere = {'it': '🇮🇹', 'en': '🇬🇧', 'es': '🇪🇸', 'pt': '🇧🇷', 'fr': '🇫🇷', 'de': '🇩🇪'};
+  static const _rosso = Color(0xFFFF8A8A);
+  static const _giorniScelta = [3, 7, 14, 30, 60, 90];
+  /// Numeri "normali" nel carattere serif (senza, lo zero sembra una «o»).
+  static const _cifre = [FontFeature.liningFigures()];
 
   @override
   bool get wantKeepAlive => true;
@@ -3770,7 +3854,7 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
       setState(() => _dati = widget.prova);
       return;
     }
-    final (j, e) = await widget.gioco.account.gestione('pareri', corpo);
+    final (j, e) = await widget.gioco.account.gestione('pareri', {...?corpo, if (_vista == 'archiviati') 'vista': 'archiviati'});
     if (!mounted) return;
     setState(() {
       _errore = e;
@@ -3778,7 +3862,43 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
     });
   }
 
+  Future<void> _cambiaVista(String v) async {
+    if (v == _vista) return;
+    final serve = (v == 'archiviati') != (_vista == 'archiviati');
+    setState(() => _vista = v);
+    if (serve) await _aggiorna();
+  }
+
   List<Map<String, dynamic>> get _pareri => [for (final x in _dati?['pareri'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
+
+  int _num(String k) => (_dati?[k] as num?)?.toInt() ?? 0;
+
+  Future<bool> _conferma(String titolo, String testo, String si) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          backgroundColor: const Color(0xFF1B1738),
+          title: Text(titolo, style: const TextStyle(color: kTesto, fontSize: 17)),
+          content: Text(testo, style: const TextStyle(color: kSmorto, fontSize: 14, height: 1.35)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+            TextButton(onPressed: () => Navigator.pop(c, true), child: Text(si, style: const TextStyle(color: _rosso))),
+          ],
+        ),
+      ) ==
+      true;
+
+  Future<void> _elimina(Map<String, dynamic> x) async {
+    if (!await _conferma('Eliminare questo parere?', 'Il parere e la sua foto vengono cancellati dal server per sempre.', 'Elimina')) return;
+    await _aggiorna({'id': x['id'], 'elimina': true});
+  }
+
+  Future<void> _eliminaArchiviati() async {
+    final n = _num('archiviati');
+    if (!await _conferma(n == 1 ? 'Eliminare il parere archiviato?' : 'Eliminare i $n pareri archiviati?',
+        'Vengono cancellati dal server per sempre, con le loro foto. Spariscono anche dai conteggi e dalla media.', 'Elimina')) return;
+    await _aggiorna({'eliminaArchiviati': true});
+  }
 
   Future<void> _foto(Map<String, dynamic> x) async {
     final (j, e) = await widget.gioco.account.gestione('pareri', {'foto': x['id']});
@@ -3801,28 +3921,59 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
           Icon(n != null && i <= n ? Icons.star_rounded : Icons.star_outline_rounded, size: dim, color: n != null && i <= n ? kArancio : const Color(0xFF51477F)),
       ]);
 
+  Widget _chip(String etichetta, bool scelto, VoidCallback tocca, {Widget? icona}) => Padding(
+        padding: const EdgeInsets.only(right: 6),
+        child: ChoiceChip(
+          label: Row(mainAxisSize: MainAxisSize.min, children: [Text(etichetta), if (icona != null) icona]),
+          showCheckmark: false,
+          visualDensity: VisualDensity.compact,
+          selected: scelto,
+          selectedColor: kOro,
+          backgroundColor: const Color(0xFF221C45),
+          labelStyle: TextStyle(color: scelto ? const Color(0xFF21132A) : kTesto),
+          onSelected: (_) => tocca(),
+        ),
+      );
+
+  Widget _tasto(String testo, IconData icona, VoidCallback tocca, {Color colore = kCiano}) => TextButton.icon(
+        onPressed: tocca,
+        style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 8)),
+        icon: Icon(icona, size: 17, color: colore),
+        label: Text(testo, style: TextStyle(color: colore, fontSize: 13)),
+      );
+
+  String _plurale(int n, String uno, String tanti) => '$n ${n == 1 ? uno : tanti}';
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
     if (_dati == null && _errore == null) return const Center(child: CircularProgressIndicator(color: kOro));
-    final tutti = _pareri;
-    final visti = _filtro == 0 ? tutti : tutti.where((x) => x['stelle'] == _filtro).toList();
-    final conta = {for (var i = 1; i <= 5; i++) i: tutti.where((x) => x['stelle'] == i).length};
-    final nuovi = tutti.where((x) => x['stato'] == 'nuovo').length;
+    // L'intestazione conta TUTTI i pareri (anche archiviati): il server manda i conteggi già fatti.
+    final conta = <int, int>{for (var i = 1; i <= 5; i++) i: ((_dati?['conta'] as Map?)?['$i'] as num?)?.toInt() ?? 0};
+    final votati = _num('votati'), totale = _num('totale');
+    final nuovi = _num('nuovi'), letti = _num('letti'), archiviati = _num('archiviati');
+    final giorni = _num('giorniArchivio') == 0 ? 14 : _num('giorniArchivio');
+    final inVista = _pareri.where((x) => _vista == 'archiviati' ? x['stato'] == 'archiviato' : _vista == 'nuovi' ? x['stato'] == 'nuovo' : x['stato'] != 'archiviato');
+    final visti = (_filtro == 0 ? inVista : inVista.where((x) => x['stelle'] == _filtro)).toList();
+    final titolo = switch (_vista) {
+      'archiviati' => archiviati == 0 ? 'Archivio vuoto' : _plurale(archiviati, 'archiviato', 'archiviati'),
+      'nuovi' => nuovi == 0 ? 'Niente da leggere' : '$nuovi da leggere',
+      _ => nuovi == 0 ? 'Tutto letto' : '$nuovi da leggere${letti > 0 ? ' · ${_plurale(letti, 'letto', 'letti')}' : ''}',
+    };
     return RefreshIndicator(
       color: kOro,
       onRefresh: _aggiorna,
-      child: ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 24), children: [
+      child: ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 32), children: [
         if (_errore != null) ErroreCaricamento(_errore!, riprova: _aggiorna),
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(color: const Color(0xFF1B1738), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFF3F3578))),
           child: Row(children: [
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(_dati?['media'] == null ? '–' : '${_dati!['media']}'.replaceAll('.', ','), style: serif(34)),
+              Text(_dati?['media'] == null ? '–' : '${_dati!['media']}'.replaceAll('.', ','), style: serif(34).copyWith(fontFeatures: _cifre)),
               _stelle(((_dati?['media'] as num?) ?? 0).round(), dim: 18),
               const SizedBox(height: 2),
-              Text('${_dati?['votati'] ?? 0} voti · ${tutti.length} pareri', style: const TextStyle(color: kSmorto, fontSize: 12)),
+              Text('${_plurale(votati, 'voto', 'voti')} · ${_plurale(totale, 'parere', 'pareri')}', style: const TextStyle(color: kSmorto, fontSize: 12)),
             ]),
             const SizedBox(width: 16),
             Expanded(child: Column(children: [
@@ -3830,7 +3981,7 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
                 Row(children: [
                   SizedBox(width: 14, child: Text('$i', style: const TextStyle(color: kSmorto, fontSize: 12))),
                   Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(
-                    value: tutti.isEmpty ? 0 : conta[i]! / tutti.length, minHeight: 7, color: kArancio, backgroundColor: const Color(0x22FFFFFF)))),
+                    value: votati == 0 ? 0 : conta[i]! / votati, minHeight: 7, color: kArancio, backgroundColor: const Color(0x22FFFFFF)))),
                   SizedBox(width: 30, child: Text('${conta[i]}', textAlign: TextAlign.right, style: const TextStyle(color: kOroChiaro, fontSize: 12))),
                 ]),
             ])),
@@ -3838,69 +3989,125 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
         ),
         const SizedBox(height: 10),
         SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
+          _chip('Tutti · ${nuovi + letti}', _vista == 'tutti', () => _cambiaVista('tutti')),
+          _chip('Da leggere · $nuovi', _vista == 'nuovi', () => _cambiaVista('nuovi')),
+          _chip('Archiviati · $archiviati', _vista == 'archiviati', () => _cambiaVista('archiviati')),
+        ])),
+        const SizedBox(height: 4),
+        SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
           for (final f in [0, 5, 4, 3, 2, 1])
-            Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(
-              label: f == 0 ? const Text('Tutti') : Row(mainAxisSize: MainAxisSize.min, children: [
-                Text('$f'),
-                Icon(Icons.star_rounded, size: 15, color: _filtro == f ? const Color(0xFF21132A) : kArancio),
-              ]),
-              showCheckmark: false,
-              visualDensity: VisualDensity.compact,
-              selected: _filtro == f,
-              selectedColor: kOro,
-              backgroundColor: const Color(0xFF221C45),
-              labelStyle: TextStyle(color: _filtro == f ? const Color(0xFF21132A) : kTesto),
-              onSelected: (_) => setState(() => _filtro = f),
-            )),
+            _chip(f == 0 ? 'Tutte le stelle' : '$f', _filtro == f, () => setState(() => _filtro = f),
+                icona: f == 0 ? null : Icon(Icons.star_rounded, size: 15, color: _filtro == f ? const Color(0xFF21132A) : kArancio)),
         ])),
         Padding(
-          padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
-          child: Row(children: [
-            Expanded(child: Text('$nuovi da leggere', style: serif(19))),
-            if (nuovi > 0) TextButton(onPressed: () => _aggiorna({'tuttiLetti': true}), child: const Text('Segna tutti letti', style: TextStyle(color: kCiano))),
-          ]),
+          padding: const EdgeInsets.fromLTRB(4, 14, 4, 2),
+          child: Text(titolo, style: serif(21).copyWith(fontFeatures: _cifre)),
         ),
-        if (visti.isEmpty) const Text('Nessun parere qui.', style: TextStyle(color: kSmorto)),
-        for (final x in visti)
-          Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1B1738),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: x['stato'] == 'nuovo' ? kArancio : const Color(0xFF3F3578)),
-            ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                _stelle((x['stelle'] as num?)?.toInt()),
-                const SizedBox(width: 8),
-                Expanded(child: Text('${_bandiere[x['lingua']] ?? x['lingua']} ${x['nick'] == null ? 'ospite' : '@${x['nick']}'}',
-                    overflow: TextOverflow.ellipsis, style: const TextStyle(color: kOroChiaro, fontSize: 12.5, fontWeight: FontWeight.w700))),
-                TextButton(
-                  onPressed: () => _aggiorna({'id': x['id'], 'stato': x['stato'] == 'nuovo' ? 'letto' : 'nuovo'}),
-                  child: Text(x['stato'] == 'nuovo' ? 'Letto' : 'Da rileggere', style: const TextStyle(color: kCiano)),
-                ),
-              ]),
-              if ('${x['testo'] ?? ''}'.isNotEmpty) Text('${x['testo']}', style: const TextStyle(color: kTesto, height: 1.35)),
-              if (x['foto'] == true)
-                TextButton.icon(
-                  onPressed: () => _foto(x),
-                  icon: const Icon(Icons.image_outlined, color: kCiano, size: 18),
-                  label: const Text('Vedi la foto della schermata', style: TextStyle(color: kCiano)),
-                ),
-              const SizedBox(height: 4),
-              Text([
-                if ('${x['telefono'] ?? ''}'.isNotEmpty) '${x['telefono']}' else if ('${x['sistema'] ?? ''}'.isNotEmpty) '${x['sistema']}',
-                if ('${x['ios'] ?? ''}'.isNotEmpty) 'iOS ${x['ios']}',
-                'v${x['versione']}',
-                if ('${x['dove'] ?? ''}'.isNotEmpty) 'da ${x['dove']}',
-                _quando(x['quando']?.toString() ?? ''),
-              ].join(' · '), style: const TextStyle(color: kSmorto, fontSize: 11.5)),
-            ]),
+        Wrap(spacing: 2, children: [
+          if (_vista != 'archiviati' && nuovi > 0) _tasto('Segna tutti letti', Icons.done_all_rounded, () => _aggiorna({'tuttiLetti': true})),
+          if (_vista != 'archiviati' && letti > 0) _tasto('Archivia tutti i letti', Icons.archive_outlined, () => _aggiorna({'archiviaLetti': true})),
+          if (_vista == 'archiviati' && archiviati > 0) _tasto('Elimina archiviati', Icons.delete_sweep_outlined, _eliminaArchiviati, colore: _rosso),
+        ]),
+        const SizedBox(height: 6),
+        if (visti.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            child: Text(
+                _vista == 'archiviati'
+                    ? 'Qui finiscono i pareri archiviati: restano nei conteggi e nella media finché non li elimini.'
+                    : 'Nessun parere qui. I nuovi arrivano in cima con il bordo arancione.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: kSmorto, height: 1.35)),
           ),
+        for (final x in visti) _scheda(x),
+        const SizedBox(height: 16),
+        _archivioAutomatico(giorni),
       ]),
     );
   }
+
+  Widget _scheda(Map<String, dynamic> x) {
+    final stato = '${x['stato']}';
+    return Container(
+      key: ValueKey('parere-${x['id']}'),
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(12, 12, 6, 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1B1738),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: stato == 'nuovo' ? kArancio : const Color(0xFF3F3578)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(
+          padding: const EdgeInsets.only(right: 6),
+          child: Row(children: [
+            _stelle((x['stelle'] as num?)?.toInt()),
+            const SizedBox(width: 8),
+            Expanded(child: Text('${_bandiere[x['lingua']] ?? x['lingua']} ${x['nick'] == null ? 'ospite' : '@${x['nick']}'}',
+                overflow: TextOverflow.ellipsis, style: const TextStyle(color: kOroChiaro, fontSize: 12.5, fontWeight: FontWeight.w700))),
+            Text(switch (stato) { 'nuovo' => 'Da leggere', 'letto' => 'Letto', _ => 'Archiviato' },
+                style: TextStyle(color: stato == 'nuovo' ? kArancio : kSmorto, fontSize: 11.5, fontWeight: FontWeight.w700)),
+          ]),
+        ),
+        const SizedBox(height: 6),
+        if ('${x['testo'] ?? ''}'.isNotEmpty)
+          Padding(padding: const EdgeInsets.only(right: 6), child: Text('${x['testo']}', style: const TextStyle(color: kTesto, height: 1.35))),
+        if (x['foto'] == true)
+          TextButton.icon(
+            onPressed: () => _foto(x),
+            icon: const Icon(Icons.image_outlined, color: kCiano, size: 18),
+            label: const Text('Vedi la foto della schermata', style: TextStyle(color: kCiano)),
+          ),
+        const SizedBox(height: 4),
+        Padding(
+          padding: const EdgeInsets.only(right: 6),
+          child: Text([
+            if ('${x['telefono'] ?? ''}'.isNotEmpty) '${x['telefono']}' else if ('${x['sistema'] ?? ''}'.isNotEmpty) '${x['sistema']}',
+            if ('${x['ios'] ?? ''}'.isNotEmpty) 'iOS ${x['ios']}',
+            'v${x['versione']}',
+            if ('${x['dove'] ?? ''}'.isNotEmpty) 'da ${x['dove']}',
+            _quando(x['quando']?.toString() ?? ''),
+          ].join(' · '), style: const TextStyle(color: kSmorto, fontSize: 11.5)),
+        ),
+        Wrap(alignment: WrapAlignment.end, spacing: 0, children: [
+          if (stato == 'nuovo') _tasto('Segna letto', Icons.done_rounded, () => _aggiorna({'id': x['id'], 'stato': 'letto'})),
+          if (stato == 'letto') _tasto('Da leggere', Icons.mark_email_unread_outlined, () => _aggiorna({'id': x['id'], 'stato': 'nuovo'})),
+          if (stato != 'archiviato') _tasto('Archivia', Icons.archive_outlined, () => _aggiorna({'id': x['id'], 'stato': 'archiviato'})),
+          if (stato == 'archiviato') _tasto('Ripristina', Icons.unarchive_outlined, () => _aggiorna({'id': x['id'], 'stato': 'letto'})),
+          _tasto('Elimina', Icons.delete_outline_rounded, () => _elimina(x), colore: _rosso),
+        ]),
+      ]),
+    );
+  }
+
+  /// Fondo della scheda: dopo quanti giorni i pareri letti vanno da soli in archivio (si salva sul server).
+  Widget _archivioAutomatico(int giorni) => Container(
+        padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+        decoration: BoxDecoration(color: const Color(0x991B1738), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF3F3578))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.auto_delete_outlined, color: kOroChiaro, size: 18),
+            const SizedBox(width: 8),
+            const Expanded(child: Text('Archivio automatico', style: TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700))),
+            DropdownButton<int>(
+              value: _giorniScelta.contains(giorni) ? giorni : null,
+              hint: Text('$giorni giorni', style: const TextStyle(color: kTesto)),
+              dropdownColor: const Color(0xFF221C45),
+              underline: const SizedBox.shrink(),
+              style: const TextStyle(color: kTesto, fontSize: 14),
+              items: [for (final g in _giorniScelta) DropdownMenuItem(value: g, child: Text('$g giorni'))],
+              onChanged: (g) {
+                if (g != null) _aggiorna({'giorniArchivio': g});
+              },
+            ),
+          ]),
+          Text(
+            'I pareri letti passano da soli in Archiviati dopo $giorni giorni. Quelli da leggere restano finché non li apri. '
+            'Eliminare è sempre a mano (il server toglie da solo solo i pareri più vecchi di 24 mesi, come dice la privacy).',
+            style: const TextStyle(color: kSmorto, fontSize: 12, height: 1.35),
+          ),
+        ]),
+      );
 }
 
 class _Diagnostica extends StatefulWidget {

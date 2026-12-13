@@ -1,4 +1,5 @@
 import * as Fasce from "./eco/fasce_tornei.js";
+import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
 import { quadro, pannello } from './eco/nuovi.js';
 import * as Rivali from "./eco/rivali.js";
@@ -22,10 +23,12 @@ import * as EcoL from "./eco/ledger.js";
 import * as EcoC from "./eco/config.js";
 import * as EcoP from "./eco/pagamenti.js";
 import * as EcoPub from "./eco/pubblicita.js";
+import * as ConfermaEmail from "./eco/conferma_email.js";
 import { verificaTokenApple, BUNDLE_PREDEFINITO as BUNDLE_APPLE } from "./eco/accesso_apple.js";
 import { rispostaPronta } from "./eco/risposte_pronte.js";
 import { copertineAdmin, immagineCasoAdmin } from "./eco/copertine_casi.js";
 import { runpodFetch, elencoPodCompleto, senzaGpu, usaChiamata } from "./eco/runpod.js";
+import * as Eta from "./eco/eta.js";
 import RISPOSTE from "./eco/risposte.js"; // risposte del catalogo base: solo per i controlli del server, non sono servite al pubblico
 // I segreti stanno su Cloudflare (Settings → Variabili e segreti), non nel codice:
 // AFFINITY_TOKEN (admin, pod) e RUNPOD_API_KEY (accendi/spegni pod).
@@ -744,6 +747,7 @@ function fraseAzioneAdmin(cosa, b) {
   switch (cosa) {
     case "enigma": return "enigma " + id(b.id) + " " + (statoEnigma[b.stato] || "→ " + id(b.stato));
     case "rifai": return "enigma " + id(b.id) + " mandato a rifare";
+    case "interruttori": return Interruttori.frase(b);
     case "elimina": return "enigma " + id(b.id) + " eliminato";
     case "segnala": return "enigma " + id(b.id) + " segnalato";
     case "catalogo-segnala": return "enigma del catalogo " + id(b.id) + " segnalato";
@@ -756,6 +760,7 @@ function fraseAzioneAdmin(cosa, b) {
     case "rinomina": return "rinominato @" + id(b.nick);
     case "blocca": return (b.blocca ? "bloccato @" : "sbloccato @") + id(b.nick);
     case "elimina-account": return "ACCOUNT ELIMINATO @" + id(String(b.nick || "").trim().replace(/^@/, "")) + " (su richiesta del giocatore)";
+    case "email-conferma": return b.premio != null || b.premiValore != null ? "conferma email:" + (b.premio != null ? " premio " + Math.floor(+b.premio) + " monete" : "") + (b.premiValore != null ? " · premi di valore solo con email confermata " + (b.premiValore === true ? "ACCESO" : "spento") : "") : null;
     case "codice-password": return "mandato il codice per una nuova password a @" + id(String(b.nick || "").trim().replace(/^@/, ""));
     case "economia": return Object.keys(b).length ? "economia del gioco modificata" : null;
     case "pubblicita": return Object.keys(b).length ? "pubblicità: " + Object.entries(b).map(([k, v]) => k + " " + id(v)).join(", ") : null;
@@ -764,6 +769,7 @@ function fraseAzioneAdmin(cosa, b) {
     case "programmati": return Object.keys(b).length ? "messaggi programmati modificati" : null;
     case "versione": return "nuova versione annunciata " + id(b.nome);
     case "errori": return b.tutti ? "errori dell'app svuotati" : b.h ? "errore dell'app eliminato" : null;
+    case "pareri": return b.eliminaArchiviati ? "pareri archiviati eliminati" : b.archiviaLetti ? "pareri letti archiviati" : b.id && b.elimina ? "parere eliminato" : b.giorniArchivio !== undefined ? "archivio automatico dei pareri: " + id(b.giorniArchivio) + " giorni" : null;
     case "problemi": return b.eliminaRisolte ? "segnalazioni risolte eliminate" : b.id && b.elimina ? "segnalazione eliminata" : b.id && b.stato ? "problema segnato «" + id(b.stato) + "»" : null;
     case "backup-ora": return "backup fatto a mano";
     case "ripristina": return "RIPRISTINO dal backup " + id(b.data) + (b.nick ? " (solo @" + id(b.nick) + ")" : " (tutto il gioco)");
@@ -3660,6 +3666,10 @@ const pulisciNome = (n) => String(n || "").replace(/[<>\u0000-\u001f]/g, "").tri
 const PAROLE_VIETATE = /(cazz|merd|troia|puttan|stronz|vaffanc|coglion|froci|nazis|hitler|mussolin|porcodio|dioporc|porcamadonn|bastard|zoccol|suicid|porno|stupr|pedofil|vagin|sborr|minchi|terron|ricchion|negro$|negri$)/;
 const okNick = (n) => /^[a-z0-9_.]{3,16}$/.test(n) && !PAROLE_VIETATE.test(n.replace(/[._0-9]/g, ""));
 const nickOccupato = async (tx,nick) => !!(await tx.get("n:"+nick) || await tx.get("rivali:nick:"+nick));
+// Nickname di partenza credibile (mai «giocatore») per chi non ne ha uno: Apple con email nascosta, Google senza parte locale.
+const NICK_NOMI = ["alba","bruno","celeste","dario","edda","fausto","greta","ilario","livia","marco","nadia","oreste","pia","rita","sergio","tina","viola","walter","zeno","agata","bianca","cosimo","delia","emma","gaia","irene","paola","rocco","sofia"];
+const NICK_SEGNI = ["stella","cometa","lanterna","bussola","vela","quercia","corallo","lampo","arco","piuma","orbita","spiga","nube","scintilla"];
+const nickDiPartenza = () => { const r = crypto.getRandomValues(new Uint32Array(2)); return (NICK_NOMI[r[0] % NICK_NOMI.length] + "_" + NICK_SEGNI[r[1] % NICK_SEGNI.length]).slice(0, 16); };
 // Riserva il nickname e registra il profilo nella stessa transazione delle rinomine.
 async function salvaIdentita(st,rec,precedente) {
   return st.transaction(async tx => {
@@ -3738,9 +3748,10 @@ export class Utenti extends DurableObject {
   }
   // Accredito di un regalo nel saldo del server (solo con le scritture attive e se il giocatore ha già il saldo sul server)
   async accreditaRegalo(id, reg, chiave) {
-    if (!reg.monete || !(await EcoU.scrittureAttive(this.ctx.storage)) || !(await this.ctx.storage.get("eco:" + id))) return reg;
-    const r = await EcoL.muovi(this.ctx.storage, id, { chiave: chiave || "regalo:" + id + ":" + reg.id, tipo: "regalo", monete: reg.monete, nota: reg.messaggio }, this.adesso());
-    return r.ok ? { ...reg, accreditato: true } : reg;
+    if (!reg.monete || !(await EcoU.scrittureAttive(this.ctx.storage)) || !(await this.ctx.storage.get("eco:" + id))) { const { tipoLedger, ...pulito } = reg; return pulito; }
+    const { tipoLedger, ...pulito } = reg;
+    const r = await EcoL.muovi(this.ctx.storage, id, { chiave: chiave || "regalo:" + id + ":" + reg.id, tipo: tipoLedger || "regalo", monete: reg.monete, nota: reg.messaggio }, this.adesso());
+    return r.ok ? { ...pulito, accreditato: true } : pulito;
   }
   async sessione(req) {
     const t = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
@@ -3789,6 +3800,47 @@ export class Utenti extends DurableObject {
     return !!r.ok;
   }
 
+  // Conferma dell'email (dicembre 2026): manda il codice di 6 cifre, con i limiti contro gli abusi.
+  // Restituisce { ok, premio } oppure { errore, status }. Nei log mai email né codici.
+  async mandaCodiceConferma(rec, lingua) {
+    const st = this.ctx.storage, lg = ConfermaEmail.lingua(lingua), ora = this.adesso();
+    if (!ConfermaEmail.daConfermare(rec)) return { errore: ConfermaEmail.errore("nonEmail", lg), status: 400 };
+    if (!this.env.EMAIL && !this.env.RESEND_API_KEY) return { errore: ConfermaEmail.errore("nonAttivo", lg), status: 501 };
+    const email = String(rec.email || "").trim().toLowerCase();
+    if (!okMail(email)) return { errore: ConfermaEmail.errore("nonPartita", lg), status: 400 };
+    const prima = await st.get("ec:" + rec.id);
+    if (prima && ora - prima.t < ConfermaEmail.ATTESA_INVIO_MS) return { errore: ConfermaEmail.errore("attendi", lg), status: 429 };
+    const gk = "ecg:" + oggiRoma() + ":" + rec.id, invii = (await st.get(gk)) || 0;
+    if (invii >= ConfermaEmail.INVII_GIORNO) return { errore: ConfermaEmail.errore("limite", lg), status: 429 };
+    await st.put(gk, invii + 1);
+    const { premio } = await ConfermaEmail.config(st);
+    const premioDato = !!(await st.get("ecp:" + rec.id));
+    const codice = ConfermaEmail.nuovoCodice();
+    await st.put("ec:" + rec.id, { h: await ConfermaEmail.impronta(codice, rec.id), t: ora, n: 0, email });
+    const m = ConfermaEmail.testiMail(lg, premioDato ? 0 : premio);
+    const { testo, html } = mailRecupero(m, rec.nick, codice, lg);
+    let partita = false;
+    if (this.env.EMAIL) {
+      try { await this.env.EMAIL.send({ from: { email: "noreply@cindrime.eu", name: "Allusive" }, to: email, subject: m[0], text: testo, html }); partita = true; }
+      catch (e) { console.log("conferma email: Email Sending ha rifiutato l'invio", e && e.code); }
+    } else {
+      const r = await fetch("https://api.resend.com/emails", {
+        method: "POST", headers: { authorization: "Bearer " + this.env.RESEND_API_KEY, "content-type": "application/json" },
+        body: JSON.stringify({ from: this.env.EMAIL_MITTENTE || "Allusive <noreply@cindrime.eu>", to: email, subject: m[0], text: testo, html }),
+      }).catch(() => ({ ok: false, status: 0 }));
+      partita = !!r.ok;
+      if (!partita) console.log("conferma email: Resend ha rifiutato l'invio", r.status);
+    }
+    if (!partita) { await st.delete("ec:" + rec.id); return { errore: ConfermaEmail.errore("nonPartita", lg), status: 502 }; }
+    return { ok: true, premio: premioDato ? 0 : premio };
+  }
+
+  // Elimina un parere con la sua foto (privacy: dal server non resta niente del contenuto).
+  async eliminaParere(id) {
+    await this.ctx.storage.delete("par:" + id);
+    await this.ctx.storage.delete("parf:" + id);
+  }
+
   // Cancellazione completa di un account (richiesta da Apple e dalla privacy): la usano
   // «Elimina account» nell'app e il tasto rosso del pannello admin (quando il giocatore lo chiede al supporto).
   // Restano solo i pareri e le segnalazioni (24 mesi, vedi informativa) e i codici di idempotenza lk: senza dati personali.
@@ -3806,13 +3858,13 @@ export class Utenti extends DurableObject {
     // chiavi «prefisso:id» (e «prefisso:id:…»): profilo, salvataggio, regali, amici, club, economia, oggetti, sfide, rivali…
     const conId = ["badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
       "qualifica-gratis", "blk", "mv", "own", "trm", "tr-invio", "tr-parole", "dinv", "gc", "gcs", "cli", "rivale-attivo", "sfl", "dv", "gw", "mig", "ae",
-      "affinity-plus", "plusm", "nopub", "acc", "acq", "aeacq", "aec", "forziere", "fz", "rg", "rq", "tc", "cielo-duello"];
+      "affinity-plus", "plusm", "nopub", "acc", "acq", "aeacq", "aec", "forziere", "fz", "rg", "rq", "tc", "cielo-duello", "ec", "ecp"];
     for (const pre of conId) {
       via.add(pre + ":" + id);
       for (const [k] of await st.list({ prefix: pre + ":" + id + ":" })) via.add(k);
     }
     // chiavi «prefisso:giorno/settimana:id» (classifiche settimanali e mensili, leghe, contatori del giorno)
-    for (const pre of ["pw:", "pm:", "lgd:", "lgp:", "lgr:", "lgdv:", "bgn:", "rgm:", "weekend:", "aeg:", "qualifica:", "tpg:", "vg:", "pgn:"])
+    for (const pre of ["pw:", "pm:", "lgd:", "lgp:", "lgr:", "lgdv:", "bgn:", "rgm:", "weekend:", "aeg:", "qualifica:", "tpg:", "vg:", "pgn:", "ecg:"])
       for (const [k] of await st.list({ prefix: pre })) if (k.endsWith(":" + id)) via.add(k);
     if (email) { via.add("e:" + email); via.add("rc:" + email); via.add("f:rc-" + email); }
     if (v.email && v.email !== email) via.add("rc:" + v.email);
@@ -3842,7 +3894,7 @@ export class Utenti extends DurableObject {
     return "AFF-" + hex(crypto.getRandomValues(new Uint8Array(6))).toUpperCase();
   }
   async conCodice(u) { if (!u.codice) { u.codice = await this.nuovoCodice(); await this.ctx.storage.put("u:" + u.id, u); await this.ctx.storage.put("c:" + u.codice, u.id); } return u; }
-  pub(u) { return { id: u.id, codice: u.codice, email: u.email, nick: u.nick, nome: u.nome, provider: u.provider || "email", admin: !!u.admin }; }
+  pub(u) { return { id: u.id, codice: u.codice, email: u.email, nick: u.nick, nome: u.nome, provider: u.provider || "email", admin: !!u.admin, emailConfermata: ConfermaEmail.emailVerificata(u) }; }
   async tentativi(chiave) {
     const f = (await this.ctx.storage.get("f:" + chiave)) || { n: 0, t: Date.now() };
     if (Date.now() - f.t > 600000) { f.n = 0; f.t = Date.now(); }
@@ -3861,6 +3913,11 @@ export class Utenti extends DurableObject {
     let b = {};
     if (req.method === "POST") { try { b = JSON.parse(await req.text()); } catch (e) { return J({ errore: "json" }, 400); } }
     if (p === "admin-fasce") return Fasce.impostazioni(st,req,b,TOKEN);
+    // Interruttori del pannello admin (eco/interruttori.js): quelli salvati in questo Durable Object
+    if (p === "admin-interruttori") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
+      return Interruttori.nelDO(st, "utenti", req, b);
+    }
     if (p === "admin-programmati") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
       let l = (await st.get("rprog")) || [];
@@ -3944,6 +4001,14 @@ export class Utenti extends DurableObject {
       if (!await this.mandaCodiceRecupero(email, v, v.lingua)) return J({ errore: "L'email non è partita: riprova tra poco." }, 502);
       return J({ ok: true, nick: v.nick, email });
     }
+    // Conferma dell'email: premio (0-500 monete) e interruttore «premi di valore solo con email confermata» (spento)
+    if (p === "admin-email-conferma") {
+      if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
+      if (b.premio != null || b.premiValore != null) { const r = await ConfermaEmail.salvaConfig(st, b); if (r.errore) return J({ errore: r.errore }, 400); }
+      let account = 0, confermati = 0;
+      for (const [, v] of await st.list({ prefix: "u:" })) if ((v.provider || "email") === "email") { account++; if (v.emailConfermata) confermati++; }
+      return J({ ...(await ConfermaEmail.config(st)), premioMax: ConfermaEmail.PREMIO_MAX, account, confermati });
+    }
     if (p === "admin-regalo") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
       const monete = Math.max(0, Math.min(100000, Math.floor(+b.monete || 0)));
@@ -3990,7 +4055,13 @@ export class Utenti extends DurableObject {
       const inv = String(b.invito || "").trim().toUpperCase(), invId = inv && (await st.get("c:" + inv));
       if (invId) rec.invitatoDa = invId;
       if (!await salvaIdentita(st,rec)) return J({ errore: "Email o nickname già in uso." }, 409);
-      return J({ token: await this.nuovaSessione(id), profilo: this.pub(rec), salvataggio: null });
+      // conferma dell'email: le app nuove chiedono il codice subito (le vecchie non mandano «conferma»)
+      let confermaEmail;
+      if (b.conferma === true) {
+        const r = await this.mandaCodiceConferma(rec, b.lingua);
+        confermaEmail = r.ok ? { inviato: true, premio: r.premio } : { inviato: false, errore: r.errore, premio: (await ConfermaEmail.config(st)).premio };
+      }
+      return J({ token: await this.nuovaSessione(id), profilo: this.pub(rec), salvataggio: null, ...(confermaEmail ? { confermaEmail } : {}) });
     }
     if (p === "entra") {
       const chi = String(b.chi || "").trim().toLowerCase(), pw = String(b.password || "");
@@ -4012,7 +4083,7 @@ export class Utenti extends DurableObject {
       const email = g.email.toLowerCase(); let id = await st.get("e:" + email), nuovo = false, rec;
       if (!id) {
         id = hex(crypto.getRandomValues(new Uint8Array(8))); nuovo = true;
-        let nick = (email.split("@")[0].toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 12) || "giocatore"); if (nick.length < 3) nick += "000";
+        let nick = email.split("@")[0].toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 12); if (nick.length < 3) nick = nickDiPartenza();
         while (await nickOccupato(st,nick)) nick = nick.slice(0, 12) + Math.floor(Math.random() * 9000 + 1000);
         rec = { id, codice: await this.nuovoCodice(), email, nick, nome: pulisciNome(g.given_name || g.name || nick) || nick, creato: new Date().toISOString(), provider: "google" };
         if (!await salvaIdentita(st,rec)) return J({ errore: "Email o nickname già in uso." }, 409);
@@ -4033,8 +4104,8 @@ export class Utenti extends DurableObject {
       if (!id) {
         id = hex(crypto.getRandomValues(new Uint8Array(8))); nuovo = true;
         const email = a.email || ("apple-" + hex(await crypto.subtle.digest("SHA-256", enc(a.sub))).slice(0, 16) + "@privaterelay.appleid.invalid");
-        const base = a.email && !/privaterelay\.appleid\.com$/.test(a.email) ? a.email.split("@")[0] : "giocatore";
-        let nick = (base.toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 12) || "giocatore"); if (nick.length < 3) nick += "000";
+        const base = a.email && !/privaterelay\.appleid\.com$/.test(a.email) ? a.email.split("@")[0] : "";
+        let nick = base.toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 12); if (nick.length < 3) nick = nickDiPartenza();
         while (await nickOccupato(st,nick)) nick = nick.slice(0, 12) + Math.floor(Math.random() * 9000 + 1000);
         rec = { id, codice: await this.nuovoCodice(), email, nick, nome: pulisciNome(b.nome || "") || nick, creato: new Date().toISOString(), provider: "apple", appleSub: a.sub };
         if (!await salvaIdentita(st,rec)) return J({ errore: "Email o nickname già in uso." }, 409);
@@ -4083,28 +4154,80 @@ export class Utenti extends DurableObject {
       const gk = "pgn:" + oggiRoma() + ":" + chi, n = (await st.get(gk)) || 0;
       if (n >= 5) return J({ errore: "Hai già mandato 5 pareri oggi: grazie davvero!" }, 429);
       await st.put(gk, n + 1);
-      const id = new Date().toISOString() + "-" + hex(crypto.getRandomValues(new Uint8Array(3)));
+      const ora = this.adesso();
+      const id = new Date(ora).toISOString() + "-" + hex(crypto.getRandomValues(new Uint8Array(3)));
       const modello = String(b.modello || "").slice(0, 40);
       await st.put("par:" + id, {
         id, nick: s ? s.u.nick : null, stelle: stelle >= 1 && stelle <= 5 ? stelle : null, testo,
         lingua: String(b.lingua || "it").slice(0, 5), modello, telefono: nomeTelefono(modello), ios: String(b.ios || "").slice(0, 20),
         sistema: String(b.sistema || "").slice(0, 80), versione: String(b.versione || "").slice(0, 20), dove: String(b.dove || "").slice(0, 60),
-        foto: !!foto, quando: new Date().toISOString(), stato: "nuovo",
+        foto: !!foto, quando: new Date(ora).toISOString(), stato: "nuovo",
       });
       if (foto) await st.put("parf:" + id, foto);
-      // si tengono gli ultimi 500 pareri (con le loro foto)
-      const tutti = [...(await st.list({ prefix: "par:" })).keys()];
-      for (const k of tutti.slice(0, Math.max(0, tutti.length - 500))) { await st.delete(k); await st.delete("parf:" + k.slice(4)); }
+      // Rete di sicurezza contro gli abusi: oltre 2000 pareri si tolgono i più vecchi tra gli ARCHIVIATI
+      // (mai quelli da leggere o letti). L'eliminazione normale è solo a mano dal pannello.
+      const tutti = await st.list({ prefix: "par:" });
+      if (tutti.size > 2000) {
+        let troppi = tutti.size - 2000;
+        for (const [k, v] of tutti) { if (troppi <= 0) break; if (v.stato === "archiviato") { await this.eliminaParere(k.slice(4)); troppi--; } }
+      }
       return J({ ok: true });
     }
+    // Pannello admin «Pareri dei giocatori»: stati Da leggere (nuovo) → Letto → Archiviato.
+    // I letti si archiviano da soli dopo N giorni (regolabile, chiave parcfg); eliminare è solo a mano,
+    // tranne il limite della privacy (24 mesi). Conteggi e media restano su TUTTI i pareri, archiviati compresi.
     if (p === "admin-pareri") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
       if (b.foto) return J({ foto: (await st.get("parf:" + String(b.foto))) || null });
-      if (b.id && b.stato) { const k = "par:" + String(b.id), v = await st.get(k); if (v) { v.stato = b.stato === "letto" ? "letto" : "nuovo"; await st.put(k, v); } }
-      if (b.tuttiLetti) for (const [k, v] of await st.list({ prefix: "par:" })) if (v.stato === "nuovo") { v.stato = "letto"; await st.put(k, v); }
-      const out = [...(await st.list({ prefix: "par:", reverse: true, limit: 300 })).values()];
-      const votati = out.filter((x) => x.stelle);
-      return J({ pareri: out, nuovi: out.filter((x) => x.stato === "nuovo").length, media: votati.length ? Math.round(10 * votati.reduce((a, x) => a + x.stelle, 0) / votati.length) / 10 : null, votati: votati.length });
+      const ora = this.adesso(), giorno = 86400000;
+      const cfg = (await st.get("parcfg")) || {};
+      if (b.giorniArchivio !== undefined) {
+        const g = Math.round(+b.giorniArchivio);
+        if (g >= 1 && g <= 365) { cfg.giorniArchivio = g; await st.put("parcfg", cfg); }
+      }
+      const giorni = cfg.giorniArchivio || 14;
+      const cambia = async (k, v, stato) => {
+        if (v.stato === stato) return;
+        v.stato = stato;
+        if (stato === "letto") v.lettoIl = new Date(ora).toISOString();
+        if (stato === "archiviato") v.archiviatoIl = new Date(ora).toISOString();
+        if (stato === "nuovo") { delete v.lettoIl; delete v.archiviatoIl; }
+        if (stato === "letto") delete v.archiviatoIl;
+        await st.put(k, v);
+      };
+      if (b.id && b.elimina) await this.eliminaParere(String(b.id));
+      else if (b.id && b.stato) {
+        const k = "par:" + String(b.id), v = await st.get(k);
+        if (v) await cambia(k, v, ["nuovo", "letto", "archiviato"].includes(b.stato) ? b.stato : "nuovo");
+      }
+      let mappa = await st.list({ prefix: "par:" });
+      for (const [k, v] of mappa) {
+        if (b.tuttiLetti && v.stato === "nuovo") await cambia(k, v, "letto");
+        if (b.archiviaLetti && v.stato === "letto") await cambia(k, v, "archiviato");
+        if (b.eliminaArchiviati && v.stato === "archiviato") { await this.eliminaParere(v.id); mappa.delete(k); continue; }
+        // privacy: i pareri restano al massimo 24 mesi
+        if (ora - Date.parse(v.quando) > 730 * giorno) { await this.eliminaParere(v.id); mappa.delete(k); continue; }
+        // archiviazione automatica dei letti (se manca la data di lettura vale quella di arrivo)
+        if (v.stato === "letto" && ora - Date.parse(v.lettoIl || v.quando) > giorni * giorno) await cambia(k, v, "archiviato");
+      }
+      const tutti = [...mappa.values()].reverse();
+      const votati = tutti.filter((x) => x.stelle);
+      const conta = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      for (const x of votati) conta[x.stelle]++;
+      const quanti = (s) => tutti.filter((x) => x.stato === s).length;
+      const archiviati = b.vista === "archiviati";
+      return J({
+        pareri: tutti.filter((x) => (x.stato === "archiviato") === archiviati).slice(0, 300),
+        nuovi: quanti("nuovo"), letti: quanti("letto"), archiviati: quanti("archiviato"), totale: tutti.length,
+        media: votati.length ? Math.round(10 * votati.reduce((a, x) => a + x.stelle, 0) / votati.length) / 10 : null,
+        votati: votati.length, conta, giorniArchivio: giorni,
+      });
+    }
+    // ---- fascia d'età (13/12/2026): anche da ospite (solo il contatore anonimo «sotto i 14»). Vedi eco/eta.js.
+    if (p === "eta") return J(await Eta.rotta(st, await this.sessione(req), b, req.method));
+    if (p === "admin-eta") {
+      if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
+      return J(await Eta.statistiche(st));
     }
     const s = await this.sessione(req);
     if (!s) return J({ errore: "Sessione scaduta: accedi di nuovo." }, 401);
@@ -4123,6 +4246,12 @@ export class Utenti extends DurableObject {
       if (progressi.solo.length < 10) return J({ errore: "Completa prima i dieci enigmi in Solo." }, 403);
       if ((p === "duello-cerca" || p === "duello-crea" || p === "duello-invita" && !b.amichevole) && progressi.vittorie < 10)
         return J({ errore: "Vinci dieci duelli classici per sbloccare la Classificata." }, 403);
+    }
+    // Premi di valore solo con email confermata: interruttore del pannello admin, SPENTO finché Andrei non lo accende.
+    // Vale per i tornei pubblici (quote e montepremi), qualificazioni e finali; mai per i tornei Party tra amici.
+    if (["torneo-crea", "torneo-unisciti", "qualificazione-iscriviti", "finale-iscriviti"].includes(p) && req.method === "POST" && await ConfermaEmail.bloccoPremiValore(st, s.u)) {
+      const party = p === "torneo-crea" ? b.visibilita === "party" : p === "torneo-unisciti" ? (await st.get("tr:" + String(b.id || "")))?.visibilita === "party" : false;
+      if (!party) return J({ errore: ConfermaEmail.errore("serveConferma", b.lingua || s.u.lingua), serveConfermaEmail: true }, 403);
     }
     // I rivali simulati restano un dettaglio dell'admin: per i giocatori sono avversari come gli altri.
     if (p === "rivali-circuito") return s.u.admin ? J(await Rivali.quadro(st,true)) : J({errore:"Solo per gli admin."},403);
@@ -4209,6 +4338,41 @@ export class Utenti extends DurableObject {
         }
       }
       return J({ ok: true });
+    }
+    // ---- conferma dell'email (dicembre 2026): stato, invio del codice, conferma con premio una volta
+    if (p === "email-stato") {
+      const c = await ConfermaEmail.config(st);
+      return J({ confermata: ConfermaEmail.emailVerificata(s.u), daConfermare: ConfermaEmail.daConfermare(s.u), premio: (await st.get("ecp:" + s.id)) ? 0 : c.premio, premiValore: c.premiValore });
+    }
+    if (p === "email-codice") {
+      if (req.method !== "POST") return J({ errore: "metodo" }, 405);
+      const r = await this.mandaCodiceConferma(s.u, b.lingua || s.u.lingua);
+      return r.ok ? J({ ok: true, premio: r.premio }) : J({ errore: r.errore }, r.status);
+    }
+    if (p === "email-conferma") {
+      if (req.method !== "POST") return J({ errore: "metodo" }, 405);
+      const lg = ConfermaEmail.lingua(b.lingua || s.u.lingua);
+      if (!ConfermaEmail.daConfermare(s.u)) return J({ ok: true, confermata: ConfermaEmail.emailVerificata(s.u), premio: 0 });
+      const codice = String(b.codice || "").replace(/\s/g, "");
+      const r = await st.get("ec:" + s.id), ora = this.adesso();
+      if (!r || ora - r.t > ConfermaEmail.DURATA_CODICE_MS || r.n >= ConfermaEmail.TENTATIVI_MAX || r.email !== String(s.u.email || "").trim().toLowerCase())
+        return J({ errore: ConfermaEmail.errore("scaduto", lg) }, 400);
+      if (!/^\d{6}$/.test(codice) || await ConfermaEmail.impronta(codice, s.id) !== r.h) {
+        r.n++; await st.put("ec:" + s.id, r);
+        return J({ errore: ConfermaEmail.errore("sbagliato", lg), tentativi: Math.max(0, ConfermaEmail.TENTATIVI_MAX - r.n) }, 400);
+      }
+      const u = await st.get("u:" + s.id);
+      u.emailConfermata = new Date(ora).toISOString();
+      await st.put("u:" + s.id, u);
+      await st.delete("ec:" + s.id);
+      // premio una volta sola per account (anche se un giorno l'email cambia e va confermata di nuovo)
+      let premio = 0;
+      if (!(await st.get("ecp:" + s.id))) {
+        premio = (await ConfermaEmail.config(st)).premio;
+        await st.put("ecp:" + s.id, { t: u.emailConfermata, premio });
+        if (premio > 0) await this.regalo(s.id, { monete: premio, messaggio: ConfermaEmail.messaggioRegalo(lg), chiave: "email-confermata:" + s.id, tipoLedger: ConfermaEmail.VOCE });
+      }
+      return J({ ok: true, confermata: true, premio, profilo: this.pub(u), saldo: EcoL.vista(await st.get("eco:" + s.id)) });
     }
     if (p === "regali") {
       await this.consegnaProgrammati();
@@ -7520,6 +7684,23 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         });
       }
       if (cosa === "registro") return rac.fetch(new Request("https://x/api/aehtra/log-elenco"));
+      // Interruttori (13/12/2026): tutte le funzioni accendibili in un solo elenco, dovunque siano salvate
+      if (cosa === "interruttori") {
+        const verso = (stub, testa) => (percorso, opz = {}) => stub.fetch(new Request("https://x" + percorso, { ...opz, headers: testa }));
+        const fetchers = {
+          utenti: verso(ut, { "x-admin": TOKEN }),
+          raccolta: verso(rac, { "x-admin": TOKEN }),
+          aspetto: verso(env.ASPETTO.get(env.ASPETTO.idFromName("aspetto")), {}),
+        };
+        if (req.method === "POST") {
+          const corpo = await req.json().catch(() => null);
+          const esito = await Interruttori.cambia(env, fetchers, corpo, chiAdmin);
+          if (esito.errore) return J({ errore: esito.errore }, esito.status || 400);
+          if (fraseRegistro) registraAzioneAdmin(rac, ctx, chiAdmin, fraseRegistro);
+          return J(esito);
+        }
+        return J(await Interruttori.elenco(env, fetchers));
+      }
       const risposta = await (async () => {
       if (cosa === "affinita-anteprima") {
         if (req.method !== "POST") return J({errore:"Usa POST."}, 405);
@@ -7669,6 +7850,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "categorie-esito" && req.method === "POST") return rac.fetch(new Request("https://x/api/categorie-esito", { method: "POST", body: await req.text() }));
       if (cosa === "segnalazione-chiudi" && req.method === "POST") return rac.fetch(new Request("https://x/api/segnalazioni", { method: "POST", body: await req.text() }));
       if ((cosa === "elimina-account" || cosa === "codice-password") && req.method === "POST") return ut.fetch(new Request("https://x/api/acc/admin-" + cosa, { method: "POST", body: await req.text(), headers: { "x-admin": TOKEN } }));
+      if (cosa === "email-conferma") return ut.fetch(new Request("https://x/api/acc/admin-email-conferma", { method: "POST", body: req.method === "POST" ? await req.text() : "{}", headers: { "x-admin": TOKEN } }));
       if ((cosa === "rinomina" || cosa === "blocca") && req.method === "POST") return ut.fetch(new Request("https://x/api/acc/admin-" + cosa, { method: "POST", body: await req.text(), headers: { "x-admin": TOKEN } }));
       if (cosa === "cruscotto") {
         const s = await (await rac.fetch(new Request("https://x/api/statistiche"))).json();
@@ -7676,7 +7858,9 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         const settimana = new Set(); let monete = 0, nuovi7 = 0;
         const limite = new Date(Date.now() - 7 * 86400000).toISOString();
         for (const x of u.utenti) { if (x.app) monete += +x.app.monete || 0; if (String(x.creato) >= limite) nuovi7++; if (String(x.salvataggio) >= limite) settimana.add(x.nick); }
-        return J({ ...s, registrati: u.totale, nuovi7, attivi7: settimana.size, monete });
+        // fasce d'età: solo conteggi (eco/eta.js)
+        const eta = await ut.fetch(new Request("https://x/api/acc/admin-eta", { method: "POST", body: "{}", headers: { "x-admin": TOKEN } })).then((r) => r.json()).catch(() => null);
+        return J({ ...s, registrati: u.totale, nuovi7, attivi7: settimana.size, monete, eta });
       }
       if (cosa === "backup-elenco") return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/elenco"));
       if (cosa === "backup-ora" && req.method === "POST") return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/backup", { method: "POST", body: JSON.stringify({ data: oggiRoma() + "-" + new Date().toISOString().slice(11, 16).replace(":", "") }) }));

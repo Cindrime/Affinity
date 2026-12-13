@@ -1,5 +1,9 @@
 import '../widget/sigillo_stellare.dart';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
+import 'package:flutter/services.dart' show rootBundle;
+import '../servizi/grafica_nuova.dart';
+import '../widget/icona_ricompensa.dart';
 import 'package:flutter/material.dart';
 import '../servizi/account.dart';
 import '../servizi/dati.dart';
@@ -64,9 +68,34 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
   bool get _conVideo => widget.gioco.pubblicita.regole.value.guadagni;
   bool get _gratisOggi => _p.ruotaGiorno != Progressi.giorno(DateTime.now());
 
+  /// Grafica nuova degli spicchi (moneta, gettone, scudo, cornice): caricate una volta per il pittore.
+  Map<String, ui.Image> _immagini = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    _caricaImmagini();
+  }
+
+  Future<void> _caricaImmagini() async {
+    final trovate = <String, ui.Image>{};
+    for (final p in _Ruota.percorsi) {
+      if (!GraficaNuova.c(p)) continue;
+      try {
+        final dati = await rootBundle.load(p);
+        final codec = await ui.instantiateImageCodec(dati.buffer.asUint8List());
+        trovate[p] = (await codec.getNextFrame()).image;
+      } catch (_) {/* resta il disegno di prima */}
+    }
+    if (mounted && trovate.isNotEmpty) setState(() => _immagini = trovate);
+  }
+
   @override
   void dispose() {
     _c.dispose();
+    for (final i in _immagini.values) {
+      i.dispose();
+    }
     super.dispose();
   }
 
@@ -212,7 +241,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                             child: Image.asset('assets/grafica/arte/ruota_astrale.webp', width:lato,height:lato),
                             builder: (_, child) {
                               final angolo = _da + (_a-_da)*Curves.easeOutCubic.transform(_c.value);
-                              return CustomPaint(foregroundPainter:_Ruota(_vinto,angolo),
+                              return CustomPaint(foregroundPainter:_Ruota(_vinto,angolo,_immagini),
                                 child:Transform.rotate(angle:angolo,child:child));
                             },
                           ),
@@ -350,7 +379,22 @@ class _PuntaRuota extends CustomPainter {
 class _Ruota extends CustomPainter {
   final int? vinto;
   final double rotazione;
-  const _Ruota(this.vinto,this.rotazione);
+  final Map<String, ui.Image> immagini;
+  const _Ruota(this.vinto,this.rotazione,this.immagini);
+
+  static const _cornice = 'assets/grafica/cornici/cornice_galassia.png';
+  static final percorsi = [
+    percorsoRicompensa(Bottino.moneta), percorsoRicompensa(Bottino.gettone),
+    percorsoRicompensa(Bottino.scudo), _cornice,
+  ];
+
+  /// L'immagine nuova dello spicchio i (stesso ordine di premiRuota), se è stata caricata.
+  ui.Image? _figura(int i) => immagini[switch (i) {
+        1 || 5 => percorsoRicompensa(Bottino.gettone),
+        3 => percorsoRicompensa(Bottino.scudo),
+        7 => _cornice,
+        _ => percorsoRicompensa(Bottino.moneta),
+      }];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -383,7 +427,12 @@ class _Ruota extends CustomPainter {
         7 => const Incisione(Emblema.cornice, Color(0xFFE2A7FF)),
         _ => null,
       };
-      if (sigillo == null) {
+      if (_figura(i) case final img?) {
+        // grafica nuova: un filo più grande, le immagini dipinte hanno margine trasparente
+        final dentro = Rect.fromLTWH(-lato * .12, -lato * .12, lato * 1.24, lato * 1.24);
+        canvas.drawImageRect(img, Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()), dentro,
+            Paint()..filterQuality = FilterQuality.medium);
+      } else if (sigillo == null) {
         const MonetaCosmica().paint(canvas, Size.square(lato));
       } else {
         sigillo.paint(canvas, Size.square(lato));
@@ -407,7 +456,7 @@ class _Ruota extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Ruota old) => old.vinto != vinto || old.rotazione != rotazione;
+  bool shouldRepaint(_Ruota old) => old.vinto != vinto || old.rotazione != rotazione || old.immagini != immagini;
 }
 
 /// Scintille che seguono il giro e si spengono all'atterraggio.

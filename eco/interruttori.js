@@ -1,0 +1,196 @@
+// Elenco unico degli interruttori di Allusive (13/12/2026, richiesta di Andrei: «tutte le cose che posso
+// accendere e spegnere in un posto facile da trovare»). Il pannello admin («Impostazioni › Interruttori»)
+// legge e cambia da qui OGNI funzione accendibile, dovunque sia salvata:
+//   - "aspetto":  regole del manifesto (funzioni.<nome>, serie.notifiche…) lette dall'app all'avvio
+//   - "utenti":   configurazioni nel Durable Object Utenti (fasce, eventi, badge, sfida, pubblicità, monete…)
+//   - "raccolta": configurazioni nel Durable Object Raccolta (espansioni, Surrexi…)
+//   - "ambiente": variabili del Worker su Cloudflare (solo lettura: si cambiano dalla dashboard)
+// REGOLA (docs/INTERRUTTORI.md): chi aggiunge una funzione accendibile aggiunge qui la sua voce.
+// Voci con `inArrivo`: la funzione è in una PR non ancora unita; il pannello la mostra spenta e bloccata.
+// Chi unisce quella PR toglie `inArrivo` (e controlla chiave e campo).
+
+import baseEventi from "./eventi_5a.json" with { type: "json" };
+import baseSfida from "./sfida_diretta.json" with { type: "json" };
+
+export const SEZIONI = [
+  { id: "gioco", nome: "Modalità di gioco", nota: "Carte delle modalità: spenta = la carta sparisce per tutti al prossimo avvio dell'app." },
+  { id: "giocatori", nome: "Nuovi giocatori e serie", nota: "Prima partita guidata, salvaserie e promemoria." },
+  { id: "eventi", nome: "Eventi e tornei", nota: "Calendario, tornei, badge e sfide." },
+  { id: "guadagni", nome: "Monete, guadagni e pubblicità", nota: "Tutto ciò che tocca monete e soldi veri. Le voci delicate chiedono conferma." },
+  { id: "contenuti", nome: "Contenuti e Surrexi", nota: "Espansioni nello Shop e servizi di Surrexi per i giocatori." },
+  { id: "tecnico", nome: "Avanzate", nota: "Impostazioni tecniche del server." },
+];
+
+// pannello = sezione admin con le impostazioni di dettaglio (stesso nome della voce nella home admin)
+const carta = (nome, titolo, cosa) => ({
+  id: "funzioni." + nome, sezione: "gioco", nome: titolo, cosa, dove: "aspetto", chiave: "funzioni." + nome, predefinito: true,
+});
+
+export const INTERRUTTORI = [
+  // ---------------------------------------------------------------- modalità (carte di modalita_hub.dart)
+  carta("detective", "Detective", "Carta «Detective»: i gialli di Surrexi."),
+  carta("avventura", "Avventura", "Carta «Avventura»: mondi e costellazioni."),
+  carta("categorie", "Categorie", "Carta «Categorie» in «Altri modi di giocare»."),
+  carta("lampo", "Lampo", "Carta «Lampo»: 90 secondi con serie e bonus."),
+  carta("allenamento", "Allenamento", "Carta «Allenamento» sui punti deboli."),
+  carta("enigma_settimana", "Enigma della settimana", "Carta dell'enigma creato da un giocatore."),
+  carta("al_contrario", "Al contrario", "Carta «Al contrario»: il giocatore dà gli indizi, Surrexi indovina."),
+  carta("filo", "Filo", "Minigioco «Filo»."),
+  carta("catena", "Catena", "Minigioco «Catena»."),
+  carta("intruso", "Intruso", "Minigioco «Intruso»."),
+  carta("ponte", "Ponte", "Minigioco «Ponte»."),
+  carta("ordina", "Ordina", "Minigioco «Ordina»."),
+  carta("svela", "Svela", "Minigioco «Svela»."),
+  carta("mappa", "Mappa", "Carta «Mappa» delle parole della community."),
+  carta("raccolta", "Raccolta", "Carta «Raccolta»: stelle, temi e parole."),
+  carta("bacheca", "Bacheca", "Carta «Bacheca»: premi e traguardi."),
+  carta("diario", "Diario di Surrexi", "Carta «Diario di Surrexi»."),
+
+  // ---------------------------------------------------------------- nuovi giocatori e serie (PR 203)
+  { id: "funzioni.primi_guidati", sezione: "giocatori", nome: "Prima partita guidata", cosa: "Chi installa l'app gioca una prima partita facile e accompagnata.", dove: "aspetto", chiave: "funzioni.primi_guidati", predefinito: true, pannello: "Aspetto, premi e negozio" },
+  { id: "primi.consigli", sezione: "giocatori", nome: "Consigli di Surrexi nella prima partita", cosa: "Frasi brevi che spiegano cosa fare durante la prima partita.", dove: "aspetto", chiave: "primi.consigli", predefinito: true, pannello: "Aspetto, premi e negozio" },
+  { id: "funzioni.salvaserie", sezione: "giocatori", nome: "Salvaserie", cosa: "Avviso nella Home e frase a fine Daily per non perdere la serie.", dove: "aspetto", chiave: "funzioni.salvaserie", predefinito: true, pannello: "Aspetto, premi e negozio" },
+  { id: "serie.notifiche", sezione: "giocatori", nome: "Serie nel promemoria serale", cosa: "La notifica della sera dice a che punto è la serie del giocatore.", dove: "aspetto", chiave: "serie.notifiche", predefinito: true, pannello: "Aspetto, premi e negozio" },
+  { id: "conferma-email.premiValore", sezione: "giocatori", nome: "Premi di valore solo con email confermata", cosa: "Chi non ha confermato l'email non riceve i premi di valore.", dove: "utenti", chiave: "cfg:email-conferma", campo: "premiValore", predefinito: false, delicato: true },
+  { id: "funzioni.domanda_eta", sezione: "giocatori", nome: "Domanda sull'età", cosa: "Dopo 3 partite il giocatore sceglie una volta la sua fascia d'età (serve per il tono dei coach); si cambia da Impostazioni.", dove: "aspetto", chiave: "funzioni.domanda_eta", predefinito: false },
+  { id: "funzioni.avviso_genitori", sezione: "giocatori", nome: "Avviso genitori nella registrazione", cosa: "Chi dice di avere meno di 14 anni vede un avviso per chiedere a un genitore (non blocca nulla).", dove: "aspetto", chiave: "funzioni.avviso_genitori", predefinito: false },
+
+  // ---------------------------------------------------------------- eventi e tornei (Codex 5A/6A, PR 209 e 216)
+  { id: "fasce", sezione: "eventi", nome: "Tornei per fuso orario", cosa: "Chi gioca dalle Americhe vede le qualificazioni nelle fasce Est, Ovest e Sud invece che all'ora di Roma.", dove: "utenti", chiave: "cfg:fasce:v1", campo: "attivo", base: { versione: 1 }, predefinito: false, delicato: true },
+  { id: "eventi", sezione: "eventi", nome: "Calendario eventi", cosa: "Mostra ai giocatori gli eventi programmati (ognuno va anche acceso nel calendario).", dove: "utenti", chiave: "eventi:v1", campo: "attivo", base: baseEventi, predefinito: false, delicato: true },
+  { id: "badge", sezione: "eventi", nome: "Badge automatici", cosa: "Il server assegna da solo i badge (podi, tornei vinti, traguardi) quando si raggiungono.", dove: "utenti", chiave: "config:badge6", campo: "attivo", base: { version: 1 }, predefinito: false, delicato: true },
+  { id: "sfida-diretta", sezione: "eventi", nome: "Sfida diretta dal link", cosa: "Chi apre un link di sfida da ospite gioca subito l'enigma, senza l'introduzione.", dove: "utenti", chiave: "config:sfida-diretta", campo: "attivo", base: baseSfida, predefinito: false },
+  { id: "parola-settimana", sezione: "eventi", nome: "Parola della settimana", cosa: "Calendario della parola della settimana.", dove: "utenti", inArrivo: "PR 321", predefinito: false },
+
+  // ---------------------------------------------------------------- monete, guadagni e pubblicità
+  { id: "monete.scritture", sezione: "guadagni", nome: "Operazioni con monete", cosa: "Guadagni e spese di monete registrati dal server. Spento = niente acquisti con monete, premi né regali.", dove: "utenti", chiave: "cfg:eco", campo: "scritture", predefinito: false, delicato: true },
+  { id: "pubblicita.guadagni", sezione: "guadagni", nome: "Guadagni (interruttore generale)", cosa: "Pubblicità e acquisti in euro. Spento = tutto nascosto nell'app e rifiutato dal server.", dove: "utenti", chiave: "cfg:pubblicita", campo: "guadagni", predefinito: false, delicato: true, pannello: "Guadagni e pubblicità" },
+  { id: "pagamenti", sezione: "guadagni", nome: "Acquisti con soldi veri", cosa: "Accetta gli acquisti dell'App Store. Funziona solo se anche «Guadagni» è acceso.", dove: "utenti", chiave: "cfg:pagamenti", campo: "attivi", predefinito: false, delicato: true },
+  { id: "pubblicita.senzaPubblicita", sezione: "guadagni", nome: "Offerta «Togli pubblicità»", cosa: "L'offerta si vede nel negozio (serve «Guadagni» acceso).", dove: "utenti", chiave: "cfg:pubblicita", campo: "senzaPubblicita", predefinito: true, pannello: "Guadagni e pubblicità" },
+  { id: "pubblicita.video", sezione: "guadagni", nome: "Video con premio", cosa: "Interruttore di tutti i video scelti dal giocatore in cambio di un premio.", dove: "utenti", chiave: "cfg:pubblicita", campo: "video", predefinito: true, pannello: "Guadagni e pubblicità" },
+  { id: "pubblicita.premioIndizio", sezione: "guadagni", nome: "Video: indizio extra", cosa: "Un indizio in più in partita guardando un video (mai nel Daily).", dove: "utenti", chiave: "cfg:pubblicita", campo: "premioIndizio", predefinito: true, pannello: "Guadagni e pubblicità" },
+  { id: "pubblicita.premioScudo", sezione: "guadagni", nome: "Video: scudo della serie", cosa: "Uno scudo serie al giorno guardando un video.", dove: "utenti", chiave: "cfg:pubblicita", campo: "premioScudo", predefinito: true, pannello: "Guadagni e pubblicità" },
+  { id: "pubblicita.premioDoppioDaily", sezione: "guadagni", nome: "Video: doppio premio Daily", cosa: "Dopo il Daily vinto le monete raddoppiano con un video.", dove: "utenti", chiave: "cfg:pubblicita", campo: "premioDoppioDaily", predefinito: true, pannello: "Guadagni e pubblicità" },
+  { id: "pubblicita.premioRuota", sezione: "guadagni", nome: "Video: giro della Ruota", cosa: "Un giro in più della Ruota delle stelle al giorno con un video.", dove: "utenti", chiave: "cfg:pubblicita", campo: "premioRuota", predefinito: true, pannello: "Guadagni e pubblicità" },
+  { id: "pubblicita.interstiziali", sezione: "guadagni", nome: "Annunci tra una partita e l'altra", cosa: "Annunci a tutto schermo rari (regole di frequenza in «Guadagni e pubblicità»).", dove: "utenti", chiave: "cfg:pubblicita", campo: "interstiziali", predefinito: false, delicato: true, pannello: "Guadagni e pubblicità" },
+  { id: "pubblicita.saltaDopoVideo", sezione: "guadagni", nome: "Niente annuncio dopo un video", cosa: "Se il giocatore ha appena visto un video con premio, il prossimo annuncio salta.", dove: "utenti", chiave: "cfg:pubblicita", campo: "saltaDopoVideo", predefinito: true, pannello: "Guadagni e pubblicità" },
+
+  // ---------------------------------------------------------------- contenuti e Surrexi
+  { id: "espansioni.auto", sezione: "contenuti", nome: "Bozze automatiche delle espansioni", cosa: "Quando ci sono abbastanza enigmi il server prepara una bozza di espansione.", dove: "raccolta", chiave: "cfg:espansioni", campo: "auto", predefinito: false, pannello: "Espansioni" },
+  { id: "espansioni.pubblicaDaSola", sezione: "contenuti", nome: "Espansioni nello Shop da sole", cosa: "Gli album completi vanno nello Shop senza la tua pubblicazione (le avventure no).", dove: "raccolta", chiave: "cfg:espansioni", campo: "pubblicaDaSola", predefinito: true, pannello: "Espansioni" },
+  { id: "surrexi.creazioni", sezione: "contenuti", nome: "Creazioni di Surrexi", cosa: "Enigma infinito e «Fai scrivere un caso» del Detective, visibili solo se Mira li sa fare.", dove: "raccolta", chiave: "cfg:surrexi-giocatori", campo: "creazioni", predefinito: false, pannello: "Surrexi" },
+  { id: "surrexi.fuori", sezione: "contenuti", nome: "Surrexi fuori servizio", cosa: "Acceso = i giocatori vedono «Surrexi è fuori servizio» e i messaggi non si consumano.", dove: "raccolta", chiave: "cfg:aethra-fuori", campo: "fuori", predefinito: false, delicato: true, pannello: "Surrexi" },
+
+  // ---------------------------------------------------------------- avanzate
+  { id: "pagamenti.sandbox", sezione: "tecnico", nome: "Accetta acquisti di prova", cosa: "Acquisti di prova (TestFlight, sandbox Apple). Da tenere spento quando l'app è sullo store.", dove: "utenti", chiave: "cfg:pagamenti", campo: "sandbox", predefinito: false, delicato: true },
+  { id: "ambiente.saghe", sezione: "tecnico", nome: "Saghe Detective in arrivo da sole", cosa: "Gli episodi delle saghe entrano da soli tra i casi da approvare. Si cambia su Cloudflare (SAGHE_SPENTE).", dove: "ambiente", variabile: "SAGHE_SPENTE", inverso: true, predefinito: true },
+  { id: "ambiente.condivisione", sezione: "tecnico", nome: "Pagine di condivisione", cosa: "Pagine pubbliche per condividere risultati. Si cambia su Cloudflare (ALLUSIVE_CONDIVISIONE_ATTIVA = 1).", dove: "ambiente", variabile: "ALLUSIVE_CONDIVISIONE_ATTIVA", uguale: "1", predefinito: false },
+];
+
+export const perId = new Map(INTERRUTTORI.map((x) => [x.id, x]));
+const MESSAGGIO_FUORI = "Surrexi è fuori servizio per un po'. I tuoi messaggi non vengono consumati: riprova più tardi.";
+
+// Regola del manifesto valida adesso (rispetta dal/al come AspettoRemoto nell'app)
+function regolaAttiva(regole, chiave, ora) {
+  const r = regole && regole[chiave];
+  if (!r || typeof r !== "object") return null;
+  if (r.dal && Date.parse(r.dal) > ora) return null;
+  if (r.al && Date.parse(r.al) <= ora) return null;
+  return r;
+}
+
+// ---------------------------------------------------------------- dentro un Durable Object (Utenti o Raccolta)
+// GET  → { valori: { id: true|false|null } }   (null = mai impostato: vale il predefinito)
+// POST { id, acceso, chi } → scrive solo il campo di quell'interruttore, senza toccare il resto
+export async function nelDO(st, dove, req, b, ora = Date.now()) {
+  const voci = INTERRUTTORI.filter((x) => x.dove === dove && !x.inArrivo);
+  if (req.method === "POST") {
+    const v = perId.get(String(b && b.id || ""));
+    if (!v || v.dove !== dove || v.inArrivo) return Response.json({ errore: "Interruttore sconosciuto." }, { status: 400 });
+    if (typeof b.acceso !== "boolean") return Response.json({ errore: "Serve acceso: true o false." }, { status: 400 });
+    const prima = (await st.get(v.chiave)) || {};
+    const dopo = { ...(v.base || {}), ...prima, [v.campo]: b.acceso };
+    const quando = new Date(ora).toISOString(), chi = String(b.chi || "admin").slice(0, 40);
+    // stessi registri delle rotte di prima: l'audit delle monete e «chi/quando» di Surrexi ed espansioni
+    if (v.chiave === "cfg:eco") dopo.audit = [...(prima.audit || []), { t: quando, chi, scritture: b.acceso, nota: "Interruttori del pannello" }].slice(-50);
+    if (v.chiave === "cfg:aethra-fuori") { dopo.messaggio = b.acceso ? prima.messaggio || MESSAGGIO_FUORI : ""; dopo.t = quando; dopo.chi = chi; }
+    if (v.chiave === "cfg:surrexi-giocatori") { dopo.t = quando; dopo.chi = chi; }
+    if (v.chiave === "cfg:espansioni") { dopo.da = chi; dopo.t = quando; }
+    await st.put(v.chiave, dopo);
+    const storia = (await st.get("interruttori:storia")) || {};
+    storia[v.id] = { quando, chi };
+    await st.put("interruttori:storia", storia);
+  }
+  const chiavi = [...new Set(voci.map((x) => x.chiave))];
+  const letti = chiavi.length ? await st.get(chiavi) : new Map();
+  const valori = {};
+  for (const v of voci) {
+    const c = letti.get(v.chiave);
+    valori[v.id] = c && typeof c[v.campo] === "boolean" ? c[v.campo] : null;
+  }
+  return Response.json({ valori, storia: (await st.get("interruttori:storia")) || {} });
+}
+
+// ---------------------------------------------------------------- dal Worker (rotta /api/gestione/interruttori)
+// fetchers = { utenti, raccolta, aspetto }: funzioni (percorso, opzioni) → Promise<Response> verso i Durable Object
+export async function elenco(env, { utenti, raccolta, aspetto }, ora = Date.now()) {
+  const leggi = async (p) => { try { const r = await p; return r.ok ? await r.json() : null; } catch (e) { return null; } };
+  const [u, r, m] = await Promise.all([
+    leggi(utenti("/api/acc/admin-interruttori")),
+    leggi(raccolta("/api/eco-int/interruttori")),
+    leggi(aspetto("/manifesto")),
+  ]);
+  const voci = INTERRUTTORI.map((v) => {
+    let valore = null, quando = null, chi = null, letto = true;
+    if (v.inArrivo) valore = null;
+    else if (v.dove === "aspetto") {
+      if (!m) letto = false;
+      const r0 = regolaAttiva(m && m.regole, v.chiave, ora);
+      if (r0 && typeof r0.valore === "boolean") { valore = r0.valore; quando = r0.quando || null; chi = r0.chi || null; }
+    } else if (v.dove === "ambiente") {
+      const x = env[v.variabile];
+      valore = v.inverso ? !x : v.uguale != null ? x === v.uguale : !!x;
+    } else {
+      const fonte = v.dove === "utenti" ? u : r;
+      if (!fonte) letto = false;
+      valore = fonte && fonte.valori ? fonte.valori[v.id] ?? null : null;
+      const s = fonte && fonte.storia && fonte.storia[v.id];
+      if (s) { quando = s.quando; chi = s.chi; }
+    }
+    const acceso = valore == null ? v.predefinito : valore;
+    return {
+      id: v.id, sezione: v.sezione, nome: v.nome, cosa: v.cosa, acceso, predefinito: v.predefinito,
+      cambiato: acceso !== v.predefinito, quando, chi, delicato: !!v.delicato,
+      modificabile: !v.inArrivo && v.dove !== "ambiente" && letto,
+      ...(v.inArrivo ? { inArrivo: v.inArrivo } : {}),
+      ...(v.dove === "ambiente" ? { cloudflare: v.variabile } : {}),
+      ...(!letto ? { nonLetto: true } : {}),
+      ...(v.pannello ? { pannello: v.pannello } : {}),
+    };
+  });
+  return { sezioni: SEZIONI, voci, aggiornato: new Date(ora).toISOString() };
+}
+
+export async function cambia(env, fetchers, b, chi, ora = Date.now()) {
+  const v = perId.get(String(b && b.id || ""));
+  if (!v) return { errore: "Interruttore sconosciuto.", status: 400 };
+  if (typeof b.acceso !== "boolean") return { errore: "Serve acceso: true o false.", status: 400 };
+  if (v.inArrivo) return { errore: "Questa funzione arriva con la " + v.inArrivo + ": non è ancora nel gioco.", status: 409 };
+  if (v.dove === "ambiente") return { errore: "Si cambia dalla dashboard di Cloudflare (" + v.variabile + ").", status: 409 };
+  const corpo = JSON.stringify({ id: v.id, acceso: b.acceso, chi });
+  let r;
+  if (v.dove === "aspetto") {
+    r = await fetchers.aspetto("/approva-regola", { method: "POST", body: JSON.stringify({ tipo: "regola", chiave: v.chiave, valore: b.acceso, chi }) });
+  } else {
+    r = await (v.dove === "utenti" ? fetchers.utenti("/api/acc/admin-interruttori", { method: "POST", body: corpo })
+      : fetchers.raccolta("/api/eco-int/interruttori", { method: "POST", body: corpo }));
+  }
+  if (!r.ok) return { errore: "Il server non ha salvato l'interruttore (" + r.status + ").", status: 502 };
+  return { ok: true, voce: (await elenco(env, fetchers, ora)).voci.find((x) => x.id === v.id) };
+}
+
+// Frase del registro azioni
+export const frase = (b) => {
+  const v = perId.get(String(b && b.id || ""));
+  return v && typeof b.acceso === "boolean" ? "interruttore «" + v.nome + "» " + (b.acceso ? "ACCESO" : "spento") : null;
+};

@@ -9,6 +9,11 @@ class CartaPortale extends StatelessWidget {
   final double larghezza, altezza;
   final Color accento;
   final String? immagine;
+  /// Immagine (e punto da inquadrare) quando la carta occupa tutta la riga perché è rimasta da sola (vedi [CartaLarga]).
+  final String? immagineLarga;
+  final Alignment allineamentoLarga;
+  /// Pallino dell'icona in alto a destra invece che a sinistra (quando a sinistra c'è un pezzo importante dell'immagine).
+  final bool iconaADestra;
 
   const CartaPortale({
     super.key,
@@ -20,16 +25,23 @@ class CartaPortale extends StatelessWidget {
     this.altezza = 156,
     this.accento = kOroChiaro,
     this.immagine,
+    this.immagineLarga,
+    this.allineamentoLarga = Alignment.center,
+    this.iconaADestra = false,
   });
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+  Widget build(BuildContext context) {
+    final larga = context.dependOnInheritedWidgetOfExactType<CartaLarga>() != null;
+    final foto = larga ? (immagineLarga ?? immagine) : immagine;
+    return TweenAnimationBuilder<double>(
     tween: Tween(begin: .96, end: 1),
     duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ? Duration.zero : const Duration(milliseconds: 460),
     curve: Curves.easeOutBack,
     builder: (context, scala, child) => Transform.scale(scale: scala, child: child),
     child: SizedBox(
-    width: larghezza,
+    // larga: tutta la riga (la Wrap la limita alla sua larghezza)
+    width: larga ? double.infinity : larghezza,
     height: altezza + (MediaQuery.textScalerOf(context).scale(16) - 16).clamp(0, double.infinity) * 4,
     child: Material(
       color: Colors.transparent,
@@ -44,7 +56,8 @@ class CartaPortale extends StatelessWidget {
             gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
               colors: [accento.withValues(alpha: .40), const Color(0xF32A214D), const Color(0xF010102A)]),
             image: DecorationImage(
-              image: AssetImage(immagine ?? kImgArte(context.findAncestorWidgetOfExactType<Cosmo>()?.scena ?? 'atlante')), fit: BoxFit.cover,
+              image: AssetImage(foto ?? kImgArte(context.findAncestorWidgetOfExactType<Cosmo>()?.scena ?? 'atlante')), fit: BoxFit.cover,
+              alignment: larga && immagineLarga != null ? allineamentoLarga : Alignment.center,
             ),
             boxShadow: [
               BoxShadow(color: accento.withValues(alpha: .22), blurRadius: 20, spreadRadius: 1, offset: const Offset(0, 7)),
@@ -55,16 +68,16 @@ class CartaPortale extends StatelessWidget {
             Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
               gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                colors: [Color(0x00101428), Color(0x25101428), Color(0xEA101B34), Color(0xFF101325)],
-                stops: [0, .35, .72, 1])))),
+                colors: [Color(0x00101428), Color(0x10101428), Color(0xCC101B34), Color(0xF2101325)],
+                stops: [0, .40, .76, 1])))),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Container(width: 35, height: 35,
+                Align(alignment: iconaADestra ? Alignment.centerRight : Alignment.centerLeft, child: Container(width: 35, height: 35,
                   decoration: BoxDecoration(shape: BoxShape.circle,
                     gradient: RadialGradient(colors: [accento.withValues(alpha: .95), accento.withValues(alpha: .12)]),
                     border: Border.all(color: accento.withValues(alpha: .9))),
-                  child: Icon(icona, color: Colors.white, size: 18)),
+                  child: Icon(icona, color: Colors.white, size: 18))),
                 const Spacer(),
                 // «Abenteuer» non si spezza in «Abenteue-r»: la parola si stringe un po'
                 ParoleIntere(titolo, righe: 2, allineamento: TextAlign.start,
@@ -83,13 +96,24 @@ class CartaPortale extends StatelessWidget {
     ),
     ),
   );
+  }
+}
+
+/// Avvolge una [CartaPortale] rimasta da sola nell'ultima riga: la carta prende tutta la riga
+/// invece di lasciare un buco accanto.
+class CartaLarga extends InheritedWidget {
+  const CartaLarga({super.key, required super.child});
+  @override
+  bool updateShouldNotify(CartaLarga old) => false;
 }
 
 class SezionePortale extends StatelessWidget {
   final String titolo;
   final String? descrizione;
   final List<Widget> figli;
-  const SezionePortale({super.key, required this.titolo, this.descrizione, required this.figli});
+  /// Con un numero dispari di carte su due colonne l'ultima prende tutta la riga (niente buco a destra).
+  final bool ultimaLarga;
+  const SezionePortale({super.key, required this.titolo, this.descrizione, required this.figli, this.ultimaLarga = false});
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -122,7 +146,10 @@ class SezionePortale extends StatelessWidget {
         Text(descrizione!, style: const TextStyle(color: kSmorto, fontSize: 12)),
       ],
       const SizedBox(height: 9),
-      Wrap(spacing: 10, runSpacing: 10, children: figli),
+      Wrap(spacing: 10, runSpacing: 10, children: [
+        for (var i = 0; i < figli.length; i++)
+          ultimaLarga && figli.length.isOdd && i == figli.length - 1 ? CartaLarga(child: figli[i]) : figli[i],
+      ]),
     ]),
   );
 }
