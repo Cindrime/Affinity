@@ -31,6 +31,7 @@ import 'tema_festa.dart';
 import '../tema.dart';
 import '../widget/collezione.dart';
 import 'lingua.dart';
+import 'indirizzo_server.dart';
 
 /// Archivio sul telefono.
 class ArchivioTelefono implements Archivio {
@@ -646,7 +647,7 @@ class Gioco {
           if (m == null) {
             // non c'è o è rovinato: si scarica di nuovo
             Future<List<int>?> prendi(String f) async {
-              for (final s in [server, Server(base: 'https://affinity.sascau1607.workers.dev')]) {
+              for (final s in [server, Server(base: kServerRiserva)]) {
                 for (var prova = 0; prova < 2; prova++) {
                   try {
                     final r = await s.get('/api/motore/$l/$f', attesa: const Duration(seconds: 120));
@@ -892,7 +893,7 @@ class Gioco {
     try {
       final a = ArchivioAffinita(dir, prefs);
       if (_archivioSalvatoInUso && !await a.verificaSalvato()) await _tornaArchivioIncluso();
-      final server = [this.server, Server(base: 'https://affinity.sascau1607.workers.dev')];
+      final server = [this.server, Server(base: kServerRiserva)];
       final m = await a.manifesto(server);
       if (m == null) return; // senza rete resta quello che c'è
       final versione = m['versione'];
@@ -1498,7 +1499,7 @@ class Gioco {
     // enigmi nella lingua del giocatore (stessa parola per tutti), e di nuovo se la cambia in Impostazioni
     catalogo.usaLingua(Lingua.codice.value);
     Lingua.codice.addListener(() => catalogo.usaLingua(Lingua.codice.value));
-    final server = kIsWeb ? Server(base: Uri.base.origin) : Server();
+    final server = serverGioco();
     final g = Gioco._(sasd, catalogo, Progressi(prefs), FeedbackGioco.crea(cartella, prefs, ArchivioTelefono(prefs), server), server, cartella, prefs);
     g._intestazioneInclusa = intestazioneInclusa;
     g._archivioSalvatoInUso = archivioSalvato;
