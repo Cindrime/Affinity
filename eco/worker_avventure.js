@@ -3,6 +3,7 @@
 import { percorsoUtente } from './percorsi.js';
 import { percentualiHttp, taraturaPrivata } from './affinita.js';
 import { fileMotore } from './motore_lingue.js';
+import { paginaCondivisione } from './condivisione.js';
 import principale, { Utenti as Account } from '../worker.js';
 import { progresso, registraTappa } from './avventure.js';
 import { rotteAspetto, cronTemi } from './aspetto.js';
@@ -91,6 +92,7 @@ export default {
       return Response.redirect('https://cindrime.eu' + url.pathname + url.search, 301);
     }
     const percorso = url.pathname;
+    if (percorso.startsWith('/condividi/')) return paginaCondivisione(req, env, percorso);
     // Diario di Surrexi nelle 6 lingue (11/12/2026): le build uscite non dicono la lingua quando lo chiedono,
     // quindi si ricorda (in sottofondo, solo un'impronta dell'indirizzo) la lingua di gioco che l'app usa
     // nelle altre chiamate: partite, account, motori delle lingue. La richiesta si copia prima di inoltrarla.
