@@ -1,3 +1,4 @@
+import {valido as nomeValido6} from "./eco/nomi6.js";
 import * as Rivali from "./eco/rivali.js";
 import { temaSettimana, adattoAlTema } from './eco/tema_settimana.js';
 import { preparaSchede, scriviSpiegazioni } from './eco/proposte_lingue.js';
@@ -3969,7 +3970,8 @@ export class Utenti extends DurableObject {
       return J({ ok: true, a: ids.length });
     }
     if (p === "registra") {
-      const email = String(b.email || "").trim().toLowerCase(), nick = String(b.nick || "").trim().toLowerCase(), nome = pulisciNome(b.nome), pw = String(b.password || "");
+      if (!nomeValido6(b.nome)) return J({errore:"Scegli un nome."},400);
+      const email = String(b.email || "").trim().toLowerCase(), nick = String(b.nick || "").trim().toLowerCase(), nome = b.nome.trim().normalize("NFC"), pw = String(b.password || "");
       if (!okMail(email)) return J({ errore: "Email non valida." }, 400);
       if (pw.length < 8 || pw.length > 100) return J({ errore: "La password deve avere almeno 8 caratteri." }, 400);
       if (!okNick(nick)) return J({ errore: "Nickname: 3-16 caratteri, solo lettere, numeri, _ e ." }, 400);
@@ -4160,7 +4162,8 @@ export class Utenti extends DurableObject {
       if (ECO[p]) return await ECO[p]();
     }
     if (p === "profilo") {
-      const nick = String(b.nick || s.u.nick).trim().toLowerCase(), nome = pulisciNome(b.nome || s.u.nome);
+      if (b.nome != null && !nomeValido6(b.nome)) return J({errore:"Scegli un nome."},400);
+      const nick = String(b.nick || s.u.nick).trim().toLowerCase(), nome = b.nome == null ? s.u.nome : b.nome.trim().normalize("NFC");
       if (!okNick(nick)) return J({ errore: "Nickname: 3-16 caratteri, solo lettere, numeri, _ e ." }, 400);
       if (!nome) return J({ errore: "Scegli un nome." }, 400);
       if (nick !== s.u.nick) {
