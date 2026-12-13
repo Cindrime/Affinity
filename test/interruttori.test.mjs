@@ -31,10 +31,8 @@ test("elenco: solo admin, tutte le voci con sezione, nome in italiano e stato", 
     if (!v.cloudflare) assert.equal(v.acceso, v.predefinito, v.id + " parte dal predefinito");
     assert.equal(v.nonLetto, undefined, v.id + " letto");
   }
-  // in arrivo e Cloudflare: si vedono ma non si cambiano
-  const arrivo = r.j.voci.find((v) => v.id === "parola-settimana");
-  assert.equal(arrivo.modificabile, false);
-  assert.equal((await a.chiama("/api/gestione/interruttori", { token: ad.token, corpo: { id: arrivo.id, acceso: true } })).status, 409);
+  // nessuna voce «in arrivo» dopo il gruppo del 14/12 (la PR 321 è unita); Cloudflare: si vede ma non si cambia
+  assert.equal(r.j.voci.filter((v) => v.inArrivo).length, 0);
   const saghe = r.j.voci.find((v) => v.id === "ambiente.saghe");
   assert.equal(saghe.acceso, false, "SAGHE_SPENTE=1 nell'ambiente di prova");
   assert.equal((await a.chiama("/api/gestione/interruttori", { token: ad.token, corpo: { id: saghe.id, acceso: true } })).status, 409);

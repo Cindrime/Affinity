@@ -24,6 +24,15 @@ import base_categorie_pareri from "./categorie_pareri_5a.json" with { type: "jso
 import base_novita_app from "./novita_app_5a.json" with { type: "json" };
 import base_allarme_errori from "./allarme_errori_5a.json" with { type: "json" };
 import {baseEventi, baseSfida} from './basi_interruttori_5a.js';
+import base_bentornato from "./bentornato.json" with { type: "json" };
+import base_enigma_consigliato from "./enigma_consigliato.json" with { type: "json" };
+import base_limiti_scritture from "./limiti_scritture.json" with { type: "json" };
+import base_manutenzione from "./manutenzione.json" with { type: "json" };
+import base_modalita_settimana from "./modalita_settimana.json" with { type: "json" };
+import base_parola_settimana from "./parola_settimana.json" with { type: "json" };
+import base_silenzio from "./silenzio.json" with { type: "json" };
+import base_tentativi_recupero from "./tentativi_recupero.json" with { type: "json" };
+import base_versione_minima from "./versione_minima.json" with { type: "json" };
 
 import * as cataloghi from './cataloghi_lotti_5a.js';
 
@@ -115,7 +124,6 @@ export const INTERRUTTORI = [
   { id: "sfida-diretta", sezione: "eventi", nome: "Sfida diretta dal link", cosa: "Chi apre un link di sfida da ospite gioca subito l'enigma, senza l'introduzione.", dove: "utenti", chiave: "config:sfida-diretta", campo: "attivo", base: baseSfida, predefinito: false },
   { id: "archivio-stagioni", sezione: "eventi", nome: "Archivio stagioni", cosa: "Mostra i primi dieci giocatori delle stagioni concluse.", dove: "utenti", chiave: "archivio-stagioni:v1", campo: "attivo", predefinito: false },
   { id: "caso-settimana", sezione: "eventi", nome: "Caso della settimana", cosa: "Mette in evidenza un caso Detective già approvato ogni lunedì.", dove: "utenti", chiave: "caso-settimana:v1", campo: "attivo", base: cataloghi.caso_settimana_5a, predefinito: false },
-  { id: "parola-settimana", sezione: "eventi", nome: "Parola della settimana", cosa: "Calendario della parola della settimana.", dove: "utenti", inArrivo: "PR 321", predefinito: false },
 
   // ---------------------------------------------------------------- monete, guadagni e pubblicità
   { id: "bonus-orario", sezione: "guadagni", nome: "Bonus monete a orario", cosa: "Moltiplica i premi delle partite nella finestra scelta, entro il tetto giornaliero.", dove: "utenti", chiave: "bonus-orario:v1", campo: "attivo", base: cataloghi.bonus_orario_5a, predefinito: false, delicato: true, pannello: "Bonus monete a orario" },
@@ -147,6 +155,16 @@ export const INTERRUTTORI = [
   { id: "novita-app", sezione: "tecnico", nome: "Novità dell’app", cosa: "Pubblica le ultime cinque novità con la versione corrispondente.", dove: "utenti", chiave: "novita-app:v1", campo: "attivo", base: base_novita_app, predefinito: false },
   { id: "errori-aggregati", sezione: "tecnico", nome: "Rapporto errori app", cosa: "Raggruppa le segnalazioni per versione e tipo per 30 giorni.", dove: "raccolta", chiave: "cfg:errori-aggregati:v1", campo: "attivo", base:{version:1}, predefinito:true },
   { id: "allarme-errori", sezione: "tecnico", nome: "Allarme errori", cosa: "Avvisa nel pannello quando gli errori dell’app superano la soglia oraria.", dove: "raccolta", chiave: "allarme-errori:v1", campo: "attivo", base: base_allarme_errori, predefinito: false },
+  // PR di Codex 5A lotti 1-2 (gruppo 14/12): le funzioni che avevano solo la loro pagina admin
+  { id: "bentornato", sezione: "giocatori", nome: "Bentornato dopo una pausa", cosa: "Dopo 14 giorni senza giocare manda un saluto nella lingua del giocatore, senza premi.", dove: "utenti", chiave: "cfg:bentornato", campo: "attivo", base: base_bentornato, predefinito: false },
+  { id: "limiti-scritture", sezione: "giocatori", nome: "Limiti giornalieri per giocatore", cosa: "Massimo al giorno per pareri (5), segnalazioni (10), amicizie (20) e inviti ai Club (20).", dove: "utenti", chiave: "cfg:limiti-scritture", campo: "attivo", base: base_limiti_scritture, predefinito: false, delicato: true },
+  { id: "tentativi-recupero", sezione: "giocatori", nome: "Attesa per il recupero password", cosa: "Dopo 5 codici sbagliati fa aspettare sempre di più prima di riprovare.", dove: "utenti", chiave: "cfg:tentativi-recupero", campo: "attivo", base: base_tentativi_recupero, predefinito: false, delicato: true },
+  { id: "silenzio-notturno", sezione: "giocatori", nome: "Silenzio notturno delle notifiche", cosa: "Le notifiche mandate dal server partono solo tra le 8 e le 22.", dove: "utenti", chiave: "cfg:silenzio", campo: "attivo", base: base_silenzio, predefinito: false },
+  { id: "parola-settimana", sezione: "eventi", nome: "Parola della settimana", cosa: "Una parola diversa ogni lunedì, in sei lingue.", dove: "utenti", chiave: "cfg:parola-settimana", campo: "attivo", base: base_parola_settimana, predefinito: false },
+  { id: "modalita-settimana", sezione: "eventi", nome: "Modalità della settimana", cosa: "Consiglia una modalità diversa ogni settimana, in sei lingue.", dove: "utenti", chiave: "cfg:modalita-settimana", campo: "attivo", base: base_modalita_settimana, predefinito: false },
+  { id: "enigma-consigliato", sezione: "eventi", nome: "Enigma consigliato del giorno", cosa: "Un enigma del catalogo al giorno, senza ripetizioni per 30 giorni.", dove: "utenti", chiave: "cfg:enigma-consigliato", campo: "attivo", base: base_enigma_consigliato, predefinito: false },
+  { id: "manutenzione", sezione: "tecnico", nome: "Manutenzione programmata", cosa: "Nella finestra scelta sospende il gioco e mostra un avviso. Si accende solo quando serve.", dove: "utenti", chiave: "cfg:manutenzione", campo: "attivo", base: base_manutenzione, predefinito: false, delicato: true, pannello: "Manutenzione" },
+  { id: "versione-minima", sezione: "tecnico", nome: "Versione minima dell’app", cosa: "Chiede di aggiornare a chi ha una versione più vecchia di quella scelta. Si accende solo quando serve.", dove: "utenti", chiave: "cfg:versione-minima", campo: "attivo", base: base_versione_minima, predefinito: false, delicato: true },
   { id: "sola-lettura", sezione: "tecnico", nome: "Sola lettura", cosa: "Sospende le richieste di modifica dei giocatori durante un’emergenza.", dove: "utenti", chiave: "sola-lettura:v1", campo: "attivo", predefinito: false, delicato:true },
   { id: "pagamenti.sandbox", sezione: "tecnico", nome: "Accetta acquisti di prova", cosa: "Acquisti di prova (TestFlight, sandbox Apple). Da tenere spento quando l'app è sullo store.", dove: "utenti", chiave: "cfg:pagamenti", campo: "sandbox", predefinito: false, delicato: true },
   { id: "ambiente.saghe", sezione: "tecnico", nome: "Saghe Detective in arrivo da sole", cosa: "Gli episodi delle saghe entrano da soli tra i casi da approvare. Si cambia su Cloudflare (SAGHE_SPENTE).", dove: "ambiente", variabile: "SAGHE_SPENTE", inverso: true, predefinito: true },
@@ -318,6 +336,22 @@ export async function accendiUnaVoltaC(st, dove, ora = Date.now()) {
     if (v.dove !== dove || v.inArrivo || !ACCESE_13_12_C.includes(v.id)) continue;
     await st.put(v.chiave, { ...(v.base || {}), ...((await st.get(v.chiave)) || {}), [v.campo]: true });
     storia[v.id] = { quando, chi: "andrei (13/12: tutto acceso)" };
+  }
+  await st.put("interruttori:storia", storia);
+}
+
+// Quarto giro una tantum (gruppo PR Codex 14/12, regola di Andrei: tutto acceso tranne partita IVA ed emergenze).
+// Manutenzione e versione minima restano spente: si accendono solo quando servono, come «Sola lettura».
+export const ACCESE_14_12_D = ["bentornato", "limiti-scritture", "tentativi-recupero", "silenzio-notturno", "parola-settimana", "modalita-settimana", "enigma-consigliato"];
+export async function accendiUnaVoltaD(st, dove, ora = Date.now()) {
+  const segno = SEGNO_ACCESE + "-d";
+  if (await st.get(segno)) return;
+  await st.put(segno, new Date(ora).toISOString());
+  const quando = new Date(ora).toISOString(), storia = (await st.get("interruttori:storia")) || {};
+  for (const v of INTERRUTTORI) {
+    if (v.dove !== dove || v.inArrivo || !ACCESE_14_12_D.includes(v.id)) continue;
+    await st.put(v.chiave, { ...(v.base || {}), ...((await st.get(v.chiave)) || {}), [v.campo]: true });
+    storia[v.id] = { quando, chi: "andrei (14/12: tutto acceso)" };
   }
   await st.put("interruttori:storia", storia);
 }
