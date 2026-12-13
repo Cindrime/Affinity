@@ -129,12 +129,17 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                                   if (mia != null)
                                     Pannello(
                                       margin: const EdgeInsets.only(bottom: 10),
-                                      child: Row(children: [
-                                        Text(tr('Tu: {pos}° su {totale}', {'pos': mia['pos'], 'totale': _d!['totale']}), style: serif(20)),
-                                        const Spacer(),
-                                        Text(tr('{n} punti', {'n': (mia['valore'] as num).round()}),
-                                            style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
-                                      ]),
+                                      child: Wrap(
+                                        alignment: WrapAlignment.spaceBetween,
+                                        crossAxisAlignment: WrapCrossAlignment.center,
+                                        spacing: 12,
+                                        runSpacing: 4,
+                                        children: [
+                                          Text(tr('Tu: {pos}° su {totale}', {'pos': mia['pos'], 'totale': _d!['totale']}), style: serif(20)),
+                                          Text(tr('{n} punti', {'n': (mia['valore'] as num).round()}),
+                                              style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
+                                        ],
+                                      ),
                                     ),
                                   for (final x in lista)
                                     Container(
