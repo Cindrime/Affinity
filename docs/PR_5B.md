@@ -88,7 +88,7 @@ Ordine | PR | Titolo | Cosa cambia | Conflitto con main | Conflitti con altre PR
 
 ## Proposte aperte durante il controllo
 
-Queste dieci bozze si aggiungono alle 81 iniziali. Non entrano nel conteggio delle coppie in conflitto.
+Alle 81 iniziali si aggiungono 13 proposte fino alla #218. La #217 è stata simulata anche dopo le 74 compatibili. Le bozze 5A e 5B restano fuori dal conteggio dei conflitti.
 
 PR | Stato o titolo | Verifiche
 ---|---|---
@@ -102,3 +102,6 @@ PR | Stato o titolo | Verifiche
 [#213](https://github.com/Cindrime/Affinity/pull/213) | in lavorazione dall’altra chat | —
 [#214](https://github.com/Cindrime/Affinity/pull/214) | [no release] 5B · Accessi al pannello senza dati personali | 199 test superati
 [#215](https://github.com/Cindrime/Affinity/pull/215) | [no release] 5B · Verifiche dei testi e delle guide | Documentazione
+[#216](https://github.com/Cindrime/Affinity/pull/216) | in lavorazione dall’altra chat | —
+[#217](https://github.com/Cindrime/Affinity/pull/217) | [no release] A02 · Adatta le etichette all’altezza della barra inferiore | Verifica statica. Nessun conflitto con main o con le altre proposte controllate. Posizione 75.
+[#218](https://github.com/Cindrime/Affinity/pull/218) | in lavorazione dall’altra chat | —
