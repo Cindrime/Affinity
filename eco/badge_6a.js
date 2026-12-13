@@ -14,12 +14,15 @@ function stato(u, n, prima, ora) {
   c.serie = Math.max(c.serie || 0, Number.isSafeInteger(n.record) ? n.record : 0);
   return c;
 }
-function candidati(c,n,regali) {
-  const presenti = new Set([...(c.inviati || []), ...(Array.isArray(n.posseduti) ? n.posseduti : []),
+function presenti(c,n,regali) {
+  return new Set([...(c.inviati || []), ...(Array.isArray(n.posseduti) ? n.posseduti : []),
     ...regali.map(r=>r.oggetto)]);
+}
+function candidati(c,n,regali) {
+  const assegnati=presenti(c,n,regali);
   return Object.keys(regole).filter(id=>{
     const [campo,min] = regole[id];
-    return !presenti.has(id) && c[campo] >= min;
+    return !assegnati.has(id) && c[campo] >= min;
   });
 }
 
@@ -131,4 +134,30 @@ async function assegna(st,env) {
   }
   const r=await registra('Badge assegnati '+assegnati+', rinviati per posta piena '+rinviati);
   return Response.json({assegnati,rinviati,registrato:r.ok},{headers:{'cache-control':'no-store'}});
+}
+
+// Una pagina di profili alla volta. Anche i regali in attesa contano come assegnati.
+export async function rapportoBadge(st,ora,dopo) {
+  if ((await st.get('cfg:rapporto-badge:v1'))?.attivo===false) return new Response(null,{status:404});
+  const pagina=await st.list({prefix:'u:',limit:101,...(dopo?{start:'u:'+dopo+'\0'}:{})});
+  const differenze=[];
+  let ultimo, esaminati=0;
+  for (const [key,u] of [...pagina].slice(0,100)) {
+    ultimo=key.slice(2);
+    if (!u?.id || u.id.startsWith('bot:')) continue;
+    esaminati++;
+    const id=u.id;
+    const dati=await st.get(['d:'+id,'badge6:'+id,'r:'+id]);
+    const n=dati.get('d:'+id)?.dati?.nativa || {};
+    const c=stato(u,n,dati.get('badge6:'+id),ora);
+    const regali=dati.get('r:'+id)||[];
+    const mancanti=candidati(c,n,regali);
+    const senzaRequisiti=[...presenti(c,n,regali)].filter(k=>{
+      if (!Object.hasOwn(regole,k)) return false;
+      const [campo,min]=regole[k];
+      return !(c[campo]>=min);
+    });
+    if (mancanti.length || senzaRequisiti.length) differenze.push({id,mancanti,senzaRequisiti});
+  }
+  return Response.json({version:1,esaminati,differenze,dopo:pagina.size>100?ultimo:null});
 }
