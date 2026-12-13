@@ -96,12 +96,13 @@ class _SchermataModalitaState extends State<SchermataModalita> {
     return Scaffold(
       backgroundColor: kInchiostro,
       body: Cosmo(scena: 'atlante', child: SafeArea(child: Column(children: [
-        TestataScena(arte: 'atlante', child: Row(children: [
+        // margine ai lati come le carte sotto: la cornice dell'intestazione non tocca i bordi del telefono
+        Padding(padding: const EdgeInsets.fromLTRB(12, 4, 12, 0), child: TestataScena(arte: 'atlante', child: Row(children: [
           IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
           Expanded(child: Text(widget.soloFocus ? tr('Solo Mode') : tr('Modalità'), style: serif(23, color: kOroTitolo))),
           Padding(padding: const EdgeInsets.only(right: 16), child: Text(trN(g.catalogo.totale, '{n} enigma', '{n} enigmi'),
             style: const TextStyle(color: kCiano, fontSize: 11.5, fontWeight: FontWeight.w700))),
-        ])),
+        ]))),
         Expanded(child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
@@ -163,13 +164,17 @@ class _SchermataModalitaState extends State<SchermataModalita> {
           ),
           // Riordino (2/12/2026): poche modalità principali in evidenza; le varianti della
           // Classica e i minigiochi restano tutti, ma raccolti in sezioni da aprire.
-          SezionePortale(titolo: tr('Modalità principali'), figli: AspettoRemoto.ordina('principali', {
+          // tre modalità su due colonne: l'ultima prende tutta la riga, niente buco a destra
+          SezionePortale(titolo: tr('Modalità principali'), ultimaLarga: true, figli: AspettoRemoto.ordina('principali', {
             'classica': CartaPortale(titolo: tr('Classica'), descrizione: tr('Indovina la parola'), icona: Icons.blur_circular_rounded, accento: kOroChiaro, larghezza: _w,
               immagine: kImgArte('carta_classica'), onTap: () => _partita(g.enigmaDuello(), classica: true)),
             if (AspettoRemoto.funzione('detective')) 'detective': CartaPortale(titolo: tr('Detective'), descrizione: tr('Un giallo di Surrexi: trova il colpevole'), icona: Icons.manage_search_rounded, accento: const Color(0xFFFFA86A), larghezza: _w,
+              // la luna dell'immagine è in alto a sinistra: il pallino dell'icona va a destra
+              iconaADestra: true,
               immagine: kImgArte('carta_detective'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataDetective(gioco: g)))),
             if (AspettoRemoto.funzione('avventura')) 'avventura': CartaPortale(titolo: tr('Avventura'), descrizione: tr('Mondi e costellazioni'), icona: Icons.explore_rounded, accento: const Color(0xFF8FE5BE), larghezza: _w,
-              immagine: 'assets/grafica/arte/avventura.webp', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataAvventura(gioco: g)))),
+              immagine: 'assets/grafica/arte/avventura.webp',
+              immagineLarga: 'assets/grafica/sfondi/scena_avventura.webp', allineamentoLarga: const Alignment(0, -.62), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataAvventura(gioco: g)))),
             if (creazioniDisponibili) 'infinito': CartaPortale(titolo: tr('Infinito'), descrizione: tr('Scegli un tema e continua'), icona: Icons.all_inclusive_rounded, accento: const Color(0xFFBBA6FF), larghezza: _w,
               immagine: kImgArte('carta_infinito'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataInfinito(gioco: g)))),
           })),

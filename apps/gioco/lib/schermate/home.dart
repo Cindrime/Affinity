@@ -666,8 +666,10 @@ class _SchermataHomeState extends State<SchermataHome> {
         child: Stack(fit: StackFit.expand, children: [
           if (festa != null && festa.effetto.isNotEmpty)
             Positioned.fill(child: ParticelleFesta(tipo: festa.effetto, colore: festa.colorePartic, accento: festa.accento)),
+          // niente margine fisso sopra la barra: l'elenco scorre fin sotto la targa (che è trasparente ai lati)
+          // e ha in fondo lo spazio della barra, così l'ultima voce non resta mai tagliata a metà.
           Padding(
-          padding: EdgeInsets.only(bottom: BarraInferiore.altezza(context, cinque: aethraDisponibile || g.account.admin)),
+          padding: EdgeInsets.zero,
           child: SafeArea(
           bottom: false,
           child: Column(children: [
@@ -707,7 +709,7 @@ class _SchermataHomeState extends State<SchermataHome> {
               child: ListView(
                 controller: _elenco,
                 physics: _percorsoInScena == null ? null : const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+                padding: EdgeInsets.fromLTRB(16, 12, 16, 18 + BarraInferiore.altezza(context, cinque: aethraDisponibile || g.account.admin)),
                 children: [
                   if (SchermataDuello.salvato(g) case final duello?)
                     Pannello(child:ListTile(leading:const Icon(Icons.bolt,color:kOroChiaro),
@@ -938,6 +940,7 @@ class _HeroState extends State<_Hero> {
             trama: Aspetto.orbe == kImgSfondo ? _scena(!_iniziale && classificata && !trasformando ? 'anfiteatro' : 'osservatorio') : Aspetto.orbe,
             secondaTrama: trasformando && Aspetto.orbe == kImgSfondo ? _scena('anfiteatro') : null,
             targhetta: Aspetto.orbe == kImgSfondo && TemaFesta.attivo != null,
+            allineamentoTrama: allineamentoScena(Aspetto.orbe == kImgSfondo ? _scena(!_iniziale && classificata && !trasformando ? 'anfiteatro' : 'osservatorio') : null),
             fusione: faseOrbita(t, 6.85, 13.65),
             carica: faseOrbita(t, 1.4, 5.2) * (1 - faseOrbita(t, 10.9, 14.7)),
             onTap: trasformando ? completa : _iniziale ? widget.onSolo : classificata ? widget.onClassificata : widget.onClassica)),
@@ -1234,8 +1237,7 @@ class _AccessoAethra extends StatelessWidget {
               const Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _FiligranaAethra()))),
             ]),
           )),
-          FittedBox(fit: BoxFit.scaleDown, child: Text(tr('Surrexi'), textAlign: TextAlign.center, maxLines: 1,
-              style: serif(16, color: kOroChiaro, spacing: .02).copyWith(height: 1, fontWeight: FontWeight.w700))),
+          // niente scritta «Surrexi» sotto il ritratto: nel cerchio della targa non c'è posto (come le altre voci)
         ]),
       ),
     ),

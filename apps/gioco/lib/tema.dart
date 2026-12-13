@@ -581,20 +581,21 @@ class TestataScena extends StatelessWidget {
   const TestataScena({super.key, required this.arte, required this.child});
 
   @override
+  // Il velo scuro copre tutta la fascia: prima stava 6 punti più dentro e la striscia d'immagine rimasta
+  // intorno sembrava una seconda cornice dorata, spessa e fuori misura (Solo Mode, build 682).
   Widget build(BuildContext context) => Container(
     constraints: const BoxConstraints(minHeight: 65),
-    alignment: Alignment.centerLeft,
-    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(15),
       border: Border.all(color: const Color(0xAAAC8C61)),
       image: DecorationImage(image: AssetImage(kImgArte(arte)), fit: BoxFit.cover,
         alignment: const Alignment(.55, -.2))),
-    child: DecoratedBox(decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(11),
-      gradient: const LinearGradient(colors: [Color(0xF3111225), Color(0xD014172A), Color(0xA5181428)])),
-      child: child),
+    child: DecoratedBox(decoration: const BoxDecoration(
+      gradient: LinearGradient(colors: [Color(0xF3111225), Color(0xD014172A), Color(0xA5181428)])),
+      child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 63), child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        child: Align(alignment: Alignment.centerLeft, heightFactor: 1, child: child)))),
   );
 }
 

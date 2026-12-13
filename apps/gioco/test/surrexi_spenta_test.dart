@@ -50,26 +50,26 @@ void main() {
 
   testWidgets('Spenta: il giocatore non vede Surrexi, la barra ha 4 voci', (tester) async {
     await apri(tester, admin: false);
-    expect(find.text('Surrexi'), findsNothing);
+    expect(find.bySemanticsLabel('Parla con Surrexi'), findsNothing);
     expect(find.bySemanticsLabel('Surrexi è in viaggio'), findsNothing);
     for (final v in ['Home', 'Modalità', 'Shop', 'Club']) {
-      expect(find.text(v), findsOneWidget);
+      expect(find.byTooltip(v), findsOneWidget); // la barra ha solo icone: la voce si trova dal nome
     }
     await foto(tester, 'spenta_giocatore');
   });
 
   testWidgets('Spenta: l\'admin la vede ancora', (tester) async {
     await apri(tester, admin: true);
-    expect(find.text('Surrexi'), findsOneWidget);
+    // il ritratto non ha più la scritta sotto (non ci stava nel cerchio): si riconosce dal nome per VoiceOver
+    expect(find.bySemanticsLabel('Surrexi è in viaggio'), findsOneWidget);
     await foto(tester, 'spenta_admin');
   });
 
   testWidgets('Riaccesa dal pannello: ricompare al giocatore senza riavviare', (tester) async {
     await apri(tester, admin: false);
-    expect(find.text('Surrexi'), findsNothing);
+    expect(find.bySemanticsLabel('Parla con Surrexi'), findsNothing);
     serviziSurrexi.value = const ServiziSurrexi(chat: 'monete');
     await tester.pump();
-    expect(find.text('Surrexi'), findsOneWidget);
     expect(find.bySemanticsLabel('Parla con Surrexi'), findsOneWidget);
     await foto(tester, 'accesa_giocatore');
   });
