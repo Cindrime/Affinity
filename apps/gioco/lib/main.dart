@@ -9,6 +9,7 @@ import 'schermate/benvenuto.dart';
 import 'schermate/home.dart';
 import 'schermate/intro.dart';
 import 'servizi/aspetto_remoto.dart';
+import 'servizi/sfida_diretta.dart';
 import 'servizi/diagnostica.dart';
 import 'servizi/grafica_nuova.dart';
 import 'servizi/dati.dart';
@@ -92,6 +93,10 @@ class _AvvioState extends State<_Avvio> {
   /// Vero quando home o intro sono già state mostrate.
   bool _aperto = false;
 
+  /// null finché non si sa se è la prima apertura (pochi millisecondi).
+  bool? _primaApertura;
+  String? _sfida;
+
   // nei test il gioco arriva già caricato e non si aspetta nulla
   late final Future<Gioco> _g = widget.gioco ?? _carica();
 
@@ -103,6 +108,14 @@ class _AvvioState extends State<_Avvio> {
     final minimo = prima ? 2600 : AspettoRemoto.regola<int>('avvio.ms', 1600).clamp(0, 6000);
     final l = await Future.wait<Object>([Gioco.carica(), Future<void>.delayed(Duration(milliseconds: minimo)).then((_) => 0)]);
     if (prima) await prefs.setBool(_chiaveLogoVisto, true);
+    if (mounted) setState(() => _primaApertura = prima);
+    final gioco = Gioco.carica();
+    if (!prima) return gioco;
+    final l = await Future.wait<Object>([gioco, Future<void>.delayed(const Duration(milliseconds: 2800)).then((_) => 0)]);
+    if (SchermataIntro.daMostrare(l.first as Gioco)) {
+      _sfida = await sfidaIniziale(l.first as Gioco).timeout(const Duration(seconds: 2), onTimeout: () => null);
+    }
+    await prefs.setBool(_chiaveLogoVisto, true);
     return l.first as Gioco;
   }
 
@@ -137,6 +150,23 @@ class _AvvioState extends State<_Avvio> {
                     child: Text(tr('Non riesco ad aprire il gioco:\n{error}', {'error': s.error}), textAlign: TextAlign.center),
                   ),
                 ),
+            final Widget dopo = g.account.registrato ? SchermataHome(gioco: g) : SchermataBenvenuto(gioco: g);
+            if (SchermataIntro.daMostrare(g)) return SchermataIntro(gioco: g, dopo: dopo, sfida: _sfida);
+            return dopo;
+          }
+          return Scaffold(
+            body: Cosmo(
+              child: Center(
+                child: s.hasError
+                    ? Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(tr('Non riesco ad aprire il gioco:\n{error}', {'error': s.error}), textAlign: TextAlign.center),
+                      )
+                    : switch (_primaApertura) {
+                        null => const SizedBox.shrink(),
+                        true => const IntroAnimata(),
+                        false => const IntroAnimata(animata: false),
+                      },
               ),
             );
           } else {

@@ -5,6 +5,8 @@ import '../servizi/aspetto_remoto.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import 'allenamento.dart';
+import 'package:motore_gioco/motore_gioco.dart' show Modo;
+import 'partita.dart';
 import 'tutorial.dart';
 import '../servizi/lingua.dart';
 
@@ -20,7 +22,8 @@ import '../servizi/lingua.dart';
 class SchermataIntro extends StatefulWidget {
   final Gioco gioco;
   final Widget dopo;
-  const SchermataIntro({super.key, required this.gioco, required this.dopo});
+  final String? sfida;
+  const SchermataIntro({super.key, required this.gioco, required this.dopo, this.sfida});
   static bool daMostrare(Gioco g) => g.prefs.getBool('affinity-intro') != true;
 
   /// Prima partita guidata dopo la scelta della Benvenuto (build 686: partiva prima di poter scegliere
@@ -75,6 +78,21 @@ class _SchermataIntroState extends State<SchermataIntro> {
     }
     if (!mounted) return;
     Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => widget.dopo));
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final id = widget.sfida;
+    if (id == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final g = widget.gioco;
+      final e = g.catalogo.perId(id);
+      if (e == null || g.account.registrato) return;
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) =>
+          SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: tr('ENIGMA CONDIVISO'))));
+    });
   }
 
   @override
