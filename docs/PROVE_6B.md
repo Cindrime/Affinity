@@ -1,11 +1,11 @@
 # Come provare il server in locale
 
-Servono Git, Node.js 24 e accesso al repository. Apri un terminale in una cartella libera. Questi comandi creano una copia locale della bozza di riserva. Non servono chiavi del server o dati dei giocatori.
+Servono Git, Node.js 24 e accesso al repository. Apri un terminale in una cartella libera. Questi comandi creano una copia locale di main. Non servono chiavi del server o dati dei giocatori.
 
 ## 1. Scarica la copia e controlla la versione
 
 ```sh
-git clone --branch codex-b/riserva-6b https://github.com/Cindrime/Affinity.git allusive-prove-6b
+git clone --branch main https://github.com/Cindrime/Affinity.git allusive-prove-6b
 cd allusive-prove-6b
 node --version
 ```
@@ -32,18 +32,16 @@ node --import ./test/registra.mjs --test test/esempi_6b.test.mjs test/ripristino
 node --import ./test/registra.mjs tool/cambio_ora_6b.mjs
 ```
 
-Il primo comando elenca le impostazioni. Il secondo prova il [piccolo esempio](ESEMPI_6B.json) e il ripristino in memoria. L’ultimo mostra due righe con «DIFFERENZA» sui premi del secondo giorno. È il problema descritto nel [rapporto](RISERVA_6B.md). Non cambiare i premi per far sparire l’avviso.
+Il primo comando elenca le impostazioni. Il secondo prova il [piccolo esempio](ESEMPI_6B.json) e il ripristino in memoria. L’ultimo deve mostrare quattro righe con «OK». In marzo e ottobre il primo accesso vale 10 monete, il secondo 15. Se compare «DIFFERENZA», annota la data e i due importi.
 
-## 4. Prova separatamente le percentuali della #200
+## 4. Controlla ora legale, archivio e promemoria
 
-La [bozza dei test](https://github.com/Cindrime/Affinity/pull/232) contiene i file dell’archivio che mancano su main. Usa una seconda cartella per tenere separate le due verifiche.
+La versione che include la [#242](https://github.com/Cindrime/Affinity/pull/242) contiene già l’archivio. Nella stessa cartella esegui il comando seguente.
 
 ```sh
-cd ..
-git clone --branch codex-b/test-6b https://github.com/Cindrime/Affinity.git allusive-archivio-6b
-cd allusive-archivio-6b
-node --import ./test/registra.mjs --test test/passaggi_6b.test.mjs test/archivio_6b.test.mjs
-npm test
+node --import ./test/registra.mjs --test test/accesso_cambio_ora.test.mjs test/archivio_affinita.test.mjs test/promemoria_6b.test.mjs
 ```
 
-La prova mirata deve mostrare sette successi. In caso di errore annota nome del test e prima riga del messaggio. Evita di condividere nomi, indirizzi e codici personali.
+Per una prova sul telefono controlla che il Daily segua l’ora locale dopo un viaggio. L’avviso del torneo resta alle 20:50 di Roma. Il comando sopra controlla il codice e i testi, ma non spedisce notifiche.
+
+La [#232](https://github.com/Cindrime/Affinity/pull/232) contiene sette casi aggiuntivi. Per un errore annota nome del test e prima riga del messaggio. Evita di condividere nomi, indirizzi e codici personali.
