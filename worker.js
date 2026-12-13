@@ -6,6 +6,7 @@ import {giocatoriPerLingua} from './eco/giocatori_lingua_5a.js';
 import {ritornoGiocatori} from './eco/ritorno_5a.js';
 import {allarme,avvisoErrori,contaErrore} from './eco/allarme_errori_5a.js';
 import {solaLettura} from './eco/sola_lettura_5a.js';
+import {rapportoCopertura} from './eco/copertura_enigmi_5a.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -7943,6 +7944,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         if (req.method !== "GET") return new Response(null,{status:405});
         return rac.fetch(new Request("https://x/api/imbuto-int/ritorni",{headers:{"x-admin":TOKEN}}));
       }
+      if (cosa === "copertura-enigmi") return req.method === "GET" ? rapportoCopertura(rac) : new Response(null,{status:405});
       if (cosa === "imbuto") {
         if (req.method === "POST") {
           const corpo = await req.json().catch(() => ({}));
