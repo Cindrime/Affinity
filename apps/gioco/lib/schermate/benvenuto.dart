@@ -1,3 +1,4 @@
+import '../servizi/eta.dart' show AvvisoGenitori;
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:sign_in_with_apple/sign_in_with_apple.dart' show SignInWithAppleButton, SignInWithAppleButtonStyle;
 import '../widget/marchio.dart';
@@ -244,6 +245,8 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
           style: TextStyle(color: kSmorto, fontSize: 14, height: 1.35),
         ),
         const SizedBox(height: 18),
+        // chi ha meno di 14 anni: «chiedi a un genitore» (interruttore admin, non blocca nulla)
+        AvvisoGenitori(prefs: g.prefs),
         PulsanteOro(tr('Crea account'), onTap: () => _vai(_Fase.crea)),
         const SizedBox(height: 10),
         _PulsanteBordo(tr('Ho già un account'), onTap: () => _vai(_Fase.entra)),
@@ -359,6 +362,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         Text(_errore!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFF9B9B), fontSize: 14)),
       ],
       const SizedBox(height: 18),
+      if (crea) AvvisoGenitori(prefs: g.prefs),
       _occupato
           ? const Center(child: SizedBox(width: 30, height: 30, child: CircularProgressIndicator(strokeWidth: 2.4, color: kOro)))
           : PulsanteOro(crea ? tr('Crea account') : tr('Entra'), onTap: _invia),
