@@ -1,3 +1,4 @@
+import {offensivo,filtroAdmin} from './eco/filtro_nick_5a.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -3665,7 +3666,7 @@ async function pbkdf(pw, salt) {
 const pulisciNome = (n) => String(n || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 24);
 // parole offensive: vietate nei nickname e filtrate dai testi
 const PAROLE_VIETATE = /(cazz|merd|troia|puttan|stronz|vaffanc|coglion|froci|nazis|hitler|mussolin|porcodio|dioporc|porcamadonn|bastard|zoccol|suicid|porno|stupr|pedofil|vagin|sborr|minchi|terron|ricchion|negro$|negri$)/;
-const okNick = (n) => /^[a-z0-9_.]{3,16}$/.test(n) && !PAROLE_VIETATE.test(n.replace(/[._0-9]/g, ""));
+const okNick = async (st,n) => /^[a-z0-9_.]{3,16}$/.test(n) && !await offensivo(st,n,PAROLE_VIETATE);
 const nickOccupato = async (tx,nick) => !!(await tx.get("n:"+nick) || await tx.get("rivali:nick:"+nick));
 // Nickname di partenza credibile (mai «giocatore») per chi non ne ha uno: Apple con email nascosta, Google senza parte locale.
 const NICK_NOMI = ["alba","bruno","celeste","dario","edda","fausto","greta","ilario","livia","marco","nadia","oreste","pia","rita","sergio","tina","viola","walter","zeno","agata","bianca","cosimo","delia","emma","gaia","irene","paola","rocco","sofia"];
@@ -3906,9 +3907,10 @@ export class Utenti extends DurableObject {
     const u = new URL(req.url), p = u.pathname.replace("/api/acc/", ""), st = this.ctx.storage;
     if (!this.ecoAttivazioneFatta) { this.ecoAttivazioneFatta = true; if (!this.env.ECO_TEST) await EcoU.attivazioneUnaTantum(st); }
     if (!this.accesiFatti) { this.accesiFatti = true; if (!this.env.ECO_TEST) await Interruttori.accendiUnaVolta(st, "utenti"); }
+    if (u.pathname === "/api/admin/filtro-nick") return filtroAdmin(req,st,TOKEN);
     if (p === "nick" && req.method === "GET") {
       const n = (u.searchParams.get("n") || "").toLowerCase();
-      if (!okNick(n)) return J({ libero: false, motivo: /^[a-z0-9_.]{3,16}$/.test(n) ? "Questo nickname non è permesso." : "3-16 caratteri: lettere, numeri, _ e ." });
+      if (!await okNick(st,n)) return J({ libero: false, motivo: /^[a-z0-9_.]{3,16}$/.test(n) ? "Questo nickname non è permesso." : "3-16 caratteri: lettere, numeri, _ e ." });
       return J({ libero: !(await nickOccupato(st,n)) });
     }
     if (req.method !== "POST" && req.method !== "GET") return J({ errore: "metodo" }, 405);
@@ -3962,7 +3964,7 @@ export class Utenti extends DurableObject {
       if (!v) return J({ errore: "Giocatore non trovato." }, 404);
       if (p === "admin-blocca") { v.bloccato = !!b.blocca; await st.put("u:" + id, v); return J({ ok: true, bloccato: v.bloccato }); }
       const nuovo = String(b.nuovo || "").trim().toLowerCase();
-      if (!okNick(nuovo)) return J({ errore: "Nickname non valido o non permesso." }, 400);
+      if (!await okNick(st,nuovo)) return J({ errore: "Nickname non valido o non permesso." }, 400);
       if (!await salvaIdentita(st,{...v,nick:nuovo,nome:nuovo},v.nick)) return J({ errore: "Nickname già preso." }, 409);
       return J({ ok: true, nick: nuovo });
     }
@@ -4047,7 +4049,7 @@ export class Utenti extends DurableObject {
       const email = String(b.email || "").trim().toLowerCase(), nick = String(b.nick || "").trim().toLowerCase(), nome = pulisciNome(b.nome), pw = String(b.password || "");
       if (!okMail(email)) return J({ errore: "Email non valida." }, 400);
       if (pw.length < 8 || pw.length > 100) return J({ errore: "La password deve avere almeno 8 caratteri." }, 400);
-      if (!okNick(nick)) return J({ errore: "Nickname: 3-16 caratteri, solo lettere, numeri, _ e ." }, 400);
+      if (!await okNick(st,nick)) return J({ errore: "Nickname: 3-16 caratteri, solo lettere, numeri, _ e ." }, 400);
       if (nome.length < 1) return J({ errore: "Scegli un nome." }, 400);
       if (await st.get("e:" + email)) return J({ errore: "Questa email è già registrata." }, 409);
       if (await st.get("n:" + nick)) return J({ errore: "Nickname già preso, scegline un altro." }, 409);
@@ -4265,7 +4267,7 @@ export class Utenti extends DurableObject {
         return v ? J(Rivali.anteprimaRivale(v)) : J({errore:"Valori di calibrazione non validi."},400);
       }
       if (req.method === "POST") {
-        if (b.nick != null && PAROLE_VIETATE.test(String(b.nick).toLowerCase().replace(/[-._0-9]/g, ""))) return J({errore:"Nickname non permesso."},400);
+        if (b.nick != null && await offensivo(st,b.nick,PAROLE_VIETATE)) return J({errore:"Nickname non permesso."},400);
         const r = await Rivali.calibra(st,b);
         if (r.errore) return J({errore:r.errore},r.status);
       }
@@ -4302,7 +4304,7 @@ export class Utenti extends DurableObject {
     }
     if (p === "profilo") {
       const nick = String(b.nick || s.u.nick).trim().toLowerCase(), nome = pulisciNome(b.nome || s.u.nome);
-      if (!okNick(nick)) return J({ errore: "Nickname: 3-16 caratteri, solo lettere, numeri, _ e ." }, 400);
+      if (!await okNick(st,nick)) return J({ errore: "Nickname: 3-16 caratteri, solo lettere, numeri, _ e ." }, 400);
       if (!nome) return J({ errore: "Scegli un nome." }, 400);
       if (nick !== s.u.nick) {
         if (!await salvaIdentita(st,{...s.u,nick,nome},s.u.nick)) return J({ errore: "Nickname già preso." }, 409);
@@ -7924,6 +7926,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (fraseRegistro && risposta && risposta.ok) registraAzioneAdmin(rac, ctx, chiAdmin, fraseRegistro);
       return risposta;
     }
+    if (u.pathname === "/api/admin/filtro-nick") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (u.pathname === "/api/admin/nuovi") return pannello(req,env,TOKEN);
     if (u.pathname === "/api/admin") {
       if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
@@ -7964,6 +7967,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         await Fasce.pannello(ut,TOKEN) +
         "<a href='/api/admin/badge?k=" + e(encodeURIComponent(TOKEN)) + "'>Badge automatici</a>" +
         await boxImbuto(env, e) +
+        "<a href='/api/admin/filtro-nick?k="+e(encodeURIComponent(TOKEN))+"'>Nickname offensivi</a> " +
         "<a href='/api/admin/nuovi?k="+e(encodeURIComponent(TOKEN))+"'>Regole nuovi giocatori</a>" +
         "<div class='box scroll'><table><tr><th>Giocatore</th><th>Codice</th><th>Livello</th><th>Monete</th><th>Iscritto</th><th>Ultimo salvataggio</th><th>Regali</th><th>Ruolo</th></tr>" + righe + "</table></div>";
       return new Response(html, { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY" } });

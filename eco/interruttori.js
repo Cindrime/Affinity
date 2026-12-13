@@ -27,6 +27,7 @@ const carta = (nome, titolo, cosa) => ({
 });
 
 export const INTERRUTTORI = [
+  { id: "filtro-nick", sezione: "giocatori", nome: "Elenco nickname offensivi", cosa: "Controlla i nomi interi con la lista breve scelta nel pannello.", dove: "utenti", chiave: "cfg:filtro-nick:v1", campo: "attivo", base: { version: 1 }, predefinito: true, inArrivo: "PR NICK" },
   // ---------------------------------------------------------------- modalità (carte di modalita_hub.dart)
   carta("detective", "Detective", "Carta «Detective»: i gialli di Surrexi."),
   carta("avventura", "Avventura", "Carta «Avventura»: mondi e costellazioni."),

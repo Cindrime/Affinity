@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {crea} from './ambiente.mjs';
+import worker from '../eco/worker_avventure.js';
+test('lista breve admin, aggiunta e rimozione senza bloccare parole o nomi comuni',async()=>{
+  const a=crea(), path='/api/admin/filtro-nick', url='https://x'+path+'?k='+a.env.AFFINITY_TOKEN;
+  const salva=async(vietate,origin='https://x')=>(await worker.fetch(new Request(url,{method:'POST',headers:{origin},body:new URLSearchParams({version:'1',vietate})}),a.env,{})).status;
+  const libero=async n=>(await a.chiama('/api/acc/nick?n='+n)).j.libero;
+  assert.equal((await a.chiama(path)).status,403);
+  assert.equal(await salva('testadimerda','https://y'),403);
+  assert.equal(await salva('sole'),400);
+  assert.equal(await libero('sole'),true);
+  assert.equal(await libero('cazzaniga'),true);
+  assert.equal(await libero('testadimerda'),true);
+  assert.equal(await salva('testadimerda'),303);
+  assert.equal(await libero('testa.di.merda'),false);
+  assert.equal(await salva('vaffanculo'),303);
+  assert.equal(await libero('testadimerda'),true);
+  assert.equal(await libero('vaffanculo'),false);
+});
