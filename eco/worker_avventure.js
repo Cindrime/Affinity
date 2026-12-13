@@ -66,7 +66,6 @@ export class Utenti extends Account {
     if (rotta==="/api/eventi" || rotta==="/api/admin/eventi") return eventi(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
     if (rotta === '/api/admin/bonus-orario') return adminBonus(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     if (rotta === '/api/caso-settimana') return casoSettimana(req,this.ctx.storage,this.env,this.adesso());
-    if (rotta === '/api/admin/badge') return adminBadge(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     if (url.pathname === '/api/promemoria-ospite') return promemoriaOspite(req,this.ctx.storage);
     if (rotta === '/api/stagioni') return archivioStagioni(req,this.ctx.storage,this.adesso());
     if (rotta === '/api/novita') return novitaApp(req,this.ctx.storage);

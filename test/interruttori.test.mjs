@@ -155,3 +155,19 @@ test("secondo giro del 13/12: accende «premi di valore solo con email confermat
   await accendiUnaVoltaB(st);
   assert.equal((await st.get("cfg:email-conferma")).premiValore, false);
 });
+
+test("terzo giro del 13/12: funzioni dei lotti 3-4 accese con la loro configurazione completa, sola lettura spenta", async () => {
+  const { accendiUnaVoltaC } = await import("../eco/interruttori.js");
+  const u = storage(), r = storage();
+  await accendiUnaVoltaC(u, "utenti");
+  await accendiUnaVoltaC(r, "raccolta");
+  const t = await u.get("traguardi-posta:v1");
+  assert.equal(t.attivo, true);
+  assert.deepEqual(t.soglie, [10, 50, 100], "la configurazione di base resta intera");
+  assert.equal((await u.get("limite-club:v1")).massimo, 30);
+  assert.equal((await r.get("allarme-errori:v1")).attivo, true);
+  assert.equal(await u.get("sola-lettura:v1"), undefined, "il freno d'emergenza non si tocca");
+  await u.put("bonus-orario:v1", { attivo: false });
+  await accendiUnaVoltaC(u, "utenti");
+  assert.equal((await u.get("bonus-orario:v1")).attivo, false, "una volta sola");
+});

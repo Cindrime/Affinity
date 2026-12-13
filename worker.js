@@ -1543,7 +1543,7 @@ export class Raccolta extends DurableObject {
     const pth = new URL(req.url).pathname;
     if (pth === "/esiti-detective-int" && req.method === "POST")
       return Response.json(await verificaCasi(this.ctx.storage, await req.json()));
-    if (!this.accesiFatti) { this.accesiFatti = true; if (!this.env.ECO_TEST) await Interruttori.accendiUnaVolta(this.ctx.storage, "raccolta"); }
+    if (!this.accesiFatti) { this.accesiFatti = true; if (!this.env.ECO_TEST) { await Interruttori.accendiUnaVolta(this.ctx.storage, "raccolta"); await Interruttori.accendiUnaVoltaC(this.ctx.storage, "raccolta"); } }
     { const r = await EcoR.rotte(this, pth, req, TOKEN, Date.now()); if (r) return r; }
     // Pod e costi (2/12/2026): li gestisce il server di Aethra. Il resto del gioco continua a chiamare queste rotte come prima.
     if (this.env.AEHTRA_POD && ROTTE_POD_AETHRA.has(pth)) {
@@ -3943,11 +3943,9 @@ export class Utenti extends DurableObject {
   async fetch(req) {
     prendiSegreti(this.env);
     const u = new URL(req.url), p = u.pathname.replace("/api/acc/", ""), st = this.ctx.storage;
-    if (!this.ecoAttivazioneFatta) { this.ecoAttivazioneFatta = true; if (!this.env.ECO_TEST) await EcoU.attivazioneUnaTantum(st); }
-    if (!this.accesiFatti) { this.accesiFatti = true; if (!this.env.ECO_TEST) { await Interruttori.accendiUnaVolta(st, "utenti"); await Interruttori.accendiUnaVoltaB(st); } }
-    const lettura = await solaLettura(st);
-    if (!lettura && !this.ecoAttivazioneFatta) { this.ecoAttivazioneFatta = true; if (!this.env.ECO_TEST) await EcoU.attivazioneUnaTantum(st); }
-    if (!this.accesiFatti) { this.accesiFatti = true; if (!this.env.ECO_TEST) await Interruttori.accendiUnaVolta(st, "utenti"); }
+    const soloLettura = await solaLettura(st);
+    if (!soloLettura && !this.ecoAttivazioneFatta) { this.ecoAttivazioneFatta = true; if (!this.env.ECO_TEST) await EcoU.attivazioneUnaTantum(st); }
+    if (!soloLettura && !this.accesiFatti) { this.accesiFatti = true; if (!this.env.ECO_TEST) { await Interruttori.accendiUnaVolta(st, "utenti"); await Interruttori.accendiUnaVoltaB(st); await Interruttori.accendiUnaVoltaC(st, "utenti"); } }
     if (u.pathname === "/api/admin/filtro-nick") return filtroAdmin(req,st,TOKEN);
     if (p === "nick" && req.method === "GET") {
       const n = (u.searchParams.get("n") || "").toLowerCase();
@@ -4307,7 +4305,7 @@ export class Utenti extends DurableObject {
     const s = await this.sessione(req);
     if (!s) return J({ errore: "Sessione scaduta: accedi di nuovo." }, 401);
     // lingua del giocatore (bandierina nelle classifiche): si scrive solo quando cambia
-    if (!lettura && b.lingua && linguaValida(b.lingua) === b.lingua && s.u.lingua !== b.lingua) {
+    if (!soloLettura && b.lingua && linguaValida(b.lingua) === b.lingua && s.u.lingua !== b.lingua) {
       const u = await st.get("u:" + s.id);
       if (u) { u.lingua = b.lingua; s.u.lingua = b.lingua; await st.put("u:" + s.id, u); }
     }
@@ -4351,9 +4349,7 @@ export class Utenti extends DurableObject {
       await st.put("pt:" + t, { id: s.id, l: String(b.lingua || "it").slice(0, 2), t: Date.now() });
       return J({ ok: true });
     }
-    if (!lettura && p === "io") await st.transaction(tx=>conta(tx,s.id));
-    if (p === "io") return J({ profilo: this.pub(s.u), salvataggio: (await st.get("d:" + s.id)) || null, economia: EcoL.vista(await EcoL.leggi(st, s.id)) });
-    if (p === "io") await st.transaction(tx=>conta(tx,s.id));
+    if (!soloLettura && p === "io") await st.transaction(tx=>conta(tx,s.id));
     if (p === "stati-profilo") return J({frasi:await statiProfilo(st) || {}});
     if (p === "io") return J({ profilo: {...this.pub(s.u),...statoVisibile(await statiProfilo(st),s.u)}, salvataggio: (await st.get("d:" + s.id)) || null, economia: EcoL.vista(await EcoL.leggi(st, s.id)) });
     {
@@ -4460,9 +4456,10 @@ export class Utenti extends DurableObject {
       return J({ ok: true, confermata: true, premio, profilo: this.pub(u), saldo: EcoL.vista(await st.get("eco:" + s.id)) });
     }
     if (p === "regali") {
-      if (!lettura) await this.consegnaProgrammati();
-      await promemoriaDaily(st, s.u, this.adesso());
-      await this.consegnaProgrammati();
+      if (!soloLettura) {
+        await promemoriaDaily(st, s.u, this.adesso());
+        await this.consegnaProgrammati();
+      }
       return J({ regali: (await st.get("r:" + s.id)) || [] });
     }
     if (p === "regali-ok") {
