@@ -4,26 +4,32 @@
 // Il Daily sceglie prima gli enigmi del tema; se non ce ne sono, va avanti come sempre.
 
 import { romaGiorno, temaDailyOccasione } from "./temi_feste.js";
-import nomiTemi from "./temi_settimanali_lingue.json" with { type: "json" };
+import {leggiNomiTemi} from "./nomi_temi_5a.js";
+import catalogo from "./temi_settimanali_lingue.json" with { type: "json" };
 
-export const TEMI = {
-  spazio: { nome: nomiTemi.it.spazio, emoji: "🚀", parole: ["spazio", "astronom", "pianet", "stell", "galass", "cosmo", "universo", "orbita", "luna", "sole"] },
-  cucina: { nome: nomiTemi.it.cucina, emoji: "🍳", parole: ["cucin", "cibo", "aliment", "piatt", "frutta", "verdur", "dolc", "bevand", "spezi", "ricett"] },
-  mare: { nome: nomiTemi.it.mare, emoji: "🌊", parole: ["mare", "ocean", "acqua", "pesc", "spiaggi", "nav", "isol", "marin"] },
-  natura: { nome: nomiTemi.it.natura, emoji: "🌿", parole: ["natura", "pianta", "fior", "albero", "bosco", "forest", "montagn", "fium", "paesagg", "geograf"] },
-  animali: { nome: nomiTemi.it.animali, emoji: "🦉", parole: ["animal", "mammifer", "uccell", "insett", "rettil", "pesc"] },
-  musica: { nome: nomiTemi.it.musica, emoji: "🎻", parole: ["musica", "strument", "suono", "canzon", "orchestr"] },
-  arte: { nome: nomiTemi.it.arte, emoji: "🎭", parole: ["arte", "pittur", "scultur", "teatro", "cinema", "letteratur", "maschera"] },
-  mestieri: { nome: nomiTemi.it.mestieri, emoji: "🧰", parole: ["mestier", "lavor", "professio", "attrezz", "utensil"] },
-  scienza: { nome: nomiTemi.it.scienza, emoji: "🔬", parole: ["scienz", "fisic", "chimic", "biolog", "element", "laborator", "tecnolog"] },
-  emozioni: { nome: nomiTemi.it.emozioni, emoji: "💗", parole: ["emozion", "sentiment", "stato d'animo", "psicolog", "amore"] },
-  viaggio: { nome: nomiTemi.it.viaggio, emoji: "🧭", parole: ["viagg", "trasport", "citt", "luogh", "paes", "geograf"] },
-  corpo: { nome: nomiTemi.it.corpo, emoji: "🫀", parole: ["corpo", "salute", "medicin", "anatomi", "sport"] },
-  sport: { nome: nomiTemi.it.sport, emoji: "🏅", parole: ["sport", "gioc", "gara", "atlet"] },
-  inverno: { nome: nomiTemi.it.inverno, emoji: "❄️", parole: ["inverno", "neve", "ghiacc", "freddo", "montagn"] },
-  natale: { nome: nomiTemi.it.natale, emoji: "🎄", parole: ["natale", "inverno", "neve", "fest", "regal", "dolc"] },
-  miti: { nome: nomiTemi.it.miti, emoji: "🐉", parole: ["mit", "leggend", "fiab", "mostr", "magia", "storia"] },
+const definizioni = {
+  spazio: { emoji: "🚀", parole: ["spazio", "astronom", "pianet", "stell", "galass", "cosmo", "universo", "orbita", "luna", "sole"] },
+  cucina: { emoji: "🍳", parole: ["cucin", "cibo", "aliment", "piatt", "frutta", "verdur", "dolc", "bevand", "spezi", "ricett"] },
+  mare: { emoji: "🌊", parole: ["mare", "ocean", "acqua", "pesc", "spiaggi", "nav", "isol", "marin"] },
+  natura: { emoji: "🌿", parole: ["natura", "pianta", "fior", "albero", "bosco", "forest", "montagn", "fium", "paesagg", "geograf"] },
+  animali: { emoji: "🦉", parole: ["animal", "mammifer", "uccell", "insett", "rettil", "pesc"] },
+  musica: { emoji: "🎻", parole: ["musica", "strument", "suono", "canzon", "orchestr"] },
+  arte: { emoji: "🎭", parole: ["arte", "pittur", "scultur", "teatro", "cinema", "letteratur", "maschera"] },
+  mestieri: { emoji: "🧰", parole: ["mestier", "lavor", "professio", "attrezz", "utensil"] },
+  scienza: { emoji: "🔬", parole: ["scienz", "fisic", "chimic", "biolog", "element", "laborator", "tecnolog"] },
+  emozioni: { emoji: "💗", parole: ["emozion", "sentiment", "stato d'animo", "psicolog", "amore"] },
+  viaggio: { emoji: "🧭", parole: ["viagg", "trasport", "citt", "luogh", "paes", "geograf"] },
+  corpo: { emoji: "🫀", parole: ["corpo", "salute", "medicin", "anatomi", "sport"] },
+  sport: { emoji: "🏅", parole: ["sport", "gioc", "gara", "atlet"] },
+  inverno: { emoji: "❄️", parole: ["inverno", "neve", "ghiacc", "freddo", "montagn"] },
+  natale: { emoji: "🎄", parole: ["natale", "inverno", "neve", "fest", "regal", "dolc"] },
+  miti: { emoji: "🐉", parole: ["mit", "leggend", "fiab", "mostr", "magia", "storia"] },
 };
+
+const nomiTemi = leggiNomiTemi(catalogo, Object.keys(definizioni));
+export const TEMI = Object.fromEntries(Object.entries(definizioni).map(
+  ([id, tema]) => [id, {nome: nomiTemi.it[id], ...tema}]
+));
 
 export function nomeTemaSettimana(tema, lingua) {
   const nomi = lingua !== "it" && Object.hasOwn(nomiTemi, lingua) ? nomiTemi[lingua] : null;
