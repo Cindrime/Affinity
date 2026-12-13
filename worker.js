@@ -1,3 +1,4 @@
+import {esportaGiocatore} from './eco/esporta_giocatore.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
 import { quadro, pannello } from './eco/nuovi.js';
@@ -4108,6 +4109,11 @@ export class Utenti extends DurableObject {
     }
     const s = await this.sessione(req);
     if (!s) return J({ errore: "Sessione scaduta: accedi di nuovo." }, 401);
+    if (p === "esporta-dati") {
+      if (req.method !== "GET") return J({errore:"metodo"},405);
+      if (u.search) return J({errore:"parametri"},400);
+      return esportaGiocatore(st,s);
+    }
     // lingua del giocatore (bandierina nelle classifiche): si scrive solo quando cambia
     if (b.lingua && linguaValida(b.lingua) === b.lingua && s.u.lingua !== b.lingua) {
       const u = await st.get("u:" + s.id);
