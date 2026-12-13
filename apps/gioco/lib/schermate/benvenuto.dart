@@ -10,6 +10,7 @@ import 'home.dart';
 import 'intro.dart';
 import '../servizi/legale.dart';
 import '../servizi/lingua.dart';
+import '../widget/conferma_email.dart';
 
 enum _Fase { scelta, crea, entra }
 
@@ -128,7 +129,16 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
       _occupato = false;
       _errore = e;
     });
-    if (e == null) _apriHome();
+    if (e != null) return;
+    // conferma dell'email subito dopo la registrazione (il codice è già partito): facoltativa, con premio
+    final conferma = g.account.confermaDopoRegistrazione;
+    if (_fase == _Fase.crea && conferma != null) {
+      g.account.confermaDopoRegistrazione = null;
+      await chiediConfermaEmail(context, g.account,
+          inviato: conferma['inviato'] == true, premio: (conferma['premio'] as num?)?.toInt() ?? 0, errore: conferma['errore'] as String?);
+      if (!mounted) return;
+    }
+    _apriHome();
   }
 
   /// Idea 97: codice di 6 cifre via email, poi password nuova.
@@ -308,7 +318,8 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         keyboardType: crea ? TextInputType.emailAddress : TextInputType.text,
         autocorrect: false,
         style: const TextStyle(color: kTesto, fontSize: 16),
-        decoration: _stile(crea ? tr('Email') : tr('Email o nickname'), Icons.mail_outline),
+        decoration: _stile(crea ? tr('Email') : tr('Email o nickname'), Icons.mail_outline,
+            aiuto: crea ? tr('Usa un\'email vera: senza, non potrai recuperare la password.') : null),
       ),
       const SizedBox(height: 12),
       TextField(

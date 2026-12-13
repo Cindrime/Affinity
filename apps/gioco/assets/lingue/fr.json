@@ -3133,5 +3133,21 @@
  "🛡 La tua serie di {serie} giorni si era fermata: recupera il giorno saltato dall’Archivio Daily e riprende da lì.": "🛡 Ta série de {serie} jours s'était arrêtée : rattrape le jour manqué dans les Archives du Daily et elle reprend de là.",
  "🛡 La tua serie di {serie} giorni si era fermata: recupera i {n} giorni saltati dall’Archivio Daily e riprende da lì.": "🛡 Ta série de {serie} jours s'était arrêtée : rattrape les {n} jours manqués dans les Archives du Daily et elle reprend de là.",
  "Salva la serie": "Sauver la série",
- "+20 monete di benvenuto": "+20 pièces de bienvenue"
+ "+20 monete di benvenuto": "+20 pièces de bienvenue",
+ "Codice mandato: controlla la posta (anche lo spam).": "Code envoyé : vérifie ta boîte mail (et les spams).",
+ "Con l'email confermata puoi sempre recuperare la password.": "Avec un e-mail confirmé, tu peux toujours récupérer ton mot de passe.",
+ "Conferma e ricevi {n} monete in regalo.": "Confirme et reçois {n} pièces en cadeau.",
+ "Conferma email": "Confirmer l'e-mail",
+ "Conferma email · +{n} monete": "Confirmer l'e-mail · +{n} pièces",
+ "Conferma la tua email": "Confirme ton e-mail",
+ "Email confermata!": "E-mail confirmé !",
+ "Email confermata! {n} monete ti aspettano nella Posta.": "E-mail confirmé ! {n} pièces t'attendent dans le Courrier.",
+ "Email da confermare": "E-mail à confirmer",
+ "Il codice ha 6 cifre.": "Le code a 6 chiffres.",
+ "Più tardi": "Plus tard",
+ "Rimanda il codice": "Renvoyer le code",
+ "Senza un'email confermata non puoi recuperare la password.": "Sans e-mail confirmé, tu ne peux pas récupérer ton mot de passe.",
+ "Ti abbiamo mandato un codice di 6 cifre a {email}.": "On t'a envoyé un code à 6 chiffres à {email}.",
+ "Ti mandiamo un codice di 6 cifre a {email}.": "On va t'envoyer un code à 6 chiffres à {email}.",
+ "Usa un'email vera: senza, non potrai recuperare la password.": "Utilise un vrai e-mail : sans lui, tu ne pourras pas récupérer ton mot de passe."
 }

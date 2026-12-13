@@ -30,6 +30,12 @@ class Account {
   bool admin = false;
   String? ultimoSalvataggio;
 
+  /// Email confermata col codice (o account Apple/Google). null = il server non l'ha ancora detto (versione vecchia).
+  bool? emailConfermata;
+
+  /// Esito dell'invio del codice di conferma fatto dalla registrazione ({inviato, premio, errore}).
+  Map<String, dynamic>? confermaDopoRegistrazione;
+
   /// Altri dati già presenti sull'account (per esempio quelli di un'altra versione del gioco): si conservano.
   Map<String, dynamic> _altri = {};
   Timer? _attesa;
@@ -42,6 +48,7 @@ class Account {
       codice = (j['codice'] as String?) ?? '';
       email = (j['email'] as String?) ?? '';
       admin = j['admin'] == true;
+      emailConfermata = j['emailConfermata'] as bool?;
       ultimoSalvataggio = j['ultimo'] as String?;
       _altri = (j['altri'] as Map<String, dynamic>?) ?? {};
     } catch (_) {}
@@ -142,6 +149,7 @@ class Account {
         'codice': codice,
         'email': email,
         'admin': admin,
+        'emailConfermata': emailConfermata,
         'ultimo': ultimoSalvataggio,
         'altri': _altri,
       }));
@@ -200,6 +208,35 @@ class Account {
     return null;
   }
 
+  /// Conferma dell'email (dicembre 2026): manda il codice di 6 cifre. Restituisce (monete del premio, errore).
+  Future<(int?, String?)> mandaCodiceEmail() async {
+    final (j, e) = await _chiama('email-codice', {});
+    if (e != null) return (null, e);
+    return ((j!['premio'] as num?)?.toInt() ?? 0, null);
+  }
+
+  /// Conferma l'email con il codice: il premio (una volta per account) arriva nella Posta.
+  Future<(int?, String?)> confermaEmail(String codice) async {
+    final (j, e) = await _chiama('email-conferma', {'codice': codice.replaceAll(RegExp(r'\s'), '')});
+    if (e != null) return (null, e);
+    if (j!['profilo'] is Map<String, dynamic>) _profilo(j['profilo'] as Map<String, dynamic>);
+    if (j['confermata'] == true) emailConfermata = true;
+    applicaSaldo(j['saldo']);
+    await _ricorda();
+    return ((j['premio'] as num?)?.toInt() ?? 0, null);
+  }
+
+  /// Stato della conferma dal server: (da confermare, premio in monete). null se il server non risponde.
+  Future<(bool, int)?> statoEmail() async {
+    final (j, e) = await _chiama('email-stato', null);
+    if (e != null || j == null) return null;
+    if (j['confermata'] is bool) {
+      emailConfermata = j['confermata'] as bool;
+      await _ricorda();
+    }
+    return (j['daConfermare'] == true, (j['premio'] as num?)?.toInt() ?? 0);
+  }
+
   /// Pannello admin dell'app (solo account con il ruolo admin): /api/gestione/...
   Future<(Map<String, dynamic>?, String?)> gestione(String rotta, [Map<String, dynamic>? dati]) =>
       _richiesta('/api/gestione/$rotta', dati);
@@ -243,6 +280,7 @@ class Account {
     codice = (p['codice'] ?? '').toString();
     email = (p['email'] ?? '').toString();
     admin = p['admin'] == true;
+    if (p['emailConfermata'] is bool) emailConfermata = p['emailConfermata'] as bool;
     progressi.nome = nick;
   }
 
@@ -259,11 +297,12 @@ class Account {
   Future<String?> registra({required String email, required String password, required String nick, String invito = ''}) async {
     final n = nick.trim().toLowerCase();
     final (j, e) =
-        await _chiama('registra', {'email': email.trim(), 'password': password, 'nick': n, 'nome': n, if (invito.trim().isNotEmpty) 'invito': invito.trim()});
+        await _chiama('registra', {'email': email.trim(), 'password': password, 'nick': n, 'nome': n, if (invito.trim().isNotEmpty) 'invito': invito.trim(), 'conferma': true});
     if (e != null) return e;
     token = j!['token'] as String;
     appenaCreato = true;
     _altri = {};
+    confermaDopoRegistrazione = j['confermaEmail'] is Map ? Map<String, dynamic>.from(j['confermaEmail'] as Map) : null;
     _profilo(j['profilo'] as Map<String, dynamic>);
     await _diventa();
     await _ricorda();
@@ -530,6 +569,8 @@ class Account {
     token = null;
     nick = codice = email = '';
     admin = false;
+    emailConfermata = null;
+    confermaDopoRegistrazione = null;
     _altri = {};
     ultimoSalvataggio = null;
     await _p.remove(_k);

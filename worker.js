@@ -22,6 +22,7 @@ import * as EcoL from "./eco/ledger.js";
 import * as EcoC from "./eco/config.js";
 import * as EcoP from "./eco/pagamenti.js";
 import * as EcoPub from "./eco/pubblicita.js";
+import * as ConfermaEmail from "./eco/conferma_email.js";
 import { verificaTokenApple, BUNDLE_PREDEFINITO as BUNDLE_APPLE } from "./eco/accesso_apple.js";
 import { rispostaPronta } from "./eco/risposte_pronte.js";
 import { copertineAdmin, immagineCasoAdmin } from "./eco/copertine_casi.js";
@@ -756,6 +757,7 @@ function fraseAzioneAdmin(cosa, b) {
     case "rinomina": return "rinominato @" + id(b.nick);
     case "blocca": return (b.blocca ? "bloccato @" : "sbloccato @") + id(b.nick);
     case "elimina-account": return "ACCOUNT ELIMINATO @" + id(String(b.nick || "").trim().replace(/^@/, "")) + " (su richiesta del giocatore)";
+    case "email-conferma": return b.premio != null || b.premiValore != null ? "conferma email:" + (b.premio != null ? " premio " + Math.floor(+b.premio) + " monete" : "") + (b.premiValore != null ? " · premi di valore solo con email confermata " + (b.premiValore === true ? "ACCESO" : "spento") : "") : null;
     case "codice-password": return "mandato il codice per una nuova password a @" + id(String(b.nick || "").trim().replace(/^@/, ""));
     case "economia": return Object.keys(b).length ? "economia del gioco modificata" : null;
     case "pubblicita": return Object.keys(b).length ? "pubblicità: " + Object.entries(b).map(([k, v]) => k + " " + id(v)).join(", ") : null;
@@ -3742,9 +3744,10 @@ export class Utenti extends DurableObject {
   }
   // Accredito di un regalo nel saldo del server (solo con le scritture attive e se il giocatore ha già il saldo sul server)
   async accreditaRegalo(id, reg, chiave) {
-    if (!reg.monete || !(await EcoU.scrittureAttive(this.ctx.storage)) || !(await this.ctx.storage.get("eco:" + id))) return reg;
-    const r = await EcoL.muovi(this.ctx.storage, id, { chiave: chiave || "regalo:" + id + ":" + reg.id, tipo: "regalo", monete: reg.monete, nota: reg.messaggio }, this.adesso());
-    return r.ok ? { ...reg, accreditato: true } : reg;
+    if (!reg.monete || !(await EcoU.scrittureAttive(this.ctx.storage)) || !(await this.ctx.storage.get("eco:" + id))) { const { tipoLedger, ...pulito } = reg; return pulito; }
+    const { tipoLedger, ...pulito } = reg;
+    const r = await EcoL.muovi(this.ctx.storage, id, { chiave: chiave || "regalo:" + id + ":" + reg.id, tipo: tipoLedger || "regalo", monete: reg.monete, nota: reg.messaggio }, this.adesso());
+    return r.ok ? { ...pulito, accreditato: true } : pulito;
   }
   async sessione(req) {
     const t = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
@@ -3793,6 +3796,41 @@ export class Utenti extends DurableObject {
     return !!r.ok;
   }
 
+  // Conferma dell'email (dicembre 2026): manda il codice di 6 cifre, con i limiti contro gli abusi.
+  // Restituisce { ok, premio } oppure { errore, status }. Nei log mai email né codici.
+  async mandaCodiceConferma(rec, lingua) {
+    const st = this.ctx.storage, lg = ConfermaEmail.lingua(lingua), ora = this.adesso();
+    if (!ConfermaEmail.daConfermare(rec)) return { errore: ConfermaEmail.errore("nonEmail", lg), status: 400 };
+    if (!this.env.EMAIL && !this.env.RESEND_API_KEY) return { errore: ConfermaEmail.errore("nonAttivo", lg), status: 501 };
+    const email = String(rec.email || "").trim().toLowerCase();
+    if (!okMail(email)) return { errore: ConfermaEmail.errore("nonPartita", lg), status: 400 };
+    const prima = await st.get("ec:" + rec.id);
+    if (prima && ora - prima.t < ConfermaEmail.ATTESA_INVIO_MS) return { errore: ConfermaEmail.errore("attendi", lg), status: 429 };
+    const gk = "ecg:" + oggiRoma() + ":" + rec.id, invii = (await st.get(gk)) || 0;
+    if (invii >= ConfermaEmail.INVII_GIORNO) return { errore: ConfermaEmail.errore("limite", lg), status: 429 };
+    await st.put(gk, invii + 1);
+    const { premio } = await ConfermaEmail.config(st);
+    const premioDato = !!(await st.get("ecp:" + rec.id));
+    const codice = ConfermaEmail.nuovoCodice();
+    await st.put("ec:" + rec.id, { h: await ConfermaEmail.impronta(codice, rec.id), t: ora, n: 0, email });
+    const m = ConfermaEmail.testiMail(lg, premioDato ? 0 : premio);
+    const { testo, html } = mailRecupero(m, rec.nick, codice, lg);
+    let partita = false;
+    if (this.env.EMAIL) {
+      try { await this.env.EMAIL.send({ from: { email: "noreply@cindrime.eu", name: "Allusive" }, to: email, subject: m[0], text: testo, html }); partita = true; }
+      catch (e) { console.log("conferma email: Email Sending ha rifiutato l'invio", e && e.code); }
+    } else {
+      const r = await fetch("https://api.resend.com/emails", {
+        method: "POST", headers: { authorization: "Bearer " + this.env.RESEND_API_KEY, "content-type": "application/json" },
+        body: JSON.stringify({ from: this.env.EMAIL_MITTENTE || "Allusive <noreply@cindrime.eu>", to: email, subject: m[0], text: testo, html }),
+      }).catch(() => ({ ok: false, status: 0 }));
+      partita = !!r.ok;
+      if (!partita) console.log("conferma email: Resend ha rifiutato l'invio", r.status);
+    }
+    if (!partita) { await st.delete("ec:" + rec.id); return { errore: ConfermaEmail.errore("nonPartita", lg), status: 502 }; }
+    return { ok: true, premio: premioDato ? 0 : premio };
+  }
+
   // Cancellazione completa di un account (richiesta da Apple e dalla privacy): la usano
   // «Elimina account» nell'app e il tasto rosso del pannello admin (quando il giocatore lo chiede al supporto).
   // Restano solo i pareri e le segnalazioni (24 mesi, vedi informativa) e i codici di idempotenza lk: senza dati personali.
@@ -3810,13 +3848,13 @@ export class Utenti extends DurableObject {
     // chiavi «prefisso:id» (e «prefisso:id:…»): profilo, salvataggio, regali, amici, club, economia, oggetti, sfide, rivali…
     const conId = ["badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
       "qualifica-gratis", "blk", "mv", "own", "trm", "tr-invio", "tr-parole", "dinv", "gc", "gcs", "cli", "rivale-attivo", "sfl", "dv", "gw", "mig", "ae",
-      "affinity-plus", "plusm", "nopub", "acc", "acq", "aeacq", "aec", "forziere", "fz", "rg", "rq", "tc", "cielo-duello"];
+      "affinity-plus", "plusm", "nopub", "acc", "acq", "aeacq", "aec", "forziere", "fz", "rg", "rq", "tc", "cielo-duello", "ec", "ecp"];
     for (const pre of conId) {
       via.add(pre + ":" + id);
       for (const [k] of await st.list({ prefix: pre + ":" + id + ":" })) via.add(k);
     }
     // chiavi «prefisso:giorno/settimana:id» (classifiche settimanali e mensili, leghe, contatori del giorno)
-    for (const pre of ["pw:", "pm:", "lgd:", "lgp:", "lgr:", "lgdv:", "bgn:", "rgm:", "weekend:", "aeg:", "qualifica:", "tpg:", "vg:", "pgn:"])
+    for (const pre of ["pw:", "pm:", "lgd:", "lgp:", "lgr:", "lgdv:", "bgn:", "rgm:", "weekend:", "aeg:", "qualifica:", "tpg:", "vg:", "pgn:", "ecg:"])
       for (const [k] of await st.list({ prefix: pre })) if (k.endsWith(":" + id)) via.add(k);
     if (email) { via.add("e:" + email); via.add("rc:" + email); via.add("f:rc-" + email); }
     if (v.email && v.email !== email) via.add("rc:" + v.email);
@@ -3846,7 +3884,7 @@ export class Utenti extends DurableObject {
     return "AFF-" + hex(crypto.getRandomValues(new Uint8Array(6))).toUpperCase();
   }
   async conCodice(u) { if (!u.codice) { u.codice = await this.nuovoCodice(); await this.ctx.storage.put("u:" + u.id, u); await this.ctx.storage.put("c:" + u.codice, u.id); } return u; }
-  pub(u) { return { id: u.id, codice: u.codice, email: u.email, nick: u.nick, nome: u.nome, provider: u.provider || "email", admin: !!u.admin }; }
+  pub(u) { return { id: u.id, codice: u.codice, email: u.email, nick: u.nick, nome: u.nome, provider: u.provider || "email", admin: !!u.admin, emailConfermata: ConfermaEmail.emailVerificata(u) }; }
   async tentativi(chiave) {
     const f = (await this.ctx.storage.get("f:" + chiave)) || { n: 0, t: Date.now() };
     if (Date.now() - f.t > 600000) { f.n = 0; f.t = Date.now(); }
@@ -3948,6 +3986,14 @@ export class Utenti extends DurableObject {
       if (!await this.mandaCodiceRecupero(email, v, v.lingua)) return J({ errore: "L'email non è partita: riprova tra poco." }, 502);
       return J({ ok: true, nick: v.nick, email });
     }
+    // Conferma dell'email: premio (0-500 monete) e interruttore «premi di valore solo con email confermata» (spento)
+    if (p === "admin-email-conferma") {
+      if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
+      if (b.premio != null || b.premiValore != null) { const r = await ConfermaEmail.salvaConfig(st, b); if (r.errore) return J({ errore: r.errore }, 400); }
+      let account = 0, confermati = 0;
+      for (const [, v] of await st.list({ prefix: "u:" })) if ((v.provider || "email") === "email") { account++; if (v.emailConfermata) confermati++; }
+      return J({ ...(await ConfermaEmail.config(st)), premioMax: ConfermaEmail.PREMIO_MAX, account, confermati });
+    }
     if (p === "admin-regalo") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
       const monete = Math.max(0, Math.min(100000, Math.floor(+b.monete || 0)));
@@ -3994,7 +4040,13 @@ export class Utenti extends DurableObject {
       const inv = String(b.invito || "").trim().toUpperCase(), invId = inv && (await st.get("c:" + inv));
       if (invId) rec.invitatoDa = invId;
       if (!await salvaIdentita(st,rec)) return J({ errore: "Email o nickname già in uso." }, 409);
-      return J({ token: await this.nuovaSessione(id), profilo: this.pub(rec), salvataggio: null });
+      // conferma dell'email: le app nuove chiedono il codice subito (le vecchie non mandano «conferma»)
+      let confermaEmail;
+      if (b.conferma === true) {
+        const r = await this.mandaCodiceConferma(rec, b.lingua);
+        confermaEmail = r.ok ? { inviato: true, premio: r.premio } : { inviato: false, errore: r.errore, premio: (await ConfermaEmail.config(st)).premio };
+      }
+      return J({ token: await this.nuovaSessione(id), profilo: this.pub(rec), salvataggio: null, ...(confermaEmail ? { confermaEmail } : {}) });
     }
     if (p === "entra") {
       const chi = String(b.chi || "").trim().toLowerCase(), pw = String(b.password || "");
@@ -4128,6 +4180,12 @@ export class Utenti extends DurableObject {
       if ((p === "duello-cerca" || p === "duello-crea" || p === "duello-invita" && !b.amichevole) && progressi.vittorie < 10)
         return J({ errore: "Vinci dieci duelli classici per sbloccare la Classificata." }, 403);
     }
+    // Premi di valore solo con email confermata: interruttore del pannello admin, SPENTO finché Andrei non lo accende.
+    // Vale per i tornei pubblici (quote e montepremi), qualificazioni e finali; mai per i tornei Party tra amici.
+    if (["torneo-crea", "torneo-unisciti", "qualificazione-iscriviti", "finale-iscriviti"].includes(p) && req.method === "POST" && await ConfermaEmail.bloccoPremiValore(st, s.u)) {
+      const party = p === "torneo-crea" ? b.visibilita === "party" : p === "torneo-unisciti" ? (await st.get("tr:" + String(b.id || "")))?.visibilita === "party" : false;
+      if (!party) return J({ errore: ConfermaEmail.errore("serveConferma", b.lingua || s.u.lingua), serveConfermaEmail: true }, 403);
+    }
     // I rivali simulati restano un dettaglio dell'admin: per i giocatori sono avversari come gli altri.
     if (p === "rivali-circuito") return s.u.admin ? J(await Rivali.quadro(st,true)) : J({errore:"Solo per gli admin."},403);
     if (p === "rivali-calibra") {
@@ -4213,6 +4271,41 @@ export class Utenti extends DurableObject {
         }
       }
       return J({ ok: true });
+    }
+    // ---- conferma dell'email (dicembre 2026): stato, invio del codice, conferma con premio una volta
+    if (p === "email-stato") {
+      const c = await ConfermaEmail.config(st);
+      return J({ confermata: ConfermaEmail.emailVerificata(s.u), daConfermare: ConfermaEmail.daConfermare(s.u), premio: (await st.get("ecp:" + s.id)) ? 0 : c.premio, premiValore: c.premiValore });
+    }
+    if (p === "email-codice") {
+      if (req.method !== "POST") return J({ errore: "metodo" }, 405);
+      const r = await this.mandaCodiceConferma(s.u, b.lingua || s.u.lingua);
+      return r.ok ? J({ ok: true, premio: r.premio }) : J({ errore: r.errore }, r.status);
+    }
+    if (p === "email-conferma") {
+      if (req.method !== "POST") return J({ errore: "metodo" }, 405);
+      const lg = ConfermaEmail.lingua(b.lingua || s.u.lingua);
+      if (!ConfermaEmail.daConfermare(s.u)) return J({ ok: true, confermata: ConfermaEmail.emailVerificata(s.u), premio: 0 });
+      const codice = String(b.codice || "").replace(/\s/g, "");
+      const r = await st.get("ec:" + s.id), ora = this.adesso();
+      if (!r || ora - r.t > ConfermaEmail.DURATA_CODICE_MS || r.n >= ConfermaEmail.TENTATIVI_MAX || r.email !== String(s.u.email || "").trim().toLowerCase())
+        return J({ errore: ConfermaEmail.errore("scaduto", lg) }, 400);
+      if (!/^\d{6}$/.test(codice) || await ConfermaEmail.impronta(codice, s.id) !== r.h) {
+        r.n++; await st.put("ec:" + s.id, r);
+        return J({ errore: ConfermaEmail.errore("sbagliato", lg), tentativi: Math.max(0, ConfermaEmail.TENTATIVI_MAX - r.n) }, 400);
+      }
+      const u = await st.get("u:" + s.id);
+      u.emailConfermata = new Date(ora).toISOString();
+      await st.put("u:" + s.id, u);
+      await st.delete("ec:" + s.id);
+      // premio una volta sola per account (anche se un giorno l'email cambia e va confermata di nuovo)
+      let premio = 0;
+      if (!(await st.get("ecp:" + s.id))) {
+        premio = (await ConfermaEmail.config(st)).premio;
+        await st.put("ecp:" + s.id, { t: u.emailConfermata, premio });
+        if (premio > 0) await this.regalo(s.id, { monete: premio, messaggio: ConfermaEmail.messaggioRegalo(lg), chiave: "email-confermata:" + s.id, tipoLedger: ConfermaEmail.VOCE });
+      }
+      return J({ ok: true, confermata: true, premio, profilo: this.pub(u), saldo: EcoL.vista(await st.get("eco:" + s.id)) });
     }
     if (p === "regali") {
       await this.consegnaProgrammati();
@@ -7673,6 +7766,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "categorie-esito" && req.method === "POST") return rac.fetch(new Request("https://x/api/categorie-esito", { method: "POST", body: await req.text() }));
       if (cosa === "segnalazione-chiudi" && req.method === "POST") return rac.fetch(new Request("https://x/api/segnalazioni", { method: "POST", body: await req.text() }));
       if ((cosa === "elimina-account" || cosa === "codice-password") && req.method === "POST") return ut.fetch(new Request("https://x/api/acc/admin-" + cosa, { method: "POST", body: await req.text(), headers: { "x-admin": TOKEN } }));
+      if (cosa === "email-conferma") return ut.fetch(new Request("https://x/api/acc/admin-email-conferma", { method: "POST", body: req.method === "POST" ? await req.text() : "{}", headers: { "x-admin": TOKEN } }));
       if ((cosa === "rinomina" || cosa === "blocca") && req.method === "POST") return ut.fetch(new Request("https://x/api/acc/admin-" + cosa, { method: "POST", body: await req.text(), headers: { "x-admin": TOKEN } }));
       if (cosa === "cruscotto") {
         const s = await (await rac.fetch(new Request("https://x/api/statistiche"))).json();

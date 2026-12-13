@@ -248,6 +248,10 @@ export const VOCI = {
   "stagione": { tipo: "tetto", max: 500, perChiave: true, giornoMax: 1200 }, // un livello del pass vale al massimo 300 (+200 se non c'è cornice); tutto il pass ~1.150
   "loki": { tipo: "tetto", max: 100, unaVolta: true },
 };
+// Premio per la conferma dell'email (dicembre 2026): una volta per account, lo dà SOLO il server quando il codice è giusto
+// (voce «email-confermata» nel registro delle monete). Volutamente fuori da VOCI: il telefono non può chiederlo con «movimento».
+// L'admin sceglie l'importo da 0 a EMAIL_CONFERMATA_MAX (eco/conferma_email.js).
+export const EMAIL_CONFERMATA = { voce: "email-confermata", monete: 100, max: 500 };
 export const PREMI_ACCESSO = [10, 15, 20, 25, 30, 40, 50];
 export const TETTO_GUADAGNI_GIORNO = 2000; // somma di tutte le voci a tetto/fisse in un giorno
 export const SPESA_MAX = 5000;

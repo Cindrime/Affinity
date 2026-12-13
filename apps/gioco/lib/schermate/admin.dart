@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import '../widget/pannello_cervello.dart';
 import '../widget/pannello_servizi_surrexi.dart';
 import '../widget/pannello_pubblicita.dart';
+import '../widget/pannello_conferma_email.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:motore_gioco/motore_gioco.dart';
@@ -2532,6 +2533,8 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
       color: kOro,
       onRefresh: _aggiorna,
       child: ListView(padding: const EdgeInsets.fromLTRB(14, 12, 14, 24), children: [
+        PannelloConfermaEmail(gioco: widget.gioco, prova: widget.prova == null ? null : const {'premio': 100, 'premioMax': 500, 'premiValore': false, 'account': 12, 'confermati': 7}),
+        const SizedBox(height: 12),
         Pannello(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text('🎁  Manda un regalo', style: serif(19)),
