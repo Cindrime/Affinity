@@ -9,6 +9,7 @@ import 'aehtra_gioco.dart';
 import 'aspetto_remoto.dart';
 import 'dati.dart';
 import 'lingua.dart';
+import 'versione_catalogo.dart';
 
 /// I personaggi come coach personali nel gioco (13/12/2026). Le regole sono nel motore (`Coach`),
 /// le frasi in `assets/dati/coach_frasi.json` (6 lingue). Qui si collegano ai dati del giocatore.
@@ -46,7 +47,8 @@ class CoachGioco {
   static Future<void> carica() async {
     if (_json != null) return;
     try {
-      _json = jsonDecode(await rootBundle.loadString('assets/dati/coach_frasi.json')) as Map<String, dynamic>;
+      final dati = jsonDecode(await rootBundle.loadString('assets/dati/coach_frasi.json')) as Map<String, dynamic>;
+      _json = testiCoach(dati);
     } catch (_) {
       _json = const {};
     }

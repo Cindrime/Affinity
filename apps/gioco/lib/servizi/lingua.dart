@@ -10,6 +10,7 @@
 /// La lingua si sceglie da sola dal telefono la prima volta (se il telefono è in una
 /// lingua che non abbiamo si parte in inglese) e si cambia in Impostazioni → Lingua.
 library;
+import 'versione_catalogo.dart';
 import 'aspetto_remoto.dart' show AspettoRemoto;
 
 import 'dart:convert';
@@ -106,10 +107,7 @@ class Lingua {
   static Future<Map<String, String>> _leggi(String c) async {
     try {
       final m = jsonDecode(await rootBundle.loadString('assets/lingue/$c.json')) as Map<String, dynamic>;
-      return {
-        for (final e in m.entries)
-          if (!e.key.startsWith('@') && e.value is String && (e.value as String).isNotEmpty) e.key: e.value as String
-      };
+      return testiCatalogo(m, c);
     } catch (_) {
       return const {};
     }

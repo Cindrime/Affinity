@@ -32,6 +32,7 @@ import 'tema_festa.dart';
 import '../tema.dart';
 import '../widget/collezione.dart';
 import 'lingua.dart';
+import 'versione_catalogo.dart';
 import 'indirizzo_server.dart';
 
 /// Archivio sul telefono.
@@ -1482,12 +1483,17 @@ class Gioco {
         }
       } catch (_) {}
     }
-    final plu = await testo('plurali.json');
-    final sin = await testo('sinonimi.json');
-    final cat = await testo('enigmi.json');
+    final indice = jsonDecode(await testo('versioni_cataloghi.json')) as Map<String, dynamic>;
+    Future<String> catalogoIncluso(String nome) {
+      verificaFormato(indice, nome);
+      return testo(nome);
+    }
+    final plu = await catalogoIncluso('plurali.json');
+    final sin = await catalogoIncluso('sinonimi.json');
+    final cat = await catalogoIncluso('enigmi.json');
     Map<String, String> temi = {};
     try {
-      temi = {for (final e in (jsonDecode(await testo('temi.json')) as Map).entries) e.key.toString(): e.value.toString()};
+      temi = {for (final e in (jsonDecode(await catalogoIncluso('temi.json')) as Map).entries) e.key.toString(): e.value.toString()};
     } catch (_) {}
     Effetti.carica(prefs);
     GraficaVfx.carica(prefs);
@@ -1495,7 +1501,7 @@ class Gioco {
     Sasd preparaMotore() => Sasd.daDati(vocabolario: voc, vettori: vet, archivioPercentuali: aff, motiviAffinita: datiMotivi, plurali: plu, sinonimi: sin);
     final sasd = kIsWeb ? preparaMotore() : await Isolate.run(preparaMotore);
     String? lingueEnigmi;
-    try { lingueEnigmi = await testo('enigmi_lingue.json'); } catch (_) {}
+    try { lingueEnigmi = await catalogoIncluso('enigmi_lingue.json'); } catch (_) {}
     final catalogo = Catalogo.daJson(cat, lingue: lingueEnigmi);
     // enigmi nella lingua del giocatore (stessa parola per tutti), e di nuovo se la cambia in Impostazioni
     catalogo.usaLingua(Lingua.codice.value);

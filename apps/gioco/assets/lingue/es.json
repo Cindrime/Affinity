@@ -1,4 +1,5 @@
 {
+ "@meta": {"version": 1, "lingua": "es"},
  "Allusive": "Allusive",
  "Non riesco ad aprire il gioco:\n{error}": "No se pudo abrir el juego:\n{error}",
  "{posto}° posto": "{posto}.º puesto",

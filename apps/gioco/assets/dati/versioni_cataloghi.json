@@ -1,0 +1,10 @@
+{
+ "version": 1,
+ "file": {
+  "plurali.json": {"version": 1},
+  "sinonimi.json": {"version": 1},
+  "temi.json": {"version": 1},
+  "enigmi.json": {"version": 1},
+  "enigmi_lingue.json": {"version": 1}
+ }
+}
