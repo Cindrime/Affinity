@@ -20,6 +20,7 @@ import {registraBackup,rapportoBackup} from './eco/registro_backup_5a.js';
 import {rapportoMonete} from "./eco/coerenza_monete_5a.js";
 import {supera} from './eco/limiti_scritture.js';
 import {esportaGiocatore} from './eco/esporta_giocatore.js';
+import {alRientro} from './eco/bentornato.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento, rapportoBadge } from "./eco/badge_6a.js";
@@ -3912,7 +3913,7 @@ export class Utenti extends DurableObject {
     const email = String(v.email || "").toLowerCase();
     const via = new Set();
     // chiavi «prefisso:id» (e «prefisso:id:…»): profilo, salvataggio, regali, amici, club, economia, oggetti, sfide, rivali…
-    const conId = ["limiti5a", "badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
+    const conId = ["limiti5a", "rientro", "badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
       "qualifica-gratis", "blk", "mv", "own", "trm", "tr-invio", "tr-parole", "dinv", "gc", "gcs", "cli", "rivale-attivo", "sfl", "dv", "gw", "mig", "ae",
       "affinity-plus", "plusm", "nopub", "acc", "acq", "aeacq", "aec", "forziere", "fz", "rg", "rq", "tc", "cielo-duello", "ec", "ecp"];
     for (const pre of conId) {
@@ -4380,7 +4381,7 @@ export class Utenti extends DurableObject {
     }
     if (!soloLettura && p === "io") await st.transaction(tx=>conta(tx,s.id));
     if (p === "stati-profilo") return J({frasi:await statiProfilo(st) || {}});
-    if (p === "io") return J({ profilo: {...this.pub(s.u),...statoVisibile(await statiProfilo(st),s.u)}, salvataggio: (await st.get("d:" + s.id)) || null, economia: EcoL.vista(await EcoL.leggi(st, s.id)) });
+    if (p === "io") return J({ ...(soloLettura ? {} : await alRientro(st,s.id,b.lingua || s.u.lingua,this.adesso())), profilo: {...this.pub(s.u),...statoVisibile(await statiProfilo(st),s.u)}, salvataggio: (await st.get("d:" + s.id)) || null, economia: EcoL.vista(await EcoL.leggi(st, s.id)) });
     {
       const ECO = { "affinita-tentativo": () => req.method === "POST" ? EcoU.affinitaTentativo(cx,b) : J({errore:"Usa POST."},405),
         "sfida-giorno": () => sfidaGiorno(cx,req.method,b,b.lingua || u.searchParams.get("lingua") || s.u.lingua),
@@ -8170,6 +8171,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         ["daily","classifica","eventi"].map(n => '<a href="/api/admin/cache/'+n+'?k='+encodeURIComponent(TOKEN)+'">Cache '+n+'</a>').join(" · ") +
         '<a href="/api/admin/limiti-scritture?k='+encodeURIComponent(TOKEN)+'">Limiti giornalieri</a>' +
         '<a href="/api/admin/parola-settimana?k='+encodeURIComponent(TOKEN)+'">Parola della settimana</a>' +
+        '<a href="/api/admin/bentornato?k='+encodeURIComponent(TOKEN)+'">Bentornato</a>' +
         "<a style=\"color:#ffefc9\" href=\"/api/admin/eventi?k=" + encodeURIComponent(TOKEN) + "\">Calendario eventi</a>" +
         "<a href='/api/admin/sfida-diretta?k=" + e(encodeURIComponent(TOKEN)) + "'>Sfida diretta</a>" +
         "<a href='/api/admin/bonus-orario?k=" + e(encodeURIComponent(TOKEN)) + "'>Bonus monete a orario</a>" +
