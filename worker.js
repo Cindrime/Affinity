@@ -7,6 +7,7 @@ import {ritornoGiocatori} from './eco/ritorno_5a.js';
 import {allarme,avvisoErrori,contaErrore} from './eco/allarme_errori_5a.js';
 import {solaLettura} from './eco/sola_lettura_5a.js';
 import {rapportoCopertura} from './eco/copertura_enigmi_5a.js';
+import {limite_amici} from './eco/limite_amici_5a.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -4454,8 +4455,20 @@ export class Utenti extends DurableObject {
       if (id === s.id) return J({ errore: "Questo è il tuo codice!" }, 400);
       // chi ti ha bloccato (o chi hai bloccato) non può diventare tuo amico
       if (((await st.get("blk:" + id)) || []).includes(s.id) || ((await st.get("blk:" + s.id)) || []).includes(id)) return J({ errore: "Non puoi aggiungere questo giocatore." }, 403);
-      await st.transaction(tx=>conta(tx,s.id,"amico:"+id,{amici:1}));
-      for (const [a, c] of [[s.id, id], [id, s.id]]) { const l = (await st.get("am:" + a)) || []; if (!l.includes(c)) { l.push(c); await st.put("am:" + a, l.slice(-100)); } }
+      const erroreLimite = await st.transaction(async tx => {
+        const modifiche = [];
+        for (const [a,c] of [[s.id,id],[id,s.id]]) {
+          const lista = await tx.get("am:"+a) || [];
+          if (lista.includes(c)) continue;
+          const errore = await limite_amici(tx,lista.length+1,b.lingua || s.u.lingua);
+          if (errore) return errore;
+          modifiche.push([a,[...lista,c].slice(-100)]);
+        }
+        await conta(tx,s.id,"amico:"+id,{amici:1});
+        for (const [a,lista] of modifiche) await tx.put("am:"+a,lista);
+        return null;
+      });
+      if (erroreLimite) return J({errore:erroreLimite},409);
       return J({ ok: true, amici: await this.listaAmici(s.id) });
     }
     if (p === "amico-togli") {
@@ -8018,6 +8031,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         "<a href='/api/admin/sfida-diretta?k=" + e(encodeURIComponent(TOKEN)) + "'>Sfida diretta</a>" +
         "<a href='/api/admin/bonus-orario?k=" + e(encodeURIComponent(TOKEN)) + "'>Bonus monete a orario</a>" +
         (await avvisoErrori(env,TOKEN)) +
+        "<a href='/api/admin/limite-amici?k=" + e(encodeURIComponent(TOKEN)) + "'>Numero massimo di amici</a>" +
         "<h1>Allusive · Account (" + d.totale + ")</h1>" + (avviso ? "<p class=ok>" + e(avviso) + "</p>" : "") +
         "<div class=box><h2>🎁 Manda un regalo</h2><form method=post><div class=grid><div><label>A chi</label><select name=nick>" + scelte + "</select></div><div><label>Monete</label><input name=monete type=number min=0 max=100000 value=100></div><div><label>Gettoni indizio</label><input name=gettoni type=number min=0 max=100 value=0></div><div><label>Scudi serie (max 3)</label><input name=scudi type=number min=0 max=3 value=0></div><div><label>Oggetto (facoltativo)</label><select name=oggetto>" + oggetti + "</select></div></div><label>Messaggio (facoltativo)</label><input name=messaggio maxlength=140 placeholder='Grazie per giocare ad Allusive!'><button>Invia regalo</button></form></div>" +
         await Fasce.pannello(ut,TOKEN) +
