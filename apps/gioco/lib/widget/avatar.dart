@@ -448,7 +448,7 @@ class Monete extends StatelessWidget {
           child: const CustomPaint(painter: MonetaCosmica()),
         ),
         SizedBox(width: dimensione * .35),
-        Text('$quante', style: TextStyle(color: kOro, fontWeight: FontWeight.w800, fontSize: dimensione)),
+        Text(Lingua.numero(quante), style: TextStyle(color: kOro, fontWeight: FontWeight.w800, fontSize: dimensione)),
       ]);
 }
 
