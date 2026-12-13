@@ -1,3 +1,4 @@
+import {creaControllo,accessi as accessiLimitati,pannelloVelocita} from "./eco/velocita_rotte_5a.js";
 import {traguardiPosta} from './eco/traguardi_posta_5a.js';
 import {bonusOrario} from './eco/bonus_orario_5a.js';
 import {riepilogoMotivi} from './eco/motivi_segnalazioni_5a.js';
@@ -3946,6 +3947,12 @@ export class Utenti extends DurableObject {
     const soloLettura = await solaLettura(st);
     if (!soloLettura && !this.ecoAttivazioneFatta) { this.ecoAttivazioneFatta = true; if (!this.env.ECO_TEST) await EcoU.attivazioneUnaTantum(st); }
     if (!soloLettura && !this.accesiFatti) { this.accesiFatti = true; if (!this.env.ECO_TEST) { await Interruttori.accendiUnaVolta(st, "utenti"); await Interruttori.accendiUnaVoltaB(st); await Interruttori.accendiUnaVoltaC(st, "utenti"); } }
+    if (u.pathname === "/api/admin/velocita-rotte") return pannelloVelocita(req,st,TOKEN);
+    this.controlloRotte ??= creaControllo();
+    if (accessiLimitati.has(p)) {
+      const limite = await this.controlloRotte(st,req,p,null,this.adesso());
+      if (limite) return limite;
+    }
     if (u.pathname === "/api/admin/filtro-nick") return filtroAdmin(req,st,TOKEN);
     if (p === "nick" && req.method === "GET") {
       const n = (u.searchParams.get("n") || "").toLowerCase();
@@ -4304,6 +4311,8 @@ export class Utenti extends DurableObject {
     }
     const s = await this.sessione(req);
     if (!s) return J({ errore: "Sessione scaduta: accedi di nuovo." }, 401);
+    const limiteRotta = await this.controlloRotte(st,req,p,s.id,this.adesso());
+    if (limiteRotta) return limiteRotta;
     // lingua del giocatore (bandierina nelle classifiche): si scrive solo quando cambia
     if (!soloLettura && b.lingua && linguaValida(b.lingua) === b.lingua && s.u.lingua !== b.lingua) {
       const u = await st.get("u:" + s.id);
@@ -8113,6 +8122,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         ...[["ritratto_nova", "NOVA"], ["ritratto_atlas", "ATLAS"], ["ritratto_loki", "LOKI"], ["ritratto_nyx", "NYX"], ["ritratto_echo", "ECHO"]].map(([v, n]) => [v, "Ritratto " + n])].map(([v, n]) => "<option value='" + v + "'>" + e(n) + "</option>").join("");
       const html = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><meta name=robots content=noindex><title>Allusive admin</title><style>body{font:15px system-ui;background:#09091a;color:#f8f3ff;padding:14px;max-width:1100px;margin:auto}h1,h2{font-family:Georgia,serif;color:#ffefc9;font-weight:600}.box{border:1px solid #b68b57;border-radius:16px;padding:14px;background:#16132d;margin:12px 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #2e2860;padding:8px;text-align:left;vertical-align:top}th{color:#e9c88d}small{color:#c0bbda}label{display:block;margin:8px 0 4px;color:#c0bbda}select,input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #4e4392;background:#110e26;color:#f8f3ff;font-size:15px}button{margin-top:12px;padding:12px 18px;border:1px solid #ffdf9a;border-radius:12px;background:linear-gradient(#f9e3b1,#c69755);color:#21132a;font-weight:800;font-size:16px;cursor:pointer}.ok{background:#1e3a2c;border:1px solid #66e9ae;padding:10px;border-radius:10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.scroll{overflow-x:auto}</style>" +
         "<a style=\"color:#ffefc9\" href=\"/api/admin/annuncio?k=" + encodeURIComponent(TOKEN) + "\">Annuncio del giorno</a>" +
+        "<a href='/api/admin/velocita-rotte?k=" + encodeURIComponent(TOKEN) + "'>Scritture al minuto</a>" +
         '<a href="/api/admin/ripristino-regole?k='+encodeURIComponent(TOKEN)+'">Ripristina regole</a>' +
         ["daily","classifica","eventi"].map(n => '<a href="/api/admin/cache/'+n+'?k='+encodeURIComponent(TOKEN)+'">Cache '+n+'</a>').join(" · ") +
         "<a style=\"color:#ffefc9\" href=\"/api/admin/eventi?k=" + encodeURIComponent(TOKEN) + "\">Calendario eventi</a>" +

@@ -143,6 +143,7 @@ export default {
     const blocco = await verificaLettura(req,url,env);
     if (blocco instanceof Response) return blocco;
     if (percorso.startsWith('/condividi/')) return paginaCondivisione(req, env, percorso);
+    if (percorso==="/api/admin/velocita-rotte") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso==="/api/annuncio" || percorso==="/api/admin/annuncio") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso==="/api/admin/ripristino-regole") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso.startsWith('/condividi/')) return paginaCondivisione(req, env, percorso);
