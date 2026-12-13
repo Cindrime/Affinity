@@ -71,6 +71,7 @@ export class Utenti extends Account {
     if (rotta === '/api/consigli-caricamento') return consigliCaricamento(req,this.ctx.storage);
     if (rotta === '/api/admin/limite-amici') return pannello_amici(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     if (rotta === '/api/admin/limite-club') return pannello_club(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
+    if (rotta === '/api/admin/badge') return adminBadge(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.env);
     if (richiestaSfida(url)) return diretta(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     const editor = admin.get(rotta), tappa = rotta === '/api/acc/espansione-tappa';
     const catalogo = rotta === '/api/acc/espansioni', rimuovi = rotta === '/api/acc/elimina-account';
