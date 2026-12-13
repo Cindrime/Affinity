@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
 // La chiave è la frase italiana. L'ordine può cambiare, il numero di occorrenze va controllato.
-const campi=s=>(s.match(/\{[\p{L}\d_]+\}/gu)??[]).sort();
+const campi=s=>(typeof s!=='string'?[]:s.match(/\{[\p{L}\d_]+\}/gu)??[]).sort();
 const lingue=['de','en','es','fr','pt'];
 const cataloghi=lingue.map(l=>JSON.parse(readFileSync(new URL('../apps/gioco/assets/lingue/'+l+'.json',import.meta.url),'utf8')));
 const chiavi=new Set(cataloghi.flatMap(Object.keys));
