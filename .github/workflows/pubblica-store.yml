@@ -117,7 +117,7 @@ jobs:
           echo "AFFINITY_BUILD=$BUILD" >> "$GITHUB_ENV"
           rm -rf ios/AllusiveWidget && cp -R ios_extra/AllusiveWidget ios/AllusiveWidget
           sed -i '' "s/VERSIONE_APP/$V/; s/BUILD_APP/$BUILD/" ios/AllusiveWidget/Info.plist
-          # entitlements dello store: gruppo condiviso + Accedi con Apple
+          # entitlements dello store: gruppo condiviso + Accedi con Apple + link universali (applinks:cindrime.eu)
           cp ios_extra/Runner-store.entitlements ios/Runner/Runner.entitlements
           gem list -i xcodeproj >/dev/null 2>&1 || gem install xcodeproj --no-document
           ruby ios_extra/aggiungi_widget.rb
@@ -166,6 +166,12 @@ jobs:
             cp "$F/$nome.mobileprovision" ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/$uuid.mobileprovision
             echo "PROFILO_$(echo $nome | tr a-z A-Z)=$pnome" >> "$GITHUB_ENV"
           done
+          # link universali (cindrime.eu/e/…): il profilo dell'app deve avere «Associated Domains»,
+          # altrimenti la firma fallisce più avanti con un errore poco chiaro
+          if ! /usr/libexec/PlistBuddy -c "Print :Entitlements:com.apple.developer.associated-domains" "$F/app.plist" >/dev/null 2>&1; then
+            echo "::error::Il profilo di com.affinityla.affinity non ha «Associated Domains»: attivalo sull'App ID nel portale Apple (Identifiers → com.affinityla.affinity) e rilancia."
+            exit 1
+          fi
       - name: Archivio firmato
         env:
           TEAM: '${{ secrets.APPLE_TEAM_ID }}'

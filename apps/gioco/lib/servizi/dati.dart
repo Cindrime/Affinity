@@ -1136,6 +1136,20 @@ class Gioco {
     return [for (final e in catalogo.aehtra) if (e.tema == f.$2 && !progressi.risolti.contains(e.id)) e];
   }
 
+  /// Imbuto dei nuovi giocatori (dicembre 2026): una volta al giorno l'app dice al server «sono stata aperta»,
+  /// con primo:true solo alla prima apertura in assoluto. Nessun dato personale: il server conta e basta.
+  Future<void> segnaAvvio() async {
+    const chiave = 'allusive-avvio-giorno';
+    final oggi = Progressi.giorno(DateTime.now());
+    final ultimo = prefs.getString(chiave);
+    if (ultimo == oggi) return;
+    // chi aveva già giocato prima di questa build non è un'installazione nuova
+    final primo = ultimo == null && progressi.risolti.isEmpty && soloRisolti == 0;
+    await prefs.setString(chiave, oggi);
+    await feedback.aggiungi({'tipo': 'avvio', 'primo': primo});
+    feedback.invia();
+  }
+
   /// 👍/👎 del giocatore su tutto l'enigma: va al server; con troppi 👎 l'enigma torna da solo a Surrexi.
   Future<void> votaEnigma(Enigma e, int voto) async {
     if (progressi.votiEnigmi[e.id] == voto) return;

@@ -3913,9 +3913,11 @@ class _Diagnostica extends StatefulWidget {
 class _DiagnosticaState extends State<_Diagnostica> with AutomaticKeepAliveClientMixin {
   List<Map<String, dynamic>> _problemi = [], _errori = [];
   List<List<dynamic>> _uso = [];
+  Map<String, dynamic>? _imbuto;
   bool _carico = true;
-  String? _erroreProblemi, _erroreRegistro, _erroreUso;
+  String? _erroreProblemi, _erroreRegistro, _erroreUso, _erroreImbuto;
   final _nome = TextEditingController(), _build = TextEditingController(), _note = TextEditingController();
+  final _appStore = TextEditingController();
 
   @override
   bool get wantKeepAlive => true;
@@ -3931,15 +3933,20 @@ class _DiagnosticaState extends State<_Diagnostica> with AutomaticKeepAliveClien
     _nome.dispose();
     _build.dispose();
     _note.dispose();
+    _appStore.dispose();
     super.dispose();
   }
 
   Future<void> _aggiorna() async {
     final a = widget.gioco.account;
-    final ((p, ep), (e, ee), (u, eu)) = await (a.gestione('problemi'), a.gestione('errori'), a.gestione('uso')).wait;
+    final ((p, ep), (e, ee), (u, eu), (im, ei)) =
+        await (a.gestione('problemi'), a.gestione('errori'), a.gestione('uso'), a.gestione('imbuto')).wait;
     if (!mounted) return;
     setState(() {
       _carico = false;
+      _erroreImbuto = ei;
+      _imbuto = im;
+      if (im != null) _appStore.text = im['appStore']?.toString() ?? '';
       _erroreProblemi = ep;
       _erroreRegistro = ee;
       _erroreUso = eu;
@@ -4003,6 +4010,68 @@ class _DiagnosticaState extends State<_Diagnostica> with AutomaticKeepAliveClien
   }
 
   Widget _titolo(String t) => Padding(padding: const EdgeInsets.fromLTRB(4, 16, 4, 6), child: Text(t, style: serif(19)));
+
+  Future<void> _salvaAppStore() async {
+    final (j, e) = await widget.gioco.account.gestione('imbuto', {'appStore': _appStore.text.trim()});
+    if (!mounted) return;
+    if (j != null) setState(() => _imbuto = j);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(e ?? (_appStore.text.trim().isEmpty ? 'Tasto App Store nascosto dalla pagina sfida.' : 'Link App Store salvato.'))));
+  }
+
+  /// Imbuto dei nuovi giocatori e link di sfida (dicembre 2026): solo conteggi anonimi dal server.
+  List<Widget> _sezioneImbuto() {
+    final d = _imbuto;
+    if (_erroreImbuto != null) return [ErroreCaricamento(_erroreImbuto!, riprova: _aggiorna)];
+    if (d == null) return [const Text('Ancora nessun dato.', style: TextStyle(color: kSmorto))];
+    final t = Map<String, dynamic>.from(d['totale'] as Map? ?? const {});
+    final pc = Map<String, dynamic>.from(d['percentuali'] as Map? ?? const {});
+    final l = Map<String, dynamic>.from((d['link'] as Map?)?['totale'] as Map? ?? const {});
+    final righe = [for (final x in d['righe'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
+    final web = (t['web'] as num?) ?? 0;
+    String p(String k) => pc[k] == null ? '—' : '${pc[k]}%';
+    Widget passo(String nome, String valore) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Row(children: [
+            Expanded(child: Text(nome, style: const TextStyle(color: kTesto))),
+            Text(valore, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
+          ]),
+        );
+    String cella(Map<String, dynamic> r, String k, String pronto) => r[pronto] == true ? '${r[k]}' : '…';
+    return [
+      Text('Ultimi ${d['giorni']} giorni, per giorno di installazione (ora di Roma). Solo conteggi anonimi.',
+          style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+      const SizedBox(height: 6),
+      passo('Installazioni', '${t['inst'] ?? 0}${web > 0 ? ' ($web dal browser)' : ''}'),
+      passo('Hanno giocato una partita', p('gioc')),
+      passo('Hanno trovato la prima parola', p('trov')),
+      passo('Tornati il giorno dopo', p('g2')),
+      passo('Ancora attivi dopo 7 giorni', p('g7')),
+      if (d['ricostruzione'] is Map)
+        Text('Sto ancora leggendo gli eventi passati: ne mancano ${(d['ricostruzione'] as Map)['mancano']}.',
+            style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+      if (righe.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        const Text('Giorno · installati · partita · parola · giorno dopo · dopo 7 giorni',
+            style: TextStyle(color: kSmorto, fontSize: 12)),
+        for (final r in righe.take(14))
+          Text('${r['giorno']} · ${r['inst']} · ${r['gioc']} · ${r['trov']} · ${cella(r, 'g2', 'g2Pronto')} · ${cella(r, 'g7', 'g7Pronto')}',
+              style: const TextStyle(color: kTesto, fontSize: 13)),
+      ],
+      const SizedBox(height: 10),
+      Text('Link di sfida: ${l['visite'] ?? 0} pagine aperte · ${l['anteprime'] ?? 0} anteprime social',
+          style: const TextStyle(color: kTesto)),
+      Text('Tocchi: app ${l['app'] ?? 0} · browser ${l['web'] ?? 0} · App Store ${l['store'] ?? 0}',
+          style: const TextStyle(color: kTesto)),
+      const SizedBox(height: 8),
+      TextField(
+          controller: _appStore,
+          style: const TextStyle(color: kTesto),
+          decoration: const InputDecoration(hintText: 'Link App Store nella pagina sfida (vuoto = nascosto)')),
+      const SizedBox(height: 8),
+      PulsanteOro('Salva il link App Store', altezza: 44, dimensione: 15, onTap: _salvaAppStore),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -4079,6 +4148,8 @@ class _DiagnosticaState extends State<_Diagnostica> with AutomaticKeepAliveClien
                   onPressed: _svuotaErrori,
                   icon: const Icon(Icons.delete_sweep_outlined, color: kArancio),
                   label: const Text('Svuota tutti gli errori', style: TextStyle(color: kArancio)))),
+        _titolo('Nuovi giocatori'),
+        ..._sezioneImbuto(),
         _titolo('Più usate negli ultimi 7 giorni'),
         if (_erroreUso != null) ErroreCaricamento(_erroreUso!, riprova: _aggiorna)
         else if (_uso.isEmpty) const Text('Ancora nessun dato.', style: TextStyle(color: kSmorto)),
