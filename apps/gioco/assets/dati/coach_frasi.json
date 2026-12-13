@@ -1,0 +1,1581 @@
+{
+ "@info": "Frasi dei coach di Allusive (13/12/2026). situazione -> coach -> frasi (Loki: tono scherzoso/deciso/aggressivo -> frasi). Ogni frase ha le 6 lingue. Il server può sostituire una lista con la regola coach.frasi (stessa forma) o correggere una frase con i testi del manifesto (lingua|frase italiana). Frasi sempre neutre nel genere del giocatore.",
+ "interfaccia": {
+  "passo.allenamento": {
+   "it": "Allenati sui punti deboli",
+   "en": "Train your weak spots",
+   "es": "Entrena tus puntos débiles",
+   "pt": "Treine seus pontos fracos",
+   "fr": "Entraîne tes points faibles",
+   "de": "Trainiere deine Schwächen"
+  },
+  "passo.prova": {
+   "it": "Fai la prova di grado",
+   "en": "Take the rank test",
+   "es": "Haz la prueba de grado",
+   "pt": "Faça a prova de nível",
+   "fr": "Passe l'épreuve de grade",
+   "de": "Mach die Rangprüfung"
+  },
+  "coach.titolo": {
+   "it": "Il tuo coach",
+   "en": "Your coach",
+   "es": "Tu coach",
+   "pt": "Seu coach",
+   "fr": "Ton coach",
+   "de": "Dein Coach"
+  },
+  "coach.spiega": {
+   "it": "Chi ti segue a inizio e fine partita. Nel suo campo parla sempre lo specialista.",
+   "en": "Who guides you at the start and end of a game. In their own field, the specialist always speaks.",
+   "es": "Quien te acompaña al inicio y al final de la partida. En su campo siempre habla el especialista.",
+   "pt": "Quem te acompanha no início e no fim da partida. No próprio campo, quem fala é sempre o especialista.",
+   "fr": "Qui t'accompagne au début et à la fin de la partie. Dans son domaine, c'est toujours le spécialiste qui parle.",
+   "de": "Wer dich zu Beginn und am Ende einer Runde begleitet. Im eigenen Gebiet spricht immer der Spezialist."
+  },
+  "coach.automatico": {
+   "it": "Automatico",
+   "en": "Automatic",
+   "es": "Automático",
+   "pt": "Automático",
+   "fr": "Automatique",
+   "de": "Automatisch"
+  },
+  "coach.automaticoSpiega": {
+   "it": "chi serve al momento",
+   "en": "whoever fits the moment",
+   "es": "quien encaja ahora",
+   "pt": "quem combina agora",
+   "fr": "selon le moment",
+   "de": "je nach Moment"
+  },
+  "loki.titolo": {
+   "it": "Tono di Loki",
+   "en": "Loki's tone",
+   "es": "Tono de Loki",
+   "pt": "Tom do Loki",
+   "fr": "Ton de Loki",
+   "de": "Lokis Ton"
+  },
+  "loki.spiega": {
+   "it": "Loki è il rivale: quanto può provocarti?",
+   "en": "Loki is the rival: how much can he tease you?",
+   "es": "Loki es el rival: ¿cuánto puede provocarte?",
+   "pt": "Loki é o rival: quanto ele pode te provocar?",
+   "fr": "Loki est le rival : jusqu'où peut-il te provoquer ?",
+   "de": "Loki ist der Rivale: Wie sehr darf er dich provozieren?"
+  },
+  "loki.scherzoso": {
+   "it": "Scherzoso",
+   "en": "Playful",
+   "es": "Bromista",
+   "pt": "Brincalhão",
+   "fr": "Taquin",
+   "de": "Verspielt"
+  },
+  "loki.deciso": {
+   "it": "Deciso",
+   "en": "Firm",
+   "es": "Firme",
+   "pt": "Firme",
+   "fr": "Ferme",
+   "de": "Bestimmt"
+  },
+  "loki.aggressivo": {
+   "it": "Aggressivo",
+   "en": "Fierce",
+   "es": "Agresivo",
+   "pt": "Agressivo",
+   "fr": "Féroce",
+   "de": "Bissig"
+  },
+  "loki.predefinito": {
+   "it": "Se non scegli tu: {tono}, in base alla tua età.",
+   "en": "If you don't choose: {tono}, based on your age.",
+   "es": "Si no eliges: {tono}, según tu edad.",
+   "pt": "Se você não escolher: {tono}, de acordo com sua idade.",
+   "fr": "Si tu ne choisis pas : {tono}, selon ton âge.",
+   "de": "Wenn du nicht wählst: {tono}, passend zu deinem Alter."
+  },
+  "loki.esempio": {
+   "it": "Esempio",
+   "en": "Example",
+   "es": "Ejemplo",
+   "pt": "Exemplo",
+   "fr": "Exemple",
+   "de": "Beispiel"
+  }
+ },
+ "situazioni": {
+  "apertura.primo": {
+   "nova": [
+    {
+     "it": "Prima parola insieme. Leggi l'indizio con calma: non c'è fretta.",
+     "en": "Our first word together. Read the clue calmly: there's no rush.",
+     "es": "Nuestra primera palabra. Lee la pista con calma: no hay prisa.",
+     "pt": "Nossa primeira palavra. Leia a dica com calma: não tem pressa.",
+     "fr": "Premier mot ensemble. Lis l'indice tranquillement : rien ne presse.",
+     "de": "Unser erstes Wort zusammen. Lies den Hinweis in Ruhe: Es eilt nicht."
+    },
+    {
+     "it": "Si comincia. Ogni parola che provi ti avvicina, anche quelle sbagliate.",
+     "en": "Here we go. Every word you try brings you closer, even the wrong ones.",
+     "es": "Empezamos. Cada palabra que pruebas te acerca, incluso las equivocadas.",
+     "pt": "Vamos começar. Cada palavra que você tenta te aproxima, até as erradas.",
+     "fr": "C'est parti. Chaque mot que tu essaies te rapproche, même les mauvais.",
+     "de": "Los geht's. Jedes Wort, das du probierst, bringt dich näher, auch die falschen."
+    }
+   ],
+   "atlas": [
+    {
+     "it": "Primo enigma. La percentuale ti dice quanto sei lontano: usala come bussola.",
+     "en": "First puzzle. The percentage tells you how far you are: use it as a compass.",
+     "es": "Primer enigma. El porcentaje te dice lo lejos que estás: úsalo como brújula.",
+     "pt": "Primeiro enigma. A porcentagem diz o quanto você está longe: use como bússola.",
+     "fr": "Première énigme. Le pourcentage te dit à quelle distance tu es : sers-t'en comme d'une boussole.",
+     "de": "Erstes Rätsel. Die Prozentzahl zeigt dir, wie weit du weg bist: Nutze sie als Kompass."
+    },
+    {
+     "it": "Metodo per iniziare: una parola semplice, poi guarda il numero e correggi la rotta.",
+     "en": "A method to start: one simple word, then check the number and adjust your course.",
+     "es": "Un método para empezar: una palabra sencilla, luego mira el número y corrige el rumbo.",
+     "pt": "Um método para começar: uma palavra simples, depois olhe o número e corrija a rota.",
+     "fr": "Une méthode pour commencer : un mot simple, puis regarde le chiffre et corrige le cap.",
+     "de": "Eine Methode für den Anfang: ein einfaches Wort, dann auf die Zahl schauen und den Kurs korrigieren."
+    }
+   ],
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "Una faccia nuova! Vediamo se riesci a stupirmi.",
+      "en": "A new face! Let's see if you can surprise me.",
+      "es": "¡Una cara nueva! A ver si consigues sorprenderme.",
+      "pt": "Uma cara nova! Vamos ver se você consegue me surpreender.",
+      "fr": "Une nouvelle tête ! Voyons si tu arrives à me surprendre.",
+      "de": "Ein neues Gesicht! Mal sehen, ob du mich überraschen kannst."
+     },
+     {
+      "it": "Prima partita? Tranquillità, io sono simpatico. Quasi sempre.",
+      "en": "First game? Relax, I'm nice. Almost always.",
+      "es": "¿Primera partida? Tranquilidad, soy simpático. Casi siempre.",
+      "pt": "Primeira partida? Relaxa, eu sou legal. Quase sempre.",
+      "fr": "Première partie ? Du calme, je suis sympa. Presque toujours.",
+      "de": "Erstes Spiel? Keine Sorge, ich bin nett. Fast immer."
+     }
+    ],
+    "deciso": [
+     {
+      "it": "Un nuovo arrivo. Vediamo quanto ci metti a battermi.",
+      "en": "A newcomer. Let's see how long it takes you to beat me.",
+      "es": "Una nueva llegada. A ver cuánto tardas en ganarme.",
+      "pt": "Mais alguém chegando. Vamos ver quanto tempo você leva para me vencer.",
+      "fr": "Une nouvelle recrue. Voyons combien de temps il te faut pour me battre.",
+      "de": "Neu hier. Mal sehen, wie lange du brauchst, um mich zu schlagen."
+     },
+     {
+      "it": "Qui si gioca sul serio. Prima parola, niente scuse.",
+      "en": "We play for real here. First word, no excuses.",
+      "es": "Aquí se juega en serio. Primera palabra, sin excusas.",
+      "pt": "Aqui a gente joga sério. Primeira palavra, sem desculpas.",
+      "fr": "Ici on joue pour de vrai. Premier mot, pas d'excuses.",
+      "de": "Hier wird ernsthaft gespielt. Erstes Wort, keine Ausreden."
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "Ah, ecco chi pensa di saperci fare con le parole. Dimostralo.",
+      "en": "Ah, another person who thinks they're good with words. Prove it.",
+      "es": "Ah, otra persona que se cree buena con las palabras. Demuéstralo.",
+      "pt": "Ah, mais uma pessoa que se acha boa com palavras. Prove.",
+      "fr": "Ah, encore une personne qui se croit douée avec les mots. Prouve-le.",
+      "de": "Ah, noch jemand, der glaubt, gut mit Wörtern zu sein. Beweis es."
+     },
+     {
+      "it": "Prima partita e già ti tremano le dita? Scrivi, che il tempo passa.",
+      "en": "First game and your fingers are already shaking? Type, time is ticking.",
+      "es": "¿Primera partida y ya te tiemblan los dedos? Escribe, que el tiempo pasa.",
+      "pt": "Primeira partida e os dedos já tremem? Escreve, o tempo está passando.",
+      "fr": "Première partie et tes doigts tremblent déjà ? Écris, le temps file.",
+      "de": "Erstes Spiel und schon zittern die Finger? Schreib, die Zeit läuft."
+     }
+    ]
+   }
+  },
+  "apertura.ritorno": {
+   "nova": [
+    {
+     "it": "Che bello rivederti dopo {giorni} giorni. Ripartiamo piano.",
+     "en": "So good to see you again after {giorni} days. Let's start slowly.",
+     "es": "Qué alegría verte de nuevo después de {giorni} días. Empecemos despacio.",
+     "pt": "Que bom te ver de novo depois de {giorni} dias. Vamos com calma.",
+     "fr": "Quel plaisir de te revoir après {giorni} jours. On reprend doucement.",
+     "de": "Schön, dich nach {giorni} Tagen wiederzusehen. Wir fangen langsam an."
+    },
+    {
+     "it": "{giorni} giorni di pausa fanno bene. La testa è fresca: si vede subito.",
+     "en": "{giorni} days off do you good. A fresh mind shows right away.",
+     "es": "{giorni} días de pausa sientan bien. La mente fresca se nota enseguida.",
+     "pt": "{giorni} dias de pausa fazem bem. A cabeça descansada aparece logo.",
+     "fr": "{giorni} jours de pause, ça fait du bien. Un esprit reposé, ça se voit tout de suite.",
+     "de": "{giorni} Tage Pause tun gut. Ein frischer Kopf zeigt sich sofort."
+    }
+   ],
+   "atlas": [
+    {
+     "it": "{giorni} giorni di pausa. L'ultima parola che hai trovato era «{w}».",
+     "en": "{giorni} days off. The last word you found was “{w}”.",
+     "es": "{giorni} días de pausa. La última palabra que encontraste fue «{w}».",
+     "pt": "{giorni} dias de pausa. A última palavra que você encontrou foi “{w}”.",
+     "fr": "{giorni} jours de pause. Le dernier mot que tu as trouvé était « {w} ».",
+     "de": "{giorni} Tage Pause. Das letzte Wort, das du gefunden hast, war „{w}“."
+    },
+    {
+     "it": "Dopo {giorni} giorni conviene riscaldarsi: prima parola larga, poi stringi.",
+     "en": "After {giorni} days it's worth warming up: start broad, then narrow down.",
+     "es": "Después de {giorni} días conviene calentar: primero una palabra amplia, luego afina.",
+     "pt": "Depois de {giorni} dias vale aquecer: primeiro uma palavra ampla, depois afunila.",
+     "fr": "Après {giorni} jours, mieux vaut s'échauffer : un mot large d'abord, puis resserre.",
+     "de": "Nach {giorni} Tagen lohnt sich Aufwärmen: erst ein weites Wort, dann eingrenzen."
+    }
+   ],
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "{giorni} giorni senza di te! Mi stavo annoiando a vincere da solo.",
+      "en": "{giorni} days without you! I was getting bored of winning alone.",
+      "es": "¡{giorni} días sin ti! Me aburría de ganar solo.",
+      "pt": "{giorni} dias sem você! Eu já estava cansado de ganhar sozinho.",
+      "fr": "{giorni} jours sans toi ! Je m'ennuyais à gagner tout seul.",
+      "de": "{giorni} Tage ohne dich! Mir wurde langweilig, allein zu gewinnen."
+     },
+     {
+      "it": "Guarda chi si rivede dopo {giorni} giorni. Ti ho tenuto il posto.",
+      "en": "Look who's back after {giorni} days. I saved your seat.",
+      "es": "Mira quién aparece tras {giorni} días. Te guardé el sitio.",
+      "pt": "Olha quem voltou depois de {giorni} dias. Guardei seu lugar.",
+      "fr": "Regarde qui voilà de retour après {giorni} jours. Je t'ai gardé ta place.",
+      "de": "Sieh mal, wer nach {giorni} Tagen wieder da ist. Ich hab dir den Platz freigehalten."
+     }
+    ],
+    "deciso": [
+     {
+      "it": "{giorni} giorni di pausa. Spero che tu non abbia perso il ritmo.",
+      "en": "{giorni} days off. I hope you haven't lost your rhythm.",
+      "es": "{giorni} días de pausa. Espero que no hayas perdido el ritmo.",
+      "pt": "{giorni} dias de pausa. Espero que você não tenha perdido o ritmo.",
+      "fr": "{giorni} jours de pause. J'espère que tu n'as pas perdu le rythme.",
+      "de": "{giorni} Tage Pause. Hoffentlich hast du den Rhythmus nicht verloren."
+     },
+     {
+      "it": "Di nuovo qui dopo {giorni} giorni. Bene: ho una rivincita da prendermi.",
+      "en": "Back after {giorni} days. Good: I have a rematch to win.",
+      "es": "De vuelta tras {giorni} días. Bien: tengo una revancha pendiente.",
+      "pt": "De volta depois de {giorni} dias. Ótimo: tenho uma revanche para ganhar.",
+      "fr": "De retour après {giorni} jours. Parfait : j'ai une revanche à prendre.",
+      "de": "Nach {giorni} Tagen wieder da. Gut: Ich habe eine Revanche offen."
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "{giorni} giorni senza di te. Pensavo avessi mollato.",
+      "en": "{giorni} days without you. I thought you'd given up.",
+      "es": "{giorni} días sin ti. Pensaba que te habías rendido.",
+      "pt": "{giorni} dias sem você. Achei que tivesse desistido.",
+      "fr": "{giorni} jours sans toi. Je pensais que tu avais abandonné.",
+      "de": "{giorni} Tage ohne dich. Ich dachte, du hättest aufgegeben."
+     },
+     {
+      "it": "{giorni} giorni di vacanza. Io intanto mi sono allenato. Tu?",
+      "en": "{giorni} days of vacation. Meanwhile I've been training. You?",
+      "es": "{giorni} días de vacaciones. Yo mientras tanto he entrenado. ¿Y tú?",
+      "pt": "{giorni} dias de férias. Enquanto isso eu treinei. E você?",
+      "fr": "{giorni} jours de vacances. Moi, pendant ce temps, je me suis entraîné. Et toi ?",
+      "de": "{giorni} Tage Urlaub. Ich habe derweil trainiert. Und du?"
+     }
+    ]
+   },
+   "nyx": [
+    {
+     "it": "Le parole ti hanno aspettato per {giorni} giorni. Ascoltale con calma.",
+     "en": "The words have waited {giorni} days for you. Listen to them calmly.",
+     "es": "Las palabras te han esperado {giorni} días. Escúchalas con calma.",
+     "pt": "As palavras esperaram por você {giorni} dias. Ouça com calma.",
+     "fr": "Les mots t'attendent depuis {giorni} jours. Écoute-les calmement.",
+     "de": "Die Wörter haben {giorni} Tage auf dich gewartet. Hör ihnen in Ruhe zu."
+    }
+   ],
+   "echo": [
+    {
+     "it": "{giorni} giorni di silenzio. Qual è la prima parola che ti torna in mente?",
+     "en": "{giorni} days of silence. What's the first word that comes back to you?",
+     "es": "{giorni} días de silencio. ¿Cuál es la primera palabra que te viene?",
+     "pt": "{giorni} dias de silêncio. Qual é a primeira palavra que volta à mente?",
+     "fr": "{giorni} jours de silence. Quel est le premier mot qui te revient ?",
+     "de": "{giorni} Tage Stille. Welches Wort fällt dir als Erstes wieder ein?"
+    }
+   ]
+  },
+  "apertura.serie_interrotta": {
+   "nova": [
+    {
+     "it": "La serie di {serie} giorni si è fermata, ma dall'Archivio puoi ricucirla.",
+     "en": "Your {serie}-day streak stopped, but you can mend it from the Archive.",
+     "es": "La racha de {serie} días se detuvo, pero puedes recuperarla desde el Archivo.",
+     "pt": "A sequência de {serie} dias parou, mas você pode recuperá-la no Arquivo.",
+     "fr": "La série de {serie} jours s'est arrêtée, mais tu peux la réparer depuis l'Archive.",
+     "de": "Deine Serie von {serie} Tagen ist gerissen, aber im Archiv kannst du sie flicken."
+    },
+    {
+     "it": "{serie} giorni di fila non si cancellano. Oggi ripartiamo, con calma.",
+     "en": "{serie} days in a row don't just vanish. Today we start again, calmly.",
+     "es": "{serie} días seguidos no se borran. Hoy volvemos a empezar, con calma.",
+     "pt": "{serie} dias seguidos não se apagam. Hoje recomeçamos, com calma.",
+     "fr": "{serie} jours d'affilée, ça ne s'efface pas. Aujourd'hui on repart, tranquillement.",
+     "de": "{serie} Tage am Stück verschwinden nicht einfach. Heute starten wir neu, in Ruhe."
+    }
+   ],
+   "atlas": [
+    {
+     "it": "Serie ferma a {serie}. Questo Daily è il giorno uno della prossima.",
+     "en": "Streak stopped at {serie}. This Daily is day one of the next one.",
+     "es": "Racha detenida en {serie}. Este Daily es el día uno de la próxima.",
+     "pt": "Sequência parada em {serie}. Este Daily é o primeiro dia da próxima.",
+     "fr": "Série arrêtée à {serie}. Ce Daily est le premier jour de la suivante.",
+     "de": "Serie bei {serie} gestoppt. Dieses Daily ist Tag eins der nächsten."
+    }
+   ],
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "{serie} giorni e poi puf! Dai, oggi ricominci a contare.",
+      "en": "{serie} days and then poof! Come on, today you start counting again.",
+      "es": "¡{serie} días y luego puf! Venga, hoy vuelves a contar.",
+      "pt": "{serie} dias e depois puf! Vamos, hoje você volta a contar.",
+      "fr": "{serie} jours et puis pouf ! Allez, aujourd'hui tu recommences à compter.",
+      "de": "{serie} Tage und dann puff! Na los, heute zählst du neu."
+     }
+    ],
+    "deciso": [
+     {
+      "it": "{serie} giorni di fila e poi niente? Oggi ricominci a contare.",
+      "en": "{serie} days in a row and then nothing? Today you start counting again.",
+      "es": "¿{serie} días seguidos y luego nada? Hoy vuelves a contar.",
+      "pt": "{serie} dias seguidos e depois nada? Hoje você volta a contar.",
+      "fr": "{serie} jours d'affilée et puis plus rien ? Aujourd'hui tu recommences à compter.",
+      "de": "{serie} Tage am Stück und dann nichts? Heute zählst du wieder von vorn."
+     },
+     {
+      "it": "La serie è caduta a {serie}. Rialzati: il Daily non aspetta.",
+      "en": "The streak fell at {serie}. Get up: the Daily won't wait.",
+      "es": "La racha cayó en {serie}. Levántate: el Daily no espera.",
+      "pt": "A sequência caiu em {serie}. Levanta: o Daily não espera.",
+      "fr": "La série est tombée à {serie}. Relève-toi : le Daily n'attend pas.",
+      "de": "Die Serie ist bei {serie} gefallen. Steh auf: Das Daily wartet nicht."
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "{serie} giorni buttati. Io non mi sarei distratto.",
+      "en": "{serie} days thrown away. I wouldn't have lost focus.",
+      "es": "{serie} días tirados. Yo no me habría distraído.",
+      "pt": "{serie} dias jogados fora. Eu não teria me distraído.",
+      "fr": "{serie} jours gâchés. Moi, je ne me serais pas déconcentré.",
+      "de": "{serie} Tage weggeworfen. Ich hätte mich nicht ablenken lassen."
+     },
+     {
+      "it": "Serie da {serie} giorni, sparita. Vediamo se almeno oggi ti presenti.",
+      "en": "A {serie}-day streak, gone. Let's see if you at least show up today.",
+      "es": "Racha de {serie} días, desaparecida. A ver si al menos hoy apareces.",
+      "pt": "Sequência de {serie} dias, sumiu. Vamos ver se pelo menos hoje você aparece.",
+      "fr": "Une série de {serie} jours, envolée. Voyons si au moins aujourd'hui tu te montres.",
+      "de": "Eine Serie von {serie} Tagen, weg. Mal sehen, ob du wenigstens heute auftauchst."
+     }
+    ]
+   }
+  },
+  "apertura.serie_record": {
+   "nova": [
+    {
+     "it": "Se trovi questa parola, sono {dopo} giorni: il tuo record.",
+     "en": "If you find this word, that's {dopo} days: your record.",
+     "es": "Si encuentras esta palabra, son {dopo} días: tu récord.",
+     "pt": "Se você encontrar esta palavra, são {dopo} dias: seu recorde.",
+     "fr": "Si tu trouves ce mot, ça fait {dopo} jours : ton record.",
+     "de": "Wenn du dieses Wort findest, sind es {dopo} Tage: dein Rekord."
+    }
+   ],
+   "atlas": [
+    {
+     "it": "Oggi puoi arrivare a {dopo} giorni di fila: mai così in alto.",
+     "en": "Today you can reach {dopo} days in a row: never this high.",
+     "es": "Hoy puedes llegar a {dopo} días seguidos: nunca tan alto.",
+     "pt": "Hoje você pode chegar a {dopo} dias seguidos: nunca tão alto.",
+     "fr": "Aujourd'hui tu peux atteindre {dopo} jours d'affilée : jamais aussi haut.",
+     "de": "Heute kannst du {dopo} Tage am Stück erreichen: nie so hoch."
+    }
+   ],
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "Giorno {dopo} in vista! Non guardare giù.",
+      "en": "Day {dopo} in sight! Don't look down.",
+      "es": "¡Día {dopo} a la vista! No mires abajo.",
+      "pt": "Dia {dopo} à vista! Não olhe para baixo.",
+      "fr": "Jour {dopo} en vue ! Ne regarde pas en bas.",
+      "de": "Tag {dopo} in Sicht! Nicht nach unten schauen."
+     }
+    ],
+    "deciso": [
+     {
+      "it": "Giorno {dopo}. Non pensavo arrivassi fin qui, lo ammetto.",
+      "en": "Day {dopo}. I didn't think you'd get this far, I admit it.",
+      "es": "Día {dopo}. No pensaba que llegarías tan lejos, lo admito.",
+      "pt": "Dia {dopo}. Não achei que você chegaria tão longe, admito.",
+      "fr": "Jour {dopo}. Je ne pensais pas que tu irais si loin, je l'avoue.",
+      "de": "Tag {dopo}. Ich hätte nicht gedacht, dass du so weit kommst, zugegeben."
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "Record a portata di mano: giorno {dopo}. Ora vediamo se crolli proprio adesso.",
+      "en": "Record within reach: day {dopo}. Let's see if you crack right now.",
+      "es": "Récord al alcance: día {dopo}. A ver si te derrumbas justo ahora.",
+      "pt": "Recorde ao alcance: dia {dopo}. Vamos ver se você desmorona justo agora.",
+      "fr": "Record à portée de main : jour {dopo}. Voyons si tu craques maintenant.",
+      "de": "Rekord in Reichweite: Tag {dopo}. Mal sehen, ob du jetzt einknickst."
+     }
+    ]
+   }
+  },
+  "apertura.serie_traguardo": {
+   "nova": [
+    {
+     "it": "Con questa parola fanno {dopo} Daily di fila. Che costanza!",
+     "en": "With this word that's {dopo} Dailies in a row. Such consistency!",
+     "es": "Con esta palabra son {dopo} Daily seguidos. ¡Qué constancia!",
+     "pt": "Com esta palavra são {dopo} Dailies seguidos. Que constância!",
+     "fr": "Avec ce mot, ça fait {dopo} Daily d'affilée. Quelle régularité !",
+     "de": "Mit diesem Wort sind es {dopo} Dailys am Stück. Was für eine Ausdauer!"
+    }
+   ],
+   "atlas": [
+    {
+     "it": "{dopo} Daily di fila: una costanza rara. Teniamo il passo.",
+     "en": "{dopo} Dailies in a row: rare consistency. Let's keep the pace.",
+     "es": "{dopo} Daily seguidos: una constancia poco común. Mantengamos el ritmo.",
+     "pt": "{dopo} Dailies seguidos: uma constância rara. Vamos manter o ritmo.",
+     "fr": "{dopo} Daily d'affilée : une régularité rare. Gardons le rythme.",
+     "de": "{dopo} Dailys am Stück: seltene Ausdauer. Halten wir das Tempo."
+    }
+   ],
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "{dopo} giorni di fila? Va bene, un applauso. Piccolo.",
+      "en": "{dopo} days in a row? Fine, a round of applause. A small one.",
+      "es": "¿{dopo} días seguidos? Vale, un aplauso. Pequeño.",
+      "pt": "{dopo} dias seguidos? Tá bom, uma salva de palmas. Pequena.",
+      "fr": "{dopo} jours d'affilée ? D'accord, on applaudit. Un peu.",
+      "de": "{dopo} Tage am Stück? Na gut, Applaus. Ein kleiner."
+     }
+    ],
+    "deciso": [
+     {
+      "it": "Giorno {dopo}. Rispetto. Adesso non sbagliare proprio oggi.",
+      "en": "Day {dopo}. Respect. Now don't slip up today of all days.",
+      "es": "Día {dopo}. Respeto. Ahora no falles justo hoy.",
+      "pt": "Dia {dopo}. Respeito. Agora não vá errar justo hoje.",
+      "fr": "Jour {dopo}. Respect. Maintenant, ne rate pas justement aujourd'hui.",
+      "de": "Tag {dopo}. Respekt. Jetzt patz nicht ausgerechnet heute."
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "{dopo} giorni. Tutti questi giorni e basta un errore per buttarli via.",
+      "en": "{dopo} days. All those days, and one mistake is enough to throw them away.",
+      "es": "{dopo} días. Tantos días y basta un error para tirarlos.",
+      "pt": "{dopo} dias. Tantos dias e basta um erro para jogar tudo fora.",
+      "fr": "{dopo} jours. Tous ces jours, et une erreur suffit à tout gâcher.",
+      "de": "{dopo} Tage. So viele Tage, und ein Fehler reicht, um alles wegzuwerfen."
+     }
+    ]
+   }
+  },
+  "apertura.tema_debole": {
+   "nova": [
+    {
+     "it": "Il tema «{tema}» ti ha messo in difficoltà altre volte. Oggi ci arriviamo insieme.",
+     "en": "The “{tema}” theme has given you trouble before. Today we'll get there together.",
+     "es": "El tema «{tema}» te ha costado otras veces. Hoy lo conseguimos a la par.",
+     "pt": "O tema “{tema}” já te deu trabalho antes. Hoje a gente chega lá.",
+     "fr": "Le thème « {tema} » t'a déjà posé problème. Aujourd'hui, on y arrive ensemble.",
+     "de": "Das Thema „{tema}“ hat dir schon öfter Mühe gemacht. Heute schaffen wir es zusammen."
+    },
+    {
+     "it": "«{tema}»: {v} su {n}. Ogni partita qui vale doppio per migliorare.",
+     "en": "“{tema}”: {v} out of {n}. Every game here counts double for improving.",
+     "es": "«{tema}»: {v} de {n}. Cada partida aquí vale el doble para mejorar.",
+     "pt": "“{tema}”: {v} de {n}. Cada partida aqui vale o dobro para melhorar.",
+     "fr": "« {tema} » : {v} sur {n}. Chaque partie ici compte double pour progresser.",
+     "de": "„{tema}“: {v} von {n}. Jede Runde hier zählt doppelt, um besser zu werden."
+    }
+   ],
+   "atlas": [
+    {
+     "it": "Sul tema «{tema}» ti servono in media {indizi} indizi. Prova a usarne uno di meno.",
+     "en": "On “{tema}” you need {indizi} clues on average. Try to use one fewer.",
+     "es": "En el tema «{tema}» necesitas {indizi} pistas de media. Intenta usar una menos.",
+     "pt": "No tema “{tema}” você precisa de {indizi} dicas em média. Tente usar uma a menos.",
+     "fr": "Sur le thème « {tema} », il te faut en moyenne {indizi} indices. Essaie d'en utiliser un de moins.",
+     "de": "Beim Thema „{tema}“ brauchst du im Schnitt {indizi} Hinweise. Versuch es mit einem weniger."
+    },
+    {
+     "it": "Dati alla mano: «{tema}», {v} vinte su {n}. Metodo: confronta ogni parola con tutti gli indizi.",
+     "en": "The numbers: “{tema}”, {v} won out of {n}. Method: check every word against all the clues.",
+     "es": "Los datos: «{tema}», {v} ganadas de {n}. Método: compara cada palabra con todas las pistas.",
+     "pt": "Os números: “{tema}”, {v} vencidas de {n}. Método: compare cada palavra com todas as dicas.",
+     "fr": "Les chiffres : « {tema} », {v} gagnées sur {n}. Méthode : compare chaque mot à tous les indices.",
+     "de": "Die Zahlen: „{tema}“, {v} gewonnen von {n}. Methode: Prüfe jedes Wort gegen alle Hinweise."
+    }
+   ],
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "Il tema «{tema}» non è proprio il tuo: {v} su {n}. Oggi lo addomestichiamo?",
+      "en": "“{tema}” isn't exactly your thing: {v} out of {n}. Shall we tame it today?",
+      "es": "El tema «{tema}» no es lo tuyo: {v} de {n}. ¿Lo domamos hoy?",
+      "pt": "O tema “{tema}” não é bem a sua praia: {v} de {n}. Vamos domar hoje?",
+      "fr": "Le thème « {tema} », ce n'est pas trop ton truc : {v} sur {n}. On l'apprivoise aujourd'hui ?",
+      "de": "„{tema}“ ist nicht so dein Ding: {v} von {n}. Zähmen wir es heute?"
+     }
+    ],
+    "deciso": [
+     {
+      "it": "Il tema «{tema}» non è il tuo forte: su {n} partite ne hai vinte {v}. Oggi si cambia?",
+      "en": "“{tema}” isn't your strong suit: {v} wins out of {n} games. Changing that today?",
+      "es": "El tema «{tema}» no es tu fuerte: de {n} partidas ganaste {v}. ¿Hoy cambia?",
+      "pt": "O tema “{tema}” não é seu forte: de {n} partidas você venceu {v}. Hoje muda?",
+      "fr": "Le thème « {tema} » n'est pas ton fort : {v} victoires sur {n} parties. Ça change aujourd'hui ?",
+      "de": "„{tema}“ ist nicht deine Stärke: {v} Siege in {n} Spielen. Ändert sich das heute?"
+     },
+     {
+      "it": "«{tema}»: {v} su {n}. Il mio campo ti fa sudare. Fammi vedere che hai imparato.",
+      "en": "“{tema}”: {v} out of {n}. My field makes you sweat. Show me you've learned.",
+      "es": "«{tema}»: {v} de {n}. Mi campo te hace sudar. Demuéstrame que has aprendido.",
+      "pt": "“{tema}”: {v} de {n}. Meu campo te faz suar. Mostre que você aprendeu.",
+      "fr": "« {tema} » : {v} sur {n}. Mon domaine te fait transpirer. Montre-moi que tu as appris.",
+      "de": "„{tema}“: {v} von {n}. Mein Gebiet bringt dich ins Schwitzen. Zeig mir, dass du gelernt hast."
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "«{tema}» ti frega sempre: {v} su {n}. Scommetto che anche oggi ci caschi.",
+      "en": "“{tema}” always gets you: {v} out of {n}. I bet you fall for it again today.",
+      "es": "«{tema}» siempre te gana: {v} de {n}. Apuesto a que hoy también caes.",
+      "pt": "“{tema}” sempre te pega: {v} de {n}. Aposto que hoje você cai de novo.",
+      "fr": "« {tema} » t'a toujours : {v} sur {n}. Je parie que tu tombes encore dans le panneau aujourd'hui.",
+      "de": "„{tema}“ erwischt dich immer: {v} von {n}. Ich wette, heute fällst du wieder rein."
+     },
+     {
+      "it": "{v} su {n} sul tema «{tema}». Numeri imbarazzanti. Cambiali, se ci riesci.",
+      "en": "{v} out of {n} on “{tema}”. Embarrassing numbers. Change them, if you can.",
+      "es": "{v} de {n} en el tema «{tema}». Números vergonzosos. Cámbialos, si puedes.",
+      "pt": "{v} de {n} no tema “{tema}”. Números constrangedores. Mude, se conseguir.",
+      "fr": "{v} sur {n} sur le thème « {tema} ». Des chiffres gênants. Change-les, si tu peux.",
+      "de": "{v} von {n} beim Thema „{tema}“. Peinliche Zahlen. Ändere sie, wenn du kannst."
+     }
+    ]
+   },
+   "nyx": [
+    {
+     "it": "Il tema «{tema}» ti sfugge spesso. Ascolta il primo indizio prima di scrivere.",
+     "en": "“{tema}” often slips away from you. Listen to the first clue before you type.",
+     "es": "El tema «{tema}» se te escapa a menudo. Escucha la primera pista antes de escribir.",
+     "pt": "O tema “{tema}” costuma te escapar. Escute a primeira dica antes de escrever.",
+     "fr": "Le thème « {tema} » t'échappe souvent. Écoute le premier indice avant d'écrire.",
+     "de": "„{tema}“ entgleitet dir oft. Hör auf den ersten Hinweis, bevor du schreibst."
+    }
+   ],
+   "echo": [
+    {
+     "it": "«{tema}»: {v} su {n}. Riproviamo cambiando ritmo: parole brevi, poi più precise.",
+     "en": "“{tema}”: {v} out of {n}. Let's change the rhythm: short words, then more precise ones.",
+     "es": "«{tema}»: {v} de {n}. Cambiemos el ritmo: palabras cortas, luego más precisas.",
+     "pt": "“{tema}”: {v} de {n}. Vamos mudar o ritmo: palavras curtas, depois mais precisas.",
+     "fr": "« {tema} » : {v} sur {n}. Changeons de rythme : des mots courts, puis plus précis.",
+     "de": "„{tema}“: {v} von {n}. Wechseln wir den Rhythmus: kurze Wörter, dann genauere."
+    }
+   ]
+  },
+  "apertura.tema_forte": {
+   "nova": [
+    {
+     "it": "Il tema «{tema}» è casa tua: ne hai trovate {v} su {n}.",
+     "en": "“{tema}” is your home turf: you've found {v} out of {n}.",
+     "es": "El tema «{tema}» es tu casa: encontraste {v} de {n}.",
+     "pt": "O tema “{tema}” é a sua casa: você encontrou {v} de {n}.",
+     "fr": "Le thème « {tema} », c'est chez toi : tu en as trouvé {v} sur {n}.",
+     "de": "„{tema}“ ist dein Revier: Du hast {v} von {n} gefunden."
+    }
+   ],
+   "atlas": [
+    {
+     "it": "Sul tema «{tema}» vai forte: {v} su {n}. Vediamo se tieni la media.",
+     "en": "You're strong on “{tema}”: {v} out of {n}. Let's see if you keep the average.",
+     "es": "En el tema «{tema}» vas fuerte: {v} de {n}. A ver si mantienes la media.",
+     "pt": "No tema “{tema}” você vai bem: {v} de {n}. Vamos ver se mantém a média.",
+     "fr": "Sur le thème « {tema} », tu assures : {v} sur {n}. Voyons si tu tiens la moyenne.",
+     "de": "Bei „{tema}“ bist du stark: {v} von {n}. Mal sehen, ob du den Schnitt hältst."
+    }
+   ],
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "«{tema}», il tuo terreno: {v} su {n}. Oggi però ho preparato una sorpresa.",
+      "en": "“{tema}”, your turf: {v} out of {n}. But today I've prepared a surprise.",
+      "es": "«{tema}», tu terreno: {v} de {n}. Pero hoy te he preparado una sorpresa.",
+      "pt": "“{tema}”, seu território: {v} de {n}. Mas hoje preparei uma surpresa.",
+      "fr": "« {tema} », ton terrain : {v} sur {n}. Mais aujourd'hui, j'ai préparé une surprise.",
+      "de": "„{tema}“, dein Terrain: {v} von {n}. Aber heute habe ich eine Überraschung vorbereitet."
+     }
+    ],
+    "deciso": [
+     {
+      "it": "«{tema}», il tuo terreno: {v} vinte su {n}. Stavolta non ti regalo niente.",
+      "en": "“{tema}”, your turf: {v} wins out of {n}. This time I'm giving you nothing.",
+      "es": "«{tema}», tu terreno: {v} ganadas de {n}. Esta vez no te regalo nada.",
+      "pt": "“{tema}”, seu território: {v} vitórias de {n}. Desta vez não te dou nada de graça.",
+      "fr": "« {tema} », ton terrain : {v} victoires sur {n}. Cette fois, je ne te fais aucun cadeau.",
+      "de": "„{tema}“, dein Terrain: {v} Siege von {n}. Diesmal schenke ich dir nichts."
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "{v} su {n} sul tema «{tema}». Facile vincere in casa. Vediamo oggi.",
+      "en": "{v} out of {n} on “{tema}”. Easy to win at home. Let's see today.",
+      "es": "{v} de {n} en el tema «{tema}». Fácil ganar en casa. Veamos hoy.",
+      "pt": "{v} de {n} no tema “{tema}”. Fácil ganar em casa. Vamos ver hoje.",
+      "fr": "{v} sur {n} sur le thème « {tema} ». Facile de gagner à domicile. On verra aujourd'hui.",
+      "de": "{v} von {n} bei „{tema}“. Zu Hause gewinnen ist leicht. Mal sehen, heute."
+     }
+    ]
+   },
+   "nyx": [
+    {
+     "it": "Il tema «{tema}» ti parla: {v} su {n}. Lascia che le immagini arrivino.",
+     "en": "“{tema}” speaks to you: {v} out of {n}. Let the images come.",
+     "es": "El tema «{tema}» te habla: {v} de {n}. Deja que lleguen las imágenes.",
+     "pt": "O tema “{tema}” fala com você: {v} de {n}. Deixe as imagens chegarem.",
+     "fr": "Le thème « {tema} » te parle : {v} sur {n}. Laisse venir les images.",
+     "de": "„{tema}“ spricht zu dir: {v} von {n}. Lass die Bilder kommen."
+    }
+   ],
+   "echo": [
+    {
+     "it": "«{tema}»: {v} su {n}. Qui le tue parole suonano giuste.",
+     "en": "“{tema}”: {v} out of {n}. Here your words sound right.",
+     "es": "«{tema}»: {v} de {n}. Aquí tus palabras suenan bien.",
+     "pt": "“{tema}”: {v} de {n}. Aqui suas palavras soam certas.",
+     "fr": "« {tema} » : {v} sur {n}. Ici, tes mots sonnent juste.",
+     "de": "„{tema}“: {v} von {n}. Hier klingen deine Wörter richtig."
+    }
+   ]
+  },
+  "apertura.tema_nuovo": {
+   "nova": [
+    {
+     "it": "Il tema «{tema}» è nuovo per te. Che bello scoprirlo insieme.",
+     "en": "“{tema}” is new to you. How nice to discover it together.",
+     "es": "El tema «{tema}» es nuevo para ti. Qué bonito descubrirlo contigo.",
+     "pt": "O tema “{tema}” é novo para você. Que bom descobrir isso junto.",
+     "fr": "Le thème « {tema} » est nouveau pour toi. Quel plaisir de le découvrir ensemble.",
+     "de": "„{tema}“ ist neu für dich. Schön, es gemeinsam zu entdecken."
+    }
+   ],
+   "atlas": [
+    {
+     "it": "Territorio nuovo: «{tema}». Primo indizio come punto di partenza.",
+     "en": "New territory: “{tema}”. Use the first clue as your starting point.",
+     "es": "Territorio nuevo: «{tema}». La primera pista como punto de partida.",
+     "pt": "Território novo: “{tema}”. A primeira dica como ponto de partida.",
+     "fr": "Territoire nouveau : « {tema} ». Le premier indice comme point de départ.",
+     "de": "Neues Terrain: „{tema}“. Der erste Hinweis ist dein Ausgangspunkt."
+    }
+   ],
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "Il mio campo, prima volta che ci giochi. Ecco il mio regno!",
+      "en": "My field, your first time playing it. Welcome to my kingdom!",
+      "es": "Mi campo, primera vez que juegas aquí. ¡Esto es mi reino!",
+      "pt": "Meu campo, primeira vez que você joga aqui. Este é o meu reino!",
+      "fr": "Mon domaine, première fois que tu y joues. Voici mon royaume !",
+      "de": "Mein Gebiet, du spielst es zum ersten Mal. Willkommen in meinem Reich!"
+     }
+    ],
+    "deciso": [
+     {
+      "it": "Il mio campo, prima volta che ci giochi. Fammi vedere.",
+      "en": "My field, your first time playing it. Show me.",
+      "es": "Mi campo, primera vez que juegas aquí. Enséñame.",
+      "pt": "Meu campo, primeira vez que você joga aqui. Me mostra.",
+      "fr": "Mon domaine, première fois que tu y joues. Montre-moi.",
+      "de": "Mein Gebiet, du spielst es zum ersten Mal. Zeig mal."
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "Prima volta sul tema «{tema}». Qui comando io: non aspettarti sconti.",
+      "en": "First time on “{tema}”. I'm in charge here: don't expect discounts.",
+      "es": "Primera vez en el tema «{tema}». Aquí mando yo: no esperes descuentos.",
+      "pt": "Primeira vez no tema “{tema}”. Aqui quem manda sou eu: não espere desconto.",
+      "fr": "Première fois sur le thème « {tema} ». Ici, c'est moi qui commande : ne t'attends à aucune faveur.",
+      "de": "Zum ersten Mal „{tema}“. Hier bestimme ich: Erwarte keinen Rabatt."
+     }
+    ]
+   },
+   "nyx": [
+    {
+     "it": "Il tema «{tema}» non l'hai mai incontrato. Guardalo come un paesaggio nuovo.",
+     "en": "You've never met “{tema}” before. Look at it like a new landscape.",
+     "es": "Nunca te has cruzado con el tema «{tema}». Míralo como un paisaje nuevo.",
+     "pt": "Você nunca encontrou o tema “{tema}”. Olhe como uma paisagem nova.",
+     "fr": "Tu n'as jamais croisé le thème « {tema} ». Regarde-le comme un paysage nouveau.",
+     "de": "„{tema}“ ist dir noch nie begegnet. Betrachte es wie eine neue Landschaft."
+    }
+   ],
+   "echo": [
+    {
+     "it": "Tema nuovo: «{tema}». Quali parole ti suonano in testa, appena lo leggi?",
+     "en": "New theme: “{tema}”. Which words ring in your head as soon as you read it?",
+     "es": "Tema nuevo: «{tema}». ¿Qué palabras te suenan nada más leerlo?",
+     "pt": "Tema novo: “{tema}”. Que palavras soam na sua cabeça assim que você lê?",
+     "fr": "Nouveau thème : « {tema} ». Quels mots résonnent dans ta tête dès que tu le lis ?",
+     "de": "Neues Thema: „{tema}“. Welche Wörter klingen dir sofort im Kopf?"
+    }
+   ]
+  },
+  "apertura.ieri_persa": {
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "Ieri «{w}» ti ha fatto lo sgambetto. Oggi occhi aperti!",
+      "en": "Yesterday “{w}” tripped you up. Eyes open today!",
+      "es": "Ayer «{w}» te puso la zancadilla. ¡Hoy ojos bien abiertos!",
+      "pt": "Ontem “{w}” te passou uma rasteira. Hoje, olhos abertos!",
+      "fr": "Hier, « {w} » t'a fait un croche-pied. Aujourd'hui, ouvre l'œil !",
+      "de": "Gestern hat dir „{w}“ ein Bein gestellt. Heute Augen auf!"
+     }
+    ],
+    "deciso": [
+     {
+      "it": "Ieri «{w}» ti è sfuggita. Oggi non hai scuse.",
+      "en": "Yesterday “{w}” got away from you. No excuses today.",
+      "es": "Ayer «{w}» se te escapó. Hoy no tienes excusas.",
+      "pt": "Ontem “{w}” te escapou. Hoje não tem desculpa.",
+      "fr": "Hier, « {w} » t'a échappé. Aujourd'hui, pas d'excuses.",
+      "de": "Gestern ist dir „{w}“ entwischt. Heute keine Ausreden."
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "Ieri «{w}» ti ha battuto. Una parola così. Oggi ti voglio vedere.",
+      "en": "Yesterday “{w}” beat you. A word like that. Today I want to see you.",
+      "es": "Ayer «{w}» te ganó. Una palabra así. Hoy quiero verte.",
+      "pt": "Ontem “{w}” te venceu. Uma palavra dessas. Hoje quero ver.",
+      "fr": "Hier, « {w} » t'a battu. Un mot pareil. Aujourd'hui, je veux te voir.",
+      "de": "Gestern hat dich „{w}“ geschlagen. So ein Wort. Heute will ich dich sehen."
+     }
+    ]
+   },
+   "nova": [
+    {
+     "it": "Ieri «{w}» è rimasta nascosta. Succede: oggi è un'altra parola.",
+     "en": "Yesterday “{w}” didn't come. It happens: today is a different word.",
+     "es": "Ayer «{w}» no llegó. Pasa: hoy es otra palabra.",
+     "pt": "Ontem “{w}” não veio. Acontece: hoje é outra palavra.",
+     "fr": "Hier, « {w} » n'est pas venu. Ça arrive : aujourd'hui, c'est un autre mot.",
+     "de": "Gestern kam „{w}“ nicht. Passiert: Heute ist ein anderes Wort."
+    }
+   ],
+   "echo": [
+    {
+     "it": "Ieri ti mancava «{w}». Te la ricordi? Le parole perse insegnano.",
+     "en": "Yesterday you were missing “{w}”. Remember it? Lost words teach.",
+     "es": "Ayer te faltó «{w}». ¿La recuerdas? Las palabras perdidas enseñan.",
+     "pt": "Ontem faltou “{w}”. Lembra? Palavras perdidas ensinam.",
+     "fr": "Hier, il te manquait « {w} ». Tu t'en souviens ? Les mots perdus enseignent.",
+     "de": "Gestern fehlte dir „{w}“. Erinnerst du dich? Verlorene Wörter lehren."
+    }
+   ]
+  },
+  "apertura.ieri_veloce": {
+   "nova": [
+    {
+     "it": "Ieri «{w}» in {t} tentativi. Stesso passo?",
+     "en": "Yesterday “{w}” in {t} tries. Same pace?",
+     "es": "Ayer «{w}» en {t} intentos. ¿Mismo ritmo?",
+     "pt": "Ontem “{w}” em {t} tentativas. Mesmo ritmo?",
+     "fr": "Hier, « {w} » en {t} essais. Même rythme ?",
+     "de": "Gestern „{w}“ in {t} Versuchen. Gleiches Tempo?"
+    }
+   ],
+   "atlas": [
+    {
+     "it": "Ieri {t} tentativi per «{w}». Un ottimo riferimento da battere.",
+     "en": "Yesterday {t} tries for “{w}”. A great benchmark to beat.",
+     "es": "Ayer {t} intentos para «{w}». Una gran referencia a batir.",
+     "pt": "Ontem {t} tentativas para “{w}”. Uma ótima marca a bater.",
+     "fr": "Hier, {t} essais pour « {w} ». Une excellente référence à battre.",
+     "de": "Gestern {t} Versuche für „{w}“. Eine tolle Marke zum Schlagen."
+    }
+   ],
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "Ieri «{w}» in {t} tentativi. Fortuna o talento? Oggi lo scopriamo.",
+      "en": "Yesterday “{w}” in {t} tries. Luck or talent? Today we find out.",
+      "es": "Ayer «{w}» en {t} intentos. ¿Suerte o talento? Hoy lo descubrimos.",
+      "pt": "Ontem “{w}” em {t} tentativas. Sorte ou talento? Hoje a gente descobre.",
+      "fr": "Hier, « {w} » en {t} essais. Chance ou talent ? On le découvre aujourd'hui.",
+      "de": "Gestern „{w}“ in {t} Versuchen. Glück oder Talent? Heute finden wir es heraus."
+     }
+    ],
+    "deciso": [
+     {
+      "it": "{t} tentativi ieri. Rifallo e forse ti prendo sul serio.",
+      "en": "{t} tries yesterday. Do it again and maybe I'll take you seriously.",
+      "es": "{t} intentos ayer. Repítelo y quizá te tome en serio.",
+      "pt": "{t} tentativas ontem. Repita e talvez eu te leve a sério.",
+      "fr": "{t} essais hier. Refais-le et peut-être que je te prendrai au sérieux.",
+      "de": "{t} Versuche gestern. Mach das nochmal und vielleicht nehme ich dich ernst."
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "{t} tentativi ieri? Colpo di fortuna. Dimostrami il contrario.",
+      "en": "{t} tries yesterday? A lucky shot. Prove me wrong.",
+      "es": "¿{t} intentos ayer? Pura suerte. Demuéstrame lo contrario.",
+      "pt": "{t} tentativas ontem? Sorte pura. Prove o contrário.",
+      "fr": "{t} essais hier ? Un coup de chance. Prouve-moi le contraire.",
+      "de": "{t} Versuche gestern? Glückstreffer. Beweis mir das Gegenteil."
+     }
+    ]
+   }
+  },
+  "apertura.notte": {
+   "nyx": [
+    {
+     "it": "Sono le {ora}. Di notte le parole si sentono meglio.",
+     "en": "It's {ora}. At night, words are easier to hear.",
+     "es": "Son las {ora}. De noche las palabras se oyen mejor.",
+     "pt": "São {ora}. À noite as palavras se ouvem melhor.",
+     "fr": "Il est {ora}. La nuit, les mots s'entendent mieux.",
+     "de": "Es ist {ora}. Nachts hört man die Wörter besser."
+    }
+   ],
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "Alle {ora}? Anche i gufi stanno dormendo.",
+      "en": "At {ora}? Even the owls are asleep.",
+      "es": "¿A las {ora}? Hasta los búhos duermen.",
+      "pt": "Às {ora}? Até as corujas estão dormindo.",
+      "fr": "À {ora} ? Même les hiboux dorment.",
+      "de": "Um {ora}? Sogar die Eulen schlafen."
+     }
+    ],
+    "deciso": [
+     {
+      "it": "Alle {ora} si gioca? Va bene, ma niente sbadigli.",
+      "en": "Playing at {ora}? Fine, but no yawning.",
+      "es": "¿Se juega a las {ora}? Vale, pero sin bostezos.",
+      "pt": "Jogando às {ora}? Tudo bem, mas sem bocejar.",
+      "fr": "On joue à {ora} ? D'accord, mais pas de bâillements.",
+      "de": "Um {ora} wird gespielt? Na gut, aber kein Gähnen."
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "Alle {ora}, con il sonno addosso. Preda facile.",
+      "en": "At {ora}, with sleep still on you. Easy prey.",
+      "es": "A las {ora}, con el sueño encima. Presa fácil.",
+      "pt": "Às {ora}, ainda com sono. Presa fácil.",
+      "fr": "À {ora}, encore dans les vapes. Proie facile.",
+      "de": "Um {ora}, noch mit Schlaf in den Augen. Leichte Beute."
+     }
+    ]
+   }
+  },
+  "apertura.mattina": {
+   "nova": [
+    {
+     "it": "Buongiorno! Una parola con il primo caffè?",
+     "en": "Good morning! A word with your first coffee?",
+     "es": "¡Buenos días! ¿Una palabra con el primer café?",
+     "pt": "Bom dia! Uma palavra com o primeiro café?",
+     "fr": "Bonjour ! Un mot avec le premier café ?",
+     "de": "Guten Morgen! Ein Wort zum ersten Kaffee?"
+    }
+   ],
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "Alle {ora}? Neanche io gioco così presto. Rispetto.",
+      "en": "At {ora}? Even I don't play this early. Respect.",
+      "es": "¿A las {ora}? Ni yo juego tan temprano. Respeto.",
+      "pt": "Às {ora}? Nem eu jogo tão cedo. Respeito.",
+      "fr": "À {ora} ? Même moi, je ne joue pas si tôt. Respect.",
+      "de": "Um {ora}? Nicht mal ich spiele so früh. Respekt."
+     }
+    ],
+    "deciso": [
+     {
+      "it": "Alle {ora}? Neanche io gioco così presto.",
+      "en": "At {ora}? Even I don't play this early.",
+      "es": "¿A las {ora}? Ni yo juego tan temprano.",
+      "pt": "Às {ora}? Nem eu jogo tão cedo.",
+      "fr": "À {ora} ? Même moi, je ne joue pas si tôt.",
+      "de": "Um {ora}? Nicht mal ich spiele so früh."
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "Alle {ora} col cervello ancora spento? Perfetto, mi conviene.",
+      "en": "At {ora} with your brain still off? Perfect, works for me.",
+      "es": "¿A las {ora} con el cerebro aún apagado? Perfecto, me conviene.",
+      "pt": "Às {ora} com o cérebro ainda desligado? Perfeito, melhor para mim.",
+      "fr": "À {ora} avec le cerveau encore éteint ? Parfait, ça m'arrange.",
+      "de": "Um {ora} mit noch ausgeschaltetem Hirn? Perfekt, passt mir."
+     }
+    ]
+   },
+   "atlas": [
+    {
+     "it": "Mattina presto: mente lucida. Il momento giusto per un enigma.",
+     "en": "Early morning: a clear mind. The right moment for a puzzle.",
+     "es": "Temprano: mente lúcida. El momento justo para un enigma.",
+     "pt": "Cedo: mente clara. O momento certo para um enigma.",
+     "fr": "Tôt le matin : esprit clair. Le bon moment pour une énigme.",
+     "de": "Früh am Morgen: klarer Kopf. Der richtige Moment für ein Rätsel."
+    }
+   ]
+  },
+  "apertura.campo": {
+   "nova": [
+    {
+     "it": "Partiamo da ciò che osservi. Cosa suggerisce il primo indizio?",
+     "en": "Let's start from what you observe. What does the first clue suggest?",
+     "es": "Empecemos por lo que observas. ¿Qué sugiere la primera pista?",
+     "pt": "Vamos começar pelo que você observa. O que a primeira pista sugere?",
+     "fr": "Partons de ce que tu observes. Que suggère le premier indice ?",
+     "de": "Fangen wir mit dem an, was du beobachtest. Was legt der erste Hinweis nahe?"
+    },
+    {
+     "it": "Scienza e cielo: guarda in alto, la parola spesso è lì.",
+     "en": "Science and sky: look up, the word is often there.",
+     "es": "Ciencia y cielo: mira hacia arriba, la palabra suele estar ahí.",
+     "pt": "Ciência e céu: olhe para cima, a palavra costuma estar lá.",
+     "fr": "Science et ciel : lève les yeux, le mot est souvent là-haut.",
+     "de": "Wissenschaft und Himmel: Schau nach oben, das Wort ist oft dort."
+    }
+   ],
+   "atlas": [
+    {
+     "it": "Cerchiamo un punto fermo nel primo indizio: luogo, direzione o distanza?",
+     "en": "Let's find a fixed point in the first clue: place, direction or distance?",
+     "es": "Busquemos un punto firme en la primera pista: ¿lugar, dirección o distancia?",
+     "pt": "Vamos achar um ponto fixo na primeira pista: lugar, direção ou distância?",
+     "fr": "Cherchons un point fixe dans le premier indice : lieu, direction ou distance ?",
+     "de": "Suchen wir einen festen Punkt im ersten Hinweis: Ort, Richtung oder Entfernung?"
+    },
+    {
+     "it": "Luoghi e viaggi: prima il continente, poi la città. Restringi passo dopo passo.",
+     "en": "Places and travel: first the continent, then the city. Narrow it down step by step.",
+     "es": "Lugares y viajes: primero el continente, luego la ciudad. Acota paso a paso.",
+     "pt": "Lugares e viagens: primeiro o continente, depois a cidade. Afunile passo a passo.",
+     "fr": "Lieux et voyages : d'abord le continent, puis la ville. Resserre pas à pas.",
+     "de": "Orte und Reisen: erst der Kontinent, dann die Stadt. Grenze Schritt für Schritt ein."
+    }
+   ],
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "Comincio dalle cose di tutti i giorni. Tu da dove parti?",
+      "en": "I start with everyday things. Where do you start?",
+      "es": "Yo empiezo por las cosas de todos los días. ¿Y tú por dónde empiezas?",
+      "pt": "Eu começo pelas coisas do dia a dia. E você, começa por onde?",
+      "fr": "Je commence par les choses de tous les jours. Et toi, tu pars d'où ?",
+      "de": "Ich fange bei alltäglichen Dingen an. Wo fängst du an?"
+     },
+     {
+      "it": "Il mio campo! Cose di casa e sport: roba che hai sotto il naso.",
+      "en": "My field! Household things and sports: stuff right under your nose.",
+      "es": "¡Mi campo! Cosas de casa y deporte: lo tienes delante de las narices.",
+      "pt": "Meu campo! Coisas de casa e esporte: está debaixo do seu nariz.",
+      "fr": "Mon domaine ! Objets de la maison et sport : c'est sous ton nez.",
+      "de": "Mein Gebiet! Haushalt und Sport: Das liegt dir direkt vor der Nase."
+     }
+    ],
+    "deciso": [
+     {
+      "it": "Comincio dalle cose di tutti i giorni. Tu da dove parti?",
+      "en": "I start with everyday things. Where do you start?",
+      "es": "Yo empiezo por las cosas de todos los días. ¿Y tú por dónde empiezas?",
+      "pt": "Eu começo pelas coisas do dia a dia. E você, começa por onde?",
+      "fr": "Je commence par les choses de tous les jours. Et toi, tu pars d'où ?",
+      "de": "Ich fange bei alltäglichen Dingen an. Wo fängst du an?"
+     },
+     {
+      "it": "Il mio campo. Qui le parole sono semplici, ma non te le regalo.",
+      "en": "My field. The words here are simple, but I won't hand them to you.",
+      "es": "Mi campo. Aquí las palabras son sencillas, pero no te las regalo.",
+      "pt": "Meu campo. Aqui as palavras são simples, mas não vou te dar de graça.",
+      "fr": "Mon domaine. Ici, les mots sont simples, mais je ne te les offre pas.",
+      "de": "Mein Gebiet. Die Wörter hier sind einfach, aber ich schenke sie dir nicht."
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "Il mio campo. Qui perdi tu, è sempre andata così.",
+      "en": "My field. You lose here, it's always been that way.",
+      "es": "Mi campo. Aquí pierdes tú, siempre ha sido así.",
+      "pt": "Meu campo. Aqui quem perde é você, sempre foi assim.",
+      "fr": "Mon domaine. Ici, c'est toi qui perds, ça a toujours été comme ça.",
+      "de": "Mein Gebiet. Hier verlierst du, das war schon immer so."
+     },
+     {
+      "it": "Cose di tutti i giorni, eppure ti bloccano. Vediamo quanto resisti.",
+      "en": "Everyday things, and yet they stop you. Let's see how long you last.",
+      "es": "Cosas de todos los días, y aun así te bloquean. A ver cuánto aguantas.",
+      "pt": "Coisas do dia a dia, e mesmo assim te travam. Vamos ver quanto você aguenta.",
+      "fr": "Des choses de tous les jours, et pourtant elles te bloquent. Voyons combien de temps tu tiens.",
+      "de": "Alltagsdinge, und trotzdem hängst du fest. Mal sehen, wie lange du durchhältst."
+     }
+    ]
+   },
+   "nyx": [
+    {
+     "it": "Quale immagine ti lascia il primo indizio?",
+     "en": "What image does the first clue leave you with?",
+     "es": "¿Qué imagen te deja la primera pista?",
+     "pt": "Que imagem a primeira pista deixa em você?",
+     "fr": "Quelle image te laisse le premier indice ?",
+     "de": "Welches Bild hinterlässt der erste Hinweis bei dir?"
+    },
+    {
+     "it": "Emozioni e natura: chiudi gli occhi un istante prima di scrivere.",
+     "en": "Emotions and nature: close your eyes for a moment before you type.",
+     "es": "Emociones y naturaleza: cierra los ojos un instante antes de escribir.",
+     "pt": "Emoções e natureza: feche os olhos um instante antes de escrever.",
+     "fr": "Émotions et nature : ferme les yeux un instant avant d'écrire.",
+     "de": "Gefühle und Natur: Schließ kurz die Augen, bevor du schreibst."
+    }
+   ],
+   "echo": [
+    {
+     "it": "Leggi il primo indizio ad alta voce. Quale parola ti viene in mente?",
+     "en": "Read the first clue out loud. What word comes to mind?",
+     "es": "Lee la primera pista en voz alta. ¿Qué palabra te viene a la mente?",
+     "pt": "Leia a primeira pista em voz alta. Que palavra vem à mente?",
+     "fr": "Lis le premier indice à voix haute. Quel mot te vient à l'esprit ?",
+     "de": "Lies den ersten Hinweis laut vor. Welches Wort fällt dir ein?"
+    },
+    {
+     "it": "Musica e cucina: fidati del suono delle parole, non solo del significato.",
+     "en": "Music and cooking: trust how words sound, not just what they mean.",
+     "es": "Música y cocina: fíate del sonido de las palabras, no solo del significado.",
+     "pt": "Música e cozinha: confie no som das palavras, não só no significado.",
+     "fr": "Musique et cuisine : fie-toi au son des mots, pas seulement au sens.",
+     "de": "Musik und Küche: Vertrau dem Klang der Wörter, nicht nur ihrer Bedeutung."
+    }
+   ]
+  },
+  "finale.ripresa": {
+   "nova": [
+    {
+     "it": "«{w}» ti aveva battuto. Adesso è tua.",
+     "en": "“{w}” had beaten you. Now it's yours.",
+     "es": "«{w}» te había ganado. Ahora es tuya.",
+     "pt": "“{w}” tinha te vencido. Agora é sua.",
+     "fr": "« {w} » t'avait battu. Maintenant, il est à toi.",
+     "de": "„{w}“ hatte dich geschlagen. Jetzt gehört es dir."
+    }
+   ],
+   "echo": [
+    {
+     "it": "«{w}» si è ripresentata e stavolta l'hai riconosciuta. Le parole perse insegnano.",
+     "en": "“{w}” came back and this time you recognised it. Lost words teach.",
+     "es": "«{w}» volvió y esta vez la reconociste. Las palabras perdidas enseñan.",
+     "pt": "“{w}” voltou e desta vez você reconheceu. Palavras perdidas ensinam.",
+     "fr": "« {w} » est revenu et cette fois, tu l'as reconnu. Les mots perdus enseignent.",
+     "de": "„{w}“ kam zurück, und diesmal hast du es erkannt. Verlorene Wörter lehren."
+    }
+   ],
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "La rivincita su «{w}»! Va bene, questa te la concedo.",
+      "en": "Revenge on “{w}”! Fine, I'll give you this one.",
+      "es": "¡La revancha con «{w}»! Vale, esta te la concedo.",
+      "pt": "A revanche contra “{w}”! Tá bom, essa eu te dou.",
+      "fr": "La revanche sur « {w} » ! D'accord, celle-là, je te l'accorde.",
+      "de": "Die Revanche gegen „{w}“! Na gut, die gönne ich dir."
+     }
+    ],
+    "deciso": [
+     {
+      "it": "Rivincita su «{w}». Era ora.",
+      "en": "Revenge on “{w}”. About time.",
+      "es": "Revancha con «{w}». Ya era hora.",
+      "pt": "Revanche contra “{w}”. Já era hora.",
+      "fr": "Revanche sur « {w} ». Il était temps.",
+      "de": "Revanche gegen „{w}“. Wurde auch Zeit."
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "«{w}» al secondo giro. Al primo non ce l'avevi fatta, ricordalo.",
+      "en": "“{w}” on the second round. You didn't make it the first time, remember that.",
+      "es": "«{w}» a la segunda. A la primera no pudiste, recuérdalo.",
+      "pt": "“{w}” na segunda vez. Na primeira você não conseguiu, lembre disso.",
+      "fr": "« {w} » au deuxième tour. La première fois, ça n'avait pas marché : ne l'oublie pas.",
+      "de": "„{w}“ im zweiten Anlauf. Beim ersten hast du es nicht geschafft, vergiss das nicht."
+     }
+    ]
+   }
+  },
+  "finale.record_daily": {
+   "atlas": [
+    {
+     "it": "{t} tentativi: il tuo miglior Daily di sempre. Prima il record era {record}.",
+     "en": "{t} tries: your best Daily ever. The record used to be {record}.",
+     "es": "{t} intentos: tu mejor Daily de siempre. Antes el récord era {record}.",
+     "pt": "{t} tentativas: seu melhor Daily de todos. Antes o recorde era {record}.",
+     "fr": "{t} essais : ton meilleur Daily de tous les temps. Avant, le record était de {record}.",
+     "de": "{t} Versuche: dein bestes Daily aller Zeiten. Vorher lag der Rekord bei {record}."
+    }
+   ],
+   "nova": [
+    {
+     "it": "Il tuo miglior Daily di sempre: {t} tentativi. Che bello!",
+     "en": "Your best Daily ever: {t} tries. Wonderful!",
+     "es": "Tu mejor Daily de siempre: {t} intentos. ¡Qué maravilla!",
+     "pt": "Seu melhor Daily de todos: {t} tentativas. Que lindo!",
+     "fr": "Ton meilleur Daily de tous les temps : {t} essais. Magnifique !",
+     "de": "Dein bestes Daily aller Zeiten: {t} Versuche. Wunderbar!"
+    }
+   ],
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "Nuovo record Daily: {t} tentativi. Devo aggiornare il mio taccuino.",
+      "en": "New Daily record: {t} tries. I need to update my notebook.",
+      "es": "Nuevo récord Daily: {t} intentos. Tengo que actualizar mi libreta.",
+      "pt": "Novo recorde Daily: {t} tentativas. Preciso atualizar meu caderno.",
+      "fr": "Nouveau record Daily : {t} essais. Je dois mettre mon carnet à jour.",
+      "de": "Neuer Daily-Rekord: {t} Versuche. Ich muss mein Notizbuch aktualisieren."
+     }
+    ],
+    "deciso": [
+     {
+      "it": "{t} tentativi, record personale. Adesso tienilo.",
+      "en": "{t} tries, personal record. Now keep it.",
+      "es": "{t} intentos, récord personal. Ahora mantenlo.",
+      "pt": "{t} tentativas, recorde pessoal. Agora mantenha.",
+      "fr": "{t} essais, record personnel. Maintenant, garde-le.",
+      "de": "{t} Versuche, persönlicher Rekord. Jetzt halte ihn."
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "Record: {t} tentativi. Godetelo, domani torni normale.",
+      "en": "Record: {t} tries. Enjoy it, tomorrow you're back to normal.",
+      "es": "Récord: {t} intentos. Disfrútalo, mañana vuelves a lo de siempre.",
+      "pt": "Recorde: {t} tentativas. Aproveite, amanhã você volta ao normal.",
+      "fr": "Record : {t} essais. Profites-en, demain tu redeviens ordinaire.",
+      "de": "Rekord: {t} Versuche. Genieß es, morgen bist du wieder normal."
+     }
+    ]
+   }
+  },
+  "finale.tema_debole_vinto": {
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "Il tuo tema peggiore, e l'hai vinto. Mi tocca cercarne un altro!",
+      "en": "Your worst theme, and you won it. I'll have to find another one!",
+      "es": "Tu peor tema, y lo ganaste. ¡Tendré que buscar otro!",
+      "pt": "Seu pior tema, e você venceu. Vou ter que procurar outro!",
+      "fr": "Ton pire thème, et tu l'as gagné. Je vais devoir en trouver un autre !",
+      "de": "Dein schwächstes Thema, und du hast gewonnen. Ich muss mir ein neues suchen!"
+     }
+    ],
+    "deciso": [
+     {
+      "it": "Il tuo tema peggiore, e l'hai vinto. Devo trovarne un altro.",
+      "en": "Your worst theme, and you won it. I need to find another one.",
+      "es": "Tu peor tema, y lo ganaste. Tengo que encontrar otro.",
+      "pt": "Seu pior tema, e você venceu. Preciso encontrar outro.",
+      "fr": "Ton pire thème, et tu l'as gagné. Il faut que j'en trouve un autre.",
+      "de": "Dein schwächstes Thema, und du hast gewonnen. Ich muss ein anderes finden."
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "Vinto sul tema «{tema}». Una volta. Rifallo e ne riparliamo.",
+      "en": "Won on “{tema}”. Once. Do it again and we'll talk.",
+      "es": "Ganado en el tema «{tema}». Una vez. Repítelo y hablamos.",
+      "pt": "Vitória no tema “{tema}”. Uma vez. Repita e a gente conversa.",
+      "fr": "Gagné sur le thème « {tema} ». Une fois. Refais-le et on en reparle.",
+      "de": "Gewonnen bei „{tema}“. Einmal. Mach's nochmal, dann reden wir."
+     }
+    ]
+   },
+   "nova": [
+    {
+     "it": "Proprio sul tema «{tema}», quello che ti faceva più fatica. Si vede che stai crescendo.",
+     "en": "Right on “{tema}”, the one that gave you the most trouble. You're clearly growing.",
+     "es": "Justo en el tema «{tema}», el que más te costaba. Se nota que estás creciendo.",
+     "pt": "Justo no tema “{tema}”, o que mais te dava trabalho. Dá para ver que você está evoluindo.",
+     "fr": "Pile sur le thème « {tema} », celui qui te donnait le plus de mal. On voit que tu progresses.",
+     "de": "Ausgerechnet bei „{tema}“, das dir am schwersten fiel. Man sieht, dass du wächst."
+    }
+   ],
+   "atlas": [
+    {
+     "it": "Una vittoria sul tema «{tema}»: il tuo punto debole sta diventando terreno conosciuto.",
+     "en": "A win on “{tema}”: your weak spot is becoming familiar ground.",
+     "es": "Una victoria en el tema «{tema}»: tu punto débil se está volviendo terreno conocido.",
+     "pt": "Uma vitória no tema “{tema}”: seu ponto fraco está virando terreno conhecido.",
+     "fr": "Une victoire sur le thème « {tema} » : ton point faible devient un terrain connu.",
+     "de": "Ein Sieg bei „{tema}“: Deine Schwachstelle wird zu bekanntem Terrain."
+    }
+   ]
+  },
+  "finale.serie_allungata": {
+   "nova": [
+    {
+     "it": "Giorno {serie} di fila. Ci vediamo domani.",
+     "en": "Day {serie} in a row. See you tomorrow.",
+     "es": "Día {serie} seguido. Nos vemos mañana.",
+     "pt": "Dia {serie} seguido. Até amanhã.",
+     "fr": "Jour {serie} d'affilée. À demain.",
+     "de": "Tag {serie} am Stück. Bis morgen."
+    }
+   ],
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "{serie} giorni di fila. Domani ti aspetto, non farmi preoccupare.",
+      "en": "{serie} days in a row. I'll wait for you tomorrow, don't make me worry.",
+      "es": "{serie} días seguidos. Mañana te espero, no me hagas preocupar.",
+      "pt": "{serie} dias seguidos. Amanhã te espero, não me deixe preocupado.",
+      "fr": "{serie} jours d'affilée. Je t'attends demain, ne m'inquiète pas.",
+      "de": "{serie} Tage am Stück. Morgen warte ich, mach mir keine Sorgen."
+     }
+    ],
+    "deciso": [
+     {
+      "it": "{serie} giorni di fila. Domani alla stessa ora, intesi?",
+      "en": "{serie} days in a row. Same time tomorrow, deal?",
+      "es": "{serie} días seguidos. Mañana a la misma hora, ¿trato hecho?",
+      "pt": "{serie} dias seguidos. Amanhã no mesmo horário, combinado?",
+      "fr": "{serie} jours d'affilée. Demain même heure, d'accord ?",
+      "de": "{serie} Tage am Stück. Morgen gleiche Zeit, abgemacht?"
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "{serie} giorni. Scommetto che domani la perdi.",
+      "en": "{serie} days. I bet you lose it tomorrow.",
+      "es": "{serie} días. Apuesto a que mañana la pierdes.",
+      "pt": "{serie} dias. Aposto que amanhã você perde.",
+      "fr": "{serie} jours. Je parie que tu la perds demain.",
+      "de": "{serie} Tage. Ich wette, morgen verlierst du sie."
+     }
+    ]
+   },
+   "atlas": [
+    {
+     "it": "Serie a {serie}. La costanza batte il talento, quasi sempre.",
+     "en": "Streak at {serie}. Consistency beats talent, almost always.",
+     "es": "Racha en {serie}. La constancia gana al talento, casi siempre.",
+     "pt": "Sequência em {serie}. Constância vence talento, quase sempre.",
+     "fr": "Série à {serie}. La régularité bat le talent, presque toujours.",
+     "de": "Serie bei {serie}. Beständigkeit schlägt Talent, fast immer."
+    }
+   ]
+  },
+  "finale.meglio_media": {
+   "nova": [
+    {
+     "it": "{t} tentativi, di solito te ne servono {media}. Si vede che stai migliorando.",
+     "en": "{t} tries, you usually need {media}. You're clearly improving.",
+     "es": "{t} intentos, normalmente necesitas {media}. Se nota que estás mejorando.",
+     "pt": "{t} tentativas, normalmente você precisa de {media}. Dá para ver que está melhorando.",
+     "fr": "{t} essais, d'habitude il t'en faut {media}. On voit que tu progresses.",
+     "de": "{t} Versuche, sonst brauchst du {media}. Man sieht, dass du besser wirst."
+    }
+   ],
+   "atlas": [
+    {
+     "it": "{t} tentativi contro una media di {media}. Precisione in crescita.",
+     "en": "{t} tries against an average of {media}. Precision on the rise.",
+     "es": "{t} intentos frente a una media de {media}. La precisión sube.",
+     "pt": "{t} tentativas contra uma média de {media}. Precisão em alta.",
+     "fr": "{t} essais pour une moyenne de {media}. La précision progresse.",
+     "de": "{t} Versuche bei einem Schnitt von {media}. Die Präzision steigt."
+    }
+   ],
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "{t} tentativi? Sotto la tua media di {media}. Mi stai spaventando un po'.",
+      "en": "{t} tries? Below your average of {media}. You're scaring me a bit.",
+      "es": "¿{t} intentos? Por debajo de tu media de {media}. Me estás asustando un poco.",
+      "pt": "{t} tentativas? Abaixo da sua média de {media}. Você está me assustando um pouco.",
+      "fr": "{t} essais ? Sous ta moyenne de {media}. Tu me fais un peu peur.",
+      "de": "{t} Versuche? Unter deinem Schnitt von {media}. Du machst mir ein bisschen Angst."
+     }
+    ],
+    "deciso": [
+     {
+      "it": "{t} tentativi, media {media}. Così mi piace. Continua.",
+      "en": "{t} tries, average {media}. That's how I like it. Keep going.",
+      "es": "{t} intentos, media {media}. Así me gusta. Sigue.",
+      "pt": "{t} tentativas, média {media}. Assim que eu gosto. Continue.",
+      "fr": "{t} essais, moyenne {media}. C'est comme ça que j'aime. Continue.",
+      "de": "{t} Versuche, Schnitt {media}. So gefällt mir das. Weiter so."
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "{t} tentativi. Finalmente sotto la tua media di {media}. Ci voleva tanto?",
+      "en": "{t} tries. Finally below your average of {media}. Was that so hard?",
+      "es": "{t} intentos. Por fin bajo tu media de {media}. ¿Tanto costaba?",
+      "pt": "{t} tentativas. Finalmente abaixo da sua média de {media}. Era tão difícil?",
+      "fr": "{t} essais. Enfin sous ta moyenne de {media}. C'était si dur ?",
+      "de": "{t} Versuche. Endlich unter deinem Schnitt von {media}. War das so schwer?"
+     }
+    ]
+   }
+  },
+  "finale.consiglio_indizi": {
+   "atlas": [
+    {
+     "it": "Hai usato {indizi} indizi, di solito {mediaIndizi}. Prova tre parole prima di aprire il prossimo: il premio sale.",
+     "en": "You used {indizi} clues, usually {mediaIndizi}. Try three words before opening the next one: the reward goes up.",
+     "es": "Usaste {indizi} pistas, normalmente {mediaIndizi}. Prueba tres palabras antes de abrir la siguiente: el premio sube.",
+     "pt": "Você usou {indizi} dicas, normalmente {mediaIndizi}. Tente três palavras antes de abrir a próxima: o prêmio aumenta.",
+     "fr": "Tu as utilisé {indizi} indices, d'habitude {mediaIndizi}. Essaie trois mots avant d'ouvrir le suivant : la récompense augmente.",
+     "de": "Du hast {indizi} Hinweise gebraucht, sonst {mediaIndizi}. Probier drei Wörter, bevor du den nächsten öffnest: Die Belohnung steigt."
+    }
+   ],
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "{indizi} indizi? Li hai aperti come regali di Natale.",
+      "en": "{indizi} clues? You opened them like Christmas presents.",
+      "es": "¿{indizi} pistas? Las abriste como regalos de Navidad.",
+      "pt": "{indizi} dicas? Você abriu como presentes de Natal.",
+      "fr": "{indizi} indices ? Tu les as ouverts comme des cadeaux de Noël.",
+      "de": "{indizi} Hinweise? Du hast sie aufgemacht wie Weihnachtsgeschenke."
+     }
+    ],
+    "deciso": [
+     {
+      "it": "{indizi} indizi. Troppi. La prossima volta prova di più prima di chiedere.",
+      "en": "{indizi} clues. Too many. Next time try more before asking.",
+      "es": "{indizi} pistas. Demasiadas. La próxima vez prueba más antes de pedir.",
+      "pt": "{indizi} dicas. Demais. Da próxima vez tente mais antes de pedir.",
+      "fr": "{indizi} indices. Trop. La prochaine fois, essaie davantage avant de demander.",
+      "de": "{indizi} Hinweise. Zu viele. Nächstes Mal probier mehr, bevor du fragst."
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "{indizi} indizi per una parola. Così vincono tutti.",
+      "en": "{indizi} clues for one word. That way anyone can win.",
+      "es": "{indizi} pistas para una palabra. Así gana cualquiera.",
+      "pt": "{indizi} dicas para uma palavra. Assim qualquer um ganha.",
+      "fr": "{indizi} indices pour un mot. Comme ça, tout le monde gagne.",
+      "de": "{indizi} Hinweise für ein Wort. So gewinnt jeder."
+     }
+    ]
+   }
+  },
+  "finale.consiglio_tentativi": {
+   "nyx": [
+    {
+     "it": "{t} tentativi. Prima di scrivere, rileggi tutti gli indizi insieme: la parola nasce dall'incrocio.",
+     "en": "{t} tries. Before typing, reread all the clues together: the word comes from where they meet.",
+     "es": "{t} intentos. Antes de escribir, relee todas las pistas juntas: la palabra nace del cruce.",
+     "pt": "{t} tentativas. Antes de escrever, releia todas as dicas juntas: a palavra nasce do cruzamento.",
+     "fr": "{t} essais. Avant d'écrire, relis tous les indices ensemble : le mot naît de leur croisement.",
+     "de": "{t} Versuche. Lies vor dem Schreiben alle Hinweise zusammen: Das Wort entsteht an ihrer Kreuzung."
+    }
+   ],
+   "atlas": [
+    {
+     "it": "{t} tentativi. Metodo: quando il numero non sale per tre parole, cambia direzione.",
+     "en": "{t} tries. Method: when the number doesn't rise for three words, change direction.",
+     "es": "{t} intentos. Método: si el número no sube en tres palabras, cambia de dirección.",
+     "pt": "{t} tentativas. Método: quando o número não sobe por três palavras, mude de direção.",
+     "fr": "{t} essais. Méthode : quand le chiffre ne monte pas pendant trois mots, change de direction.",
+     "de": "{t} Versuche. Methode: Wenn die Zahl drei Wörter lang nicht steigt, wechsle die Richtung."
+    }
+   ],
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "{t} tentativi! Alla fine ce l'hai fatta, ma che giro panoramico.",
+      "en": "{t} tries! You made it in the end, but what a scenic route.",
+      "es": "¡{t} intentos! Al final lo lograste, pero qué ruta panorámica.",
+      "pt": "{t} tentativas! No fim você conseguiu, mas que volta panorâmica.",
+      "fr": "{t} essais ! Tu as réussi au final, mais quel détour panoramique.",
+      "de": "{t} Versuche! Am Ende geschafft, aber was für eine Panoramaroute."
+     }
+    ],
+    "deciso": [
+     {
+      "it": "Mi hai battuto sulla pazienza: {t} tentativi. La prossima volta meno, ma meglio.",
+      "en": "You beat me on patience: {t} tries. Next time fewer, but better.",
+      "es": "Me ganaste por paciencia: {t} intentos. La próxima vez menos, pero mejor.",
+      "pt": "Você me venceu na paciência: {t} tentativas. Da próxima vez menos, mas melhor.",
+      "fr": "Tu m'as battu à l'usure : {t} essais. La prochaine fois, moins mais mieux.",
+      "de": "Du hast mich mit Geduld geschlagen: {t} Versuche. Nächstes Mal weniger, aber besser."
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "{t} tentativi. Stavi sparando a caso. Una parola sola, ma pensata.",
+      "en": "{t} tries. You were firing at random. One word, but a thought-out one.",
+      "es": "{t} intentos. Estabas disparando a ciegas. Una sola palabra, pero pensada.",
+      "pt": "{t} tentativas. Você estava atirando no escuro. Uma palavra só, mas pensada.",
+      "fr": "{t} essais. Tu tirais au hasard. Un seul mot, mais réfléchi.",
+      "de": "{t} Versuche. Du hast wild drauflosgeschossen. Ein Wort, aber durchdacht."
+     }
+    ]
+   }
+  },
+  "finale.persa_vicina": {
+   "nyx": [
+    {
+     "it": "Con «{migliore}» eri a {b}%: la strada era quella.",
+     "en": "With “{migliore}” you were at {b}%: that was the right path.",
+     "es": "Con «{migliore}» estabas al {b}%: el camino era ese.",
+     "pt": "Com “{migliore}” você estava em {b}%: o caminho era esse.",
+     "fr": "Avec « {migliore} », tu étais à {b} % : c'était le bon chemin.",
+     "de": "Mit „{migliore}“ warst du bei {b} %: Das war der richtige Weg."
+    }
+   ],
+   "echo": [
+    {
+     "it": "Eri a {b}% con «{migliore}». Quando manca così poco, cerca un sinonimo o la forma più semplice.",
+     "en": "You were at {b}% with “{migliore}”. When you're that close, look for a synonym or the simplest form.",
+     "es": "Estabas al {b}% con «{migliore}». Cuando estás tan cerca, busca un sinónimo o la forma más sencilla.",
+     "pt": "Você estava em {b}% com “{migliore}”. Quando estiver tão perto, procure um sinônimo ou a forma mais simples.",
+     "fr": "Tu étais à {b} % avec « {migliore} ». Quand c'est si proche, cherche un synonyme ou la forme la plus simple.",
+     "de": "Du warst mit „{migliore}“ bei {b} %. Wenn es so knapp ist, such ein Synonym oder die einfachste Form."
+    }
+   ],
+   "nova": [
+    {
+     "it": "{b}% con «{migliore}»: mancava davvero poco. La prossima è tua.",
+     "en": "{b}% with “{migliore}”: you were really close. The next one is yours.",
+     "es": "{b}% con «{migliore}»: estuviste muy cerca. La próxima es tuya.",
+     "pt": "{b}% com “{migliore}”: faltou muito pouco. A próxima é sua.",
+     "fr": "{b} % avec « {migliore} » : c'était vraiment tout près. La prochaine est pour toi.",
+     "de": "{b} % mit „{migliore}“: Das war wirklich knapp. Die nächste gehört dir."
+    }
+   ],
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "{b}% con «{migliore}»! Per un pelo. Quasi mi dispiace.",
+      "en": "{b}% with “{migliore}”! By a hair. I almost feel sorry.",
+      "es": "¡{b}% con «{migliore}»! Por un pelo. Casi me da pena.",
+      "pt": "{b}% com “{migliore}”! Por um fio. Quase fico com pena.",
+      "fr": "{b} % avec « {migliore} » ! À un cheveu près. J'en suis presque désolé.",
+      "de": "{b} % mit „{migliore}“! Um Haaresbreite. Fast tut es mir leid."
+     }
+    ],
+    "deciso": [
+     {
+      "it": "{b}% con «{migliore}». Quasi non basta: la prossima chiudila.",
+      "en": "{b}% with “{migliore}”. Close isn't enough: finish the next one.",
+      "es": "{b}% con «{migliore}». Cerca no basta: la próxima ciérrala.",
+      "pt": "{b}% com “{migliore}”. Perto não basta: feche a próxima.",
+      "fr": "{b} % avec « {migliore} ». Presque, ça ne suffit pas : la prochaine, conclus-la.",
+      "de": "{b} % mit „{migliore}“. Knapp reicht nicht: Mach die nächste zu."
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "{b}% e poi niente. Arrivare a un passo non conta, conta chiudere.",
+      "en": "{b}% and then nothing. Getting close doesn't count, finishing does.",
+      "es": "{b}% y luego nada. Acercarse no cuenta, cuenta cerrar.",
+      "pt": "{b}% e depois nada. Chegar perto não conta, conta fechar.",
+      "fr": "{b} % et puis rien. S'approcher ne compte pas, conclure, si.",
+      "de": "{b} % und dann nichts. Nah dran zählt nicht, nur Abschließen."
+     }
+    ]
+   }
+  },
+  "finale.persa_lontana": {
+   "atlas": [
+    {
+     "it": "Stavolta la pista era altrove. Rileggi gli indizi nel riepilogo: domani ti servirà.",
+     "en": "This time the trail was elsewhere. Reread the clues in the summary: it'll help tomorrow.",
+     "es": "Esta vez la pista estaba en otro lado. Relee las pistas en el resumen: mañana te servirá.",
+     "pt": "Desta vez a pista estava em outro lugar. Releia as dicas no resumo: amanhã vai ajudar.",
+     "fr": "Cette fois, la piste était ailleurs. Relis les indices dans le récapitulatif : ça te servira demain.",
+     "de": "Diesmal lag die Spur woanders. Lies die Hinweise in der Übersicht nochmal: Morgen hilft es dir."
+    }
+   ],
+   "nova": [
+    {
+     "it": "Parola difficile, succede. Guarda la costellazione: vedrai dove si nascondeva.",
+     "en": "A hard word, it happens. Look at the constellation: you'll see where it was hiding.",
+     "es": "Palabra difícil, pasa. Mira la constelación: verás dónde se escondía.",
+     "pt": "Palavra difícil, acontece. Olhe a constelação: você vai ver onde ela se escondia.",
+     "fr": "Mot difficile, ça arrive. Regarde la constellation : tu verras où il se cachait.",
+     "de": "Schweres Wort, passiert. Schau dir das Sternbild an: Du siehst, wo es sich versteckt hat."
+    }
+   ],
+   "loki": {
+    "scherzoso": [
+     {
+      "it": "Fuori strada di parecchio stavolta. Ti presto la mia mappa?",
+      "en": "Quite far off this time. Want to borrow my map?",
+      "es": "Muy fuera de ruta esta vez. ¿Te presto mi mapa?",
+      "pt": "Bem fora da rota desta vez. Quer meu mapa emprestado?",
+      "fr": "Bien hors piste cette fois. Je te prête ma carte ?",
+      "de": "Diesmal ziemlich vom Weg ab. Soll ich dir meine Karte leihen?"
+     }
+    ],
+    "deciso": [
+     {
+      "it": "Lontanissimo. Succede, ma la prossima voglio più concentrazione.",
+      "en": "Way off. It happens, but next time I want to see more focus.",
+      "es": "Lejísimos. Pasa, pero la próxima quiero ver más concentración.",
+      "pt": "Muito longe. Acontece, mas na próxima quero ver mais concentração.",
+      "fr": "Très loin. Ça arrive, mais la prochaine fois je veux voir plus de concentration.",
+      "de": "Weit daneben. Passiert, aber nächstes Mal will ich mehr Konzentration sehen."
+     }
+    ],
+    "aggressivo": [
+     {
+      "it": "Neanche lontanamente. Oggi hai giocato a occhi chiusi.",
+      "en": "Not even close. You played with your eyes shut today.",
+      "es": "Ni de cerca. Hoy jugaste con los ojos cerrados.",
+      "pt": "Nem perto. Hoje você jogou de olhos fechados.",
+      "fr": "Même pas proche. Aujourd'hui, tu as joué les yeux fermés.",
+      "de": "Nicht mal in der Nähe. Heute hast du mit geschlossenen Augen gespielt."
+     }
+    ]
+   }
+  }
+ }
+}

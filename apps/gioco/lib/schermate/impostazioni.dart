@@ -3,6 +3,8 @@ import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
 import '../servizi/qualita_vfx.dart';
 import '../tema.dart';
+import '../servizi/coach.dart';
+import '../widget/coach_scelte.dart';
 import '../servizi/tema_festa.dart';
 import 'tutorial.dart';
 import 'studio_vfx.dart';
@@ -180,6 +182,8 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                   ),
                 ]),
               ),
+              // coach personali (13/12/2026): quanto può provocare Loki
+              if (CoachGioco.attivo) SceltaTonoLoki(prefs: widget.gioco.prefs),
               // Andrei (8/12/2026): niente voce per le notifiche nel gioco: le decide il giocatore
               // dalle impostazioni dell'iPhone. Il permesso si chiede dopo il primo Daily (fine.dart).
               Material(

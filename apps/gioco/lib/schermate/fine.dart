@@ -8,6 +8,8 @@ import '../widget/icona_ricompensa.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/aehtra_gioco.dart';
 import '../servizi/dati.dart';
+import '../servizi/coach.dart';
+import '../widget/coach_fine.dart';
 import '../servizi/premi.dart' show cosmetico;
 import '../widget/effetto_vittoria.dart';
 import '../widget/cosmetici.dart';
@@ -164,7 +166,10 @@ class _Fine extends StatelessWidget {
           else
             Text(e.parola.toUpperCase(),
                 style: serif(34).copyWith(shadows: const [Shadow(color: Color(0xFFBB7DFF), blurRadius: 18)])),
-          if (commento case final c?)
+          // coach personali: la frase del coach per questa partita vince su quella fissa
+          if (CoachGioco.finaleDi(p) case final coach?)
+            VoceCoachFine(frase: coach, gioco: g)
+          else if (commento case final c?)
             Text('${c.chi.nome} · «${c.frase}»', textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
           if (p.risolta) ...[
             const SizedBox(height: 6),

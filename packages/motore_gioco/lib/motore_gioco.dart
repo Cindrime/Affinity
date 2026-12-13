@@ -3,6 +3,7 @@
 library motore_gioco;
 
 export 'src/catalogo.dart';
+export 'src/coach.dart';
 export 'src/commenti.dart';
 export 'src/enigma.dart';
 export 'src/filo.dart';
