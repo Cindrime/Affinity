@@ -985,7 +985,11 @@ class Gioco {
   DateTime get oggiDaily => (giornoServer == null ? null : DateTime.tryParse(giornoServer!)) ?? DateTime.now();
 
   /// Il tema della settimana del Daily (es. «🚀 Settimana dello spazio»), deciso dal server.
-  late String? temaDaily = prefs.getString('affinity-daily-tema');
+  String? get temaDaily {
+    final lingua = Lingua.codice.value;
+    return prefs.getString('affinity-daily-tema-$lingua') ??
+        (lingua == 'it' ? prefs.getString('affinity-daily-tema') : null);
+  }
 
   /// Il titolo della partita Daily, con il tema della settimana se c'è.
   String get titoloDaily => temaDaily == null ? 'DAILY' : 'DAILY · ${temaDaily!.toUpperCase()}';
@@ -994,14 +998,16 @@ class Gioco {
   /// altrimenti (senza rete) quello del catalogo sul telefono.
   Future<Enigma> dailyDiOggi() async {
     try {
-      final r = await server.get('/api/daily', attesa: const Duration(seconds: 6));
+      final lingua = Lingua.codice.value;
+      final r = await server.get('/api/daily?lingua=$lingua', attesa: const Duration(seconds: 6));
       if (r.statusCode == 200) {
         final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
         giornoServer = j['giorno'] as String?;
         final t = j['temaSettimana'];
-        if (t is Map && t['nome'] is String) {
-          temaDaily = '${t['emoji'] ?? ''} ${t['nome']}'.trim();
-          await prefs.setString('affinity-daily-tema', temaDaily!);
+        if (t is Map && t['nome'] is String &&
+            (t['lingua'] == lingua || lingua == 'it' && t['lingua'] == null)) {
+          final nome = '${t['emoji'] ?? ''} ${t['nome']}'.trim();
+          await prefs.setString('affinity-daily-tema-$lingua', nome);
         }
         final e = j['enigma'];
         if (e is Map) {
