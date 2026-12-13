@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart' show Widget;
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'tema_festa.dart';
+import 'indirizzo_server.dart';
 
 /// «Modifica aspetto» (6/12/2026): immagini e scritte del gioco cambiate dal pannello admin,
 /// senza una nuova build. Il server (GET /api/aspetto) dice quali immagini e scritte sono state
@@ -175,7 +176,7 @@ class AspettoRemoto {
   static Future<void> avvia() async {
     if (_prova) return;
     try {
-      _server = kIsWeb ? Server(base: Uri.base.origin) : Server();
+      _server = serverGioco();
       if (!kIsWeb) {
         _cartella = Directory('${(await getApplicationSupportDirectory()).path}/aspetto');
         final f = File('${_cartella!.path}/$_nomeManifesto');

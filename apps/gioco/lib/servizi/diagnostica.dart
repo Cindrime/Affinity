@@ -8,10 +8,11 @@ import '../tema.dart';
 import '../versione.dart';
 import 'dati.dart';
 import 'lingua.dart';
+import 'indirizzo_server.dart';
 
 /// Diagnostica dell’app: errori inviati da soli, statistiche d'uso, versione nuova, «Segnala un problema».
 class Diagnostica {
-  static final Server _s = kIsWeb ? Server(base: Uri.base.origin) : Server();
+  static final Server _s = serverGioco();
   static bool get _prova => !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
   static final Map<String, int> _uso = {};
   static final Set<String> _errori = {};
