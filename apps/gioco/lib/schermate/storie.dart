@@ -107,7 +107,7 @@ extension _PaginaStorie on _EspansioniNegozioState {
           onTap: detective);
     } else if (scegliMondo) {
       vetrina = _CopertinaStoria(
-          titolo: mondo['tema'].toString(),
+          titolo: SegnalibroStorie.titoloMondo(mondo),
           arte: 'avventura',
           riga: tr('Avventura · Livello {mondo}', {'mondo': (mondo['livello'] as int) + 1}),
           azione: tr("Continua dalla tappa {mondo}", {'mondo': (mondo['livello'] as int) + 1}),
