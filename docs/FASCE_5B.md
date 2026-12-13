@@ -1,0 +1,1 @@
+Due gruppi da quattro → iscrizione in fasce distinte → prima chiusura e ticket solo al primo vincitore → seconda chiusura e ticket separato al secondo vincitore. Il test verifica anche gli altri sei conti dopo ogni chiusura.
