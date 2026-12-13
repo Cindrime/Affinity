@@ -144,7 +144,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
     ];
     return Scaffold(
       backgroundColor: kInchiostro,
-      body: Cosmo(scena: 'passaporto',
+      body: Cosmo(scena: 'profilo',
         intensitaNebulosa: .38,
         accento: kViola,
         child: SafeArea(
@@ -233,7 +233,11 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                       const SizedBox(width: 8),
                       Expanded(child: _Capsula(figlio: Text('${pr.perfetti}', style: serif(18, spacing: 0)), etichetta: tr('perfetti'))),
                       const SizedBox(width: 8),
-                      Expanded(child: _Capsula(figlio: Text('${pr.recordSerie}', style: serif(18, spacing: 0)), etichetta: tr('record serie'))),
+                      Expanded(child: _Capsula(figlio: Row(mainAxisSize: MainAxisSize.min, children: [
+                        // grafica nuova: emblema della serie più lunga raggiunta
+                        if (emblemaSerie(pr.recordSerie) case final e?) ...[Image.asset(e, width: 22, height: 22), const SizedBox(width: 4)],
+                        Text('${pr.recordSerie}', style: serif(18, spacing: 0)),
+                      ]), etichetta: tr('record serie'))),
                     ]),
                     const SizedBox(height: 8),
                     Row(children: [

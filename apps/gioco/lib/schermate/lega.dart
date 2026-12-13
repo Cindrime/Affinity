@@ -52,7 +52,7 @@ class _SchermataLegaState extends State<SchermataLega> {
     final salgono = (d?['salgono'] as num?)?.toInt() ?? 0, scendono = (d?['scendono'] as num?)?.toInt() ?? 0;
     final attivi = membri.where((m) => ((m['punti'] as num?) ?? 0) > 0).length;
     return Scaffold(
-      body: Cosmo(scena: 'trofei',
+      body: Cosmo(scena: 'lega',
         child: SafeArea(
           child: RefreshIndicator(
             color: kOro,

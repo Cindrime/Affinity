@@ -910,7 +910,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
         body: ScieDito(
           scia: sceltaCosmetica(pr, 'scie'),
           child: Stack(key: _campoPartita, fit: StackFit.expand, children: [
-            Cosmo(scena: 'osservatorio', lettura: true, intensitaNebulosa: .1, sfondoAnimato: false,
+            Cosmo(scena: widget.modo == Modo.daily ? 'daily' : 'osservatorio', lettura: true, intensitaNebulosa: .1, sfondoAnimato: false,
               child: SafeArea(
                 bottom: false,
                 // la tastiera sta attaccata al fondo come quella dell'iPhone (bottomNavigationBar); tutto il resto sopra
