@@ -10,8 +10,29 @@
 #                      montagna/forchetta 79 o calcio/calzino 45. Quali sono sospette lo decide applica.mjs dopo;
 #                      qui si verificano quelle con punteggio ≥ 40 che contengono 3+ lettere in comune
 #                      all'inizio o alla fine con la soluzione, più quelle passate in sospette.json se c'è.
-import json, sys, re, os, time, threading, urllib.request
+import json, sys, re, os, time, threading, urllib.request, gzip, base64
 from concurrent.futures import ThreadPoolExecutor
+P = [0.542, 0.385, 0.010, 0.063]
+if sys.argv[1] == '--pacchetto':
+    # Risultato compatto da portare via con exec-pod (stdout): un byte per candidato (punteggio 0-100,
+    # 255 = mancante) nell'ordine di candidati_catalogo.json, le parole aggiunte da Mira col loro
+    # punteggio e le coppie dette «no» dalla verifica. Uso: python3 mira_catalogo.py --pacchetto candidati.json cartella
+    cand = json.load(open(sys.argv[2])); cart = sys.argv[3]
+    v = {}
+    for r in open(os.path.join(cart, 'punteggi.jsonl')):
+        d = json.loads(r); v[(d['s'], d['w'])] = round(sum(a * b for a, b in zip(P, d['c'])))
+    byte = bytearray(); nuove = {}
+    for s, ws in cand.items():
+        vis = set(ws)
+        for w in ws: byte.append(min(100, v.pop((s, w), 255)) if (s, w) in v else 255)
+    for (s, w), x in v.items(): nuove.setdefault(s, {})[w] = x
+    no = []
+    if os.path.exists(os.path.join(cart, 'verifica.jsonl')):
+        for r in open(os.path.join(cart, 'verifica.jsonl')):
+            d = json.loads(r); no += [[d['s'], d['w']]] if not d['si'] else []
+    corpo = json.dumps({"byte": base64.b64encode(bytes(byte)).decode(), "nuove": nuove, "no": no}, ensure_ascii=False, separators=(',', ':'))
+    sys.stdout.write(base64.b64encode(gzip.compress(corpo.encode(), 9)).decode())
+    sys.exit(0)
 cand = json.load(open(sys.argv[1])); cart = sys.argv[2]; os.makedirs(cart, exist_ok=True)
 url = sys.argv[3] if len(sys.argv) > 3 else 'http://127.0.0.1:8099/v1/chat/completions'
 PAR = int(sys.argv[4]) if len(sys.argv) > 4 else 8
@@ -93,7 +114,6 @@ for s, ws in cand.items():
 esegui(lavori, 'punteggi')
 
 # ---- 3. verifica delle sospette
-P = [0.542, 0.385, 0.010, 0.063]
 sos = set()
 for r in open(os.path.join(cart, 'punteggi.jsonl')):
     d = json.loads(r); s, w = d['s'], d['w']

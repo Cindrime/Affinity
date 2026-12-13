@@ -25,7 +25,7 @@ const testo = readFileSync(filePunteggi, 'utf8');
 if (filePunteggi.endsWith('.json')) {
   for (const [s, x] of Object.entries(JSON.parse(testo))) for (const [w, v] of Object.entries(x)) metti(s, w, v);
 } else {
-  for (const r of testo.split('\n')) if (r.trim()) { const d = JSON.parse(r); metti(d.s, d.w, d.c.reduce((a, c, i) => a + c * P[i], 0)); }
+  for (const r of testo.split('\n')) if (r.trim()) { const d = JSON.parse(r); metti(d.s, d.w, d.v ?? d.c.reduce((a, c, i) => a + c * P[i], 0)); }
 }
 const no = new Set();
 if (fileVerifica) for (const r of readFileSync(fileVerifica, 'utf8').split('\n')) if (r.trim()) { const d = JSON.parse(r); if (!d.si) no.add(d.s + '\t' + d.w); }
