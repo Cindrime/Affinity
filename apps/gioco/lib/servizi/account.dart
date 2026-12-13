@@ -5,6 +5,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dati.dart';
+import 'dati_account.dart';
 import 'lingua.dart';
 
 // Client ID OAuth di Google per il gioco Allusive (progetto Google Cloud/Firebase, bundle
@@ -188,6 +189,7 @@ class Account {
     if (e != null) return e;
     token = j!['token'] as String;
     _profilo(j['profilo'] as Map<String, dynamic>);
+    await _diventa();
     _riprendi(j['salvataggio']);
     await _ricorda();
     await progressi.salva();
@@ -258,6 +260,7 @@ class Account {
     token = j!['token'] as String;
     _altri = {};
     _profilo(j['profilo'] as Map<String, dynamic>);
+    await _diventa();
     await _ricorda();
     await progressi.salva();
     await salvaSulServer();
@@ -270,6 +273,7 @@ class Account {
     if (e != null) return e;
     token = j!['token'] as String;
     _profilo(j['profilo'] as Map<String, dynamic>);
+    await _diventa();
     _riprendi(j['salvataggio']);
     await _ricorda();
     await progressi.salva();
@@ -323,6 +327,7 @@ class Account {
     if (e != null) return e;
     token = j!['token'] as String;
     _profilo(j['profilo'] as Map<String, dynamic>);
+    await _diventa();
     if (j['nuovo'] == true) {
       // account nuovo: i progressi da ospite sul telefono migrano sul nuovo account.
       _altri = {};
@@ -335,6 +340,29 @@ class Account {
       await progressi.salva();
     }
     return null;
+  }
+
+  /// I dati del telefono passano all'account appena entrato: quelli di un altro account vengono messi
+  /// da parte (Posta, riepilogo, regali, code…), quelli già conservati per questo account tornano.
+  /// L'ospite che entra si porta dietro i suoi (migrazione ospite → account).
+  Future<void> _diventa() async {
+    if (codice.isEmpty) return;
+    final vecchio = DatiAccount.proprietario(_p);
+    final altro = vecchio.isNotEmpty && vecchio != codice;
+    final suoi = await DatiAccount.passaA(_p, codice, progressi: altro ? progressi.toJson() : null);
+    if (altro) {
+      // sul telefono c'erano i progressi di un ALTRO account: non devono finire in questo
+      progressi.applica({});
+      progressi.nome = nick;
+    }
+    if (suoi != null) {
+      // i progressi lasciati qui all'uscita (anche senza rete): valgono se sono più avanti di quelli sul telefono
+      final piuAvanti = ((suoi['aggiornato'] ?? 0) as num) > progressi.aggiornato || ((suoi['punti'] ?? 0) as num) > progressi.punti;
+      if (piuAvanti) {
+        progressi.applica(suoi);
+        progressi.nome = nick;
+      }
+    }
   }
 
   /// Usa i progressi dell'account se sono più avanti di quelli sul telefono.
@@ -375,7 +403,7 @@ class Account {
     if (!registrato) return;
     final (j, e) = await _chiama('io', null);
     if (e != null) {
-      if (e.contains('Sessione')) await _dimentica();
+      if (e.contains('Sessione')) await _tornaOspite();
       return;
     }
     if (j == null || j['profilo'] is! Map<String, dynamic>) return;
@@ -457,6 +485,15 @@ class Account {
   Future<void> esci() async {
     await salvaSulServer();
     await _chiama('esci', {});
+    await _tornaOspite();
+  }
+
+  /// Il telefono torna ospite: i dati dell'account (Posta, riepilogo, regali, code, progressi) vengono
+  /// messi da parte per quando rientra, così chi entra dopo con un altro account non li vede.
+  /// Vale anche quando la sessione scade o l'account viene tolto dal server.
+  Future<void> _tornaOspite() async {
+    await DatiAccount.allinea(_p, codice);
+    await DatiAccount.passaA(_p, '', progressi: progressi.toJson());
     await _dimentica();
     progressi.applica({});
     progressi.nome = tr('Ospite');
@@ -471,8 +508,10 @@ class Account {
     for (final suffisso in ['solo','vittorie','risposte']) {
       await _p.remove('affinity-percorso-$codice-$suffisso');
     }
+    await DatiAccount.cancella(_p, codice);
     await _dimentica();
     await _p.remove(_kCoda);
+    await _p.remove(_kCodaEco);
     progressi.applica({});
     progressi.nome = tr('Ospite');
     await progressi.salva();
