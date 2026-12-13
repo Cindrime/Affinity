@@ -13,6 +13,13 @@ import {scartaConfig} from "./cache_pubblica.js";
 import {baseEventi, baseSfida} from './basi_interruttori_5a.js';
 
 import * as cataloghi from './cataloghi_lotti_5a.js';
+import base_bentornato from "./bentornato.json" with { type: "json" };
+import base_enigma_consigliato from "./enigma_consigliato.json" with { type: "json" };
+import base_limiti_scritture from "./limiti_scritture.json" with { type: "json" };
+import base_modalita_settimana from "./modalita_settimana.json" with { type: "json" };
+import base_parola_settimana from "./parola_settimana.json" with { type: "json" };
+import base_silenzio from "./silenzio.json" with { type: "json" };
+import base_tentativi_recupero from "./tentativi_recupero.json" with { type: "json" };
 
 export const SEZIONI = [
   { id: "gioco", nome: "Modalità di gioco", nota: "Carte delle modalità: spenta = la carta sparisce per tutti al prossimo avvio dell'app." },
@@ -95,7 +102,14 @@ export const INTERRUTTORI = [
   { id: "sfida-diretta", sezione: "eventi", nome: "Sfida diretta dal link", cosa: "Chi apre un link di sfida da ospite gioca subito l'enigma, senza l'introduzione.", dove: "utenti", chiave: "config:sfida-diretta", campo: "attivo", base: baseSfida, predefinito: false },
   { id: "archivio-stagioni", sezione: "eventi", nome: "Archivio stagioni", cosa: "Mostra i primi dieci giocatori delle stagioni concluse.", dove: "utenti", chiave: "archivio-stagioni:v1", campo: "attivo", predefinito: false },
   { id: "caso-settimana", sezione: "eventi", nome: "Caso della settimana", cosa: "Mette in evidenza un caso Detective già approvato ogni lunedì.", dove: "utenti", chiave: "caso-settimana:v1", campo: "attivo", base: cataloghi.caso_settimana_5a, predefinito: false },
-  { id: "parola-settimana", sezione: "eventi", nome: "Parola della settimana", cosa: "Calendario della parola della settimana.", dove: "utenti", inArrivo: "PR 321", predefinito: false },
+  // Codex 5A lotti 1-2 (PR 317, 321, 322, 342, 350, 351, 355): accese una volta da accendiUnaVoltaD
+  { id: "parola-settimana", sezione: "eventi", nome: "Parola della settimana", cosa: "Una parola in evidenza ogni settimana, nelle sei lingue.", dove: "utenti", chiave: "cfg:parola-settimana", campo: "attivo", base: base_parola_settimana, predefinito: false, pannello: "Parola della settimana" },
+  { id: "modalita-settimana", sezione: "eventi", nome: "Modalità della settimana", cosa: "Suggerisce ogni settimana una modalità da provare.", dove: "utenti", chiave: "cfg:modalita-settimana", campo: "attivo", base: base_modalita_settimana, predefinito: false, pannello: "Modalità della settimana" },
+  { id: "enigma-consigliato", sezione: "eventi", nome: "Enigma consigliato del giorno", cosa: "Propone ogni giorno un enigma già approvato, senza ripetizioni per 30 giorni.", dove: "utenti", chiave: "cfg:enigma-consigliato", campo: "attivo", base: base_enigma_consigliato, predefinito: false, pannello: "Enigma consigliato" },
+  { id: "bentornato", sezione: "giocatori", nome: "Bentornato dopo una pausa", cosa: "Chi torna dopo 14 giorni trova un saluto che lo invita al Daily.", dove: "utenti", chiave: "cfg:bentornato", campo: "attivo", base: base_bentornato, predefinito: false, pannello: "Bentornato" },
+  { id: "silenzio-notturno", sezione: "giocatori", nome: "Silenzio notturno delle notifiche", cosa: "Le notifiche dal server partono solo tra le 8 e le 22 del fuso del giocatore.", dove: "utenti", chiave: "cfg:silenzio", campo: "attivo", base: base_silenzio, predefinito: false },
+  { id: "limiti-scritture", sezione: "tecnico", nome: "Limiti giornalieri per giocatore", cosa: "Massimo al giorno: 5 pareri, 10 segnalazioni, 20 amicizie, 20 inviti al Club.", dove: "utenti", chiave: "cfg:limiti-scritture", campo: "attivo", base: base_limiti_scritture, predefinito: false, pannello: "Limiti giornalieri" },
+  { id: "tentativi-recupero", sezione: "tecnico", nome: "Attesa crescente nel recupero password", cosa: "Dopo 5 codici sbagliati in un'ora chiede di aspettare prima di riprovare.", dove: "utenti", chiave: "cfg:tentativi-recupero", campo: "attivo", base: base_tentativi_recupero, predefinito: false },
 
   // ---------------------------------------------------------------- monete, guadagni e pubblicità
   { id: "bonus-orario", sezione: "guadagni", nome: "Bonus monete a orario", cosa: "Moltiplica i premi delle partite nella finestra scelta, entro il tetto giornaliero.", dove: "utenti", chiave: "bonus-orario:v1", campo: "attivo", base: cataloghi.bonus_orario_5a, predefinito: false, delicato: true, pannello: "Bonus monete a orario" },
@@ -293,6 +307,24 @@ export async function accendiUnaVoltaC(st, dove, ora = Date.now()) {
   const quando = new Date(ora).toISOString(), storia = (await st.get("interruttori:storia")) || {};
   for (const v of INTERRUTTORI) {
     if (v.dove !== dove || v.inArrivo || !ACCESE_13_12_C.includes(v.id)) continue;
+    await st.put(v.chiave, { ...(v.base || {}), ...((await st.get(v.chiave)) || {}), [v.campo]: true });
+    storia[v.id] = { quando, chi: "andrei (13/12: tutto acceso)" };
+  }
+  await st.put("interruttori:storia", storia);
+}
+
+// Quarto giro una tantum (PR di gruppo dei lavori Codex rimasti fuori, regola di Andrei 13/12:
+// funzioni nuove accese). Restano spente apposta Manutenzione e Versione minima (freni d'emergenza,
+// con la loro pagina admin) e «Sola lettura».
+export const ACCESE_13_12_D = ["parola-settimana", "modalita-settimana", "enigma-consigliato", "bentornato",
+  "silenzio-notturno", "limiti-scritture", "tentativi-recupero"];
+export async function accendiUnaVoltaD(st, dove, ora = Date.now()) {
+  const segno = SEGNO_ACCESE + "-d";
+  if (await st.get(segno)) return;
+  await st.put(segno, new Date(ora).toISOString());
+  const quando = new Date(ora).toISOString(), storia = (await st.get("interruttori:storia")) || {};
+  for (const v of INTERRUTTORI) {
+    if (v.dove !== dove || v.inArrivo || !ACCESE_13_12_D.includes(v.id)) continue;
     await st.put(v.chiave, { ...(v.base || {}), ...((await st.get(v.chiave)) || {}), [v.campo]: true });
     storia[v.id] = { quando, chi: "andrei (13/12: tutto acceso)" };
   }

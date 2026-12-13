@@ -32,9 +32,12 @@ test("elenco: solo admin, tutte le voci con sezione, nome in italiano e stato", 
     assert.equal(v.nonLetto, undefined, v.id + " letto");
   }
   // in arrivo e Cloudflare: si vedono ma non si cambiano
-  const arrivo = r.j.voci.find((v) => v.id === "parola-settimana");
-  assert.equal(arrivo.modificabile, false);
-  assert.equal((await a.chiama("/api/gestione/interruttori", { token: ad.token, corpo: { id: arrivo.id, acceso: true } })).status, 409);
+  // (dalla PR di gruppo dei lavori Codex nessuna voce è più «in arrivo»: la prova scatta se ne torna una)
+  const arrivo = r.j.voci.find((v) => v.inArrivo);
+  if (arrivo) {
+    assert.equal(arrivo.modificabile, false);
+    assert.equal((await a.chiama("/api/gestione/interruttori", { token: ad.token, corpo: { id: arrivo.id, acceso: true } })).status, 409);
+  }
   const saghe = r.j.voci.find((v) => v.id === "ambiente.saghe");
   assert.equal(saghe.acceso, false, "SAGHE_SPENTE=1 nell'ambiente di prova");
   assert.equal((await a.chiama("/api/gestione/interruttori", { token: ad.token, corpo: { id: saghe.id, acceso: true } })).status, 409);
@@ -170,4 +173,23 @@ test("terzo giro del 13/12: funzioni dei lotti 3-4 accese con la loro configuraz
   await u.put("bonus-orario:v1", { attivo: false });
   await accendiUnaVoltaC(u, "utenti");
   assert.equal((await u.get("bonus-orario:v1")).attivo, false, "una volta sola");
+});
+
+test("quarto giro una tantum: funzioni dei lotti 1-2 accese, freni d'emergenza spenti", async () => {
+  const { accendiUnaVoltaD, ACCESE_13_12_D, INTERRUTTORI } = await import("../eco/interruttori.js");
+  const a = crea(), st = a.U.ctx.storage;
+  await accendiUnaVoltaD(st, "utenti");
+  for (const id of ACCESE_13_12_D) {
+    const v = INTERRUTTORI.find((x) => x.id === id);
+    assert.ok(v && !v.inArrivo, id);
+    const cfg = await st.get(v.chiave);
+    assert.equal(cfg[v.campo], true, id);
+    assert.equal(cfg.version, v.base.version, id + " con la versione della sua base");
+  }
+  assert.equal(await st.get("cfg:manutenzione"), undefined);
+  assert.equal(await st.get("cfg:versione-minima"), undefined);
+  // una sola volta: se Andrei poi spegne, resta spento
+  await st.put("cfg:bentornato", { ...(await st.get("cfg:bentornato")), attivo: false });
+  await accendiUnaVoltaD(st, "utenti");
+  assert.equal((await st.get("cfg:bentornato")).attivo, false);
 });

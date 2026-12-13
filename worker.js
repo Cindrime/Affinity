@@ -4011,7 +4011,7 @@ export class Utenti extends DurableObject {
     const u = new URL(req.url), p = u.pathname.replace("/api/acc/", ""), st = this.ctx.storage;
     const soloLettura = await solaLettura(st);
     if (!soloLettura && !this.ecoAttivazioneFatta) { this.ecoAttivazioneFatta = true; if (!this.env.ECO_TEST) await EcoU.attivazioneUnaTantum(st); }
-    if (!soloLettura && !this.accesiFatti) { this.accesiFatti = true; if (!this.env.ECO_TEST) { await Interruttori.accendiUnaVolta(st, "utenti"); await Interruttori.accendiUnaVoltaB(st); await Interruttori.accendiUnaVoltaC(st, "utenti"); } }
+    if (!soloLettura && !this.accesiFatti) { this.accesiFatti = true; if (!this.env.ECO_TEST) { await Interruttori.accendiUnaVolta(st, "utenti"); await Interruttori.accendiUnaVoltaB(st); await Interruttori.accendiUnaVoltaC(st, "utenti"); await Interruttori.accendiUnaVoltaD(st, "utenti"); } }
     if (u.pathname === "/api/admin/velocita-rotte") return pannelloVelocita(req,st,TOKEN);
     this.controlloRotte ??= creaControllo();
     if (accessiLimitati.has(p)) {
