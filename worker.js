@@ -11,6 +11,7 @@ import {limite_amici} from './eco/limite_amici_5a.js';
 import {limite_club,massimoClub} from './eco/limite_club_5a.js';
 import {statiProfilo,statoVisibile} from './eco/stato_profilo_5a.js';
 import {reazioni,reagisci,vistaReazione} from './eco/reazioni_sfide_5a.js';
+import {verificaCasi, casiPerBadge} from './eco/esito_detective_5a.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -1535,6 +1536,8 @@ export class Raccolta extends DurableObject {
   async fetch(req) {
     prendiSegreti(this.env);
     const pth = new URL(req.url).pathname;
+    if (pth === "/esiti-detective-int" && req.method === "POST")
+      return Response.json(await verificaCasi(this.ctx.storage, await req.json()));
     if (!this.accesiFatti) { this.accesiFatti = true; if (!this.env.ECO_TEST) await Interruttori.accendiUnaVolta(this.ctx.storage, "raccolta"); }
     { const r = await EcoR.rotte(this, pth, req, TOKEN, Date.now()); if (r) return r; }
     // Pod e costi (2/12/2026): li gestisce il server di Aethra. Il resto del gioco continua a chiamare queste rotte come prima.
@@ -4375,12 +4378,12 @@ export class Utenti extends DurableObject {
         if (eco) { d.nativa.monete = eco.monete; d.nativa.punti = Math.max(+d.nativa.punti || 0, eco.xp); }
       }
       await st.put("d:" + s.id, { quando: new Date().toISOString(), dati: d });
+      const casi = await casiPerBadge(st, this.env, d.nativa?.casiDetective);
       await st.transaction(async tx=>{
         await conta(tx,s.id);
         await traguardiPosta(tx,s.id,d.nativa?.partite,s.u.lingua,this.adesso());
-        const casi = d.nativa?.casiDetective;
-        if (Array.isArray(casi)) for (const x of casi.slice(0,100)) {
-          if (typeof x?.id !== "string" || !/^caso-[1-9]\d{0,7}$/.test(x.id) || typeof x.risolto !== "boolean") continue;
+        for (const x of casi) {
+          if (await tx.get("badge6:"+s.id+":caso:"+x.id)) continue;
           await conta(tx,s.id,"caso:"+x.id,{chiusi:1});
           if (x.risolto) await conta(tx,s.id,"risolto:"+x.id,{risolti:1});
         }

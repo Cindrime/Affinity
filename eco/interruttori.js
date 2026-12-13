@@ -28,6 +28,7 @@ const carta = (nome, titolo, cosa) => ({
 
 export const INTERRUTTORI = [
   { id: "pagine-utenti", sezione: "giocatori", nome: "Pagine elenco utenti", cosa: "Permette di richiedere da 1 a 200 profili per pagina nel pannello.", dove: "utenti", chiave: "cfg:pagine-utenti:v1", campo: "attivo", base: { version: 1 }, predefinito: true, inArrivo: "PR 400" },
+  { id: "esito-detective", sezione: "giocatori", nome: "Verifica casi Detective", cosa: "Per i badge conta solo le risposte controllate sui casi approvati.", dove: "utenti", chiave: "cfg:esito-detective:v1", campo: "attivo", base: { version: 1 }, predefinito: true, inArrivo: "PR 399" },
   // ---------------------------------------------------------------- modalità (carte di modalita_hub.dart)
   carta("detective", "Detective", "Carta «Detective»: i gialli di Surrexi."),
   carta("avventura", "Avventura", "Carta «Avventura»: mondi e costellazioni."),
