@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../servizi/grafica_nuova.dart';
 
 enum Emblema { arena, atlante, festa, scudo, biglietto, cornice }
 
@@ -9,9 +10,15 @@ class SigilloStellare extends StatelessWidget {
   final double lato;
   const SigilloStellare(this.emblema, this.colore, this.lato, {super.key});
 
+  /// Grafica nuova: assets/grafica/sigilli/<emblema>.png (arena, atlante, festa, scudo, biglietto, cornice).
+  static String percorso(Emblema e) => 'assets/grafica/sigilli/${e.name}.png';
+
   @override
   Widget build(BuildContext context) => SizedBox.square(
-      dimension: lato, child: CustomPaint(painter: Incisione(emblema, colore)));
+      dimension: lato,
+      child: GraficaNuova.c(percorso(emblema))
+          ? Image.asset(percorso(emblema), fit: BoxFit.contain)
+          : CustomPaint(painter: Incisione(emblema, colore)));
 }
 
 class Incisione extends CustomPainter {

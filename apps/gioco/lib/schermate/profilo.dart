@@ -4,6 +4,7 @@ import '../servizi/modi.dart';
 import 'avventura_espansione.dart';
 import '../widget/scena_destinazione.dart';
 import 'package:flutter/material.dart';
+import '../widget/icona_ricompensa.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
@@ -243,7 +244,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                     Row(children: [
                       Expanded(child: _Capsula(
                           figlio: Row(mainAxisSize: MainAxisSize.min, children: [
-                            const Icon(Icons.confirmation_number_outlined, color: kCiano, size: 18),
+                            const IconaRicompensa(Bottino.gettone, ripiego: Icons.confirmation_number_outlined, colore: kCiano, lato: 18),
                             const SizedBox(width: 6),
                             Text('${pr.gettoni}', style: serif(18, spacing: 0)),
                           ]),
@@ -251,7 +252,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                       const SizedBox(width: 8),
                       Expanded(child: _Capsula(
                           figlio: Row(mainAxisSize: MainAxisSize.min, children: [
-                            const Icon(Icons.shield_outlined, color: Color(0xFFFF9E40), size: 18),
+                            const IconaRicompensa(Bottino.scudo, ripiego: Icons.shield_outlined, colore: Color(0xFFFF9E40), lato: 18),
                             const SizedBox(width: 6),
                             Text('${pr.scudi}', style: serif(18, spacing: 0)),
                           ]),

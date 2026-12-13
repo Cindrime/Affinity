@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../servizi/grafica_nuova.dart';
+import 'icona_ricompensa.dart';
 import 'package:flutter/scheduler.dart' show TickerCanceled;
 import '../servizi/qualita_vfx.dart';
 import '../tema.dart';
@@ -11,6 +13,8 @@ class PremioLaterale {
     final ov = Overlay.maybeOf(context, rootOverlay: true);
     if (ov == null) return;
     final destra = math.Random().nextBool();
+    // grafica nuova: la coppa dipinta al posto dell'icona del trofeo
+    if (immagine == null && icona == Icons.emoji_events) immagine = GraficaNuova.se(percorsoRicompensa(Bottino.coppa));
     late OverlayEntry e;
     e = OverlayEntry(builder: (_) => _Banner(destra: destra, titolo: titolo, testo: testo, icona: icona, immagine: immagine, onFine: () => e.remove()));
     ov.insert(e);

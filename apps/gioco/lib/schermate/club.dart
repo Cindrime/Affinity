@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
+import '../widget/icona_ricompensa.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
@@ -357,12 +358,12 @@ class _SchermataClubState extends State<SchermataClub> {
         child: LinearProgressIndicator(value: v.clamp(0, 1).toDouble(), minHeight: altezza, backgroundColor: const Color(0xFF2A2350), color: colore),
       );
 
-  Widget _riga(IconData i, String t, {String? destra, Color colore = kOro, VoidCallback? onTap, Widget? fine}) => InkWell(
+  Widget _riga(IconData i, String t, {String? destra, Color colore = kOro, VoidCallback? onTap, Widget? fine, Bottino? bottino}) => InkWell(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 7),
           child: Row(children: [
-            Icon(i, color: colore, size: 21),
+            bottino != null ? IconaRicompensa(bottino, ripiego: i, colore: colore, lato: 21) : Icon(i, color: colore, size: 21),
             const SizedBox(width: 10),
             Expanded(child: Text(t, style: const TextStyle(color: kTesto, fontSize: 14.5))),
             if (destra != null) Flexible(child: Text(destra, textAlign: TextAlign.end, style: const TextStyle(color: kOroChiaro, fontSize: 13.5))),
@@ -537,7 +538,7 @@ class _SchermataClubState extends State<SchermataClub> {
       Text((c['torneo'] as Map?)?['attivo'] == true ? tr('In corso: conta la media dei 5 migliori membri nel torneo del weekend.') : tr('Sabato e domenica: la media dei 5 migliori membri nel torneo decide il club vincitore (+50 monete a tutti).'),
           style: const TextStyle(color: kSmorto, fontSize: 12.5)),
       for (final (i, x) in ((c['torneo'] as Map?)?['classifica'] as List? ?? const []).take(5).indexed)
-        _riga(Icons.emoji_events_outlined, '${i + 1}° ${x['nome']}', destra: '${x['punti']}'),
+        _riga(Icons.emoji_events_outlined, '${i + 1}° ${x['nome']}', destra: '${x['punti']}', bottino: i < 3 ? Bottino.coppa : null),
       if ((c['aethra'] as Map?)?['commento'].toString().isNotEmpty == true) ...[
         _titolo(tr('Il commento di Surrexi')),
         Text('«${testoDellaGuida((c['aethra'] as Map)['commento'].toString())}»', style: const TextStyle(color: kCiano, fontStyle: FontStyle.italic)),
@@ -626,7 +627,7 @@ class _SchermataClubState extends State<SchermataClub> {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 5),
             child: Row(children: [
-              SizedBox(width: 26, child: i < 3 ? Icon(Icons.military_tech, color: medaglie[i], size: 22) : Text('${i + 1}', style: const TextStyle(color: kSmorto))),
+              SizedBox(width: 26, child: i < 3 ? (medagliaPodio(i) != null ? Image.asset(medagliaPodio(i)!, width: 26, height: 26) : Icon(Icons.military_tech, color: medaglie[i], size: 22)) : Text('${i + 1}', style: const TextStyle(color: kSmorto))),
               AvatarCornice(cornice: m['cornice'].toString(), ritratto: m['ritratto'].toString().isEmpty ? 'avatar' : m['ritratto'].toString(), dimensione: 36),
               const SizedBox(width: 8),
               Expanded(
@@ -698,11 +699,11 @@ class _SchermataClubState extends State<SchermataClub> {
     return [
       _titolo(tr('Donazioni di gettoni')),
       if (mia == null)
-        _riga(Icons.volunteer_activism_outlined, tr('Bloccato? Chiedi gettoni indizio al club'), destra: tr('Chiedi'), onTap: () => _fai('club-chiedi'))
+        _riga(Icons.volunteer_activism_outlined, tr('Bloccato? Chiedi gettoni indizio al club'), destra: tr('Chiedi'), bottino: Bottino.gettone, onTap: () => _fai('club-chiedi'))
       else
         Text(tr('Hai chiesto aiuto: ricevuti {ricevuti} gettoni su 3.', {'ricevuti': mia['ricevuti']}), style: const TextStyle(color: kSmorto)),
       for (final x in donaz.where((x) => x['io'] != true))
-        _riga(Icons.redeem_outlined, tr('@{nick} chiede un gettone ({ricevuti}/3)', {'nick': x['nick'], 'ricevuti': x['ricevuti']}), destra: (x['ricevuti'] as num) >= 3 ? 'completo' : tr('Dona 1'), onTap: (x['ricevuti'] as num) >= 3
+        _riga(Icons.redeem_outlined, tr('@{nick} chiede un gettone ({ricevuti}/3)', {'nick': x['nick'], 'ricevuti': x['ricevuti']}), bottino: Bottino.gettone, destra: (x['ricevuti'] as num) >= 3 ? 'completo' : tr('Dona 1'), onTap: (x['ricevuti'] as num) >= 3
             ? null
             : () async {
                 if (g.progressi.gettoni <= 0) return _avviso(context, tr('Non hai gettoni da regalare.'));
@@ -818,7 +819,7 @@ class _SchermataClubState extends State<SchermataClub> {
       _titolo(tr('Cassa del club'), destra: Text(trN(c['cassa'] as num, '{n} moneta', '{n} monete'), style: const TextStyle(color: kOro, fontWeight: FontWeight.w700))),
       Text(tr('Si riempie da sola: 1 moneta per ogni partita dei membri e 15 per ogni missione compiuta.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
       _riga(Icons.bolt, tr('Boost: punti doppi per 24 ore'), destra: '300', onTap: () => _fai('club-cassa', {'azione': 'boost'})),
-      _riga(Icons.redeem_outlined, tr('Forziere: 10 monete a ogni membro'), destra: '${10 * (c['membri'] as List).length}', onTap: () => _fai('club-cassa', {'azione': 'forziere'})),
+      _riga(Icons.redeem_outlined, tr('Forziere: 10 monete a ogni membro'), bottino: Bottino.scrigno, destra: '${10 * (c['membri'] as List).length}', onTap: () => _fai('club-cassa', {'azione': 'forziere'})),
       _titolo(tr('Fusione')),
       if (fus != null && c['ruolo'] == 'capo') ...[
         Text(tr('Il club «{da}» propone di unirsi al vostro: i suoi membri entrerebbero qui.', {'da': fus['da']}), style: const TextStyle(color: kTesto)),
