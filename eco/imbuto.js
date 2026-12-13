@@ -295,15 +295,24 @@ const TESTI = {
   pt: { titolo: "Um desafio no Allusive", sfida: "Um amigo desafia você a encontrar a palavra escondida deste enigma.", desc: "Cinco pistas, uma palavra escondida. Consegue encontrá-la?", app: "Abrir no Allusive", web: "Jogar já no navegador", webNota: "Sem baixar nada: toque em «Entrar como convidado».", store: "Baixe o Allusive na App Store", noApp: "Nada abriu? Então você ainda não tem o app: jogue no navegador ou baixe-o.", codice: "Código do enigma", codiceNota: "No app: Amigos → Jogar um enigma compartilhado, e cole este código." },
 };
 
-/** La lingua del visitatore: ?l=xx, altrimenti la prima delle 6 che il browser chiede, altrimenti inglese. */
+function linguaDaTag(tag) {
+  const lingua = tag.trim().toLowerCase().match(/^([a-z]{2})(?:-[a-z0-9]{1,8})*$/)?.[1];
+  return LINGUE.includes(lingua) ? lingua : null;
+}
+
+/** La lingua esplicita prevale sulle preferenze del browser, anche con un tag regionale. */
 export function linguaVisitatore(req) {
-  const u = new URL(req.url), l = String(u.searchParams.get("l") || "").toLowerCase();
-  if (LINGUE.includes(l)) return l;
-  const voci = String(req.headers.get("accept-language") || "").split(",")
-    .map((x) => { const [tag, ...p] = x.trim().split(";"); const q = p.find((y) => y.trim().startsWith("q=")); return { l: tag.slice(0, 2).toLowerCase(), q: q ? +q.trim().slice(2) || 0 : 1 }; })
-    .filter((x) => x.l).sort((a, b) => b.q - a.q);
-  for (const x of voci) if (LINGUE.includes(x.l)) return x.l;
-  return voci.length ? "en" : "it";
+  const esplicita = linguaDaTag(new URL(req.url).searchParams.get("l") ?? "");
+  if (esplicita) return esplicita;
+
+  const voci = (req.headers.get("accept-language") ?? "").split(",").map(x => x.trim()).filter(Boolean);
+  const preferite = voci.map(voce => {
+    const [tag, ...parametri] = voce.split(";");
+    const peso = parametri.map(p => p.trim()).find(p => /^q=/i.test(p));
+    return { lingua: linguaDaTag(tag), peso: peso === undefined ? 1 : Number(peso.slice(2)) };
+  }).filter(({ lingua, peso }) => lingua && peso > 0 && peso <= 1)
+    .sort((a, b) => b.peso - a.peso);
+  return preferite[0]?.lingua ?? (voci.length ? "en" : "it");
 }
 
 const ROBOT = /bot|crawler|spider|facebookexternalhit|whatsapp|telegram|slack|discord|linkedin|embedly|preview|skypeuripreview|applebot|google-?inspectiontool|vkshare|pinterest|redditbot|iframely/i;
