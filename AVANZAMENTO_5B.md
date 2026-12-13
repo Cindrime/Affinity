@@ -7,3 +7,4 @@ Ora UTC | Voce | Esito | PR
 13:38 | 3 | Cataloghi completi, 12 lunghezze da controllare sul telefono. | [#210](https://github.com/Cindrime/Affinity/pull/210)
 13:39 | 4 | 18 voci, comandi e pagina web. Eventi in arrivo. | [#212](https://github.com/Cindrime/Affinity/pull/212)
 13:40 | 5-R1 | 18 accessi negati senza dati personali, 199 test superati. | [#214](https://github.com/Cindrime/Affinity/pull/214)
+13:42 | 5-R5/R6/R7/R13/R14/R15 | Rapporti completati, da valutare impronte dei dispositivi e indizio francese. | [#215](https://github.com/Cindrime/Affinity/pull/215)
