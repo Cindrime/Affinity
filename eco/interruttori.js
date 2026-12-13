@@ -9,8 +9,7 @@
 // Voci con `inArrivo`: la funzione è in una PR non ancora unita; il pannello la mostra spenta e bloccata.
 // Chi unisce quella PR toglie `inArrivo` (e controlla chiave e campo).
 
-import baseEventi from "./eventi_5a.json" with { type: "json" };
-import baseSfida from "./sfida_diretta.json" with { type: "json" };
+import {baseEventi, baseSfida} from './basi_interruttori_5a.js';
 
 export const SEZIONI = [
   { id: "gioco", nome: "Modalità di gioco", nota: "Carte delle modalità: spenta = la carta sparisce per tutti al prossimo avvio dell'app." },

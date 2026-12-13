@@ -1,4 +1,6 @@
-import dati from './badge_6a.json' with {type:'json'};
+import datiJson from './badge_6a.json' with {type:'json'};
+import {leggiRegola} from './regole_versionate_5a.js';
+const dati = leggiRegola('badge_6a', datiJson);
 
 const regole = {...dati.speciali};
 for (const [tema, [campo, ...valori]] of Object.entries(dati.temi))

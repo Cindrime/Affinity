@@ -1,5 +1,7 @@
-import schema from './nuovi.json' with {type:'json'};
+import schemaJson from './nuovi.json' with {type:'json'};
 import {piuGiorni} from './imbuto.js';
+import {leggiRegola} from './regole_versionate_5a.js';
+const schema = leggiRegola('nuovi', schemaJson);
 const campi=Object.entries(schema.campi);
 const valido=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
 export function valori(regole={}){
