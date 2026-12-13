@@ -3,3 +3,4 @@
 Ora UTC | Voce | Esito | PR
 ---|---|---|---
 13:54 | 1 | Sei proposte, copie #226–229. Conflitto #192/#203. Tre prove schermate già rosse. | [#231](https://github.com/Cindrime/Affinity/pull/231)
+13:56 | 2 | Sette nuove prove verdi, limiti su scadenza, ripresa e integrità documentati. | [#232](https://github.com/Cindrime/Affinity/pull/232)
