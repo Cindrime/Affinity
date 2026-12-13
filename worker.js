@@ -23,6 +23,7 @@ import {esportaGiocatore} from './eco/esporta_giocatore.js';
 import {controllaLunghezze} from './eco/lunghezze.js';
 import {indicatori, paginaStato} from "./eco/stato_5a.js";
 import {pulizia} from "./eco/pulizia_5a.js";
+import {registraAccesso} from "./eco/accessi_admin.js";
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento, rapportoBadge } from "./eco/badge_6a.js";
@@ -8180,6 +8181,10 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
     if (u.pathname === "/api/admin/stato") return paginaStato(req,env,TOKEN);
     if (u.pathname === "/api/admin/nuovi") return pannello(req,env,TOKEN);
     if (u.pathname === "/api/admin") {
+      if (req.method === "GET") {
+        try { await registraAccesso(env,u.searchParams.get("k") === TOKEN); }
+        catch { console.warn("Registro accessi non disponibile"); }
+      }
       if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
       const ut = env.UTENTI.get(env.UTENTI.idFromName("utenti"));
       let avviso = "";
@@ -8218,6 +8223,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         '<a href="/api/admin/parola-settimana?k='+encodeURIComponent(TOKEN)+'">Parola della settimana</a>' +
         '<a href="/api/admin/versione-minima?k='+encodeURIComponent(TOKEN)+'">Versione minima</a>' +
         '<a href="/api/admin/manutenzione?k='+encodeURIComponent(TOKEN)+'">Manutenzione</a>' +
+        '<a href="/api/admin/accessi-admin?k='+encodeURIComponent(TOKEN)+'">Ultimi accessi</a>' +
         "<a style=\"color:#ffefc9\" href=\"/api/admin/eventi?k=" + encodeURIComponent(TOKEN) + "\">Calendario eventi</a>" +
         "<a href='/api/admin/sfida-diretta?k=" + e(encodeURIComponent(TOKEN)) + "'>Sfida diretta</a>" +
         "<a href='/api/admin/bonus-orario?k=" + e(encodeURIComponent(TOKEN)) + "'>Bonus monete a orario</a>" +
