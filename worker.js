@@ -12,6 +12,7 @@ import {limite_club,massimoClub} from './eco/limite_club_5a.js';
 import {statiProfilo,statoVisibile} from './eco/stato_profilo_5a.js';
 import {reazioni,reagisci,vistaReazione} from './eco/reazioni_sfide_5a.js';
 import {verificaCasi, casiPerBadge} from './eco/esito_detective_5a.js';
+import {lettura, invalida, pannelloCache} from './eco/cache_pubblica.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -1732,9 +1733,17 @@ export class Raccolta extends DurableObject {
       await st.delete("dvCache");
       return Response.json({ ok: true, partite: lette, parole: Object.keys(nuovi).length });
     }
+    if (pth === "/invalida-daily-int" && req.method === "POST") {
+      invalida(this.ctx.storage, "daily");
+      return new Response(null,{status:204});
+    }
+    if (pth === "/api/admin/cache/daily") return pannelloCache(req,this.ctx.storage,this.env.AFFINITY_TOKEN,"daily");
     if (pth === "/api/daily") {
       // idea 87: il Daily è un enigma di Aethra approvato e mai visto (tenuto da parte e non distribuito prima)
       const st = this.ctx.storage, g = oggiRoma();
+      const lingua = linguaValida(new URL(req.url).searchParams.get("lingua")?.toLowerCase().split("-")[0]);
+      const slot = await lettura(st,"daily",lingua,g,Date.now());
+      if (slot?.valore) return Response.json(slot.valore);
       let id = await st.get("dy:" + g);
       if (!id) {
         const usati = new Set((await st.get("dyUsati")) || []);
@@ -1776,8 +1785,9 @@ export class Raccolta extends DurableObject {
         if (v && EcoR.completoIn6(v)) { const { segnalati, storia, spiegazioniTentate, ...pulito } = v; enigma = { ...pulito, daily: true }; }
       }
       const t = temaSettimana();
-      const lingua = linguaValida(new URL(req.url).searchParams.get("lingua")?.toLowerCase().split("-")[0]);
-      return Response.json({ giorno: g, enigma, temaSettimana: { id: t.id, nome: nomeTemaSettimana(t, lingua), emoji: t.emoji, dal: t.dal, lingua } });
+      const rispostaDaily = { giorno: g, enigma, temaSettimana: { id: t.id, nome: nomeTemaSettimana(t, lingua), emoji: t.emoji, dal: t.dal, lingua } };
+      if (enigma) slot?.salva(rispostaDaily);
+      return Response.json(rispostaDaily);
     }
     if (pth === "/api/daily/archivio") {
       // F3 (6/12/2026): i Daily degli ultimi 30 giorni (oggi escluso), per recuperare un giorno saltato.
@@ -3740,7 +3750,7 @@ export class Utenti extends DurableObject {
         await Rivali.partitaRivale(st,this.env,gara,uid,null,ora);
     }
     await Rivali.incontroCircuito(st,this.env,ora);
-    this.cache?.delete("cl-duelli");
+    this.cache?.delete("cl-duelli"); invalida(this.ctx.storage,"classifica");
   }
   async alarm() { prendiSegreti(this.env); try { await EcoU.sveglia(this.ecoCx(null)); } catch (e) {} }
   // true/false se il server conosce le risposte di quell'enigma; null se non può controllarlo (enigmi di club, personali…)
@@ -4587,7 +4597,7 @@ export class Utenti extends DurableObject {
         if (b.lingua) d.a.lingua = linguaValida(b.lingua);
         const gara=await Rivali.partitaRivale(st,this.env,d,s.id,p === "duello-mossa" ? b : null,Date.now());
         if (!gara) return J({errore:"Il duello è cambiato."},409);
-        if (!gara.classica && gara.vincitore) this.cache?.delete("cl-duelli");
+        if (!gara.classica && gara.vincitore) { this.cache?.delete("cl-duelli"); invalida(this.ctx.storage,"classifica"); }
         if (gara.classica && gara.a.risolta && gara.vincitore===gara.a.nick)
           await this.premiaDuello(gara,s.id,"Hai risolto l’enigma della Classica!");
         return J({ok:true,duello:this.vistaDuello(gara,s.id)});
@@ -4843,6 +4853,7 @@ export class Utenti extends DurableObject {
       await st.put("pw:" + sett + ":" + s.id, ((await st.get("pw:" + sett + ":" + s.id)) || 0) + guadagno);
       await st.put("pm:" + mese + ":" + s.id, ((await st.get("pm:" + mese + ":" + s.id)) || 0) + guadagno);
       await st.put("el:" + s.id, Math.max(400, Math.min(2600, Math.round(+b.elo || 1000))));
+      invalida(st,"classifica");
       if (b.grado === "INFINITY") await st.put("gi:" + s.id, true);
       // idea 4: segnali di trucchi (risolto in pochissimi secondi con un solo indizio, o il tetto di 40 partite)
       if ((risolta && sec < 8 && indizi === 1) || fatte + 1 >= 40) {
@@ -4863,7 +4874,9 @@ export class Utenti extends DurableObject {
       this.cache = this.cache || new Map();
       const ck = "cl-" + tipo, c = this.cache.get(ck);
       let tutti;
-      if (c && Date.now() - c.t < 60000) tutti = c.valori;
+      const slot = await lettura(st,"classifica",tipo,["mese","settimana"].includes(tipo) ? oggiRoma() : tipo,Date.now());
+      if (slot?.valore) tutti = slot.valore;
+      else if (!slot && c && Date.now() - c.t < 60000) tutti = c.valori;
       else {
         tutti = [];
         if (tipo === "livello" || tipo === "duelli") {
@@ -4874,19 +4887,29 @@ export class Utenti extends DurableObject {
           for (const [k, v] of await st.list({ prefix: pre })) tutti.push([k.slice(pre.length), v]);
         }
         tutti.sort((a, b) => b[1] - a[1]);
-        this.cache.set(ck, { t: Date.now(), valori: tutti });
+        if (slot) slot.salva(tutti);
+        else this.cache.set(ck, { t: Date.now(), valori: tutti });
       }
       const valori = amici ? tutti.filter((x) => amici.has(x[0])) : tutti;
       const out = [], sigle = {};
       const profili = tipo === "duelli" ? await Rivali.leggiRivali(st,{conArchiviati:true}) : [];
+      let gruppo;
       for (let i = 0; i < valori.length && out.length < 100; i++) {
+        // I profili si rileggono a ogni richiesta per rispettare subito i blocchi.
+        // Una lettura multipla accetta al massimo 128 chiavi.
+        if (slot && i % 50 === 0) {
+          gruppo = await st.get(valori.slice(i,i+50).flatMap(([id])=>["u:"+id,"ucl:"+id]));
+        }
         const rivale = tipo === "duelli" && Rivali.profiloRivale(valori[i][0], profili);
         if (rivale) {
           out.push({...Rivali.comeGiocatore(rivale), pos:out.length+1, valore:valori[i][1], io:false, sigla:""});
           continue;
         }
-        const u = await st.get("u:" + valori[i][0]); if (!u || u.bloccato) continue;
-        const cn = await st.get("ucl:" + valori[i][0]); let sigla = "";
+        const id = valori[i][0];
+        const u = gruppo ? gruppo.get("u:"+id) : await st.get("u:"+id);
+        if (!u || u.bloccato) continue;
+        const cn = gruppo ? gruppo.get("ucl:"+id) : await st.get("ucl:"+id);
+        let sigla = "";
         if (cn) { sigle[cn] = sigle[cn] ?? ((await st.get("cl:" + cn.toLowerCase())) || {}).sigla ?? cn.replace(/[^a-z0-9]/gi, "").slice(0, 3).toUpperCase(); sigla = sigle[cn]; }
         out.push({ pos: out.length + 1, nick: u.nick, valore: valori[i][1], io: valori[i][0] === s.id, sigla, lingua: u.lingua || "" });
       }
@@ -4981,7 +5004,7 @@ export class Utenti extends DurableObject {
         const gara=codice && await st.get("dl:"+codice);
         if (gara?.a.id===s.id && gara.b?.rivale && !gara.vincitore && ora-gara.a.visto>45000) {
           await Rivali.partitaRivale(st,this.env,gara,s.id,null,ora);
-          this.cache?.delete("cl-duelli");
+          this.cache?.delete("cl-duelli"); invalida(this.ctx.storage,"classifica");
         }
       }
       return st.transaction(async txn => {
@@ -8057,6 +8080,8 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         ...[["ritratto_nova", "NOVA"], ["ritratto_atlas", "ATLAS"], ["ritratto_loki", "LOKI"], ["ritratto_nyx", "NYX"], ["ritratto_echo", "ECHO"]].map(([v, n]) => [v, "Ritratto " + n])].map(([v, n]) => "<option value='" + v + "'>" + e(n) + "</option>").join("");
       const html = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><meta name=robots content=noindex><title>Allusive admin</title><style>body{font:15px system-ui;background:#09091a;color:#f8f3ff;padding:14px;max-width:1100px;margin:auto}h1,h2{font-family:Georgia,serif;color:#ffefc9;font-weight:600}.box{border:1px solid #b68b57;border-radius:16px;padding:14px;background:#16132d;margin:12px 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #2e2860;padding:8px;text-align:left;vertical-align:top}th{color:#e9c88d}small{color:#c0bbda}label{display:block;margin:8px 0 4px;color:#c0bbda}select,input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #4e4392;background:#110e26;color:#f8f3ff;font-size:15px}button{margin-top:12px;padding:12px 18px;border:1px solid #ffdf9a;border-radius:12px;background:linear-gradient(#f9e3b1,#c69755);color:#21132a;font-weight:800;font-size:16px;cursor:pointer}.ok{background:#1e3a2c;border:1px solid #66e9ae;padding:10px;border-radius:10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.scroll{overflow-x:auto}</style>" +
         "<a style=\"color:#ffefc9\" href=\"/api/admin/annuncio?k=" + encodeURIComponent(TOKEN) + "\">Annuncio del giorno</a>" +
+        '<a href="/api/admin/ripristino-regole?k='+encodeURIComponent(TOKEN)+'">Ripristina regole</a>' +
+        ["daily","classifica","eventi"].map(n => '<a href="/api/admin/cache/'+n+'?k='+encodeURIComponent(TOKEN)+'">Cache '+n+'</a>').join(" · ") +
         "<a style=\"color:#ffefc9\" href=\"/api/admin/eventi?k=" + encodeURIComponent(TOKEN) + "\">Calendario eventi</a>" +
         "<a href='/api/admin/sfida-diretta?k=" + e(encodeURIComponent(TOKEN)) + "'>Sfida diretta</a>" +
         "<a href='/api/admin/bonus-orario?k=" + e(encodeURIComponent(TOKEN)) + "'>Bonus monete a orario</a>" +

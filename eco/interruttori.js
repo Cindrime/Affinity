@@ -1,3 +1,4 @@
+import {scartaConfig} from "./cache_pubblica.js";
 // Elenco unico degli interruttori di Allusive (13/12/2026, richiesta di Andrei: «tutte le cose che posso
 // accendere e spegnere in un posto facile da trovare»). Il pannello admin («Impostazioni › Interruttori»)
 // legge e cambia da qui OGNI funzione accendibile, dovunque sia salvata:
@@ -29,6 +30,8 @@ const carta = (nome, titolo, cosa) => ({
 export const INTERRUTTORI = [
   { id: "pagine-utenti", sezione: "giocatori", nome: "Pagine elenco utenti", cosa: "Permette di richiedere da 1 a 200 profili per pagina nel pannello.", dove: "utenti", chiave: "cfg:pagine-utenti:v1", campo: "attivo", base: { version: 1 }, predefinito: true, inArrivo: "PR 400" },
   { id: "esito-detective", sezione: "giocatori", nome: "Verifica casi Detective", cosa: "Per i badge conta solo le risposte controllate sui casi approvati.", dove: "utenti", chiave: "cfg:esito-detective:v1", campo: "attivo", base: { version: 1 }, predefinito: true, inArrivo: "PR 399" },
+  ...["daily","classifica","eventi"].map(nome => ({ id: "cache5a-"+nome, sezione: "giocatori", nome: "Cache "+(nome==="daily"?"Daily":nome), cosa: "Riutilizza per pochi secondi i dati condivisi.", dove: nome==="daily"?"raccolta":"utenti", chiave: "cache5a:"+nome, campo: "attivo", base: { version: 1, secondi: 15 }, predefinito: true, inArrivo: "PR 402" })),
+  { id: "reset-regole", sezione: "giocatori", nome: "Ripristino regole", cosa: "Permette agli amministratori di ripristinare le regole iniziali.", dove: "utenti", chiave: "cfg:reset-regole:v1", campo: "attivo", base: { version: 1 }, predefinito: true, inArrivo: "PR 402" },
   // ---------------------------------------------------------------- modalità (carte di modalita_hub.dart)
   carta("detective", "Detective", "Carta «Detective»: i gialli di Surrexi."),
   carta("avventura", "Avventura", "Carta «Avventura»: mondi e costellazioni."),
@@ -136,6 +139,7 @@ export async function nelDO(st, dove, req, b, ora = Date.now()) {
     if (v.chiave === "cfg:surrexi-giocatori") { dopo.t = quando; dopo.chi = chi; }
     if (v.chiave === "cfg:espansioni") { dopo.da = chi; dopo.t = quando; }
     await st.put(v.chiave, dopo);
+    if (v.chiave.startsWith("cache5a:")) scartaConfig(st,v.chiave.slice(8));
     const storia = (await st.get("interruttori:storia")) || {};
     storia[v.id] = { quando, chi };
     await st.put("interruttori:storia", storia);
@@ -236,6 +240,7 @@ export async function accendiUnaVolta(st, dove, ora = Date.now()) {
     const dopo = { ...(v.base || {}), ...prima, [v.campo]: true };
     if (v.chiave === "cfg:espansioni") { dopo.da = CHI_ACCESE; dopo.t = quando; }
     await st.put(v.chiave, dopo);
+    if (v.chiave.startsWith("cache5a:")) scartaConfig(st,v.chiave.slice(8));
     storia[v.id] = { quando, chi: CHI_ACCESE };
   }
   await st.put("interruttori:storia", storia);
