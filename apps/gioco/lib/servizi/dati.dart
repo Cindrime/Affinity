@@ -318,6 +318,14 @@ class Progressi {
   double get mediaTentativi => vittorie == 0 ? 0 : tentativiTotali / vittorie;
 
   static String giorno(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  /// Giorno di calendario prima di [d] (non «[d] − 24 ore»: con il cambio d'ora sbaglierebbe giorno).
+  static String ieri(DateTime d) => giorno(DateTime(d.year, d.month, d.day - 1));
+
+  /// Giorni di calendario da [da] ad [a] (AAAA-MM-GG). Conta in UTC: tra due mezzanotti locali
+  /// a cavallo del cambio d'ora ci sono 23 o 25 ore e `inDays` sbaglierebbe di uno.
+  static int giorniTra(String da, String a) =>
+      DateTime.parse('${a}T00:00:00Z').difference(DateTime.parse('${da}T00:00:00Z')).inDays;
   bool dailyFatta(DateTime oggi) => ultimaDaily == giorno(oggi);
 
   int get videoRimasti => giornoVideo == giorno(DateTime.now()) ? (videoAlGiorno - videoOggi).clamp(0, videoAlGiorno) : videoAlGiorno;
@@ -452,7 +460,7 @@ class Progressi {
     }
     if (prima == null) return (1, 0);
     final base = giorniDaily[prima]!;
-    final saltati = DateTime.parse(g).difference(DateTime.parse(prima)).inDays - 1;
+    final saltati = giorniTra(prima, g) - 1;
     if (saltati <= 0) return (base + 1, 0);
     if (base > 0 && saltati <= scudi) return (base + 1, saltati);
     return (1, 0);
@@ -474,7 +482,7 @@ class Progressi {
   Future<int> recuperaDaily(String g, DateTime oggi) async {
     final o = giorno(oggi);
     if (g.compareTo(o) >= 0 || dailyGiocato(g)) return 0;
-    if (DateTime.parse(o).difference(DateTime.parse(g)).inDays > 30) return 0;
+    if (giorniTra(g, o) > 30) return 0;
     final (serie, usati) = _serieDel(g);
     scudi -= usati;
     final vecchi = Map<String, int>.from(giorniDaily);
@@ -489,7 +497,7 @@ class Progressi {
     var prec = g, vecchioPrec = primaDiG == null ? -1 : vecchi[primaDiG]!, nuovoPrec = serie;
     for (final k in dopo) {
       final v = vecchi[k]!;
-      final attaccato = DateTime.parse(k).difference(DateTime.parse(prec)).inDays == 1 || v == vecchioPrec + 1;
+      final attaccato = giorniTra(prec, k) == 1 || v == vecchioPrec + 1;
       final n = attaccato ? math.max(v, nuovoPrec + 1) : v;
       giorniDaily[k] = n;
       prec = k; vecchioPrec = v; nuovoPrec = n;

@@ -14,6 +14,42 @@ class Notifiche {
   static bool _pronto = false;
   static final bool _prova = !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
   static const _chiave = 'affinity-notifica-ora';
+  static const _chiaveFuso = 'affinity-notifica-fuso';
+
+  /// Promemoria del Daily: mai di notte. Fuori da 8:00-21:59 (ora del telefono) si usa le 19:00.
+  static const oraPredefinita = 19, primaOraGiorno = 8, ultimaOraGiorno = 21;
+  static int oraSicura(int? ora) =>
+      ora == null || ora < primaOraGiorno || ora > ultimaOraGiorno ? oraPredefinita : ora;
+
+  /// Prossimo promemoria del Daily all'ora [ora] nel fuso [luogo] del giocatore (oggi se non è passata).
+  static tz.TZDateTime prossimoPromemoria(tz.Location luogo, int ora, {DateTime? adesso}) {
+    final ora0 = adesso == null ? tz.TZDateTime.now(luogo) : tz.TZDateTime.from(adesso, luogo);
+    var quando = tz.TZDateTime(luogo, ora0.year, ora0.month, ora0.day, oraSicura(ora));
+    if (!quando.isAfter(ora0)) quando = tz.TZDateTime(luogo, ora0.year, ora0.month, ora0.day + 1, oraSicura(ora));
+    return quando;
+  }
+
+  /// Fuso del telefono senza nome IANA (Android, o iOS se il canale non risponde): un fuso con lo stesso
+  /// scarto da UTC adesso. Roma se coincide, così in Italia non cambia nulla.
+  static tz.Location fusoDaScarto(Duration scarto, {DateTime? adesso}) {
+    final ms = (adesso ?? DateTime.now()).millisecondsSinceEpoch;
+    bool uguale(tz.Location l) => l.timeZone(ms).offset == scarto.inMilliseconds;
+    final roma = tz.getLocation('Europe/Rome');
+    if (uguale(roma)) return roma;
+    for (final l in tz.timeZoneDatabase.locations.values) {
+      if (l.name.contains('/') && !l.name.startsWith('Etc/') && uguale(l)) return l;
+    }
+    return tz.UTC;
+  }
+
+  /// Fuso IANA del telefono (es. «America/New_York»), dal canale iOS del gioco.
+  static Future<tz.Location> _fusoTelefono() async {
+    try {
+      final nome = await const MethodChannel('allusive/calore').invokeMethod<String>('fuso');
+      if (nome != null && nome.isNotEmpty) return tz.getLocation(nome);
+    } catch (_) {}
+    return fusoDaScarto(DateTime.now().timeZoneOffset);
+  }
 
   /// Ora scelta (0-23), o null se spenta.
   static int? ora(SharedPreferences p) => p.getInt(_chiave);
@@ -21,9 +57,6 @@ class Notifiche {
   static Future<void> _prepara() async {
     if (_pronto) return;
     tzdata.initializeTimeZones();
-    try {
-      tz.setLocalLocation(tz.getLocation('Europe/Rome'));
-    } catch (_) {}
     await _plugin.initialize(const InitializationSettings(
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       iOS: DarwinInitializationSettings(requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
@@ -53,9 +86,10 @@ class Notifiche {
       final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
       final okAndroid = await android?.requestNotificationsPermission() ?? true;
       if (!okIos || !okAndroid) return false;
-      final ora0 = tz.TZDateTime.now(tz.local);
-      var quando = tz.TZDateTime(tz.local, ora0.year, ora0.month, ora0.day, ora);
-      if (!quando.isAfter(ora0)) quando = quando.add(const Duration(days: 1));
+      // nel fuso del giocatore (prima era sempre Roma: le 19 italiane sono le 3 di notte a Tokyo)
+      final luogo = await _fusoTelefono();
+      final quando = prossimoPromemoria(luogo, ora);
+      await p.setString(_chiaveFuso, luogo.name);
       await _plugin.zonedSchedule(
         1,
         tr('Allusive'),
@@ -147,7 +181,21 @@ class Notifiche {
   static Future<void> dopoDaily(SharedPreferences p) async {
     if (kIsWeb || (p.getBool(_chiaveChiesta) ?? false)) return;
     await p.setBool(_chiaveChiesta, true);
-    if (!await imposta(p, ora(p) ?? 19)) await p.remove(_chiave);
+    if (!await imposta(p, ora(p) ?? oraPredefinita)) await p.remove(_chiave);
+  }
+
+  /// All'apertura: se il promemoria del Daily è acceso ma era programmato in un altro fuso (le versioni
+  /// vecchie usavano sempre Roma, o il giocatore ha viaggiato), lo riprogramma nel fuso di adesso.
+  static Future<void> allineaFuso(SharedPreferences p) async {
+    if (kIsWeb || _prova) return;
+    final o = ora(p);
+    if (o == null) return;
+    try {
+      await _prepara();
+      final luogo = await _fusoTelefono();
+      if (p.getString(_chiaveFuso) == luogo.name && oraSicura(o) == o) return;
+      await imposta(p, oraSicura(o));
+    } catch (_) {}
   }
 
   /// Token APNs dell'iPhone per le notifiche mandate dal pannello admin (null se Apple non lo dà,
@@ -183,8 +231,10 @@ class Notifiche {
         await p.setBool(_chiaveSerale, false);
         return false;
       }
-      final ora0 = tz.TZDateTime.now(tz.local);
-      var quando = tz.TZDateTime(tz.local, ora0.year, ora0.month, ora0.day, 20, 50);
+      // il torneo serale è alle 21 italiane per tutti: l'avviso resta sull'ora di Roma
+      final roma = tz.getLocation('Europe/Rome');
+      final ora0 = tz.TZDateTime.now(roma);
+      var quando = tz.TZDateTime(roma, ora0.year, ora0.month, ora0.day, 20, 50);
       if (!quando.isAfter(ora0)) quando = quando.add(const Duration(days: 1));
       await _plugin.zonedSchedule(
         2,
