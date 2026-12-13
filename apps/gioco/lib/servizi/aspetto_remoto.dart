@@ -51,6 +51,14 @@ class AspettoRemoto {
     return [for (final t in x) if (t is Map) Map<String, dynamic>.from(t)];
   }
 
+  /// Brani della musica di sottofondo dal server (eco/musica.js): li sceglie [MusicaRemota].
+  static List<Map<String, dynamic>> get musica {
+    final m = _manifesto['musica'];
+    final x = m is Map ? m['brani'] : null;
+    if (x is! List) return const [];
+    return [for (final b in x) if (b is Map) Map<String, dynamic>.from(b)];
+  }
+
   /// Premi e bundle pubblicati (id → voce del manifesto).
   static Map<String, Map<String, dynamic>> get premi => _gruppo('premi');
   static Map<String, Map<String, dynamic>> get bundle => _gruppo('bundle');
@@ -289,7 +297,8 @@ class AspettoRemoto {
   @visibleForTesting
   static void imposta({Map<String, Uint8List> immagini = const {}, Map<String, String> scritte = const {},
       Map<String, Map<String, dynamic>> premi = const {}, Map<String, Map<String, dynamic>> bundle = const {},
-      List<Map<String, dynamic>> temi = const [], Map<String, Object> regole = const {}}) {
+      List<Map<String, dynamic>> temi = const [], Map<String, Object> regole = const {},
+      List<Map<String, dynamic>> musica = const []}) {
     _immagini
       ..clear()
       ..addAll(immagini);
@@ -300,6 +309,7 @@ class AspettoRemoto {
       'bundle': bundle,
       'temi': temi,
       'regole': {for (final e in regole.entries) e.key: {'valore': e.value}},
+      'musica': {'brani': musica},
     };
     PaintingBinding.instance.imageCache.clear();
     versione.value++;

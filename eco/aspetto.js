@@ -14,6 +14,7 @@ import { ID_THUNDER } from "./cervello.js";
 import { proposteStile, pulisciStile } from "./stile_scritte.js";
 import { catalogoPubblico, immaginiCatalogo, operaCatalogo, traduci, STILE_PREMIO, STILE_OGGETTO, STILE_SCENA, TIPI_PREMIO, RARITA } from "./catalogo.js";
 import { FESTE, ORIGINALI, POSTI, immaginiTemi, occasioni, operaTemi, passoTemi, pulisciTemi, romaGiorno, temiPubblici } from "./temi_feste.js";
+import { musicaPubblica } from "./musica.js";
 
 import { MODELLI_TESTO_APERTI as MODELLI_TESTO, testoRisposta } from "./modelli_aperti.js";
 const MAX_IMMAGINE = 1500000; // byte: un valore del Durable Object arriva a 2 MB
@@ -144,7 +145,7 @@ const archivio = (env) => env.ASPETTO.get(env.ASPETTO.idFromName("aspetto"));
 export function attive(m, ora = Date.now(), lingua = "it") {
   const filtra = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, x]) =>
     (!x.dal || Date.parse(x.dal) <= ora) && (!x.al || Date.parse(x.al) > ora)));
-  return { versione: m.versione || 0, immagini: filtra(m.immagini), scritte: filtra(m.scritte), regole: filtra(m.regole), testi: filtra(m.testi), ...catalogoPubblico(m, ora), temi: temiPubblici(m, ora, lingua) };
+  return { versione: m.versione || 0, immagini: filtra(m.immagini), scritte: filtra(m.scritte), regole: filtra(m.regole), testi: filtra(m.testi), ...catalogoPubblico(m, ora), temi: temiPubblici(m, ora, lingua), musica: musicaPubblica(ora) };
 }
 
 async function impronta(buf) {

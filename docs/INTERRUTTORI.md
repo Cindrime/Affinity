@@ -100,6 +100,7 @@ della loro sezione: gli Interruttori sono solo acceso/spento.
 |---|---|---|---|
 | Bozze automatiche delle espansioni | Quando ci sono abbastanza enigmi il server prepara una bozza di espansione. | spento | Espansioni |
 | Espansioni nello Shop da sole | Gli album completi vanno nello Shop senza la tua pubblicazione (le avventure no). | acceso | Espansioni |
+| Musica dal server | Chi ha acceso «Musica ambient» sente i brani scaricati dal server (quelli di Natale solo fino al 6/1). Spento = la musica di prima, dentro l'app. | acceso | nuovo (musica dal server, eco/musica.js) |
 | Creazioni di Surrexi | Enigma infinito e «Fai scrivere un caso» del Detective, visibili solo se Mira li sa fare. | spento | Surrexi |
 | Surrexi fuori servizio | Acceso = i giocatori vedono «Surrexi è fuori servizio» e i messaggi non si consumano. | spento | Surrexi |
 

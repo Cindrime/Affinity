@@ -3172,5 +3172,7 @@
  "Sessione scaduta: accedi di nuovo.": "Sitzung abgelaufen: Melde dich erneut an.",
  "Il forziere non si apre adesso: riprova tra poco.": "Die Truhe lässt sich gerade nicht öffnen: Versuch es gleich noch einmal.",
  "Ogni enigma di Solo accende una costellazione: ne manca una.": "Jedes Solo-Rätsel lässt ein Sternbild leuchten: noch eins.",
- "Ogni enigma di Solo accende una costellazione: ne mancano {n}.": "Jedes Solo-Rätsel lässt ein Sternbild leuchten: noch {n}."
+ "Ogni enigma di Solo accende una costellazione: ne mancano {n}.": "Jedes Solo-Rätsel lässt ein Sternbild leuchten: noch {n}.",
+ "Musica creata con IA": "Mit KI erstellte Musik",
+ "Alcuni brani di sottofondo sono creati con intelligenza artificiale (Suno, abbonamento con uso commerciale) e arrivano dal server.": "Einige Hintergrundtitel wurden mit künstlicher Intelligenz erstellt (Suno, Abo mit kommerzieller Nutzung) und kommen vom Server."
 }
