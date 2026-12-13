@@ -35,7 +35,7 @@ export class Utenti extends Account {
   async fetch(req) {
     const url = new URL(req.url), rotta = url.pathname;
     if (rotta==="/api/eventi" || rotta==="/api/admin/eventi") return eventi(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
-    if (rotta === '/api/admin/badge') return adminBadge(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
+    if (rotta === '/api/admin/badge') return adminBadge(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.env);
     if (richiestaSfida(url)) return diretta(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     const editor = admin.get(rotta), tappa = rotta === '/api/acc/espansione-tappa';
     const catalogo = rotta === '/api/acc/espansioni', rimuovi = rotta === '/api/acc/elimina-account';

@@ -54,12 +54,18 @@ export async function conta(tx,id,evento='',incrementi={},ora=Date.now()) {
 export function piazzamento(posizione) {
   return {podi:posizione>=1 && posizione<=3, torneiVinti:posizione===1};
 }
-export async function adminBadge(req, st, token) {
+export async function adminBadge(req, st, token, env) {
   const url = new URL(req.url);
   if (!token || url.searchParams.get('k')!==token) return new Response(null,{status:403});
   if (req.method==='POST') {
     if (req.headers.get('origin')!==url.origin) return new Response(null,{status:403});
-    const valore = (await req.formData()).get('attivo');
+    const form = await req.formData().catch(()=>null);
+    if (form?.get('azione')==='assegna') {
+      if (form.get('confermo')!=='si') return new Response(null,{status:400});
+      if (!await retroAttivo(st)) return new Response(null,{status:403});
+      return assegna(st,env);
+    }
+    const valore = form?.get('attivo');
     if (!['0','1'].includes(valore)) return new Response(null,{status:400});
     await st.put(config,{version:1,attivo:valore==='1'});
     return Response.redirect(req.url,303);
@@ -72,6 +78,7 @@ export async function adminBadge(req, st, token) {
     const pagina = await st.list({prefix:'u:', limit:100,...(startAfter ? {start:startAfter+"\0"} : {})});
     for (const [key,u] of pagina) {
       startAfter = key;
+      if (u.id.startsWith('bot:')) continue;
       const n = (await st.get('d:'+u.id))?.dati?.nativa || {};
       const c = stato(u,n,await st.get('badge6:'+u.id),ora);
       for (const k of candidati(c,n,await st.get('r:'+u.id)||[])) totali[k]++;
@@ -80,8 +87,48 @@ export async function adminBadge(req, st, token) {
   }
   const acceso = await attivo(st);
   if (url.searchParams.has('json')) return Response.json({attivo:acceso,totali});
+  const azione = await retroAttivo(st) ? '<form method=post><label><input type=checkbox required name=confermo value=si>Confermo la consegna dei badge mancanti a tutti i giocatori idonei</label><button name=azione value=assegna>Assegna</button></form>' : '';
   return new Response('<meta charset=utf-8><meta name=referrer content=no-referrer><h1>Badge automatici · '+(acceso?'attivi':'spenti')+
     '</h1><form method=post><button name=attivo value="'+Number(!acceso)+'">'+(acceso?'Disattiva':'Attiva')+
-    '</button></form><h2>Anteprima senza assegnazione</h2>'+Object.entries(totali).map(([k,v])=>k+' · '+v).join('<br>'),
-    {headers:{'content-type':'text/html;charset=utf-8','cache-control':'no-store'}});
+    '</button></form><h2>Anteprima senza assegnazione</h2>'+Object.entries(totali).map(([k,v])=>k+' · '+v).join('<br>')+azione,
+    {headers:{'content-security-policy':"frame-ancestors 'none'; form-action 'self'",'content-type':'text/html;charset=utf-8','cache-control':'no-store'}});
+}
+
+const retroAttivo = async st => (await st.get('cfg:retro-badge:v1'))?.attivo !== false;
+async function assegna(st,env) {
+  const rac=env.RACCOLTA.get(env.RACCOLTA.idFromName('principale'));
+  const registra=azione=>rac.fetch(new Request('https://x/api/aehtra/log-azione',{
+    method:'POST',body:JSON.stringify({chi:'Pannello badge',azione})}));
+  // Nessuna consegna se non possiamo registrare la richiesta.
+  if (!(await registra('Avvio assegnazione retroattiva badge')).ok) return new Response(null,{status:503});
+  const ora=Date.now();
+  let start, assegnati=0, rinviati=0;
+  for (;;) {
+    const pagina=await st.list({prefix:'u:',limit:100,...(start?{start}:{})});
+    for (const key of pagina.keys()) {
+      start=key+'\0';
+      const [nuovi,residui]=await st.transaction(async tx=>{
+        const u=await tx.get(key);
+        if (!u || key!=='u:'+u.id || u.id.startsWith('bot:') || !await retroAttivo(tx)) return [0,0];
+        const n=(await tx.get('d:'+u.id))?.dati?.nativa || {};
+        const c=stato(u,n,await tx.get('badge6:'+u.id),ora);
+        const posta=await tx.get('r:'+u.id) || [];
+        const mancanti=candidati(c,n,posta);
+        const invii=mancanti.slice(0,Math.max(0,50-posta.length));
+        if (invii.length) {
+          for (const oggetto of invii) posta.push({id:crypto.randomUUID(),oggetto,
+            quando:new Date(ora).toISOString(),monete:0,gettoni:0,scudi:0,messaggio:''});
+          c.inviati=[...(c.inviati||[]),...invii];
+          await tx.put('r:'+u.id,posta);
+          await tx.put('badge6:'+u.id,c);
+        }
+        return [invii.length,mancanti.length-invii.length];
+      });
+      assegnati+=nuovi;
+      rinviati+=residui;
+    }
+    if (pagina.size<100) break;
+  }
+  const r=await registra('Badge assegnati '+assegnati+', rinviati per posta piena '+rinviati);
+  return Response.json({assegnati,rinviati,registrato:r.ok},{headers:{'cache-control':'no-store'}});
 }
