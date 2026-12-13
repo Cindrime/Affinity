@@ -33,6 +33,16 @@ if sys.argv[1] == '--pacchetto':
     corpo = json.dumps({"byte": base64.b64encode(bytes(byte)).decode(), "nuove": nuove, "no": no}, ensure_ascii=False, separators=(',', ':'))
     sys.stdout.write(base64.b64encode(gzip.compress(corpo.encode(), 9)).decode())
     sys.exit(0)
+if sys.argv[1] == '--traduzioni':
+    # Traduzioni compatte per le altre lingue: python3 mira_catalogo.py --traduzioni cartella en,es  → stdout base64(gzip(json))
+    # {"en": {"cane": "dog", ...}, ...} solo per le lingue chieste (si portano via una o due per volta).
+    cart = sys.argv[2]; vogliamo = sys.argv[3].split(','); out = {l: {} for l in vogliamo}
+    for r in open(os.path.join(cart, 'traduzioni.jsonl')):
+        d = json.loads(r)
+        for l in vogliamo:
+            if d['t'].get(l): out[l][d['w']] = d['t'][l]
+    sys.stdout.write(base64.b64encode(gzip.compress(json.dumps(out, ensure_ascii=False, separators=(',', ':')).encode(), 9)).decode())
+    sys.exit(0)
 cand = json.load(open(sys.argv[1])); cart = sys.argv[2]; os.makedirs(cart, exist_ok=True)
 url = sys.argv[3] if len(sys.argv) > 3 else 'http://127.0.0.1:8099/v1/chat/completions'
 PAR = int(sys.argv[4]) if len(sys.argv) > 4 else 8
@@ -128,4 +138,30 @@ def ver(s, w):
         scrivi(fv, {"s": s, "w": w, "si": t.startswith('s')})
     return f
 esegui([ver(s, w) for s, w in sorted(sos) if (s, w) not in fatte], 'verifica')
+
+# ---- 4. traduzioni per le altre 5 lingue (stessi punteggi in tutte le lingue: albero/pino = tree/pine)
+# Si traducono una volta le parole italiane che Mira ha giudicato ≥ 40 per almeno una soluzione
+# (le altre restano basse in ogni lingua). Lotti di 40, temperatura 0, una riga per parola.
+TRA = """Traduci ogni parola italiana nella parola singola più comune con lo stesso significato in inglese (en), spagnolo (es), portoghese del Brasile (pt), francese (fr) e tedesco (de). Mantieni numero (singolare/plurale) e tipo (nome, verbo all'infinito, aggettivo). Tutto in minuscolo, una sola parola per lingua (in tedesco anche parole composte). Rispondi SOLO con righe nel formato: italiano|en|es|pt|fr|de , una per parola, nello stesso ordine."""
+alte = set()
+for r in open(os.path.join(cart, 'punteggi.jsonl')):
+    d = json.loads(r)
+    if sum(a * b for a, b in zip(P, d['c'])) >= 40: alte.add(d['w'])
+alte |= set(cand)  # anche le soluzioni (per controllo con enigmi_lingue.json)
+ft = open(os.path.join(cart, 'traduzioni.jsonl'), 'a'); fatte = letti('traduzioni.jsonl', lambda d: d['w'])
+def tra(ws):
+    def f():
+        resto = ws
+        for giro in range(3):
+            ris = {}
+            for riga in chiama(TRA, "\n".join(resto), 1200).splitlines():
+                p = [x.strip().lower() for x in riga.strip().strip('-* ').split('|')]
+                if len(p) >= 6 and p[0] in resto: ris[p[0]] = dict(zip(['en', 'es', 'pt', 'fr', 'de'], p[1:6]))
+            for w in resto:
+                if w in ris: scrivi(ft, {"w": w, "t": ris[w]})
+            resto = [w for w in resto if w not in ris]
+            if not resto: break
+    return f
+lista = sorted(alte - fatte)
+esegui([tra(lista[i:i+40]) for i in range(0, len(lista), 40)], 'traduzioni')
 print("TUTTO FATTO", flush=True)
