@@ -1,3 +1,4 @@
+import {traguardiPosta} from './eco/traguardi_posta_5a.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -4322,6 +4323,7 @@ export class Utenti extends DurableObject {
       await st.put("d:" + s.id, { quando: new Date().toISOString(), dati: d });
       await st.transaction(async tx=>{
         await conta(tx,s.id);
+        await traguardiPosta(tx,s.id,d.nativa?.partite,s.u.lingua,this.adesso());
         const casi = d.nativa?.casiDetective;
         if (Array.isArray(casi)) for (const x of casi.slice(0,100)) {
           if (typeof x?.id !== "string" || !/^caso-[1-9]\d{0,7}$/.test(x.id) || typeof x.risolto !== "boolean") continue;

@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {crea} from './ambiente.mjs';
+import {INTERRUTTORI} from '../eco/interruttori.js';
+import base from '../eco/traguardi_posta_5a.json' with {type:'json'};
+
+test('una sola consegna per soglia anche dopo lettura e doppio salvataggio', async () => {
+  const a = crea(), st = a.U.ctx.storage, g = await a.giocatore('marta');
+  const salva = async partite => assert.equal((await a.chiama('/api/acc/salva',{token:g.token,corpo:{dati:{nativa:{partite}}}})).status,200);
+  const posta = async () => await st.get('r:'+g.id) || [];
+  const voce = INTERRUTTORI.find(v => v.id === 'traguardi-posta');
+  assert.equal(voce.predefinito,false);
+  await salva(10);
+  assert.deepEqual(await posta(),[]);
+  await st.put(voce.chiave,{[voce.campo]:true});
+  await st.put('u:'+g.id,{...await st.get('u:'+g.id),lingua:'pt'});
+  await salva(9);
+  assert.deepEqual(await posta(),[]);
+  await Promise.all([salva(10),salva(10)]);
+  const primo = await posta();
+  assert.equal(primo.length,1);
+  assert.equal(primo[0].messaggio,base.testi['pt-BR'].replace('{n}','10'));
+  await a.chiama('/api/acc/regali-ok',{token:g.token,corpo:{ids:[primo[0].id]}});
+  await salva(10);
+  assert.deepEqual(await posta(),[]);
+  await st.put('r:'+g.id,Array.from({length:50},(_,id)=>({id,monete:10})));
+  await salva(100);
+  assert.ok((await posta()).every(r => r.monete===10));
+  await st.delete('r:'+g.id);
+  await Promise.all([salva(100),salva(100)]);
+  await salva(50);
+  const finali = await posta();
+  assert.deepEqual(finali.map(r=>r.messaggio.match(/\d+/)[0]),['50','100']);
+  for (const r of finali) assert.deepEqual([r.monete,r.gettoni,r.scudi,r.oggetto],[0,0,0,'']);
+  assert.deepEqual(Object.keys(base.testi),['it','en','es','fr','de','pt-BR']);
+  for (const s of Object.values(base.testi)) assert.equal(s.split('{n}').length,2);
+});
