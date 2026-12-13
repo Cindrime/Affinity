@@ -1,3 +1,4 @@
+import {avviso} from './manutenzione.js';
 import base from './interruttori_pubblici.json' with {type:'json'};
 
 // Elenco chiuso derivato dalle chiamate a funzione() del client.
@@ -23,7 +24,8 @@ export async function interruttori(req,st,env,ora) {
       const r=cfg.get(k);
       if(r?.[v]===1 && r.attivo===true) attivi.push(nome);
     }
-    return Response.json({version:base.version,attivi:attivi.sort()},{headers});
+    const manutenzione=await avviso(st,ora);
+    return Response.json({version:base.version,attivi:attivi.sort(),...(manutenzione?{manutenzione}:{})},{headers});
   }catch{
     return Response.json({version:base.version,errore:'indisponibile'},{status:503,headers});
   }
