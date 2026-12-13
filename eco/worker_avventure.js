@@ -88,13 +88,13 @@ export default {
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
-    if (url.pathname==='/salute') {
-      try { return await env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req); }
-      catch { return new Response(req.method==='HEAD'?null:JSON.stringify({stato:'degradato',version:1,attivi:[]}),{status:503,headers:{'content-type':'application/json','cache-control':'no-store'}}); }
-    }
     // domini secondari (cindrime.it/.online/.art/.shop e www.cindrime.eu) → cindrime.eu, stesso percorso
     if (url.hostname !== 'cindrime.eu' && /(^|\.)cindrime\.(eu|it|online|art|shop)$/.test(url.hostname)) {
       return Response.redirect('https://cindrime.eu' + url.pathname + url.search, 301);
+    }
+    if (url.pathname==='/salute') {
+      try { return await env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req); }
+      catch { return new Response(req.method==='HEAD'?null:JSON.stringify({stato:'degradato',version:1,attivi:[]}),{status:503,headers:{'content-type':'application/json','cache-control':'no-store'}}); }
     }
     const percorso = url.pathname;
     // Diario di Surrexi nelle 6 lingue (11/12/2026): le build uscite non dicono la lingua quando lo chiedono,
