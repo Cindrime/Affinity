@@ -8236,6 +8236,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         '<a href="/api/admin/bentornato?k='+encodeURIComponent(TOKEN)+'">Bentornato</a>' +
         '<a href="/api/admin/registro-regole?k='+encodeURIComponent(TOKEN)+'">Registro regole</a>' +
         '<a href="/api/admin/versione-minima?k='+encodeURIComponent(TOKEN)+'">Versione minima</a>' +
+        '<a href="/api/admin/manutenzione?k='+encodeURIComponent(TOKEN)+'">Manutenzione</a>' +
         "<a style=\"color:#ffefc9\" href=\"/api/admin/eventi?k=" + encodeURIComponent(TOKEN) + "\">Calendario eventi</a>" +
         "<a href='/api/admin/sfida-diretta?k=" + e(encodeURIComponent(TOKEN)) + "'>Sfida diretta</a>" +
         "<a href='/api/admin/bonus-orario?k=" + e(encodeURIComponent(TOKEN)) + "'>Bonus monete a orario</a>" +
