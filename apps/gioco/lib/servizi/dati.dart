@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb, ValueNotifier;
 import 'feedback_gioco.dart';
+import 'archivio_affinita.dart';
 import 'dart:math' as math;
 import 'package:aehtra_core/aehtra_core.dart';
 import 'package:flutter/services.dart';
@@ -21,6 +23,8 @@ import 'pubblicita.dart';
 import 'effetti.dart';
 import 'qualita_vfx.dart';
 import 'widget_home.dart';
+import 'notifiche.dart';
+import 'serie.dart';
 import 'stagioni.dart';
 import 'missioni_stagione.dart';
 import 'tema_festa.dart';
@@ -47,6 +51,13 @@ class Ricompensa {
   final int esperienza, monete, bonusDaily, bonusLivello, scudiUsati;
   final bool nuovoLivello;
 
+  /// Salvaserie: la serie (di almeno `serie.minima` giorni) che con questo Daily è ripartita da 1
+  /// ma si può ancora ricucire dall'Archivio Daily (0 = niente da salvare).
+  final int seriePersa;
+
+  /// Giorni da recuperare dall'Archivio per ricucirla.
+  final int daRecuperare;
+
   /// Quanto è cambiato il livello onesto con questa partita.
   final int deltaElo;
 
@@ -58,6 +69,8 @@ class Ricompensa {
       this.bonusLivello = 0,
       this.nuovoLivello = false,
       this.scudiUsati = 0,
+      this.seriePersa = 0,
+      this.daRecuperare = 0,
       this.deltaElo = 0,
       this.provaSbloccata = false});
   int get totale => monete + bonusDaily + bonusLivello;
@@ -306,6 +319,14 @@ class Progressi {
   double get mediaTentativi => vittorie == 0 ? 0 : tentativiTotali / vittorie;
 
   static String giorno(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  /// Giorno di calendario prima di [d] (non «[d] − 24 ore»: con il cambio d'ora sbaglierebbe giorno).
+  static String ieri(DateTime d) => giorno(DateTime(d.year, d.month, d.day - 1));
+
+  /// Giorni di calendario da [da] ad [a] (AAAA-MM-GG). Conta in UTC: tra due mezzanotti locali
+  /// a cavallo del cambio d'ora ci sono 23 o 25 ore e `inDays` sbaglierebbe di uno.
+  static int giorniTra(String da, String a) =>
+      DateTime.parse('${a}T00:00:00Z').difference(DateTime.parse('${da}T00:00:00Z')).inDays;
   bool dailyFatta(DateTime oggi) => ultimaDaily == giorno(oggi);
 
   int get videoRimasti => giornoVideo == giorno(DateTime.now()) ? (videoAlGiorno - videoOggi).clamp(0, videoAlGiorno) : videoAlGiorno;
@@ -341,7 +362,7 @@ class Progressi {
 
   Future<Ricompensa> registra(Partita p, {String? tema, String? difficolta, DateTime? oggiDaily, bool saldoServer = false}) async {
     partite++;
-    var scudiUsati = 0;
+    var scudiUsati = 0, seriePersa = 0, daRecuperare = 0;
     final provaPrima = provaDisponibile;
     final deltaElo = aggiornaElo(p, difficolta ?? p.enigma.difficolta);
     if (tema != null) {
@@ -387,6 +408,12 @@ class Progressi {
       // il giorno del Daily lo dà il server: spostare l'orologio del telefono non serve (anti-trucchi)
       final oggi = oggiDaily ?? DateTime.now();
       final g = giorno(oggi);
+      // salvaserie: se la serie era interrotta lo si dice a fine partita (si ricuce dall'Archivio)
+      final stato = statoSerie(g);
+      if (stato.tipo == TipoSerie.interrotta && SerieDaily.acceso) {
+        seriePersa = stato.serie;
+        daRecuperare = stato.daRecuperare;
+      }
       // giorno di grazia: niente serie punitive; ogni scudo copre un giorno saltato.
       // Il giorno prima che conta è l'ultimo Daily giocato o recuperato dall'archivio.
       final (serie, usati) = _serieDel(g);
@@ -413,9 +440,15 @@ class Progressi {
         bonusLivello: bonusLiv,
         nuovoLivello: livello > livelloPrima,
         scudiUsati: scudiUsati,
+        seriePersa: seriePersa,
+        daRecuperare: daRecuperare,
         deltaElo: deltaElo,
         provaSbloccata: !provaPrima && provaDisponibile);
   }
+
+  /// Salvaserie: a che punto è la serie Daily nel giorno [g] (aaaa-mm-gg, il giorno del server).
+  StatoSerie statoSerie(String g) => StatoSerie.calcola(
+      giorni: giorniDaily, ultimaDaily: ultimaDaily, serieDaily: serieDaily, scudi: scudi, oggi: g, minima: SerieDaily.minima);
 
   /// Serie che si raggiunge giocando il Daily del giorno [g], e scudi che servono per arrivarci.
   (int, int) _serieDel(String g) {
@@ -428,7 +461,7 @@ class Progressi {
     }
     if (prima == null) return (1, 0);
     final base = giorniDaily[prima]!;
-    final saltati = DateTime.parse(g).difference(DateTime.parse(prima)).inDays - 1;
+    final saltati = giorniTra(prima, g) - 1;
     if (saltati <= 0) return (base + 1, 0);
     if (base > 0 && saltati <= scudi) return (base + 1, saltati);
     return (1, 0);
@@ -450,7 +483,7 @@ class Progressi {
   Future<int> recuperaDaily(String g, DateTime oggi) async {
     final o = giorno(oggi);
     if (g.compareTo(o) >= 0 || dailyGiocato(g)) return 0;
-    if (DateTime.parse(o).difference(DateTime.parse(g)).inDays > 30) return 0;
+    if (giorniTra(g, o) > 30) return 0;
     final (serie, usati) = _serieDel(g);
     scudi -= usati;
     final vecchi = Map<String, int>.from(giorniDaily);
@@ -465,7 +498,7 @@ class Progressi {
     var prec = g, vecchioPrec = primaDiG == null ? -1 : vecchi[primaDiG]!, nuovoPrec = serie;
     for (final k in dopo) {
       final v = vecchi[k]!;
-      final attaccato = DateTime.parse(k).difference(DateTime.parse(prec)).inDays == 1 || v == vecchioPrec + 1;
+      final attaccato = giorniTra(prec, k) == 1 || v == vecchioPrec + 1;
       final n = attaccato ? math.max(v, nuovoPrec + 1) : v;
       giorniDaily[k] = n;
       prec = k; vecchioPrec = v; nuovoPrec = n;
@@ -840,13 +873,61 @@ class Gioco {
         .whenComplete(() { _caricamentiPercentuali.remove(parola); }));
   }
 
+  // ---- archivio delle percentuali dal server (13/12/2026, vedi archivio_affinita.dart)
+  Map<String, dynamic>? _intestazioneInclusa;
+  bool _archivioSalvatoInUso = false;
+  bool _sincronizzandoArchivio = false;
+  DateTime? _ultimoControlloArchivio;
+
+  /// Controlla sul server se l'archivio delle percentuali è cambiato e, se sì, lo scarica e lo mette in uso.
+  /// In sottofondo e senza bloccare niente: le partite in corso usano il nuovo dal tentativo dopo.
+  /// Con [seServe] solo se l'ultimo controllo è di più di 6 ore fa (per il timer della Home).
+  Future<void> aggiornaArchivioAffinita({bool seServe = false}) async {
+    final dir = cartella, inclusa = _intestazioneInclusa, attuale = sasdItaliano.percentuali;
+    if (kIsWeb || dir == null || inclusa == null || attuale == null || _sincronizzandoArchivio) return;
+    final ultimo = _ultimoControlloArchivio;
+    if (seServe && ultimo != null && DateTime.now().difference(ultimo) < const Duration(hours: 6)) return;
+    _ultimoControlloArchivio = DateTime.now();
+    _sincronizzandoArchivio = true;
+    try {
+      final a = ArchivioAffinita(dir, prefs);
+      if (_archivioSalvatoInUso && !await a.verificaSalvato()) await _tornaArchivioIncluso();
+      final server = [this.server, Server(base: 'https://affinity.sascau1607.workers.dev')];
+      final m = await a.manifesto(server);
+      if (m == null) return; // senza rete resta quello che c'è
+      final versione = m['versione'];
+      if (versione == sasdItaliano.percentuali?.contenuto) return;
+      if (versione == inclusa['contenuto']) {
+        // il server è tornato all'archivio della build
+        await a.cancella();
+        await _tornaArchivioIncluso();
+        return;
+      }
+      final nuovo = await a.scarica(m, server, firma: attuale.firma, inclusa: inclusa['contenuto'] as String?);
+      if (nuovo != null && sasdItaliano.cambiaPercentuali(nuovo.archivio, nuovo.motivi)) _archivioSalvatoInUso = true;
+    } catch (_) {
+    } finally {
+      _sincronizzandoArchivio = false;
+    }
+  }
+
+  Future<void> _tornaArchivioIncluso() async {
+    if (!_archivioSalvatoInUso) return;
+    final aff = Uint8List.sublistView(await rootBundle.load('assets/dati/affinita.bin'));
+    final mot = Uint8List.sublistView(await rootBundle.load('assets/dati/motivi_affinita.gz'));
+    if (sasdItaliano.cambiaPercentuali(aff, mot)) _archivioSalvatoInUso = false;
+  }
+
   bool _motoreSulTelefono(String l) => l != 'it' && cartella != null && File('${cartella!.path}/motore-v1/$l/vettori.bin').existsSync();
 
   Future<bool> _scaricaPercentuali(String parola) async {
     final archivio = sasd.percentuali!;
     final nome = base64Url.encode(utf8.encode(parola));
     final dir = cartella;
-    final file = dir == null ? null : File('${dir.path}/percentuali-v1-${archivio.firma}-$nome');
+    // il nome porta la versione delle righe (firma + pesi del server, da /api/affinita/archivio):
+    // se l'admin cambia i pesi le righe salvate prima non valgono più
+    File? fileRighe(String righe) => dir == null ? null : File('${dir.path}/percentuali-v2-$righe-$nome');
+    final file = fileRighe(prefs.getString(ArchivioAffinita.chiaveRighe) ?? archivio.firma);
     try {
       if (file != null && await file.exists()) {
         final dati = await file.readAsBytes();
@@ -856,7 +937,13 @@ class Gioco {
           attesa: const Duration(seconds: 8));
       if (r.statusCode != 200 || r.headers['x-affinity-vocabolario'] != archivio.firma) return false;
       archivio.aggiungi(parola, r.bodyBytes);
-      await file?.writeAsBytes(r.bodyBytes);
+      final righe = r.headers['x-affinity-righe'];
+      if (righe != null && righe.isNotEmpty && righe.length < 120 && !righe.contains('/')) {
+        await prefs.setString(ArchivioAffinita.chiaveRighe, righe);
+        await fileRighe(righe)?.writeAsBytes(r.bodyBytes);
+      } else {
+        await file?.writeAsBytes(r.bodyBytes);
+      }
       return true;
     } catch (_) { return false; }
   }
@@ -953,7 +1040,11 @@ class Gioco {
   DateTime get oggiDaily => (giornoServer == null ? null : DateTime.tryParse(giornoServer!)) ?? DateTime.now();
 
   /// Il tema della settimana del Daily (es. «🚀 Settimana dello spazio»), deciso dal server.
-  late String? temaDaily = prefs.getString('affinity-daily-tema');
+  String? get temaDaily {
+    final lingua = Lingua.codice.value;
+    return prefs.getString('affinity-daily-tema-$lingua') ??
+        (lingua == 'it' ? prefs.getString('affinity-daily-tema') : null);
+  }
 
   /// Il titolo della partita Daily, con il tema della settimana se c'è.
   String get titoloDaily => temaDaily == null ? 'DAILY' : 'DAILY · ${temaDaily!.toUpperCase()}';
@@ -962,14 +1053,16 @@ class Gioco {
   /// altrimenti (senza rete) quello del catalogo sul telefono.
   Future<Enigma> dailyDiOggi() async {
     try {
-      final r = await server.get('/api/daily', attesa: const Duration(seconds: 6));
+      final lingua = Lingua.codice.value;
+      final r = await server.get('/api/daily?lingua=$lingua', attesa: const Duration(seconds: 6));
       if (r.statusCode == 200) {
         final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
         giornoServer = j['giorno'] as String?;
         final t = j['temaSettimana'];
-        if (t is Map && t['nome'] is String) {
-          temaDaily = '${t['emoji'] ?? ''} ${t['nome']}'.trim();
-          await prefs.setString('affinity-daily-tema', temaDaily!);
+        if (t is Map && t['nome'] is String &&
+            (t['lingua'] == lingua || lingua == 'it' && t['lingua'] == null)) {
+          final nome = '${t['emoji'] ?? ''} ${t['nome']}'.trim();
+          await prefs.setString('affinity-daily-tema-$lingua', nome);
         }
         final e = j['enigma'];
         if (e is Map) {
@@ -1006,6 +1099,32 @@ class Gioco {
     final p = progressi;
     WidgetHome.aggiorna(serie: p.serieDaily, ultimaDaily: p.ultimaDaily, scudi: p.scudi, tema: temaDaily,
         indizio: _indizioWidget?.testo, giornoIndizio: _indizioWidget?.giorno, lingua: Lingua.codice.value);
+    unawaited(aggiornaPromemoria());
+  }
+
+  /// Salvaserie: il promemoria serale (se il giocatore l'ha accettato) dice a che punto è la serie.
+  /// Si riprogramma quando arriva il giorno del server, dopo ogni Daily e dopo un recupero dall'Archivio.
+  Future<void> aggiornaPromemoria() async {
+    final p = progressi;
+    await Notifiche.programmaSerie(prefs,
+        oggi: Progressi.giorno(oggiDaily),
+        fattoOggi: p.dailyFatta(oggiDaily),
+        testo: (giorno) => SerieDaily.testoNotifica(
+            giorni: p.giorniDaily, ultimaDaily: p.ultimaDaily, serieDaily: p.serieDaily, scudi: p.scudi, giorno: giorno));
+  }
+
+  /// Primi 3 minuti: com'è andata la prima partita (vinta, svelata o saltata), per l'imbuto. Anonimo.
+  Future<void> segnaIntro({required String esito, required int tentativi, required int aiuti, required bool guidata, required String enigma, required int secondi}) async {
+    await feedback.aggiungi({'tipo': 'intro', 'esito': esito, 'tentativi': tentativi, 'aiuti': aiuti, 'guidata': guidata, 'enigma': enigma, 'secondi': secondi});
+    feedback.invia();
+  }
+
+  /// Salvaserie e imbuto: un evento anonimo (scudo usato, serie fermata, serie ricucita) per vedere
+  /// dal pannello admin se il salvaserie funziona. Nessun dato personale.
+  Future<void> segnaSerie(String cosa, int serie) async {
+    if (serie <= 0) return;
+    await feedback.aggiungi({'tipo': 'serie', 'cosa': cosa, 'serie': serie});
+    feedback.invia();
   }
 
   /// Archivio dei Daily (F3): i giorni degli ultimi 30 (oggi escluso), dal più recente.
@@ -1335,7 +1454,7 @@ class Gioco {
     Future<String> testo(String f) => rootBundle.loadString('assets/dati/$f', cache: false);
     final voc = await testo('vocabolario.txt');
     final vet = (await rootBundle.load('assets/dati/vettori.bin')).buffer.asUint8List();
-    final Uint8List aff;
+    Uint8List aff;
     if (kIsWeb) {
       final parti = await Future.wait([for (final n in [0, 1]) rootBundle.load('assets/dati/affinita.bin.$n')]);
       final bytes = BytesBuilder(copy: false);
@@ -1345,7 +1464,22 @@ class Gioco {
       aff = Uint8List.sublistView(await rootBundle.load('assets/dati/affinita.bin'));
     }
     final motivi = await rootBundle.load('assets/dati/motivi_affinita.gz');
-    final datiMotivi = Uint8List.sublistView(motivi);
+    var datiMotivi = Uint8List.sublistView(motivi);
+    // archivio delle percentuali aggiornato dal server (13/12/2026): se il telefono ne ha già scaricato
+    // uno valido per questa build si usa quello, altrimenti quello incluso (vedi ArchivioAffinita)
+    Map<String, dynamic>? intestazioneInclusa;
+    var archivioSalvato = false;
+    if (!kIsWeb && cartella != null) {
+      try {
+        intestazioneInclusa = Percentuali.intestazione(aff);
+        final salvato = await ArchivioAffinita(cartella, prefs).salvato(intestazioneInclusa, '\n'.allMatches(voc).length + 1);
+        if (salvato != null) {
+          aff = salvato.archivio;
+          datiMotivi = salvato.motivi;
+          archivioSalvato = true;
+        }
+      } catch (_) {}
+    }
     final plu = await testo('plurali.json');
     final sin = await testo('sinonimi.json');
     final cat = await testo('enigmi.json');
@@ -1366,6 +1500,8 @@ class Gioco {
     Lingua.codice.addListener(() => catalogo.usaLingua(Lingua.codice.value));
     final server = kIsWeb ? Server(base: Uri.base.origin) : Server();
     final g = Gioco._(sasd, catalogo, Progressi(prefs), FeedbackGioco.crea(cartella, prefs, ArchivioTelefono(prefs), server), server, cartella, prefs);
+    g._intestazioneInclusa = intestazioneInclusa;
+    g._archivioSalvatoInUso = archivioSalvato;
     // caldo/freddo nella lingua del giocatore: dal telefono se c'è già, altrimenti si scarica in sottofondo
     // (finché non è pronto PortaMotore copre l'app: mai caldo/freddo italiano in un'altra lingua)
     final avvioMotore = g.usaMotoreLingua(Lingua.codice.value);
@@ -1496,7 +1632,11 @@ class Gioco {
       });
     }
     final r = await progressi.registra(p, tema: temaDi(p.enigma), difficolta: difficoltaDi(p.enigma), oggiDaily: oggiDaily, saldoServer: account.economiaAttiva);
-    if (p.modo == Modo.daily) aggiornaWidget();
+    if (p.modo == Modo.daily) {
+      aggiornaWidget();
+      if (r.scudiUsati > 0) unawaited(segnaSerie('scudo', progressi.serieDaily));
+      if (r.seriePersa > 0) unawaited(segnaSerie('fermata', r.seriePersa));
+    }
     // economia sul server: le monete della partita le calcola il server, una volta per enigma (ID stabile della partita)
     account.partitaEsito({
       'partita': '${p.enigma.id}-${p.inizio.microsecondsSinceEpoch}',

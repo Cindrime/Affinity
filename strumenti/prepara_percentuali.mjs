@@ -1,7 +1,12 @@
 // Snapshot offline delle righe prodotte dallo stesso motore usato dal Worker.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync, gunzipSync } from 'node:zlib';
-import { indicizza, rigaPercentuali } from '../eco/affinita.js';
+import { indicizza, rigaPercentuali, pesi4 } from '../eco/affinita.js';
+import { crc32 } from './archivio_affinita.mjs';
+// Con AFFINITY_PESI_4="54.2,38.5,1,6.3" l'archivio del telefono usa il modello a 4 pesi (come il Worker
+// con la stessa variabile). Senza, resta il modello di prima.
+const quattro = pesi4(process.env);
+if (process.env.AFFINITY_PESI_4 && !quattro) throw new Error('AFFINITY_PESI_4 non valido');
 const dati = new URL('../apps/gioco/assets/dati/',import.meta.url);
 const profili = new URL('../data/affinita/',import.meta.url);
 const leggi = (nome,base=dati)=>JSON.parse(readFileSync(new URL(nome,base),'utf8'));
@@ -37,16 +42,11 @@ for(let i=0;i<64;i++){
   for(const parola of parole){
     if(modello.indice.get(parola)%64!==i) continue;
     motivi[parola] = motiviRecord(profilo[parola] || []);
-    const riga=rigaPercentuali(modello,parola,profilo[parola]||[]);
+    const riga=rigaPercentuali(modello,parola,profilo[parola]||[],{quattro});
     const z=gzipSync(new Uint8Array(riga.buffer),{level:6});
     indice[parola]=[offset,z.length]; offset+=z.length; blocchi.push(z);
   }
 }
-const header=Buffer.from(JSON.stringify({versione:1,extra,ids:[...cat.enigmi,...cat.classicaExtra].map(e=>e.id),vocabolario:leggi('versione.json',profili).firma,righe:indice}));
-const size=Buffer.alloc(4);size.writeUInt32LE(header.length);
-writeFileSync(new URL('affinita.bin',dati), Buffer.concat([size,header,...blocchi]));
-console.log(Object.keys(indice).length+' soluzioni, '+offset+' byte compressi.');
-
 const {relazioni, pisteSolo, vicinanzeSolo} = leggi('legami_editoriali.json', new URL('../eco/', import.meta.url));
 for (const [soluzione, piste] of Object.entries(pisteSolo)) {
   for (const [tentativo, tipo] of Object.entries(piste)) {
@@ -54,6 +54,17 @@ for (const [soluzione, piste] of Object.entries(pisteSolo)) {
     relazioni[soluzione][tentativo] = tipo;
   }
 }
-writeFileSync(new URL('motivi_affinita.gz', dati), gzipSync(JSON.stringify({
+const motiviGz = gzipSync(JSON.stringify({
   firma: leggi('versione.json', profili).firma, motivi, relazioni
-})));
+}));
+writeFileSync(new URL('motivi_affinita.gz', dati), motiviGz);
+
+// «contenuto» è la versione dell'archivio: cambia appena cambia una riga, i motivi o i pesi.
+// L'app la confronta con quella del server (/api/affinita/archivio) e scarica l'archivio solo se è diversa.
+const firma = leggi('versione.json',profili).firma;
+const base = {versione:1,pesi:quattro||null,extra,ids:[...cat.enigmi,...cat.classicaExtra].map(e=>e.id),vocabolario:firma,righe:indice};
+const contenuto = crc32(...blocchi, motiviGz, Buffer.from(JSON.stringify(base))) + '-' + offset;
+const header=Buffer.from(JSON.stringify({...base,contenuto}));
+const size=Buffer.alloc(4);size.writeUInt32LE(header.length);
+writeFileSync(new URL('affinita.bin',dati), Buffer.concat([size,header,...blocchi]));
+console.log(Object.keys(indice).length+' soluzioni, '+offset+' byte compressi, versione '+contenuto+'.');

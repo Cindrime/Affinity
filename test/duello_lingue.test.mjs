@@ -7,6 +7,29 @@ import {enigmi, percorsi, inLingua, rispostaEsatta, enigmiV2, scegliDuello} from
 const api=(a,u,rotta,corpo)=>a.chiama('/api/acc/'+rotta,{token:u.token,corpo});
 const LINGUE=['it','en','es','pt','fr','de'];
 
+test('Classica: il 409 di attesa usa la lingua del giocatore', async (t) => {
+  const attesa = {
+    it: 'In attesa del secondo giocatore.',
+    en: 'Waiting for the second player.',
+    es: 'Esperando al segundo jugador.',
+    fr: 'En attente du deuxième joueur.',
+    de: 'Warten auf den zweiten Spieler.',
+    pt: 'Aguardando o segundo jogador.',
+  };
+  for (const [lingua, errore] of Object.entries(attesa)) {
+    await t.test(lingua, async () => {
+      const a = crea();
+      const u = await a.giocatore('Attesa' + lingua);
+      const ricerca = await api(a, u, 'duello-classica-cerca', { lingua });
+      assert.equal(ricerca.status, 200);
+      const { codice } = ricerca.j.duello;
+      const risposta = await api(a, u, 'duello-mossa', { codice });
+      assert.equal(risposta.status, 409);
+      assert.equal(risposta.j.errore, errore);
+    });
+  }
+});
+
 test('il catalogo ha le traduzioni: montagna in 6 lingue', () => {
   const e=[...enigmi.values()].find(x=>x.parola==='montagna');
   assert.ok(e && e.lingue, 'montagna ha le lingue');

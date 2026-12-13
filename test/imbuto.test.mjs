@@ -14,6 +14,31 @@ async function pagina(a, percorso, intestazioni = {}) {
 }
 const pausa = () => new Promise((r) => setTimeout(r, 10));
 
+test("il link di sfida rispetta le varianti regionali e le preferenze del browser", async () => {
+  const a = crea();
+  const varianti = [
+    ["it-IT", "it"], ["en-GB", "en"], ["es-MX", "es"],
+    ["fr-CA", "fr"], ["de-AT", "de"], ["pt-BR", "pt"],
+  ];
+  for (const [tag, lingua] of varianti) {
+    const preferenzaDiversa = lingua === "de" ? "en" : "de";
+    const esplicita = await pagina(a, "/e/x1?l=" + tag, { "accept-language": preferenzaDiversa });
+    assert.equal(esplicita.status, 200);
+    assert.match(esplicita.testo, new RegExp(`<html lang="${lingua}">`), tag);
+    if (lingua === "pt") assert.match(esplicita.testo, /Um amigo desafia você/);
+  }
+  for (const [intestazione, lingua] of [
+    ["es-MX;q=0,fr-CA;q=0.8", "fr"],
+    ["ja-JP,pt-BR;q=0,fr;q=0.0", "en"],
+    ["fr-CA;q=0.6,es-MX;q=0.8", "es"],
+    ["fr-CA;q=0.8,es-MX;q=0.8", "fr"],
+  ]) {
+    const r = await pagina(a, "/e/x1", { "accept-language": intestazione });
+    assert.equal(r.status, 200);
+    assert.match(r.testo, new RegExp(`<html lang="${lingua}">`), intestazione);
+  }
+});
+
 test("imbuto: installazione, prima partita, prima parola, giorno dopo e 7 giorni, solo conteggi", async () => {
   const a = crea();
   const capo = await a.giocatore("capo", { admin: true });
@@ -115,4 +140,50 @@ test("link di sfida: lingua di chi lo apre, anteprima social, app, browser e App
   const adm = await pagina(a, "/api/admin?k=segreto-di-prova");
   assert.match(adm.testo, /Nuovi giocatori/);
   assert.match(adm.testo, /name=azione value=appstore/);
+});
+
+test("imbuto: prima partita guidata (vinta, svelata, saltata) e salvaserie", async () => {
+  const a = crea();
+  const capo = await a.giocatore("capo", { admin: true });
+  const manda = (eventi) => a.chiama("/api/fb/eventi", { corpo: eventi });
+  const q = giorniFa(3);
+  await manda([{ tipo: "avvio", primo: true, dispositivo: "tel-intro0001", quando: q }, { tipo: "intro", esito: "vinta", tentativi: 4, aiuti: 1, dispositivo: "tel-intro0001", quando: q }]);
+  await manda([{ tipo: "avvio", primo: true, dispositivo: "tel-intro0002", quando: q }, { tipo: "intro", esito: "vinta", tentativi: 6, aiuti: 2, dispositivo: "tel-intro0002", quando: q }]);
+  await manda([{ tipo: "avvio", primo: true, dispositivo: "tel-intro0003", quando: q }, { tipo: "intro", esito: "svelata", tentativi: 9, aiuti: 5, dispositivo: "tel-intro0003", quando: q }]);
+  // una seconda «intro» dallo stesso telefono (reinstallazione dei dati) non conta due volte
+  await manda([{ tipo: "avvio", primo: true, dispositivo: "tel-intro0004", quando: q }, { tipo: "intro", esito: "saltata", dispositivo: "tel-intro0004", quando: q }, { tipo: "intro", esito: "vinta", tentativi: 1, dispositivo: "tel-intro0004", quando: q }]);
+  // salvaserie: eventi per giorno, anche da chi aveva l'app da prima, e non fanno da installazione
+  await manda([{ tipo: "serie", cosa: "scudo", serie: 12, dispositivo: "tel-vecchio99", quando: giorniFa(1) }, { tipo: "serie", cosa: "fermata", serie: 8, dispositivo: "tel-vecchio98", quando: giorniFa(1) }, { tipo: "serie", cosa: "ricucita", serie: 9, dispositivo: "tel-vecchio98", quando: giorniFa(1) }, { tipo: "serie", cosa: "boh", dispositivo: "tel-vecchio98", quando: giorniFa(1) }]);
+
+  const r = await a.chiama("/api/gestione/imbuto", { token: capo.token });
+  assert.equal(r.status, 200);
+  assert.deepEqual({ v: r.j.intro.vinta, s: r.j.intro.svelata, x: r.j.intro.saltata, g: r.j.intro.giocate, pc: r.j.intro.vinte, m: r.j.intro.mediaTentativi, a: r.j.intro.aiuti }, { v: 2, s: 1, x: 1, g: 4, pc: 50, m: 5, a: 8 });
+  assert.deepEqual(r.j.serie, { scudo: 1, fermata: 1, ricucita: 1 });
+  assert.equal(r.j.totale.inst, 4);
+  const g = r.j.righe.find((x) => x.giorno === giornoRoma(Date.parse(q)));
+  assert.deepEqual([g.introV, g.introS, g.introX], [2, 1, 1]);
+});
+
+test("imbuto: impronte dei telefoni cancellate dopo 90 giorni senza attività (privacy)", async () => {
+  const { storage } = await import("./ambiente.mjs");
+  const { contaEventi, pulisciImpronte, recupera } = await import("../eco/imbuto.js");
+  const st = storage();
+  const adesso = Date.parse("2027-04-01T10:00:00Z");
+  const giorno = (n) => new Date(adesso - n * 86400000).toISOString();
+  await contaEventi(st, [{ tipo: "avvio", primo: true, dispositivo: "tel-vecchio01", quando: giorno(120) }], adesso);
+  await contaEventi(st, [{ tipo: "avvio", primo: true, dispositivo: "tel-attivo001", quando: giorno(120) }], adesso);
+  await contaEventi(st, [{ tipo: "partita", risolta: true, dispositivo: "tel-attivo001", quando: giorno(10) }], adesso);
+  await st.put("imbv:senzadata", { c: "2026-12-01" }); // salvata prima della regola: il conto parte da oggi
+  const prima = [...(await st.list({ prefix: "imbv:" })).values()];
+  assert.equal(prima.length, 3);
+  assert.equal(await pulisciImpronte(st, adesso), 1);
+  const dopo = await st.list({ prefix: "imbv:" });
+  assert.equal(dopo.size, 2);
+  assert.equal(dopo.get("imbv:senzadata").u, "2027-04-01");
+  assert.ok([...dopo.values()].every((r) => r.u >= "2027-01-01"));
+  // i conteggi per giorno restano
+  assert.ok((await st.list({ prefix: "imb:" })).size >= 1);
+  // recupera la fa una volta al giorno
+  await recupera(st, 10, adesso);
+  assert.equal(await st.get("imbPulito"), "2027-04-01");
 });

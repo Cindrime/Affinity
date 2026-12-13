@@ -1,0 +1,53 @@
+Percorso,Voce,Nome nei Crediti,Riga NOTICES web,Indicazione dal testo
+apps/gioco/pubspec.yaml#L8,flutter,sì,489,da verificare
+apps/gioco/pubspec.yaml#L10,flutter_localizations,no,assente,da verificare
+apps/gioco/pubspec.yaml#L12,flutter_svg,no,6241,MIT
+apps/gioco/pubspec.yaml#L13,shared_preferences,no,2522,"BSD, verificare clausole"
+apps/gioco/pubspec.yaml#L14,path_provider,no,2517,"BSD, verificare clausole"
+apps/gioco/pubspec.yaml#L15,package_info_plus,no,25916,"BSD, verificare clausole"
+apps/gioco/pubspec.yaml#L16,http,no,15809,"BSD, verificare clausole"
+apps/gioco/pubspec.yaml#L18,google_mobile_ads,no,1106,Apache 2.0
+apps/gioco/pubspec.yaml#L19,google_sign_in,no,11790,"BSD, verificare clausole"
+apps/gioco/pubspec.yaml#L21,sign_in_with_apple,no,26970,MIT
+apps/gioco/pubspec.yaml#L23,app_tracking_transparency,no,1520,MIT
+apps/gioco/pubspec.yaml#L24,google_sign_in_web,no,11794,"BSD, verificare clausole"
+apps/gioco/pubspec.yaml#L25,share_plus,no,26939,"BSD, verificare clausole"
+apps/gioco/pubspec.yaml#L26,audioplayers,no,1639,MIT
+apps/gioco/pubspec.yaml#L27,qr_flutter,no,26568,"BSD, verificare clausole"
+apps/gioco/pubspec.yaml#L28,app_links,no,1312,Apache 2.0
+apps/gioco/pubspec.yaml#L29,speech_to_text,no,27684,"BSD, verificare clausole"
+apps/gioco/pubspec.yaml#L30,url_launcher,no,2526,"BSD, verificare clausole"
+apps/gioco/pubspec.yaml#L31,flutter_local_notifications,no,6155,"BSD, verificare clausole"
+apps/gioco/pubspec.yaml#L32,timezone,no,29757,"BSD, verificare clausole"
+apps/gioco/pubspec.yaml#L33,motore_gioco,no,assente,da verificare
+apps/gioco/pubspec.yaml#L35,calore_telefono,no,assente,da verificare
+apps/gioco/pubspec.yaml#L38,aehtra_core,no,assente,da verificare
+apps/gioco/pubspec.yaml#L44,in_app_purchase,no,2512,"BSD, verificare clausole"
+apps/gioco/pubspec.yaml#L46,home_widget,no,15755,"BSD, verificare clausole"
+apps/gioco/pubspec.yaml#L48,path_provider_foundation,no,2519,"BSD, verificare clausole"
+apps/gioco/pubspec.yaml#L50,video_player,no,2537,"BSD, verificare clausole"
+apps/gioco/pubspec.yaml#L51,in_app_review,no,22308,MIT
+apps/gioco/pubspec.yaml#L53,image_picker,no,22280,"BSD, verificare clausole"
+apps/gioco/pubspec.yaml#L55,integration_test,no,assente,da verificare
+apps/gioco/pubspec.yaml#L57,flutter_test,no,assente,da verificare
+apps/gioco/pubspec.yaml#L59,path_provider_platform_interface,no,2521,"BSD, verificare clausole"
+apps/gioco/pubspec.yaml#L60,plugin_platform_interface,no,11798,"BSD, verificare clausole"
+apps/gioco/pubspec.yaml#L61,flutter_launcher_icons,no,6130,MIT
+apps/gioco/pubspec.yaml#L62,flutter_native_splash,no,6216,MIT
+packages/motore_gioco/pubspec.yaml#L8,archive,no,1545,MIT
+packages/motore_gioco/pubspec.yaml#L10,test,no,assente,da verificare
+packages/motore_gioco/pubspec.yaml#L11,lints,no,assente,da verificare
+packages/calore_telefono/pubspec.yaml#L7,flutter,sì,489,da verificare
+packages/calore_telefono/pubspec.yaml#L9,flutter,sì,489,da verificare
+apps/gioco/assets/dati/affinita.bin,affinita.bin,sì,dati,verificare origine per file
+apps/gioco/assets/dati/categorie.json,categorie.json,no,dati,verificare origine per file
+apps/gioco/assets/dati/enigmi.json,enigmi.json,no,dati,verificare origine per file
+apps/gioco/assets/dati/enigmi_lingue.json,enigmi_lingue.json,no,dati,verificare origine per file
+apps/gioco/assets/dati/motivi_affinita.gz,motivi_affinita.gz,no,dati,verificare origine per file
+apps/gioco/assets/dati/plurali.json,plurali.json,no,dati,verificare origine per file
+apps/gioco/assets/dati/relazioni.json,relazioni.json,no,dati,verificare origine per file
+apps/gioco/assets/dati/sinonimi.json,sinonimi.json,sì,dati,verificare origine per file
+apps/gioco/assets/dati/stagioni.json,stagioni.json,no,dati,verificare origine per file
+apps/gioco/assets/dati/temi.json,temi.json,no,dati,verificare origine per file
+apps/gioco/assets/dati/vettori.bin,vettori.bin,no,dati,verificare origine per file
+apps/gioco/assets/dati/vocabolario.txt,vocabolario.txt,no,dati,verificare origine per file

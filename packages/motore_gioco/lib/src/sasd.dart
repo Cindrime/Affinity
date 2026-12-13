@@ -58,13 +58,31 @@ class Sasd {
   final Map<String, int> _indice;
   final Int8List _vettori;
   final Float32List _norme;
-  final Percentuali? percentuali;
+  /// L'archivio delle percentuali in uso. Si può sostituire con quello scaricato dal server
+  /// (vedi [cambiaPercentuali]); le partite in corso usano il nuovo dal tentativo dopo.
+  Percentuali? percentuali;
   final Map<String, Set<String>> _plurali;
   final Map<String, List<String>> _sinonimi;
 
   Sasd._(this.dim, this._indice, this._vettori, this._norme, this.percentuali, this._plurali, this._sinonimi);
 
   int get parole => _indice.length;
+
+  /// Mette in uso un altro archivio delle percentuali (di solito quello aggiornato dal server).
+  /// Solo se è per lo stesso vocabolario (stessa firma) e sano; altrimenti resta quello di prima
+  /// e torna false.
+  bool cambiaPercentuali(Uint8List archivio, [Uint8List? motivi]) {
+    final attuale = percentuali;
+    if (attuale == null) return false;
+    try {
+      final nuovo = Percentuali(archivio, attuale.parole - attuale.extra.length, motivi);
+      if (nuovo.firma != attuale.firma || !nuovo.sano) return false;
+      percentuali = nuovo;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
   int? _indicePercentuale(String parola) => _indice[parola] ?? percentuali?.extra[parola];
   bool conosce(String parola) => _indicePercentuale(normalizza(parola)) != null || _equivalenze.containsKey(senzaAccenti(normalizza(parola)));
 

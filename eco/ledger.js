@@ -13,7 +13,7 @@ export async function anteprimaMigrazione(rd, uid) {
   // gli account admin (prove di Andrei) portano tutto; gli altri al massimo MIGRAZIONE_MAX
   const admin = !!(await rd.get("u:" + uid))?.admin;
   const monete = Math.max(0, Math.min(admin ? MONETE_MAX : MIGRAZIONE_MAX, MONETE_MAX, intero(n && n.monete)));
-  const xp = Math.max(0, intero(n && n.punti));
+  const xp = Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, intero(n && n.punti)));
   // il rating dei duelli esiste solo se l'ha scritto il server (de:<id>): origine verificabile. L'elo locale dell'app (abilità
   // stimata dalle partite in solitaria) NON diventa rating classificata.
   const verificabile = typeof duello === "number" && Number.isFinite(duello);
@@ -50,11 +50,14 @@ export async function muoviTxn(txn, uid, mov, ora) {
   const eco = await assicuraTxn(txn, uid, ora);
   const monete = intero(mov.monete), xp = Math.max(0, intero(mov.xp));
   if (eco.monete + monete < 0) return { ok: false, errore: "Monete insufficienti.", codice: "saldo", saldo: eco.monete, serve: -monete };
-  const nuovo = { ...eco, monete: Math.min(MONETE_MAX, eco.monete + monete), xp: eco.xp + xp };
-  if (mov.ratingA != null) { nuovo.rating = Math.max(RATING_MIN, Math.min(RATING_MAX, Math.round(+mov.ratingA))); nuovo.duelliClass = (eco.duelliClass || 0) + 1; }
+  const xpEffettivi = Math.min(xp, Math.max(0, Number.MAX_SAFE_INTEGER - eco.xp));
+  const nuovo = { ...eco, monete: Math.min(MONETE_MAX, eco.monete + monete), xp: eco.xp + xpEffettivi };
+  const cambiaRating = typeof mov.ratingA === "number" && Number.isFinite(mov.ratingA);
+  if (cambiaRating) { nuovo.rating = Math.max(RATING_MIN, Math.min(RATING_MAX, Math.round(mov.ratingA))); nuovo.duelliClass = (eco.duelliClass || 0) + 1; }
   nuovo.seq = eco.seq + 1;
-  const voce = { n: nuovo.seq, t: new Date(ora).toISOString(), tipo: String(mov.tipo || "altro"), chiave, monete, xp, saldoDopo: nuovo.monete, xpDopo: nuovo.xp,
-    ...(mov.ratingA != null ? { rating: nuovo.rating } : {}), ...(mov.rif ? { rif: String(mov.rif).slice(0, 80) } : {}), ...(mov.nota ? { nota: String(mov.nota).slice(0, 200) } : {}) };
+  const voce = { n: nuovo.seq, t: new Date(ora).toISOString(), tipo: String(mov.tipo || "altro"), chiave,
+    monete: nuovo.monete - eco.monete, xp: nuovo.xp - eco.xp, saldoDopo: nuovo.monete, xpDopo: nuovo.xp,
+    ...(cambiaRating ? { rating: nuovo.rating } : {}), ...(mov.rif ? { rif: String(mov.rif).slice(0, 80) } : {}), ...(mov.nota ? { nota: String(mov.nota).slice(0, 200) } : {}) };
   await txn.put("mv:" + uid + ":" + pad(nuovo.seq), voce);
   await txn.put("lk:" + chiave, nuovo.seq);
   await txn.put("eco:" + uid, nuovo);

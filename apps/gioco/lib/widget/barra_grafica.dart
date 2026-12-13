@@ -40,20 +40,22 @@ class BarraInferiore extends StatelessWidget {
         child: LayoutBuilder(builder: (context, c) {
           final icona = c.maxHeight.isFinite ? (c.maxHeight - 18).clamp(20.0, 34.0) : 34.0;
           return Column(mainAxisSize: MainAxisSize.min, children: [
-          Image.asset(v.attiva ? v.iconaAttiva : v.icona, width: icona, height: icona, fit: BoxFit.contain),
-          const SizedBox(height: 1),
-          // scritta su una piccola targa scura, così si legge anche sopra le decorazioni dorate
-          DecoratedBox(
-            decoration: BoxDecoration(color: const Color(0xCC0E0A24), borderRadius: BorderRadius.circular(8)),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-              child: FittedBox(fit: BoxFit.scaleDown, child: Text(v.titolo, maxLines: 1, style: TextStyle(
-                fontSize: Scala.minima + 1, fontWeight: FontWeight.w800, height: 1.15,
-                shadows: const [Shadow(color: Color(0xFF000000), blurRadius: 3)],
-                color: v.attiva ? kOroChiaro : const Color(0xFFF1ECFF)))),
+            Image.asset(v.attiva ? v.iconaAttiva : v.icona, width: icona, height: icona, fit: BoxFit.contain),
+            const SizedBox(height: 1),
+            // La scritta deve adattarsi anche all'altezza rimasta sotto l'icona.
+            Flexible(
+              child: DecoratedBox(
+                decoration: BoxDecoration(color: const Color(0xCC0E0A24), borderRadius: BorderRadius.circular(8)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(v.titolo, maxLines: 1, style: TextStyle(
+                    fontSize: Scala.minima + 1, fontWeight: FontWeight.w800, height: 1.15,
+                    shadows: const [Shadow(color: Color(0xFF000000), blurRadius: 3)],
+                    color: v.attiva ? kOroChiaro : const Color(0xFFF1ECFF)))),
+                ),
+              ),
             ),
-          ),
-        ]);
+          ]);
         }),
       ),
     ),

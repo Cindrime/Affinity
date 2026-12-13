@@ -1,4 +1,5 @@
 import { MODELLI_VISTA_APERTI, testoRisposta } from "./modelli_aperti.js";
+import nomiFeste from "./temi_feste_lingue.json" with { type: "json" };
 // Temi delle feste automatici per la Home di Allusive (dicembre 2026, richiesta di Andrei:
 // «non voglio mai mettere mano io nel gioco»).
 //
@@ -146,12 +147,14 @@ export function richiesta(f, posto) {
 }
 
 /** Temi da dare al gioco adesso: pronti, non sospesi, in corso o in arrivo entro 3 giorni. */
-export function temiPubblici(m, ora = Date.now()) {
+export function temiPubblici(m, ora = Date.now(), lingua = "it") {
   const out = [];
+  const nomi = lingua !== "it" && Object.hasOwn(nomiFeste, lingua) ? nomiFeste[lingua] : {};
   for (const [id, t] of Object.entries(m.temi || {})) {
     if (t.stato !== "pronto" || t.sospeso) continue;
     if (Date.parse(t.al) <= ora || Date.parse(t.dal) > ora + MOSTRA_PRIMA_ORE * 3600000) continue;
-    out.push({ id, nome: t.nome, dal: t.dal, al: t.al, priorita: t.priorita, luce: t.luce, accento: t.accento, effetto: t.effetto, immagini: t.immagini });
+    const nome = Object.hasOwn(nomi, t.festa) ? nomi[t.festa] : t.nome;
+    out.push({ id, nome, dal: t.dal, al: t.al, priorita: t.priorita, luce: t.luce, accento: t.accento, effetto: t.effetto, immagini: t.immagini });
   }
   return out;
 }
