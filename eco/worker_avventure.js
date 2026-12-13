@@ -1,3 +1,4 @@
+import {registro,osserva} from './registro6.js';
 // Punto d’ingresso del Worker. Le avventure usano le classi e i dati esistenti
 // (stessi nomi dei Durable Object e stessi ID), con rotte editoriali dedicate.
 import { percorsoUtente } from './percorsi.js';
@@ -27,6 +28,7 @@ function raccolta(env, percorso, corpo) {
 export class Utenti extends Account {
   async fetch(req) {
     const url = new URL(req.url), rotta = url.pathname;
+    if (['/api/admin/errori','/interno/errore6'].includes(rotta)) return registro(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     const editor = admin.get(rotta), tappa = rotta === '/api/acc/espansione-tappa';
     const catalogo = rotta === '/api/acc/espansioni', rimuovi = rotta === '/api/acc/elimina-account';
     if (!editor && !tappa && !catalogo && !rimuovi) return super.fetch(req);
@@ -85,6 +87,8 @@ export default {
     ctx.waitUntil(cronTemi(env, event.scheduledTime));
   },
   async fetch(req, env, ctx) {
+    if (new URL(req.url).pathname==='/api/admin/errori') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
+    return osserva(req,env,ctx,async()=>{
     const url = new URL(req.url);
     // domini secondari (cindrime.it/.online/.art/.shop e www.cindrime.eu) → cindrime.eu, stesso percorso
     if (url.hostname !== 'cindrime.eu' && /(^|\.)cindrime\.(eu|it|online|art|shop)$/.test(url.hostname)) {
@@ -117,5 +121,6 @@ export default {
     privata.headers.set('Referrer-Policy', 'no-referrer');
     privata.headers.set('X-Content-Type-Options', 'nosniff');
     return privata;
+    });
   },
 };
