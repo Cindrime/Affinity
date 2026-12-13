@@ -1,3 +1,4 @@
+import {controllaCorpo} from './dimensione_corpo.js';
 import {eventi} from "./eventi_5a.js";
 import { diretta } from './sfida_diretta.js';
 const richiestaSfida = u => u.pathname === '/api/admin/sfida-diretta' || (u.pathname.startsWith('/e/') && u.searchParams.has('avvio') && u.searchParams.get('formato') === 'json');
@@ -98,6 +99,7 @@ export default {
     const url = new URL(req.url);
     const limitePubblico = limitaPubbliche(req);
     if (limitePubblico) return limitePubblico;
+    if (req.body) { const errore=await controllaCorpo(req); if (errore) return errore; }
     // domini secondari (cindrime.it/.online/.art/.shop e www.cindrime.eu) → cindrime.eu, stesso percorso
     if (url.hostname !== 'cindrime.eu' && /(^|\.)cindrime\.(eu|it|online|art|shop)$/.test(url.hostname)) {
       return Response.redirect('https://cindrime.eu' + url.pathname + url.search, 301);
