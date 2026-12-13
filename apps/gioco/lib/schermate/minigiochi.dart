@@ -817,7 +817,7 @@ Future<void> giocaPersonale(BuildContext context, Gioco g) async {
   }
   if (!context.mounted) return;
   await Navigator.of(context).push<bool>(MaterialPageRoute(
-    builder: (_) => SchermataPartita(
+    builder: (_) => SchermataPartita(unoSolo: true, 
       gioco: g,
       enigma: e!,
       modo: Modo.classic,

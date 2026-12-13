@@ -125,7 +125,7 @@ class _SchermataClubState extends State<SchermataClub> {
   Future<Partita?> _gioca(Enigma e, String titolo) async {
     Partita? fatta;
     await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: titolo, onFine: (p) => fatta = p),
+      builder: (_) => SchermataPartita(unoSolo: true, gioco: g, enigma: e, modo: Modo.classic, titolo: titolo, onFine: (p) => fatta = p),
     ));
     return fatta;
   }

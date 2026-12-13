@@ -214,7 +214,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
       final e = g.catalogo.perId(sf['enigma'].toString());
       if (e == null) return _messaggio(tr('Questo enigma non c\'è sul tuo telefono: aggiorna l\'app.'), errore: true);
       await Navigator.of(context).push<bool>(MaterialPageRoute(
-        builder: (_) => SchermataPartita(
+        builder: (_) => SchermataPartita(unoSolo: true, 
           gioco: g,
           enigma: e,
           modo: Modo.classic,
@@ -316,7 +316,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
     }
     _enigmaCondiviso.clear();
     await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: tr('ENIGMA CONDIVISO')),
+      builder: (_) => SchermataPartita(unoSolo: true, gioco: g, enigma: e, modo: Modo.classic, titolo: tr('ENIGMA CONDIVISO')),
     ));
     if (mounted) setState(() {});
   }
