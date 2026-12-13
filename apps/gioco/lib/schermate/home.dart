@@ -3,6 +3,7 @@ import '../widget/scritta_stile.dart';
 import 'sblocco_classificata.dart';
 import 'tornei_online.dart' show SchermataTorneoOnline;
 import '../servizi/ritmo.dart';
+import '../servizi/qualita_vfx.dart';
 import '../servizi/disponibilita_aethra.dart';
 import '../servizi/effetti.dart';
 import 'espansioni.dart' show SchermataStorie;
@@ -415,8 +416,12 @@ class _SchermataHomeState extends State<SchermataHome> {
     g.scaricaModificheCatalogo();
     if (kIsWeb || !Platform.environment.containsKey('FLUTTER_TEST')) {
       unawaited(_aggiornaTorneo());
+      var giri = 0;
       _inviti = Timer.periodic(const Duration(seconds: 15), (_) {
         if (!Ritmo.inPrimoPiano) return; // niente richieste al server in secondo piano
+        // telefono tiepido/caldo o in Risparmio energetico: una richiesta ogni 30 secondi invece di 15
+        // (la radio del telefono si spegne tra una e l'altra e scalda meno)
+        if ((++giri).isOdd && GraficaVfx.protezione.value != null) return;
         _controllaInviti();
         if (mounted && ModalRoute.of(context)?.isCurrent == true) unawaited(_aggiornaTorneo());
         // chi tiene l'app aperta (o in sottofondo) per giorni riceve lo stesso le percentuali nuove
@@ -1002,12 +1007,25 @@ class _PulsanteRuotaHome extends StatefulWidget {
   State<_PulsanteRuotaHome> createState() => _PulsanteRuotaHomeState();
 }
 
-class _PulsanteRuotaHomeState extends State<_PulsanteRuotaHome> with SingleTickerProviderStateMixin {
-  late final AnimationController _respiro = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
+class _PulsanteRuotaHomeState extends State<_PulsanteRuotaHome> {
+  // Batte col Ritmo comune (13/12/2026, iPhone caldo): prima era un AnimationController che girava a ogni
+  // fotogramma dello schermo per tutto il tempo in cui il giro gratis era pronto, anche col telefono fermo
+  // sul tavolo, e ridisegnava l'ombra sfocata 60 volte al secondo. Ora 30 al secondo, a riposo dopo 15
+  // secondi senza tocchi, fermo in secondo piano, con la grafica Eco e sotto altre schermate.
+  late final CicloRitmo _respiro = CicloRitmo(2.4);
+  @override
+  void initState() {
+    super.initState();
+    GraficaVfx.qualita.addListener(_aggiorna);
+  }
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    _aggiorna();
+  }
+  void _aggiorna() {
+    if (!mounted) return;
+    if (MediaQuery.disableAnimationsOf(context) || GraficaVfx.qualita.value == QualitaVfx.eco) {
       _respiro.stop();
     } else if (!_respiro.isAnimating) {
       _respiro.repeat(reverse: true);
@@ -1015,6 +1033,7 @@ class _PulsanteRuotaHomeState extends State<_PulsanteRuotaHome> with SingleTicke
   }
   @override
   void dispose() {
+    GraficaVfx.qualita.removeListener(_aggiorna);
     _respiro.dispose();
     super.dispose();
   }
@@ -1030,14 +1049,14 @@ class _PulsanteRuotaHomeState extends State<_PulsanteRuotaHome> with SingleTicke
         builder: (_, v, child) => Opacity(opacity: v.clamp(0, 1).toDouble(),
           child: Transform.rotate(angle: (1 - v) * -math.pi, child: Transform.scale(scale: .4 + .6 * v, child: child))),
         child: Stack(clipBehavior: Clip.none, children: [
-          AnimatedBuilder(animation: _respiro,
+          RepaintBoundary(child: AnimatedBuilder(animation: TickerMode.of(context) ? _respiro : kAlwaysDismissedAnimation,
             builder: (_, child) => Container(
               decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [
                 BoxShadow(color: kOro.withValues(alpha: .22 + .22 * _respiro.value), blurRadius: 10 + 8 * _respiro.value, spreadRadius: 1),
               ]),
               child: child),
             child: InkWell(customBorder: const CircleBorder(), onTap: widget.onTap,
-              child: Image.asset('assets/grafica/arte/ruota_astrale.webp', width: lato, height: lato))),
+              child: Image.asset('assets/grafica/arte/ruota_astrale.webp', width: lato, height: lato)))),
           Positioned(top: 1, right: 1, child: IgnorePointer(child: Container(width: 13, height: 13,
             decoration: BoxDecoration(color: kOroChiaro, shape: BoxShape.circle,
               border: Border.all(color: const Color(0xFF2A1F52), width: 2),
