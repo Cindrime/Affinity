@@ -8142,6 +8142,22 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         return rac.fetch(new Request("https://x/api/imbuto-int/ritorni",{headers:{"x-admin":TOKEN}}));
       }
       if (cosa === "copertura-enigmi") return req.method === "GET" ? rapportoCopertura(rac) : new Response(null,{status:405});
+      if (cosa === "imbuto.csv") {
+        if (req.method !== "GET") return J({errore:"metodo"},405);
+        const risposta = await rac.fetch(new Request("https://x/api/imbuto-int/riepilogo"));
+        if (!risposta.ok) return J({errore:"riepilogo"},503);
+        const {righe} = await risposta.json();
+        const colonne = ["inst","gioc","trov","g2","g7","web","introV","introS","introX"];
+        const csv = [["giorno",...colonne].join(",")];
+        for (const r of righe) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(r.giorno) || colonne.some(k=>!Number.isSafeInteger(r[k]) || r[k]<0))
+            return J({errore:"conteggi"},503);
+          csv.push([r.giorno,...colonne.map(k=>r[k])].join(","));
+        }
+        return new Response(csv.join("\r\n")+"\r\n",{headers:{
+          "content-type":"text/csv; charset=utf-8","content-disposition":"attachment; filename=imbuto.csv","cache-control":"no-store"
+        }});
+      }
       if (cosa === "imbuto") {
         if (req.method === "POST") {
           const corpo = await req.json().catch(() => ({}));
