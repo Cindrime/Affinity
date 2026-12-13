@@ -34,6 +34,7 @@ import {indicatori, paginaStato} from "./eco/stato_5a.js";
 import {pulizia} from "./eco/pulizia_5a.js";
 import {registraAccesso} from "./eco/accessi_admin.js";
 import {settimanaAdmin,riepilogoAdmin} from "./eco/settimana_admin.js";
+import {alRientro} from './eco/bentornato.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento, rapportoBadge } from "./eco/badge_6a.js";
@@ -3935,7 +3936,7 @@ export class Utenti extends DurableObject {
     const email = String(v.email || "").toLowerCase();
     const via = new Set();
     // chiavi «prefisso:id» (e «prefisso:id:…»): profilo, salvataggio, regali, amici, club, economia, oggetti, sfide, rivali…
-    const conId = ["limiti5a", "badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
+    const conId = ["limiti5a", "rientro", "badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
       "qualifica-gratis", "blk", "mv", "own", "trm", "tr-invio", "tr-parole", "dinv", "gc", "gcs", "cli", "rivale-attivo", "sfl", "dv", "gw", "mig", "ae",
       "affinity-plus", "plusm", "nopub", "acc", "acq", "aeacq", "aec", "forziere", "fz", "rg", "rq", "tc", "cielo-duello", "ec", "ecp"];
     for (const pre of conId) {
@@ -4454,7 +4455,7 @@ export class Utenti extends DurableObject {
     if (!soloLettura && p === "io") await st.transaction(tx=>conta(tx,s.id));
     if (!soloLettura && p === "io") await postaBenvenuto(st,s.id,this.adesso());
     if (p === "stati-profilo") return J({frasi:await statiProfilo(st) || {}});
-    if (p === "io") return J({ profilo: {...this.pub(s.u),...statoVisibile(await statiProfilo(st),s.u)}, salvataggio: (await st.get("d:" + s.id)) || null, economia: EcoL.vista(await EcoL.leggi(st, s.id)) });
+    if (p === "io") return J({ ...(soloLettura ? {} : await alRientro(st,s.id,b.lingua || s.u.lingua,this.adesso())), profilo: {...this.pub(s.u),...statoVisibile(await statiProfilo(st),s.u)}, salvataggio: (await st.get("d:" + s.id)) || null, economia: EcoL.vista(await EcoL.leggi(st, s.id)) });
     {
       const ECO = { "affinita-tentativo": () => req.method === "POST" ? EcoU.affinitaTentativo(cx,b) : J({errore:"Usa POST."},405),
         "sfida-giorno": () => sfidaGiorno(cx,req.method,b,b.lingua || u.searchParams.get("lingua") || s.u.lingua),
@@ -8300,6 +8301,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         '<a href="/api/admin/modalita-settimana?k='+encodeURIComponent(TOKEN)+'">Modalità della settimana</a>' +
         '<a href="/api/admin/enigma-consigliato?k='+encodeURIComponent(TOKEN)+'">Enigma consigliato</a>' +
         '<a href="/api/admin/registro-regole?k='+encodeURIComponent(TOKEN)+'">Registro regole</a>' +
+        '<a href="/api/admin/bentornato?k='+encodeURIComponent(TOKEN)+'">Bentornato</a>' +
         "<a style=\"color:#ffefc9\" href=\"/api/admin/eventi?k=" + encodeURIComponent(TOKEN) + "\">Calendario eventi</a>" +
         "<a href='/api/admin/sfida-diretta?k=" + e(encodeURIComponent(TOKEN)) + "'>Sfida diretta</a>" +
         "<a href='/api/admin/bonus-orario?k=" + e(encodeURIComponent(TOKEN)) + "'>Bonus monete a orario</a>" +
