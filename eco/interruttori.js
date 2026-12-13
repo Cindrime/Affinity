@@ -27,6 +27,7 @@ const carta = (nome, titolo, cosa) => ({
 });
 
 export const INTERRUTTORI = [
+  { id: "coerenza-monete", sezione: "giocatori", nome: "Controllo saldi monete", cosa: "Mostra agli amministratori le differenze tra saldo e movimenti senza correggerle.", dove: "utenti", chiave: "cfg:coerenza-monete:v1", campo: "attivo", base: { version: 1 }, predefinito: true, delicato: true, inArrivo: "PR CONTI" },
   // ---------------------------------------------------------------- modalità (carte di modalita_hub.dart)
   carta("detective", "Detective", "Carta «Detective»: i gialli di Surrexi."),
   carta("avventura", "Avventura", "Carta «Avventura»: mondi e costellazioni."),

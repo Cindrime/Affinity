@@ -1,3 +1,4 @@
+import {rapportoMonete} from "./eco/coerenza_monete_5a.js";
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -3949,6 +3950,10 @@ export class Utenti extends DurableObject {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
       return paginaBackup(st, p, new Request("https://x", { method: "POST", body: JSON.stringify(b) }));
     }
+    if (p === "admin-coerenza-monete") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
+      return rapportoMonete(st,u.searchParams.get("dopo"));
+    }
     if (p === "admin-elenco") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
       const m = await st.list({ prefix: "u:" }); const out = [];
@@ -7863,6 +7868,11 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         // fasce d'età: solo conteggi (eco/eta.js)
         const eta = await ut.fetch(new Request("https://x/api/acc/admin-eta", { method: "POST", body: "{}", headers: { "x-admin": TOKEN } })).then((r) => r.json()).catch(() => null);
         return J({ ...s, registrati: u.totale, nuovi7, attivi7: settimana.size, monete, eta });
+      }
+      if (cosa === "coerenza-monete") {
+        if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
+        const dopo = encodeURIComponent(u.searchParams.get("dopo") || "");
+        return ut.fetch(new Request("https://x/api/acc/admin-coerenza-monete?dopo="+dopo,{headers:{"x-admin":TOKEN}}));
       }
       if (cosa === "backup-elenco") return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/elenco"));
       if (cosa === "backup-ora" && req.method === "POST") return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/backup", { method: "POST", body: JSON.stringify({ data: oggiRoma() + "-" + new Date().toISOString().slice(11, 16).replace(":", "") }) }));
