@@ -1,5 +1,7 @@
 import { MODELLI_VISTA_APERTI, testoRisposta } from "./modelli_aperti.js";
-import nomiFeste from "./temi_feste_lingue.json" with { type: "json" };
+import nomiFesteJson from "./temi_feste_lingue.json" with { type: "json" };
+import {leggiRegola} from './regole_versionate_5a.js';
+const nomiFeste = leggiRegola('temi_feste_lingue', nomiFesteJson).lingue;
 // Temi delle feste automatici per la Home di Allusive (dicembre 2026, richiesta di Andrei:
 // «non voglio mai mettere mano io nel gioco»).
 //

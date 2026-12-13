@@ -1,7 +1,7 @@
 import {lettura,invalida} from './cache_pubblica.js';
 import {salvaRegole} from './registro_regole.js';
 import {erroreRotta} from './errore_rotta.js';
-import base from "./eventi_5a.json" with {type:"json"};
+import {baseEventi as base} from './basi_interruttori_5a.js';
 import {FESTE,romaGiorno} from "./temi_feste.js";
 import {TETTO_GUADAGNI_GIORNO,TETTO_MONETE_PARTITE_GIORNO} from "./config.js";
 
