@@ -1,0 +1,12 @@
+{
+  "version":1,
+  "attivo":false,
+  "testi":{
+    "it":"Il server è in sola lettura. Riprova più tardi.",
+    "en":"The server is in read-only mode. Please try again later.",
+    "es":"El servidor está en modo de solo lectura. Inténtalo más tarde.",
+    "fr":"Le serveur est en lecture seule. Réessaie plus tard.",
+    "de":"Der Server ist im Lesemodus. Bitte versuche es später erneut.",
+    "pt-BR":"O servidor está em modo de leitura. Tente novamente mais tarde."
+  }
+}

@@ -82,6 +82,7 @@ export const INTERRUTTORI = [
   { id: "surrexi.fuori", sezione: "contenuti", nome: "Surrexi fuori servizio", cosa: "Acceso = i giocatori vedono «Surrexi è fuori servizio» e i messaggi non si consumano.", dove: "raccolta", chiave: "cfg:aethra-fuori", campo: "fuori", predefinito: false, delicato: true, pannello: "Surrexi" },
 
   // ---------------------------------------------------------------- avanzate
+  { id: "sola-lettura", sezione: "tecnico", nome: "Sola lettura", cosa: "Sospende le richieste di modifica dei giocatori durante un’emergenza.", dove: "utenti", chiave: "sola-lettura:v1", campo: "attivo", predefinito: false, delicato:true, inArrivo: "PR 5A lettura" },
   { id: "pagamenti.sandbox", sezione: "tecnico", nome: "Accetta acquisti di prova", cosa: "Acquisti di prova (TestFlight, sandbox Apple). Da tenere spento quando l'app è sullo store.", dove: "utenti", chiave: "cfg:pagamenti", campo: "sandbox", predefinito: false, delicato: true },
   { id: "ambiente.saghe", sezione: "tecnico", nome: "Saghe Detective in arrivo da sole", cosa: "Gli episodi delle saghe entrano da soli tra i casi da approvare. Si cambia su Cloudflare (SAGHE_SPENTE).", dove: "ambiente", variabile: "SAGHE_SPENTE", inverso: true, predefinito: true },
   { id: "ambiente.condivisione", sezione: "tecnico", nome: "Pagine di condivisione", cosa: "Pagine pubbliche per condividere risultati. Si cambia su Cloudflare (ALLUSIVE_CONDIVISIONE_ATTIVA = 1).", dove: "ambiente", variabile: "ALLUSIVE_CONDIVISIONE_ATTIVA", uguale: "1", predefinito: false },

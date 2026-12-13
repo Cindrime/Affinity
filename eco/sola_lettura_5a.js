@@ -1,0 +1,34 @@
+import base from './sola_lettura_5a.json' with {type:'json'};
+
+export const solaLettura = async st => ((await st.get('sola-lettura:v1')) ?? base).attivo === true;
+
+const consultazioni = new Set([
+  'io','classifica','profilo-pubblico','amici','regali','sfide','inviti','club-cerca',
+  'economia','prodotti','proposte','email-stato','attivita-amici','espansioni',
+  'pubblicita-regole','aethra-stato','premio-circuito'
+]);
+
+export async function verificaLettura(req,url,env) {
+  const path = url.pathname;
+  if (!env.UTENTI || !path.startsWith('/api/') || req.method === 'OPTIONS') return false;
+  const utenti = env.UTENTI.get(env.UTENTI.idFromName('utenti'));
+  const stato = await utenti.fetch(new Request('https://interno/sola-lettura-int'));
+  if (stato.status !== 423) return false;
+  const get = req.method === 'GET' || req.method === 'HEAD';
+  if (path.startsWith('/api/acc/')) {
+    const nome = path.slice('/api/acc/'.length);
+    if ((get || req.method === 'POST') && consultazioni.has(nome)) return true;
+    if (get && ['percorso','nick','eta'].includes(nome)) return true;
+  } else if (get) return true;
+
+  // Solo lo spegnimento prosegue verso i normali controlli di sessione e ruolo admin.
+  let corpo;
+  if (req.method === 'POST' && Number(req.headers.get('content-length') || 0) <= 1600000 && (path.startsWith('/api/acc/') || path === '/api/gestione/interruttori'))
+    corpo = await req.clone().json().catch(()=>null);
+  if (path === '/api/gestione/interruttori' && corpo?.id === 'sola-lettura' && corpo.acceso === false)
+    return true;
+  const lingua = String(corpo?.lingua || url.searchParams.get('lingua') ||
+    req.headers.get('accept-language') || 'it').slice(0,2).toLowerCase();
+  const errore = base.testi[lingua === 'pt' ? 'pt-BR' : lingua] || base.testi.it;
+  return Response.json({errore,solaLettura:true},{status:503,headers:{'cache-control':'no-store'}});
+}

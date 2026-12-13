@@ -1,3 +1,4 @@
+import {solaLettura} from './eco/sola_lettura_5a.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -3764,12 +3765,12 @@ export class Utenti extends DurableObject {
       const sessione = attuale || await txn.get(precedente);
       if (!sessione) return null;
       if (!Number.isFinite(sessione.at) || sessione.at > ora || ora - sessione.at >= DURATA_SESSIONE_GIOCO) {
-        await txn.delete(attuale ? chiave : precedente);
+        if (!await solaLettura(txn)) await txn.delete(attuale ? chiave : precedente);
         return null;
       }
       const u = await txn.get("u:" + sessione.id);
       if (!u || u.bloccato) return null;
-      if (!attuale) {
+      if (!attuale && !await solaLettura(txn)) {
         await txn.put(chiave, sessione);
         await txn.delete(precedente);
       }
@@ -3903,7 +3904,8 @@ export class Utenti extends DurableObject {
   async fetch(req) {
     prendiSegreti(this.env);
     const u = new URL(req.url), p = u.pathname.replace("/api/acc/", ""), st = this.ctx.storage;
-    if (!this.ecoAttivazioneFatta) { this.ecoAttivazioneFatta = true; if (!this.env.ECO_TEST) await EcoU.attivazioneUnaTantum(st); }
+    const lettura = await solaLettura(st);
+    if (!lettura && !this.ecoAttivazioneFatta) { this.ecoAttivazioneFatta = true; if (!this.env.ECO_TEST) await EcoU.attivazioneUnaTantum(st); }
     if (p === "nick" && req.method === "GET") {
       const n = (u.searchParams.get("n") || "").toLowerCase();
       if (!okNick(n)) return J({ libero: false, motivo: /^[a-z0-9_.]{3,16}$/.test(n) ? "Questo nickname non è permesso." : "3-16 caratteri: lettere, numeri, _ e ." });
@@ -4232,7 +4234,7 @@ export class Utenti extends DurableObject {
     const s = await this.sessione(req);
     if (!s) return J({ errore: "Sessione scaduta: accedi di nuovo." }, 401);
     // lingua del giocatore (bandierina nelle classifiche): si scrive solo quando cambia
-    if (b.lingua && linguaValida(b.lingua) === b.lingua && s.u.lingua !== b.lingua) {
+    if (!lettura && b.lingua && linguaValida(b.lingua) === b.lingua && s.u.lingua !== b.lingua) {
       const u = await st.get("u:" + s.id);
       if (u) { u.lingua = b.lingua; s.u.lingua = b.lingua; await st.put("u:" + s.id, u); }
     }
@@ -4276,7 +4278,7 @@ export class Utenti extends DurableObject {
       await st.put("pt:" + t, { id: s.id, l: String(b.lingua || "it").slice(0, 2), t: Date.now() });
       return J({ ok: true });
     }
-    if (p === "io") await st.transaction(tx=>conta(tx,s.id));
+    if (!lettura && p === "io") await st.transaction(tx=>conta(tx,s.id));
     if (p === "io") return J({ profilo: this.pub(s.u), salvataggio: (await st.get("d:" + s.id)) || null, economia: EcoL.vista(await EcoL.leggi(st, s.id)) });
     {
       const ECO = { "affinita-tentativo": () => req.method === "POST" ? EcoU.affinitaTentativo(cx,b) : J({errore:"Usa POST."},405),
@@ -4375,7 +4377,7 @@ export class Utenti extends DurableObject {
       return J({ ok: true, confermata: true, premio, profilo: this.pub(u), saldo: EcoL.vista(await st.get("eco:" + s.id)) });
     }
     if (p === "regali") {
-      await this.consegnaProgrammati();
+      if (!lettura) await this.consegnaProgrammati();
       return J({ regali: (await st.get("r:" + s.id)) || [] });
     }
     if (p === "regali-ok") {
@@ -4402,7 +4404,7 @@ export class Utenti extends DurableObject {
       return J({ ok: true, cancellate: await this.cancellaAccount(s.id, s.u) });
     }
     // ---- idea 94: amici (con il codice AFF-…) e sfide dirette
-    if (p === "amici") return J({ codice: (await this.conCodice(s.u)).codice, amici: await this.listaAmici(s.id) });
+    if (p === "amici") return J({ codice: lettura ? s.u.codice || "" : (await this.conCodice(s.u)).codice, amici: await this.listaAmici(s.id) });
     if (p === "amico-aggiungi") {
       const id = await st.get("c:" + String(b.codice || "").trim().toUpperCase()) || await st.get("n:" + String(b.codice || "").trim().toLowerCase().replace(/^@/, ""));
       if (!id) return J({ errore: "Nessun giocatore con questo codice." }, 404);
