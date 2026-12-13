@@ -1,5 +1,6 @@
 import * as Fasce from "./eco/fasce_tornei.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
+import { quadro, pannello } from './eco/nuovi.js';
 import * as Rivali from "./eco/rivali.js";
 import { temaSettimana, adattoAlTema, nomeTemaSettimana } from './eco/tema_settimana.js';
 import { preparaSchede, scriviSpiegazioni } from './eco/proposte_lingue.js';
@@ -781,7 +782,7 @@ async function boxImbuto(env, e) {
   try { d = await (await env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/imbuto-int/riepilogo"))).json(); } catch (err) { return ""; }
   const pc = (v) => (v == null ? "—" : v + "%"), t = d.totale, l = d.link.totale;
   const righe = d.righe.map((r) => "<tr><td>" + e(r.giorno) + "</td><td>" + r.inst + (r.web ? " <small>(" + r.web + " web)</small>" : "") + "</td><td>" + r.gioc + "</td><td>" + r.trov + "</td><td>" + (r.g2Pronto ? r.g2 : "<small>in corso</small>") + "</td><td>" + (r.g7Pronto ? r.g7 : "<small>in corso</small>") + "</td></tr>").join("");
-  return "<div class=box><h2>📈 Nuovi giocatori (ultimi " + d.giorni + " giorni)</h2>" +
+  return quadro(d) + "<div class=box><h2>📈 Nuovi giocatori (ultimi " + d.giorni + " giorni)</h2>" +
     "<p>Installazioni <b>" + t.inst + "</b> (" + t.web + " dal browser) · prima partita <b>" + pc(d.percentuali.gioc) + "</b> · prima parola trovata <b>" + pc(d.percentuali.trov) + "</b> · tornati il giorno dopo <b>" + pc(d.percentuali.g2) + "</b> · ancora attivi dopo 7 giorni <b>" + pc(d.percentuali.g7) + "</b></p>" +
     "<p><small>Solo conteggi anonimi per giorno di installazione (ora di Roma). Le percentuali dei ritorni contano solo i giorni già conclusi." + (d.ricostruzione ? " Sto ancora leggendo gli eventi passati: ne mancano " + d.ricostruzione.mancano + "." : "") + "</small></p>" +
     (righe ? "<div class=scroll><table><tr><th>Giorno</th><th>Installati</th><th>Prima partita</th><th>Prima parola</th><th>Giorno dopo</th><th>Dopo 7 giorni</th></tr>" + righe + "</table></div>" : "<p>Ancora nessun dato.</p>") +
@@ -7737,6 +7738,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (fraseRegistro && risposta && risposta.ok) registraAzioneAdmin(rac, ctx, chiAdmin, fraseRegistro);
       return risposta;
     }
+    if (u.pathname === "/api/admin/nuovi") return pannello(req,env,TOKEN);
     if (u.pathname === "/api/admin") {
       if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
       const ut = env.UTENTI.get(env.UTENTI.idFromName("utenti"));
@@ -7776,6 +7778,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         await Fasce.pannello(ut,TOKEN) +
         "<a href='/api/admin/badge?k=" + e(encodeURIComponent(TOKEN)) + "'>Badge automatici</a>" +
         await boxImbuto(env, e) +
+        "<a href='/api/admin/nuovi?k="+e(encodeURIComponent(TOKEN))+"'>Regole nuovi giocatori</a>" +
         "<div class='box scroll'><table><tr><th>Giocatore</th><th>Codice</th><th>Livello</th><th>Monete</th><th>Iscritto</th><th>Ultimo salvataggio</th><th>Regali</th><th>Ruolo</th></tr>" + righe + "</table></div>";
       return new Response(html, { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY" } });
     }
