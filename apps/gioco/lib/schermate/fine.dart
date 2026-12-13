@@ -38,7 +38,7 @@ String? _statisticheDifficolta(Map<String, dynamic>? dati) {
     return tr('Difficoltà stimata · {livello}', {'livello': livello});
   }
   final percentuale = (vinte / giocate * 100).round();
-  return tr('Difficoltà {livello} · La trova il {percentuale}% dei giocatori, in media con {replaceAll} indizi', {'livello': livello, 'percentuale': percentuale, 'replaceAll': indizi.toStringAsFixed(1).replaceAll('.', ',')});
+  return tr('Difficoltà {livello} · La trova il {percentuale}% dei giocatori, in media con {replaceAll} indizi', {'livello': livello, 'percentuale': percentuale, 'replaceAll': Lingua.decimale(indizi, 1)});
 }
 
 /// Fine partita nello stile del gioco web: la parola, la definizione (resta leggibile
