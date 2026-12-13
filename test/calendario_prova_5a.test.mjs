@@ -8,6 +8,9 @@ test('sei bozze valide per il pannello, calendario e singoli eventi spenti',asyn
   assert.equal(base.attivo,false);
   const prove=base.eventi.filter(e=>e.id!=='notte-stelle');
   assert.deepEqual(prove.map(e=>e.id),['natale','capodanno','pasqua','estate','halloween','compleanno-prova']);
+  const compleanno=prove.find(e=>e.id==="compleanno-prova");
+  assert.equal(compleanno.dal,"2027-11-25");
+  assert.equal(compleanno.al,compleanno.dal);
   let cfg={eventi:[],attivo:true};
   const st=storage();
   for(const e of prove){
