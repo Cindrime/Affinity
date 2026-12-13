@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "attivo": false,
+  "consigli": [
+    {
+      "it": "Leggi gli indizi in ordine inverso.",
+      "en": "Read the clues in reverse order.",
+      "es": "Lee las pistas al revés.",
+      "fr": "Lis les indices dans l’ordre inverse.",
+      "de": "Lies die Hinweise in umgekehrter Reihenfolge.",
+      "pt-BR": "Leia as pistas na ordem inversa."
+    },
+    {
+      "it": "Cerca una parola che leghi due indizi.",
+      "en": "Look for a word linking two clues.",
+      "es": "Busca una palabra que una dos pistas.",
+      "fr": "Cherche un mot qui relie deux indices.",
+      "de": "Finde ein Wort, das zwei Hinweise verbindet.",
+      "pt-BR": "Procure uma palavra que ligue duas pistas."
+    },
+    {
+      "it": "Prova a dire la risposta ad alta voce.",
+      "en": "Try saying the answer out loud.",
+      "es": "Di la respuesta en voz alta.",
+      "fr": "Dis la réponse à voix haute.",
+      "de": "Sprich die Lösung laut aus.",
+      "pt-BR": "Diga a resposta em voz alta."
+    },
+    {
+      "it": "Un indizio può avere più significati.",
+      "en": "A clue can have several meanings.",
+      "es": "Una pista puede tener varios sentidos.",
+      "fr": "Un indice peut avoir plusieurs sens.",
+      "de": "Ein Hinweis kann mehrere Bedeutungen haben.",
+      "pt-BR": "Uma pista pode ter vários sentidos."
+    },
+    {
+      "it": "Pensa al contrario della prima parola che ti viene in mente.",
+      "en": "Think of the opposite of your first guess.",
+      "es": "Piensa en lo contrario de tu primera idea.",
+      "fr": "Pense au contraire de ta première idée.",
+      "de": "Denk an das Gegenteil deiner ersten Idee.",
+      "pt-BR": "Pense no contrário do seu primeiro palpite."
+    },
+    {
+      "it": "Quale indizio ti sorprende di più? Parti da lì.",
+      "en": "Which clue surprises you most? Start there.",
+      "es": "¿Qué pista te sorprende más? Empieza por ahí.",
+      "fr": "Quel indice te surprend le plus ? Commence par là.",
+      "de": "Welcher Hinweis überrascht dich am meisten? Fang damit an.",
+      "pt-BR": "Qual pista mais surpreendeu você? Comece por ela."
+    },
+    {
+      "it": "Immagina la scena descritta dagli indizi.",
+      "en": "Picture the scene the clues describe.",
+      "es": "Imagina la escena que describen las pistas.",
+      "fr": "Imagine la scène décrite par les indices.",
+      "de": "Stell dir die beschriebene Szene vor.",
+      "pt-BR": "Imagine a cena descrita pelas pistas."
+    },
+    {
+      "it": "Prova un sinonimo della tua risposta.",
+      "en": "Try a synonym for your answer.",
+      "es": "Prueba un sinónimo de tu respuesta.",
+      "fr": "Essaie un synonyme de ta réponse.",
+      "de": "Probiere ein Synonym für deine Antwort.",
+      "pt-BR": "Tente um sinônimo para sua resposta."
+    },
+    {
+      "it": "Cerchi un oggetto? Pensa a cosa serve.",
+      "en": "Looking for an object? Think about its use.",
+      "es": "¿Buscas un objeto? Piensa para qué sirve.",
+      "fr": "Tu cherches un objet ? Pense à son usage.",
+      "de": "Suchst du einen Gegenstand? Wozu dient er?",
+      "pt-BR": "Procurando um objeto? Pense para que ele serve."
+    },
+    {
+      "it": "Controlla se la tua idea spiega anche l’ultimo indizio.",
+      "en": "Does your guess fit the last clue too?",
+      "es": "¿Tu idea encaja también con la última pista?",
+      "fr": "Ton idée colle aussi au dernier indice ?",
+      "de": "Passt deine Idee auch zum letzten Hinweis?",
+      "pt-BR": "Seu palpite combina com a última pista também?"
+    },
+    {
+      "it": "In Detective ricostruisci la sequenza dei fatti.",
+      "en": "In Detective, put the events in order.",
+      "es": "En Detective, ordena los acontecimientos.",
+      "fr": "Dans Detective, remets les faits dans l’ordre.",
+      "de": "Ordne bei Detective die Ereignisse zeitlich.",
+      "pt-BR": "Em Detective, coloque os fatos em ordem."
+    },
+    {
+      "it": "In Detective confronta gli orari degli alibi.",
+      "en": "In Detective, compare the times in each alibi.",
+      "es": "En Detective, compara las horas de las coartadas.",
+      "fr": "Dans Detective, compare les heures des alibis.",
+      "de": "Vergleiche bei Detective die Uhrzeiten der Alibis.",
+      "pt-BR": "Em Detective, compare os horários dos álibis."
+    },
+    {
+      "it": "Chi poteva entrare nella stanza? Controlla gli accessi.",
+      "en": "Who could enter the room? Check the entrances.",
+      "es": "¿Quién podía entrar en la sala? Revisa los accesos.",
+      "fr": "Qui pouvait entrer dans la pièce ? Vérifie les accès.",
+      "de": "Wer konnte den Raum betreten? Prüfe die Zugänge.",
+      "pt-BR": "Quem podia entrar na sala? Confira as entradas."
+    },
+    {
+      "it": "Distingui ciò che hai letto da ciò che supponi.",
+      "en": "Separate what you read from what you assume.",
+      "es": "Distingue lo que leíste de lo que supones.",
+      "fr": "Distingue ce que tu as lu de ce que tu supposes.",
+      "de": "Trenne das Gelesene von deinen Vermutungen.",
+      "pt-BR": "Separe o que você leu do que imaginou."
+    },
+    {
+      "it": "Due testimoni si contraddicono? Rileggi le loro parole.",
+      "en": "Do two witnesses disagree? Read their words again.",
+      "es": "¿Dos testigos se contradicen? Relee sus declaraciones.",
+      "fr": "Deux témoins se contredisent ? Relis leurs propos.",
+      "de": "Widersprechen sich zwei Zeugen? Lies ihre Aussagen noch mal.",
+      "pt-BR": "Duas testemunhas se contradizem? Releia os depoimentos."
+    },
+    {
+      "it": "In Party lascia che ognuno proponga una parola.",
+      "en": "In Party, let everyone suggest a word.",
+      "es": "En Party, deja que cada persona proponga una palabra.",
+      "fr": "Dans Party, laisse chacun proposer un mot.",
+      "de": "Lass bei Party alle ein Wort vorschlagen.",
+      "pt-BR": "Em Party, deixe cada pessoa sugerir uma palavra."
+    },
+    {
+      "it": "In Party chiedi agli altri come sono arrivati alla risposta.",
+      "en": "In Party, ask how the others found the answer.",
+      "es": "En Party, pregunta cómo llegaron los demás a la respuesta.",
+      "fr": "Dans Party, demande aux autres comment ils ont trouvé la réponse.",
+      "de": "Frag bei Party, wie die anderen auf die Lösung kamen.",
+      "pt-BR": "Em Party, pergunte como os outros chegaram à resposta."
+    },
+    {
+      "it": "Confronta il tuo Daily con quello di un amico.",
+      "en": "Compare your Daily result with a friend’s.",
+      "es": "Compara tu resultado de Daily con el de un amigo.",
+      "fr": "Compare ton résultat au Daily avec celui d’un ami.",
+      "de": "Vergleiche dein Daily-Ergebnis mit dem eines Freundes.",
+      "pt-BR": "Compare seu resultado no Daily com o de um amigo."
+    },
+    {
+      "it": "Hai finito il Daily? Evita di svelare la soluzione agli amici.",
+      "en": "Finished Daily? Keep the answer a secret for your friends.",
+      "es": "¿Terminaste el Daily? No reveles la respuesta a tus amigos.",
+      "fr": "Daily terminé ? Garde la réponse secrète pour tes amis.",
+      "de": "Daily geschafft? Verrate deinen Freunden die Lösung noch nicht.",
+      "pt-BR": "Terminou o Daily? Não conte a resposta aos amigos."
+    },
+    {
+      "it": "Sfida un amico con un enigma che ti ha sorpreso.",
+      "en": "Challenge a friend with a puzzle that surprised you.",
+      "es": "Reta a un amigo con un enigma que te sorprendió.",
+      "fr": "Défie un ami avec une énigme qui t’a surpris.",
+      "de": "Fordere Freunde mit einem überraschenden Rätsel heraus.",
+      "pt-BR": "Desafie um amigo com um enigma que surpreendeu você."
+    },
+    {
+      "it": "Prova a collegare ogni indizio a un luogo.",
+      "en": "Try linking each clue to a place.",
+      "es": "Intenta asociar cada pista con un lugar.",
+      "fr": "Essaie d’associer chaque indice à un lieu.",
+      "de": "Verbinde jeden Hinweis mit einem Ort.",
+      "pt-BR": "Tente associar cada pista a um lugar."
+    },
+    {
+      "it": "Quale suono associ alla parola che cerchi?",
+      "en": "What sound comes to mind for the word you need?",
+      "es": "¿Qué sonido asocias con la palabra que buscas?",
+      "fr": "Quel son associes-tu au mot recherché ?",
+      "de": "Welcher Klang passt zum gesuchten Wort?",
+      "pt-BR": "Que som você associa à palavra que procura?"
+    },
+    {
+      "it": "Un modo di dire può nascondere la soluzione.",
+      "en": "An everyday saying might hide the answer.",
+      "es": "Un dicho puede esconder la solución.",
+      "fr": "Une expression peut cacher la solution.",
+      "de": "Die Lösung kann in einer Redewendung stecken.",
+      "pt-BR": "Um ditado pode esconder a resposta."
+    },
+    {
+      "it": "Hai due idee? Cerca l’indizio che le distingue.",
+      "en": "Two ideas? Find the clue that sets them apart.",
+      "es": "¿Dos ideas? Busca la pista que las distingue.",
+      "fr": "Deux idées ? Trouve l’indice qui les départage.",
+      "de": "Zwei Ideen? Welcher Hinweis macht den Unterschied?",
+      "pt-BR": "Duas ideias? Procure a pista que diferencia as duas."
+    },
+    {
+      "it": "Immagina la risposta come un disegno.",
+      "en": "Picture the answer as a drawing.",
+      "es": "Imagina la respuesta como un dibujo.",
+      "fr": "Imagine la réponse sous forme de dessin.",
+      "de": "Stell dir die Antwort als Zeichnung vor.",
+      "pt-BR": "Imagine a resposta como um desenho."
+    },
+    {
+      "it": "Prova a completare una frase con la parola che cerchi.",
+      "en": "Try finishing a sentence with the word you need.",
+      "es": "Intenta completar una frase con la palabra que buscas.",
+      "fr": "Essaie de compléter une phrase avec le mot recherché.",
+      "de": "Ergänze einen Satz mit dem gesuchten Wort.",
+      "pt-BR": "Tente completar uma frase com a palavra que procura."
+    },
+    {
+      "it": "Pensa a cosa accomuna gli indizi più diversi.",
+      "en": "What do the most different clues have in common?",
+      "es": "¿Qué tienen en común las pistas más distintas?",
+      "fr": "Que partagent les indices les plus différents ?",
+      "de": "Was haben die unterschiedlichsten Hinweise gemeinsam?",
+      "pt-BR": "O que as pistas mais diferentes têm em comum?"
+    },
+    {
+      "it": "Se un’idea ti blocca, riparti da un altro indizio.",
+      "en": "Stuck on one idea? Start again with a different clue.",
+      "es": "Si una idea te bloquea, empieza con otra pista.",
+      "fr": "Une idée te bloque ? Repars d’un autre indice.",
+      "de": "Du kommst nicht weiter? Versuch es mit einem anderen Hinweis.",
+      "pt-BR": "Se uma ideia travar você, comece por outra pista."
+    },
+    {
+      "it": "Chiediti dove hai già sentito questa espressione.",
+      "en": "Where have you heard that expression before?",
+      "es": "¿Dónde has oído antes esa expresión?",
+      "fr": "Où as-tu déjà entendu cette expression ?",
+      "de": "Wo hast du diesen Ausdruck schon gehört?",
+      "pt-BR": "Onde você já ouviu essa expressão?"
+    },
+    {
+      "it": "Dopo la soluzione, scopri quale indizio ti ha aiutato di più.",
+      "en": "Once you solve it, see which clue helped you most.",
+      "es": "Al resolverlo, fíjate en qué pista te ayudó más.",
+      "fr": "Après la solution, repère l’indice qui t’a le plus aidé.",
+      "de": "Welcher Hinweis hat dir am meisten bei der Lösung geholfen?",
+      "pt-BR": "Depois de resolver, veja qual pista mais ajudou você."
+    }
+  ]
+}
