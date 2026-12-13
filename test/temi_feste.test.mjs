@@ -5,12 +5,14 @@ import { crea, storage } from "./ambiente.mjs";
 import { Aspetto, cronTemi } from "../eco/aspetto.js";
 import { POSTI, istanza, FESTE, mezzanotteRoma, occasioni, pasqua, temaDailyOccasione } from "../eco/temi_feste.js";
 import { temaSettimana } from "../eco/tema_settimana.js";
-import nomiFeste from "../eco/temi_feste_lingue.json" with { type: "json" };
+import catalogo from "../eco/temi_feste_lingue.json" with { type: "json" };
 
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 5, 6, 7, 8]);
 
 test("aspetto: i nomi delle sette feste seguono la lingua richiesta", async () => {
   const chiavi = FESTE.map(({ id }) => id).sort();
+  assert.equal(catalogo.version, 1);
+  const nomiFeste = catalogo.lingue;
   assert.deepEqual(Object.keys(nomiFeste).sort(), ["de", "en", "es", "fr", "it", "pt"]);
   for (const nomi of Object.values(nomiFeste)) assert.deepEqual(Object.keys(nomi).sort(), chiavi);
   assert.deepEqual(nomiFeste.it, Object.fromEntries(FESTE.map(({ id, nome }) => [id, nome])));

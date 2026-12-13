@@ -1,6 +1,6 @@
 import {erroreRotta} from './errore_rotta.js';
 import {salvaRegole} from './registro_regole.js';
-import base from './sfida_diretta.json' with {type:'json'};
+import {baseSfida as base} from './basi_interruttori_5a.js';
 import {linguaVisitatore} from './imbuto.js';
 import {enigmaDa} from './percorsi.js';
 
