@@ -27,6 +27,7 @@ const carta = (nome, titolo, cosa) => ({
 });
 
 export const INTERRUTTORI = [
+  { id: "registro-backup", sezione: "giocatori", nome: "Registro dei backup", cosa: "Mostra gli ultimi 30 esiti agli amministratori e segnala ritardi oltre 36 ore.", dove: "utenti", chiave: "cfg:registro-backup:v1", campo: "attivo", base: { version: 1 }, predefinito: true, inArrivo: "PR BACKUP" },
   // ---------------------------------------------------------------- modalità (carte di modalita_hub.dart)
   carta("detective", "Detective", "Carta «Detective»: i gialli di Surrexi."),
   carta("avventura", "Avventura", "Carta «Avventura»: mondi e costellazioni."),

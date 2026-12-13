@@ -1,3 +1,4 @@
+import {registraBackup,rapportoBackup} from './eco/registro_backup_5a.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -3949,6 +3950,10 @@ export class Utenti extends DurableObject {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
       return paginaBackup(st, p, new Request("https://x", { method: "POST", body: JSON.stringify(b) }));
     }
+    if (p === "admin-registro-backup") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
+      return J({attivo:(await st.get("cfg:registro-backup:v1"))?.attivo !== false});
+    }
     if (p === "admin-elenco") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
       const m = await st.list({ prefix: "u:" }); const out = [];
@@ -6002,21 +6007,30 @@ export class Archivio extends DurableObject {
     prendiSegreti(this.env); // senza il token l'archivio dei giocatori rifiuta le pagine e il backup restava senza giocatori
     const u = new URL(req.url), st = this.ctx.storage;
     let b = {}; if (req.method === "POST") { try { b = await req.json(); } catch (e) {} }
+    if (u.pathname === "/registro-backup") return Response.json(await rapportoBackup(st),{headers:{"cache-control":"no-store"}});
     if (u.pathname === "/backup") {
+      let byte = 0;
+      const encoder = new TextEncoder();
       const data = b.data || oggiRoma(), meta = { data, quando: new Date().toISOString(), pezzi: {}, chiavi: {} };
-      for (const nome of ["utenti", "raccolta"]) {
-        let dopo = null, n = 0, chiavi = 0;
-        for (let giro = 0; giro < 900; giro++) {
-          const r = await (await this.sorgente(nome).fetch(new Request(this.percorso(nome, "backup-pagina"), { method: "POST", headers: { "x-admin": TOKEN }, body: JSON.stringify({ dopo }) }))).json();
-          if (r.errore) { meta.errori = meta.errori || []; meta.errori.push(nome + ": " + r.errore); break; }
-          if (r.voci && r.voci.length) { await st.put("bk:" + data + ":" + nome + ":" + String(n).padStart(4, "0"), r.voci); n++; chiavi += r.voci.length; }
-          if (r.finito || !r.dopo) break;
-          dopo = r.dopo;
+      try {
+        for (const nome of ["utenti", "raccolta"]) {
+          let dopo = null, n = 0, chiavi = 0;
+          for (let giro = 0; giro < 900; giro++) {
+            const r = await (await this.sorgente(nome).fetch(new Request(this.percorso(nome, "backup-pagina"), { method: "POST", headers: { "x-admin": TOKEN }, body: JSON.stringify({ dopo }) }))).json();
+            if (r.errore) { meta.errori = meta.errori || []; meta.errori.push(nome + ": " + r.errore); break; }
+            if (r.voci && r.voci.length) { await st.put("bk:" + data + ":" + nome + ":" + String(n).padStart(4, "0"), r.voci); byte += encoder.encode(JSON.stringify(r.voci)).length; n++; chiavi += r.voci.length; }
+            if (r.finito || !r.dopo) break;
+            dopo = r.dopo;
+          }
+          meta.pezzi[nome] = n; meta.chiavi[nome] = chiavi;
         }
-        meta.pezzi[nome] = n; meta.chiavi[nome] = chiavi;
+        if (!meta.chiavi.utenti) { meta.errori = meta.errori || []; meta.errori.push("nessun giocatore nel backup"); }
+        await st.put("bm:" + data, meta);
+      } catch (errore) {
+        await registraBackup(st,{quando:meta.quando,errori:[true]},byte).catch(()=>{});
+        throw errore;
       }
-      if (!meta.chiavi.utenti) { meta.errori = meta.errori || []; meta.errori.push("nessun giocatore nel backup"); }
-      await st.put("bm:" + data, meta);
+      await registraBackup(st,meta,byte).catch(()=>console.warn("Registro backup non aggiornato"));
       // si tengono le ultime 7 notti
       const tutti = [...(await st.list({ prefix: "bm:" })).keys()].sort();
       for (const k of tutti.slice(0, Math.max(0, tutti.length - 7))) {
@@ -7863,6 +7877,11 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         // fasce d'età: solo conteggi (eco/eta.js)
         const eta = await ut.fetch(new Request("https://x/api/acc/admin-eta", { method: "POST", body: "{}", headers: { "x-admin": TOKEN } })).then((r) => r.json()).catch(() => null);
         return J({ ...s, registrati: u.totale, nuovi7, attivi7: settimana.size, monete, eta });
+      }
+      if (cosa === "registro-backup") {
+        const r = await ut.fetch(new Request("https://x/api/acc/admin-registro-backup",{headers:{"x-admin":TOKEN}}));
+        if (!r.ok || !(await r.json()).attivo) return J({errore:"non_trovato"},404);
+        return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/registro-backup"));
       }
       if (cosa === "backup-elenco") return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/elenco"));
       if (cosa === "backup-ora" && req.method === "POST") return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/backup", { method: "POST", body: JSON.stringify({ data: oggiRoma() + "-" + new Date().toISOString().slice(11, 16).replace(":", "") }) }));
