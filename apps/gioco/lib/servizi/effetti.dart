@@ -6,9 +6,12 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'aspetto_remoto.dart';
+import 'musica_remota.dart';
 
 /// Idea 96 e 76: suoni, vibrazioni e musica ambient, ognuno disattivabile dal profilo.
-/// La musica ha due strati (calmo e caldo): più ti avvicini alla parola, più si sente quello caldo.
+/// La musica dentro l'app ha due strati (calmo e caldo): più ti avvicini alla parola, più si sente quello caldo.
+/// Se il server manda dei brani (eco/musica.js) suonano quelli, in fila con dissolvenza.
 class Effetti {
   static SharedPreferences? _p;
   static bool suoni = true, vibrazioni = true, musica = false;
@@ -117,16 +120,26 @@ class Effetti {
     } catch (_) {}
   }
 
+  /// Accende la musica: i brani del server se ce ne sono già sul telefono (eco/musica.js, [MusicaRemota]),
+  /// altrimenti i due strati dentro l'app. Su iPhone rispetta il tasto silenzioso.
   static Future<void> avviaMusica() {
     if (!musica || _prova) return Future.value();
+    _ascoltaManifesto();
     return _operazioneMusica = _operazioneMusica.then((_) async {
       if (!musica || _musicaAccesa) return;
+      _ciclo ??= AppLifecycleListener(
+        onHide: () => _visibilita(false),
+        onShow: () => _visibilita(true),
+      );
+      await _contestoAudio();
+      if (!_remotoFallito && await MusicaRemota.haPronti()) {
+        if (await _avviaRemota()) return;
+        _remotoFallito = true; // file rotto o lettore che non parte: per questa volta resta la musica dell'app
+      }
+      _modoRemoto = false;
+      unawaited(_preparaRemota());
       final calma = _calma ??= AudioPlayer(), calda = _calda ??= AudioPlayer();
       try {
-        _ciclo ??= AppLifecycleListener(
-          onHide: () => _visibilita(false),
-          onShow: () => _visibilita(true),
-        );
         await Future.wait([calma.setReleaseMode(ReleaseMode.loop), calda.setReleaseMode(ReleaseMode.loop)]);
         await Future.wait([
           calma.setSource(AssetSource('suoni/musica_calma.mp3')),
@@ -144,30 +157,221 @@ class Effetti {
     });
   }
 
+  // ---- musica dal server: due «piatti» che si passano il testimone con una dissolvenza
+  static final _piatti = List<AudioPlayer?>.filled(2, null);
+  static final _livelli = [0.0, 0.0];
+  static int _corrente = 0, _giro = 0;
+  static bool _modoRemoto = false, _incrocio = false, _ascolto = false, _contesto = false, _remotoFallito = false;
+  static Timer? _orologio;
+  static final _coda = <String>[];
+  static String? _ultimo;
+  static const _dissolvenza = Duration(seconds: 4);
+
+  /// iPhone: la musica (e i suoni) seguono il tasto silenzioso e non fermano la musica di altre app.
+  static Future<void> _contestoAudio() async {
+    if (_contesto || kIsWeb || !Platform.isIOS) return;
+    _contesto = true;
+    try {
+      await AudioPlayer.global.setAudioContext(AudioContextConfig(respectSilence: true).build());
+    } catch (_) {}
+  }
+
+  /// Quando arriva un manifesto nuovo: scarica i brani che mancano e, se serve, passa da una musica all'altra.
+  static void _ascoltaManifesto() {
+    if (_ascolto) return;
+    _ascolto = true;
+    AspettoRemoto.versione.addListener(() => unawaited(_preparaRemota()));
+  }
+
+  static Future<void> _preparaRemota() async {
+    if (!musica || _prova) return;
+    await MusicaRemota.prepara();
+    if (!musica || !_musicaAccesa) return;
+    final vuole = !_remotoFallito && await MusicaRemota.haPronti();
+    if (vuole != _modoRemoto) {
+      await fermaMusica(sfuma: true);
+      await avviaMusica();
+    }
+  }
+
+  static AudioPlayer _piatto(int i) {
+    final p = _piatti[i];
+    if (p != null) return p;
+    final nuovo = _piatti[i] = AudioPlayer();
+    nuovo.onPlayerComplete.listen((_) {
+      // ripiego: se il brano finisce senza dissolvenza (es. durata non letta) parte il prossimo
+      if (_modoRemoto && _musicaAccesa && i == _corrente && !_incrocio) unawaited(_passa(_giro));
+    });
+    return nuovo;
+  }
+
+  static Future<bool> _avviaRemota() async {
+    try {
+      await Future.wait([_piatto(0).setReleaseMode(ReleaseMode.stop), _piatto(1).setReleaseMode(ReleaseMode.stop)]);
+      _modoRemoto = true;
+      _musicaAccesa = true;
+      _mix = _obiettivo;
+      final giro = ++_giro;
+      if (!await _suonaProssimo(giro, const Duration(milliseconds: 2500))) {
+        _modoRemoto = false;
+        _musicaAccesa = false;
+        return false;
+      }
+      _orologio?.cancel();
+      _orologio = Timer.periodic(const Duration(milliseconds: 500), (_) => unawaited(_controlla(giro)));
+      return true;
+    } catch (_) {
+      _modoRemoto = false;
+      _musicaAccesa = false;
+      return false;
+    }
+  }
+
+  /// Il prossimo brano: ordine mescolato, mai lo stesso due volte di fila (se ce n'è più di uno).
+  static BranoRemoto? _scegli(List<BranoRemoto> elenco) {
+    if (elenco.isEmpty) return null;
+    final ids = {for (final b in elenco) b.id};
+    _coda.removeWhere((id) => !ids.contains(id));
+    if (_coda.isEmpty) {
+      _coda.addAll(ids.toList()..shuffle(_casuale));
+      if (_coda.length > 1 && _coda.first == _ultimo) _coda.add(_coda.removeAt(0));
+    }
+    final id = _coda.removeAt(0);
+    _ultimo = id;
+    return elenco.firstWhere((b) => b.id == id);
+  }
+
+  /// Fa partire il prossimo brano sul piatto libero e lo porta su mentre l'altro scende.
+  static Future<bool> _suonaProssimo(int giro, Duration durata) async {
+    final elenco = MusicaRemota.brani();
+    for (var tentativo = 0; tentativo < elenco.length; tentativo++) {
+      final b = _scegli(elenco);
+      if (b == null) return false;
+      final sorgente = await MusicaRemota.sorgente(b, scarica: false);
+      if (sorgente == null) continue;
+      if (giro != _giro || !_musicaAccesa) return false;
+      final nuovo = 1 - _corrente, vecchio = _corrente;
+      final p = _piatto(nuovo);
+      try {
+        _livelli[nuovo] = 0;
+        await p.setVolume(0);
+        await p.setSource(sorgente);
+        if (giro != _giro || !_musicaAccesa) return false;
+        if (_visibile && musica) await p.resume();
+      } catch (_) {
+        continue;
+      }
+      _corrente = nuovo;
+      await _dissolvi(giro, nuovo, vecchio, durata);
+      return true;
+    }
+    return false;
+  }
+
+  static Future<void> _dissolvi(int giro, int entra, int esce, Duration durata) async {
+    const passi = 20;
+    final da = _livelli[esce];
+    for (var passo = 1; passo <= passi; passo++) {
+      if (giro != _giro || !_musicaAccesa) return;
+      final t = passo / passi, liscio = t * t * (3 - 2 * t);
+      _livelli[entra] = liscio;
+      _livelli[esce] = da * (1 - liscio);
+      try { await _volumi(); } catch (_) {}
+      await Future<void>.delayed(durata ~/ passi);
+    }
+    if (giro != _giro) return;
+    _livelli[esce] = 0;
+    try { await _piatti[esce]?.stop(); } catch (_) {}
+  }
+
+  /// Ogni mezzo secondo: quando mancano 4 secondi alla fine del brano parte il prossimo in dissolvenza.
+  static Future<void> _controlla(int giro) async {
+    if (giro != _giro || !_modoRemoto || !_musicaAccesa || _incrocio || !_visibile) return;
+    try {
+      final p = _piatti[_corrente];
+      if (p == null) return;
+      final pos = await p.getCurrentPosition(), dur = await p.getDuration();
+      if (pos == null || dur == null || dur.inMilliseconds <= 0) return;
+      if (dur - pos <= _dissolvenza) await _passa(giro);
+    } catch (_) {}
+  }
+
+  static Future<void> _passa(int giro) async {
+    if (_incrocio || giro != _giro) return;
+    _incrocio = true;
+    try {
+      // a fine Natale (o se il server cambia l'elenco) i brani nuovi entrano al cambio di brano
+      if (!await _suonaProssimo(giro, _dissolvenza) && giro == _giro && _musicaAccesa) {
+        final p = _piatti[_corrente];
+        if (p != null) { await p.seek(Duration.zero); await p.resume(); }
+      }
+    } catch (_) {
+    } finally {
+      _incrocio = false;
+    }
+  }
+
   static void _visibilita(bool visibile) {
     _visibile = visibile;
     _operazioneMusica = _operazioneMusica.then((_) async {
       if (!_musicaAccesa) return;
       try {
-        for (final player in [_calma!, _calda!]) {
+        final players = _modoRemoto
+            ? [for (var i = 0; i < 2; i++) if (_livelli[i] > 0 && _piatti[i] != null) _piatti[i]!]
+            : [_calma!, _calda!];
+        for (final player in players) {
           if (_visibile && musica) { await player.resume(); } else { await player.pause(); }
         }
       } catch (_) {}
     });
   }
 
-  static Future<void> fermaMusica() {
+  static Future<void> fermaMusica({bool sfuma = false}) {
     ++_transizione;
+    ++_giro;
+    _orologio?.cancel();
+    _orologio = null;
     return _operazioneMusica = _operazioneMusica.then((_) async {
+      if (sfuma && _musicaAccesa) {
+        // un secondo di dissolvenza prima di cambiare musica, niente stacchi
+        final remoto = _modoRemoto, prima = [..._livelli], mix = _mix;
+        for (var passo = 1; passo <= 10; passo++) {
+          final k = 1 - passo / 10;
+          try {
+            if (remoto) {
+              for (var i = 0; i < 2; i++) { await _piatti[i]?.setVolume(_volumeRemoto() * prima[i] * k); }
+            } else {
+              await _calma?.setVolume(.58 * (1 - .20 * mix) * k);
+              await _calda?.setVolume(.49 * mix * k);
+            }
+          } catch (_) {}
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        }
+      }
       _musicaAccesa = false;
+      _modoRemoto = false;
+      _livelli[0] = _livelli[1] = 0;
       try { await _calma?.stop(); await _calda?.stop(); } catch (_) {}
+      try { for (final p in _piatti) { await p?.stop(); } } catch (_) {}
     });
   }
 
-  static Future<void> _volumi() => Future.wait([
-    _calma!.setVolume(_sbloccoInPrimoPiano ? 0 : .58 * (1 - .20 * _mix)),
-    _calda!.setVolume(_sbloccoInPrimoPiano ? 0 : .49 * _mix),
-  ]);
+  /// Volume dei brani del server: un po' più su quando sei vicino alla parola.
+  static double _volumeRemoto() => _sbloccoInPrimoPiano ? 0 : (.55 * (1 + .15 * _mix)).clamp(0.0, 1.0);
+
+  static Future<void> _volumi() async {
+    if (_modoRemoto) {
+      final v = _volumeRemoto();
+      await Future.wait([
+        for (var i = 0; i < 2; i++) if (_piatti[i] != null) _piatti[i]!.setVolume(v * _livelli[i]),
+      ]);
+      return;
+    }
+    await Future.wait([
+      _calma!.setVolume(_sbloccoInPrimoPiano ? 0 : .58 * (1 - .20 * _mix)),
+      _calda!.setVolume(_sbloccoInPrimoPiano ? 0 : .49 * _mix),
+    ]);
+  }
 
   static Future<void> primoPianoSblocco(bool attivo) async {
     _sbloccoInPrimoPiano = attivo;

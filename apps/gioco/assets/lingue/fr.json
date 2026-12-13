@@ -3171,5 +3171,7 @@
  "Sessione scaduta: accedi di nuovo.": "Session expirée : reconnecte-toi.",
  "Il forziere non si apre adesso: riprova tra poco.": "Le coffre ne s'ouvre pas pour l'instant : réessaie dans un moment.",
  "Ogni enigma di Solo accende una costellazione: ne manca una.": "Chaque énigme Solo allume une constellation : plus qu’une.",
- "Ogni enigma di Solo accende una costellazione: ne mancano {n}.": "Chaque énigme Solo allume une constellation : encore {n}."
+ "Ogni enigma di Solo accende una costellazione: ne mancano {n}.": "Chaque énigme Solo allume une constellation : encore {n}.",
+ "Musica creata con IA": "Musique créée avec l’IA",
+ "Alcuni brani di sottofondo sono creati con intelligenza artificiale (Suno, abbonamento con uso commerciale) e arrivano dal server.": "Certains morceaux d’ambiance sont créés avec l’intelligence artificielle (Suno, abonnement avec usage commercial) et proviennent du serveur."
 }

@@ -11,6 +11,7 @@ class SchermataCrediti extends StatelessWidget {
 
   static List<(String, String)> get voci => <(String, String)>[
     (tr("Musica e suoni"), tr("Musica originale composta per Allusive con i campioni strumentali di VSCO 2 Community Edition (Versilian Studios e collaboratori), CC0 1.0.")),
+    (tr("Musica creata con IA"), tr("Alcuni brani di sottofondo sono creati con intelligenza artificiale (Suno, abbonamento con uso commerciale) e arrivano dal server.")),
     (tr("Caratteri tipografici"), tr("DM Sans e Cormorant Garamond, SIL Open Font License 1.1.")),
     (tr("Parole e vettori nelle 6 lingue"), tr("Frequenze e vettori delle parole addestrati da noi con fastText (Facebook AI Research, licenza MIT) su testi della Leipzig Corpora Collection, CC BY. D. Goldhahn, T. Eckart, U. Quasthoff, «Building Large Monolingual Dictionaries at the Leipzig Corpora Collection: From 100 to 200 Languages», LREC 2012.")),
     (tr("Frasi usate per creare gli enigmi"), tr("Tatoeba (tatoeba.org), contributori di Tatoeba, CC BY 2.0 FR; UD Italian-MarkIT (Paccosi, Palmero Aprosio, Tonelli), CC BY 4.0.")),
