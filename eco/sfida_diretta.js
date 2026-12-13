@@ -12,9 +12,9 @@ export async function diretta(req,st,token) {
   if(u.pathname==='/api/admin/sfida-diretta'){
     if(!token || q.get('k')!==token) return erroreRotta(403);
     if(req.method==='POST'){
-      if(req.headers.get('origin')!==u.origin) return new Response(null,{status:403});
-      const v=(await req.formData()).get('attivo');
-      if(!['0','1'].includes(v)) return new Response(null,{status:400});
+      if(req.headers.get('origin')!==u.origin) return erroreRotta(403);
+      const v=(await req.formData().catch(()=>null))?.get('attivo');
+      if(!['0','1'].includes(v)) return erroreRotta(400);
       await st.transaction(tx=>salvaRegole(tx,key,{...base,attivo:v==='1'},'sfida',{attivo:false}));
       return Response.redirect(req.url,303);
     }

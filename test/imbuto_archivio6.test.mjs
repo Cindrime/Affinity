@@ -27,16 +27,5 @@ test('link pubblici storici, ospite, lingua e parametri ignorati',async()=>{
   const r=await worker.fetch(new Request('https://cindrime.eu/e/a%3C%22b'),a.env,{waitUntil(){}});
   assert.match(await r.text(),/affinity:\/\/enigma\/ab"/);
 });
-test('manifesto assente, vuoto, corrotto, vecchio e pesi nulli',async()=>{
-  const {archivioHttp,versioneRighe}=await import('../eco/archivio_affinita.js?prova6');
-  let file='';
-  const env={ASSETS:{fetch:async()=>new Response(file)},AFFINITY_PESI_4:'0,0,0,0'};
-  const leggi=(suffix='')=>archivioHttp(new Request('https://affinity.test/'),env,'/api/affinita/archivio'+suffix);
-  for(file of ['', '{', '{}','{"formato":0,"parti":[],"versione":"12345678-1"}']) assert.equal((await leggi()).status,503);
-  file=JSON.stringify({formato:1,versione:'12345678-2',firma:'abc',parti:[]});
-  const m=await (await leggi()).json();
-  assert.equal(m.pesiServer,null);
-  assert.equal(versioneRighe('abc',env),'abc');
-  assert.deepEqual(await (await leggi()).json(),m);
-  for(const x of ['/12345678-1/0','/12345678-2/0']) assert.equal((await leggi(x)).status,404);
-});
+// Prova sul manifesto tolta: scritta per la copia #246, main ha un controllo più severo (manifesto_archivio_5a.js).
+

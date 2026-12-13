@@ -5,7 +5,7 @@ import {crea} from './ambiente.mjs';
 for (const [caso,nome,atteso] of [
   ['vuoto','',''],['spazi','    ',''],['emoji','🌙','🌙'],
   ['spazi interni','  Ada  Luna  ','Ada  Luna'],
-  ['lungo','a'.repeat(5000),'a'.repeat(24)],
+  ['lungo','a'.repeat(5000),''],
   ['limite','b'.repeat(24),'b'.repeat(24)],
   ['emoji al limite','a'.repeat(22)+'🌙','a'.repeat(22)+'🌙']
 ]) test('Nome · '+caso,async()=>{
@@ -15,7 +15,8 @@ for (const [caso,nome,atteso] of [
   if(atteso) assert.equal(r.j.profilo.nome,atteso);
   const g=await a.giocatore('testluna');
   const p=await a.chiama('/api/acc/profilo',{token:g.token,corpo:{nome}});
-  assert.equal(p.status,nome&&!atteso?400:200);
+  // dal controllo server dei nomi (#259) un nome non valido si rifiuta anche nel profilo
+  assert.equal(p.status,atteso?200:400);
   if(p.status===200) assert.equal(p.j.profilo.nome,atteso||g.nick);
 });
 test('Nome · emoji a cavallo del limite',async t=>{

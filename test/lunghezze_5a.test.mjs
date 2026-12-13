@@ -10,7 +10,9 @@ test('limite meno uno, esatto e superato per tutti i campi',()=>{
       const prova=v=>controllaLunghezze(rotta,{[campo]:v});
       assert.equal(prova('a'.repeat(n-1)),null);
       assert.equal(prova('a'.repeat(n)),null);
-      assert.deepEqual(prova('a'.repeat(n-1)+'🌙'),{errore:'testo_troppo_lungo',campo,massimo:n});
+      // un'emoji conta 1, come nel campo di testo dell'app
+      assert.equal(prova('a'.repeat(n-1)+'🌙'),null);
+      assert.deepEqual(prova('a'.repeat(n)+'🌙'),{errore:'testo_troppo_lungo',campo,massimo:n});
       assert.equal(prova(['a']).errore,'testo_non_valido');
     }
   }

@@ -36,7 +36,7 @@ export async function impostazioni(st,req,b,token) {
   if (!token || req.headers.get("x-admin")!==token) return erroreRotta(403, {}, req);
   if (req.method==="POST") {
     const campo = b?.messaggi !== undefined ? "messaggi" : "attivo";
-    if (typeof b?.[campo]!=="boolean") return new Response(null,{status:400});
+    if (typeof b?.[campo]!=="boolean") return erroreRotta(400, {}, req);
     await st.transaction(async tx=>{
       const prima=await tx.get(key);
       const cfg=prima?.versione===1 ? prima : {versione:1,attivo:false};

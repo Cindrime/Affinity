@@ -3737,7 +3737,7 @@ async function pbkdf(pw, salt) {
   const k = await crypto.subtle.importKey("raw", enc(pw), "PBKDF2", false, ["deriveBits"]);
   return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 100000 }, k, 256));
 }
-const pulisciNome = (n) => String(n || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 24);
+const pulisciNome = (n) => Array.from(String(n || "").replace(/[<>\u0000-\u001f]/g, "").trim()).slice(0, 24).join("");
 // parole offensive: vietate nei nickname e filtrate dai testi
 const PAROLE_VIETATE = /(cazz|merd|troia|puttan|stronz|vaffanc|coglion|froci|nazis|hitler|mussolin|porcodio|dioporc|porcamadonn|bastard|zoccol|suicid|porno|stupr|pedofil|vagin|sborr|minchi|terron|ricchion|negro$|negri$)/;
 const okNick = async (st,n) => /^[a-z0-9_.]{3,16}$/.test(n) && !await offensivo(st,n,PAROLE_VIETATE);
@@ -5041,7 +5041,7 @@ export class Utenti extends DurableObject {
       const periodo = tipo === "settimana" ? settimana() : tipo === "mese" ? oggiRoma().slice(0, 7) : "";
       const ck = "cl-" + tipo, c = this.cache.get(ck);
       let tutti;
-      const slot = await lettura(st,"classifica",tipo,["mese","settimana"].includes(tipo) ? oggiRoma() : tipo,Date.now());
+      const slot = await lettura(st,"classifica",tipo,["mese","settimana"].includes(tipo) ? periodo : tipo,Date.now());
       if (slot?.valore) tutti = slot.valore;
       else if (!slot && c && c.periodo === periodo && Date.now() - c.t < 60000) tutti = c.valori;
       else {

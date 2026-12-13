@@ -65,15 +65,15 @@ export async function adminBadge(req, st, token, env) {
   const url = new URL(req.url);
   if (!token || url.searchParams.get('k')!==token) return erroreRotta(403);
   if (req.method==='POST') {
-    if (req.headers.get('origin')!==url.origin) return new Response(null,{status:403});
+    if (req.headers.get('origin')!==url.origin) return erroreRotta(403);
     const form = await req.formData().catch(()=>null);
     if (form?.get('azione')==='assegna') {
-      if (form.get('confermo')!=='si') return new Response(null,{status:400});
-      if (!await retroAttivo(st)) return new Response(null,{status:403});
+      if (form.get('confermo')!=='si') return erroreRotta(400);
+      if (!await retroAttivo(st)) return erroreRotta(403);
       return assegna(st,env);
     }
     const valore = form?.get('attivo');
-    if (!['0','1'].includes(valore)) return new Response(null,{status:400});
+    if (!['0','1'].includes(valore)) return erroreRotta(400);
     await st.transaction(tx=>salvaRegole(tx,config,{version:1,attivo:valore==='1'},'badge',{attivo:false}));
     return Response.redirect(req.url,303);
   }

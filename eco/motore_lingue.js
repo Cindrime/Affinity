@@ -84,8 +84,8 @@ export async function percentualeLingua(env, lingua, soluzione, tentativo) {
 /** /api/motore/<xx>/vocabolario.txt|vettori.bin: i file del motore per l'app (si scaricano una volta). */
 export async function fileMotore(env, percorso) {
   const m = /^\/api\/motore\/([a-z]{2})\/(vocabolario\.txt|vettori\.bin)$/.exec(percorso);
-  if (!m || !LINGUE_MOTORE.includes(m[1])) return new Response('non trovato', { status: 404 });
-  let r; try { r = await env.ASSETS.fetch(new Request('https://affinity.invalid/data/motore/' + m[1] + '/' + m[2])); } catch { return new Response(null, {status:503,headers:{'retry-after':'60'}}); }
-  if (!r.ok) return new Response('non trovato', { status: 404 });
+  if (!m || !LINGUE_MOTORE.includes(m[1])) return erroreRotta(404);
+  let r; try { r = await env.ASSETS.fetch(new Request('https://affinity.invalid/data/motore/' + m[1] + '/' + m[2])); } catch { return erroreRotta(503, {'retry-after':'60'}); }
+  if (!r.ok) return erroreRotta(404);
   return new Response(r.body, { headers: { 'content-type': m[2].endsWith('.txt') ? 'text/plain; charset=utf-8' : 'application/octet-stream', 'cache-control': 'public, max-age=86400' } });
 }

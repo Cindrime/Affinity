@@ -4,7 +4,7 @@ import {crea} from './ambiente.mjs';
 
 const contratti={
   'enigmi':'enigmi n scartati totale',
-  'categorie':'conteggi proposte senzaCategoria',
+  'categorie':'conteggi parole proposte senzaCategoria tassonomia',
   'casi':'casi',
   'casi-lingue':'casi file salvate',
   'versione':'versione',

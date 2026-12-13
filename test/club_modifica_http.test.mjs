@@ -47,7 +47,10 @@ test("Motto del Club via HTTP: permessi, limite del testo e stato al secondo acc
 
   const motto = "Parole, ação e idee. ".repeat(5);
   assert.ok(motto.length > 80);
-  const modifica = await api("club-modifica", vice.token, { motto });
+  // dal #327 il server rifiuta i testi oltre il limite (l'app li ferma già a 80 caratteri)
+  const troppo = await api("club-modifica", vice.token, { motto });
+  assert.equal(troppo.status, 400);
+  const modifica = await api("club-modifica", vice.token, { motto: motto.slice(0, 80) });
   assert.equal(modifica.status, 200);
   assert.equal(modifica.j.club.motto, motto.slice(0, 80));
   assert.deepEqual(modifica.j.club.diario, prima.diario);
@@ -60,7 +63,7 @@ test("Motto del Club via HTTP: permessi, limite del testo e stato al secondo acc
   assert.notEqual(accesso.j.token, vice.token);
   const rilettura = await club(accesso.j.token, "pt-BR");
   assert.equal(rilettura.motto, modifica.j.club.motto);
-  const reinvio = await api("club-modifica", accesso.j.token, { motto }, "pt-BR");
+  const reinvio = await api("club-modifica", accesso.j.token, { motto: motto.slice(0, 80) }, "pt-BR");
   assert.equal(reinvio.status, 200);
   assert.equal(reinvio.j.club.motto, rilettura.motto);
   assert.equal(reinvio.j.club.sigla, prima.sigla);
