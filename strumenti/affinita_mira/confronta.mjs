@@ -1,5 +1,5 @@
 // Confronta i punteggi di Mira (4 criteri, pesi del documento) con il modello attuale e il modello a 4 pesi.
-// Uso: node strumenti/affinita_mira/confronta.mjs risultati.jsonl
+// Uso: node strumenti/affinita_mira/confronta.mjs [punteggi_mira_20.json | risultati.jsonl]
 import { readFileSync } from 'node:fs';
 const A = new URL('../../', import.meta.url).pathname;
 const { rigaPercentuali } = await import(A + 'eco/affinita.js');
@@ -7,10 +7,13 @@ const { caricaModello, evidenze } = await import(A + 'strumenti/affinita_4pesi/d
 const P = [54.2, 38.5, 1, 6.3];
 const m = caricaModello();
 const sol = JSON.parse(readFileSync(new URL('../affinita_4pesi/soluzioni20.json', import.meta.url)));
-const mira = {};
-for (const r of readFileSync(process.argv[2], 'utf8').split('\n').filter(Boolean)) {
-  const d = JSON.parse(r); (mira[d.s] ||= {})[d.w] = d.crit.reduce((t, c, i) => t + c * P[i], 0) / 100;
-}
+const file = process.argv[2] || new URL('punteggi_mira_20.json', import.meta.url).pathname;
+let mira = {};
+if (file.endsWith('.jsonl')) {
+  for (const r of readFileSync(file, 'utf8').split('\n').filter(Boolean)) {
+    const d = JSON.parse(r); (mira[d.s] ||= {})[d.w] = d.crit.reduce((t, c, i) => t + c * P[i], 0) / 100;
+  }
+} else mira = JSON.parse(readFileSync(file, 'utf8')); // già combinati coi pesi, arrotondati
 const fmt = x => Number.isNaN(x) || x === undefined ? '–' : x.toFixed(1).replace('.', ',');
 const media = a => a.reduce((x, y) => x + y, 0) / a.length;
 const tot = { attuale: [0, 0, [], []], quattro: [0, 0, [], []], mira: [0, 0, [], []] };
