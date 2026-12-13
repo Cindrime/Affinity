@@ -1,4 +1,3 @@
-import {registro,osserva} from './registro6.js';
 // Punto d’ingresso del Worker. Le avventure usano le classi e i dati esistenti
 // (stessi nomi dei Durable Object e stessi ID), con rotte editoriali dedicate.
 import { percorsoUtente } from './percorsi.js';
@@ -7,6 +6,7 @@ import { fileMotore } from './motore_lingue.js';
 import principale, { Utenti as Account } from '../worker.js';
 import { progresso, registraTappa } from './avventure.js';
 import { rotteAspetto, cronTemi } from './aspetto.js';
+import {registro,osserva} from './registro6.js';
 import { copertineCasi, immagineCaso } from './copertine_casi.js';
 import { ricordaLingua } from './diario_lingue.js';
 export { Raccolta, Archivio, Verifica } from '../worker.js';
@@ -28,9 +28,9 @@ function raccolta(env, percorso, corpo) {
 export class Utenti extends Account {
   async fetch(req) {
     const url = new URL(req.url), rotta = url.pathname;
-    if (['/api/admin/errori','/interno/errore6'].includes(rotta)) return registro(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     const editor = admin.get(rotta), tappa = rotta === '/api/acc/espansione-tappa';
     const catalogo = rotta === '/api/acc/espansioni', rimuovi = rotta === '/api/acc/elimina-account';
+    if (['/api/admin/errori','/interno/errore6'].includes(rotta)) return registro(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     if (!editor && !tappa && !catalogo && !rimuovi) return super.fetch(req);
     if (editor && req.method !== editor[0] || tappa && req.method !== 'POST') return no('Metodo non consentito.', 405);
     const sessione = await this.sessione(req);
