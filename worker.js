@@ -1,3 +1,4 @@
+import {sfidaGiorno} from "./eco/sfide_giorno_5a.js";
 import {traguardiPosta} from './eco/traguardi_posta_5a.js';
 import {bonusOrario} from './eco/bonus_orario_5a.js';
 import {riepilogoMotivi} from './eco/motivi_segnalazioni_5a.js';
@@ -4354,6 +4355,7 @@ export class Utenti extends DurableObject {
     if (p === "io") return J({ profilo: {...this.pub(s.u),...statoVisibile(await statiProfilo(st),s.u)}, salvataggio: (await st.get("d:" + s.id)) || null, economia: EcoL.vista(await EcoL.leggi(st, s.id)) });
     {
       const ECO = { "affinita-tentativo": () => req.method === "POST" ? EcoU.affinitaTentativo(cx,b) : J({errore:"Usa POST."},405),
+        "sfida-giorno": () => sfidaGiorno(cx,req.method,b,b.lingua || u.searchParams.get("lingua") || s.u.lingua),
         "qualificazione-iscriviti": () => req.method === "POST" ? EcoU.qualificazioneIscriviti(cx,b) : J({errore:"Usa POST."},405),
         "finale-iscriviti": () => req.method === "POST" ? EcoU.finaleIscriviti(cx, b) : J({errore: "Usa POST."}, 405),
         "collezione-mondiale": () => EcoU.collezioneMondiale(cx),
