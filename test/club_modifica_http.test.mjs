@@ -45,11 +45,16 @@ test("Motto del Club via HTTP: permessi, limite del testo e stato al secondo acc
   assert.equal(dopoErrore.motto, mottoIniziale);
   assert.equal(dopoErrore.sigla, prima.sigla);
 
-  const motto = "Parole, ação e idee. ".repeat(5);
-  assert.ok(motto.length > 80);
+  const troppo = "Parole, ação e idee. ".repeat(5);
+  assert.ok(troppo.length > 80);
+  // Dal 13/12 (#327) un motto oltre 80 caratteri è rifiutato invece che tagliato.
+  const rifiuto = await api("club-modifica", vice.token, { motto: troppo });
+  assert.equal(rifiuto.status, 400);
+  assert.equal(rifiuto.j.campo, "motto");
+  const motto = troppo.slice(0, 80);
   const modifica = await api("club-modifica", vice.token, { motto });
   assert.equal(modifica.status, 200);
-  assert.equal(modifica.j.club.motto, motto.slice(0, 80));
+  assert.equal(modifica.j.club.motto, motto);
   assert.deepEqual(modifica.j.club.diario, prima.diario);
 
   const accesso = await api("entra", undefined, {

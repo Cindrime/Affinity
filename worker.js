@@ -4218,9 +4218,9 @@ export class Utenti extends DurableObject {
       return J({ ok: true, a: ids.length });
     }
     if (p === "registra") {
-      if (!(await nomeValido6(st,b.nome))) return J({errore:"Scegli un nome."},400);
       const erroreTesto = controllaLunghezze(p,b);
       if (erroreTesto) return J(erroreTesto,400);
+      if (!(await nomeValido6(st,b.nome))) return J({errore:"Scegli un nome."},400);
       const email = String(b.email || "").trim().toLowerCase(), nick = String(b.nick || "").trim().toLowerCase(), nome = pulisciNome(b.nome), pw = String(b.password || "");
       if (!okMail(email)) return J({ errore: "Email non valida." }, 400);
       if (pw.length < 8 || pw.length > 100) return J({ errore: "La password deve avere almeno 8 caratteri." }, 400);
@@ -4508,7 +4508,8 @@ export class Utenti extends DurableObject {
       if (ECO[p]) return await ECO[p]();
     }
     if (p === "profilo") {
-      if (b.nome != null && !(await nomeValido6(st,b.nome))) return J({errore:"Scegli un nome."},400);
+      // nome vuoto = resta quello di prima; un nome scritto passa dal controllo dei nomi (#259)
+      if (b.nome && !(await nomeValido6(st,b.nome))) return J({errore:"Scegli un nome."},400);
       const frasi = await statiProfilo(st);
       if (frasi && Object.hasOwn(b,"statoId")) {
         if (b.statoId === null) delete s.u.statoId;
