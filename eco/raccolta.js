@@ -1,3 +1,4 @@
+import * as Interruttori from "./interruttori.js";
 import { applicaRevisione, enigmi as base, soluzioneClassica, percorsi, internazionale } from './percorsi.js';
 import * as Avventure from './avventure.js';
 // Lato Raccolta (contenuti): espansioni di Surrexi e coda delle proposte dei giocatori.
@@ -643,7 +644,10 @@ export async function rotte(rac, pth, req, token, ora) {
     case "espansione-modifica": return R(await modifica(st, String(b.id || ""), b, chi));
     case "espansione-pubblica": return R(await pubblica(st, String(b.id || ""), chi));
     case "espansione-ritira": return R(await ritira(st, String(b.id || ""), chi, b.motivo));
-    case "espansioni-auto": { const c = { auto: !!b.auto, da: chi, t: new Date(ora).toISOString() }; await st.put("cfg:espansioni", c); return R({ ok: true, ...c }); }
+    // 13/12: si conserva «pubblicaDaSola» (prima accendere/spegnere le bozze automatiche la rimetteva accesa)
+    case "espansioni-auto": { const c = { ...((await st.get("cfg:espansioni")) || {}), auto: !!b.auto, da: chi, t: new Date(ora).toISOString() }; await st.put("cfg:espansioni", c); return R({ ok: true, ...c }); }
+    // Interruttori del pannello admin (eco/interruttori.js): legge e cambia quelli salvati nella Raccolta
+    case "interruttori": return Interruttori.nelDO(st, "raccolta", req, b, ora);
     // ---- parole sconosciute (refusi 5)
     case "parole-segnala": return R(await Parole.segnala(st, b, ora));
     case "parole-sconosciute": return R(await Parole.elenco(st, Math.max(1, +(u.searchParams.get("min") || Parole.SOGLIA_GIOCATORI)), u.searchParams.get("stato") || "nuova"));

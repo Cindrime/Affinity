@@ -375,11 +375,11 @@ void main() {
     await foto('7a_admin_catalogo');
     await apriAdmin('Segnalati');
     await foto('7b_admin_segnalati');
-    await apriAdmin('Pagella', gruppo: 'Controllo e qualità');
+    await apriAdmin('Pagella', gruppo: 'Numeri e qualità');
     await foto('7d_admin_pagella');
-    await apriAdmin('Numeri', gruppo: 'Controllo e qualità');
+    await apriAdmin('Numeri', gruppo: 'Numeri e qualità');
     await foto('7c_admin_numeri');
-    await apriAdmin('Giocatori e regali', gruppo: 'Community');
+    await apriAdmin('Giocatori e regali', gruppo: 'Giocatori');
     await foto('8_admin_regali');
 
     await tester.pumpWidget(MaterialApp(
