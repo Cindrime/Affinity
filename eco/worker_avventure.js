@@ -29,7 +29,7 @@ export class Utenti extends Account {
   async fetch(req) {
     const url = new URL(req.url), rotta = url.pathname;
     const editor = admin.get(rotta), tappa = rotta === '/api/acc/espansione-tappa';
-    if (rotta==='/salute') return salute(req,this.ctx.storage);
+    if (rotta==='/salute') return salute(req,this.ctx.storage,this.env.ARCHIVIO);
     const catalogo = rotta === '/api/acc/espansioni', rimuovi = rotta === '/api/acc/elimina-account';
     if (!editor && !tappa && !catalogo && !rimuovi) return super.fetch(req);
     if (editor && req.method !== editor[0] || tappa && req.method !== 'POST') return no('Metodo non consentito.', 405);
