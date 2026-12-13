@@ -8,3 +8,4 @@ Ora UTC | Voce | Esito | PR
 13:39 | 4 | 18 voci, comandi e pagina web. Eventi in arrivo. | [#212](https://github.com/Cindrime/Affinity/pull/212)
 13:40 | 5-R1 | 18 accessi negati senza dati personali, 199 test superati. | [#214](https://github.com/Cindrime/Affinity/pull/214)
 13:42 | 5-R5/R6/R7/R13/R14/R15 | Rapporti completati, da valutare impronte dei dispositivi e indizio francese. | [#215](https://github.com/Cindrime/Affinity/pull/215)
+13:43 | 5-R11 | CONFLITTO con 5A: [worker.js](https://github.com/Cindrime/Affinity/blob/main/worker.js#L6139) · eliminare estraiJson, senza chiamate trovate. File già modificato da 5A, lasciato invariato. | —
