@@ -1,3 +1,4 @@
+import {limite_club,massimoClub} from './eco/limite_club_5a.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -4738,7 +4739,7 @@ export class Utenti extends DurableObject {
       return J({ attivita: out.slice(0, 40) });
     }
     // ---- club: tutto in club() (vedi sotto)
-    if (p === "club" || p.startsWith("club-")) return await this.club(p, b, s);
+    if (p === "club" || p.startsWith("club-")) return await this.club(p, b, s, req.headers.get("accept-language"));
     // ---- idea 33: leghe settimanali da 30 giocatori di livello simile
     if (p === "lega-partita") {
       const sett = settimana(), oggi = oggiRoma(), dk = "lgd:" + oggi + ":" + s.id, fatte = (await st.get(dk)) || 0;
@@ -5616,7 +5617,8 @@ export class Utenti extends DurableObject {
     };
   }
   // ---- tutte le richieste dei club
-  async club(p, b, s) {
+  async club(p, b, s, linguaRichiesta) {
+    const linguaClub = b.lingua || linguaRichiesta?.slice(0,2).toLowerCase() || s.u.lingua;
     const st = this.ctx.storage;
     await this.chiudiClub();
     let c = await this.clubDi(s.id);
@@ -5641,8 +5643,9 @@ export class Utenti extends DurableObject {
     }
     if (p === "club-cerca") {
       const t = String(b.testo || "").trim().toLowerCase();
+      const posti = b.posti ? await massimoClub(st) : 30;
       const l = (await this.clubClassifica()).filter((x) => (!t || x.nome.toLowerCase().includes(t) || (x.sigla || "").toLowerCase() === t)
-        && (!b.aperti || x.aperto) && (!b.posti || x.membri < 30) && (!b.livello || (x.livello || 1) >= +b.livello));
+        && (!b.aperti || x.aperto) && (!b.posti || x.membri < posti) && (!b.livello || (x.livello || 1) >= +b.livello));
       return J({ ok: true, risultati: l.slice(0, 40) });
     }
     if (p === "club-crea" || p === "club-entra") {
@@ -5661,6 +5664,8 @@ export class Utenti extends DurableObject {
         if (!x) return no("Club non trovato.", 404);
         x = this.clubNorm(x);
         const invitato = ((await st.get("cli:" + s.id)) || []).find((i) => i.club.toLowerCase() === nome.toLowerCase() && Date.now() - i.t < 7 * 86400000);
+        const erroreLimite = await limite_club(st,x.membri.length + 1,linguaClub);
+        if (erroreLimite) return no(erroreLimite,409);
         if (x.membri.length >= 30) return no("Il club è pieno (30 giocatori).", 409);
         if (!invitato) {
           const liv = await this.livelloGiocatore(s.id), due = (await st.get("de:" + s.id)) || 1000;
@@ -5736,6 +5741,8 @@ export class Utenti extends DurableObject {
       c.richieste = c.richieste.filter((x) => x !== r);
       if (p === "club-accetta") {
         if (await st.get("ucl:" + r.id)) return no("Nel frattempo è entrato in un altro club.", 409);
+        const erroreLimite = await limite_club(st,c.membri.length + 1,linguaClub);
+        if (erroreLimite) return no(erroreLimite,409);
         if (c.membri.length >= 30) return no("Il club è pieno.", 409);
         c.membri.push(r.id); c.ingresso[r.id] = new Date().toISOString(); await st.put("ucl:" + r.id, c.nome);
         this.clubDiario(c, "@" + r.nick + " è entrato nel club");
@@ -5892,7 +5899,10 @@ export class Utenti extends DurableObject {
     if (p === "club-fusione") {
       if (!capo) return no("Solo il capo propone una fusione.", 403);
       const x = await st.get("cl:" + String(b.nome || "").toLowerCase()); if (!x || x.nome === c.nome) return no("Club non trovato.", 404);
-      const t = this.clubNorm(x); if (t.membri.length + c.membri.length > 30) return no("Insieme superereste i 30 giocatori.", 409);
+      const t = this.clubNorm(x);
+      const erroreLimite = await limite_club(st,t.membri.length + c.membri.length,linguaClub);
+      if (erroreLimite) return no(erroreLimite,409);
+      if (t.membri.length + c.membri.length > 30) return no("Insieme superereste i 30 giocatori.", 409);
       t.fusione = { da: c.nome, t: Date.now() }; await this.clubSalva(t);
       await this.regalo(t.capo, { messaggio: "Il club «" + c.nome + "» propone di unirsi al vostro club. Rispondi dalla sezione Club." });
       return await fine({ proposta: true });
@@ -5902,6 +5912,8 @@ export class Utenti extends DurableObject {
       const x = await st.get("cl:" + c.fusione.da.toLowerCase()); const da = c.fusione.da; c.fusione = null;
       if (b.si && x) {
         const o = this.clubNorm(x);
+        const erroreLimite = await limite_club(st,o.membri.length + c.membri.length,linguaClub);
+        if (erroreLimite) return no(erroreLimite,409);
         if (o.membri.length + c.membri.length > 30) return no("Insieme superereste i 30 giocatori.", 409);
         for (const id of o.membri) { c.membri.push(id); c.ingresso[id] = o.ingresso[id]; c.totMembri[id] = o.totMembri[id] || 0; await st.put("ucl:" + id, c.nome); }
         c.vice = [...new Set([...c.vice, o.capo])].slice(0, 3); c.xp += Math.floor(o.xp / 2); c.cassa += o.cassa; c.tot.parole += o.tot.parole;
@@ -7957,6 +7969,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       const html = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><meta name=robots content=noindex><title>Allusive admin</title><style>body{font:15px system-ui;background:#09091a;color:#f8f3ff;padding:14px;max-width:1100px;margin:auto}h1,h2{font-family:Georgia,serif;color:#ffefc9;font-weight:600}.box{border:1px solid #b68b57;border-radius:16px;padding:14px;background:#16132d;margin:12px 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #2e2860;padding:8px;text-align:left;vertical-align:top}th{color:#e9c88d}small{color:#c0bbda}label{display:block;margin:8px 0 4px;color:#c0bbda}select,input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #4e4392;background:#110e26;color:#f8f3ff;font-size:15px}button{margin-top:12px;padding:12px 18px;border:1px solid #ffdf9a;border-radius:12px;background:linear-gradient(#f9e3b1,#c69755);color:#21132a;font-weight:800;font-size:16px;cursor:pointer}.ok{background:#1e3a2c;border:1px solid #66e9ae;padding:10px;border-radius:10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.scroll{overflow-x:auto}</style>" +
         "<a style=\"color:#ffefc9\" href=\"/api/admin/eventi?k=" + encodeURIComponent(TOKEN) + "\">Calendario eventi</a>" +
         "<a href='/api/admin/sfida-diretta?k=" + e(encodeURIComponent(TOKEN)) + "'>Sfida diretta</a>" +
+        "<a href='/api/admin/limite-club?k=" + e(encodeURIComponent(TOKEN)) + "'>Numero massimo di membri del Club</a>" +
         "<h1>Allusive · Account (" + d.totale + ")</h1>" + (avviso ? "<p class=ok>" + e(avviso) + "</p>" : "") +
         "<div class=box><h2>🎁 Manda un regalo</h2><form method=post><div class=grid><div><label>A chi</label><select name=nick>" + scelte + "</select></div><div><label>Monete</label><input name=monete type=number min=0 max=100000 value=100></div><div><label>Gettoni indizio</label><input name=gettoni type=number min=0 max=100 value=0></div><div><label>Scudi serie (max 3)</label><input name=scudi type=number min=0 max=3 value=0></div><div><label>Oggetto (facoltativo)</label><select name=oggetto>" + oggetti + "</select></div></div><label>Messaggio (facoltativo)</label><input name=messaggio maxlength=140 placeholder='Grazie per giocare ad Allusive!'><button>Invia regalo</button></form></div>" +
         await Fasce.pannello(ut,TOKEN) +

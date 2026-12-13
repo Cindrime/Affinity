@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "attivo": false,
+  "massimo": 30,
+  "testi": {
+    "it": "Il Club può avere al massimo {n} membri.",
+    "en": "The Club can have up to {n} members.",
+    "es": "El Club admite un máximo de {n} miembros.",
+    "fr": "Le Club peut accueillir jusqu’à {n} membres.",
+    "de": "Der Club kann höchstens {n} Mitglieder haben.",
+    "pt-BR": "O Club pode ter até {n} membros."
+  }
+}
