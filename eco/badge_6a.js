@@ -1,3 +1,4 @@
+import {erroreRotta} from './errore_rotta.js';
 import {salvaRegole} from './registro_regole.js';
 import dati from './badge_6a.json' with {type:'json'};
 
@@ -60,7 +61,7 @@ export function piazzamento(posizione) {
 }
 export async function adminBadge(req, st, token, env) {
   const url = new URL(req.url);
-  if (!token || url.searchParams.get('k')!==token) return new Response(null,{status:403});
+  if (!token || url.searchParams.get('k')!==token) return erroreRotta(403);
   if (req.method==='POST') {
     if (req.headers.get('origin')!==url.origin) return new Response(null,{status:403});
     const form = await req.formData().catch(()=>null);
@@ -74,7 +75,7 @@ export async function adminBadge(req, st, token, env) {
     await st.transaction(tx=>salvaRegole(tx,config,{version:1,attivo:valore==='1'},'badge',{attivo:false}));
     return Response.redirect(req.url,303);
   }
-  if (req.method!=='GET') return new Response(null,{status:405});
+  if (req.method!=='GET') return erroreRotta(405);
   const totali = Object.fromEntries(Object.keys(regole).map(k=>[k,0]));
   const ora = Date.now();
   let startAfter;

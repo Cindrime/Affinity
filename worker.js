@@ -1,3 +1,4 @@
+import {erroreRotta} from "./eco/errore_rotta.js";
 import {sfidaGiorno} from "./eco/sfide_giorno_5a.js";
 import {rapportoAttivi} from "./eco/attivi_csv_5a.js";
 import {creaControllo,accessi as accessiLimitati,pannelloVelocita} from "./eco/velocita_rotte_5a.js";
@@ -6774,7 +6775,7 @@ const Principale = {
       return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/diario", { method: req.method, headers, body: req.method === "POST" ? await req.text() : undefined }));
     }
     if (u.pathname === "/api/diario-lingue") {
-      if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
+      if (u.searchParams.get("k") !== TOKEN) return erroreRotta(403,{},req);
       return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/diario-lingue" + u.search, { method: req.method === "POST" ? "POST" : "GET" }));
     }
     if (u.pathname === "/api/diario-dati") {
@@ -6820,9 +6821,9 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       return J(Imbuto.associazioneApple());
     }
     if (u.pathname === "/api/imbuto/link" && req.method === "POST") {
-      if (+(req.headers.get("content-length") || 0) > 200) return new Response("grande", { status: 413 });
+      if (+(req.headers.get("content-length") || 0) > 200) return erroreRotta(413);
       let b = {}; try { b = JSON.parse(await req.text()); } catch (e) {}
-      if (!Imbuto.CLIC.includes(b.cosa)) return J({ errore: "cosa" }, 400);
+      if (!Imbuto.CLIC.includes(b?.cosa)) return erroreRotta(400);
       return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/imbuto-int/link", { method: "POST", body: JSON.stringify({ cosa: b.cosa }) }));
     }
     if (u.pathname === "/api/difficolta/ricostruisci" && req.method === "POST") {

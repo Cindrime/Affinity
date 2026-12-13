@@ -1,3 +1,4 @@
+import {erroreRotta} from './errore_rotta.js';
 import {salvaRegole} from './registro_regole.js';
 import {orariQualificazioni} from "./qualificazioni.js";
 
@@ -32,7 +33,7 @@ export async function calendario(st,ora,fuso) {
 }
 
 export async function impostazioni(st,req,b,token) {
-  if (!token || req.headers.get("x-admin")!==token) return new Response(null,{status:403});
+  if (!token || req.headers.get("x-admin")!==token) return erroreRotta(403, {}, req);
   if (req.method==="POST") {
     const campo = b?.messaggi !== undefined ? "messaggi" : "attivo";
     if (typeof b?.[campo]!=="boolean") return new Response(null,{status:400});
