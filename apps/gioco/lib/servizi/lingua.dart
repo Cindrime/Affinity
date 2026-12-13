@@ -11,6 +11,7 @@
 /// lingua che non abbiamo si parte in inglese) e si cambia in Impostazioni → Lingua.
 library;
 import 'versione_catalogo.dart';
+import 'singolari_6a.dart';
 import 'aspetto_remoto.dart' show AspettoRemoto;
 
 import 'dart:convert';
@@ -121,7 +122,7 @@ class Lingua {
   }
 
   static String traduci(String italiano, [Map<String, Object?>? valori]) {
-    var s = AspettoRemoto.testo(codice.value, italiano) ?? _testi[italiano] ?? italiano;
+    var s = AspettoRemoto.testo(codice.value, italiano) ?? testoBadge(codice.value, italiano, valori?['n']) ?? _testi[italiano] ?? italiano;
     if (valori != null && valori.isNotEmpty) {
       s = s.replaceAllMapped(RegExp(r'\{(\w+)\}'), (m) {
         final k = m.group(1)!;
