@@ -6,7 +6,8 @@ import {readFileSync} from 'node:fs';
 const campi=s=>(s.match(/\{[\p{L}\d_]+\}/gu)??[]).sort();
 const lingue=['de','en','es','fr','pt'];
 const cataloghi=lingue.map(l=>JSON.parse(readFileSync(new URL('../apps/gioco/assets/lingue/'+l+'.json',import.meta.url),'utf8')));
-const chiavi=new Set(cataloghi.flatMap(Object.keys));
+// «@meta» (versione del catalogo, #395) non è una frase da tradurre.
+const chiavi=new Set(cataloghi.flatMap(Object.keys).filter(k=>!k.startsWith('@')));
 
 test('Il confronto tollera il riordino e rileva ripetizioni e aggiunte',()=>{
   assert.deepEqual(campi('{n} {nome}'),campi('{nome} {n}'));

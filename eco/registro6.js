@@ -1,3 +1,4 @@
+import {solaLettura} from './sola_lettura_5a.js';
 const key='registro:errori:v1';
 export async function registro(req,st,token){
   const u=new URL(req.url);
@@ -9,6 +10,8 @@ export async function registro(req,st,token){
     return new Response(null,{status:403});
   const {stato,area}=await req.json();
   if(!Number.isInteger(stato)||stato<500||stato>599||!['account','gestione','altro'].includes(area)) return new Response(null,{status:400});
+  // In «Sola lettura» il server non scrive nulla, nemmeno il registro errori.
+  if(await solaLettura(st)) return new Response(null,{status:204});
   await st.transaction(async tx=>{
     const righe=await tx.get(key)||[];
     await tx.put(key,[{minuto:Math.floor(Date.now()/60000),area,stato},...righe.slice(0,99)]);
