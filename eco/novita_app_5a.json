@@ -1,0 +1,11 @@
+{
+  "version":1,
+  "attivo":false,
+  "novita":[
+    {"versione":"1.26.2","testi":{"it":"Il nome Allusive si veste di una nuova orbita.","en":"A new orbit frames the Allusive name.","es":"Una nueva órbita rodea el nombre de Allusive.","fr":"Une nouvelle orbite entoure le nom Allusive.","de":"Eine neue Umlaufbahn umrahmt den Namen Allusive.","pt-BR":"Uma nova órbita envolve o nome Allusive."}},
+    {"versione":"1.26.1","testi":{"it":"SURREXI ti guida in Allusive.","en":"SURREXI guides you through Allusive.","es":"SURREXI te guía por Allusive.","fr":"SURREXI te guide dans Allusive.","de":"SURREXI führt dich durch Allusive.","pt-BR":"SURREXI guia você pelo Allusive."}},
+    {"versione":"1.26.0","testi":{"it":"Affinity cambia nome e diventa Allusive.","en":"Affinity is now called Allusive.","es":"Affinity ahora se llama Allusive.","fr":"Affinity devient Allusive.","de":"Affinity heißt jetzt Allusive.","pt-BR":"Affinity agora se chama Allusive."}},
+    {"versione":"1.25.1","testi":{"it":"Scopri il nuovo tavolo Party.","en":"Discover the new Party table.","es":"Descubre la nueva mesa de Party.","fr":"Découvre la nouvelle table Party.","de":"Entdecke den neuen Party-Tisch.","pt-BR":"Conheça a nova mesa do Party."}},
+    {"versione":"1.25.0","testi":{"it":"Sfida i nuovi rivali competitivi.","en":"Take on new competitive rivals.","es":"Enfréntate a nuevos rivales competitivos.","fr":"Défie de nouveaux adversaires de taille.","de":"Miss dich mit neuen starken Gegnern.","pt-BR":"Enfrente novos rivais competitivos."}}
+  ]
+}
