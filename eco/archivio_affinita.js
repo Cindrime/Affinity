@@ -4,6 +4,7 @@
 // è diversa da quella che ha, scarica le parti da GET /api/affinita/archivio/<versione>/<0|1|motivi>.
 // I file sono quelli che strumenti/web/prepara.mjs mette tra gli asset a ogni deploy del Worker
 // (dalla stessa apps/gioco/assets/dati/affinita.bin, rigenerata con strumenti/prepara_percentuali.mjs).
+import { controllaManifesto } from './manifesto_archivio_5a.js';
 import { pesi4 } from './affinita.js';
 
 const BASE = '/gioco/assets/assets/dati/';
@@ -15,9 +16,7 @@ async function leggiManifesto(env) {
     manifestoInCorso = (async () => {
       const r = await env.ASSETS.fetch(new Request('https://affinity.invalid' + BASE + 'affinita-archivio.json'));
       if (!r.ok) throw Error('Manifesto archivio non disponibile');
-      const m = await r.json();
-      if (m?.formato !== 1 || typeof m.versione !== 'string' || !Array.isArray(m.parti)) throw Error('Manifesto archivio non valido');
-      return m;
+      return controllaManifesto(await r.json());
     })().catch((e) => { manifestoInCorso = null; throw e; });
   }
   return manifestoInCorso;

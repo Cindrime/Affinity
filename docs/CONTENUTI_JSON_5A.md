@@ -13,6 +13,12 @@ Su `main` al commit `8d925c01` ci sono 513 file JSON. L’[indice iniziale](http
 
 Il server accetta anche la chiave storica `versione` nei contenuti scaricati. Se sono presenti entrambe devono coincidere. Per le liste l’indice indica il formato atteso e il lettore controlla la struttura. Il nuovo indice della bozza ha a sua volta `version` 1.
 
+## Manifesto generato per il download delle percentuali
+
+Il file `affinita-archivio.json` viene generato dai dati binari e resta fuori dal conteggio dei file sorgente. `version` e `formato` indicano lo schema 1. La chiave `versione` identifica il contenuto scaricabile. Per i manifesti precedenti il server accetta il solo `formato` 1 e registra un avviso.
+
+Prima di consentire il download, il server verifica la descrizione delle due parti e dei motivi, la somma delle dimensioni e il formato dei codici CRC. Il confronto dei CRC con i byte ricevuti resta all’app. Un manifesto incompatibile produce una risposta 503 e consente un nuovo tentativo. [Prove di compatibilità e ripristino](../test/manifesto_archivio_5a.test.mjs)
+
 ## File aggiunti dal censimento precedente
 
 | File | Controllo |
