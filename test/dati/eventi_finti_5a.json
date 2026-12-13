@@ -1,0 +1,21 @@
+{
+  "versione": 1,
+  "attivo": false,
+  "eventi": [
+    {
+      "id": "prova-inverno", "attivo": true,
+      "nome": {"it":"Luci d’inverno","en":"Winter Lights","es":"Luces de invierno","fr":"Lueurs d’hiver","de":"Winterlichter","pt-BR":"Luzes de inverno"},
+      "dal":"2026-12-30","al":"2027-01-02","tema":"natale","modalita":"Daily","premio":1
+    },
+    {
+      "id": "prova-mezzanotte", "attivo": false,
+      "nome": {"it":"Il mistero di mezzanotte","en":"Midnight Mystery","es":"El misterio de medianoche","fr":"Le mystère de minuit","de":"Das Mitternachtsrätsel","pt-BR":"O mistério da meia-noite"},
+      "dal":"2026-12-31","al":"2027-01-01","tema":"capodanno","modalita":"Detective","premio":2
+    },
+    {
+      "id":"prova-autunno","attivo":true,
+      "nome":{"it":"Ombre nella nebbia","en":"Shadows in the Mist","es":"Sombras en la niebla","fr":"Ombres dans la brume","de":"Schatten im Nebel","pt-BR":"Sombras na neblina"},
+      "dal":"2026-10-25","al":"2026-10-25","tema":"halloween","modalita":"Solo","premio":1
+    }
+  ]
+}
