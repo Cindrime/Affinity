@@ -9,6 +9,7 @@ import {aggrega,rapporto as rapportoErrori,vistaErrori} from "./eco/errori_aggre
 import {serieRischio} from "./eco/serie_rischio_5a.js";
 import {esportaCataloghi} from "./eco/export_cataloghi_5a.js";
 import {archivioPartite} from "./eco/archivio_partite_5a.js";
+import {consegna as consegnaPosta} from "./eco/posta_programmata_5a.js";
 import {traguardiPosta} from './eco/traguardi_posta_5a.js';
 import {bonusOrario} from './eco/bonus_orario_5a.js';
 import {riepilogoMotivi} from './eco/motivi_segnalazioni_5a.js';
@@ -3959,7 +3960,7 @@ export class Utenti extends DurableObject {
     const email = String(v.email || "").toLowerCase();
     const via = new Set();
     // chiavi «prefisso:id» (e «prefisso:id:…»): profilo, salvataggio, regali, amici, club, economia, oggetti, sfide, rivali…
-    const conId = ["tentativi-recupero", "premio-inviato", "preferenze-push", "limiti5a", "rientro", "badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
+    const conId = ["posta-letta", "tentativi-recupero", "premio-inviato", "preferenze-push", "limiti5a", "rientro", "badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
       "qualifica-gratis", "blk", "mv", "own", "trm", "tr-invio", "tr-parole", "dinv", "gc", "gcs", "cli", "rivale-attivo", "sfl", "dv", "gw", "mig", "ae",
       "affinity-plus", "plusm", "nopub", "acc", "acq", "aeacq", "aec", "forziere", "fz", "rg", "rq", "tc", "cielo-duello", "ec", "ecp"];
     for (const pre of conId) {
@@ -4599,6 +4600,7 @@ export class Utenti extends DurableObject {
         await promemoriaDaily(st, s.u, this.adesso());
         await serieRischio(st,s.id,this.adesso());
         await this.consegnaProgrammati();
+        await consegnaPosta(st,s.id,this.adesso());
       }
       return J({ regali: ((await st.get("r:" + s.id)) || []).slice(pagina.inizio,pagina.inizio+pagina.limite) });
     }
@@ -8324,6 +8326,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         "<a href='/api/admin/archivio-partite?k=" + encodeURIComponent(TOKEN) + "'>Archivio partite</a>" +
         "<a style=\"color:#ffefc9\" href=\"/api/admin/annuncio?k=" + encodeURIComponent(TOKEN) + "\">Annuncio del giorno</a>" +
         "<a href='/api/admin/velocita-rotte?k=" + encodeURIComponent(TOKEN) + "'>Scritture al minuto</a>" +
+        "<a href='/api/admin/posta-programmata?k=" + encodeURIComponent(TOKEN) + "'>Posta programmata</a>" +
         '<a href="/api/admin/ripristino-regole?k='+encodeURIComponent(TOKEN)+'">Ripristina regole</a>' +
         ["daily","classifica","eventi"].map(n => '<a href="/api/admin/cache/'+n+'?k='+encodeURIComponent(TOKEN)+'">Cache '+n+'</a>').join(" · ") +
         '<a href="/api/admin/limiti-scritture?k='+encodeURIComponent(TOKEN)+'">Limiti giornalieri</a>' +
