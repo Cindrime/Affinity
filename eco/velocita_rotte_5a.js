@@ -1,6 +1,6 @@
 const key='cfg:velocita-rotte:v1';
 const base={version:1,attivo:true,giocatore:120,ip:600};
-const letture=new Set(('io classifica profilo-pubblico amici regali sfide inviti club-cerca economia prodotti proposte email-stato attivita-amici espansioni pubblicita-regole aethra-stato premio-circuito stati-profilo sfida-reazioni duello-inviti duello-stato stanza-stato tornei torneo-stato torneo-risultato torneo-preventivo torneo-spettatore lega rivali-circuito collezione-mondiale pubblicita-stato').split(' '));
+const letture=new Set(('affinita-tentativo io classifica profilo-pubblico amici regali sfide inviti club-cerca economia prodotti proposte email-stato attivita-amici espansioni pubblicita-regole aethra-stato premio-circuito stati-profilo sfida-reazioni duello-inviti duello-stato stanza-stato tornei torneo-stato torneo-risultato torneo-preventivo torneo-spettatore lega rivali-circuito collezione-mondiale pubblicita-stato').split(' '));
 export const accessi=new Set(['registra','entra','google','apple','recupera','reimposta']);
 
 // Usiamo il Durable Object Utenti condiviso. I contatori volatili non persistono gli IP.
@@ -75,6 +75,7 @@ const esterne=new Set(['daily/esito','fb','fb/eventi','imbuto/link','errore','ev
 export async function verificaEsterne(req,url,env) {
   if(!env.UTENTI || req.method!=='POST' || !url.pathname.startsWith('/api/')) return;
   const nome=url.pathname.slice(5);
+  if(nome.endsWith('-anteprima')) return;
   if (/(?:mira|aethra|aehtra|runpod|thunder|macchine|grafica)/i.test(nome)) return;
   if(!esterne.has(nome) && !/^(gestione|admin)\/[a-z0-9/-]+$/.test(nome)) return;
   const headers=new Headers();
