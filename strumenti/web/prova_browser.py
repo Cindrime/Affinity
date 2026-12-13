@@ -50,7 +50,7 @@ with sync_playwright() as pw:
             page.get_by_role("button", name="Invia", exact=True).click()
             page.get_by_role("button", name="Continua", exact=True).click(timeout=40000)
             page.get_by_role("button", name="Entra come ospite").click()
-            attendi_testo(page, "Surrexi")
+            attendi_testo(page, "Enigma 2 di 10")  # Home dopo il primo Solo (Surrexi ora è nascosta ai giocatori)
             stato = page.evaluate("() => localStorage.getItem('flutter.affinity-intro')")
             assert stato == "true", stato
             page.reload(wait_until="domcontentloaded")
