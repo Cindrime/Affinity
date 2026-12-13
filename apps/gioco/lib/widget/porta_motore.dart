@@ -32,7 +32,7 @@ class _Copertura extends StatelessWidget {
         color: kInchiostro.withValues(alpha: .97),
         child: SafeArea(
           child: Center(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(28),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 if (!errore) const SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: kOro)),

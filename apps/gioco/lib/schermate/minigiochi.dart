@@ -13,6 +13,7 @@ import '../servizi/modi.dart';
 import 'negozio.dart' show Intestazione;
 import '../servizi/lingua.dart';
 import '../servizi/categorie_nomi.dart';
+import '../servizi/grafica_nuova.dart';
 
 /// Parole del catalogo adatte ai minigiochi (una sola parola, conosciuta dal SASD), con il loro tema.
 List<(String, String)> _parole(Gioco g) => [
@@ -243,7 +244,15 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                       child: Row(children: [
                         Text('⏱ $_resta s', style: TextStyle(color: _resta <= 10 ? const Color(0xFFFF7A7A) : kOroChiaro, fontWeight: FontWeight.w800, fontSize: 18)),
                         const Spacer(),
-                        Text(trN(_punti, '{n} punto', '{n} punti'), style: serif(18, color: kOro)),
+                        Text(
+                          trN(_punti, '{n} punto', '{n} punti'),
+                          style: const TextStyle(
+                            fontFamily: 'AffinitySans',
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: kOro,
+                          ),
+                        ),
                       ]),
                     ),
                     Padding(
@@ -775,7 +784,10 @@ Future<void> apriForziere(BuildContext context, Gioco g) async {
       backgroundColor: const Color(0xFF1C1838),
       title: Text(tr('Forziere del giorno'), textAlign: TextAlign.center, style: serif(22)),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Text('🧰', style: TextStyle(fontSize: 64)),
+        if (GraficaNuova.se('assets/grafica/ricompense/scrigno_aperto.png') case final img?)
+          Image.asset(img, width: 120, height: 120)
+        else
+          const Text('🧰', style: TextStyle(fontSize: 64)),
         const SizedBox(height: 6),
         Text(premi[k].$1, style: serif(26, color: kOro)),
         const SizedBox(height: 4),

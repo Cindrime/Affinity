@@ -618,13 +618,12 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
             label: Text(_indizio ? _c.aiuto : tr('Aiuto'), softWrap: true, style: const TextStyle(color: kCiano)),
           ),
         ),
-        Row(children: [
+        Wrap(alignment: WrapAlignment.spaceBetween, spacing: 8, children: [
           TextButton(
             onPressed: _iniziale ? null : () => _aggiornaCaso(() => _iniziale = true),
             child: Text(_iniziale ? tr('Inizia con «{toUpperCase}», {parola} lettere', {'toUpperCase': _c.parola![0].toUpperCase(), 'parola': _c.parola!.length}) : tr('Iniziale'),
                 style: const TextStyle(color: kSmorto)),
           ),
-          const Spacer(),
           TextButton(onPressed: () => _sblocca(aiutato: true), child: Text(tr('Svela'), style: TextStyle(color: kSmorto))),
         ]),
       ];

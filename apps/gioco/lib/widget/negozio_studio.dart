@@ -322,7 +322,7 @@ class _SfondiStudioState extends State<SfondiStudio> {
             ),
             const SizedBox(height: 10),
             Text(x.nome, style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w700)),
-            Text('${x.rarita}${x.video != null ? ' · ${tr('animato')}' : ''}', style: TextStyle(color: x.colore, fontSize: 12.5)),
+            Text('${x.raritaNome}${x.video != null ? ' · ${tr('animato')}' : ''}', style: TextStyle(color: x.colore, fontSize: 12.5)),
             if (!tuo && !compra) Padding(padding: const EdgeInsets.only(top: 6), child: Text(x.come, textAlign: TextAlign.center, style: const TextStyle(color: kSmorto))),
             const SizedBox(height: 12),
             Row(mainAxisAlignment: MainAxisAlignment.end, children: [
@@ -429,7 +429,7 @@ class _CartaStudio extends StatelessWidget {
           child: Column(children: [
             Expanded(child: Image.asset(x.immagine, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Icon(Icons.auto_awesome, color: kOro))),
             Text(x.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 12.5)),
-            Text(x.rarita, style: TextStyle(color: x.colore, fontSize: 11)),
+            Text(x.raritaNome, style: TextStyle(color: x.colore, fontSize: 11)),
             if (extra != null) Text(extra!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kCiano, fontSize: Scala.minima)),
             const SizedBox(height: 4),
             sotto,

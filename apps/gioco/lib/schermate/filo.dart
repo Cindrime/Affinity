@@ -33,7 +33,12 @@ class _SchermataFiloState extends State<SchermataFilo> {
     final e = f?.prossimo;
     if (f == null || e == null) return;
     await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.filo, titolo: 'FILO · ${f.fatti + 1}/${f.enigmi.length}'),
+      builder: (_) => SchermataPartita(
+        gioco: g,
+        enigma: e,
+        modo: Modo.filo,
+        titolo: '${tr('Filo').toUpperCase()} · ${f.fatti + 1}/${f.enigmi.length}',
+      ),
     ));
     if (!mounted) return;
     setState(() => f.registra(g.progressi.risolti.contains(e.id)));

@@ -126,7 +126,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
             builder: (c) => Allenamento(
                 gioco: widget.gioco,
                 enigma: e,
-                titolo: 'ANTEPRIMA · ${t['titolo']}',
+                titolo: '${tr('Anteprima').toUpperCase()} · ${t['titolo']}',
                 esci: () => Navigator.pop(c, false),
                 azioni: (_) => PulsanteOro(tr('Continua anteprima'), onTap: () {
                       visitata = true;

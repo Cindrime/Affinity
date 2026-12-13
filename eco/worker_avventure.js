@@ -1,8 +1,15 @@
+import {eventi} from "./eventi_5a.js";
+import { diretta } from './sfida_diretta.js';
+const richiestaSfida = u => u.pathname === '/api/admin/sfida-diretta' || (u.pathname.startsWith('/e/') && u.searchParams.has('avvio') && u.searchParams.get('formato') === 'json');
 // Punto d’ingresso del Worker. Le avventure usano le classi e i dati esistenti
 // (stessi nomi dei Durable Object e stessi ID), con rotte editoriali dedicate.
+import { adminBadge } from './badge_6a.js';
 import { percorsoUtente } from './percorsi.js';
 import { percentualiHttp, taraturaPrivata } from './affinita.js';
+import { limitaPubbliche } from './limiti_5a.js';
 import { fileMotore } from './motore_lingue.js';
+import { paginaCondivisione } from './condivisione.js';
+import { archivioHttp } from './archivio_affinita.js';
 import principale, { Utenti as Account } from '../worker.js';
 import { progresso, registraTappa } from './avventure.js';
 import { rotteAspetto, cronTemi } from './aspetto.js';
@@ -27,6 +34,9 @@ function raccolta(env, percorso, corpo) {
 export class Utenti extends Account {
   async fetch(req) {
     const url = new URL(req.url), rotta = url.pathname;
+    if (rotta==="/api/eventi" || rotta==="/api/admin/eventi") return eventi(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
+    if (rotta === '/api/admin/badge') return adminBadge(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
+    if (richiestaSfida(url)) return diretta(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     const editor = admin.get(rotta), tappa = rotta === '/api/acc/espansione-tappa';
     const catalogo = rotta === '/api/acc/espansioni', rimuovi = rotta === '/api/acc/elimina-account';
     if (!editor && !tappa && !catalogo && !rimuovi) return super.fetch(req);
@@ -86,11 +96,17 @@ export default {
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    const limitePubblico = limitaPubbliche(req);
+    if (limitePubblico) return limitePubblico;
     // domini secondari (cindrime.it/.online/.art/.shop e www.cindrime.eu) → cindrime.eu, stesso percorso
     if (url.hostname !== 'cindrime.eu' && /(^|\.)cindrime\.(eu|it|online|art|shop)$/.test(url.hostname)) {
       return Response.redirect('https://cindrime.eu' + url.pathname + url.search, 301);
     }
     const percorso = url.pathname;
+    if (percorso.startsWith('/condividi/')) return paginaCondivisione(req, env, percorso);
+    if (percorso==="/api/eventi" || percorso==="/api/admin/eventi") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso === '/api/admin/badge') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
+    if (richiestaSfida(url)) return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     // Diario di Surrexi nelle 6 lingue (11/12/2026): le build uscite non dicono la lingua quando lo chiedono,
     // quindi si ricorda (in sottofondo, solo un'impronta dell'indirizzo) la lingua di gioco che l'app usa
     // nelle altre chiamate: partite, account, motori delle lingue. La richiesta si copia prima di inoltrarla.
@@ -99,6 +115,8 @@ export default {
     }
     if (percorso === '/api/affinita/disponibilita') return Response.json({privata:!!taraturaPrivata(env)}, {headers:{'cache-control':'no-store'}});
     if (percorso === '/api/affinita/riga') return percentualiHttp(req,env);
+    // archivio delle percentuali per l'app, aggiornabile senza build (eco/archivio_affinita.js)
+    if (percorso === '/api/affinita/archivio' || percorso.startsWith('/api/affinita/archivio/')) return archivioHttp(req,env,percorso);
     // motori caldo/freddo delle altre lingue (eco/motore_lingue.js), scaricati dall'app una volta
     if (percorso.startsWith('/api/motore/') && req.method === 'GET') return fileMotore(env, percorso);
     // copertine e sfondi dei casi Detective, fatti da Mira (eco/copertine_casi.js)

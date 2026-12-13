@@ -1,0 +1,19 @@
+{
+  "versione": 1,
+  "badge": {
+    "attivo": false,
+    "account": "demo-6b",
+    "giorno": "2026-12-03",
+    "esiti": [
+      {"account":"demo-6b","giorno":"2026-12-01","risolta":true,"sospetto":""},
+      {"account":"demo-6b","giorno":"2026-12-02","risolta":true,"sospetto":""}
+    ],
+    "catalogo":{"versione":1,"obiettivi":[{"regola":"daily_mese","id":"demo-due-daily","soglia":2,"monete":0}]}
+  },
+  "imbuto": [
+    {"tipo":"avvio","primo":true,"dispositivo":"demo-telefono","quando":"2026-12-01T10:00Z"},
+    {"tipo":"partita","risolta":true,"dispositivo":"demo-telefono","quando":"2026-12-01T10:05Z"},
+    {"tipo":"avvio","primo":false,"dispositivo":"demo-telefono","quando":"2026-12-02T10:00Z"}
+  ],
+  "regole": {"funzioni.salvaserie":false,"serie.oraAvviso":17,"serie.minima":2,"serie.notifiche":false,"funzioni.primi_guidati":false}
+}

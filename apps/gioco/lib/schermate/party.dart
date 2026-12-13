@@ -135,7 +135,7 @@ class _SchermataPartyState extends State<SchermataParty> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: Cosmo(scena: 'lanterne', 
+        body: Cosmo(scena: 'party', 
           child: SafeArea(
             child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
               ClipRRect(borderRadius:BorderRadius.circular(22),child:Stack(children:[
@@ -406,7 +406,7 @@ class _SerataState extends State<_Serata> {
         );
         if (esci == true && context.mounted) Navigator.of(context).pop();
       },
-      child: Scaffold(body: Cosmo(scena: 'lanterne', 
+      child: Scaffold(body: Cosmo(scena: 'party', 
         accento: switch (_tipo) {
           'telepatia' => const Color(0xFF9562FF), 'bomba' => const Color(0xFFFF7438),
           'impostore' => const Color(0xFFDC385E), 'caos' => const Color(0xFFB660EA),
@@ -1207,6 +1207,16 @@ class _Classifica extends StatelessWidget {
   final bool ultimo;
   final VoidCallback onAvanti;
   const _Classifica({required this.imp, required this.ultimo, required this.onAvanti});
+
+  String _etichettaPosizione(int posizione) => switch (Lingua.codice.value) {
+    'en' => '#$posizione',
+    'de' => '$posizione.',
+    'es' => '$posizione.º',
+    'fr' => posizione == 1 ? '${posizione}er' : '${posizione}e',
+    'pt' => '${posizione}º',
+    _ => '${posizione}°',
+  };
+
   @override
   Widget build(BuildContext context) {
     final ord = [...imp.giocatori]..sort((a, b) => b.punti.compareTo(a.punti));
@@ -1232,7 +1242,7 @@ class _Classifica extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(children: [
-                  SizedBox(width: 30, child: Text('${i + 1}°', style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700))),
+                  SizedBox(width: 30, child: Text(_etichettaPosizione(i + 1), style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700))),
                   AvatarCornice(cornice: 'nessuna', ritratto: ord[i].ritratto, dimensione: 34),
                   const SizedBox(width: 10),
                   Expanded(child: Text(imp.squadre ? '${ord[i].nome} ${nomiSquadre[ord[i].squadra].characters.first}' : ord[i].nome,
@@ -1268,7 +1278,7 @@ class _Podio extends StatelessWidget {
     }
     Effetti.suono('trovata');
     return Scaffold(
-      body: Cosmo(scena: 'lanterne', 
+      body: Cosmo(scena: 'party', 
         child: SafeArea(
           child: ListView(padding: const EdgeInsets.all(18), children: [
             Text('🏆', textAlign: TextAlign.center, style: const TextStyle(fontSize: 60)),
