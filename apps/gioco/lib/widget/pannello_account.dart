@@ -4,6 +4,7 @@ import '../servizi/lingua.dart';
 import '../tema.dart';
 import '../schermate/admin.dart';
 import '../schermate/benvenuto.dart';
+import 'conferma_email.dart';
 import 'qr_amico.dart';
 
 /// Account del giocatore (nickname, codice, salvataggio, esci, elimina).
@@ -17,6 +18,57 @@ class PannelloAccount extends StatefulWidget {
 
 class _PannelloAccountState extends State<PannelloAccount> {
   Gioco get g => widget.gioco;
+
+  /// Conferma dell'email: (da confermare, premio in monete) chiesto al server, solo se serve.
+  (bool, int)? _statoEmail;
+
+  @override
+  void initState() {
+    super.initState();
+    _leggiStatoEmail();
+  }
+
+  Future<void> _leggiStatoEmail() async {
+    if (!g.account.registrato || g.account.emailConfermata == true) return;
+    final s = await g.account.statoEmail();
+    if (mounted && s != null) setState(() => _statoEmail = s);
+  }
+
+  Future<void> _confermaEmail() async {
+    final premio = await chiediConfermaEmail(context, g.account, premio: _statoEmail?.$2 ?? 0);
+    if (!mounted || premio == null) return;
+    setState(() => _statoEmail = (false, 0));
+    avvisoEmailConfermata(context, premio);
+  }
+
+  Widget _boxConfermaEmail() {
+    final premio = _statoEmail?.$2 ?? 0;
+    return Container(
+      margin: const EdgeInsets.only(top: 4, bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0x22E9C88D),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: kBordoOro),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          const Icon(Icons.mark_email_unread_outlined, color: kOro, size: 20),
+          const SizedBox(width: 8),
+          Expanded(child: Text(tr('Email da confermare'), style: const TextStyle(color: kTesto, fontSize: 14.5, fontWeight: FontWeight.w600))),
+        ]),
+        const SizedBox(height: 4),
+        Text(tr('Senza un\'email confermata non puoi recuperare la password.'),
+            style: const TextStyle(color: kSmorto, fontSize: 12.5, height: 1.3)),
+        const SizedBox(height: 10),
+        PulsanteOro(
+            premio > 0 ? tr('Conferma email · +{n} monete', {'n': Lingua.numero(premio)}) : tr('Conferma email'),
+            altezza: 42,
+            dimensione: 15,
+            onTap: _confermaEmail),
+      ]),
+    );
+  }
 
   void _alBenvenuto() => Navigator.of(context).pushAndRemoveUntil(rottaBenvenuto(g), (_) => false);
 
@@ -141,6 +193,7 @@ class _PannelloAccountState extends State<PannelloAccount> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _rigaAccount(Icons.alternate_email, tr('Nickname'), '@${a.nick}'),
         _rigaAccount(Icons.mail_outline, tr('Email'), a.email),
+        if (_statoEmail?.$1 == true) _boxConfermaEmail(),
         _rigaAccount(Icons.qr_code_2, tr('Codice giocatore'), a.codice),
         if (a.codice.isNotEmpty)
           Padding(

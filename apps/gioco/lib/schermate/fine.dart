@@ -4,6 +4,7 @@ import '../servizi/disponibilita_aethra.dart';
 import '../widget/atlante_partita.dart';
 import '../widget/nascita_orbe.dart';
 import 'package:flutter/material.dart';
+import '../widget/icona_ricompensa.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/aehtra_gioco.dart';
 import '../servizi/dati.dart';
@@ -24,6 +25,7 @@ import '../servizi/lingua.dart';
 import '../servizi/notifiche.dart';
 import '../servizi/recensione.dart';
 import '../servizi/parere.dart';
+import '../servizi/eta.dart';
 import 'dart:async' show unawaited;
 
 String _linkSfida(Enigma enigma) =>
@@ -45,7 +47,7 @@ String? _statisticheDifficolta(Map<String, dynamic>? dati) {
 
 /// Fine partita nello stile del gioco web: la parola, la definizione (resta leggibile
 /// finché non si va avanti), stelle e punti. Restituisce true per il prossimo enigma.
-Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompensa r, {String? uscita, String? continua, Commento? commento, bool percorsoSolo = false, bool salvaRivincita = false, bool senzaPremi = false, int? stelle, String? regolaStelle}) async {
+Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompensa r, {String? uscita, String? continua, Commento? commento, bool percorsoSolo = false, bool salvaRivincita = false, bool senzaPremi = false, bool unoSolo = false, int? stelle, String? regolaStelle}) async {
   // «Ti piace Allusive?»: una volta sola, dalla quinta partita, in fondo alla fine partita
   final invito = !senzaPremi && Parere.invitoDaMostrare(g.prefs, g.progressi.partite);
   if (invito) await Parere.invitoVisto(g.prefs);
@@ -57,11 +59,19 @@ Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompens
     isDismissible: false,
     enableDrag: false,
     backgroundColor: Colors.transparent,
-    builder: (c) => _Fine(invitoParere: invito, p: p, g: g, r: r, uscita: uscita, continua: continua, commento: commento, percorsoSolo: percorsoSolo, salvaRivincita: salvaRivincita, senzaPremi: senzaPremi, stelle: stelle, regolaStelle: regolaStelle),
+    builder: (c) => _Fine(invitoParere: invito, unoSolo: unoSolo, p: p, g: g, r: r, uscita: uscita, continua: continua, commento: commento, percorsoSolo: percorsoSolo, salvaRivincita: salvaRivincita, senzaPremi: senzaPremi, stelle: stelle, regolaStelle: regolaStelle),
   );
+  // fascia d'età (13/12/2026): una volta sola dalla terza partita, se l'admin l'ha accesa; mai insieme
+  // all'invito a dare un parere né alla finestra della recensione. Altrimenti manda ciò che è rimasto indietro.
+  final domandaEta = !senzaPremi && !invito && context.mounted && Eta.daChiedere(g.prefs, g.progressi.partite);
+  if (domandaEta) {
+    await Eta.chiedi(context, g);
+  } else {
+    unawaited(Eta.sincronizza(g));
+  }
   // F5: dopo il terzo Daily vinto, a fine partita già chiusa, la finestra di Apple per la recensione
   // (mai insieme all'invito a dare un parere, per non chiedere due cose alla volta)
-  if (p.modo == Modo.daily && p.risolta && !senzaPremi && !invito) {
+  if (p.modo == Modo.daily && p.risolta && !senzaPremi && !invito && !domandaEta) {
     unawaited(Recensione.dailyVinto(partite: g.progressi.partite, serie: g.progressi.serieDaily));
   }
   // promemoria del Daily: permesso di iOS chiesto una volta, dopo il primo Daily giocato
@@ -87,19 +97,23 @@ class _Fine extends StatelessWidget {
   final String? uscita, continua;
   final Commento? commento;
   final bool percorsoSolo, salvaRivincita, senzaPremi;
+  /// Nessun enigma dopo: un solo tasto «Continua» che torna da dove si è partiti.
+  final bool unoSolo;
   /// Mostra in fondo l'invito «Ti piace Allusive? Dicci cosa ne pensi» (una volta sola nella vita del gioco).
   final bool invitoParere;
   /// Stelle di una modalità con regole sue (Avventura: dagli indizi), al posto di quelle della partita.
   final int? stelle;
   final String? regolaStelle;
   int get _stelle => stelle ?? p.stelle;
-  const _Fine({this.invitoParere = false, this.stelle, this.regolaStelle, required this.percorsoSolo, required this.salvaRivincita, required this.senzaPremi,required this.p, required this.g, required this.r, this.uscita, this.continua, this.commento});
+  const _Fine({this.invitoParere = false, this.unoSolo = false, this.stelle, this.regolaStelle, required this.percorsoSolo, required this.salvaRivincita, required this.senzaPremi,required this.p, required this.g, required this.r, this.uscita, this.continua, this.commento});
 
   @override
   Widget build(BuildContext context) {
     final e = p.enigma;
     final percorso = [for (final t in p.tentativi) t.percentuale.toDouble()];
-    final azioni = Row(children: [
+    final azioni = unoSolo
+        ? PulsanteOro(uscita ?? tr('Continua'), onTap: () => Navigator.pop(context, false), dimensione: 16)
+        : Row(children: [
             Expanded(
               child: OutlinedButton(
                 style: OutlinedButton.styleFrom(
@@ -161,7 +175,8 @@ class _Fine extends StatelessWidget {
             const SizedBox(height: 6),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               for (var i = 0; i < 3; i++)
-                Icon(i < _stelle ? Icons.star_rounded : Icons.star_outline_rounded, color: kOro, size: 34),
+                IconaRicompensa(Bottino.stella, lato: 34, spenta: i >= _stelle,
+                    ripiego: i < _stelle ? Icons.star_rounded : Icons.star_outline_rounded, colore: kOro),
             ]),
           ],
           if (p.tentativi.isNotEmpty) ...[

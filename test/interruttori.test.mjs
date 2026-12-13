@@ -32,7 +32,7 @@ test("elenco: solo admin, tutte le voci con sezione, nome in italiano e stato", 
     assert.equal(v.nonLetto, undefined, v.id + " letto");
   }
   // in arrivo e Cloudflare: si vedono ma non si cambiano
-  const arrivo = r.j.voci.find((v) => v.id === "conferma-email.premiValore");
+  const arrivo = r.j.voci.find((v) => v.id === "parola-settimana");
   assert.equal(arrivo.modificabile, false);
   assert.equal((await a.chiama("/api/gestione/interruttori", { token: ad.token, corpo: { id: arrivo.id, acceso: true } })).status, 409);
   const saghe = r.j.voci.find((v) => v.id === "ambiente.saghe");

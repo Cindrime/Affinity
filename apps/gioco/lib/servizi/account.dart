@@ -5,6 +5,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dati.dart';
+import 'dati_account.dart';
 import 'lingua.dart';
 
 // Client ID OAuth di Google per il gioco Allusive (progetto Google Cloud/Firebase, bundle
@@ -29,6 +30,12 @@ class Account {
   bool admin = false;
   String? ultimoSalvataggio;
 
+  /// Email confermata col codice (o account Apple/Google). null = il server non l'ha ancora detto (versione vecchia).
+  bool? emailConfermata;
+
+  /// Esito dell'invio del codice di conferma fatto dalla registrazione ({inviato, premio, errore}).
+  Map<String, dynamic>? confermaDopoRegistrazione;
+
   /// Altri dati già presenti sull'account (per esempio quelli di un'altra versione del gioco): si conservano.
   Map<String, dynamic> _altri = {};
   Timer? _attesa;
@@ -41,6 +48,7 @@ class Account {
       codice = (j['codice'] as String?) ?? '';
       email = (j['email'] as String?) ?? '';
       admin = j['admin'] == true;
+      emailConfermata = j['emailConfermata'] as bool?;
       ultimoSalvataggio = j['ultimo'] as String?;
       _altri = (j['altri'] as Map<String, dynamic>?) ?? {};
     } catch (_) {}
@@ -52,6 +60,10 @@ class Account {
   }
 
   bool get registrato => token != null;
+
+  /// Vero subito dopo aver creato un account nuovo (email, Google o Apple) su questo telefono:
+  /// la Benvenuto apre la prima partita guidata anche se il telefono l'ha già vista con un altro account.
+  bool appenaCreato = false;
 
   // ---- economia sul server (dicembre 2026): quando il server la attiva, vale il suo saldo
   bool economiaAttiva = false;
@@ -137,6 +149,7 @@ class Account {
         'codice': codice,
         'email': email,
         'admin': admin,
+        'emailConfermata': emailConfermata,
         'ultimo': ultimoSalvataggio,
         'altri': _altri,
       }));
@@ -188,10 +201,40 @@ class Account {
     if (e != null) return e;
     token = j!['token'] as String;
     _profilo(j['profilo'] as Map<String, dynamic>);
+    await _diventa();
     _riprendi(j['salvataggio']);
     await _ricorda();
     await progressi.salva();
     return null;
+  }
+
+  /// Conferma dell'email (dicembre 2026): manda il codice di 6 cifre. Restituisce (monete del premio, errore).
+  Future<(int?, String?)> mandaCodiceEmail() async {
+    final (j, e) = await _chiama('email-codice', {});
+    if (e != null) return (null, e);
+    return ((j!['premio'] as num?)?.toInt() ?? 0, null);
+  }
+
+  /// Conferma l'email con il codice: il premio (una volta per account) arriva nella Posta.
+  Future<(int?, String?)> confermaEmail(String codice) async {
+    final (j, e) = await _chiama('email-conferma', {'codice': codice.replaceAll(RegExp(r'\s'), '')});
+    if (e != null) return (null, e);
+    if (j!['profilo'] is Map<String, dynamic>) _profilo(j['profilo'] as Map<String, dynamic>);
+    if (j['confermata'] == true) emailConfermata = true;
+    applicaSaldo(j['saldo']);
+    await _ricorda();
+    return ((j['premio'] as num?)?.toInt() ?? 0, null);
+  }
+
+  /// Stato della conferma dal server: (da confermare, premio in monete). null se il server non risponde.
+  Future<(bool, int)?> statoEmail() async {
+    final (j, e) = await _chiama('email-stato', null);
+    if (e != null || j == null) return null;
+    if (j['confermata'] is bool) {
+      emailConfermata = j['confermata'] as bool;
+      await _ricorda();
+    }
+    return (j['daConfermare'] == true, (j['premio'] as num?)?.toInt() ?? 0);
   }
 
   /// Pannello admin dell'app (solo account con il ruolo admin): /api/gestione/...
@@ -237,6 +280,7 @@ class Account {
     codice = (p['codice'] ?? '').toString();
     email = (p['email'] ?? '').toString();
     admin = p['admin'] == true;
+    if (p['emailConfermata'] is bool) emailConfermata = p['emailConfermata'] as bool;
     progressi.nome = nick;
   }
 
@@ -253,11 +297,14 @@ class Account {
   Future<String?> registra({required String email, required String password, required String nick, String invito = ''}) async {
     final n = nick.trim().toLowerCase();
     final (j, e) =
-        await _chiama('registra', {'email': email.trim(), 'password': password, 'nick': n, 'nome': n, if (invito.trim().isNotEmpty) 'invito': invito.trim()});
+        await _chiama('registra', {'email': email.trim(), 'password': password, 'nick': n, 'nome': n, if (invito.trim().isNotEmpty) 'invito': invito.trim(), 'conferma': true});
     if (e != null) return e;
     token = j!['token'] as String;
+    appenaCreato = true;
     _altri = {};
+    confermaDopoRegistrazione = j['confermaEmail'] is Map ? Map<String, dynamic>.from(j['confermaEmail'] as Map) : null;
     _profilo(j['profilo'] as Map<String, dynamic>);
+    await _diventa();
     await _ricorda();
     await progressi.salva();
     await salvaSulServer();
@@ -269,7 +316,9 @@ class Account {
     final (j, e) = await _chiama('entra', {'chi': chi.trim(), 'password': password});
     if (e != null) return e;
     token = j!['token'] as String;
+    appenaCreato = false;
     _profilo(j['profilo'] as Map<String, dynamic>);
+    await _diventa();
     _riprendi(j['salvataggio']);
     await _ricorda();
     await progressi.salva();
@@ -322,7 +371,9 @@ class Account {
     final (j, e) = await _chiama(via, dati);
     if (e != null) return e;
     token = j!['token'] as String;
+    appenaCreato = j['nuovo'] == true;
     _profilo(j['profilo'] as Map<String, dynamic>);
+    await _diventa();
     if (j['nuovo'] == true) {
       // account nuovo: i progressi da ospite sul telefono migrano sul nuovo account.
       _altri = {};
@@ -335,6 +386,29 @@ class Account {
       await progressi.salva();
     }
     return null;
+  }
+
+  /// I dati del telefono passano all'account appena entrato: quelli di un altro account vengono messi
+  /// da parte (Posta, riepilogo, regali, code…), quelli già conservati per questo account tornano.
+  /// L'ospite che entra si porta dietro i suoi (migrazione ospite → account).
+  Future<void> _diventa() async {
+    if (codice.isEmpty) return;
+    final vecchio = DatiAccount.proprietario(_p);
+    final altro = vecchio.isNotEmpty && vecchio != codice;
+    final suoi = await DatiAccount.passaA(_p, codice, progressi: altro ? progressi.toJson() : null);
+    if (altro) {
+      // sul telefono c'erano i progressi di un ALTRO account: non devono finire in questo
+      progressi.applica({});
+      progressi.nome = nick;
+    }
+    if (suoi != null) {
+      // i progressi lasciati qui all'uscita (anche senza rete): valgono se sono più avanti di quelli sul telefono
+      final piuAvanti = ((suoi['aggiornato'] ?? 0) as num) > progressi.aggiornato || ((suoi['punti'] ?? 0) as num) > progressi.punti;
+      if (piuAvanti) {
+        progressi.applica(suoi);
+        progressi.nome = nick;
+      }
+    }
   }
 
   /// Usa i progressi dell'account se sono più avanti di quelli sul telefono.
@@ -375,7 +449,7 @@ class Account {
     if (!registrato) return;
     final (j, e) = await _chiama('io', null);
     if (e != null) {
-      if (e.contains('Sessione')) await _dimentica();
+      if (e.contains('Sessione')) await _tornaOspite();
       return;
     }
     if (j == null || j['profilo'] is! Map<String, dynamic>) return;
@@ -455,8 +529,18 @@ class Account {
 
   /// Esce dall'account: i progressi restano salvati sul server, il telefono torna ospite.
   Future<void> esci() async {
+    appenaCreato = false;
     await salvaSulServer();
     await _chiama('esci', {});
+    await _tornaOspite();
+  }
+
+  /// Il telefono torna ospite: i dati dell'account (Posta, riepilogo, regali, code, progressi) vengono
+  /// messi da parte per quando rientra, così chi entra dopo con un altro account non li vede.
+  /// Vale anche quando la sessione scade o l'account viene tolto dal server.
+  Future<void> _tornaOspite() async {
+    await DatiAccount.allinea(_p, codice);
+    await DatiAccount.passaA(_p, '', progressi: progressi.toJson());
     await _dimentica();
     progressi.applica({});
     progressi.nome = tr('Ospite');
@@ -471,8 +555,10 @@ class Account {
     for (final suffisso in ['solo','vittorie','risposte']) {
       await _p.remove('affinity-percorso-$codice-$suffisso');
     }
+    await DatiAccount.cancella(_p, codice);
     await _dimentica();
     await _p.remove(_kCoda);
+    await _p.remove(_kCodaEco);
     progressi.applica({});
     progressi.nome = tr('Ospite');
     await progressi.salva();
@@ -483,6 +569,8 @@ class Account {
     token = null;
     nick = codice = email = '';
     admin = false;
+    emailConfermata = null;
+    confermaDopoRegistrazione = null;
     _altri = {};
     ultimoSalvataggio = null;
     await _p.remove(_k);

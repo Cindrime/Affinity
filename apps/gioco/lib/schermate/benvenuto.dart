@@ -1,3 +1,4 @@
+import '../servizi/eta.dart' show AvvisoGenitori;
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:sign_in_with_apple/sign_in_with_apple.dart' show SignInWithAppleButton, SignInWithAppleButtonStyle;
 import '../widget/marchio.dart';
@@ -7,8 +8,10 @@ import '../servizi/account.dart' show kGoogleWebClientId;
 import '../servizi/dati.dart';
 import '../tema.dart';
 import 'home.dart';
+import 'intro.dart';
 import '../servizi/legale.dart';
 import '../servizi/lingua.dart';
+import '../widget/conferma_email.dart';
 
 enum _Fase { scelta, crea, entra }
 
@@ -45,7 +48,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
       });
 
   void _apriHome() => Navigator.of(context).pushAndRemoveUntil(PageRouteBuilder(
-        pageBuilder: (_, __, ___) => SchermataHome(gioco: g),
+        pageBuilder: (_, __, ___) => dopoAccesso(g),
         transitionsBuilder: (_, a, __, c) => FadeTransition(opacity: a, child: c),
         transitionDuration: const Duration(milliseconds: 450),
       ), (_) => false);
@@ -127,7 +130,16 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
       _occupato = false;
       _errore = e;
     });
-    if (e == null) _apriHome();
+    if (e != null) return;
+    // conferma dell'email subito dopo la registrazione (il codice è già partito): facoltativa, con premio
+    final conferma = g.account.confermaDopoRegistrazione;
+    if (_fase == _Fase.crea && conferma != null) {
+      g.account.confermaDopoRegistrazione = null;
+      await chiediConfermaEmail(context, g.account,
+          inviato: conferma['inviato'] == true, premio: (conferma['premio'] as num?)?.toInt() ?? 0, errore: conferma['errore'] as String?);
+      if (!mounted) return;
+    }
+    _apriHome();
   }
 
   /// Idea 97: codice di 6 cifre via email, poi password nuova.
@@ -233,6 +245,8 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
           style: TextStyle(color: kSmorto, fontSize: 14, height: 1.35),
         ),
         const SizedBox(height: 18),
+        // chi ha meno di 14 anni: «chiedi a un genitore» (interruttore admin, non blocca nulla)
+        AvvisoGenitori(prefs: g.prefs),
         PulsanteOro(tr('Crea account'), onTap: () => _vai(_Fase.crea)),
         const SizedBox(height: 10),
         _PulsanteBordo(tr('Ho già un account'), onTap: () => _vai(_Fase.entra)),
@@ -307,7 +321,8 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         keyboardType: crea ? TextInputType.emailAddress : TextInputType.text,
         autocorrect: false,
         style: const TextStyle(color: kTesto, fontSize: 16),
-        decoration: _stile(crea ? tr('Email') : tr('Email o nickname'), Icons.mail_outline),
+        decoration: _stile(crea ? tr('Email') : tr('Email o nickname'), Icons.mail_outline,
+            aiuto: crea ? tr('Usa un\'email vera: senza, non potrai recuperare la password.') : null),
       ),
       const SizedBox(height: 12),
       TextField(
@@ -347,6 +362,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         Text(_errore!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFF9B9B), fontSize: 14)),
       ],
       const SizedBox(height: 18),
+      if (crea) AvvisoGenitori(prefs: g.prefs),
       _occupato
           ? const Center(child: SizedBox(width: 30, height: 30, child: CircularProgressIndicator(strokeWidth: 2.4, color: kOro)))
           : PulsanteOro(crea ? tr('Crea account') : tr('Entra'), onTap: _invia),
@@ -459,6 +475,11 @@ class InvitoAccount extends StatelessWidget {
     ]),
   );
 }
+
+/// Dove si arriva dopo aver creato un account, essere entrati o aver scelto Ospite:
+/// un account appena creato gioca prima la partita guidata, poi la Home.
+Widget dopoAccesso(Gioco g) =>
+    SchermataIntro.perAccountNuovo(g) ? SchermataIntro(gioco: g, dopo: SchermataHome(gioco: g)) : SchermataHome(gioco: g);
 
 /// Usato da altre schermate per riportare al benvenuto (dopo «Esci dall'account»).
 Route<void> rottaBenvenuto(Gioco g) => MaterialPageRoute(builder: (_) => SchermataBenvenuto(gioco: g));

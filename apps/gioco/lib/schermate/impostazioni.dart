@@ -12,6 +12,7 @@ import 'crediti.dart';
 import '../servizi/diagnostica.dart';
 import '../servizi/legale.dart';
 import '../servizi/parere.dart';
+import '../servizi/eta.dart';
 import '../servizi/lingua.dart';
 import '../widget/pannello_account.dart';
 
@@ -194,6 +195,25 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataTutorial(gioco: widget.gioco))),
                 ),
               ),
+              // fascia d'età (13/12/2026): si vede se l'admin ha acceso la domanda o se il giocatore ha già risposto
+              if (Eta.attiva || Eta.fascia(widget.gioco.prefs) != FasciaEta.sconosciuta) ...[
+                const SizedBox(height: 12),
+                Material(
+                  color: const Color(0xFF1B1738),
+                  borderRadius: BorderRadius.circular(16),
+                  child: ListTile(
+                    key: const ValueKey('impostazioni-eta'),
+                    leading: const Icon(Icons.cake_outlined, color: kOro),
+                    title: Text(tr('La tua età'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+                    subtitle: Text(Eta.fascia(widget.gioco.prefs).nome, style: TextStyle(color: kSmorto, fontSize: 12.5)),
+                    trailing: const Icon(Icons.chevron_right, color: kSmorto),
+                    onTap: () async {
+                      await Eta.chiedi(context, widget.gioco, daImpostazioni: true);
+                      if (mounted) setState(() {});
+                    },
+                  ),
+                ),
+              ],
               const SizedBox(height: 12),
               Material(
                 color: const Color(0xFF1B1738),

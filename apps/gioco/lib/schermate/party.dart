@@ -2,6 +2,8 @@ import '../widget/sigillo_stellare.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../widget/icona_ricompensa.dart';
+import '../servizi/grafica_nuova.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/aehtra_gioco.dart';
 import '../servizi/dati.dart';
@@ -441,7 +443,7 @@ class _Annuncio extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 34),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(14),
-                      child: Image.asset('assets/studio/banner/$banner.webp', height: 86, width: double.infinity, fit: BoxFit.cover),
+                      child: Image.asset(GraficaNuova.banner(banner!), height: 86, width: double.infinity, fit: BoxFit.cover),
                     ),
                   ),
                 Image.asset(kImgPersonaggio('aehtra', 'base'), height: 120),
@@ -1281,7 +1283,10 @@ class _Podio extends StatelessWidget {
       body: Cosmo(scena: 'party', 
         child: SafeArea(
           child: ListView(padding: const EdgeInsets.all(18), children: [
-            Text('🏆', textAlign: TextAlign.center, style: const TextStyle(fontSize: 60)),
+            if (GraficaNuova.se(percorsoRicompensa(Bottino.coppa)) case final coppa?)
+              Center(child: Image.asset(coppa, width: 96, height: 96))
+            else
+              Text('🏆', textAlign: TextAlign.center, style: const TextStyle(fontSize: 60)),
             Text(vincitore, textAlign: TextAlign.center, style: serif(30)),
             if (imp.squadre)
               Text('${nomiSquadre[0]} ${puntiSquadra(imp, 0)} · ${puntiSquadra(imp, 1)} ${nomiSquadre[1]}',

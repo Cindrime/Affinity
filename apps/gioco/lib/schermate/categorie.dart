@@ -2,6 +2,7 @@ import '../servizi/lingua.dart';
 import '../servizi/categorie_nomi.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../widget/icona_ricompensa.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/diagnostica.dart';
 import '../servizi/categorie.dart';
@@ -57,7 +58,7 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
         context: context,
         builder: (c) => AlertDialog(
           backgroundColor: const Color(0xFF14102C),
-          icon: const Icon(Icons.military_tech_rounded, color: kOro, size: 52),
+          icon: const IconaRicompensa(Bottino.medaglia, ripiego: Icons.military_tech_rounded, colore: kOro, lato: 52),
           title: Text(tr('Medaglia: {categoria}', {'categoria': nomeCategoria(s ?? categoria)}), style: serif(21), textAlign: TextAlign.center),
           content: Text(s == null
               ? tr('Hai risolto tutti i {tot} enigmi della categoria.\n+{premioMedaglia} monete', {'tot': tot, 'premioMedaglia': premioMedaglia})
@@ -138,7 +139,7 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
               )),
               const SizedBox(width: 8),
               Text('${(100 * (tot - liberi) / tot).round()}%', style: const TextStyle(color: kSmorto, fontSize: 11.5)),
-              if (Modi(g.progressi).medaglieCategorie.contains(c)) const Padding(padding: EdgeInsets.only(left: 4), child: Icon(Icons.military_tech_rounded, color: kOro, size: 18)),
+              if (Modi(g.progressi).medaglieCategorie.contains(c)) const Padding(padding: EdgeInsets.only(left: 4), child: IconaRicompensa(Bottino.medaglia, ripiego: Icons.military_tech_rounded, colore: kOro, lato: 18)),
             ]),
           ),
         if (aperta) ...[
@@ -159,7 +160,7 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
         dense: true,
         enabled: onTap != null,
         onTap: onTap,
-        leading: medaglia ? const Icon(Icons.military_tech_rounded, color: kOro, size: 20) : null,
+        leading: medaglia ? const IconaRicompensa(Bottino.medaglia, ripiego: Icons.military_tech_rounded, colore: kOro, lato: 20) : null,
         title: Text(nome, style: TextStyle(color: onTap == null ? kSmorto : kTesto, fontSize: 15, fontWeight: forte ? FontWeight.w700 : FontWeight.w500)),
         trailing: Text(
           tot == 0 ? tr('in arrivo') : (liberi == 0 ? tr('tutti risolti · {tot}', {'tot': tot}) : '$liberi / $tot'),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widget/icona_ricompensa.dart';
 import '../servizi/dati.dart';
 import '../servizi/missioni.dart';
 import '../servizi/posta.dart';
@@ -96,7 +97,10 @@ class _SchermataPostaState extends State<SchermataPosta> {
                       border: Border.all(color: _nuove.contains(x.id) ? kOro : const Color(0xFF3F3578)),
                     ),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Icon(_icona(x.tipo), color: kOro, size: 26),
+                      switch (x.tipo) {
+                        'regalo' || 'premio' => IconaRicompensa(Bottino.regalo, ripiego: _icona(x.tipo), colore: kOro, lato: 26),
+                        _ => Icon(_icona(x.tipo), color: kOro, size: 26),
+                      },
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -221,7 +221,7 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
     final weekend = _d!['weekend'].toString();
     Partita? fatta;
     await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => SchermataPartita(
+      builder: (_) => SchermataPartita(unoSolo: true, 
         gioco: g,
         enigma: e,
         modo: Modo.classic,
@@ -346,7 +346,7 @@ Future<void> giocaControLoki(BuildContext context, Gioco g) async {
   final secondiLoki = 45 + caso.nextInt(40) + (Progressi.valoreDifficolta(g.difficoltaDi(e)) - 1000).clamp(0, 600) ~/ 10;
   var vinta = false;
   await Navigator.of(context).push(MaterialPageRoute(
-    builder: (_) => SchermataPartita(
+    builder: (_) => SchermataPartita(unoSolo: true, 
       gioco: g,
       enigma: e,
       modo: Modo.classic,

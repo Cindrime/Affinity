@@ -59,6 +59,9 @@ class SchermataPartita extends StatefulWidget {
   final String? titolo;
   final String? etichettaUscita, etichettaContinua;
   final bool avventura, classica;
+  /// Partita singola: chi la apre non ha un enigma dopo (Enigma della settimana, Sfida di Loki…), quindi
+  /// la fine partita mostra solo «Continua» e non un «Prossimo enigma» che in realtà farebbe uscire.
+  final bool unoSolo;
 
   /// Chiamato a fine partita con il risultato (sfide tra amici, Detective…).
   final void Function(Partita p)? onFine;
@@ -82,7 +85,7 @@ class SchermataPartita extends StatefulWidget {
       required this.gioco, this.percorsoSolo = false, this.pistaAllenamento, this.allenamentoOffline = false,
       required this.enigma,
       required this.modo,
-      this.titolo, this.etichettaUscita, this.etichettaContinua, this.avventura = false, this.classica = false,
+      this.titolo, this.etichettaUscita, this.etichettaContinua, this.avventura = false, this.classica = false, this.unoSolo = false,
       this.onFine,
       this.stelleDi,
       this.regolaStelle,
@@ -543,7 +546,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
       if (!mounted) return;
     }
     final prossimo = await mostraFineGioco(context, _p, widget.gioco, r, uscita: widget.etichettaUscita, continua: widget.etichettaContinua,
-        commento: widget.classica ? VociClassica.finale(_p) : null, percorsoSolo: widget.percorsoSolo,
+        commento: widget.classica ? VociClassica.finale(_p) : null, percorsoSolo: widget.percorsoSolo, unoSolo: widget.unoSolo,
         senzaPremi: widget.pistaAllenamento != null || widget.allenamentoOffline,
         stelle: widget.stelleDi?.call(_p), regolaStelle: widget.regolaStelle,
         salvaRivincita: !widget.allenamentoOffline && widget.pistaAllenamento == null &&

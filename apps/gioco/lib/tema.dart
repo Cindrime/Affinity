@@ -269,15 +269,15 @@ class Cosmo extends StatelessWidget {
           ),
         DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
           begin: Alignment.topCenter, end: Alignment.bottomCenter,
-          colors: [const Color(0x200B142A), Color.lerp(const Color(0x7210213B),
-            const Color(0xBB11142E), opacita.clamp(0, 1).toDouble())!, const Color(0xDC090A19)],
+          colors: [const Color(0x140B142A), Color.lerp(const Color(0x5A10213B),
+            const Color(0x9A11142E), opacita.clamp(0, 1).toDouble())!, const Color(0xC8090A19)],
           stops: const [0, .56, 1]))),
         if (intensitaNebulosa > 0) Opacity(opacity: intensitaNebulosa.clamp(0, 1).toDouble() * .5,
           child: const CustomPaint(painter: _Stelle())),
         if (sfondoAnimato) NebulosaViva(accento: accento),
         if (lettura) const DecoratedBox(decoration: BoxDecoration(
           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-            colors: [Color(0x19161131), Color(0x99110F29), Color(0x99100E21), Color(0x44131128)],
+            colors: [Color(0x19161131), Color(0x80110F29), Color(0x80100E21), Color(0x40131128)],
             stops: [0, .28, .73, 1]))),
         ])),
         child,
@@ -581,20 +581,21 @@ class TestataScena extends StatelessWidget {
   const TestataScena({super.key, required this.arte, required this.child});
 
   @override
+  // Il velo scuro copre tutta la fascia: prima stava 6 punti più dentro e la striscia d'immagine rimasta
+  // intorno sembrava una seconda cornice dorata, spessa e fuori misura (Solo Mode, build 682).
   Widget build(BuildContext context) => Container(
     constraints: const BoxConstraints(minHeight: 65),
-    alignment: Alignment.centerLeft,
-    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(15),
       border: Border.all(color: const Color(0xAAAC8C61)),
       image: DecorationImage(image: AssetImage(kImgArte(arte)), fit: BoxFit.cover,
         alignment: const Alignment(.55, -.2))),
-    child: DecoratedBox(decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(11),
-      gradient: const LinearGradient(colors: [Color(0xF3111225), Color(0xD014172A), Color(0xA5181428)])),
-      child: child),
+    child: DecoratedBox(decoration: const BoxDecoration(
+      gradient: LinearGradient(colors: [Color(0xF3111225), Color(0xD014172A), Color(0xA5181428)])),
+      child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 63), child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        child: Align(alignment: Alignment.centerLeft, heightFactor: 1, child: child)))),
   );
 }
 
