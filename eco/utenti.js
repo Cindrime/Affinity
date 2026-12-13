@@ -476,7 +476,12 @@ export async function tornei(cx) {
   const mondiale = {...m, iscritto:!!tab?.iscritto, disponibile:!!premio?.mondiali?.some(id=>!premio.utilizzati?.[id]),
     aperta: !tab || tab.stato === "iscrizioni" && tab.posti < tab.capienza};
   return J({ regole, capienze, capienzePer: C.CAPIENZE, dettaglio: C.regolePubbliche(), versione: C.ECO_VERSIONE, tornei: out, scritture: await scrittureAttive(st),
-    regoleGioco: REGOLE_PUBBLICHE, circuito_annuale: { ticket_settimanali: ticket, finale, mondiale, premio, qualifica }, partite_live });
+    regoleGioco: await regoleTorneo(st), circuito_annuale: { ticket_settimanali: ticket, finale, mondiale, premio, qualifica }, partite_live });
+}
+const partePieno = async st => (await st.get("cfg:torneo-pieno:v1"))?.attivo !== false;
+async function regoleTorneo(st) {
+  if (await partePieno(st)) return REGOLE_PUBBLICHE;
+  return REGOLE_PUBBLICHE.map(r=>r.replace("il torneo parte appena è pieno; ", ""));
 }
 export const REGOLE_PUBBLICHE = [
   "Gli enigmi li sceglie il server; nessuno vede la soluzione prima di aver finito il proprio enigma.",
@@ -738,6 +743,7 @@ export async function avanza(cx, id) {
     if (t.stato === "iscrizioni") {
       const pieno = t.iscritti.length >= t.capienza, scaduto = ora >= Date.parse(t.iscrizioniFino);
       if (!scaduto && (t.finaleCircuito || t.mondiale || t.qualificazione || !pieno)) return;
+      if (!scaduto && !await partePieno(txn)) return;
       if (scaduto && t.rivaliAmmessi && t.visibilita==="pubblico" && t.iscritti.length)
         await completaIscrizioni(txn,t,ora);
       if (!pieno && t.iscritti.length < C.MINIMO_PARTENZA[t.formato]) {
@@ -1076,7 +1082,7 @@ export async function torneoStato(cx, b) {
   if (b.lingua && t.iscritti.some((x) => x.id === uid) && lgDi(t, uid) !== linguaValida(b.lingua))
     t = await st.transaction(async (txn) => { const x = await txn.get(TK(t0.id)); x.lingue = { ...(x.lingue || {}), [uid]: linguaValida(b.lingua) }; await txn.put(TK(t0.id), x); return x; });
   if (t.visibilita === "party" && t.creatore !== uid && !t.iscritti.some((x) => x.id === uid) && String(b.codice || "").toUpperCase() !== t.codice) return no("Torneo privato.", 403);
-  return J({ torneo: await vistaPersonale(st, t, uid, ora, b.storicoSerie === true), regole: REGOLE_PUBBLICHE });
+  return J({ torneo: await vistaPersonale(st, t, uid, ora, b.storicoSerie === true), regole: await regoleTorneo(st) });
 }
 export async function torneoMossa(cx, b) {
   const { st, uid, ora } = cx;
