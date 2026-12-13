@@ -127,10 +127,10 @@ export class Aspetto extends DurableObject {
 const archivio = (env) => env.ASPETTO.get(env.ASPETTO.idFromName("aspetto"));
 
 /** Voci del manifesto attive adesso (le altre restano salvate ma il gioco non le vede). */
-export function attive(m, ora = Date.now()) {
+export function attive(m, ora = Date.now(), lingua = "it") {
   const filtra = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, x]) =>
     (!x.dal || Date.parse(x.dal) <= ora) && (!x.al || Date.parse(x.al) > ora)));
-  return { versione: m.versione || 0, immagini: filtra(m.immagini), scritte: filtra(m.scritte), regole: filtra(m.regole), testi: filtra(m.testi), ...catalogoPubblico(m, ora), temi: temiPubblici(m, ora) };
+  return { versione: m.versione || 0, immagini: filtra(m.immagini), scritte: filtra(m.scritte), regole: filtra(m.regole), testi: filtra(m.testi), ...catalogoPubblico(m, ora), temi: temiPubblici(m, ora, lingua) };
 }
 
 async function impronta(buf) {
@@ -250,7 +250,8 @@ export async function rotteAspetto(req, env, ctx) {
   // ---- pubbliche: il gioco legge il manifesto e scarica le immagini
   if (p === "/api/aspetto") {
     const m = await (await archivio(env).fetch(new Request("https://x/manifesto"))).json();
-    return J(attive(m), 200, { "cache-control": "public, max-age=60" });
+    const lingua = u.searchParams.get("lingua")?.toLowerCase().split("-")[0];
+    return J(attive(m, Date.now(), lingua), 200, { "cache-control": "public, max-age=60" });
   }
   if (p.startsWith("/api/aspetto/img/")) {
     const id = p.slice("/api/aspetto/img/".length);
