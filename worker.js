@@ -5036,7 +5036,8 @@ export class Utenti extends DurableObject {
       const periodo = tipo === "settimana" ? settimana() : tipo === "mese" ? oggiRoma().slice(0, 7) : "";
       const ck = "cl-" + tipo, c = this.cache.get(ck);
       let tutti;
-      const slot = await lettura(st,"classifica",tipo,["mese","settimana"].includes(tipo) ? oggiRoma() : tipo,Date.now());
+      // la chiave segue il periodo vero (#333): il mese cambia a Roma, la settimana in UTC
+      const slot = await lettura(st,"classifica",tipo,["mese","settimana"].includes(tipo) ? periodo : tipo,Date.now());
       if (slot?.valore) tutti = slot.valore;
       else if (!slot && c && c.periodo === periodo && Date.now() - c.t < 60000) tutti = c.valori;
       else {
