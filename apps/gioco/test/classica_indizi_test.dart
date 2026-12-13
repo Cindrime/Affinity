@@ -240,14 +240,15 @@ void main() {
     expect(find.bySemanticsLabel('Surrexi è in viaggio'), findsNothing);
     expect(find.bySemanticsLabel('Parla con Surrexi'), findsNothing);
     expect(find.text('Surrexi'), findsNothing);
-    expect(find.text('Club'), findsOneWidget);
+    // la barra in basso ha solo icone: le voci si trovano dal nome (tocco lungo / VoiceOver)
+    expect(find.byTooltip('Club'), findsOneWidget);
     await tester.tap(find.text('Classica'));
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.text(Gioco.avvisoPercorsoSolo), findsOneWidget);
     expect(find.byType(SchermataDuello), findsNothing);
 
     Future<void> controllaDestinazione(String voce, Type pagina) async {
-      await tester.tap(find.text(voce));
+      await tester.tap(find.byTooltip(voce));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(pagina), findsOneWidget);
@@ -256,7 +257,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
     }
 
-    await tester.tap(find.text('Shop'));
+    await tester.tap(find.byTooltip('Shop'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(SchermataNegozio), findsOneWidget);
@@ -271,7 +272,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await controllaDestinazione('Club', SchermataClub);
-    await tester.tap(find.text('Modalità'));
+    await tester.tap(find.byTooltip('Modalità'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(SchermataAltreModalita), findsOneWidget);
