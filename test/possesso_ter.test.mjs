@@ -6,7 +6,7 @@ const shop=readFileSync(new URL('../apps/gioco/lib/schermate/negozio.dart',impor
 const premi=readFileSync(new URL('../apps/gioco/lib/servizi/premi.dart',import.meta.url),'utf8');
 test('Cornici classiche e Studio verificano il possesso prima di spendere',()=>{
   assert.match(shop,/if \(pr\.posseduti\.contains\(c\.id\) \|\| c\.prezzo == 0\) \{[^}]*\} else if \(await pr\.spendi\(c\.prezzo\)/);
-  assert.match(shop,/if \(premioPosseduto\(pr, x\)\) \{[^}]*\} else if \(prezzoStudio/);
+  assert.match(shop,/if \(premioPosseduto\(pr, x\)\) \{[^}]*\} else if \(prezzo(Studio|Premio)/);
   assert.match(premi,/bool premioPosseduto[^\n]*p\.posseduti\.contains\(x\.id\)/);
 });
 for(const [tipo,re] of [['titoli',/cosmetici\[['"]titoli['"]\]/],['badge',/\bpremiBadge\b|\bpremiBacheca\b/]]){
