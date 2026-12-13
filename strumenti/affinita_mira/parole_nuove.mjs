@@ -49,14 +49,14 @@ if (cmd === 'mancanti') {
   const vic = righe(arg[0]);
   const gia = new Set(vic.filter((d) => d.l === 'it').map((d) => d.w));
   const it = new Set();
-  for (const d of vic) { const x = pulisci(d.it); if (d.l !== 'it' && valida(x) && !voc.it.has(x) && !gia.has(x)) it.add(x); }
+  for (const d of vic) { const x = pulisci(d.it); if (d.l !== 'it' && d.valida !== false && valida(x) && !voc.it.has(x) && !gia.has(x)) it.add(x); }
   process.stdout.write(JSON.stringify({ it: [...it].sort() }));
 } else if (cmd === 'coppie') {
   const voc = vocabolari();
   const [fVicine, fPunteggi] = arg;
   const vic = righe(fVicine);
   const eqIt = new Map(); // parola nuova italiana → equivalente italiano
-  for (const d of vic) if (d.l === 'it') { const e = equivalente(voc.it, d.w, d.alt); if (e) eqIt.set(d.w, e); }
+  for (const d of vic) if (d.l === 'it' && d.valida !== false) { const e = equivalente(voc.it, d.w, d.alt); if (e) eqIt.set(d.w, e); }
   // parole nuove italiane che servono: quelle con equivalente + traduzioni italiane delle straniere nuove
   // (le traduzioni italiane delle straniere nuove entrano qui dopo il secondo giro di «vicine» sul comando «italiane»)
   const servono = eqIt;

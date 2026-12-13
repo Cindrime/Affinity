@@ -74,18 +74,21 @@ else:
         def g():
             resto = ws
             for giro in range(3):
-                t = chiama(f"Per ogni parola in {NOMI[l]} scrivi: la parola, la sua traduzione italiana più comune (una parola), "
-                           f"e 5 parole comuni in {NOMI[l]} con lo stesso significato o il significato più vicino possibile "
-                           f"(sinonimi, poi la categoria: per «rucola» → insalata, verdura). Minuscolo, niente spiegazioni. "
-                           f"Rispondi SOLO con righe nel formato: parola|italiano|v1|v2|v3|v4|v5 , una per parola, nello stesso ordine.\n"
+                t = chiama(f"Per ogni parola in {NOMI[l]} scrivi: la parola; «sì» se è una parola vera di {NOMI[l]}, scritta giusta "
+                           f"(accenti compresi) e di uso comune, altrimenti «no» (refusi, parole di un'altra lingua, parole inventate); "
+                           f"la sua traduzione italiana più comune (una parola); e 5 parole comuni in {NOMI[l]} con lo stesso significato "
+                           f"o il significato più vicino possibile (sinonimi, poi la categoria: per «rucola» → insalata, verdura). "
+                           f"Minuscolo, niente spiegazioni. Rispondi SOLO con righe nel formato: parola|sì o no|italiano|v1|v2|v3|v4|v5 , "
+                           f"una per parola, nello stesso ordine.\n"
                            + "\n".join(resto), 2000)
                 ris = {}
                 for riga in t.splitlines():
                     p = [x.strip().lower() for x in riga.strip().strip('-* ').split('|')]
-                    if len(p) >= 3 and p[0] in resto: ris[p[0]] = (p[1], [x for x in p[2:7] if x and x != p[0]])
+                    if len(p) >= 4 and p[0] in resto:
+                        ris[p[0]] = (p[2], [x for x in p[3:8] if x and x != p[0]], not p[1].startswith('n'))
                 with lock:
                     for w in resto:
-                        if w in ris: f.write(json.dumps({"l": l, "w": w, "it": ris[w][0], "alt": ris[w][1]}, ensure_ascii=False) + "\n")
+                        if w in ris: f.write(json.dumps({"l": l, "w": w, "valida": ris[w][2], "it": ris[w][0], "alt": ris[w][1]}, ensure_ascii=False) + "\n")
                     f.flush()
                 resto = [w for w in resto if w not in ris]
                 if not resto: break

@@ -48,6 +48,7 @@ const senzaEquivalente = Object.fromEntries(LINGUE.map(l => [l, 0]));
 if (fileVicine) for (const r of readFileSync(fileVicine, 'utf8').split('\n')) if (r.trim()) {
   const d = JSON.parse(r), w = pulisci(d.w);
   if (!vocabolari[d.l] || vocabolari[d.l].has(w) || nuove[d.l][w]) continue;
+  if (d.valida === false) { senzaEquivalente[d.l]++; continue; } // refuso o parola di un'altra lingua (lo dice Mira)
   const eq = (d.alt || []).map(pulisci).find(a => a !== w && vocabolari[d.l].has(a));
   if (!eq) { senzaEquivalente[d.l]++; continue; }
   nuove[d.l][w] = eq; if (d.l !== 'it' && d.it) nuoveIt[d.l][w] = pulisci(d.it);
