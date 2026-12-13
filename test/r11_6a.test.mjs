@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {crea,storage} from './ambiente.mjs';
+import {Archivio} from '../worker.js';
+test('due archivi vuoti, ripristino e verifica dei valori',async()=>{
+ const a=crea(),b=crea(),st=storage();
+ const ut={'u:finto':{id:'finto',nick:'prova'},'d:finto':{dati:{nativa:{punti:37}}}};
+ const rac={'q:1':{testo:'Esempio'}};
+ await a.U.ctx.storage.put(ut);
+ await a.R.ctx.storage.put(rac);
+ const richiesta=(path,data='2026-12-01')=>new Request('https://x/'+path,{method:'POST',body:JSON.stringify({data})});
+ const sorgente=new Archivio({storage:st},a.env);
+ const salva=await (await sorgente.fetch(richiesta('backup'))).json();
+ assert.ok(!salva.backup.errori);
+ const copia=new Archivio({storage:st},b.env);
+ for(const [db,v] of [[b.U,ut],[b.R,rac]]) for(const k of Object.keys(v)) assert.equal(await db.ctx.storage.get(k),undefined);
+ assert.equal((await copia.fetch(richiesta('ripristina','assente'))).status,404);
+ assert.equal((await copia.fetch(richiesta('ripristina'))).status,200);
+ for(const [db,v] of [[b.U,ut],[b.R,rac]]) for(const k of Object.keys(v)) assert.deepEqual(await db.ctx.storage.get(k),v[k]);
+});
