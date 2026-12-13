@@ -35,22 +35,31 @@ class _SchermataModalitaState extends State<SchermataModalita> {
   Gioco get g => widget.gioco;
   double get _w => ((MediaQuery.sizeOf(context).width - 48) / 2).clamp(95, 310).toDouble();
 
-  Future<void> _partita(Enigma enigma, {Modo modo = Modo.classic, String? titolo, bool classica = false}) async {
-    final partitePrima = g.progressi.partite, giaRisolto = g.progressi.risolti.contains(enigma.id);
-    await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => SchermataPartita(gioco: g, enigma: enigma, modo: modo, titolo: titolo, classica: classica),
-    ));
-    // serie della Classica (dicembre 2026): conta solo le partite finite, uscire a metà non la rompe
-    if (classica && g.progressi.partite > partitePrima) {
-      final trovata = !giaRisolto && g.progressi.risolti.contains(enigma.id);
-      final (serie, bonus) = await Modi(g.progressi).registraClassica(trovata);
-      if (mounted && trovata) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(bonus > 0
-            ? tr('🔥 Serie di {serie} in Classica! +{bonus} monete', {'serie': serie, 'bonus': bonus})
-            : tr('🔥 Serie Classica: {serie} · bonus a {ogniSerieClassica}', {'serie': serie, 'ogniSerieClassica': (serie ~/ Modi.ogniSerieClassica + 1) * Modi.ogniSerieClassica}))));
+  /// Gioca un enigma della scheda Modalità. Con [prossimo] il tasto «Prossimo enigma» della fine partita
+  /// apre davvero l'enigma dopo (Classica, Nuovi enigmi); senza, la partita è una sola e la fine partita
+  /// mostra solo «Continua» (Daily, Enigma della settimana). Prima del 13/12 la Classica usciva sempre.
+  Future<void> _partita(Enigma enigma, {Modo modo = Modo.classic, String? titolo, bool classica = false, Enigma? Function()? prossimo}) async {
+    Enigma? e = enigma;
+    while (e != null && mounted) {
+      final corrente = e;
+      final partitePrima = g.progressi.partite, giaRisolto = g.progressi.risolti.contains(corrente.id);
+      final avanti = await Navigator.of(context).push<bool>(MaterialPageRoute(
+        builder: (_) => SchermataPartita(gioco: g, enigma: corrente, modo: modo, titolo: titolo, classica: classica, unoSolo: prossimo == null),
+      ));
+      if (!mounted) return;
+      // serie della Classica (dicembre 2026): conta solo le partite finite, uscire a metà non la rompe
+      if (classica && g.progressi.partite > partitePrima) {
+        final trovata = !giaRisolto && g.progressi.risolti.contains(corrente.id);
+        final (serie, bonus) = await Modi(g.progressi).registraClassica(trovata);
+        if (mounted && trovata) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(bonus > 0
+              ? tr('🔥 Serie di {serie} in Classica! +{bonus} monete', {'serie': serie, 'bonus': bonus})
+              : tr('🔥 Serie Classica: {serie} · bonus a {ogniSerieClassica}', {'serie': serie, 'ogniSerieClassica': (serie ~/ Modi.ogniSerieClassica + 1) * Modi.ogniSerieClassica}))));
+        }
       }
+      if (mounted) setState(() {});
+      e = avanti == true && modo != Modo.daily ? prossimo?.call() : null;
     }
-    if (mounted) setState(() {});
   }
 
   Future<void> _daily() async {
@@ -165,7 +174,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
           // Classica e i minigiochi restano tutti, ma raccolti in sezioni da aprire.
           SezionePortale(titolo: tr('Modalità principali'), figli: AspettoRemoto.ordina('principali', {
             'classica': CartaPortale(titolo: tr('Classica'), descrizione: tr('Indovina la parola'), icona: Icons.blur_circular_rounded, accento: kOroChiaro, larghezza: _w,
-              immagine: kImgArte('carta_classica'), onTap: () => _partita(g.enigmaDuello(), classica: true)),
+              immagine: kImgArte('carta_classica'), onTap: () => _partita(g.enigmaDuello(), classica: true, prossimo: g.enigmaDuello)),
             if (AspettoRemoto.funzione('detective')) 'detective': CartaPortale(titolo: tr('Detective'), descrizione: tr('Un giallo di Surrexi: trova il colpevole'), icona: Icons.manage_search_rounded, accento: const Color(0xFFFFA86A), larghezza: _w,
               immagine: kImgArte('carta_detective'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataDetective(gioco: g)))),
             if (AspettoRemoto.funzione('avventura')) 'avventura': CartaPortale(titolo: tr('Avventura'), descrizione: tr('Mondi e costellazioni'), icona: Icons.explore_rounded, accento: const Color(0xFF8FE5BE), larghezza: _w,
@@ -178,7 +187,8 @@ class _SchermataModalitaState extends State<SchermataModalita> {
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataCategorie(gioco: g)))),
             if (nuovo != null)
               'nuovi_enigmi': CartaPortale(titolo: tr('Nuovi enigmi'), descrizione: tr('Appena creati da Surrexi'), icona: Icons.auto_awesome, accento: const Color(0xFFC9AEFF), larghezza: _w,
-                onTap: () => _partita(nuovo, modo: Modo.aehtra, titolo: 'SURREXI')),
+                onTap: () => _partita(nuovo, modo: Modo.aehtra, titolo: 'SURREXI',
+                  prossimo: () => g.catalogo.nuovoAehtra(g.progressi.risolti))),
             if (AspettoRemoto.funzione('lampo')) 'lampo': CartaPortale(titolo: tr('Lampo'), descrizione: tr('90 secondi · serie e bonus'), icona: Icons.bolt_rounded, accento: const Color(0xFFFFD978), larghezza: _w,
               onTap: () => giocaLampo(context, g)),
             if (AspettoRemoto.funzione('allenamento'))

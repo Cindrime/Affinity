@@ -131,7 +131,7 @@ class _SchermataHomeState extends State<SchermataHome> {
         return;
       }
       await Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: tr('ENIGMA CONDIVISO')),
+        builder: (_) => SchermataPartita(unoSolo: true, gioco: g, enigma: e, modo: Modo.classic, titolo: tr('ENIGMA CONDIVISO')),
       ));
       if (mounted) setState(() {});
     }
@@ -338,7 +338,7 @@ class _SchermataHomeState extends State<SchermataHome> {
       subtitle: Text(tr('Da superare · {dati} · {pct}', {'dati': dati[1], 'pct': formattaPct(pct)})),
       onTap: DateTime.now().isBefore(da) ? null : () async {
         await Navigator.of(context).push(MaterialPageRoute<bool>(
-          builder: (_) => SchermataPartita(gioco:g,enigma:enigma,modo:Modo.classic,
+          builder: (_) => SchermataPartita(unoSolo: true, gioco:g,enigma:enigma,modo:Modo.classic,
             titolo:tr('ALLENAMENTO'),pistaAllenamento:Tentativo(dati[1],pct,0)),
         ));
         if (mounted) setState(() {});
@@ -348,7 +348,7 @@ class _SchermataHomeState extends State<SchermataHome> {
 
   Future<void> _sfidaLoki(Enigma e) async {
     await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: tr('SFIDA DI LOKI')),
+      builder: (_) => SchermataPartita(unoSolo: true, gioco: g, enigma: e, modo: Modo.classic, titolo: tr('SFIDA DI LOKI')),
     ));
     if (!mounted) return;
     final vinta = await g.chiudiSfidaLoki(e);
@@ -509,7 +509,7 @@ class _SchermataHomeState extends State<SchermataHome> {
         onTap: () async {
           final l = g.enigmiFesta();
           await Navigator.of(context)
-              .push(MaterialPageRoute(builder: (_) => SchermataPartita(gioco: g, enigma: l.first, modo: Modo.aehtra, titolo: 'SPECIALE ${f.$2.toUpperCase()}')));
+              .push(MaterialPageRoute(builder: (_) => SchermataPartita(unoSolo: true, gioco: g, enigma: l.first, modo: Modo.aehtra, titolo: 'SPECIALE ${f.$2.toUpperCase()}')));
           if (mounted) setState(() {});
         },
         child: _Avviso(icona: Icons.celebration_rounded, titolo: tr('Speciale {f}', {'f': f.$2}), testo: tr('{enigmiFesta} enigmi a tema scritti da Surrexi: tocca per giocare', {'enigmiFesta': g.enigmiFesta().length})),
@@ -553,7 +553,7 @@ class _SchermataHomeState extends State<SchermataHome> {
       w = GestureDetector(
         onTap: () async {
           await Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => SchermataPartita(gioco: g, enigma: calda, modo: Modo.classic, titolo: tr('PAROLA CALDA'))));
+              builder: (_) => SchermataPartita(unoSolo: true, gioco: g, enigma: calda, modo: Modo.classic, titolo: tr('PAROLA CALDA'))));
           if (mounted) setState(() {});
         },
         child: _Avviso(icona: Icons.local_fire_department_rounded, titolo: tr('Parola calda del giorno'),

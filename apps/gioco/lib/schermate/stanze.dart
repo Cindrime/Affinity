@@ -122,7 +122,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
     _roundGiocato = round;
     final codice = s['codice'];
     await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => SchermataPartita(
+      builder: (_) => SchermataPartita(unoSolo: true, 
         gioco: g,
         enigma: e,
         modo: Modo.classic,
