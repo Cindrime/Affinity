@@ -3,6 +3,7 @@ import {bonusOrario} from './eco/bonus_orario_5a.js';
 import {riepilogoMotivi} from './eco/motivi_segnalazioni_5a.js';
 import {categoriePareri,categoriaParere} from './eco/categorie_pareri_5a.js';
 import {giocatoriPerLingua} from './eco/giocatori_lingua_5a.js';
+import {ritornoGiocatori} from './eco/ritorno_5a.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -1987,6 +1988,10 @@ export class Raccolta extends DurableObject {
       const st = this.ctx.storage;
       if (req.method === "POST") { let b = {}; try { b = await req.json(); } catch (e) {} await st.put("versione", { nome: String(b.nome || "").slice(0, 20), build: Math.floor(+b.build || 0), note: String(b.note || "").slice(0, 400), quando: new Date().toISOString() }); }
       return Response.json({ versione: (await st.get("versione")) || null });
+    }
+    if (pth === "/api/imbuto-int/ritorni") {
+      if (!this.env.AFFINITY_TOKEN || req.headers.get("x-admin") !== this.env.AFFINITY_TOKEN) return new Response(null,{status:403});
+      return Response.json(await ritornoGiocatori(this.ctx.storage));
     }
     if (pth.startsWith("/api/imbuto-int/")) {
       const r = await Imbuto.rotteImbuto(this.ctx.storage, pth, req);
@@ -7925,6 +7930,10 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "errori") return rac.fetch(new Request("https://x/api/errori", req.method === "POST" ? { method: "POST", body: await req.text() } : undefined));
       if (cosa === "uso") return rac.fetch(new Request("https://x/api/uso"));
       // imbuto dei nuovi giocatori + link di sfida (GET); POST {appStore} cambia il link dell'App Store ("" = nascosto)
+      if (cosa === "ritorno-giocatori") {
+        if (req.method !== "GET") return new Response(null,{status:405});
+        return rac.fetch(new Request("https://x/api/imbuto-int/ritorni",{headers:{"x-admin":TOKEN}}));
+      }
       if (cosa === "imbuto") {
         if (req.method === "POST") {
           const corpo = await req.json().catch(() => ({}));
