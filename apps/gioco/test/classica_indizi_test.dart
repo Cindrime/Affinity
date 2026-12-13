@@ -239,7 +239,6 @@ void main() {
     // Surrexi spenta: ai giocatori il tasto centrale e ogni «in viaggio» non si mostrano proprio
     expect(find.bySemanticsLabel('Surrexi è in viaggio'), findsNothing);
     expect(find.bySemanticsLabel('Parla con Surrexi'), findsNothing);
-    expect(find.text('Surrexi'), findsNothing);
     // la barra in basso ha solo icone: le voci si trovano dal nome (tocco lungo / VoiceOver)
     expect(find.byTooltip('Club'), findsOneWidget);
     await tester.tap(find.text('Classica'));

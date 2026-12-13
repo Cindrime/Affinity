@@ -60,6 +60,11 @@ class MedaglioneHome extends StatelessWidget {
           child: medaglione != null ? null : SigilloStellare(segno, colore, lato * .71));
 }
 
+/// Le scene delle feste per l'orbe (es. assets/grafica/temi/natale_anfiteatro.jpg) sono verticali con il palco
+/// nella parte alta e sotto solo pavimento: centrate, nell'orbe il palco restava in cima. Le si guarda più in alto.
+Alignment allineamentoScena(String? trama) =>
+    trama != null && trama.contains('/temi/') && trama.contains('anfiteatro') ? const Alignment(0, -.62) : Alignment.center;
+
 /// Il grande GIOCA della home (playorb del web).
 class OrbGioca extends StatefulWidget {
   final double dimensione;
@@ -77,7 +82,9 @@ class OrbGioca extends StatefulWidget {
   final String? trama;
   /// Targhetta scura dietro il titolo: serve quando un tema delle feste mette nell'orbe una scena ricca.
   final bool targhetta;
-  const OrbGioca({super.key, this.targhetta = false, this.dimensione = 170, required this.onTap, this.colore, this.simbolo, this.soloSfera = false, this.opacitaTitolo = 1, this.ombraNucleo = 0, this.rivelazioneTitolo, this.chiaveTitolo, this.secondaTrama, this.fusione = 0, this.carica = 0, this.sotto = 'QUICK PLAY', this.titolo = 'GIOCA', this.trama, this.chiaveScritta});
+  /// Dove si centra l'immagine dentro l'orbe (le scene delle feste hanno il palco in alto: vedi [allineamentoScena]).
+  final Alignment allineamentoTrama;
+  const OrbGioca({super.key, this.targhetta = false, this.allineamentoTrama = Alignment.center, this.dimensione = 170, required this.onTap, this.colore, this.simbolo, this.soloSfera = false, this.opacitaTitolo = 1, this.ombraNucleo = 0, this.rivelazioneTitolo, this.chiaveTitolo, this.secondaTrama, this.fusione = 0, this.carica = 0, this.sotto = 'QUICK PLAY', this.titolo = 'GIOCA', this.trama, this.chiaveScritta});
   @override
   State<OrbGioca> createState() => _OrbGiocaState();
 }
@@ -139,7 +146,7 @@ class _OrbGiocaState extends State<OrbGioca> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(color: tinta ?? const Color(0xFFEFD29A), width: 2),
-                image: DecorationImage(image: AssetImage(widget.trama ?? Aspetto.orbe), fit: BoxFit.cover,
+                image: DecorationImage(image: AssetImage(widget.trama ?? Aspetto.orbe), fit: BoxFit.cover, alignment: widget.allineamentoTrama,
                   colorFilter: widget.colore == null ? null : ColorFilter.mode(widget.colore!.withValues(alpha: .48), BlendMode.color)),
                 boxShadow: [
                   BoxShadow(color: (tinta ?? const Color(0xFFDCA454)).withValues(alpha: .19), spreadRadius: 5),
@@ -147,11 +154,16 @@ class _OrbGiocaState extends State<OrbGioca> {
               ),
               child: DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle,
                 image: widget.secondaTrama == null ? null : DecorationImage(
-                  image: AssetImage(widget.secondaTrama!), fit: BoxFit.cover, opacity: widget.fusione)),
+                  image: AssetImage(widget.secondaTrama!), fit: BoxFit.cover, alignment: allineamentoScena(widget.secondaTrama), opacity: widget.fusione)),
                 child: Container(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: RadialGradient(colors: [
+                  // velo scuro per far leggere titolo e simbolo; i medaglioni delle feste (orbi piccoli senza
+                  // simbolo) hanno solo un filo d'ombra sul bordo, sennò sembrano spenti
+                  gradient: RadialGradient(colors: widget.soloSfera && widget.simbolo == null ? [
+                    Color.lerp(const Color(0x0018102B), const Color(0xF8060614), widget.ombraNucleo)!,
+                    Color.lerp(const Color(0x2617112C), const Color(0xCB100E22), widget.ombraNucleo)!,
+                  ] : [
                     Color.lerp(const Color(0xAA18102B), const Color(0xF8060614), widget.ombraNucleo)!,
                     Color.lerp(const Color(0x4417112C), const Color(0xCB100E22), widget.ombraNucleo)!,
                   ]),
