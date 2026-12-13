@@ -1,3 +1,4 @@
+import {calendario} from "./fasce_tornei.js";
 // Lato Utenti (account): saldo del server, espansioni comprate e tornei online.
 // cx = { st, ora, token, uid, nick, rac(percorso, corpo?) }  — rac parla con la Raccolta con la chiave interna.
 import { enigmi as catalogo, rispostaEsatta, inLingua, linguaValida } from "./percorsi.js";
@@ -5,7 +6,7 @@ import { enigmi as catalogo, rispostaEsatta, inLingua, linguaValida } from "./pe
 const lgDi = (t, uid) => (t.lingue && t.lingue[uid]) || "it";
 import { percentualeTorneo, taraturaPrivata } from "./affinita.js";
 import { percentualeLingua } from "./motore_lingue.js";
-import {QUOTA_QUALIFICAZIONE, POSTI_QUALIFICAZIONE, orariQualificazioni, prenotazione,
+import {QUOTA_QUALIFICAZIONE, POSTI_QUALIFICAZIONE, prenotazione,
   ingressoGratis, rimborsaQualificazione, premiaQualificazione} from "./qualificazioni.js";
 import {regolaSerie, riservaSerie, nuovaSerie, chiudiManche} from "./serie_torneo.js";
 import {leggiRivali, pianoRivale, portafoglioRivale, esisteRivale} from "./rivali.js";
@@ -370,7 +371,7 @@ export async function finaleIscriviti(cx, b) {
 export async function qualificazioneIscriviti(cx,b) {
   const {st,uid,ora} = cx;
   await avanzaTutti(cx);
-  const evento = orariQualificazioni(ora).find(x=>x.fascia===b.fascia);
+  const evento = (await calendario(st,ora,cx.fuso)).find(x=>x.fascia===b.fascia);
   if (!evento) return no("Questa fascia è chiusa.",409);
   const chiave = prenotazione(evento.settimana,uid);
   const precedente = await st.get(chiave);
@@ -460,7 +461,7 @@ export async function tornei(cx) {
   const ticket = await ticketWeekend(st, uid, ora);
   const f = await calendarioFinale(st, ora), prenotata = out.find(t => t.id === f.id);
   const finale = {...f, iscritto: !!prenotata?.iscritto, aperta: !!f.id && (!prenotata || prenotata.stato === "iscrizioni" && prenotata.posti < prenotata.capienza)};
-  const orari = orariQualificazioni(ora);
+  const orari = (await calendario(st,ora,cx.fuso));
   const scelta = orari[0] ? await st.get(prenotazione(orari[0].settimana,uid)) : null;
   const qualifica = {quota: await st.get(ingressoGratis(uid)) ? 0 : QUOTA_QUALIFICAZIONE, scelta,
     fasce:orari.map(f=>({...f, tabelloni:out.filter(t=>t.fascia===f.fascia && t.stato==="iscrizioni")}))};
