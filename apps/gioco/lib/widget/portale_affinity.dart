@@ -55,8 +55,8 @@ class CartaPortale extends StatelessWidget {
             Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
               gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                colors: [Color(0x00101428), Color(0x25101428), Color(0xEA101B34), Color(0xFF101325)],
-                stops: [0, .35, .72, 1])))),
+                colors: [Color(0x00101428), Color(0x10101428), Color(0xCC101B34), Color(0xF2101325)],
+                stops: [0, .40, .76, 1])))),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
