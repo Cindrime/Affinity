@@ -88,6 +88,7 @@ export const INTERRUTTORI = [
   { id: "funzioni.avviso_genitori", sezione: "giocatori", nome: "Avviso genitori nella registrazione", cosa: "Chi dice di avere meno di 14 anni vede un avviso per chiedere a un genitore (non blocca nulla).", dove: "aspetto", chiave: "funzioni.avviso_genitori", predefinito: false },
 
   // ---------------------------------------------------------------- eventi e tornei (Codex 5A/6A, PR 209 e 216)
+  { id: "regioni", sezione: "eventi", nome: "Classifica per regione", cosa: "Filtra i punteggi per fascia di fuso dichiarata durante la sessione.", dove: "utenti", chiave: "cfg:regioni:v1", campo: "attivo", base:{version:1}, predefinito:true },
   { id: "fasce", sezione: "eventi", nome: "Tornei per fuso orario", cosa: "Chi gioca dalle Americhe vede le qualificazioni nelle fasce Est, Ovest e Sud invece che all'ora di Roma.", dove: "utenti", chiave: "cfg:fasce:v1", campo: "attivo", base: { versione: 1 }, predefinito: false, delicato: true },
   { id: "annuncio-giorno", sezione: "eventi", nome: "Annuncio del giorno", cosa: "Rende disponibile in Home il messaggio nelle date scelte.", dove: "utenti", chiave: "annuncio:v1", campo: "attivo", base: base_annuncio, predefinito: false, delicato: true, pannello: "Annuncio del giorno" },
   { id: "eventi", sezione: "eventi", nome: "Calendario eventi", cosa: "Mostra ai giocatori gli eventi programmati (ognuno va anche acceso nel calendario).", dove: "utenti", chiave: "eventi:v1", campo: "attivo", base: baseEventi, predefinito: false, delicato: true },

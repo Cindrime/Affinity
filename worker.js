@@ -1,3 +1,4 @@
+import {FasceGiocatori} from "./eco/regioni_5a.js";
 import {traguardiPosta} from './eco/traguardi_posta_5a.js';
 import {bonusOrario} from './eco/bonus_orario_5a.js';
 import {riepilogoMotivi} from './eco/motivi_segnalazioni_5a.js';
@@ -4304,6 +4305,11 @@ export class Utenti extends DurableObject {
     }
     const s = await this.sessione(req);
     if (!s) return J({ errore: "Sessione scaduta: accedi di nuovo." }, 401);
+    if (["tornei","qualificazione-iscriviti","classifica"].includes(p)) {
+      this.fasceGiocatori ??= new FasceGiocatori();
+      if ((await st.get("cfg:regioni:v1"))?.attivo===false) this.fasceGiocatori=new FasceGiocatori();
+      else this.fasceGiocatori.dichiara(s.id,b?.fuso || u.searchParams.get("fuso") || req.headers.get("x-timezone"));
+    }
     // lingua del giocatore (bandierina nelle classifiche): si scrive solo quando cambia
     if (!soloLettura && b.lingua && linguaValida(b.lingua) === b.lingua && s.u.lingua !== b.lingua) {
       const u = await st.get("u:" + s.id);
@@ -4903,7 +4909,8 @@ export class Utenti extends DurableObject {
         if (slot) slot.salva(tutti);
         else this.cache.set(ck, { t: Date.now(), valori: tutti });
       }
-      const valori = amici ? tutti.filter((x) => amici.has(x[0])) : tutti;
+      const {regione,valori} = b.ambito === "regione" ? this.fasceGiocatori.seleziona(s.id,tutti) :
+        {valori:amici ? tutti.filter((x) => amici.has(x[0])) : tutti};
       const out = [], sigle = {};
       const profili = tipo === "duelli" ? await Rivali.leggiRivali(st,{conArchiviati:true}) : [];
       let gruppo;
@@ -4927,7 +4934,7 @@ export class Utenti extends DurableObject {
         out.push({ pos: out.length + 1, nick: u.nick, valore: valori[i][1], io: valori[i][0] === s.id, sigla, lingua: u.lingua || "" });
       }
       const mia = valori.findIndex((x) => x[0] === s.id);
-      return J({ tipo, ambito: amici ? "amici" : "tutti", classifica: out, mia: mia >= 0 ? { pos: mia + 1, valore: valori[mia][1] } : null, totale: valori.length });
+      return J({ tipo, ambito: regione ? "regione" : amici ? "amici" : "tutti", regione, classifica: out, mia: mia >= 0 ? { pos: mia + 1, valore: valori[mia][1] } : null, totale: valori.length });
     }
     // ---- torneo del weekend (idea 2): 5 enigmi uguali per tutti, sabato e domenica
     if (p === "serale" || p === "serale-esito") {
