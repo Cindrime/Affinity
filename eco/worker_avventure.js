@@ -24,6 +24,7 @@ import { fileMotore } from './motore_lingue.js';
 import { paginaCondivisione } from './condivisione.js';
 import { archivioHttp } from './archivio_affinita.js';
 import principale, { Utenti as Account } from '../worker.js';
+import {salute} from './salute.js';
 import { progresso, registraTappa } from './avventure.js';
 import { rotteAspetto, cronTemi } from './aspetto.js';
 import { copertineCasi, immagineCaso } from './copertine_casi.js';
@@ -75,6 +76,7 @@ export class Utenti extends Account {
     if (rotta === '/api/admin/badge') return adminBadge(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.env);
     if (richiestaSfida(url)) return diretta(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     const editor = admin.get(rotta), tappa = rotta === '/api/acc/espansione-tappa';
+    if (rotta==='/salute') return salute(req,this.ctx.storage,this.env.ARCHIVIO);
     const catalogo = rotta === '/api/acc/espansioni', rimuovi = rotta === '/api/acc/elimina-account';
     if (!editor && !tappa && !catalogo && !rimuovi) return super.fetch(req);
     if (editor && req.method !== editor[0] || tappa && req.method !== 'POST') return no('Metodo non consentito.', 405);
@@ -138,6 +140,10 @@ export default {
     // domini secondari (cindrime.it/.online/.art/.shop e www.cindrime.eu) → cindrime.eu, stesso percorso
     if (url.hostname !== 'cindrime.eu' && /(^|\.)cindrime\.(eu|it|online|art|shop)$/.test(url.hostname)) {
       return Response.redirect('https://cindrime.eu' + url.pathname + url.search, 301);
+    }
+    if (url.pathname==='/salute') {
+      try { return await env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req); }
+      catch { return new Response(req.method==='HEAD'?null:JSON.stringify({stato:'degradato',version:1,attivi:[]}),{status:503,headers:{'content-type':'application/json','cache-control':'no-store'}}); }
     }
     const percorso = url.pathname;
     const blocco = await verificaLettura(req,url,env);
