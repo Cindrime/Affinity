@@ -5,6 +5,7 @@ import {archivioStagioni} from './archivio_stagioni_5a.js';
 import {casoSettimana} from './caso_settimana_5a.js';
 import {novitaApp} from './novita_app_5a.js';
 import {consigliCaricamento} from './consigli_5a.js';
+import {solaLettura,verificaLettura} from './sola_lettura_5a.js';
 import {eventi} from "./eventi_5a.js";
 import { diretta } from './sfida_diretta.js';
 const richiestaSfida = u => u.pathname === '/api/admin/sfida-diretta' || (u.pathname.startsWith('/e/') && u.searchParams.has('avvio') && u.searchParams.get('formato') === 'json');
@@ -42,6 +43,7 @@ export class Utenti extends Account {
   async fetch(req) {
     const url = new URL(req.url), rotta = url.pathname;
     if (rotta==="/api/annuncio" || rotta==="/api/admin/annuncio") return annuncio(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
+    if (rotta === '/sola-lettura-int') return new Response(null,{status:await solaLettura(this.ctx.storage) ? 423 : 204});
     if (rotta==="/api/eventi" || rotta==="/api/admin/eventi") return eventi(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
     if (rotta === '/api/admin/bonus-orario') return adminBonus(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     if (rotta === '/api/caso-settimana') return casoSettimana(req,this.ctx.storage,this.env,this.adesso());
@@ -117,6 +119,8 @@ export default {
       return Response.redirect('https://cindrime.eu' + url.pathname + url.search, 301);
     }
     const percorso = url.pathname;
+    const blocco = await verificaLettura(req,url,env);
+    if (blocco instanceof Response) return blocco;
     if (percorso.startsWith('/condividi/')) return paginaCondivisione(req, env, percorso);
     if (percorso==="/api/annuncio" || percorso==="/api/admin/annuncio") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso==="/api/eventi" || percorso==="/api/admin/eventi") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
@@ -131,7 +135,7 @@ export default {
     // Diario di Surrexi nelle 6 lingue (11/12/2026): le build uscite non dicono la lingua quando lo chiedono,
     // quindi si ricorda (in sottofondo, solo un'impronta dell'indirizzo) la lingua di gioco che l'app usa
     // nelle altre chiamate: partite, account, motori delle lingue. La richiesta si copia prima di inoltrarla.
-    if (typeof ctx?.waitUntil === 'function' && env.AFFINITY_TOKEN && env.RACCOLTA && (percorso === '/api/fb/eventi' || percorso.startsWith('/api/acc/') || percorso.startsWith('/api/motore/'))) {
+    if (!blocco && typeof ctx?.waitUntil === 'function' && env.AFFINITY_TOKEN && env.RACCOLTA && (percorso === '/api/fb/eventi' || percorso.startsWith('/api/acc/') || percorso.startsWith('/api/motore/'))) {
       ctx.waitUntil(ricordaLingua(env, req, percorso, env.AFFINITY_TOKEN).catch((e) => console.log('DIARIO_LINGUA_IP', String(e))));
     }
     if (percorso === '/api/affinita/disponibilita') return Response.json({privata:!!taraturaPrivata(env)}, {headers:{'cache-control':'no-store'}});
