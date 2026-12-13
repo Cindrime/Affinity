@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "attivo": false,
+  "categorie": {
+    "idea": {"it":"Idea","en":"Idea","es":"Idea","fr":"Idée","de":"Idee","pt-BR":"Ideia"},
+    "errore": {"it":"Errore","en":"Bug","es":"Error","fr":"Bug","de":"Fehler","pt-BR":"Erro"},
+    "enigma": {"it":"Enigma","en":"Puzzle","es":"Enigma","fr":"Énigme","de":"Rätsel","pt-BR":"Enigma"},
+    "altro": {"it":"Altro","en":"Other","es":"Otro","fr":"Autre","de":"Sonstiges","pt-BR":"Outro"}
+  }
+}

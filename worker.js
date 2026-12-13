@@ -1,3 +1,4 @@
+import {categoriePareri,categoriaParere} from './eco/categorie_pareri_5a.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -4157,7 +4158,9 @@ export class Utenti extends DurableObject {
       const ora = this.adesso();
       const id = new Date(ora).toISOString() + "-" + hex(crypto.getRandomValues(new Uint8Array(3)));
       const modello = String(b.modello || "").slice(0, 40);
+      const categorie = await categoriePareri(st);
       await st.put("par:" + id, {
+        ...(categorie ? {categoria:categoriaParere(categorie,b.categoria)} : {}),
         id, nick: s ? s.u.nick : null, stelle: stelle >= 1 && stelle <= 5 ? stelle : null, testo,
         lingua: String(b.lingua || "it").slice(0, 5), modello, telefono: nomeTelefono(modello), ios: String(b.ios || "").slice(0, 20),
         sistema: String(b.sistema || "").slice(0, 80), versione: String(b.versione || "").slice(0, 20), dove: String(b.dove || "").slice(0, 60),
@@ -4216,8 +4219,12 @@ export class Utenti extends DurableObject {
       for (const x of votati) conta[x.stelle]++;
       const quanti = (s) => tutti.filter((x) => x.stato === s).length;
       const archiviati = b.vista === "archiviati";
+      const categorie = await categoriePareri(st);
+      const filtro = categorie && b.categoria ? categoriaParere(categorie,b.categoria) : null;
       return J({
-        pareri: tutti.filter((x) => (x.stato === "archiviato") === archiviati).slice(0, 300),
+        ...(categorie ? {categorie} : {}),
+        pareri: tutti.filter((x) => (x.stato === "archiviato") === archiviati &&
+          (!filtro || categoriaParere(categorie,x.categoria) === filtro)).slice(0, 300),
         nuovi: quanti("nuovo"), letti: quanti("letto"), archiviati: quanti("archiviato"), totale: tutti.length,
         media: votati.length ? Math.round(10 * votati.reduce((a, x) => a + x.stelle, 0) / votati.length) / 10 : null,
         votati: votati.length, conta, giorniArchivio: giorni,
