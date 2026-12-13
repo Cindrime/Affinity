@@ -188,6 +188,7 @@ export default {
     if (percorso==="/api/annuncio" || percorso==="/api/admin/annuncio") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso==="/api/admin/ripristino-regole") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso.startsWith('/condividi/')) return paginaCondivisione(req, env, percorso);
+    if (percorso==="/api/admin/archivio-partite") return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(req);
     if (percorso==="/api/admin/cache/daily") return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(req);
     if (percorso==="/api/admin/cache/eventi" || percorso==="/api/admin/cache/classifica")
       return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
