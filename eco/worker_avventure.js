@@ -7,6 +7,7 @@ import {novitaApp} from './novita_app_5a.js';
 import {consigliCaricamento} from './consigli_5a.js';
 import {solaLettura,verificaLettura} from './sola_lettura_5a.js';
 import {pannello_amici} from './limite_amici_5a.js';
+import {pannello_club} from './limite_club_5a.js';
 import {eventi} from "./eventi_5a.js";
 import { diretta } from './sfida_diretta.js';
 const richiestaSfida = u => u.pathname === '/api/admin/sfida-diretta' || (u.pathname.startsWith('/e/') && u.searchParams.has('avvio') && u.searchParams.get('formato') === 'json');
@@ -54,6 +55,7 @@ export class Utenti extends Account {
     if (rotta === '/api/novita') return novitaApp(req,this.ctx.storage);
     if (rotta === '/api/consigli-caricamento') return consigliCaricamento(req,this.ctx.storage);
     if (rotta === '/api/admin/limite-amici') return pannello_amici(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
+    if (rotta === '/api/admin/limite-club') return pannello_club(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     if (richiestaSfida(url)) return diretta(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     const editor = admin.get(rotta), tappa = rotta === '/api/acc/espansione-tappa';
     const catalogo = rotta === '/api/acc/espansioni', rimuovi = rotta === '/api/acc/elimina-account';
@@ -134,6 +136,7 @@ export default {
     if (percorso === '/api/novita') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     if (percorso === '/api/consigli-caricamento') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     if (percorso === '/api/admin/limite-amici') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
+    if (percorso === '/api/admin/limite-club') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     if (richiestaSfida(url)) return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     // Diario di Surrexi nelle 6 lingue (11/12/2026): le build uscite non dicono la lingua quando lo chiedono,
     // quindi si ricorda (in sottofondo, solo un'impronta dell'indirizzo) la lingua di gioco che l'app usa
