@@ -207,9 +207,11 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                             )
                           else if (pr.prossimoGrado != null)
                             Text(
-                                pr.livello >= pr.livelloProssimoGrado!
+                                pr.prontoPerProva
                                     ? tr('Prova per {prossimoGrado}: riprovi domani', {'prossimoGrado': pr.prossimoGrado})
-                                    : tr('Prova per {prossimoGrado} al livello {livelloProssimoGrado}', {'prossimoGrado': pr.prossimoGrado, 'livelloProssimoGrado': pr.livelloProssimoGrado}),
+                                    : pr.partiteMancantiProva > 0
+                                        ? tr('Prova per {prossimoGrado}: servono altre partite per misurare la tua bravura ({n})', {'prossimoGrado': pr.prossimoGrado, 'n': pr.partiteMancantiProva})
+                                        : tr('Prova per {prossimoGrado} con livello onesto {eloProssimoGrado} (ora {livelloOnesto})', {'prossimoGrado': pr.prossimoGrado, 'eloProssimoGrado': pr.eloProssimoGrado, 'livelloOnesto': pr.livelloOnesto}),
                                 style: const TextStyle(color: kSmorto, fontSize: 12)),
                         ]),
                       ),
