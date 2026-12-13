@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {crea} from './ambiente.mjs';
 import {TEMI, nomeTemaSettimana} from '../eco/tema_settimana.js';
+import nomiTemi from '../eco/temi_settimanali_lingue.json' with {type: 'json'};
 
 const indizi = ['uno', 'due', 'tre', 'quattro', 'cinque'];
 const sei = (parola) => Object.fromEntries(['it', 'en', 'es', 'pt', 'fr', 'de'].map((l) => [l, {accettate: [parola + '-' + l], indizi}]));
@@ -42,13 +43,39 @@ test('Daily: il tema settimanale è tradotto senza cambiare il Daily', async (t)
     assert.equal(r.j.giorno, base.j.giorno);
   }
 
-  for (const [id, tema] of Object.entries(TEMI)) {
-    assert.equal(nomeTemaSettimana({ id, ...tema }, 'it'), tema.nome);
-    for (const lingua of ['en', 'es', 'fr', 'de', 'pt']) {
-      const nome = nomeTemaSettimana({ id, ...tema }, lingua);
-      assert.ok(nome.trim() && nome !== tema.nome, id + ' ' + lingua);
+});
+
+test('Daily: il JSON contiene gli stessi 16 temi in ogni lingua', () => {
+  const lingue = ['it', 'en', 'es', 'fr', 'de', 'pt'];
+  const idTemi = Object.keys(TEMI).sort();
+  assert.equal(idTemi.length, 16);
+  assert.deepEqual(Object.keys(nomiTemi).sort(), lingue.toSorted());
+  for (const lingua of lingue) {
+    assert.deepEqual(Object.keys(nomiTemi[lingua]).sort(), idTemi, lingua);
+    for (const id of idTemi) {
+      const tema = {id, ...TEMI[id]};
+      const nome = nomiTemi[lingua][id];
+      assert.ok(nome.trim(), id + ' ' + lingua);
+      assert.equal(nomeTemaSettimana(tema, lingua), nome, id + ' ' + lingua);
+      if (lingua !== 'it') assert.notEqual(nome, tema.nome, id + ' ' + lingua);
+      assert.equal(nomeTemaSettimana(tema, 'xx'), tema.nome, id);
     }
   }
+});
+
+test('Daily: il tema di Natale mantiene il nome italiano e il calendario in pt-BR', async (t) => {
+  t.mock.timers.enable({apis: ['Date'], now: Date.parse('2026-12-25T12:00:00Z')});
+  const a = crea();
+  const base = await a.chiama('/api/daily');
+  const brasiliano = await a.chiama('/api/daily?lingua=pt-BR');
+  assert.equal(base.status, 200);
+  assert.equal(brasiliano.status, 200);
+  assert.equal(base.j.temaSettimana.id, 'natale');
+  assert.equal(base.j.temaSettimana.nome, 'Settimana di Natale');
+  assert.equal(base.j.temaSettimana.dal, '2026-12-21');
+  assert.deepEqual(brasiliano.j.temaSettimana, {...base.j.temaSettimana, nome: 'Semana de Natal', lingua: 'pt'});
+  assert.equal(brasiliano.j.giorno, base.j.giorno);
+  assert.deepEqual(brasiliano.j.enigma, base.j.enigma);
 });
 
 test('Daily: solo enigmi in 6 lingue; un solo italiano non esce', async () => {
