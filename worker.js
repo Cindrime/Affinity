@@ -3660,6 +3660,10 @@ const pulisciNome = (n) => String(n || "").replace(/[<>\u0000-\u001f]/g, "").tri
 const PAROLE_VIETATE = /(cazz|merd|troia|puttan|stronz|vaffanc|coglion|froci|nazis|hitler|mussolin|porcodio|dioporc|porcamadonn|bastard|zoccol|suicid|porno|stupr|pedofil|vagin|sborr|minchi|terron|ricchion|negro$|negri$)/;
 const okNick = (n) => /^[a-z0-9_.]{3,16}$/.test(n) && !PAROLE_VIETATE.test(n.replace(/[._0-9]/g, ""));
 const nickOccupato = async (tx,nick) => !!(await tx.get("n:"+nick) || await tx.get("rivali:nick:"+nick));
+// Nickname di partenza credibile (mai «giocatore») per chi non ne ha uno: Apple con email nascosta, Google senza parte locale.
+const NICK_NOMI = ["alba","bruno","celeste","dario","edda","fausto","greta","ilario","livia","marco","nadia","oreste","pia","rita","sergio","tina","viola","walter","zeno","agata","bianca","cosimo","delia","emma","gaia","irene","paola","rocco","sofia"];
+const NICK_SEGNI = ["stella","cometa","lanterna","bussola","vela","quercia","corallo","lampo","arco","piuma","orbita","spiga","nube","scintilla"];
+const nickDiPartenza = () => { const r = crypto.getRandomValues(new Uint32Array(2)); return (NICK_NOMI[r[0] % NICK_NOMI.length] + "_" + NICK_SEGNI[r[1] % NICK_SEGNI.length]).slice(0, 16); };
 // Riserva il nickname e registra il profilo nella stessa transazione delle rinomine.
 async function salvaIdentita(st,rec,precedente) {
   return st.transaction(async tx => {
@@ -4012,7 +4016,7 @@ export class Utenti extends DurableObject {
       const email = g.email.toLowerCase(); let id = await st.get("e:" + email), nuovo = false, rec;
       if (!id) {
         id = hex(crypto.getRandomValues(new Uint8Array(8))); nuovo = true;
-        let nick = (email.split("@")[0].toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 12) || "giocatore"); if (nick.length < 3) nick += "000";
+        let nick = email.split("@")[0].toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 12); if (nick.length < 3) nick = nickDiPartenza();
         while (await nickOccupato(st,nick)) nick = nick.slice(0, 12) + Math.floor(Math.random() * 9000 + 1000);
         rec = { id, codice: await this.nuovoCodice(), email, nick, nome: pulisciNome(g.given_name || g.name || nick) || nick, creato: new Date().toISOString(), provider: "google" };
         if (!await salvaIdentita(st,rec)) return J({ errore: "Email o nickname già in uso." }, 409);
@@ -4033,8 +4037,8 @@ export class Utenti extends DurableObject {
       if (!id) {
         id = hex(crypto.getRandomValues(new Uint8Array(8))); nuovo = true;
         const email = a.email || ("apple-" + hex(await crypto.subtle.digest("SHA-256", enc(a.sub))).slice(0, 16) + "@privaterelay.appleid.invalid");
-        const base = a.email && !/privaterelay\.appleid\.com$/.test(a.email) ? a.email.split("@")[0] : "giocatore";
-        let nick = (base.toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 12) || "giocatore"); if (nick.length < 3) nick += "000";
+        const base = a.email && !/privaterelay\.appleid\.com$/.test(a.email) ? a.email.split("@")[0] : "";
+        let nick = base.toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 12); if (nick.length < 3) nick = nickDiPartenza();
         while (await nickOccupato(st,nick)) nick = nick.slice(0, 12) + Math.floor(Math.random() * 9000 + 1000);
         rec = { id, codice: await this.nuovoCodice(), email, nick, nome: pulisciNome(b.nome || "") || nick, creato: new Date().toISOString(), provider: "apple", appleSub: a.sub };
         if (!await salvaIdentita(st,rec)) return J({ errore: "Email o nickname già in uso." }, 409);
