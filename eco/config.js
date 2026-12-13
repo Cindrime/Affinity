@@ -278,7 +278,10 @@ export function stagioneDi(ora) {
   const g = new Date(ora).toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" });
   const giorni = Math.floor((Date.parse(g + "T00:00:00Z") - Date.parse(STAGIONE_INIZIO + "T00:00:00Z")) / 86400000);
   const n = Math.max(0, Math.floor(giorni / STAGIONE_GIORNI)) + 1;
-  const fine = Date.parse(STAGIONE_INIZIO + "T00:00:00Z") + n * STAGIONE_GIORNI * 86400000;
+  // La stagione cambia alla mezzanotte di Roma. Usa lo scarto della data di fine.
+  const utc = Date.parse(STAGIONE_INIZIO + "T00:00:00Z") + n * STAGIONE_GIORNI * 86400000;
+  const ore = new Intl.DateTimeFormat("en-GB", {timeZone:"Europe/Rome", hour:"numeric", hourCycle:"h23"});
+  const fine = utc - Number(ore.format(utc)) * 3600000;
   return { n, fine };
 }
 export const AETHRA_OFFERTE = {
