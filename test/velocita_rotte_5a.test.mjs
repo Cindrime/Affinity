@@ -21,3 +21,18 @@ test('Soglie del pannello indipendenti per rotta, giocatore e IP',async()=>{
   a.orologio.ora+=60000;
   assert.equal(await invia(uno),200);
 });
+
+test('Scritture esterne, soglia specifica, identità condivisa tra IP e letture escluse',async()=>{
+  const a=crea(), {token}=await a.giocatore('Azzurro');
+  const origin='https://affinity.test';
+  const r=await a.U.fetch(new Request(origin+'/api/admin/velocita-rotte?k='+a.env.AFFINITY_TOKEN,
+    {method:'POST',headers:{origin},body:new URLSearchParams({rotta:'daily/esito',giocatore:'1',ip:'2'})}));
+  assert.equal(r.status,303);
+  const invia=(p,ip,t)=>a.chiama('/api/'+p,{token:t,corpo:{},intestazioni:{'cf-connecting-ip':ip}});
+  assert.notEqual((await invia('daily/esito','192.0.2.1',token)).status,429);
+  assert.equal((await invia('daily/esito','192.0.2.2',token)).status,429);
+  assert.notEqual((await invia('daily/esito','192.0.2.1')).status,429);
+  assert.equal((await invia('daily/esito','192.0.2.1')).status,429);
+  assert.notEqual((await invia('fb/eventi','192.0.2.1',token)).status,429);
+  assert.notEqual((await a.chiama('/api/daily/esito',{token})).status,429);
+});

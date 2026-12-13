@@ -43,7 +43,7 @@ export async function pannelloVelocita(req,st,token) {
     const f=await req.formData().catch(()=>null);
     const rotta=String(f?.get('rotta')||'').trim();
     const valori={giocatore:Number(f?.get('giocatore')),ip:Number(f?.get('ip'))};
-    if(!/^[a-z0-9-]{0,60}$/.test(rotta) || letture.has(rotta) ||
+    if(!/^[a-z0-9\/-]{0,80}$/.test(rotta) || letture.has(rotta) ||
       !Object.values(valori).every(n=>Number.isSafeInteger(n) && n>=1 && n<=60000))
       return new Response('Controlla rotta e soglie.',{status:400});
     await st.transaction(async tx=>{
@@ -57,11 +57,32 @@ export async function pannelloVelocita(req,st,token) {
   if(req.method!=='GET') return new Response(null,{status:405});
   const cfg={...base,...await st.get(key)};
   return new Response(`<!doctype html><html lang="it"><meta charset="utf-8"><h1>Scritture al minuto</h1>
-    <p>Inserisci il nome dopo /api/acc/, ad esempio salva. Lascia vuoto per le soglie generali.</p>
+    <p>Per gli account usa salva, per le altre rotte usa il percorso dopo /api/, ad esempio daily/esito. Lascia vuoto per le soglie generali.</p>
     <form method="post"><label>Rotta <input name="rotta"></label>
     <label>Giocatore <input type="number" min="1" name="giocatore" value="${cfg.giocatore}"></label>
     <label>IP <input type="number" min="1" name="ip" value="${cfg.ip}"></label><button>Salva</button></form>
     <ul>${Object.entries(cfg.rotte||{}).map(([r,v])=>`<li>${r} · giocatore ${v.giocatore} · IP ${v.ip}</li>`).join('')}</ul></html>`,
     {headers:{'content-type':'text/html;charset=utf-8','referrer-policy':'no-referrer','cache-control':'no-store',
       'content-security-policy':"default-src 'none'; frame-ancestors 'none'; form-action 'self'"}});
+}
+
+// Le scritture che non passano dal gestore account usano lo stesso contatore.
+// Non inoltriamo corpo, query o intestazioni amministrative al controllo.
+const esterne=new Set(['daily/esito','fb','fb/eventi','imbuto/link','errore','evento',
+  'enigma-proponi','enigmi-proposta','enigmi-segnala','catalogo-segnala','casi-segnala',
+  'espansioni-richieste','proposta-prepara','parole-sconosciute','segnalazioni',
+  'acc/espansione-tappa','acc/eta','acc/parere']);
+export async function verificaEsterne(req,url,env) {
+  if(!env.UTENTI || req.method!=='POST' || !url.pathname.startsWith('/api/')) return;
+  const nome=url.pathname.slice(5);
+  if (/(?:mira|aethra|aehtra|runpod|thunder|macchine|grafica)/i.test(nome)) return;
+  if(!esterne.has(nome) && !/^(gestione|admin)\/[a-z0-9/-]+$/.test(nome)) return;
+  const headers=new Headers();
+  for(const k of ['authorization','cf-connecting-ip']) {
+    if(req.headers.has(k)) headers.set(k,req.headers.get(k));
+  }
+  const ut=env.UTENTI.get(env.UTENTI.idFromName('utenti'));
+  const r=await ut.fetch(new Request('https://interno/limite-rotte-int?rotta='+encodeURIComponent(nome),
+    {method:'POST',headers}));
+  if(r.status!==204) return r;
 }
