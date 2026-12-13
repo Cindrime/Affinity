@@ -86,7 +86,7 @@ export const INTERRUTTORI = [
   // ---------------------------------------------------------------- avanzate
   { id: "pagamenti.sandbox", sezione: "tecnico", nome: "Accetta acquisti di prova", cosa: "Acquisti di prova (TestFlight, sandbox Apple). Da tenere spento quando l'app è sullo store.", dove: "utenti", chiave: "cfg:pagamenti", campo: "sandbox", predefinito: false, delicato: true },
   { id: "ambiente.saghe", sezione: "tecnico", nome: "Saghe Detective in arrivo da sole", cosa: "Gli episodi delle saghe entrano da soli tra i casi da approvare. Si cambia su Cloudflare (SAGHE_SPENTE).", dove: "ambiente", variabile: "SAGHE_SPENTE", inverso: true, predefinito: true },
-  { id: "ambiente.condivisione", sezione: "tecnico", nome: "Pagine di condivisione", cosa: "Pagine pubbliche per condividere risultati. Si cambia su Cloudflare (ALLUSIVE_CONDIVISIONE_ATTIVA = 1).", dove: "ambiente", variabile: "ALLUSIVE_CONDIVISIONE_ATTIVA", uguale: "1", predefinito: false },
+  { id: "ambiente.condivisione", sezione: "tecnico", nome: "Pagine di condivisione", cosa: "Pagine pubbliche per condividere risultati. Acceso dal 13/12 in wrangler.jsonc (ALLUSIVE_CONDIVISIONE_ATTIVA = 1).", dove: "ambiente", variabile: "ALLUSIVE_CONDIVISIONE_ATTIVA", uguale: "1", predefinito: true },
 ];
 
 export const perId = new Map(INTERRUTTORI.map((x) => [x.id, x]));
@@ -204,7 +204,7 @@ export const frase = (b) => {
 // di prova (partita IVA), Creazioni di Surrexi (serve Mira accesa per i giocatori), «Surrexi fuori servizio»
 // (non è una funzione), «premi di valore solo con email confermata» (è un blocco, non una funzione).
 export const ACCESE_13_12 = ["funzioni.domanda_eta", "funzioni.avviso_genitori", "fasce", "eventi", "badge", "sfida-diretta", "espansioni.auto"];
-const SEGNO_ACCESE = "interruttori:accese-20261213";
+export const SEGNO_ACCESE = "interruttori:accese-20261213";
 const CHI_ACCESE = "andrei (13/12: funzioni nuove accese)";
 
 // dentro i Durable Object Utenti e Raccolta
@@ -220,6 +220,21 @@ export async function accendiUnaVolta(st, dove, ora = Date.now()) {
     if (v.chiave === "cfg:espansioni") { dopo.da = CHI_ACCESE; dopo.t = quando; }
     await st.put(v.chiave, dopo);
     storia[v.id] = { quando, chi: CHI_ACCESE };
+  }
+  await st.put("interruttori:storia", storia);
+}
+
+// Andrei 13/12 20:45 «VOGLIO TUTTO ACCESO»: secondo giro, una volta sola anche questo.
+export const ACCESE_13_12_B = ["conferma-email.premiValore"];
+export async function accendiUnaVoltaB(st, ora = Date.now()) {
+  const segno = SEGNO_ACCESE + "-b";
+  if (await st.get(segno)) return;
+  await st.put(segno, new Date(ora).toISOString());
+  const quando = new Date(ora).toISOString(), storia = (await st.get("interruttori:storia")) || {};
+  for (const v of INTERRUTTORI) {
+    if (v.dove !== "utenti" || v.inArrivo || !ACCESE_13_12_B.includes(v.id)) continue;
+    await st.put(v.chiave, { ...(v.base || {}), ...((await st.get(v.chiave)) || {}), [v.campo]: true });
+    storia[v.id] = { quando, chi: "andrei (13/12: tutto acceso)" };
   }
   await st.put("interruttori:storia", storia);
 }
