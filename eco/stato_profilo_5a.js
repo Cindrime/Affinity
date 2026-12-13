@@ -1,4 +1,4 @@
-import base from './stato_profilo_5a.json' with {type:'json'};
+import {stato_profilo_5a as base} from './cataloghi_lotti_5a.js';
 
 export async function statiProfilo(st) {
   const c = await st.get('stato-profilo:v1') ?? base;

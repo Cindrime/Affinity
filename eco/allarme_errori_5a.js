@@ -1,4 +1,4 @@
-import base from './allarme_errori_5a.json' with {type:'json'};
+import {allarme_errori_5a as base} from './cataloghi_lotti_5a.js';
 
 const key = 'ultimi-errori:v1';
 const accesa = async st => base.version === 1 && Number.isSafeInteger(base.soglia) &&

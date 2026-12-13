@@ -1,4 +1,4 @@
-import base from './reazioni_sfide_5a.json' with {type:'json'};
+import {reazioni_sfide_5a as base} from './cataloghi_lotti_5a.js';
 
 export async function reazioni(st) {
   const c = await st.get('reazioni-sfide:v1') ?? base;
