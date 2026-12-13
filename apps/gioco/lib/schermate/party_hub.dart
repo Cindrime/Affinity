@@ -17,7 +17,7 @@ class SchermataPartyHub extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: kInchiostro,
-    body: Cosmo(scena: 'lanterne', lettura: true, child: SafeArea(child: Column(children: [
+    body: Cosmo(scena: 'party', lettura: true, child: SafeArea(child: Column(children: [
       TestataScena(arte: 'lanterne', child: Row(children: [
         IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context),
           icon: const Icon(Icons.arrow_back_rounded)),

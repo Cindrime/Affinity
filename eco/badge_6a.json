@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "attivo": false,
+  "livelli": ["bronzo", "argento", "oro", "leggendario"],
+  "temi": {
+    "party": ["partyVinte", 5, 25, 100, 300],
+    "amici": ["sfide", 3, 15, 50, 150],
+    "tornei": ["tornei", 1, 10, 30, 100],
+    "detective": ["risolti", 1, 5, 15, 40],
+    "poliglotta": ["lingue", 2, 3, 4, 6]
+  },
+  "speciali": {"badge_veterano": ["anniversario", 1]}
+}

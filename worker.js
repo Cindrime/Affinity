@@ -1,5 +1,8 @@
+import * as Fasce from "./eco/fasce_tornei.js";
+import { conta, piazzamento } from "./eco/badge_6a.js";
+import { quadro, pannello } from './eco/nuovi.js';
 import * as Rivali from "./eco/rivali.js";
-import { temaSettimana, adattoAlTema } from './eco/tema_settimana.js';
+import { temaSettimana, adattoAlTema, nomeTemaSettimana } from './eco/tema_settimana.js';
 import { preparaSchede, scriviSpiegazioni } from './eco/proposte_lingue.js';
 import { casiPerLingua, linguaCaso, motivoTraduzioneNonValida, soloTesto, titoloChiave } from "./eco/casi_lingue.js";
 import { SAGHE, pulisciSaga, pulisciMistero, importaSaga, sbloccoInSequenza, soloTipiNoti } from "./eco/saghe.js";
@@ -12,6 +15,7 @@ import * as Cervello from "./eco/cervello.js";
 import { MODELLI_TESTO_APERTI, testoRisposta } from "./eco/modelli_aperti.js";
 import * as DiarioLingue from "./eco/diario_lingue.js";
 import * as Semaforo from "./eco/semaforo.js";
+import {paginaDaily} from "./eco/daily_scheda.js";
 import * as Imbuto from "./eco/imbuto.js";
 import * as EcoU from "./eco/utenti.js";
 import * as EcoL from "./eco/ledger.js";
@@ -778,10 +782,12 @@ async function boxImbuto(env, e) {
   try { d = await (await env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/imbuto-int/riepilogo"))).json(); } catch (err) { return ""; }
   const pc = (v) => (v == null ? "—" : v + "%"), t = d.totale, l = d.link.totale;
   const righe = d.righe.map((r) => "<tr><td>" + e(r.giorno) + "</td><td>" + r.inst + (r.web ? " <small>(" + r.web + " web)</small>" : "") + "</td><td>" + r.gioc + "</td><td>" + r.trov + "</td><td>" + (r.g2Pronto ? r.g2 : "<small>in corso</small>") + "</td><td>" + (r.g7Pronto ? r.g7 : "<small>in corso</small>") + "</td></tr>").join("");
-  return "<div class=box><h2>📈 Nuovi giocatori (ultimi " + d.giorni + " giorni)</h2>" +
+  return quadro(d) + "<div class=box><h2>📈 Nuovi giocatori (ultimi " + d.giorni + " giorni)</h2>" +
     "<p>Installazioni <b>" + t.inst + "</b> (" + t.web + " dal browser) · prima partita <b>" + pc(d.percentuali.gioc) + "</b> · prima parola trovata <b>" + pc(d.percentuali.trov) + "</b> · tornati il giorno dopo <b>" + pc(d.percentuali.g2) + "</b> · ancora attivi dopo 7 giorni <b>" + pc(d.percentuali.g7) + "</b></p>" +
     "<p><small>Solo conteggi anonimi per giorno di installazione (ora di Roma). Le percentuali dei ritorni contano solo i giorni già conclusi." + (d.ricostruzione ? " Sto ancora leggendo gli eventi passati: ne mancano " + d.ricostruzione.mancano + "." : "") + "</small></p>" +
     (righe ? "<div class=scroll><table><tr><th>Giorno</th><th>Installati</th><th>Prima partita</th><th>Prima parola</th><th>Giorno dopo</th><th>Dopo 7 giorni</th></tr>" + righe + "</table></div>" : "<p>Ancora nessun dato.</p>") +
+    (d.intro && d.intro.giocate ? "<p>🎯 Prima partita (build nuove): <b>" + d.intro.giocate + "</b> giocate · vinte <b>" + pc(d.intro.vinte) + "</b> (" + d.intro.vinta + ") · svelate " + d.intro.svelata + " · saltate " + d.intro.saltata + (d.intro.mediaTentativi != null ? " · in media <b>" + d.intro.mediaTentativi + "</b> tentativi per vincerla" : "") + "</p>" : "") +
+    (d.serie && (d.serie.scudo || d.serie.fermata || d.serie.ricucita) ? "<p>🛡 Salvaserie: scudi usati <b>" + d.serie.scudo + "</b> · serie fermate <b>" + d.serie.fermata + "</b> · serie ricucite dall'Archivio <b>" + d.serie.ricucita + "</b></p>" : "") +
     "<h2>🔗 Link di sfida</h2><p>Pagine aperte <b>" + l.visite + "</b> · anteprime dei social " + l.anteprime + " · tocchi: apri l'app <b>" + l.app + "</b>, gioca nel browser <b>" + l.web + "</b>, App Store <b>" + l.store + "</b></p>" +
     "<form method=post><input type=hidden name=azione value=appstore><label>Link App Store nella pagina sfida (vuoto = tasto nascosto)</label><input name=url value=\"" + e(d.appStore) + "\" style='width:100%'><button>Salva</button></form></div>";
 }
@@ -1747,7 +1753,8 @@ export class Raccolta extends DurableObject {
         if (v && EcoR.completoIn6(v)) { const { segnalati, storia, spiegazioniTentate, ...pulito } = v; enigma = { ...pulito, daily: true }; }
       }
       const t = temaSettimana();
-      return Response.json({ giorno: g, enigma, temaSettimana: { id: t.id, nome: t.nome, emoji: t.emoji, dal: t.dal } });
+      const lingua = linguaValida(new URL(req.url).searchParams.get("lingua")?.toLowerCase().split("-")[0]);
+      return Response.json({ giorno: g, enigma, temaSettimana: { id: t.id, nome: nomeTemaSettimana(t, lingua), emoji: t.emoji, dal: t.dal, lingua } });
     }
     if (pth === "/api/daily/archivio") {
       // F3 (6/12/2026): i Daily degli ultimi 30 giorni (oggi escluso), per recuperare un giorno saltato.
@@ -3797,7 +3804,7 @@ export class Utenti extends DurableObject {
     const email = String(v.email || "").toLowerCase();
     const via = new Set();
     // chiavi «prefisso:id» (e «prefisso:id:…»): profilo, salvataggio, regali, amici, club, economia, oggetti, sfide, rivali…
-    const conId = ["u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
+    const conId = ["badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
       "qualifica-gratis", "blk", "mv", "own", "trm", "tr-invio", "tr-parole", "dinv", "gc", "gcs", "cli", "rivale-attivo", "sfl", "dv", "gw", "mig", "ae",
       "affinity-plus", "plusm", "nopub", "acc", "acq", "aeacq", "aec", "forziere", "fz", "rg", "rq", "tc", "cielo-duello"];
     for (const pre of conId) {
@@ -3853,6 +3860,7 @@ export class Utenti extends DurableObject {
     if (req.method !== "POST" && req.method !== "GET") return J({ errore: "metodo" }, 405);
     let b = {};
     if (req.method === "POST") { try { b = JSON.parse(await req.text()); } catch (e) { return J({ errore: "json" }, 400); } }
+    if (p === "admin-fasce") return Fasce.impostazioni(st,req,b,TOKEN);
     if (p === "admin-programmati") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
       let l = (await st.get("rprog")) || [];
@@ -4139,6 +4147,7 @@ export class Utenti extends DurableObject {
       await st.put("pt:" + t, { id: s.id, l: String(b.lingua || "it").slice(0, 2), t: Date.now() });
       return J({ ok: true });
     }
+    if (p === "io") await st.transaction(tx=>conta(tx,s.id));
     if (p === "io") return J({ profilo: this.pub(s.u), salvataggio: (await st.get("d:" + s.id)) || null, economia: EcoL.vista(await EcoL.leggi(st, s.id)) });
     {
       const ECO = { "affinita-tentativo": () => req.method === "POST" ? EcoU.affinitaTentativo(cx,b) : J({errore:"Usa POST."},405),
@@ -4157,6 +4166,7 @@ export class Utenti extends DurableObject {
         "proposte": async () => J(await cx.rac("proposte-mie?autore=" + encodeURIComponent(s.u.id || s.u.nick))),
         "proposta-ritira": async () => { const r = await cx.rac("proposta-ritira", { id: b.id, autoreId: s.u.id || s.u.nick }); return J(r, r.errore ? r.status || 409 : 200); } };
       const cx = ECO[p] ? this.ecoCx(s) : null;
+      if (p === "tornei" || p === "qualificazione-iscriviti") cx.fuso = b?.fuso || u.searchParams.get("fuso") || req.headers.get("x-timezone") || req.cf?.timezone;
       if (ECO[p]) return await ECO[p]();
     }
     if (p === "profilo") {
@@ -4179,6 +4189,15 @@ export class Utenti extends DurableObject {
         if (eco) { d.nativa.monete = eco.monete; d.nativa.punti = Math.max(+d.nativa.punti || 0, eco.xp); }
       }
       await st.put("d:" + s.id, { quando: new Date().toISOString(), dati: d });
+      await st.transaction(async tx=>{
+        await conta(tx,s.id);
+        const casi = d.nativa?.casiDetective;
+        if (Array.isArray(casi)) for (const x of casi.slice(0,100)) {
+          if (typeof x?.id !== "string" || !/^caso-[1-9]\d{0,7}$/.test(x.id) || typeof x.risolto !== "boolean") continue;
+          await conta(tx,s.id,"caso:"+x.id,{chiusi:1});
+          if (x.risolto) await conta(tx,s.id,"risolto:"+x.id,{risolti:1});
+        }
+      });
       // idea 95: dopo 5 partite dell'invitato, 100 monete a lui e a chi l'ha invitato (max 20 premi a testa)
       if (s.u.invitatoDa && !s.u.invitoPremiato && d.nativa && +d.nativa.partite >= 5) {
         const chi = await st.get("u:" + s.u.invitatoDa);
@@ -4226,6 +4245,7 @@ export class Utenti extends DurableObject {
       if (id === s.id) return J({ errore: "Questo è il tuo codice!" }, 400);
       // chi ti ha bloccato (o chi hai bloccato) non può diventare tuo amico
       if (((await st.get("blk:" + id)) || []).includes(s.id) || ((await st.get("blk:" + s.id)) || []).includes(id)) return J({ errore: "Non puoi aggiungere questo giocatore." }, 403);
+      await st.transaction(tx=>conta(tx,s.id,"amico:"+id,{amici:1}));
       for (const [a, c] of [[s.id, id], [id, s.id]]) { const l = (await st.get("am:" + a)) || []; if (!l.includes(c)) { l.push(c); await st.put("am:" + a, l.slice(-100)); } }
       return J({ ok: true, amici: await this.listaAmici(s.id) });
     }
@@ -4339,7 +4359,17 @@ export class Utenti extends DurableObject {
       if (!io) return J({ errore: "Non sei in questo duello." }, 403);
       if (b.lingua) io.lingua = linguaValida(b.lingua);
       if (await this.muoviBot(d)) await st.put("dl:" + d.codice, d);
-      if (p === "duello-mossa" && !d.b) return J({ errore: "In attesa del secondo giocatore." }, 409);
+      if (p === "duello-mossa" && !d.b) {
+        const messaggiAttesa = {
+          it: "In attesa del secondo giocatore.",
+          en: "Waiting for the second player.",
+          es: "Esperando al segundo jugador.",
+          fr: "En attente du deuxième joueur.",
+          de: "Warten auf den zweiten Spieler.",
+          pt: "Aguardando o segundo jogador.",
+        };
+        return J({ errore: messaggiAttesa[linguaValida(io.lingua ?? s.u.lingua)] }, 409);
+      }
       if (!d.b) return J({ok:true,duello:this.vistaDuello(d,s.id)});
       // Chi si arrende o sparisce (app chiusa: nessuna notizia da 45 secondi) perde; chi resta vince e ha il premio
       {
@@ -4403,6 +4433,7 @@ export class Utenti extends DurableObject {
         // anti-trucchi: un risultato impossibile vale come sfida persa
         if ((e.risolta && e.secondi < 3) || e.indizi < 0 || e.indizi > 5 || e.secondi > 86400 || e.punti < 0 || e.punti > 500) { e.risolta = false; e.punti = 0; e.sospetto = true; }
         sf.esiti[s.id] = e; await st.put("sf:" + sf.id, sf);
+        await st.transaction(tx=>conta(tx,s.id,"sfida:"+sf.id,{sfide:1}));
         const v = this.vincitore(sf);
         if (v && !sf.premiata) {
           sf.premiata = true; await st.put("sf:" + sf.id, sf);
@@ -4483,7 +4514,13 @@ export class Utenti extends DurableObject {
         m[s.id] = x;
       }
       await this.botStanza(sa, false);
+      const inCorso = !sa.finito;
       await this.avanzaStanza(sa);
+      if (inCorso && sa.finito) await st.transaction(async tx=>{
+        for (const g of sa.giocatori) if (!g.bot) await conta(tx,g.id,"party:"+sa.codice+":"+sa.inizio,{
+          party:1,partyVinte:sa.vince===(sa.modo==="2v2"?g.squadra:g.nick) && !(sa.motivo==="ritiro" && (g.assente || g.uscito))
+        });
+      });
       await st.put(k, sa);
       return J({ ok: true, stanza: this.vistaStanza(sa, s.id) });
     }
@@ -4551,7 +4588,9 @@ export class Utenti extends DurableObject {
         await st.put(rk, 1);
       }
       // se l'app dice quale enigma era, la parola deve essere la sua risposta
-      if (risolta && b.enigma && (await this.rispostaGiusta(String(b.enigma), b.parola, linguaValida(b.lingua))) === false) return J({ ok: true, contata: false, motivo: "risposta non valida" });
+      const rispostaBadge = risolta && b.enigma ? await this.rispostaGiusta(String(b.enigma), b.parola, linguaValida(b.lingua)) : null;
+      if (rispostaBadge === false) return J({ ok: true, contata: false, motivo: "risposta non valida" });
+      if (rispostaBadge === true) await st.transaction(tx=>conta(tx,s.id,"lingua:"+linguaValida(b.lingua),{lingue:1}));
       await st.put(dk, fatte + 1);
       const lk = await this.legaDi(s.id, sett, Math.max(400, Math.min(2600, +b.elo || 1000)));
       const lg = await st.get(lk), m = lg.membri[s.id];
@@ -4635,7 +4674,7 @@ export class Utenti extends DurableObject {
           ? Math.max(20, 100 - 15 * (indizi - 1)) + (sec < 60 ? 10 : 0) : 0;
         tn.membri = (await st.transaction(async (tx) => {
           const c = await tx.get(tk), m = c.membri[s.id] || { p: 0, fatti: [] };
-          if (!m.fatti.includes(i)) { m.fatti.push(i); m.p += punti; c.membri[s.id] = m; await tx.put(tk, c); }
+          if (!m.fatti.includes(i)) { m.fatti.push(i); m.p += punti; c.membri[s.id] = m; await tx.put(tk, c); await conta(tx,s.id,"serale:"+w.chiave,{tornei:1}); }
           return c;
         })).membri;
       }
@@ -4678,6 +4717,7 @@ export class Utenti extends DurableObject {
           if (!m.fatti.includes(i)) {
             m.fatti.push(i); m.p += punti; corrente.membri[s.id] = m;
             await txn.put(tk, corrente);
+            await conta(txn,s.id,"weekend:"+w.chiave,{tornei:1});
           }
           return corrente;
         });
@@ -4895,6 +4935,7 @@ export class Utenti extends DurableObject {
       const gara = await st.get("tsr:" + g);
       if (!gara) continue;
       const ord = Object.entries(gara.membri).filter(([, m]) => m.p > 0).sort((a, b) => b[1].p - a[1].p);
+      for (const [i,[id]] of ord.slice(0,3).entries()) await st.transaction(tx=>conta(tx,id,"podio-serale:"+g,piazzamento(i+1)));
       for (let i = 0; i < Math.min(3, ord.length); i++)
         await this.regalo(ord[i][0], { chiave: "tsr-premio:" + g + ":" + ord[i][0], monete: PREMI_SERALE[i], messaggio: (i + 1) + "° posto nel torneo serale: +" + PREMI_SERALE[i] + " monete!" });
     }
@@ -4922,6 +4963,7 @@ export class Utenti extends DurableObject {
     const ord = Object.entries(tn.membri).filter(([id, m]) => m.p > 0 && !String(id).startsWith("bot:")).sort((a, b) => b[1].p - a[1].p || b[1].fatti.length - a[1].fatti.length);
     for (let i = 0; i < Math.min(3, ord.length); i++) {
       const id=ord[i][0], rif="weekend:"+w.chiave+":"+id;
+      await st.transaction(tx=>conta(tx,id,"podio:"+w.chiave,piazzamento(i+1)));
       await this.regalo(id, { monete: PREMI_TORNEO[i], chiave:rif, oggetto: "coppa_torneo", messaggio: (i + 1) + "° posto nel torneo del weekend: ecco la tua coppa!" });
     }
   }
@@ -6338,6 +6380,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
     }
     // idea 6 + imbuto (dicembre 2026): link per sfidare un amico su un enigma, nella lingua di chi lo apre,
     // con anteprima per i social. Apre l'app se c'è, altrimenti il gioco nel browser (anche da ospite) o l'App Store.
+    if (u.pathname.startsWith("/daily/scheda/")) return paginaDaily(req);
     if (u.pathname.startsWith("/e/")) {
       const id = decodeURIComponent(u.pathname.slice(3)).replace(/[^\w.-]/g, "").slice(0, 80);
       const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
@@ -6369,7 +6412,10 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/difficolta?" + q));
     }
     if (u.pathname === "/api/daily" || u.pathname === "/api/daily/archivio" || u.pathname === "/api/catalogo-modifiche" || u.pathname === "/api/enigma-settimana") {
-      return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x" + u.pathname));
+      const interno = new URL("https://x" + u.pathname);
+      const lingua = u.searchParams.get("lingua");
+      if (u.pathname === "/api/daily" && lingua) interno.searchParams.set("lingua", lingua);
+      return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request(interno));
     }
     if (u.pathname === "/api/daily/esito" && req.method === "POST") {
       // chi gioca: il nickname lo decide la sessione dell'account (non il telefono), altrimenti è un ospite
@@ -7692,6 +7738,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (fraseRegistro && risposta && risposta.ok) registraAzioneAdmin(rac, ctx, chiAdmin, fraseRegistro);
       return risposta;
     }
+    if (u.pathname === "/api/admin/nuovi") return pannello(req,env,TOKEN);
     if (u.pathname === "/api/admin") {
       if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
       const ut = env.UTENTI.get(env.UTENTI.idFromName("utenti"));
@@ -7699,7 +7746,8 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (req.method === "POST") {
         const f = await req.formData();
         const chi = String(f.get("nick") || "");
-        if (f.get("azione") === "appstore") {
+        if (f.get("azione") === "fasce") avviso = await Fasce.pannello(ut,TOKEN,f);
+        else if (f.get("azione") === "appstore") {
           const r = await env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/imbuto-int/app-store", { method: "POST", body: JSON.stringify({ url: String(f.get("url") || "") }) }));
           const x = await r.json();
           avviso = r.ok ? (x.appStore ? "Link App Store della pagina sfida: " + x.appStore : "Tasto App Store nascosto dalla pagina sfida.") : "Errore: " + (x.errore || r.status);
@@ -7723,9 +7771,14 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         ...[["cacciatore", "Cacciatore di parole"], ["brillante", "Mente brillante"], ["poeta", "Poeta delle parole"], ["cosmico", "Esploratore cosmico"], ["stratega", "Stratega del lessico"], ["connessioni", "Re delle connessioni"], ["oracolo", "Oracolo"], ["leggenda", "Leggenda di Allusive"]].map(([v, n]) => [v, "Titolo " + n]),
         ...[["ritratto_nova", "NOVA"], ["ritratto_atlas", "ATLAS"], ["ritratto_loki", "LOKI"], ["ritratto_nyx", "NYX"], ["ritratto_echo", "ECHO"]].map(([v, n]) => [v, "Ritratto " + n])].map(([v, n]) => "<option value='" + v + "'>" + e(n) + "</option>").join("");
       const html = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><meta name=robots content=noindex><title>Allusive admin</title><style>body{font:15px system-ui;background:#09091a;color:#f8f3ff;padding:14px;max-width:1100px;margin:auto}h1,h2{font-family:Georgia,serif;color:#ffefc9;font-weight:600}.box{border:1px solid #b68b57;border-radius:16px;padding:14px;background:#16132d;margin:12px 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #2e2860;padding:8px;text-align:left;vertical-align:top}th{color:#e9c88d}small{color:#c0bbda}label{display:block;margin:8px 0 4px;color:#c0bbda}select,input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #4e4392;background:#110e26;color:#f8f3ff;font-size:15px}button{margin-top:12px;padding:12px 18px;border:1px solid #ffdf9a;border-radius:12px;background:linear-gradient(#f9e3b1,#c69755);color:#21132a;font-weight:800;font-size:16px;cursor:pointer}.ok{background:#1e3a2c;border:1px solid #66e9ae;padding:10px;border-radius:10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.scroll{overflow-x:auto}</style>" +
+        "<a style=\"color:#ffefc9\" href=\"/api/admin/eventi?k=" + encodeURIComponent(TOKEN) + "\">Calendario eventi</a>" +
+        "<a href='/api/admin/sfida-diretta?k=" + e(encodeURIComponent(TOKEN)) + "'>Sfida diretta</a>" +
         "<h1>Allusive · Account (" + d.totale + ")</h1>" + (avviso ? "<p class=ok>" + e(avviso) + "</p>" : "") +
         "<div class=box><h2>🎁 Manda un regalo</h2><form method=post><div class=grid><div><label>A chi</label><select name=nick>" + scelte + "</select></div><div><label>Monete</label><input name=monete type=number min=0 max=100000 value=100></div><div><label>Gettoni indizio</label><input name=gettoni type=number min=0 max=100 value=0></div><div><label>Scudi serie (max 3)</label><input name=scudi type=number min=0 max=3 value=0></div><div><label>Oggetto (facoltativo)</label><select name=oggetto>" + oggetti + "</select></div></div><label>Messaggio (facoltativo)</label><input name=messaggio maxlength=140 placeholder='Grazie per giocare ad Allusive!'><button>Invia regalo</button></form></div>" +
+        await Fasce.pannello(ut,TOKEN) +
+        "<a href='/api/admin/badge?k=" + e(encodeURIComponent(TOKEN)) + "'>Badge automatici</a>" +
         await boxImbuto(env, e) +
+        "<a href='/api/admin/nuovi?k="+e(encodeURIComponent(TOKEN))+"'>Regole nuovi giocatori</a>" +
         "<div class='box scroll'><table><tr><th>Giocatore</th><th>Codice</th><th>Livello</th><th>Monete</th><th>Iscritto</th><th>Ultimo salvataggio</th><th>Regali</th><th>Ruolo</th></tr>" + righe + "</table></div>";
       return new Response(html, { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY" } });
     }

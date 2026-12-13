@@ -27,7 +27,7 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
 
   Future<void> _gioca(String categoria, [String? sottocategoria]) async {
     Diagnostica.usa('categoria');
-    final titolo = (sottocategoria ?? categoria).toUpperCase();
+    final titolo = nomeCategoria(sottocategoria ?? categoria).toUpperCase();
     var prossimo = true;
     while (prossimo && mounted) {
       final e = g.enigmaPerTe(categoria: categoria, sottocategoria: sottocategoria);

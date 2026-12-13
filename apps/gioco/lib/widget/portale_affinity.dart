@@ -95,16 +95,28 @@ class SezionePortale extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        const Icon(Icons.auto_awesome_rounded, size: 15, color: kOro),
-        const SizedBox(width: 6),
-        Text(titolo, style: serif(19, color: kOroTitolo, spacing: .02).copyWith(
-          shadows: const [Shadow(color: Color(0x7780BFFF), blurRadius: 10)])),
-        const SizedBox(width: 10),
-        const Expanded(child: SizedBox(height: 1, child: DecoratedBox(
-          decoration: BoxDecoration(gradient: LinearGradient(
-            colors: [Color(0x88E4C57A), Color(0x00E4C57A)]))))),
-      ]),
+      LayoutBuilder(builder: (context, vincoli) {
+        const dimensioneIcona = 15.0;
+        const spazioDopoIcona = 6.0;
+        const spazioPrimaDellaLinea = 10.0;
+        final larghezzaTitolo =
+            (vincoli.maxWidth - dimensioneIcona - spazioDopoIcona - spazioPrimaDellaLinea)
+                .clamp(0.0, double.infinity)
+                .toDouble();
+        return Row(children: [
+          const Icon(Icons.auto_awesome_rounded, size: dimensioneIcona, color: kOro),
+          const SizedBox(width: spazioDopoIcona),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: larghezzaTitolo),
+            child: Text(titolo, style: serif(19, color: kOroTitolo, spacing: .02).copyWith(
+              shadows: const [Shadow(color: Color(0x7780BFFF), blurRadius: 10)])),
+          ),
+          const SizedBox(width: spazioPrimaDellaLinea),
+          const Expanded(child: SizedBox(height: 1, child: DecoratedBox(
+            decoration: BoxDecoration(gradient: LinearGradient(
+              colors: [Color(0x88E4C57A), Color(0x00E4C57A)]))))),
+        ]);
+      }),
       if (descrizione != null) ...[
         const SizedBox(height: 3),
         Text(descrizione!, style: const TextStyle(color: kSmorto, fontSize: 12)),
