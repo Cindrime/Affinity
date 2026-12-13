@@ -1,3 +1,5 @@
+import { diretta } from './sfida_diretta.js';
+const richiestaSfida = u => u.pathname === '/api/admin/sfida-diretta' || (u.pathname.startsWith('/e/') && u.searchParams.has('avvio') && u.searchParams.get('formato') === 'json');
 // Punto d’ingresso del Worker. Le avventure usano le classi e i dati esistenti
 // (stessi nomi dei Durable Object e stessi ID), con rotte editoriali dedicate.
 import { percorsoUtente } from './percorsi.js';
@@ -27,6 +29,7 @@ function raccolta(env, percorso, corpo) {
 export class Utenti extends Account {
   async fetch(req) {
     const url = new URL(req.url), rotta = url.pathname;
+    if (richiestaSfida(url)) return diretta(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     const editor = admin.get(rotta), tappa = rotta === '/api/acc/espansione-tappa';
     const catalogo = rotta === '/api/acc/espansioni', rimuovi = rotta === '/api/acc/elimina-account';
     if (!editor && !tappa && !catalogo && !rimuovi) return super.fetch(req);
@@ -91,6 +94,7 @@ export default {
       return Response.redirect('https://cindrime.eu' + url.pathname + url.search, 301);
     }
     const percorso = url.pathname;
+    if (richiestaSfida(url)) return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     // Diario di Surrexi nelle 6 lingue (11/12/2026): le build uscite non dicono la lingua quando lo chiedono,
     // quindi si ricorda (in sottofondo, solo un'impronta dell'indirizzo) la lingua di gioco che l'app usa
     // nelle altre chiamate: partite, account, motori delle lingue. La richiesta si copia prima di inoltrarla.
