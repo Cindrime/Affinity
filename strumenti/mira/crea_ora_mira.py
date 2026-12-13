@@ -24,6 +24,7 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 LINGUE = ["it", "en", "es", "pt", "fr", "de"]
 UA = {"User-Agent": "AllusiveMira/1.0", "content-type": "application/json"}  # Cloudflare risponde 1010 a Python-urllib
 CATALOGO = "https://raw.githubusercontent.com/Cindrime/Affinity/main/apps/gioco/assets/dati/enigmi.json"
+REVISIONE = "https://raw.githubusercontent.com/Cindrime/Affinity/main/eco/revisione_catalogo.json"  # enigmi del server (es. albero)
 
 
 def log(m):
@@ -54,6 +55,12 @@ def parole_note():
             noti.add(e["parola"].lower()); noti.update(f.lower() for f in e.get("forme") or [])
     except Exception as ex:
         log(f"catalogo non letto ({ex}): controllo solo sulle parole già provate")
+    try:
+        for e in json.load(urllib.request.urlopen(urllib.request.Request(REVISIONE, headers=UA), timeout=60)):
+            if isinstance(e, dict) and e.get("parola"):
+                noti.add(str(e["parola"]).lower()); noti.update(str(f).lower() for f in e.get("forme") or [])
+    except Exception as ex:
+        log(f"revisione del catalogo non letta ({ex})")
     if os.path.exists("provate.txt"):
         noti.update(w.strip() for w in open("provate.txt") if w.strip())
     return noti
