@@ -1,0 +1,19 @@
+{
+  "giorni": 30, "oggi": "2026-12-13",
+  "righe": [
+    {"giorno": "2026-12-13", "inst": 1, "gioc": 0, "trov": 0, "g2": 0, "g7": 0, "web": 0, "g2Pronto": false, "g7Pronto": false},
+    {"giorno": "2026-12-11", "inst": 1, "gioc": 1, "trov": 0, "g2": 0, "g7": 0, "web": 1, "g2Pronto": true, "g7Pronto": false},
+    {"giorno": "2026-12-08", "inst": 2, "gioc": 2, "trov": 2, "g2": 0, "g7": 0, "web": 0, "g2Pronto": true, "g7Pronto": false},
+    {"giorno": "2026-12-06", "inst": 1, "gioc": 1, "trov": 1, "g2": 1, "g7": 0, "web": 0, "g2Pronto": true, "g7Pronto": false},
+    {"giorno": "2026-12-04", "inst": 2, "gioc": 1, "trov": 1, "g2": 1, "g7": 0, "web": 0, "g2Pronto": true, "g7Pronto": true},
+    {"giorno": "2026-11-30", "inst": 1, "gioc": 0, "trov": 0, "g2": 1, "g7": 0, "web": 0, "g2Pronto": true, "g7Pronto": true},
+    {"giorno": "2026-11-29", "inst": 3, "gioc": 1, "trov": 1, "g2": 3, "g7": 2, "web": 0, "g2Pronto": true, "g7Pronto": true}
+  ],
+  "totale": {"inst": 11, "gioc": 6, "trov": 5, "g2": 6, "g7": 2, "web": 1},
+  "percentuali": {"gioc": 55, "trov": 45, "g2": 60, "g7": 33},
+  "link": {"totale": {"visite": 9, "anteprime": 7, "app": 0, "web": 1, "store": 1}, "righe": []},
+  "intro": {"vinta": 1, "svelata": 0, "saltata": 0, "tentativiVinte": 2, "aiuti": 0, "giocate": 1, "vinte": 100, "mediaTentativi": 2},
+  "serie": {"scudo": 0, "fermata": 0, "ricucita": 0},
+  "appStore": "https://apps.apple.com/app/id6844633164",
+  "ricostruzione": null
+}
