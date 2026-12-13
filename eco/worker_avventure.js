@@ -1,6 +1,7 @@
 import {annuncio} from './annuncio_5a.js';
 import {adminBonus} from './bonus_orario_5a.js';
 import {promemoriaOspite} from './promemoria_ospite_5a.js';
+import {archivioStagioni} from './archivio_stagioni_5a.js';
 import {eventi} from "./eventi_5a.js";
 import { diretta } from './sfida_diretta.js';
 const richiestaSfida = u => u.pathname === '/api/admin/sfida-diretta' || (u.pathname.startsWith('/e/') && u.searchParams.has('avvio') && u.searchParams.get('formato') === 'json');
@@ -42,6 +43,7 @@ export class Utenti extends Account {
     if (rotta === '/api/admin/bonus-orario') return adminBonus(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     if (rotta === '/api/admin/badge') return adminBadge(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     if (url.pathname === '/api/promemoria-ospite') return promemoriaOspite(req,this.ctx.storage);
+    if (rotta === '/api/stagioni') return archivioStagioni(req,this.ctx.storage,this.adesso());
     if (richiestaSfida(url)) return diretta(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     const editor = admin.get(rotta), tappa = rotta === '/api/acc/espansione-tappa';
     const catalogo = rotta === '/api/acc/espansioni', rimuovi = rotta === '/api/acc/elimina-account';
@@ -115,6 +117,7 @@ export default {
     if (percorso === '/api/admin/bonus-orario') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     if (percorso === '/api/admin/badge') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     if (url.pathname === '/api/promemoria-ospite') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
+    if (percorso === '/api/stagioni') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     if (richiestaSfida(url)) return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     // Diario di Surrexi nelle 6 lingue (11/12/2026): le build uscite non dicono la lingua quando lo chiedono,
     // quindi si ricorda (in sottofondo, solo un'impronta dell'indirizzo) la lingua di gioco che l'app usa
