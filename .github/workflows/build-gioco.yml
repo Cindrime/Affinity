@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'apps/gioco/**'
+      # l'archivio delle percentuali arriva ai telefoni dal server (rigenera-affinita.yml): da solo non vuole una build
+      - '!apps/gioco/assets/dati/affinita.bin'
+      - '!apps/gioco/assets/dati/motivi_affinita.gz'
       - 'packages/motore_gioco/**'
       - '.github/workflows/build-gioco.yml'
   workflow_dispatch:

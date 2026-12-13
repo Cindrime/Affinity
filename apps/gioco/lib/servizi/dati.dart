@@ -4,6 +4,7 @@ import 'dart:isolate';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb, ValueNotifier;
 import 'feedback_gioco.dart';
+import 'archivio_affinita.dart';
 import 'dart:math' as math;
 import 'package:aehtra_core/aehtra_core.dart';
 import 'package:flutter/services.dart';
@@ -840,13 +841,61 @@ class Gioco {
         .whenComplete(() { _caricamentiPercentuali.remove(parola); }));
   }
 
+  // ---- archivio delle percentuali dal server (13/12/2026, vedi archivio_affinita.dart)
+  Map<String, dynamic>? _intestazioneInclusa;
+  bool _archivioSalvatoInUso = false;
+  bool _sincronizzandoArchivio = false;
+  DateTime? _ultimoControlloArchivio;
+
+  /// Controlla sul server se l'archivio delle percentuali è cambiato e, se sì, lo scarica e lo mette in uso.
+  /// In sottofondo e senza bloccare niente: le partite in corso usano il nuovo dal tentativo dopo.
+  /// Con [seServe] solo se l'ultimo controllo è di più di 6 ore fa (per il timer della Home).
+  Future<void> aggiornaArchivioAffinita({bool seServe = false}) async {
+    final dir = cartella, inclusa = _intestazioneInclusa, attuale = sasdItaliano.percentuali;
+    if (kIsWeb || dir == null || inclusa == null || attuale == null || _sincronizzandoArchivio) return;
+    final ultimo = _ultimoControlloArchivio;
+    if (seServe && ultimo != null && DateTime.now().difference(ultimo) < const Duration(hours: 6)) return;
+    _ultimoControlloArchivio = DateTime.now();
+    _sincronizzandoArchivio = true;
+    try {
+      final a = ArchivioAffinita(dir, prefs);
+      if (_archivioSalvatoInUso && !await a.verificaSalvato()) await _tornaArchivioIncluso();
+      final server = [this.server, Server(base: 'https://affinity.sascau1607.workers.dev')];
+      final m = await a.manifesto(server);
+      if (m == null) return; // senza rete resta quello che c'è
+      final versione = m['versione'];
+      if (versione == sasdItaliano.percentuali?.contenuto) return;
+      if (versione == inclusa['contenuto']) {
+        // il server è tornato all'archivio della build
+        await a.cancella();
+        await _tornaArchivioIncluso();
+        return;
+      }
+      final nuovo = await a.scarica(m, server, firma: attuale.firma, inclusa: inclusa['contenuto'] as String?);
+      if (nuovo != null && sasdItaliano.cambiaPercentuali(nuovo.archivio, nuovo.motivi)) _archivioSalvatoInUso = true;
+    } catch (_) {
+    } finally {
+      _sincronizzandoArchivio = false;
+    }
+  }
+
+  Future<void> _tornaArchivioIncluso() async {
+    if (!_archivioSalvatoInUso) return;
+    final aff = Uint8List.sublistView(await rootBundle.load('assets/dati/affinita.bin'));
+    final mot = Uint8List.sublistView(await rootBundle.load('assets/dati/motivi_affinita.gz'));
+    if (sasdItaliano.cambiaPercentuali(aff, mot)) _archivioSalvatoInUso = false;
+  }
+
   bool _motoreSulTelefono(String l) => l != 'it' && cartella != null && File('${cartella!.path}/motore-v1/$l/vettori.bin').existsSync();
 
   Future<bool> _scaricaPercentuali(String parola) async {
     final archivio = sasd.percentuali!;
     final nome = base64Url.encode(utf8.encode(parola));
     final dir = cartella;
-    final file = dir == null ? null : File('${dir.path}/percentuali-v1-${archivio.firma}-$nome');
+    // il nome porta la versione delle righe (firma + pesi del server, da /api/affinita/archivio):
+    // se l'admin cambia i pesi le righe salvate prima non valgono più
+    File? fileRighe(String righe) => dir == null ? null : File('${dir.path}/percentuali-v2-$righe-$nome');
+    final file = fileRighe(prefs.getString(ArchivioAffinita.chiaveRighe) ?? archivio.firma);
     try {
       if (file != null && await file.exists()) {
         final dati = await file.readAsBytes();
@@ -856,7 +905,13 @@ class Gioco {
           attesa: const Duration(seconds: 8));
       if (r.statusCode != 200 || r.headers['x-affinity-vocabolario'] != archivio.firma) return false;
       archivio.aggiungi(parola, r.bodyBytes);
-      await file?.writeAsBytes(r.bodyBytes);
+      final righe = r.headers['x-affinity-righe'];
+      if (righe != null && righe.isNotEmpty && righe.length < 120 && !righe.contains('/')) {
+        await prefs.setString(ArchivioAffinita.chiaveRighe, righe);
+        await fileRighe(righe)?.writeAsBytes(r.bodyBytes);
+      } else {
+        await file?.writeAsBytes(r.bodyBytes);
+      }
       return true;
     } catch (_) { return false; }
   }
@@ -1335,7 +1390,7 @@ class Gioco {
     Future<String> testo(String f) => rootBundle.loadString('assets/dati/$f', cache: false);
     final voc = await testo('vocabolario.txt');
     final vet = (await rootBundle.load('assets/dati/vettori.bin')).buffer.asUint8List();
-    final Uint8List aff;
+    Uint8List aff;
     if (kIsWeb) {
       final parti = await Future.wait([for (final n in [0, 1]) rootBundle.load('assets/dati/affinita.bin.$n')]);
       final bytes = BytesBuilder(copy: false);
@@ -1345,7 +1400,22 @@ class Gioco {
       aff = Uint8List.sublistView(await rootBundle.load('assets/dati/affinita.bin'));
     }
     final motivi = await rootBundle.load('assets/dati/motivi_affinita.gz');
-    final datiMotivi = Uint8List.sublistView(motivi);
+    var datiMotivi = Uint8List.sublistView(motivi);
+    // archivio delle percentuali aggiornato dal server (13/12/2026): se il telefono ne ha già scaricato
+    // uno valido per questa build si usa quello, altrimenti quello incluso (vedi ArchivioAffinita)
+    Map<String, dynamic>? intestazioneInclusa;
+    var archivioSalvato = false;
+    if (!kIsWeb && cartella != null) {
+      try {
+        intestazioneInclusa = Percentuali.intestazione(aff);
+        final salvato = await ArchivioAffinita(cartella, prefs).salvato(intestazioneInclusa, '\n'.allMatches(voc).length + 1);
+        if (salvato != null) {
+          aff = salvato.archivio;
+          datiMotivi = salvato.motivi;
+          archivioSalvato = true;
+        }
+      } catch (_) {}
+    }
     final plu = await testo('plurali.json');
     final sin = await testo('sinonimi.json');
     final cat = await testo('enigmi.json');
@@ -1366,6 +1436,8 @@ class Gioco {
     Lingua.codice.addListener(() => catalogo.usaLingua(Lingua.codice.value));
     final server = kIsWeb ? Server(base: Uri.base.origin) : Server();
     final g = Gioco._(sasd, catalogo, Progressi(prefs), FeedbackGioco.crea(cartella, prefs, ArchivioTelefono(prefs), server), server, cartella, prefs);
+    g._intestazioneInclusa = intestazioneInclusa;
+    g._archivioSalvatoInUso = archivioSalvato;
     // caldo/freddo nella lingua del giocatore: dal telefono se c'è già, altrimenti si scarica in sottofondo
     // (finché non è pronto PortaMotore copre l'app: mai caldo/freddo italiano in un'altra lingua)
     final avvioMotore = g.usaMotoreLingua(Lingua.codice.value);
