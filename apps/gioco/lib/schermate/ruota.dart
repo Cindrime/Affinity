@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../servizi/grafica_nuova.dart';
 import '../widget/icona_ricompensa.dart';
 import 'package:flutter/material.dart';
+import '../servizi/pubblicita.dart' show Pubblicita;
 import '../servizi/account.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
@@ -305,12 +306,17 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                     )),
                   ]),
                 ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(16, 12, 16, 14),
-                  // Apple 3.1.1 e Google Play: con i giri a pagamento le probabilità vanno mostrate prima di girare
-                  child: Text(tr('Probabilità di ogni premio: {elenco}', {'elenco': probabilitaRuota()}),
-                    textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 11.5)),
-                ),
+                // Apple 3.1.1 e Google Play: le probabilità vanno mostrate prima di girare solo se il giro a
+                // pagamento si può avere con soldi veri (monete comprate in euro), cioè con «Guadagni» acceso.
+                // Spento (oggi) le monete si guadagnano solo giocando: niente scritta (richiesta di Andrei, 13/12).
+                if (Pubblicita.guadagniAccesi)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                    child: Text(tr('Probabilità di ogni premio: {elenco}', {'elenco': probabilitaRuota()}),
+                      textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 11.5)),
+                  )
+                else
+                  const SizedBox(height: 18),
               ]);
             }),
           ),

@@ -118,7 +118,17 @@ void main() {
     await mostra(tester, SchermataRuota(gioco: g), 'ruota');
     nessunaVietata(tester, 'Ruota');
     expect(find.text('Una volta al giorno'), findsOneWidget);
+    // con le monete guadagnate solo giocando le probabilità non sono obbligatorie: niente scritta
+    expect(find.textContaining('Probabilità di ogni premio'), findsNothing);
     await scatta(tester, 'ruota');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('Ruota con «Guadagni» acceso: le probabilità si vedono (Apple 3.1.1)', (tester) async {
+    final g = await prepara(tester, guadagni: true);
+    await mostra(tester, SchermataRuota(gioco: g), 'ruota-guadagni');
+    expect(find.textContaining('Probabilità di ogni premio'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
   });
