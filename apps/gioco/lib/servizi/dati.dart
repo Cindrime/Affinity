@@ -24,6 +24,7 @@ import 'pubblicita.dart';
 import 'effetti.dart';
 import 'qualita_vfx.dart';
 import 'widget_home.dart';
+import 'aspetto_remoto.dart';
 import 'notifiche.dart';
 import 'serie.dart';
 import 'stagioni.dart';
@@ -152,8 +153,13 @@ class Progressi {
   int partiteElo = 0;
 
   /// Idea 18: grado raggiunto (indice in [gradi]); per salire si supera la prova di 3 enigmi.
-  int gradoIndice = -1;
+  /// Si parte da Recluta (0): il primo grado non ha prova, la prima è quella per Apprendista.
+  int gradoIndice = 0;
   String? provaRitento;
+
+  /// Prova di grado iniziata e non ancora chiusa: per quale grado, quali enigmi e come sono andati.
+  /// Così uscire dalla schermata non fa perdere gli enigmi già risolti né ne pesca di nuovi.
+  Map<String, dynamic>? provaInCorso;
 
   /// Momento dell'ultimo salvataggio (ms): decide se vale la copia del telefono o quella dell'account.
   int aggiornato = 0;
@@ -252,8 +258,10 @@ class Progressi {
     elo = (j['elo'] as num? ?? 1000).toDouble();
     partiteElo = (j['partiteElo'] ?? 0) as int;
     // chi aveva già un grado dalla versione prima lo tiene: niente retrocessioni
-    gradoIndice = (j['gradoIndice'] ?? _gradoDalLivello) as int;
+    // -1 era il vecchio «nessun grado»: regalava una prova per Recluta, che è già il grado di partenza
+    gradoIndice = ((j['gradoIndice'] ?? _gradoDalLivello) as int).clamp(0, gradi.length - 1);
     provaRitento = j['provaRitento'] as String?;
+    provaInCorso = j['provaInCorso'] is Map ? Map<String, dynamic>.from(j['provaInCorso'] as Map) : null;
     aggiornato = (j['aggiornato'] as num? ?? 0).toInt();
     stagioneN = (j['stagioneN'] ?? 0) as int;
     stagionePS = (j['stagionePS'] ?? 0) as int;
@@ -267,7 +275,8 @@ class Progressi {
   double get progressoLivello => (punti % 400) / 400;
   int get puntiAlProssimo => 400 - punti % 400;
 
-  /// Gradi: il livello sblocca la prova, la prova fa salire di grado.
+  /// Gradi: la bravura ([prontoPerProva]) sblocca la prova, la prova fa salire di grado.
+  /// Il numero di livello qui serve solo a chi aveva già un grado dalla versione prima ([_gradoDalLivello]).
   static List<(int, String)> get gradi => <(int, String)>[
     (1, tr('Recluta')), (3, tr('Apprendista')), (6, tr('Esploratore')), (10, tr('Cercatore')), (15, tr('Associatore')),
     (21, tr('Stratega')), (28, tr('Maestro')), (36, tr('Gran Maestro')), (46, tr('Mente Cosmica')), (60, tr('Leggenda')),
@@ -283,11 +292,39 @@ class Progressi {
 
   String get grado => gradi[gradoIndice.clamp(0, gradi.length - 1)].$2;
   String? get prossimoGrado => gradoIndice + 1 < gradi.length ? gradi[gradoIndice + 1].$2 : null;
-  int? get livelloProssimoGrado => gradoIndice + 1 < gradi.length ? gradi[gradoIndice + 1].$1 : null;
 
-  /// La prova per il grado successivo si può tentare (livello raggiunto e non in attesa dopo una prova fallita).
+  /// La prova di grado si guadagna con la BRAVURA, non con quante partite si giocano.
+  /// Misura: il livello onesto ([elo]), che sale solo vincendo enigmi più difficili del proprio livello
+  /// e con pochi indizi, e scende perdendo quelli facili. Per tentare il grado k serve
+  /// livello onesto ≥ [eloPerGrado]. Le partite valutate minime ([partitePerGrado] × k) servono
+  /// solo perché il numero non sia frutto di fortuna: da sole non sbloccano niente.
+  /// Regolabili dal server senza build: `gradi.elo` (lista per grado) e `gradi.partitePerGrado`.
+  static const _eloGradi = [0, 1060, 1120, 1180, 1240, 1300, 1360, 1420, 1490, 1570, 1680];
+  static int eloPerGrado(int k) {
+    final remoto = AspettoRemoto.regola<List>('gradi.elo', const []);
+    if (k < remoto.length && remoto[k] is num) return (remoto[k] as num).toInt();
+    return _eloGradi[k.clamp(0, _eloGradi.length - 1)];
+  }
+
+  static int partiteMinimePerGrado(int k) => AspettoRemoto.regola<int>('gradi.partitePerGrado', 6).clamp(0, 100) * k;
+
+  /// Livello onesto che serve per tentare la prova del prossimo grado (null al grado massimo).
+  int? get eloProssimoGrado => gradoIndice + 1 < gradi.length ? eloPerGrado(gradoIndice + 1) : null;
+
+  /// Partite valutate che mancano prima che il livello onesto conti per il prossimo grado.
+  int get partiteMancantiProva =>
+      gradoIndice + 1 < gradi.length ? (partiteMinimePerGrado(gradoIndice + 1) - partiteElo).clamp(0, 9999) : 0;
+
+  /// Il giocatore è abbastanza bravo per il prossimo grado (manca solo, eventualmente, il giorno di attesa).
+  bool get prontoPerProva =>
+      gradoIndice + 1 < gradi.length && partiteMancantiProva == 0 && livelloOnesto >= eloPerGrado(gradoIndice + 1);
+
+  /// La prova per il grado successivo si può tentare (bravura dimostrata e non in attesa dopo una prova fallita).
+  /// Una prova iniziata resta disponibile fino alla fine, anche se nel frattempo il livello onesto cala.
   bool get provaDisponibile =>
-      gradoIndice + 1 < gradi.length && livello >= gradi[gradoIndice + 1].$1 && (provaRitento == null || provaRitento!.compareTo(giorno(DateTime.now())) <= 0);
+      gradoIndice + 1 < gradi.length &&
+      (provaInCorso?['grado'] == gradoIndice + 1 || prontoPerProva) &&
+      (provaRitento == null || provaRitento!.compareTo(giorno(DateTime.now())) <= 0);
 
   /// Il livello onesto arrotondato, come si mostra.
   int get livelloOnesto => elo.round();
@@ -572,6 +609,7 @@ class Progressi {
         'partiteElo': partiteElo,
         'gradoIndice': gradoIndice,
         'provaRitento': provaRitento,
+        'provaInCorso': provaInCorso,
         'aggiornato': aggiornato,
         'stagioneN': stagioneN,
         'stagionePS': stagionePS,
@@ -1387,7 +1425,13 @@ class Gioco {
   }
 
   /// Idea 18: i 3 enigmi della prova di grado, un po' sopra il livello onesto, mai risolti.
+  /// Se una prova per questo stesso grado era già iniziata, ridà gli stessi enigmi.
   List<Enigma> enigmiProva() {
+    final corso = progressi.provaInCorso;
+    if (corso != null && corso['grado'] == progressi.gradoIndice + 1) {
+      final gia = [for (final id in corso['ids'] as List? ?? const []) catalogo.perId(id.toString())].whereType<Enigma>().toList();
+      if (gia.length == 3) return gia;
+    }
     final obiettivo = progressi.elo + 120;
     final liberi = catalogo.liberi.where((e) => !progressi.risolti.contains(e.id)).toList()..shuffle();
     liberi.sort((a, b) => (Progressi.valoreDifficolta(difficoltaDi(a)) - obiettivo)
