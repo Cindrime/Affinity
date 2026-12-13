@@ -2,6 +2,7 @@ import {traguardiPosta} from './eco/traguardi_posta_5a.js';
 import {bonusOrario} from './eco/bonus_orario_5a.js';
 import {riepilogoMotivi} from './eco/motivi_segnalazioni_5a.js';
 import {categoriePareri,categoriaParere} from './eco/categorie_pareri_5a.js';
+import {giocatoriPerLingua} from './eco/giocatori_lingua_5a.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -3944,6 +3945,10 @@ export class Utenti extends DurableObject {
     if (p === "admin-motivi-segnalazioni") {
       if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
       return J(await riepilogoMotivi(st,this.adesso()));
+    }
+    if (p === "admin-giocatori-lingua") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
+      return J(await giocatoriPerLingua(st));
     }
     if (p === "admin-problemi") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
@@ -7893,6 +7898,10 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "motivi-segnalazioni") {
         if (req.method !== "GET") return new Response(null,{status:405});
         return ut.fetch(new Request("https://x/api/acc/admin-motivi-segnalazioni", { headers: { "x-admin": TOKEN } }));
+      }
+      if (cosa === "giocatori-lingua") {
+        if (req.method !== "GET") return new Response(null,{status:405});
+        return ut.fetch(new Request("https://x/api/acc/admin-giocatori-lingua", { headers: { "x-admin": TOKEN } }));
       }
       if (cosa === "problemi") return ut.fetch(new Request("https://x/api/acc/admin-problemi", { method: "POST", body: req.method === "POST" ? await req.text() : "{}", headers: { "x-admin": TOKEN } }));
       if (cosa === "pareri") return ut.fetch(new Request("https://x/api/acc/admin-pareri", { method: "POST", body: req.method === "POST" ? await req.text() : "{}", headers: { "x-admin": TOKEN } }));
