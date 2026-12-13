@@ -11,7 +11,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   web:
-    if: github.ref == 'refs/heads/main'
+    # su main compila, prova e pubblica; lanciato a mano da un altro ramo compila e prova soltanto
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,12 +45,20 @@ jobs:
           python -m http.server 8788 --bind 127.0.0.1 --directory "$sito" > "$RUNNER_TEMP/server-web.log" 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT
-          python strumenti/web/prova_browser.py http://127.0.0.1:8788/ --chromium "$(command -v google-chrome)"
+          python strumenti/web/prova_browser.py http://127.0.0.1:8788/ --chromium "$(command -v google-chrome)" --diagnosi "$RUNNER_TEMP/diagnosi"
+      - name: Schermate della prova fallita
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Diagnosi-Web
+          path: ${{ runner.temp }}/diagnosi
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: Allusive-Web
           path: ${{ runner.temp }}/gioco
       - name: Aggiorna il sito collegato a Cloudflare
+        if: github.ref == 'refs/heads/main'
         run: |
           git fetch origin main
           if ! git diff --quiet "$GITHUB_SHA" origin/main -- apps/gioco packages/motore_gioco strumenti/web .github/workflows/gioco-web.yml; then exit 0; fi
