@@ -91,6 +91,9 @@ def scegli(n, richiesta, noti):
         out.append({"parole": {l: str(v[l]).strip() for l in LINGUE}, "categoria": v.get("categoria") or richiesta.get("categoria") or "",
                     "difficolta": "normal", "temi": v.get("temi") or [], "portata": "internazionale"})
         noti.add(it)
+    if out:  # segnate subito: due richieste in parallelo non scelgono la stessa parola
+        with open("provate.txt", "a") as p:
+            p.write("".join(v["parole"]["it"].lower() + "\n" for v in out))
     return out
 
 
