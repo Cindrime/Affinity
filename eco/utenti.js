@@ -1,5 +1,5 @@
 import {bonusOrario} from './bonus_orario_5a.js';
-import {calendario} from "./fasce_tornei.js";
+import {calendario, orariLocali} from "./fasce_tornei.js";
 import { conta, piazzamento } from "./badge_6a.js";
 // Lato Utenti (account): saldo del server, espansioni comprate e tornei online.
 // cx = { st, ora, token, uid, nick, rac(percorso, corpo?) }  — rac parla con la Raccolta con la chiave interna.
@@ -463,7 +463,7 @@ export async function tornei(cx) {
   const ticket = await ticketWeekend(st, uid, ora);
   const f = await calendarioFinale(st, ora), prenotata = out.find(t => t.id === f.id);
   const finale = {...f, iscritto: !!prenotata?.iscritto, aperta: !!f.id && (!prenotata || prenotata.stato === "iscrizioni" && prenotata.posti < prenotata.capienza)};
-  const orari = (await calendario(st,ora,cx.fuso));
+  const orari = await orariLocali(st, await calendario(st,ora,cx.fuso), cx.fuso);
   const scelta = orari[0] ? await st.get(prenotazione(orari[0].settimana,uid)) : null;
   const qualifica = {quota: await st.get(ingressoGratis(uid)) ? 0 : QUOTA_QUALIFICAZIONE, scelta,
     fasce:orari.map(f=>({...f, tabelloni:out.filter(t=>t.fascia===f.fascia && t.stato==="iscrizioni")}))};
