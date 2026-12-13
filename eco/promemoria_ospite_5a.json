@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "attivo": false,
+  "soglia": 5,
+  "testi": {
+    "it": "Ti va di creare un account per salvare i tuoi progressi?",
+    "en": "Want to create an account to save your progress?",
+    "es": "¿Quieres crear una cuenta para guardar tu progreso?",
+    "fr": "Envie de créer un compte pour sauvegarder ta progression ?",
+    "de": "Möchtest du ein Konto erstellen und deinen Fortschritt speichern?",
+    "pt-BR": "Quer criar uma conta para salvar seu progresso?"
+  }
+}
