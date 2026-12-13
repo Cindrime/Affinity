@@ -71,4 +71,31 @@ void main() {
     sde.mira = null;
     expect(sde.valuta(ed, parola).percentuale, vettori.valuta(ed, parola).percentuale);
   });
+
+  test('parole nuove (rucola): punteggio di Mira se giudicata, sennò come l\'equivalente; la parola resta quella scritta', () {
+    const dati = '../../apps/gioco/assets/dati';
+    final sit = Sasd.daDati(
+      vocabolario: File('$dati/vocabolario.txt').readAsStringSync(),
+      vettori: File('$dati/vettori.bin').readAsBytesSync(),
+      archivioPercentuali: File('$dati/affinita.bin').readAsBytesSync(),
+      plurali: File('$dati/plurali.json').readAsStringSync(),
+    );
+    final c = Catalogo.daJson(cat, lingue: lin);
+    final e = c.tutti.firstWhere((x) => x.parola == 'cane');
+    final altro = c.tutti.firstWhere((x) => x.parola != 'cane');
+    expect(sit.conosce('zzrucola'), isFalse);
+    expect(sit.valuta(e, 'zzrucola').percentuale, isNull);
+    final j = Map<String, dynamic>.from(it);
+    j['soluzioni'] = {...(it['soluzioni'] as Map), e.id: {...(it['soluzioni'][e.id] as Map), 'zzrucola': 4321}};
+    j['nuove'] = {'zzrucola': 'insalata'};
+    sit.mira = PunteggiMira.daJson(jsonEncode(j));
+    expect(sit.conosce('zzrucola'), isTrue);
+    final a = sit.valuta(e, 'zzrucola');
+    expect(a.percentuale, 43.21);
+    expect(a.parola, 'zzrucola');
+    // enigma dove Mira non l'ha giudicata: stesso numero dell'equivalente
+    final b = sit.valuta(altro, 'zzrucola');
+    expect(b.percentuale, sit.valuta(altro, 'insalata').percentuale);
+    expect(b.parola, 'zzrucola');
+  });
 }

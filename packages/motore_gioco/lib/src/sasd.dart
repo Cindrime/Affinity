@@ -88,7 +88,8 @@ class Sasd {
     }
   }
   int? _indicePercentuale(String parola) => _indice[parola] ?? percentuali?.extra[parola];
-  bool conosce(String parola) => _indicePercentuale(normalizza(parola)) != null || _equivalenze.containsKey(senzaAccenti(normalizza(parola)));
+  bool conosce(String parola) => _indicePercentuale(normalizza(parola)) != null || _equivalenze.containsKey(senzaAccenti(normalizza(parola))) ||
+      (mira?.nuove.containsKey(normalizza(parola)) ?? false);
 
   /// Parole che il gioco non aveva e che l'admin ha fatto valere come una parola conosciuta (da /api/parole-extra).
   final Map<String, String> _equivalenze = {};
@@ -423,6 +424,18 @@ class Sasd {
     final scritta = normalizza(tentativo);
     final originale = tentativo.trim().toLowerCase().replaceAll('’', "'").replaceAll('`', "'").replaceAll(RegExp(r'\s+'), ' ');
     if (scritta.isEmpty || scritta != originale) return Affinita(null, originale);
+    // Parole nuove di Mira (non nel vocabolario, es. «rucola»): punteggio di Mira se l'ha giudicata per questo
+    // enigma, sennò quello della parola equivalente che il gioco conosce (rucola → insalata). Le equivalenze
+    // dell'admin e le forme della soluzione vincono sempre.
+    final m0 = mira, eq = m0?.nuove[scritta];
+    if (m0 != null && eq != null && _indicePercentuale(scritta) == null && !_equivalenze.containsKey(senzaAccenti(scritta)) &&
+        !formeEsatte(e).contains(scritta)) {
+      if (m0.giudicata(e.id, scritta)) return Affinita(m0.applica(e.id, scritta, null), scritta);
+      if (eq != scritta && _indicePercentuale(eq) != null && !formeEsatte(e).contains(eq)) {
+        final a = valuta(e, eq);
+        return Affinita(a.percentuale, scritta, motivo: a.motivo, legame: a.legame, datiMancanti: a.percentuale == null);
+      }
+    }
     final r = riconosci(e, tentativo);
     final t = r.parola;
     if (t == null) return Affinita(null, scritta, suggerimenti: r.suggerimenti);

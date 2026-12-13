@@ -62,3 +62,13 @@ test("Affinità di Mira: tornei con la stessa regola dell'app in ogni lingua", a
   assert.equal(applica(it, id, "zzz-non-giudicata", 95), 30);
   assert.equal(applica(it, "enigma-senza-punteggi", "x", 95), 95);
 });
+
+test("Affinità di Mira: parole nuove (rucola) valgono come l'equivalente se Mira non le ha giudicate", async () => {
+  const { equivalenteMira } = await import("../eco/affinita_mira.js");
+  const p = { soluzioni: { e1: { zzrucola: 4321 } }, nuove: { zzrucola: "insalata" }, scala: 1, tetto: 30 };
+  assert.equal(equivalenteMira(p, "e1", "zzrucola"), null); // giudicata: punteggio di Mira
+  assert.equal(applica(p, "e1", "zzrucola", null), 43.21);
+  assert.equal(equivalenteMira(p, "e2", "zzrucola"), "insalata"); // non giudicata: come «insalata»
+  assert.equal(equivalenteMira(p, "e2", "cane"), null); // parola del vocabolario: nessun cambio
+  assert.equal(equivalenteMira(null, "e2", "zzrucola"), null); // interruttore spento
+});

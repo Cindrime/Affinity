@@ -12,7 +12,11 @@ class PunteggiMira {
   final double tetto;
   final Map<String, Map<String, int>> _soluzioni;
 
-  PunteggiMira._(this.versione, this.lingua, this.scala, this.tetto, this._soluzioni);
+  /// Parole che il vocabolario della lingua non ha (es. «rucola»), ognuna con l'equivalente che il gioco conosce
+  /// (rucola → insalata): dove Mira non l'ha giudicata, vale come il suo equivalente.
+  final Map<String, String> nuove;
+
+  PunteggiMira._(this.versione, this.lingua, this.scala, this.tetto, this._soluzioni, [this.nuove = const {}]);
 
   /// Dal JSON del server; null se non è valido.
   static PunteggiMira? daJson(String testo) {
@@ -23,7 +27,10 @@ class PunteggiMira {
       (j['soluzioni'] as Map).forEach((id, parole) {
         if (parole is Map) s[id.toString()] = {for (final e in parole.entries) if (e.value is num) e.key.toString(): (e.value as num).toInt()};
       });
-      return PunteggiMira._(j['versione'] as String, j['lingua'] as String, (j['scala'] as num? ?? 1).toDouble(), (j['tetto'] as num? ?? 100).toDouble(), s);
+      final n = <String, String>{};
+      final jn = j['nuove'];
+      if (jn is Map) jn.forEach((k, v) { if (v is String && v.isNotEmpty) n[k.toString()] = v; });
+      return PunteggiMira._(j['versione'] as String, j['lingua'] as String, (j['scala'] as num? ?? 1).toDouble(), (j['tetto'] as num? ?? 100).toDouble(), s, n);
     } catch (_) {
       return null;
     }

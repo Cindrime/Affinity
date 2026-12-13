@@ -80,6 +80,17 @@ export async function percentualeConMira(env, lingua, id, parola, base) {
   return applica(await punteggiMira(env, lingua), id, parola, base);
 }
 
+// Parole nuove (fuori dal vocabolario, es. «rucola»): il file della lingua dà l'equivalente che il gioco conosce
+// (rucola → insalata). Se Mira non l'ha giudicata per quell'enigma, vale come il suo equivalente: stessa regola dell'app.
+export function equivalenteMira(p, id, parola) {
+  const eq = p?.nuove?.[parola];
+  if (!eq || eq === parola || p?.soluzioni?.[id]?.[parola] !== undefined) return null;
+  return eq;
+}
+export async function parolaNuovaMira(env, lingua, id, parola) {
+  return equivalenteMira(await punteggiMira(env, lingua), id, parola);
+}
+
 // GET /api/affinita/mira            → { acceso, versione, lingue }
 // GET /api/affinita/mira/<lingua>   → il file della lingua (JSON), solo se acceso
 export async function miraHttp(req, env, percorso) {
