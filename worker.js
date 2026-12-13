@@ -1,3 +1,4 @@
+import {registraPunti,rapportoClassifiche} from "./eco/rapporto_classifiche_5a.js";
 import {traguardiPosta} from './eco/traguardi_posta_5a.js';
 import {bonusOrario} from './eco/bonus_orario_5a.js';
 import {riepilogoMotivi} from './eco/motivi_segnalazioni_5a.js';
@@ -3896,7 +3897,7 @@ export class Utenti extends DurableObject {
     const email = String(v.email || "").toLowerCase();
     const via = new Set();
     // chiavi «prefisso:id» (e «prefisso:id:…»): profilo, salvataggio, regali, amici, club, economia, oggetti, sfide, rivali…
-    const conId = ["badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
+    const conId = ["punti5", "badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
       "qualifica-gratis", "blk", "mv", "own", "trm", "tr-invio", "tr-parole", "dinv", "gc", "gcs", "cli", "rivale-attivo", "sfl", "dv", "gw", "mig", "ae",
       "affinity-plus", "plusm", "nopub", "acc", "acq", "aeacq", "aec", "forziere", "fz", "rg", "rq", "tc", "cielo-duello", "ec", "ecp"];
     for (const pre of conId) {
@@ -4001,6 +4002,10 @@ export class Utenti extends DurableObject {
     if (p === "admin-registro-backup") {
       if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
       return J({attivo:(await st.get("cfg:registro-backup:v1"))?.attivo !== false});
+    }
+    if (p === "admin-rapporto-classifiche") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
+      return rapportoClassifiche(st,settimana(),oggiRoma().slice(0,7));
     }
     if (p === "admin-coerenza-monete") {
       if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
@@ -4860,6 +4865,7 @@ export class Utenti extends DurableObject {
       const lg = await st.get(lk), m = lg.membri[s.id];
       const guadagno = risolta ? Math.max(10, 60 - 10 * (indizi - 1)) + (b.modo === "daily" ? 20 : 0) : 2;
       m.p += guadagno; m.g++;
+      await registraPunti(st,s.id,oggi,guadagno);
       await st.put(lk, lg);
       // classifica globale: punti della settimana e del mese, e il livello onesto più recente
       const mese = oggi.slice(0, 7);
@@ -7999,6 +8005,10 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         const r = await ut.fetch(new Request("https://x/api/acc/admin-registro-backup",{headers:{"x-admin":TOKEN}}));
         if (!r.ok || !(await r.json()).attivo) return J({errore:"non_trovato"},404);
         return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/registro-backup"));
+      }
+      if (cosa === "rapporto-classifiche") {
+        if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
+        return ut.fetch(new Request("https://x/api/acc/admin-rapporto-classifiche",{headers:{"x-admin":TOKEN}}));
       }
       if (cosa === "coerenza-monete") {
         if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
