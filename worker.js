@@ -26,6 +26,7 @@ import {controllaLunghezze} from './eco/lunghezze.js';
 import {indicatori, paginaStato} from "./eco/stato_5a.js";
 import {preferenze, destinatari} from "./eco/preferenze_5a.js";
 import {pulizia} from "./eco/pulizia_5a.js";
+import {verificaCodice} from "./eco/tentativi_recupero.js";
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento, rapportoBadge } from "./eco/badge_6a.js";
@@ -3934,7 +3935,7 @@ export class Utenti extends DurableObject {
     const email = String(v.email || "").toLowerCase();
     const via = new Set();
     // chiavi «prefisso:id» (e «prefisso:id:…»): profilo, salvataggio, regali, amici, club, economia, oggetti, sfide, rivali…
-    const conId = ["preferenze-push", "limiti5a", "rientro", "premio-inviato", "badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
+    const conId = ["tentativi-recupero", "preferenze-push", "limiti5a", "rientro", "premio-inviato", "badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
       "qualifica-gratis", "blk", "mv", "own", "trm", "tr-invio", "tr-parole", "dinv", "gc", "gcs", "cli", "rivale-attivo", "sfl", "dv", "gw", "mig", "ae",
       "affinity-plus", "plusm", "nopub", "acc", "acq", "aeacq", "aec", "forziere", "fz", "rg", "rq", "tc", "cielo-duello", "ec", "ecp"];
     for (const pre of conId) {
@@ -4259,9 +4260,11 @@ export class Utenti extends DurableObject {
     }
     if (p === "reimposta") {
       const email = String(b.email || "").trim().toLowerCase(), codice = String(b.codice || "").trim(), pw = String(b.password || "");
-      const r = await st.get("rc:" + email), id = await st.get("e:" + email), rec = id && (await st.get("u:" + id));
-      if (!r || !rec || Date.now() - r.t > 900000 || r.n >= 5) return J({ errore: "Codice scaduto: chiedine uno nuovo." }, 400);
-      if (hex(await crypto.subtle.digest("SHA-256", enc(codice + rec.id))) !== r.h) { r.n++; await st.put("rc:" + email, r); return J({ errore: "Codice sbagliato." }, 400); }
+      const id = await st.get("e:" + email), rec = id && (await st.get("u:" + id));
+      const stato = rec ? await verificaCodice(st,id,email,hex(await crypto.subtle.digest("SHA-256", enc(codice + rec.id))),Date.now()) : 410;
+      if (stato === 429) return J({ errore: "Attendi prima di riprovare." }, 429);
+      if (stato === 410) return J({ errore: "Codice scaduto: chiedine uno nuovo." }, 400);
+      if (stato !== 200) return J({ errore: "Codice sbagliato." }, 400);
       if (pw.length < 8 || pw.length > 100) return J({ errore: "La password deve avere almeno 8 caratteri." }, 400);
       const salt = crypto.getRandomValues(new Uint8Array(16));
       rec.salt = hex(salt); rec.hash = await pbkdf(pw, salt); await st.put("u:" + id, rec); await st.delete("rc:" + email);
@@ -8237,6 +8240,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         '<a href="/api/admin/registro-regole?k='+encodeURIComponent(TOKEN)+'">Registro regole</a>' +
         '<a href="/api/admin/versione-minima?k='+encodeURIComponent(TOKEN)+'">Versione minima</a>' +
         '<a href="/api/admin/manutenzione?k='+encodeURIComponent(TOKEN)+'">Manutenzione</a>' +
+        '<a href="/api/admin/tentativi-recupero?k='+encodeURIComponent(TOKEN)+'">Tentativi di recupero</a>' +
         "<a style=\"color:#ffefc9\" href=\"/api/admin/eventi?k=" + encodeURIComponent(TOKEN) + "\">Calendario eventi</a>" +
         "<a href='/api/admin/sfida-diretta?k=" + e(encodeURIComponent(TOKEN)) + "'>Sfida diretta</a>" +
         "<a href='/api/admin/bonus-orario?k=" + e(encodeURIComponent(TOKEN)) + "'>Bonus monete a orario</a>" +
