@@ -21,6 +21,7 @@ const A = new URL('../../', import.meta.url).pathname;
 const arg = process.argv.slice(2);
 const opz = (n, d) => { const i = arg.indexOf(n); return i >= 0 ? arg.splice(i, 2)[1] : d; };
 const fileVerifica = opz('--verifica'), fileTraduzioni = opz('--traduzioni'), uscita = opz('--uscita', A + 'data/affinita/');
+const fileVicine = opz('--vicine'); // parole nuove (parole_nuove.mjs / mira_parole.py vicine): {l, w, it, alt}
 const [filePunteggi] = arg;
 const P = [0.542, 0.385, 0.010, 0.063];
 export const SCALA = { it: 1, en: 0.3, es: 0.3, pt: 0.3, fr: 0.3, de: 0.3 }, TETTO = 30;
@@ -40,6 +41,18 @@ const dati = A + 'apps/gioco/assets/dati/';
 const pulisci = (x) => String(x || '').toLowerCase().normalize('NFC').replace(/[’`]/g, "'").replace(/\s+/g, ' ').trim();
 const vocabolari = { it: new Set([...readFileSync(dati + 'vocabolario.txt', 'utf8').split('\n'), ...JSON.parse(readFileSync(A + 'data/affinita/extra.json'))]) };
 for (const l of LINGUE.slice(1)) vocabolari[l] = new Set(readFileSync(A + 'data/motore/' + l + '/vocabolario.txt', 'utf8').split('\n'));
+// parole nuove: fuori dal vocabolario, con l'equivalente che il gioco conosce (rucola → insalata) e, per le
+// lingue straniere, la traduzione italiana da cui prendono il punteggio (stesso numero in tutte le lingue)
+const nuove = Object.fromEntries(LINGUE.map(l => [l, {}])), nuoveIt = Object.fromEntries(LINGUE.map(l => [l, {}]));
+const senzaEquivalente = Object.fromEntries(LINGUE.map(l => [l, 0]));
+if (fileVicine) for (const r of readFileSync(fileVicine, 'utf8').split('\n')) if (r.trim()) {
+  const d = JSON.parse(r), w = pulisci(d.w);
+  if (!vocabolari[d.l] || vocabolari[d.l].has(w) || nuove[d.l][w]) continue;
+  const eq = (d.alt || []).map(pulisci).find(a => a !== w && vocabolari[d.l].has(a));
+  if (!eq) { senzaEquivalente[d.l]++; continue; }
+  nuove[d.l][w] = eq; if (d.l !== 'it' && d.it) nuoveIt[d.l][w] = pulisci(d.it);
+}
+const conosce = (l, w) => vocabolari[l].has(w) || w in nuove[l];
 const plurali = new Map();
 for (const [a, b] of JSON.parse(readFileSync(dati + 'plurali.json'))) { plurali.set(a, b); plurali.set(b, a); }
 const cat = JSON.parse(readFileSync(dati + 'enigmi.json'));
@@ -61,7 +74,7 @@ for (const [s, m] of punti) {
   const ex = info.esatte, voc = vocabolari.it, r = new Map();
   for (let [w, v] of m) {
     if (ex.has(w)) { conti.esatte++; continue; }
-    if (!voc.has(w)) { conti.fuori++; continue; }
+    if (!conosce('it', w)) { conti.fuori++; continue; }
     if (no.has(s + '\t' + w)) { v = 5; conti.verificateNo++; }
     r.set(w, v);
   }
@@ -98,9 +111,15 @@ for (const [s, r] of [...italiano].sort((a, b) => a[0] < b[0] ? -1 : 1)) {
         if (v < 40 && !T[w]) continue; // le parole basse non si traducono (restano basse anche nell'altra lingua)
         c.coppie++;
         const f = pulisci(T[w]);
-        if (!f || acc.has(f) || !vocabolari[l].has(f)) continue;
+        if (!f || acc.has(f) || !conosce(l, f)) continue;
         c.tradotte++;
         if (!(f in x) || x[f] < cent(v)) { x[f] = cent(v); da[f] = w; }
+      }
+      // parole nuove straniere: stesso punteggio della loro traduzione italiana, se Mira l'ha giudicata
+      for (const [f, wi] of Object.entries(nuoveIt[l])) {
+        if (acc.has(f) || !r.has(wi)) continue;
+        const v = cent(r.get(wi));
+        if (!(f in x) || x[f] < v) { x[f] = v; da[f] = wi; }
       }
       uscite[l][id] = Object.fromEntries(Object.entries(x).sort((a, b) => b[1] - a[1]));
       origini[l][id] = da;
@@ -108,14 +127,17 @@ for (const [s, r] of [...italiano].sort((a, b) => a[0] < b[0] ? -1 : 1)) {
   }
 }
 // una sola versione per tutte le lingue: cambia se cambia anche solo una lingua
-const versione = createHash('sha256').update(JSON.stringify(uscite)).digest('hex').slice(0, 12);
+const versione = createHash('sha256').update(JSON.stringify([uscite, nuove])).digest('hex').slice(0, 12);
 for (const l of LINGUE) {
   const file = { formato: 1, versione, lingua: l, scala: SCALA[l], tetto: TETTO,
     nota: 'Punteggi di affinità dati da Mira (centesimi), uguali in tutte le lingue. Vedi strumenti/affinita_mira/LEGGIMI.md.', soluzioni: uscite[l],
+    nuove: nuove[l], // parola fuori vocabolario → equivalente conosciuto (vale come lui dove Mira non l'ha giudicata)
     ...(l === 'it' ? {} : { origine: origini[l] }) }; // origine: da quale parola italiana viene ogni punteggio (prove)
   writeFileSync(uscita + 'mira-' + l + '.json.gz', gzipSync(JSON.stringify(file), { level: 9 }));
 }
 console.log(`versione ${versione}; italiano: ${Object.keys(uscite.it).length} enigmi, ${conti.coppie} coppie. Verificate «no» (al 5%): ${conti.verificateNo}; ` +
   `forme della soluzione al 99%: ${conti.formeSoluzione}; forme ereditate: ${conti.ereditate}; tolte forme esatte: ${conti.esatte}; fuori vocabolario: ${conti.fuori}; soluzioni senza enigma: ${conti.senzaEnigma}.`);
+console.log('parole nuove con equivalente: ' + LINGUE.map(l => `${l} ${Object.keys(nuove[l]).length}`).join(', ') +
+  '; senza equivalente (scartate): ' + LINGUE.map(l => `${l} ${senzaEquivalente[l]}`).join(', '));
 for (const [l, c] of Object.entries(copertura)) console.log(`${l}: ${Object.keys(uscite[l]).length} enigmi, coppie tradotte nel vocabolario ${c.tradotte}/${c.coppie}` +
   (c.coppie ? ` (${(100 * c.tradotte / c.coppie).toFixed(1)}%)` : '') + `, soluzioni tradotte come negli enigmi ${c.soluzioniOk}/${c.soluzioniTot}` + (c.soluzioniTot ? ` (${(100 * c.soluzioniOk / c.soluzioniTot).toFixed(1)}%)` : ''));

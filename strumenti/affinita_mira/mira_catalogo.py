@@ -86,6 +86,7 @@ def esegui(lavori, nome):
     with ThreadPoolExecutor(PAR) as p: list(p.map(uno, lavori))
     print(f"{nome} FINE {len(lavori)} lavori in {time.time()-t0:.0f}s", flush=True)
 
+SOLO = os.environ.get('SOLO_PUNTEGGI') == '1'  # parole nuove (mira_parole.py): solo la fase 2, senza generare né tradurre
 # ---- 1. generazione
 fg = open(os.path.join(cart, 'genera.jsonl'), 'a'); fatte = letti('genera.jsonl', lambda d: d['s'])
 def gen(s):
@@ -95,8 +96,8 @@ def gen(s):
         ws = [w for w in ws if re.fullmatch(r"[a-zàèéìòù']{3,30}", w) and w != s][:40]
         scrivi(fg, {"s": s, "g": ws})
     return f
-esegui([gen(s) for s in cand if s not in fatte], 'genera')
-for r in open(os.path.join(cart, 'genera.jsonl')):
+esegui([gen(s) for s in cand if s not in fatte and not SOLO], 'genera')
+for r in ([] if SOLO else open(os.path.join(cart, 'genera.jsonl'))):
     d = json.loads(r); base = cand[d['s']]; v = set(base)
     base += [w for w in d['g'] if w not in v and not v.add(w)]
 
@@ -122,6 +123,7 @@ for s, ws in cand.items():
     resto = [w for w in ws if (s, w) not in fatto]
     lavori += [lotto(s, resto[i:i+LOTTO]) for i in range(0, len(resto), LOTTO)]
 esegui(lavori, 'punteggi')
+if SOLO: print('TUTTO FATTO', flush=True); sys.exit(0)
 
 # ---- 3. verifica delle sospette
 sos = set()
