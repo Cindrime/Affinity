@@ -27,6 +27,7 @@ import principale, { Utenti as Account } from '../worker.js';
 import {salute} from './salute.js';
 import { progresso, registraTappa } from './avventure.js';
 import { rotteAspetto, cronTemi } from './aspetto.js';
+import {registro,osserva} from './registro6.js';
 import { copertineCasi, immagineCaso } from './copertine_casi.js';
 import { ricordaLingua } from './diario_lingue.js';
 export { Raccolta, Archivio, Verifica } from '../worker.js';
@@ -78,6 +79,7 @@ export class Utenti extends Account {
     const editor = admin.get(rotta), tappa = rotta === '/api/acc/espansione-tappa';
     if (rotta==='/salute') return salute(req,this.ctx.storage,this.env.ARCHIVIO);
     const catalogo = rotta === '/api/acc/espansioni', rimuovi = rotta === '/api/acc/elimina-account';
+    if (['/api/admin/errori','/interno/errore6'].includes(rotta)) return registro(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     if (!editor && !tappa && !catalogo && !rimuovi) return super.fetch(req);
     if (editor && req.method !== editor[0] || tappa && req.method !== 'POST') return no('Metodo non consentito.', 405);
     const sessione = await this.sessione(req);
@@ -134,6 +136,8 @@ export default {
     ctx.waitUntil(cronTemi(env, event.scheduledTime));
   },
   async fetch(req, env, ctx) {
+    if (new URL(req.url).pathname==='/api/admin/errori') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
+    return osserva(req,env,ctx,async()=>{
     const url = new URL(req.url);
     const limitePubblico = limitaPubbliche(req);
     if (limitePubblico) return limitePubblico;
@@ -195,5 +199,6 @@ export default {
     privata.headers.set('Referrer-Policy', 'no-referrer');
     privata.headers.set('X-Content-Type-Options', 'nosniff');
     return privata;
+    });
   },
 };
