@@ -1,4 +1,5 @@
 import {traguardiPosta} from './eco/traguardi_posta_5a.js';
+import {bonusOrario} from './eco/bonus_orario_5a.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -5268,7 +5269,7 @@ export class Utenti extends DurableObject {
         if (await txn.get("lk:" + chiave)) continue;
         const tk = "tpg:" + giorno + ":" + uid;
         const oggi = await txn.get(tk) || { monete: 0, partite: 0 };
-        const premio = uid === vincitore ? 35 : 20;
+        const premio = (uid === vincitore ? 35 : 20) * await bonusOrario(txn, ora);
         const monete = Math.max(0, Math.min(premio, EcoC.TETTO_MONETE_PARTITE_GIORNO - oggi.monete));
         await EcoL.muoviTxn(txn, uid, { chiave, tipo: "classica", monete, rif: d.codice }, ora);
         await txn.put(tk, { ...oggi, monete: oggi.monete + monete });
@@ -7970,6 +7971,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         "<a style=\"color:#ffefc9\" href=\"/api/admin/annuncio?k=" + encodeURIComponent(TOKEN) + "\">Annuncio del giorno</a>" +
         "<a style=\"color:#ffefc9\" href=\"/api/admin/eventi?k=" + encodeURIComponent(TOKEN) + "\">Calendario eventi</a>" +
         "<a href='/api/admin/sfida-diretta?k=" + e(encodeURIComponent(TOKEN)) + "'>Sfida diretta</a>" +
+        "<a href='/api/admin/bonus-orario?k=" + e(encodeURIComponent(TOKEN)) + "'>Bonus monete a orario</a>" +
         "<h1>Allusive · Account (" + d.totale + ")</h1>" + (avviso ? "<p class=ok>" + e(avviso) + "</p>" : "") +
         "<div class=box><h2>🎁 Manda un regalo</h2><form method=post><div class=grid><div><label>A chi</label><select name=nick>" + scelte + "</select></div><div><label>Monete</label><input name=monete type=number min=0 max=100000 value=100></div><div><label>Gettoni indizio</label><input name=gettoni type=number min=0 max=100 value=0></div><div><label>Scudi serie (max 3)</label><input name=scudi type=number min=0 max=3 value=0></div><div><label>Oggetto (facoltativo)</label><select name=oggetto>" + oggetti + "</select></div></div><label>Messaggio (facoltativo)</label><input name=messaggio maxlength=140 placeholder='Grazie per giocare ad Allusive!'><button>Invia regalo</button></form></div>" +
         await Fasce.pannello(ut,TOKEN) +
