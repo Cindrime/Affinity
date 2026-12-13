@@ -98,6 +98,12 @@ export function centesimi4(criteri, pesi) {
   return Math.min(9999, Math.max(0, Math.round(totale)));
 }
 
+/** Versione delle righe date da /api/affinita/riga: firma del vocabolario + pesi del Worker + punteggi di Mira. */
+export function versioneRighe(firma, env, mira = null) {
+  const q = pesi4(env);
+  return (q ? firma + '-4p' + q.join('_') : firma) + (mira ? '-m' + mira.versione : '');
+}
+
 function coseno(modello, target, ipotesi) {
   const { norme, vettori, dimensioni } = modello;
   if (!norme[target] || !norme[ipotesi]) return 0;
@@ -162,6 +168,45 @@ export function rigaPercentuali(modello, parola, evidenze, {quattro = null} = {}
   return riga;
 }
 
+// ── Punteggi di Mira (13/12/2026, strumenti/affinita_mira/) ─────────────────────────────────────────
+// data/affinita/mira.json.gz: per ogni soluzione le parole giudicate da Mira e il loro punteggio (centesimi).
+// Con l'interruttore «Affinità di Mira» acceso (pannello admin › Interruttori, regola funzioni.affinita_mira,
+// acceso se non impostato) quelle parole prendono il punteggio di Mira in righe, tornei e archivio del telefono;
+// tutte le altre restano col modello di base. Spento = tutto come prima, senza build.
+export const CHIAVE_MIRA = 'funzioni.affinita_mira';
+const statoMira = new WeakMap(); // ASPETTO → { t, v }: si rilegge al massimo ogni minuto
+export async function miraAccesa(env, ora = Date.now()) {
+  if (!env?.ASPETTO) return true; // senza il Durable Object dell'aspetto vale il predefinito (acceso)
+  const c = statoMira.get(env.ASPETTO);
+  if (c && ora - c.t < 60000) return c.v;
+  let v = true;
+  try {
+    const r = await env.ASPETTO.get(env.ASPETTO.idFromName('aspetto')).fetch(new Request('https://x/manifesto'));
+    const x = r.ok ? (await r.json())?.regole?.[CHIAVE_MIRA] : null;
+    const valida = x && typeof x === 'object' && (!x.dal || Date.parse(x.dal) <= ora) && (!x.al || Date.parse(x.al) > ora);
+    if (valida && typeof x.valore === 'boolean') v = x.valore;
+  } catch { /* si tiene il predefinito */ }
+  statoMira.set(env.ASPETTO, { t: ora, v });
+  return v;
+}
+
+const miraDati = new WeakMap(); // ASSETS → Promise dei punteggi
+/** I punteggi di Mira, o null se l'interruttore è spento o il file non c'è. */
+export async function punteggiMira(env) {
+  if (!(await miraAccesa(env))) return null;
+  if (!miraDati.has(env.ASSETS)) {
+    miraDati.set(env.ASSETS, (async () => {
+      const r = await env.ASSETS.fetch(new Request('https://affinity.invalid/data/affinita/mira.json.gz'));
+      if (!r.ok) return null;
+      const blob = new Uint8Array(await r.arrayBuffer());
+      const corpo = blob[0] === 31 && blob[1] === 139 ? new Response(new Response(blob).body.pipeThrough(new DecompressionStream('gzip'))) : new Response(blob);
+      const j = await corpo.json();
+      return j?.formato === 1 && j.soluzioni ? j : null;
+    })().catch(() => { miraDati.delete(env.ASSETS); return null; }));
+  }
+  return miraDati.get(env.ASSETS);
+}
+
 async function asset(env, path) {
   const r = await env.ASSETS.fetch(new Request(new URL(path, 'https://affinity.invalid')));
   if (!r.ok) throw Error('Dati del modello non disponibili');
@@ -208,6 +253,11 @@ export async function percentualeTorneo(env, parola, tentativo, {obbligatoria = 
     const riga = await evidenzePer(env, archivio, a, parola);
     let segnali = 0;
     for (let i = 0; i < riga.length; i += 2) if (riga[i] === b) { segnali = riga[i + 1]; break; }
+    const mira = await punteggiMira(env);
+    if (mira && mira.firma === archivio.firma) {
+      const v = mira.soluzioni[parola]?.[tentativo];
+      if (v !== undefined) return v / 100;
+    }
     return valutaCoppia(archivio.modello, a, b, segnali, taraturaPrivata(env), pesi4(env)) / 100;
   } catch (errore) {
     if (obbligatoria) throw errore;
@@ -226,13 +276,19 @@ export async function percentualiHttp(req, env) {
     if (id === undefined) return new Response(null, {status: 404});
     const cache = globalThis.caches?.default;
     const quattro = pesi4(env);
-    // Con il modello a 4 pesi la riga cambia: la chiave della cache porta anche i pesi.
-    const versione = quattro ? archivio.firma + '-4p' + quattro.join('_') : archivio.firma;
+    const m0 = await punteggiMira(env);
+    const mira = m0 && m0.firma === archivio.firma ? m0 : null;
+    // Con il modello a 4 pesi o con i punteggi di Mira la riga cambia: la chiave della cache porta anche quelli.
+    const versione = versioneRighe(archivio.firma, env, mira);
     const chiave = new Request(new URL('/api/affinita/riga/v1/' + versione + '/' + encodeURIComponent(parola), url.origin));
     const nota = await cache?.match(chiave);
     if (nota) return nota;
     const evidenze = await evidenzePer(env, archivio, id, parola);
     const riga = rigaPercentuali(archivio.modello, parola, evidenze, {quattro});
+    if (mira?.soluzioni[parola]) for (const [w, v] of Object.entries(mira.soluzioni[parola])) {
+      const i = archivio.modello.indice.get(w);
+      if (i !== undefined) riga[i] = v;
+    }
     const risposta = new Response(riga.buffer, {headers: {
       'content-type': 'application/octet-stream',
       'x-affinity-vocabolario': archivio.firma,
