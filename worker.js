@@ -5879,9 +5879,15 @@ export class Utenti extends DurableObject {
       if (!staff) return no("Solo il capo e i vice possono invitare.", 403);
       const id = await nick2id(b.nick); if (!id) return no("Giocatore non trovato.", 404);
       if (c.membri.includes(id)) return no("È già nel club.", 409);
-      const l = ((await st.get("cli:" + id)) || []).filter((i) => i.club !== c.nome && Date.now() - i.t < 7 * 86400000);
-      l.push({ club: c.nome, da: s.u.nick, t: Date.now() }); await st.put("cli:" + id, l.slice(-10));
-      await this.regalo(id, { messaggio: "@" + s.u.nick + " ti invita nel club «" + c.nome + "». Lo trovi nella sezione Club." });
+      const ora = Date.now();
+      const nuovo = await st.transaction(async tx => {
+        const l = ((await tx.get("cli:" + id)) || []).filter(i => ora - i.t < 7 * 86400000);
+        if (l.some(i => i.club === c.nome)) return false;
+        l.push({ club: c.nome, da: s.u.nick, t: ora });
+        await tx.put("cli:" + id, l.slice(-10));
+        return true;
+      });
+      if (nuovo) await this.regalo(id, { messaggio: "@" + s.u.nick + " ti invita nel club «" + c.nome + "». Lo trovi nella sezione Club." });
       return await fine({ invitato: true });
     }
     if (p === "club-rivale") {
