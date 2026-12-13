@@ -7703,6 +7703,22 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "errori") return rac.fetch(new Request("https://x/api/errori", req.method === "POST" ? { method: "POST", body: await req.text() } : undefined));
       if (cosa === "uso") return rac.fetch(new Request("https://x/api/uso"));
       // imbuto dei nuovi giocatori + link di sfida (GET); POST {appStore} cambia il link dell'App Store ("" = nascosto)
+      if (cosa === "imbuto.csv") {
+        if (req.method !== "GET") return J({errore:"metodo"},405);
+        const risposta = await rac.fetch(new Request("https://x/api/imbuto-int/riepilogo"));
+        if (!risposta.ok) return J({errore:"riepilogo"},503);
+        const {righe} = await risposta.json();
+        const colonne = ["inst","gioc","trov","g2","g7","web","introV","introS","introX"];
+        const csv = [["giorno",...colonne].join(",")];
+        for (const r of righe) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(r.giorno) || colonne.some(k=>!Number.isSafeInteger(r[k]) || r[k]<0))
+            return J({errore:"conteggi"},503);
+          csv.push([r.giorno,...colonne.map(k=>r[k])].join(","));
+        }
+        return new Response(csv.join("\r\n")+"\r\n",{headers:{
+          "content-type":"text/csv; charset=utf-8","content-disposition":"attachment; filename=imbuto.csv","cache-control":"no-store"
+        }});
+      }
       if (cosa === "imbuto") {
         if (req.method === "POST") {
           const corpo = await req.json().catch(() => ({}));
