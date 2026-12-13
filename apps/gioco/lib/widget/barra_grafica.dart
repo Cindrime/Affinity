@@ -35,8 +35,12 @@ class BarraInferiore extends StatelessWidget {
       child: InkWell(
         onTap: v.onTap,
         borderRadius: BorderRadius.circular(14),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Image.asset(v.attiva ? v.iconaAttiva : v.icona, width: 34, height: 34, fit: BoxFit.contain),
+        // sugli schermi piccoli (iPhone SE, 320 punti) la targa è bassa: l'icona si stringe un poco
+        // per lasciare posto alla scritta, invece di uscire dalla barra. Sui telefoni normali resta 34.
+        child: LayoutBuilder(builder: (context, c) {
+          final icona = c.maxHeight.isFinite ? (c.maxHeight - 18).clamp(20.0, 34.0) : 34.0;
+          return Column(mainAxisSize: MainAxisSize.min, children: [
+          Image.asset(v.attiva ? v.iconaAttiva : v.icona, width: icona, height: icona, fit: BoxFit.contain),
           const SizedBox(height: 1),
           // scritta su una piccola targa scura, così si legge anche sopra le decorazioni dorate
           DecoratedBox(
@@ -49,7 +53,8 @@ class BarraInferiore extends StatelessWidget {
                 color: v.attiva ? kOroChiaro : const Color(0xFFF1ECFF)))),
             ),
           ),
-        ]),
+        ]);
+        }),
       ),
     ),
   );
