@@ -1,3 +1,4 @@
+import {rapportoAttivi} from "./eco/attivi_csv_5a.js";
 import {traguardiPosta} from './eco/traguardi_posta_5a.js';
 import {bonusOrario} from './eco/bonus_orario_5a.js';
 import {riepilogoMotivi} from './eco/motivi_segnalazioni_5a.js';
@@ -4002,6 +4003,10 @@ export class Utenti extends DurableObject {
       if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
       return J({attivo:(await st.get("cfg:registro-backup:v1"))?.attivo !== false});
     }
+    if (p === "admin-attivi") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
+      return rapportoAttivi(st,this.adesso(),u.searchParams.get("formato")==="csv");
+    }
     if (p === "admin-coerenza-monete") {
       if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
       return rapportoMonete(st,u.searchParams.get("dopo"));
@@ -7999,6 +8004,11 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         const r = await ut.fetch(new Request("https://x/api/acc/admin-registro-backup",{headers:{"x-admin":TOKEN}}));
         if (!r.ok || !(await r.json()).attivo) return J({errore:"non_trovato"},404);
         return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/registro-backup"));
+      }
+      if (cosa === "attivi") {
+        if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
+        const csv = u.searchParams.get("formato")==="csv";
+        return ut.fetch(new Request("https://x/api/acc/admin-attivi"+(csv?"?formato=csv":""),{headers:{"x-admin":TOKEN}}));
       }
       if (cosa === "coerenza-monete") {
         if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
