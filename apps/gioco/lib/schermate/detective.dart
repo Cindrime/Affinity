@@ -645,7 +645,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
             const SizedBox(width: 6),
             Text(tr('Indizi del capitolo'), style: serif(17, color: kOroTitolo)),
           ]),
-          Text(tr('Tieni quelli che portano al colpevole, scarta le piste false.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
+          Text(tr('Tieni gli indizi che portano alla verità, scarta le piste false.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
           const SizedBox(height: 8),
           for (var i = 0; i < _c.indizi.length; i++) _cartaIndizio(i),
         ],
@@ -732,7 +732,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           ]),
         ),
         const SizedBox(height: 18),
-        PulsanteOro(_caso!.mistero ? tr('Scegli la spiegazione') : tr('Accusa il colpevole'), onTap: () => _aggiornaCaso(() => _fase = _Fase.accusa)),
+        PulsanteOro(tr('Concludi il caso'), onTap: () => _aggiornaCaso(() => _fase = _Fase.accusa)),
       ]);
 
   Widget _misteroVista() => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [

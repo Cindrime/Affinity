@@ -3174,5 +3174,8 @@
  "Ogni enigma di Solo accende una costellazione: ne manca una.": "Chaque énigme Solo allume une constellation : plus qu’une.",
  "Ogni enigma di Solo accende una costellazione: ne mancano {n}.": "Chaque énigme Solo allume une constellation : encore {n}.",
  "Musica creata con IA": "Musique créée avec l’IA",
- "Alcuni brani di sottofondo sono creati con intelligenza artificiale (Suno, abbonamento con uso commerciale) e arrivano dal server.": "Certains morceaux d’ambiance sont créés avec l’intelligence artificielle (Suno, abonnement avec usage commercial) et proviennent du serveur."
+ "Alcuni brani di sottofondo sono creati con intelligenza artificiale (Suno, abbonamento con uso commerciale) e arrivano dal server.": "Certains morceaux d’ambiance sont créés avec l’intelligence artificielle (Suno, abonnement avec usage commercial) et proviennent du serveur.",
+ "Prova per {prossimoGrado} al livello {livelloProssimoGrado}": "Épreuve pour {prossimoGrado} au niveau {livelloProssimoGrado}",
+ "Concludi il caso": "Conclure l'enquête",
+ "Tieni gli indizi che portano alla verità, scarta le piste false.": "Garde les indices qui mènent à la vérité, écarte les fausses pistes."
 }
