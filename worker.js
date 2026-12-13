@@ -1,5 +1,6 @@
 import {traguardiPosta} from './eco/traguardi_posta_5a.js';
 import {bonusOrario} from './eco/bonus_orario_5a.js';
+import {riepilogoMotivi} from './eco/motivi_segnalazioni_5a.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -3938,6 +3939,10 @@ export class Utenti extends DurableObject {
         return J(await inviaPush(this.env, st, pulito));
       }
       return J({ telefoni: [...(await st.list({ prefix: "pt:" }))].length, chiave: !!(this.env.APNS_KEY_P8 && this.env.APNS_KEY_ID && this.env.APNS_TEAM_ID) });
+    }
+    if (p === "admin-motivi-segnalazioni") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
+      return J(await riepilogoMotivi(st,this.adesso()));
     }
     if (p === "admin-problemi") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
@@ -7878,6 +7883,10 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "backup-elenco") return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/elenco"));
       if (cosa === "backup-ora" && req.method === "POST") return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/backup", { method: "POST", body: JSON.stringify({ data: oggiRoma() + "-" + new Date().toISOString().slice(11, 16).replace(":", "") }) }));
       if (cosa === "ripristina" && req.method === "POST") return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/ripristina", { method: "POST", body: await req.text() }));
+      if (cosa === "motivi-segnalazioni") {
+        if (req.method !== "GET") return new Response(null,{status:405});
+        return ut.fetch(new Request("https://x/api/acc/admin-motivi-segnalazioni", { headers: { "x-admin": TOKEN } }));
+      }
       if (cosa === "problemi") return ut.fetch(new Request("https://x/api/acc/admin-problemi", { method: "POST", body: req.method === "POST" ? await req.text() : "{}", headers: { "x-admin": TOKEN } }));
       if (cosa === "pareri") return ut.fetch(new Request("https://x/api/acc/admin-pareri", { method: "POST", body: req.method === "POST" ? await req.text() : "{}", headers: { "x-admin": TOKEN } }));
       if (cosa === "push") {
