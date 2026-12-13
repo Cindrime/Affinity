@@ -127,11 +127,11 @@ export async function partitaEsito(cx, b) {
     let monete = risolta && !giaRisolto ? C.moneteDiPartita(tent, ind, extra) * doppieMonete : 0;
     if (t.partite >= C.TETTO_PARTITE_GIORNO) monete = 0;
     monete = Math.max(0, Math.min(monete, C.TETTO_MONETE_PARTITE_GIORNO - t.monete));
-    let xp = risolta && !giaRisolto ? C.xpDiPartita(tent, ind) * doppiPunti : 0;
+    const xp = risolta && !giaRisolto ? C.xpDiPartita(tent, ind) * doppiPunti : 0;
     const r = await L.muoviTxn(txn, uid, { chiave: "partita:" + uid + ":" + pid, tipo: "partita", monete, xp, rif: enigma }, ora);
     if (risolta && !giaRisolto) await txn.put("lk:xp:" + uid + ":" + enigma, r.voce.n);
     await txn.put(tk, { monete: t.monete + monete, partite: t.partite + 1 });
-    return J({ ok: true, duplicato: false, monete, xp, saldo: L.vista(r.eco) });
+    return J({ ok: true, duplicato: false, monete: r.voce.monete, xp: r.voce.xp, saldo: L.vista(r.eco) });
   });
 }
 
@@ -1301,7 +1301,7 @@ export async function movimento(cx, b) {
     await txn.put(gk, g);
     if (regola.unaVolta) await txn.put("vu:" + uid + ":" + voce, 1);
     if (regola.perChiave) await txn.put("vc:" + uid + ":" + voce + ":" + rif, 1);
-    return J({ ok: true, duplicato: false, monete, saldo: L.vista(r.eco) });
+    return J({ ok: true, duplicato: false, monete: r.voce.monete, saldo: L.vista(r.eco) });
   });
 }
 // Ruota e forziere: il premio lo estrae il server. Gettoni, scudi e oggetti restano sul telefono (non sono monete).
