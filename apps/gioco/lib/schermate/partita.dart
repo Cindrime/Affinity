@@ -1624,8 +1624,8 @@ class _Azione extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             onTap: onTap,
             child: Ink(
-              height: dettaglio == null ? 46 : 52,
-              padding: const EdgeInsets.symmetric(horizontal: 6),
+              constraints: BoxConstraints(minHeight: dettaglio == null ? 46 : 52),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(colors: [Color(0xFF236580), Color(0xFF353060)]),
                 borderRadius: BorderRadius.circular(14),
@@ -1639,7 +1639,7 @@ class _Azione extends StatelessWidget {
                   FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(testo, maxLines: 1,
                       style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: evidenziato ? kOroChiaro : const Color(0xFFD7D0F5)))),
                   if (dettaglio != null)
-                    Text(dettaglio!, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, height: 1.1, color: kTesto)),
+                    Text(dettaglio!, style: const TextStyle(fontSize: 11, height: 1.1, color: kTesto)),
                 ])),
               ]),
             ),
