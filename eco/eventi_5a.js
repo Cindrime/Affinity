@@ -57,11 +57,11 @@ export async function eventi(req,st,token,ora) {
       const defaultEventi=Object.fromEntries(c.eventi.map((e,i)=>['evento'+i,false]));
       await salvaRegole(tx,key,c,'calendario',{attivo:false,...defaultEventi},x=>stati(x.eventi?x:base));
       return true;
-    })) return new Response("Controlla codice, sei nomi, date e premio.",{status:400});
+    })) return erroreRotta(400);
     invalida(st,"eventi");
     return new Response(null,{status:303,headers:{location:req.url,"referrer-policy":"no-referrer"}});
   }
-  if (req.method!=="GET") return new Response(null,{status:405});
+  if (req.method!=="GET") return erroreRotta(405);
   const g=romaGiorno(new Date(ora));
   const slot=admin ? null : await lettura(st,"eventi","calendario",g,ora);
   const headers={"cache-control":"no-store"};
