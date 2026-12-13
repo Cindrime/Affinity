@@ -3164,5 +3164,6 @@
  "Senza un'email confermata non puoi recuperare la password.": "Without a confirmed email you can't recover your password.",
  "Ti abbiamo mandato un codice di 6 cifre a {email}.": "We've sent a 6-digit code to {email}.",
  "Ti mandiamo un codice di 6 cifre a {email}.": "We'll send a 6-digit code to {email}.",
- "Usa un'email vera: senza, non potrai recuperare la password.": "Use a real email: without it you won't be able to recover your password."
+ "Usa un'email vera: senza, non potrai recuperare la password.": "Use a real email: without it you won't be able to recover your password.",
+ "Non ancora vinto": "Not won yet"
 }

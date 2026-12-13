@@ -38,7 +38,13 @@ class PremioStudio {
   String get nomeIt => _nome;
   String get raritaNome => tr(rarita);
 
-  String get immagine => percorso ?? 'assets/studio/$categoria/${id.split('_').last}.webp';
+  /// Grafica nuova: se nella build c'è il premio rifatto (assets/grafica/studio/...) usa quello,
+  /// altrimenti l'immagine Studio di sempre.
+  String get immagine {
+    if (percorso != null) return percorso!;
+    final n = id.split('_').last;
+    return GraficaNuova.o('assets/grafica/studio/$categoria/$n.png', 'assets/studio/$categoria/$n.webp');
+  }
   Color get colore => coloreDiRarita(rarita);
 
   /// Quanto manca: il valore attuale della misura.
