@@ -104,11 +104,17 @@ class _SchermataPostaState extends State<SchermataPosta> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Row(children: [
-                            Expanded(child: Text(x.titolo, style: const TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w700))),
-                            if (_nuove.contains(x.id))
-                              Text(tr('NUOVA'), style: TextStyle(color: kCiano, fontSize: Scala.minima, letterSpacing: 1.2, fontWeight: FontWeight.w800)),
-                          ]),
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 4,
+                            children: [
+                              Text(x.titolo, style: const TextStyle(color: kTesto, fontSize: 15.5, fontWeight: FontWeight.w700)),
+                              if (_nuove.contains(x.id))
+                                Text(tr('NUOVA'), style: TextStyle(color: kCiano, fontSize: Scala.minima, letterSpacing: 1.2, fontWeight: FontWeight.w800)),
+                            ],
+                          ),
                           const SizedBox(height: 3),
                           Text(x.testo, style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
                           const SizedBox(height: 6),
