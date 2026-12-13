@@ -3178,5 +3178,15 @@
  "Alcuni brani di sottofondo sono creati con intelligenza artificiale (Suno, abbonamento con uso commerciale) e arrivano dal server.": "Algunas pistas de fondo se han creado con inteligencia artificial (Suno, suscripción con uso comercial) y llegan desde el servidor.",
  "Prova per {prossimoGrado} al livello {livelloProssimoGrado}": "Prueba para {prossimoGrado} en el nivel {livelloProssimoGrado}",
  "Concludi il caso": "Cerrar el caso",
- "Tieni gli indizi che portano alla verità, scarta le piste false.": "Quédate con las pistas que llevan a la verdad, descarta las falsas."
+ "Tieni gli indizi che portano alla verità, scarta le piste false.": "Quédate con las pistas que llevan a la verdad, descarta las falsas.",
+ "Concludi 3 casi Detective": "Termina 3 casos de Detective",
+ "Gioca una partita durante le feste di Natale": "Juega una partida durante las fiestas de Navidad",
+ "Gioca una partita a Capodanno": "Juega una partida en Año Nuevo",
+ "Gioca una partita a San Valentino": "Juega una partida en San Valentín",
+ "Gioca una partita a Carnevale": "Juega una partida en Carnaval",
+ "Gioca una partita a Pasqua": "Juega una partida en Pascua",
+ "Gioca una partita a Ferragosto": "Juega una partida a mediados de agosto",
+ "Gioca una partita ad Halloween": "Juega una partida en Halloween",
+ "Speciale": "Especial",
+ "Campione mondiale": "Campeón mundial"
 }

@@ -10,8 +10,6 @@ import {scartaConfig} from "./cache_pubblica.js";
 // Voci con `inArrivo`: la funzione è in una PR non ancora unita; il pannello la mostra spenta e bloccata.
 // Chi unisce quella PR toglie `inArrivo` (e controlla chiave e campo).
 
-import baseEventi from "./eventi_5a.json" with { type: "json" };
-import baseSfida from "./sfida_diretta.json" with { type: "json" };
 import base_promemoria_ospite from "./promemoria_ospite_5a.json" with { type: "json" };
 import base_traguardi_posta from "./traguardi_posta_5a.json" with { type: "json" };
 import base_consigli from "./consigli_5a.json" with { type: "json" };
@@ -25,6 +23,18 @@ import base_bonus_orario from "./bonus_orario_5a.json" with { type: "json" };
 import base_categorie_pareri from "./categorie_pareri_5a.json" with { type: "json" };
 import base_novita_app from "./novita_app_5a.json" with { type: "json" };
 import base_allarme_errori from "./allarme_errori_5a.json" with { type: "json" };
+import {baseEventi, baseSfida} from './basi_interruttori_5a.js';
+import base_bentornato from "./bentornato.json" with { type: "json" };
+import base_enigma_consigliato from "./enigma_consigliato.json" with { type: "json" };
+import base_limiti_scritture from "./limiti_scritture.json" with { type: "json" };
+import base_manutenzione from "./manutenzione.json" with { type: "json" };
+import base_modalita_settimana from "./modalita_settimana.json" with { type: "json" };
+import base_parola_settimana from "./parola_settimana.json" with { type: "json" };
+import base_silenzio from "./silenzio.json" with { type: "json" };
+import base_tentativi_recupero from "./tentativi_recupero.json" with { type: "json" };
+import base_versione_minima from "./versione_minima.json" with { type: "json" };
+
+import * as cataloghi from './cataloghi_lotti_5a.js';
 
 export const SEZIONI = [
   { id: "gioco", nome: "Modalità di gioco", nota: "Carte delle modalità: spenta = la carta sparisce per tutti al prossimo avvio dell'app." },
@@ -48,8 +58,14 @@ export const INTERRUTTORI = [
   { id: "posta-daily", sezione: "giocatori", nome: "Promemoria Daily in posta", cosa: "Avvisa una volta al giorno chi ha saltato il Daily di ieri, senza premi.", dove: "utenti", chiave: "cfg:posta-daily:v1", campo: "attivo", base: { version: 1 }, predefinito: true },
   { id: "filtro-nick", sezione: "giocatori", nome: "Elenco nickname offensivi", cosa: "Controlla i nomi interi con la lista breve scelta nel pannello.", dove: "utenti", chiave: "cfg:filtro-nick:v1", campo: "attivo", base: { version: 1 }, predefinito: true },
   { id: "retro-badge", sezione: "giocatori", nome: "Assegnazione badge precedenti", cosa: "Abilita il pulsante per assegnare i badge già maturati, con conferma.", dove: "utenti", chiave: "cfg:retro-badge:v1", campo: "attivo", base: { version: 1 }, predefinito: true, delicato: true },
+  { id: "sfida-giorno", sezione: "giocatori", nome: "Sfida del giorno", cosa: "Un anagramma con un premio in monete al giorno per giocatore.", dove: "utenti", chiave: "cfg:sfida-giorno:v1", campo: "attivo", base: { version: 1 }, predefinito: true, delicato: true },
   { id: "frase-giorno", sezione: "giocatori", nome: "Frase del giorno", cosa: "Pubblica una frase al giorno a mezzanotte di Roma.", dove: "utenti", chiave: "cfg:frase-giorno:v1", campo: "attivo", base: { version: 1 }, predefinito: true },
   { id: "registro-backup", sezione: "giocatori", nome: "Registro dei backup", cosa: "Mostra gli ultimi 30 esiti agli amministratori e segnala ritardi oltre 36 ore.", dove: "utenti", chiave: "cfg:registro-backup:v1", campo: "attivo", base: { version: 1 }, predefinito: true },
+  { id: "rapporto-badge", sezione: "giocatori", nome: "Controllo badge", cosa: "Confronta requisiti e badge assegnati senza correggerli.", dove: "utenti", chiave: "cfg:rapporto-badge:v1", campo: "attivo", base:{version:1}, predefinito:true, delicato:true },
+  { id: "attivi-csv", sezione: "giocatori", nome: "Attivi giornalieri", cosa: "Mostra agli admin quanti giocatori hanno disputato partite registrate negli ultimi 30 giorni, con esportazione CSV.", dove: "utenti", chiave: "cfg:attivi-csv:v1", campo: "attivo", base: { version: 1 }, predefinito: true },
+  { id: "rapporto-classifiche", sezione: "giocatori", nome: "Controllo classifiche", cosa: "Mostra agli admin gli scarti nei punti settimanali e mensili senza cambiare le classifiche.", dove: "utenti", chiave: "cfg:rapporto-classifiche:v1", campo: "attivo", base: { version: 1 }, predefinito: true },
+  { id: "velocita-rotte", sezione: "giocatori", nome: "Scritture al minuto", cosa: "Limita le scritture per giocatore e indirizzo IP sulle rotte account e sulle altre scritture del gioco.", dove: "utenti", chiave: "cfg:velocita-rotte:v1", campo: "attivo", base: { version: 1 }, predefinito: true, delicato:true },
+  { id: "export-cataloghi", sezione: "tecnico", nome: "Esporta cataloghi", cosa: "Permette agli admin di scaricare i tredici cataloghi di base del pannello.", dove: "utenti", chiave: "cfg:export-cataloghi:v1", campo: "attivo", base:{version:1}, predefinito:true },
   { id: "coerenza-monete", sezione: "giocatori", nome: "Controllo saldi monete", cosa: "Mostra agli amministratori le differenze tra saldo e movimenti senza correggerle.", dove: "utenti", chiave: "cfg:coerenza-monete:v1", campo: "attivo", base: { version: 1 }, predefinito: true, delicato: true },
   // ---------------------------------------------------------------- modalità (carte di modalita_hub.dart)
   carta("detective", "Detective", "Carta «Detective»: i gialli di Surrexi."),
@@ -71,8 +87,16 @@ export const INTERRUTTORI = [
   carta("diario", "Diario di Surrexi", "Carta «Diario di Surrexi»."),
 
   // ---------------------------------------------------------------- nuovi giocatori e serie (PR 203)
-  { id: "promemoria-ospite", sezione: "giocatori", nome: "Promemoria per gli ospiti", cosa: "Suggerisce di creare un account alla soglia di partite prevista.", dove: "utenti", chiave: "promemoria-ospite:v1", campo: "attivo", base: base_promemoria_ospite, predefinito: false },
+  { id: "promemoria-ospite", sezione: "giocatori", nome: "Promemoria per gli ospiti", cosa: "Suggerisce di creare un account alla soglia di partite prevista.", dove: "utenti", chiave: "promemoria-ospite:v1", campo: "attivo", base: cataloghi.promemoria_ospite_5a, predefinito: false },
   { id: "funzioni.primi_guidati", sezione: "giocatori", nome: "Prima partita guidata", cosa: "Chi installa l'app gioca una prima partita facile e accompagnata.", dove: "aspetto", chiave: "funzioni.primi_guidati", predefinito: true, pannello: "Aspetto, premi e negozio" },
+  { id: "traguardi-posta", sezione: "giocatori", nome: "Traguardi in posta", cosa: "Invia un messaggio senza premi a 10, 50 e 100 partite.", dove: "utenti", chiave: "traguardi-posta:v1", campo: "attivo", base: cataloghi.traguardi_posta_5a, predefinito: false },
+  { id: "consigli-caricamento", sezione: "giocatori", nome: "Consigli durante il caricamento", cosa: "Rende disponibili trenta consigli brevi in sei lingue.", dove: "utenti", chiave: "consigli-caricamento:v1", campo: "attivo", base: cataloghi.consigli_5a, predefinito: false },
+  { id: "limite-amici", sezione: "giocatori", nome: "Numero massimo di amici", cosa: "Blocca nuove aggiunte oltre il limite senza rimuovere nessuno.", dove: "utenti", chiave: "limite-amici:v1", campo: "attivo", base: cataloghi.limite_amici_5a, predefinito: false, pannello: "Numero massimo di amici" },
+  { id: "limite-club", sezione: "giocatori", nome: "Numero massimo di membri del Club", cosa: "Blocca nuove aggiunte oltre il limite senza rimuovere nessuno.", dove: "utenti", chiave: "limite-club:v1", campo: "attivo", base: cataloghi.limite_club_5a, predefinito: false, pannello: "Numero massimo di membri del Club" },
+  { id: "stato-profilo", sezione: "giocatori", nome: "Frase di stato", cosa: "Consente di scegliere una frase tra venti frasi per il profilo.", dove: "utenti", chiave: "stato-profilo:v1", campo: "attivo", base: cataloghi.stato_profilo_5a, predefinito: false },
+  { id: "reazioni-sfide", sezione: "giocatori", nome: "Reazioni dopo la sfida", cosa: "Permette una sola reazione predefinita per sfida conclusa tra amici.", dove: "utenti", chiave: "reazioni-sfide:v1", campo: "attivo", base: cataloghi.reazioni_sfide_5a, predefinito: false },
+  { id: "benvenuto-posta", sezione: "giocatori", nome: "Benvenuto in posta", cosa: "Alla prima apertura del gioco con account mostra un saluto nella lingua del giocatore, senza premi.", dove: "utenti", chiave: "cfg:benvenuto-posta:v1", campo: "attivo", base:{version:1}, predefinito:true },
+  { id: "serie-rischio", sezione: "giocatori", nome: "Serie Daily a rischio", cosa: "Dalle 20 di Roma avvisa in posta se la serie è attiva e il Daily di oggi manca.", dove: "utenti", chiave: "cfg:serie-rischio:v1", campo: "attivo", base:{version:1}, predefinito:true },
   { id: "traguardi-posta", sezione: "giocatori", nome: "Traguardi in posta", cosa: "Invia un messaggio senza premi a 10, 50 e 100 partite.", dove: "utenti", chiave: "traguardi-posta:v1", campo: "attivo", base: base_traguardi_posta, predefinito: false },
   { id: "consigli-caricamento", sezione: "giocatori", nome: "Consigli durante il caricamento", cosa: "Rende disponibili trenta consigli brevi in sei lingue.", dove: "utenti", chiave: "consigli-caricamento:v1", campo: "attivo", base: base_consigli, predefinito: false },
   { id: "limite-amici", sezione: "giocatori", nome: "Numero massimo di amici", cosa: "Blocca nuove aggiunte oltre il limite senza rimuovere nessuno.", dove: "utenti", chiave: "limite-amici:v1", campo: "attivo", base: base_limite_amici, predefinito: false, pannello: "Numero massimo di amici" },
@@ -88,17 +112,21 @@ export const INTERRUTTORI = [
   { id: "funzioni.avviso_genitori", sezione: "giocatori", nome: "Avviso genitori nella registrazione", cosa: "Chi dice di avere meno di 14 anni vede un avviso per chiedere a un genitore (non blocca nulla).", dove: "aspetto", chiave: "funzioni.avviso_genitori", predefinito: false },
 
   // ---------------------------------------------------------------- eventi e tornei (Codex 5A/6A, PR 209 e 216)
+  { id: "orari-locali", sezione: "eventi", nome: "Orario locale dei tornei", cosa: "Aggiunge giorno e ora delle qualificazioni nel fuso del giocatore.", dove: "utenti", chiave: "cfg:orari-locali:v1", campo: "attivo", predefinito: true },
+  { id: "torneo-pieno", sezione: "eventi", nome: "Partenza a posti esauriti", cosa: "Avvia i tornei ordinari appena si riempiono. Le competizioni a orario fisso mantengono la loro data.", dove: "utenti", chiave: "cfg:torneo-pieno:v1", campo: "attivo", base:{version:1}, predefinito:true },
+  { id: "regioni", sezione: "eventi", nome: "Classifica per regione", cosa: "Filtra i punteggi per fascia di fuso dichiarata durante la sessione.", dove: "utenti", chiave: "cfg:regioni:v1", campo: "attivo", base:{version:1}, predefinito:true },
   { id: "fasce", sezione: "eventi", nome: "Tornei per fuso orario", cosa: "Chi gioca dalle Americhe vede le qualificazioni nelle fasce Est, Ovest e Sud invece che all'ora di Roma.", dove: "utenti", chiave: "cfg:fasce:v1", campo: "attivo", base: { versione: 1 }, predefinito: false, delicato: true },
+  { id: "posta-programmata", sezione: "eventi", nome: "Posta programmata", cosa: "Consegna i messaggi programmati senza premi alla prima apertura della posta.", dove: "utenti", chiave: "cfg:posta-programmata:v1", campo: "attivo", base: { version: 1 }, predefinito: true, delicato:true },
   { id: "annuncio-giorno", sezione: "eventi", nome: "Annuncio del giorno", cosa: "Rende disponibile in Home il messaggio nelle date scelte.", dove: "utenti", chiave: "annuncio:v1", campo: "attivo", base: base_annuncio, predefinito: false, delicato: true, pannello: "Annuncio del giorno" },
+  { id: "annuncio-giorno", sezione: "eventi", nome: "Annuncio del giorno", cosa: "Rende disponibile in Home il messaggio nelle date scelte.", dove: "utenti", chiave: "annuncio:v1", campo: "attivo", base: cataloghi.annuncio_5a, predefinito: false, delicato: true, pannello: "Annuncio del giorno" },
   { id: "eventi", sezione: "eventi", nome: "Calendario eventi", cosa: "Mostra ai giocatori gli eventi programmati (ognuno va anche acceso nel calendario).", dove: "utenti", chiave: "eventi:v1", campo: "attivo", base: baseEventi, predefinito: false, delicato: true },
   { id: "badge", sezione: "eventi", nome: "Badge automatici", cosa: "Il server assegna da solo i badge (podi, tornei vinti, traguardi) quando si raggiungono.", dove: "utenti", chiave: "config:badge6", campo: "attivo", base: { version: 1 }, predefinito: false, delicato: true },
   { id: "sfida-diretta", sezione: "eventi", nome: "Sfida diretta dal link", cosa: "Chi apre un link di sfida da ospite gioca subito l'enigma, senza l'introduzione.", dove: "utenti", chiave: "config:sfida-diretta", campo: "attivo", base: baseSfida, predefinito: false },
   { id: "archivio-stagioni", sezione: "eventi", nome: "Archivio stagioni", cosa: "Mostra i primi dieci giocatori delle stagioni concluse.", dove: "utenti", chiave: "archivio-stagioni:v1", campo: "attivo", predefinito: false },
-  { id: "caso-settimana", sezione: "eventi", nome: "Caso della settimana", cosa: "Mette in evidenza un caso Detective già approvato ogni lunedì.", dove: "utenti", chiave: "caso-settimana:v1", campo: "attivo", base: base_caso_settimana, predefinito: false },
-  { id: "parola-settimana", sezione: "eventi", nome: "Parola della settimana", cosa: "Calendario della parola della settimana.", dove: "utenti", inArrivo: "PR 321", predefinito: false },
+  { id: "caso-settimana", sezione: "eventi", nome: "Caso della settimana", cosa: "Mette in evidenza un caso Detective già approvato ogni lunedì.", dove: "utenti", chiave: "caso-settimana:v1", campo: "attivo", base: cataloghi.caso_settimana_5a, predefinito: false },
 
   // ---------------------------------------------------------------- monete, guadagni e pubblicità
-  { id: "bonus-orario", sezione: "guadagni", nome: "Bonus monete a orario", cosa: "Moltiplica i premi delle partite nella finestra scelta, entro il tetto giornaliero.", dove: "utenti", chiave: "bonus-orario:v1", campo: "attivo", base: base_bonus_orario, predefinito: false, delicato: true, pannello: "Bonus monete a orario" },
+  { id: "bonus-orario", sezione: "guadagni", nome: "Bonus monete a orario", cosa: "Moltiplica i premi delle partite nella finestra scelta, entro il tetto giornaliero.", dove: "utenti", chiave: "bonus-orario:v1", campo: "attivo", base: cataloghi.bonus_orario_5a, predefinito: false, delicato: true, pannello: "Bonus monete a orario" },
   { id: "monete.scritture", sezione: "guadagni", nome: "Operazioni con monete", cosa: "Guadagni e spese di monete registrati dal server. Spento = niente acquisti con monete, premi né regali.", dove: "utenti", chiave: "cfg:eco", campo: "scritture", predefinito: false, delicato: true },
   { id: "pubblicita.guadagni", sezione: "guadagni", nome: "Guadagni (interruttore generale)", cosa: "Pubblicità e acquisti in euro. Spento = tutto nascosto nell'app e rifiutato dal server.", dove: "utenti", chiave: "cfg:pubblicita", campo: "guadagni", predefinito: false, delicato: true, pannello: "Guadagni e pubblicità" },
   { id: "pagamenti", sezione: "guadagni", nome: "Acquisti con soldi veri", cosa: "Accetta gli acquisti dell'App Store. Funziona solo se anche «Guadagni» è acceso.", dove: "utenti", chiave: "cfg:pagamenti", campo: "attivi", predefinito: false, delicato: true },
@@ -112,16 +140,36 @@ export const INTERRUTTORI = [
   { id: "pubblicita.saltaDopoVideo", sezione: "guadagni", nome: "Niente annuncio dopo un video", cosa: "Se il giocatore ha appena visto un video con premio, il prossimo annuncio salta.", dove: "utenti", chiave: "cfg:pubblicita", campo: "saltaDopoVideo", predefinito: true, pannello: "Guadagni e pubblicità" },
 
   // ---------------------------------------------------------------- contenuti e Surrexi
+  { id: "archivio-partite", sezione: "contenuti", nome: "Archivio partite", cosa: "Permette di archiviare o ripristinare con conferma le partite oltre dodici mesi.", dove: "raccolta", chiave: "cfg:archivio-partite:v1", campo: "attivo", base:{version:1}, predefinito:true, delicato:true },
   { id: "espansioni.auto", sezione: "contenuti", nome: "Bozze automatiche delle espansioni", cosa: "Quando ci sono abbastanza enigmi il server prepara una bozza di espansione.", dove: "raccolta", chiave: "cfg:espansioni", campo: "auto", predefinito: false, pannello: "Espansioni" },
   { id: "espansioni.pubblicaDaSola", sezione: "contenuti", nome: "Espansioni nello Shop da sole", cosa: "Gli album completi vanno nello Shop senza la tua pubblicazione (le avventure no).", dove: "raccolta", chiave: "cfg:espansioni", campo: "pubblicaDaSola", predefinito: true, pannello: "Espansioni" },
+  { id: "funzioni.grafica_server", sezione: "contenuti", nome: "Skin delle feste e copertine dipinte", cosa: "Il server carica da solo, una volta, le 15 skin dei personaggi (Natale e Capodanno per tutti nei giorni della festa, Leggendaria nello Studio a 1500 monete) e le copertine dipinte dei casi del Corvo e dei due misteri. Dopo si cambiano dal pannello Studio e da «Copertine dei casi». Spento = non importa più niente (quello già caricato resta).", dove: "aspetto", chiave: "funzioni.grafica_server", predefinito: true },
+  { id: "funzioni.cornici_feste", sezione: "giocatori", nome: "Cornici delle feste", cosa: "Chi gioca una partita durante una festa (Natale, Capodanno, San Valentino, Carnevale, Pasqua, Ferragosto, Halloween) riceve la cornice della festa per sempre. Spento = non se ne danno di nuove.", dove: "aspetto", chiave: "funzioni.cornici_feste", predefinito: true },
+  { id: "funzioni.benvenuto_scene", sezione: "giocatori", nome: "Scene della pagina di benvenuto", cosa: "Nella prima schermata (crea account / entra / ospite) lo sfondo passa piano tra le tre scene dipinte di Allusive. Spento = lo sfondo di sempre.", dove: "aspetto", chiave: "funzioni.benvenuto_scene", predefinito: true },
+  { id: "funzioni.affinita_mira", sezione: "contenuti", nome: "Affinità di Mira", cosa: "Le percentuali delle parole vicine alla soluzione le dà Mira, con gli stessi numeri in tutte le 6 lingue (es. albero/pino = tree/pine). Le scaricano i telefoni dal server e le usano anche i tornei. Spento = in tutte le lingue le percentuali di prima.", dove: "aspetto", chiave: "funzioni.affinita_mira", predefinito: true },
+  { id: "funzioni.risparmio_calore", sezione: "contenuti", nome: "Protezione dal calore", cosa: "Appena l'iPhone si intiepidisce la grafica passa da sola a Eco (animazioni ferme) e la Home chiede meno spesso al server; torna normale quando il telefono si raffredda. Spento = Eco solo quando il telefono è già caldo.", dove: "aspetto", chiave: "funzioni.risparmio_calore", predefinito: true },
   { id: "funzioni.musica_server", sezione: "contenuti", nome: "Musica dal server", cosa: "Chi ha acceso «Musica ambient» sente i brani scaricati dal server (quelli di Natale solo fino al 6/1). Spento = la musica di prima, dentro l'app.", dove: "aspetto", chiave: "funzioni.musica_server", predefinito: true },
   { id: "surrexi.creazioni", sezione: "contenuti", nome: "Creazioni di Surrexi", cosa: "Enigma infinito e «Fai scrivere un caso» del Detective, visibili solo se Mira li sa fare.", dove: "raccolta", chiave: "cfg:surrexi-giocatori", campo: "creazioni", predefinito: false, pannello: "Surrexi" },
   { id: "surrexi.fuori", sezione: "contenuti", nome: "Surrexi fuori servizio", cosa: "Acceso = i giocatori vedono «Surrexi è fuori servizio» e i messaggi non si consumano.", dove: "raccolta", chiave: "cfg:aethra-fuori", campo: "fuori", predefinito: false, delicato: true, pannello: "Surrexi" },
 
   // ---------------------------------------------------------------- avanzate
+  { id: "categorie-pareri", sezione: "tecnico", nome: "Categorie dei pareri", cosa: "Permette di filtrare i pareri per idea, errore, enigma o altro.", dove: "utenti", chiave: "categorie-pareri:v1", campo: "attivo", base: cataloghi.categorie_pareri_5a, predefinito: false },
+  { id: "novita-app", sezione: "tecnico", nome: "Novità dell’app", cosa: "Pubblica le ultime cinque novità con la versione corrispondente.", dove: "utenti", chiave: "novita-app:v1", campo: "attivo", base: cataloghi.novita_app_5a, predefinito: false },
+  { id: "allarme-errori", sezione: "tecnico", nome: "Allarme errori", cosa: "Avvisa nel pannello quando gli errori dell’app superano la soglia oraria.", dove: "raccolta", chiave: "allarme-errori:v1", campo: "attivo", base: cataloghi.allarme_errori_5a, predefinito: false },
   { id: "categorie-pareri", sezione: "tecnico", nome: "Categorie dei pareri", cosa: "Permette di filtrare i pareri per idea, errore, enigma o altro.", dove: "utenti", chiave: "categorie-pareri:v1", campo: "attivo", base: base_categorie_pareri, predefinito: false },
   { id: "novita-app", sezione: "tecnico", nome: "Novità dell’app", cosa: "Pubblica le ultime cinque novità con la versione corrispondente.", dove: "utenti", chiave: "novita-app:v1", campo: "attivo", base: base_novita_app, predefinito: false },
+  { id: "errori-aggregati", sezione: "tecnico", nome: "Rapporto errori app", cosa: "Raggruppa le segnalazioni per versione e tipo per 30 giorni.", dove: "raccolta", chiave: "cfg:errori-aggregati:v1", campo: "attivo", base:{version:1}, predefinito:true },
   { id: "allarme-errori", sezione: "tecnico", nome: "Allarme errori", cosa: "Avvisa nel pannello quando gli errori dell’app superano la soglia oraria.", dove: "raccolta", chiave: "allarme-errori:v1", campo: "attivo", base: base_allarme_errori, predefinito: false },
+  // PR di Codex 5A lotti 1-2 (gruppo 14/12): le funzioni che avevano solo la loro pagina admin
+  { id: "bentornato", sezione: "giocatori", nome: "Bentornato dopo una pausa", cosa: "Dopo 14 giorni senza giocare manda un saluto nella lingua del giocatore, senza premi.", dove: "utenti", chiave: "cfg:bentornato", campo: "attivo", base: base_bentornato, predefinito: false },
+  { id: "limiti-scritture", sezione: "giocatori", nome: "Limiti giornalieri per giocatore", cosa: "Massimo al giorno per pareri (5), segnalazioni (10), amicizie (20) e inviti ai Club (20).", dove: "utenti", chiave: "cfg:limiti-scritture", campo: "attivo", base: base_limiti_scritture, predefinito: false, delicato: true },
+  { id: "tentativi-recupero", sezione: "giocatori", nome: "Attesa per il recupero password", cosa: "Dopo 5 codici sbagliati fa aspettare sempre di più prima di riprovare.", dove: "utenti", chiave: "cfg:tentativi-recupero", campo: "attivo", base: base_tentativi_recupero, predefinito: false, delicato: true },
+  { id: "silenzio-notturno", sezione: "giocatori", nome: "Silenzio notturno delle notifiche", cosa: "Le notifiche mandate dal server partono solo tra le 8 e le 22.", dove: "utenti", chiave: "cfg:silenzio", campo: "attivo", base: base_silenzio, predefinito: false },
+  { id: "parola-settimana", sezione: "eventi", nome: "Parola della settimana", cosa: "Una parola diversa ogni lunedì, in sei lingue.", dove: "utenti", chiave: "cfg:parola-settimana", campo: "attivo", base: base_parola_settimana, predefinito: false },
+  { id: "modalita-settimana", sezione: "eventi", nome: "Modalità della settimana", cosa: "Consiglia una modalità diversa ogni settimana, in sei lingue.", dove: "utenti", chiave: "cfg:modalita-settimana", campo: "attivo", base: base_modalita_settimana, predefinito: false },
+  { id: "enigma-consigliato", sezione: "eventi", nome: "Enigma consigliato del giorno", cosa: "Un enigma del catalogo al giorno, senza ripetizioni per 30 giorni.", dove: "utenti", chiave: "cfg:enigma-consigliato", campo: "attivo", base: base_enigma_consigliato, predefinito: false },
+  { id: "manutenzione", sezione: "tecnico", nome: "Manutenzione programmata", cosa: "Nella finestra scelta sospende il gioco e mostra un avviso. Si accende solo quando serve.", dove: "utenti", chiave: "cfg:manutenzione", campo: "attivo", base: base_manutenzione, predefinito: false, delicato: true, pannello: "Manutenzione" },
+  { id: "versione-minima", sezione: "tecnico", nome: "Versione minima dell’app", cosa: "Chiede di aggiornare a chi ha una versione più vecchia di quella scelta. Si accende solo quando serve.", dove: "utenti", chiave: "cfg:versione-minima", campo: "attivo", base: base_versione_minima, predefinito: false, delicato: true },
   { id: "sola-lettura", sezione: "tecnico", nome: "Sola lettura", cosa: "Sospende le richieste di modifica dei giocatori durante un’emergenza.", dove: "utenti", chiave: "sola-lettura:v1", campo: "attivo", predefinito: false, delicato:true },
   { id: "pagamenti.sandbox", sezione: "tecnico", nome: "Accetta acquisti di prova", cosa: "Acquisti di prova (TestFlight, sandbox Apple). Da tenere spento quando l'app è sullo store.", dove: "utenti", chiave: "cfg:pagamenti", campo: "sandbox", predefinito: false, delicato: true },
   { id: "ambiente.saghe", sezione: "tecnico", nome: "Saghe Detective in arrivo da sole", cosa: "Gli episodi delle saghe entrano da soli tra i casi da approvare. Si cambia su Cloudflare (SAGHE_SPENTE).", dove: "ambiente", variabile: "SAGHE_SPENTE", inverso: true, predefinito: true },
@@ -293,6 +341,22 @@ export async function accendiUnaVoltaC(st, dove, ora = Date.now()) {
     if (v.dove !== dove || v.inArrivo || !ACCESE_13_12_C.includes(v.id)) continue;
     await st.put(v.chiave, { ...(v.base || {}), ...((await st.get(v.chiave)) || {}), [v.campo]: true });
     storia[v.id] = { quando, chi: "andrei (13/12: tutto acceso)" };
+  }
+  await st.put("interruttori:storia", storia);
+}
+
+// Quarto giro una tantum (gruppo PR Codex 14/12, regola di Andrei: tutto acceso tranne partita IVA ed emergenze).
+// Manutenzione e versione minima restano spente: si accendono solo quando servono, come «Sola lettura».
+export const ACCESE_14_12_D = ["bentornato", "limiti-scritture", "tentativi-recupero", "silenzio-notturno", "parola-settimana", "modalita-settimana", "enigma-consigliato"];
+export async function accendiUnaVoltaD(st, dove, ora = Date.now()) {
+  const segno = SEGNO_ACCESE + "-d";
+  if (await st.get(segno)) return;
+  await st.put(segno, new Date(ora).toISOString());
+  const quando = new Date(ora).toISOString(), storia = (await st.get("interruttori:storia")) || {};
+  for (const v of INTERRUTTORI) {
+    if (v.dove !== dove || v.inArrivo || !ACCESE_14_12_D.includes(v.id)) continue;
+    await st.put(v.chiave, { ...(v.base || {}), ...((await st.get(v.chiave)) || {}), [v.campo]: true });
+    storia[v.id] = { quando, chi: "andrei (14/12: tutto acceso)" };
   }
   await st.put("interruttori:storia", storia);
 }

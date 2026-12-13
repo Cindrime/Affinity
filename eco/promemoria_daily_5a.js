@@ -1,7 +1,8 @@
-import base from './promemoria_daily_5a.json' with {type:'json'};
+import {promemoria_daily_5a as base} from './cataloghi_lotti_5a.js';
 
 const roma = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'});
 export async function promemoriaDaily(st, utente, ora) {
+  if (base.version !== 1) return;
   const {id,creato,lingua} = utente;
   if (!id || id.startsWith('bot:') || !Number.isFinite(Date.parse(creato))) return;
   const oggi = roma.format(ora);

@@ -1,0 +1,1 @@
+Con due salvataggi sintetici in ordine inverso, [salva](../worker.js#L4391) conserva il saldo server con x-economia 2 ma può riportare il contatore partite da due a una. Il caso atteso è marcato TODO finché la versione più vecchia viene accettata.

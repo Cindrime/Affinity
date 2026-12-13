@@ -1,3 +1,4 @@
+import {erroreRotta} from './errore_rotta.js';
 const ORIGINE = "https://cindrime.eu";
 const IMMAGINE = ORIGINE + "/icon-512.png";
 
@@ -57,11 +58,11 @@ function linkAppStore(valore) {
 }
 
 export function paginaCondivisione(req, env, percorso) {
-  if (env.ALLUSIVE_CONDIVISIONE_ATTIVA !== "1") return new Response(null, { status: 404 });
+  if (env.ALLUSIVE_CONDIVISIONE_ATTIVA !== "1") return erroreRotta(404, {}, req);
   const rotta = /^\/condividi\/([a-z-]+)\/(daily|vittoria)(?:\/([1-5]))?\/?$/.exec(percorso);
-  if (!rotta || !Object.hasOwn(TESTI, rotta[1])) return new Response(null, { status: 404 });
+  if (!rotta || !Object.hasOwn(TESTI, rotta[1])) return erroreRotta(404, {}, req);
   if (req.method !== "GET" && req.method !== "HEAD") {
-    return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+    return erroreRotta(405, { Allow: "GET, HEAD" }, req);
   }
 
   const [, lingua, modo, indizi] = rotta;

@@ -183,10 +183,23 @@ class _SchermataFiloState extends State<SchermataFilo> {
                                 color: const Color(0x33E9C88D),
                                 border: Border.all(color: kBordoOro),
                               ),
-                              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                Monete(f.bonus * MinigiocoDelGiorno.moltiplicatore('filo'), dimensione: 17),
-                                Text(MinigiocoDelGiorno.e('filo') ? tr('  bonus del filo · ×2 oggi') : tr('  bonus del filo'), style: const TextStyle(color: kOroChiaro, fontSize: 13)),
-                              ]),
+                              child: Wrap(
+                                alignment: WrapAlignment.center,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 5,
+                                runSpacing: 3,
+                                children: [
+                                  Monete(f.bonus * MinigiocoDelGiorno.moltiplicatore('filo'), dimensione: 17),
+                                  Text(
+                                    (MinigiocoDelGiorno.e('filo')
+                                            ? tr('  bonus del filo · ×2 oggi')
+                                            : tr('  bonus del filo'))
+                                        .trimLeft(),
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(color: kOroChiaro, fontSize: 13),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         const SizedBox(height: 14),

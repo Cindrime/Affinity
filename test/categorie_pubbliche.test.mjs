@@ -4,11 +4,11 @@ import { crea } from "./ambiente.mjs";
 
 test("categorie pubbliche: archivio vuoto e richiesta senza account", async () => {
   const a = crea();
-  a.env.ASSETS.fetch = async () => Response.json({ tassonomia: {}, parole: {} });
+  a.env.ASSETS.fetch = async () => Response.json({ versione: 1, tassonomia: {}, parole: {} });
 
   const risposta = await a.chiama("/api/categorie?leggero=1");
   assert.equal(risposta.status, 200);
-  assert.deepEqual(risposta.j, { tassonomia: {}, conteggi: {}, senzaCategoria: 0, proposte: 0 });
+  assert.deepEqual(risposta.j, { versione: 1, tassonomia: {}, conteggi: {}, senzaCategoria: 0, proposte: 0 });
 });
 
 test("categorie pubbliche: il formato leggero omette le parole e conserva le sottocategorie uniche", async () => {
@@ -16,7 +16,7 @@ test("categorie pubbliche: il formato leggero omette le parole e conserva le sot
   const parole = { aquila: ["Natura", "Uccelli"] };
   a.env.ASSETS.fetch = async richiesta => {
     assert.equal(new URL(richiesta.url).pathname, "/contenuti/categorie.json");
-    return Response.json({ tassonomia: { Natura: ["Uccelli"] }, parole });
+    return Response.json({ versione: 1, tassonomia: { Natura: ["Uccelli"] }, parole });
   };
   const conteggi = { Natura: { Uccelli: 2, Fiori: 1 } };
   a.env.RACCOLTA.get = () => ({
@@ -31,6 +31,7 @@ test("categorie pubbliche: il formato leggero omette le parole e conserva le sot
     },
   });
   const attesa = {
+    versione: 1,
     tassonomia: { Natura: ["Uccelli", "Fiori"], Arte: ["Teatro"] },
     conteggi,
     senzaCategoria: 1,

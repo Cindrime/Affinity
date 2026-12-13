@@ -19,8 +19,13 @@ class GraficaVfx {
   /// Perché in questo momento la grafica è più leggera di quella scelta (null se non lo è).
   static final protezione = ValueNotifier<String?>(null);
 
+  /// Interruttore admin «Protezione dal calore» (`funzioni.risparmio_calore`, acceso di default):
+  /// acceso = appena iOS dice che il telefono è tiepido la grafica passa subito a Eco (animazioni
+  /// d'ambiente ferme), invece di aspettare che sia caldo. Lo imposta main.dart dal manifesto del server.
+  static final tiepidoEco = ValueNotifier<bool>(true);
+
   static SharedPreferences? _prefs;
-  static bool _risparmio = false, _ascolto = false;
+  static bool _risparmio = false, _ascolto = false, _ascoltoTiepido = false;
   static int _calore = 0; // stato termico di iOS: 0 normale, 1 tiepido, 2 caldo, 3 critico
   static const _canale = MethodChannel('allusive/calore');
 
@@ -45,6 +50,10 @@ class GraficaVfx {
   };
 
   static void _ricalcola() {
+    if (!_ascoltoTiepido) {
+      _ascoltoTiepido = true;
+      tiepidoEco.addListener(_ricalcola);
+    }
     final s = scelta.value;
     var q = s;
     String? motivo;
@@ -54,6 +63,11 @@ class GraficaVfx {
     } else if (_calore >= 2) {
       q = QualitaVfx.eco;
       motivo = tr('il telefono è caldo');
+    } else if (_calore == 1 && tiepidoEco.value) {
+      // 13/12/2026 (Andrei: «si sta surriscaldando l'iPhone»): già da tiepido si ferma tutto,
+      // prima di arrivare a caldo; torna alla grafica scelta appena iOS dice che è di nuovo normale
+      q = QualitaVfx.eco;
+      motivo = tr('il telefono si sta scaldando');
     } else if (_calore == 1 && s.index > QualitaVfx.standard.index) {
       q = QualitaVfx.standard;
       motivo = tr('il telefono si sta scaldando');

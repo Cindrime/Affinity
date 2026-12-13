@@ -82,6 +82,8 @@ class CopertineCasi {
     if (!valido(id)) return;
     final l = g.prefs.getStringList(_kConclusi) ?? <String>[];
     if (!l.contains(id)) await g.prefs.setStringList(_kConclusi, [...l, id]);
+    // grafica nuova (13/12/2026): al terzo caso concluso arriva la cornice Detective
+    if ({...l, id}.length >= 3 && g.progressi.posseduti.add('cornice_detective')) await g.progressi.salva();
   }
 
   /// Saghe (9/12/2026): l'episodio N si apre solo dopo aver finito l'episodio N-1 della stessa saga.

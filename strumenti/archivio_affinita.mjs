@@ -42,6 +42,7 @@ export function manifesto(archivio, motivi) {
   const h = intestazione(archivio);
   if (!h.contenuto) throw new Error('affinita.bin senza «contenuto»: rigeneralo con strumenti/prepara_percentuali.mjs');
   return {
+    version: 1,
     formato: 1,
     versione: h.contenuto,
     firma: h.vocabolario,

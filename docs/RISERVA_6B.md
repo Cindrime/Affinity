@@ -8,11 +8,11 @@
 - [Saldo](../test/saldi_6b.test.mjs) · Provate 2.500 combinazioni di tentativi e indizi. Il premio dimezzato di 27 monete diventa 14. Una spesa di 11 con saldo 10 viene rifiutata. Il saldo si ferma a 10 milioni. Gli XP sono separati dalle monete. L’[addizione degli XP](../eco/ledger.js#L53) non ha un limite esplicito per valori enormi.
 - [Serie degli accessi](../test/calendario_6b.test.mjs) · Verificati cambio di fuso, mezzanotte, giorno saltato e ora ripetuta. Il riferimento del server è Roma. La serie degli accessi e quella delle parole Daily sono conteggi distinti.
 
-**Errore riprodotto** · Il 30 marzo 2026 alle 00:15 e il 25 ottobre alle 23:15, dopo un accesso il giorno precedente, il premio riparte da 10 invece di salire a 15. Il [calcolo](../eco/utenti.js#L1288) sottrae 24 ore. Nei giorni del cambio di ora può finire due date prima oppure nella stessa data. Il [confronto separato](../tool/cambio_ora_6b.mjs) mostra le due differenze. Valutare il giorno precedente del calendario di Roma. Nessun premio cambiato.
+**Cambio d’ora** · Il [server](../eco/utenti.js#L1294) usa il giorno precedente del calendario di Roma. Il [confronto locale](../tool/cambio_ora_6b.mjs) deve indicare 15 monete al secondo accesso sia il 30 marzo 2026 alle 00:15 sia il 25 ottobre alle 23:15. Con [due richieste nella stessa giornata](../test/verifica_ora_5b.test.mjs) la seconda vale zero. Il terzo giorno consecutivo vale 20.
 
 ## 4 · Promemoria
 
-La [pianificazione](../apps/gioco/lib/servizi/notifiche.dart#L24) usa Roma. Alle 19 italiane sono le 13 a New York nelle due date di prova e le 03 in inverno o le 02 in estate a Tokyo, il giorno dopo. Il torneo è impostato alle 20:50 di Roma. Non emerge una fascia di silenzio per il fuso del telefono. Il sistema operativo può applicare impostazioni proprie.
+Il [Daily](../apps/gioco/lib/servizi/notifiche.dart#L19) segue il fuso del telefono. Se l’ora è fuori dalla fascia 8–21, il promemoria passa alle 19 locali. A Tokyo le 19 restano le 19. Il [torneo serale](../apps/gioco/lib/servizi/notifiche.dart#L240) segue le 20:50 di Roma, che possono cadere di notte per chi viaggia.
 
 Il [test](../test/promemoria_6b.test.mjs) verifica gli orari, le chiavi dei testi e le sei lingue. Non è stato spedito alcun messaggio. Resta da controllare sul telefono la lingua dopo il cambio delle preferenze e l’orario quando si viaggia. Per le [notifiche remote](../worker.js#L212) manca il testo nella lingua scelta se il mittente non lo inserisce. In quel caso si usa l’italiano.
 

@@ -109,6 +109,12 @@ class _SceltaCoachState extends State<SceltaCoach> {
   @override
   Widget build(BuildContext context) {
     final scelto = CoachGioco.scelto(widget.prefs);
+    final scalaTesto = MediaQuery.textScalerOf(context);
+    final rapporto = (scalaTesto.scale(Scala.minima) / Scala.minima)
+        .clamp(1.0, double.infinity)
+        .toDouble();
+    final larghezzaCarta = 12.0 + 84.0 * rapporto;
+    final altezzaLista = 74.0 + 66.0 * rapporto;
     Widget carta({required String? id, required String nome, required String sotto, required Widget immagine, bool bloccato = false}) {
       final attivo = scelto == id;
       return Padding(
@@ -119,7 +125,7 @@ class _SceltaCoachState extends State<SceltaCoach> {
             borderRadius: BorderRadius.circular(14),
             onTap: bloccato ? null : () => _scegli(id),
             child: Container(
-              width: 96,
+              width: larghezzaCarta,
               padding: const EdgeInsets.fromLTRB(6, 6, 6, 8),
               decoration: BoxDecoration(
                 color: attivo ? const Color(0xFF2A2152) : const Color(0xFF1B1738),
@@ -132,8 +138,8 @@ class _SceltaCoachState extends State<SceltaCoach> {
                   if (bloccato) const Icon(Icons.lock_outline, color: kSmorto),
                   if (attivo) const Positioned(top: 0, right: 0, child: Icon(Icons.check_circle, color: kOro, size: 18)),
                 ])),
-                Text(nome, style: serif(13, color: bloccato ? kSmorto : kOro, spacing: .1)),
-                Text(sotto, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis,
+                Text(nome, textAlign: TextAlign.center, style: serif(13, color: bloccato ? kSmorto : kOro, spacing: .1)),
+                Text(sotto, maxLines: 3, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: kSmorto, fontSize: Scala.minima, height: 1.1)),
               ]),
             ),
@@ -147,7 +153,7 @@ class _SceltaCoachState extends State<SceltaCoach> {
           style: const TextStyle(color: kSmorto, fontSize: 12.5)),
       const SizedBox(height: 8),
       SizedBox(
-        height: 140,
+        height: altezzaLista,
         child: ListView(scrollDirection: Axis.horizontal, children: [
           carta(
             id: null,

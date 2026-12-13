@@ -400,7 +400,7 @@ class _EspansioniAdminState extends State<_EspansioniAdmin> {
     if (att != null && att['stato'] != 'fatta') {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
-          att['stato'] == 'in_attesa' ? 'Richiesta già inviata: il pod la prende entro 10 minuti.' : 'Surrexi sta già creando il lotto (${att['quanti']} enigmi).')));
+          att['stato'] == 'in_attesa' ? 'Richiesta già inviata: il pod la prende entro 10 minuti.' : 'Mira sta già creando il lotto (${att['quanti']} enigmi).')));
       return;
     }
     final bozze = [for (final x in _dati?['pacchetti'] as List? ?? const []) if ((x as Map)['stato'] == 'bozza') x];
@@ -418,7 +418,7 @@ class _EspansioniAdminState extends State<_EspansioniAdmin> {
           TextField(controller: cat, style: const TextStyle(color: kTesto), decoration: const InputDecoration(labelText: 'Categoria (facoltativa)')),
           TextField(controller: sub, style: const TextStyle(color: kTesto), decoration: const InputDecoration(labelText: 'Sottocategoria (facoltativa)')),
           const SizedBox(height: 10),
-          for (final (v, t) in [('auto', 'Come decide Surrexi'), ('gratis', 'Per il gioco gratuito'), if (bozze.isNotEmpty) ('espansione', 'Per un\'espansione che ho creato')])
+          for (final (v, t) in [('auto', 'Come decide Mira'), ('gratis', 'Per il gioco gratuito'), if (bozze.isNotEmpty) ('espansione', 'Per un\'espansione che ho creato')])
             RadioListTile<String>(value: v, groupValue: dest, onChanged: (x) => set(() => dest = x ?? 'auto'), dense: true,
                 activeColor: kOroChiaro, title: Text(t, style: const TextStyle(color: kTesto, fontSize: 14))),
           if (dest == 'espansione')
@@ -428,7 +428,7 @@ class _EspansioniAdminState extends State<_EspansioniAdmin> {
         ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Chiedi a Surrexi', style: TextStyle(color: kOroChiaro))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Chiedi a Mira', style: TextStyle(color: kOroChiaro))),
         ],
       )),
     );
@@ -938,7 +938,8 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
     final motivo = segnalazione ?? await _chiediPerche(context,
         titolo: 'Rifare «${e['parola']}»?',
         spiega: 'Surrexi riscrive tutti gli indizi. Quando ha finito lo ritrovi in «Tornati da Surrexi».',
-        pulsante: 'Manda a Surrexi');
+        pulsante: 'Manda a Surrexi',
+        iniziale: _motiviSemaforo(e));
     if (motivo == null || !mounted) return false;
     final prima = _stato(e);
     setState(() {
@@ -1102,7 +1103,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
   /// Segnala un indizio sbagliato: l'enigma torna a Surrexi, che lo riscrive e impara dall'errore.
   Future<void> _segnala(Map<String, dynamic> e, int indice) async {
     final indizi = [for (final x in e['indizi'] as List? ?? const []) x.toString()];
-    final motivo = await _chiediMotivo(context, indizi[indice], indice);
+    final motivo = await _chiediMotivo(context, indizi[indice], indice, iniziale: _motiviSemaforoIndizio(e, indice));
     if (motivo == null || !mounted) return;
     final prima = _stato(e);
     setState(() {
@@ -1795,8 +1796,10 @@ Future<_SceltaRifai?> _scegliIndiziDaRifare(BuildContext context, {required Stri
 }
 
 /// Rifai o Elimina: chiede (facoltativo) il perché. Null se si annulla, '' se si conferma senza motivo.
-Future<String?> _chiediPerche(BuildContext context, {required String titolo, required String spiega, required String pulsante}) async {
-  final ctl = TextEditingController();
+Future<String?> _chiediPerche(BuildContext context, {required String titolo, required String spiega, required String pulsante, String iniziale = ''}) async {
+  // iniziale: i motivi del semaforo, già scritti (si possono cambiare o cancellare)
+  final ctl = TextEditingController(text: iniziale);
+  final lungo = iniziale.isNotEmpty;
   const motivi = [
     'La soluzione non è univoca: più parole soddisfano gli indizi.',
     'Gli indizi non hanno una progressione chiara dal difficile al facile.',
@@ -1830,15 +1833,16 @@ Future<String?> _chiediPerche(BuildContext context, {required String titolo, req
                     label: Text(m, style: const TextStyle(color: kTesto, fontSize: 11.5)),
                     backgroundColor: const Color(0xFF2C2456),
                     side: const BorderSide(color: Color(0xFF6853A2)),
-                    onPressed: () => aggiorna(() => ctl.text = m),
+                    // con i motivi del semaforo già scritti il motivo pronto si aggiunge, senza cancellarli
+                    onPressed: () => aggiorna(() => ctl.text = ctl.text.trim().isEmpty || !lungo ? m : ctl.text.contains(m) ? ctl.text : '${ctl.text.trim()} $m'),
                   ),
               ]),
             ),
           ),
           TextField(
             controller: ctl,
-            maxLength: 160,
-            maxLines: 2,
+            maxLength: lungo ? 600 : 160,
+            maxLines: lungo ? 6 : 2,
             minLines: 1,
             style: const TextStyle(color: kTesto),
             decoration: InputDecoration(
@@ -1860,8 +1864,8 @@ Future<String?> _chiediPerche(BuildContext context, {required String titolo, req
 }
 
 /// Chiede perché un indizio è sbagliato (motivi rapidi + testo libero). Null se si annulla.
-Future<String?> _chiediMotivo(BuildContext context, String indizio, int indice) async {
-    final ctl = TextEditingController();
+Future<String?> _chiediMotivo(BuildContext context, String indizio, int indice, {String iniziale = ''}) async {
+    final ctl = TextEditingController(text: iniziale);
     String? scelto;
     final motivo = await showModalBottomSheet<String>(
       context: context,
@@ -1895,7 +1899,7 @@ Future<String?> _chiediMotivo(BuildContext context, String indizio, int indice) 
               const SizedBox(height: 10),
               TextField(
                 controller: ctl,
-                maxLength: 160,
+                maxLength: iniziale.isEmpty ? 160 : 300,
                 maxLines: 2,
                 minLines: 1,
                 style: const TextStyle(color: kTesto),

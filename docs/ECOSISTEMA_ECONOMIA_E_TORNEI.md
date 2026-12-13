@@ -196,12 +196,12 @@ Regole versionate (`ECO_VERSIONE = 2`):
 | `POST /api/acc/duello-classica-cerca` | **attiva** | Classica online: coda separata da `duello-cerca`, duello salvato con `amichevole: true`. Il rating classificato non cambia (nemmeno con abbandoni e riconnessioni). `duello-annulla` toglie da entrambe le code. |
 | `GET /api/acc/tornei` → `partite_live` | **attiva** | Tornei pubblici in corso: `{id, giocatori: ["@nick"…], formato}`. Nessuna parola né indizio. |
 | `GET\|POST /api/acc/torneo-spettatore {partita}` | **attiva** | `{torneo, turno, eventi: [{giocatore, tentativo}], finita, stato, risultato?}`. Mostra solo eventi già convalidati dal server: enigmi finiti con i punti, sfide decise. Chi gioca nello stesso torneo la vede solo dopo aver finito la propria partita (409 prima). Il campo `affinita` non c'è, perché le percentuali dei tentativi non sono convalidate dal server. |
-| `GET /api/acc/tornei` → `circuito_annuale` | **in preparazione** | Il campo manca finché il server non gestisce le qualificazioni settimanali (una per giocatore a settimana), i ticket, la finale con 4 ticket e i premi senza pubblicità. L'app mostra il formato ma non inventa ticket o premi. |
+| `GET /api/acc/tornei` → `circuito_annuale` | **attiva** | [La risposta](../eco/utenti.js#L462-L474) include ticket settimanali, finale, mondiale, premio e qualifica. |
 
-Per il circuito annuale servono queste rotte, tutte idempotenti e con audit:
-- `circuito-stato`: ticket settimanali e mondiali e stato d'accesso;
-- `circuito-iscrivi {settimana}`: una iscrizione per giocatore a settimana;
-- `circuito-finale-iscrivi`: verifica dei 4 ticket;
-- premi accreditati in un'unica transazione: ticket mondiale, 30, 7 e 3 giorni senza pubblicità come diritto del server (`noads:<id>` con scadenza).
+Correzioni del 13 dicembre rispetto alla proposta del 1 dicembre
+
+- Lo stato del circuito è incluso nella risposta dei tornei. I nomi proposti per le rotte separate non sono un elenco di API disponibili.
+- La [prenotazione](../eco/qualificazioni.js#L10) dipende da settimana e giocatore. Il [test di cambio fascia](../test/qualificazioni.test.mjs#L33) verifica anche il singolo addebito.
+- Per il [podio della finale](../eco/utenti.js#L792-L809) il server scrive in `podio-circuito:<id>` la scadenza `senzaVideoFino` e i ticket mondiali. I primi tre giocatori reali con almeno una soluzione ricevono rispettivamente 30, 7 e 3 giorni senza video. Il primo ottiene anche il ticket mondiale.
 
 Il montepremi del Mondiale resta da definire.

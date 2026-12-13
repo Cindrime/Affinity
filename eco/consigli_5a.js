@@ -1,4 +1,4 @@
-import base from './consigli_5a.json' with {type:'json'};
+import {consigli_5a as base} from './cataloghi_lotti_5a.js';
 
 export async function consigliCaricamento(req,st) {
   if (req.method !== 'GET') return new Response(null,{status:405});

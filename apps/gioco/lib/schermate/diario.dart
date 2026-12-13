@@ -32,7 +32,7 @@ class _SchermataDiarioState extends State<SchermataDiario> {
     }
     if (_errore) setState(() => _errore = false);
     try {
-      final r = await widget.gioco.server.get('/api/diario', attesa: const Duration(seconds: 15));
+      final r = await widget.gioco.server.get('/api/diario?lingua=${Lingua.codice.value}', attesa: const Duration(seconds: 15));
       if (r.statusCode != 200) throw const FormatException();
       final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
       if (!mounted) return;

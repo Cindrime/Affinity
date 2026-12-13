@@ -1,3 +1,15 @@
+import {sfidaGiorno} from "./eco/sfide_giorno_5a.js";
+import {rapportoAttivi} from "./eco/attivi_csv_5a.js";
+import {consegna as consegnaPosta} from "./eco/posta_programmata_5a.js";
+import {registraPunti,rapportoClassifiche} from "./eco/rapporto_classifiche_5a.js";
+import {creaControllo,accessi as accessiLimitati,pannelloVelocita} from "./eco/velocita_rotte_5a.js";
+import {leggiContenuto} from './eco/contenuti_versionati_5a.js';
+import {FasceGiocatori} from "./eco/regioni_5a.js";
+import {benvenuto as postaBenvenuto} from "./eco/benvenuto_posta_5a.js";
+import {aggrega,rapporto as rapportoErrori,vistaErrori} from "./eco/errori_aggregati_5a.js";
+import {serieRischio} from "./eco/serie_rischio_5a.js";
+import {esportaCataloghi} from "./eco/export_cataloghi_5a.js";
+import {archivioPartite} from "./eco/archivio_partite_5a.js";
 import {traguardiPosta} from './eco/traguardi_posta_5a.js';
 import {bonusOrario} from './eco/bonus_orario_5a.js';
 import {riepilogoMotivi} from './eco/motivi_segnalazioni_5a.js';
@@ -17,9 +29,23 @@ import {promemoriaDaily} from "./eco/promemoria_daily_5a.js";
 import {offensivo,filtroAdmin} from './eco/filtro_nick_5a.js';
 import {registraBackup,rapportoBackup} from './eco/registro_backup_5a.js';
 import {rapportoMonete} from "./eco/coerenza_monete_5a.js";
+import {supera} from './eco/limiti_scritture.js';
+import {esportaGiocatore} from './eco/esporta_giocatore.js';
+import {alRientro} from './eco/bentornato.js';
+import {erroreRotta} from "./eco/errore_rotta.js";
+import {controllaLunghezze} from './eco/lunghezze.js';
+import {indicatori, paginaStato} from "./eco/stato_5a.js";
+import {fusoValido,filtraOrario} from './eco/silenzio.js';
+import {preferenze, destinatari} from "./eco/preferenze_5a.js";
+import {pulizia} from "./eco/pulizia_5a.js";
+import {verificaCodice} from "./eco/tentativi_recupero.js";
+import {registraAccesso} from "./eco/accessi_admin.js";
+import {settimanaAdmin,riepilogoAdmin} from "./eco/settimana_admin.js";
+import {giorniSessione} from './eco/durata_sessioni.js';
+import {pagina as paginaLista} from "./eco/pagine_5a.js";
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
-import { conta, piazzamento } from "./eco/badge_6a.js";
+import { conta, piazzamento, rapportoBadge } from "./eco/badge_6a.js";
 import { quadro, pannello } from './eco/nuovi.js';
 import * as Rivali from "./eco/rivali.js";
 import { temaSettimana, adattoAlTema, nomeTemaSettimana } from './eco/tema_settimana.js';
@@ -28,6 +54,7 @@ import { casiPerLingua, linguaCaso, motivoTraduzioneNonValida, soloTesto, titolo
 import { SAGHE, pulisciSaga, pulisciMistero, importaSaga, sbloccoInSequenza, soloTipiNoti } from "./eco/saghe.js";
 import { percorsi, scegliDuello, percorsoUtente, registraSolo, registraVittoria, rispostaEsatta, internazionale, enigmi as catalogoEditoriale, enigmiV2, inLingua, linguaValida, inPoolDuello } from './eco/percorsi.js';
 import { accendiGiorno, atlanteClub } from "./eco/cielo_club.js";
+import {nomeAmmesso as nomeValido6, gestisciEccezioni} from "./eco/nomi6.js";
 import { rivincita } from "./eco/rivincita.js";
 import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
 import * as EcoR from "./eco/raccolta.js";
@@ -85,11 +112,10 @@ const ROTTE_POD = new Set([
 let _traduzioniCasi = null, _quandoTraduzioni = 0;
 async function traduzioniCasi(env) {
   if (_traduzioniCasi && !env.ECO_TEST && Date.now() - _quandoTraduzioni < 600000) return _traduzioniCasi;
-  try {
-    const j = await (await env.ASSETS.fetch(new Request("https://x/contenuti/casi-lingue.json"))).json();
-    _traduzioniCasi = Array.isArray(j) ? j : Array.isArray(j && j.casi) ? j.casi : [];
-    _quandoTraduzioni = Date.now();
-  } catch (e) { _traduzioniCasi = _traduzioniCasi || []; }
+  const casi = await leggiContenuto(env,'casi-lingue.json');
+  if (casi===null) return env.ECO_TEST ? [] : (_traduzioniCasi || []);
+  _traduzioniCasi = casi;
+  _quandoTraduzioni = Date.now();
   return _traduzioniCasi;
 }
 const casuale = () => crypto.randomUUID() + crypto.randomUUID();
@@ -224,11 +250,11 @@ async function tokenApns(env) {
   jwtApns = { v: testa + "." + b64u(firma), t: Date.now() };
   return jwtApns.v;
 }
-async function inviaPush(env, st, testi) {
+async function inviaPush(env, st, testi, tipo) {
   if (!env.APNS_KEY_P8 || !env.APNS_KEY_ID || !env.APNS_TEAM_ID) return { errore: "Manca la chiave APNs di Apple sul server (APNS_KEY_P8, APNS_KEY_ID, APNS_TEAM_ID)." };
   const host = env.APNS_SANDBOX ? "https://api.sandbox.push.apple.com" : "https://api.push.apple.com";
   const jwt = await tokenApns(env), topic = env.APNS_TOPIC || "com.affinityla.affinity";
-  const tutti = [...(await st.list({ prefix: "pt:" }))];
+  const tutti = await filtraOrario(st,await destinatari(st,tipo),Date.now());
   let inviate = 0, tolti = 0, falliti = 0, ultimoErrore = "";
   for (let i = 0; i < tutti.length; i += 50) {
     await Promise.all(tutti.slice(i, i + 50).map(async ([k, v]) => {
@@ -793,7 +819,7 @@ function fraseAzioneAdmin(cosa, b) {
     case "backup-ora": return "backup fatto a mano";
     case "ripristina": return "RIPRISTINO dal backup " + id(b.data) + (b.nick ? " (solo @" + id(b.nick) + ")" : " (tutto il gioco)");
     case "catalogo-ripartisci": return "catalogo ripartito";
-    case "crea-ora-chiedi": return "chiesti enigmi nuovi a Surrexi";
+    case "crea-ora-chiedi": return "chiesti enigmi nuovi a Mira";
     case "aethra-servizio": return "servizio Surrexi cambiato";
     default:
       if (cosa.startsWith("espansion")) return cosa.replace(/-/g, " ") + (b.id ? " " + id(b.id) : "");
@@ -1119,6 +1145,7 @@ function inoltraFeedbackAllusive(v, id, destinazione) {
   return { id, tipo: "feedback_riservato_allusive", destinazione: "allusive" };
 }
 export class Raccolta extends DurableObject {
+  async pulisciAggregati(ora) { await rapportoErrori(this.ctx.storage,ora); }
   // Quello che serve per scrivere il diario di Surrexi della settimana (prima stava solo in /api/diario-dati).
   async datiDiario() {
     const st = this.ctx.storage, sett = settimana(), m = await st.list({ prefix: "pd:" }), parole = [];
@@ -1333,8 +1360,7 @@ export class Raccolta extends DurableObject {
   async difficolta(subito) {
     const st = this.ctx.storage, c = await st.get("dvCache");
     if (!subito && c && Date.now() - c.t < 3600000) return c.dati;
-    let analisi = {};
-    try { analisi = (await (await this.env.ASSETS.fetch(new Request("https://x/contenuti/difficolta_analisi.json"))).json()).parole || {}; } catch (e) {}
+    const analisi = await leggiContenuto(this.env,'difficolta_analisi.json') || {};
     const pds = {}, stime = {};
     for (const [k, v] of await st.list({ prefix: "pd:" })) pds[k.slice(3)] = v;
     for (const [, v] of await st.list({ prefix: "q:" })) if (v.stima && v.parola) stime[String(v.parola).toLowerCase()] = String(v.stima);
@@ -1544,6 +1570,10 @@ export class Raccolta extends DurableObject {
     if (pth === "/esiti-detective-int" && req.method === "POST")
       return Response.json(await verificaCasi(this.ctx.storage, await req.json()));
     if (!this.accesiFatti) { this.accesiFatti = true; if (!this.env.ECO_TEST) { await Interruttori.accendiUnaVolta(this.ctx.storage, "raccolta"); await Interruttori.accendiUnaVoltaC(this.ctx.storage, "raccolta"); } }
+    if (pth === "/api/acc/admin-conteggi-settimana") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return new Response(null,{status:403});
+      return Response.json(await settimanaAdmin(this.ctx.storage,Number(new URL(req.url).searchParams.get("ora")),false));
+    }
     { const r = await EcoR.rotte(this, pth, req, TOKEN, Date.now()); if (r) return r; }
     // Pod e costi (2/12/2026): li gestisce il server di Aethra. Il resto del gioco continua a chiamare queste rotte come prima.
     if (this.env.AEHTRA_POD && ROTTE_POD_AETHRA.has(pth)) {
@@ -1741,6 +1771,7 @@ export class Raccolta extends DurableObject {
       invalida(this.ctx.storage, "daily");
       return new Response(null,{status:204});
     }
+    if (pth === "/api/admin/archivio-partite") return archivioPartite(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     if (pth === "/api/admin/cache/daily") return pannelloCache(req,this.ctx.storage,this.env.AFFINITY_TOKEN,"daily");
     if (pth === "/api/daily") {
       // idea 87: il Daily è un enigma di Aethra approvato e mai visto (tenuto da parte e non distribuito prima)
@@ -1953,7 +1984,7 @@ export class Raccolta extends DurableObject {
       if (!v && k && k.startsWith("cb:") && typeof e.parola === "string" && Array.isArray(e.indizi) && e.indizi.length >= 3)
         v = { id: String(b.id).slice(0, 80), parola: e.parola.toLowerCase().trim().slice(0, 60), difficolta: String(e.difficolta || "normal").slice(0, 20), indizi: e.indizi.slice(0, 8).map((x) => String(x).slice(0, 300)), originali: e.indizi.slice(0, 8).map((x) => String(x).slice(0, 300)), origine: "catalogo", creato: new Date().toISOString() };
       if (!v) return Response.json({ errore: "Enigma non trovato." }, { status: 404 });
-      const motivo = String(b.motivo || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 200) || "scartato dall'admin: rifallo meglio";
+      const motivo = String(b.motivo || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 600) || "scartato dall'admin: rifallo meglio";
       await this.rifaiEnigma(k, v, motivo);
       return Response.json({ ok: true });
     }
@@ -1986,6 +2017,10 @@ export class Raccolta extends DurableObject {
       return Response.json({ ok: true });
     }
     // idea 12: evento a tempo (monete o punti doppi), deciso dall'admin
+    if (pth === "/errori-aggregati-int") {
+      if (!this.env.AFFINITY_TOKEN || req.headers.get("x-admin")!==this.env.AFFINITY_TOKEN) return new Response(null,{status:403});
+      return Response.json(await rapportoErrori(this.ctx.storage,Date.now()));
+    }
     if (pth === "/api/errore" && req.method === "POST") {
       // beta: errori dell'app, raggruppati per messaggio (stesso errore = un solo record con il conteggio)
       const st = this.ctx.storage; let b = {}; try { b = await req.json(); } catch (e) {}
@@ -1997,6 +2032,7 @@ export class Raccolta extends DurableObject {
       const ver = String(b.versione || "").slice(0, 20); if (ver && !v.versioni.includes(ver)) v.versioni = [...v.versioni, ver].slice(-5);
       await st.put(k, v);
       await contaErrore(st,Date.now());
+      await aggrega(st,msg,ver,h,Date.now());
       return Response.json({ ok: true });
     }
     if (pth === "/api/allarme-int") {
@@ -3701,7 +3737,7 @@ async function pbkdf(pw, salt) {
   const k = await crypto.subtle.importKey("raw", enc(pw), "PBKDF2", false, ["deriveBits"]);
   return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 100000 }, k, 256));
 }
-const pulisciNome = (n) => String(n || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 24);
+const pulisciNome = (n) => Array.from(String(n || "").replace(/[<>\u0000-\u001f]/g, "").trim()).slice(0, 24).join("");
 // parole offensive: vietate nei nickname e filtrate dai testi
 const PAROLE_VIETATE = /(cazz|merd|troia|puttan|stronz|vaffanc|coglion|froci|nazis|hitler|mussolin|porcodio|dioporc|porcamadonn|bastard|zoccol|suicid|porno|stupr|pedofil|vagin|sborr|minchi|terron|ricchion|negro$|negri$)/;
 const okNick = async (st,n) => /^[a-z0-9_.]{3,16}$/.test(n) && !await offensivo(st,n,PAROLE_VIETATE);
@@ -3786,12 +3822,28 @@ export class Utenti extends DurableObject {
       for (const e of r.enigmi) if (e && e.id && !catalogoEditoriale.has(e.id)) enigmiV2.set(e.id, e);
     } catch (e) { /* senza Raccolta restano quelli di prima */ }
   }
-  // Accredito di un regalo nel saldo del server (solo con le scritture attive e se il giocatore ha già il saldo sul server)
-  async accreditaRegalo(id, reg, chiave) {
-    if (!reg.monete || !(await EcoU.scrittureAttive(this.ctx.storage)) || !(await this.ctx.storage.get("eco:" + id))) { const { tipoLedger, ...pulito } = reg; return pulito; }
-    const { tipoLedger, ...pulito } = reg;
-    const r = await EcoL.muovi(this.ctx.storage, id, { chiave: chiave || "regalo:" + id + ":" + reg.id, tipo: tipoLedger || "regalo", monete: reg.monete, nota: reg.messaggio }, this.adesso());
-    return r.ok ? { ...pulito, accreditato: true } : pulito;
+  // Consegna e accredito devono sopravvivere insieme anche a due richieste concorrenti.
+  async consegnaRegalo(id, reg, chiave, admin = false) {
+    const visto = chiave && (admin ? "lk:" + chiave + ":visto" : "premio-inviato:" + id + ":" + chiave);
+    const ora = this.adesso();
+    await this.ctx.storage.transaction(async tx => {
+      if (visto && await tx.get(visto)) return;
+      const posta = (await tx.get("r:" + id)) || [];
+      // I regali interni precedenti alla migrazione potevano essere già in posta.
+      if (chiave && !admin && posta.some(r => r.chiave === chiave)) {
+        await tx.put(visto, 1);
+        return;
+      }
+      const { tipoLedger, ...pulito } = reg;
+      let mio = pulito;
+      if (reg.monete && await EcoU.scrittureAttive(tx) && await tx.get("eco:" + id)) {
+        const esito = await EcoL.muoviTxn(tx, id, { chiave: chiave || "regalo:" + id + ":" + reg.id,
+          tipo: tipoLedger || "regalo", monete: reg.monete, nota: reg.messaggio }, ora);
+        if (esito.ok) mio = { ...pulito, accreditato: true };
+      }
+      await tx.put("r:" + id, [...posta, mio].slice(-50));
+      if (visto) await tx.put(visto, 1);
+    });
   }
   async sessione(req) {
     const t = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
@@ -3803,7 +3855,7 @@ export class Utenti extends DurableObject {
       const attuale = await txn.get(chiave);
       const sessione = attuale || await txn.get(precedente);
       if (!sessione) return null;
-      if (!Number.isFinite(sessione.at) || sessione.at > ora || ora - sessione.at >= DURATA_SESSIONE_GIOCO) {
+      if (!Number.isFinite(sessione.at) || sessione.at > ora || ora - sessione.at >= DURATA_SESSIONE_GIOCO || (Number.isFinite(sessione.scade) && ora >= sessione.scade)) {
         if (!await solaLettura(txn)) await txn.delete(attuale ? chiave : precedente);
         return null;
       }
@@ -3890,13 +3942,25 @@ export class Utenti extends DurableObject {
     const club = await st.get("ucl:" + id);
     if (club) {
       const k = "cl:" + club.toLowerCase(), c = await st.get(k);
-      if (c) { c.membri = c.membri.filter((x) => x !== id); if (!c.membri.length) await st.delete(k); else { if (c.capo === id) c.capo = c.membri[0]; await st.put(k, c); } }
+      if (c) {
+        c.membri = c.membri.filter(x => x !== id);
+        if (!c.membri.length) await st.delete(k);
+        else {
+          if (c.capo === id) c.capo = c.membri[0];
+          if (Array.isArray(c.vice)) c.vice = c.vice.filter(x => x !== id && x !== c.capo);
+          if (Array.isArray(c.richieste)) c.richieste = c.richieste.filter(x => x?.id !== id);
+          for (const campo of ["ingresso","ultimoGioco","totMembri"]) {
+            if (c[campo] && typeof c[campo] === "object") delete c[campo][id];
+          }
+          await st.put(k,c);
+        }
+      }
     }
     for (const [k, lg] of await st.list({ prefix: "lg:" + settimana() + ":" })) if (lg && lg.membri && lg.membri[id]) { delete lg.membri[id]; await st.put(k, lg); }
     const email = String(v.email || "").toLowerCase();
     const via = new Set();
     // chiavi «prefisso:id» (e «prefisso:id:…»): profilo, salvataggio, regali, amici, club, economia, oggetti, sfide, rivali…
-    const conId = ["badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
+    const conId = ["punti5", "posta-letta", "tentativi-recupero", "preferenze-push", "limiti5a", "rientro", "premio-inviato", "badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
       "qualifica-gratis", "blk", "mv", "own", "trm", "tr-invio", "tr-parole", "dinv", "gc", "gcs", "cli", "rivale-attivo", "sfl", "dv", "gw", "mig", "ae",
       "affinity-plus", "plusm", "nopub", "acc", "acq", "aeacq", "aec", "forziere", "fz", "rg", "rq", "tc", "cielo-duello", "ec", "ecp"];
     for (const pre of conId) {
@@ -3921,7 +3985,8 @@ export class Utenti extends DurableObject {
 
   async nuovaSessione(id) {
     const t = hex(crypto.getRandomValues(new Uint8Array(32)));
-    await this.ctx.storage.put(await chiaveSessioneGioco(t), { id, at: this.adesso() });
+    const at = this.adesso(), giorni = await giorniSessione(this.ctx.storage);
+    await this.ctx.storage.put(await chiaveSessioneGioco(t), { id, at, scade: at + giorni * 86400000 });
     return t;
   }
   async nuovoCodice() {
@@ -3945,7 +4010,13 @@ export class Utenti extends DurableObject {
     const u = new URL(req.url), p = u.pathname.replace("/api/acc/", ""), st = this.ctx.storage;
     const soloLettura = await solaLettura(st);
     if (!soloLettura && !this.ecoAttivazioneFatta) { this.ecoAttivazioneFatta = true; if (!this.env.ECO_TEST) await EcoU.attivazioneUnaTantum(st); }
-    if (!soloLettura && !this.accesiFatti) { this.accesiFatti = true; if (!this.env.ECO_TEST) { await Interruttori.accendiUnaVolta(st, "utenti"); await Interruttori.accendiUnaVoltaB(st); await Interruttori.accendiUnaVoltaC(st, "utenti"); } }
+    if (!soloLettura && !this.accesiFatti) { this.accesiFatti = true; if (!this.env.ECO_TEST) { await Interruttori.accendiUnaVolta(st, "utenti"); await Interruttori.accendiUnaVoltaB(st); await Interruttori.accendiUnaVoltaC(st, "utenti"); await Interruttori.accendiUnaVoltaD(st, "utenti"); } }
+    if (u.pathname === "/api/admin/velocita-rotte") return pannelloVelocita(req,st,TOKEN);
+    this.controlloRotte ??= creaControllo();
+    if (accessiLimitati.has(p)) {
+      const limite = await this.controlloRotte(st,req,p,null,this.adesso());
+      if (limite) return limite;
+    }
     if (u.pathname === "/api/admin/filtro-nick") return filtroAdmin(req,st,TOKEN);
     if (p === "nick" && req.method === "GET") {
       const n = (u.searchParams.get("n") || "").toLowerCase();
@@ -3955,6 +4026,25 @@ export class Utenti extends DurableObject {
     if (req.method !== "POST" && req.method !== "GET") return J({ errore: "metodo" }, 405);
     let b = {};
     if (req.method === "POST") { try { b = JSON.parse(await req.text()); } catch (e) { return J({ errore: "json" }, 400); } }
+    if (p === "admin-stato-5a") return indicatori(st,req,TOKEN);
+    if (p === "admin-pulizia-5a") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"no"},403);
+      const esegui = req.method === "POST" && b?.esegui === true;
+      const ora = this.adesso();
+      let cursore = "", inviti = 0, impronte = 0, applica = false;
+      do {
+        const pagina = await st.transaction(tx=>pulizia(tx,ora,DURATA_SESSIONE_GIOCO,esegui,cursore));
+        inviti += pagina.inviti;
+        impronte += pagina.impronte;
+        applica = pagina.applica;
+        cursore = pagina.prossimo;
+      } while (cursore);
+      return J({inviti,impronte,applica});
+    }
+    if (p === "admin-conteggi-settimana") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return new Response(null,{status:403});
+      return Response.json(await settimanaAdmin(this.ctx.storage,Number(new URL(req.url).searchParams.get("ora")),true));
+    }
     if (p === "admin-fasce") return Fasce.impostazioni(st,req,b,TOKEN);
     // Interruttori del pannello admin (eco/interruttori.js): quelli salvati in questo Durable Object
     if (p === "admin-interruttori") {
@@ -3967,6 +4057,7 @@ export class Utenti extends DurableObject {
       if (b.annulla) { l = l.filter((x) => x.id !== b.annulla); await st.put("rprog", l); }
       return J({ programmati: l.map((x) => ({ id: x.id, t: new Date(x.t).toISOString(), a: x.tutti ? "tutti" : "@" + x.nick, monete: x.reg.monete, punti: x.reg.punti || 0, gettoni: x.reg.gettoni, scudi: x.reg.scudi, oggetto: x.reg.oggetto, messaggio: x.reg.messaggio })) });
     }
+    if (p === "admin-eccezioni-nomi") return gestisciEccezioni(st,req,b,TOKEN);
     if (p === "admin-push") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
       if (b.invia) {
@@ -3974,7 +4065,7 @@ export class Utenti extends DurableObject {
         if (!testi || typeof testi.it !== "string" || !testi.it.trim()) return J({ errore: "Messaggio vuoto." }, 400);
         const pulito = {};
         for (const l of LINGUE_PUSH) pulito[l] = String(testi[l] || testi.it).trim().slice(0, 240);
-        return J(await inviaPush(this.env, st, pulito));
+        return J(await inviaPush(this.env, st, pulito, b.tipo));
       }
       return J({ telefoni: [...(await st.list({ prefix: "pt:" }))].length, chiave: !!(this.env.APNS_KEY_P8 && this.env.APNS_KEY_ID && this.env.APNS_TEAM_ID) });
     }
@@ -4001,6 +4092,25 @@ export class Utenti extends DurableObject {
     if (p === "admin-registro-backup") {
       if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
       return J({attivo:(await st.get("cfg:registro-backup:v1"))?.attivo !== false});
+    }
+    if (p === "admin-rapporto-badge") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
+      if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
+      return rapportoBadge(st,this.adesso(),u.searchParams.get("dopo"));
+    }
+    if (p === "admin-attivi") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
+      return rapportoAttivi(st,this.adesso(),u.searchParams.get("formato")==="csv");
+    }
+    if (p === "admin-rapporto-classifiche") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
+      return rapportoClassifiche(st,settimana(),oggiRoma().slice(0,7));
+    }
+    if (p === "admin-export-cataloghi") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
+      if (req.method!=="GET") return J({errore:"metodo_non_consentito"},405);
+      if ((await st.get("cfg:export-cataloghi:v1"))?.attivo===false) return new Response(null,{status:404});
+      return esportaCataloghi(this.adesso());
     }
     if (p === "admin-coerenza-monete") {
       if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
@@ -4078,6 +4188,8 @@ export class Utenti extends DurableObject {
     }
     if (p === "admin-regalo") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
+      const erroreTesto = controllaLunghezze(p,b);
+      if (erroreTesto) return J(erroreTesto,400);
       const monete = Math.max(0, Math.min(100000, Math.floor(+b.monete || 0)));
       const oggetto = String(b.oggetto || "").replace(/[^a-z_]/g, "").slice(0, 30);
       const gettoni = Math.max(0, Math.min(100, Math.floor(+b.gettoni || 0)));
@@ -4100,16 +4212,15 @@ export class Utenti extends DurableObject {
         return J({ ok: true, programmato: new Date(quando).toISOString() });
       }
       for (const id of ids) {
-        // chiave stabile (es. premio di una proposta): un secondo invio non accredita di nuovo
-        if (b.chiave && (await st.get("lk:" + String(b.chiave).slice(0, 80) + ":" + id + ":visto"))) continue;
-        const mio = await this.accreditaRegalo(id, reg, b.chiave ? String(b.chiave).slice(0, 80) + ":" + id : null);
-        const l = (await st.get("r:" + id)) || []; l.push(mio); await st.put("r:" + id, l.slice(-50));
-        if (b.chiave) await st.put("lk:" + String(b.chiave).slice(0, 80) + ":" + id + ":visto", 1);
+        await this.consegnaRegalo(id, reg, b.chiave ? String(b.chiave).slice(0, 80) + ":" + id : null, true);
       }
       return J({ ok: true, a: ids.length });
     }
     if (p === "registra") {
-      const email = String(b.email || "").trim().toLowerCase(), nick = String(b.nick || "").trim().toLowerCase(), nome = pulisciNome(b.nome), pw = String(b.password || "");
+      const erroreTesto = controllaLunghezze(p,b);
+      if (erroreTesto) return J(erroreTesto,400);
+      if (!(await nomeValido6(st,b.nome))) return J({errore:"Scegli un nome."},400);
+      const email = String(b.email || "").trim().toLowerCase(), nick = String(b.nick || "").trim().toLowerCase(), nome = b.nome.trim().normalize("NFC"), pw = String(b.password || "");
       if (!okMail(email)) return J({ errore: "Email non valida." }, 400);
       if (pw.length < 8 || pw.length > 100) return J({ errore: "La password deve avere almeno 8 caratteri." }, 400);
       if (!await okNick(st,nick)) return J({ errore: "Nickname: 3-16 caratteri, solo lettere, numeri, _ e ." }, 400);
@@ -4199,9 +4310,11 @@ export class Utenti extends DurableObject {
     }
     if (p === "reimposta") {
       const email = String(b.email || "").trim().toLowerCase(), codice = String(b.codice || "").trim(), pw = String(b.password || "");
-      const r = await st.get("rc:" + email), id = await st.get("e:" + email), rec = id && (await st.get("u:" + id));
-      if (!r || !rec || Date.now() - r.t > 900000 || r.n >= 5) return J({ errore: "Codice scaduto: chiedine uno nuovo." }, 400);
-      if (hex(await crypto.subtle.digest("SHA-256", enc(codice + rec.id))) !== r.h) { r.n++; await st.put("rc:" + email, r); return J({ errore: "Codice sbagliato." }, 400); }
+      const id = await st.get("e:" + email), rec = id && (await st.get("u:" + id));
+      const stato = rec ? await verificaCodice(st,id,email,hex(await crypto.subtle.digest("SHA-256", enc(codice + rec.id))),Date.now()) : 410;
+      if (stato === 429) return J({ errore: "Attendi prima di riprovare." }, 429);
+      if (stato === 410) return J({ errore: "Codice scaduto: chiedine uno nuovo." }, 400);
+      if (stato !== 200) return J({ errore: "Codice sbagliato." }, 400);
       if (pw.length < 8 || pw.length > 100) return J({ errore: "La password deve avere almeno 8 caratteri." }, 400);
       const salt = crypto.getRandomValues(new Uint8Array(16));
       rec.salt = hex(salt); rec.hash = await pbkdf(pw, salt); await st.put("u:" + id, rec); await st.delete("rc:" + email);
@@ -4212,6 +4325,8 @@ export class Utenti extends DurableObject {
     // ---- «Invia un parere» (dicembre 2026): voto 1-5, testo e foto facoltativa; anche senza account.
     // Arriva nel pannello admin (Pareri dei giocatori). Niente legame con la recensione dell'App Store.
     if (p === "parere") {
+      const erroreTesto = controllaLunghezze(p,b);
+      if (erroreTesto) return J(erroreTesto,400);
       const s = await this.sessione(req);
       const stelle = Math.round(+b.stelle || 0), testo = String(b.testo || "").replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").trim().slice(0, 1500);
       if (!(stelle >= 1 && stelle <= 5) && testo.length < 3) return J({ errore: "Scegli le stelle o scrivi due parole." }, 400);
@@ -4220,6 +4335,7 @@ export class Utenti extends DurableObject {
       const chi = s ? "u:" + s.id : "ip:" + (req.headers.get("cf-connecting-ip") || String(b.dispositivo || "?").slice(0, 60));
       const gk = "pgn:" + oggiRoma() + ":" + chi, n = (await st.get(gk)) || 0;
       if (n >= 5) return J({ errore: "Hai già mandato 5 pareri oggi: grazie davvero!" }, 429);
+      if (s && await supera(st,s.id,"pareri",oggiRoma())) return J({ errore: "limite_giornaliero" },429);
       await st.put(gk, n + 1);
       const ora = this.adesso();
       const id = new Date(ora).toISOString() + "-" + hex(crypto.getRandomValues(new Uint8Array(3)));
@@ -4304,6 +4420,20 @@ export class Utenti extends DurableObject {
     }
     const s = await this.sessione(req);
     if (!s) return J({ errore: "Sessione scaduta: accedi di nuovo." }, 401);
+    if (p === "esporta-dati") {
+      if (req.method !== "GET") return J({errore:"metodo"},405);
+      if (u.search) return J({errore:"parametri"},400);
+      return esportaGiocatore(st,s);
+    }
+    const erroreTesto = controllaLunghezze(p,b);
+    if (erroreTesto) return J(erroreTesto,400);
+    const limiteRotta = await this.controlloRotte(st,req,p,s.id,this.adesso());
+    if (limiteRotta) return limiteRotta;
+    if (["tornei","qualificazione-iscriviti","classifica"].includes(p)) {
+      this.fasceGiocatori ??= new FasceGiocatori();
+      if ((await st.get("cfg:regioni:v1"))?.attivo===false) this.fasceGiocatori=new FasceGiocatori();
+      else this.fasceGiocatori.dichiara(s.id,b?.fuso || u.searchParams.get("fuso") || req.headers.get("x-timezone"));
+    }
     // lingua del giocatore (bandierina nelle classifiche): si scrive solo quando cambia
     if (!soloLettura && b.lingua && linguaValida(b.lingua) === b.lingua && s.u.lingua !== b.lingua) {
       const u = await st.get("u:" + s.id);
@@ -4342,18 +4472,21 @@ export class Utenti extends DurableObject {
       }
       return J(await Rivali.quadro(st,true));
     }
+    if (p === "preferenze-notifiche") return preferenze(st,s.id,req.method,b);
     if (p === "push-token") {
       // token APNs dell'iPhone (64 caratteri esadecimali): serve per la notifica Daily mandata dal pannello admin
       const t = String(b.token || "").toLowerCase();
       if (!/^[0-9a-f]{64,200}$/.test(t)) return J({ errore: "Token non valido." }, 400);
-      await st.put("pt:" + t, { id: s.id, l: String(b.lingua || "it").slice(0, 2), t: Date.now() });
+      await st.put("pt:" + t, { id: s.id, fuso: fusoValido(b.fuso), l: String(b.lingua || "it").slice(0, 2), t: Date.now() });
       return J({ ok: true });
     }
     if (!soloLettura && p === "io") await st.transaction(tx=>conta(tx,s.id));
+    if (!soloLettura && p === "io") await postaBenvenuto(st,s.id,this.adesso());
     if (p === "stati-profilo") return J({frasi:await statiProfilo(st) || {}});
-    if (p === "io") return J({ profilo: {...this.pub(s.u),...statoVisibile(await statiProfilo(st),s.u)}, salvataggio: (await st.get("d:" + s.id)) || null, economia: EcoL.vista(await EcoL.leggi(st, s.id)) });
+    if (p === "io") return J({ ...(soloLettura ? {} : await alRientro(st,s.id,b.lingua || s.u.lingua,this.adesso())), profilo: {...this.pub(s.u),...statoVisibile(await statiProfilo(st),s.u)}, salvataggio: (await st.get("d:" + s.id)) || null, economia: EcoL.vista(await EcoL.leggi(st, s.id)) });
     {
       const ECO = { "affinita-tentativo": () => req.method === "POST" ? EcoU.affinitaTentativo(cx,b) : J({errore:"Usa POST."},405),
+        "sfida-giorno": () => sfidaGiorno(cx,req.method,b,b.lingua || u.searchParams.get("lingua") || s.u.lingua),
         "qualificazione-iscriviti": () => req.method === "POST" ? EcoU.qualificazioneIscriviti(cx,b) : J({errore:"Usa POST."},405),
         "finale-iscriviti": () => req.method === "POST" ? EcoU.finaleIscriviti(cx, b) : J({errore: "Usa POST."}, 405),
         "collezione-mondiale": () => EcoU.collezioneMondiale(cx),
@@ -4369,6 +4502,7 @@ export class Utenti extends DurableObject {
         "proposte": async () => J(await cx.rac("proposte-mie?autore=" + encodeURIComponent(s.u.id || s.u.nick))),
         "proposta-ritira": async () => { const r = await cx.rac("proposta-ritira", { id: b.id, autoreId: s.u.id || s.u.nick }); return J(r, r.errore ? r.status || 409 : 200); } };
       const cx = ECO[p] ? this.ecoCx(s) : null;
+      if (p === "tornei") cx.lingua = b?.lingua || u.searchParams.get("lingua") || s.u.lingua;
       if (p === "tornei" || p === "qualificazione-iscriviti") cx.fuso = b?.fuso || u.searchParams.get("fuso") || req.headers.get("x-timezone") || req.cf?.timezone;
       if (ECO[p]) return await ECO[p]();
     }
@@ -4379,6 +4513,7 @@ export class Utenti extends DurableObject {
         else if (typeof b.statoId === "string" && Object.hasOwn(frasi,b.statoId)) s.u.statoId = b.statoId;
         else return J({errore:"Stato non disponibile."},400);
       }
+      if (b.nome != null && !(await nomeValido6(st,b.nome))) return J({errore:"Scegli un nome."},400);
       const nick = String(b.nick || s.u.nick).trim().toLowerCase(), nome = pulisciNome(b.nome || s.u.nome);
       if (!await okNick(st,nick)) return J({ errore: "Nickname: 3-16 caratteri, solo lettere, numeri, _ e ." }, 400);
       if (!nome) return J({ errore: "Scegli un nome." }, 400);
@@ -4455,12 +4590,23 @@ export class Utenti extends DurableObject {
       }
       return J({ ok: true, confermata: true, premio, profilo: this.pub(u), saldo: EcoL.vista(await st.get("eco:" + s.id)) });
     }
+    if (p === "storico") {
+      const pagina = paginaLista(u,b,150);
+      if (!pagina) return J({errore:"pagina"},400);
+      const dati = (await st.get("d:" + s.id))?.dati?.nativa?.storico;
+      const storico = Array.isArray(dati) ? dati.slice(0,150) : [];
+      return J({storico:storico.slice(pagina.inizio,pagina.inizio+pagina.limite)});
+    }
     if (p === "regali") {
+      const pagina = paginaLista(u,b,100);
+      if (!pagina) return J({errore:"pagina"},400);
       if (!soloLettura) {
         await promemoriaDaily(st, s.u, this.adesso());
+        await serieRischio(st,s.id,this.adesso());
         await this.consegnaProgrammati();
+        await consegnaPosta(st,s.id,this.adesso());
       }
-      return J({ regali: (await st.get("r:" + s.id)) || [] });
+      return J({ regali: ((await st.get("r:" + s.id)) || []).slice(pagina.inizio,pagina.inizio+pagina.limite) });
     }
     if (p === "regali-ok") {
       const via = new Set((Array.isArray(b.ids) ? b.ids : []).map(String));
@@ -4475,6 +4621,7 @@ export class Utenti extends DurableObject {
       if (testo.length < 5) return J({ errore: "Scrivi cosa è successo." }, 400);
       const gk = "bgn:" + oggiRoma() + ":" + s.id, n = (await st.get(gk)) || 0;
       if (n >= 10) return J({ errore: "Hai già mandato 10 segnalazioni oggi: grazie!" }, 429);
+      if (s && await supera(st,s.id,"segnalazioni",oggiRoma())) return J({ errore: "limite_giornaliero" },429);
       await st.put(gk, n + 1);
       const id = new Date().toISOString() + "-" + hex(crypto.getRandomValues(new Uint8Array(3)));
       await st.put("bug:" + id, { id, nick: s.u.nick, testo, dove: String(b.dove || "").slice(0, 80), versione: String(b.versione || "").slice(0, 20), dispositivo: String(b.dispositivo || "").slice(0, 80), quando: new Date().toISOString(), stato: "nuovo" });
@@ -4493,6 +4640,7 @@ export class Utenti extends DurableObject {
       if (id === s.id) return J({ errore: "Questo è il tuo codice!" }, 400);
       // chi ti ha bloccato (o chi hai bloccato) non può diventare tuo amico
       if (((await st.get("blk:" + id)) || []).includes(s.id) || ((await st.get("blk:" + s.id)) || []).includes(id)) return J({ errore: "Non puoi aggiungere questo giocatore." }, 403);
+      if (s && await supera(st,s.id,"amicizie",oggiRoma())) return J({ errore: "limite_giornaliero" },429);
       const erroreLimite = await st.transaction(async tx => {
         const modifiche = [];
         for (const [a,c] of [[s.id,id],[id,s.id]]) {
@@ -4519,6 +4667,7 @@ export class Utenti extends DurableObject {
       const nick = String(b.nick || "").trim().toLowerCase().replace(/^@/, "").slice(0, 30);
       const id = await st.get("n:" + nick);
       if (!id || id === s.id) return J({ errore: "Giocatore non trovato." }, 404);
+      if (s && await supera(st,s.id,"segnalazioni",oggiRoma())) return J({ errore: "limite_giornaliero" },429);
       const motivo = String(b.motivo || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 300);
       const k = new Date().toISOString() + "-" + hex(crypto.getRandomValues(new Uint8Array(3)));
       await st.put("bug:" + k, { id: k, nick: s.u.nick, testo: "Segnalazione giocatore @" + nick + (motivo ? ": " + motivo : ""), dove: "segnalazione-giocatore", segnalato: nick, quando: new Date().toISOString(), stato: "nuovo" });
@@ -4695,13 +4844,25 @@ export class Utenti extends DurableObject {
         const e = { risolta: !!b.risolta, indizi: Math.floor(+b.indizi || 0), tentativi: Math.floor(+b.tentativi || 0), secondi: Math.floor(+b.secondi || 0), punti: Math.floor(+b.punti || 0), percorso: String(b.percorso || "").slice(0, 300) };
         // anti-trucchi: un risultato impossibile vale come sfida persa
         if ((e.risolta && e.secondi < 3) || e.indizi < 0 || e.indizi > 5 || e.secondi > 86400 || e.punti < 0 || e.punti > 500) { e.risolta = false; e.punti = 0; e.sospetto = true; }
+        // buchi di monete (QA 7/12, PR 73): un enigma vale risolto solo se la parola è quella giusta.
+        // Se il server non conosce l'enigma (null) la partita resta valida, ma la vittoria non dà monete.
+        if (sf.tipo === "enigma" && e.risolta) {
+          const giusta = typeof b.parola === "string" && b.parola.length <= 160 ? await this.rispostaGiusta(sf.enigma, b.parola, linguaValida(b.lingua)) : false;
+          if (giusta === false) { e.risolta = false; e.sospetto = true; }
+          else if (giusta === null) e.nonVerificata = true;
+        }
         sf.esiti[s.id] = e; await st.put("sf:" + sf.id, sf);
         await st.transaction(tx=>conta(tx,s.id,"sfida:"+sf.id,{sfide:1}));
         const v = this.vincitore(sf);
         if (v && !sf.premiata) {
           sf.premiata = true; await st.put("sf:" + sf.id, sf);
           const perso = v === sf.da ? sf.a : sf.da, nv = (await st.get("u:" + perso)) || {};
-          await this.regalo(v, { monete: 30, messaggio: "Hai vinto la sfida contro @" + (nv.nick || "?") + "!" });
+          // al massimo 3 sfide premiate al giorno: due account amici non possono fabbricare monete
+          const kp = "sfp:" + oggiRoma() + ":" + v, np = (await st.get(kp)) || 0;
+          if (v !== "pari" && !sf.esiti[v]?.nonVerificata && np < 3) {
+            await st.put(kp, np + 1);
+            await this.regalo(v, { monete: 30, messaggio: "Hai vinto la sfida contro @" + (nv.nick || "?") + "!" });
+          }
         }
       }
       return J({ ok: true, sfida: await this.vistaSfida(sf, s.id) });
@@ -4772,7 +4933,17 @@ export class Utenti extends DurableObject {
         const m = (sa.mosse[sa.round] = sa.mosse[sa.round] || {});
         const x = m[s.id] || { best: 0, risolta: false, arreso: false, ms: 0 };
         x.best = Math.max(x.best, Math.min(99.99, +b.best || 0));
-        if (b.risolta && !x.risolta) { x.risolta = true; x.ms = Math.max(0, Date.now() - sa.inizio); }
+        if (b.risolta && !x.risolta) {
+          // QA 7/12 (PR 73): «risolta» conta per le monete solo se la parola mandata è la risposta giusta
+          const giusta = typeof b.parola === "string" && b.parola.length <= 160
+            ? await this.rispostaGiusta(String(sa.enigmi[sa.round]), b.parola, linguaValida(b.lingua)) : false;
+          if (giusta !== false) {
+            x.risolta = true; x.ms = Math.max(0, Date.now() - sa.inizio);
+            const g = sa.giocatori.find((y) => y.id === s.id);
+            if (g && giusta === true) g.risolte = (g.risolte || 0) + 1;
+          }
+        }
+        if (!x.risolta) x.best = Math.min(x.best, 99);
         if (b.arreso) x.arreso = true;
         m[s.id] = x;
       }
@@ -4860,6 +5031,7 @@ export class Utenti extends DurableObject {
       const lg = await st.get(lk), m = lg.membri[s.id];
       const guadagno = risolta ? Math.max(10, 60 - 10 * (indizi - 1)) + (b.modo === "daily" ? 20 : 0) : 2;
       m.p += guadagno; m.g++;
+      await registraPunti(st,s.id,oggi,guadagno);
       await st.put(lk, lg);
       // classifica globale: punti della settimana e del mese, e il livello onesto più recente
       const mese = oggi.slice(0, 7);
@@ -4881,33 +5053,38 @@ export class Utenti extends DurableObject {
     }
     // ---- classifica globale (idea 13) e tra amici (idea 5)
     if (p === "classifica") {
+      const pagina = paginaLista(u,b,100);
+      if (!pagina) return J({errore:"pagina"},400);
+      let visibili = 0;
       const tipo = ["livello", "settimana", "mese", "duelli"].includes(b.tipo) ? b.tipo : "livello";
       const amici = b.ambito === "amici" ? new Set([s.id, ...((await st.get("am:" + s.id)) || [])]) : null;
       // beta: l'elenco ordinato di tutti si ricalcola al massimo una volta al minuto (con tanti giocatori list() costa)
       this.cache = this.cache || new Map();
+      const periodo = tipo === "settimana" ? settimana() : tipo === "mese" ? oggiRoma().slice(0, 7) : "";
       const ck = "cl-" + tipo, c = this.cache.get(ck);
       let tutti;
-      const slot = await lettura(st,"classifica",tipo,["mese","settimana"].includes(tipo) ? oggiRoma() : tipo,Date.now());
+      const slot = await lettura(st,"classifica",tipo,["mese","settimana"].includes(tipo) ? periodo : tipo,Date.now());
       if (slot?.valore) tutti = slot.valore;
-      else if (!slot && c && Date.now() - c.t < 60000) tutti = c.valori;
+      else if (!slot && c && c.periodo === periodo && Date.now() - c.t < 60000) tutti = c.valori;
       else {
         tutti = [];
         if (tipo === "livello" || tipo === "duelli") {
           const pre = tipo === "livello" ? "el:" : "de:";
           for (const [k, v] of await st.list({ prefix: pre })) tutti.push([k.slice(3), v]);
         } else {
-          const pre = (tipo === "settimana" ? "pw:" + settimana() : "pm:" + oggiRoma().slice(0, 7)) + ":";
+          const pre = (tipo === "settimana" ? "pw:" : "pm:") + periodo + ":";
           for (const [k, v] of await st.list({ prefix: pre })) tutti.push([k.slice(pre.length), v]);
         }
         tutti.sort((a, b) => b[1] - a[1]);
         if (slot) slot.salva(tutti);
-        else this.cache.set(ck, { t: Date.now(), valori: tutti });
+        else this.cache.set(ck, { t: Date.now(), periodo, valori: tutti });
       }
-      const valori = amici ? tutti.filter((x) => amici.has(x[0])) : tutti;
+      const {regione,valori} = b.ambito === "regione" ? this.fasceGiocatori.seleziona(s.id,tutti) :
+        {valori:amici ? tutti.filter((x) => amici.has(x[0])) : tutti};
       const out = [], sigle = {};
       const profili = tipo === "duelli" ? await Rivali.leggiRivali(st,{conArchiviati:true}) : [];
       let gruppo;
-      for (let i = 0; i < valori.length && out.length < 100; i++) {
+      for (let i = 0; i < valori.length && out.length < pagina.limite; i++) {
         // I profili si rileggono a ogni richiesta per rispettare subito i blocchi.
         // Una lettura multipla accetta al massimo 128 chiavi.
         if (slot && i % 50 === 0) {
@@ -4915,19 +5092,21 @@ export class Utenti extends DurableObject {
         }
         const rivale = tipo === "duelli" && Rivali.profiloRivale(valori[i][0], profili);
         if (rivale) {
-          out.push({...Rivali.comeGiocatore(rivale), pos:out.length+1, valore:valori[i][1], io:false, sigla:""});
+          if (visibili++ < pagina.inizio) continue;
+          out.push({...Rivali.comeGiocatore(rivale), pos:visibili, valore:valori[i][1], io:false, sigla:""});
           continue;
         }
         const id = valori[i][0];
         const u = gruppo ? gruppo.get("u:"+id) : await st.get("u:"+id);
         if (!u || u.bloccato) continue;
+        if (visibili++ < pagina.inizio) continue;
         const cn = gruppo ? gruppo.get("ucl:"+id) : await st.get("ucl:"+id);
         let sigla = "";
         if (cn) { sigle[cn] = sigle[cn] ?? ((await st.get("cl:" + cn.toLowerCase())) || {}).sigla ?? cn.replace(/[^a-z0-9]/gi, "").slice(0, 3).toUpperCase(); sigla = sigle[cn]; }
-        out.push({ pos: out.length + 1, nick: u.nick, valore: valori[i][1], io: valori[i][0] === s.id, sigla, lingua: u.lingua || "" });
+        out.push({ pos: visibili, nick: u.nick, valore: valori[i][1], io: valori[i][0] === s.id, sigla, lingua: u.lingua || "" });
       }
       const mia = valori.findIndex((x) => x[0] === s.id);
-      return J({ tipo, ambito: amici ? "amici" : "tutti", classifica: out, mia: mia >= 0 ? { pos: mia + 1, valore: valori[mia][1] } : null, totale: valori.length });
+      return J({ tipo, ambito: regione ? "regione" : amici ? "amici" : "tutti", regione, classifica: out, mia: mia >= 0 ? { pos: mia + 1, valore: valori[mia][1] } : null, totale: valori.length });
     }
     // ---- torneo del weekend (idea 2): 5 enigmi uguali per tutti, sabato e domenica
     if (p === "serale" || p === "serale-esito") {
@@ -5158,10 +5337,7 @@ export class Utenti extends DurableObject {
   }
   async regalo(id, r) {
     if (String(id).startsWith("bot:")) return;
-    const l = (await this.ctx.storage.get("r:" + id)) || [];
-    const reg = await this.accreditaRegalo(id, { id: hex(crypto.getRandomValues(new Uint8Array(6))), monete: 0, gettoni: 0, scudi: 0, oggetto: "", messaggio: "", ...r, quando: new Date().toISOString() }, r.chiave);
-    l.push(reg);
-    await this.ctx.storage.put("r:" + id, l.slice(-50));
+    await this.consegnaRegalo(id, { id: hex(crypto.getRandomValues(new Uint8Array(6))), monete: 0, gettoni: 0, scudi: 0, oggetto: "", messaggio: "", ...r, quando: new Date().toISOString() }, r.chiave);
   }
   async listaAmici(id) {
     const out = [];
@@ -5175,6 +5351,8 @@ export class Utenti extends DurableObject {
   vincitore(sf) {
     const a = sf.esiti[sf.da], b = sf.esiti[sf.a];
     if (!a || !b) return null;
+    // se nessuno dei due ha risolto (parola controllata dal server) non vince nessuno: niente vittorie a tavolino
+    if (sf.tipo !== "filo" && !a.risolta && !b.risolta) return "pari";
     const c = sf.tipo === "filo"
       ? (b.punti - a.punti) || (a.secondi - b.secondi)
       : ((b.risolta ? 1 : 0) - (a.risolta ? 1 : 0)) || (a.indizi - b.indizi) || (a.tentativi - b.tentativi) || (a.secondi - b.secondi);
@@ -5282,6 +5460,15 @@ export class Utenti extends DurableObject {
     const a = sa.giocatori.filter((x) => x.squadra === "A").length, bb = sa.giocatori.length - a;
     sa.giocatori.push({ id: "bot:" + hex(crypto.getRandomValues(new Uint8Array(4))), bot: true, nick: await this.nomeBot(), squadra: a <= bb ? "A" : "B", punti: 0, elo: 800 + Math.round(Math.random() * 600) });
   }
+  // QA 7/12 (PR 73): monete delle stanze solo a chi ha risolto davvero almeno un enigma della partita
+  // (parola controllata dal server) e al massimo 5 premi al giorno: niente monete contro i simulati senza giocare.
+  async premioStanza(g, monete, messaggio) {
+    if (!g || g.bot || String(g.id).startsWith("bot:") || !(g.risolte > 0)) return;
+    const k = "spz:" + oggiRoma() + ":" + g.id, n = (await this.ctx.storage.get(k)) || 0;
+    if (n >= 5) return;
+    await this.ctx.storage.put(k, n + 1);
+    await this.regalo(g.id, { monete, messaggio });
+  }
   async avanzaStanza(sa) {
     // chiude il round quando tutti hanno finito o sono passati 2 minuti, poi 6 secondi di pausa e il round dopo
     if (sa.round < 0 || sa.finito) return;
@@ -5294,10 +5481,10 @@ export class Utenti extends DurableObject {
       sa.finito = true; sa.motivo = "ritiro";
       if (sa.modo === "2v2") {
         sa.vince = attivi.length ? attivi[0].squadra : "-";
-        for (const g of attivi) { await this.regalo(g.id, { monete: 40, messaggio: "Gli avversari hanno lasciato il 2 contro 2: hai vinto! +40 monete" }); await this.attivita(g.id, "ha vinto un 2 contro 2"); }
+        for (const g of attivi) { await this.premioStanza(g, 40, "Gli avversari hanno lasciato il 2 contro 2: hai vinto! +40 monete"); await this.attivita(g.id, "ha vinto un 2 contro 2"); }
       } else {
         sa.vince = attivi.length ? attivi[0].nick : "-";
-        if (attivi.length) await this.regalo(attivi[0].id, { monete: 60, messaggio: "Gli altri hanno lasciato la battaglia: hai vinto! +60 monete" });
+        if (attivi.length) await this.premioStanza(attivi[0], 60, "Gli altri hanno lasciato la battaglia: hai vinto! +60 monete");
       }
       return;
     }
@@ -5324,11 +5511,11 @@ export class Utenti extends DurableObject {
         const vA = sa.giocatori.find((g) => g.squadra === "A"), vB = sa.giocatori.find((g) => g.squadra === "B");
         const pa = vA ? vA.punti : 0, pb = vB ? vB.punti : 0;
         sa.vince = pa === pb ? "-" : pa > pb ? "A" : "B";
-        for (const g of sa.giocatori) if (g.squadra === sa.vince) { await this.regalo(g.id, { monete: 40, messaggio: "Vittoria nel 2 contro 2: +40 monete!" }); await this.attivita(g.id, "ha vinto un 2 contro 2"); }
+        for (const g of sa.giocatori) if (g.squadra === sa.vince) { await this.premioStanza(g, 40, "Vittoria nel 2 contro 2: +40 monete!"); await this.attivita(g.id, "ha vinto un 2 contro 2"); }
       } else {
         const ord = [...sa.giocatori].sort((a, b) => b.punti - a.punti);
         sa.vince = ord[0].nick;
-        for (let i = 0; i < Math.min(3, ord.length); i++) await this.regalo(ord[i].id, { monete: [60, 40, 20][i], messaggio: (i + 1) + "° posto nella battaglia: +" + [60, 40, 20][i] + " monete!" });
+        for (let i = 0; i < Math.min(3, ord.length); i++) await this.premioStanza(ord[i], [60, 40, 20][i], (i + 1) + "° posto nella battaglia: +" + [60, 40, 20][i] + " monete!");
         await this.attivita(ord[0].id, "ha vinto una battaglia da " + sa.giocatori.length);
       }
     } else { sa.round++; sa.inizio = Date.now() + 6000; }
@@ -5867,9 +6054,16 @@ export class Utenti extends DurableObject {
       if (!staff) return no("Solo il capo e i vice possono invitare.", 403);
       const id = await nick2id(b.nick); if (!id) return no("Giocatore non trovato.", 404);
       if (c.membri.includes(id)) return no("È già nel club.", 409);
-      const l = ((await st.get("cli:" + id)) || []).filter((i) => i.club !== c.nome && Date.now() - i.t < 7 * 86400000);
-      l.push({ club: c.nome, da: s.u.nick, t: Date.now() }); await st.put("cli:" + id, l.slice(-10));
-      await this.regalo(id, { messaggio: "@" + s.u.nick + " ti invita nel club «" + c.nome + "». Lo trovi nella sezione Club." });
+      if (s && await supera(st,s.id,"inviti",oggiRoma())) return J({ errore: "limite_giornaliero" },429);
+      const ora = Date.now();
+      const nuovo = await st.transaction(async tx => {
+        const l = ((await tx.get("cli:" + id)) || []).filter(i => ora - i.t < 7 * 86400000);
+        if (l.some(i => i.club === c.nome)) return false;
+        l.push({ club: c.nome, da: s.u.nick, t: ora });
+        await tx.put("cli:" + id, l.slice(-10));
+        return true;
+      });
+      if (nuovo) await this.regalo(id, { messaggio: "@" + s.u.nick + " ti invita nel club «" + c.nome + "». Lo trovi nella sezione Club." });
       return await fine({ invitato: true });
     }
     if (p === "club-rivale") {
@@ -6523,6 +6717,7 @@ const Principale = {
   // privato risponde 404 alla stessa chiamata, che trattiamo come "non
   // pubblico" anche se in realtà non sappiamo se esiste).
   async scheduled(event, env, ctx) {
+    if (event.scheduledTime % 86400000 < 900000) ctx.waitUntil(env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).pulisciAggregati(event.scheduledTime));
     ctx.waitUntil(env.UTENTI.get(env.UTENTI.idFromName("utenti")).incontroRivali(event.scheduledTime));
     // Diario di Surrexi: si scrive da solo la domenica sera se manca la pagina della settimana.
     // Poi (11/12/2026) le pagine si traducono nelle altre 5 lingue, anche quelle già scritte.
@@ -6625,7 +6820,7 @@ const Principale = {
     if (u.pathname === "/api/categorie") {
       // elenco per l'app e per il pod: quello scelto a mano (contenuti/categorie.json) + le sottocategorie approvate + i conteggi
       const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
-      const base = await (await env.ASSETS.fetch(new Request("https://x/contenuti/categorie.json"))).json();
+      const base = await leggiContenuto(env,'categorie.json') || {tassonomia:{},parole:{}};
       const s = await (await rac.fetch(new Request("https://x/api/categorie-stato"))).json();
       for (const [c, subs] of Object.entries(s.extra || {})) base.tassonomia[c] = [...new Set([...(base.tassonomia[c] || []), ...subs])];
       base.conteggi = s.conteggi; base.senzaCategoria = s.senzaCategoria; base.proposte = s.proposte;
@@ -6646,7 +6841,7 @@ const Principale = {
       return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/diario", { method: req.method, headers, body: req.method === "POST" ? await req.text() : undefined }));
     }
     if (u.pathname === "/api/diario-lingue") {
-      if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
+      if (u.searchParams.get("k") !== TOKEN) return erroreRotta(403,{},req);
       return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/diario-lingue" + u.search, { method: req.method === "POST" ? "POST" : "GET" }));
     }
     if (u.pathname === "/api/diario-dati") {
@@ -6692,9 +6887,9 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       return J(Imbuto.associazioneApple());
     }
     if (u.pathname === "/api/imbuto/link" && req.method === "POST") {
-      if (+(req.headers.get("content-length") || 0) > 200) return new Response("grande", { status: 413 });
+      if (+(req.headers.get("content-length") || 0) > 200) return erroreRotta(413);
       let b = {}; try { b = JSON.parse(await req.text()); } catch (e) {}
-      if (!Imbuto.CLIC.includes(b.cosa)) return J({ errore: "cosa" }, 400);
+      if (!Imbuto.CLIC.includes(b?.cosa)) return erroreRotta(400);
       return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/imbuto-int/link", { method: "POST", body: JSON.stringify({ cosa: b.cosa }) }));
     }
     if (u.pathname === "/api/difficolta/ricostruisci" && req.method === "POST") {
@@ -7786,6 +7981,13 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       // Si registra solo se l'azione è andata a buon fine (vedi in fondo a questo blocco).
       const fraseRegistro = req.method === "POST" ? fraseAzioneAdmin(cosa, await req.clone().json().catch(() => ({}))) : null;
       // Numerini della home admin: quante cose aspettano l'admin in ogni sezione (come i pallini rossi delle app).
+      if (cosa === "pulizia-temporanei") {
+        if (!["GET","POST"].includes(req.method)) return J({errore:"metodo"},405);
+        return ut.fetch(new Request("https://x/api/acc/admin-pulizia-5a", {
+          method:req.method, headers:{"x-admin":TOKEN}, body:req.method==="POST"?await req.text():undefined
+        }));
+      }
+      if (cosa === "riepilogo-settimanale") return riepilogoAdmin(req,ut,rac,TOKEN);
       if (cosa === "numerini") {
         const leggiJ = async (p) => { try { const r = await p; return r.ok ? await r.json() : null; } catch (e) { return null; } };
         const dal = String(u.searchParams.get("errori_dal") || new Date(Date.now() - 86400000).toISOString());
@@ -7963,6 +8165,12 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "segnala" && req.method === "POST") return rac.fetch(new Request("https://x/api/enigmi-segnala", { method: "POST", body: await req.text() }));
       if ((cosa === "rifai" || cosa === "elimina") && req.method === "POST") return rac.fetch(new Request("https://x/api/enigmi-" + cosa, { method: "POST", body: await req.text() }));
       if (cosa === "evento" && req.method === "POST") return rac.fetch(new Request("https://x/api/evento", { method: "POST", body: await req.text() }));
+      if (cosa === "eccezioni-nomi") {
+        if (!["GET","POST"].includes(req.method)) return J({errore:"metodo"},405);
+        return ut.fetch(new Request("https://x/api/acc/admin-eccezioni-nomi", {
+          method:req.method, headers:{"x-admin":TOKEN}, body:req.method==="POST"?await req.text():undefined
+        }));
+      }
       if (cosa === "programmati") return ut.fetch(new Request("https://x/api/acc/admin-programmati", { method: "POST", body: req.method === "POST" ? await req.text() : "{}", headers: { "x-admin": TOKEN } }));
       if (cosa === "catalogo") return rac.fetch(new Request("https://x/api/catalogo-revisione"));
       if (cosa === "proposta-prepara" && req.method === "POST") return rac.fetch(new Request("https://x/api/proposta-prepara", { method: "POST", body: await req.text() }));
@@ -7999,6 +8207,24 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         const r = await ut.fetch(new Request("https://x/api/acc/admin-registro-backup",{headers:{"x-admin":TOKEN}}));
         if (!r.ok || !(await r.json()).attivo) return J({errore:"non_trovato"},404);
         return env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/registro-backup"));
+      }
+      if (cosa === "rapporto-badge") {
+        if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
+        const dopo = encodeURIComponent(u.searchParams.get("dopo") || "");
+        return ut.fetch(new Request("https://x/api/acc/admin-rapporto-badge?dopo="+dopo,{headers:{"x-admin":TOKEN}}));
+      }
+      if (cosa === "attivi") {
+        if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
+        const csv = u.searchParams.get("formato")==="csv";
+        return ut.fetch(new Request("https://x/api/acc/admin-attivi"+(csv?"?formato=csv":""),{headers:{"x-admin":TOKEN}}));
+      }
+      if (cosa === "rapporto-classifiche") {
+        if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
+        return ut.fetch(new Request("https://x/api/acc/admin-rapporto-classifiche",{headers:{"x-admin":TOKEN}}));
+      }
+      if (cosa === "export-cataloghi") {
+        if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
+        return ut.fetch(new Request("https://x/api/acc/admin-export-cataloghi",{headers:{"x-admin":TOKEN}}));
       }
       if (cosa === "coerenza-monete") {
         if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
@@ -8043,6 +8269,22 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         return rac.fetch(new Request("https://x/api/imbuto-int/ritorni",{headers:{"x-admin":TOKEN}}));
       }
       if (cosa === "copertura-enigmi") return req.method === "GET" ? rapportoCopertura(rac) : new Response(null,{status:405});
+      if (cosa === "imbuto.csv") {
+        if (req.method !== "GET") return J({errore:"metodo"},405);
+        const risposta = await rac.fetch(new Request("https://x/api/imbuto-int/riepilogo"));
+        if (!risposta.ok) return J({errore:"riepilogo"},503);
+        const {righe} = await risposta.json();
+        const colonne = ["inst","gioc","trov","g2","g7","web","introV","introS","introX"];
+        const csv = [["giorno",...colonne].join(",")];
+        for (const r of righe) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(r.giorno) || colonne.some(k=>!Number.isSafeInteger(r[k]) || r[k]<0))
+            return J({errore:"conteggi"},503);
+          csv.push([r.giorno,...colonne.map(k=>r[k])].join(","));
+        }
+        return new Response(csv.join("\r\n")+"\r\n",{headers:{
+          "content-type":"text/csv; charset=utf-8","content-disposition":"attachment; filename=imbuto.csv","cache-control":"no-store"
+        }});
+      }
       if (cosa === "imbuto") {
         if (req.method === "POST") {
           const corpo = await req.json().catch(() => ({}));
@@ -8079,8 +8321,13 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       return risposta;
     }
     if (u.pathname === "/api/admin/filtro-nick") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (u.pathname === "/api/admin/stato") return paginaStato(req,env,TOKEN);
     if (u.pathname === "/api/admin/nuovi") return pannello(req,env,TOKEN);
     if (u.pathname === "/api/admin") {
+      if (req.method === "GET") {
+        try { await registraAccesso(env,u.searchParams.get("k") === TOKEN); }
+        catch { console.warn("Registro accessi non disponibile"); }
+      }
       if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
       const ut = env.UTENTI.get(env.UTENTI.idFromName("utenti"));
       let avviso = "";
@@ -8112,21 +8359,39 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         ...[["cacciatore", "Cacciatore di parole"], ["brillante", "Mente brillante"], ["poeta", "Poeta delle parole"], ["cosmico", "Esploratore cosmico"], ["stratega", "Stratega del lessico"], ["connessioni", "Re delle connessioni"], ["oracolo", "Oracolo"], ["leggenda", "Leggenda di Allusive"]].map(([v, n]) => [v, "Titolo " + n]),
         ...[["ritratto_nova", "NOVA"], ["ritratto_atlas", "ATLAS"], ["ritratto_loki", "LOKI"], ["ritratto_nyx", "NYX"], ["ritratto_echo", "ECHO"]].map(([v, n]) => [v, "Ritratto " + n])].map(([v, n]) => "<option value='" + v + "'>" + e(n) + "</option>").join("");
       const html = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><meta name=robots content=noindex><title>Allusive admin</title><style>body{font:15px system-ui;background:#09091a;color:#f8f3ff;padding:14px;max-width:1100px;margin:auto}h1,h2{font-family:Georgia,serif;color:#ffefc9;font-weight:600}.box{border:1px solid #b68b57;border-radius:16px;padding:14px;background:#16132d;margin:12px 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #2e2860;padding:8px;text-align:left;vertical-align:top}th{color:#e9c88d}small{color:#c0bbda}label{display:block;margin:8px 0 4px;color:#c0bbda}select,input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #4e4392;background:#110e26;color:#f8f3ff;font-size:15px}button{margin-top:12px;padding:12px 18px;border:1px solid #ffdf9a;border-radius:12px;background:linear-gradient(#f9e3b1,#c69755);color:#21132a;font-weight:800;font-size:16px;cursor:pointer}.ok{background:#1e3a2c;border:1px solid #66e9ae;padding:10px;border-radius:10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.scroll{overflow-x:auto}</style>" +
+        "<a href='/api/admin/archivio-partite?k=" + encodeURIComponent(TOKEN) + "'>Archivio partite</a>" +
         "<a style=\"color:#ffefc9\" href=\"/api/admin/annuncio?k=" + encodeURIComponent(TOKEN) + "\">Annuncio del giorno</a>" +
+        "<a href='/api/admin/posta-programmata?k=" + encodeURIComponent(TOKEN) + "'>Posta programmata</a>" +
+        "<a href='/api/admin/velocita-rotte?k=" + encodeURIComponent(TOKEN) + "'>Scritture al minuto</a>" +
         '<a href="/api/admin/ripristino-regole?k='+encodeURIComponent(TOKEN)+'">Ripristina regole</a>' +
         ["daily","classifica","eventi"].map(n => '<a href="/api/admin/cache/'+n+'?k='+encodeURIComponent(TOKEN)+'">Cache '+n+'</a>').join(" · ") +
+        '<a href="/api/admin/limiti-scritture?k='+encodeURIComponent(TOKEN)+'">Limiti giornalieri</a>' +
+        '<a href="/api/admin/parola-settimana?k='+encodeURIComponent(TOKEN)+'">Parola della settimana</a>' +
+        '<a href="/api/admin/bentornato?k='+encodeURIComponent(TOKEN)+'">Bentornato</a>' +
+        '<a href="/api/admin/registro-regole?k='+encodeURIComponent(TOKEN)+'">Registro regole</a>' +
+        '<a href="/api/admin/versione-minima?k='+encodeURIComponent(TOKEN)+'">Versione minima</a>' +
+        '<a href="/api/admin/manutenzione?k='+encodeURIComponent(TOKEN)+'">Manutenzione</a>' +
+        '<a href="/api/admin/tentativi-recupero?k='+encodeURIComponent(TOKEN)+'">Tentativi di recupero</a>' +
+        '<a href="/api/admin/accessi-admin?k='+encodeURIComponent(TOKEN)+'">Ultimi accessi</a>' +
+        '<a href="/api/admin/modalita-settimana?k='+encodeURIComponent(TOKEN)+'">Modalità della settimana</a>' +
+        '<a href="/api/admin/enigma-consigliato?k='+encodeURIComponent(TOKEN)+'">Enigma consigliato</a>' +
+        '<a href="/api/admin/durata-sessioni?k='+encodeURIComponent(TOKEN)+'">Durata sessioni</a>' +
+        '<a href="/api/admin/silenzio?k='+encodeURIComponent(TOKEN)+'">Silenzio notturno</a>' +
         "<a style=\"color:#ffefc9\" href=\"/api/admin/eventi?k=" + encodeURIComponent(TOKEN) + "\">Calendario eventi</a>" +
         "<a href='/api/admin/sfida-diretta?k=" + e(encodeURIComponent(TOKEN)) + "'>Sfida diretta</a>" +
         "<a href='/api/admin/bonus-orario?k=" + e(encodeURIComponent(TOKEN)) + "'>Bonus monete a orario</a>" +
         (await avvisoErrori(env,TOKEN)) +
+        (await vistaErrori(env,TOKEN).catch(()=>"")) +
         "<a href='/api/admin/limite-amici?k=" + e(encodeURIComponent(TOKEN)) + "'>Numero massimo di amici</a>" +
         "<a href='/api/admin/limite-club?k=" + e(encodeURIComponent(TOKEN)) + "'>Numero massimo di membri del Club</a>" +
         "<h1>Allusive · Account (" + d.totale + ")</h1>" + (avviso ? "<p class=ok>" + e(avviso) + "</p>" : "") +
+        "<a href='/api/admin/errori?k="+e(encodeURIComponent(TOKEN))+"'>Ultimi errori</a>" +
         "<div class=box><h2>🎁 Manda un regalo</h2><form method=post><div class=grid><div><label>A chi</label><select name=nick>" + scelte + "</select></div><div><label>Monete</label><input name=monete type=number min=0 max=100000 value=100></div><div><label>Gettoni indizio</label><input name=gettoni type=number min=0 max=100 value=0></div><div><label>Scudi serie (max 3)</label><input name=scudi type=number min=0 max=3 value=0></div><div><label>Oggetto (facoltativo)</label><select name=oggetto>" + oggetti + "</select></div></div><label>Messaggio (facoltativo)</label><input name=messaggio maxlength=140 placeholder='Grazie per giocare ad Allusive!'><button>Invia regalo</button></form></div>" +
         await Fasce.pannello(ut,TOKEN) +
         "<a href='/api/admin/badge?k=" + e(encodeURIComponent(TOKEN)) + "'>Badge automatici</a>" +
         await boxImbuto(env, e) +
         "<a href='/api/admin/filtro-nick?k="+e(encodeURIComponent(TOKEN))+"'>Nickname offensivi</a> " +
+        "<a href='/api/admin/stato?k="+e(encodeURIComponent(TOKEN))+"'>Stato</a> " +
         "<a href='/api/admin/nuovi?k="+e(encodeURIComponent(TOKEN))+"'>Regole nuovi giocatori</a>" +
         "<div class='box scroll'><table><tr><th>Giocatore</th><th>Codice</th><th>Livello</th><th>Monete</th><th>Iscritto</th><th>Ultimo salvataggio</th><th>Regali</th><th>Ruolo</th></tr>" + righe + "</table></div>";
       return new Response(html, { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY" } });

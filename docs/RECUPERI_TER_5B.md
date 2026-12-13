@@ -1,0 +1,1 @@
+La [funzione del telefono](../apps/gioco/lib/servizi/dati.dart#L523) verifica che il giorno non sia futuro, già giocato o più vecchio di 30 giorni. Non vi ho trovato il limite mensile configurabile di dieci recuperi. La prova è un riferimento per la regola richiesta, contando il mese in cui si effettua il recupero. Non verifica il comportamento Dart.

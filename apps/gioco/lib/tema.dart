@@ -258,8 +258,13 @@ class Cosmo extends StatelessWidget {
           Image(image: immagine!, fit: BoxFit.cover, alignment: Alignment.topCenter, gaplessPlayback: true,
             errorBuilder: (_, __, ___) => Image.asset(Aspetto.sfondo ?? sfondo ?? kImgScena(scena), fit: BoxFit.cover, alignment: Alignment.topCenter))
         else
-          Image.asset(Aspetto.sfondo ?? sfondo ?? kImgScena(scena), fit: BoxFit.cover,
-            alignment: Alignment.topCenter),
+          // quando lo sfondo cambia (es. le tre scene della pagina di benvenuto) sfuma invece di saltare
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 1400),
+            layoutBuilder: (attuale, prima) => Stack(fit: StackFit.expand, children: [...prima, if (attuale != null) attuale]),
+            child: Image.asset(Aspetto.sfondo ?? sfondo ?? kImgScena(scena), key: ValueKey(Aspetto.sfondo ?? sfondo ?? scena),
+              fit: BoxFit.cover, alignment: Alignment.topCenter, gaplessPlayback: true),
+          ),
         if ((Aspetto.tema ?? luce) case final tinta?)
           DecoratedBox(
             decoration: BoxDecoration(

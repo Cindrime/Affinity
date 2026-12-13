@@ -164,7 +164,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
         gioco: g,
         enigma: e,
         modo: Modo.classic,
-        titolo: '👑 BOSS · ${nomeTema(m.tema).toUpperCase()}',
+        titolo: '👑 ${tr('Boss').toUpperCase()} · ${nomeTema(m.tema).toUpperCase()}',
         limite: const Duration(minutes: 2),
         stelleDi: stelleDa,
         regolaStelle: regolaStelleAvventura,

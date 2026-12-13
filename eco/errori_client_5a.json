@@ -1,0 +1,19 @@
+{
+  "version":1,
+  "rete":{
+    "it":"Connessione assente. Controlla la rete e riprova.",
+    "en":"You’re offline. Check your connection and try again.",
+    "es":"No tienes conexión. Comprueba tu red y vuelve a intentarlo.",
+    "fr":"Tu es hors ligne. Vérifie ta connexion et réessaie.",
+    "de":"Du bist offline. Prüfe deine Verbindung und versuche es erneut.",
+    "pt-BR":"Você está sem internet. Verifique sua conexão e tente de novo."
+  },
+  "server":{
+    "it":"Il server non risponde. Riprova tra poco.",
+    "en":"The server isn’t responding. Try again in a moment.",
+    "es":"El servidor no responde. Inténtalo de nuevo en unos instantes.",
+    "fr":"Le serveur ne répond pas. Réessaie dans un instant.",
+    "de":"Der Server antwortet nicht. Versuche es gleich noch einmal.",
+    "pt-BR":"O servidor não está respondendo. Tente de novo em instantes."
+  }
+}

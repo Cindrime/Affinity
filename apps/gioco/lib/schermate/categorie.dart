@@ -156,15 +156,20 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
     );
   }
 
-  Widget _riga(String nome, int tot, int liberi, VoidCallback? onTap, {bool forte = false, bool medaglia = false}) => ListTile(
-        dense: true,
-        enabled: onTap != null,
-        onTap: onTap,
-        leading: medaglia ? const IconaRicompensa(Bottino.medaglia, ripiego: Icons.military_tech_rounded, colore: kOro, lato: 20) : null,
-        title: Text(nome, style: TextStyle(color: onTap == null ? kSmorto : kTesto, fontSize: 15, fontWeight: forte ? FontWeight.w700 : FontWeight.w500)),
-        trailing: Text(
-          tot == 0 ? tr('in arrivo') : (liberi == 0 ? tr('tutti risolti · {tot}', {'tot': tot}) : '$liberi / $tot'),
-          style: TextStyle(color: tot == 0 ? kSmorto : (liberi == 0 ? kOroChiaro : kCiano), fontSize: 12.5, fontWeight: FontWeight.w600),
-        ),
-      );
+  Widget _riga(String nome, int tot, int liberi, VoidCallback? onTap, {bool forte = false, bool medaglia = false}) {
+    final completata = tot > 0 && liberi == 0;
+    final conteggio = Text(
+      tot == 0 ? tr('in arrivo') : (completata ? tr('tutti risolti · {tot}', {'tot': tot}) : '$liberi / $tot'),
+      style: TextStyle(color: tot == 0 ? kSmorto : (completata ? kOroChiaro : kCiano), fontSize: 12.5, fontWeight: FontWeight.w600),
+    );
+    return ListTile(
+      dense: true,
+      enabled: onTap != null,
+      onTap: onTap,
+      leading: medaglia ? const IconaRicompensa(Bottino.medaglia, ripiego: Icons.military_tech_rounded, colore: kOro, lato: 20) : null,
+      title: Text(nome, style: TextStyle(color: onTap == null ? kSmorto : kTesto, fontSize: 15, fontWeight: forte ? FontWeight.w700 : FontWeight.w500)),
+      subtitle: completata ? conteggio : null,
+      trailing: completata ? null : conteggio,
+    );
+  }
 }

@@ -1891,7 +1891,13 @@ test("tornei in più lingue: indizi, risposta e caldo/freddo nella lingua del gi
   a.orologio.ora += 10000;
   const sbagliata = (await mossa(de, { azione: "prova", parola: "gipfel" }, "de")).j;
   assert.equal(sbagliata.giusta, false);
-  assert.ok(sbagliata.percentuale > 30, "caldo/freddo tedesco: " + sbagliata.percentuale);
+  // con i punteggi di Mira (eco/affinita_mira.js) vale la stessa regola dell'italiano: parola giudicata = numero
+  // di Mira, altrimenti vettori tedeschi al massimo al 30%; senza punteggi per l'enigma, i vettori com'erano
+  const { gunzipSync } = await import("node:zlib");
+  const mira = JSON.parse(gunzipSync(await readFile(new URL("../data/affinita/mira-de.json.gz", import.meta.url)))).soluzioni[montagna.id];
+  if (mira?.gipfel !== undefined) assert.equal(sbagliata.percentuale, mira.gipfel / 100);
+  else if (mira) assert.ok(sbagliata.percentuale > 0 && sbagliata.percentuale <= 30, "caldo/freddo tedesco: " + sbagliata.percentuale);
+  else assert.ok(sbagliata.percentuale > 30, "caldo/freddo tedesco: " + sbagliata.percentuale);
   assert.equal((await mossa(de, { azione: "prova", parola: "montagna" }, "de")).j.giusta, false, "l'italiano non vale per il tedesco");
   assert.equal((await mossa(de, { azione: "prova", parola: "Berg" }, "de")).j.giusta, true);
   await mossa(it, { azione: "apri" }, "it");

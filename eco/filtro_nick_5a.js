@@ -1,15 +1,16 @@
-import base from './filtro_nick_5a.json' with {type:'json'};
+import {filtro_nick_5a as base} from './cataloghi_lotti_5a.js';
 const chiave='cfg:filtro-nick:v1';
 const catalogo=[...base.vietate,...base.facoltative];
 export async function offensivo(st,nome,precedente) {
   const config=await st.get(chiave) ?? base;
   const n=String(nome).toLowerCase().replace(/[-._0-9]/g,'');
-  if (config.attivo===false) return precedente.test(n);
+  if (base.version!==1 || config.attivo===false) return precedente.test(n);
   return (config.vietate ?? base.vietate).includes(n);
 }
 export async function filtroAdmin(req,st,token) {
   const url=new URL(req.url);
   if(!token || url.searchParams.get('k')!==token) return new Response(null,{status:403});
+  if(base.version!==1) return new Response(null,{status:503});
   if(req.method==='POST'){
     if(req.headers.get('origin')!==url.origin) return new Response(null,{status:403});
     const f=await req.formData().catch(()=>null);

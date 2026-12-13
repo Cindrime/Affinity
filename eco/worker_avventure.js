@@ -1,3 +1,5 @@
+import {programma} from "./posta_programmata_5a.js";
+import {creaControllo,verificaEsterne} from "./velocita_rotte_5a.js";
 import {annuncio} from './annuncio_5a.js';
 import {adminBonus} from './bonus_orario_5a.js';
 import {promemoriaOspite} from './promemoria_ospite_5a.js';
@@ -11,6 +13,21 @@ import {pannello_club} from './limite_club_5a.js';
 import {ripristina} from "./ripristino_regole.js";
 import {pannelloCache} from './cache_pubblica.js';
 import {fraseGiorno} from "./frase_giorno_5a.js";
+import {gestisciLimiti} from './limiti_scritture.js';
+import {parolaSettimana} from './parola_settimana.js';
+import {gestisciRientro} from './bentornato.js';
+import {registroRegole} from './registro_regole.js';
+import {pannelloManutenzione, verificaAvviso, rispostaManutenzione} from './manutenzione.js';
+import {interruttori} from './interruttori_pubblici.js';
+import {versioneMinima} from './versione_minima.js';
+import {pannelloTentativi} from './tentativi_recupero.js';
+import {controllaCorpo} from './dimensione_corpo.js';
+import {accessi} from './accessi_admin.js';
+import {rapportoMonete} from './rapporto_monete.js';
+import {modalitaSettimana} from './modalita_settimana.js';
+import {consiglio} from './enigma_consigliato.js';
+import {durataSessioni} from './durata_sessioni.js';
+import {pannelloSilenzio} from './silenzio.js';
 import {eventi} from "./eventi_5a.js";
 import { diretta } from './sfida_diretta.js';
 const richiestaSfida = u => u.pathname === '/api/admin/sfida-diretta' || (u.pathname.startsWith('/e/') && u.searchParams.has('avvio') && u.searchParams.get('formato') === 'json');
@@ -23,15 +40,20 @@ import { limitaPubbliche } from './limiti_5a.js';
 import { fileMotore } from './motore_lingue.js';
 import { paginaCondivisione } from './condivisione.js';
 import { archivioHttp } from './archivio_affinita.js';
+import { miraHttp } from './affinita_mira.js';
 import principale, { Utenti as Account } from '../worker.js';
+import {salute} from './salute.js';
 import { progresso, registraTappa } from './avventure.js';
 import { rotteAspetto, cronTemi } from './aspetto.js';
+import {registro,osserva} from './registro6.js';
+import { graficaServer } from './grafica_server.js';
 import { copertineCasi, immagineCaso } from './copertine_casi.js';
 import { ricordaLingua } from './diario_lingue.js';
 export { Raccolta, Archivio, Verifica } from '../worker.js';
 export { Aspetto } from './aspetto.js';
 
 const admin = new Map([
+  ['/api/gestione/rapporto-monete', ['GET', 'rapporto-monete']],
   ['/api/gestione/avventura-anteprima', ['GET', 'avventura-anteprima']],
   ['/api/gestione/avventura-importa', ['POST', 'avventura-importa']],
   ['/api/gestione/avventura-enigma-modifica', ['POST', 'avventura-enigma-modifica']],
@@ -47,6 +69,13 @@ function raccolta(env, percorso, corpo) {
 export class Utenti extends Account {
   async fetch(req) {
     const url = new URL(req.url), rotta = url.pathname;
+    if (rotta==="/api/admin/posta-programmata") return programma(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
+    if (rotta==="/limite-rotte-int" && url.hostname==="interno") {
+      this.controlloRotte ??= creaControllo();
+      const s=await this.sessione(req);
+      return await this.controlloRotte(this.ctx.storage,req,url.searchParams.get("rotta"),s?.id,this.adesso())
+        ?? new Response(null,{status:204});
+    }
     if (rotta==="/api/annuncio" || rotta==="/api/admin/annuncio") return annuncio(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
     if (rotta === '/sola-lettura-int') return new Response(null,{status:await solaLettura(this.ctx.storage) ? 423 : 204});
     if (rotta==="/api/admin/ripristino-regole") {
@@ -63,6 +92,20 @@ export class Utenti extends Account {
       return risposta;
     }
     if (rotta==="/api/frase-del-giorno") return fraseGiorno(req,this.ctx.storage,this.adesso());
+    if (rotta==="/api/admin/limiti-scritture") return gestisciLimiti(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
+    if (rotta==="/api/admin/parola-settimana" || rotta==="/api/parola-settimana") return parolaSettimana(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
+    if (rotta==="/api/admin/bentornato") return gestisciRientro(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
+    if (rotta==="/api/admin/registro-regole") return registroRegole(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.env);
+    if (rotta==="/api/interruttori") return interruttori(req,this.ctx.storage,this.env,this.adesso());
+    if (rotta==="/api/admin/versione-minima" || rotta==="/api/versione-minima") return versioneMinima(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
+    if (rotta==="/manutenzione-int" && url.hostname==="interno") return rispostaManutenzione(req,this.ctx.storage,this.adesso());
+    if (rotta==="/api/admin/manutenzione") return pannelloManutenzione(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
+    if (rotta==="/api/admin/tentativi-recupero") return pannelloTentativi(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
+    if (rotta==="/api/admin/accessi-admin" || rotta==="/interno/accesso-pannello") return accessi(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
+    if (rotta==="/api/admin/modalita-settimana" || rotta==="/api/modalita-settimana") return modalitaSettimana(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
+    if (rotta==="/api/admin/enigma-consigliato" || rotta==="/api/enigma-consigliato") return consiglio(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
+    if (rotta==="/api/admin/durata-sessioni") return durataSessioni(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
+    if (rotta==="/api/admin/silenzio") return pannelloSilenzio(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
     if (rotta==="/api/eventi" || rotta==="/api/admin/eventi") return eventi(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
     if (rotta === '/api/admin/bonus-orario') return adminBonus(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     if (rotta === '/api/caso-settimana') return casoSettimana(req,this.ctx.storage,this.env,this.adesso());
@@ -75,13 +118,16 @@ export class Utenti extends Account {
     if (rotta === '/api/admin/badge') return adminBadge(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.env);
     if (richiestaSfida(url)) return diretta(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     const editor = admin.get(rotta), tappa = rotta === '/api/acc/espansione-tappa';
+    if (rotta==='/salute') return salute(req,this.ctx.storage,this.env.ARCHIVIO);
     const catalogo = rotta === '/api/acc/espansioni', rimuovi = rotta === '/api/acc/elimina-account';
+    if (['/api/admin/errori','/interno/errore6'].includes(rotta)) return registro(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     if (!editor && !tappa && !catalogo && !rimuovi) return super.fetch(req);
     if (editor && req.method !== editor[0] || tappa && req.method !== 'POST') return no('Metodo non consentito.', 405);
     const sessione = await this.sessione(req);
     if (editor && !sessione?.u.admin) return no('Solo per gli admin.', 403);
     if (!sessione) return no('Accedi di nuovo.', 401);
     const uid = sessione.id, st = this.ctx.storage;
+    if (rotta==='/api/gestione/rapporto-monete') return rapportoMonete(st,this.adesso());
     if (tappa && (await percorsoUtente(st, uid)).solo.length < 10) return no('Completa prima i dieci enigmi in Solo.', 403);
     if (rimuovi) {
       const r = await super.fetch(req);
@@ -127,29 +173,59 @@ export default {
   async scheduled(event, env, ctx) {
     await principale.scheduled?.(event, env, ctx);
     // ogni giro del cron: al massimo due immagini nuove per i casi Detective (coda a bassa priorità)
-    ctx.waitUntil(copertineCasi(env).catch((e) => console.log('COPERTINE_CASI errore', String(e))));
+    // grafica nuova (eco/grafica_server.js): skin delle feste e copertine dipinte, una volta sola; poi le copertine di Mira
+    // (in fila, non insieme: tutte e due scrivono l'indice delle copertine)
+    ctx.waitUntil(graficaServer(env).catch((e) => console.log('GRAFICA_SERVER errore', String(e)))
+      .then(() => copertineCasi(env)).catch((e) => console.log('COPERTINE_CASI errore', String(e))));
     // temi delle feste della Home (eco/temi_feste.js): si preparano da soli, anche loro in sottofondo
     ctx.waitUntil(cronTemi(env, event.scheduledTime));
   },
   async fetch(req, env, ctx) {
+    if (new URL(req.url).pathname==='/api/admin/errori') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
+    return osserva(req,env,ctx,async()=>{
     const url = new URL(req.url);
     const limitePubblico = limitaPubbliche(req);
     if (limitePubblico) return limitePubblico;
+    if (req.body) { const errore=await controllaCorpo(req); if (errore) return errore; }
     // domini secondari (cindrime.it/.online/.art/.shop e www.cindrime.eu) → cindrime.eu, stesso percorso
     if (url.hostname !== 'cindrime.eu' && /(^|\.)cindrime\.(eu|it|online|art|shop)$/.test(url.hostname)) {
       return Response.redirect('https://cindrime.eu' + url.pathname + url.search, 301);
     }
+    if (url.pathname==='/salute') {
+      try { return await env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req); }
+      catch { return new Response(req.method==='HEAD'?null:JSON.stringify({stato:'degradato',version:1,attivi:[]}),{status:503,headers:{'content-type':'application/json','cache-control':'no-store'}}); }
+    }
     const percorso = url.pathname;
     const blocco = await verificaLettura(req,url,env);
     if (blocco instanceof Response) return blocco;
+    const limiteEsterno=await verificaEsterne(req,url,env);
+    if (limiteEsterno) return limiteEsterno;
     if (percorso.startsWith('/condividi/')) return paginaCondivisione(req, env, percorso);
+    const pausa = await verificaAvviso(req,url,env);
+    if (pausa) return pausa;
+    if (percorso==="/api/admin/posta-programmata") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso==="/api/admin/velocita-rotte") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso==="/api/annuncio" || percorso==="/api/admin/annuncio") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso==="/api/admin/ripristino-regole") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso.startsWith('/condividi/')) return paginaCondivisione(req, env, percorso);
+    if (percorso==="/api/admin/archivio-partite") return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(req);
     if (percorso==="/api/admin/cache/daily") return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(req);
     if (percorso==="/api/admin/cache/eventi" || percorso==="/api/admin/cache/classifica")
       return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso==="/api/frase-del-giorno") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso==="/api/admin/limiti-scritture") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso==="/api/admin/parola-settimana" || percorso==="/api/parola-settimana") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso==="/api/admin/bentornato") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso==="/api/admin/registro-regole") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso==="/api/interruttori") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso==="/api/admin/versione-minima" || percorso==="/api/versione-minima") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso==="/api/admin/manutenzione") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso==="/api/admin/tentativi-recupero") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso==="/api/admin/accessi-admin") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso==="/api/admin/modalita-settimana" || percorso==="/api/modalita-settimana") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso==="/api/admin/enigma-consigliato" || percorso==="/api/enigma-consigliato") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso==="/api/admin/durata-sessioni") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso==="/api/admin/silenzio") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso==="/api/eventi" || percorso==="/api/admin/eventi") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso === '/api/admin/bonus-orario') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     if (percorso === '/api/caso-settimana') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
@@ -171,6 +247,8 @@ export default {
     if (percorso === '/api/affinita/riga') return percentualiHttp(req,env);
     // archivio delle percentuali per l'app, aggiornabile senza build (eco/archivio_affinita.js)
     if (percorso === '/api/affinita/archivio' || percorso.startsWith('/api/affinita/archivio/')) return archivioHttp(req,env,percorso);
+    // punteggi di Mira, uguali nelle 6 lingue (eco/affinita_mira.js)
+    if (percorso === '/api/affinita/mira' || percorso.startsWith('/api/affinita/mira/')) return miraHttp(req,env,percorso);
     // motori caldo/freddo delle altre lingue (eco/motore_lingue.js), scaricati dall'app una volta
     if (percorso.startsWith('/api/motore/') && req.method === 'GET') return fileMotore(env, percorso);
     // copertine e sfondi dei casi Detective, fatti da Mira (eco/copertine_casi.js)
@@ -189,5 +267,6 @@ export default {
     privata.headers.set('Referrer-Policy', 'no-referrer');
     privata.headers.set('X-Content-Type-Options', 'nosniff');
     return privata;
+    });
   },
 };

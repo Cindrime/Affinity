@@ -63,7 +63,9 @@ test("registrazione: il codice parte subito nella lingua del giocatore, conferma
   assert.equal((await a.chiama("/api/acc/email-codice", { token: g.token, corpo: {} })).status, 400);
   assert.equal(inviate.length, 1);
   assert.equal((await a.chiama("/api/acc/io", { token: g.token })).j.profilo.emailConfermata, true);
-  assert.equal((await a.chiama("/api/acc/regali", { token: g.token })).j.regali.length, 1);
+  const conSaluto = (await a.chiama("/api/acc/regali", { token: g.token })).j.regali;
+  assert.deepEqual(conSaluto.map(m=>m.monete),[100,0]);
+  assert.equal(conSaluto[1].id,"benvenuto-v1");
 
   // anche se un giorno l'email va confermata di nuovo, il premio non torna
   const u = await st.get("u:" + g.id); delete u.emailConfermata; await st.put("u:" + g.id, u);
@@ -73,7 +75,7 @@ test("registrazione: il codice parte subito nella lingua del giocatore, conferma
   assert.doesNotMatch(inviate[1].text, /monete/);
   const ok2 = await a.chiama("/api/acc/email-conferma", { token: g.token, corpo: { codice: codiceDa(inviate[1]) } });
   assert.equal(ok2.j.premio, 0);
-  assert.equal((await a.chiama("/api/acc/regali", { token: g.token })).j.regali.length, 1);
+  assert.deepEqual((await a.chiama("/api/acc/regali", { token: g.token })).j.regali,conSaluto);
 });
 
 test("con il saldo sul server il premio entra nel registro delle monete come «email-confermata»", async () => {

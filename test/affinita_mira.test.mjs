@@ -1,0 +1,74 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { gunzipSync } from "node:zlib";
+import { miraHttp, percentualeConMira, applica, LINGUE_MIRA, fileMira } from "../eco/affinita_mira.js";
+
+// Punteggi di Mira uguali in tutte le 6 lingue (eco/affinita_mira.js, data/affinita/mira-<lingua>.json.gz)
+const root = new URL("../", import.meta.url);
+const leggi = async (l) => JSON.parse(gunzipSync(await readFile(new URL(`data/affinita/mira-${l}.json.gz`, root))));
+const assets = { fetch: async (req) => { try { return new Response(await readFile(new URL(new URL(req.url).pathname.slice(1), root))); } catch { return new Response(null, { status: 404 }); } } };
+const aspetto = (valore) => ({ idFromName: () => "aspetto", get: () => ({ fetch: async () => Response.json({ regole: valore == null ? {} : { "funzioni.affinita_mira": { valore } } }) }) });
+const chiedi = (env, p) => miraHttp(new Request("https://cindrime.eu" + p), env, p);
+
+test("Affinità di Mira: stessa coppia, stesso numero in tutte le lingue", async () => {
+  const it = await leggi("it");
+  let n = 0;
+  for (const l of LINGUE_MIRA.slice(1)) {
+    const f = await leggi(l);
+    assert.equal(f.versione, it.versione);
+    assert.equal(f.tetto, it.tetto);
+    for (const [id, parole] of Object.entries(f.soluzioni)) {
+      for (const [w, v] of Object.entries(parole)) {
+        assert.equal(v, it.soluzioni[id][f.origine[id][w]], `${l} ${id} ${w}`);
+        n++;
+      }
+    }
+  }
+  assert.ok(n > 0);
+});
+
+test("Affinità di Mira: manifesto e file uguali per tutte le lingue, interruttore unico", async () => {
+  const acceso = { ASSETS: assets, ASPETTO: aspetto(null) }, spento = { ASSETS: assets, ASPETTO: aspetto(false) };
+  const ja = await (await chiedi(acceso, "/api/affinita/mira")).json();
+  assert.equal(ja.acceso, true);
+  assert.deepEqual(ja.lingue, LINGUE_MIRA);
+  for (const l of LINGUE_MIRA) {
+    const r = await chiedi(acceso, "/api/affinita/mira/" + l);
+    assert.equal(r.status, 200);
+    const j = await r.json();
+    assert.equal(j.versione, ja.versione); assert.equal(j.lingua, l);
+    assert.equal((await chiedi(spento, "/api/affinita/mira/" + l)).status, 404);
+  }
+  const js = await (await chiedi(spento, "/api/affinita/mira")).json();
+  assert.equal(js.acceso, false);
+  assert.equal((await chiedi(acceso, "/api/affinita/mira/xx")).status, 404);
+  // se manca anche una sola lingua non si accende nessuna (niente lingue privilegiate)
+  const senzaDe = { ASSETS: { fetch: (req) => new URL(req.url).pathname.endsWith("mira-de.json.gz") ? new Response(null, { status: 404 }) : assets.fetch(req) }, ASPETTO: aspetto(null) };
+  assert.equal((await (await chiedi(senzaDe, "/api/affinita/mira")).json()).acceso, false);
+});
+
+test("Affinità di Mira: tornei con la stessa regola dell'app in ogni lingua", async () => {
+  const acceso = { ASSETS: assets, ASPETTO: aspetto(null) }, spento = { ASSETS: assets, ASPETTO: aspetto(false) };
+  const it = await fileMira(acceso, "it"), de = await fileMira(acceso, "de");
+  const id = Object.keys(de.soluzioni).find((x) => Object.keys(de.soluzioni[x]).length);
+  const [w, v] = Object.entries(de.soluzioni[id])[0];
+  const italiana = de.origine[id][w];
+  assert.equal(await percentualeConMira(acceso, "de", id, w, 3), v / 100);
+  assert.equal(await percentualeConMira(acceso, "it", id, italiana, 3), v / 100);
+  assert.equal(await percentualeConMira(spento, "de", id, w, 3), 3);
+  // parola non giudicata: base × scala, al massimo il tetto (30%)
+  assert.equal(applica(de, id, "zzz-non-giudicata", 95), 28.5);
+  assert.equal(applica(it, id, "zzz-non-giudicata", 95), 30);
+  assert.equal(applica(it, "enigma-senza-punteggi", "x", 95), 95);
+});
+
+test("Affinità di Mira: parole nuove (rucola) valgono come l'equivalente se Mira non le ha giudicate", async () => {
+  const { equivalenteMira } = await import("../eco/affinita_mira.js");
+  const p = { soluzioni: { e1: { zzrucola: 4321 } }, nuove: { zzrucola: "insalata" }, scala: 1, tetto: 30 };
+  assert.equal(equivalenteMira(p, "e1", "zzrucola"), null); // giudicata: punteggio di Mira
+  assert.equal(applica(p, "e1", "zzrucola", null), 43.21);
+  assert.equal(equivalenteMira(p, "e2", "zzrucola"), "insalata"); // non giudicata: come «insalata»
+  assert.equal(equivalenteMira(p, "e2", "cane"), null); // parola del vocabolario: nessun cambio
+  assert.equal(equivalenteMira(null, "e2", "zzrucola"), null); // interruttore spento
+});

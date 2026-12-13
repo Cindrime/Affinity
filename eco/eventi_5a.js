@@ -1,5 +1,7 @@
 import {lettura,invalida} from './cache_pubblica.js';
-import base from "./eventi_5a.json" with {type:"json"};
+import {salvaRegole} from './registro_regole.js';
+import {erroreRotta} from './errore_rotta.js';
+import {baseEventi as base} from './basi_interruttori_5a.js';
 import {FESTE,romaGiorno} from "./temi_feste.js";
 import {TETTO_GUADAGNI_GIORNO,TETTO_MONETE_PARTITE_GIORNO} from "./config.js";
 
@@ -44,20 +46,22 @@ function pannello(c,g) {
 
 export async function eventi(req,st,token,ora) {
   const url=new URL(req.url), admin=url.pathname==="/api/admin/eventi";
-  if (admin && (!token || url.searchParams.get("k")!==token)) return new Response(null,{status:403});
+  if (admin && (!token || url.searchParams.get("k")!==token)) return erroreRotta(403);
   if (admin && req.method==="POST") {
-    if (req.headers.get("origin")!==url.origin) return new Response(null,{status:403});
+    if (req.headers.get("origin")!==url.origin) return erroreRotta(403);
     const f=await req.formData().catch(()=>null);
     if (!f || !await st.transaction(async tx=>{
       const c=aggiorna(await tx.get(key)||base,f);
       if (!c) return false;
-      await tx.put(key,c);
+      const stati=x=>({attivo:x.attivo,...Object.fromEntries((x.eventi??[]).map((e,i)=>['evento'+i,e.attivo]))});
+      const defaultEventi=Object.fromEntries(c.eventi.map((e,i)=>['evento'+i,false]));
+      await salvaRegole(tx,key,c,'calendario',{attivo:false,...defaultEventi},x=>stati(x.eventi?x:base));
       return true;
-    })) return new Response("Controlla codice, sei nomi, date e premio.",{status:400});
+    })) return erroreRotta(400);
     invalida(st,"eventi");
     return new Response(null,{status:303,headers:{location:req.url,"referrer-policy":"no-referrer"}});
   }
-  if (req.method!=="GET") return new Response(null,{status:405});
+  if (req.method!=="GET") return erroreRotta(405);
   const g=romaGiorno(new Date(ora));
   const slot=admin ? null : await lettura(st,"eventi","calendario",g,ora);
   const headers={"cache-control":"no-store"};

@@ -1,4 +1,22 @@
-# Punteggi di affinità dati da Mira (prova su 20 soluzioni) — PROVVISORI
+# Punteggi di affinità dati da Mira — uguali nelle 6 lingue
+
+## Come funziona nel gioco (13/12/2026, PR 418)
+- Mira giudica una volta le coppie italiane: le 423 soluzioni del catalogo (più le 20 di prova) × 130 parole vicine
+  (`candidati_catalogo.mjs`) + 40 parole che Mira stessa elenca. Punteggio = 0,542 C + 0,385 R + 0,010 K + 0,063 F.
+- Le coppie sospette (punteggio alto senza nessun segnale nei dati, `sospette.mjs`, o lettere in comune con la
+  soluzione) si richiedono a Mira con «sì/no»: le «no» scendono al 5% (montagna/forchetta, calcio/calzino).
+- Mira traduce le parole italiane (≥ 40%) in en, es, pt-BR, fr, de: la parola tradotta prende **lo stesso numero**
+  (albero/pino 96 = tree/pine 96). Controllo: le traduzioni delle soluzioni si confrontano con quelle degli enigmi.
+- `applica.mjs` scrive `data/affinita/mira-<lingua>.json.gz` (una versione per tutte le lingue, per enigma).
+- App e tornei usano la stessa regola (`eco/affinita_mira.js`, `packages/motore_gioco/lib/src/mira.dart`):
+  parola giudicata = numero di Mira; altre parole dello stesso enigma = motore di base × scala (1 in italiano,
+  0,3 nelle altre) al massimo 30%; enigmi senza punteggi = come prima.
+- L'app scarica il file della sua lingua da `GET /api/affinita/mira/<lingua>`; interruttore unico «Affinità di Mira»
+  (pannello › Interruttori): spento = tutte le lingue come prima. Il server lo accende solo se ci sono tutte e 6.
+- Pod: `avvia_pod.sh` (llama.cpp + Mira base + `mira_catalogo.py`); dati via exec-pod: `mira_catalogo.py --pacchetto`
+  → `spacchetta.py`, `--traduzioni` per le lingue. Prove: `prova.mjs`, `test/affinita_mira.test.mjs`, `mira_test.dart`.
+
+# Prova su 20 soluzioni (13/12, prima del catalogo intero)
 
 Mira (Qwen4-35B-A3B Q4_K_M, **modello base senza adattatore**) assegna a ogni parola candidata i 4 criteri del
 documento «Motore di affinità» (C contestuale-semantico, R relazionale, K concettuale, F famiglia, 0-100);

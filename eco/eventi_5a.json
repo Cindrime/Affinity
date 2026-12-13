@@ -1,9 +1,33 @@
 {
-  "versione": 1,
+  "versione": 1, "version": 1,
   "attivo": false,
   "eventi": [{
     "id": "notte-stelle", "attivo": false,
     "nome": {"it":"Notte delle stelle","en":"Starry Night","es":"Noche de estrellas","fr":"Nuit étoilée","de":"Sternennacht","pt-BR":"Noite estrelada"},
     "dal":"2027-08-10","al":"2027-08-15","tema":"ferragosto","modalita":"Daily","premio":1
+  }, {
+    "id": "natale", "attivo": false,
+    "nome": {"it": "Natale tra le stelle", "en": "Christmas among the stars", "es": "Navidad entre estrellas", "fr": "Noël sous les étoiles", "de": "Weihnachten unter Sternen", "pt-BR": "Natal entre as estrelas"},
+    "dal": "2026-12-24", "al": "2026-12-26", "tema": "natale", "modalita": "Daily", "premio": 1
+  }, {
+    "id": "capodanno", "attivo": false,
+    "nome": {"it": "Conto alla rovescia", "en": "New Year Countdown", "es": "Cuenta atrás de Año Nuevo", "fr": "Compte à rebours du Nouvel An", "de": "Silvester-Countdown", "pt-BR": "Contagem regressiva de Ano-Novo"},
+    "dal": "2026-12-31", "al": "2027-01-01", "tema": "capodanno", "modalita": "Party", "premio": 1
+  }, {
+    "id": "pasqua", "attivo": false,
+    "nome": {"it": "Il mistero di Pasqua", "en": "The Easter Mystery", "es": "El misterio de Pascua", "fr": "Le mystère de Pâques", "de": "Das Osterrätsel", "pt-BR": "O mistério da Páscoa"},
+    "dal": "2027-03-28", "al": "2027-03-29", "tema": "pasqua", "modalita": "Detective", "premio": 1
+  }, {
+    "id": "estate", "attivo": false,
+    "nome": {"it": "Enigmi sotto il sole", "en": "Puzzles in the Sun", "es": "Acertijos al sol", "fr": "Énigmes au soleil", "de": "Rätsel in der Sonne", "pt-BR": "Enigmas ao sol"},
+    "dal": "2027-08-16", "al": "2027-08-20", "tema": "ferragosto", "modalita": "Solo", "premio": 1
+  }, {
+    "id": "halloween", "attivo": false,
+    "nome": {"it": "Il caso di Halloween", "en": "The Halloween Case", "es": "El caso de Halloween", "fr": "L’affaire d’Halloween", "de": "Der Halloween-Fall", "pt-BR": "O caso de Halloween"},
+    "dal": "2027-10-30", "al": "2027-10-31", "tema": "halloween", "modalita": "Detective", "premio": 1
+  }, {
+    "id": "compleanno-prova", "attivo": false,
+    "nome": {"it": "Buon compleanno, Allusive!", "en": "Happy birthday, Allusive!", "es": "¡Feliz cumpleaños, Allusive!", "fr": "Joyeux anniversaire, Allusive !", "de": "Alles Gute zum Geburtstag, Allusive!", "pt-BR": "Feliz aniversário, Allusive!"},
+    "dal": "2027-11-25", "al": "2027-11-25", "tema": "capodanno", "modalita": "Party", "premio": 1
   }]
 }

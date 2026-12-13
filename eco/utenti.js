@@ -1,5 +1,8 @@
 import {bonusOrario} from './bonus_orario_5a.js';
-import {calendario} from "./fasce_tornei.js";
+import {calendario, orariLocali} from "./fasce_tornei.js";
+import {messaggiFasce} from './stati_fasce.js';
+
+import {salvaRegole} from './registro_regole.js';
 import { conta, piazzamento } from "./badge_6a.js";
 // Lato Utenti (account): saldo del server, espansioni comprate e tornei online.
 // cx = { st, ora, token, uid, nick, rac(percorso, corpo?) }  — rac parla con la Raccolta con la chiave interna.
@@ -8,6 +11,7 @@ import { enigmi as catalogo, rispostaEsatta, inLingua, linguaValida } from "./pe
 const lgDi = (t, uid) => (t.lingue && t.lingue[uid]) || "it";
 import { percentualeTorneo, taraturaPrivata } from "./affinita.js";
 import { percentualeLingua } from "./motore_lingue.js";
+import { percentualeConMira, parolaNuovaMira } from "./affinita_mira.js";
 import {QUOTA_QUALIFICAZIONE, POSTI_QUALIFICAZIONE, prenotazione,
   ingressoGratis, rimborsaQualificazione, premiaQualificazione} from "./qualificazioni.js";
 import {regolaSerie, riservaSerie, nuovaSerie, chiudiManche} from "./serie_torneo.js";
@@ -463,16 +467,22 @@ export async function tornei(cx) {
   const ticket = await ticketWeekend(st, uid, ora);
   const f = await calendarioFinale(st, ora), prenotata = out.find(t => t.id === f.id);
   const finale = {...f, iscritto: !!prenotata?.iscritto, aperta: !!f.id && (!prenotata || prenotata.stato === "iscrizioni" && prenotata.posti < prenotata.capienza)};
-  const orari = (await calendario(st,ora,cx.fuso));
+  const orari = await orariLocali(st, await calendario(st,ora,cx.fuso), cx.fuso);
   const scelta = orari[0] ? await st.get(prenotazione(orari[0].settimana,uid)) : null;
   const qualifica = {quota: await st.get(ingressoGratis(uid)) ? 0 : QUOTA_QUALIFICAZIONE, scelta,
     fasce:orari.map(f=>({...f, tabelloni:out.filter(t=>t.fascia===f.fascia && t.stato==="iscrizioni")}))};
+  await messaggiFasce(st,qualifica,ora,cx.lingua);
   const premio = await st.get("podio-circuito:" + uid);
   const m = calendarioMondiale(ora), tab = out.find(t=>t.id===m.id);
   const mondiale = {...m, iscritto:!!tab?.iscritto, disponibile:!!premio?.mondiali?.some(id=>!premio.utilizzati?.[id]),
     aperta: !tab || tab.stato === "iscrizioni" && tab.posti < tab.capienza};
   return J({ regole, capienze, capienzePer: C.CAPIENZE, dettaglio: C.regolePubbliche(), versione: C.ECO_VERSIONE, tornei: out, scritture: await scrittureAttive(st),
-    regoleGioco: REGOLE_PUBBLICHE, circuito_annuale: { ticket_settimanali: ticket, finale, mondiale, premio, qualifica }, partite_live });
+    regoleGioco: await regoleTorneo(st), circuito_annuale: { ticket_settimanali: ticket, finale, mondiale, premio, qualifica }, partite_live });
+}
+const partePieno = async st => (await st.get("cfg:torneo-pieno:v1"))?.attivo !== false;
+async function regoleTorneo(st) {
+  if (await partePieno(st)) return REGOLE_PUBBLICHE;
+  return REGOLE_PUBBLICHE.map(r=>r.replace("il torneo parte appena è pieno; ", ""));
 }
 export const REGOLE_PUBBLICHE = [
   "Gli enigmi li sceglie il server; nessuno vede la soluzione prima di aver finito il proprio enigma.",
@@ -734,6 +744,7 @@ export async function avanza(cx, id) {
     if (t.stato === "iscrizioni") {
       const pieno = t.iscritti.length >= t.capienza, scaduto = ora >= Date.parse(t.iscrizioniFino);
       if (!scaduto && (t.finaleCircuito || t.mondiale || t.qualificazione || !pieno)) return;
+      if (!scaduto && !await partePieno(txn)) return;
       if (scaduto && t.rivaliAmmessi && t.visibilita==="pubblico" && t.iscritti.length)
         await completaIscrizioni(txn,t,ora);
       if (!pieno && t.iscritti.length < C.MINIMO_PARTENZA[t.formato]) {
@@ -1072,7 +1083,7 @@ export async function torneoStato(cx, b) {
   if (b.lingua && t.iscritti.some((x) => x.id === uid) && lgDi(t, uid) !== linguaValida(b.lingua))
     t = await st.transaction(async (txn) => { const x = await txn.get(TK(t0.id)); x.lingue = { ...(x.lingue || {}), [uid]: linguaValida(b.lingua) }; await txn.put(TK(t0.id), x); return x; });
   if (t.visibilita === "party" && t.creatore !== uid && !t.iscritti.some((x) => x.id === uid) && String(b.codice || "").toUpperCase() !== t.codice) return no("Torneo privato.", 403);
-  return J({ torneo: await vistaPersonale(st, t, uid, ora, b.storicoSerie === true), regole: REGOLE_PUBBLICHE });
+  return J({ torneo: await vistaPersonale(st, t, uid, ora, b.storicoSerie === true), regole: await regoleTorneo(st) });
 }
 export async function torneoMossa(cx, b) {
   const { st, uid, ora } = cx;
@@ -1097,8 +1108,13 @@ export async function torneoMossa(cx, b) {
         bersaglio = e.parola;
         try {
           // nelle altre lingue il caldo/freddo viene dal motore di quella lingua (eco/motore_lingue.js)
-          percentuale = v !== e ? await percentualeLingua(cx.env, lg, v.parola, parola)
-            : await percentualeTorneo(cx.env, bersaglio, parola.normalize("NFC").toLowerCase(), {obbligatoria: !!taraturaPrivata(cx.env)});
+          // parola nuova di Mira non giudicata per questo enigma (es. «rucola»): conta come il suo equivalente
+          const lm = v !== e ? lg : "it", pn = parola.normalize("NFC").toLowerCase().trim();
+          const pb = await parolaNuovaMira(cx.env, lm, e.id, pn) || pn;
+          percentuale = v !== e ? await percentualeLingua(cx.env, lg, v.parola, pb)
+            : await percentualeTorneo(cx.env, bersaglio, pb, {obbligatoria: !!taraturaPrivata(cx.env)});
+          // punteggi di Mira, stessa regola in tutte le lingue (eco/affinita_mira.js)
+          percentuale = await percentualeConMira(cx.env, lm, e.id, pb, percentuale);
         } catch { return no("Percentuale temporaneamente indisponibile. Riprova.", 503); }
       }
     }
@@ -1225,7 +1241,7 @@ export async function adminEconomia(cx, b) {
     if (vuole && b.conferma !== "ATTIVA") return no("Per attivare scrivi conferma: «ATTIVA». Fallo solo dopo la verifica completa.");
     cfg.scritture = vuole;
     cfg.audit = [...(cfg.audit || []), { t: iso(ora), chi: cx.nick || "admin", scritture: vuole, nota: String(b.nota || "").slice(0, 200) }].slice(-50);
-    await st.put("cfg:eco", cfg);
+    await st.transaction(tx=>salvaRegole(tx,"cfg:eco", cfg,'economia',{scritture:false}));
   }
   let giocatore = null;
   if (b.nick) {

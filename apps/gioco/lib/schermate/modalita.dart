@@ -1428,6 +1428,7 @@ class SchermataStorico extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = gioco.progressi.storico;
+    final localizzazioni = MaterialLocalizations.of(context);
     return Scaffold(
       body: Cosmo(scena: 'osservatorio', 
         child: SafeArea(
@@ -1448,7 +1449,12 @@ class SchermataStorico extends StatelessWidget {
                       itemBuilder: (_, i) {
                         final x = l[i];
                         final vinta = x['r'] == true;
-                        final quando = (x['q'] ?? '').toString().replaceFirst('T', ' ');
+                        final quando = (x['q'] ?? '').toString();
+                        final data = DateTime.tryParse(quando);
+                        final dataOra = data == null
+                            ? quando.replaceFirst('T', ' ')
+                            : '${localizzazioni.formatCompactDate(data)}\n'
+                                '${localizzazioni.formatTimeOfDay(TimeOfDay.fromDateTime(data), alwaysUse24HourFormat: true)}';
                         return Container(
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
@@ -1469,7 +1475,7 @@ class SchermataStorico extends StatelessWidget {
                                     style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                               ]),
                             ),
-                            Text(quando.length >= 16 ? '${quando.substring(8, 10)}/${quando.substring(5, 7)}\n${quando.substring(11, 16)}' : quando,
+                            Text(dataOra,
                                 textAlign: TextAlign.right, style: const TextStyle(color: kSmorto, fontSize: 11.5)),
                           ]),
                         );

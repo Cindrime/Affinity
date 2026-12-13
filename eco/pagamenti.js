@@ -1,3 +1,4 @@
+import {salvaRegole} from './registro_regole.js';
 // Acquisti con soldi veri (App Store), dicembre 2026.
 // Il telefono manda solo l'ID della transazione; il server chiede ad Apple (App Store Server API) i dettagli firmati
 // e accredita monete o accesso ad Aethra una sola volta per transazione. Niente si fida di quello che dice il telefono.
@@ -215,7 +216,7 @@ export async function admin(cx, b) {
   if (b.sandbox != null) c.sandbox = !!b.sandbox;
   if (b.attivi != null || b.sandbox != null) {
     c.audit = [...(c.audit || []), { t: iso(ora), chi: cx.nick, attivi: c.attivi, sandbox: c.sandbox }].slice(-50);
-    await st.put("cfg:pagamenti", c);
+    await st.transaction(tx=>salvaRegole(tx,"cfg:pagamenti",c,"pagamenti",{attivi:false,sandbox:false}));
   }
   return J({ ...c, configurato: configurato(cx.env) });
 }

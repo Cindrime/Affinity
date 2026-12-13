@@ -31,7 +31,11 @@ class PremioStudio {
   final int soglia;
   /// Grafica nuova: immagine fuori dalla cartella Studio.
   final String? percorso;
-  const PremioStudio(this.id, this.categoria, this._nome, this.rarita, this.misura, this.soglia, {this.percorso});
+  /// Premi speciali (cornici delle feste e speciali, 13/12/2026): come si ottiene, al posto della misura,
+  /// e quando è tuo (se null vale la misura).
+  final String? comeFisso;
+  final bool Function(Progressi)? vale;
+  const PremioStudio(this.id, this.categoria, this._nome, this.rarita, this.misura, this.soglia, {this.percorso, this.comeFisso, this.vale});
   /// Nome e rarità nella lingua del giocatore (`rarita` resta in italiano: decide colori e prezzi).
   String get nome => tr(_nome);
   /// Il nome italiano, per i cataloghi che lo traducono da sé.
@@ -49,10 +53,10 @@ class PremioStudio {
 
   /// Quanto manca: il valore attuale della misura.
   int valore(Progressi p) => valoreMisura(p, misura);
-  bool vinto(Progressi p) => valore(p) >= soglia;
+  bool vinto(Progressi p) => vale != null ? p.posseduti.contains(id) || vale!(p) : valore(p) >= soglia;
   double avanzamento(Progressi p) => (valore(p) / soglia).clamp(0, 1).toDouble();
 
-  String get come => switch (misura) {
+  String get come => comeFisso != null ? tr(comeFisso!) : switch (misura) {
         Misura.risolti => soglia == 1 ? tr('Risolvi il tuo primo enigma') : tr('Risolvi {n} enigmi', {'n': soglia}),
         Misura.serie => soglia == 1 ? tr('Risolvi il Daily') : tr('Daily risolto {n} giorni di fila', {'n': soglia}),
         Misura.perfetti => soglia == 1 ? tr('Un colpo perfetto (primo tentativo, primo indizio)') : tr('{n} colpi perfetti', {'n': soglia}),
@@ -114,6 +118,10 @@ const _trofei = <(Misura, int)>[
 const livelliStudio = [2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 23, 26, 29, 32, 35, 38, 41, 44, 48, 52, 56, 60, 65, 70, 80, 90, 95, 99];
 
 /// Prezzo in negozio per rarità (Leggendaria, Mitica e Infinity solo col livello: null).
+/// Prezzo in monete di un premio Studio: le cornici delle feste e speciali non si comprano.
+int? prezzoPremio(PremioStudio x) => x.comeFisso != null ? null : prezzoStudio(x.rarita);
+/// Cosa serve per sbloccare un premio Studio che non si compra.
+String requisitoPremio(PremioStudio x) => x.comeFisso != null ? x.come : tr('Si sblocca al livello {soglia}', {'soglia': x.soglia});
 int? prezzoStudio(String r) => switch (r) { 'Comune' => 300, 'Non comune' => 450, 'Rara' => 600, 'Epica' => 900, _ => null };
 
 String _n(int i) => (i + 1).toString().padLeft(2, '0');
@@ -155,7 +163,45 @@ const _corniciNuove = [
   PremioStudio('cornice_alata', 'cornici', 'Alata', 'Rara', Misura.livello, 35, percorso: 'assets/grafica/cornici/cornice_alata.png'),
   PremioStudio('cornice_luna', 'cornici', 'Falce di luna', 'Epica', Misura.livello, 40, percorso: 'assets/grafica/cornici/cornice_luna.png'),
   PremioStudio('cornice_cristallo', 'cornici', 'Cristallo', 'Epica', Misura.livello, 60, percorso: 'assets/grafica/cornici/cornice_cristallo.png'),
+  // Cornici delle feste e speciali (lotto 14, collegate il 13/12/2026): non si comprano. Quelle delle feste
+  // diventano tue giocando una partita mentre la festa è in corso (CorniciSpeciali.dopoPartita).
+  ...corniciFeste,
+  PremioStudio('cornice_detective', 'cornici', 'Detective', 'Epica', Misura.livello, 0,
+      percorso: 'assets/grafica/cornici/cornice_detective.png', comeFisso: 'Concludi 3 casi Detective', vale: _corniceDetective),
+  PremioStudio('cornice_pioniere', 'cornici', 'Pioniere', 'Leggendaria', Misura.livello, 0,
+      percorso: 'assets/grafica/cornici/cornice_pioniere.png', comeFisso: 'Gioca ad Allusive dal primo mese', vale: _cornicePioniere),
+  PremioStudio('cornice_campione_mondiale', 'cornici', 'Campione mondiale', 'Infinity', Misura.livello, 0,
+      percorso: 'assets/grafica/cornici/cornice_campione_mondiale.png', comeFisso: 'Primo nella classifica mondiale', vale: _corniceCampione),
 ];
+
+/// Le feste del calendario dei temi (eco/temi_feste.js) che hanno una cornice: id della festa → cornice.
+const corniciFesta = {
+  'natale': 'cornice_natale', 'capodanno': 'cornice_capodanno', 'sanvalentino': 'cornice_san_valentino',
+  'carnevale': 'cornice_carnevale', 'pasqua': 'cornice_pasqua', 'ferragosto': 'cornice_ferragosto', 'halloween': 'cornice_halloween',
+};
+const corniciFeste = [
+  PremioStudio('cornice_natale', 'cornici', 'Natale', 'Rara', Misura.livello, 0,
+      percorso: 'assets/grafica/cornici/cornice_natale.png', comeFisso: 'Gioca una partita durante le feste di Natale', vale: _cornicePosseduta),
+  PremioStudio('cornice_capodanno', 'cornici', 'Capodanno', 'Rara', Misura.livello, 0,
+      percorso: 'assets/grafica/cornici/cornice_capodanno.png', comeFisso: 'Gioca una partita a Capodanno', vale: _cornicePosseduta),
+  PremioStudio('cornice_san_valentino', 'cornici', 'San Valentino', 'Rara', Misura.livello, 0,
+      percorso: 'assets/grafica/cornici/cornice_san_valentino.png', comeFisso: 'Gioca una partita a San Valentino', vale: _cornicePosseduta),
+  PremioStudio('cornice_carnevale', 'cornici', 'Carnevale', 'Rara', Misura.livello, 0,
+      percorso: 'assets/grafica/cornici/cornice_carnevale.png', comeFisso: 'Gioca una partita a Carnevale', vale: _cornicePosseduta),
+  PremioStudio('cornice_pasqua', 'cornici', 'Pasqua', 'Rara', Misura.livello, 0,
+      percorso: 'assets/grafica/cornici/cornice_pasqua.png', comeFisso: 'Gioca una partita a Pasqua', vale: _cornicePosseduta),
+  PremioStudio('cornice_ferragosto', 'cornici', 'Ferragosto', 'Rara', Misura.livello, 0,
+      percorso: 'assets/grafica/cornici/cornice_ferragosto.png', comeFisso: 'Gioca una partita a Ferragosto', vale: _cornicePosseduta),
+  PremioStudio('cornice_halloween', 'cornici', 'Halloween', 'Rara', Misura.livello, 0,
+      percorso: 'assets/grafica/cornici/cornice_halloween.png', comeFisso: 'Gioca una partita ad Halloween', vale: _cornicePosseduta),
+];
+
+// Le cornici speciali sono tue quando sono tra i posseduti (le dà il gioco, il server o un regalo dell'admin)
+// oppure quando hai già il premio della Bacheca che racconta la stessa impresa.
+bool _cornicePosseduta(Progressi p) => false;
+bool _corniceDetective(Progressi p) => p.posseduti.contains('cornice_detective') || p.posseduti.contains('medaglia_detective_esperto');
+bool _cornicePioniere(Progressi p) => p.posseduti.contains('cornice_pioniere') || p.posseduti.contains('medaglia_pioniere');
+bool _corniceCampione(Progressi p) => p.posseduti.contains('cornice_campione_mondiale') || p.posseduti.contains('trofeo_primo_mondiale');
 final premiRitratti = [
   for (var i = 0; i < 30; i++) PremioStudio('ritratto_studio_${_n(i)}', 'avatar', _nomiAvatar[i], _rarita[i], Misura.livello, livelliStudio[i]),
   ..._studio6('ritratto_studio', 'avatar', _nomi6A, (_) => Misura.livello, _rRitratti),

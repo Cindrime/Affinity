@@ -3,7 +3,10 @@ import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, Tar
 import 'package:sign_in_with_apple/sign_in_with_apple.dart' show SignInWithAppleButton, SignInWithAppleButtonStyle;
 import '../widget/marchio.dart';
 import '../widget/google_web_stub.dart' if (dart.library.js_interop) '../widget/google_web.dart';
+import 'dart:async' show Timer;
 import 'package:flutter/material.dart';
+import '../servizi/aspetto_remoto.dart';
+import '../servizi/grafica_nuova.dart';
 import '../servizi/account.dart' show kGoogleWebClientId;
 import '../servizi/dati.dart';
 import '../tema.dart';
@@ -33,8 +36,26 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
   String? _errore, _statoNick, _erroreGoogle;
   bool _nickOk = false, _occupato = false, _vedi = false, _googleOccupato = false;
 
+  /// Grafica nuova (benvenuto_1-3, 13/12/2026): nella scelta iniziale lo sfondo passa piano tra le tre
+  /// scene di Allusive. Interruttore `funzioni.benvenuto_scene` (spento = lo sfondo di sempre).
+  static const _scene = ['assets/grafica/benvenuto/benvenuto_1.jpg', 'assets/grafica/benvenuto/benvenuto_2.jpg', 'assets/grafica/benvenuto/benvenuto_3.jpg'];
+  late final _sceneOk = AspettoRemoto.funzione('benvenuto_scene') ? [for (final x in _scene) if (GraficaNuova.c(x)) x] : const <String>[];
+  var _scena = 0;
+  Timer? _giro;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_sceneOk.length > 1) {
+      _giro = Timer.periodic(const Duration(seconds: 7), (_) {
+        if (mounted && _fase == _Fase.scelta) setState(() => _scena = (_scena + 1) % _sceneOk.length);
+      });
+    }
+  }
+
   @override
   void dispose() {
+    _giro?.cancel();
     _nick.dispose();
     _email.dispose();
     _password.dispose();
@@ -398,7 +419,8 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: kInchiostro,
         resizeToAvoidBottomInset: true,
-        body: Cosmo(scena: 'accesso', 
+        body: Cosmo(scena: 'accesso',
+          sfondo: _fase == _Fase.scelta && _sceneOk.isNotEmpty ? _sceneOk[_scena] : null,
           intensitaNebulosa: .56,
           accento: kViola,
           child: SafeArea(

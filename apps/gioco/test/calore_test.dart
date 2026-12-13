@@ -7,6 +7,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('col Risparmio energetico o col telefono caldo la grafica diventa Eco, poi torna alla scelta', () async {
+    GraficaVfx.tiepidoEco.value = false; // interruttore «Protezione dal calore» spento: comportamento di prima
     await GraficaVfx.imposta(QualitaVfx.ultra);
     expect(GraficaVfx.qualita.value, QualitaVfx.ultra);
     GraficaVfx.simula(calore: 1);
@@ -24,6 +25,24 @@ void main() {
     GraficaVfx.simula(calore: 1);
     expect(GraficaVfx.qualita.value, QualitaVfx.standard, reason: 'tiepido non tocca Standard');
     GraficaVfx.simula();
+    GraficaVfx.tiepidoEco.value = true;
+  });
+
+  test('«Protezione dal calore» accesa (predefinita): già da tiepido la grafica diventa Eco, poi torna', () async {
+    expect(GraficaVfx.tiepidoEco.value, isTrue, reason: 'acceso di default');
+    await GraficaVfx.imposta(QualitaVfx.standard);
+    GraficaVfx.simula(calore: 1);
+    expect(GraficaVfx.qualita.value, QualitaVfx.eco);
+    expect(GraficaVfx.protezione.value, isNotNull);
+    expect(GraficaVfx.scelta.value, QualitaVfx.standard, reason: 'la scelta del giocatore non cambia');
+    // l'admin spegne l'interruttore mentre il telefono è tiepido: si torna subito alla grafica scelta
+    GraficaVfx.tiepidoEco.value = false;
+    expect(GraficaVfx.qualita.value, QualitaVfx.standard);
+    GraficaVfx.tiepidoEco.value = true;
+    expect(GraficaVfx.qualita.value, QualitaVfx.eco);
+    GraficaVfx.simula();
+    expect(GraficaVfx.qualita.value, QualitaVfx.standard);
+    expect(GraficaVfx.protezione.value, isNull);
   });
 
   testWidgets('le animazioni si fermano dopo 15 secondi senza tocchi e ripartono al tocco', (tester) async {

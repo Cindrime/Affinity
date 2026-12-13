@@ -1,4 +1,4 @@
-import base from './novita_app_5a.json' with {type:'json'};
+import {novita_app_5a as base} from './cataloghi_lotti_5a.js';
 
 // Il catalogo è ordinato dalla novità più recente.
 export async function novitaApp(req,st) {

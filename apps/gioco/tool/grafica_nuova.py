@@ -21,6 +21,42 @@ NATIVE = {'assets/grafica/marchio/icona_app.png', 'assets/grafica/marchio/icona_
           'assets/grafica/marchio/icona_app_leggendaria.png', 'assets/grafica/marchio/avvio_splash.jpg'}
 cartella_native = os.path.join(app, 'grafica_build')
 
+# Misura e formato finali nell'app (lotti 54-67, 13/12/2026): gli originali arrivano grandi in PNG.
+# (prefisso, estensione finale, larghezza, altezza, ritaglio al rapporto prima della riduzione)
+CONVERTI = [
+    ('assets/grafica/arte/carta_', '.webp', 768, 640, True),
+    ('assets/grafica/studio/cornici/', '.webp', 384, 384, False),
+    ('assets/grafica/studio/profilo/', '.jpg', 720, 1280, True),
+    ('assets/grafica/studio/banner/', '.jpg', 1080, 216, True),
+    ('assets/grafica/sigilli/', '.png', 256, 256, False),
+    ('assets/grafica/ricompense/', '.png', 384, 384, False),
+    ('assets/grafica/cornici/', '.png', 384, 384, False),
+]
+
+
+def converti(src, dest_senza_estensione, ext, w, h, ritaglia):
+    from PIL import Image
+    im = Image.open(src)
+    im = im.convert('RGBA' if ext in ('.png', '.webp') and im.mode in ('RGBA', 'LA', 'P') else 'RGB')
+    if ritaglia:  # taglio al centro allo stesso rapporto della misura finale
+        r = w / h
+        if im.width / im.height > r:
+            nw = round(im.height * r)
+            im = im.crop(((im.width - nw) // 2, 0, (im.width - nw) // 2 + nw, im.height))
+        else:
+            nh = round(im.width / r)
+            im = im.crop((0, (im.height - nh) // 2, im.width, (im.height - nh) // 2 + nh))
+    if im.size != (w, h):
+        im = im.resize((w, h), Image.LANCZOS)
+    dest = dest_senza_estensione + ext
+    if ext == '.jpg':
+        im.convert('RGB').save(dest, quality=82, progressive=True)
+    elif ext == '.webp':
+        im.save(dest, quality=84, method=6)
+    else:
+        im.save(dest)
+    return dest
+
 copiate, cartelle = 0, set()
 for lotto in sorted(os.listdir(sorgente)):
     base = os.path.join(sorgente, lotto)
@@ -39,7 +75,11 @@ for lotto in sorted(os.listdir(sorgente)):
                 continue
             dest = os.path.join(app, rel)
             os.makedirs(os.path.dirname(dest), exist_ok=True)
-            shutil.copy2(os.path.join(radice, f), dest)
+            regola = next((c for c in CONVERTI if rel.startswith(c[0])), None)
+            if regola:
+                converti(os.path.join(radice, f), os.path.splitext(dest)[0], *regola[1:])
+            else:
+                shutil.copy2(os.path.join(radice, f), dest)
             cartelle.add(os.path.dirname(rel) + '/')
             copiate += 1
 

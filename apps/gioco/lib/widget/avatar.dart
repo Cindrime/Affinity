@@ -30,7 +30,7 @@ class Cornice {
   /// Le 30 cornici Studio (si sbloccano col livello o in negozio).
   static final studio = [
     for (final x in premiCornici)
-      Cornice(x.id, x.nomeIt, [x.colore, x.colore], prezzoStudio(x.rarita) ?? 0, rarita: x.rarita, immagine: x.immagine)
+      Cornice(x.id, x.nomeIt, [x.colore, x.colore], prezzoPremio(x) ?? 0, rarita: x.rarita, immagine: x.immagine)
   ];
 
   static const tutte = [

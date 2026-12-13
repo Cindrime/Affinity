@@ -10,14 +10,16 @@ test("sfida tra amici: esiti visibili dopo aver giocato e reinvio senza un secon
     ["am:" + primo.id]: [secondo.id],
     ["am:" + secondo.id]: [primo.id],
   });
+  const [enigma] = await a.enigmi(1);
+  const { parola } = await a.R.ctx.storage.get("q:000000001");
   const chiama = (rotta, token, corpo) => a.chiama("/api/acc/" + rotta, { token, corpo });
 
   const inizio = await chiama("sfida-crea", primo.token, {
-    nick: secondo.nick, enigma: "enigma-di-prova", lingua: "en",
+    nick: secondo.nick, enigma, lingua: "en",
   });
   assert.equal(inizio.status, 200);
   const { id } = inizio.j.sfida;
-  const vittoria = { id, risolta: true, indizi: 2, tentativi: 3, secondi: 20 };
+  const vittoria = { id, risolta: true, parola, indizi: 2, tentativi: 3, secondi: 20 };
   const esitoPrimo = await chiama("sfida-esito", primo.token, { ...vittoria, lingua: "en" });
   assert.equal(esitoPrimo.status, 200);
   assert.equal(esitoPrimo.j.sfida.esito, null);
@@ -30,7 +32,7 @@ test("sfida tra amici: esiti visibili dopo aver giocato e reinvio senza un secon
   assert.deepEqual(sfidaInAttesa.suo, { fatto: true });
 
   const esitoSecondo = await chiama("sfida-esito", secondo.token, {
-    id, risolta: true, indizi: 3, tentativi: 5, secondi: 35, lingua: "pt-BR",
+    id, risolta: true, parola, indizi: 3, tentativi: 5, secondi: 35, lingua: "pt-BR",
   });
   assert.equal(esitoSecondo.status, 200);
   assert.equal(esitoSecondo.j.sfida.esito, "persa");
