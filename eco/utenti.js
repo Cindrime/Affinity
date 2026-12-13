@@ -3,7 +3,6 @@ import {calendario, orariLocali} from "./fasce_tornei.js";
 import {messaggiFasce} from './stati_fasce.js';
 
 import {salvaRegole} from './registro_regole.js';
-import {calendario} from "./fasce_tornei.js";
 import { conta, piazzamento } from "./badge_6a.js";
 // Lato Utenti (account): saldo del server, espansioni comprate e tornei online.
 // cx = { st, ora, token, uid, nick, rac(percorso, corpo?) }  — rac parla con la Raccolta con la chiave interna.
