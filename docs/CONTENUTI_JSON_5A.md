@@ -13,6 +13,12 @@ Su `main` al commit `8d925c01` ci sono 513 file JSON. L’[indice iniziale](http
 
 Il server accetta anche la chiave storica `versione` nei contenuti scaricati. Se sono presenti entrambe devono coincidere. Per le liste l’indice indica il formato atteso e il lettore controlla la struttura. Il nuovo indice della bozza ha a sua volta `version` 1.
 
+## Rigenerare le categorie e le difficoltà
+
+I [due strumenti](../strumenti/catalogo_enigmi_5a.py) accettano il catalogo con `version` 1. Se il campo manca, cercano la versione di `enigmi.json` in `versioni_cataloghi.json` nella stessa cartella. Se i dati sono incompatibili, si fermano prima di aprire il file di uscita. I risultati conservano sia `version` sia `versione`.
+
+Scrivere prima in una cartella temporanea. Le 390 classificazioni per categoria restano identiche. Con i vettori attuali da 150 dimensioni, 119 livelli iniziali di difficoltà differiscono dai valori in `contenuti/difficolta_analisi.json`. La formula resta invariata. Confrontare i risultati prima di sostituire il catalogo. [Prove con Python e NumPy](../test/test_catalogo_enigmi_5a.py)
+
 ## Manifesto generato per il download delle percentuali
 
 Il file `affinita-archivio.json` viene generato dai dati binari e resta fuori dal conteggio dei file sorgente. `version` e `formato` indicano lo schema 1. La chiave `versione` identifica il contenuto scaricabile. Per i manifesti precedenti il server accetta il solo `formato` 1 e registra un avviso.

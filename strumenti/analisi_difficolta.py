@@ -4,7 +4,7 @@
 Serve a dare un livello di partenza agli enigmi con meno di 10 partite
 (al posto di «normale provvisorio"). Usa gli stessi dati dell'app nativa:
   vocabolario.txt  parole in ordine di frequenza (la prima è la più comune)
-  vettori.bin      76.219 × 300 int8, una riga per parola del vocabolario
+  vettori.bin      N × D int8, una riga per parola del vocabolario
   enigmi.json      il catalogo
 
 Quattro misure, ognuna da 0 (facile) a 1 (difficile):
@@ -23,16 +23,22 @@ Uso: python3 analisi_difficolta.py <cartella con i 3 file> contenuti/difficolta_
 """
 import json, math, re, sys
 import numpy as np
+from catalogo_enigmi_5a import leggi_enigmi
 
 cart, uscita = sys.argv[1], sys.argv[2]
+enigmi = leggi_enigmi(f"{cart}/enigmi.json")
 voc = [r.rstrip("\n") for r in open(f"{cart}/vocabolario.txt", encoding="utf-8")]
 N = len(voc)
-V = np.frombuffer(open(f"{cart}/vettori.bin", "rb").read(), dtype=np.int8).reshape(N, 300).astype(np.float32)
+# Come prepara_motore_lingua.py, anche per i vettori italiani da 150 dimensioni.
+V = np.fromfile(f"{cart}/vettori.bin", dtype=np.int8)
+if N < 2 or V.size % N or V.size // N not in (100, 150, 200, 300):
+    sys.exit("Dimensioni dei vettori incompatibili con il vocabolario. Uscita invariata.")
+V = V.reshape(N, -1).astype(np.float32)
 V /= np.linalg.norm(V, axis=1, keepdims=True) + 1e-9
 pos = {}
 for i, w in enumerate(voc):
     pos.setdefault(w, i)
-enigmi = json.load(open(f"{cart}/enigmi.json", encoding="utf-8"))["enigmi"]
+
 
 VUOTE = set(voc[:300])  # le parole più comuni non dicono niente
 CANDIDATI = 40000       # le risposte plausibili stanno tra le parole più usate
@@ -83,7 +89,7 @@ for i, k in enumerate(ordinati):
     righe[k]["percentile"] = round(pc, 1)
     righe[k]["livello"] = "easy" if pc < 15 else "normal" if pc < 50 else "hard"
 
-json.dump({"versione": 1, "formula": "0.55 rarita + 0.25 distanza + 0.10 fuorvianti + 0.10 pochi; percentile <15 easy, <50 normal, altrimenti hard", "parole": righe},
+json.dump({"version": 1, "versione": 1, "formula": "0.55 rarita + 0.25 distanza + 0.10 fuorvianti + 0.10 pochi; percentile <15 easy, <50 normal, altrimenti hard", "parole": righe},
           open(uscita, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 from collections import Counter
 print(len(righe), "enigmi", Counter(r["livello"] for r in righe.values()))

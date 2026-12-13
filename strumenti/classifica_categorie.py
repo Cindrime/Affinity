@@ -2,6 +2,7 @@
 Produce categorie.json: tassonomia (categoria -> sottocategorie), regole per Aehtra,
 casi difficili spiegati e l'assegnazione di ogni parola."""
 import json, sys
+from catalogo_enigmi_5a import leggi_enigmi
 
 T = {
  "Geografia": {
@@ -142,12 +143,13 @@ for c, subs in T.items():
                 sys.exit(f"doppione: {w} in {parole[w]} e {c}/{s}")
             parole[w] = [c, s]
 
-catalogo = {x["parola"] for x in json.load(open(sys.argv[1]))["enigmi"]}
+catalogo = {x["parola"] for x in leggi_enigmi(sys.argv[1])}
 manca, extra = catalogo - set(parole), set(parole) - catalogo
 if manca or extra:
     sys.exit(f"mancano: {sorted(manca)}  in più: {sorted(extra)}")
 
 out = {
+ "version": 1,
  "versione": 1,
  "aggiornato": "2026-12-01",
  "tassonomia": {c: list(subs) for c, subs in T.items()},
