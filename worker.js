@@ -263,13 +263,16 @@ let TAVILY_API_KEY = ""; // su Cloudflare: segreto TAVILY_API_KEY (facoltativo, 
 // recenti, riprova la DNS fino a 10 volte prima di arrendersi. Va messo come
 // "Container Start Command" di ogni pod: qui lo mettiamo da soli.
 // 1/12/2026: gli script del pod stanno nella repo Aehtra e li serve il Worker «aehtra»
-// (aehtra.giveme1m.it). Il comando vecchio resta valido per i pod già accesi, così non
+// (aehtra.cindrime.eu, fino al 13/12/2026 aehtra.giveme1m.it). Il comando vecchio resta valido per i pod già accesi, così non
 // vengono riavviati a forza: passano al nuovo alla prossima accensione.
 const COMANDO_AVVIO_POD =
-  'bash -c "for i in 1 2 3 4 5 6 7 8 9 10; do curl -fsSL https://aehtra.giveme1m.it/pod/avvio.sh -o /tmp/avvio.sh && break; sleep 5; done; bash /tmp/avvio.sh & /start.sh"';
+  'bash -c "for i in 1 2 3 4 5 6 7 8 9 10; do curl -fsSL https://aehtra.cindrime.eu/pod/avvio.sh -o /tmp/avvio.sh && break; sleep 5; done; bash /tmp/avvio.sh & /start.sh"';
 const COMANDO_AVVIO_POD_VECCHIO =
   'bash -c "for i in 1 2 3 4 5 6 7 8 9 10; do curl -fsSL https://affinity.sascau1607.workers.dev/pod/avvio.sh -o /tmp/avvio.sh && break; sleep 5; done; bash /tmp/avvio.sh & /start.sh"';
-const comandoPodOk = (p) => p.args === COMANDO_AVVIO_POD || (p.status === "RUNNING" && p.args === COMANDO_AVVIO_POD_VECCHIO);
+// 13/12/2026: il comando con aehtra.giveme1m.it (dominio in scadenza) resta accettato, così il
+// gioco non cambia da solo il comando dei pod già creati né li riavvia.
+const COMANDO_AVVIO_POD_GIVEME1M = COMANDO_AVVIO_POD.replaceAll("aehtra.cindrime.eu", "aehtra.giveme1m.it");
+const comandoPodOk = (p) => p.args === COMANDO_AVVIO_POD || p.args === COMANDO_AVVIO_POD_GIVEME1M || (p.status === "RUNNING" && p.args === COMANDO_AVVIO_POD_VECCHIO);
 
 // Controlla che un pod abbia la porta 8000, il token giusto e il comando di
 // avvio giusto; se manca qualcosa lo sistema da solo con una PATCH, così un
@@ -6122,7 +6125,7 @@ function estraiJson(t) {
 const ROTTE_AETHRA = new Set(["/api/aehtra/lotto-progresso", "/api/aehtra/lotto-stato", "/api/aehtra/personalita", "/api/aehtra/calibra"]);
 // Domanda interna del gioco al server di Aethra (stessa strada delle app). Senza il collegamento, strada di prima.
 async function chiediAethra(env, percorso, opz = {}) {
-  if (env.AEHTRA) return env.AEHTRA.fetch(new Request("https://aehtra.giveme1m.it" + percorso, opz));
+  if (env.AEHTRA) return env.AEHTRA.fetch(new Request("https://aehtra.cindrime.eu" + percorso, opz));
   return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x" + percorso, opz));
 }
 // Ingresso per il solo server di Aethra (non raggiungibile da Internet): controlla le chiavi e gli
@@ -6199,7 +6202,7 @@ const Principale = {
     let u = new URL(req.url);
     // Gli script del pod si sono spostati nella repo Aehtra (1/12/2026): chi li chiede ancora qui
     // (pod accesi col comando vecchio) viene mandato al server di Aethra; curl -L segue il rinvio.
-    if (u.pathname.startsWith("/pod/")) return Response.redirect("https://aehtra.giveme1m.it" + u.pathname + u.search, 302);
+    if (u.pathname.startsWith("/pod/")) return Response.redirect("https://aehtra.cindrime.eu" + u.pathname + u.search, 302);
     if (env.AEHTRA && ROTTE_AETHRA.has(u.pathname) && !req.headers.get("x-aehtra-via")) return env.AEHTRA.fetch(req);
     // Il pod si presenta col suo token ridotto: solo sulle rotte del pod lo si traduce nel token interno.
     if (u.searchParams.get("k") === POD_TOKEN && ROTTE_POD.has(u.pathname)) {
