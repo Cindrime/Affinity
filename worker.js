@@ -3951,10 +3951,18 @@ export class Utenti extends DurableObject {
     }
     if (p === "admin-elenco") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
+      const pagina = b.limite != null && (await st.get("cfg:pagine-utenti:v1"))?.attivo !== false;
+      const inizio = Number(b.inizio ?? 0), limite = Number(b.limite);
+      if (pagina && (!Number.isSafeInteger(inizio) || inizio < 0 || !Number.isSafeInteger(limite) || limite < 1 || limite > 200))
+        return J({errore:"Paginazione non valida."},400);
       const m = await st.list({ prefix: "u:" }); const out = [];
-      for (const [, v] of m) { const d = await st.get("d:" + v.id); const n = d && d.dati && d.dati.nativa, rg = (await st.get("r:" + v.id)) || []; const fl = await st.get("fl:" + v.id); out.push({ sospetti: fl ? { n: fl.n, motivi: fl.motivi, ultimo: fl.ultimo } : null, regali: rg.length, admin: !!v.admin, bloccato: !!v.bloccato, nick: v.nick, nome: v.nome, codice: v.codice, email: v.email, provider: v.provider || "email", creato: v.creato || "", salvataggio: d ? d.quando : "", app: n ? { livello: 1 + Math.min(98, Math.floor((n.punti || 0) / 400)), punti: n.punti || 0, monete: n.monete || 0, parole: (n.risolti || []).length } : null }); }
+      // Stesso ordine stabile dell’elenco completo, prima delle tre letture per profilo.
+      const selezione = pagina ? [...m.values()]
+        .sort((a,b) => String(b.creato || "").localeCompare(String(a.creato || "")))
+        .slice(inizio,inizio+limite) : m.values();
+      for (const v of selezione) { const d = await st.get("d:" + v.id); const n = d && d.dati && d.dati.nativa, rg = (await st.get("r:" + v.id)) || []; const fl = await st.get("fl:" + v.id); out.push({ sospetti: fl ? { n: fl.n, motivi: fl.motivi, ultimo: fl.ultimo } : null, regali: rg.length, admin: !!v.admin, bloccato: !!v.bloccato, nick: v.nick, nome: v.nome, codice: v.codice, email: v.email, provider: v.provider || "email", creato: v.creato || "", salvataggio: d ? d.quando : "", app: n ? { livello: 1 + Math.min(98, Math.floor((n.punti || 0) / 400)), punti: n.punti || 0, monete: n.monete || 0, parole: (n.risolti || []).length } : null }); }
       out.sort((a, b) => String(b.creato).localeCompare(String(a.creato)));
-      return J({ totale: out.length, utenti: out });
+      return J({ totale: m.size, utenti: out });
     }
     if (p === "admin-rinomina" || p === "admin-blocca") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
@@ -7907,7 +7915,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         for (const g of x.utenti) righe.push([g.nick, g.nome, g.codice, g.email, g.provider, g.creato, g.salvataggio, g.app && g.app.livello, g.app && g.app.punti, g.app && g.app.monete, g.app && g.app.parole, g.admin ? "sì" : "", g.bloccato ? "sì" : "", g.sospetti ? g.sospetti.n : ""].map(q).join(";"));
         return J({ csv: "\ufeff" + righe.join("\n"), righe: x.utenti.length });
       }
-      if (cosa === "utenti") return ut.fetch(new Request("https://x/api/acc/admin-elenco", { method: "POST", body: "{}", headers: { "x-admin": TOKEN } }));
+      if (cosa === "utenti") return ut.fetch(new Request("https://x/api/acc/admin-elenco", { method: "POST", body: JSON.stringify({limite:u.searchParams.get("limite"),inizio:u.searchParams.get("inizio")}), headers: { "x-admin": TOKEN } }));
       // Rende/toglie admin a un account, dalla stessa scheda Giocatori del pannello nell'app
       // (prima si poteva fare solo dalla pagina web /api/admin?k=…).
       if (cosa === "ruolo" && req.method === "POST") {
