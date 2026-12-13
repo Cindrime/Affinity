@@ -3,6 +3,7 @@ import {eventi} from "./eventi_5a.js";
 // (stessi nomi dei Durable Object e stessi ID), con rotte editoriali dedicate.
 import { percorsoUtente } from './percorsi.js';
 import { percentualiHttp, taraturaPrivata } from './affinita.js';
+import { limitaPubbliche } from './limiti_5a.js';
 import { fileMotore } from './motore_lingue.js';
 import { paginaCondivisione } from './condivisione.js';
 import { archivioHttp } from './archivio_affinita.js';
@@ -90,6 +91,8 @@ export default {
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    const limitePubblico = limitaPubbliche(req);
+    if (limitePubblico) return limitePubblico;
     // domini secondari (cindrime.it/.online/.art/.shop e www.cindrime.eu) → cindrime.eu, stesso percorso
     if (url.hostname !== 'cindrime.eu' && /(^|\.)cindrime\.(eu|it|online|art|shop)$/.test(url.hostname)) {
       return Response.redirect('https://cindrime.eu' + url.pathname + url.search, 301);
