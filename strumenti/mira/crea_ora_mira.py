@@ -15,11 +15,13 @@ ENIGMI_V2_VELOCE (predefinito 0: controlli con ragionamento, come la produzione 
 CREA_ORA_PROVA="parola" (crea subito un solo enigma per quella parola, senza richiesta: per provare).
 """
 import json, os, re, subprocess, sys, time, urllib.request, urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 
 SERVER = os.environ.get("AFFINITY_SERVER", "https://affinity.sascau1607.workers.dev").rstrip("/")
 TOKEN = os.environ.get("AFFINITY_TOKEN", "")
 MIRA = os.environ.get("MIRA_URL", "http://127.0.0.1:8098/v1/chat/completions")
 OGNI = int(os.environ.get("CREA_ORA_OGNI", "60"))
+PARALLELI = int(os.environ.get("CREA_ORA_PARALLELI", "3"))
 QUI = os.path.dirname(os.path.abspath(__file__))
 LINGUE = ["it", "en", "es", "pt", "fr", "de"]
 UA = {"User-Agent": "AllusiveMira/1.0", "content-type": "application/json"}  # Cloudflare risponde 1010 a Python-urllib
@@ -129,14 +131,19 @@ def esegui(richiesta):
             log(f"scelta parole fallita ({ex}), riprovo"); time.sleep(20); tentate += 1; continue
         if not voci:
             tentate += 1; continue
-        for v in voci:
-            if creati >= quanti or tentate >= max(6, quanti * 4):
-                break
-            tentate += 1
+        # fino a PARALLELI enigmi insieme (posti della seconda Mira del pod, --parallel 3)
+        voci = voci[:max(0, min(len(voci), max(6, quanti * 4) - tentate, (quanti - creati) + PARALLELI - 1))]
+        def uno(iv):
+            i, v = iv
             t0 = time.time()
-            n, esito = un_enigma(v, f"{richiesta.get('id', 'prova')}-{tentate}")
-            creati += n
-            log(f"  {v['parole']['it']}: {esito} ({(time.time() - t0) / 60:.1f} min) → creati {creati}/{quanti}")
+            n, esito = un_enigma(v, f"{richiesta.get('id', 'prova')}-{tentate + i + 1}")
+            log(f"  {v['parole']['it']}: {esito} ({(time.time() - t0) / 60:.1f} min)")
+            return n
+        with ThreadPoolExecutor(PARALLELI) as ex:
+            for n in ex.map(uno, list(enumerate(voci))):
+                creati += n
+        tentate += len(voci)
+        log(f"  creati {creati}/{quanti} (parole provate {tentate})")
     if richiesta.get("id"):
         try:
             server("POST", "/api/enigmi-crea-ora", {"fatto": richiesta["id"], "creati": creati})
