@@ -5,6 +5,7 @@ import '../servizi/dati.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
 import '../servizi/lingua.dart';
+import '../servizi/posizione_lingua.dart';
 
 /// Idea 33: lega settimanale da 30 giocatori di livello simile. Ogni partita dà punti
 /// (meno indizi = più punti, il Daily vale di più); a fine settimana i primi 3 vincono monete.
@@ -98,7 +99,7 @@ class _SchermataLegaState extends State<SchermataLega> {
                     Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
                       for (var i = 0; i < premi.length; i++)
                         Column(children: [
-                          Text('${i + 1}°', style: serif(16)),
+                          Text(etichettaPosizione(i + 1, Lingua.codice.value), style: serif(16)),
                           Monete(premi[i], dimensione: 15),
                         ]),
                     ]),
