@@ -13,6 +13,7 @@ import {statiProfilo,statoVisibile} from './eco/stato_profilo_5a.js';
 import {reazioni,reagisci,vistaReazione} from './eco/reazioni_sfide_5a.js';
 import {verificaCasi, casiPerBadge} from './eco/esito_detective_5a.js';
 import {lettura, invalida, pannelloCache} from './eco/cache_pubblica.js';
+import {promemoriaDaily} from "./eco/promemoria_daily_5a.js";
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
@@ -4447,6 +4448,8 @@ export class Utenti extends DurableObject {
     }
     if (p === "regali") {
       if (!lettura) await this.consegnaProgrammati();
+      await promemoriaDaily(st, s.u, this.adesso());
+      await this.consegnaProgrammati();
       return J({ regali: (await st.get("r:" + s.id)) || [] });
     }
     if (p === "regali-ok") {

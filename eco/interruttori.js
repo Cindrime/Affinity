@@ -32,6 +32,7 @@ export const INTERRUTTORI = [
   { id: "esito-detective", sezione: "giocatori", nome: "Verifica casi Detective", cosa: "Per i badge conta solo le risposte controllate sui casi approvati.", dove: "utenti", chiave: "cfg:esito-detective:v1", campo: "attivo", base: { version: 1 }, predefinito: true, inArrivo: "PR 399" },
   ...["daily","classifica","eventi"].map(nome => ({ id: "cache5a-"+nome, sezione: "giocatori", nome: "Cache "+(nome==="daily"?"Daily":nome), cosa: "Riutilizza per pochi secondi i dati condivisi.", dove: nome==="daily"?"raccolta":"utenti", chiave: "cache5a:"+nome, campo: "attivo", base: { version: 1, secondi: 15 }, predefinito: true, inArrivo: "PR 402" })),
   { id: "reset-regole", sezione: "giocatori", nome: "Ripristino regole", cosa: "Permette agli amministratori di ripristinare le regole iniziali.", dove: "utenti", chiave: "cfg:reset-regole:v1", campo: "attivo", base: { version: 1 }, predefinito: true, inArrivo: "PR 402" },
+  { id: "posta-daily", sezione: "giocatori", nome: "Promemoria Daily in posta", cosa: "Avvisa una volta al giorno chi ha saltato il Daily di ieri, senza premi.", dove: "utenti", chiave: "cfg:posta-daily:v1", campo: "attivo", base: { version: 1 }, predefinito: true, inArrivo: "PR 403" },
   // ---------------------------------------------------------------- modalità (carte di modalita_hub.dart)
   carta("detective", "Detective", "Carta «Detective»: i gialli di Surrexi."),
   carta("avventura", "Avventura", "Carta «Avventura»: mondi e costellazioni."),
