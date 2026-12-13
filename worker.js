@@ -39,6 +39,7 @@ import {alRientro} from './eco/bentornato.js';
 import {fusoValido,filtraOrario} from './eco/silenzio.js';
 import {preferenze, destinatari} from "./eco/preferenze_5a.js";
 import {verificaCodice} from "./eco/tentativi_recupero.js";
+import {giorniSessione} from './eco/durata_sessioni.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento, rapportoBadge } from "./eco/badge_6a.js";
@@ -3852,7 +3853,7 @@ export class Utenti extends DurableObject {
       const attuale = await txn.get(chiave);
       const sessione = attuale || await txn.get(precedente);
       if (!sessione) return null;
-      if (!Number.isFinite(sessione.at) || sessione.at > ora || ora - sessione.at >= DURATA_SESSIONE_GIOCO) {
+      if (!Number.isFinite(sessione.at) || sessione.at > ora || ora - sessione.at >= DURATA_SESSIONE_GIOCO || (Number.isFinite(sessione.scade) && ora >= sessione.scade)) {
         if (!await solaLettura(txn)) await txn.delete(attuale ? chiave : precedente);
         return null;
       }
@@ -3982,7 +3983,8 @@ export class Utenti extends DurableObject {
 
   async nuovaSessione(id) {
     const t = hex(crypto.getRandomValues(new Uint8Array(32)));
-    await this.ctx.storage.put(await chiaveSessioneGioco(t), { id, at: this.adesso() });
+    const at = this.adesso(), giorni = await giorniSessione(this.ctx.storage);
+    await this.ctx.storage.put(await chiaveSessioneGioco(t), { id, at, scade: at + giorni * 86400000 });
     return t;
   }
   async nuovoCodice() {
@@ -8321,6 +8323,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         '<a href="/api/admin/bentornato?k='+encodeURIComponent(TOKEN)+'">Bentornato</a>' +
         '<a href="/api/admin/tentativi-recupero?k='+encodeURIComponent(TOKEN)+'">Tentativi di recupero</a>' +
         '<a href="/api/admin/silenzio?k='+encodeURIComponent(TOKEN)+'">Silenzio notturno</a>' +
+        '<a href="/api/admin/durata-sessioni?k='+encodeURIComponent(TOKEN)+'">Durata sessioni</a>' +
         "<a style=\"color:#ffefc9\" href=\"/api/admin/eventi?k=" + encodeURIComponent(TOKEN) + "\">Calendario eventi</a>" +
         "<a href='/api/admin/sfida-diretta?k=" + e(encodeURIComponent(TOKEN)) + "'>Sfida diretta</a>" +
         "<a href='/api/admin/bonus-orario?k=" + e(encodeURIComponent(TOKEN)) + "'>Bonus monete a orario</a>" +
