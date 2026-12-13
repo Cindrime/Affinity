@@ -613,6 +613,8 @@ test("parole sconosciute: contate per giocatori diversi, all'admin dalla soglia,
   assert.equal((await a.chiama("/api/gestione/parole-sconosciute", { token: admin.token })).j.parole.length, 0, "decisa: esce dalla coda");
   await a.chiama("/api/gestione/parola-esito", { token: admin.token, corpo: { parola: "anguria", azione: "ignora" } });
   assert.equal((await a.chiama("/api/parole-extra")).j.equivalenze.anguria, undefined);
+  assert.equal((await a.chiama("/api/parole-extra")).j.equivalenze.rucola, "insalata", "rucola di serie, in tutte le lingue");
+  assert.equal((await a.chiama("/api/parole-extra")).j.equivalenze.rauke, "rucola");
   assert.ok(![...a.R.ctx.storage.mem.keys()].some((k) => k.startsWith("e:")), "niente negli eventi di addestramento");
 });
 

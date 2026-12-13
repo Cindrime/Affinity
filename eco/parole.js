@@ -61,4 +61,15 @@ export async function decidi(st, b, chi, ora) {
     return { ok: true, parola: p, stato: v.stato, versione: ex.versione };
   });
 }
-export async function extra(st) { return (await st.get("psx")) || { versione: 0, equivalenze: {} }; }
+// Parole di serie (dicembre 2026): l'app le tratta come una parola già nel vocabolario di quella lingua, e vale solo se la parola
+// non c'è già (l'app controlla). «rucola» mancava in italiano: vale come «insalata». Le decisioni dell'admin vincono sempre.
+// Le lingue sono mescolate perché la chiave è la parola: ogni voce vale solo dove il bersaglio esiste nel vocabolario.
+export const PAROLE_DI_SERIE = {
+  rucola: "insalata", ruchetta: "insalata", rughetta: "insalata", // it (de ha già «rucola»)
+  rauke: "rucola", // de
+  rucula: "rúcula", "rúgula": "rúcula", rugula: "rúcula", "arúgula": "rúcula", // es, pt-BR
+};
+export async function extra(st) {
+  const x = (await st.get("psx")) || { versione: 0, equivalenze: {} };
+  return { ...x, equivalenze: { ...PAROLE_DI_SERIE, ...x.equivalenze } };
+}
