@@ -70,6 +70,7 @@ flutter:
     - assets/grafica/
     - assets/grafica/studio/badge/
     - assets/grafica/studio/medaglie/
+    - assets/grafica/studio/trofei/
     - assets/grafica/badge/
     - assets/grafica/benvenuto/
     - assets/grafica/cornici/
