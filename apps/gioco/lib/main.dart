@@ -119,11 +119,14 @@ class _AvvioState extends State<_Avvio> {
           if (s.hasData && (Gioco.statoMotore.value == null || _aperto)) {
             _aperto = true;
             final g = s.data!;
-            final Widget dopo = g.account.registrato ? SchermataHome(gioco: g) : SchermataBenvenuto(gioco: g);
-            // anche un account appena creato che non ha ancora giocato la guida (app chiusa o riaperta subito dopo)
-            schermata = SchermataIntro.daMostrare(g) || SchermataIntro.perAccountNuovo(g)
-                ? SchermataIntro(key: const ValueKey('intro'), gioco: g, dopo: dopo)
-                : KeyedSubtree(key: const ValueKey('gioco'), child: dopo);
+            // chi non ha fatto l'accesso sceglie prima tra ospite e account (Benvenuto), poi gioca la prima
+            // partita guidata (build 686: la guida partiva prima della scelta). Un account appena creato che
+            // non l'ha ancora giocata (app chiusa o riaperta subito dopo) la ritrova qui.
+            schermata = !g.account.registrato
+                ? KeyedSubtree(key: const ValueKey('benvenuto'), child: SchermataBenvenuto(gioco: g))
+                : SchermataIntro.dopoLaScelta(g)
+                    ? SchermataIntro(key: const ValueKey('intro'), gioco: g, dopo: SchermataHome(gioco: g))
+                    : KeyedSubtree(key: const ValueKey('gioco'), child: SchermataHome(gioco: g));
           } else if (s.hasError) {
             schermata = Scaffold(
               key: const ValueKey('errore'),
