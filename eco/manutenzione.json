@@ -1,0 +1,11 @@
+{
+ "version":1,"attivo":false,"inizio":null,"fine":null,
+ "testi":{
+   "it":"Manutenzione in corso. Riprova più tardi.",
+   "en":"Maintenance is underway. Please try again later.",
+   "es":"Estamos realizando tareas de mantenimiento. Vuelve a intentarlo más tarde.",
+   "fr":"Maintenance en cours. Réessaie plus tard.",
+   "de":"Wir führen gerade Wartungsarbeiten durch. Versuch es später noch einmal.",
+   "pt-BR":"Estamos em manutenção. Tente de novo mais tarde."
+ }
+}

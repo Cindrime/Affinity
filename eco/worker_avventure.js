@@ -1,3 +1,4 @@
+import {pannelloManutenzione} from './manutenzione.js';
 import {interruttori} from './interruttori_pubblici.js';
 import {eventi} from "./eventi_5a.js";
 import { diretta } from './sfida_diretta.js';
@@ -36,6 +37,7 @@ export class Utenti extends Account {
   async fetch(req) {
     const url = new URL(req.url), rotta = url.pathname;
     if (rotta==="/api/interruttori") return interruttori(req,this.ctx.storage,this.env,this.adesso());
+    if (rotta==="/api/admin/manutenzione") return pannelloManutenzione(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
     if (rotta==="/api/eventi" || rotta==="/api/admin/eventi") return eventi(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
     if (rotta === '/api/admin/badge') return adminBadge(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     if (richiestaSfida(url)) return diretta(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
@@ -107,6 +109,7 @@ export default {
     const percorso = url.pathname;
     if (percorso.startsWith('/condividi/')) return paginaCondivisione(req, env, percorso);
     if (percorso==="/api/interruttori") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso==="/api/admin/manutenzione") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso==="/api/eventi" || percorso==="/api/admin/eventi") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso === '/api/admin/badge') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     if (richiestaSfida(url)) return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
