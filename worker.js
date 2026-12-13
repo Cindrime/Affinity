@@ -1,3 +1,4 @@
+import {supera} from './eco/limiti_scritture.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import { conta, piazzamento } from "./eco/badge_6a.js";
 import { quadro, pannello } from './eco/nuovi.js';
@@ -3804,7 +3805,7 @@ export class Utenti extends DurableObject {
     const email = String(v.email || "").toLowerCase();
     const via = new Set();
     // chiavi «prefisso:id» (e «prefisso:id:…»): profilo, salvataggio, regali, amici, club, economia, oggetti, sfide, rivali…
-    const conId = ["badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
+    const conId = ["limiti5a", "badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
       "qualifica-gratis", "blk", "mv", "own", "trm", "tr-invio", "tr-parole", "dinv", "gc", "gcs", "cli", "rivale-attivo", "sfl", "dv", "gw", "mig", "ae",
       "affinity-plus", "plusm", "nopub", "acc", "acq", "aeacq", "aec", "forziere", "fz", "rg", "rq", "tc", "cielo-duello"];
     for (const pre of conId) {
@@ -4082,6 +4083,7 @@ export class Utenti extends DurableObject {
       const chi = s ? "u:" + s.id : "ip:" + (req.headers.get("cf-connecting-ip") || String(b.dispositivo || "?").slice(0, 60));
       const gk = "pgn:" + oggiRoma() + ":" + chi, n = (await st.get(gk)) || 0;
       if (n >= 5) return J({ errore: "Hai già mandato 5 pareri oggi: grazie davvero!" }, 429);
+      if (s && await supera(st,s.id,"pareri",oggiRoma())) return J({ errore: "limite_giornaliero" },429);
       await st.put(gk, n + 1);
       const id = new Date().toISOString() + "-" + hex(crypto.getRandomValues(new Uint8Array(3)));
       const modello = String(b.modello || "").slice(0, 40);
@@ -4227,6 +4229,7 @@ export class Utenti extends DurableObject {
       if (testo.length < 5) return J({ errore: "Scrivi cosa è successo." }, 400);
       const gk = "bgn:" + oggiRoma() + ":" + s.id, n = (await st.get(gk)) || 0;
       if (n >= 10) return J({ errore: "Hai già mandato 10 segnalazioni oggi: grazie!" }, 429);
+      if (s && await supera(st,s.id,"segnalazioni",oggiRoma())) return J({ errore: "limite_giornaliero" },429);
       await st.put(gk, n + 1);
       const id = new Date().toISOString() + "-" + hex(crypto.getRandomValues(new Uint8Array(3)));
       await st.put("bug:" + id, { id, nick: s.u.nick, testo, dove: String(b.dove || "").slice(0, 80), versione: String(b.versione || "").slice(0, 20), dispositivo: String(b.dispositivo || "").slice(0, 80), quando: new Date().toISOString(), stato: "nuovo" });
@@ -4245,6 +4248,7 @@ export class Utenti extends DurableObject {
       if (id === s.id) return J({ errore: "Questo è il tuo codice!" }, 400);
       // chi ti ha bloccato (o chi hai bloccato) non può diventare tuo amico
       if (((await st.get("blk:" + id)) || []).includes(s.id) || ((await st.get("blk:" + s.id)) || []).includes(id)) return J({ errore: "Non puoi aggiungere questo giocatore." }, 403);
+      if (s && await supera(st,s.id,"amicizie",oggiRoma())) return J({ errore: "limite_giornaliero" },429);
       await st.transaction(tx=>conta(tx,s.id,"amico:"+id,{amici:1}));
       for (const [a, c] of [[s.id, id], [id, s.id]]) { const l = (await st.get("am:" + a)) || []; if (!l.includes(c)) { l.push(c); await st.put("am:" + a, l.slice(-100)); } }
       return J({ ok: true, amici: await this.listaAmici(s.id) });
@@ -4259,6 +4263,7 @@ export class Utenti extends DurableObject {
       const nick = String(b.nick || "").trim().toLowerCase().replace(/^@/, "").slice(0, 30);
       const id = await st.get("n:" + nick);
       if (!id || id === s.id) return J({ errore: "Giocatore non trovato." }, 404);
+      if (s && await supera(st,s.id,"segnalazioni",oggiRoma())) return J({ errore: "limite_giornaliero" },429);
       const motivo = String(b.motivo || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 300);
       const k = new Date().toISOString() + "-" + hex(crypto.getRandomValues(new Uint8Array(3)));
       await st.put("bug:" + k, { id: k, nick: s.u.nick, testo: "Segnalazione giocatore @" + nick + (motivo ? ": " + motivo : ""), dove: "segnalazione-giocatore", segnalato: nick, quando: new Date().toISOString(), stato: "nuovo" });
@@ -5584,6 +5589,7 @@ export class Utenti extends DurableObject {
       if (!staff) return no("Solo il capo e i vice possono invitare.", 403);
       const id = await nick2id(b.nick); if (!id) return no("Giocatore non trovato.", 404);
       if (c.membri.includes(id)) return no("È già nel club.", 409);
+      if (s && await supera(st,s.id,"inviti",oggiRoma())) return J({ errore: "limite_giornaliero" },429);
       const l = ((await st.get("cli:" + id)) || []).filter((i) => i.club !== c.nome && Date.now() - i.t < 7 * 86400000);
       l.push({ club: c.nome, da: s.u.nick, t: Date.now() }); await st.put("cli:" + id, l.slice(-10));
       await this.regalo(id, { messaggio: "@" + s.u.nick + " ti invita nel club «" + c.nome + "». Lo trovi nella sezione Club." });
@@ -7771,6 +7777,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         ...[["cacciatore", "Cacciatore di parole"], ["brillante", "Mente brillante"], ["poeta", "Poeta delle parole"], ["cosmico", "Esploratore cosmico"], ["stratega", "Stratega del lessico"], ["connessioni", "Re delle connessioni"], ["oracolo", "Oracolo"], ["leggenda", "Leggenda di Allusive"]].map(([v, n]) => [v, "Titolo " + n]),
         ...[["ritratto_nova", "NOVA"], ["ritratto_atlas", "ATLAS"], ["ritratto_loki", "LOKI"], ["ritratto_nyx", "NYX"], ["ritratto_echo", "ECHO"]].map(([v, n]) => [v, "Ritratto " + n])].map(([v, n]) => "<option value='" + v + "'>" + e(n) + "</option>").join("");
       const html = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><meta name=robots content=noindex><title>Allusive admin</title><style>body{font:15px system-ui;background:#09091a;color:#f8f3ff;padding:14px;max-width:1100px;margin:auto}h1,h2{font-family:Georgia,serif;color:#ffefc9;font-weight:600}.box{border:1px solid #b68b57;border-radius:16px;padding:14px;background:#16132d;margin:12px 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #2e2860;padding:8px;text-align:left;vertical-align:top}th{color:#e9c88d}small{color:#c0bbda}label{display:block;margin:8px 0 4px;color:#c0bbda}select,input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #4e4392;background:#110e26;color:#f8f3ff;font-size:15px}button{margin-top:12px;padding:12px 18px;border:1px solid #ffdf9a;border-radius:12px;background:linear-gradient(#f9e3b1,#c69755);color:#21132a;font-weight:800;font-size:16px;cursor:pointer}.ok{background:#1e3a2c;border:1px solid #66e9ae;padding:10px;border-radius:10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.scroll{overflow-x:auto}</style>" +
+        '<a href="/api/admin/limiti-scritture?k='+encodeURIComponent(TOKEN)+'">Limiti giornalieri</a>' +
         "<a style=\"color:#ffefc9\" href=\"/api/admin/eventi?k=" + encodeURIComponent(TOKEN) + "\">Calendario eventi</a>" +
         "<a href='/api/admin/sfida-diretta?k=" + e(encodeURIComponent(TOKEN)) + "'>Sfida diretta</a>" +
         "<h1>Allusive · Account (" + d.totale + ")</h1>" + (avviso ? "<p class=ok>" + e(avviso) + "</p>" : "") +
