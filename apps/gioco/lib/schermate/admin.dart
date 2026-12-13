@@ -4047,6 +4047,15 @@ class _DiagnosticaState extends State<_Diagnostica> with AutomaticKeepAliveClien
       passo('Hanno trovato la prima parola', p('trov')),
       passo('Tornati il giorno dopo', p('g2')),
       passo('Ancora attivi dopo 7 giorni', p('g7')),
+      // primi 3 minuti e salvaserie (13/12/2026): solo build nuove
+      if (d['intro'] is Map && ((d['intro'] as Map)['giocate'] as num? ?? 0) > 0) ...[
+        passo('Prima partita: giocate', '${(d['intro'] as Map)['giocate']}'),
+        passo('Prima partita: vinte', '${(d['intro'] as Map)['vinte'] ?? '—'}% (svelate ${(d['intro'] as Map)['svelata']}, saltate ${(d['intro'] as Map)['saltata']})'),
+        if ((d['intro'] as Map)['mediaTentativi'] != null) passo('Tentativi per vincerla, in media', '${(d['intro'] as Map)['mediaTentativi']}'),
+      ],
+      if (d['serie'] is Map)
+        passo('Salvaserie: scudi · fermate · ricucite',
+            '${(d['serie'] as Map)['scudo'] ?? 0} · ${(d['serie'] as Map)['fermata'] ?? 0} · ${(d['serie'] as Map)['ricucita'] ?? 0}'),
       if (d['ricostruzione'] is Map)
         Text('Sto ancora leggendo gli eventi passati: ne mancano ${(d['ricostruzione'] as Map)['mancano']}.',
             style: const TextStyle(color: kSmorto, fontSize: 12.5)),

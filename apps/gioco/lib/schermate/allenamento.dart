@@ -5,6 +5,7 @@ import '../tema.dart';
 import '../widget/orbi.dart';
 import '../widget/tastiera.dart';
 import '../servizi/lingua.dart';
+import '../servizi/aspetto_remoto.dart';
 
 // no-tr: inizio (enigma del tutorial, una versione per lingua: stessa parola per tutti)
 const primoEnigma = Enigma(id: 'intro-spiaggia', parola: 'spiaggia', forme: [
@@ -51,13 +52,25 @@ class Allenamento extends StatefulWidget {
   final Future<void> Function(Enigma, String)? risolta;
   final VoidCallback esci;
   final Widget Function(BuildContext) azioni;
+
+  /// Primi 3 minuti (13/12/2026): la prima partita del nuovo giocatore è guidata. Si parte dagli
+  /// indizi più chiari, Surrexi aiuta da sola dopo qualche tentativo (un indizio in più, poi le
+  /// lettere) e spiega in una riga cosa sta succedendo. Regole dal pannello admin:
+  /// `primi.indiziFacili` (2: quanti indizi, dai più chiari; 0 = tutti), `primi.aiutoDopo`
+  /// (3 tentativi; 0 = niente aiuto automatico), `primi.consigli` (true: frasi brevi di Surrexi).
+  final bool guidata;
+
+  /// Fine della partita (una volta sola): «vinta» o «svelata», tentativi validi, aiuti dati.
+  final void Function(String esito, int tentativi, int aiuti)? onFine;
   const Allenamento(
       {super.key,
       required this.gioco,
       required this.enigma,
       required this.titolo,
       required this.esci, this.risolta,
-      required this.azioni});
+      required this.azioni,
+      this.guidata = false,
+      this.onFine});
   @override
   State<Allenamento> createState() => _AllenamentoState();
 }
@@ -65,12 +78,55 @@ class Allenamento extends StatefulWidget {
 class _AllenamentoState extends State<Allenamento> {
   late final partita = Partita(widget.enigma, widget.gioco.sasd);
   String parola = '', avviso = '';
-  int indizio = 0;
+  late int indizio = primoIndizio;
   bool svelata = false;
+
+  // ---- prima partita guidata
+  /// Il primo indizio mostrato: nella partita guidata si parte dai più chiari (gli ultimi).
+  late final int primoIndizio = widget.guidata
+      ? (widget.enigma.indizi.length - AspettoRemoto.regola<int>('primi.indiziFacili', 2)).clamp(0, widget.enigma.indizi.length - 1)
+      : 0;
+  late final int aiutoDopo = widget.guidata ? AspettoRemoto.regola<int>('primi.aiutoDopo', 3) : 0;
+  late final bool consigli = widget.guidata && AspettoRemoto.regola<bool>('primi.consigli', true);
+  /// Lettere della soluzione già mostrate (al massimo metà parola).
+  int lettere = 0, tentativiDaAiuto = 0, aiuti = 0;
+  String? messaggioAiuto;
+  bool _finita = false;
+  int get maxLettere => (widget.enigma.parola.runes.length / 2).ceil();
+  bool get altriIndizi => indizio + 1 < widget.enigma.indizi.length;
+
+  /// Un aiuto in più: prima gli indizi, poi le lettere. Falso se non c'è più niente da dare.
+  bool aiuta({required bool automatico}) {
+    if (altriIndizi) {
+      indizio++;
+    } else if (widget.guidata && lettere < maxLettere) {
+      lettere++;
+    } else {
+      return false;
+    }
+    aiuti++;
+    tentativiDaAiuto = 0;
+    messaggioAiuto = !automatico
+        ? null
+        : lettere > 0
+            ? tr('Ti do una mano: guarda le lettere qui sopra.')
+            : tr('Ti do una mano: ecco un altro indizio.');
+    return true;
+  }
+
+  void _concludi(String esito) {
+    if (_finita) return;
+    _finita = true;
+    widget.onFine?.call(esito, partita.tentativi.length, aiuti);
+  }
+
   void invia() {
     if (parola.trim().isEmpty) return;
     final esito = partita.prova(parola.trim());
-    if (esito.tipo == TipoEsito.risolto) widget.risolta?.call(widget.enigma, partita.tentativi.last.parola);
+    if (esito.tipo == TipoEsito.risolto) {
+      widget.risolta?.call(widget.enigma, partita.tentativi.last.parola);
+      _concludi('vinta');
+    }
     setState(() {
       avviso = switch (esito.tipo) {
         TipoEsito.ripetuto => tr('Hai già provato questa parola.'),
@@ -79,7 +135,37 @@ class _AllenamentoState extends State<Allenamento> {
         _ => '',
       };
       parola = '';
+      messaggioAiuto = null;
+      // aiuto gentile: dopo qualche tentativo valido senza trovarla, Surrexi dà da sola un aiuto
+      if (aiutoDopo > 0 && !partita.risolta && esito.tipo != TipoEsito.ripetuto && esito.tipo != TipoEsito.sconosciuta) {
+        tentativiDaAiuto++;
+        if (tentativiDaAiuto >= aiutoDopo) aiuta(automatico: true);
+      }
     });
+  }
+
+  /// Le lettere già date, con i trattini per quelle mancanti: «S P _ _ _ _ _ _».
+  String get traccia {
+    final r = widget.enigma.parola.toUpperCase().runes.toList();
+    return [for (var i = 0; i < r.length; i++) i < lettere ? String.fromCharCode(r[i]) : '_'].join(' ');
+  }
+
+  /// La frase di Surrexi sotto l'indizio.
+  String fraseSurrexi(Tentativo? t) {
+    if (partita.risolta && widget.guidata) {
+      return tr('Bravissimo! «{parola}» trovata in {n} tentativi. Ogni giorno c’è una parola nuova da scoprire.', {'parola': widget.enigma.parola, 'n': partita.tentativi.length});
+    }
+    if (partita.risolta || svelata) return tr('La parola è «{parola}».', {'parola': widget.enigma.parola});
+    if (t == null) return tr('Sono Surrexi. Leggi l’indizio e prova la prima parola che ti viene in mente.');
+    if (messaggioAiuto != null) return messaggioAiuto!;
+    if (consigli && partita.tentativi.length > 1) {
+      final migliore = partita.classifica.first;
+      if (migliore.percentuale >= 60) {
+        return tr('Fuochino! «{parola}» è molto vicina ({percentuale}): cerca una parola simile.', {'parola': migliore.parola, 'percentuale': formattaPct(migliore.percentuale)});
+      }
+      return tr('La più vicina finora è «{parola}» ({percentuale}). Parti da lì e rileggi l’indizio.', {'parola': migliore.parola, 'percentuale': formattaPct(migliore.percentuale)});
+    }
+    return tr('«{parola}» ha {percentuale} di affinità. Una percentuale più alta ti porta più vicino alla soluzione.', {'parola': t.parola, 'percentuale': formattaPct(t.percentuale)});
   }
 
   @override
@@ -112,25 +198,32 @@ class _AllenamentoState extends State<Allenamento> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                           Text(
-                              tr('Indizio {indizio} di {indizi}', {'indizio': indizio + 1, 'indizi': widget.enigma.indizi.length}),
+                              tr('Indizio {indizio} di {indizi}', {'indizio': indizio - primoIndizio + 1, 'indizi': widget.enigma.indizi.length - primoIndizio}),
                               style: const TextStyle(color: kOroChiaro)),
                           Text(widget.enigma.indizi[indizio],
                               style:
                                   const TextStyle(color: kTesto, fontSize: 17)),
+                          // partita guidata: le lettere della soluzione date come aiuto
+                          if (lettere > 0 && !fine)
+                            Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Semantics(
+                                    label: tr('Inizia con «{inizio}» e ha {n} lettere', {'inizio': String.fromCharCodes(widget.enigma.parola.runes.take(lettere)).toUpperCase(), 'n': widget.enigma.parola.runes.length}),
+                                    child: ExcludeSemantics(child: Text(traccia, style: serif(20, color: kOroChiaro, spacing: .12))))),
                           if (!fine)
                             TextButton(
                                 onPressed: () => setState(() {
-                                      if (indizio + 1 <
-                                          widget.enigma.indizi.length) {
-                                        indizio++;
-                                      } else {
+                                      if (!aiuta(automatico: false)) {
                                         svelata = true;
+                                        _concludi('svelata');
                                       }
                                     }),
                                 child: Text(
-                                    indizio + 1 < widget.enigma.indizi.length
+                                    altriIndizi
                                         ? tr('Altro indizio')
-                                        : tr('Svela la risposta'))),
+                                        : widget.guidata && lettere < maxLettere
+                                            ? tr('Dammi una lettera')
+                                            : tr('Svela la risposta'))),
                         ])),
                     const SizedBox(height: 8),
                     Row(children: [
@@ -138,13 +231,10 @@ class _AllenamentoState extends State<Allenamento> {
                           width: 52, height: 52),
                       const SizedBox(width: 8),
                       Expanded(
-                          child: Text(
-                              fine
-                                  ? tr('La parola è «{parola}».', {'parola': widget.enigma.parola})
-                                  : t == null
-                                      ? tr('Sono Surrexi. Leggi l’indizio e prova la prima parola che ti viene in mente.')
-                                      : tr('«{parola}» ha {percentuale} di affinità. Una percentuale più alta ti porta più vicino alla soluzione.', {'parola': t.parola, 'percentuale': formattaPct(t.percentuale)}),
-                              style: const TextStyle(color: kTesto)))
+                          child: Semantics(
+                              liveRegion: true,
+                              child: Text(fraseSurrexi(t),
+                              style: const TextStyle(color: kTesto))))
                     ]),
                   ])),
               if (fine)

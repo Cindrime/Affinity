@@ -15,6 +15,7 @@ import '../tema.dart';
 import '../widget/avatar.dart';
 import '../widget/collezione.dart' show annunciaTrofei;
 import 'minigiochi.dart' show apriForziere;
+import 'archivio_daily.dart' show SchermataArchivioDaily;
 import '../widget/condividi.dart';
 import '../widget/voto_enigma.dart';
 import '../servizi/lingua.dart';
@@ -70,6 +71,8 @@ Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompens
 /// mandato al server, che così sa a chi inviarle e in che lingua.
 Future<void> _notificheDopoDaily(Gioco g) async {
   await Notifiche.dopoDaily(g.prefs);
+  // salvaserie: il promemoria dei prossimi giorni dice a che punto è la serie
+  await g.aggiornaPromemoria();
   if (Notifiche.ora(g.prefs) == null || !g.account.registrato) return;
   final token = await Notifiche.tokenPush();
   if (token != null) await g.account.acc('push-token', {'token': token});
@@ -250,6 +253,18 @@ class _Fine extends StatelessWidget {
             const SizedBox(height: 8),
             Text(tr('🛡 {testo} la tua serie Daily: {serieDaily} giorni!', {'testo': r.scudiUsati == 1 ? tr('Uno scudo ha salvato') : tr('{scudiUsati} scudi hanno salvato', {'scudiUsati': r.scudiUsati}), 'serieDaily': g.progressi.serieDaily}),
                 textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFFB566), fontSize: 13.5, fontWeight: FontWeight.w600)),
+          ],
+          // salvaserie: la serie si era fermata, ma i giorni saltati si recuperano gratis dall'Archivio Daily
+          if (r.seriePersa > 0) ...[
+            const SizedBox(height: 8),
+            Text(
+                r.daRecuperare == 1
+                    ? tr('🛡 La tua serie di {serie} giorni si era fermata: recupera il giorno saltato dall’Archivio Daily e riprende da lì.', {'serie': r.seriePersa})
+                    : tr('🛡 La tua serie di {serie} giorni si era fermata: recupera i {n} giorni saltati dall’Archivio Daily e riprende da lì.', {'serie': r.seriePersa, 'n': r.daRecuperare}),
+                textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFFB566), fontSize: 13.5, fontWeight: FontWeight.w600)),
+            TextButton(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SchermataArchivioDaily(gioco: g))),
+              child: Text(tr('Salva la serie'))),
           ],
           const SizedBox(height: 8),
           Text.rich(
