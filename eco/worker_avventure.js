@@ -40,6 +40,7 @@ import { limitaPubbliche } from './limiti_5a.js';
 import { fileMotore } from './motore_lingue.js';
 import { paginaCondivisione } from './condivisione.js';
 import { archivioHttp } from './archivio_affinita.js';
+import { miraHttp } from './affinita_mira.js';
 import principale, { Utenti as Account } from '../worker.js';
 import {salute} from './salute.js';
 import { progresso, registraTappa } from './avventure.js';
@@ -246,6 +247,8 @@ export default {
     if (percorso === '/api/affinita/riga') return percentualiHttp(req,env);
     // archivio delle percentuali per l'app, aggiornabile senza build (eco/archivio_affinita.js)
     if (percorso === '/api/affinita/archivio' || percorso.startsWith('/api/affinita/archivio/')) return archivioHttp(req,env,percorso);
+    // punteggi di Mira, uguali nelle 6 lingue (eco/affinita_mira.js)
+    if (percorso === '/api/affinita/mira' || percorso.startsWith('/api/affinita/mira/')) return miraHttp(req,env,percorso);
     // motori caldo/freddo delle altre lingue (eco/motore_lingue.js), scaricati dall'app una volta
     if (percorso.startsWith('/api/motore/') && req.method === 'GET') return fileMotore(env, percorso);
     // copertine e sfondi dei casi Detective, fatti da Mira (eco/copertine_casi.js)

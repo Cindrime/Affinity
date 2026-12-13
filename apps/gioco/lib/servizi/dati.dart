@@ -656,6 +656,7 @@ class Gioco {
       sasd = sasdItaliano;
       linguaMotore = 'it';
       statoMotore.value = null;
+      if (!kIsWeb && !Platform.environment.containsKey('FLUTTER_TEST')) unawaited(aggiornaPunteggiMira());
       return;
     }
     final pronto = _motori[l];
@@ -671,6 +672,8 @@ class Gioco {
     sasd = _motori[l]!;
     linguaMotore = l;
     statoMotore.value = null;
+    // punteggi di Mira della lingua appena scelta (stesso meccanismo per tutte le lingue)
+    if (!kIsWeb && !Platform.environment.containsKey('FLUTTER_TEST')) unawaited(aggiornaPunteggiMira());
   }
 
   /// Carica (o scarica e salva) il motore della lingua [l]. Una sola preparazione per lingua alla volta.
@@ -950,6 +953,89 @@ class Gioco {
     } catch (_) {
     } finally {
       _sincronizzandoArchivio = false;
+    }
+  }
+
+  // ── Punteggi di Mira, uguali nelle 6 lingue (13/12/2026, eco/affinita_mira.js) ───────────────────────
+  // Stesso meccanismo per tutte le lingue: il server dice se sono accesi e la versione (GET /api/affinita/mira),
+  // l'app scarica il file della lingua in uso (GET /api/affinita/mira/<lingua>), lo salva e lo mette nel motore
+  // di quella lingua. Interruttore spento → il motore torna quello di prima in tutte le lingue.
+  bool _sincronizzandoMira = false;
+  DateTime? _ultimoControlloMira;
+
+  Directory? get _cartellaMira => cartella == null ? null : Directory('${cartella!.path}/mira-v1');
+
+  /// Il motore della lingua [l], se è già pronto.
+  Sasd? _motorePer(String l) => l == 'it' ? sasdItaliano : _motori[l];
+
+  /// Mette nel motore della lingua [l] il file già salvato sul telefono (anche senza rete).
+  Future<void> _caricaMiraSalvata(String l) async {
+    final v = prefs.getString('mira.versione'), d = _cartellaMira, m = _motorePer(l);
+    if (v == null || d == null || m == null || prefs.getBool('mira.acceso') != true) return;
+    try {
+      final f = File('${d.path}/$l-$v.json');
+      if (!await f.exists()) return;
+      final p = PunteggiMira.daJson(await f.readAsString());
+      if (p != null && p.lingua == l && p.versione == v) m.mira = p;
+    } catch (_) {}
+  }
+
+  /// Controlla sul server i punteggi di Mira e aggiorna quelli della lingua in uso. In sottofondo.
+  /// Con [seServe] solo se l'ultimo controllo è di più di 6 ore fa (per il timer della Home).
+  Future<void> aggiornaPunteggiMira({bool seServe = false}) async {
+    if (kIsWeb || _sincronizzandoMira) return;
+    final ultimo = _ultimoControlloMira;
+    if (seServe && ultimo != null && DateTime.now().difference(ultimo) < const Duration(hours: 6)) return;
+    _ultimoControlloMira = DateTime.now();
+    _sincronizzandoMira = true;
+    try {
+      final l = linguaMotore, d = _cartellaMira;
+      await _caricaMiraSalvata(l);
+      Map<String, dynamic>? stato;
+      for (final s in [server, Server(base: kServerRiserva)]) {
+        try {
+          final r = await s.get('/api/affinita/mira', attesa: const Duration(seconds: 20));
+          if (r.statusCode == 200) { stato = jsonDecode(r.body) as Map<String, dynamic>; break; }
+        } catch (_) {}
+      }
+      if (stato == null) return; // senza rete resta quello che c'è
+      if (stato['acceso'] != true || stato['versione'] is! String) {
+        // spento: tutte le lingue tornano insieme al motore di prima
+        await prefs.setBool('mira.acceso', false);
+        sasdItaliano.mira = null;
+        for (final m in _motori.values) { m.mira = null; }
+        if (d != null && await d.exists()) await d.delete(recursive: true);
+        return;
+      }
+      final v = stato['versione'] as String;
+      if (prefs.getString('mira.versione') != v) {
+        // versione nuova: via i file vecchi di tutte le lingue
+        if (d != null && await d.exists()) await d.delete(recursive: true);
+        await prefs.setString('mira.versione', v);
+      }
+      await prefs.setBool('mira.acceso', true);
+      final m = _motorePer(l);
+      if (m == null || m.mira?.versione == v) return;
+      for (final s in [server, Server(base: kServerRiserva)]) {
+        try {
+          final r = await s.get('/api/affinita/mira/$l', attesa: const Duration(seconds: 60));
+          if (r.statusCode != 200) continue;
+          final testo = utf8.decode(r.bodyBytes);
+          final p = PunteggiMira.daJson(testo);
+          if (p == null || p.lingua != l || p.versione != v) continue;
+          m.mira = p;
+          if (d != null) {
+            await d.create(recursive: true);
+            final f = File('${d.path}/$l-$v.json');
+            await File('${f.path}.tmp').writeAsString(testo, flush: true);
+            await File('${f.path}.tmp').rename(f.path);
+          }
+          return;
+        } catch (_) {}
+      }
+    } catch (_) {
+    } finally {
+      _sincronizzandoMira = false;
     }
   }
 
