@@ -20,6 +20,7 @@ import {registraBackup,rapportoBackup} from './eco/registro_backup_5a.js';
 import {rapportoMonete} from "./eco/coerenza_monete_5a.js";
 import {supera} from './eco/limiti_scritture.js';
 import {esportaGiocatore} from './eco/esporta_giocatore.js';
+import {controllaLunghezze} from './eco/lunghezze.js';
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento, rapportoBadge } from "./eco/badge_6a.js";
@@ -4098,6 +4099,8 @@ export class Utenti extends DurableObject {
     }
     if (p === "admin-regalo") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
+      const erroreTesto = controllaLunghezze(p,b);
+      if (erroreTesto) return J(erroreTesto,400);
       const monete = Math.max(0, Math.min(100000, Math.floor(+b.monete || 0)));
       const oggetto = String(b.oggetto || "").replace(/[^a-z_]/g, "").slice(0, 30);
       const gettoni = Math.max(0, Math.min(100, Math.floor(+b.gettoni || 0)));
@@ -4129,6 +4132,8 @@ export class Utenti extends DurableObject {
       return J({ ok: true, a: ids.length });
     }
     if (p === "registra") {
+      const erroreTesto = controllaLunghezze(p,b);
+      if (erroreTesto) return J(erroreTesto,400);
       const email = String(b.email || "").trim().toLowerCase(), nick = String(b.nick || "").trim().toLowerCase(), nome = pulisciNome(b.nome), pw = String(b.password || "");
       if (!okMail(email)) return J({ errore: "Email non valida." }, 400);
       if (pw.length < 8 || pw.length > 100) return J({ errore: "La password deve avere almeno 8 caratteri." }, 400);
@@ -4232,6 +4237,8 @@ export class Utenti extends DurableObject {
     // ---- «Invia un parere» (dicembre 2026): voto 1-5, testo e foto facoltativa; anche senza account.
     // Arriva nel pannello admin (Pareri dei giocatori). Niente legame con la recensione dell'App Store.
     if (p === "parere") {
+      const erroreTesto = controllaLunghezze(p,b);
+      if (erroreTesto) return J(erroreTesto,400);
       const s = await this.sessione(req);
       const stelle = Math.round(+b.stelle || 0), testo = String(b.testo || "").replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").trim().slice(0, 1500);
       if (!(stelle >= 1 && stelle <= 5) && testo.length < 3) return J({ errore: "Scegli le stelle o scrivi due parole." }, 400);
@@ -4330,6 +4337,8 @@ export class Utenti extends DurableObject {
       if (u.search) return J({errore:"parametri"},400);
       return esportaGiocatore(st,s);
     }
+    const erroreTesto = controllaLunghezze(p,b);
+    if (erroreTesto) return J(erroreTesto,400);
     // lingua del giocatore (bandierina nelle classifiche): si scrive solo quando cambia
     if (!soloLettura && b.lingua && linguaValida(b.lingua) === b.lingua && s.u.lingua !== b.lingua) {
       const u = await st.get("u:" + s.id);

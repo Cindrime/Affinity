@@ -1,0 +1,14 @@
+{
+  "version":1,
+  "rotte":{
+    "registra":{"nome":24,"nick":16},
+    "profilo":{"nome":24,"nick":16},
+    "parere":{"testo":1500},
+    "segnala-problema":{"testo":1500},
+    "giocatore-segnala":{"motivo":300},
+    "regala-monete":{"messaggio":80},
+    "admin-regalo":{"messaggio":300},
+    "club-crea":{"nome":24,"motto":80,"sigla":4},
+    "club-modifica":{"annuncio":200,"motto":80,"sigla":4}
+  }
+}
