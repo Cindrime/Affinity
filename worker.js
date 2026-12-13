@@ -8,6 +8,7 @@ import {FasceGiocatori} from "./eco/regioni_5a.js";
 import {benvenuto as postaBenvenuto} from "./eco/benvenuto_posta_5a.js";
 import {aggrega,rapporto as rapportoErrori,vistaErrori} from "./eco/errori_aggregati_5a.js";
 import {serieRischio} from "./eco/serie_rischio_5a.js";
+import {esportaCataloghi} from "./eco/export_cataloghi_5a.js";
 import {traguardiPosta} from './eco/traguardi_posta_5a.js';
 import {bonusOrario} from './eco/bonus_orario_5a.js';
 import {riepilogoMotivi} from './eco/motivi_segnalazioni_5a.js';
@@ -4103,6 +4104,12 @@ export class Utenti extends DurableObject {
       if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
       return rapportoClassifiche(st,settimana(),oggiRoma().slice(0,7));
     }
+    if (p === "admin-export-cataloghi") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
+      if (req.method!=="GET") return J({errore:"metodo_non_consentito"},405);
+      if ((await st.get("cfg:export-cataloghi:v1"))?.attivo===false) return new Response(null,{status:404});
+      return esportaCataloghi(this.adesso());
+    }
     if (p === "admin-coerenza-monete") {
       if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"accesso_negato"},403);
       return rapportoMonete(st,u.searchParams.get("dopo"));
@@ -8179,6 +8186,10 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "rapporto-classifiche") {
         if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
         return ut.fetch(new Request("https://x/api/acc/admin-rapporto-classifiche",{headers:{"x-admin":TOKEN}}));
+      }
+      if (cosa === "export-cataloghi") {
+        if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
+        return ut.fetch(new Request("https://x/api/acc/admin-export-cataloghi",{headers:{"x-admin":TOKEN}}));
       }
       if (cosa === "coerenza-monete") {
         if (req.method !== "GET") return J({errore:"metodo_non_consentito"},405);
