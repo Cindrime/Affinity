@@ -36,6 +36,7 @@ export const INTERRUTTORI = [
   { id: "filtro-nick", sezione: "giocatori", nome: "Elenco nickname offensivi", cosa: "Controlla i nomi interi con la lista breve scelta nel pannello.", dove: "utenti", chiave: "cfg:filtro-nick:v1", campo: "attivo", base: { version: 1 }, predefinito: true, inArrivo: "PR 404" },
   { id: "retro-badge", sezione: "giocatori", nome: "Assegnazione badge precedenti", cosa: "Abilita il pulsante per assegnare i badge già maturati, con conferma.", dove: "utenti", chiave: "cfg:retro-badge:v1", campo: "attivo", base: { version: 1 }, predefinito: true, delicato: true, inArrivo: "PR 406" },
   { id: "frase-giorno", sezione: "giocatori", nome: "Frase del giorno", cosa: "Pubblica una frase al giorno a mezzanotte di Roma.", dove: "utenti", chiave: "cfg:frase-giorno:v1", campo: "attivo", base: { version: 1 }, predefinito: true, inArrivo: "PR 408" },
+  { id: "registro-backup", sezione: "giocatori", nome: "Registro dei backup", cosa: "Mostra gli ultimi 30 esiti agli amministratori e segnala ritardi oltre 36 ore.", dove: "utenti", chiave: "cfg:registro-backup:v1", campo: "attivo", base: { version: 1 }, predefinito: true, inArrivo: "PR 409" },
   // ---------------------------------------------------------------- modalità (carte di modalita_hub.dart)
   carta("detective", "Detective", "Carta «Detective»: i gialli di Surrexi."),
   carta("avventura", "Avventura", "Carta «Avventura»: mondi e costellazioni."),
