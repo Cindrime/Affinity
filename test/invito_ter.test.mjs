@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {crea} from './ambiente.mjs';
+import {INTERRUTTORI} from '../eco/interruttori.js';
+test('Club pieno, appartenenza e scadenza al settimo giorno',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:Date.UTC(2026,11,2)});
+  const a=crea(),st=a.U.ctx.storage,capo=await a.giocatore('capo'),socio=await a.giocatore('socio'),altro=await a.giocatore('terzo');
+  const v=INTERRUTTORI.find(x=>x.id==='limite-club');
+  await st.put(v.chiave,{massimo:2,[v.campo]:true});
+  const api=(u,via,corpo)=>a.chiama('/api/acc/club'+via,{token:u.token,corpo});
+  const nome='Costellazione';
+  assert.equal((await api(capo,'-crea',{nome})).status,200);
+  assert.equal((await api(socio,'-entra',{nome})).status,200);
+  assert.equal((await api(capo,'-invita',{nick:socio.nick})).status,409);
+  assert.equal((await api(capo,'-invita',{nick:altro.nick})).status,200);
+  assert.equal((await api(altro,'-entra',{nome})).status,409);
+  t.mock.timers.tick(7*86400000-1);
+  assert.equal((await api(altro,'')).j.inviti.length,1);
+  t.mock.timers.tick(1);
+  assert.deepEqual((await api(altro,'')).j.inviti,[]);
+});
