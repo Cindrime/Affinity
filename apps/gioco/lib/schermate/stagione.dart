@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../servizi/grafica_nuova.dart';
+import '../widget/icona_ricompensa.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
 import '../servizi/stagioni.dart';
@@ -163,14 +165,12 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         Text('$l', style: serif(16, spacing: 0)),
                         const SizedBox(height: 2),
-                        Icon(
-                            pr.stagioneRitirati.contains(l)
-                                ? Icons.check
-                                : l % 5 == 0
-                                    ? Icons.card_giftcard
-                                    : Icons.toll_outlined,
-                            size: 16,
-                            color: pr.stagioneRitirati.contains(l) ? const Color(0xFF7BE0A0) : kOroChiaro),
+                        if (pr.stagioneRitirati.contains(l))
+                          const Icon(Icons.check, size: 16, color: Color(0xFF7BE0A0))
+                        else if (l % 5 == 0)
+                          const IconaRicompensa(Bottino.regalo, ripiego: Icons.card_giftcard, colore: kOroChiaro, lato: 16)
+                        else
+                          const IconaRicompensa(Bottino.moneta, ripiego: Icons.toll_outlined, colore: kOroChiaro, lato: 16),
                         Text(Stagioni.descrizionePremio(l),
                             textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(color: kSmorto, fontSize: Scala.minima)),
                       ]),
@@ -227,7 +227,9 @@ class SchermataArchivio extends StatelessWidget {
                   child: ExpansionTile(
                     iconColor: kOroChiaro,
                     collapsedIconColor: kOroChiaro,
-                    leading: Icon(Icons.military_tech,
+                    leading: med != null && GraficaNuova.c('assets/grafica/medaglie/medaglia_stagione_$med.webp')
+                        ? Image.asset('assets/grafica/medaglie/medaglia_stagione_$med.webp', width: 40, height: 40)
+                        : Icon(Icons.military_tech,
                         size: 34,
                         color: switch (med) {
                           'oro' => const Color(0xFFFFD86B),

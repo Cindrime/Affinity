@@ -4,6 +4,7 @@ import '../servizi/disponibilita_aethra.dart';
 import '../widget/atlante_partita.dart';
 import '../widget/nascita_orbe.dart';
 import 'package:flutter/material.dart';
+import '../widget/icona_ricompensa.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/aehtra_gioco.dart';
 import '../servizi/dati.dart';
@@ -156,7 +157,8 @@ class _Fine extends StatelessWidget {
             const SizedBox(height: 6),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               for (var i = 0; i < 3; i++)
-                Icon(i < _stelle ? Icons.star_rounded : Icons.star_outline_rounded, color: kOro, size: 34),
+                IconaRicompensa(Bottino.stella, lato: 34, spenta: i >= _stelle,
+                    ripiego: i < _stelle ? Icons.star_rounded : Icons.star_outline_rounded, colore: kOro),
             ]),
           ],
           if (p.tentativi.isNotEmpty) ...[

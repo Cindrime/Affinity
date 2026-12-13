@@ -7,6 +7,7 @@ import '../tema.dart';
 import 'ritratto_vivo.dart';
 import '../servizi/lingua.dart';
 import '../servizi/studio_remoto.dart';
+import '../servizi/grafica_nuova.dart';
 
 /// Decorazione disegnata sopra l'anello della cornice.
 enum Decoro { nessuno, scintille, gemme, petali, orbita, corona }
@@ -182,7 +183,14 @@ class AvatarCornice extends StatefulWidget {
 class _AvatarCorniceState extends State<AvatarCornice> {
   late final CicloRitmo _a = CicloRitmo(8);
 
-  Cornice get _c => Cornice.per(widget.cornice);
+  /// Le cornici di sempre (disegnate nel codice) passano all'immagine nuova quando la build la porta:
+  /// assets/grafica/cornici/cornice_<id>.png (la «Classica» è cornice_classica.png).
+  Cornice get _c {
+    final c = Cornice.per(widget.cornice);
+    if (c.immagine != null) return c;
+    final nuova = GraficaNuova.se('assets/grafica/cornici/cornice_${c.id == 'nessuna' ? 'classica' : c.id}.png');
+    return nuova == null ? c : Cornice(c.id, c._nome, c.colori, c.prezzo, rarita: c.rarita, immagine: nuova);
+  }
 
   /// Il personaggio vivo di questo ritratto (solo i 6 «Origine»), se richiesto.
   String? get _vivo {
@@ -435,6 +443,8 @@ class _PittoreCornice extends CustomPainter {
   bool shouldRepaint(covariant _PittoreCornice o) => o.t != t || o.c.id != c.id;
 }
 
+const _monetaNuova = 'assets/grafica/ricompense/moneta.png';
+
 /// Monete con l'icona dorata.
 class Monete extends StatelessWidget {
   final int quante;
@@ -445,7 +455,10 @@ class Monete extends StatelessWidget {
         SizedBox(
           width: dimensione * 1.35,
           height: dimensione * 1.35,
-          child: const CustomPaint(painter: MonetaCosmica()),
+          // grafica nuova: la moneta dipinta; senza, il conio disegnato di prima
+          child: GraficaNuova.c(_monetaNuova)
+              ? Image.asset(_monetaNuova, fit: BoxFit.contain)
+              : const CustomPaint(painter: MonetaCosmica()),
         ),
         SizedBox(width: dimensione * .35),
         Text(Lingua.numero(quante), style: TextStyle(color: kOro, fontWeight: FontWeight.w800, fontSize: dimensione)),

@@ -170,7 +170,7 @@ class SfondoProfilo {
   final Color colore;
   const SfondoProfilo(this.id, this._nome, this.livello, this.colore);
   String get nome => tr(_nome);
-  String get immagine => 'assets/studio/profilo/$id.webp';
+  String get immagine => GraficaNuova.o('assets/grafica/studio/profilo/$id.jpg', 'assets/studio/profilo/$id.webp');
 }
 
 const sfondiProfilo = [

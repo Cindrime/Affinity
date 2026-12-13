@@ -1,3 +1,5 @@
+import '../servizi/grafica_nuova.dart';
+import 'icona_ricompensa.dart';
 import 'package:flutter/material.dart';
 
 import '../servizi/dati.dart';
@@ -49,15 +51,18 @@ class _ScudoConVideoState extends State<ScudoConVideo> {
     return Pannello(
       margin: const EdgeInsets.only(top: 10),
       child: Row(children: [
-        Container(
-          width: 52,
-          height: 52,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            gradient: const LinearGradient(colors: [Color(0xFFFF9E40), Color(0xFFE2463B)]),
+        if (GraficaNuova.se(percorsoRicompensa(Bottino.scudo)) case final img?)
+          Image.asset(img, width: 52, height: 52, fit: BoxFit.contain)
+        else
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              gradient: const LinearGradient(colors: [Color(0xFFFF9E40), Color(0xFFE2463B)]),
+            ),
+            child: const Icon(Icons.shield_outlined, color: Colors.white, size: 28),
           ),
-          child: const Icon(Icons.shield_outlined, color: Colors.white, size: 28),
-        ),
         const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

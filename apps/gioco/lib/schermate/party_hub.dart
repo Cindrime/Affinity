@@ -1,6 +1,7 @@
 import 'online.dart' show SchermataTorneo;
 import '../widget/scena_destinazione.dart';
 import 'package:flutter/material.dart';
+import '../servizi/grafica_nuova.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import 'amici.dart';
@@ -33,7 +34,7 @@ class SchermataPartyHub extends StatelessWidget {
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataStanze(gioco: gioco)))),
         const SizedBox(height: 16),
         CartaDestinazione(titolo: tr('Sfida tra amici'), descrizione: tr('Un enigma in diretta, uno contro uno.'),
-          arte: 'assets/studio/banner/finale.webp', icona: Icons.sports_kabaddi_rounded,
+          arte: GraficaNuova.banner('finale'), icona: Icons.sports_kabaddi_rounded,
           azione: tr('Crea la sfida'),
           onTap: () => Navigator.push(context, MaterialPageRoute(
             builder: (_) => SchermataDuello(gioco: gioco, amichevole: true)))),

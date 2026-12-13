@@ -1,6 +1,7 @@
 import '../servizi/segnalibro_storie.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../widget/icona_ricompensa.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
@@ -146,7 +147,7 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF14102C),
-        icon: const Icon(Icons.inventory_2_rounded, color: kOro, size: 48),
+        icon: const IconaRicompensa(Bottino.scrigno, ripiego: Icons.inventory_2_rounded, colore: kOro, lato: 48),
         title: Text(tr('Forziere di «{tema}»', {'tema': nomeTema(m.tema)}), style: serif(21), textAlign: TextAlign.center),
         content: Text(tr('Hai preso tutte le 30 stelle del mondo.\n+{premioForziere} monete', {'premioForziere': premioForziere}), textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
         actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Grazie!')))],
@@ -196,7 +197,9 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                 border: Border.all(color: onTap != null ? kOro : const Color(0xFF3F3578)),
               ),
               child: Row(children: [
-                Icon(icona, color: colore, size: 26),
+                icona == Icons.inventory_2_rounded
+                    ? IconaRicompensa(Bottino.scrigno, ripiego: icona, colore: colore, lato: 26)
+                    : Icon(icona, color: colore, size: 26),
                 const SizedBox(width: 8),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(titolo, style: serif(14.5)),

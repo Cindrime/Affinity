@@ -24,4 +24,7 @@ class GraficaNuova {
 
   /// L'immagine nuova se c'è, altrimenti null (il chiamante disegna quello che c'era prima).
   static String? se(String nuova) => c(nuova) ? nuova : null;
+
+  /// Striscia dei banner (Party, finali, Home): quella dipinta se c'è, altrimenti quella Studio di prima.
+  static String banner(String id) => o('assets/grafica/studio/banner/$id.jpg', 'assets/studio/banner/$id.webp');
 }

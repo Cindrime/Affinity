@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../widget/icona_ricompensa.dart';
 import '../servizi/ritmo.dart';
 import '../servizi/dati.dart';
 import '../servizi/pubblicita.dart';
@@ -301,8 +302,8 @@ class _TorneiOnlineState extends State<TorneiOnline> {
           tween: Tween(begin: 0.0, end: 1.0), duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 720),
           builder: (_, v, __) => SizedBox(height: 52, child: Stack(alignment: Alignment.center, children: [
             for (int i = 0; i < 4; i++) Transform.translate(offset: Offset((i - 1.5) * 23 * (1-v), 0),
-              child: Opacity(opacity: 1-v, child: const Icon(Icons.confirmation_number, color: kOroChiaro))),
-            Opacity(opacity: v, child: Icon(Icons.workspace_premium, size: 44, color: kOroChiaro))
+              child: Opacity(opacity: 1-v, child: const IconaRicompensa(Bottino.ticket, ripiego: Icons.confirmation_number, colore: kOroChiaro, lato: 24))),
+            Opacity(opacity: v, child: const IconaRicompensa(Bottino.coppa, ripiego: Icons.workspace_premium, colore: kOroChiaro, lato: 44))
           ])))),
         Text('${iscritto ? tr('Sei iscritto') : tr('Finale del circuito')} · ${_dataFinale(f['inizio'])}', textAlign: TextAlign.center),
         if (iscritto) TextButton(onPressed: () => _apri(Map<String,dynamic>.from(f)), child: Text(tr('Apri la finale')))
@@ -404,7 +405,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     }
     final guarda = t != null && live.contains(t['id']) && (t['iscritto'] != true || finale(t) && !giocaFinale(t));
     return ScenaDestinazione(arte: kImgArte('arena'), altezzaArte: 118,
-      simbolo: const Icon(Icons.emoji_events_rounded, color: kOroChiaro),
+      simbolo: const IconaRicompensa(Bottino.coppa, ripiego: Icons.emoji_events_rounded, colore: kOroChiaro, lato: 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(t == null ? tr('Arena dei tornei') : t['qualificazione'] == true ? tr('Qualificazione settimanale') : t['mondiale'] == true ? tr('Torneo mondiale') : t['finaleCircuito'] == true ? tr('Finale del circuito') :
           '${t['formato'] == 'eliminazione' ? 'Eliminazione' : 'Torneo a punteggio'} · @${t['creatore']}',
@@ -428,8 +429,9 @@ class _TorneiOnlineState extends State<TorneiOnline> {
         if (biglietti == null || biglietti < 4 || _dati?['circuito_annuale']?['finale'] == null) Semantics(label: biglietti == null ? tr('Saldo ticket non disponibile') : tr('{biglietti} ticket settimanali', {'biglietti': biglietti}),
           child: Row(children: [for (var i = 0; i < 4; i++) Padding(
             padding: const EdgeInsets.only(right: 6),
-            child: Icon(biglietti != null && biglietti > i ? Icons.confirmation_number : Icons.confirmation_number_outlined,
-              color: biglietti != null && biglietti > i ? kOroChiaro : kSmorto))])),
+            child: IconaRicompensa(Bottino.ticket, lato: 24, spenta: !(biglietti != null && biglietti > i),
+              ripiego: biglietti != null && biglietti > i ? Icons.confirmation_number : Icons.confirmation_number_outlined,
+              colore: biglietti != null && biglietti > i ? kOroChiaro : kSmorto))])),
         Text(biglietti == null ? (widget.gioco.account.registrato ? tr('Saldo ticket non disponibile') : tr('Accedi per vedere i tuoi ticket')) : biglietti >= 4 ? tr('Soglia di qualificazione raggiunta · {biglietti} ticket', {'biglietti': biglietti})
           : tr('{biglietti} su 4 · Il primo di ogni qualificazione vince un ticket', {'biglietti': biglietti}), style: const TextStyle(color: kSmorto)),
         _qualificazioni(),

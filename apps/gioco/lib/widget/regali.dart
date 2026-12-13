@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../servizi/grafica_nuova.dart';
+import 'icona_ricompensa.dart';
 import '../servizi/account.dart';
 import '../tema.dart';
 import 'avatar.dart';
@@ -42,7 +44,10 @@ Future<void> mostraRegali(BuildContext context, List<Regalo> regali) {
         raggio: 22,
         padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(soloMessaggi ? '✉️' : '🎁', style: const TextStyle(fontSize: 54)),
+          if (!soloMessaggi && GraficaNuova.c(percorsoRicompensa(Bottino.regalo)))
+            Image.asset(percorsoRicompensa(Bottino.regalo), width: 84, height: 84)
+          else
+            Text(soloMessaggi ? '✉️' : '🎁', style: const TextStyle(fontSize: 54)),
           const SizedBox(height: 6),
           Text(soloMessaggi ? tr('Un messaggio per te') : (regali.length == 1 ? tr('Un regalo per te!') : tr('{regali} regali per te!', {'regali': regali.length})), style: serif(24)),
           const SizedBox(height: 4),
@@ -57,14 +62,14 @@ Future<void> mostraRegali(BuildContext context, List<Regalo> regali) {
           if (gettoni > 0)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text('🎟 ${trN(gettoni, '{n} gettone', '{n} gettoni indizio')}',
-                  style: const TextStyle(color: kCiano, fontSize: 16, fontWeight: FontWeight.w600)),
+              child: _rigaBottino(Bottino.gettone, '🎟', trN(gettoni, '{n} gettone', '{n} gettoni indizio'),
+                  const TextStyle(color: kCiano, fontSize: 16, fontWeight: FontWeight.w600)),
             ),
           if (scudi > 0)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text('🛡 ${trN(scudi, '{n} scudo serie', '{n} scudi serie')}',
-                  style: const TextStyle(color: Color(0xFFFFB566), fontSize: 16, fontWeight: FontWeight.w600)),
+              child: _rigaBottino(Bottino.scudo, '🛡', trN(scudi, '{n} scudo serie', '{n} scudi serie'),
+                  const TextStyle(color: Color(0xFFFFB566), fontSize: 16, fontWeight: FontWeight.w600)),
             ),
           for (final o in oggetti)
             Padding(
@@ -105,4 +110,14 @@ Lettera letteraDaRegalo(Regalo r) {
     ].join('\n'),
     monete: r.monete,
   );
+}
+
+/// Una riga del regalo: l'immagine dipinta della ricompensa se c'è, altrimenti l'emoji di prima.
+Widget _rigaBottino(Bottino b, String emoji, String testo, TextStyle stile) {
+  if (!GraficaNuova.c(percorsoRicompensa(b))) return Text('$emoji $testo', style: stile);
+  return Row(mainAxisSize: MainAxisSize.min, children: [
+    Image.asset(percorsoRicompensa(b), width: 26, height: 26),
+    const SizedBox(width: 6),
+    Text(testo, style: stile),
+  ]);
 }

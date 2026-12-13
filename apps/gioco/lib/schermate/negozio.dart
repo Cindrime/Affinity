@@ -19,6 +19,7 @@ import 'espansioni.dart';
 import '../servizi/lingua.dart';
 import '../servizi/studio_remoto.dart';
 import '../servizi/grafica_nuova.dart';
+import '../widget/icona_ricompensa.dart';
 
 /// Il negozio: monete gratis, offerta del giorno, aiuti (gettoni e scudi), pacchetti di monete,
 /// cornici con rarità, ritratti e Allusive Plus (i titoli no: si meritano e si scelgono nel Profilo).
@@ -520,7 +521,10 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                         gradient: const LinearGradient(colors: [Color(0xFF10324A), Color(0xFF1B1738)]),
                       ),
                       child: Row(children: [
-                        const Text('🧭', style: TextStyle(fontSize: 38)),
+                        if (GraficaNuova.se(percorsoRicompensa(Bottino.scrigno)) case final img?)
+                          Image.asset(img, width: 52, height: 52, fit: BoxFit.contain)
+                        else
+                          const Text('🧭', style: TextStyle(fontSize: 38)),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -539,6 +543,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                   titolo: tr('3 gettoni indizio'),
                   testo: _guadagni ? tr('Un indizio extra senza video · ne hai {gettoni}', {'gettoni': pr.gettoni}) : tr('Un indizio extra · ne hai {gettoni}', {'gettoni': pr.gettoni}),
                   prezzo: _prezzoGettoni3,
+                  immagine: 'assets/grafica/ricompense/gettone.png',
                   onTap: () => _aiuto(gettoni: 3, prezzo: _prezzoGettoni3, voce: 'aiuto-gettoni3'),
                 ),
                 _rigaAiuto(
@@ -547,6 +552,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                   titolo: tr('10 gettoni indizio'),
                   testo: tr('Il pacco grande: risparmi 50 monete'),
                   prezzo: _prezzoGettoni10,
+                  immagine: 'assets/grafica/ricompense/gettoni_pacco.png',
                   onTap: () => _aiuto(gettoni: 10, prezzo: _prezzoGettoni10, voce: 'aiuto-gettoni10'),
                 ),
                 _rigaAiuto(
@@ -849,6 +855,8 @@ class _CartaPacchetto extends StatelessWidget {
             // grafica nuova: sacchetti e scrigni di monete dipinti, più ricchi a ogni pacchetto
             if (GraficaNuova.se('assets/grafica/ricompense/monete_pacchetto_${Acquisti.pacchetti.indexOf(p) + 1}.png') case final img?)
               Image.asset(img, width: 64, height: 64, fit: BoxFit.contain)
+            else if (GraficaNuova.se(percorsoRicompensa(Bottino.moneta)) case final img?)
+              Image.asset(img, width: 48, height: 48, fit: BoxFit.contain)
             else
               const SizedBox.square(dimension: 40, child: CustomPaint(painter: MonetaCosmica())),
             const SizedBox(height: 4),
