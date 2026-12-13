@@ -1118,7 +1118,7 @@ function seraleTorneo(d = new Date()) {
 // chiave dello storage per un enigma: quelli di Aethra sono «q:000000123», quelli del catalogo dell'app «cb:<id>»
 // Indizi da rifare mandati dall'admin: { indice, motivo } (uno solo) oppure { indizi: [{ indice, motivo }, ...] }.
 function indiziSegnalati(b, quanti) {
-  const pulisci = (m) => String(m || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 200);
+  const pulisci = (m) => String(m || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 400);
   const lista = Array.isArray(b.indizi) ? b.indizi.slice(0, 8) : [{ indice: b.indice, motivo: b.motivo }];
   const out = [], visti = new Set();
   for (const x of lista) {
@@ -1984,7 +1984,7 @@ export class Raccolta extends DurableObject {
       if (!v && k && k.startsWith("cb:") && typeof e.parola === "string" && Array.isArray(e.indizi) && e.indizi.length >= 3)
         v = { id: String(b.id).slice(0, 80), parola: e.parola.toLowerCase().trim().slice(0, 60), difficolta: String(e.difficolta || "normal").slice(0, 20), indizi: e.indizi.slice(0, 8).map((x) => String(x).slice(0, 300)), originali: e.indizi.slice(0, 8).map((x) => String(x).slice(0, 300)), origine: "catalogo", creato: new Date().toISOString() };
       if (!v) return Response.json({ errore: "Enigma non trovato." }, { status: 404 });
-      const motivo = String(b.motivo || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 200) || "scartato dall'admin: rifallo meglio";
+      const motivo = String(b.motivo || "").replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 600) || "scartato dall'admin: rifallo meglio";
       await this.rifaiEnigma(k, v, motivo);
       return Response.json({ ok: true });
     }
