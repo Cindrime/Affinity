@@ -1,3 +1,4 @@
+import {programma} from "./posta_programmata_5a.js";
 import {annuncio} from './annuncio_5a.js';
 import {adminBonus} from './bonus_orario_5a.js';
 import {promemoriaOspite} from './promemoria_ospite_5a.js';
@@ -65,6 +66,7 @@ function raccolta(env, percorso, corpo) {
 export class Utenti extends Account {
   async fetch(req) {
     const url = new URL(req.url), rotta = url.pathname;
+    if (rotta==="/api/admin/posta-programmata") return programma(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
     if (rotta==="/api/annuncio" || rotta==="/api/admin/annuncio") return annuncio(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
     if (rotta === '/sola-lettura-int') return new Response(null,{status:await solaLettura(this.ctx.storage) ? 423 : 204});
     if (rotta==="/api/admin/ripristino-regole") {
@@ -187,6 +189,7 @@ export default {
     if (percorso.startsWith('/condividi/')) return paginaCondivisione(req, env, percorso);
     const pausa = await verificaAvviso(req,url,env);
     if (pausa) return pausa;
+    if (percorso==="/api/admin/posta-programmata") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso==="/api/annuncio" || percorso==="/api/admin/annuncio") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso==="/api/admin/ripristino-regole") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso.startsWith('/condividi/')) return paginaCondivisione(req, env, percorso);
