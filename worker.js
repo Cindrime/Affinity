@@ -36,6 +36,7 @@ import {pulizia} from "./eco/pulizia_5a.js";
 import {registraAccesso} from "./eco/accessi_admin.js";
 import {settimanaAdmin,riepilogoAdmin} from "./eco/settimana_admin.js";
 import {alRientro} from './eco/bentornato.js';
+import {fusoValido,filtraOrario} from './eco/silenzio.js';
 import {preferenze, destinatari} from "./eco/preferenze_5a.js";
 import {verificaCodice} from "./eco/tentativi_recupero.js";
 import * as Fasce from "./eco/fasce_tornei.js";
@@ -249,7 +250,7 @@ async function inviaPush(env, st, testi, tipo) {
   if (!env.APNS_KEY_P8 || !env.APNS_KEY_ID || !env.APNS_TEAM_ID) return { errore: "Manca la chiave APNs di Apple sul server (APNS_KEY_P8, APNS_KEY_ID, APNS_TEAM_ID)." };
   const host = env.APNS_SANDBOX ? "https://api.sandbox.push.apple.com" : "https://api.push.apple.com";
   const jwt = await tokenApns(env), topic = env.APNS_TOPIC || "com.affinityla.affinity";
-  const tutti = await destinatari(st,tipo);
+  const tutti = await filtraOrario(st,await destinatari(st,tipo),Date.now());
   let inviate = 0, tolti = 0, falliti = 0, ultimoErrore = "";
   for (let i = 0; i < tutti.length; i += 50) {
     await Promise.all(tutti.slice(i, i + 50).map(async ([k, v]) => {
@@ -4468,7 +4469,7 @@ export class Utenti extends DurableObject {
       // token APNs dell'iPhone (64 caratteri esadecimali): serve per la notifica Daily mandata dal pannello admin
       const t = String(b.token || "").toLowerCase();
       if (!/^[0-9a-f]{64,200}$/.test(t)) return J({ errore: "Token non valido." }, 400);
-      await st.put("pt:" + t, { id: s.id, l: String(b.lingua || "it").slice(0, 2), t: Date.now() });
+      await st.put("pt:" + t, { id: s.id, fuso: fusoValido(b.fuso), l: String(b.lingua || "it").slice(0, 2), t: Date.now() });
       return J({ ok: true });
     }
     if (!soloLettura && p === "io") await st.transaction(tx=>conta(tx,s.id));
@@ -8319,6 +8320,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         '<a href="/api/admin/registro-regole?k='+encodeURIComponent(TOKEN)+'">Registro regole</a>' +
         '<a href="/api/admin/bentornato?k='+encodeURIComponent(TOKEN)+'">Bentornato</a>' +
         '<a href="/api/admin/tentativi-recupero?k='+encodeURIComponent(TOKEN)+'">Tentativi di recupero</a>' +
+        '<a href="/api/admin/silenzio?k='+encodeURIComponent(TOKEN)+'">Silenzio notturno</a>' +
         "<a style=\"color:#ffefc9\" href=\"/api/admin/eventi?k=" + encodeURIComponent(TOKEN) + "\">Calendario eventi</a>" +
         "<a href='/api/admin/sfida-diretta?k=" + e(encodeURIComponent(TOKEN)) + "'>Sfida diretta</a>" +
         "<a href='/api/admin/bonus-orario?k=" + e(encodeURIComponent(TOKEN)) + "'>Bonus monete a orario</a>" +
