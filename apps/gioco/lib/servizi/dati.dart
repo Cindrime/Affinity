@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
@@ -21,6 +22,8 @@ import 'pubblicita.dart';
 import 'effetti.dart';
 import 'qualita_vfx.dart';
 import 'widget_home.dart';
+import 'notifiche.dart';
+import 'serie.dart';
 import 'stagioni.dart';
 import 'missioni_stagione.dart';
 import 'tema_festa.dart';
@@ -47,6 +50,13 @@ class Ricompensa {
   final int esperienza, monete, bonusDaily, bonusLivello, scudiUsati;
   final bool nuovoLivello;
 
+  /// Salvaserie: la serie (di almeno `serie.minima` giorni) che con questo Daily è ripartita da 1
+  /// ma si può ancora ricucire dall'Archivio Daily (0 = niente da salvare).
+  final int seriePersa;
+
+  /// Giorni da recuperare dall'Archivio per ricucirla.
+  final int daRecuperare;
+
   /// Quanto è cambiato il livello onesto con questa partita.
   final int deltaElo;
 
@@ -58,6 +68,8 @@ class Ricompensa {
       this.bonusLivello = 0,
       this.nuovoLivello = false,
       this.scudiUsati = 0,
+      this.seriePersa = 0,
+      this.daRecuperare = 0,
       this.deltaElo = 0,
       this.provaSbloccata = false});
   int get totale => monete + bonusDaily + bonusLivello;
@@ -341,7 +353,7 @@ class Progressi {
 
   Future<Ricompensa> registra(Partita p, {String? tema, String? difficolta, DateTime? oggiDaily, bool saldoServer = false}) async {
     partite++;
-    var scudiUsati = 0;
+    var scudiUsati = 0, seriePersa = 0, daRecuperare = 0;
     final provaPrima = provaDisponibile;
     final deltaElo = aggiornaElo(p, difficolta ?? p.enigma.difficolta);
     if (tema != null) {
@@ -387,6 +399,12 @@ class Progressi {
       // il giorno del Daily lo dà il server: spostare l'orologio del telefono non serve (anti-trucchi)
       final oggi = oggiDaily ?? DateTime.now();
       final g = giorno(oggi);
+      // salvaserie: se la serie era interrotta lo si dice a fine partita (si ricuce dall'Archivio)
+      final stato = statoSerie(g);
+      if (stato.tipo == TipoSerie.interrotta && SerieDaily.acceso) {
+        seriePersa = stato.serie;
+        daRecuperare = stato.daRecuperare;
+      }
       // giorno di grazia: niente serie punitive; ogni scudo copre un giorno saltato.
       // Il giorno prima che conta è l'ultimo Daily giocato o recuperato dall'archivio.
       final (serie, usati) = _serieDel(g);
@@ -413,9 +431,15 @@ class Progressi {
         bonusLivello: bonusLiv,
         nuovoLivello: livello > livelloPrima,
         scudiUsati: scudiUsati,
+        seriePersa: seriePersa,
+        daRecuperare: daRecuperare,
         deltaElo: deltaElo,
         provaSbloccata: !provaPrima && provaDisponibile);
   }
+
+  /// Salvaserie: a che punto è la serie Daily nel giorno [g] (aaaa-mm-gg, il giorno del server).
+  StatoSerie statoSerie(String g) => StatoSerie.calcola(
+      giorni: giorniDaily, ultimaDaily: ultimaDaily, serieDaily: serieDaily, scudi: scudi, oggi: g, minima: SerieDaily.minima);
 
   /// Serie che si raggiunge giocando il Daily del giorno [g], e scudi che servono per arrivarci.
   (int, int) _serieDel(String g) {
@@ -1006,6 +1030,32 @@ class Gioco {
     final p = progressi;
     WidgetHome.aggiorna(serie: p.serieDaily, ultimaDaily: p.ultimaDaily, scudi: p.scudi, tema: temaDaily,
         indizio: _indizioWidget?.testo, giornoIndizio: _indizioWidget?.giorno, lingua: Lingua.codice.value);
+    unawaited(aggiornaPromemoria());
+  }
+
+  /// Salvaserie: il promemoria serale (se il giocatore l'ha accettato) dice a che punto è la serie.
+  /// Si riprogramma quando arriva il giorno del server, dopo ogni Daily e dopo un recupero dall'Archivio.
+  Future<void> aggiornaPromemoria() async {
+    final p = progressi;
+    await Notifiche.programmaSerie(prefs,
+        oggi: Progressi.giorno(oggiDaily),
+        fattoOggi: p.dailyFatta(oggiDaily),
+        testo: (giorno) => SerieDaily.testoNotifica(
+            giorni: p.giorniDaily, ultimaDaily: p.ultimaDaily, serieDaily: p.serieDaily, scudi: p.scudi, giorno: giorno));
+  }
+
+  /// Primi 3 minuti: com'è andata la prima partita (vinta, svelata o saltata), per l'imbuto. Anonimo.
+  Future<void> segnaIntro({required String esito, required int tentativi, required int aiuti, required bool guidata, required String enigma, required int secondi}) async {
+    await feedback.aggiungi({'tipo': 'intro', 'esito': esito, 'tentativi': tentativi, 'aiuti': aiuti, 'guidata': guidata, 'enigma': enigma, 'secondi': secondi});
+    feedback.invia();
+  }
+
+  /// Salvaserie e imbuto: un evento anonimo (scudo usato, serie fermata, serie ricucita) per vedere
+  /// dal pannello admin se il salvaserie funziona. Nessun dato personale.
+  Future<void> segnaSerie(String cosa, int serie) async {
+    if (serie <= 0) return;
+    await feedback.aggiungi({'tipo': 'serie', 'cosa': cosa, 'serie': serie});
+    feedback.invia();
   }
 
   /// Archivio dei Daily (F3): i giorni degli ultimi 30 (oggi escluso), dal più recente.
@@ -1496,7 +1546,11 @@ class Gioco {
       });
     }
     final r = await progressi.registra(p, tema: temaDi(p.enigma), difficolta: difficoltaDi(p.enigma), oggiDaily: oggiDaily, saldoServer: account.economiaAttiva);
-    if (p.modo == Modo.daily) aggiornaWidget();
+    if (p.modo == Modo.daily) {
+      aggiornaWidget();
+      if (r.scudiUsati > 0) unawaited(segnaSerie('scudo', progressi.serieDaily));
+      if (r.seriePersa > 0) unawaited(segnaSerie('fermata', r.seriePersa));
+    }
     // economia sul server: le monete della partita le calcola il server, una volta per enigma (ID stabile della partita)
     account.partitaEsito({
       'partita': '${p.enigma.id}-${p.inizio.microsecondsSinceEpoch}',

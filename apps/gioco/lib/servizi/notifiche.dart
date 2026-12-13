@@ -34,6 +34,7 @@ class Notifiche {
   /// Imposta (o spegne con null) la notifica giornaliera. Restituisce false se il permesso è negato.
   static Future<bool> imposta(SharedPreferences p, int? ora) async {
     if (kIsWeb) return false;
+    await p.remove('affinity-notifica-serie');
     if (ora == null) {
       await p.remove(_chiave);
     } else {
@@ -43,6 +44,9 @@ class Notifiche {
     try {
       await _prepara();
       await _plugin.cancel(1);
+      for (var i = 0; i < _giorniSerie; i++) {
+        await _plugin.cancel(_idSerie + i);
+      }
       if (ora == null) return true;
       final ios = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
       final okIos = await ios?.requestPermissions(alert: true, sound: true) ?? true;
@@ -69,6 +73,70 @@ class Notifiche {
     } catch (_) {
       return false;
     }
+  }
+
+  /// Salvaserie (13/12/2026): invece di una frase sempre uguale, il promemoria dei prossimi 7 giorni
+  /// dice a che punto è la serie (calcolato oggi come se il giocatore non tornasse prima). Se il Daily
+  /// di oggi è già fatto, oggi non suona. Dopo i 7 giorni resta il promemoria di sempre, ogni giorno.
+  /// Si riprogramma a ogni apertura e dopo ogni Daily, quindi il testo non resta mai indietro.
+  static const _idSerie = 101, _giorniSerie = 7;
+
+  /// Ultimo programma fatto (per le prove e per non rifarlo uguale): giorno → testo.
+  static Map<String, String> ultimoProgramma = const {};
+
+  static Future<void> programmaSerie(SharedPreferences p,
+      {required String oggi, required bool fattoOggi, required String Function(String giorno) testo, DateTime? adesso}) async {
+    if (kIsWeb) return;
+    final h = ora(p);
+    if (h == null) return;
+    final ora0 = adesso ?? DateTime.now();
+    final inizio = fattoOggi || ora0.hour >= h ? 1 : 0;
+    final giorni = {for (var i = 0; i < _giorniSerie; i++) _piuGiorni(oggi, inizio + i): ''};
+    for (final g in giorni.keys) {
+      giorni[g] = testo(g);
+    }
+    final firma = '$h|${giorni.entries.map((e) => '${e.key}=${e.value}').join('|')}';
+    if (p.getString('affinity-notifica-serie') == firma) return;
+    ultimoProgramma = giorni;
+    if (_prova) {
+      await p.setString('affinity-notifica-serie', firma);
+      return;
+    }
+    try {
+      await _prepara();
+      await _plugin.cancel(1);
+      for (var i = 0; i < _giorniSerie; i++) {
+        await _plugin.cancel(_idSerie + i);
+      }
+      final dettagli = NotificationDetails(
+        android: AndroidNotificationDetails('daily', tr('Daily'), channelDescription: tr('Una notifica al giorno per il Daily')),
+        iOS: const DarwinNotificationDetails(),
+      );
+      var i = 0;
+      for (final e in giorni.entries) {
+        final d = DateTime.parse(e.key);
+        final quando = tz.TZDateTime(tz.local, d.year, d.month, d.day, h);
+        if (quando.isAfter(tz.TZDateTime.now(tz.local))) {
+          await _plugin.zonedSchedule(_idSerie + i, tr('Allusive'), e.value, quando, dettagli,
+              androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+              uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime);
+        }
+        i++;
+      }
+      // dal giorno dopo l'ultimo: il promemoria di sempre, ogni giorno alla stessa ora
+      final d = DateTime.parse(_piuGiorni(oggi, inizio + _giorniSerie));
+      await _plugin.zonedSchedule(1, tr('Allusive'), tr('Il Daily di oggi ti aspetta: una parola nuova scelta da Surrexi.'),
+          tz.TZDateTime(tz.local, d.year, d.month, d.day, h), dettagli,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+          matchDateTimeComponents: DateTimeComponents.time);
+      await p.setString('affinity-notifica-serie', firma);
+    } catch (_) {}
+  }
+
+  static String _piuGiorni(String g, int n) {
+    final d = DateTime.parse('${g}T12:00:00Z').add(Duration(days: n));
+    return '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
   }
 
   static const _chiaveChiesta = 'affinity-notifica-chiesta';

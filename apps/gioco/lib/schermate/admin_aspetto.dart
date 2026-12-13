@@ -671,6 +671,20 @@ class _EditorRegole extends StatefulWidget {
   State<_EditorRegole> createState() => _EditorRegoleState();
 }
 
+/// Regole già lette dal gioco, con il valore dell'app: si toccano per riempire chiave e valore
+/// (13/12/2026: salvaserie e primi 3 minuti; si aggiungono qui le prossime).
+const regolePronte = <(String, String, String)>[
+  ('funzioni.salvaserie', 'true', 'Salvaserie: avviso nella Home e frase a fine Daily'),
+  ('serie.oraAvviso', '17', 'Da che ora compare «gioca oggi per la serie»'),
+  ('serie.minima', '2', 'Serie minima di cui si parla (più bassa = più avvisi)'),
+  ('serie.notifiche', 'true', 'Il promemoria serale dice a che punto è la serie'),
+  ('funzioni.primi_guidati', 'true', 'Prima partita guidata per chi installa'),
+  ('primi.enigma', '"solo"', 'Enigma della prima partita: "solo", "spiaggia" o id del catalogo'),
+  ('primi.indiziFacili', '2', 'Prima partita: quanti indizi, dai più chiari (0 = tutti)'),
+  ('primi.aiutoDopo', '3', 'Prima partita: aiuto automatico ogni N tentativi (0 = mai)'),
+  ('primi.consigli', 'true', 'Prima partita: frasi brevi di Surrexi su cosa fare'),
+];
+
 class _EditorRegoleState extends State<_EditorRegole> {
   final _chiave = TextEditingController(), _valore = TextEditingController();
   bool _frase = false;
@@ -720,6 +734,21 @@ class _EditorRegoleState extends State<_EditorRegole> {
           const SizedBox(width: 8),
           ChoiceChip(label: const Text('Frase tradotta'), selected: _frase, onSelected: (_) => setState(() => _frase = true)),
         ]),
+        if (!_frase) ...[
+          const SizedBox(height: 8),
+          const Text('Regole pronte (tocca per modificarne una)', style: TextStyle(fontWeight: FontWeight.w700)),
+          for (final (chiave, valore, cosa) in regolePronte)
+            ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              title: Text(cosa),
+              subtitle: Text('$chiave · ${_regole[chiave] is Map ? 'ora ${jsonEncode((_regole[chiave] as Map)['valore'])}' : 'valore dell\'app $valore'}'),
+              onTap: () => setState(() {
+                _chiave.text = chiave;
+                _valore.text = _regole[chiave] is Map ? jsonEncode((_regole[chiave] as Map)['valore']) : valore;
+              }),
+            ),
+        ],
         if (_frase)
           DropdownButton<String>(
             value: _lingua,
