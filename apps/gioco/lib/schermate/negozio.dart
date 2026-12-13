@@ -206,7 +206,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     if (premioPosseduto(pr, x)) {
       usa();
       await pr.salva();
-    } else if (prezzoStudio(x.rarita) case final prezzo?) {
+    } else if (prezzoPremio(x) case final prezzo?) {
       if (await pr.spendi(prezzo)) {
         pr.posseduti.add(x.id);
         usa();
@@ -216,7 +216,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
         _avviso(tr('Ti servono {monete} monete in più, o arriva al livello {soglia}', {'monete': prezzo - pr.monete, 'soglia': x.soglia}));
       }
     } else {
-      _avviso(tr('{rarita}: si sblocca solo al livello {soglia}', {'rarita': x.raritaNome, 'soglia': x.soglia}));
+      _avviso(x.comeFisso != null ? x.come : tr('{rarita}: si sblocca solo al livello {soglia}', {'rarita': x.raritaNome, 'soglia': x.soglia}));
     }
     setState(() {});
   }
@@ -224,7 +224,8 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
   String _statoStudio(PremioStudio x, bool inUso) {
     if (inUso) return tr('In uso');
     if (premioPosseduto(pr, x)) return tr('Usa');
-    final prezzo = prezzoStudio(x.rarita);
+    final prezzo = prezzoPremio(x);
+    if (prezzo == null && x.comeFisso != null) return tr('Speciale');
     return prezzo == null ? tr('Liv. {soglia}', {'soglia': x.soglia}) : '$prezzo';
   }
 
@@ -645,12 +646,12 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                           rarita: x.rarita,
                           coloreRarita: x.colore,
                           stato: _statoStudio(x, pr.cornice == x.id),
-                          prezzo: !premioPosseduto(pr, x) && prezzoStudio(x.rarita) != null,
+                          prezzo: !premioPosseduto(pr, x) && prezzoPremio(x) != null,
                           attivo: pr.cornice == x.id,
                           onTap: () => _provaCosmetico(
                             nome: x.nome, scena: _provaAvatar(cornice: x.id, ritratto: pr.ritratto),
-                            prezzo: premioPosseduto(pr, x) ? null : prezzoStudio(x.rarita),
-                            requisito: !premioPosseduto(pr, x) && prezzoStudio(x.rarita) == null ? tr('Si sblocca al livello {soglia}', {'soglia': x.soglia}) : null,
+                            prezzo: premioPosseduto(pr, x) ? null : prezzoPremio(x),
+                            requisito: !premioPosseduto(pr, x) && prezzoPremio(x) == null ? requisitoPremio(x) : null,
                             usa: () => _studio(x, cornice: true),
                           ),
                         ),
@@ -670,12 +671,12 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                           rarita: x.rarita,
                           coloreRarita: x.colore,
                           stato: _statoStudio(x, pr.ritratto == x.id),
-                          prezzo: !premioPosseduto(pr, x) && prezzoStudio(x.rarita) != null,
+                          prezzo: !premioPosseduto(pr, x) && prezzoPremio(x) != null,
                           attivo: pr.ritratto == x.id,
                           onTap: () => _provaCosmetico(
                             nome: x.nome, scena: _provaAvatar(cornice: pr.cornice, ritratto: x.id),
-                            prezzo: premioPosseduto(pr, x) ? null : prezzoStudio(x.rarita),
-                            requisito: !premioPosseduto(pr, x) && prezzoStudio(x.rarita) == null ? tr('Si sblocca al livello {soglia}', {'soglia': x.soglia}) : null,
+                            prezzo: premioPosseduto(pr, x) ? null : prezzoPremio(x),
+                            requisito: !premioPosseduto(pr, x) && prezzoPremio(x) == null ? requisitoPremio(x) : null,
                             usa: () => _studio(x, cornice: false),
                           ),
                         ),
