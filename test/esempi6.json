@@ -1,0 +1,11 @@
+{
+  "version":1,
+  "badge":{"version":1,"partyVinte":5,"sfide":2,"tornei":1,"risolti":0},
+  "eventi":[
+    {"tipo":"avvio","primo":true,"dispositivo":"demo-luna","quando":"2026-12-10T11:00:00Z"},
+    {"tipo":"intro","esito":"vinta","dispositivo":"demo-luna","quando":"2026-12-10T11:02:00Z"},
+    {"tipo":"partita","risolta":true,"dispositivo":"demo-luna","quando":"2026-12-10T11:05:00Z"},
+    {"tipo":"avvio","primo":false,"dispositivo":"demo-luna","quando":"2026-12-11T11:00:00Z"}
+  ],
+  "regole":{"version":1,"campi":{"serie.minima":3,"serie.oraAvviso":18,"primi.aiutoDopo":4}}
+}
