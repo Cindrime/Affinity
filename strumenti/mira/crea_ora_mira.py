@@ -11,7 +11,7 @@ Un enigma alla volta: il resto del pod (es. calcoli) non rallenta più di un pos
 Solo libreria standard. Uso sul pod:
   AFFINITY_TOKEN=<token del pod> MIRA_URL=http://127.0.0.1:8098/v1/chat/completions python3 crea_ora_mira.py
 Variabili: AFFINITY_SERVER (predefinito https://affinity.sascau1607.workers.dev), CREA_ORA_OGNI (secondi, 60),
-ENIGMI_V2_VELOCE (predefinito 1: controlli senza ragionamento lungo, il semaforo dell'admin ferma il resto),
+ENIGMI_V2_VELOCE (predefinito 0: controlli con ragionamento, come la produzione v2; con 1 più veloce ma quasi tutte le madri scartate, prova 13/12),
 CREA_ORA_PROVA="parola" (crea subito un solo enigma per quella parola, senza richiesta: per provare).
 """
 import json, os, re, subprocess, sys, time, urllib.request, urllib.parse
@@ -90,7 +90,7 @@ def un_enigma(voce, tag):
     f = f"lavoro/{tag}.json"
     json.dump({"parole": [voce]}, open(f, "w"), ensure_ascii=False)
     env = dict(os.environ, INVIA="1", MIRA_URL=MIRA, ENIGMI_V2_AVANZAMENTO=f"lavoro/{tag}_avanzamento.json",
-               ENIGMI_V2_VELOCE=os.environ.get("ENIGMI_V2_VELOCE", "1"))
+               ENIGMI_V2_VELOCE=os.environ.get("ENIGMI_V2_VELOCE", "0"))
     with open(f"lavoro/{tag}.log", "w") as lg:
         subprocess.run([sys.executable, os.path.join(QUI, "enigmi_v2.py"), f, "-", f"lavoro/{tag}_uscita.json"],
                        env=env, stdout=lg, stderr=subprocess.STDOUT, timeout=4 * 3600)
