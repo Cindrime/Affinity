@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "attivo": false,
+  "dal": "",
+  "al": "",
+  "testi": {
+    "it": "Scopri l’enigma di oggi!",
+    "en": "Discover today’s puzzle!",
+    "es": "¡Descubre el enigma de hoy!",
+    "fr": "Découvre l’énigme du jour !",
+    "de": "Entdecke das heutige Rätsel!",
+    "pt-BR": "Descubra o enigma de hoje!"
+  }
+}

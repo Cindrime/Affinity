@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "attivo": true,
+  "testi": {
+    "it": "Hai saltato il Daily di ieri. Oggi ti aspetta un nuovo enigma!",
+    "en": "You missed yesterday’s Daily. A new puzzle awaits you today!",
+    "es": "Ayer te perdiste el Daily. ¡Hoy te espera un nuevo enigma!",
+    "fr": "Tu as manqué le Daily d’hier. Une nouvelle énigme t’attend aujourd’hui !",
+    "de": "Du hast das gestrige Daily verpasst. Heute wartet ein neues Rätsel auf dich!",
+    "pt-BR": "Você perdeu o Daily de ontem. Hoje tem um novo enigma para você!"
+  }
+}

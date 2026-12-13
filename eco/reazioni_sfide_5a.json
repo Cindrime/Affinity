@@ -1,0 +1,14 @@
+{
+  "version":1,
+  "attivo":false,
+  "reazioni":{
+    "applauso":{"it":"Applausi!","en":"Bravo!","es":"¡Aplausos!","fr":"Bravo !","de":"Applaus!","pt-BR":"Palmas!"},
+    "bella":{"it":"Bella partita!","en":"Great game!","es":"¡Gran partida!","fr":"Belle partie !","de":"Tolles Spiel!","pt-BR":"Bela partida!"},
+    "rivincita":{"it":"Rivincita?","en":"Rematch?","es":"¿Revancha?","fr":"On rejoue ?","de":"Revanche?","pt-BR":"Revanche?"},
+    "grazie":{"it":"Grazie per la sfida!","en":"Thanks for the challenge!","es":"¡Gracias por el reto!","fr":"Merci pour le défi !","de":"Danke für die Herausforderung!","pt-BR":"Valeu pelo desafio!"},
+    "vicina":{"it":"Per un soffio!","en":"That was close!","es":"¡Por los pelos!","fr":"C’était serré !","de":"Das war knapp!","pt-BR":"Foi por pouco!"},
+    "sorpresa":{"it":"Che sorpresa!","en":"What a surprise!","es":"¡Qué sorpresa!","fr":"Quelle surprise !","de":"Was für eine Überraschung!","pt-BR":"Que surpresa!"},
+    "genio":{"it":"Che intuito!","en":"Great instincts!","es":"¡Qué intuición!","fr":"Quel flair !","de":"Guter Riecher!","pt-BR":"Que intuição!"},
+    "saluto":{"it":"Alla prossima!","en":"Until next time!","es":"¡Hasta la próxima!","fr":"À la prochaine !","de":"Bis zum nächsten Mal!","pt-BR":"Até a próxima!"}
+  }
+}

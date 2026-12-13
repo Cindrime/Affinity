@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "attivo": false,
+  "frasi": {
+    "curioso": {
+      "it": "A caccia di indizi",
+      "en": "Hunting for clues",
+      "es": "En busca de pistas",
+      "fr": "En quête d’indices",
+      "de": "Auf Spurensuche",
+      "pt-BR": "Em busca de pistas"
+    },
+    "pausa": {
+      "it": "In pausa",
+      "en": "On a break",
+      "es": "En pausa",
+      "fr": "En pause",
+      "de": "In der Pause",
+      "pt-BR": "Em pausa"
+    },
+    "sfida": {
+      "it": "Accetto sfide",
+      "en": "Open to challenges",
+      "es": "Acepto retos",
+      "fr": "Je relève vos défis",
+      "de": "Bereit für Herausforderungen",
+      "pt-BR": "Aceito desafios"
+    },
+    "daily": {
+      "it": "Oggi gioco al Daily",
+      "en": "Playing Daily today",
+      "es": "Hoy juego al Daily",
+      "fr": "Aujourd’hui, je joue au Daily",
+      "de": "Heute spiele ich Daily",
+      "pt-BR": "Hoje vou jogar Daily"
+    },
+    "insieme": {
+      "it": "Giochiamo insieme?",
+      "en": "Shall we play together?",
+      "es": "¿Jugamos juntos?",
+      "fr": "On joue ensemble ?",
+      "de": "Spielen wir zusammen?",
+      "pt-BR": "Vamos jogar juntos?"
+    },
+    "club": {
+      "it": "Cerco un Club",
+      "en": "Looking for a Club",
+      "es": "Busco un Club",
+      "fr": "Je cherche un Club",
+      "de": "Suche einen Club",
+      "pt-BR": "Procuro um Club"
+    },
+    "allenamento": {
+      "it": "Mi sto allenando",
+      "en": "In training",
+      "es": "Estoy entrenando",
+      "fr": "Je m’entraîne",
+      "de": "Beim Training",
+      "pt-BR": "Estou treinando"
+    },
+    "detective": {
+      "it": "Caso aperto",
+      "en": "Case open",
+      "es": "Caso abierto",
+      "fr": "Enquête en cours",
+      "de": "Fall offen",
+      "pt-BR": "Caso em aberto"
+    },
+    "pista": {
+      "it": "Ho una pista",
+      "en": "I have a lead",
+      "es": "Tengo una pista",
+      "fr": "J’ai une piste",
+      "de": "Ich habe eine Spur",
+      "pt-BR": "Tenho uma pista"
+    },
+    "party": {
+      "it": "Chi gioca a Party?",
+      "en": "Who’s up for Party?",
+      "es": "¿Quién juega a Party?",
+      "fr": "Qui veut jouer à Party ?",
+      "de": "Wer spielt Party mit?",
+      "pt-BR": "Quem topa jogar Party?"
+    },
+    "sera": {
+      "it": "Ci vediamo stasera",
+      "en": "See you tonight",
+      "es": "Nos vemos esta noche",
+      "fr": "À ce soir",
+      "de": "Bis heute Abend",
+      "pt-BR": "Até hoje à noite"
+    },
+    "domani": {
+      "it": "Torno domani",
+      "en": "Back tomorrow",
+      "es": "Vuelvo mañana",
+      "fr": "Je reviens demain",
+      "de": "Morgen wieder da",
+      "pt-BR": "Volto amanhã"
+    },
+    "serie": {
+      "it": "Punto al record",
+      "en": "Going for a record",
+      "es": "Voy a por el récord",
+      "fr": "Je vise le record",
+      "de": "Auf Rekordjagd",
+      "pt-BR": "Em busca do recorde"
+    },
+    "calma": {
+      "it": "Un enigma alla volta",
+      "en": "One puzzle at a time",
+      "es": "Un enigma a la vez",
+      "fr": "Une énigme à la fois",
+      "de": "Ein Rätsel nach dem anderen",
+      "pt-BR": "Um enigma de cada vez"
+    },
+    "parole": {
+      "it": "Amo i giochi di parole",
+      "en": "I love wordplay",
+      "es": "Me encantan los juegos de palabras",
+      "fr": "J’adore les jeux de mots",
+      "de": "Ich liebe Wortspiele",
+      "pt-BR": "Adoro jogos de palavras"
+    },
+    "sorriso": {
+      "it": "Gioco per divertirmi",
+      "en": "Playing for fun",
+      "es": "Juego por diversión",
+      "fr": "Je joue pour le plaisir",
+      "de": "Ich spiele zum Spaß",
+      "pt-BR": "Jogo por diversão"
+    },
+    "rivincita": {
+      "it": "Rivincita?",
+      "en": "Rematch?",
+      "es": "¿Revancha?",
+      "fr": "On fait la revanche ?",
+      "de": "Revanche?",
+      "pt-BR": "Revanche?"
+    },
+    "torneo": {
+      "it": "Mi preparo al torneo",
+      "en": "Getting ready for the tournament",
+      "es": "Me preparo para el torneo",
+      "fr": "Je me prépare pour le tournoi",
+      "de": "Ich trainiere fürs Turnier",
+      "pt-BR": "Estou me preparando para o torneio"
+    },
+    "storie": {
+      "it": "Tra le pagine di una storia",
+      "en": "Lost in a story",
+      "es": "Entre las páginas de una historia",
+      "fr": "Au cœur d’une histoire",
+      "de": "In eine Geschichte vertieft",
+      "pt-BR": "Nas páginas de uma história"
+    },
+    "stelle": {
+      "it": "Con la testa tra le stelle",
+      "en": "Head in the stars",
+      "es": "Con la cabeza en las estrellas",
+      "fr": "La tête dans les étoiles",
+      "de": "Mit den Gedanken bei den Sternen",
+      "pt-BR": "Com a cabeça nas estrelas"
+    }
+  }
+}

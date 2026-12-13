@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {crea,storage} from './ambiente.mjs';
+import {Archivio} from '../eco/worker_avventure.js';
+import {registraBackup,rapportoBackup} from '../eco/registro_backup_5a.js';
+test('registro vuoto, 30 esiti, 36 ore esatte e superate',async()=>{
+  const st=storage(), ora=Date.now();
+  assert.equal((await rapportoBackup(st)).avviso,'vuoto');
+  for(let i=0;i<31;i++) await registraBackup(st,{quando:new Date(ora+i).toISOString()},i);
+  const t=ora+30+36*3600000, r=await rapportoBackup(st,t);
+  assert.equal(r.avviso,null);
+  assert.equal(r.backup.length,30);
+  assert.equal(r.backup[0].byte,30);
+  assert.equal((await rapportoBackup(st,t+1)).avviso,'scaduto');
+});
+test('soli metadati via rotta admin, byte UTF-8 su archivio locale',async()=>{
+  const a=crea(), st=storage(), archivio=new Archivio({storage:st},a.env);
+  a.env.ARCHIVIO={idFromName:()=>1,get:()=>archivio};
+  const path='/api/gestione/registro-backup';
+  assert.equal((await a.chiama(path)).status,403);
+  const {token}=await a.giocatore('adminprova',{admin:true});
+  const voci=[['chiave','città']];
+  archivio.sorgente=()=>({fetch:async()=>Response.json({finito:true,voci})});
+  await archivio.fetch(new Request('https://x/backup',{method:'POST',body:'{}'}));
+  const r=await a.chiama(path,{token});
+  assert.equal(r.status,200);
+  const [b]=r.j.backup;
+  assert.equal(b.byte,2*Buffer.byteLength(JSON.stringify(voci)));
+  assert.equal(b.esito,'ok');
+  assert.deepEqual(Object.keys(b).sort(),['byte','esito','quando']);
+  await a.U.ctx.storage.put('cfg:registro-backup:v1',{attivo:false});
+  assert.equal((await a.chiama(path,{token})).status,404);
+});

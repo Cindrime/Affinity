@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'versione_catalogo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:motore_gioco/motore_gioco.dart';
@@ -30,6 +31,7 @@ class Categorie {
   }
 
   void _leggi(Map<String, dynamic> j) {
+    if (!catalogoV1(j, verificaVersioneIt: true)) return;
     for (final e in (j['tassonomia'] as Map? ?? const {}).entries) {
       tassonomia[e.key.toString()] = [for (final s in e.value as List) s.toString()];
     }

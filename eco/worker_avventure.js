@@ -1,3 +1,16 @@
+import {annuncio} from './annuncio_5a.js';
+import {adminBonus} from './bonus_orario_5a.js';
+import {promemoriaOspite} from './promemoria_ospite_5a.js';
+import {archivioStagioni} from './archivio_stagioni_5a.js';
+import {casoSettimana} from './caso_settimana_5a.js';
+import {novitaApp} from './novita_app_5a.js';
+import {consigliCaricamento} from './consigli_5a.js';
+import {solaLettura,verificaLettura} from './sola_lettura_5a.js';
+import {pannello_amici} from './limite_amici_5a.js';
+import {pannello_club} from './limite_club_5a.js';
+import {ripristina} from "./ripristino_regole.js";
+import {pannelloCache} from './cache_pubblica.js';
+import {fraseGiorno} from "./frase_giorno_5a.js";
 import {eventi} from "./eventi_5a.js";
 import { diretta } from './sfida_diretta.js';
 const richiestaSfida = u => u.pathname === '/api/admin/sfida-diretta' || (u.pathname.startsWith('/e/') && u.searchParams.has('avvio') && u.searchParams.get('formato') === 'json');
@@ -34,8 +47,32 @@ function raccolta(env, percorso, corpo) {
 export class Utenti extends Account {
   async fetch(req) {
     const url = new URL(req.url), rotta = url.pathname;
+    if (rotta==="/api/annuncio" || rotta==="/api/admin/annuncio") return annuncio(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
+    if (rotta === '/sola-lettura-int') return new Response(null,{status:await solaLettura(this.ctx.storage) ? 423 : 204});
+    if (rotta==="/api/admin/ripristino-regole") {
+      const r = await ripristina(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.env);
+      if (r.status === 303) for (const tipo of ["livello","settimana","mese","duelli"]) this.cache?.delete("cl-"+tipo);
+      return r;
+    }
+    if (rotta==="/api/admin/cache/eventi" || rotta==="/api/admin/cache/classifica") {
+      const nome = rotta.split("/").pop();
+      const risposta = await pannelloCache(req,this.ctx.storage,this.env.AFFINITY_TOKEN,nome);
+      if (nome === "classifica" && risposta.status === 303) {
+        for (const tipo of ["livello","settimana","mese","duelli"]) this.cache?.delete("cl-"+tipo);
+      }
+      return risposta;
+    }
+    if (rotta==="/api/frase-del-giorno") return fraseGiorno(req,this.ctx.storage,this.adesso());
     if (rotta==="/api/eventi" || rotta==="/api/admin/eventi") return eventi(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.adesso());
-    if (rotta === '/api/admin/badge') return adminBadge(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
+    if (rotta === '/api/admin/bonus-orario') return adminBonus(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
+    if (rotta === '/api/caso-settimana') return casoSettimana(req,this.ctx.storage,this.env,this.adesso());
+    if (url.pathname === '/api/promemoria-ospite') return promemoriaOspite(req,this.ctx.storage);
+    if (rotta === '/api/stagioni') return archivioStagioni(req,this.ctx.storage,this.adesso());
+    if (rotta === '/api/novita') return novitaApp(req,this.ctx.storage);
+    if (rotta === '/api/consigli-caricamento') return consigliCaricamento(req,this.ctx.storage);
+    if (rotta === '/api/admin/limite-amici') return pannello_amici(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
+    if (rotta === '/api/admin/limite-club') return pannello_club(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
+    if (rotta === '/api/admin/badge') return adminBadge(req,this.ctx.storage,this.env.AFFINITY_TOKEN,this.env);
     if (richiestaSfida(url)) return diretta(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     const editor = admin.get(rotta), tappa = rotta === '/api/acc/espansione-tappa';
     const catalogo = rotta === '/api/acc/espansioni', rimuovi = rotta === '/api/acc/elimina-account';
@@ -103,14 +140,31 @@ export default {
       return Response.redirect('https://cindrime.eu' + url.pathname + url.search, 301);
     }
     const percorso = url.pathname;
+    const blocco = await verificaLettura(req,url,env);
+    if (blocco instanceof Response) return blocco;
     if (percorso.startsWith('/condividi/')) return paginaCondivisione(req, env, percorso);
+    if (percorso==="/api/annuncio" || percorso==="/api/admin/annuncio") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso==="/api/admin/ripristino-regole") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso.startsWith('/condividi/')) return paginaCondivisione(req, env, percorso);
+    if (percorso==="/api/admin/cache/daily") return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(req);
+    if (percorso==="/api/admin/cache/eventi" || percorso==="/api/admin/cache/classifica")
+      return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso==="/api/frase-del-giorno") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
     if (percorso==="/api/eventi" || percorso==="/api/admin/eventi") return env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(req);
+    if (percorso === '/api/admin/bonus-orario') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
+    if (percorso === '/api/caso-settimana') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     if (percorso === '/api/admin/badge') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
+    if (url.pathname === '/api/promemoria-ospite') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
+    if (percorso === '/api/stagioni') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
+    if (percorso === '/api/novita') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
+    if (percorso === '/api/consigli-caricamento') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
+    if (percorso === '/api/admin/limite-amici') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
+    if (percorso === '/api/admin/limite-club') return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     if (richiestaSfida(url)) return env.UTENTI.get(env.UTENTI.idFromName('utenti')).fetch(req);
     // Diario di Surrexi nelle 6 lingue (11/12/2026): le build uscite non dicono la lingua quando lo chiedono,
     // quindi si ricorda (in sottofondo, solo un'impronta dell'indirizzo) la lingua di gioco che l'app usa
     // nelle altre chiamate: partite, account, motori delle lingue. La richiesta si copia prima di inoltrarla.
-    if (typeof ctx?.waitUntil === 'function' && env.AFFINITY_TOKEN && env.RACCOLTA && (percorso === '/api/fb/eventi' || percorso.startsWith('/api/acc/') || percorso.startsWith('/api/motore/'))) {
+    if (!blocco && typeof ctx?.waitUntil === 'function' && env.AFFINITY_TOKEN && env.RACCOLTA && (percorso === '/api/fb/eventi' || percorso.startsWith('/api/acc/') || percorso.startsWith('/api/motore/'))) {
       ctx.waitUntil(ricordaLingua(env, req, percorso, env.AFFINITY_TOKEN).catch((e) => console.log('DIARIO_LINGUA_IP', String(e))));
     }
     if (percorso === '/api/affinita/disponibilita') return Response.json({privata:!!taraturaPrivata(env)}, {headers:{'cache-control':'no-store'}});

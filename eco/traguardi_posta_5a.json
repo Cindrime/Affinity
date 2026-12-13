@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "attivo": false,
+  "soglie": [10, 50, 100],
+  "testi": {
+    "it": "Hai giocato {n} partite. Complimenti!",
+    "en": "You’ve played {n} games. Well done!",
+    "es": "¡Ya llevas {n} partidas! ¡Enhorabuena!",
+    "fr": "Tu as joué {n} parties. Bravo !",
+    "de": "Du hast {n} Partien gespielt. Glückwunsch!",
+    "pt-BR": "Você já jogou {n} partidas. Parabéns!"
+  }
+}
