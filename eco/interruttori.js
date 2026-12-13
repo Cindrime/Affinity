@@ -28,8 +28,8 @@ const carta = (nome, titolo, cosa) => ({
 });
 
 export const INTERRUTTORI = [
-  ...["daily","classifica","eventi"].map(nome => ({ id: "cache5a-"+nome, sezione: "giocatori", nome: "Cache "+(nome==="daily"?"Daily":nome), cosa: "Riutilizza per pochi secondi i dati condivisi.", dove: nome==="daily"?"raccolta":"utenti", chiave: "cache5a:"+nome, campo: "attivo", base: { version: 1, secondi: 15 }, predefinito: true, inArrivo: "PR CACHE" })),
-  { id: "reset-regole", sezione: "giocatori", nome: "Ripristino regole", cosa: "Permette agli amministratori di ripristinare le regole iniziali.", dove: "utenti", chiave: "cfg:reset-regole:v1", campo: "attivo", base: { version: 1 }, predefinito: true, inArrivo: "PR CACHE" },
+  ...["daily","classifica","eventi"].map(nome => ({ id: "cache5a-"+nome, sezione: "giocatori", nome: "Cache "+(nome==="daily"?"Daily":nome), cosa: "Riutilizza per pochi secondi i dati condivisi.", dove: nome==="daily"?"raccolta":"utenti", chiave: "cache5a:"+nome, campo: "attivo", base: { version: 1, secondi: 15 }, predefinito: true, inArrivo: "PR 402" })),
+  { id: "reset-regole", sezione: "giocatori", nome: "Ripristino regole", cosa: "Permette agli amministratori di ripristinare le regole iniziali.", dove: "utenti", chiave: "cfg:reset-regole:v1", campo: "attivo", base: { version: 1 }, predefinito: true, inArrivo: "PR 402" },
   // ---------------------------------------------------------------- modalità (carte di modalita_hub.dart)
   carta("detective", "Detective", "Carta «Detective»: i gialli di Surrexi."),
   carta("avventura", "Avventura", "Carta «Avventura»: mondi e costellazioni."),
