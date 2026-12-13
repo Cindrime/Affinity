@@ -31,7 +31,9 @@ class Posta {
   static List<Lettera> tutte(SharedPreferences p) {
     try {
       final l = jsonDecode(p.getString(_k) ?? '[]') as List;
-      return [for (final x in l) Lettera.daJson(Map<String, dynamic>.from(x as Map))];
+      final tolte = (p.getStringList(_cancellate) ?? const <String>[]).toSet();
+      // una lettera cancellata non torna mai, da qualunque strada sia rientrata (unione dati account, ospite → account…)
+      return [for (final x in l) if (!tolte.contains('${(x as Map)['id']}')) Lettera.daJson(Map<String, dynamic>.from(x))];
     } catch (_) {
       return [];
     }
@@ -56,7 +58,7 @@ class Posta {
     await _salva(p, l);
     final ids = [...(p.getStringList(_cancellate) ?? const <String>[])];
     if (!ids.contains(id)) ids.add(id);
-    await p.setStringList(_cancellate, ids.length > 200 ? ids.sublist(ids.length - 200) : ids);
+    await p.setStringList(_cancellate, ids.length > 1000 ? ids.sublist(ids.length - 1000) : ids);
   }
 
   static int nonLette(SharedPreferences p) => tutte(p).where((x) => !x.letta).length;

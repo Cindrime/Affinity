@@ -25,9 +25,30 @@ class SchermataProva extends StatefulWidget {
 class _SchermataProvaState extends State<SchermataProva> {
   Gioco get g => widget.gioco;
   late final List<Enigma> _enigmi = g.enigmiProva();
-  late final List<bool?> _esiti = widget.esitiProva ?? List<bool?>.filled(3, null);
+  late final List<bool?> _esiti = widget.esitiProva ?? _esitiSalvati();
   late final String _da = g.progressi.grado, _a = g.progressi.prossimoGrado ?? g.progressi.grado;
   bool _chiusa = false;
+
+  /// Gli esiti della prova già iniziata per questo grado (se c'è), altrimenti tre caselle vuote.
+  List<bool?> _esitiSalvati() {
+    final corso = g.progressi.provaInCorso;
+    final ids = [for (final e in _enigmi) e.id];
+    if (corso != null && corso['grado'] == g.progressi.gradoIndice + 1 && _stessi(corso['ids'], ids)) {
+      final l = corso['esiti'] as List? ?? const [];
+      return [for (var i = 0; i < 3; i++) i < l.length ? l[i] as bool? : null];
+    }
+    return List<bool?>.filled(3, null);
+  }
+
+  static bool _stessi(Object? a, List<String> b) =>
+      a is List && a.length == b.length && [for (var i = 0; i < b.length; i++) a[i].toString() == b[i]].every((x) => x);
+
+  /// Ricorda la prova a metà: uscire e rientrare riprende dallo stesso enigma.
+  Future<void> _salvaCorso() async {
+    if (widget.esitiProva != null || _enigmi.length < 3) return;
+    g.progressi.provaInCorso = {'grado': g.progressi.gradoIndice + 1, 'ids': [for (final e in _enigmi) e.id], 'esiti': _esiti};
+    await g.progressi.salva();
+  }
 
   int get _prossimo => _esiti.indexWhere((x) => x == null);
   bool get _fallita => _esiti.contains(false);
@@ -47,18 +68,29 @@ class _SchermataProvaState extends State<SchermataProva> {
     final i = _prossimo;
     if (i < 0 || i >= _enigmi.length) return;
     final e = _enigmi[i];
-    await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: tr('PROVA {numero}/3', {'numero': i + 1})),
-    ));
+    await _salvaCorso();
     if (!mounted) return;
+    // conta solo una partita arrivata alla fine (trovata, rivelata o saltata):
+    // chi esce con Indietro a metà ritrova lo stesso enigma e non perde la prova.
+    var conclusa = false;
+    await Navigator.of(context).push<bool>(MaterialPageRoute(
+      builder: (_) => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, unoSolo: true,
+          titolo: tr('PROVA {numero}/3', {'numero': i + 1}), onFine: (_) => conclusa = true),
+    ));
+    if (!mounted || !conclusa) return;
     setState(() => _esiti[i] = g.progressi.risolti.contains(e.id));
-    if (_fallita || _superata) await _chiudi();
+    if (_fallita || _superata) {
+      await _chiudi();
+    } else {
+      await _salvaCorso();
+    }
   }
 
   Future<void> _chiudi() async {
     if (_chiusa) return;
     _chiusa = true;
     final pr = g.progressi;
+    pr.provaInCorso = null;
     if (_superata) {
       pr.gradoIndice++;
       pr.provaRitento = null;

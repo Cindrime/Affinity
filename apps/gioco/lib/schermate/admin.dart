@@ -2,6 +2,7 @@ import 'progetto_avventura.dart';
 import 'admin_aspetto.dart';
 import 'admin_copertine.dart';
 import 'admin_eta.dart';
+import 'admin_diagnostica.dart';
 import '../widget/scena_destinazione.dart';
 import 'revisione_cieca.dart';
 import 'rivali.dart';
@@ -4216,8 +4217,6 @@ class _DiagnosticaState extends State<_Diagnostica> with AutomaticKeepAliveClien
         .showSnackBar(SnackBar(content: Text(e ?? 'Fatto: chi ha una versione più vecchia vede l\'avviso in Home.')));
   }
 
-  Widget _titolo(String t) => Padding(padding: const EdgeInsets.fromLTRB(4, 16, 4, 6), child: Text(t, style: serif(19)));
-
   Future<void> _salvaAppStore() async {
     final (j, e) = await widget.gioco.account.gestione('imbuto', {'appStore': _appStore.text.trim()});
     if (!mounted) return;
@@ -4226,183 +4225,173 @@ class _DiagnosticaState extends State<_Diagnostica> with AutomaticKeepAliveClien
         content: Text(e ?? (_appStore.text.trim().isEmpty ? 'Tasto App Store nascosto dalla pagina sfida.' : 'Link App Store salvato.'))));
   }
 
-  /// Imbuto dei nuovi giocatori e link di sfida (dicembre 2026): solo conteggi anonimi dal server.
-  List<Widget> _sezioneImbuto() {
-    final d = _imbuto;
-    if (_erroreImbuto != null) return [ErroreCaricamento(_erroreImbuto!, riprova: _aggiorna)];
-    if (d == null) return [const Text('Ancora nessun dato.', style: TextStyle(color: kSmorto))];
-    final t = Map<String, dynamic>.from(d['totale'] as Map? ?? const {});
-    final pc = Map<String, dynamic>.from(d['percentuali'] as Map? ?? const {});
-    final l = Map<String, dynamic>.from((d['link'] as Map?)?['totale'] as Map? ?? const {});
-    final righe = [for (final x in d['righe'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
-    final web = (t['web'] as num?) ?? 0;
-    String p(String k) => pc[k] == null ? '—' : '${pc[k]}%';
-    Widget passo(String nome, String valore) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2),
-          child: Row(children: [
-            Expanded(child: Text(nome, style: const TextStyle(color: kTesto))),
-            Text(valore, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
-          ]),
-        );
-    String cella(Map<String, dynamic> r, String k, String pronto) => r[pronto] == true ? '${r[k]}' : '…';
-    return [
-      Text('Ultimi ${d['giorni']} giorni, per giorno di installazione (ora di Roma). Solo conteggi anonimi.',
-          style: const TextStyle(color: kSmorto, fontSize: 12.5)),
-      const SizedBox(height: 6),
-      passo('Installazioni', '${t['inst'] ?? 0}${web > 0 ? ' ($web dal browser)' : ''}'),
-      passo('Hanno giocato una partita', p('gioc')),
-      passo('Hanno trovato la prima parola', p('trov')),
-      passo('Tornati il giorno dopo', p('g2')),
-      passo('Ancora attivi dopo 7 giorni', p('g7')),
-      // primi 3 minuti e salvaserie (13/12/2026): solo build nuove
-      if (d['intro'] is Map && ((d['intro'] as Map)['giocate'] as num? ?? 0) > 0) ...[
-        passo('Prima partita: giocate', '${(d['intro'] as Map)['giocate']}'),
-        passo('Prima partita: vinte', '${(d['intro'] as Map)['vinte'] ?? '—'}% (svelate ${(d['intro'] as Map)['svelata']}, saltate ${(d['intro'] as Map)['saltata']})'),
-        if ((d['intro'] as Map)['mediaTentativi'] != null) passo('Tentativi per vincerla, in media', '${(d['intro'] as Map)['mediaTentativi']}'),
-      ],
-      if (d['serie'] is Map)
-        passo('Salvaserie: scudi · fermate · ricucite',
-            '${(d['serie'] as Map)['scudo'] ?? 0} · ${(d['serie'] as Map)['fermata'] ?? 0} · ${(d['serie'] as Map)['ricucita'] ?? 0}'),
-      if (d['ricostruzione'] is Map)
-        Text('Sto ancora leggendo gli eventi passati: ne mancano ${(d['ricostruzione'] as Map)['mancano']}.',
-            style: const TextStyle(color: kSmorto, fontSize: 12.5)),
-      if (righe.isNotEmpty) ...[
-        const SizedBox(height: 8),
-        const Text('Giorno · installati · partita · parola · giorno dopo · dopo 7 giorni',
-            style: TextStyle(color: kSmorto, fontSize: 12)),
-        for (final r in righe.take(14))
-          Text('${r['giorno']} · ${r['inst']} · ${r['gioc']} · ${r['trov']} · ${cella(r, 'g2', 'g2Pronto')} · ${cella(r, 'g7', 'g7Pronto')}',
-              style: const TextStyle(color: kTesto, fontSize: 13)),
-      ],
-      const SizedBox(height: 10),
-      Text('Link di sfida: ${l['visite'] ?? 0} pagine aperte · ${l['anteprime'] ?? 0} anteprime social',
-          style: const TextStyle(color: kTesto)),
-      Text('Tocchi: app ${l['app'] ?? 0} · browser ${l['web'] ?? 0} · App Store ${l['store'] ?? 0}',
-          style: const TextStyle(color: kTesto)),
-      const SizedBox(height: 8),
-      TextField(
-          controller: _appStore,
-          style: const TextStyle(color: kTesto),
-          decoration: const InputDecoration(hintText: 'Link App Store nella pagina sfida (vuoto = nascosto)')),
-      const SizedBox(height: 8),
-      PulsanteOro('Salva il link App Store', altezza: 44, dimensione: 15, onTap: _salvaAppStore),
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
     super.build(context);
     if (_carico) return const Center(child: CircularProgressIndicator(color: kOro));
     final nuovi = _problemi.where((x) => x['stato'] != 'risolto').length;
     final massimo = _uso.isEmpty ? 1 : (_uso.first[1] as num).toInt();
+    final imbuto = _imbuto == null ? null : NumeriImbuto.da(_imbuto!);
+    final volte = _errori.fold<int>(0, (t, x) => t + ((x['n'] as num?)?.toInt() ?? 0));
+    const vuoto = TextStyle(color: kSmorto);
     return RefreshIndicator(
       color: kOro,
       onRefresh: _aggiorna,
-      child: ListView(padding: const EdgeInsets.fromLTRB(12, 4, 12, 24), children: [
-        _NotificheAdmin(gioco: widget.gioco),
-        _titolo(_erroreProblemi == null ? 'Segnalazioni dei giocatori · $nuovi da guardare' : 'Segnalazioni dei giocatori'),
-        if (_erroreProblemi != null) ErroreCaricamento(_erroreProblemi!, riprova: _aggiorna)
-        else if (_problemi.isEmpty) const Text('Nessuna segnalazione.', style: TextStyle(color: kSmorto)),
-        for (final x in _problemi)
-          Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1B1738),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: x['stato'] == 'risolto' ? const Color(0xFF3F3578) : kArancio),
-            ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Expanded(
-                    child: Text('@${x['nick']} · ${x['dove']} · ${x['versione']}',
-                        style: const TextStyle(color: kOroChiaro, fontSize: 12.5, fontWeight: FontWeight.w700))),
-                TextButton(
-                    onPressed: () => _segna(x),
-                    child: Text(x['stato'] == 'risolto' ? 'Riapri' : 'Risolto', style: const TextStyle(color: kCiano))),
-                IconButton(
-                    tooltip: 'Elimina',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => _eliminaSegnalazione(x),
-                    icon: const Icon(Icons.delete_outline, color: kArancio, size: 22)),
-              ]),
-              Text(x['testo'].toString(), style: const TextStyle(color: kTesto, height: 1.35)),
-              Text('${x['dispositivo']} · ${_quando(x['quando']?.toString() ?? '')}',
-                  style: const TextStyle(color: kSmorto, fontSize: 11.5)),
-            ]),
-          ),
-        if (_problemi.any((x) => x['stato'] == 'risolto'))
-          Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                  onPressed: _eliminaRisolte,
-                  icon: const Icon(Icons.delete_sweep_outlined, color: kArancio),
-                  label: const Text('Elimina tutte le risolte', style: TextStyle(color: kArancio)))),
-        _titolo(_erroreRegistro == null ? "Errori dell’app · ${_errori.length}" : "Errori dell’app"),
-        if (_erroreRegistro != null) ErroreCaricamento(_erroreRegistro!, riprova: _aggiorna)
-        else if (_errori.isEmpty) const Text('Nessun errore registrato.', style: TextStyle(color: kSmorto)),
-        for (final x in _errori)
-          ExpansionTile(
-            tilePadding: const EdgeInsets.symmetric(horizontal: 4),
-            title: Text(x['messaggio'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 14)),
-            subtitle: Text('${x['n']} volte · ultima ${_quando(x['ultimo']?.toString() ?? '')} · ${(x['versioni'] as List? ?? const []).join(', ')}',
-                style: const TextStyle(color: kSmorto, fontSize: 12)),
-            children: [
-              SelectableText(x['stack'].toString(), style: const TextStyle(color: kSmorto, fontSize: 11, fontFamily: 'monospace')),
-              Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton.icon(
-                      onPressed: () => _eliminaErrore(x),
-                      icon: const Icon(Icons.delete_outline, color: kArancio),
-                      label: const Text('Elimina', style: TextStyle(color: kArancio)))),
-            ],
-          ),
-        if (_errori.isNotEmpty)
-          Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                  onPressed: _svuotaErrori,
-                  icon: const Icon(Icons.delete_sweep_outlined, color: kArancio),
-                  label: const Text('Svuota tutti gli errori', style: TextStyle(color: kArancio)))),
-        _titolo('Nuovi giocatori'),
-        ..._sezioneImbuto(),
-        _titolo('Più usate negli ultimi 7 giorni'),
-        if (_erroreUso != null) ErroreCaricamento(_erroreUso!, riprova: _aggiorna)
-        else if (_uso.isEmpty) const Text('Ancora nessun dato.', style: TextStyle(color: kSmorto)),
-        for (final x in _uso.take(20))
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
-            child: Row(children: [
-              SizedBox(width: 120, child: Text(x[0].toString(), overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto))),
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(value: (x[1] as num) / massimo, minHeight: 8, color: kOro, backgroundColor: const Color(0x22FFFFFF)),
+      child: ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 28), children: [
+        // in cima, come chiesto da Andrei (13/12/2026): cosa va bene e cosa no
+        ColpoDOcchio(
+          segnalazioniDaGuardare: _erroreProblemi == null ? nuovi : null,
+          errori: _erroreRegistro == null ? _errori.length : null,
+          erroriVolte: _erroreRegistro == null ? volte : null,
+          imbuto: imbuto,
+        ),
+        RiquadroAdmin(
+          titolo: 'Segnalazioni dei giocatori',
+          nota: 'Problemi mandati dai giocatori con «Segnala un problema».',
+          destra: _erroreProblemi == null ? _Contatore('$nuovi da guardare', attivo: nuovi > 0) : null,
+          children: [
+            if (_erroreProblemi != null) ErroreCaricamento(_erroreProblemi!, riprova: _aggiorna)
+            else if (_problemi.isEmpty) const Text('Nessuna segnalazione.', style: vuoto),
+            for (final x in _problemi)
+              Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1B2340),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: x['stato'] == 'risolto' ? const Color(0xFF3F3578) : kArancio),
                 ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Expanded(
+                        child: Text('@${x['nick']} · ${x['dove']} · ${x['versione']}',
+                            style: const TextStyle(color: kOroChiaro, fontSize: 12.5, fontWeight: FontWeight.w700))),
+                    TextButton(
+                        onPressed: () => _segna(x),
+                        child: Text(x['stato'] == 'risolto' ? 'Riapri' : 'Risolto', style: const TextStyle(color: kCiano))),
+                    IconButton(
+                        tooltip: 'Elimina',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => _eliminaSegnalazione(x),
+                        icon: const Icon(Icons.delete_outline, color: kArancio, size: 22)),
+                  ]),
+                  Text(x['testo'].toString(), style: const TextStyle(color: kTesto, height: 1.35)),
+                  Text('${x['dispositivo']} · ${_quando(x['quando']?.toString() ?? '')}',
+                      style: const TextStyle(color: kSmorto, fontSize: 11.5)),
+                ]),
               ),
-              SizedBox(width: 44, child: Text('${x[1]}', textAlign: TextAlign.right, style: const TextStyle(color: kOroChiaro))),
+            if (_problemi.any((x) => x['stato'] == 'risolto'))
+              Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                      onPressed: _eliminaRisolte,
+                      icon: const Icon(Icons.delete_sweep_outlined, color: kArancio),
+                      label: const Text('Elimina tutte le risolte', style: TextStyle(color: kArancio)))),
+          ],
+        ),
+        RiquadroAdmin(
+          titolo: 'Errori dell’app',
+          nota: 'Errori registrati da soli sui telefoni dei giocatori. Tocca un errore per i dettagli tecnici.',
+          destra: _erroreRegistro == null ? _Contatore('${_errori.length}', attivo: _errori.isNotEmpty) : null,
+          children: [
+            if (_erroreRegistro != null) ErroreCaricamento(_erroreRegistro!, riprova: _aggiorna)
+            else if (_errori.isEmpty) const Text('Nessun errore registrato.', style: vuoto),
+            for (final x in _errori)
+              ExpansionTile(
+                tilePadding: const EdgeInsets.symmetric(horizontal: 4),
+                title: Text(x['messaggio'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 14)),
+                subtitle: Text('${x['n']} volte · ultima ${_quando(x['ultimo']?.toString() ?? '')} · ${(x['versioni'] as List? ?? const []).join(', ')}',
+                    style: const TextStyle(color: kSmorto, fontSize: 12)),
+                children: [
+                  SelectableText(x['stack'].toString(), style: const TextStyle(color: kSmorto, fontSize: 11, fontFamily: 'monospace')),
+                  Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                          onPressed: () => _eliminaErrore(x),
+                          icon: const Icon(Icons.delete_outline, color: kArancio),
+                          label: const Text('Elimina', style: TextStyle(color: kArancio)))),
+                ],
+              ),
+            if (_errori.isNotEmpty)
+              Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                      onPressed: _svuotaErrori,
+                      icon: const Icon(Icons.delete_sweep_outlined, color: kArancio),
+                      label: const Text('Svuota tutti gli errori', style: TextStyle(color: kArancio)))),
+          ],
+        ),
+        if (_erroreImbuto != null)
+          RiquadroAdmin(titolo: 'Nuovi giocatori', children: [ErroreCaricamento(_erroreImbuto!, riprova: _aggiorna)])
+        else if (_imbuto == null)
+          const RiquadroAdmin(titolo: 'Nuovi giocatori', children: [Text('Ancora nessun dato.', style: vuoto)])
+        else ...[
+          PannelloNuoviGiocatori(dati: _imbuto!),
+          PannelloLinkSfida(dati: _imbuto!, appStore: _appStore, onSalva: _salvaAppStore),
+        ],
+        RiquadroAdmin(
+          titolo: 'Più usate negli ultimi 7 giorni',
+          nota: 'Le schermate aperte più spesso dai giocatori, con quante volte.',
+          children: [
+            if (_erroreUso != null) ErroreCaricamento(_erroreUso!, riprova: _aggiorna)
+            else if (_uso.isEmpty) const Text('Ancora nessun dato.', style: vuoto),
+            for (final x in _uso.take(20))
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(children: [
+                  SizedBox(width: 120, child: Text(x[0].toString(), overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto))),
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(value: (x[1] as num) / massimo, minHeight: 8, color: kOro, backgroundColor: const Color(0x22FFFFFF)),
+                    ),
+                  ),
+                  SizedBox(width: 44, child: Text('${x[1]}', textAlign: TextAlign.right, style: const TextStyle(color: kOroChiaro))),
+                ]),
+              ),
+          ],
+        ),
+        _NotificheAdmin(gioco: widget.gioco),
+        RiquadroAdmin(
+          titolo: 'Annuncia una versione nuova',
+          nota: 'Chi ha una build più vecchia vede in Home l’avviso con le note.',
+          children: [
+            Row(children: [
+              Expanded(child: TextField(controller: _nome, style: const TextStyle(color: kTesto), decoration: const InputDecoration(hintText: 'Versione, es. 1.10.0'))),
+              const SizedBox(width: 8),
+              SizedBox(
+                  width: 90,
+                  child: TextField(
+                      controller: _build,
+                      keyboardType: TextInputType.number,
+                      style: const TextStyle(color: kTesto),
+                      decoration: const InputDecoration(hintText: 'Build'))),
             ]),
-          ),
-        _titolo('Annuncia una versione nuova'),
-        const Text('Chi ha una build più vecchia vede in Home l\'avviso con le note.', style: TextStyle(color: kSmorto, fontSize: 12.5)),
-        const SizedBox(height: 6),
-        Row(children: [
-          Expanded(child: TextField(controller: _nome, style: const TextStyle(color: kTesto), decoration: const InputDecoration(hintText: 'Versione, es. 1.10.0'))),
-          const SizedBox(width: 8),
-          SizedBox(
-              width: 90,
-              child: TextField(
-                  controller: _build,
-                  keyboardType: TextInputType.number,
-                  style: const TextStyle(color: kTesto),
-                  decoration: const InputDecoration(hintText: 'Build'))),
-        ]),
-        TextField(controller: _note, style: const TextStyle(color: kTesto), decoration: const InputDecoration(hintText: 'Novità in una riga')),
-        const SizedBox(height: 10),
-        PulsanteOro('Pubblica l\'avviso', altezza: 44, dimensione: 15, onTap: _pubblicaVersione),
+            TextField(controller: _note, style: const TextStyle(color: kTesto), decoration: const InputDecoration(hintText: 'Novità in una riga')),
+            const SizedBox(height: 10),
+            PulsanteOro('Pubblica l\'avviso', altezza: 44, dimensione: 15, onTap: _pubblicaVersione),
+          ],
+        ),
       ]),
     );
   }
+}
+
+/// Pastiglia col numero accanto al titolo di un riquadro (arancio se c'è qualcosa da guardare).
+class _Contatore extends StatelessWidget {
+  final String testo;
+  final bool attivo;
+  const _Contatore(this.testo, {required this.attivo});
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+        decoration: BoxDecoration(
+          color: (attivo ? kArancio : kSmorto).withValues(alpha: .14),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: (attivo ? kArancio : kSmorto).withValues(alpha: .55)),
+        ),
+        child: Text(testo, style: TextStyle(color: attivo ? kArancio : kSmorto, fontSize: 12, fontWeight: FontWeight.w800)),
+      );
 }
 
 
@@ -4990,7 +4979,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
                 style: corpo.copyWith(color: x['nome'] == c['colpevole'] ? kOroChiaro : kTesto, fontWeight: x['nome'] == c['colpevole'] ? FontWeight.w700 : null)),
           const SizedBox(height: 6),
           if (c['tipo'] == 'mistero') ...[
-            Text('Mistero (niente colpevole) · ${c['domanda'] ?? ''}', style: serif(15, color: kOroTitolo)),
+            Text('Domanda finale · ${c['domanda'] ?? ''}', style: serif(15, color: kOroTitolo)),
             for (final x in c['spiegazioni'] as List? ?? const [])
               Text('${x['vera'] == true ? '★ ' : '• '}${x['testo']}${x['vera'] == true ? '  (giusta)' : ''}',
                   style: corpo.copyWith(color: x['vera'] == true ? kOroChiaro : kTesto, fontWeight: x['vera'] == true ? FontWeight.w700 : null)),

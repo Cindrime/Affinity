@@ -1455,7 +1455,8 @@
  "{grado} · Livello {livello}": "{grado} · Niveau {livello}",
  "Prova per {prossimoGrado} disponibile ›": "Épreuve pour {prossimoGrado} disponible ›",
  "Prova per {prossimoGrado}: riprovi domani": "Épreuve pour {prossimoGrado} : réessaie demain",
- "Prova per {prossimoGrado} al livello {livelloProssimoGrado}": "Épreuve pour {prossimoGrado} au niveau {livelloProssimoGrado}",
+ "Prova per {prossimoGrado}: servono altre partite per misurare la tua bravura ({n})": "Épreuve pour {prossimoGrado} : encore quelques parties pour mesurer ton talent ({n})",
+ "Prova per {prossimoGrado} con livello onesto {eloProssimoGrado} (ora {livelloOnesto})": "Épreuve pour {prossimoGrado} à ton vrai niveau {eloProssimoGrado} (actuellement {livelloOnesto})",
  "{puntiAlProssimo} XP al livello {livello}": "{puntiAlProssimo} XP avant le niveau {livello}",
  "record serie": "record de série",
  "gettoni indizio": "jetons d'indice",
@@ -3171,5 +3172,10 @@
  "Sessione scaduta: accedi di nuovo.": "Session expirée : reconnecte-toi.",
  "Il forziere non si apre adesso: riprova tra poco.": "Le coffre ne s'ouvre pas pour l'instant : réessaie dans un moment.",
  "Ogni enigma di Solo accende una costellazione: ne manca una.": "Chaque énigme Solo allume une constellation : plus qu’une.",
- "Ogni enigma di Solo accende una costellazione: ne mancano {n}.": "Chaque énigme Solo allume une constellation : encore {n}."
+ "Ogni enigma di Solo accende una costellazione: ne mancano {n}.": "Chaque énigme Solo allume une constellation : encore {n}.",
+ "Musica creata con IA": "Musique créée avec l’IA",
+ "Alcuni brani di sottofondo sono creati con intelligenza artificiale (Suno, abbonamento con uso commerciale) e arrivano dal server.": "Certains morceaux d’ambiance sont créés avec l’intelligence artificielle (Suno, abonnement avec usage commercial) et proviennent du serveur.",
+ "Prova per {prossimoGrado} al livello {livelloProssimoGrado}": "Épreuve pour {prossimoGrado} au niveau {livelloProssimoGrado}",
+ "Concludi il caso": "Conclure l'enquête",
+ "Tieni gli indizi che portano alla verità, scarta le piste false.": "Garde les indices qui mènent à la vérité, écarte les fausses pistes."
 }

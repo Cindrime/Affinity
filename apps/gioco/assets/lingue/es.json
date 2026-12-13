@@ -1455,7 +1455,8 @@
  "{grado} · Livello {livello}": "{grado} · Nivel {livello}",
  "Prova per {prossimoGrado} disponibile ›": "Prueba para {prossimoGrado} disponible ›",
  "Prova per {prossimoGrado}: riprovi domani": "Prueba para {prossimoGrado}: reintenta mañana",
- "Prova per {prossimoGrado} al livello {livelloProssimoGrado}": "Prueba para {prossimoGrado} en el nivel {livelloProssimoGrado}",
+ "Prova per {prossimoGrado}: servono altre partite per misurare la tua bravura ({n})": "Prueba para {prossimoGrado}: faltan partidas para medir tu habilidad ({n})",
+ "Prova per {prossimoGrado} con livello onesto {eloProssimoGrado} (ora {livelloOnesto})": "Prueba para {prossimoGrado} con nivel real {eloProssimoGrado} (ahora {livelloOnesto})",
  "{puntiAlProssimo} XP al livello {livello}": "{puntiAlProssimo} XP para el nivel {livello}",
  "record serie": "récord de racha",
  "gettoni indizio": "fichas de pista",
@@ -3171,5 +3172,10 @@
  "Sessione scaduta: accedi di nuovo.": "Sesión caducada: vuelve a iniciar sesión.",
  "Il forziere non si apre adesso: riprova tra poco.": "El cofre no se abre ahora: inténtalo de nuevo en un momento.",
  "Ogni enigma di Solo accende una costellazione: ne manca una.": "Cada enigma de Solo enciende una constelación: falta una.",
- "Ogni enigma di Solo accende una costellazione: ne mancano {n}.": "Cada enigma de Solo enciende una constelación: faltan {n}."
+ "Ogni enigma di Solo accende una costellazione: ne mancano {n}.": "Cada enigma de Solo enciende una constelación: faltan {n}.",
+ "Musica creata con IA": "Música creada con IA",
+ "Alcuni brani di sottofondo sono creati con intelligenza artificiale (Suno, abbonamento con uso commerciale) e arrivano dal server.": "Algunas pistas de fondo se han creado con inteligencia artificial (Suno, suscripción con uso comercial) y llegan desde el servidor.",
+ "Prova per {prossimoGrado} al livello {livelloProssimoGrado}": "Prueba para {prossimoGrado} en el nivel {livelloProssimoGrado}",
+ "Concludi il caso": "Cerrar el caso",
+ "Tieni gli indizi che portano alla verità, scarta le piste false.": "Quédate con las pistas que llevan a la verdad, descarta las falsas."
 }

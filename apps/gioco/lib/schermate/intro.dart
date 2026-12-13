@@ -12,8 +12,9 @@ import '../servizi/lingua.dart';
 ///
 /// Regole dal pannello admin, senza build:
 /// - `funzioni.primi_guidati` (true): partita guidata (indizi chiari, aiuti gentili, frasi brevi);
-/// - `primi.enigma` ("solo"): quale enigma. "solo" = il primo dei dieci di Solo (vale come risolto),
-///   "spiaggia" = l'enigma facile dell'app in 6 lingue, altrimenti l'id di un enigma del catalogo.
+/// - `primi.enigma` ("spiaggia"): quale enigma. "spiaggia" = l'enigma facilissimo dell'app in 6 lingue
+///   (predefinito dalla build 686: il primo di Solo era troppo difficile per cominciare), "solo" = il primo
+///   dei dieci di Solo (vale come risolto), altrimenti l'id di un enigma del catalogo.
 /// Ogni prima partita manda un evento anonimo «intro» (vinta, svelata o saltata): il riquadro
 /// «Nuovi giocatori» del pannello admin mostra quanti la vincono e con quanti tentativi.
 class SchermataIntro extends StatefulWidget {
@@ -21,6 +22,12 @@ class SchermataIntro extends StatefulWidget {
   final Widget dopo;
   const SchermataIntro({super.key, required this.gioco, required this.dopo});
   static bool daMostrare(Gioco g) => g.prefs.getBool('affinity-intro') != true;
+
+  /// Prima partita guidata dopo la scelta della Benvenuto (build 686: partiva prima di poter scegliere
+  /// tra ospite e account). Un account appena creato la gioca sempre; chi è nuovo sul telefono e senza
+  /// partite (ospite, o account già registrato al primo avvio) la gioca la prima volta.
+  static bool dopoLaScelta(Gioco g) =>
+      perAccountNuovo(g) || (daMostrare(g) && g.progressi.partite == 0 && g.soloRisolti == 0);
 
   /// Account appena creato e ancora senza partite: la prima partita guidata parte anche se il telefono
   /// l'ha già mostrata (a un ospite o a un altro account, es. l'admin che è uscito). Chi l'ha giocata da
@@ -31,13 +38,13 @@ class SchermataIntro extends StatefulWidget {
   /// L'enigma della prima partita secondo la regola `primi.enigma`.
   static Enigma scegliEnigma(Gioco g) {
     final facile = primoEnigma.inLingua(Lingua.codice.value);
-    final scelta = AspettoRemoto.regola<String>('primi.enigma', 'solo').trim();
-    if (scelta == 'spiaggia') return facile;
-    if (scelta.isNotEmpty && scelta != 'solo') {
+    final scelta = AspettoRemoto.regola<String>('primi.enigma', 'spiaggia').trim();
+    if (scelta == 'solo') return g.prossimoSolo ?? facile;
+    if (scelta.isNotEmpty && scelta != 'spiaggia') {
       final e = g.catalogo.perId(scelta);
       if (e != null && e.indizi.isNotEmpty) return e;
     }
-    return g.prossimoSolo ?? facile;
+    return facile;
   }
 
   @override

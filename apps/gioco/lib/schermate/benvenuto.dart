@@ -476,10 +476,10 @@ class InvitoAccount extends StatelessWidget {
   );
 }
 
-/// Dove si arriva dopo aver creato un account, essere entrati o aver scelto Ospite:
-/// un account appena creato gioca prima la partita guidata, poi la Home.
+/// Dove si arriva dopo aver creato un account, essere entrati o aver scelto Ospite: un account appena
+/// creato, o chi è nuovo sul telefono e senza partite, gioca prima la partita guidata, poi la Home.
 Widget dopoAccesso(Gioco g) =>
-    SchermataIntro.perAccountNuovo(g) ? SchermataIntro(gioco: g, dopo: SchermataHome(gioco: g)) : SchermataHome(gioco: g);
+    SchermataIntro.dopoLaScelta(g) ? SchermataIntro(gioco: g, dopo: SchermataHome(gioco: g)) : SchermataHome(gioco: g);
 
 /// Usato da altre schermate per riportare al benvenuto (dopo «Esci dall'account»).
 Route<void> rottaBenvenuto(Gioco g) => MaterialPageRoute(builder: (_) => SchermataBenvenuto(gioco: g));
