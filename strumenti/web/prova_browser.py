@@ -31,7 +31,8 @@ with sync_playwright() as pw:
     page = None
     try:
         for width, height in [(390, 844), (1280, 800)]:
-            context = browser.new_context(viewport={"width": width, "height": height})
+            # la prova è in italiano: con il browser in inglese il gioco chiederebbe di scaricare le parole inglesi
+            context = browser.new_context(viewport={"width": width, "height": height}, locale="it-IT")
             page = context.new_page()
             page.set_default_timeout(30000)
             page.goto(args.url, wait_until="domcontentloaded")
@@ -58,7 +59,7 @@ with sync_playwright() as pw:
             print(f"{width}×{height}: tentativo, indizio, soluzione, Home e riapertura superati", flush=True)
             context.close()
         # Un ospite che riapre il vecchio sito ritrova il salvataggio IndexedDB.
-        context = browser.new_context()
+        context = browser.new_context(locale="it-IT")
         page = context.new_page()
         page.goto(args.url.rstrip("/") + "/gioco/manifest.json")
         page.evaluate("""() => new Promise((ok, no) => {
