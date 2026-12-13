@@ -6,3 +6,4 @@ Ora UTC | Voce | Esito | PR
 13:37 | 2 | 11 prove su main, 2 sui moduli #200. Da provare la partita già conclusa sul telefono. | [#208](https://github.com/Cindrime/Affinity/pull/208)
 13:38 | 3 | Cataloghi completi, 12 lunghezze da controllare sul telefono. | [#210](https://github.com/Cindrime/Affinity/pull/210)
 13:39 | 4 | 18 voci, comandi e pagina web. Eventi in arrivo. | [#212](https://github.com/Cindrime/Affinity/pull/212)
+13:40 | 5-R1 | 18 accessi negati senza dati personali, 199 test superati. | [#214](https://github.com/Cindrime/Affinity/pull/214)
