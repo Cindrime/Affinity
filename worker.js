@@ -25,6 +25,7 @@ import {erroreRotta} from "./eco/errore_rotta.js";
 import {controllaLunghezze} from './eco/lunghezze.js';
 import {indicatori, paginaStato} from "./eco/stato_5a.js";
 import {preferenze, destinatari} from "./eco/preferenze_5a.js";
+import {pulizia} from "./eco/pulizia_5a.js";
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
 import { conta, piazzamento, rapportoBadge } from "./eco/badge_6a.js";
@@ -3993,6 +3994,20 @@ export class Utenti extends DurableObject {
     let b = {};
     if (req.method === "POST") { try { b = JSON.parse(await req.text()); } catch (e) { return J({ errore: "json" }, 400); } }
     if (p === "admin-stato-5a") return indicatori(st,req,TOKEN);
+    if (p === "admin-pulizia-5a") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({errore:"no"},403);
+      const esegui = req.method === "POST" && b?.esegui === true;
+      const ora = this.adesso();
+      let cursore = "", inviti = 0, impronte = 0, applica = false;
+      do {
+        const pagina = await st.transaction(tx=>pulizia(tx,ora,DURATA_SESSIONE_GIOCO,esegui,cursore));
+        inviti += pagina.inviti;
+        impronte += pagina.impronte;
+        applica = pagina.applica;
+        cursore = pagina.prossimo;
+      } while (cursore);
+      return J({inviti,impronte,applica});
+    }
     if (p === "admin-fasce") return Fasce.impostazioni(st,req,b,TOKEN);
     // Interruttori del pannello admin (eco/interruttori.js): quelli salvati in questo Durable Object
     if (p === "admin-interruttori") {
@@ -7853,6 +7868,12 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       // Si registra solo se l'azione è andata a buon fine (vedi in fondo a questo blocco).
       const fraseRegistro = req.method === "POST" ? fraseAzioneAdmin(cosa, await req.clone().json().catch(() => ({}))) : null;
       // Numerini della home admin: quante cose aspettano l'admin in ogni sezione (come i pallini rossi delle app).
+      if (cosa === "pulizia-temporanei") {
+        if (!["GET","POST"].includes(req.method)) return J({errore:"metodo"},405);
+        return ut.fetch(new Request("https://x/api/acc/admin-pulizia-5a", {
+          method:req.method, headers:{"x-admin":TOKEN}, body:req.method==="POST"?await req.text():undefined
+        }));
+      }
       if (cosa === "numerini") {
         const leggiJ = async (p) => { try { const r = await p; return r.ok ? await r.json() : null; } catch (e) { return null; } };
         const dal = String(u.searchParams.get("errori_dal") || new Date(Date.now() - 86400000).toISOString());
