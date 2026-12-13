@@ -1,4 +1,4 @@
-const valido = x => typeof x?.id === 'string' && /^caso-[1-9]\d{0,7}$/.test(x.id) && typeof x.risolto === 'boolean';
+const valido = x => typeof x?.id === 'string' && /^caso-[1-9]\d{0,7}$/.test(x.id) && (typeof x.risolto === 'boolean' || (x.risolto === undefined && typeof x.accusato === 'string' && x.accusato.trim().length > 0));
 const chiave = id => 'gc:' + id.slice(5).padStart(7, '0');
 
 export async function verificaCasi(st, elenco) {
@@ -15,7 +15,7 @@ export async function verificaCasi(st, elenco) {
     const scelte = opzioni.filter(o => (mistero ? o?.testo : o?.nome) === accusato);
     if (scelte.length !== 1) continue;
     const giusto = mistero ? scelte[0].vera === true : accusato === c.colpevole;
-    if (giusto === risolto) esiti.push({id, risolto:giusto});
+    if (risolto === undefined || giusto === risolto) esiti.push({id, risolto:giusto});
   }
   return esiti;
 }
@@ -23,7 +23,8 @@ export async function verificaCasi(st, elenco) {
 export async function casiPerBadge(st, env, elenco) {
   if (!Array.isArray(elenco)) return [];
   const casi = elenco.slice(0,100).filter(valido);
-  if (!casi.length || (await st.get('cfg:esito-detective:v1'))?.attivo === false) return casi;
+  if (!casi.length) return [];
+  if ((await st.get('cfg:esito-detective:v1'))?.attivo === false) return casi.filter(c => typeof c.risolto === 'boolean');
   const prove = casi.map(({id,risolto,accusato}) => ({id,risolto,
     accusato:typeof accusato === 'string' && accusato.length <= 1000 ? accusato : null}));
   try {
