@@ -146,11 +146,14 @@ class Notifiche {
         android: AndroidNotificationDetails('daily', tr('Daily'), channelDescription: tr('Una notifica al giorno per il Daily')),
         iOS: const DarwinNotificationDetails(),
       );
+      // nel fuso del telefono, come il promemoria di sempre (tz.local qui sarebbe UTC)
+      final luogo = await _fusoTelefono();
+      await p.setString(_chiaveFuso, luogo.name);
       var i = 0;
       for (final e in giorni.entries) {
         final d = DateTime.parse(e.key);
-        final quando = tz.TZDateTime(tz.local, d.year, d.month, d.day, h);
-        if (quando.isAfter(tz.TZDateTime.now(tz.local))) {
+        final quando = tz.TZDateTime(luogo, d.year, d.month, d.day, oraSicura(h));
+        if (quando.isAfter(tz.TZDateTime.now(luogo))) {
           await _plugin.zonedSchedule(_idSerie + i, tr('Allusive'), e.value, quando, dettagli,
               androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
               uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime);
@@ -160,7 +163,7 @@ class Notifiche {
       // dal giorno dopo l'ultimo: il promemoria di sempre, ogni giorno alla stessa ora
       final d = DateTime.parse(_piuGiorni(oggi, inizio + _giorniSerie));
       await _plugin.zonedSchedule(1, tr('Allusive'), tr('Il Daily di oggi ti aspetta: una parola nuova scelta da Surrexi.'),
-          tz.TZDateTime(tz.local, d.year, d.month, d.day, h), dettagli,
+          tz.TZDateTime(luogo, d.year, d.month, d.day, oraSicura(h)), dettagli,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
           uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
           matchDateTimeComponents: DateTimeComponents.time);
