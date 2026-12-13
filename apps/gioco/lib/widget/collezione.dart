@@ -9,7 +9,6 @@ import 'avatar.dart' show Titolo;
 import 'premio_laterale.dart';
 import 'sblocco_raro.dart';
 import '../servizi/lingua.dart';
-import '../servizi/grafica_nuova.dart';
 
 /// Skin dell'orbe dell'affinità (si comprano nel negozio).
 class SkinOrbe {
@@ -31,13 +30,6 @@ class SkinOrbe {
     SkinOrbe('orbe_ghiaccio', 'Cristallo', 450),
     SkinOrbe('orbe_buco_nero', 'Buco nero', 550),
     SkinOrbe('orbe_sole', 'Sole d\'oro', 650),
-    // grafica nuova (dicembre 2026)
-    SkinOrbe('orbe_lucciole', 'Lucciole', 350),
-    SkinOrbe('orbe_oceano', 'Oceano', 400),
-    SkinOrbe('orbe_cristallo_rosa', 'Cristallo rosa', 450),
-    SkinOrbe('orbe_tempesta', 'Tempesta', 500),
-    SkinOrbe('orbe_fenice', 'Fenice', 600),
-    SkinOrbe('orbe_infinito', 'Infinito', 700),
   ];
   // no-tr: fine
   static SkinOrbe per(String id) => tutte.firstWhere((s) => s.id == id, orElse: () => tutte.first);
@@ -169,16 +161,8 @@ class Trofeo {
   final String id, nome, come;
   final bool coppa;
   final bool Function(Progressi) vinto;
-  /// Grafica nuova: percorso dell'immagine quando non segue la regola di sempre.
-  final String? percorso;
-  const Trofeo(this.id, this.nome, this.come, this.vinto, {this.coppa = false, this.percorso});
-  String get immagine => percorso ?? 'assets/grafica/${coppa ? 'coppe' : 'medaglie'}/$id.webp';
-
-  /// Premi della grafica nuova che il gioco non assegna ancora da solo: li dà il server (o l'admin)
-  /// mettendoli fra i posseduti, come le coppe della lega.
-  static bool Function(Progressi) _dato(String id) => (p) => p.posseduti.contains(id);
-  static const _livelli = ['bronzo', 'argento', 'oro', 'leggendario'];
-  static String _nomeLivello(int i) => [tr('bronzo'), tr('argento'), tr('oro'), tr('leggendario')][i];
+  const Trofeo(this.id, this.nome, this.come, this.vinto, {this.coppa = false});
+  String get immagine => 'assets/grafica/${coppa ? 'coppe' : 'medaglie'}/$id.webp';
 
   /// Stagioni (passate o in corso) in cui il pass è arrivato almeno a [livelli].
   static int _stagioni(Progressi p, int livelli) {
@@ -210,90 +194,5 @@ class Trofeo {
     Trofeo('medaglia_stagione_bronzo', tr('Stagione · bronzo'), tr('Livello 5 del pass di una stagione'), (p) => _stagione(p, 5)),
     Trofeo('medaglia_stagione_argento', tr('Stagione · argento'), tr('Livello 12 del pass di una stagione'), (p) => _stagione(p, 12)),
     Trofeo('medaglia_stagione_oro', tr('Stagione · oro'), tr('Pass di una stagione completato'), (p) => _stagione(p, 20)),
-    ..._nuovi,
   ];
-
-  /// Grafica nuova (dicembre 2026): badge di traguardo a livelli, coppe a livelli, medaglie, trofei,
-  /// badge speciali. Entrano in bacheca solo se l'immagine c'è nella build.
-  static List<Trofeo> get _nuovi {
-    String badge(String tema, int i) => 'assets/grafica/badge/badge_${tema}_${_livelli[i]}.png';
-    final temi = <(String, String, String Function(int), List<int>, int Function(Progressi)?)>[
-      ('parole', tr('Parole'), (n) => tr('Risolvi {n} enigmi', {'n': n}), [50, 250, 1000, 5000], (p) => p.vittorie),
-      ('daily', tr('Daily'), (n) => tr('Gioca il Daily in {n} giorni diversi', {'n': n}), [10, 50, 150, 365], (p) => p.giorniDaily.length),
-      ('detective', tr('Detective'), (n) => tr('Risolvi {n} casi Detective', {'n': n}), [1, 5, 15, 40], null),
-      ('party', tr('Party'), (n) => tr('Vinci {n} partite Party', {'n': n}), [5, 25, 100, 300], null),
-      ('amici', tr('Amici'), (n) => tr('Gioca {n} sfide con gli amici', {'n': n}), [3, 15, 50, 150], null),
-      ('tornei', tr('Tornei'), (n) => tr('Gioca {n} tornei', {'n': n}), [1, 10, 30, 100], null),
-      ('poliglotta', tr('Poliglotta'), (n) => tr('Risolvi enigmi in {n} lingue', {'n': n}), [2, 3, 4, 6], null),
-    ];
-    final coppe = <(String, String, String, bool Function(Progressi))>[
-      ('coppa_lega_leggendaria', tr('Coppa leggendaria'), tr('1° posto nella lega più alta'), _dato('coppa_lega_leggendaria')),
-      ('coppa_torneo_bronzo', tr('Coppa del torneo · bronzo'), tr('3° posto in un torneo'), _dato('coppa_torneo_bronzo')),
-      ('coppa_torneo_argento', tr('Coppa del torneo · argento'), tr('2° posto in un torneo'), _dato('coppa_torneo_argento')),
-      ('coppa_torneo_leggendario', tr('Coppa del torneo · leggendaria'), tr('Vinci un torneo mondiale'), _dato('coppa_torneo_leggendario')),
-      ('coppa_stagione_bronzo', tr('Coppa delle stagioni · bronzo'), tr('Livello 10 del pass di una stagione'), (p) => _stagione(p, 10)),
-      ('coppa_stagione_argento', tr('Coppa delle stagioni · argento'), tr('Pass di una stagione completato'), (p) => _stagione(p, 20)),
-      ('coppa_stagione_leggendaria', tr('Coppa delle stagioni · leggendaria'), tr('Pass completato in 5 stagioni'), (p) => _stagioni(p, 20) >= 5),
-      ('coppa_party_bronzo', tr('Coppa Party · bronzo'), tr('3° posto in un torneo Party'), _dato('coppa_party_bronzo')),
-      ('coppa_party_argento', tr('Coppa Party · argento'), tr('2° posto in un torneo Party'), _dato('coppa_party_argento')),
-      ('coppa_party_oro', tr('Coppa Party · oro'), tr('Vinci un torneo Party'), _dato('coppa_party_oro')),
-    ];
-    final medaglie = <(String, String, String, bool Function(Progressi))>[
-      ('medaglia_prima_vittoria', tr('Prima vittoria'), tr('Vinci la tua prima partita'), (p) => p.vittorie >= 1),
-      ('medaglia_serie_7', tr('Sette giorni'), tr('Daily risolto 7 giorni di fila'), (p) => p.recordSerie >= 7),
-      ('medaglia_cento_vittorie', tr('Cento vittorie'), tr('Vinci 100 partite'), (p) => p.vittorie >= 100),
-      ('medaglia_stella_anno', tr('Stella dell\'anno'), tr('Daily risolto 365 giorni di fila'), (p) => p.recordSerie >= 365),
-      ('medaglia_stagione_leggendaria', tr('Stagione leggendaria'), tr('Pass completato in 3 stagioni'), (p) => _stagioni(p, 20) >= 3),
-      ('medaglia_detective_esperto', tr('Detective esperto'), tr('Risolvi tutti i casi di una saga Detective'), _dato('medaglia_detective_esperto')),
-      ('medaglia_sinonimi', tr('Maestro dei sinonimi'), tr('Trova 50 parole vicinissime alla soluzione'), _dato('medaglia_sinonimi')),
-      ('medaglia_esploratore_notturno', tr('Esploratore notturno'), tr('Gioca dopo mezzanotte per 7 notti'), _dato('medaglia_esploratore_notturno')),
-      ('medaglia_campione_party', tr('Campione Party'), tr('Vinci 50 partite Party'), _dato('medaglia_campione_party')),
-      ('medaglia_pioniere', tr('Pioniere'), tr('Gioca ad Allusive dal primo mese'), _dato('medaglia_pioniere')),
-    ];
-    final trofei = <(String, String, String, bool Function(Progressi))>[
-      ('trofeo_mille_parole', tr('Mille parole'), tr('Risolvi 1000 enigmi'), (p) => p.vittorie >= 1000),
-      ('trofeo_infinity', tr('Trofeo Infinity'), tr('Raggiungi il grado più alto'), (p) => p.gradoIndice >= Progressi.gradi.length - 1),
-      ('trofeo_torneo', tr('Trofeo del torneo'), tr('Vinci un torneo del weekend'), _dato('trofeo_torneo')),
-      ('trofeo_mese', tr('Trofeo del mese'), tr('Primo nella classifica del mese'), _dato('trofeo_mese')),
-      ('trofeo_costellazione', tr('Trofeo della costellazione'), tr('Completa una costellazione'), _dato('trofeo_costellazione')),
-      ('trofeo_corvo', tr('Trofeo del Corvo'), tr('Risolvi tutta la saga del Corvo'), _dato('trofeo_corvo')),
-      ('trofeo_feste', tr('Trofeo delle feste'), tr('Gioca in tutte le feste dell\'anno'), _dato('trofeo_feste')),
-      ('trofeo_poliglotta', tr('Trofeo poliglotta'), tr('Gioca in tutte e 6 le lingue'), _dato('trofeo_poliglotta')),
-      ('trofeo_primo_mondiale', tr('Primo al mondo'), tr('Primo nella classifica mondiale'), _dato('trofeo_primo_mondiale')),
-      ('trofeo_anniversario', tr('Anniversario'), tr('Un anno con Allusive'), _dato('trofeo_anniversario')),
-    ];
-    final speciali = <(String, String, String)>[
-      ('badge_veterano', tr('Veterano'), tr('Gioca da più di un anno')),
-      ('badge_notturno', tr('Nottambulo'), tr('Risolvi un enigma dopo mezzanotte')),
-      ('badge_velocista', tr('Velocista'), tr('Risolvi un enigma in meno di 20 secondi')),
-      ('badge_cercatore', tr('Cercatore'), tr('Trova una parola segreta nascosta')),
-      ('badge_narratore', tr('Narratore'), tr('Completa una storia')),
-      ('badge_costellazioni', tr('Costellazioni'), tr('Completa 5 costellazioni')),
-      ('badge_creatore', tr('Creatore'), tr('Un tuo enigma è stato approvato')),
-      ('badge_collezionista', tr('Collezionista'), tr('Raccogli 50 premi in bacheca')),
-      ('badge_gentile', tr('Anima gentile'), tr('Manda 10 regali agli amici')),
-      ('badge_fondatore_club', tr('Fondatore'), tr('Fonda un club')),
-    ];
-    final l = <Trofeo>[
-      for (final (tema, nome, come, soglie, misura) in temi)
-        for (var i = 0; i < 4; i++)
-          Trofeo('badge_${tema}_${_livelli[i]}', '$nome · ${_nomeLivello(i)}', come(soglie[i]),
-              misura == null ? _dato('badge_${tema}_${_livelli[i]}') : (p) => misura(p) >= soglie[i], percorso: badge(tema, i)),
-      for (final (id, nome, come, vinto) in coppe) Trofeo(id, nome, come, vinto, coppa: true),
-      for (final (id, nome, come, vinto) in medaglie) Trofeo(id, nome, come, vinto, percorso: 'assets/grafica/medaglie/$id.png'),
-      for (final (id, nome, come, vinto) in trofei) Trofeo(id, nome, come, vinto, coppa: true, percorso: 'assets/grafica/trofei/$id.png'),
-      for (final (id, nome, come) in speciali) Trofeo(id, nome, come, _dato(id), percorso: 'assets/grafica/badge/$id.png'),
-    ];
-    return [for (final t in l) if (GraficaNuova.c(t.immagine)) t];
-  }
-}
-
-/// Grafica nuova: emblema della serie Daily raggiunta (3 → 1000 giorni); null se non c'è ancora.
-const sogliaSerie = [3, 7, 14, 30, 50, 100, 200, 365, 500, 1000];
-String? emblemaSerie(int giorni) {
-  String? e;
-  for (final s in sogliaSerie) {
-    if (giorni >= s) e = 'assets/grafica/serie/serie_${s.toString().padLeft(3, '0')}.png';
-  }
-  return e == null ? null : GraficaNuova.se(e);
 }

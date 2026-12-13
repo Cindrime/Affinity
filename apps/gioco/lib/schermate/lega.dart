@@ -48,11 +48,11 @@ class _SchermataLegaState extends State<SchermataLega> {
     final premi = [for (final x in d?['premi'] as List? ?? const [150, 100, 60]) (x as num).toInt()];
     final fine = DateTime.tryParse('${d?['fine']}');
     final giorni = fine == null ? null : fine.difference(DateTime.now()).inDays + 1;
-    final divisione = tr('${d?['divisione'] ?? 'Bronzo'}');
+    final divisione = '${d?['divisione'] ?? 'Bronzo'}';
     final salgono = (d?['salgono'] as num?)?.toInt() ?? 0, scendono = (d?['scendono'] as num?)?.toInt() ?? 0;
     final attivi = membri.where((m) => ((m['punti'] as num?) ?? 0) > 0).length;
     return Scaffold(
-      body: Cosmo(scena: 'lega',
+      body: Cosmo(scena: 'trofei',
         child: SafeArea(
           child: RefreshIndicator(
             color: kOro,

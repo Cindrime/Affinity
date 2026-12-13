@@ -143,17 +143,6 @@ class Ritratto {
     Ritratto('avatar_robot', 'Robot', 'assets/grafica/avatar/avatar_robot.webp', 350),
     Ritratto('avatar_sirena', 'Sirena delle stelle', 'assets/grafica/avatar/avatar_sirena.webp', 400),
     Ritratto('avatar_drago', 'Draghetto', 'assets/grafica/avatar/avatar_drago.webp', 450),
-    // grafica nuova (dicembre 2026)
-    Ritratto('avatar_gatta_astronauta', 'Gatta astronauta', 'assets/grafica/avatar/avatar_gatta_astronauta.webp', 300),
-    Ritratto('avatar_lupo_argento', 'Lupo d\'argento', 'assets/grafica/avatar/avatar_lupo_argento.webp', 300),
-    Ritratto('avatar_bardo', 'Bardo', 'assets/grafica/avatar/avatar_bardo.webp', 350),
-    Ritratto('avatar_giardiniera_lunare', 'Giardiniera lunare', 'assets/grafica/avatar/avatar_giardiniera_lunare.webp', 350),
-    Ritratto('avatar_detective', 'Detective', 'assets/grafica/avatar/avatar_detective.webp', 400),
-    Ritratto('avatar_pirata_cielo', 'Pirata del cielo', 'assets/grafica/avatar/avatar_pirata_cielo.webp', 400),
-    Ritratto('avatar_maga_stelle', 'Maga delle stelle', 'assets/grafica/avatar/avatar_maga_stelle.webp', 450),
-    Ritratto('avatar_cavaliere_lunare', 'Cavaliere lunare', 'assets/grafica/avatar/avatar_cavaliere_lunare.webp', 450),
-    Ritratto('avatar_oracolo', 'Oracolo', 'assets/grafica/avatar/avatar_oracolo.webp', 500),
-    Ritratto('avatar_fenice', 'Fenice', 'assets/grafica/avatar/avatar_fenice.webp', 600),
   ];
   /// I 30 ritratti Studio dei personaggi (si sbloccano col livello o in negozio).
   static final studio = [for (final x in premiRitratti) Ritratto(x.id, x.nomeIt, x.immagine, prezzoStudio(x.rarita) ?? 0)];
@@ -448,7 +437,7 @@ class Monete extends StatelessWidget {
           child: const CustomPaint(painter: MonetaCosmica()),
         ),
         SizedBox(width: dimensione * .35),
-        Text(Lingua.numero(quante), style: TextStyle(color: kOro, fontWeight: FontWeight.w800, fontSize: dimensione)),
+        Text('$quante', style: TextStyle(color: kOro, fontWeight: FontWeight.w800, fontSize: dimensione)),
       ]);
 }
 

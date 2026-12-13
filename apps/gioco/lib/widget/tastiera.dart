@@ -112,15 +112,8 @@ class Tastiera extends StatelessWidget {
                   luminosa: ampia,
                   child: icona != null
                       ? Icon(icona, color: Colors.white, size: h * .5)
-                      : FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(t, maxLines: 1, style: TextStyle(
-                            fontSize: t.length > 1 ? math.min(17, h * .4) : h * .56,
-                            fontWeight: t.length > 1 ? FontWeight.w700 : FontWeight.w500,
-                            color: t == tr('Invia') ? const Color(0xFF24163F) : Colors.white,
-                            shadows: t == tr('Invia') ? null : const [Shadow(color: Color(0x99151931), blurRadius: 2)],
-                          )),
-                        ),
+                      : Text(t, style: TextStyle(fontSize: t.length > 1 ? math.min(17, h * .4) : h * .56, fontWeight: t.length > 1 ? FontWeight.w700 : FontWeight.w500,
+                          color: t == tr('Invia') ? const Color(0xFF24163F) : Colors.white, shadows: t == tr('Invia') ? null : const [Shadow(color: Color(0x99151931), blurRadius: 2)])),
                 )),
               ),
             );

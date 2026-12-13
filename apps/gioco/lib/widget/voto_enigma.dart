@@ -66,7 +66,7 @@ class _Pollice extends StatelessWidget {
 
 /// Quando si esce da un enigma non finito (Indietro o Salta): chiede il voto, senza obbligare.
 /// Restituisce false se il giocatore ha annullato l'uscita.
-Future<bool> chiediVotoUscita(BuildContext context, Gioco g, Enigma e, {String? esci}) async {
+Future<bool> chiediVotoUscita(BuildContext context, Gioco g, Enigma e, {String esci = 'Esci'}) async {
   final r = await showModalBottomSheet<bool>(
     context: context, isScrollControlled: true, useSafeArea: true,
     backgroundColor: Colors.transparent,
@@ -91,7 +91,7 @@ Future<bool> chiediVotoUscita(BuildContext context, Gioco g, Enigma e, {String? 
             Expanded(
               child: TextButton(
                 onPressed: () => Navigator.pop(c, true),
-                child: Text(tr('{esci} senza votare', {'esci': esci ?? tr('Esci')}), style: const TextStyle(color: kOroChiaro, fontSize: 15)),
+                child: Text(tr('{esci} senza votare', {'esci': esci}), style: const TextStyle(color: kOroChiaro, fontSize: 15)),
               ),
             ),
           ]),

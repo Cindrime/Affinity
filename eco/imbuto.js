@@ -17,11 +17,6 @@ export const APP_STORE_PREDEFINITO = "https://apps.apple.com/app/id6844633164";
 export const APP_ID_APPLE = "B3WZBQYVT9.com.affinityla.affinity";
 export const CLIC = ["app", "web", "store"];
 const PASSI = ["inst", "gioc", "trov", "g2", "g7"];
-// Primi 3 minuti (13/12/2026): com'è andata la prima partita, per giorno di installazione.
-// introV/introS/introX = vinta/svelata/saltata; introT = tentativi delle vinte (per la media); introA = aiuti dati.
-const INTRO = { vinta: "introV", svelata: "introS", saltata: "introX" };
-// Salvaserie: per giorno dell'evento (non di installazione): scudo usato, serie fermata, serie ricucita dall'Archivio.
-export const SERIE = { scudo: "scudo", fermata: "fermata", ricucita: "ricucita" };
 
 const giornoRoma = (ms) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(new Date(ms));
 export const piuGiorni = (g, n) => new Date(Date.parse(g + "T12:00:00Z") + n * 86400000).toISOString().slice(0, 10);
@@ -67,17 +62,11 @@ export async function contaEventi(st, eventi, adesso = Date.now()) {
   const chiaviR = [...perId.values()].map((v) => "imbv:" + v.h);
   const record = await st.get(chiaviR);
   const somme = new Map(); // giorno → { app: {...}, web: {...} }
-  const piu = (giorno, web, passo, n = 1) => {
+  const piu = (giorno, web, passo) => {
     if (!somme.has(giorno)) somme.set(giorno, {});
     const g = somme.get(giorno), p = web ? "web" : "app";
     g[p] = g[p] || {};
-    g[p][passo] = (g[p][passo] || 0) + n;
-  };
-  const piuSerie = (giorno, cosa) => {
-    if (!somme.has(giorno)) somme.set(giorno, {});
-    const g = somme.get(giorno);
-    g.serie = g.serie || {};
-    g.serie[cosa] = (g.serie[cosa] || 0) + 1;
+    g[p][passo] = (g[p][passo] || 0) + 1;
   };
   const nuovi = {};
   for (const v of perId.values()) {
@@ -86,24 +75,14 @@ export async function contaEventi(st, eventi, adesso = Date.now()) {
     const prima = JSON.stringify(r);
     for (const x of v.ev) {
       const giorno = giornoRoma(momento(x, adesso));
-      if (r && (!r.u || r.u < giorno)) r.u = giorno;
-      // salvaserie: conta per giorno dell'evento e non fa da installazione (chi ha una serie gioca da giorni)
-      if (x.tipo === "serie") { if (SERIE[x.cosa]) piuSerie(giorno, SERIE[x.cosa]); continue; }
       if (!r) {
         // chi aveva già l'app prima delle misure (prima apertura di una build nuova): non è un'installazione
-        if (x.tipo === "avvio" && x.primo === false) { r = { c: null, u: giorno }; continue; }
-        r = { c: giorno, u: giorno };
+        if (x.tipo === "avvio" && x.primo === false) { r = { c: null }; continue; }
+        r = { c: giorno };
         if (v.web) r.w = 1;
         piu(giorno, v.web, "inst");
       }
       if (!r.c) continue;
-      if (x.tipo === "intro" && INTRO[x.esito] && !r.i) {
-        r.i = 1;
-        piu(r.c, v.web, INTRO[x.esito]);
-        const n = Math.max(0, Math.min(200, Math.round(+x.tentativi || 0))), a = Math.max(0, Math.min(50, Math.round(+x.aiuti || 0)));
-        if (x.esito === "vinta") piu(r.c, v.web, "introT", n);
-        piu(r.c, v.web, "introA", a);
-      }
       if (x.tipo === "partita") {
         if (!r.p) { r.p = 1; piu(r.c, v.web, "gioc"); }
         if (x.risolta === true && !r.t) { r.t = 1; piu(r.c, v.web, "trov"); }
@@ -131,36 +110,6 @@ export async function contaEventi(st, eventi, adesso = Date.now()) {
   return validi.length;
 }
 
-// Privacy (13/12/2026, deciso da Andrei): l'impronta del telefono si cancella dopo 90 giorni senza attività.
-export const GIORNI_CONSERVAZIONE = 90;
-
-/**
- * Cancella le impronte dei telefoni senza eventi da più di [giorni] giorni (giorno di Roma dell'ultimo evento
- * in «u»). Le impronte salvate prima di questa regola non hanno «u»: il conto parte da oggi. I conteggi
- * per giorno («imb:») restano, perché non contengono impronte.
- */
-export async function pulisciImpronte(st, adesso = Date.now(), giorni = GIORNI_CONSERVAZIONE) {
-  const oggi = giornoRoma(adesso), limite = piuGiorni(oggi, -giorni);
-  let start, tolte = 0;
-  for (;;) {
-    const m = await st.list({ prefix: "imbv:", limit: 1000, ...(start ? { start: start + "\u0000" } : {}) });
-    if (!m.size) break;
-    const via = [], datare = {};
-    for (const [k, r] of m) {
-      start = k;
-      const u = r && r.u;
-      if (!u) datare[k] = { ...(r || {}), u: oggi };
-      else if (u < limite) via.push(k);
-    }
-    for (let i = 0; i < via.length; i += 128) await st.delete(via.slice(i, i + 128));
-    const d = Object.entries(datare);
-    for (let i = 0; i < d.length; i += 100) await st.put(Object.fromEntries(d.slice(i, i + 100)));
-    tolte += via.length;
-    if (m.size < 1000) break;
-  }
-  return tolte;
-}
-
 /** Legge dal registro degli eventi quelli non ancora contati (al massimo [massimo] per volta). */
 export async function recupera(st, massimo = 3000, adesso = Date.now()) {
   const tot = (await st.get("eN")) || 0;
@@ -175,12 +124,6 @@ export async function recupera(st, massimo = 3000, adesso = Date.now()) {
     await st.put("imbCur", cur);
   }
   if (cur >= tot) await st.put("imbCur", tot);
-  // una volta al giorno: via le impronte ferme da più di 90 giorni
-  const oggi = giornoRoma(adesso);
-  if ((await st.get("imbPulito")) !== oggi) {
-    await st.put("imbPulito", oggi);
-    try { await pulisciImpronte(st, adesso); } catch (e) {}
-  }
   return { letti, mancano: Math.max(0, tot - cur) };
 }
 
@@ -213,17 +156,9 @@ export async function riepilogo(st, giorni = 30, adesso = Date.now()) {
   const link = await st.get(elenco.map((g) => "imbl:" + g));
   const vuoto = () => Object.fromEntries(PASSI.map((p) => [p, 0]));
   const righe = [], totale = { ...vuoto(), web: 0 }, maturi = { inst: 0, g2: 0, instG7: 0, g7: 0 };
-  const intro = { vinta: 0, svelata: 0, saltata: 0, tentativiVinte: 0, aiuti: 0 }, serie = { scudo: 0, fermata: 0, ricucita: 0 };
   for (const g of elenco) {
     const t = dati.get("imb:" + g) || {}, r = vuoto();
     for (const p of PASSI) r[p] = ((t.app || {})[p] || 0) + ((t.web || {})[p] || 0);
-    const somma = (k) => ((t.app || {})[k] || 0) + ((t.web || {})[k] || 0);
-    r.introV = somma("introV");
-    r.introS = somma("introS");
-    r.introX = somma("introX");
-    intro.vinta += r.introV; intro.svelata += r.introS; intro.saltata += r.introX;
-    intro.tentativiVinte += somma("introT"); intro.aiuti += somma("introA");
-    for (const k of Object.keys(serie)) serie[k] += (t.serie || {})[k] || 0;
     r.web = (t.web || {}).inst || 0;
     const eta = distanza(g, oggi);
     r.giorno = g;
@@ -233,7 +168,7 @@ export async function riepilogo(st, giorni = 30, adesso = Date.now()) {
     totale.web += r.web;
     if (r.g2Pronto) { maturi.inst += r.inst; maturi.g2 += r.g2; }
     if (r.g7Pronto) { maturi.instG7 += r.inst; maturi.g7 += r.g7; }
-    if (r.inst || r.gioc || r.trov || r.g2 || r.g7 || r.introV || r.introS || r.introX) righe.push(r);
+    if (r.inst || r.gioc || r.trov || r.g2 || r.g7) righe.push(r);
   }
   const pc = (a, b) => (b ? Math.round((a / b) * 100) : null);
   const tl = { visite: 0, anteprime: 0, app: 0, web: 0, store: 0 }, righeLink = [];
@@ -252,14 +187,6 @@ export async function riepilogo(st, giorni = 30, adesso = Date.now()) {
       g7: pc(maturi.g7, maturi.instG7),
     },
     link: { totale: tl, righe: righeLink },
-    // primi 3 minuti: la prima partita (solo build nuove); salvaserie: scudi, serie fermate e ricucite
-    intro: {
-      ...intro,
-      giocate: intro.vinta + intro.svelata + intro.saltata,
-      vinte: pc(intro.vinta, intro.vinta + intro.svelata + intro.saltata),
-      mediaTentativi: intro.vinta ? Math.round((intro.tentativiVinte / intro.vinta) * 10) / 10 : null,
-    },
-    serie,
     appStore: await linkAppStore(st),
     ricostruzione: recupero.mancano ? { mancano: recupero.mancano } : null,
   };
@@ -295,24 +222,15 @@ const TESTI = {
   pt: { titolo: "Um desafio no Allusive", sfida: "Um amigo desafia você a encontrar a palavra escondida deste enigma.", desc: "Cinco pistas, uma palavra escondida. Consegue encontrá-la?", app: "Abrir no Allusive", web: "Jogar já no navegador", webNota: "Sem baixar nada: toque em «Entrar como convidado».", store: "Baixe o Allusive na App Store", noApp: "Nada abriu? Então você ainda não tem o app: jogue no navegador ou baixe-o.", codice: "Código do enigma", codiceNota: "No app: Amigos → Jogar um enigma compartilhado, e cole este código." },
 };
 
-function linguaDaTag(tag) {
-  const lingua = tag.trim().toLowerCase().match(/^([a-z]{2})(?:-[a-z0-9]{1,8})*$/)?.[1];
-  return LINGUE.includes(lingua) ? lingua : null;
-}
-
-/** La lingua esplicita prevale sulle preferenze del browser, anche con un tag regionale. */
+/** La lingua del visitatore: ?l=xx, altrimenti la prima delle 6 che il browser chiede, altrimenti inglese. */
 export function linguaVisitatore(req) {
-  const esplicita = linguaDaTag(new URL(req.url).searchParams.get("l") ?? "");
-  if (esplicita) return esplicita;
-
-  const voci = (req.headers.get("accept-language") ?? "").split(",").map(x => x.trim()).filter(Boolean);
-  const preferite = voci.map(voce => {
-    const [tag, ...parametri] = voce.split(";");
-    const peso = parametri.map(p => p.trim()).find(p => /^q=/i.test(p));
-    return { lingua: linguaDaTag(tag), peso: peso === undefined ? 1 : Number(peso.slice(2)) };
-  }).filter(({ lingua, peso }) => lingua && peso > 0 && peso <= 1)
-    .sort((a, b) => b.peso - a.peso);
-  return preferite[0]?.lingua ?? (voci.length ? "en" : "it");
+  const u = new URL(req.url), l = String(u.searchParams.get("l") || "").toLowerCase();
+  if (LINGUE.includes(l)) return l;
+  const voci = String(req.headers.get("accept-language") || "").split(",")
+    .map((x) => { const [tag, ...p] = x.trim().split(";"); const q = p.find((y) => y.trim().startsWith("q=")); return { l: tag.slice(0, 2).toLowerCase(), q: q ? +q.trim().slice(2) || 0 : 1 }; })
+    .filter((x) => x.l).sort((a, b) => b.q - a.q);
+  for (const x of voci) if (LINGUE.includes(x.l)) return x.l;
+  return voci.length ? "en" : "it";
 }
 
 const ROBOT = /bot|crawler|spider|facebookexternalhit|whatsapp|telegram|slack|discord|linkedin|embedly|preview|skypeuripreview|applebot|google-?inspectiontool|vkshare|pinterest|redditbot|iframely/i;

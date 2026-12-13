@@ -61,7 +61,7 @@ class _PistaDuelloState extends State<PistaDuello> {
         Row(children: [
           _Stemma(attivo: leader > 0, tinta: kOroChiaro, vittorie: widget.vinteIo),
           const SizedBox(width: 6),
-          Expanded(child: _Corsia(tr('TU'), widget.mio, kOroChiaro, false)),
+          Expanded(child: _Corsia('Tu', widget.mio, kOroChiaro, false)),
           const SizedBox(width: 12),
           Expanded(child: _Corsia(widget.rivale, widget.altro, kCiano, true)),
           const SizedBox(width: 6),

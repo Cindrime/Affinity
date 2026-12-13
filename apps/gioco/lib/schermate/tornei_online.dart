@@ -1339,7 +1339,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
         title: Text(t?['mondiale'] == true ? tr('Torneo mondiale') : t?['finaleCircuito'] == true ? tr('Finale del circuito') : tr('Torneo'), style: serif(21)),
         actions: [if (t != null && t['iscritto'] == true && (t['stato'] == 'iscrizioni' || t['stato'] == 'in_corso')) TextButton(onPressed: _occupato ? null : _esci, child: Text(tr('Esci')))],
       ),
-      body: Cosmo(scena: 'torneo', child: t == null
+      body: Cosmo(scena: 'anfiteatro', child: t == null
           ? (_errore != null ? ErroreCaricamento(_errore!, riprova: _aggiorna) : const Center(child: CircularProgressIndicator(color: kOro)))
           : ListView(padding: const EdgeInsets.all(14), children: [
               if (_errore != null) ErroreCaricamento(_errore!, riprova: _aggiorna),

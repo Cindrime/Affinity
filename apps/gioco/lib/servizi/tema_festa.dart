@@ -110,34 +110,7 @@ class TemaFesta {
     },
     'capodanno': {
       'scena_osservatorio': 'capodanno_home.jpg', 'scena_anfiteatro': 'capodanno_anfiteatro.jpg',
-      'medaglione_competizioni': 'capodanno_medaglione_competizioni.png', 'medaglione_solo': 'capodanno_medaglione_solo.png',
-      'medaglione_party': 'capodanno_medaglione_party.png',
-    },
-    // grafica nuova (dicembre 2026): tutte le feste dell'anno
-    'sanvalentino': {
-      'scena_osservatorio': 'san_valentino_home.jpg', 'scena_anfiteatro': 'san_valentino_anfiteatro.jpg',
-      'medaglione_competizioni': 'san_valentino_medaglione_competizioni.png', 'medaglione_solo': 'san_valentino_medaglione_solo.png',
-      'medaglione_party': 'san_valentino_medaglione_party.png',
-    },
-    'carnevale': {
-      'scena_osservatorio': 'carnevale_home.jpg', 'scena_anfiteatro': 'carnevale_anfiteatro.jpg',
-      'medaglione_competizioni': 'carnevale_medaglione_competizioni.png', 'medaglione_solo': 'carnevale_medaglione_solo.png',
-      'medaglione_party': 'carnevale_medaglione_party.png',
-    },
-    'pasqua': {
-      'scena_osservatorio': 'pasqua_home.jpg', 'scena_anfiteatro': 'pasqua_anfiteatro.jpg',
-      'medaglione_competizioni': 'pasqua_medaglione_competizioni.png', 'medaglione_solo': 'pasqua_medaglione_solo.png',
-      'medaglione_party': 'pasqua_medaglione_party.png',
-    },
-    'ferragosto': {
-      'scena_osservatorio': 'ferragosto_home.jpg', 'scena_anfiteatro': 'ferragosto_anfiteatro.jpg',
-      'medaglione_competizioni': 'ferragosto_medaglione_competizioni.png', 'medaglione_solo': 'ferragosto_medaglione_solo.png',
-      'medaglione_party': 'ferragosto_medaglione_party.png',
-    },
-    'halloween': {
-      'scena_osservatorio': 'halloween_home.jpg', 'scena_anfiteatro': 'halloween_anfiteatro.jpg',
-      'medaglione_competizioni': 'halloween_medaglione_competizioni.png', 'medaglione_solo': 'halloween_medaglione_solo.png',
-      'medaglione_party': 'halloween_medaglione_party.png',
+      'medaglione_competizioni': 'capodanno_medaglione_competizioni.png', 'medaglione_party': 'capodanno_medaglione_party.png',
     },
   };
 

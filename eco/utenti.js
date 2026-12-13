@@ -1,5 +1,3 @@
-import {calendario} from "./fasce_tornei.js";
-import { conta, piazzamento } from "./badge_6a.js";
 // Lato Utenti (account): saldo del server, espansioni comprate e tornei online.
 // cx = { st, ora, token, uid, nick, rac(percorso, corpo?) }  — rac parla con la Raccolta con la chiave interna.
 import { enigmi as catalogo, rispostaEsatta, inLingua, linguaValida } from "./percorsi.js";
@@ -7,7 +5,7 @@ import { enigmi as catalogo, rispostaEsatta, inLingua, linguaValida } from "./pe
 const lgDi = (t, uid) => (t.lingue && t.lingue[uid]) || "it";
 import { percentualeTorneo, taraturaPrivata } from "./affinita.js";
 import { percentualeLingua } from "./motore_lingue.js";
-import {QUOTA_QUALIFICAZIONE, POSTI_QUALIFICAZIONE, prenotazione,
+import {QUOTA_QUALIFICAZIONE, POSTI_QUALIFICAZIONE, orariQualificazioni, prenotazione,
   ingressoGratis, rimborsaQualificazione, premiaQualificazione} from "./qualificazioni.js";
 import {regolaSerie, riservaSerie, nuovaSerie, chiudiManche} from "./serie_torneo.js";
 import {leggiRivali, pianoRivale, portafoglioRivale, esisteRivale} from "./rivali.js";
@@ -129,11 +127,11 @@ export async function partitaEsito(cx, b) {
     let monete = risolta && !giaRisolto ? C.moneteDiPartita(tent, ind, extra) * doppieMonete : 0;
     if (t.partite >= C.TETTO_PARTITE_GIORNO) monete = 0;
     monete = Math.max(0, Math.min(monete, C.TETTO_MONETE_PARTITE_GIORNO - t.monete));
-    const xp = risolta && !giaRisolto ? C.xpDiPartita(tent, ind) * doppiPunti : 0;
+    let xp = risolta && !giaRisolto ? C.xpDiPartita(tent, ind) * doppiPunti : 0;
     const r = await L.muoviTxn(txn, uid, { chiave: "partita:" + uid + ":" + pid, tipo: "partita", monete, xp, rif: enigma }, ora);
     if (risolta && !giaRisolto) await txn.put("lk:xp:" + uid + ":" + enigma, r.voce.n);
     await txn.put(tk, { monete: t.monete + monete, partite: t.partite + 1 });
-    return J({ ok: true, duplicato: false, monete: r.voce.monete, xp: r.voce.xp, saldo: L.vista(r.eco) });
+    return J({ ok: true, duplicato: false, monete, xp, saldo: L.vista(r.eco) });
   });
 }
 
@@ -372,7 +370,7 @@ export async function finaleIscriviti(cx, b) {
 export async function qualificazioneIscriviti(cx,b) {
   const {st,uid,ora} = cx;
   await avanzaTutti(cx);
-  const evento = (await calendario(st,ora,cx.fuso)).find(x=>x.fascia===b.fascia);
+  const evento = orariQualificazioni(ora).find(x=>x.fascia===b.fascia);
   if (!evento) return no("Questa fascia è chiusa.",409);
   const chiave = prenotazione(evento.settimana,uid);
   const precedente = await st.get(chiave);
@@ -462,7 +460,7 @@ export async function tornei(cx) {
   const ticket = await ticketWeekend(st, uid, ora);
   const f = await calendarioFinale(st, ora), prenotata = out.find(t => t.id === f.id);
   const finale = {...f, iscritto: !!prenotata?.iscritto, aperta: !!f.id && (!prenotata || prenotata.stato === "iscrizioni" && prenotata.posti < prenotata.capienza)};
-  const orari = (await calendario(st,ora,cx.fuso));
+  const orari = orariQualificazioni(ora);
   const scelta = orari[0] ? await st.get(prenotazione(orari[0].settimana,uid)) : null;
   const qualifica = {quota: await st.get(ingressoGratis(uid)) ? 0 : QUOTA_QUALIFICAZIONE, scelta,
     fasce:orari.map(f=>({...f, tabelloni:out.filter(t=>t.fascia===f.fascia && t.stato==="iscrizioni")}))};
@@ -784,7 +782,6 @@ async function premia(txn, t, ora) {
   // I rivali simulati restano in classifica, ma le monete del montepremi vanno solo ai giocatori
   // veri, in ordine tra loro: chi segue un rivale prende il premio del posto che il rivale occupa.
   const veri = classificaSenzaRivali(t, classifica);
-  for (const g of veri) await conta(txn,g.id,"gara:"+t.id,{tornei:1,...piazzamento(g.posizione)},ora);
   const quote = C.distribuisciPremi(veri, premi), mostrate = {...C.distribuisciPremi(classifica, premi), ...quote};
   for (const [id, m] of Object.entries(quote)) if (m > 0)
     await L.muoviTxn(txn, id, { chiave: "tp:" + id + ":" + t.id, tipo: "torneo-premio", monete: m, rif: t.id, nota: "piazzamento nel torneo" }, ora);
@@ -1238,9 +1235,6 @@ export async function adminEconomia(cx, b) {
 
 // ================= MOVIMENTI DELL'APP (oltre a partite, espansioni e tornei) =================
 const giornoRoma = (ora) => new Date(ora).toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" });
-// Giorno di calendario prima di «g» (AAAA-MM-GG). Non si toglie 24 h dall'ora: il giorno dopo il passaggio
-// all'ora legale, tra mezzanotte e l'una, «adesso − 24 h» cade due giorni prima e la serie ripartiva da 10.
-export const giornoPrima = (g) => new Date(Date.parse(g + "T12:00:00Z") - 86400000).toISOString().slice(0, 10);
 // Il saldo sul server nasce qui (dopo che l'app ha salvato i progressi): da quel momento il telefono manda i movimenti.
 export async function economiaAvvia(cx) {
   const { st, uid, ora } = cx;
@@ -1291,7 +1285,7 @@ export async function movimento(cx, b) {
       const a = (await txn.get("acc:" + uid)) || { ultimo: "", serie: 0 };
       if (a.ultimo === giorno) monete = 0;
       else {
-        const ieri = giornoPrima(giorno);
+        const ieri = giornoRoma(ora - 86400000);
         a.serie = a.ultimo === ieri ? (a.serie % 7) + 1 : 1; a.ultimo = giorno;
         await txn.put("acc:" + uid, a);
         monete = C.PREMI_ACCESSO[a.serie - 1];
@@ -1304,7 +1298,7 @@ export async function movimento(cx, b) {
     await txn.put(gk, g);
     if (regola.unaVolta) await txn.put("vu:" + uid + ":" + voce, 1);
     if (regola.perChiave) await txn.put("vc:" + uid + ":" + voce + ":" + rif, 1);
-    return J({ ok: true, duplicato: false, monete: r.voce.monete, saldo: L.vista(r.eco) });
+    return J({ ok: true, duplicato: false, monete, saldo: L.vista(r.eco) });
   });
 }
 // Ruota e forziere: il premio lo estrae il server. Gettoni, scudi e oggetti restano sul telefono (non sono monete).

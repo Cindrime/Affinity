@@ -3,7 +3,6 @@ import 'dati.dart';
 import 'stagioni.dart';
 import 'lingua.dart';
 import 'studio_remoto.dart';
-import 'grafica_nuova.dart';
 
 // Collezione Allusive Studio: 30 badge, 30 medaglie, 30 trofei (si vincono giocando),
 // 30 cornici e 30 ritratti (si sbloccano col livello, i meno rari anche in negozio),
@@ -29,16 +28,14 @@ class PremioStudio {
   final String id, categoria, _nome, rarita;
   final Misura misura;
   final int soglia;
-  /// Grafica nuova: immagine fuori dalla cartella Studio.
-  final String? percorso;
-  const PremioStudio(this.id, this.categoria, this._nome, this.rarita, this.misura, this.soglia, {this.percorso});
+  const PremioStudio(this.id, this.categoria, this._nome, this.rarita, this.misura, this.soglia);
   /// Nome e rarità nella lingua del giocatore (`rarita` resta in italiano: decide colori e prezzi).
   String get nome => tr(_nome);
   /// Il nome italiano, per i cataloghi che lo traducono da sé.
   String get nomeIt => _nome;
   String get raritaNome => tr(rarita);
 
-  String get immagine => percorso ?? 'assets/studio/$categoria/${id.split('_').last}.webp';
+  String get immagine => 'assets/studio/$categoria/${id.split('_').last}.webp';
   Color get colore => coloreDiRarita(rarita);
 
   /// Quanto manca: il valore attuale della misura.
@@ -133,22 +130,6 @@ final _premiTrofeiApp = <PremioStudio>[
 final premiCornici = [
   for (var i = 0; i < 30; i++) PremioStudio('cornice_studio_${_n(i)}', 'cornici', _nomi[i], _rarita[i], Misura.livello, livelliStudio[i]),
   ..._studio6('cornice_studio', 'cornici', _nomi6C, (_) => Misura.livello, _rCornici),
-  ..._corniciNuove.where((x) => GraficaNuova.c(x.immagine)),
-];
-
-/// Grafica nuova (dicembre 2026): cornici a livelli (bronzo → leggendaria, solo col livello per oro e
-/// leggendaria) e sei cornici da negozio. Quelle delle feste e speciali le pubblica il pannello Studio.
-const _corniciNuove = [
-  PremioStudio('cornice_bronzo', 'cornici', 'Bronzo stellare', 'Rara', Misura.livello, 10, percorso: 'assets/grafica/cornici/cornice_bronzo.png'),
-  PremioStudio('cornice_argento', 'cornici', 'Argento lunare', 'Epica', Misura.livello, 25, percorso: 'assets/grafica/cornici/cornice_argento.png'),
-  PremioStudio('cornice_oro', 'cornici', 'Oro champagne', 'Leggendaria', Misura.livello, 50, percorso: 'assets/grafica/cornici/cornice_oro.png'),
-  PremioStudio('cornice_leggendaria', 'cornici', 'Cornice leggendaria', 'Mitica', Misura.livello, 80, percorso: 'assets/grafica/cornici/cornice_leggendaria.png'),
-  PremioStudio('cornice_celeste', 'cornici', 'Celeste', 'Non comune', Misura.livello, 15, percorso: 'assets/grafica/cornici/cornice_celeste.png'),
-  PremioStudio('cornice_fiorita', 'cornici', 'Fiorita', 'Non comune', Misura.livello, 20, percorso: 'assets/grafica/cornici/cornice_fiorita.png'),
-  PremioStudio('cornice_costellazione', 'cornici', 'Costellazione', 'Rara', Misura.livello, 30, percorso: 'assets/grafica/cornici/cornice_costellazione.png'),
-  PremioStudio('cornice_alata', 'cornici', 'Alata', 'Rara', Misura.livello, 35, percorso: 'assets/grafica/cornici/cornice_alata.png'),
-  PremioStudio('cornice_luna', 'cornici', 'Falce di luna', 'Epica', Misura.livello, 40, percorso: 'assets/grafica/cornici/cornice_luna.png'),
-  PremioStudio('cornice_cristallo', 'cornici', 'Cristallo', 'Epica', Misura.livello, 60, percorso: 'assets/grafica/cornici/cornice_cristallo.png'),
 ];
 final premiRitratti = [
   for (var i = 0; i < 30; i++) PremioStudio('ritratto_studio_${_n(i)}', 'avatar', _nomiAvatar[i], _rarita[i], Misura.livello, livelliStudio[i]),

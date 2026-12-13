@@ -1,60 +1,27 @@
-import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
-import 'package:motore_gioco/motore_gioco.dart' show Enigma;
-import '../servizi/aspetto_remoto.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import 'allenamento.dart';
 import 'tutorial.dart';
 import '../servizi/lingua.dart';
 
-/// La prima partita, prima ancora dell'account (primi 3 minuti, 13/12/2026).
-///
-/// Regole dal pannello admin, senza build:
-/// - `funzioni.primi_guidati` (true): partita guidata (indizi chiari, aiuti gentili, frasi brevi);
-/// - `primi.enigma` ("solo"): quale enigma. "solo" = il primo dei dieci di Solo (vale come risolto),
-///   "spiaggia" = l'enigma facile dell'app in 6 lingue, altrimenti l'id di un enigma del catalogo.
-/// Ogni prima partita manda un evento anonimo «intro» (vinta, svelata o saltata): il riquadro
-/// «Nuovi giocatori» del pannello admin mostra quanti la vincono e con quanti tentativi.
 class SchermataIntro extends StatefulWidget {
   final Gioco gioco;
   final Widget dopo;
   const SchermataIntro({super.key, required this.gioco, required this.dopo});
   static bool daMostrare(Gioco g) => g.prefs.getBool('affinity-intro') != true;
-
-  /// L'enigma della prima partita secondo la regola `primi.enigma`.
-  static Enigma scegliEnigma(Gioco g) {
-    final facile = primoEnigma.inLingua(Lingua.codice.value);
-    final scelta = AspettoRemoto.regola<String>('primi.enigma', 'solo').trim();
-    if (scelta == 'spiaggia') return facile;
-    if (scelta.isNotEmpty && scelta != 'solo') {
-      final e = g.catalogo.perId(scelta);
-      if (e != null && e.indizi.isNotEmpty) return e;
-    }
-    return g.prossimoSolo ?? facile;
-  }
-
   @override
   State<SchermataIntro> createState() => _SchermataIntroState();
 }
 
 class _SchermataIntroState extends State<SchermataIntro> {
-  late final enigma = SchermataIntro.scegliEnigma(widget.gioco);
-  late final guidata = AspettoRemoto.funzione('primi_guidati');
-  final _inizio = DateTime.now();
-  String? _esito;
-  int _tentativi = 0, _aiuti = 0;
+  late final enigma = widget.gioco.prossimoSolo ?? primoEnigma.inLingua(Lingua.codice.value);
   bool uscita = false;
-
   Future<void> chiudi() async {
     if (uscita) return;
     uscita = true;
     final g = widget.gioco;
     await g.prefs.setBool('affinity-intro', true);
-    // imbuto: come è andata la prima partita (nessun dato personale)
-    unawaited(g.segnaIntro(
-        esito: _esito ?? 'saltata', tentativi: _tentativi, aiuti: _aiuti, guidata: guidata, enigma: enigma.id,
-        secondi: DateTime.now().difference(_inizio).inSeconds));
     if (SchermataTutorial.daMostrare(g)) {
       await SchermataTutorial.fatto(g);
       await g.progressi.guadagna('tutorial', 20);
@@ -69,19 +36,6 @@ class _SchermataIntroState extends State<SchermataIntro> {
       enigma: enigma,
       titolo: tr('La prima parola'),
       risolta: widget.gioco.risoltoInSolo,
-      guidata: guidata,
-      onFine: (esito, tentativi, aiuti) => setState(() {
-            _esito = esito;
-            _tentativi = tentativi;
-            _aiuti = aiuti;
-          }),
       esci: chiudi,
-      azioni: (_) => Column(mainAxisSize: MainAxisSize.min, children: [
-            if (_esito == 'vinta' && SchermataTutorial.daMostrare(widget.gioco))
-              Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(tr('+20 monete di benvenuto'),
-                      textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700))),
-            PulsanteOro(tr('Continua'), onTap: chiudi),
-          ]));
+      azioni: (_) => PulsanteOro(tr('Continua'), onTap: chiudi));
 }

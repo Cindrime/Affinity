@@ -7,6 +7,5 @@ export 'src/commenti.dart';
 export 'src/enigma.dart';
 export 'src/filo.dart';
 export 'src/partita.dart';
-export 'src/percentuali.dart' show Percentuali;
 export 'src/sasd.dart';
 export 'src/testo.dart';

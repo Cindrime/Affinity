@@ -288,7 +288,7 @@ class AspettoRemoto {
   @visibleForTesting
   static void imposta({Map<String, Uint8List> immagini = const {}, Map<String, String> scritte = const {},
       Map<String, Map<String, dynamic>> premi = const {}, Map<String, Map<String, dynamic>> bundle = const {},
-      List<Map<String, dynamic>> temi = const [], Map<String, Object> regole = const {}}) {
+      List<Map<String, dynamic>> temi = const []}) {
     _immagini
       ..clear()
       ..addAll(immagini);
@@ -298,7 +298,6 @@ class AspettoRemoto {
       'premi': premi,
       'bundle': bundle,
       'temi': temi,
-      'regole': {for (final e in regole.entries) e.key: {'valore': e.value}},
     };
     PaintingBinding.instance.imageCache.clear();
     versione.value++;
