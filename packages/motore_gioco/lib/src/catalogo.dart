@@ -50,6 +50,10 @@ class Catalogo {
   /// [lingue]: il file enigmi_lingue.json (per ogni id: portata e versioni nelle altre lingue).
   factory Catalogo.daJson(String testo, {String? lingue}) {
     final j = jsonDecode(testo) as Map<String, dynamic>;
+    // Le edizioni precedenti dichiarano il formato solo nell'indice degli asset.
+    if (j.containsKey('version') && (j['version'] is! int || j['version'] != 1)) {
+      throw const FormatException('Versione degli enigmi non supportata');
+    }
     final percorsi = j['percorsi'] as Map? ?? {};
     final tr = lingue == null ? const <String, dynamic>{} : jsonDecode(lingue) as Map<String, dynamic>;
     Enigma leggi(Object? e) {

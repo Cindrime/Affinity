@@ -1,4 +1,5 @@
 {
+ "version": 1,
  "@info": "Frasi dei coach di Allusive (13/12/2026). situazione -> coach -> frasi (Loki: tono scherzoso/deciso/aggressivo -> frasi). Ogni frase ha le 6 lingue. Il server può sostituire una lista con la regola coach.frasi (stessa forma) o correggere una frase con i testi del manifesto (lingua|frase italiana). Frasi sempre neutre nel genere del giocatore.",
  "interfaccia": {
   "passo.allenamento": {
