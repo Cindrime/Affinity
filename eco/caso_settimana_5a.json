@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "attivo": false,
+  "lunedi": "2026-12-07",
+  "ciclo": [
+    {
+      "it": "Il codice sparito nel temporale",
+      "en": "The Codex That Vanished in the Storm",
+      "es": "El códice que desapareció en la tormenta",
+      "fr": "Le codex disparu dans la tempête",
+      "de": "Der im Gewitter verschwundene Kodex",
+      "pt-BR": "O códice que sumiu na tempestade"
+    },
+    {
+      "it": "La collana del secondo atto",
+      "en": "The Necklace of the Second Act",
+      "es": "El collar del segundo acto",
+      "fr": "Le collier du deuxième acte",
+      "de": "Die Halskette im zweiten Akt",
+      "pt-BR": "O colar do segundo ato"
+    }
+  ]
+}

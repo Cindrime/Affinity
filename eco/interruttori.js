@@ -60,6 +60,7 @@ export const INTERRUTTORI = [
   { id: "eventi", sezione: "eventi", nome: "Calendario eventi", cosa: "Mostra ai giocatori gli eventi programmati (ognuno va anche acceso nel calendario).", dove: "utenti", chiave: "eventi:v1", campo: "attivo", base: baseEventi, predefinito: false, delicato: true },
   { id: "badge", sezione: "eventi", nome: "Badge automatici", cosa: "Il server assegna da solo i badge (podi, tornei vinti, traguardi) quando si raggiungono.", dove: "utenti", chiave: "config:badge6", campo: "attivo", base: { version: 1 }, predefinito: false, delicato: true },
   { id: "sfida-diretta", sezione: "eventi", nome: "Sfida diretta dal link", cosa: "Chi apre un link di sfida da ospite gioca subito l'enigma, senza l'introduzione.", dove: "utenti", chiave: "config:sfida-diretta", campo: "attivo", base: baseSfida, predefinito: false },
+  { id: "caso-settimana", sezione: "eventi", nome: "Caso della settimana", cosa: "Mette in evidenza un caso Detective già approvato ogni lunedì.", dove: "utenti", chiave: "caso-settimana:v1", campo: "attivo", predefinito: false, inArrivo: "PR 5A caso" },
   { id: "parola-settimana", sezione: "eventi", nome: "Parola della settimana", cosa: "Calendario della parola della settimana.", dove: "utenti", inArrivo: "PR 321", predefinito: false },
 
   // ---------------------------------------------------------------- monete, guadagni e pubblicità
