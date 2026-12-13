@@ -1,3 +1,4 @@
+import {archivioPartite} from "./eco/archivio_partite_5a.js";
 import {traguardiPosta} from './eco/traguardi_posta_5a.js';
 import {bonusOrario} from './eco/bonus_orario_5a.js';
 import {riepilogoMotivi} from './eco/motivi_segnalazioni_5a.js';
@@ -1741,6 +1742,7 @@ export class Raccolta extends DurableObject {
       invalida(this.ctx.storage, "daily");
       return new Response(null,{status:204});
     }
+    if (pth === "/api/admin/archivio-partite") return archivioPartite(req,this.ctx.storage,this.env.AFFINITY_TOKEN);
     if (pth === "/api/admin/cache/daily") return pannelloCache(req,this.ctx.storage,this.env.AFFINITY_TOKEN,"daily");
     if (pth === "/api/daily") {
       // idea 87: il Daily è un enigma di Aethra approvato e mai visto (tenuto da parte e non distribuito prima)
@@ -8112,6 +8114,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         ...[["cacciatore", "Cacciatore di parole"], ["brillante", "Mente brillante"], ["poeta", "Poeta delle parole"], ["cosmico", "Esploratore cosmico"], ["stratega", "Stratega del lessico"], ["connessioni", "Re delle connessioni"], ["oracolo", "Oracolo"], ["leggenda", "Leggenda di Allusive"]].map(([v, n]) => [v, "Titolo " + n]),
         ...[["ritratto_nova", "NOVA"], ["ritratto_atlas", "ATLAS"], ["ritratto_loki", "LOKI"], ["ritratto_nyx", "NYX"], ["ritratto_echo", "ECHO"]].map(([v, n]) => [v, "Ritratto " + n])].map(([v, n]) => "<option value='" + v + "'>" + e(n) + "</option>").join("");
       const html = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><meta name=robots content=noindex><title>Allusive admin</title><style>body{font:15px system-ui;background:#09091a;color:#f8f3ff;padding:14px;max-width:1100px;margin:auto}h1,h2{font-family:Georgia,serif;color:#ffefc9;font-weight:600}.box{border:1px solid #b68b57;border-radius:16px;padding:14px;background:#16132d;margin:12px 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #2e2860;padding:8px;text-align:left;vertical-align:top}th{color:#e9c88d}small{color:#c0bbda}label{display:block;margin:8px 0 4px;color:#c0bbda}select,input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #4e4392;background:#110e26;color:#f8f3ff;font-size:15px}button{margin-top:12px;padding:12px 18px;border:1px solid #ffdf9a;border-radius:12px;background:linear-gradient(#f9e3b1,#c69755);color:#21132a;font-weight:800;font-size:16px;cursor:pointer}.ok{background:#1e3a2c;border:1px solid #66e9ae;padding:10px;border-radius:10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.scroll{overflow-x:auto}</style>" +
+        "<a href='/api/admin/archivio-partite?k=" + encodeURIComponent(TOKEN) + "'>Archivio partite</a>" +
         "<a style=\"color:#ffefc9\" href=\"/api/admin/annuncio?k=" + encodeURIComponent(TOKEN) + "\">Annuncio del giorno</a>" +
         '<a href="/api/admin/ripristino-regole?k='+encodeURIComponent(TOKEN)+'">Ripristina regole</a>' +
         ["daily","classifica","eventi"].map(n => '<a href="/api/admin/cache/'+n+'?k='+encodeURIComponent(TOKEN)+'">Cache '+n+'</a>').join(" · ") +
