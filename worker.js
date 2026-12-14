@@ -1179,18 +1179,21 @@ export class Raccolta extends DurableObject {
   // Testo scritto da Mira (cervello unico); se non risponde si riprova, e solo all'ultimo giro una pagina semplice fatta coi dati.
   async diarioAutomatico(quando = Date.now(), forza = false) {
     const ora = new Date(quando), st = this.ctx.storage;
-    let sett = settimana(ora), recupero = false;
+    let sett = settimana(ora), recupero = false, chiave = sett;
     // Recupero (14/12/2026): se la domenica sera la pagina non è uscita (Mira lenta o ferma), da lunedì in poi
-    // si scrive quella della settimana scorsa con lo stesso testo, senza aspettare la domenica dopo.
-    const wd = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "Europe/Rome" }).format(ora);
-    if (!forza && wd !== "Sun") {
+    // si scrive quella della settimana scorsa, senza aspettare la domenica dopo.
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { weekday: "short", hour: "numeric", hourCycle: "h23", timeZone: "Europe/Rome" }).formatToParts(ora).map((x) => [x.type, x.value]));
+    const wd = p.weekday;
+    // Seconda pagina della settimana (14/12/2026, scelta di Andrei): giovedì dalle 18, interruttore «diario-giovedi».
+    let giovedi = false;
+    if (!forza && wd === "Thu" && +p.hour >= 18 && ((await st.get("cfg:diario-giovedi:v1")) || {}).attivo !== false) { giovedi = true; chiave = sett + "-gio"; }
+    else if (!forza && wd !== "Sun") {
       const prec = settimana(new Date(quando - 7 * 86400000));
-      if (!(await st.get("di:" + prec)) && (await st.get("di:" + sett)) === undefined) { sett = prec; recupero = true; }
+      if (!(await st.get("di:" + prec)) && (await st.get("di:" + sett)) === undefined) { sett = prec; chiave = prec; recupero = true; }
     }
-    if (await st.get("di:" + sett)) return { scritto: false, motivo: "c'è già" };
-    if (!forza && !recupero) {
-      const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { weekday: "short", hour: "numeric", hourCycle: "h23", timeZone: "Europe/Rome" }).formatToParts(ora).map((x) => [x.type, x.value]));
-      if (p.weekday !== "Sun" || +p.hour < 18) return { scritto: false, motivo: "non è ancora domenica sera" };
+    if (await st.get("di:" + chiave)) return { scritto: false, motivo: "c'è già" };
+    if (!forza && !recupero && !giovedi) {
+      if (wd !== "Sun" || +p.hour < 18) return { scritto: false, motivo: "non è ancora domenica sera" };
     }
     const d = await this.datiDiario(sett);
     const fatti = [];
@@ -1222,7 +1225,7 @@ export class Raccolta extends DurableObject {
     }
     if (!pagina && !ultimoGiro) return { scritto: false, motivo: "Mira è spenta: riprovo al prossimo giro" };
     if (!pagina) { pagina = paginaDiarioSemplice(d); fonte = "semplice"; }
-    await st.put("di:" + sett, { settimana: sett, testo: pagina.testo, titolo: pagina.titolo, quando: ora.toISOString(), fonte });
+    await st.put("di:" + chiave, { settimana: sett, testo: pagina.testo, titolo: pagina.titolo, quando: ora.toISOString(), fonte });
     return { scritto: true, fonte };
   }
   // Diario nelle 6 lingue (11/12/2026): a ogni giro del cron traduce le pagine a cui manca qualche lingua
@@ -1747,7 +1750,7 @@ export class Raccolta extends DurableObject {
       // Le build uscite non mandano la lingua: la deduce eco/diario_lingue.js (stessa forma della risposta di prima).
       const m = await st.list({ prefix: "di:", reverse: true, limit: 20 });
       const { lingua, da } = await DiarioLingue.scegliLingua(st, req);
-      return Response.json({ pagine: [...m.values()].map((p) => DiarioLingue.paginaInLingua(p, lingua)), questa: settimana(), lingua, linguaDa: da });
+      return Response.json({ pagine: [...m.values()].sort((a, b) => String(b.quando || "").localeCompare(String(a.quando || ""))).map((p) => DiarioLingue.paginaInLingua(p, lingua)), questa: settimana(), lingua, linguaDa: da });
     }
     if (pth === "/api/diario-lingua-ip") {
       // interna: il Worker d'ingresso ricorda la lingua di gioco vista da un indirizzo (solo l'impronta)
