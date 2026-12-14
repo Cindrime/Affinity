@@ -30,7 +30,26 @@ class Storia {
   String get titolo => titoli[Lingua.codice.value] ?? _titolo;
 }
 
+typedef ClassificaMese = ({String mese, List<({int pos, String nick, int punti})> primi});
+
 class Stagioni {
+  static Future<(List<ClassificaMese>, int)> archivio(Gioco gioco, int pagina) async {
+    final risposta = await gioco.server.get('/api/stagioni?pagina=$pagina&limite=3',
+        attesa: const Duration(seconds: 15));
+    if (risposta.statusCode != 200) throw const FormatException();
+    final dati = jsonDecode(utf8.decode(risposta.bodyBytes)) as Map;
+    final mesi = <ClassificaMese>[];
+    for (final voce in dati['stagioni'] as List) {
+      final mese = voce['mese'] as String;
+      if (!RegExp(r'^\d{4}-(0[1-9]|1[0-2])$').hasMatch(mese)) throw const FormatException();
+      mesi.add((mese: mese, primi: [
+        for (final r in (voce['primi'] as List).take(10))
+          (pos: r['pos'] as int, nick: r['nick'] as String, punti: r['punti'] as int),
+      ]));
+    }
+    return (mesi, dati['totale'] as int);
+  }
+
   static DateTime inizio = DateTime(2026, 11, 30);
   static int durata = 28;
   static List<Storia> storie = [];

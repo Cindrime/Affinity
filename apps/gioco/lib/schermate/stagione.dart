@@ -198,25 +198,86 @@ class _SchermataStagioneState extends State<SchermataStagione> {
 }
 
 /// Idea 32 e 31: le stagioni passate con la medaglia e la storia completa.
-class SchermataArchivio extends StatelessWidget {
+class SchermataArchivio extends StatefulWidget {
   final Gioco gioco;
   const SchermataArchivio({super.key, required this.gioco});
 
   @override
+  State<SchermataArchivio> createState() => _ArchivioState();
+}
+
+class _ArchivioState extends State<SchermataArchivio> {
+  final _mesi = <ClassificaMese>[];
+  int _pagina = 1;
+  bool _attesa = false, _errore = false, _ancora = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _carica();
+  }
+
+  Future<void> _carica() async {
+    if (_attesa) return;
+    setState(() {
+      _attesa = true;
+      _errore = false;
+    });
+    try {
+      final (mesi, totale) = await Stagioni.archivio(widget.gioco, _pagina);
+      if (!mounted) return;
+      setState(() {
+        for (final m in mesi) {
+          if (!_mesi.any((x) => x.mese == m.mese)) _mesi.add(m);
+        }
+        _ancora = mesi.isNotEmpty && _pagina * 3 < totale;
+        _pagina++;
+        _attesa = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() {
+        _attesa = false;
+        _errore = true;
+      });
+    }
+  }
+
+  Widget _classifica(ClassificaMese m) => ExpansionTile(
+    key: PageStorageKey(m.mese),
+    title: Text("${tr('Classifica')} · ${m.mese}", style: const TextStyle(color: kTesto)),
+    children: [
+      for (final r in m.primi)
+        ListTile(title: Text('${r.pos}°  @${r.nick}', style: const TextStyle(color: kTesto)),
+          subtitle: Text(tr('{n} punti', {'n': r.punti}), style: const TextStyle(color: kOroChiaro))),
+    ],
+  );
+
+  @override
   Widget build(BuildContext context) {
-    final l = gioco.progressi.archivioStagioni;
+    final l = widget.gioco.progressi.archivioStagioni;
+    final fine = l.length + _mesi.length + 1;
     return Scaffold(
       body: Cosmo(scena: 'stagione',
         child: SafeArea(
-          child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
-            TestataScena(arte: 'anfiteatro', child: Row(children: [
+          child: ListView.builder(
+            padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
+            itemCount: fine + 1,
+            itemBuilder: (context, i) {
+              if (i == 0) return TestataScena(arte: 'anfiteatro', child: Row(children: [
               IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
               Expanded(child: ParoleIntere(tr('Archivio delle stagioni'), righe: 2, allineamento: TextAlign.start, stile: serif(22))),
-            ])),
-            if (l.isEmpty)
-              MessaggioScena(icona: Icons.history, child: Text(tr('A fine stagione ritroverai qui la tua medaglia e tutti i capitoli della storia.'), style: TextStyle(color: kTesto))),
-            for (final x in l)
-              Builder(builder: (context) {
+            ]));
+              if (i == fine) {
+                if (_attesa) return const Center(child: CircularProgressIndicator(color: kOro));
+                if (_errore) return ErroreCaricamento(tr('Errore del server.'), riprova: _carica);
+                if (_ancora) return TextButton(onPressed: _carica, child: Text(tr('Avanti')));
+                if (fine == 1) {
+                  return MessaggioScena(icona: Icons.history, child: Text(tr('A fine stagione ritroverai qui la tua medaglia e tutti i capitoli della storia.'), style: const TextStyle(color: kTesto)));
+                }
+                return const SizedBox.shrink();
+              }
+              if (i > l.length) return _classifica(_mesi[i - l.length - 1]);
+              final x = l[i - 1];
                 final n = (x['n'] as num).toInt(), s = Stagioni.storia(n), med = x['medaglia'] as String?;
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
@@ -252,8 +313,8 @@ class SchermataArchivio extends StatelessWidget {
                   ),
                   ),
                 );
-              }),
-          ]),
+            },
+          ),
         ),
       ),
     );
