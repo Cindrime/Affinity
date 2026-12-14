@@ -178,7 +178,6 @@ class _SchermataStanzeState extends State<SchermataStanze> {
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               style: const TextStyle(color: kTesto, fontSize: 20, letterSpacing: 6),
               decoration: InputDecoration(
-                counterText: '',
                 hintText: '00000',
                 filled: true,
                 fillColor: const Color(0xFF15122C),
