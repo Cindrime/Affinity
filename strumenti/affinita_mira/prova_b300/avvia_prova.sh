@@ -7,16 +7,16 @@ set -u; P=${1:?prezzo}; N=${2:?nome}; PAR=${3:-128}; D=/workspace/prova_b300; L=
 B=https://raw.githubusercontent.com/Cindrime/Affinity/claude/project-thread-5anu1x/strumenti/affinita_mira/prova_b300
 for f in lotti_b300.jsonl.gz prova_b300.py rapporto_b300.py; do curl -fsSL -o $f $B/$f || { echo "FALLITO $f" >> $L; exit 1; }; done
 echo "inizio $(date -u +%s)" >> $L
-# vLLM: versione FISSA che ha Qwen4Moe (la 0.35.0 stabile NON lo ha). Se sul pod c'è già (/root/vv) e il modello
+# vLLM: 0.35.0rc1.dev984 o successiva (nightly), che ha Qwen4Moe (la 0.35.0 stabile NON lo ha). Se sul pod c'è già (/root/vv) e il modello
 # FP8 è già in /root/m8, si usano senza riscaricare nulla.
-VV=${VLLM_ENV:-/root/vv}; M=${MODELLO_DIR:-/root/m8}; VERS="vllm==0.35.0rc1.dev984+gd7725f2bf"
+VV=${VLLM_ENV:-/root/vv}; M=${MODELLO_DIR:-/root/m8}; VERS="vllm>=0.35.0rc1.dev984,<0.35.0"
 if [ -x $VV/bin/vllm ]; then . $VV/bin/activate; echo "vllm già presente $VV $(vllm --version 2>/dev/null)" >> $L
 else
   pip install -q uv 2>/dev/null; uv venv -p 3.12 $D/venv >> $L 2>&1; . $D/venv/bin/activate
   uv pip install --pre "$VERS" --torch-backend=auto --extra-index-url https://wheels.vllm.ai/nightly --index-strategy unsafe-best-match > $D/pip.log 2>&1
   echo "vllm installato $? $(vllm --version 2>/dev/null) $(date -u +%s)" >> $L
 fi
-python3 -c "import vllm,sys; v=vllm.__version__; print('versione vllm',v); sys.exit(0 if v.startswith('0.35.0rc1') else 1)" >> $L 2>&1 || { echo "VERSIONE VLLM SBAGLIATA: serve $VERS" >> $L; exit 1; }
+python3 -c "import vllm,sys,re; v=vllm.__version__; print('versione vllm',v); m=re.match(r'0\.35\.0rc1\.dev(\d+)',v); sys.exit(0 if m and int(m.group(1))>=984 else 1)" >> $L 2>&1 || { echo "VERSIONE VLLM SBAGLIATA: serve $VERS" >> $L; exit 1; }
 if [ ! -f $M/config.json ]; then
   M=/dev/shm/qwen4fp8; mkdir -p $M
   uv pip install -q "huggingface_hub[hf_xet]" && hf download Qwen/Qwen4-35B-A3B-FP8 --local-dir $M > $D/hf.log 2>&1; echo "modello scaricato $? $(date -u +%s)" >> $L
