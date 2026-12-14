@@ -1,7 +1,5 @@
-import base from './versione_minima.json' with {type:'json'};
+import {base_versione_minima as base,valida} from './avvisi_versionati_5a.js';
 const key='cfg:versione-minima';
-const valida=v=>typeof v==='string' && /^(?:0|[1-9]\d{0,8})(?:\.(?:0|[1-9]\d{0,8})){2}$/.test(v);
-
 function precedente(v,minima) {
   if(!valida(v)||!valida(minima)) return false;
   const parti=v.split('.').map(Number), limite=minima.split('.').map(Number);

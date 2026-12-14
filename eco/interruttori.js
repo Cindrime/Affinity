@@ -27,8 +27,7 @@ import {baseEventi, baseSfida} from './basi_interruttori_5a.js';
 import {base_bentornato,base_silenzio} from "./config_giocatori_5a.js";
 import {base_parola_settimana,base_modalita_settimana,base_enigma_consigliato} from './calendari_versionati_5a.js';
 import {base_limiti_scritture,base_tentativi_recupero} from './limiti_versionati_5a.js';
-import base_manutenzione from "./manutenzione.json" with { type: "json" };
-import base_versione_minima from "./versione_minima.json" with { type: "json" };
+import {base_manutenzione,base_versione_minima} from './avvisi_versionati_5a.js';
 
 import * as cataloghi from './cataloghi_lotti_5a.js';
 

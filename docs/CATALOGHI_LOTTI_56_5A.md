@@ -44,6 +44,19 @@ Se un file è incompatibile, il pannello nasconde il relativo comando e la pagin
 
 [Controlli](../eco/limiti_versionati_5a.js) · [Prove](../test/limiti_versionati_5a.test.mjs)
 
+## Avvisi dell’app
+
+I due file richiedono la versione numerica 1, un valore booleano per `attivo` e testi non vuoti in tutte e sei le lingue.
+
+| File | Controllo |
+|---|---|
+| [Manutenzione](../eco/manutenzione.json) | Inizio e fine in UTC con date reali e fine successiva all’inizio. A funzione spenta possono essere entrambi nulli. |
+| [Versione minima](../eco/versione_minima.json) | Tre numeri separati da punti, come `1.2.3`. A funzione spenta la versione può essere nulla. |
+
+Se un file è incompatibile, il server registra il nome del file e usa una copia dei testi originali. Senza impostazioni salvate l’avviso resta spento. Una manutenzione già programmata e un avviso di aggiornamento già configurato continuano a funzionare. Il pannello permette ancora di disattivarli.
+
+[Controlli e testi di riserva](../eco/avvisi_versionati_5a.js) · [Prove](../test/avvisi_versionati_5a.test.mjs)
+
 I controlli riguardano i dati già decodificati. Un file mancante o con sintassi JSON invalida può impedire l’importazione del modulo prima che questi controlli vengano eseguiti.
 
 [Controlli del server](../eco/formati_lotti_56_5a.js) · [Prove sui tre cataloghi](../test/cataloghi_lotti_56_5a.test.mjs)
