@@ -29,6 +29,21 @@ class SchermataAvventuraEspansione extends StatefulWidget {
 class _AvventuraState extends State<SchermataAvventuraEspansione> {
   final _esplorate = <String>{}, _risolte = <String>{};
   bool _premio = false, _occupato = false;
+  bool get _valida {
+    final storia = widget.pacchetto['avventura'];
+    if (storia is! Map) return false;
+    final tappe = storia['tappe'], capitoli = storia['capitoli'];
+    if (tappe is! List || tappe.isEmpty || capitoli is! List || capitoli.isEmpty) return false;
+    final ids = widget.enigmi.map((e) => e.id).toSet();
+    final presenti = <String>{};
+    for (final t in tappe) {
+      if (t is! Map || !ids.contains(t['enigma'])) return false;
+      presenti.add(t['enigma'] as String);
+    }
+    return capitoli.every((c) => c is Map && c['tappe'] is List &&
+        (c['tappe'] as List).every(presenti.contains));
+  }
+
   Map get _storia => widget.pacchetto['avventura'] as Map;
   List<Map> get _tappe => (_storia['tappe'] as List).cast<Map>();
   String get _chiave =>
@@ -36,6 +51,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
   @override
   void initState() {
     super.initState();
+    if (!_valida) return;
     if (!widget.anteprima) {
       try {
         _applica(
@@ -180,6 +196,12 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_valida) {
+      return Scaffold(body: SafeArea(child: ListView(padding: const EdgeInsets.all(16), children: [
+        const Align(alignment: Alignment.centerLeft, child: BackButton()),
+        Text(tr("Enigma non disponibile su questo telefono: aggiorna l'app.")),
+      ])));
+    }
     final frazione = _esplorate.length / _tappe.length;
     final scena = _storia['scena'].toString();
     final animazione = (MediaQuery.disableAnimationsOf(context) ||
