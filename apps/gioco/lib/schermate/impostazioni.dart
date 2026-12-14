@@ -108,6 +108,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
   Future<void> _scegliLingua() async {
     final scelta = await showModalBottomSheet<String>(
       context: context, isScrollControlled: true, useSafeArea: true,
+      sheetAnimationStyle: MediaQuery.disableAnimationsOf(context) ? AnimationStyle.noAnimation : null,
       backgroundColor: const Color(0xFF15122E),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (c) => SafeArea(
@@ -245,7 +246,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                   Row(children: [
                     Icon(Icons.nightlight_round, color: kOro),
                     SizedBox(width: 14),
-                    Text(tr('Modalità notte'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600, fontSize: 16)),
+                    Expanded(child: Text(tr('Modalità notte'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600, fontSize: 16))),
                   ]),
                   Padding(
                     padding: EdgeInsets.only(left: 38, top: 2, bottom: 8),

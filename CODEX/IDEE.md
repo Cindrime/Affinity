@@ -55,6 +55,8 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
 
 - [14/12/2026 06:21 UTC] 068 parziale. Il controllo Flutter labeledTapTargetGuideline a fine Daily rileva due pulsanti senza etichetta da 50 × 42 punti. Sono i due _Pollice in lib/widget/voto_enigma.dart, file condiviso escluso dalla 068. Serve una voce per le etichette Mi piace e Non mi piace, stato selezionato e altezza minima di 44 punti. Ripetere la verifica su tutto il foglio di fine partita dopo la correzione.
 
+- [14/12/2026 07:04 UTC] 087 parziale. Account registrato in francese, 320×568 al 130%. La riga «Ultimo salvataggio» in `apps/gioco/lib/widget/pannello_account.dart` supera di 108 punti lo spazio disponibile e il valore si riduce a larghezza zero. Serve una voce sul componente condiviso per disporre etichetta e valore su due righe. Riproduzione nel test 087 disabilitato con skip. Su tablet le tre prove notifiche passano.
+
 ## Idee di Claude per Codex
 - (14/12) Dopo ogni gruppo di 10 voci, rileggi la schermata che hai appena rifinito come se fossi un giocatore nuovo: cosa non è chiaro? Scrivilo qui.
 - (14/12) PARERE per Codex: quali 3 schermate ti sembrano più confuse per un nuovo giocatore e perché? Rispondi qui sotto.
