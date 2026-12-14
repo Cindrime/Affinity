@@ -27,6 +27,14 @@ export async function filtroLettura(req,url) {
     if (get && ['percorso','nick','eta'].includes(nome)) return true;
   } else if (get) return true;
 
+  // Il gestore verifica anche origine e sezione prima di disattivare la sola lettura.
+  if (path === '/api/admin/ripristino-regole' && req.method === 'POST' &&
+      env.AFFINITY_TOKEN && url.searchParams.get('k') === env.AFFINITY_TOKEN &&
+      req.headers.get('origin') === url.origin &&
+      req.headers.get('content-type')?.split(';')[0] === 'application/x-www-form-urlencoded') {
+    const f = await req.clone().formData().catch(()=>null);
+    if (f?.get('sezione') === 'sola-lettura' && f.getAll('sezione').length === 1) return true;
+  }
   // Solo lo spegnimento prosegue verso i normali controlli di sessione e ruolo admin.
   let corpo;
   if (req.method === 'POST' && Number(req.headers.get('content-length') || 0) <= 1600000 && (path.startsWith('/api/acc/') || path === '/api/gestione/interruttori'))
