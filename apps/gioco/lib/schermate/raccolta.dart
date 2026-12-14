@@ -26,7 +26,9 @@ class _SchermataRaccoltaState extends State<SchermataRaccolta> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => controllaCostellazioni(context, widget.gioco));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) controllaCostellazioni(context, widget.gioco);
+    });
   }
 
   @override
@@ -35,11 +37,12 @@ class _SchermataRaccoltaState extends State<SchermataRaccolta> {
     return Scaffold(
       backgroundColor: kInchiostro,
       body: IndexedStack(index: _scheda, children: [
-        CostellazionePersonale(gioco: g),
-        SchermataCostellazioni(gioco: g),
-        SchermataParole(gioco: g),
+        TickerMode(enabled: _scheda == 0, child: CostellazionePersonale(gioco: g)),
+        TickerMode(enabled: _scheda == 1, child: SchermataCostellazioni(gioco: g)),
+        TickerMode(enabled: _scheda == 2, child: SchermataParole(gioco: g)),
       ]),
       bottomNavigationBar: NavigationBar(
+        animationDuration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : null,
         backgroundColor: const Color(0xFF14102C),
         indicatorColor: const Color(0x55E9C88D),
         selectedIndex: _scheda,
