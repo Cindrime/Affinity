@@ -58,6 +58,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   /// Copertina e sfondo del caso, fatti da Mira sul server (eco/copertine_casi.js). Se mancano resta la scena di sempre.
   Uint8List? _copertina, _sfondo;
   /// Il prossimo caso pronto (per mostrarne la copertina) e il caso lasciato a metà, se c'è.
+  bool _erroreVetrina = false;
   List<Map<String, dynamic>>? _vetrina = CopertineCasi.elencoNoto;
   Map<String, dynamic> _inSospeso = const {};
 
@@ -102,7 +103,10 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
     if (forza) setState(() => _vetrina = null);
     final l = await CopertineCasi.elenco(g, forza: forza);
     if (!mounted) return;
-    setState(() => _vetrina = l ?? const []);
+    setState(() {
+      _erroreVetrina = l == null;
+      _vetrina = l ?? const [];
+    });
     final chiesto = widget.apriCaso;
     if (chiesto == null || _apertoDalWidget || _caso != null) return;
     _apertoDalWidget = true;
@@ -527,7 +531,13 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
             },
           ),
         if (_vetrina == null && sospeso == null)
-          const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: CircularProgressIndicator(color: kOro)))
+          Padding(padding: const EdgeInsets.only(top: 60), child: Column(children: [
+            const CircularProgressIndicator(color: kOro),
+            const SizedBox(height: 12),
+            Text(tr('Caricamento…'), style: const TextStyle(color: kSmorto)),
+          ]))
+        else if (_erroreVetrina && libri.isEmpty && sospeso == null)
+          ErroreCaricamento(tr('Errore del server.'), riprova: () => _cercaProssimo(forza: true))
         else if (libri.isEmpty && sospeso == null)
           StatoVuoto(arte: 'carta_detective',
             frase: soloItaliano ? tr('I casi della vetrina sono per ora disponibili solo in italiano.') : tr('Nessun caso disponibile.'),
