@@ -110,7 +110,7 @@ const ROTTE_POD = new Set([
   "/api/aehtra/dati-esito", "/api/aehtra/dati-elenco", "/api/aehtra/dati-scarica", "/api/aehtra/lotto-progresso", "/api/aehtra/lotto-stato", "/api/aehtra/chat",
   "/api/categorie-proposte", "/api/diario", "/api/diario-dati", "/api/difficolta", "/api/enigmi", "/api/enigmi-amati",
   "/api/enigmi-categoria", "/api/enigmi-crea-ora", "/api/enigmi-da-rivedere", "/api/enigmi-rivisto", "/api/espansioni-richieste", "/api/fb/eventi", "/api/lezioni",
-  "/api/casi", "/api/casi-da-rivedere", "/api/casi-rivisto", "/api/casi-lingua", "/api/produzione-mira",
+  "/api/casi", "/api/casi-da-rivedere", "/api/casi-rivisto", "/api/casi-lingua", "/api/produzione-mira", "/api/affinita/mira-da-giudicare",
 ]);
 // Traduzioni dei casi Detective fatte a mano (contenuti/casi-lingue.json), tenute in memoria 10 minuti.
 let _traduzioniCasi = null, _quandoTraduzioni = 0;
@@ -3811,6 +3811,14 @@ export class Utenti extends DurableObject {
     if (this.env.ECO_TEST || !(this.env.APNS_KEY_P8 && this.env.APNS_KEY_ID && this.env.APNS_TEAM_ID)) return { avvisati: 0, esaminati: 0 };
     return ritornoPush(this.ctx.storage, { ora, invia: (token, titolo, testo) => inviaUnPush(this.env, token, titolo, testo) });
   }
+  // Coda «da giudicare» per Mira (14/12/2026): parole scritte dai giocatori che Mira non ha ancora giudicato per
+  // quell'enigma (eco/utenti.js segnaDaGiudicare). Il passaggio automatico di Mira sul pod la legge e la svuota.
+  async miraDaGiudicare(limite = 5000) {
+    const out = [];
+    for (const [, v] of await this.ctx.storage.list({ prefix: "mdg:", limit: Math.min(Math.max(1, limite | 0), 20000) })) out.push(v);
+    out.sort((a, b) => b.n - a.n);
+    return { totale: out.length, parole: out };
+  }
   async incontroRivali(ora) {
     const st=this.ctx.storage;
     for (const [chiave,codice] of await st.list({prefix:"rivale-attivo:"})) {
@@ -6971,6 +6979,11 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       // il pod legge le espansioni per cui l'admin ha chiesto enigmi ad Aethra
       if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
       return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/eco-int/espansioni-richieste", { headers: { "x-admin": TOKEN } }));
+    }
+    if (u.pathname === "/api/affinita/mira-da-giudicare") {
+      // il passaggio automatico di Mira legge le parole dei giocatori ancora senza giudizio (solo lettura)
+      if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
+      return Response.json(await env.UTENTI.get(env.UTENTI.idFromName("utenti")).miraDaGiudicare(Number(u.searchParams.get("limite")) || 5000));
     }
     if (u.pathname === "/api/enigmi-crea-ora") {
       // il pod prende (una volta sola) la richiesta «Crea enigmi ora» e poi dice quanti ne ha creati

@@ -13,8 +13,10 @@ import json
 try:
     d=json.load(open('/tmp/it.json'))
     print('versione', d.get('versione'), 'enigmi', len(d['soluzioni']))
-    for i in ['gen-8107c3ece10fdb221371','aehtra-759','gen-d204680823c1a7f58442']:
+    for i in ["gen-8107c3ece10fdb221371","aehtra-759","gen-d204680823c1a7f58442"]:
         s=d['soluzioni'].get(i,{}); print(i, {w:s.get(w) for w in ['aglio','sale','frangente','tritatore','campo','agricoltura']})
 except Exception as e: print('file it non leggibile:', e)
 P
 done
+echo "== scala e tetto per lingua (italiano 0 = niente vecchio motore)"
+for l in it en de; do python3 -c "import json;d=json.load(open('/tmp/$l.json'));print('$l', d['versione'], d['scala'], d['tetto'])" 2>/dev/null; done

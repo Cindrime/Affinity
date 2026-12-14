@@ -27,7 +27,10 @@ const fileVicine = opz('--vicine');
 const fileServer = opz('--server'); // parole nuove (parole_nuove.mjs / mira_parole.py vicine): {l, w, it, alt}
 const [filePunteggi] = arg;
 const P = [0.542, 0.385, 0.010, 0.063];
-export const SCALA = { it: 1, en: 0.3, es: 0.3, pt: 0.3, fr: 0.3, de: 0.3 }, TETTO = 30;
+// 14/12/2026 Andrei: «trova l'errore delle vecchie affinità e cancellale». In italiano le parole che Mira non ha giudicato
+// per un enigma NON prendono più il vecchio motore (archivio 30/30/25/10/5): scala 0. Nelle altre lingue il ripiego resta
+// quello dei vettori della lingua (× 0,3, massimo 30%), che non è il vecchio archivio, finché Mira non le giudica.
+export const SCALA = { it: 0, en: 0.3, es: 0.3, pt: 0.3, fr: 0.3, de: 0.3 }, TETTO = 30;
 const LINGUE = ['it', 'en', 'es', 'pt', 'fr', 'de'];
 
 const punti = new Map(); // parola italiana soluzione -> Map(parola -> 0-100)
@@ -57,6 +60,63 @@ if (fileVicine) for (const r of readFileSync(fileVicine, 'utf8').split('\n')) if
   nuove[d.l][w] = eq; if (d.l !== 'it' && d.it) nuoveIt[d.l][w] = pulisci(d.it);
 }
 const conosce = (l, w) => vocabolari[l].has(w) || w in nuove[l];
+
+// ---- controlli automatici (14/12/2026, regola di Andrei: niente correzioni parola per parola, solo regole per tutto
+// l'archivio e per le soluzioni future). Vedi LEGGIMI.md «Controlli automatici».
+// Vettori di ogni lingua (int8, 150 dimensioni, stesso ordine del vocabolario): servono solo ai controlli.
+const vettori = {};
+function vettoriDi(l) {
+  if (vettori[l]) return vettori[l];
+  let voc, v;
+  if (l === 'it') {
+    const base = readFileSync(dati + 'vocabolario.txt', 'utf8').split('\n'), ex = JSON.parse(readFileSync(A + 'data/affinita/extra.json'));
+    const vb = new Int8Array(readFileSync(dati + 'vettori.bin')), ve = new Int8Array(readFileSync(A + 'data/affinita/vettori-extra.bin'));
+    const nb = vb.length / 150, ne = Math.min(ex.length, ve.length / 150);
+    voc = [...base.slice(0, nb), ...ex.slice(0, ne)]; v = new Int8Array((nb + ne) * 150); v.set(vb); v.set(ve.subarray(0, ne * 150), nb * 150);
+  } else {
+    v = new Int8Array(readFileSync(A + 'data/motore/' + l + '/vettori.bin'));
+    voc = readFileSync(A + 'data/motore/' + l + '/vocabolario.txt', 'utf8').split('\n').slice(0, v.length / 150);
+  }
+  const indice = new Map(), norme = new Float32Array(voc.length);
+  voc.forEach((w, i) => { if (w && !indice.has(w)) indice.set(w, i); let q = 0; for (let k = 0; k < 150; k++) q += v[i * 150 + k] ** 2; norme[i] = Math.sqrt(q); });
+  return (vettori[l] = { indice, v, norme });
+}
+/** Somiglianza dei vettori (coseno) tra due parole della lingua, o null se una manca. */
+function somiglianza(l, a, b) {
+  const m = vettoriDi(l), i = m.indice.get(a), j = m.indice.get(b);
+  if (i === undefined || j === undefined || !m.norme[i] || !m.norme[j]) return null;
+  let q = 0; for (let k = 0; k < 150; k++) q += m.v[i * 150 + k] * m.v[j * 150 + k];
+  return q / (m.norme[i] * m.norme[j]);
+}
+// Parole vuote (articoli, preposizioni, congiunzioni, pronomi, ausiliari) e codici di lingua: Mira a volte «traduce» un nome
+// proprio con il codice della lingua («shanghai» → «es», «siede» → «en») o con una parola vuota («ancora» → «encore»,
+// «verso» → «toward»). Non hanno mai un'affinità di significato: si tolgono in tutte le lingue.
+const VUOTE = Object.fromEntries(Object.entries({
+  it: 'il lo la i gli le un uno una di a da in con su per tra fra e o ma se che chi non più già ancora anche come dove quando perché quindi però mentre del dello della dei degli delle al allo alla ai agli alle dal dalla dai nel nello nella nei negli nelle sul sulla sui è sono era essere ho ha hanno avere io tu lui lei noi voi loro mi ti si ci vi ne questo questa quello quella molto poco tutto sempre mai ora',
+  en: 'the a an of to in on at by for with from and or but if not no as is are was were be been am do does did have has had i you he she it we they me him her us them this that these those there here very more most much so too also again still toward towards into onto over under then than when where why how what which who will would can could should shall may might must just only',
+  es: 'el la lo los las un una unos unas de a en con por para sin sobre entre y e o u pero si no que como cuando donde muy más menos ya aún también es son era ser estar está están fue he ha han yo tú él ella nosotros ellos me te se nos le les su sus este esta ese esa aquel del al',
+  pt: 'o a os as um uma uns umas de do da dos das em no na nos nas por pelo pela para com sem sobre entre e ou mas se não que como quando onde muito mais menos já ainda também é são era ser estar está foi eu tu ele ela nós eles me te se lhe seu sua este esta esse essa ao aos',
+  fr: 'le la les un une des de du au aux à en dans sur sous par pour avec sans entre et ou mais si ne pas que qui comme quand où très plus moins déjà encore aussi est sont était être avoir ai as a ont je tu il elle nous vous ils elles me te se lui leur son sa ses ce cette ces y',
+  de: 'der die das den dem des ein eine einer einen einem eines und oder aber wenn nicht kein keine in im an am auf aus bei mit nach von vor zu zum zur über unter durch für gegen ohne um ist sind war waren sein haben hat hatte ich du er sie es wir ihr mich dich sich uns euch sehr mehr noch schon auch wieder immer jetzt hier dort dann muss kann wird werden',
+}).map(([l, t]) => [l, new Set([...t.split(' '), ...LINGUE])]));
+const vuota = (l, w) => VUOTE[l].has(w) || w.length < 2;
+// Forme flesse della stessa parola nelle altre lingue (plurale e simili): prendono lo stesso punteggio.
+const SUFFISSI = { en: ['s', 'es'], es: ['s', 'es'], pt: ['s', 'es'], fr: ['s', 'x'], de: ['e', 'en', 'n', 's', 'es'] };
+const senzaAccenti = (x) => x.normalize('NFD').replace(/[̀-ͯ]/g, '');
+function forme(l, w) {
+  const out = new Set();
+  for (const s of SUFFISSI[l] || []) {
+    out.add(w + s); out.add(senzaAccenti(w) + s);
+    if (w.endsWith(s) && w.length - s.length >= 3) out.add(w.slice(0, -s.length));
+  }
+  if (l === 'en' && w.endsWith('y')) out.add(w.slice(0, -1) + 'ies');
+  if (l === 'en' && w.endsWith('ies')) out.add(w.slice(0, -3) + 'y');
+  if (l === 'pt' && w.endsWith('ão')) { out.add(w.slice(0, -2) + 'ões'); out.add(w.slice(0, -2) + 'ães'); }
+  out.delete(w);
+  return [...out].filter((x) => vocabolari[l].has(x) && (somiglianza(l, w, x) ?? 0) >= 0.6);
+}
+const controlli = { vuote: 0, traduzioniIncoerenti: 0, formeEreditate: 0, formeUguagliate: 0 };
+const daRicontrollare = []; // per il passaggio automatico di Mira: { l, id, s, w, it, motivo }
 const plurali = new Map();
 for (const [a, b] of JSON.parse(readFileSync(dati + 'plurali.json'))) { plurali.set(a, b); plurali.set(b, a); }
 const cat = JSON.parse(readFileSync(dati + 'enigmi.json'));
@@ -94,6 +154,7 @@ for (const [s, m] of punti) {
   for (let [w, v] of m) {
     if (ex.has(w)) { conti.esatte++; continue; }
     if (!conosce('it', w)) { conti.fuori++; continue; }
+    if (vuota('it', w)) { controlli.vuote++; continue; }
     if (no.has(s + '\t' + w)) { v = 5; conti.verificateNo++; }
     r.set(w, v);
   }
@@ -131,8 +192,24 @@ for (const [s, r] of [...italiano].sort((a, b) => a[0] < b[0] ? -1 : 1)) {
         c.coppie++;
         const f = pulisci(T[w]);
         if (!f || acc.has(f) || !conosce(l, f)) continue;
+        if (vuota(l, f)) { controlli.vuote++; continue; }
+        // controllo di coerenza tra lingue: se in italiano la coppia è vicina nei vettori ma nella lingua tradotta la parola
+        // non c'entra per niente con la soluzione (es. frangente → «bulb» per trattore), la traduzione è sbagliata o è un
+        // omonimo: il numero NON passa a questa lingua (resta il ripiego, ≤ 30%) e la coppia va al ricontrollo di Mira.
+        const sf = pulisci((el[l].accettate || [])[0]) || pulisci(T[s]), cf = sf ? somiglianza(l, sf, f) : null, ci = somiglianza('it', s, w);
+        if (v >= 40 && cf !== null && ci !== null && cf < 0 && ci >= 0.4) {
+          controlli.traduzioniIncoerenti++; daRicontrollare.push({ l, id, s, w, f, v: Math.round(v), motivo: 'traduzione' }); continue;
+        }
         c.tradotte++;
         if (!(f in x) || x[f] < cent(v)) { x[f] = cent(v); da[f] = w; }
+      }
+      // forme flesse (plurale/singolare) della stessa parola: stesso punteggio, il più alto, con la stessa origine italiana
+      for (const f of Object.keys(x).sort((a, b) => x[b] - x[a])) {
+        for (const g of forme(l, f)) {
+          if (acc.has(g)) continue;
+          if (!(g in x)) { x[g] = x[f]; da[g] = da[f]; controlli.formeEreditate++; }
+          else if (x[g] < x[f]) { x[g] = x[f]; da[g] = da[f]; controlli.formeUguagliate++; }
+        }
       }
       // parole nuove straniere: stesso punteggio della loro traduzione italiana, se Mira l'ha giudicata
       for (const [f, wi] of Object.entries(nuoveIt[l])) {
@@ -158,5 +235,9 @@ console.log(`versione ${versione}; italiano: ${Object.keys(uscite.it).length} en
   `forme della soluzione al 99%: ${conti.formeSoluzione}; forme ereditate: ${conti.ereditate}; tolte forme esatte: ${conti.esatte}; fuori vocabolario: ${conti.fuori}; soluzioni senza enigma: ${conti.senzaEnigma}.`);
 console.log('parole nuove con equivalente: ' + LINGUE.map(l => `${l} ${Object.keys(nuove[l]).length}`).join(', ') +
   '; senza equivalente (scartate): ' + LINGUE.map(l => `${l} ${senzaEquivalente[l]}`).join(', '));
+console.log(`controlli automatici: parole vuote tolte ${controlli.vuote}; traduzioni incoerenti non passate ${controlli.traduzioniIncoerenti}; ` +
+  `forme flesse ereditate ${controlli.formeEreditate}, uguagliate ${controlli.formeUguagliate}`);
+const fileRicontrollo = opz('--ricontrollo') || process.env.RICONTROLLO;
+if (fileRicontrollo) writeFileSync(fileRicontrollo, daRicontrollare.map((r) => JSON.stringify(r)).join('\n') + '\n');
 for (const [l, c] of Object.entries(copertura)) console.log(`${l}: ${Object.keys(uscite[l]).length} enigmi, coppie tradotte nel vocabolario ${c.tradotte}/${c.coppie}` +
   (c.coppie ? ` (${(100 * c.tradotte / c.coppie).toFixed(1)}%)` : '') + `, soluzioni tradotte come negli enigmi ${c.soluzioniOk}/${c.soluzioniTot}` + (c.soluzioniTot ? ` (${(100 * c.soluzioniOk / c.soluzioniTot).toFixed(1)}%)` : ''));
