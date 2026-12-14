@@ -1,6 +1,10 @@
 # Interruttori di Allusive
 
-**Come leggere la guida.** Gli stati sono quelli iniziali del [codice verificato](https://github.com/Cindrime/Affinity/tree/f94b6e3b). Controlla nel pannello eventuali modifiche già salvate. I link web richiedono la chiave abituale. Per le sezioni disponibili solo nell’app trovi il percorso e il collegamento al relativo sorgente.
+**Stato attuale.** Apri la sezione con la chiave abituale del pannello web. I link qui sotto omettono la chiave. La tabella mostra ogni interruttore, il suo effetto e lo stato al momento della lettura. Per cambiare una voce cerca il codice nell’app in **Impostazioni → Interruttori**. Se appare «Non disponibile», riprova prima di intervenire.
+
+[Modalità di gioco](https://cindrime.eu/api/admin?interruttori=gioco) · [Nuovi giocatori e serie](https://cindrime.eu/api/admin?interruttori=giocatori) · [Eventi e tornei](https://cindrime.eu/api/admin?interruttori=eventi) · [Monete, guadagni e pubblicità](https://cindrime.eu/api/admin?interruttori=guadagni) · [Contenuti e SURREXI](https://cindrime.eu/api/admin?interruttori=contenuti) · [Avanzate](https://cindrime.eu/api/admin?interruttori=tecnico)
+
+**Esempi.** Gli stati indicati sotto sono i valori iniziali del [codice di riferimento](https://github.com/Cindrime/Affinity/tree/f94b6e3b). Le impostazioni salvate possono essere diverse.
 
 ## Gioco
 
