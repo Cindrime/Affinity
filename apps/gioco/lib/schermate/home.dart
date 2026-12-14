@@ -1,3 +1,5 @@
+import '../servizi/eventi.dart';
+import '../widget/striscia_eventi.dart';
 import '../widget/pannello_account.dart' show InvitoOspite;
 import '../servizi/enigma_consigliato.dart';
 import '../widget/barra_grafica.dart';
@@ -797,6 +799,13 @@ class _SchermataHomeState extends State<SchermataHome> {
                       onRuota: () => _apri(SchermataRuota(gioco: g)),
                       ruotaPronta: !iniziale && pr.ruotaGiorno != Progressi.giorno(DateTime.now()),
                     ),
+                  ),
+                  ContenutoDelGiorno<List<EventoHome>>(
+                    carica: (lingua, ora) => eventiAttivi((via) async {
+                      final r = await g.server.get(via, attesa: const Duration(seconds: 6));
+                      return (stato: r.statusCode, dati: r.bodyBytes);
+                    }, lingua, ora),
+                    builder: (eventi) => StrisciaEventi(eventi ?? const []),
                   ),
                   if (!g.account.registrato) InvitoOspite(g),
                   if (iniziale && !g.account.registrato)

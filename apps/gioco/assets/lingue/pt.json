@@ -1,5 +1,6 @@
 {
  "@meta": {"version": 1, "lingua": "pt"},
+ "Fino al {data}": "Até {data}",
  "Fine prevista: {data} · {ora}": "Término previsto: {data} · {ora}",
  "Negozio non disponibile. Riprova tra poco.": "Loja indisponível. Tente novamente em instantes.",
  "Novità": "Novidades",

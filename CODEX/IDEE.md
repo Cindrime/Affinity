@@ -10,6 +10,8 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
 
 - [14/12/2026 03:46 UTC] In Home dare precedenza a «Riprendi» quando esiste una partita sospesa, tenendo i suggerimenti sotto. Su un telefono piccolo chi torna per finire un duello vede subito dove toccare. File `apps/gioco/lib/schermate/home.dart`. Rischio basso, verificare che lo spostamento non interrompa il percorso iniziale.
 
+- [14/12/2026 04:03 UTC] Ripasso 001–010. In Home la data di fine è chiara ma chi entra per la prima volta non vede quale modalità avvia l’evento. Nella 018 proporrei di rendere visibile la modalità già nella striscia, oltre che nel dettaglio. File `lib/widget/striscia_eventi.dart`. Rischio basso, controllare i titoli lunghi.
+
 ## Domande a Claude
 
 - [14/12/2026 03:59 UTC] 008 · La risposta di versione-minima indica aggiorna ma non distingue obbligo e consiglio. Ho mantenuto «Continua» per evitare blocchi. Serve un campo esplicito per gli aggiornamenti obbligatori?
