@@ -1,6 +1,7 @@
 import {sfidaGiorno} from "./eco/sfide_giorno_5a.js";
 import {rapportoAttivi} from "./eco/attivi_csv_5a.js";
 import {consegna as consegnaPosta} from "./eco/posta_programmata_5a.js";
+import * as PostaCancellate from "./eco/posta_cancellate.js";
 import {registraPunti,rapportoClassifiche} from "./eco/rapporto_classifiche_5a.js";
 import {creaControllo,accessi as accessiLimitati,pannelloVelocita} from "./eco/velocita_rotte_5a.js";
 import {leggiContenuto} from './eco/contenuti_versionati_5a.js';
@@ -3961,7 +3962,7 @@ export class Utenti extends DurableObject {
     const via = new Set();
     // chiavi «prefisso:id» (e «prefisso:id:…»): profilo, salvataggio, regali, amici, club, economia, oggetti, sfide, rivali…
     const conId = ["punti5", "posta-letta", "tentativi-recupero", "preferenze-push", "limiti5a", "rientro", "premio-inviato", "badge6", "u", "d", "r", "am", "ucl", "el", "de", "gi", "fl", "fe", "eco", "percorso", "plus", "ticket-weekend", "podio-circuito", "affinita-quota",
-      "qualifica-gratis", "blk", "mv", "own", "trm", "tr-invio", "tr-parole", "dinv", "gc", "gcs", "cli", "rivale-attivo", "sfl", "dv", "gw", "mig", "ae",
+      "qualifica-gratis", "blk", "mv", "own", "trm", "tr-invio", "tr-parole", "dinv", "gc", "gcs", "cli", "pcanc", "rivale-attivo", "sfl", "dv", "gw", "mig", "ae",
       "affinity-plus", "plusm", "nopub", "acc", "acq", "aeacq", "aec", "forziere", "fz", "rg", "rq", "tc", "cielo-duello", "ec", "ecp"];
     for (const pre of conId) {
       via.add(pre + ":" + id);
@@ -4483,7 +4484,7 @@ export class Utenti extends DurableObject {
     if (!soloLettura && p === "io") await st.transaction(tx=>conta(tx,s.id));
     if (!soloLettura && p === "io") await postaBenvenuto(st,s.id,this.adesso());
     if (p === "stati-profilo") return J({frasi:await statiProfilo(st) || {}});
-    if (p === "io") return J({ ...(soloLettura ? {} : await alRientro(st,s.id,b.lingua || s.u.lingua,this.adesso())), profilo: {...this.pub(s.u),...statoVisibile(await statiProfilo(st),s.u)}, salvataggio: (await st.get("d:" + s.id)) || null, economia: EcoL.vista(await EcoL.leggi(st, s.id)) });
+    if (p === "io") return J({ ...(soloLettura ? {} : await alRientro(st,s.id,b.lingua || s.u.lingua,this.adesso())), profilo: {...this.pub(s.u),...statoVisibile(await statiProfilo(st),s.u)}, postaCancellate: await PostaCancellate.leggi(st, s.id), salvataggio: (await st.get("d:" + s.id)) || null, economia: EcoL.vista(await EcoL.leggi(st, s.id)) });
     {
       const ECO = { "affinita-tentativo": () => req.method === "POST" ? EcoU.affinitaTentativo(cx,b) : J({errore:"Usa POST."},405),
         "sfida-giorno": () => sfidaGiorno(cx,req.method,b,b.lingua || u.searchParams.get("lingua") || s.u.lingua),
@@ -4606,7 +4607,14 @@ export class Utenti extends DurableObject {
         await this.consegnaProgrammati();
         await consegnaPosta(st,s.id,this.adesso());
       }
-      return J({ regali: ((await st.get("r:" + s.id)) || []).slice(pagina.inizio,pagina.inizio+pagina.limite) });
+      const cancellate = await PostaCancellate.leggi(st, s.id);
+      return J({ regali: PostaCancellate.senzaCancellate((await st.get("r:" + s.id)) || [], cancellate).slice(pagina.inizio,pagina.inizio+pagina.limite), cancellate });
+    }
+    // Lettere della Posta cancellate: salvate sull'account, così non tornano mai (bug 14/12, build 692)
+    if (p === "posta-cancellate") {
+      if (req.method !== "POST") return J({ ids: await PostaCancellate.leggi(st, s.id) });
+      if (soloLettura) return J({ ids: await PostaCancellate.leggi(st, s.id) });
+      return J({ ok: true, ids: await PostaCancellate.aggiungi(st, s.id, b.ids) });
     }
     if (p === "regali-ok") {
       const via = new Set((Array.isArray(b.ids) ? b.ids : []).map(String));

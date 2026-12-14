@@ -61,6 +61,26 @@ class Posta {
     await p.setStringList(_cancellate, ids.length > 1000 ? ids.sublist(ids.length - 1000) : ids);
   }
 
+  /// Gli id delle lettere cancellate su questo telefono.
+  static Set<String> cancellate(SharedPreferences p) => (p.getStringList(_cancellate) ?? const <String>[]).toSet();
+
+  /// Aggiunge le cancellate arrivate dall'account (fatte su un altro telefono o prima che la memoria ripartisse)
+  /// e toglie dalla casella le lettere corrispondenti.
+  static Future<void> unisciCancellate(SharedPreferences p, Iterable<String> dalServer) async {
+    final ids = [...(p.getStringList(_cancellate) ?? const <String>[])];
+    final visti = ids.toSet();
+    var nuove = false;
+    for (final x in dalServer) {
+      if (x.isEmpty || visti.contains(x)) continue;
+      ids.add(x);
+      visti.add(x);
+      nuove = true;
+    }
+    if (!nuove) return;
+    await p.setStringList(_cancellate, ids.length > 1000 ? ids.sublist(ids.length - 1000) : ids);
+    await _salva(p, tutte(p));
+  }
+
   static int nonLette(SharedPreferences p) => tutte(p).where((x) => !x.letta).length;
 
   static Future<void> segnaTutteLette(SharedPreferences p) async {
