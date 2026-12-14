@@ -555,6 +555,8 @@ class _SchermataAmiciState extends State<SchermataAmici> {
               const SizedBox(height: 6),
               Text('Tu: ${riga(s['mio'] as Map?, s['tipo'] == 'filo')}', style: const TextStyle(color: kSmorto, fontSize: 13)),
               Text('@${s['avversario']}: ${riga(s['suo'] as Map?, s['tipo'] == 'filo')}', style: const TextStyle(color: kSmorto, fontSize: 13)),
+              if (s['reazione'] != null)
+                ReazioneRicevuta(s, _reazioni.testi),
               if (_reazioni.possibile(s, _nickAmici)) ...[
                 const SizedBox(height: 8),
                 Text(tr('Una sola reazione per sfida'), style: const TextStyle(color: kOroChiaro)),
@@ -597,5 +599,26 @@ class _SchermataAmiciState extends State<SchermataAmici> {
               style: const TextStyle(color: kSmorto, fontSize: 12.5)),
         ),
     ]);
+  }
+}
+
+class ReazioneRicevuta extends StatelessWidget {
+  final Map<String, dynamic> sfida;
+  final Map<String, String> testi;
+  const ReazioneRicevuta(this.sfida, this.testi, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final r = sfida['reazione'];
+    final nick = sfida['avversario'];
+    if (sfida['esito'] == null || nick is! String || nick.isEmpty ||
+        r is! Map || r['mia'] != false) return const SizedBox.shrink();
+    final testo = testi[r['id']];
+    if (testo == null || testo.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Text(tr('Reazione di @{nick} · {testo}', {'nick': nick, 'testo': testo}),
+          style: const TextStyle(color: kOroChiaro)),
+    );
   }
 }

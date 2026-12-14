@@ -1,5 +1,6 @@
 {
  "@meta": {"version": 1, "lingua": "fr"},
+ "Reazione di @{nick} · {testo}": "Réaction de @{nick} · {testo}",
  "Una sola reazione per sfida": "Une seule réaction par défi",
  "Reazione non confermata. Aggiorna le sfide.": "Réaction non confirmée. Actualisez les défis.",
  "Scegli uno stato pubblico": "Choisir un statut public",

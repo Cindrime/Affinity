@@ -1,5 +1,6 @@
 {
  "@meta": {"version": 1, "lingua": "en"},
+ "Reazione di @{nick} · {testo}": "Reaction from @{nick} · {testo}",
  "Una sola reazione per sfida": "One reaction per challenge",
  "Reazione non confermata. Aggiorna le sfide.": "Reaction not confirmed. Refresh challenges.",
  "Scegli uno stato pubblico": "Choose a public status",
