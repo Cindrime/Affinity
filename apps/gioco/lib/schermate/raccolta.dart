@@ -49,7 +49,7 @@ class _SchermataRaccoltaState extends State<SchermataRaccolta> {
         onDestinationSelected: (i) => setState(() => _scheda = i),
         destinations: [
           NavigationDestination(icon: Icon(Icons.auto_awesome, color: kCiano), label: tr('Le tue stelle')),
-          NavigationDestination(icon: Icon(Icons.auto_awesome_rounded, color: kOro), label: tr('Per tema')),
+          NavigationDestination(icon: Icon(Icons.category_rounded, color: kOro), label: tr('Per tema'), tooltip: tr('Costellazioni')),
           NavigationDestination(icon: Icon(Icons.collections_bookmark_rounded, color: kOroChiaro), label: tr('Parole')),
         ],
       ),
