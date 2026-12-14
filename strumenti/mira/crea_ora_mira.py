@@ -152,7 +152,7 @@ def esegui(richiesta):
         def uno(iv):
             i, v = iv
             t0 = time.time()
-            n, esito = un_enigma(v, f"{richiesta.get('id', 'prova')}-{tentate + i + 1}")
+            n, esito = un_enigma(v, f"{richiesta.get('id') or richiesta.get('tag') or 'prova'}-{tentate + i + 1}")
             log(f"  {v['parole']['it']}: {esito} ({(time.time() - t0) / 60:.1f} min)")
             return n
         with ThreadPoolExecutor(PARALLELI) as ex:
@@ -186,7 +186,7 @@ def main():
             elif AUTO and not in_pausa():
                 # produzione automatica (pannello › Pausa/Riprendi produzione): un lotto dopo l'altro finché non è in pausa
                 log(f"produzione automatica: lotto di {AUTO} enigmi")
-                esegui({"quanti": AUTO})
+                esegui({"quanti": AUTO, "tag": time.strftime("auto%m%d-%H%M")})
                 continue
         except Exception as ex:
             log(f"server non raggiungibile: {ex}")
