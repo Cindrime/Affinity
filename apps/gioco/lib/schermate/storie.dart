@@ -166,6 +166,9 @@ extension _PaginaStorie on _EspansioniNegozioState {
                               LinearProgressIndicator(
                                   semanticsLabel: tr('Caricamento delle storie')),
                             if (!widget.soloBiblioteca) ...[
+                              if (g.prossimoSolo != null)
+                                Padding(padding: const EdgeInsets.only(bottom: 12),
+                                  child: Text(Gioco.avvisoPercorsoSolo, style: const TextStyle(color: kOroChiaro))),
                               Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
