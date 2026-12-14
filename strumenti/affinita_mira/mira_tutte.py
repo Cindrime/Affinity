@@ -39,7 +39,7 @@ def chiama(sis, msg, maxt):
     return re.sub(r"<think>.*?</think>", "", t, flags=re.S)
 # GENERA=1 (con ELENCO): prima Mira elenca da sola le 150 parole più legate a ogni soluzione (le più ovvie: fieno, campo,
 # gasolio per trattore), che vanno in testa all'elenco se il gioco le conosce. Uscita genera.jsonl {l, s, g}.
-GEN = """Elenca le 150 parole {lingua} più legate di significato alla parola data: sinonimi, parti, oggetti, luoghi, persone, azioni, materiali, categorie e cose che vengono in mente subito a chi ci pensa. Nomi comuni, verbi o aggettivi, in minuscolo, anche al plurale se si usa così; una parola per riga, niente nomi propri, niente numeri né spiegazioni."""
+GEN = """Elenca le 60 parole {lingua} più legate di significato alla parola data: sinonimi, parti, oggetti, luoghi, persone, azioni, materiali, categorie e cose che vengono in mente subito a chi ci pensa. Nomi comuni, verbi o aggettivi, in minuscolo, anche al plurale se si usa così; una parola per riga, niente nomi propri, niente numeri né spiegazioni."""
 if ELENCO and os.environ.get('GENERA') == '1':
     giag = {}
     try:
@@ -47,7 +47,7 @@ if ELENCO and os.environ.get('GENERA') == '1':
     except FileNotFoundError: pass
     fg = open(os.path.join(cart, 'genera.jsonl'), 'a'); lockg = threading.Lock()
     def gen(l, s):
-        t = chiama(GEN.format(lingua=NOMI[l]), "Parola: " + s, 2000)
+        t = chiama(GEN.format(lingua=NOMI[l]), "Parola: " + s, 700)
         g = [w.strip().strip('-*•.0123456789) ').lower() for w in t.splitlines()]
         g = [w for w in g if w and w != s][:200]
         with lockg: fg.write(json.dumps({"l": l, "s": s, "g": g}, ensure_ascii=False) + "\n"); fg.flush()
