@@ -1,0 +1,34 @@
+name: collega-build
+# Collega una build già caricata su TestFlight alla versione App Store (stessa versione dell'app),
+# con la chiave API di App Store Connect. Aspetta che Apple finisca l'elaborazione (VALID).
+# Non invia nulla alla revisione: «Aggiungi per la verifica» / «Invia» lo preme Andrei.
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: 'Numero della build (es. 2420)'
+        required: true
+      versione:
+        description: 'Versione App Store (vuoto = quella del pubspec)'
+        default: ''
+permissions:
+  contents: read
+jobs:
+  collega:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collega
+        env:
+          KID: '${{ secrets.ASC_KEY_ID }}'
+          ISS: '${{ secrets.ASC_ISSUER_ID }}'
+          P8: '${{ secrets.ASC_KEY_P8 }}'
+          BUILD: '${{ inputs.build }}'
+          VERSIONE: '${{ inputs.versione }}'
+        run: |
+          set -e
+          pip install -q pyjwt cryptography requests
+          [ -n "$VERSIONE" ] || VERSIONE=$(sed -n 's/^version: *\([^+]*\)+.*/\1/p' apps/gioco/pubspec.yaml)
+          export VERSIONE
+          python3 .github/collega_build.py
