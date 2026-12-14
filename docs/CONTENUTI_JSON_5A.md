@@ -24,6 +24,17 @@ L’[indice dei formati](../eco/formati_contenuti_5a.json) dichiara la versione 
 
 [Controlli](../eco/cataloghi_storici_5a.js) · [Prove](../test/cataloghi_storici_5a.test.mjs)
 
+## Raccolte Detective
+
+Il campo `version` indica il formato del file. Il campo `versione` di ogni episodio indica la revisione editoriale. La pagina di stato continua a distinguere i contenuti tramite la loro impronta.
+
+| File | Controlli per il formato 1 |
+|---|---|
+| [L’eredità del Corvo](../eco/saghe/eredita-del-corvo.json) | Cinque episodi consecutivi con revisione intera positiva. |
+| [Misteri](../eco/saghe/misteri-dicembre.json) | Due episodi consecutivi di tipo mistero con revisione intera positiva. |
+
+Per ciascun episodio servono titoli e lo stesso numero di capitoli nelle sei lingue. Se questi controlli falliscono, il pannello salta l’importazione automatica dell’intera raccolta interessata. I casi salvati restano intatti. Per estendere una raccolta va aggiornato anche il numero previsto nei [controlli](../eco/saghe_versionate_5a.js). [Prove](../test/saghe_versionate_5a.test.mjs)
+
 ## Rigenerare le categorie e le difficoltà
 
 I [due strumenti](../strumenti/catalogo_enigmi_5a.py) accettano il catalogo con `version` 1. Se il campo manca, cercano la versione di `enigmi.json` in `versioni_cataloghi.json` nella stessa cartella. Se i dati sono incompatibili, si fermano prima di aprire il file di uscita. I risultati conservano sia `version` sia `versione`.

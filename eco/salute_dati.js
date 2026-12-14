@@ -14,7 +14,8 @@ export async function versioniDati() {
   if (versioni) return versioni;
   const risultato = {};
   for (const [nome,dati] of Object.entries(cataloghi)) {
-    if (Number.isSafeInteger(dati.version) && dati.version > 0) risultato[nome] = dati.version;
+    // Nelle saghe version indica il formato, non la revisione dei contenuti.
+    if (nome!=='corvo' && nome!=='misteri' && Number.isSafeInteger(dati.version) && dati.version > 0) risultato[nome] = dati.version;
     else {
       const bytes = new TextEncoder().encode(JSON.stringify(dati));
       const hash = await crypto.subtle.digest('SHA-256',bytes);

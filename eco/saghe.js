@@ -6,7 +6,12 @@ import { LINGUE_CASI, motivoTraduzioneNonValida, soloTesto } from "./casi_lingue
 import corvo from "./saghe/eredita-del-corvo.json" with { type: "json" };
 import misteri from "./saghe/misteri-dicembre.json" with { type: "json" };
 
-export const SAGHE = [corvo, misteri];
+import {leggiSaga} from './saghe_versionate_5a.js';
+
+export const SAGHE = [
+  leggiSaga('eredita-del-corvo',corvo),
+  leggiSaga('misteri-dicembre',misteri)
+].filter(Boolean);
 
 const t = (v, n) => String(v == null ? "" : v).replace(/[<>\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 
