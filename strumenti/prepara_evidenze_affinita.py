@@ -9,18 +9,19 @@ import math
 import re
 import struct
 from pathlib import Path
+from legami_editoriali_5a import legami_editoriali
 
 ROOT = Path(__file__).resolve().parents[1]
 def leggi(nome):
     return json.loads((ROOT / nome).read_bytes())
 
+editor = legami_editoriali(leggi('eco/legami_editoriali.json'))
 dati = ROOT / 'apps/gioco/assets/dati'
 parole = (dati / 'vocabolario.txt').read_text().split('\n')
 catalogo = leggi('apps/gioco/assets/dati/enigmi.json')
 extra = {e['parola'] for e in catalogo['enigmi'] + catalogo['classicaExtra']}
 revisioni = leggi('eco/revisione_catalogo.json')
 extra.update(e['parola'] for e in revisioni)
-editor = leggi('eco/legami_editoriali.json')
 for gruppo in editor['situazioni'] + editor['categorie']:
     extra.update(gruppo)
 for w,legami in editor['relazioni'].items():

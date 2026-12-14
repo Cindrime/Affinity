@@ -24,6 +24,12 @@ L’[indice dei formati](../eco/formati_contenuti_5a.json) dichiara la versione 
 
 [Controlli](../eco/cataloghi_storici_5a.js) · [Prove](../test/cataloghi_storici_5a.test.mjs)
 
+## Legami editoriali e primi giorni
+
+I [legami editoriali](../eco/legami_editoriali.json) dichiarano il formato 1. I lettori [Python](../strumenti/legami_editoriali_5a.py) e [JavaScript](../strumenti/legami_editoriali_5a.mjs) controllano la versione prima di preparare gli archivi. Python controlla i gruppi di parole e i punteggi. JavaScript verifica che ogni pista abbia una nota e una relazione di destinazione. Un errore interrompe la preparazione prima della scrittura.
+
+La [sequenza dei primi giorni](../eco/crescita_primi_giorni.v1.json) resta spenta. Il [test della configurazione](../test/crescita_primi_giorni.test.mjs) controlla che `version` e `versione` valgano 1, poi verifica le tre tappe, il premio e i testi nelle sei lingue. Questo file è usato solo nei test.
+
 ## Frasi dei coach
 
 Il [motore](../packages/motore_gioco/lib/src/coach.dart) accetta le correzioni storiche senza versione. Se una correzione dichiara un formato diverso da 1 o se `version` e `versione` non coincidono, conserva le frasi incluse. Anche una lista di sole frasi vuote lascia intatte le precedenti. [Prove sulle correzioni](../packages/motore_gioco/test/versioni_coach_5a_test.dart)
