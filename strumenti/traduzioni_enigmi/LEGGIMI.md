@@ -33,7 +33,7 @@ Log in `/workspace/traduzioni_enigmi/log.txt`, avanzamento in `traduzioni.txt` e
 Riprendibile: rilanciando, ogni fase riparte da dove era arrivata.
 
 ## Al rientro dei file (qui, non sul pod)
-1. `uscita/traduzioni.json` → `strumenti/mira_import/traduzioni/<data>.json` + nome in `indice.json`, PR, unione, deploy:
+1. `filtro_rientro.py uscita/traduzioni.json filtrate.json` (parole italiane rimaste negli indizi → lingua non passa), poi `filtrate.json` → `strumenti/mira_import/traduzioni/<data>.json` + nome in `indice.json`, PR, unione, deploy:
    entro 15 minuti le lingue sono nel server (controllo: pagina admin Traduzioni degli enigmi).
 2. Affinità: `server_con_traduzioni.py server_enigmi.json traduzioni.json server_tradotti.json`, poi `applica.mjs` come il
    14/12 con `--server server_tradotti.json` e `--triage vicine_finale_tutte,vicine_ext_tutte,vicine_traduzioni`
