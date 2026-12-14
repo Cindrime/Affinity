@@ -42,6 +42,9 @@ def cfg(chiave, env, predefinito, tipo=float):
 TENTATIVI = cfg("tentativi_per_parola", "V3_TENTATIVI", "6", int)
 TEMPERATURA = cfg("temperatura", "V3_TEMPERATURA", "0.8")
 AUMENTO_TEMP = cfg("aumento_temperatura_per_tentativo", "V3_AUMENTO_TEMP", "0.05")
+FEEDBACK = os.environ.get("V3_FEEDBACK") == "1"; FEEDBACK_N = int(os.environ.get("V3_FEEDBACK_N", "2"))
+# V3_MAX_TOKEN_GEN: tetto della generazione (ragionamento + JSON). 12000 tronca molti ragionamenti lunghi («risposta troncata»).
+MAX_TOKEN_GEN = int(os.environ.get("V3_MAX_TOKEN_GEN", "12000"))
 SOLUTORE_TEMP = cfg("solutore_temperatura", "V3_SOLUTORE_TEMP", "0.0")
 PROMOSSO_DA = cfg("promosso_da_indizio", "V3_PROMOSSO_DA", "3", int)
 PROMOSSO_A = cfg("promosso_a_indizio", "V3_PROMOSSO_A", "5", int)
@@ -200,7 +203,7 @@ def chiama_utente(prompt, temperatura):
     """Come nella prova di Andrei: un solo messaggio utente (nessun messaggio di sistema), ragionamento acceso."""
     for i in range(3):
         try:
-            r = v2._post({"messages": [{"role": "user", "content": prompt}], "temperature": temperatura, "max_tokens": 12000})
+            r = v2._post({"messages": [{"role": "user", "content": prompt}], "temperature": temperatura, "max_tokens": MAX_TOKEN_GEN})
             ch = r["choices"][0]
             testo = (ch["message"].get("content") or "").strip()
             if ch.get("finish_reason") == "length" or not testo:
@@ -216,6 +219,11 @@ def genera(p, temperatura, rifiuti):
     """Prompt di Andrei (14/12), testo identico: Mira scrive l'enigma intero in 6 lingue in una sola chiamata.
     I tentativi successivi cambiano solo la temperatura (il testo del prompt non si tocca)."""
     prompt = GENERA.replace("[PAROLA_IN_INGLESE]", p.per_lingua[PIVOT]["parola"].upper()).replace("[CONCEPT_ID]", concept_id(p))
+    # V3_FEEDBACK=1 (prova B300 14/12): ai tentativi successivi Mira vede perché i precedenti sono stati scartati
+    # (prima cambiava solo la temperatura e ripeteva gli stessi errori). Il prompt di Andrei resta identico, si aggiunge in coda.
+    if FEEDBACK and rifiuti:
+        prompt += "\n\nTENTATIVI PRECEDENTI SCARTATI DAI CONTROLLI (scrivi un enigma nuovo che non ripeta questi errori):\n" + "\n".join(
+            f"- indizi: {json.dumps(x.get('clues_en'), ensure_ascii=False)} → scartato perché: {x.get('motivo')}" for x in rifiuti[-FEEDBACK_N:])
     r = chiama_utente(prompt, temperatura)
     if not isinstance(r, dict) or not isinstance(r.get("pivot_en"), dict):
         raise ValueError("JSON senza pivot_en")
