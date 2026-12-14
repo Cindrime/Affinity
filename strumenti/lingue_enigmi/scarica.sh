@@ -17,3 +17,8 @@ print('approvati', len(a))
 for l in L: print(l, 'mancano', sum(1 for e in a if not ha(e,l)))
 print('portata', {p: sum(1 for e in a if (e.get('portata') or 'internazionale')==p) for p in {e.get('portata') or 'internazionale' for e in a}})
 P
+# rotte delle traduzioni (PR 804): senza token devono rispondere 403, non 404
+curl -s -m 60 -o /dev/null -w "enigmi-da-tradurre senza token HTTP %{http_code}\n" "$B/api/enigmi-da-tradurre"
+curl -s -m 60 -o /dev/null -w "enigmi-lingue senza token HTTP %{http_code}\n" -X POST "$B/api/enigmi-lingue"
+curl -s -m 60 -o /dev/null -w "pagina admin traduzioni senza token HTTP %{http_code}\n" "$B/api/admin/traduzioni"
+curl -s -m 60 -o /dev/null -w "rotta inesistente HTTP %{http_code}\n" "$B/api/enigmi-inesistente-prova"
