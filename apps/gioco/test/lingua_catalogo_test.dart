@@ -18,9 +18,10 @@ print(json.dumps(sorted(frasi_del_codice())))
   if (risultato.exitCode != 0) throw StateError(risultato.stderr.toString());
   final chiavi =
       (jsonDecode(risultato.stdout as String) as List).cast<String>().toSet();
-  // In lega.dart tr riceve il nome della divisione, non l'espressione sorgente.
-  chiavi.remove(r"${d?['divisione'] ?? 'Bronzo'}");
-  chiavi.addAll(['Bronzo', 'Argento', 'Oro', 'Diamante']);
+  test('Lo scanner della Lega restituisce le divisioni concrete', () {
+    expect(chiavi, isNot(contains(r"${d?['divisione'] ?? 'Bronzo'}")));
+    expect(chiavi, containsAll(['Bronzo', 'Argento', 'Oro', 'Diamante']));
+  });
   final campi = RegExp(r'\{\w+\}');
   List<String> segnaposti(String s) =>
       campi.allMatches(s).map((m) => m[0]!).toList()..sort();

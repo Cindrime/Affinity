@@ -104,7 +104,12 @@ def frasi_del_codice(radice='lib'):
                     for lit in lits[:2]:
                         trovate.setdefault(valore(lit), p)
                 elif lits[0][0] == 0 or src[m.end():m.end() + lits[0][0]].strip() == '':
-                    trovate.setdefault(valore(lits[0]), p)
+                    chiave = valore(lits[0])
+                    if os.path.basename(p) == 'lega.dart' and chiave == "${d?['divisione'] ?? 'Bronzo'}":
+                        for nome in ('Bronzo', 'Argento', 'Oro', 'Diamante'):
+                            trovate.setdefault(nome, p)
+                    else:
+                        trovate.setdefault(chiave, p)
     for p in CATALOGHI:
         src = open(p, encoding='utf8').read()
         if p.endswith('commenti.dart'):
