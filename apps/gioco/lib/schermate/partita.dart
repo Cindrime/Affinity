@@ -962,7 +962,12 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                   child: LayoutBuilder(builder: (context, box) {
                     final campi = [
                       Row(children: [
-                        Flexible(child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44, minWidth: 44), child: _Indietro(onTap: _esci))),
+                        if (box.maxWidth < 380)
+                          IconButton(tooltip: tr('Indietro'), onPressed: _esci,
+                            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+                            icon: const Icon(Icons.arrow_back, color: kOroChiaro))
+                        else
+                          Flexible(child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44, minWidth: 44), child: _Indietro(onTap: _esci))),
                         const SizedBox(width: 8),
                         // titolo corto («CLASSICA · 13»): su una riga, si stringe col testo grande invece di mandare a capo il numero
                         Expanded(child: _titolo.length <= 22
