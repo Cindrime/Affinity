@@ -47,6 +47,7 @@ import {settimanaAdmin,riepilogoAdmin} from "./eco/settimana_admin.js";
 import {giorniSessione} from './eco/durata_sessioni.js';
 import {pagina as paginaLista} from "./eco/pagine_5a.js";
 import * as Fasce from "./eco/fasce_tornei.js";
+import {sezioneAdmin} from "./eco/sezioni_admin_5a.js";
 import * as Interruttori from "./eco/interruttori.js";
 import * as TraduzioniEnigmi from "./eco/traduzioni_enigmi.js";
 import { conta, piazzamento, rapportoBadge } from "./eco/badge_6a.js";
@@ -8490,6 +8491,10 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       }
       if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
       const ut = env.UTENTI.get(env.UTENTI.idFromName("utenti"));
+      if (u.searchParams.has("interruttori")) {
+        if (req.method !== "GET") return new Response(null, {status:405, headers:{Allow:"GET"}});
+        return sezioneAdmin(u.searchParams.get("interruttori"), env, ut, TOKEN);
+      }
       let avviso = "";
       if (req.method === "POST") {
         const f = await req.formData();
