@@ -143,6 +143,10 @@ def esegui(richiesta):
     while creati < quanti and tentate < max(6, quanti * 4):
         try:
             voci = scegli(min(10, (quanti - creati) * 2), richiesta, noti)
+            for _ in range(3):  # Mira a volte propone parole già nel gioco: si chiede ancora finché i posti sono pieni
+                if len(voci) >= min(PARALLELI, quanti - creati):
+                    break
+                voci += scegli(min(10, (quanti - creati) * 2), richiesta, noti)
         except Exception as ex:
             log(f"scelta parole fallita ({ex}), riprovo"); time.sleep(20); tentate += 1; continue
         if not voci:
