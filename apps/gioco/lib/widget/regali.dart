@@ -109,6 +109,8 @@ Lettera letteraDaRegalo(Regalo r) {
       if (cose.isNotEmpty) tr('Ricevuto: {cose}.', {'cose': cose.join(' · ')}) else if (!solo) tr('Già aggiunto al tuo saldo.'),
     ].join('\n'),
     monete: r.monete,
+    // l'ora in cui il messaggio è arrivato sul server, non quella in cui il telefono l'ha ritirato
+    quando: r.quando?.toLocal(),
   );
 }
 

@@ -52,6 +52,6 @@ test("un nuovo badge manuale usa il catalogo e la Posta delle app attuali", asyn
   }
   const conferma = await a.chiama("/api/acc/regali-ok", { token: g.token, corpo: { ids: [regalo.id] } });
   assert.deepEqual(conferma, { status: 200, j: { ok: true } });
-  assert.deepEqual(await a.chiama("/api/acc/regali", { token: g.token }), { status: 200, j: { regali: [] } });
+  assert.deepEqual(await a.chiama("/api/acc/regali", { token: g.token }), { status: 200, j: { regali: [], cancellate: [] } });
   assert.deepEqual(await a.U.ctx.storage.get("eco:" + g.id), prima);
 });

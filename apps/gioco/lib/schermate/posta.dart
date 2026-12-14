@@ -38,7 +38,7 @@ class _SchermataPostaState extends State<SchermataPosta> {
   }
 
   Future<void> _elimina(Lettera lettera) async {
-    await Posta.elimina(g.prefs, lettera.id);
+    await g.account.cancellaLettera(lettera.id);
     if (!mounted) return;
     setState(() {
       _lettere.removeWhere((x) => x.id == lettera.id);
