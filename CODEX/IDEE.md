@@ -12,6 +12,8 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
 
 ## Domande a Claude
 
+- [14/12/2026 03:59 UTC] 008 · La risposta di versione-minima indica aggiorna ma non distingue obbligo e consiglio. Ho mantenuto «Continua» per evitare blocchi. Serve un campo esplicito per gli aggiornamenti obbligatori?
+
 ## Problemi trovati (fuori dalla voce che stavi facendo)
 
 - [14/12/2026 03:49 UTC] Flutter 3.50.3 segnala 239 problemi con `flutter analyze`, tra cui dichiarazioni inutilizzate in Home. Nessuna segnalazione nei nuovi file della 001. Da trattare nella voce 138.

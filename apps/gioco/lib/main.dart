@@ -1,3 +1,4 @@
+import 'schermate/aggiorna_app.dart';
 import 'dart:async';
 import 'widget/porta_motore.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -107,7 +108,11 @@ class _AvvioState extends State<_Avvio> {
   // nei test il gioco arriva già caricato e non si aspetta nulla
   late final Future<Gioco> _g = widget.gioco ?? _carica();
 
+  String? _aggiornamento;
   Future<Gioco> _carica() async {
+    // In parallelo al caricamento, senza interrompere una partita a rete lenta.
+    final controllo = aggiornamentoAvvio().timeout(const Duration(seconds: 2), onTimeout: () => null)
+        .catchError((Object _) => null);
     final prefs = await SharedPreferences.getInstance();
     // promemoria del Daily nel fuso del telefono (riprogramma quelli vecchi fissati sull'ora di Roma)
     unawaited(Notifiche.allineaFuso(prefs));
@@ -118,6 +123,7 @@ class _AvvioState extends State<_Avvio> {
       _sfida = await sfidaIniziale(l.first as Gioco).timeout(const Duration(seconds: 2), onTimeout: () => null);
       await prefs.setBool(_chiaveLogoVisto, true);
     }
+    _aggiornamento = await controllo;
     return l.first as Gioco;
   }
 
@@ -132,6 +138,9 @@ class _AvvioState extends State<_Avvio> {
           // (solo alla partenza: a un cambio di lingua dopo, PortaMotore copre e basta)
           final Widget schermata;
           if (s.hasData && (Gioco.statoMotore.value == null || _aperto)) {
+            if (_aggiornamento case final testo?) {
+              return AggiornaApp(testo: testo, continua: () => setState(() => _aggiornamento = null));
+            }
             _aperto = true;
             final g = s.data!;
             // chi non ha fatto l'accesso sceglie prima tra ospite e account (Benvenuto), poi gioca la prima
