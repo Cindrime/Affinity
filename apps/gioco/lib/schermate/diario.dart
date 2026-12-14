@@ -48,6 +48,9 @@ class _SchermataDiarioState extends State<SchermataDiario> {
       final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
       if (!mounted) return;
       final pagine = [for (final x in j['pagine'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
+      if (pagine.any((p) => p['testo'] is! String || (p['testo'] as String).trim().isEmpty)) {
+        throw const FormatException();
+      }
       setState(() {
         _linguaRichiesta = j['lingua'] == 'pt-BR' ? 'pt' : j['lingua'] as String?;
         _ripiego = j['linguaDa'] as String?;
@@ -68,7 +71,7 @@ class _SchermataDiarioState extends State<SchermataDiario> {
           child: SafeArea(
             child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
               TestataScena(arte: 'atlante', child: Row(children: [
-                IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+                IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
                 Expanded(child: Text(tr('Il diario di Surrexi'), style: serif(24))),
               ])),
               Center(child: Image.asset(kImgPersonaggio('aehtra', 'posa2'), height: 150)),
@@ -90,7 +93,8 @@ class _SchermataDiarioState extends State<SchermataDiario> {
                 Pannello(
                   margin: const EdgeInsets.only(bottom: 12),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(_data(p['quando'] as String?).toUpperCase(), style: const TextStyle(color: kSmorto, fontSize: 11, letterSpacing: 2)),
+                    if (_data(p['quando']?.toString()) case final data when data.isNotEmpty)
+                      Text(data.toUpperCase(), style: const TextStyle(color: kSmorto, fontSize: 12, letterSpacing: 2)),
                     if (_altraLingua(p) case final nome?)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
