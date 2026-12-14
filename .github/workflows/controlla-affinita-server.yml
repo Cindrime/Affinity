@@ -1,0 +1,15 @@
+name: Controlla affinità sul server
+# Legge dal server pubblico lo stato dei punteggi di Mira (le app li scaricano da qui). Solo letture.
+on:
+  push:
+    branches: ['claude/project-thread-5anu1x']
+    paths: ['.github/workflows/controlla-affinita-server.yml', 'strumenti/affinita_mira/controlla_server.sh']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  controlla:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash strumenti/affinita_mira/controlla_server.sh

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Controlla che il server dia i punteggi di Mira (manifesto + file di ogni lingua) e stampa qualche coppia di prova.
+set -u
+for base in https://cindrime.eu https://affinity.sascau1607.workers.dev; do
+  echo "== $base"
+  curl -s -m 60 -o /tmp/m.json -w "manifesto HTTP %{http_code} in %{time_total}s\n" "$base/api/affinita/mira"; head -c 400 /tmp/m.json; echo
+  for l in it en es pt fr de; do
+    curl -s -m 90 -o /tmp/$l.json -w "$l HTTP %{http_code} %{size_download} byte in %{time_total}s\n" "$base/api/affinita/mira/$l"
+    head -c 200 /tmp/$l.json | tr -d '\n' | cut -c1-200; echo
+  done
+  python3 - <<'P'
+import json
+try:
+    d=json.load(open('/tmp/it.json'))
+    print('versione', d.get('versione'), 'enigmi', len(d['soluzioni']))
+    for i in ['gen-8107c3ece10fdb221371','aehtra-759','gen-d204680823c1a7f58442']:
+        s=d['soluzioni'].get(i,{}); print(i, {w:s.get(w) for w in ['aglio','sale','frangente','tritatore','campo','agricoltura']})
+except Exception as e: print('file it non leggibile:', e)
+P
+done
