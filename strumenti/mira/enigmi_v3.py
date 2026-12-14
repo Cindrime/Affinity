@@ -54,7 +54,7 @@ Write {n} DIFFERENT candidate riddles in English for the hidden word given by th
 3. Mechanism: a concrete behaviour or how it works, which rules out whole categories of wrong answers.
 4. Limit: what it cannot do or cannot be; it narrows the field strongly.
 5. Snap: a sharp, decisive detail or reversal that makes the answer click. Never a copy-paste encyclopedic definition.
-A good player should find the answer between clue 3 and clue 5, not earlier.
+A good player should find the answer between clue 3 and clue 5, not earlier. A blind solver reads the clues one at a time: if it already guesses the word after clue 1 or clue 2, the riddle is rejected. So clue 1 must be true for at least 20 different things and clue 2 for at least 10: never put in them the most typical feature, material, colour, sound, use or place of the thing. The decisive details go only in clues 4 and 5.
 Rules:
 - Complete, natural English sentences ending with a period. Clues 1 and 2: at most 14 words. Clues 3-5: at most 18 words.
 - Never the hidden word, its forms, words with the same root or its translations (see forbidden_words).
@@ -67,7 +67,7 @@ Rules:
 cross_lang_safe: true only if the riddle does not depend on wordplay, sounds or untranslatable idioms and holds in all 6 languages.
 concept_id: canonical unique id in capitals, a category prefix plus the English word (format like "OBJ_COMPASS").
 paradox_or_angle: the non-obvious contrast or angle the riddle is built on, in one short sentence.
-If previous_rejections is given, those riddles were rejected for the reasons shown: avoid the same problems.
+If previous_rejections is given, those riddles were rejected for the reasons shown (with the solver's guesses after each clue): avoid the same problems; if they were too easy, make clues 1 and 2 much more general.
 Reply ONLY with JSON: {{"candidates": [{{"concept_id": "...", "target_word": "...", "cross_lang_safe": true, "paradox_or_angle": "...", "clues": ["...", "...", "...", "...", "..."]}}]}}"""
 
 SOLUTORE = """You are playing a word game in {lingua}. Guess the hidden word (a common noun) from the clues.
