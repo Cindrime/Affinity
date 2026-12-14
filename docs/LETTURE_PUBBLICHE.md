@@ -8,7 +8,7 @@ La selezione usa i 24 [contratti pubblici](CONTRATTI_PUBBLICI_5A.md) e tre GET p
 
 | Percorso | Prima richiesta | Seconda richiesta |
 |---|---:|---:|
-| `/api/daily` | 13 | 12 |
+| `/api/daily` | 7 | 6 |
 | `/api/mappa` | 10 | 3 |
 | `/api/enigmi` | 6 | 6 |
 | `/api/categorie` | 5 | 5 |

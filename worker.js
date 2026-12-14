@@ -1244,15 +1244,15 @@ export class Raccolta extends DurableObject {
     for (const id of attese) await this.preparaProposta(id);
     return { riprovate: attese.length };
   }
-  async riempiCodaDaily(usati, tema = temaSettimana()) {
+  async riempiCodaDaily(usati, tema, candidati, archivio) {
     const st = this.ctx.storage, coda = [];
-    for (const x of (await st.get("dyCoda")) || []) {
+    for (const x of candidati) {
       if (usati.has(x)) continue;
       const v = await st.get("q:" + String(+String(x).replace("aehtra-", "")).padStart(9, "0"));
       if (EcoR.completoIn6(v)) coda.push(x); // solo enigmi in tutte e 6 le lingue
     }
     if (coda.length >= 3) return coda;
-    const m = await st.list({ prefix: "q:" }), nuovi = [], vecchi = [], temaNuovi = [], temaVecchi = [], ris = await EcoR.idsRiservati(st);
+    const m = await archivio.enigmi(), nuovi = [], vecchi = [], temaNuovi = [], temaVecchi = [], ris = await archivio.riservati();
     for (const [, v] of m) {
       if (v.stato !== "ok" || usati.has(v.id) || coda.includes(v.id) || ris.has(v.id)) continue;
       if (!internazionale(v) || !EcoR.completoIn6(v)) continue; // il Daily è uguale in tutte le lingue (e c'è in tutte e 6)
@@ -1782,15 +1782,22 @@ export class Raccolta extends DurableObject {
       if (slot?.valore) return Response.json(slot.valore);
       let id = await st.get("dy:" + g);
       if (!id) {
-        const usati = new Set((await st.get("dyUsati")) || []);
+        const stato = await st.get(["dyUsati", "dyCoda"]);
+        const usati = new Set(stato.get("dyUsati") || []);
+        // Le due selezioni modificano solo la coda. Riusa gli elenchi nella singola richiesta.
+        let enigmi, riservati;
+        const archivio = {
+          enigmi: () => enigmi ??= st.list({ prefix: "q:" }),
+          riservati: () => riservati ??= EcoR.idsRiservati(st),
+        };
         const tema = temaSettimana();
-        let coda = await this.riempiCodaDaily(usati, tema);
+        let coda = await this.riempiCodaDaily(usati, tema, stato.get("dyCoda") || [], archivio);
         // la coda si riempie giorni prima: quando cambia il tema, si passa avanti un enigma del tema se c'è
         const delTema = [];
         for (const c of coda) { const v = await st.get("q:" + String(+c.replace("aehtra-", "")).padStart(9, "0")); if (adattoAlTema(v, tema) && EcoR.completoIn6(v)) delTema.push(c); }
         if (!delTema.length) {
-          const ris = await EcoR.idsRiservati(st);
-          for (const [, v] of await st.list({ prefix: "q:" })) {
+          const ris = await archivio.riservati();
+          for (const [, v] of await archivio.enigmi()) {
             if (v.stato === "ok" && !usati.has(v.id) && !coda.includes(v.id) && !ris.has(v.id) && internazionale(v) && EcoR.completoIn6(v) && adattoAlTema(v, tema)) { delTema.push(v.id); break; }
           }
         }
@@ -1802,7 +1809,7 @@ export class Raccolta extends DurableObject {
         }
         if (id) { usati.add(id); await st.put("dy:" + g, id); await st.put("dyUsati", [...usati].slice(-3000)); }
         await st.put("dyCoda", coda);
-        coda = await this.riempiCodaDaily(new Set([...usati]));
+        coda = await this.riempiCodaDaily(new Set(usati), tema, coda, archivio);
         await st.put("dyCoda", coda);
       }
       let enigma = null;

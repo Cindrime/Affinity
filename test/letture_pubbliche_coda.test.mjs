@@ -40,7 +40,7 @@ const percorsi = [
 // Se una delle sette eccezioni migliora, abbassarne il tetto fino a tre.
 // Nessuna nuova rotta può superare l'obiettivo senza far fallire il test.
 const eccezioni = new Map(Object.entries({
-  enigmi:[6,6], categorie:[5,5], daily:[13,12], 'enigma-settimana':[4,4],
+  enigmi:[6,6], categorie:[5,5], daily:[7,6], 'enigma-settimana':[4,4],
   difficolta:[5,3], eventi:[4,2], mappa:[10,3],
 }));
 
