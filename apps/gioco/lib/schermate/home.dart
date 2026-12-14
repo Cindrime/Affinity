@@ -1143,62 +1143,37 @@ class _HeroState extends State<_Hero> {
 
 /// Ruota piccola sulla Home: entra girando quando il giro gratis è pronto, con un bagliore dorato
 /// leggero e un pallino; dopo il giro sparisce (resta sempre nel menu).
-class _PulsanteRuotaHome extends StatefulWidget {
+class _PulsanteRuotaHome extends StatelessWidget {
   final VoidCallback onTap;
   const _PulsanteRuotaHome({required this.onTap});
-  @override
-  State<_PulsanteRuotaHome> createState() => _PulsanteRuotaHomeState();
-}
 
-class _PulsanteRuotaHomeState extends State<_PulsanteRuotaHome> {
-  // Batte col Ritmo comune (13/12/2026, iPhone caldo): prima era un AnimationController che girava a ogni
-  // fotogramma dello schermo per tutto il tempo in cui il giro gratis era pronto, anche col telefono fermo
-  // sul tavolo, e ridisegnava l'ombra sfocata 60 volte al secondo. Ora 30 al secondo, a riposo dopo 15
-  // secondi senza tocchi, fermo in secondo piano, con la grafica Eco e sotto altre schermate.
-  late final CicloRitmo _respiro = CicloRitmo(2.4);
-  @override
-  void initState() {
-    super.initState();
-    GraficaVfx.qualita.addListener(_aggiorna);
-  }
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _aggiorna();
-  }
-  void _aggiorna() {
-    if (!mounted) return;
-    if (MediaQuery.disableAnimationsOf(context) || GraficaVfx.qualita.value == QualitaVfx.eco) {
-      _respiro.stop();
-    } else if (!_respiro.isAnimating) {
-      _respiro.repeat(reverse: true);
-    }
-  }
-  @override
-  void dispose() {
-    GraficaVfx.qualita.removeListener(_aggiorna);
-    _respiro.dispose();
-    super.dispose();
-  }
   @override
   Widget build(BuildContext context) {
-    final fermo = MediaQuery.disableAnimationsOf(context);
     const lato = 58.0;
     return Semantics(button: true, label: tr('Ruota delle stelle: giro gratis pronto'),
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: Duration(milliseconds: fermo ? 1 : 900),
-        curve: Curves.easeOutBack,
-        builder: (_, v, child) => Opacity(opacity: v.clamp(0, 1).toDouble(),
-          child: Transform.rotate(angle: (1 - v) * -math.pi, child: Transform.scale(scale: .4 + .6 * v, child: child))),
+      child: ValueListenableBuilder<QualitaVfx>(
+        valueListenable: GraficaVfx.qualita,
+        builder: (context, qualita, child) {
+          if (MediaQuery.disableAnimationsOf(context) || qualita == QualitaVfx.eco) {
+            return child!;
+          }
+          // Solo l’ingresso. Nessun ciclo di ridisegno dopo il primo secondo.
+          return TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 900),
+            curve: Curves.easeOutBack,
+            builder: (_, v, ruota) => Opacity(opacity: v.clamp(0, 1).toDouble(),
+              child: Transform.rotate(angle: (1 - v) * -math.pi,
+                child: Transform.scale(scale: .4 + .6 * v, child: ruota))),
+            child: child,
+          );
+        },
         child: Stack(clipBehavior: Clip.none, children: [
-          RepaintBoundary(child: AnimatedBuilder(animation: TickerMode.of(context) ? _respiro : kAlwaysDismissedAnimation,
-            builder: (_, child) => Container(
-              decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [
-                BoxShadow(color: kOro.withValues(alpha: .22 + .22 * _respiro.value), blurRadius: 10 + 8 * _respiro.value, spreadRadius: 1),
-              ]),
-              child: child),
-            child: InkWell(customBorder: const CircleBorder(), onTap: widget.onTap,
+          RepaintBoundary(child: DecoratedBox(
+            decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [
+              BoxShadow(color: kOro.withValues(alpha: .28), blurRadius: 12, spreadRadius: 1),
+            ]),
+            child: InkWell(customBorder: const CircleBorder(), onTap: onTap,
               child: Image.asset('assets/grafica/arte/ruota_astrale.webp', width: lato, height: lato)))),
           Positioned(top: 1, right: 1, child: IgnorePointer(child: Container(width: 13, height: 13,
             decoration: BoxDecoration(color: kOroChiaro, shape: BoxShape.circle,
@@ -1282,7 +1257,7 @@ class _ModalitaHomeChip extends StatelessWidget {
             child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(icona, size: 15, color: selezionata ? const Color(0xFF28183C) : kCiano),
               const SizedBox(width: 5),
-              Text(testo, style: TextStyle(color: selezionata ? const Color(0xFF28183C) : kTesto, fontSize: 12, fontWeight: FontWeight.w800)),
+              Flexible(child: Text(testo, textAlign: TextAlign.center, style: TextStyle(color: selezionata ? const Color(0xFF28183C) : kTesto, fontSize: 12, fontWeight: FontWeight.w800))),
             ]))),
           ),
         ),
