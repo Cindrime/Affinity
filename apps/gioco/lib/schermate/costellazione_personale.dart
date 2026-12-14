@@ -60,7 +60,12 @@ class CostellazionePersonale extends StatelessWidget {
             onTap: () => showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true,
               sheetAnimationStyle: MediaQuery.disableAnimationsOf(context) ? AnimationStyle.noAnimation : null,
               builder: (context) => SafeArea(child: Column(children: [
-              Padding(padding: const EdgeInsets.all(16), child: Text(nomeCategoria(nome), style: serif(20))),
+              Row(children: [
+                Expanded(child: Padding(padding: const EdgeInsets.all(16),
+                    child: Text(nomeCategoria(nome), style: serif(20)))),
+                IconButton(tooltip: tr('Chiudi'), icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.pop(context)),
+              ]),
               Expanded(child: ListView.builder(itemCount: parole.length, itemBuilder: (context, j) {
                 final enigma = parole[j];
                 return ListTile(
