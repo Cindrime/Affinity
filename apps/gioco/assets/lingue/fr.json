@@ -1,5 +1,8 @@
 {
  "@meta": {"version": 1, "lingua": "fr"},
+ "Scegli uno stato pubblico": "Choisir un statut public",
+ "Stato non salvato. Riprova.": "Statut non enregistré. Réessayez.",
+ "Rimuovi stato": "Supprimer le statut",
  "Evento concluso": "Événement terminé",
  "Apri {modo}": "Ouvrir {modo}",
  "Premio simbolico · {valore}": "Récompense symbolique · {valore}",

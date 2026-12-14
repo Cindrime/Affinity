@@ -685,3 +685,28 @@ Future<List<Map<String, dynamic>>?> rimuoviAmico(String nick, {
   }
   return lista.cast<Map<String, dynamic>>();
 }
+
+typedef ApiStato = Future<(Map<String, dynamic>?, String?)> Function(
+    String rotta, Map<String, dynamic>? dati);
+
+Future<Map<String,String>> frasiProfilo(ApiStato api, String lingua) async {
+  final (j, errore) = await api('stati-profilo', null);
+  final frasi = j?['frasi'];
+  if (errore != null || j?['attivo'] == false || j?['errore'] != null || frasi is! Map) return const {};
+  final elenco = <String,String>{};
+  for (final voce in frasi.entries) {
+    final v = voce.value;
+    final testo = v is Map ? v[lingua == 'pt' ? 'pt-BR' : lingua] : v;
+    if (voce.key is String && voce.key.isNotEmpty && testo is String && testo.trim().isNotEmpty) {
+      elenco[voce.key] = testo.trim();
+    }
+  }
+  return elenco;
+}
+
+Future<bool> impostaStato(ApiStato api, String? id) async {
+  final (j, errore) = await api('profilo', {'statoId': id});
+  final profilo = j?['profilo'];
+  return errore == null && j?['attivo'] != false && j?['errore'] == null &&
+      profilo is Map && profilo['statoId'] == id;
+}

@@ -1,3 +1,4 @@
+import '../servizi/account.dart' show frasiProfilo, impostaStato;
 import 'allenamento_temi.dart' show ProgressiAllenamento;
 import 'raccolta.dart';
 import '../servizi/modi.dart';
@@ -41,9 +42,62 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
   Progressi get pr => g.progressi;
   int _scheda = 0;
 
+  Map<String, String> _frasi = const {};
+  String? _stato;
+  bool _salvataggioStato = false;
+
+  Future<void> _caricaStato() async {
+    final a = g.account;
+    final sessione = a.token;
+    if (sessione == null) return;
+    final frasi = await frasiProfilo(a.acc, Lingua.codice.value);
+    if (!mounted || frasi.isEmpty || a.token != sessione) return;
+    final (p, errore) = await a.acc('profilo-pubblico', {'nick': a.nick});
+    if (!mounted || a.token != sessione || errore != null || p?['io'] != true) return;
+    setState(() {
+      _frasi = frasi;
+      _stato = p?['statoId'] is String ? p!['statoId'] as String : null;
+    });
+  }
+
+  Future<void> _scegliStato() async {
+    final a = g.account;
+    final sessione = a.token;
+    if (sessione == null || _salvataggioStato) return;
+    final scelta = await showModalBottomSheet<String>(
+      context: context,
+      useSafeArea: true,
+      builder: (c) => SafeArea(child: ListView(shrinkWrap: true, children: [
+        for (final f in _frasi.entries)
+          ListTile(title: Text(f.value), selected: f.key == _stato,
+            onTap: () => Navigator.pop(c, f.key)),
+        if (_stato != null)
+          ListTile(title: Text(tr('Rimuovi stato')), onTap: () => Navigator.pop(c, '')),
+      ])),
+    );
+    if (!mounted || scelta == null || scelta == _stato || a.token != sessione) return;
+    final id = scelta.isEmpty ? null : scelta;
+    setState(() => _salvataggioStato = true);
+    final ok = await impostaStato(a.acc, id);
+    if (!mounted) return;
+    setState(() {
+      _salvataggioStato = false;
+      if (a.token != sessione) {
+        _frasi = const {};
+        _stato = null;
+      } else if (ok) {
+        _stato = id;
+      }
+    });
+    if (!ok && a.token == sessione) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Stato non salvato. Riprova.'))));
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    _caricaStato();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await controllaCostellazioni(context, g);
       if (mounted) setState(() {});
@@ -189,6 +243,11 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                               Icon(g.account.registrato ? Icons.edit_outlined : Icons.person_add_alt, size: 16, color: kSmorto),
                             ]),
                           ),
+                          if (g.account.registrato && _frasi.isNotEmpty)
+                            TextButton(
+                              onPressed: _salvataggioStato ? null : _scegliStato,
+                              child: Text(_frasi[_stato] ?? tr('Scegli uno stato pubblico')),
+                            ),
                           if (pr.titolo.isNotEmpty) Text(pr.titolo, style: TextStyle(color: coloreTitolo(pr.titolo) ?? kCiano, fontSize: 13.5)),
                           const SizedBox(height: 2),
                           Row(children: [

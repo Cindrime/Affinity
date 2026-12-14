@@ -1,3 +1,4 @@
+import '../servizi/account.dart' show frasiProfilo;
 import 'benvenuto.dart' show InvitoAccount;
 import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
@@ -45,13 +46,25 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> {
     }
   }
 
+  String? _stato;
+  Future<void> _leggiStato(String id) async {
+    final a = widget.gioco.account;
+    final sessione = a.token;
+    final frasi = await frasiProfilo(a.acc, Lingua.codice.value);
+    if (mounted && sessione == a.token && _d?['statoId'] == id) {
+      setState(() => _stato = frasi[id]);
+    }
+  }
+
   Future<void> _carica() async {
     final (j, e) = await widget.gioco.account.acc('profilo-pubblico', {'nick': widget.nick, if (widget.rivale != null) 'rivale':widget.rivale});
     if (mounted) {
       setState(() {
         _d = j;
+        _stato = null;
         _errore = e;
       });
+      if (j?['statoId'] case final String id) _leggiStato(id);
     }
   }
 
@@ -116,6 +129,7 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> {
                       ),
                       const SizedBox(height: 8),
                       Center(child: Text('@${d['nick']}', style: serif(26))),
+                      if (_stato != null) Text(_stato!, textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
                       if ((d['titolo'] ?? '').toString().isNotEmpty)
                         Center(child: Text(d['titolo'].toString(), style: const TextStyle(color: kOroChiaro, fontStyle: FontStyle.italic))),
                       const SizedBox(height: 6),
