@@ -54,6 +54,12 @@ void main() {
       await t.pump();
       await t.pump();
       expect(find.text(tr('Classifica del Daily: {su} giocatori oggi', {'su': 0})), findsOneWidget);
+      await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+      for (final label in [tr('Mi piace'), tr('Non mi piace')]) {
+        final voto = find.bySemanticsLabel(label);
+        expect(voto, findsOneWidget);
+        expect(t.getSize(voto).height, greaterThanOrEqualTo(48));
+      }
       t.view.physicalSize = const Size(820, 1180);
       await t.pump();
       expect(invii, 2);

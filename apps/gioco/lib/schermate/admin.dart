@@ -2728,6 +2728,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
                   ].join(' · '),
                   style: const TextStyle(color: kSmorto)),
               trailing: IconButton(
+                  tooltip: tr('Annulla'),
                   onPressed: () => _annullaProgrammato(x['id'].toString()), icon: const Icon(Icons.close, color: Color(0xFFFF7A7A))),
             ),
         ],
@@ -2842,6 +2843,7 @@ class _RigaGiocatore extends StatelessWidget {
           ),
           if (app != null) Monete((app['monete'] as num? ?? 0).toInt(), dimensione: 14),
           IconButton(
+            tooltip: tr('Menu'),
             onPressed: onAzioni,
             visualDensity: VisualDensity.compact,
             icon: const Icon(Icons.more_vert, color: kSmorto),

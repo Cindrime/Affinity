@@ -45,20 +45,25 @@ class _Pollice extends StatelessWidget {
   final VoidCallback onTap;
   const _Pollice({required this.icona, required this.attivo, required this.colore, required this.onTap});
   @override
-  Widget build(BuildContext context) => Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: Ink(
-            width: 50,
-            height: 42,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              color: attivo ? colore.withValues(alpha: .22) : const Color(0xFF1B1738),
-              border: Border.all(color: attivo ? colore : const Color(0xFF4E4392), width: 1.3),
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: attivo,
+        label: icona == Icons.thumb_up_alt_outlined ? tr('Mi piace') : tr('Non mi piace'),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: onTap,
+            child: Ink(
+              width: 50,
+              height: 48,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                color: attivo ? colore.withValues(alpha: .22) : const Color(0xFF1B1738),
+                border: Border.all(color: attivo ? colore : const Color(0xFF4E4392), width: 1.3),
+              ),
+              child: Icon(icona, color: attivo ? colore : kOroChiaro, size: 22),
             ),
-            child: Icon(icona, color: attivo ? colore : kOroChiaro, size: 22),
           ),
         ),
       );

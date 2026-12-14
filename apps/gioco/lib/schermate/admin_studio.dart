@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import '../servizi/aspetto_remoto.dart';
 import '../servizi/dati.dart';
+import '../servizi/lingua.dart' show tr;
 import '../servizi/premi.dart' show rarita, coloreDiRarita;
 import '../tema.dart';
 import '../widget/avatar.dart';
@@ -1219,11 +1220,11 @@ class _EditorBundleState extends State<EditorBundle> with _Salvataggio {
               subtitle: c['tipo'] == 'oggetto'
                   ? null
                   : Row(children: [
-                      IconButton(onPressed: () => setState(() => c['n'] = math.max(1, (c['n'] as int) - 1)), icon: const Icon(Icons.remove_circle_outline)),
+                      IconButton(tooltip: '−1', onPressed: () => setState(() => c['n'] = math.max(1, (c['n'] as int) - 1)), icon: const Icon(Icons.remove_circle_outline)),
                       Text('${c['n']}', style: const TextStyle(color: kTesto, fontSize: 16)),
-                      IconButton(onPressed: () => setState(() => c['n'] = (c['n'] as int) + 1), icon: const Icon(Icons.add_circle_outline)),
+                      IconButton(tooltip: '+1', onPressed: () => setState(() => c['n'] = (c['n'] as int) + 1), icon: const Icon(Icons.add_circle_outline)),
                     ]),
-              trailing: IconButton(onPressed: () => setState(() => contenuto.removeAt(i)), icon: const Icon(Icons.close, color: kSmorto)),
+              trailing: IconButton(tooltip: tr('Rimuovi'), onPressed: () => setState(() => contenuto.removeAt(i)), icon: const Icon(Icons.close, color: kSmorto)),
             ),
           OutlinedButton.icon(onPressed: _aggiungi, icon: const Icon(Icons.add), label: const Text('Aggiungi')),
           const Text('I titoli non si possono mettere nei bundle: si meritano giocando.', style: TextStyle(color: kSmorto, fontSize: 12)),
