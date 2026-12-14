@@ -74,7 +74,7 @@ class _SchermataPostaState extends State<SchermataPosta> {
         child: SafeArea(
           child: Column(children: [
             TestataScena(arte: 'atlante', child: Row(children: [
-              IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+              IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
               Expanded(child: Text(tr('Posta'), style: serif(24))),
             ])),
             Padding(
@@ -84,7 +84,7 @@ class _SchermataPostaState extends State<SchermataPosta> {
             Expanded(
               child: ListView.builder(
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
-                itemCount: _lettere.isEmpty ? 1 : _lettere.length + (giorno == null ? 0 : 1),
+                itemCount: (_lettere.isEmpty ? 1 : _lettere.length) + (giorno == null ? 0 : 1),
                 itemBuilder: (context, indice) {
                   if (giorno != null && indice == 0) {
                     return _CartaAccesso(giorno: giorno, onRitira: () => _ritiraAccesso(giorno));
@@ -127,11 +127,12 @@ class _SchermataPostaState extends State<SchermataPosta> {
                           const SizedBox(height: 6),
                           Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                             if (x.monete > 0) Monete(x.monete, dimensione: 14),
-                            Text(_data(x.quando), style: const TextStyle(color: Color(0xFF8E87B8), fontSize: 11.5)),
+                            Text(_data(x.quando), style: TextStyle(color: kSmorto, fontSize: 12)),
                           ]),
                         ]),
                       ),
                       IconButton(
+                        style: IconButton.styleFrom(minimumSize: const Size.square(48)),
                         tooltip: tr('Elimina messaggio'),
                         onPressed: () => _elimina(x),
                         icon: const Icon(Icons.delete_outline_rounded, color: kSmorto, size: 20),
