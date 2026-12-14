@@ -24,6 +24,10 @@ L’[indice dei formati](../eco/formati_contenuti_5a.json) dichiara la versione 
 
 [Controlli](../eco/cataloghi_storici_5a.js) · [Prove](../test/cataloghi_storici_5a.test.mjs)
 
+## Stagioni
+
+Il [lettore del gioco](../apps/gioco/lib/servizi/stagioni.dart) aggiorna data iniziale, durata e storie insieme. Richiede una data di calendario valida, un numero intero positivo di giorni e storie con capitoli leggibili. Se il caricamento fallisce, conserva l’ultimo calendario valido. Al primo avvio mantiene i valori iniziali di 28 giorni e nessuna storia. [Prove con dati reali e casi di errore](../apps/gioco/test/catalogo_stagioni_5a_test.dart).
+
 ## Plurali, sinonimi e temi
 
 L’[indice del gioco](../apps/gioco/assets/dati/versioni_cataloghi.json) e la voce del singolo file devono indicare il formato 1. Se compare anche `versione`, deve coincidere con `version`. Il motore richiede due parole per ogni coppia singolare/plurale e almeno una parola per ogni gruppo di sinonimi. Un dato obbligatorio non valido interrompe il caricamento con un errore di formato. Per i temi facoltativi il gioco scarta soltanto le voci prive di parola o titolo valido.
