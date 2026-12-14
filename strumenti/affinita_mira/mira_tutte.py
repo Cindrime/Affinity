@@ -31,10 +31,16 @@ if ELENCO:
 USCITA = 'vicine.jsonl' if ELENCO else 'tutte.jsonl'
 def parole(l, s): return EL[l][s] if ELENCO else voc[l]
 lock = threading.Lock()
+# URLS=url1,url2,… (misura su più copie di Mira): ogni richiesta va alla copia successiva, a giro.
+URLS = [u for u in os.environ.get('URLS', '').split(',') if u] or [url]; giro = [0]
+# ORDINE=inverso: lotti dalla fine della fascia (un secondo pod non si sovrappone a quello che va dall'inizio).
+# DURATA=secondi: dopo quel tempo non parte nessun lotto nuovo (quelli in corso finiscono). Ogni riga porta t (ora di fine).
+DURATA = float(os.environ.get('DURATA', '0')); T0 = time.time()
 def chiama(sis, msg, maxt):
+    with lock: u = URLS[giro[0] % len(URLS)]; giro[0] += 1
     body = {"model": "mira-base", "messages": [{"role": "system", "content": sis}, {"role": "user", "content": msg}],
             "temperature": 0, "seed": 42, "max_tokens": maxt, "cache_prompt": True, "chat_template_kwargs": {"enable_thinking": False}}
-    req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
+    req = urllib.request.Request(u, json.dumps(body).encode(), {"Content-Type": "application/json"})
     t = json.load(urllib.request.urlopen(req, timeout=900))["choices"][0]["message"]["content"]
     return re.sub(r"<think>.*?</think>", "", t, flags=re.S)
 # GENERA=1 (con ELENCO): prima Mira elenca da sola le 150 parole più legate a ogni soluzione (le più ovvie: fieno, campo,
@@ -79,10 +85,11 @@ def lotto(l, s, a):
         for riga in chiama(SIS.format(lingua=NOMI[l]), f"PAROLA NASCOSTA: {s.upper()}\nElenco:\n" + "\n".join(ws), 1200).splitlines():
             p = [x.strip() for x in riga.strip().strip('-*• ').split('|')]
             if len(p) >= 2 and p[0].lower() in dentro and re.fullmatch(r"\d{1,3}", p[1]): ris[p[0].lower()] = min(100, int(p[1]))
-        with lock: fo.write(json.dumps({"l": l, "s": s, "a": a, "n": len(ws), "r": ris}, ensure_ascii=False) + "\n"); fo.flush()
+        with lock: fo.write(json.dumps({"l": l, "s": s, "a": a, "n": len(ws), "r": ris, "t": round(time.time(), 1)}, ensure_ascii=False) + "\n"); fo.flush()
     return f
 t0 = time.time(); n = [0]
 def uno(x):
+    if DURATA and time.time() - T0 > DURATA: return
     for _ in range(3):
         try: x(); break
         except Exception as e: print("errore", e, flush=True); time.sleep(5)
@@ -92,6 +99,7 @@ massimo = max(len(parole(l, s)) for l in LINGUE for s in sol.get(l, [])) if ELEN
 for inizio in range(0, massimo, FASCIA):
     lav = [lotto(l, s, a) for l in LINGUE for s in sol.get(l, []) for a in range(inizio, min(inizio + FASCIA, len(parole(l, s))), LOTTO)
            if (l, s, a) not in fatti]
+    if os.environ.get('ORDINE') == 'inverso': lav.reverse()
     print(f"fascia {inizio}-{inizio + FASCIA}: {len(lav)} lotti", flush=True)
     with ThreadPoolExecutor(PAR) as p: list(p.map(uno, lav))
     open(os.path.join(cart, f'FASCIA_{inizio}'), 'w').write(time.ctime())
