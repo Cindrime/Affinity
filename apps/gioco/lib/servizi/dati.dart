@@ -880,22 +880,24 @@ class Gioco {
   /// Classica varia (14/12/2026, interruttore admin «funzioni.classica_varia», acceso di default):
   /// prima la Classica pescava solo dai 100 enigmi fissi del percorso, con un peso sulla difficoltà
   /// che ne faceva uscire sempre una ventina, e finiti i nuovi ripescava anche quelli appena giocati.
-  /// Ora entrano anche tutti gli enigmi approvati dall'admin che esistono in tutte e 6 le lingue
-  /// (gli stessi che il server accetta nei duelli), la difficoltà pesa poco e i recenti non tornano.
+  /// Ora entrano anche gli enigmi approvati dall'admin giocabili nella lingua del giocatore (nei duelli
+  /// online solo quelli che esistono in tutte e 6 le lingue, gli stessi che il server accetta),
+  /// la difficoltà pesa poco e i recenti non tornano.
   static bool get classicaVaria => AspettoRemoto.funzione('classica_varia');
 
   /// Gli enigmi tra cui la Classica (o la Classificata) può scegliere, senza quelli fermati dall'admin.
-  List<Enigma> poolDuello({bool classificata = false}) {
+  /// Con [online] (duelli contro altri giocatori, anche di altre lingue) solo gli approvati in 6 lingue.
+  List<Enigma> poolDuello({bool classificata = false, bool online = false}) {
     final ids = classificata ? catalogo.classificata : catalogo.classica;
     final visti = <String>{};
     return [
       ...ids.map(catalogo.perId).whereType<Enigma>(),
-      if (!classificata && classicaVaria) ...catalogo.aehtra.where((e) => e.inTutteLeLingue),
+      if (!classificata && classicaVaria) ...catalogo.aehtra.where((e) => online ? e.inTutteLeLingue : e.disponibileIn(catalogo.lingua)),
     ].where((e) => !catalogoFermi.contains(e.id) && visti.add(e.id)).toList();
   }
 
-  Enigma enigmaDuello({bool classificata = false, math.Random? rnd}) {
-    final possibili = poolDuello(classificata: classificata);
+  Enigma enigmaDuello({bool classificata = false, bool online = false, math.Random? rnd}) {
+    final possibili = poolDuello(classificata: classificata, online: online);
     final varia = !classificata && classicaVaria;
     final recenti = progressi.recenti;
     final nuovi = possibili.where((e) => !progressi.risolti.contains(e.id) && !recenti.contains(e.id)).toList();

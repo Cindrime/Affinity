@@ -25,3 +25,5 @@ mp={x['parola'] for x in mira}
 ok={e['parola'] for e in a if e['parola'] in mp}
 print('Mira 27: approvati', len(ok), sorted(ok))
 P
+curl -s -m 60 "$B/api/difficolta" -o /tmp/diff.json -w "difficolta HTTP %{http_code}\n"
+python3 strumenti/classica_varia/simula.py /tmp/appr.json /tmp/diff.json
