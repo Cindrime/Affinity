@@ -670,14 +670,18 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
   Future<void> _aggiorna() async {
     if (_letturaTorneo || _occupato) return;
     _letturaTorneo = true;
+    if (_t == null && _errore != null) setState(() => _errore = null);
     final versione = _versioneRichiesta;
     final (j, e) = await widget.gioco.account.acc('torneo-stato', {'id': widget.id});
     _letturaTorneo = false;
     if (!mounted || _occupato || versione != _versioneRichiesta) return;
     setState(() {
-      _errore = e;
-      if (j != null) {
-        _t = Map<String, dynamic>.from(j['torneo'] as Map);
+      final dati = j?['torneo'];
+      if (dati is Map && dati['stato'] is String) {
+        _errore = null;
+        _t = Map<String, dynamic>.from(dati);
+      } else {
+        _errore = e ?? tr('Errore del server.');
       }
     });
     if (_t?['stato'] == 'concluso' || _t?['stato'] == 'annullato') {
@@ -978,6 +982,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
         for (final (i, voce) in voci.indexed)
           Expanded(child: Semantics(
             button: true, selected: _scheda == i, label: voce, excludeSemantics: true,
+            onTap: () => setState(() => _scheda = i),
             child: InkWell(
               borderRadius: BorderRadius.circular(11),
               onTap: () => setState(() => _scheda = i),
@@ -986,7 +991,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
                 constraints: const BoxConstraints(minHeight: 44),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: _scheda == i ? kOro : Colors.transparent, borderRadius: BorderRadius.circular(11)),
-                child: Text(voce, maxLines: 1, overflow: TextOverflow.ellipsis,
+                child: Text(voce, textAlign: TextAlign.center,
                     style: TextStyle(color: _scheda == i ? const Color(0xFF2A1D05) : kSmorto, fontWeight: _scheda == i ? FontWeight.w700 : FontWeight.w400, fontSize: 15)),
               ),
             ),
@@ -1368,7 +1373,9 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
         actions: [if (t != null && t['iscritto'] == true && (t['stato'] == 'iscrizioni' || t['stato'] == 'in_corso')) TextButton(onPressed: _occupato ? null : _esci, child: Text(tr('Esci')))],
       ),
       body: Cosmo(scena: 'torneo', child: t == null
-          ? (_errore != null ? ErroreCaricamento(_errore!, riprova: _aggiorna) : const Center(child: CircularProgressIndicator(color: kOro)))
+          ? Center(child: _errore != null
+              ? SingleChildScrollView(child: ErroreCaricamento(_errore!, riprova: _aggiorna))
+              : Text(tr('Caricamento…'), style: const TextStyle(color: kTesto)))
           : ListView(padding: const EdgeInsets.all(14), children: [
               if (_errore != null) ErroreCaricamento(_errore!, riprova: _aggiorna),
               _testata(t),
