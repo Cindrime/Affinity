@@ -280,7 +280,7 @@ class CostellazioneFinale extends StatelessWidget {
               child: InkWell(onTap: apribile ? apriLegame : null, child: Column(children: [
                 Row(children: [
                   Expanded(child: Divider(color: i == 0 ? Colors.transparent : colore, thickness: 1)),
-                  Icon(decisiva ? Icons.star_rounded : Icons.auto_awesome,
+                  Icon(decisiva ? Icons.star_rounded : Icons.auto_awesome_rounded,
                     size: decisiva ? 30 : 22, color: colore,
                     shadows: decisiva ? [Shadow(color: kOro.withValues(alpha: .75 * luce), blurRadius: 9)] : null),
                   Expanded(child: Divider(color: i == tappe.length - 1 ? Colors.transparent : colore, thickness: 1)),
@@ -294,7 +294,7 @@ class CostellazioneFinale extends StatelessWidget {
         ]),
       ),
       if (frase != null)
-        TextButton.icon(onPressed: apriLegame, icon: const Icon(Icons.star, color:kOroChiaro),
+        TextButton.icon(onPressed: apriLegame, icon: const Icon(Icons.star_rounded, color:kOroChiaro),
           label: Text(tr('Il legame di «{parola}»', {'parola': migliore!.parola}))),
       if (svolta != null)
         Padding(padding: const EdgeInsets.only(top: 8),

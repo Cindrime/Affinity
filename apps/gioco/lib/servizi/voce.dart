@@ -47,7 +47,7 @@ class Voce {
   static Future<void> ferma() async {
     try {
       await _stt.stop();
-    } catch (_) {}
+    } catch (_) { /* Il riconoscimento potrebbe essere già terminato. */ }
   }
 }
 

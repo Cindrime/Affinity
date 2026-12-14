@@ -1,6 +1,7 @@
+import 'schermate/manutenzione.dart';
+import 'schermate/aggiorna_app.dart';
 import 'dart:async';
 import 'widget/porta_motore.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -57,6 +58,7 @@ class AffinityApp extends StatelessWidget {
         supportedLocales: Lingua.locali,
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: temaAffinity,
+        color: const Color(0xFF0D1020),
         // idea 10: la modalità notte filtra tutta l'app
         builder: (c, figlio) => ValueListenableBuilder<String>(
           valueListenable: Notte.modo,
@@ -65,19 +67,44 @@ class AffinityApp extends StatelessWidget {
             // ogni tocco rimette in moto le animazioni d'ambiente (si fermano dopo 15 s senza tocchi)
             // caldo/freddo nella lingua del giocatore: finché non è pronto si aspetta (mai parole italiane)
             final gioco = Listener(behavior: HitTestBehavior.translucent, onPointerDown: (_) => Ritmo.tocco(),
-              onPointerSignal: (_) => Ritmo.tocco(), child: PortaMotore(child: filtrato));
-            final media = MediaQuery.of(c);
-            final scritte = MediaQuery(data: media.copyWith(textScaler: media.textScaler.clamp(maxScaleFactor: testoMassimo)), child: gioco);
-            if (!kIsWeb || media.size.width <= 640) return scritte;
-            return DecoratedBox(
-              decoration: const BoxDecoration(gradient: RadialGradient(colors: [Color(0xff282449), Color(0xff090b18)], radius: 1.2)),
-              child: Center(child: SizedBox(width: 640, height: media.size.height,
-                child: ClipRect(child: MediaQuery(data: media.copyWith(size: Size(640, media.size.height), textScaler: media.textScaler.clamp(maxScaleFactor: testoMassimo)), child: gioco)))),
-            );
+              onPointerSignal: (_) => Ritmo.tocco(), child: Manutenzione(child: PortaMotore(child: filtrato)));
+            return AreaGioco(child: gioco);
           },
         ),
         home: _Avvio(gioco: gioco),
       )));
+}
+
+/// Stessa larghezza massima in app e sul web. La gerarchia resta stabile
+/// attraversando la soglia durante una rotazione o in Split View.
+class AreaGioco extends StatelessWidget {
+  final Widget child;
+  const AreaGioco({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final larghezza = media.size.width.clamp(0.0, 640.0);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: const Color(0xFF0D1020),
+        gradient: media.size.width > larghezza
+            ? const RadialGradient(colors: [Color(0xff282449), Color(0xff090b18)], radius: 1.2)
+            : null,
+      ),
+      child: Center(child: SizedBox(
+        width: larghezza,
+        height: media.size.height,
+        child: ClipRect(child: MediaQuery(
+          data: media.copyWith(
+            size: Size(larghezza, media.size.height),
+            textScaler: media.textScaler.clamp(maxScaleFactor: testoMassimo),
+          ),
+          child: ColoredBox(color: const Color(0xFF0D1020), child: child),
+        )),
+      )),
+    );
+  }
 }
 
 /// Carica dati e percentuali (un secondo circa), poi apre la home
@@ -107,10 +134,14 @@ class _AvvioState extends State<_Avvio> {
   // nei test il gioco arriva già caricato e non si aspetta nulla
   late final Future<Gioco> _g = widget.gioco ?? _carica();
 
+  AvvisoVersione? _aggiornamento;
   Future<Gioco> _carica() async {
+    // In parallelo al caricamento, senza interrompere una partita a rete lenta.
+    final controllo = aggiornamentoAvvio().timeout(const Duration(seconds: 2), onTimeout: () => null)
+        .catchError((Object _) => null);
     final prefs = await SharedPreferences.getInstance();
     // promemoria del Daily nel fuso del telefono (riprogramma quelli vecchi fissati sull'ora di Roma)
-    unawaited(Notifiche.allineaFuso(prefs));
+    unawaited(Notifiche.avvio(prefs));
     final prima = !(prefs.getBool(_chiaveLogoVisto) ?? false);
     final minimo = prima ? 2600 : AspettoRemoto.regola<int>('avvio.ms', 1600).clamp(0, 6000);
     final l = await Future.wait<Object>([Gioco.carica(), Future<void>.delayed(Duration(milliseconds: minimo)).then((_) => 0)]);
@@ -118,6 +149,7 @@ class _AvvioState extends State<_Avvio> {
       _sfida = await sfidaIniziale(l.first as Gioco).timeout(const Duration(seconds: 2), onTimeout: () => null);
       await prefs.setBool(_chiaveLogoVisto, true);
     }
+    _aggiornamento = await controllo;
     return l.first as Gioco;
   }
 
@@ -132,6 +164,9 @@ class _AvvioState extends State<_Avvio> {
           // (solo alla partenza: a un cambio di lingua dopo, PortaMotore copre e basta)
           final Widget schermata;
           if (s.hasData && (Gioco.statoMotore.value == null || _aperto)) {
+            if (_aggiornamento case final avviso?) {
+              return AggiornaApp(testo: avviso.testo, obbligatoria: avviso.obbligatoria, continua: () => setState(() => _aggiornamento = null));
+            }
             _aperto = true;
             final g = s.data!;
             // chi non ha fatto l'accesso sceglie prima tra ospite e account (Benvenuto), poi gioca la prima

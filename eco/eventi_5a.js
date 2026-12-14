@@ -19,13 +19,20 @@ export function aggiorna(c,f) {
   if (azione==="stato" && c.eventi.some(e=>e.id===id))
     return {...c,eventi:c.eventi.map(e=>e.id===id?{...e,attivo:f.get("attivo")==="1"}:e)};
   const nome=Object.fromEntries(lingue.map(l=>[l,String(f.get(l)||"").trim()]));
+  const descrizione={};
+  for (const lingua of lingue) {
+    const testo=f.get("descrizione-"+lingua);
+    if (testo===null) continue;
+    if (typeof testo!=="string" || testo.length>500 || /[<>\x00-\x1F]/.test(testo)) return null;
+    if (testo.trim()) descrizione[lingua]=testo.trim();
+  }
   const dal=f.get("dal"), al=f.get("al"), premio=Number(f.get("premio"));
   const tema=f.get("tema"),modalita=f.get("modalita");
   if (azione!=="crea" || !id || !/^[a-z0-9-]{1,40}$/.test(id) || c.eventi.some(e=>e.id===id) ||
       c.eventi.length>=50 || !data(dal) || !data(al) || dal>al || !temi.includes(tema) || !modi.includes(modalita) ||
       !Number.isInteger(premio) || premio<1 || premio>limite ||
       Object.values(nome).some(s=>!s || s.length>60 || /[<>\x00-\x1F]/.test(s))) return null;
-  return {...c,eventi:[...c.eventi,{id,nome,dal,al,premio,tema,modalita,attivo:false}]};
+  return {...c,eventi:[...c.eventi,{id,nome,...(Object.keys(descrizione).length?{descrizione}:{}),dal,al,premio,tema,modalita,attivo:false}]};
 }
 
 function pannello(c,g) {
@@ -40,6 +47,8 @@ function pannello(c,g) {
   <h2>Programma</h2>${c.eventi.map(e=>scheda(e)+toggle("stato",e.attivo,e.id)).join("")}
   <h2>Nuova bozza</h2><p>Usa un codice univoco con lettere minuscole, numeri e trattini. Date incluse. Il premio è indicativo, senza accrediti.</p>
   <form method="post"><input type="hidden" name="azione" value="crea">${["id",...lingue].map(x=>campo(x)).join("")}
+  <fieldset><legend>Descrizioni facoltative (massimo 500 caratteri)</legend>
+  ${lingue.map(l=>`<label>${l} <input name="descrizione-${l}" maxlength="500"></label>`).join("")}</fieldset>
   ${campo("dal","date")}${campo("al","date")}${lista("tema",temi)}${lista("modalita",modi)}
   <label>Premio <input required type="number" min="1" max="${limite}" name="premio" value="1"></label><button>Crea bozza</button></form></html>`;
 }

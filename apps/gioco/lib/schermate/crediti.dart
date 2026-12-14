@@ -27,8 +27,12 @@ class SchermataCrediti extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: kInchiostro,
-        appBar: AppBar(backgroundColor: Colors.transparent, title: Text(tr('Crediti e licenze'), style: serif(21))),
-        body: Cosmo(scena: 'atlante', child: ListView(padding: const EdgeInsets.all(16), children: [
+        body: Cosmo(scena: 'atlante', child: SafeArea(child: Column(children: [
+          Row(children: [
+            const BackButton(),
+            Expanded(child: Semantics(header: true, child: Text(tr('Crediti e licenze'), style: serif(21)))),
+          ]),
+          Expanded(child: ListView(padding: const EdgeInsets.all(16), children: [
           Text(firmaAllusive, style: serif(24)),
           const SizedBox(height: 8),
           Text(tr("Gli autori e le licenze dei dati, dei modelli, delle immagini e della musica usati nel gioco."),
@@ -43,7 +47,7 @@ class SchermataCrediti extends StatelessWidget {
                   Row(children: [
                     const Icon(Icons.auto_awesome_rounded, color: kOro, size: 15),
                     const SizedBox(width: 7),
-                    Expanded(child: Text(titolo, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w800))),
+                    Expanded(child: Semantics(header: true, child: Text(titolo, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w800)))),
                   ]),
                   const SizedBox(height: 5),
                   Text(testo, style: const TextStyle(color: kTesto, height: 1.4)),
@@ -59,6 +63,7 @@ class SchermataCrediti extends StatelessWidget {
             },
             child: Text(tr('Licenze dei componenti dell\'app')),
           ),
-        ])),
+          ])),
+        ]))),
       );
 }

@@ -1,3 +1,4 @@
+import 'diagnostica.dart' show Diagnostica;
 import 'dart:convert';
 import 'contenuti_lingua.dart';
 import 'dati.dart';
@@ -51,7 +52,7 @@ class PercorsoStoria {
       aggiungi(jsonDecode(
           g.prefs.getString('avventura:${g.account.codice}:${p['id']}') ??
               '{}') as Map);
-    } catch (_) {}
+    } catch (_) { Diagnostica.recuperoLocale('Lettura del segnalibro locale non riuscita'); }
     final prossima = tappe.indexWhere((t) => !lette.contains(t['enigma']));
     final capitoli = (a['capitoli'] as List? ?? []).whereType<Map>().toList();
     final c = prossima < 0

@@ -77,7 +77,7 @@ class ArchivioAffinita {
   Future<void> cancella() async {
     try {
       if (await _dir.exists()) await _dir.delete(recursive: true);
-    } catch (_) {}
+    } catch (_) { /* La cache può essere già stata rimossa dal sistema. */ }
   }
 
   /// CRC in un isolato. Funzione sincrona a parte: la closure di Isolate.run non deve portarsi dietro
@@ -99,7 +99,7 @@ class ArchivioAffinita {
           await _pulisciRighe(righe);
         }
         return j;
-      } catch (_) {}
+      } catch (_) { /* Si prova il server successivo. */ }
     }
     return null;
   }
@@ -111,7 +111,7 @@ class ArchivioAffinita {
         final nome = f.uri.pathSegments.isEmpty ? '' : f.uri.pathSegments.last;
         if (f is File && nome.startsWith('percentuali-v') && !nome.startsWith('percentuali-v2-$righe-')) await f.delete();
       }
-    } catch (_) {}
+    } catch (_) { /* La firma impedisce comunque di leggere le righe obsolete. */ }
   }
 
   /// Scarica la versione del [manifesto], la controlla e la salva. Torna i byte pronti da mettere in uso,
@@ -136,7 +136,7 @@ class ArchivioAffinita {
               if (r.statusCode == 404) return null; // il server è già passato a un'altra versione
               if (r.statusCode != 200 || r.bodyBytes.length != atteso['byte']) continue;
               if (await _crc(r.bodyBytes) == atteso['crc']) return r.bodyBytes;
-            } catch (_) {}
+            } catch (_) { /* Il ciclo ritenta il download prima di rinunciare alla parte. */ }
           }
         }
         return null;

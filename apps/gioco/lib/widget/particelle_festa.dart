@@ -1,3 +1,4 @@
+import 'ritmo_visibile.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../servizi/qualita_vfx.dart';
@@ -26,7 +27,7 @@ class ParticelleFesta extends StatelessWidget {
         valueListenable: GraficaVfx.qualita,
         builder: (context, q, _) {
           final ferma = q == QualitaVfx.eco || (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
-          return IgnorePointer(child: RepaintBoundary(child: _Particelle(tipo: tipo, colore: colore, accento: accento, qualita: q, ferma: ferma)));
+          return RitmoVisibile(child: IgnorePointer(child: RepaintBoundary(child: _Particelle(tipo: tipo, colore: colore, accento: accento, qualita: q, ferma: ferma))));
         },
       );
 }
@@ -76,7 +77,7 @@ class _ParticelleState extends State<_Particelle> {
   Widget build(BuildContext context) => CustomPaint(
         size: Size.infinite,
         painter: PittoreFesta(
-          widget.ferma || !TickerMode.of(context) ? const AlwaysStoppedAnimation(.37) : _a,
+          widget.ferma || !TickerMode.valuesOf(context).enabled ? const AlwaysStoppedAnimation(.37) : _a,
           widget.tipo,
           widget.colore,
           widget.accento,

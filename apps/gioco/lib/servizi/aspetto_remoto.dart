@@ -1,3 +1,4 @@
+import 'diagnostica.dart' show Diagnostica;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -190,7 +191,7 @@ class AspettoRemoto {
         final f = File('${_cartella!.path}/$_nomeManifesto');
         if (await f.exists()) await applica(jsonDecode(await f.readAsString()) as Map<String, dynamic>, salva: false);
       }
-    } catch (_) {}
+    } catch (_) { /* Senza cache resta il tema incluso. */ }
     unawaited(aggiorna());
   }
 
@@ -201,7 +202,7 @@ class AspettoRemoto {
       final r = await s.get('/api/aspetto', attesa: const Duration(seconds: 8));
       if (r.statusCode != 200) return;
       await applica(jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>);
-    } catch (_) {}
+    } catch (_) { /* Offline si conserva il tema già in uso. */ }
   }
 
   /// Applica un manifesto: scarica le immagini che mancano, poi rende effettive le modifiche.
@@ -236,7 +237,7 @@ class AspettoRemoto {
           final nome = f.uri.pathSegments.last;
           if (nome != _nomeManifesto && !usate.contains(nome)) await f.delete();
         }
-      } catch (_) {}
+      } catch (_) { Diagnostica.recuperoLocale('Scrittura o pulizia della cache del tema non riuscita'); }
     }
     // le immagini già in memoria vanno ricaricate dal bundle
     PaintingBinding.instance.imageCache
@@ -277,7 +278,7 @@ class AspettoRemoto {
     final f = _cartella == null ? null : File('${_cartella!.path}/$v');
     try {
       if (f != null && await f.exists()) return await f.readAsBytes();
-    } catch (_) {}
+    } catch (_) { /* Una risorsa non disponibile può essere recuperata dal pacchetto. */ }
     final s = _server;
     if (s == null) return null;
     try {

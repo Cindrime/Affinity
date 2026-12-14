@@ -1,3 +1,6 @@
+import '../widget/stato_vuoto.dart';
+import '../servizi/caso_settimana.dart';
+import '../widget/frase_giorno.dart';
 import 'dart:typed_data';
 import '../servizi/segnalibro_storie.dart';
 import 'package:flutter/material.dart';
@@ -55,6 +58,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   /// Copertina e sfondo del caso, fatti da Mira sul server (eco/copertine_casi.js). Se mancano resta la scena di sempre.
   Uint8List? _copertina, _sfondo;
   /// Il prossimo caso pronto (per mostrarne la copertina) e il caso lasciato a metà, se c'è.
+  bool _erroreVetrina = false;
   List<Map<String, dynamic>>? _vetrina = CopertineCasi.elencoNoto;
   Map<String, dynamic> _inSospeso = const {};
 
@@ -77,13 +81,30 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
 
   @override
   void dispose() {
+    _liberaSfondo();
     serviziSurrexi.removeListener(_servizi);
     // il widget Detective della Home mostra il caso in corso e i nuovi: si aggiorna all'uscita
     if (widget.casoProva == null) CopertineCasi.aggiornaWidget(g);
     super.dispose();
   }
 
+  // La libreria riusa le copertine. Lo sfondo serve soltanto nel caso aperto.
+  void _liberaSfondo() {
+    final id = _caso?.id;
+    final bytes = _sfondo;
+    if (id != null && bytes != null) _rimuoviSfondo(id, bytes);
+    _sfondo = null;
+  }
+
+  void _rimuoviSfondo(String id, Uint8List bytes) {
+    if (identical(CopertineCasi.subito(id, 'sfondo'), bytes)) {
+      CopertineCasi.dimentica(id, 'sfondo');
+    }
+    PaintingBinding.instance.imageCache.evict(MemoryImage(bytes), includeLive: false);
+  }
+
   void _lasciaSenzaRidisegno() {
+    _liberaSfondo();
     _caso = null;
     _fase = _Fase.lettura;
     _capitolo = 0;
@@ -94,11 +115,15 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   }
 
   bool _apertoDalWidget = false;
-  Future<void> _cercaProssimo() async {
+  Future<void> _cercaProssimo({bool forza = false}) async {
     if (widget.casoProva != null) return;
-    final l = await CopertineCasi.elenco(g);
+    if (forza) setState(() => _vetrina = null);
+    final l = await CopertineCasi.elenco(g, forza: forza);
     if (!mounted) return;
-    setState(() => _vetrina = l ?? const []);
+    setState(() {
+      _erroreVetrina = l == null;
+      _vetrina = l ?? const [];
+    });
     final chiesto = widget.apriCaso;
     if (chiesto == null || _apertoDalWidget || _caso != null) return;
     _apertoDalWidget = true;
@@ -160,8 +185,9 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   /// e si riprende dal riquadro «Caso in corso» (o da Storie).
   void _lascia() {
     setState(() {
+      _liberaSfondo();
       _caso = null;
-      _copertina = _sfondo = null;
+      _copertina = null;
       _fase = _Fase.lettura;
       _capitolo = 0;
       _tentativi.clear(); _aiutato.clear(); _scelte.clear(); _scartati.clear();
@@ -261,7 +287,11 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
     if (!CopertineCasi.valido(id)) return;
     for (final tipo in const ['sfondo', 'copertina']) {
       final b = await CopertineCasi.carica(g, id, tipo);
-      if (b == null || !mounted || _caso?.id != id) continue;
+      if (!mounted || _caso?.id != id) {
+        if (tipo == 'sfondo' && b != null) _rimuoviSfondo(id, b);
+        return;
+      }
+      if (b == null) continue;
       setState(() => tipo == 'sfondo' ? _sfondo = b : _copertina = b);
     }
   }
@@ -402,7 +432,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
               TestataScena(
                   arte: 'cittadella',
                   child: Row(children: [
-                    IconButton(tooltip: _dentroCaso ? tr('Torna ai casi') : tr('Indietro'),
+                    IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: _dentroCaso ? tr('Torna ai casi') : tr('Indietro'),
                         onPressed: () => _dentroCaso ? _lascia() : Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
                     Expanded(child: Text(_caso?.titolo ?? tr('Detective'), style: serif(22), overflow: TextOverflow.ellipsis)),
                     if (_caso != null && _fase == _Fase.lettura) Text('${_capitolo + 1}/${_caso!.capitoli.length}  ', style: const TextStyle(color: kSmorto)),
@@ -472,17 +502,6 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
     final chiusi = [for (final x in elenco) if (!giocati.contains(x['id']) && chiuso(x) != null) x];
     final letti = [for (final x in elenco) if (giocati.contains(x['id'])) x];
     final libri = <Widget>[
-      if (sospeso != null)
-        LibroCaso(
-          gioco: g,
-          id: idSospeso,
-          titolo: (sospeso['titolo'] ?? '').toString(),
-          nastro: tr('In corso · {n}/{tot}', {
-            'n': ((_inSospeso['capitolo'] as int?) ?? 0) + 1,
-            'tot': (sospeso['capitoli'] as List?)?.length ?? 4,
-          }),
-          onTap: _riprendi,
-        ),
       for (var i = 0; i < nuovi.length; i++)
         LibroCaso(gioco: g, id: nuovi[i]['id']?.toString(), titolo: (nuovi[i]['titolo'] ?? '').toString(),
             nastro: i == 0 ? tr('Nuovo') : null, onTap: () => _apri(nuovi[i])),
@@ -498,11 +517,56 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       final colonne = v.maxWidth > 560 ? 3 : 2;
       final larghezza = (v.maxWidth - 40 - spazio * (colonne - 1)) / colonne;
       return ListView(padding: const EdgeInsets.fromLTRB(20, 18, 20, 30), children: [
+        if (sospeso != null)
+          Padding(padding: const EdgeInsets.only(bottom: 20), child: RiquadroCaso(
+            gioco: g,
+            id: idSospeso,
+            titolo: (sospeso['titolo'] ?? '').toString(),
+            azione: tr('Riprendi'),
+            etichetta: tr('In corso · {n}/{tot}', {
+              'n': ((_inSospeso['capitolo'] as int?) ?? 0) + 1,
+              'tot': (sospeso['capitoli'] as List?)?.length ?? 4,
+            }),
+            onTap: _riprendi,
+          )),
+        if (elenco.isNotEmpty || sospeso != null)
+          ContenutoDelGiorno<CasoSettimana>(
+            carica: (lingua, _) => casoSettimana((via) async {
+              final r = await g.server.get(via, attesa: const Duration(seconds: 6));
+              return (stato: r.statusCode, dati: r.bodyBytes);
+            }, lingua),
+            builder: (caso) {
+              if (caso == null || caso.id == idSospeso) return const SizedBox.shrink();
+              final trovati = elenco.where((x) => x['id'] == caso.id);
+              if (trovati.isEmpty || chiuso(trovati.first) != null) {
+                return const SizedBox.shrink();
+              }
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 20),
+                child: RiquadroCaso(
+                  gioco: g, id: caso.id, titolo: caso.titolo,
+                  etichetta: tr('Caso della settimana'),
+                  azione: tr('Apri'),
+                  onTap: () => _apri(trovati.first),
+                ),
+              );
+            },
+          ),
         if (_vetrina == null && sospeso == null)
-          const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: CircularProgressIndicator(color: kOro)))
+          Padding(padding: const EdgeInsets.only(top: 60), child: Column(children: [
+            const CircularProgressIndicator(color: kOro),
+            const SizedBox(height: 12),
+            Text(tr('Caricamento…'), style: const TextStyle(color: kSmorto)),
+          ]))
+        else if (_erroreVetrina && libri.isEmpty && sospeso == null)
+          ErroreCaricamento(tr('Errore del server.'), riprova: () => _cercaProssimo(forza: true))
+        else if (libri.isEmpty && sospeso == null)
+          StatoVuoto(arte: 'carta_detective',
+            frase: soloItaliano ? tr('I casi della vetrina sono per ora disponibili solo in italiano.') : tr('Nessun caso disponibile.'),
+            azione: tr('Riprova'), onTap: () => _cercaProssimo(forza: true))
         else
           Wrap(spacing: spazio, runSpacing: 24, children: [for (final l in libri) SizedBox(width: larghezza, child: l)]),
-        if (soloItaliano)
+        if (soloItaliano && libri.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 16),
             child: Text(tr('I casi della vetrina sono per ora disponibili solo in italiano.'),

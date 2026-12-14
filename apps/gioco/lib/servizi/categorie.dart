@@ -1,3 +1,4 @@
+import 'diagnostica.dart' show Diagnostica;
 import 'dart:convert';
 import 'catalogo_categorie_5a.dart';
 import 'package:flutter/material.dart';
@@ -22,14 +23,14 @@ class Categorie {
     final c = Categorie();
     try {
       c._leggi(jsonDecode(await rootBundle.loadString('assets/dati/categorie.json', cache: false)) as Map<String, dynamic>);
-    } catch (_) {}
+    } catch (_) { Diagnostica.recuperoLocale('Caricamento delle categorie incluse non riuscito'); }
     try {
       final s = prefs.getString(_chiave);
       if (s != null) {
         final t = leggiTassonomia(jsonDecode(s), locale: true);
         if (t != null) c._unisci(t);
       }
-    } catch (_) {}
+    } catch (_) { /* Si conserva la tassonomia già caricata. */ }
     return c;
   }
 
@@ -59,7 +60,7 @@ class Categorie {
       if (t == null || t.isEmpty) return;
       _unisci(t);
       await prefs.setString(_chiave, jsonEncode({'version': 1, 'tassonomia': t}));
-    } catch (_) {}
+    } catch (_) { /* Si conserva la tassonomia già caricata. */ }
   }
 
   /// Categoria e sottocategoria di un enigma: quelle scelte da Surrexi, altrimenti quelle del catalogo.

@@ -129,7 +129,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
       if (_conVideo) {
         try {
           visto = await g.guardaVideoPremio();
-        } catch (_) {}
+        } catch (_) { /* Il ramo successivo mostra il messaggio di video non disponibile. */ }
       }
       if (!visto) {
         if (mounted) setState(() { _gira = false; _errore = true; _esito = tr('Video non disponibile ora. Riprova tra poco.'); });
@@ -216,7 +216,9 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
           child: SafeArea(
             child: LayoutBuilder(builder: (context, constraints) {
               final lato = math.min(constraints.maxWidth - 28, constraints.maxHeight * .53).clamp(280.0, 390.0).toDouble();
-              return Column(children: [
+              return SingleChildScrollView(child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 4, 16, 0),
                   child: Row(children: [
@@ -230,7 +232,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                 Text(_conVideo ? (_gratisOggi ? tr('Giro con video disponibile') : tr('Prossimo giro con video domani'))
                     : (_gratisOggi ? tr('Giro gratuito disponibile') : tr('Prossimo giro gratuito domani')),
                   textAlign: TextAlign.center, style: const TextStyle(color: kCiano, fontSize: 13)),
-                Expanded(
+                SizedBox(height: lato + 38,
                   child: Center(
                     child: SizedBox(
                       width: lato + 20, height: lato + 38,
@@ -268,7 +270,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                   ),
                 ),
                 AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 320),
+                  duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 320),
                   child: _esito == null
                     ? Container(
                         key: const ValueKey('invito'),
@@ -299,9 +301,9 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                     const SizedBox(width: 12),
                     Expanded(child: _AzioneRuota(
                       icona: Icons.auto_awesome_rounded,
-                      titolo: tr('50 MONETE'),
+                      titolo: tr('Costo: 50 monete'),
                       dettaglio: _p.monete >= 50 ? tr('Gira ancora') : tr('Monete insufficienti'),
-                      evidenza: true,
+                      evidenza: !_gratisOggi && _p.monete >= 50,
                       onTap: !_gira && _p.monete >= 50 ? () => _giro(gratis: false) : null,
                     )),
                   ]),
@@ -317,7 +319,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                   )
                 else
                   const SizedBox(height: 18),
-              ]);
+              ])));
             }),
           ),
         ),
@@ -351,10 +353,9 @@ class _AzioneRuota extends StatelessWidget {
             Icon(icona, color: evidenza ? const Color(0xFFFFDA83) : kCiano, size: 27),
             const SizedBox(width: 8),
             Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
-                child: Text(titolo, maxLines: 1, style: const TextStyle(color: kTesto, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: .5))),
+                Text(titolo, style: const TextStyle(color: kTesto, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: .5)),
               const SizedBox(height: 2),
-              Text(dettaglio, maxLines: 2, overflow: TextOverflow.ellipsis,
+              Text(dettaglio,
                 style: const TextStyle(color: kSmorto, fontSize: Scala.minima)),
             ])),
           ]),

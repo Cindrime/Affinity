@@ -153,7 +153,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
         Wrap(spacing: 8, runSpacing: 4, children: [
           for (final (codice, titolo) in [(false, tr('Crea stanza')), (true, tr('Entra con codice'))])
             ChoiceChip(label: Text(titolo), selected: _conCodice == codice,
-              onSelected: (_) => setState(() => _conCodice = codice)),
+              onSelected: (_) => setState(() { _conCodice = codice; _errore = null; })),
         ]),
         const SizedBox(height: 12),
         if (!_conCodice) ...[
@@ -168,25 +168,24 @@ class _SchermataStanzeState extends State<SchermataStanze> {
         ] else ...[
         Text(tr('Codice della stanza'), style: serif(18)),
         const SizedBox(height: 6),
-        Row(children: [
-          Expanded(
-            child: TextField(
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            TextField(
               controller: _codice,
+              onChanged: (_) { if (_errore != null) setState(() => _errore = null); },
+              onSubmitted: (_) => _entra(),
               keyboardType: TextInputType.number,
               maxLength: 5,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               style: const TextStyle(color: kTesto, fontSize: 20, letterSpacing: 6),
               decoration: InputDecoration(
-                counterText: '',
                 hintText: '00000',
                 filled: true,
                 fillColor: const Color(0xFF15122C),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
-          ),
-          const SizedBox(width: 8),
-          SizedBox(width: 110, child: PulsanteOro(tr('Entra'), altezza: 50, dimensione: 15, onTap: _entra)),
+          const SizedBox(height: 8),
+          PulsanteOro(tr('Entra'), altezza: 50, dimensione: 15, onTap: _entra),
         ]),
         ],
       ]);

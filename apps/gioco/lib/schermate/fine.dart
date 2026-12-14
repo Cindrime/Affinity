@@ -1,3 +1,5 @@
+import '../servizi/frase_giorno.dart' show dataRoma;
+import '../servizi/aspetto_remoto.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../servizi/effetti.dart';
 import '../servizi/disponibilita_aethra.dart';
@@ -168,7 +170,7 @@ class _Fine extends StatelessWidget {
               ]))),
           const SizedBox(height: 10),
           if (p.risolta)
-            TitoloVittoria(testo: e.parola.toUpperCase(), stile: serif(34), vittoria: sceltaCosmetica(g.progressi, 'vittorie'))
+            TitoloVittoria(testo: e.parola.toUpperCase(), stile: serif(34), vittoria: MediaQuery.disableAnimationsOf(context) ? null : sceltaCosmetica(g.progressi, 'vittorie'))
           else
             Text(e.parola.toUpperCase(),
                 style: serif(34).copyWith(shadows: const [Shadow(color: Color(0xFFBB7DFF), blurRadius: 18)])),
@@ -266,10 +268,10 @@ class _Fine extends StatelessWidget {
           _Racconto(p: p, g: g),
           if (p.modo == Modo.daily) _ClassificaDaily(p: p, g: g),
           const SizedBox(height: 12),
-          Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+          Wrap(alignment: WrapAlignment.spaceEvenly, spacing: 12, runSpacing: 8, children: [
             _Dato(tr('Tentativi'), '${p.tentativi.length}'),
-            _Dato(tr('Indizi'), '${p.indiziUsati}/${p.indiziTotali}'),
-            _Dato('XP', '+${r.esperienza}'),
+            _Dato(tr('Indizi usati'), '${p.indiziUsati}/${p.indiziTotali}'),
+            if (!senzaPremi) _Dato(tr('Punti esperienza'), '+${r.esperienza}'),
             if (p.comboMassima >= 2) _Dato(tr('Combo'), '×${p.comboMassima + 1}'),
           ]),
 
@@ -313,7 +315,8 @@ class _Fine extends StatelessWidget {
         ]),
           ),
         ),
-        if (p.risolta) Positioned.fill(child: EffettoVittoriaAnimato.di(cosmetico('effetti', g.progressi.effetto))),
+        if (p.risolta && !MediaQuery.disableAnimationsOf(context))
+          Positioned.fill(child: EffettoVittoriaAnimato.di(cosmetico('effetti', g.progressi.effetto))),
           ]),
         ),
       ),
@@ -480,15 +483,33 @@ class _ClassificaDaily extends StatefulWidget {
 }
 
 class _ClassificaDailyState extends State<_ClassificaDaily> {
-  late final Future<Map<String, dynamic>?> _esito = widget.g.esitoDaily(widget.p);
+  final _giorno = dataRoma(DateTime.now());
+  late Future<Map<String, dynamic>?> _esito = widget.g.esitoDaily(widget.p);
+  bool _scaduta = false;
+
+  void _riprova() {
+    // La classifica registra il primo esito del giorno. Mai reinviare ieri per oggi.
+    if (dataRoma(DateTime.now()) != _giorno) {
+      setState(() => _scaduta = true);
+      return;
+    }
+    setState(() { _esito = widget.g.esitoDaily(widget.p); });
+  }
 
   @override
   Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>?>(
         future: _esito,
         builder: (_, s) {
+          if (s.connectionState != ConnectionState.done) {
+            return Text(tr('Caricamento…'), style: const TextStyle(color: kTesto));
+          }
+          if (_scaduta) return Text(tr('Riprova domani'), style: const TextStyle(color: kTesto));
           final j = s.data;
-          if (j == null) return const SizedBox.shrink();
+          if (j == null || j['su'] is! int) {
+            return ErroreCaricamento("${tr('Classifica')} · ${tr('Errore del server.')}", riprova: _riprova);
+          }
           final pos = j['posizione'], su = j['su'];
+          final totale = int.tryParse('$su') ?? 0;
           final primi = [for (final x in j['primi'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
           return Container(
             margin: const EdgeInsets.only(top: 10),
@@ -503,7 +524,7 @@ class _ClassificaDailyState extends State<_ClassificaDaily> {
                   (j['sospetto'] as String? ?? '').isNotEmpty
                       ? tr('Risultato non in classifica: {sospetto}', {'sospetto': j['sospetto']})
                       : pos == null
-                          ? tr('Classifica del Daily: {su} giocatori oggi', {'su': su})
+                          ? trN(totale, 'Classifica del Daily: {su} giocatore oggi', 'Classifica del Daily: {su} giocatori oggi', {'su': Lingua.numero(totale)})
                           : tr('Oggi sei {pos}° su {su}{testo}', {'pos': pos, 'su': su, 'testo': j['ripetuta'] == true ? tr(' (conta la prima partita)') : ''}),
                   style: const TextStyle(color: kCiano, fontSize: 14, fontWeight: FontWeight.w700)),
               for (var i = 0; i < primi.length && i < 3; i++)
@@ -619,7 +640,9 @@ class _RaccontoState extends State<_Racconto> {
         tr('Allusive · Daily {testo}', {'testo': p.risolta ? 'risolto' : tr('non risolto')}),
         tr('{tentativi} tentativi · {indiziUsati} indizi', {'tentativi': p.tentativi.length, 'indiziUsati': p.indiziUsati}),
         ...righe,
-        _linkSfida(p.enigma),
+        linkSchedaDaily(attiva: AspettoRemoto.funzione('scheda_daily'),
+            lingua: Lingua.codice.value, id: p.enigma.id, risolta: p.risolta,
+            indizi: p.indiziUsati) ?? _linkSfida(p.enigma),
       ].join('\n');
     }
     final e = p.enigma;
@@ -656,7 +679,7 @@ class _RaccontoState extends State<_Racconto> {
           ),
           Builder(
             builder: (b) => IconButton(
-              tooltip: tr('Condividi'),
+              tooltip: "${tr('Condividi')} · ${tr('IL TUO PERCORSO')}",
               onPressed: () => condividi(b, _condiviso),
               icon: const Icon(Icons.ios_share, color: kCiano, size: 21),
             ),

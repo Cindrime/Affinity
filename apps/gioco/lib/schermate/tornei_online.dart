@@ -14,9 +14,45 @@ import '../widget/scena_destinazione.dart';
 import '../servizi/aspetto_remoto.dart';
 import '../servizi/lingua.dart';
 
+part 'tornei_righe.dart';
+
+String? _statoFascia(Map dati) {
+  final testo = dati['statoTesto'];
+  return testo is String && testo.trim().isNotEmpty ? testo.trim() : null;
+}
+
+class DettaglioFascia extends StatelessWidget {
+  final Map dati;
+  final bool vuota;
+  final bool mostraFuso;
+  const DettaglioFascia(this.dati, {super.key, this.vuota = false, this.mostraFuso = false});
+
+  @override
+  Widget build(BuildContext context) {
+    if (dati['attivo'] == false || dati['errore'] != null) return const SizedBox.shrink();
+    final stato = _statoFascia(dati);
+    if (vuota) return Text(stato ?? tr('Le prossime fasce saranno disponibili lunedì.'));
+    final inizio = DateTime.tryParse(dati['inizio'].toString())?.toLocal();
+    if (inizio == null) return const SizedBox.shrink();
+    final orario = _formattaFinale(inizio);
+    final tabelloni = dati['tabelloni'];
+    final iscritti = tabelloni is List ? tabelloni.whereType<Map>()
+        .map((t) => t['posti']).whereType<int>().fold<int>(0, (a, b) => a + b) : null;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(iscritti == null ? orario : tr('{f} · {t} iscritti', {'f': orario, 't': iscritti})),
+      if (mostraFuso)
+        Text(tr('Ora locale del telefono ({fuso})', {'fuso': inizio.timeZoneName})),
+      if (stato != null) Text(stato, style: const TextStyle(color: kOroChiaro)),
+    ]);
+  }
+}
+
 String _dataFinale(dynamic valore) {
   final d = DateTime.tryParse(valore.toString())?.toLocal();
-  if (d == null) return '';
+  return d == null ? '' : _formattaFinale(d);
+}
+
+String _formattaFinale(DateTime d) {
   String due(int n) => n.toString().padLeft(2, '0');
   return '${due(d.day)}/${due(d.month)}/${d.year} · ${due(d.hour)}:${due(d.minute)}';
 }
@@ -226,37 +262,11 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     await _carica();
   }
 
-  Widget _qualificazioni() {
-    final q = _dati?['circuito_annuale']?['qualifica'] as Map?;
-    if (q == null) return const SizedBox.shrink();
-    final fasce = (q['fasce'] as List? ?? const []).whereType<Map>().toList();
-    final scelto = (_dati?['tornei'] as List? ?? const []).whereType<Map>()
-      .where((t) => t['id'] == q['scelta']).firstOrNull;
-    final quota = (q['quota'] as num).toInt();
-    final puoCambiare = scelto == null || scelto['stato'] == 'iscrizioni';
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Divider(),
-      Text(tr('Qualificazioni settimanali'), style: serif(19)),
-      if (scelto != null)
-        Text(tr('Il tuo torneo · {scelto}', {'scelto': _dataFinale(scelto['iscrizioniFino'])})),
-      if (scelto == null && fasce.isEmpty)
-        Text(tr('Le prossime fasce saranno disponibili lunedì.')),
-      if (scelto != null)
-        TextButton(onPressed: () => _apri(Map<String,dynamic>.from(scelto)),
-          child: Text(scelto['stato'] == 'in_corso' ? tr('Rientra nella qualificazione') : tr('Apri il tuo torneo'))),
-      if (puoCambiare && fasce.isNotEmpty)
-        PulsanteOro(scelto == null ? tr('Scegli quando giocare') : tr('Cambia fascia'),
-          onTap: _occupato ? null : () => _scegliQualificazione(fasce, quota, scelto)),
-    ]);
-  }
-
   Future<void> _scegliQualificazione(List<Map> fasce, int quota, Map? scelto) async {
     final fascia = await showDialog<Map>(context: context, builder: (c) => SimpleDialog(
       title: Text(scelto != null ? tr('Cambia fascia') : quota == 0 ? tr('Ingresso gratuito conquistato') : tr('Ingresso · {quota} monete', {'quota': quota})),
       children: [for (final f in fasce)
-        SimpleDialogOption(onPressed: () => Navigator.pop(c, f), child: Text(
-          tr('{f} · {t} iscritti', {'f': _dataFinale(f['inizio']), 't': (f['tabelloni'] as List).fold<int>(0, (n,t) => n + (t['posti'] as int))}),
-        )),
+        SimpleDialogOption(onPressed: () => Navigator.pop(c, f), child: DettaglioFascia(f, mostraFuso: identical(f, fasce.first))),
       ],
     ));
     if (fascia == null || !mounted || _occupato) return;
@@ -455,7 +465,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
         Row(children: [
           const Icon(Icons.stars_rounded, color: Color(0xFFFFD978), size: 25),
           const SizedBox(width: 8),
-          Text(tr('Circuito annuale'), style: serif(19, color: kOroTitolo)),
+          Expanded(child: Text(tr('Circuito annuale'), style: serif(19, color: kOroTitolo))),
         ]),
         const SizedBox(height: 7),
         Text(tr('Puoi giocare una qualificazione a settimana. Il vincitore guadagna un ticket e il prossimo ingresso gratuito. Con 4 ticket puoi entrare nella finale del circuito.'),
@@ -528,7 +538,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
             const SizedBox(width: 8),
             SizedBox(
                 width: 96,
-                child: PulsanteOro(tr('Entra'), altezza: 42, dimensione: 15,
+                child: PulsanteOro(tr('Entra'), altezza: 48, dimensione: 15,
                     onTap: _occupato ? null : () => _entra(const {}, codice: _codice.text.trim().toUpperCase()))),
           ]),
         ])),
@@ -552,8 +562,10 @@ class _TorneiOnlineState extends State<TorneiOnline> {
           ]),
           if (capienze.isNotEmpty)
             DropdownButton<int>(
+              isExpanded: true,
               value: capienze.contains(_posti) ? _posti : capienze.first, dropdownColor: const Color(0xFF241C4A),
-              items: [for (final p in capienze) DropdownMenuItem(value: p, child: Text('$p partecipanti'))],
+              items: [for (final p in capienze) DropdownMenuItem(value: p, child: FittedBox(
+                fit: BoxFit.scaleDown, child: Text(trN(p, '{n} partecipante', '{n} partecipanti'))))],
               onChanged: (v) => setState(() => _posti = v ?? _posti),
             ),
           if (_visibilita == 'pubblico') Wrap(spacing: 8, children: [
@@ -631,7 +643,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
       on FormatException { widget.gioco.prefs.remove(_chiaveInvio); }
     }
     _aggiorna();
-    _timer = Timer.periodic(const Duration(seconds: 4), (_) { if (Ritmo.inPrimoPiano) _aggiorna(); });
+    _timer = Timer.periodic(const Duration(seconds: 4), (_) { if (Ritmo.inPrimoPiano && ModalRoute.isCurrentOf(context) == true) _aggiorna(); });
   }
 
   @override
@@ -644,14 +656,18 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
   Future<void> _aggiorna() async {
     if (_letturaTorneo || _occupato) return;
     _letturaTorneo = true;
+    if (_t == null && _errore != null) setState(() => _errore = null);
     final versione = _versioneRichiesta;
     final (j, e) = await widget.gioco.account.acc('torneo-stato', {'id': widget.id});
     _letturaTorneo = false;
     if (!mounted || _occupato || versione != _versioneRichiesta) return;
     setState(() {
-      _errore = e;
-      if (j != null) {
-        _t = Map<String, dynamic>.from(j['torneo'] as Map);
+      final dati = j?['torneo'];
+      if (dati is Map && dati['stato'] is String) {
+        _errore = null;
+        _t = Map<String, dynamic>.from(dati);
+      } else {
+        _errore = e ?? tr('Errore del server.');
       }
     });
     if (_t?['stato'] == 'concluso' || _t?['stato'] == 'annullato') {
@@ -952,6 +968,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
         for (final (i, voce) in voci.indexed)
           Expanded(child: Semantics(
             button: true, selected: _scheda == i, label: voce, excludeSemantics: true,
+            onTap: () => setState(() => _scheda = i),
             child: InkWell(
               borderRadius: BorderRadius.circular(11),
               onTap: () => setState(() => _scheda = i),
@@ -960,7 +977,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
                 constraints: const BoxConstraints(minHeight: 44),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: _scheda == i ? kOro : Colors.transparent, borderRadius: BorderRadius.circular(11)),
-                child: Text(voce, maxLines: 1, overflow: TextOverflow.ellipsis,
+                child: Text(voce, textAlign: TextAlign.center,
                     style: TextStyle(color: _scheda == i ? const Color(0xFF2A1D05) : kSmorto, fontWeight: _scheda == i ? FontWeight.w700 : FontWeight.w400, fontSize: 15)),
               ),
             ),
@@ -1119,47 +1136,6 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
           ],
         ])),
     ];
-  }
-
-  /// I motivi arrivano dal server in italiano (eco/serie_torneo.js): qui diventano frasi tradotte.
-  static String _motivoSfida(String motivo) => switch (motivo) {
-    'vittorie nella serie' => tr('vittorie nella serie'),
-    'abbandono del torneo' => tr('abbandono del torneo'),
-    'meno indizi totali' => tr('meno indizi totali'),
-    'meno tentativi totali' => tr('meno tentativi totali'),
-    'meno tempo totale' => tr('meno tempo totale'),
-    'parità completa: ordine di iscrizione' => tr('parità completa: ordine di iscrizione'),
-    _ => motivo,
-  };
-
-  Widget _rigaSfida(Map s, String? io) {
-    final a = s['a']?.toString() ?? '—', b = s['b']?.toString() ?? '—';
-    final vincitore = s['vincitore']?.toString();
-    final mia = a == io || b == io;
-    TextStyle stile(String nome) => TextStyle(
-        color: vincitore == null ? kTesto : vincitore == nome ? kOroChiaro : kSmorto,
-        fontWeight: vincitore == nome || nome == io ? FontWeight.w700 : FontWeight.w400, fontSize: 15);
-    final dettagli = [
-      if (s['limite'] != null) tr('Enigma {manche}/{limite}', {'manche': s['manche'], 'limite': s['limite']}),
-      if ((s['spareggio'] as num? ?? 0) > 0) tr('spareggio'),
-      if (vincitore != null && s['motivo'] != null && s['motivo'] != 'bye') _motivoSfida(s['motivo'].toString()),
-    ];
-    return Container(
-      margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: mia ? .09 : .04), borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: mia ? kCiano.withValues(alpha: .5) : Colors.transparent)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          Expanded(child: Text(a, style: stile(a), overflow: TextOverflow.ellipsis)),
-          Text(s['limite'] != null ? '${s['vinteA']} – ${s['vinteB']}' : tr('contro'), style: const TextStyle(color: kSmorto)),
-          Expanded(child: Text(b, style: stile(b), textAlign: TextAlign.end, overflow: TextOverflow.ellipsis)),
-        ]),
-        if (dettagli.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4),
-            child: Text(dettagli.join(' · '), style: const TextStyle(color: kSmorto, fontSize: 13), textAlign: TextAlign.center)),
-      ]),
-    );
   }
 
   // --- Scheda «Regole»: 4 riquadri, uno si apre con la spiegazione completa
@@ -1341,8 +1317,10 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
         title: Text(t?['mondiale'] == true ? tr('Torneo mondiale') : t?['finaleCircuito'] == true ? tr('Finale del circuito') : tr('Torneo'), style: serif(21)),
         actions: [if (t != null && t['iscritto'] == true && (t['stato'] == 'iscrizioni' || t['stato'] == 'in_corso')) TextButton(onPressed: _occupato ? null : _esci, child: Text(tr('Esci')))],
       ),
-      body: Cosmo(scena: 'torneo', child: t == null
-          ? (_errore != null ? ErroreCaricamento(_errore!, riprova: _aggiorna) : const Center(child: CircularProgressIndicator(color: kOro)))
+      body: Cosmo(scena: 'torneo', child: SafeArea(top: false, child: t == null
+          ? Center(child: _errore != null
+              ? SingleChildScrollView(child: ErroreCaricamento(_errore!, riprova: _aggiorna))
+              : Text(tr('Caricamento…'), style: const TextStyle(color: kTesto)))
           : ListView(padding: const EdgeInsets.all(14), children: [
               if (_errore != null) ErroreCaricamento(_errore!, riprova: _aggiorna),
               _testata(t),
@@ -1354,7 +1332,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
                 for (final w in switch (_scheda) { 0 => _schedaGioca(t), 1 => _schedaClassifica(t), _ => _schedaRegole(t) })
                   Padding(padding: const EdgeInsets.only(bottom: 12), child: w),
               ],
-            ])),
+            ]))),
     );
   }
 }

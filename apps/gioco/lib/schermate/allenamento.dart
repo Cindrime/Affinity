@@ -170,6 +170,12 @@ class _AllenamentoState extends State<Allenamento> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.enigma.indizi.isEmpty) {
+      return Scaffold(body: SafeArea(child: ListView(padding: const EdgeInsets.all(16), children: [
+        Text(tr("Enigma non disponibile su questo telefono: aggiorna l'app.")),
+        TextButton(onPressed: widget.esci, child: Text(tr('Salta'))),
+      ])));
+    }
     final fine = partita.risolta || svelata;
     final t = partita.tentativi.lastOrNull;
     // schermi bassi (iPhone SE) o testo grande: orbe e tasti più bassi, così la frase di Surrexi si vede senza scorrere
@@ -180,14 +186,17 @@ class _AllenamentoState extends State<Allenamento> {
             lettura: true,
             child: SafeArea(
                 child: Column(children: [
-              ListTile(
-                  title: Text(widget.titolo, style: serif(21)),
-                  trailing: TextButton(
-                      onPressed: widget.esci, child: Text(tr('Salta')))),
               Expanded(
                   child: ListView(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       children: [
+                    ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(widget.titolo, style: serif(21)),
+                        trailing: Tooltip(
+                            message: "${tr('Salta')} · ${widget.titolo}",
+                            child: TextButton(
+                            onPressed: widget.esci, child: Text(tr('Salta'))))),
                     Center(
                         child: OrbAffinita(
                             percentuale: t?.percentuale ?? 0,
@@ -262,7 +271,7 @@ class _AllenamentoState extends State<Allenamento> {
                           onCancella: () => setState(() {
                                 if (parola.isNotEmpty)
                                   parola =
-                                      parola.substring(0, parola.length - 1);
+                                      String.fromCharCodes(parola.runes.take(parola.runes.length - 1));
                               }),
                           onInvio: invia),
                     ])),

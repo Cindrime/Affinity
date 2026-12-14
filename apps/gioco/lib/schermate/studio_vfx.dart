@@ -25,11 +25,11 @@ class _StudioVfxState extends State<StudioVfx> {
   @override
   Widget build(BuildContext context) => Scaffold(body: Cosmo(scena: 'osservatorio', child: SafeArea(child: ListView(
     padding: const EdgeInsets.all(14), children: [
-      TestataScena(arte: 'osservatorio', child: Row(children: [IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOro)), Expanded(child: Text(tr('Studio VFX'), style: serif(24)))])),
+      TestataScena(arte: 'osservatorio', child: Row(children: [IconButton(tooltip: tr('Indietro'), style: IconButton.styleFrom(minimumSize: const Size.square(48)), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOro)), Expanded(child: Text(tr('Studio VFX'), style: serif(24)))])),
       Text(tr('Anteprime locali · nessun premio o risultato registrato'), style: TextStyle(color: kSmorto)),
       const SizedBox(height: 12),
       Pannello(child: Column(children: [
-        Text(tr('Nucleo energetico'), style: serif(20)),
+        Semantics(header: true, child: Text(tr('Nucleo energetico'), style: serif(20))),
         OrbAffinita(percentuale: _pct, parola: tr('Anteprima'), dimensione: 144, evento: _evento, sequenza: _seq),
         Wrap(spacing: 6, runSpacing: 4, children: [
           for (final (e, nome, valore) in [(EventoVfx.indizio, tr('Indizio'), 55.0), (EventoVfx.freddo, tr('Freddo'), 15.0), (EventoVfx.vicino, tr('Vicino'), 86.0), (EventoVfx.soluzione, tr('Soluzione'), 100.0), (EventoVfx.perfetto, tr('Perfetto'), 100.0)])
@@ -38,7 +38,7 @@ class _StudioVfxState extends State<StudioVfx> {
       ])),
       const SizedBox(height: 12),
       Pannello(child: Column(children: [
-        Text(tr('Portali delle rarità'), style: serif(20)),
+        Semantics(header: true, child: Text(tr('Portali delle rarità'), style: serif(20))),
         SizedBox(height: 210, child: Stack(fit: StackFit.expand, children: [
           PortalePremio(key: ValueKey(_seqPremio), rarita: _rarita, colore: _colore),
           Center(child: Icon(Icons.auto_awesome, size: 68, color: _colore)),
@@ -50,10 +50,10 @@ class _StudioVfxState extends State<StudioVfx> {
       ])),
       const SizedBox(height: 12),
       Pannello(child: Column(children: [
-        Text(tr('Personaggi'), style: serif(20)),
+        Semantics(header: true, child: Text(tr('Personaggi'), style: serif(20))),
         SizedBox(height: 210, child: Center(child: RitrattoVivo(id: _personaggio, stato: _stato, battuta: _battuta))),
         Wrap(spacing: 6, children: [for (final id in personaggiVivi) ChoiceChip(label: Text(id == 'aehtra' ? 'SURREXI' : id.toUpperCase(), style: const TextStyle(fontFamily: 'AffinitySans')), selected: _personaggio == id, onSelected: (_) => setState(() => _personaggio = id))]),
-        Wrap(spacing: 6, children: [for (final s in StatoVivo.values) ActionChip(label: Text(s.name, style: const TextStyle(fontFamily: 'AffinitySans')), onPressed: () => setState(() { _stato = s; if (s == StatoVivo.parla) { _battuta++; } else { _battuta = 0; } }))]),
+        Wrap(spacing: 6, children: [for (final s in StatoVivo.values) ActionChip(label: Text(tr(s.name), style: const TextStyle(fontFamily: 'AffinitySans')), onPressed: () => setState(() { _stato = s; if (s == StatoVivo.parla) { _battuta++; } else { _battuta = 0; } }))]),
       ])),
     ],
   ))));

@@ -1275,15 +1275,15 @@ export class Raccolta extends DurableObject {
     for (const id of attese) await this.preparaProposta(id);
     return { riprovate: attese.length };
   }
-  async riempiCodaDaily(usati, tema = temaSettimana()) {
+  async riempiCodaDaily(usati, tema, candidati, archivio) {
     const st = this.ctx.storage, coda = [];
-    for (const x of (await st.get("dyCoda")) || []) {
+    for (const x of candidati) {
       if (usati.has(x)) continue;
       const v = await st.get("q:" + String(+String(x).replace("aehtra-", "")).padStart(9, "0"));
       if (EcoR.completoIn6(v)) coda.push(x); // solo enigmi in tutte e 6 le lingue
     }
     if (coda.length >= 3) return coda;
-    const m = await st.list({ prefix: "q:" }), nuovi = [], vecchi = [], temaNuovi = [], temaVecchi = [], ris = await EcoR.idsRiservati(st);
+    const m = await archivio.enigmi(), nuovi = [], vecchi = [], temaNuovi = [], temaVecchi = [], ris = await archivio.riservati();
     for (const [, v] of m) {
       if (v.stato !== "ok" || usati.has(v.id) || coda.includes(v.id) || ris.has(v.id)) continue;
       if (!internazionale(v) || !EcoR.completoIn6(v)) continue; // il Daily è uguale in tutte le lingue (e c'è in tutte e 6)
@@ -1374,19 +1374,28 @@ export class Raccolta extends DurableObject {
   // bastano meno scoperte per accendere una parola, così la mappa non sembra vuota.
   // Giocatori diversi negli ultimi 7 giorni: meno di 20 → 2, meno di 100 → 3, poi SOGLIA_MAPPA.
   async sogliaMappa() {
-    if (this._sogliaMappa && Date.now() - this._sogliaMappa.t < 600000) return this._sogliaMappa.v;
-    const st = this.ctx.storage, chi = new Set();
+    return (await this.statisticheMappa()).soglia;
+  }
+  async statisticheMappa(conSettimana = false) {
+    const ora = Date.now(), st = this.ctx.storage;
+    const chiave = "mw:" + settimana(new Date(ora));
+    if (this._sogliaMappa && ora - this._sogliaMappa.t < 600000) {
+      return { soglia: this._sogliaMappa.v, trovate: conSettimana ? (await st.get(chiave)) || 0 : 0 };
+    }
+    const giorni = Array.from({ length: 7 }, (_, i) => "st:" + new Date(ora - i * 86400000).toISOString().slice(0, 10));
+    const dati = await st.get(conSettimana ? [...giorni, chiave] : giorni);
+    const chi = new Set();
     let anonime = 0;
-    for (let i = 0; i < 7; i++) {
-      const s = await st.get("st:" + new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
+    for (const giorno of giorni) {
+      const s = dati.get(giorno);
       if (!s) continue;
       for (const g of s.g || []) chi.add(g);
       anonime = Math.max(anonime, +s.a || 0);
     }
     const n = chi.size + Math.min(anonime, 50);
     const v = n < 20 ? 2 : n < 100 ? 3 : SOGLIA_MAPPA;
-    this._sogliaMappa = { t: Date.now(), v };
-    return v;
+    this._sogliaMappa = { t: ora, v };
+    return { soglia: v, trovate: dati.get(chiave) || 0 };
   }
   // difficoltà di tutte le parole (cache di un'ora nello storage)
   async difficolta(subito) {
@@ -1864,15 +1873,22 @@ export class Raccolta extends DurableObject {
       if (slot?.valore) return Response.json(slot.valore);
       let id = await st.get("dy:" + g);
       if (!id) {
-        const usati = new Set((await st.get("dyUsati")) || []);
+        const stato = await st.get(["dyUsati", "dyCoda"]);
+        const usati = new Set(stato.get("dyUsati") || []);
+        // Le due selezioni modificano solo la coda. Riusa gli elenchi nella singola richiesta.
+        let enigmi, riservati;
+        const archivio = {
+          enigmi: () => enigmi ??= st.list({ prefix: "q:" }),
+          riservati: () => riservati ??= EcoR.idsRiservati(st),
+        };
         const tema = temaSettimana();
-        let coda = await this.riempiCodaDaily(usati, tema);
+        let coda = await this.riempiCodaDaily(usati, tema, stato.get("dyCoda") || [], archivio);
         // la coda si riempie giorni prima: quando cambia il tema, si passa avanti un enigma del tema se c'è
         const delTema = [];
         for (const c of coda) { const v = await st.get("q:" + String(+c.replace("aehtra-", "")).padStart(9, "0")); if (adattoAlTema(v, tema) && EcoR.completoIn6(v)) delTema.push(c); }
         if (!delTema.length) {
-          const ris = await EcoR.idsRiservati(st);
-          for (const [, v] of await st.list({ prefix: "q:" })) {
+          const ris = await archivio.riservati();
+          for (const [, v] of await archivio.enigmi()) {
             if (v.stato === "ok" && !usati.has(v.id) && !coda.includes(v.id) && !ris.has(v.id) && internazionale(v) && EcoR.completoIn6(v) && adattoAlTema(v, tema)) { delTema.push(v.id); break; }
           }
         }
@@ -1884,7 +1900,7 @@ export class Raccolta extends DurableObject {
         }
         if (id) { usati.add(id); await st.put("dy:" + g, id); await st.put("dyUsati", [...usati].slice(-3000)); }
         await st.put("dyCoda", coda);
-        coda = await this.riempiCodaDaily(new Set([...usati]));
+        coda = await this.riempiCodaDaily(new Set(usati), tema, coda, archivio);
         await st.put("dyCoda", coda);
       }
       let enigma = null;
@@ -2001,10 +2017,10 @@ export class Raccolta extends DurableObject {
       return Response.json({ segnalazioni: lista, enigmi });
     }
     if (pth === "/api/mappa") {
-      const st = this.ctx.storage, m = await st.list({ prefix: "m:" }), parole = {}, soglia = await this.sogliaMappa();
+      const st = this.ctx.storage, m = await st.list({ prefix: "m:" }), parole = {}, { soglia, trovate } = await this.statisticheMappa(true);
       // con la soglia abbassata, le parole che l'hanno già superata si vedono accese anche senza Scopritore
       for (const [k, v] of m) parole[k.slice(2)] = v.s ? { c: v.c, s: true, chi: v.chi || "", quando: v.quando } : v.c >= soglia ? { c: v.c, s: true, chi: "", quando: "" } : { c: v.c };
-      return Response.json({ soglia, settimana: { trovate: (await st.get("mw:" + settimana())) || 0, obiettivo: OBIETTIVO_SETTIMANA }, parole });
+      return Response.json({ soglia, settimana: { trovate, obiettivo: OBIETTIVO_SETTIMANA }, parole });
     }
     if (pth === "/api/mappa/parola") {
       const p = String(new URL(req.url).searchParams.get("p") || "").toLowerCase().trim(), v = await this.ctx.storage.get("m:" + p);
@@ -2195,14 +2211,23 @@ export class Raccolta extends DurableObject {
       const st = this.ctx.storage, sett = settimana(), k = "es:" + sett;
       let scelto = await st.get(k);
       if (!scelto) {
+        const candidati = [];
+        for (const [, v] of await st.list({ prefix: "q:" })) {
+          if (v.origine === "giocatore" && v.stato === "ok" && !v.eliminato) candidati.push(v);
+        }
+        if (!candidati.length) return Response.json({ enigma: null });
         const voti = {};
         for (const [, x] of await st.list({ prefix: "ev:" })) voti[x.id] = (x.tsu || 0) - (x.tgiu || 0);
         let migliore = null, punti = -1e9;
-        for (const [, v] of await st.list({ prefix: "q:" })) {
-          if (v.origine !== "giocatore" || v.stato !== "ok" || v.eliminato) continue;
-          const usati = (await st.get("esUsato:" + v.id)); if (usati) continue;
-          const pv = (voti[v.id] || 0) + Math.random() * .5;
-          if (pv > punti) { punti = pv; migliore = v; }
+        // Lo storage accetta al massimo 128 chiavi per chiamata.
+        for (let i = 0; i < candidati.length; i += 128) {
+          const gruppo = candidati.slice(i, i + 128);
+          const usati = await st.get(gruppo.map(v => "esUsato:" + v.id));
+          for (const v of gruppo) {
+            if (usati.get("esUsato:" + v.id)) continue;
+            const pv = (voti[v.id] || 0) + Math.random() * .5;
+            if (pv > punti) { punti = pv; migliore = v; }
+          }
         }
         if (!migliore) return Response.json({ enigma: null });
         scelto = { id: migliore.id, parola: migliore.parola, indizi: migliore.indizi, difficolta: migliore.difficolta || "normal", autore: migliore.autore || "", settimana: sett };

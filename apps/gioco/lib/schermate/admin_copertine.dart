@@ -279,10 +279,10 @@ class _SchermataCopertineCasiState extends State<SchermataCopertineCasi> {
             : RefreshIndicator(
                 color: kOro,
                 onRefresh: _aggiorna,
-                child: ListView(padding: const EdgeInsets.all(14), children: [
-                  if (_errore != null) Text(_errore!, style: const TextStyle(color: Color(0xFFFF8A8A))),
+                child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(14), children: [
+                  if (_errore != null) ErroreCaricamento(_errore!, riprova: _aggiorna),
                   if (_casi.isEmpty && _errore == null)
-                    const Padding(padding: EdgeInsets.only(top: 40), child: Center(child: Text('Nessun caso.', style: TextStyle(color: kSmorto)))),
+                    const Padding(padding: EdgeInsets.only(top: 40), child: Center(child: Text('Nessun caso da mostrare. Trascina in basso per aggiornare.', style: TextStyle(color: kSmorto)))),
                   for (final c in _casi) _caso(c),
                 ]),
               ),

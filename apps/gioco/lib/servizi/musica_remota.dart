@@ -79,7 +79,7 @@ class MusicaRemota {
       for (final b in brani()) {
         await _file(b);
       }
-    } catch (_) {}
+    } catch (_) { /* Resta la musica inclusa quando il download non è disponibile. */ }
   }
 
   static Future<bool> _pronto(BranoRemoto b) async {

@@ -143,7 +143,7 @@ class _RiquadroParereState extends State<RiquadroParere> {
   Widget build(BuildContext context) {
     final basso = MediaQuery.viewInsetsOf(context).bottom;
     return Padding(
-      padding: EdgeInsets.only(bottom: basso),
+      padding: EdgeInsets.only(bottom: basso > 0 ? basso + 16 : 0),
       child: Container(
         key: const ValueKey('riquadro-parere'),
         decoration: BoxDecoration(
@@ -182,6 +182,8 @@ class _RiquadroParereState extends State<RiquadroParere> {
             const SizedBox(height: 10),
             TextField(
               key: const ValueKey('parere-testo'),
+              textInputAction: TextInputAction.newline,
+              scrollPadding: const EdgeInsets.all(24),
               controller: _testo,
               maxLines: 5,
               minLines: 3,

@@ -213,12 +213,6 @@ class _SbloccoClassicaState extends State<SbloccoClassica>
         ]);
       }),
     );
-    if (!_ridotta) return scena;
-    return TweenAnimationBuilder<double>(
-      duration: const Duration(milliseconds: 180),
-      tween: Tween(begin: 0, end: 1),
-      child: scena,
-      builder: (_, opacita, child) => Opacity(opacity: opacita, child: child),
-    );
+    return scena;
   }
 }

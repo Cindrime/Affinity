@@ -117,7 +117,7 @@ class Effetti {
       final player = _voci[i] ??= AudioPlayer();
       await player.stop();
       if (suoni) await player.play(AssetSource('suoni/$file.mp3'), volume: .7);
-    } catch (_) {}
+    } catch (_) { /* Un effetto audio mancante non interrompe la partita. */ }
   }
 
   /// Accende la musica: i brani del server se ce ne sono già sul telefono (eco/musica.js, [MusicaRemota]),
@@ -152,7 +152,7 @@ class Effetti {
         if (_visibile) await Future.wait([calma.resume(), calda.resume()]);
       } catch (_) {
         _musicaAccesa = false;
-        try { await Future.wait([calma.stop(), calda.stop()]); } catch (_) {}
+        try { await Future.wait([calma.stop(), calda.stop()]); } catch (_) { /* I lettori potrebbero essere già fermi. */ }
       }
     });
   }
@@ -174,7 +174,7 @@ class Effetti {
     _contesto = true;
     try {
       await AudioPlayer.global.setAudioContext(AudioContextConfig(respectSilence: true).build());
-    } catch (_) {}
+    } catch (_) { /* Le impostazioni audio di sistema non sono disponibili ovunque. */ }
   }
 
   /// Quando arriva un manifesto nuovo: scarica i brani che mancano e, se serve, passa da una musica all'altra.
@@ -278,12 +278,12 @@ class Effetti {
       final t = passo / passi, liscio = t * t * (3 - 2 * t);
       _livelli[entra] = liscio;
       _livelli[esce] = da * (1 - liscio);
-      try { await _volumi(); } catch (_) {}
+      try { await _volumi(); } catch (_) { /* Un passo di dissolvenza saltato non interrompe i successivi. */ }
       await Future<void>.delayed(durata ~/ passi);
     }
     if (giro != _giro) return;
     _livelli[esce] = 0;
-    try { await _piatti[esce]?.stop(); } catch (_) {}
+    try { await _piatti[esce]?.stop(); } catch (_) { /* Il lettore uscente potrebbe essere già fermo. */ }
   }
 
   /// Ogni 2 secondi: quando mancano 4-6 secondi alla fine del brano parte il prossimo in dissolvenza
@@ -296,7 +296,7 @@ class Effetti {
       final pos = await p.getCurrentPosition(), dur = await p.getDuration();
       if (pos == null || dur == null || dur.inMilliseconds <= 0) return;
       if (dur - pos <= _dissolvenza + _passoControllo) await _passa(giro);
-    } catch (_) {}
+    } catch (_) { /* La posizione sarà riletta al prossimo controllo. */ }
   }
 
   static Future<void> _passa(int giro) async {
@@ -325,7 +325,7 @@ class Effetti {
         for (final player in players) {
           if (_visibile && musica) { await player.resume(); } else { await player.pause(); }
         }
-      } catch (_) {}
+      } catch (_) { /* I lettori potrebbero essere già sospesi dal sistema. */ }
     });
   }
 
@@ -347,15 +347,15 @@ class Effetti {
               await _calma?.setVolume(.58 * (1 - .20 * mix) * k);
               await _calda?.setVolume(.49 * mix * k);
             }
-          } catch (_) {}
+          } catch (_) { /* La sessione audio può essere già chiusa. */ }
           await Future<void>.delayed(const Duration(milliseconds: 100));
         }
       }
       _musicaAccesa = false;
       _modoRemoto = false;
       _livelli[0] = _livelli[1] = 0;
-      try { await _calma?.stop(); await _calda?.stop(); } catch (_) {}
-      try { for (final p in _piatti) { await p?.stop(); } } catch (_) {}
+      try { await _calma?.stop(); await _calda?.stop(); } catch (_) { /* I lettori locali potrebbero essere già fermi. */ }
+      try { for (final p in _piatti) { await p?.stop(); } } catch (_) { /* I lettori remoti potrebbero essere già fermi. */ }
     });
   }
 
@@ -379,7 +379,7 @@ class Effetti {
   static Future<void> primoPianoSblocco(bool attivo) async {
     _sbloccoInPrimoPiano = attivo;
     if (_musicaAccesa) {
-      try { await _volumi(); } catch (_) {}
+      try { await _volumi(); } catch (_) { /* Il volume verrà ricalcolato al prossimo aggiornamento. */ }
     }
   }
 
@@ -398,6 +398,6 @@ class Effetti {
         await _volumi();
         if (passo < 12) await Future<void>.delayed(const Duration(milliseconds: 60));
       }
-    } catch (_) {}
+    } catch (_) { /* La musica è facoltativa e il gioco prosegue in silenzio. */ }
   }
 }

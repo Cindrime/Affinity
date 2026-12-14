@@ -11,7 +11,12 @@ import '../servizi/lingua.dart';
 
 Map<String, dynamic> leggiProgettoAvventura(String testo) {
   var pulito = testo.trim().replaceAll(RegExp(r'^```(?:json)?\s*|\s*```$'), '');
-  final dato = jsonDecode(pulito);
+  final Object? dato;
+  try {
+    dato = jsonDecode(pulito);
+  } on FormatException {
+    throw FormatException(tr('Serve un oggetto JSON.'));
+  }
   if (dato is! Map) throw FormatException(tr('Serve un oggetto JSON.'));
   return Map<String, dynamic>.from(dato);
 }
@@ -212,6 +217,8 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
               builder: (_) => RevisioneAvventura(
                   gioco: widget.gioco, id: r['id'].toString())));
       if (mounted) Navigator.pop(context, true);
+    } on FormatException catch (e) {
+      if (mounted) setState(() => _errore = e.message);
     } catch (e) {
       if (mounted) setState(() => _errore = e.toString());
     } finally {
@@ -246,6 +253,7 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
                       decoration:
                           InputDecoration(labelText: tr('Tema e atmosfera'))),
                   DropdownButton<String>(
+                      itemHeight: null,
                       value: _taglia,
                       isExpanded: true,
                       items: [
@@ -275,12 +283,12 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
               Padding(
                   padding: const EdgeInsets.all(12),
                   child:
-                      Text(_errore, style: const TextStyle(color: kOroChiaro))),
+                      Semantics(liveRegion: true, child: Text(_errore, style: const TextStyle(color: kOroChiaro)))),
             const SizedBox(height: 12),
             TextField(
                 controller: _json,
                 enabled: !_occupato,
-                minLines: 12,
+                minLines: MediaQuery.sizeOf(context).height < 650 ? 4 : 12,
                 maxLines: 24,
                 style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
                 decoration: InputDecoration(

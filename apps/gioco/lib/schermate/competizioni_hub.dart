@@ -18,9 +18,9 @@ class SchermataCompetizioni extends StatelessWidget {
     backgroundColor: kInchiostro,
     body: Cosmo(scena: 'anfiteatro', lettura: true, child: SafeArea(child: Column(children: [
       TestataScena(arte: 'anfiteatro', child: Row(children: [
-        IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context),
+        IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context),
           icon: const Icon(Icons.arrow_back_rounded)),
-        Expanded(child: Text(tr('Competizioni'), style: serif(23))),
+        Expanded(child: Semantics(header: true, child: Text(tr('Competizioni'), style: serif(23)))),
       ])),
       Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 28), children: [
         TorneiOnline(gioco: gioco, esplora: () => Navigator.push(context, MaterialPageRoute(
@@ -38,7 +38,7 @@ class SchermataCompetizioni extends StatelessWidget {
           onTap: () => Navigator.push(context, MaterialPageRoute(
             builder: (_) => SchermataStagione(gioco: gioco)))),
         const SizedBox(height: 14),
-        CartaDestinazione(titolo: tr('Classifiche'), descrizione: tr('Rating dei duelli e risultati della community.'),
+        CartaDestinazione(titolo: tr('Classifiche'), descrizione: tr('Confronta il tuo punteggio nei duelli con quello degli altri giocatori.'),
           arte: kImgArte('anfiteatro'), icona: Icons.leaderboard_rounded,
           accento: kViola, azione: tr('Guarda le posizioni'),
           onTap: () => Navigator.push(context, MaterialPageRoute(

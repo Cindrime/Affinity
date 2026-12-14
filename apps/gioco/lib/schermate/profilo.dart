@@ -1,3 +1,4 @@
+import '../servizi/account.dart' show frasiProfilo, impostaStato;
 import 'allenamento_temi.dart' show ProgressiAllenamento;
 import 'raccolta.dart';
 import '../servizi/modi.dart';
@@ -41,9 +42,62 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
   Progressi get pr => g.progressi;
   int _scheda = 0;
 
+  Map<String, String> _frasi = const {};
+  String? _stato;
+  bool _salvataggioStato = false;
+
+  Future<void> _caricaStato() async {
+    final a = g.account;
+    final sessione = a.token;
+    if (sessione == null) return;
+    final frasi = await frasiProfilo(a.acc, Lingua.codice.value);
+    if (!mounted || frasi.isEmpty || a.token != sessione) return;
+    final (p, errore) = await a.acc('profilo-pubblico', {'nick': a.nick});
+    if (!mounted || a.token != sessione || errore != null || p?['io'] != true) return;
+    setState(() {
+      _frasi = frasi;
+      _stato = p?['statoId'] is String ? p!['statoId'] as String : null;
+    });
+  }
+
+  Future<void> _scegliStato() async {
+    final a = g.account;
+    final sessione = a.token;
+    if (sessione == null || _salvataggioStato) return;
+    final scelta = await showModalBottomSheet<String>(
+      context: context,
+      useSafeArea: true,
+      builder: (c) => SafeArea(child: ListView(shrinkWrap: true, children: [
+        for (final f in _frasi.entries)
+          ListTile(title: Text(f.value), selected: f.key == _stato,
+            onTap: () => Navigator.pop(c, f.key)),
+        if (_stato != null)
+          ListTile(title: Text(tr('Rimuovi stato')), onTap: () => Navigator.pop(c, '')),
+      ])),
+    );
+    if (!mounted || scelta == null || scelta == _stato || a.token != sessione) return;
+    final id = scelta.isEmpty ? null : scelta;
+    setState(() => _salvataggioStato = true);
+    final ok = await impostaStato(a.acc, id);
+    if (!mounted) return;
+    setState(() {
+      _salvataggioStato = false;
+      if (a.token != sessione) {
+        _frasi = const {};
+        _stato = null;
+      } else if (ok) {
+        _stato = id;
+      }
+    });
+    if (!ok && a.token == sessione) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Stato non salvato. Riprova.'))));
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    _caricaStato();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await controllaCostellazioni(context, g);
       if (mounted) setState(() {});
@@ -76,15 +130,19 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
         builder: (c, aggiorna) => AlertDialog(
           backgroundColor: const Color(0xFF1C1838),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: kBordoOro)),
+          scrollable: true,
           title: Text(tr('Il tuo nickname'), style: serif(20)),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             TextField(
               controller: ctl,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => FocusScope.of(c).unfocus(),
               maxLength: 16,
               autofocus: true,
               autocorrect: false,
               decoration: InputDecoration(
                 prefixText: '@',
+                helperMaxLines: 4,
                 helperText: tr('Lettere minuscole, numeri, _ e .'),
                 filled: true,
                 fillColor: const Color(0xFF110E26),
@@ -157,38 +215,56 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
                 ScenaDestinazione(
                   arte: _sfondoStudio?.immagine ?? _sfondoProfilo.immagine, accento: kViola, altezzaArte: 126,
-                  arteViva: _sfondoStudio?.video == null
+                  arteViva: _sfondoStudio?.video == null || MediaQuery.disableAnimationsOf(context)
                       ? null
                       : SfondoAnimato(
                           impronta: _sfondoStudio!.video,
                           immagine: Image.asset(_sfondoStudio!.immagine, fit: BoxFit.cover, alignment: const Alignment(0, -.2))),
                   simbolo: AuraCosmetica(
-                        aura: sceltaCosmetica(pr, 'aure'),
+                        aura: MediaQuery.disableAnimationsOf(context) ? null : sceltaCosmetica(pr, 'aure'),
                         dimensione: 84,
                         child: Stack(clipBehavior: Clip.none, children: [
-                          AvatarCornice(cornice: pr.cornice, ritratto: pr.ritratto, dimensione: 84, vivo: true),
+                          AvatarCornice(cornice: pr.cornice, ritratto: pr.ritratto, dimensione: 84, vivo: !MediaQuery.disableAnimationsOf(context)),
                           // cornice con stemma (negozio del club)
                           if (clubSalvato(g) case final cl? when (cl['acquisti'] as List? ?? const []).contains('cornice_stemma'))
                             Positioned(
                                 right: -6,
                                 bottom: -6,
-                                child: Stemma(dati: cl['stemma'] as Map?, dimensione: 34, animato: (cl['acquisti'] as List).contains('stemma_animato'))),
+                                child: Stemma(dati: cl['stemma'] as Map?, dimensione: 34, animato: !MediaQuery.disableAnimationsOf(context) && (cl['acquisti'] as List).contains('stemma_animato'))),
                         ]),
                       ),
                   child: Column(children: [
                     Row(children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          GestureDetector(
-                            onTap: _rinomina,
-                            child: Row(children: [
-                              Flexible(
-                                  child: Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'),
-                                      overflow: TextOverflow.ellipsis, style: serif(24, spacing: .02))),
-                              const SizedBox(width: 6),
-                              Icon(g.account.registrato ? Icons.edit_outlined : Icons.person_add_alt, size: 16, color: kSmorto),
-                            ]),
+                          Semantics(
+                            button: true, hint: g.account.registrato ? tr('Modifica') : tr('Accedi o crea account'),
+                            child: GestureDetector(
+                              onTap: _rinomina,
+                              behavior: HitTestBehavior.opaque,
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(minHeight: 48),
+                                child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                  Row(children: [
+                                    Flexible(
+                                        child: Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'),
+                                            overflow: TextOverflow.ellipsis, style: serif(24, spacing: .02))),
+                                    const SizedBox(width: 6),
+                                    Icon(g.account.registrato ? Icons.edit_outlined : Icons.person_add_alt, size: 16, color: kSmorto),
+                                  ]),
+                                  if (!g.account.registrato)
+                                    ExcludeSemantics(child: Text(tr('Accedi o crea account'),
+                                        style: const TextStyle(color: kCiano, fontSize: 13))),
+                                ]),
+                              ),
+                            ),
                           ),
+                          if (g.account.registrato && _frasi.isNotEmpty)
+                            TextButton(
+                              onPressed: _salvataggioStato ? null : _scegliStato,
+                              child: Text(_frasi[_stato] ?? tr('Scegli uno stato pubblico')),
+                            ),
                           if (pr.titolo.isNotEmpty) Text(pr.titolo, style: TextStyle(color: coloreTitolo(pr.titolo) ?? kCiano, fontSize: 13.5)),
                           const SizedBox(height: 2),
                           Row(children: [
@@ -197,8 +273,8 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                             Flexible(child: Text(tr('{grado} · Livello {livello}', {'grado': pr.grado, 'livello': pr.livello}), style: const TextStyle(color: kOro, fontWeight: FontWeight.w600))),
                           ]),
                           if (pr.provaDisponibile)
-                            GestureDetector(
-                              onTap: () async {
+                            TextButton(
+                              onPressed: () async {
                                 await Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataProva(gioco: g)));
                                 if (mounted) setState(() {});
                               },
@@ -591,7 +667,7 @@ class _CartaCollezione extends StatelessWidget {
           const SizedBox(width: 6),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text('${vinti.length}/${premiBacheca.length}', style: serif(22)),
+              FittedBox(fit: BoxFit.scaleDown, child: Text(rapportoBacheca(p, trofeiBacheca()), style: serif(22))),
               Text(tr('badge, medaglie e trofei'), style: TextStyle(color: kSmorto, fontSize: 12)),
             ]),
           ),
@@ -797,7 +873,7 @@ class _Personalizza extends StatelessWidget {
           color: Colors.transparent,
           child: Stack(fit: StackFit.expand, children: [
             Center(
-              child: switch (cat) {
+              child: MediaQuery.disableAnimationsOf(d) ? Text(c.nome, style: serif(30, color: c.colore)) : switch (cat) {
                 'aure' => AuraCosmetica(aura: c, dimensione: 120, child: AvatarCornice(cornice: p.cornice, ritratto: p.ritratto, dimensione: 120, vivo: true)),
                 'vittorie' => TitoloVittoria(testo: tr('VITTORIA'), stile: serif(40), vittoria: c),
                 'scie' => ScieDito(
@@ -812,8 +888,8 @@ class _Personalizza extends StatelessWidget {
                 _ => Text(c.nome, style: serif(30, color: c.colore)),
               },
             ),
-            if (cat == 'effetti') Positioned.fill(child: EffettoVittoriaAnimato.di(c, centroY: .42)),
-            if (cat == 'ingressi') IngressoCosmetico(ingresso: c),
+            if (cat == 'effetti' && !MediaQuery.disableAnimationsOf(d)) Positioned.fill(child: EffettoVittoriaAnimato.di(c, centroY: .42)),
+            if (cat == 'ingressi' && !MediaQuery.disableAnimationsOf(d)) IngressoCosmetico(ingresso: c),
             Positioned(
                 left: 0, right: 0, bottom: 60, child: Text(tr('Tocca per chiudere'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto))),
           ]),
@@ -833,6 +909,7 @@ class _Pillola extends StatelessWidget {
   Widget build(BuildContext context) => GestureDetector(
         onTap: onTap,
         child: Container(
+          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(99),

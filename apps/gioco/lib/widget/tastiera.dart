@@ -45,13 +45,22 @@ class Tastiera extends StatelessWidget {
   };
 
   /// Per ogni lettera, le sue varianti accentate nella lingua [lingua] (pressione lunga).
+  static final _perLingua = <String, Map<String, List<String>>>{};
+
   static Map<String, List<String>> varianti(String lingua) {
+    final codice = accentiPerLingua.containsKey(lingua) ? lingua : 'it';
+    return _perLingua.putIfAbsent(codice, () => _preparaVarianti(codice));
+  }
+
+  static Map<String, List<String>> _preparaVarianti(String lingua) {
     final m = <String, List<String>>{};
     for (final a in accentiPerLingua[lingua] ?? accentiPerLingua['it']!) {
       if (a == "'") continue;
       m.putIfAbsent(senzaAccenti(a)[0], () => []).add(a);
     }
-    return m;
+    return Map.unmodifiable({
+      for (final e in m.entries) e.key: List<String>.unmodifiable(e.value),
+    });
   }
 
   /// Le lingue con l'apostrofo hanno un tasto apostrofo accanto allo spazio.

@@ -136,7 +136,7 @@ class _SceltaCoachState extends State<SceltaCoach> {
                 Expanded(child: Stack(alignment: Alignment.center, children: [
                   Opacity(opacity: bloccato ? .25 : 1, child: immagine),
                   if (bloccato) const Icon(Icons.lock_outline, color: kSmorto),
-                  if (attivo) const Positioned(top: 0, right: 0, child: Icon(Icons.check_circle, color: kOro, size: 18)),
+                  if (attivo) const Positioned(top: 0, right: 0, child: Icon(Icons.check_circle_rounded, color: kOro, size: 18)),
                 ])),
                 Text(nome, textAlign: TextAlign.center, style: serif(13, color: bloccato ? kSmorto : kOro, spacing: .1)),
                 Text(sotto, maxLines: 3, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis,
@@ -159,7 +159,7 @@ class _SceltaCoachState extends State<SceltaCoach> {
             id: null,
             nome: CoachGioco.testo('coach.automatico', 'Automatico'),
             sotto: CoachGioco.testo('coach.automaticoSpiega', 'chi serve al momento'),
-            immagine: const Icon(Icons.auto_awesome, color: kOro, size: 38),
+            immagine: const Icon(Icons.auto_awesome_rounded, color: kOro, size: 38),
           ),
           for (final p in Personaggio.tutti)
             carta(

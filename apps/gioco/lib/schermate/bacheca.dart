@@ -8,6 +8,17 @@ import '../servizi/date_lingua.dart';
 import '../servizi/grafica_nuova.dart';
 import '../widget/collezione.dart' show Trofeo;
 
+/// Stesso insieme di premi per il contatore del Profilo e per la Bacheca.
+List<Trofeo> trofeiBacheca() => Trofeo.tutti.where((t) =>
+    GraficaNuova.c(t.immagine) &&
+    const ['badge', 'medaglie', 'coppe', 'trofei'].any((c) => t.immagine.contains('/grafica/$c/'))).toList();
+
+String rapportoBacheca(Progressi p, List<Trofeo> trofei) {
+  final premi = premiBacheca;
+  final vinti = premi.where((x) => x.vinto(p)).length + trofei.where((t) => t.vinto(p)).length;
+  return '$vinti/${premi.length + trofei.length}';
+}
+
 /// La bacheca della collezione Allusive: badge, medaglie e trofei che si vincono giocando.
 /// Quelli non ancora vinti restano in ombra con la barra di quanto manca.
 class SchermataBacheca extends StatelessWidget {
@@ -19,11 +30,9 @@ class SchermataBacheca extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = gioco.progressi;
     // grafica nuova: badge, medaglie, coppe e trofei a livelli stanno in cima alla scheda giusta
-    final nuovi = Trofeo.tutti.where((t) => GraficaNuova.c(t.immagine)).toList();
+    final nuovi = trofeiBacheca();
     List<Trofeo> di(List<String> cartelle) => nuovi.where((t) => cartelle.any((c) => t.immagine.contains('/grafica/$c/'))).toList();
     final nBadge = di(['badge']), nMedaglie = di(['medaglie']), nTrofei = di(['coppe', 'trofei']);
-    final vinti = premiBacheca.where((x) => x.vinto(p)).length + [...nBadge, ...nMedaglie, ...nTrofei].where((t) => t.vinto(p)).length;
-    final totale = premiBacheca.length + nBadge.length + nMedaglie.length + nTrofei.length;
     return DefaultTabController(
       length: 4,
       initialIndex: scheda,
@@ -36,7 +45,13 @@ class SchermataBacheca extends StatelessWidget {
                 Expanded(child: Text(tr('Bacheca'), style: serif(24))),
                 Padding(
                   padding: const EdgeInsets.only(right: 16),
-                  child: Text('$vinti/$totale', style: const TextStyle(color: kOro, fontSize: 15, fontWeight: FontWeight.w700)),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .32),
+                    child: FittedBox(fit: BoxFit.scaleDown, child: Column(children: [
+                      Text(tr('Premi'), style: const TextStyle(color: kSmorto, fontSize: 12)),
+                      Text(rapportoBacheca(p, nuovi), style: const TextStyle(color: kOro, fontSize: 15, fontWeight: FontWeight.w700)),
+                    ])),
+                  ),
                 ),
               ])),
               TabBar(
@@ -113,55 +128,59 @@ class _TesseraNuova extends StatelessWidget {
       return vinto ? i : _ombra(i);
     }
 
-    return GestureDetector(
-      onTap: () => showDialog<void>(
-        context: context,
-        builder: (c) => Dialog(
-          backgroundColor: Colors.transparent,
-          child: Pannello(
-            raggio: 22,
-            padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              img(170),
-              const SizedBox(height: 8),
-              Text(t.nome, textAlign: TextAlign.center, style: serif(24)),
-              const SizedBox(height: 10),
-              Text(t.come, textAlign: TextAlign.center, style: const TextStyle(color: kTesto, fontSize: 15)),
-              const SizedBox(height: 8),
-              Text(vinto ? tr('Vinto') : tr('Non ancora vinto'), style: TextStyle(color: vinto ? kCiano : kSmorto, fontSize: 13)),
-              const SizedBox(height: 12),
-              PulsanteScuro(icona: Icons.close, testo: tr('Chiudi'), onTap: () => Navigator.pop(c)),
-            ]),
+    return Semantics(
+      button: true,
+      label: vinto ? tr('Vinto') : tr('Non ancora vinto'),
+      child: GestureDetector(
+        onTap: () => showDialog<void>(
+          context: context,
+          builder: (c) => Dialog(
+            backgroundColor: Colors.transparent,
+            child: Pannello(
+              raggio: 22,
+              padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
+              child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                img(170),
+                const SizedBox(height: 8),
+                Text(t.nome, textAlign: TextAlign.center, style: serif(24)),
+                const SizedBox(height: 10),
+                Text(t.come, textAlign: TextAlign.center, style: const TextStyle(color: kTesto, fontSize: 15)),
+                const SizedBox(height: 8),
+                Text(vinto ? tr('Vinto') : tr('Non ancora vinto'), style: TextStyle(color: vinto ? kCiano : kSmorto, fontSize: 13)),
+                const SizedBox(height: 12),
+                PulsanteScuro(icona: Icons.close, testo: tr('Chiudi'), onTap: () => Navigator.pop(c)),
+              ])),
+            ),
           ),
         ),
-      ),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          color: const Color(0xFF17132E),
-          border: Border.all(color: vinto ? kOro.withValues(alpha: .7) : const Color(0xFF3A3268)),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            color: const Color(0xFF17132E),
+            border: Border.all(color: vinto ? kOro.withValues(alpha: .7) : const Color(0xFF3A3268)),
+          ),
+          child: Column(children: [
+            Expanded(
+              child: Stack(alignment: Alignment.center, children: [
+                img(86),
+                if (!vinto) const Icon(Icons.lock_outline, color: kSmorto, size: 20),
+              ]),
+            ),
+            Text(
+              t.nome,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: vinto ? kTesto : kSmorto, fontSize: 12.5),
+            ),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(vinto ? tr('Vinto') : t.come, maxLines: 1, style: TextStyle(color: vinto ? kOro : kSmorto, fontSize: Scala.minima)),
+            ),
+          ]),
         ),
-        child: Column(children: [
-          Expanded(
-            child: Stack(alignment: Alignment.center, children: [
-              img(86),
-              if (!vinto) const Icon(Icons.lock_outline, color: kSmorto, size: 20),
-            ]),
-          ),
-          Text(
-            t.nome,
-            maxLines: 2,
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: vinto ? kTesto : kSmorto, fontSize: 12.5),
-          ),
-          const SizedBox(height: 4),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(vinto ? tr('Vinto') : t.come, maxLines: 1, style: TextStyle(color: vinto ? kOro : kSmorto, fontSize: Scala.minima)),
-          ),
-        ]),
       ),
     );
   }
@@ -187,37 +206,41 @@ class _Tessera extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vinto = x.vinto(p);
-    return GestureDetector(
-      onTap: () => mostraPremio(context, p, x),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          color: const Color(0xFF17132E),
-          border: Border.all(color: vinto ? x.colore.withValues(alpha: .7) : const Color(0xFF3A3268)),
-        ),
-        child: Column(children: [
-          Expanded(
-            child: Stack(alignment: Alignment.center, children: [
-              ImmaginePremio(x: x, vinto: vinto, dimensione: 86),
-              if (!vinto) const Icon(Icons.lock_outline, color: kSmorto, size: 20),
-            ]),
+    return Semantics(
+      button: true,
+      label: vinto ? tr('Vinto') : tr('Non ancora vinto'),
+      child: GestureDetector(
+        onTap: () => mostraPremio(context, p, x),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            color: const Color(0xFF17132E),
+            border: Border.all(color: vinto ? x.colore.withValues(alpha: .7) : const Color(0xFF3A3268)),
           ),
-          Text(x.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: vinto ? kTesto : kSmorto, fontSize: 12.5)),
-          const SizedBox(height: 4),
-          if (vinto)
-            FittedBox(fit: BoxFit.scaleDown, child: Text(x.raritaNome, maxLines: 1, style: TextStyle(color: x.colore, fontSize: Scala.minima, fontWeight: FontWeight.w700)))
-          else
-            ClipRRect(
-              borderRadius: BorderRadius.circular(9),
-              child: LinearProgressIndicator(
-                value: x.avanzamento(p),
-                minHeight: 5,
-                backgroundColor: const Color(0xFF2A2450),
-                color: x.colore,
-              ),
+          child: Column(children: [
+            Expanded(
+              child: Stack(alignment: Alignment.center, children: [
+                ImmaginePremio(x: x, vinto: vinto, dimensione: 86),
+                if (!vinto) const Icon(Icons.lock_outline, color: kSmorto, size: 20),
+              ]),
             ),
-        ]),
+            Text(x.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: vinto ? kTesto : kSmorto, fontSize: 12.5)),
+            const SizedBox(height: 4),
+            if (vinto)
+              FittedBox(fit: BoxFit.scaleDown, child: Text(x.raritaNome, maxLines: 1, style: TextStyle(color: x.colore, fontSize: Scala.minima, fontWeight: FontWeight.w700)))
+            else
+              ClipRRect(
+                borderRadius: BorderRadius.circular(9),
+                child: LinearProgressIndicator(
+                  value: x.avanzamento(p),
+                  minHeight: 5,
+                  backgroundColor: const Color(0xFF2A2450),
+                  color: x.colore,
+                ),
+              ),
+          ]),
+        ),
       ),
     );
   }
@@ -235,7 +258,7 @@ void mostraPremio(BuildContext context, Progressi p, PremioStudio x) {
       child: Pannello(
         raggio: 22,
         padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           ImmaginePremio(x: x, vinto: vinto, dimensione: 170),
           const SizedBox(height: 8),
           Text(x.nome, textAlign: TextAlign.center, style: serif(24)),
@@ -250,7 +273,7 @@ void mostraPremio(BuildContext context, Progressi p, PremioStudio x) {
             Text('${x.valore(p).clamp(0, x.soglia)} / ${x.soglia}', style: const TextStyle(color: kSmorto, fontSize: 13)),
           const SizedBox(height: 12),
           PulsanteScuro(icona: Icons.close, testo: tr('Chiudi'), onTap: () => Navigator.pop(c)),
-        ]),
+        ])),
       ),
     ),
   );
@@ -269,9 +292,9 @@ class _TicketMondialiState extends State<_TicketMondiali> {
   Widget build(BuildContext context) {
     if (!widget.gioco.account.registrato) return InvitoAccount(widget.gioco, tr('Accedi per vedere i tuoi ticket mondiali.'));
     return FutureBuilder(future: carica, builder: (context, snap) {
-      if (!snap.hasData && !snap.hasError) return const Center(child: CircularProgressIndicator());
+      if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
       final dati = snap.data?.$1;
-      if (dati == null) return ErroreCaricamento(snap.data?.$2 ?? tr('Impossibile caricare i ticket mondiali.'), riprova: () => setState(() => carica = widget.gioco.account.acc('collezione-mondiale')));
+      if (dati == null) return ErroreCaricamento(snap.data?.$2 ?? tr('Impossibile caricare i ticket mondiali.'), riprova: () => setState(() { carica = widget.gioco.account.acc('collezione-mondiale'); }));
       final tickets = (dati['biglietti'] as List? ?? const []).whereType<Map>();
       return ListView(padding: const EdgeInsets.all(16), children: [
         if (tickets.isEmpty) Pannello(child: Text(tr('Vinci la finale del circuito per conquistare il tuo primo ticket mondiale.'))),
@@ -280,7 +303,7 @@ class _TicketMondialiState extends State<_TicketMondiali> {
           title: Text(tr('Ticket mondiale · {nome}', {'nome': t['nome']}),style:serif(18)),
           subtitle: Text(tr('Finale del circuito · {t}\n{testo}', {'t': _data(t['data']), 'testo': t['usatoPer'] == null ? tr('Disponibile') : tr('Usato per il Mondiale')})),
           children: [for (final g in (t['podio'] as List? ?? const []).whereType<Map>())
-            ListTile(title:Text("${g['posizione']}° · ${g['nick']}"), trailing:Text(trN((g['punti'] ?? 0) as num, '{n} punto', '{n} punti')))])),
+            ListTile(title:Text("${g['posizione']}° · ${g['nick']}"), subtitle:Text(trN((g['punti'] ?? 0) as num, '{n} punto', '{n} punti')))])),
       ]);
     });
   }

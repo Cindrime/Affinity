@@ -1,3 +1,12 @@
+import 'dart:convert';
+import 'dart:typed_data';
+import 'package:share_plus/share_plus.dart';
+import '../servizi/aspetto_remoto.dart';
+import '../servizi/dati_account.dart';
+import '../servizi/notifiche.dart';
+import '../servizi/novita.dart';
+import '../widget/frase_giorno.dart';
+import 'novita.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
@@ -18,12 +27,62 @@ import '../widget/pannello_account.dart';
 /// Idea 96, 76, 79: suoni, vibrazioni, musica ambient e la notifica giornaliera.
 class SchermataImpostazioni extends StatefulWidget {
   final Gioco gioco;
-  const SchermataImpostazioni({super.key, required this.gioco});
+  final LettoreNovita? novita;
+  const SchermataImpostazioni({super.key, required this.gioco, this.novita});
   @override
   State<SchermataImpostazioni> createState() => _SchermataImpostazioniState();
 }
 
 class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
+  late final _novita = widget.novita ?? LettoreNovita((via) async {
+    final r = await widget.gioco.server.get(via, attesa: const Duration(seconds: 6));
+    return (stato: r.statusCode, dati: r.bodyBytes);
+  });
+
+
+  Timer? _fineProva;
+  bool? _vibrazioniPrima;
+
+  void _terminaProva() {
+    _fineProva?.cancel();
+    _fineProva = null;
+    final prima = _vibrazioniPrima;
+    if (prima != null) Effetti.vibrazioni = prima;
+    _vibrazioniPrima = null;
+  }
+
+  @override
+  void dispose() {
+    _terminaProva();
+    super.dispose();
+  }
+
+  bool _esportazione = false;
+
+  Future<void> _scarica(BuildContext tasto) async {
+    final account = widget.gioco.account;
+    final sessione = account.token;
+    if (_esportazione || sessione == null) return;
+    setState(() => _esportazione = true);
+    bool valida() => mounted && tasto.mounted && sessione == account.token &&
+        AspettoRemoto.funzione('esporta_dati');
+    try {
+      final json = await esportaDatiPersonali(leggi: (via) => account.acc(via), stessaSessione: valida);
+      if (!valida()) return;
+      if (json == null) throw const FormatException();
+      const nome = 'allusive.json';
+      final file = XFile.fromData(Uint8List.fromList(utf8.encode(json)), mimeType: 'application/json', name: nome);
+      if (!tasto.mounted) return;
+      final box = tasto.findRenderObject() as RenderBox;
+      await Share.shareXFiles([file], fileNameOverrides: [nome],
+          sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size);
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Esportazione non riuscita. Riprova.'))));
+    } finally {
+      if (mounted) setState(() => _esportazione = false);
+    }
+  }
 
   Widget _interruttore(String titolo, String testo, IconData icona, bool valore, ValueChanged<bool> cambia) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
@@ -66,13 +125,20 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
   Future<void> _scegliLingua() async {
     final scelta = await showModalBottomSheet<String>(
       context: context, isScrollControlled: true, useSafeArea: true,
+      sheetAnimationStyle: MediaQuery.disableAnimationsOf(context) ? AnimationStyle.noAnimation : null,
       backgroundColor: const Color(0xFF15122E),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (c) => SafeArea(
         child: ColonnaFinestra(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Padding(padding: const EdgeInsets.fromLTRB(20, 18, 20, 8), child: Text(tr('Lingua'), style: serif(20))),
+          Padding(padding: const EdgeInsets.fromLTRB(20, 8, 8, 4), child: Row(children: [
+            Expanded(child: Text(tr('Lingua'), style: serif(20))),
+            IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)),
+                tooltip: tr('Chiudi'), onPressed: () => Navigator.pop(c),
+                icon: const Icon(Icons.close, color: kOroChiaro)),
+          ])),
           for (final l in Lingua.supportate)
             ListTile(
+              selected: l == Lingua.codice.value,
               title: Text(Lingua.nomi[l]!, style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
               subtitle: Lingua.beta.contains(l) ? const Text('beta', style: TextStyle(color: kSmorto, fontSize: 12)) : null,
               trailing: l == Lingua.codice.value ? const Icon(Icons.check, color: kOro) : null,
@@ -94,7 +160,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
           child: SafeArea(
             child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
               TestataScena(arte: 'osservatorio', child: Row(children: [
-                IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+                IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
                 Expanded(child: Text(tr('Impostazioni'), style: serif(24))),
               ])),
               const SizedBox(height: 6),
@@ -103,6 +169,13 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
               Text(tr('Account'), style: serif(18)),
               const SizedBox(height: 6),
               PannelloAccount(gioco: widget.gioco),
+              if (widget.gioco.account.registrato && AspettoRemoto.funzione('esporta_dati'))
+                Builder(builder: (tasto) => ListTile(
+                  leading: const Icon(Icons.download_outlined, color: kOro),
+                  title: Text(tr('Scarica i miei dati'), style: const TextStyle(color: kTesto)),
+                  trailing: _esportazione ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator()) : null,
+                  onTap: _esportazione ? null : () => _scarica(tasto),
+                )),
               const SizedBox(height: 10),
               Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(tr('Qualità grafica'), style: serif(18)),
@@ -152,12 +225,13 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
               _interruttore(tr('Suoni'), tr('Tentativi, parola trovata, monete'), Icons.volume_up_outlined, Effetti.suoni, (v) async {
                 await Effetti.imposta(suoni: v);
                 if (v) Effetti.suono('trovata');
-                setState(() {});
+                if (mounted) setState(() {});
               }),
               _interruttore(tr('Vibrazioni'), tr('Leggera se lontano, doppia se vicino, tripla alla soluzione'), Icons.vibration, Effetti.vibrazioni, (v) async {
+                _terminaProva();
                 await Effetti.imposta(vibrazioni: v);
                 if (v) Effetti.provaVibrazioni();
-                setState(() {});
+                if (mounted) setState(() {});
               }),
               Padding(
                 padding: const EdgeInsets.only(bottom: 10, left: 4, right: 4),
@@ -172,10 +246,11 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                   TextButton.icon(
                     // la prova funziona anche con l'interruttore spento: così si capisce se è il telefono a bloccare
                     onPressed: () {
-                      final eraAcceso = Effetti.vibrazioni;
+                      _fineProva?.cancel();
+                      _vibrazioniPrima ??= Effetti.vibrazioni;
                       Effetti.vibrazioni = true;
                       Effetti.provaVibrazioni();
-                      Timer(const Duration(milliseconds: 1600), () => Effetti.vibrazioni = eraAcceso);
+                      _fineProva = Timer(const Duration(milliseconds: 1600), _terminaProva);
                     },
                     icon: const Icon(Icons.vibration, color: kOro, size: 18),
                     label: Text(tr('Prova'), style: const TextStyle(color: kOro)),
@@ -184,7 +259,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
               ),
               _interruttore(tr('Musica ambient'), tr('Cosmica, si scalda quando sei vicino alla parola'), Icons.music_note_outlined, Effetti.musica, (v) async {
                 await Effetti.imposta(musica: v);
-                setState(() {});
+                if (mounted) setState(() {});
               }),
               Container(
                 margin: const EdgeInsets.only(bottom: 10),
@@ -195,7 +270,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                   Row(children: [
                     Icon(Icons.nightlight_round, color: kOro),
                     SizedBox(width: 14),
-                    Text(tr('Modalità notte'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600, fontSize: 16)),
+                    Expanded(child: Text(tr('Modalità notte'), style: TextStyle(color: kTesto, fontWeight: FontWeight.w600, fontSize: 16))),
                   ]),
                   Padding(
                     padding: EdgeInsets.only(left: 38, top: 2, bottom: 8),
@@ -214,7 +289,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                           labelStyle: TextStyle(color: Notte.modo.value == v ? const Color(0xFF21132A) : kTesto),
                           onSelected: (_) async {
                             await Notte.imposta(v);
-                            setState(() {});
+                            if (mounted) setState(() {});
                           },
                         ),
                     ]),
@@ -223,8 +298,8 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
               ),
               // coach personali (13/12/2026): quanto può provocare Loki
               if (CoachGioco.attivo) SceltaTonoLoki(prefs: widget.gioco.prefs),
-              // Andrei (8/12/2026): niente voce per le notifiche nel gioco: le decide il giocatore
-              // dalle impostazioni dell'iPhone. Il permesso si chiede dopo il primo Daily (fine.dart).
+              if (widget.gioco.account.registrato)
+                _PreferenzeNotifiche(key: ValueKey(widget.gioco.account.codice), gioco: widget.gioco),
               Material(
                 color: const Color(0xFF1B1738),
                 borderRadius: BorderRadius.circular(16),
@@ -271,6 +346,25 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                       }
                     },
                   ),
+                  ContenutoDelGiorno<NovitaDelGiorno>(
+                    carica: _novita.carica,
+                    builder: (n) => n == null ? const SizedBox.shrink() : ListTile(
+                      leading: Badge(
+                        isLabelVisible: n.daVedere(widget.gioco.prefs),
+                        backgroundColor: kOro,
+                        child: const Icon(Icons.newspaper, color: kOro),
+                      ),
+                      title: Text(tr('Novità'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+                      trailing: const Icon(Icons.chevron_right, color: kOroChiaro),
+                      onTap: () async {
+                        final pagina = Navigator.push(context, MaterialPageRoute(
+                          builder: (_) => SchermataNovita(voci: n.voci)));
+                        await n.segnaViste(widget.gioco.prefs);
+                        if (mounted) setState(() {});
+                        await pagina;
+                      },
+                    ),
+                  ),
                   ListTile(
                     key: const ValueKey('impostazioni-parere'),
                     leading: const Icon(Icons.rate_review_outlined, color: kOro),
@@ -306,4 +400,76 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
           ),
         ),
       );
+}
+
+class _PreferenzeNotifiche extends StatefulWidget {
+  final Gioco gioco;
+  const _PreferenzeNotifiche({super.key, required this.gioco});
+  @override
+  State<_PreferenzeNotifiche> createState() => _PreferenzeNotificheState();
+}
+
+class _PreferenzeNotificheState extends State<_PreferenzeNotifiche> with WidgetsBindingObserver {
+  late final _servizio = PreferenzePush(widget.gioco.account.richiestaLibera);
+  Map<String,bool>? _valori;
+  bool _occupato = false, _spente = false;
+
+  @override
+  void initState(){
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _leggi();
+    _permesso();
+  }
+
+  @override
+  void dispose(){
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state){
+    if(state==AppLifecycleState.resumed) _permesso();
+  }
+
+  Future<void> _permesso() async {
+    final spente = await PreferenzePush.disattivate();
+    if(mounted) setState(()=>_spente=spente);
+  }
+
+  Future<void> _leggi([Map<String,bool>? modifica]) async {
+    if(_occupato || !widget.gioco.account.registrato) return;
+    setState(()=>_occupato=true);
+    final valori = await _servizio.leggi(modifica);
+    if(!mounted) return;
+    setState((){
+      _occupato=false;
+      if(valori!=null) _valori=valori;
+    });
+    if(valori==null && modifica!=null){
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(tr('Nessuna connessione con il server. Riprova tra poco.'))));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context){
+    final valori = _valori;
+    if(valori==null || !widget.gioco.account.registrato) return const SizedBox.shrink();
+    return Padding(padding:const EdgeInsets.only(bottom:12),child:Pannello(child:Column(children:[
+      Text(tr('Notifiche'),style:serif(18)),
+      if(_spente) ListTile(
+        title:Text(tr('Le notifiche sono disattivate sul telefono.')),
+        trailing:const Icon(Icons.settings),
+        onTap:()async{
+          if(!await PreferenzePush.apriImpostazioni() && context.mounted){
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(tr('Apri le impostazioni del telefono e seleziona Allusive › Notifiche.'))));
+          }
+        },
+      ),
+      for(final voce in {'daily':tr('Daily'),'tornei':tr('Tornei'),'amici':tr('Amici')}.entries)
+        SwitchListTile(title:Text(voce.value),value:valori[voce.key]!,
+          onChanged:_occupato?null:(v)=>_leggi({voce.key:v})),
+    ])));
+  }
 }

@@ -131,6 +131,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.widgetWithText(InkWell, 'Rifai').first);
     await tester.pump(const Duration(milliseconds: 600));
+    final tutto = find.text("Rifai tutto l'enigma");
+    expect(tutto, findsOneWidget);
+    await tester.ensureVisible(tutto);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(tutto);
+    await tester.pump(const Duration(milliseconds: 600));
     expect(find.textContaining('Semaforo: EN indizio 5: contiene la traduzione'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
     await scatta('4_rifai_motivi_semaforo');

@@ -111,13 +111,13 @@ class RiquadroCaso extends StatelessWidget {
                                           color: inEvidenza ? null : const Color(0xFF2C2446),
                                           borderRadius: BorderRadius.circular(12)),
                                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                        Text(azione,
+                                        Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(azione,
                                             style: TextStyle(
                                                 color: inEvidenza ? const Color(0xFF2A1B10) : kOroChiaro,
                                                 fontWeight: FontWeight.w800,
-                                                fontSize: 14.5)),
+                                                fontSize: 14.5)))),
                                         const SizedBox(width: 4),
-                                        Icon(Icons.chevron_right, size: 18,
+                                        Icon(Icons.chevron_right_rounded, size: 18,
                                             color: inEvidenza ? const Color(0xFF2A1B10) : kOroChiaro),
                                       ])),
                                 ]))),
@@ -139,13 +139,18 @@ class CopertinaLibro extends StatelessWidget {
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(border: Border.all(color: kOro.withValues(alpha: .55)), borderRadius: BorderRadius.circular(3)),
           padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
-          child: Column(children: [
-            const Spacer(),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(Icons.search_rounded, color: kOro.withValues(alpha: .8), size: 30),
             const SizedBox(height: 10),
-            Text(titolo.isEmpty ? tr('Un nuovo giallo') : titolo,
-                textAlign: TextAlign.center, maxLines: 4, overflow: TextOverflow.ellipsis, style: serif(14.5, color: kOroChiaro)),
-            const Spacer(),
+            Flexible(child: LayoutBuilder(builder: (context, vincoli) => FittedBox(
+              fit: BoxFit.scaleDown,
+              child: SizedBox(width: vincoli.maxWidth, child: Text(
+                titolo.isEmpty ? tr('Un nuovo giallo') : titolo,
+                textAlign: TextAlign.center, maxLines: 4,
+                overflow: TextOverflow.ellipsis, style: serif(14.5, color: kOroChiaro),
+              )),
+            ))),
+            const SizedBox(height: 6),
             Container(width: 28, height: 1, color: kOro.withValues(alpha: .55)),
           ])));
 }
@@ -204,7 +209,7 @@ class LibroCaso extends StatelessWidget {
                                                 borderRadius: BorderRadius.vertical(bottom: Radius.circular(6)),
                                                 boxShadow: [BoxShadow(color: Color(0x88000000), blurRadius: 6, offset: Offset(0, 2))]),
                                             child: Text(nastro!.toUpperCase(),
-                                                style: const TextStyle(color: Color(0xFF2A1B10), fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: .8)))),
+                                                style: const TextStyle(color: Color(0xFF2A1B10), fontSize: Scala.minima, fontWeight: FontWeight.w900, letterSpacing: .8)))),
                                   if (letto)
                                     Positioned(
                                         right: 6,

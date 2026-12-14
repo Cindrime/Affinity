@@ -124,3 +124,22 @@ Tolti dall'app plurali e sinonimi del Wikizionario: ora li scrive strumenti/ling
 Il Worker non pubblica più diz/, neural/, data/knowledge.p*.json e lezioni_*.json (restano solo nel repository).
 Testi del server con Workers AI: Mistral Small 3.1 e Qwen3 30B A3B (Apache 2.0) al posto di Llama e Gemma.
 Vettori italiani rifatti come le altre 5 lingue: fastText (MIT) addestrato da noi sulle frasi Leipzig news 2023 (CC BY), workflow vettori-italiani su GitHub; vocabolario, vettori, evidenze e affinita.bin ricalcolati (confronto in strumenti/lingue/vettori_it/confronto.md).
+
+--- 14/12/2026 · Componenti diretti dell’app Flutter ---
+
+La schermata «Crediti e licenze» apre la pagina «Licenze dei componenti dell'app» per consultare le attribuzioni e le condizioni complete raccolte da Flutter. Questo indice riguarda le dipendenze dirette di apps/gioco/pubspec.yaml.
+
+BSD-3-Clause
+Flutter e flutter_localizations, shared_preferences, path_provider, path_provider_foundation, package_info_plus, http, google_sign_in, google_sign_in_web, share_plus, qr_flutter, speech_to_text, url_launcher, flutter_local_notifications, in_app_purchase, home_widget, video_player e image_picker.
+
+BSD-2-Clause
+timezone.
+
+MIT
+flutter_svg, sign_in_with_apple, app_tracking_transparency, audioplayers e in_app_review.
+
+Apache-2.0
+app_links, google_mobile_ads e aFileChooser incluso negli avvisi di image_picker. Le licenze dei pacchetti Flutter non coprono automaticamente gli SDK nativi di terzi.
+
+Componenti del progetto
+motore_gioco e calore_telefono sono locali. aehtra_core proviene dal repository del progetto. Per questi tre componenti non è stato trovato un file LICENSE nella cartella principale del pacchetto risolto. Non viene attribuita una licenza per deduzione.

@@ -1,3 +1,4 @@
+import '../widget/scheletro.dart';
 import 'benvenuto.dart' show InvitoAccount;
 import 'dart:async';
 import 'dart:math' as math;
@@ -42,7 +43,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
       _carica = true;
       _errore = null;
     });
-    if (_tipo == 'rivali') return;
+    if (_tipo == 'rivali' || (!widget.gioco.account.registrato && widget.prova == null)) return;
     final tipo = _tipo, ambito = _ambito;
     if (widget.prova != null) {
       setState(() {
@@ -63,6 +64,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
   Widget _scelta(String valore, String testo, String attuale, void Function(String) cambia) => Padding(
         padding: const EdgeInsets.only(right: 8),
         child: ChoiceChip(
+          materialTapTargetSize: MaterialTapTargetSize.padded,
           label: Text(testo, style: const TextStyle(fontFamily: 'AffinitySans', fontFamilyFallback: ['Apple Color Emoji', 'Noto Color Emoji'])),
           selected: attuale == valore,
           selectedColor: kOro,
@@ -82,7 +84,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
   @override
   Widget build(BuildContext context) {
     final g = widget.gioco;
-    final lista = [for (final x in _d?['classifica'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
+    final lista = _d?['classifica'] as List? ?? const [];
     final mia = _d?['mia'] as Map?;
     return Scaffold(
       body: Cosmo(scena: 'anfiteatro', 
@@ -90,7 +92,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
           child: Column(children: [
             Intestazione(gioco: g, titolo: tr('Classifica')),
             SizedBox(
-              height: 46,
+              height: 52,
               child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [
                 _scelta('livello', tr('Abilità enigmi'), _tipo, (v) => _tipo = v),
                 _scelta('settimana', tr('Settimana'), _tipo, (v) => _tipo = v),
@@ -99,7 +101,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
               ]),
             ),
             SizedBox(
-              height: 46,
+              height: 52,
               child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [
                 _scelta('tutti', tr('🌍 Tutti'), _ambito, (v) => _ambito = v),
                 _scelta('amici', tr('👥 Amici'), _ambito, (v) => _ambito = v),
@@ -116,7 +118,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
             else
               Expanded(
                 child: _carica
-                    ? const Center(child: CircularProgressIndicator(color: kOro))
+                    ? const Scheletro()
                     : _errore != null
                         ? ErroreCaricamento(_errore!, riprova: _aggiorna)
                         : lista.isEmpty
@@ -125,9 +127,11 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                             : RefreshIndicator(
                                 color: kOro,
                                 onRefresh: _aggiorna,
-                                child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 20), children: [
-                                  if (mia != null)
-                                    Pannello(
+                                child: ListView.builder(
+                                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                                  itemCount: lista.length + (mia == null ? 0 : 1),
+                                  itemBuilder: (context, indice) {
+                                    if (mia != null && indice == 0) return Pannello(
                                       margin: const EdgeInsets.only(bottom: 10),
                                       child: Wrap(
                                         alignment: WrapAlignment.spaceBetween,
@@ -140,9 +144,9 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                                               style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
                                         ],
                                       ),
-                                    ),
-                                  for (final x in lista)
-                                    Container(
+                                    );
+                                    final x = lista[indice - (mia == null ? 0 : 1)] as Map;
+                                    return Container(
                                       margin: const EdgeInsets.only(bottom: 6),
                                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                                       decoration: BoxDecoration(
@@ -174,8 +178,9 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                                         )),
                                         Text(_valore(x['valore'] as num), style: const TextStyle(color: kOro, fontWeight: FontWeight.w700)),
                                       ]),
-                                    ),
-                                ]),
+                                    );
+                                  },
+                                ),
                               ),
               ),
           ]),
@@ -270,7 +275,7 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
                       : ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 20), children: [
                           TorneiOnline(gioco: g),
                           TorneoSerale(gioco: g),
-                          Text(tr('Torneo del weekend'), style: serif(21, color: kOroTitolo)),
+                          Semantics(header: true, child: Text(tr('Torneo del weekend'), style: serif(21, color: kOroTitolo))),
                           const SizedBox(height: 8),
                           if (d == null)
                             _errore != null ? ErroreCaricamento(_errore!, riprova: _aggiorna)
@@ -306,7 +311,7 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
                                     leading: Text('${i + 1}', style: serif(22, color: kOro)),
                                     title: Text(fatti.contains(i) && enigmi[i] != null ? enigmi[i]!.parola.toUpperCase() : tr('Enigma {i}', {'i': i + 1}),
                                         style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                                    subtitle: Text(fatti.contains(i) ? 'giocato' : enigmi[i] == null ? tr('Questo enigma richiede un catalogo aggiornato') : (attivo ? tr('tocca per giocare') : tr('apre sabato')),
+                                    subtitle: Text(fatti.contains(i) ? tr('Già giocato') : enigmi[i] == null ? tr('Questo enigma richiede un catalogo aggiornato') : (attivo ? tr('tocca per giocare') : tr('apre sabato')),
                                         style: const TextStyle(color: kSmorto)),
                                     trailing: Icon(fatti.contains(i) ? Icons.check_circle : Icons.play_circle_outline,
                                         color: fatti.contains(i) ? const Color(0xFF7BE0A0) : kOroChiaro),
