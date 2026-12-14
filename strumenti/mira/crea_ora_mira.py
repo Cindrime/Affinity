@@ -42,7 +42,7 @@ def in_pausa():
         return True
 
 
-TETTO = int(os.environ.get("CREA_TETTO", "60"))  # produzione automatica: si ferma se in «Da approvare» ce ne sono già tanti
+TETTO = int(os.environ.get("CREA_TETTO", "300"))  # produzione automatica: si ferma con tanti enigmi in «Da approvare» (14/12: 208)
 
 
 def coda_piena():
