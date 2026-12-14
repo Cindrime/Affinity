@@ -45,9 +45,10 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
   Timer? _giro;
 
   @override
-  void initState() {
-    super.initState();
-    if (_sceneOk.length > 1) {
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _giro?.cancel();
+    if (_sceneOk.length > 1 && !MediaQuery.disableAnimationsOf(context) && TickerMode.valuesOf(context).enabled) {
       _giro = Timer.periodic(const Duration(seconds: 7), (_) {
         if (mounted && _fase == _Fase.scelta) setState(() => _scena = (_scena + 1) % _sceneOk.length);
       });
@@ -245,7 +246,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         prefixIcon: Icon(icona, color: kOro, size: 20),
         suffixIcon: fine,
         helperText: aiuto,
-        helperMaxLines: 2, // con il testo grande l'aiuto va a capo invece di tagliarsi
+        helperMaxLines: 5, // con il testo grande l'aiuto va a capo invece di tagliarsi
         helperStyle: TextStyle(color: coloreAiuto ?? kSmorto, fontSize: 12.5),
         filled: true,
         fillColor: const Color(0xCC110E26),
@@ -446,7 +447,9 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
                     Pannello(
                       padding: const EdgeInsets.all(20),
                       raggio: 22,
-                      child: AnimatedSize(
+                      child: MediaQuery.disableAnimationsOf(context)
+                          ? (_fase == _Fase.scelta ? _scelta() : _modulo())
+                          : AnimatedSize(
                         duration: const Duration(milliseconds: 250),
                         child: _fase == _Fase.scelta ? _scelta() : _modulo(),
                       ),
