@@ -312,6 +312,8 @@ class _SchermataMappaState extends State<SchermataMappa> {
             Expanded(
               child: _carica
                   ? const Center(child: CircularProgressIndicator(color: kOro))
+                  : _stelle.isEmpty
+                      ? Center(child: Text(tr('Catalogo non disponibile.'), textAlign: TextAlign.center))
                   : Stack(children: [
                       InteractiveViewer(
                         key: _areaMappa,
