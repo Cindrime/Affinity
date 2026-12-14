@@ -332,6 +332,8 @@ class _SchermataAmiciState extends State<SchermataAmici> {
                     labelColor: kOroChiaro,
                     unselectedLabelColor: kSmorto,
                     dividerColor: Color(0x45D5AF6A),
+                    isScrollable: true,
+                    tabAlignment: TabAlignment.start,
                     tabs: [Tab(text: tr('Amici')), Tab(text: tr('Sfide')), Tab(text: tr('Invita'))],
                   ),
                   Expanded(
@@ -482,14 +484,21 @@ class _SchermataAmiciState extends State<SchermataAmici> {
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  GestureDetector(
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataProfiloPubblico(gioco: widget.gioco, nick: a['nick'].toString()))),
-                    child: Text('@${a['nick']} ›', style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w700)),
+                  Semantics(
+                    button: true,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataProfiloPubblico(gioco: widget.gioco, nick: a['nick'].toString()))),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Align(alignment: Alignment.centerLeft, child: Text('@${a['nick']} ›', style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w700))),
+                      ),
+                    ),
                   ),
                   Text(tr('Livello {livello} · livello onesto {elo}', {'livello': a['livello'], 'elo': a['elo']}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                 ]),
               ),
-              SizedBox(width: 96, child: PulsanteOro(tr('Sfida'), altezza: 38, dimensione: 14, onTap: () => _sfida(a['nick'].toString()))),
+              SizedBox(width: 96, child: PulsanteOro(tr('Sfida'), altezza: 48, dimensione: 14, onTap: () => _sfida(a['nick'].toString()))),
               PopupMenuButton<String>(
                 icon: const Icon(Icons.more_vert, color: kSmorto),
                 color: const Color(0xFF1C1838),
