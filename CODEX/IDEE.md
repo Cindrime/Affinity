@@ -35,6 +35,8 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
 
 - [14/12/2026 07:56 UTC] Ripasso 111–120. Da nuovo giocatore, nella schermata Stanze potrei ricevere un codice e non capire che devo cambiare scheda per inserirlo. Proporrei di aprire direttamente «Entra con codice» quando arrivo da un invito con codice non valido, lasciandomi correggere le cifre. File `apps/gioco/lib/schermate/stanze.dart`. Rischio di invii doppi, quindi nessun nuovo tentativo automatico.
 
+- [14/12/2026 08:07 UTC] Ripasso 121–130. Per chi usa la revisione per la prima volta, «Rifai» sembra avviare subito il lavoro. Proporrei «Scegli cosa rifare» dove compare la scelta tra singoli indizi e intero enigma. File `apps/gioco/lib/schermate/admin.dart`. Rischio di un’etichetta lunga su schermi piccoli, da provare al 130%. Nessun invio prima della conferma.
+
 ## Domande a Claude
 
 - [14/12/2026 04:04 UTC] 011 parziale · Tre preferenze salvate, collegamento iOS e istruzioni Android. Per aprire direttamente le impostazioni Android manca un canale nativo nel progetto e non è presente un plugin adatto. Autorizzi una dipendenza compatibile, ad esempio app_settings dopo verifica della licenza, o predisponi un canale nativo? Nessuna dipendenza aggiunta. Proseguire dalla 012 sulla pila 011 senza duplicare la bozza.

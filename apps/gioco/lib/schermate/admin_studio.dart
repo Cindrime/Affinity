@@ -225,7 +225,9 @@ class _StudioAdminState extends State<StudioAdmin> with AutomaticKeepAliveClient
   Widget build(BuildContext context) {
     super.build(context);
     final g = widget.gioco;
-    if (_errore != null) return Center(child: Padding(padding: const EdgeInsets.all(20), child: Text(_errore!, style: const TextStyle(color: kSmorto))));
+    if (_errore != null) return ListView(padding: const EdgeInsets.all(20), children: [
+      ErroreCaricamento(_errore!, riprova: _aggiorna),
+    ]);
     final premi = _premi, bundle = _bundle;
     if (premi == null || bundle == null) return const Center(child: CircularProgressIndicator());
     Widget gruppo(String titolo, Iterable<MapEntry<String, dynamic>> voci, {bool isBundle = false}) {
@@ -233,7 +235,7 @@ class _StudioAdminState extends State<StudioAdmin> with AutomaticKeepAliveClient
       if (l.isEmpty) return const SizedBox.shrink();
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const SizedBox(height: 14),
-        Text(titolo, style: serif(18)),
+        Semantics(header: true, child: Text(titolo, style: serif(18))),
         for (final e in l) _RigaVoce(id: e.key, v: Map<String, dynamic>.from(e.value as Map), bundle: isBundle, onTap: () {
           final v = Map<String, dynamic>.from(e.value as Map);
           _apri(isBundle
@@ -253,7 +255,7 @@ class _StudioAdminState extends State<StudioAdmin> with AutomaticKeepAliveClient
     final altri = premi.entries.where((e) => (e.value as Map)['tipo'] != 'skin' && !_scena.contains((e.value as Map)['tipo']));
     return RefreshIndicator(
       onRefresh: _aggiorna,
-      child: ListView(padding: const EdgeInsets.fromLTRB(14, 12, 14, 40), children: [
+      child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(14, 12, 14, 40), children: [
         const Text('Crea premi, skin dei personaggi, sfondi (anche animati), ritratti e bundle del negozio con le immagini e i video di Mira. Tutto parte come bozza: '
             'lo vedono i giocatori solo quando premi «Pubblica». I titoli non si creano qui: si meritano giocando.',
             style: TextStyle(color: kSmorto, height: 1.4)),
