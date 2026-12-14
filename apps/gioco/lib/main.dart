@@ -1,3 +1,4 @@
+import 'schermate/manutenzione.dart';
 import 'schermate/aggiorna_app.dart';
 import 'dart:async';
 import 'widget/porta_motore.dart';
@@ -66,7 +67,7 @@ class AffinityApp extends StatelessWidget {
             // ogni tocco rimette in moto le animazioni d'ambiente (si fermano dopo 15 s senza tocchi)
             // caldo/freddo nella lingua del giocatore: finché non è pronto si aspetta (mai parole italiane)
             final gioco = Listener(behavior: HitTestBehavior.translucent, onPointerDown: (_) => Ritmo.tocco(),
-              onPointerSignal: (_) => Ritmo.tocco(), child: PortaMotore(child: filtrato));
+              onPointerSignal: (_) => Ritmo.tocco(), child: Manutenzione(child: PortaMotore(child: filtrato)));
             final media = MediaQuery.of(c);
             final scritte = MediaQuery(data: media.copyWith(textScaler: media.textScaler.clamp(maxScaleFactor: testoMassimo)), child: gioco);
             if (!kIsWeb || media.size.width <= 640) return scritte;

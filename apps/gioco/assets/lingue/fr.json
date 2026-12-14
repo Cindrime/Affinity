@@ -1,5 +1,6 @@
 {
  "@meta": {"version": 1, "lingua": "fr"},
+ "Fine prevista: {data} · {ora}": "Fin prévue le {data} à {ora}",
  "Negozio non disponibile. Riprova tra poco.": "Boutique indisponible. Réessaie dans un instant.",
  "Novità": "Nouveautés",
  "Caso della settimana": "Affaire de la semaine",

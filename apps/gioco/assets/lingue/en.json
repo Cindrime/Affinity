@@ -1,5 +1,6 @@
 {
  "@meta": {"version": 1, "lingua": "en"},
+ "Fine prevista: {data} · {ora}": "Expected end: {data} · {ora}",
  "Negozio non disponibile. Riprova tra poco.": "Store unavailable. Try again shortly.",
  "Novità": "What’s new",
  "Caso della settimana": "Case of the week",
