@@ -1,11 +1,12 @@
-import base from './pulizia_5a.json' with {type:'json'};
+import filePulizia from './pulizia_5a.json' with {type:'json'};
+
+import {leggiPulizia} from './regole_profilo_5a.js';
+const base=leggiPulizia(filePulizia);
 
 // Una pagina per transazione. Una configurazione incompleta non autorizza mai la cancellazione.
 export async function pulizia(tx,ora,durataSessione,esegui,cursore='',cfg=base) {
-  const valida=cfg?.version===1 && Number.isSafeInteger(cfg.minutiInviti) && cfg.minutiInviti>=3 &&
-    Number.isSafeInteger(cfg.giorniImpronteSessione) && cfg.giorniImpronteSessione*86400000>=durataSessione;
-  const applica=valida && cfg.attiva===true && esegui===true;
-  const regole=valida?cfg:base;
+  const regole=cfg===base?base:leggiPulizia(cfg);
+  const applica=regole.attiva && esegui===true && regole.giorniImpronteSessione*86400000>=durataSessione;
   const risultato={applica,inviti:0,impronte:0,prossimo:null};
   const prefisso=cursore.startsWith('s:h:')?'s:h:':'dinv:';
   const elenco=await tx.list({prefix:prefisso,start:cursore||prefisso,limit:51});

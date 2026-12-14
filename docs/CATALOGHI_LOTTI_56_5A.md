@@ -70,6 +70,15 @@ Il server controlla la versione numerica 1 e registra il nome di ogni file incom
 
 Per aggiungere campi o funzioni pubbliche occorre aggiornare anche le liste nei [controlli](../eco/regole_api_5a.js) e le [prove](../test/regole_api_5a.test.mjs).
 
+## Nomi e dati temporanei
+
+| File | Controllo nella versione 1 | Se il file è incompatibile |
+|---|---|---|
+| [Nomi](../eco/nomi6.json) | Limite intero da 1 a 24 caratteri. Ogni lingua ha un elenco non vuoto di parole nella forma usata dal filtro. | Il filtro usa le sei liste originali e il limite di 24 caratteri. |
+| [Pulizia](../eco/pulizia_5a.json) | Attivazione booleana, almeno 3 minuti per gli inviti e almeno un giorno per le impronte delle sessioni. Le durate intere devono essere rappresentabili in millisecondi senza perdita di precisione. | Solo anteprima con soglie di 3 minuti e 30 giorni. Nessuna cancellazione. |
+
+La pulizia richiede anche una richiesta esplicita e una soglia per le impronte almeno pari alla durata della sessione. [Controlli](../eco/regole_profilo_5a.js) · [Prove](../test/regole_profilo_5a.test.mjs)
+
 I controlli riguardano i dati già decodificati. Un file mancante o con sintassi JSON invalida può impedire l’importazione del modulo prima che questi controlli vengano eseguiti.
 
 [Controlli del server](../eco/formati_lotti_56_5a.js) · [Prove sui tre cataloghi](../test/cataloghi_lotti_56_5a.test.mjs)
