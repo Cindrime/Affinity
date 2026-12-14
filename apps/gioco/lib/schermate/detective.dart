@@ -97,9 +97,10 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   }
 
   bool _apertoDalWidget = false;
-  Future<void> _cercaProssimo() async {
+  Future<void> _cercaProssimo({bool forza = false}) async {
     if (widget.casoProva != null) return;
-    final l = await CopertineCasi.elenco(g);
+    if (forza) setState(() => _vetrina = null);
+    final l = await CopertineCasi.elenco(g, forza: forza);
     if (!mounted) return;
     setState(() => _vetrina = l ?? const []);
     final chiesto = widget.apriCaso;
@@ -405,7 +406,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
               TestataScena(
                   arte: 'cittadella',
                   child: Row(children: [
-                    IconButton(tooltip: _dentroCaso ? tr('Torna ai casi') : tr('Indietro'),
+                    IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: _dentroCaso ? tr('Torna ai casi') : tr('Indietro'),
                         onPressed: () => _dentroCaso ? _lascia() : Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
                     Expanded(child: Text(_caso?.titolo ?? tr('Detective'), style: serif(22), overflow: TextOverflow.ellipsis)),
                     if (_caso != null && _fase == _Fase.lettura) Text('${_capitolo + 1}/${_caso!.capitoli.length}  ', style: const TextStyle(color: kSmorto)),
@@ -530,7 +531,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
         else if (libri.isEmpty)
           StatoVuoto(arte: 'carta_detective',
             frase: soloItaliano ? tr('I casi della vetrina sono per ora disponibili solo in italiano.') : tr('Nessun caso disponibile.'),
-            azione: tr('Riprova'), onTap: _cercaProssimo)
+            azione: tr('Riprova'), onTap: () => _cercaProssimo(forza: true))
         else
           Wrap(spacing: spazio, runSpacing: 24, children: [for (final l in libri) SizedBox(width: larghezza, child: l)]),
         if (soloItaliano && libri.isNotEmpty)
