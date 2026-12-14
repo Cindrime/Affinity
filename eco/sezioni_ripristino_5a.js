@@ -1,6 +1,12 @@
 // Lista chiusa di sole configurazioni. Mai ricavare una chiave dal modulo admin.
-// Daily appartiene a Raccolta, le altre due cache a Utenti.
+export const inRaccolta = new Set(['cache5a-daily','allarme-errori']);
 export const sezioniAggiuntive = [
+  ['eccezioni-nomi',['Eccezioni per i nomi','config:eccezioni-nomi']],
+  ['annuncio-giorno',['Annuncio del giorno','annuncio:v1']],
+  ['manutenzione',['Manutenzione programmata','cfg:manutenzione']],
+  ['versione-minima',['Versione minima dell’app','cfg:versione-minima']],
+  ['sola-lettura',['Sola lettura','sola-lettura:v1']],
+  ['allarme-errori',['Allarme errori','allarme-errori:v1']],
   ['filtro-nick',['Filtro dei nomi giocatore','cfg:filtro-nick:v1']],
   ['frase-giorno',['Frase del giorno','cfg:frase-giorno:v1']],
   ['sfida-giorno',['Sfida del giorno','cfg:sfida-giorno:v1']],

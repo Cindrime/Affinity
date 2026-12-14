@@ -1794,11 +1794,16 @@ export class Raccolta extends DurableObject {
       return Response.json({ ok: true, partite: lette, parole: Object.keys(nuovi).length });
     }
     if (pth === "/invalida-daily-int" && req.method === "POST") {
-      if (req.headers.has('x-ripristina-cache-daily')) {
-        if (!this.env.AFFINITY_TOKEN || req.headers.get('x-ripristina-cache-daily') !== this.env.AFFINITY_TOKEN)
+      const sezione = req.headers.get('x-ripristina-sezione');
+      if (sezione !== null) {
+        if (!this.env.AFFINITY_TOKEN || req.headers.get('authorization') !== 'Bearer '+this.env.AFFINITY_TOKEN)
           return new Response(null,{status:403});
-        await this.ctx.storage.delete('cache5a:daily');
-        scartaConfig(this.ctx.storage, 'daily');
+        if (sezione === 'cache5a-daily') {
+          await this.ctx.storage.delete('cache5a:daily');
+          scartaConfig(this.ctx.storage, 'daily');
+        } else if (sezione === 'allarme-errori') {
+          await this.ctx.storage.delete('allarme-errori:v1');
+        } else return new Response(null,{status:400});
       }
       invalida(this.ctx.storage, "daily");
       return new Response(null,{status:204});
