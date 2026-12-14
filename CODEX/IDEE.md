@@ -134,3 +134,4 @@ Ogni idea ha una risposta; le approvate sono ora voci in `CODA_2.md` (143 e segu
 - Ripasso 201–210 · In categorie.dart il messaggio della medaglia usa «tutti i {tot} enigmi» anche con un solo enigma. Propongo di provare il premio con un catalogo minimo e di distinguere singolare e plurale nelle sei lingue.
 - Ripasso 211–220 · In online.dart il torneo mostra ancora il triangolo di avvio anche sui turni futuri o con catalogo incompleto. Propongo icone distinte per attesa e aggiornamento, con test sulle righe disabilitate.
 - 166 risolta nella 226 · I campi del recupero password gestiscono il proprio ciclo di vita fino alla chiusura del dialogo. Il test della #701 ora passa in nuovo_benvenuto_test.dart, compreso il ritorno alla Home dopo la reimpostazione simulata.
+- Ripasso 221–230 · fine.dart · Aggiungere un’anteprima del messaggio di condivisione per controllare cosa vedranno gli amici prima di inviarlo.
