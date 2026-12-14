@@ -191,7 +191,10 @@ class _CartaAccesso extends StatelessWidget {
               ),
           ]),
           const SizedBox(height: 12),
-          PulsanteOro(tr('Ritira'), altezza: 44, dimensione: 16, onTap: onRitira),
+          Text(trN(Obiettivi.premiAccesso[giorno - 1], '{n} moneta', '{n} monete'),
+              textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 6),
+          PulsanteOro(tr('Ritira'), altezza: 48, dimensione: 16, onTap: onRitira),
         ]),
       );
 }
