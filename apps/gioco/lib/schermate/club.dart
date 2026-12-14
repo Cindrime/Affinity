@@ -976,27 +976,20 @@ class _SchermataClubState extends State<SchermataClub> {
               tr('Fino a 30 giocatori: obiettivi di squadra, missioni, guerre, leghe e premi ogni settimana.{testo}', {'testo': _d?['primoIngresso'] == true ? tr(' Il primo club che fondi o in cui entri ti regala 50 monete.') : ''}),
               style: const TextStyle(color: kSmorto, height: 1.35)),
           const SizedBox(height: 10),
-          Row(children: [
-            Expanded(
-              flex: 3,
-              child: TextField(
-                  controller: _nome,
-                  textInputAction: TextInputAction.next,
-                  maxLength: 24,
-                  style: const TextStyle(color: kTesto),
-                  decoration: InputDecoration(counterText: '', hintText: tr('Nome del club'), filled: true, fillColor: const Color(0xFF15122C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: TextField(
-                  controller: _sigla,
-                  textInputAction: TextInputAction.done,
-                  maxLength: 4,
-                  textCapitalization: TextCapitalization.characters,
-                  style: const TextStyle(color: kTesto),
-                  decoration: InputDecoration(counterText: '', hintText: tr('Sigla'), filled: true, fillColor: const Color(0xFF15122C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
-            ),
-          ]),
+          TextField(
+            controller: _nome,
+            textInputAction: TextInputAction.next,
+            maxLength: 24,
+            style: const TextStyle(color: kTesto),
+            decoration: InputDecoration(counterText: '', labelText: tr('Nome del club'), filled: true, fillColor: const Color(0xFF15122C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _sigla,
+            textInputAction: TextInputAction.done,
+            maxLength: 4,
+            textCapitalization: TextCapitalization.characters,
+            style: const TextStyle(color: kTesto),
+            decoration: InputDecoration(counterText: '', labelText: tr('Sigla facoltativa (max 4)'), filled: true, fillColor: const Color(0xFF15122C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
           const SizedBox(height: 8),
           PulsanteOro(tr('Fonda'), altezza: 46, dimensione: 15, onTap: () async {
             if (await _fai('club-crea', {'nome': _nome.text.trim(), 'sigla': _sigla.text.trim()}) != null) {

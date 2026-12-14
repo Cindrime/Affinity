@@ -1,5 +1,6 @@
 {
  "@meta": {"version": 1, "lingua": "pt"},
+ "Sigla facoltativa (max 4)": "Sigla opcional (máx. 4)",
  "Inserisci un codice AFF-… o un @nickname.": "Digite um código AFF-… ou um @apelido.",
  "{n} partecipanti": "{n} participantes",
  "{n} partecipante": "{n} participante",
