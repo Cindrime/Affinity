@@ -1,3 +1,4 @@
+import {dominioSecondario} from "./domini_secondari.js";
 import {programma} from "./posta_programmata_5a.js";
 import {creaControllo,verificaEsterne} from "./velocita_rotte_5a.js";
 import {annuncio} from './annuncio_5a.js';
@@ -187,8 +188,10 @@ export default {
     const limitePubblico = limitaPubbliche(req);
     if (limitePubblico) return limitePubblico;
     if (req.body) { const errore=await controllaCorpo(req); if (errore) return errore; }
-    // domini secondari (cindrime.it/.online/.art/.shop e www.cindrime.eu) → cindrime.eu, stesso percorso
-    if (url.hostname !== 'cindrime.eu' && /(^|\.)cindrime\.(eu|it|online|art|shop)$/.test(url.hostname)) {
+    // domini secondari (cindrime.it/.online/.art/.shop e www.cindrime.eu) → cindrime.eu, stesso percorso.
+    // Solo il dominio nudo e www: aehtra.cindrime.eu e mira.cindrime.eu (Surrexi/Mira) arrivano qui
+    // inoltrati dal Worker aehtra e NON vanno rinviati (il 301 rompeva accesso e registrazione di Surrexi).
+    if (dominioSecondario(url.hostname)) {
       return Response.redirect('https://cindrime.eu' + url.pathname + url.search, 301);
     }
     if (url.pathname==='/salute') {
