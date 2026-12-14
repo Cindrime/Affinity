@@ -8,6 +8,10 @@
 - Mira traduce le parole italiane (≥ 40%) in en, es, pt-BR, fr, de: la parola tradotta prende **lo stesso numero**
   (albero/pino 96 = tree/pine 96). Controllo: le traduzioni delle soluzioni si confrontano con quelle degli enigmi.
 - `applica.mjs` scrive `data/affinita/mira-<lingua>.json.gz` (una versione per tutte le lingue, per enigma).
+  Dal 14/12/2026 sera (affinità estese, +4.000 parole per soluzione) scrive anche `mira-<lingua>.origine.json.gz`
+  (da quale parola italiana viene ogni punteggio, solo per prove) e i file del SERVER `data/affinita/mira-srv/<lingua>/`
+  (`testa.json` + 32 pezzi `p<n>.json.gz`, ogni enigma una stringa). Il Worker non legge mai il file intero (100-250 MB di
+  memoria, errore 1102): legge solo il pezzo dell'enigma; all'app passa il file compresso così com'è.
 - App e tornei usano la stessa regola (`eco/affinita_mira.js`, `packages/motore_gioco/lib/src/mira.dart`):
   parola giudicata = numero di Mira; altre parole dello stesso enigma = motore di base × scala (1 in italiano,
   0,3 nelle altre) al massimo 30%; enigmi senza punteggi = come prima.

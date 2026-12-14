@@ -5,7 +5,7 @@ for base in https://cindrime.eu https://affinity.sascau1607.workers.dev; do
   echo "== $base"
   curl -s -m 60 -o /tmp/m.json -w "manifesto HTTP %{http_code} in %{time_total}s\n" "$base/api/affinita/mira"; head -c 400 /tmp/m.json; echo
   for l in it en es pt fr de; do
-    curl -s -m 90 -o /tmp/$l.json -w "$l HTTP %{http_code} %{size_download} byte in %{time_total}s\n" "$base/api/affinita/mira/$l"
+    curl -s --compressed -m 90 -o /tmp/$l.json -w "$l HTTP %{http_code} %{size_download} byte in %{time_total}s\n" "$base/api/affinita/mira/$l"
     head -c 200 /tmp/$l.json | tr -d '\n' | cut -c1-200; echo
   done
   python3 - <<'P'

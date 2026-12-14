@@ -11,7 +11,7 @@ import { enigmi as catalogo, rispostaEsatta, inLingua, linguaValida } from "./pe
 const lgDi = (t, uid) => (t.lingue && t.lingue[uid]) || "it";
 import { percentualeTorneo, taraturaPrivata } from "./affinita.js";
 import { percentualeLingua } from "./motore_lingue.js";
-import { percentualeConMira, parolaNuovaMira, punteggiMira } from "./affinita_mira.js";
+import { percentualeConMira, parolaNuovaMira, nonGiudicataMira } from "./affinita_mira.js";
 import {QUOTA_QUALIFICAZIONE, POSTI_QUALIFICAZIONE, prenotazione,
   ingressoGratis, rimborsaQualificazione, premiaQualificazione} from "./qualificazioni.js";
 import {regolaSerie, riservaSerie, nuovaSerie, chiudiManche} from "./serie_torneo.js";
@@ -54,8 +54,7 @@ export async function valutaIpotesi(env, enigma, parola) {
   const base = await percentualeTorneo(env, enigma.parola, pb, {obbligatoria:true});
   const punteggio = id ? await percentualeConMira(env, "it", id, pb, base) : base;
   // parola che il gioco conosce ma che Mira non ha giudicato per questo enigma: va nella coda «da giudicare»
-  const p = id ? await punteggiMira(env, "it") : null;
-  const daGiudicare = !!(p?.soluzioni?.[id] && base != null && p.soluzioni[id][pb] === undefined);
+  const daGiudicare = !!(id && base != null && await nonGiudicataMira(env, "it", id, pb));
   return {punteggio, esatta, ...(daGiudicare ? {daGiudicare: pb} : {})};
 }
 

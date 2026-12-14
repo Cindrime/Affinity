@@ -37,35 +37,90 @@ export async function miraAccesa(env, ora = Date.now()) {
   return v;
 }
 
-const file = new WeakMap(); // ASSETS → Map(lingua → Promise del file o null)
-/** Il file di una lingua (anche con l'interruttore spento), o null se non c'è. */
-export function fileMira(env, lingua) {
-  if (!LINGUE_MIRA.includes(lingua) || !env?.ASSETS) return Promise.resolve(null);
-  if (!file.has(env.ASSETS)) file.set(env.ASSETS, new Map());
-  const m = file.get(env.ASSETS);
-  if (!m.has(lingua)) {
-    m.set(lingua, (async () => {
-      const r = await env.ASSETS.fetch(new Request('https://affinity.invalid/data/affinita/mira-' + lingua + '.json.gz'));
-      if (!r.ok) return null;
-      const blob = new Uint8Array(await r.arrayBuffer());
-      const corpo = blob[0] === 31 && blob[1] === 139 ? new Response(new Response(blob).body.pipeThrough(new DecompressionStream('gzip'))) : new Response(blob);
-      const j = await corpo.json();
-      return j?.formato === 1 && j.lingua === lingua && j.soluzioni && typeof j.versione === 'string' ? j : null;
-    })().catch(() => { m.delete(lingua); return null; }));
-  }
-  return m.get(lingua);
+// File per il server (14/12/2026, sera): con le affinità estese (+4.000 parole per soluzione) il file intero di una
+// lingua occupa 100-250 MB di memoria una volta letto, oltre il limite di un Worker (errore 1102 già con i file di prima).
+// Il server quindi NON legge mai i file interi: usa data/affinita/mira-srv/<lingua>/testa.json (versione, scala, tetto,
+// parole nuove) e PARTI_MIRA pezzi p<n>.json.gz, ognuno con alcuni enigmi; per ogni enigma una sola stringa
+// "\nparola\tcentesimi\nparola\tcentesimi…" (poca memoria, ricerca con indexOf). Li prepara applica.mjs.
+// L'app invece scarica il file intero della sua lingua, passato così com'è (gzip) senza leggerlo.
+export const PARTI_MIRA = 32;
+export function parteMira(id) {
+  let h = 0;
+  for (const c of String(id)) h = (Math.imul(h, 31) + c.codePointAt(0)) >>> 0;
+  return h % PARTI_MIRA;
+}
+/** Stringa di un enigma per i pezzi del server: "\nparola\tcentesimi…" (stesso ordine del file dell'app). */
+export function righeMira(parole) {
+  let s = '';
+  for (const [w, v] of Object.entries(parole || {})) if (!/[\t\n]/.test(w)) s += '\n' + w + '\t' + v;
+  return s;
+}
+/** Centesimi di [parola] nella stringa di un enigma, o undefined se Mira non l'ha giudicata. */
+export function valoreMira(righe, parola) {
+  if (typeof righe !== 'string' || typeof parola !== 'string' || /[\t\n]/.test(parola)) return undefined;
+  const k = '\n' + parola + '\t', i = righe.indexOf(k);
+  if (i < 0) return undefined;
+  const j = i + k.length, e = righe.indexOf('\n', j);
+  return Number(righe.slice(j, e < 0 ? righe.length : e));
 }
 
-/** I punteggi in uso per una lingua: null se l'interruttore è spento o il file manca. */
+async function leggiAsset(env, percorso) {
+  const r = await env.ASSETS.fetch(new Request('https://affinity.invalid' + percorso));
+  if (!r.ok) return null;
+  const blob = new Uint8Array(await r.arrayBuffer());
+  const corpo = blob[0] === 31 && blob[1] === 139 ? new Response(new Response(blob).body.pipeThrough(new DecompressionStream('gzip'))) : new Response(blob);
+  return corpo.json();
+}
+const cache = new WeakMap(); // ASSETS → Map(chiave → Promise), al massimo MAX_CACHE pezzi (i più usati di recente)
+const MAX_CACHE = 16; // ~20 MB al massimo (misurato 14/12: 24 pezzi = 28 MB)
+function inCache(env, chiave, carica) {
+  if (!cache.has(env.ASSETS)) cache.set(env.ASSETS, new Map());
+  const m = cache.get(env.ASSETS);
+  let p = m.get(chiave);
+  if (p) { m.delete(chiave); m.set(chiave, p); return p; }
+  p = carica().catch(() => { m.delete(chiave); return null; });
+  m.set(chiave, p);
+  for (const k of m.keys()) { if (m.size <= MAX_CACHE) break; if (!k.startsWith('testa:')) m.delete(k); }
+  return p;
+}
+
+/** Testa del file del server per una lingua ({ versione, scala, tetto, nuove }), anche con l'interruttore spento; null se manca. */
+export function testaMira(env, lingua) {
+  if (!LINGUE_MIRA.includes(lingua) || !env?.ASSETS) return Promise.resolve(null);
+  return inCache(env, 'testa:' + lingua, async () => {
+    const j = await leggiAsset(env, '/data/affinita/mira-srv/' + lingua + '/testa.json');
+    return j?.formato === 1 && j.lingua === lingua && typeof j.versione === 'string' && j.parti === PARTI_MIRA ? j : null;
+  });
+}
+/** Stringa dei punteggi di un enigma ("\nparola\tcentesimi…"), o null se Mira non ha punteggi per quell'enigma. */
+export async function righeEnigmaMira(env, lingua, id) {
+  const t = await testaMira(env, lingua);
+  if (!t || typeof id !== 'string') return null;
+  const n = parteMira(id);
+  const p = await inCache(env, 'p:' + lingua + ':' + t.versione + ':' + n, () => leggiAsset(env, '/data/affinita/mira-srv/' + lingua + '/p' + n + '.json.gz'));
+  const s = p && Object.prototype.hasOwnProperty.call(p, id) ? p[id] : null;
+  return typeof s === 'string' ? s : null;
+}
+
+/** Il file intero di una lingua (quello dell'app), letto: SOLO per prove e strumenti, mai nel server (troppo grande). */
+export async function fileMira(env, lingua) {
+  if (!LINGUE_MIRA.includes(lingua) || !env?.ASSETS) return null;
+  try {
+    const j = await leggiAsset(env, '/data/affinita/mira-' + lingua + '.json.gz');
+    return j?.formato === 1 && j.lingua === lingua && j.soluzioni && typeof j.versione === 'string' ? j : null;
+  } catch { return null; }
+}
+
+/** Testa dei punteggi in uso per una lingua: null se l'interruttore è spento o il file manca. */
 export async function punteggiMira(env, lingua) {
   if (!(await miraAccesa(env))) return null;
-  return fileMira(env, lingua);
+  return testaMira(env, lingua);
 }
 
 /**
  * Regola unica (uguale nell'app, Sasd.valuta): se Mira ha giudicato quell'enigma, la parola giudicata
  * prende il suo punteggio e le altre il motore di base × scala; enigmi senza punteggi = motore di base.
- * `base` è la percentuale del motore di base (0-100) o null.
+ * `base` è la percentuale del motore di base (0-100) o null. `p` = file intero (prove) con `soluzioni`.
  */
 export function applica(p, id, parola, base) {
   const s = p?.soluzioni?.[id];
@@ -75,9 +130,22 @@ export function applica(p, id, parola, base) {
   return base == null ? null : Math.round(Math.min(base * p.scala, p.tetto ?? 100) * 100) / 100;
 }
 
-/** Percentuale per i tornei del server, in qualunque lingua. */
+/** Percentuale per i tornei del server, in qualunque lingua (stessa regola di applica, dai pezzi del server). */
 export async function percentualeConMira(env, lingua, id, parola, base) {
-  return applica(await punteggiMira(env, lingua), id, parola, base);
+  const t = await punteggiMira(env, lingua);
+  if (!t) return base;
+  const righe = await righeEnigmaMira(env, lingua, id);
+  if (righe == null) return base;
+  const v = valoreMira(righe, parola);
+  if (v !== undefined) return v / 100;
+  return base == null ? null : Math.round(Math.min(base * t.scala, t.tetto ?? 100) * 100) / 100;
+}
+
+/** true se Mira ha punteggi per l'enigma ma non ha giudicato [parola] (va nella coda «da giudicare»). */
+export async function nonGiudicataMira(env, lingua, id, parola) {
+  if (!(await punteggiMira(env, lingua))) return false;
+  const righe = await righeEnigmaMira(env, lingua, id);
+  return righe != null && valoreMira(righe, parola) === undefined;
 }
 
 // Parole nuove (fuori dal vocabolario, es. «rucola»): il file della lingua dà l'equivalente che il gioco conosce
@@ -88,7 +156,10 @@ export function equivalenteMira(p, id, parola) {
   return eq;
 }
 export async function parolaNuovaMira(env, lingua, id, parola) {
-  return equivalenteMira(await punteggiMira(env, lingua), id, parola);
+  const t = await punteggiMira(env, lingua);
+  const eq = t?.nuove?.[parola];
+  if (!eq || eq === parola) return null;
+  return valoreMira(await righeEnigmaMira(env, lingua, id), parola) === undefined ? eq : null;
 }
 
 // GET /api/affinita/mira            → { acceso, versione, lingue }
@@ -97,7 +168,7 @@ export async function miraHttp(req, env, percorso) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return new Response(null, { status: 405, headers: { allow: 'GET' } });
   const acceso = await miraAccesa(env);
   if (percorso === '/api/affinita/mira') {
-    const tutti = await Promise.all(LINGUE_MIRA.map((l) => fileMira(env, l)));
+    const tutti = await Promise.all(LINGUE_MIRA.map((l) => testaMira(env, l)));
     const versioni = new Set(tutti.map((x) => x?.versione));
     // uniforme: si accende solo se ci sono TUTTE le lingue con la stessa versione
     const pronto = tutti.every(Boolean) && versioni.size === 1;
@@ -107,7 +178,11 @@ export async function miraHttp(req, env, percorso) {
   const x = /^\/api\/affinita\/mira\/([a-z]{2})$/.exec(percorso);
   if (!x || !LINGUE_MIRA.includes(x[1])) return new Response('non trovato', { status: 404 });
   if (!acceso) return new Response('spento', { status: 404 });
-  const p = await fileMira(env, x[1]);
-  if (!p) return new Response('non trovato', { status: 404 });
-  return Response.json(p, { headers: { 'cache-control': 'public, max-age=300' } });
+  // il file dell'app passa così com'è, compresso: il Worker non lo legge (sarebbe troppo grande per la sua memoria)
+  const r = await env.ASSETS.fetch(new Request('https://affinity.invalid/data/affinita/mira-' + x[1] + '.json.gz'));
+  if (!r.ok) return new Response('non trovato', { status: 404 });
+  const blob = new Uint8Array(await r.arrayBuffer()); // solo byte (8-10 MB), niente lettura del JSON
+  const gz = blob[0] === 31 && blob[1] === 139;
+  return new Response(blob, { ...(gz ? { encodeBody: 'manual' } : {}),
+    headers: { 'content-type': 'application/json; charset=utf-8', ...(gz ? { 'content-encoding': 'gzip' } : {}), 'cache-control': 'public, max-age=300' } });
 }

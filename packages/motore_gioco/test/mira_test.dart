@@ -6,6 +6,8 @@ import 'package:test/test.dart';
 // Punteggi di Mira uguali in tutte le 6 lingue (data/affinita/mira-<lingua>.json.gz, 13/12/2026).
 const lingue = ['en', 'es', 'pt', 'fr', 'de'];
 Map<String, dynamic> leggi(String l) => jsonDecode(utf8.decode(gzip.decode(File('../../data/affinita/mira-$l.json.gz').readAsBytesSync()))) as Map<String, dynamic>;
+// da quale parola italiana viene ogni punteggio: file a parte (14/12/2026, fuori dal file che scarica l'app)
+Map<String, dynamic> origine(String l) => (jsonDecode(utf8.decode(gzip.decode(File('../../data/affinita/mira-$l.origine.json.gz').readAsBytesSync()))) as Map<String, dynamic>)['origine'] as Map<String, dynamic>;
 
 void main() {
   final it = leggi('it');
@@ -17,7 +19,7 @@ void main() {
     for (final l in lingue) {
       final f = leggi(l);
       expect(f['versione'], it['versione'], reason: 'una sola versione per le 6 lingue');
-      final sol = f['soluzioni'] as Map<String, dynamic>, da = f['origine'] as Map<String, dynamic>;
+      final sol = f['soluzioni'] as Map<String, dynamic>, da = origine(l);
       for (final id in sol.keys) {
         final p = sol[id] as Map<String, dynamic>;
         for (final parola in p.keys) {
@@ -57,7 +59,7 @@ void main() {
     final ed = c.perId(e.id)!;
     final de = leggi('de');
     sde.mira = PunteggiMira.daJson(jsonEncode(de));
-    final parola = ((de['origine'][e.id] as Map).entries.firstWhere((x) => x.value == 'guinzaglio')).key as String;
+    final parola = ((origine('de')[e.id] as Map).entries.firstWhere((x) => x.value == 'guinzaglio')).key as String;
     expect(sde.valuta(ed, parola).percentuale, conMira, reason: 'guinzaglio → $parola');
     // nelle altre lingue le parole non giudicate restano al massimo al 30% (oggi i vettori danno anche il 90%)
     final vettori = Sasd.daDati(
