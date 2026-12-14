@@ -270,8 +270,8 @@ class _Fine extends StatelessWidget {
           const SizedBox(height: 12),
           Wrap(alignment: WrapAlignment.spaceEvenly, spacing: 12, runSpacing: 8, children: [
             _Dato(tr('Tentativi'), '${p.tentativi.length}'),
-            _Dato(tr('Indizi'), '${p.indiziUsati}/${p.indiziTotali}'),
-            _Dato('XP', '+${r.esperienza}'),
+            _Dato(tr('Indizi usati'), '${p.indiziUsati}/${p.indiziTotali}'),
+            if (!senzaPremi) _Dato(tr('Punti esperienza'), '+${r.esperienza}'),
             if (p.comboMassima >= 2) _Dato(tr('Combo'), '×${p.comboMassima + 1}'),
           ]),
 
