@@ -20,6 +20,7 @@ test("Affinità di Mira: stessa coppia, stesso numero in tutte le lingue", async
     assert.equal(f.tetto, it.tetto);
     for (const [id, parole] of Object.entries(f.soluzioni)) {
       for (const [w, v] of Object.entries(parole)) {
+        if (f.origine[id][w] === '') continue; // giudizio diretto di Mira nella lingua (nessuna parola italiana d'origine)
         assert.equal(v, it.soluzioni[id][f.origine[id][w]], `${l} ${id} ${w}`);
         n++;
       }
@@ -52,14 +53,13 @@ test("Affinità di Mira: tornei con la stessa regola dell'app in ogni lingua", a
   const acceso = { ASSETS: assets, ASPETTO: aspetto(null) }, spento = { ASSETS: assets, ASPETTO: aspetto(false) };
   const it = await fileMira(acceso, "it"), de = await fileMira(acceso, "de");
   const id = Object.keys(de.soluzioni).find((x) => Object.keys(de.soluzioni[x]).length);
-  const [w, v] = Object.entries(de.soluzioni[id])[0];
+  const [w, v] = Object.entries(de.soluzioni[id]).find(([x]) => de.origine[id][x]);
   const italiana = de.origine[id][w];
   assert.equal(await percentualeConMira(acceso, "de", id, w, 3), v / 100);
   assert.equal(await percentualeConMira(acceso, "it", id, italiana, 3), v / 100);
   assert.equal(await percentualeConMira(spento, "de", id, w, 3), 3);
-  // parola non giudicata: base × scala, al massimo il tetto (30%)
-  assert.equal(applica(de, id, "zzz-non-giudicata", 95), 28.5);
-  // italiano (14/12/2026): il vecchio motore non vale più per le parole che Mira non ha giudicato
+  // 14/12/2026: in tutte le lingue il vecchio motore non vale più per le parole che Mira non ha giudicato
+  assert.equal(applica(de, id, "zzz-non-giudicata", 95), 0);
   assert.equal(applica(it, id, "zzz-non-giudicata", 95), 0);
   assert.equal(applica(it, "enigma-senza-punteggi", "x", 95), 95);
 });
