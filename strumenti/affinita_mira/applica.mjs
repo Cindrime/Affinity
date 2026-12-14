@@ -21,7 +21,10 @@ const A = new URL('../../', import.meta.url).pathname;
 const arg = process.argv.slice(2);
 const opz = (n, d) => { const i = arg.indexOf(n); return i >= 0 ? arg.splice(i, 2)[1] : d; };
 const fileVerifica = opz('--verifica'), fileTraduzioni = opz('--traduzioni'), uscita = opz('--uscita', A + 'data/affinita/');
-const fileVicine = opz('--vicine'); // parole nuove (parole_nuove.mjs / mira_parole.py vicine): {l, w, it, alt}
+const fileVicine = opz('--vicine');
+// enigmi approvati sul server (14/12/2026, Daily compresi): [{ id, parola, forme, lingue: { l: { accettate } } }]
+// (GET /api/enigmi?tutti=1 col token del pod, stato «ok»). Prendono i punteggi della loro soluzione come quelli del catalogo.
+const fileServer = opz('--server'); // parole nuove (parole_nuove.mjs / mira_parole.py vicine): {l, w, it, alt}
 const [filePunteggi] = arg;
 const P = [0.542, 0.385, 0.010, 0.063];
 export const SCALA = { it: 1, en: 0.3, es: 0.3, pt: 0.3, fr: 0.3, de: 0.3 }, TETTO = 30;
@@ -61,9 +64,24 @@ const rev = JSON.parse(readFileSync(A + 'eco/revisione_catalogo.json'));
 const lingueEnigmi = JSON.parse(readFileSync(dati + 'enigmi_lingue.json'));
 // soluzione italiana -> enigmi (id) e forme esatte
 const perParola = new Map();
+const server = fileServer ? JSON.parse(readFileSync(fileServer, 'utf8')) : [];
+for (const e of server) if (e.lingue && Object.keys(e.lingue).length && !lingueEnigmi[e.id]) lingueEnigmi[e.id] = { lingue: e.lingue };
 for (const e of [...cat.enigmi, ...cat.classicaExtra, ...rev.filter(r => r.indizi && r.id)]) {
   const x = perParola.get(e.parola) || { ids: new Set(), esatte: new Set([e.parola]) };
   x.ids.add(e.id); for (const f of e.forme || []) x.esatte.add(f); perParola.set(e.parola, x);
+}
+// gli enigmi del server con la stessa soluzione di uno del catalogo prendono gli stessi punteggi (le forme esatte
+// restano quelle del catalogo, così i numeri del catalogo non cambiano); le altre soluzioni usano le loro forme
+const delCatalogo = new Set(perParola.keys());
+for (const e of server) {
+  const p = pulisci(e.parola), x = perParola.get(p) || { ids: new Set(), esatte: new Set([p]) };
+  x.ids.add(e.id); if (!delCatalogo.has(p)) for (const f of e.forme || []) x.esatte.add(pulisci(f)); perParola.set(p, x);
+  // senza lingue proprie sul server: prende quelle dell'enigma del catalogo con la stessa soluzione
+  // (come faceva alias_server.mjs, così gli enigmi del server hanno i numeri anche nelle altre lingue)
+  if (!lingueEnigmi[e.id]?.lingue) {
+    const da = [...x.ids].sort().find((id) => id !== e.id && lingueEnigmi[id]?.lingue);
+    if (da) lingueEnigmi[e.id] = lingueEnigmi[da];
+  }
 }
 
 // ---- italiano: punteggi per soluzione
