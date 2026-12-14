@@ -141,7 +141,8 @@ class _SchermataProvaState extends State<SchermataProva> {
               ]),
             ),
             const SizedBox(height: 14),
-            for (var i = 0; i < 3; i++)
+            if (_enigmi.length >= 3 || finita)
+              for (var i = 0; i < 3; i++)
               Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(14),
