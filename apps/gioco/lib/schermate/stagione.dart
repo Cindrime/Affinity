@@ -138,6 +138,11 @@ class _SchermataStagioneState extends State<SchermataStagione> {
             Text(tr('Ogni partita dà punti stagione: trovata con pochi indizi fino a 22, Daily +10. Medaglia di bronzo al livello 5, argento al 12, oro al 20.'),
                 style: TextStyle(color: kSmorto, fontSize: 12)),
             const SizedBox(height: 10),
+            if (List.generate(liv, (i) => i + 1).any((l) => !pr.stagioneRitirati.contains(l))) ...[
+              Text(tr('Tocca un livello dorato per ritirare il premio.'),
+                  style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+            ],
             GridView.count(
               crossAxisCount: MediaQuery.sizeOf(context).width / MediaQuery.textScalerOf(context).scale(1) < 280 ? 3 : 4,
               shrinkWrap: true,
@@ -149,6 +154,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                 for (var l = 1; l <= Stagioni.livelliPass; l++)
                   Semantics(
                     button: true,
+                    hint: l <= liv && !pr.stagioneRitirati.contains(l) ? tr('Ritira') : null,
                     enabled: l <= liv && !pr.stagioneRitirati.contains(l),
                     selected: pr.stagioneRitirati.contains(l),
                     child: GestureDetector(
