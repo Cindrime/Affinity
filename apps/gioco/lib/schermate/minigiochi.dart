@@ -864,7 +864,7 @@ class SchermataMinigiochi extends StatelessWidget {
                   ),
                 ],
               ]),
-              subtitle: Text('$testo${(r[id] ?? 0) > 0 ? '\nRecord: ${r[id]}' : ''}', style: const TextStyle(color: kSmorto, fontSize: 13, height: 1.3)),
+              subtitle: Text('$testo${(r[id] ?? 0) > 0 ? '\n${tr('Record personale: {punti}', {'punti': r[id]!})}' : ''}', style: const TextStyle(color: kSmorto, fontSize: 13, height: 1.3)),
               onTap: () async {
                 await Navigator.of(context).push(MaterialPageRoute(builder: (_) => pagina));
                 if (context.mounted) (context as Element).markNeedsBuild();
