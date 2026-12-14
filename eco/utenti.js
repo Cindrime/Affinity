@@ -40,9 +40,19 @@ export async function attivazioneUnaTantum(st) {
 export async function scrittureAttive(st) { return !!(await config(st)).scritture; }
 const SPENTE = "Le operazioni con monete non sono ancora attive: le stiamo verificando.";
 
-async function valutaIpotesi(env, enigma, parola) {
+// Tentativo della partita classica in italiano dei giocatori registrati (taratura privata): stessa regola dell'app e dei
+// tornei, cioè i punteggi di Mira sopra il motore di base (eco/affinita_mira.js). Prima qui c'era SOLO il motore di
+// base: con la taratura privata accesa i giocatori registrati non vedevano mai i numeri di Mira (cipolla/aglio 28%
+// invece di 92%, 14/12/2026).
+export async function valutaIpotesi(env, enigma, parola) {
   const esatta = giusta(enigma, parola);
-  const punteggio = esatta ? 100 : await percentualeTorneo(env, enigma.parola, parola.normalize("NFC").trim().toLowerCase(), {obbligatoria:true});
+  if (esatta) return {punteggio: 100, esatta};
+  const pn = parola.normalize("NFC").trim().toLowerCase();
+  const id = typeof enigma.id === "string" ? enigma.id : null;
+  // parola nuova di Mira non giudicata per questo enigma (es. «rucola»): conta come il suo equivalente
+  const pb = (id && await parolaNuovaMira(env, "it", id, pn)) || pn;
+  const base = await percentualeTorneo(env, enigma.parola, pb, {obbligatoria:true});
+  const punteggio = id ? await percentualeConMira(env, "it", id, pb, base) : base;
   return {punteggio, esatta};
 }
 
@@ -1561,7 +1571,8 @@ export async function torneoSpettatore(cx, b) {
   const cielo = async mano => {
     const mosse=await st.get("cielo-duello:"+id+":"+mano) || [];
     for (const m of mosse) if (m.affinita==null && t.profiliRivali?.[m.uid])
-      m.affinita=await percentualeTorneo(cx.env,t.enigmi[mano].parola,m.parola);
+      m.affinita=await percentualeConMira(cx.env,"it",t.enigmi[mano].id,String(m.parola).toLowerCase(),
+        await percentualeTorneo(cx.env,t.enigmi[mano].parola,m.parola));
     return mosse;
   };
   const eventi = [], duelli = [];

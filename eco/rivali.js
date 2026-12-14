@@ -5,6 +5,7 @@ import lessico from "./lessico_rivali.json" with {type:"json"};
 import legami from '../apps/gioco/assets/dati/relazioni.json' with {type:'json'};
 import {enigmi, percorsi, rispostaEsatta, internazionale, enigmaDa, formeIn} from './percorsi.js';
 import {percentualeTorneo} from './affinita.js';
+import {percentualeConMira} from './affinita_mira.js';
 
 const definizioni = [
   ['nora','nora-di-carta','Nora','Libraia di Orione. Segue il filo degli indizi.',14,2,75,18],
@@ -253,10 +254,12 @@ export function pianoRivale(e,p,{torneo=false}={}) {
   }
   return mosse;
 }
+// mosse dei rivali con la stessa regola dei giocatori: punteggi di Mira sopra il motore di base (eco/affinita_mira.js)
+const conMira=(env,e,parola,base)=>e?.id ? percentualeConMira(env,"it",e.id,String(parola).normalize("NFC").trim().toLowerCase(),base) : base;
 export async function valutaMosse(env,e,mosse) {
   const esiti=[];
   for (const m of mosse) esiti.push({...m,percentuale:m.esatta ? 100 :
-    await percentualeTorneo(env,e.parola,m.parola,{obbligatoria:true})});
+    await conMira(env,e,m.parola,await percentualeTorneo(env,e.parola,m.parola,{obbligatoria:true}))});
   return esiti;
 }
 
