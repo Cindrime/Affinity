@@ -81,15 +81,19 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
   @override
   Widget build(BuildContext context) {
     final cat = g.categorie.tassonomia;
+    final disponibili = cat.keys.where((c) => g.quantiIn(c).$1 > 0).toList();
     return Scaffold(
       body: Cosmo(scena: 'atlante', 
         accento: kCiano,
         child: SafeArea(
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
             TestataScena(arte: 'atlante', child: Row(children: [
-              IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+              IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
               Expanded(child: Text(tr('Categorie'), style: serif(24))),
             ])),
+            if (disponibili.isEmpty)
+              Text(tr('Catalogo non disponibile.'), textAlign: TextAlign.center)
+            else ...[
             Padding(
               padding: EdgeInsets.fromLTRB(4, 0, 4, 12),
               child: Text(tr('Scegli un argomento: gli enigmi arrivano solo da lì, sempre al tuo livello.'), style: TextStyle(color: kSmorto, fontSize: 13.5)),
@@ -97,7 +101,8 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
             PulsanteOro(tr('Sorprendimi'), altezza: 46, dimensione: 16, onTap: _sorprendimi),
             const SizedBox(height: 14),
             // niente «in arrivo»: le categorie e gli argomenti senza enigmi non si mostrano finché non ce ne sono
-            for (final c in cat.keys) if (g.quantiIn(c).$1 > 0) _categoria(c, cat[c]!),
+            for (final c in disponibili) _categoria(c, cat[c]!),
+            ],
           ]),
         ),
       ),
@@ -111,7 +116,7 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: EdgeInsets.zero,
       child: Column(children: [
-        InkWell(
+        Semantics(button: true, expanded: aperta, child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: () => setState(() => _aperta = aperta ? null : c),
           child: Padding(
@@ -128,7 +133,7 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
               Icon(aperta ? Icons.expand_less : Icons.expand_more, color: kOroChiaro),
             ]),
           ),
-        ),
+        )),
         if (tot > 0)
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
@@ -163,13 +168,12 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
       style: TextStyle(color: tot == 0 ? kSmorto : (completata ? kOroChiaro : kCiano), fontSize: 12.5, fontWeight: FontWeight.w600),
     );
     return ListTile(
-      dense: true,
+      minTileHeight: 48,
       enabled: onTap != null,
       onTap: onTap,
       leading: medaglia ? const IconaRicompensa(Bottino.medaglia, ripiego: Icons.military_tech_rounded, colore: kOro, lato: 20) : null,
       title: Text(nome, style: TextStyle(color: onTap == null ? kSmorto : kTesto, fontSize: 15, fontWeight: forte ? FontWeight.w700 : FontWeight.w500)),
-      subtitle: completata ? conteggio : null,
-      trailing: completata ? null : conteggio,
+      subtitle: conteggio,
     );
   }
 }
