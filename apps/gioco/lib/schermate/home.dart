@@ -55,6 +55,8 @@ import '../servizi/parola_calda.dart';
 import '../servizi/tema_festa.dart';
 import '../widget/particelle_festa.dart';
 import '../servizi/lingua.dart';
+import '../servizi/frase_giorno.dart';
+import '../widget/frase_giorno.dart';
 import '../servizi/date_lingua.dart';
 import '../servizi/parere.dart';
 
@@ -719,6 +721,10 @@ class _SchermataHomeState extends State<SchermataHome> {
                 physics: _percorsoInScena == null ? null : const NeverScrollableScrollPhysics(),
                 padding: EdgeInsets.fromLTRB(16, 12, 16, 18 + BarraInferiore.altezza(context, cinque: aethraDisponibile || g.account.admin)),
                 children: [
+                  FraseInHome(FraseGiorno(g.prefs, (via) async {
+                    final r = await g.server.get(via, attesa: const Duration(seconds: 6));
+                    return (stato: r.statusCode, dati: r.bodyBytes);
+                  })),
                   if (SchermataDuello.salvato(g) case final duello?)
                     Pannello(child:ListTile(leading:const Icon(Icons.bolt,color:kOroChiaro),
                       title:Text(tr('Rientra nel duello')),
