@@ -48,7 +48,7 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
   Widget build(BuildContext context) {
     final d = _d;
     final membri = [for (final x in d?['membri'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
-    final premi = [for (final x in d?['premi'] as List? ?? const [150, 100, 60]) (x as num).toInt()];
+    final premi = [for (final x in d?['premi'] as List? ?? const []) (x as num).toInt()];
     final fine = DateTime.tryParse('${d?['fine']}');
     final giorni = fine == null ? null : fine.difference(DateTime.now()).inDays + 1;
     final divisione = tr('${d?['divisione'] ?? 'Bronzo'}');
@@ -97,14 +97,17 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                         tr('Fino a 30 giocatori di livello simile. Partita trovata: da 60 punti (1 indizio) a 20; Daily +20. {testo}', {'testo': giorni == null ? '' : tr('Finisce tra {giorni} {testo}.', {'giorni': giorni, 'testo': trN(giorni, 'giorno', 'giorni')})}),
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: kSmorto, fontSize: 12.5, height: 1.35)),
-                    const SizedBox(height: 10),
-                    Wrap(alignment: WrapAlignment.spaceEvenly, spacing: 12, runSpacing: 8, children: [
-                      for (var i = 0; i < premi.length; i++)
-                        Column(mainAxisSize: MainAxisSize.min, children: [
-                          Text(etichettaPosizione(i + 1, Lingua.codice.value), style: serif(16)),
-                          Monete(premi[i], dimensione: 15),
-                        ]),
-                    ]),
+                    if (premi.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Text(tr('Premi'), style: serif(16, color: kOroChiaro)),
+                      Wrap(alignment: WrapAlignment.spaceEvenly, spacing: 12, runSpacing: 8, children: [
+                        for (var i = 0; i < premi.length; i++)
+                          Column(mainAxisSize: MainAxisSize.min, children: [
+                            Text(etichettaPosizione(i + 1, Lingua.codice.value), style: serif(16)),
+                            Monete(premi[i], dimensione: 15),
+                          ]),
+                      ]),
+                    ],
                   ]),
                 ),
                 const SizedBox(height: 12),
