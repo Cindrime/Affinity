@@ -74,7 +74,10 @@ class _SchermataIntroState extends State<SchermataIntro> {
       await g.progressi.guadagna('tutorial', 20);
     }
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => widget.dopo));
+    final dopo = widget.dopo;
+    Navigator.of(context).pushReplacement<void, void>(MediaQuery.disableAnimationsOf(context)
+        ? PageRouteBuilder<void>(transitionDuration: Duration.zero, pageBuilder: (_, __, ___) => dopo)
+        : MaterialPageRoute<void>(builder: (_) => dopo));
   }
 
   @override
@@ -94,8 +97,8 @@ class _SchermataIntroState extends State<SchermataIntro> {
             if (_esito == 'vinta' && SchermataTutorial.daMostrare(widget.gioco))
               Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(tr('+20 monete di benvenuto'),
-                      textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700))),
+                  child: Semantics(liveRegion: true, child: Text(tr('+20 monete di benvenuto'),
+                      textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)))),
             PulsanteOro(tr('Continua'), onTap: chiudi),
           ]));
 }
