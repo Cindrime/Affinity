@@ -40,6 +40,23 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
   });
 
 
+  Timer? _fineProva;
+  bool? _vibrazioniPrima;
+
+  void _terminaProva() {
+    _fineProva?.cancel();
+    _fineProva = null;
+    final prima = _vibrazioniPrima;
+    if (prima != null) Effetti.vibrazioni = prima;
+    _vibrazioniPrima = null;
+  }
+
+  @override
+  void dispose() {
+    _terminaProva();
+    super.dispose();
+  }
+
   bool _esportazione = false;
 
   Future<void> _scarica(BuildContext tasto) async {
@@ -206,6 +223,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                 setState(() {});
               }),
               _interruttore(tr('Vibrazioni'), tr('Leggera se lontano, doppia se vicino, tripla alla soluzione'), Icons.vibration, Effetti.vibrazioni, (v) async {
+                _terminaProva();
                 await Effetti.imposta(vibrazioni: v);
                 if (v) Effetti.provaVibrazioni();
                 setState(() {});
@@ -223,10 +241,11 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                   TextButton.icon(
                     // la prova funziona anche con l'interruttore spento: così si capisce se è il telefono a bloccare
                     onPressed: () {
-                      final eraAcceso = Effetti.vibrazioni;
+                      _fineProva?.cancel();
+                      _vibrazioniPrima ??= Effetti.vibrazioni;
                       Effetti.vibrazioni = true;
                       Effetti.provaVibrazioni();
-                      Timer(const Duration(milliseconds: 1600), () => Effetti.vibrazioni = eraAcceso);
+                      _fineProva = Timer(const Duration(milliseconds: 1600), _terminaProva);
                     },
                     icon: const Icon(Icons.vibration, color: kOro, size: 18),
                     label: Text(tr('Prova'), style: const TextStyle(color: kOro)),

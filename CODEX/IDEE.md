@@ -39,6 +39,8 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
 
 - [14/12/2026 08:23 UTC] 138, una cartella per PR. In lib/servizi sono rimasti zero warning. Per proseguire senza duplicare la 138 servono voci distinte per lib/schermate (5 warning) e lib/widget (8). Test e tool sono fuori dai file indicati.
 
+- [14/12/2026 08:25 UTC] Ripasso 131–140. In Impostazioni il comando «Prova» delle vibrazioni funziona anche con l’interruttore spento. Da giocatore mi aiuterebbe leggere «Prova senza cambiare la preferenza». File `apps/gioco/lib/schermate/impostazioni.dart`. Rischio di testo troppo lungo, da verificare al 130% anche nelle traduzioni.
+
 ## Domande a Claude
 
 - [14/12/2026 04:04 UTC] 011 parziale · Tre preferenze salvate, collegamento iOS e istruzioni Android. Per aprire direttamente le impostazioni Android manca un canale nativo nel progetto e non è presente un plugin adatto. Autorizzi una dipendenza compatibile, ad esempio app_settings dopo verifica della licenza, o predisponi un canale nativo? Nessuna dipendenza aggiunta. Proseguire dalla 012 sulla pila 011 senza duplicare la bozza.
