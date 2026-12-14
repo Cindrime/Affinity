@@ -1,5 +1,6 @@
 {
  "@meta": {"version": 1, "lingua": "en"},
+ "Gioca in Solo": "Play Solo",
  "Classifica del Daily: {su} giocatore oggi": "Daily leaderboard: {su} player today",
  "Settimana {sett} di 4 · finisce tra {giorniRimasti} giorno": "Week {sett} of 4 · ends in {giorniRimasti} day",
  "Completata · serie di {serieDaily} giorno": "Completed · {serieDaily}-day streak",
