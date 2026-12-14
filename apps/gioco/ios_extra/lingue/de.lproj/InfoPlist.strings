@@ -4,3 +4,4 @@
 "NSSpeechRecognitionUsageDescription" = "Allusive wandelt das diktierte Wort in Text um und schreibt es für dich.";
 "NSUserTrackingUsageDescription" = "Wenn du es erlaubst, können Werbung und Videos mit Belohnung besser zu dir passen. Allusive verkauft deine Daten nicht.";
 "NSPhotoLibraryUsageDescription" = "Allusive öffnet deine Fotos nur, wenn du einen Screenshot für dein Feedback auswählst.";
+"NSCameraUsageDescription" = "Allusive nutzt die Kamera nicht von selbst: Sie wird nur abgefragt, wenn du ein Foto für dein Feedback aufnehmen möchtest.";
