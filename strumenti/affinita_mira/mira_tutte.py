@@ -35,6 +35,8 @@ lock = threading.Lock()
 URLS = [u for u in os.environ.get('URLS', '').split(',') if u] or [url]; giro = [0]
 # ORDINE=inverso: lotti dalla fine della fascia (un secondo pod non si sovrappone a quello che va dall'inizio).
 # DURATA=secondi: dopo quel tempo non parte nessun lotto nuovo (quelli in corso finiscono). Ogni riga porta t (ora di fine).
+# MODELLO=etichetta del motore che ha giudicato (es. q4 = llama.cpp GGUF Q4_K_M, fp8 = vLLM FP8), scritta in ogni riga.
+MODELLO = os.environ.get('MODELLO', 'q4')
 DURATA = float(os.environ.get('DURATA', '0')); T0 = time.time()
 def chiama(sis, msg, maxt):
     with lock: u = URLS[giro[0] % len(URLS)]; giro[0] += 1
@@ -85,7 +87,7 @@ def lotto(l, s, a):
         for riga in chiama(SIS.format(lingua=NOMI[l]), f"PAROLA NASCOSTA: {s.upper()}\nElenco:\n" + "\n".join(ws), 1200).splitlines():
             p = [x.strip() for x in riga.strip().strip('-*• ').split('|')]
             if len(p) >= 2 and p[0].lower() in dentro and re.fullmatch(r"\d{1,3}", p[1]): ris[p[0].lower()] = min(100, int(p[1]))
-        with lock: fo.write(json.dumps({"l": l, "s": s, "a": a, "n": len(ws), "r": ris, "t": round(time.time(), 1)}, ensure_ascii=False) + "\n"); fo.flush()
+        with lock: fo.write(json.dumps({"l": l, "s": s, "a": a, "n": len(ws), "r": ris, "t": round(time.time(), 1), "m": MODELLO}, ensure_ascii=False) + "\n"); fo.flush()
     return f
 t0 = time.time(); n = [0]
 def uno(x):
