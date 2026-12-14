@@ -5,7 +5,7 @@ set -u; URL=${1:?url}; MOD=${2:?modello}; P=${3:?prezzo}; N=${4:-24}; D=/workspa
 R=https://raw.githubusercontent.com/Cindrime/Affinity/main
 for f in strumenti/mira/enigmi_v2.py strumenti/mira/enigmi_v3.py strumenti/mira/enigmi_v3_config.json strumenti/enigmi_nuovi/parole_nuove.json; do
   curl -fsSL -o codice/$(basename $f) $R/$f || { echo "FALLITO $f" > errore.txt; exit 1; }; done
-B=https://raw.githubusercontent.com/Cindrime/Affinity/claude/project-thread-5anu1x/strumenti/mira_import/prova_pod
+B=https://raw.githubusercontent.com/Cindrime/Affinity/main/strumenti/mira_import/prova_pod
 curl -fsSL -o stato.py $B/stato.py && curl -fsSL -o prova_enigmi.py $B/prova_enigmi.py && curl -fsSL -o codice/gia_inviate.json $B/gia_inviate.json || { echo "FALLITO prova" > errore.txt; exit 1; }
 curl -fs -m 10 ${URL%/v1/*}/health >/dev/null || { echo "vLLM NON RISPONDE su $URL" > errore.txt; exit 1; }
 nohup python3 prova_enigmi.py $URL $MOD $N 360 600 $P > log.txt 2>&1 &
