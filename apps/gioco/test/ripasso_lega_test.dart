@@ -15,6 +15,8 @@ void main() {
         return http.Response(vuota ? '{"membri":[]}' :
           '{"lega":1,"posizione":1,"membri":[{"nick":"test123456789012","io":true,"punti":123456,"partite":1234},{"nick":"test","punti":0}]}', 200);
       }, registrato: true);
+      expect(find.text('503'), findsNothing);
+      expect(find.text(tr('Errore del server.')), findsOneWidget);
       await t.tap(find.text(tr('Riprova')));
       await t.pumpAndSettle();
       expect(n, 2);

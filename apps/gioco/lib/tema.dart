@@ -632,11 +632,22 @@ class ErroreCaricamento extends StatelessWidget {
   final VoidCallback riprova;
   const ErroreCaricamento(this.messaggio, {super.key, required this.riprova});
 
+  // Il dettaglio di Account resta disponibile alla diagnostica e a RipresaLettura.
+  String get _testo {
+    final rete = tr('Nessuna connessione con il server. Riprova tra poco.');
+    if (messaggio.startsWith('$rete\n[')) return rete;
+    if (RegExp(r'^\s*(?:HTTP\s+\d{3}\b|\w*(?:Exception|Error):|\d{3}\s*$|<!DOCTYPE|<html)', caseSensitive: false)
+        .hasMatch(messaggio)) {
+      return tr('Errore del server.');
+    }
+    return messaggio;
+  }
+
   @override
   Widget build(BuildContext context) => MessaggioScena(
     icona: Icons.cloud_off_outlined,
     child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(messaggio, style: const TextStyle(color: kTesto)),
+      Text(_testo, style: const TextStyle(color: kTesto)),
       TextButton.icon(onPressed: riprova, icon: const Icon(Icons.refresh), label: Text(tr('Riprova'))),
     ]),
   );

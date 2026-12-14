@@ -17,6 +17,8 @@ void main() {
       return http.Response('{"lega":1,"posizione":1,"membri":[{"nick":"test","io":true,"punti":1,"partite":1}]}', 200);
     }, registrato: true);
     expect(find.text('Riprova'), findsOneWidget);
+    expect(find.text('Nessuna connessione con il server. Riprova tra poco.'), findsOneWidget);
+    expect(find.textContaining('ClientException'), findsNothing);
     t.view.physicalSize = const Size(430, 932);
     final e = g.catalogo.base.firstWhere((e) => e.parola == 'chiave');
     Navigator.of(t.element(find.byType(SchermataLega))).push(PageRouteBuilder<void>(
