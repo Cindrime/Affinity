@@ -1083,10 +1083,13 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                           final (:testo, :avviso, :correzione, :sconosciuta) = _input.value;
                           final suggerimenti = testo.isEmpty ? _suggerimenti.value : const <String>[];
                           final mostraCorrezione = testo.isEmpty && correzione != null;
+                          final messaggio = avviso ?? (mostraCorrezione
+                              ? tr('Corretta: {correzione}', {'correzione': correzione}) : null);
                           return Row(children: [
                             Expanded(child: Semantics(
+                              container: true,
                               label: tr('Parola scritta'),
-                              value: testo.isEmpty ? tr('vuota') : testo,
+                              value: messaggio ?? (testo.isEmpty ? tr('vuota') : testo),
                               excludeSemantics: suggerimenti.isEmpty,
                               child: Container(
                               constraints: const BoxConstraints(minHeight: 44),
@@ -1098,8 +1101,8 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                                 border: Border.all(color: avviso != null ? kArancio : kBordoOro),
                               ),
                               child: suggerimenti.isNotEmpty ? _ForseIntendevi(scritta: sconosciuta ?? '', parole: suggerimenti, onScegli: _usaSuggerimento) : Text(
-                                avviso ?? (mostraCorrezione ? tr('Corretta: {correzione}', {'correzione': correzione}) : testo.isEmpty ? tr('Inserisci una parola…') : testo),
-                                maxLines: 2,
+                                messaggio ?? (testo.isEmpty ? tr('Inserisci una parola…') : testo),
+                                maxLines: messaggio == null ? 2 : null,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: avviso == null && !mostraCorrezione ? 16 : 13,
@@ -1110,6 +1113,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                             if (sconosciuta != null)
                               IconButton(
                                 tooltip: tr('Segnala parola sconosciuta'),
+                                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                                 onPressed: () => _segnalaTentativo(sconosciuta, null),
                                 icon: const Icon(Icons.flag_outlined),
                               ),
