@@ -142,6 +142,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
               autocorrect: false,
               decoration: InputDecoration(
                 prefixText: '@',
+                helperMaxLines: 4,
                 helperText: tr('Lettere minuscole, numeri, _ e .'),
                 filled: true,
                 fillColor: const Color(0xFF110E26),
@@ -240,13 +241,17 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                             button: true, hint: g.account.registrato ? tr('Modifica') : tr('Accedi o crea account'),
                             child: GestureDetector(
                               onTap: _rinomina,
-                              child: Row(children: [
-                                Flexible(
-                                    child: Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'),
-                                        overflow: TextOverflow.ellipsis, style: serif(24, spacing: .02))),
-                                const SizedBox(width: 6),
-                                Icon(g.account.registrato ? Icons.edit_outlined : Icons.person_add_alt, size: 16, color: kSmorto),
-                              ]),
+                              behavior: HitTestBehavior.opaque,
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(minHeight: 48),
+                                child: Row(children: [
+                                  Flexible(
+                                      child: Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'),
+                                          overflow: TextOverflow.ellipsis, style: serif(24, spacing: .02))),
+                                  const SizedBox(width: 6),
+                                  Icon(g.account.registrato ? Icons.edit_outlined : Icons.person_add_alt, size: 16, color: kSmorto),
+                                ]),
+                              ),
                             ),
                           ),
                           if (g.account.registrato && _frasi.isNotEmpty)
@@ -262,8 +267,8 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                             Flexible(child: Text(tr('{grado} · Livello {livello}', {'grado': pr.grado, 'livello': pr.livello}), style: const TextStyle(color: kOro, fontWeight: FontWeight.w600))),
                           ]),
                           if (pr.provaDisponibile)
-                            GestureDetector(
-                              onTap: () async {
+                            TextButton(
+                              onPressed: () async {
                                 await Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataProva(gioco: g)));
                                 if (mounted) setState(() {});
                               },
@@ -898,6 +903,7 @@ class _Pillola extends StatelessWidget {
   Widget build(BuildContext context) => GestureDetector(
         onTap: onTap,
         child: Container(
+          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(99),
