@@ -27,6 +27,13 @@ const kNotte = kInchiostro;
 const kAzzurro = kCiano;
 const kArancio = Color(0xFFF6C76C);
 
+const _oroTrasparente = Color(0x00FFF1C8);
+const _angoliComando = BorderRadius.all(Radius.circular(14));
+const _angoliScheda = BorderRadius.all(Radius.circular(16));
+const _spazioPannello = 14.0;
+const _durataCambioSfondo = Duration(milliseconds: 1400);
+const _durataIngressoPannello = Duration(milliseconds: 420);
+
 const kImgSfondo = 'assets/grafica/arte/orizzonte.webp';
 const kImgNebulosa = 'assets/grafica/sfondi/sfondo_nebulosa.jpg';
 
@@ -177,7 +184,7 @@ final temaAffinity = ThemeData(
     style: OutlinedButton.styleFrom(
       foregroundColor: kOroChiaro,
       side: const BorderSide(color: Color(0xB8D7B978)),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      shape: RoundedRectangleBorder(borderRadius: _angoliComando),
     ),
   ),
   textButtonTheme: TextButtonThemeData(
@@ -191,10 +198,10 @@ final temaAffinity = ThemeData(
     fillColor: const Color(0xAA17132F),
     labelStyle: const TextStyle(color: kSmorto),
     hintStyle: const TextStyle(color: Color(0xFFB7B6CC)),
-    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: kBordoTasto)),
-    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: kBordoTasto)),
-    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: kCiano, width: 1.5)),
+    contentPadding: const EdgeInsets.symmetric(horizontal: _spazioPannello, vertical: 12),
+    border: OutlineInputBorder(borderRadius: _angoliComando, borderSide: const BorderSide(color: kBordoTasto)),
+    enabledBorder: OutlineInputBorder(borderRadius: _angoliComando, borderSide: const BorderSide(color: kBordoTasto)),
+    focusedBorder: OutlineInputBorder(borderRadius: _angoliComando, borderSide: const BorderSide(color: kCiano, width: 1.5)),
   ),
   chipTheme: const ChipThemeData(
     backgroundColor: Color(0xFF201A3D),
@@ -210,7 +217,7 @@ final temaAffinity = ThemeData(
 /// Colore dell'affinità come nel web: viola freddo → oro caldo → verde-oro a 100.
 Color coloreAffinita(double p) {
   if (p >= 100) return const Color(0xFF66E9AE);
-  if (p >= 75) return const Color(0xFFF6C76C);
+  if (p >= 75) return kArancio;
   if (p >= 40) return const Color(0xFFAD96FC);
   return const Color(0xFF7582AC);
 }
@@ -260,7 +267,7 @@ class Cosmo extends StatelessWidget {
         else
           // quando lo sfondo cambia (es. le tre scene della pagina di benvenuto) sfuma invece di saltare
           AnimatedSwitcher(
-            duration: const Duration(milliseconds: 1400),
+            duration: _durataCambioSfondo,
             layoutBuilder: (attuale, prima) => Stack(fit: StackFit.expand, children: [...prima, if (attuale != null) attuale]),
             child: Image.asset(Aspetto.sfondo ?? sfondo ?? kImgScena(scena), key: ValueKey(Aspetto.sfondo ?? sfondo ?? scena),
               fit: BoxFit.cover, alignment: Alignment.topCenter, gaplessPlayback: true),
@@ -322,12 +329,12 @@ class Pannello extends StatelessWidget {
   final EdgeInsets margin;
   final double raggio;
   final bool opaco;
-  const Pannello({super.key, required this.child, this.padding = const EdgeInsets.all(14), this.margin = EdgeInsets.zero, this.raggio = 16, this.opaco = false});
+  const Pannello({super.key, required this.child, this.padding = const EdgeInsets.all(_spazioPannello), this.margin = EdgeInsets.zero, this.raggio = 16, this.opaco = false});
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
     tween: Tween(begin: .965, end: 1),
-    duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ? Duration.zero : const Duration(milliseconds: 420),
+    duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ? Duration.zero : _durataIngressoPannello,
     curve: Curves.easeOutBack,
     builder: (context, scala, child) => Transform.scale(scale: scala, child: child),
     child: Container(
@@ -392,7 +399,7 @@ class Pannello extends StatelessWidget {
             child: Container(
               height: 1.2,
               decoration: const BoxDecoration(
-                gradient: LinearGradient(colors: [Color(0x00FFF1C8), Color(0xFFFFE7A8), Color(0x00FFF1C8)]),
+                gradient: LinearGradient(colors: [_oroTrasparente, Color(0xFFFFE7A8), _oroTrasparente]),
               ),
             ),
           ),
@@ -447,12 +454,12 @@ class PulsanteOro extends StatelessWidget {
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: _angoliComando,
             onTap: onTap,
             child: Ink(
               height: altezza,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: _angoliComando,
                 border: Border.all(color: const Color(0xFFFFDF9A)),
                 gradient: const LinearGradient(
                     begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE6A6), Color(0xFFF4C376), Color(0xFFDAA065)]),
@@ -527,13 +534,13 @@ class PulsanteScuro extends StatelessWidget {
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: _angoliScheda,
             onTap: onTap,
             child: Ink(
               padding: const EdgeInsets.symmetric(vertical: 8),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(colors: [Color(0xFF236580), Color(0xFF353060)]),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: _angoliScheda,
                 border: Border.all(color: evidenziato ? kOro : const Color(0xFF4E4392), width: evidenziato ? 1.5 : 1),
               ),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -567,7 +574,7 @@ class TitoloIllustrato extends StatelessWidget {
     constraints: const BoxConstraints(minHeight: 60),
     margin: const EdgeInsets.only(top: 14, bottom: 8),
     clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(borderRadius: BorderRadius.circular(14),
+    decoration: BoxDecoration(borderRadius: _angoliComando,
       border: Border.all(color: kBordoOro), color: kInchiostro),
     child: Stack(alignment: Alignment.centerLeft, children: [
       Positioned.fill(child: Image.asset(kImgArte(arte), fit: BoxFit.cover, alignment: const Alignment(.45, -.25))),
@@ -613,10 +620,10 @@ class MessaggioScena extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(child: ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 450),
-    child: Pannello(opaco: true, margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+    child: Pannello(opaco: true, margin: const EdgeInsets.symmetric(horizontal: _spazioPannello, vertical: 8),
       child: Row(children: [
         ExcludeSemantics(child: IconaAffinity(icona,lato:30)),
-        const SizedBox(width: 14), Expanded(child: child),
+        const SizedBox(width: _spazioPannello), Expanded(child: child),
       ]))));
 }
 
@@ -639,7 +646,7 @@ class ErroreCaricamento extends StatelessWidget {
         >= 90 => (tr('Bollente!'), const Color(0xFFFF5A3C)),
         >= 75 => (tr('Caldissimo'), const Color(0xFFFF8A3C)),
         >= 60 => (tr('Caldo'), const Color(0xFFFFB347)),
-        >= 45 => (tr('Fuocherello'), const Color(0xFFF6C76C)),
+        >= 45 => (tr('Fuocherello'), kArancio),
         >= 25 => (tr('Fresco'), const Color(0xFF9FD8F0)),
         _ => (tr('Freddo'), const Color(0xFF71C8F4)),
       };
