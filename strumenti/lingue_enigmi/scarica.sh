@@ -22,3 +22,4 @@ curl -s -m 60 -o /dev/null -w "enigmi-da-tradurre senza token HTTP %{http_code}\
 curl -s -m 60 -o /dev/null -w "enigmi-lingue senza token HTTP %{http_code}\n" -X POST "$B/api/enigmi-lingue"
 curl -s -m 60 -o /dev/null -w "pagina admin traduzioni senza token HTTP %{http_code}\n" "$B/api/admin/traduzioni"
 curl -s -m 60 -o /dev/null -w "rotta inesistente HTTP %{http_code}\n" "$B/api/enigmi-inesistente-prova"
+# conta dopo l'import delle traduzioni del 14/12
