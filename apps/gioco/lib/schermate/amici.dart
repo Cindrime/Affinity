@@ -1,3 +1,5 @@
+import '../servizi/account.dart' show rimuoviAmico;
+import '../servizi/aspetto_remoto.dart';
 import 'benvenuto.dart' show InvitoAccount;
 import 'dart:async';
 import 'dart:math' as math;
@@ -31,7 +33,8 @@ class _SchermataAmiciState extends State<SchermataAmici> {
   Gioco get g => widget.gioco;
   Map<String, dynamic>? _amici, _sfide, _inviti;
   String? _erroreAmici, _erroreSfide, _erroreInviti;
-  bool _aggiornamento = false;
+  bool _aggiornamento = false, _rimozione = false;
+  int _revisioneAmici = 0;
   final _codice = TextEditingController();
   final _enigmaCondiviso = TextEditingController();
 
@@ -71,14 +74,17 @@ class _SchermataAmiciState extends State<SchermataAmici> {
     }
     if (!g.account.registrato || _aggiornamento) return;
     _aggiornamento = true;
+    final revisione = _revisioneAmici;
     try {
       final (amici, sfide, inviti) = await (
         g.account.acc('amici'), g.account.acc('sfide'), g.account.acc('inviti'),
       ).wait;
       if (!mounted) return;
       setState(() {
-        _amici = amici.$1;
-        _erroreAmici = amici.$2;
+        if (revisione == _revisioneAmici) {
+          _amici = amici.$1;
+          _erroreAmici = amici.$2;
+        }
         _sfide = sfide.$1;
         _erroreSfide = sfide.$2;
         _inviti = inviti.$1;
@@ -101,6 +107,39 @@ class _SchermataAmiciState extends State<SchermataAmici> {
     _codice.clear();
     setState(() => _amici = {...?_amici, 'amici': j!['amici']});
     _messaggio(tr('Amico aggiunto!'));
+  }
+
+  Future<void> _rimuovi(String nick) async {
+    if (_rimozione || _prova) return;
+    final sessione = g.account.token;
+    _rimozione = true;
+    try {
+      final elenco = await rimuoviAmico(nick,
+        abilitato: () => mounted && sessione != null && g.account.token == sessione &&
+            AspettoRemoto.funzione('rimuovi_amico'),
+        conferma: () async => await showDialog<bool>(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: Text(tr('Rimuovere @{nick} dagli amici?', {'nick': nick})),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
+              TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Rimuovi'))),
+            ],
+          ),
+        ) == true,
+        invia: (via, dati) => g.account.acc(via, dati),
+      );
+      if (!mounted || elenco == null) return;
+      setState(() {
+        _revisioneAmici++;
+        _amici = {...?_amici, 'amici': elenco};
+        _erroreAmici = null;
+      });
+    } catch (_) {
+      if (mounted) _messaggio(tr('Impossibile rimuovere questo amico. Riprova.'), errore: true);
+    } finally {
+      _rimozione = false;
+    }
   }
 
   /// App Store 1.2: segnalare un giocatore (arriva nell'admin tra le segnalazioni) o bloccarlo.
@@ -418,8 +457,12 @@ class _SchermataAmiciState extends State<SchermataAmici> {
               PopupMenuButton<String>(
                 icon: const Icon(Icons.more_vert, color: kSmorto),
                 color: const Color(0xFF1C1838),
-                onSelected: (v) => _segnalaOBlocca(a['nick'].toString(), v),
+                onSelected: (v) => v == 'rimuovi'
+                    ? _rimuovi(a['nick'].toString())
+                    : _segnalaOBlocca(a['nick'].toString(), v),
                 itemBuilder: (_) => [
+                  if (AspettoRemoto.funzione('rimuovi_amico') && !_prova)
+                    PopupMenuItem(value: 'rimuovi', child: Text(tr('Rimuovi'), style: const TextStyle(color: kTesto))),
                   PopupMenuItem(value: 'segnala', child: Text(tr('Segnala'), style: const TextStyle(color: kTesto))),
                   PopupMenuItem(value: 'blocca', child: Text(tr('Blocca'), style: const TextStyle(color: Color(0xFFFF8A8A)))),
                 ],

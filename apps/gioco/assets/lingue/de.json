@@ -1,5 +1,7 @@
 {
  "@meta": {"version": 1, "lingua": "de"},
+ "Impossibile rimuovere questo amico. Riprova.": "Entfernen fehlgeschlagen. Versuche es erneut.",
+ "Rimuovere @{nick} dagli amici?": "@{nick} aus deiner Freundesliste entfernen?",
  "Esportazione non riuscita. Riprova.": "Export fehlgeschlagen. Versuche es erneut.",
  "Scarica i miei dati": "Meine Daten herunterladen",
  "Apri le impostazioni del telefono e seleziona Allusive › Notifiche.": "Wähle in den Einstellungen deines Smartphones Allusive › Benachrichtigungen.",

@@ -667,3 +667,21 @@ class Regalo {
         quando: DateTime.tryParse('${j['quando'] ?? ''}'),
       );
 }
+
+/// Restituisce null se l'operazione è annullata, la lista del server in caso di successo.
+Future<List<Map<String, dynamic>>?> rimuoviAmico(String nick, {
+  required bool Function() abilitato,
+  required Future<bool> Function() conferma,
+  required Future<(Map<String, dynamic>?, String?)> Function(String, Map<String, dynamic>) invia,
+}) async {
+  if (nick.trim().isEmpty || !abilitato() || !await conferma() || !abilitato()) return null;
+  final (j, errore) = await invia('amico-togli', {'nick': nick});
+  if (!abilitato()) return null;
+  final lista = j?['amici'];
+  if (errore != null || j?['ok'] != true || lista is! List ||
+      lista.any((x) => x is! Map<String, dynamic> || x['nick'] is! String ||
+          (x['nick'] as String).toLowerCase() == nick.toLowerCase())) {
+    throw StateError('amico-togli');
+  }
+  return lista.cast<Map<String, dynamic>>();
+}
