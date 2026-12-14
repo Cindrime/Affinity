@@ -5,8 +5,7 @@ B=https://affinity.sascau1607.workers.dev
 mkdir -p out
 curl -s -m 90 "$B/api/enigmi?approvati=1" -o out/approvati.json -w "approvati HTTP %{http_code}\n"
 curl -s -m 90 "$B/api/enigmi" -o out/pubblico.json -w "pubblico HTTP %{http_code}\n"
-curl -s -m 90 "$B/api/enigmi-conta" -o out/conta.json -w "conta HTTP %{http_code}\n"
-cat out/conta.json; echo
+python3 strumenti/lingue_enigmi/analizza.py out/approvati.json out/pubblico.json
 python3 - <<'P'
 import json
 a=json.load(open('out/approvati.json'))['enigmi']

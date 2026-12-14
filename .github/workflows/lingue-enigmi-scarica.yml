@@ -3,7 +3,7 @@ name: Lingue enigmi - scarica dati
 on:
   push:
     branches: ['claude/project-thread-ty7uls']
-    paths: ['.github/workflows/lingue-enigmi-scarica.yml', 'strumenti/lingue_enigmi/scarica.sh']
+    paths: ['.github/workflows/lingue-enigmi-scarica.yml', 'strumenti/lingue_enigmi/**']
   workflow_dispatch:
 permissions:
   contents: read
