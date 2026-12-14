@@ -1,3 +1,4 @@
+import '../widget/pannello_account.dart' show InvitoOspite;
 import '../servizi/enigma_consigliato.dart';
 import '../widget/barra_grafica.dart';
 import '../widget/scritta_stile.dart';
@@ -797,6 +798,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                       ruotaPronta: !iniziale && pr.ruotaGiorno != Progressi.giorno(DateTime.now()),
                     ),
                   ),
+                  if (!g.account.registrato) InvitoOspite(g),
                   if (iniziale && !g.account.registrato)
                     TextButton(
                       onPressed: () => Navigator.of(context)
