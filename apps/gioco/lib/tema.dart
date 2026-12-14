@@ -594,7 +594,7 @@ class TestataScena extends StatelessWidget {
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(15),
       border: Border.all(color: const Color(0xAAAC8C61)),
-      image: DecorationImage(image: AssetImage(kImgArte(arte)), fit: BoxFit.cover,
+      image: DecorationImage(image: AssetImage(kImgScena(arte)), fit: BoxFit.cover,
         alignment: const Alignment(.55, -.2))),
     child: DecoratedBox(decoration: const BoxDecoration(
       gradient: LinearGradient(colors: [Color(0xF3111225), Color(0xD014172A), Color(0xA5181428)])),

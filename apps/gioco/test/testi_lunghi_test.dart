@@ -1,0 +1,88 @@
+import 'package:affinity/schermate/home.dart';
+import 'package:affinity/schermate/partita.dart';
+import 'package:affinity/schermate/fine.dart';
+import 'package:affinity/schermate/negozio.dart';
+import 'package:affinity/schermate/profilo.dart';
+import 'package:affinity/servizi/dati.dart';
+import 'package:affinity/servizi/lingua.dart';
+import 'package:affinity/tema.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:motore_gioco/motore_gioco.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'classica_indizi_test.dart' show preparaGioco;
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    PackageInfo.setMockInitialValues(
+        appName: 'Allusive',
+        packageName: 'test.app',
+        version: '1',
+        buildNumber: '1',
+        buildSignature: '');
+    for (final (famiglia, file) in [
+      ('AffinitySans', 'DMSans'),
+      ('AffinitySerif', 'CormorantGaramond')
+    ]) {
+      final font = FontLoader(famiglia)
+        ..addFont(rootBundle.load('assets/caratteri/$file.ttf'));
+      await font.load();
+    }
+  });
+  for (final pagina in ['Home', 'Partita', 'Fine', 'Negozio', 'Profilo']) {
+    testWidgets('$pagina in tedesco al 130% su 320 × 568', (t) async {
+      t.view.physicalSize = const Size(320, 568);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final g = await preparaGioco(t,
+          server: MockClient((_) async => http.Response('{}', 200)));
+      await t.runAsync(() => Lingua.scegli('de'));
+      expect(Lingua.codice.value, 'de');
+      final e = g.catalogo.base.first;
+      final partita = Partita(e, g.sasd)..arrenditi();
+      final Widget home = switch (pagina) {
+        'Home' => SchermataHome(gioco: g),
+        'Partita' => SchermataPartita(
+            gioco: g, enigma: e, modo: Modo.classic, titolo: 'Test'),
+        'Negozio' => SchermataNegozio(gioco: g),
+        'Profilo' => SchermataProfilo(gioco: g),
+        _ => Builder(
+            builder: (c) => TextButton(
+                onPressed: () =>
+                    mostraFineGioco(c, partita, g, const Ricompensa()),
+                child: const Text('Test'))),
+      };
+      await t.pumpWidget(MaterialApp(
+          theme: temaAffinity,
+          locale: const Locale('de'),
+          supportedLocales: Lingua.locali,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          builder: (c, child) => MediaQuery(
+              data:
+                  MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(1.3)),
+              child: child!),
+          home: home));
+      await t.pump();
+      if (pagina == 'Fine') {
+        await t.tap(find.text('Test'));
+        await t.pump();
+      }
+      await t.pump(const Duration(milliseconds: 600));
+      final vista = pagina == 'Fine'
+          ? find.byType(BottomSheet)
+          : find.byType(home.runtimeType);
+      expect(vista, findsOneWidget);
+      final contesto = t.element(vista);
+      expect(Localizations.localeOf(contesto).languageCode, 'de');
+      expect(MediaQuery.textScalerOf(contesto).scale(10), 13);
+      expect(t.takeException(), isNull);
+      await t.pumpWidget(const SizedBox.shrink());
+      await t.pump(const Duration(seconds: 5));
+    });
+  }
+}
