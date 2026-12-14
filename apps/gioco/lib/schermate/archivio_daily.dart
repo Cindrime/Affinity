@@ -1,3 +1,4 @@
+import '../widget/stato_vuoto.dart';
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import 'dart:async' show unawaited;
@@ -115,6 +116,11 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
         ),
         Expanded(child: giorni == null
             ? const Center(child: CircularProgressIndicator(color: kOroChiaro))
+            : giorni.isEmpty
+            ? ListView(children: [
+                StatoVuoto(arte: 'carta_diario', frase: tr('Nessun Daily in archivio.'),
+                  azione: tr('Riprova'), onTap: _carica),
+              ])
             : ListView.separated(
                 padding: const EdgeInsets.fromLTRB(18, 6, 18, 24),
                 itemCount: giorni.length,

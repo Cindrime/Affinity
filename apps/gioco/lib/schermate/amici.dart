@@ -1,3 +1,4 @@
+import '../widget/stato_vuoto.dart';
 import '../servizi/account.dart' show rimuoviAmico, ReazioniSfide;
 import '../servizi/aspetto_remoto.dart';
 import 'benvenuto.dart' show InvitoAccount;
@@ -465,7 +466,9 @@ class _SchermataAmiciState extends State<SchermataAmici> {
           ),
         ]),
         const SizedBox(height: 14),
-        if (l.isEmpty) Text(tr('Ancora nessun amico: scambiatevi i codici!'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
+        if (l.isEmpty) StatoVuoto(arte: 'avatar',
+          frase: tr('Ancora nessun amico: scambiatevi i codici!'),
+          azione: tr('Aggiorna'), onTap: _aggiorna),
         for (final a in l)
           Container(
             margin: const EdgeInsets.only(bottom: 8),

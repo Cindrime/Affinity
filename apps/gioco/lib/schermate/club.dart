@@ -1,3 +1,4 @@
+import '../widget/stato_vuoto.dart';
 import '../servizi/disponibilita_aethra.dart';
 import 'benvenuto.dart' show InvitoAccount;
 import '../widget/scena_destinazione.dart';
@@ -732,8 +733,10 @@ class _SchermataClubState extends State<SchermataClub> {
                 }
               }),
       Text(tr('Hai {gettoni} gettoni indizio.', {'gettoni': g.progressi.gettoni}), style: const TextStyle(color: kSmorto, fontSize: 12)),
-      _titolo(tr('Indovinelli tra membri'), destra: TextButton(onPressed: _nuovoIndovinello, child: Text(tr('Crea'), style: TextStyle(color: kOroChiaro)))),
-      if (indov.isEmpty) Text(tr('Nessun indovinello: creane uno con una parola e 3 indizi.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
+      _titolo(tr('Indovinelli tra membri'), destra: indov.isEmpty ? null : TextButton(onPressed: _nuovoIndovinello, child: Text(tr('Crea'), style: TextStyle(color: kOroChiaro)))),
+      if (indov.isEmpty) StatoVuoto(arte: 'castello',
+        frase: tr('Nessun indovinello: creane uno con una parola e 3 indizi.'),
+        azione: tr('Crea'), onTap: _nuovoIndovinello),
       for (final x in indov.reversed)
         _riga(Icons.quiz_outlined, tr('Di @{autore}: {indizi}', {'autore': x['autore'], 'indizi': (x['indizi'] as List).join(' · ')}),
             destra: x['mio'] == true ? tr('tuo · {risolti} risolti', {'risolti': x['risolti']}) : x['risolto'] == true ? tr('risolto ✓') : (x['tentativi'] as num) >= 5 ? 'finiti' : tr('Prova'),

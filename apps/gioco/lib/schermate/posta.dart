@@ -1,3 +1,4 @@
+import '../widget/stato_vuoto.dart';
 import 'package:flutter/material.dart';
 import '../widget/icona_ricompensa.dart';
 import '../servizi/dati.dart';
@@ -84,9 +85,8 @@ class _SchermataPostaState extends State<SchermataPosta> {
               child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
                 if (giorno != null) _CartaAccesso(giorno: giorno, onRitira: () => _ritiraAccesso(giorno)),
                 if (_lettere.isEmpty && giorno == null)
-                  MessaggioScena(icona: Icons.mark_email_read_rounded,
-                    child: Text(tr('Nessun messaggio per ora.'),
-                      style: TextStyle(color: kSmorto, height: 1.5))),
+                  StatoVuoto(arte: 'carta_bacheca', frase: tr('Nessun messaggio per ora.'),
+                    azione: tr('Indietro'), onTap: () => Navigator.pop(context)),
                 for (final x in _lettere)
                   Container(
                     margin: const EdgeInsets.only(bottom: 10),

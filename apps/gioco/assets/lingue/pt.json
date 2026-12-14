@@ -1,5 +1,8 @@
 {
  "@meta": {"version": 1, "lingua": "pt"},
+ "Nessun caso disponibile.": "Nenhum caso disponível.",
+ "Nessun Daily in archivio.": "Nenhum Daily no arquivo.",
+ "Aggiorna": "Atualizar",
  "Questo enigma non è sul dispositivo. Riconnettiti e aggiorna il gioco.": "Este enigma não está no dispositivo. Reconecte-se e atualize o jogo.",
  "Questo link di sfida è scaduto.": "Este link de desafio expirou.",
  "Reazione di @{nick} · {testo}": "Reação de @{nick} · {testo}",

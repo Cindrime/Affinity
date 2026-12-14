@@ -1,3 +1,4 @@
+import '../widget/stato_vuoto.dart';
 import '../servizi/caso_settimana.dart';
 import '../widget/frase_giorno.dart';
 import 'dart:typed_data';
@@ -526,9 +527,13 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           ),
         if (_vetrina == null && sospeso == null)
           const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: CircularProgressIndicator(color: kOro)))
+        else if (libri.isEmpty)
+          StatoVuoto(arte: 'carta_detective',
+            frase: soloItaliano ? tr('I casi della vetrina sono per ora disponibili solo in italiano.') : tr('Nessun caso disponibile.'),
+            azione: tr('Riprova'), onTap: _cercaProssimo)
         else
           Wrap(spacing: spazio, runSpacing: 24, children: [for (final l in libri) SizedBox(width: larghezza, child: l)]),
-        if (soloItaliano)
+        if (soloItaliano && libri.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 16),
             child: Text(tr('I casi della vetrina sono per ora disponibili solo in italiano.'),
