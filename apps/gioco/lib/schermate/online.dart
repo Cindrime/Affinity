@@ -311,7 +311,7 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
                                     leading: Text('${i + 1}', style: serif(22, color: kOro)),
                                     title: Text(fatti.contains(i) && enigmi[i] != null ? enigmi[i]!.parola.toUpperCase() : tr('Enigma {i}', {'i': i + 1}),
                                         style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-                                    subtitle: Text(fatti.contains(i) ? 'giocato' : enigmi[i] == null ? tr('Questo enigma richiede un catalogo aggiornato') : (attivo ? tr('tocca per giocare') : tr('apre sabato')),
+                                    subtitle: Text(fatti.contains(i) ? tr('Già giocato') : enigmi[i] == null ? tr('Questo enigma richiede un catalogo aggiornato') : (attivo ? tr('tocca per giocare') : tr('apre sabato')),
                                         style: const TextStyle(color: kSmorto)),
                                     trailing: Icon(fatti.contains(i) ? Icons.check_circle : Icons.play_circle_outline,
                                         color: fatti.contains(i) ? const Color(0xFF7BE0A0) : kOroChiaro),
