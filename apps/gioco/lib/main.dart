@@ -2,7 +2,6 @@ import 'schermate/manutenzione.dart';
 import 'schermate/aggiorna_app.dart';
 import 'dart:async';
 import 'widget/porta_motore.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -69,20 +68,43 @@ class AffinityApp extends StatelessWidget {
             // caldo/freddo nella lingua del giocatore: finché non è pronto si aspetta (mai parole italiane)
             final gioco = Listener(behavior: HitTestBehavior.translucent, onPointerDown: (_) => Ritmo.tocco(),
               onPointerSignal: (_) => Ritmo.tocco(), child: Manutenzione(child: PortaMotore(child: filtrato)));
-            final media = MediaQuery.of(c);
-            final scritte = MediaQuery(data: media.copyWith(textScaler: media.textScaler.clamp(maxScaleFactor: testoMassimo)), child: gioco);
-            if (!kIsWeb || media.size.width <= 640) {
-              return ColoredBox(color: const Color(0xFF0D1020), child: scritte);
-            }
-            return DecoratedBox(
-              decoration: const BoxDecoration(gradient: RadialGradient(colors: [Color(0xff282449), Color(0xff090b18)], radius: 1.2)),
-              child: Center(child: SizedBox(width: 640, height: media.size.height,
-                child: ClipRect(child: MediaQuery(data: media.copyWith(size: Size(640, media.size.height), textScaler: media.textScaler.clamp(maxScaleFactor: testoMassimo)), child: gioco)))),
-            );
+            return AreaGioco(child: gioco);
           },
         ),
         home: _Avvio(gioco: gioco),
       )));
+}
+
+/// Stessa larghezza massima in app e sul web. La gerarchia resta stabile
+/// attraversando la soglia durante una rotazione o in Split View.
+class AreaGioco extends StatelessWidget {
+  final Widget child;
+  const AreaGioco({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final larghezza = media.size.width.clamp(0.0, 640.0);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: const Color(0xFF0D1020),
+        gradient: media.size.width > larghezza
+            ? const RadialGradient(colors: [Color(0xff282449), Color(0xff090b18)], radius: 1.2)
+            : null,
+      ),
+      child: Center(child: SizedBox(
+        width: larghezza,
+        height: media.size.height,
+        child: ClipRect(child: MediaQuery(
+          data: media.copyWith(
+            size: Size(larghezza, media.size.height),
+            textScaler: media.textScaler.clamp(maxScaleFactor: testoMassimo),
+          ),
+          child: ColoredBox(color: const Color(0xFF0D1020), child: child),
+        )),
+      )),
+    );
+  }
 }
 
 /// Carica dati e percentuali (un secondo circa), poi apre la home

@@ -1,3 +1,4 @@
+import 'package:affinity/main.dart' show AreaGioco;
 import 'package:affinity/servizi/tema_festa.dart';
 import 'package:affinity/servizi/premi.dart' show cosmetici;
 import 'package:affinity/widget/cosmetici.dart';
@@ -41,7 +42,7 @@ void main() {
     }
   });
   for (final pagina in ['Home', 'Partita', 'Fine', 'Negozio', 'Profilo']) {
-    testWidgets('$pagina in tedesco al 130% su 320 × 568', (t) async {
+    testWidgets('$pagina in tedesco al 130% su telefono e tablet', (t) async {
       t.view.physicalSize = const Size(320, 568);
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
@@ -71,7 +72,7 @@ void main() {
           builder: (c, child) => MediaQuery(
               data:
                   MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(1.3)),
-              child: child!),
+              child: AreaGioco(child: child!)),
           home: home));
       await t.pump();
       if (pagina == 'Fine') {
@@ -94,6 +95,23 @@ void main() {
       final contesto = t.element(vista);
       expect(Localizations.localeOf(contesto).languageCode, 'de');
       expect(MediaQuery.textScalerOf(contesto).scale(10), 13);
+      expect(MediaQuery.sizeOf(contesto), const Size(320, 568));
+      expect(t.takeException(), isNull);
+      // Lo stesso albero resta montato al cambio di finestra.
+      for (final formato in [const Size(820, 1180), const Size(1180, 820), const Size(320, 568)]) {
+        t.view.physicalSize = formato;
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 600));
+        expect(vista, findsOneWidget);
+        final larghezza = formato.width > 640 ? 640.0 : formato.width;
+        expect(MediaQuery.sizeOf(t.element(vista)), Size(larghezza, formato.height));
+        final r = t.getRect(vista);
+        expect(r.width, lessThanOrEqualTo(larghezza));
+        expect(r.center.dx, closeTo(formato.width / 2, .5));
+        expect(r.top, greaterThanOrEqualTo(0));
+        expect(r.bottom, lessThanOrEqualTo(formato.height + .5));
+        expect(t.takeException(), isNull, reason: '$pagina su $formato');
+      }
       expect(t.takeException(), isNull);
       await t.pumpWidget(const SizedBox.shrink());
       await t.pump(const Duration(seconds: 5));
