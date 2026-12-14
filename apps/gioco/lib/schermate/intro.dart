@@ -99,6 +99,12 @@ class _SchermataIntroState extends State<SchermataIntro> {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Semantics(liveRegion: true, child: Text(tr('+20 monete di benvenuto'),
                       textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)))),
+            if (_esito == 'svelata')
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Semantics(liveRegion: true, child: Text(tr('Prima partita conclusa'),
+                    textAlign: TextAlign.center, style: const TextStyle(color: kTesto))),
+              ),
             PulsanteOro(tr('Continua'), onTap: chiudi),
           ]));
 }
