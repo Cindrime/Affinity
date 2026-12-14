@@ -1,0 +1,17 @@
+name: Manda enigmi e casi di Mira nel pannello admin
+# Si avvia a ogni push di nuovi file in strumenti/mira_import/ su questo ramo. Nessuno stato: tutto finisce «Da approvare».
+on:
+  push:
+    branches: ['claude/project-thread-5anu1x']
+    paths: ['strumenti/mira_import/enigmi/*.json', 'strumenti/mira_import/casi/*.jsonl']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  invia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          T: ${{ secrets.AFFINITY_TOKEN }}
+        run: bash strumenti/mira_import/invia.sh
