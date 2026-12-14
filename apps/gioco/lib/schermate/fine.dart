@@ -1,3 +1,4 @@
+import '../servizi/frase_giorno.dart' show dataRoma;
 import '../servizi/aspetto_remoto.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../servizi/effetti.dart';
@@ -267,7 +268,7 @@ class _Fine extends StatelessWidget {
           _Racconto(p: p, g: g),
           if (p.modo == Modo.daily) _ClassificaDaily(p: p, g: g),
           const SizedBox(height: 12),
-          Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+          Wrap(alignment: WrapAlignment.spaceEvenly, spacing: 12, runSpacing: 8, children: [
             _Dato(tr('Tentativi'), '${p.tentativi.length}'),
             _Dato(tr('Indizi'), '${p.indiziUsati}/${p.indiziTotali}'),
             _Dato('XP', '+${r.esperienza}'),
@@ -482,14 +483,31 @@ class _ClassificaDaily extends StatefulWidget {
 }
 
 class _ClassificaDailyState extends State<_ClassificaDaily> {
-  late final Future<Map<String, dynamic>?> _esito = widget.g.esitoDaily(widget.p);
+  final _giorno = dataRoma(DateTime.now());
+  late Future<Map<String, dynamic>?> _esito = widget.g.esitoDaily(widget.p);
+  bool _scaduta = false;
+
+  void _riprova() {
+    // La classifica registra il primo esito del giorno. Mai reinviare ieri per oggi.
+    if (dataRoma(DateTime.now()) != _giorno) {
+      setState(() => _scaduta = true);
+      return;
+    }
+    setState(() { _esito = widget.g.esitoDaily(widget.p); });
+  }
 
   @override
   Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>?>(
         future: _esito,
         builder: (_, s) {
+          if (s.connectionState != ConnectionState.done) {
+            return Text(tr('Caricamento…'), style: const TextStyle(color: kTesto));
+          }
+          if (_scaduta) return Text(tr('Riprova domani'), style: const TextStyle(color: kTesto));
           final j = s.data;
-          if (j == null) return const SizedBox.shrink();
+          if (j == null || j['su'] is! int) {
+            return ErroreCaricamento("${tr('Classifica')} · ${tr('Errore del server.')}", riprova: _riprova);
+          }
           final pos = j['posizione'], su = j['su'];
           final primi = [for (final x in j['primi'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
           return Container(

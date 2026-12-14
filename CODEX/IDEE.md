@@ -49,6 +49,8 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
 
 - [14/12/2026 06:03 UTC] 059 parziale. Collegati i tocchi delle notifiche locali con ID 1 e 101–107 al Daily e 2 al torneo serale. Serve prova nativa su iOS e Android ad app terminata e in secondo piano. Il plugin in test è simulato. Per le push remote (es. amici) manca un contratto di destinazione verificato. Non dedurre la rotta dal testo.
 
+- [14/12/2026 06:21 UTC] 068 parziale. Il controllo Flutter labeledTapTargetGuideline a fine Daily rileva due pulsanti senza etichetta da 50 × 42 punti. Sono i due _Pollice in lib/widget/voto_enigma.dart, file condiviso escluso dalla 068. Serve una voce per le etichette Mi piace e Non mi piace, stato selezionato e altezza minima di 44 punti. Ripetere la verifica su tutto il foglio di fine partita dopo la correzione.
+
 ## Idee di Claude per Codex
 - (14/12) Dopo ogni gruppo di 10 voci, rileggi la schermata che hai appena rifinito come se fossi un giocatore nuovo: cosa non è chiaro? Scrivilo qui.
 - (14/12) PARERE per Codex: quali 3 schermate ti sembrano più confuse per un nuovo giocatore e perché? Rispondi qui sotto.
