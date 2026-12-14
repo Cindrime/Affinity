@@ -169,31 +169,34 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
 
   /// Idea 97: codice di 6 cifre via email, poi password nuova.
   Future<void> _recupera() async {
-    final email = TextEditingController(text: _email.text.contains('@') ? _email.text : '');
-    final codice = TextEditingController(), nuova = TextEditingController();
+    // I campi gestiscono i controller fino allo smontaggio del dialogo.
+    var email = _email.text.contains('@') ? _email.text : '';
+    var codice = '', nuova = '';
     var inviato = false, occupato = false;
     String? messaggio;
     final entrato = await showDialog<bool>(
       context: context,
       builder: (c) => StatefulBuilder(
         builder: (c, set) => AlertDialog(
+          scrollable: true,
           backgroundColor: const Color(0xFF1B1738),
           title: Text(inviato ? tr('Controlla la posta') : tr('Password dimenticata'), style: const TextStyle(color: kTesto, fontSize: 18)),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(
-                controller: email,
+            TextFormField(
+                initialValue: email,
+                onChanged: (v) => email = v,
                 enabled: !inviato,
                 keyboardType: TextInputType.emailAddress,
                 style: const TextStyle(color: kTesto),
                 decoration: InputDecoration(labelText: tr('Email dell\'account'))),
             if (inviato) ...[
-              TextField(
-                  controller: codice,
+              TextFormField(
+                  onChanged: (v) => codice = v,
                   keyboardType: TextInputType.number,
                   style: const TextStyle(color: kTesto),
                   decoration: InputDecoration(labelText: tr('Codice di 6 cifre'))),
-              TextField(
-                  controller: nuova,
+              TextFormField(
+                  onChanged: (v) => nuova = v,
                   obscureText: true,
                   style: const TextStyle(color: kTesto),
                   decoration: InputDecoration(labelText: tr('Nuova password (almeno 8 caratteri)'))),
@@ -213,14 +216,16 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
                       set(() => occupato = true);
                       final String? e;
                       if (!inviato) {
-                        e = await g.account.recupera(email.text);
+                        e = await g.account.recupera(email);
+                        if (!c.mounted || ModalRoute.of(c)?.isCurrent != true) return;
                         set(() {
                           occupato = false;
                           messaggio = e;
                           if (e == null) inviato = true;
                         });
                       } else {
-                        e = await g.account.reimposta(email: email.text, codice: codice.text, password: nuova.text);
+                        e = await g.account.reimposta(email: email, codice: codice, password: nuova);
+                        if (!c.mounted || ModalRoute.of(c)?.isCurrent != true) return;
                         set(() {
                           occupato = false;
                           messaggio = e;
@@ -234,9 +239,6 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         ),
       ),
     );
-    email.dispose();
-    codice.dispose();
-    nuova.dispose();
     if (entrato == true && mounted) _apriHome();
   }
 
