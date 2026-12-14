@@ -1,3 +1,4 @@
+import 'ripresa_lettura.dart';
 import 'benvenuto.dart' show InvitoAccount;
 import '../widget/scena_destinazione.dart';
 import 'package:flutter/material.dart';
@@ -17,7 +18,7 @@ class SchermataLega extends StatefulWidget {
   State<SchermataLega> createState() => _SchermataLegaState();
 }
 
-class _SchermataLegaState extends State<SchermataLega> {
+class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<SchermataLega> {
   Gioco get g => widget.gioco;
   Map<String, dynamic>? _d;
   String? _errore;
@@ -28,19 +29,20 @@ class _SchermataLegaState extends State<SchermataLega> {
     _aggiorna();
   }
 
-  Future<void> _aggiorna() async {
+  Future<void> _aggiorna() => leggi(() async {
     if (widget.prova != null) {
       setState(() => _d = widget.prova);
-      return;
+      return null;
     }
-    if (!g.account.registrato) return;
+    if (!g.account.registrato) return null;
     final (j, e) = await g.account.acc('lega');
-    if (!mounted) return;
+    if (!mounted) return null;
     setState(() {
       _d = j;
       _errore = e;
     });
-  }
+    return e;
+  });
 
   @override
   Widget build(BuildContext context) {

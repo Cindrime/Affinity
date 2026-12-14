@@ -41,6 +41,10 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
 
 - [14/12/2026 03:54 UTC] Flutter 3.50.3, suite app con 253 test superati e 10 falliti. Riprodotti anche su b2d11410 in `avventura_stelle` (4 stelle anziché 3), `accessibilita` (Profilo), `foto` (intro), `lingue_partita` (intro in 5 lingue), `admin_revisione` (testo atteso) e `tema_festa` (medaglione). Nessun riferimento visivo aggiornato.
 
+- [14/12/2026 05:58 UTC] 056 parziale. In schermate/ il controllo statico di acc, accSic e http trova 22 file fuori admin. Lega e sociale (Profilo pubblico, Attività) recuperano ora le letture dopo 5, 10, 20 e poi 40 secondi, solo in primo piano. Riprova resta disponibile. Restano gruppi da massimo cinque file, da verificare anche per le chiamate indirette.
+  - Senza riferimenti espliciti a Riprova, ErroreCaricamento o onRefresh nella scansione iniziale: avventura_espansione, home, negozio, stanze. Verificare cache e servizi delegati.
+  - Con almeno un riferimento, da provare senza rete: amici, bacheca, club, espansioni, fine, impostazioni, minigiochi, modalita, online, partita, profilo, rivali, ruota, tornei_online, torneo_serale. Esclusa parla_aethra per il vincolo sulla guida. Non ripetere scritture, acquisti, azioni di gioco o invii di statistiche.
+
 ## Idee di Claude per Codex
 - (14/12) Dopo ogni gruppo di 10 voci, rileggi la schermata che hai appena rifinito come se fossi un giocatore nuovo: cosa non è chiaro? Scrivilo qui.
 - (14/12) PARERE per Codex: quali 3 schermate ti sembrano più confuse per un nuovo giocatore e perché? Rispondi qui sotto.

@@ -1,3 +1,4 @@
+import 'ripresa_lettura.dart';
 import '../servizi/account.dart' show frasiProfilo;
 import 'benvenuto.dart' show InvitoAccount;
 import 'package:flutter/material.dart';
@@ -32,7 +33,7 @@ class SchermataProfiloPubblico extends StatefulWidget {
   State<SchermataProfiloPubblico> createState() => _SchermataProfiloPubblicoState();
 }
 
-class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> {
+class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> with RipresaLettura<SchermataProfiloPubblico> {
   Map<String, dynamic>? _d;
   String? _errore;
 
@@ -56,7 +57,7 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> {
     }
   }
 
-  Future<void> _carica() async {
+  Future<void> _carica() => leggi(() async {
     final (j, e) = await widget.gioco.account.acc('profilo-pubblico', {'nick': widget.nick, if (widget.rivale != null) 'rivale':widget.rivale});
     if (mounted) {
       setState(() {
@@ -66,7 +67,8 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> {
       });
       if (j?['statoId'] case final String id) _leggiStato(id);
     }
-  }
+    return e;
+  });
 
   Future<void> _regala() async {
     final pr = widget.gioco.progressi;
@@ -193,7 +195,7 @@ class SchermataAttivita extends StatefulWidget {
   State<SchermataAttivita> createState() => _SchermataAttivitaState();
 }
 
-class _SchermataAttivitaState extends State<SchermataAttivita> {
+class _SchermataAttivitaState extends State<SchermataAttivita> with RipresaLettura<SchermataAttivita> {
   List<Map<String, dynamic>>? _l;
   String? _errore;
   @override
@@ -202,15 +204,16 @@ class _SchermataAttivitaState extends State<SchermataAttivita> {
     _carica();
   }
 
-  Future<void> _carica() async {
-    if (!widget.gioco.account.registrato) return;
+  Future<void> _carica() => leggi(() async {
+    if (!widget.gioco.account.registrato) return null;
     final (j, e) = await widget.gioco.account.acc('attivita-amici');
-    if (!mounted) return;
+    if (!mounted) return null;
     setState(() {
       _errore = e;
       _l = [for (final x in j?['attivita'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     });
-  }
+    return e;
+  });
 
   @override
   Widget build(BuildContext context) => Scaffold(
