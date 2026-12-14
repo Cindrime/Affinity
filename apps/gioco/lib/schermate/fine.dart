@@ -1,3 +1,4 @@
+import '../servizi/aspetto_remoto.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../servizi/effetti.dart';
 import '../servizi/disponibilita_aethra.dart';
@@ -619,7 +620,9 @@ class _RaccontoState extends State<_Racconto> {
         tr('Allusive · Daily {testo}', {'testo': p.risolta ? 'risolto' : tr('non risolto')}),
         tr('{tentativi} tentativi · {indiziUsati} indizi', {'tentativi': p.tentativi.length, 'indiziUsati': p.indiziUsati}),
         ...righe,
-        _linkSfida(p.enigma),
+        linkSchedaDaily(attiva: AspettoRemoto.funzione('scheda_daily'),
+            lingua: Lingua.codice.value, id: p.enigma.id, risolta: p.risolta,
+            indizi: p.indiziUsati) ?? _linkSfida(p.enigma),
       ].join('\n');
     }
     final e = p.enigma;

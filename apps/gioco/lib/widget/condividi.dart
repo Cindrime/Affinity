@@ -31,3 +31,19 @@ Future<void> condividi(BuildContext context, String testo, {Future<Uint8List> Fu
 const kLogoCondividi = 'assets/grafica/marchio/a_condividi.png';
 
 Future<Uint8List> _logo() async => (await rootBundle.load(kLogoCondividi)).buffer.asUint8List();
+
+/// Stesso formato della pagina pubblica in eco/daily_scheda.js.
+/// Il risultato resta condivisibile anche offline, senza inviare i tentativi.
+String? linkSchedaDaily({
+  required bool attiva,
+  required String lingua,
+  required String id,
+  required bool risolta,
+  required int indizi,
+}) {
+  final l = lingua == 'pt' ? 'pt-BR' : lingua;
+  if (!attiva || !const {'it', 'en', 'es', 'fr', 'de', 'pt-BR'}.contains(l) ||
+      !RegExp(r'^[\w-][\w.-]{0,79}$').hasMatch(id) ||
+      indizi < 1 || indizi > 5) return null;
+  return 'https://cindrime.eu/daily/scheda/$l/$id/${risolta ? 1 : 0}/$indizi';
+}
