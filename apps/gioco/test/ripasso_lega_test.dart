@@ -27,7 +27,7 @@ void main() {
         await t.scrollUntilVisible(nome, 140);
         await t.pumpAndSettle();
         expect(t.getSize(nome).width, greaterThan(90));
-        expect(find.text('123456'), findsOneWidget);
+        expect(find.text('123.456'), findsOneWidget);
         expect(t.getRect(nome).bottom, lessThanOrEqualTo(552));
       }
       t.view.physicalSize = const Size(820, 1180);

@@ -19,6 +19,7 @@ void main() {
           'nome': 'Test', 'sigla': 'TS', 'acquisti': ['stemma_animato'],
           'ruolo': 'capo', 'livello': 4, 'xp': 41, 'xpProssimo': 64, 'lega': 1,
           'cassa': 420, 'posizione': 3, 'punti': 0, 'obiettivo': 2400,
+          'diario': [{'t': '2026-12-14T16:07:00', 'testo': 'Test'}],
           'serie': 4, 'membri': [], 'missioni': [], 'giorni': {}, 'stelle': [],
         }}), 200);
       }, registrato: true);
@@ -31,6 +32,14 @@ void main() {
         final stemma = find.byType(Stemma).first;
         expect(t.widget<Stemma>(stemma).animato, isFalse);
         expect(t.getRect(stemma).top, greaterThanOrEqualTo(24));
+        final attivita = find.text(tr('Attività'));
+        await t.scrollUntilVisible(attivita, 100, scrollable: find.byType(Scrollable).first);
+        await t.pumpAndSettle();
+        await t.tap(attivita);
+        await t.pumpAndSettle();
+        final data = find.textContaining('16:07');
+        await t.scrollUntilVisible(data, 220, scrollable: find.byType(Scrollable).last);
+        expect(t.widget<Text>(data).data, contains('Dez'));
       } else {
         final campo = find.byType(EditableText).first;
         await t.showKeyboard(campo);

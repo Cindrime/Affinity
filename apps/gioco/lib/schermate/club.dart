@@ -756,7 +756,7 @@ class _SchermataClubState extends State<SchermataClub> {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(width: 62, child: Text(_giorno(x['t'].toString()), style: const TextStyle(color: kSmorto, fontSize: 11.5))),
+            SizedBox(width: 88, child: Text(_giorno(x['t'].toString()), style: const TextStyle(color: kSmorto, fontSize: 11.5))),
             Expanded(child: Text(x['testo'].toString(), style: const TextStyle(color: kTesto, fontSize: 13.5))),
           ]),
         ),
@@ -766,7 +766,10 @@ class _SchermataClubState extends State<SchermataClub> {
   String _giorno(String iso) {
     final d = DateTime.tryParse(iso)?.toLocal();
     if (d == null) return '';
-    return '${d.day}/${d.month} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+    final formati = MaterialLocalizations.of(context);
+    final ora = formati.formatTimeOfDay(TimeOfDay.fromDateTime(d),
+        alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context));
+    return '${formati.formatShortMonthDay(d)}\n$ora';
   }
 
   List<Widget> _sezioneNegozio(Map<String, dynamic> c) {
@@ -1012,12 +1015,12 @@ class _SchermataClubState extends State<SchermataClub> {
     final c = _c;
     // i nomi restano in italiano perché decidono la sezione: si traducono solo quando si mostrano
     final sezioni = [
-      (tr('Oggi'), Icons.today_outlined),
-      (tr('Membri'), Icons.groups_outlined),
-      (tr('Attività'), Icons.diversity_3_outlined),
-      (tr('Negozio'), Icons.storefront_outlined),
-      (tr('Classifica'), Icons.leaderboard_outlined),
-      if (_staff) (tr('Gestione'), Icons.tune),
+      ('Oggi', Icons.today_outlined),
+      ('Membri', Icons.groups_outlined),
+      ('Attività', Icons.diversity_3_outlined),
+      ('Negozio', Icons.storefront_outlined),
+      ('Classifica', Icons.leaderboard_outlined),
+      if (_staff) ('Gestione', Icons.tune),
     ];
     final s = _sezione.clamp(0, sezioni.length - 1);
     return Scaffold(

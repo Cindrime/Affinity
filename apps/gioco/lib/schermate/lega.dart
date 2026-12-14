@@ -133,7 +133,7 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                             if (membri[i]['partite'] is num)
                               Text(trN(membri[i]['partite'] as num, '{n} partita', '{n} partite'),
                                   style: const TextStyle(color: kSmorto, fontSize: 12)),
-                            Text('${membri[i]['punti']}', style: const TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w800)),
+                            Text(Lingua.numero((membri[i]['punti'] as num?) ?? 0), style: const TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w800)),
                           ]),
                         ]),
                       ),
