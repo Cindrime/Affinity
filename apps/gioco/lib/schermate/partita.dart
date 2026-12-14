@@ -815,13 +815,14 @@ class _SchermataPartitaState extends State<SchermataPartita> {
       await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
+          scrollable: true,
           backgroundColor: const Color(0xFF1C1838),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: kBordoOro)),
           title: Text(titolo, style: serif(20)),
           content: Text(testo, style: const TextStyle(color: kSmorto)),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
-            SizedBox(width: 110, child: PulsanteOro(si, altezza: 42, dimensione: 15, onTap: () => Navigator.pop(c, true))),
+            SizedBox(width: 110, child: PulsanteOro(si, altezza: 48, dimensione: 15, onTap: () => Navigator.pop(c, true))),
           ],
         ),
       ) ??
@@ -830,7 +831,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
   Future<void> _rivela() async {
     if (_p.finita) return;
     final duello = widget.duelloConcluso != null;
-    final ok = await _conferma(duello ? tr('Abbandonare il duello?') : tr('Sei sicuro?'),
+    final ok = await _conferma(duello ? tr('Abbandonare il duello?') : tr('Rivelare la parola?'),
       duello ? tr('Con la resa concedi il duello all’avversario. Vedrai la soluzione quando il server confermerà il risultato.')
              : tr('La parola verrà rivelata e la partita non darà punti.'), duello ? tr('Abbandona') : tr('Rivela'));
     if (ok && mounted && !_uscendo && !_p.finita) {
