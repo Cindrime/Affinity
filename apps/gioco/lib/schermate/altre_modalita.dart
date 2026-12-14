@@ -19,13 +19,24 @@ class SchermataAltreModalita extends StatefulWidget {
 class _SchermataAltreModalitaState extends State<SchermataAltreModalita> {
   Gioco get g => widget.gioco;
 
+  bool _inAttesa = false;
+
   Future<void> _daily() async {
+    if (_inAttesa) return;
+    setState(() => _inAttesa = true);
+    try {
+      await _apriDaily();
+    } on StateError {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(tr('Daily non disponibile in questo momento. Riprova tra poco.'))));
+    } finally {
+      if (mounted) setState(() => _inAttesa = false);
+    }
+  }
+
+  Future<void> _apriDaily() async {
     final enigma = await g.dailyDiOggi();
     if (!mounted) return;
-    if (enigma == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Daily non disponibile in questo momento. Riprova tra poco.'))));
-      return;
-    }
     if (g.progressi.dailyFatta(g.oggiDaily)) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('La Daily di oggi è già completata.'))));
       return;
@@ -33,7 +44,7 @@ class _SchermataAltreModalitaState extends State<SchermataAltreModalita> {
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => SchermataPartita(gioco: g, enigma: enigma, modo: Modo.daily, titolo: g.titoloDaily),
     ));
-    if (mounted) setState(() {});
+
   }
 
 
@@ -45,15 +56,15 @@ class _SchermataAltreModalitaState extends State<SchermataAltreModalita> {
       backgroundColor: kInchiostro,
       body: Cosmo(scena: 'atlante', child: SafeArea(child: Column(children: [
         TestataScena(arte: 'atlante', child: Row(children: [
-          IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
+          IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
           Expanded(child: Text(tr('Altre modalità'), style: serif(23, color: kOroTitolo))),
         ])),
         Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 28), children: [
           CartaDestinazione(titolo: tr('Daily'), principale: true,
             descrizione: iniziale ? Gioco.avvisoPercorsoSolo : completata ? tr('La parola di oggi è completata. Un nuovo enigma ti aspetta domani.') : tr('Una parola al giorno, lo stesso enigma per tutta la community.{testo}', {'testo': g.temaDaily == null ? '' : tr('\nQuesta settimana: {temaDaily}.', {'temaDaily': g.temaDaily})}),
             arte: kImgArte('orizzonte'), icona: Icons.wb_twilight_rounded,
-            azione: iniziale ? tr('Dopo il Solo') : completata ? tr('Completata') : tr('Gioca il Daily'),
-            onTap: iniziale || completata ? null : _daily),
+            azione: _inAttesa ? tr('Caricamento…') : iniziale ? tr('Dopo il Solo') : completata ? tr('Completata') : tr('Gioca il Daily'),
+            onTap: iniziale || completata || _inAttesa ? null : _daily),
           const SizedBox(height: 16),
           CartaDestinazione(titolo: tr('Storie'), descrizione: tr('Detective, Avventura e la tua biblioteca di espansioni.'),
             arte: kImgArte('atlante'), icona: Icons.auto_stories_rounded, azione: tr('Apri Storie'),
