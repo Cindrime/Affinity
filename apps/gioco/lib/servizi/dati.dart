@@ -1143,7 +1143,20 @@ class Gioco {
   static const premioLoki = 60;
 
   /// Idea 86: difficoltà vera di ogni parola (dal server, salvata sul telefono).
-  Map<String, Map<String, dynamic>> difficoltaVere = {};
+  /// La Home non consulta queste statistiche. Un download più recente può
+  /// inizializzare direttamente il campo senza decodificare la cache vecchia.
+  late Map<String, Map<String, dynamic>> difficoltaVere = _difficoltaLocali();
+
+  Map<String, Map<String, dynamic>> _difficoltaLocali() {
+    try {
+      return {
+        for (final e in (jsonDecode(prefs.getString('affinity-difficolta') ?? '{}') as Map).entries)
+          e.key.toString(): Map<String, dynamic>.from(e.value as Map)
+      };
+    } catch (_) {
+      return {};
+    }
+  }
 
   /// La difficoltà da usare: quella vera se la parola è stata giocata abbastanza, altrimenti quella stimata.
   String difficoltaDi(Enigma e) => (difficoltaVere[e.parola]?['livello'] as String?) ?? e.difficolta;
@@ -1615,13 +1628,15 @@ class Gioco {
       } catch (_) {}
     }
     final indice = jsonDecode(await testo('versioni_cataloghi.json')) as Map<String, dynamic>;
-    Future<String> catalogoIncluso(String nome) {
+    Future<String> catalogoIncluso(String nome) async {
       verificaFormato(indice, nome);
       return testo(nome);
     }
-    final plu = await catalogoIncluso('plurali.json');
-    final sin = await catalogoIncluso('sinonimi.json');
-    final cat = await catalogoIncluso('enigmi.json');
+    final (plu, sin, cat) = await (
+      catalogoIncluso('plurali.json'),
+      catalogoIncluso('sinonimi.json'),
+      catalogoIncluso('enigmi.json'),
+    ).wait;
     Map<String, String> temi = {};
     try {
       temi = {for (final e in (jsonDecode(await catalogoIncluso('temi.json')) as Map).entries) e.key.toString(): e.value.toString()};
@@ -1662,12 +1677,6 @@ class Gioco {
     try {
       final m = prefs.getString('affinity-catalogo-modifiche');
       if (m != null) g._applicaModifiche(jsonDecode(m) as Map<String, dynamic>);
-    } catch (_) {}
-    try {
-      g.difficoltaVere = {
-        for (final e in (jsonDecode(prefs.getString('affinity-difficolta') ?? '{}') as Map).entries)
-          e.key.toString(): Map<String, dynamic>.from(e.value as Map)
-      };
     } catch (_) {}
     return g;
   }
