@@ -121,7 +121,7 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> wit
                   ? Center(
                       child: _errore != null
                           ? ErroreCaricamento(_errore!, riprova: _carica)
-                          : const CircularProgressIndicator(color: kOro))
+                          : CircularProgressIndicator(color: kOro, semanticsLabel: '@${widget.nick}'))
                   : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
                       Center(
                         child: AvatarCornice(
@@ -225,11 +225,11 @@ class _SchermataAttivitaState extends State<SchermataAttivita> with RipresaLettu
                 child: !widget.gioco.account.registrato
                     ? InvitoAccount(widget.gioco, tr('Accedi per seguire le attività dei tuoi amici.'))
                     : _l == null
-                    ? const Center(child: CircularProgressIndicator(color: kOro))
+                    ? Center(child: CircularProgressIndicator(color: kOro, semanticsLabel: tr('Cosa fanno gli amici')))
                     : RefreshIndicator(
                         color: kOro,
                         onRefresh: _carica,
-                        child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 20), children: [
+                        child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 6, 16, 20), children: [
                           if (_errore != null) ErroreCaricamento(_errore!, riprova: _carica),
                           if (_l!.isEmpty && _errore == null)
                             Text(tr('Ancora niente: quando i tuoi amici trovano parole, vincono duelli o entrano in un club, lo vedi qui.'),
