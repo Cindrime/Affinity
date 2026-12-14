@@ -300,6 +300,8 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                           left: w / 2 + math.sin(k * 1.1) * (w * .28) - 32,
                           top: passo * (m.livelli.length - 1 - k) + 10,
                           child: _Nodo(
+                            suggerimento: apertoOk && k > 0 && (_stelle[m.livelli[k - 1].id] ?? 0) == 0
+                                ? tr('Completa prima il livello {liv}.', {'liv': k}) : null,
                             numero: k + 1,
                             stelle: _stelle[m.livelli[k].id] ?? 0,
                             aperto: apertoOk && (k == 0 || (_stelle[m.livelli[k - 1].id] ?? 0) > 0),
@@ -351,11 +353,13 @@ class _Nodo extends StatelessWidget {
   final int numero, stelle;
   final bool aperto;
   final VoidCallback onTap;
-  const _Nodo({required this.numero, required this.stelle, required this.aperto, required this.onTap});
+  final String? suggerimento;
+  const _Nodo({this.suggerimento, required this.numero, required this.stelle, required this.aperto, required this.onTap});
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
         enabled: aperto,
+        hint: aperto ? tr('Gioca') : suggerimento,
         label: tr('Livello {liv}', {'liv': numero}),
         value: tr('{stelle}/{stelleForziere} stelle', {'stelle': stelle, 'stelleForziere': 3}),
         excludeSemantics: true,
