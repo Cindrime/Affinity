@@ -14,6 +14,33 @@ import '../widget/scena_destinazione.dart';
 import '../servizi/aspetto_remoto.dart';
 import '../servizi/lingua.dart';
 
+String? _statoFascia(Map dati) {
+  final testo = dati['statoTesto'];
+  return testo is String && testo.trim().isNotEmpty ? testo.trim() : null;
+}
+
+class DettaglioFascia extends StatelessWidget {
+  final Map dati;
+  final bool vuota;
+  const DettaglioFascia(this.dati, {super.key, this.vuota = false});
+
+  @override
+  Widget build(BuildContext context) {
+    if (dati['attivo'] == false || dati['errore'] != null) return const SizedBox.shrink();
+    final stato = _statoFascia(dati);
+    if (vuota) return Text(stato ?? tr('Le prossime fasce saranno disponibili lunedì.'));
+    final orario = _dataFinale(dati['inizio']);
+    if (orario.isEmpty) return const SizedBox.shrink();
+    final tabelloni = dati['tabelloni'];
+    final iscritti = tabelloni is List ? tabelloni.whereType<Map>()
+        .map((t) => t['posti']).whereType<int>().fold<int>(0, (a, b) => a + b) : null;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(iscritti == null ? orario : tr('{f} · {t} iscritti', {'f': orario, 't': iscritti})),
+      if (stato != null) Text(stato, style: const TextStyle(color: kOroChiaro)),
+    ]);
+  }
+}
+
 String _dataFinale(dynamic valore) {
   final d = DateTime.tryParse(valore.toString())?.toLocal();
   if (d == null) return '';
@@ -228,19 +255,20 @@ class _TorneiOnlineState extends State<TorneiOnline> {
 
   Widget _qualificazioni() {
     final q = _dati?['circuito_annuale']?['qualifica'] as Map?;
-    if (q == null) return const SizedBox.shrink();
-    final fasce = (q['fasce'] as List? ?? const []).whereType<Map>().toList();
+    if (q == null || q['attivo'] == false || q['errore'] != null || q['fasce'] is! List) return const SizedBox.shrink();
+    final fasce = (q['fasce'] as List).whereType<Map>().where((f) =>
+        f['attivo'] != false && f['errore'] == null && _dataFinale(f['inizio']).isNotEmpty).toList();
     final scelto = (_dati?['tornei'] as List? ?? const []).whereType<Map>()
       .where((t) => t['id'] == q['scelta']).firstOrNull;
-    final quota = (q['quota'] as num).toInt();
+    if (fasce.isNotEmpty && q['quota'] is! num) return const SizedBox.shrink();
+    final quota = fasce.isEmpty ? 0 : (q['quota'] as num).toInt();
     final puoCambiare = scelto == null || scelto['stato'] == 'iscrizioni';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const Divider(),
       Text(tr('Qualificazioni settimanali'), style: serif(19)),
       if (scelto != null)
         Text(tr('Il tuo torneo · {scelto}', {'scelto': _dataFinale(scelto['iscrizioniFino'])})),
-      if (scelto == null && fasce.isEmpty)
-        Text(tr('Le prossime fasce saranno disponibili lunedì.')),
+      if (fasce.isEmpty) DettaglioFascia(q, vuota: true),
       if (scelto != null)
         TextButton(onPressed: () => _apri(Map<String,dynamic>.from(scelto)),
           child: Text(scelto['stato'] == 'in_corso' ? tr('Rientra nella qualificazione') : tr('Apri il tuo torneo'))),
@@ -254,9 +282,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     final fascia = await showDialog<Map>(context: context, builder: (c) => SimpleDialog(
       title: Text(scelto != null ? tr('Cambia fascia') : quota == 0 ? tr('Ingresso gratuito conquistato') : tr('Ingresso · {quota} monete', {'quota': quota})),
       children: [for (final f in fasce)
-        SimpleDialogOption(onPressed: () => Navigator.pop(c, f), child: Text(
-          tr('{f} · {t} iscritti', {'f': _dataFinale(f['inizio']), 't': (f['tabelloni'] as List).fold<int>(0, (n,t) => n + (t['posti'] as int))}),
-        )),
+        SimpleDialogOption(onPressed: () => Navigator.pop(c, f), child: DettaglioFascia(f)),
       ],
     ));
     if (fascia == null || !mounted || _occupato) return;
