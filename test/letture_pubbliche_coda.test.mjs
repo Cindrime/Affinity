@@ -37,10 +37,10 @@ const percorsi = [
   'consigli-caricamento','promemoria-ospite?partite=5','versione-minima?versione=1.0.0',
 ];
 
-// Se una delle sei eccezioni migliora, abbassarne il tetto fino a tre.
+// Se una delle cinque eccezioni migliora, abbassarne il tetto fino a tre.
 // Nessuna nuova rotta può superare l'obiettivo senza far fallire il test.
 const eccezioni = new Map(Object.entries({
-  enigmi:[6,6], categorie:[5,5], daily:[7,6], 'enigma-settimana':[4,4],
+  enigmi:[6,6], categorie:[5,5], daily:[7,6],
   difficolta:[5,3], eventi:[4,2],
 }));
 
@@ -92,4 +92,19 @@ test('Mappa: sette giorni distinti, soglia in cache e progresso sempre aggiornat
   }
   t.mock.timers.tick(600001);
   assert.equal((await a.chiama('/api/mappa')).j.soglia,2);
+});
+
+test('Enigma settimanale, voti e scarto degli usati oltre il primo gruppo', async () => {
+  const a=crea(), st=a.R.ctx.storage;
+  for(let i=0;i<129;i++){
+    await st.put('q:'+String(i).padStart(9,'0'),{id:String(i),origine:'giocatore',stato:'ok'});
+  }
+  await st.put({'ev:0':{id:'0',tsu:9},'ev:128':{id:'128',tsu:4},'esUsato:0':'precedente'});
+  const conta=misura(a);
+  const leggi=async()=> (await a.chiama('/api/enigma-settimana')).j.enigma;
+  assert.equal((await leggi()).id,'128');
+  assert.ok(conta()<=6);
+  const prima=conta();
+  assert.equal((await leggi()).id,'128');
+  assert.ok(conta()-prima<=2);
 });

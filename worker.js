@@ -2129,14 +2129,23 @@ export class Raccolta extends DurableObject {
       const st = this.ctx.storage, sett = settimana(), k = "es:" + sett;
       let scelto = await st.get(k);
       if (!scelto) {
+        const candidati = [];
+        for (const [, v] of await st.list({ prefix: "q:" })) {
+          if (v.origine === "giocatore" && v.stato === "ok" && !v.eliminato) candidati.push(v);
+        }
+        if (!candidati.length) return Response.json({ enigma: null });
         const voti = {};
         for (const [, x] of await st.list({ prefix: "ev:" })) voti[x.id] = (x.tsu || 0) - (x.tgiu || 0);
         let migliore = null, punti = -1e9;
-        for (const [, v] of await st.list({ prefix: "q:" })) {
-          if (v.origine !== "giocatore" || v.stato !== "ok" || v.eliminato) continue;
-          const usati = (await st.get("esUsato:" + v.id)); if (usati) continue;
-          const pv = (voti[v.id] || 0) + Math.random() * .5;
-          if (pv > punti) { punti = pv; migliore = v; }
+        // Lo storage accetta al massimo 128 chiavi per chiamata.
+        for (let i = 0; i < candidati.length; i += 128) {
+          const gruppo = candidati.slice(i, i + 128);
+          const usati = await st.get(gruppo.map(v => "esUsato:" + v.id));
+          for (const v of gruppo) {
+            if (usati.get("esUsato:" + v.id)) continue;
+            const pv = (voti[v.id] || 0) + Math.random() * .5;
+            if (pv > punti) { punti = pv; migliore = v; }
+          }
         }
         if (!migliore) return Response.json({ enigma: null });
         scelto = { id: migliore.id, parola: migliore.parola, indizi: migliore.indizi, difficolta: migliore.difficolta || "normal", autore: migliore.autore || "", settimana: sett };

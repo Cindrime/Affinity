@@ -13,6 +13,7 @@ La selezione usa i 24 [contratti pubblici](CONTRATTI_PUBBLICI_5A.md) e tre GET p
 | `/api/categorie` | 5 | 5 |
 | `/api/difficolta` | 5 | 3 |
 | `/api/eventi` | 4 | 2 |
-| `/api/enigma-settimana` | 4 | 4 |
 
-Il limite di tre resta da raggiungere su queste sei rotte. Il test segnala ogni superamento e fallisce se una misura peggiora rispetto alla tabella o se una delle altre ventuno rotte supera tre. Dopo ogni ottimizzazione ridurre il tetto nel test e togliere le eccezioni rientrate nel limite.
+Il limite di tre resta da raggiungere su queste cinque rotte. Il test segnala ogni superamento e fallisce se una misura peggiora rispetto alla tabella o se una delle altre ventidue rotte supera tre. Dopo ogni ottimizzazione ridurre il tetto nel test e togliere le eccezioni rientrate nel limite.
+
+La GET settimanale scende da 4 a 3 letture senza candidati e ne usa 2 se la scelta esiste già. Quando deve scegliere fra proposte valide legge anche i voti e verifica gli usi precedenti a gruppi di 128. Con 129 candidati servono 6 letture, escluso l’eventuale accredito all’autore.
