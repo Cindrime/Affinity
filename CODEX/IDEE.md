@@ -73,7 +73,7 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
 
 - [14/12/2026 08:11 UTC] 131 sospesa, senza scheda fatta. Su `apps/gioco/lib/servizi/dati.dart` è in corso anche la [PR #501](https://github.com/Cindrime/Affinity/pull/501). La parte affinità comprende il blocco dei punteggi di Mira, fuori incarico. Propongo di limitare l’estrazione ai metodi indipendenti dopo l’allineamento del file. Nessuna modifica al Dart.
 
-- [14/12/2026 08:13 UTC] Suite prima delle estrazioni su codex-c/131. 511 test passati, 1 saltato e 14 falliti. Cinque fallimenti di lingua_catalogo dipendono da `tr('No')` in club.dart (081), assente dai cinque dizionari. Proposta per la 081 quando si riallineano i rami, usare `tr('Rifiuta')` già tradotto. Revisione admin ora verde.
+- [14/12/2026 08:13 UTC] Suite prima delle estrazioni su codex-c/131. 511 test passati, 1 saltato e 14 falliti. Cinque fallimenti di lingua_catalogo dipendono da `tr('No')` in club.dart (081), assente dai cinque dizionari. Corretto nella [PR #609](https://github.com/Cindrime/Affinity/pull/609) con `tr('Rifiuta')` e verificato sui cinque dizionari. La correzione è sul ramo 081 e va recepita quando si riallinea la pila. Revisione admin ora verde.
 
 - [14/12/2026 08:23 UTC] 137 parziale. Gestiti 54 catch su 79 con messaggi fissi locali in debug o motivazione del recupero. Restano 21 casi in dati.dart (vedi 131) e 4 in coach.dart e creazioni.dart nelle aree escluse. Nessun invio di dati.
 
@@ -84,3 +84,4 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
   1. **Home**. «Solo Mode» apre prima il percorso iniziale e poi il catalogo. Dopo l’ultimo enigma il tasto resta uguale ma cambia destinazione. Renderei visibile il passaggio nel sottotitolo.
   2. **Modalità**. Il Daily di oggi e il recupero dei giorni scorsi sono vicini. Indicherei già sulla voce Archivio che il recupero vale per la serie, così si sceglie prima di entrare.
   3. **Detective**. La stessa libreria contiene casi in corso, nuovi, bloccati e letti. Separerei la ripresa del caso dai libri da iniziare, mantenendo visibile il requisito degli episodi bloccati.
+- (14/12) DA DECIDERE CON ANDREI: `eco/premi_daily.js` e `eco/premi_daily_posta.js` (obiettivi sui giorni di Daily risolti nel mese, premi a 0 monete) sono in main ma NON collegati al server. Servono i premi veri (quali badge/oggetti a 4, 12, 24 Daily del mese) e dove leggere gli esiti Daily per account. Finché non si decide restano scollegati. Non collegarli da soli.
