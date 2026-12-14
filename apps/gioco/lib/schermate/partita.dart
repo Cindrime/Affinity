@@ -108,6 +108,27 @@ class _SchermataPartitaState extends State<SchermataPartita> {
   final _parolaRecord = GlobalKey();
   final _stellaRecord = GlobalKey();
   final _campoPartita = GlobalKey();
+  final _scorrimentoCompatto = ScrollController();
+  bool _scorrimentoPrevisto = false;
+
+  // In modalità compatta il campo è in fondo alla lista, dopo gli indizi.
+  // Attendi il layout anche quando un errore aumenta l’altezza del campo.
+  void _mostraInput() {
+    if (_scorrimentoPrevisto || !_scorrimentoCompatto.hasClients) return;
+    _scorrimentoPrevisto = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scorrimentoPrevisto = false;
+      if (!mounted || !_scorrimentoCompatto.hasClients) return;
+      final fine = _scorrimentoCompatto.position.maxScrollExtent;
+      if (_scorrimentoCompatto.offset == fine) return;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _scorrimentoCompatto.jumpTo(fine);
+      } else {
+        _scorrimentoCompatto.animateTo(fine,
+            duration: const Duration(milliseconds: 160), curve: Curves.easeOut);
+      }
+    });
+  }
   double? _saltoRecord;
   int? _recordInScena;
   String? _motivoRecord;
@@ -153,6 +174,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
   @override
   void initState() {
     super.initState();
+    _input.addListener(_mostraInput);
     final ripresa = widget.ripresaDuello;
     if (ripresa != null) {
       for (final t in (ripresa['parole'] as List? ?? const []).whereType<Map>()) {
@@ -243,6 +265,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     _timerCommento?.cancel();
     _pausaIndizio?.cancel();
     _timerArmato?.cancel();
+    _scorrimentoCompatto.dispose();
     _input.dispose();
     _suggerimenti.dispose();
     super.dispose();
@@ -939,7 +962,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                   child: LayoutBuilder(builder: (context, box) {
                     final campi = [
                       Row(children: [
-                        _Indietro(onTap: _esci),
+                        Flexible(child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44, minWidth: 44), child: _Indietro(onTap: _esci))),
                         const SizedBox(width: 8),
                         // titolo corto («CLASSICA · 13»): su una riga, si stringe col testo grande invece di mandare a capo il numero
                         Expanded(child: _titolo.length <= 22
@@ -1123,7 +1146,10 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                     ];
                     // Su display bassi o con testo molto ingrandito anche i comandi scorrono.
                     if (box.maxHeight < 460 || MediaQuery.textScalerOf(context).scale(14) > 21) {
-                      return ListView(children: [...campi, ...comandi]);
+                      return SingleChildScrollView(
+                        controller: _scorrimentoCompatto,
+                        child: Column(children: [...campi, ...comandi]),
+                      );
                     }
                     return Column(children: [
                       Expanded(child: ListView(padding: const EdgeInsets.only(bottom: 6), children: campi)),
@@ -1167,7 +1193,7 @@ class _Indietro extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.arrow_back, color: kOroChiaro, size: 18),
               SizedBox(width: 6),
-              Text(tr('Indietro'), style: TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w600)),
+              Flexible(child: Text(tr('Indietro'), style: const TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w600))),
             ]),
           ),
         ),
