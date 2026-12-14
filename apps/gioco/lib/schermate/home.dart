@@ -811,6 +811,19 @@ class _SchermataHomeState extends State<SchermataHome> {
                 physics: _percorsoInScena == null ? null : const NeverScrollableScrollPhysics(),
                 padding: EdgeInsets.fromLTRB(16, 12, 16, 18 + BarraInferiore.altezza(context, cinque: aethraDisponibile || g.account.admin)),
                 children: [
+                  if (SchermataDuello.salvato(g) case final duello?)
+                    Pannello(child:ListTile(leading:const Icon(Icons.bolt,color:kOroChiaro),
+                      title:Text(tr('Rientra nel duello')),
+                      subtitle:Text(duello['classificata'] == true ? tr('Classificata 1v1') : tr('Classica 1v1')),
+                      onTap:() => _apri(SchermataDuello(gioco:g,riprendi:true,
+                        classificata:duello['classificata'] == true,amichevole:duello['amichevole'] == true)))),
+                  if (_torneoDaRiprendere case final torneo?)
+                    Padding(padding:const EdgeInsets.only(bottom:10),child:Pannello(child:ListTile(
+                      leading:const Icon(Icons.emoji_events,color:kOroChiaro), title:Text(tr('Rientra nel torneo')),
+                      subtitle:Text(torneo['mondiale'] == true ? tr('Torneo mondiale') : tr('Sfida in corso')),
+                      onTap:() => _apri(SchermataTorneoOnline(gioco:g,id:torneo['id'].toString())),
+                    ))),
+                  if (riprendiSolo != null) riprendiSolo,
                   FraseInHome(FraseGiorno(g.prefs, (via) async {
                     final r = await g.server.get(via, attesa: const Duration(seconds: 6));
                     return (stato: r.statusCode, dati: r.bodyBytes);
@@ -831,19 +844,6 @@ class _SchermataHomeState extends State<SchermataHome> {
                       )),
                     ),
                   ),
-                  if (SchermataDuello.salvato(g) case final duello?)
-                    Pannello(child:ListTile(leading:const Icon(Icons.bolt,color:kOroChiaro),
-                      title:Text(tr('Rientra nel duello')),
-                      subtitle:Text(duello['classificata'] == true ? tr('Classificata 1v1') : tr('Classica 1v1')),
-                      onTap:() => _apri(SchermataDuello(gioco:g,riprendi:true,
-                        classificata:duello['classificata'] == true,amichevole:duello['amichevole'] == true)))),
-                  if (_torneoDaRiprendere case final torneo?)
-                    Padding(padding:const EdgeInsets.only(bottom:10),child:Pannello(child:ListTile(
-                      leading:const Icon(Icons.emoji_events,color:kOroChiaro), title:Text(tr('Rientra nel torneo')),
-                      subtitle:Text(torneo['mondiale'] == true ? tr('Torneo mondiale') : tr('Sfida in corso')),
-                      onTap:() => _apri(SchermataTorneoOnline(gioco:g,id:torneo['id'].toString())),
-                    ))),
-                  if (riprendiSolo != null) riprendiSolo,
                   ContenutoDelGiorno<String>(
                     carica: (lingua, ora) => enigmaConsigliato((via) async {
                       final r = await g.server.get(via, attesa: const Duration(seconds: 6));
