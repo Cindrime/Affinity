@@ -112,7 +112,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
       body: Cosmo(scena: 'atlante', child: SafeArea(child: Column(children: [
         // margine ai lati come le carte sotto: la cornice dell'intestazione non tocca i bordi del telefono
         Padding(padding: const EdgeInsets.fromLTRB(12, 4, 12, 0), child: TestataScena(arte: 'atlante', child: Row(children: [
-          IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
+          IconButton(constraints: const BoxConstraints(minWidth: 48, minHeight: 48), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
           Expanded(child: Text(widget.soloFocus ? tr('Solo Mode') : tr('Modalità'), style: serif(23, color: kOroTitolo))),
           Padding(padding: const EdgeInsets.only(right: 16), child: Text(trN(g.catalogo.totale, '{n} enigma', '{n} enigmi'),
             style: const TextStyle(color: kCiano, fontSize: 11.5, fontWeight: FontWeight.w700))),
@@ -120,7 +120,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
         Expanded(child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
-            child: evidenziaCarta(scelta, 'daily', GestureDetector(
+            child: evidenziaCarta(scelta, 'daily', Semantics(button: true, enabled: !dailyFatta, child: GestureDetector(
               onTap: dailyFatta ? null : _daily,
               child: Container(
                 // cresce se il testo è lungo (tedesco, testo grande) invece di uscire dal riquadro
@@ -149,7 +149,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
                   ]),
                 ),
               ),
-            )),
+            ))),
           ),
           // Archivio dei Daily (F3, 6/12/2026): recuperare i giorni saltati degli ultimi 30
           Padding(
@@ -263,7 +263,7 @@ class _SezioneApribileState extends State<_SezioneApribile> {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      InkWell(
+      Semantics(button: true, expanded: _aperta, child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () => setState(() => _aperta = !_aperta),
         child: Container(
@@ -279,11 +279,11 @@ class _SezioneApribileState extends State<_SezioneApribile> {
               const SizedBox(height: 2),
               Text(widget.descrizione, style: const TextStyle(color: kSmorto, fontSize: 12)),
             ])),
-            AnimatedRotation(turns: _aperta ? .5 : 0, duration: const Duration(milliseconds: 200),
+            AnimatedRotation(turns: _aperta ? .5 : 0, duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
               child: const Icon(Icons.expand_more_rounded, color: kOroChiaro)),
           ]),
         ),
-      ),
+      )),
       if (_aperta) ...[
         const SizedBox(height: 10),
         Wrap(spacing: 10, runSpacing: 10, children: widget.figli),
