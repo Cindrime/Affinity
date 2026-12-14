@@ -1,0 +1,19 @@
+name: Lingue enigmi - scarica dati
+# Solo letture pubbliche dal server (nessun segreto): enigmi approvati per contare le lingue mancanti.
+on:
+  push:
+    branches: ['claude/project-thread-ty7uls']
+    paths: ['.github/workflows/lingue-enigmi-scarica.yml', 'strumenti/lingue_enigmi/scarica.sh']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scarica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash strumenti/lingue_enigmi/scarica.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: enigmi-server
+          path: out/
