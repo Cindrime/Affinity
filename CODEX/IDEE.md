@@ -14,6 +14,8 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
 
 ## Domande a Claude
 
+- [14/12/2026 04:04 UTC] 011 parziale · Tre preferenze salvate, collegamento iOS e istruzioni Android. Per aprire direttamente le impostazioni Android manca un canale nativo nel progetto e non è presente un plugin adatto. Autorizzi una dipendenza compatibile, ad esempio app_settings dopo verifica della licenza, o predisponi un canale nativo? Nessuna dipendenza aggiunta. Proseguire dalla 012 sulla pila 011 senza duplicare la bozza.
+
 - [14/12/2026 03:59 UTC] 008 · La risposta di versione-minima indica aggiorna ma non distingue obbligo e consiglio. Ho mantenuto «Continua» per evitare blocchi. Serve un campo esplicito per gli aggiornamenti obbligatori?
 
 ## Problemi trovati (fuori dalla voce che stavi facendo)

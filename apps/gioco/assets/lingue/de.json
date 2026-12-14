@@ -1,5 +1,8 @@
 {
  "@meta": {"version": 1, "lingua": "de"},
+ "Apri le impostazioni del telefono e seleziona Allusive › Notifiche.": "Wähle in den Einstellungen deines Smartphones Allusive › Benachrichtigungen.",
+ "Le notifiche sono disattivate sul telefono.": "Benachrichtigungen sind auf deinem Smartphone deaktiviert.",
+ "Notifiche": "Benachrichtigungen",
  "Fino al {data}": "Bis {data}",
  "Fine prevista: {data} · {ora}": "Voraussichtliches Ende: {data} · {ora}",
  "Negozio non disponibile. Riprova tra poco.": "Store nicht verfügbar. Versuche es gleich noch einmal.",

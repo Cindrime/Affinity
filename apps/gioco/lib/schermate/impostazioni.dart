@@ -1,3 +1,4 @@
+import '../servizi/notifiche.dart';
 import '../servizi/novita.dart';
 import '../versione.dart';
 import '../widget/frase_giorno.dart';
@@ -227,8 +228,8 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
               ),
               // coach personali (13/12/2026): quanto può provocare Loki
               if (CoachGioco.attivo) SceltaTonoLoki(prefs: widget.gioco.prefs),
-              // Andrei (8/12/2026): niente voce per le notifiche nel gioco: le decide il giocatore
-              // dalle impostazioni dell'iPhone. Il permesso si chiede dopo il primo Daily (fine.dart).
+              if (widget.gioco.account.registrato)
+                _PreferenzeNotifiche(key: ValueKey(widget.gioco.account.codice), gioco: widget.gioco),
               Material(
                 color: const Color(0xFF1B1738),
                 borderRadius: BorderRadius.circular(16),
@@ -323,4 +324,76 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
           ),
         ),
       );
+}
+
+class _PreferenzeNotifiche extends StatefulWidget {
+  final Gioco gioco;
+  const _PreferenzeNotifiche({super.key, required this.gioco});
+  @override
+  State<_PreferenzeNotifiche> createState() => _PreferenzeNotificheState();
+}
+
+class _PreferenzeNotificheState extends State<_PreferenzeNotifiche> with WidgetsBindingObserver {
+  late final _servizio = PreferenzePush(widget.gioco.account.richiestaLibera);
+  Map<String,bool>? _valori;
+  bool _occupato = false, _spente = false;
+
+  @override
+  void initState(){
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _leggi();
+    _permesso();
+  }
+
+  @override
+  void dispose(){
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state){
+    if(state==AppLifecycleState.resumed) _permesso();
+  }
+
+  Future<void> _permesso() async {
+    final spente = await PreferenzePush.disattivate();
+    if(mounted) setState(()=>_spente=spente);
+  }
+
+  Future<void> _leggi([Map<String,bool>? modifica]) async {
+    if(_occupato || !widget.gioco.account.registrato) return;
+    setState(()=>_occupato=true);
+    final valori = await _servizio.leggi(modifica);
+    if(!mounted) return;
+    setState((){
+      _occupato=false;
+      if(valori!=null) _valori=valori;
+    });
+    if(valori==null && modifica!=null){
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(tr('Nessuna connessione con il server. Riprova tra poco.'))));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context){
+    final valori = _valori;
+    if(valori==null || !widget.gioco.account.registrato) return const SizedBox.shrink();
+    return Padding(padding:const EdgeInsets.only(bottom:12),child:Pannello(child:Column(children:[
+      Text(tr('Notifiche'),style:serif(18)),
+      if(_spente) ListTile(
+        title:Text(tr('Le notifiche sono disattivate sul telefono.')),
+        trailing:const Icon(Icons.settings),
+        onTap:()async{
+          if(!await PreferenzePush.apriImpostazioni() && context.mounted){
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(tr('Apri le impostazioni del telefono e seleziona Allusive › Notifiche.'))));
+          }
+        },
+      ),
+      for(final voce in {'daily':tr('Daily'),'tornei':tr('Tornei'),'amici':tr('Amici')}.entries)
+        SwitchListTile(title:Text(voce.value),value:valori[voce.key]!,
+          onChanged:_occupato?null:(v)=>_leggi({voce.key:v})),
+    ])));
+  }
 }

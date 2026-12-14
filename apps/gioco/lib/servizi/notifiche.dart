@@ -1,3 +1,4 @@
+import 'package:url_launcher/url_launcher.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart' show MethodChannel;
@@ -253,6 +254,49 @@ class Notifiche {
         matchDateTimeComponents: DateTimeComponents.time,
       );
       return true;
+    } catch (_) {
+      return false;
+    }
+  }
+}
+
+class PreferenzePush {
+  static const tipi = ['daily','tornei','amici'];
+  final Future<(Map<String,dynamic>?, String?)> Function(String, Map<String,dynamic>?) richiesta;
+  PreferenzePush(this.richiesta);
+
+  Future<Map<String,bool>?> leggi([Map<String,bool>? modifica]) async {
+    try {
+      final (j, errore) = await richiesta('/api/acc/preferenze-notifiche',modifica);
+      if (errore!=null || j==null || j['attivo']==false || tipi.any((k)=>j[k] is! bool)) return null;
+      return {for(final k in tipi) k:j[k] as bool};
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<bool> disattivate() async {
+    if(kIsWeb || Notifiche._prova) return false;
+    try {
+      await Notifiche._prepara();
+      if(Platform.isIOS){
+        final ios=Notifiche._plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+        return (await ios?.checkPermissions())?.isEnabled==false;
+      }
+      if(Platform.isAndroid){
+        final android=Notifiche._plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+        return await android?.areNotificationsEnabled()==false;
+      }
+    } catch (_) {
+      return false;
+    }
+    return false;
+  }
+
+  static Future<bool> apriImpostazioni() async {
+    if(kIsWeb || !Platform.isIOS) return false;
+    try {
+      return await launchUrl(Uri.parse('app-settings:'),mode:LaunchMode.externalApplication);
     } catch (_) {
       return false;
     }
