@@ -1,9 +1,11 @@
-import base from './serie_rischio_5a.json' with {type:'json'};
+import originale from './serie_rischio_5a.json' with {type:'json'};
+import {leggiCatalogo} from './formati_lotti_56_5a.js';
+const base = leggiCatalogo('serie_rischio_5a',originale);
 const data=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'});
 const ore=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',hour:'2-digit',hourCycle:'h23'});
 
 export async function serieRischio(st,id,ora) {
-  if(base.version!==1 || Number(ore.format(ora))<base.oraRoma) return;
+  if(!base || Number(ore.format(ora))<base.oraRoma) return;
   const oggi=data.format(ora);
   const ieri=new Date(Date.parse(oggi)-86400000).toISOString().slice(0,10);
   await st.transaction(async tx=>{

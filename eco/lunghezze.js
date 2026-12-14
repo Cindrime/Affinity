@@ -1,4 +1,6 @@
-import schema from './lunghezze.json' with {type:'json'};
+import dati from './lunghezze.json' with {type:'json'};
+import {leggiRegolaApi} from './regole_api_5a.js';
+const schema=leggiRegolaApi('lunghezze',dati);
 
 // conta i caratteri come li conta l'app (Flutter maxLength): un'emoji vale 1
 const seg=new Intl.Segmenter('it',{granularity:'grapheme'});

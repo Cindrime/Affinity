@@ -153,14 +153,22 @@ class CatalogoCoach {
   factory CatalogoCoach.da(Map<String, dynamic> base, [Object? correzioni]) {
     final out = <String, Map<String, Object>>{};
     void unisci(Object? sorgente) {
-      final sit = sorgente is Map ? (sorgente['situazioni'] ?? sorgente) : null;
+      if (sorgente is! Map) return;
+      // Le correzioni storiche possono essere una mappa di situazioni senza intestazione.
+      for (final campo in ['version', 'versione']) {
+        final v = sorgente[campo];
+        if (sorgente.containsKey(campo) && (v is! int || v != 1)) return;
+      }
+      final sit = sorgente.containsKey('situazioni') ? sorgente['situazioni'] : sorgente;
       if (sit is! Map) return;
       for (final e in sit.entries) {
         if (e.value is! Map || '${e.key}'.startsWith('@')) continue;
-        final m = out.putIfAbsent('${e.key}', () => {});
         for (final c in (e.value as Map).entries) {
           final v = _leggiVoce(c.value);
-          if (v != null) m['${c.key}'] = v;
+          if (v != null) {
+            final m = out.putIfAbsent('${e.key}', () => {});
+            m['${c.key}'] = v;
+          }
         }
       }
     }
@@ -189,9 +197,9 @@ class CatalogoCoach {
 
   static List<Map<String, String>> _frasi(List l) => [
         for (final f in l)
-          if (f is Map && f['it'] is String && (f['it'] as String).isNotEmpty)
-            {for (final e in f.entries) if (e.value is String) '${e.key}': e.value as String}
-          else if (f is String && f.isNotEmpty)
+          if (f is Map && f['it'] is String && (f['it'] as String).trim().isNotEmpty)
+            {for (final e in f.entries) if (e.value is String && (e.value as String).trim().isNotEmpty) '${e.key}': e.value as String}
+          else if (f is String && f.trim().isNotEmpty)
             {'it': f},
       ];
 

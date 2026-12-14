@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {crea} from './ambiente.mjs';
 import {TEMI, nomeTemaSettimana} from '../eco/tema_settimana.js';
-import nomiTemi from '../eco/temi_settimanali_lingue.json' with {type: 'json'};
+import catalogoTemi from '../eco/temi_settimanali_lingue.json' with {type: 'json'};
 
 const indizi = ['uno', 'due', 'tre', 'quattro', 'cinque'];
 const sei = (parola) => Object.fromEntries(['it', 'en', 'es', 'pt', 'fr', 'de'].map((l) => [l, {accettate: [parola + '-' + l], indizi}]));
@@ -47,6 +47,8 @@ test('Daily: il tema settimanale è tradotto senza cambiare il Daily', async (t)
 
 test('Daily: il JSON contiene gli stessi 16 temi in ogni lingua', () => {
   const lingue = ['it', 'en', 'es', 'fr', 'de', 'pt'];
+  const {version, ...nomiTemi} = catalogoTemi;
+  assert.equal(version, 1);
   const idTemi = Object.keys(TEMI).sort();
   assert.equal(idTemi.length, 16);
   assert.deepEqual(Object.keys(nomiTemi).sort(), lingue.toSorted());

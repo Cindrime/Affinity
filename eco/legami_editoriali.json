@@ -1,4 +1,5 @@
 {
+  "version": 1,
   "vicinanzeSolo": {
     "bicchiere": {
       "calice": [100, 100, 100, 85, "Tipo di bicchiere con stelo usato per bere a tavola."],

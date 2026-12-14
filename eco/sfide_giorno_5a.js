@@ -1,11 +1,14 @@
-import dati from './sfide_giorno_5a.json' with {type:'json'};
+import originale from './sfide_giorno_5a.json' with {type:'json'};
+import {leggiCatalogo} from './formati_lotti_56_5a.js';
 import {muoviTxn} from './ledger.js';
 import {moneteDiPartita} from './config.js';
 import {scrittureAttive} from './utenti.js';
+const dati = leggiCatalogo('sfide_giorno_5a',originale);
 
 const roma = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'});
 const premio = moneteDiPartita(21,5,1);
 export function scegli(ora, lingua) {
+  if (!dati) return null;
   const giorno = roma.format(ora);
   const i = Date.parse(giorno+'T00:00Z') / 86400000;
   const n = (i % 60 + 60) % 60;
@@ -19,7 +22,9 @@ export function scegli(ora, lingua) {
 }
 
 export async function sfidaGiorno({st,uid,ora},metodo,b,lingua) {
-  const {soluzione,sfida} = scegli(ora,lingua);
+  const scelta = scegli(ora,lingua);
+  if (!scelta) return new Response(null,{status:503,headers:{'cache-control':'no-store'}});
+  const {soluzione,sfida} = scelta;
   const chiave = 'sfida-giorno:'+uid+':'+sfida.giorno;
   const risposta = (dati,status=200) => Response.json(dati,{status,headers:{'cache-control':'no-store'}});
   return st.transaction(async tx => {

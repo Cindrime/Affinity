@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { indicizza, rigaPercentuali, pesi4 } from '../eco/affinita.js';
+import { legamiEditoriali } from './legami_editoriali_5a.mjs';
 import { crc32 } from './archivio_affinita.mjs';
 // Con AFFINITY_PESI_4="54.2,38.5,1,6.3" l'archivio del telefono usa il modello a 4 pesi (come il Worker
 // con la stessa variabile). Senza, resta il modello di prima.
@@ -10,6 +11,8 @@ if (process.env.AFFINITY_PESI_4 && !quattro) throw new Error('AFFINITY_PESI_4 no
 const dati = new URL('../apps/gioco/assets/dati/',import.meta.url);
 const profili = new URL('../data/affinita/',import.meta.url);
 const leggi = (nome,base=dati)=>JSON.parse(readFileSync(new URL(nome,base),'utf8'));
+const {relazioni, pisteSolo} = legamiEditoriali(
+  leggi('legami_editoriali.json', new URL('../eco/', import.meta.url)));
 const voc=readFileSync(new URL('vocabolario.txt',dati),'utf8');
 const extra=leggi('extra.json',profili);
 const modello=indicizza(voc,extra,new Int8Array(readFileSync(new URL('vettori.bin',dati))),
@@ -47,10 +50,8 @@ for(let i=0;i<64;i++){
     indice[parola]=[offset,z.length]; offset+=z.length; blocchi.push(z);
   }
 }
-const {relazioni, pisteSolo, vicinanzeSolo} = leggi('legami_editoriali.json', new URL('../eco/', import.meta.url));
 for (const [soluzione, piste] of Object.entries(pisteSolo)) {
   for (const [tentativo, tipo] of Object.entries(piste)) {
-    if (!vicinanzeSolo[soluzione]?.[tentativo]?.[4]) throw new Error('Pista senza nota editoriale: ' + tentativo);
     relazioni[soluzione][tentativo] = tipo;
   }
 }

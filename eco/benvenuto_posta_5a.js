@@ -1,7 +1,9 @@
-import base from './benvenuto_posta_5a.json' with {type:'json'};
+import originale from './benvenuto_posta_5a.json' with {type:'json'};
+import {leggiCatalogo} from './formati_lotti_56_5a.js';
+const base = leggiCatalogo('benvenuto_posta_5a',originale);
 
 export async function benvenuto(st,id,ora) {
-  if(base.version!==1) return;
+  if(!base) return;
   await st.transaction(async tx=>{
     const u=await tx.get('u:'+id);
     if(!u || (await tx.get('cfg:benvenuto-posta:v1'))?.attivo===false) return;

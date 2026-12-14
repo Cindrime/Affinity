@@ -5,7 +5,8 @@ import sequenza from "../eco/crescita_primi_giorni.v1.json" with { type: "json" 
 const lingue = ["it", "en", "es", "fr", "de", "pt-BR"];
 
 test("primi giorni: la sequenza parte spenta e non accumula inviti saltati", () => {
-  assert.equal(sequenza.versione, 1);
+  assert.equal(sequenza.version, 1);
+  assert.equal(sequenza.versione, sequenza.version);
   assert.deepEqual(sequenza.interruttore, { chiave: "crescita_primi_giorni", attivo: false });
   assert.deepEqual(sequenza.calendario, {
     fuso: "Europe/Rome",

@@ -1,6 +1,7 @@
-import base from './durata_sessioni.json' with {type:'json'};
+import dati from './durata_sessioni.json' with {type:'json'};
+import {leggiRegolaApi,giorniValidi as valida} from './regole_api_5a.js';
+const base=leggiRegolaApi('durata_sessioni',dati);
 const key='cfg:durata-sessioni';
-const valida=n=>Number.isInteger(n)&&n>=1&&n<=30;
 export async function giorniSessione(st){
   const v=await st.get(key);
   return v?.version===1 && valida(v.giorni)?v.giorni:base.giorni;

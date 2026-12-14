@@ -1,6 +1,10 @@
-import dati from './stati_fasce.json' with {type:'json'};
+import fileFasce from './stati_fasce.json' with {type:'json'};
+
+import {leggiTestiFasce} from './testi_fasce_5a.js';
+const dati=leggiTestiFasce(fileFasce);
 
 export function statoFascia(inizio,ora,lingua,partecipato=false) {
+  if (!dati) return;
   const codice = String(lingua).toLowerCase().split('-')[0];
   const l = codice==='pt' ? 'pt-BR' : codice;
   const [aperta,chiusa,attesa] = Object.hasOwn(dati.testi,l) ? dati.testi[l] : dati.testi.it;
@@ -10,6 +14,7 @@ export function statoFascia(inizio,ora,lingua,partecipato=false) {
 }
 
 export async function messaggiFasce(st,qualifica,ora,lingua) {
+  if (!dati) return;
   const cfg = await st.get('cfg:fasce:v1');
   if (cfg?.versione !== dati.version || cfg.messaggi !== true) return;
   const scelta = qualifica.scelta && await st.get('tr:'+qualifica.scelta);

@@ -12,15 +12,10 @@ import {scartaConfig} from "./cache_pubblica.js";
 
 import base_annuncio from "./annuncio_5a.json" with { type: "json" };
 import {baseEventi, baseSfida} from './basi_interruttori_5a.js';
-import base_bentornato from "./bentornato.json" with { type: "json" };
-import base_enigma_consigliato from "./enigma_consigliato.json" with { type: "json" };
-import base_limiti_scritture from "./limiti_scritture.json" with { type: "json" };
-import base_manutenzione from "./manutenzione.json" with { type: "json" };
-import base_modalita_settimana from "./modalita_settimana.json" with { type: "json" };
-import base_parola_settimana from "./parola_settimana.json" with { type: "json" };
-import base_silenzio from "./silenzio.json" with { type: "json" };
-import base_tentativi_recupero from "./tentativi_recupero.json" with { type: "json" };
-import base_versione_minima from "./versione_minima.json" with { type: "json" };
+import {base_bentornato,base_silenzio} from "./config_giocatori_5a.js";
+import {base_parola_settimana,base_modalita_settimana,base_enigma_consigliato} from './calendari_versionati_5a.js';
+import {base_limiti_scritture,base_tentativi_recupero} from './limiti_versionati_5a.js';
+import {base_manutenzione,base_versione_minima} from './avvisi_versionati_5a.js';
 
 import * as cataloghi from './cataloghi_lotti_5a.js';
 
@@ -148,13 +143,13 @@ export const INTERRUTTORI = [
   { id: "allarme-errori", sezione: "tecnico", nome: "Allarme errori", cosa: "Avvisa nel pannello quando gli errori dell’app superano la soglia oraria.", dove: "raccolta", chiave: "allarme-errori:v1", campo: "attivo", base: cataloghi.allarme_errori_5a, predefinito: false },
   { id: "errori-aggregati", sezione: "tecnico", nome: "Rapporto errori app", cosa: "Raggruppa le segnalazioni per versione e tipo per 30 giorni.", dove: "raccolta", chiave: "cfg:errori-aggregati:v1", campo: "attivo", base:{version:1}, predefinito:true },
   // PR di Codex 5A lotti 1-2 (gruppo 14/12): le funzioni che avevano solo la loro pagina admin
-  { id: "bentornato", sezione: "giocatori", nome: "Bentornato dopo una pausa", cosa: "Dopo 14 giorni senza giocare manda un saluto nella lingua del giocatore, senza premi.", dove: "utenti", chiave: "cfg:bentornato", campo: "attivo", base: base_bentornato, predefinito: false },
-  { id: "limiti-scritture", sezione: "giocatori", nome: "Limiti giornalieri per giocatore", cosa: "Massimo al giorno per pareri (5), segnalazioni (10), amicizie (20) e inviti ai Club (20).", dove: "utenti", chiave: "cfg:limiti-scritture", campo: "attivo", base: base_limiti_scritture, predefinito: false, delicato: true },
-  { id: "tentativi-recupero", sezione: "giocatori", nome: "Attesa per il recupero password", cosa: "Dopo 5 codici sbagliati fa aspettare sempre di più prima di riprovare.", dove: "utenti", chiave: "cfg:tentativi-recupero", campo: "attivo", base: base_tentativi_recupero, predefinito: false, delicato: true },
-  { id: "silenzio-notturno", sezione: "giocatori", nome: "Silenzio notturno delle notifiche", cosa: "Le notifiche mandate dal server partono solo tra le 8 e le 22.", dove: "utenti", chiave: "cfg:silenzio", campo: "attivo", base: base_silenzio, predefinito: false },
-  { id: "parola-settimana", sezione: "eventi", nome: "Parola della settimana", cosa: "Una parola diversa ogni lunedì, in sei lingue.", dove: "utenti", chiave: "cfg:parola-settimana", campo: "attivo", base: base_parola_settimana, predefinito: false },
-  { id: "modalita-settimana", sezione: "eventi", nome: "Modalità della settimana", cosa: "Consiglia una modalità diversa ogni settimana, in sei lingue.", dove: "utenti", chiave: "cfg:modalita-settimana", campo: "attivo", base: base_modalita_settimana, predefinito: false },
-  { id: "enigma-consigliato", sezione: "eventi", nome: "Enigma consigliato del giorno", cosa: "Un enigma del catalogo al giorno, senza ripetizioni per 30 giorni.", dove: "utenti", chiave: "cfg:enigma-consigliato", campo: "attivo", base: base_enigma_consigliato, predefinito: false },
+  ...(base_bentornato ? [{ id: "bentornato", sezione: "giocatori", nome: "Bentornato dopo una pausa", cosa: "Dopo 14 giorni senza giocare manda un saluto nella lingua del giocatore, senza premi.", dove: "utenti", chiave: "cfg:bentornato", campo: "attivo", base: base_bentornato, predefinito: false }] : []),
+  ...(base_limiti_scritture ? [{ id: "limiti-scritture", sezione: "giocatori", nome: "Limiti giornalieri per giocatore", cosa: "Massimo al giorno per pareri (5), segnalazioni (10), amicizie (20) e inviti ai Club (20).", dove: "utenti", chiave: "cfg:limiti-scritture", campo: "attivo", base: base_limiti_scritture, predefinito: false, delicato: true }] : []),
+  ...(base_tentativi_recupero ? [{ id: "tentativi-recupero", sezione: "giocatori", nome: "Attesa per il recupero password", cosa: "Dopo 5 codici sbagliati fa aspettare sempre di più prima di riprovare.", dove: "utenti", chiave: "cfg:tentativi-recupero", campo: "attivo", base: base_tentativi_recupero, predefinito: false, delicato: true }] : []),
+  ...(base_silenzio ? [{ id: "silenzio-notturno", sezione: "giocatori", nome: "Silenzio notturno delle notifiche", cosa: "Le notifiche mandate dal server partono solo tra le 8 e le 22.", dove: "utenti", chiave: "cfg:silenzio", campo: "attivo", base: base_silenzio, predefinito: false }] : []),
+  ...(base_parola_settimana ? [{ id: "parola-settimana", sezione: "eventi", nome: "Parola della settimana", cosa: "Una parola diversa ogni lunedì, in sei lingue.", dove: "utenti", chiave: "cfg:parola-settimana", campo: "attivo", base: base_parola_settimana, predefinito: false }] : []),
+  ...(base_modalita_settimana ? [{ id: "modalita-settimana", sezione: "eventi", nome: "Modalità della settimana", cosa: "Consiglia una modalità diversa ogni settimana, in sei lingue.", dove: "utenti", chiave: "cfg:modalita-settimana", campo: "attivo", base: base_modalita_settimana, predefinito: false }] : []),
+  ...(base_enigma_consigliato ? [{ id: "enigma-consigliato", sezione: "eventi", nome: "Enigma consigliato del giorno", cosa: "Un enigma del catalogo al giorno, senza ripetizioni per 30 giorni.", dove: "utenti", chiave: "cfg:enigma-consigliato", campo: "attivo", base: base_enigma_consigliato, predefinito: false }] : []),
   { id: "manutenzione", sezione: "tecnico", nome: "Manutenzione programmata", cosa: "Nella finestra scelta sospende il gioco e mostra un avviso. Si accende solo quando serve.", dove: "utenti", chiave: "cfg:manutenzione", campo: "attivo", base: base_manutenzione, predefinito: false, delicato: true, pannello: "Manutenzione" },
   { id: "versione-minima", sezione: "tecnico", nome: "Versione minima dell’app", cosa: "Chiede di aggiornare a chi ha una versione più vecchia di quella scelta. Si accende solo quando serve.", dove: "utenti", chiave: "cfg:versione-minima", campo: "attivo", base: base_versione_minima, predefinito: false, delicato: true },
   { id: "sola-lettura", sezione: "tecnico", nome: "Sola lettura", cosa: "Sospende le richieste di modifica dei giocatori durante un’emergenza.", dove: "utenti", chiave: "sola-lettura:v1", campo: "attivo", predefinito: false, delicato:true },

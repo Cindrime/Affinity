@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'versione_catalogo.dart';
+import 'catalogo_stagioni_5a.dart';
 import 'package:flutter/services.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../widget/avatar.dart';
@@ -39,13 +39,12 @@ class Stagioni {
 
   static Future<void> carica() async {
     try {
-      final j = jsonDecode(await rootBundle.loadString('assets/dati/stagioni.json')) as Map<String, dynamic>;
-      if (!catalogoV1(j)) return;
-      inizio = DateTime.tryParse(j['inizio'] as String? ?? '') ?? inizio;
-      durata = (j['giorni'] as num? ?? 28).toInt();
-      storie = [
-        for (final s in j['stagioni'] as List) _storia(s as Map<String, dynamic>)
-      ];
+      final dati = jsonDecode(await rootBundle.loadString('assets/dati/stagioni.json'));
+      final calendario = calendarioStagioni(dati, _storia);
+      if (calendario == null) return;
+      inizio = calendario.inizio;
+      durata = calendario.durata;
+      storie = calendario.storie;
     } catch (_) {}
   }
 

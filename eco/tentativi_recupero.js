@@ -1,12 +1,9 @@
-import base from './tentativi_recupero.json' with {type:'json'};
+import {base_tentativi_recupero as base,validaRecupero as valida} from './limiti_versionati_5a.js';
 const key='cfg:tentativi-recupero', oraMs=3600000;
-function valida(v) {
-  return v?.version===1 && typeof v.attivo==='boolean' && Number.isInteger(v.massimo) &&
-    v.massimo>=1 && v.massimo<=50 && Number.isInteger(v.secondi) && v.secondi>=1 && v.secondi<=900;
-}
+const predefinito=base??{version:1,attivo:false,massimo:5,secondi:30};
 async function config(st) {
   const v=await st.get(key);
-  return valida(v)?v:base;
+  return valida(v)?v:predefinito;
 }
 
 export async function verificaCodice(st,id,email,hash,ora) {
@@ -27,6 +24,7 @@ export async function verificaCodice(st,id,email,hash,ora) {
 export async function pannelloTentativi(req,st,token) {
   const u=new URL(req.url);
   if(!token || u.searchParams.get('k')!==token) return new Response(null,{status:403});
+  if(!base) return new Response(null,{status:503});
   if(req.method==='POST'){
     if(req.headers.get('origin')!==u.origin) return new Response(null,{status:403});
     const f=await req.formData().catch(()=>null);
