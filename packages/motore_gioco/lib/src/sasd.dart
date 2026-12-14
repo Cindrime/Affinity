@@ -125,16 +125,28 @@ class Sasd {
       }
       norme[i] = math.sqrt(s.toDouble());
     }
+    bool parola(Object? x) => x is String && x.trim().isNotEmpty;
+    final coppie = jsonDecode(plurali);
+    if (coppie is! List) throw const FormatException('Formato plurali.json non valido');
     final pl = <String, Set<String>>{};
-    for (final c in jsonDecode(plurali) as List) {
+    for (final c in coppie) {
+      if (c is! List || c.length != 2 || !c.every(parola)) {
+        throw const FormatException('Coppia non valida in plurali.json');
+      }
       final a = c[0] as String, b = c[1] as String;
       pl.putIfAbsent(a, () => {}).add(b);
       pl.putIfAbsent(b, () => {}).add(a);
     }
-    final sin = <String, List<String>>{
-      for (final e in (jsonDecode(sinonimi) as Map<String, dynamic>).entries)
-        e.key: [for (final x in e.value as List) x.toString()]
-    };
+    final gruppi = jsonDecode(sinonimi);
+    if (gruppi is! Map<String, dynamic>) throw const FormatException('Formato sinonimi.json non valido');
+    final sin = <String, List<String>>{};
+    for (final e in gruppi.entries) {
+      final v = e.value;
+      if (!parola(e.key) || v is! List || v.isEmpty || !v.every(parola)) {
+        throw const FormatException('Gruppo non valido in sinonimi.json');
+      }
+      sin[e.key] = List<String>.from(v);
+    }
     return Sasd._(dim, indice, v, norme, archivioPercentuali == null ? null : Percentuali(archivioPercentuali, parole.length, motiviAffinita), pl, sin);
   }
 

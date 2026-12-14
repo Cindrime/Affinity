@@ -1614,7 +1614,7 @@ class Gioco {
         }
       } catch (_) {}
     }
-    final indice = jsonDecode(await testo('versioni_cataloghi.json')) as Map<String, dynamic>;
+    final indice = jsonDecode(await testo('versioni_cataloghi.json'));
     Future<String> catalogoIncluso(String nome) {
       verificaFormato(indice, nome);
       return testo(nome);
@@ -1624,7 +1624,7 @@ class Gioco {
     final cat = await catalogoIncluso('enigmi.json');
     Map<String, String> temi = {};
     try {
-      temi = {for (final e in (jsonDecode(await catalogoIncluso('temi.json')) as Map).entries) e.key.toString(): e.value.toString()};
+      temi = temiCatalogo(jsonDecode(await catalogoIncluso('temi.json')));
     } catch (_) {}
     Effetti.carica(prefs);
     GraficaVfx.carica(prefs);

@@ -24,6 +24,12 @@ L’[indice dei formati](../eco/formati_contenuti_5a.json) dichiara la versione 
 
 [Controlli](../eco/cataloghi_storici_5a.js) · [Prove](../test/cataloghi_storici_5a.test.mjs)
 
+## Plurali, sinonimi e temi
+
+L’[indice del gioco](../apps/gioco/assets/dati/versioni_cataloghi.json) e la voce del singolo file devono indicare il formato 1. Se compare anche `versione`, deve coincidere con `version`. Il motore richiede due parole per ogni coppia singolare/plurale e almeno una parola per ogni gruppo di sinonimi. Un dato obbligatorio non valido interrompe il caricamento con un errore di formato. Per i temi facoltativi il gioco scarta soltanto le voci prive di parola o titolo valido.
+
+[Prove del motore](../packages/motore_gioco/test/lessico_versioni_5a_test.dart) · [Prove su indice e temi](../apps/gioco/test/indice_cataloghi_5a_test.dart)
+
 ## Catalogo principale
 
 | File | Controllo sul server |
