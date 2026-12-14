@@ -38,6 +38,7 @@ import {controllaLunghezze} from './eco/lunghezze.js';
 import {indicatori, paginaStato} from "./eco/stato_5a.js";
 import {fusoValido,filtraOrario} from './eco/silenzio.js';
 import {preferenze, destinatari} from "./eco/preferenze_5a.js";
+import {configStagione, premioStagione} from "./eco/premi_stagione.js";
 import {ritornoPush} from "./eco/ritorno_push.js";
 import {pulizia} from "./eco/pulizia_5a.js";
 import {verificaCodice} from "./eco/tentativi_recupero.js";
@@ -6278,8 +6279,12 @@ export class Utenti extends DurableObject {
     const pre = "pm:" + prima + ":", valori = [];
     for (const [k, v] of await st.list({ prefix: pre })) valori.push([k.slice(pre.length), v]);
     valori.sort((a, b) => b[1] - a[1]);
-    for (let i = 0; i < Math.min(100, valori.length); i++) {
-      const [oggetto, monete, nome] = i === 0 ? ["stagione_campione", 1000, "Campione"] : i < 10 ? ["stagione_elite", 400, "Élite"] : ["stagione_stella", 100, "Stella"];
+    const cfg = await configStagione(st);
+    if (!cfg.attivo) return;
+    for (let i = 0; i < valori.length; i++) {
+      const premio = premioStagione(cfg, i);
+      if (!premio) break;
+      const { oggetto, monete, nome } = premio;
       await this.regalo(valori[i][0], { monete, oggetto, messaggio: "Stagione " + prima + " finita: " + (i + 1) + "° posto. Titolo «" + nome + " di stagione»!" });
     }
   }
