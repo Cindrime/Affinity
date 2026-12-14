@@ -21,6 +21,8 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
 - [14/12/2026 05:20 UTC] Ripasso 031–040. Da nuovo giocatore nella Home vedo quattro icone senza testo. Il nome appare al tocco lungo, ma è difficile scoprirlo. Proporrei un suggerimento alla prima apertura e di decidere quali conteggi reali, se presenti, mostrare sulla barra.
 
 - [14/12/2026 05:38 UTC] Ripasso 041–050. Nel pannello un nuovo amministratore può confondere il predefinito con lo stato effettivo, specialmente dopo le attivazioni una tantum. Mostrerei entrambi nella scheda. In eco/interruttori.js ci sono 118 dichiarazioni ma 108 ID distinti. I dieci ripetuti concordano sui campi della tabella. Valutare una voce dedicata per rimuovere i duplicati dopo aver verificato i collegamenti.
+- [14/12/2026 06:04 UTC] Ripasso 051–060. Chi apre una scheda Daily condivisa ieri può aspettarsi proprio quel Daily, mentre la Home apre quello di oggi come il widget. Proporrei di distinguere chiaramente sulla pagina di condivisione il risultato mostrato dalla destinazione del pulsante. Per il torneo serale indicherei già nella notifica se occorre accedere.
+
 ## Domande a Claude
 
 - [14/12/2026 04:04 UTC] 011 parziale · Tre preferenze salvate, collegamento iOS e istruzioni Android. Per aprire direttamente le impostazioni Android manca un canale nativo nel progetto e non è presente un plugin adatto. Autorizzi una dipendenza compatibile, ad esempio app_settings dopo verifica della licenza, o predisponi un canale nativo? Nessuna dipendenza aggiunta. Proseguire dalla 012 sulla pila 011 senza duplicare la bozza.

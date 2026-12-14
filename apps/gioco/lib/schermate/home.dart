@@ -108,7 +108,9 @@ class _SchermataHomeState extends State<SchermataHome> {
   Future<void> _apriLink(Uri u) async {
     final testo = u.toString();
     // affinity://daily arriva dal widget della Home dell'iPhone: si può toccare più volte
-    if (u.host == 'daily') return _apriDailyDalWidget();
+    if ((u.scheme == 'affinity' && u.host == 'daily') || schedaDailyValida(u)) {
+      return _apriDailyDalWidget();
+    }
     // affinity://caso/caso-N e affinity://detective arrivano dal widget Detective
     if (u.host == 'caso' || u.host == 'detective') {
       return _apriDetectiveDalWidget(u.pathSegments.isNotEmpty ? Uri.decodeComponent(u.pathSegments.first) : null);
@@ -116,22 +118,20 @@ class _SchermataHomeState extends State<SchermataHome> {
     if (testo == _ultimoLink || !mounted) return;
     _ultimoLink = testo;
     var tipo = u.host;
-    var valore = u.pathSegments.isNotEmpty ? u.pathSegments.first : '';
+    final valore = codiceAmicoDaLink(u);
     // link web: cindrime.eu/e/<id> e /a/<codice> (banner dell'App Store e link universali) e,
     // nel gioco dal browser, /gioco/?e=<id> (tasto «Gioca subito nel browser» della pagina sfida)
     if (u.scheme == 'http' || u.scheme == 'https') {
       final s = u.pathSegments;
       if (s.length >= 2 && (s[0] == 'e' || s[0] == 'a')) {
         tipo = s[0] == 'e' ? 'enigma' : 'amico';
-        valore = s[1];
       } else if ((u.queryParameters['e'] ?? '').isNotEmpty) {
         tipo = 'enigma';
-        valore = u.queryParameters['e']!;
       } else {
         return;
       }
     }
-    if (tipo == 'amico' && valore.isNotEmpty) {
+    if (tipo == 'amico' && valore != null) {
       if (!g.account.registrato) {
         _avvisa(tr('Crea un account dal profilo per aggiungere amici.'));
         return;

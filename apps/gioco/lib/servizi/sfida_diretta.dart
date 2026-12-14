@@ -4,7 +4,30 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'dati.dart';
 
+bool _origineValida(Uri u) =>
+    u.userInfo.isEmpty && !u.hasPort && u.toString().length <= 2048 &&
+    (u.scheme == 'affinity' || (u.scheme == 'https' && u.host == 'cindrime.eu'));
+
+String? codiceAmicoDaLink(Uri u) {
+  if (!_origineValida(u)) return null;
+  final p = u.pathSegments;
+  final web = u.scheme == 'https' && p.length == 2 && p.first == 'a';
+  final app = u.scheme == 'affinity' && u.host == 'amico' && p.length == 1;
+  if (!(web || app) || !RegExp(r'^[a-zA-Z0-9-]{1,20}$').hasMatch(p.last)) return null;
+  return p.last.toUpperCase();
+}
+
+bool schedaDailyValida(Uri u) {
+  if (!_origineValida(u) || u.scheme != 'https') return false;
+  final p = u.pathSegments;
+  return p.length == 6 && p[0] == 'daily' && p[1] == 'scheda' &&
+      const {'it', 'en', 'es', 'fr', 'de', 'pt-BR'}.contains(p[2]) &&
+      RegExp(r'^[\w-][\w.-]{0,79}$').hasMatch(p[3]) &&
+      (p[4] == '0' || p[4] == '1') && RegExp(r'^[1-5]$').hasMatch(p[5]);
+}
+
 Uri? richiestaSfida(Uri u) {
+  if (!_origineValida(u)) return null;
   final p = u.pathSegments;
   String? id;
   if (u.scheme == 'affinity' && u.host == 'enigma' && p.length == 1) {
