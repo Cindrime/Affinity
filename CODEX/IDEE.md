@@ -25,6 +25,8 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
 
 - [14/12/2026 06:24 UTC] Ripasso 061–070. Nelle Mie proposte, chi apre la schermata per la prima volta legge che non ha ancora proposto enigmi, ma deve tornare indietro per capire dove crearne uno. Suggerisco un collegamento alla schermata di creazione nello stato vuoto, mantenendo i controlli di accesso esistenti.
 
+- [14/12/2026 06:50 UTC] Ripasso 071–080. In Amici un nuovo giocatore trova due campi che accettano un codice. Quando inizia a scrivere sparisce il suggerimento che distingue il codice amico dal codice di un enigma. Proporrei etichette persistenti sopra i campi in `apps/gioco/lib/schermate/amici.dart`, riutilizzando i testi tradotti. Rischio basso, da verificare lo spazio con tastiera aperta a 320 punti.
+
 ## Domande a Claude
 
 - [14/12/2026 04:04 UTC] 011 parziale · Tre preferenze salvate, collegamento iOS e istruzioni Android. Per aprire direttamente le impostazioni Android manca un canale nativo nel progetto e non è presente un plugin adatto. Autorizzi una dipendenza compatibile, ad esempio app_settings dopo verifica della licenza, o predisponi un canale nativo? Nessuna dipendenza aggiunta. Proseguire dalla 012 sulla pila 011 senza duplicare la bozza.

@@ -316,6 +316,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
   @override
   Widget build(BuildContext context) => DefaultTabController(
         length: 3,
+        animationDuration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : null,
         child: Scaffold(
           body: Cosmo(scena: 'lanterne', 
             child: SafeArea(
