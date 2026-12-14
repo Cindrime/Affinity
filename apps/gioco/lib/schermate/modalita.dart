@@ -1234,6 +1234,7 @@ class SchermataMieProposte extends StatefulWidget {
 class _SchermataMieProposteState extends State<SchermataMieProposte> {
   List<Map<String, dynamic>>? _lista;
   String? _errore;
+  bool _inCorso = false;
 
   static Map<String, (String, Color)> get _stati => {
     'in_attesa_admin': (tr('In attesa dell\'admin'), kCiano),
@@ -1251,10 +1252,13 @@ class _SchermataMieProposteState extends State<SchermataMieProposte> {
   }
 
   Future<void> _carica() async {
-    if (!widget.gioco.account.registrato) return;
+    if (_inCorso || !widget.gioco.account.registrato) return;
+    _inCorso = true;
+    if (_errore != null) setState(() => _errore = null);
     final (j, e) = await widget.gioco.account.acc('proposte');
     if (!mounted) return;
     setState(() {
+      _inCorso = false;
       _errore = e;
       _lista = e != null ? null : [for (final x in j?['proposte'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     });
@@ -1277,11 +1281,11 @@ class _SchermataMieProposteState extends State<SchermataMieProposte> {
                 child: !widget.gioco.account.registrato
                     ? InvitoAccount(widget.gioco, tr('Accedi per seguire la revisione dei tuoi enigmi.'))
                     : _lista == null
-                    ? Center(child: _errore != null ? ErroreCaricamento(_errore!, riprova: _carica) : const CircularProgressIndicator(color: kOro))
+                    ? Center(child: _errore != null ? ErroreCaricamento(_errore!, riprova: _carica) : CircularProgressIndicator(color: kOro, semanticsLabel: tr('Caricamento…')))
                     : RefreshIndicator(
                         color: kOro,
                         onRefresh: _carica,
-                        child: ListView(padding: const EdgeInsets.all(16), children: [
+                        child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: [
                           if (_lista!.isEmpty) Text(tr('Non hai ancora proposto enigmi.'), style: TextStyle(color: kSmorto)),
                           for (final p in _lista!)
                             Pannello(
