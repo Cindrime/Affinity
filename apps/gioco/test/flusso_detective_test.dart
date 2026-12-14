@@ -61,6 +61,18 @@ void main() {
       await t.pump(const Duration(milliseconds: 400));
     }
 
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    t.platformDispatcher.textScaleFactorTestValue = 1.3;
+    for (final misura in [const Size(320, 568), const Size(568, 320), const Size(820, 1600)]) {
+      t.view.physicalSize = misura;
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 500));
+      await t.ensureVisible(find.byType(LibroCaso));
+      await t.pump();
+      expect(find.byType(LibroCaso).hitTestable(), findsOneWidget);
+    }
+    t.platformDispatcher.clearTextScaleFactorTestValue();
+    await t.pump();
     await tocca(find.byType(LibroCaso));
     for (final capitolo in capitoli) {
       await t.scrollUntilVisible(find.text(tr('Indizi del capitolo')), 300,

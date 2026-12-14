@@ -33,6 +33,14 @@ void main() {
       await t.pump();
       await t.pump(const Duration(milliseconds: 600));
       final menu = find.byKey(const ValueKey('menu-home'));
+      for (final misura in [const Size(568, 320), const Size(320, 568)]) {
+        t.view.physicalSize = misura;
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 500));
+        expect(menu.hitTestable(), findsOneWidget);
+        expect(find.byTooltip(tr("Modalità")).hitTestable(), findsOneWidget);
+        expect(find.text("9+"), findsOneWidget);
+      }
       expect(t.getSize(menu).shortestSide, greaterThanOrEqualTo(44));
       expect(find.text('9+'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('${tr('Posta')} · 12')), findsWidgets);

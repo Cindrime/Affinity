@@ -139,13 +139,18 @@ class CopertinaLibro extends StatelessWidget {
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(border: Border.all(color: kOro.withValues(alpha: .55)), borderRadius: BorderRadius.circular(3)),
           padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
-          child: Column(children: [
-            const Spacer(),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(Icons.search_rounded, color: kOro.withValues(alpha: .8), size: 30),
             const SizedBox(height: 10),
-            Text(titolo.isEmpty ? tr('Un nuovo giallo') : titolo,
-                textAlign: TextAlign.center, maxLines: 4, overflow: TextOverflow.ellipsis, style: serif(14.5, color: kOroChiaro)),
-            const Spacer(),
+            Flexible(child: LayoutBuilder(builder: (context, vincoli) => FittedBox(
+              fit: BoxFit.scaleDown,
+              child: SizedBox(width: vincoli.maxWidth, child: Text(
+                titolo.isEmpty ? tr('Un nuovo giallo') : titolo,
+                textAlign: TextAlign.center, maxLines: 4,
+                overflow: TextOverflow.ellipsis, style: serif(14.5, color: kOroChiaro),
+              )),
+            ))),
+            const SizedBox(height: 6),
             Container(width: 28, height: 1, color: kOro.withValues(alpha: .55)),
           ])));
 }
