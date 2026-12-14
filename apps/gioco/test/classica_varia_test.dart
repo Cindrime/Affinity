@@ -25,7 +25,7 @@ List<Enigma> _approvati(int n) => [
         Enigma(id: 'aehtra-${9500 + i}', parola: 'soloitaliano$i', indizi: const ['a', 'b', 'c'], autore: 'aehtra', portata: 'it'),
     ];
 
-/// Gioca [partite] Classiche di fila come fa l'app (ogni enigma giocato entra nei recenti).
+/// Gioca [partite] Classiche di fila come fa l'app (ogni enigma giocato entra nei recenti, 8 su 10 risolti).
 Set<String> _gioca(Gioco g, int partite, {int seme = 7}) {
   final rnd = math.Random(seme), visti = <String>{};
   String? prima;
@@ -35,6 +35,7 @@ Set<String> _gioca(Gioco g, int partite, {int seme = 7}) {
     prima = e.id;
     visti.add(e.id);
     g.progressi.segnaGiocato(e.id);
+    if (rnd.nextDouble() < .8) g.progressi.risolti.add(e.id); // ne indovina 8 su 10
   }
   return visti;
 }
@@ -60,7 +61,7 @@ void main() {
     final visti = _gioca(g, 200);
     // ignore: avoid_print
     print('Classica varia: ${visti.length} enigmi diversi in 200 partite');
-    expect(visti.length, greaterThanOrEqualTo(150));
+    expect(visti.length, greaterThanOrEqualTo(160));
   });
 
   testWidgets('Anche con tutto risolto la Classica gira su tutto il pool e non ripesca i recenti', (tester) async {
