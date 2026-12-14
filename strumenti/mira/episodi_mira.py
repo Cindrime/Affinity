@@ -263,6 +263,14 @@ def ripara(cfg, e, p, l="it"):
     return e, p
 
 
+PERSONAGGI = """You check the characters of a detective episode of the word game Allusive (written in {lingua}). Work step by step, only on the text below.
+For EACH suspect in "suspects": find every place in "player_intro", "chapters" and "resolution" where that person is mentioned, by name OR by role (e.g. "the night guard", "the student", "the gardener").
+- "genere": is the person a man or a woman according to the name and to the words used? Report every mention that uses the other gender (articles, adjectives, pronouns, endings like custode/custodia, "he has a beard" for a woman...).
+- "titolo": report every mention that gives the person a role or title different from "role" (e.g. a PhD student called "the doctor", a gardener called "the guard").
+Then "indizio_unico": true if the culprit is exposed by essentially ONE convenient clue (e.g. an object with the culprit's name on it) and no red herring really points at another suspect in the chapters.
+Reply ONLY with JSON: {{"errori": [{{"sospettato": "...", "tipo": "genere|titolo", "dove": "...", "spiegazione": "..."}}], "indizio_unico": false}}"""
+
+
 def verifica(cfg, e, l="it"):
     r = mira(cfg, json.dumps(e, ensure_ascii=False), sistema=VERIFICA.format(lingua=NOMI[l]), temperatura=0.0, max_token=3000)
     p = [f"incoerenza: {x}" for x in (r.get("contraddizioni_non_volute") or []) if str(x).strip()]
@@ -276,6 +284,16 @@ def verifica(cfg, e, l="it"):
     p += [f"prova vaga: {x}" for x in (r.get("prove_vaghe") or []) if str(x).strip()]
     if r.get("depistaggio_reale") is False:
         p.append("nessun depistaggio vero: il caso si regge su un solo indizio comodo")
+    # controllo mirato sui personaggi (genere e ruolo di ogni sospettato, menzione per menzione)
+    try:
+        q = mira(cfg, json.dumps(e, ensure_ascii=False), sistema=PERSONAGGI.format(lingua=NOMI[l]), temperatura=0.0, max_token=3000)
+        r["personaggi"] = q
+        p += [f"personaggio {x.get('sospettato')} ({x.get('tipo')}): {x.get('dove')} — {x.get('spiegazione')}"
+              for x in (q.get("errori") or []) if isinstance(x, dict)]
+        if q.get("indizio_unico") is True:
+            p.append("un solo indizio comodo smaschera il colpevole, senza depistaggi veri")
+    except Exception as ex:
+        p.append(f"controllo personaggi non riuscito: {ex}")
     return p, r
 
 
