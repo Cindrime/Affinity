@@ -18,6 +18,17 @@ class SchermataDiario extends StatefulWidget {
 class _SchermataDiarioState extends State<SchermataDiario> {
   List<Map<String, dynamic>>? _pagine;
   bool _errore = false;
+  String? _linguaRichiesta;
+  String? _ripiego;
+
+  // linguaDa normalmente indica il criterio di scelta (es. parametro).
+  // La lingua della singola pagina prevale sempre.
+  String? _altraLingua(Map<String, dynamic> pagina) {
+    final codice = pagina['lingua'] ?? _ripiego;
+    final lingua = codice == 'pt-BR' ? 'pt' : codice;
+    if (lingua == (_linguaRichiesta ?? Lingua.codice.value)) return null;
+    return Lingua.nomi[lingua];
+  }
 
   @override
   void initState() {
@@ -36,7 +47,12 @@ class _SchermataDiarioState extends State<SchermataDiario> {
       if (r.statusCode != 200) throw const FormatException();
       final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
       if (!mounted) return;
-      setState(() => _pagine = [for (final x in j['pagine'] as List? ?? const []) Map<String, dynamic>.from(x as Map)]);
+      final pagine = [for (final x in j['pagine'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
+      setState(() {
+        _linguaRichiesta = j['lingua'] == 'pt-BR' ? 'pt' : j['lingua'] as String?;
+        _ripiego = j['linguaDa'] as String?;
+        _pagine = pagine;
+      });
     } catch (_) {
       if (mounted) setState(() => _errore = true);
     }
@@ -75,6 +91,11 @@ class _SchermataDiarioState extends State<SchermataDiario> {
                   margin: const EdgeInsets.only(bottom: 12),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(_data(p['quando'] as String?).toUpperCase(), style: const TextStyle(color: kSmorto, fontSize: 11, letterSpacing: 2)),
+                    if (_altraLingua(p) case final nome?)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text("${tr('Lingua')} · $nome", style: const TextStyle(color: kOroChiaro)),
+                      ),
                     if ('${p['titolo'] ?? ''}'.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(testoDellaGuida(p['titolo'].toString()), style: serif(19)),
