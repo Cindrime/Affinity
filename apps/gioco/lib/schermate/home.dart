@@ -1,3 +1,4 @@
+import '../servizi/notifiche.dart';
 import '../servizi/eventi.dart';
 import '../widget/striscia_eventi.dart';
 import '../widget/pannello_account.dart' show InvitoOspite;
@@ -225,6 +226,7 @@ class _SchermataHomeState extends State<SchermataHome> {
 
   @override
   void dispose() {
+    Notifiche.apertura.removeListener(_toccoLocale);
     AspettoRemoto.versione.removeListener(_aspettoCambiato);
     _elenco.dispose();
     _link?.cancel();
@@ -437,7 +439,11 @@ class _SchermataHomeState extends State<SchermataHome> {
       }
       if (kIsWeb || !Platform.environment.containsKey('FLUTTER_TEST')) await _riepilogo();
       await sincronizzato;
-      if (mounted) _sbloccaInHome();
+      if (!mounted) return;
+      _sbloccaInHome();
+      Notifiche.apertura.addListener(_toccoLocale);
+      _prontaPerNotifiche = true;
+      _toccoLocale();
     });
     g.scaricaDifficolta();
     g.aggiornaCategorie();
@@ -696,8 +702,32 @@ class _SchermataHomeState extends State<SchermataHome> {
       };
   void _negozio() => _apri(SchermataNegozio(gioco: g));
 
+  bool _prontaPerNotifiche = false;
+
+  void _toccoLocale() {
+    if (mounted && Notifiche.apertura.value != null) setState(() {});
+  }
+
+  void _apriNotifica(Duration _) {
+    if (!mounted || ModalRoute.isCurrentOf(context) != true) return;
+    final meta = Notifiche.apertura.value;
+    if (meta == null) return;
+    Notifiche.apertura.value = null;
+    switch (meta) {
+      case DestinazioneLocale.daily:
+        unawaited(_apriDailyDalWidget());
+      case DestinazioneLocale.serale:
+        unawaited(_apri(SchermataTorneo(gioco: g)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Una partita aperta resta intatta. Al ritorno la Home ridiventa corrente.
+    if (_prontaPerNotifiche && Notifiche.apertura.value != null &&
+        ModalRoute.isCurrentOf(context) == true) {
+      WidgetsBinding.instance.addPostFrameCallback(_apriNotifica);
+    }
     final pr = g.progressi;
     final nuovo = g.catalogo.nuovoAehtra(pr.risolti);
     final iniziale = g.prossimoSolo != null;

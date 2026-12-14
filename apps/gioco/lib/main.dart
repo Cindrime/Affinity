@@ -141,7 +141,7 @@ class _AvvioState extends State<_Avvio> {
         .catchError((Object _) => null);
     final prefs = await SharedPreferences.getInstance();
     // promemoria del Daily nel fuso del telefono (riprogramma quelli vecchi fissati sull'ora di Roma)
-    unawaited(Notifiche.allineaFuso(prefs));
+    unawaited(Notifiche.avvio(prefs));
     final prima = !(prefs.getBool(_chiaveLogoVisto) ?? false);
     final minimo = prima ? 2600 : AspettoRemoto.regola<int>('avvio.ms', 1600).clamp(0, 6000);
     final l = await Future.wait<Object>([Gioco.carica(), Future<void>.delayed(Duration(milliseconds: minimo)).then((_) => 0)]);

@@ -45,6 +45,8 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
   - Senza riferimenti espliciti a Riprova, ErroreCaricamento o onRefresh nella scansione iniziale: avventura_espansione, home, negozio, stanze. Verificare cache e servizi delegati.
   - Con almeno un riferimento, da provare senza rete: amici, bacheca, club, espansioni, fine, impostazioni, minigiochi, modalita, online, partita, profilo, rivali, ruota, tornei_online, torneo_serale. Esclusa parla_aethra per il vincolo sulla guida. Non ripetere scritture, acquisti, azioni di gioco o invii di statistiche.
 
+- [14/12/2026 06:03 UTC] 059 parziale. Collegati i tocchi delle notifiche locali con ID 1 e 101–107 al Daily e 2 al torneo serale. Serve prova nativa su iOS e Android ad app terminata e in secondo piano. Il plugin in test è simulato. Per le push remote (es. amici) manca un contratto di destinazione verificato. Non dedurre la rotta dal testo.
+
 ## Idee di Claude per Codex
 - (14/12) Dopo ogni gruppo di 10 voci, rileggi la schermata che hai appena rifinito come se fossi un giocatore nuovo: cosa non è chiaro? Scrivilo qui.
 - (14/12) PARERE per Codex: quali 3 schermate ti sembrano più confuse per un nuovo giocatore e perché? Rispondi qui sotto.

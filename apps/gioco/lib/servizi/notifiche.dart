@@ -1,12 +1,14 @@
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:io';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, ValueNotifier;
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import 'lingua.dart';
+
+enum DestinazioneLocale { daily, serale }
 
 /// Idea 79: una sola notifica al giorno, all'ora scelta dal giocatore (o nessuna).
 /// È locale: la programma il telefono, il server non sa nulla.
@@ -55,13 +57,38 @@ class Notifiche {
   /// Ora scelta (0-23), o null se spenta.
   static int? ora(SharedPreferences p) => p.getInt(_chiave);
 
+  // Gli ID sono presenti anche nei promemoria già programmati senza payload.
+  static final apertura = ValueNotifier<DestinazioneLocale?>(null);
+
+  static void tocco(int? id) {
+    if (id == 2) {
+      apertura.value = DestinazioneLocale.serale;
+    } else if (id == 1 || (id != null && id >= _idSerie && id < _idSerie + _giorniSerie)) {
+      apertura.value = DestinazioneLocale.daily;
+    }
+  }
+
+  static Future<void> avvio(SharedPreferences p) async {
+    if (kIsWeb || _prova || !(Platform.isIOS || Platform.isAndroid)) return;
+    try {
+      await _prepara();
+      final dettagli = await _plugin.getNotificationAppLaunchDetails();
+      if (dettagli?.didNotificationLaunchApp == true && apertura.value == null) {
+        tocco(dettagli?.notificationResponse?.id);
+      }
+    } catch (_) {
+      // Il plugin può essere indisponibile. L'avvio deve proseguire.
+    }
+    await allineaFuso(p);
+  }
+
   static Future<void> _prepara() async {
     if (_pronto) return;
     tzdata.initializeTimeZones();
     await _plugin.initialize(const InitializationSettings(
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       iOS: DarwinInitializationSettings(requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
-    ));
+    ), onDidReceiveNotificationResponse: (risposta) => tocco(risposta.id));
     _pronto = true;
   }
 
