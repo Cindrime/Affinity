@@ -2,6 +2,7 @@
 // davanti ai revisori Apple); l'admin lo vede sempre; riaccesa dal pannello ricompare per tutti, senza nuova build.
 // Con SURREXI_FOTO=/cartella salva anche le foto della Home.
 import 'dart:io';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'dart:ui' as ui;
 import 'package:affinity/schermate/detective.dart';
 import 'package:affinity/schermate/home.dart';
@@ -19,6 +20,11 @@ import 'classica_indizi_test.dart' show preparaGioco;
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
+    // La home legge la versione per le Novità, senza un canale nativo nel test.
+    PackageInfo.setMockInitialValues(
+      appName: 'Allusive', packageName: 'test.app', version: '1.0.0',
+      buildNumber: '1', buildSignature: '',
+    );
     for (final (famiglia, file) in [('AffinitySans', 'DMSans'), ('AffinitySerif', 'CormorantGaramond')]) {
       final font = FontLoader(famiglia)..addFont(rootBundle.load('assets/caratteri/$file.ttf'));
       await font.load();
