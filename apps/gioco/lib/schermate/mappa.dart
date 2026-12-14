@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../servizi/ritmo.dart';
+import '../servizi/qualita_vfx.dart';
 import '../servizi/dati.dart';
 import '../servizi/missioni.dart';
 import '../tema.dart';
@@ -326,12 +327,19 @@ class _SchermataMappaState extends State<SchermataMappa> {
                           label: tr('Mappa delle parole trovate da tutti: pizzica per ingrandire, tocca una stella'),
                           child: GestureDetector(
                           onTapUp: (d) => _tocca(d.localPosition),
-                          child: AnimatedBuilder(
-                            animation: TickerMode.of(context) && !MediaQuery.disableAnimationsOf(context) ? _battito : kAlwaysDismissedAnimation,
-                            builder: (_, __) => CustomPaint(
-                              size: const Size(lato, lato),
-                              painter: _PittoreMappa(_stelle, _linee, _battito.value, _soglia),
-                            ),
+                          child: ValueListenableBuilder<QualitaVfx>(
+                            valueListenable: GraficaVfx.qualita,
+                            builder: (context, qualita, _) {
+                              final anima = qualita != QualitaVfx.eco &&
+                                  TickerMode.of(context) && !MediaQuery.disableAnimationsOf(context);
+                              return AnimatedBuilder(
+                                animation: anima ? _battito : kAlwaysDismissedAnimation,
+                                builder: (_, __) => CustomPaint(
+                                  size: const Size(lato, lato),
+                                  painter: _PittoreMappa(_stelle, _linee, _battito.value, _soglia),
+                                ),
+                              );
+                            },
                           ),
                         )),
                       ),
