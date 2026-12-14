@@ -11,7 +11,7 @@ import { enigmi as catalogo, rispostaEsatta, inLingua, linguaValida } from "./pe
 const lgDi = (t, uid) => (t.lingue && t.lingue[uid]) || "it";
 import { percentualeTorneo, taraturaPrivata } from "./affinita.js";
 import { percentualeLingua } from "./motore_lingue.js";
-import { percentualeConMira, parolaNuovaMira } from "./affinita_mira.js";
+import { percentualeConMira, parolaNuovaMira, punteggiMira } from "./affinita_mira.js";
 import {QUOTA_QUALIFICAZIONE, POSTI_QUALIFICAZIONE, prenotazione,
   ingressoGratis, rimborsaQualificazione, premiaQualificazione} from "./qualificazioni.js";
 import {regolaSerie, riservaSerie, nuovaSerie, chiudiManche} from "./serie_torneo.js";
@@ -53,7 +53,19 @@ export async function valutaIpotesi(env, enigma, parola) {
   const pb = (id && await parolaNuovaMira(env, "it", id, pn)) || pn;
   const base = await percentualeTorneo(env, enigma.parola, pb, {obbligatoria:true});
   const punteggio = id ? await percentualeConMira(env, "it", id, pb, base) : base;
-  return {punteggio, esatta};
+  // parola che il gioco conosce ma che Mira non ha giudicato per questo enigma: va nella coda «da giudicare»
+  const p = id ? await punteggiMira(env, "it") : null;
+  const daGiudicare = !!(p?.soluzioni?.[id] && base != null && p.soluzioni[id][pb] === undefined);
+  return {punteggio, esatta, ...(daGiudicare ? {daGiudicare: pb} : {})};
+}
+
+// Coda «da giudicare» (14/12/2026): così nessun buco resta silenzioso. Il passaggio automatico di Mira la legge da
+// GET /api/affinita/mira-da-giudicare e giudica quelle coppie; il ripiego intanto è 0% in italiano (niente vecchio motore).
+export async function segnaDaGiudicare(st, id, parola, ora) {
+  const k = "mdg:" + id + "\t" + parola;
+  const v = (await st.get(k)) || {id, parola, n: 0, primo: iso(ora)};
+  v.n++; v.ultimo = iso(ora);
+  await st.put(k, v);
 }
 
 export async function anteprimaAffinita(env, b) {
@@ -90,7 +102,8 @@ export async function affinitaTentativo(cx,b) {
   if (!autorizzato) return no("Hai raggiunto il limite giornaliero di tentativi online.",429);
   const sessione = b.sessione || await C.firma(token,{k:"affinita",u:uid,id:enigma.id,exp:ora+4*3600000});
   try {
-    const {punteggio, esatta} = await valutaIpotesi(env, enigma, parola);
+    const {punteggio, esatta, daGiudicare} = await valutaIpotesi(env, enigma, parola);
+    if (daGiudicare) await segnaDaGiudicare(st, enigma.id, daGiudicare, ora).catch(() => {});
     return J({privata:true,sessione,punteggio,esatta});
   } catch {
     return no("Percentuale temporaneamente indisponibile. Riprova.",503);

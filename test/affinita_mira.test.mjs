@@ -59,7 +59,8 @@ test("Affinità di Mira: tornei con la stessa regola dell'app in ogni lingua", a
   assert.equal(await percentualeConMira(spento, "de", id, w, 3), 3);
   // parola non giudicata: base × scala, al massimo il tetto (30%)
   assert.equal(applica(de, id, "zzz-non-giudicata", 95), 28.5);
-  assert.equal(applica(it, id, "zzz-non-giudicata", 95), 30);
+  // italiano (14/12/2026): il vecchio motore non vale più per le parole che Mira non ha giudicato
+  assert.equal(applica(it, id, "zzz-non-giudicata", 95), 0);
   assert.equal(applica(it, "enigma-senza-punteggi", "x", 95), 95);
 });
 
@@ -85,4 +86,11 @@ test("Affinità di Mira: partita classica dei registrati (taratura privata) con 
   assert.equal(aglio.esatta, false);
   assert.ok((await valutaIpotesi(spento, e, "aglio")).punteggio < 50); // interruttore spento: motore di prima
   assert.deepEqual(await valutaIpotesi(acceso, e, "cipolla"), { punteggio: 100, esatta: true });
+  // parola che Mira non ha giudicato: niente vecchio motore (0%) e va nella coda «da giudicare»
+  const t = await valutaIpotesi(acceso, e, "trattore");
+  assert.equal(t.punteggio, 0); assert.equal(t.daGiudicare, "trattore");
+  const { segnaDaGiudicare } = await import("../eco/utenti.js");
+  const m = new Map(), st = { get: async (k) => m.get(k), put: async (k, v) => m.set(k, v) };
+  await segnaDaGiudicare(st, e.id, "trattore", Date.now()); await segnaDaGiudicare(st, e.id, "trattore", Date.now());
+  assert.equal(m.get("mdg:" + e.id + "\ttrattore").n, 2);
 });

@@ -27,6 +27,25 @@
   6.052 coppie nuove × soluzioni giudicate da Mira.
 - `verifica_copertura.mjs`: mancanti 0 in tutte e 6 le lingue. I dati grezzi restano nella cartella privata del progetto.
 
+## Controlli automatici e vecchio motore tolto (14/12/2026)
+Regola di Andrei: niente correzioni parola per parola, solo regole valide per tutto l'archivio e per le soluzioni future.
+Le fa `applica.mjs` a ogni rigenerazione:
+- **Vecchio motore cancellato come fonte dei punteggi in italiano**: le parole che Mira non ha giudicato per un enigma valgono 0
+  (`SCALA.it = 0`), non più il vecchio archivio 30/30/25/10/5. Nelle altre lingue il ripiego resta quello dei vettori (× 0,3, ≤ 30%).
+  Anche il server usa sempre Mira: partita classica dei registrati (`valutaIpotesi`), anteprima admin, rivali, duelli, tornei.
+- **Parole vuote e codici di lingua**: articoli, preposizioni, ausiliari ecc. e «it/en/es/pt/fr/de» (Mira traduceva i nomi
+  propri con il codice della lingua: shanghai → «es») si tolgono in tutte le lingue.
+- **Coerenza tra lingue**: se in italiano la coppia è vicina nei vettori (≥ 0,4) ma nella lingua tradotta la parola non c'entra
+  con la soluzione (coseno < 0), la traduzione è sbagliata o un omonimo: il numero non passa e la coppia va nel file
+  `--ricontrollo` (o `RICONTROLLO=…`) per Mira.
+- **Forme flesse** nelle altre lingue (plurali, -s/-es/-x/-e/-en…, con vettori vicini ≥ 0,6): stesso punteggio, il più alto.
+- **Coda «da giudicare»**: ogni parola conosciuta che un giocatore scrive e che Mira non ha giudicato per quell'enigma finisce
+  nel server (`mdg:` in Utenti), leggibile da `GET /api/affinita/mira-da-giudicare?k=…` (token admin o del pod).
+- Errori che solo Mira può vedere (es. trattore/frangente, reno/rene: omonimi o parole lette male) restano al **passaggio
+  automatico di Mira** sul pod: verifica sì/no delle coppie ≥ 50, coppie in `--ricontrollo`, coda «da giudicare», parole vicine
+  delle soluzioni non ancora giudicate in ogni lingua, enigmi nuovi senza punteggi.
+- Controllo dal server: workflow «Controlla affinità sul server» (`controlla_server.sh`).
+
 # Prova su 20 soluzioni (13/12, prima del catalogo intero)
 
 Mira (Qwen4-35B-A3B Q4_K_M, **modello base senza adattatore**) assegna a ogni parola candidata i 4 criteri del
