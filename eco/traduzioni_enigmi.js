@@ -130,7 +130,54 @@ export async function riepilogo(st) {
     }
   }
   const ultime = ((await st.get("trAgg")) || []).slice(-200).reverse();
-  return { approvati, in6, per, ultime, fallite: fallite.slice(0, 300) };
+  const rivedere = [];
+  for (const [, v] of await st.list({ prefix: "q:" })) {
+    if (v && v.stato === "ok" && daRivedere(v)) {
+      const motivi = Object.fromEntries(Object.entries(v.traduzioneFallita || {}).filter(([, x]) => !String(x.motivo || "").startsWith("tolta dall'admin")).map(([l, x]) => [l, x.motivo]));
+      rivedere.push({ id: v.id, parola: v.parola, indizi: v.indizi, motivi });
+    }
+  }
+  return { approvati, in6, per, ultime, fallite: fallite.slice(0, 300), rivedere };
+}
+
+// «I peggiori li rivedo io» (Andrei, 14/12/2026). Regola unica: un enigma è da rivedere se Mira non riesce a tradurlo
+// in almeno SOGLIA_RIVEDERE lingue su 5 (di solito per colpa degli indizi italiani: troppo facili, doppi, sgrammaticati).
+// Resta nella lista finché l'admin non sceglie «Va bene così» o corregge gli indizi.
+export const SOGLIA_RIVEDERE = 3;
+export function daRivedere(v) {
+  if (!v || v.rivistoTraduzione) return false;
+  const f = Object.values(v.traduzioneFallita || {}).filter((x) => !String(x && x.motivo || "").startsWith("tolta dall'admin"));
+  return f.length >= SOGLIA_RIVEDERE;
+}
+
+// Decisione dell'admin su un enigma da rivedere.
+// va_bene: resta com'è (le lingue che mancano restano in italiano) ed esce dalla lista.
+// modifica: gli indizi italiani diventano quelli scritti dall'admin; le traduzioni fatte da Mira sui vecchi indizi si tolgono
+// e tutte le lingue mancanti tornano da tradurre al prossimo giro di Mira (così le 6 lingue dicono la stessa cosa).
+export async function rivedi(st, corpo, ora = Date.now()) {
+  const k = chiaveQ(corpo && corpo.id);
+  const v = k && (await st.get(k));
+  if (!v) return { errore: "Enigma non trovato.", status: 404 };
+  const quando = new Date(ora).toISOString(), chi = testo(corpo.chi || "admin", 40);
+  if (corpo.azione === "va_bene") {
+    v.rivistoTraduzione = { quando, chi, esito: "va bene così" };
+    await st.put(k, v);
+    return { ok: true };
+  }
+  if (corpo.azione !== "modifica") return { errore: "Azione non valida.", status: 400 };
+  const nuovi = Array.isArray(corpo.indizi) ? corpo.indizi.map((x) => testo(x, 240)) : [];
+  if (nuovi.length !== (v.indizi || []).length || nuovi.some((x) => x.length < 8)) return { errore: `Servono ${(v.indizi || []).length} indizi di almeno 8 caratteri.`, status: 400 };
+  const prima = [...v.indizi];
+  v.indizi = nuovi;
+  if (v.lingue && v.lingue.it) v.lingue.it = { ...v.lingue.it, indizi: [...nuovi] };
+  for (const l of Object.keys(v.lingueAggiunte || {})) { if (v.lingue) delete v.lingue[l]; }
+  v.lingueAggiunte = {};
+  v.traduzioneFallita = {};
+  v.correzioni = [...(v.correzioni || []), { indici: "tutti", prima, dopo: nuovi, chi, quando, perche: "revisione per le traduzioni" }].slice(-20);
+  v.rivistoTraduzione = { quando, chi, esito: "indizi corretti" };
+  await st.put(k, v);
+  await st.put("qVersione", ((await st.get("qVersione")) || 0) + 1);
+  return { ok: true };
 }
 
 const NOMI = { en: "inglese", es: "spagnolo", pt: "portoghese", fr: "francese", de: "tedesco" };
@@ -151,6 +198,12 @@ button{background:#3a2350;color:#fff;border:0;border-radius:8px;padding:4px 8px}
 <p><a href="/api/admin?k=${k}">← Pannello</a></p><h1>Traduzioni degli enigmi</h1>${avviso ? `<p class=ok>${e(avviso)}</p>` : ""}
 <p>Enigmi approvati: <b>${r.approvati}</b>, in tutte e 6 le lingue: <b>${r.in6}</b>. Le traduzioni le fa Mira; una lingua che non passa i controlli resta mancante e l'enigma continua in italiano.</p>
 <table><tr><th>Lingua</th><th>Tradotti</th><th>di cui da Mira</th><th>Mancanti</th><th>Non riusciti</th></tr>${righe}</table>
+<h2 id=rivedere>Da rivedere (${r.rivedere.length})</h2><p><small>Enigmi che Mira non riesce a tradurre in almeno ${SOGLIA_RIVEDERE} lingue su 5, quasi sempre per gli indizi italiani. «Va bene così» = resta com'è (solo nelle lingue riuscite). «Salva modifica» = valgono i tuoi indizi; le traduzioni di Mira di questo enigma si tolgono e al prossimo giro lo ritraduce tutto.</small></p>
+${r.rivedere.map((x) => `<form method=post style="border:1px solid #333;border-radius:10px;padding:10px;margin:10px 0"><input type=hidden name=id value="${e(x.id)}">
+<b style="font-size:18px">${e(x.parola)}</b> <small>${e(x.id)}</small>
+${x.indizi.map((t, i) => `<div><label>${i + 1}. <input name=indizio${i} value="${e(t)}" style="width:95%;background:#15152b;color:#fff;border:1px solid #444;padding:4px"></label></div>`).join("")}
+<ul>${Object.entries(x.motivi).map(([l, m]) => `<li><b>${e(NOMI[l] || l)}</b>: <small>${e(m)}</small></li>`).join("")}</ul>
+<button name=azione value=va_bene>Va bene così</button> <button name=azione value=modifica>Salva modifica</button></form>`).join("") || "<p>Nessuno.</p>"}
 <h2>Ultime traduzioni aggiunte</h2><p><small>«✕» toglie quella lingua dall'enigma (non la rifà da sola).</small></p>
 <table><tr><th>Enigma</th><th>Quando</th><th>Lingue</th></tr>${ultime || "<tr><td colspan=3>Ancora nessuna.</td></tr>"}</table>
 <h2>Lingue non riuscite</h2><table><tr><th>Enigma</th><th>Lingua</th><th>Motivo</th></tr>${fallite || "<tr><td colspan=3>Nessuna.</td></tr>"}</table></html>`;
