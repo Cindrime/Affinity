@@ -46,7 +46,7 @@ if sys.argv[1] == '--traduzioni':
 cand = json.load(open(sys.argv[1])); cart = sys.argv[2]; os.makedirs(cart, exist_ok=True)
 url = sys.argv[3] if len(sys.argv) > 3 else 'http://127.0.0.1:8099/v1/chat/completions'
 PAR = int(sys.argv[4]) if len(sys.argv) > 4 else 8
-LOTTO = 30
+LOTTO = int(os.environ.get("LOTTO", "30"))  # lotti più piccoli (es. LOTTO=5) per le coppie che Mira non riesce a leggere
 SIS = """Sei un giudice di un gioco di parole italiano. Data una PAROLA NASCOSTA e una lista di parole, per ogni parola dai 4 punteggi interi da 0 a 100:
 C = contestuale-semantico: vicinanza di significato e contesti d'uso (compaiono nelle stesse situazioni, si pensa all'una pensando all'altra).
 R = relazionale: legami funzionali, causali, ecologici o associativi (parte di, serve a, cresce su, causa, luogo, chi lo usa).

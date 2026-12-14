@@ -16,6 +16,17 @@
 - Pod: `avvia_pod.sh` (llama.cpp + Mira base + `mira_catalogo.py`); dati via exec-pod: `mira_catalogo.py --pacchetto`
   → `spacchetta.py`, `--traduzioni` per le lingue. Prove: `prova.mjs`, `test/affinita_mira.test.mjs`, `mira_test.dart`.
 
+## Dati del 14/12/2026 (300 parole per soluzione)
+- Mira ha giudicato 126.900 coppie (423 soluzioni × 300 candidate, `candidati_300.json`, N4=150 TOT=300) più le 40
+  parole che elenca da sola: 138.451 coppie, 0 mancanti. Le coppie che Mira non leggeva nei lotti da 30 si ripassano
+  con `LOTTO=5`. Sul pod la fase si divide tra due Mira con `regia300.py` (A in ordine, C dal fondo, si fermano
+  quando insieme coprono tutto).
+- Verificate 5.633 coppie sospette (1.898 «no» → 5%). Traduzioni: 14.631 parole in en, es, pt, fr, de.
+- Parole nuove (rucola & co.): 3.680 righe di `mira_parole.py vicine` + `equivalenti.py` (15 parole vicine per le
+  304 senza equivalente nel vocabolario). Nuove con equivalente: it 1.314, en 107, es 203, pt 219, fr 181, de 455.
+  6.052 coppie nuove × soluzioni giudicate da Mira.
+- `verifica_copertura.mjs`: mancanti 0 in tutte e 6 le lingue. I dati grezzi restano nella cartella privata del progetto.
+
 # Prova su 20 soluzioni (13/12, prima del catalogo intero)
 
 Mira (Qwen4-35B-A3B Q4_K_M, **modello base senza adattatore**) assegna a ogni parola candidata i 4 criteri del
