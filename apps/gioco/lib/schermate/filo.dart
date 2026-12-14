@@ -93,7 +93,10 @@ class _SchermataFiloState extends State<SchermataFilo> {
         child: Pannello(
           raggio: 22,
           child: ColonnaFinestra(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(tr('Qual è il filo?'), style: serif(22)),
+            Row(children: [
+              Expanded(child: Text(tr('Qual è il filo?'), style: serif(22))),
+              TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Annulla'))),
+            ]),
             const SizedBox(height: 4),
             Text(tr('Una sola possibilità · se è giusto: +{fatti} monete', {'fatti': Filo.bonusIpotesi[f.fatti] ?? 0}),
                 style: const TextStyle(color: kSmorto, fontSize: 13)),
