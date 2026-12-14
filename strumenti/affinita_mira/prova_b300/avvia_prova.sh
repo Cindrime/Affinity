@@ -9,7 +9,7 @@ for f in lotti_b300.jsonl.gz prova_b300.py rapporto_b300.py; do curl -fsSL -o $f
 echo "inizio $(date -u +%s)" >> $L
 # vLLM: 0.35.0rc1.dev984 o successiva (nightly), che ha Qwen4Moe (la 0.35.0 stabile NON lo ha). Se sul pod c'è già (/root/vv) e il modello
 # FP8 è già in /root/m8, si usano senza riscaricare nulla.
-VV=${VLLM_ENV:-/root/vv}; M=${MODELLO_DIR:-/root/m8}; VERS="vllm>=0.35.0rc1.dev984,<0.35.0"
+VV=${VLLM_ENV:-/root/vv}; M=${MODELLO_DIR:-/root/m8}; VERS="vllm>=0.35.0rc1.dev984,<0.35.0rc2"
 if [ -x $VV/bin/vllm ]; then . $VV/bin/activate; echo "vllm già presente $VV $(vllm --version 2>/dev/null)" >> $L
 else
   pip install -q uv 2>/dev/null; uv venv -p 3.12 $D/venv >> $L 2>&1; . $D/venv/bin/activate
