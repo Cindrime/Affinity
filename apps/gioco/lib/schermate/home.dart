@@ -485,7 +485,10 @@ class _SchermataHomeState extends State<SchermataHome> {
       } catch (_) { Diagnostica.recuperoLocale('Ascolto dei link non disponibile'); }
       unawaited(g.segnaAvvio());
     }
-    g.scaricaEvento().then((_) {
+    // La prima vista può usare l'evento già noto.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await g.scaricaEvento();
       if (mounted) setState(() {});
     });
     _contaSfide();
