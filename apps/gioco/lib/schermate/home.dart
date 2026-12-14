@@ -774,20 +774,20 @@ class _SchermataHomeState extends State<SchermataHome> {
                   const Expanded(child: Align(alignment: Alignment.centerLeft,
                     child: MarchioAffinity(altezza: 29, scritta: true))),
                   const SizedBox(width: 8),
-                  Semantics(
+                  Flexible(flex: 2, child: Semantics(
                     button: true, label: tr('Negozio'),
                     child: GestureDetector(
                       onTap: _negozio,
                       behavior: HitTestBehavior.opaque,
-                      child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Column(
+                      child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44, minWidth: 44), child: Column(
                         mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                        Monete(pr.monete, dimensione: 15),
+                        FittedBox(fit: BoxFit.scaleDown, child: Monete(pr.monete, dimensione: 15)),
                         const SizedBox(height: 2),
                         Text('LV ${pr.livello} · ${Lingua.numero(pr.punti)} XP',
-                            style: const TextStyle(color: Color(0xFFB9B2DF), fontSize: Scala.minima, letterSpacing: 1.2)),
+                            textAlign: TextAlign.end, style: const TextStyle(color: Color(0xFFB9B2DF), fontSize: Scala.minima, letterSpacing: 1.2)),
                       ])),
                     ),
-                  ),
+                  )),
                   const SizedBox(width: 10),
                   ContenutoDelGiorno<NovitaDelGiorno>(
                     carica: _novita.carica,
@@ -1005,7 +1005,8 @@ class _Menu extends StatelessWidget {
           child: const Icon(Icons.menu, color: kOro),
         ),
         if (novita) const Positioned(top: 0, left: 0, child: Badge(backgroundColor: kOro)),
-        if (posta > 0) Positioned(top: -5, right: -5, child: _Pallino(posta)),
+        if (posta > 0) Positioned(top: -5, right: -5,
+          child: Semantics(label: "${tr('Posta')} · $posta", excludeSemantics: true, child: _Pallino(posta))),
       ]),
     );
   }
@@ -1016,12 +1017,11 @@ class _Pallino extends StatelessWidget {
   const _Pallino(this.n);
   @override
   Widget build(BuildContext context) => Container(
-        constraints: const BoxConstraints(minWidth: 20),
-        height: 20,
+        constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
         padding: const EdgeInsets.symmetric(horizontal: 5),
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: const Color(0xFFE0245E), borderRadius: BorderRadius.circular(10)),
-        child: Text(n > 9 ? '9+' : '$n', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+        decoration: BoxDecoration(color: const Color(0xFFBD164A), borderRadius: BorderRadius.circular(10)),
+        child: Text(n > 9 ? '9+' : '$n', semanticsLabel: '$n', style: const TextStyle(color: Colors.white, fontSize: Scala.minima, fontWeight: FontWeight.w800)),
       );
 }
 
