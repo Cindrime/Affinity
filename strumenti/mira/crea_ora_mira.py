@@ -55,6 +55,20 @@ def tetto():
         return TETTO
 
 
+def pipeline():
+    """Interruttore del pannello «Enigmi v3 di Mira» (funzioni.enigmi_v3, Impostazioni › Interruttori): acceso = v3
+    (5 ruoli, solutore cieco, localizzazione), spento = enigmi_v2. Senza risposta dal server vale CREA_PIPELINE (v3)."""
+    ripiego = os.environ.get("CREA_PIPELINE", "v3")
+    try:
+        req = urllib.request.Request(SERVER + "/api/aspetto", headers=UA)
+        v = (json.load(urllib.request.urlopen(req, timeout=30)).get("regole") or {}).get("funzioni.enigmi_v3")
+        if isinstance(v, dict) and isinstance(v.get("valore"), bool):
+            return "v3" if v["valore"] else "v2"
+    except Exception:
+        pass
+    return ripiego
+
+
 def coda_piena():
     try:
         n = len(server("GET", "/api/enigmi").get("enigmi", []))
@@ -175,14 +189,18 @@ def scegli(n, richiesta, noti):
 
 
 def un_enigma(voce, tag):
-    """enigmi_v2.py su una sola parola, con invio nella coda dell'admin. Torna quanti enigmi il server ha salvato."""
+    """enigmi_v3.py (o enigmi_v2.py, interruttore funzioni.enigmi_v3) su una sola parola, con invio nella coda dell'admin. Torna quanti enigmi il server ha salvato."""
     os.makedirs("lavoro", exist_ok=True)
     f = f"lavoro/{tag}.json"
     json.dump({"parole": [voce]}, open(f, "w"), ensure_ascii=False)
     env = dict(os.environ, INVIA="1", MIRA_URL=MIRA, ENIGMI_V2_AVANZAMENTO=f"lavoro/{tag}_avanzamento.json", ENIGMI_V2_MADRI=os.environ.get("ENIGMI_V2_MADRI", "4"),
                ENIGMI_V2_VELOCE=os.environ.get("ENIGMI_V2_VELOCE", "0"))
+    quale = pipeline()
+    env["V3_SCARTI"], env["V3_VALIDATI"] = os.path.join(QUI, "scarti_v3.jsonl"), os.path.join(QUI, "enigmi_v3.jsonl")
     with open(f"lavoro/{tag}.log", "w") as lg:
-        subprocess.run([sys.executable, os.path.join(QUI, "enigmi_v2.py"), f, "-", f"lavoro/{tag}_uscita.json"],
+        lg.write(f"pipeline {quale}\n")
+        lg.flush()
+        subprocess.run([sys.executable, os.path.join(QUI, f"enigmi_{quale}.py"), f, "-", f"lavoro/{tag}_uscita.json"],
                        env=env, stdout=lg, stderr=subprocess.STDOUT, timeout=4 * 3600)
     with open("provate.txt", "a") as p:
         p.write(voce["parole"]["it"].lower() + "\n")
