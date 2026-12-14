@@ -109,6 +109,8 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :FlutterDeepLinkingEnabled bool false" $P || /usr/libexec/PlistBuddy -c "Set :FlutterDeepLinkingEnabled false" $P
           /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'Allusive usa il microfono solo quando tocchi il tasto per dettare una parola.'" $P || true
           /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Allusive apre le tue foto solo quando scegli una schermata da allegare a un parere.'" $P || true
+          # ITMS-90683 (build 2413): il selettore di file/immagini nomina l'API della fotocamera
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Allusive non usa la fotocamera: la richiesta compare solo se scegli di scattare una foto da allegare a un parere.'" $P || true
           /usr/libexec/PlistBuddy -c "Add :NSSpeechRecognitionUsageDescription string 'Allusive trasforma in testo la parola che detti, per scriverla al posto tuo.'" $P || true
           if [ -z "$SENZA_PUBBLICITA" ]; then
             # ID app AdMob vero se c'è il segreto, altrimenti quello di PROVA di Google
