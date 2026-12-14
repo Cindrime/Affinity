@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:affinity/widget/scheletro.dart';
 import 'package:affinity/schermate/online.dart';
 import 'package:affinity/servizi/lingua.dart';
 import 'package:flutter/widgets.dart';
@@ -6,6 +8,23 @@ import 'package:http/http.dart' as http;
 import 'ripasso_modalita_hub_test.dart' show apriVista;
 
 void main() {
+  testWidgets('Classifica, scheletro fino alla risposta', (t) async {
+    final risposta = Completer<http.Response>();
+    await apriVista(t, 'de', (g) => SchermataClassifica(gioco: g),
+        (req) async => req.url.path.endsWith('/classifica')
+            ? await risposta.future
+            : http.Response('{}', 200),
+        registrato: true);
+    expect(find.byType(Scheletro), findsOneWidget);
+    expect(find.bySemanticsLabel(tr('Caricamento…')), findsOneWidget);
+    risposta.complete(http.Response('{}', 200));
+    await t.pumpAndSettle();
+    expect(find.byType(Scheletro), findsNothing);
+    expect(find.text(tr('Ancora nessuno qui: gioca una partita!')), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 5));
+  });
+
   testWidgets("Classifica con servizio indisponibile", (t) async {
     await apriVista(t, "fr", (g) => SchermataClassifica(gioco: g),
         (req) async => http.Response("{}", 503), registrato: true);

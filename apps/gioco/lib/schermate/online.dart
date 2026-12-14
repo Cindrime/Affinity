@@ -1,3 +1,4 @@
+import '../widget/scheletro.dart';
 import 'benvenuto.dart' show InvitoAccount;
 import 'dart:async';
 import 'dart:math' as math;
@@ -117,7 +118,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
             else
               Expanded(
                 child: _carica
-                    ? Center(child: CircularProgressIndicator(color: kOro, semanticsLabel: tr('Classifica')))
+                    ? const Scheletro()
                     : _errore != null
                         ? ErroreCaricamento(_errore!, riprova: _aggiorna)
                         : lista.isEmpty
