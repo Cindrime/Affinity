@@ -38,7 +38,7 @@ class SchermataCompetizioni extends StatelessWidget {
           onTap: () => Navigator.push(context, MaterialPageRoute(
             builder: (_) => SchermataStagione(gioco: gioco)))),
         const SizedBox(height: 14),
-        CartaDestinazione(titolo: tr('Classifiche'), descrizione: tr('Rating dei duelli e risultati della community.'),
+        CartaDestinazione(titolo: tr('Classifiche'), descrizione: tr('Confronta il tuo punteggio nei duelli con quello degli altri giocatori.'),
           arte: kImgArte('anfiteatro'), icona: Icons.leaderboard_rounded,
           accento: kViola, azione: tr('Guarda le posizioni'),
           onTap: () => Navigator.push(context, MaterialPageRoute(
