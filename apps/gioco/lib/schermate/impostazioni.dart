@@ -1,3 +1,8 @@
+import 'dart:convert';
+import 'dart:typed_data';
+import 'package:share_plus/share_plus.dart';
+import '../servizi/aspetto_remoto.dart';
+import '../servizi/dati_account.dart';
 import '../servizi/notifiche.dart';
 import '../servizi/novita.dart';
 import '../versione.dart';
@@ -29,6 +34,33 @@ class SchermataImpostazioni extends StatefulWidget {
 }
 
 class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
+
+  bool _esportazione = false;
+
+  Future<void> _scarica(BuildContext tasto) async {
+    final account = widget.gioco.account;
+    final sessione = account.token;
+    if (_esportazione || sessione == null) return;
+    setState(() => _esportazione = true);
+    bool valida() => mounted && tasto.mounted && sessione == account.token &&
+        AspettoRemoto.funzione('esporta_dati');
+    try {
+      final json = await esportaDatiPersonali(leggi: (via) => account.acc(via), stessaSessione: valida);
+      if (!valida()) return;
+      if (json == null) throw const FormatException();
+      const nome = 'allusive.json';
+      final file = XFile.fromData(Uint8List.fromList(utf8.encode(json)), mimeType: 'application/json', name: nome);
+      if (!tasto.mounted) return;
+      final box = tasto.findRenderObject() as RenderBox;
+      await Share.shareXFiles([file], fileNameOverrides: [nome],
+          sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size);
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Esportazione non riuscita. Riprova.'))));
+    } finally {
+      if (mounted) setState(() => _esportazione = false);
+    }
+  }
 
   Widget _interruttore(String titolo, String testo, IconData icona, bool valore, ValueChanged<bool> cambia) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
@@ -108,6 +140,13 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
               Text(tr('Account'), style: serif(18)),
               const SizedBox(height: 6),
               PannelloAccount(gioco: widget.gioco),
+              if (widget.gioco.account.registrato && AspettoRemoto.funzione('esporta_dati'))
+                Builder(builder: (tasto) => ListTile(
+                  leading: const Icon(Icons.download_outlined, color: kOro),
+                  title: Text(tr('Scarica i miei dati'), style: const TextStyle(color: kTesto)),
+                  trailing: _esportazione ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator()) : null,
+                  onTap: _esportazione ? null : () => _scarica(tasto),
+                )),
               const SizedBox(height: 10),
               Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(tr('Qualità grafica'), style: serif(18)),

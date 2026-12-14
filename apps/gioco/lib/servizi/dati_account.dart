@@ -145,3 +145,40 @@ class DatiAccount {
     }
   }
 }
+
+/// Accetta solo i campi del contratto v1, anche dentro lo storico.
+Future<String?> esportaDatiPersonali({
+  required Future<(Map<String, dynamic>?, String?)> Function(String) leggi,
+  required bool Function() stessaSessione,
+}) async {
+  if (!stessaSessione()) return null;
+  try {
+    final (j, errore) = await leggi('esporta-dati');
+    if (!stessaSessione() || errore != null || j == null || j['version'] != 1 ||
+        j['attivo'] == false || j['errore'] != null) return null;
+    final profilo = j['profilo'], badge = j['badge'], partite = j['partite'];
+    if (profilo is! Map || badge is! Map || partite is! Map ||
+        partite['storico'] is! List || badge['posseduti'] is! List || badge['inviati'] is! List) return null;
+    Map<String, dynamic> campi(Map dati, String nomi) => {
+      for (final k in nomi.split(' '))
+        if (dati[k] is String || dati[k] is num || dati[k] is bool) k: dati[k],
+    };
+    return const JsonEncoder.withIndent('  ').convert({
+      'version': 1,
+      'profilo': campi(profilo, 'id nick nome email creato lingua provider'),
+      'badge': {
+        for (final k in ['posseduti', 'inviati']) k: [
+          for (final v in badge[k]) if (v is String && RegExp(r'^badge_[a-z0-9_]+$').hasMatch(v)) v,
+        ],
+      },
+      'partite': {
+        ...campi(partite, 'partite vittorie record punti'),
+        'storico': [
+          for (final r in partite['storico']) if (r is Map) campi(r, 'id p r i t s m q b'),
+        ],
+      },
+    });
+  } catch (_) {
+    return null;
+  }
+}

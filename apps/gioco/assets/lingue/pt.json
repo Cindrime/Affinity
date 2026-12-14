@@ -1,5 +1,7 @@
 {
  "@meta": {"version": 1, "lingua": "pt"},
+ "Esportazione non riuscita. Riprova.": "Não foi possível exportar os dados. Tente novamente.",
+ "Scarica i miei dati": "Baixar meus dados",
  "Apri le impostazioni del telefono e seleziona Allusive › Notifiche.": "Abra as configurações do celular e selecione Allusive › Notificações.",
  "Le notifiche sono disattivate sul telefono.": "As notificações estão desativadas no celular.",
  "Notifiche": "Notificações",

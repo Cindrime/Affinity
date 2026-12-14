@@ -1,5 +1,7 @@
 {
  "@meta": {"version": 1, "lingua": "en"},
+ "Esportazione non riuscita. Riprova.": "Export failed. Try again.",
+ "Scarica i miei dati": "Download my data",
  "Apri le impostazioni del telefono e seleziona Allusive › Notifiche.": "Open your phone settings and select Allusive › Notifications.",
  "Le notifiche sono disattivate sul telefono.": "Notifications are off on your phone.",
  "Notifiche": "Notifications",
