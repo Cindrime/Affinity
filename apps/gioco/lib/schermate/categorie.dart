@@ -164,7 +164,7 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
   Widget _riga(String nome, int tot, int liberi, VoidCallback? onTap, {bool forte = false, bool medaglia = false}) {
     final completata = tot > 0 && liberi == 0;
     final conteggio = Text(
-      tot == 0 ? tr('in arrivo') : (completata ? tr('tutti risolti · {tot}', {'tot': tot}) : '$liberi / $tot'),
+      tot == 0 ? tr('in arrivo') : (completata ? tr('tutti risolti · {tot}', {'tot': tot}) : trN(tot, '{n} enigma · {liberi} da risolvere', '{n} enigmi · {liberi} da risolvere', {'liberi': liberi})),
       style: TextStyle(color: tot == 0 ? kSmorto : (completata ? kOroChiaro : kCiano), fontSize: 12.5, fontWeight: FontWeight.w600),
     );
     return ListTile(
