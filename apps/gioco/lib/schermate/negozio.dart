@@ -894,33 +894,48 @@ class _Oggetto extends StatelessWidget {
       this.rarita,
       this.coloreRarita});
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: attivo,
+        excludeSemantics: true,
+        label: [
+          nome,
+          if (rarita != null) tr(rarita!),
+          if (prezzo && int.tryParse(stato) != null)
+            trN(int.parse(stato), '{n} moneta', '{n} monete')
+          else
+            stato,
+        ].join(', '),
         onTap: onTap,
-        child: Container(
-          width: 108,
-          padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
-          decoration: BoxDecoration(
-            color: const Color(0xFF1B1738),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: attivo ? kOro : (coloreRarita ?? const Color(0xFF3F3578)).withValues(alpha: attivo ? 1 : .55)),
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [(coloreRarita ?? kViola).withValues(alpha: .33), const Color(0xFF231940)],
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Container(
+            width: 108,
+            padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
+            decoration: BoxDecoration(
+              color: const Color(0xFF1B1738),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: attivo ? kOro : (coloreRarita ?? const Color(0xFF3F3578)).withValues(alpha: attivo ? 1 : .55)),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [(coloreRarita ?? kViola).withValues(alpha: .33), const Color(0xFF231940)],
+              ),
             ),
+            child: Column(children: [
+              anteprima,
+              const Spacer(),
+              if (rarita != null)
+                FittedBox(fit: BoxFit.scaleDown, child: Text(tr(rarita!).toUpperCase(), maxLines: 1,
+                    style: TextStyle(color: coloreRarita, fontSize: Scala.minima, letterSpacing: 1.2, fontWeight: FontWeight.w800))),
+              Text(nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 13)),
+              const SizedBox(height: 4),
+              prezzo
+                  ? Monete(int.tryParse(stato) ?? 0, dimensione: 13)
+                  : Text(stato, style: TextStyle(color: attivo ? kOro : kCiano, fontSize: 13, fontWeight: FontWeight.w600)),
+            ]),
           ),
-          child: Column(children: [
-            anteprima,
-            const Spacer(),
-            if (rarita != null)
-              FittedBox(fit: BoxFit.scaleDown, child: Text(tr(rarita!).toUpperCase(), maxLines: 1,
-                  style: TextStyle(color: coloreRarita, fontSize: Scala.minima, letterSpacing: 1.2, fontWeight: FontWeight.w800))),
-            Text(nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 13)),
-            const SizedBox(height: 4),
-            prezzo
-                ? Monete(int.tryParse(stato) ?? 0, dimensione: 13)
-                : Text(stato, style: TextStyle(color: attivo ? kOro : kCiano, fontSize: 13, fontWeight: FontWeight.w600)),
-          ]),
         ),
       );
 }
