@@ -76,6 +76,12 @@ const delCatalogo = new Set(perParola.keys());
 for (const e of server) {
   const p = pulisci(e.parola), x = perParola.get(p) || { ids: new Set(), esatte: new Set([p]) };
   x.ids.add(e.id); if (!delCatalogo.has(p)) for (const f of e.forme || []) x.esatte.add(pulisci(f)); perParola.set(p, x);
+  // senza lingue proprie sul server: prende quelle dell'enigma del catalogo con la stessa soluzione
+  // (come faceva alias_server.mjs, così gli enigmi del server hanno i numeri anche nelle altre lingue)
+  if (!lingueEnigmi[e.id]?.lingue) {
+    const da = [...x.ids].sort().find((id) => id !== e.id && lingueEnigmi[id]?.lingue);
+    if (da) lingueEnigmi[e.id] = lingueEnigmi[da];
+  }
 }
 
 // ---- italiano: punteggi per soluzione
