@@ -25,7 +25,7 @@ import {limite_club,massimoClub} from './eco/limite_club_5a.js';
 import {statiProfilo,statoVisibile} from './eco/stato_profilo_5a.js';
 import {reazioni,reagisci,vistaReazione} from './eco/reazioni_sfide_5a.js';
 import {verificaCasi, casiPerBadge} from './eco/esito_detective_5a.js';
-import {lettura, invalida, pannelloCache} from './eco/cache_pubblica.js';
+import {lettura, invalida, pannelloCache, scartaConfig} from './eco/cache_pubblica.js';
 import {promemoriaDaily} from "./eco/promemoria_daily_5a.js";
 import {offensivo,filtroAdmin} from './eco/filtro_nick_5a.js';
 import {registraBackup,rapportoBackup} from './eco/registro_backup_5a.js';
@@ -1794,6 +1794,12 @@ export class Raccolta extends DurableObject {
       return Response.json({ ok: true, partite: lette, parole: Object.keys(nuovi).length });
     }
     if (pth === "/invalida-daily-int" && req.method === "POST") {
+      if (req.headers.has('x-ripristina-cache-daily')) {
+        if (!this.env.AFFINITY_TOKEN || req.headers.get('x-ripristina-cache-daily') !== this.env.AFFINITY_TOKEN)
+          return new Response(null,{status:403});
+        await this.ctx.storage.delete('cache5a:daily');
+        scartaConfig(this.ctx.storage, 'daily');
+      }
       invalida(this.ctx.storage, "daily");
       return new Response(null,{status:204});
     }

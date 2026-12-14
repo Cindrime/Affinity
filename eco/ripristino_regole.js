@@ -1,8 +1,10 @@
-import {invalida} from "./cache_pubblica.js";
+import {sezioniAggiuntive} from './sezioni_ripristino_5a.js';
+import {invalida,scartaConfig} from "./cache_pubblica.js";
 import {valori} from './nuovi.js';
 import eventi from './eventi_5a.json' with {type:'json'};
 
 const sezioni = new Map([
+  ...sezioniAggiuntive,
   ['badge',['Badge automatici','config:badge6']],
   ['sfida',['Sfida diretta','config:sfida-diretta']],
   ['fasce',['Qualificazioni regionali','cfg:fasce:v1']],
@@ -41,14 +43,16 @@ export async function ripristina(req,st,token,env) {
       const c=await tx.get(key);
       if (c) await tx.put(key,{...c,attivo:eventi.attivo,eventi:c.eventi.map(e=>({...e,attivo:false}))});
     });
-  } else {
+  } else if (id!=='cache5a-daily') {
     // Solo chiavi di configurazione. Il lettore riprende i valori di fabbrica.
     await st.delete(key);
+    if (key.startsWith('cache5a:')) scartaConfig(st,key.slice(8));
   }
   invalida(st,"classifica");
   invalida(st,"eventi");
   const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
-  const r = await rac.fetch(new Request("https://interno/invalida-daily-int",{method:"POST"}));
+  const headers = id==='cache5a-daily' ? {'x-ripristina-cache-daily':token} : {};
+  const r = await rac.fetch(new Request("https://interno/invalida-daily-int",{method:"POST",headers}));
   if (!r.ok) return new Response(null,{status:503});
   return Response.redirect(req.url,303);
 }
