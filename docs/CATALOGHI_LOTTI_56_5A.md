@@ -33,6 +33,17 @@ Entrambi i file richiedono la versione numerica 1 e un valore booleano per `atti
 
 [Controlli](../eco/config_giocatori_5a.js) · [Prove](../test/config_giocatori_5a.test.mjs)
 
+## Limiti giornalieri e recupero password
+
+Il server usa le stesse regole per i file, le impostazioni salvate e le modifiche dal pannello. Entrambi i file richiedono la versione numerica 1 e un valore booleano per `attivo`.
+
+- [Limiti giornalieri](../eco/limiti_scritture.json) ammette da 1 a 100 azioni per ciascuna categoria, in numeri interi.
+- [Recupero password](../eco/tentativi_recupero.json) ammette da 1 a 50 errori all’ora e da 1 a 900 secondi di attesa iniziale, in numeri interi.
+
+Se un file è incompatibile, il pannello nasconde il relativo comando e la pagina amministrativa restituisce 503 dopo l’autenticazione. Il server continua a usare le impostazioni valide già salvate. In loro assenza i limiti aggiuntivi restano spenti come nella configurazione iniziale. Restano in vigore i controlli ordinari.
+
+[Controlli](../eco/limiti_versionati_5a.js) · [Prove](../test/limiti_versionati_5a.test.mjs)
+
 I controlli riguardano i dati già decodificati. Un file mancante o con sintassi JSON invalida può impedire l’importazione del modulo prima che questi controlli vengano eseguiti.
 
 [Controlli del server](../eco/formati_lotti_56_5a.js) · [Prove sui tre cataloghi](../test/cataloghi_lotti_56_5a.test.mjs)

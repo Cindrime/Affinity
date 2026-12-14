@@ -26,9 +26,8 @@ import base_allarme_errori from "./allarme_errori_5a.json" with { type: "json" }
 import {baseEventi, baseSfida} from './basi_interruttori_5a.js';
 import {base_bentornato,base_silenzio} from "./config_giocatori_5a.js";
 import {base_parola_settimana,base_modalita_settimana,base_enigma_consigliato} from './calendari_versionati_5a.js';
-import base_limiti_scritture from "./limiti_scritture.json" with { type: "json" };
+import {base_limiti_scritture,base_tentativi_recupero} from './limiti_versionati_5a.js';
 import base_manutenzione from "./manutenzione.json" with { type: "json" };
-import base_tentativi_recupero from "./tentativi_recupero.json" with { type: "json" };
 import base_versione_minima from "./versione_minima.json" with { type: "json" };
 
 import * as cataloghi from './cataloghi_lotti_5a.js';
@@ -159,8 +158,8 @@ export const INTERRUTTORI = [
   { id: "allarme-errori", sezione: "tecnico", nome: "Allarme errori", cosa: "Avvisa nel pannello quando gli errori dell’app superano la soglia oraria.", dove: "raccolta", chiave: "allarme-errori:v1", campo: "attivo", base: base_allarme_errori, predefinito: false },
   // PR di Codex 5A lotti 1-2 (gruppo 14/12): le funzioni che avevano solo la loro pagina admin
   ...(base_bentornato ? [{ id: "bentornato", sezione: "giocatori", nome: "Bentornato dopo una pausa", cosa: "Dopo 14 giorni senza giocare manda un saluto nella lingua del giocatore, senza premi.", dove: "utenti", chiave: "cfg:bentornato", campo: "attivo", base: base_bentornato, predefinito: false }] : []),
-  { id: "limiti-scritture", sezione: "giocatori", nome: "Limiti giornalieri per giocatore", cosa: "Massimo al giorno per pareri (5), segnalazioni (10), amicizie (20) e inviti ai Club (20).", dove: "utenti", chiave: "cfg:limiti-scritture", campo: "attivo", base: base_limiti_scritture, predefinito: false, delicato: true },
-  { id: "tentativi-recupero", sezione: "giocatori", nome: "Attesa per il recupero password", cosa: "Dopo 5 codici sbagliati fa aspettare sempre di più prima di riprovare.", dove: "utenti", chiave: "cfg:tentativi-recupero", campo: "attivo", base: base_tentativi_recupero, predefinito: false, delicato: true },
+  ...(base_limiti_scritture ? [{ id: "limiti-scritture", sezione: "giocatori", nome: "Limiti giornalieri per giocatore", cosa: "Massimo al giorno per pareri (5), segnalazioni (10), amicizie (20) e inviti ai Club (20).", dove: "utenti", chiave: "cfg:limiti-scritture", campo: "attivo", base: base_limiti_scritture, predefinito: false, delicato: true }] : []),
+  ...(base_tentativi_recupero ? [{ id: "tentativi-recupero", sezione: "giocatori", nome: "Attesa per il recupero password", cosa: "Dopo 5 codici sbagliati fa aspettare sempre di più prima di riprovare.", dove: "utenti", chiave: "cfg:tentativi-recupero", campo: "attivo", base: base_tentativi_recupero, predefinito: false, delicato: true }] : []),
   ...(base_silenzio ? [{ id: "silenzio-notturno", sezione: "giocatori", nome: "Silenzio notturno delle notifiche", cosa: "Le notifiche mandate dal server partono solo tra le 8 e le 22.", dove: "utenti", chiave: "cfg:silenzio", campo: "attivo", base: base_silenzio, predefinito: false }] : []),
   ...(base_parola_settimana ? [{ id: "parola-settimana", sezione: "eventi", nome: "Parola della settimana", cosa: "Una parola diversa ogni lunedì, in sei lingue.", dove: "utenti", chiave: "cfg:parola-settimana", campo: "attivo", base: base_parola_settimana, predefinito: false }] : []),
   ...(base_modalita_settimana ? [{ id: "modalita-settimana", sezione: "eventi", nome: "Modalità della settimana", cosa: "Consiglia una modalità diversa ogni settimana, in sei lingue.", dove: "utenti", chiave: "cfg:modalita-settimana", campo: "attivo", base: base_modalita_settimana, predefinito: false }] : []),
