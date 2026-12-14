@@ -24,6 +24,16 @@ L’[indice dei formati](../eco/formati_contenuti_5a.json) dichiara la versione 
 
 [Controlli](../eco/cataloghi_storici_5a.js) · [Prove](../test/cataloghi_storici_5a.test.mjs)
 
+## Catalogo principale
+
+| File | Controllo sul server |
+|---|---|
+| [Enigmi](../apps/gioco/assets/dati/enigmi.json) | Formato 1, identificativi univoci, soluzioni, forme e cinque indizi. Gli identificativi usati in Solo, Classica, Classificata, Weekend ed espansioni devono esistere nel catalogo. |
+
+Se manca il campo `version`, il server registra un avviso e consulta l’[indice](../apps/gioco/assets/dati/versioni_cataloghi.json). Una versione esplicita incompatibile, l’assenza di entrambe le versioni o un controllo strutturale fallito bloccano l’avvio del server. Il catalogo è indispensabile per scegliere gli enigmi e salvare i progressi. La pagina di stato continua a mostrare l’impronta del contenuto.
+
+[Controlli](../eco/catalogo_base_5a.js) · [Prove](../test/catalogo_base_5a.test.mjs)
+
 ## Traduzioni degli enigmi e termini dei rivali
 
 | File | Controllo al caricamento sul server |

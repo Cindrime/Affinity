@@ -1,11 +1,15 @@
-import catalogo from '../apps/gioco/assets/dati/enigmi.json' with { type: 'json' };
+import fileCatalogo from '../apps/gioco/assets/dati/enigmi.json' with { type: 'json' };
 import fileRevisione from './revisione_catalogo.json' with { type: 'json' };
 import {leggiRevisione} from './cataloghi_storici_5a.js';
 import datiTraduzioni from '../apps/gioco/assets/dati/enigmi_lingue.json' with { type: 'json' };
 import {leggiTraduzioni} from './dati_enigmi_5a.js';
 import { PREZZI_ESPANSIONI, normalizza } from './config.js';
+import {leggiCatalogoBase} from './catalogo_base_5a.js';
 
 const traduzioni=leggiTraduzioni(datiTraduzioni);
+const catalogo=leggiCatalogoBase(fileCatalogo);
+// Una lista vuota genererebbe partite senza enigma e progressi incompleti.
+if(!catalogo) throw new Error('Catalogo di gioco non disponibile');
 const revisione=leggiRevisione(fileRevisione);
 export const percorsi = catalogo.percorsi;
 // dicembre 2026: ogni enigma del catalogo porta anche etichetta e versioni nelle altre 5 lingue
