@@ -1,6 +1,7 @@
 // node tool/interruttori_6b.mjs > interruttori.json
 import {readFileSync,readdirSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+import {INTERRUTTORI, SEZIONI} from '../eco/interruttori.js';
 import {PREDEFINITE} from '../eco/pubblicita.js';
 
 const leggi=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
@@ -29,6 +30,13 @@ export function elenco(){
   aggiungi('pubblicaDaSola',true,'Admin > Espansioni','eco/raccolta.js','cfg.pubblicaDaSola !== false');
   aggiungi('avvisoSerale',false,'Impostazioni del giocatore',lib+'servizi/notifiche.dart','getBool(_chiaveSerale) ?? false');
   aggiungi('App Store',true,'Admin web > Link di sfida','eco/imbuto.js','export const APP_STORE_PREDEFINITO');
+  for(const id of ['premi-stagione','ritorno-push','import-json']){
+    const voce=INTERRUTTORI.find(x=>x.id===id);
+    const sezione=SEZIONI.find(x=>x.id===voce?.sezione);
+    if(!sezione || typeof voce?.predefinito!=='boolean') throw Error('Rivedere '+id);
+    aggiungi(id,voce.predefinito,'Admin > Impostazioni > Interruttori > '+sezione.nome+' > '+voce.nome,
+      'eco/interruttori.js','id: "'+id+'"');
+  }
   return {versione:1,interruttori:[...dati.values()]};
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href)

@@ -19,7 +19,7 @@ Il [test](../test/promemoria_6b.test.mjs) verifica gli orari, le chiavi dei test
 ## 5–7 · Backup, comandi e anteprime
 
 - [Ripristino riuscito](../test/ripristino_6b.test.mjs) su archivi vuoti in memoria. Un giocatore fittizio con 42 monete e tre enigmi. Verificati conteggio delle chiavi, profilo, salvataggio, totale, primo e ultimo enigma. Nessun dato reale.
-- [Elenco degli interruttori](../tool/interruttori_6b.mjs) · 37 voci con stato iniziale, posizione e riga. Legge le modalità e le opzioni pubblicitarie e controlla i riferimenti per gli altri comandi censiti. Le regole create liberamente dal pannello e le opzioni presenti solo nelle bozze non sono enumerabili da main.
+- [Elenco degli interruttori](../tool/interruttori_6b.mjs) · 49 voci censite al 14 dicembre 2026 con stato iniziale, posizione e riga. Per i premi mensili, la notifica di ritorno e l’importazione JSON indica anche la sezione del pannello. Il valore iniziale può differire da quello scelto dall’amministratore. Legge le modalità e le opzioni pubblicitarie e controlla i riferimenti per gli altri comandi censiti. Le regole create liberamente dal pannello e le opzioni presenti solo nelle bozze non sono enumerabili da main.
 - [Anteprime](../test/anteprime_6b.test.mjs) · Sei sfide in sei lingue e, separatamente, 60 combinazioni della [scheda Daily](https://github.com/Cindrime/Affinity/pull/213) superano le soglie di prova di 60 caratteri per il titolo e 160 per la descrizione. Sono soglie editoriali. Ogni piattaforma può troncare il testo diversamente. L’[invito amici](../worker.js#L6329) ha ancora una pagina italiana senza titolo e descrizione Open Graph dedicati.
 
 ## 8–10 · Testi ed esempi
