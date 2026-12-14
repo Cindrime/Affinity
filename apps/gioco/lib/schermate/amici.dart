@@ -59,6 +59,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
 
   int _revisioneAmici = 0;
   final _codice = TextEditingController();
+  bool _codiceMancante = false;
   final _enigmaCondiviso = TextEditingController();
 
   bool get _prova => widget.amiciProva != null;
@@ -130,7 +131,10 @@ class _SchermataAmiciState extends State<SchermataAmici> {
 
   Future<void> _aggiungi() async {
     final c = _codice.text.trim();
-    if (c.isEmpty) return;
+    if (c.isEmpty) {
+      setState(() => _codiceMancante = true);
+      return;
+    }
     final (j, e) = await g.account.acc('amico-aggiungi', {'codice': c});
     if (!mounted) return;
     if (e != null) {
@@ -409,10 +413,15 @@ class _SchermataAmiciState extends State<SchermataAmici> {
           Expanded(
             child: TextField(
               controller: _codice,
+              onChanged: (testo) {
+                if (_codiceMancante && testo.trim().isNotEmpty) setState(() => _codiceMancante = false);
+              },
               textCapitalization: TextCapitalization.characters,
               style: const TextStyle(color: kTesto),
               decoration: InputDecoration(
                 hintText: tr('Codice AFF-… o @nickname'),
+                errorText: _codiceMancante ? tr('Inserisci un codice AFF-… o un @nickname.') : null,
+                errorMaxLines: 5,
                 filled: true,
                 fillColor: const Color(0xFF15122C),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
