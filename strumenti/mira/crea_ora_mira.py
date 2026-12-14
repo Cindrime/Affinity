@@ -42,6 +42,20 @@ def in_pausa():
         return True
 
 
+TETTO = int(os.environ.get("CREA_TETTO", "60"))  # produzione automatica: si ferma se in «Da approvare» ce ne sono già tanti
+
+
+def coda_piena():
+    try:
+        n = len(server("GET", "/api/enigmi").get("enigmi", []))
+    except Exception:
+        return False
+    if n >= TETTO:
+        log(f"produzione automatica ferma: {n} enigmi in «Da approvare» (tetto {TETTO})")
+        return True
+    return False
+
+
 def log(m):
     print(time.strftime("%Y-%m-%d %H:%M:%S"), m, flush=True)
 
@@ -117,7 +131,9 @@ def dall_elenco(n, richiesta, noti):
 
 SCEGLI = """Sei Mira e scegli parole per Allusive, un gioco in cui si indovina una parola nascosta da 5 indizi.
 Proponi {n} parole italiane NUOVE{cat}: nomi comuni, concreti o concetti noti a tutti, che una persona di qualunque
-paese conosce (portata internazionale), adatte a 5 indizi dal più vago al più preciso. Evita le parole più ovvie
+paese conosce (portata internazionale), adatte a 5 indizi dal più vago al più preciso. Varia le categorie (animali, oggetti, cibo, luoghi, natura, mestieri,
+strumenti, sport e giochi, corpo, feste, scienza, arte...): mai due parole della stessa categoria nello stesso elenco; prima le cose
+concrete, le astratte solo ogni tanto; circa una parola su cinque davvero difficile (meno nota ma che tutti possono capire). Evita le parole più ovvie
 che vengono in mente per prime (albero, casa, sole): scegli cose concrete ma meno scontate (es. clessidra, mongolfiera, astrolabio). Niente nomi propri, marche,
 parole volgari o per adulti, niente parole troppo rare o troppo tecniche. NON usare queste parole (già nel gioco): {noti}.
 Per ogni parola dai la traduzione più comune (una parola) in inglese, spagnolo, portoghese del Brasile, francese e tedesco.
@@ -224,7 +240,7 @@ def main():
             r = server("GET", "/api/enigmi-crea-ora").get("richiesta")
             if r:
                 esegui(r)
-            elif AUTO and not in_pausa():
+            elif AUTO and not in_pausa() and not coda_piena():
                 # produzione automatica (pannello › Pausa/Riprendi produzione): un lotto dopo l'altro finché non è in pausa
                 log(f"produzione automatica: lotto di {AUTO} enigmi")
                 esegui({"quanti": AUTO, "tag": time.strftime("auto%m%d-%H%M")})
