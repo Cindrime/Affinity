@@ -31,6 +31,34 @@ REVISIONE = "https://raw.githubusercontent.com/Cindrime/Affinity/main/eco/revisi
 
 
 AUTO = int(os.environ.get("CREA_AUTO", "3"))  # enigmi per lotto della produzione automatica (0 = solo «Crea enigmi ora»)
+CONFIG_URL = os.environ.get("CREA_CONFIG_URL",
+                            "https://raw.githubusercontent.com/Cindrime/Affinity/main/strumenti/mira/enigmi_v3_config.json")
+
+
+def aggiorna_config():
+    """Riscarica enigmi_v3_config.json (prompt di Andrei e impostazioni) da GitHub prima di ogni lotto: chi cambia il file
+    su main cambia la produzione senza toccare il pod. Il file vale se è JSON con il prompt; sennò resta la copia locale.
+    Imposta anche Mira (base_url), enigmi per lotto e posti paralleli."""
+    global MIRA, AUTO, PARALLELI
+    f = os.path.join(QUI, "enigmi_v3_config.json")
+    try:
+        req = urllib.request.Request(CONFIG_URL + "?t=" + str(int(time.time())), headers=UA)
+        testo = urllib.request.urlopen(req, timeout=30).read().decode()
+        c = json.loads(testo)
+        if "[PAROLA_IN_INGLESE]" in "\n".join(c.get("prompt_generazione") or []) if isinstance(c.get("prompt_generazione"), list) else False:
+            if not os.path.exists(f) or open(f).read() != testo:
+                open(f + ".tmp", "w").write(testo)
+                os.replace(f + ".tmp", f)
+                log("configurazione v3 aggiornata da GitHub")
+    except Exception as ex:
+        log(f"configurazione non scaricata ({ex}): uso la copia locale")
+    try:
+        c = json.load(open(f))
+        MIRA = c.get("base_url") or MIRA
+        AUTO = int(c.get("enigmi_per_lotto", AUTO))
+        PARALLELI = int(c.get("posti_paralleli", PARALLELI))
+    except Exception:
+        pass
 
 
 def in_pausa():
@@ -267,6 +295,7 @@ def main():
     while True:
         try:
             r = server("GET", "/api/enigmi-crea-ora").get("richiesta")
+            aggiorna_config()
             if r:
                 esegui(r)
             elif AUTO and not in_pausa() and not coda_piena():

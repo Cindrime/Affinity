@@ -8,15 +8,9 @@ Uso (stesso di enigmi_v2.py, così crea_ora_mira.py li lancia uguali):
     python3 enigmi_v3.py lavoro/x.json - lavoro/x_uscita.json
     lavoro/x.json = {"parole": [voce di strumenti/enigmi_nuovi/parole_nuove.json]}
 
-Configurazione (variabili d'ambiente):
-    MIRA_URL            endpoint OpenAI-compatibile (llama.cpp / vLLM)  [predefinito http://127.0.0.1:8086/v1/chat/completions]
-    MIRA_MODELLO        model_name da mandare all'endpoint (llama.cpp lo ignora)
-    V3_CANDIDATI        candidati generati per volta (5)
-    V3_LOTTI            lotti di candidati al massimo per parola (3)
-    V3_TEMPERATURA      temperatura della generazione (0.8; sale di 0.1 a ogni lotto)
-    V3_SOLUTORE_TEMP    temperatura del solutore cieco (0.0)
-    V3_PROMOSSO_DA/A    il solutore deve indovinare tra questi indizi (3..5)
-    V3_RESE             tentativi di localizzazione per lingua (3)
+Configurazione: enigmi_v3_config.json accanto a questo file (prompt di Andrei, base_url, model_name, temperature,
+tentativi, limiti di parole/caratteri). Su GitHub (main) si modifica il file e il pod lo riscarica prima di ogni lotto.
+Le variabili d'ambiente V3_* valgono solo per le voci che mancano nel file.
     V3_SCARTI           report degli scarti, JSONL (scarti_v3.jsonl)
     V3_VALIDATI         enigmi validati, JSONL (enigmi_v3.jsonl)
     INVIA=1 + AFFINITY_TOKEN   manda gli enigmi completi nella coda «Da approvare» del pannello
@@ -29,55 +23,95 @@ import enigmi_v2 as v2  # chiamata a Mira, forme, controlli del semaforo, spiega
 LINGUE = v2.LINGUE
 PIVOT = "en"
 NOMI_EN = {"it": "Italian", "en": "English", "es": "Spanish", "pt": "Portuguese (Brazil)", "fr": "French", "de": "German"}
-CANDIDATI = int(os.environ.get("V3_CANDIDATI", "5"))
-LOTTI = int(os.environ.get("V3_LOTTI", "3"))
-TEMPERATURA = float(os.environ.get("V3_TEMPERATURA", "0.8"))
-SOLUTORE_TEMP = float(os.environ.get("V3_SOLUTORE_TEMP", "0.0"))
-PROMOSSO_DA = int(os.environ.get("V3_PROMOSSO_DA", "3"))
-PROMOSSO_A = int(os.environ.get("V3_PROMOSSO_A", "5"))
-RESE = int(os.environ.get("V3_RESE", "3"))
+
+# Configurazione modificabile da Andrei: enigmi_v3_config.json (accanto a questo file, o V3_CONFIG).
+# Su GitHub (main) si cambia il file e il pod lo riscarica da solo prima di ogni lotto (crea_ora_mira.py).
+QUI = os.path.dirname(os.path.abspath(__file__))
+try:
+    CONFIG = json.load(open(os.environ.get("V3_CONFIG") or os.path.join(QUI, "enigmi_v3_config.json")))
+except Exception:
+    CONFIG = {}
+
+
+def cfg(chiave, env, predefinito, tipo=float):
+    if chiave in CONFIG and CONFIG[chiave] not in (None, ""):
+        return tipo(CONFIG[chiave])
+    return tipo(os.environ.get(env, predefinito))
+
+
+TENTATIVI = cfg("tentativi_per_parola", "V3_TENTATIVI", "6", int)
+TEMPERATURA = cfg("temperatura", "V3_TEMPERATURA", "0.8")
+AUMENTO_TEMP = cfg("aumento_temperatura_per_tentativo", "V3_AUMENTO_TEMP", "0.05")
+SOLUTORE_TEMP = cfg("solutore_temperatura", "V3_SOLUTORE_TEMP", "0.0")
+PROMOSSO_DA = cfg("promosso_da_indizio", "V3_PROMOSSO_DA", "3", int)
+PROMOSSO_A = cfg("promosso_a_indizio", "V3_PROMOSSO_A", "5", int)
+RESE = cfg("riscritture_per_lingua", "V3_RESE", "3", int)
+MAX_PAROLE = cfg("max_parole", "V3_MAX_PAROLE", "12", int)
+MAX_CARATTERI = cfg("max_caratteri", "V3_MAX_CARATTERI", "85", int)
 SCARTI = os.environ.get("V3_SCARTI", "scarti_v3.jsonl")
 VALIDATI = os.environ.get("V3_VALIDATI", "enigmi_v3.jsonl")
-MAX_INIZIO = 14  # indizi 1-2 più corti: non devono essere prolissi rispetto alle altre lingue
+if CONFIG.get("base_url"):
+    v2.URL = CONFIG["base_url"]
+MODELLO = CONFIG.get("model_name") or os.environ.get("MIRA_MODELLO") or ""
+# pronomi che si riferiscono alla soluzione e ne rivelano il genere grammaticale (prova UNIVERSE: lui, esso, él, dele, ihm)
+PRONOMI = {"it": {"lui", "lei", "esso", "essa", "egli", "ella"}, "es": {"él", "ella"},
+           "pt": {"ele", "ela", "dele", "dela", "nele", "nela"}, "fr": {"il", "elle"}, "de": {"er", "ihn", "ihm"}, "en": {"he", "she", "him", "her"}}
 RUOLI = ["contrasto", "contesto", "meccanismo", "limite", "chiusura"]
 # parole inglesi rimaste in una traduzione (contaminazione di lingua)
 INGLESE = {"the", "and", "with", "which", "this", "that", "is", "are", "of", "it", "its", "you", "your", "can", "cannot", "but", "not"}
 
-if os.environ.get("MIRA_MODELLO"):
+if MODELLO:
     _post_base = v2._post
-    v2._post = lambda corpo, timeout=900: _post_base(dict(corpo, model=os.environ["MIRA_MODELLO"]), timeout)
+    v2._post = lambda corpo, timeout=900: _post_base(dict(corpo, model=MODELLO), timeout)
 
-GENERA = """You are Mira, the author of the riddles of the word game Allusive. The game is played in 6 languages (Italian, English, Spanish, Portuguese, French, German), also in 1v1 matches between players of different languages, so every riddle must be equally fair in all of them.
-Write {n} DIFFERENT candidate riddles in English for the hidden word given by the user. Each riddle has EXACTLY 5 clues, each with a fixed role:
-1. Contrast: an opening contrast or tension about the thing. Never generic phrases like "it is useful" or "it is part of everyday life". It must still fit many different answers.
-2. Context: the precise setting or field where it is used or found.
-3. Mechanism: a concrete behaviour or how it works, which rules out whole categories of wrong answers.
-4. Limit: what it cannot do or cannot be; it narrows the field strongly.
-5. Snap: a sharp, decisive detail or reversal that makes the answer click. Never a copy-paste encyclopedic definition.
-A good player should find the answer between clue 3 and clue 5, not earlier. A blind solver reads the clues one at a time: if it already guesses the word after clue 1 or clue 2, the riddle is rejected. So clue 1 must be true for at least 20 different things and clue 2 for at least 10: never put in them the most typical feature, material, colour, sound, use or place of the thing. The decisive details go only in clues 4 and 5.
-Rules:
-- Complete, natural English sentences ending with a period. Clues 1 and 2: at most 14 words. Clues 3-5: at most 18 words.
-- Never the hidden word, its forms, words with the same root or its translations (see forbidden_words).
-- No numbers (not even written in words), dates, names of people, brands or works.
-- Place names and chemical formulas only in clues 4 and 5.
-- No puns, rhymes, sound effects or idioms that only work in English: every clue must translate cleanly into Italian, Spanish, Portuguese, French and German with the same meaning and difficulty.
-- No acrostics, no labels followed by a colon, no "think of", no fill-in-the-blank.
-- Only true, well-known facts.
-- The candidates must differ in their angle, not only in their wording.
-cross_lang_safe: true only if the riddle does not depend on wordplay, sounds or untranslatable idioms and holds in all 6 languages.
-concept_id: canonical unique id in capitals, a category prefix plus the English word (format like "OBJ_COMPASS").
-paradox_or_angle: the non-obvious contrast or angle the riddle is built on, in one short sentence.
-If previous_rejections is given, those riddles were rejected for the reasons shown (with the solver's guesses after each clue): avoid the same problems; if they were too easy, make clues 1 and 2 much more general.
-Reply ONLY with JSON: {{"candidates": [{{"concept_id": "...", "target_word": "...", "cross_lang_safe": true, "paradox_or_angle": "...", "clues": ["...", "...", "...", "...", "..."]}}]}}"""
+# Prompt di Andrei (14/12/2026 03:39 Roma), IDENTICO: si sostituiscono solo [PAROLA_IN_INGLESE] e [CONCEPT_ID].
+# Quello in uso è prompt_generazione di enigmi_v3_config.json; questa copia vale solo se il file manca.
+GENERA_RIPIEGO = """Sei Mira, il motore di enigmi di Allusive. Devi generare un enigma a 5 indizi in 6 lingue (IT, EN, ES, PT, FR, DE) per la parola indicata, pensato anche per sfide 1v1 eque tra giocatori di lingue diverse.
+
+Parola target (lingua pivot): [PAROLA_IN_INGLESE] (es. UNIVERSE)
+Concept ID: [CONCEPT_ID] (es. OBJ_UNIVERSE)
+Cross-lang safe: imposta true solo se l'enigma non dipende da giochi di parole, assonanze o idiomi intraducibili e regge in tutte e 6 le lingue.
+
+Compila il JSON seguendo ESATTAMENTE questo ordine di campi:
+1. "concept_id": stringa
+2. "cross_lang_safe": booleano
+3. "paradox_or_angle": una frase breve che esprime il contrasto o l'angolazione non banale della parola
+4. "pivot_en":
+   - "target_word": parola soluzione in inglese
+   - "accepted_answers": lista di sinonimi/varianti accettate in inglese
+   - "clues": lista di ESATTAMENTE 5 indizi brevi e secchi, uno per ruolo:
+     * [1] Tensione / contrasto iniziale (mai frasi generiche come "è utile", "fa parte della vita quotidiana" o "è importante")
+     * [2] Contesto o ambito preciso (immagine netta o collocazione non banale)
+     * [3] Comportamento o meccanismo concreto (esclude categorie sbagliate)
+     * [4] Limite o vincolo (cosa NON può fare/essere o qual è il limite logico/fisico)
+     * [5] Chiusura a scatto (dettaglio netto o ribaltamento finale, MAI una definizione enciclopedica o elenco di parole da dizionario)
+5. "translations": oggetto con chiavi "it", "es", "pt", "fr", "de". Per ciascuna lingua includi:
+   - "target_word": soluzione tradotta
+   - "accepted_answers": lista di sinonimi/varianti accettate in quella lingua
+   - "clues": lista di ESATTAMENTE 5 indizi adattati con lo stesso senso, tono asciutto e lunghezza bilanciata (evitando traduzioni prolisse)
+
+VINCOLI RIGIDI SU OGNI INDIZIO (IN TUTTE LE LINGUE):
+- Massimo 12 parole e massimo 85 caratteri per singolo indizio.
+- Una sola frase secca, senza incisi saggistici o spiegazioni lunghe.
+- Non scrivere mai la parola target, le sue traduzioni, le parole in accepted_answers o le loro radici dentro gli indizi.
+- Vietato creare acrostici con le lettere iniziali dei 5 indizi.
+- Niente parole-spia ovvie o definizioni da enciclopedia nell'ultimo indizio.
+- Nessun carattere spurio o parola fuori lingua.
+
+Rispondi SOLO con il JSON valido."""
+GENERA = "\n".join(CONFIG["prompt_generazione"]) if isinstance(CONFIG.get("prompt_generazione"), list) else (CONFIG.get("prompt_generazione") or GENERA_RIPIEGO)
+
+SPIA = """Word game Allusive. For the hidden word given in each language, list the obvious "spy words": the encyclopedic or dictionary words that would give the answer away at once (typical parts, materials, places, famous associations), at most 8 per language, single words.
+Reply ONLY with JSON: {"it": ["..."], "en": ["..."], "es": ["..."], "pt": ["..."], "fr": ["..."], "de": ["..."]}"""
 
 SOLUTORE = """You are playing a word game in {lingua}. Guess the hidden word (a common noun) from the clues.
 Reply ONLY with JSON: {{"answer": "..."}}: your single best guess in {lingua}, one word or compound noun, without article."""
 
 LOCALIZZA = """You are Mira. Adapt this English riddle of the word game Allusive into {lingua}.
 - Same 5 clues, same order, same roles (contrast, context, mechanism, limit, snap), same facts and same difficulty: natural sentences for a native speaker, not word for word.
-- Each clue about as long as the English one, at most 18 words, ending with a period.
+- Each clue about as long as the English one, at most {max_parole} words and {max_caratteri} characters, ending with a period.
 - In {lingua} the answer is «{parola}»: never use it, its forms ({forme}) or words with the same root.
-- Grammatical gender must not give the answer away: prefer impersonal sentences or generic subjects.
+- Grammatical gender must not give the answer away: no pronoun referring to the answer (he, she, lui, esso, él, dele, il, elle, ihm...); prefer impersonal sentences or generic subjects.
 - Only words and characters of {lingua}: no English or other foreign words, no numbers.
 - accepted_answers: what a {lingua} player may type for the same concept: the word, its plural (for German also the case forms) and at most 3 strict synonyms in common use. No broader or different words.
 If problems is given, a previous version had those problems: fix them.
@@ -101,17 +135,30 @@ def n_parole(s):
 
 
 # ---------------------------------------------------------------- filtro nel codice
-def filtro(p, l, clues, en=None):
+def filtro(p, l, clues, en=None, spia=None):
     """Problemi trovati dal codice: [(indice o None, problema)]. Stessi controlli del semaforo dell'admin
-    (parola o radice negli indizi, numeri, nomi propri presto, caratteri, lunghezza, acrostico) più:
-    indizi 1-2 non prolissi, lunghezza equilibrata con l'inglese, nessuna parola inglese rimasta."""
+    (parola o radice negli indizi, numeri, nomi propri presto, caratteri, acrostico) più: al massimo MAX_PAROLE
+    parole e MAX_CARATTERI caratteri, pronomi che rivelano il genere, parole-spia nell'indizio 5,
+    lunghezza equilibrata con l'inglese, nessuna parola inglese rimasta."""
     if len(clues) != 5 or not all(isinstance(c, str) and c.strip() for c in clues):
         return [(None, f"servono esattamente 5 indizi, ne ha {len(clues)}")]
     per_indizio, generali = v2.controlli_auto(p, l, clues)
     out = [(i, x) for i, xs in sorted(per_indizio.items()) for x in xs] + [(None, g) for g in generali]
-    for i in (0, 1):
-        if n_parole(clues[i]) > MAX_INIZIO:
-            out.append((i, f"indizio {i + 1} prolisso: {n_parole(clues[i])} parole (massimo {MAX_INIZIO})"))
+    out = [(i, x) for i, x in out if not str(x).startswith("troppo lungo")]  # qui vale il limite più stretto
+    for i, c in enumerate(clues):
+        if n_parole(c) > MAX_PAROLE or len(c) > MAX_CARATTERI:
+            out.append((i, f"troppo lungo: {n_parole(c)} parole e {len(c)} caratteri (massimo {MAX_PAROLE} e {MAX_CARATTERI})"))
+        parole = {w.lower() for w in v2.parole_di(c)}
+        if l == "fr":  # in francese «il» è anche impersonale (il faut, il y a): conta solo all'inizio, già nel semaforo
+            parole.discard("il")
+        pron = sorted(parole & PRONOMI.get(l, set()))
+        if pron:
+            out.append((i, "pronome che rivela il genere della soluzione: " + ", ".join(pron) + " (usa una frase impersonale)"))
+    if spia:
+        radici = {v2.radice(w) for w in spia if len(v2.norm(w)) > 3} | {v2.norm(w) for w in spia if v2.norm(w)}
+        trovate = sorted({w for w in v2.parole_di(clues[4]) if v2.norm(w) in radici or any(v2.norm(w).startswith(r) for r in radici if len(r) >= 5)})
+        if trovate:
+            out.append((4, "parola-spia da enciclopedia nell'ultimo indizio: " + ", ".join(trovate)))
     if en:
         for i in range(5):
             a, b = n_parole(clues[i]), n_parole(en[i])
@@ -145,14 +192,60 @@ def solutore(p, l, clues):
 
 
 # ---------------------------------------------------------------- generazione + gate
+def concept_id(p):
+    return (re.sub(r"[^A-Z0-9]+", "_", v2.senza_accenti(p.per_lingua[PIVOT]["parola"]).upper()).strip("_") or "X")
+
+
+def chiama_utente(prompt, temperatura):
+    """Come nella prova di Andrei: un solo messaggio utente (nessun messaggio di sistema), ragionamento acceso."""
+    for i in range(3):
+        try:
+            r = v2._post({"messages": [{"role": "user", "content": prompt}], "temperature": temperatura, "max_tokens": 12000})
+            ch = r["choices"][0]
+            testo = (ch["message"].get("content") or "").strip()
+            if ch.get("finish_reason") == "length" or not testo:
+                raise ValueError("risposta troncata o vuota")
+            return v2._estrai(testo)
+        except ValueError as ex:
+            if i == 2:
+                raise
+            log(f"  risposta illeggibile ({ex}), riprovo")
+
+
 def genera(p, temperatura, rifiuti):
-    utente = {"hidden_word": p.per_lingua[PIVOT]["parola"], "hidden_word_italian": p.per_lingua["it"]["parola"],
-              "category": p.cat, "forbidden_words": sorted({w for l in LINGUE for w in p.accettate(l)})}
-    if rifiuti:
-        utente["previous_rejections"] = rifiuti[-6:]
-    r = v2.chiama(GENERA.format(n=CANDIDATI), json.dumps(utente, ensure_ascii=False), pensa=True, temperatura=temperatura)
-    cand = r.get("candidates") if isinstance(r, dict) else None
-    return [c for c in (cand or []) if isinstance(c, dict)]
+    """Prompt di Andrei (14/12), testo identico: Mira scrive l'enigma intero in 6 lingue in una sola chiamata.
+    I tentativi successivi cambiano solo la temperatura (il testo del prompt non si tocca)."""
+    prompt = GENERA.replace("[PAROLA_IN_INGLESE]", p.per_lingua[PIVOT]["parola"].upper()).replace("[CONCEPT_ID]", concept_id(p))
+    r = chiama_utente(prompt, temperatura)
+    if not isinstance(r, dict) or not isinstance(r.get("pivot_en"), dict):
+        raise ValueError("JSON senza pivot_en")
+    c = {"concept_id": r.get("concept_id"), "cross_lang_safe": r.get("cross_lang_safe"), "paradox_or_angle": r.get("paradox_or_angle"),
+         "target_word": r["pivot_en"].get("target_word"), "clues": r["pivot_en"].get("clues") or [], "lingue": {}}
+    tr = r.get("translations") if isinstance(r.get("translations"), dict) else {}
+    for l in LINGUE:
+        x = r["pivot_en"] if l == PIVOT else (tr.get(l) or {})
+        if not isinstance(x, dict):
+            x = {}
+        c["lingue"][l] = {"clues": [str(y).strip() for y in (x.get("clues") or [])],
+                          "accepted_answers": [str(y).strip() for y in (x.get("accepted_answers") or []) if str(y).strip()],
+                          "spy_words": list(p.spia.get(l, []))}
+    return c
+
+
+def parole_spia(p):
+    """Parole-spia da enciclopedia per lingua, scritte da Mira una volta per parola: il filtro le vieta nell'indizio 5."""
+    try:
+        r = v2.chiama(SPIA, json.dumps({l: p.per_lingua[l]["parola"] for l in LINGUE}, ensure_ascii=False), temperatura=0.1)
+        return {l: [str(w).strip() for w in (r.get(l) or []) if str(w).strip() and " " not in str(w).strip()][:8] for l in LINGUE}
+    except Exception as ex:
+        log(f"  parole-spia non trovate ({ex})")
+        return {}
+
+
+def accetta_risposte(p, l, lista):
+    """Le risposte accettate scritte da Mira (una parola, alfabeto della lingua) si aggiungono alle forme."""
+    extra = [w for w in lista if " " not in w and v2.alfabeto_ok(w, l)][:6]
+    p.per_lingua[l]["accettate"] = sorted(set(p.per_lingua[l]["accettate"]) | set(extra))
 
 
 def gate(p, chiave, c):
@@ -161,7 +254,7 @@ def gate(p, chiave, c):
     c["clues"] = clues
     if c.get("cross_lang_safe") is not True:
         return "cross_lang_safe falso: dipende da giochi di parole o idiomi"
-    prob = filtro(p, PIVOT, clues)
+    prob = filtro(p, PIVOT, clues, spia=(c.get("lingue") or {}).get(PIVOT, {}).get("spy_words"))
     if prob:
         return "filtro: " + "; ".join((f"indizio {i + 1}: " if i is not None else "") + x for i, x in prob)
     k, risposte = solutore(p, PIVOT, clues)
@@ -181,7 +274,8 @@ def localizza(p, l, en):
     for t in range(RESE):
         utente = {"english_clues": en, "problems": problemi} if problemi else {"english_clues": en}
         try:
-            r = v2.chiama(LOCALIZZA.format(lingua=NOMI_EN[l], parola=p.per_lingua[l]["parola"], forme=", ".join(p.accettate(l))),
+            r = v2.chiama(LOCALIZZA.format(lingua=NOMI_EN[l], parola=p.per_lingua[l]["parola"], forme=", ".join(p.accettate(l)),
+                                           max_parole=MAX_PAROLE, max_caratteri=MAX_CARATTERI),
                           json.dumps(utente, ensure_ascii=False), temperatura=0.3 + 0.2 * t)
         except ValueError as ex:
             problemi = [f"risposta illeggibile: {ex}"]
@@ -208,56 +302,58 @@ def fai_parola(voce, avanz):
     if not p.per_lingua[PIVOT]["parola"]:
         rec.update(scartata=True, motivo="manca la parola inglese (lingua pivot)")
         return chiave, rec
+    p.spia = parole_spia(p)
+    rec["parole_spia"] = p.spia
     rifiuti = []
-    for lotto_n in range(LOTTI):
-        log(f"{chiave}: genero {CANDIDATI} candidati (lotto {lotto_n + 1})")
+    for t in range(TENTATIVI):
+        log(f"{chiave}: Mira scrive l'enigma in 6 lingue (tentativo {t + 1})")
         try:
-            cands = genera(p, min(1.0, TEMPERATURA + 0.1 * lotto_n), rifiuti)
+            c = genera(p, min(1.0, TEMPERATURA + AUMENTO_TEMP * t), rifiuti)
         except Exception as ex:
             log(f"  generazione fallita: {ex}")
-            cands = []
-        promossi = []
-        for c in cands:
-            motivo = gate(p, chiave, c)
-            rec["candidati"].append({"lotto": lotto_n + 1, **c, "motivo": motivo})
-            if motivo:
-                log(f"  scartato: {motivo[:160]}")
-                rifiuti.append({"clues": c.get("clues"), "reason": motivo[:300]})
-                report(SCARTI, {"parola": chiave, "concept_id": c.get("concept_id"), "fase": "gate", "motivo": motivo, "clues": c.get("clues")})
-            else:
-                log(f"  PROMOSSO: il solutore indovina all'indizio {c['solutore']['indovina_a']}")
-                promossi.append(c)
-        promossi.sort(key=lambda c: -c["solutore"]["indovina_a"])  # prima i più difficili tra quelli validi
-        for c in promossi:
-            versioni, motivo = {PIVOT: c["clues"]}, None
+            report(SCARTI, {"parola": chiave, "fase": "generazione", "motivo": str(ex)[:300]})
+            continue
+        for l in LINGUE:
+            accetta_risposte(p, l, c["lingue"][l]["accepted_answers"])
+        motivo = gate(p, chiave, c)
+        if not motivo:
+            versioni = {PIVOT: c["clues"]}
             for l in LINGUE:
                 if l == PIVOT:
                     continue
-                clues, motivo = localizza(p, l, c["clues"])
-                if motivo:
-                    motivo = f"localizzazione in {v2.NOMI[l]}: {motivo}"
-                    break
+                clues = c["lingue"][l]["clues"]
+                prob = filtro(p, l, clues, c["clues"], spia=c["lingue"][l]["spy_words"])
+                if prob:  # la lingua che non passa la riscrive Mira dall'inglese, coi problemi trovati
+                    log(f"  {v2.NOMI[l]}: " + "; ".join(x for _, x in prob)[:160] + " → riscrivo")
+                    clues, m = localizza(p, l, c["clues"])
+                    if m:
+                        motivo = f"localizzazione in {v2.NOMI[l]}: {m}"
+                        break
                 versioni[l] = clues
-            if motivo:
-                log(f"  {motivo[:200]}")
-                report(SCARTI, {"parola": chiave, "concept_id": c.get("concept_id"), "fase": "localizzazione", "motivo": motivo, "clues": c["clues"]})
-                continue
-            k = c["solutore"]["indovina_a"]
-            rec.update(scartata=False, completo=True, portata="internazionale",
-                       motivoPortata="v3: solutore cieco promosso, localizzato in 6 lingue senza problemi del filtro",
-                       concept_id=c.get("concept_id"), target_word=c.get("target_word"), cross_lang_safe=True,
-                       paradox_or_angle=c.get("paradox_or_angle"), indovina_a=k,
-                       difficolta={3: "easy", 4: "normal"}.get(k, "hard"),
-                       parole_per_lingua={l: p.per_lingua[l] for l in LINGUE},
-                       versioni={l: {"indizi": versioni[l], "tipi": ["fatto"] * 5, "ruoli": RUOLI} for l in LINGUE})
-            for l in LINGUE:
-                try:
-                    rec["versioni"][l]["spiegazioni"] = v2.spiegazioni(p, l, versioni[l], ["fatto"] * 5)
-                except Exception as ex:
-                    log(f"  spiegazioni {l}: {ex}")
-            return chiave, rec
+        rec["candidati"].append({"tentativo": t + 1, **{k: v for k, v in c.items() if k != "lingue"}, "motivo": motivo})
+        if motivo:
+            log(f"  scartato: {motivo[:200]}")
+            rifiuti.append({"clues_en": c.get("clues"), "motivo": motivo[:300]})
+            report(SCARTI, {"parola": chiave, "concept_id": c.get("concept_id"), "fase": "localizzazione" if motivo.startswith("localizzazione") else "gate",
+                            "motivo": motivo, "clues": c.get("clues")})
+            continue
+        k = c["solutore"]["indovina_a"]
+        log(f"  PROMOSSO: il solutore indovina all'indizio {k}")
+        rec.update(scartata=False, completo=True, portata="internazionale",
+                   motivoPortata="v3: solutore cieco promosso, 6 lingue senza problemi del filtro",
+                   concept_id=c.get("concept_id") or concept_id(p), target_word=c.get("target_word"), cross_lang_safe=True,
+                   paradox_or_angle=c.get("paradox_or_angle"), indovina_a=k,
+                   difficolta={3: "easy", 4: "normal"}.get(k, "hard"),
+                   parole_per_lingua={l: p.per_lingua[l] for l in LINGUE},
+                   versioni={l: {"indizi": versioni[l], "tipi": ["fatto"] * 5, "ruoli": RUOLI} for l in LINGUE})
+        for l in LINGUE:
+            try:
+                rec["versioni"][l]["spiegazioni"] = v2.spiegazioni(p, l, versioni[l], ["fatto"] * 5)
+            except Exception as ex:
+                log(f"  spiegazioni {l}: {ex}")
+        return chiave, rec
     rec.update(scartata=True, completo=False,
-               motivo=f"nessun candidato valido dopo {LOTTI} lotti: " + "; ".join(r["reason"][:80] for r in rifiuti[-3:]))
+               motivo=f"nessun enigma valido dopo {TENTATIVI} tentativi: " + "; ".join(r["motivo"][:80] for r in rifiuti[-3:]))
     return chiave, rec
 
 
