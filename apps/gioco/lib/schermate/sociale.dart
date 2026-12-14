@@ -231,9 +231,12 @@ class _SchermataAttivitaState extends State<SchermataAttivita> with RipresaLettu
                         onRefresh: _carica,
                         child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 6, 16, 20), children: [
                           if (_errore != null) ErroreCaricamento(_errore!, riprova: _carica),
-                          if (_l!.isEmpty && _errore == null)
+                          if (_l!.isEmpty && _errore == null) ...[
                             Text(tr('Ancora niente: quando i tuoi amici trovano parole, vincono duelli o entrano in un club, lo vedi qui.'),
                                 style: TextStyle(color: kSmorto)),
+                            const SizedBox(height: 12),
+                            Text(tr('Trascina verso il basso per aggiornare.'), style: const TextStyle(color: kTesto)),
+                          ],
                           for (final x in _l!)
                             ListTile(
                               contentPadding: EdgeInsets.zero,
