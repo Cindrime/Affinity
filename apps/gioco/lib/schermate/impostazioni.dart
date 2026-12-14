@@ -115,6 +115,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
           Padding(padding: const EdgeInsets.fromLTRB(20, 18, 20, 8), child: Text(tr('Lingua'), style: serif(20))),
           for (final l in Lingua.supportate)
             ListTile(
+              selected: l == Lingua.codice.value,
               title: Text(Lingua.nomi[l]!, style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
               subtitle: Lingua.beta.contains(l) ? const Text('beta', style: TextStyle(color: kSmorto, fontSize: 12)) : null,
               trailing: l == Lingua.codice.value ? const Icon(Icons.check, color: kOro) : null,
@@ -136,7 +137,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
           child: SafeArea(
             child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
               TestataScena(arte: 'osservatorio', child: Row(children: [
-                IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+                IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
                 Expanded(child: Text(tr('Impostazioni'), style: serif(24))),
               ])),
               const SizedBox(height: 6),
