@@ -21,6 +21,9 @@ import 'partita.dart';
 import '../servizi/contenuti_lingua.dart';
 import '../servizi/lingua.dart';
 
+part '../widget/modalita/record_lampo.dart';
+part '../widget/modalita/arena_duello.dart';
+
 void _avviso(BuildContext context, String t, {bool errore = false}) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(t),
       backgroundColor: errore ? const Color(0xFF5A1F2A) : const Color(0xFF241C3A),
@@ -80,67 +83,6 @@ Future<void> giocaLampo(BuildContext context, Gioco g) async {
           migliore: m.recordLampo, incompleta: uscito && giocate < enigmi),
     ) == true;
   }
-}
-
-/// Riepilogo di una sessione Lampo: punti, record personale e record degli amici.
-class _FineLampo extends StatelessWidget {
-  final Gioco gioco;
-  final int punti, trovate, giocate, migliore;
-  /// Monete del bonus Lampo (tempo avanzato e serie), oltre a quelle di ogni parola: prima non si vedevano (QA 7/12).
-  final int moneteLampo;
-  final bool record, incompleta;
-  const _FineLampo({required this.gioco, this.moneteLampo = 0, required this.punti, required this.trovate, required this.giocate,
-      required this.record, required this.migliore, required this.incompleta});
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-        backgroundColor: const Color(0xFF14102C),
-        icon: const Icon(Icons.bolt_rounded, color: Color(0xFFFFD978), size: 44),
-        title: Text(record ? tr('Nuovo record!') : tr('Sessione finita'), style: serif(22), textAlign: TextAlign.center),
-        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(trN(punti, '{n} punto', '{n} punti'), style: serif(34, color: kOroChiaro)),
-          Text(tr('{trovate} trovate su {giocate}{testo}', {'trovate': trovate, 'giocate': giocate, 'testo': incompleta ? tr(' (sessione interrotta)') : ''}), style: const TextStyle(color: kSmorto)),
-          if (moneteLampo > 0) ...[
-            const SizedBox(height: 4),
-            Text(tr('Bonus Lampo per velocità e serie: +{monete} monete', {'monete': moneteLampo}), textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
-          ],
-          const SizedBox(height: 6),
-          Text(tr('Il tuo record: {migliore}', {'migliore': migliore}), style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
-          if (gioco.account.registrato) ...[
-            const SizedBox(height: 14),
-            FutureBuilder<(Map<String, dynamic>?, String?)>(
-              future: gioco.account.acc('lampo-amici'),
-              builder: (c, snap) {
-                final amici = [for (final x in snap.data?.$1?['amici'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
-                if (snap.connectionState != ConnectionState.done) {
-                  return const SizedBox(height: 24, width: 24, child: CircularProgressIndicator(strokeWidth: 2, color: kOro));
-                }
-                if (amici.isEmpty) return Text(tr('Quando i tuoi amici giocano a Lampo, qui vedi i loro record.'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 12.5));
-                final righe = [...amici, {'nick': 'Tu', 'record': migliore, 'io': true}]
-                  ..sort((a, b) => (b['record'] as num).compareTo(a['record'] as num));
-                return Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text(tr('Record degli amici'), style: TextStyle(color: kOro, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  for (final (i, x) in righe.take(6).indexed)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: Row(children: [
-                        SizedBox(width: 24, child: Text('${i + 1}.', style: const TextStyle(color: kSmorto))),
-                        Expanded(child: Text(x['io'] == true ? 'Tu' : '@${x['nick']}',
-                            style: TextStyle(color: x['io'] == true ? kOroChiaro : kTesto, fontWeight: x['io'] == true ? FontWeight.w800 : FontWeight.w500))),
-                        Text('${x['record']}', style: const TextStyle(color: kTesto)),
-                      ]),
-                    ),
-                ]);
-              },
-            ),
-          ],
-        ])),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Esci'))),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Altra sessione'))),
-        ],
-      );
 }
 
 // ---------------------------------------------------------------- idea 6: allenamento sui punti deboli
@@ -924,106 +866,6 @@ class _SchermataDuelloState extends State<SchermataDuello> {
           ),
         ),
       );
-}
-
-/// Arena centrale: la scelta del duello resta leggibile anche prima del matchmaking.
-class _ArenaDuello extends StatelessWidget {
-  final bool amichevole, classificata;
-  final int abilita;
-  const _ArenaDuello({required this.classificata, required this.amichevole, required this.abilita});
-
-  @override
-  Widget build(BuildContext context) => Container(
-        constraints: BoxConstraints(minHeight: 105 + MediaQuery.textScalerOf(context).scale(140)),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(26),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF482381), Color(0xFF18295C), Color(0xFF30144D)],
-          ),
-          border: Border.all(color: kOroChiaro, width: 1.4),
-          boxShadow: const [BoxShadow(color: Color(0x775F32B0), blurRadius: 28, spreadRadius: 2)],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(25),
-          child: Stack(children: [
-            Positioned.fill(child: Image.asset(kImgArte('anfiteatro'), fit: BoxFit.cover)),
-            const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                colors: [Color(0xBD101225), Color(0x42161A35), Color(0xDE101225)])))),
-            const Positioned(top: -55, right: -25, child: _DuelloAnello(dimensione: 210)),
-            const Positioned(bottom: -80, left: -45, child: _DuelloAnello(dimensione: 220)),
-            Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(children: [
-                Text(amichevole ? tr('ARENA AMICHEVOLE') : classificata ? tr('ARENA CLASSIFICATA') : tr('ARENA CLASSICA'),
-                    style: const TextStyle(color: kCiano, letterSpacing: 2.4, fontSize: 11, fontWeight: FontWeight.w900)),
-                const SizedBox(height: 12),
-                Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                  _Duellante(emblema: Emblema.scudo, nome: tr('TU'), colore: kOroChiaro),
-                  TweenAnimationBuilder<double>(
-                    tween: Tween(begin: MediaQuery.disableAnimationsOf(context) ? 1.0 : .5, end: 1),
-                    duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 900),
-                    builder: (_, v, child) => Transform.scale(scale: v, child: child),
-                    child: Container(
-                      width: 58,
-                      height: 58,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(colors: [Color(0xFFFFF1BC), Color(0xFFDF8B45), Color(0xFF613084)]),
-                        boxShadow: [BoxShadow(color: Color(0xAADD9BFF), blurRadius: 24, spreadRadius: 3)],
-                      ),
-                      child: const SigilloStellare(Emblema.arena, kOroChiaro, 46),
-                    ),
-                  ),
-                  _Duellante(emblema: Emblema.scudo, nome: tr('RIVALE'), colore: kCiano),
-                ]),
-                const SizedBox(height: 12),
-                Text(tr('Stesso enigma · una sola parola vincente'), style: serif(17, color: kTesto), textAlign: TextAlign.center),
-                const SizedBox(height: 4),
-                // lo stesso numero della classifica «Classificata 1v1» (rating dei duelli sul server),
-                // non l'abilità stimata dalle partite in solitaria
-                Text(amichevole ? tr('Sfida fra amici · nessun punto classificata')
-                    : classificata ? tr('Rating classificata {abilita} · sfida in tempo reale', {'abilita': abilita})
-                    : tr('Classica online · il rating classificata non cambia'),
-                    style: const TextStyle(color: kOroChiaro, fontSize: 12.5, fontWeight: FontWeight.w600)),
-              ]),
-            ),
-          ]),
-        ),
-      );
-}
-
-class _DuelloAnello extends StatelessWidget {
-  final double dimensione;
-  const _DuelloAnello({required this.dimensione});
-  @override
-  Widget build(BuildContext context) => Container(
-        width: dimensione,
-        height: dimensione,
-        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0x668DEAFF), width: 2),
-            boxShadow: const [BoxShadow(color: Color(0x443DD3FF), blurRadius: 24)]),
-      );
-}
-
-class _Duellante extends StatelessWidget {
-  final Emblema emblema;
-  final String nome;
-  final Color colore;
-  const _Duellante({required this.emblema, required this.nome, required this.colore});
-  @override
-  Widget build(BuildContext context) => Column(children: [
-        Container(
-          width: 68,
-          height: 68,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF191439), border: Border.all(color: colore, width: 2),
-              boxShadow: [BoxShadow(color: colore.withValues(alpha: .5), blurRadius: 18)]),
-          padding: const EdgeInsets.all(11), child: SigilloStellare(emblema, colore, 44),
-        ),
-        const SizedBox(height: 5),
-        Text(nome, style: TextStyle(color: colore, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.8)),
-      ]);
 }
 
 /// Sopra la partita: l'avversario in diretta (aggiornato ogni 2 secondi).
