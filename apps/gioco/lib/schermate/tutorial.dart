@@ -20,6 +20,7 @@ class SchermataTutorial extends StatefulWidget {
 }
 
 class _SchermataTutorialState extends State<SchermataTutorial> {
+  bool _vuoto = false;
   late final Enigma _e;
   int _passo = 0, _indizi = 1;
   String _scritto = '';
@@ -33,7 +34,12 @@ class _SchermataTutorialState extends State<SchermataTutorial> {
     super.initState();
     final facili = g.catalogo.liberi.where((e) => !e.parola.contains(' ') && Progressi.valoreDifficolta(g.difficoltaDi(e)) <= 850).toList()
       ..sort((a, b) => a.id.compareTo(b.id));
-    _e = g.prossimoSolo ?? (facili.isNotEmpty ? facili.first : g.catalogo.base.first);
+    final candidato = g.prossimoSolo ?? facili.firstOrNull ?? g.catalogo.base.firstOrNull;
+    if (candidato == null) {
+      _vuoto = true;
+      return;
+    }
+    _e = candidato;
   }
 
   // Le battute di Surrexi, una per passo
@@ -89,6 +95,12 @@ class _SchermataTutorialState extends State<SchermataTutorial> {
 
   @override
   Widget build(BuildContext context) {
+    if (_vuoto) {
+      return Scaffold(body: SafeArea(child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text(tr('Catalogo non disponibile.')),
+        TextButton(onPressed: () => Navigator.maybePop(context), child: Text(tr('Indietro'))),
+      ]))));
+    }
     final gioca = _passo >= 1 && _passo <= 3;
     return Scaffold(
       body: Cosmo(scena: 'atlante', 
@@ -98,6 +110,7 @@ class _SchermataTutorialState extends State<SchermataTutorial> {
               alignment: Alignment.centerRight,
               child: TextButton(onPressed: _fine, child: Text(tr('Salta'), style: TextStyle(color: kSmorto))),
             ),
+            Expanded(child: ListView(key: ValueKey(_passo), children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -124,18 +137,17 @@ class _SchermataTutorialState extends State<SchermataTutorial> {
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
                   child: Text('${i + 1}. ${_e.indizi[i]}', style: const TextStyle(color: kOroTitolo, fontSize: 16, height: 1.3)),
                 ),
-              Expanded(
-                child: ListView(padding: const EdgeInsets.symmetric(horizontal: 24), children: [
                   for (final (w, p) in _tentativi)
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 3),
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 3),
                       child: Row(children: [
                         Expanded(child: Text(w, style: const TextStyle(color: kTesto, fontSize: 16))),
                         Text(formattaPct(p), style: TextStyle(color: coloreAffinita(p), fontWeight: FontWeight.w800)),
                       ]),
                     ),
-                ]),
-              ),
+            ],
+            ])),
+            if (gioca) ...[
               if (_passo == 3 && _indizi < _e.indizi.length)
                 TextButton.icon(
                   onPressed: () => setState(() => _indizi++),
@@ -149,8 +161,8 @@ class _SchermataTutorialState extends State<SchermataTutorial> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
                     color: const Color(0xFF110E26), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF8A7049))),
-                child: Text(_scritto.isEmpty ? tr('Scrivi una parola…') : _scritto,
-                    style: TextStyle(color: _scritto.isEmpty ? const Color(0xFF8D86AB) : kTesto, fontSize: 18)),
+                child: SingleChildScrollView(scrollDirection: Axis.horizontal, reverse: true, child: Text(_scritto.isEmpty ? tr('Scrivi una parola…') : _scritto,
+                    style: TextStyle(color: _scritto.isEmpty ? const Color(0xFF8D86AB) : kTesto, fontSize: 18))),
               ),
               Padding(
                 padding: const EdgeInsets.all(8),
@@ -166,7 +178,6 @@ class _SchermataTutorialState extends State<SchermataTutorial> {
               if (_trovata && _passo == 4 && g.catalogo.solo.contains(_e.id))
                 Flexible(child: FittedBox(fit: BoxFit.scaleDown,
                   child: MappaSolo(semi: g.semiCostellazioniSolo, completate: g.soloRisolti))),
-              const Spacer(),
               Padding(
                 padding: const EdgeInsets.all(20),
                 child: PulsanteOro(
