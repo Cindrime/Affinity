@@ -88,6 +88,8 @@ class _SchermataHomeState extends State<SchermataHome> {
     final r = await g.server.get(via, attesa: const Duration(seconds: 6));
     return (stato: r.statusCode, dati: r.bodyBytes);
   });
+  static const _guidaBarra = 'affinity-guida-barra';
+  bool _mostraGuida = false;
   final _elenco = ScrollController();
   String? _percorsoInScena;
 
@@ -448,6 +450,11 @@ class _SchermataHomeState extends State<SchermataHome> {
       Notifiche.apertura.addListener(_toccoLocale);
       _prontaPerNotifiche = true;
       _toccoLocale();
+      if (mounted && ModalRoute.of(context)?.isCurrent == true &&
+          _percorsoInScena == null && g.prefs.getBool(_guidaBarra) != true) {
+        setState(() => _mostraGuida = true);
+        await g.prefs.setBool(_guidaBarra, true);
+      }
     });
     g.scaricaDifficolta();
     g.aggiornaCategorie();
@@ -824,6 +831,18 @@ class _SchermataHomeState extends State<SchermataHome> {
                       onTap:() => _apri(SchermataTorneoOnline(gioco:g,id:torneo['id'].toString())),
                     ))),
                   if (riprendiSolo != null) riprendiSolo,
+                  if (_mostraGuida)
+                    Pannello(child: Row(key: const ValueKey('guida-barra'), children: [
+                      Expanded(child: Text(tr('{home} per tornare qui, {modi} per scegliere come giocare, {shop} per gli acquisti e {club} per giocare insieme.', {
+                        'home': tr('Home'), 'modi': tr('Modalità'),
+                        'shop': tr('Shop'), 'club': tr('Club'),
+                      }))),
+                      IconButton(
+                        tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                        onPressed: () => setState(() => _mostraGuida = false),
+                        icon: const Icon(Icons.close),
+                      ),
+                    ])),
                   FraseInHome(FraseGiorno(g.prefs, (via) async {
                     final r = await g.server.get(via, attesa: const Duration(seconds: 6));
                     return (stato: r.statusCode, dati: r.bodyBytes);
