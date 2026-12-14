@@ -21,6 +21,15 @@ Scrivi SOLO le parole dell'elenco che hanno un legame di SIGNIFICATO con la paro
 Formato: parola|punteggio , una per riga, nello stesso ordine dell'elenco. Se nessuna parola ha un legame scrivi solo: -"""
 sol = json.load(open(os.path.join(D, 'soluzioni.json')))
 voc = {l: [w for w in open(os.path.join(D, f'vocabolario-{l}.txt'), encoding='utf8').read().split('\n') if re.fullmatch(r"[^\W\d_][\w'’ -]{0,40}", w)] for l in LINGUE}
+# ELENCO=elenco.json.gz (vicine_pod.py): invece di tutto il vocabolario, le parole più vicine a ogni soluzione, per fasce di
+# vicinanza (prime FASCIA per tutte le soluzioni, poi le successive). Uscita in vicine.jsonl.
+ELENCO = os.environ.get('ELENCO')
+if ELENCO:
+    import gzip
+    EL = json.load(gzip.open(os.path.join(D, ELENCO), 'rt', encoding='utf8'))
+    sol = {l: [s for s in sol.get(l, []) if s in EL.get(l, {})] for l in LINGUE}
+USCITA = 'vicine.jsonl' if ELENCO else 'tutte.jsonl'
+def parole(l, s): return EL[l][s] if ELENCO else voc[l]
 lock = threading.Lock()
 def chiama(sis, msg, maxt):
     body = {"model": "mira-base", "messages": [{"role": "system", "content": sis}, {"role": "user", "content": msg}],
@@ -30,14 +39,14 @@ def chiama(sis, msg, maxt):
     return re.sub(r"<think>.*?</think>", "", t, flags=re.S)
 fatti = set()
 try:
-    for r in open(os.path.join(cart, 'tutte.jsonl')):
+    for r in open(os.path.join(cart, USCITA)):
         try: d = json.loads(r); fatti.add((d['l'], d['s'], d['a']))
         except Exception: pass
 except FileNotFoundError: pass
-fo = open(os.path.join(cart, 'tutte.jsonl'), 'a')
+fo = open(os.path.join(cart, USCITA), 'a')
 def lotto(l, s, a):
     def f():
-        ws = voc[l][a:a + LOTTO]; dentro = set(ws); ris = {}
+        ws = parole(l, s)[a:a + LOTTO]; dentro = set(ws); ris = {}
         for riga in chiama(SIS.format(lingua=NOMI[l]), f"PAROLA NASCOSTA: {s.upper()}\nElenco:\n" + "\n".join(ws), 1200).splitlines():
             p = [x.strip() for x in riga.strip().strip('-*• ').split('|')]
             if len(p) >= 2 and p[0].lower() in dentro and re.fullmatch(r"\d{1,3}", p[1]): ris[p[0].lower()] = min(100, int(p[1]))
@@ -50,9 +59,9 @@ def uno(x):
         except Exception as e: print("errore", e, flush=True); time.sleep(5)
     n[0] += 1
     if n[0] % 200 == 0: print(f"{n[0]} lotti {time.time()-t0:.0f}s", flush=True)
-massimo = max(len(v) for v in voc.values())
+massimo = max(len(parole(l, s)) for l in LINGUE for s in sol.get(l, [])) if ELENCO else max(len(v) for v in voc.values())
 for inizio in range(0, massimo, FASCIA):
-    lav = [lotto(l, s, a) for l in LINGUE for s in sol.get(l, []) for a in range(inizio, min(inizio + FASCIA, len(voc[l])), LOTTO)
+    lav = [lotto(l, s, a) for l in LINGUE for s in sol.get(l, []) for a in range(inizio, min(inizio + FASCIA, len(parole(l, s))), LOTTO)
            if (l, s, a) not in fatti]
     print(f"fascia {inizio}-{inizio + FASCIA}: {len(lav)} lotti", flush=True)
     with ThreadPoolExecutor(PAR) as p: list(p.map(uno, lav))
