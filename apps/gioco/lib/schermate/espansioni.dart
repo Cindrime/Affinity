@@ -335,11 +335,14 @@ class _CartaEspansione extends StatelessWidget {
     final taglia = (dati['taglia'] ?? 'piccolo').toString();
     final (_, segno, colore) = _copertina(taglia);
     final scena=_arteAlbum(dati);
+    final prezzo = dati['prezzoMonete'];
+    final costo = prezzo is num && prezzo.isFinite ? prezzo.toInt() : 0;
+    final apri = dati['possiede'] == true || costo > 0 ? onTap : null;
     return Semantics(
       button: true,
-      enabled: onTap != null,
+      enabled: apri != null,
       child: GestureDetector(
-        onTap: onTap,
+        onTap: apri,
         child: Container(
           width: MediaQuery.textScalerOf(context).scale(176).clamp(176.0, 270.0),
           padding: const EdgeInsets.all(14),
@@ -364,7 +367,9 @@ class _CartaEspansione extends StatelessWidget {
             const SizedBox(height: 8),
             dati['possiede'] == true
                 ? Text(tr('GIOCA ›'), style: TextStyle(color: kCiano, fontWeight: FontWeight.w900))
-                : Monete((dati['prezzoMonete'] as num? ?? 0).toInt(), dimensione: 15),
+                : costo > 0
+                    ? Monete(costo, dimensione: 15)
+                    : Text(tr('Prezzo non disponibile'), style: const TextStyle(color: kSmorto)),
           ]),
         ),
       ),
