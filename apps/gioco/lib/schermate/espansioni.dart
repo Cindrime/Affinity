@@ -313,14 +313,14 @@ class _EspansioniNegozioState extends State<EspansioniNegozio> {
             ]),
           )
         else
-          SizedBox(
-            height: 198 + 94 * (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0, 3),
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: _pacchetti.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 10),
-              itemBuilder: (_, i) => _CartaEspansione(dati: _pacchetti[i], onTap: _occupato ? null : () => _apri(_pacchetti[i])),
-            ),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              for (final p in _pacchetti) ...[
+                if (p != _pacchetti.first) const SizedBox(width: 10),
+                _CartaEspansione(dati: p, onTap: _occupato ? null : () => _apri(p)),
+              ],
+            ]),
           ),
       ]);
 }
@@ -335,34 +335,38 @@ class _CartaEspansione extends StatelessWidget {
     final taglia = (dati['taglia'] ?? 'piccolo').toString();
     final (_, segno, colore) = _copertina(taglia);
     final scena=_arteAlbum(dati);
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 176,
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          image: DecorationImage(image: AssetImage(kImgArte(scena)), fit: BoxFit.cover, colorFilter: const ColorFilter.mode(Color(0x8B121027), BlendMode.srcATop)),
-          border: Border.all(color: colore, width: 1.3),
-          boxShadow: [BoxShadow(color: colore.withValues(alpha: .3), blurRadius: 16)],
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            SigilloStellare(segno, colore, 38),
-            const Spacer(),
-            Text(taglia.toUpperCase(), style: TextStyle(color: colore, fontSize: Scala.minima, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: MediaQuery.textScalerOf(context).scale(176).clamp(176.0, 270.0),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            image: DecorationImage(image: AssetImage(kImgArte(scena)), fit: BoxFit.cover, colorFilter: const ColorFilter.mode(Color(0x8B121027), BlendMode.srcATop)),
+            border: Border.all(color: colore, width: 1.3),
+            boxShadow: [BoxShadow(color: colore.withValues(alpha: .3), blurRadius: 16)],
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              SigilloStellare(segno, colore, 38),
+              const SizedBox(width: 4),
+              Expanded(child: Text(tr(taglia).toUpperCase(), textAlign: TextAlign.end, style: TextStyle(color: colore, fontSize: Scala.minima, fontWeight: FontWeight.w900, letterSpacing: 1.4))),
+            ]),
+            FiguraAtlante(identita:_identitaAlbum(dati), accese:List.filled(7,true), altezza:34),
+            Text((dati['titolo'] ?? tr('Nuova costellazione')).toString(), maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: serif(19, color: kTesto)),
+            const SizedBox(height: 4),
+            Text(((dati['numeroEnigmi'] as num?)?.toInt() ?? (dati['enigmi'] as List? ?? const []).length).toString() + (dati['racconto'] is Map ? tr(' tappe narrative · ricordo finale') : tr(' enigmi da esplorare')),
+                style: const TextStyle(color: kTesto, fontSize: 12)),
+            const SizedBox(height: 8),
+            dati['possiede'] == true
+                ? Text(tr('GIOCA ›'), style: TextStyle(color: kCiano, fontWeight: FontWeight.w900))
+                : Monete((dati['prezzoMonete'] as num? ?? 0).toInt(), dimensione: 15),
           ]),
-          Expanded(child: FiguraAtlante(identita:_identitaAlbum(dati), accese:List.filled(7,true), altezza:34)),
-          Text((dati['titolo'] ?? tr('Nuova costellazione')).toString(), maxLines: 2, overflow: TextOverflow.ellipsis,
-              style: serif(19, color: kTesto)),
-          const SizedBox(height: 4),
-          Text(((dati['numeroEnigmi'] as num?)?.toInt() ?? (dati['enigmi'] as List? ?? const []).length).toString() + (dati['racconto'] is Map ? tr(' tappe narrative · ricordo finale') : tr(' enigmi da esplorare')),
-              style: const TextStyle(color: kTesto, fontSize: 12)),
-          const SizedBox(height: 8),
-          dati['possiede'] == true
-              ? Text(tr('GIOCA ›'), style: TextStyle(color: kCiano, fontWeight: FontWeight.w900))
-              : Monete((dati['prezzoMonete'] as num? ?? 0).toInt(), dimensione: 15),
-        ]),
+        ),
       ),
     );
   }
