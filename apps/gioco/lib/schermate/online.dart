@@ -42,7 +42,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
       _carica = true;
       _errore = null;
     });
-    if (_tipo == 'rivali') return;
+    if (_tipo == 'rivali' || (!widget.gioco.account.registrato && widget.prova == null)) return;
     final tipo = _tipo, ambito = _ambito;
     if (widget.prova != null) {
       setState(() {
@@ -63,6 +63,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
   Widget _scelta(String valore, String testo, String attuale, void Function(String) cambia) => Padding(
         padding: const EdgeInsets.only(right: 8),
         child: ChoiceChip(
+          materialTapTargetSize: MaterialTapTargetSize.padded,
           label: Text(testo, style: const TextStyle(fontFamily: 'AffinitySans', fontFamilyFallback: ['Apple Color Emoji', 'Noto Color Emoji'])),
           selected: attuale == valore,
           selectedColor: kOro,
@@ -90,7 +91,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
           child: Column(children: [
             Intestazione(gioco: g, titolo: tr('Classifica')),
             SizedBox(
-              height: 46,
+              height: 52,
               child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [
                 _scelta('livello', tr('Abilità enigmi'), _tipo, (v) => _tipo = v),
                 _scelta('settimana', tr('Settimana'), _tipo, (v) => _tipo = v),
@@ -99,7 +100,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
               ]),
             ),
             SizedBox(
-              height: 46,
+              height: 52,
               child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [
                 _scelta('tutti', tr('🌍 Tutti'), _ambito, (v) => _ambito = v),
                 _scelta('amici', tr('👥 Amici'), _ambito, (v) => _ambito = v),
@@ -116,7 +117,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
             else
               Expanded(
                 child: _carica
-                    ? const Center(child: CircularProgressIndicator(color: kOro))
+                    ? Center(child: CircularProgressIndicator(color: kOro, semanticsLabel: tr('Classifica')))
                     : _errore != null
                         ? ErroreCaricamento(_errore!, riprova: _aggiorna)
                         : lista.isEmpty
@@ -273,7 +274,7 @@ class _SchermataTorneoState extends State<SchermataTorneo> {
                       : ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 20), children: [
                           TorneiOnline(gioco: g),
                           TorneoSerale(gioco: g),
-                          Text(tr('Torneo del weekend'), style: serif(21, color: kOroTitolo)),
+                          Semantics(header: true, child: Text(tr('Torneo del weekend'), style: serif(21, color: kOroTitolo))),
                           const SizedBox(height: 8),
                           if (d == null)
                             _errore != null ? ErroreCaricamento(_errore!, riprova: _aggiorna)
