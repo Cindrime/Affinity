@@ -273,11 +273,14 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     if (mounted) setState(() {});
   }
 
-  Widget _riga(List<Widget> figli) => SizedBox(
+  Widget _riga<T>(List<T> elementi, Widget Function(T) crea) => SizedBox(
         height: 90 + MediaQuery.textScalerOf(context).scale(80),
-        child: ListView(scrollDirection: Axis.horizontal, children: [
-          for (final f in figli) Padding(padding: const EdgeInsets.only(right: 10), child: f),
-        ]),
+        child: ListView.builder(
+          scrollDirection: Axis.horizontal,
+          itemCount: elementi.length,
+          itemBuilder: (_, i) => Padding(
+              padding: const EdgeInsets.only(right: 10), child: crea(elementi[i])),
+        ),
       );
 
   String _stato(String id, int prezzo, bool inUso) => inUso
@@ -575,12 +578,10 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                 if (_reparto == 2) ...[
                 SkinPersonaggi(pr: pr, cambiato: () => setState(() {})),
                 _sezione(tr('Skin dell\'orbe')),
-                _riga([
-                  for (final k in SkinOrbe.tutte)
-                    _Oggetto(
+                _riga(SkinOrbe.tutte, (k) => _Oggetto(
                       anteprima: k.id == 'classico'
                           ? ClipOval(child: Image.asset(k.trama, width: 70, height: 70, fit: BoxFit.cover))
-                          : Image.asset(k.immagine, width: 80, height: 70, fit: BoxFit.contain),
+                          : Image.asset(k.immagine, cacheWidth: (80 * MediaQuery.devicePixelRatioOf(context)).ceil(), width: 80, height: 70, fit: BoxFit.contain),
                       nome: k.nome,
                       stato: _stato(k.id, k.prezzo, pr.skin == k.id),
                       prezzo: !pr.posseduti.contains(k.id) && k.prezzo > 0,
@@ -590,12 +591,9 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                         prezzo: k.prezzo > 0 && !pr.posseduti.contains(k.id) ? k.prezzo : null,
                         usa: () => _aspetto(k.id, k.prezzo, tr('Skin {nome}', {'nome': k.nome}), () => pr.skin = k.id),
                       ),
-                    ),
-                ]),
+                    )),
                 _sezione(tr('Sfondi')),
-                _riga([
-                  for (final f in SfondoGioco.tutti)
-                    _Oggetto(
+                _riga(SfondoGioco.tutti, (f) => _Oggetto(
                       anteprima: ClipRRect(
                           borderRadius: BorderRadius.circular(10), child: Image.asset(f.anteprima, width: 52, height: 76, fit: BoxFit.cover)),
                       nome: f.nome,
@@ -607,8 +605,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                         prezzo: f.prezzo > 0 && !pr.posseduti.contains(f.id) ? f.prezzo : null,
                         usa: () => _aspetto(f.id, f.prezzo, tr('Sfondo {nome}', {'nome': f.nome}), () => pr.sfondo = f.id),
                       ),
-                    ),
-                ]),
+                    )),
                 _sezione(tr('Cornici avatar')),
                 GridView.count(
                   crossAxisCount: 3,

@@ -136,3 +136,4 @@ Ogni idea ha una risposta; le approvate sono ora voci in `CODA_2.md` (143 e segu
 - 166 risolta nella 226 · I campi del recupero password gestiscono il proprio ciclo di vita fino alla chiusura del dialogo. Il test della #701 ora passa in nuovo_benvenuto_test.dart, compreso il ritorno alla Home dopo la reimpostazione simulata.
 - Ripasso 221–230 · fine.dart · Aggiungere un’anteprima del messaggio di condivisione per controllare cosa vedranno gli amici prima di inviarlo.
 - Ripasso 231–240 · posta.dart · Aggiungere un filtro per le lettere non lette, lasciando il premio giornaliero sempre raggiungibile.
+- Ripasso 241–250 · In negozio.dart le anteprime orizzontali ora sono create a richiesta. Propongo una misura separata per le griglie di cornici con testo ingrandito, prima di cambiare il modo in cui scorrono.
