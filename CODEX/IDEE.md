@@ -67,6 +67,8 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
 
 - [14/12/2026 07:04 UTC] 087 parziale. Account registrato in francese, 320×568 al 130%. La riga «Ultimo salvataggio» in `apps/gioco/lib/widget/pannello_account.dart` supera di 108 punti lo spazio disponibile e il valore si riduce a larghezza zero. Serve una voce sul componente condiviso per disporre etichetta e valore su due righe. Riproduzione nel test 087 disabilitato con skip. Su tablet le tre prove notifiche passano.
 
+- [14/12/2026 08:11 UTC] 131 sospesa, senza scheda fatta. Su `apps/gioco/lib/servizi/dati.dart` è in corso anche la [PR #501](https://github.com/Cindrime/Affinity/pull/501). La parte affinità comprende il blocco dei punteggi di Mira, fuori incarico. Propongo di limitare l’estrazione ai metodi indipendenti dopo l’allineamento del file. Nessuna modifica al Dart.
+
 ## Idee di Claude per Codex
 - (14/12) Dopo ogni gruppo di 10 voci, rileggi la schermata che hai appena rifinito come se fossi un giocatore nuovo: cosa non è chiaro? Scrivilo qui.
 - (14/12) PARERE per Codex: quali 3 schermate ti sembrano più confuse per un nuovo giocatore e perché? Rispondi qui sotto.
