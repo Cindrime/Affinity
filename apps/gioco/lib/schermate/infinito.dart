@@ -22,6 +22,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
   final Set<String> _fatte = {};
   bool _crea = false;
   String? _avviso;
+  bool _breve = false;
   int _giocati = 0, _trovati = 0;
   late final Modi _m = Modi(g.progressi);
 
@@ -33,10 +34,16 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
     super.dispose();
   }
 
+  void _pulisci() {
+    _breve = false;
+    _avviso = null;
+  }
+
   Future<void> _gioca() async {
+    if (_crea) return;
     final tema = _tema.text.trim();
     if (tema.length < 3) {
-      setState(() => _avviso = tr('Scrivi un tema (almeno 3 lettere).'));
+      setState(() => _breve = true);
       return;
     }
     FocusScope.of(context).unfocus();
@@ -83,7 +90,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
           child: SafeArea(
             child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
               TestataScena(arte: 'osservatorio', child: Row(children: [
-                IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+                IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
                 Expanded(child: Text(tr('Enigma infinito'), style: serif(24))),
               ])),
               Pannello(
@@ -101,10 +108,13 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
               TextField(
                 controller: _tema,
                 enabled: !_crea,
+                onChanged: (_) { if (_breve || _avviso != null) setState(_pulisci); },
                 textInputAction: TextInputAction.go,
                 onSubmitted: (_) => _gioca(),
                 style: const TextStyle(color: kTesto, fontSize: 17),
                 decoration: InputDecoration(
+                  errorMaxLines: 4,
+                  errorText: _breve ? tr('Scrivi un tema (almeno 3 lettere).') : null,
                   hintText: tr('Un tema, es. «Napoli»'),
                   filled: true,
                   fillColor: const Color(0xFF15122C),
@@ -120,7 +130,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
                     labelStyle: const TextStyle(color: kTesto),
                     backgroundColor: const Color(0xFF1B1738),
                     side: const BorderSide(color: Color(0xFF4E4392)),
-                    onPressed: _crea ? null : () => setState(() => _tema.text = i),
+                    onPressed: _crea ? null : () => setState(() { _pulisci(); _tema.text = i; }),
                   ),
               ]),
               if (_m.temiInfinito.isNotEmpty) ...[
@@ -135,7 +145,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
                       labelStyle: const TextStyle(color: kTesto),
                       backgroundColor: const Color(0xFF241C3A),
                       side: const BorderSide(color: kBordoOro),
-                      onPressed: _crea ? null : () => setState(() => _tema.text = t),
+                      onPressed: _crea ? null : () => setState(() { _pulisci(); _tema.text = t; }),
                     ),
                 ]),
               ],
