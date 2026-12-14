@@ -36,6 +36,8 @@ Se manca il campo `version`, il server registra un avviso e consulta l’[indice
 
 ## Traduzioni degli enigmi e termini dei rivali
 
+Il [motore Dart](../packages/motore_gioco/lib/src/catalogo.dart) rifiuta versioni esplicite diverse da 1, anche se solo uno dei campi `version` e `versione` è errato. Se il file delle traduzioni è illeggibile, gli enigmi restano giocabili in italiano. Se manca una voce o è malformata, il limite vale solo per quell’enigma. Le traduzioni non possono sostituire ID, soluzione o indizi italiani. I [test del catalogo](../packages/motore_gioco/test/catalogo_versioni_5a_test.dart) verificano anche i dati distribuiti.
+
 | File | Controllo al caricamento sul server |
 |---|---|
 | [Traduzioni](../apps/gioco/assets/dati/enigmi_lingue.json) | L’[indice condiviso](../apps/gioco/assets/dati/versioni_cataloghi.json) deve dichiarare il formato 1. Per ogni enigma si verificano la lingua di destinazione, le risposte accettate e i cinque indizi nelle cinque traduzioni. |

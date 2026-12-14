@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 import 'enigma.dart';
+import 'traduzioni_catalogo_5a.dart';
 
 /// Tutti gli enigmi disponibili: quelli del catalogo (sempre sul telefono)
 /// più quelli nuovi creati da Surrexi e scaricati dal server.
@@ -51,15 +52,19 @@ class Catalogo {
   factory Catalogo.daJson(String testo, {String? lingue}) {
     final j = jsonDecode(testo) as Map<String, dynamic>;
     // Le edizioni precedenti dichiarano il formato solo nell'indice degli asset.
-    if (j.containsKey('version') && (j['version'] is! int || j['version'] != 1)) {
+    if (['version', 'versione'].any((k) =>
+        j.containsKey(k) && (j[k] is! int || j[k] != 1))) {
       throw const FormatException('Versione degli enigmi non supportata');
     }
     final percorsi = j['percorsi'] as Map? ?? {};
-    final tr = lingue == null ? const <String, dynamic>{} : jsonDecode(lingue) as Map<String, dynamic>;
+    final tr = lingue == null ? null : leggiTraduzioni(lingue);
     Enigma leggi(Object? e) {
       final m = Map<String, dynamic>.from(e as Map);
+      if (tr == null) return Enigma.daJson(m);
       final t = tr[m['id']];
-      return Enigma.daJson(t is Map ? {...m, ...Map<String, dynamic>.from(t)} : m);
+      return Enigma.daJson(t is Map<String, dynamic>
+          ? {...m, ...t}
+          : {...m, 'portata': 'it'});
     }
     List<String> ids(String nome) => List<String>.from(percorsi[nome] as List? ?? const []);
     return Catalogo(
