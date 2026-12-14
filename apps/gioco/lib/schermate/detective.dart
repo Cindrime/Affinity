@@ -1,3 +1,5 @@
+import '../servizi/caso_settimana.dart';
+import '../widget/frase_giorno.dart';
 import 'dart:typed_data';
 import '../servizi/segnalibro_storie.dart';
 import 'package:flutter/material.dart';
@@ -498,6 +500,30 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       final colonne = v.maxWidth > 560 ? 3 : 2;
       final larghezza = (v.maxWidth - 40 - spazio * (colonne - 1)) / colonne;
       return ListView(padding: const EdgeInsets.fromLTRB(20, 18, 20, 30), children: [
+        if (elenco.isNotEmpty || sospeso != null)
+          ContenutoDelGiorno<CasoSettimana>(
+            carica: (lingua, _) => casoSettimana((via) async {
+              final r = await g.server.get(via, attesa: const Duration(seconds: 6));
+              return (stato: r.statusCode, dati: r.bodyBytes);
+            }, lingua),
+            builder: (caso) {
+              if (caso == null) return const SizedBox.shrink();
+              final inCorso = caso.id == idSospeso;
+              final trovati = elenco.where((x) => x['id'] == caso.id);
+              if (!inCorso && (trovati.isEmpty || chiuso(trovati.first) != null)) {
+                return const SizedBox.shrink();
+              }
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 20),
+                child: RiquadroCaso(
+                  gioco: g, id: caso.id, titolo: caso.titolo,
+                  etichetta: tr('Caso della settimana'),
+                  azione: inCorso ? tr('Riprendi') : tr('Apri'),
+                  onTap: inCorso ? _riprendi : () => _apri(trovati.first),
+                ),
+              );
+            },
+          ),
         if (_vetrina == null && sospeso == null)
           const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: CircularProgressIndicator(color: kOro)))
         else

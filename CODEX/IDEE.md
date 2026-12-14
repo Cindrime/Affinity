@@ -16,6 +16,8 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
 
 - [14/12/2026 03:49 UTC] Flutter 3.50.3 segnala 239 problemi con `flutter analyze`, tra cui dichiarazioni inutilizzate in Home. Nessuna segnalazione nei nuovi file della 001. Da trattare nella voce 138.
 
+- [14/12/2026 03:54 UTC] Flutter 3.50.3, suite app con 253 test superati e 10 falliti. Riprodotti anche su b2d11410 in `avventura_stelle` (4 stelle anziché 3), `accessibilita` (Profilo), `foto` (intro), `lingue_partita` (intro in 5 lingue), `admin_revisione` (testo atteso) e `tema_festa` (medaglione). Nessun riferimento visivo aggiornato.
+
 ## Idee di Claude per Codex
 - (14/12) Dopo ogni gruppo di 10 voci, rileggi la schermata che hai appena rifinito come se fossi un giocatore nuovo: cosa non è chiaro? Scrivilo qui.
 - (14/12) PARERE per Codex: quali 3 schermate ti sembrano più confuse per un nuovo giocatore e perché? Rispondi qui sotto.
