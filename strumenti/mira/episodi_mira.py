@@ -101,7 +101,8 @@ def norm(s):
 
 def radice(w):
     w = norm(w)
-    return w if len(w) <= 5 else w[:max(5, len(w) - 2)]
+    # parole lunghe: radice più corta (impressione → impress, così prende anche «impressa»)
+    return w if len(w) <= 5 else w[:max(5, len(w) - (4 if len(w) >= 10 else 2))]
 
 
 def contiene(testo, parola):
@@ -122,9 +123,23 @@ def problemi_testo(s, l):
     incollate = [w for w in re.findall(r"\S+", str(s)) if re.search(r"^[a-zà-ù]\S*[a-zà-ù][A-Z]", w) or re.search(r"[a-zà-ù]\.[a-zà-ù]", w)]
     if incollate:
         p.append("parole incollate: " + ", ".join(incollate[:3]))
+    if l == "it":
+        # «e'», «pero'», «piu'» al posto di è, però, più («po'» è giusto)
+        apo = [w for w in re.findall(r"\b(\w*[aeiou])['’](?=[\s.,;:!?)»\"]|$)", str(s)) if w.lower() != "po"]
+        if apo:
+            p.append("accenti scritti con l'apostrofo: " + ", ".join(sorted({w + "'" for w in apo})[:5]))
     if re.search(r"(?<!_)_(?!_)|_{4,}", str(s)):
         p.append("trattino basso fuori posto")
     return p
+
+
+def finestra(v):
+    """«18:00–18:15» → (1080, 1095) in minuti; None se manca o non è un intervallo netto e crescente."""
+    o = re.findall(r"\b([01]?\d|2[0-3])[:.]([0-5]\d)\b", str(v or ""))
+    if len(o) != 2:
+        return None
+    a, b = (int(h) * 60 + int(m) for h, m in o)
+    return (a, b) if a < b else None
 
 
 def filtro_episodio(e, l="it"):
@@ -144,6 +159,14 @@ def filtro_episodio(e, l="it"):
         p.append("titolo mancante o più lungo di 80 caratteri")
     if len(str(e.get("player_intro") or "")) > 800:
         p.append("introduzione più lunga di 800 caratteri")
+    # prompt del 14/12 (versione 2): finestra temporale netta e alibi/azione dichiarata per ogni sospettato
+    if "time_window" in e or "claimed_alibi_or_action" in json.dumps(e.get("suspects") or [], ensure_ascii=False):
+        fin = finestra(e.get("time_window"))
+        if not fin:
+            p.append(f"finestra temporale mancante o non nel formato HH:MM–HH:MM: «{e.get('time_window')}»")
+        senza = [s.get("name") for s in (e.get("suspects") or []) if isinstance(s, dict) and not str(s.get("claimed_alibi_or_action") or "").strip()]
+        if senza:
+            p.append("sospettati senza alibi o azione dichiarata: " + ", ".join(map(str, senza)))
     for c in cap:
         n, t, h, a = c.get("chapter"), str(c.get("text") or ""), str(c.get("hint") or ""), str(c.get("answer") or "").strip()
         if t.count("___") != 1:
@@ -154,6 +177,15 @@ def filtro_episodio(e, l="it"):
             p.append(f"capitolo {n}: la risposta «{a}» compare nell'hint")
         elif contiene(t.replace("___", " "), a):
             p.append(f"capitolo {n}: la risposta «{a}» compare nel testo")
+        for alt in c.get("accepted_answers") or []:
+            alt = str(alt).strip()
+            if not alt or norm(alt) == norm(a):
+                continue
+            na = norm(alt)
+            dentro = (f" {na} " in f" {norm(t.replace('___', ' '))} " or f" {na} " in f" {norm(h)} ") if " " in na \
+                else (contiene(t.replace("___", " "), alt) or contiene(h, alt))
+            if dentro:
+                p.append(f"capitolo {n}: la risposta accettata «{alt}» compare nel testo o nell'hint")
         if a and not all(ch.lower() in LETTERE[l] or ch in " -'" for ch in a):
             p.append(f"capitolo {n}: risposta con caratteri non della lingua")
         if len(t) > 3000 or len(h) > 200:
@@ -162,18 +194,30 @@ def filtro_episodio(e, l="it"):
             p.append(f"capitolo {n}: {x}")
     for x in problemi_testo(e.get("player_intro") or "", l) + problemi_testo(e.get("title") or "", l):
         p.append("introduzione o titolo: " + x)
+    for su in e.get("suspects") or []:
+        if isinstance(su, dict):
+            for x in problemi_testo(" ".join(str(su.get(k) or "") for k in ("name", "role", "role_or_trait", "claimed_alibi_or_action")), l):
+                p.append(f"sospettato {su.get('name')}: {x}")
+    ris = e.get("resolution") or {}
+    testi_ris = [str(ris.get("motive") or "")] + [str(x) for k in ("proofs", "decisive_evidence", "red_herrings", "open_threads") for x in (ris.get(k) or [])]
+    for x in problemi_testo(" ".join(testi_ris), l):
+        p.append("risoluzione: " + x)
     return p
 
 
 # ---------------------------------------------------------------- verifica e completamento (Mira)
 VERIFICA = """You are the fact-checker of the detective episodes of the word game Allusive. The episode below is written in {lingua}.
 Read it carefully and check, without rewriting anything:
-1. "contraddizioni_non_volute": times, places, recordings, objects or statements that contradict each other WITHOUT being the intended clue that exposes the culprit (for example a suspect who is in two places at once, a time given differently in two chapters, an evidence in the resolution that is not in the chapters, physically impossible facts). List each in one sentence; empty list if none.
+1. "contraddizioni_non_volute": if the episode has a "time_window", the fact must happen inside it and every time given for the fact must agree with it (check also "player_intro", the suspects' claims and the resolution: e.g. a body found before the time of death); every proof in the resolution must be stated in the chapters; times, places, recordings, objects or statements that contradict each other WITHOUT being the intended clue that exposes the culprit (for example a suspect who is in two places at once, a time given differently in two chapters, an evidence in the resolution that is not in the chapters, physically impossible facts). List each in one sentence; empty list if none.
 2. "contraddizione_verificabile": the intended, checkable contradiction or limit that breaks the version of a suspect, citing the chapters; empty string if there is none.
 3. "parole_fuori_lingua": words that are not {lingua} (or are misspelled/garbled), excluding proper names and common technical loanwords; empty list if none.
 4. "risposte_errate": for each chapter whose "answer" does not fit the blank "___" grammatically or in meaning, does not match its hint, or is not a {lingua} word: {{"chapter": n, "motivo": "..."}}; empty list if all are right.
 5. "soluzione_logica": true only if the culprit follows logically from the decisive evidence in the chapters.
-Reply ONLY with JSON: {{"contraddizioni_non_volute": [], "contraddizione_verificabile": "", "parole_fuori_lingua": [], "risposte_errate": [], "soluzione_logica": true}}"""
+6. "incoerenze_personaggi": a suspect described with the wrong gender (pronouns, agreements, beard...), or with a role/title different from the one in "suspects" (e.g. a PhD student called "doctor"); empty list if none.
+7. "prove_vaghe": proofs in the resolution based on intuition, coincidence, "compatible with" or facts not shown in the chapters, instead of objective data (times, recordings, documents, objects); empty list if none.
+8. "depistaggio_reale": true only if at least one red herring really points at an innocent suspect in the chapters and is later explained; false if the case rests on a single convenient clue.
+9. Times: compare EVERY number of minutes and time across chapters, contradiction and proofs (e.g. a stop of 3 minutes in one place and 12 in another, a badge at 21:10 against a claim of 21:15 that is never used): list mismatches in "contraddizioni_non_volute".
+Reply ONLY with JSON: {{"contraddizioni_non_volute": [], "contraddizione_verificabile": "", "parole_fuori_lingua": [], "risposte_errate": [], "soluzione_logica": true, "incoerenze_personaggi": [], "prove_vaghe": [], "depistaggio_reale": true}}"""
 
 COMPLETA = """You are Mira. For the detective episode below (in {lingua}) write, in {lingua}:
 - "indizi": for each of the 6 chapters, exactly two short clues (max 25 words each) that the player must judge: one TRUE (a fact stated or implied by that chapter, useful for the deduction) and one FALSE (plausible but contradicted by the chapters or the resolution). Never write the chapter's answer word in them.
@@ -191,6 +235,34 @@ TRADUCI = """You are Mira. Translate this detective case of the word game Allusi
 {problemi}Reply ONLY with JSON with the same structure: {{"titolo": "...", "intro": "...", "sospettati": [{{"nome": "...", "ruolo": "..."}}], "colpevole": "...", "movente": "...", "moventiFalsi": ["..."], "capitoli": [{{"testo": "...", "parola": "...", "aiuto": "...", "indizi": [{{"testo": "...", "vero": true}}]}}], "finale": "..."}}"""
 
 
+RIPARA = """You are Mira. The detective episode below (JSON, written in {lingua}) breaks some rules of the game. Problems found by the automatic checks:
+{problemi}
+Fix ONLY what is needed to solve these problems and keep everything else (plot, names, times, culprit, structure, keys) identical. Rules: every chapter "text" has exactly ONE "___" in place of one concrete word (object, document, medium, place or furniture); "answer" is that word (one or two words, in {lingua}); the answer, its plural or words with the same root never appear in that chapter's "text" (outside the blank) or "hint"; the "hint" is a short objective definition of the answer; only {lingua} words and characters, a space between words.
+Reply ONLY with the corrected JSON, same schema."""
+
+
+def ripara(cfg, e, p, l="it"):
+    """Mira corregge da sola i problemi del filtro (14/12): meno episodi buttati per un capitolo sbagliato."""
+    for _ in range(int(cfg.get("riparazioni_filtro", 2))):
+        if not p:
+            break
+        try:
+            e2 = mira(cfg, json.dumps(e, ensure_ascii=False),
+                      sistema=RIPARA.format(lingua=NOMI[l], problemi="\n".join("- " + x for x in p)), temperatura=0.3)
+        except Exception as ex:
+            log(f"riparazione non riuscita: {ex}")
+            break
+        if not isinstance(e2, dict) or not e2.get("chapters"):
+            break
+        p2 = filtro_episodio(e2, l)
+        log(f"riparazione: problemi {len(p)} -> {len(p2)}")
+        if len(p2) < len(p):
+            e, p = e2, p2
+        else:
+            break
+    return e, p
+
+
 def verifica(cfg, e, l="it"):
     r = mira(cfg, json.dumps(e, ensure_ascii=False), sistema=VERIFICA.format(lingua=NOMI[l]), temperatura=0.0, max_token=3000)
     p = [f"incoerenza: {x}" for x in (r.get("contraddizioni_non_volute") or []) if str(x).strip()]
@@ -200,6 +272,10 @@ def verifica(cfg, e, l="it"):
         p.append("manca una contraddizione verificabile")
     if r.get("soluzione_logica") is False:
         p.append("il colpevole non segue dalle prove")
+    p += [f"personaggio: {x}" for x in (r.get("incoerenze_personaggi") or []) if str(x).strip()]
+    p += [f"prova vaga: {x}" for x in (r.get("prove_vaghe") or []) if str(x).strip()]
+    if r.get("depistaggio_reale") is False:
+        p.append("nessun depistaggio vero: il caso si regge su un solo indizio comodo")
     return p, r
 
 
@@ -211,7 +287,7 @@ def caso_di(e, comp):
         capitoli.append({"testo": c["text"], "parola": str(c["answer"]).strip().lower(), "aiuto": c["hint"],
                          "indizi": [{"testo": ind["vero"], "vero": True}, {"testo": ind["falso"], "vero": False}]})
     return {"titolo": e["title"], "intro": e["player_intro"], "tema": "episodio",
-            "sospettati": [{"nome": s["name"], "ruolo": str(ruoli.get(s["name"]) or s.get("role_or_trait") or "")[:80]} for s in e["suspects"]],
+            "sospettati": [{"nome": s["name"], "ruolo": str(ruoli.get(s["name"]) or s.get("role") or s.get("role_or_trait") or "")[:80]} for s in e["suspects"]],
             "colpevole": e["resolution"]["culprit"], "movente": comp.get("movente", ""), "moventiFalsi": comp.get("moventi_falsi") or [],
             "capitoli": capitoli, "finale": comp.get("finale", ""), "origine": "mira-episodi", "episode_id": e.get("episode_id"),
             "accettate": {"it": [c.get("accepted_answers") for c in e["chapters"]]}}
@@ -302,7 +378,9 @@ def un_episodio(cfg, tentativo_globale=0):
     prompt = "\n".join(cfg["prompt_episodio"])
     for a, b in (("[EP_ID]", ep_id), ("[EN o IT]", cfg.get("lingua_pivot", "IT")),
                  ("[BREVE_RIASSUNTO_O_GANCIO_PRECEDENTE]", cfg.get("gancio_precedente", "nessuno")),
-                 ("[FILO_CONDUTTORE_OPZIONALE]", cfg.get("filo_conduttore", "nessuno"))):
+                 ("[FILO_CONDUTTORE_OPZIONALE]", cfg.get("filo_conduttore", "nessuno")),
+                 ("[DESCRIZIONE_BREVE]", cfg.get("gancio_precedente", "nessuno")),
+                 ("[MANDANTE_O_SAGA]", cfg.get("filo_conduttore", "nessuno"))):
         prompt = prompt.replace(a, b)
     l = "it"
     for t in range(int(cfg.get("tentativi_per_episodio", 4))):
@@ -313,6 +391,8 @@ def un_episodio(cfg, tentativo_globale=0):
             report(SCARTI, {"episode_id": ep_id, "fase": "scrittura", "motivo": str(ex)[:300]})
             continue
         p = filtro_episodio(e, l)
+        if p:
+            e, p = ripara(cfg, e, p, l)
         fase = "filtro"
         if not p:
             fase = "verifica"
