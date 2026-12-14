@@ -118,8 +118,10 @@ def problemi_testo(s, l):
     strani = sorted({c for c in str(s) if not (c.lower() in LETTERE[l] or c in SEGNI)} - {"_"})
     if strani:
         p.append("caratteri estranei: " + " ".join(strani))
-    if re.search(r"[a-zà-ù][A-Z]", str(s)) or re.search(r"[a-zà-ù]\.[a-zà-ù]", str(s)):
-        p.append("parole incollate: " + ", ".join(re.findall(r"\S*(?:[a-zà-ù][A-Z]|[a-zà-ù]\.[a-zà-ù])\S*", str(s))[:3]))
+    # «cheFerretti», «di.denunciare»; i marchi con la maiuscola iniziale (WhatsApp) vanno bene
+    incollate = [w for w in re.findall(r"\S+", str(s)) if re.search(r"^[a-zà-ù]\S*[a-zà-ù][A-Z]", w) or re.search(r"[a-zà-ù]\.[a-zà-ù]", w)]
+    if incollate:
+        p.append("parole incollate: " + ", ".join(incollate[:3]))
     if re.search(r"(?<!_)_(?!_)|_{4,}", str(s)):
         p.append("trattino basso fuori posto")
     return p

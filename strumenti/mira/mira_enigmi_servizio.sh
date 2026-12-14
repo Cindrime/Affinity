@@ -2,6 +2,7 @@
 # Servizio della produzione di enigmi di Mira sul pod (14/12/2026, richiesta di Andrei: deve vivere dentro Mira,
 # senza nessuna sessione di Claude). Gira da solo e rimette in piedi quello che manca, ogni 30 secondi:
 #   - llama-server di Mira per gli enigmi (porta 8098): lo AVVIA solo se non c'è (dopo un riavvio del pod), mai lo riavvia;
+#   - episodi_mira.py --servizio: episodi Detective (interruttore funzioni.episodi_mira, regola casi.tetto_coda);
 #   - crea_ora_mira.py: ascolta il pannello (Crea enigmi ora, Pausa/Riprendi, interruttore v3, tetto della coda)
 #     e lancia enigmi_v3.py / enigmi_v2.py; se si ferma lo rilancia.
 # All'avvio e ogni ora riscarica da GitHub (main) i programmi e enigmi_v3_config.json: chi cambia il codice o il prompt
@@ -25,7 +26,7 @@ flock -n 9 || exit 0
 log() { echo "$(date '+%F %T') $*" >> "$DIR/servizio.log"; }
 
 aggiorna() {
-  for f in crea_ora_mira.py enigmi_v2.py enigmi_v3.py enigmi_v3_config.json mira_enigmi_servizio.sh; do
+  for f in crea_ora_mira.py enigmi_v2.py enigmi_v3.py enigmi_v3_config.json episodi_mira.py episodi_config.json mira_enigmi_servizio.sh; do
     curl -fsSL -m 60 -o "$f.nuovo" "$FONTE/$f?t=$(date +%s)" 9>&- || { rm -f "$f.nuovo"; continue; }
     case $f in
       *.py) python3 -m py_compile "$f.nuovo" 2>/dev/null ;;
@@ -40,6 +41,7 @@ aggiorna() {
 
 llama_vivo() { ps -eo args | grep -v grep | grep -q -- "llama-server .*--port 8098"; }
 ascolto_vivo() { ps -eo args | awk '$1=="python3" && $2=="crea_ora_mira.py"' | grep -q .; }
+episodi_vivo() { ps -eo args | awk '$1=="python3" && $2=="episodi_mira.py" && $3=="--servizio"' | grep -q .; }
 
 log "servizio avviato (pid $$)"
 aggiorna
@@ -53,6 +55,10 @@ while true; do
   if ! ascolto_vivo; then
     log "crea_ora_mira.py non c'è: lo avvio"
     setsid -f sh -c "cd $DIR && exec python3 crea_ora_mira.py >> ascolto.log 2>&1" 9>&-
+  fi
+  if ! episodi_vivo; then
+    log "episodi_mira.py non c'è: lo avvio (episodi Detective, interruttore funzioni.episodi_mira)"
+    setsid -f sh -c "cd $DIR && exec python3 episodi_mira.py --servizio >> episodi.log 2>&1" 9>&-
   fi
   if [ $(( $(date +%s) - ultimo )) -ge 3600 ]; then aggiorna; ultimo=$(date +%s); fi
   sleep 30 9>&-
