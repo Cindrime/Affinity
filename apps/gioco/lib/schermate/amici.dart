@@ -202,19 +202,12 @@ class _SchermataAmiciState extends State<SchermataAmici> {
       if (!mounted) return;
       return e != null ? _messaggio(e, errore: true) : _messaggio(tr('Grazie: controlleremo entro 24 ore.'));
     }
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF1C1838),
-        title: Text(tr('Bloccare @{nick}?', {'nick': nick}), style: serif(20)),
-        content: Text(tr('Non sarete più amici e non potrà più invitarti né sfidarti.'), style: const TextStyle(color: kSmorto)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Blocca'))),
-        ],
-      ),
+    final ok = await confermaAzioneDistruttiva(context,
+      titolo: tr('Bloccare @{nick}?', {'nick': nick}),
+      dettaglio: tr('Non sarete più amici e non potrà più invitarti né sfidarti.'),
+      conferma: tr('Blocca'),
     );
-    if (ok != true) return;
+    if (!ok || !mounted) return;
     final (j, e) = await g.account.acc('giocatore-blocca', {'nick': nick});
     if (!mounted) return;
     if (e != null) return _messaggio(e, errore: true);

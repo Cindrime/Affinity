@@ -746,3 +746,22 @@ abstract final class Scala {
   static const nota = 12.5;
   static const minima = 11.0;
 }
+
+Future<bool> confermaAzioneDistruttiva(BuildContext context, {
+  required String titolo, required String dettaglio, required String conferma,
+}) async {
+  final scelta = await showDialog<bool>(
+    context: context,
+    builder: (c) => AlertDialog(
+      scrollable: true,
+      title: Text(titolo, style: serif(20)),
+      content: Text(dettaglio, style: const TextStyle(color: kSmorto)),
+      actions: [
+        TextButton(autofocus: true, onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
+        TextButton(onPressed: () => Navigator.pop(c, true),
+            child: Text(conferma, style: const TextStyle(color: Color(0xFFFF7A7A)))),
+      ],
+    ),
+  );
+  return scelta == true;
+}

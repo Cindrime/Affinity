@@ -30,6 +30,14 @@ void main() {
         expect(t.getSize(elimina).height, greaterThanOrEqualTo(44));
         await t.tap(elimina);
         await t.pumpAndSettle();
+        expect(Posta.tutte(g.prefs), hasLength(1));
+        await t.tap(find.text(tr('Annulla')));
+        await t.pumpAndSettle();
+        expect(Posta.tutte(g.prefs), hasLength(1));
+        await t.tap(elimina);
+        await t.pumpAndSettle();
+        await t.tap(find.text(tr('Elimina per sempre')));
+        await t.pumpAndSettle();
         expect(Posta.tutte(g.prefs), isEmpty);
       }
       await t.scrollUntilVisible(find.text(tr('Nessun messaggio per ora.')), 120);

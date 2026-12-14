@@ -39,6 +39,12 @@ class _SchermataPostaState extends State<SchermataPosta> {
   }
 
   Future<void> _elimina(Lettera lettera) async {
+    final ok = await confermaAzioneDistruttiva(context,
+      titolo: tr('Elimina messaggio'),
+      dettaglio: lettera.titolo,
+      conferma: tr('Elimina per sempre'),
+    );
+    if (!ok || !mounted) return;
     await g.account.cancellaLettera(lettera.id);
     if (!mounted) return;
     setState(() {
