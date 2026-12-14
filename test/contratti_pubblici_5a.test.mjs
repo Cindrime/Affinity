@@ -41,8 +41,8 @@ const nuove = [
   ['novita','novita-app:v1','novita',{novita:[]}],
   ['consigli-caricamento','consigli-caricamento:v1','consigli',{consigli:[]}],
   ['promemoria-ospite?partite=5','promemoria-ospite:v1','promemoria',{promemoria:null}],
-  ['versione-minima?versione=1.0.0','cfg:versione-minima','aggiorna attivo minima testi version',
-    {...disattivato,minima:null,aggiorna:false,testi:null}],
+  ['versione-minima?versione=1.0.0','cfg:versione-minima','aggiorna attivo minima obbligatoria testi version',
+    {...disattivato,minima:null,aggiorna:false,obbligatoria:false,testi:null}],
 ];
 
 for (const [nome,chiave,campi,spento,status=200] of nuove) {

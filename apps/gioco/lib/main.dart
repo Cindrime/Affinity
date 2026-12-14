@@ -134,7 +134,7 @@ class _AvvioState extends State<_Avvio> {
   // nei test il gioco arriva già caricato e non si aspetta nulla
   late final Future<Gioco> _g = widget.gioco ?? _carica();
 
-  String? _aggiornamento;
+  AvvisoVersione? _aggiornamento;
   Future<Gioco> _carica() async {
     // In parallelo al caricamento, senza interrompere una partita a rete lenta.
     final controllo = aggiornamentoAvvio().timeout(const Duration(seconds: 2), onTimeout: () => null)
@@ -164,8 +164,8 @@ class _AvvioState extends State<_Avvio> {
           // (solo alla partenza: a un cambio di lingua dopo, PortaMotore copre e basta)
           final Widget schermata;
           if (s.hasData && (Gioco.statoMotore.value == null || _aperto)) {
-            if (_aggiornamento case final testo?) {
-              return AggiornaApp(testo: testo, continua: () => setState(() => _aggiornamento = null));
+            if (_aggiornamento case final avviso?) {
+              return AggiornaApp(testo: avviso.testo, obbligatoria: avviso.obbligatoria, continua: () => setState(() => _aggiornamento = null));
             }
             _aperto = true;
             final g = s.data!;

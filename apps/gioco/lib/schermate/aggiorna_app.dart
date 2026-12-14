@@ -8,7 +8,9 @@ import '../servizi/indirizzo_server.dart';
 import '../tema.dart';
 import '../versione.dart';
 
-Future<String?> controllaAggiornamento(
+typedef AvvisoVersione = ({String testo, bool obbligatoria});
+
+Future<AvvisoVersione?> controllaAggiornamento(
     LetturaPubblica get, String? versione, String lingua) async {
   final valida = RegExp(r'^(0|[1-9][0-9]{0,8})(\.(0|[1-9][0-9]{0,8})){2}$');
   if (versione == null || !valida.hasMatch(versione)) return null;
@@ -30,7 +32,8 @@ Future<String?> controllaAggiornamento(
     final limite = minima.split('.').map(int.parse).toList();
     for (var i = 0; i < 3; i++) {
       if (attuale[i] != limite[i])
-        return attuale[i] < limite[i] ? testo.trim() : null;
+        return attuale[i] < limite[i] ? (testo: testo.trim(), obbligatoria: j['obbligatoria'] == true)
+            : null;
     }
     return null;
   } catch (_) {
@@ -38,7 +41,7 @@ Future<String?> controllaAggiornamento(
   }
 }
 
-Future<String?> aggiornamentoAvvio() async {
+Future<AvvisoVersione?> aggiornamentoAvvio() async {
   if (kIsWeb ||
       ![TargetPlatform.iOS, TargetPlatform.android]
           .contains(defaultTargetPlatform)) return null;
@@ -51,11 +54,13 @@ Future<String?> aggiornamentoAvvio() async {
 
 class AggiornaApp extends StatelessWidget {
   final String testo;
+  final bool obbligatoria;
   final VoidCallback continua;
   final Future<void> Function() apri;
   const AggiornaApp(
       {super.key,
       required this.testo,
+      this.obbligatoria = false,
       required this.continua,
       this.apri = Recensione.apriNegozio});
 
@@ -81,8 +86,10 @@ class AggiornaApp extends StatelessWidget {
                   }
                 },
                 child: Text(testo, textAlign: TextAlign.center)),
-            const SizedBox(height: 12),
-            TextButton(onPressed: continua, child: Text(tr('Continua'))),
+            if (!obbligatoria) ...[
+              const SizedBox(height: 12),
+              TextButton(onPressed: continua, child: Text(tr('Continua'))),
+            ],
           ]),
         ))),
       );
