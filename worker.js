@@ -38,6 +38,7 @@ import {controllaLunghezze} from './eco/lunghezze.js';
 import {indicatori, paginaStato} from "./eco/stato_5a.js";
 import {fusoValido,filtraOrario} from './eco/silenzio.js';
 import {preferenze, destinatari} from "./eco/preferenze_5a.js";
+import {ritornoPush} from "./eco/ritorno_push.js";
 import {pulizia} from "./eco/pulizia_5a.js";
 import {verificaCodice} from "./eco/tentativi_recupero.js";
 import {registraAccesso} from "./eco/accessi_admin.js";
@@ -273,6 +274,20 @@ async function inviaPush(env, st, testi, tipo) {
   }
   if (falliti) console.log("push daily: invii falliti", falliti, ultimoErrore);
   return { ok: true, telefoni: tutti.length, inviate, tolti, falliti, errore: falliti && !inviate ? "Apple ha rifiutato l'invio: " + ultimoErrore : undefined };
+}
+
+// Una notifica a un solo telefono (usata dalla notifica di ritorno, eco/ritorno_push.js).
+async function inviaUnPush(env, token, titolo, corpo) {
+  if (!env.APNS_KEY_P8 || !env.APNS_KEY_ID || !env.APNS_TEAM_ID) return { ok: false, rimuovi: false, errore: "manca la chiave APNs" };
+  const host = env.APNS_SANDBOX ? "https://api.sandbox.push.apple.com" : "https://api.push.apple.com";
+  const r = await fetch(host + "/3/device/" + token, {
+    method: "POST",
+    headers: { authorization: "bearer " + await tokenApns(env), "apns-topic": env.APNS_TOPIC || "com.affinityla.affinity", "apns-push-type": "alert", "apns-priority": "5", "content-type": "application/json" },
+    body: JSON.stringify({ aps: { alert: { title: titolo, body: corpo }, sound: "default" } }),
+  }).catch((e) => ({ ok: false, status: 0, text: async () => String(e) }));
+  if (r.ok) return { ok: true };
+  const t = await r.text();
+  return { ok: false, rimuovi: r.status === 410 || /BadDeviceToken|Unregistered/.test(t) };
 }
 
 // Email del codice per la nuova password, nella lingua dell'app (rotta /api/acc/recupera).
@@ -3782,6 +3797,10 @@ export class Utenti extends DurableObject {
         return r.json().catch(() => ({}));
       } };
   }
+  async ritornoGiocatori(ora) {
+    if (this.env.ECO_TEST || !(this.env.APNS_KEY_P8 && this.env.APNS_KEY_ID && this.env.APNS_TEAM_ID)) return { avvisati: 0, esaminati: 0 };
+    return ritornoPush(this.ctx.storage, { ora, invia: (token, titolo, testo) => inviaUnPush(this.env, token, titolo, testo) });
+  }
   async incontroRivali(ora) {
     const st=this.ctx.storage;
     for (const [chiave,codice] of await st.list({prefix:"rivale-attivo:"})) {
@@ -6727,6 +6746,8 @@ const Principale = {
   async scheduled(event, env, ctx) {
     if (event.scheduledTime % 86400000 < 900000) ctx.waitUntil(env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).pulisciAggregati(event.scheduledTime));
     ctx.waitUntil(env.UTENTI.get(env.UTENTI.idFromName("utenti")).incontroRivali(event.scheduledTime));
+    // Notifica di ritorno: una volta all'ora (eco/ritorno_push.js, interruttore «ritorno-push»).
+    if (event.scheduledTime % 3600000 < 900000) ctx.waitUntil(env.UTENTI.get(env.UTENTI.idFromName("utenti")).ritornoGiocatori(event.scheduledTime).catch((e) => console.log("RITORNO_PUSH", String(e))));
     // Diario di Surrexi: si scrive da solo la domenica sera se manca la pagina della settimana.
     // Poi (11/12/2026) le pagine si traducono nelle altre 5 lingue, anche quelle già scritte.
     {
