@@ -1,3 +1,5 @@
+import '../servizi/modalita_settimana.dart';
+import '../widget/frase_giorno.dart';
 import '../servizi/aspetto_remoto.dart';
 import '../servizi/categorie_nomi.dart';
 import 'package:flutter/material.dart';
@@ -100,7 +102,9 @@ class _SchermataModalitaState extends State<SchermataModalita> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => EvidenzaSettimana(gioco: g, builder: _pagina);
+
+  Widget _pagina(ModalitaSettimana? scelta) {
     final nuovo = g.catalogo.nuovoAehtra(g.progressi.risolti);
     final dailyFatta = g.progressi.dailyFatta(g.oggiDaily);
     return Scaffold(
@@ -116,7 +120,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
         Expanded(child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
-            child: GestureDetector(
+            child: evidenziaCarta(scelta, 'daily', GestureDetector(
               onTap: dailyFatta ? null : _daily,
               child: Container(
                 // cresce se il testo è lungo (tedesco, testo grande) invece di uscire dal riquadro
@@ -145,7 +149,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
                   ]),
                 ),
               ),
-            ),
+            )),
           ),
           // Archivio dei Daily (F3, 6/12/2026): recuperare i giorni saltati degli ultimi 30
           Padding(
@@ -178,10 +182,10 @@ class _SchermataModalitaState extends State<SchermataModalita> {
           SezionePortale(titolo: tr('Modalità principali'), ultimaLarga: true, figli: AspettoRemoto.ordina('principali', {
             'classica': CartaPortale(titolo: tr('Classica'), descrizione: tr('Indovina la parola'), icona: Icons.blur_circular_rounded, accento: kOroChiaro, larghezza: _w,
               immagine: kImgArte('carta_classica'), onTap: () => _partita(g.enigmaDuello(), classica: true, prossimo: g.enigmaDuello)),
-            if (AspettoRemoto.funzione('detective')) 'detective': CartaPortale(titolo: tr('Detective'), descrizione: tr('Un giallo di Surrexi: trova il colpevole'), icona: Icons.manage_search_rounded, accento: const Color(0xFFFFA86A), larghezza: _w,
+            if (AspettoRemoto.funzione('detective')) 'detective': evidenziaCarta(scelta, 'detective', CartaPortale(titolo: tr('Detective'), descrizione: tr('Un giallo di Surrexi: trova il colpevole'), icona: Icons.manage_search_rounded, accento: const Color(0xFFFFA86A), larghezza: _w,
               // la luna dell'immagine è in alto a sinistra: il pallino dell'icona va a destra
               iconaADestra: true,
-              immagine: kImgArte('carta_detective'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataDetective(gioco: g)))),
+              immagine: kImgArte('carta_detective'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataDetective(gioco: g)))), larghezza: _w),
             if (AspettoRemoto.funzione('avventura')) 'avventura': CartaPortale(titolo: tr('Avventura'), descrizione: tr('Mondi e costellazioni'), icona: Icons.explore_rounded, accento: const Color(0xFF8FE5BE), larghezza: _w,
               immagine: 'assets/grafica/arte/avventura.webp',
               immagineLarga: 'assets/grafica/sfondi/scena_avventura.webp', allineamentoLarga: const Alignment(0, -.62), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataAvventura(gioco: g)))),
@@ -286,4 +290,35 @@ class _SezioneApribileState extends State<_SezioneApribile> {
       ],
     ]),
   );
+}
+
+
+class EvidenzaSettimana extends StatelessWidget {
+  final Gioco gioco;
+  final Widget Function(ModalitaSettimana?) builder;
+  const EvidenzaSettimana({super.key, required this.gioco, required this.builder});
+
+  @override
+  Widget build(BuildContext context) => ContenutoDelGiorno<ModalitaSettimana>(
+    carica: (lingua, _) => modalitaSettimana((via) async {
+      final r = await gioco.server.get(via, attesa: const Duration(seconds: 6));
+      return (stato: r.statusCode, dati: r.bodyBytes);
+    }, lingua),
+    builder: builder,
+  );
+}
+
+Widget evidenziaCarta(ModalitaSettimana? scelta, String id, Widget carta, {double? larghezza}) {
+  if (scelta == null || scelta.id != id) return carta;
+  return SizedBox(width: larghezza, child: DecoratedBox(
+    position: DecorationPosition.foreground,
+    decoration: BoxDecoration(border: Border.all(color: kOroChiaro, width: 2),
+      borderRadius: BorderRadius.circular(20)),
+    child: Column(mainAxisSize: MainAxisSize.min, children: [
+      carta,
+      Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        child: Text(scelta.testo, textAlign: TextAlign.center,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: kOroChiaro))),
+    ]),
+  ));
 }

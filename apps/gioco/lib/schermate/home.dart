@@ -756,7 +756,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                     ))),
                   if (riprendiSolo != null) riprendiSolo,
                   ApparizioneCosmica(
-                    child: _Hero(
+                    child: _Hero(gioco: g,
                       vittorie: g.vittorieClassiche,
                       percorso: _percorsoInScena == g.scenaClassificataInAttesa ? _percorsoInScena : null,
                       inAttesa: g.scenaClassificataInAttesa != null,
@@ -919,7 +919,8 @@ class _Hero extends StatefulWidget {
   final ValueChanged<String> concludi;
   final int? enigmiSoloRisolti;
   final VoidCallback onBloccato;
-  const _Hero({
+  final Gioco gioco;
+  const _Hero({required this.gioco,
     required this.vittorie, required this.percorso, required this.inAttesa, required this.concludi,
     required this.enigmiSoloRisolti,
     required this.totaleSolo,
@@ -998,16 +999,16 @@ class _HeroState extends State<_Hero> {
                   : () => setState(() => _preferisceClassificata = false)),
             ])))),
           const SizedBox(height: 16),
-          Row(children: [
+          EvidenzaSettimana(gioco: widget.gioco, builder: (scelta) => Row(children: [
             Expanded(child: _OrbeAccessoHome(sede: _sedi[0], gruppo: 0, tempo: tempo, evoluta: evoluta, chiave: 'home.competizioni', titolo: Scritte.t('home.competizioni', tr('Competizioni')), sotto: Scritte.t('home.competizioni.sotto', tr('Tornei e leghe')),
               icona: Icons.emoji_events_rounded, colore: kOroChiaro, bloccata: _iniziale,
               onTap: _iniziale ? widget.onBloccato : widget.onTornei)),
-            Expanded(child: _OrbeAccessoHome(sede: _sedi[1], gruppo: 1, tempo: tempo, evoluta: evoluta, chiave: 'home.solo', titolo: Scritte.t('home.solo', tr('Solo Mode')), sotto: Scritte.t('home.solo.sotto', tr('In singolo')),
-              icona: Icons.person_rounded, colore: kViola, onTap: widget.onSolo)),
-            Expanded(child: _OrbeAccessoHome(sede: _sedi[2], gruppo: 2, tempo: tempo, evoluta: evoluta, chiave: 'home.party', titolo: Scritte.t('home.party', tr('Party Mode')), sotto: Scritte.t('home.party.sotto', tr('Con gli amici')),
+            Expanded(child: evidenziaCarta(scelta, 'solo', _OrbeAccessoHome(sede: _sedi[1], gruppo: 1, tempo: tempo, evoluta: evoluta, chiave: 'home.solo', titolo: Scritte.t('home.solo', tr('Solo Mode')), sotto: Scritte.t('home.solo.sotto', tr('In singolo')),
+              icona: Icons.person_rounded, colore: kViola, onTap: widget.onSolo))),
+            Expanded(child: evidenziaCarta(_iniziale ? null : scelta, 'party', _OrbeAccessoHome(sede: _sedi[2], gruppo: 2, tempo: tempo, evoluta: evoluta, chiave: 'home.party', titolo: Scritte.t('home.party', tr('Party Mode')), sotto: Scritte.t('home.party.sotto', tr('Con gli amici')),
               icona: Icons.groups_rounded, colore: const Color(0xFFFF9ACD), bloccata: _iniziale,
-              onTap: _iniziale ? widget.onBloccato : widget.onParty)),
-          ]),
+              onTap: _iniziale ? widget.onBloccato : widget.onParty))),
+          ])),
         ])),
         if (trasformando) Positioned.fill(child: IgnorePointer(child: RepaintBoundary(child: CustomPaint(
           painter: OrbiteClassificate(t, _campo, _centro, _sedi, _titoloOrbe))))),
