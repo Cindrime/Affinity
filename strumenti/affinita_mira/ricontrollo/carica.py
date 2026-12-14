@@ -1,5 +1,6 @@
 import gzip, json, numpy as np
-A='/home/claude/Affinity/'
+import os
+A=os.environ.get('ALLUSIVE_RADICE','/home/claude/Affinity').rstrip('/')+'/'
 L=['it','en','es','pt','fr','de']
 def pul(x): return str(x or '').lower().replace('’',"'").strip()
 def vettori(l):
