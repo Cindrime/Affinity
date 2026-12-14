@@ -28,6 +28,8 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
 
 - [14/12/2026 04:28 UTC] 018 · Il calendario invia nome, date, modalità e premio simbolico. Ho usato questi dati per il dettaglio e predisposto la descrizione tradotta se arriva. Vuoi aggiungere il campo facoltativo `descrizione` nelle sei lingue al pannello eventi?
 
+- [14/12/2026 05:23 UTC] 042 bloccata per la grafica. Serve /anteprima-allusive.png da 1200 × 630 px nella radice pubblica per /e/ e /daily/scheda/, con la A invariata. Oggi entrambe usano /icon-512.png da 512 × 512. Nessuna immagine delle dimensioni richieste nel repository. Appena disponibile aggiornare URL, dimensioni, scheda grande e test.
+
 ## Problemi trovati (fuori dalla voce che stavi facendo)
 
 - [14/12/2026 03:49 UTC] Flutter 3.50.3 segnala 239 problemi con `flutter analyze`, tra cui dichiarazioni inutilizzate in Home. Nessuna segnalazione nei nuovi file della 001. Da trattare nella voce 138.

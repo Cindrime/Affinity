@@ -339,6 +339,7 @@ export function paginaSfida({ id, lingua, origine, appStore }) {
 <title>${esc(t.titolo)}</title><meta name="description" content="${esc(t.desc)}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Allusive"><meta property="og:title" content="${esc(t.titolo)}">
 <meta property="og:description" content="${esc(t.sfida + " " + t.desc)}"><meta property="og:url" content="${esc(url)}">
+<meta property="og:image:alt" content="Allusive"><meta property="og:image:type" content="image/png">
 <meta property="og:image" content="${esc(origine)}/icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512">
 <meta property="og:locale" content="${{ it: "it_IT", en: "en_US", es: "es_ES", fr: "fr_FR", de: "de_DE", pt: "pt_BR" }[lingua]}">
 <meta name="twitter:card" content="summary"><meta name="twitter:title" content="${esc(t.titolo)}"><meta name="twitter:description" content="${esc(t.desc)}"><meta name="twitter:image" content="${esc(origine)}/icon-512.png">
