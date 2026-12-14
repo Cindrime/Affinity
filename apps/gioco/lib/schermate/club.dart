@@ -65,6 +65,9 @@ class _SchermataClubState extends State<SchermataClub> {
   bool _occupato = false;
   bool _sempre = false;
   String? _chiusuraAppenaVista;
+  int _ricerca = 0;
+  bool _inRicerca = false;
+  String? _erroreRicerca;
   List<Map<String, dynamic>>? _risultati;
   final _nome = TextEditingController(), _sigla = TextEditingController(), _cerca = TextEditingController();
 
@@ -886,7 +889,12 @@ class _SchermataClubState extends State<SchermataClub> {
         FilterChip(label: Text(tr('Con posti liberi'), style: const TextStyle(fontFamily: 'AffinitySans')), selected: _filtri.contains('posti'), onSelected: (v) => _filtro('posti', v)),
         FilterChip(label: Text(tr('Livello 5+'), style: const TextStyle(fontFamily: 'AffinitySans')), selected: _filtri.contains('livello'), onSelected: (v) => _filtro('livello', v)),
       ]),
-      _titolo(_risultati == null ? tr('Classifica dei club') : tr('Risultati')),
+      if (_inRicerca)
+        Semantics(liveRegion: true, child: Text(tr('Caricamento…')))
+      else if (_erroreRicerca != null)
+        ErroreCaricamento(_erroreRicerca!, riprova: _cercaClub)
+      else
+        _titolo(_risultati == null ? tr('Classifica dei club') : "${tr('Risultati')} (${lista.length})"),
       for (final (i, x) in lista.take(50).indexed)
         InkWell(
           onTap: c != null ? null : () => _fai('club-entra', {'nome': x['nome']}).then((j) {
@@ -920,11 +928,22 @@ class _SchermataClubState extends State<SchermataClub> {
   }
 
   Future<void> _cercaClub() async {
-    if (_cerca.text.trim().isEmpty && _filtri.isEmpty) return setState(() => _risultati = null);
+    final richiesta = ++_ricerca;
+    final sessione = g.account.token;
+    setState(() {
+      _erroreRicerca = null;
+      _inRicerca = _cerca.text.trim().isNotEmpty || _filtri.isNotEmpty;
+      _risultati = _inRicerca ? [] : null;
+    });
+    if (!_inRicerca) return;
     final (j, e) = await g.account.acc('club-cerca',
         {'testo': _cerca.text.trim(), 'aperti': _filtri.contains('aperti'), 'posti': _filtri.contains('posti'), if (_filtri.contains('livello')) 'livello': 5});
-    if (!mounted || e != null) return;
-    setState(() => _risultati = [for (final x in j!['risultati'] as List? ?? const []) Map<String, dynamic>.from(x as Map)]);
+    if (!mounted || richiesta != _ricerca || sessione != g.account.token) return;
+    setState(() {
+      _inRicerca = false;
+      _erroreRicerca = e;
+      _risultati = [for (final x in (j?['risultati'] as List? ?? const []).whereType<Map>()) Map<String, dynamic>.from(x)];
+    });
   }
 
   // ---------------------------------------------------------------- senza club
@@ -937,7 +956,7 @@ class _SchermataClubState extends State<SchermataClub> {
           Row(children: [
             Expanded(child: Text(tr('«{club}» (da @{da})', {'club': x['club'], 'da': x['da']}), style: const TextStyle(color: kTesto))),
             TextButton(onPressed: () => _fai('club-entra', {'nome': x['club']}), child: Text(tr('Entra'), style: TextStyle(color: Color(0xFF7BE0A0)))),
-            TextButton(onPressed: () => _fai('club-inviti-rifiuta', {'nome': x['club']}), child: const Text('No', style: TextStyle(color: kSmorto))),
+            TextButton(onPressed: () => _fai('club-inviti-rifiuta', {'nome': x['club']}), child: Text(tr('No'), style: const TextStyle(color: kSmorto))),
           ]),
       ],
       Container(
