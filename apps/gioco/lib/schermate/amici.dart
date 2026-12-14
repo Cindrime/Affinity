@@ -1,4 +1,4 @@
-import '../servizi/account.dart' show rimuoviAmico;
+import '../servizi/account.dart' show rimuoviAmico, ReazioniSfide;
 import '../servizi/aspetto_remoto.dart';
 import 'benvenuto.dart' show InvitoAccount;
 import 'dart:async';
@@ -34,6 +34,27 @@ class _SchermataAmiciState extends State<SchermataAmici> {
   Map<String, dynamic>? _amici, _sfide, _inviti;
   String? _erroreAmici, _erroreSfide, _erroreInviti;
   bool _aggiornamento = false, _rimozione = false;
+  final _reazioni = ReazioniSfide();
+
+  Set<String> get _nickAmici => {
+    for (final amico in (_amici?['amici'] as List? ?? const []).whereType<Map>())
+      if (amico['nick'] is String) amico['nick'] as String,
+  };
+
+  Future<void> _reagisci(Map<String, dynamic> sfida, String scelta) async {
+    final sessione = g.account.token;
+    if (sessione == null || !_reazioni.possibile(sfida, _nickAmici)) return;
+    final richiesta = _reazioni.invia(g.account.acc, sfida, _nickAmici, scelta);
+    setState(() {});
+    final ok = await richiesta;
+    if (!mounted || sessione != g.account.token) return;
+    setState(() {});
+    if (!ok) {
+      _messaggio(tr('Reazione non confermata. Aggiorna le sfide.'), errore: true);
+      await _aggiorna();
+    }
+  }
+
   int _revisioneAmici = 0;
   final _codice = TextEditingController();
   final _enigmaCondiviso = TextEditingController();
@@ -76,10 +97,17 @@ class _SchermataAmiciState extends State<SchermataAmici> {
     _aggiornamento = true;
     final revisione = _revisioneAmici;
     try {
+      final sessione = g.account.token;
       final (amici, sfide, inviti) = await (
         g.account.acc('amici'), g.account.acc('sfide'), g.account.acc('inviti'),
       ).wait;
-      if (!mounted) return;
+      if (!mounted || sessione != g.account.token) return;
+      final lista = sfide.$1?['sfide'];
+      if (lista is List && lista.whereType<Map>().any((s) => s['esito'] != null)) {
+        _reazioni.carica(g.account.acc, Lingua.codice.value).then((_) {
+          if (mounted && sessione == g.account.token) setState(() {});
+        });
+      }
       setState(() {
         if (revisione == _revisioneAmici) {
           _amici = amici.$1;
@@ -527,6 +555,14 @@ class _SchermataAmiciState extends State<SchermataAmici> {
               const SizedBox(height: 6),
               Text('Tu: ${riga(s['mio'] as Map?, s['tipo'] == 'filo')}', style: const TextStyle(color: kSmorto, fontSize: 13)),
               Text('@${s['avversario']}: ${riga(s['suo'] as Map?, s['tipo'] == 'filo')}', style: const TextStyle(color: kSmorto, fontSize: 13)),
+              if (_reazioni.possibile(s, _nickAmici)) ...[
+                const SizedBox(height: 8),
+                Text(tr('Una sola reazione per sfida'), style: const TextStyle(color: kOroChiaro)),
+                Wrap(spacing: 6, children: [
+                  for (final voce in _reazioni.testi.entries)
+                    ActionChip(label: Text(voce.value), onPressed: () => _reagisci(s, voce.key)),
+                ]),
+              ],
               if (s['mio'] == null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),

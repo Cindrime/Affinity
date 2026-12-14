@@ -1,5 +1,7 @@
 {
  "@meta": {"version": 1, "lingua": "es"},
+ "Una sola reazione per sfida": "Una sola reacción por desafío",
+ "Reazione non confermata. Aggiorna le sfide.": "Reacción no confirmada. Actualiza los desafíos.",
  "Scegli uno stato pubblico": "Elige un estado público",
  "Stato non salvato. Riprova.": "Estado no guardado. Inténtalo de nuevo.",
  "Rimuovi stato": "Quitar estado",

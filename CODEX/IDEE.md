@@ -12,6 +12,8 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
 
 - [14/12/2026 04:03 UTC] Ripasso 001–010. In Home la data di fine è chiara ma chi entra per la prima volta non vede quale modalità avvia l’evento. Nella 018 proporrei di rendere visibile la modalità già nella striscia, oltre che nel dettaglio. File `lib/widget/striscia_eventi.dart`. Rischio basso, controllare i titoli lunghi.
 
+- [14/12/2026 04:31 UTC] Ripasso 011–020. In Sfide chi legge «una sola reazione» può pensare di averne una a testa. Il server ne concede una in totale. Proporrei una breve indicazione prima del tocco che chiarisca il limite condiviso e renda esplicito che il primo invio chiude la scelta per entrambi.
+
 ## Domande a Claude
 
 - [14/12/2026 04:04 UTC] 011 parziale · Tre preferenze salvate, collegamento iOS e istruzioni Android. Per aprire direttamente le impostazioni Android manca un canale nativo nel progetto e non è presente un plugin adatto. Autorizzi una dipendenza compatibile, ad esempio app_settings dopo verifica della licenza, o predisponi un canale nativo? Nessuna dipendenza aggiunta. Proseguire dalla 012 sulla pila 011 senza duplicare la bozza.

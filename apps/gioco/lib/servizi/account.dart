@@ -691,7 +691,11 @@ typedef ApiStato = Future<(Map<String, dynamic>?, String?)> Function(
 
 Future<Map<String,String>> frasiProfilo(ApiStato api, String lingua) async {
   final (j, errore) = await api('stati-profilo', null);
-  final frasi = j?['frasi'];
+  return _catalogoLingua(j, errore, 'frasi', lingua);
+}
+
+Map<String,String> _catalogoLingua(Map<String,dynamic>? j, String? errore, String campo, String lingua) {
+  final frasi = j?[campo];
   if (errore != null || j?['attivo'] == false || j?['errore'] != null || frasi is! Map) return const {};
   final elenco = <String,String>{};
   for (final voce in frasi.entries) {
@@ -709,4 +713,38 @@ Future<bool> impostaStato(ApiStato api, String? id) async {
   final profilo = j?['profilo'];
   return errore == null && j?['attivo'] != false && j?['errore'] == null &&
       profilo is Map && profilo['statoId'] == id;
+}
+
+class ReazioniSfide {
+  Map<String, String> testi = const {};
+  final _inCorso = <String>{};
+  final _inviate = <String, String>{};
+
+  Future<void> carica(ApiStato api, String lingua) async {
+    final (j, errore) = await api('sfida-reazioni', null);
+    testi = _catalogoLingua(j, errore, 'reazioni', lingua);
+  }
+
+  bool possibile(Map s, Set<String> amici) {
+    final id = s['id'];
+    return testi.isNotEmpty && id is String && id.isNotEmpty &&
+        !_inCorso.contains(id) && !_inviate.containsKey(id) &&
+        s['reazione'] == null && amici.contains(s['avversario']) &&
+        s['mio'] is Map && s['suo'] is Map &&
+        const {'vinta', 'persa', 'pari'}.contains(s['esito']);
+  }
+
+  Future<bool> invia(ApiStato api, Map s, Set<String> amici, String scelta) async {
+    if (!possibile(s, amici) || !testi.containsKey(scelta)) return false;
+    final id = s['id'] as String;
+    _inCorso.add(id);
+    try {
+      final (j, errore) = await api('sfida-reagisci', {'id': id, 'reazione': scelta});
+      if (errore != null || j?['ok'] != true || j?['attivo'] == false || j?['errore'] != null) return false;
+      _inviate[id] = scelta;
+      return true;
+    } finally {
+      _inCorso.remove(id);
+    }
+  }
 }

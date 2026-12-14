@@ -1,5 +1,7 @@
 {
  "@meta": {"version": 1, "lingua": "de"},
+ "Una sola reazione per sfida": "Eine Reaktion pro Herausforderung",
+ "Reazione non confermata. Aggiorna le sfide.": "Reaktion nicht bestätigt. Aktualisiere die Herausforderungen.",
  "Scegli uno stato pubblico": "Öffentlichen Status wählen",
  "Stato non salvato. Riprova.": "Status nicht gespeichert. Versuche es erneut.",
  "Rimuovi stato": "Status entfernen",
