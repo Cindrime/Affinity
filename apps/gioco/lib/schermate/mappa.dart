@@ -36,6 +36,7 @@ class SchermataMappa extends StatefulWidget {
 class _SchermataMappaState extends State<SchermataMappa> {
   static const lato = 1700.0;
   late final CicloRitmo _battito = CicloRitmo(1.8)..repeat();
+  final _areaMappa = GlobalKey();
   final _vista = TransformationController();
   List<_Stella> _stelle = [];
   List<(Offset, Offset)> _linee = [];
@@ -87,6 +88,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
         _carica = false;
         _offline = true;
       });
+      WidgetsBinding.instance.addPostFrameCallback((_) => _centra());
       return;
     }
     _soglia = (dati['soglia'] as num? ?? 5).toInt();
@@ -128,10 +130,11 @@ class _SchermataMappaState extends State<SchermataMappa> {
 
   void _centra() {
     if (!mounted) return;
-    final schermo = MediaQuery.of(context).size;
+    final schermo = _areaMappa.currentContext?.size;
+    if (schermo == null) return;
     final scala = (schermo.width / lato) * 1.6;
     _vista.value = Matrix4.identity()
-      ..translate(schermo.width / 2 - lato / 2 * scala, (schermo.height * .42) - lato / 2 * scala)
+      ..translate(schermo.width / 2 - lato / 2 * scala, schermo.height / 2 - lato / 2 * scala)
       ..scale(scala);
   }
 
@@ -162,6 +165,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
     }
     final futuro = s.accesa && widget.prova == null ? g.parolaMappa(s.chiave) : null;
     await showModalBottomSheet<void>(
+      sheetAnimationStyle: MediaQuery.disableAnimationsOf(context) ? AnimationStyle.noAnimation : null,
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -277,7 +281,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
         child: SafeArea(
           child: Column(children: [
             Intestazione(gioco: g, titolo: tr('Mappa universale')),
-            Padding(
+            if (!_offline) Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
               child: Pannello(
                 padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -310,6 +314,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
                   ? const Center(child: CircularProgressIndicator(color: kOro))
                   : Stack(children: [
                       InteractiveViewer(
+                        key: _areaMappa,
                         transformationController: _vista,
                         constrained: false,
                         minScale: .2,
@@ -320,7 +325,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
                           child: GestureDetector(
                           onTapUp: (d) => _tocca(d.localPosition),
                           child: AnimatedBuilder(
-                            animation: TickerMode.of(context) ? _battito : kAlwaysDismissedAnimation,
+                            animation: TickerMode.of(context) && !MediaQuery.disableAnimationsOf(context) ? _battito : kAlwaysDismissedAnimation,
                             builder: (_, __) => CustomPaint(
                               size: const Size(lato, lato),
                               painter: _PittoreMappa(_stelle, _linee, _battito.value, _soglia),
