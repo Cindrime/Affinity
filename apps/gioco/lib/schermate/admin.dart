@@ -99,6 +99,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
   // ---- numerini (dicembre 2026): quante cose aspettano l'admin in ogni sezione, come i pallini rossi delle app
   static const _visteErrori = 'admin_errori_visti';
   Map<String, dynamic>? _num;
+  bool _erroreNumeri = false;
 
   @override
   void initState() {
@@ -113,7 +114,10 @@ class _SchermataAdminState extends State<SchermataAdmin> {
     }
     final dal = widget.gioco.prefs.getString(_visteErrori);
     final (j, _) = await widget.gioco.account.gestione('numerini${dal == null ? '' : '?errori_dal=${Uri.encodeQueryComponent(dal)}'}');
-    if (mounted && j != null) setState(() => _num = j);
+    if (mounted) setState(() {
+      _erroreNumeri = j == null;
+      if (j != null) _num = j;
+    });
   }
 
   int _n(String k) => (_num?[k] as num?)?.toInt() ?? 0;
@@ -326,7 +330,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
         Padding(
           padding: const EdgeInsets.fromLTRB(8, 3, 16, 6),
           child: TestataScena(arte: 'neurale', child: Row(children: [
-            IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
+            IconButton(tooltip: 'Indietro', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
             const Icon(Icons.admin_panel_settings_rounded, color: kOro, size: 22),
             const SizedBox(width: 8),
             Expanded(child: Text(widget.dettaglio ? _nomi[indice] : 'Centro di controllo', style: serif(21, color: kOroTitolo))),
@@ -344,6 +348,10 @@ class _SchermataAdminState extends State<SchermataAdmin> {
                   Text('Riepilogo', style: serif(24)),
                   const SizedBox(height: 6),
                   Text(_riepilogo, style: const TextStyle(color: kSmorto, height: 1.4)),
+                  if (_erroreNumeri) ...[
+                    const Text('Conteggi non aggiornati. Puoi comunque aprire le sezioni.'),
+                    TextButton(onPressed: _caricaNumerini, child: const Text('Riprova')),
+                  ],
                 ]))),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
@@ -352,7 +360,8 @@ class _SchermataAdminState extends State<SchermataAdmin> {
                 onChanged: (_) => setState(() {}),
                 style: const TextStyle(color: kTesto),
                 decoration: InputDecoration(
-                  hintText: 'Cerca una sezione (es. backup, pareri, pubblicità)',
+                  labelText: 'Cerca sezione',
+                  hintText: 'Es. backup',
                   prefixIcon: const Icon(Icons.search_rounded, color: kSmorto),
                   suffixIcon: _cercaHome.text.isEmpty ? null : IconButton(tooltip: 'Cancella la ricerca',
                       onPressed: () => setState(_cercaHome.clear), icon: const Icon(Icons.close_rounded, color: kSmorto)),
