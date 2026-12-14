@@ -14,7 +14,8 @@
 //     italiane hanno la stessa traduzione, vale la più alta); se la traduzione non è nel vocabolario della
 //     lingua, la coppia manca in quella lingua (e manca anche in italiano? no: in italiano resta, vedi copertura)
 //   - parole non giudicate: motore di base × scala, al massimo 30% (scala 1 in italiano, 0,3 nelle altre)
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
+import { PARTI_MIRA, parteMira, righeMira } from '../../eco/affinita_mira.js';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 const A = new URL('../../', import.meta.url).pathname;
@@ -285,8 +286,18 @@ for (const l of LINGUE) {
   const file = { formato: 1, versione, lingua: l, scala: SCALA[l], tetto: TETTO,
     nota: 'Punteggi di affinità dati da Mira (centesimi), uguali in tutte le lingue. Vedi strumenti/affinita_mira/LEGGIMI.md.', soluzioni: uscite[l],
     nuove: nuove[l], // parola fuori vocabolario → equivalente conosciuto (vale come lui dove Mira non l'ha giudicata)
-    ...(l === 'it' ? {} : { origine: origini[l] }) }; // origine: da quale parola italiana viene ogni punteggio (prove)
+  };
   writeFileSync(uscita + 'mira-' + l + '.json.gz', gzipSync(JSON.stringify(file), { level: 9 }));
+  // origine (da quale parola italiana viene ogni punteggio): solo per prove e strumenti, in un file a parte
+  // (14/12 sera: dentro il file dell'app ne raddoppiava la memoria sul telefono)
+  if (l !== 'it') writeFileSync(uscita + 'mira-' + l + '.origine.json.gz', gzipSync(JSON.stringify({ versione, lingua: l, origine: origini[l] }), { level: 9 }));
+  // file del server: testa + PARTI_MIRA pezzi, ogni enigma una stringa (eco/affinita_mira.js; il server non legge mai il file intero)
+  const srv = uscita + 'mira-srv/' + l + '/';
+  rmSync(srv, { recursive: true, force: true }); mkdirSync(srv, { recursive: true });
+  writeFileSync(srv + 'testa.json', JSON.stringify({ formato: 1, versione, lingua: l, scala: SCALA[l], tetto: TETTO, parti: PARTI_MIRA, nuove: nuove[l] }));
+  const parti = Array.from({ length: PARTI_MIRA }, () => ({}));
+  for (const [id, parole] of Object.entries(uscite[l])) parti[parteMira(id)][id] = righeMira(parole);
+  parti.forEach((x, n) => writeFileSync(srv + 'p' + n + '.json.gz', gzipSync(JSON.stringify(x), { level: 9 })));
 }
 console.log(`versione ${versione}; italiano: ${Object.keys(uscite.it).length} enigmi, ${conti.coppie} coppie. Verificate «no» (al 5%): ${conti.verificateNo}; ` +
   `forme della soluzione al 99%: ${conti.formeSoluzione}; forme ereditate: ${conti.ereditate}; tolte forme esatte: ${conti.esatte}; fuori vocabolario: ${conti.fuori}; soluzioni senza enigma: ${conti.senzaEnigma}.`);

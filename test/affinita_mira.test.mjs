@@ -2,11 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
-import { miraHttp, percentualeConMira, applica, LINGUE_MIRA, fileMira } from "../eco/affinita_mira.js";
+import { miraHttp, percentualeConMira, applica, LINGUE_MIRA, fileMira, righeEnigmaMira, valoreMira, testaMira, PARTI_MIRA } from "../eco/affinita_mira.js";
 
 // Punteggi di Mira uguali in tutte le 6 lingue (eco/affinita_mira.js, data/affinita/mira-<lingua>.json.gz)
 const root = new URL("../", import.meta.url);
 const leggi = async (l) => JSON.parse(gunzipSync(await readFile(new URL(`data/affinita/mira-${l}.json.gz`, root))));
+// origine (da quale parola italiana viene ogni punteggio): file a parte, solo per le prove
+const origine = async (l) => JSON.parse(gunzipSync(await readFile(new URL(`data/affinita/mira-${l}.origine.json.gz`, root)))).origine;
 const assets = { fetch: async (req) => { try { return new Response(await readFile(new URL(new URL(req.url).pathname.slice(1), root))); } catch { return new Response(null, { status: 404 }); } } };
 const aspetto = (valore) => ({ idFromName: () => "aspetto", get: () => ({ fetch: async () => Response.json({ regole: valore == null ? {} : { "funzioni.affinita_mira": { valore } } }) }) });
 const chiedi = (env, p) => miraHttp(new Request("https://cindrime.eu" + p), env, p);
@@ -16,6 +18,7 @@ test("Affinità di Mira: stessa coppia, stesso numero in tutte le lingue", async
   let n = 0;
   for (const l of LINGUE_MIRA.slice(1)) {
     const f = await leggi(l);
+    f.origine = await origine(l);
     assert.equal(f.versione, it.versione);
     assert.equal(f.tetto, it.tetto);
     for (const [id, parole] of Object.entries(f.soluzioni)) {
@@ -37,7 +40,8 @@ test("Affinità di Mira: manifesto e file uguali per tutte le lingue, interrutto
   for (const l of LINGUE_MIRA) {
     const r = await chiedi(acceso, "/api/affinita/mira/" + l);
     assert.equal(r.status, 200);
-    const j = await r.json();
+    assert.equal(r.headers.get("content-encoding"), "gzip"); // passa compresso, il Worker non lo legge
+    const j = JSON.parse(gunzipSync(Buffer.from(await r.arrayBuffer())));
     assert.equal(j.versione, ja.versione); assert.equal(j.lingua, l);
     assert.equal((await chiedi(spento, "/api/affinita/mira/" + l)).status, 404);
   }
@@ -45,13 +49,14 @@ test("Affinità di Mira: manifesto e file uguali per tutte le lingue, interrutto
   assert.equal(js.acceso, false);
   assert.equal((await chiedi(acceso, "/api/affinita/mira/xx")).status, 404);
   // se manca anche una sola lingua non si accende nessuna (niente lingue privilegiate)
-  const senzaDe = { ASSETS: { fetch: (req) => new URL(req.url).pathname.endsWith("mira-de.json.gz") ? new Response(null, { status: 404 }) : assets.fetch(req) }, ASPETTO: aspetto(null) };
+  const senzaDe = { ASSETS: { fetch: (req) => new URL(req.url).pathname.endsWith("mira-srv/de/testa.json") ? new Response(null, { status: 404 }) : assets.fetch(req) }, ASPETTO: aspetto(null) };
   assert.equal((await (await chiedi(senzaDe, "/api/affinita/mira")).json()).acceso, false);
 });
 
 test("Affinità di Mira: tornei con la stessa regola dell'app in ogni lingua", async () => {
   const acceso = { ASSETS: assets, ASPETTO: aspetto(null) }, spento = { ASSETS: assets, ASPETTO: aspetto(false) };
   const it = await fileMira(acceso, "it"), de = await fileMira(acceso, "de");
+  de.origine = await origine("de");
   const id = Object.keys(de.soluzioni).find((x) => Object.keys(de.soluzioni[x]).length);
   const [w, v] = Object.entries(de.soluzioni[id]).find(([x]) => de.origine[id][x]);
   const italiana = de.origine[id][w];
@@ -93,4 +98,19 @@ test("Affinità di Mira: partita classica dei registrati (taratura privata) con 
   const m = new Map(), st = { get: async (k) => m.get(k), put: async (k, v) => m.set(k, v) };
   await segnaDaGiudicare(st, e.id, "trattore", Date.now()); await segnaDaGiudicare(st, e.id, "trattore", Date.now());
   assert.equal(m.get("mdg:" + e.id + "\ttrattore").n, 2);
+});
+
+test("Affinità di Mira: i pezzi del server hanno gli stessi numeri del file dell'app, in tutte le lingue", async () => {
+  const env = { ASSETS: assets };
+  for (const l of LINGUE_MIRA) {
+    const f = await leggi(l), t = await testaMira(env, l);
+    assert.equal(t.versione, f.versione); assert.equal(t.parti, PARTI_MIRA); assert.deepEqual(t.nuove, f.nuove);
+    for (const [id, parole] of Object.entries(f.soluzioni)) {
+      const righe = await righeEnigmaMira(env, l, id);
+      assert.equal(typeof righe, "string", `${l} ${id}`);
+      for (const [w, v] of Object.entries(parole)) assert.equal(valoreMira(righe, w), v, `${l} ${id} ${w}`);
+      assert.equal(valoreMira(righe, "zzz-non-giudicata"), undefined);
+    }
+    assert.equal(await righeEnigmaMira(env, l, "enigma-senza-punteggi"), null);
+  }
 });
