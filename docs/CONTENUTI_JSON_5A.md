@@ -13,6 +13,17 @@ Su `main` al commit `8d925c01` ci sono 513 file JSON. L’[indice iniziale](http
 
 Il server accetta anche la chiave storica `versione` nei contenuti scaricati. Se sono presenti entrambe devono coincidere. Per le liste l’indice indica il formato atteso e il lettore controlla la struttura. Il nuovo indice della bozza ha a sua volta `version` 1.
 
+## Due cataloghi storici del server
+
+L’[indice dei formati](../eco/formati_contenuti_5a.json) dichiara la versione 1 per entrambi i file. Il formato originale resta leggibile dagli strumenti che usano direttamente la lista o il dizionario.
+
+| File | Controllo e comportamento in caso di errore |
+|---|---|
+| [Revisione editoriale](../eco/revisione_catalogo.json) | Servono tutti i 39 identificativi previsti, senza ripetizioni, con indizi e destinazioni validi. Se il controllo fallisce, il server risponde con 503 prima di scrivere. Una revisione già applicata rimane tale. |
+| [Lessico dei rivali](../eco/lessico_rivali.json) | Il dizionario deve contenere parole e definizioni non vuote. Se è incompatibile, il rivale usa il metodo ordinario per formulare ipotesi. |
+
+[Controlli](../eco/cataloghi_storici_5a.js) · [Prove](../test/cataloghi_storici_5a.test.mjs)
+
 ## Rigenerare le categorie e le difficoltà
 
 I [due strumenti](../strumenti/catalogo_enigmi_5a.py) accettano il catalogo con `version` 1. Se il campo manca, cercano la versione di `enigmi.json` in `versioni_cataloghi.json` nella stessa cartella. Se i dati sono incompatibili, si fermano prima di aprire il file di uscita. I risultati conservano sia `version` sia `versione`.
