@@ -82,6 +82,10 @@ Il campo `version` indica il formato del file. Il campo `versione` di ogni episo
 
 Per ciascun episodio servono titoli e lo stesso numero di capitoli nelle sei lingue. Se questi controlli falliscono, il pannello salta l’importazione automatica dell’intera raccolta interessata. I casi salvati restano intatti. Per estendere una raccolta va aggiornato anche il numero previsto nei [controlli](../eco/saghe_versionate_5a.js). [Prove](../test/saghe_versionate_5a.test.mjs)
 
+## Ripristino del calendario
+
+Il ripristino usa la stessa base del pannello. Il calendario deve indicare `versione` 1 e, se presente, `version` 1. Se la versione o i campi necessari sono incompatibili, il server risponde con 503 senza modificare le bozze o svuotare la cache. Se il calendario è valido, il ripristino disattiva gli eventi conservandone i dati. [Prove sul ripristino](../test/ripristino_eventi_5a.test.mjs)
+
 ## Rigenerare le categorie e le difficoltà
 
 I [due strumenti](../strumenti/catalogo_enigmi_5a.py) accettano il catalogo con `version` 1. Se il campo manca, cercano la versione di `enigmi.json` in `versioni_cataloghi.json` nella stessa cartella. Se i dati sono incompatibili, si fermano prima di aprire il file di uscita. I risultati conservano sia `version` sia `versione`.

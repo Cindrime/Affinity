@@ -1,7 +1,8 @@
 import {sezioniAggiuntive,inRaccolta} from './sezioni_ripristino_5a.js';
 import {invalida,scartaConfig} from "./cache_pubblica.js";
 import {valori} from './nuovi.js';
-import eventi from './eventi_5a.json' with {type:'json'};
+import {perId} from './interruttori.js';
+import {ripristinaEventi} from './ripristino_eventi_5a.js';
 
 const sezioni = new Map([
   ...sezioniAggiuntive,
@@ -48,10 +49,8 @@ export async function ripristina(req,st,token,env) {
       method:'POST',body:JSON.stringify({version:1,campi:valori()})}));
     if (!r.ok) return new Response(null,{status:503});
   } else if (id==='eventi') {
-    await st.transaction(async tx=>{
-      const c=await tx.get(key);
-      if (c) await tx.put(key,{...c,attivo:eventi.attivo,eventi:c.eventi.map(e=>({...e,attivo:false}))});
-    });
+    if (!await ripristinaEventi(st,key,perId.get('eventi')?.base))
+      return new Response(null,{status:503});
   } else if (!inRaccolta.has(id)) {
     // Solo chiavi di configurazione. Il lettore riprende i valori di fabbrica.
     await st.delete(key);
