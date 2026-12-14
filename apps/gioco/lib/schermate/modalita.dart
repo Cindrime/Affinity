@@ -963,8 +963,8 @@ class _ArenaDuello extends StatelessWidget {
                 Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
                   _Duellante(emblema: Emblema.scudo, nome: tr('TU'), colore: kOroChiaro),
                   TweenAnimationBuilder<double>(
-                    tween: Tween(begin: .5, end: 1),
-                    duration: const Duration(milliseconds: 900),
+                    tween: Tween(begin: MediaQuery.disableAnimationsOf(context) ? 1.0 : .5, end: 1),
+                    duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 900),
                     builder: (_, v, child) => Transform.scale(scale: v, child: child),
                     child: Container(
                       width: 58,
@@ -1281,14 +1281,23 @@ class _SchermataMieProposteState extends State<SchermataMieProposte> {
                 child: !widget.gioco.account.registrato
                     ? InvitoAccount(widget.gioco, tr('Accedi per seguire la revisione dei tuoi enigmi.'))
                     : _lista == null
-                    ? Center(child: _errore != null ? ErroreCaricamento(_errore!, riprova: _carica) : CircularProgressIndicator(color: kOro, semanticsLabel: tr('Caricamento…')))
+                    ? Center(child: _errore != null ? SingleChildScrollView(child: ErroreCaricamento(_errore!, riprova: _carica))
+                        : MediaQuery.disableAnimationsOf(context)
+                            ? Text(tr('Caricamento…'), style: const TextStyle(color: kTesto))
+                            : CircularProgressIndicator(color: kOro, semanticsLabel: tr('Caricamento…')))
                     : RefreshIndicator(
                         color: kOro,
                         onRefresh: _carica,
-                        child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: [
-                          if (_lista!.isEmpty) Text(tr('Non hai ancora proposto enigmi.'), style: TextStyle(color: kSmorto)),
-                          for (final p in _lista!)
-                            Pannello(
+                        child: ListView.builder(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.all(16),
+                          itemCount: _lista!.isEmpty ? 1 : _lista!.length,
+                          itemBuilder: (context, indice) {
+                            if (_lista!.isEmpty) {
+                              return Text(tr('Non hai ancora proposto enigmi.'), style: const TextStyle(color: kSmorto));
+                            }
+                            final p = _lista![indice];
+                            return Pannello(
                               margin: const EdgeInsets.only(bottom: 10),
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                 Text('«${p['parola']}»', style: serif(19)),
@@ -1305,8 +1314,9 @@ class _SchermataMieProposteState extends State<SchermataMieProposte> {
                                     child: TextButton(onPressed: () => _ritira(p), child: Text(tr('Ritira'), style: TextStyle(color: kSmorto))),
                                   ),
                               ]),
-                            ),
-                        ]),
+                            );
+                          },
+                        ),
                       ),
               ),
             ]),
