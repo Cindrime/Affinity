@@ -106,10 +106,12 @@ class _SchermataTutorialState extends State<SchermataTutorial> {
       body: Cosmo(scena: 'atlante', 
         child: SafeArea(
           child: Column(children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(onPressed: _fine, child: Text(tr('Salta'), style: TextStyle(color: kSmorto))),
-            ),
+            Row(children: [
+              const SizedBox(width: 16),
+              Expanded(child: Semantics(header: true,
+                  child: Text(tr('Come si gioca'), style: serif(19)))),
+              TextButton(onPressed: _fine, child: Text(tr('Salta'), style: TextStyle(color: kSmorto))),
+            ]),
             Expanded(child: ListView(key: ValueKey(_passo), children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
