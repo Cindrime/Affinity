@@ -192,12 +192,15 @@ class _SchermataClubState extends State<SchermataClub> {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF1C1838),
+        scrollable: true,
         title: Text(titolo, style: serif(20)),
         content: TextField(
           controller: t,
           autofocus: true,
           maxLength: max,
           maxLines: righe,
+          textInputAction: righe == 1 ? TextInputAction.done : TextInputAction.newline,
+          onSubmitted: righe == 1 ? (_) => FocusScope.of(c).unfocus() : null,
           style: const TextStyle(color: kTesto),
           decoration: InputDecoration(hintText: suggerimento, hintStyle: const TextStyle(color: kSmorto)),
         ),
@@ -214,11 +217,13 @@ class _SchermataClubState extends State<SchermataClub> {
   Future<void> _nuovoIndovinello() async {
     final parola = TextEditingController(), i1 = TextEditingController(), i2 = TextEditingController(), i3 = TextEditingController();
     Widget campo(TextEditingController t, String h) => TextField(
-        controller: t, maxLength: 20, style: const TextStyle(color: kTesto), decoration: InputDecoration(hintText: h, counterText: '', hintStyle: const TextStyle(color: kSmorto)));
+        controller: t, textInputAction: t == i3 ? TextInputAction.done : TextInputAction.next,
+        maxLength: 20, style: const TextStyle(color: kTesto), decoration: InputDecoration(hintText: h, counterText: '', hintStyle: const TextStyle(color: kSmorto)));
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF1C1838),
+        scrollable: true,
         title: Text(tr('Nuovo indovinello'), style: serif(20)),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(tr('Scegli una parola e 3 indizi: gli altri membri hanno 5 tentativi.'), style: TextStyle(color: kSmorto, fontSize: 13)),
@@ -867,6 +872,7 @@ class _SchermataClubState extends State<SchermataClub> {
         Expanded(
           child: TextField(
             controller: _cerca,
+            textInputAction: TextInputAction.search,
             style: const TextStyle(color: kTesto),
             decoration: InputDecoration(
                 hintText: tr('Nome o sigla'), isDense: true, filled: true, fillColor: const Color(0xFF15122C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
@@ -953,6 +959,7 @@ class _SchermataClubState extends State<SchermataClub> {
               flex: 3,
               child: TextField(
                   controller: _nome,
+                  textInputAction: TextInputAction.next,
                   maxLength: 24,
                   style: const TextStyle(color: kTesto),
                   decoration: InputDecoration(counterText: '', hintText: tr('Nome del club'), filled: true, fillColor: const Color(0xFF15122C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
@@ -961,6 +968,7 @@ class _SchermataClubState extends State<SchermataClub> {
             Expanded(
               child: TextField(
                   controller: _sigla,
+                  textInputAction: TextInputAction.done,
                   maxLength: 4,
                   textCapitalization: TextCapitalization.characters,
                   style: const TextStyle(color: kTesto),

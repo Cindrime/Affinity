@@ -34,6 +34,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
   final _password = TextEditingController();
   final _invito = TextEditingController();
   String? _errore, _statoNick, _erroreGoogle;
+  final _focusInvito = FocusNode();
   bool _nickOk = false, _occupato = false, _vedi = false, _googleOccupato = false;
 
   /// Grafica nuova (benvenuto_1-3, 13/12/2026): nella scelta iniziale lo sfondo passa piano tra le tre
@@ -59,6 +60,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
     _nick.dispose();
     _email.dispose();
     _password.dispose();
+    _focusInvito.dispose();
     _invito.dispose();
     super.dispose();
   }
@@ -131,6 +133,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
   }
 
   Future<void> _invia() async {
+    if (_occupato) return;
     FocusScope.of(context).unfocus();
     setState(() {
       _occupato = true;
@@ -321,6 +324,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
           },
           child: TextField(
             controller: _nick,
+            textInputAction: TextInputAction.next,
             maxLength: 16,
             autocorrect: false,
             textCapitalization: TextCapitalization.none,
@@ -339,6 +343,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
       ],
       TextField(
         controller: _email,
+        textInputAction: TextInputAction.next,
         keyboardType: crea ? TextInputType.emailAddress : TextInputType.text,
         autocorrect: false,
         style: const TextStyle(color: kTesto, fontSize: 16),
@@ -348,9 +353,11 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
       const SizedBox(height: 12),
       TextField(
         controller: _password,
+        textInputAction: crea ? TextInputAction.next : TextInputAction.done,
         obscureText: !_vedi,
         style: const TextStyle(color: kTesto, fontSize: 16),
-        onSubmitted: (_) => _invia(),
+        onEditingComplete: crea ? _focusInvito.requestFocus : null,
+        onSubmitted: crea ? null : (_) => _invia(),
         decoration: _stile(tr('Password'), Icons.lock_outline,
             aiuto: crea ? tr('Almeno 8 caratteri') : null,
             fine: IconButton(
@@ -363,6 +370,9 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         const SizedBox(height: 12),
         TextField(
           controller: _invito,
+          focusNode: _focusInvito,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => FocusScope.of(context).unfocus(),
           autocorrect: false,
           textCapitalization: TextCapitalization.characters,
           style: const TextStyle(color: kTesto, fontSize: 16),

@@ -130,10 +130,13 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
         builder: (c, aggiorna) => AlertDialog(
           backgroundColor: const Color(0xFF1C1838),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: kBordoOro)),
+          scrollable: true,
           title: Text(tr('Il tuo nickname'), style: serif(20)),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             TextField(
               controller: ctl,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => FocusScope.of(c).unfocus(),
               maxLength: 16,
               autofocus: true,
               autocorrect: false,
