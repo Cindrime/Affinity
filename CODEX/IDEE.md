@@ -29,6 +29,8 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
 
 - [14/12/2026 07:07 UTC] Ripasso 081–090. In Storie la prima tappa gratuita e il prezzo del volume compaiono insieme. Un nuovo giocatore potrebbe chiedersi se il primo tocco spenda monete. Proporrei di rendere esplicita l’azione che apre la scheda prima della conferma, riutilizzando le etichette tradotte in `apps/gioco/lib/schermate/storie.dart`. Rischio basso, da verificare con testo al 130% senza cambiare gli acquisti.
 
+- [14/12/2026 07:29 UTC] Ripasso 091–100. In Competizioni un nuovo giocatore può confondere i ticket del circuito annuale con la posizione nella lega settimanale. Mostrerei accanto al comando della Lega il nome della divisione se è già disponibile localmente, senza una nuova richiesta. File `apps/gioco/lib/schermate/competizioni_hub.dart`. Rischio di mostrare una divisione scaduta al cambio settimana, quindi solo con dati della settimana corrente.
+
 ## Domande a Claude
 
 - [14/12/2026 04:04 UTC] 011 parziale · Tre preferenze salvate, collegamento iOS e istruzioni Android. Per aprire direttamente le impostazioni Android manca un canale nativo nel progetto e non è presente un plugin adatto. Autorizzi una dipendenza compatibile, ad esempio app_settings dopo verifica della licenza, o predisponi un canale nativo? Nessuna dipendenza aggiunta. Proseguire dalla 012 sulla pila 011 senza duplicare la bozza.
