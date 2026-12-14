@@ -14,6 +14,12 @@ export async function verificaLettura(req,url,env) {
   const utenti = env.UTENTI.get(env.UTENTI.idFromName('utenti'));
   const stato = await utenti.fetch(new Request('https://interno/sola-lettura-int'));
   if (stato.status !== 423) return false;
+  return filtroLettura(req,url);
+}
+
+// Riutilizzato nel servizio account anche quando la chiamata non passa dal Worker.
+export async function filtroLettura(req,url) {
+  const path = url.pathname;
   const get = req.method === 'GET' || req.method === 'HEAD';
   if (path.startsWith('/api/acc/')) {
     const nome = path.slice('/api/acc/'.length);
@@ -29,6 +35,7 @@ export async function verificaLettura(req,url,env) {
     return true;
   const lingua = String(corpo?.lingua || url.searchParams.get('lingua') ||
     req.headers.get('accept-language') || 'it').slice(0,2).toLowerCase();
-  const errore = base.testi[lingua === 'pt' ? 'pt-BR' : lingua] || base.testi.it;
+  const codice = lingua === 'pt' ? 'pt-BR' : lingua;
+  const errore = Object.hasOwn(base.testi,codice) ? base.testi[codice] : base.testi.it;
   return Response.json({errore,solaLettura:true},{status:503,headers:{'cache-control':'no-store'}});
 }
