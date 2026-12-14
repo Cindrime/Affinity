@@ -66,12 +66,7 @@ class _RivaliClassicaState extends State<RivaliClassica> {
 
   @override
   Widget build(BuildContext context) {
-    if (errore != null)
-      return Center(
-          child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(errore!, textAlign: TextAlign.center),
-        TextButton(onPressed: carica, child: Text(tr('Riprova')))
-      ])));
+    if (errore != null) return ErroreCaricamento(errore!, riprova: carica);
     if (dati == null) return Center(child: CircularProgressIndicator(semanticsLabel: tr('Circuito dei rivali')));
     final rivali = (dati!['rivali'] as List).whereType<Map>();
     final attivi = rivali.where((p) => p['attivo'] != false).length;
