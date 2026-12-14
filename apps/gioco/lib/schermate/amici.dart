@@ -577,7 +577,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
                 ReazioneRicevuta(s, _reazioni.testi),
               if (_reazioni.possibile(s, _nickAmici)) ...[
                 const SizedBox(height: 8),
-                Text(tr('Una sola reazione per sfida'), style: const TextStyle(color: kOroChiaro)),
+                Text(tr('Una reazione per entrambi. Vale la prima inviata.'), style: const TextStyle(color: kOroChiaro)),
                 Wrap(spacing: 6, children: [
                   for (final voce in _reazioni.testi.entries)
                     ActionChip(label: Text(voce.value), onPressed: () => _reagisci(s, voce.key)),

@@ -7,6 +7,29 @@ import 'ripasso_amici_a_test.dart' show amiciDiProva;
 import 'ripasso_modalita_hub_test.dart' show apriVista;
 
 void main() {
+  testWidgets('Sfida conclusa, avviso condiviso prima della scelta', (t) async {
+    await apriVista(t, 'fr', (g) => SchermataAmici(gioco: g), (req) async {
+      switch (req.url.path.split('/').last) {
+        case 'amici':
+          return amiciDiProva();
+        case 'sfide':
+          return http.Response(
+              '{"sfide":[{"id":"a","avversario":"test","mio":{},"suo":{},"esito":"pari"}]}',
+              200);
+        case 'sfida-reazioni':
+          return http.Response('{"reazioni":{"a":{"fr":"XYZ"}}}', 200);
+      }
+      return http.Response('{}', 200);
+    }, registrato: true);
+    await t.tap(find.text(tr('Sfide')));
+    await t.pumpAndSettle();
+    final avviso = find.text('Une réaction pour deux. La première envoyée compte.');
+    expect(avviso, findsOneWidget);
+    expect(t.getBottomLeft(avviso).dy, lessThan(t.getTopLeft(find.text('XYZ')).dy));
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 21));
+  });
+
   for (final stato in ['dati', 'vuoto', 'errore']) {
     testWidgets('Amici $stato, tastiera e aggiornamento periodico', (t) async {
       var n = 0;
