@@ -854,10 +854,9 @@ class SchermataMinigiochi extends StatelessWidget {
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               leading: Icon(icona, color: kOro, size: 32),
-              title: Row(children: [
-                Flexible(child: Text(titolo, style: serif(19))),
+              title: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                Text(titolo, style: serif(19)),
                 if (MinigiocoDelGiorno.e(id)) ...[
-                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(color: kOro, borderRadius: BorderRadius.circular(99)),
