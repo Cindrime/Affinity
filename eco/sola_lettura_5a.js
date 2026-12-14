@@ -14,11 +14,11 @@ export async function verificaLettura(req,url,env) {
   const utenti = env.UTENTI.get(env.UTENTI.idFromName('utenti'));
   const stato = await utenti.fetch(new Request('https://interno/sola-lettura-int'));
   if (stato.status !== 423) return false;
-  return filtroLettura(req,url);
+  return filtroLettura(req,url,env);
 }
 
 // Riutilizzato nel servizio account anche quando la chiamata non passa dal Worker.
-export async function filtroLettura(req,url) {
+export async function filtroLettura(req,url,env = {}) {
   const path = url.pathname;
   const get = req.method === 'GET' || req.method === 'HEAD';
   if (path.startsWith('/api/acc/')) {

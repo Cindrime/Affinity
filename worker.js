@@ -4105,7 +4105,7 @@ export class Utenti extends DurableObject {
     const u = new URL(req.url), p = u.pathname.replace("/api/acc/", ""), st = this.ctx.storage;
     const soloLettura = await solaLettura(st);
     if (soloLettura && u.pathname.startsWith("/api/acc/") && !p.startsWith("admin-")) {
-      const esito = await filtroLettura(req,u);
+      const esito = await filtroLettura(req,u,this.env);
       if (esito instanceof Response) return esito;
     }
     if (!soloLettura && !this.ecoAttivazioneFatta) { this.ecoAttivazioneFatta = true; if (!this.env.ECO_TEST) await EcoU.attivazioneUnaTantum(st); }
