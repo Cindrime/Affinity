@@ -24,6 +24,15 @@ Le rotte e il pannello usano la stessa copia verificata dei dati. I tre catalogh
 
 Se un catalogo è incompatibile, il server segnala la funzione come disattivata, il pannello omette il relativo interruttore e la pagina amministrativa risponde con 503. Le impostazioni già salvate restano intatte. [Prove sui calendari](../test/calendari_versionati_5a.test.mjs)
 
+## Rientro e notifiche
+
+Entrambi i file richiedono la versione numerica 1 e un valore booleano per `attivo`. In caso di errore il pannello nasconde solo il comando interessato e la sua pagina amministrativa risponde con 503. Le impostazioni salvate restano intatte.
+
+- [Bentornato](../eco/bentornato.json) richiede da 1 a 365 giorni interi e un saluto non vuoto in ciascuna delle sei lingue. Con dati incompatibili il server salta il saluto e lascia invariata la data del rientro.
+- [Silenzio notturno](../eco/silenzio.json) richiede la fascia indicata nel pannello. Se il file è incompatibile, chi ha già attivato il filtro nella versione 1 mantiene la protezione. Gli invii sono consentiti dalle 8 locali fino alle 22 escluse e i dispositivi senza fuso valido vengono saltati. Senza attivazione il filtro resta spento.
+
+[Controlli](../eco/config_giocatori_5a.js) · [Prove](../test/config_giocatori_5a.test.mjs)
+
 I controlli riguardano i dati già decodificati. Un file mancante o con sintassi JSON invalida può impedire l’importazione del modulo prima che questi controlli vengano eseguiti.
 
 [Controlli del server](../eco/formati_lotti_56_5a.js) · [Prove sui tre cataloghi](../test/cataloghi_lotti_56_5a.test.mjs)
