@@ -221,7 +221,7 @@ extension _PaginaStorie on _EspansioniNegozioState {
                                 _Volume(
                                     p: p,
                                     onTap:
-                                        _occupato ? null : () => _acquista(p)),
+                                        _occupato || p['prezzoMonete'] is! num ? null : () => _acquista(p)),
                             ],
                           ]))),
             ]))));
@@ -420,7 +420,10 @@ class _Volume extends StatelessWidget {
     final prossima = accese.indexOf(false);
     final fatte = accese.where((v) => v).length;
     final stato = !mio
-        ? '${p['prezzoMonete']} monete${p['demo'] is Map ? ' · Prima tappa gratuita' : ''}'
+        ? [
+            if (p['prezzoMonete'] case final num prezzo) trN(prezzo, '{n} moneta', '{n} monete'),
+            if (p['demo'] is Map) tr('Prima tappa gratuita'),
+          ].join(' · ')
         : accese.isEmpty ? tr('Album acquistato · Gioca')
         : prossima < 0 ? tr('Completata · Rileggi')
         : fatte == 0 ? tr('Da iniziare · Gioca') : _albumIndagine(p) ? tr('Riprendi dal caso {prossima}', {'prossima': prossima + 1}) : tr('Riprendi dalla tappa {prossima}', {'prossima': prossima + 1});
@@ -432,7 +435,7 @@ class _Volume extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14),
           side: BorderSide(color: tinta.withValues(alpha: .5))),
-        child: InkWell(onTap: onTap, child: Row(children: [
+        child: Semantics(button: true, enabled: onTap != null, child: InkWell(onTap: onTap, child: Row(children: [
           ExcludeSemantics(child: Container(
             margin: const EdgeInsets.all(8), width: accese.isEmpty ? 58 : 90, height: 76,
             alignment: Alignment.center,
@@ -459,7 +462,7 @@ class _Volume extends StatelessWidget {
             ]))),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 6),
             child: Icon(Icons.chevron_right, color: tinta)),
-        ])),
+        ]))),
       ),
     );
   }
