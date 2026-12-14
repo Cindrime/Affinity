@@ -476,17 +476,6 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
     final chiusi = [for (final x in elenco) if (!giocati.contains(x['id']) && chiuso(x) != null) x];
     final letti = [for (final x in elenco) if (giocati.contains(x['id'])) x];
     final libri = <Widget>[
-      if (sospeso != null)
-        LibroCaso(
-          gioco: g,
-          id: idSospeso,
-          titolo: (sospeso['titolo'] ?? '').toString(),
-          nastro: tr('In corso · {n}/{tot}', {
-            'n': ((_inSospeso['capitolo'] as int?) ?? 0) + 1,
-            'tot': (sospeso['capitoli'] as List?)?.length ?? 4,
-          }),
-          onTap: _riprendi,
-        ),
       for (var i = 0; i < nuovi.length; i++)
         LibroCaso(gioco: g, id: nuovi[i]['id']?.toString(), titolo: (nuovi[i]['titolo'] ?? '').toString(),
             nastro: i == 0 ? tr('Nuovo') : null, onTap: () => _apri(nuovi[i])),
@@ -502,6 +491,18 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
       final colonne = v.maxWidth > 560 ? 3 : 2;
       final larghezza = (v.maxWidth - 40 - spazio * (colonne - 1)) / colonne;
       return ListView(padding: const EdgeInsets.fromLTRB(20, 18, 20, 30), children: [
+        if (sospeso != null)
+          Padding(padding: const EdgeInsets.only(bottom: 20), child: RiquadroCaso(
+            gioco: g,
+            id: idSospeso,
+            titolo: (sospeso['titolo'] ?? '').toString(),
+            azione: tr('Riprendi'),
+            etichetta: tr('In corso · {n}/{tot}', {
+              'n': ((_inSospeso['capitolo'] as int?) ?? 0) + 1,
+              'tot': (sospeso['capitoli'] as List?)?.length ?? 4,
+            }),
+            onTap: _riprendi,
+          )),
         if (elenco.isNotEmpty || sospeso != null)
           ContenutoDelGiorno<CasoSettimana>(
             carica: (lingua, _) => casoSettimana((via) async {
@@ -509,10 +510,9 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
               return (stato: r.statusCode, dati: r.bodyBytes);
             }, lingua),
             builder: (caso) {
-              if (caso == null) return const SizedBox.shrink();
-              final inCorso = caso.id == idSospeso;
+              if (caso == null || caso.id == idSospeso) return const SizedBox.shrink();
               final trovati = elenco.where((x) => x['id'] == caso.id);
-              if (!inCorso && (trovati.isEmpty || chiuso(trovati.first) != null)) {
+              if (trovati.isEmpty || chiuso(trovati.first) != null) {
                 return const SizedBox.shrink();
               }
               return Padding(
@@ -520,15 +520,15 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
                 child: RiquadroCaso(
                   gioco: g, id: caso.id, titolo: caso.titolo,
                   etichetta: tr('Caso della settimana'),
-                  azione: inCorso ? tr('Riprendi') : tr('Apri'),
-                  onTap: inCorso ? _riprendi : () => _apri(trovati.first),
+                  azione: tr('Apri'),
+                  onTap: () => _apri(trovati.first),
                 ),
               );
             },
           ),
         if (_vetrina == null && sospeso == null)
           const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: CircularProgressIndicator(color: kOro)))
-        else if (libri.isEmpty)
+        else if (libri.isEmpty && sospeso == null)
           StatoVuoto(arte: 'carta_detective',
             frase: soloItaliano ? tr('I casi della vetrina sono per ora disponibili solo in italiano.') : tr('Nessun caso disponibile.'),
             azione: tr('Riprova'), onTap: () => _cercaProssimo(forza: true))

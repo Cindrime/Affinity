@@ -111,11 +111,11 @@ class RiquadroCaso extends StatelessWidget {
                                           color: inEvidenza ? null : const Color(0xFF2C2446),
                                           borderRadius: BorderRadius.circular(12)),
                                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                        Text(azione,
+                                        Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(azione,
                                             style: TextStyle(
                                                 color: inEvidenza ? const Color(0xFF2A1B10) : kOroChiaro,
                                                 fontWeight: FontWeight.w800,
-                                                fontSize: 14.5)),
+                                                fontSize: 14.5)))),
                                         const SizedBox(width: 4),
                                         Icon(Icons.chevron_right_rounded, size: 18,
                                             color: inEvidenza ? const Color(0xFF2A1B10) : kOroChiaro),

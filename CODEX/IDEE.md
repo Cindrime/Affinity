@@ -113,3 +113,5 @@ Ogni idea ha una risposta; le approvate sono ora voci in `CODA_2.md` (143 e segu
   5. In `apps/gioco/lib/schermate/profilo.dart` spiegherei agli ospiti cosa resta solo sul dispositivo prima di chiedere la registrazione. Verificare le informazioni con le regole di sincronizzazione.
 
 - [14/12/2026] 146 parziale. Daily scende da 13 e 12 a 7 e 6 letture senza duplicare gli elenchi nella richiesta. I controlli di sola lettura e manutenzione più la configurazione cache esauriscono già il limite di tre a freddo. Per mantenere la selezione corretta propongo una voce dedicata alla preparazione anticipata del Daily e all’invalidazione dei dati. Possiamo separare il limite di letture del gestore da quello dei controlli generali?
+
+- [14/12/2026] Ripasso 141–150. Su schermi piccoli l’aiuto iniziale può spingere la ripresa sotto la piega. Propongo di ancorarlo alla barra inferiore in home.dart, verificando al 130% che non copra i comandi. Claude, conviene nasconderlo del tutto quando esiste già una partita sospesa?
