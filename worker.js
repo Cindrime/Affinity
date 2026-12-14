@@ -62,6 +62,7 @@ import { rivincita } from "./eco/rivincita.js";
 import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
 import * as EcoR from "./eco/raccolta.js";
 import * as Cervello from "./eco/cervello.js";
+import * as RicercaEnigmi from "./eco/ricerca-enigmi.js";
 import { MODELLI_TESTO_APERTI, testoRisposta } from "./eco/modelli_aperti.js";
 import * as DiarioLingue from "./eco/diario_lingue.js";
 import * as Semaforo from "./eco/semaforo.js";
@@ -1615,6 +1616,7 @@ export class Raccolta extends DurableObject {
       if (r) return r;
     }
     // Interruttore «Importa file JSON» (pannello admin, acceso di default)
+    if (pth === "/api/ricerca-enigmi-attiva") return Response.json({ attivo: ((await this.ctx.storage.get("cfg:ricerca-enigmi:v1")) || {}).attivo !== false });
     if (pth === "/api/import-json-attivo") return Response.json({ attivo: ((await this.ctx.storage.get("cfg:import-json:v1")) || {}).attivo !== false });
     if (pth === "/api/enigmi" || pth === "/api/enigmi-add") {
       const st = this.ctx.storage;
@@ -1627,9 +1629,13 @@ export class Raccolta extends DurableObject {
           // gli enigmi v2 di Mira (6 lingue, 7/12/2026) entrano anche se la parola c'era già in una versione vecchia:
           // l'admin sceglie quale tenere. Tra loro, i v2 restano uno per parola.
           const v2 = x.origine === "mira-v2";
-          const dk = (v2 ? "qd2:" : "qd:") + x.parola.toLowerCase().trim().slice(0, 60);
+          // «Crea con ricerca» (14/12/2026): l'admin sceglie la parola, quindi entra anche se c'è già una versione vecchia o v2.
+          const ricerca = x.origine === "mira-ricerca";
+          const pk = x.parola.toLowerCase().trim().slice(0, 60);
+          const dk = (ricerca ? "qdr:" : v2 ? "qd2:" : "qd:") + pk;
           if (await st.get(dk)) { scartati.push({ parola: x.parola, motivo: "doppione: già in coda o già presente" }); continue; }
-          if (v2 && await st.get("qd:" + x.parola.toLowerCase().trim().slice(0, 60))) x.versioneNuova = true;
+          if (v2 && await st.get("qd:" + pk)) x.versioneNuova = true;
+          if (ricerca && (await st.get("qd:" + pk) || await st.get("qd2:" + pk))) x.versioneNuova = true;
           await st.put(dk, 1);
           // dal 1/12/2026 Aethra sceglie da sola in quale espansione va ogni enigma (o ne crea una nuova)
           let perEsp = x.perEspansione ? String(x.perEspansione) : null;
@@ -8159,6 +8165,19 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         registraAzioneAdmin(rac, ctx, chiAdmin, corpo.pausa ? "produzione casi fermata" : "produzione casi avviata");
         return rac.fetch(new Request("https://x/api/casi-pausa", { method: "POST", body: JSON.stringify({ pausa: !!corpo.pausa, chi: chiAdmin }) }));
       }
+      // «Crea con ricerca» (14/12/2026): il telefono dell'admin naviga, Mira sceglie i passi e scrive l'enigma dalle fonti.
+      if (cosa === "ricerca-enigmi-attiva") return rac.fetch(new Request("https://x/api/ricerca-enigmi-attiva"));
+      if ((cosa === "ricerca-enigma-passo" || cosa === "ricerca-enigma-crea") && req.method === "POST") {
+        const att = await (await rac.fetch(new Request("https://x/api/ricerca-enigmi-attiva"))).json();
+        if (!att.attivo) return J({ errore: "«Crea con ricerca» è spento: accendilo in Impostazioni › Interruttori." }, 403);
+        const testo = await req.text();
+        if (testo.length > 600 * 1024) return J({ errore: "Troppo testo." }, 413);
+        let corpo; try { corpo = JSON.parse(testo || "{}"); } catch (e) { return J({ errore: "json" }, 400); }
+        const r = await creaConRicerca(env, rac, TOKEN, cosa === "ricerca-enigma-passo" ? "passo" : "crea", corpo);
+        if (r.errore) return J({ errore: r.errore }, r.status || 400);
+        if (cosa === "ricerca-enigma-crea") registraAzioneAdmin(rac, ctx, chiAdmin, "enigma con ricerca: " + r.parola + (r.salvato ? " in Da approvare" : " non salvato"));
+        return J(r);
+      }
       // Importa file JSON (14/12/2026): enigmi o casi Detective caricati dall'admin entrano nella coda «Da approvare»
       if (cosa === "importa-json-attivo") return rac.fetch(new Request("https://x/api/import-json-attivo"));
       if (cosa === "importa-json" && req.method === "POST") {
@@ -8456,6 +8475,50 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
     return env.ASSETS.fetch(req);
   },
 };
+// «Crea con ricerca» (14/12/2026). passo: Mira sceglie il prossimo passo della navigazione fatta dal telefono.
+// crea: Mira scrive la scheda madre solo con fatti delle fonti (fino a 2 tentativi), la rende in 5 lingue
+// e l'enigma entra nella coda «Da approvare» con fonti e fatti.
+async function creaConRicerca(env, rac, token, cosa, corpo, ai = Cervello.aiCervello(env, rac, token, { timeout: 90000 })) {
+  const R = RicercaEnigmi;
+  const parola = String(corpo && corpo.parola || "").replace(/\s+/g, " ").trim().slice(0, 40);
+  const categoria = String(corpo && corpo.categoria || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 40);
+  if (parola.length < 2) return { errore: "Scrivi la parola dell'enigma." };
+  const chiedi = async (testo, max_tokens) => (await ai.run(null, { messages: [{ role: "user", content: testo }], max_tokens })).response;
+  if (cosa === "passo") {
+    const diario = Array.isArray(corpo.diario) ? corpo.diario : [];
+    if (!diario.length) return { errore: "Manca il diario della ricerca." };
+    const giri = Number.isInteger(corpo.giriRimasti) ? corpo.giriRimasti : 0;
+    let grezzo;
+    try { grezzo = await chiedi(R.regolePassoEnigma(parola, categoria, giri, new Date().toISOString().slice(0, 10)) + "\n\nDiario della ricerca finora:\n" + R.diarioPerPasso(diario, parola + " " + categoria), 90); }
+    catch (e) { return { errore: "Mira non risponde: è accesa?", status: 503 }; }
+    const passo = R.leggiPasso(grezzo, diario);
+    if (!passo) return { errore: "Scelta di Mira non leggibile.", status: 502 };
+    return passo.azione === "cerca" && giri <= 0 ? { azione: "basta" } : passo;
+  }
+  const fonti = R.pagineDalTelefono(corpo.pagine);
+  if (!fonti.length) return { errore: "Nessuna pagina letta: senza fonti Mira non scrive l'enigma." };
+  const testoFonti = R.fontiNumerateEnigma(fonti, parola);
+  let scheda = null, problemi = [];
+  for (let tentativo = 0; tentativo < 2 && !scheda; tentativo++) {
+    let grezzo;
+    try { grezzo = await chiedi(R.promptScheda(parola, categoria, testoFonti, problemi), 1400); }
+    catch (e) { return { errore: "Mira non risponde: è accesa?", status: 503 }; }
+    const esito = R.leggiScheda(grezzo, parola, fonti);
+    scheda = esito.scheda || null; problemi = esito.problemi || [];
+  }
+  if (!scheda) return { parola, salvato: false, problemi, errore: "Mira non ha scritto un enigma valido: " + problemi.join("; ") + "." };
+  const lingue = {};
+  await Promise.all(Object.keys(R.LINGUE_ENIGMA).map(async (c) => {
+    for (let t = 0; t < 2 && !lingue[c]; t++) {
+      try { const l = R.leggiLingua(await chiedi(R.promptLingua(c, scheda, parola), 700)); if (l) lingue[c] = l; } catch (e) { break; }
+    }
+  }));
+  const enigma = R.enigmaDaRicerca(parola, categoria, scheda, lingue, fonti);
+  const r = await rac.fetch(new Request("https://x/api/enigmi-add", { method: "POST", body: JSON.stringify([enigma]) }));
+  const j = r.ok ? await r.json().catch(() => ({})) : {};
+  return { parola, salvato: (j.salvati || 0) > 0, scartato: (j.scartati || [])[0] || null, enigma };
+}
+
 // Import da file JSON nel pannello admin: stesse rotte e stessi controlli dell'import dei 35 enigmi e dei casi.
 // Tutto entra «da approvare»: lo stato scritto nel file viene ignorato.
 async function importaJsonAdmin(rac, tipo, dati) {

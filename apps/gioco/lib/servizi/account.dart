@@ -256,8 +256,8 @@ class Account {
   }
 
   /// Pannello admin dell'app (solo account con il ruolo admin): /api/gestione/...
-  Future<(Map<String, dynamic>?, String?)> gestione(String rotta, [Map<String, dynamic>? dati]) =>
-      _richiesta('/api/gestione/$rotta', dati);
+  Future<(Map<String, dynamic>?, String?)> gestione(String rotta, [Map<String, dynamic>? dati, Duration attesa = const Duration(seconds: 20)]) =>
+      _richiesta('/api/gestione/$rotta', dati, attesa: attesa);
 
   /// Idea 1: un enigma scritto dal giocatore va all'admin (se approvato entra nel gioco, +50 monete all'autore).
   /// Si può proporre in italiano, inglese, spagnolo, portoghese, francese o tedesco: il server prepara le altre lingue.
@@ -267,13 +267,14 @@ class Account {
   /// Una rotta del server fuori da /api/acc/ (con la sessione dell'account), per esempio la chat con Surrexi.
   Future<(Map<String, dynamic>?, String?)> richiestaLibera(String percorso, Map<String, dynamic>? dati) => _richiesta(percorso, dati);
 
-  Future<(Map<String, dynamic>?, String?)> _richiesta(String percorso, Map<String, dynamic>? dati, {Map<String, String> extra = const {}}) async {
+  Future<(Map<String, dynamic>?, String?)> _richiesta(String percorso, Map<String, dynamic>? dati,
+      {Map<String, String> extra = const {}, Duration attesa = const Duration(seconds: 20)}) async {
     int? stato;
     try {
       final h = {...auth, ...extra};
       final r = dati == null
-          ? await _s.get(percorso, intestazioni: h, attesa: const Duration(seconds: 20))
-          : await _s.post(percorso, dati, intestazioni: h, attesa: const Duration(seconds: 20));
+          ? await _s.get(percorso, intestazioni: h, attesa: attesa)
+          : await _s.post(percorso, dati, intestazioni: h, attesa: attesa);
       stato = r.statusCode;
       final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
       if (r.statusCode == 401 && token != null && h['authorization'] == 'Bearer $token' && '${j['errore']}'.startsWith('Sessione scaduta')) {

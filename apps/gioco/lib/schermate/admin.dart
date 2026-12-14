@@ -3,6 +3,7 @@ import 'admin_aspetto.dart';
 import 'admin_copertine.dart';
 import 'admin_eta.dart';
 import 'admin_importa.dart';
+import 'admin_ricerca.dart';
 import 'admin_diagnostica.dart';
 import '../widget/scena_destinazione.dart';
 import 'revisione_cieca.dart';
@@ -1189,6 +1190,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
             ),
           ),
           if (widget.prova == null) TastoImportaJson(gioco: widget.gioco, tipo: 'enigmi', onFatto: _aggiorna),
+          if (widget.prova == null) TastoCreaConRicerca(gioco: widget.gioco, onFatto: _aggiorna),
           if (widget.prova == null)
             Padding(
               padding: const EdgeInsets.only(right: 8),
