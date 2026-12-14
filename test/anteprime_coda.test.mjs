@@ -27,6 +27,10 @@ for (const lingua of LINGUE) {
       assert.equal(meta('twitter:image'), meta('og:image'));
       const url = new URL(meta('og:image'));
       assert.equal(url.origin, origine);
+      assert.equal(url.pathname, '/anteprima-allusive.png');
+      assert.equal(meta('twitter:card'), 'summary_large_image');
+      assert.equal(meta('og:image:width'), '1200');
+      assert.equal(meta('og:image:height'), '630');
       const png = readFileSync(new URL('..'+url.pathname, import.meta.url));
       assert.equal(png.toString('ascii', 1, 4), 'PNG');
       assert.equal(+meta('og:image:width'), png.readUInt32BE(16));

@@ -102,7 +102,7 @@ test("link di sfida: lingua di chi lo apre, anteprima social, app, browser e App
   assert.match(de.testo, /<html lang="de">/);
   assert.match(de.testo, /In Allusive öffnen/);
   assert.match(de.testo, /property="og:title" content="Eine Herausforderung bei Allusive"/);
-  assert.match(de.testo, /og:image" content="https:\/\/cindrime.eu\/icon-512.png"/);
+  assert.match(de.testo, /og:image" content="https:\/\/cindrime.eu\/anteprima-allusive\.png"/);
   assert.match(de.testo, /name="apple-itunes-app" content="app-id=6844633164, app-argument=https:\/\/cindrime.eu\/e\/aehtra-42"/);
   assert.match(de.testo, /href="affinity:\/\/enigma\/aehtra-42"/);
   assert.match(de.testo, /href="\/gioco\/\?e=aehtra-42"/);

@@ -28,11 +28,11 @@ export function paginaDaily(req) {
 <title>${titolo} · ${risultato}</title><meta property="og:type" content="website">
 <meta property="og:title" content="${titolo}"><meta property="og:locale" content="${locale}">
 <meta property="og:description" content="${griglia} · ${risultato}">
-<meta property="og:url" content="${url}"><meta property="og:image" content="${u.origin}/icon-512.png">
-<meta property="og:image:width" content="512"><meta property="og:image:height" content="512">
+<meta property="og:url" content="${url}"><meta property="og:image" content="${u.origin}/anteprima-allusive.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Allusive"><meta property="og:image:type" content="image/png">
 <meta name="twitter:title" content="${titolo}"><meta name="twitter:description" content="${griglia} · ${risultato}">
-<meta name="twitter:image" content="${u.origin}/icon-512.png"><meta name="twitter:card" content="summary"><link rel="canonical" href="${url}">
+<meta name="twitter:image" content="${u.origin}/anteprima-allusive.png"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="${url}">
 <style>body{display:grid;place-items:center;min-height:100svh;margin:0;background:#09091a;color:#fff;font:1.15rem system-ui;text-align:center}
 main{padding:2rem 1rem;border-radius:2rem;background:linear-gradient(#302450,#16132d);width:min(78vw,24rem)}
 h1{font:2rem Georgia;color:#ffefc9}strong{font-size:clamp(1.3rem,7vw,2rem)}a{display:inline-block;background:#ffdf9a;color:#17112c;padding:1rem 2rem;border-radius:3rem;text-decoration:none;font-weight:bold}</style>

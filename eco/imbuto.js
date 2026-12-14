@@ -340,9 +340,9 @@ export function paginaSfida({ id, lingua, origine, appStore }) {
 <meta property="og:type" content="website"><meta property="og:site_name" content="Allusive"><meta property="og:title" content="${esc(t.titolo)}">
 <meta property="og:description" content="${esc(t.sfida + " " + t.desc)}"><meta property="og:url" content="${esc(url)}">
 <meta property="og:image:alt" content="Allusive"><meta property="og:image:type" content="image/png">
-<meta property="og:image" content="${esc(origine)}/icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512">
+<meta property="og:image" content="${esc(origine)}/anteprima-allusive.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="${{ it: "it_IT", en: "en_US", es: "es_ES", fr: "fr_FR", de: "de_DE", pt: "pt_BR" }[lingua]}">
-<meta name="twitter:card" content="summary"><meta name="twitter:title" content="${esc(t.titolo)}"><meta name="twitter:description" content="${esc(t.desc)}"><meta name="twitter:image" content="${esc(origine)}/icon-512.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(t.titolo)}"><meta name="twitter:description" content="${esc(t.desc)}"><meta name="twitter:image" content="${esc(origine)}/anteprima-allusive.png">
 ${appId ? `<meta name="apple-itunes-app" content="app-id=${appId}, app-argument=${esc(url)}">` : ""}
 <link rel="canonical" href="${esc(url)}">${alternative}<link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0d1020;color:#f3ecff;font-family:system-ui,sans-serif;text-align:center}
