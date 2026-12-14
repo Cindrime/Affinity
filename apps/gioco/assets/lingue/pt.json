@@ -1,5 +1,6 @@
 {
  "@meta": {"version": 1, "lingua": "pt"},
+ "Parola della settimana": "Palavra da semana",
  "Allusive": "Allusive",
  "Non riesco ad aprire il gioco:\n{error}": "Não foi possível abrir o jogo:\n{error}",
  "{posto}° posto": "{posto}º lugar",

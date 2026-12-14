@@ -54,6 +54,7 @@ import '../servizi/diagnostica.dart';
 import '../servizi/parola_calda.dart';
 import '../servizi/tema_festa.dart';
 import '../widget/particelle_festa.dart';
+import '../servizi/parola_settimana.dart';
 import '../servizi/lingua.dart';
 import '../servizi/frase_giorno.dart';
 import '../widget/frase_giorno.dart';
@@ -725,6 +726,22 @@ class _SchermataHomeState extends State<SchermataHome> {
                     final r = await g.server.get(via, attesa: const Duration(seconds: 6));
                     return (stato: r.statusCode, dati: r.bodyBytes);
                   })),
+                  ContenutoDelGiorno<String>(
+                    carica: (lingua, _) => parolaSettimana((via) async {
+                      final r = await g.server.get(via, attesa: const Duration(seconds: 6));
+                      return (stato: r.statusCode, dati: r.bodyBytes);
+                    }, lingua),
+                    builder: (parola) => parola == null ? const SizedBox.shrink() : Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Center(child: DecoratedBox(
+                        decoration: BoxDecoration(color: const Color(0xE615122C),
+                          borderRadius: BorderRadius.circular(18), border: Border.all(color: kBordoOro)),
+                        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                          child: Text("${tr('Parola della settimana')} · $parola", textAlign: TextAlign.center,
+                            style: const TextStyle(color: kOroChiaro, fontSize: 15, fontWeight: FontWeight.w600))),
+                      )),
+                    ),
+                  ),
                   if (SchermataDuello.salvato(g) case final duello?)
                     Pannello(child:ListTile(leading:const Icon(Icons.bolt,color:kOroChiaro),
                       title:Text(tr('Rientra nel duello')),

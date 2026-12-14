@@ -5,6 +5,8 @@ import '../servizi/dati.dart';
 import '../servizi/serie.dart';
 import '../tema.dart';
 import 'partita.dart';
+import '../servizi/parola_settimana.dart';
+import '../widget/frase_giorno.dart';
 import '../servizi/lingua.dart';
 
 /// Archivio dei Daily (proposta F3, 6/12/2026): i Daily degli ultimi 30 giorni.
@@ -87,6 +89,16 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 10, 18, 6),
           child: Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            ContenutoDelGiorno<String>(
+              carica: (lingua, _) => parolaSettimana((via) async {
+                final r = await g.server.get(via, attesa: const Duration(seconds: 6));
+                return (stato: r.statusCode, dati: r.bodyBytes);
+              }, lingua),
+              builder: (parola) => parola == null ? const SizedBox.shrink() : Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text("${tr('Parola della settimana')} · $parola", style: serif(16, color: kOroChiaro)),
+              ),
+            ),
             Text(tr('Serie attuale: {serieDaily} {testo}', {'serieDaily': pr.serieDaily, 'testo': trN(pr.serieDaily, 'giorno', 'giorni')}), style: serif(17, color: kOroChiaro)),
             const SizedBox(height: 4),
             Text(
