@@ -127,7 +127,8 @@ test("Taratura privata: parità esatta fra anteprima admin e gioco su enigmi e v
     if(vicini[e.parola]) assert.ok(alte>=2,e.parola);
   }
   const bicchiere=enigmi.get(percorsi.solo[0]);
-  const scala=(await anteprima(admin.token,bicchiere,["vetro","acqua","tazza","boccale","calice"])).j.risultati;
-  assert.ok(scala.every((x,i)=>i===0||x.punteggio>scala[i-1].punteggio));
+  // dal 14/12/2026 anche qui valgono i punteggi di Mira (eco/affinita_mira.js): parole legate tutte calde, acqua sotto vetro
+  const scala=(await anteprima(admin.token,bicchiere,["acqua","vetro","tazza","boccale","calice"])).j.risultati;
+  assert.ok(scala.every((x,i)=>x.punteggio>=60 && (i===0||x.punteggio>=scala[i-1].punteggio)),JSON.stringify(scala));
   t.diagnostic(numero+" confronti su "+new Set([...percorsi.solo,...percorsi.classica]).size+" enigmi");
 });

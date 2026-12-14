@@ -72,3 +72,17 @@ test("Affinità di Mira: parole nuove (rucola) valgono come l'equivalente se Mir
   assert.equal(equivalenteMira(p, "e2", "cane"), null); // parola del vocabolario: nessun cambio
   assert.equal(equivalenteMira(null, "e2", "zzrucola"), null); // interruttore spento
 });
+
+test("Affinità di Mira: partita classica dei registrati (taratura privata) con i numeri di Mira", async () => {
+  const { valutaIpotesi } = await import("../eco/utenti.js");
+  const { enigmi } = await import("../eco/percorsi.js");
+  const acceso = { ASSETS: assets, ASPETTO: aspetto(null) }, spento = { ASSETS: assets, ASPETTO: aspetto(false) };
+  const it = await fileMira(acceso, "it");
+  const e = [...enigmi.values()].find((x) => x.parola === "cipolla" && it.soluzioni[x.id]);
+  assert.ok(e, "enigma cipolla nel catalogo del server");
+  const aglio = await valutaIpotesi(acceso, e, "aglio");
+  assert.equal(aglio.punteggio, it.soluzioni[e.id].aglio / 100); // 92, non il 28% del motore di base
+  assert.equal(aglio.esatta, false);
+  assert.ok((await valutaIpotesi(spento, e, "aglio")).punteggio < 50); // interruttore spento: motore di prima
+  assert.deepEqual(await valutaIpotesi(acceso, e, "cipolla"), { punteggio: 100, esatta: true });
+});
