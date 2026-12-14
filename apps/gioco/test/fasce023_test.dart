@@ -26,7 +26,8 @@ void main() {
                 child: MediaQuery(
                     data: const MediaQueryData(
                         textScaler: TextScaler.linear(1.3)),
-                    child: DettaglioFascia(dati))))));
+                    child: DettaglioFascia(dati, mostraFuso: true))))));
+    expect(find.text('Ora locale del telefono (${locale.timeZoneName})'), findsOneWidget);
     expect(find.textContaining(atteso), findsOneWidget);
     expect(find.textContaining('7 iscritti'), findsOneWidget);
     expect(find.text(('x ' * 40).trim()), findsOneWidget);

@@ -24,20 +24,24 @@ String? _statoFascia(Map dati) {
 class DettaglioFascia extends StatelessWidget {
   final Map dati;
   final bool vuota;
-  const DettaglioFascia(this.dati, {super.key, this.vuota = false});
+  final bool mostraFuso;
+  const DettaglioFascia(this.dati, {super.key, this.vuota = false, this.mostraFuso = false});
 
   @override
   Widget build(BuildContext context) {
     if (dati['attivo'] == false || dati['errore'] != null) return const SizedBox.shrink();
     final stato = _statoFascia(dati);
     if (vuota) return Text(stato ?? tr('Le prossime fasce saranno disponibili lunedì.'));
-    final orario = _dataFinale(dati['inizio']);
-    if (orario.isEmpty) return const SizedBox.shrink();
+    final inizio = DateTime.tryParse(dati['inizio'].toString())?.toLocal();
+    if (inizio == null) return const SizedBox.shrink();
+    final orario = _formattaFinale(inizio);
     final tabelloni = dati['tabelloni'];
     final iscritti = tabelloni is List ? tabelloni.whereType<Map>()
         .map((t) => t['posti']).whereType<int>().fold<int>(0, (a, b) => a + b) : null;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(iscritti == null ? orario : tr('{f} · {t} iscritti', {'f': orario, 't': iscritti})),
+      if (mostraFuso)
+        Text(tr('Ora locale del telefono ({fuso})', {'fuso': inizio.timeZoneName})),
       if (stato != null) Text(stato, style: const TextStyle(color: kOroChiaro)),
     ]);
   }
@@ -45,7 +49,10 @@ class DettaglioFascia extends StatelessWidget {
 
 String _dataFinale(dynamic valore) {
   final d = DateTime.tryParse(valore.toString())?.toLocal();
-  if (d == null) return '';
+  return d == null ? '' : _formattaFinale(d);
+}
+
+String _formattaFinale(DateTime d) {
   String due(int n) => n.toString().padLeft(2, '0');
   return '${due(d.day)}/${due(d.month)}/${d.year} · ${due(d.hour)}:${due(d.minute)}';
 }
@@ -259,7 +266,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     final fascia = await showDialog<Map>(context: context, builder: (c) => SimpleDialog(
       title: Text(scelto != null ? tr('Cambia fascia') : quota == 0 ? tr('Ingresso gratuito conquistato') : tr('Ingresso · {quota} monete', {'quota': quota})),
       children: [for (final f in fasce)
-        SimpleDialogOption(onPressed: () => Navigator.pop(c, f), child: DettaglioFascia(f)),
+        SimpleDialogOption(onPressed: () => Navigator.pop(c, f), child: DettaglioFascia(f, mostraFuso: identical(f, fasce.first))),
       ],
     ));
     if (fascia == null || !mounted || _occupato) return;
