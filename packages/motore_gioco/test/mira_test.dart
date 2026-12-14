@@ -24,6 +24,7 @@ void main() {
         final p = sol[id] as Map<String, dynamic>;
         for (final parola in p.keys) {
           final italiana = (da[id] as Map)[parola];
+          if (italiana == '') continue; // giudizio diretto di Mira nella lingua: nessuna parola italiana d'origine (come test/affinita_mira.test.mjs)
           expect(p[parola], (it['soluzioni'][id] as Map)[italiana], reason: '$l $id $parola ← $italiana');
           confrontate++;
         }
