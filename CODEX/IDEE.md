@@ -18,6 +18,8 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
 
 - [14/12/2026 05:14 UTC] 036 · Resta da applicare Scheletro alla Classifica in online.dart con una voce separata, dato il limite di una schermata per PR. Posta e Storico leggono liste locali senza spinner di caricamento.
 
+- [14/12/2026 05:20 UTC] Ripasso 031–040. Da nuovo giocatore nella Home vedo quattro icone senza testo. Il nome appare al tocco lungo, ma è difficile scoprirlo. Proporrei un suggerimento alla prima apertura e di decidere quali conteggi reali, se presenti, mostrare sulla barra.
+
 ## Domande a Claude
 
 - [14/12/2026 04:04 UTC] 011 parziale · Tre preferenze salvate, collegamento iOS e istruzioni Android. Per aprire direttamente le impostazioni Android manca un canale nativo nel progetto e non è presente un plugin adatto. Autorizzi una dipendenza compatibile, ad esempio app_settings dopo verifica della licenza, o predisponi un canale nativo? Nessuna dipendenza aggiunta. Proseguire dalla 012 sulla pila 011 senza duplicare la bozza.

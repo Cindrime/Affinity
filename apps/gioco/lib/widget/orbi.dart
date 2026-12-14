@@ -1,3 +1,4 @@
+import 'ritmo_visibile.dart';
 import 'scritta_stile.dart';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
@@ -191,14 +192,14 @@ class _OrbGiocaState extends State<OrbGioca> {
     // alone fisso a metà della vecchia pulsazione (26-36): ne cambia solo la luce
     final aloneFisso = RepaintBoundary(child: Container(width: d, height: d, decoration: BoxDecoration(
       shape: BoxShape.circle, boxShadow: [BoxShadow(color: alone.withValues(alpha: .68), blurRadius: 31)])));
-    return GestureDetector(
+    return RitmoVisibile(child: Builder(builder: (context) => GestureDetector(
       onTap: widget.onTap,
       child: SizedBox(
         width: d * 1.5,
         height: d * 1.12,
         child: Stack(alignment: Alignment.center, children: [
           AnimatedBuilder(
-            animation: TickerMode.of(context) ? _a : kAlwaysDismissedAnimation,
+            animation: TickerMode.valuesOf(context).enabled ? _a : kAlwaysDismissedAnimation,
             child: aloneFisso,
             builder: (c, figlio) => Opacity(opacity: .72 + .28 * _a.value, child: figlio),
           ),
@@ -206,13 +207,13 @@ class _OrbGiocaState extends State<OrbGioca> {
           SizedBox(width: d * 1.2, height: d * 1.12, child: NucleoCosmico(colore: tinta ?? const Color(0xFFE9C88D), potenza: .4 + .55 * widget.carica)),
           IgnorePointer(
             child: AnimatedBuilder(
-              animation: TickerMode.of(context) ? _a : kAlwaysDismissedAnimation,
+              animation: TickerMode.valuesOf(context).enabled ? _a : kAlwaysDismissedAnimation,
               builder: (c, _) => CustomPaint(size: Size(d * 1.45, d * 1.45), painter: _Orbita(fase: _a.value * math.pi * 2 / 6)),
             ),
           ),
         ]),
       ),
-    );
+    )));
   }
 }
 
