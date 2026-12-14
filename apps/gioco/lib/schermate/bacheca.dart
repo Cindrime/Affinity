@@ -8,6 +8,17 @@ import '../servizi/date_lingua.dart';
 import '../servizi/grafica_nuova.dart';
 import '../widget/collezione.dart' show Trofeo;
 
+/// Stesso insieme di premi per il contatore del Profilo e per la Bacheca.
+List<Trofeo> trofeiBacheca() => Trofeo.tutti.where((t) =>
+    GraficaNuova.c(t.immagine) &&
+    const ['badge', 'medaglie', 'coppe', 'trofei'].any((c) => t.immagine.contains('/grafica/$c/'))).toList();
+
+String rapportoBacheca(Progressi p, List<Trofeo> trofei) {
+  final premi = premiBacheca;
+  final vinti = premi.where((x) => x.vinto(p)).length + trofei.where((t) => t.vinto(p)).length;
+  return '$vinti/${premi.length + trofei.length}';
+}
+
 /// La bacheca della collezione Allusive: badge, medaglie e trofei che si vincono giocando.
 /// Quelli non ancora vinti restano in ombra con la barra di quanto manca.
 class SchermataBacheca extends StatelessWidget {
@@ -19,11 +30,9 @@ class SchermataBacheca extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = gioco.progressi;
     // grafica nuova: badge, medaglie, coppe e trofei a livelli stanno in cima alla scheda giusta
-    final nuovi = Trofeo.tutti.where((t) => GraficaNuova.c(t.immagine)).toList();
+    final nuovi = trofeiBacheca();
     List<Trofeo> di(List<String> cartelle) => nuovi.where((t) => cartelle.any((c) => t.immagine.contains('/grafica/$c/'))).toList();
     final nBadge = di(['badge']), nMedaglie = di(['medaglie']), nTrofei = di(['coppe', 'trofei']);
-    final vinti = premiBacheca.where((x) => x.vinto(p)).length + [...nBadge, ...nMedaglie, ...nTrofei].where((t) => t.vinto(p)).length;
-    final totale = premiBacheca.length + nBadge.length + nMedaglie.length + nTrofei.length;
     return DefaultTabController(
       length: 4,
       initialIndex: scheda,
@@ -36,7 +45,7 @@ class SchermataBacheca extends StatelessWidget {
                 Expanded(child: Text(tr('Bacheca'), style: serif(24))),
                 Padding(
                   padding: const EdgeInsets.only(right: 16),
-                  child: Text('$vinti/$totale', style: const TextStyle(color: kOro, fontSize: 15, fontWeight: FontWeight.w700)),
+                  child: Text(rapportoBacheca(p, nuovi), style: const TextStyle(color: kOro, fontSize: 15, fontWeight: FontWeight.w700)),
                 ),
               ])),
               TabBar(

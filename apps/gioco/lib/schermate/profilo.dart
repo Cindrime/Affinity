@@ -656,7 +656,7 @@ class _CartaCollezione extends StatelessWidget {
           const SizedBox(width: 6),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text('${vinti.length}/${premiBacheca.length}', style: serif(22)),
+              FittedBox(fit: BoxFit.scaleDown, child: Text(rapportoBacheca(p, trofeiBacheca()), style: serif(22))),
               Text(tr('badge, medaglie e trofei'), style: TextStyle(color: kSmorto, fontSize: 12)),
             ]),
           ),
