@@ -26,7 +26,7 @@ def metriche():
         return g, p
     except Exception: return None, None
 gia = set(json.load(open(COD + "/gia_inviate.json")))
-nome = lambda w: w["parole"]["it"] if isinstance(w, dict) else w
+nome = lambda w: (w["parole"].get("it") or next(iter(w["parole"].values()))) if isinstance(w, dict) else w
 parole = [w for w in json.load(open(COD + "/parole_nuove.json"))["parole"] if nome(w) not in gia]; random.seed(14); random.shuffle(parole)
 coda = list(parole); attivi = {}; fatti = []; k = 0; g0, p0 = metriche(); T0 = time.time()
 def lancia(w):
