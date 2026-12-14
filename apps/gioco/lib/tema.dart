@@ -507,6 +507,7 @@ class MedagliaPodio extends StatelessWidget {
       'assets/grafica/medaglie/medaglia_stagione_$metallo.webp',
       width: lato,
       height: lato,
+      cacheWidth: (lato * MediaQuery.devicePixelRatioOf(context)).ceil(),
       semanticLabel: etichetta,
     );
   }

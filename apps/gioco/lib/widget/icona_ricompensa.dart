@@ -32,7 +32,8 @@ class IconaRicompensa extends StatelessWidget {
     final img = GraficaNuova.se(percorsoRicompensa(tipo));
     if (img == null) return Icon(ripiego, color: colore, size: lato);
     // le immagini dipinte hanno un po' di margine trasparente: un filo più grandi dell'icona
-    final figura = Image.asset(img, width: lato * 1.25, height: lato * 1.25, fit: BoxFit.contain);
+    final figura = Image.asset(img, width: lato * 1.25, height: lato * 1.25,
+      cacheWidth: (lato * 1.25 * MediaQuery.devicePixelRatioOf(context)).ceil(), fit: BoxFit.contain);
     return spenta ? Opacity(opacity: .35, child: ColorFiltered(colorFilter: _grigio, child: figura)) : figura;
   }
 

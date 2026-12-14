@@ -82,13 +82,20 @@ class _SchermataPostaState extends State<SchermataPosta> {
               child: Text(tr('Inviti, regali e avvisi'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
             ),
             Expanded(
-              child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
-                if (giorno != null) _CartaAccesso(giorno: giorno, onRitira: () => _ritiraAccesso(giorno)),
-                if (_lettere.isEmpty && giorno == null)
-                  StatoVuoto(arte: 'carta_bacheca', frase: tr('Nessun messaggio per ora.'),
-                    azione: tr('Indietro'), onTap: () => Navigator.pop(context)),
-                for (final x in _lettere)
-                  Container(
+              child: ListView.builder(
+                padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
+                itemCount: _lettere.isEmpty ? 1 : _lettere.length + (giorno == null ? 0 : 1),
+                itemBuilder: (context, indice) {
+                  if (giorno != null && indice == 0) {
+                    return _CartaAccesso(giorno: giorno, onRitira: () => _ritiraAccesso(giorno));
+                  }
+                  if (_lettere.isEmpty) {
+                    return StatoVuoto(arte: 'carta_bacheca', frase: tr('Nessun messaggio per ora.'),
+                      azione: tr('Indietro'), onTap: () => Navigator.pop(context));
+                  }
+                  final x = _lettere[indice - (giorno == null ? 0 : 1)];
+                  return Container(
+                    key: ValueKey(x.id),
                     margin: const EdgeInsets.only(bottom: 10),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
@@ -130,8 +137,9 @@ class _SchermataPostaState extends State<SchermataPosta> {
                         icon: const Icon(Icons.delete_outline_rounded, color: kSmorto, size: 20),
                       ),
                     ]),
-                  ),
-              ]),
+                  );
+                },
+              ),
             ),
           ]),
         ),

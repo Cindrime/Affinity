@@ -82,7 +82,7 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
   @override
   Widget build(BuildContext context) {
     final g = widget.gioco;
-    final lista = [for (final x in _d?['classifica'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
+    final lista = _d?['classifica'] as List? ?? const [];
     final mia = _d?['mia'] as Map?;
     return Scaffold(
       body: Cosmo(scena: 'anfiteatro', 
@@ -125,9 +125,11 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                             : RefreshIndicator(
                                 color: kOro,
                                 onRefresh: _aggiorna,
-                                child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 20), children: [
-                                  if (mia != null)
-                                    Pannello(
+                                child: ListView.builder(
+                                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                                  itemCount: lista.length + (mia == null ? 0 : 1),
+                                  itemBuilder: (context, indice) {
+                                    if (mia != null && indice == 0) return Pannello(
                                       margin: const EdgeInsets.only(bottom: 10),
                                       child: Wrap(
                                         alignment: WrapAlignment.spaceBetween,
@@ -140,9 +142,9 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                                               style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
                                         ],
                                       ),
-                                    ),
-                                  for (final x in lista)
-                                    Container(
+                                    );
+                                    final x = lista[indice - (mia == null ? 0 : 1)] as Map;
+                                    return Container(
                                       margin: const EdgeInsets.only(bottom: 6),
                                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                                       decoration: BoxDecoration(
@@ -174,8 +176,9 @@ class _SchermataClassificaState extends State<SchermataClassifica> {
                                         )),
                                         Text(_valore(x['valore'] as num), style: const TextStyle(color: kOro, fontWeight: FontWeight.w700)),
                                       ]),
-                                    ),
-                                ]),
+                                    );
+                                  },
+                                ),
                               ),
               ),
           ]),
