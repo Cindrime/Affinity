@@ -3,6 +3,9 @@
 # senza nessuna sessione di Claude). Gira da solo e rimette in piedi quello che manca, ogni 30 secondi:
 #   - llama-server di Mira per gli enigmi (porta 8098): lo AVVIA solo se non c'è (dopo un riavvio del pod), mai lo riavvia;
 #   - episodi_mira.py --servizio: episodi Detective (interruttore funzioni.episodi_mira, regola casi.tetto_coda);
+#   - chat di Mira nell'app (14/12/2026): llama-server 8086 (1 posto, 16k, solo chat) e gateway uvicorn sulla
+#     porta 8000 (file da aehtra.cindrime.eu/bootstrap-duale/v1 in /workspace/mira_chat); li AVVIA solo se mancano.
+#     Si spegne con MIRA_CHAT=0. Log: llama8086.log, chat8000.log;
 #   - crea_ora_mira.py: ascolta il pannello (Crea enigmi ora, Pausa/Riprendi, interruttore v3, tetto della coda)
 #     e lancia enigmi_v3.py / enigmi_v2.py; se si ferma lo rilancia.
 # All'avvio e ogni ora riscarica da GitHub (main) i programmi e enigmi_v3_config.json: chi cambia il codice o il prompt
@@ -18,6 +21,8 @@ RAMO=${MIRA_RAMO:-main}
 FONTE=https://raw.githubusercontent.com/Cindrime/Affinity/$RAMO/strumenti/mira
 LLAMA_DIR=${MIRA_LLAMA_DIR:-/workspace/affinita_mira}
 LLAMA_ARGS=${MIRA_LLAMA_ARGS:-"-m modello/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 999 --host 127.0.0.1 --port 8098 -c 49152 --parallel 3 -fa on --jinja"}
+CHAT_ARGS=${MIRA_CHAT_ARGS:-"-m modello/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 999 --host 127.0.0.1 --port 8086 --alias Qwen4-35B-A3B -c 16384 --parallel 1 -t 6 -fa on --jinja"}
+CHAT_DIR=${MIRA_CHAT_DIR:-/workspace/mira_chat}
 
 cd "$DIR" || exit 1
 # il lucchetto resta solo a questo processo: i figli (Mira, crea_ora, sleep) lo chiudono con 9>&-
@@ -41,6 +46,8 @@ aggiorna() {
 
 llama_vivo() { ps -eo args | grep -v grep | grep -q -- "llama-server .*--port 8098"; }
 ascolto_vivo() { ps -eo args | awk '$1=="python3" && $2=="crea_ora_mira.py"' | grep -q .; }
+chat_llama_vivo() { ps -eo args | grep -v grep | grep -q -- "llama-server .*--port 8086"; }
+gateway_vivo() { curl -fs -m 5 -o /dev/null http://127.0.0.1:8000/v1/surrexi2/gateway 9>&-; }
 episodi_vivo() { ps -eo args | awk '$1=="python3" && $2=="episodi_mira.py" && $3=="--servizio"' | grep -q .; }
 
 log "servizio avviato (pid $$)"
@@ -51,6 +58,24 @@ while true; do
     log "Mira (llama-server 8098) non c'è: la avvio"
     (cd "$LLAMA_DIR" && setsid -f sh -c "exec llama.cpp/build/bin/llama-server $LLAMA_ARGS >> $DIR/llama8098.log 2>&1" 9>&-)
     sleep 60 9>&-
+  fi
+  if [ "${MIRA_CHAT:-1}" = 1 ] && llama_vivo && ! chat_llama_vivo; then
+    log "Mira della chat (llama-server 8086) non c'è: la avvio"
+    (cd "$LLAMA_DIR" && setsid -f sh -c "exec llama.cpp/build/bin/llama-server $CHAT_ARGS >> $DIR/llama8086.log 2>&1" 9>&-)
+    sleep 60 9>&-
+  fi
+  if [ "${MIRA_CHAT:-1}" = 1 ] && ! gateway_vivo; then
+    log "gateway della chat (porta 8000) non risponde: lo avvio"
+    mkdir -p "$CHAT_DIR"
+    for f in aehtra_server.py aehtra_adattatore.py surrexi2_proxy_vision.py surrexi2_calcolo.py; do
+      curl -fsSL -m 60 -o "$CHAT_DIR/$f.nuovo" "https://aehtra.cindrime.eu/bootstrap-duale/v1/$f" 9>&- &&
+        python3 -m py_compile "$CHAT_DIR/$f.nuovo" 2>/dev/null && mv "$CHAT_DIR/$f.nuovo" "$CHAT_DIR/$f"
+      rm -f "$CHAT_DIR/$f.nuovo"
+    done
+    if ! ss -ltn 2>/dev/null | grep -q ':8000 '; then
+      (cd "$CHAT_DIR" && AEHTRA_SENZA_MODELLO=1 SURREXI_DUALE=1 SURREXI_MODELLI=mira SURREXI_PROFILO=normale SURREXI_SCHEDA_GRANDE=0 \
+        setsid -f sh -c "exec python3 -m uvicorn aehtra_server:app --host 0.0.0.0 --port 8000 >> $DIR/chat8000.log 2>&1" 9>&-)
+    else log "la porta 8000 è occupata da un altro processo: non avvio il gateway"; fi
   fi
   if ! ascolto_vivo; then
     log "crea_ora_mira.py non c'è: lo avvio"
