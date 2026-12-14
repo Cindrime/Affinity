@@ -79,6 +79,14 @@ Per aggiungere campi o funzioni pubbliche occorre aggiornare anche le liste nei 
 
 La pulizia richiede anche una richiesta esplicita e una soglia per le impronte almeno pari alla durata della sessione. [Controlli](../eco/regole_profilo_5a.js) · [Prove](../test/regole_profilo_5a.test.mjs)
 
+## Qualificazioni
+
+| File | Controllo nella versione 1 | Se il file è incompatibile |
+|---|---|---|
+| [Stati delle fasce](../eco/stati_fasce.json) | Il campo `messaggi` è booleano. Ognuna delle sei lingue ha tre testi. Solo il conto alla rovescia contiene `{n}`, una volta. | Il server registra il nome del file e omette i messaggi facoltativi in tutte le lingue. Le fasce, gli orari e la scelta del giocatore restano invariati. |
+
+[Controlli](../eco/testi_fasce_5a.js) · [Prove sui file incompatibili](../test/testi_fasce_5a.test.mjs) · [Prove su orari e lingue](../test/stati_fasce_5a.test.mjs)
+
 I controlli riguardano i dati già decodificati. Un file mancante o con sintassi JSON invalida può impedire l’importazione del modulo prima che questi controlli vengano eseguiti.
 
 [Controlli del server](../eco/formati_lotti_56_5a.js) · [Prove sui tre cataloghi](../test/cataloghi_lotti_56_5a.test.mjs)
