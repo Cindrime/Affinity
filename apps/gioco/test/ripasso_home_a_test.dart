@@ -1,3 +1,4 @@
+import 'package:affinity/tema.dart';
 import 'package:affinity/main.dart';
 import 'package:affinity/servizi/dati.dart';
 import 'package:affinity/servizi/lingua.dart';
@@ -36,6 +37,23 @@ void main() {
       expect(find.text('9+'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('${tr('Posta')} · 12')), findsWidgets);
       await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+      final modo = Notte.modo.value;
+      addTearDown(() => Notte.modo.value = modo);
+      addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
+      for (final luminosita in Brightness.values) {
+        t.platformDispatcher.platformBrightnessTestValue = luminosita;
+        for (final notte in ['accesa', 'spenta']) {
+          Notte.modo.value = notte;
+          await t.pump();
+          await t.pump(const Duration(milliseconds: 400));
+          expect(MediaQuery.platformBrightnessOf(t.element(menu)), luminosita);
+          final filtro = find.ancestor(of: menu, matching: find.byWidgetPredicate(
+              (w) => w is ColorFiltered && w.colorFilter == Notte.filtro));
+          expect(filtro, notte == 'accesa' ? findsOneWidget : findsNothing);
+          expect(menu.hitTestable(), findsOneWidget);
+          expect(find.text('9+'), findsOneWidget);
+        }
+      }
       await t.tap(menu);
       await t.pump();
       await t.pump(const Duration(milliseconds: 500));
