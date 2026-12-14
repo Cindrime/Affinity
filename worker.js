@@ -1165,8 +1165,8 @@ function inoltraFeedbackAllusive(v, id, destinazione) {
 export class Raccolta extends DurableObject {
   async pulisciAggregati(ora) { await rapportoErrori(this.ctx.storage,ora); }
   // Quello che serve per scrivere il diario di Surrexi della settimana (prima stava solo in /api/diario-dati).
-  async datiDiario() {
-    const st = this.ctx.storage, sett = settimana(), m = await st.list({ prefix: "pd:" }), parole = [];
+  async datiDiario(sett = settimana()) {
+    const st = this.ctx.storage, m = await st.list({ prefix: "pd:" }), parole = [];
     for (const [k, v] of m) if (v.g >= 3) parole.push({ parola: k.slice(3), trovata: Math.round(100 * v.v / v.g), indizi: +(v.i / v.g).toFixed(1) });
     parole.sort((a, b) => a.trovata - b.trovata);
     const er = ((await st.get("qErrori")) || []).slice(-10);
@@ -1178,13 +1178,21 @@ export class Raccolta extends DurableObject {
   // il Worker da solo: la domenica dalle 18 (ora italiana), se la pagina della settimana manca.
   // Testo scritto da Mira (cervello unico); se non risponde si riprova, e solo all'ultimo giro una pagina semplice fatta coi dati.
   async diarioAutomatico(quando = Date.now(), forza = false) {
-    const ora = new Date(quando), st = this.ctx.storage, sett = settimana(ora);
+    const ora = new Date(quando), st = this.ctx.storage;
+    let sett = settimana(ora), recupero = false;
+    // Recupero (14/12/2026): se la domenica sera la pagina non è uscita (Mira lenta o ferma), da lunedì in poi
+    // si scrive quella della settimana scorsa con lo stesso testo, senza aspettare la domenica dopo.
+    const wd = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "Europe/Rome" }).format(ora);
+    if (!forza && wd !== "Sun") {
+      const prec = settimana(new Date(quando - 7 * 86400000));
+      if (!(await st.get("di:" + prec)) && (await st.get("di:" + sett)) === undefined) { sett = prec; recupero = true; }
+    }
     if (await st.get("di:" + sett)) return { scritto: false, motivo: "c'è già" };
-    if (!forza) {
+    if (!forza && !recupero) {
       const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { weekday: "short", hour: "numeric", hourCycle: "h23", timeZone: "Europe/Rome" }).formatToParts(ora).map((x) => [x.type, x.value]));
       if (p.weekday !== "Sun" || +p.hour < 18) return { scritto: false, motivo: "non è ancora domenica sera" };
     }
-    const d = await this.datiDiario();
+    const d = await this.datiDiario(sett);
     const fatti = [];
     if (d.difficili.length) fatti.push("parole più difficili per i giocatori: " + d.difficili.map((x) => `${x.parola} (la trova il ${x.trovata}%)`).join(", "));
     if (d.facili.length) fatti.push("parole più facili: " + d.facili.map((x) => x.parola).join(", "));
@@ -1195,15 +1203,16 @@ export class Raccolta extends DurableObject {
     // Cervello unico (dicembre 2026): la pagina la scrive Mira. Se è spenta si riprova al giro dopo del cron
     // (ogni 15 minuti, tutta la domenica sera); solo all'ultimo giro (dopo le 23:30) si scrive la pagina semplice.
     prendiSegreti(this.env);
-    const ai = Cervello.aiCervello(this.env, { fetch: (r) => this.fetch(r) }, TOKEN);
+    // Un solo tentativo da 45 s: prima erano due da 150 s e, con Mira lenta, il giro finiva prima della pagina semplice.
+    const ai = Cervello.aiCervello(this.env, { fetch: (r) => this.fetch(r) }, TOKEN, { timeout: 45000 });
     const oraRoma = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "numeric", hourCycle: "h23", timeZone: "Europe/Rome" }).formatToParts(ora).map((x) => [x.type, x.value]));
-    const ultimoGiro = forza || (+oraRoma.hour === 23 && +oraRoma.minute >= 30);
+    const ultimoGiro = forza || recupero || (+oraRoma.hour >= 22 && (+oraRoma.hour > 22 || +oraRoma.minute >= 30));
     {
       const prompt = "Sei Surrexi, l'intelligenza di AFFINITY. Scrivi la pagina del tuo diario pubblico di questa settimana per i giocatori: "
         + "in prima persona, in italiano, calda e un po' misteriosa, 80-130 parole, senza elenchi. Racconta cosa hai imparato da loro "
         + "usando solo questi fatti, senza inventarne altri:\n- " + fatti.join("\n- ")
         + "\nRispondi SOLO con un oggetto JSON {\"titolo\": \"...\", \"testo\": \"...\"}.";
-      for (const modello of DIARIO_MODELLI) {
+      for (const modello of DIARIO_MODELLI.slice(0, 1)) {
         try {
           const r = await ai.run(modello, { messages: [{ role: "user", content: prompt }], max_tokens: 700, temperature: 0.8 });
           const p = leggiPaginaDiario(testoRisposta(r));
