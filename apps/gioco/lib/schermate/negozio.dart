@@ -957,7 +957,14 @@ class Intestazione extends StatelessWidget {
           child: ParoleIntere(titolo, righe: 2, allineamento: TextAlign.start,
             stile: serif(21, spacing: .025)))),
         Padding(padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Monete(gioco.progressi.monete, dimensione: 15)),
+          child: Tooltip(
+            message: trN(gioco.progressi.monete, '{n} moneta', '{n} monete'),
+            child: ExcludeSemantics(child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .35),
+              child: FittedBox(fit: BoxFit.scaleDown,
+                  child: Monete(gioco.progressi.monete, dimensione: 15)),
+            )),
+          )),
       ]),
     ),
   );
