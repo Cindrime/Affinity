@@ -1,5 +1,7 @@
 {
  "@meta": {"version": 1, "lingua": "fr"},
+ "Catalogo": "Catalogue",
+ "Percorso iniziale": "Premiers pas",
  "{home} per tornare qui, {modi} per scegliere come giocare, {shop} per gli acquisti e {club} per giocare insieme.": "{home} pour revenir ici, {modi} pour choisir comment jouer, {shop} pour les achats et {club} pour jouer ensemble.",
  "Caricamento…": "Chargement…",
  "Nessun caso disponibile.": "Aucune affaire disponible.",
