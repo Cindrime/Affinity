@@ -140,10 +140,10 @@ class _SchermataContrarioState extends State<SchermataContrario> {
 
   Future<void> _invia() async {
     final w = normalizza(_scritto.trim());
-    if (w.isEmpty || _finita || _pensa) return;
+    if (_finita || _pensa) return;
     String radice(String x) => x.length <= 4 ? x : x.substring(0, x.length - 2);
     String? err;
-    if (w.contains(' ')) {
+    if (w.isEmpty || w.contains(' ')) {
       err = tr('Una parola sola per indizio');
     } else if (!g.sasd.conosce(w)) {
       err = tr('Non conosco «{w}»: prova un\'altra parola', {'w': w});
@@ -263,7 +263,7 @@ class _SchermataContrarioState extends State<SchermataContrario> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Container(
-                    height: 52,
+                    constraints: const BoxConstraints(minHeight: 52),
                     width: double.infinity,
                     alignment: Alignment.centerLeft,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -271,7 +271,7 @@ class _SchermataContrarioState extends State<SchermataContrario> {
                         color: const Color(0xFF110E26), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF8A7049))),
                     child: Text(_errore ?? (_scritto.isEmpty ? tr('Indizio {giri} di {massimo}…', {'giri': _giri.length + 1, 'massimo': massimo}) : _scritto),
                         style: TextStyle(
-                            color: _errore != null ? kArancio : (_scritto.isEmpty ? const Color(0xFF8D86AB) : kTesto), fontSize: 18)),
+                            color: _errore != null ? kArancio : (_scritto.isEmpty ? const Color(0xFFBDB5D6) : kTesto), fontSize: 18)),
                   ),
                 ),
                 const SizedBox(height: 8),
