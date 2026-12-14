@@ -644,12 +644,14 @@ class _RegistroState extends State<_Registro> {
 
   @override
   Widget build(BuildContext context) {
-    if (_errore != null) return Center(child: Text(_errore!, style: const TextStyle(color: kSmorto)));
+    if (_errore != null) return ListView(padding: const EdgeInsets.all(14), children: [
+      ErroreCaricamento(_errore!, riprova: _carica),
+    ]);
     final v = _voci;
     if (v == null) return const Center(child: CircularProgressIndicator());
     return RefreshIndicator(
       onRefresh: _carica,
-      child: ListView(padding: const EdgeInsets.all(14), children: [
+      child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(14), children: [
         if (v.isEmpty) const Text('Ancora nessuna modifica.', style: TextStyle(color: kSmorto)),
         for (final x in v)
           ListTile(
