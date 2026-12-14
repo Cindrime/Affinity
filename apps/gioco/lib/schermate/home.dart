@@ -1,3 +1,4 @@
+import '../servizi/enigma_consigliato.dart';
 import '../widget/barra_grafica.dart';
 import '../widget/scritta_stile.dart';
 import 'sblocco_classificata.dart';
@@ -755,6 +756,28 @@ class _SchermataHomeState extends State<SchermataHome> {
                       onTap:() => _apri(SchermataTorneoOnline(gioco:g,id:torneo['id'].toString())),
                     ))),
                   if (riprendiSolo != null) riprendiSolo,
+                  ContenutoDelGiorno<String>(
+                    carica: (lingua, ora) => enigmaConsigliato((via) async {
+                      final r = await g.server.get(via, attesa: const Duration(seconds: 6));
+                      return (stato: r.statusCode, dati: r.bodyBytes);
+                    }, lingua, ora),
+                    builder: (id) {
+                      final e = id == null ? null : g.catalogo.perId(id);
+                      if (e == null || !g.catalogo.liberi.any((x) => x.id == e.id)) {
+                        return const SizedBox.shrink();
+                      }
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Pannello(child: ListTile(
+                          leading: const Icon(Icons.lightbulb_outline, color: kOroChiaro),
+                          title: Text(tr('Enigma consigliato'), style: serif(17)),
+                          trailing: const Icon(Icons.chevron_right, color: kOroChiaro),
+                          onTap: () => _apri(SchermataPartita(unoSolo: true, gioco: g,
+                            enigma: e, modo: Modo.classic, titolo: tr('Enigma consigliato'))),
+                        )),
+                      );
+                    },
+                  ),
                   ApparizioneCosmica(
                     child: _Hero(gioco: g,
                       vittorie: g.vittorieClassiche,
