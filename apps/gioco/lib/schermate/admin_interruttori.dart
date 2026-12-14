@@ -142,7 +142,8 @@ class _AdminInterruttoriState extends State<AdminInterruttori> {
           onChanged: (_) => setState(() {}),
           style: const TextStyle(color: kTesto),
           decoration: InputDecoration(
-            hintText: 'Cerca un interruttore (es. tornei, video, Lampo)',
+            labelText: 'Cerca funzione',
+            hintText: 'Es. tornei',
             prefixIcon: const Icon(Icons.search_rounded, color: kSmorto),
             suffixIcon: _cerca.text.isEmpty ? null : IconButton(
               tooltip: 'Cancella la ricerca',
@@ -274,11 +275,14 @@ class _AdminInterruttoriState extends State<AdminInterruttori> {
     return RefreshIndicator(
       color: kOro,
       onRefresh: _carica,
-      child: ListView(padding: const EdgeInsets.fromLTRB(14, 12, 14, 28), children: [
+      child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(14, 12, 14, 28), children: [
         _riepilogo(),
         const SizedBox(height: 12),
         _barraRicerca(),
-        if (gruppi.isEmpty)
+        if (_errore != null) ErroreCaricamento(_errore!, riprova: _carica),
+        if (_voci.isEmpty)
+          const Padding(padding: EdgeInsets.all(16), child: Text('Nessuna funzione disponibile.'))
+        else if (gruppi.isEmpty)
           const Padding(padding: EdgeInsets.all(24), child: Text('Nessun interruttore con questa ricerca.', textAlign: TextAlign.center, style: TextStyle(color: kSmorto))),
         for (final (s, voci) in gruppi) _sezione(s, voci),
       ]),
