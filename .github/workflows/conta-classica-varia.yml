@@ -1,0 +1,15 @@
+name: Conta enigmi per la Classica varia
+# Solo letture pubbliche dal server (nessun segreto).
+on:
+  push:
+    branches: ['claude/project-thread-4prngh']
+    paths: ['.github/workflows/conta-classica-varia.yml', 'strumenti/classica_varia/conta_server.sh']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  conta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash strumenti/classica_varia/conta_server.sh

@@ -52,9 +52,13 @@ export const idsV2 = () => [...enigmiV2.keys()];
 export function scegliDuello(classica, proposto, esclusi = []) {
   const candidati = soloInternazionali(classica ? percorsi.classica.filter(id => !esclusi.includes(id)) : [...percorsi.classificata, ...idsV2()]);
   const lista = candidati.length ? candidati : soloInternazionali(percorsi.classica);
-  return lista.includes(proposto) ? proposto : lista[crypto.getRandomValues(new Uint32Array(1))[0] % lista.length];
+  if (lista.includes(proposto)) return proposto;
+  // Classica varia (14/12/2026): il telefono può proporre anche un enigma approvato in 6 lingue (enigmiV2);
+  // lo sceglie lui (interruttore admin funzioni.classica_varia), qui si accetta se non è tra gli esclusi.
+  if (classica && enigmiV2.has(proposto) && !esclusi.includes(proposto)) return proposto;
+  return lista[crypto.getRandomValues(new Uint32Array(1))[0] % lista.length];
 }
-export const inPoolDuello = (classica, id) => (classica ? percorsi.classica : percorsi.classificata).includes(id) || (!classica && enigmiV2.has(id));
+export const inPoolDuello = (classica, id) => (classica ? percorsi.classica : percorsi.classificata).includes(id) || enigmiV2.has(id);
 
 async function storicoClassico(txn, uid) {
   const prefix = 'mv:' + uid + ':';
@@ -102,7 +106,8 @@ export async function registraSolo(st, uid, soluzioni) {
   });
 }
 export async function registraVittoria(st, d, uid) {
-  if (!d.classica || !d.b || d.a.bot || d.nonVerificata || !percorsi.classica.includes(d.enigma)) return;
+  // contano anche le vittorie sugli enigmi approvati in 6 lingue della Classica varia (sempre 10 enigmi diversi)
+  if (!d.classica || !d.b || d.a.bot || d.nonVerificata || !(percorsi.classica.includes(d.enigma) || enigmiV2.has(d.enigma))) return;
   if (d.motivo === "resa" || d.motivo === "abbandono") return;
   if (d.b.bot && !(d.b.rivale && d.a.id === uid && d.a.risolta)) return;
   await st.transaction(async txn => {
