@@ -211,16 +211,16 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
                 ScenaDestinazione(
                   arte: _sfondoStudio?.immagine ?? _sfondoProfilo.immagine, accento: kViola, altezzaArte: 126,
-                  arteViva: _sfondoStudio?.video == null
+                  arteViva: _sfondoStudio?.video == null || MediaQuery.disableAnimationsOf(context)
                       ? null
                       : SfondoAnimato(
                           impronta: _sfondoStudio!.video,
                           immagine: Image.asset(_sfondoStudio!.immagine, fit: BoxFit.cover, alignment: const Alignment(0, -.2))),
                   simbolo: AuraCosmetica(
-                        aura: sceltaCosmetica(pr, 'aure'),
+                        aura: MediaQuery.disableAnimationsOf(context) ? null : sceltaCosmetica(pr, 'aure'),
                         dimensione: 84,
                         child: Stack(clipBehavior: Clip.none, children: [
-                          AvatarCornice(cornice: pr.cornice, ritratto: pr.ritratto, dimensione: 84, vivo: true),
+                          AvatarCornice(cornice: pr.cornice, ritratto: pr.ritratto, dimensione: 84, vivo: !MediaQuery.disableAnimationsOf(context)),
                           // cornice con stemma (negozio del club)
                           if (clubSalvato(g) case final cl? when (cl['acquisti'] as List? ?? const []).contains('cornice_stemma'))
                             Positioned(
@@ -859,7 +859,7 @@ class _Personalizza extends StatelessWidget {
           color: Colors.transparent,
           child: Stack(fit: StackFit.expand, children: [
             Center(
-              child: switch (cat) {
+              child: MediaQuery.disableAnimationsOf(d) ? Text(c.nome, style: serif(30, color: c.colore)) : switch (cat) {
                 'aure' => AuraCosmetica(aura: c, dimensione: 120, child: AvatarCornice(cornice: p.cornice, ritratto: p.ritratto, dimensione: 120, vivo: true)),
                 'vittorie' => TitoloVittoria(testo: tr('VITTORIA'), stile: serif(40), vittoria: c),
                 'scie' => ScieDito(
@@ -874,8 +874,8 @@ class _Personalizza extends StatelessWidget {
                 _ => Text(c.nome, style: serif(30, color: c.colore)),
               },
             ),
-            if (cat == 'effetti') Positioned.fill(child: EffettoVittoriaAnimato.di(c, centroY: .42)),
-            if (cat == 'ingressi') IngressoCosmetico(ingresso: c),
+            if (cat == 'effetti' && !MediaQuery.disableAnimationsOf(d)) Positioned.fill(child: EffettoVittoriaAnimato.di(c, centroY: .42)),
+            if (cat == 'ingressi' && !MediaQuery.disableAnimationsOf(d)) IngressoCosmetico(ingresso: c),
             Positioned(
                 left: 0, right: 0, bottom: 60, child: Text(tr('Tocca per chiudere'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto))),
           ]),

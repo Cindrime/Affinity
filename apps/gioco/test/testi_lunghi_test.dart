@@ -1,3 +1,9 @@
+import 'package:affinity/servizi/tema_festa.dart';
+import 'package:affinity/servizi/premi.dart' show cosmetici;
+import 'package:affinity/widget/cosmetici.dart';
+import 'package:affinity/widget/effetto_vittoria.dart';
+import 'package:affinity/widget/particelle_festa.dart';
+import 'package:affinity/widget/sfondo_animato.dart';
 import 'package:affinity/schermate/home.dart';
 import 'package:affinity/schermate/partita.dart';
 import 'package:affinity/schermate/fine.dart';
@@ -89,6 +95,60 @@ void main() {
       expect(Localizations.localeOf(contesto).languageCode, 'de');
       expect(MediaQuery.textScalerOf(contesto).scale(10), 13);
       expect(t.takeException(), isNull);
+      await t.pumpWidget(const SizedBox.shrink());
+      await t.pump(const Duration(seconds: 5));
+    });
+  }
+
+  for (final pagina in ['Home','Partita','Fine','Profilo']) {
+    testWidgets('$pagina segue Riduci movimento anche a schermata aperta', (t) async {
+      final g = await preparaGioco(t, server: MockClient((_) async => http.Response('{}', 200)));
+      final prima = TemaFesta.prova;
+      TemaFesta.prova = TemaFesta.diProva(id: 'natale');
+      addTearDown(() => TemaFesta.prova = prima);
+      final ridotto = ValueNotifier(false);
+      addTearDown(ridotto.dispose);
+      for (final cat in ['scie', 'ingressi', 'aure', 'vittorie']) {
+        g.progressi.cosmetiche[cat] = cosmetici[cat]!.first.id;
+      }
+      final e = g.catalogo.base.first;
+      final partita = Partita(e, g.sasd)..prova(e.parola);
+      final Widget home = switch (pagina) {
+        'Home' => SchermataHome(gioco: g),
+        'Partita' => SchermataPartita(gioco: g, enigma: e, modo: Modo.classic, titolo: 'Test'),
+        'Profilo' => SchermataProfilo(gioco: g),
+        _ => Builder(builder: (c) => TextButton(
+          onPressed: () => mostraFineGioco(c, partita, g, const Ricompensa()),
+          child: const Text('Test'))),
+      };
+      await t.pumpWidget(MaterialApp(theme: temaAffinity, home: home,
+        builder: (context, child) => ValueListenableBuilder(
+          valueListenable: ridotto, child: child,
+          builder: (c, valore, figlio) => MediaQuery(
+            data: MediaQuery.of(c).copyWith(disableAnimations: valore), child: figlio!),
+        )));
+      await t.pump();
+      if (pagina == 'Fine') await t.tap(find.text('Test'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 600));
+      for (final ferma in [false, true, false]) {
+        ridotto.value = ferma;
+        await t.pump();
+        switch (pagina) {
+          case 'Home':
+            expect(find.byType(ParticelleFesta), ferma ? findsNothing : findsOneWidget);
+          case 'Fine':
+            expect(find.byType(EffettoVittoriaAnimato), ferma ? findsNothing : findsOneWidget);
+          case 'Partita':
+            expect(find.byType(IngressoCosmetico), ferma ? findsNothing : findsOneWidget);
+            expect(t.widget<ScieDito>(find.byType(ScieDito)).scia == null, ferma);
+          case 'Profilo':
+            final aure = t.widgetList<AuraCosmetica>(find.byType(AuraCosmetica));
+            expect(aure.any((w) => w.aura != null), !ferma);
+            if (ferma) expect(find.byType(SfondoAnimato), findsNothing);
+        }
+        expect(t.takeException(), isNull);
+      }
       await t.pumpWidget(const SizedBox.shrink());
       await t.pump(const Duration(seconds: 5));
     });

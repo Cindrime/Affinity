@@ -158,7 +158,8 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
   Widget _provaAvatar({required String cornice, required String ritratto}) => Pannello(
         opaco: true,
         child: Row(children: [
-          AvatarCornice(cornice: cornice, ritratto: ritratto, dimensione: 86, vivo: true),
+          Builder(builder: (c) => AvatarCornice(cornice: cornice, ritratto: ritratto, dimensione: 86,
+              vivo: !MediaQuery.disableAnimationsOf(c))),
           const SizedBox(width: 14),
           Expanded(child: Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'), style: serif(21))),
         ]),

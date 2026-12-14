@@ -169,7 +169,7 @@ class _Fine extends StatelessWidget {
               ]))),
           const SizedBox(height: 10),
           if (p.risolta)
-            TitoloVittoria(testo: e.parola.toUpperCase(), stile: serif(34), vittoria: sceltaCosmetica(g.progressi, 'vittorie'))
+            TitoloVittoria(testo: e.parola.toUpperCase(), stile: serif(34), vittoria: MediaQuery.disableAnimationsOf(context) ? null : sceltaCosmetica(g.progressi, 'vittorie'))
           else
             Text(e.parola.toUpperCase(),
                 style: serif(34).copyWith(shadows: const [Shadow(color: Color(0xFFBB7DFF), blurRadius: 18)])),
@@ -314,7 +314,8 @@ class _Fine extends StatelessWidget {
         ]),
           ),
         ),
-        if (p.risolta) Positioned.fill(child: EffettoVittoriaAnimato.di(cosmetico('effetti', g.progressi.effetto))),
+        if (p.risolta && !MediaQuery.disableAnimationsOf(context))
+          Positioned.fill(child: EffettoVittoriaAnimato.di(cosmetico('effetti', g.progressi.effetto))),
           ]),
         ),
       ),

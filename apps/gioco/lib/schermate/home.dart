@@ -723,7 +723,7 @@ class _SchermataHomeState extends State<SchermataHome> {
         sfondo: festa?.immagine('scena_osservatorio'),
         luce: festa?.luce,
         child: Stack(fit: StackFit.expand, children: [
-          if (festa != null && festa.effetto.isNotEmpty)
+          if (festa != null && festa.effetto.isNotEmpty && !MediaQuery.disableAnimationsOf(context))
             Positioned.fill(child: ParticelleFesta(tipo: festa.effetto, colore: festa.colorePartic, accento: festa.accento)),
           // niente margine fisso sopra la barra: l'elenco scorre fin sotto la targa (che è trasparente ai lati)
           // e ha in fondo lo spazio della barra, così l'ultima voce non resta mai tagliata a metà.

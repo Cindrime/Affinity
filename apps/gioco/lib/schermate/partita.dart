@@ -928,7 +928,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
         // nella barra in basso del Scaffold: così gli avvisi (SnackBar) compaiono sopra la tastiera, non sopra «Invia»
         bottomNavigationBar: tastiera,
         body: ScieDito(
-          scia: sceltaCosmetica(pr, 'scie'),
+          scia: MediaQuery.disableAnimationsOf(context) ? null : sceltaCosmetica(pr, 'scie'),
           child: Stack(key: _campoPartita, fit: StackFit.expand, children: [
             Cosmo(scena: widget.modo == Modo.daily ? 'daily' : 'osservatorio', lettura: true, intensitaNebulosa: .1, sfondoAnimato: false,
               child: SafeArea(
@@ -1135,7 +1135,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                 key: ValueKey(_recordInScena), campo: _campoPartita,
                 parola: _parolaRecord, stella: _stellaRecord,
               )),
-            if (_p.tentativi.isEmpty)
+            if (_p.tentativi.isEmpty && !MediaQuery.disableAnimationsOf(context))
               IngressoCosmetico(ingresso: sceltaCosmetica(pr, 'ingressi')),
           ]),
         ),
