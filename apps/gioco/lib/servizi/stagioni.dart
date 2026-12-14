@@ -65,7 +65,7 @@ class Stagioni {
       storie = [
         for (final s in j['stagioni'] as List) _storia(s as Map<String, dynamic>)
       ];
-    } catch (_) {}
+    } catch (_) { /* Resta disponibile la versione locale dei dati stagionali. */ }
   }
 
   /// Una stagione di stagioni.json, con le versioni nelle altre lingue (campo «lingue»).

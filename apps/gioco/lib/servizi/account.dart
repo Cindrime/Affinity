@@ -1,3 +1,4 @@
+import 'diagnostica.dart' show Diagnostica;
 import 'dart:async';
 import 'dart:convert';
 import 'package:aehtra_core/aehtra_core.dart';
@@ -52,7 +53,7 @@ class Account {
       emailConfermata = j['emailConfermata'] as bool?;
       ultimoSalvataggio = j['ultimo'] as String?;
       _altri = (j['altri'] as Map<String, dynamic>?) ?? {};
-    } catch (_) {}
+    } catch (_) { Diagnostica.recuperoLocale('Lettura dello stato locale non riuscita'); }
     progressi.dopoSalvataggio = () {
       if (!registrato) return;
       _attesa?.cancel();
@@ -537,7 +538,7 @@ class Account {
     for (final x in j['regali'] as List? ?? const []) {
       try {
         tutti.add(Regalo.daJson(Map<String, dynamic>.from(x as Map)));
-      } catch (_) {}
+      } catch (_) { /* Ignora il singolo regalo non leggibile e conserva gli altri. */ }
     }
     if (tutti.isEmpty) return const [];
     // regali già ritirati su questo telefono: non si danno né si mostrano una seconda volta

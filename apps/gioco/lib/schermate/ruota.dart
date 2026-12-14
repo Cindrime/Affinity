@@ -129,7 +129,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
       if (_conVideo) {
         try {
           visto = await g.guardaVideoPremio();
-        } catch (_) {}
+        } catch (_) { /* Il ramo successivo mostra il messaggio di video non disponibile. */ }
       }
       if (!visto) {
         if (mounted) setState(() { _gira = false; _errore = true; _esito = tr('Video non disponibile ora. Riprova tra poco.'); });

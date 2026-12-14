@@ -1,3 +1,4 @@
+import '../servizi/diagnostica.dart' show Diagnostica;
 import '../servizi/segnalibro_storie.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -56,7 +57,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
       try {
         _applica(
             jsonDecode(widget.gioco.prefs.getString(_chiave) ?? '{}') as Map);
-      } catch (_) {}
+      } catch (_) { Diagnostica.recuperoLocale('Lettura del progresso locale dell’avventura non riuscita'); }
       final confermato = widget.pacchetto['progresso'] as Map? ?? {};
       _applica(confermato);
       _premio = confermato['premio'] == true;

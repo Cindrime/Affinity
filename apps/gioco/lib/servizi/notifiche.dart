@@ -1,3 +1,4 @@
+import 'diagnostica.dart' show Diagnostica;
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb, ValueNotifier;
@@ -50,7 +51,7 @@ class Notifiche {
     try {
       final nome = await const MethodChannel('allusive/calore').invokeMethod<String>('fuso');
       if (nome != null && nome.isNotEmpty) return tz.getLocation(nome);
-    } catch (_) {}
+    } catch (_) { /* Si usa il fuso di riserva se il sistema non fornisce il nome. */ }
     return fusoDaScarto(DateTime.now().timeZoneOffset);
   }
 
@@ -196,7 +197,7 @@ class Notifiche {
           uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
           matchDateTimeComponents: DateTimeComponents.time);
       await p.setString('affinity-notifica-serie', firma);
-    } catch (_) {}
+    } catch (_) { Diagnostica.recuperoLocale('Pianificazione del promemoria della serie non riuscita'); }
   }
 
   static String _piuGiorni(String g, int n) {
@@ -226,7 +227,7 @@ class Notifiche {
       final luogo = await _fusoTelefono();
       if (p.getString(_chiaveFuso) == luogo.name && oraSicura(o) == o) return;
       await imposta(p, oraSicura(o));
-    } catch (_) {}
+    } catch (_) { Diagnostica.recuperoLocale('Ripristino del promemoria non riuscito'); }
   }
 
   /// Token APNs dell'iPhone per le notifiche mandate dal pannello admin (null se Apple non lo dà,

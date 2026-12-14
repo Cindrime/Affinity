@@ -35,7 +35,7 @@ class WidgetHome {
         final g = m.group(1)!.trim();
         if (g.startsWith(gruppo)) return g;
       }
-    } catch (_) {}
+    } catch (_) { /* Un widget non disponibile non deve impedire di aprire il gioco. */ }
     return gruppo;
   }
 
@@ -169,7 +169,7 @@ class WidgetHome {
       if (cartella != null) {
         for (final f in cartella.listSync().whereType<File>()) {
           if (!tenuti.contains(f.uri.pathSegments.last)) {
-            try { f.deleteSync(); } catch (_) {}
+            try { f.deleteSync(); } catch (_) { /* La cache residua potrà essere rimossa alla prossima pulizia. */ }
           }
         }
       }

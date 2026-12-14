@@ -1,3 +1,4 @@
+import 'diagnostica.dart' show Diagnostica;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -137,7 +138,7 @@ class Pubblicita {
       final r = p.getString(_kRegole);
       if (r != null) regole.value = RegolePubblicita.da(jsonDecode(r) as Map);
       guadagniAccesi = regole.value.guadagni;
-    } catch (_) {}
+    } catch (_) { /* Senza regole locali valide restano i valori predefiniti. */ }
     senzaPubblicita.value = p.getBool(_kSenza) ?? false;
     if (p.getInt(_kPrimo) == null) p.setInt(_kPrimo, DateTime.now().millisecondsSinceEpoch);
   }
@@ -149,7 +150,7 @@ class Pubblicita {
       if (j == null) return;
       regole.value = RegolePubblicita.da(j);
       await _prefs?.setString(_kRegole, jsonEncode(regole.value.json));
-    } catch (_) {}
+    } catch (_) { /* La rete può mancare, restano valide le regole in memoria. */ }
   }
 
   Future<void> segnaSenzaPubblicita(bool si) async {
@@ -177,7 +178,7 @@ class Pubblicita {
       await MobileAds.instance.initialize();
       _puoChiedere = true;
       _carica();
-    } catch (_) {}
+    } catch (_) { Diagnostica.recuperoLocale('Inizializzazione video non riuscita'); }
   }
 
   Future<void> _consenso() {
@@ -216,7 +217,7 @@ class Pubblicita {
         await MobileAds.instance.initialize();
         _puoChiedere = true;
         _carica();
-      } catch (_) {}
+      } catch (_) { /* Il caricamento successivo potrà riprovare. */ }
     }
   }
 
@@ -244,7 +245,7 @@ class Pubblicita {
       if (await AppTrackingTransparency.trackingAuthorizationStatus == TrackingStatus.notDetermined) {
         await AppTrackingTransparency.requestTrackingAuthorization();
       }
-    } catch (_) {}
+    } catch (_) { /* La richiesta facoltativa non modifica lo stato in caso di errore. */ }
   }
 
   /// Mostra un video. Restituisce true se il giocatore l'ha guardato fino al premio.

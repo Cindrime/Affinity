@@ -929,7 +929,7 @@ class _EditorSkinState extends State<EditorSkin> with _Salvataggio {
       try {
         // dal bundle dell'app, non da quello con le skin: serve il personaggio originale
         originali[p] = (await rootBundle.load('assets/grafica/personaggi/${pers}_$p.png')).buffer.asUint8List();
-      } catch (_) {}
+      } catch (_) { /* Ogni anteprima può usare solo le risorse disponibili. */ }
     }
     if (mounted) setState(() {});
   }

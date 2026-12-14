@@ -44,7 +44,7 @@ class SonoroSblocco {
       }
       await audio.seek(tempo.duration! * tempo.value);
       if (audio == _audio && _inPrimoPiano && !tempo.isCompleted) await audio.resume();
-    } catch (_) {}
+    } catch (_) { /* Lo sblocco prosegue in silenzio se il lettore non è pronto. */ }
   }
 
   void termina() {

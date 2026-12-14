@@ -12,6 +12,11 @@ import 'indirizzo_server.dart';
 
 /// Diagnostica dell’app: errori inviati da soli, statistiche d'uso, versione nuova, «Segnala un problema».
 class Diagnostica {
+  /// Solo messaggi fissi in debug, senza eccezioni, dati del giocatore o rete.
+  static void recuperoLocale(String operazione) {
+    if (kDebugMode) debugPrint(operazione);
+  }
+
   static final Server _s = serverGioco();
   static bool get _prova => !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
   static final Map<String, int> _uso = {};
@@ -57,7 +62,7 @@ class Diagnostica {
         'dove': dove,
         'dispositivo': _sistema,
       }, attesa: const Duration(seconds: 10));
-    } catch (_) {}
+    } catch (_) { /* Evita di segnalare ricorsivamente un errore della diagnostica. */ }
   }
 
   /// Una modalità o schermata aperta (si manda al server a gruppi, ogni 2 minuti).
@@ -72,7 +77,7 @@ class Diagnostica {
     _uso.clear();
     try {
       await _s.post('/api/uso', {'voci': voci}, attesa: const Duration(seconds: 10));
-    } catch (_) {}
+    } catch (_) { /* La telemetria facoltativa non deve interrompere la sessione. */ }
   }
 
   static void ferma() => _timer?.cancel();

@@ -1,3 +1,4 @@
+import 'diagnostica.dart' show Diagnostica;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -44,7 +45,7 @@ class DatiAccount {
       final l = jsonDecode(p.getString('affinity-posta') ?? '[]') as List;
       final restano = [for (final x in l) if (x is Map && x['tipo'] != 'settimana') x];
       if (restano.length != l.length) await p.setString('affinity-posta', jsonEncode(restano));
-    } catch (_) {}
+    } catch (_) { Diagnostica.recuperoLocale('Aggiornamento della posta locale non riuscito'); }
     await p.remove('affinity-riepilogo');
     await p.setString(kProprietario, codiceAttuale);
   }
@@ -80,7 +81,7 @@ class DatiAccount {
             await _rimetti(p, k, scatola[k]);
           }
           if (scatola['_progressi'] is Map) suoi = Map<String, dynamic>.from(scatola['_progressi'] as Map);
-        } catch (_) {}
+        } catch (_) { Diagnostica.recuperoLocale('Ripristino dei dati locali incompleto'); }
         await p.remove('$_prefisso$nuovo');
       }
     }
@@ -106,7 +107,7 @@ class DatiAccount {
         final ids = {for (final x in suoi) if (x is Map) '${x['id']}'};
         await p.setString(k, jsonEncode([...suoi, for (final x in miei) if (x is Map && !ids.contains('${x['id']}')) x]));
         return;
-      } catch (_) {}
+      } catch (_) { Diagnostica.recuperoLocale('Unione delle caselle locali non riuscita'); }
     }
     if (v is List) {
       final l = [for (final x in v) '$x'];

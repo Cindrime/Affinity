@@ -475,7 +475,7 @@ class _SchermataHomeState extends State<SchermataHome> {
     if (kIsWeb || !Platform.environment.containsKey('FLUTTER_TEST')) {
       try {
         _link = AppLinks().uriLinkStream.listen(_apriLink, onError: (_) {});
-      } catch (_) {}
+      } catch (_) { Diagnostica.recuperoLocale('Ascolto dei link non disponibile'); }
       unawaited(g.segnaAvvio());
     }
     g.scaricaEvento().then((_) {

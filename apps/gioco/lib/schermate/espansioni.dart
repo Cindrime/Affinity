@@ -243,7 +243,7 @@ class _EspansioniNegozioState extends State<EspansioniNegozio> {
         // nella lingua del giocatore; quelli senza traduzione non escono (mai in italiano in un'altra lingua)
         final l = enigma?.inLingua(Lingua.codice.value);
         if (l != null && l.disponibileIn(Lingua.codice.value)) enigmi.add(l);
-      } catch (_) {}
+      } catch (_) { /* Un elemento non valido non deve nascondere gli altri enigmi. */ }
     }
     return enigmi;
   }
