@@ -877,11 +877,40 @@ class Gioco {
     }
   }
 
-  Enigma enigmaDuello({bool classificata = false}) {
+  /// Classica varia (14/12/2026, interruttore admin «funzioni.classica_varia», acceso di default):
+  /// prima la Classica pescava solo dai 100 enigmi fissi del percorso, con un peso sulla difficoltà
+  /// che ne faceva uscire sempre una ventina, e finiti i nuovi ripescava anche quelli appena giocati.
+  /// Ora entrano anche tutti gli enigmi approvati dall'admin che esistono in tutte e 6 le lingue
+  /// (gli stessi che il server accetta nei duelli), la difficoltà pesa poco e i recenti non tornano.
+  static bool get classicaVaria => AspettoRemoto.funzione('classica_varia');
+
+  /// Gli enigmi tra cui la Classica (o la Classificata) può scegliere, senza quelli fermati dall'admin.
+  List<Enigma> poolDuello({bool classificata = false}) {
     final ids = classificata ? catalogo.classificata : catalogo.classica;
-    final possibili = ids.map(catalogo.perId).whereType<Enigma>().where((e) => !catalogoFermi.contains(e.id)).toList();
-    final nuovi = possibili.where((e) => !progressi.risolti.contains(e.id) && !progressi.recenti.contains(e.id)).toList();
-    return _sceltaPesata(nuovi.isEmpty ? possibili : nuovi, math.Random(), 0);
+    final visti = <String>{};
+    return [
+      ...ids.map(catalogo.perId).whereType<Enigma>(),
+      if (!classificata && classicaVaria) ...catalogo.aehtra.where((e) => e.inTutteLeLingue),
+    ].where((e) => !catalogoFermi.contains(e.id) && visti.add(e.id)).toList();
+  }
+
+  Enigma enigmaDuello({bool classificata = false, math.Random? rnd}) {
+    final possibili = poolDuello(classificata: classificata);
+    final varia = !classificata && classicaVaria;
+    final recenti = progressi.recenti;
+    final nuovi = possibili.where((e) => !progressi.risolti.contains(e.id) && !recenti.contains(e.id)).toList();
+    var scelta = nuovi;
+    if (scelta.isEmpty && varia) {
+      // finiti i nuovi: quelli già risolti ma non giocati di recente; se sono tutti recenti,
+      // la metà giocata da più tempo (mai l'enigma appena finito)
+      scelta = possibili.where((e) => !recenti.contains(e.id)).toList();
+      if (scelta.isEmpty && possibili.isNotEmpty) {
+        final ordinati = [...possibili]..sort((a, b) => recenti.indexOf(a.id).compareTo(recenti.indexOf(b.id)));
+        scelta = ordinati.take(math.max(1, ordinati.length ~/ 2)).toList();
+      }
+    }
+    if (scelta.isEmpty) scelta = possibili;
+    return _sceltaPesata(scelta, rnd ?? math.Random(), 0, ampia: varia);
   }
 
   /// L'enigma di un duello nella lingua del giocatore: dal catalogo del telefono oppure,
@@ -1491,14 +1520,16 @@ class Gioco {
   }
 
   /// Un enigma vicino al livello del giocatore (un po' sopra), con qualche sorpresa.
-  Enigma _sceltaPesata(List<Enigma> pool, math.Random caso, double spostamento) {
+  /// Con [ampia] (Classica varia) la difficoltà conta poco: tutti escono, quelli vicini al livello un po' di più.
+  Enigma _sceltaPesata(List<Enigma> pool, math.Random caso, double spostamento, {bool ampia = false}) {
     final obiettivo = progressi.elo + (progressi.partiteElo < 10 ? 20 : 70) + spostamento;
     final debole = temaDebole;
     final pesi = <double>[];
     var totale = 0.0;
+    final sigma = ampia ? 400.0 : 170.0, minimo = ampia ? .35 : .04;
     for (final e in pool) {
       final d = Progressi.valoreDifficolta(difficoltaDi(e)) - obiettivo;
-      var w = math.exp(-(d * d) / (2 * 170 * 170)) + .04; // anche i lontani hanno una piccola possibilità
+      var w = math.exp(-(d * d) / (2 * sigma * sigma)) + minimo; // anche i lontani hanno una possibilità
       if (debole != null && temaDi(e) == debole) w *= 1.3; // un po' più spesso il tema in cui si va peggio
       if (e.autore == 'aehtra') w *= 1.15; // gli enigmi nuovi e approvati escono un po' di più
       pesi.add(w);
