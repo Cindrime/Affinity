@@ -59,6 +59,18 @@ def _post(corpo, timeout=900):
 
 
 def chiama(sistema, utente, pensa=False, temperatura=0.4, json_out=True):
+    """Come _chiama, ma se Mira scrive un JSON rotto riprova due volte invece di perdere la parola
+    (meteorite 14/12: «Expecting ',' delimiter» scartava tutto l'enigma dopo un minuto)."""
+    for i in range(3):
+        try:
+            return _chiama(sistema, utente, pensa, min(1.0, temperatura + 0.1 * i), json_out)
+        except ValueError as ex:
+            if i == 2:
+                raise
+            log(f"  risposta illeggibile ({ex}), riprovo")
+
+
+def _chiama(sistema, utente, pensa=False, temperatura=0.4, json_out=True):
     """pensa=True: ragionamento acceso, max_tokens 12000; se il contenuto torna vuoto riprova senza."""
     base = {"messages": [{"role": "system", "content": sistema}, {"role": "user", "content": utente}],
             "temperature": temperatura}
