@@ -22,6 +22,9 @@ const arg = process.argv.slice(2);
 const opz = (n, d) => { const i = arg.indexOf(n); return i >= 0 ? arg.splice(i, 2)[1] : d; };
 const fileVerifica = opz('--verifica'), fileTraduzioni = opz('--traduzioni'), uscita = opz('--uscita', A + 'data/affinita/');
 const fileVicine = opz('--vicine');
+// parole straniere vicine alle soluzioni tradotte in italiano da Mira (mira_ricontrollo.py, ritradotte.jsonl: {l, f, it}):
+// la parola straniera prende il numero della sua traduzione italiana, se Mira l'ha giudicata (stesso numero in tutte le lingue)
+const fileRitradotte = opz('--ritradotte');
 // enigmi approvati sul server (14/12/2026, Daily compresi): [{ id, parola, forme, lingue: { l: { accettate } } }]
 // (GET /api/enigmi?tutti=1 col token del pod, stato «ok»). Prendono i punteggi della loro soluzione come quelli del catalogo.
 const fileServer = opz('--server'); // parole nuove (parole_nuove.mjs / mira_parole.py vicine): {l, w, it, alt}
@@ -42,6 +45,17 @@ if (filePunteggi.endsWith('.json')) {
 const no = new Set();
 if (fileVerifica) for (const r of readFileSync(fileVerifica, 'utf8').split('\n')) if (r.trim()) { const d = JSON.parse(r); if (!d.si) no.add(d.s + '\t' + d.w); }
 const traduzioni = fileTraduzioni ? JSON.parse(readFileSync(fileTraduzioni, 'utf8')) : {};
+// traduzioni in più (mira_ricontrollo.py traduzioni.jsonl: {w, t: {en, es, …}}): --traduzioni-extra file.jsonl
+const fileTradExtra = opz('--traduzioni-extra');
+if (fileTradExtra) for (const r of readFileSync(fileTradExtra, 'utf8').split('\n')) if (r.trim()) {
+  const d = JSON.parse(r);
+  for (const [l, f] of Object.entries(d.t || {})) { traduzioni[l] ||= {}; if (f && !traduzioni[l][d.w]) traduzioni[l][d.w] = f; }
+}
+const ritradotte = {}; // l -> Map(parola straniera -> parola italiana)
+if (fileRitradotte) for (const r of readFileSync(fileRitradotte, 'utf8').split('\n')) if (r.trim()) {
+  const d = JSON.parse(r), it = String(d.it || '').toLowerCase().trim();
+  if (/^[a-zàèéìíòóùú']{2,30}$/.test(it)) (ritradotte[d.l] ||= new Map()).set(String(d.f).toLowerCase().trim(), it);
+}
 
 const dati = A + 'apps/gioco/assets/dati/';
 const pulisci = (x) => String(x || '').toLowerCase().normalize('NFC').replace(/[’`]/g, "'").replace(/\s+/g, ' ').trim();
@@ -203,6 +217,13 @@ for (const [s, r] of [...italiano].sort((a, b) => a[0] < b[0] ? -1 : 1)) {
         c.tradotte++;
         if (!(f in x) || x[f] < cent(v)) { x[f] = cent(v); da[f] = w; }
       }
+      // parole straniere tradotte in italiano da Mira: stesso numero della parola italiana (stessi controlli)
+      for (const [f, wi] of ritradotte[l] || []) {
+        if (f in x || acc.has(f) || !conosce(l, f) || vuota(l, f) || !r.has(wi) || wi === s) continue;
+        const v = r.get(wi), sf = pulisci((el[l].accettate || [])[0]), cf = sf ? somiglianza(l, sf, f) : null, ci = somiglianza('it', s, wi);
+        if (v >= 40 && cf !== null && ci !== null && cf < 0 && ci >= 0.4) { controlli.traduzioniIncoerenti++; continue; }
+        x[f] = cent(v); da[f] = wi; controlli.ritradotte = (controlli.ritradotte || 0) + 1;
+      }
       // forme flesse (plurale/singolare) della stessa parola: stesso punteggio, il più alto, con la stessa origine italiana
       for (const f of Object.keys(x).sort((a, b) => x[b] - x[a])) {
         for (const g of forme(l, f)) {
@@ -236,7 +257,7 @@ console.log(`versione ${versione}; italiano: ${Object.keys(uscite.it).length} en
 console.log('parole nuove con equivalente: ' + LINGUE.map(l => `${l} ${Object.keys(nuove[l]).length}`).join(', ') +
   '; senza equivalente (scartate): ' + LINGUE.map(l => `${l} ${senzaEquivalente[l]}`).join(', '));
 console.log(`controlli automatici: parole vuote tolte ${controlli.vuote}; traduzioni incoerenti non passate ${controlli.traduzioniIncoerenti}; ` +
-  `forme flesse ereditate ${controlli.formeEreditate}, uguagliate ${controlli.formeUguagliate}`);
+  `forme flesse ereditate ${controlli.formeEreditate}, uguagliate ${controlli.formeUguagliate}; parole straniere dalle ritradotte ${controlli.ritradotte || 0}`);
 const fileRicontrollo = opz('--ricontrollo') || process.env.RICONTROLLO;
 if (fileRicontrollo) writeFileSync(fileRicontrollo, daRicontrollare.map((r) => JSON.stringify(r)).join('\n') + '\n');
 for (const [l, c] of Object.entries(copertura)) console.log(`${l}: ${Object.keys(uscite[l]).length} enigmi, coppie tradotte nel vocabolario ${c.tradotte}/${c.coppie}` +
