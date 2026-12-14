@@ -71,3 +71,30 @@ test('togli e riepilogo', async () => {
   assert.match(T.pagina(r, 'tok'), /Traduzioni degli enigmi/);
   assert.ok(!(await T.daTradurre(st))[0].mancanti.includes('en'), 'una lingua tolta dall\'admin non si rifà da sola');
 });
+
+test('da rivedere: almeno 3 lingue non riuscite; va bene così o indizi corretti dall\'admin', async () => {
+  const st = memoria({
+    'q:000000001': { id: 'aehtra-1', parola: 'gatto', indizi: ind, stato: 'ok' },
+    'q:000000002': { id: 'aehtra-2', parola: 'delfino', indizi: ind, stato: 'ok' },
+  });
+  await T.aggiungi(st, { id: 'aehtra-1', lingue: { en: vers('cat') }, fallite: { es: 'x', pt: 'y', fr: 'z' } });
+  await T.aggiungi(st, { id: 'aehtra-2', lingue: { en: vers('dolphin'), es: vers('delfín'), pt: vers('golfinho') }, fallite: { fr: 'x', de: 'y' } });
+  let r = await T.riepilogo(st);
+  assert.deepEqual(r.rivedere.map((x) => x.id), ['aehtra-1'], 'con 2 lingue non riuscite non è tra i peggiori');
+  assert.match(T.pagina(r, 'tok'), /Da rivedere \(1\)/);
+  assert.equal((await T.rivedi(st, { id: 'aehtra-1', azione: 'modifica', indizi: ['corto'] })).status, 400);
+  const nuovi = ['Primo indizio nuovo', 'Secondo indizio nuovo', 'Terzo indizio nuovo', 'Quarto indizio nuovo', 'Quinto indizio nuovo'];
+  assert.equal((await T.rivedi(st, { id: 'aehtra-1', azione: 'modifica', indizi: nuovi })).ok, true);
+  const v = st.m.get('q:000000001');
+  assert.deepEqual(v.indizi, nuovi);
+  assert.equal(v.lingue.en, undefined, 'la traduzione fatta sui vecchi indizi si toglie');
+  assert.deepEqual(v.lingue.it.indizi, nuovi);
+  assert.deepEqual((await T.daTradurre(st)).find((x) => x.id === 'aehtra-1').mancanti, ['en', 'es', 'pt', 'fr', 'de']);
+  r = await T.riepilogo(st);
+  assert.equal(r.rivedere.length, 0);
+  await T.aggiungi(st, { id: 'aehtra-2', fallite: { de: 'y' } });
+  st.m.get('q:000000002').rivistoTraduzione = undefined;
+  await T.aggiungi(st, { id: 'aehtra-2', fallite: { fr: 'x' } });
+  assert.equal((await T.rivedi(st, { id: 'aehtra-2', azione: 'va_bene' })).ok, true);
+  assert.equal(st.m.get('q:000000002').stato, 'ok');
+});

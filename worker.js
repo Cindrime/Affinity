@@ -1631,12 +1631,17 @@ export class Raccolta extends DurableObject {
     // Interruttore «Importa file JSON» (pannello admin, acceso di default)
     if (pth === "/api/ricerca-enigmi-attiva") return Response.json({ attivo: ((await this.ctx.storage.get("cfg:ricerca-enigmi:v1")) || {}).attivo !== false });
     // Traduzioni di Mira degli enigmi approvati solo in italiano (14/12/2026, eco/traduzioni_enigmi.js)
-    if (pth === "/api/enigmi-da-tradurre" || pth === "/api/enigmi-lingue" || pth === "/api/enigmi-traduzioni" || pth === "/api/enigmi-traduzioni-togli") {
+    if (pth === "/api/enigmi-da-tradurre" || pth === "/api/enigmi-lingue" || pth === "/api/enigmi-traduzioni" || pth === "/api/enigmi-traduzioni-togli" || pth === "/api/enigmi-traduzioni-rivedi") {
       const st = this.ctx.storage;
       const attivo = ((await st.get("cfg:traduzioni-enigmi:v1")) || {}).attivo !== false;
       if (pth === "/api/enigmi-traduzioni") return Response.json({ attivo, ...(await TraduzioniEnigmi.riepilogo(st)) });
       let b = {};
       if (req.method === "POST") { try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); } }
+      if (pth === "/api/enigmi-traduzioni-rivedi") {
+        if (req.method !== "POST") return Response.json({ errore: "metodo" }, { status: 405 });
+        const r = await TraduzioniEnigmi.rivedi(st, b);
+        return Response.json(r, { status: r.status || 200 });
+      }
       if (pth === "/api/enigmi-traduzioni-togli") {
         if (req.method !== "POST") return Response.json({ errore: "metodo" }, { status: 405 });
         const r = await TraduzioniEnigmi.togli(st, b);
@@ -7048,8 +7053,17 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       let avviso = "";
       if (req.method === "POST") {
         const f = await req.formData();
-        const r = await (await rac.fetch(new Request("https://x/api/enigmi-traduzioni-togli", { method: "POST", body: JSON.stringify({ id: String(f.get("id") || ""), lingua: String(f.get("lingua") || ""), chi: "admin web" }) }))).json();
-        avviso = r.ok ? "Lingua " + f.get("lingua") + " tolta da " + f.get("id") + "." : "Errore: " + (r.errore || "sconosciuto");
+        const azione = String(f.get("azione") || "");
+        if (azione === "va_bene" || azione === "modifica") {
+          // «i peggiori li rivedo io» (Andrei 14/12/2026): va bene così, oppure indizi italiani corretti da lui
+          const indizi = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => f.get("indizio" + i)).filter((x) => x !== null).map(String);
+          const r = await (await rac.fetch(new Request("https://x/api/enigmi-traduzioni-rivedi", { method: "POST", body: JSON.stringify({ id: String(f.get("id") || ""), azione, indizi, chi: "admin web" }) }))).json();
+          avviso = r.ok ? (azione === "va_bene" ? "Tenuto così: " : "Indizi salvati, si ritraduce al prossimo giro: ") + f.get("id") + "." : "Errore: " + (r.errore || "sconosciuto");
+          if (r.ok) registraAzioneAdmin(rac, ctx, "admin web", (azione === "va_bene" ? "traduzioni: tenuto così " : "traduzioni: indizi corretti ") + f.get("id"));
+        } else {
+          const r = await (await rac.fetch(new Request("https://x/api/enigmi-traduzioni-togli", { method: "POST", body: JSON.stringify({ id: String(f.get("id") || ""), lingua: String(f.get("lingua") || ""), chi: "admin web" }) }))).json();
+          avviso = r.ok ? "Lingua " + f.get("lingua") + " tolta da " + f.get("id") + "." : "Errore: " + (r.errore || "sconosciuto");
+        }
       }
       const r = await (await rac.fetch(new Request("https://x/api/enigmi-traduzioni"))).json();
       return new Response(TraduzioniEnigmi.pagina(r, TOKEN, avviso), { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY" } });
