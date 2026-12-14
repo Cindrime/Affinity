@@ -1,5 +1,7 @@
 {
  "@meta": {"version": 1, "lingua": "pt"},
+ "Questo enigma non è sul dispositivo. Riconnettiti e aggiorna il gioco.": "Este enigma não está no dispositivo. Reconecte-se e atualize o jogo.",
+ "Questo link di sfida è scaduto.": "Este link de desafio expirou.",
  "Reazione di @{nick} · {testo}": "Reação de @{nick} · {testo}",
  "Una sola reazione per sfida": "Uma reação por desafio",
  "Reazione non confermata. Aggiorna le sfide.": "Reação não confirmada. Atualize os desafios.",

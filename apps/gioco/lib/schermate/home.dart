@@ -56,6 +56,7 @@ import 'impostazioni.dart';
 import 'evento.dart';
 import '../servizi/posta.dart';
 import '../servizi/novita.dart';
+import '../servizi/sfida_diretta.dart';
 import '../servizi/diagnostica.dart';
 import '../servizi/parola_calda.dart';
 import '../servizi/tema_festa.dart';
@@ -114,14 +115,14 @@ class _SchermataHomeState extends State<SchermataHome> {
     if (testo == _ultimoLink || !mounted) return;
     _ultimoLink = testo;
     var tipo = u.host;
-    var valore = Uri.decodeComponent(u.pathSegments.isNotEmpty ? u.pathSegments.first : '');
+    var valore = u.pathSegments.isNotEmpty ? u.pathSegments.first : '';
     // link web: cindrime.eu/e/<id> e /a/<codice> (banner dell'App Store e link universali) e,
     // nel gioco dal browser, /gioco/?e=<id> (tasto «Gioca subito nel browser» della pagina sfida)
     if (u.scheme == 'http' || u.scheme == 'https') {
       final s = u.pathSegments;
       if (s.length >= 2 && (s[0] == 'e' || s[0] == 'a')) {
         tipo = s[0] == 'e' ? 'enigma' : 'amico';
-        valore = Uri.decodeComponent(s[1]);
+        valore = s[1];
       } else if ((u.queryParameters['e'] ?? '').isNotEmpty) {
         tipo = 'enigma';
         valore = u.queryParameters['e']!;
@@ -138,11 +139,29 @@ class _SchermataHomeState extends State<SchermataHome> {
       final (_, e) = await g.account.acc('amico-aggiungi', {'codice': valore});
       _avvisa(e ?? tr('Amicizia fatta! Lo trovi in Amici.'));
       _contaSfide();
-    } else if (tipo == 'enigma' && valore.isNotEmpty) {
-      // la sfida di un amico si gioca subito, anche da nuovi (i dieci enigmi di Solo restano lì)
-      final e = g.catalogo.perId(valore);
-      if (e == null || !g.catalogo.liberi.any((x) => x.id == e.id)) {
-        _avvisa(tr('Non trovo questo enigma: aggiorna il gioco.'));
+    } else if (tipo == 'enigma') {
+      final link = richiestaSfida(u);
+      final e = link == null ? null : g.catalogo.perId(link.pathSegments.last);
+      final esito = controllaSfida(u, DateTime.now(),
+          presente: e != null && g.catalogo.liberi.any((x) => x.id == e.id));
+      if (esito != EsitoLinkSfida.valido || e == null) {
+        if (ModalRoute.of(context)?.isCurrent != true) return;
+        final daily = await showDialog<bool>(
+          context: context,
+          builder: (c) => AlertDialog(
+            scrollable: true,
+            content: Text(esito == EsitoLinkSfida.scaduto
+                ? tr('Questo link di sfida è scaduto.')
+                : tr('Questo enigma non è sul dispositivo. Riconnettiti e aggiorna il gioco.')),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Indietro'))),
+              FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Gioca il Daily'))),
+            ],
+          ),
+        );
+        if (!mounted) return;
+        if (_ultimoLink == testo) _ultimoLink = null;
+        if (daily == true) await _apriDailyDalWidget();
         return;
       }
       await Navigator.of(context).push(MaterialPageRoute(

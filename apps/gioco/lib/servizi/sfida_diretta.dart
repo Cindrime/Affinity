@@ -21,13 +21,26 @@ Uri? richiestaSfida(Uri u) {
   });
 }
 
+enum EsitoLinkSfida { valido, scaduto, mancante }
+
+/// Come /e/: i link storici non scadono. Non serve rete per un enigma locale.
+EsitoLinkSfida controllaSfida(Uri link, DateTime ora, {required bool presente}) {
+  final scadenze = link.queryParametersAll['scade'];
+  if (scadenze != null && (scadenze.length != 1 ||
+      !RegExp(r'^[0-9]{13}$').hasMatch(scadenze.single) ||
+      int.parse(scadenze.single) <= ora.millisecondsSinceEpoch)) {
+    return EsitoLinkSfida.scaduto;
+  }
+  return presente ? EsitoLinkSfida.valido : EsitoLinkSfida.mancante;
+}
+
 Future<String?> sfidaIniziale(Gioco g) async {
   if (g.account.registrato || g.progressi.partite > 0) return null;
   try {
     final link = kIsWeb ? Uri.base : await AppLinks().getInitialLink();
     if (link == null) return null;
     final url = richiestaSfida(link);
-    if (url == null) return null;
+    if (url == null || controllaSfida(link, DateTime.now(), presente: true) != EsitoLinkSfida.valido) return null;
     final id = url.pathSegments.last;
     if (g.progressi.recenti.contains(id) || g.progressi.risolti.contains(id) ||
         !g.catalogo.liberi.any((x) => x.id == id)) return null;

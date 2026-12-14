@@ -1,5 +1,7 @@
 {
  "@meta": {"version": 1, "lingua": "de"},
+ "Questo enigma non è sul dispositivo. Riconnettiti e aggiorna il gioco.": "Dieses Rätsel fehlt auf deinem Gerät. Stelle die Verbindung wieder her und aktualisiere das Spiel.",
+ "Questo link di sfida è scaduto.": "Dieser Herausforderungslink ist abgelaufen.",
  "Reazione di @{nick} · {testo}": "Reaktion von @{nick} · {testo}",
  "Una sola reazione per sfida": "Eine Reaktion pro Herausforderung",
  "Reazione non confermata. Aggiorna le sfide.": "Reaktion nicht bestätigt. Aktualisiere die Herausforderungen.",
