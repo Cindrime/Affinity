@@ -18,7 +18,7 @@ import {categoriePareri,categoriaParere} from './eco/categorie_pareri_5a.js';
 import {giocatoriPerLingua} from './eco/giocatori_lingua_5a.js';
 import {ritornoGiocatori} from './eco/ritorno_5a.js';
 import {allarme,avvisoErrori,contaErrore} from './eco/allarme_errori_5a.js';
-import {solaLettura} from './eco/sola_lettura_5a.js';
+import {solaLettura, filtroLettura} from './eco/sola_lettura_5a.js';
 import {rapportoCopertura} from './eco/copertura_enigmi_5a.js';
 import {limite_amici} from './eco/limite_amici_5a.js';
 import {limite_club,massimoClub} from './eco/limite_club_5a.js';
@@ -4039,6 +4039,10 @@ export class Utenti extends DurableObject {
     prendiSegreti(this.env);
     const u = new URL(req.url), p = u.pathname.replace("/api/acc/", ""), st = this.ctx.storage;
     const soloLettura = await solaLettura(st);
+    if (soloLettura && u.pathname.startsWith("/api/acc/") && !p.startsWith("admin-")) {
+      const esito = await filtroLettura(req,u);
+      if (esito instanceof Response) return esito;
+    }
     if (!soloLettura && !this.ecoAttivazioneFatta) { this.ecoAttivazioneFatta = true; if (!this.env.ECO_TEST) await EcoU.attivazioneUnaTantum(st); }
     if (!soloLettura && !this.accesiFatti) { this.accesiFatti = true; if (!this.env.ECO_TEST) { await Interruttori.accendiUnaVolta(st, "utenti"); await Interruttori.accendiUnaVoltaB(st); await Interruttori.accendiUnaVoltaC(st, "utenti"); await Interruttori.accendiUnaVoltaD(st, "utenti"); } }
     if (u.pathname === "/api/admin/velocita-rotte") return pannelloVelocita(req,st,TOKEN);
@@ -4527,7 +4531,7 @@ export class Utenti extends DurableObject {
         "torneo-mossa": () => EcoU.torneoMossa(cx, b), "torneo-risultato": () => EcoU.torneoRisultato(cx, { ...b, id: b.id || u.searchParams.get("id") }),
         "torneo-esci": () => EcoU.torneoEsci(cx, b), "torneo-annulla": () => EcoU.torneoAnnulla(cx, b), "torneo-nascondi": () => req.method === "POST" ? EcoU.torneoNascondi(cx, b) : J({ errore: "Usa POST." }, 405),
         "torneo-spettatore": () => EcoU.torneoSpettatore(cx, { ...b, partita: b.partita || u.searchParams.get("partita") }),
-        "aethra-stato": () => EcoU.aethraStato(cx), "plus-acquista": () => EcoU.plusAcquista(cx, b), "aethra-acquista": () => EcoU.aethraAcquista(cx, b), "aethra-consuma": () => EcoU.aethraConsuma(cx, b), "aethra-rimborsa": () => EcoU.aethraRimborsa(cx, b),
+        "aethra-stato": () => EcoU.aethraStato(cx, soloLettura), "plus-acquista": () => EcoU.plusAcquista(cx, b), "aethra-acquista": () => EcoU.aethraAcquista(cx, b), "aethra-consuma": () => EcoU.aethraConsuma(cx, b), "aethra-rimborsa": () => EcoU.aethraRimborsa(cx, b),
         "economia-avvia": () => EcoU.economiaAvvia(cx), "acquisto-verifica": () => EcoP.verifica(cx, b), "prodotti": () => EcoP.prodotti(cx), "pubblicita-stato": () => EcoPub.stato(cx), "movimento": () => EcoU.movimento(cx, b), "ruota-gira": () => EcoU.ruotaGira(cx, b), "forziere-apri": () => EcoU.forziereApri(cx),
         "proposte": async () => J(await cx.rac("proposte-mie?autore=" + encodeURIComponent(s.u.id || s.u.nick))),
         "proposta-ritira": async () => { const r = await cx.rac("proposta-ritira", { id: b.id, autoreId: s.u.id || s.u.nick }); return J(r, r.errore ? r.status || 409 : 200); } };
@@ -4670,7 +4674,7 @@ export class Utenti extends DurableObject {
       return J({ ok: true, cancellate: await this.cancellaAccount(s.id, s.u) });
     }
     // ---- idea 94: amici (con il codice AFF-…) e sfide dirette
-    if (p === "amici") return J({ codice: lettura ? s.u.codice || "" : (await this.conCodice(s.u)).codice, amici: await this.listaAmici(s.id) });
+    if (p === "amici") return J({ codice: s.u.codice || "", amici: await this.listaAmici(s.id) });
     if (p === "amico-aggiungi") {
       const id = await st.get("c:" + String(b.codice || "").trim().toUpperCase()) || await st.get("n:" + String(b.codice || "").trim().toLowerCase().replace(/^@/, ""));
       if (!id) return J({ errore: "Nessun giocatore con questo codice." }, 404);
@@ -4908,7 +4912,7 @@ export class Utenti extends DurableObject {
     if (p === "inviti") {
       const m = await st.list({ prefix: "u:" }), out = [];
       for (const [, v] of m) if (v.invitatoDa === s.id) { const d = await st.get("d:" + v.id); out.push({ nick: v.nick, partite: (d && d.dati && d.dati.nativa && +d.dati.nativa.partite) || 0, premiato: !!v.invitoPremiato }); }
-      return J({ codice: (await this.conCodice(s.u)).codice, invitati: out });
+      return J({ codice: soloLettura ? s.u.codice || "" : (await this.conCodice(s.u)).codice, invitati: out });
     }
     // ---- idee 6 e 7: stanze 2v2 (4 giocatori, 3 enigmi) e battaglia (3-10 giocatori, 5 enigmi), 2 minuti a enigma
     if (p === "stanza-crea") {
@@ -5046,7 +5050,7 @@ export class Utenti extends DurableObject {
       return J({ attivita: out.slice(0, 40) });
     }
     // ---- club: tutto in club() (vedi sotto)
-    if (p === "club" || p.startsWith("club-")) return await this.club(p, b, s, req.headers.get("accept-language"));
+    if (p === "club" || p.startsWith("club-")) return await this.club(p, b, s, req.headers.get("accept-language"), soloLettura);
     // ---- idea 33: leghe settimanali da 30 giocatori di livello simile
     if (p === "lega-partita") {
       const sett = settimana(), oggi = oggiRoma(), dk = "lgd:" + oggi + ":" + s.id, fatte = (await st.get(dk)) || 0;
@@ -5953,10 +5957,10 @@ export class Utenti extends DurableObject {
     };
   }
   // ---- tutte le richieste dei club
-  async club(p, b, s, linguaRichiesta) {
+  async club(p, b, s, linguaRichiesta, soloLettura = false) {
     const linguaClub = b.lingua || linguaRichiesta?.slice(0,2).toLowerCase() || s.u.lingua;
     const st = this.ctx.storage;
-    await this.chiudiClub();
+    if (!soloLettura) await this.chiudiClub();
     let c = await this.clubDi(s.id);
     const capo = c && c.capo === s.id, staff = c && (capo || c.vice.includes(s.id));
     const nick2id = async (n) => await st.get("n:" + String(n || "").trim().toLowerCase().replace(/^@/, ""));
