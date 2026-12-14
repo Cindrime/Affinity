@@ -1,8 +1,9 @@
-import base from './parola_settimana.json' with {type:'json'};
+import {base_parola_settimana as base,calendarioIndisponibile} from './calendari_versionati_5a.js';
 import {romaGiorno} from './temi_feste.js';
 
 const key='cfg:parola-settimana';
 export function corrente(ora,codice) {
+  if (!base) return null;
   // Contare giorni civili evita lo scarto di un'ora al cambio di stagione.
   const giorno=Date.parse(romaGiorno(new Date(ora)));
   const lunedi=giorno-((new Date(giorno).getUTCDay()+6)%7)*86400000;
@@ -17,6 +18,7 @@ export function corrente(ora,codice) {
 export async function parolaSettimana(req,st,token,ora){
   const u=new URL(req.url), admin=u.pathname==='/api/admin/parola-settimana';
   if(admin && (!token || u.searchParams.get('k')!==token)) return new Response(null,{status:403});
+  if (!base) return calendarioIndisponibile(admin,req.method);
   if(admin && req.method==='POST'){
     if(req.headers.get('origin')!==u.origin) return new Response(null,{status:403});
     const f=await req.formData().catch(()=>null);

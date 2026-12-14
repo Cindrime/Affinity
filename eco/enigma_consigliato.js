@@ -1,4 +1,4 @@
-import base from './enigma_consigliato.json' with {type:'json'};
+import {base_enigma_consigliato as base,calendarioIndisponibile} from './calendari_versionati_5a.js';
 import {romaGiorno} from './temi_feste.js';
 
 const key='cfg:enigma-consigliato';
@@ -7,6 +7,7 @@ import {percorsi,enigmi} from './percorsi.js';
 // Con catalogo invariato l'ordine è indipendente da richieste, account e riavvii.
 const ids=[...new Set(percorsi.classica)].filter(id=>enigmi.has(id)).sort();
 export function corrente(ora){
+  if (!base) return null;
   const giorno=romaGiorno(new Date(ora));
   const n=Date.parse(giorno)/86400000;
   if(ids.length<=base.giorniSenzaRipetizioni) return {giorno,id:null};
@@ -16,6 +17,7 @@ export function corrente(ora){
 export async function consiglio(req,st,token,ora){
   const u=new URL(req.url), admin=u.pathname==='/api/admin/enigma-consigliato';
   if(admin && (!token || u.searchParams.get('k')!==token)) return new Response(null,{status:403});
+  if (!base) return calendarioIndisponibile(admin,req.method);
   if(admin && req.method==='POST'){
     if(req.headers.get('origin')!==u.origin) return new Response(null,{status:403});
     const f=await req.formData().catch(()=>null);
