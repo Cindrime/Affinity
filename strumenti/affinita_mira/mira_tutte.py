@@ -37,6 +37,35 @@ def chiama(sis, msg, maxt):
     req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
     t = json.load(urllib.request.urlopen(req, timeout=900))["choices"][0]["message"]["content"]
     return re.sub(r"<think>.*?</think>", "", t, flags=re.S)
+# GENERA=1 (con ELENCO): prima Mira elenca da sola le 150 parole più legate a ogni soluzione (le più ovvie: fieno, campo,
+# gasolio per trattore), che vanno in testa all'elenco se il gioco le conosce. Uscita genera.jsonl {l, s, g}.
+GEN = """Elenca le 150 parole {lingua} più legate di significato alla parola data: sinonimi, parti, oggetti, luoghi, persone, azioni, materiali, categorie e cose che vengono in mente subito a chi ci pensa. Nomi comuni, verbi o aggettivi, in minuscolo, anche al plurale se si usa così; una parola per riga, niente nomi propri, niente numeri né spiegazioni."""
+if ELENCO and os.environ.get('GENERA') == '1':
+    giag = {}
+    try:
+        for r in open(os.path.join(cart, 'genera.jsonl')): d = json.loads(r); giag[(d['l'], d['s'])] = d['g']
+    except FileNotFoundError: pass
+    fg = open(os.path.join(cart, 'genera.jsonl'), 'a'); lockg = threading.Lock()
+    def gen(l, s):
+        t = chiama(GEN.format(lingua=NOMI[l]), "Parola: " + s, 2000)
+        g = [w.strip().strip('-*•.0123456789) ').lower() for w in t.splitlines()]
+        g = [w for w in g if w and w != s][:200]
+        with lockg: fg.write(json.dumps({"l": l, "s": s, "g": g}, ensure_ascii=False) + "\n"); fg.flush()
+        giag[(l, s)] = g
+    def unog(x):
+        for _ in range(3):
+            try: gen(*x); break
+            except Exception as e: print("errore genera", e, flush=True); time.sleep(5)
+    lavg = [(l, s) for l in LINGUE for s in sol.get(l, []) if (l, s) not in giag]
+    print(f"genera: {len(lavg)} soluzioni", flush=True)
+    with ThreadPoolExecutor(PAR) as p: list(p.map(unog, lavg))
+    print("genera FINE", flush=True)
+    for l in LINGUE:
+        vs = set(voc[l])
+        for s in sol.get(l, []):
+            base = EL[l][s]; visti = set(base)
+            nuove = [w for w in giag.get((l, s), []) if w in vs and w not in visti and not visti.add(w)]
+            EL[l][s] = (nuove + base)[:int(os.environ.get('MASSIMO', '2150'))]
 fatti = set()
 try:
     for r in open(os.path.join(cart, USCITA)):
