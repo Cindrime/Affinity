@@ -32,7 +32,13 @@ class StrisciaEventi extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
+                                    if (evento.modo != null)
+                                      Text(evento.modo!,
+                                          style: const TextStyle(
+                                              color: kTesto, fontSize: 15)),
                                     Text(evento.titolo,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
                                         style: serif(18, color: kOroChiaro)),
                                     const SizedBox(height: 4),
                                     Text(

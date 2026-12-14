@@ -67,11 +67,15 @@ void main() {
                           titolo: id * 60,
                           fine: ora,
                           descrizione: null,
-                          modo: null,
+                          modo: id == 'a' ? 'Solo' : null,
                           premio: null
                         )
                     ]))))));
-    expect(find.text('a' * 60), findsOneWidget);
+    final titolo = t.widget<Text>(find.text('a' * 60));
+    expect(titolo.maxLines, 2);
+    expect(titolo.overflow, TextOverflow.ellipsis);
+    expect(find.text('Solo'), findsOneWidget);
+    expect(find.text('null'), findsNothing);
     await t.drag(find.byType(SingleChildScrollView), const Offset(-250, 0));
     await t.pumpAndSettle();
     expect(t.getTopLeft(find.text('b' * 60)).dx, lessThan(100));
