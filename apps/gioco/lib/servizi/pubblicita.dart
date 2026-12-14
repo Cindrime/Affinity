@@ -1,10 +1,8 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb, ValueNotifier, visibleForTesting;
-import 'package:app_tracking_transparency/app_tracking_transparency.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'annunci.dart';
 
 /// Regole delle pubblicità gentili (piano approvato da Andrei l'8/12/2026).
 /// Le decide il pannello admin «Pubblicità» e arrivano dal server (GET /api/pubblicita) senza nuove build;
@@ -66,8 +64,9 @@ class RegolePubblicita {
     );
   }
 
-  /// Video con premio davvero disponibili (interruttore generale e video accesi).
-  bool get videoAttivi => guadagni && video;
+  /// Video con premio davvero disponibili (interruttore generale e video accesi, e SDK nella build:
+  /// le build App Store senza pubblicità non mostrano mai tasti video).
+  bool get videoAttivi => guadagni && video && Annunci.presenti;
 
   Map<String, dynamic> get json => {
         'guadagni': guadagni, 'video': video, 'videoAlGiorno': videoAlGiorno, 'videoMonete': videoMonete, 'premioIndizio': premioIndizio,
@@ -104,10 +103,11 @@ class Pubblicita {
   final Future<Map?> Function()? _leggiRegole;
 
   /// Vero sul telefono; nelle prove automatiche si simulano gli annunci.
-  final bool reale = !kIsWeb && (Platform.isIOS || Platform.isAndroid) && !Platform.environment.containsKey('FLUTTER_TEST');
+  /// Falso anche nelle build App Store senza SDK della pubblicità (annunci_spenti.dart).
+  final bool reale = Annunci.presenti && !kIsWeb && (Platform.isIOS || Platform.isAndroid) && !Platform.environment.containsKey('FLUTTER_TEST');
   bool _avviata = false, _puoChiedere = false;
-  RewardedAd? _pronto;
-  InterstitialAd? _interPronto;
+  Object? _pronto;
+  Object? _interPronto;
 
   /// Regole attuali (dal server, salvate sul telefono per il prossimo avvio).
   final regole = ValueNotifier<RegolePubblicita>(const RegolePubblicita());
@@ -172,33 +172,19 @@ class Pubblicita {
     try {
       // Consenso GDPR (Google UMP): al primo avvio, se serve, Google mostra il suo modulo;
       // gli annunci partono solo quando si possono chiedere.
-      await _consenso();
-      if (!await ConsentInformation.instance.canRequestAds()) return;
-      await MobileAds.instance.initialize();
+      await Annunci.consenso();
+      if (!await Annunci.puoChiedere()) return;
+      await Annunci.inizializza();
       _puoChiedere = true;
       _carica();
     } catch (_) {}
-  }
-
-  Future<void> _consenso() {
-    final fatto = Completer<void>();
-    ConsentInformation.instance.requestConsentInfoUpdate(
-      ConsentRequestParameters(),
-      () => ConsentForm.loadAndShowConsentFormIfRequired((_) {
-        if (!fatto.isCompleted) fatto.complete();
-      }),
-      (_) {
-        if (!fatto.isCompleted) fatto.complete();
-      },
-    );
-    return fatto.future.timeout(const Duration(seconds: 20), onTimeout: () {});
   }
 
   /// Le scelte sulla pubblicità si possono cambiare da Impostazioni (quando il modulo è previsto nel paese).
   Future<bool> puoiCambiareConsenso() async {
     if (!reale || !regole.value.guadagni) return false;
     try {
-      return await ConsentInformation.instance.getPrivacyOptionsRequirementStatus() == PrivacyOptionsRequirementStatus.required;
+      return await Annunci.opzioniPrivacyRichieste();
     } catch (_) {
       return false;
     }
@@ -206,14 +192,10 @@ class Pubblicita {
 
   Future<void> cambiaConsenso() async {
     if (!reale) return;
-    final fatto = Completer<void>();
-    ConsentForm.showPrivacyOptionsForm((_) {
-      if (!fatto.isCompleted) fatto.complete();
-    });
-    await fatto.future;
-    if (await ConsentInformation.instance.canRequestAds() && _pronto == null) {
+    await Annunci.mostraOpzioniPrivacy();
+    if (await Annunci.puoChiedere() && _pronto == null) {
       try {
-        await MobileAds.instance.initialize();
+        await Annunci.inizializza();
         _puoChiedere = true;
         _carica();
       } catch (_) {}
@@ -221,14 +203,8 @@ class Pubblicita {
   }
 
   void _carica() {
-    RewardedAd.load(
-      adUnitId: Platform.isIOS ? _unitaIos : _unitaAndroid,
-      request: const AdRequest(),
-      rewardedAdLoadCallback: RewardedAdLoadCallback(
-        onAdLoaded: (ad) => _pronto = ad,
-        onAdFailedToLoad: (_) => _pronto = null,
-      ),
-    );
+    if (!reale) return;
+    Annunci.caricaVideo(Platform.isIOS ? _unitaIos : _unitaAndroid, (ad) => _pronto = ad);
   }
 
   /// iPhone: la richiesta di Apple sul tracciamento (ATT) si fa una volta, solo quando il giocatore
@@ -241,15 +217,13 @@ class Pubblicita {
   Future<void> _chiediTracciamento() async {
     if (!Platform.isIOS || !_attNellaBuild) return;
     try {
-      if (await AppTrackingTransparency.trackingAuthorizationStatus == TrackingStatus.notDetermined) {
-        await AppTrackingTransparency.requestTrackingAuthorization();
-      }
+      await Annunci.chiediTracciamento();
     } catch (_) {}
   }
 
   /// Mostra un video. Restituisce true se il giocatore l'ha guardato fino al premio.
   Future<bool> guarda() async {
-    if (kIsWeb || !regole.value.videoAttivi) return false;
+    if (kIsWeb || !regole.value.videoAttivi || !Annunci.presenti) return false;
     if (!reale) {
       await Future<void>.delayed(const Duration(milliseconds: 300));
       await _videoVisto();
@@ -265,22 +239,8 @@ class Pubblicita {
     final ad = _pronto;
     if (ad == null) return false;
     _pronto = null;
-    final esito = Completer<bool>();
-    var premio = false;
-    ad.fullScreenContentCallback = FullScreenContentCallback(
-      onAdDismissedFullScreenContent: (a) {
-        a.dispose();
-        _carica();
-        if (!esito.isCompleted) esito.complete(premio);
-      },
-      onAdFailedToShowFullScreenContent: (a, _) {
-        a.dispose();
-        _carica();
-        if (!esito.isCompleted) esito.complete(false);
-      },
-    );
-    await ad.show(onUserEarnedReward: (_, __) => premio = true);
-    final visto = await esito.future;
+    final visto = await Annunci.mostraVideo(ad);
+    _carica();
     if (visto) await _videoVisto();
     return visto;
   }
@@ -320,7 +280,7 @@ class Pubblicita {
   /// Conta la partita e, se le regole lo permettono, mostra un interstiziale.
   Future<void> dopoPartita() async {
     final p = _prefs;
-    if (p == null || kIsWeb) return;
+    if (p == null || kIsWeb || !Annunci.presenti) return;
     final ora = DateTime.now();
     final partite = (p.getInt(_kPartite) ?? 0) + 1;
     await p.setInt(_kPartite, partite);
@@ -358,14 +318,7 @@ class Pubblicita {
 
   void _caricaInterstiziale() {
     if (!reale || !_puoChiedere || _interPronto != null) return;
-    InterstitialAd.load(
-      adUnitId: Platform.isIOS ? _interIos : _interAndroid,
-      request: const AdRequest(),
-      adLoadCallback: InterstitialAdLoadCallback(
-        onAdLoaded: (ad) => _interPronto = ad,
-        onAdFailedToLoad: (_) => _interPronto = null,
-      ),
-    );
+    Annunci.caricaInterstiziale(Platform.isIOS ? _interIos : _interAndroid, (ad) => _interPronto = ad);
   }
 
   /// Mai aspettare il giocatore: se l'annuncio non è già pronto, si salta (e si prepara per la prossima volta).
@@ -377,22 +330,6 @@ class Pubblicita {
       return false;
     }
     _interPronto = null;
-    final fine = Completer<bool>();
-    ad.fullScreenContentCallback = FullScreenContentCallback(
-      onAdDismissedFullScreenContent: (a) {
-        a.dispose();
-        if (!fine.isCompleted) fine.complete(true);
-      },
-      onAdFailedToShowFullScreenContent: (a, _) {
-        a.dispose();
-        if (!fine.isCompleted) fine.complete(false);
-      },
-    );
-    try {
-      await ad.show();
-    } catch (_) {
-      if (!fine.isCompleted) fine.complete(false);
-    }
-    return fine.future.timeout(const Duration(minutes: 3), onTimeout: () => false);
+    return Annunci.mostraInterstiziale(ad);
   }
 }
