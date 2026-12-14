@@ -69,6 +69,10 @@ import '../widget/frase_giorno.dart';
 import '../servizi/date_lingua.dart';
 import '../servizi/parere.dart';
 
+part '../widget/home/scheda_arte.dart';
+part '../widget/home/missioni_del_giorno.dart';
+part '../widget/home/riquadri.dart';
+
 /// Home nello stile del gioco web: intestazione con monete e livello, hero con il
 /// castello e la rete, il grande GIOCA, le schede illustrate e la barra in basso.
 class SchermataHome extends StatefulWidget {
@@ -1264,56 +1268,6 @@ class _ModalitaHomeChip extends StatelessWidget {
       );
 }
 
-/// Scheda illustrata (modecard del web) con titolo in Georgia.
-class _SchedaArte extends StatelessWidget {
-  final String arte, titolo, testo;
-  final Color? bordo;
-  final double altezza;
-  final VoidCallback? onTap;
-  const _SchedaArte(
-      {required this.arte, required this.titolo, required this.testo, this.bordo, this.altezza = 128, this.onTap});
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Opacity(
-          opacity: onTap == null ? .65 : 1,
-          child: Container(
-            height: altezza,
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: bordo ?? kBordoOro, width: bordo == null ? 1 : 1.4),
-              image: DecorationImage(image: AssetImage(kImgArte(arte)), fit: BoxFit.cover),
-            ),
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(14, 10, 12, 12),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x000D0B20), Color(0xB80D0B20), Color(0xFF151027)],
-                  stops: [0, .5, .95],
-                ),
-              ),
-              child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                  Flexible(
-                    child: Text(titolo,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: serif(21, color: const Color(0xFFFFF1CD), spacing: .04)
-                            .copyWith(shadows: const [Shadow(color: Colors.black, blurRadius: 5, offset: Offset(0, 2))])),
-                  ),
-                ]),
-                const SizedBox(height: 3),
-                Text(testo, style: const TextStyle(fontSize: 13.5, color: Color(0xFFDDD4EF), fontWeight: FontWeight.w500)),
-              ]),
-            ),
-          ),
-        ),
-      );
-}
-
 /// Accessi principali della Home.
 class _Dock extends StatelessWidget {
   final VoidCallback onHome, onModes, onShop, onClub;
@@ -1409,64 +1363,6 @@ class _FiligranaAethra extends CustomPainter {
   bool shouldRepaint(_FiligranaAethra oldDelegate) => false;
 }
 
-/// Idea 91: le 3 missioni del giorno con il pulsante per ritirare il premio.
-class _MissioniDelGiorno extends StatelessWidget {
-  final List<Map<String, dynamic>> lista;
-  final void Function(String id) onRitira;
-  const _MissioniDelGiorno({required this.lista, required this.onRitira});
-  @override
-  Widget build(BuildContext context) => Pannello(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            const Icon(Icons.flag_circle_outlined, color: kOro, size: 22),
-            const SizedBox(width: 8),
-            Text(tr('Missioni del giorno'), style: serif(17)),
-            const Spacer(),
-            Text('${lista.where((x) => x['ritirata'] == true).length}/${lista.length}', style: const TextStyle(color: kSmorto, fontSize: 13)),
-          ]),
-          const SizedBox(height: 6),
-          for (final x in lista)
-            Builder(builder: (_) {
-              final m = Missione.per(x['id'] as String);
-              final prog = x['prog'] as int;
-              final fatta = prog >= m.obiettivo, ritirata = x['ritirata'] == true;
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 5),
-                child: Row(children: [
-                  Icon(ritirata ? Icons.check_circle : Icons.radio_button_unchecked,
-                      color: ritirata ? const Color(0xFF7BE0A0) : (fatta ? kOro : kSmorto), size: 20),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(m.testo,
-                          style: TextStyle(
-                              color: ritirata ? kSmorto : kTesto,
-                              fontSize: 14,
-                              decoration: ritirata ? TextDecoration.lineThrough : null)),
-                      if (m.obiettivo > 1 && !ritirata)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 3),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(99),
-                            child: LinearProgressIndicator(
-                                value: prog / m.obiettivo, minHeight: 5, color: kCiano, backgroundColor: const Color(0x22FFFFFF)),
-                          ),
-                        ),
-                    ]),
-                  ),
-                  const SizedBox(width: 8),
-                  if (fatta && !ritirata)
-                    SizedBox(width: 92, child: PulsanteOro(tr('Ritira {premio}', {'premio': m.premio}), altezza: 34, dimensione: 13, onTap: () => onRitira(m.id)))
-                  else
-                    Opacity(opacity: ritirata ? .4 : 1, child: Monete(m.premio, dimensione: 13)),
-                ]),
-              );
-            }),
-        ]),
-      );
-}
-
 /// Idea 18: quando il livello basta, il grado nuovo si conquista con una prova.
 class _SchedaProva extends StatelessWidget {
   final String grado;
@@ -1502,72 +1398,6 @@ String _finoA(String iso) {
   final d = DateTime.tryParse(iso)?.toLocal();
   if (d == null) return tr('presto');
   return tr('{weekday} alle {hour}:{padLeft}', {'weekday': DateLingua.giorno(d.weekday), 'hour': d.hour, 'padLeft': d.minute.toString().padLeft(2, '0')});
-}
-
-/// Riquadro in evidenza in Home (eventi a tempo, speciali delle feste).
-class _Avviso extends StatelessWidget {
-  final IconData icona;
-  final String titolo, testo;
-  const _Avviso({required this.icona, required this.titolo, required this.testo});
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: const LinearGradient(colors: [Color(0x55E9C88D), Color(0x22714BD8)]),
-          border: Border.all(color: kOro),
-        ),
-        child: Row(children: [
-          switch (icona) {
-            Icons.shield_rounded => IconaRicompensa(Bottino.scudo, ripiego: icona, colore: kOroChiaro, lato: 30),
-            Icons.monetization_on_rounded => IconaRicompensa(Bottino.moneta, ripiego: icona, colore: kOroChiaro, lato: 30),
-            Icons.emoji_events_rounded => IconaRicompensa(Bottino.coppa, ripiego: icona, colore: kOroChiaro, lato: 30),
-            _ => Icon(icona, size: 30, color: kOroChiaro),
-          },
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(titolo.toUpperCase(), style: serif(17, spacing: .08)),
-              Text(testo, style: const TextStyle(color: kTesto, fontSize: 13.5, height: 1.3)),
-            ]),
-          ),
-        ]),
-      );
-}
-
-class _Tessera extends StatelessWidget {
-  final IconData icona;
-  final String titolo, testo;
-  final bool evidenza;
-  final VoidCallback onTap;
-  /// Banner del pacchetto Studio dietro alla tessera (classica, party, infinity, …).
-  final String? banner;
-  const _Tessera({required this.icona, required this.titolo, required this.testo, required this.onTap, this.evidenza = false, this.banner});
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF4A357E), Color(0xFF241A49)]),
-            image: banner == null
-                ? null
-                : DecorationImage(image: AssetImage('assets/studio/banner/$banner.webp'), fit: BoxFit.cover, alignment: const Alignment(.7, 0)),
-            border: Border.all(color: evidenza ? kCiano : const Color(0xFF4E4392)),
-          ),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icona, color: evidenza ? kCiano : kOro, size: 28),
-            const SizedBox(height: 6),
-            Text(titolo, style: serif(15, spacing: .02), maxLines: 1, overflow: TextOverflow.ellipsis),
-            Text(testo,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: evidenza ? kCiano : kSmorto, fontSize: 11.5, fontWeight: evidenza ? FontWeight.w700 : FontWeight.w400)),
-          ]),
-        ),
-      );
 }
 
 
