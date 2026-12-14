@@ -101,7 +101,8 @@ def norm(s):
 
 def radice(w):
     w = norm(w)
-    return w if len(w) <= 5 else w[:max(5, len(w) - 2)]
+    # parole lunghe: radice più corta (impressione → impress, così prende anche «impressa»)
+    return w if len(w) <= 5 else w[:max(5, len(w) - (4 if len(w) >= 10 else 2))]
 
 
 def contiene(testo, parola):
@@ -122,6 +123,11 @@ def problemi_testo(s, l):
     incollate = [w for w in re.findall(r"\S+", str(s)) if re.search(r"^[a-zà-ù]\S*[a-zà-ù][A-Z]", w) or re.search(r"[a-zà-ù]\.[a-zà-ù]", w)]
     if incollate:
         p.append("parole incollate: " + ", ".join(incollate[:3]))
+    if l == "it":
+        # «e'», «pero'», «piu'» al posto di è, però, più («po'» è giusto)
+        apo = [w for w in re.findall(r"\b(\w*[aeiou])['’](?=[\s.,;:!?)»\"]|$)", str(s)) if w.lower() != "po"]
+        if apo:
+            p.append("accenti scritti con l'apostrofo: " + ", ".join(sorted({w + "'" for w in apo})[:5]))
     if re.search(r"(?<!_)_(?!_)|_{4,}", str(s)):
         p.append("trattino basso fuori posto")
     return p
@@ -171,6 +177,15 @@ def filtro_episodio(e, l="it"):
             p.append(f"capitolo {n}: la risposta «{a}» compare nell'hint")
         elif contiene(t.replace("___", " "), a):
             p.append(f"capitolo {n}: la risposta «{a}» compare nel testo")
+        for alt in c.get("accepted_answers") or []:
+            alt = str(alt).strip()
+            if not alt or norm(alt) == norm(a):
+                continue
+            na = norm(alt)
+            dentro = (f" {na} " in f" {norm(t.replace('___', ' '))} " or f" {na} " in f" {norm(h)} ") if " " in na \
+                else (contiene(t.replace("___", " "), alt) or contiene(h, alt))
+            if dentro:
+                p.append(f"capitolo {n}: la risposta accettata «{alt}» compare nel testo o nell'hint")
         if a and not all(ch.lower() in LETTERE[l] or ch in " -'" for ch in a):
             p.append(f"capitolo {n}: risposta con caratteri non della lingua")
         if len(t) > 3000 or len(h) > 200:
@@ -198,7 +213,11 @@ Read it carefully and check, without rewriting anything:
 3. "parole_fuori_lingua": words that are not {lingua} (or are misspelled/garbled), excluding proper names and common technical loanwords; empty list if none.
 4. "risposte_errate": for each chapter whose "answer" does not fit the blank "___" grammatically or in meaning, does not match its hint, or is not a {lingua} word: {{"chapter": n, "motivo": "..."}}; empty list if all are right.
 5. "soluzione_logica": true only if the culprit follows logically from the decisive evidence in the chapters.
-Reply ONLY with JSON: {{"contraddizioni_non_volute": [], "contraddizione_verificabile": "", "parole_fuori_lingua": [], "risposte_errate": [], "soluzione_logica": true}}"""
+6. "incoerenze_personaggi": a suspect described with the wrong gender (pronouns, agreements, beard...), or with a role/title different from the one in "suspects" (e.g. a PhD student called "doctor"); empty list if none.
+7. "prove_vaghe": proofs in the resolution based on intuition, coincidence, "compatible with" or facts not shown in the chapters, instead of objective data (times, recordings, documents, objects); empty list if none.
+8. "depistaggio_reale": true only if at least one red herring really points at an innocent suspect in the chapters and is later explained; false if the case rests on a single convenient clue.
+9. Times: compare EVERY number of minutes and time across chapters, contradiction and proofs (e.g. a stop of 3 minutes in one place and 12 in another, a badge at 21:10 against a claim of 21:15 that is never used): list mismatches in "contraddizioni_non_volute".
+Reply ONLY with JSON: {{"contraddizioni_non_volute": [], "contraddizione_verificabile": "", "parole_fuori_lingua": [], "risposte_errate": [], "soluzione_logica": true, "incoerenze_personaggi": [], "prove_vaghe": [], "depistaggio_reale": true}}"""
 
 COMPLETA = """You are Mira. For the detective episode below (in {lingua}) write, in {lingua}:
 - "indizi": for each of the 6 chapters, exactly two short clues (max 25 words each) that the player must judge: one TRUE (a fact stated or implied by that chapter, useful for the deduction) and one FALSE (plausible but contradicted by the chapters or the resolution). Never write the chapter's answer word in them.
@@ -253,6 +272,10 @@ def verifica(cfg, e, l="it"):
         p.append("manca una contraddizione verificabile")
     if r.get("soluzione_logica") is False:
         p.append("il colpevole non segue dalle prove")
+    p += [f"personaggio: {x}" for x in (r.get("incoerenze_personaggi") or []) if str(x).strip()]
+    p += [f"prova vaga: {x}" for x in (r.get("prove_vaghe") or []) if str(x).strip()]
+    if r.get("depistaggio_reale") is False:
+        p.append("nessun depistaggio vero: il caso si regge su un solo indizio comodo")
     return p, r
 
 
