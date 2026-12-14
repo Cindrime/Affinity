@@ -57,6 +57,19 @@ Se un file è incompatibile, il server registra il nome del file e usa una copia
 
 [Controlli e testi di riserva](../eco/avvisi_versionati_5a.js) · [Prove](../test/avvisi_versionati_5a.test.mjs)
 
+## Sessioni, richieste e funzioni pubbliche
+
+Il server controlla la versione numerica 1 e registra il nome di ogni file incompatibile quando lo carica.
+
+| File | Controllo | Se il file è incompatibile |
+|---|---|---|
+| [Durata sessioni](../eco/durata_sessioni.json) | Da 1 a 30 giorni interi | Vale la durata valida salvata nel pannello, altrimenti 30 giorni. |
+| [Dimensione richiesta](../eco/dimensione_corpo.json) | Numero intero positivo di byte rappresentabile esattamente | Il limite resta 4 MiB. |
+| [Lunghezza testi](../eco/lunghezze.json) | Tutte le nove rotte e i rispettivi campi della versione 1, con limiti interi positivi | Restano i limiti originali, per esempio 16 caratteri per il soprannome. |
+| [Funzioni pubbliche](../eco/interruttori_pubblici.json) | Esattamente le 19 chiavi pubbliche previste, senza duplicati | La richiesta restituisce 503 senza pubblicare chiavi. |
+
+Per aggiungere campi o funzioni pubbliche occorre aggiornare anche le liste nei [controlli](../eco/regole_api_5a.js) e le [prove](../test/regole_api_5a.test.mjs).
+
 I controlli riguardano i dati già decodificati. Un file mancante o con sintassi JSON invalida può impedire l’importazione del modulo prima che questi controlli vengano eseguiti.
 
 [Controlli del server](../eco/formati_lotti_56_5a.js) · [Prove sui tre cataloghi](../test/cataloghi_lotti_56_5a.test.mjs)
