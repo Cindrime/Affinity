@@ -24,6 +24,12 @@ L’[indice dei formati](../eco/formati_contenuti_5a.json) dichiara la versione 
 
 [Controlli](../eco/cataloghi_storici_5a.js) · [Prove](../test/cataloghi_storici_5a.test.mjs)
 
+## Categorie sul telefono
+
+Il [lettore](../apps/gioco/lib/servizi/catalogo_categorie_5a.dart) controlla l’intero elenco prima di aggiungere le sottocategorie. Un aggiornamento errato lascia invariata la copia precedente. I nuovi salvataggi hanno `version` 1. Restano leggibili la vecchia copia locale con la sola tassonomia e le risposte storiche del server con `versione` 1 o con i conteggi e le sole aggiunte approvate.
+
+[Prove dei lettori](../apps/gioco/test/catalogo_categorie_5a_test.dart) · [Confronto fra app e server](../test/categorie_versione_5a.test.mjs)
+
 ## Stagioni
 
 Il [lettore del gioco](../apps/gioco/lib/servizi/stagioni.dart) aggiorna data iniziale, durata e storie insieme. Richiede una data di calendario valida, un numero intero positivo di giorni e storie con capitoli leggibili. Se il caricamento fallisce, conserva l’ultimo calendario valido. Al primo avvio mantiene i valori iniziali di 28 giorni e nessuna storia. [Prove con dati reali e casi di errore](../apps/gioco/test/catalogo_stagioni_5a_test.dart).
