@@ -98,7 +98,13 @@ void main() {
       expect(MediaQuery.sizeOf(contesto), const Size(320, 568));
       expect(t.takeException(), isNull);
       // Lo stesso albero resta montato al cambio di finestra.
-      for (final formato in [const Size(375, 667), const Size(360, 640), const Size(820, 1180), const Size(1180, 820), const Size(320, 568)]) {
+      for (final formato in const [
+        Size(375, 667), Size(360, 640),
+        Size(639, 1024), Size(640, 1024), Size(641, 1024),
+        Size(820, 1180), Size(1180, 820),
+        Size(1024, 1366), Size(1366, 1024),
+        Size(320, 568),
+      ]) {
         t.view.physicalSize = formato;
         await t.pump();
         await t.pump(const Duration(milliseconds: 600));
