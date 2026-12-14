@@ -3,6 +3,7 @@
   "file": {
     "casi-lingue.json": {"version": 1},
     "revisione_catalogo.json": {"version": 1},
-    "lessico_rivali.json": {"version": 1}
+    "lessico_rivali.json": {"version": 1},
+    "relazioni.json": {"version": 1}
   }
 }

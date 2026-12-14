@@ -24,6 +24,15 @@ L’[indice dei formati](../eco/formati_contenuti_5a.json) dichiara la versione 
 
 [Controlli](../eco/cataloghi_storici_5a.js) · [Prove](../test/cataloghi_storici_5a.test.mjs)
 
+## Traduzioni degli enigmi e termini dei rivali
+
+| File | Controllo al caricamento sul server |
+|---|---|
+| [Traduzioni](../apps/gioco/assets/dati/enigmi_lingue.json) | L’[indice condiviso](../apps/gioco/assets/dati/versioni_cataloghi.json) deve dichiarare il formato 1. Per ogni enigma si verificano la lingua di destinazione, le risposte accettate e i cinque indizi nelle cinque traduzioni. |
+| [Relazioni](../apps/gioco/assets/dati/relazioni.json) | L’[indice del server](../eco/formati_contenuti_5a.json) deve dichiarare il formato 1. Servono termini non vuoti e valori interi da 0 a 100. In caso di errore i rivali non usano questi termini aggiuntivi. |
+
+Una scheda tradotta non valida resta disponibile solo in italiano. Con un indice incompatibile il server usa i testi italiani e conserva le cinque esclusioni dal gioco internazionale del catalogo attuale. Se cambiano gli enigmi riservati all’italiano, aggiornare anche la lista di riserva nei [controlli](../eco/dati_enigmi_5a.js). Le [prove](../test/dati_enigmi_5a.test.mjs) confrontano la lista con il catalogo.
+
 ## Raccolte Detective
 
 Il campo `version` indica il formato del file. Il campo `versione` di ogni episodio indica la revisione editoriale. La pagina di stato continua a distinguere i contenuti tramite la loro impronta.

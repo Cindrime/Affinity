@@ -1,9 +1,11 @@
 import catalogo from '../apps/gioco/assets/dati/enigmi.json' with { type: 'json' };
 import fileRevisione from './revisione_catalogo.json' with { type: 'json' };
 import {leggiRevisione} from './cataloghi_storici_5a.js';
-import traduzioni from '../apps/gioco/assets/dati/enigmi_lingue.json' with { type: 'json' };
+import datiTraduzioni from '../apps/gioco/assets/dati/enigmi_lingue.json' with { type: 'json' };
+import {leggiTraduzioni} from './dati_enigmi_5a.js';
 import { PREZZI_ESPANSIONI, normalizza } from './config.js';
 
+const traduzioni=leggiTraduzioni(datiTraduzioni);
 const revisione=leggiRevisione(fileRevisione);
 export const percorsi = catalogo.percorsi;
 // dicembre 2026: ogni enigma del catalogo porta anche etichetta e versioni nelle altre 5 lingue
