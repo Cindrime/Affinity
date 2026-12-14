@@ -18,15 +18,15 @@ class CostellazionePersonale extends StatelessWidget {
     final visti = <String>{};
     for (final e in gioco.catalogo.tutti) {
       if (!pr.risolti.contains(e.id) || !visti.add(e.id)) continue;
-      (gruppi[gioco.temaDi(e) ?? tr('Altre scoperte')] ??= []).add(e);
+      (gruppi[gioco.temaDi(e) ?? gioco.temi[e.parolaItaliana] ?? tr('Altre scoperte')] ??= []).add(e);
     }
     // ID storici non più in catalogo: si conserva il conteggio senza inventare parole.
     final mancanti = pr.risolti.length - visti.length;
-    if (mancanti > 0) gruppi['Scoperte archiviate'] = List<Enigma?>.filled(mancanti, null);
+    if (mancanti > 0) gruppi[tr('Archivio')] = List<Enigma?>.filled(mancanti, null);
     final temi = gruppi.keys.toList()..sort();
     for (final parole in gruppi.values) { parole.sort((a, b) => (a?.parola ?? '').compareTo(b?.parola ?? '')); }
     return Scaffold(body: Cosmo(scena: 'osservatorio', intensitaNebulosa: .56, accento: kCiano, child: SafeArea(child: Column(children: [
-      TestataScena(arte: 'osservatorio', child: Row(children: [IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOro)), Expanded(child: Text(tr('La mia costellazione'), style: serif(21)))])),
+      TestataScena(arte: 'osservatorio', child: Row(children: [IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOro)), Expanded(child: Text(tr('La mia costellazione'), style: serif(21)))])),
       Text('${trN(pr.risolti.length, '{n} stella', '{n} stelle')} · ${trN(temi.length, '{n} costellazione', '{n} costellazioni')}', style: const TextStyle(color: kSmorto)),
       const SizedBox(height: 8),
       Expanded(child: temi.isEmpty ? Center(child: Text(tr('Risolvi il primo enigma per accendere una stella.'), textAlign: TextAlign.center)) : InteractiveViewer(
@@ -52,16 +52,19 @@ class CostellazionePersonale extends StatelessWidget {
           );
         }),
       )),
-      Padding(padding: EdgeInsets.all(8), child: Text(tr('Pizzica per ingrandire · tocca una stella o esplora un tema'), style: TextStyle(color: kSmorto, fontSize: 12))),
+      if (temi.isNotEmpty) Padding(padding: EdgeInsets.all(8), child: Text(tr('Pizzica per ingrandire · tocca una stella o esplora un tema'), style: TextStyle(color: kSmorto, fontSize: 12))),
       if (temi.isNotEmpty) SizedBox(height: 146, child: ListView.builder(
         padding: const EdgeInsets.symmetric(horizontal: 14), itemCount: temi.length, itemBuilder: (context, i) {
           final nome = temi[i]; final parole = gruppi[nome]!;
           return ListTile(leading: Icon(Icons.auto_awesome, color: _colore(i)), title: Text(nomeCategoria(nome)), subtitle: Text(trN(parole.length, '{n} stella', '{n} stelle')), trailing: const Icon(Icons.chevron_right),
-            onTap: () => showModalBottomSheet<void>(context: context, builder: (context) => SafeArea(child: Column(children: [
+            onTap: () => showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true,
+              sheetAnimationStyle: MediaQuery.disableAnimationsOf(context) ? AnimationStyle.noAnimation : null,
+              builder: (context) => SafeArea(child: Column(children: [
               Padding(padding: const EdgeInsets.all(16), child: Text(nomeCategoria(nome), style: serif(20))),
               Expanded(child: ListView.builder(itemCount: parole.length, itemBuilder: (context, j) {
                 final enigma = parole[j];
                 return ListTile(
+                  enabled: enigma != null,
                   leading: Icon(Icons.star, color: _colore(i)),
                   title: Text(enigma?.parola ?? tr('Scoperta archiviata')),
                   trailing: enigma == null ? null : const Icon(Icons.chevron_right),
