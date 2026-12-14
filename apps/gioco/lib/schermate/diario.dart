@@ -83,12 +83,14 @@ class _SchermataDiarioState extends State<SchermataDiario> {
                       ? ErroreCaricamento(tr('Il diario di Surrexi non è disponibile.'), riprova: _carica)
                       : const Center(child: CircularProgressIndicator(color: kOro)),
                 )
-              else if (_pagine!.isEmpty)
+              else if (_pagine!.isEmpty) ...[
+                Text(tr('Nessuna pagina per ora.'), textAlign: TextAlign.center, style: serif(19)),
                 Padding(
                   padding: EdgeInsets.all(30),
                   child: Text(tr('Il diario di Surrexi raccoglie una pagina per ogni settimana di gioco.'),
                       textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
                 ),
+              ],
               for (final p in _pagine ?? const <Map<String, dynamic>>[])
                 Pannello(
                   margin: const EdgeInsets.only(bottom: 12),
