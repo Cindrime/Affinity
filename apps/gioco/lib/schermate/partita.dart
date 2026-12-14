@@ -1310,6 +1310,19 @@ class _FasciaIndizi extends StatelessWidget {
         ),
       );
 
+  static Widget _transizione(Widget child, Animation<double> animazione) => AnimatedBuilder(
+      animation: animazione, child: child,
+      builder: (_, faccia) {
+        final uscente = animazione.status == AnimationStatus.reverse;
+        final angolo = (1 - animazione.value) * (uscente ? -1 : 1) * math.pi / 2;
+        return IgnorePointer(ignoring: uscente, child: ExcludeSemantics(excluding: uscente,
+          child: Transform(alignment: uscente ? Alignment.topCenter : Alignment.bottomCenter,
+            transform: Matrix4.identity()..setEntry(3, 2, .002)..rotateX(angolo),
+            child: FractionalTranslation(
+              translation: Offset(0, (uscente ? -1 : 1) * (1 - animazione.value) * .55),
+              child: faccia))));
+      });
+
   @override
   Widget build(BuildContext context) {
     final ultimo = indizi.last;
@@ -1318,18 +1331,7 @@ class _FasciaIndizi extends StatelessWidget {
     return Row(children: [
       Expanded(child: ClipRect(child: AnimatedSwitcher(
         duration: statico ? Duration.zero : const Duration(milliseconds: 250),
-        transitionBuilder: (child, animazione) => AnimatedBuilder(
-          animation: animazione, child: child,
-          builder: (_, faccia) {
-            final uscente = animazione.status == AnimationStatus.reverse;
-            final angolo = (1 - animazione.value) * (uscente ? -1 : 1) * math.pi / 2;
-            return IgnorePointer(ignoring: uscente, child: ExcludeSemantics(excluding: uscente,
-              child: Transform(alignment: uscente ? Alignment.topCenter : Alignment.bottomCenter,
-                transform: Matrix4.identity()..setEntry(3, 2, .002)..rotateX(angolo),
-                child: FractionalTranslation(
-                  translation: Offset(0, (uscente ? -1 : 1) * (1 - animazione.value) * .55),
-                  child: faccia))));
-          }),
+        transitionBuilder: _transizione,
         child: KeyedSubtree(key: ValueKey(ultimo.numero), child: ultimo),
       ))),
       // Il libro si apre sempre (dicembre 2026: con un solo indizio era spento e sembrava rotto):
