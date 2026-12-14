@@ -59,6 +59,7 @@ class AffinityApp extends StatelessWidget {
         supportedLocales: Lingua.locali,
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: temaAffinity,
+        color: const Color(0xFF0D1020),
         // idea 10: la modalità notte filtra tutta l'app
         builder: (c, figlio) => ValueListenableBuilder<String>(
           valueListenable: Notte.modo,
@@ -70,7 +71,9 @@ class AffinityApp extends StatelessWidget {
               onPointerSignal: (_) => Ritmo.tocco(), child: Manutenzione(child: PortaMotore(child: filtrato)));
             final media = MediaQuery.of(c);
             final scritte = MediaQuery(data: media.copyWith(textScaler: media.textScaler.clamp(maxScaleFactor: testoMassimo)), child: gioco);
-            if (!kIsWeb || media.size.width <= 640) return scritte;
+            if (!kIsWeb || media.size.width <= 640) {
+              return ColoredBox(color: const Color(0xFF0D1020), child: scritte);
+            }
             return DecoratedBox(
               decoration: const BoxDecoration(gradient: RadialGradient(colors: [Color(0xff282449), Color(0xff090b18)], radius: 1.2)),
               child: Center(child: SizedBox(width: 640, height: media.size.height,
