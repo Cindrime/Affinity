@@ -26,7 +26,8 @@ class _SchermataFiloState extends State<SchermataFilo> {
   late Filo? _f = widget.filo ?? _nuovo();
   bool _premiato = false;
 
-  Filo? _nuovo() => Filo.crea(g.catalogo.liberi, g.temaDi, g.progressi.risolti);
+  Filo? _nuovo() => Filo.crea(
+      g.catalogo.liberi, (e) => g.temaDi(e) ?? g.temi[e.parolaItaliana], g.progressi.risolti);
 
   Future<void> _gioca() async {
     final f = _f;
@@ -85,6 +86,7 @@ class _SchermataFiloState extends State<SchermataFilo> {
     if (f == null || !f.puoIndovinare) return;
     final scelta = await showModalBottomSheet<String>(
       context: context, isScrollControlled: true, useSafeArea: true,
+      sheetAnimationStyle: MediaQuery.disableAnimationsOf(context) ? AnimationStyle.noAnimation : null,
       backgroundColor: Colors.transparent,
       builder: (c) => Padding(
         padding: const EdgeInsets.all(10),
@@ -111,7 +113,7 @@ class _SchermataFiloState extends State<SchermataFilo> {
                         color: const Color(0xFF2A2260),
                         border: Border.all(color: const Color(0xFF4E4392)),
                       ),
-                      child: Text(s, style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w600)),
+                      child: Text(nomeCategoria(s), style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w600)),
                     ),
                   ),
                 ),
@@ -214,7 +216,7 @@ class _SchermataFiloState extends State<SchermataFilo> {
                           PulsanteScuro(icona: Icons.psychology_alt_outlined, testo: tr('Indovina il filo'), evidenziato: true, onTap: _indovina)
                         else if (f.ipotesi != null)
                           Center(
-                            child: Text(f.indovinato ? tr('✓ Filo indovinato') : tr('Ipotesi usata: «{ipotesi}»', {'ipotesi': f.ipotesi}),
+                            child: Text(f.indovinato ? tr('✓ Filo indovinato') : tr('Ipotesi usata: «{ipotesi}»', {'ipotesi': nomeCategoria(f.ipotesi!)}),
                                 style: TextStyle(color: f.indovinato ? const Color(0xFF7BE0A0) : kSmorto, fontSize: 14)),
                           )
                         else
