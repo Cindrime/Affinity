@@ -1,5 +1,8 @@
 {
  "@meta": {"version": 1, "lingua": "de"},
+ "Classifica del Daily: {su} giocatore oggi": "Daily-Rangliste: heute {su} Spieler",
+ "Settimana {sett} di 4 · finisce tra {giorniRimasti} giorno": "Woche {sett} von 4 · endet in {giorniRimasti} Tag",
+ "Completata · serie di {serieDaily} giorno": "Erledigt · Serie von {serieDaily} Tag",
  "Ora locale del telefono ({fuso})": "Ortszeit des Telefons ({fuso})",
  "No": "Nein",
  "Archivio Daily · Recupera i giorni saltati per continuare la serie": "Daily-Archiv · Hol verpasste Tage nach, um deine Serie fortzusetzen",

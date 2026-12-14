@@ -1,5 +1,8 @@
 {
  "@meta": {"version": 1, "lingua": "en"},
+ "Classifica del Daily: {su} giocatore oggi": "Daily leaderboard: {su} player today",
+ "Settimana {sett} di 4 · finisce tra {giorniRimasti} giorno": "Week {sett} of 4 · ends in {giorniRimasti} day",
+ "Completata · serie di {serieDaily} giorno": "Completed · {serieDaily}-day streak",
  "Ora locale del telefono ({fuso})": "Phone local time ({fuso})",
  "No": "No",
  "Archivio Daily · Recupera i giorni saltati per continuare la serie": "Daily archive · Catch up on missed days to keep your streak going",

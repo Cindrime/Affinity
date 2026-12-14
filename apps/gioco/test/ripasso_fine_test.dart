@@ -12,7 +12,7 @@ import 'package:motore_gioco/motore_gioco.dart';
 import 'classica_indizi_test.dart' show preparaGioco;
 
 void main() {
-  for (final lingua in ['de', 'fr']) {
+  for (final (lingua, totale) in [('de', 2), ('fr', 0), ('it', 1), ('pt', 1), ('es', 1), ('en', 1)]) {
     testWidgets('Fine Daily $lingua, attesa, errore e riprova esplicita', (t) async {
       t.view.physicalSize = const Size(320, 568);
       t.view.devicePixelRatio = 1;
@@ -27,7 +27,7 @@ void main() {
       final g = await preparaGioco(t, server: MockClient((req) async {
         if (req.url.path != '/api/daily/esito') return http.Response('{}', 503);
         if (++invii == 1) return risposta.future;
-        return http.Response('{"su":0,"primi":[]}', 200);
+        return http.Response('{"su":$totale,"primi":[]}', 200);
       }));
       await t.runAsync(() => Lingua.scegli(lingua));
       final stato = Gioco.statoMotore.value;
@@ -53,7 +53,7 @@ void main() {
       expect(invii, 2);
       await t.pump();
       await t.pump();
-      expect(find.text(tr('Classifica del Daily: {su} giocatori oggi', {'su': 0})), findsOneWidget);
+      expect(find.text(tr(totale == 2 ? 'Classifica del Daily: {su} giocatori oggi' : 'Classifica del Daily: {su} giocatore oggi', {'su': totale})), findsOneWidget);
       await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
       for (final label in [tr('Mi piace'), tr('Non mi piace')]) {
         final voto = find.bySemanticsLabel(label);

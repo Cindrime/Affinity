@@ -509,6 +509,7 @@ class _ClassificaDailyState extends State<_ClassificaDaily> {
             return ErroreCaricamento("${tr('Classifica')} · ${tr('Errore del server.')}", riprova: _riprova);
           }
           final pos = j['posizione'], su = j['su'];
+          final totale = int.tryParse('$su') ?? 0;
           final primi = [for (final x in j['primi'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
           return Container(
             margin: const EdgeInsets.only(top: 10),
@@ -523,7 +524,7 @@ class _ClassificaDailyState extends State<_ClassificaDaily> {
                   (j['sospetto'] as String? ?? '').isNotEmpty
                       ? tr('Risultato non in classifica: {sospetto}', {'sospetto': j['sospetto']})
                       : pos == null
-                          ? tr('Classifica del Daily: {su} giocatori oggi', {'su': su})
+                          ? trN(totale, 'Classifica del Daily: {su} giocatore oggi', 'Classifica del Daily: {su} giocatori oggi', {'su': Lingua.numero(totale)})
                           : tr('Oggi sei {pos}° su {su}{testo}', {'pos': pos, 'su': su, 'testo': j['ripetuta'] == true ? tr(' (conta la prima partita)') : ''}),
                   style: const TextStyle(color: kCiano, fontSize: 14, fontWeight: FontWeight.w700)),
               for (var i = 0; i < primi.length && i < 3; i++)

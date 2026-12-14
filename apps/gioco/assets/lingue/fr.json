@@ -1,5 +1,8 @@
 {
  "@meta": {"version": 1, "lingua": "fr"},
+ "Classifica del Daily: {su} giocatore oggi": "Classement du Daily : {su} joueur aujourd’hui",
+ "Settimana {sett} di 4 · finisce tra {giorniRimasti} giorno": "Semaine {sett} sur 4 · se termine dans {giorniRimasti} jour",
+ "Completata · serie di {serieDaily} giorno": "Terminé · série de {serieDaily} jour",
  "Ora locale del telefono ({fuso})": "Heure locale du téléphone ({fuso})",
  "No": "Non",
  "Archivio Daily · Recupera i giorni saltati per continuare la serie": "Archives Daily · Rattrape les jours manqués pour garder ta série",

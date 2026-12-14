@@ -141,7 +141,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
                     const SizedBox(width: 13),
                     Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('DAILY', style: serif(22, color: kOroChiaro, spacing: .12)),
-                      Text(dailyFatta ? tr('Completata · serie di {serieDaily} giorni', {'serieDaily': g.progressi.serieDaily}) : tr('La stessa parola per tutta la community'),
+                      Text(dailyFatta ? trN(g.progressi.serieDaily, 'Completata · serie di {serieDaily} giorno', 'Completata · serie di {serieDaily} giorni', {'serieDaily': g.progressi.serieDaily}) : tr('La stessa parola per tutta la community'),
                         style: const TextStyle(color: kTesto, fontSize: 12.5)),
                     ])),
                     Icon(dailyFatta ? Icons.check_circle : Icons.play_circle_fill_rounded,
