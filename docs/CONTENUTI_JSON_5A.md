@@ -7,7 +7,7 @@ Su `main` al commit `8d925c01` ci sono 513 file JSON. L’[indice iniziale](http
 | File | Controllo e comportamento in caso di errore |
 |---|---|
 | `contenuti/categorie.json` | Versione 1. Conserva le aggiunte approvate e i conteggi, con base vuota. |
-| `contenuti/difficolta_analisi.json` | Versione 1. Mantiene i dati di gioco e le stime disponibili. |
+| `contenuti/difficolta_analisi.json` | Il [lettore](../test/difficolta_versione_5a.test.mjs) accetta il formato storico e quello con entrambi i campi di versione. Formula e livelli restano invariati. |
 | `contenuti/casi-lingue.json` | Per la lista storica il formato 1 è dichiarato in [un indice separato](../eco/formati_contenuti_5a.json). Il server conserva l’ultima copia valida in memoria, se disponibile. |
 | `apps/gioco/assets/dati/categorie.json` | Il rapporto di copertura richiede `version` 1. Senza tassonomia usa le categorie esplicite o «Senza categoria». |
 
@@ -23,6 +23,10 @@ L’[indice dei formati](../eco/formati_contenuti_5a.json) dichiara la versione 
 | [Lessico dei rivali](../eco/lessico_rivali.json) | Il dizionario deve contenere parole e definizioni non vuote. Se è incompatibile, il rivale usa il metodo ordinario per formulare ipotesi. |
 
 [Controlli](../eco/cataloghi_storici_5a.js) · [Prove](../test/cataloghi_storici_5a.test.mjs)
+
+## Frasi dei coach
+
+Il [motore](../packages/motore_gioco/lib/src/coach.dart) accetta le correzioni storiche senza versione. Se una correzione dichiara un formato diverso da 1 o se `version` e `versione` non coincidono, conserva le frasi incluse. Anche una lista di sole frasi vuote lascia intatte le precedenti. [Prove sulle correzioni](../packages/motore_gioco/test/versioni_coach_5a_test.dart)
 
 ## Categorie sul telefono
 
