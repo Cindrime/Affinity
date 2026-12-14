@@ -1329,30 +1329,38 @@ class _AccessoAethra extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          FittedBox(fit: BoxFit.scaleDown, child: SizedBox(
-            width: 72, height: 55,
-            child: Stack(alignment: Alignment.center, children: [
-              Container(width: 46, height: 51, padding: const EdgeInsets.all(1.6),
-                decoration: BoxDecoration(
-                  borderRadius: _voltaAethra,
-                  gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-                    colors: [Color(0xFFFFF3CE), Color(0xFFA58762), Color(0xFFFFD98A), Color(0xFF986687)]),
-                  boxShadow: const [BoxShadow(color: Color(0x665D499A), blurRadius: 12)],
-                ),
-                child: ClipRRect(borderRadius: _voltaAethra, child: ColoredBox(
-                  color: const Color(0xFF302443),
-                  child: Transform.scale(scale: 1.32, alignment: Alignment.topCenter,
-                    child: Image.asset('assets/studio/vivo/aehtra.webp',
-                      fit: BoxFit.cover, alignment: Alignment.topCenter)),
-                ))),
-              const Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _FiligranaAethra()))),
-            ]),
-          )),
+          const _RitrattoDock(),
           // niente scritta «Surrexi» sotto il ritratto: nel cerchio della targa non c'è posto (come le altre voci)
         ]),
       ),
     ),
   ));
+}
+
+class _RitrattoDock extends StatelessWidget {
+  const _RitrattoDock();
+
+  @override
+  Widget build(BuildContext context) =>
+      FittedBox(fit: BoxFit.scaleDown, child: SizedBox(
+        width: 72, height: 55,
+        child: Stack(alignment: Alignment.center, children: [
+          Container(width: 46, height: 51, padding: const EdgeInsets.all(1.6),
+            decoration: BoxDecoration(
+              borderRadius: _voltaAethra,
+              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                colors: [Color(0xFFFFF3CE), Color(0xFFA58762), Color(0xFFFFD98A), Color(0xFF986687)]),
+              boxShadow: const [BoxShadow(color: Color(0x665D499A), blurRadius: 12)],
+            ),
+            child: ClipRRect(borderRadius: _voltaAethra, child: ColoredBox(
+              color: const Color(0xFF302443),
+              child: Transform.scale(scale: 1.32, alignment: Alignment.topCenter,
+                child: Image.asset('assets/studio/vivo/aehtra.webp',
+                  fit: BoxFit.cover, alignment: Alignment.topCenter)),
+            ))),
+          const Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _FiligranaAethra()))),
+        ]),
+      ));
 }
 
 const _voltaAethra = BorderRadius.vertical(top: Radius.circular(24), bottom: Radius.circular(12));
