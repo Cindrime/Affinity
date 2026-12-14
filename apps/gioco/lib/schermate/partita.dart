@@ -29,6 +29,9 @@ import '../servizi/lingua.dart';
 import '../servizi/aiuti_extra.dart';
 import '../servizi/diagnostica.dart';
 
+part '../widget/partita/indizio.dart';
+part '../widget/partita/nastro.dart';
+
 /// L’indizio attivo e la cronologia dei tentativi condividono la schermata di gioco.
 class SchermataPartita extends StatefulWidget {
   /// Partita a tutto schermo (1/12/2026): misura l'altezza libera e rimpicciolisce, in quest'ordine,
@@ -1338,75 +1341,6 @@ class _FasciaIndizi extends StatelessWidget {
   }
 }
 
-class _Indizio extends StatelessWidget {
-  final int numero;
-  final String testo;
-  final bool recente;
-  final bool extra;
-  final bool? voto;
-  final void Function(bool)? onVoto;
-  const _Indizio({required this.numero, required this.testo, required this.recente, this.extra = false, this.voto, this.onVoto});
-
-  Future<void> _valuta(BuildContext context) => showModalBottomSheet<void>(
-    context: context, showDragHandle: true, isScrollControlled: true,
-    builder: (context) => SafeArea(child: SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(tr('Indizio {numero}', {'numero': numero}), style: serif(23)),
-        const SizedBox(height: 12),
-        Text(testo, style: const TextStyle(color: kTesto, fontSize: 17, height: 1.4)),
-        const SizedBox(height: 20),
-        Text(tr('Ti aiuta a trovare la parola?'), style: TextStyle(color: kSmorto)),
-        const SizedBox(height: 10),
-        Wrap(spacing: 12, runSpacing: 8, children: [
-          OutlinedButton.icon(
-            onPressed: () { Navigator.pop(context); onVoto!(true); },
-            icon: const Icon(Icons.thumb_up_alt_outlined), label: Text(tr('Indizio chiaro'))),
-          OutlinedButton.icon(
-            onPressed: () { Navigator.pop(context); onVoto!(false); },
-            icon: const Icon(Icons.thumb_down_alt_outlined), label: Text(tr('Da migliorare'))),
-        ]),
-      ]),
-    )),
-  );
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 2),
-    child: Material(
-      color: recente ? const Color(0xFF25395B) : const Color(0xFF191D32),
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10),
-        side: BorderSide(color: recente ? kCiano : const Color(0x554D587B),
-          width: recente ? 1.2 : .7)),
-      child: Semantics(
-        label: extra ? tr('Indizio extra {numero}', {'numero': numero}) : tr('Indizio {numero}', {'numero': numero}),
-        hint: onVoto == null ? null : tr('Tocca per leggere e valutare'),
-        child: InkWell(
-          onTap: onVoto == null ? null : () => _valuta(context),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(width: 25, child: Text(extra ? '+' : numero.toString().padLeft(2, '0'),
-                style: const TextStyle(color: kCiano, fontWeight: FontWeight.w800, fontSize: 13, height: 1.4))),
-              Expanded(child: Text(testo, style: TextStyle(
-                fontSize: 14.5, height: 1.35,
-                color: recente ? kTesto : const Color(0xFFDAD4EE),
-                fontWeight: recente ? FontWeight.w600 : FontWeight.w400))),
-              if (onVoto != null) ...[
-                const SizedBox(width: 6),
-                Icon(voto == true ? Icons.thumb_up_alt_rounded
-                  : voto == false ? Icons.thumb_down_alt_rounded : Icons.more_horiz_rounded,
-                  size: 16, color: voto == null ? kSmorto : kCiano),
-              ],
-            ]),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
 class _Pollice extends StatelessWidget {
   final IconData icona;
   final bool scelto;
@@ -1455,104 +1389,6 @@ class _RigaTentativo extends StatelessWidget {
         Text(formattaPct(t.percentuale), style: TextStyle(color: col, fontWeight: FontWeight.w700)),
         IconButton(tooltip: tr('Segnala valutazione'), onPressed: onSegnala, icon: const Icon(Icons.flag_outlined, size: 19)),
       ]),
-    );
-  }
-}
-
-/// Le battute arrivano da destra, nel loro spazio riservato sotto l'orbe.
-class _Nastro extends StatelessWidget {
-  final Commento commento;
-  final int chiave;
-  final bool spento, compatto;
-  final StatoVivo umore;
-  const _Nastro({
-    required this.commento,
-    required this.chiave,
-    required this.spento,
-    required this.compatto,
-    this.umore = StatoVivo.riposo,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final riduciMovimento = MediaQuery.disableAnimationsOf(context);
-    final ingresso = switch (commento.chi.id) {
-      'nova' => const Offset(.12, .20),
-      'loki' => const Offset(.30, -.08),
-      'aehtra' => const Offset(.06, 0),
-      'atlas' => const Offset(.10, 0),
-      'nyx' => const Offset(.08, .12),
-      'echo' => const Offset(.20, .06),
-      _ => const Offset(.16, 0),
-    };
-    final isAethra = commento.chi.id == 'aehtra';
-    final accento = switch (commento.chi.id) {
-      'nova' => const Color(0xFFFFC97E), 'atlas' => kCiano,
-      'loki' => const Color(0xFFFF9DBB), 'nyx' => kViola,
-      'echo' => const Color(0xFF91E0BB), _ => kOro,
-    };
-    return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: compatto ? 57 : 70),
-      child: AnimatedSwitcher(
-        layoutBuilder: (corrente, _) => corrente ?? const SizedBox.shrink(),
-        duration: riduciMovimento ? Duration.zero : const Duration(milliseconds: 420),
-        transitionBuilder: (child, animation) => FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            position: Tween(begin: riduciMovimento ? Offset.zero : ingresso, end: Offset.zero).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
-            child: ScaleTransition(
-              scale: Tween<double>(begin: riduciMovimento ? 1 : .96, end: 1).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutBack)),
-              child: child,
-            ),
-          ),
-        ),
-        child: AnimatedOpacity(
-          key: ValueKey(chiave),
-          opacity: spento ? 0 : 1,
-          duration: riduciMovimento ? Duration.zero : const Duration(milliseconds: 900),
-          child: ExcludeSemantics(
-            excluding: spento,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                gradient: LinearGradient(begin: Alignment.centerRight, end: Alignment.centerLeft,
-                  colors: isAethra
-                    ? const [Color(0xDD46346D), Color(0xEE17152E)]
-                    : const [Color(0xDD26385A), Color(0xEE17152E)]),
-                border: Border.all(color: accento.withValues(alpha: .8), width: isAethra ? 1.2 : .8),
-                boxShadow: [BoxShadow(color: isAethra ? const Color(0x667C57E8) : const Color(0x443D8FC0), blurRadius: 16)],
-              ),
-              child: Row(children: [
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text('${commento.chi.nome} · ${tr(commento.chi.campo)}',
-                      textAlign: TextAlign.right,
-                      style: TextStyle(fontSize: 11, color: accento, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 3),
-                    Text(
-                      '«${commento.frase}»',
-                      textAlign: TextAlign.right,
-                      style: TextStyle(fontSize: compatto ? 14 : 16, height: 1.2, color: kTesto, fontStyle: FontStyle.italic),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: kBordoOro, width: 1.2)),
-                child: RitrattoVivo(id: commento.chi.id, cerchio: compatto ? 43 : 54, stato: umore,
-                  parlaPer: (2400 + commento.frase.length * 38).clamp(3800, 8500) / 1000,
-                  battuta: chiave + 1),
-              ),
-              ]),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
