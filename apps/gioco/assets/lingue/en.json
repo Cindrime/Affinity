@@ -1,5 +1,7 @@
 {
  "@meta": {"version": 1, "lingua": "en"},
+ "{n} partecipanti": "{n} participants",
+ "{n} partecipante": "{n} participant",
  "Punti esperienza": "Experience points",
  "Indizi usati": "Hints used",
  "Rivelare la parola?": "Reveal the word?",

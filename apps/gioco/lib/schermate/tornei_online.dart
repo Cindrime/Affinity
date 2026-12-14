@@ -538,7 +538,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
             const SizedBox(width: 8),
             SizedBox(
                 width: 96,
-                child: PulsanteOro(tr('Entra'), altezza: 42, dimensione: 15,
+                child: PulsanteOro(tr('Entra'), altezza: 48, dimensione: 15,
                     onTap: _occupato ? null : () => _entra(const {}, codice: _codice.text.trim().toUpperCase()))),
           ]),
         ])),
@@ -562,8 +562,10 @@ class _TorneiOnlineState extends State<TorneiOnline> {
           ]),
           if (capienze.isNotEmpty)
             DropdownButton<int>(
+              isExpanded: true,
               value: capienze.contains(_posti) ? _posti : capienze.first, dropdownColor: const Color(0xFF241C4A),
-              items: [for (final p in capienze) DropdownMenuItem(value: p, child: Text('$p partecipanti'))],
+              items: [for (final p in capienze) DropdownMenuItem(value: p, child: FittedBox(
+                fit: BoxFit.scaleDown, child: Text(trN(p, '{n} partecipante', '{n} partecipanti'))))],
               onChanged: (v) => setState(() => _posti = v ?? _posti),
             ),
           if (_visibilita == 'pubblico') Wrap(spacing: 8, children: [

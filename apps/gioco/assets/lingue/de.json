@@ -1,5 +1,7 @@
 {
  "@meta": {"version": 1, "lingua": "de"},
+ "{n} partecipanti": "{n} Teilnehmer",
+ "{n} partecipante": "{n} Teilnehmer",
  "Punti esperienza": "Erfahrungspunkte",
  "Indizi usati": "Genutzte Hinweise",
  "Rivelare la parola?": "Wort aufdecken?",
