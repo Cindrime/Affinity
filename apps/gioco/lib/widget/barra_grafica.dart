@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show OrdinalSortKey;
 
 /// Una voce della barra in basso: icona normale e attiva (assets/grafica/icone/I1–I8) e nome (per VoiceOver e tocco lungo).
 class VoceBarra {
@@ -105,23 +106,30 @@ class BarraInferiore extends StatelessWidget {
           final altezzaTocco = (basso - alto).clamp(44.0, double.infinity);
           final centroW = (_cammeo.width * w).clamp(44.0, double.infinity);
           final centroH = (_cammeo.height * h).clamp(44.0, double.infinity);
+          Widget ordinata(double x, Widget child) => FocusTraversalOrder(
+            order: NumericFocusOrder(x),
+            child: Semantics(sortKey: OrdinalSortKey(x), child: child),
+          );
           return SizedBox(
             width: w, height: h,
-            child: Stack(children: [
-              Positioned.fill(child: Image.asset(cinque ? percorsoCinque : percorsoQuattro, fit: BoxFit.fill)),
-              for (var i = 0; i < voci.length; i++)
-                Positioned(
-                  left: centri[i] - latoTocco(i) / 2, width: latoTocco(i),
-                  top: (alto + basso - altezzaTocco) / 2, height: altezzaTocco,
-                  child: _voce(voci[i], lato),
-                ),
-              if (cinque)
-                Positioned(
-                  left: _cammeo.center.dx * w - centroW / 2, top: _cammeo.center.dy * h - centroH / 2,
-                  width: centroW, height: centroH,
-                  child: Center(child: centro),
-                ),
-            ]),
+            child: FocusTraversalGroup(
+              policy: OrderedTraversalPolicy(),
+              child: Stack(children: [
+                Positioned.fill(child: Image.asset(cinque ? percorsoCinque : percorsoQuattro, fit: BoxFit.fill)),
+                for (var i = 0; i < voci.length; i++)
+                  Positioned(
+                    left: centri[i] - latoTocco(i) / 2, width: latoTocco(i),
+                    top: (alto + basso - altezzaTocco) / 2, height: altezzaTocco,
+                    child: ordinata(centri[i], _voce(voci[i], lato)),
+                  ),
+                if (cinque)
+                  Positioned(
+                    left: _cammeo.center.dx * w - centroW / 2, top: _cammeo.center.dy * h - centroH / 2,
+                    width: centroW, height: centroH,
+                    child: ordinata(_cammeo.center.dx * w, Center(child: centro)),
+                  ),
+              ]),
+            ),
           );
         }),
     );

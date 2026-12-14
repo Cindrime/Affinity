@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:affinity/widget/barra_grafica.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,7 +16,7 @@ void main() {
         child: Scaffold(bottomNavigationBar: Builder(builder: (context) {
           spazio = BarraInferiore.altezza(context, cinque: cinque);
           return BarraInferiore(
-            centro: cinque ? GestureDetector(key: const Key('centro'), onTap: () => scelta = 4,
+            centro: cinque ? InkWell(key: const Key('centro'), onTap: () => scelta = 4,
               child: const ColoredBox(color: Colors.white, child: SizedBox.expand())) : null,
             voci: [for (var i = 0; i < 4; i++) VoceBarra(
               titolo: 'Voce $i', attiva: i == 1, conteggio: i == 3 ? 123 : 0,
@@ -26,6 +27,14 @@ void main() {
       )));
       expect(t.getSize(find.byType(BarraInferiore)).height, closeTo(spazio, .01));
       expect(find.text('99+'), findsOneWidget);
+      for (final indice in [0, 1, if (cinque) 4, 2, 3]) {
+        scelta = -1;
+        await t.sendKeyEvent(LogicalKeyboardKey.tab);
+        await t.pump();
+        await t.sendKeyEvent(LogicalKeyboardKey.enter);
+        await t.pump();
+        expect(scelta, indice);
+      }
       for (var i = 0; i < 4; i++) {
         final voce = find.bySemanticsLabel('Voce $i');
         final r = t.getRect(voce);
