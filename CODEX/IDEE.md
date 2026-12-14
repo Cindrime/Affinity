@@ -30,6 +30,8 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
 
 - [14/12/2026 05:23 UTC] 042 bloccata per la grafica. Serve /anteprima-allusive.png da 1200 × 630 px nella radice pubblica per /e/ e /daily/scheda/, con la A invariata. Oggi entrambe usano /icon-512.png da 512 × 512. Nessuna immagine delle dimensioni richieste nel repository. Appena disponibile aggiornare URL, dimensioni, scheda grande e test.
 
+- [14/12/2026 05:33 UTC] 048 parziale · I campi troppo lunghi ricevono 400. Il controllo disponibilità nick usa 200 con libero=false e il limite di 4 MiB usa 413. Sono contratti espliciti. Confermate di mantenere questi due esiti invece del 400 uniforme richiesto?
+
 ## Problemi trovati (fuori dalla voce che stavi facendo)
 - [14/12/2026 05:26 UTC] 044 bloccata sul limite di tre letture. Sette GET su 27 lo superano. Servono voci per ottimizzare i gestori, in particolare Daily (13) e mappa (10). La 044 consente solo test e documentazione. Vedi docs/LETTURE_PUBBLICHE.md.
 - [14/12/2026 05:26 UTC] Nella suite server restano i due TODO preesistenti ordine_ter e parita_bis, senza modifiche in questa pila.
