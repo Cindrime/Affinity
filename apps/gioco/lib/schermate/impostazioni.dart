@@ -1,3 +1,7 @@
+import '../servizi/novita.dart';
+import '../versione.dart';
+import '../widget/frase_giorno.dart';
+import 'novita.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
@@ -270,6 +274,19 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Nel tuo paese non ci sono scelte da fare sulla pubblicità.'))));
                       }
                     },
+                  ),
+                  ContenutoDelGiorno<List<String>>(
+                    carica: (lingua, _) async => leggiNovita((via) async {
+                      final r = await widget.gioco.server.get(via, attesa: const Duration(seconds: 6));
+                      return (stato: r.statusCode, dati: r.bodyBytes);
+                    }, (await VersioneApp.installata)?.versione, lingua),
+                    builder: (voci) => voci == null || voci.isEmpty ? const SizedBox.shrink() : ListTile(
+                      leading: const Icon(Icons.newspaper, color: kOro),
+                      title: Text(tr('Novità'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+                      trailing: const Icon(Icons.chevron_right, color: kOroChiaro),
+                      onTap: () => Navigator.push(context, MaterialPageRoute(
+                        builder: (_) => SchermataNovita(voci: voci))),
+                    ),
                   ),
                   ListTile(
                     key: const ValueKey('impostazioni-parere'),
