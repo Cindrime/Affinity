@@ -123,3 +123,14 @@ sulla A100 (in «Enigmi» e «Casi Detective»), regole numeriche della pubblici
 | Skin delle feste e copertine dipinte (`funzioni.grafica_server`) | Il server carica una volta le 15 skin delle feste (Natale/Capodanno per tutti nei giorni della festa, Leggendaria nello Studio) e le copertine dipinte dei casi del Corvo e dei due misteri (`eco/grafica_server.js`, immagini in `contenuti/grafica/`). | acceso | Contenuti e Surrexi |
 | Cornici delle feste (`funzioni.cornici_feste`) | Una partita durante una festa dà la cornice di quella festa per sempre (`servizi/cornici_speciali.dart`). | acceso | Nuovi giocatori e serie |
 | Scene della pagina di benvenuto (`funzioni.benvenuto_scene`) | Lo sfondo della prima schermata passa tra benvenuto_1-3. | acceso | Nuovi giocatori e serie |
+
+## Verifica delle voci e dei collegamenti
+
+Il pannello Flutter legge direttamente `nome` e `cosa` dalle voci del server.
+Il test `test/copertura_pannello_admin.test.mjs` segnala i testi oltre 140
+caratteri e fallisce se manca un nome o una spiegazione. Per verificare la
+chiarezza, controlla che la frase dica cosa cambia quando si aziona la voce.
+
+Aggiungi ogni nuova destinazione della home web alla lista nel test.
+Il test apre i link effettivi con dati locali e controlla stato HTTP e formato.
+Sono pagine HTML tranne i tre registri JSON di accessi, errori e regole.
