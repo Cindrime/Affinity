@@ -115,6 +115,8 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
                 decoration: InputDecoration(
                   errorMaxLines: 4,
                   errorText: _breve ? tr('Scrivi un tema (almeno 3 lettere).') : null,
+                  labelText: tr('Tema (almeno 3 lettere)'),
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
                   hintText: tr('Un tema, es. «Napoli»'),
                   filled: true,
                   fillColor: const Color(0xFF15122C),
