@@ -418,7 +418,7 @@ class _SchermataClubState extends State<SchermataClub> {
             shape: BoxShape.circle, border: Border.all(color: kOro),
             image: DecorationImage(image: AssetImage(kImgArte('castello')), fit: BoxFit.cover,
               colorFilter: const ColorFilter.mode(Color(0x66301645), BlendMode.srcATop))),
-            child: Stemma(dati: c['stemma'] as Map?, dimensione: 46, animato: acq.contains('stemma_animato'))),
+            child: Stemma(dati: c['stemma'] as Map?, dimensione: 46, animato: !MediaQuery.disableAnimationsOf(context) && acq.contains('stemma_animato'))),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -460,7 +460,7 @@ class _SchermataClubState extends State<SchermataClub> {
           : servono == 0 ? tr('Gioca insieme al club') : mancano == 1 ? tr('Manca una stella') : tr('Mancano {mancano} stelle', {'mancano': mancano}), style: serif(20, color: kOroChiaro)),
       FiguraAtlante(identita: '${c['nome']} · ${en?['giorno'] ?? en?['id'] ?? ''}', altezza: 100,
         accese: [for (var i = 0; i < quanti; i++) i < risolti], chiusa: en?['bonus'] == true,
-        animaChiusura: en?['chiusaDaMe'] == true && _chiusuraAppenaVista != null && _chiusuraAppenaVista == en?['giorno'],
+        animaChiusura: !MediaQuery.disableAnimationsOf(context) && en?['chiusaDaMe'] == true && _chiusuraAppenaVista != null && _chiusuraAppenaVista == en?['giorno'],
         etichette: List.generate(quanti, etichetta),
         toccaStella: (i) => _avviso(context, etichetta(i))),
       Text(tr("{testo} · Obiettivo {servono}", {'testo': risolti == 1 ? tr('1 contributo') : '$risolti contributi', 'servono': servono}), style: const TextStyle(color: kSmorto)),
