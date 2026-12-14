@@ -12,6 +12,7 @@ Solo libreria standard. Uso sul pod:
   AFFINITY_TOKEN=<token del pod> MIRA_URL=http://127.0.0.1:8098/v1/chat/completions python3 crea_ora_mira.py
 Variabili: AFFINITY_SERVER (predefinito https://affinity.sascau1607.workers.dev), CREA_ORA_OGNI (secondi, 60),
 ENIGMI_V2_VELOCE (predefinito 0: controlli con ragionamento, come la produzione v2; con 1 più veloce ma quasi tutte le madri scartate, prova 13/12),
+CREA_AUTO (enigmi per lotto quando la produzione automatica del pannello è accesa, predefinito 3; 0 = mai),
 CREA_ORA_PROVA="parola" (crea subito un solo enigma per quella parola, senza richiesta: per provare).
 """
 import json, os, re, subprocess, sys, time, urllib.request, urllib.parse
@@ -27,6 +28,18 @@ LINGUE = ["it", "en", "es", "pt", "fr", "de"]
 UA = {"User-Agent": "AllusiveMira/1.0", "content-type": "application/json"}  # Cloudflare risponde 1010 a Python-urllib
 CATALOGO = "https://raw.githubusercontent.com/Cindrime/Affinity/main/apps/gioco/assets/dati/enigmi.json"
 REVISIONE = "https://raw.githubusercontent.com/Cindrime/Affinity/main/eco/revisione_catalogo.json"  # enigmi del server (es. albero)
+
+
+AUTO = int(os.environ.get("CREA_AUTO", "3"))  # enigmi per lotto della produzione automatica (0 = solo «Crea enigmi ora»)
+
+
+def in_pausa():
+    """Interruttore Pausa/Riprendi della produzione nel pannello (stesso di aehtra_enigmi.py). Nel dubbio: in pausa."""
+    try:
+        req = urllib.request.Request(SERVER + "/api/aehtra/pausa-enigmi", headers=UA)
+        return bool(json.load(urllib.request.urlopen(req, timeout=30)).get("pausa", True))
+    except Exception:
+        return True
 
 
 def log(m):
@@ -170,6 +183,11 @@ def main():
             r = server("GET", "/api/enigmi-crea-ora").get("richiesta")
             if r:
                 esegui(r)
+            elif AUTO and not in_pausa():
+                # produzione automatica (pannello › Pausa/Riprendi produzione): un lotto dopo l'altro finché non è in pausa
+                log(f"produzione automatica: lotto di {AUTO} enigmi")
+                esegui({"quanti": AUTO})
+                continue
         except Exception as ex:
             log(f"server non raggiungibile: {ex}")
         time.sleep(OGNI)
