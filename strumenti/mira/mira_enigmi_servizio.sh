@@ -81,7 +81,9 @@ while true; do
     log "crea_ora_mira.py non c'è: lo avvio"
     setsid -f sh -c "cd $DIR && exec python3 crea_ora_mira.py >> ascolto.log 2>&1" 9>&-
   fi
-  if ! episodi_vivo; then
+  # episodi fermi (14/12, Andrei: «lascia stare i detective finché non trovo un prompt decente»):
+  # basta che esista il file $DIR/EPISODI_FERMI; si riaccendono cancellandolo
+  if [ ! -f "$DIR/EPISODI_FERMI" ] && ! episodi_vivo; then
     log "episodi_mira.py non c'è: lo avvio (episodi Detective, interruttore funzioni.episodi_mira)"
     setsid -f sh -c "cd $DIR && exec python3 episodi_mira.py --servizio >> episodi.log 2>&1" 9>&-
   fi
