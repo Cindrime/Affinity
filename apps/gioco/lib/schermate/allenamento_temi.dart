@@ -25,7 +25,7 @@ class SchermataAllenamento extends StatefulWidget {
 class _SchermataAllenamentoState extends State<SchermataAllenamento> {
   Gioco get g => widget.gioco;
   late final Modi _m = Modi(g.progressi);
-  late String? _tema = g.temaDebole ?? _temi.firstOrNull;
+  late String? _tema = _temi.contains(g.temaDebole) ? g.temaDebole : _temi.firstOrNull;
   late final bool _daDebole = g.temaDebole != null;
   bool _scegli = false;
 
@@ -33,7 +33,7 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
   late final List<String> _temi = () {
     final n = <String, int>{};
     for (final e in g.catalogo.liberi) {
-      final t = g.temaDi(e);
+      final t = g.temaDi(e) ?? g.temi[e.parolaItaliana];
       if (t == null || t == 'Varie' || g.catalogoFermi.contains(e.id)) continue;
       n[t] = (n[t] ?? 0) + 1;
     }
@@ -48,7 +48,7 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
   (Enigma, bool) _scegliEnigma(String tema) {
     final rnd = math.Random();
     final recenti = g.progressi.recenti.toSet();
-    final tutti = g.catalogo.liberi.where((e) => g.temaDi(e) == tema && !g.catalogoFermi.contains(e.id)).toList();
+    final tutti = g.catalogo.liberi.where((e) => (g.temaDi(e) ?? g.temi[e.parolaItaliana]) == tema && !g.catalogoFermi.contains(e.id)).toList();
     final offline = tutti.where((e) => g.sasd.percentuali?.contiene(e.parola) == true).toList();
     final base = offline.isNotEmpty ? offline : tutti;
     var pool = base.where((e) => !g.progressi.risolti.contains(e.id) && !recenti.contains(e.id)).toList();
@@ -135,7 +135,7 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
                     textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 12.5)),
               ],
               const SizedBox(height: 10),
-              TextButton.icon(
+              if (_temi.length > 1) TextButton.icon(
                 onPressed: () => setState(() => _scegli = !_scegli),
                 icon: Icon(_scegli ? Icons.expand_less : Icons.swap_horiz_rounded, color: kOroChiaro),
                 label: Text(tr('Cambia tema'), style: TextStyle(color: kOroChiaro)),
@@ -144,7 +144,7 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   for (final t in _temi)
                     ChoiceChip(
-                      label: Text(t),
+                      label: Text(nomeCategoria(t)),
                       selected: t == tema,
                       onSelected: (_) => setState(() {
                         _tema = t;
@@ -203,7 +203,7 @@ class BarraAllenamento extends StatelessWidget {
         const SizedBox(height: 8),
         ClipRRect(
           borderRadius: BorderRadius.circular(99),
-          child: LinearProgressIndicator(value: pct / 100, minHeight: 9, color: kCiano, backgroundColor: const Color(0x22FFFFFF)),
+          child: LinearProgressIndicator(semanticsLabel: nomeCategoria(tema), value: pct / 100, minHeight: 9, color: kCiano, backgroundColor: const Color(0x22FFFFFF)),
         ),
         const SizedBox(height: 6),
         Text(
