@@ -46,6 +46,13 @@ GIRI = 3
 
 
 # ---------------------------------------------------------------- Mira
+
+def emoji(c):
+    """Simboli emoji e i loro pezzi (variante, unione, toni di pelle, bandiere)."""
+    o = ord(c)
+    return (unicodedata.category(c) == "So" or o in (0x200D, 0xFE0F, 0x20E3) or 0x1F3FB <= o <= 0x1F3FF
+            or 0x1F1E6 <= o <= 0x1F1FF or 0xE0020 <= o <= 0xE007F)
+
 def _post(corpo, timeout=900):
     req = urllib.request.Request(URL, data=json.dumps(corpo).encode(), headers={"content-type": "application/json"})
     for i in range(3):
@@ -178,7 +185,8 @@ def controlli_auto(p, l, indizi, tipi=None):
             prob.append("contiene la parola nascosta, una sua forma o la sua radice")
         elif any(t in traduzioni for t in toks):
             prob.append("contiene la traduzione della parola nascosta in un'altra lingua")
-        strani = sorted({c for c in s if not (c.lower() in LETTERE[l] or c in PUNTEGGIATURA or c.isdigit())})
+        # le emoji (😀, ❤️, 👍🏽…) sono universali: valgono in tutte le lingue (Andrei 14/12/2026)
+        strani = sorted({c for c in s if not (c.lower() in LETTERE[l] or c in PUNTEGGIATURA or c.isdigit() or emoji(c))})
         if strani:
             prob.append(f"caratteri estranei alla lingua {NOMI[l]}: {' '.join(strani)}")
         n = len(s.split())

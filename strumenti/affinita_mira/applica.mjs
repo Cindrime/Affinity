@@ -36,7 +36,7 @@ const P = [0.542, 0.385, 0.010, 0.063];
 // 14/12/2026 Andrei: «trova l'errore delle vecchie affinità e cancellale». In italiano le parole che Mira non ha giudicato
 // per un enigma NON prendono più il vecchio motore (archivio 30/30/25/10/5): scala 0. Nelle altre lingue il ripiego resta
 // quello dei vettori della lingua (× 0,3, massimo 30%), che non è il vecchio archivio, finché Mira non le giudica.
-export const SCALA = { it: 0, en: 0.3, es: 0.3, pt: 0.3, fr: 0.3, de: 0.3 }, TETTO = 30;
+export const SCALA = { it: 0, en: 0, es: 0, pt: 0, fr: 0, de: 0 }, TETTO = 30;
 const LINGUE = ['it', 'en', 'es', 'pt', 'fr', 'de'];
 
 const punti = new Map(); // parola italiana soluzione -> Map(parola -> 0-100)

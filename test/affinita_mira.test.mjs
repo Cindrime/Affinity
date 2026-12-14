@@ -58,9 +58,8 @@ test("Affinità di Mira: tornei con la stessa regola dell'app in ogni lingua", a
   assert.equal(await percentualeConMira(acceso, "de", id, w, 3), v / 100);
   assert.equal(await percentualeConMira(acceso, "it", id, italiana, 3), v / 100);
   assert.equal(await percentualeConMira(spento, "de", id, w, 3), 3);
-  // parola non giudicata: base × scala, al massimo il tetto (30%)
-  assert.equal(applica(de, id, "zzz-non-giudicata", 95), 28.5);
-  // italiano (14/12/2026): il vecchio motore non vale più per le parole che Mira non ha giudicato
+  // 14/12/2026: in tutte le lingue il vecchio motore non vale più per le parole che Mira non ha giudicato
+  assert.equal(applica(de, id, "zzz-non-giudicata", 95), 0);
   assert.equal(applica(it, id, "zzz-non-giudicata", 95), 0);
   assert.equal(applica(it, "enigma-senza-punteggi", "x", 95), 95);
 });
