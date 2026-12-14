@@ -20,9 +20,9 @@ class SchermataPartyHub extends StatelessWidget {
     backgroundColor: kInchiostro,
     body: Cosmo(scena: 'party', lettura: true, child: SafeArea(child: Column(children: [
       TestataScena(arte: 'lanterne', child: Row(children: [
-        IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context),
+        IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context),
           icon: const Icon(Icons.arrow_back_rounded)),
-        Expanded(child: Text(tr('Party Mode'), style: serif(23))),
+        Expanded(child: Semantics(header: true, child: Text(tr('Party Mode'), style: serif(23)))),
       ])),
       Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 28), children: [
         _SceltaParty(titolo: tr('Un telefono sul tavolo'), dettaglio: tr('Scegli giocatori e round'),
@@ -74,17 +74,17 @@ class _SceltaParty extends StatelessWidget {
       decoration: BoxDecoration(border: Border.all(color: tinta.withValues(alpha: .7)),
         borderRadius: BorderRadius.circular(20),
         image: DecorationImage(image: AssetImage(kImgArte(scena)), fit: BoxFit.cover)),
-      child: InkWell(onTap: onTap, child: Container(
+      child: Semantics(button: true, child: InkWell(onTap: onTap, child: Container(
         constraints: const BoxConstraints(minHeight: 128),
         padding: const EdgeInsets.all(16),
         decoration: const BoxDecoration(gradient: LinearGradient(
           begin: Alignment.bottomLeft, end: Alignment.topRight,
-          colors: [Color(0xFF171629), Color(0xDA211D36), Color(0x4425243B)])),
+          colors: [Color(0xFF171629), Color(0xDA211D36), Color(0xAB25243B)])),
         child: Row(children: [
           Icon(icona, color: tinta, size: 31), const SizedBox(width: 14),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(titolo, style: serif(23, color: kOroChiaro)),
             const SizedBox(height: 4), Text(dettaglio, style: const TextStyle(color: kTesto)),
           ])), Icon(Icons.chevron_right, color: tinta),
-        ])))));
+        ]))))));
 }
