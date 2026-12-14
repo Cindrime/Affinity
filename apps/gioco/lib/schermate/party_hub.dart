@@ -29,7 +29,9 @@ class SchermataPartyHub extends StatelessWidget {
           scena: 'lanterne', icona: Icons.groups_rounded, tinta: const Color(0xFFFF9ACD),
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataParty(gioco: gioco)))),
         const SizedBox(height: 12),
-        _SceltaParty(titolo: tr('Ognuno dal suo telefono'), dettaglio: tr('Crea stanza o entra con codice'),
+        _SceltaParty(titolo: tr('Ognuno dal suo telefono'), dettaglio: gioco.account.registrato
+            ? tr('Crea stanza o entra con codice')
+            : tr('Accedi per creare una stanza o entrare con un codice.'),
           scena: 'osservatorio', icona: Icons.public_rounded, tinta: kCiano,
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataStanze(gioco: gioco)))),
         const SizedBox(height: 16),
