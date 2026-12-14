@@ -20,6 +20,7 @@ test("Affinità di Mira: stessa coppia, stesso numero in tutte le lingue", async
     assert.equal(f.tetto, it.tetto);
     for (const [id, parole] of Object.entries(f.soluzioni)) {
       for (const [w, v] of Object.entries(parole)) {
+        if (f.origine[id][w] === '') continue; // giudizio diretto di Mira nella lingua (nessuna parola italiana d'origine)
         assert.equal(v, it.soluzioni[id][f.origine[id][w]], `${l} ${id} ${w}`);
         n++;
       }
@@ -52,7 +53,7 @@ test("Affinità di Mira: tornei con la stessa regola dell'app in ogni lingua", a
   const acceso = { ASSETS: assets, ASPETTO: aspetto(null) }, spento = { ASSETS: assets, ASPETTO: aspetto(false) };
   const it = await fileMira(acceso, "it"), de = await fileMira(acceso, "de");
   const id = Object.keys(de.soluzioni).find((x) => Object.keys(de.soluzioni[x]).length);
-  const [w, v] = Object.entries(de.soluzioni[id])[0];
+  const [w, v] = Object.entries(de.soluzioni[id]).find(([x]) => de.origine[id][x]);
   const italiana = de.origine[id][w];
   assert.equal(await percentualeConMira(acceso, "de", id, w, 3), v / 100);
   assert.equal(await percentualeConMira(acceso, "it", id, italiana, 3), v / 100);

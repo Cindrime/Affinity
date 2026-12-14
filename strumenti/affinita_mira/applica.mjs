@@ -27,6 +27,9 @@ const fileVicine = opz('--vicine');
 const fileRitradotte = opz('--ritradotte');
 // enigmi approvati sul server (14/12/2026, Daily compresi): [{ id, parola, forme, lingue: { l: { accettate } } }]
 // (GET /api/enigmi?tutti=1 col token del pod, stato «ok»). Prendono i punteggi della loro soluzione come quelli del catalogo.
+// giudizi diretti di Mira per lingua (mira_tutte.py, vicine.jsonl: {l, s, a, n, r: {parola: punteggio}}): Mira ha letto le
+// parole più vicine a ogni soluzione nella SUA lingua e ha scritto solo quelle legate. Più file separati da virgola.
+const fileTriage = opz('--triage');
 const fileServer = opz('--server'); // parole nuove (parole_nuove.mjs / mira_parole.py vicine): {l, w, it, alt}
 const [filePunteggi] = arg;
 const P = [0.542, 0.385, 0.010, 0.063];
@@ -137,6 +140,27 @@ const cat = JSON.parse(readFileSync(dati + 'enigmi.json'));
 const rev = JSON.parse(readFileSync(A + 'eco/revisione_catalogo.json'));
 const lingueEnigmi = JSON.parse(readFileSync(dati + 'enigmi_lingue.json'));
 // soluzione italiana -> enigmi (id) e forme esatte
+// Taratura del giudizio rapido (14/12, 320 lotti italiani confrontati con 10.954 punteggi già dati coppia per coppia):
+// a parità di parola il giudizio rapido dà in media 11 punti meno. Dai 40 in su si porta sulla stessa scala (media dei
+// punteggi coppia per coppia per fascia); sotto i 35 resta com'è (legami deboli). Vale uguale in tutte le lingue.
+const TARATURA = [[0, 0], [35, 35], [45, 54], [55, 60], [65, 67], [75, 74], [85, 78], [95, 87], [100, 92]];
+export function taratura(t) {
+  for (let i = 1; i < TARATURA.length; i++) {
+    const [x0, y0] = TARATURA[i - 1], [x1, y1] = TARATURA[i];
+    if (t <= x1) return y0 + (y1 - y0) * (t - x0) / (x1 - x0);
+  }
+  return 92;
+}
+const triage = Object.fromEntries(LINGUE.map(l => [l, new Map()])); // l -> soluzione (nella lingua) -> Map(parola -> 0-100)
+for (const fi of fileTriage ? fileTriage.split(',') : []) {
+  for (const riga of readFileSync(fi, 'utf8').split('\n')) {
+    if (!riga.trim()) continue;
+    let d; try { d = JSON.parse(riga); } catch { continue; }
+    if (!triage[d.l]) continue;
+    const s = pulisci(d.s), m = triage[d.l].get(s) || new Map(); triage[d.l].set(s, m);
+    for (const [w, v] of Object.entries(d.r || {})) { const p = pulisci(w), tv = taratura(Math.min(100, Math.max(0, +v || 0))); if (tv > (m.get(p) ?? -1)) m.set(p, tv); }
+  }
+}
 const perParola = new Map();
 const server = fileServer ? JSON.parse(readFileSync(fileServer, 'utf8')) : [];
 for (const e of server) if (e.lingue && Object.keys(e.lingue).length && !lingueEnigmi[e.id]) lingueEnigmi[e.id] = { lingue: e.lingue };
@@ -159,6 +183,7 @@ for (const e of server) {
 }
 
 // ---- italiano: punteggi per soluzione
+for (const s of triage.it.keys()) if (perParola.has(s) && !punti.has(s)) punti.set(s, new Map());
 const conti = { coppie: 0, verificateNo: 0, formeSoluzione: 0, ereditate: 0, fuori: 0, esatte: 0, senzaEnigma: 0 };
 const italiano = new Map(); // parola soluzione -> Map(parola -> 0-100, decimali)
 for (const [s, m] of punti) {
@@ -171,6 +196,11 @@ for (const [s, m] of punti) {
     if (vuota('it', w)) { controlli.vuote++; continue; }
     if (no.has(s + '\t' + w)) { v = 5; conti.verificateNo++; }
     r.set(w, v);
+  }
+  // giudizio rapido di Mira: solo le parole che non hanno già un punteggio coppia per coppia
+  for (const [w, v] of triage.it.get(s) || []) {
+    if (r.has(w) || ex.has(w) || w === s || !conosce('it', w) || vuota('it', w) || no.has(s + '\t' + w)) continue;
+    r.set(w, v); controlli.triage = (controlli.triage || 0) + 1;
   }
   for (const [w, v] of [...r]) {
     const g = plurali.get(w);
@@ -224,6 +254,12 @@ for (const [s, r] of [...italiano].sort((a, b) => a[0] < b[0] ? -1 : 1)) {
         if (v >= 40 && cf !== null && ci !== null && cf < 0 && ci >= 0.4) { controlli.traduzioniIncoerenti++; continue; }
         x[f] = cent(v); da[f] = wi; controlli.ritradotte = (controlli.ritradotte || 0) + 1;
       }
+      // giudizio rapido di Mira nella lingua stessa (soluzione = prima risposta accettata): riempie le parole che la
+      // traduzione non copre. Nessuna origine italiana: è un giudizio diretto (origine vuota).
+      for (const [f, v] of triage[l].get(pulisci((el[l].accettate || [])[0])) || []) {
+        if (f in x || acc.has(f) || !conosce(l, f) || vuota(l, f)) continue;
+        x[f] = cent(v); da[f] = ''; controlli.triageEstero = (controlli.triageEstero || 0) + 1;
+      }
       // forme flesse (plurale/singolare) della stessa parola: stesso punteggio, il più alto, con la stessa origine italiana
       for (const f of Object.keys(x).sort((a, b) => x[b] - x[a])) {
         for (const g of forme(l, f)) {
@@ -257,7 +293,8 @@ console.log(`versione ${versione}; italiano: ${Object.keys(uscite.it).length} en
 console.log('parole nuove con equivalente: ' + LINGUE.map(l => `${l} ${Object.keys(nuove[l]).length}`).join(', ') +
   '; senza equivalente (scartate): ' + LINGUE.map(l => `${l} ${senzaEquivalente[l]}`).join(', '));
 console.log(`controlli automatici: parole vuote tolte ${controlli.vuote}; traduzioni incoerenti non passate ${controlli.traduzioniIncoerenti}; ` +
-  `forme flesse ereditate ${controlli.formeEreditate}, uguagliate ${controlli.formeUguagliate}; parole straniere dalle ritradotte ${controlli.ritradotte || 0}`);
+  `forme flesse ereditate ${controlli.formeEreditate}, uguagliate ${controlli.formeUguagliate}; parole straniere dalle ritradotte ${controlli.ritradotte || 0}; ` +
+  `giudizio rapido di Mira: italiano ${controlli.triage || 0}, altre lingue ${controlli.triageEstero || 0}`);
 const fileRicontrollo = opz('--ricontrollo') || process.env.RICONTROLLO;
 if (fileRicontrollo) writeFileSync(fileRicontrollo, daRicontrollare.map((r) => JSON.stringify(r)).join('\n') + '\n');
 for (const [l, c] of Object.entries(copertura)) console.log(`${l}: ${Object.keys(uscite[l]).length} enigmi, coppie tradotte nel vocabolario ${c.tradotte}/${c.coppie}` +
