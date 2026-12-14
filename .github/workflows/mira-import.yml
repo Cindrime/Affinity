@@ -1,9 +1,6 @@
 name: Manda enigmi e casi di Mira nel pannello admin
-# Si avvia a ogni push di nuovi file in strumenti/mira_import/ su questo ramo. Nessuno stato: tutto finisce «Da approvare».
+# Di riserva: di solito i file li importa da solo il server (indice.json, ogni 15 minuti). Avvio solo a mano.
 on:
-  push:
-    branches: ['claude/project-thread-5anu1x']
-    paths: ['strumenti/mira_import/enigmi/*.json', 'strumenti/mira_import/casi/*.jsonl']
   workflow_dispatch:
 permissions:
   contents: read

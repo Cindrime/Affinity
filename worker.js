@@ -1630,6 +1630,12 @@ export class Raccolta extends DurableObject {
     // Interruttore «Importa file JSON» (pannello admin, acceso di default)
     if (pth === "/api/ricerca-enigmi-attiva") return Response.json({ attivo: ((await this.ctx.storage.get("cfg:ricerca-enigmi:v1")) || {}).attivo !== false });
     if (pth === "/api/import-json-attivo") return Response.json({ attivo: ((await this.ctx.storage.get("cfg:import-json:v1")) || {}).attivo !== false });
+    // File di Mira già importati da soli (strumenti/mira_import, 14/12/2026): uno per nome, così non si rimandano.
+    if (pth === "/api/mira-import-stato") {
+      const k = "mimp:" + String(new URL(req.url).searchParams.get("nome") || "").slice(0, 200);
+      if (req.method === "POST") { await this.ctx.storage.put(k, await req.json()); return Response.json({ ok: true }); }
+      return Response.json({ fatto: (await this.ctx.storage.get(k)) || null });
+    }
     if (pth === "/api/enigmi" || pth === "/api/enigmi-add") {
       const st = this.ctx.storage;
       if (pth === "/api/enigmi-add") {
@@ -6789,6 +6795,9 @@ const Principale = {
       ctx.waitUntil(rac.diarioAutomatico(event.scheduledTime).catch((e) => console.log("DIARIO", String(e)))
         .then(() => rac.traduciDiario(10)).catch((e) => console.log("DIARIO_LINGUE", String(e))));
     }
+    // Enigmi di Mira che hanno passato tutti i controlli (strumenti/mira_import, 14/12/2026): entrano da soli in
+    // «Da approvare» al primo giro dopo il deploy, senza chiave e senza import a mano. Ogni file una volta sola.
+    ctx.waitUntil(importaMira(env).catch((e) => console.log("MIRA_IMPORT", String(e))));
     // Proposte dei giocatori rimaste senza le 6 lingue perché Mira era spenta: si riprova da soli.
     ctx.waitUntil(env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).riprovaProposte(event.scheduledTime).catch((e) => console.log("PROPOSTE", String(e))));
     // Lascia backup e controlli del repository alla cadenza originale di due ore.
@@ -8546,6 +8555,33 @@ async function creaConRicerca(env, rac, token, cosa, corpo, ai = Cervello.aiCerv
 
 // Import da file JSON nel pannello admin: stesse rotte e stessi controlli dell'import dei 35 enigmi e dei casi.
 // Tutto entra «da approvare»: lo stato scritto nel file viene ignorato.
+// Legge l'elenco strumenti/mira_import/indice.json dai file del sito e importa i file non ancora importati
+// (enigmi: elenco come per «Importa JSON»; il server salta da solo le parole già in coda o approvate).
+export async function importaMira(env) {
+  if (!env.ASSETS) return [];
+  const r = await env.ASSETS.fetch(new Request("https://x/strumenti/mira_import/indice.json"));
+  if (!r.ok) return [];
+  const indice = await r.json().catch(() => ({}));
+  const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
+  const esiti = [];
+  for (const nome of (indice.enigmi || []).slice(0, 20)) {
+    if (!/^[\w.-]+\.json$/.test(nome)) continue;
+    const stato = await (await rac.fetch(new Request("https://x/api/mira-import-stato?nome=" + encodeURIComponent("enigmi/" + nome)))).json();
+    if (stato.fatto) continue;
+    const f = await env.ASSETS.fetch(new Request("https://x/strumenti/mira_import/enigmi/" + nome));
+    if (!f.ok) continue;
+    const dati = await f.json().catch(() => null);
+    if (!dati) continue;
+    const esito = await importaJsonAdmin(rac, "enigmi", dati);
+    if (esito.errore) { console.log("MIRA_IMPORT", nome, esito.errore); continue; }
+    const riassunto = { quando: new Date().toISOString(), ricevuti: esito.ricevuti, salvati: esito.salvati, scartati: esito.scartati.length };
+    await rac.fetch(new Request("https://x/api/mira-import-stato?nome=" + encodeURIComponent("enigmi/" + nome), { method: "POST", body: JSON.stringify(riassunto) }));
+    await rac.fetch(new Request("https://x/api/aehtra/log-azione", { method: "POST", body: JSON.stringify({ chi: "Mira", azione: "import automatico " + nome + ": " + esito.salvati + " salvati, " + esito.scartati.length + " scartati" }) })).catch(() => {});
+    esiti.push({ nome, ...riassunto });
+  }
+  return esiti;
+}
+
 async function importaJsonAdmin(rac, tipo, dati) {
   const post = async (rotta, arr) => { const r = await rac.fetch(new Request("https://x" + rotta, { method: "POST", body: JSON.stringify(arr) })); return r.ok ? r.json() : null; };
   if (tipo === "enigmi") {
