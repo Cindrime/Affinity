@@ -683,6 +683,7 @@ const regolePronte = <(String, String, String)>[
   ('primi.indiziFacili', '2', 'Prima partita: quanti indizi, dai più chiari (0 = tutti)'),
   ('primi.aiutoDopo', '3', 'Prima partita: aiuto automatico ogni N tentativi (0 = mai)'),
   ('primi.consigli', 'true', 'Prima partita: frasi brevi di Surrexi su cosa fare'),
+  ('enigmi.tetto_coda', '300', 'Produzione automatica di Mira: si ferma con tanti enigmi in «Da approvare»'),
 ];
 
 class _EditorRegoleState extends State<_EditorRegole> {

@@ -634,17 +634,19 @@ def main():
                 madre, tipi_m = it["indizi"], it["tipi"]
                 rec["madre"] = madre
                 altre = [x for x in lingue if x != "it"]
-                # una terza resa solo se manca una lingua sola: l'enigma è quasi pronto (giro del 7/12)
+                # una terza resa se mancano al massimo TERZA_RESA_MAX lingue: l'enigma è quasi pronto
+                # (giro del 7/12: una sola; 14/12: con Mira sul pod molti restavano a 4 lingue su 6)
                 giri_lingue = [(l, range(2)) for l in altre] + [(None, None)]
                 for l, tentativi in giri_lingue:
                   if l is None:
                     mancano = [x for x in altre if rec["versioni"].get(x, {}).get("scartata", True)]
-                    if len(mancano) != 1:
+                    if not mancano or len(mancano) > int(os.environ.get("ENIGMI_V2_TERZA_RESA_MAX", "2")):
                         break
-                    l, tentativi = mancano[0], range(2, 3)
+                    giri_lingue += [(x, range(2, 3)) for x in mancano]
+                    continue
                   for tentativo in tentativi:
                    try:
-                    log(f"{chiave}: resa in {NOMI[l]}" + ("", " (seconda resa)", " (terza resa, ultima lingua mancante)")[tentativo])
+                    log(f"{chiave}: resa in {NOMI[l]}" + ("", " (seconda resa)", " (terza resa, lingua mancante)")[tentativo])
                     forme = ", ".join(p.accettate(l)) or p.per_lingua[l]["parola"]
                     for _ in range(3):
                         r = chiama(RESA.format(lingua=NOMI[l], parola=p.per_lingua[l]["parola"], forme=forme),

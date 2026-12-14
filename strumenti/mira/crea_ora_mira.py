@@ -12,6 +12,7 @@ Solo libreria standard. Uso sul pod:
   AFFINITY_TOKEN=<token del pod> MIRA_URL=http://127.0.0.1:8098/v1/chat/completions python3 crea_ora_mira.py
 Variabili: AFFINITY_SERVER (predefinito https://affinity.sascau1607.workers.dev), CREA_ORA_OGNI (secondi, 60),
 ENIGMI_V2_VELOCE (predefinito 0: controlli con ragionamento, come la produzione v2; con 1 più veloce ma quasi tutte le madri scartate, prova 13/12),
+CREA_AUTO (enigmi per lotto quando la produzione automatica del pannello è accesa, predefinito 3; 0 = mai),
 CREA_ORA_PROVA="parola" (crea subito un solo enigma per quella parola, senza richiesta: per provare).
 """
 import json, os, re, subprocess, sys, time, urllib.request, urllib.parse
@@ -27,6 +28,43 @@ LINGUE = ["it", "en", "es", "pt", "fr", "de"]
 UA = {"User-Agent": "AllusiveMira/1.0", "content-type": "application/json"}  # Cloudflare risponde 1010 a Python-urllib
 CATALOGO = "https://raw.githubusercontent.com/Cindrime/Affinity/main/apps/gioco/assets/dati/enigmi.json"
 REVISIONE = "https://raw.githubusercontent.com/Cindrime/Affinity/main/eco/revisione_catalogo.json"  # enigmi del server (es. albero)
+
+
+AUTO = int(os.environ.get("CREA_AUTO", "3"))  # enigmi per lotto della produzione automatica (0 = solo «Crea enigmi ora»)
+
+
+def in_pausa():
+    """Interruttore Pausa/Riprendi della produzione nel pannello (stesso di aehtra_enigmi.py). Nel dubbio: in pausa."""
+    try:
+        req = urllib.request.Request(SERVER + "/api/aehtra/pausa-enigmi", headers=UA)
+        return bool(json.load(urllib.request.urlopen(req, timeout=30)).get("pausa", True))
+    except Exception:
+        return True
+
+
+TETTO = int(os.environ.get("CREA_TETTO", "300"))  # produzione automatica: si ferma con tanti enigmi in «Da approvare» (14/12: 208)
+
+
+def tetto():
+    """Regola del pannello (Admin › Aspetto › Regole, chiave enigmi.tetto_coda, numero): si cambia senza build."""
+    try:
+        req = urllib.request.Request(SERVER + "/api/aspetto", headers=UA)
+        v = (json.load(urllib.request.urlopen(req, timeout=30)).get("regole") or {}).get("enigmi.tetto_coda") or {}
+        return int(v.get("valore")) if isinstance(v, dict) and str(v.get("valore", "")).lstrip("-").isdigit() else TETTO
+    except Exception:
+        return TETTO
+
+
+def coda_piena():
+    try:
+        n = len(server("GET", "/api/enigmi").get("enigmi", []))
+    except Exception:
+        return False
+    t = tetto()
+    if n >= t:
+        log(f"produzione automatica ferma: {n} enigmi in «Da approvare» (tetto {t}, regola enigmi.tetto_coda)")
+        return True
+    return False
 
 
 def log(m):
@@ -63,14 +101,50 @@ def parole_note():
                 noti.add(str(e["parola"]).lower()); noti.update(str(f).lower() for f in e.get("forme") or [])
     except Exception as ex:
         log(f"revisione del catalogo non letta ({ex})")
+    # enigmi già sul server: approvati e in coda «Da approvare» (anche quelli v2 fatti sulle A100/A6000)
+    for percorso in ("/api/enigmi?approvati=1", "/api/enigmi"):
+        try:
+            for e in server("GET", percorso).get("enigmi", []):
+                if e.get("parola"):
+                    noti.add(str(e["parola"]).lower())
+        except Exception as ex:
+            log(f"enigmi del server non letti ({percorso}: {ex})")
     if os.path.exists("provate.txt"):
         noti.update(w.strip() for w in open("provate.txt") if w.strip())
     return noti
 
 
+ELENCO = os.environ.get("CREA_ELENCO", os.path.join(QUI, "parole_nuove.json"))  # elenco di Andrei (strumenti/enigmi_nuovi)
+
+
+def dall_elenco(n, richiesta, noti):
+    """Prima le parole dell'elenco di Andrei (come la produzione v2 su A100/A6000): concrete prima, astratte (0-31) per ultime."""
+    try:
+        voci = json.load(open(ELENCO))["parole"]
+    except Exception:
+        return []
+    voci = voci[32:] + voci[:32]
+    out = []
+    for v in voci:
+        it = str(v.get("parole", {}).get("it") or "").lower()
+        if not it or it in noti or not all(v["parole"].get(l) for l in LINGUE):
+            continue
+        if richiesta.get("categoria") and richiesta["categoria"].lower() not in (str(v.get("categoria", "")).lower(), *[str(t).lower() for t in v.get("temi") or []]):
+            continue
+        out.append(v); noti.add(it)
+        if len(out) >= n:
+            break
+    if out:
+        with open("provate.txt", "a") as f:
+            f.write("".join(str(v["parole"]["it"]).lower() + "\n" for v in out))
+    return out
+
+
 SCEGLI = """Sei Mira e scegli parole per Allusive, un gioco in cui si indovina una parola nascosta da 5 indizi.
 Proponi {n} parole italiane NUOVE{cat}: nomi comuni, concreti o concetti noti a tutti, che una persona di qualunque
-paese conosce (portata internazionale), adatte a 5 indizi dal più vago al più preciso. Evita le parole più ovvie
+paese conosce (portata internazionale), adatte a 5 indizi dal più vago al più preciso. Varia le categorie (animali, oggetti, cibo, luoghi, natura, mestieri,
+strumenti, sport e giochi, corpo, feste, scienza, arte...): mai due parole della stessa categoria nello stesso elenco; prima le cose
+concrete, le astratte solo ogni tanto; circa una parola su cinque davvero difficile (meno nota ma che tutti possono capire). Evita le parole più ovvie
 che vengono in mente per prime (albero, casa, sole): scegli cose concrete ma meno scontate (es. clessidra, mongolfiera, astrolabio). Niente nomi propri, marche,
 parole volgari o per adulti, niente parole troppo rare o troppo tecniche. NON usare queste parole (già nel gioco): {noti}.
 Per ogni parola dai la traduzione più comune (una parola) in inglese, spagnolo, portoghese del Brasile, francese e tedesco.
@@ -78,6 +152,9 @@ Rispondi SOLO con JSON: {{"parole": [{{"it": "...", "en": "...", "es": "...", "p
 
 
 def scegli(n, richiesta, noti):
+    voci = dall_elenco(n, richiesta, noti)
+    if voci:
+        return voci
     cat = ""
     if richiesta.get("categoria"):
         cat = " della categoria «" + richiesta["categoria"] + "»" + (" / «" + richiesta["sottocategoria"] + "»" if richiesta.get("sottocategoria") else "")
@@ -130,6 +207,10 @@ def esegui(richiesta):
     while creati < quanti and tentate < max(6, quanti * 4):
         try:
             voci = scegli(min(10, (quanti - creati) * 2), richiesta, noti)
+            for _ in range(3):  # Mira a volte propone parole già nel gioco: si chiede ancora finché i posti sono pieni
+                if len(voci) >= min(PARALLELI, quanti - creati):
+                    break
+                voci += scegli(min(10, (quanti - creati) * 2), richiesta, noti)
         except Exception as ex:
             log(f"scelta parole fallita ({ex}), riprovo"); time.sleep(20); tentate += 1; continue
         if not voci:
@@ -139,7 +220,7 @@ def esegui(richiesta):
         def uno(iv):
             i, v = iv
             t0 = time.time()
-            n, esito = un_enigma(v, f"{richiesta.get('id', 'prova')}-{tentate + i + 1}")
+            n, esito = un_enigma(v, f"{richiesta.get('id') or richiesta.get('tag') or 'prova'}-{tentate + i + 1}")
             log(f"  {v['parole']['it']}: {esito} ({(time.time() - t0) / 60:.1f} min)")
             return n
         with ThreadPoolExecutor(PARALLELI) as ex:
@@ -170,6 +251,11 @@ def main():
             r = server("GET", "/api/enigmi-crea-ora").get("richiesta")
             if r:
                 esegui(r)
+            elif AUTO and not in_pausa() and not coda_piena():
+                # produzione automatica (pannello › Pausa/Riprendi produzione): un lotto dopo l'altro finché non è in pausa
+                log(f"produzione automatica: lotto di {AUTO} enigmi")
+                esegui({"quanti": AUTO, "tag": time.strftime("auto%m%d-%H%M")})
+                continue
         except Exception as ex:
             log(f"server non raggiungibile: {ex}")
         time.sleep(OGNI)
