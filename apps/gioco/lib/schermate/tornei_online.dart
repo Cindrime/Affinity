@@ -481,7 +481,7 @@ class _TorneiOnlineState extends State<TorneiOnline> {
         Row(children: [
           const Icon(Icons.stars_rounded, color: Color(0xFFFFD978), size: 25),
           const SizedBox(width: 8),
-          Text(tr('Circuito annuale'), style: serif(19, color: kOroTitolo)),
+          Expanded(child: Text(tr('Circuito annuale'), style: serif(19, color: kOroTitolo))),
         ]),
         const SizedBox(height: 7),
         Text(tr('Puoi giocare una qualificazione a settimana. Il vincitore guadagna un ticket e il prossimo ingresso gratuito. Con 4 ticket puoi entrare nella finale del circuito.'),

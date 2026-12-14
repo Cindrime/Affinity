@@ -1,3 +1,4 @@
+import 'package:affinity/schermate/online.dart' show SchermataTorneo;
 import 'package:affinity/schermate/tornei_online.dart';
 import 'package:affinity/servizi/lingua.dart';
 import 'package:flutter/widgets.dart';
@@ -7,6 +8,18 @@ import 'ripasso_modalita_hub_test.dart' show apriVista;
 import 'ripasso_tornei_online_a_test.dart' show torneoDiProva;
 
 void main() {
+  testWidgets('Arena a 320 punti con titolo del circuito in tedesco', (t) async {
+    await apriVista(t, 'de', (g) => SchermataTorneo(
+      gioco: g, prova: const {'premi': [], 'mio': {}},
+    ), (req) async => http.Response('{}', 200), registrato: true);
+    await t.pump();
+    final titolo = find.text(tr('Circuito annuale'));
+    expect(t.getRect(titolo).right, lessThanOrEqualTo(320));
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 5));
+  });
+
+
   for (final stato in ['dati', 'vuoto', 'errore']) {
     testWidgets('Torneo $stato, margini e aggiornamenti solo in primo piano', (t) async {
       var letture = 0;
