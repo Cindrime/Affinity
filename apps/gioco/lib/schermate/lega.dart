@@ -98,9 +98,9 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: kSmorto, fontSize: 12.5, height: 1.35)),
                     const SizedBox(height: 10),
-                    Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+                    Wrap(alignment: WrapAlignment.spaceEvenly, spacing: 12, runSpacing: 8, children: [
                       for (var i = 0; i < premi.length; i++)
-                        Column(children: [
+                        Column(mainAxisSize: MainAxisSize.min, children: [
                           Text(etichettaPosizione(i + 1, Lingua.codice.value), style: serif(16)),
                           Monete(premi[i], dimensione: 15),
                         ]),
@@ -117,7 +117,7 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: membri[i]['io'] == true ? kOro : (i < 3 ? const Color(0x997BE0A0) : const Color(0xFF3F3578))),
                     ),
-                    child: Row(children: [
+                    child: Semantics(selected: membri[i]['io'] == true, child: Row(children: [
                       if (i < salgono)
                         Tooltip(message: tr('Zona promozione'), child: Icon(Icons.arrow_upward_rounded, size: 16, color: Color(0xFF7BE0A0)))
                       else if (scendono > 0 && i >= attivi - scendono && i < attivi)
@@ -126,11 +126,18 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                         const SizedBox(width: 16),
                       SizedBox(width: 34, child: Text('${i + 1}', style: serif(17, spacing: 0))),
                       Expanded(
-                          child: Text('@${membri[i]['nick']}',
-                              style: TextStyle(color: kTesto, fontWeight: membri[i]['io'] == true ? FontWeight.w800 : FontWeight.w600))),
-                      Text('${trN(membri[i]['partite'] as num, '{n} partita', '{n} partite')}  ', style: const TextStyle(color: kSmorto, fontSize: 12)),
-                      Text('${membri[i]['punti']}', style: const TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w800)),
-                    ]),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('@${membri[i]['nick']}',
+                              style: TextStyle(color: kTesto, fontWeight: membri[i]['io'] == true ? FontWeight.w800 : FontWeight.w600)),
+                          Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                            if (membri[i]['partite'] is num)
+                              Text(trN(membri[i]['partite'] as num, '{n} partita', '{n} partite'),
+                                  style: const TextStyle(color: kSmorto, fontSize: 12)),
+                            Text('${membri[i]['punti']}', style: const TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w800)),
+                          ]),
+                        ]),
+                      ),
+                    ])),
                   ),
               ],
             ]),
