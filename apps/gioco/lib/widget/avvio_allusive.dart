@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../servizi/grafica_nuova.dart';
 import '../servizi/lingua.dart';
+import '../servizi/consigli.dart';
 import '../tema.dart';
 import 'marchio.dart';
 
@@ -27,6 +28,7 @@ class AvvioAllusive extends StatefulWidget {
 }
 
 class _AvvioAllusiveState extends State<AvvioAllusive> with SingleTickerProviderStateMixin {
+  late final _consiglio = consiglioAvvio(Lingua.codice.value);
   late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
 
   @override
@@ -93,6 +95,28 @@ class _AvvioAllusiveState extends State<AvvioAllusive> with SingleTickerProvider
                 ]),
               ),
             ]);
+          },
+        ),
+        // Spazio separato per non spostare logo e percentuale alla risposta.
+        FutureBuilder<String?>(
+          future: _consiglio,
+          builder: (context, risposta) {
+            final testo = risposta.data;
+            if (testo == null) return const SizedBox.shrink();
+            return LayoutBuilder(builder: (context, spazio) {
+              final margine = MediaQuery.paddingOf(context).bottom + 8;
+              final altezza = spazio.maxHeight * .25 - 38 - margine;
+              if (altezza < 50) return const SizedBox.shrink();
+              return Padding(
+                padding: EdgeInsets.fromLTRB(24, spazio.maxHeight * .75 + 38, 24, margine),
+                child: FadeTransition(
+                  opacity: _c.drive(CurveTween(curve: const Interval(.62, 1))),
+                  child: Text(testo, textAlign: TextAlign.center, maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 14, color: kOroChiaro)),
+                ),
+              );
+            });
           },
         ),
       ]),
