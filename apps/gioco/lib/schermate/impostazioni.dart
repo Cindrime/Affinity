@@ -130,7 +130,12 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (c) => SafeArea(
         child: ColonnaFinestra(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Padding(padding: const EdgeInsets.fromLTRB(20, 18, 20, 8), child: Text(tr('Lingua'), style: serif(20))),
+          Padding(padding: const EdgeInsets.fromLTRB(20, 8, 8, 4), child: Row(children: [
+            Expanded(child: Text(tr('Lingua'), style: serif(20))),
+            IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)),
+                tooltip: tr('Chiudi'), onPressed: () => Navigator.pop(c),
+                icon: const Icon(Icons.close, color: kOroChiaro)),
+          ])),
           for (final l in Lingua.supportate)
             ListTile(
               selected: l == Lingua.codice.value,
