@@ -179,13 +179,21 @@ def filtro_episodio(e, l="it"):
             p.append(f"capitolo {n}: {x}")
     for x in problemi_testo(e.get("player_intro") or "", l) + problemi_testo(e.get("title") or "", l):
         p.append("introduzione o titolo: " + x)
+    for su in e.get("suspects") or []:
+        if isinstance(su, dict):
+            for x in problemi_testo(" ".join(str(su.get(k) or "") for k in ("name", "role", "role_or_trait", "claimed_alibi_or_action")), l):
+                p.append(f"sospettato {su.get('name')}: {x}")
+    ris = e.get("resolution") or {}
+    testi_ris = [str(ris.get("motive") or "")] + [str(x) for k in ("proofs", "decisive_evidence", "red_herrings", "open_threads") for x in (ris.get(k) or [])]
+    for x in problemi_testo(" ".join(testi_ris), l):
+        p.append("risoluzione: " + x)
     return p
 
 
 # ---------------------------------------------------------------- verifica e completamento (Mira)
 VERIFICA = """You are the fact-checker of the detective episodes of the word game Allusive. The episode below is written in {lingua}.
 Read it carefully and check, without rewriting anything:
-1. "contraddizioni_non_volute": if the episode has a "time_window", the fact must happen inside it and every time given for the fact must agree with it; times, places, recordings, objects or statements that contradict each other WITHOUT being the intended clue that exposes the culprit (for example a suspect who is in two places at once, a time given differently in two chapters, an evidence in the resolution that is not in the chapters, physically impossible facts). List each in one sentence; empty list if none.
+1. "contraddizioni_non_volute": if the episode has a "time_window", the fact must happen inside it and every time given for the fact must agree with it (check also "player_intro", the suspects' claims and the resolution: e.g. a body found before the time of death); every proof in the resolution must be stated in the chapters; times, places, recordings, objects or statements that contradict each other WITHOUT being the intended clue that exposes the culprit (for example a suspect who is in two places at once, a time given differently in two chapters, an evidence in the resolution that is not in the chapters, physically impossible facts). List each in one sentence; empty list if none.
 2. "contraddizione_verificabile": the intended, checkable contradiction or limit that breaks the version of a suspect, citing the chapters; empty string if there is none.
 3. "parole_fuori_lingua": words that are not {lingua} (or are misspelled/garbled), excluding proper names and common technical loanwords; empty list if none.
 4. "risposte_errate": for each chapter whose "answer" does not fit the blank "___" grammatically or in meaning, does not match its hint, or is not a {lingua} word: {{"chapter": n, "motivo": "..."}}; empty list if all are right.
