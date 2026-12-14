@@ -54,6 +54,7 @@ import 'parla_aethra.dart';
 import 'posta.dart';
 import 'impostazioni.dart';
 import '../servizi/posta.dart';
+import '../servizi/novita.dart';
 import '../servizi/diagnostica.dart';
 import '../servizi/parola_calda.dart';
 import '../servizi/tema_festa.dart';
@@ -76,6 +77,10 @@ class SchermataHome extends StatefulWidget {
 
 class _SchermataHomeState extends State<SchermataHome> {
   Gioco get g => widget.gioco;
+  late final _novita = LettoreNovita((via) async {
+    final r = await g.server.get(via, attesa: const Duration(seconds: 6));
+    return (stato: r.statusCode, dati: r.bodyBytes);
+  });
   final _elenco = ScrollController();
   String? _percorsoInScena;
 
@@ -645,7 +650,7 @@ class _SchermataHomeState extends State<SchermataHome> {
         'ruota' => _apri(SchermataRuota(gioco: g)),
         'classifica' => _apri(SchermataClassifica(gioco: g)),
         'amici' => _apri(SchermataAmici(gioco: g)),
-        'impostazioni' => _apri(SchermataImpostazioni(gioco: g)),
+        'impostazioni' => _apri(SchermataImpostazioni(gioco: g, novita: _novita)),
         'parere' => Parere.apri(context, g, dove: 'Menu'),
         'admin' => _apriAdmin(),
         _ => null,
@@ -712,10 +717,14 @@ class _SchermataHomeState extends State<SchermataHome> {
                     ])),
                   ),
                   const SizedBox(width: 10),
-                  _Menu(
-                    posta: Posta.nonLette(g.prefs) + (Obiettivi.accessoDiOggi(pr) != null ? 1 : 0),
-                    admin: g.account.admin,
-                    onScelta: _voceMenu,
+                  ContenutoDelGiorno<NovitaDelGiorno>(
+                    carica: _novita.carica,
+                    builder: (n) => _Menu(
+                      novita: n?.daVedere(g.prefs) ?? false,
+                      posta: Posta.nonLette(g.prefs) + (Obiettivi.accessoDiOggi(pr) != null ? 1 : 0),
+                      admin: g.account.admin,
+                      onScelta: _voceMenu,
+                    ),
                   ),
                 ]),
               ),
@@ -880,9 +889,10 @@ class _SchermataHomeState extends State<SchermataHome> {
 /// Il menu a tendina in alto: Posta (col pallino delle novità), Profilo, Classifica, Amici, Impostazioni.
 class _Menu extends StatelessWidget {
   final int posta;
+  final bool novita;
   final bool admin;
   final void Function(String) onScelta;
-  const _Menu({required this.posta, required this.admin, required this.onScelta});
+  const _Menu({required this.novita, required this.posta, required this.admin, required this.onScelta});
   @override
   Widget build(BuildContext context) {
     PopupMenuItem<String> voce(String v, IconData i, String t, {int badge = 0}) => PopupMenuItem(
@@ -907,7 +917,7 @@ class _Menu extends StatelessWidget {
         voce('ruota', Icons.stars_outlined, tr('Ruota delle stelle')),
         voce('classifica', Icons.leaderboard_outlined, tr('Classifica')),
         voce('amici', Icons.group_outlined, tr('Amici')),
-        voce('impostazioni', Icons.settings_outlined, tr('Impostazioni')),
+        voce('impostazioni', Icons.settings_outlined, tr('Impostazioni'), badge: novita ? 1 : 0),
         voce('parere', Icons.rate_review_outlined, tr('Invia un parere')),
         if (admin) voce('admin', Icons.admin_panel_settings_outlined, tr('Admin')),
       ],
@@ -922,6 +932,7 @@ class _Menu extends StatelessWidget {
           ),
           child: const Icon(Icons.menu, color: kOro),
         ),
+        if (novita) const Positioned(top: 0, left: 0, child: Badge(backgroundColor: kOro)),
         if (posta > 0) Positioned(top: -5, right: -5, child: _Pallino(posta)),
       ]),
     );

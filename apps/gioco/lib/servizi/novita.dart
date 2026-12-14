@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../versione.dart';
 import 'frase_giorno.dart';
 
 Future<List<String>> leggiNovita(
@@ -25,5 +27,55 @@ Future<List<String>> leggiNovita(
     return elenco;
   } catch (_) {
     return const [];
+  }
+}
+
+class NovitaDelGiorno {
+  final String versione;
+  final String lingua;
+  final List<String> voci;
+  NovitaDelGiorno(this.versione, this.lingua, this.voci);
+
+  String get _chiave => 'novita.viste.$lingua';
+  String get _firma => jsonEncode([versione, voci]);
+
+  bool daVedere(SharedPreferences prefs) =>
+      voci.isNotEmpty && prefs.getString(_chiave) != _firma;
+
+  Future<void> segnaViste(SharedPreferences prefs) async {
+    if (!daVedere(prefs)) return;
+    try {
+      await prefs.setString(_chiave, _firma);
+    } catch (_) {
+      // La lettura resta disponibile anche se il dispositivo non salva.
+    }
+  }
+}
+
+/// Una sola richiesta per home e impostazioni, anche se ancora in corso.
+class LettoreNovita {
+  final LetturaPubblica get;
+  final Future<String?> Function() versione;
+  LettoreNovita(this.get, {Future<String?> Function()? installata})
+      : versione = installata ??
+            (() async => (await VersioneApp.installata)?.versione);
+
+  (String, String)? _giorno;
+  Future<NovitaDelGiorno?>? _lettura;
+
+  Future<NovitaDelGiorno?> carica(String lingua, DateTime ora) {
+    final giorno = (lingua, dataRoma(ora));
+    if (giorno != _giorno || _lettura == null) {
+      _giorno = giorno;
+      _lettura = _leggi(lingua);
+    }
+    return _lettura!;
+  }
+
+  Future<NovitaDelGiorno?> _leggi(String lingua) async {
+    final v = await versione();
+    final voci = await leggiNovita(get, v, lingua);
+    if (v == null || voci.isEmpty) return null;
+    return NovitaDelGiorno(v, lingua, voci);
   }
 }

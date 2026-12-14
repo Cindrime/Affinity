@@ -5,7 +5,6 @@ import '../servizi/aspetto_remoto.dart';
 import '../servizi/dati_account.dart';
 import '../servizi/notifiche.dart';
 import '../servizi/novita.dart';
-import '../versione.dart';
 import '../widget/frase_giorno.dart';
 import 'novita.dart';
 import 'dart:async';
@@ -28,12 +27,18 @@ import '../widget/pannello_account.dart';
 /// Idea 96, 76, 79: suoni, vibrazioni, musica ambient e la notifica giornaliera.
 class SchermataImpostazioni extends StatefulWidget {
   final Gioco gioco;
-  const SchermataImpostazioni({super.key, required this.gioco});
+  final LettoreNovita? novita;
+  const SchermataImpostazioni({super.key, required this.gioco, this.novita});
   @override
   State<SchermataImpostazioni> createState() => _SchermataImpostazioniState();
 }
 
 class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
+  late final _novita = widget.novita ?? LettoreNovita((via) async {
+    final r = await widget.gioco.server.get(via, attesa: const Duration(seconds: 6));
+    return (stato: r.statusCode, dati: r.bodyBytes);
+  });
+
 
   bool _esportazione = false;
 
@@ -315,17 +320,23 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                       }
                     },
                   ),
-                  ContenutoDelGiorno<List<String>>(
-                    carica: (lingua, _) async => leggiNovita((via) async {
-                      final r = await widget.gioco.server.get(via, attesa: const Duration(seconds: 6));
-                      return (stato: r.statusCode, dati: r.bodyBytes);
-                    }, (await VersioneApp.installata)?.versione, lingua),
-                    builder: (voci) => voci == null || voci.isEmpty ? const SizedBox.shrink() : ListTile(
-                      leading: const Icon(Icons.newspaper, color: kOro),
+                  ContenutoDelGiorno<NovitaDelGiorno>(
+                    carica: _novita.carica,
+                    builder: (n) => n == null ? const SizedBox.shrink() : ListTile(
+                      leading: Badge(
+                        isLabelVisible: n.daVedere(widget.gioco.prefs),
+                        backgroundColor: kOro,
+                        child: const Icon(Icons.newspaper, color: kOro),
+                      ),
                       title: Text(tr('Novità'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
                       trailing: const Icon(Icons.chevron_right, color: kOroChiaro),
-                      onTap: () => Navigator.push(context, MaterialPageRoute(
-                        builder: (_) => SchermataNovita(voci: voci))),
+                      onTap: () async {
+                        final pagina = Navigator.push(context, MaterialPageRoute(
+                          builder: (_) => SchermataNovita(voci: n.voci)));
+                        await n.segnaViste(widget.gioco.prefs);
+                        if (mounted) setState(() {});
+                        await pagina;
+                      },
                     ),
                   ),
                   ListTile(
