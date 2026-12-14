@@ -76,9 +76,43 @@ def parole_note():
                 noti.add(str(e["parola"]).lower()); noti.update(str(f).lower() for f in e.get("forme") or [])
     except Exception as ex:
         log(f"revisione del catalogo non letta ({ex})")
+    # enigmi già sul server: approvati e in coda «Da approvare» (anche quelli v2 fatti sulle A100/A6000)
+    for percorso in ("/api/enigmi?approvati=1", "/api/enigmi"):
+        try:
+            for e in server("GET", percorso).get("enigmi", []):
+                if e.get("parola"):
+                    noti.add(str(e["parola"]).lower())
+        except Exception as ex:
+            log(f"enigmi del server non letti ({percorso}: {ex})")
     if os.path.exists("provate.txt"):
         noti.update(w.strip() for w in open("provate.txt") if w.strip())
     return noti
+
+
+ELENCO = os.environ.get("CREA_ELENCO", os.path.join(QUI, "parole_nuove.json"))  # elenco di Andrei (strumenti/enigmi_nuovi)
+
+
+def dall_elenco(n, richiesta, noti):
+    """Prima le parole dell'elenco di Andrei (come la produzione v2 su A100/A6000): concrete prima, astratte (0-31) per ultime."""
+    try:
+        voci = json.load(open(ELENCO))["parole"]
+    except Exception:
+        return []
+    voci = voci[32:] + voci[:32]
+    out = []
+    for v in voci:
+        it = str(v.get("parole", {}).get("it") or "").lower()
+        if not it or it in noti or not all(v["parole"].get(l) for l in LINGUE):
+            continue
+        if richiesta.get("categoria") and richiesta["categoria"].lower() not in (str(v.get("categoria", "")).lower(), *[str(t).lower() for t in v.get("temi") or []]):
+            continue
+        out.append(v); noti.add(it)
+        if len(out) >= n:
+            break
+    if out:
+        with open("provate.txt", "a") as f:
+            f.write("".join(str(v["parole"]["it"]).lower() + "\n" for v in out))
+    return out
 
 
 SCEGLI = """Sei Mira e scegli parole per Allusive, un gioco in cui si indovina una parola nascosta da 5 indizi.
@@ -91,6 +125,9 @@ Rispondi SOLO con JSON: {{"parole": [{{"it": "...", "en": "...", "es": "...", "p
 
 
 def scegli(n, richiesta, noti):
+    voci = dall_elenco(n, richiesta, noti)
+    if voci:
+        return voci
     cat = ""
     if richiesta.get("categoria"):
         cat = " della categoria «" + richiesta["categoria"] + "»" + (" / «" + richiesta["sottocategoria"] + "»" if richiesta.get("sottocategoria") else "")
