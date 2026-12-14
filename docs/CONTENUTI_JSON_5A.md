@@ -122,3 +122,13 @@ Prima di consentire il download, il server verifica la descrizione delle due par
 | [`eco/traguardi_posta_5a.json`](../eco/traguardi_posta_5a.json) | Server, versione 1 e struttura |
 
 [Prove sui contenuti](../test/contenuti_versionati_5a.test.mjs) · [Prove sui 19 cataloghi del server](../test/cataloghi_lotti_5a.test.mjs) · [Lettore del gioco](../apps/gioco/lib/servizi/versione_catalogo.dart)
+
+## Dati usati solo nelle prove
+
+Questi tre file non hanno un lettore in produzione. Una versione diversa da 1 o assente fa fallire la prova indicata. Il gioco non carica questi dati e non richiede un valore di ripiego.
+
+| File | Prova e contenuto verificato |
+|---|---|
+| [`eco/errori_client_5a.json`](../eco/errori_client_5a.json) | [Rete e server](../test/errori_client_5a.test.mjs), sei lingue, massimo 80 caratteri |
+| [`eco/messaggi_sistema_5a.json`](../eco/messaggi_sistema_5a.json) | [Tre messaggi](../test/messaggi_sistema_5a.test.mjs), sei lingue, massimo 90 caratteri |
+| [`test/esempi6.json`](../test/esempi6.json) | [Giocatore di prova](../test/r15_6a.test.mjs), eventi, badge e soglia della serie |
