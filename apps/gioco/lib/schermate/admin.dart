@@ -331,7 +331,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
             const SizedBox(width: 8),
             Expanded(child: Text(widget.dettaglio ? _nomi[indice] : 'Centro di controllo', style: serif(21, color: kOroTitolo))),
             if (!widget.dettaglio)
-              const Padding(padding: EdgeInsets.only(right: 4), child: Text('ADMIN', style: TextStyle(color: kCiano, letterSpacing: 1.5, fontSize: 10, fontWeight: FontWeight.w900))),
+              const Padding(padding: EdgeInsets.only(right: 4), child: Text('ADMIN', style: TextStyle(color: kCiano, letterSpacing: 1.5, fontSize: Scala.minima, fontWeight: FontWeight.w900))),
           ])),
         ),
         if (widget.dettaglio)
@@ -3487,7 +3487,7 @@ class _PagellaState extends State<_Pagella> with AutomaticKeepAliveClientMixin {
                       ),
                       const SizedBox(height: 4),
                       Text('s${'${x['settimana']}'.split('-').last}', style: const TextStyle(color: kSmorto, fontSize: 11)),
-                      Text('${n(x, 'creati')} · ${n(x, 'errori')}', style: const TextStyle(color: kSmorto, fontSize: 10.5)),
+                      Text('${n(x, 'creati')} · ${n(x, 'errori')}', style: const TextStyle(color: kSmorto, fontSize: Scala.minima)),
                     ]),
                   ),
               ]),

@@ -204,7 +204,7 @@ class LibroCaso extends StatelessWidget {
                                                 borderRadius: BorderRadius.vertical(bottom: Radius.circular(6)),
                                                 boxShadow: [BoxShadow(color: Color(0x88000000), blurRadius: 6, offset: Offset(0, 2))]),
                                             child: Text(nastro!.toUpperCase(),
-                                                style: const TextStyle(color: Color(0xFF2A1B10), fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: .8)))),
+                                                style: const TextStyle(color: Color(0xFF2A1B10), fontSize: Scala.minima, fontWeight: FontWeight.w900, letterSpacing: .8)))),
                                   if (letto)
                                     Positioned(
                                         right: 6,

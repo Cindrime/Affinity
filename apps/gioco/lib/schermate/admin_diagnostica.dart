@@ -136,7 +136,7 @@ class ColpoDOcchio extends StatelessWidget {
             ),
             child: Text(_parola(e),
                 textAlign: TextAlign.center,
-                style: TextStyle(color: _colore(e), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .8)),
+                style: TextStyle(color: _colore(e), fontSize: Scala.minima, fontWeight: FontWeight.w900, letterSpacing: .8)),
           ),
           const SizedBox(width: 10),
           Expanded(child: Text(testo, style: const TextStyle(color: kTesto, fontSize: 14, height: 1.3))),
@@ -259,7 +259,7 @@ class PannelloNuoviGiocatori extends StatelessWidget {
                 child: Text(x,
                     textAlign: k == 0 ? TextAlign.left : TextAlign.center,
                     style: testa
-                        ? const TextStyle(color: kOro, fontSize: 10.5, fontWeight: FontWeight.w800, height: 1.15)
+                        ? const TextStyle(color: kOro, fontSize: Scala.minima, fontWeight: FontWeight.w800, height: 1.15)
                         : TextStyle(color: x == '—' ? kSmorto.withValues(alpha: .6) : kTesto, fontSize: 13, fontFeatures: const [FontFeature.tabularFigures()])),
               ),
           ],

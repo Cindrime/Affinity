@@ -168,7 +168,7 @@ class _AdminInterruttoriState extends State<AdminInterruttori> {
           border: Border.all(color: (acceso ? const Color(0xFF8FE5BE) : kSmorto).withValues(alpha: .6)),
         ),
         child: Text(acceso ? 'ACCESO' : 'SPENTO',
-            style: TextStyle(color: acceso ? const Color(0xFF8FE5BE) : kSmorto, fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: 1)),
+            style: TextStyle(color: acceso ? const Color(0xFF8FE5BE) : kSmorto, fontSize: Scala.minima, fontWeight: FontWeight.w900, letterSpacing: 1)),
       );
 
   Widget _riga(Map<String, dynamic> v) {
