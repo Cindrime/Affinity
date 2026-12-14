@@ -301,7 +301,7 @@ class _InvitoOspiteState extends State<InvitoOspite> {
             Row(children: [
               Expanded(child: Text(testo, style: const TextStyle(color: kTesto, fontSize: 16))),
               IconButton(
-                tooltip: tr('Chiudi'), icon: const Icon(Icons.close, color: kOroChiaro),
+                tooltip: tr('Chiudi'), icon: const Icon(Icons.close_rounded, color: kOroChiaro),
                 onPressed: () async {
                   setState(() => _chiuso = true);
                   try {
