@@ -657,7 +657,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
       on FormatException { widget.gioco.prefs.remove(_chiaveInvio); }
     }
     _aggiorna();
-    _timer = Timer.periodic(const Duration(seconds: 4), (_) { if (Ritmo.inPrimoPiano) _aggiorna(); });
+    _timer = Timer.periodic(const Duration(seconds: 4), (_) { if (Ritmo.inPrimoPiano && ModalRoute.isCurrentOf(context) == true) _aggiorna(); });
   }
 
   @override
@@ -1372,7 +1372,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
         title: Text(t?['mondiale'] == true ? tr('Torneo mondiale') : t?['finaleCircuito'] == true ? tr('Finale del circuito') : tr('Torneo'), style: serif(21)),
         actions: [if (t != null && t['iscritto'] == true && (t['stato'] == 'iscrizioni' || t['stato'] == 'in_corso')) TextButton(onPressed: _occupato ? null : _esci, child: Text(tr('Esci')))],
       ),
-      body: Cosmo(scena: 'torneo', child: t == null
+      body: Cosmo(scena: 'torneo', child: SafeArea(top: false, child: t == null
           ? Center(child: _errore != null
               ? SingleChildScrollView(child: ErroreCaricamento(_errore!, riprova: _aggiorna))
               : Text(tr('Caricamento…'), style: const TextStyle(color: kTesto)))
@@ -1387,7 +1387,7 @@ class _SchermataTorneoOnlineState extends State<SchermataTorneoOnline> {
                 for (final w in switch (_scheda) { 0 => _schedaGioca(t), 1 => _schedaClassifica(t), _ => _schedaRegole(t) })
                   Padding(padding: const EdgeInsets.only(bottom: 12), child: w),
               ],
-            ])),
+            ]))),
     );
   }
 }
