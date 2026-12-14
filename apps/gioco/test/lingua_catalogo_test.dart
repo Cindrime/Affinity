@@ -24,7 +24,7 @@ print(json.dumps(sorted(frasi_del_codice())))
   final campi = RegExp(r'\{\w+\}');
   List<String> segnaposti(String s) =>
       campi.allMatches(s).map((m) => m[0]!).toList()..sort();
-  for (final lingua in ['en', 'es', 'fr', 'de']) {
+  for (final lingua in ['en', 'es', 'fr', 'de', 'pt']) {
     test('Catalogo $lingua, copertura italiana e segnaposti', () {
       final dati =
           jsonDecode(File('assets/lingue/$lingua.json').readAsStringSync())
