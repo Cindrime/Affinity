@@ -19,13 +19,14 @@ LLAMA_DIR=${MIRA_LLAMA_DIR:-/workspace/affinita_mira}
 LLAMA_ARGS=${MIRA_LLAMA_ARGS:-"-m modello/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 999 --host 127.0.0.1 --port 8098 -c 49152 --parallel 3 -fa on --jinja"}
 
 cd "$DIR" || exit 1
+# il lucchetto resta solo a questo processo: i figli (Mira, crea_ora, sleep) lo chiudono con 9>&-
 exec 9>"$DIR/.servizio.lock"
 flock -n 9 || exit 0
 log() { echo "$(date '+%F %T') $*" >> "$DIR/servizio.log"; }
 
 aggiorna() {
   for f in crea_ora_mira.py enigmi_v2.py enigmi_v3.py enigmi_v3_config.json mira_enigmi_servizio.sh; do
-    curl -fsSL -m 60 -o "$f.nuovo" "$FONTE/$f?t=$(date +%s)" || { rm -f "$f.nuovo"; continue; }
+    curl -fsSL -m 60 -o "$f.nuovo" "$FONTE/$f?t=$(date +%s)" 9>&- || { rm -f "$f.nuovo"; continue; }
     case $f in
       *.py) python3 -m py_compile "$f.nuovo" 2>/dev/null ;;
       *.json) python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$f.nuovo" 2>/dev/null ;;
@@ -46,13 +47,13 @@ ultimo=$(date +%s)
 while true; do
   if ! llama_vivo; then
     log "Mira (llama-server 8098) non c'è: la avvio"
-    (cd "$LLAMA_DIR" && setsid -f sh -c "exec llama.cpp/build/bin/llama-server $LLAMA_ARGS >> $DIR/llama8098.log 2>&1")
-    sleep 60
+    (cd "$LLAMA_DIR" && setsid -f sh -c "exec llama.cpp/build/bin/llama-server $LLAMA_ARGS >> $DIR/llama8098.log 2>&1" 9>&-)
+    sleep 60 9>&-
   fi
   if ! ascolto_vivo; then
     log "crea_ora_mira.py non c'è: lo avvio"
-    setsid -f sh -c "cd $DIR && exec python3 crea_ora_mira.py >> ascolto.log 2>&1"
+    setsid -f sh -c "cd $DIR && exec python3 crea_ora_mira.py >> ascolto.log 2>&1" 9>&-
   fi
   if [ $(( $(date +%s) - ultimo )) -ge 3600 ]; then aggiorna; ultimo=$(date +%s); fi
-  sleep 30
+  sleep 30 9>&-
 done
