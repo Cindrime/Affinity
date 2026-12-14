@@ -51,6 +51,8 @@ dependencies:
   in_app_review: ^2.0.12
   # foto della schermata facoltativa in «Invia un parere» · BSD-3 (flutter.dev)
   image_picker: ^1.1.2
+  # scelta del file JSON da importare nel pannello admin · MIT
+  file_picker: ^8.1.7
 dev_dependencies:
   integration_test:
     sdk: flutter
