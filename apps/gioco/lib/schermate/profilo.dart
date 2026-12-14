@@ -244,12 +244,18 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                               behavior: HitTestBehavior.opaque,
                               child: ConstrainedBox(
                                 constraints: const BoxConstraints(minHeight: 48),
-                                child: Row(children: [
-                                  Flexible(
-                                      child: Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'),
-                                          overflow: TextOverflow.ellipsis, style: serif(24, spacing: .02))),
-                                  const SizedBox(width: 6),
-                                  Icon(g.account.registrato ? Icons.edit_outlined : Icons.person_add_alt, size: 16, color: kSmorto),
+                                child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                  Row(children: [
+                                    Flexible(
+                                        child: Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'),
+                                            overflow: TextOverflow.ellipsis, style: serif(24, spacing: .02))),
+                                    const SizedBox(width: 6),
+                                    Icon(g.account.registrato ? Icons.edit_outlined : Icons.person_add_alt, size: 16, color: kSmorto),
+                                  ]),
+                                  if (!g.account.registrato)
+                                    ExcludeSemantics(child: Text(tr('Accedi o crea account'),
+                                        style: const TextStyle(color: kCiano, fontSize: 13))),
                                 ]),
                               ),
                             ),
