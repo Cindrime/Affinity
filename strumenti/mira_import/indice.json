@@ -3,5 +3,9 @@
  "enigmi": [
   "2026-12-14_h200_prova.json",
   "2026-12-14_b300_prova.json"
+ ],
+ "_leggimi_traduzioni": "Traduzioni di Mira degli enigmi già approvati (strumenti/mira_import/traduzioni/): ogni file entra una volta, le lingue si aggiungono all'enigma che resta approvato. Aggiungere qui il nome del file.",
+ "traduzioni": [
+  "2026-12-14_b300.json"
  ]
 }

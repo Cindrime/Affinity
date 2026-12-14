@@ -48,6 +48,7 @@ import {giorniSessione} from './eco/durata_sessioni.js';
 import {pagina as paginaLista} from "./eco/pagine_5a.js";
 import * as Fasce from "./eco/fasce_tornei.js";
 import * as Interruttori from "./eco/interruttori.js";
+import * as TraduzioniEnigmi from "./eco/traduzioni_enigmi.js";
 import { conta, piazzamento, rapportoBadge } from "./eco/badge_6a.js";
 import { quadro, pannello } from './eco/nuovi.js';
 import * as Rivali from "./eco/rivali.js";
@@ -110,7 +111,7 @@ const ROTTE_POD = new Set([
   "/api/aehtra/dati-esito", "/api/aehtra/dati-elenco", "/api/aehtra/dati-scarica", "/api/aehtra/lotto-progresso", "/api/aehtra/lotto-stato", "/api/aehtra/chat",
   "/api/categorie-proposte", "/api/diario", "/api/diario-dati", "/api/difficolta", "/api/enigmi", "/api/enigmi-amati",
   "/api/enigmi-categoria", "/api/enigmi-crea-ora", "/api/enigmi-da-rivedere", "/api/enigmi-rivisto", "/api/espansioni-richieste", "/api/fb/eventi", "/api/lezioni",
-  "/api/casi", "/api/casi-da-rivedere", "/api/casi-rivisto", "/api/casi-lingua", "/api/produzione-mira", "/api/affinita/mira-da-giudicare",
+  "/api/enigmi-da-tradurre", "/api/enigmi-lingue", "/api/casi", "/api/casi-da-rivedere", "/api/casi-rivisto", "/api/casi-lingua", "/api/produzione-mira", "/api/affinita/mira-da-giudicare",
 ]);
 // Traduzioni dei casi Detective fatte a mano (contenuti/casi-lingue.json), tenute in memoria 10 minuti.
 let _traduzioniCasi = null, _quandoTraduzioni = 0;
@@ -1629,6 +1630,32 @@ export class Raccolta extends DurableObject {
     }
     // Interruttore «Importa file JSON» (pannello admin, acceso di default)
     if (pth === "/api/ricerca-enigmi-attiva") return Response.json({ attivo: ((await this.ctx.storage.get("cfg:ricerca-enigmi:v1")) || {}).attivo !== false });
+    // Traduzioni di Mira degli enigmi approvati solo in italiano (14/12/2026, eco/traduzioni_enigmi.js)
+    if (pth === "/api/enigmi-da-tradurre" || pth === "/api/enigmi-lingue" || pth === "/api/enigmi-traduzioni" || pth === "/api/enigmi-traduzioni-togli" || pth === "/api/enigmi-traduzioni-rivedi") {
+      const st = this.ctx.storage;
+      const attivo = ((await st.get("cfg:traduzioni-enigmi:v1")) || {}).attivo !== false;
+      if (pth === "/api/enigmi-traduzioni") return Response.json({ attivo, ...(await TraduzioniEnigmi.riepilogo(st)) });
+      let b = {};
+      if (req.method === "POST") { try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); } }
+      if (pth === "/api/enigmi-traduzioni-rivedi") {
+        if (req.method !== "POST") return Response.json({ errore: "metodo" }, { status: 405 });
+        const r = await TraduzioniEnigmi.rivedi(st, b);
+        return Response.json(r, { status: r.status || 200 });
+      }
+      if (pth === "/api/enigmi-traduzioni-togli") {
+        if (req.method !== "POST") return Response.json({ errore: "metodo" }, { status: 405 });
+        const r = await TraduzioniEnigmi.togli(st, b);
+        return Response.json(r, { status: r.status || 200 });
+      }
+      if (!attivo) return Response.json({ errore: "Traduzioni di Mira spente dal pannello admin.", spento: true, enigmi: [] }, { status: req.method === "POST" ? 403 : 200 });
+      if (pth === "/api/enigmi-da-tradurre") {
+        const qs = new URL(req.url).searchParams;
+        return Response.json({ enigmi: await TraduzioniEnigmi.daTradurre(st, { riprova: qs.get("riprova") === "1", limite: +(qs.get("limite") || 2000) }) });
+      }
+      if (req.method !== "POST") return Response.json({ errore: "metodo" }, { status: 405 });
+      const r = await TraduzioniEnigmi.aggiungi(st, b);
+      return Response.json(r, { status: r.status || 200 });
+    }
     if (pth === "/api/import-json-attivo") return Response.json({ attivo: ((await this.ctx.storage.get("cfg:import-json:v1")) || {}).attivo !== false });
     // File di Mira già importati da soli (strumenti/mira_import, 14/12/2026): uno per nome, così non si rimandano.
     if (pth === "/api/mira-import-stato") {
@@ -7013,6 +7040,34 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (req.method === "POST") return rac0.fetch(new Request("https://x/api/eco-int/crea-ora-fatto", { method: "POST", body: await req.text(), headers: { "x-admin": TOKEN } }));
       return rac0.fetch(new Request("https://x/api/eco-int/crea-ora-prendi", { method: "POST", body: "{}", headers: { "x-admin": TOKEN } }));
     }
+    if (u.pathname === "/api/enigmi-da-tradurre" || u.pathname === "/api/enigmi-lingue") {
+      // traduzioni di Mira (14/12/2026): solo col token (pod o admin)
+      if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
+      const stub = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
+      return stub.fetch(new Request("https://x" + u.pathname + u.search, { method: req.method, body: req.method === "POST" ? await req.text() : undefined }));
+    }
+    if (u.pathname === "/api/admin/traduzioni") {
+      // pagina web dell'admin: numeri per lingua, ultime traduzioni con «togli», lingue non riuscite
+      if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
+      const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
+      let avviso = "";
+      if (req.method === "POST") {
+        const f = await req.formData();
+        const azione = String(f.get("azione") || "");
+        if (azione === "va_bene" || azione === "modifica") {
+          // «i peggiori li rivedo io» (Andrei 14/12/2026): va bene così, oppure indizi italiani corretti da lui
+          const indizi = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => f.get("indizio" + i)).filter((x) => x !== null).map(String);
+          const r = await (await rac.fetch(new Request("https://x/api/enigmi-traduzioni-rivedi", { method: "POST", body: JSON.stringify({ id: String(f.get("id") || ""), azione, indizi, chi: "admin web" }) }))).json();
+          avviso = r.ok ? (azione === "va_bene" ? "Tenuto così: " : "Indizi salvati, si ritraduce al prossimo giro: ") + f.get("id") + "." : "Errore: " + (r.errore || "sconosciuto");
+          if (r.ok) registraAzioneAdmin(rac, ctx, "admin web", (azione === "va_bene" ? "traduzioni: tenuto così " : "traduzioni: indizi corretti ") + f.get("id"));
+        } else {
+          const r = await (await rac.fetch(new Request("https://x/api/enigmi-traduzioni-togli", { method: "POST", body: JSON.stringify({ id: String(f.get("id") || ""), lingua: String(f.get("lingua") || ""), chi: "admin web" }) }))).json();
+          avviso = r.ok ? "Lingua " + f.get("lingua") + " tolta da " + f.get("id") + "." : "Errore: " + (r.errore || "sconosciuto");
+        }
+      }
+      const r = await (await rac.fetch(new Request("https://x/api/enigmi-traduzioni"))).json();
+      return new Response(TraduzioniEnigmi.pagina(r, TOKEN, avviso), { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY" } });
+    }
     if (u.pathname === "/api/enigmi-da-rivedere" || u.pathname === "/api/enigmi-rivisto") {
       if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
       const stub = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
@@ -8476,6 +8531,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         '<a href="/api/admin/accessi-admin?k='+encodeURIComponent(TOKEN)+'">Ultimi accessi</a>' +
         '<a href="/api/admin/modalita-settimana?k='+encodeURIComponent(TOKEN)+'">Modalità della settimana</a>' +
         '<a href="/api/admin/enigma-consigliato?k='+encodeURIComponent(TOKEN)+'">Enigma consigliato</a>' +
+        '<a style="color:#ffefc9" href="/api/admin/traduzioni?k='+encodeURIComponent(TOKEN)+'">Traduzioni degli enigmi</a>' +
         '<a href="/api/admin/durata-sessioni?k='+encodeURIComponent(TOKEN)+'">Durata sessioni</a>' +
         '<a href="/api/admin/silenzio?k='+encodeURIComponent(TOKEN)+'">Silenzio notturno</a>' +
         "<a style=\"color:#ffefc9\" href=\"/api/admin/eventi?k=" + encodeURIComponent(TOKEN) + "\">Calendario eventi</a>" +
@@ -8578,6 +8634,32 @@ export async function importaMira(env) {
     await rac.fetch(new Request("https://x/api/mira-import-stato?nome=" + encodeURIComponent("enigmi/" + nome), { method: "POST", body: JSON.stringify(riassunto) }));
     await rac.fetch(new Request("https://x/api/aehtra/log-azione", { method: "POST", body: JSON.stringify({ chi: "Mira", azione: "import automatico " + nome + ": " + esito.salvati + " salvati, " + esito.scartati.length + " scartati" }) })).catch(() => {});
     esiti.push({ nome, ...riassunto });
+  }
+  // Traduzioni di Mira degli enigmi approvati (14/12/2026): strumenti/mira_import/traduzioni/<file>.json =
+  // [{ id, lingue: { en: {accettate, indizi, spiegazioni?} … }, fallite: { de: "motivo" } }]. Entrano come lingue nuove
+  // dell'enigma già approvato (eco/traduzioni_enigmi.js). Con l'interruttore spento il file resta da importare.
+  for (const nome of (indice.traduzioni || []).slice(0, 40)) {
+    if (!/^[\w.-]+\.json$/.test(nome)) continue;
+    const chiave = "traduzioni/" + nome;
+    const stato = await (await rac.fetch(new Request("https://x/api/mira-import-stato?nome=" + encodeURIComponent(chiave)))).json();
+    if (stato.fatto) continue;
+    const f = await env.ASSETS.fetch(new Request("https://x/strumenti/mira_import/traduzioni/" + nome));
+    if (!f.ok) continue;
+    const dati = await f.json().catch(() => null);
+    if (!Array.isArray(dati)) continue;
+    let enigmi = 0, lingue = 0, fallite = 0, spento = false;
+    for (const x of dati) {
+      if (!x || typeof x !== "object") continue;
+      const r = await rac.fetch(new Request("https://x/api/enigmi-lingue", { method: "POST", body: JSON.stringify({ id: x.id, lingue: x.lingue || {}, fallite: x.fallite || {}, chi: "Mira" }) }));
+      const j = await r.json().catch(() => ({}));
+      if (j.spento) { spento = true; break; }
+      if (j.ok) { enigmi++; lingue += (j.aggiunte || []).length; fallite += Object.keys(x.fallite || {}).length; }
+    }
+    if (spento) break;
+    const riassunto = { quando: new Date().toISOString(), ricevuti: dati.length, enigmi, lingue, fallite };
+    await rac.fetch(new Request("https://x/api/mira-import-stato?nome=" + encodeURIComponent(chiave), { method: "POST", body: JSON.stringify(riassunto) }));
+    await rac.fetch(new Request("https://x/api/aehtra/log-azione", { method: "POST", body: JSON.stringify({ chi: "Mira", azione: "traduzioni " + nome + ": " + lingue + " lingue aggiunte a " + enigmi + " enigmi, " + fallite + " non riuscite" }) })).catch(() => {});
+    esiti.push({ nome: chiave, ...riassunto });
   }
   return esiti;
 }
