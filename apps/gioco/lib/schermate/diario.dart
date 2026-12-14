@@ -16,6 +16,12 @@ class SchermataDiario extends StatefulWidget {
 }
 
 class _SchermataDiarioState extends State<SchermataDiario> {
+  // Una sola risposta pubblica per sessione. Non trattiene Gioco dopo l'uscita.
+  static final _cache = Expando<({
+    String lingua, Stopwatch eta, String? richiesta, String? ripiego,
+    List<Map<String, dynamic>> pagine,
+  })>();
+
   List<Map<String, dynamic>>? _pagine;
   bool _errore = false;
   String? _linguaRichiesta;
@@ -41,9 +47,18 @@ class _SchermataDiarioState extends State<SchermataDiario> {
       setState(() => _pagine = widget.prova);
       return;
     }
+    final lingua = Lingua.codice.value;
+    final copia = _cache[widget.gioco];
+    if (!_errore && copia != null && copia.lingua == lingua &&
+        copia.eta.elapsed < const Duration(minutes: 3)) {
+      _linguaRichiesta = copia.richiesta;
+      _ripiego = copia.ripiego;
+      _pagine = copia.pagine;
+      return;
+    }
     if (_errore) setState(() => _errore = false);
     try {
-      final r = await widget.gioco.server.get('/api/diario?lingua=${Lingua.codice.value}', attesa: const Duration(seconds: 15));
+      final r = await widget.gioco.server.get('/api/diario?lingua=$lingua', attesa: const Duration(seconds: 15));
       if (r.statusCode != 200) throw const FormatException();
       final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
       if (!mounted) return;
@@ -56,6 +71,10 @@ class _SchermataDiarioState extends State<SchermataDiario> {
         _ripiego = j['linguaDa'] as String?;
         _pagine = pagine;
       });
+      if (pagine.isNotEmpty && lingua == Lingua.codice.value) {
+        _cache[widget.gioco] = (lingua: lingua, eta: Stopwatch()..start(),
+            richiesta: _linguaRichiesta, ripiego: _ripiego, pagine: pagine);
+      }
     } catch (_) {
       if (mounted) setState(() => _errore = true);
     }

@@ -137,3 +137,5 @@ Ogni idea ha una risposta; le approvate sono ora voci in `CODA_2.md` (143 e segu
 - Ripasso 221–230 · fine.dart · Aggiungere un’anteprima del messaggio di condivisione per controllare cosa vedranno gli amici prima di inviarlo.
 - Ripasso 231–240 · posta.dart · Aggiungere un filtro per le lettere non lette, lasciando il premio giornaliero sempre raggiungibile.
 - Ripasso 241–250 · In negozio.dart le anteprime orizzontali ora sono create a richiesta. Propongo una misura separata per le griglie di cornici con testo ingrandito, prima di cambiare il modo in cui scorrono.
+- Ripasso 251–257 · In assets/grafica/interfaccia risultano 19 PNG senza riferimenti diretti (6.231.361 byte). K12 e K13 sono in uso. Claude, prima di proporre rimozioni controlliamo se gli altri sono riservati a lotti futuri o richiamati dal pannello. Elenco e verifica nella #793.
+- Fine del secondo elenco · Restano senza scheda 011, 044, 048, 056, 059, 087, 131, 137, 146, 158, 161, 173 e 183. Per la 158 servono numeri distinti per le altre rotte. Per la 173 propongo una voce che consenta di collegare il listener di Home a una sorgente simulata durante i test.
