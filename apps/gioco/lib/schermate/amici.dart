@@ -402,11 +402,8 @@ class _SchermataAmiciState extends State<SchermataAmici> {
           ? ErroreCaricamento(_erroreAmici!, riprova: _aggiorna)
           : const Scheletro();
     }
-    final l = [for (final x in _amici!['amici'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
-    return RefreshIndicator(
-      color: kOro,
-      onRefresh: _aggiorna,
-      child: ListView(padding: const EdgeInsets.all(14), children: [
+    final l = _amici!['amici'] as List? ?? const [];
+    final testata = <Widget>[
         _codiceMio(_amici!['codice'] as String?),
         const SizedBox(height: 12),
         Row(children: [
@@ -475,8 +472,17 @@ class _SchermataAmiciState extends State<SchermataAmici> {
         if (l.isEmpty) StatoVuoto(arte: 'avatar',
           frase: tr('Ancora nessun amico: scambiatevi i codici!'),
           azione: tr('Aggiorna'), onTap: _aggiorna),
-        for (final a in l)
-          Container(
+    ];
+    return RefreshIndicator(
+      color: kOro,
+      onRefresh: _aggiorna,
+      child: ListView.builder(
+        padding: const EdgeInsets.all(14),
+        itemCount: testata.length + l.length,
+        itemBuilder: (_, indice) {
+          if (indice < testata.length) return testata[indice];
+          final a = l[indice - testata.length] as Map;
+          return Container(
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
             decoration: BoxDecoration(
@@ -516,8 +522,9 @@ class _SchermataAmiciState extends State<SchermataAmici> {
                 ],
               ),
             ]),
-          ),
-      ]),
+          );
+        },
+      ),
     );
   }
 
