@@ -29,7 +29,7 @@ class RiquadroAdmin extends StatelessWidget {
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: Text(titolo, style: serif(19))),
+            Expanded(child: Semantics(header: true, child: Text(titolo, style: serif(19)))),
             if (destra != null) destra!,
           ]),
           if (nota != null) ...[
@@ -153,6 +153,8 @@ class ColpoDOcchio extends StatelessWidget {
           ? 'Con meno di 10 installazioni le percentuali cambiano troppo da un giorno all’altro: le leggiamo come «pochi dati».'
           : 'Verde = va bene, giallo = da tenere d’occhio, rosso = da sistemare.',
       children: [
+        if (s == null && e == null && i == null)
+          const Text('Dati non disponibili. Aggiorna la diagnostica per riprovare.', style: TextStyle(color: kTesto)),
         if (s != null) _riga(s == 0 ? Esito.bene : Esito.attenzione, s == 0 ? 'Nessuna segnalazione da guardare' : '$s segnalazioni dei giocatori da guardare'),
         if (e != null)
           _riga(e == 0 ? Esito.bene : Esito.male,
