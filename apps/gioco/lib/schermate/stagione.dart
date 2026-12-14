@@ -119,8 +119,8 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                       ]),
               ),
             const SizedBox(height: 6),
-            Row(children: [
-              Expanded(child: Text(tr('Pass di stagione'), style: serif(18))),
+            Wrap(alignment: WrapAlignment.spaceBetween, spacing: 8, runSpacing: 6, children: [
+              Text(tr('Pass di stagione'), style: serif(18)),
               Text(tr('Livello {liv}/20 · {stagionePS} punti', {'liv': liv, 'stagionePS': pr.stagionePS}), style: const TextStyle(color: kOroChiaro, fontSize: 13)),
             ]),
             const SizedBox(height: 6),
@@ -146,34 +146,39 @@ class _SchermataStagioneState extends State<SchermataStagione> {
               mainAxisExtent: 42 + MediaQuery.textScalerOf(context).scale(48),
               children: [
                 for (var l = 1; l <= Stagioni.livelliPass; l++)
-                  GestureDetector(
-                    onTap: l <= liv && !pr.stagioneRitirati.contains(l) ? () => _ritira(l) : null,
-                    child: Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: pr.stagioneRitirati.contains(l)
-                            ? const Color(0x2266E9AE)
-                            : l <= liv
-                                ? const Color(0x44E9C88D)
-                                : const Color(0xFF15122C),
-                        border: Border.all(
-                            color: l <= liv && !pr.stagioneRitirati.contains(l)
-                                ? kOro
-                                : (l % 5 == 0 ? colore.withValues(alpha: .6) : const Color(0xFF3F3578))),
+                  Semantics(
+                    button: true,
+                    enabled: l <= liv && !pr.stagioneRitirati.contains(l),
+                    selected: pr.stagioneRitirati.contains(l),
+                    child: GestureDetector(
+                      onTap: l <= liv && !pr.stagioneRitirati.contains(l) ? () => _ritira(l) : null,
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          color: pr.stagioneRitirati.contains(l)
+                              ? const Color(0x2266E9AE)
+                              : l <= liv
+                                  ? const Color(0x44E9C88D)
+                                  : const Color(0xFF15122C),
+                          border: Border.all(
+                              color: l <= liv && !pr.stagioneRitirati.contains(l)
+                                  ? kOro
+                                  : (l % 5 == 0 ? colore.withValues(alpha: .6) : const Color(0xFF3F3578))),
+                        ),
+                        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          Text('$l', style: serif(16, spacing: 0)),
+                          const SizedBox(height: 2),
+                          if (pr.stagioneRitirati.contains(l))
+                            const Icon(Icons.check, size: 16, color: Color(0xFF7BE0A0))
+                          else if (l % 5 == 0)
+                            const IconaRicompensa(Bottino.regalo, ripiego: Icons.card_giftcard, colore: kOroChiaro, lato: 16)
+                          else
+                            const IconaRicompensa(Bottino.moneta, ripiego: Icons.toll_outlined, colore: kOroChiaro, lato: 16),
+                          Text(Stagioni.descrizionePremio(l),
+                              textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(color: kSmorto, fontSize: Scala.minima)),
+                        ]),
                       ),
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Text('$l', style: serif(16, spacing: 0)),
-                        const SizedBox(height: 2),
-                        if (pr.stagioneRitirati.contains(l))
-                          const Icon(Icons.check, size: 16, color: Color(0xFF7BE0A0))
-                        else if (l % 5 == 0)
-                          const IconaRicompensa(Bottino.regalo, ripiego: Icons.card_giftcard, colore: kOroChiaro, lato: 16)
-                        else
-                          const IconaRicompensa(Bottino.moneta, ripiego: Icons.toll_outlined, colore: kOroChiaro, lato: 16),
-                        Text(Stagioni.descrizionePremio(l),
-                            textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(color: kSmorto, fontSize: Scala.minima)),
-                      ]),
                     ),
                   ),
               ],
