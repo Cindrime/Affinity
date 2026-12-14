@@ -26,7 +26,8 @@ def metriche():
         return g, p
     except Exception: return None, None
 gia = set(json.load(open(COD + "/gia_inviate.json")))
-parole = [w for w in json.load(open(COD + "/parole_nuove.json"))["parole"] if w not in gia]; random.seed(14); random.shuffle(parole)
+nome = lambda w: w["parole"]["it"] if isinstance(w, dict) else w
+parole = [w for w in json.load(open(COD + "/parole_nuove.json"))["parole"] if nome(w) not in gia]; random.seed(14); random.shuffle(parole)
 coda = list(parole); attivi = {}; fatti = []; k = 0; g0, p0 = metriche(); T0 = time.time()
 def lancia(w):
     global k
@@ -39,7 +40,7 @@ interrotti = []
 while True:
     ora = time.time() - T0
     while len(attivi) < N and ora < LANCIO and coda:
-        pr, d, t, w = lancia(coda.pop(0)); attivi[pr.pid] = (pr, d, t, w)
+        pr, d, t, w = lancia(coda.pop(0)); attivi[pr.pid] = (pr, d, t, nome(w))
     for pid, (pr, d, t, w) in list(attivi.items()):
         if pr.poll() is not None: fatti.append({"parola": w, "dir": d, "inizio": round(t - T0), "fine": round(time.time() - T0)}); del attivi[pid]
     if not attivi and (ora >= LANCIO or not coda): break
