@@ -21,4 +21,37 @@ void main() {
     await Posta.aggiungi(p, l);
     expect(Posta.tutte(p), isEmpty);
   });
+
+  // Bug 14/12/2026 (build 692): con la memoria del telefono ripartita da zero le lettere cancellate tornavano
+  // come NUOVA. L'elenco arriva dall'account e le toglie anche se sono già nella casella.
+  test('le cancellate arrivate dall\'account tolgono le lettere e bloccano quelle future', () async {
+    SharedPreferences.setMockInitialValues({});
+    final p = await SharedPreferences.getInstance();
+    final benvenuto = Lettera(id: 'regalo-benvenuto-v1', tipo: 'avviso', titolo: 'Un messaggio da Allusive', testo: 'x');
+    final settimana = Lettera(id: 'settimana-2026-12-14', tipo: 'settimana', titolo: 'La tua settimana', testo: 'y');
+    final daily = Lettera(id: 'regalo-daily-2026-12-14', tipo: 'avviso', titolo: 'Un messaggio da Allusive', testo: 'z');
+    await Posta.aggiungi(p, benvenuto);
+    await Posta.aggiungi(p, settimana);
+    expect(Posta.nonLette(p), 2);
+    await Posta.unisciCancellate(p, ['regalo-benvenuto-v1', 'settimana-2026-12-14', 'regalo-daily-2026-12-14']);
+    expect(Posta.tutte(p), isEmpty);
+    expect(Posta.nonLette(p), 0);
+    // la casella salvata non le tiene più
+    expect(p.getString('affinity-posta'), '[]');
+    await Posta.aggiungi(p, daily);
+    await Posta.aggiungi(p, settimana);
+    expect(Posta.tutte(p), isEmpty);
+    expect(Posta.cancellate(p), containsAll(['regalo-benvenuto-v1', 'settimana-2026-12-14', 'regalo-daily-2026-12-14']));
+    // unire di nuovo lo stesso elenco non crea doppioni
+    await Posta.unisciCancellate(p, ['regalo-benvenuto-v1']);
+    expect(p.getStringList('affinity-posta-cancellate'), hasLength(3));
+  });
+
+  test('una lettera con l\'ora del server la tiene', () async {
+    SharedPreferences.setMockInitialValues({});
+    final p = await SharedPreferences.getInstance();
+    final arrivo = DateTime.utc(2026, 12, 13, 23, 20).toLocal();
+    await Posta.aggiungi(p, Lettera(id: 'regalo-a', tipo: 'avviso', titolo: 't', testo: 'x', quando: arrivo));
+    expect(Posta.tutte(p).single.quando, arrivo);
+  });
 }

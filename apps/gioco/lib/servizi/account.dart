@@ -6,6 +6,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dati.dart';
 import 'dati_account.dart';
+import 'posta.dart';
 import 'lingua.dart';
 
 // Client ID OAuth di Google per il gioco Allusive (progetto Google Cloud/Firebase, bundle
@@ -489,6 +490,7 @@ class Account {
     if (e != null) return;
     if (j == null || j['profilo'] is! Map<String, dynamic>) return;
     _profilo(j['profilo'] as Map<String, dynamic>);
+    await _unisciCancellate(j['postaCancellate'], manda: true);
     _riprendi(j['salvataggio']);
     _economia(j['economia']);
     await _ricorda();
@@ -502,6 +504,26 @@ class Account {
     }
   }
 
+  /// Lettere della Posta cancellate: l'elenco sta anche sull'account (bug 14/12/2026, build 692: con la memoria
+  /// del telefono ripartita da zero le lettere cancellate tornavano come NUOVA con l'ora del momento).
+  /// [dalServer]: l'elenco arrivato con «io» o «regali» (null = server vecchio, non si fa nulla).
+  /// [manda]: quelle cancellate su questo telefono che il server non ha ancora (anche da prima di questa versione) partono.
+  Future<void> _unisciCancellate(Object? dalServer, {bool manda = false}) async {
+    if (dalServer is! List) return;
+    final server = {for (final x in dalServer) '$x'};
+    await Posta.unisciCancellate(_p, server);
+    if (!manda) return;
+    final mancano = [for (final x in Posta.cancellate(_p)) if (!server.contains(x)) x];
+    if (mancano.isEmpty) return;
+    await accInCoda('posta-cancellate', {'ids': mancano.length > 200 ? mancano.sublist(mancano.length - 200) : mancano});
+  }
+
+  /// Cancella una lettera della Posta: sul telefono subito, sull'account appena c'è rete.
+  Future<void> cancellaLettera(String id) async {
+    await Posta.elimina(_p, id);
+    if (registrato) await accInCoda('posta-cancellate', {'ids': [id]});
+  }
+
   /// Ritira i regali mandati dalla pagina admin (monete, cornici, titoli) e li aggiunge ai progressi.
   static const _kRitirati = 'affinity-regali-ritirati';
 
@@ -509,8 +531,10 @@ class Account {
     if (!registrato) return const [];
     final (j, e) = await _chiama('regali', null);
     if (e != null) return const [];
+    await _unisciCancellate(j!['cancellate']);
+    final tolte = Posta.cancellate(_p);
     final tutti = <Regalo>[];
-    for (final x in j!['regali'] as List? ?? const []) {
+    for (final x in j['regali'] as List? ?? const []) {
       try {
         tutti.add(Regalo.daJson(Map<String, dynamic>.from(x as Map)));
       } catch (_) {}
@@ -518,7 +542,7 @@ class Account {
     if (tutti.isEmpty) return const [];
     // regali già ritirati su questo telefono: non si danno né si mostrano una seconda volta
     final ritirati = (_p.getStringList(_kRitirati) ?? const <String>[]).toSet();
-    final nuovi = [for (final r in tutti) if (!ritirati.contains(r.id)) r];
+    final nuovi = [for (final r in tutti) if (!ritirati.contains(r.id) && !tolte.contains('regalo-${r.id}')) r];
     ritirati.addAll(nuovi.map((r) => r.id));
     await _p.setStringList(_kRitirati, ritirati.toList().length > 300 ? ritirati.toList().sublist(ritirati.length - 300) : ritirati.toList());
     // conferma subito al server (anche quelli vecchi, se la conferma precedente non era arrivata)
@@ -627,7 +651,10 @@ class Regalo {
 
   /// Monete già messe nel saldo del server: il telefono non le aggiunge una seconda volta.
   final bool accreditato;
-  const Regalo(this.id, this.monete, this.oggetto, this.messaggio, {this.gettoni = 0, this.scudi = 0, this.punti = 0, this.accreditato = false});
+
+  /// Quando il server l'ha messo in posta (null se non lo dice): la Posta mostra quest'ora, non quella del ritiro.
+  final DateTime? quando;
+  const Regalo(this.id, this.monete, this.oggetto, this.messaggio, {this.gettoni = 0, this.scudi = 0, this.punti = 0, this.accreditato = false, this.quando});
   factory Regalo.daJson(Map<String, dynamic> j) => Regalo(
         j['id'].toString(),
         (j['monete'] as num? ?? 0).toInt(),
@@ -637,5 +664,6 @@ class Regalo {
         scudi: (j['scudi'] as num? ?? 0).toInt(),
         punti: (j['punti'] as num? ?? 0).toInt(),
         accreditato: j['accreditato'] == true,
+        quando: DateTime.tryParse('${j['quando'] ?? ''}'),
       );
 }
