@@ -9,11 +9,10 @@ La selezione usa i 24 [contratti pubblici](CONTRATTI_PUBBLICI_5A.md) e tre GET p
 | Percorso | Prima richiesta | Seconda richiesta |
 |---|---:|---:|
 | `/api/daily` | 7 | 6 |
-| `/api/mappa` | 10 | 3 |
 | `/api/enigmi` | 6 | 6 |
 | `/api/categorie` | 5 | 5 |
 | `/api/difficolta` | 5 | 3 |
 | `/api/eventi` | 4 | 2 |
 | `/api/enigma-settimana` | 4 | 4 |
 
-Il limite di tre resta da raggiungere su queste sette rotte. Il test segnala ogni superamento e fallisce se una misura peggiora rispetto alla tabella o se una delle altre venti rotte supera tre. Dopo ogni ottimizzazione ridurre il tetto nel test e togliere le eccezioni rientrate nel limite.
+Il limite di tre resta da raggiungere su queste sei rotte. Il test segnala ogni superamento e fallisce se una misura peggiora rispetto alla tabella o se una delle altre ventuno rotte supera tre. Dopo ogni ottimizzazione ridurre il tetto nel test e togliere le eccezioni rientrate nel limite.

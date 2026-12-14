@@ -37,11 +37,11 @@ const percorsi = [
   'consigli-caricamento','promemoria-ospite?partite=5','versione-minima?versione=1.0.0',
 ];
 
-// Se una delle sette eccezioni migliora, abbassarne il tetto fino a tre.
+// Se una delle sei eccezioni migliora, abbassarne il tetto fino a tre.
 // Nessuna nuova rotta può superare l'obiettivo senza far fallire il test.
 const eccezioni = new Map(Object.entries({
   enigmi:[6,6], categorie:[5,5], daily:[7,6], 'enigma-settimana':[4,4],
-  difficolta:[5,3], eventi:[4,2], mappa:[10,3],
+  difficolta:[5,3], eventi:[4,2],
 }));
 
 for (const nome of percorsi) {
@@ -68,3 +68,28 @@ for (const nome of percorsi) {
     }
   });
 }
+
+test('Mappa: sette giorni distinti, soglia in cache e progresso sempre aggiornato', async t => {
+  t.mock.timers.enable({apis:['Date'], now:Date.UTC(2026,11,14,12)});
+  const a=crea(), st=a.R.ctx.storage;
+  const utenti=Array.from({length:19},(_,i)=>String(i));
+  await st.put({
+    'st:2026-12-14':{g:utenti},
+    'st:2026-12-08':{g:['0','19']},
+    'st:2026-12-07':{g:Array.from({length:110},(_,i)=>String(i))},
+    'mw:2026-51':7, 'm:prova':{c:2},
+  });
+  const conta=misura(a);
+  for(const trovate of [7,8]){
+    const prima=conta();
+    const r=await a.chiama('/api/mappa');
+    assert.equal(r.j.soglia,3);
+    assert.deepEqual(r.j.parole.prova,{c:2});
+    assert.equal(r.j.settimana.trovate,trovate);
+    assert.ok(conta()-prima<=3);
+    await st.put('mw:2026-51',8);
+    await st.delete('st:2026-12-08');
+  }
+  t.mock.timers.tick(600001);
+  assert.equal((await a.chiama('/api/mappa')).j.soglia,2);
+});

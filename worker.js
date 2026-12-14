@@ -1343,19 +1343,28 @@ export class Raccolta extends DurableObject {
   // bastano meno scoperte per accendere una parola, così la mappa non sembra vuota.
   // Giocatori diversi negli ultimi 7 giorni: meno di 20 → 2, meno di 100 → 3, poi SOGLIA_MAPPA.
   async sogliaMappa() {
-    if (this._sogliaMappa && Date.now() - this._sogliaMappa.t < 600000) return this._sogliaMappa.v;
-    const st = this.ctx.storage, chi = new Set();
+    return (await this.statisticheMappa()).soglia;
+  }
+  async statisticheMappa(conSettimana = false) {
+    const ora = Date.now(), st = this.ctx.storage;
+    const chiave = "mw:" + settimana(new Date(ora));
+    if (this._sogliaMappa && ora - this._sogliaMappa.t < 600000) {
+      return { soglia: this._sogliaMappa.v, trovate: conSettimana ? (await st.get(chiave)) || 0 : 0 };
+    }
+    const giorni = Array.from({ length: 7 }, (_, i) => "st:" + new Date(ora - i * 86400000).toISOString().slice(0, 10));
+    const dati = await st.get(conSettimana ? [...giorni, chiave] : giorni);
+    const chi = new Set();
     let anonime = 0;
-    for (let i = 0; i < 7; i++) {
-      const s = await st.get("st:" + new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
+    for (const giorno of giorni) {
+      const s = dati.get(giorno);
       if (!s) continue;
       for (const g of s.g || []) chi.add(g);
       anonime = Math.max(anonime, +s.a || 0);
     }
     const n = chi.size + Math.min(anonime, 50);
     const v = n < 20 ? 2 : n < 100 ? 3 : SOGLIA_MAPPA;
-    this._sogliaMappa = { t: Date.now(), v };
-    return v;
+    this._sogliaMappa = { t: ora, v };
+    return { soglia: v, trovate: dati.get(chiave) || 0 };
   }
   // difficoltà di tutte le parole (cache di un'ora nello storage)
   async difficolta(subito) {
@@ -1926,10 +1935,10 @@ export class Raccolta extends DurableObject {
       return Response.json({ segnalazioni: lista, enigmi });
     }
     if (pth === "/api/mappa") {
-      const st = this.ctx.storage, m = await st.list({ prefix: "m:" }), parole = {}, soglia = await this.sogliaMappa();
+      const st = this.ctx.storage, m = await st.list({ prefix: "m:" }), parole = {}, { soglia, trovate } = await this.statisticheMappa(true);
       // con la soglia abbassata, le parole che l'hanno già superata si vedono accese anche senza Scopritore
       for (const [k, v] of m) parole[k.slice(2)] = v.s ? { c: v.c, s: true, chi: v.chi || "", quando: v.quando } : v.c >= soglia ? { c: v.c, s: true, chi: "", quando: "" } : { c: v.c };
-      return Response.json({ soglia, settimana: { trovate: (await st.get("mw:" + settimana())) || 0, obiettivo: OBIETTIVO_SETTIMANA }, parole });
+      return Response.json({ soglia, settimana: { trovate, obiettivo: OBIETTIVO_SETTIMANA }, parole });
     }
     if (pth === "/api/mappa/parola") {
       const p = String(new URL(req.url).searchParams.get("p") || "").toLowerCase().trim(), v = await this.ctx.storage.get("m:" + p);
