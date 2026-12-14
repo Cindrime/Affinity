@@ -1,3 +1,4 @@
+import '../servizi/lingua.dart' show tr;
 import 'progetto_avventura.dart';
 import 'admin_aspetto.dart';
 import 'admin_copertine.dart';
@@ -456,7 +457,7 @@ class _EspansioniAdminState extends State<_EspansioniAdmin> {
         content: const Text('Surrexi userà solo enigmi già approvati e non assegnati. Il pacchetto resterà in revisione prima della pubblicazione.',
             style: TextStyle(color: kTesto)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
           TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Genera', style: TextStyle(color: kOroChiaro))),
         ],
       ),
@@ -1044,7 +1045,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
         content: const Text('Hanno superato tutti i controlli automatici. Il server li ricontrolla e salta quelli che nel frattempo sono cambiati. '
             'Hai qualche secondo per annullare.', style: TextStyle(color: kTesto, height: 1.35)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla', style: TextStyle(color: kSmorto))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
           TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Approva tutti', style: TextStyle(color: _kVerde))),
         ],
       ),
@@ -1997,7 +1998,7 @@ class _CartaEnigma extends StatelessWidget {
         if (extra.isNotEmpty) Text(extra.join(' · '), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
         if (!catalogo && e['semaforo'] is Map) _SemaforoEnigma(e: e),
         EtichettaPortata(e: e, onTap: onPortata),
-        if (onProva != null) TextButton.icon(onPressed: onProva, icon: const Icon(Icons.visibility_outlined), label: const Text('Prova alla cieca')),
+        if (onProva != null) TextButton.icon(onPressed: onProva, icon: const Icon(Icons.visibility_outlined), label: Text(tr('Prova alla cieca'))),
         // idea 10: i numeri dell'enigma (partite, quanti lo trovano, indizi e tentativi medi)
         if (e['stat'] is Map && ((e['stat'] as Map)['g'] as num? ?? 0) > 0)
           Builder(builder: (_) {
@@ -2273,7 +2274,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
             if (!admin)
               ListTile(
                 leading: const Icon(Icons.delete_forever_outlined, color: Color(0xFFFF6B6B)),
-                title: const Text('Elimina account', style: TextStyle(color: Color(0xFFFF8A8A), fontWeight: FontWeight.w700)),
+                title: Text(tr('Elimina account'), style: TextStyle(color: Color(0xFFFF8A8A), fontWeight: FontWeight.w700)),
                 subtitle: const Text('Cancella per sempre account e progressi', style: TextStyle(color: kSmorto, fontSize: 12)),
                 onTap: () => Navigator.pop(c, 'elimina-account'),
               ),
@@ -2293,7 +2294,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
           content: Text('Arriva a ${u['email']}. Il giocatore apre Allusive, tocca «Password dimenticata?» e scrive il codice e la nuova password.',
               style: const TextStyle(color: kSmorto, fontSize: 14, height: 1.35)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
             TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Manda')),
           ],
         ),
@@ -2307,7 +2308,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
           backgroundColor: const Color(0xFF1B1738),
           title: Text(admin ? 'Togliere admin a @$nick?' : 'Rendere admin @$nick?', style: const TextStyle(color: kTesto, fontSize: 17)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
             TextButton(onPressed: () => Navigator.pop(c, true), child: Text(admin ? 'Togli' : 'Rendi admin')),
           ],
         ),
@@ -2323,8 +2324,8 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
           title: Text('Nuovo nickname per @$nick', style: const TextStyle(color: kTesto, fontSize: 17)),
           content: TextField(controller: ctl, autofocus: true, style: const TextStyle(color: kTesto)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Annulla')),
-            TextButton(onPressed: () => Navigator.pop(c, ctl.text.trim().toLowerCase()), child: const Text('Cambia')),
+            TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Annulla'))),
+            TextButton(onPressed: () => Navigator.pop(c, ctl.text.trim().toLowerCase()), child: Text(tr('Cambia'))),
           ],
         ),
       );
@@ -2338,7 +2339,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
           backgroundColor: const Color(0xFF1B1738),
           title: Text(bloccato ? 'Sbloccare @$nick?' : 'Bloccare @$nick?', style: const TextStyle(color: kTesto, fontSize: 17)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
             TextButton(onPressed: () => Navigator.pop(c, true), child: Text(bloccato ? 'Sblocca' : 'Blocca')),
           ],
         ),
@@ -2377,8 +2378,8 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
             'Non si può annullare. Fallo solo se è il giocatore a chiederlo.',
             style: const TextStyle(color: kSmorto, fontSize: 14, height: 1.35)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Continua', style: TextStyle(color: Color(0xFFFF8A8A)))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Continua'), style: TextStyle(color: Color(0xFFFF8A8A)))),
         ],
       ),
     );
@@ -2406,10 +2407,10 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
               ),
             ]),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(c), child: const Text('Annulla')),
+              TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Annulla'))),
               TextButton(
                 onPressed: giusto ? () => Navigator.pop(c, ctl.text.trim()) : null,
-                child: Text('Elimina per sempre',
+                child: Text(tr('Elimina per sempre'),
                     style: TextStyle(color: giusto ? const Color(0xFFFF6B6B) : kSmorto, fontWeight: FontWeight.w800)),
               ),
             ],
@@ -2475,7 +2476,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
             ].join(' + ')}',
             style: const TextStyle(color: kSmorto, height: 1.4)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla', style: TextStyle(color: kSmorto))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
           SizedBox(width: 110, child: PulsanteOro('Manda', altezza: 42, dimensione: 15, onTap: () => Navigator.pop(c, true))),
         ],
       ),
@@ -3589,7 +3590,7 @@ class _BackupState extends State<_Backup> {
           TextField(controller: nick, style: const TextStyle(color: kTesto), decoration: const InputDecoration(hintText: '@nickname')),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Annulla', style: TextStyle(color: kSmorto))),
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
           TextButton(onPressed: () => Navigator.pop(c, 'tutto'), child: const Text('Tutto', style: TextStyle(color: Color(0xFFFF8A8A)))),
           TextButton(onPressed: () => Navigator.pop(c, 'uno'), child: const Text('Solo lui', style: TextStyle(color: kOroChiaro))),
         ],
@@ -3716,8 +3717,8 @@ class _NotificheAdminState extends State<_NotificheAdmin> {
         content: Text('«$anteprima»\n\nArriva subito su tutti i telefoni che hanno dato il permesso, ognuno nella sua lingua.',
             style: const TextStyle(color: kSmorto, height: 1.4)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Invia', style: TextStyle(color: kOroChiaro))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Invia'), style: TextStyle(color: kOroChiaro))),
         ],
       ),
     );
@@ -3886,7 +3887,7 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
           title: Text(titolo, style: const TextStyle(color: kTesto, fontSize: 17)),
           content: Text(testo, style: const TextStyle(color: kSmorto, fontSize: 14, height: 1.35)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
             TextButton(onPressed: () => Navigator.pop(c, true), child: Text(si, style: const TextStyle(color: _rosso))),
           ],
         ),
@@ -4181,7 +4182,7 @@ class _DiagnosticaState extends State<_Diagnostica> with AutomaticKeepAliveClien
           title: Text(titolo, style: serif(20)),
           content: Text(testo, style: const TextStyle(color: kTesto)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
             TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Elimina', style: TextStyle(color: kArancio))),
           ],
         ),
@@ -4489,7 +4490,7 @@ class _ProposteCategorieState extends State<_ProposteCategorie> with AutomaticKe
                 ),
               const SizedBox(height: 10),
               Row(children: [
-                Expanded(child: OutlinedButton(onPressed: () => _esito(p, false), child: const Text('Rifiuta', style: TextStyle(color: kSmorto)))),
+                Expanded(child: OutlinedButton(onPressed: () => _esito(p, false), child: Text(tr('Rifiuta'), style: TextStyle(color: kSmorto)))),
                 const SizedBox(width: 10),
                 Expanded(child: FilledButton(style: FilledButton.styleFrom(backgroundColor: kOro), onPressed: () => _esito(p, true), child: const Text('Approva', style: TextStyle(color: Color(0xFF1B1433))))),
               ]),
@@ -4546,7 +4547,7 @@ class _ParoleSconosciuteState extends State<_ParoleSconosciute> with AutomaticKe
         content: TextField(controller: c, autofocus: true, style: const TextStyle(color: kTesto),
             decoration: const InputDecoration(hintText: 'una parola che il gioco conosce (es. cocomero)')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(d), child: const Text('Annulla')),
+          TextButton(onPressed: () => Navigator.pop(d), child: Text(tr('Annulla'))),
           TextButton(onPressed: () => Navigator.pop(d, c.text.trim()), child: const Text('Approva', style: TextStyle(color: kOroChiaro))),
         ],
       ),
@@ -4718,8 +4719,8 @@ Future<String?> nuovaEspansione(BuildContext context, Gioco gioco) async {
           ]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Crea', style: TextStyle(color: kOroChiaro))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Crea'), style: TextStyle(color: kOroChiaro))),
         ],
       ),
     ),
@@ -4901,7 +4902,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
             ]),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annulla', style: TextStyle(color: kSmorto))),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: kOro),
               onPressed: () => Navigator.pop(ctx, true),
@@ -4977,7 +4978,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
             ),
           Text('${c['intro']}', style: corpo.copyWith(fontStyle: FontStyle.italic)),
           const SizedBox(height: 8),
-          Text('Sospettati', style: serif(15, color: kOroTitolo)),
+          Text(tr('Sospettati'), style: serif(15, color: kOroTitolo)),
           for (final x in sospettati)
             Text('${x['nome'] == c['colpevole'] ? '★ ' : '• '}${x['nome']}${(x['ruolo'] ?? '').toString().isEmpty ? '' : ' — ${x['ruolo']}'}${x['nome'] == c['colpevole'] ? '  (colpevole)' : ''}',
                 style: corpo.copyWith(color: x['nome'] == c['colpevole'] ? kOroChiaro : kTesto, fontWeight: x['nome'] == c['colpevole'] ? FontWeight.w700 : null)),
@@ -5024,9 +5025,9 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
           const SizedBox(height: 12),
           if (_filtro != 'revisione')
             Row(children: [
-              if (_filtro != 'scartati') Expanded(child: OutlinedButton(onPressed: () => _stato(originale, 'no'), child: const Text('Scarta', style: TextStyle(color: kSmorto)))),
+              if (_filtro != 'scartati') Expanded(child: OutlinedButton(onPressed: () => _stato(originale, 'no'), child: Text(tr('Scarta'), style: TextStyle(color: kSmorto)))),
               const SizedBox(width: 8),
-              Expanded(child: OutlinedButton(onPressed: () => _segnala(originale), child: const Text('Segnala', style: TextStyle(color: Color(0xFFFF9B9B))))),
+              Expanded(child: OutlinedButton(onPressed: () => _segnala(originale), child: Text(tr('Segnala'), style: TextStyle(color: Color(0xFFFF9B9B))))),
               if (_filtro != 'tenuti') ...[
                 const SizedBox(width: 8),
                 Expanded(

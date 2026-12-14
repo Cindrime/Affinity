@@ -74,7 +74,7 @@ class _AdminInterruttoriState extends State<AdminInterruttori> {
             const Text('Vale subito per tutti i giocatori. Puoi rimetterlo come prima quando vuoi.', style: TextStyle(color: kSmorto, fontSize: 12.5)),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
             FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(acceso ? 'Accendi' : 'Spegni')),
           ],
         ),

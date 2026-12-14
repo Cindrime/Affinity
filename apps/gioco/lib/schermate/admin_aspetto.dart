@@ -1,3 +1,4 @@
+import '../servizi/lingua.dart' show tr;
 import '../widget/scritta_stile.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -72,7 +73,7 @@ Future<bool> _conferma(BuildContext context, String titolo, String testo, String
         title: Text(titolo),
         content: Text(testo),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(si)),
         ],
       ),
@@ -760,7 +761,7 @@ class _EditorRegoleState extends State<_EditorRegole> {
         TextField(controller: _valore, decoration: InputDecoration(labelText: _frase ? 'Come deve comparire' : 'Valore (120, true, false, "testo")')),
         const SizedBox(height: 8),
         Row(children: [
-          FilledButton(onPressed: _salva, child: const Text('Salva')),
+          FilledButton(onPressed: _salva, child: Text(tr('Salva'))),
           const SizedBox(width: 8),
           OutlinedButton(onPressed: () => _salva(togli: true), child: const Text('Togli')),
         ]),
