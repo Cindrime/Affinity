@@ -42,6 +42,10 @@ void main() {
           (req) async => req.url.path == '/api/modalita-settimana'
               ? http.Response(stato == 200 ? '{"attivo":true,"version":1,"modalita":"daily","testo":"TEST"}' : '', stato)
               : http.Response('{}', 503));
+      final archivio = find.text(tr('Archivio Daily · Recupera i giorni saltati per continuare la serie'));
+      await t.scrollUntilVisible(archivio, 120, scrollable: find.byType(Scrollable).first);
+      expect(archivio, findsOneWidget);
+      await t.scrollUntilVisible(find.text('DAILY'), -120, scrollable: find.byType(Scrollable).first);
       expect(find.text('DAILY'), findsOneWidget);
       expect(find.text('TEST'), stato == 200 ? findsOneWidget : findsNothing);
       final indietro = find.byTooltip(tr('Indietro'));

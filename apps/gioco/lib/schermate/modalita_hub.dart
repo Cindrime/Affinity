@@ -170,7 +170,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
                 child: Row(children: [
                   Icon(Icons.history_rounded, color: kOroChiaro, size: 22),
                   SizedBox(width: 10),
-                  Expanded(child: Text(tr('Archivio Daily · recupera i giorni saltati'), style: TextStyle(color: kTesto, fontSize: 13.5, fontWeight: FontWeight.w600))),
+                  Expanded(child: Text(tr('Archivio Daily · Recupera i giorni saltati per continuare la serie'), style: TextStyle(color: kTesto, fontSize: 13.5, fontWeight: FontWeight.w600))),
                   Icon(Icons.chevron_right_rounded, color: kOroChiaro),
                 ]),
               ),
