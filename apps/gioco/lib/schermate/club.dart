@@ -33,6 +33,20 @@ Map<String, dynamic>? clubSalvato(Gioco g) {
   }
 }
 
+/// Il server traduce il rifiuto e inserisce il limite configurato.
+/// Non ricavarlo dal numero di giocatori mostrato sul telefono.
+SnackBar avvisoIscrizione(String messaggio, {required bool amici}) => SnackBar(
+  duration: const Duration(seconds: 7),
+  showCloseIcon: true,
+  backgroundColor: const Color(0xFF5A1F2A),
+  content: Row(children: [
+    Icon(amici ? Icons.person_add_disabled : Icons.groups_outlined, color: Colors.white),
+    const SizedBox(width: 10),
+    Expanded(child: Text(messaggio.trim().isEmpty ? tr('Errore del server.') : messaggio.trim(),
+        style: const TextStyle(color: Colors.white))),
+  ]),
+);
+
 void _avviso(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
 
 class SchermataClub extends StatefulWidget {
@@ -103,7 +117,11 @@ class _SchermataClubState extends State<SchermataClub> {
     if (!mounted) return null;
     setState(() => _occupato = false);
     if (e != null) {
-      _avviso(context, e);
+      if (const {'club-entra', 'club-accetta', 'club-fusione', 'club-fusione-rispondi'}.contains(rotta)) {
+        ScaffoldMessenger.of(context).showSnackBar(avvisoIscrizione(e, amici: false));
+      } else {
+        _avviso(context, e);
+      }
       return null;
     }
     if (j != null && j.containsKey('classifica')) {

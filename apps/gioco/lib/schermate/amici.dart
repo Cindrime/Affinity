@@ -131,7 +131,11 @@ class _SchermataAmiciState extends State<SchermataAmici> {
     if (c.isEmpty) return;
     final (j, e) = await g.account.acc('amico-aggiungi', {'codice': c});
     if (!mounted) return;
-    if (e != null) return _messaggio(e, errore: true);
+    if (e != null) {
+      FocusScope.of(context).unfocus();
+      ScaffoldMessenger.of(context).showSnackBar(avvisoIscrizione(e, amici: true));
+      return;
+    }
     _codice.clear();
     setState(() => _amici = {...?_amici, 'amici': j!['amici']});
     _messaggio(tr('Amico aggiunto!'));
