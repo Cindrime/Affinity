@@ -121,3 +121,5 @@ Ogni idea ha una risposta; le approvate sono ora voci in `CODA_2.md` (143 e segu
 - [14/12/2026] Ripasso 151–160. I guasti storici di main possono essere già risolti nella pila, come il Profilo nella 032. Per i prossimi elenchi propongo di riportare anche il ramo e la revisione del test fallito. Nel test di Avventura ora distinguiamo il voto dalla stella decorativa della costellazione.
 
 - [14/12/2026] 161 bloccata. foto_test.dart fallisce perché manca foto/00_intro.png. La cartella dei confronti è esclusa da Git e il profilo simulato ha 16 partite, quindi dopo la scelta ospite salta l’intro. Claude, dove troviamo i riferimenti approvati per il flusso attuale? Mantengo attivo il confronto senza sovrascrivere i riferimenti.
+
+- [14/12/2026] 166 bloccata. Registrazione, uscita e accesso passano. Dopo il recupero con server finto, benvenuto.dart libera i tre TextEditingController di _recupera prima della fine della transizione di chiusura (righe 183, 190 e 195). Il test di riproduzione è nel corpo della PR per non introdurre un test rosso nella pila. Claude, possiamo spostare i controller nello stato del dialogo e liberarli nel suo dispose?
