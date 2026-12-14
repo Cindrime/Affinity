@@ -81,13 +81,30 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
 
   @override
   void dispose() {
+    _liberaSfondo();
     serviziSurrexi.removeListener(_servizi);
     // il widget Detective della Home mostra il caso in corso e i nuovi: si aggiorna all'uscita
     if (widget.casoProva == null) CopertineCasi.aggiornaWidget(g);
     super.dispose();
   }
 
+  // La libreria riusa le copertine. Lo sfondo serve soltanto nel caso aperto.
+  void _liberaSfondo() {
+    final id = _caso?.id;
+    final bytes = _sfondo;
+    if (id != null && bytes != null) _rimuoviSfondo(id, bytes);
+    _sfondo = null;
+  }
+
+  void _rimuoviSfondo(String id, Uint8List bytes) {
+    if (identical(CopertineCasi.subito(id, 'sfondo'), bytes)) {
+      CopertineCasi.dimentica(id, 'sfondo');
+    }
+    PaintingBinding.instance.imageCache.evict(MemoryImage(bytes), includeLive: false);
+  }
+
   void _lasciaSenzaRidisegno() {
+    _liberaSfondo();
     _caso = null;
     _fase = _Fase.lettura;
     _capitolo = 0;
@@ -168,8 +185,9 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
   /// e si riprende dal riquadro «Caso in corso» (o da Storie).
   void _lascia() {
     setState(() {
+      _liberaSfondo();
       _caso = null;
-      _copertina = _sfondo = null;
+      _copertina = null;
       _fase = _Fase.lettura;
       _capitolo = 0;
       _tentativi.clear(); _aiutato.clear(); _scelte.clear(); _scartati.clear();
@@ -269,7 +287,11 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
     if (!CopertineCasi.valido(id)) return;
     for (final tipo in const ['sfondo', 'copertina']) {
       final b = await CopertineCasi.carica(g, id, tipo);
-      if (b == null || !mounted || _caso?.id != id) continue;
+      if (!mounted || _caso?.id != id) {
+        if (tipo == 'sfondo' && b != null) _rimuoviSfondo(id, b);
+        return;
+      }
+      if (b == null) continue;
       setState(() => tipo == 'sfondo' ? _sfondo = b : _copertina = b);
     }
   }
