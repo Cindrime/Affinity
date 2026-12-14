@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../servizi/indirizzo_server.dart';
 import '../servizi/lingua.dart';
 import '../tema.dart';
+import '../widget/sola_lettura.dart';
 
 class Manutenzione extends StatefulWidget {
   final Widget child;
@@ -55,6 +56,7 @@ class _ManutenzioneState extends State<Manutenzione> {
     final testi = MaterialLocalizations.of(context);
     return Stack(fit: StackFit.expand, children: [
       Offstage(offstage: m != null || _verifica, child: widget.child),
+      if (m == null && !_verifica) const AvvisoSolaLettura(),
       if (m != null || _verifica)
         Scaffold(
             backgroundColor: kInchiostro,

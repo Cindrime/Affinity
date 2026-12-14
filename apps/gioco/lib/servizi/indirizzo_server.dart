@@ -21,6 +21,7 @@ class AvvisoManutenzione {
   AvvisoManutenzione(this.testo, this.fine, this.attesa, this.verifica);
 }
 
+final avvisoSolaLettura = ValueNotifier<String?>(null);
 final manutenzione = ValueNotifier<AvvisoManutenzione?>(null);
 
 class ServerGioco extends Server {
@@ -54,8 +55,15 @@ class ServerGioco extends Server {
     if (r.statusCode != 503) return;
     try {
       final j = jsonDecode(utf8.decode(r.bodyBytes));
-      if (j is! Map || j['codice'] != 'manutenzione' || j['attivo'] == false)
+      if (j is! Map || j['attivo'] == false) return;
+      if (j['solaLettura'] == true) {
+        final messaggio = j['errore'];
+        if (messaggio is String && messaggio.trim().isNotEmpty) {
+          avvisoSolaLettura.value = messaggio.trim();
+        }
         return;
+      }
+      if (j['codice'] != 'manutenzione') return;
       final testo = j['errore'];
       final fine = DateTime.tryParse(j['fine'] as String);
       if (testo is! String ||
