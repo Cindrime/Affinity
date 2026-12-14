@@ -260,7 +260,7 @@ class _SezioneApribile extends StatefulWidget {
 class _SezioneApribileState extends State<_SezioneApribile> {
   bool _aperta = false;
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => widget.figli.isEmpty ? const SizedBox.shrink() : Padding(
     padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Semantics(button: true, expanded: _aperta, child: InkWell(
@@ -279,6 +279,7 @@ class _SezioneApribileState extends State<_SezioneApribile> {
               const SizedBox(height: 2),
               Text(widget.descrizione, style: const TextStyle(color: kSmorto, fontSize: 12)),
             ])),
+            Text(_aperta ? tr('Chiudi') : tr('Apri'), style: const TextStyle(color: kOroChiaro, fontSize: 12)),
             AnimatedRotation(turns: _aperta ? .5 : 0, duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
               child: const Icon(Icons.expand_more_rounded, color: kOroChiaro)),
           ]),
