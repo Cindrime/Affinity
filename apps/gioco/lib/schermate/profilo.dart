@@ -230,7 +230,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                             Positioned(
                                 right: -6,
                                 bottom: -6,
-                                child: Stemma(dati: cl['stemma'] as Map?, dimensione: 34, animato: (cl['acquisti'] as List).contains('stemma_animato'))),
+                                child: Stemma(dati: cl['stemma'] as Map?, dimensione: 34, animato: !MediaQuery.disableAnimationsOf(context) && (cl['acquisti'] as List).contains('stemma_animato'))),
                         ]),
                       ),
                   child: Column(children: [
