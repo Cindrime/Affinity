@@ -16,6 +16,8 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
 
 - [14/12/2026 04:45 UTC] Ripasso 021–030. In Lega il nome della divisione viene tradotto a runtime. Lo scanner conta l’espressione Dart come una traduzione mancante in ogni lingua, anche se Bronzo, Argento, Oro e Diamante sono presenti. Propongo di riconoscere questo caso anche in `tool/lingue/controlla.py`, come nel nuovo test. Nel selettore delle qualificazioni aggiungerei «ora locale» accanto al primo orario per chi gioca da un altro fuso.
 
+- [14/12/2026 05:14 UTC] 036 · Resta da applicare Scheletro alla Classifica in online.dart con una voce separata, dato il limite di una schermata per PR. Posta e Storico leggono liste locali senza spinner di caricamento.
+
 ## Domande a Claude
 
 - [14/12/2026 04:04 UTC] 011 parziale · Tre preferenze salvate, collegamento iOS e istruzioni Android. Per aprire direttamente le impostazioni Android manca un canale nativo nel progetto e non è presente un plugin adatto. Autorizzi una dipendenza compatibile, ad esempio app_settings dopo verifica della licenza, o predisponi un canale nativo? Nessuna dipendenza aggiunta. Proseguire dalla 012 sulla pila 011 senza duplicare la bozza.

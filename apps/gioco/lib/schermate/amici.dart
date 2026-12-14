@@ -1,3 +1,4 @@
+import '../widget/scheletro.dart';
 import '../widget/stato_vuoto.dart';
 import '../servizi/account.dart' show rimuoviAmico, ReazioniSfide;
 import '../servizi/aspetto_remoto.dart';
@@ -399,7 +400,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
     if (_amici == null) {
       return _erroreAmici != null
           ? ErroreCaricamento(_erroreAmici!, riprova: _aggiorna)
-          : const Center(child: CircularProgressIndicator(color: kOro));
+          : const Scheletro();
     }
     final l = [for (final x in _amici!['amici'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     return RefreshIndicator(
@@ -511,7 +512,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
   Widget _schedaSfide() {
     final l = [for (final x in _sfide?['sfide'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     if (_erroreSfide != null) return ErroreCaricamento(_erroreSfide!, riprova: _aggiorna);
-    if (_sfide == null) return const Center(child: CircularProgressIndicator(color: kOro));
+    if (_sfide == null) return const Scheletro();
     if (l.isEmpty) {
       return Center(
           child: Text(tr('Nessuna sfida. Sfida un amico dalla scheda Amici!'), style: TextStyle(color: kSmorto), textAlign: TextAlign.center));
@@ -585,7 +586,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
 
   Widget _schedaInviti() {
     if (_erroreInviti != null) return ErroreCaricamento(_erroreInviti!, riprova: _aggiorna);
-    if (_inviti == null) return const Center(child: CircularProgressIndicator(color: kOro));
+    if (_inviti == null) return const Scheletro();
     final l = [for (final x in _inviti?['invitati'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     return ListView(padding: const EdgeInsets.all(14), children: [
       _codiceMio(_inviti?['codice'] as String? ?? _amici?['codice'] as String?),
