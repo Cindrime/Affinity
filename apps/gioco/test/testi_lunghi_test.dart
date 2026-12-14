@@ -77,6 +77,14 @@ void main() {
           ? find.byType(BottomSheet)
           : find.byType(home.runtimeType);
       expect(vista, findsOneWidget);
+      await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+      for (final pulsante in t.widgetList<IconButton>(
+          find.descendant(of: vista, matching: find.byType(IconButton)))) {
+        if (pulsante.onPressed != null) {
+          expect(pulsante.tooltip?.trim(), isNot(isEmpty), reason: pagina);
+          expect(pulsante.tooltip, isNotNull, reason: pagina);
+        }
+      }
       final contesto = t.element(vista);
       expect(Localizations.localeOf(contesto).languageCode, 'de');
       expect(MediaQuery.textScalerOf(contesto).scale(10), 13);

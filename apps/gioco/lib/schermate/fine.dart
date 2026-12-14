@@ -659,7 +659,7 @@ class _RaccontoState extends State<_Racconto> {
           ),
           Builder(
             builder: (b) => IconButton(
-              tooltip: tr('Condividi'),
+              tooltip: "${tr('Condividi')} · ${tr('IL TUO PERCORSO')}",
               onPressed: () => condividi(b, _condiviso),
               icon: const Icon(Icons.ios_share, color: kCiano, size: 21),
             ),

@@ -744,16 +744,19 @@ class _SchermataHomeState extends State<SchermataHome> {
                   const Expanded(child: Align(alignment: Alignment.centerLeft,
                     child: MarchioAffinity(altezza: 29, scritta: true))),
                   const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: _negozio,
-                    behavior: HitTestBehavior.opaque,
-                    child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      Monete(pr.monete, dimensione: 15),
-                      const SizedBox(height: 2),
-                      Text('LV ${pr.livello} · ${Lingua.numero(pr.punti)} XP',
-                          style: const TextStyle(color: Color(0xFFB9B2DF), fontSize: Scala.minima, letterSpacing: 1.2)),
-                    ])),
+                  Semantics(
+                    button: true, label: tr('Negozio'),
+                    child: GestureDetector(
+                      onTap: _negozio,
+                      behavior: HitTestBehavior.opaque,
+                      child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                        Monete(pr.monete, dimensione: 15),
+                        const SizedBox(height: 2),
+                        Text('LV ${pr.livello} · ${Lingua.numero(pr.punti)} XP',
+                            style: const TextStyle(color: Color(0xFFB9B2DF), fontSize: Scala.minima, letterSpacing: 1.2)),
+                      ])),
+                    ),
                   ),
                   const SizedBox(width: 10),
                   ContenutoDelGiorno<NovitaDelGiorno>(

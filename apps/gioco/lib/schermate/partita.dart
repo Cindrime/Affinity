@@ -1378,17 +1378,21 @@ class _Pollice extends StatelessWidget {
   final VoidCallback onTap;
   const _Pollice({required this.icona, required this.scelto, required this.onTap});
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: 34,
-          height: 38,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: scelto ? kOro : const Color(0xFF3F3578)),
-            color: scelto ? const Color(0x33E9C88D) : const Color(0xFF1B1738),
+  Widget build(BuildContext context) => Semantics(
+        button: true, selected: scelto, excludeSemantics: true, onTap: onTap,
+        label: icona == Icons.thumb_up_alt_outlined ? tr('Mi piace') : tr('Non mi piace'),
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: scelto ? kOro : const Color(0xFF3F3578)),
+              color: scelto ? const Color(0x33E9C88D) : const Color(0xFF1B1738),
+            ),
+            child: Icon(icona, size: 17, color: scelto ? kOro : const Color(0xFFF6C76C)),
           ),
-          child: Icon(icona, size: 17, color: scelto ? kOro : const Color(0xFFF6C76C)),
         ),
       );
 }

@@ -233,15 +233,18 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                     Row(children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          GestureDetector(
-                            onTap: _rinomina,
-                            child: Row(children: [
-                              Flexible(
-                                  child: Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'),
-                                      overflow: TextOverflow.ellipsis, style: serif(24, spacing: .02))),
-                              const SizedBox(width: 6),
-                              Icon(g.account.registrato ? Icons.edit_outlined : Icons.person_add_alt, size: 16, color: kSmorto),
-                            ]),
+                          Semantics(
+                            button: true, hint: g.account.registrato ? tr('Modifica') : tr('Accedi o crea account'),
+                            child: GestureDetector(
+                              onTap: _rinomina,
+                              child: Row(children: [
+                                Flexible(
+                                    child: Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'),
+                                        overflow: TextOverflow.ellipsis, style: serif(24, spacing: .02))),
+                                const SizedBox(width: 6),
+                                Icon(g.account.registrato ? Icons.edit_outlined : Icons.person_add_alt, size: 16, color: kSmorto),
+                              ]),
+                            ),
                           ),
                           if (g.account.registrato && _frasi.isNotEmpty)
                             TextButton(

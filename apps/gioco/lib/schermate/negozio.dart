@@ -378,16 +378,21 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
             ]),
           ),
           const SizedBox(width: 8),
-          GestureDetector(
-            onTap: onTap,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                color: const Color(0xFF2A2260),
-                border: Border.all(color: const Color(0xFF4E4392)),
+          Semantics(
+            button: true, excludeSemantics: true, onTap: onTap,
+            label: "$titolo · ${tr('Acquista · {costo} monete', {'costo': prezzo})}",
+            child: GestureDetector(
+              onTap: onTap,
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  color: const Color(0xFF2A2260),
+                  border: Border.all(color: const Color(0xFF4E4392)),
+                ),
+                child: Monete(prezzo, dimensione: 14),
               ),
-              child: Monete(prezzo, dimensione: 14),
             ),
           ),
         ]),
