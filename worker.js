@@ -1446,17 +1446,18 @@ export class Raccolta extends DurableObject {
     if (pth === "/api/casi-add" && req.method === "POST") {
       let arr = await leggi(); if (!arr) return Response.json({ errore: "json" }, { status: 400 });
       if (!Array.isArray(arr)) arr = [arr];
-      let n = (await st.get("gcN")) || 0, salvati = 0; const ora = new Date().toISOString();
+      let n = (await st.get("gcN")) || 0, salvati = 0; const ora = new Date().toISOString(); const scartati = [];
       for (const x of arr.slice(0, 20)) {
-        const c = Raccolta.pulisciCaso(x); if (!c) continue;
+        const c = Raccolta.pulisciCaso(x);
+        if (!c) { scartati.push({ titolo: String((x && x.titolo) || "(senza titolo)").slice(0, 80), motivo: "non valido: servono titolo, almeno 3 sospettati (il colpevole tra loro), almeno 3 capitoli, almeno 3 indizi veri e 2 falsi" }); continue; }
         const dk = "gcd:" + c.titolo.toLowerCase();
-        if (await st.get(dk)) continue;
+        if (await st.get(dk)) { scartati.push({ titolo: c.titolo, motivo: "doppione: c'è già un caso con questo titolo" }); continue; }
         await st.put(dk, 1); n++;
         await st.put("gc:" + String(n).padStart(7, "0"), { ...c, id: "caso-" + n, stato: "nuovo", creato: ora, autore: "aehtra" });
         salvati++;
       }
       await st.put("gcN", n);
-      return Response.json({ salvati, n, conta: await conta() });
+      return Response.json({ salvati, scartati, n, conta: await conta() });
     }
     if (pth === "/api/casi") {
       // ai giocatori solo quelli approvati (con la soluzione: serve all'app per chiudere la partita)
@@ -1613,19 +1614,21 @@ export class Raccolta extends DurableObject {
       const r = await this.casi(pth, req);
       if (r) return r;
     }
+    // Interruttore «Importa file JSON» (pannello admin, acceso di default)
+    if (pth === "/api/import-json-attivo") return Response.json({ attivo: ((await this.ctx.storage.get("cfg:import-json:v1")) || {}).attivo !== false });
     if (pth === "/api/enigmi" || pth === "/api/enigmi-add") {
       const st = this.ctx.storage;
       if (pth === "/api/enigmi-add") {
         let arr; try { arr = await req.json(); } catch (e) { return new Response("json", { status: 400 }); }
         if (!Array.isArray(arr)) arr = [arr];
-        let n = (await st.get("qN")) || 0, salvati = 0; const ora = new Date().toISOString();
+        let n = (await st.get("qN")) || 0, salvati = 0; const ora = new Date().toISOString(); const scartati = [];
         for (const x of arr.slice(0, 200)) {
-          if (!x || typeof x.parola !== "string" || !Array.isArray(x.indizi) || x.indizi.length < 3) continue;
+          if (!x || typeof x.parola !== "string" || !Array.isArray(x.indizi) || x.indizi.length < 3) { scartati.push({ parola: String((x && x.parola) || "(senza parola)").slice(0, 60), motivo: "non valido: servono la parola e almeno 3 indizi" }); continue; }
           // gli enigmi v2 di Mira (6 lingue, 7/12/2026) entrano anche se la parola c'era già in una versione vecchia:
           // l'admin sceglie quale tenere. Tra loro, i v2 restano uno per parola.
           const v2 = x.origine === "mira-v2";
           const dk = (v2 ? "qd2:" : "qd:") + x.parola.toLowerCase().trim().slice(0, 60);
-          if (await st.get(dk)) continue;
+          if (await st.get(dk)) { scartati.push({ parola: x.parola, motivo: "doppione: già in coda o già presente" }); continue; }
           if (v2 && await st.get("qd:" + x.parola.toLowerCase().trim().slice(0, 60))) x.versioneNuova = true;
           await st.put(dk, 1);
           // dal 1/12/2026 Aethra sceglie da sola in quale espansione va ogni enigma (o ne crea una nuova)
@@ -1638,7 +1641,7 @@ export class Raccolta extends DurableObject {
         }
         await st.put("qN", n);
         if (salvati > 0) await st.put("qData", new Date().toISOString());
-        return Response.json({ n, salvati });
+        return Response.json({ n, salvati, scartati });
       }
       const qs = new URL(req.url).searchParams;
       // opt-in: ai giocatori vanno solo gli enigmi approvati dall'admin
@@ -8156,6 +8159,17 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         registraAzioneAdmin(rac, ctx, chiAdmin, corpo.pausa ? "produzione casi fermata" : "produzione casi avviata");
         return rac.fetch(new Request("https://x/api/casi-pausa", { method: "POST", body: JSON.stringify({ pausa: !!corpo.pausa, chi: chiAdmin }) }));
       }
+      // Importa file JSON (14/12/2026): enigmi o casi Detective caricati dall'admin entrano nella coda «Da approvare»
+      if (cosa === "importa-json-attivo") return rac.fetch(new Request("https://x/api/import-json-attivo"));
+      if (cosa === "importa-json" && req.method === "POST") {
+        const att = await (await rac.fetch(new Request("https://x/api/import-json-attivo"))).json();
+        if (!att.attivo) return J({ errore: "L'importazione di file JSON è spenta: accendila in Impostazioni › Interruttori." }, 403);
+        let corpo; try { corpo = JSON.parse((await req.text()) || "{}"); } catch (e) { return J({ errore: "json" }, 400); }
+        const r = await importaJsonAdmin(rac, corpo && corpo.tipo, corpo && corpo.dati);
+        if (r.errore) return J({ errore: r.errore }, 400);
+        registraAzioneAdmin(rac, ctx, chiAdmin, "import JSON " + r.tipo + ": " + r.salvati + " salvati, " + r.scartati.length + " scartati");
+        return J(r);
+      }
       if ((cosa === "caso" || cosa === "caso-segnala") && req.method === "POST") {
         let corpo = {}; try { corpo = JSON.parse((await req.text()) || "{}"); } catch (e) { return J({ errore: "json" }, 400); }
         registraAzioneAdmin(rac, ctx, chiAdmin, cosa === "caso" ? "caso " + corpo.id + " → " + corpo.stato : "caso " + corpo.id + " segnalato");
@@ -8442,4 +8456,43 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
     return env.ASSETS.fetch(req);
   },
 };
+// Import da file JSON nel pannello admin: stesse rotte e stessi controlli dell'import dei 35 enigmi e dei casi.
+// Tutto entra «da approvare»: lo stato scritto nel file viene ignorato.
+async function importaJsonAdmin(rac, tipo, dati) {
+  const post = async (rotta, arr) => { const r = await rac.fetch(new Request("https://x" + rotta, { method: "POST", body: JSON.stringify(arr) })); return r.ok ? r.json() : null; };
+  if (tipo === "enigmi") {
+    let arr = dati && !Array.isArray(dati) && Array.isArray(dati.enigmi) ? dati.enigmi : dati;
+    if (!Array.isArray(arr)) arr = arr && typeof arr === "object" ? [arr] : [];
+    if (!arr.length) return { errore: "Il file non contiene enigmi (serve un elenco, oppure {\"enigmi\": [...]})." };
+    const puliti = arr.map((x) => { if (!x || typeof x !== "object") return x; const { stato, statoProposta, ok, ...r } = x; return { ...r, origine: r.origine || "admin-import" }; });
+    let salvati = 0; const scartati = [];
+    for (let i = 0; i < puliti.length; i += 200) {
+      const r = await post("/api/enigmi-add", puliti.slice(i, i + 200));
+      if (!r) return { errore: "Il server non ha risposto: riprova.", tipo, salvati, scartati };
+      salvati += r.salvati || 0; scartati.push(...(r.scartati || []).map((e) => ({ nome: e.parola, motivo: e.motivo })));
+    }
+    return { tipo, ricevuti: puliti.length, salvati, scartati };
+  }
+  if (tipo === "casi") {
+    let arr = dati && !Array.isArray(dati) && Array.isArray(dati.casi) ? dati.casi : dati;
+    if (!Array.isArray(arr)) arr = arr && typeof arr === "object" ? [arr] : [];
+    if (!arr.length) return { errore: "Il file non contiene casi (serve un elenco, oppure {\"casi\": [...]})." };
+    // le traduzioni (con «lingua» diversa da it) vanno su /api/casi-lingua, i casi nuovi su /api/casi
+    const trad = arr.filter((x) => x && x.lingua && String(x.lingua).toLowerCase() !== "it"), nuovi = arr.filter((x) => !trad.includes(x));
+    let salvati = 0, tradotti = 0; const scartati = [];
+    for (let i = 0; i < nuovi.length; i += 20) {
+      const r = await post("/api/casi-add", nuovi.slice(i, i + 20).map((x) => { if (!x || typeof x !== "object") return x; const { stato, ...r } = x; return r; }));
+      if (!r) return { errore: "Il server non ha risposto: riprova.", tipo, salvati, scartati };
+      salvati += r.salvati || 0; scartati.push(...(r.scartati || []).map((e) => ({ nome: e.titolo, motivo: e.motivo })));
+    }
+    for (let i = 0; i < trad.length; i += 50) {
+      const r = await post("/api/casi-lingua", trad.slice(i, i + 50));
+      if (!r) return { errore: "Il server non ha risposto: riprova.", tipo, salvati, scartati };
+      for (const e of r.esiti || []) { if (e.salvato) tradotti++; else scartati.push({ nome: (e.titolo || "traduzione") + (e.lingua ? " (" + e.lingua + ")" : ""), motivo: e.motivo || "traduzione non salvata" }); }
+    }
+    return { tipo, ricevuti: arr.length, salvati: salvati + tradotti, nuovi: salvati, traduzioni: tradotti, scartati };
+  }
+  return { errore: "Tipo di file non riconosciuto." };
+}
+
 export default Principale;

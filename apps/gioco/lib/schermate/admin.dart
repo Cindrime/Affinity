@@ -2,6 +2,7 @@ import 'progetto_avventura.dart';
 import 'admin_aspetto.dart';
 import 'admin_copertine.dart';
 import 'admin_eta.dart';
+import 'admin_importa.dart';
 import 'admin_diagnostica.dart';
 import '../widget/scena_destinazione.dart';
 import 'revisione_cieca.dart';
@@ -1187,6 +1188,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
               showCheckmark: false,
             ),
           ),
+          if (widget.prova == null) TastoImportaJson(gioco: widget.gioco, tipo: 'enigmi', onFatto: _aggiorna),
           if (widget.prova == null)
             Padding(
               padding: const EdgeInsets.only(right: 8),
@@ -5053,6 +5055,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
             'conoscendo solo sospettati e indizi veri. Arrivano ai giocatori solo quelli che approvi.',
             style: TextStyle(color: kSmorto, fontSize: 13)),
         const SizedBox(height: 10),
+        Align(alignment: Alignment.centerLeft, child: TastoImportaJson(gioco: widget.gioco, tipo: 'casi', onFatto: _aggiorna)),
         _interruttore(),
         Align(
           alignment: Alignment.centerLeft,

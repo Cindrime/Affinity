@@ -83,6 +83,7 @@ della loro sezione: gli Interruttori sono solo acceso/spento.
 | Interruttore | Cosa fa | Predefinito | Prima stava in |
 |---|---|---|---|
 | Operazioni con monete | Guadagni e spese di monete registrati dal server. Spento = niente acquisti con monete, premi né regali. | spento | nessuna (solo rotta del server) |
+| Importa file JSON (`import-json`) | Tasto «Importa file JSON» nelle sezioni Enigmi e Casi Detective del pannello: enigmi (6 lingue) o casi/traduzioni caricati da un file finiscono in «Da approvare», con resoconto di salvati e scartati (doppioni compresi). Spento = tasto nascosto e rotta rifiutata. | acceso | Contenuti e Surrexi |
 | Guadagni (interruttore generale) | Pubblicità e acquisti in euro. Spento = tutto nascosto nell'app e rifiutato dal server. | spento | Guadagni e pubblicità |
 | Acquisti con soldi veri | Accetta gli acquisti dell'App Store. Funziona solo se anche «Guadagni» è acceso. | spento | nessuna (solo rotta del server) |
 | Offerta «Togli pubblicità» | L'offerta si vede nel negozio (serve «Guadagni» acceso). | acceso | Guadagni e pubblicità |
