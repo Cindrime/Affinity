@@ -193,8 +193,10 @@ class _AllenamentoState extends State<Allenamento> {
                     ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(widget.titolo, style: serif(21)),
-                        trailing: TextButton(
-                            onPressed: widget.esci, child: Text(tr('Salta')))),
+                        trailing: Tooltip(
+                            message: "${tr('Salta')} · ${widget.titolo}",
+                            child: TextButton(
+                            onPressed: widget.esci, child: Text(tr('Salta'))))),
                     Center(
                         child: OrbAffinita(
                             percentuale: t?.percentuale ?? 0,
