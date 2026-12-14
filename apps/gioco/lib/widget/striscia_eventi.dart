@@ -5,7 +5,8 @@ import '../tema.dart';
 
 class StrisciaEventi extends StatelessWidget {
   final List<EventoHome> eventi;
-  const StrisciaEventi(this.eventi, {super.key});
+  final ValueChanged<EventoHome>? apri;
+  const StrisciaEventi(this.eventi, {super.key, this.apri});
 
   @override
   Widget build(BuildContext context) {
@@ -21,25 +22,29 @@ class StrisciaEventi extends StatelessWidget {
                   Padding(
                       padding: const EdgeInsets.only(right: 10),
                       child: SizedBox(
-                        width:
-                            (vincoli.maxWidth * .86).clamp(120, 300).toDouble(),
-                        child: Pannello(
-                            padding: const EdgeInsets.all(12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(evento.titolo,
-                                    style: serif(18, color: kOroChiaro)),
-                                const SizedBox(height: 4),
-                                Text(
-                                    tr('Fino al {data}', {
-                                      'data': date.formatMediumDate(evento.fine)
-                                    }),
-                                    style: const TextStyle(
-                                        color: kTesto, fontSize: 15)),
-                              ],
-                            )),
-                      )),
+                          width: (vincoli.maxWidth * .86)
+                              .clamp(120, 300)
+                              .toDouble(),
+                          child: InkWell(
+                            onTap: apri == null ? null : () => apri!(evento),
+                            child: Pannello(
+                                padding: const EdgeInsets.all(12),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(evento.titolo,
+                                        style: serif(18, color: kOroChiaro)),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                        tr('Fino al {data}', {
+                                          'data':
+                                              date.formatMediumDate(evento.fine)
+                                        }),
+                                        style: const TextStyle(
+                                            color: kTesto, fontSize: 15)),
+                                  ],
+                                )),
+                          ))),
               ]),
             ));
   }

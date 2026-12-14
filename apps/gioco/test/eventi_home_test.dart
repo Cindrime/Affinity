@@ -62,7 +62,14 @@ void main() {
                         textScaler: TextScaler.linear(1.3)),
                     child: StrisciaEventi([
                       for (final id in ['a', 'b'])
-                        (id: id, titolo: id * 60, fine: ora)
+                        (
+                          id: id,
+                          titolo: id * 60,
+                          fine: ora,
+                          descrizione: null,
+                          modo: null,
+                          premio: null
+                        )
                     ]))))));
     expect(find.text('a' * 60), findsOneWidget);
     await t.drag(find.byType(SingleChildScrollView), const Offset(-250, 0));

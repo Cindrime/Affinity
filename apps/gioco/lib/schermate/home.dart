@@ -53,6 +53,7 @@ import 'club.dart';
 import 'parla_aethra.dart';
 import 'posta.dart';
 import 'impostazioni.dart';
+import 'evento.dart';
 import '../servizi/posta.dart';
 import '../servizi/novita.dart';
 import '../servizi/diagnostica.dart';
@@ -610,6 +611,25 @@ class _SchermataHomeState extends State<SchermataHome> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _evento(EventoHome evento, bool iniziale) async {
+    final modo = await Navigator.push<String>(context, MaterialPageRoute(
+      builder: (_) => SchermataEvento(evento,
+        disponibile: evento.modo != 'Detective' || AspettoRemoto.funzione('detective')),
+    ));
+    if (!mounted || modo == null || modo != evento.modo || tempoEvento(evento, DateTime.now()) <= Duration.zero) return;
+    if (iniziale && modo != 'Solo') {
+      _avvisa(Gioco.avvisoPercorsoSolo);
+      return;
+    }
+    switch (modo) {
+      case 'Daily': await _apriDailyDalWidget();
+      case 'Party': await _apri(SchermataPartyHub(gioco: g));
+      case 'Solo': await (iniziale ? _soloIniziale() : _apri(SchermataModalita(gioco: g, soloFocus: true)));
+      case 'Detective':
+        if (AspettoRemoto.funzione('detective')) await _apriDetectiveDalWidget(null);
+    }
+  }
+
   Future<void> _apri(Widget pagina) async {
     Diagnostica.usa(pagina.runtimeType.toString().replaceFirst(tr('Schermata'), ''));
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => pagina));
@@ -814,7 +834,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                       final r = await g.server.get(via, attesa: const Duration(seconds: 6));
                       return (stato: r.statusCode, dati: r.bodyBytes);
                     }, lingua, ora),
-                    builder: (eventi) => StrisciaEventi(eventi ?? const []),
+                    builder: (eventi) => StrisciaEventi(eventi ?? const [], apri: (e) => _evento(e, iniziale)),
                   ),
                   if (!g.account.registrato) InvitoOspite(g),
                   if (iniziale && !g.account.registrato)

@@ -1,5 +1,9 @@
 {
  "@meta": {"version": 1, "lingua": "en"},
+ "Evento concluso": "Event ended",
+ "Apri {modo}": "Open {modo}",
+ "Premio simbolico · {valore}": "Symbolic reward · {valore}",
+ "Tempo rimasto · {ore} h {minuti} min": "Time left · {ore} h {minuti} min",
  "Impossibile rimuovere questo amico. Riprova.": "Couldn’t remove this friend. Try again.",
  "Rimuovere @{nick} dagli amici?": "Remove @{nick} from your friends?",
  "Esportazione non riuscita. Riprova.": "Export failed. Try again.",

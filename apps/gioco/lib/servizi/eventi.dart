@@ -1,6 +1,13 @@
 import 'frase_giorno.dart';
 
-typedef EventoHome = ({String id, String titolo, DateTime fine});
+typedef EventoHome = ({
+  String id,
+  String titolo,
+  DateTime fine,
+  String? descrizione,
+  String? modo,
+  int? premio
+});
 
 DateTime? _giorno(Object? data) {
   if (data is! String || data.length != 10) return null;
@@ -27,7 +34,24 @@ Future<List<EventoHome>> eventiAttivi(
         fine == null ||
         giorno.isBefore(inizio) ||
         giorno.isAfter(fine)) continue;
-    elenco.add((id: id, titolo: titolo.trim(), fine: fine));
+    final testi = e['descrizione'];
+    final descrizione =
+        testi is Map ? testi[lingua == 'pt' ? 'pt-BR' : lingua] : null;
+    final modo = e['modalita'];
+    final premio = e['premio'];
+    elenco.add((
+      id: id,
+      titolo: titolo.trim(),
+      fine: fine,
+      descrizione: descrizione is String && descrizione.trim().isNotEmpty
+          ? descrizione.trim()
+          : null,
+      modo: modo is String &&
+              const ['Daily', 'Party', 'Solo', 'Detective'].contains(modo)
+          ? modo
+          : null,
+      premio: premio is int && premio > 0 ? premio : null,
+    ));
   }
   return elenco;
 }
