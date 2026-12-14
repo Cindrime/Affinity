@@ -1178,6 +1178,7 @@ class Gioco {
   /// Idea 87 e 80: il giorno del Daily lo decide il server (orario italiano), non l'orologio del telefono.
   String? giornoServer;
   Enigma? _dailyServer;
+  final _dailyInCorso = <(String, String), Future<Enigma>>{};
   DateTime get oggiDaily => (giornoServer == null ? null : DateTime.tryParse(giornoServer!)) ?? DateTime.now();
 
   /// Il tema della settimana del Daily (es. «🚀 Settimana dello spazio»), deciso dal server.
@@ -1192,7 +1193,15 @@ class Gioco {
 
   /// Il Daily di oggi: un enigma nuovo di Surrexi approvato e mai visto, se il server lo dà;
   /// altrimenti (senza rete) quello del catalogo sul telefono.
-  Future<Enigma> dailyDiOggi() async {
+  Future<Enigma> dailyDiOggi() {
+    // Home e apertura immediata condividono solo una lettura ancora in corso.
+    final chiave = (Lingua.codice.value, Progressi.giorno(oggiDaily));
+    return _dailyInCorso.putIfAbsent(chiave, () => _leggiDaily().whenComplete(() {
+      _dailyInCorso.remove(chiave);
+    }));
+  }
+
+  Future<Enigma> _leggiDaily() async {
     try {
       final lingua = Lingua.codice.value;
       final r = await server.get('/api/daily?lingua=$lingua', attesa: const Duration(seconds: 6));
