@@ -521,6 +521,7 @@ mixin _Salvataggio<T extends StatefulWidget> on State<T> {
       return;
     }
     if (nuovoStato == 'ritirato' && !await _conferma(context, 'Ritirare?', 'Nessuno potrà più vincerlo o comprarlo. Chi l\'ha già vinto se lo tiene.', 'Ritira')) return;
+    if (!mounted) return;
     setState(() {
       occupato = true;
       attesa = 'Salvo…';
@@ -549,6 +550,7 @@ mixin _Salvataggio<T extends StatefulWidget> on State<T> {
 
   Future<void> elimina() async {
     if (!await _conferma(context, 'Eliminare la bozza?', 'Non si può annullare.', 'Elimina')) return;
+    if (!mounted) return;
     setState(() => occupato = true);
     final (_, e) = await _post(g, 'studio-elimina', {'id': idVoce, if (isBundle) 'bundle': true});
     if (!mounted) return;

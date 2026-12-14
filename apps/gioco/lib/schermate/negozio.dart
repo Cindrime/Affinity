@@ -270,7 +270,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     }
     applicaAspetto(pr);
     await pr.salva();
-    setState(() {});
+    if (mounted) setState(() {});
   }
 
   Widget _riga(List<Widget> figli) => SizedBox(

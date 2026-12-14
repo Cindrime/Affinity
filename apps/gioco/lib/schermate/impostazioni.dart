@@ -220,13 +220,13 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
               _interruttore(tr('Suoni'), tr('Tentativi, parola trovata, monete'), Icons.volume_up_outlined, Effetti.suoni, (v) async {
                 await Effetti.imposta(suoni: v);
                 if (v) Effetti.suono('trovata');
-                setState(() {});
+                if (mounted) setState(() {});
               }),
               _interruttore(tr('Vibrazioni'), tr('Leggera se lontano, doppia se vicino, tripla alla soluzione'), Icons.vibration, Effetti.vibrazioni, (v) async {
                 _terminaProva();
                 await Effetti.imposta(vibrazioni: v);
                 if (v) Effetti.provaVibrazioni();
-                setState(() {});
+                if (mounted) setState(() {});
               }),
               Padding(
                 padding: const EdgeInsets.only(bottom: 10, left: 4, right: 4),
@@ -254,7 +254,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
               ),
               _interruttore(tr('Musica ambient'), tr('Cosmica, si scalda quando sei vicino alla parola'), Icons.music_note_outlined, Effetti.musica, (v) async {
                 await Effetti.imposta(musica: v);
-                setState(() {});
+                if (mounted) setState(() {});
               }),
               Container(
                 margin: const EdgeInsets.only(bottom: 10),
@@ -284,7 +284,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                           labelStyle: TextStyle(color: Notte.modo.value == v ? const Color(0xFF21132A) : kTesto),
                           onSelected: (_) async {
                             await Notte.imposta(v);
-                            setState(() {});
+                            if (mounted) setState(() {});
                           },
                         ),
                     ]),
