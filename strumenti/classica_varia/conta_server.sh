@@ -26,4 +26,16 @@ ok={e['parola'] for e in a if e['parola'] in mp}
 print('Mira 27: approvati', len(ok), sorted(ok))
 P
 curl -s -m 60 "$B/api/difficolta" -o /tmp/diff.json -w "difficolta HTTP %{http_code}\n"
+curl -s -m 60 "$B/api/catalogo-modifiche" -o /tmp/mod.json -w "modifiche HTTP %{http_code}\n"
 python3 strumenti/classica_varia/simula.py /tmp/appr.json /tmp/diff.json
+python3 - <<'P'
+import json
+m=json.load(open('/tmp/mod.json')); cat=json.load(open('apps/gioco/assets/dati/enigmi.json'))
+cl=set(cat['percorsi']['classica']); per={e['id']:e['parola'] for e in cat['enigmi']}
+print('chiavi modifiche', {k:(len(v) if hasattr(v,'__len__') else v) for k,v in m.items()})
+for k,v in m.items():
+    ids=list(v.keys()) if isinstance(v,dict) else (v if isinstance(v,list) else [])
+    ids=[i if isinstance(i,str) else (i.get('id') if isinstance(i,dict) else str(i)) for i in ids]
+    dentro=[i for i in ids if i in cl]
+    print(k, 'nella Classica', len(dentro))
+P
