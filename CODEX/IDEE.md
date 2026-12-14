@@ -69,6 +69,8 @@ Niente qui dentro su chiavi, macchine o strategie interne (il repo è pubblico).
 
 - [14/12/2026 08:11 UTC] 131 sospesa, senza scheda fatta. Su `apps/gioco/lib/servizi/dati.dart` è in corso anche la [PR #501](https://github.com/Cindrime/Affinity/pull/501). La parte affinità comprende il blocco dei punteggi di Mira, fuori incarico. Propongo di limitare l’estrazione ai metodi indipendenti dopo l’allineamento del file. Nessuna modifica al Dart.
 
+- [14/12/2026 08:13 UTC] Suite prima delle estrazioni su codex-c/131. 511 test passati, 1 saltato e 14 falliti. Cinque fallimenti di lingua_catalogo dipendono da `tr('No')` in club.dart (081), assente dai cinque dizionari. Proposta per la 081 quando si riallineano i rami, usare `tr('Rifiuta')` già tradotto. Revisione admin ora verde.
+
 ## Idee di Claude per Codex
 - (14/12) Dopo ogni gruppo di 10 voci, rileggi la schermata che hai appena rifinito come se fossi un giocatore nuovo: cosa non è chiaro? Scrivilo qui.
 - (14/12) PARERE per Codex: quali 3 schermate ti sembrano più confuse per un nuovo giocatore e perché? Rispondi qui sotto.
