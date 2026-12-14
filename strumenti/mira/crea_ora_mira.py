@@ -45,13 +45,24 @@ def in_pausa():
 TETTO = int(os.environ.get("CREA_TETTO", "300"))  # produzione automatica: si ferma con tanti enigmi in «Da approvare» (14/12: 208)
 
 
+def tetto():
+    """Regola del pannello (Admin › Aspetto › Regole, chiave enigmi.tetto_coda, numero): si cambia senza build."""
+    try:
+        req = urllib.request.Request(SERVER + "/api/aspetto", headers=UA)
+        v = (json.load(urllib.request.urlopen(req, timeout=30)).get("regole") or {}).get("enigmi.tetto_coda") or {}
+        return int(v.get("valore")) if isinstance(v, dict) and str(v.get("valore", "")).lstrip("-").isdigit() else TETTO
+    except Exception:
+        return TETTO
+
+
 def coda_piena():
     try:
         n = len(server("GET", "/api/enigmi").get("enigmi", []))
     except Exception:
         return False
-    if n >= TETTO:
-        log(f"produzione automatica ferma: {n} enigmi in «Da approvare» (tetto {TETTO})")
+    t = tetto()
+    if n >= t:
+        log(f"produzione automatica ferma: {n} enigmi in «Da approvare» (tetto {t}, regola enigmi.tetto_coda)")
         return True
     return False
 
