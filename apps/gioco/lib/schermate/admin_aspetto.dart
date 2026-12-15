@@ -691,6 +691,9 @@ const regolePronte = <(String, String, String)>[
   ('primi.aiutoDopo', '3', 'Prima partita: aiuto automatico ogni N tentativi (0 = mai)'),
   ('primi.consigli', 'true', 'Prima partita: frasi brevi di Surrexi su cosa fare'),
   ('enigmi.tetto_coda', '300', 'Produzione automatica di Mira: si ferma con tanti enigmi in «Da approvare»'),
+  ('grafica.fps_ambiente', '20', 'Telefono che scalda: animazioni di sfondo, ridisegni al secondo (5-60; vale con «Animazioni leggere» acceso)'),
+  ('grafica.riposo_secondi', '10', 'Telefono che scalda: secondi senza tocchi prima che le animazioni si fermino (3-600)'),
+  ('rete.secondi_inviti', '30', 'Ogni quanti secondi la Home chiede inviti e tornei al server (15-600; il doppio col telefono caldo)'),
 ];
 
 class _EditorRegoleState extends State<_EditorRegole> {

@@ -5,6 +5,7 @@ import '../servizi/aspetto_remoto.dart';
 import '../tema.dart';
 import '../servizi/lingua.dart';
 import '../servizi/qualita_vfx.dart';
+import '../servizi/ritmo.dart';
 
 /// Sfondo del profilo animato (fase 2 dello Studio, 7/12/2026): un video breve di LTX-Video che gira
 /// in loop, senza audio, sopra l'immagine ferma. La licenza di LTX chiede di dire che il contenuto è
@@ -12,7 +13,8 @@ import '../servizi/qualita_vfx.dart';
 ///
 /// Per non scaldare il telefono: con la grafica Eco (scelta o automatica per calore/risparmio
 /// energetico) resta l'immagine ferma, e il video si ferma quando l'app va in background o la
-/// schermata non si vede.
+/// schermata non si vede. Dal 15/12/2026 si ferma anche col resto delle animazioni dopo qualche secondo
+/// senza tocchi (riposo del [Ritmo]) e riparte al primo tocco.
 class SfondoAnimato extends StatefulWidget {
   /// Impronta del video sul server, oppure [file] già sul telefono (anteprima nel pannello).
   final String? impronta;
@@ -34,8 +36,13 @@ class _SfondoAnimatoState extends State<SfondoAnimato> with WidgetsBindingObserv
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     GraficaVfx.qualita.addListener(_aggiorna);
+    Ritmo.sveglio.addListener(_aggiorna);
+    // tiene acceso l'orologio comune, che si accorge del riposo (il battito non ridisegna niente)
+    Ritmo.aggiungi(_battito);
     _carica();
   }
+
+  static void _battito() {}
 
   @override
   void didUpdateWidget(SfondoAnimato vecchio) {
@@ -84,7 +91,8 @@ class _SfondoAnimatoState extends State<SfondoAnimato> with WidgetsBindingObserv
     }
     final c = _c;
     if (c == null || !_pronto) return;
-    final suona = _attiva && TickerMode.valuesOf(context).enabled;
+    if (!mounted) return;
+    final suona = _attiva && Ritmo.sveglio.value && TickerMode.valuesOf(context).enabled;
     if (suona && !c.value.isPlaying) c.play();
     if (!suona && c.value.isPlaying) c.pause();
   }
@@ -112,6 +120,8 @@ class _SfondoAnimatoState extends State<SfondoAnimato> with WidgetsBindingObserv
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     GraficaVfx.qualita.removeListener(_aggiorna);
+    Ritmo.sveglio.removeListener(_aggiorna);
+    Ritmo.togli(_battito);
     _libera();
     super.dispose();
   }

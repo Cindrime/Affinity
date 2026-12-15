@@ -146,6 +146,10 @@ jobs:
           P=ios/Runner/Info.plist
           /usr/bin/plutil -replace CFBundleDisplayName -string Allusive "$P"
           /usr/bin/plutil -replace CFBundleName -string Allusive "$P"
+          # telefono bollente (15/12/2026): sugli iPhone ProMotion Flutter disegna fino a 120 volte al secondo
+          # (il modello di flutter create mette questa chiave a true). A false si resta a 60: scorrimenti,
+          # rotelle di caricamento e animazioni costano la metà alla scheda grafica
+          /usr/bin/plutil -replace CADisableMinimumFrameDurationOnPhone -bool NO "$P"
           # link affinity://… (QR del profilo e enigmi condivisi) aprono il gioco
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" $P
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" $P

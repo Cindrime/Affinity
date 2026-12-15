@@ -4,6 +4,12 @@ import 'qualita_vfx.dart';
 
 /// Un solo orologio per tutte le animazioni d'ambiente (cielo, orbe, ritratti vivi, cornici, aure, stemmi).
 ///
+/// 15/12/2026 (Andrei: «il telefono diventa bollente»): con Impeller ogni battito ridisegna TUTTO lo schermo
+/// sulla scheda grafica (sfocature, ombre e sfumature comprese), quindi conta quante volte al secondo si batte.
+/// Ora di base 20 al secondo (30 con Ultra/Cinematic), riposo dopo 10 s senza tocchi, e con la grafica Eco
+/// l'orologio è fermo del tutto. Numeri regolabili dal server: interruttore «Animazioni leggere»
+/// (`funzioni.animazioni_leggere`) e regole `grafica.fps_ambiente` e `grafica.riposo_secondi`.
+///
 /// Prima ognuna aveva il suo AnimationController e si ridisegnava a ogni fotogramma dello schermo:
 /// sugli iPhone ProMotion sono 120 volte al secondo, e il telefono scaldava. Adesso battono tutte insieme
 /// a 30 fotogrammi al secondo (60 con grafica Ultra o Cinematic), e si fermano del tutto quando l'app
@@ -20,9 +26,21 @@ class Ritmo with WidgetsBindingObserver {
   static Timer? _timer;
   static int _fpsAttivi = 0;
   static bool _inPrimoPiano = true, _pronto = false, _aRiposo = false;
+  static int _fpsBase = 20;
 
   /// Dopo quanto tempo senza tocchi le animazioni d'ambiente si fermano.
-  static const riposo = Duration(seconds: 15);
+  static Duration riposo = const Duration(seconds: 10);
+
+  /// true quando le animazioni d'ambiente possono muoversi: app davanti, non a riposo, grafica non Eco,
+  /// «Riduci movimento» spento. Lo usano anche i video degli sfondi, che si fermano con il resto.
+  static final sveglio = ValueNotifier<bool>(true);
+
+  /// Imposta battiti al secondo (grafica Standard) e secondi di riposo, dal server.
+  static void configura({required int fps, required int riposoSecondi}) {
+    _fpsBase = fps.clamp(5, 60);
+    riposo = Duration(seconds: riposoSecondi.clamp(3, 600));
+    if (_pronto) _aggiorna();
+  }
 
   /// L'app è aperta davanti al giocatore (non in secondo piano, non coperta dal Centro di controllo).
   static bool get inPrimoPiano => _inPrimoPiano;
@@ -41,7 +59,10 @@ class Ritmo with WidgetsBindingObserver {
 
   static double get secondi => _orologio.elapsedMicroseconds / 1e6;
 
-  static int get fps => switch (GraficaVfx.qualita.value) { QualitaVfx.ultra || QualitaVfx.cinematic => 60, _ => 30 };
+  static int get fps => switch (GraficaVfx.qualita.value) {
+        QualitaVfx.ultra || QualitaVfx.cinematic => (_fpsBase * 3 ~/ 2).clamp(5, 60),
+        _ => _fpsBase,
+      };
 
   static void aggiungi(VoidCallback f) {
     _ascoltatori.add(f);
@@ -61,7 +82,11 @@ class Ritmo with WidgetsBindingObserver {
     }
     // «Riduci movimento» di iOS: le animazioni d'ambiente restano ferme (cielo, orbe, ritratti, cornici)
     final ridotto = WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations;
-    final serve = _ascoltatori.isNotEmpty && _inPrimoPiano && !_aRiposo && !ridotto;
+    // con la grafica Eco (scelta, o automatica per calore e Risparmio energetico) tutto fermo: anche le
+    // cornici, gli stemmi e le aure che prima continuavano a muoversi
+    final eco = GraficaVfx.qualita.value == QualitaVfx.eco;
+    sveglio.value = _inPrimoPiano && !_aRiposo && !ridotto && !eco;
+    final serve = _ascoltatori.isNotEmpty && sveglio.value;
     if (!serve || _fpsAttivi != fps) {
       _timer?.cancel();
       _timer = null;

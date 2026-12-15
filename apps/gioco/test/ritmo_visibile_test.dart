@@ -40,7 +40,7 @@ void main() {
     final fps = Ritmo.fps;
     GraficaVfx.qualita.value = QualitaVfx.eco;
     await t.pump();
-    expect(Ritmo.fps, fps ~/ 2);
+    expect(Ritmo.fps, lessThan(fps));
     expect(festa(), isFalse);
     await t.pumpWidget(const SizedBox.shrink());
   });
