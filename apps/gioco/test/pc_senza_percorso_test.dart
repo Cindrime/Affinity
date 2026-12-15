@@ -2,6 +2,7 @@
 // dieci enigmi di Solo; l'app iPhone sì. L'interruttore admin «funzioni.pc_senza_percorso» spento
 // rimette il blocco anche sul PC.
 import 'package:affinity/servizi/aspetto_remoto.dart';
+import 'package:affinity/schermate/allenamento.dart';
 import 'package:affinity/servizi/dati.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'classica_indizi_test.dart' show preparaGioco;
@@ -30,5 +31,13 @@ void main() {
 
   test('Fuori dal browser (app iPhone, prove) non si è mai «su PC»', () {
     expect(Gioco.suPc, isFalse);
+  });
+
+  testWidgets('Prima parola in italiano: «mare» ha la sua percentuale (prima «manca dal dizionario»)', (tester) async {
+    final g = await preparaGioco(tester);
+    final a = valutaAllenamento(g.sasd, primoEnigma, 'mare');
+    expect(a.percentuale, isNotNull);
+    expect(a.percentuale!, greaterThan(0));
+    expect(valutaAllenamento(g.sasd, primoEnigma, 'spiaggia').esatta, isTrue);
   });
 }
