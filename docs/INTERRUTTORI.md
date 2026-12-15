@@ -40,114 +40,121 @@ La tabella riporta una riga per identificativo di [eco/interruttori.js](../eco/i
 <!-- elenco-inizio -->
 | ID | Sezione | Predefinito | Cosa fa |
 |---|---|---|---|
+| pagine-utenti | giocatori | acceso | Permette di richiedere da 1 a 200 profili per pagina nel pannello. |
+| esito-detective | giocatori | acceso | Per i badge conta solo le risposte controllate sui casi approvati. |
+| cache5a-daily | giocatori | acceso | Riutilizza per pochi secondi i dati condivisi. |
+| cache5a-classifica | giocatori | acceso | Riutilizza per pochi secondi i dati condivisi. |
+| cache5a-eventi | giocatori | acceso | Riutilizza per pochi secondi i dati condivisi. |
+| reset-regole | giocatori | acceso | Permette agli amministratori di ripristinare le regole iniziali. |
+| posta-daily | giocatori | acceso | Avvisa una volta al giorno chi ha saltato il Daily di ieri, senza premi. |
+| filtro-nick | giocatori | acceso | Controlla i nomi interi con la lista breve scelta nel pannello. |
+| retro-badge | giocatori | acceso | Abilita il pulsante per assegnare i badge già maturati, con conferma. |
+| sfida-giorno | giocatori | acceso | Un anagramma con un premio in monete al giorno per giocatore. |
+| frase-giorno | giocatori | acceso | Pubblica una frase al giorno a mezzanotte di Roma. |
+| registro-backup | giocatori | acceso | Mostra gli ultimi 30 esiti agli amministratori e segnala ritardi oltre 36 ore. |
+| rapporto-badge | giocatori | acceso | Confronta requisiti e badge assegnati senza correggerli. |
+| attivi-csv | giocatori | acceso | Mostra agli admin quanti giocatori hanno disputato partite registrate negli ultimi 30 giorni, con esportazione CSV. |
+| rapporto-classifiche | giocatori | acceso | Mostra agli admin gli scarti nei punti settimanali e mensili senza cambiare le classifiche. |
+| velocita-rotte | giocatori | acceso | Limita le scritture per giocatore e indirizzo IP sulle rotte account e sulle altre scritture del gioco. |
+| export-cataloghi | tecnico | acceso | Permette agli admin di scaricare i tredici cataloghi di base del pannello. |
+| coerenza-monete | giocatori | acceso | Mostra agli amministratori le differenze tra saldo e movimenti senza correggerle. |
+| funzioni.detective | gioco | acceso | Carta «Detective»: i gialli di Surrexi. |
+| funzioni.avventura | gioco | acceso | Carta «Avventura»: mondi e costellazioni. |
+| funzioni.categorie | gioco | acceso | Carta «Categorie» in «Altri modi di giocare». |
+| funzioni.lampo | gioco | acceso | Carta «Lampo»: 90 secondi con serie e bonus. |
+| funzioni.allenamento | gioco | acceso | Carta «Allenamento» sui punti deboli. |
+| funzioni.enigma_settimana | gioco | acceso | Carta dell'enigma creato da un giocatore. |
+| funzioni.al_contrario | gioco | acceso | Carta «Al contrario»: il giocatore dà gli indizi, Surrexi indovina. |
+| funzioni.filo | gioco | acceso | Mostra la carta «Filo» per scoprire il tema nascosto. |
+| funzioni.catena | gioco | acceso | Mostra la carta «Catena» per giocare in 60 secondi. |
+| funzioni.intruso | gioco | acceso | Mostra la carta «Intruso» per trovare chi non c’entra. |
+| funzioni.ponte | gioco | acceso | Mostra la carta «Ponte» per collegare due parole. |
+| funzioni.ordina | gioco | acceso | Mostra la carta «Ordina» per mettere in ordine le affinità. |
+| funzioni.svela | gioco | acceso | Mostra la carta «Svela» per scoprire l’immagine nascosta. |
+| funzioni.mappa | gioco | acceso | Carta «Mappa» delle parole della community. |
+| funzioni.raccolta | gioco | acceso | Carta «Raccolta»: stelle, temi e parole. |
+| funzioni.bacheca | gioco | acceso | Carta «Bacheca»: premi e traguardi. |
+| funzioni.diario | gioco | acceso | Carta «Diario di Surrexi». |
+| promemoria-ospite | giocatori | spento | Suggerisce di creare un account alla soglia di partite prevista. |
+| funzioni.primi_guidati | giocatori | acceso | Chi installa l'app gioca una prima partita facile e accompagnata. |
+| traguardi-posta | giocatori | spento | Invia un messaggio senza premi a 10, 50 e 100 partite. |
+| consigli-caricamento | giocatori | spento | Rende disponibili trenta consigli brevi in sei lingue. |
+| limite-amici | giocatori | spento | Blocca nuove aggiunte oltre il limite senza rimuovere nessuno. |
+| limite-club | giocatori | spento | Blocca nuove aggiunte oltre il limite senza rimuovere nessuno. |
+| stato-profilo | giocatori | spento | Consente di scegliere una frase tra venti frasi per il profilo. |
+| reazioni-sfide | giocatori | spento | Permette una sola reazione predefinita per sfida conclusa tra amici. |
+| benvenuto-posta | giocatori | acceso | Alla prima apertura del gioco con account mostra un saluto nella lingua del giocatore, senza premi. |
+| premi-stagione | guadagni | acceso | A fine mese monete e titoli ai primi 100 della classifica del mese (1° 1000, dal 2° al 10° 400, poi 100). Spento: il mese si chiude senza premi. |
+| ritorno-push | giocatori | acceso | A chi ha dato il consenso alle notifiche e manca da 3 giorni manda al massimo una notifica ogni 3 giorni, solo di giorno nel suo fuso. |
+| serie-rischio | giocatori | acceso | Dalle 20 di Roma avvisa in posta se la serie è attiva e il Daily di oggi manca. |
+| primi.consigli | giocatori | acceso | Frasi brevi che spiegano cosa fare durante la prima partita. |
+| funzioni.salvaserie | giocatori | acceso | Avviso nella Home e frase a fine Daily per non perdere la serie. |
+| funzioni.esporta_dati | giocatori | acceso | Mostra in Account il tasto per scaricare e condividere i propri dati in formato JSON. |
+| funzioni.rimuovi_amico | giocatori | acceso | Permette di rimuovere un amico dopo conferma, senza bloccarlo. |
+| funzioni.scheda_daily | gioco | acceso | Aggiunge al risultato condiviso il link alla scheda del Daily senza mostrare la soluzione. |
+| serie.notifiche | giocatori | acceso | La notifica della sera dice a che punto è la serie del giocatore. |
+| funzioni.personaggi_adattivi | giocatori | acceso | Nova, Atlas, Loki, Nyx ed Echo commentano il momento del giocatore a inizio e fine partita; il giocatore sceglie il coach nel Profilo e il tono di Loki nelle Impostazioni. Spento = frasi fisse di prima. |
+| conferma-email.premiValore | giocatori | spento | Chi non ha confermato l'email non riceve i premi di valore. |
+| funzioni.domanda_eta | giocatori | spento | Dopo 3 partite il giocatore sceglie una volta la sua fascia d'età (serve per il tono dei coach); si cambia da Impostazioni. |
+| funzioni.avviso_genitori | giocatori | spento | Chi dice di avere meno di 14 anni vede un avviso per chiedere a un genitore (non blocca nulla). |
+| orari-locali | eventi | acceso | Aggiunge giorno e ora delle qualificazioni nel fuso del giocatore. |
+| torneo-pieno | eventi | acceso | Avvia i tornei ordinari appena si riempiono. Le competizioni a orario fisso mantengono la loro data. |
+| regioni | eventi | acceso | Filtra i punteggi per fascia di fuso dichiarata durante la sessione. |
+| fasce | eventi | spento | Chi gioca dalle Americhe vede le qualificazioni nelle fasce Est, Ovest e Sud invece che all'ora di Roma. |
+| posta-programmata | eventi | acceso | Consegna i messaggi programmati senza premi alla prima apertura della posta. |
+| annuncio-giorno | eventi | spento | Rende disponibile in Home il messaggio nelle date scelte. |
+| eventi | eventi | spento | Mostra ai giocatori gli eventi programmati (ognuno va anche acceso nel calendario). |
+| badge | eventi | spento | Il server assegna da solo i badge (podi, tornei vinti, traguardi) quando si raggiungono. |
+| sfida-diretta | eventi | spento | Chi apre un link di sfida da ospite gioca subito l'enigma, senza l'introduzione. |
+| archivio-stagioni | eventi | spento | Mostra i primi dieci giocatori delle stagioni concluse. |
+| caso-settimana | eventi | spento | Mette in evidenza un caso Detective già approvato ogni lunedì. |
+| bonus-orario | guadagni | spento | Moltiplica i premi delle partite nella finestra scelta, entro il tetto giornaliero. |
+| monete.scritture | guadagni | spento | Guadagni e spese di monete registrati dal server. Spento = niente acquisti con monete, premi né regali. |
+| pubblicita.guadagni | guadagni | spento | Pubblicità e acquisti in euro. Spento = tutto nascosto nell'app e rifiutato dal server. |
+| pagamenti | guadagni | spento | Accetta gli acquisti dell'App Store. Funziona solo se anche «Guadagni» è acceso. |
+| pubblicita.senzaPubblicita | guadagni | acceso | L'offerta si vede nel negozio (serve «Guadagni» acceso). |
+| pubblicita.video | guadagni | acceso | Interruttore di tutti i video scelti dal giocatore in cambio di un premio. |
+| pubblicita.premioIndizio | guadagni | acceso | Un indizio in più in partita guardando un video (mai nel Daily). |
+| pubblicita.premioScudo | guadagni | acceso | Uno scudo serie al giorno guardando un video. |
+| pubblicita.premioDoppioDaily | guadagni | acceso | Dopo il Daily vinto le monete raddoppiano con un video. |
+| pubblicita.premioRuota | guadagni | acceso | Un giro in più della Ruota delle stelle al giorno con un video. |
+| pubblicita.interstiziali | guadagni | spento | Annunci a tutto schermo rari (regole di frequenza in «Guadagni e pubblicità»). |
+| pubblicita.saltaDopoVideo | guadagni | acceso | Se il giocatore ha appena visto un video con premio, il prossimo annuncio salta. |
+| import-json | contenuti | acceso | Mostra nel pannello admin il tasto «Importa file JSON» per caricare enigmi e casi nella coda «Da approvare». |
+| ricerca-enigmi | contenuti | acceso | Mostra nel pannello admin il tasto «Crea con ricerca»: il telefono cerca e apre le pagine, Mira sceglie da sola cosa leggere e scrive l'enigma solo con fatti trovati nelle fonti, nelle 6 lingue. Finisce nella coda «Da approvare» con le fonti. |
+| traduzioni-enigmi | contenuti | acceso | Mira traduce in inglese, spagnolo, portoghese, francese e tedesco gli enigmi approvati che esistono solo in italiano (con revisora madrelingua e giocatore di prova) e le lingue che passano i controlli entrano subito nel gioco. Spento = Mira non riceve enigmi da tradurre e non può aggiungere lingue; quelle già aggiunte restano. Elenco e tasto «togli» nella pagina Traduzioni degli enigmi. |
+| diario-giovedi | contenuti | acceso | Oltre alla pagina della domenica sera, il Diario di Surrexi ne scrive una anche il giovedì sera (dalle 18, ora italiana). Spento = una sola pagina a settimana. |
 | archivio-partite | contenuti | acceso | Permette di archiviare o ripristinare con conferma le partite oltre dodici mesi. |
 | espansioni.auto | contenuti | spento | Quando ci sono abbastanza enigmi il server prepara una bozza di espansione. |
 | espansioni.pubblicaDaSola | contenuti | acceso | Gli album completi vanno nello Shop senza la tua pubblicazione (le avventure no). |
+| funzioni.grafica_server | contenuti | acceso | Il server carica da solo, una volta, le 15 skin dei personaggi (Natale e Capodanno per tutti nei giorni della festa, Leggendaria nello Studio a 1500 monete) e le copertine dipinte dei casi del Corvo e dei due misteri. Dopo si cambiano dal pannello Studio e da «Copertine dei casi». Spento = non importa più niente (quello già caricato resta). |
+| funzioni.cornici_feste | giocatori | acceso | Chi gioca una partita durante una festa (Natale, Capodanno, San Valentino, Carnevale, Pasqua, Ferragosto, Halloween) riceve la cornice della festa per sempre. Spento = non se ne danno di nuove. |
+| funzioni.benvenuto_scene | giocatori | acceso | Nella prima schermata (crea account / entra / ospite) lo sfondo passa piano tra le tre scene dipinte di Allusive. Spento = lo sfondo di sempre. |
 | funzioni.affinita_mira | contenuti | acceso | Le percentuali delle parole vicine alla soluzione le dà Mira, con gli stessi numeri in tutte le 6 lingue (es. albero/pino = tree/pine). Le scaricano i telefoni dal server e le usano anche i tornei. Spento = in tutte le lingue le percentuali di prima. |
+| funzioni.classica_varia | contenuti | acceso | La Classica pesca anche da tutti gli enigmi approvati che esistono in 6 lingue (non solo dai 100 fissi), non ripropone quelli giocati di recente e fa contare poco la difficoltà, così escono sempre enigmi diversi. Spento = i 100 enigmi fissi di prima. |
 | funzioni.enigmi_v3 | contenuti | acceso | La produzione di enigmi di Mira sul pod usa la pipeline v3: 5 indizi con ruoli (contrasto, contesto, meccanismo, limite, chiusura), inglese come lingua base, solutore cieco (promossi solo se indovinati tra l'indizio 3 e il 5), traduzione nelle 6 lingue con risposte accettate e report degli scarti. Spento = pipeline v2 (scheda madre italiana con revisione per lingua). |
 | funzioni.episodi_mira | contenuti | acceso | Mira scrive da sola sul pod episodi Detective a 6 capitoli (prompt di Andrei): un «___» per capitolo, controlli del codice e di Mira (orari coerenti, una contraddizione verificabile, lingua pulita), indizi veri e falsi, traduzione nelle 6 lingue. Arrivano nella coda «Da approvare» dei casi; si fermano con tanti casi in coda quanti dice la regola casi.tetto_coda (20). Spento = nessun episodio nuovo. |
-| funzioni.grafica_server | contenuti | acceso | Il server carica da solo, una volta, le 15 skin dei personaggi (Natale e Capodanno per tutti nei giorni della festa, Leggendaria nello Studio a 1500 monete) e le copertine dipinte dei casi del Corvo e dei due misteri. Dopo si cambiano dal pannello Studio e da «Copertine dei casi». Spento = non importa più niente (quello già caricato resta). |
-| funzioni.musica_server | contenuti | acceso | Chi ha acceso «Musica ambient» sente i brani scaricati dal server (quelli di Natale solo fino al 6/1). Spento = la musica di prima, dentro l'app. |
 | funzioni.risparmio_calore | contenuti | acceso | Appena l'iPhone si intiepidisce la grafica passa da sola a Eco (animazioni ferme) e la Home chiede meno spesso al server; torna normale quando il telefono si raffredda. Spento = Eco solo quando il telefono è già caldo. |
+| funzioni.musica_server | contenuti | acceso | Chi ha acceso «Musica ambient» sente i brani scaricati dal server (quelli di Natale solo fino al 6/1). Spento = la musica di prima, dentro l'app. |
 | surrexi.creazioni | contenuti | spento | Enigma infinito e «Fai scrivere un caso» del Detective, visibili solo se Mira li sa fare. |
 | surrexi.fuori | contenuti | spento | Acceso = i giocatori vedono «Surrexi è fuori servizio» e i messaggi non si consumano. |
-| annuncio-giorno | eventi | spento | Rende disponibile in Home il messaggio nelle date scelte. |
-| archivio-stagioni | eventi | spento | Mostra i primi dieci giocatori delle stagioni concluse. |
-| badge | eventi | spento | Il server assegna da solo i badge (podi, tornei vinti, traguardi) quando si raggiungono. |
-| caso-settimana | eventi | spento | Mette in evidenza un caso Detective già approvato ogni lunedì. |
-| enigma-consigliato | eventi | spento | Un enigma del catalogo al giorno, senza ripetizioni per 30 giorni. |
-| eventi | eventi | spento | Mostra ai giocatori gli eventi programmati (ognuno va anche acceso nel calendario). |
-| fasce | eventi | spento | Chi gioca dalle Americhe vede le qualificazioni nelle fasce Est, Ovest e Sud invece che all'ora di Roma. |
-| modalita-settimana | eventi | spento | Consiglia una modalità diversa ogni settimana, in sei lingue. |
-| orari-locali | eventi | acceso | Aggiunge giorno e ora delle qualificazioni nel fuso del giocatore. |
-| parola-settimana | eventi | spento | Una parola diversa ogni lunedì, in sei lingue. |
-| posta-programmata | eventi | acceso | Consegna i messaggi programmati senza premi alla prima apertura della posta. |
-| regioni | eventi | acceso | Filtra i punteggi per fascia di fuso dichiarata durante la sessione. |
-| sfida-diretta | eventi | spento | Chi apre un link di sfida da ospite gioca subito l'enigma, senza l'introduzione. |
-| torneo-pieno | eventi | acceso | Avvia i tornei ordinari appena si riempiono. Le competizioni a orario fisso mantengono la loro data. |
-| attivi-csv | giocatori | acceso | Mostra agli admin quanti giocatori hanno disputato partite registrate negli ultimi 30 giorni, con esportazione CSV. |
-| bentornato | giocatori | spento | Dopo 14 giorni senza giocare manda un saluto nella lingua del giocatore, senza premi. |
-| benvenuto-posta | giocatori | acceso | Alla prima apertura del gioco con account mostra un saluto nella lingua del giocatore, senza premi. |
-| cache5a-classifica | giocatori | acceso | Riutilizza per pochi secondi i dati condivisi. |
-| cache5a-daily | giocatori | acceso | Riutilizza per pochi secondi i dati condivisi. |
-| cache5a-eventi | giocatori | acceso | Riutilizza per pochi secondi i dati condivisi. |
-| coerenza-monete | giocatori | acceso | Mostra agli amministratori le differenze tra saldo e movimenti senza correggerle. |
-| conferma-email.premiValore | giocatori | spento | Chi non ha confermato l'email non riceve i premi di valore. |
-| consigli-caricamento | giocatori | spento | Rende disponibili trenta consigli brevi in sei lingue. |
-| esito-detective | giocatori | acceso | Per i badge conta solo le risposte controllate sui casi approvati. |
-| filtro-nick | giocatori | acceso | Controlla i nomi interi con la lista breve scelta nel pannello. |
-| frase-giorno | giocatori | acceso | Pubblica una frase al giorno a mezzanotte di Roma. |
-| funzioni.avviso_genitori | giocatori | spento | Chi dice di avere meno di 14 anni vede un avviso per chiedere a un genitore (non blocca nulla). |
-| funzioni.benvenuto_scene | giocatori | acceso | Nella prima schermata (crea account / entra / ospite) lo sfondo passa piano tra le tre scene dipinte di Allusive. Spento = lo sfondo di sempre. |
-| funzioni.cornici_feste | giocatori | acceso | Chi gioca una partita durante una festa (Natale, Capodanno, San Valentino, Carnevale, Pasqua, Ferragosto, Halloween) riceve la cornice della festa per sempre. Spento = non se ne danno di nuove. |
-| funzioni.domanda_eta | giocatori | spento | Dopo 3 partite il giocatore sceglie una volta la sua fascia d'età (serve per il tono dei coach); si cambia da Impostazioni. |
-| funzioni.esporta_dati | giocatori | acceso | Mostra in Account il tasto per scaricare e condividere i propri dati in formato JSON. |
-| funzioni.personaggi_adattivi | giocatori | acceso | Nova, Atlas, Loki, Nyx ed Echo commentano il momento del giocatore a inizio e fine partita; il giocatore sceglie il coach nel Profilo e il tono di Loki nelle Impostazioni. Spento = frasi fisse di prima. |
-| funzioni.primi_guidati | giocatori | acceso | Chi installa l'app gioca una prima partita facile e accompagnata. |
-| funzioni.rimuovi_amico | giocatori | acceso | Permette di rimuovere un amico dopo conferma, senza bloccarlo. |
-| funzioni.salvaserie | giocatori | acceso | Avviso nella Home e frase a fine Daily per non perdere la serie. |
-| limite-amici | giocatori | spento | Blocca nuove aggiunte oltre il limite senza rimuovere nessuno. |
-| limite-club | giocatori | spento | Blocca nuove aggiunte oltre il limite senza rimuovere nessuno. |
-| limiti-scritture | giocatori | spento | Massimo al giorno per pareri (5), segnalazioni (10), amicizie (20) e inviti ai Club (20). |
-| pagine-utenti | giocatori | acceso | Permette di richiedere da 1 a 200 profili per pagina nel pannello. |
-| posta-daily | giocatori | acceso | Avvisa una volta al giorno chi ha saltato il Daily di ieri, senza premi. |
-| primi.consigli | giocatori | acceso | Frasi brevi che spiegano cosa fare durante la prima partita. |
-| promemoria-ospite | giocatori | spento | Suggerisce di creare un account alla soglia di partite prevista. |
-| rapporto-badge | giocatori | acceso | Confronta requisiti e badge assegnati senza correggerli. |
-| rapporto-classifiche | giocatori | acceso | Mostra agli admin gli scarti nei punti settimanali e mensili senza cambiare le classifiche. |
-| reazioni-sfide | giocatori | spento | Permette una sola reazione predefinita per sfida conclusa tra amici. |
-| registro-backup | giocatori | acceso | Mostra gli ultimi 30 esiti agli amministratori e segnala ritardi oltre 36 ore. |
-| reset-regole | giocatori | acceso | Permette agli amministratori di ripristinare le regole iniziali. |
-| retro-badge | giocatori | acceso | Abilita il pulsante per assegnare i badge già maturati, con conferma. |
-| serie-rischio | giocatori | acceso | Dalle 20 di Roma avvisa in posta se la serie è attiva e il Daily di oggi manca. |
-| serie.notifiche | giocatori | acceso | La notifica della sera dice a che punto è la serie del giocatore. |
-| sfida-giorno | giocatori | acceso | Un anagramma con un premio in monete al giorno per giocatore. |
-| silenzio-notturno | giocatori | spento | Le notifiche mandate dal server partono solo tra le 8 e le 22. |
-| stato-profilo | giocatori | spento | Consente di scegliere una frase tra venti frasi per il profilo. |
-| tentativi-recupero | giocatori | spento | Dopo 5 codici sbagliati fa aspettare sempre di più prima di riprovare. |
-| traguardi-posta | giocatori | spento | Invia un messaggio senza premi a 10, 50 e 100 partite. |
-| velocita-rotte | giocatori | acceso | Limita le scritture per giocatore e indirizzo IP sulle rotte account e sulle altre scritture del gioco. |
-| funzioni.al_contrario | gioco | acceso | Carta «Al contrario»: il giocatore dà gli indizi, Surrexi indovina. |
-| funzioni.allenamento | gioco | acceso | Carta «Allenamento» sui punti deboli. |
-| funzioni.avventura | gioco | acceso | Carta «Avventura»: mondi e costellazioni. |
-| funzioni.bacheca | gioco | acceso | Carta «Bacheca»: premi e traguardi. |
-| funzioni.categorie | gioco | acceso | Carta «Categorie» in «Altri modi di giocare». |
-| funzioni.catena | gioco | acceso | Mostra la carta «Catena» per giocare in 60 secondi. |
-| funzioni.detective | gioco | acceso | Carta «Detective»: i gialli di Surrexi. |
-| funzioni.diario | gioco | acceso | Carta «Diario di Surrexi». |
-| funzioni.enigma_settimana | gioco | acceso | Carta dell'enigma creato da un giocatore. |
-| funzioni.filo | gioco | acceso | Mostra la carta «Filo» per scoprire il tema nascosto. |
-| funzioni.intruso | gioco | acceso | Mostra la carta «Intruso» per trovare chi non c’entra. |
-| funzioni.lampo | gioco | acceso | Carta «Lampo»: 90 secondi con serie e bonus. |
-| funzioni.mappa | gioco | acceso | Carta «Mappa» delle parole della community. |
-| funzioni.ordina | gioco | acceso | Mostra la carta «Ordina» per mettere in ordine le affinità. |
-| funzioni.ponte | gioco | acceso | Mostra la carta «Ponte» per collegare due parole. |
-| funzioni.raccolta | gioco | acceso | Carta «Raccolta»: stelle, temi e parole. |
-| funzioni.scheda_daily | gioco | acceso | Aggiunge al risultato condiviso il link alla scheda del Daily senza mostrare la soluzione. |
-| funzioni.svela | gioco | acceso | Mostra la carta «Svela» per scoprire l’immagine nascosta. |
-| bonus-orario | guadagni | spento | Moltiplica i premi delle partite nella finestra scelta, entro il tetto giornaliero. |
-| monete.scritture | guadagni | spento | Guadagni e spese di monete registrati dal server. Spento = niente acquisti con monete, premi né regali. |
-| pagamenti | guadagni | spento | Accetta gli acquisti dell'App Store. Funziona solo se anche «Guadagni» è acceso. |
-| pubblicita.guadagni | guadagni | spento | Pubblicità e acquisti in euro. Spento = tutto nascosto nell'app e rifiutato dal server. |
-| pubblicita.interstiziali | guadagni | spento | Annunci a tutto schermo rari (regole di frequenza in «Guadagni e pubblicità»). |
-| pubblicita.premioDoppioDaily | guadagni | acceso | Dopo il Daily vinto le monete raddoppiano con un video. |
-| pubblicita.premioIndizio | guadagni | acceso | Un indizio in più in partita guardando un video (mai nel Daily). |
-| pubblicita.premioRuota | guadagni | acceso | Un giro in più della Ruota delle stelle al giorno con un video. |
-| pubblicita.premioScudo | guadagni | acceso | Uno scudo serie al giorno guardando un video. |
-| pubblicita.saltaDopoVideo | guadagni | acceso | Se il giocatore ha appena visto un video con premio, il prossimo annuncio salta. |
-| pubblicita.senzaPubblicita | guadagni | acceso | L'offerta si vede nel negozio (serve «Guadagni» acceso). |
-| pubblicita.video | guadagni | acceso | Interruttore di tutti i video scelti dal giocatore in cambio di un premio. |
-| allarme-errori | tecnico | spento | Avvisa nel pannello quando gli errori dell’app superano la soglia oraria. |
-| ambiente.condivisione | tecnico | acceso | Pagine pubbliche per condividere risultati. Acceso dal 13/12 in wrangler.jsonc (ALLUSIVE_CONDIVISIONE_ATTIVA = 1). |
-| ambiente.saghe | tecnico | acceso | Gli episodi delle saghe entrano da soli tra i casi da approvare. Si cambia su Cloudflare (SAGHE_SPENTE). |
 | categorie-pareri | tecnico | spento | Permette di filtrare i pareri per idea, errore, enigma o altro. |
-| errori-aggregati | tecnico | acceso | Raggruppa le segnalazioni per versione e tipo per 30 giorni. |
-| export-cataloghi | tecnico | acceso | Permette agli admin di scaricare i tredici cataloghi di base del pannello. |
-| manutenzione | tecnico | spento | Nella finestra scelta sospende il gioco e mostra un avviso. Si accende solo quando serve. |
 | novita-app | tecnico | spento | Pubblica le ultime cinque novità con la versione corrispondente. |
-| pagamenti.sandbox | tecnico | spento | Acquisti di prova (TestFlight, sandbox Apple). Da tenere spento quando l'app è sullo store. |
-| sola-lettura | tecnico | spento | Sospende le richieste di modifica dei giocatori durante un’emergenza. |
+| allarme-errori | tecnico | spento | Avvisa nel pannello quando gli errori dell’app superano la soglia oraria. |
+| errori-aggregati | tecnico | acceso | Raggruppa le segnalazioni per versione e tipo per 30 giorni. |
+| bentornato | giocatori | spento | Dopo 14 giorni senza giocare manda un saluto nella lingua del giocatore, senza premi. |
+| limiti-scritture | giocatori | spento | Massimo al giorno per pareri (5), segnalazioni (10), amicizie (20) e inviti ai Club (20). |
+| tentativi-recupero | giocatori | spento | Dopo 5 codici sbagliati fa aspettare sempre di più prima di riprovare. |
+| silenzio-notturno | giocatori | spento | Le notifiche mandate dal server partono solo tra le 8 e le 22. |
+| parola-settimana | eventi | spento | Una parola diversa ogni lunedì, in sei lingue. |
+| modalita-settimana | eventi | spento | Consiglia una modalità diversa ogni settimana, in sei lingue. |
+| enigma-consigliato | eventi | spento | Un enigma del catalogo al giorno, senza ripetizioni per 30 giorni. |
+| manutenzione | tecnico | spento | Nella finestra scelta sospende il gioco e mostra un avviso. Si accende solo quando serve. |
 | versione-minima | tecnico | spento | Chiede di aggiornare a chi ha una versione più vecchia di quella scelta. Si accende solo quando serve. |
+| sola-lettura | tecnico | spento | Sospende le richieste di modifica dei giocatori durante un’emergenza. |
+| pagamenti.sandbox | tecnico | spento | Acquisti di prova (TestFlight, sandbox Apple). Da tenere spento quando l'app è sullo store. |
+| ambiente.saghe | tecnico | acceso | Gli episodi delle saghe entrano da soli tra i casi da approvare. Si cambia su Cloudflare (SAGHE_SPENTE). |
+| ambiente.condivisione | tecnico | acceso | Pagine pubbliche per condividere risultati. Acceso dal 13/12 in wrangler.jsonc (ALLUSIVE_CONDIVISIONE_ATTIVA = 1). |
 <!-- elenco-fine -->
 
 ## Inventario storico del 13/12/2026

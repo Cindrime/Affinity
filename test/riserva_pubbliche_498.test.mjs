@@ -6,7 +6,7 @@ const rotte = [
   ['parola-settimana', 'dal lingua parola'],
   ['modalita-settimana', 'dal lingua modalita testo'],
   ['enigma-consigliato', 'giorno id'],
-  ['versione-minima', 'aggiorna minima testi'],
+  ['versione-minima', 'aggiorna minima obbligatoria testi'],
 ];
 
 for (const [rotta, extra] of rotte) {

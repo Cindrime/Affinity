@@ -108,7 +108,7 @@ test('Manutenzione, versione minima e sola lettura tornano inattive separatament
   assert.equal(await avviso(st,ora),null);
   assert.equal((await versione()).aggiorna,true);
   assert.equal((await admin(a,'versione-minima')).status,303);
-  assert.deepEqual(await versione(),{version:1,attivo:false,minima:null,aggiorna:false,testi:null});
+  assert.deepEqual(await versione(),{version:1,attivo:false,minima:null,aggiorna:false,obbligatoria:false,testi:null});
   assert.equal(await solaLettura(st),true);
   assert.equal((await admin(a,'sola-lettura')).status,303);
   assert.equal(await solaLettura(st),false);

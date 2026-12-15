@@ -7089,7 +7089,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
     }
     if (u.pathname === "/api/admin/traduzioni") {
       // pagina web dell'admin: numeri per lingua, ultime traduzioni con «togli», lingue non riuscite
-      if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
+      if (u.searchParams.get("k") !== TOKEN) return Response.json({ errore: "accesso_negato" }, { status: 403 });
       const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
       let avviso = "";
       if (req.method === "POST") {
