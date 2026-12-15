@@ -165,19 +165,17 @@ def partita_iniziale(page, lingua, ctx, nome):
             registra("Dopo «Ospite» parte il primo enigma", False, "bloccante", e, scatta(page, f"{nome}_00_dopo_ospite"), **ctx)
             return False
     scatta(page, f"{nome}_01_primo_enigma")
-    page.keyboard.type("marx")
+    # «marex», Backspace toglie la x, le frecce non rompono niente, Invio manda «mare» (parola nel dizionario)
+    page.keyboard.type("marex")
     page.keyboard.press("Backspace")
     page.keyboard.press("ArrowLeft")
     page.keyboard.press("ArrowRight")
-    a = albero(page)
-    registra("Tastiera: lettere e Backspace", "mar" in a.casefold() and "marx" not in a.casefold(), "alta",
-             "" if "mar" in a.casefold() else a[:300], **ctx)
     page.keyboard.press("Enter")
     try:
         attendi(page, "%", 15)
-        registra("Tastiera: Invio manda il tentativo", True, "alta", **ctx)
+        registra("Tastiera fisica: lettere, Backspace, frecce e Invio", True, "bloccante", **ctx)
     except AssertionError as e:
-        registra("Tastiera: Invio manda il tentativo", False, "alta", e, scatta(page, f"{nome}_invio"), **ctx)
+        registra("Tastiera fisica: lettere, Backspace, frecce e Invio", False, "bloccante", e, scatta(page, f"{nome}_invio"), **ctx)
     risolto = False
     for parola in [INTRO[lingua], SOLO[0]["parola"]] + [x for x in (SOLO[0].get("lingue", {}).get(lingua, {}).get("accettate") or [])[:1]]:
         page.keyboard.type(parola)
@@ -242,7 +240,9 @@ def giro(pw, nome_browser, w, h, lingua, completo):
         l, r, iw = larghezza_contenuto(page)
         registra("Home: larghezza usata", True, "info", f"contenuto da {l} a {r} px su {iw}", home, **ctx)
         fps = misura_fps(page)
-        registra("Fluidità Home (fotogrammi al secondo, browser senza GPU)", fps >= 20, "media", f"{fps} fps", **ctx)
+        # Chromium senza scheda grafica disegna in software (SwiftShader): i suoi numeri non dicono niente sul PC vero
+        registra("Fluidità Home (fotogrammi al secondo, browser senza GPU)", fps >= 20 or nome_browser == "chromium",
+                 "info" if nome_browser == "chromium" else "media", f"{fps} fps", **ctx)
         # rotella del mouse
         page.mouse.move(w / 2, h / 2)
         page.mouse.wheel(0, 900)
@@ -262,7 +262,7 @@ def giro(pw, nome_browser, w, h, lingua, completo):
             # Daily: apre la partita e manda un tentativo, senza concluderla (niente dati veri)
             for voce in ["Daily"]:
                 try:
-                    clic_mouse(page, T(lingua, "Altre modalità"))
+                    clic_mouse(page, T(lingua, "Modalità"))
                     page.wait_for_timeout(2500)
                     clic_mouse(page, T(lingua, "Gioca il Daily"))
                     page.wait_for_timeout(5000)
@@ -296,6 +296,9 @@ def sito_vivo(pw):
         r = page.request.get(base.replace("https://", "http://") + "/", max_redirects=0)
         registra("http:// passa a https://", r.status in (301, 302, 307, 308) and "https://" in r.headers.get("location", ""), "media",
                  f"{r.status} {r.headers.get('location')}", **{"browser": "-", "misura": "-", "lingua": "-"})
+        for via in ["/api/parola-settimana?lingua=it", "/api/parola-settimana?lingua=en"]:
+            r = page.request.get(base + via)
+            registra("Server: " + via, r.ok, "info", r.text()[:300], browser="-", misura="-", lingua="-")
         # un enigma condiviso qualsiasi tra quelli liberi
         eid = catalogo["percorsi"]["solo"][3]
         for lingua in ["it", "en"]:
@@ -313,9 +316,11 @@ def sito_vivo(pw):
             pg.wait_for_url(re.compile(r"/gioco/\?e="), timeout=20000)
             try:
                 accendi_semantica(pg)
-                if attendi(pg, [T(lingua, "Entra come ospite"), T(lingua, "ENIGMA CONDIVISO")], 60) != T(lingua, "ENIGMA CONDIVISO"):
+                if attendi(pg, [T(lingua, "Entra come ospite"), T(lingua, "Altro indizio")], 60) == T(lingua, "Entra come ospite"):
                     clic_mouse(pg, T(lingua, "Entra come ospite"))
-                attendi(pg, T(lingua, "ENIGMA CONDIVISO"), 40)
+                attendi(pg, T(lingua, "Altro indizio"), 40)
+                # dev'essere l'enigma del link, non la prima parola di sempre («spiaggia»)
+                assert "ombrell" not in albero(pg).casefold() and "umbrella" not in albero(pg).casefold()
                 ok = True
             except Exception as e:  # noqa: BLE001
                 ok = False
