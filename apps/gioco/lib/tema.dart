@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'widget/vfx_cosmici.dart';
+import 'widget/pc_largo.dart' show TransizionePc;
 import 'servizi/lingua.dart';
 import 'servizi/grafica_nuova.dart';
 
@@ -125,9 +126,10 @@ final temaAffinity = ThemeData(
     builders: {
       TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
       TargetPlatform.iOS: FadeUpwardsPageTransitionsBuilder(),
-      TargetPlatform.macOS: FadeUpwardsPageTransitionsBuilder(),
-      TargetPlatform.windows: FadeUpwardsPageTransitionsBuilder(),
-      TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
+      // computer: stesso passaggio, ma sul sito largo le schermate stanno in una colonna centrale
+      TargetPlatform.macOS: TransizionePc(),
+      TargetPlatform.windows: TransizionePc(),
+      TargetPlatform.linux: TransizionePc(),
     },
   ),
   textSelectionTheme: const TextSelectionThemeData(cursorColor: kCiano, selectionColor: Color(0x6671E1F4), selectionHandleColor: kCiano),

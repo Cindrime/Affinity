@@ -48,6 +48,7 @@ import 'ruota.dart';
 import 'tutorial.dart';
 import 'modalita_hub.dart';
 import 'altre_modalita.dart';
+import '../widget/pc_largo.dart';
 import 'party_hub.dart';
 import 'competizioni_hub.dart';
 import 'club.dart';
@@ -75,7 +76,7 @@ part '../widget/home/riquadri.dart';
 
 /// Home nello stile del gioco web: intestazione con monete e livello, hero con il
 /// castello e la rete, il grande GIOCA, le schede illustrate e la barra in basso.
-class SchermataHome extends StatefulWidget {
+class SchermataHome extends StatefulWidget implements PaginaLargaPc {
   final Gioco gioco;
   const SchermataHome({super.key, required this.gioco});
   @override
@@ -753,47 +754,8 @@ class _SchermataHomeState extends State<SchermataHome> {
     final riprendiSolo = _riprendiSolo();
     final evidenza = iniziale ? const <Widget>[] : _inEvidenza(nuovo);
     final festa = TemaFesta.attivo;
-    return Scaffold(
-      backgroundColor: kInchiostro,
-      extendBody: true, // la barra è trasparente: lo sfondo prosegue sotto la targa, senza fascia nera
-      // Surrexi spenta dall'admin: per i giocatori il tasto centrale non c'è proprio (nessun «in viaggio»);
-      // l'admin lo vede sempre, per poterla provare.
-      bottomNavigationBar: ValueListenableBuilder(valueListenable: serviziSurrexi, builder: (context, _, __) => _Dock(
-        onHome: () {},
-        onModes: () => _apri(SchermataAltreModalita(gioco: g)),
-        onShop: _negozio,
-        onClub: () => _apri(SchermataClub(gioco: g)),
-        onAethra: aethraDisponibile || g.account.admin ? () => _apri(SchermataParlaAethra(gioco: g)) : null,
-      )),
-      body: Cosmo(scena: 'osservatorio', 
-        intensitaNebulosa: .36,
-        accento: festa?.accento ?? kViola,
-        // tema delle feste: sfondo e luce fatti apposta (eco/temi_feste.js), poi neve o coriandoli sopra il cielo
-        sfondo: festa?.immagine('scena_osservatorio'),
-        luce: festa?.luce,
-        child: Stack(fit: StackFit.expand, children: [
-          if (festa != null && festa.effetto.isNotEmpty && !MediaQuery.disableAnimationsOf(context))
-            Positioned.fill(child: ParticelleFesta(tipo: festa.effetto, colore: festa.colorePartic, accento: festa.accento)),
-          // niente margine fisso sopra la barra: l'elenco scorre fin sotto la targa (che è trasparente ai lati)
-          // e ha in fondo lo spazio della barra, così l'ultima voce non resta mai tagliata a metà.
-          Padding(
-          padding: EdgeInsets.zero,
-          child: SafeArea(
-          bottom: false,
-          child: Column(children: [
-            // intestazione: logo, monete e livello, menu
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-              child: Container(
-                padding: const EdgeInsets.only(bottom: 8),
-                decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x45D5AF6A)))),
-                child: Row(children: [
-                  const MarchioAffinity(altezza: 43),
-                  const SizedBox(width: 10),
-                  const Expanded(child: Align(alignment: Alignment.centerLeft,
-                    child: MarchioAffinity(altezza: 29, scritta: true))),
-                  const SizedBox(width: 8),
-                  Flexible(flex: 2, child: Semantics(
+    final largo = LayoutPc.di(context);
+    final monete = Semantics(
                     button: true, label: tr('Negozio'),
                     child: GestureDetector(
                       onTap: _negozio,
@@ -806,9 +768,8 @@ class _SchermataHomeState extends State<SchermataHome> {
                             textAlign: TextAlign.end, style: const TextStyle(color: Color(0xFFB9B2DF), fontSize: Scala.minima, letterSpacing: 1.2)),
                       ])),
                     ),
-                  )),
-                  const SizedBox(width: 10),
-                  ContenutoDelGiorno<NovitaDelGiorno>(
+                  );
+    final menu = ContenutoDelGiorno<NovitaDelGiorno>(
                     carica: _novita.carica,
                     builder: (n) => _Menu(
                       novita: n?.daVedere(g.prefs) ?? false,
@@ -816,16 +777,8 @@ class _SchermataHomeState extends State<SchermataHome> {
                       admin: g.account.admin,
                       onScelta: _voceMenu,
                     ),
-                  ),
-                ]),
-              ),
-            ),
-            Expanded(
-              child: ListView(
-                controller: _elenco,
-                physics: _percorsoInScena == null ? null : const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(16, 12, 16, 18 + BarraInferiore.altezza(context, cinque: aethraDisponibile || g.account.admin)),
-                children: [
+);
+    final prima = <Widget>[
                   if (SchermataDuello.salvato(g) case final duello?)
                     Pannello(child:ListTile(leading:const Icon(Icons.bolt,color:kOroChiaro),
                       title:Text(tr('Rientra nel duello')),
@@ -839,7 +792,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                       onTap:() => _apri(SchermataTorneoOnline(gioco:g,id:torneo['id'].toString())),
                     ))),
                   if (riprendiSolo != null) riprendiSolo,
-                  if (_mostraGuida)
+                  if (_mostraGuida && !largo)
                     Pannello(child: Row(key: const ValueKey('guida-barra'), children: [
                       Expanded(child: Text(tr('{home} per tornare qui, {modi} per scegliere come giocare, {shop} per gli acquisti e {club} per giocare insieme.', {
                         'home': tr('Home'), 'modi': tr('Modalità'),
@@ -897,7 +850,8 @@ class _SchermataHomeState extends State<SchermataHome> {
                       );
                     },
                   ),
-                  ApparizioneCosmica(
+    ];
+    final eroe = ApparizioneCosmica(
                     child: _Hero(gioco: g,
                       vittorie: g.vittorieClassiche,
                       percorso: _percorsoInScena == g.scenaClassificataInAttesa ? _percorsoInScena : null,
@@ -915,7 +869,8 @@ class _SchermataHomeState extends State<SchermataHome> {
                       onRuota: () => _apri(SchermataRuota(gioco: g)),
                       ruotaPronta: !iniziale && pr.ruotaGiorno != Progressi.giorno(DateTime.now()),
                     ),
-                  ),
+                  );
+    final dopo = <Widget>[
                   ContenutoDelGiorno<List<EventoHome>>(
                     carica: (lingua, ora) => eventiAttivi((via) async {
                       final r = await g.server.get(via, attesa: const Duration(seconds: 6));
@@ -981,6 +936,63 @@ class _SchermataHomeState extends State<SchermataHome> {
                     const SizedBox(height: 8),
                     ...evidenza,
                   ],
+    ];
+    return Scaffold(
+      backgroundColor: largo ? Colors.transparent : kInchiostro,
+      extendBody: true, // la barra è trasparente: lo sfondo prosegue sotto la targa, senza fascia nera
+      // Surrexi spenta dall'admin: per i giocatori il tasto centrale non c'è proprio (nessun «in viaggio»);
+      // l'admin lo vede sempre, per poterla provare.
+      // PC largo: niente barra da telefono, le stesse voci stanno in alto (_MenuPc)
+      bottomNavigationBar: largo ? null : ValueListenableBuilder(valueListenable: serviziSurrexi, builder: (context, _, __) => _Dock(
+        onHome: () {},
+        onModes: () => _apri(SchermataAltreModalita(gioco: g)),
+        onShop: _negozio,
+        onClub: () => _apri(SchermataClub(gioco: g)),
+        onAethra: aethraDisponibile || g.account.admin ? () => _apri(SchermataParlaAethra(gioco: g)) : null,
+      )),
+      body: largo ? _corpoPc(monete: monete, menu: menu, prima: prima, eroe: eroe, dopo: dopo, festa: festa) : Cosmo(scena: 'osservatorio', 
+        intensitaNebulosa: .36,
+        accento: festa?.accento ?? kViola,
+        // tema delle feste: sfondo e luce fatti apposta (eco/temi_feste.js), poi neve o coriandoli sopra il cielo
+        sfondo: festa?.immagine('scena_osservatorio'),
+        luce: festa?.luce,
+        child: Stack(fit: StackFit.expand, children: [
+          if (festa != null && festa.effetto.isNotEmpty && !MediaQuery.disableAnimationsOf(context))
+            Positioned.fill(child: ParticelleFesta(tipo: festa.effetto, colore: festa.colorePartic, accento: festa.accento)),
+          // niente margine fisso sopra la barra: l'elenco scorre fin sotto la targa (che è trasparente ai lati)
+          // e ha in fondo lo spazio della barra, così l'ultima voce non resta mai tagliata a metà.
+          Padding(
+          padding: EdgeInsets.zero,
+          child: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            // intestazione: logo, monete e livello, menu
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+              child: Container(
+                padding: const EdgeInsets.only(bottom: 8),
+                decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x45D5AF6A)))),
+                child: Row(children: [
+                  const MarchioAffinity(altezza: 43),
+                  const SizedBox(width: 10),
+                  const Expanded(child: Align(alignment: Alignment.centerLeft,
+                    child: MarchioAffinity(altezza: 29, scritta: true))),
+                  const SizedBox(width: 8),
+                  Flexible(flex: 2, child: monete),
+                  const SizedBox(width: 10),
+                  menu,
+                ]),
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                controller: _elenco,
+                physics: _percorsoInScena == null ? null : const NeverScrollableScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(16, 12, 16, 18 + BarraInferiore.altezza(context, cinque: aethraDisponibile || g.account.admin)),
+                children: [
+                  ...prima,
+                  eroe,
+                  ...dopo,
                 ],
               ),
             ),
@@ -990,6 +1002,94 @@ class _SchermataHomeState extends State<SchermataHome> {
         ]),
       ),
     );
+  }
+
+  /// Home larga sul sito da PC: barra in alto con tutte le voci (niente barra da telefono), a sinistra il
+  /// palco con l'orbe e le modalità sulla scena dipinta, a destra le cose di oggi.
+  Widget _corpoPc({required Widget monete, required Widget menu, required List<Widget> prima,
+      required Widget eroe, required List<Widget> dopo, required TemaFesta? festa}) {
+    final voci = ValueListenableBuilder(valueListenable: serviziSurrexi, builder: (context, _, __) {
+      final surrexi = aethraDisponibile || g.account.admin;
+      return LayoutBuilder(builder: (context, spazio) {
+        final elenco = <({Widget icona, String titolo, VoidCallback onTap, bool attiva})>[
+          (icona: _IconaVocePc.asset(1), titolo: tr('Home'), onTap: () {}, attiva: true),
+          (icona: _IconaVocePc.asset(2), titolo: tr('Modalità'), onTap: () => _apri(SchermataAltreModalita(gioco: g)), attiva: false),
+          (icona: _IconaVocePc.asset(3), titolo: tr('Shop'), onTap: _negozio, attiva: false),
+          (icona: _IconaVocePc.asset(4), titolo: tr('Club'), onTap: () => _apri(SchermataClub(gioco: g)), attiva: false),
+          (icona: const _IconaVocePc(Icons.leaderboard_outlined), titolo: tr('Classifica'), onTap: () => _voceMenu('classifica'), attiva: false),
+          (icona: const _IconaVocePc(Icons.person_outline), titolo: tr('Profilo'), onTap: () => _voceMenu('profilo'), attiva: false),
+          if (surrexi)
+            (icona: const _IconaVocePc(Icons.auto_awesome), titolo: tr('Surrexi'), onTap: () => _apri(SchermataParlaAethra(gioco: g)), attiva: false),
+        ];
+        // finestra stretta: solo le icone (il nome resta nel suggerimento al passaggio del mouse)
+        final soloIcone = spazio.maxWidth < elenco.length * 132;
+        return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          for (final v in elenco)
+            Flexible(child: _VocePc(icona: v.icona, titolo: v.titolo, onTap: v.onTap, attiva: v.attiva, soloIcona: soloIcone)),
+        ]);
+      });
+    });
+    return SafeArea(child: Center(child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 1480),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(28, 12, 28, 0),
+        child: Column(children: [
+          Container(
+            padding: const EdgeInsets.only(bottom: 10),
+            decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x45D5AF6A)))),
+            child: Row(children: [
+              const MarchioAffinity(altezza: 46),
+              const SizedBox(width: 10),
+              const MarchioAffinity(altezza: 31, scritta: true),
+              const SizedBox(width: 24),
+              Expanded(child: voci),
+              const SizedBox(width: 16),
+              monete,
+              const SizedBox(width: 14),
+              menu,
+            ]),
+          ),
+          const SizedBox(height: 16),
+          Expanded(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            // palco: la scena dipinta resta nitida perché il riquadro è verticale come l'immagine
+            Expanded(flex: 11, child: Padding(
+              padding: const EdgeInsets.only(bottom: 22),
+              child: DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(30), border: Border.all(color: kBordoOro, width: 1.2)),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(30),
+                  child: Cosmo(scena: 'osservatorio', intensitaNebulosa: .36, accento: festa?.accento ?? kViola,
+                    sfondo: festa?.immagine('scena_osservatorio'), luce: festa?.luce,
+                    child: LayoutBuilder(builder: (context, palco) => SingleChildScrollView(
+                      controller: _elenco,
+                      physics: _percorsoInScena == null ? null : const NeverScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: math.max(0, palco.maxHeight - 28)),
+                        child: Center(child: eroe),
+                      ),
+                    ))),
+                ),
+              ),
+            )),
+            const SizedBox(width: 28),
+            Expanded(flex: 9, child: ListView(
+              padding: const EdgeInsets.only(top: 4, bottom: 28),
+              children: [
+                Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(children: [
+                  const Icon(Icons.wb_twilight_rounded, color: kOroChiaro, size: 22),
+                  const SizedBox(width: 10),
+                  Text(tr('Oggi'), style: serif(26, color: kOroTitolo)),
+                ])),
+                ...prima,
+                ...dopo,
+              ],
+            )),
+          ])),
+        ]),
+      ),
+    )));
   }
 }
 
@@ -1540,4 +1640,54 @@ class _Rapido extends StatelessWidget {
           ),
         ),
       );
+}
+
+/// Icona di una voce del menu in alto su PC: le stesse icone dorate della barra del telefono.
+class _IconaVocePc extends StatelessWidget {
+  final IconData? icona;
+  final int? numero;
+  const _IconaVocePc(IconData this.icona) : numero = null;
+  const _IconaVocePc.asset(int this.numero) : icona = null;
+  @override
+  Widget build(BuildContext context) => SizedBox(width: 30, height: 30, child: numero != null
+      ? Image.asset('assets/grafica/icone/I${numero! * 2 - 1}.png', fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => const Icon(Icons.circle_outlined, color: kOro))
+      : Icon(icona, color: kOroChiaro, size: 26));
+}
+
+/// Voce del menu in alto della Home larga su PC (cursore a manina e luce al passaggio del mouse).
+class _VocePc extends StatelessWidget {
+  final Widget icona;
+  final String titolo;
+  final VoidCallback onTap;
+  final bool attiva, soloIcona;
+  const _VocePc({required this.icona, required this.titolo, required this.onTap, required this.attiva, required this.soloIcona});
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 4),
+    child: Tooltip(
+      message: soloIcona ? titolo : '',
+      child: Material(
+        color: attiva ? const Color(0xCC2D2358) : const Color(0x8C141029),
+        shape: StadiumBorder(side: BorderSide(color: attiva ? kOro : const Color(0x55D5AF6A))),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          mouseCursor: SystemMouseCursors.click,
+          hoverColor: const Color(0x33D5AF6A),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: soloIcona ? 10 : 14, vertical: 7),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              icona,
+              if (!soloIcona) ...[
+                const SizedBox(width: 8),
+                Flexible(child: Text(titolo, maxLines: 1, overflow: TextOverflow.fade, softWrap: false,
+                    style: serif(18, color: attiva ? kOroChiaro : kTesto))),
+              ],
+            ]),
+          ),
+        ),
+      ),
+    ),
+  );
 }

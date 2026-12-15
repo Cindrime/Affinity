@@ -1,3 +1,4 @@
+import '../widget/pc_largo.dart';
 import '../servizi/disponibilita_aethra.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -33,7 +34,7 @@ part '../widget/partita/indizio.dart';
 part '../widget/partita/nastro.dart';
 
 /// L’indizio attivo e la cronologia dei tentativi condividono la schermata di gioco.
-class SchermataPartita extends StatefulWidget {
+class SchermataPartita extends StatefulWidget implements PaginaLargaPc {
   /// Partita a tutto schermo (1/12/2026): misura l'altezza libera e rimpicciolisce, in quest'ordine,
   /// orbe, nastro dei personaggi e tasti, finché indizi e tentativi hanno sempre almeno 2 righe.
   /// Restituisce (diametro dell'orbe, altezza del nastro o 0 se nascosto, altezza massima di un tasto).
@@ -890,6 +891,38 @@ class _SchermataPartitaState extends State<SchermataPartita> {
         Modo.classic => tr('CLASSICA · {numero}', {'numero': _risolti + 1}),
       };
 
+  /// Telefono: il gioco occupa tutto (la tastiera è nella barra in basso). PC largo: colonna del gioco con la
+  /// tastiera sotto e, a destra, tutte le parole provate dalla più calda (comodo anche per chi guarda la diretta).
+  Widget _impaginaPc(bool largo, Widget tastiera, Tentativo? migliore, Tentativo? ultimo, Widget gioco) {
+    if (!largo) return Column(children: [Expanded(child: gioco)]);
+    final ordinati = [..._p.tentativi]..sort((a, b) => b.percentuale.compareTo(a.percentuale));
+    return Center(child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 1320),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Expanded(child: Column(children: [Expanded(child: gioco), tastiera])),
+          const SizedBox(width: 26),
+          SizedBox(width: 380, child: Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 18),
+            child: Pannello(
+              padding: const EdgeInsets.fromLTRB(14, 12, 8, 8),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text(tr('Tentativi ({tentativi})', {'tentativi': _p.tentativi.length}), style: serif(22, color: kOroTitolo)),
+                const SizedBox(height: 8),
+                Expanded(child: ListView(children: [
+                  for (final t in ordinati)
+                    _RigaTentativo(t: t, pista: t == migliore, ultimo: t == ultimo,
+                        onSegnala: () => _segnalaTentativo(t.parola, t.percentuale)),
+                ])),
+              ]),
+            ),
+          )),
+        ]),
+      ),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
     final premio = _premioSblocco;
@@ -945,6 +978,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                           return true;
                         },
                       ));
+    final largo = LayoutPc.di(context);
     return PopScope(
       canPop: !_daVotare,
       onPopInvokedWithResult: (fatto, _) {
@@ -953,7 +987,8 @@ class _SchermataPartitaState extends State<SchermataPartita> {
       child: Scaffold(
         backgroundColor: kInchiostro,
         // nella barra in basso del Scaffold: così gli avvisi (SnackBar) compaiono sopra la tastiera, non sopra «Invia»
-        bottomNavigationBar: tastiera,
+        // PC largo: la tastiera sta sotto la colonna del gioco, a destra le parole provate
+        bottomNavigationBar: largo ? null : tastiera,
         body: ScieDito(
           scia: MediaQuery.disableAnimationsOf(context) ? null : sceltaCosmetica(pr, 'scie'),
           child: Stack(key: _campoPartita, fit: StackFit.expand, children: [
@@ -961,7 +996,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
               child: SafeArea(
                 bottom: false,
                 // la tastiera sta attaccata al fondo come quella dell'iPhone (bottomNavigationBar); tutto il resto sopra
-                child: Column(children: [Expanded(child: Padding(
+                child: _impaginaPc(largo, tastiera, migliore, ultimo, Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: LayoutBuilder(builder: (context, box) {
                     final campi = [
@@ -1166,7 +1201,6 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                     ]);
                   }),
                 )),
-              ]),
               ),
             ),
             if (_saltoRecord != null && !_p.finita)

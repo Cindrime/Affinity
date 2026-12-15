@@ -1,3 +1,4 @@
+import '../widget/pc_largo.dart';
 import '../servizi/account.dart' show frasiProfilo, impostaStato;
 import 'allenamento_temi.dart' show ProgressiAllenamento;
 import 'raccolta.dart';
@@ -30,7 +31,7 @@ import '../widget/sfondo_animato.dart';
 
 /// Il profilo: avatar con cornice, nome e titolo, livello con barra, statistiche,
 /// medaglie, personaggi sbloccati e ultime parole trovate.
-class SchermataProfilo extends StatefulWidget {
+class SchermataProfilo extends StatefulWidget implements PaginaLargaPc {
   final Gioco gioco;
   const SchermataProfilo({super.key, required this.gioco});
   @override
@@ -209,7 +210,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
         intensitaNebulosa: .38,
         accento: kViola,
         child: SafeArea(
-          child: Column(children: [
+          child: LarghezzaPc(massima: 1100, child: Column(children: [
             Intestazione(gioco: g, titolo: tr('Profilo')),
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
@@ -411,7 +412,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                 if (_scheda == 1) ...[
                 _sezione(tr('Statistiche')),
                 GridView.count(
-                  crossAxisCount: 2,
+                  crossAxisCount: LarghezzaPc.colonne(context, 2, pc: 3),
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   mainAxisSpacing: 8,
@@ -448,7 +449,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                 if (_scheda == 2) ...[
                 _sezione(tr('Medaglie')),
                 GridView.count(
-                  crossAxisCount: 3,
+                  crossAxisCount: LarghezzaPc.colonne(context, 3, pc: 6),
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   mainAxisSpacing: 8,
@@ -481,7 +482,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                 }),
                 _sezione(tr('Bacheca · coppe e traguardi')),
                 GridView.count(
-                  crossAxisCount: 3,
+                  crossAxisCount: LarghezzaPc.colonne(context, 3, pc: 6),
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   mainAxisSpacing: 8,
@@ -529,7 +530,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                 ],
               ]),
             ),
-          ]),
+          ])),
         ),
       ),
     );
