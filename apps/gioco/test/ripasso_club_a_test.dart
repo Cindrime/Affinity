@@ -12,11 +12,16 @@ void main() {
       var n = 0;
       final prima = Completer<http.Response>();
       await apriVista(t, lingua, (g) => SchermataClub(gioco: g), (req) async {
+        if (req.url.path.endsWith('/club')) {
+          return http.Response('{"inviti":[{"club":"test","da":"test"}]}', 200);
+        }
         if (!req.url.path.endsWith('/club-cerca')) return http.Response('{}', 200);
         if (++n == 1) return prima.future;
         if (n == 2) return http.Response('{"errore":"503"}', 503);
         return http.Response('{"risultati":[]}', 200);
       }, registrato: true);
+      expect(find.text(tr('Rifiuta')), findsOneWidget);
+      expect(tr('Rifiuta'), isNot('Rifiuta'));
       final filtro = find.text(tr('Aperti'));
       await t.scrollUntilVisible(filtro, 150, scrollable: find.descendant(
         of: find.byType(ListView).first, matching: find.byType(Scrollable)).first);

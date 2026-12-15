@@ -8,9 +8,9 @@ Un oggetto bloccato mostra il prezzo. Se mancano monete, il giocatore vede quant
 
 ## Server e impostazioni
 
-L’acquisto di Plus passa da `/api/acc/plus-acquista`. Il saldo viene aggiornato dalla risposta. La semplice anteprima di un oggetto non richiede questa operazione.
+L’acquisto di Plus con monete passa da `/api/acc/plus-acquista`. Il saldo viene aggiornato dalla risposta. La semplice anteprima di un oggetto non richiede questa operazione.
 
-La disponibilità dipende da saldo, proprietà e account. La schermata non legge direttamente interruttori remoti.
+La regola `guadagni` e lo stato `plusDisponibile` determinano quali sezioni compaiono. Il comando per guardare un video richiede `videoDisponibile`. Per gli abbonamenti conta anche `soldiPronti`.
 
 ## Una proposta
 
