@@ -7592,7 +7592,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       const testo = String(b.testo || "").replace(/\s+/g, " ").trim().slice(0, 600);
       if (!testo) return J({ errore: "Testo vuoto." }, 400);
       // Cervello unico: la voce segue Mira (o la vecchia Surrexi, se è lei la scelta).
-      const info = { url: await Cervello.voceBase(env, stub, TOKEN) };
+      const info = { url: await Cervello.voceBase(env) };
       if (!info.url) return J({ errore: "La voce è spenta in questo momento." }, 503);
       ctx.waitUntil(stub.fetch(new Request("https://x/api/aehtra/usato", { method: "POST" })).catch(() => {}));
       try {
@@ -7619,7 +7619,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       const testo = String(b.testo || "").replace(/\s+/g, " ").trim().slice(0, 600);
       if (!testo) return J({ errore: "Testo vuoto." }, 400);
       // Cervello unico: la voce segue Mira (o la vecchia Surrexi, se è lei la scelta).
-      const info = { url: await Cervello.voceBase(env, stub, TOKEN) };
+      const info = { url: await Cervello.voceBase(env) };
       if (!info.url) return J({ errore: "La voce è spenta in questo momento." }, 503);
       ctx.waitUntil(stub.fetch(new Request("https://x/api/aehtra/usato", { method: "POST" })).catch(() => {}));
       try {
@@ -7644,7 +7644,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
     // (pod/voce_aehtra.wav) e usare la stessa voce su tutti i pod.
     if (u.pathname === "/api/aehtra/voce-riferimento.wav" || u.pathname === "/api/aehtra/voce-riferimento.txt") {
       const stub = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
-      const info = { url: await Cervello.voceBase(env, stub, TOKEN) };
+      const info = { url: await Cervello.voceBase(env) };
       if (!info.url) return new Response("spento", { status: 503 });
       const r = await fetch(info.url + "/voce/riferimento." + (u.pathname.endsWith(".wav") ? "wav" : "txt"), { signal: AbortSignal.timeout(20000) }).catch(() => null);
       if (!r || !r.ok) return new Response("non ancora", { status: 404 });
@@ -7867,20 +7867,9 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       ctx.waitUntil(stub.fetch(new Request("https://x/api/aehtra/usato", { method: "POST" })).catch(() => {}));
       // Cervello unico (dicembre 2026): Mira, ovunque si trovi, oppure la vecchia Surrexi (scelta dal pannello admin).
       const dest = await Cervello.destinazione(env, stub, TOKEN);
-      const info = { url: dest && dest.cervello === "surrexi" ? dest.url.replace(/\/v1\/chat\/completions$/, "") : "" };
       if (!dest) {
-        // Decisione di Andrei (30/11/2026): solo chi ha fatto accesso
-        // nell'app (account password o Google) può far accendere il pod
-        // scrivendo in chat. Da anonimi si resta comunque liberi di
-        // chattare quando è già acceso: solo l'accensione è riservata.
-        // Mira si accende dal suo server: qui si prova ad accendere solo la vecchia Surrexi, se è lei la scelta.
-        if (await Cervello.sceltaCervello(stub, TOKEN) === "mira") return J({ errore: "Mira è spenta in questo momento: riprova più tardi." }, 503);
-        const valida = await sessioneAehtraValida(stub, req);
-        if (valida) {
-          ctx.waitUntil(avviaPodSeSpento(stub).catch(() => {}));
-          return J({ errore: "Aethra è spenta: la sto accendendo, riprova tra un paio di minuti." }, 503);
-        }
-        return J({ errore: "Aethra è spenta: accedi con un account dal pannello \"Chi sei\" per poterla accendere." }, 503);
+        // Mira si accende dal suo server: da qui non si accende nulla.
+        return J({ errore: "Mira è spenta in questo momento: riprova più tardi." }, 503);
       }
       const len = +(req.headers.get("content-length") || 0);
       if (len > 3000000) return new Response("grande", { status: 413 }); // le foto arrivano in base64
@@ -8081,16 +8070,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         }
         return new Response(t, { status: r.status, headers: { "content-type": "application/json" } });
       } catch (e) {
-        // Stesso criterio di sopra: il pod risultava acceso ma non risponde
-        // (per esempio si è appena spento da solo); lo riaccendiamo solo se
-        // chi scrive ha un account.
-        if (dest.cervello === "mira") return J({ errore: "Mira non risponde in questo momento: riprova tra poco." }, 503);
-        const valida = await sessioneAehtraValida(stub, req);
-        if (valida) ctx.waitUntil(avviaPodSeSpento(stub, info.url).catch(() => {}));
-        return J(
-          { errore: valida ? "Aethra non risponde in questo momento: la sto accendendo, riprova tra un paio di minuti." : "Aethra non risponde in questo momento." },
-          503
-        );
+        return J({ errore: "Mira non risponde in questo momento: riprova tra poco." }, 503);
       }
     }
     if (u.pathname === "/api/aehtra/insegna-blocco") {

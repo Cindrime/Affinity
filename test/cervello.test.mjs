@@ -43,29 +43,17 @@ test("cervello: se Mira si sposta su RunPod la segue senza toccare nulla", async
   assert.ok(a.chiamate.some((x) => x.url === "https://abc123pod-8000.proxy.runpod.net/v1/surrexi2/completions"));
 });
 
-test("cervello: con Surrexi scelta e collegata si usa la vecchia macchina; se si spegne si torna a Mira", async () => {
+test("cervello: la vecchia Surrexi non esiste più: scelta rifiutata, anche se la vecchia macchina è accesa si usa solo Mira", async () => {
   const a = ambiente({ surrexi: true });
   await a.R.ctx.storage.put("podurl", "https://vecchiasurrexi-8000.proxy.runpod.net");
   const ad = await a.giocatore("capo", { admin: true });
-  const s = await a.chiama("/api/gestione/cervello", { token: ad.token, corpo: { scelta: "surrexi" } });
-  assert.equal(s.status, 200);
-  assert.equal(s.j.scelta, "surrexi");
-  assert.equal(s.j.attivo, "surrexi");
-  assert.deepEqual(s.j.mira, { accesa: true, dove: "Thunder" });
+  assert.equal((await a.chiama("/api/gestione/cervello", { token: ad.token, corpo: { scelta: "surrexi" } })).status, 400);
   await chat(a, { gioco: true, messages: [{ role: "user", content: "ciao" }] });
-  assert.ok(a.chiamate.some((x) => x.url === "https://vecchiasurrexi-8000.proxy.runpod.net/v1/chat/completions"));
-
-  const b = ambiente({ surrexi: false });
-  await b.R.ctx.storage.put("podurl", "https://spentasurrexi-8000.proxy.runpod.net");
-  const ad2 = await b.giocatore("capo", { admin: true });
-  const s2 = await b.chiama("/api/gestione/cervello", { token: ad2.token, corpo: { scelta: "surrexi" } });
-  assert.equal(s2.j.attivo, "mira");
-  assert.equal(s2.j.surrexi.collegata, false);
-  await chat(b, { gioco: true, messages: [{ role: "user", content: "ciao" }] });
-  assert.ok(b.chiamate.some((x) => x.url.includes("thundercompute.net/v1/surrexi2/completions")));
+  assert.ok(a.chiamate.some((x) => x.url.includes("/v1/surrexi2/completions")));
+  assert.ok(!a.chiamate.some((x) => x.url.includes("vecchiasurrexi")));
 });
 
-test("cervello: tutti e due spenti → messaggio chiaro, nessun tentativo di accendere pod RunPod", async () => {
+test("cervello: Mira spenta → messaggio chiaro, nessun tentativo di accendere pod RunPod", async () => {
   const a = ambiente({ mira: null });
   const r = await chat(a, { gioco: true, messages: [{ role: "user", content: "ciao" }] });
   assert.equal(r.status, 503);
