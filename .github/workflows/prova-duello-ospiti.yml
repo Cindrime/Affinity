@@ -7,13 +7,29 @@ on:
     branches: ['claude/**']
     paths: ['strumenti/web/prova_duello_ospiti.py', 'strumenti/web/server_locale.mjs', '.github/workflows/prova-duello-ospiti.yml', 'eco/ospiti.js', 'apps/gioco/lib/**']
   workflow_dispatch:
+    inputs:
+      vivo:
+        description: 'Solo verifica dal vivo su cindrime.eu (niente compilazione)'
+        type: choice
+        options: ['no', 'duello', 'duello e stanze']
+        default: 'no'
 permissions:
   contents: read
 concurrency:
   group: prova-duello-ospiti-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  vivo:
+    if: github.event_name == 'workflow_dispatch' && inputs.vivo != 'no'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Ospiti sul server vero
+        run: node strumenti/verifica_server/ospiti_vivo.mjs https://cindrime.eu ${{ inputs.vivo == 'duello e stanze' && '--stanze' || '' }}
   duello:
+    if: github.event_name != 'workflow_dispatch' || inputs.vivo == 'no'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

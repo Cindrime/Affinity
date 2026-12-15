@@ -53,7 +53,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
     _t?.cancel();
     _codice.dispose();
     // chi lascia la stanza (anche a partita iniziata) esce davvero: i round non lo aspettano più
-    if (_s != null && _s!['finito'] != true) g.account.acc('stanza-esci', {'codice': _s!['codice']});
+    if (_s != null && _s!['finito'] != true) g.account.accOnline('stanza-esci', {'codice': _s!['codice']});
     super.dispose();
   }
 
@@ -63,7 +63,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
   }
 
   Future<void> _chiama(String rotta, [Map<String, dynamic>? extra]) async {
-    final (j, e) = await g.account.acc(rotta, {if (_s != null) 'codice': _s!['codice'], ...?extra});
+    final (j, e) = await g.account.accOnline(rotta, {if (_s != null) 'codice': _s!['codice'], ...?extra});
     if (!mounted) return;
     if (e != null) {
       setState(() => _errore = e);
@@ -84,7 +84,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
     final quanti = modo == 'battaglia' ? 5 : 3;
     // dal più facile al più difficile, presi a intervalli regolari
     final enigmi = [for (var i = 0; i < quanti; i++) ord[(i * (ord.length - 1) / math.max(1, quanti - 1)).round()].id];
-    final (j, e) = await g.account.acc('stanza-crea', {'modo': modo, 'enigmi': enigmi});
+    final (j, e) = await g.account.accOnline('stanza-crea', {'modo': modo, 'enigmi': enigmi});
     if (!mounted) return;
     if (e != null) {
       setState(() => _errore = e);
@@ -101,7 +101,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
       setState(() => _errore = tr('Il codice ha 5 cifre.'));
       return;
     }
-    final (j, e) = await g.account.acc('stanza-entra', {'codice': c});
+    final (j, e) = await g.account.accOnline('stanza-entra', {'codice': c});
     if (!mounted) return;
     if (e != null) {
       setState(() => _errore = e);
@@ -129,13 +129,13 @@ class _SchermataStanzeState extends State<SchermataStanze> {
         titolo: '${s['modo'] == '2v2' ? '2 CONTRO 2' : 'BATTAGLIA'} · ${round + 1}/${s['totale']}',
         limite: Duration(seconds: math.max(10, (s['resta'] as num).toInt())),
         sopra: _BarraStanza(gioco: g, codice: codice.toString()),
-        onMossa: (p) => g.account.acc('stanza-mossa', {
+        onMossa: (p) => g.account.accOnline('stanza-mossa', {
           'codice': codice,
           'best': p.tentativi.isEmpty ? 0 : p.tentativi.map((t) => t.percentuale).reduce(math.max),
           'risolta': p.risolta,
           if (p.risolta && p.tentativi.isNotEmpty) 'parola': p.tentativi.last.parola,
         }),
-        onFine: (p) => g.account.acc('stanza-mossa', {
+        onFine: (p) => g.account.accOnline('stanza-mossa', {
           'codice': codice,
           'best': p.tentativi.isEmpty ? 0 : p.tentativi.map((t) => t.percentuale).reduce(math.max),
           'risolta': p.risolta,
@@ -150,6 +150,10 @@ class _SchermataStanzeState extends State<SchermataStanze> {
   }
 
   Widget _inizio() => ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
+        if (!g.account.registrato) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(
+          g.account.nickOnline.isEmpty ? tr('Crea un account per salvare vittorie e classifica.')
+            : tr('Giochi come @{nick}. Crea un account per salvare vittorie e classifica.', {'nick': g.account.nickOnline}),
+          style: const TextStyle(color: kOroChiaro))),
         Wrap(spacing: 8, runSpacing: 4, children: [
           for (final (codice, titolo) in [(false, tr('Crea stanza')), (true, tr('Entra con codice'))])
             ChoiceChip(label: Text(titolo), selected: _conCodice == codice,
@@ -299,7 +303,9 @@ class _SchermataStanzeState extends State<SchermataStanze> {
             child: Column(children: [
               Intestazione(gioco: g, titolo: tr('Stanze')),
               if (_errore != null) Padding(padding: const EdgeInsets.all(8), child: Text(_errore!, style: const TextStyle(color: kArancio))),
-              if (!g.account.registrato && widget.prova == null)
+              // 16/12/2026: anche gli ospiti (senza account) giocano nelle stanze col codice, come nel duello online;
+              // le stanze del club restano agli account. Interruttore admin «Duello online senza account».
+              if (!g.account.registrato && widget.prova == null && (widget.perClub || g.account.ospitiSpenti))
                 Expanded(child: InvitoAccount(g, tr('Accedi per creare una stanza o entrare con un codice.')))
               else
                 Expanded(child: _s == null ? _inizio() : _stanza()),
@@ -355,7 +361,7 @@ class _BarraStanzaState extends State<_BarraStanza> {
   }
 
   Future<void> _leggi() async {
-    final (j, _) = await widget.gioco.account.acc('stanza-stato', {'codice': widget.codice});
+    final (j, _) = await widget.gioco.account.accOnline('stanza-stato', {'codice': widget.codice});
     if (!mounted || j == null) return;
     final st = Map<String, dynamic>.from(j['stanza'] as Map);
     setState(() => _g = [for (final x in st['giocatori'] as List) Map<String, dynamic>.from(x as Map)]);
@@ -365,7 +371,7 @@ class _BarraStanzaState extends State<_BarraStanza> {
       _t?.cancel();
       final due = st['modo'] == '2v2';
       final mia = _g.firstWhere((x) => x['io'] == true, orElse: () => const {});
-      final vinto = due ? st['vince'] == mia['squadra'] : st['vince'].toString().toLowerCase() == widget.gioco.account.nick.toLowerCase();
+      final vinto = due ? st['vince'] == mia['squadra'] : st['vince'].toString().toLowerCase() == widget.gioco.account.nickOnline.toLowerCase();
       await showDialog<void>(
         context: context,
         barrierDismissible: false,

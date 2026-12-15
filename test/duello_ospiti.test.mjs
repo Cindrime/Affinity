@@ -67,7 +67,7 @@ test('un ospite può creare un duello col codice e un altro ospite entra', async
 test('un ospite non può usare le altre rotte (classificata, inviti, tornei, profilo)', async () => {
   const a = crea();
   const o = await ospite(a);
-  for (const rotta of ['duello-cerca', 'duello-invita', 'torneo-crea', 'io', 'partita-esito', 'amici', 'stanza-crea']) {
+  for (const rotta of ['duello-cerca', 'duello-invita', 'torneo-crea', 'io', 'partita-esito', 'amici', 'club-stanza', 'torneo-unisciti']) {
     const r = await api(a, o, rotta, {});
     assert.equal(r.status, 403, rotta);
     assert.equal(r.j.serveAccount, true, rotta);
@@ -100,4 +100,32 @@ test('la voce dell’interruttore è nel pannello', async () => {
   const v = INTERRUTTORI.find(x => x.id === 'ospiti-online');
   assert.equal(v.chiave, 'cfg:ospiti-online:v1');
   assert.equal(v.predefinito, true);
+});
+
+test('Stanze col codice: un ospite crea una battaglia, altri due ospiti entrano, si gioca senza statistiche salvate', async () => {
+  const a = crea(), st = a.U.ctx.storage;
+  const [x, y, z] = [await ospite(a), await ospite(a), await ospite(a)];
+  const enigmi = percorsi.classica.slice(0, 5);
+  const c = await api(a, x, 'stanza-crea', {modo: 'battaglia', enigmi});
+  assert.equal(c.status, 200, JSON.stringify(c.j));
+  const codice = c.j.stanza.codice;
+  for (const o of [y, z]) assert.equal((await api(a, o, 'stanza-entra', {codice})).status, 200);
+  const av = await api(a, x, 'stanza-avvia', {codice});
+  assert.equal(av.status, 200, JSON.stringify(av.j));
+  const sa = await st.get('sa:' + codice);
+  assert.equal(sa.giocatori.filter(g => g.id.startsWith('osp_')).length, 3);
+  const m = await api(a, y, 'stanza-mossa', {codice, best: 40});
+  assert.equal(m.status, 200, JSON.stringify(m.j));
+  const chiavi = [...(await st.list()).keys()].filter(k => /osp_/.test(k) && !k.startsWith('rivali:ultimo:'));
+  assert.deepEqual(chiavi, []);
+});
+
+test('Stanze: un ospite può entrare nella stanza di un account', async () => {
+  const a = crea();
+  const g = await a.giocatore('Padrone');
+  const o = await ospite(a);
+  const c = await api(a, g, 'stanza-crea', {modo: '2v2', enigmi: percorsi.classica.slice(0, 3)});
+  const e = await api(a, o, 'stanza-entra', {codice: c.j.stanza.codice});
+  assert.equal(e.status, 200, JSON.stringify(e.j));
+  assert.ok(e.j.stanza.giocatori.some(x => x.nick === o.nick));
 });

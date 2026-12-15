@@ -185,6 +185,30 @@ with sync_playwright() as pw:
         except Exception as e:  # noqa: BLE001
             registra("Lobby: «Giochi come @ospite_…»", False, e)
             scatta(A, "A_6_lobby_no")
+        # Stanze col codice (16/12/2026): l'ospite A crea una Battaglia dal Party Mode
+        try:
+            for _ in range(3):
+                if "1 contro 1" in albero(A).casefold():
+                    break
+                clic(A, "Indietro")
+                A.wait_for_timeout(2000)
+            clic(A, "Party Mode")
+            attendi(A, "Ognuno dal suo telefono", 20)
+            scatta(A, "A_7_party")
+            registra("Party: «Crea stanza o entra con codice» anche senza account",
+                     "crea stanza o entra con codice" in albero(A).casefold())
+            clic(A, "Ognuno dal suo telefono")
+            attendi(A, "Crea la battaglia", 20)
+            A.wait_for_timeout(1500)
+            scatta(A, "A_8_stanze")
+            registra("Stanze: niente «Accedi», riga da ospite", "giochi come @ospite_" in albero(A).casefold())
+            clic(A, "Crea la battaglia")
+            A.wait_for_timeout(5000)
+            scatta(A, "A_9_battaglia_creata")
+            registra("Stanze: l'ospite crea una Battaglia", "(tu)" in albero(A).casefold(), albero(A)[:300])
+        except Exception as e:  # noqa: BLE001
+            registra("Stanze da ospite", False, e)
+            scatta(A, "A_stanze_errore")
     except Exception:  # noqa: BLE001
         registra("Prova completa senza errori", False, traceback.format_exc()[-800:])
         for n, pg in pagine.items():

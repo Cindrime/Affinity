@@ -5118,7 +5118,7 @@ export class Utenti extends DurableObject {
       const inCorso = !sa.finito;
       await this.avanzaStanza(sa);
       if (inCorso && sa.finito) await st.transaction(async tx=>{
-        for (const g of sa.giocatori) if (!g.bot) await conta(tx,g.id,"party:"+sa.codice+":"+sa.inizio,{
+        for (const g of sa.giocatori) if (!g.bot && !Ospiti.eOspite(g.id)) await conta(tx,g.id,"party:"+sa.codice+":"+sa.inizio,{
           party:1,partyVinte:sa.vince===(sa.modo==="2v2"?g.squadra:g.nick) && !(sa.motivo==="ritiro" && (g.assente || g.uscito))
         });
       });

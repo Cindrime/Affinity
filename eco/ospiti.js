@@ -1,7 +1,8 @@
 // Duello online anche senza account (15/12/2026, richiesta di Andrei: «non voglio obbligare le persone
 // a registrarsi per giocare»). Chi gioca da ospite (telefono o sito) riceve un'identità temporanea:
 // un codice segreto (token) che resta sul telefono/browser e un nome tipo «ospite_1234».
-// Con quell'identità può SOLO giocare i duelli classici online (ricerca di un avversario o codice di 4 cifre).
+// Con quell'identità può SOLO giocare i duelli classici online (ricerca di un avversario o codice di 4 cifre)
+// e le Stanze 2v2/Battaglia col codice.
 // Niente rating, classifiche, Classificata, monete o premi sul server: quelli restano agli account.
 // Interruttore admin: «Duello online senza account» (cfg:ospiti-online:v1, campo attivo; acceso di base).
 
@@ -12,7 +13,9 @@ const RINNOVO = 86400000; // la data di ultimo uso si riscrive al massimo una vo
 const PER_IP_ORA = 20; // identità nuove per indirizzo in un'ora (anti-abuso minimo)
 
 // Le sole rotte che un ospite può usare (tutto il resto chiede un account).
-export const ROTTE = new Set(["duello-classica-cerca", "duello-annulla", "duello-stato", "duello-mossa", "duello-crea", "duello-entra"]);
+// 16/12/2026 (sì di Andrei): anche le Stanze 2v2/Battaglia col codice, partite tra amici senza premi sul server.
+export const ROTTE = new Set(["duello-classica-cerca", "duello-annulla", "duello-stato", "duello-mossa", "duello-crea", "duello-entra",
+  "stanza-crea", "stanza-entra", "stanza-stato", "stanza-avvia", "stanza-mossa", "stanza-esci"]);
 
 const MESSAGGI = {
   it: "Per questa funzione serve un account.",
