@@ -68,7 +68,7 @@ with sync_playwright() as pw:
             attendi_testo(page, "Modalità")  # la Home, con la barra in basso
             home = page.locator("body").aria_snapshot()
             if telefono:
-                attendi_testo(page, "Enigma 2 di 10")  # sul telefono il percorso dei 10 enigmi di Solo resta
+                attendi_testo(page, "Sblocca la Classica")  # sul telefono il percorso dei 10 enigmi di Solo resta
             else:
                 assert "di 10" not in home and "Sblocca la Classica" not in home, home[:1500]  # sul PC niente blocco
             stato = page.evaluate("() => localStorage.getItem('flutter.affinity-intro')")
