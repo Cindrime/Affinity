@@ -1,0 +1,185 @@
+# Allusive per TestFlight costruita sui Mac di Codemagic (piano gratuito), quando i Mac di GitHub
+# non hanno posto. Stessi passi di .github/workflows/pubblica-store.yml (job ios, senza pubblicità).
+#
+# Non si lancia a mano da qui: la lancia il workflow GitHub «codemagic» (.github/workflows/codemagic.yml),
+# che copia i segreti di GitHub nel gruppo «allusive_store» di Codemagic e avvia la build con l'API.
+# Nessuna chiave passa dalla chat.
+#
+# Segreti del gruppo allusive_store (li scrive il workflow GitHub):
+#   APP_STORE_CONNECT_KEY_IDENTIFIER, APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_PRIVATE_KEY,
+#   APPLE_TEAM_ID, AEHTRA_DEPLOY_KEY (chiave per aehtra_core, in base64),
+#   CERTIFICATE_PRIVATE_KEY (chiave del certificato Apple Distribution: creata UNA volta e poi riusata,
+#   così le build successive non consumano certificati nuovi).
+workflows:
+  allusive-testflight:
+    name: Allusive → TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    environment:
+      groups:
+        - allusive_store
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+    scripts:
+      - name: Chiave per scaricare aehtra_core
+        script: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s' "$AEHTRA_DEPLOY_KEY" | tr -d ' \r\n' | base64 -d > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Controllo segreti e Xcode
+        script: |
+          mancano=""
+          for n in APPLE_TEAM_ID APP_STORE_CONNECT_KEY_IDENTIFIER APP_STORE_CONNECT_ISSUER_ID APP_STORE_CONNECT_PRIVATE_KEY CERTIFICATE_PRIVATE_KEY; do
+            [ -n "${!n}" ] || mancano="$mancano $n"
+          done
+          if [ -n "$mancano" ]; then echo "Mancano i segreti nel gruppo allusive_store:$mancano"; exit 1; fi
+          xcodebuild -version
+          xcodebuild -version | head -1 | grep -q "Xcode 2[6-9]" || { echo "Serve Xcode 26 o più nuovo"; exit 1; }
+          mkdir -p ~/private_keys
+          printf '%s\n' "$APP_STORE_CONNECT_PRIVATE_KEY" > ~/private_keys/AuthKey_$APP_STORE_CONNECT_KEY_IDENTIFIER.p8
+      - name: Build senza pubblicità (niente AdMob né framework ATT)
+        working_directory: apps/gioco
+        script: |
+          set -e
+          sed -i '' '/^  google_mobile_ads:/d; /^  app_tracking_transparency:/d' pubspec.yaml
+          echo "export 'annunci_spenti.dart';" > lib/servizi/annunci.dart
+          rm lib/servizi/annunci_admob.dart
+          for f in ios_extra/lingue/*.lproj/InfoPlist.strings; do sed -i '' '/NSUserTrackingUsageDescription/d' "$f"; done
+          if grep -rn "package:google_mobile_ads\|package:app_tracking_transparency" lib; then echo "Restano usi dell'SDK pubblicità"; exit 1; fi
+      - name: Progetto iOS
+        working_directory: apps/gioco
+        script: flutter create --platforms=android,ios --org com.affinityla --project-name affinity .
+      - name: Info.plist per lo store
+        working_directory: apps/gioco
+        script: |
+          P=ios/Runner/Info.plist
+          /usr/bin/plutil -replace CFBundleDisplayName -string Allusive "$P"
+          /usr/bin/plutil -replace CFBundleName -string Allusive "$P"
+          /usr/bin/plutil -replace CADisableMinimumFrameDurationOnPhone -bool NO "$P"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLName string com.affinityla.affinity" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string affinity" $P
+          /usr/libexec/PlistBuddy -c "Add :GIDClientID string 35793393749-4i2ici3lrdvmfvk9urg3l8l2kncometa.apps.googleusercontent.com" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:1 dict" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:1:CFBundleURLSchemes array" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:1:CFBundleURLSchemes:0 string com.googleusercontent.apps.35793393749-4i2ici3lrdvmfvk9urg3l8l2kncometa" $P
+          /usr/libexec/PlistBuddy -c "Add :FlutterDeepLinkingEnabled bool false" $P || /usr/libexec/PlistBuddy -c "Set :FlutterDeepLinkingEnabled false" $P
+          /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'Allusive usa il microfono solo quando tocchi il tasto per dettare una parola.'" $P || true
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Allusive apre le tue foto solo quando scegli una schermata da allegare a un parere.'" $P || true
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Allusive non usa la fotocamera: la richiesta compare solo se scegli di scattare una foto da allegare a un parere.'" $P || true
+          /usr/libexec/PlistBuddy -c "Add :NSSpeechRecognitionUsageDescription string 'Allusive trasforma in testo la parola che detti, per scriverla al posto tuo.'" $P || true
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations array" $P
+          i=0; for l in it en es pt-BR fr de; do /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations:$i string $l" $P; i=$((i+1)); done
+          sed -i '' "s/^# platform :ios.*/platform :ios, '14.0'/" ios/Podfile 2>/dev/null || true
+      - name: Numero di build (dopo l'ultima su App Store Connect)
+        working_directory: apps/gioco
+        script: |
+          set -e
+          V=$(sed -n 's/^version: *\([^+]*\)+.*/\1/p' pubspec.yaml)
+          APP_ID=$(app-store-connect apps list --bundle-id-identifier com.affinityla.affinity --strict-match-identifier --json | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["id"])')
+          ultimo=$(app-store-connect get-latest-app-store-build-number "$APP_ID" 2>/dev/null || echo 0)
+          ultimo_tf=$(app-store-connect get-latest-testflight-build-number "$APP_ID" 2>/dev/null || echo 0)
+          [ "$ultimo_tf" -gt "$ultimo" ] 2>/dev/null && ultimo=$ultimo_tf
+          BUILD=$(( ultimo + 1 ))
+          [ "$BUILD" -lt 2500 ] && BUILD=2500
+          echo "Versione $V, build $BUILD (ultima su App Store Connect: $ultimo)"
+          echo "AFFINITY_VERSIONE=$V" >> $CM_ENV
+          echo "AFFINITY_BUILD=$BUILD" >> $CM_ENV
+      - name: Widget, entitlements e lingue
+        working_directory: apps/gioco
+        script: |
+          set -e
+          rm -rf ios/AllusiveWidget && cp -R ios_extra/AllusiveWidget ios/AllusiveWidget
+          sed -i '' "s/VERSIONE_APP/$AFFINITY_VERSIONE/; s/BUILD_APP/$AFFINITY_BUILD/" ios/AllusiveWidget/Info.plist
+          cp ios_extra/Runner-store.entitlements ios/Runner/Runner.entitlements
+          gem list -i xcodeproj >/dev/null 2>&1 || gem install xcodeproj --no-document
+          ruby ios_extra/aggiungi_widget.rb
+          ruby ios_extra/aggiungi_lingue.rb
+          sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2";/TARGETED_DEVICE_FAMILY = 1;/g' ios/Runner.xcodeproj/project.pbxproj
+          sed -i '' 's/CODE_SIGNING_ALLOWED = NO;//g; s/CODE_SIGNING_REQUIRED = NO;//g' ios/Runner.xcodeproj/project.pbxproj
+      - name: Pacchetti, icona e schermata di avvio
+        working_directory: apps/gioco
+        script: |
+          set -e
+          flutter pub get
+          dart run flutter_launcher_icons
+          dart run flutter_native_splash:create
+      - name: Certificato e profili (riusa la stessa chiave, niente certificati nuovi dopo il primo)
+        working_directory: apps/gioco
+        script: |
+          set -e
+          keychain initialize
+          for id in com.affinityla.affinity com.affinityla.affinity.daily; do
+            app-store-connect fetch-signing-files "$id" --type IOS_APP_STORE --create \
+              --certificate-key "$CERTIFICATE_PRIVATE_KEY"
+          done
+          keychain add-certificates
+          D=~/Library/MobileDevice/Provisioning\ Profiles
+          mkdir -p ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles
+          cp "$D"/*.mobileprovision ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/ 2>/dev/null || true
+          # nome del profilo App Store più recente per ciascun bundle (app e widget)
+          for f in "$D"/*.mobileprovision; do
+            security cms -D -i "$f" > /tmp/p.plist 2>/dev/null || continue
+            appid=$(/usr/libexec/PlistBuddy -c "Print :Entitlements:application-identifier" /tmp/p.plist)
+            nome=$(/usr/libexec/PlistBuddy -c "Print :Name" /tmp/p.plist)
+            data=$(/usr/libexec/PlistBuddy -c "Print :CreationDate" /tmp/p.plist)
+            /usr/libexec/PlistBuddy -c "Print :ProvisionedDevices" /tmp/p.plist >/dev/null 2>&1 && continue
+            case "$appid" in
+              *.com.affinityla.affinity) echo "app|$data|$nome|$f" ;;
+              *.com.affinityla.affinity.daily) echo "widget|$data|$nome|$f" ;;
+            esac
+          done > /tmp/profili.txt
+          cat /tmp/profili.txt
+          PROFILO_APP=$(grep '^app|' /tmp/profili.txt | tail -1 | cut -d'|' -f3)
+          PROFILO_WIDGET=$(grep '^widget|' /tmp/profili.txt | tail -1 | cut -d'|' -f3)
+          FILE_APP=$(grep '^app|' /tmp/profili.txt | tail -1 | cut -d'|' -f4)
+          [ -n "$PROFILO_APP" ] && [ -n "$PROFILO_WIDGET" ] || { echo "Profili App Store mancanti"; exit 1; }
+          security cms -D -i "$FILE_APP" > /tmp/app.plist
+          if ! /usr/libexec/PlistBuddy -c "Print :Entitlements:com.apple.developer.associated-domains" /tmp/app.plist >/dev/null 2>&1; then
+            echo "Il profilo di com.affinityla.affinity non ha «Associated Domains»"; exit 1
+          fi
+          echo "PROFILO_APP=$PROFILO_APP" >> $CM_ENV
+          echo "PROFILO_WIDGET=$PROFILO_WIDGET" >> $CM_ENV
+      - name: Archivio firmato
+        working_directory: apps/gioco
+        script: |
+          set -e
+          flutter build ios --release --config-only --no-codesign --build-name="$AFFINITY_VERSIONE" --build-number="$AFFINITY_BUILD"
+          ruby ios_extra/firma_manuale.rb "$APPLE_TEAM_ID" "$PROFILO_APP" "$PROFILO_WIDGET"
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -archivePath "$CM_BUILD_DIR/Allusive.xcarchive" archive -quiet
+      - name: Controllo niente tracciamento
+        script: |
+          A="$CM_BUILD_DIR/Allusive.xcarchive/Products/Applications/Runner.app"
+          /usr/libexec/PlistBuddy -c "Print :NSUserTrackingUsageDescription" "$A/Info.plist" 2>/dev/null && { echo "NSUserTrackingUsageDescription ancora nell'Info.plist"; exit 1; }
+          trovati=""
+          for b in "$A/Runner" "$A"/Frameworks/*.framework/*; do
+            [ -f "$b" ] && otool -L "$b" 2>/dev/null | grep -q AppTrackingTransparency && trovati="$trovati $b"
+          done
+          if [ -n "$trovati" ]; then echo "Framework AppTrackingTransparency collegato da:$trovati"; exit 1; fi
+          ls "$A/Frameworks" | grep -i -E "googlemobileads|usermessaging" && { echo "SDK Google Ads ancora nell'app"; exit 1; }
+          echo "OK: nessun framework ATT, nessun SDK pubblicità"
+      - name: Invio a App Store Connect (TestFlight)
+        working_directory: apps/gioco
+        script: |
+          set -e
+          KID=$APP_STORE_CONNECT_KEY_IDENTIFIER
+          sed "s/SQUADRA_APPLE/$APPLE_TEAM_ID/; s|PROFILO_APP|$PROFILO_APP|; s|PROFILO_WIDGET|$PROFILO_WIDGET|" ios_extra/ExportOptions-store.plist > /tmp/ExportOptions.plist
+          xcodebuild -exportArchive -archivePath "$CM_BUILD_DIR/Allusive.xcarchive" \
+            -exportOptionsPlist /tmp/ExportOptions.plist -exportPath "$CM_BUILD_DIR/export" \
+            -authenticationKeyPath ~/private_keys/AuthKey_$KID.p8 \
+            -authenticationKeyID "$KID" -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID"
+          echo "Allusive $AFFINITY_VERSIONE ($AFFINITY_BUILD) inviata a App Store Connect"
+          echo "$AFFINITY_BUILD" > "$CM_BUILD_DIR/numero_build.txt"
+      - name: Pulizia chiave
+        script: rm -rf ~/private_keys
+    artifacts:
+      - numero_build.txt
