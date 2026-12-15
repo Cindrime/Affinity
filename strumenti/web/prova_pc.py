@@ -34,8 +34,12 @@ catalogo = json.loads((RADICE / "apps/gioco/assets/dati/enigmi.json").read_text(
 SOLO = [next(e for e in catalogo["enigmi"] if e["id"] == i) for i in catalogo["percorsi"]["solo"]]
 INTRO = {"it": "spiaggia", "en": "beach", "es": "playa", "pt": "praia", "fr": "plage", "de": "strand"}
 LOCALE = {"it": "it-IT", "en": "en-US", "es": "es-ES", "pt": "pt-BR", "fr": "fr-FR", "de": "de-DE"}
-OSPITE = {"it": "Entra come ospite", "en": "Play as guest", "es": "Entrar como invitado", "pt": "Entrar como convidado",
-          "fr": "Jouer en invité", "de": "Als Gast spielen"}
+TRADUZIONI = {l: json.loads((RADICE / f"apps/gioco/assets/lingue/{l}.json").read_text()) for l in ["en", "es", "pt", "fr", "de"]}
+
+
+def T(lingua, frase):
+    """La frase come la mostra il gioco in quella lingua (file di traduzione dell'app)."""
+    return frase if lingua == "it" else (TRADUZIONI[lingua].get(frase) or frase)
 RISOLUZIONI = [(1366, 768), (1920, 1080), (2560, 1440)]
 
 esiti = []  # {prova, browser, misura, lingua, ok, gravita, nota, schermata}
@@ -147,9 +151,19 @@ def larghezza_contenuto(page):
 
 
 def partita_iniziale(page, lingua, ctx, nome):
-    """Primo enigma con la tastiera fisica: lettere, Backspace, frecce, Invio."""
+    """Dalla prima schermata al primo enigma (Benvenuto → «Entra come ospite» col mouse), poi la tastiera fisica."""
     accendi_semantica(page)
-    attendi(page, ["Altro indizio", "More clues", "Another clue", "Otro", "Outra", "Autre", "Weitere", "Noch", "indizio", "clue"], 60)
+    ospite, indizio = T(lingua, "Entra come ospite"), T(lingua, "Altro indizio")
+    trovato = attendi(page, [ospite, indizio], 60)
+    if trovato == ospite:
+        scatta(page, f"{nome}_00_benvenuto")
+        clic_mouse(page, ospite)
+        registra("Mouse: «Entra come ospite» nella prima schermata", True, "bloccante", **ctx)
+        try:
+            attendi(page, indizio, 40)
+        except AssertionError as e:
+            registra("Dopo «Ospite» parte il primo enigma", False, "bloccante", e, scatta(page, f"{nome}_00_dopo_ospite"), **ctx)
+            return False
     scatta(page, f"{nome}_01_primo_enigma")
     page.keyboard.type("marx")
     page.keyboard.press("Backspace")
@@ -169,7 +183,7 @@ def partita_iniziale(page, lingua, ctx, nome):
         page.keyboard.type(parola)
         page.keyboard.press("Enter")
         try:
-            attendi(page, ["Continua", "Continue", "Continuar", "Continuer", "Weiter"], 12)
+            attendi(page, T(lingua, "Continua"), 12)
             risolto = True
             break
         except AssertionError:
@@ -178,22 +192,22 @@ def partita_iniziale(page, lingua, ctx, nome):
     return risolto
 
 
-def entra_ospite(page, lingua, ctx, nome):
-    for testo in ["Continua", "Continue", "Continuar", "Continuer", "Weiter"]:
-        b = bbox_testo(page, testo)
-        if b:
-            clic_mouse(page, testo)
+def verso_home(page, lingua, ctx, nome):
+    """Dopo il primo enigma: «Continua» col mouse e, se ricompare la Benvenuto, «Entra come ospite»."""
+    clic_mouse(page, T(lingua, "Continua"))
+    page.wait_for_timeout(3000)
+    for _ in range(3):
+        a = albero(page)
+        if T(lingua, "Entra come ospite").casefold() in a.casefold():
+            scatta(page, f"{nome}_03_benvenuto")
+            clic_mouse(page, T(lingua, "Entra come ospite"))
+            page.wait_for_timeout(3000)
+        elif T(lingua, "Continua").casefold() in a.casefold():
+            clic_mouse(page, T(lingua, "Continua"))
+            page.wait_for_timeout(3000)
+        else:
             break
-    try:
-        attendi(page, OSPITE[lingua], 30)
-        scatta(page, f"{nome}_03_benvenuto")
-        clic_mouse(page, OSPITE[lingua])
-        page.wait_for_timeout(4000)
-        registra("Mouse: «Entra come ospite»", True, "bloccante", **ctx)
-        return True
-    except Exception as e:  # noqa: BLE001
-        registra("Mouse: «Entra come ospite»", False, "bloccante", e, scatta(page, f"{nome}_03_benvenuto_no"), **ctx)
-        return False
+    return True
 
 
 def giro(pw, nome_browser, w, h, lingua, completo):
@@ -215,12 +229,13 @@ def giro(pw, nome_browser, w, h, lingua, completo):
         if not partita_iniziale(page, lingua, ctx, nome):
             return
         registra("Tempo fino al primo enigma risolto", True, "info", f"{time.monotonic() - t0:.0f} s", **ctx)
-        if not entra_ospite(page, lingua, ctx, nome):
-            return
+        verso_home(page, lingua, ctx, nome)
         page.wait_for_timeout(3000)
         home = scatta(page, f"{nome}_04_home")
         a = albero(page)
-        bloccato = bool(re.search(r"2\s*/\s*10|2 di 10|2 of 10|Sblocca la Classica|Unlock", a))
+        sblocca = T(lingua, "{enigmiSoloRisolti}/{totaleSolo} risolti · Sblocca la Classica 1v1").split("·")[-1].strip()
+        numero = re.escape(T(lingua, "ENIGMA {numero} DI {totale}")).replace(r"\{numero\}", r"\d+").replace(r"\{totale\}", r"\d+")
+        bloccato = sblocca.casefold() in a.casefold() or bool(re.search(numero, a, re.I))
         registra("Nessun blocco dei 10 enigmi su PC", not bloccato, "bloccante", a[:400] if bloccato else "", home, **ctx)
         tagliati = contenuto_tagliato(page, w, h)
         registra("Home: niente tagliato ai lati", not tagliati, "alta", tagliati, home, **ctx)
@@ -247,7 +262,9 @@ def giro(pw, nome_browser, w, h, lingua, completo):
             # Daily: apre la partita e manda un tentativo, senza concluderla (niente dati veri)
             for voce in ["Daily"]:
                 try:
-                    clic_mouse(page, voce)
+                    clic_mouse(page, T(lingua, "Altre modalità"))
+                    page.wait_for_timeout(2500)
+                    clic_mouse(page, T(lingua, "Gioca il Daily"))
                     page.wait_for_timeout(5000)
                     f = scatta(page, f"{nome}_07_daily")
                     page.keyboard.type("casa")
@@ -255,7 +272,6 @@ def giro(pw, nome_browser, w, h, lingua, completo):
                     attendi(page, "%", 20)
                     registra("Daily: si apre e accetta tentativi dalla tastiera", True, "alta", "", f, **ctx)
                     page.keyboard.press("Escape")
-                    page.go_back()
                     page.wait_for_timeout(2000)
                 except Exception as e:  # noqa: BLE001
                     registra("Daily: si apre e accetta tentativi dalla tastiera", False, "alta", e, scatta(page, f"{nome}_07_daily_no"), **ctx)
@@ -297,7 +313,9 @@ def sito_vivo(pw):
             pg.wait_for_url(re.compile(r"/gioco/\?e="), timeout=20000)
             try:
                 accendi_semantica(pg)
-                attendi(pg, ["ENIGMA CONDIVISO", "SHARED", "enigma condiviso", "shared"], 60)
+                if attendi(pg, [T(lingua, "Entra come ospite"), T(lingua, "ENIGMA CONDIVISO")], 60) != T(lingua, "ENIGMA CONDIVISO"):
+                    clic_mouse(pg, T(lingua, "Entra come ospite"))
+                attendi(pg, T(lingua, "ENIGMA CONDIVISO"), 40)
                 ok = True
             except Exception as e:  # noqa: BLE001
                 ok = False
@@ -332,6 +350,19 @@ for e in sorted(esiti, key=lambda e: (e["ok"], ordine.get(e["gravita"], 9))):
     nota = e["nota"].replace("|", "/").replace("\n", " ")[:160]
     righe.append(f"| {'✅' if e['ok'] else '❌'} | {e['gravita']} | {e['prova']} | {e['browser']} | {e['misura']} | {e['lingua']} | {nota} |")
 (OUT / "rapporto.md").write_text("# Prova Allusive web da PC\n\n" + "\n".join(righe) + "\n")
+print("\n" + (OUT / "rapporto.md").read_text(), flush=True)
+# Le schermate anche nel log (gli artefatti non sempre si possono scaricare): tar.xz in base64 a pezzi.
+import base64, io, tarfile  # noqa: E402
+buf = io.BytesIO()
+with tarfile.open(fileobj=buf, mode="w:xz") as tar:
+    for f in sorted(OUT.glob("*")):
+        if f.suffix in {".jpg", ".txt"}:
+            tar.add(f, arcname=f.name)
+b64 = base64.b64encode(buf.getvalue()).decode()
+print(f"=== SCHERMATE {len(b64)} ===")
+for i in range(0, len(b64), 20000):
+    print("SCH " + b64[i:i + 20000])
+print("=== FINE SCHERMATE ===", flush=True)
 falliti = [e for e in esiti if not e["ok"] and e["gravita"] == "bloccante"]
 print(f"\n{len(esiti)} prove, {sum(not e['ok'] for e in esiti)} non superate, {len(falliti)} bloccanti", flush=True)
 raise SystemExit(1 if falliti else 0)
