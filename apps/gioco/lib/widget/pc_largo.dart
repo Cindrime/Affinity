@@ -148,3 +148,19 @@ class TransizionePc extends PageTransitionsBuilder {
 
 /// Segno delle schermate che hanno la loro versione larga su PC (usano tutta la larghezza).
 abstract interface class PaginaLargaPc {}
+
+/// Contenuto di una schermata larga su PC: centrato e largo al massimo [massima] punti (così le righe non
+/// diventano lunghissime). Sul telefono lascia tutto com'è.
+class LarghezzaPc extends StatelessWidget {
+  final double massima;
+  final Widget child;
+  const LarghezzaPc({super.key, this.massima = 1180, required this.child});
+
+  /// Colonne di una griglia: [base] sul telefono, [pc] (di solito il doppio) nel layout largo.
+  static int colonne(BuildContext context, int base, {int? pc}) => LayoutPc.di(context) ? (pc ?? base * 2) : base;
+
+  @override
+  Widget build(BuildContext context) => LayoutPc.di(context)
+      ? Align(alignment: Alignment.topCenter, child: ConstrainedBox(constraints: BoxConstraints(maxWidth: massima), child: child))
+      : child;
+}
