@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../servizi/aspetto_remoto.dart';
@@ -30,7 +31,16 @@ class PcLargo {
   /// Nelle prove: forza il PC (true) o il telefono (false).
   static bool? perProva;
 
-  static bool get abilitato => (perProva ?? Gioco.suPc) && AspettoRemoto.funzione('pc_largo');
+  static bool get abilitato {
+    if (perProva == null && kIsWeb) {
+      // anteprima dal link: cindrime.eu/gioco/?pc=largo la accende anche con l'interruttore spento,
+      // ?pc=telefono la spegne (per confrontare)
+      final scelta = Uri.base.queryParameters['pc'];
+      if (scelta == 'telefono') return false;
+      if (scelta == 'largo' && Gioco.suPc) return true;
+    }
+    return (perProva ?? Gioco.suPc) && AspettoRemoto.funzione('pc_largo');
+  }
 
   static bool attivoPer(Size schermo) => abilitato && schermo.width >= soglia && schermo.height >= 520;
 
