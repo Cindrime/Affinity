@@ -2,7 +2,7 @@
 bool catalogoV1(Map<String, dynamic> dati, {bool verificaVersioneIt = false}) {
   final versione = dati['version'];
   if (versione is! int || versione != 1) return false;
-  if (!verificaVersioneIt) return true;
+  if (!verificaVersioneIt && !dati.containsKey('versione')) return true;
   final precedente = dati['versione'];
   return precedente is int && precedente == versione;
 }
@@ -34,12 +34,28 @@ Map<String, dynamic> testiCoach(Map<String, dynamic> dati) {
 }
 
 /// Liste e dizionari usati anche da altri lettori mantengono la struttura originale.
-void verificaFormato(Map<String, dynamic> indice, String nome) {
+void verificaFormato(Object? indice, String nome) {
+  if (indice is! Map<String, dynamic> || !catalogoV1(indice)) {
+    throw const FormatException('Indice dei cataloghi non supportato');
+  }
   final file = indice['file'];
   final voce = file is Map ? file[nome] : null;
-  if (!catalogoV1(indice) ||
-      voce is! Map<String, dynamic> ||
-      !catalogoV1(voce)) {
+  if (voce is! Map<String, dynamic> || !catalogoV1(voce)) {
     throw FormatException('Formato del catalogo non supportato', nome);
   }
+}
+
+/// Un tema facoltativo errato non deve apparire nel gioco come testo JSON.
+Map<String, String> temiCatalogo(Object? dati) {
+  if (dati is! Map<String, dynamic>) return const {};
+  final temi = <String, String>{};
+  for (final e in dati.entries) {
+    final valore = e.value;
+    if (e.key.trim().isNotEmpty &&
+        valore is String &&
+        valore.trim().isNotEmpty) {
+      temi[e.key] = valore;
+    }
+  }
+  return temi;
 }

@@ -38,6 +38,7 @@ class _RivaliClassicaState extends State<RivaliClassica> {
   }
 
   Future<void> carica() async {
+    if (errore != null) setState(() => errore = null);
     final (j, e) = await widget.gioco.account.acc(widget.admin ? 'rivali-calibra' : 'rivali-circuito');
     if (mounted)
       setState(() {
@@ -65,18 +66,13 @@ class _RivaliClassicaState extends State<RivaliClassica> {
 
   @override
   Widget build(BuildContext context) {
-    if (errore != null)
-      return Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(errore!, textAlign: TextAlign.center),
-        TextButton(onPressed: carica, child: Text(tr('Riprova')))
-      ]));
-    if (dati == null) return const Center(child: CircularProgressIndicator());
+    if (errore != null) return ErroreCaricamento(errore!, riprova: carica);
+    if (dati == null) return Center(child: CircularProgressIndicator(semanticsLabel: tr('Circuito dei rivali')));
     final rivali = (dati!['rivali'] as List).whereType<Map>();
     final attivi = rivali.where((p) => p['attivo'] != false).length;
     final gruppo = rivali.where((p) => (p['attivo'] == false) == archiviati);
     final visibili = gruppo.where((p) => "${p['nome']} ${p['nick']}".toLowerCase().contains(ricerca));
-    final recenti = (dati!['recenti'] as List).whereType<Map>();
+    final recenti = (dati!['recenti'] as List? ?? const []).whereType<Map>();
     return RefreshIndicator(
         onRefresh: carica,
         child: ListView(

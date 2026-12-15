@@ -1419,9 +1419,9 @@ export async function modiSurrexi(cx) {
 }
 // offerta Surrexi → prodotto App Store (per comprarla con soldi veri)
 const PRODOTTI_SURREXI = Object.fromEntries(Object.entries(C.PRODOTTI_APPSTORE).filter(([, p]) => p.aethra).map(([id, p]) => [p.aethra, id]));
-export async function aethraStato(cx) {
+export async function aethraStato(cx, soloLettura = false) {
   const { st, uid, ora } = cx;
-  await aggiornaPlus(cx);
+  if (!soloLettura) await aggiornaPlus(cx);
   const x = await statoAethra(st, uid, ora);
   const oggi = (await st.get(chiaveGiornoAethra(uid, ora))) || 0;
   return J({ ...vistaAethra(x, oggi), offerte: C.AETHRA_OFFERTE, prodottiApple: PRODOTTI_SURREXI, plusMonete: C.PLUS_MONETE, plusConMonete: !!(x.plus && x.plus.monete),

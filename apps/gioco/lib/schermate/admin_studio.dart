@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import '../servizi/aspetto_remoto.dart';
 import '../servizi/dati.dart';
+import '../servizi/lingua.dart' show tr;
 import '../servizi/premi.dart' show rarita, coloreDiRarita;
 import '../tema.dart';
 import '../widget/avatar.dart';
@@ -225,7 +226,9 @@ class _StudioAdminState extends State<StudioAdmin> with AutomaticKeepAliveClient
   Widget build(BuildContext context) {
     super.build(context);
     final g = widget.gioco;
-    if (_errore != null) return Center(child: Padding(padding: const EdgeInsets.all(20), child: Text(_errore!, style: const TextStyle(color: kSmorto))));
+    if (_errore != null) return ListView(padding: const EdgeInsets.all(20), children: [
+      ErroreCaricamento(_errore!, riprova: _aggiorna),
+    ]);
     final premi = _premi, bundle = _bundle;
     if (premi == null || bundle == null) return const Center(child: CircularProgressIndicator());
     Widget gruppo(String titolo, Iterable<MapEntry<String, dynamic>> voci, {bool isBundle = false}) {
@@ -233,7 +236,7 @@ class _StudioAdminState extends State<StudioAdmin> with AutomaticKeepAliveClient
       if (l.isEmpty) return const SizedBox.shrink();
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const SizedBox(height: 14),
-        Text(titolo, style: serif(18)),
+        Semantics(header: true, child: Text(titolo, style: serif(18))),
         for (final e in l) _RigaVoce(id: e.key, v: Map<String, dynamic>.from(e.value as Map), bundle: isBundle, onTap: () {
           final v = Map<String, dynamic>.from(e.value as Map);
           _apri(isBundle
@@ -253,7 +256,7 @@ class _StudioAdminState extends State<StudioAdmin> with AutomaticKeepAliveClient
     final altri = premi.entries.where((e) => (e.value as Map)['tipo'] != 'skin' && !_scena.contains((e.value as Map)['tipo']));
     return RefreshIndicator(
       onRefresh: _aggiorna,
-      child: ListView(padding: const EdgeInsets.fromLTRB(14, 12, 14, 40), children: [
+      child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(14, 12, 14, 40), children: [
         const Text('Crea premi, skin dei personaggi, sfondi (anche animati), ritratti e bundle del negozio con le immagini e i video di Mira. Tutto parte come bozza: '
             'lo vedono i giocatori solo quando premi «Pubblica». I titoli non si creano qui: si meritano giocando.',
             style: TextStyle(color: kSmorto, height: 1.4)),
@@ -519,6 +522,7 @@ mixin _Salvataggio<T extends StatefulWidget> on State<T> {
       return;
     }
     if (nuovoStato == 'ritirato' && !await _conferma(context, 'Ritirare?', 'Nessuno potrà più vincerlo o comprarlo. Chi l\'ha già vinto se lo tiene.', 'Ritira')) return;
+    if (!mounted) return;
     setState(() {
       occupato = true;
       attesa = 'Salvo…';
@@ -547,6 +551,7 @@ mixin _Salvataggio<T extends StatefulWidget> on State<T> {
 
   Future<void> elimina() async {
     if (!await _conferma(context, 'Eliminare la bozza?', 'Non si può annullare.', 'Elimina')) return;
+    if (!mounted) return;
     setState(() => occupato = true);
     final (_, e) = await _post(g, 'studio-elimina', {'id': idVoce, if (isBundle) 'bundle': true});
     if (!mounted) return;
@@ -927,7 +932,7 @@ class _EditorSkinState extends State<EditorSkin> with _Salvataggio {
       try {
         // dal bundle dell'app, non da quello con le skin: serve il personaggio originale
         originali[p] = (await rootBundle.load('assets/grafica/personaggi/${pers}_$p.png')).buffer.asUint8List();
-      } catch (_) {}
+      } catch (_) { /* Ogni anteprima può usare solo le risorse disponibili. */ }
     }
     if (mounted) setState(() {});
   }
@@ -1215,11 +1220,11 @@ class _EditorBundleState extends State<EditorBundle> with _Salvataggio {
               subtitle: c['tipo'] == 'oggetto'
                   ? null
                   : Row(children: [
-                      IconButton(onPressed: () => setState(() => c['n'] = math.max(1, (c['n'] as int) - 1)), icon: const Icon(Icons.remove_circle_outline)),
+                      IconButton(tooltip: '−1', onPressed: () => setState(() => c['n'] = math.max(1, (c['n'] as int) - 1)), icon: const Icon(Icons.remove_circle_outline)),
                       Text('${c['n']}', style: const TextStyle(color: kTesto, fontSize: 16)),
-                      IconButton(onPressed: () => setState(() => c['n'] = (c['n'] as int) + 1), icon: const Icon(Icons.add_circle_outline)),
+                      IconButton(tooltip: '+1', onPressed: () => setState(() => c['n'] = (c['n'] as int) + 1), icon: const Icon(Icons.add_circle_outline)),
                     ]),
-              trailing: IconButton(onPressed: () => setState(() => contenuto.removeAt(i)), icon: const Icon(Icons.close, color: kSmorto)),
+              trailing: IconButton(tooltip: tr('Rimuovi'), onPressed: () => setState(() => contenuto.removeAt(i)), icon: const Icon(Icons.close, color: kSmorto)),
             ),
           OutlinedButton.icon(onPressed: _aggiungi, icon: const Icon(Icons.add), label: const Text('Aggiungi')),
           const Text('I titoli non si possono mettere nei bundle: si meritano giocando.', style: TextStyle(color: kSmorto, fontSize: 12)),

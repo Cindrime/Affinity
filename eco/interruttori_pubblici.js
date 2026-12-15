@@ -1,11 +1,14 @@
 import {avviso} from './manutenzione.js';
-import base from './interruttori_pubblici.json' with {type:'json'};
+import dati from './interruttori_pubblici.json' with {type:'json'};
+import {leggiRegolaApi} from './regole_api_5a.js';
+const base=leggiRegolaApi('interruttori_pubblici',dati);
 
 // Elenco chiuso derivato dalle chiamate a funzione() del client.
 // Una regola scaduta torna al valore di fabbrica del client (true).
 export async function interruttori(req,st,env,ora) {
   if(req.method!=='GET') return new Response(null,{status:405});
   const headers={'cache-control':'no-store'};
+  if(!base) return Response.json({version:1,errore:'indisponibile'},{status:503,headers});
   try {
     const manifesto=await env.ASPETTO.get(env.ASPETTO.idFromName('aspetto')).fetch(new Request('https://x/manifesto'));
     if(!manifesto.ok) throw Error();

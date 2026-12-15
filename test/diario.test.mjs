@@ -33,7 +33,8 @@ test("diario: con Mira spenta riprova ai giri dopo; all'ultimo giro della domeni
 
   m.spegni();
   const b = crea(m.env);
-  await b.R.ctx.storage.put("mw:" + (await b.R.datiDiario()).settimana, 42);
+  // Settimana ISO di ULTIMO_GIRO (6/12/2026), non quella di oggi: il test non dipende dalla data reale.
+  await b.R.ctx.storage.put("mw:2026-49", 42);
   assert.deepEqual(await b.R.diarioAutomatico(ULTIMO_GIRO), { scritto: true, fonte: "semplice" });
   assert.match((await b.chiama("/api/diario")).j.pagine[0].testo, /42 parole/);
 });

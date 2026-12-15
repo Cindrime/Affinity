@@ -1,8 +1,10 @@
 // Identità simulate stabili, senza credenziali di accesso.
 import * as L from './ledger.js';
 import {nuovoRating, RATING_INIZIALE} from './config.js';
-import lessico from "./lessico_rivali.json" with {type:"json"};
-import legami from '../apps/gioco/assets/dati/relazioni.json' with {type:'json'};
+import fileLessico from "./lessico_rivali.json" with {type:"json"};
+import {leggiLessico} from './cataloghi_storici_5a.js';
+import datiLegami from '../apps/gioco/assets/dati/relazioni.json' with {type:'json'};
+import {leggiRelazioni} from './dati_enigmi_5a.js';
 import {enigmi, percorsi, rispostaEsatta, internazionale, enigmaDa, formeIn} from './percorsi.js';
 import {percentualeTorneo} from './affinita.js';
 import {percentualeConMira} from './affinita_mira.js';
@@ -194,6 +196,7 @@ export async function calibra(st,b) {
 }
 const scegli = a => a[Math.floor(Math.random()*a.length)];
 const radici = s => (s.toLowerCase().match(/[a-zàèéìòù]{4,}/g)||[]).map(w=>w.replace(/[aeio]$/,''));
+const legami=leggiRelazioni(datiLegami);
 const base = [...enigmi.values()].map(e=>({parola:e.parola, termini:new Set(radici([
   e.indizi.at(-1), ...Object.keys(legami[e.id] || {}),
 ].join(' ')))}));
@@ -202,6 +205,7 @@ for (const e of base) for (const w of e.termini) frequenze.set(w,(frequenze.get(
 
 // Definizioni dei sostantivi dal dizionario italiano del gioco. Indicizzazione
 // inversa per formulare ipotesi anche sugli enigmi privati nuovi del torneo.
+const lessico=leggiLessico(fileLessico);
 let indiceLessico;
 function ipotesiTorneo(indizi,p,usate) {
   if (!indiceLessico) {

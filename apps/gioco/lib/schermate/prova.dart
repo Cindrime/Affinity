@@ -60,7 +60,7 @@ class _SchermataProvaState extends State<SchermataProva> {
         : null;
     return tr('Enigma {i}{testo}', {
       'i': indice + 1,
-      'testo': difficolta == null ? '' : ' · $difficolta',
+      'testo': difficolta == null ? '' : ' · ${tr(difficolta)}',
     });
   }
 
@@ -112,8 +112,8 @@ class _SchermataProvaState extends State<SchermataProva> {
         child: SafeArea(
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
             TestataScena(arte: 'anfiteatro', child: Row(children: [
-              IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-              Expanded(child: Text(tr('Prova di grado'), style: serif(24))),
+              IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+              Expanded(child: Semantics(header: true, child: Text(tr('Prova di grado'), style: serif(24)))),
             ])),
             const SizedBox(height: 8),
             Pannello(
@@ -141,7 +141,8 @@ class _SchermataProvaState extends State<SchermataProva> {
               ]),
             ),
             const SizedBox(height: 14),
-            for (var i = 0; i < 3; i++)
+            if (_enigmi.length >= 3 || finita)
+              for (var i = 0; i < 3; i++)
               Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(14),
@@ -152,7 +153,7 @@ class _SchermataProvaState extends State<SchermataProva> {
                       color: switch (_esiti[i]) {
                     true => const Color(0xFF7BE0A0),
                     false => const Color(0xFFFF8A8A),
-                    null => i == _prossimo && !finita ? kOro : const Color(0xFF3F3578),
+                    null => _enigmi.length >= 3 && i == _prossimo && !finita ? kOro : const Color(0xFF3F3578),
                   }),
                 ),
                 child: Row(children: [
@@ -160,7 +161,7 @@ class _SchermataProvaState extends State<SchermataProva> {
                     switch (_esiti[i]) {
                       true => Icons.check_circle,
                       false => Icons.cancel,
-                      null => Icons.lock_outline,
+                      null => _enigmi.length >= 3 && i == _prossimo && !finita ? Icons.play_circle_outline : Icons.lock_outline,
                     },
                     color: switch (_esiti[i]) {
                       true => const Color(0xFF7BE0A0),

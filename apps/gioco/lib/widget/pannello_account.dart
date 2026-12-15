@@ -1,3 +1,5 @@
+import '../servizi/promemoria_ospite.dart';
+import 'frase_giorno.dart';
 import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
 import '../servizi/lingua.dart';
@@ -265,4 +267,58 @@ class _PannelloAccountState extends State<PannelloAccount> {
 
   @override
   Widget build(BuildContext context) => _account();
+}
+
+/// Il server decide a quante partite proporre l'accesso.
+class InvitoOspite extends StatefulWidget {
+  final Gioco gioco;
+  const InvitoOspite(this.gioco, {super.key});
+
+  @override
+  State<InvitoOspite> createState() => _InvitoOspiteState();
+}
+
+class _InvitoOspiteState extends State<InvitoOspite> {
+  bool _chiuso = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final g = widget.gioco;
+    if (_chiuso || g.account.registrato) return const SizedBox.shrink();
+    final servizio = PromemoriaOspite(g.prefs, (via) async {
+      final r = await g.server.get(via, attesa: const Duration(seconds: 6));
+      return (stato: r.statusCode, dati: r.bodyBytes);
+    });
+    return ContenutoDelGiorno<String>(
+      key: ValueKey(g.progressi.partite),
+      carica: (lingua, ora) => servizio.leggi(registrato: g.account.registrato,
+          partite: g.progressi.partite, lingua: lingua, ora: ora),
+      builder: (testo) {
+        if (testo == null || g.account.registrato) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Pannello(child: Column(children: [
+            Row(children: [
+              Expanded(child: Text(testo, style: const TextStyle(color: kTesto, fontSize: 16))),
+              IconButton(
+                tooltip: tr('Chiudi'), icon: const Icon(Icons.close_rounded, color: kOroChiaro),
+                onPressed: () async {
+                  setState(() => _chiuso = true);
+                  try {
+                    await servizio.chiudi(DateTime.now());
+                  } catch (_) {
+                    // Resta chiuso nella Home corrente anche se il disco non risponde.
+                  }
+                },
+              ),
+            ]),
+            TextButton(
+              onPressed: () => Navigator.of(context).pushAndRemoveUntil(rottaBenvenuto(g), (_) => false),
+              child: Text(tr('Crea account o entra'), textAlign: TextAlign.center),
+            ),
+          ])),
+        );
+      },
+    );
+  }
 }

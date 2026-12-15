@@ -158,7 +158,7 @@ class _SchermataPartyState extends State<SchermataParty> {
               const SizedBox(height:16),
               _SezioneParty(titolo:tr('Scegli il ritmo'),emblema:Emblema.atlante,children:[
                 LayoutBuilder(builder:(context,box) {
-                  final colonne=MediaQuery.textScalerOf(context).scale(14)>20 ? 1 : 3;
+                  final colonne=MediaQuery.textScalerOf(context).scale(14)>20 || box.maxWidth<300 ? 1 : 3;
                   return Wrap(spacing:6,runSpacing:6,children:[
                     for(final r in ritmi) SizedBox(width:(box.maxWidth-6*(colonne-1))/colonne,
                       child:_CartaRitmo(nome:r.$1,arte:r.$2,icona:r.$3,colore:r.$4,
@@ -168,7 +168,7 @@ class _SchermataPartyState extends State<SchermataParty> {
               ]),
               _SezioneParty(titolo:tr('Giocatori'),emblema:Emblema.festa,children:[
                 LayoutBuilder(builder:(context,box) {
-                  final colonne=MediaQuery.textScalerOf(context).scale(14)>22 ? 1 : 2;
+                  final colonne=MediaQuery.textScalerOf(context).scale(14)>22 || box.maxWidth<300 ? 1 : 2;
                   return Wrap(spacing:8,runSpacing:8,children:[
                     for(var i=0;i<_nomi.length;i++) SizedBox(width:(box.maxWidth-8*(colonne-1))/colonne,
                       child:Container(decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),
@@ -184,6 +184,7 @@ class _SchermataPartyState extends State<SchermataParty> {
                                 _ritratti[i]=scelte[(k+1)%scelte.length].id;
                               }),child:AvatarCornice(cornice:'nessuna',ritratto:_ritratti[i],dimensione:56)))),
                             TextField(controller:_nomi[i],maxLength:14,textAlign:TextAlign.center,
+                              onChanged: (_) => setState(() {}),
                               style:const TextStyle(color:kTesto,fontSize:14,fontWeight:FontWeight.w600),
                               decoration:InputDecoration(counterText:'',isDense:true,filled:false,
                                 hintText:tr('Nome'),contentPadding:const EdgeInsets.symmetric(vertical:12),
@@ -191,6 +192,7 @@ class _SchermataPartyState extends State<SchermataParty> {
                                 focusedBorder:const UnderlineInputBorder(borderSide:BorderSide(color:kCiano)))),
                           ])),
                           if(_nomi.length>2) Positioned(right:0,top:0,child:IconButton(
+                            style: IconButton.styleFrom(minimumSize: const Size.square(48)),
                             tooltip:tr('Rimuovi giocatore'),icon:const Icon(Icons.close_rounded,size:16,color:kOroChiaro),
                             onPressed:()=>setState(() {
                               _nomi.removeAt(i).dispose(); _ritratti.removeAt(i);

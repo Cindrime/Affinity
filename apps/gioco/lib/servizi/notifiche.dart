@@ -1,11 +1,15 @@
+import 'diagnostica.dart' show Diagnostica;
+import 'package:url_launcher/url_launcher.dart';
 import 'dart:io';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, ValueNotifier;
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import 'lingua.dart';
+
+enum DestinazioneLocale { daily, serale }
 
 /// Idea 79: una sola notifica al giorno, all'ora scelta dal giocatore (o nessuna).
 /// È locale: la programma il telefono, il server non sa nulla.
@@ -47,12 +51,37 @@ class Notifiche {
     try {
       final nome = await const MethodChannel('allusive/calore').invokeMethod<String>('fuso');
       if (nome != null && nome.isNotEmpty) return tz.getLocation(nome);
-    } catch (_) {}
+    } catch (_) { /* Si usa il fuso di riserva se il sistema non fornisce il nome. */ }
     return fusoDaScarto(DateTime.now().timeZoneOffset);
   }
 
   /// Ora scelta (0-23), o null se spenta.
   static int? ora(SharedPreferences p) => p.getInt(_chiave);
+
+  // Gli ID sono presenti anche nei promemoria già programmati senza payload.
+  static final apertura = ValueNotifier<DestinazioneLocale?>(null);
+
+  static void tocco(int? id) {
+    if (id == 2) {
+      apertura.value = DestinazioneLocale.serale;
+    } else if (id == 1 || (id != null && id >= _idSerie && id < _idSerie + _giorniSerie)) {
+      apertura.value = DestinazioneLocale.daily;
+    }
+  }
+
+  static Future<void> avvio(SharedPreferences p) async {
+    if (kIsWeb || _prova || !(Platform.isIOS || Platform.isAndroid)) return;
+    try {
+      await _prepara();
+      final dettagli = await _plugin.getNotificationAppLaunchDetails();
+      if (dettagli?.didNotificationLaunchApp == true && apertura.value == null) {
+        tocco(dettagli?.notificationResponse?.id);
+      }
+    } catch (_) {
+      // Il plugin può essere indisponibile. L'avvio deve proseguire.
+    }
+    await allineaFuso(p);
+  }
 
   static Future<void> _prepara() async {
     if (_pronto) return;
@@ -60,7 +89,7 @@ class Notifiche {
     await _plugin.initialize(const InitializationSettings(
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       iOS: DarwinInitializationSettings(requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
-    ));
+    ), onDidReceiveNotificationResponse: (risposta) => tocco(risposta.id));
     _pronto = true;
   }
 
@@ -168,7 +197,7 @@ class Notifiche {
           uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
           matchDateTimeComponents: DateTimeComponents.time);
       await p.setString('affinity-notifica-serie', firma);
-    } catch (_) {}
+    } catch (_) { Diagnostica.recuperoLocale('Pianificazione del promemoria della serie non riuscita'); }
   }
 
   static String _piuGiorni(String g, int n) {
@@ -198,7 +227,7 @@ class Notifiche {
       final luogo = await _fusoTelefono();
       if (p.getString(_chiaveFuso) == luogo.name && oraSicura(o) == o) return;
       await imposta(p, oraSicura(o));
-    } catch (_) {}
+    } catch (_) { Diagnostica.recuperoLocale('Ripristino del promemoria non riuscito'); }
   }
 
   /// Token APNs dell'iPhone per le notifiche mandate dal pannello admin (null se Apple non lo dà,
@@ -253,6 +282,49 @@ class Notifiche {
         matchDateTimeComponents: DateTimeComponents.time,
       );
       return true;
+    } catch (_) {
+      return false;
+    }
+  }
+}
+
+class PreferenzePush {
+  static const tipi = ['daily','tornei','amici'];
+  final Future<(Map<String,dynamic>?, String?)> Function(String, Map<String,dynamic>?) richiesta;
+  PreferenzePush(this.richiesta);
+
+  Future<Map<String,bool>?> leggi([Map<String,bool>? modifica]) async {
+    try {
+      final (j, errore) = await richiesta('/api/acc/preferenze-notifiche',modifica);
+      if (errore!=null || j==null || j['attivo']==false || tipi.any((k)=>j[k] is! bool)) return null;
+      return {for(final k in tipi) k:j[k] as bool};
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<bool> disattivate() async {
+    if(kIsWeb || Notifiche._prova) return false;
+    try {
+      await Notifiche._prepara();
+      if(Platform.isIOS){
+        final ios=Notifiche._plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+        return (await ios?.checkPermissions())?.isEnabled==false;
+      }
+      if(Platform.isAndroid){
+        final android=Notifiche._plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+        return await android?.areNotificationsEnabled()==false;
+      }
+    } catch (_) {
+      return false;
+    }
+    return false;
+  }
+
+  static Future<bool> apriImpostazioni() async {
+    if(kIsWeb || !Platform.isIOS) return false;
+    try {
+      return await launchUrl(Uri.parse('app-settings:'),mode:LaunchMode.externalApplication);
     } catch (_) {
       return false;
     }

@@ -26,7 +26,8 @@ class _SchermataFiloState extends State<SchermataFilo> {
   late Filo? _f = widget.filo ?? _nuovo();
   bool _premiato = false;
 
-  Filo? _nuovo() => Filo.crea(g.catalogo.liberi, g.temaDi, g.progressi.risolti);
+  Filo? _nuovo() => Filo.crea(
+      g.catalogo.liberi, (e) => g.temaDi(e) ?? g.temi[e.parolaItaliana], g.progressi.risolti);
 
   Future<void> _gioca() async {
     final f = _f;
@@ -85,13 +86,17 @@ class _SchermataFiloState extends State<SchermataFilo> {
     if (f == null || !f.puoIndovinare) return;
     final scelta = await showModalBottomSheet<String>(
       context: context, isScrollControlled: true, useSafeArea: true,
+      sheetAnimationStyle: MediaQuery.disableAnimationsOf(context) ? AnimationStyle.noAnimation : null,
       backgroundColor: Colors.transparent,
       builder: (c) => Padding(
         padding: const EdgeInsets.all(10),
         child: Pannello(
           raggio: 22,
           child: ColonnaFinestra(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(tr('Qual è il filo?'), style: serif(22)),
+            Row(children: [
+              Expanded(child: Text(tr('Qual è il filo?'), style: serif(22))),
+              TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Annulla'))),
+            ]),
             const SizedBox(height: 4),
             Text(tr('Una sola possibilità · se è giusto: +{fatti} monete', {'fatti': Filo.bonusIpotesi[f.fatti] ?? 0}),
                 style: const TextStyle(color: kSmorto, fontSize: 13)),
@@ -111,7 +116,7 @@ class _SchermataFiloState extends State<SchermataFilo> {
                         color: const Color(0xFF2A2260),
                         border: Border.all(color: const Color(0xFF4E4392)),
                       ),
-                      child: Text(s, style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w600)),
+                      child: Text(nomeCategoria(s), style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w600)),
                     ),
                   ),
                 ),
@@ -214,7 +219,7 @@ class _SchermataFiloState extends State<SchermataFilo> {
                           PulsanteScuro(icona: Icons.psychology_alt_outlined, testo: tr('Indovina il filo'), evidenziato: true, onTap: _indovina)
                         else if (f.ipotesi != null)
                           Center(
-                            child: Text(f.indovinato ? tr('✓ Filo indovinato') : tr('Ipotesi usata: «{ipotesi}»', {'ipotesi': f.ipotesi}),
+                            child: Text(f.indovinato ? tr('✓ Filo indovinato') : tr('Ipotesi usata: «{ipotesi}»', {'ipotesi': nomeCategoria(f.ipotesi!)}),
                                 style: TextStyle(color: f.indovinato ? const Color(0xFF7BE0A0) : kSmorto, fontSize: 14)),
                           )
                         else

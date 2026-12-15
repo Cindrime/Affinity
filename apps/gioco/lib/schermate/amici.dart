@@ -1,3 +1,7 @@
+import '../widget/scheletro.dart';
+import '../widget/stato_vuoto.dart';
+import '../servizi/account.dart' show rimuoviAmico, ReazioniSfide;
+import '../servizi/aspetto_remoto.dart';
 import 'benvenuto.dart' show InvitoAccount;
 import 'dart:async';
 import 'dart:math' as math;
@@ -31,8 +35,31 @@ class _SchermataAmiciState extends State<SchermataAmici> {
   Gioco get g => widget.gioco;
   Map<String, dynamic>? _amici, _sfide, _inviti;
   String? _erroreAmici, _erroreSfide, _erroreInviti;
-  bool _aggiornamento = false;
+  bool _aggiornamento = false, _rimozione = false;
+  final _reazioni = ReazioniSfide();
+
+  Set<String> get _nickAmici => {
+    for (final amico in (_amici?['amici'] as List? ?? const []).whereType<Map>())
+      if (amico['nick'] is String) amico['nick'] as String,
+  };
+
+  Future<void> _reagisci(Map<String, dynamic> sfida, String scelta) async {
+    final sessione = g.account.token;
+    if (sessione == null || !_reazioni.possibile(sfida, _nickAmici)) return;
+    final richiesta = _reazioni.invia(g.account.acc, sfida, _nickAmici, scelta);
+    setState(() {});
+    final ok = await richiesta;
+    if (!mounted || sessione != g.account.token) return;
+    setState(() {});
+    if (!ok) {
+      _messaggio(tr('Reazione non confermata. Aggiorna le sfide.'), errore: true);
+      await _aggiorna();
+    }
+  }
+
+  int _revisioneAmici = 0;
   final _codice = TextEditingController();
+  bool _codiceMancante = false;
   final _enigmaCondiviso = TextEditingController();
 
   bool get _prova => widget.amiciProva != null;
@@ -71,14 +98,24 @@ class _SchermataAmiciState extends State<SchermataAmici> {
     }
     if (!g.account.registrato || _aggiornamento) return;
     _aggiornamento = true;
+    final revisione = _revisioneAmici;
     try {
+      final sessione = g.account.token;
       final (amici, sfide, inviti) = await (
         g.account.acc('amici'), g.account.acc('sfide'), g.account.acc('inviti'),
       ).wait;
-      if (!mounted) return;
+      if (!mounted || sessione != g.account.token) return;
+      final lista = sfide.$1?['sfide'];
+      if (lista is List && lista.whereType<Map>().any((s) => s['esito'] != null)) {
+        _reazioni.carica(g.account.acc, Lingua.codice.value).then((_) {
+          if (mounted && sessione == g.account.token) setState(() {});
+        });
+      }
       setState(() {
-        _amici = amici.$1;
-        _erroreAmici = amici.$2;
+        if (revisione == _revisioneAmici) {
+          _amici = amici.$1;
+          _erroreAmici = amici.$2;
+        }
         _sfide = sfide.$1;
         _erroreSfide = sfide.$2;
         _inviti = inviti.$1;
@@ -94,13 +131,53 @@ class _SchermataAmiciState extends State<SchermataAmici> {
 
   Future<void> _aggiungi() async {
     final c = _codice.text.trim();
-    if (c.isEmpty) return;
+    if (c.isEmpty) {
+      setState(() => _codiceMancante = true);
+      return;
+    }
     final (j, e) = await g.account.acc('amico-aggiungi', {'codice': c});
     if (!mounted) return;
-    if (e != null) return _messaggio(e, errore: true);
+    if (e != null) {
+      FocusScope.of(context).unfocus();
+      ScaffoldMessenger.of(context).showSnackBar(avvisoIscrizione(e, amici: true));
+      return;
+    }
     _codice.clear();
     setState(() => _amici = {...?_amici, 'amici': j!['amici']});
     _messaggio(tr('Amico aggiunto!'));
+  }
+
+  Future<void> _rimuovi(String nick) async {
+    if (_rimozione || _prova) return;
+    final sessione = g.account.token;
+    _rimozione = true;
+    try {
+      final elenco = await rimuoviAmico(nick,
+        abilitato: () => mounted && sessione != null && g.account.token == sessione &&
+            AspettoRemoto.funzione('rimuovi_amico'),
+        conferma: () async => await showDialog<bool>(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: Text(tr('Rimuovere @{nick} dagli amici?', {'nick': nick})),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
+              TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Rimuovi'))),
+            ],
+          ),
+        ) == true,
+        invia: (via, dati) => g.account.acc(via, dati),
+      );
+      if (!mounted || elenco == null) return;
+      setState(() {
+        _revisioneAmici++;
+        _amici = {...?_amici, 'amici': elenco};
+        _erroreAmici = null;
+      });
+    } catch (_) {
+      if (mounted) _messaggio(tr('Impossibile rimuovere questo amico. Riprova.'), errore: true);
+    } finally {
+      _rimozione = false;
+    }
   }
 
   /// App Store 1.2: segnalare un giocatore (arriva nell'admin tra le segnalazioni) o bloccarlo.
@@ -129,19 +206,12 @@ class _SchermataAmiciState extends State<SchermataAmici> {
       if (!mounted) return;
       return e != null ? _messaggio(e, errore: true) : _messaggio(tr('Grazie: controlleremo entro 24 ore.'));
     }
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF1C1838),
-        title: Text(tr('Bloccare @{nick}?', {'nick': nick}), style: serif(20)),
-        content: Text(tr('Non sarete più amici e non potrà più invitarti né sfidarti.'), style: const TextStyle(color: kSmorto)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Blocca'))),
-        ],
-      ),
+    final ok = await confermaAzioneDistruttiva(context,
+      titolo: tr('Bloccare @{nick}?', {'nick': nick}),
+      dettaglio: tr('Non sarete più amici e non potrà più invitarti né sfidarti.'),
+      conferma: tr('Blocca'),
     );
-    if (ok != true) return;
+    if (!ok || !mounted) return;
     final (j, e) = await g.account.acc('giocatore-blocca', {'nick': nick});
     if (!mounted) return;
     if (e != null) return _messaggio(e, errore: true);
@@ -243,6 +313,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
   @override
   Widget build(BuildContext context) => DefaultTabController(
         length: 3,
+        animationDuration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : null,
         child: Scaffold(
           body: Cosmo(scena: 'lanterne', 
             child: SafeArea(
@@ -259,6 +330,8 @@ class _SchermataAmiciState extends State<SchermataAmici> {
                     labelColor: kOroChiaro,
                     unselectedLabelColor: kSmorto,
                     dividerColor: Color(0x45D5AF6A),
+                    isScrollable: true,
+                    tabAlignment: TabAlignment.start,
                     tabs: [Tab(text: tr('Amici')), Tab(text: tr('Sfide')), Tab(text: tr('Invita'))],
                   ),
                   Expanded(
@@ -327,23 +400,25 @@ class _SchermataAmiciState extends State<SchermataAmici> {
     if (_amici == null) {
       return _erroreAmici != null
           ? ErroreCaricamento(_erroreAmici!, riprova: _aggiorna)
-          : const Center(child: CircularProgressIndicator(color: kOro));
+          : const Scheletro();
     }
-    final l = [for (final x in _amici!['amici'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
-    return RefreshIndicator(
-      color: kOro,
-      onRefresh: _aggiorna,
-      child: ListView(padding: const EdgeInsets.all(14), children: [
+    final l = _amici!['amici'] as List? ?? const [];
+    final testata = <Widget>[
         _codiceMio(_amici!['codice'] as String?),
         const SizedBox(height: 12),
         Row(children: [
           Expanded(
             child: TextField(
               controller: _codice,
+              onChanged: (testo) {
+                if (_codiceMancante && testo.trim().isNotEmpty) setState(() => _codiceMancante = false);
+              },
               textCapitalization: TextCapitalization.characters,
               style: const TextStyle(color: kTesto),
               decoration: InputDecoration(
                 hintText: tr('Codice AFF-… o @nickname'),
+                errorText: _codiceMancante ? tr('Inserisci un codice AFF-… o un @nickname.') : null,
+                errorMaxLines: 5,
                 filled: true,
                 fillColor: const Color(0xFF15122C),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
@@ -394,9 +469,20 @@ class _SchermataAmiciState extends State<SchermataAmici> {
           ),
         ]),
         const SizedBox(height: 14),
-        if (l.isEmpty) Text(tr('Ancora nessun amico: scambiatevi i codici!'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto)),
-        for (final a in l)
-          Container(
+        if (l.isEmpty) StatoVuoto(arte: 'avatar',
+          frase: tr('Ancora nessun amico: scambiatevi i codici!'),
+          azione: tr('Aggiorna'), onTap: _aggiorna),
+    ];
+    return RefreshIndicator(
+      color: kOro,
+      onRefresh: _aggiorna,
+      child: ListView.builder(
+        padding: const EdgeInsets.all(14),
+        itemCount: testata.length + l.length,
+        itemBuilder: (_, indice) {
+          if (indice < testata.length) return testata[indice];
+          final a = l[indice - testata.length] as Map;
+          return Container(
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
             decoration: BoxDecoration(
@@ -407,33 +493,45 @@ class _SchermataAmiciState extends State<SchermataAmici> {
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  GestureDetector(
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataProfiloPubblico(gioco: widget.gioco, nick: a['nick'].toString()))),
-                    child: Text('@${a['nick']} ›', style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w700)),
+                  Semantics(
+                    button: true,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchermataProfiloPubblico(gioco: widget.gioco, nick: a['nick'].toString()))),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Align(alignment: Alignment.centerLeft, child: Text('@${a['nick']} ›', style: const TextStyle(color: kTesto, fontSize: 16, fontWeight: FontWeight.w700))),
+                      ),
+                    ),
                   ),
                   Text(tr('Livello {livello} · livello onesto {elo}', {'livello': a['livello'], 'elo': a['elo']}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                 ]),
               ),
-              SizedBox(width: 96, child: PulsanteOro(tr('Sfida'), altezza: 38, dimensione: 14, onTap: () => _sfida(a['nick'].toString()))),
+              SizedBox(width: 96, child: PulsanteOro(tr('Sfida'), altezza: 48, dimensione: 14, onTap: () => _sfida(a['nick'].toString()))),
               PopupMenuButton<String>(
                 icon: const Icon(Icons.more_vert, color: kSmorto),
                 color: const Color(0xFF1C1838),
-                onSelected: (v) => _segnalaOBlocca(a['nick'].toString(), v),
+                onSelected: (v) => v == 'rimuovi'
+                    ? _rimuovi(a['nick'].toString())
+                    : _segnalaOBlocca(a['nick'].toString(), v),
                 itemBuilder: (_) => [
+                  if (AspettoRemoto.funzione('rimuovi_amico') && !_prova)
+                    PopupMenuItem(value: 'rimuovi', child: Text(tr('Rimuovi'), style: const TextStyle(color: kTesto))),
                   PopupMenuItem(value: 'segnala', child: Text(tr('Segnala'), style: const TextStyle(color: kTesto))),
                   PopupMenuItem(value: 'blocca', child: Text(tr('Blocca'), style: const TextStyle(color: Color(0xFFFF8A8A)))),
                 ],
               ),
             ]),
-          ),
-      ]),
+          );
+        },
+      ),
     );
   }
 
   Widget _schedaSfide() {
     final l = [for (final x in _sfide?['sfide'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     if (_erroreSfide != null) return ErroreCaricamento(_erroreSfide!, riprova: _aggiorna);
-    if (_sfide == null) return const Center(child: CircularProgressIndicator(color: kOro));
+    if (_sfide == null) return const Scheletro();
     if (l.isEmpty) {
       return Center(
           child: Text(tr('Nessuna sfida. Sfida un amico dalla scheda Amici!'), style: TextStyle(color: kSmorto), textAlign: TextAlign.center));
@@ -484,6 +582,16 @@ class _SchermataAmiciState extends State<SchermataAmici> {
               const SizedBox(height: 6),
               Text('Tu: ${riga(s['mio'] as Map?, s['tipo'] == 'filo')}', style: const TextStyle(color: kSmorto, fontSize: 13)),
               Text('@${s['avversario']}: ${riga(s['suo'] as Map?, s['tipo'] == 'filo')}', style: const TextStyle(color: kSmorto, fontSize: 13)),
+              if (s['reazione'] != null)
+                ReazioneRicevuta(s, _reazioni.testi),
+              if (_reazioni.possibile(s, _nickAmici)) ...[
+                const SizedBox(height: 8),
+                Text(tr('Una reazione per entrambi. Vale la prima inviata.'), style: const TextStyle(color: kOroChiaro)),
+                Wrap(spacing: 6, children: [
+                  for (final voce in _reazioni.testi.entries)
+                    ActionChip(label: Text(voce.value), onPressed: () => _reagisci(s, voce.key)),
+                ]),
+              ],
               if (s['mio'] == null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
@@ -497,7 +605,7 @@ class _SchermataAmiciState extends State<SchermataAmici> {
 
   Widget _schedaInviti() {
     if (_erroreInviti != null) return ErroreCaricamento(_erroreInviti!, riprova: _aggiorna);
-    if (_inviti == null) return const Center(child: CircularProgressIndicator(color: kOro));
+    if (_inviti == null) return const Scheletro();
     final l = [for (final x in _inviti?['invitati'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     return ListView(padding: const EdgeInsets.all(14), children: [
       _codiceMio(_inviti?['codice'] as String? ?? _amici?['codice'] as String?),
@@ -518,5 +626,26 @@ class _SchermataAmiciState extends State<SchermataAmici> {
               style: const TextStyle(color: kSmorto, fontSize: 12.5)),
         ),
     ]);
+  }
+}
+
+class ReazioneRicevuta extends StatelessWidget {
+  final Map<String, dynamic> sfida;
+  final Map<String, String> testi;
+  const ReazioneRicevuta(this.sfida, this.testi, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final r = sfida['reazione'];
+    final nick = sfida['avversario'];
+    if (sfida['esito'] == null || nick is! String || nick.isEmpty ||
+        r is! Map || r['mia'] != false) return const SizedBox.shrink();
+    final testo = testi[r['id']];
+    if (testo == null || testo.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Text(tr('Reazione di @{nick} · {testo}', {'nick': nick, 'testo': testo}),
+          style: const TextStyle(color: kOroChiaro)),
+    );
   }
 }

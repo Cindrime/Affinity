@@ -27,7 +27,7 @@ class Mondo {
 List<Mondo> mondiAvventura(Gioco g) {
   final per = <String, List<Enigma>>{};
   for (final e in g.catalogo.liberi) {
-    final t = g.temaDi(e);
+    final t = g.temaDi(e) ?? g.temi[e.parolaItaliana];
     if (t == null || t == 'Varie' || e.parola.contains(' ')) continue;
     per.putIfAbsent(t, () => []).add(e);
   }
@@ -55,7 +55,7 @@ int stelleDa(Partita p) => !p.risolta ? 0 : p.indiziUsati <= 2 ? 3 : p.indiziUsa
 /// (o il più difficile dei 10), da risolvere in 2 minuti. Si apre quando tutti i livelli hanno una stella.
 Enigma bossDi(Gioco g, Mondo m) {
   final dentro = {for (final e in m.livelli) e.id};
-  final fuori = g.catalogo.liberi.where((e) => g.temaDi(e) == m.tema && !dentro.contains(e.id) && !e.parola.contains(' ')).toList();
+  final fuori = g.catalogo.liberi.where((e) => (g.temaDi(e) ?? g.temi[e.parolaItaliana]) == m.tema && !dentro.contains(e.id) && !e.parola.contains(' ')).toList();
   final pool = fuori.isNotEmpty ? fuori : m.livelli;
   return pool.reduce((a, b) {
     final d = Progressi.valoreDifficolta(g.difficoltaDi(a)).compareTo(Progressi.valoreDifficolta(g.difficoltaDi(b)));
@@ -226,7 +226,11 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
   @override
   Widget build(BuildContext context) {
     if (_mondi.isEmpty) {
-      return Scaffold(body: Cosmo(scena: 'avventura', intensitaNebulosa: .43, accento: kCiano,child: SafeArea(child: Column(children: [Intestazione(gioco: widget.gioco, titolo: tr('Avventura'))]))));
+      return Scaffold(body: Cosmo(scena: 'avventura', intensitaNebulosa: .43, accento: kCiano,
+        child: SafeArea(child: ListView(children: [
+          Intestazione(gioco: widget.gioco, titolo: tr('Avventura')),
+          Padding(padding: const EdgeInsets.all(24), child: Text(tr('Catalogo non disponibile.'), textAlign: TextAlign.center)),
+        ]))));
     }
     final m = _mondi[_aperto];
     final apertoOk = _sbloccato(_aperto);
@@ -296,6 +300,8 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                           left: w / 2 + math.sin(k * 1.1) * (w * .28) - 32,
                           top: passo * (m.livelli.length - 1 - k) + 10,
                           child: _Nodo(
+                            suggerimento: apertoOk && k > 0 && (_stelle[m.livelli[k - 1].id] ?? 0) == 0
+                                ? tr('Completa prima il livello {liv}.', {'liv': k}) : null,
                             numero: k + 1,
                             stelle: _stelle[m.livelli[k].id] ?? 0,
                             aperto: apertoOk && (k == 0 || (_stelle[m.livelli[k - 1].id] ?? 0) > 0),
@@ -347,28 +353,38 @@ class _Nodo extends StatelessWidget {
   final int numero, stelle;
   final bool aperto;
   final VoidCallback onTap;
-  const _Nodo({required this.numero, required this.stelle, required this.aperto, required this.onTap});
+  final String? suggerimento;
+  const _Nodo({this.suggerimento, required this.numero, required this.stelle, required this.aperto, required this.onTap});
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        enabled: aperto,
+        hint: aperto ? tr('Gioca') : suggerimento,
+        label: tr('Livello {liv}', {'liv': numero}),
+        value: tr('{stelle}/{stelleForziere} stelle', {'stelle': stelle, 'stelleForziere': 3}),
+        excludeSemantics: true,
         onTap: aperto ? onTap : null,
-        child: Column(children: [
-          Container(
-            width: 64,
-            height: 64,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: aperto
-                  ? const RadialGradient(colors: [Color(0xFFFFF0C7), Color(0xFFC69755)])
-                  : const RadialGradient(colors: [Color(0xFF3F3578), Color(0xFF1B1738)]),
-              boxShadow: aperto ? const [BoxShadow(color: Color(0x66E9C88D), blurRadius: 14)] : null,
+        child: GestureDetector(
+          onTap: aperto ? onTap : null,
+          child: Column(children: [
+            Container(
+              width: 64,
+              height: 64,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: aperto
+                    ? const RadialGradient(colors: [Color(0xFFFFF0C7), Color(0xFFC69755)])
+                    : const RadialGradient(colors: [Color(0xFF3F3578), Color(0xFF1B1738)]),
+                boxShadow: aperto ? const [BoxShadow(color: Color(0x66E9C88D), blurRadius: 14)] : null,
+              ),
+              child: aperto
+                  ? Text('$numero', style: const TextStyle(color: Color(0xFF21132A), fontSize: 22, fontWeight: FontWeight.w800))
+                  : const Icon(Icons.lock_outline, color: kSmorto),
             ),
-            child: aperto
-                ? Text('$numero', style: const TextStyle(color: Color(0xFF21132A), fontSize: 22, fontWeight: FontWeight.w800))
-                : const Icon(Icons.lock_outline, color: kSmorto),
-          ),
-          Text(List.generate(3, (i) => i < stelle ? '★' : '☆').join(), style: const TextStyle(color: kOro, fontSize: 13)),
-        ]),
+            Text(List.generate(3, (i) => i < stelle ? '★' : '☆').join(), style: const TextStyle(color: kOro, fontSize: 13)),
+          ]),
+        ),
       );
 }
 

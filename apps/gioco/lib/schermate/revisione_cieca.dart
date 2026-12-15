@@ -61,7 +61,7 @@ class _RevisioneCiecaState extends State<RevisioneCieca> {
     final indizi = (widget.enigma['indizi'] as List? ?? [])
         .map((s) => s.toString())
         .toList();
-    final parola = widget.enigma['parola'].toString();
+    final parola = widget.enigma['parola']?.toString() ?? '';
     return Scaffold(
         body: Cosmo(
             scena: 'atlante',
@@ -70,7 +70,7 @@ class _RevisioneCiecaState extends State<RevisioneCieca> {
                 child: ListView(padding: const EdgeInsets.all(16), children: [
               Row(children: [
                 const BackButton(),
-                Expanded(child: Text(tr('Prova alla cieca'), style: serif(24)))
+                Expanded(child: Semantics(header: true, child: Text(tr('Prova alla cieca'), style: serif(24))))
               ]),
               Pannello(
                   child: Column(
@@ -86,7 +86,9 @@ class _RevisioneCiecaState extends State<RevisioneCieca> {
                           contentPadding: EdgeInsets.zero,
                           leading: Text('${i + 1}', style: serif(20)),
                           title: Text(indizi[i])),
-                    if (!conclusa) ...[
+                    if (parola.trim().isEmpty || indizi.isEmpty)
+                      Text(tr('Catalogo non disponibile.'))
+                    else if (!conclusa) ...[
                       TextField(
                           enabled: !inAttesa,
                           controller: ipotesi,
@@ -101,7 +103,7 @@ class _RevisioneCiecaState extends State<RevisioneCieca> {
                                   visibili++;
                                 }),
                             child: Text(tr('Indizio successivo'))),
-                      if (errore != null) Text(errore!),
+                      if (errore != null) Semantics(liveRegion: true, child: Text(errore!)),
                       PulsanteOro(inAttesa ? tr('Confronto in corso…') : tr('Concludi e confronta'),
                           onTap: inAttesa ? null : confronta),
                     ] else ...[

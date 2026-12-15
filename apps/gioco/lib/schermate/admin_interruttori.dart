@@ -74,7 +74,7 @@ class _AdminInterruttoriState extends State<AdminInterruttori> {
             const Text('Vale subito per tutti i giocatori. Puoi rimetterlo come prima quando vuoi.', style: TextStyle(color: kSmorto, fontSize: 12.5)),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
             FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(acceso ? 'Accendi' : 'Spegni')),
           ],
         ),
@@ -142,7 +142,8 @@ class _AdminInterruttoriState extends State<AdminInterruttori> {
           onChanged: (_) => setState(() {}),
           style: const TextStyle(color: kTesto),
           decoration: InputDecoration(
-            hintText: 'Cerca un interruttore (es. tornei, video, Lampo)',
+            labelText: 'Cerca funzione',
+            hintText: 'Es. tornei',
             prefixIcon: const Icon(Icons.search_rounded, color: kSmorto),
             suffixIcon: _cerca.text.isEmpty ? null : IconButton(
               tooltip: 'Cancella la ricerca',
@@ -168,7 +169,7 @@ class _AdminInterruttoriState extends State<AdminInterruttori> {
           border: Border.all(color: (acceso ? const Color(0xFF8FE5BE) : kSmorto).withValues(alpha: .6)),
         ),
         child: Text(acceso ? 'ACCESO' : 'SPENTO',
-            style: TextStyle(color: acceso ? const Color(0xFF8FE5BE) : kSmorto, fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: 1)),
+            style: TextStyle(color: acceso ? const Color(0xFF8FE5BE) : kSmorto, fontSize: Scala.minima, fontWeight: FontWeight.w900, letterSpacing: 1)),
       );
 
   Widget _riga(Map<String, dynamic> v) {
@@ -274,11 +275,14 @@ class _AdminInterruttoriState extends State<AdminInterruttori> {
     return RefreshIndicator(
       color: kOro,
       onRefresh: _carica,
-      child: ListView(padding: const EdgeInsets.fromLTRB(14, 12, 14, 28), children: [
+      child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(14, 12, 14, 28), children: [
         _riepilogo(),
         const SizedBox(height: 12),
         _barraRicerca(),
-        if (gruppi.isEmpty)
+        if (_errore != null) ErroreCaricamento(_errore!, riprova: _carica),
+        if (_voci.isEmpty)
+          const Padding(padding: EdgeInsets.all(16), child: Text('Nessuna funzione disponibile.'))
+        else if (gruppi.isEmpty)
           const Padding(padding: EdgeInsets.all(24), child: Text('Nessun interruttore con questa ricerca.', textAlign: TextAlign.center, style: TextStyle(color: kSmorto))),
         for (final (s, voci) in gruppi) _sezione(s, voci),
       ]),

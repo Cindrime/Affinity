@@ -1,3 +1,4 @@
+import '../widget/stato_vuoto.dart';
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import 'dart:async' show unawaited;
@@ -5,6 +6,8 @@ import '../servizi/dati.dart';
 import '../servizi/serie.dart';
 import '../tema.dart';
 import 'partita.dart';
+import '../servizi/parola_settimana.dart';
+import '../widget/frase_giorno.dart';
 import '../servizi/lingua.dart';
 
 /// Archivio dei Daily (proposta F3, 6/12/2026): i Daily degli ultimi 30 giorni.
@@ -29,8 +32,14 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
   }
 
   Future<void> _carica() async {
-    final x = await g.archivioDaily();
-    if (mounted) setState(() => _giorni = x);
+    if (_giorni != null) setState(() => _giorni = null);
+    try {
+      final x = await g.archivioDaily();
+      if (mounted) setState(() => _giorni = x);
+    } on StateError {
+      // Senza catalogo locale non è possibile ricostruire i giorni mancanti.
+      if (mounted) setState(() => _giorni = []);
+    }
   }
 
   String _data(BuildContext context, String giorno, {bool lunga = false}) {
@@ -81,12 +90,23 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
       backgroundColor: kInchiostro,
       body: Cosmo(scena: 'atlante', child: SafeArea(child: Column(children: [
         TestataScena(arte: 'atlante', child: Row(children: [
-          IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
+          IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
           Expanded(child: Text(tr('Archivio Daily'), style: serif(23, color: kOroTitolo))),
         ])),
-        Padding(
+        Expanded(child: CustomScrollView(slivers: [
+        SliverToBoxAdapter(child: Padding(
           padding: const EdgeInsets.fromLTRB(18, 10, 18, 6),
           child: Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            ContenutoDelGiorno<String>(
+              carica: (lingua, _) => parolaSettimana((via) async {
+                final r = await g.server.get(via, attesa: const Duration(seconds: 6));
+                return (stato: r.statusCode, dati: r.bodyBytes);
+              }, lingua),
+              builder: (parola) => parola == null ? const SizedBox.shrink() : Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text("${tr('Parola della settimana')} · $parola", style: serif(16, color: kOroChiaro)),
+              ),
+            ),
             Text(tr('Serie attuale: {serieDaily} {testo}', {'serieDaily': pr.serieDaily, 'testo': trN(pr.serieDaily, 'giorno', 'giorni')}), style: serif(17, color: kOroChiaro)),
             const SizedBox(height: 4),
             Text(
@@ -100,11 +120,16 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
               style: const TextStyle(color: kSmorto, fontSize: 12.5),
             ),
           ])),
-        ),
-        Expanded(child: giorni == null
-            ? const Center(child: CircularProgressIndicator(color: kOroChiaro))
-            : ListView.separated(
-                padding: const EdgeInsets.fromLTRB(18, 6, 18, 24),
+        )),
+        if (giorni == null)
+          const SliverToBoxAdapter(child: Center(child: CircularProgressIndicator(color: kOroChiaro)))
+        else if (giorni.isEmpty)
+          SliverToBoxAdapter(child: StatoVuoto(arte: 'carta_diario', frase: tr('Nessun Daily in archivio.'),
+            azione: tr('Riprova'), onTap: _carica))
+        else
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(18, 6, 18, 24),
+            sliver: SliverList.separated(
                 itemCount: giorni.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 8),
                 itemBuilder: (_, i) {
@@ -130,13 +155,15 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
                             Text(_data(context, giorno, lunga: true), style: TextStyle(color: fatto ? kSmorto : kTesto, fontSize: 15, fontWeight: FontWeight.w700)),
                             Text(fatto ? tr('Giocato') : tr('Da recuperare'), style: const TextStyle(color: kSmorto, fontSize: 12)),
                           ])),
-                          if (!fatto) const Icon(Icons.play_circle_fill_rounded, color: kOroChiaro, size: 26),
+                          if (!fatto) Tooltip(message: tr('Gioca'),
+                            child: const Icon(Icons.play_circle_fill_rounded, color: kOroChiaro, size: 26)),
                         ]),
                       ),
                     ),
                   );
                 },
               )),
+        ])),
       ]))),
     );
   }

@@ -1,8 +1,16 @@
-import catalogo from '../apps/gioco/assets/dati/enigmi.json' with { type: 'json' };
-import revisione from './revisione_catalogo.json' with { type: 'json' };
-import traduzioni from '../apps/gioco/assets/dati/enigmi_lingue.json' with { type: 'json' };
+import fileCatalogo from '../apps/gioco/assets/dati/enigmi.json' with { type: 'json' };
+import fileRevisione from './revisione_catalogo.json' with { type: 'json' };
+import {leggiRevisione} from './cataloghi_storici_5a.js';
+import datiTraduzioni from '../apps/gioco/assets/dati/enigmi_lingue.json' with { type: 'json' };
+import {leggiTraduzioni} from './dati_enigmi_5a.js';
 import { PREZZI_ESPANSIONI, normalizza } from './config.js';
+import {leggiCatalogoBase} from './catalogo_base_5a.js';
 
+const traduzioni=leggiTraduzioni(datiTraduzioni);
+const catalogo=leggiCatalogoBase(fileCatalogo);
+// Una lista vuota genererebbe partite senza enigma e progressi incompleti.
+if(!catalogo) throw new Error('Catalogo di gioco non disponibile');
+const revisione=leggiRevisione(fileRevisione);
 export const percorsi = catalogo.percorsi;
 // dicembre 2026: ogni enigma del catalogo porta anche etichetta e versioni nelle altre 5 lingue
 // (dalla revisione approvata da Andrei, strumenti/lingue/catalogo_lingue.py)
@@ -128,6 +136,7 @@ export async function applicaRevisione(st, chi, ora) {
     const marker = 'editoriale:catalogo-2026-12';
     const gia = await txn.get(marker);
     if (gia) return { ...gia, gia: true };
+    if (!revisione) return {errore:'indisponibile',status:503};
     const data = new Date(ora).toISOString();
     const daily = new Set([...(await txn.get('dyCoda') || []),
       await txn.get('dy:' + new Date(ora).toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' }))]);

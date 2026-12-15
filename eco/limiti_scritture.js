@@ -1,11 +1,9 @@
-import base from './limiti_scritture.json' with {type:'json'};
+import {base_limiti_scritture as base,campi,validaScritture as valida} from './limiti_versionati_5a.js';
 const key='cfg:limiti-scritture';
-const campi=['pareri','segnalazioni','amicizie','inviti'];
-const valida=c=>c?.version===1 && typeof c.attivo==='boolean' &&
-  campi.every(k=>Number.isInteger(c[k]) && c[k]>=1 && c[k]<=100);
+const predefinito=base??{version:1,attivo:false,pareri:5,segnalazioni:10,amicizie:20,inviti:20};
 const leggi=async st=>{
   const c=await st.get(key);
-  return valida(c)?c:base;
+  return valida(c)?c:predefinito;
 };
 
 export async function supera(st,id,campo,giorno) {
@@ -24,6 +22,7 @@ export async function supera(st,id,campo,giorno) {
 export async function gestisciLimiti(req,st,token) {
   const u=new URL(req.url);
   if (!token || u.searchParams.get('k')!==token) return new Response(null,{status:403});
+  if(!base) return new Response(null,{status:503});
   if (req.method==='POST') {
     if (req.headers.get('origin')!==u.origin) return new Response(null,{status:403});
     const f=await req.formData().catch(()=>null);

@@ -1174,7 +1174,20 @@ class Gioco {
   static const premioLoki = 60;
 
   /// Idea 86: difficoltà vera di ogni parola (dal server, salvata sul telefono).
-  Map<String, Map<String, dynamic>> difficoltaVere = {};
+  /// La Home non consulta queste statistiche. Un download più recente può
+  /// inizializzare direttamente il campo senza decodificare la cache vecchia.
+  late Map<String, Map<String, dynamic>> difficoltaVere = _difficoltaLocali();
+
+  Map<String, Map<String, dynamic>> _difficoltaLocali() {
+    try {
+      return {
+        for (final e in (jsonDecode(prefs.getString('affinity-difficolta') ?? '{}') as Map).entries)
+          e.key.toString(): Map<String, dynamic>.from(e.value as Map)
+      };
+    } catch (_) {
+      return {};
+    }
+  }
 
   /// La difficoltà da usare: quella vera se la parola è stata giocata abbastanza, altrimenti quella stimata.
   String difficoltaDi(Enigma e) => (difficoltaVere[e.parola]?['livello'] as String?) ?? e.difficolta;
@@ -1196,6 +1209,7 @@ class Gioco {
   /// Idea 87 e 80: il giorno del Daily lo decide il server (orario italiano), non l'orologio del telefono.
   String? giornoServer;
   Enigma? _dailyServer;
+  final _dailyInCorso = <(String, String), Future<Enigma>>{};
   DateTime get oggiDaily => (giornoServer == null ? null : DateTime.tryParse(giornoServer!)) ?? DateTime.now();
 
   /// Il tema della settimana del Daily (es. «🚀 Settimana dello spazio»), deciso dal server.
@@ -1210,7 +1224,15 @@ class Gioco {
 
   /// Il Daily di oggi: un enigma nuovo di Surrexi approvato e mai visto, se il server lo dà;
   /// altrimenti (senza rete) quello del catalogo sul telefono.
-  Future<Enigma> dailyDiOggi() async {
+  Future<Enigma> dailyDiOggi() {
+    // Home e apertura immediata condividono solo una lettura ancora in corso.
+    final chiave = (Lingua.codice.value, Progressi.giorno(oggiDaily));
+    return _dailyInCorso.putIfAbsent(chiave, () => _leggiDaily().whenComplete(() {
+      _dailyInCorso.remove(chiave);
+    }));
+  }
+
+  Future<Enigma> _leggiDaily() async {
     try {
       final lingua = Lingua.codice.value;
       final r = await server.get('/api/daily?lingua=$lingua', attesa: const Duration(seconds: 6));
@@ -1647,17 +1669,19 @@ class Gioco {
         }
       } catch (_) {}
     }
-    final indice = jsonDecode(await testo('versioni_cataloghi.json')) as Map<String, dynamic>;
+    final indice = jsonDecode(await testo('versioni_cataloghi.json'));
     Future<String> catalogoIncluso(String nome) {
       verificaFormato(indice, nome);
       return testo(nome);
     }
-    final plu = await catalogoIncluso('plurali.json');
-    final sin = await catalogoIncluso('sinonimi.json');
-    final cat = await catalogoIncluso('enigmi.json');
+    final (plu, sin, cat) = await (
+      catalogoIncluso('plurali.json'),
+      catalogoIncluso('sinonimi.json'),
+      catalogoIncluso('enigmi.json'),
+    ).wait;
     Map<String, String> temi = {};
     try {
-      temi = {for (final e in (jsonDecode(await catalogoIncluso('temi.json')) as Map).entries) e.key.toString(): e.value.toString()};
+      temi = temiCatalogo(jsonDecode(await catalogoIncluso('temi.json')));
     } catch (_) {}
     Effetti.carica(prefs);
     GraficaVfx.carica(prefs);
@@ -1695,12 +1719,6 @@ class Gioco {
     try {
       final m = prefs.getString('affinity-catalogo-modifiche');
       if (m != null) g._applicaModifiche(jsonDecode(m) as Map<String, dynamic>);
-    } catch (_) {}
-    try {
-      g.difficoltaVere = {
-        for (final e in (jsonDecode(prefs.getString('affinity-difficolta') ?? '{}') as Map).entries)
-          e.key.toString(): Map<String, dynamic>.from(e.value as Map)
-      };
     } catch (_) {}
     return g;
   }

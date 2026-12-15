@@ -19,6 +19,7 @@ class TorneoSerale extends StatefulWidget {
 class _TorneoSeraleState extends State<TorneoSerale> {
   Map<String, dynamic>? _d;
   String? _errore;
+  bool _attesa = false;
   late bool _avviso = Notifiche.avvisoSerale(widget.gioco.prefs);
 
   Gioco get g => widget.gioco;
@@ -34,12 +35,17 @@ class _TorneoSeraleState extends State<TorneoSerale> {
       setState(() => _d = widget.prova);
       return;
     }
-    if (!g.account.registrato) return;
+    if (!g.account.registrato || _attesa) return;
+    setState(() {
+      _attesa = true;
+      _errore = null;
+    });
     final (j, e) = await g.account.acc('serale', {});
     if (!mounted) return;
     setState(() {
+      _attesa = false;
       _d = j;
-      _errore = e;
+      _errore = e ?? (j == null ? tr('Errore del server.') : null);
     });
   }
 
@@ -92,7 +98,7 @@ class _TorneoSeraleState extends State<TorneoSerale> {
       return tr('Apre stasera alle 21:00');
     }
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    return Material(type: MaterialType.transparency, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(tr('Torneo serale'), style: serif(21, color: kOroTitolo)),
       const SizedBox(height: 8),
       Pannello(
@@ -117,6 +123,7 @@ class _TorneoSeraleState extends State<TorneoSerale> {
           ),
         ]),
       ),
+      if (_attesa) Text(tr('Caricamento…'), style: const TextStyle(color: kTesto)),
       if (d == null && _errore != null) ErroreCaricamento(_errore!, riprova: _aggiorna),
       const SizedBox(height: 10),
       for (var i = 0; i < enigmi.length; i++)
@@ -130,7 +137,9 @@ class _TorneoSeraleState extends State<TorneoSerale> {
               leading: Text('${i + 1}', style: serif(22, color: kOro)),
               title: Text(fatti.contains(i) || finito ? (enigmi[i]?.parola.toUpperCase() ?? tr('Enigma {i}', {'i': i + 1})) : tr('Enigma {i}', {'i': i + 1}),
                   style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
-              subtitle: Text(fatti.contains(i) ? tr('Giocato') : (attivo ? tr('tocca per giocare') : tr('Concluso')),
+              subtitle: Text(fatti.contains(i) ? tr('Giocato')
+                  : attivo && enigmi[i] == null ? tr('Enigma non disponibile su questo telefono: aggiorna l\'app.')
+                  : (attivo ? tr('tocca per giocare') : tr('Concluso')),
                   style: const TextStyle(color: kSmorto)),
               trailing: Icon(fatti.contains(i) ? Icons.check_circle : Icons.play_circle_outline,
                   color: fatti.contains(i) ? const Color(0xFF7BE0A0) : kOroChiaro),
@@ -148,11 +157,11 @@ class _TorneoSeraleState extends State<TorneoSerale> {
               SizedBox(width: 36, child: Text('${k + 1}°', style: const TextStyle(color: kOroChiaro))),
               Expanded(child: Text('@${lista[k]['nick']}',
                   style: TextStyle(color: lista[k]['io'] == true ? kOro : kTesto, fontWeight: FontWeight.w600))),
-              Text(tr('{punti} pt · {fatti}/5', {'punti': lista[k]['punti'], 'fatti': lista[k]['fatti']}), style: const TextStyle(color: kSmorto)),
+              Flexible(child: Text(tr('{punti} pt · {fatti}/5', {'punti': lista[k]['punti'], 'fatti': lista[k]['fatti']}), textAlign: TextAlign.end, style: const TextStyle(color: kSmorto))),
             ]),
           ),
       ],
       const SizedBox(height: 18),
-    ]);
+    ]));
   }
 }

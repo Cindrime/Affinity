@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'versione_catalogo.dart';
+import 'catalogo_stagioni_5a.dart';
 import 'package:flutter/services.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../widget/avatar.dart';
@@ -30,7 +30,26 @@ class Storia {
   String get titolo => titoli[Lingua.codice.value] ?? _titolo;
 }
 
+typedef ClassificaMese = ({String mese, List<({int pos, String nick, int punti})> primi});
+
 class Stagioni {
+  static Future<(List<ClassificaMese>, int)> archivio(Gioco gioco, int pagina) async {
+    final risposta = await gioco.server.get('/api/stagioni?pagina=$pagina&limite=3',
+        attesa: const Duration(seconds: 15));
+    if (risposta.statusCode != 200) throw const FormatException();
+    final dati = jsonDecode(utf8.decode(risposta.bodyBytes)) as Map;
+    final mesi = <ClassificaMese>[];
+    for (final voce in dati['stagioni'] as List) {
+      final mese = voce['mese'] as String;
+      if (!RegExp(r'^\d{4}-(0[1-9]|1[0-2])$').hasMatch(mese)) throw const FormatException();
+      mesi.add((mese: mese, primi: [
+        for (final r in (voce['primi'] as List).take(10))
+          (pos: r['pos'] as int, nick: r['nick'] as String, punti: r['punti'] as int),
+      ]));
+    }
+    return (mesi, dati['totale'] as int);
+  }
+
   static DateTime inizio = DateTime(2026, 11, 30);
   static int durata = 28;
   static List<Storia> storie = [];
@@ -39,14 +58,13 @@ class Stagioni {
 
   static Future<void> carica() async {
     try {
-      final j = jsonDecode(await rootBundle.loadString('assets/dati/stagioni.json')) as Map<String, dynamic>;
-      if (!catalogoV1(j)) return;
-      inizio = DateTime.tryParse(j['inizio'] as String? ?? '') ?? inizio;
-      durata = (j['giorni'] as num? ?? 28).toInt();
-      storie = [
-        for (final s in j['stagioni'] as List) _storia(s as Map<String, dynamic>)
-      ];
-    } catch (_) {}
+      final dati = jsonDecode(await rootBundle.loadString('assets/dati/stagioni.json'));
+      final calendario = calendarioStagioni(dati, _storia);
+      if (calendario == null) return;
+      inizio = calendario.inizio;
+      durata = calendario.durata;
+      storie = calendario.storie;
+    } catch (_) { /* Resta disponibile la versione locale dei dati stagionali. */ }
   }
 
   /// Una stagione di stagioni.json, con le versioni nelle altre lingue (campo «lingue»).

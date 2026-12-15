@@ -1,11 +1,5 @@
-import base from './manutenzione.json' with {type:'json'};
+import {base_manutenzione as base,iso} from './avvisi_versionati_5a.js';
 const key='cfg:manutenzione';
-function iso(s) {
-  if(typeof s!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s)) return null;
-  const data=new Date(s+'Z');
-  return Number.isFinite(+data) && data.toISOString().slice(0,16)===s?s:null;
-}
-
 export async function avviso(st,ora) {
   const v=await st.get(key)??base;
   if(v.version!==1 || v.attivo!==true || !iso(v.inizio) || !iso(v.fine)) return null;

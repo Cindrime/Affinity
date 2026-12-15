@@ -1,3 +1,5 @@
+import '../servizi/modalita_settimana.dart';
+import '../widget/frase_giorno.dart';
 import '../servizi/aspetto_remoto.dart';
 import '../servizi/categorie_nomi.dart';
 import 'package:flutter/material.dart';
@@ -100,7 +102,9 @@ class _SchermataModalitaState extends State<SchermataModalita> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => EvidenzaSettimana(gioco: g, builder: _pagina);
+
+  Widget _pagina(ModalitaSettimana? scelta) {
     final nuovo = g.catalogo.nuovoAehtra(g.progressi.risolti);
     final dailyFatta = g.progressi.dailyFatta(g.oggiDaily);
     return Scaffold(
@@ -108,7 +112,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
       body: Cosmo(scena: 'atlante', child: SafeArea(child: Column(children: [
         // margine ai lati come le carte sotto: la cornice dell'intestazione non tocca i bordi del telefono
         Padding(padding: const EdgeInsets.fromLTRB(12, 4, 12, 0), child: TestataScena(arte: 'atlante', child: Row(children: [
-          IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
+          IconButton(constraints: const BoxConstraints(minWidth: 48, minHeight: 48), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
           Expanded(child: Text(widget.soloFocus ? tr('Solo Mode') : tr('Modalità'), style: serif(23, color: kOroTitolo))),
           Padding(padding: const EdgeInsets.only(right: 16), child: Text(trN(g.catalogo.totale, '{n} enigma', '{n} enigmi'),
             style: const TextStyle(color: kCiano, fontSize: 11.5, fontWeight: FontWeight.w700))),
@@ -116,7 +120,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
         Expanded(child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
-            child: GestureDetector(
+            child: evidenziaCarta(scelta, 'daily', Semantics(button: true, enabled: !dailyFatta, child: GestureDetector(
               onTap: dailyFatta ? null : _daily,
               child: Container(
                 // cresce se il testo è lungo (tedesco, testo grande) invece di uscire dal riquadro
@@ -137,7 +141,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
                     const SizedBox(width: 13),
                     Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('DAILY', style: serif(22, color: kOroChiaro, spacing: .12)),
-                      Text(dailyFatta ? tr('Completata · serie di {serieDaily} giorni', {'serieDaily': g.progressi.serieDaily}) : tr('La stessa parola per tutta la community'),
+                      Text(dailyFatta ? trN(g.progressi.serieDaily, 'Completata · serie di {serieDaily} giorno', 'Completata · serie di {serieDaily} giorni', {'serieDaily': g.progressi.serieDaily}) : tr('La stessa parola per tutta la community'),
                         style: const TextStyle(color: kTesto, fontSize: 12.5)),
                     ])),
                     Icon(dailyFatta ? Icons.check_circle : Icons.play_circle_fill_rounded,
@@ -145,7 +149,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
                   ]),
                 ),
               ),
-            ),
+            ))),
           ),
           // Archivio dei Daily (F3, 6/12/2026): recuperare i giorni saltati degli ultimi 30
           Padding(
@@ -166,7 +170,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
                 child: Row(children: [
                   Icon(Icons.history_rounded, color: kOroChiaro, size: 22),
                   SizedBox(width: 10),
-                  Expanded(child: Text(tr('Archivio Daily · recupera i giorni saltati'), style: TextStyle(color: kTesto, fontSize: 13.5, fontWeight: FontWeight.w600))),
+                  Expanded(child: Text(tr('Archivio Daily · Recupera i giorni saltati per continuare la serie'), style: TextStyle(color: kTesto, fontSize: 13.5, fontWeight: FontWeight.w600))),
                   Icon(Icons.chevron_right_rounded, color: kOroChiaro),
                 ]),
               ),
@@ -178,10 +182,10 @@ class _SchermataModalitaState extends State<SchermataModalita> {
           SezionePortale(titolo: tr('Modalità principali'), ultimaLarga: true, figli: AspettoRemoto.ordina('principali', {
             'classica': CartaPortale(titolo: tr('Classica'), descrizione: tr('Indovina la parola'), icona: Icons.blur_circular_rounded, accento: kOroChiaro, larghezza: _w,
               immagine: kImgArte('carta_classica'), onTap: () => _partita(g.enigmaDuello(), classica: true, prossimo: g.enigmaDuello)),
-            if (AspettoRemoto.funzione('detective')) 'detective': CartaPortale(titolo: tr('Detective'), descrizione: tr('Un giallo di Surrexi: trova il colpevole'), icona: Icons.manage_search_rounded, accento: const Color(0xFFFFA86A), larghezza: _w,
+            if (AspettoRemoto.funzione('detective')) 'detective': evidenziaCarta(scelta, 'detective', CartaPortale(titolo: tr('Detective'), descrizione: tr('Un giallo di Surrexi: trova il colpevole'), icona: Icons.manage_search_rounded, accento: const Color(0xFFFFA86A), larghezza: _w,
               // la luna dell'immagine è in alto a sinistra: il pallino dell'icona va a destra
               iconaADestra: true,
-              immagine: kImgArte('carta_detective'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataDetective(gioco: g)))),
+              immagine: kImgArte('carta_detective'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataDetective(gioco: g)))), larghezza: _w),
             if (AspettoRemoto.funzione('avventura')) 'avventura': CartaPortale(titolo: tr('Avventura'), descrizione: tr('Mondi e costellazioni'), icona: Icons.explore_rounded, accento: const Color(0xFF8FE5BE), larghezza: _w,
               immagine: 'assets/grafica/arte/avventura.webp',
               immagineLarga: 'assets/grafica/sfondi/scena_avventura.webp', allineamentoLarga: const Alignment(0, -.62), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataAvventura(gioco: g)))),
@@ -256,10 +260,10 @@ class _SezioneApribile extends StatefulWidget {
 class _SezioneApribileState extends State<_SezioneApribile> {
   bool _aperta = false;
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => widget.figli.isEmpty ? const SizedBox.shrink() : Padding(
     padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      InkWell(
+      Semantics(button: true, expanded: _aperta, child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () => setState(() => _aperta = !_aperta),
         child: Container(
@@ -275,15 +279,47 @@ class _SezioneApribileState extends State<_SezioneApribile> {
               const SizedBox(height: 2),
               Text(widget.descrizione, style: const TextStyle(color: kSmorto, fontSize: 12)),
             ])),
-            AnimatedRotation(turns: _aperta ? .5 : 0, duration: const Duration(milliseconds: 200),
+            Text(_aperta ? tr('Chiudi') : tr('Apri'), style: const TextStyle(color: kOroChiaro, fontSize: 12)),
+            AnimatedRotation(turns: _aperta ? .5 : 0, duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
               child: const Icon(Icons.expand_more_rounded, color: kOroChiaro)),
           ]),
         ),
-      ),
+      )),
       if (_aperta) ...[
         const SizedBox(height: 10),
         Wrap(spacing: 10, runSpacing: 10, children: widget.figli),
       ],
     ]),
   );
+}
+
+
+class EvidenzaSettimana extends StatelessWidget {
+  final Gioco gioco;
+  final Widget Function(ModalitaSettimana?) builder;
+  const EvidenzaSettimana({super.key, required this.gioco, required this.builder});
+
+  @override
+  Widget build(BuildContext context) => ContenutoDelGiorno<ModalitaSettimana>(
+    carica: (lingua, _) => modalitaSettimana((via) async {
+      final r = await gioco.server.get(via, attesa: const Duration(seconds: 6));
+      return (stato: r.statusCode, dati: r.bodyBytes);
+    }, lingua),
+    builder: builder,
+  );
+}
+
+Widget evidenziaCarta(ModalitaSettimana? scelta, String id, Widget carta, {double? larghezza}) {
+  if (scelta == null || scelta.id != id) return carta;
+  return SizedBox(width: larghezza, child: DecoratedBox(
+    position: DecorationPosition.foreground,
+    decoration: BoxDecoration(border: Border.all(color: kOroChiaro, width: 2),
+      borderRadius: BorderRadius.circular(20)),
+    child: Column(mainAxisSize: MainAxisSize.min, children: [
+      carta,
+      Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        child: Text(scelta.testo, textAlign: TextAlign.center,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: kOroChiaro))),
+    ]),
+  ));
 }

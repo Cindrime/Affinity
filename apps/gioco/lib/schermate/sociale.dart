@@ -1,3 +1,5 @@
+import 'ripresa_lettura.dart';
+import '../servizi/account.dart' show frasiProfilo;
 import 'benvenuto.dart' show InvitoAccount;
 import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
@@ -31,7 +33,7 @@ class SchermataProfiloPubblico extends StatefulWidget {
   State<SchermataProfiloPubblico> createState() => _SchermataProfiloPubblicoState();
 }
 
-class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> {
+class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> with RipresaLettura<SchermataProfiloPubblico> {
   Map<String, dynamic>? _d;
   String? _errore;
 
@@ -45,15 +47,28 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> {
     }
   }
 
-  Future<void> _carica() async {
+  String? _stato;
+  Future<void> _leggiStato(String id) async {
+    final a = widget.gioco.account;
+    final sessione = a.token;
+    final frasi = await frasiProfilo(a.acc, Lingua.codice.value);
+    if (mounted && sessione == a.token && _d?['statoId'] == id) {
+      setState(() => _stato = frasi[id]);
+    }
+  }
+
+  Future<void> _carica() => leggi(() async {
     final (j, e) = await widget.gioco.account.acc('profilo-pubblico', {'nick': widget.nick, if (widget.rivale != null) 'rivale':widget.rivale});
     if (mounted) {
       setState(() {
         _d = j;
+        _stato = null;
         _errore = e;
       });
+      if (j?['statoId'] case final String id) _leggiStato(id);
     }
-  }
+    return e;
+  });
 
   Future<void> _regala() async {
     final pr = widget.gioco.progressi;
@@ -106,7 +121,7 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> {
                   ? Center(
                       child: _errore != null
                           ? ErroreCaricamento(_errore!, riprova: _carica)
-                          : const CircularProgressIndicator(color: kOro))
+                          : CircularProgressIndicator(color: kOro, semanticsLabel: '@${widget.nick}'))
                   : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
                       Center(
                         child: AvatarCornice(
@@ -116,6 +131,7 @@ class _SchermataProfiloPubblicoState extends State<SchermataProfiloPubblico> {
                       ),
                       const SizedBox(height: 8),
                       Center(child: Text('@${d['nick']}', style: serif(26))),
+                      if (_stato != null) Text(_stato!, textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
                       if ((d['titolo'] ?? '').toString().isNotEmpty)
                         Center(child: Text(d['titolo'].toString(), style: const TextStyle(color: kOroChiaro, fontStyle: FontStyle.italic))),
                       const SizedBox(height: 6),
@@ -179,7 +195,7 @@ class SchermataAttivita extends StatefulWidget {
   State<SchermataAttivita> createState() => _SchermataAttivitaState();
 }
 
-class _SchermataAttivitaState extends State<SchermataAttivita> {
+class _SchermataAttivitaState extends State<SchermataAttivita> with RipresaLettura<SchermataAttivita> {
   List<Map<String, dynamic>>? _l;
   String? _errore;
   @override
@@ -188,15 +204,16 @@ class _SchermataAttivitaState extends State<SchermataAttivita> {
     _carica();
   }
 
-  Future<void> _carica() async {
-    if (!widget.gioco.account.registrato) return;
+  Future<void> _carica() => leggi(() async {
+    if (!widget.gioco.account.registrato) return null;
     final (j, e) = await widget.gioco.account.acc('attivita-amici');
-    if (!mounted) return;
+    if (!mounted) return null;
     setState(() {
       _errore = e;
       _l = [for (final x in j?['attivita'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     });
-  }
+    return e;
+  });
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -208,15 +225,18 @@ class _SchermataAttivitaState extends State<SchermataAttivita> {
                 child: !widget.gioco.account.registrato
                     ? InvitoAccount(widget.gioco, tr('Accedi per seguire le attività dei tuoi amici.'))
                     : _l == null
-                    ? const Center(child: CircularProgressIndicator(color: kOro))
+                    ? Center(child: CircularProgressIndicator(color: kOro, semanticsLabel: tr('Cosa fanno gli amici')))
                     : RefreshIndicator(
                         color: kOro,
                         onRefresh: _carica,
-                        child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 20), children: [
+                        child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 6, 16, 20), children: [
                           if (_errore != null) ErroreCaricamento(_errore!, riprova: _carica),
-                          if (_l!.isEmpty && _errore == null)
+                          if (_l!.isEmpty && _errore == null) ...[
                             Text(tr('Ancora niente: quando i tuoi amici trovano parole, vincono duelli o entrano in un club, lo vedi qui.'),
                                 style: TextStyle(color: kSmorto)),
+                            const SizedBox(height: 12),
+                            Text(tr('Trascina verso il basso per aggiornare.'), style: const TextStyle(color: kTesto)),
+                          ],
                           for (final x in _l!)
                             ListTile(
                               contentPadding: EdgeInsets.zero,

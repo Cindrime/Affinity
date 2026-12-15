@@ -1,9 +1,11 @@
-import regola from './dimensione_corpo.json' with {type:'json'};
+import dati from './dimensione_corpo.json' with {type:'json'};
+import {leggiRegolaApi} from './regole_api_5a.js';
+const regola=leggiRegolaApi('dimensione_corpo',dati);
 
 const rifiuta=()=>Response.json({errore:'corpo_troppo_grande'},{status:413,headers:{'cache-control':'no-store'}});
 export async function controllaCorpo(req,cfg=regola) {
   if(!req.body || !/^\/api\/(acc|fb|daily|imbuto|eventi)(\/|$)/.test(new URL(req.url).pathname)) return;
-  const max=cfg?.version===1 && Number.isSafeInteger(cfg.massimoByte) && cfg.massimoByte>0?cfg.massimoByte:4194304;
+  const max=(cfg===regola?regola:leggiRegolaApi('dimensione_corpo',cfg)).massimoByte;
   if(Number(req.headers.get('content-length'))>max) return rifiuta();
   // La copia lascia intatto il corpo usato dal gestore, anche senza Content-Length.
   const reader=req.clone().body.getReader();

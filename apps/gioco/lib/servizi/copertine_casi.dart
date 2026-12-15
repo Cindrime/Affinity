@@ -29,7 +29,7 @@ class CopertineCasi {
         final r = await g.server.get('/api/casi/img/$id/$tipo', attesa: const Duration(seconds: 15));
         if (r.statusCode == 200 && r.bodyBytes.isNotEmpty) return _immagini[chiave] = r.bodyBytes;
         if (r.statusCode == 404) _mancanti.add(chiave);
-      } catch (_) {}
+      } catch (_) { /* Il chiamante può usare la copertina inclusa. */ }
       return null;
     }()
         // il corpo con le graffe non restituisce il Future tolto: altrimenti whenComplete aspetterebbe sé stesso
@@ -64,7 +64,7 @@ class CopertineCasi {
           if (x is Map && valido(x['id']?.toString())) Map<String, dynamic>.from(x),
       ];
       _quandoElenco = DateTime.now();
-    } catch (_) {}
+    } catch (_) { /* Conserva gli elementi già caricati se manca la rete. */ }
     return _elenco;
   }
 
@@ -129,7 +129,7 @@ class CopertineCasi {
         break;
       }
       _quando = DateTime.now();
-    } catch (_) {}
+    } catch (_) { /* Non invalidare la cache per un aggiornamento fallito. */ }
     return _prossimo;
   }
 
@@ -144,7 +144,7 @@ class CopertineCasi {
       final j = SegnalibroStorie.leggi(g, 'indagine');
       final c = j['caso'];
       if (c is Map && valido(c['id']?.toString())) inCorso = (id: c['id'].toString(), titolo: (c['titolo'] ?? '').toString());
-    } catch (_) {}
+    } catch (_) { /* Un salvataggio non leggibile non deve impedire di elencare i casi. */ }
     final finiti = conclusi(g);
     // gli episodi di una saga ancora chiusi non compaiono tra i «nuovi» del widget
     final aperti = [for (final x in l) if (bloccatoDa(x, l, finiti) == null) x];

@@ -59,7 +59,7 @@ class _StatoClassificata extends State<SbloccoClassificata>
       _tempo.value = 1;
       return;
     }
-    final attiva = _visibile && TickerMode.of(context) && ModalRoute.isCurrentOf(context) != false;
+    final attiva = _visibile && TickerMode.valuesOf(context).enabled && ModalRoute.isCurrentOf(context) != false;
     if (attiva && !_tempo.isAnimating) {
       _tempo.forward();
       if (!_iniziata) {
@@ -108,8 +108,15 @@ class _StatoClassificata extends State<SbloccoClassificata>
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
       animation: _tempo,
-      builder: (context, _) => widget.builder(context,
-          widget.percorso == null ? null : _tempo.value * _durata.inSeconds, () => _tempo.value = 1));
+      builder: (context, _) {
+        final percorso = widget.percorso;
+        return widget.builder(context,
+            percorso == null ? null : _tempo.value * _durata.inSeconds, () {
+          if (mounted && percorso != null && widget.percorso == percorso && !_tempo.isCompleted) {
+            _tempo.value = 1;
+          }
+        });
+      });
 }
 
 class OrbeInFormazione extends StatelessWidget {

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io' show Directory, File, Platform;
 import 'dart:typed_data';
-import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:home_widget/home_widget.dart';
 import 'package:path_provider_foundation/path_provider_foundation.dart';
 
@@ -35,7 +35,7 @@ class WidgetHome {
         final g = m.group(1)!.trim();
         if (g.startsWith(gruppo)) return g;
       }
-    } catch (_) {}
+    } catch (_) { /* Un widget non disponibile non deve impedire di aprire il gioco. */ }
     return gruppo;
   }
 
@@ -58,7 +58,6 @@ class WidgetHome {
   }
 
   /// Il testo che il widget mostra come primo indizio: una riga pulita, senza a capo né spazi doppi.
-  @visibleForTesting
   static String indizioPerWidget(List<String> indizi) {
     if (indizi.isEmpty) return '';
     return indizi.first.replaceAll(RegExp(r'\s+'), ' ').trim();
@@ -96,7 +95,6 @@ class WidgetHome {
 
   /// I 3 casi del widget Detective, nell'ordine della vetrina: quello in corso, poi i nuovi
   /// (non ancora aperti su questo telefono), poi i già letti. Solo i casi pronti (caso-N).
-  @visibleForTesting
   static List<({String id, String titolo, String stato})> scegliCasi(
     List<Map<String, dynamic>> elenco, {
     Set<String> giocati = const {},
@@ -169,7 +167,7 @@ class WidgetHome {
       if (cartella != null) {
         for (final f in cartella.listSync().whereType<File>()) {
           if (!tenuti.contains(f.uri.pathSegments.last)) {
-            try { f.deleteSync(); } catch (_) {}
+            try { f.deleteSync(); } catch (_) { /* La cache residua potrà essere rimossa alla prossima pulizia. */ }
           }
         }
       }

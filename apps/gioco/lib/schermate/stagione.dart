@@ -40,6 +40,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
 
   @override
   Widget build(BuildContext context) {
+    final restanti = Stagioni.giorniRimasti();
     final pr = g.progressi, n = Stagioni.numero(), s = Stagioni.storia(n), sett = Stagioni.settimana();
     final liv = Stagioni.livello(pr.stagionePS), colore = _colore(s?.colore ?? '#E9C88D');
     return Scaffold(
@@ -65,7 +66,7 @@ class _SchermataStagioneState extends State<SchermataStagione> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(s?.titolo ?? tr('Una storia nuova'), style: serif(22, color: colore)),
                 const SizedBox(height: 4),
-                Text(tr('Settimana {sett} di 4 · finisce tra {giorniRimasti} giorni', {'sett': sett, 'giorniRimasti': Stagioni.giorniRimasti()}), style: const TextStyle(color: kSmorto, fontSize: 13)),
+                Text(trN(restanti, 'Settimana {sett} di 4 · finisce tra {giorniRimasti} giorno', 'Settimana {sett} di 4 · finisce tra {giorniRimasti} giorni', {'sett': sett, 'giorniRimasti': restanti}), style: const TextStyle(color: kSmorto, fontSize: 13)),
               ]),
             ),
             const SizedBox(height: 14),
@@ -119,8 +120,8 @@ class _SchermataStagioneState extends State<SchermataStagione> {
                       ]),
               ),
             const SizedBox(height: 6),
-            Row(children: [
-              Expanded(child: Text(tr('Pass di stagione'), style: serif(18))),
+            Wrap(alignment: WrapAlignment.spaceBetween, spacing: 8, runSpacing: 6, children: [
+              Text(tr('Pass di stagione'), style: serif(18)),
               Text(tr('Livello {liv}/20 · {stagionePS} punti', {'liv': liv, 'stagionePS': pr.stagionePS}), style: const TextStyle(color: kOroChiaro, fontSize: 13)),
             ]),
             const SizedBox(height: 6),
@@ -137,6 +138,11 @@ class _SchermataStagioneState extends State<SchermataStagione> {
             Text(tr('Ogni partita dà punti stagione: trovata con pochi indizi fino a 22, Daily +10. Medaglia di bronzo al livello 5, argento al 12, oro al 20.'),
                 style: TextStyle(color: kSmorto, fontSize: 12)),
             const SizedBox(height: 10),
+            if (List.generate(liv, (i) => i + 1).any((l) => !pr.stagioneRitirati.contains(l))) ...[
+              Text(tr('Tocca un livello dorato per ritirare il premio.'),
+                  style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+            ],
             GridView.count(
               crossAxisCount: MediaQuery.sizeOf(context).width / MediaQuery.textScalerOf(context).scale(1) < 280 ? 3 : 4,
               shrinkWrap: true,
@@ -146,34 +152,40 @@ class _SchermataStagioneState extends State<SchermataStagione> {
               mainAxisExtent: 42 + MediaQuery.textScalerOf(context).scale(48),
               children: [
                 for (var l = 1; l <= Stagioni.livelliPass; l++)
-                  GestureDetector(
-                    onTap: l <= liv && !pr.stagioneRitirati.contains(l) ? () => _ritira(l) : null,
-                    child: Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: pr.stagioneRitirati.contains(l)
-                            ? const Color(0x2266E9AE)
-                            : l <= liv
-                                ? const Color(0x44E9C88D)
-                                : const Color(0xFF15122C),
-                        border: Border.all(
-                            color: l <= liv && !pr.stagioneRitirati.contains(l)
-                                ? kOro
-                                : (l % 5 == 0 ? colore.withValues(alpha: .6) : const Color(0xFF3F3578))),
+                  Semantics(
+                    button: true,
+                    hint: l <= liv && !pr.stagioneRitirati.contains(l) ? tr('Ritira') : null,
+                    enabled: l <= liv && !pr.stagioneRitirati.contains(l),
+                    selected: pr.stagioneRitirati.contains(l),
+                    child: GestureDetector(
+                      onTap: l <= liv && !pr.stagioneRitirati.contains(l) ? () => _ritira(l) : null,
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          color: pr.stagioneRitirati.contains(l)
+                              ? const Color(0x2266E9AE)
+                              : l <= liv
+                                  ? const Color(0x44E9C88D)
+                                  : const Color(0xFF15122C),
+                          border: Border.all(
+                              color: l <= liv && !pr.stagioneRitirati.contains(l)
+                                  ? kOro
+                                  : (l % 5 == 0 ? colore.withValues(alpha: .6) : const Color(0xFF3F3578))),
+                        ),
+                        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          Text('$l', style: serif(16, spacing: 0)),
+                          const SizedBox(height: 2),
+                          if (pr.stagioneRitirati.contains(l))
+                            const Icon(Icons.check, size: 16, color: Color(0xFF7BE0A0))
+                          else if (l % 5 == 0)
+                            const IconaRicompensa(Bottino.regalo, ripiego: Icons.card_giftcard, colore: kOroChiaro, lato: 16)
+                          else
+                            const IconaRicompensa(Bottino.moneta, ripiego: Icons.toll_outlined, colore: kOroChiaro, lato: 16),
+                          Text(Stagioni.descrizionePremio(l),
+                              textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(color: kSmorto, fontSize: Scala.minima)),
+                        ]),
                       ),
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Text('$l', style: serif(16, spacing: 0)),
-                        const SizedBox(height: 2),
-                        if (pr.stagioneRitirati.contains(l))
-                          const Icon(Icons.check, size: 16, color: Color(0xFF7BE0A0))
-                        else if (l % 5 == 0)
-                          const IconaRicompensa(Bottino.regalo, ripiego: Icons.card_giftcard, colore: kOroChiaro, lato: 16)
-                        else
-                          const IconaRicompensa(Bottino.moneta, ripiego: Icons.toll_outlined, colore: kOroChiaro, lato: 16),
-                        Text(Stagioni.descrizionePremio(l),
-                            textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(color: kSmorto, fontSize: Scala.minima)),
-                      ]),
                     ),
                   ),
               ],
@@ -198,25 +210,86 @@ class _SchermataStagioneState extends State<SchermataStagione> {
 }
 
 /// Idea 32 e 31: le stagioni passate con la medaglia e la storia completa.
-class SchermataArchivio extends StatelessWidget {
+class SchermataArchivio extends StatefulWidget {
   final Gioco gioco;
   const SchermataArchivio({super.key, required this.gioco});
 
   @override
+  State<SchermataArchivio> createState() => _ArchivioState();
+}
+
+class _ArchivioState extends State<SchermataArchivio> {
+  final _mesi = <ClassificaMese>[];
+  int _pagina = 1;
+  bool _attesa = false, _errore = false, _ancora = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _carica();
+  }
+
+  Future<void> _carica() async {
+    if (_attesa) return;
+    setState(() {
+      _attesa = true;
+      _errore = false;
+    });
+    try {
+      final (mesi, totale) = await Stagioni.archivio(widget.gioco, _pagina);
+      if (!mounted) return;
+      setState(() {
+        for (final m in mesi) {
+          if (!_mesi.any((x) => x.mese == m.mese)) _mesi.add(m);
+        }
+        _ancora = mesi.isNotEmpty && _pagina * 3 < totale;
+        _pagina++;
+        _attesa = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() {
+        _attesa = false;
+        _errore = true;
+      });
+    }
+  }
+
+  Widget _classifica(ClassificaMese m) => ExpansionTile(
+    key: PageStorageKey(m.mese),
+    title: Text("${tr('Classifica')} · ${m.mese}", style: const TextStyle(color: kTesto)),
+    children: [
+      for (final r in m.primi)
+        ListTile(title: Text('${r.pos}°  @${r.nick}', style: const TextStyle(color: kTesto)),
+          subtitle: Text(tr('{n} punti', {'n': r.punti}), style: const TextStyle(color: kOroChiaro))),
+    ],
+  );
+
+  @override
   Widget build(BuildContext context) {
-    final l = gioco.progressi.archivioStagioni;
+    final l = widget.gioco.progressi.archivioStagioni;
+    final fine = l.length + _mesi.length + 1;
     return Scaffold(
       body: Cosmo(scena: 'stagione',
         child: SafeArea(
-          child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
-            TestataScena(arte: 'anfiteatro', child: Row(children: [
+          child: ListView.builder(
+            padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
+            itemCount: fine + 1,
+            itemBuilder: (context, i) {
+              if (i == 0) return TestataScena(arte: 'anfiteatro', child: Row(children: [
               IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
               Expanded(child: ParoleIntere(tr('Archivio delle stagioni'), righe: 2, allineamento: TextAlign.start, stile: serif(22))),
-            ])),
-            if (l.isEmpty)
-              MessaggioScena(icona: Icons.history, child: Text(tr('A fine stagione ritroverai qui la tua medaglia e tutti i capitoli della storia.'), style: TextStyle(color: kTesto))),
-            for (final x in l)
-              Builder(builder: (context) {
+            ]));
+              if (i == fine) {
+                if (_attesa) return const Center(child: CircularProgressIndicator(color: kOro));
+                if (_errore) return ErroreCaricamento(tr('Errore del server.'), riprova: _carica);
+                if (_ancora) return TextButton(onPressed: _carica, child: Text(tr('Avanti')));
+                if (fine == 1) {
+                  return MessaggioScena(icona: Icons.history, child: Text(tr('A fine stagione ritroverai qui la tua medaglia e tutti i capitoli della storia.'), style: const TextStyle(color: kTesto)));
+                }
+                return const SizedBox.shrink();
+              }
+              if (i > l.length) return _classifica(_mesi[i - l.length - 1]);
+              final x = l[i - 1];
                 final n = (x['n'] as num).toInt(), s = Stagioni.storia(n), med = x['medaglia'] as String?;
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
@@ -252,8 +325,8 @@ class SchermataArchivio extends StatelessWidget {
                   ),
                   ),
                 );
-              }),
-          ]),
+            },
+          ),
         ),
       ),
     );

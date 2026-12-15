@@ -1,3 +1,4 @@
+import '../widget/stato_vuoto.dart';
 import 'package:flutter/material.dart';
 import '../widget/icona_ricompensa.dart';
 import '../servizi/dati.dart';
@@ -38,6 +39,12 @@ class _SchermataPostaState extends State<SchermataPosta> {
   }
 
   Future<void> _elimina(Lettera lettera) async {
+    final ok = await confermaAzioneDistruttiva(context,
+      titolo: tr('Elimina messaggio'),
+      dettaglio: lettera.titolo,
+      conferma: tr('Elimina per sempre'),
+    );
+    if (!ok || !mounted) return;
     await g.account.cancellaLettera(lettera.id);
     if (!mounted) return;
     setState(() {
@@ -73,7 +80,7 @@ class _SchermataPostaState extends State<SchermataPosta> {
         child: SafeArea(
           child: Column(children: [
             TestataScena(arte: 'atlante', child: Row(children: [
-              IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
+              IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
               Expanded(child: Text(tr('Posta'), style: serif(24))),
             ])),
             Padding(
@@ -81,14 +88,20 @@ class _SchermataPostaState extends State<SchermataPosta> {
               child: Text(tr('Inviti, regali e avvisi'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
             ),
             Expanded(
-              child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
-                if (giorno != null) _CartaAccesso(giorno: giorno, onRitira: () => _ritiraAccesso(giorno)),
-                if (_lettere.isEmpty && giorno == null)
-                  MessaggioScena(icona: Icons.mark_email_read_rounded,
-                    child: Text(tr('Nessun messaggio per ora.'),
-                      style: TextStyle(color: kSmorto, height: 1.5))),
-                for (final x in _lettere)
-                  Container(
+              child: ListView.builder(
+                padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
+                itemCount: (_lettere.isEmpty ? 1 : _lettere.length) + (giorno == null ? 0 : 1),
+                itemBuilder: (context, indice) {
+                  if (giorno != null && indice == 0) {
+                    return _CartaAccesso(giorno: giorno, onRitira: () => _ritiraAccesso(giorno));
+                  }
+                  if (_lettere.isEmpty) {
+                    return StatoVuoto(arte: 'carta_bacheca', frase: tr('Nessun messaggio per ora.'),
+                      azione: tr('Indietro'), onTap: () => Navigator.pop(context));
+                  }
+                  final x = _lettere[indice - (giorno == null ? 0 : 1)];
+                  return Container(
+                    key: ValueKey(x.id),
                     margin: const EdgeInsets.only(bottom: 10),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
@@ -120,18 +133,20 @@ class _SchermataPostaState extends State<SchermataPosta> {
                           const SizedBox(height: 6),
                           Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                             if (x.monete > 0) Monete(x.monete, dimensione: 14),
-                            Text(_data(x.quando), style: const TextStyle(color: Color(0xFF8E87B8), fontSize: 11.5)),
+                            Text(_data(x.quando), style: TextStyle(color: kSmorto, fontSize: 12)),
                           ]),
                         ]),
                       ),
                       IconButton(
+                        style: IconButton.styleFrom(minimumSize: const Size.square(48)),
                         tooltip: tr('Elimina messaggio'),
                         onPressed: () => _elimina(x),
                         icon: const Icon(Icons.delete_outline_rounded, color: kSmorto, size: 20),
                       ),
                     ]),
-                  ),
-              ]),
+                  );
+                },
+              ),
             ),
           ]),
         ),
@@ -176,7 +191,10 @@ class _CartaAccesso extends StatelessWidget {
               ),
           ]),
           const SizedBox(height: 12),
-          PulsanteOro(tr('Ritira'), altezza: 44, dimensione: 16, onTap: onRitira),
+          Text(trN(Obiettivi.premiAccesso[giorno - 1], '{n} moneta', '{n} monete'),
+              textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 6),
+          PulsanteOro(tr('Ritira'), altezza: 48, dimensione: 16, onTap: onRitira),
         ]),
       );
 }

@@ -1,3 +1,4 @@
+import 'diagnostica.dart' show Diagnostica;
 import 'dart:async';
 import 'dart:convert';
 import 'package:aehtra_core/aehtra_core.dart';
@@ -52,7 +53,7 @@ class Account {
       emailConfermata = j['emailConfermata'] as bool?;
       ultimoSalvataggio = j['ultimo'] as String?;
       _altri = (j['altri'] as Map<String, dynamic>?) ?? {};
-    } catch (_) {}
+    } catch (_) { Diagnostica.recuperoLocale('Lettura dello stato locale non riuscita'); }
     progressi.dopoSalvataggio = () {
       if (!registrato) return;
       _attesa?.cancel();
@@ -538,7 +539,7 @@ class Account {
     for (final x in j['regali'] as List? ?? const []) {
       try {
         tutti.add(Regalo.daJson(Map<String, dynamic>.from(x as Map)));
-      } catch (_) {}
+      } catch (_) { /* Ignora il singolo regalo non leggibile e conserva gli altri. */ }
     }
     if (tutti.isEmpty) return const [];
     // regali già ritirati su questo telefono: non si danno né si mostrano una seconda volta
@@ -667,4 +668,85 @@ class Regalo {
         accreditato: j['accreditato'] == true,
         quando: DateTime.tryParse('${j['quando'] ?? ''}'),
       );
+}
+
+/// Restituisce null se l'operazione è annullata, la lista del server in caso di successo.
+Future<List<Map<String, dynamic>>?> rimuoviAmico(String nick, {
+  required bool Function() abilitato,
+  required Future<bool> Function() conferma,
+  required Future<(Map<String, dynamic>?, String?)> Function(String, Map<String, dynamic>) invia,
+}) async {
+  if (nick.trim().isEmpty || !abilitato() || !await conferma() || !abilitato()) return null;
+  final (j, errore) = await invia('amico-togli', {'nick': nick});
+  if (!abilitato()) return null;
+  final lista = j?['amici'];
+  if (errore != null || j?['ok'] != true || lista is! List ||
+      lista.any((x) => x is! Map<String, dynamic> || x['nick'] is! String ||
+          (x['nick'] as String).toLowerCase() == nick.toLowerCase())) {
+    throw StateError('amico-togli');
+  }
+  return lista.cast<Map<String, dynamic>>();
+}
+
+typedef ApiStato = Future<(Map<String, dynamic>?, String?)> Function(
+    String rotta, Map<String, dynamic>? dati);
+
+Future<Map<String,String>> frasiProfilo(ApiStato api, String lingua) async {
+  final (j, errore) = await api('stati-profilo', null);
+  return _catalogoLingua(j, errore, 'frasi', lingua);
+}
+
+Map<String,String> _catalogoLingua(Map<String,dynamic>? j, String? errore, String campo, String lingua) {
+  final frasi = j?[campo];
+  if (errore != null || j?['attivo'] == false || j?['errore'] != null || frasi is! Map) return const {};
+  final elenco = <String,String>{};
+  for (final voce in frasi.entries) {
+    final v = voce.value;
+    final testo = v is Map ? v[lingua == 'pt' ? 'pt-BR' : lingua] : v;
+    if (voce.key is String && voce.key.isNotEmpty && testo is String && testo.trim().isNotEmpty) {
+      elenco[voce.key] = testo.trim();
+    }
+  }
+  return elenco;
+}
+
+Future<bool> impostaStato(ApiStato api, String? id) async {
+  final (j, errore) = await api('profilo', {'statoId': id});
+  final profilo = j?['profilo'];
+  return errore == null && j?['attivo'] != false && j?['errore'] == null &&
+      profilo is Map && profilo['statoId'] == id;
+}
+
+class ReazioniSfide {
+  Map<String, String> testi = const {};
+  final _inCorso = <String>{};
+  final _inviate = <String, String>{};
+
+  Future<void> carica(ApiStato api, String lingua) async {
+    final (j, errore) = await api('sfida-reazioni', null);
+    testi = _catalogoLingua(j, errore, 'reazioni', lingua);
+  }
+
+  bool possibile(Map s, Set<String> amici) {
+    final id = s['id'];
+    return testi.isNotEmpty && id is String && id.isNotEmpty &&
+        !_inCorso.contains(id) && !_inviate.containsKey(id) &&
+        s['reazione'] == null && amici.contains(s['avversario']) &&
+        s['mio'] is Map && s['suo'] is Map &&
+        const {'vinta', 'persa', 'pari'}.contains(s['esito']);
+  }
+
+  Future<bool> invia(ApiStato api, Map s, Set<String> amici, String scelta) async {
+    if (!possibile(s, amici) || !testi.containsKey(scelta)) return false;
+    final id = s['id'] as String;
+    _inCorso.add(id);
+    try {
+      final (j, errore) = await api('sfida-reagisci', {'id': id, 'reazione': scelta});
+      if (errore != null || j?['ok'] != true || j?['attivo'] == false || j?['errore'] != null) return false;
+      _inviate[id] = scelta;
+      return true;
+    } finally {
+      _inCorso.remove(id);
+    }
+  }
 }

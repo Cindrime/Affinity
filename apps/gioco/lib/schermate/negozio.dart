@@ -158,7 +158,8 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
   Widget _provaAvatar({required String cornice, required String ritratto}) => Pannello(
         opaco: true,
         child: Row(children: [
-          AvatarCornice(cornice: cornice, ritratto: ritratto, dimensione: 86, vivo: true),
+          Builder(builder: (c) => AvatarCornice(cornice: cornice, ritratto: ritratto, dimensione: 86,
+              vivo: !MediaQuery.disableAnimationsOf(c))),
           const SizedBox(width: 14),
           Expanded(child: Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'), style: serif(21))),
         ]),
@@ -269,14 +270,17 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
     }
     applicaAspetto(pr);
     await pr.salva();
-    setState(() {});
+    if (mounted) setState(() {});
   }
 
-  Widget _riga(List<Widget> figli) => SizedBox(
+  Widget _riga<T>(List<T> elementi, Widget Function(T) crea) => SizedBox(
         height: 90 + MediaQuery.textScalerOf(context).scale(80),
-        child: ListView(scrollDirection: Axis.horizontal, children: [
-          for (final f in figli) Padding(padding: const EdgeInsets.only(right: 10), child: f),
-        ]),
+        child: ListView.builder(
+          scrollDirection: Axis.horizontal,
+          itemCount: elementi.length,
+          itemBuilder: (_, i) => Padding(
+              padding: const EdgeInsets.only(right: 10), child: crea(elementi[i])),
+        ),
       );
 
   String _stato(String id, int prezzo, bool inUso) => inUso
@@ -378,16 +382,21 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
             ]),
           ),
           const SizedBox(width: 8),
-          GestureDetector(
-            onTap: onTap,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                color: const Color(0xFF2A2260),
-                border: Border.all(color: const Color(0xFF4E4392)),
+          Semantics(
+            button: true, excludeSemantics: true, onTap: onTap,
+            label: "$titolo · ${tr('Acquista · {costo} monete', {'costo': prezzo})}",
+            child: GestureDetector(
+              onTap: onTap,
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  color: const Color(0xFF2A2260),
+                  border: Border.all(color: const Color(0xFF4E4392)),
+                ),
+                child: Monete(prezzo, dimensione: 14),
               ),
-              child: Monete(prezzo, dimensione: 14),
             ),
           ),
         ]),
@@ -569,12 +578,10 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                 if (_reparto == 2) ...[
                 SkinPersonaggi(pr: pr, cambiato: () => setState(() {})),
                 _sezione(tr('Skin dell\'orbe')),
-                _riga([
-                  for (final k in SkinOrbe.tutte)
-                    _Oggetto(
+                _riga(SkinOrbe.tutte, (k) => _Oggetto(
                       anteprima: k.id == 'classico'
                           ? ClipOval(child: Image.asset(k.trama, width: 70, height: 70, fit: BoxFit.cover))
-                          : Image.asset(k.immagine, width: 80, height: 70, fit: BoxFit.contain),
+                          : Image.asset(k.immagine, cacheWidth: (80 * MediaQuery.devicePixelRatioOf(context)).ceil(), width: 80, height: 70, fit: BoxFit.contain),
                       nome: k.nome,
                       stato: _stato(k.id, k.prezzo, pr.skin == k.id),
                       prezzo: !pr.posseduti.contains(k.id) && k.prezzo > 0,
@@ -584,12 +591,9 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                         prezzo: k.prezzo > 0 && !pr.posseduti.contains(k.id) ? k.prezzo : null,
                         usa: () => _aspetto(k.id, k.prezzo, tr('Skin {nome}', {'nome': k.nome}), () => pr.skin = k.id),
                       ),
-                    ),
-                ]),
+                    )),
                 _sezione(tr('Sfondi')),
-                _riga([
-                  for (final f in SfondoGioco.tutti)
-                    _Oggetto(
+                _riga(SfondoGioco.tutti, (f) => _Oggetto(
                       anteprima: ClipRRect(
                           borderRadius: BorderRadius.circular(10), child: Image.asset(f.anteprima, width: 52, height: 76, fit: BoxFit.cover)),
                       nome: f.nome,
@@ -601,8 +605,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                         prezzo: f.prezzo > 0 && !pr.posseduti.contains(f.id) ? f.prezzo : null,
                         usa: () => _aspetto(f.id, f.prezzo, tr('Sfondo {nome}', {'nome': f.nome}), () => pr.sfondo = f.id),
                       ),
-                    ),
-                ]),
+                    )),
                 _sezione(tr('Cornici avatar')),
                 GridView.count(
                   crossAxisCount: 3,
@@ -888,33 +891,48 @@ class _Oggetto extends StatelessWidget {
       this.rarita,
       this.coloreRarita});
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: attivo,
+        excludeSemantics: true,
+        label: [
+          nome,
+          if (rarita != null) tr(rarita!),
+          if (prezzo && int.tryParse(stato) != null)
+            trN(int.parse(stato), '{n} moneta', '{n} monete')
+          else
+            stato,
+        ].join(', '),
         onTap: onTap,
-        child: Container(
-          width: 108,
-          padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
-          decoration: BoxDecoration(
-            color: const Color(0xFF1B1738),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: attivo ? kOro : (coloreRarita ?? const Color(0xFF3F3578)).withValues(alpha: attivo ? 1 : .55)),
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [(coloreRarita ?? kViola).withValues(alpha: .33), const Color(0xFF231940)],
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Container(
+            width: 108,
+            padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
+            decoration: BoxDecoration(
+              color: const Color(0xFF1B1738),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: attivo ? kOro : (coloreRarita ?? const Color(0xFF3F3578)).withValues(alpha: attivo ? 1 : .55)),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [(coloreRarita ?? kViola).withValues(alpha: .33), const Color(0xFF231940)],
+              ),
             ),
+            child: Column(children: [
+              anteprima,
+              const Spacer(),
+              if (rarita != null)
+                FittedBox(fit: BoxFit.scaleDown, child: Text(tr(rarita!).toUpperCase(), maxLines: 1,
+                    style: TextStyle(color: coloreRarita, fontSize: Scala.minima, letterSpacing: 1.2, fontWeight: FontWeight.w800))),
+              Text(nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 13)),
+              const SizedBox(height: 4),
+              prezzo
+                  ? Monete(int.tryParse(stato) ?? 0, dimensione: 13)
+                  : Text(stato, style: TextStyle(color: attivo ? kOro : kCiano, fontSize: 13, fontWeight: FontWeight.w600)),
+            ]),
           ),
-          child: Column(children: [
-            anteprima,
-            const Spacer(),
-            if (rarita != null)
-              FittedBox(fit: BoxFit.scaleDown, child: Text(tr(rarita!).toUpperCase(), maxLines: 1,
-                  style: TextStyle(color: coloreRarita, fontSize: Scala.minima, letterSpacing: 1.2, fontWeight: FontWeight.w800))),
-            Text(nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 13)),
-            const SizedBox(height: 4),
-            prezzo
-                ? Monete(int.tryParse(stato) ?? 0, dimensione: 13)
-                : Text(stato, style: TextStyle(color: attivo ? kOro : kCiano, fontSize: 13, fontWeight: FontWeight.w600)),
-          ]),
         ),
       );
 }
@@ -936,7 +954,14 @@ class Intestazione extends StatelessWidget {
           child: ParoleIntere(titolo, righe: 2, allineamento: TextAlign.start,
             stile: serif(21, spacing: .025)))),
         Padding(padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Monete(gioco.progressi.monete, dimensione: 15)),
+          child: Tooltip(
+            message: trN(gioco.progressi.monete, '{n} moneta', '{n} monete'),
+            child: ExcludeSemantics(child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .35),
+              child: FittedBox(fit: BoxFit.scaleDown,
+                  child: Monete(gioco.progressi.monete, dimensione: 15)),
+            )),
+          )),
       ]),
     ),
   );

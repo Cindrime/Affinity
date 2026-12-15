@@ -59,13 +59,13 @@ final _approvati = {
 
 const _lingue = ['en', 'es', 'pt', 'fr', 'de'];
 
-/// Parole vicine che un giocatore direbbe: per «bicchiere» (prima parola) e per «chiave» (Daily del 7/12).
+/// Parole vicine che un giocatore direbbe: per «spiaggia» (prima parola) e per «chiave» (Daily del 7/12).
 const _vicine = {
-  'en': ('cup', 'lock'),
-  'es': ('taza', 'cerradura'),
-  'pt': ('xícara', 'fechadura'),
-  'fr': ('tasse', 'serrure'),
-  'de': ('tasse', 'schloss'),
+  'en': ('sand', 'lock'),
+  'es': ('arena', 'cerradura'),
+  'pt': ('areia', 'fechadura'),
+  'fr': ('sable', 'serrure'),
+  'de': ('sand', 'schloss'),
 };
 
 void main() {
@@ -135,17 +135,22 @@ void main() {
       expect(find.byKey(const ValueKey('porta-motore')), findsNothing);
 
       // 2) intro: «La prima parola» nella lingua del giocatore, giocata con la tastiera del gioco
-      final intro = g.prossimoSolo ?? primoEnigma.inLingua(l);
+      final ospite = find.text(tr('Entra come ospite'));
+      await tester.ensureVisible(ospite);
+      await tester.tap(ospite);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      final intro = primoEnigma.inLingua(l);
       expect(intro.lingua, l);
       final italiana = intro.parolaItaliana, soluzione = intro.parola;
-      expect(find.text(intro.indizi.first), findsOneWidget, reason: 'indizio nella lingua $l');
+      expect(find.text(intro.indizi[intro.indizi.length - 2]), findsOneWidget, reason: 'indizio nella lingua $l');
       _controllaTastiera(l);
       if (!g.sasd.conosce(italiana)) {
         await _scrivi(tester, italiana);
         expect(find.text(tr('Questa parola manca dal dizionario. Provane un’altra.')), findsOneWidget,
             reason: '«$italiana» è italiana: in $l non vale');
       }
-      expect(italiana, 'bicchiere');
+      expect(italiana, 'spiaggia');
       final vicina = _vicine[l]!.$1;
       await _scrivi(tester, vicina);
       final pVicina = g.sasd.valuta(intro, vicina).percentuale!;
@@ -153,7 +158,8 @@ void main() {
       expect(find.textContaining(vicina), findsWidgets);
       await _foto(tester, '${l}_1_intro_tentativo');
       await _scrivi(tester, soluzione);
-      expect(find.text(tr('La parola è «{parola}».', {'parola': soluzione})), findsOneWidget);
+      expect(find.text(tr('Bravissimo! «{parola}» trovata in {n} tentativi. Ogni giorno c’è una parola nuova da scoprire.',
+          {'parola': soluzione, 'n': 2})), findsOneWidget);
       await _foto(tester, '${l}_2_intro_risolta');
 
       // 3) Daily: il server dà «matita» solo in italiano → si gioca il Daily del catalogo, tradotto

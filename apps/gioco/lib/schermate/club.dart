@@ -1,3 +1,4 @@
+import '../widget/stato_vuoto.dart';
 import '../servizi/disponibilita_aethra.dart';
 import 'benvenuto.dart' show InvitoAccount;
 import '../widget/scena_destinazione.dart';
@@ -33,6 +34,20 @@ Map<String, dynamic>? clubSalvato(Gioco g) {
   }
 }
 
+/// Il server traduce il rifiuto e inserisce il limite configurato.
+/// Non ricavarlo dal numero di giocatori mostrato sul telefono.
+SnackBar avvisoIscrizione(String messaggio, {required bool amici}) => SnackBar(
+  duration: const Duration(seconds: 7),
+  showCloseIcon: true,
+  backgroundColor: const Color(0xFF5A1F2A),
+  content: Row(children: [
+    Icon(amici ? Icons.person_add_disabled : Icons.groups_outlined, color: Colors.white),
+    const SizedBox(width: 10),
+    Expanded(child: Text(messaggio.trim().isEmpty ? tr('Errore del server.') : messaggio.trim(),
+        style: const TextStyle(color: Colors.white))),
+  ]),
+);
+
 void _avviso(BuildContext context, String t) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
 
 class SchermataClub extends StatefulWidget {
@@ -50,6 +65,9 @@ class _SchermataClubState extends State<SchermataClub> {
   bool _occupato = false;
   bool _sempre = false;
   String? _chiusuraAppenaVista;
+  int _ricerca = 0;
+  bool _inRicerca = false;
+  String? _erroreRicerca;
   List<Map<String, dynamic>>? _risultati;
   final _nome = TextEditingController(), _sigla = TextEditingController(), _cerca = TextEditingController();
 
@@ -103,7 +121,11 @@ class _SchermataClubState extends State<SchermataClub> {
     if (!mounted) return null;
     setState(() => _occupato = false);
     if (e != null) {
-      _avviso(context, e);
+      if (const {'club-entra', 'club-accetta', 'club-fusione', 'club-fusione-rispondi'}.contains(rotta)) {
+        ScaffoldMessenger.of(context).showSnackBar(avvisoIscrizione(e, amici: false));
+      } else {
+        _avviso(context, e);
+      }
       return null;
     }
     if (j != null && j.containsKey('classifica')) {
@@ -173,12 +195,15 @@ class _SchermataClubState extends State<SchermataClub> {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF1C1838),
+        scrollable: true,
         title: Text(titolo, style: serif(20)),
         content: TextField(
           controller: t,
           autofocus: true,
           maxLength: max,
           maxLines: righe,
+          textInputAction: righe == 1 ? TextInputAction.done : TextInputAction.newline,
+          onSubmitted: righe == 1 ? (_) => FocusScope.of(c).unfocus() : null,
           style: const TextStyle(color: kTesto),
           decoration: InputDecoration(hintText: suggerimento, hintStyle: const TextStyle(color: kSmorto)),
         ),
@@ -195,11 +220,13 @@ class _SchermataClubState extends State<SchermataClub> {
   Future<void> _nuovoIndovinello() async {
     final parola = TextEditingController(), i1 = TextEditingController(), i2 = TextEditingController(), i3 = TextEditingController();
     Widget campo(TextEditingController t, String h) => TextField(
-        controller: t, maxLength: 20, style: const TextStyle(color: kTesto), decoration: InputDecoration(hintText: h, counterText: '', hintStyle: const TextStyle(color: kSmorto)));
+        controller: t, textInputAction: t == i3 ? TextInputAction.done : TextInputAction.next,
+        maxLength: 20, style: const TextStyle(color: kTesto), decoration: InputDecoration(hintText: h, counterText: '', hintStyle: const TextStyle(color: kSmorto)));
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF1C1838),
+        scrollable: true,
         title: Text(tr('Nuovo indovinello'), style: serif(20)),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(tr('Scegli una parola e 3 indizi: gli altri membri hanno 5 tentativi.'), style: TextStyle(color: kSmorto, fontSize: 13)),
@@ -391,7 +418,7 @@ class _SchermataClubState extends State<SchermataClub> {
             shape: BoxShape.circle, border: Border.all(color: kOro),
             image: DecorationImage(image: AssetImage(kImgArte('castello')), fit: BoxFit.cover,
               colorFilter: const ColorFilter.mode(Color(0x66301645), BlendMode.srcATop))),
-            child: Stemma(dati: c['stemma'] as Map?, dimensione: 46, animato: acq.contains('stemma_animato'))),
+            child: Stemma(dati: c['stemma'] as Map?, dimensione: 46, animato: !MediaQuery.disableAnimationsOf(context) && acq.contains('stemma_animato'))),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -433,7 +460,7 @@ class _SchermataClubState extends State<SchermataClub> {
           : servono == 0 ? tr('Gioca insieme al club') : mancano == 1 ? tr('Manca una stella') : tr('Mancano {mancano} stelle', {'mancano': mancano}), style: serif(20, color: kOroChiaro)),
       FiguraAtlante(identita: '${c['nome']} · ${en?['giorno'] ?? en?['id'] ?? ''}', altezza: 100,
         accese: [for (var i = 0; i < quanti; i++) i < risolti], chiusa: en?['bonus'] == true,
-        animaChiusura: en?['chiusaDaMe'] == true && _chiusuraAppenaVista != null && _chiusuraAppenaVista == en?['giorno'],
+        animaChiusura: !MediaQuery.disableAnimationsOf(context) && en?['chiusaDaMe'] == true && _chiusuraAppenaVista != null && _chiusuraAppenaVista == en?['giorno'],
         etichette: List.generate(quanti, etichetta),
         toccaStella: (i) => _avviso(context, etichetta(i))),
       Text(tr("{testo} · Obiettivo {servono}", {'testo': risolti == 1 ? tr('1 contributo') : '$risolti contributi', 'servono': servono}), style: const TextStyle(color: kSmorto)),
@@ -714,8 +741,10 @@ class _SchermataClubState extends State<SchermataClub> {
                 }
               }),
       Text(tr('Hai {gettoni} gettoni indizio.', {'gettoni': g.progressi.gettoni}), style: const TextStyle(color: kSmorto, fontSize: 12)),
-      _titolo(tr('Indovinelli tra membri'), destra: TextButton(onPressed: _nuovoIndovinello, child: Text(tr('Crea'), style: TextStyle(color: kOroChiaro)))),
-      if (indov.isEmpty) Text(tr('Nessun indovinello: creane uno con una parola e 3 indizi.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
+      _titolo(tr('Indovinelli tra membri'), destra: indov.isEmpty ? null : TextButton(onPressed: _nuovoIndovinello, child: Text(tr('Crea'), style: TextStyle(color: kOroChiaro)))),
+      if (indov.isEmpty) StatoVuoto(arte: 'castello',
+        frase: tr('Nessun indovinello: creane uno con una parola e 3 indizi.'),
+        azione: tr('Crea'), onTap: _nuovoIndovinello),
       for (final x in indov.reversed)
         _riga(Icons.quiz_outlined, tr('Di @{autore}: {indizi}', {'autore': x['autore'], 'indizi': (x['indizi'] as List).join(' · ')}),
             destra: x['mio'] == true ? tr('tuo · {risolti} risolti', {'risolti': x['risolti']}) : x['risolto'] == true ? tr('risolto ✓') : (x['tentativi'] as num) >= 5 ? 'finiti' : tr('Prova'),
@@ -727,7 +756,7 @@ class _SchermataClubState extends State<SchermataClub> {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(width: 62, child: Text(_giorno(x['t'].toString()), style: const TextStyle(color: kSmorto, fontSize: 11.5))),
+            SizedBox(width: 88, child: Text(_giorno(x['t'].toString()), style: const TextStyle(color: kSmorto, fontSize: 11.5))),
             Expanded(child: Text(x['testo'].toString(), style: const TextStyle(color: kTesto, fontSize: 13.5))),
           ]),
         ),
@@ -737,7 +766,10 @@ class _SchermataClubState extends State<SchermataClub> {
   String _giorno(String iso) {
     final d = DateTime.tryParse(iso)?.toLocal();
     if (d == null) return '';
-    return '${d.day}/${d.month} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+    final formati = MaterialLocalizations.of(context);
+    final ora = formati.formatTimeOfDay(TimeOfDay.fromDateTime(d),
+        alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context));
+    return '${formati.formatShortMonthDay(d)}\n$ora';
   }
 
   List<Widget> _sezioneNegozio(Map<String, dynamic> c) {
@@ -846,6 +878,7 @@ class _SchermataClubState extends State<SchermataClub> {
         Expanded(
           child: TextField(
             controller: _cerca,
+            textInputAction: TextInputAction.search,
             style: const TextStyle(color: kTesto),
             decoration: InputDecoration(
                 hintText: tr('Nome o sigla'), isDense: true, filled: true, fillColor: const Color(0xFF15122C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
@@ -859,7 +892,12 @@ class _SchermataClubState extends State<SchermataClub> {
         FilterChip(label: Text(tr('Con posti liberi'), style: const TextStyle(fontFamily: 'AffinitySans')), selected: _filtri.contains('posti'), onSelected: (v) => _filtro('posti', v)),
         FilterChip(label: Text(tr('Livello 5+'), style: const TextStyle(fontFamily: 'AffinitySans')), selected: _filtri.contains('livello'), onSelected: (v) => _filtro('livello', v)),
       ]),
-      _titolo(_risultati == null ? tr('Classifica dei club') : tr('Risultati')),
+      if (_inRicerca)
+        Semantics(liveRegion: true, child: Text(tr('Caricamento…')))
+      else if (_erroreRicerca != null)
+        ErroreCaricamento(_erroreRicerca!, riprova: _cercaClub)
+      else
+        _titolo(_risultati == null ? tr('Classifica dei club') : "${tr('Risultati')} (${lista.length})"),
       for (final (i, x) in lista.take(50).indexed)
         InkWell(
           onTap: c != null ? null : () => _fai('club-entra', {'nome': x['nome']}).then((j) {
@@ -893,11 +931,22 @@ class _SchermataClubState extends State<SchermataClub> {
   }
 
   Future<void> _cercaClub() async {
-    if (_cerca.text.trim().isEmpty && _filtri.isEmpty) return setState(() => _risultati = null);
+    final richiesta = ++_ricerca;
+    final sessione = g.account.token;
+    setState(() {
+      _erroreRicerca = null;
+      _inRicerca = _cerca.text.trim().isNotEmpty || _filtri.isNotEmpty;
+      _risultati = _inRicerca ? [] : null;
+    });
+    if (!_inRicerca) return;
     final (j, e) = await g.account.acc('club-cerca',
         {'testo': _cerca.text.trim(), 'aperti': _filtri.contains('aperti'), 'posti': _filtri.contains('posti'), if (_filtri.contains('livello')) 'livello': 5});
-    if (!mounted || e != null) return;
-    setState(() => _risultati = [for (final x in j!['risultati'] as List? ?? const []) Map<String, dynamic>.from(x as Map)]);
+    if (!mounted || richiesta != _ricerca || sessione != g.account.token) return;
+    setState(() {
+      _inRicerca = false;
+      _erroreRicerca = e;
+      _risultati = [for (final x in (j?['risultati'] as List? ?? const []).whereType<Map>()) Map<String, dynamic>.from(x)];
+    });
   }
 
   // ---------------------------------------------------------------- senza club
@@ -910,7 +959,7 @@ class _SchermataClubState extends State<SchermataClub> {
           Row(children: [
             Expanded(child: Text(tr('«{club}» (da @{da})', {'club': x['club'], 'da': x['da']}), style: const TextStyle(color: kTesto))),
             TextButton(onPressed: () => _fai('club-entra', {'nome': x['club']}), child: Text(tr('Entra'), style: TextStyle(color: Color(0xFF7BE0A0)))),
-            TextButton(onPressed: () => _fai('club-inviti-rifiuta', {'nome': x['club']}), child: const Text('No', style: TextStyle(color: kSmorto))),
+            TextButton(onPressed: () => _fai('club-inviti-rifiuta', {'nome': x['club']}), child: Text(tr('No'), style: const TextStyle(color: kSmorto))),
           ]),
       ],
       Container(
@@ -927,25 +976,20 @@ class _SchermataClubState extends State<SchermataClub> {
               tr('Fino a 30 giocatori: obiettivi di squadra, missioni, guerre, leghe e premi ogni settimana.{testo}', {'testo': _d?['primoIngresso'] == true ? tr(' Il primo club che fondi o in cui entri ti regala 50 monete.') : ''}),
               style: const TextStyle(color: kSmorto, height: 1.35)),
           const SizedBox(height: 10),
-          Row(children: [
-            Expanded(
-              flex: 3,
-              child: TextField(
-                  controller: _nome,
-                  maxLength: 24,
-                  style: const TextStyle(color: kTesto),
-                  decoration: InputDecoration(counterText: '', hintText: tr('Nome del club'), filled: true, fillColor: const Color(0xFF15122C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: TextField(
-                  controller: _sigla,
-                  maxLength: 4,
-                  textCapitalization: TextCapitalization.characters,
-                  style: const TextStyle(color: kTesto),
-                  decoration: InputDecoration(counterText: '', hintText: tr('Sigla'), filled: true, fillColor: const Color(0xFF15122C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
-            ),
-          ]),
+          TextField(
+            controller: _nome,
+            textInputAction: TextInputAction.next,
+            maxLength: 24,
+            style: const TextStyle(color: kTesto),
+            decoration: InputDecoration(counterText: '', labelText: tr('Nome del club'), filled: true, fillColor: const Color(0xFF15122C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _sigla,
+            textInputAction: TextInputAction.done,
+            maxLength: 4,
+            textCapitalization: TextCapitalization.characters,
+            style: const TextStyle(color: kTesto),
+            decoration: InputDecoration(counterText: '', labelText: tr('Sigla facoltativa (max 4)'), filled: true, fillColor: const Color(0xFF15122C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
           const SizedBox(height: 8),
           PulsanteOro(tr('Fonda'), altezza: 46, dimensione: 15, onTap: () async {
             if (await _fai('club-crea', {'nome': _nome.text.trim(), 'sigla': _sigla.text.trim()}) != null) {
@@ -964,12 +1008,12 @@ class _SchermataClubState extends State<SchermataClub> {
     final c = _c;
     // i nomi restano in italiano perché decidono la sezione: si traducono solo quando si mostrano
     final sezioni = [
-      (tr('Oggi'), Icons.today_outlined),
-      (tr('Membri'), Icons.groups_outlined),
-      (tr('Attività'), Icons.diversity_3_outlined),
-      (tr('Negozio'), Icons.storefront_outlined),
-      (tr('Classifica'), Icons.leaderboard_outlined),
-      if (_staff) (tr('Gestione'), Icons.tune),
+      ('Oggi', Icons.today_outlined),
+      ('Membri', Icons.groups_outlined),
+      ('Attività', Icons.diversity_3_outlined),
+      ('Negozio', Icons.storefront_outlined),
+      ('Classifica', Icons.leaderboard_outlined),
+      if (_staff) ('Gestione', Icons.tune),
     ];
     final s = _sezione.clamp(0, sezioni.length - 1);
     return Scaffold(

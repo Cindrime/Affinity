@@ -1,12 +1,12 @@
-import base from './bentornato.json' with {type:'json'};
+import {base_bentornato as base,soglia} from './config_giocatori_5a.js';
 const key='cfg:bentornato';
-const soglia=n=>Number.isSafeInteger(n)&&n>=1&&n<=365;
 const leggi=async st=>{
   const c=await st.get(key);
   return c?.version===base.version && soglia(c.giorni) && typeof c.attivo==='boolean'?c:base;
 };
 
 export async function alRientro(st,id,lingua,ora){
+  if(!base) return {};
   const c=await leggi(st);
   if(!c.attivo) return {};
   const k='rientro:'+id;
@@ -24,6 +24,7 @@ export async function alRientro(st,id,lingua,ora){
 export async function gestisciRientro(req,st,token){
   const u=new URL(req.url);
   if(!token || u.searchParams.get('k')!==token) return new Response(null,{status:403});
+  if(!base) return new Response(null,{status:503});
   if(req.method==='POST'){
     if(req.headers.get('origin')!==u.origin) return new Response(null,{status:403});
     const f=await req.formData().catch(()=>null);

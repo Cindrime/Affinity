@@ -1,3 +1,4 @@
+import 'ripresa_lettura.dart';
 import 'benvenuto.dart' show InvitoAccount;
 import '../widget/scena_destinazione.dart';
 import 'package:flutter/material.dart';
@@ -17,7 +18,7 @@ class SchermataLega extends StatefulWidget {
   State<SchermataLega> createState() => _SchermataLegaState();
 }
 
-class _SchermataLegaState extends State<SchermataLega> {
+class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<SchermataLega> {
   Gioco get g => widget.gioco;
   Map<String, dynamic>? _d;
   String? _errore;
@@ -28,25 +29,26 @@ class _SchermataLegaState extends State<SchermataLega> {
     _aggiorna();
   }
 
-  Future<void> _aggiorna() async {
+  Future<void> _aggiorna() => leggi(() async {
     if (widget.prova != null) {
       setState(() => _d = widget.prova);
-      return;
+      return null;
     }
-    if (!g.account.registrato) return;
+    if (!g.account.registrato) return null;
     final (j, e) = await g.account.acc('lega');
-    if (!mounted) return;
+    if (!mounted) return null;
     setState(() {
       _d = j;
       _errore = e;
     });
-  }
+    return e;
+  });
 
   @override
   Widget build(BuildContext context) {
     final d = _d;
     final membri = [for (final x in d?['membri'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
-    final premi = [for (final x in d?['premi'] as List? ?? const [150, 100, 60]) (x as num).toInt()];
+    final premi = [for (final x in d?['premi'] as List? ?? const []) (x as num).toInt()];
     final fine = DateTime.tryParse('${d?['fine']}');
     final giorni = fine == null ? null : fine.difference(DateTime.now()).inDays + 1;
     final divisione = tr('${d?['divisione'] ?? 'Bronzo'}');
@@ -95,14 +97,17 @@ class _SchermataLegaState extends State<SchermataLega> {
                         tr('Fino a 30 giocatori di livello simile. Partita trovata: da 60 punti (1 indizio) a 20; Daily +20. {testo}', {'testo': giorni == null ? '' : tr('Finisce tra {giorni} {testo}.', {'giorni': giorni, 'testo': trN(giorni, 'giorno', 'giorni')})}),
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: kSmorto, fontSize: 12.5, height: 1.35)),
-                    const SizedBox(height: 10),
-                    Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                      for (var i = 0; i < premi.length; i++)
-                        Column(children: [
-                          Text(etichettaPosizione(i + 1, Lingua.codice.value), style: serif(16)),
-                          Monete(premi[i], dimensione: 15),
-                        ]),
-                    ]),
+                    if (premi.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Text(tr('Premi'), style: serif(16, color: kOroChiaro)),
+                      Wrap(alignment: WrapAlignment.spaceEvenly, spacing: 12, runSpacing: 8, children: [
+                        for (var i = 0; i < premi.length; i++)
+                          Column(mainAxisSize: MainAxisSize.min, children: [
+                            Text(etichettaPosizione(i + 1, Lingua.codice.value), style: serif(16)),
+                            Monete(premi[i], dimensione: 15),
+                          ]),
+                      ]),
+                    ],
                   ]),
                 ),
                 const SizedBox(height: 12),
@@ -115,7 +120,7 @@ class _SchermataLegaState extends State<SchermataLega> {
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: membri[i]['io'] == true ? kOro : (i < 3 ? const Color(0x997BE0A0) : const Color(0xFF3F3578))),
                     ),
-                    child: Row(children: [
+                    child: Semantics(selected: membri[i]['io'] == true, child: Row(children: [
                       if (i < salgono)
                         Tooltip(message: tr('Zona promozione'), child: Icon(Icons.arrow_upward_rounded, size: 16, color: Color(0xFF7BE0A0)))
                       else if (scendono > 0 && i >= attivi - scendono && i < attivi)
@@ -124,11 +129,18 @@ class _SchermataLegaState extends State<SchermataLega> {
                         const SizedBox(width: 16),
                       SizedBox(width: 34, child: Text('${i + 1}', style: serif(17, spacing: 0))),
                       Expanded(
-                          child: Text('@${membri[i]['nick']}',
-                              style: TextStyle(color: kTesto, fontWeight: membri[i]['io'] == true ? FontWeight.w800 : FontWeight.w600))),
-                      Text('${trN(membri[i]['partite'] as num, '{n} partita', '{n} partite')}  ', style: const TextStyle(color: kSmorto, fontSize: 12)),
-                      Text('${membri[i]['punti']}', style: const TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w800)),
-                    ]),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('@${membri[i]['nick']}',
+                              style: TextStyle(color: kTesto, fontWeight: membri[i]['io'] == true ? FontWeight.w800 : FontWeight.w600)),
+                          Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                            if (membri[i]['partite'] is num)
+                              Text(trN(membri[i]['partite'] as num, '{n} partita', '{n} partite'),
+                                  style: const TextStyle(color: kSmorto, fontSize: 12)),
+                            Text(Lingua.numero((membri[i]['punti'] as num?) ?? 0), style: const TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w800)),
+                          ]),
+                        ]),
+                      ),
+                    ])),
                   ),
               ],
             ]),

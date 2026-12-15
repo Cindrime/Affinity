@@ -1,3 +1,4 @@
+import 'diagnostica.dart' show Diagnostica;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -44,7 +45,7 @@ class DatiAccount {
       final l = jsonDecode(p.getString('affinity-posta') ?? '[]') as List;
       final restano = [for (final x in l) if (x is Map && x['tipo'] != 'settimana') x];
       if (restano.length != l.length) await p.setString('affinity-posta', jsonEncode(restano));
-    } catch (_) {}
+    } catch (_) { Diagnostica.recuperoLocale('Aggiornamento della posta locale non riuscito'); }
     await p.remove('affinity-riepilogo');
     await p.setString(kProprietario, codiceAttuale);
   }
@@ -80,7 +81,7 @@ class DatiAccount {
             await _rimetti(p, k, scatola[k]);
           }
           if (scatola['_progressi'] is Map) suoi = Map<String, dynamic>.from(scatola['_progressi'] as Map);
-        } catch (_) {}
+        } catch (_) { Diagnostica.recuperoLocale('Ripristino dei dati locali incompleto'); }
         await p.remove('$_prefisso$nuovo');
       }
     }
@@ -106,7 +107,7 @@ class DatiAccount {
         final ids = {for (final x in suoi) if (x is Map) '${x['id']}'};
         await p.setString(k, jsonEncode([...suoi, for (final x in miei) if (x is Map && !ids.contains('${x['id']}')) x]));
         return;
-      } catch (_) {}
+      } catch (_) { Diagnostica.recuperoLocale('Unione delle caselle locali non riuscita'); }
     }
     if (v is List) {
       final l = [for (final x in v) '$x'];
@@ -143,5 +144,42 @@ class DatiAccount {
     for (final k in tutte.take(tutte.length - _maxConservati)) {
       await p.remove(k);
     }
+  }
+}
+
+/// Accetta solo i campi del contratto v1, anche dentro lo storico.
+Future<String?> esportaDatiPersonali({
+  required Future<(Map<String, dynamic>?, String?)> Function(String) leggi,
+  required bool Function() stessaSessione,
+}) async {
+  if (!stessaSessione()) return null;
+  try {
+    final (j, errore) = await leggi('esporta-dati');
+    if (!stessaSessione() || errore != null || j == null || j['version'] != 1 ||
+        j['attivo'] == false || j['errore'] != null) return null;
+    final profilo = j['profilo'], badge = j['badge'], partite = j['partite'];
+    if (profilo is! Map || badge is! Map || partite is! Map ||
+        partite['storico'] is! List || badge['posseduti'] is! List || badge['inviati'] is! List) return null;
+    Map<String, dynamic> campi(Map dati, String nomi) => {
+      for (final k in nomi.split(' '))
+        if (dati[k] is String || dati[k] is num || dati[k] is bool) k: dati[k],
+    };
+    return const JsonEncoder.withIndent('  ').convert({
+      'version': 1,
+      'profilo': campi(profilo, 'id nick nome email creato lingua provider'),
+      'badge': {
+        for (final k in ['posseduti', 'inviati']) k: [
+          for (final v in badge[k]) if (v is String && RegExp(r'^badge_[a-z0-9_]+$').hasMatch(v)) v,
+        ],
+      },
+      'partite': {
+        ...campi(partite, 'partite vittorie record punti'),
+        'storico': [
+          for (final r in partite['storico']) if (r is Map) campi(r, 'id p r i t s m q b'),
+        ],
+      },
+    });
+  } catch (_) {
+    return null;
   }
 }

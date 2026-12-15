@@ -38,8 +38,9 @@ void main() {
     // la grafica fatta a mano dentro l'app vince su quella del server
     expect(TemaFesta.scena('osservatorio', 'originale'), 'assets/grafica/temi/capodanno_home.jpg');
     expect(TemaFesta.scena('anfiteatro', 'originale'), 'assets/grafica/temi/capodanno_anfiteatro.jpg');
-    // il medaglione «solo» di Capodanno non c'è né nell'app né sul telefono: resta l'incisione di sempre
-    expect(TemaFesta.medaglione('solo'), isNull);
+    // Anche Solo ha ora un medaglione incluso nell’app.
+    expect(TemaFesta.medaglione('solo'), 'assets/grafica/temi/capodanno_medaglione_solo.png');
+    expect(TemaFesta.medaglione('inesistente'), isNull);
     expect(TemaFesta.medaglione('party'), 'assets/grafica/temi/capodanno_medaglione_party.png');
   });
 

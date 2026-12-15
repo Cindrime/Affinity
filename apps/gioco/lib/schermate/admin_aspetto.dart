@@ -1,3 +1,4 @@
+import '../servizi/lingua.dart' show tr;
 import '../widget/scritta_stile.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -72,7 +73,7 @@ Future<bool> _conferma(BuildContext context, String titolo, String testo, String
         title: Text(titolo),
         content: Text(testo),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(si)),
         ],
       ),
@@ -301,6 +302,7 @@ class _EditorImmagineState extends State<EditorImmagine> {
     final a = _anteprima;
     if (a == null) return;
     if (!await _conferma(context, 'Pubblicare?', 'Tutti i giocatori vedranno questa immagine alla prossima apertura del gioco. Potrai sempre tornare all\'originale.', 'Approva')) return;
+    if (!mounted) return;
     setState(() { _occupato = true; _stato = 'Pubblico…'; });
     final (j, e) = await _post(widget.gioco, 'aspetto-approva',
         {'tipo': 'immagine', 'chiave': widget.percorso, 'immagine': base64Encode(a), 'prompt': _prompt.text.trim()});
@@ -312,6 +314,7 @@ class _EditorImmagineState extends State<EditorImmagine> {
 
   Future<void> _ripristina() async {
     if (!await _conferma(context, 'Tornare all\'originale?', 'Tutti i giocatori rivedranno l\'immagine originale del gioco.', 'Ripristina')) return;
+    if (!mounted) return;
     setState(() => _occupato = true);
     final (j, e) = await _post(widget.gioco, 'aspetto-ripristina', {'tipo': 'immagine', 'chiave': widget.percorso});
     if (j?['manifesto'] is Map) await AspettoRemoto.applica(Map<String, dynamic>.from(j!['manifesto'] as Map));
@@ -513,6 +516,7 @@ class _EditorScrittaState extends State<EditorScritta> {
     final t = _finale.text.trim();
     if (t.isEmpty || t.length > widget.voce.max) return _avviso(context, 'La scritta deve avere da 1 a ${widget.voce.max} caratteri.');
     if (!await _conferma(context, 'Pubblicare?', '«$t»${_stile != null ? ' con lo stile «${_stile!['nome']}»' : ''} comparirà a tutti i giocatori alla prossima apertura del gioco.', 'Approva')) return;
+    if (!mounted) return;
     setState(() => _occupato = true);
     final (j, e) = await _post(widget.gioco, 'aspetto-approva', {'tipo': 'scritta', 'chiave': widget.voce.chiave, 'testo': t, 'prompt': _prompt.text.trim(), if (_stile != null) 'stile': _stile});
     if (j?['manifesto'] is Map) await AspettoRemoto.applica(Map<String, dynamic>.from(j!['manifesto'] as Map));
@@ -523,6 +527,7 @@ class _EditorScrittaState extends State<EditorScritta> {
 
   Future<void> _ripristina() async {
     if (!await _conferma(context, 'Tornare all\'originale?', 'Tutti i giocatori rivedranno «${widget.voce.originale}».', 'Ripristina')) return;
+    if (!mounted) return;
     setState(() => _occupato = true);
     final (j, e) = await _post(widget.gioco, 'aspetto-ripristina', {'tipo': 'scritta', 'chiave': widget.voce.chiave});
     if (j?['manifesto'] is Map) await AspettoRemoto.applica(Map<String, dynamic>.from(j!['manifesto'] as Map));
@@ -643,12 +648,14 @@ class _RegistroState extends State<_Registro> {
 
   @override
   Widget build(BuildContext context) {
-    if (_errore != null) return Center(child: Text(_errore!, style: const TextStyle(color: kSmorto)));
+    if (_errore != null) return ListView(padding: const EdgeInsets.all(14), children: [
+      ErroreCaricamento(_errore!, riprova: _carica),
+    ]);
     final v = _voci;
     if (v == null) return const Center(child: CircularProgressIndicator());
     return RefreshIndicator(
       onRefresh: _carica,
-      child: ListView(padding: const EdgeInsets.all(14), children: [
+      child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(14), children: [
         if (v.isEmpty) const Text('Ancora nessuna modifica.', style: TextStyle(color: kSmorto)),
         for (final x in v)
           ListTile(
@@ -760,7 +767,7 @@ class _EditorRegoleState extends State<_EditorRegole> {
         TextField(controller: _valore, decoration: InputDecoration(labelText: _frase ? 'Come deve comparire' : 'Valore (120, true, false, "testo")')),
         const SizedBox(height: 8),
         Row(children: [
-          FilledButton(onPressed: _salva, child: const Text('Salva')),
+          FilledButton(onPressed: _salva, child: Text(tr('Salva'))),
           const SizedBox(width: 8),
           OutlinedButton(onPressed: () => _salva(togli: true), child: const Text('Togli')),
         ]),

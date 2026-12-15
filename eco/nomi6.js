@@ -1,4 +1,6 @@
-import dati from './nomi6.json' with {type:'json'};
+import fileNomi from './nomi6.json' with {type:'json'};
+import {leggiNomi} from './regole_profilo_5a.js';
+const dati=leggiNomi(fileNomi);
 const vietate=new Set(Object.values(dati.vietate).flat());
 export function valido(nome,eccezioni=[]){
   if(typeof nome!=='string'||nome.length>512) return false;

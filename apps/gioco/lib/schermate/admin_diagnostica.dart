@@ -29,7 +29,7 @@ class RiquadroAdmin extends StatelessWidget {
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: Text(titolo, style: serif(19))),
+            Expanded(child: Semantics(header: true, child: Text(titolo, style: serif(19)))),
             if (destra != null) destra!,
           ]),
           if (nota != null) ...[
@@ -136,7 +136,7 @@ class ColpoDOcchio extends StatelessWidget {
             ),
             child: Text(_parola(e),
                 textAlign: TextAlign.center,
-                style: TextStyle(color: _colore(e), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .8)),
+                style: TextStyle(color: _colore(e), fontSize: Scala.minima, fontWeight: FontWeight.w900, letterSpacing: .8)),
           ),
           const SizedBox(width: 10),
           Expanded(child: Text(testo, style: const TextStyle(color: kTesto, fontSize: 14, height: 1.3))),
@@ -153,6 +153,8 @@ class ColpoDOcchio extends StatelessWidget {
           ? 'Con meno di 10 installazioni le percentuali cambiano troppo da un giorno all’altro: le leggiamo come «pochi dati».'
           : 'Verde = va bene, giallo = da tenere d’occhio, rosso = da sistemare.',
       children: [
+        if (s == null && e == null && i == null)
+          const Text('Dati non disponibili. Aggiorna la diagnostica per riprovare.', style: TextStyle(color: kTesto)),
         if (s != null) _riga(s == 0 ? Esito.bene : Esito.attenzione, s == 0 ? 'Nessuna segnalazione da guardare' : '$s segnalazioni dei giocatori da guardare'),
         if (e != null)
           _riga(e == 0 ? Esito.bene : Esito.male,
@@ -259,7 +261,7 @@ class PannelloNuoviGiocatori extends StatelessWidget {
                 child: Text(x,
                     textAlign: k == 0 ? TextAlign.left : TextAlign.center,
                     style: testa
-                        ? const TextStyle(color: kOro, fontSize: 10.5, fontWeight: FontWeight.w800, height: 1.15)
+                        ? const TextStyle(color: kOro, fontSize: Scala.minima, fontWeight: FontWeight.w800, height: 1.15)
                         : TextStyle(color: x == '—' ? kSmorto.withValues(alpha: .6) : kTesto, fontSize: 13, fontFeatures: const [FontFeature.tabularFigures()])),
               ),
           ],

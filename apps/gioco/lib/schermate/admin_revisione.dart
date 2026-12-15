@@ -70,17 +70,12 @@ class _SemaforoEnigma extends StatelessWidget {
         Row(children: [
           _Pallino(colore),
           const SizedBox(width: 8),
-          Expanded(child: Text(titolo, style: TextStyle(color: _tinta(colore), fontWeight: FontWeight.w800, fontSize: 13.5))),
+          Expanded(child: Semantics(header: true, child: Text(titolo, style: TextStyle(color: _tinta(colore), fontWeight: FontWeight.w800, fontSize: 13.5)))),
         ]),
-        for (final m in motivi.take(6))
+        for (final m in motivi)
           Padding(
             padding: const EdgeInsets.only(left: 20, top: 3),
             child: Text('• $m', style: const TextStyle(color: kTesto, fontSize: 12.5, height: 1.3)),
-          ),
-        if (motivi.length > 6)
-          Padding(
-            padding: const EdgeInsets.only(left: 20, top: 3),
-            child: Text('…e altri ${motivi.length - 6}', style: const TextStyle(color: kSmorto, fontSize: 12)),
           ),
         if (colore == 'verde')
           const Padding(

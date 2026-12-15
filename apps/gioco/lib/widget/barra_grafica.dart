@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show OrdinalSortKey;
 
 /// Una voce della barra in basso: icona normale e attiva (assets/grafica/icone/I1–I8) e nome (per VoiceOver e tocco lungo).
 class VoceBarra {
   final String icona, iconaAttiva, titolo;
   final VoidCallback onTap;
   final bool attiva;
-  const VoceBarra({required this.icona, required this.iconaAttiva, required this.titolo, required this.onTap, this.attiva = false});
+  final int conteggio;
+  const VoceBarra({required this.icona, required this.iconaAttiva, required this.titolo, required this.onTap, this.attiva = false, this.conteggio = 0});
 }
 
 /// Barra in basso con la grafica nuova (targa K12 a 4 voci, K13 con il cammeo al centro a 5 voci).
@@ -25,7 +27,7 @@ class BarraInferiore extends StatelessWidget {
   /// Altezza totale occupata dalla barra: serve alla pagina per lasciarle lo spazio sotto il contenuto.
   static double altezza(BuildContext context, {required bool cinque}) {
     final mq = MediaQuery.of(context);
-    return mq.size.width / (cinque ? _rapportoCinque : _rapportoQuattro) + mq.padding.bottom * .6;
+    return mq.size.width / (cinque ? _rapportoCinque : _rapportoQuattro) + mq.padding.bottom;
   }
 
   // Riquadri interni delle due targhe, misurati sui pixel delle immagini (pixel della targa / misura della targa).
@@ -41,7 +43,8 @@ class BarraInferiore extends StatelessWidget {
   /// Solo l'icona, centrata nello scomparto: le scritte non ci stavano dentro la cornice (si leggono con VoiceOver).
   /// La voce attiva usa l'icona dorata.
   Widget _voce(VoceBarra v, double lato) => Semantics(
-    button: true, selected: v.attiva, label: v.titolo, excludeSemantics: true,
+    button: true, selected: v.attiva, label: v.titolo, onTap: v.onTap,
+    value: v.conteggio > 0 ? v.conteggio.toString() : null, excludeSemantics: true,
     child: Tooltip(
       message: v.titolo,
       child: Material(
@@ -49,7 +52,12 @@ class BarraInferiore extends StatelessWidget {
         child: InkWell(
           onTap: v.onTap,
           borderRadius: BorderRadius.circular(14),
-          child: Center(child: Image.asset(v.attiva ? v.iconaAttiva : v.icona, width: lato, height: lato, fit: BoxFit.contain)),
+          child: Stack(alignment: Alignment.center, children: [
+            Image.asset(v.attiva ? v.iconaAttiva : v.icona, width: lato, height: lato, fit: BoxFit.contain),
+            if (v.conteggio > 0)
+              Positioned(top: 0, right: 0, child: Badge.count(count: v.conteggio, maxCount: 99,
+                backgroundColor: const Color(0xFFA01435), textColor: Colors.white)),
+          ]),
         ),
       ),
     ),
@@ -62,8 +70,9 @@ class BarraInferiore extends StatelessWidget {
     final sotto = MediaQuery.of(context).padding.bottom;
     // niente fondo scuro: sotto la targa si vede lo sfondo della pagina (la pagina lascia lo spazio con altezza())
     return Padding(
-        padding: EdgeInsets.only(bottom: sotto * .6),
+        padding: EdgeInsets.only(bottom: sotto),
         child: LayoutBuilder(builder: (context, c) {
+          if (voci.isEmpty) return const SizedBox.shrink();
           final w = c.maxWidth;
           final h = w / rapporto;
           final alto = h * (cinque ? _altoCinque : _altoQuattro);
@@ -82,22 +91,45 @@ class BarraInferiore extends StatelessWidget {
           final larghezzaMin = scomparti.map((s) => (s[1] - s[0]) * w).reduce((x, y) => x < y ? x : y);
           // icona grande quanto lo permette il riquadro (un po' di respiro sopra e sotto), mai oltre 40 punti
           final lato = [(basso - alto) * .86, larghezzaMin * .7, 40.0].reduce((x, y) => x < y ? x : y);
+          // Estendi il tocco attorno all’icona senza spostare la grafica.
+          // I confini a metà fra i centri evitano che due voci si sovrappongano.
+          final centri = [for (final s in scomparti) (s.first + s.last) * w / 2];
+          double latoTocco(int i) {
+            final distanze = [
+              if (i > 0) centri[i] - centri[i - 1],
+              if (i + 1 < centri.length) centri[i + 1] - centri[i],
+              if (cinque) (centri[i] - _cammeo.center.dx * w).abs(),
+              2 * centri[i], 2 * (w - centri[i]),
+            ];
+            return distanze.reduce((a, b) => a < b ? a : b);
+          }
+          final altezzaTocco = (basso - alto).clamp(44.0, double.infinity);
+          final centroW = (_cammeo.width * w).clamp(44.0, double.infinity);
+          final centroH = (_cammeo.height * h).clamp(44.0, double.infinity);
+          Widget ordinata(double x, Widget child) => FocusTraversalOrder(
+            order: NumericFocusOrder(x),
+            child: Semantics(sortKey: OrdinalSortKey(x), child: child),
+          );
           return SizedBox(
             width: w, height: h,
-            child: Stack(children: [
-              Positioned.fill(child: Image.asset(cinque ? percorsoCinque : percorsoQuattro, fit: BoxFit.fill)),
-              for (var i = 0; i < voci.length; i++)
-                Positioned(
-                  left: scomparti[i][0] * w, width: (scomparti[i][1] - scomparti[i][0]) * w,
-                  top: alto, height: basso - alto,
-                  child: _voce(voci[i], lato),
-                ),
-              if (cinque)
-                Positioned(
-                  left: _cammeo.left * w, top: _cammeo.top * h, width: _cammeo.width * w, height: _cammeo.height * h,
-                  child: Center(child: centro),
-                ),
-            ]),
+            child: FocusTraversalGroup(
+              policy: OrderedTraversalPolicy(),
+              child: Stack(children: [
+                Positioned.fill(child: Image.asset(cinque ? percorsoCinque : percorsoQuattro, fit: BoxFit.fill)),
+                for (var i = 0; i < voci.length; i++)
+                  Positioned(
+                    left: centri[i] - latoTocco(i) / 2, width: latoTocco(i),
+                    top: (alto + basso - altezzaTocco) / 2, height: altezzaTocco,
+                    child: ordinata(centri[i], _voce(voci[i], lato)),
+                  ),
+                if (cinque)
+                  Positioned(
+                    left: _cammeo.center.dx * w - centroW / 2, top: _cammeo.center.dy * h - centroH / 2,
+                    width: centroW, height: centroH,
+                    child: ordinata(_cammeo.center.dx * w, Center(child: centro)),
+                  ),
+              ]),
+            ),
           );
         }),
     );

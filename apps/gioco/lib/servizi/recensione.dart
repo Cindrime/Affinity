@@ -14,6 +14,9 @@ import '../versione.dart';
 /// quindi il giocatore non viene mai disturbato in partita né più spesso di così.
 class Recensione {
   Recensione._();
+  // Stesso identificativo di APP_STORE_PREDEFINITO in eco/imbuto.js.
+  // Su Android il plugin usa il nome del pacchetto installato.
+  static Future<void> apriNegozio() => InAppReview.instance.openStoreListing(appStoreId: "6844633164");
 
   static const vittorieMinime = 3;
   static const serieMinima = 3;

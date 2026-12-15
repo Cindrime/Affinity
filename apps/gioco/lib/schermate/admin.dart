@@ -1,3 +1,4 @@
+import '../servizi/lingua.dart' show tr;
 import 'progetto_avventura.dart';
 import 'admin_aspetto.dart';
 import 'admin_copertine.dart';
@@ -26,6 +27,7 @@ import '../widget/avatar.dart';
 
 part 'admin_revisione.dart';
 part 'admin_interruttori.dart';
+part 'admin_registro.dart';
 
 /// Pannello admin (solo account con il ruolo admin):
 /// revisione degli enigmi creati da Surrexi e regali ai giocatori.
@@ -100,6 +102,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
   // ---- numerini (dicembre 2026): quante cose aspettano l'admin in ogni sezione, come i pallini rossi delle app
   static const _visteErrori = 'admin_errori_visti';
   Map<String, dynamic>? _num;
+  bool _erroreNumeri = false;
 
   @override
   void initState() {
@@ -114,7 +117,10 @@ class _SchermataAdminState extends State<SchermataAdmin> {
     }
     final dal = widget.gioco.prefs.getString(_visteErrori);
     final (j, _) = await widget.gioco.account.gestione('numerini${dal == null ? '' : '?errori_dal=${Uri.encodeQueryComponent(dal)}'}');
-    if (mounted && j != null) setState(() => _num = j);
+    if (mounted) setState(() {
+      _erroreNumeri = j == null;
+      if (j != null) _num = j;
+    });
   }
 
   int _n(String k) => (_num?[k] as num?)?.toInt() ?? 0;
@@ -327,12 +333,12 @@ class _SchermataAdminState extends State<SchermataAdmin> {
         Padding(
           padding: const EdgeInsets.fromLTRB(8, 3, 16, 6),
           child: TestataScena(arte: 'neurale', child: Row(children: [
-            IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
+            IconButton(tooltip: 'Indietro', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
             const Icon(Icons.admin_panel_settings_rounded, color: kOro, size: 22),
             const SizedBox(width: 8),
             Expanded(child: Text(widget.dettaglio ? _nomi[indice] : 'Centro di controllo', style: serif(21, color: kOroTitolo))),
             if (!widget.dettaglio)
-              const Padding(padding: EdgeInsets.only(right: 4), child: Text('ADMIN', style: TextStyle(color: kCiano, letterSpacing: 1.5, fontSize: 10, fontWeight: FontWeight.w900))),
+              const Padding(padding: EdgeInsets.only(right: 4), child: Text('ADMIN', style: TextStyle(color: kCiano, letterSpacing: 1.5, fontSize: Scala.minima, fontWeight: FontWeight.w900))),
           ])),
         ),
         if (widget.dettaglio)
@@ -345,6 +351,10 @@ class _SchermataAdminState extends State<SchermataAdmin> {
                   Text('Riepilogo', style: serif(24)),
                   const SizedBox(height: 6),
                   Text(_riepilogo, style: const TextStyle(color: kSmorto, height: 1.4)),
+                  if (_erroreNumeri) ...[
+                    const Text('Conteggi non aggiornati. Puoi comunque aprire le sezioni.'),
+                    TextButton(onPressed: _caricaNumerini, child: const Text('Riprova')),
+                  ],
                 ]))),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
@@ -353,7 +363,8 @@ class _SchermataAdminState extends State<SchermataAdmin> {
                 onChanged: (_) => setState(() {}),
                 style: const TextStyle(color: kTesto),
                 decoration: InputDecoration(
-                  hintText: 'Cerca una sezione (es. backup, pareri, pubblicità)',
+                  labelText: 'Cerca sezione',
+                  hintText: 'Es. backup',
                   prefixIcon: const Icon(Icons.search_rounded, color: kSmorto),
                   suffixIcon: _cercaHome.text.isEmpty ? null : IconButton(tooltip: 'Cancella la ricerca',
                       onPressed: () => setState(_cercaHome.clear), icon: const Icon(Icons.close_rounded, color: kSmorto)),
@@ -458,7 +469,7 @@ class _EspansioniAdminState extends State<_EspansioniAdmin> {
         content: const Text('Surrexi userà solo enigmi già approvati e non assegnati. Il pacchetto resterà in revisione prima della pubblicazione.',
             style: TextStyle(color: kTesto)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
           TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Genera', style: TextStyle(color: kOroChiaro))),
         ],
       ),
@@ -1046,7 +1057,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
         content: const Text('Hanno superato tutti i controlli automatici. Il server li ricontrolla e salta quelli che nel frattempo sono cambiati. '
             'Hai qualche secondo per annullare.', style: TextStyle(color: kTesto, height: 1.35)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla', style: TextStyle(color: kSmorto))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
           TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Approva tutti', style: TextStyle(color: _kVerde))),
         ],
       ),
@@ -2001,7 +2012,7 @@ class _CartaEnigma extends StatelessWidget {
         if (extra.isNotEmpty) Text(extra.join(' · '), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
         if (!catalogo && e['semaforo'] is Map) _SemaforoEnigma(e: e),
         EtichettaPortata(e: e, onTap: onPortata),
-        if (onProva != null) TextButton.icon(onPressed: onProva, icon: const Icon(Icons.visibility_outlined), label: const Text('Prova alla cieca')),
+        if (onProva != null) TextButton.icon(onPressed: onProva, icon: const Icon(Icons.visibility_outlined), label: Text(tr('Prova alla cieca'))),
         // idea 10: i numeri dell'enigma (partite, quanti lo trovano, indizi e tentativi medi)
         if (e['stat'] is Map && ((e['stat'] as Map)['g'] as num? ?? 0) > 0)
           Builder(builder: (_) {
@@ -2277,7 +2288,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
             if (!admin)
               ListTile(
                 leading: const Icon(Icons.delete_forever_outlined, color: Color(0xFFFF6B6B)),
-                title: const Text('Elimina account', style: TextStyle(color: Color(0xFFFF8A8A), fontWeight: FontWeight.w700)),
+                title: Text(tr('Elimina account'), style: TextStyle(color: Color(0xFFFF8A8A), fontWeight: FontWeight.w700)),
                 subtitle: const Text('Cancella per sempre account e progressi', style: TextStyle(color: kSmorto, fontSize: 12)),
                 onTap: () => Navigator.pop(c, 'elimina-account'),
               ),
@@ -2297,7 +2308,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
           content: Text('Arriva a ${u['email']}. Il giocatore apre Allusive, tocca «Password dimenticata?» e scrive il codice e la nuova password.',
               style: const TextStyle(color: kSmorto, fontSize: 14, height: 1.35)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
             TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Manda')),
           ],
         ),
@@ -2311,7 +2322,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
           backgroundColor: const Color(0xFF1B1738),
           title: Text(admin ? 'Togliere admin a @$nick?' : 'Rendere admin @$nick?', style: const TextStyle(color: kTesto, fontSize: 17)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
             TextButton(onPressed: () => Navigator.pop(c, true), child: Text(admin ? 'Togli' : 'Rendi admin')),
           ],
         ),
@@ -2327,8 +2338,8 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
           title: Text('Nuovo nickname per @$nick', style: const TextStyle(color: kTesto, fontSize: 17)),
           content: TextField(controller: ctl, autofocus: true, style: const TextStyle(color: kTesto)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Annulla')),
-            TextButton(onPressed: () => Navigator.pop(c, ctl.text.trim().toLowerCase()), child: const Text('Cambia')),
+            TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Annulla'))),
+            TextButton(onPressed: () => Navigator.pop(c, ctl.text.trim().toLowerCase()), child: Text(tr('Cambia'))),
           ],
         ),
       );
@@ -2342,7 +2353,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
           backgroundColor: const Color(0xFF1B1738),
           title: Text(bloccato ? 'Sbloccare @$nick?' : 'Bloccare @$nick?', style: const TextStyle(color: kTesto, fontSize: 17)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
             TextButton(onPressed: () => Navigator.pop(c, true), child: Text(bloccato ? 'Sblocca' : 'Blocca')),
           ],
         ),
@@ -2381,8 +2392,8 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
             'Non si può annullare. Fallo solo se è il giocatore a chiederlo.',
             style: const TextStyle(color: kSmorto, fontSize: 14, height: 1.35)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Continua', style: TextStyle(color: Color(0xFFFF8A8A)))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Continua'), style: TextStyle(color: Color(0xFFFF8A8A)))),
         ],
       ),
     );
@@ -2410,10 +2421,10 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
               ),
             ]),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(c), child: const Text('Annulla')),
+              TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Annulla'))),
               TextButton(
                 onPressed: giusto ? () => Navigator.pop(c, ctl.text.trim()) : null,
-                child: Text('Elimina per sempre',
+                child: Text(tr('Elimina per sempre'),
                     style: TextStyle(color: giusto ? const Color(0xFFFF6B6B) : kSmorto, fontWeight: FontWeight.w800)),
               ),
             ],
@@ -2479,7 +2490,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
             ].join(' + ')}',
             style: const TextStyle(color: kSmorto, height: 1.4)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla', style: TextStyle(color: kSmorto))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
           SizedBox(width: 110, child: PulsanteOro('Manda', altezza: 42, dimensione: 15, onTap: () => Navigator.pop(c, true))),
         ],
       ),
@@ -2721,6 +2732,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
                   ].join(' · '),
                   style: const TextStyle(color: kSmorto)),
               trailing: IconButton(
+                  tooltip: tr('Annulla'),
                   onPressed: () => _annullaProgrammato(x['id'].toString()), icon: const Icon(Icons.close, color: Color(0xFFFF7A7A))),
             ),
         ],
@@ -2835,6 +2847,7 @@ class _RigaGiocatore extends StatelessWidget {
           ),
           if (app != null) Monete((app['monete'] as num? ?? 0).toInt(), dimensione: 14),
           IconButton(
+            tooltip: tr('Menu'),
             onPressed: onAzioni,
             visualDensity: VisualDensity.compact,
             icon: const Icon(Icons.more_vert, color: kSmorto),
@@ -3490,7 +3503,7 @@ class _PagellaState extends State<_Pagella> with AutomaticKeepAliveClientMixin {
                       ),
                       const SizedBox(height: 4),
                       Text('s${'${x['settimana']}'.split('-').last}', style: const TextStyle(color: kSmorto, fontSize: 11)),
-                      Text('${n(x, 'creati')} · ${n(x, 'errori')}', style: const TextStyle(color: kSmorto, fontSize: 10.5)),
+                      Text('${n(x, 'creati')} · ${n(x, 'errori')}', style: const TextStyle(color: kSmorto, fontSize: Scala.minima)),
                     ]),
                   ),
               ]),
@@ -3593,7 +3606,7 @@ class _BackupState extends State<_Backup> {
           TextField(controller: nick, style: const TextStyle(color: kTesto), decoration: const InputDecoration(hintText: '@nickname')),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Annulla', style: TextStyle(color: kSmorto))),
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
           TextButton(onPressed: () => Navigator.pop(c, 'tutto'), child: const Text('Tutto', style: TextStyle(color: Color(0xFFFF8A8A)))),
           TextButton(onPressed: () => Navigator.pop(c, 'uno'), child: const Text('Solo lui', style: TextStyle(color: kOroChiaro))),
         ],
@@ -3720,8 +3733,8 @@ class _NotificheAdminState extends State<_NotificheAdmin> {
         content: Text('«$anteprima»\n\nArriva subito su tutti i telefoni che hanno dato il permesso, ognuno nella sua lingua.',
             style: const TextStyle(color: kSmorto, height: 1.4)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Invia', style: TextStyle(color: kOroChiaro))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Invia'), style: TextStyle(color: kOroChiaro))),
         ],
       ),
     );
@@ -3890,7 +3903,7 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
           title: Text(titolo, style: const TextStyle(color: kTesto, fontSize: 17)),
           content: Text(testo, style: const TextStyle(color: kSmorto, fontSize: 14, height: 1.35)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
             TextButton(onPressed: () => Navigator.pop(c, true), child: Text(si, style: const TextStyle(color: _rosso))),
           ],
         ),
@@ -4185,7 +4198,7 @@ class _DiagnosticaState extends State<_Diagnostica> with AutomaticKeepAliveClien
           title: Text(titolo, style: serif(20)),
           content: Text(testo, style: const TextStyle(color: kTesto)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
             TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Elimina', style: TextStyle(color: kArancio))),
           ],
         ),
@@ -4493,7 +4506,7 @@ class _ProposteCategorieState extends State<_ProposteCategorie> with AutomaticKe
                 ),
               const SizedBox(height: 10),
               Row(children: [
-                Expanded(child: OutlinedButton(onPressed: () => _esito(p, false), child: const Text('Rifiuta', style: TextStyle(color: kSmorto)))),
+                Expanded(child: OutlinedButton(onPressed: () => _esito(p, false), child: Text(tr('Rifiuta'), style: TextStyle(color: kSmorto)))),
                 const SizedBox(width: 10),
                 Expanded(child: FilledButton(style: FilledButton.styleFrom(backgroundColor: kOro), onPressed: () => _esito(p, true), child: const Text('Approva', style: TextStyle(color: Color(0xFF1B1433))))),
               ]),
@@ -4550,7 +4563,7 @@ class _ParoleSconosciuteState extends State<_ParoleSconosciute> with AutomaticKe
         content: TextField(controller: c, autofocus: true, style: const TextStyle(color: kTesto),
             decoration: const InputDecoration(hintText: 'una parola che il gioco conosce (es. cocomero)')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(d), child: const Text('Annulla')),
+          TextButton(onPressed: () => Navigator.pop(d), child: Text(tr('Annulla'))),
           TextButton(onPressed: () => Navigator.pop(d, c.text.trim()), child: const Text('Approva', style: TextStyle(color: kOroChiaro))),
         ],
       ),
@@ -4722,8 +4735,8 @@ Future<String?> nuovaEspansione(BuildContext context, Gioco gioco) async {
           ]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Crea', style: TextStyle(color: kOroChiaro))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Annulla'))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Crea'), style: TextStyle(color: kOroChiaro))),
         ],
       ),
     ),
@@ -4905,7 +4918,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
             ]),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annulla', style: TextStyle(color: kSmorto))),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Annulla'), style: TextStyle(color: kSmorto))),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: kOro),
               onPressed: () => Navigator.pop(ctx, true),
@@ -4981,7 +4994,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
             ),
           Text('${c['intro']}', style: corpo.copyWith(fontStyle: FontStyle.italic)),
           const SizedBox(height: 8),
-          Text('Sospettati', style: serif(15, color: kOroTitolo)),
+          Text(tr('Sospettati'), style: serif(15, color: kOroTitolo)),
           for (final x in sospettati)
             Text('${x['nome'] == c['colpevole'] ? '★ ' : '• '}${x['nome']}${(x['ruolo'] ?? '').toString().isEmpty ? '' : ' — ${x['ruolo']}'}${x['nome'] == c['colpevole'] ? '  (colpevole)' : ''}',
                 style: corpo.copyWith(color: x['nome'] == c['colpevole'] ? kOroChiaro : kTesto, fontWeight: x['nome'] == c['colpevole'] ? FontWeight.w700 : null)),
@@ -5028,9 +5041,9 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
           const SizedBox(height: 12),
           if (_filtro != 'revisione')
             Row(children: [
-              if (_filtro != 'scartati') Expanded(child: OutlinedButton(onPressed: () => _stato(originale, 'no'), child: const Text('Scarta', style: TextStyle(color: kSmorto)))),
+              if (_filtro != 'scartati') Expanded(child: OutlinedButton(onPressed: () => _stato(originale, 'no'), child: Text(tr('Scarta'), style: TextStyle(color: kSmorto)))),
               const SizedBox(width: 8),
-              Expanded(child: OutlinedButton(onPressed: () => _segnala(originale), child: const Text('Segnala', style: TextStyle(color: Color(0xFFFF9B9B))))),
+              Expanded(child: OutlinedButton(onPressed: () => _segnala(originale), child: Text(tr('Segnala'), style: TextStyle(color: Color(0xFFFF9B9B))))),
               if (_filtro != 'tenuti') ...[
                 const SizedBox(width: 8),
                 Expanded(
@@ -5236,95 +5249,6 @@ class _BackupPagina extends StatelessWidget {
         const SizedBox(height: 12),
         _Backup(gioco: gioco, aperto: true, prova: prova),
       ]);
-}
-
-/// Registro delle azioni: chi ha fatto cosa nel pannello admin, e quando (le più recenti in alto).
-class _RegistroAzioni extends StatefulWidget {
-  final Gioco gioco;
-  final List<Map<String, dynamic>>? prova;
-  const _RegistroAzioni({required this.gioco, this.prova});
-  @override
-  State<_RegistroAzioni> createState() => _RegistroAzioniState();
-}
-
-class _RegistroAzioniState extends State<_RegistroAzioni> {
-  List<Map<String, dynamic>>? _azioni;
-  String? _errore, _cerca;
-
-  @override
-  void initState() {
-    super.initState();
-    _carica();
-  }
-
-  Future<void> _carica() async {
-    if (widget.prova != null) {
-      setState(() => _azioni = widget.prova);
-      return;
-    }
-    setState(() => _errore = null);
-    final (j, e) = await widget.gioco.account.gestione('registro');
-    if (!mounted) return;
-    setState(() {
-      _errore = e;
-      _azioni = [for (final x in j?['azioni'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_errore != null) return ErroreCaricamento(_errore!, riprova: _carica);
-    if (_azioni == null) return const Center(child: CircularProgressIndicator(color: kOro));
-    final q = (_cerca ?? '').trim().toLowerCase();
-    final lista = q.isEmpty ? _azioni! : _azioni!.where((a) => '${a['azione']} ${a['chi']}'.toLowerCase().contains(q)).toList();
-    String? giornoPrima;
-    return RefreshIndicator(
-      onRefresh: _carica,
-      color: kOro,
-      child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
-        TextField(
-          style: const TextStyle(color: kTesto),
-          decoration: const InputDecoration(prefixIcon: Icon(Icons.search_rounded, color: kSmorto), hintText: 'Cerca (es. regalo, approvato, @nome)'),
-          onChanged: (v) => setState(() => _cerca = v),
-        ),
-        const SizedBox(height: 8),
-        if (lista.isEmpty)
-          const Padding(padding: EdgeInsets.all(16), child: Text('Ancora nessuna azione registrata.', style: TextStyle(color: kSmorto))),
-        for (final a in lista) ...() {
-          final t = DateTime.fromMillisecondsSinceEpoch((a['quando'] as num? ?? 0).toInt()).toLocal();
-          final giorno = '${t.day}/${t.month}/${t.year}';
-          final intestazione = giorno != giornoPrima;
-          giornoPrima = giorno;
-          final chi = '${a['chi'] ?? ''}';
-          final testo = '${a['azione'] ?? ''}';
-          final grave = testo.startsWith('RIPRISTINO') || testo.contains('eliminato') || testo.contains('tolto admin') || testo.startsWith('bloccato');
-          return [
-            if (intestazione)
-              Padding(padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
-                  child: Text(_titoloGiorno(t), style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w800))),
-            ListTile(
-              dense: true,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-              leading: Icon(grave ? Icons.warning_amber_rounded : Icons.check_circle_outline_rounded,
-                  color: grave ? kArancio : const Color(0xFF8FE5BE), size: 20),
-              title: Text(testo, style: const TextStyle(color: kTesto)),
-              subtitle: Text('${chi.isEmpty ? 'sistema' : '@$chi'} · ${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}',
-                  style: const TextStyle(color: kSmorto, fontSize: 12)),
-            ),
-          ];
-        }(),
-      ]),
-    );
-  }
-
-  static String _titoloGiorno(DateTime t) {
-    final ora = DateTime.now(), oggi = DateTime(ora.year, ora.month, ora.day);
-    final d = oggi.difference(DateTime(t.year, t.month, t.day)).inDays;
-    if (d == 0) return 'Oggi';
-    if (d == 1) return 'Ieri';
-    const mesi = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
-    return '${t.day} ${mesi[t.month - 1]}';
-  }
 }
 
 /// Stato vero delle produzioni di Mira sulle macchine (A100, A6000…), mandato dai guardiani ogni 30 secondi

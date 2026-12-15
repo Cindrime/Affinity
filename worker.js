@@ -18,14 +18,14 @@ import {categoriePareri,categoriaParere} from './eco/categorie_pareri_5a.js';
 import {giocatoriPerLingua} from './eco/giocatori_lingua_5a.js';
 import {ritornoGiocatori} from './eco/ritorno_5a.js';
 import {allarme,avvisoErrori,contaErrore} from './eco/allarme_errori_5a.js';
-import {solaLettura} from './eco/sola_lettura_5a.js';
+import {solaLettura, filtroLettura} from './eco/sola_lettura_5a.js';
 import {rapportoCopertura} from './eco/copertura_enigmi_5a.js';
 import {limite_amici} from './eco/limite_amici_5a.js';
 import {limite_club,massimoClub} from './eco/limite_club_5a.js';
 import {statiProfilo,statoVisibile} from './eco/stato_profilo_5a.js';
 import {reazioni,reagisci,vistaReazione} from './eco/reazioni_sfide_5a.js';
 import {verificaCasi, casiPerBadge} from './eco/esito_detective_5a.js';
-import {lettura, invalida, pannelloCache} from './eco/cache_pubblica.js';
+import {lettura, invalida, pannelloCache, scartaConfig} from './eco/cache_pubblica.js';
 import {promemoriaDaily} from "./eco/promemoria_daily_5a.js";
 import {offensivo,filtroAdmin} from './eco/filtro_nick_5a.js';
 import {registraBackup,rapportoBackup} from './eco/registro_backup_5a.js';
@@ -47,6 +47,7 @@ import {settimanaAdmin,riepilogoAdmin} from "./eco/settimana_admin.js";
 import {giorniSessione} from './eco/durata_sessioni.js';
 import {pagina as paginaLista} from "./eco/pagine_5a.js";
 import * as Fasce from "./eco/fasce_tornei.js";
+import {sezioneAdmin} from "./eco/sezioni_admin_5a.js";
 import * as Interruttori from "./eco/interruttori.js";
 import * as TraduzioniEnigmi from "./eco/traduzioni_enigmi.js";
 import { conta, piazzamento, rapportoBadge } from "./eco/badge_6a.js";
@@ -1274,15 +1275,15 @@ export class Raccolta extends DurableObject {
     for (const id of attese) await this.preparaProposta(id);
     return { riprovate: attese.length };
   }
-  async riempiCodaDaily(usati, tema = temaSettimana()) {
+  async riempiCodaDaily(usati, tema, candidati, archivio) {
     const st = this.ctx.storage, coda = [];
-    for (const x of (await st.get("dyCoda")) || []) {
+    for (const x of candidati) {
       if (usati.has(x)) continue;
       const v = await st.get("q:" + String(+String(x).replace("aehtra-", "")).padStart(9, "0"));
       if (EcoR.completoIn6(v)) coda.push(x); // solo enigmi in tutte e 6 le lingue
     }
     if (coda.length >= 3) return coda;
-    const m = await st.list({ prefix: "q:" }), nuovi = [], vecchi = [], temaNuovi = [], temaVecchi = [], ris = await EcoR.idsRiservati(st);
+    const m = await archivio.enigmi(), nuovi = [], vecchi = [], temaNuovi = [], temaVecchi = [], ris = await archivio.riservati();
     for (const [, v] of m) {
       if (v.stato !== "ok" || usati.has(v.id) || coda.includes(v.id) || ris.has(v.id)) continue;
       if (!internazionale(v) || !EcoR.completoIn6(v)) continue; // il Daily è uguale in tutte le lingue (e c'è in tutte e 6)
@@ -1373,19 +1374,28 @@ export class Raccolta extends DurableObject {
   // bastano meno scoperte per accendere una parola, così la mappa non sembra vuota.
   // Giocatori diversi negli ultimi 7 giorni: meno di 20 → 2, meno di 100 → 3, poi SOGLIA_MAPPA.
   async sogliaMappa() {
-    if (this._sogliaMappa && Date.now() - this._sogliaMappa.t < 600000) return this._sogliaMappa.v;
-    const st = this.ctx.storage, chi = new Set();
+    return (await this.statisticheMappa()).soglia;
+  }
+  async statisticheMappa(conSettimana = false) {
+    const ora = Date.now(), st = this.ctx.storage;
+    const chiave = "mw:" + settimana(new Date(ora));
+    if (this._sogliaMappa && ora - this._sogliaMappa.t < 600000) {
+      return { soglia: this._sogliaMappa.v, trovate: conSettimana ? (await st.get(chiave)) || 0 : 0 };
+    }
+    const giorni = Array.from({ length: 7 }, (_, i) => "st:" + new Date(ora - i * 86400000).toISOString().slice(0, 10));
+    const dati = await st.get(conSettimana ? [...giorni, chiave] : giorni);
+    const chi = new Set();
     let anonime = 0;
-    for (let i = 0; i < 7; i++) {
-      const s = await st.get("st:" + new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
+    for (const giorno of giorni) {
+      const s = dati.get(giorno);
       if (!s) continue;
       for (const g of s.g || []) chi.add(g);
       anonime = Math.max(anonime, +s.a || 0);
     }
     const n = chi.size + Math.min(anonime, 50);
     const v = n < 20 ? 2 : n < 100 ? 3 : SOGLIA_MAPPA;
-    this._sogliaMappa = { t: Date.now(), v };
-    return v;
+    this._sogliaMappa = { t: ora, v };
+    return { soglia: v, trovate: dati.get(chiave) || 0 };
   }
   // difficoltà di tutte le parole (cache di un'ora nello storage)
   async difficolta(subito) {
@@ -1839,6 +1849,17 @@ export class Raccolta extends DurableObject {
       return Response.json({ ok: true, partite: lette, parole: Object.keys(nuovi).length });
     }
     if (pth === "/invalida-daily-int" && req.method === "POST") {
+      const sezione = req.headers.get('x-ripristina-sezione');
+      if (sezione !== null) {
+        if (!this.env.AFFINITY_TOKEN || req.headers.get('authorization') !== 'Bearer '+this.env.AFFINITY_TOKEN)
+          return new Response(null,{status:403});
+        if (sezione === 'cache5a-daily') {
+          await this.ctx.storage.delete('cache5a:daily');
+          scartaConfig(this.ctx.storage, 'daily');
+        } else if (sezione === 'allarme-errori') {
+          await this.ctx.storage.delete('allarme-errori:v1');
+        } else return new Response(null,{status:400});
+      }
       invalida(this.ctx.storage, "daily");
       return new Response(null,{status:204});
     }
@@ -1852,15 +1873,22 @@ export class Raccolta extends DurableObject {
       if (slot?.valore) return Response.json(slot.valore);
       let id = await st.get("dy:" + g);
       if (!id) {
-        const usati = new Set((await st.get("dyUsati")) || []);
+        const stato = await st.get(["dyUsati", "dyCoda"]);
+        const usati = new Set(stato.get("dyUsati") || []);
+        // Le due selezioni modificano solo la coda. Riusa gli elenchi nella singola richiesta.
+        let enigmi, riservati;
+        const archivio = {
+          enigmi: () => enigmi ??= st.list({ prefix: "q:" }),
+          riservati: () => riservati ??= EcoR.idsRiservati(st),
+        };
         const tema = temaSettimana();
-        let coda = await this.riempiCodaDaily(usati, tema);
+        let coda = await this.riempiCodaDaily(usati, tema, stato.get("dyCoda") || [], archivio);
         // la coda si riempie giorni prima: quando cambia il tema, si passa avanti un enigma del tema se c'è
         const delTema = [];
         for (const c of coda) { const v = await st.get("q:" + String(+c.replace("aehtra-", "")).padStart(9, "0")); if (adattoAlTema(v, tema) && EcoR.completoIn6(v)) delTema.push(c); }
         if (!delTema.length) {
-          const ris = await EcoR.idsRiservati(st);
-          for (const [, v] of await st.list({ prefix: "q:" })) {
+          const ris = await archivio.riservati();
+          for (const [, v] of await archivio.enigmi()) {
             if (v.stato === "ok" && !usati.has(v.id) && !coda.includes(v.id) && !ris.has(v.id) && internazionale(v) && EcoR.completoIn6(v) && adattoAlTema(v, tema)) { delTema.push(v.id); break; }
           }
         }
@@ -1872,7 +1900,7 @@ export class Raccolta extends DurableObject {
         }
         if (id) { usati.add(id); await st.put("dy:" + g, id); await st.put("dyUsati", [...usati].slice(-3000)); }
         await st.put("dyCoda", coda);
-        coda = await this.riempiCodaDaily(new Set([...usati]));
+        coda = await this.riempiCodaDaily(new Set(usati), tema, coda, archivio);
         await st.put("dyCoda", coda);
       }
       let enigma = null;
@@ -1989,10 +2017,10 @@ export class Raccolta extends DurableObject {
       return Response.json({ segnalazioni: lista, enigmi });
     }
     if (pth === "/api/mappa") {
-      const st = this.ctx.storage, m = await st.list({ prefix: "m:" }), parole = {}, soglia = await this.sogliaMappa();
+      const st = this.ctx.storage, m = await st.list({ prefix: "m:" }), parole = {}, { soglia, trovate } = await this.statisticheMappa(true);
       // con la soglia abbassata, le parole che l'hanno già superata si vedono accese anche senza Scopritore
       for (const [k, v] of m) parole[k.slice(2)] = v.s ? { c: v.c, s: true, chi: v.chi || "", quando: v.quando } : v.c >= soglia ? { c: v.c, s: true, chi: "", quando: "" } : { c: v.c };
-      return Response.json({ soglia, settimana: { trovate: (await st.get("mw:" + settimana())) || 0, obiettivo: OBIETTIVO_SETTIMANA }, parole });
+      return Response.json({ soglia, settimana: { trovate, obiettivo: OBIETTIVO_SETTIMANA }, parole });
     }
     if (pth === "/api/mappa/parola") {
       const p = String(new URL(req.url).searchParams.get("p") || "").toLowerCase().trim(), v = await this.ctx.storage.get("m:" + p);
@@ -2183,14 +2211,23 @@ export class Raccolta extends DurableObject {
       const st = this.ctx.storage, sett = settimana(), k = "es:" + sett;
       let scelto = await st.get(k);
       if (!scelto) {
+        const candidati = [];
+        for (const [, v] of await st.list({ prefix: "q:" })) {
+          if (v.origine === "giocatore" && v.stato === "ok" && !v.eliminato) candidati.push(v);
+        }
+        if (!candidati.length) return Response.json({ enigma: null });
         const voti = {};
         for (const [, x] of await st.list({ prefix: "ev:" })) voti[x.id] = (x.tsu || 0) - (x.tgiu || 0);
         let migliore = null, punti = -1e9;
-        for (const [, v] of await st.list({ prefix: "q:" })) {
-          if (v.origine !== "giocatore" || v.stato !== "ok" || v.eliminato) continue;
-          const usati = (await st.get("esUsato:" + v.id)); if (usati) continue;
-          const pv = (voti[v.id] || 0) + Math.random() * .5;
-          if (pv > punti) { punti = pv; migliore = v; }
+        // Lo storage accetta al massimo 128 chiavi per chiamata.
+        for (let i = 0; i < candidati.length; i += 128) {
+          const gruppo = candidati.slice(i, i + 128);
+          const usati = await st.get(gruppo.map(v => "esUsato:" + v.id));
+          for (const v of gruppo) {
+            if (usati.get("esUsato:" + v.id)) continue;
+            const pv = (voti[v.id] || 0) + Math.random() * .5;
+            if (pv > punti) { punti = pv; migliore = v; }
+          }
         }
         if (!migliore) return Response.json({ enigma: null });
         scelto = { id: migliore.id, parola: migliore.parola, indizi: migliore.indizi, difficolta: migliore.difficolta || "normal", autore: migliore.autore || "", settimana: sett };
@@ -4092,6 +4129,10 @@ export class Utenti extends DurableObject {
     prendiSegreti(this.env);
     const u = new URL(req.url), p = u.pathname.replace("/api/acc/", ""), st = this.ctx.storage;
     const soloLettura = await solaLettura(st);
+    if (soloLettura && u.pathname.startsWith("/api/acc/") && !p.startsWith("admin-")) {
+      const esito = await filtroLettura(req,u,this.env);
+      if (esito instanceof Response) return esito;
+    }
     if (!soloLettura && !this.ecoAttivazioneFatta) { this.ecoAttivazioneFatta = true; if (!this.env.ECO_TEST) await EcoU.attivazioneUnaTantum(st); }
     if (!soloLettura && !this.accesiFatti) { this.accesiFatti = true; if (!this.env.ECO_TEST) { await Interruttori.accendiUnaVolta(st, "utenti"); await Interruttori.accendiUnaVoltaB(st); await Interruttori.accendiUnaVoltaC(st, "utenti"); await Interruttori.accendiUnaVoltaD(st, "utenti"); } }
     if (u.pathname === "/api/admin/velocita-rotte") return pannelloVelocita(req,st,TOKEN);
@@ -4580,7 +4621,7 @@ export class Utenti extends DurableObject {
         "torneo-mossa": () => EcoU.torneoMossa(cx, b), "torneo-risultato": () => EcoU.torneoRisultato(cx, { ...b, id: b.id || u.searchParams.get("id") }),
         "torneo-esci": () => EcoU.torneoEsci(cx, b), "torneo-annulla": () => EcoU.torneoAnnulla(cx, b), "torneo-nascondi": () => req.method === "POST" ? EcoU.torneoNascondi(cx, b) : J({ errore: "Usa POST." }, 405),
         "torneo-spettatore": () => EcoU.torneoSpettatore(cx, { ...b, partita: b.partita || u.searchParams.get("partita") }),
-        "aethra-stato": () => EcoU.aethraStato(cx), "plus-acquista": () => EcoU.plusAcquista(cx, b), "aethra-acquista": () => EcoU.aethraAcquista(cx, b), "aethra-consuma": () => EcoU.aethraConsuma(cx, b), "aethra-rimborsa": () => EcoU.aethraRimborsa(cx, b),
+        "aethra-stato": () => EcoU.aethraStato(cx, soloLettura), "plus-acquista": () => EcoU.plusAcquista(cx, b), "aethra-acquista": () => EcoU.aethraAcquista(cx, b), "aethra-consuma": () => EcoU.aethraConsuma(cx, b), "aethra-rimborsa": () => EcoU.aethraRimborsa(cx, b),
         "economia-avvia": () => EcoU.economiaAvvia(cx), "acquisto-verifica": () => EcoP.verifica(cx, b), "prodotti": () => EcoP.prodotti(cx), "pubblicita-stato": () => EcoPub.stato(cx), "movimento": () => EcoU.movimento(cx, b), "ruota-gira": () => EcoU.ruotaGira(cx, b), "forziere-apri": () => EcoU.forziereApri(cx),
         "proposte": async () => J(await cx.rac("proposte-mie?autore=" + encodeURIComponent(s.u.id || s.u.nick))),
         "proposta-ritira": async () => { const r = await cx.rac("proposta-ritira", { id: b.id, autoreId: s.u.id || s.u.nick }); return J(r, r.errore ? r.status || 409 : 200); } };
@@ -4723,7 +4764,7 @@ export class Utenti extends DurableObject {
       return J({ ok: true, cancellate: await this.cancellaAccount(s.id, s.u) });
     }
     // ---- idea 94: amici (con il codice AFF-…) e sfide dirette
-    if (p === "amici") return J({ codice: lettura ? s.u.codice || "" : (await this.conCodice(s.u)).codice, amici: await this.listaAmici(s.id) });
+    if (p === "amici") return J({ codice: s.u.codice || "", amici: await this.listaAmici(s.id) });
     if (p === "amico-aggiungi") {
       const id = await st.get("c:" + String(b.codice || "").trim().toUpperCase()) || await st.get("n:" + String(b.codice || "").trim().toLowerCase().replace(/^@/, ""));
       if (!id) return J({ errore: "Nessun giocatore con questo codice." }, 404);
@@ -4961,7 +5002,7 @@ export class Utenti extends DurableObject {
     if (p === "inviti") {
       const m = await st.list({ prefix: "u:" }), out = [];
       for (const [, v] of m) if (v.invitatoDa === s.id) { const d = await st.get("d:" + v.id); out.push({ nick: v.nick, partite: (d && d.dati && d.dati.nativa && +d.dati.nativa.partite) || 0, premiato: !!v.invitoPremiato }); }
-      return J({ codice: (await this.conCodice(s.u)).codice, invitati: out });
+      return J({ codice: soloLettura ? s.u.codice || "" : (await this.conCodice(s.u)).codice, invitati: out });
     }
     // ---- idee 6 e 7: stanze 2v2 (4 giocatori, 3 enigmi) e battaglia (3-10 giocatori, 5 enigmi), 2 minuti a enigma
     if (p === "stanza-crea") {
@@ -5099,7 +5140,7 @@ export class Utenti extends DurableObject {
       return J({ attivita: out.slice(0, 40) });
     }
     // ---- club: tutto in club() (vedi sotto)
-    if (p === "club" || p.startsWith("club-")) return await this.club(p, b, s, req.headers.get("accept-language"));
+    if (p === "club" || p.startsWith("club-")) return await this.club(p, b, s, req.headers.get("accept-language"), soloLettura);
     // ---- idea 33: leghe settimanali da 30 giocatori di livello simile
     if (p === "lega-partita") {
       const sett = settimana(), oggi = oggiRoma(), dk = "lgd:" + oggi + ":" + s.id, fatte = (await st.get(dk)) || 0;
@@ -6006,10 +6047,10 @@ export class Utenti extends DurableObject {
     };
   }
   // ---- tutte le richieste dei club
-  async club(p, b, s, linguaRichiesta) {
+  async club(p, b, s, linguaRichiesta, soloLettura = false) {
     const linguaClub = b.lingua || linguaRichiesta?.slice(0,2).toLowerCase() || s.u.lingua;
     const st = this.ctx.storage;
-    await this.chiudiClub();
+    if (!soloLettura) await this.chiudiClub();
     let c = await this.clubDi(s.id);
     const capo = c && c.capo === s.id, staff = c && (capo || c.vice.includes(s.id));
     const nick2id = async (n) => await st.get("n:" + String(n || "").trim().toLowerCase().replace(/^@/, ""));
@@ -7048,7 +7089,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
     }
     if (u.pathname === "/api/admin/traduzioni") {
       // pagina web dell'admin: numeri per lingua, ultime traduzioni con «togli», lingue non riuscite
-      if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
+      if (u.searchParams.get("k") !== TOKEN) return Response.json({ errore: "accesso_negato" }, { status: 403 });
       const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
       let avviso = "";
       if (req.method === "POST") {
@@ -8486,6 +8527,10 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       }
       if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
       const ut = env.UTENTI.get(env.UTENTI.idFromName("utenti"));
+      if (u.searchParams.has("interruttori")) {
+        if (req.method !== "GET") return new Response(null, {status:405, headers:{Allow:"GET"}});
+        return sezioneAdmin(u.searchParams.get("interruttori"), env, ut, TOKEN);
+      }
       let avviso = "";
       if (req.method === "POST") {
         const f = await req.formData();
