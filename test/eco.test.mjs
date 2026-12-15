@@ -1710,6 +1710,7 @@ test("Rientro tornei: stessa ricevuta, stesse parole, percentuali e timer per il
     const sfida=tr.tabellone?.sfide[0][0];
     const mano=sfida?.enigma ?? 0;
     tr.enigmi[mano].parola="bicchiere";
+    tr.enigmi[mano].id="prova-senza-mira"; // con l'id di un altro enigma varrebbero i punteggi di Mira di quella soluzione (dal 14/12)
     await st.put("tr:"+t.id,tr);
     const io=sfida?g.find(u=>u.id===sfida.a):g[0], altro=g.find(u=>u.id!==io.id);
     const api=(u,via,d)=>a.chiama("/api/acc/torneo-"+via,{token:u.token,corpo:{id:t.id,...d}});
