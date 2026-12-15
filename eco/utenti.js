@@ -1,4 +1,5 @@
 import {bonusOrario} from './bonus_orario_5a.js';
+import { prezzoSpesa, regolaVoce } from "./listino.js";
 import {calendario, orariLocali} from "./fasce_tornei.js";
 import {messaggiFasce} from './stati_fasce.js';
 
@@ -1298,13 +1299,13 @@ export async function movimento(cx, b) {
   if (voce.startsWith("spesa:")) {
     const n = Math.floor(+b.monete || 0);
     if (!(n >= 1 && n <= C.SPESA_MAX)) return no("Importo non valido.");
-    const listino = C.PREZZI_AIUTI[voce.slice(6)];
+    const listino = prezzoSpesa(await st.get("cfg:listino"), voce.slice(6));
     if (listino != null && n !== listino) return no("Prezzo non aggiornato: riapri il negozio.", 409);
     const r = await L.muovi(st, uid, { chiave: "mv:" + uid + ":" + chiave, tipo: voce, monete: -n, rif }, ora);
     if (!r.ok) return no(r.errore, 402, { saldo: r.saldo });
     return J({ ok: true, duplicato: r.duplicato, monete: -n, saldo: L.vista(r.eco) });
   }
-  let regola = C.VOCI[voce];
+  let regola = regolaVoce(await st.get("cfg:listino"), voce, C.VOCI[voce]);
   if (!regola) return no("Voce sconosciuta.", 400);
   if (voce === "video" || voce === "video-daily") {
     // video con premio: monete e tetto li decide l'admin (pannello «Pubblicità»)

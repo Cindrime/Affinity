@@ -7,6 +7,7 @@ import 'package:affinity/servizi/aspetto_remoto.dart';
 import 'package:affinity/servizi/contenuti_server.dart';
 import 'package:affinity/servizi/dati.dart';
 import 'package:affinity/servizi/lingua.dart';
+import 'package:affinity/servizi/listino.dart';
 import 'package:affinity/tema.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -75,6 +76,14 @@ void main() {
     expect(AspettoRemoto.ordina<String>('menu', {'posta': 'P', 'ruota': 'R', 'amici': 'A', 'profilo': 'F'}), ['A', 'P', 'F']);
     // senza regole resta l'ordine dell'app
     expect(AspettoRemoto.ordina<String>('altro', {'a': '1', 'b': '2'}), ['1', '2']);
+  });
+
+  test('prezzi e premi dal pannello (regola listino)', () {
+    expect(Listino.prezzo('aiuto-scudo', 120), 120);
+    AspettoRemoto.imposta(regole: {'listino': {'prezzi': {'aiuto-scudo': 90}, 'premi': {'costellazione': 80}}});
+    expect(Listino.prezzo('aiuto-scudo', 120), 90);
+    expect(Listino.prezzo('esploratore', 250), 250);
+    expect(Listino.premio('costellazione', 50), 80);
   });
 
   test('avvisi: lingua del giocatore, ripiego inglese, interruttore', () {
@@ -164,6 +173,14 @@ void main() {
     }
     expect(find.text('Frase del giorno'), findsOneWidget);
     if (fare) await expectLater(find.byType(MaterialApp), matchesGoldenFile('foto_contenuti/4_ordine.png'));
+    await tester.ensureVisible(find.text('Prezzi e premi'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Prezzi e premi'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Premi', skipOffstage: false), findsOneWidget);
+    if (fare) await expectLater(find.byType(MaterialApp), matchesGoldenFile('foto_contenuti/5_prezzi.png'));
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
   });

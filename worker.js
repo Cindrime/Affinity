@@ -1,4 +1,5 @@
 import {sfidaGiorno} from "./eco/sfide_giorno_5a.js";
+import { pulisciListino } from "./eco/listino.js";
 import {rapportoAttivi} from "./eco/attivi_csv_5a.js";
 import {consegna as consegnaPosta} from "./eco/posta_programmata_5a.js";
 import * as PostaCancellate from "./eco/posta_cancellate.js";
@@ -4196,6 +4197,16 @@ export class Utenti extends DurableObject {
       return Response.json(await settimanaAdmin(this.ctx.storage,Number(new URL(req.url).searchParams.get("ora")),true));
     }
     if (p === "admin-fasce") return Fasce.impostazioni(st,req,b,TOKEN);
+    // prezzi e premi in monete dal pannello (eco/listino.js): copia del manifesto Aspetto per i controlli delle monete
+    if (p === "admin-listino") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
+      if (req.method === "POST") {
+        const l = b.listino === null ? null : pulisciListino(b.listino);
+        if (b.listino !== null && !l) return J({ errore: "Listino non valido." }, 400);
+        if (l) await st.put("cfg:listino", l); else await st.delete("cfg:listino");
+      }
+      return J({ listino: (await st.get("cfg:listino")) || null });
+    }
     // Interruttori del pannello admin (eco/interruttori.js): quelli salvati in questo Durable Object
     if (p === "admin-interruttori") {
       if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);

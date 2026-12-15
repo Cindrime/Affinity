@@ -1,4 +1,5 @@
 import '../servizi/lingua.dart';
+import '../servizi/listino.dart';
 import '../servizi/categorie_nomi.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -70,7 +71,7 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
     }
   }
 
-  static const premioMedaglia = 30;
+  static int get premioMedaglia => Listino.premio('categoria-medaglia', 30);
 
   void _sorprendimi() {
     final piene = [for (final c in g.categorie.tassonomia.keys) if (g.quantiIn(c).$1 > 0) c];

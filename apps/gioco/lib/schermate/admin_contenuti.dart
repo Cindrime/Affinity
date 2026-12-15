@@ -68,9 +68,9 @@ class _ContenutiAdminState extends State<ContenutiAdmin> {
     if (_regole == null) return const Center(child: CircularProgressIndicator());
     final avvisi = _con('avviso.'), pagine = _con('pagina.');
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Column(children: [
-        const TabBar(tabs: [Tab(text: 'Avvisi'), Tab(text: 'Pagine'), Tab(text: 'Ordine')]),
+        const TabBar(isScrollable: true, tabs: [Tab(text: 'Avvisi'), Tab(text: 'Pagine'), Tab(text: 'Ordine'), Tab(text: 'Prezzi e premi')]),
         if (_errore != null) Padding(padding: const EdgeInsets.all(8), child: Text(_errore!, style: const TextStyle(color: Colors.redAccent))),
         Expanded(
           child: TabBarView(children: [
@@ -91,6 +91,7 @@ class _ContenutiAdminState extends State<ContenutiAdmin> {
               apri: (id, v) => _apri(_EditorPagina(gioco: g, id: id, voce: v, pagine: pagine)),
             ),
             _Ordine(gioco: g, regole: _regole!, salvato: _leggi),
+            _Prezzi(gioco: g, regole: _regole!, salvato: _leggi),
           ]),
         ),
       ]),
@@ -540,4 +541,139 @@ class _OrdineState extends State<_Ordine> {
       ),
     ]);
   }
+}
+
+// ------------------------------------------------------------------ prezzi e premi
+
+/// Prezzi della scheda Aiuti e premi fissi in monete (stessi valori di base di eco/config.js).
+const prezziBase = <String, (String, int)>{
+  'aiuto-gettoni3': ('Shop › Aiuti: 3 gettoni', 75),
+  'aiuto-gettoni10': ('Shop › Aiuti: 10 gettoni', 200),
+  'aiuto-scudo': ('Shop › Aiuti: scudo della serie', 120),
+  'esploratore': ('Shop: Esploratore', 250),
+};
+const premiBase = <String, (String, int)>{
+  'tutorial': ('Fine del tutorial (una volta)', 20),
+  'daily-bonus': ('Bonus del Daily', 40),
+  'missione': ('Ogni missione del giorno', 20),
+  'classica-serie': ('Classica: ogni 5 parole di fila', 25),
+  'party-fine': ('Fine di una partita Party', 30),
+  'duello-loki': ('Duello con Loki vinto', 15),
+  'enigma-personale': ('Enigma personale risolto', 40),
+  'avventura-forziere': ('Avventura: 30 stelle di un mondo', 100),
+  'avventura-boss': ('Avventura: primo boss battuto', 50),
+  'categoria-medaglia': ('Categoria completata', 30),
+  'costellazione': ('Costellazione completa (Raccolta)', 50),
+};
+
+class _Prezzi extends StatefulWidget {
+  final Gioco gioco;
+  final Map<String, dynamic> regole;
+  final Future<void> Function() salvato;
+  const _Prezzi({required this.gioco, required this.regole, required this.salvato});
+  @override
+  State<_Prezzi> createState() => _PrezziState();
+}
+
+class _PrezziState extends State<_Prezzi> {
+  late final Map<String, TextEditingController> _c;
+  bool _salvo = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final l = (widget.regole['listino'] as Map?)?['valore'];
+    int? ora(String g, String k) => l is Map && l[g] is Map && (l[g] as Map)[k] is int ? (l[g] as Map)[k] as int : null;
+    _c = {
+      for (final e in prezziBase.entries) 'prezzi|${e.key}': TextEditingController(text: '${ora('prezzi', e.key) ?? e.value.$2}'),
+      for (final e in premiBase.entries) 'premi|${e.key}': TextEditingController(text: '${ora('premi', e.key) ?? e.value.$2}'),
+    };
+  }
+
+  @override
+  void dispose() {
+    for (final c in _c.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _salva() async {
+    final listino = <String, Map<String, int>>{'prezzi': {}, 'premi': {}};
+    final cambi = <String>[];
+    for (final e in _c.entries) {
+      final [g, k] = e.key.split('|');
+      final base = (g == 'prezzi' ? prezziBase : premiBase)[k]!;
+      final n = int.tryParse(e.value.text.trim());
+      final (min, max) = g == 'prezzi' ? (1, 5000) : (0, 1000);
+      if (n == null || n < min || n > max) return avvisoAdmin(context, '«${base.$1}»: scrivi un numero da $min a $max.');
+      if (n != base.$2) {
+        listino[g]![k] = n;
+        cambi.add('${base.$1}: ${base.$2} → $n');
+      }
+    }
+    if (!await confermaAdmin(context, 'Cambiare prezzi e premi?',
+        cambi.isEmpty ? 'Tutto torna ai valori di base.' : 'Vale per tutti i giocatori entro pochi minuti:\n\n${cambi.join('\n')}', 'Salva')) {
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _salvo = true);
+    final ok = await _salvaRegola(context, widget.gioco, 'listino', listino, null, null);
+    if (!mounted) return;
+    setState(() => _salvo = false);
+    if (ok) await widget.salvato();
+  }
+
+  Widget _riga(String chiave, String nome, int base) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(children: [
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(nome, style: const TextStyle(color: kTesto)),
+            Text('di base $base', style: const TextStyle(color: kSmorto, fontSize: 12)),
+          ])),
+          SizedBox(
+            width: 84,
+            child: TextField(
+              controller: _c[chiave],
+              keyboardType: TextInputType.number,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700, fontSize: 17),
+              decoration: const InputDecoration(isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 10), border: OutlineInputBorder()),
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+          const SizedBox(width: 6),
+          const Text('monete', style: TextStyle(color: kSmorto, fontSize: 13)),
+        ]),
+      );
+
+  @override
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(14), children: [
+        const Text('Prezzi e premi in monete. Il server delle monete usa gli stessi numeri, quindi i conti tornano sempre. '
+            'Arrivano ai giocatori entro pochi minuti, senza una nuova versione dell\'app.', style: TextStyle(color: kSmorto)),
+        const SizedBox(height: 12),
+        Text('Prezzi', style: serif(20)),
+        const SizedBox(height: 8),
+        for (final e in prezziBase.entries) _riga('prezzi|${e.key}', e.value.$1, e.value.$2),
+        const SizedBox(height: 12),
+        Text('Premi', style: serif(20)),
+        const SizedBox(height: 8),
+        for (final e in premiBase.entries) _riga('premi|${e.key}', e.value.$1, e.value.$2),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(child: FilledButton(onPressed: _salvo ? null : _salva, child: Text(_salvo ? 'Salvo…' : 'Salva prezzi e premi'))),
+          const SizedBox(width: 8),
+          OutlinedButton(
+            onPressed: () => setState(() {
+              for (final e in prezziBase.entries) {
+                _c['prezzi|${e.key}']!.text = '${e.value.$2}';
+              }
+              for (final e in premiBase.entries) {
+                _c['premi|${e.key}']!.text = '${e.value.$2}';
+              }
+            }),
+            child: const Text('Valori di base'),
+          ),
+        ]),
+      ]);
 }
