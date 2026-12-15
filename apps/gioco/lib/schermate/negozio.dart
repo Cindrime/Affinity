@@ -1,4 +1,5 @@
 import '../widget/pc_largo.dart';
+import '../servizi/listino.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../servizi/disponibilita_aethra.dart';
 import 'package:flutter/material.dart';
@@ -293,7 +294,11 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
   static const maxScudi = Progressi.maxScudi;
 
   // prezzi della scheda Aiuti: uguali a PREZZI_AIUTI in eco/config.js (il server rifiuta importi diversi)
-  static const _prezzoGettoni3 = 75, _prezzoGettoni10 = 200, _prezzoScudo = 120, _prezzoEsploratore = 250;
+  // prezzi cambiabili dal pannello (regola «listino», stessi numeri del server)
+  static int get _prezzoGettoni3 => Listino.prezzo('aiuto-gettoni3', 75);
+  static int get _prezzoGettoni10 => Listino.prezzo('aiuto-gettoni10', 200);
+  static int get _prezzoScudo => Listino.prezzo('aiuto-scudo', 120);
+  static int get _prezzoEsploratore => Listino.prezzo('esploratore', 250);
 
   Future<void> _aiuto({int gettoni = 0, int scudi = 0, required int prezzo, required String voce}) async {
     if (scudi > 0 && pr.scudi + scudi > maxScudi) {

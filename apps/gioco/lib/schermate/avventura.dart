@@ -1,4 +1,5 @@
 import '../servizi/segnalibro_storie.dart';
+import '../servizi/listino.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../widget/icona_ricompensa.dart';
@@ -63,7 +64,9 @@ Enigma bossDi(Gioco g, Mondo m) {
   });
 }
 
-const premioForziere = 100, premioBoss = 50, stelleForziere = 30;
+int get premioForziere => Listino.premio('avventura-forziere', 100);
+int get premioBoss => Listino.premio('avventura-boss', 50);
+const stelleForziere = 30;
 
 class SchermataAvventura extends StatefulWidget {
   final Gioco gioco;

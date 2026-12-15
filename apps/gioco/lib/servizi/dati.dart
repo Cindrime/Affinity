@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'listino.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
@@ -192,6 +193,8 @@ class Progressi {
 
   /// Guadagno di monete per una voce che il server conosce (fisso, a tetto o una volta: decide il server).
   Future<void> guadagna(String voce, int n, {String? rif}) async {
+    // premi fissi cambiati dal pannello (regola «listino»): lo stesso numero che dà il server
+    n = Listino.premio(voce, n);
     if (n <= 0) return;
     monete += n;
     await salva();
