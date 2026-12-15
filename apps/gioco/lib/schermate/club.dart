@@ -956,10 +956,12 @@ class _SchermataClubState extends State<SchermataClub> {
       if (inviti.isNotEmpty) ...[
         _titolo(tr('Inviti')),
         for (final x in inviti)
-          Row(children: [
-            Expanded(child: Text(tr('«{club}» (da @{da})', {'club': x['club'], 'da': x['da']}), style: const TextStyle(color: kTesto))),
-            TextButton(onPressed: () => _fai('club-entra', {'nome': x['club']}), child: Text(tr('Entra'), style: TextStyle(color: Color(0xFF7BE0A0)))),
-            TextButton(onPressed: () => _fai('club-inviti-rifiuta', {'nome': x['club']}), child: Text(tr('No'), style: const TextStyle(color: kSmorto))),
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(tr('«{club}» (da @{da})', {'club': x['club'], 'da': x['da']}), style: const TextStyle(color: kTesto)),
+            Wrap(alignment: WrapAlignment.end, children: [
+              TextButton(onPressed: () => _fai('club-entra', {'nome': x['club']}), child: Text(tr('Entra'), style: TextStyle(color: Color(0xFF7BE0A0)))),
+              TextButton(onPressed: () => _fai('club-inviti-rifiuta', {'nome': x['club']}), child: Text(tr('Rifiuta'), style: const TextStyle(color: kSmorto))),
+            ]),
           ]),
       ],
       Container(
