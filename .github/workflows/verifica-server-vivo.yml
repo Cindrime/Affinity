@@ -1,0 +1,30 @@
+name: Verifica server dal vivo
+# Prova il server vero (cindrime.eu) come fa l'app: pagine legali, avvio, Daily e motore in 6 lingue,
+# account di prova (creato e poi eliminato), negozio senza acquisti, tornei, interruttori. Nessun dato dei giocatori toccato.
+on:
+  push:
+    branches: ['claude/project-thread-qml4c2']
+    paths: ['.github/workflows/verifica-server-vivo.yml', 'strumenti/verifica_server/**']
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * *'
+permissions:
+  contents: read
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verifica
+        env:
+          AFFINITY_TOKEN: ${{ secrets.AFFINITY_TOKEN }}
+        run: node strumenti/verifica_server/verifica.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verifica-server
+          path: verifica-server.*
