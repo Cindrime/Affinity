@@ -1,0 +1,68 @@
+name: Allusive Web da PC
+# Prova il gioco web come lo usa uno streamer: Chrome, Firefox e Safari (WebKit) da computer,
+# 1366x768, 1920x1080, 2560x1440, finestra ridimensionata, 6 lingue, tastiera fisica e mouse,
+# più il sito pubblicato (pagina iniziale, http→https, link di sfida /e/ aperto da PC).
+# Il gioco compilato dal ramo parla col server vero solo da ospite: niente Daily concluso, duelli o account.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['strumenti/web/prova_pc.py', '.github/workflows/prova-pc.yml', 'apps/gioco/lib/**']
+  workflow_dispatch:
+  schedule:
+    - cron: '41 6 * * 1'  # lunedì mattina, dopo le novità della settimana
+permissions:
+  contents: read
+concurrency:
+  group: prova-pc-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dipendenza privata del gioco
+        env: { CHIAVE: '${{ secrets.AEHTRA_DEPLOY_KEY }}' }
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s' "$CHIAVE" | tr -d ' \r\n' | base64 -d > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable}
+      - name: Prova del blocco dei 10 enigmi (PC sì/no, interruttore)
+        working-directory: apps/gioco
+        run: |
+          flutter pub get
+          flutter test test/pc_senza_percorso_test.dart
+      - name: Compila il gioco per il browser
+        working-directory: apps/gioco
+        run: flutter build web --release --no-wasm-dry-run --no-web-resources-cdn --base-href /gioco/
+      - name: Prepara il sito di prova
+        run: |
+          python strumenti/web/esporta.py apps/gioco/build/web "$RUNNER_TEMP/gioco"
+          sito="$RUNNER_TEMP/prova-sito"
+          mkdir -p "$sito/gioco"
+          cp -a "$RUNNER_TEMP/gioco/." "$sito/gioco/"
+          node strumenti/web/prepara.mjs "$sito/gioco"
+          cp "$sito/gioco/index.html" "$sito/index.html"
+          cp sw.js icon-192.png icon-512.png apple-touch-icon.png "$sito/"
+      - name: Browser da computer
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium firefox webkit
+      - name: Prova da PC
+        run: |
+          python -m http.server 8788 --bind 127.0.0.1 --directory "$RUNNER_TEMP/prova-sito" > "$RUNNER_TEMP/server-web.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          python strumenti/web/prova_pc.py http://127.0.0.1:8788/ --uscita "$RUNNER_TEMP/prova-pc" \
+            --api https://cindrime.eu --vivo https://cindrime.eu
+      - name: Rapporto
+        if: always()
+        run: cat "$RUNNER_TEMP/prova-pc/rapporto.md" >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Prova-PC
+          path: ${{ runner.temp }}/prova-pc

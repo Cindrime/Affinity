@@ -50,7 +50,7 @@ class _SchermataAltreModalitaState extends State<SchermataAltreModalita> {
 
   @override
   Widget build(BuildContext context) {
-    final iniziale = g.prossimoSolo != null;
+    final iniziale = g.percorsoBloccato;
     final completata = g.progressi.dailyFatta(g.oggiDaily);
     return Scaffold(
       backgroundColor: kInchiostro,
