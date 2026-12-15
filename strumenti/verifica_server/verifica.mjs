@@ -13,7 +13,7 @@ const UA = 'Allusive-verifica-server/1.0 (GitHub Actions)';
 const risultati = [];
 const corto = (x, n = 220) => String(x ?? '').replace(/\s+/g, ' ').slice(0, n);
 
-async function http(percorso, {metodo, corpo, token, base = BASE, testa = {}, attesa = 30000, binario = false} = {}) {
+async function http(percorso, {metodo, corpo, token, base = BASE, testa = {}, attesa = 30000, binario = false, segui = false} = {}) {
   const url = percorso.startsWith('http') ? percorso : base + percorso;
   const h = {'user-agent': UA, ...testa};
   if (token) h.authorization = 'Bearer ' + token;
@@ -23,12 +23,12 @@ async function http(percorso, {metodo, corpo, token, base = BASE, testa = {}, at
   for (let prova = 0; prova < 2; prova++) {
     try {
       const r = await fetch(url, {method: metodo || (corpo === undefined ? 'GET' : 'POST'), headers: h,
-        body: corpo === undefined ? undefined : JSON.stringify(corpo), signal: AbortSignal.timeout(attesa), redirect: 'manual'});
+        body: corpo === undefined ? undefined : JSON.stringify(corpo), signal: AbortSignal.timeout(attesa), redirect: segui ? 'follow' : 'manual'});
       const buf = Buffer.from(await r.arrayBuffer());
       const testo = binario ? '' : buf.toString('utf8');
       let j = null;
       if (!binario) { try { j = JSON.parse(testo); } catch {} }
-      return {status: r.status, j, testo, buf, ms: Date.now() - t0, h: r.headers, ritentato: prova > 0};
+      return {status: r.status, j, testo, buf, ms: Date.now() - t0, h: r.headers, url: r.url, ritentato: prova > 0};
     } catch (e) { ultimo = e; }
   }
   throw new Error(`${percorso}: rete ${ultimo?.name || ''} ${corto(ultimo?.message, 120)}`);
@@ -61,6 +61,14 @@ await prova('Sito e link', 'Home cindrime.eu', async () => {
   const r = ok200(await http('/'), 'home');
   return `${r.buf.length} byte in ${r.ms} ms`;
 });
+for (const dominio of ['https://www.cindrime.eu', 'https://cindrime.it', 'https://www.cindrime.it', 'http://cindrime.eu']) {
+  await prova('Sito e link', `Dominio ${dominio}`, async () => {
+    const r = await http(dominio + '/legale/privacy.html', {segui: true});
+    vero(r.status === 200, `HTTP ${r.status}`);
+    vero(r.url.startsWith('https://'), `resta su http: ${r.url}`);
+    return `→ ${r.url}`;
+  });
+}
 await prova('Sito e link', 'Server di riserva (workers.dev) risponde', async () => {
   const r = json200(await http('/api/versione', {base: RISERVA}), 'riserva /api/versione');
   return JSON.stringify(r);
@@ -69,14 +77,15 @@ for (const l of LINGUE_GIOCO) {
   for (const tipo of ['privacy', 'termini', 'supporto']) {
     await prova('Pagine legali', `${tipo} in ${NOMI[l]}`, async () => {
       const p = l === 'it' ? `/legale/${tipo}.html` : `/legale/${l}/${tipo}.html`;
-      const r = ok200(await http(p), p);
+      // come il browser dell'app: segue il reindirizzamento (/x.html → /x) e deve arrivare a una pagina vera
+      const r = ok200(await http(p, {segui: true}), p);
       vero(/text\/html/.test(r.h.get('content-type') || ''), `${p}: content-type ${r.h.get('content-type')}`);
       vero(r.testo.length > 1500, `${p}: pagina troppo corta (${r.testo.length})`);
       vero(/supporto@cindrime\.eu/.test(r.testo), `${p}: manca l'email supporto@cindrime.eu`);
       const lang = /<html[^>]*lang="([a-zA-Z-]+)"/.exec(r.testo)?.[1] || '?';
       vero(lang.slice(0, 2) === l, `${p}: lingua della pagina «${lang}» invece di ${l}`);
       vero(!/\{\{|TODO|DA COMPLETARE|XXX/i.test(r.testo), `${p}: segnaposto non compilati`);
-      return `${r.testo.length} car., lang=${lang}`;
+      return `${r.testo.length} car., lang=${lang}, ${r.url.replace(BASE, '')}`;
     });
   }
 }
@@ -99,7 +108,7 @@ const pubbliche = ['/api/versione', '/api/versione-minima', '/api/aspetto', '/ap
   '/api/categorie', '/api/difficolta', '/api/frase-del-giorno', '/api/parola-settimana', '/api/modalita-settimana',
   '/api/caso-settimana', '/api/casi', '/api/diario', '/api/enigma-settimana', '/api/enigma-consigliato',
   '/api/consigli-caricamento', '/api/catalogo-modifiche', '/api/affinita/disponibilita', '/api/affinita/mira',
-  '/api/affinita/archivio', '/api/daily/archivio', '/api/mappa', '/api/promemoria-ospite'];
+  '/api/affinita/archivio', '/api/daily/archivio', '/api/mappa', '/api/promemoria-ospite?partite=3'];
 const pub = {};
 for (const p of pubbliche) {
   await prova('Avvio app (rotte pubbliche)', p, async () => {
@@ -163,7 +172,14 @@ for (const l of LINGUE_GIOCO) {
   });
 }
 for (const l of LINGUE_GIOCO) {
-  await prova('Classica (motore e affinità)', `Motore parole ${NOMI[l]}`, async () => {
+  await prova('Diario e testi', `Diario della settimana in ${NOMI[l]}`, async () => {
+    const j = json200(await http('/api/diario?lingua=' + l), 'diario ' + l);
+    return `${(j.pagine || []).length} pagine: ${corto(j.pagine?.[0]?.testo, 90)}`;
+  });
+}
+for (const l of LINGUE_GIOCO) {
+  // l'italiano è dentro l'app (sasdItaliano): si scaricano solo le altre 5 lingue
+  if (l !== 'it') await prova('Classica (motore e affinità)', `Motore parole ${NOMI[l]}`, async () => {
     const voc = await http(`/api/motore/${l}/vocabolario.txt`, {attesa: 120000});
     vero(voc.status === 200 && voc.buf.length > 100000, `vocabolario HTTP ${voc.status}, ${voc.buf.length} byte`);
     const righe = voc.buf.toString('utf8').split('\n').length;
