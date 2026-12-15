@@ -3247,5 +3247,9 @@
  "Gioca una partita a Ferragosto": "Juega una partida a mediados de agosto",
  "Gioca una partita ad Halloween": "Juega una partida en Halloween",
  "Speciale": "Especial",
- "Campione mondiale": "Campeón mundial"
+ "Campione mondiale": "Campeón mundial",
+ "Giochi come @{nick}. Crea un account per salvare vittorie e classifica.": "Juegas como @{nick}. Crea una cuenta para guardar tus victorias y tu clasificación.",
+ "Crea un account per salvare vittorie e classifica.": "Crea una cuenta para guardar tus victorias y tu clasificación.",
+ "ospite": "invitado",
+ "Sessione scaduta: riprova.": "Sesión caducada: inténtalo de nuevo."
 }
