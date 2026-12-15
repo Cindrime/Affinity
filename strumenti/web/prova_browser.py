@@ -52,6 +52,8 @@ with sync_playwright() as pw:
             # dalla build 686 prima si sceglie (account o ospite), poi parte la prima partita guidata
             page.get_by_role("button", name="Entra come ospite").click(timeout=60000)
             page.get_by_role("button", name="Altro indizio").wait_for()
+            # la prima partita guidata è «spiaggia» (regola primi.enigma) o il primo enigma di Solo
+            parola = "spiaggia" if "ombrelloni" in page.locator("body").aria_snapshot() else soluzione
             page.keyboard.type("mare")
             attendi_testo(page, "mare")
             page.keyboard.press("Enter")
@@ -59,8 +61,6 @@ with sync_playwright() as pw:
             page.get_by_role("button", name="Altro indizio").click()
             page.get_by_role("img", name="Indizio 2", exact=False).first.wait_for()
             # Dopo il clic l'indizio ha il focus. La tastiera su schermo rimane utilizzabile.
-            # la prima partita guidata è «spiaggia» (regola primi.enigma) o il primo enigma di Solo
-            parola = "spiaggia" if "ombrelloni" in page.locator("body").aria_snapshot() else soluzione
             for lettera in parola:
                 page.get_by_role("button", name=lettera, exact=True).first.click()
             page.get_by_role("button", name="Invia", exact=True).click()
