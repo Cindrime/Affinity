@@ -130,7 +130,10 @@ class _TorneiOnlineState extends State<TorneiOnline> {
     super.initState();
     _carica();
     // niente richieste al server quando l'app è in secondo piano
-    _poll = Timer.periodic(const Duration(seconds: 12), (_) { if (Ritmo.inPrimoPiano) _carica(); });
+    // 15/12/2026: e nemmeno quando sopra c'è un'altra pagina (la diretta di un duello legge già per conto suo)
+    _poll = Timer.periodic(const Duration(seconds: 12), (_) {
+      if (Ritmo.inPrimoPiano && mounted && ModalRoute.of(context)?.isCurrent != false) _carica();
+    });
   }
 
   @override

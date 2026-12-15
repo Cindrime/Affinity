@@ -466,12 +466,17 @@ class _SchermataHomeState extends State<SchermataHome> {
     g.scaricaModificheCatalogo();
     if (kIsWeb || !Platform.environment.containsKey('FLUTTER_TEST')) {
       unawaited(_aggiornaTorneo());
-      var giri = 0;
+      final dallUltima = Stopwatch()..start();
       _inviti = Timer.periodic(const Duration(seconds: 15), (_) {
         if (!Ritmo.inPrimoPiano) return; // niente richieste al server in secondo piano
-        // telefono tiepido/caldo o in Risparmio energetico: una richiesta ogni 30 secondi invece di 15
-        // (la radio del telefono si spegne tra una e l'altra e scalda meno)
-        if ((++giri).isOdd && GraficaVfx.protezione.value != null) return;
+        // 15/12/2026 (telefono bollente): una richiesta ogni 30 secondi invece di 15 (regola
+        // rete.secondi_inviti), il doppio col telefono tiepido/caldo o in Risparmio energetico. La radio
+        // del telefono resta accesa una decina di secondi dopo ogni richiesta: con 15 s non si spegneva mai.
+        // La Home resta sotto anche durante le partite, quindi questo timer gira sempre.
+        var ogni = AspettoRemoto.regola<int>('rete.secondi_inviti', 30).clamp(15, 600);
+        if (GraficaVfx.protezione.value != null) ogni *= 2;
+        if (dallUltima.elapsed.inSeconds + 1 < ogni) return;
+        dallUltima.reset();
         _controllaInviti();
         if (mounted && ModalRoute.of(context)?.isCurrent == true) unawaited(_aggiornaTorneo());
         // chi tiene l'app aperta (o in sottofondo) per giorni riceve lo stesso le percentuali nuove

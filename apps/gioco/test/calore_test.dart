@@ -45,7 +45,7 @@ void main() {
     expect(GraficaVfx.protezione.value, isNull);
   });
 
-  testWidgets('le animazioni si fermano dopo 15 secondi senza tocchi e ripartono al tocco', (tester) async {
+  testWidgets('le animazioni si fermano dopo il riposo senza tocchi e ripartono al tocco', (tester) async {
     await tester.runAsync(() async {
       Ritmo.tocco();
       final ciclo = CicloRitmo(1)..repeat();
@@ -79,10 +79,43 @@ void main() {
       veloce.addListener(cv);
       lento.addListener(cl);
       await Future<void>.delayed(const Duration(milliseconds: 1000));
-      expect(v, greaterThan(20));
+      expect(v, greaterThan(14));
       expect(l, inInclusiveRange(7, 12));
       veloce.removeListener(cv);
       lento.removeListener(cl);
     });
+  });
+
+  testWidgets('con la grafica Eco l\'orologio delle animazioni è fermo del tutto (anche cornici e stemmi)', (tester) async {
+    await tester.runAsync(() async {
+      Ritmo.tocco();
+      final prima = GraficaVfx.qualita.value;
+      final ciclo = CicloRitmo(1)..repeat();
+      var battiti = 0;
+      void conta() => battiti++;
+      ciclo.addListener(conta);
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(battiti, greaterThan(2));
+      expect(Ritmo.sveglio.value, isTrue);
+      GraficaVfx.qualita.value = QualitaVfx.eco;
+      expect(Ritmo.sveglio.value, isFalse);
+      final fermo = battiti;
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(battiti, fermo);
+      GraficaVfx.qualita.value = prima;
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(battiti, greaterThan(fermo + 2));
+      ciclo.removeListener(conta);
+      ciclo.dispose();
+    });
+  });
+
+  test('battiti e riposo arrivano dal server', () {
+    Ritmo.configura(fps: 12, riposoSecondi: 7);
+    expect(Ritmo.fps, GraficaVfx.qualita.value == QualitaVfx.standard ? 12 : 18);
+    expect(Ritmo.riposo, const Duration(seconds: 7));
+    Ritmo.configura(fps: 500, riposoSecondi: 0);
+    expect(Ritmo.riposo, const Duration(seconds: 3));
+    Ritmo.configura(fps: 20, riposoSecondi: 10);
   });
 }

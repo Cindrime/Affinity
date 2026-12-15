@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import '../servizi/ritmo.dart';
 import '../servizi/lingua.dart';
 import '../servizi/qualita_vfx.dart';
 
@@ -58,10 +59,12 @@ class _Respiro extends StatefulWidget {
   State<_Respiro> createState() => _RespiroState();
 }
 
-class _RespiroState extends State<_Respiro> with SingleTickerProviderStateMixin {
-  late final ciclo = AnimationController(vsync: this,
-      lowerBound: .55, duration: const Duration(milliseconds: 950))
-    ..repeat(reverse: true);
+class _RespiroState extends State<_Respiro> {
+  // 15/12/2026 (telefono bollente): prima un AnimationController infinito, ridisegnato a ogni fotogramma
+  // dello schermo (fino a 120 al secondo) per tutta l'attesa; ora batte col Ritmo comune, che rallenta,
+  // si ferma dopo il riposo e in Eco
+  late final ciclo = CicloRitmo(.95)..repeat(reverse: true);
+  late final _luce = ciclo.drive(Tween<double>(begin: .55, end: 1));
 
   @override
   void dispose() {
@@ -70,5 +73,5 @@ class _RespiroState extends State<_Respiro> with SingleTickerProviderStateMixin 
   }
 
   @override
-  Widget build(BuildContext context) => FadeTransition(opacity: ciclo, child: widget.child);
+  Widget build(BuildContext context) => FadeTransition(opacity: _luce, child: widget.child);
 }

@@ -4,6 +4,7 @@ import '../widget/costellazione_tentativi.dart';
 import '../widget/sigillo_stellare.dart';
 import 'dart:async';
 import 'dart:convert';
+import '../servizi/aspetto_remoto.dart';
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/ritmo.dart';
@@ -421,7 +422,9 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     }
     setState(() => _d = d);
     var leggendo = false;
-    final intervallo = Duration(seconds: widget.classificata ? 2 : 1);
+    // 15/12/2026 (telefono bollente): la ricerca dell'avversario chiede al server ogni 2 s (prima 1 s in
+    // Classica), regola rete.secondi_ricerca
+    final intervallo = Duration(seconds: AspettoRemoto.regola<int>('rete.secondi_ricerca', 2).clamp(1, 10));
     _attesa = Timer.periodic(intervallo, (t) async {
       if (leggendo || !Ritmo.inPrimoPiano) return; // niente richieste al server in secondo piano
       leggendo = true;
@@ -898,7 +901,8 @@ class _BarraDuelloState extends State<_BarraDuello> {
       final (j, _) = await widget.gioco.account.acc('duello-stato', {'codice':widget.codice});
       if (!mounted || j?['duello'] is! Map) return;
       final d = Map<String,dynamic>.from(j!['duello'] as Map);
-      setState(() => _d = d);
+      // stessi dati di prima: niente ridisegno (la barra legge ogni 2 s per tutta la partita)
+      if (jsonEncode(d) != jsonEncode(_d)) setState(() => _d = d);
       if ((d['vincitore'] ?? '').toString().isNotEmpty) {
         _t?.cancel(); widget.onEsito(d);
       }

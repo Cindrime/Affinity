@@ -33,6 +33,18 @@ Future<void> main() async {
   void protezioneCalore() => GraficaVfx.tiepidoEco.value = AspettoRemoto.funzione('risparmio_calore');
   protezioneCalore();
   AspettoRemoto.versione.addListener(protezioneCalore);
+  // interruttore admin «Animazioni leggere» (15/12/2026, telefono bollente): acceso = animazioni d'ambiente
+  // a 20 battiti al secondo e ferme dopo 10 s senza tocchi (numeri regolabili con le regole
+  // grafica.fps_ambiente e grafica.riposo_secondi); spento = come prima del 15/12 (30 al secondo, 15 s)
+  void animazioniLeggere() {
+    final leggere = AspettoRemoto.funzione('animazioni_leggere');
+    Ritmo.configura(
+      fps: leggere ? AspettoRemoto.regola<int>('grafica.fps_ambiente', 20) : 30,
+      riposoSecondi: leggere ? AspettoRemoto.regola<int>('grafica.riposo_secondi', 10) : 15,
+    );
+  }
+  animazioniLeggere();
+  AspettoRemoto.versione.addListener(animazioniLeggere);
   await GraficaNuova.carica(); // grafica nuova: quali immagini ci sono in questa build
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);

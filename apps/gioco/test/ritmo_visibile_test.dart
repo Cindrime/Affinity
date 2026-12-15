@@ -13,7 +13,8 @@ void main() {
       child: MediaQuery(data: const MediaQueryData(size: Size(800, 600)),
         child: SingleChildScrollView(controller: scroll, child: const Column(children: [
           SizedBox(height: 200, child: Stack(children: [
-            OrbGioca(onTap: null, soloSfera: true),
+            // l'orbe grande: i medaglioni piccoli (soloSfera) dal 15/12 sono fermi, vedi prova sotto
+            OrbGioca(onTap: null),
             ParticelleFesta(tipo: 'neve', colore: Color(0xFFFFFFFF), accento: Color(0xFFFFFFFF)),
           ])),
           SizedBox(height: 1200),
@@ -40,7 +41,7 @@ void main() {
     final fps = Ritmo.fps;
     GraficaVfx.qualita.value = QualitaVfx.eco;
     await t.pump();
-    expect(Ritmo.fps, fps ~/ 2);
+    expect(Ritmo.fps, lessThan(fps));
     expect(festa(), isFalse);
     await t.pumpWidget(const SizedBox.shrink());
   });
@@ -51,5 +52,13 @@ void main() {
     expect(Ritmo.inPrimoPiano, isFalse);
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     expect(Ritmo.inPrimoPiano, isTrue);
+  });
+
+  testWidgets('I medaglioni piccoli della Home sono fermi: niente anello a shader né orbita', (t) async {
+    await t.pumpWidget(const Directionality(textDirection: TextDirection.ltr,
+      child: MediaQuery(data: MediaQueryData(size: Size(800, 600)),
+        child: Center(child: OrbGioca(onTap: null, soloSfera: true, dimensione: 68)))));
+    expect(t.widgetList<AnimatedBuilder>(find.byType(AnimatedBuilder)).where((w) => w.listenable is CicloRitmo), isEmpty);
+    await t.pumpWidget(const SizedBox.shrink());
   });
 }
