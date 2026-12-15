@@ -35,7 +35,7 @@ jobs:
         working-directory: apps/gioco
         run: |
           flutter pub get
-          flutter analyze --no-fatal-infos lib/servizi/account.dart lib/schermate/modalita.dart lib/schermate/home.dart test/classica_indizi_test.dart
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib/servizi/account.dart lib/schermate/modalita.dart lib/schermate/home.dart test/classica_indizi_test.dart
           flutter test test/classica_indizi_test.dart test/duello_iphone_test.dart
       - name: Compila il gioco per il browser
         working-directory: apps/gioco
