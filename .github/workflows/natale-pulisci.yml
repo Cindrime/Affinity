@@ -1,0 +1,14 @@
+name: Pulisci Speciale Natale
+# Scrive sul server (token admin): solo a mano, dopo che il server ha la rotta enigmi-tema.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pulisci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          T: ${{ secrets.AFFINITY_TOKEN }}
+        run: bash strumenti/natale_controllo/pulisci.sh
