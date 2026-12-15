@@ -1,0 +1,71 @@
+name: Duello online senza account
+# Prova vera dal browser (15/12/2026): due ospiti entrano senza account, si cercano dalla Home,
+# giocano lo stesso enigma e uno vince. Il gioco compilato dal ramo parla col codice VERO del server
+# (worker.js) in locale, con l'archivio in memoria: niente dati sul server vero.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['strumenti/web/prova_duello_ospiti.py', 'strumenti/web/server_locale.mjs', '.github/workflows/prova-duello-ospiti.yml', 'eco/ospiti.js', 'apps/gioco/lib/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: prova-duello-ospiti-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  duello:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Prove del server (ospiti)
+        run: node --import ./test/registra.mjs --test test/duello_ospiti.test.mjs
+      - name: Dipendenza privata del gioco
+        env: { CHIAVE: '${{ secrets.AEHTRA_DEPLOY_KEY }}' }
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s' "$CHIAVE" | tr -d ' \r\n' | base64 -d > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable}
+      - name: Prove dell'app (Classica dopo i 10 di Solo, duelli) e controllo del codice
+        working-directory: apps/gioco
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib/servizi/account.dart lib/schermate/modalita.dart lib/schermate/home.dart test/classica_indizi_test.dart
+          flutter test test/classica_indizi_test.dart test/duello_iphone_test.dart
+      - name: Compila il gioco per il browser
+        working-directory: apps/gioco
+        run: |
+          flutter build web --release --no-wasm-dry-run --no-web-resources-cdn --base-href /gioco/
+      - name: Prepara il sito di prova
+        run: |
+          python strumenti/web/esporta.py apps/gioco/build/web "$RUNNER_TEMP/gioco"
+          sito="$RUNNER_TEMP/prova-sito"
+          mkdir -p "$sito/gioco"
+          cp -a "$RUNNER_TEMP/gioco/." "$sito/gioco/"
+          node strumenti/web/prepara.mjs "$sito/gioco"
+          cp "$sito/gioco/index.html" "$sito/index.html"
+          cp sw.js icon-192.png icon-512.png apple-touch-icon.png "$sito/"
+      - name: Browser
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Due ospiti si sfidano
+        run: |
+          node --import ./test/registra.mjs strumenti/web/server_locale.mjs "$RUNNER_TEMP/prova-sito" 8789 > "$RUNNER_TEMP/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"; tail -50 "$RUNNER_TEMP/server.log"' EXIT
+          sleep 3
+          python strumenti/web/prova_duello_ospiti.py http://127.0.0.1:8789/gioco/ --uscita "$RUNNER_TEMP/prova-duello"
+      - name: Rapporto
+        if: always()
+        run: cat "$RUNNER_TEMP/prova-duello/rapporto.md" >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Prova-duello-ospiti
+          path: ${{ runner.temp }}/prova-duello

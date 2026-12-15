@@ -21,7 +21,6 @@ import 'package:affinity/schermate/partita.dart';
 import 'package:affinity/schermate/sblocco_classica.dart';
 import 'package:affinity/schermate/party_hub.dart';
 import 'package:affinity/schermate/competizioni_hub.dart';
-import 'package:affinity/schermate/benvenuto.dart';
 import 'package:affinity/schermate/parla_aethra.dart';
 import 'package:affinity/servizi/dati.dart';
 import 'package:affinity/servizi/voci_classica.dart';
@@ -309,6 +308,8 @@ void main() {
       final server = MockClient((req) async {
         if (req.url.path.endsWith('/io')) return http.Response('{}', 503);
         if (req.url.path.endsWith('/duello-classica-cerca')) ricerche++;
+        // 15/12/2026: chi non ha un account riceve un'identità da ospite per il duello online
+        if (req.url.path.endsWith('/ospite')) return http.Response(jsonEncode({'ok': true, 'token': 'osp${'a' * 61}', 'nick': 'ospite_1234'}), 200);
         return http.Response(jsonEncode({'ok': true, 'duello': {'codice': '4261', 'iniziato': false}}), 200);
       });
       final g = await preparaGioco(tester, server: server);
@@ -362,12 +363,11 @@ void main() {
         expect(find.byType(SbloccoClassica), findsNothing);
         expect(g.soloRisolti, 10);
         expect(g.progressi.partite, 1);
-      } else if (ospite) {
-        expect(find.byType(SchermataBenvenuto), findsOneWidget);
-        expect(g.prefs.getBool('affinity-prima-sfida'), isTrue);
       } else {
+        // anche l'ospite va subito al duello online (15/12/2026: niente registrazione obbligatoria)
         expect(find.byType(SchermataDuello), findsOneWidget);
         expect(ricerche, 1);
+        if (ospite) expect(g.account.nickOnline, 'ospite_1234');
       }
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(minutes: 2));

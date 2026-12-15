@@ -645,7 +645,9 @@ class _SchermataHomeState extends State<SchermataHome> {
       setState(() {});
       if (altro != true) break;
       if (g.prossimoSolo == null && e.id == g.catalogo.solo.last) {
-        if (g.account.registrato) {
+        // 15/12/2026: anche chi non ha un account va subito al duello online, da ospite (Andrei: «non voglio
+        // obbligare le persone a registrarsi per giocare»). Se l'interruttore admin è spento, come prima.
+        if (g.account.registrato || !g.account.ospitiSpenti) {
           await _apri(SchermataDuello(gioco: g, classificata: false, cercaSubito: true));
         } else {
           await g.prefs.setBool('affinity-prima-sfida', true);
