@@ -236,6 +236,9 @@ def giro(pw, nome_browser, w, h, lingua, completo):
         numero = re.escape(T(lingua, "ENIGMA {numero} DI {totale}")).replace(r"\{numero\}", r"\d+").replace(r"\{totale\}", r"\d+")
         bloccato = sblocca.casefold() in a.casefold() or bool(re.search(numero, a, re.I))
         registra("Nessun blocco dei 10 enigmi su PC", not bloccato, "bloccante", a[:400] if bloccato else "", home, **ctx)
+        # la Parola della settimana mostrava l'id dell'Enigma consigliato (stato scambiato nell'elenco della Home)
+        registra("Home: niente codici interni (gen-…) al posto delle parole", not re.search(r"\bgen-[0-9a-f]{8}", a), "alta",
+                 (re.search(r".{0,40}gen-[0-9a-f]{8}", a) or [""])[0], home, **ctx)
         tagliati = contenuto_tagliato(page, w, h)
         registra("Home: niente tagliato ai lati", not tagliati, "alta", tagliati, home, **ctx)
         l, r, iw = larghezza_contenuto(page)

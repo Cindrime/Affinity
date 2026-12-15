@@ -850,7 +850,10 @@ class _SchermataHomeState extends State<SchermataHome> {
                     final r = await g.server.get(via, attesa: const Duration(seconds: 6));
                     return (stato: r.statusCode, dati: r.bodyBytes);
                   })),
+                  // chiavi diverse: due ContenutoDelGiorno<String> uno dopo l'altro si scambiavano lo stato quando
+                  // sopra compariva o spariva una riga, e la Parola della settimana mostrava l'id dell'Enigma consigliato
                   ContenutoDelGiorno<String>(
+                    key: const ValueKey('parola-settimana'),
                     carica: (lingua, _) => parolaSettimana((via) async {
                       final r = await g.server.get(via, attesa: const Duration(seconds: 6));
                       return (stato: r.statusCode, dati: r.bodyBytes);
@@ -867,6 +870,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                     ),
                   ),
                   ContenutoDelGiorno<String>(
+                    key: const ValueKey('enigma-consigliato'),
                     carica: (lingua, ora) => enigmaConsigliato((via) async {
                       final r = await g.server.get(via, attesa: const Duration(seconds: 6));
                       return (stato: r.statusCode, dati: r.bodyBytes);
