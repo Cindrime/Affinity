@@ -200,7 +200,18 @@ def main():
     for n in ("APPLE_TEAM_ID", "ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_KEY_P8", "AEHTRA_DEPLOY_KEY"):
         if not os.environ.get(n):
             sys.exit(f"::error::Manca il segreto GitHub {n}")
-    certificati()
+    cert = certificati()
+    seriale = os.environ.get("REVOCA_SERIALE", "").strip()
+    if seriale:
+        # revoca UNA tantum, solo col sì di Andrei per quel certificato (limite Apple: 3 Distribution)
+        c = next((c for c in cert if c["attributes"].get("serialNumber") == seriale), None)
+        if not c:
+            riassunto(f"Certificato {seriale} da revocare non trovato (già revocato?)")
+        else:
+            st, d = asc("DELETE", f"/v1/certificates/{c['id']}")
+            if st not in (200, 204):
+                sys.exit(f"::error::Revoca del certificato {seriale} non riuscita ({st}): {d}")
+            riassunto(f"Certificato {seriale} revocato")
     app_id = app_codemagic()
     if os.environ.get("SOLO_CONTROLLO") == "true":
         riassunto(f"Solo controllo: Allusive collegata a Codemagic ({app_id}), nessuna build avviata")
