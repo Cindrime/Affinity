@@ -46,6 +46,8 @@ void main() {
     await tester.pumpWidget(RepaintBoundary(key: const ValueKey('foto'),
       child: MaterialApp(theme: temaAffinity, home: SchermataHome(gioco: g))));
     await tester.pump(const Duration(milliseconds: 500));
+    // La Home legge la versione installata (attesa massima 2 s): si lascia scadere qui, non a test finito.
+    await tester.pump(const Duration(seconds: 2));
   }
 
   testWidgets('Spenta: il giocatore non vede Surrexi, la barra ha 4 voci', (tester) async {
