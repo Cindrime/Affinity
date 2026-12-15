@@ -212,7 +212,7 @@ class _AvvioState extends State<_Avvio> {
                     key: const ValueKey('benvenuto'),
                     child: _ApriSfida(gioco: g, id: _sfida, child: SchermataBenvenuto(gioco: g)))
                 : SchermataIntro.dopoLaScelta(g)
-                    ? ColonnaPc(key: const ValueKey('intro'), child: SchermataIntro(gioco: g, dopo: SchermataHome(gioco: g)))
+                    ? SchermataIntro(key: const ValueKey('intro'), gioco: g, dopo: SchermataHome(gioco: g))
                     : KeyedSubtree(key: const ValueKey('gioco'), child: SchermataHome(gioco: g));
           } else if (s.hasError) {
             schermata = Scaffold(

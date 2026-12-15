@@ -114,7 +114,9 @@ class ColonnaPc extends StatelessWidget {
             decoration: attiva
                 ? const BoxDecoration(border: Border.symmetric(vertical: BorderSide(color: Color(0x55D5AF6A))))
                 : const BoxDecoration(),
-            child: MediaQuery(data: mq.copyWith(size: Size(w, mq.size.height)), child: child),
+            // dentro la colonna le schermate si comportano come su un tablet (niente versione larga)
+            child: MediaQuery(data: mq.copyWith(size: Size(w, mq.size.height)),
+                child: LayoutPc(attivo: !attiva && LayoutPc.di(context), child: child)),
           ),
         ),
       ),

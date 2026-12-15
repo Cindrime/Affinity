@@ -44,10 +44,13 @@ void main() {
     nav.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: SizedBox.expand(key: ValueKey('altra')))));
     await t.pumpAndSettle();
     expect(misura(t, 'altra').width, PcLargo.colonna);
+    expect(LayoutPc.di(t.element(find.byKey(const ValueKey('altra')))), isFalse,
+        reason: 'dentro la colonna le schermate non provano la loro versione larga');
 
     nav.push(MaterialPageRoute<void>(builder: (_) => const _Larga()));
     await t.pumpAndSettle();
     expect(misura(t, 'larga').width, 1600);
+    expect(LayoutPc.di(t.element(find.byKey(const ValueKey('larga')))), isTrue);
   });
 
   testWidgets('PC 1366x768: niente zoom', (t) async {
