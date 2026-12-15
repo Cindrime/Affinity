@@ -6,6 +6,11 @@ on:
     branches: ['claude/project-thread-qml4c2']
     paths: ['.github/workflows/verifica-server-vivo.yml', 'strumenti/verifica_server/**']
   workflow_dispatch:
+    inputs:
+      email:
+        description: 'Manda anche le email vere (conferma e recupero) a un indirizzo di prova'
+        type: boolean
+        default: true
   schedule:
     - cron: '17 6 * * *'
 permissions:
@@ -22,6 +27,7 @@ jobs:
       - name: Verifica
         env:
           AFFINITY_TOKEN: ${{ secrets.AFFINITY_TOKEN }}
+          QA_EMAIL_VERE: ${{ github.event_name == 'workflow_dispatch' && inputs.email && '1' || '0' }}
         run: node strumenti/verifica_server/verifica.mjs
       - if: always()
         uses: actions/upload-artifact@v4

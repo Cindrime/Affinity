@@ -210,6 +210,9 @@ await prova('Classica (motore e affinità)', 'Enigmi approvati dal server tradot
 const suffisso = Date.now().toString(36).slice(-5);
 const NICK = 'sentinella_' + suffisso;
 const EMAIL = process.env.QA_EMAIL || `qa-sentinella-${suffisso}@cindrime.eu`;
+// Le email vere (conferma e recupero) partono solo nei giri a mano: il giro di ogni giorno non manda posta
+// (niente rimbalzi quotidiani che rovinano la reputazione di noreply@cindrime.eu).
+const EMAIL_VERE = process.env.QA_EMAIL_VERE === '1';
 const PW = 'Qa-' + Math.random().toString(36).slice(2) + '-9x';
 let token = null, eliminato = false;
 const acc = (rotta, corpo, opz = {}) => http('/api/acc/' + rotta, {token, corpo: corpo === null ? undefined : {lingua: 'it', ...(corpo || {})}, ...opz});
@@ -220,13 +223,13 @@ await prova('Account', 'Nick libero / nick occupato (appreview)', async () => {
   return `nuovo: ${corto(a.testo, 80)} · appreview: ${corto(b.testo, 80)}`;
 });
 await prova('Account', 'Registrazione con email (e codice di conferma)', async () => {
-  const r = await http('/api/acc/registra', {corpo: {nick: NICK, nome: 'Marco', email: EMAIL, password: PW, conferma: true, lingua: 'it'}});
+  const r = await http('/api/acc/registra', {corpo: {nick: NICK, nome: 'Marco', email: EMAIL, password: PW, conferma: EMAIL_VERE, lingua: 'it'}});
   const j = json200(r, 'registra');
   vero(j.token, 'nessun token');
   token = j.token;
   vero(j.profilo?.nick === NICK, 'profilo sbagliato');
-  vero(j.confermaEmail?.inviato === true, `email di conferma NON partita: ${JSON.stringify(j.confermaEmail)}`);
-  return `ok, ${r.ms} ms, codice amico ${j.profilo.codice}, premio conferma ${j.confermaEmail.premio}`;
+  if (EMAIL_VERE) vero(j.confermaEmail?.inviato === true, `email di conferma NON partita: ${JSON.stringify(j.confermaEmail)}`);
+  return `ok, ${r.ms} ms, codice amico ${j.profilo.codice}` + (EMAIL_VERE ? `, email di conferma partita (premio ${j.confermaEmail.premio})` : ', email non mandata (giro automatico)');
 });
 if (token) {
   await prova('Account', 'Profilo (io) al primo avvio', async () => {
@@ -250,7 +253,7 @@ if (token) {
   });
   await prova('Account', 'Stato conferma email', async () => JSON.stringify(json200(await acc('email-stato', null), 'email-stato')));
   await prova('Account', 'Recupero password (email del codice)', async () => {
-    const j = json200(await acc('recupera', {email: EMAIL}), 'recupera');
+    const j = json200(await acc('recupera', {email: EMAIL_VERE ? EMAIL : 'nessuno-' + suffisso + '@example.com'}), 'recupera');
     return JSON.stringify(j);
   });
   await prova('Account', 'Recupero con codice sbagliato rifiutato', async () => {
