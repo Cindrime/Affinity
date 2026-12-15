@@ -154,7 +154,8 @@ def partita_iniziale(page, lingua, ctx, nome):
     """Dalla prima schermata al primo enigma (Benvenuto → «Entra come ospite» col mouse), poi la tastiera fisica."""
     accendi_semantica(page)
     ospite, indizio = T(lingua, "Entra come ospite"), T(lingua, "Altro indizio")
-    trovato = attendi(page, [ospite, indizio], 60)
+    # Firefox senza scheda grafica (GitHub) impiega fino a 2-3 minuti solo a disegnare la prima schermata
+    trovato = attendi(page, [ospite, indizio], 200)
     if trovato == ospite:
         scatta(page, f"{nome}_00_benvenuto")
         clic_mouse(page, ospite)
