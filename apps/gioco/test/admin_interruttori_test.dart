@@ -70,9 +70,14 @@ void main() {
     // home: prima le Impostazioni con gli Interruttori, poi le sezioni
     await tester.pumpWidget(pannello(0, false));
     await aspetta();
-    expect(find.text('Impostazioni'), findsOneWidget);
-    expect(find.text('Interruttori'), findsOneWidget);
+    expect(find.text('Oggi'), findsOneWidget);
+    // le sezioni sono chiuse: si aprono col dito
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('sezione-Impostazioni')), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('Contenuti'), findsOneWidget);
+    expect(find.text('Impostazioni'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('sezione-Impostazioni')));
+    await aspetta();
+    expect(find.text('Interruttori'), findsOneWidget);
     if (fare) await expectLater(find.byType(MaterialApp), matchesGoldenFile('foto_interruttori/1_home.png'));
     // la ricerca della home trova le sezioni anche per descrizione
     await tester.enterText(find.byType(TextField).first, 'backup');

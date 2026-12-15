@@ -6,7 +6,6 @@ import 'admin_eta.dart';
 import 'admin_importa.dart';
 import 'admin_ricerca.dart';
 import 'admin_diagnostica.dart';
-import '../widget/scena_destinazione.dart';
 import 'revisione_cieca.dart';
 import 'rivali.dart';
 import 'dart:async';
@@ -160,21 +159,6 @@ class _SchermataAdminState extends State<SchermataAdmin> {
     return 'Ultima: ${a['azione']}${chi.isEmpty ? '' : ' · @$chi'} · ${quandoAdmin(q)}';
   }
 
-  String get _riepilogo {
-    if (_num == null) return 'Proposte, catalogo e segnalazioni. Scegli una sezione per iniziare.';
-    final parti = <String>[
-      if (_n('enigmi') > 0) '${_n('enigmi')} enigmi da decidere',
-      if (_n('segnalati') > 0) '${_n('segnalati')} segnalazioni',
-      if (_n('casi') > 0) '${_n('casi')} gialli',
-      if (_n('pareri') > 0) '${_n('pareri')} pareri nuovi',
-      if (_n('parole') > 0) '${_n('parole')} parole',
-      if (_n('categorie') > 0) '${_n('categorie')} categorie',
-      if (_n('problemi') + _n('errori') > 0) '${_n('problemi') + _n('errori')} problemi o errori nuovi',
-    ];
-    if (parti.isEmpty) return 'Tutto in ordine: niente da guardare adesso.';
-    return 'Da guardare: ${parti.join(', ')}. I numerini rossi ti dicono dove.';
-  }
-
   /// Apre una sezione del pannello (anche dagli Interruttori: «Altre impostazioni in …»).
   Future<void> _apri(int indice) async {
     // Aprendo la Diagnostica gli errori di adesso diventano «visti»: il numerino riparte da zero.
@@ -245,41 +229,38 @@ class _SchermataAdminState extends State<SchermataAdmin> {
   }
 
   static const _rosa = Color(0xFFFFC2E8), _verde = Color(0xFF8FE5BE), _lilla = Color(0xFFBBA6FF), _pesca = Color(0xFFFFA86A);
+  // Home del pannello (15/12/2026, Andrei: «è tutto un casino, 2000 riquadri sparsi»): in cima tre riquadri grandi
+  // (Oggi, Nuovi giocatori, Problemi), sotto quattro sezioni chiuse che si aprono col dito.
   static const _sezioniHome = <(String, String, IconData, Color, List<(int, String, IconData, Color)>)>[
-    ('Impostazioni', 'Tutto ciò che si accende e si spegne, in un posto solo', Icons.toggle_on_rounded, _verde, [
-      (18, 'Modalità, tornei, eventi, badge, guadagni, Surrexi: acceso o spento', Icons.toggle_on_rounded, _verde),
-    ]),
-    ('Contenuti', 'Enigmi, gialli e pacchetti dello Shop', Icons.auto_awesome_rounded, kCiano, [
+    ('Contenuti', 'Enigmi, gialli, catalogo e segnalazioni', Icons.auto_awesome_rounded, kCiano, [
       (0, 'Approva, revisiona o scarta le proposte', Icons.extension_rounded, kOroChiaro),
-      (1, 'Gestisci il catalogo pubblicato', Icons.menu_book_rounded, kCiano),
+      (11, 'Approva o rimanda i gialli del Detective', Icons.manage_search_rounded, _pesca),
       (2, 'Leggi e risolvi le segnalazioni', Icons.flag_rounded, Color(0xFFFF8FA8)),
+      (1, 'Gestisci il catalogo pubblicato', Icons.menu_book_rounded, kCiano),
       (3, 'Valuta le nuove categorie proposte', Icons.category_rounded, _lilla),
       (9, 'Decidi le parole sconosciute', Icons.spellcheck_rounded, _verde),
-      (11, 'Approva o rimanda i gialli del Detective', Icons.manage_search_rounded, _pesca),
       (8, 'Crea, rivedi e pubblica espansioni', Icons.inventory_2_rounded, kOroChiaro),
+      (4, 'Leggi la pagella dei contenuti', Icons.rate_review_rounded, _pesca),
     ]),
-    ('Giocatori', 'Supporto, regali e opinioni', Icons.groups_rounded, _rosa, [
+    ('Giocatori', 'Supporto, pareri, numeri e problemi', Icons.groups_rounded, _rosa, [
       (7, 'Cerca giocatori, invia regali, elimina account', Icons.card_giftcard_rounded, _rosa),
       (17, 'Stelle, commenti e foto da «Invia un parere»', Icons.reviews_rounded, kArancio),
-    ]),
-    ('Numeri e qualità', 'Statistiche, controlli e tornei', Icons.insights_rounded, _pesca, [
       (5, 'Statistiche e uso dell’app', Icons.bar_chart_rounded, kCiano),
-      (4, 'Leggi la pagella dei contenuti', Icons.rate_review_rounded, _pesca),
+      (6, 'Nuovi giocatori, notifiche, segnalazioni ed errori', Icons.science_rounded, _lilla),
       (12, 'Rivali dei tornei: personalità e risultati', Icons.tune_rounded, kCiano),
-      (6, 'Notifiche, segnalazioni, errori e aggiornamenti', Icons.science_rounded, _lilla),
     ]),
-    ('Guadagni e Surrexi', 'Pubblicità, acquisti e assistente', Icons.payments_rounded, kOroChiaro, [
+    ('Aspetto e negozio', 'Home, avvisi, immagini, premi, Shop e guadagni', Icons.palette_rounded, _lilla, [
+      (13, 'Avvisi e pagine della Home, premi, skin, immagini, scritte e regole', Icons.brush_rounded, _lilla),
       (16, 'Interruttore Guadagni, video con premio, annunci, «Togli pubblicità»', Icons.campaign_rounded, _rosa),
       (10, 'Stato e accessi Surrexi', Icons.support_agent_rounded, _verde),
     ]),
-    ('Grafica', 'Immagini, scritte, premi e regole senza aggiornare l’app', Icons.palette_rounded, _lilla, [
-      (13, 'Crea premi, skin e bundle; cambia immagini, scritte e regole', Icons.brush_rounded, _lilla),
-    ]),
-    ('Sicurezza', 'Copie dei dati e chi ha fatto cosa', Icons.shield_rounded, _verde, [
+    ('Impostazioni', 'Interruttori, copie dei dati e chi ha fatto cosa', Icons.toggle_on_rounded, _verde, [
+      (18, 'Tutto ciò che si accende e si spegne, in un posto solo', Icons.toggle_on_rounded, _verde),
       (15, 'Copie di giocatori ed enigmi, ogni notte', Icons.backup_rounded, _verde),
       (14, 'Chi ha fatto cosa nel pannello, e quando', Icons.history_rounded, kOroChiaro),
     ]),
   ];
+  final Set<String> _aperte = {};
 
   Widget _voceHome((int, String, IconData, Color) v) {
     final (i, descrizione, icona, colore) = v;
@@ -291,7 +272,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
   List<Widget> _gruppiHome() {
     final q = _cercaHome.text.trim().toLowerCase();
     if (q.isEmpty) {
-      return [for (final (titolo, nota, icona, colore, voci) in _sezioniHome) _gruppo(titolo, nota, icona, [for (final v in voci) _voceHome(v)], colore)];
+      return [for (final (titolo, nota, icona, colore, voci) in _sezioniHome) _gruppo(titolo, nota, icona, voci, colore)];
     }
     final trovate = [
       for (final (titolo, _, _, _, voci) in _sezioniHome)
@@ -309,20 +290,173 @@ class _SchermataAdminState extends State<SchermataAdmin> {
     ];
   }
 
-  Widget _gruppo(String titolo, String nota, IconData icona, List<Widget> voci, Color accento) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [
-        Icon(icona, color: accento, size: 22),
-        const SizedBox(width: 10),
-        Expanded(child: Text(titolo, style: serif(23))),
-      ]),
-      const SizedBox(height: 5),
-      Text(nota, style: const TextStyle(color: kSmorto, fontSize: 13)),
-      const SizedBox(height: 12),
-      ...voci,
-    ]),
-  );
+  /// Una sezione chiusa: titolo, riga di spiegazione e numerino con quante cose aspettano dentro.
+  Widget _gruppo(String titolo, String nota, IconData icona, List<(int, String, IconData, Color)> voci, Color accento) {
+    final aperta = _aperte.contains(titolo);
+    final n = voci.fold<int>(0, (t, v) => t + _numerino(v.$1));
+    final allarme = voci.any((v) => v.$1 == 15) && _backupVecchio;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      child: Material(
+        color: const Color(0xFF131A2E),
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: accento.withValues(alpha: .45))),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          InkWell(
+            key: ValueKey('sezione-$titolo'),
+            onTap: () => setState(() => aperta ? _aperte.remove(titolo) : _aperte.add(titolo)),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+              child: Row(children: [
+                Icon(icona, color: accento, size: 26),
+                const SizedBox(width: 12),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(titolo, style: serif(22)),
+                  Text(nota, style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+                ])),
+                if (n > 0 || allarme) Numerino(allarme && n == 0 ? '!' : (n > 99 ? '99+' : '$n')),
+                Icon(aperta ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: kOroChiaro),
+              ]),
+            ),
+          ),
+          if (aperta)
+            Padding(padding: const EdgeInsets.fromLTRB(10, 0, 10, 4), child: Column(children: [for (final v in voci) _voceHome(v)])),
+        ]),
+      ),
+    );
+  }
+
+  // ---- riquadri grandi in cima (numeri da /api/gestione/numerini, anche «imbuto»)
+  Widget _riquadro({required Key key, required String titolo, required IconData icona, required Color accento,
+          required List<Widget> figli, VoidCallback? onTap, String? tasto}) =>
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+        child: Material(
+          key: key,
+          color: const Color(0xFF172036),
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: accento.withValues(alpha: .6), width: 1.3)),
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Icon(icona, color: accento, size: 24),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(titolo, style: serif(22))),
+                  if (tasto != null) Text(tasto, style: TextStyle(color: accento, fontWeight: FontWeight.w700, fontSize: 13)),
+                  if (onTap != null) Icon(Icons.chevron_right_rounded, color: accento),
+                ]),
+                const SizedBox(height: 8),
+                ...figli,
+              ]),
+            ),
+          ),
+        ),
+      );
+
+  /// Cose che aspettano l'admin: (sezione, quante, nome).
+  List<(int, int, String)> get _daFare => [
+        (0, _n('enigmi'), 'enigmi da decidere'),
+        (11, _n('casi'), 'gialli da rivedere'),
+        (2, _n('segnalati'), 'segnalazioni'),
+        (17, _n('pareri'), 'pareri nuovi'),
+        (9, _n('parole'), 'parole sconosciute'),
+        (3, _n('categorie'), 'categorie proposte'),
+      ].where((x) => x.$2 > 0).toList();
+
+  List<Widget> _riquadriCima() {
+    const testo = TextStyle(color: kTesto, fontSize: 15, height: 1.35);
+    const piccolo = TextStyle(color: kSmorto, fontSize: 12.5);
+    final daFare = _daFare;
+    final imb = _num?['imbuto'] is Map ? Map<String, dynamic>.from(_num!['imbuto'] as Map) : null;
+    int i(Object? x) => (x as num?)?.toInt() ?? 0;
+    final oggi = imb?['oggi'] is Map ? Map<String, dynamic>.from(imb!['oggi'] as Map) : const <String, dynamic>{};
+    final problemi = _n('problemi'), errori = _n('errori');
+    Widget passo(String nome, int quanti, int su, Color colore) {
+      final q = su == 0 ? 0.0 : (quanti / su).clamp(0.0, 1.0);
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 7),
+        child: Row(children: [
+          SizedBox(width: 118, child: Text(nome, style: const TextStyle(color: kTesto, fontSize: 13.5))),
+          Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(
+            value: q, minHeight: 12, color: colore, backgroundColor: const Color(0xFF26304B)))),
+          SizedBox(width: 74, child: Text(su == 0 ? '$quanti' : '$quanti · ${(q * 100).round()}%', textAlign: TextAlign.right,
+              style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700, fontSize: 13))),
+        ]),
+      );
+    }
+
+    return [
+      _riquadro(
+        key: const ValueKey('riquadro-oggi'),
+        titolo: 'Oggi',
+        icona: Icons.wb_sunny_rounded,
+        accento: kOroChiaro,
+        onTap: daFare.isEmpty ? null : () => _apri(daFare.first.$1),
+        tasto: daFare.isEmpty ? null : 'Inizia',
+        figli: [
+          if (_num == null)
+            Text(_erroreNumeri ? 'Numeri non arrivati.' : 'Carico i numeri…', style: piccolo)
+          else if (daFare.isEmpty)
+            const Text('Tutto in ordine: niente da guardare adesso.', style: testo)
+          else
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final (sezione, quanti, nome) in daFare)
+                ActionChip(
+                  backgroundColor: const Color(0xFF26304B),
+                  side: const BorderSide(color: Color(0x80E9C88D)),
+                  label: Text('$quanti $nome', style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
+                  onPressed: () => _apri(sezione),
+                ),
+            ]),
+          if (imb != null) Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text('Nuovi oggi: ${i(oggi['inst'])} installazioni · ${i(oggi['gioc'])} hanno giocato · ${i(oggi['trov'])} hanno trovato una parola', style: piccolo),
+          ),
+        ],
+      ),
+      _riquadro(
+        key: const ValueKey('riquadro-imbuto'),
+        titolo: 'Nuovi giocatori',
+        icona: Icons.person_add_alt_1_rounded,
+        accento: kCiano,
+        onTap: () => _apri(6),
+        tasto: 'Dettagli',
+        figli: imb == null
+            ? [Text(_num == null ? 'Carico i numeri…' : 'Ancora nessun dato.', style: piccolo)]
+            : [
+                Text('Ultimi ${i(imb['giorni'])} giorni: dove si fermano i nuovi', style: piccolo),
+                const SizedBox(height: 8),
+                passo('Installati', i(imb['inst']), 0, kCiano),
+                passo('Prima partita', i(imb['gioc']), i(imb['inst']), kCiano),
+                passo('Prima parola', i(imb['trov']), i(imb['inst']), _verde),
+                passo('Giorno dopo', i(imb['g2']), i(imb['g2Su']), kOroChiaro),
+                if (i(imb['g2Su']) == 0) const Text('«Giorno dopo» si vede da domani (conta solo i giorni finiti).', style: piccolo),
+              ],
+      ),
+      _riquadro(
+        key: const ValueKey('riquadro-problemi'),
+        titolo: 'Problemi',
+        icona: Icons.health_and_safety_rounded,
+        accento: problemi + errori > 0 || _backupVecchio ? kArancio : _verde,
+        onTap: () => _apri(_backupVecchio && problemi + errori == 0 ? 15 : 6),
+        tasto: 'Apri',
+        figli: [
+          if (_num == null)
+            const Text('Carico i numeri…', style: piccolo)
+          else ...[
+            Text(problemi + errori == 0 ? 'Nessun problema o errore nuovo.' : '${problemi == 1 ? '1 problema segnalato' : '$problemi problemi segnalati'} · ${errori == 1 ? '1 errore nuovo' : '$errori errori nuovi'} dell’app',
+                style: testo),
+            const SizedBox(height: 4),
+            Text(_backupVecchio ? 'Backup vecchio o mancante: fanne uno.' : (_notaBackup ?? ''),
+                style: TextStyle(color: _backupVecchio ? kArancio : kSmorto, fontSize: 12.5)),
+          ],
+        ],
+      ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -345,17 +479,14 @@ class _SchermataAdminState extends State<SchermataAdmin> {
           Expanded(child: _pagine[indice])
         else
           Expanded(child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
-            Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: ScenaDestinazione(arte: kImgArte('neurale'), accento: kCiano,
-                altezzaArte: 90, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Riepilogo', style: serif(24)),
-                  const SizedBox(height: 6),
-                  Text(_riepilogo, style: const TextStyle(color: kSmorto, height: 1.4)),
-                  if (_erroreNumeri) ...[
-                    const Text('Conteggi non aggiornati. Puoi comunque aprire le sezioni.'),
-                    TextButton(onPressed: _caricaNumerini, child: const Text('Riprova')),
-                  ],
-                ]))),
+            const SizedBox(height: 8),
+            if (_erroreNumeri)
+              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 6), child: Row(children: [
+                const Expanded(child: Text('Numeri non aggiornati. Puoi comunque aprire le sezioni.', style: TextStyle(color: kSmorto))),
+                TextButton(onPressed: _caricaNumerini, child: const Text('Riprova')),
+              ])),
+            ..._riquadriCima(),
+            const SizedBox(height: 6),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
               child: TextField(
@@ -363,7 +494,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
                 onChanged: (_) => setState(() {}),
                 style: const TextStyle(color: kTesto),
                 decoration: InputDecoration(
-                  labelText: 'Cerca sezione',
+                  labelText: 'Cerca una sezione',
                   hintText: 'Es. backup',
                   prefixIcon: const Icon(Icons.search_rounded, color: kSmorto),
                   suffixIcon: _cercaHome.text.isEmpty ? null : IconButton(tooltip: 'Cancella la ricerca',

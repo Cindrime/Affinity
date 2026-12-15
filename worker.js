@@ -8173,7 +8173,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "numerini") {
         const leggiJ = async (p) => { try { const r = await p; return r.ok ? await r.json() : null; } catch (e) { return null; } };
         const dal = String(u.searchParams.get("errori_dal") || new Date(Date.now() - 86400000).toISOString());
-        const [en, sg, cat, casi, par, prob, pareri, err, bk, reg] = await Promise.all([
+        const [en, sg, cat, casi, par, prob, pareri, err, bk, reg, imb] = await Promise.all([
           leggiJ(rac.fetch(new Request("https://x/api/enigmi-conta"))),
           leggiJ(rac.fetch(new Request("https://x/api/segnalazioni"))),
           leggiJ(rac.fetch(new Request("https://x/api/categorie-proposte"))),
@@ -8184,6 +8184,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
           leggiJ(rac.fetch(new Request("https://x/api/errori"))),
           leggiJ(env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/elenco"))),
           leggiJ(rac.fetch(new Request("https://x/api/aehtra/log-elenco"))),
+          leggiJ(rac.fetch(new Request("https://x/api/imbuto-int/riepilogo"))),
         ]);
         const ultimoBackup = bk && (bk.backup || [])[0];
         return J({
@@ -8198,6 +8199,8 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
           errori: err ? (err.errori || []).filter((x) => String(x.ultimo || "") > dal).length : null,
           backup: ultimoBackup ? { data: ultimoBackup.data, quando: ultimoBackup.quando, quanti: (bk.backup || []).length } : null,
           ultimaAzione: reg && reg.azioni && reg.azioni[0] ? reg.azioni[0] : null,
+          // riquadro «Nuovi giocatori» della home admin (15/12/2026): ultimi 7 giorni e oggi
+          imbuto: imb ? imbutoBreve(imb) : null,
         });
       }
       if (cosa === "registro") return rac.fetch(new Request("https://x/api/aehtra/log-elenco"));
@@ -8759,6 +8762,22 @@ async function importaJsonAdmin(rac, tipo, dati) {
     return { tipo, ricevuti: arr.length, salvati: salvati + tradotti, nuovi: salvati, traduzioni: tradotti, scartati };
   }
   return { errore: "Tipo di file non riconosciuto." };
+}
+
+/** Riassunto dell'imbuto dei nuovi giocatori per la home admin: oggi e ultimi 7 giorni (giorno dopo: solo giorni finiti). */
+export function imbutoBreve(imb, giorni = 7) {
+  const righe = Array.isArray(imb && imb.righe) ? imb.righe : [];
+  const ultimi = righe.filter((r) => r && typeof r.giorno === "string").sort((a, b) => b.giorno.localeCompare(a.giorno));
+  const oggi = String((imb && imb.oggi) || "") || (ultimi[0] && ultimi[0].giorno) || "";
+  const limite = new Date(Date.parse((oggi || new Date().toISOString().slice(0, 10)) + "T12:00:00Z") - (giorni - 1) * 86400000).toISOString().slice(0, 10);
+  const out = { giorni, inst: 0, gioc: 0, trov: 0, g2: 0, g2Su: 0, oggi: { inst: 0, gioc: 0, trov: 0 } };
+  for (const r of ultimi) {
+    if (r.giorno < limite) continue;
+    out.inst += r.inst || 0; out.gioc += r.gioc || 0; out.trov += r.trov || 0;
+    if (r.g2Pronto) { out.g2 += r.g2 || 0; out.g2Su += r.inst || 0; }
+    if (r.giorno === oggi) out.oggi = { inst: r.inst || 0, gioc: r.gioc || 0, trov: r.trov || 0 };
+  }
+  return out;
 }
 
 export default Principale;
