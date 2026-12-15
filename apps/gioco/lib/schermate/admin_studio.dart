@@ -347,7 +347,9 @@ class _CampoLingue extends StatefulWidget {
   final Map<String, String> valori;
   final int max;
   final bool righe;
-  const _CampoLingue({required this.gioco, required this.etichetta, required this.campo, required this.valori, this.max = 40, this.righe = false});
+  /// Chiamato a ogni lettera (per le anteprime che cambiano mentre si scrive).
+  final VoidCallback? cambiato;
+  const _CampoLingue({required this.gioco, required this.etichetta, required this.campo, required this.valori, this.max = 40, this.righe = false, this.cambiato});
   @override
   State<_CampoLingue> createState() => _CampoLingueState();
 }
@@ -355,7 +357,11 @@ class _CampoLingue extends StatefulWidget {
 class _CampoLingueState extends State<_CampoLingue> {
   static const _lingue = {'en': 'Inglese', 'es': 'Spagnolo', 'pt': 'Portoghese', 'fr': 'Francese', 'de': 'Tedesco'};
   late final Map<String, TextEditingController> _c = {
-    for (final l in ['it', ..._lingue.keys]) l: TextEditingController(text: widget.valori[l] ?? '')..addListener(() => widget.valori[l] = _cTesto(l)),
+    for (final l in ['it', ..._lingue.keys]) l: TextEditingController(text: widget.valori[l] ?? '')..addListener(() {
+      if (widget.valori[l] == _cTesto(l)) return;
+      widget.valori[l] = _cTesto(l);
+      widget.cambiato?.call();
+    }),
   };
   bool _traduco = false;
   String _cTesto(String l) => _c[l]?.text.trim() ?? '';
@@ -1537,3 +1543,14 @@ class _EditorScenaState extends State<EditorScena> with _Salvataggio {
     );
   }
 }
+
+// ---- usati anche da «Home, avvisi e pagine» (admin_contenuti.dart)
+typedef CampoLingue = _CampoLingue;
+typedef PeriodoAdmin = _Periodo;
+Future<(Map<String, dynamic>?, String?)> postAdmin(Gioco g, String rotta, Map<String, dynamic> dati, {int secondi = 60}) =>
+    _post(g, rotta, dati, secondi: secondi);
+Future<(String?, String?)> caricaImmagineAdmin(Gioco g, Uint8List b) => _carica(g, b);
+DateTime? dataAdmin(Object? x) => _dataDa(x);
+String? isoAdmin(DateTime? d) => _iso(d);
+void avvisoAdmin(BuildContext context, String t) => _avviso(context, t);
+Future<bool> confermaAdmin(BuildContext context, String titolo, String testo, String si) => _conferma(context, titolo, testo, si);

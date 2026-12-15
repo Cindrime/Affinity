@@ -214,17 +214,17 @@ export function operaCatalogo(m, percorso, b, ora) {
 }
 
 /** Traduce nome e descrizione nelle altre 5 lingue con Workers AI (l'admin può correggere). */
-export async function traduci(chiediAI, campi) {
-  const voci = Object.fromEntries(Object.entries(campi).filter(([, v]) => typeof v === "string" && v.trim()).map(([k, v]) => [k, v.trim().slice(0, 200)]));
+export async function traduci(chiediAI, campi, { max = 200 } = {}) {
+  const voci = Object.fromEntries(Object.entries(campi).filter(([, v]) => typeof v === "string" && v.trim()).map(([k, v]) => [k, v.trim().slice(0, max)]));
   if (!Object.keys(voci).length) return null;
   const altre = LINGUE.filter((l) => l !== "it");
   const t = await chiediAI(
-    "Traduci questi testi di un gioco di parole per iPhone (nomi di premi e oggetti, stile elegante e cosmico) " +
+    "Traduci questi testi di un gioco di parole per iPhone (nomi di premi e oggetti, avvisi e pagine del gioco; stile elegante e cosmico) " +
     "dall'italiano in: " + altre.map((l) => `${l} (${NOMI_LINGUE[l]})`).join(", ") + ". " +
     "I nomi propri dei personaggi (Surrexi, Atlas, Echo, Loki, Nova, Nyx) e la parola Allusive restano uguali. " +
     "Tieni la stessa lunghezza circa. Rispondi solo con JSON nella forma " +
     '{"campo": {"en": "...", "es": "...", "pt": "...", "fr": "...", "de": "..."}}.\n' +
-    JSON.stringify(voci), 900);
+    JSON.stringify(voci), max > 200 ? 2400 : 900);
   if (!t) return null;
   const a = t.indexOf("{"), z = t.lastIndexOf("}");
   let j;
@@ -234,7 +234,7 @@ export async function traduci(chiediAI, campi) {
     out[k] = { it: voci[k] };
     for (const l of altre) {
       const x = j?.[k]?.[l];
-      if (typeof x === "string" && x.trim()) out[k][l] = x.trim().slice(0, 200);
+      if (typeof x === "string" && x.trim()) out[k][l] = x.trim().slice(0, max);
     }
   }
   return out;
