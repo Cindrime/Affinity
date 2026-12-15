@@ -139,11 +139,12 @@ with sync_playwright() as pw:
             registra(f"Ospite {nome}: arriva alla Home senza account", True)
         A, B = pagine["A"], pagine["B"]
         # A cerca un avversario dalla Home (orbe «Classica · online 1 contro 1»), poi B
+        # subito uno dopo l'altro: chi resta solo per 5 secondi riceve un avversario simulato (come sul server vero)
         clic(A, "1 CONTRO 1")
-        attendi(A, "Cerco un avversario", 30)
+        clic(B, "1 CONTRO 1")
+        attendi(A, ["Cerco un avversario", "DUELLO"], 30)
         scatta(A, "A_2_cerca")
         registra("Ospite A: parte la ricerca dell'avversario (niente «Accedi»)", "accedi per cercare" not in albero(A).casefold())
-        clic(B, "1 CONTRO 1")
         attendi(A, "DUELLO", 40)
         attendi(B, "DUELLO", 40)
         d = [x for x in duelli() if x["b"]][-1]
