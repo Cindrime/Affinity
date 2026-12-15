@@ -8286,6 +8286,12 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         return ut.fetch(new Request("https://x/api/acc/admin-" + cosa, { method: "POST", body: JSON.stringify(corpo), headers: { "x-admin": TOKEN } }));
       }
       // le decisioni sugli enigmi portano il nome dell'admin (cronologia delle proposte)
+      if (cosa === "enigmi-tema" && req.method === "POST") {
+        // cambia/toglie il tema a enigmi approvati (es. Speciale Natale): solo account admin
+        let corpo = {}; try { corpo = JSON.parse((await req.text()) || "{}"); } catch (e) { return J({ errore: "json" }, 400); }
+        registraAzioneAdmin(rac, ctx, chiAdmin, "tema enigmi cambiato: " + (corpo.ids || []).length + " enigmi, tema " + (corpo.tema || "nessuno"));
+        return rac.fetch(new Request("https://x/api/enigmi-tema", { method: "POST", body: JSON.stringify(corpo) }));
+      }
       if ((cosa === "enigma" || cosa === "rifai" || cosa === "elimina") && req.method === "POST") {
         let corpo = {}; try { corpo = JSON.parse((await req.text()) || "{}"); } catch (e) { return J({ errore: "json" }, 400); }
         return rac.fetch(new Request("https://x/api/" + (cosa === "enigma" ? "enigmi-stato" : "enigmi-" + cosa), { method: "POST", body: JSON.stringify({ ...corpo, chi: chiAdmin }) }));
