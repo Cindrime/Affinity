@@ -2379,6 +2379,30 @@ export class Raccolta extends DurableObject {
       conta.verdi = lista.filter((x) => x.semaforo.colore === "verde" && (x.stato || "nuovo") === "nuovo" && !x.proposta && x.origine !== "giocatore").length;
       return Response.json({ enigmi: lista, conta, ordine: perQualita ? "qualita" : "recenti" });
     }
+    // Toglie il tema (es. «Natale») a una lista di enigmi già approvati, o lo cambia: serve a ripulire gli speciali delle feste.
+    if (pth === "/api/enigmi-tema" && req.method === "POST") {
+      const st = this.ctx.storage; let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
+      const ids = Array.isArray(b.ids) ? b.ids.slice(0, 200) : [];
+      const tema = b.tema == null || b.tema === "" ? null : String(b.tema).replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 60);
+      const solo = b.soloSeTema ? String(b.soloSeTema).slice(0, 60) : null; // sicurezza: cambia solo se ha ancora quel tema
+      const fatti = [], saltati = [], tolti = [];
+      for (const id of Array.isArray(b.togli) ? b.togli.slice(0, 50) : []) {
+        // parola sbagliata: l'enigma esce dal gioco (stato «no») ma resta nei dati con il motivo
+        const k = chiaveEnigma(id), v = k && k.startsWith("q:") && (await st.get(k));
+        if (!v) { saltati.push({ id, motivo: "non trovato" }); continue; }
+        v.stato = "no"; v.tolto = { motivo: String(b.motivo || "parola sbagliata").slice(0, 200), quando: new Date().toISOString() };
+        await st.put(k, v); tolti.push({ id, parola: v.parola });
+      }
+      for (const id of ids) {
+        const k = chiaveEnigma(id), v = k && k.startsWith("q:") && (await st.get(k));
+        if (!v) { saltati.push({ id, motivo: "non trovato" }); continue; }
+        if (solo && v.tema !== solo) { saltati.push({ id, motivo: "tema già diverso: " + v.tema }); continue; }
+        const prima = v.tema || null;
+        if (tema) v.tema = tema; else { delete v.tema; if (solo && String(v.evento || "").toLowerCase() === solo.toLowerCase()) delete v.evento; }
+        await st.put(k, v); fatti.push({ id, parola: v.parola, prima });
+      }
+      return Response.json({ ok: true, fatti, tolti, saltati });
+    }
     if (pth === "/api/enigmi-stato" && req.method === "POST") {
       const st = this.ctx.storage; let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
       if (EcoR.ePropostaId(b.id)) {
@@ -7073,6 +7097,11 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       // il passaggio automatico di Mira legge le parole dei giocatori ancora senza giudizio (solo lettura)
       if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
       return Response.json(await env.UTENTI.get(env.UTENTI.idFromName("utenti")).miraDaGiudicare(Number(u.searchParams.get("limite")) || 5000));
+    }
+    if (u.pathname === "/api/enigmi-tema" && req.method === "POST") {
+      // pulizia dei temi (es. Speciale Natale): solo con il token admin
+      if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
+      return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/enigmi-tema", { method: "POST", body: await req.text() }));
     }
     if (u.pathname === "/api/enigmi-crea-ora") {
       // il pod prende (una volta sola) la richiesta «Crea enigmi ora» e poi dice quanti ne ha creati
