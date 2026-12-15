@@ -118,7 +118,7 @@ workflows:
           set -e
           keychain initialize
           for id in com.affinityla.affinity com.affinityla.affinity.daily; do
-            app-store-connect fetch-signing-files "$id" --type IOS_APP_STORE --create \
+            app-store-connect fetch-signing-files "$id" --type IOS_APP_STORE --create --strict-match-identifier \
               --certificate-key "$CERTIFICATE_PRIVATE_KEY"
           done
           keychain add-certificates

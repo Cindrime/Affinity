@@ -64,6 +64,4 @@ jobs:
           AEHTRA_DEPLOY_KEY: '${{ secrets.AEHTRA_DEPLOY_KEY }}'
           SOLO_CONTROLLO: '${{ inputs.solo_controllo }}'
           RAMO: '${{ github.ref_name }}'
-          # sì di Andrei 15/12 21:55 Roma: revoca del certificato dell'8/12 (togliere dopo l'uso)
-          REVOCA_SERIALE: '636A5A5852DC4E0A75F96C9C12786A27'
         run: python3 strumenti/codemagic_build.py
