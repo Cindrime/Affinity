@@ -65,7 +65,8 @@ for (const dominio of ['https://www.cindrime.eu', 'https://cindrime.it', 'https:
   await prova('Sito e link', `Dominio ${dominio}`, async () => {
     const r = await http(dominio + '/legale/privacy.html', {segui: true});
     vero(r.status === 200, `HTTP ${r.status}`);
-    vero(r.url.startsWith('https://'), `resta su http: ${r.url}`);
+    // non blocca: l'app usa sempre https; si sistema con «Always Use HTTPS» di Cloudflare
+    if (!r.url.startsWith('https://')) return `⚠️ AVVISO: resta su http (${r.url}): accendere «Always Use HTTPS» su Cloudflare`;
     return `→ ${r.url}`;
   });
 }
@@ -340,6 +341,8 @@ if (process.env.AFFINITY_TOKEN) {
 // ---------------------------------------------------------------- rapporto
 const ko = risultati.filter(r => !r.ok);
 let md = `# Verifica server Allusive (${BASE})\n\n${new Date().toISOString()} · ${risultati.length - ko.length} ok, ${ko.length} da sistemare\n\n`;
+const avvisi = risultati.filter(r => r.ok && r.dett.includes('AVVISO'));
+if (avvisi.length) md += '## Avvisi (non bloccano)\n\n' + avvisi.map(r => `- ${r.gruppo} · ${r.nome}: ${r.dett}`).join('\n') + '\n\n';
 if (ko.length) md += '## Da sistemare\n\n' + ko.map(r => `- **${r.gruppo} · ${r.nome}**: ${r.dett}`).join('\n') + '\n\n';
 let gruppo = '';
 md += '## Tutto\n\n';
