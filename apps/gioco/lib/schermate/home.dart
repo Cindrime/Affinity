@@ -184,7 +184,7 @@ class _SchermataHomeState extends State<SchermataHome> {
     if (!mounted || _dailyInApertura) return;
     // se si è già dentro un'altra schermata (magari a metà partita) non la si chiude
     if (ModalRoute.of(context)?.isCurrent != true) return;
-    if (g.prossimoSolo != null) { _avvisa(tr('Completa prima i dieci enigmi in Solo.')); return; }
+    if (g.percorsoBloccato) { _avvisa(tr('Completa prima i dieci enigmi in Solo.')); return; }
     _dailyInApertura = true;
     try {
       final e = await g.dailyDiOggi();
@@ -208,7 +208,7 @@ class _SchermataHomeState extends State<SchermataHome> {
   Future<void> _apriDetectiveDalWidget(String? id) async {
     if (!mounted || _detectiveInApertura) return;
     if (ModalRoute.of(context)?.isCurrent != true) return;
-    if (g.prossimoSolo != null) { _avvisa(tr('Completa prima i dieci enigmi in Solo.')); return; }
+    if (g.percorsoBloccato) { _avvisa(tr('Completa prima i dieci enigmi in Solo.')); return; }
     _detectiveInApertura = true;
     try {
       await Navigator.of(context).push(MaterialPageRoute(
@@ -246,7 +246,7 @@ class _SchermataHomeState extends State<SchermataHome> {
   bool _invitoAperto = false;
 
   Future<void> _controllaInviti() async {
-    if (_percorsoInScena != null || g.prossimoSolo != null || !g.account.registrato || _invitoAperto || !mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    if (_percorsoInScena != null || g.percorsoBloccato || !g.account.registrato || _invitoAperto || !mounted || ModalRoute.of(context)?.isCurrent != true) return;
     // con l'app in sottofondo o lo schermo spento non si chiede niente al server
     if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) return;
     final (j, _) = await g.account.acc('duello-inviti');
@@ -353,7 +353,7 @@ class _SchermataHomeState extends State<SchermataHome> {
   Map? _torneoDaRiprendere;
 
   Future<void> _aggiornaTorneo() async {
-    if (!g.account.registrato || g.prossimoSolo != null) return;
+    if (!g.account.registrato || g.percorsoBloccato) return;
     final (j, _) = await g.account.acc('tornei');
     if (!mounted || j == null) return;
     final t = (j['tornei'] as List? ?? const []).whereType<Map>()
@@ -436,7 +436,7 @@ class _SchermataHomeState extends State<SchermataHome> {
         if (!mounted) return;
         await g.prefs.remove('affinity-prima-sfida');
         if (!mounted) return;
-        if (g.prossimoSolo == null) await _apri(SchermataDuello(gioco: g, classificata: false, cercaSubito: true));
+        if (!g.percorsoBloccato) await _apri(SchermataDuello(gioco: g, classificata: false, cercaSubito: true));
         if (!mounted) return;
       }
       if ((kIsWeb || !Platform.environment.containsKey('FLUTTER_TEST')) && SchermataTutorial.daMostrare(g)) {
@@ -749,7 +749,7 @@ class _SchermataHomeState extends State<SchermataHome> {
     }
     final pr = g.progressi;
     final nuovo = g.catalogo.nuovoAehtra(pr.risolti);
-    final iniziale = g.prossimoSolo != null;
+    final iniziale = g.percorsoBloccato;
     final riprendiSolo = _riprendiSolo();
     final evidenza = iniziale ? const <Widget>[] : _inEvidenza(nuovo);
     final festa = TemaFesta.attivo;
@@ -855,7 +855,10 @@ class _SchermataHomeState extends State<SchermataHome> {
                     final r = await g.server.get(via, attesa: const Duration(seconds: 6));
                     return (stato: r.statusCode, dati: r.bodyBytes);
                   })),
+                  // chiavi diverse: due ContenutoDelGiorno<String> uno dopo l'altro si scambiavano lo stato quando
+                  // sopra compariva o spariva una riga, e la Parola della settimana mostrava l'id dell'Enigma consigliato
                   ContenutoDelGiorno<String>(
+                    key: const ValueKey('parola-settimana'),
                     carica: (lingua, _) => parolaSettimana((via) async {
                       final r = await g.server.get(via, attesa: const Duration(seconds: 6));
                       return (stato: r.statusCode, dati: r.bodyBytes);
@@ -872,6 +875,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                     ),
                   ),
                   ContenutoDelGiorno<String>(
+                    key: const ValueKey('enigma-consigliato'),
                     carica: (lingua, ora) => enigmaConsigliato((via) async {
                       final r = await g.server.get(via, attesa: const Duration(seconds: 6));
                       return (stato: r.statusCode, dati: r.bodyBytes);

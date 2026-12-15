@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
-import 'package:flutter/foundation.dart' show kIsWeb, ValueNotifier;
+import 'package:flutter/foundation.dart' show kIsWeb, ValueNotifier, defaultTargetPlatform, TargetPlatform;
 import 'feedback_gioco.dart';
 import 'archivio_affinita.dart';
 import 'dart:math' as math;
@@ -826,6 +826,17 @@ class Gioco {
   }
 
   static String get avvisoPercorsoSolo => tr('Completa i dieci enigmi iniziali in Solo per giocare a questa modalità.');
+  /// Web da computer (15/12/2026, Andrei): chi gioca dal PC (streamer, influencer) prova subito tutte
+  /// le modalità, senza i dieci enigmi iniziali di Solo. Solo nel browser di Windows, Mac e Linux:
+  /// l'app iPhone e il sito aperto da telefono o iPad (Flutter lo riconosce come iOS) restano col percorso.
+  /// Interruttore admin «funzioni.pc_senza_percorso», acceso di default.
+  static bool? pcPerProva;
+  static bool get suPc => pcPerProva ?? (kIsWeb &&
+      const {TargetPlatform.windows, TargetPlatform.macOS, TargetPlatform.linux}.contains(defaultTargetPlatform));
+  static bool get pcSenzaPercorso => suPc && AspettoRemoto.funzione('pc_senza_percorso');
+
+  /// Vero se le altre modalità sono ancora chiuse dal percorso dei dieci enigmi di Solo.
+  bool get percorsoBloccato => prossimoSolo != null && !pcSenzaPercorso;
   Enigma? get prossimoSolo => soloRisolti < catalogo.solo.length ? catalogo.perId(catalogo.solo[soloRisolti]) : null;
 
   List<String> get semiCostellazioniSolo => [
