@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'aspetto_remoto.dart';
 import 'musica_remota.dart';
+import 'ritmo.dart';
 
 /// Idea 96 e 76: suoni, vibrazioni e musica ambient, ognuno disattivabile dal profilo.
 /// La musica dentro l'app ha due strati (calmo e caldo): più ti avvicini alla parola, più si sente quello caldo.
@@ -27,7 +28,13 @@ class Effetti {
   static Future<void> _operazioneMusica = Future.value();
   static double _mix = 0, _obiettivo = 0;
   static int _transizione = 0;
-  static bool _visibile = true;
+  static bool _inVista = true, _riposoLungo = false, _caldaSospesa = false;
+  static Timer? _guardiaRiposo;
+
+  /// La musica suona: app davanti e giocatore presente. 15/12/2026 (telefono bollente): dopo
+  /// `musica.pausa_riposo_secondi` (180) senza tocchi la musica si mette in pausa e riparte al primo tocco
+  /// (prima i due lettori giravano anche col telefono dimenticato sul tavolo); 0 = mai.
+  static bool get _visibile => _inVista && !_riposoLungo;
   static bool _musicaAccesa = false, _sbloccoInPrimoPiano = false;
   static AppLifecycleListener? _ciclo;
 
@@ -149,7 +156,9 @@ class Effetti {
         _mix = _obiettivo;
         await _volumi();
         _musicaAccesa = true;
-        if (_visibile) await Future.wait([calma.resume(), calda.resume()]);
+        _caldaSospesa = _mix <= 0;
+        if (_visibile) await Future.wait([calma.resume(), if (!_caldaSospesa) calda.resume()]);
+        _sorvegliaRiposo();
       } catch (_) {
         _musicaAccesa = false;
         try { await Future.wait([calma.stop(), calda.stop()]); } catch (_) { /* I lettori potrebbero essere già fermi. */ }
@@ -315,17 +324,40 @@ class Effetti {
   }
 
   static void _visibilita(bool visibile) {
-    _visibile = visibile;
+    _inVista = visibile;
+    _applicaPausa();
+  }
+
+  static void _applicaPausa() {
     _operazioneMusica = _operazioneMusica.then((_) async {
       if (!_musicaAccesa) return;
       try {
         final players = _modoRemoto
             ? [for (var i = 0; i < 2; i++) if (_livelli[i] > 0 && _piatti[i] != null) _piatti[i]!]
-            : [_calma!, _calda!];
+            // lo strato «caldo» a volume zero resta fermo: un lettore in meno che decodifica
+            : [_calma!, if (!_caldaSospesa) _calda!];
         for (final player in players) {
           if (_visibile && musica) { await player.resume(); } else { await player.pause(); }
         }
       } catch (_) { /* I lettori potrebbero essere già sospesi dal sistema. */ }
+    });
+  }
+
+  /// Controlla ogni 15 s se il giocatore non tocca da troppo tempo (regola musica.pausa_riposo_secondi).
+  static void _sorvegliaRiposo() {
+    if (_guardiaRiposo != null) return;
+    Ritmo.alTocco(() {
+      if (!_riposoLungo) return;
+      _riposoLungo = false;
+      _applicaPausa();
+    });
+    _guardiaRiposo = Timer.periodic(const Duration(seconds: 15), (_) {
+      final soglia = AspettoRemoto.regola<int>('musica.pausa_riposo_secondi', 180);
+      if (soglia <= 0 || _riposoLungo || !_musicaAccesa) return;
+      if (Ritmo.senzaTocchi.inSeconds >= soglia) {
+        _riposoLungo = true;
+        _applicaPausa();
+      }
     });
   }
 
@@ -374,6 +406,19 @@ class Effetti {
       _calma!.setVolume(_sbloccoInPrimoPiano ? 0 : .58 * (1 - .20 * _mix)),
       _calda!.setVolume(_sbloccoInPrimoPiano ? 0 : .49 * _mix),
     ]);
+    // lo strato caldo si ferma quando non si sente e riparte allineato a quello calmo quando serve
+    if (!_musicaAccesa) return;
+    if (_mix <= 0 && !_caldaSospesa) {
+      _caldaSospesa = true;
+      await _calda!.pause();
+    } else if (_mix > 0 && _caldaSospesa) {
+      _caldaSospesa = false;
+      if (_visibile && musica) {
+        final pos = await _calma!.getCurrentPosition();
+        if (pos != null) await _calda!.seek(pos);
+        await _calda!.resume();
+      }
+    }
   }
 
   static Future<void> primoPianoSblocco(bool attivo) async {

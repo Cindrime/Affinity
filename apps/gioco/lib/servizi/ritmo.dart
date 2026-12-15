@@ -48,9 +48,20 @@ class Ritmo with WidgetsBindingObserver {
   /// Da chiamare all'avvio: da lì in poi [inPrimoPiano] segue lo stato dell'app.
   static void avvia() => _aggiorna();
 
+  static final _alTocco = <VoidCallback>[];
+
+  /// Quanto tempo è passato dall'ultimo tocco (la musica si ferma dopo un riposo lungo).
+  static Duration get senzaTocchi => _daUltimoTocco.elapsed;
+
+  /// [f] viene chiamata a ogni tocco sullo schermo.
+  static void alTocco(VoidCallback f) => _alTocco.add(f);
+
   /// Da chiamare a ogni tocco sullo schermo: rimette in moto le animazioni se erano a riposo.
   static void tocco() {
     _daUltimoTocco.reset();
+    for (final f in _alTocco) {
+      f();
+    }
     if (_aRiposo) {
       _aRiposo = false;
       _aggiorna();

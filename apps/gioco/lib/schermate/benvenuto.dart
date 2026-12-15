@@ -1,3 +1,4 @@
+import '../servizi/ritmo.dart';
 import '../servizi/eta.dart' show AvvisoGenitori;
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:sign_in_with_apple/sign_in_with_apple.dart' show SignInWithAppleButton, SignInWithAppleButtonStyle;
@@ -50,6 +51,8 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
     _giro?.cancel();
     if (_sceneOk.length > 1 && !MediaQuery.disableAnimationsOf(context) && TickerMode.valuesOf(context).enabled) {
       _giro = Timer.periodic(const Duration(seconds: 7), (_) {
+        // 15/12/2026: niente cambio di scena (dissolvenza a tutto schermo) a telefono fermo, in background o in Eco
+        if (!Ritmo.sveglio.value) return;
         if (mounted && _fase == _Fase.scelta) setState(() => _scena = (_scena + 1) % _sceneOk.length);
       });
     }

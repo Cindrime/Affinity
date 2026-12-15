@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import '../servizi/ritmo.dart';
+import '../servizi/aspetto_remoto.dart';
 import '../tema.dart';
 import '../servizi/qualita_vfx.dart';
 import 'vfx_cosmici.dart';
@@ -104,8 +105,13 @@ class _OrbGiocaState extends State<OrbGioca> {
     _riduci = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     _aggiorna();
   }
+  /// 15/12/2026 (telefono bollente): i medaglioni piccoli sotto l'orbe (dopo lo sblocco della Classificata
+  /// sono altri 3 OrbGioca) restano fermi, senza anello a shader né orbita: prima i nuclei animati in Home
+  /// diventavano 4. Segue l'interruttore admin «Animazioni leggere».
+  bool get _fermoPiccolo => widget.soloSfera && AspettoRemoto.funzione('animazioni_leggere');
+
   void _aggiorna() {
-    if (_riduci || GraficaVfx.qualita.value == QualitaVfx.eco) {
+    if (_riduci || GraficaVfx.qualita.value == QualitaVfx.eco || _fermoPiccolo) {
       _a.stop();
     } else if (!_a.isAnimating) {
       _a.repeat(reverse: true);
@@ -199,11 +205,12 @@ class _OrbGiocaState extends State<OrbGioca> {
         height: d * 1.12,
         child: Stack(alignment: Alignment.center, children: [
           AnimatedBuilder(
-            animation: TickerMode.valuesOf(context).enabled ? _a : kAlwaysDismissedAnimation,
+            animation: TickerMode.valuesOf(context).enabled && !_fermoPiccolo ? _a : kAlwaysDismissedAnimation,
             child: aloneFisso,
             builder: (c, figlio) => Opacity(opacity: .72 + .28 * _a.value, child: figlio),
           ),
           sfera,
+          if (!_fermoPiccolo) ...[
           SizedBox(width: d * 1.2, height: d * 1.12, child: NucleoCosmico(colore: tinta ?? const Color(0xFFE9C88D), potenza: .4 + .55 * widget.carica)),
           IgnorePointer(
             child: AnimatedBuilder(
@@ -211,6 +218,7 @@ class _OrbGiocaState extends State<OrbGioca> {
               builder: (c, _) => CustomPaint(size: Size(d * 1.45, d * 1.45), painter: _Orbita(fase: _a.value * math.pi * 2 / 6)),
             ),
           ),
+          ],
         ]),
       ),
     )));

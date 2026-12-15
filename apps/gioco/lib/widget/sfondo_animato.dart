@@ -29,7 +29,11 @@ class SfondoAnimato extends StatefulWidget {
 
 class _SfondoAnimatoState extends State<SfondoAnimato> with WidgetsBindingObserver {
   VideoPlayerController? _c;
-  bool _pronto = false, _attiva = true;
+  bool _pronto = false, _attiva = true, _caricando = false;
+  // 15/12/2026, bug segnalato nel secondo parere: initState e didChangeDependencies potevano avviare due
+  // caricamenti insieme; il secondo lettore prendeva il posto del primo, che restava acceso in loop anche
+  // dopo aver lasciato la pagina. Ora un solo caricamento alla volta, e uno superato si chiude da solo.
+  int _giro = 0;
 
   @override
   void initState() {
@@ -56,26 +60,33 @@ class _SfondoAnimatoState extends State<SfondoAnimato> with WidgetsBindingObserv
   bool get _eco => GraficaVfx.qualita.value == QualitaVfx.eco;
 
   Future<void> _carica() async {
-    if (_eco) return;
-    final f = widget.file ?? (widget.impronta == null ? null : await AspettoRemoto.fileVideo(widget.impronta!));
-    if (f == null || !mounted) return;
-    final c = VideoPlayerController.file(f, videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
+    if (_eco || _caricando || _c != null) return;
+    _caricando = true;
+    final giro = _giro;
+    bool superato() => giro != _giro || !mounted || _eco;
     try {
-      await c.initialize();
-      await c.setVolume(0);
-      await c.setLooping(true);
-    } catch (_) {
-      await c.dispose();
-      return;
+      final f = widget.file ?? (widget.impronta == null ? null : await AspettoRemoto.fileVideo(widget.impronta!));
+      if (f == null || superato()) return;
+      final c = VideoPlayerController.file(f, videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
+      try {
+        await c.initialize();
+        await c.setVolume(0);
+        await c.setLooping(true);
+      } catch (_) {
+        await c.dispose();
+        return;
+      }
+      if (superato() || _c != null) {
+        await c.dispose();
+        return;
+      }
+      setState(() {
+        _c = c;
+        _pronto = true;
+      });
+    } finally {
+      if (giro == _giro) _caricando = false;
     }
-    if (!mounted) {
-      await c.dispose();
-      return;
-    }
-    setState(() {
-      _c = c;
-      _pronto = true;
-    });
     _aggiorna();
   }
 
@@ -110,6 +121,8 @@ class _SfondoAnimatoState extends State<SfondoAnimato> with WidgetsBindingObserv
   }
 
   void _libera() {
+    _giro++;
+    _caricando = false;
     final c = _c;
     _c = null;
     _pronto = false;
