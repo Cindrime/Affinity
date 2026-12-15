@@ -1,0 +1,15 @@
+name: Controllo enigmi Natale
+# Solo letture pubbliche dal server (nessun segreto).
+on:
+  push:
+    branches: ['claude/project-thread-ys9ndb']
+    paths: ['.github/workflows/natale-controllo.yml', 'strumenti/natale_controllo/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  natale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash strumenti/natale_controllo/natale.sh

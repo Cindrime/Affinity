@@ -6,7 +6,7 @@ import 'dart:ui' as ui;
 import 'package:aehtra_core/aehtra_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
-import 'package:flutter/widgets.dart' show Widget;
+import 'package:flutter/widgets.dart' show WidgetsBinding, WidgetsBindingObserver, AppLifecycleState;
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'tema_festa.dart';
@@ -154,10 +154,29 @@ class AspettoRemoto {
 
   /// Mette le voci nell'ordine deciso dal server (`ordine.<sezione>` = lista di nomi);
   /// quelle non nominate seguono nell'ordine dell'app. Senza regola l'ordine è quello dell'app.
-  static List<Widget> ordina(String sezione, Map<String, Widget> voci) {
+  /// Le voci in `nascosti.<sezione>` (lista di nomi) non si mostrano.
+  static List<T> ordina<T>(String sezione, Map<String, T> voci) {
     final o = regola<List>('ordine.$sezione', const []);
-    final nomi = [for (final x in o) if (x is String && voci.containsKey(x)) x];
-    return [for (final k in nomi) voci[k]!, for (final e in voci.entries) if (!nomi.contains(e.key)) e.value];
+    final via = {for (final x in regola<List>('nascosti.$sezione', const [])) if (x is String) x};
+    final nomi = [for (final x in o) if (x is String && voci.containsKey(x) && !via.contains(x)) x];
+    return [
+      for (final k in nomi) voci[k] as T,
+      for (final e in voci.entries) if (!nomi.contains(e.key) && !via.contains(e.key)) e.value,
+    ];
+  }
+
+  /// Le regole attive adesso che cominciano con [prefisso] (es. `avviso.` → tutti gli avvisi della Home),
+  /// con la chiave senza prefisso e la data dell'ultima modifica.
+  static Map<String, ({Object? valore, String quando})> regoleCon(String prefisso) {
+    final g = _manifesto['regole'];
+    if (g is! Map) return const {};
+    final out = <String, ({Object? valore, String quando})>{};
+    for (final k in g.keys) {
+      if (k is! String || !k.startsWith(prefisso)) continue;
+      final v = _attiva(g, k);
+      if (v != null) out[k.substring(prefisso.length)] = (valore: v['valore'], quando: '${v['quando'] ?? ''}');
+    }
+    return out;
   }
 
   /// Frase corretta dal server per quella lingua (null = si usa il file di traduzione dell'app).
@@ -193,15 +212,47 @@ class AspettoRemoto {
       }
     } catch (_) { /* Senza cache resta il tema incluso. */ }
     unawaited(aggiorna());
+    _ascoltaRitorno();
+  }
+
+  // ---- Modifiche visibili subito (15/12/2026): prima il manifesto si leggeva solo all'avvio a freddo,
+  // così una modifica dal pannello arrivava solo a chi chiudeva e riapriva l'app. Ora si rilegge anche
+  // quando l'app torna in primo piano (al massimo una volta al minuto) e ogni `aspetto.minuti` minuti
+  // (10 di base) mentre è aperta. Interruttore `funzioni.aspetto_subito`.
+  static DateTime _ultimaLettura = DateTime.fromMillisecondsSinceEpoch(0);
+  static String? _ultimoGrezzo;
+  static bool _inPrimoPiano = true, _inAscolto = false;
+  static void _ascoltaRitorno() {
+    if (_inAscolto) return;
+    _inAscolto = true;
+    try {
+      WidgetsBinding.instance.addObserver(_OsservaAspetto());
+    } catch (_) { /* Senza binding (prove) resta la lettura all'avvio. */ }
+    Timer.periodic(const Duration(minutes: 1), (_) {
+      if (!_inPrimoPiano || !funzione('aspetto_subito')) return;
+      final minuti = regola<int>('aspetto.minuti', 10).clamp(2, 240);
+      if (DateTime.now().difference(_ultimaLettura).inMinutes >= minuti) unawaited(aggiorna());
+    });
+  }
+
+  static void _cambioStato(AppLifecycleState stato) {
+    _inPrimoPiano = stato == AppLifecycleState.resumed;
+    if (!_inPrimoPiano || !funzione('aspetto_subito')) return;
+    if (DateTime.now().difference(_ultimaLettura).inSeconds >= 60) unawaited(aggiorna());
   }
 
   static Future<void> aggiorna() async {
     final s = _server;
     if (s == null) return;
+    _ultimaLettura = DateTime.now();
     try {
       final r = await s.get('/api/aspetto', attesa: const Duration(seconds: 8));
       if (r.statusCode != 200) return;
-      await applica(jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>);
+      final grezzo = utf8.decode(r.bodyBytes);
+      // niente di nuovo: non si tocca nulla (le immagini non si ricaricano e la Home non sfarfalla)
+      if (grezzo == _ultimoGrezzo) return;
+      await applica(jsonDecode(grezzo) as Map<String, dynamic>);
+      _ultimoGrezzo = grezzo;
     } catch (_) { /* Offline si conserva il tema già in uso. */ }
   }
 
@@ -232,7 +283,7 @@ class AspettoRemoto {
         await _cartella!.create(recursive: true);
         await File('${_cartella!.path}/$_nomeManifesto').writeAsString(jsonEncode(m));
         // le immagini non più usate si tolgono dal telefono
-        final usate = {for (final x in immagini.values) '${(x as Map)['v']}', ...catalogo.values, ..._videoCatalogo(m)};
+        final usate = {for (final x in immagini.values) '${(x as Map)['v']}', ...catalogo.values, ..._videoCatalogo(m), ..._immaginiRegole(m['regole'])};
         await for (final f in _cartella!.list()) {
           final nome = f.uri.pathSegments.last;
           if (nome != _nomeManifesto && !usate.contains(nome)) await f.delete();
@@ -255,6 +306,20 @@ class AspettoRemoto {
     }
   }
 
+  /// Immagini usate dalle pagine create dal pannello (campo `img` dentro le regole).
+  static Iterable<String> _immaginiRegole(Object? x) sync* {
+    if (x is Map) {
+      for (final e in x.entries) {
+        if (e.key == 'img' && e.value is String && RegExp(r'^[0-9a-f]{24}$').hasMatch(e.value as String)) yield e.value as String;
+        yield* _immaginiRegole(e.value);
+      }
+    } else if (x is List) {
+      for (final v in x) {
+        yield* _immaginiRegole(v);
+      }
+    }
+  }
+
   static final Map<String, Future<File?>> _video = {};
 
   /// Il file del video (scaricato una volta e tenuto sul telefono), o null senza rete o sul web.
@@ -273,6 +338,10 @@ class AspettoRemoto {
       }
     }();
   }
+
+  /// Un'immagine caricata dal pannello (per le pagine create dal server), scaricata una volta e tenuta sul telefono.
+  static Future<Uint8List?> immagineServer(String impronta) =>
+      RegExp(r'^[0-9a-f]{24}$').hasMatch(impronta) ? _leggiImmagine(impronta) : Future.value(null);
 
   static Future<Uint8List?> _leggiImmagine(String v) async {
     final f = _cartella == null ? null : File('${_cartella!.path}/$v');
@@ -315,6 +384,11 @@ class AspettoRemoto {
     PaintingBinding.instance.imageCache.clear();
     versione.value++;
   }
+}
+
+class _OsservaAspetto extends WidgetsBindingObserver {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) => AspettoRemoto._cambioStato(state);
 }
 
 /// Bundle degli asset che dà la versione approvata dall'admin quando c'è, altrimenti l'originale.

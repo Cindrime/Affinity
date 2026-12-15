@@ -24,6 +24,7 @@ import '../widget/icona_ricompensa.dart';
 import '../widget/regali.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/aspetto_remoto.dart';
+import '../servizi/contenuti_server.dart';
 import '../servizi/dati.dart';
 import '../servizi/serie.dart';
 import 'archivio_daily.dart' show SchermataArchivioDaily;
@@ -419,6 +420,8 @@ class _SchermataHomeState extends State<SchermataHome> {
   void initState() {
     super.initState();
     AspettoRemoto.versione.addListener(_aspettoCambiato);
+    // tasti degli avvisi e delle pagine create dal pannello: aprono queste parti del gioco
+    ContenutiServer.apri = (_, dove) => _apriDestinazione(dove);
     final sincronizzato = g.sincronizzaPercorso().then((_) { if (mounted) setState(() {}); });
     g.feedback.invia();
     Diagnostica.versioneNuova().then((v) {
@@ -724,6 +727,21 @@ class _SchermataHomeState extends State<SchermataHome> {
       };
   void _negozio() => _apri(SchermataNegozio(gioco: g));
 
+  /// Destinazioni dei tasti decisi dal server (elenco in [ContenutiServer.destinazioni]).
+  void _apriDestinazione(String dove) {
+    if (!mounted) return;
+    switch (dove) {
+      case 'modalita': _apri(SchermataAltreModalita(gioco: g));
+      case 'detective': if (AspettoRemoto.funzione('detective')) unawaited(_apriDetectiveDalWidget(null));
+      case 'shop': _negozio();
+      case 'club': _apri(SchermataClub(gioco: g));
+      case 'tornei': _apri(SchermataCompetizioni(gioco: g));
+      case 'party': _apri(SchermataPartyHub(gioco: g));
+      case 'storie': _apri(SchermataStorie(gioco: g));
+      default: _voceMenu(dove);
+    }
+  }
+
   bool _prontaPerNotifiche = false;
 
   void _toccoLocale() {
@@ -806,11 +824,14 @@ class _SchermataHomeState extends State<SchermataHome> {
                         icon: const Icon(Icons.close),
                       ),
                     ])),
-                  FraseInHome(FraseGiorno(g.prefs, (via) async {
+                  // riquadri della Home: ordine e voci nascoste dal pannello (ordine.home_sopra / nascosti.home_sopra)
+                  ...AspettoRemoto.ordina<Widget>('home_sopra', {
+                  'avvisi': AvvisiHome(key: const ValueKey('home-avvisi'), prefs: g.prefs),
+                  'frase': KeyedSubtree(key: const ValueKey('home-frase'), child: FraseInHome(FraseGiorno(g.prefs, (via) async {
                     final r = await g.server.get(via, attesa: const Duration(seconds: 6));
                     return (stato: r.statusCode, dati: r.bodyBytes);
-                  })),
-                  // chiavi diverse: due ContenutoDelGiorno<String> uno dopo l'altro si scambiavano lo stato quando
+                  }))),
+                  'parola': // chiavi diverse: due ContenutoDelGiorno<String> uno dopo l'altro si scambiavano lo stato quando
                   // sopra compariva o spariva una riga, e la Parola della settimana mostrava l'id dell'Enigma consigliato
                   ContenutoDelGiorno<String>(
                     key: const ValueKey('parola-settimana'),
@@ -829,7 +850,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                       )),
                     ),
                   ),
-                  ContenutoDelGiorno<String>(
+                  'consigliato': ContenutoDelGiorno<String>(
                     key: const ValueKey('enigma-consigliato'),
                     carica: (lingua, ora) => enigmaConsigliato((via) async {
                       final r = await g.server.get(via, attesa: const Duration(seconds: 6));
@@ -852,6 +873,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                       );
                     },
                   ),
+                  }),
     ];
     final eroe = ApparizioneCosmica(
                     child: _Hero(gioco: g,
@@ -873,13 +895,15 @@ class _SchermataHomeState extends State<SchermataHome> {
                     ),
                   );
     final dopo = <Widget>[
-                  ContenutoDelGiorno<List<EventoHome>>(
+                  ...AspettoRemoto.ordina<Widget>('home_sotto', {
+                  'eventi': ContenutoDelGiorno<List<EventoHome>>(
                     carica: (lingua, ora) => eventiAttivi((via) async {
                       final r = await g.server.get(via, attesa: const Duration(seconds: 6));
                       return (stato: r.statusCode, dati: r.bodyBytes);
                     }, lingua, ora),
                     builder: (eventi) => StrisciaEventi(eventi ?? const [], apri: (e) => _evento(e, iniziale)),
                   ),
+                  }),
                   if (!g.account.registrato) InvitoOspite(g),
                   if (iniziale && !g.account.registrato)
                     TextButton(
@@ -1120,14 +1144,17 @@ class _Menu extends StatelessWidget {
       offset: const Offset(0, 54),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFF6E5DB0))),
       onSelected: onScelta,
+      // ordine e voci nascoste decisi dal pannello (regole ordine.menu / nascosti.menu); Admin resta sempre in fondo
       itemBuilder: (_) => [
-        voce('posta', Icons.mail_outline, tr('Posta'), badge: posta),
-        voce('profilo', Icons.person_outline, tr('Profilo')),
-        voce('ruota', Icons.stars_outlined, tr('Ruota delle stelle')),
-        voce('classifica', Icons.leaderboard_outlined, tr('Classifica')),
-        voce('amici', Icons.group_outlined, tr('Amici')),
-        voce('impostazioni', Icons.settings_outlined, tr('Impostazioni'), badge: novita ? 1 : 0),
-        voce('parere', Icons.rate_review_outlined, tr('Invia un parere')),
+        ...AspettoRemoto.ordina<PopupMenuEntry<String>>('menu', {
+          'posta': voce('posta', Icons.mail_outline, tr('Posta'), badge: posta),
+          'profilo': voce('profilo', Icons.person_outline, tr('Profilo')),
+          'ruota': voce('ruota', Icons.stars_outlined, tr('Ruota delle stelle')),
+          'classifica': voce('classifica', Icons.leaderboard_outlined, tr('Classifica')),
+          'amici': voce('amici', Icons.group_outlined, tr('Amici')),
+          'impostazioni': voce('impostazioni', Icons.settings_outlined, tr('Impostazioni'), badge: novita ? 1 : 0),
+          'parere': voce('parere', Icons.rate_review_outlined, tr('Invia un parere')),
+        }),
         if (admin) voce('admin', Icons.admin_panel_settings_outlined, tr('Admin')),
       ],
       child: Stack(clipBehavior: Clip.none, children: [
