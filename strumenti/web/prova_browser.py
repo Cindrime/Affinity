@@ -15,7 +15,11 @@ primo = catalogo["percorsi"]["solo"][0]
 soluzione = next(e["parola"] for e in catalogo["enigmi"] if e["id"] == primo)
 
 def accessibilita(pagina):
-    pagina.locator("flt-semantics-placeholder").first.dispatch_event("click", timeout=60000)
+    # Sul telefono Flutter accende la semantica solo con un clic che cade sul segnaposto (coordinate comprese)
+    pagina.locator("flt-semantics-placeholder").first.wait_for(state="attached", timeout=60000)
+    pagina.evaluate("""() => { const p = document.querySelector('flt-semantics-placeholder'), r = p.getBoundingClientRect();
+        p.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true,
+          clientX: r.left + r.width / 2, clientY: r.top + r.height / 2})); }""")
 
 def attendi_testo(page, testo):
     fine = monotonic() + 25
@@ -36,7 +40,7 @@ with sync_playwright() as pw:
             opzioni = dict(viewport={"width": width, "height": height}, locale="it-IT")
             if telefono:
                 opzioni.update(user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 "
-                               "(KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1", has_touch=True, is_mobile=True)
+                               "(KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1")
             context = browser.new_context(**opzioni)
             if telefono:
                 # Flutter riconosce l'iPhone da navigator.platform, che l'emulazione di Chromium lascia «Linux»
