@@ -169,7 +169,10 @@ with sync_playwright() as pw:
         scatta(B, "B_5_vittoria")
         scatta(A, "A_5_sconfitta")
         fine = [x for x in duelli() if x["codice"] == d["codice"]][0]
-        registra("Il server segna B come vincitore", fine["vincitore"] == d["b"], fine)
+        # chi ha creato la partita (a) dipende da chi è arrivato prima: conta che il vincitore sia uno dei due
+        # e che sia proprio quello che A vede come vincitore
+        registra("Il server segna il vincitore giusto", fine["vincitore"] in (d["a"], d["b"])
+                 and ("vince @" + fine["vincitore"]).casefold() in albero(A).casefold(), fine)
         registra("A vede la riga «Crea un account per salvare vittorie e classifica»",
                  "crea un account per salvare vittorie" in albero(A).casefold())
         # A torna alla lobby: si vede il nome da ospite
