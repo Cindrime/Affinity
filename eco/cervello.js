@@ -1,16 +1,12 @@
-// Un solo «cervello» per tutta l'IA di Allusive (dicembre 2026).
-// Andrei sceglie dal pannello admin chi risponde: Mira oppure la vecchia Surrexi.
-// - Mira: il server di Mira (service binding AEHTRA_CHATPOD) dice ogni volta dove si trova adesso
-//   (Thunder o RunPod), quindi Allusive la segue da sola quando si sposta. Stessa strada delle immagini FLUX.
-// - Surrexi: la macchina "classica" registrata come prima (/api/aehtra/pod), solo se risponde davvero.
-// Se il cervello scelto non c'è, si usa l'altro: il gioco non resta mai muto se uno dei due è acceso.
+// Un solo «cervello» per tutta l'IA di Allusive: Mira (dal 15/12/2026 non c'è più nessun altro modello).
+// Il server di Mira (service binding AEHTRA_CHATPOD) dice ogni volta dove si trova adesso
+// (Thunder o RunPod), quindi Allusive la segue da sola quando si sposta. Stessa strada delle immagini FLUX.
 
-export const CERVELLI = ["mira", "surrexi"];
+export const CERVELLI = ["mira"];
 // Id delle macchine Thunder: come server/thunder.js di Surrexi. La A100 di Mira ha un id corto
 // (es. «5qbvdn14»), non un UUID lungo: con il controllo vecchio finiva trattata come RunPod (404).
 export const ID_THUNDER = /^[a-z0-9](?:[a-z0-9-]{4,38}[a-z0-9])$/i;
 const UUID = ID_THUNDER;
-const memo = { surrexi: { t: 0, url: "", ok: false } };
 
 /** Indirizzo del gateway di Mira adesso, oppure null se è spenta o non collegata. */
 export async function miraOra(env) {
@@ -27,51 +23,20 @@ export async function miraOra(env) {
   return { base: "https://" + host, token: String(pod.token), dove: thunder ? "Thunder" : "RunPod", classica };
 }
 
-/** Indirizzo della vecchia Surrexi se è accesa e pronta (controllo ricordato per 30 secondi). */
-export async function surrexiOra(rac, fetchFn = fetch) {
-  let url = "";
-  try { url = String((await (await rac.fetch(new Request("https://x/api/aehtra/pod"))).json()).url || ""); } catch (e) { url = ""; }
-  if (!/^https:\/\//.test(url)) return null;
-  const m = memo.surrexi;
-  if (m.url === url && Date.now() - m.t < 30000) return m.ok ? url : null;
-  let ok = false;
-  try {
-    const r = await fetchFn(url + "/salute", { redirect: "manual", signal: AbortSignal.timeout(5000) });
-    ok = r.ok && (await r.json().catch(() => ({}))).pronto === true;
-  } catch (e) { ok = false; }
-  Object.assign(m, { t: Date.now(), url, ok });
-  return ok ? url : null;
-}
+/** Il cervello è sempre Mira (funzione tenuta perché la chiamano più parti del gioco). */
+export async function sceltaCervello() { return "mira"; }
 
-/** La scelta salvata dall'admin (predefinita: Mira). */
-export async function sceltaCervello(rac, token) {
-  try {
-    const j = await (await rac.fetch(new Request("https://x/api/eco-int/cervello", { headers: { "x-admin": token } }))).json();
-    return CERVELLI.includes(j.scelta) ? j.scelta : "mira";
-  } catch (e) { return "mira"; }
-}
-
-/** Dove mandare una richiesta adesso: {cervello, url, intestazioni, scelto} oppure null se sono spenti tutti e due. */
-export async function destinazione(env, rac, token, fetchFn = fetch) {
-  const scelto = await sceltaCervello(rac, token);
-  const ordine = scelto === "surrexi" ? ["surrexi", "mira"] : ["mira", "surrexi"];
-  for (const c of ordine) {
-    if (c === "mira") {
-      const m = await miraOra(env);
-      if (m) return { cervello: "mira", scelto, url: m.base + "/v1/surrexi2/completions", intestazioni: { "x-surrexi2-token": m.token } };
-    } else {
-      const u = await surrexiOra(rac, fetchFn);
-      if (u) return { cervello: "surrexi", scelto, url: u + "/v1/chat/completions", intestazioni: {} };
-    }
-  }
-  return null;
+/** Dove mandare una richiesta adesso: {cervello, url, intestazioni} oppure null se Mira è spenta. */
+export async function destinazione(env) {
+  const m = await miraOra(env);
+  if (!m) return null;
+  return { cervello: "mira", scelto: "mira", url: m.base + "/v1/surrexi2/completions", intestazioni: { "x-surrexi2-token": m.token } };
 }
 
 /** Stato per il pannello admin. */
-export async function statoCervello(env, rac, token, fetchFn = fetch) {
-  const [scelto, mira, surrexi] = await Promise.all([sceltaCervello(rac, token), miraOra(env), surrexiOra(rac, fetchFn)]);
-  const attivo = scelto === "surrexi" ? (surrexi ? "surrexi" : mira ? "mira" : null) : (mira ? "mira" : surrexi ? "surrexi" : null);
-  return { scelta: scelto, attivo, mira: { accesa: !!mira, dove: mira ? mira.dove : null }, surrexi: { collegata: !!surrexi } };
+export async function statoCervello(env) {
+  const mira = await miraOra(env);
+  return { scelta: "mira", attivo: mira ? "mira" : null, mira: { accesa: !!mira, dove: mira ? mira.dove : null } };
 }
 
 const MAX_ISTRUZIONI = 6000;
@@ -104,9 +69,9 @@ export function corpoPerMira(corpo) {
 
 /** Manda una richiesta di chat al cervello attivo. Restituisce {r, cervello} oppure null se non c'è nessuno acceso. */
 export async function chiediCervello(env, rac, token, corpo, { timeout = 60000, fetchFn = fetch } = {}) {
-  const d = await destinazione(env, rac, token, fetchFn);
+  const d = await destinazione(env);
   if (!d) return null;
-  const body = JSON.stringify(d.cervello === "mira" ? corpoPerMira(corpo) : corpo);
+  const body = JSON.stringify(corpoPerMira(corpo));
   const r = await fetchFn(d.url, {
     method: "POST", redirect: "manual", body,
     headers: { "content-type": "application/json", ...d.intestazioni },
@@ -115,22 +80,9 @@ export async function chiediCervello(env, rac, token, corpo, { timeout = 60000, 
   return { r, cervello: d.cervello };
 }
 
-/**
- * Dove chiedere la voce (Qwen3-TTS, /v1/audio/speech): la stessa macchina del cervello scelto, con ripiego sull'altra.
- * Con Mira serve la sua entrata classica (su Thunder arriva dal server di Mira); con Surrexi l'indirizzo registrato.
- */
-export async function voceBase(env, rac, token) {
-  const scelto = await sceltaCervello(rac, token);
-  const mira = async () => ((await miraOra(env)) || {}).classica || "";
-  const surrexi = async () => {
-    try { const u = String((await (await rac.fetch(new Request("https://x/api/aehtra/pod"))).json()).url || ""); return /^https:\/\//.test(u) ? u : ""; }
-    catch (e) { return ""; }
-  };
-  for (const prova of scelto === "surrexi" ? [surrexi, mira] : [mira, surrexi]) {
-    const u = await prova();
-    if (u) return u;
-  }
-  return "";
+/** Dove chiedere la voce (Qwen3-TTS, /v1/audio/speech): l'entrata classica della macchina di Mira. */
+export async function voceBase(env) {
+  return ((await miraOra(env)) || {}).classica || "";
 }
 
 /**
