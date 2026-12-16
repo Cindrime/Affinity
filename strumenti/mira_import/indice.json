@@ -8,5 +8,9 @@
  "_leggimi_traduzioni": "Traduzioni di Mira degli enigmi già approvati (strumenti/mira_import/traduzioni/): ogni file entra una volta, le lingue si aggiungono all'enigma che resta approvato. Aggiungere qui il nome del file.",
  "traduzioni": [
   "2026-12-14_b300.json"
+ ],
+ "_leggimi_casi_testo": "Testi rivisti di casi Detective già approvati (strumenti/mira_import/casi_testo/): ogni file entra una volta, approvazione e copertine restano.",
+ "casi_testo": [
+  "casi-11-16.json"
  ]
 }

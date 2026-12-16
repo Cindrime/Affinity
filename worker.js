@@ -8776,6 +8776,27 @@ export async function importaMira(env) {
     await rac.fetch(new Request("https://x/api/aehtra/log-azione", { method: "POST", body: JSON.stringify({ chi: "Mira", azione: "traduzioni " + nome + ": " + lingue + " lingue aggiunte a " + enigmi + " enigmi, " + fallite + " non riuscite" }) })).catch(() => {});
     esiti.push({ nome: chiave, ...riassunto });
   }
+  // Testi rivisti di casi Detective già nel gioco (16/12/2026): strumenti/mira_import/casi_testo/<file>.json =
+  // [{ id, caso, traduzioni }]. Cambia solo il testo (approvazione e copertine restano), una volta per file.
+  for (const nome of (indice.casi_testo || []).slice(0, 10)) {
+    if (!/^[\w.-]+\.json$/.test(nome)) continue;
+    const chiave = "casi_testo/" + nome;
+    const stato = await (await rac.fetch(new Request("https://x/api/mira-import-stato?nome=" + encodeURIComponent(chiave)))).json();
+    if (stato.fatto) continue;
+    const f = await env.ASSETS.fetch(new Request("https://x/strumenti/mira_import/casi_testo/" + nome));
+    if (!f.ok) continue;
+    const dati = await f.json().catch(() => null);
+    const arr = dati && Array.isArray(dati.revisioni) ? dati.revisioni : dati;
+    if (!Array.isArray(arr)) continue;
+    const r = await rac.fetch(new Request("https://x/api/casi-testo", { method: "POST", body: JSON.stringify(arr) }));
+    const j = await r.json().catch(() => ({}));
+    const esitiCasi = j.esiti || [];
+    const riassunto = { quando: new Date().toISOString(), ricevuti: arr.length, salvati: esitiCasi.filter((e) => e.salvato).length, esiti: esitiCasi };
+    // se qualche caso non è stato salvato il file si riprova al giro dopo (nessuno ha cambiato testo a metà: ogni caso è a sé)
+    if (riassunto.salvati === arr.length) await rac.fetch(new Request("https://x/api/mira-import-stato?nome=" + encodeURIComponent(chiave), { method: "POST", body: JSON.stringify(riassunto) }));
+    await rac.fetch(new Request("https://x/api/aehtra/log-azione", { method: "POST", body: JSON.stringify({ chi: "Mira", azione: "testi casi " + nome + ": " + riassunto.salvati + " di " + arr.length + " aggiornati" }) }));
+    esiti.push({ nome: chiave, ...riassunto });
+  }
   return esiti;
 }
 
