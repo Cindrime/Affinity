@@ -5,6 +5,8 @@ def prendi(lg):
     req = urllib.request.Request(S + "/api/casi?tipi=mistero&lingua=" + lg, headers={"User-Agent": "AllusiveConfronto/1.0"})
     return {c["id"]: c for c in json.load(urllib.request.urlopen(req, timeout=60))["casi"]}
 live = prendi("it")
+print("TOTALE casi approvati in italiano:", len(live), sorted(live))
+for lg in ("en","es","pt","fr","de"): print("TOTALE", lg, len(prendi(lg)))
 for lg in ("en", "es", "pt", "fr", "de"):
     d = prendi(lg)
     for r in rev:
