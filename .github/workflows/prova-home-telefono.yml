@@ -1,6 +1,9 @@
 name: Foto Home telefono
 # Foto della Home in formato telefono (prima = main, dopo = questo ramo): Home, fondo, menu aperto. Solo a mano.
 on:
+  push:
+    branches: ['claude/project-thread-ncxu50']
+    paths: ['strumenti/web/prova_home_telefono.py', '.github/workflows/prova-home-telefono.yml']
   workflow_dispatch:
 permissions:
   contents: read
