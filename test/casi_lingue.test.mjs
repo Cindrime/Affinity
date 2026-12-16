@@ -84,3 +84,27 @@ test("le traduzioni future arrivano col token e compaiono da sole (spagnolo)", a
   assert.equal(v.filter((x) => x.linguaTesto === "en").length, 4, "gli altri restano in inglese");
   assert.equal((await a.chiama("/api/casi?lingua=it")).j.casi.filter((x) => x.titolo === "La cassetta del rifugio").length, 1);
 });
+
+test("testi rivisti sul posto: il caso resta approvato, cambia solo il testo, in tutte le lingue", async () => {
+  const a = await ambiente();
+  const admin = await a.giocatore("capo2", { admin: true });
+  const prima = (await a.chiama("/api/gestione/casi?filtro=tutti", { token: admin.token })).j.casi.find((c) => c.titolo === "Il codice sparito nel temporale");
+  const en = traduzioni.find((x) => x.originale === "Il codice sparito nel temporale");
+  const nuovo = { ...italiano(en), intro: "Introduzione rivista.", capitoli: italiano(en).capitoli.map((c, i) => ({ ...c, testo: "Rivisto " + (i + 1) + " con una ___." })) };
+  const tr = (lingua, t) => ({ ...en, lingua, titolo: t, intro: "Revised intro " + lingua, capitoli: en.capitoli.map((c, i) => ({ ...c, testo: "Revised " + (i + 1) + " with a ___ " + lingua })) });
+  const corpo = [{ id: prima.id, caso: nuovo, traduzioni: ["en", "es", "pt", "fr", "de"].map((l) => tr(l, "Titolo " + l)) }];
+  assert.equal((await a.chiama("/api/casi-testo", { corpo })).status, 403);
+  const r = await a.chiama("/api/casi-testo?k=" + K, { corpo });
+  assert.deepEqual(r.j.esiti.map((x) => [x.salvato, x.stato]), [[true, "ok"]], JSON.stringify(r.j));
+  const dopo = (await a.chiama("/api/gestione/casi?filtro=tutti", { token: admin.token })).j.casi.find((c) => c.id === prima.id);
+  assert.equal(dopo.stato, "ok"); assert.equal(dopo.intro, "Introduzione rivista.");
+  assert.equal(dopo.storia.at(-1).prima.intro, prima.intro, "vecchio testo salvato");
+  for (const l of ["it", "en", "es", "pt", "fr", "de"]) {
+    const v = (await a.chiama("/api/casi?lingua=" + l)).j.casi.find((x) => x.id === prima.id);
+    assert.ok(v, l); assert.equal(v.intro, l === "it" ? "Introduzione rivista." : "Revised intro " + l);
+    assert.equal(v.linguaTesto, undefined, l + ": nessun ripiego");
+  }
+  // colpevole cambiato = rifiutato, niente cambia
+  const male = await a.chiama("/api/casi-testo?k=" + K, { corpo: [{ id: prima.id, caso: { ...nuovo, colpevole: nuovo.sospettati.find((s) => s.nome !== nuovo.colpevole).nome }, traduzioni: [] }] });
+  assert.equal(male.j.esiti[0].salvato, false);
+});

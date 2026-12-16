@@ -114,7 +114,7 @@ const ROTTE_POD = new Set([
   "/api/aehtra/dati-esito", "/api/aehtra/dati-elenco", "/api/aehtra/dati-scarica", "/api/aehtra/lotto-progresso", "/api/aehtra/lotto-stato", "/api/aehtra/chat",
   "/api/categorie-proposte", "/api/diario", "/api/diario-dati", "/api/difficolta", "/api/enigmi", "/api/enigmi-amati",
   "/api/enigmi-categoria", "/api/enigmi-crea-ora", "/api/enigmi-da-rivedere", "/api/enigmi-rivisto", "/api/espansioni-richieste", "/api/fb/eventi", "/api/lezioni",
-  "/api/enigmi-da-tradurre", "/api/enigmi-lingue", "/api/casi", "/api/casi-da-rivedere", "/api/casi-rivisto", "/api/casi-lingua", "/api/produzione-mira", "/api/affinita/mira-da-giudicare",
+  "/api/enigmi-da-tradurre", "/api/enigmi-lingue", "/api/casi", "/api/casi-da-rivedere", "/api/casi-rivisto", "/api/casi-lingua", "/api/casi-testo", "/api/produzione-mira", "/api/affinita/mira-da-giudicare",
 ]);
 // Traduzioni dei casi Detective fatte a mano (contenuti/casi-lingue.json), tenute in memoria 10 minuti.
 let _traduzioniCasi = null, _quandoTraduzioni = 0;
@@ -1516,6 +1516,34 @@ export class Raccolta extends DurableObject {
         if (motivo) { esiti.push({ titolo: x.titolo, id: v.id, salvato: false, motivo }); continue; }
         v.lingue = { ...(v.lingue || {}), [lg]: soloTesto(c) }; await st.put(k, v);
         esiti.push({ titolo: c.titolo, id: v.id, lingua: lg, salvato: true });
+      }
+      return Response.json({ esiti });
+    }
+    // Testi rivisti di casi GIÀ nel gioco (16/12/2026, col token): [{ id, caso, traduzioni:[{lingua,...}] }].
+    // Cambia solo il testo: stato (approvato), id, date, tema e copertine restano. Il testo vecchio si salva in «storia».
+    // Il caso rivisto deve avere gli stessi sospettati, colpevole e numero di capitoli, e un solo ___ per capitolo.
+    if (pth === "/api/casi-testo" && req.method === "POST") {
+      let arr = await leggi(); if (!arr) return Response.json({ errore: "json" }, { status: 400 });
+      if (!Array.isArray(arr)) arr = [arr];
+      const esiti = [];
+      for (const x of arr.slice(0, 10)) {
+        const k = x && chiave(x.id), v = k && (await st.get(k));
+        if (!v) { esiti.push({ id: x && x.id, salvato: false, motivo: "caso non trovato" }); continue; }
+        if (v.saga || v.autore === "saga") { esiti.push({ id: v.id, salvato: false, motivo: "episodio di saga" }); continue; }
+        const c = Raccolta.pulisciCaso({ ...x.caso, tema: v.tema, ...(v.tipo ? { tipo: v.tipo } : {}) });
+        const motivo = !c ? "caso non valido" : motivoTraduzioneNonValida(v, c);
+        if (motivo) { esiti.push({ id: v.id, salvato: false, motivo }); continue; }
+        const lingue = {}, scartate = [];
+        for (const t of Array.isArray(x.traduzioni) ? x.traduzioni.slice(0, 5) : []) {
+          const lg = linguaCaso(t && t.lingua), ct = lg && lg !== "it" ? Raccolta.pulisciCaso({ ...t, tema: v.tema, ...(v.tipo ? { tipo: v.tipo } : {}) }) : null;
+          const m = ct ? motivoTraduzioneNonValida(c, ct) : "lingua o caso non valido";
+          if (m) scartate.push({ lingua: t && t.lingua, motivo: m }); else lingue[lg] = soloTesto(ct);
+        }
+        if (scartate.length) { esiti.push({ id: v.id, salvato: false, motivo: "traduzioni non valide", scartate }); continue; }
+        const { storia, lingue: lingueVecchie, ...prima } = v;
+        await st.put(k, { ...v, ...soloTesto(c), lingue: { ...(v.lingue || {}), ...lingue },
+          storia: [...(storia || []), { prima: { ...prima, lingue: lingueVecchie }, motivi: [], quando: new Date().toISOString(), tipo: "testo-sul-posto" }].slice(-5) });
+        esiti.push({ id: v.id, salvato: true, stato: v.stato, lingue: Object.keys(lingue) });
       }
       return Response.json({ esiti });
     }
@@ -6981,7 +7009,7 @@ const Principale = {
       const salvate = casi.flatMap((c) => Object.keys(c.lingue || {}).map((l) => ({ id: c.id, lingua: l })));
       return Response.json({ file: esiti, salvate, casi: casi.map((c) => ({ id: c.id, titolo: c.titolo })) }, { headers: { "cache-control": "no-store" } });
     }
-    if (u.pathname === "/api/casi" || u.pathname === "/api/casi-da-rivedere" || u.pathname === "/api/casi-rivisto" || u.pathname === "/api/casi-lingua") {
+    if (u.pathname === "/api/casi" || u.pathname === "/api/casi-da-rivedere" || u.pathname === "/api/casi-rivisto" || u.pathname === "/api/casi-lingua" || u.pathname === "/api/casi-testo") {
       const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
       if (u.pathname === "/api/casi" && req.method === "GET") {
         // casi in più lingue (8/12/2026): ?lingua=xx (build future) = un libro per caso nella lingua del giocatore;

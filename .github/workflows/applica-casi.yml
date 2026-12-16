@@ -1,0 +1,15 @@
+name: Applica testi rivisti casi Detective 11-16
+# Solo a mano. Cambia solo il testo dei casi già approvati (stato e copertine restano), poi rifà il confronto.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  applica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          T: ${{ secrets.AFFINITY_TOKEN }}
+        run: python3 strumenti/confronto_casi/applica.py
+      - run: python3 strumenti/confronto_casi/confronta.py

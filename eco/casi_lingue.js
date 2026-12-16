@@ -49,13 +49,13 @@ export function versioniCaso(caso, extra, pulisci) {
     if (!c || motivoTraduzioneNonValida(caso, c)) return;
     v[lg] = soloTesto(c);
   };
-  for (const [l, x] of Object.entries(caso.lingue || {})) aggiungi(l, x);
-  // il file vince su quanto salvato: è la versione rivista a mano
+  // il file è la base; quanto salvato nel caso (rotte /api/casi-lingua e /api/casi-testo) lo sostituisce: è più recente
   const chiave = titoloChiave(caso.titolo);
   for (const x of extra || []) {
     if (!x || typeof x !== "object") continue;
     if ((x.id && x.id === caso.id) || (!x.id && titoloChiave(x.originale) === chiave)) aggiungi(x.lingua, x);
   }
+  for (const [l, x] of Object.entries(caso.lingue || {})) aggiungi(l, x);
   return v;
 }
 
