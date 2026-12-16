@@ -1,0 +1,16 @@
+name: Confronta casi Detective 11-16 (sola lettura)
+on:
+  push:
+    branches: ['claude/project-thread-tlvzpf']
+    paths: ['strumenti/confronto_casi/**', '.github/workflows/confronta-casi.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  confronta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          T: ${{ secrets.AFFINITY_TOKEN }}
+        run: python3 strumenti/confronto_casi/confronta.py
