@@ -1015,7 +1015,8 @@ class _SchermataHomeState extends State<SchermataHome> {
                   const Expanded(child: Align(alignment: Alignment.centerLeft,
                     child: MarchioAffinity(altezza: 29, scritta: true))),
                   const SizedBox(width: 8),
-                  Flexible(flex: 2, child: monete),
+                  // Expanded + Align a destra: prima (Flexible) restava uno spazio vuoto e il pulsante menu non arrivava al bordo destro
+                  Expanded(child: Align(alignment: Alignment.centerRight, child: monete)),
                   const SizedBox(width: 10),
                   menu,
                 ]),

@@ -24,6 +24,14 @@ with sync_playwright() as pw:
             verso_home(page, "it", ctx, "tel")
         page.wait_for_timeout(6000)
         scatta(page, "1_home")
+        # chiude il riquadro della guida (compare solo ai nuovi) e rifotografa: com'è la Home di chi ha già letto
+        try:
+            b = page.get_by_role("button", name="Chiudi").first.bounding_box()
+            page.mouse.click(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
+            page.wait_for_timeout(1500)
+            scatta(page, "1b_home_senza_guida")
+        except Exception as e:  # noqa: BLE001
+            print("guida non chiusa", e)
         # in fondo: le scritte sotto la barra
         page.mouse.move(195, 400)
         page.mouse.wheel(0, 2000)
