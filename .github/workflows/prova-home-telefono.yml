@@ -48,6 +48,7 @@ jobs:
           cp "$sito/gioco/index.html" "$sito/index.html"
           cp sw.js icon-192.png icon-512.png apple-touch-icon.png "$sito/"
       - run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft* /etc/apt/sources.list.d/*azure* 2>/dev/null || true
           python -m pip install playwright==1.62.0
           python -m playwright install --with-deps chromium
       - name: Foto
