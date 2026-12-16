@@ -18,5 +18,9 @@
 	<array>
 		<string>applinks:cindrime.eu</string>
 	</array>
+	<!-- notifiche push dal server (chiave APNs): nei profili App Store vale «production».
+	     Serve «Push Notifications» sull'App ID (attivo dall'8/12/2026). -->
+	<key>aps-environment</key>
+	<string>production</string>
 </dict>
 </plist>

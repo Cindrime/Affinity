@@ -197,6 +197,10 @@ jobs:
             echo "::error::Il profilo di com.affinityla.affinity non ha «Associated Domains»: attivalo sull'App ID nel portale Apple (Identifiers → com.affinityla.affinity) e rilancia."
             exit 1
           fi
+          if ! /usr/libexec/PlistBuddy -c "Print :Entitlements:aps-environment" "$F/app.plist" >/dev/null 2>&1; then
+            echo "::error::Il profilo di com.affinityla.affinity non ha «Push Notifications»: attivalo sull'App ID nel portale Apple e rilancia."
+            exit 1
+          fi
       - name: Archivio firmato
         env:
           TEAM: '${{ secrets.APPLE_TEAM_ID }}'
