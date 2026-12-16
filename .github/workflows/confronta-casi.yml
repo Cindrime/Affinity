@@ -11,6 +11,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - env:
-          T: ${{ secrets.AFFINITY_TOKEN }}
-        run: python3 strumenti/confronto_casi/confronta.py
+      - run: python3 strumenti/confronto_casi/confronta.py
