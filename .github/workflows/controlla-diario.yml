@@ -1,0 +1,16 @@
+name: Controlla diario di Surrexi
+# Solo lettura: stampa le pagine del Diario sul server pubblico.
+on:
+  push:
+    branches: ['claude/project-thread-cwmjok']
+    paths: ['.github/workflows/controlla-diario.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  controlla:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          date -u
+          for l in it en; do curl -s -m 30 "https://cindrime.eu/api/diario?lingua=$l" | python3 -c "import sys,json;d=json.load(sys.stdin);print('lingua','$l','questa',d.get('questa'));[print(p.get('settimana'),p.get('quando'),p.get('fonte'),p.get('lingua'),p.get('titolo')) for p in d['pagine'][:6]]"; done
