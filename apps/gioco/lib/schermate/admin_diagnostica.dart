@@ -281,6 +281,39 @@ class PannelloNuoviGiocatori extends StatelessWidget {
     );
   }
 
+  /// «Da dove arrivano»: per giorno, app e browser separati (installazioni, prima partita guidata, partite).
+  Widget _tabellaFonte(List<Map<String, dynamic>> righe) {
+    String c(Map<String, dynamic> r, String k) => '${r[k] ?? 0}';
+    const testa = ['Giorno', 'App\nnuovi', 'App\nguidata', 'App\ngiocato', 'Web\nnuovi', 'Web\nguidata', 'Web\ngiocato'];
+    TableRow riga(List<String> v, {bool t = false, bool pari = false}) => TableRow(
+          decoration: BoxDecoration(color: t ? const Color(0xFF232D52) : (pari ? _kFondoRiga : Colors.transparent)),
+          children: [
+            for (final (k, x) in v.indexed)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 7),
+                child: Text(x,
+                    textAlign: k == 0 ? TextAlign.left : TextAlign.center,
+                    style: t
+                        ? const TextStyle(color: kOro, fontSize: Scala.minima, fontWeight: FontWeight.w800, height: 1.15)
+                        : TextStyle(color: kTesto, fontSize: 13, fontFeatures: const [FontFeature.tabularFigures()])),
+              ),
+          ],
+        );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: Table(
+        columnWidths: const {0: FlexColumnWidth(1.6)},
+        defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+        children: [
+          riga(testa, t: true),
+          for (final (i, r) in righe.take(14).indexed)
+            riga([giornoBreve('${r['giorno']}'), c(r, 'appInst'), c(r, 'appIntro'), c(r, 'appGioc'), c(r, 'web'), c(r, 'webIntro'), c(r, 'webGioc')],
+                pari: i.isOdd),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final i = NumeriImbuto.da(dati);
@@ -326,6 +359,8 @@ class PannelloNuoviGiocatori extends StatelessWidget {
         if (i.righe.isNotEmpty) ...[
           _sottotitolo('Giorno per giorno', 'Quanti telefoni installati quel giorno hanno fatto ogni passo. «—» = quel giorno non è ancora abbastanza lontano per saperlo.'),
           _tabella(i.righe),
+          _sottotitolo('Da dove arrivano', 'Gli stessi nuovi giocatori divisi tra app e browser. «Guidata» = hanno finito o saltato la prima partita guidata; «giocato» = una partita vera dopo.'),
+          _tabellaFonte(i.righe),
         ] else
           const Padding(padding: EdgeInsets.only(top: 8), child: Text('Ancora nessuna installazione nel periodo.', style: TextStyle(color: kSmorto))),
       ],

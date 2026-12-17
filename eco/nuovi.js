@@ -20,7 +20,7 @@ export function quadro(d){
   const somma=(k,lista=righe)=>lista.reduce((s,r)=>s+(Number.isSafeInteger(r[k])?r[k]:0),0);
   const maturi=righe.filter(r=>r.g2Pronto);
   return '<section class=box><h2>Nuovi giocatori</h2>Oggi '+somma('inst',righe.filter(r=>r.giorno===d.oggi))+
-    ' · Ultimi 7 giorni '+somma('inst')+' · Prima partita guidata terminata '+(somma('introV')+somma('introS'))+
+    ' · Ultimi 7 giorni '+somma('inst')+' (browser '+somma('web')+', app '+(somma('inst')-somma('web'))+')'+' · Prima partita guidata terminata '+(somma('introV')+somma('introS'))+
     ' · Tornati il giorno dopo '+somma('g2',maturi)+' su '+somma('inst',maturi)+' con giornata conclusa</section>';
 }
 export async function pannello(req,env,token){
