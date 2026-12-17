@@ -59,6 +59,8 @@ test("imbuto: installazione, prima partita, prima parola, giorno dopo e 7 giorni
   assert.equal(r.status, 200);
   const g = r.j.righe.find((x) => x.giorno === giornoRoma(Date.parse(giorniFa(10))));
   assert.deepEqual({ inst: g.inst, web: g.web, gioc: g.gioc, trov: g.trov, g2: g.g2, g7: g.g7 }, { inst: 3, web: 1, gioc: 2, trov: 1, g2: 1, g7: 1 });
+  // da dove arrivano: app e browser separati
+  assert.deepEqual({ appInst: g.appInst, webGioc: g.webGioc, appGioc: g.appGioc }, { appInst: 2, webGioc: 0, appGioc: 2 });
   assert.equal(r.j.percentuali.g2, 33);
   assert.equal(r.j.percentuali.trov, 33);
   assert.equal(r.j.appStore, "https://apps.apple.com/app/id6844633164");

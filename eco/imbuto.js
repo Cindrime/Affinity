@@ -232,6 +232,12 @@ export async function riepilogo(st, giorni = 30, adesso = Date.now()) {
     intro.tentativiVinte += somma("introT"); intro.aiuti += somma("introA");
     for (const k of Object.keys(serie)) serie[k] += (t.serie || {})[k] || 0;
     r.web = (t.web || {}).inst || 0;
+    // da dove arrivano (17/12): installazioni e passi separati per app e browser
+    const w = t.web || {}, ap = t.app || {};
+    r.webGioc = w.gioc || 0; r.appGioc = ap.gioc || 0;
+    r.appInst = ap.inst || 0;
+    r.webIntro = (w.introV || 0) + (w.introS || 0) + (w.introX || 0);
+    r.appIntro = (ap.introV || 0) + (ap.introS || 0) + (ap.introX || 0);
     const eta = distanza(g, oggi);
     r.giorno = g;
     r.g2Pronto = eta >= 2; // il giorno dopo è finito
