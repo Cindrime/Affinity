@@ -849,6 +849,16 @@ function fraseAzioneAdmin(cosa, b) {
   }
 }
 
+// Prove automatiche (18/12/2026, Andrei): Chrome di test (HeadlessChrome/Playwright), pagine servite da questo computer
+// (localhost) o marcate «AllusiveProva» nello user-agent. I loro eventi non vanno nelle statistiche né nell'imbuto.
+function eProvaAutomatica(req) {
+  const ua = req.headers.get("user-agent") || "";
+  if (/HeadlessChrome|Playwright|Puppeteer|AllusiveProva/i.test(ua)) return true;
+  for (const nome of ["origin", "referer"]) {
+    try { const h = new URL(req.headers.get(nome) || "").hostname; if (h === "localhost" || h === "127.0.0.1" || h === "[::1]" || h === "::1") return true; } catch (e) {}
+  }
+  return false;
+}
 // Riquadro «Nuovi giocatori» della pagina /api/admin: imbuto, link di sfida e link App Store (dicembre 2026).
 async function boxImbuto(env, e) {
   let d;
@@ -2493,6 +2503,8 @@ export class Raccolta extends DurableObject {
       if (req.method === "POST") {
         let arr; try { arr = await req.json(); } catch (e) { return new Response("json", { status: 400 }); }
         if (!Array.isArray(arr)) arr = [arr];
+        // prove automatiche nostre (browser di test, prove web/PC, QA): non devono sporcare imbuto e statistiche
+        if (eProvaAutomatica(req)) return Response.json({ n: (await st.get("eN")) || 0, salvati: 0, prova: true });
         arr = arr.filter((x) => x && typeof x === "object" && !feedbackAllusive(x.tipo)).slice(0, 300);
         // «avvio» (build nuove, una volta al giorno) serve solo all'imbuto dei nuovi giocatori: non va nel registro
         const avvii = arr.filter((x) => x.tipo === "avvio");

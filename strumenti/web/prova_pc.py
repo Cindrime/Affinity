@@ -18,6 +18,15 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
 
+
+def segna_prova(context):
+    """Marca ogni richiesta al server con «AllusiveProva» nello user-agent: il server non conta le prove nelle statistiche."""
+    def passa(route):
+        h = dict(route.request.headers)
+        h["user-agent"] = (h.get("user-agent", "") + " AllusiveProva").strip()
+        route.continue_(headers=h)
+    context.route(re.compile(r".*/api/.*"), passa)
+
 p = argparse.ArgumentParser()
 p.add_argument("url")
 p.add_argument("--uscita", required=True)
@@ -216,6 +225,7 @@ def giro(pw, nome_browser, w, h, lingua, completo):
     opzioni = {"args": ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"]} if nome_browser == "chromium" else {}
     browser = tipo.launch(**opzioni)
     context = browser.new_context(viewport={"width": w, "height": h}, locale=LOCALE[lingua])
+    segna_prova(context)
     instrada_api(context)
     page = context.new_page()
     page.set_default_timeout(30000)
@@ -291,6 +301,7 @@ def sito_vivo(pw):
     base = args.vivo.rstrip("/")
     browser = pw.chromium.launch(args=["--enable-unsafe-swiftshader", "--use-angle=swiftshader"])
     context = browser.new_context(viewport={"width": 1920, "height": 1080}, locale="it-IT")
+    segna_prova(context)
     page = context.new_page()
     try:
         r = page.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
@@ -307,6 +318,7 @@ def sito_vivo(pw):
         eid = catalogo["percorsi"]["solo"][3]
         for lingua in ["it", "en"]:
             c2 = browser.new_context(viewport={"width": 1920, "height": 1080}, locale=LOCALE[lingua])
+            segna_prova(c2)
             pg = c2.new_page()
             pg.goto(f"{base}/e/{eid}", wait_until="domcontentloaded")
             f = OUT / f"vivo_02_sfida_{lingua}.jpg"
