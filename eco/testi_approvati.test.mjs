@@ -8,9 +8,9 @@ import traduzioni from '../apps/gioco/assets/dati/enigmi_lingue.json' with {type
 
 const lingue = ['it','en','fr','de','es','pt'];
 const normalizza = s => s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\d]+/gu,' ').trim();
-function verifica(id, x, spiegazioni=true) {
+function verifica(id, x) {
   assert.ok(x?.accettate?.length, id);
-  for (const campo of ['accettate','indizi',...(spiegazioni ? ['spiegazioni'] : [])]) {
+  for (const campo of ['accettate','indizi','spiegazioni']) {
     const lista = x[campo];
     assert.ok(Array.isArray(lista) && lista.every(s => typeof s === 'string' && s.trim() && !/[\uFFFD\u4e00-\u9fff]/u.test(s)), id+' '+campo);
     if (campo !== 'accettate') assert.equal(lista.length, 5, id+' '+campo);
@@ -24,13 +24,14 @@ function verifica(id, x, spiegazioni=true) {
 test('Catalogo incluso e schede approvate hanno cinque indizi in ogni lingua', () => {
   const inclusi = [...catalogo.enigmi,...catalogo.classicaExtra];
   assert.ok(inclusi.length >= 392);
-  assert.ok(Object.keys(revisioni).length >= 403);
+  assert.ok(Object.keys(revisioni).length >= 404);
   for (const x of inclusi) {
-    verifica(x.id, {indizi:x.indizi,accettate:x.forme}, false);
+    verifica(x.id, {indizi:x.indizi,accettate:x.forme,spiegazioni:x.spiegazioni});
     for (const l of lingue.slice(1)) verifica(x.id+' '+l, traduzioni[x.id].lingue[l]);
     if (revisioni[x.id]) {
       assert.equal(revisioni[x.id].parola, x.parola);
       assert.deepEqual(revisioni[x.id].lingue.it.indizi,x.indizi);
+      assert.deepEqual(revisioni[x.id].lingue.it.spiegazioni,x.spiegazioni);
       for (const l of lingue.slice(1)) for (const k of ['indizi','accettate','spiegazioni'])
         assert.deepEqual(revisioni[x.id].lingue[l][k],traduzioni[x.id].lingue[l][k]);
     }
@@ -73,5 +74,21 @@ test('Il motore mostra la versione richiesta e riconosce le soluzioni localizzat
     assert.deepEqual(x.indizi,l === 'it' ? e.indizi : e.lingue[l].indizi);
     const forme = formeIn(e,l);
     for (const a of risposte) assert.ok(rispostaEsatta(forme,a,l),e.id+' '+l+' '+a);
+  }
+});
+
+test('Le varianti non assegnano punti a soluzioni di significato diverso', () => {
+  for (const [id, l, corretta, errata] of [
+    ['aehtra-778','it','minotauro','Minosse'],
+    ['aehtra-782','it','sushi','sashimi'],
+    ['aehtra-824','it','bassorilievo','sollievo'],
+    ['aehtra-824','es','bajorrelieve','alivio'],
+    ['aehtra-824','pt','baixo-relevo','alívio'],
+    ['aehtra-846','fr','crèche','prépuce'],
+    ['aehtra-861','pt','geada','orvalho']
+  ]) {
+    const forme = revisioni[id].lingue[l].accettate;
+    assert.ok(rispostaEsatta(forme,corretta,l),id+' '+corretta);
+    assert.ok(!rispostaEsatta(forme,errata,l),id+' '+errata);
   }
 });
