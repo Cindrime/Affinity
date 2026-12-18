@@ -2384,11 +2384,14 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
     final scelta = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: Colors.transparent,
+      // con «Segna come giocatore di prova» le voci non stanno più in mezzo schermo: il foglio
+      // può salire fino in cima e scorre, così «Elimina account» resta sempre raggiungibile
+      isScrollControlled: true,
       builder: (c) => Padding(
         padding: const EdgeInsets.all(10),
         child: Pannello(
           raggio: 20,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+          child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text('@$nick', style: serif(20)),
             const SizedBox(height: 8),
             ListTile(
@@ -2429,7 +2432,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
                 subtitle: const Text('Cancella per sempre account e progressi', style: TextStyle(color: kSmorto, fontSize: 12)),
                 onTap: () => Navigator.pop(c, 'elimina-account'),
               ),
-          ]),
+          ])),
         ),
       ),
     );

@@ -121,8 +121,8 @@ class _Nucleo extends StatefulWidget {
 class _NucleoState extends State<_Nucleo> {
   static Future<ui.FragmentProgram>? _programma;
   ui.FragmentShader? _shader;
-  // l'anello del nucleo si muove piano: 20 disegni al secondo bastano
-  late final CicloRitmo _a = CicloRitmo(60, fpsMassimi: 20)..repeat();
+  // l'anello del nucleo si muove piano: 12 disegni al secondo bastano (16/12/2026, prima 20)
+  late final CicloRitmo _a = CicloRitmo(60, fpsMassimi: 12)..repeat();
   @override
   void initState() { super.initState(); _carica(); }
   Future<void> _carica() async {
@@ -151,7 +151,14 @@ class _NucleoPainter extends CustomPainter {
       s.setFloat(0, size.width); s.setFloat(1, size.height);
       s.setFloat(2, a.value * 60); s.setFloat(3, power.clamp(0, 1).toDouble());
       s.setFloat(4, col.r); s.setFloat(5, col.g); s.setFloat(6, col.b);
-      canvas.drawRect(Offset.zero & size, Paint()..shader = s);
+      // 16/12/2026 (telefono ancora tiepido in Home): lo shader fa calcoli per ogni pixel che disegna.
+      // Prima copriva tutto il riquadro, ma la luce sta solo nella corona tra il 25% e il 54% del lato
+      // (fuori resta sotto l'1%): si disegna solo quella corona, un terzo di pixel in meno.
+      final lato = math.min(size.width, size.height);
+      canvas.drawCircle(size.center(Offset.zero), lato * .395, Paint()
+        ..shader = s
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = lato * .29);
     } else {
       final c = size.center(Offset.zero);
       final radius = size.shortestSide * .39;
