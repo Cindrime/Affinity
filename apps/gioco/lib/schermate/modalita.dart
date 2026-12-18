@@ -692,7 +692,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
             mie == sue ? tr('{mie}–{sue}, siete pari', {'mie': mie, 'sue': sue}) : mie > sue ? tr('{mie}–{sue} per te', {'mie': mie, 'sue': sue}) : tr('{sue}–{mie} per @{nome}', {'sue': sue, 'mie': mie, 'nome': nome}),
             style: serif(22, color: kOroChiaro), textAlign: TextAlign.center)),
         if (tentativi.isNotEmpty) CostellazioneFinale(tentativi: tentativi, spiega: (parola) => g.sasd.percentuali?.spiegaLegame(e.id, e.parola, parola)),
-        if (commentoFinale case final c?) Text('${c.chi.nome} · «${c.frase}»', style: const TextStyle(color: kOroChiaro)),
+        if (commentoFinale case final c?) Text('${c.chi.nome} · ${Lingua.cita(c.frase)}', style: const TextStyle(color: kOroChiaro)),
       ]));
     if (esito.isNotEmpty) await g.prefs.remove(chiave);
     if (!mounted) return;
@@ -1161,7 +1161,7 @@ class _SchermataMieProposteState extends State<SchermataMieProposte> {
                             return Pannello(
                               margin: const EdgeInsets.only(bottom: 10),
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text('«${p['parola']}»', style: serif(19)),
+                                Text('${Lingua.cita(p['parola'])}', style: serif(19)),
                                 Text((_stati[p['stato']] ?? (p['stato'].toString(), kSmorto)).$1,
                                     style: TextStyle(color: (_stati[p['stato']] ?? ('', kSmorto)).$2, fontWeight: FontWeight.w800)),
                                 if ((p['motivo'] ?? '').toString().isNotEmpty)

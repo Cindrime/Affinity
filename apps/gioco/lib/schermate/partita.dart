@@ -480,7 +480,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     if (e.tipo == TipoEsito.sconosciuta) widget.gioco.segnaSconosciuta(t);
     if (_p.finita || _input.value == inviato) {
       final correzione = e.correttaDa != null && e.tentativo != null
-          ? '«${e.correttaDa}» → ${e.tentativo!.parola}' : null;
+          ? '${Lingua.cita(e.correttaDa!)} → ${e.tentativo!.parola}' : null;
       final sconosciuta = e.tipo == TipoEsito.sconosciuta ? t : null;
       final avviso = switch (e.tipo) {
         TipoEsito.ripetuto => tr('«{parola}» l\'hai già provata', {'parola': e.tentativo!.parola}),
@@ -656,7 +656,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
     }
     final valutazione = percentuale == null ? tr('Parola sconosciuta') : formattaPct(percentuale);
     if (_segnalate.contains(parola)) return;
-    final confermato = await _conferma(tr('Segnala valutazione'), '«$parola» · $valutazione', tr('Invia'));
+    final confermato = await _conferma(tr('Segnala valutazione'), '${Lingua.cita(parola)} · $valutazione', tr('Invia'));
     if (!mounted || !confermato || !_segnalate.add(parola)) return;
     try {
       final versione = await VersioneApp.installata;
@@ -1008,11 +1008,12 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                         else
                           Flexible(child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44, minWidth: 44), child: _Indietro(onTap: _esci))),
                         const SizedBox(width: 8),
-                        // titolo corto («CLASSICA · 13»): su una riga, si stringe col testo grande invece di mandare a capo il numero
+                        // titolo corto («CLASSICA · 13»): su una riga, si stringe col testo grande invece di mandare a capo il numero;
+                        // titolo lungo («DAILY · 🎄 SETTIMANA DI NATALE»): più piccolo su due righe, prima finiva tagliato coi puntini
                         Expanded(child: _titolo.length <= 22
                             ? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
                                 child: Text(_titolo, style: serif(17, color: kOro), maxLines: 1))
-                            : Text(_titolo, style: serif(17, color: kOro), maxLines: 2, overflow: TextOverflow.ellipsis)),
+                            : Text(_titolo, style: serif(13.5, color: kOro, spacing: .02), maxLines: 2, overflow: TextOverflow.ellipsis)),
                         const SizedBox(width: 8),
                         if (_restano != null)
                           Text('⚡ ${_restano! ~/ 60}:${(_restano! % 60).toString().padLeft(2, '0')}',

@@ -1,3 +1,4 @@
+import '../servizi/lingua.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
@@ -57,7 +58,7 @@ class _PersonaggioCheParlaState extends State<PersonaggioCheParla> {
           Text(widget.commento.chi.nome,
               style: const TextStyle(fontSize: 11, letterSpacing: 2, color: kOro, fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
-          Text('«${widget.commento.frase}»',
+          Text('${Lingua.cita(widget.commento.frase)}',
               textAlign: widget.destra ? TextAlign.right : TextAlign.left,
               maxLines: c ? 2 : null,
               overflow: c ? TextOverflow.ellipsis : null,

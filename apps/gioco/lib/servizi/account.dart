@@ -176,8 +176,10 @@ class Account {
   /// Risposta del server, oppure un errore leggibile.
   /// Ogni chiamata con dati porta la lingua del giocatore (7/12/2026): duelli, tornei, lega e club
   /// mandano indizi e accettano la risposta in quella lingua.
+  /// Dal PC (sito su Windows, Mac, Linux) si dice al server che i dieci enigmi di Solo non servono
+  /// (interruttore «funzioni.pc_senza_percorso»): senza, il server rifiutava duelli e tornei (18/12/2026).
   Future<(Map<String, dynamic>?, String?)> _chiama(String rotta, Map<String, dynamic>? dati) =>
-      _richiesta('/api/acc/$rotta', dati == null ? null : {'lingua': Lingua.codice.value, ...dati});
+      _richiesta('/api/acc/$rotta', dati == null ? null : {'lingua': Lingua.codice.value, if (Gioco.pcSenzaPercorso) 'pc': true, ...dati});
 
   /// Rotte dell'account (amici, sfide, inviti, lega…): /api/acc/...
   Future<(Map<String, dynamic>?, String?)> acc(String rotta, [Map<String, dynamic>? dati]) => _chiama(rotta, dati);
