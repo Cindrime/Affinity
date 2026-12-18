@@ -1,0 +1,67 @@
+name: codemagic
+# Build di Allusive per TestFlight sui Mac di Codemagic (quando i Mac di GitHub non hanno posto).
+# Questo workflow gira su Linux (sempre disponibile) e:
+#   1. aspetta che non ci sia una build pubblica-store in corso (mai due build firmate insieme);
+#   2. elenca i certificati Apple Distribution del team (si vede subito se c'è posto);
+#   3. aggiunge Allusive a Codemagic (se manca) e copia i segreti di GitHub nel gruppo «allusive_store»;
+#   4. avvia il workflow «allusive-testflight» di codemagic.yaml e ne segue l'andamento;
+#   5. quando la build è su App Store Connect, la aggiunge al gruppo TestFlight «Andrei».
+# Unico segreto in più: CODEMAGIC_API_TOKEN (Codemagic → Settings → Integrations → Codemagic API).
+# Nessuna chiave passa dalla chat.
+on:
+  workflow_dispatch:
+    inputs:
+      solo_controllo:
+        description: 'Solo controlli (certificati e collegamento a Codemagic), senza build'
+        type: boolean
+        default: false
+  push:
+    branches: [claude/project-thread-vw7bjc]
+    paths: ['.github/workflows/codemagic.yml', 'codemagic.yaml', '.github/codemagic-avvia']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: build-firmata-ios
+  cancel-in-progress: false
+jobs:
+  codemagic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Token Codemagic presente?
+        id: token
+        env: { CM: '${{ secrets.CODEMAGIC_API_TOKEN }}' }
+        run: |
+          if [ -z "$CM" ]; then
+            echo "::warning::Manca il segreto CODEMAGIC_API_TOKEN: aggiungilo in Settings → Secrets → Actions e rilancia."
+            echo "ok=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=1" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Aspetta che non ci siano build pubblica-store in corso
+        if: steps.token.outputs.ok == '1'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          for i in $(seq 1 60); do
+            n=$(gh api "repos/${{ github.repository }}/actions/workflows/pubblica-store.yml/runs?per_page=20" \
+                --jq '[.workflow_runs[] | select(.status=="in_progress" or .status=="queued" or .status=="waiting")] | length')
+            [ "$n" = "0" ] && { echo "Nessuna build pubblica-store in corso"; exit 0; }
+            echo "pubblica-store in corso ($n): aspetto 1 minuto"; sleep 60
+          done
+          echo "::error::pubblica-store ancora in corso dopo un'ora"; exit 1
+      - run: pip install --quiet pyjwt cryptography
+        if: steps.token.outputs.ok == '1'
+      - name: Certificati, Codemagic, build
+        if: steps.token.outputs.ok == '1'
+        env:
+          CM: '${{ secrets.CODEMAGIC_API_TOKEN }}'
+          APPLE_TEAM_ID: '${{ secrets.APPLE_TEAM_ID }}'
+          ASC_KEY_ID: '${{ secrets.ASC_KEY_ID }}'
+          ASC_ISSUER_ID: '${{ secrets.ASC_ISSUER_ID }}'
+          ASC_KEY_P8: '${{ secrets.ASC_KEY_P8 }}'
+          AEHTRA_DEPLOY_KEY: '${{ secrets.AEHTRA_DEPLOY_KEY }}'
+          SOLO_CONTROLLO: '${{ inputs.solo_controllo }}'
+          RAMO: '${{ github.ref_name }}'
+        run: python3 strumenti/codemagic_build.py
