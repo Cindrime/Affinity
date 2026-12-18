@@ -31,6 +31,14 @@ const fileRitradotte = opz('--ritradotte');
 // giudizi diretti di Mira per lingua (mira_tutte.py, vicine.jsonl: {l, s, a, n, r: {parola: punteggio}}): Mira ha letto le
 // parole più vicine a ogni soluzione nella SUA lingua e ha scritto solo quelle legate. Più file separati da virgola.
 const fileTriage = opz('--triage');
+// rigiudicate (18/12/2026, Andrei: «più parole possibili»): punteggi sospetti (≥ 50 con vettori lontanissimi dalla soluzione,
+// es. tractor/bulb 89, tiber/weise 83) che Mira ha giudicato di nuovo parola per parola (mira_tutte.py PAROLE=1 PROMPT=tutte:
+// {l, s, w: [parole mandate], r: {parola: 0-100}}). Il nuovo giudizio SOSTITUISCE quello vecchio in quella lingua:
+// 0 = nessun legame (la parola esce, vale 0%); parola mandata ma senza risposta = resta com'era. Più file separati da virgola.
+const fileRigiudica = opz('--rigiudica');
+// il nuovo giudizio cambia il numero solo se è molto diverso (25 punti o più, o «nessun legame»): così le coppie giuste
+// restano UGUALI in tutte le lingue e cambiano solo quelle sbagliate
+const RIGIUDICA_SOGLIA = 25;
 const fileServer = opz('--server'); // parole nuove (parole_nuove.mjs / mira_parole.py vicine): {l, w, it, alt}
 const [filePunteggi] = arg;
 const P = [0.542, 0.385, 0.010, 0.063];
@@ -69,7 +77,7 @@ for (const l of LINGUE.slice(1)) vocabolari[l] = new Set(readFileSync(A + 'data/
 // lingue straniere, la traduzione italiana da cui prendono il punteggio (stesso numero in tutte le lingue)
 const nuove = Object.fromEntries(LINGUE.map(l => [l, {}])), nuoveIt = Object.fromEntries(LINGUE.map(l => [l, {}]));
 const senzaEquivalente = Object.fromEntries(LINGUE.map(l => [l, 0]));
-if (fileVicine) for (const r of readFileSync(fileVicine, 'utf8').split('\n')) if (r.trim()) {
+if (fileVicine) for (const r of fileVicine.split(',').flatMap((fv) => readFileSync(fv, 'utf8').split('\n'))) if (r.trim()) {
   const d = JSON.parse(r), w = pulisci(d.w);
   if (!vocabolari[d.l] || vocabolari[d.l].has(w) || nuove[d.l][w]) continue;
   if (d.valida === false) { senzaEquivalente[d.l]++; continue; } // refuso o parola di un'altra lingua (lo dice Mira)
@@ -162,6 +170,19 @@ for (const fi of fileTriage ? fileTriage.split(',') : []) {
     for (const [w, v] of Object.entries(d.r || {})) { const p = pulisci(w), tv = taratura(Math.min(100, Math.max(0, +v || 0))); if (tv > (m.get(p) ?? -1)) m.set(p, tv); }
   }
 }
+const rigiudica = Object.fromEntries(LINGUE.map(l => [l, new Map()])); // l -> soluzione -> Map(parola -> 0-100 tarato | 0)
+for (const fi of fileRigiudica ? fileRigiudica.split(',') : []) {
+  for (const riga of readFileSync(fi, 'utf8').split('\n')) {
+    if (!riga.trim()) continue;
+    let d; try { d = JSON.parse(riga); } catch { continue; }
+    if (!rigiudica[d.l] || !Array.isArray(d.w)) continue;
+    const s = pulisci(d.s), m = rigiudica[d.l].get(s) || new Map(); rigiudica[d.l].set(s, m);
+    for (const [w, v] of Object.entries(d.r || {})) {
+      const n = Math.min(100, Math.max(0, +v || 0));
+      m.set(pulisci(w), n <= 0 ? 0 : taratura(n));
+    }
+  }
+}
 const perParola = new Map();
 const server = fileServer ? JSON.parse(readFileSync(fileServer, 'utf8')) : [];
 for (const e of server) if (e.lingue && Object.keys(e.lingue).length && !lingueEnigmi[e.id]) lingueEnigmi[e.id] = { lingue: e.lingue };
@@ -202,6 +223,11 @@ for (const [s, m] of punti) {
   for (const [w, v] of triage.it.get(s) || []) {
     if (r.has(w) || ex.has(w) || w === s || !conosce('it', w) || vuota('it', w) || no.has(s + '\t' + w)) continue;
     r.set(w, v); controlli.triage = (controlli.triage || 0) + 1;
+  }
+  for (const [w, v] of rigiudica.it.get(s) || []) {
+    if (!r.has(w) || (v > 0 && Math.abs(v - r.get(w)) < RIGIUDICA_SOGLIA)) continue; // giudizio simile: resta il numero di prima
+    if (v > 0) r.set(w, v); else r.delete(w);
+    controlli.rigiudicate = (controlli.rigiudicate || 0) + 1; if (v <= 0) controlli.rigiudicateTolte = (controlli.rigiudicateTolte || 0) + 1;
   }
   for (const [w, v] of [...r]) {
     const g = plurali.get(w);
@@ -269,6 +295,13 @@ for (const [s, r] of [...italiano].sort((a, b) => a[0] < b[0] ? -1 : 1)) {
           else if (x[g] < x[f]) { x[g] = x[f]; da[g] = da[f]; controlli.formeUguagliate++; }
         }
       }
+      // nuovo giudizio di Mira sui punteggi sospetti di questa lingua: sostituisce quello vecchio (anche le forme flesse)
+      for (const [f, v] of rigiudica[l].get(pulisci((el[l].accettate || [])[0])) || []) {
+        if (!(f in x) || (v > 0 && Math.abs(cent(v) - x[f]) < RIGIUDICA_SOGLIA * 100)) continue;
+        const vecchio = x[f], gruppo = [f, ...forme(l, f).filter((g) => g in x && x[g] === vecchio && da[g] === da[f])];
+        for (const g of gruppo) { if (v > 0) { x[g] = cent(v); da[g] = ''; } else { delete x[g]; delete da[g]; } }
+        controlli.rigiudicate = (controlli.rigiudicate || 0) + 1; if (v <= 0) controlli.rigiudicateTolte = (controlli.rigiudicateTolte || 0) + 1;
+      }
       // parole nuove straniere: stesso punteggio della loro traduzione italiana, se Mira l'ha giudicata
       for (const [f, wi] of Object.entries(nuoveIt[l])) {
         if (acc.has(f) || !r.has(wi)) continue;
@@ -305,7 +338,8 @@ console.log('parole nuove con equivalente: ' + LINGUE.map(l => `${l} ${Object.ke
   '; senza equivalente (scartate): ' + LINGUE.map(l => `${l} ${senzaEquivalente[l]}`).join(', '));
 console.log(`controlli automatici: parole vuote tolte ${controlli.vuote}; traduzioni incoerenti non passate ${controlli.traduzioniIncoerenti}; ` +
   `forme flesse ereditate ${controlli.formeEreditate}, uguagliate ${controlli.formeUguagliate}; parole straniere dalle ritradotte ${controlli.ritradotte || 0}; ` +
-  `giudizio rapido di Mira: italiano ${controlli.triage || 0}, altre lingue ${controlli.triageEstero || 0}`);
+  `giudizio rapido di Mira: italiano ${controlli.triage || 0}, altre lingue ${controlli.triageEstero || 0}; ` +
+  `rigiudicate ${controlli.rigiudicate || 0} (tolte ${controlli.rigiudicateTolte || 0})`);
 const fileRicontrollo = opz('--ricontrollo') || process.env.RICONTROLLO;
 if (fileRicontrollo) writeFileSync(fileRicontrollo, daRicontrollare.map((r) => JSON.stringify(r)).join('\n') + '\n');
 for (const [l, c] of Object.entries(copertura)) console.log(`${l}: ${Object.keys(uscite[l]).length} enigmi, coppie tradotte nel vocabolario ${c.tradotte}/${c.coppie}` +
