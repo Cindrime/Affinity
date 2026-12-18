@@ -8,7 +8,7 @@ test('CSV admin limitato a date e conteggi giornalieri',async()=>{
   const csv=token=>worker.fetch(new Request('https://affinity.test/api/gestione/imbuto.csv',
     {headers:{authorization:'Bearer '+token}}),a.env,{waitUntil(){}});
   assert.equal((await csv(io.token)).status,403);
-  const oggi=(await a.chiama('/api/gestione/imbuto',{token:capo.token})).j.oggi;
+  const oggi=new Date(Date.now()-10*864e5).toISOString().slice(0,10); // un giorno fuori dai web nascosti del 15–18/12/2026
   await a.R.ctx.storage.put('imb:'+oggi,{app:{inst:3,gioc:2,trov:1,nick:'privato'},web:{inst:1}});
   const r=await csv(capo.token);
   assert.equal(r.status,200);

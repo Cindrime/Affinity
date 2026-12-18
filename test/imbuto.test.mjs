@@ -193,7 +193,7 @@ test("imbuto: impronte dei telefoni cancellate dopo 90 giorni senza attività (p
 test("le prove automatiche (Chrome di test, localhost, «AllusiveProva») non entrano nell'imbuto", async () => {
   const a = crea();
   const capo = await a.giocatore("capo", { admin: true });
-  const ev = (d) => [{ tipo: "avvio", primo: true, dispositivo: d, quando: giorniFa(1) }, { tipo: "partita", risolta: true, dispositivo: d, quando: giorniFa(1) }];
+  const ev = (d) => [{ tipo: "avvio", primo: true, dispositivo: d, quando: giorniFa(20) }, { tipo: "partita", risolta: true, dispositivo: d, quando: giorniFa(20) }];
   const uaChrome = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0 Safari/537.36";
   for (const [d, intestazioni] of [
     ["web-1-1", { "user-agent": uaChrome }],
@@ -205,7 +205,22 @@ test("le prove automatiche (Chrome di test, localhost, «AllusiveProva») non en
   }
   await a.chiama("/api/fb/eventi", { corpo: ev("web-4-4"), intestazioni: { "user-agent": "Mozilla/5.0 (iPhone) Safari/604.1" } });
   const r = await a.chiama("/api/gestione/imbuto", { token: capo.token });
-  const g = r.j.righe.find((x) => x.giorno === giornoRoma(Date.parse(giorniFa(1))));
+  const g = r.j.righe.find((x) => x.giorno === giornoRoma(Date.parse(giorniFa(20))));
   assert.equal(g.inst, 1);
   assert.equal(g.web, 1);
+});
+
+test("i web del 15–18/12/2026 (prove nostre) non si mostrano, gli altri giorni sì", async () => {
+  const a = crea();
+  const { riepilogo } = await import("../eco/imbuto.js");
+  const st = a.R.ctx.storage;
+  await st.put("imb:2026-12-16", { app: { inst: 1, gioc: 1 }, web: { inst: 40, gioc: 0, introX: 40 } });
+  await st.put("imb:2026-12-20", { app: { inst: 0 }, web: { inst: 2, gioc: 1 } });
+  const r = await riepilogo(st, 30, Date.parse("2026-12-22T11:00:00Z"));
+  const g16 = r.righe.find((x) => x.giorno === "2026-12-16"), g20 = r.righe.find((x) => x.giorno === "2026-12-20");
+  assert.equal(g16.web, 0);
+  assert.equal(g16.inst, 1);
+  assert.equal(g16.introX, 0);
+  assert.equal(g20.web, 2);
+  assert.equal(r.totale.web, 2);
 });

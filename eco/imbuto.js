@@ -139,6 +139,9 @@ export async function contaEventi(st, eventi, adesso = Date.now()) {
 }
 
 // Privacy (13/12/2026, deciso da Andrei): l'impronta del telefono si cancella dopo 90 giorni senza attività.
+// Giorni (ora di Roma) in cui le installazioni dal browser sono prove automatiche nostre: non si mostrano.
+export const PROVE_DAL = "2026-12-15", PROVE_AL = "2026-12-18";
+
 export const GIORNI_CONSERVAZIONE = 90;
 
 /**
@@ -222,7 +225,10 @@ export async function riepilogo(st, giorni = 30, adesso = Date.now()) {
   const righe = [], totale = { ...vuoto(), web: 0 }, maturi = { inst: 0, g2: 0, instG7: 0, g7: 0 };
   const intro = { vinta: 0, svelata: 0, saltata: 0, tentativiVinte: 0, aiuti: 0 }, serie = { scudo: 0, fermata: 0, ricucita: 0 };
   for (const g of elenco) {
-    const t = dati.get("imb:" + g) || {}, r = vuoto();
+    let t = dati.get("imb:" + g) || {};
+    // 18/12/2026 (Andrei): i «web» del 15–18/12 erano quasi tutti prove nostre; si nascondono qui, i dati grezzi restano
+    if (g >= PROVE_DAL && g <= PROVE_AL && t.web) t = { ...t, web: {} };
+    const r = vuoto();
     for (const p of PASSI) r[p] = ((t.app || {})[p] || 0) + ((t.web || {})[p] || 0);
     const somma = (k) => ((t.app || {})[k] || 0) + ((t.web || {})[k] || 0);
     r.introV = somma("introV");
