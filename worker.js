@@ -1,4 +1,5 @@
 import {sfidaGiorno} from "./eco/sfide_giorno_5a.js";
+import { pulisciListino } from "./eco/listino.js";
 import {rapportoAttivi} from "./eco/attivi_csv_5a.js";
 import {consegna as consegnaPosta} from "./eco/posta_programmata_5a.js";
 import * as PostaCancellate from "./eco/posta_cancellate.js";
@@ -53,6 +54,7 @@ import * as TraduzioniEnigmi from "./eco/traduzioni_enigmi.js";
 import { conta, piazzamento, rapportoBadge } from "./eco/badge_6a.js";
 import { quadro, pannello } from './eco/nuovi.js';
 import * as Rivali from "./eco/rivali.js";
+import * as Ospiti from "./eco/ospiti.js";
 import { temaSettimana, adattoAlTema, nomeTemaSettimana } from './eco/tema_settimana.js';
 import { preparaSchede, scriviSpiegazioni } from './eco/proposte_lingue.js';
 import { casiPerLingua, linguaCaso, motivoTraduzioneNonValida, soloTesto, titoloChiave } from "./eco/casi_lingue.js";
@@ -112,7 +114,7 @@ const ROTTE_POD = new Set([
   "/api/aehtra/dati-esito", "/api/aehtra/dati-elenco", "/api/aehtra/dati-scarica", "/api/aehtra/lotto-progresso", "/api/aehtra/lotto-stato", "/api/aehtra/chat",
   "/api/categorie-proposte", "/api/diario", "/api/diario-dati", "/api/difficolta", "/api/enigmi", "/api/enigmi-amati",
   "/api/enigmi-categoria", "/api/enigmi-crea-ora", "/api/enigmi-da-rivedere", "/api/enigmi-rivisto", "/api/espansioni-richieste", "/api/fb/eventi", "/api/lezioni",
-  "/api/enigmi-da-tradurre", "/api/enigmi-lingue", "/api/casi", "/api/casi-da-rivedere", "/api/casi-rivisto", "/api/casi-lingua", "/api/produzione-mira", "/api/affinita/mira-da-giudicare",
+  "/api/enigmi-da-tradurre", "/api/enigmi-lingue", "/api/casi", "/api/casi-da-rivedere", "/api/casi-rivisto", "/api/casi-lingua", "/api/casi-testo", "/api/produzione-mira", "/api/affinita/mira-da-giudicare",
 ]);
 // Traduzioni dei casi Detective fatte a mano (contenuti/casi-lingue.json), tenute in memoria 10 minuti.
 let _traduzioniCasi = null, _quandoTraduzioni = 0;
@@ -1517,6 +1519,34 @@ export class Raccolta extends DurableObject {
       }
       return Response.json({ esiti });
     }
+    // Testi rivisti di casi GIÀ nel gioco (16/12/2026, col token): [{ id, caso, traduzioni:[{lingua,...}] }].
+    // Cambia solo il testo: stato (approvato), id, date, tema e copertine restano. Il testo vecchio si salva in «storia».
+    // Il caso rivisto deve avere gli stessi sospettati, colpevole e numero di capitoli, e un solo ___ per capitolo.
+    if (pth === "/api/casi-testo" && req.method === "POST") {
+      let arr = await leggi(); if (!arr) return Response.json({ errore: "json" }, { status: 400 });
+      if (!Array.isArray(arr)) arr = [arr];
+      const esiti = [];
+      for (const x of arr.slice(0, 10)) {
+        const k = x && chiave(x.id), v = k && (await st.get(k));
+        if (!v) { esiti.push({ id: x && x.id, salvato: false, motivo: "caso non trovato" }); continue; }
+        if (v.saga || v.autore === "saga") { esiti.push({ id: v.id, salvato: false, motivo: "episodio di saga" }); continue; }
+        const c = Raccolta.pulisciCaso({ ...x.caso, tema: v.tema, ...(v.tipo ? { tipo: v.tipo } : {}) });
+        const motivo = !c ? "caso non valido" : motivoTraduzioneNonValida(v, c);
+        if (motivo) { esiti.push({ id: v.id, salvato: false, motivo }); continue; }
+        const lingue = {}, scartate = [];
+        for (const t of Array.isArray(x.traduzioni) ? x.traduzioni.slice(0, 5) : []) {
+          const lg = linguaCaso(t && t.lingua), ct = lg && lg !== "it" ? Raccolta.pulisciCaso({ ...t, tema: v.tema, ...(v.tipo ? { tipo: v.tipo } : {}) }) : null;
+          const m = ct ? motivoTraduzioneNonValida(c, ct) : "lingua o caso non valido";
+          if (m) scartate.push({ lingua: t && t.lingua, motivo: m }); else lingue[lg] = soloTesto(ct);
+        }
+        if (scartate.length) { esiti.push({ id: v.id, salvato: false, motivo: "traduzioni non valide", scartate }); continue; }
+        const { storia, lingue: lingueVecchie, ...prima } = v;
+        await st.put(k, { ...v, ...soloTesto(c), lingue: { ...(v.lingue || {}), ...lingue },
+          storia: [...(storia || []), { prima: { ...prima, lingue: lingueVecchie }, motivi: [], quando: new Date().toISOString(), tipo: "testo-sul-posto" }].slice(-5) });
+        esiti.push({ id: v.id, salvato: true, stato: v.stato, lingue: Object.keys(lingue) });
+      }
+      return Response.json({ esiti });
+    }
     if (pth === "/api/casi-da-rivedere") {
       const out = [];
       for (const [, v] of await st.list({ prefix: "gc:" })) if (v.stato === "revisione" && !v.saga && v.autore !== "saga") out.push(v); // le saghe non si fanno riscrivere a Mira
@@ -2378,6 +2408,30 @@ export class Raccolta extends DurableObject {
       if (perQualita) lista = Semaforo.ordinaPerQualita(out).slice(0, 300);
       conta.verdi = lista.filter((x) => x.semaforo.colore === "verde" && (x.stato || "nuovo") === "nuovo" && !x.proposta && x.origine !== "giocatore").length;
       return Response.json({ enigmi: lista, conta, ordine: perQualita ? "qualita" : "recenti" });
+    }
+    // Toglie il tema (es. «Natale») a una lista di enigmi già approvati, o lo cambia: serve a ripulire gli speciali delle feste.
+    if (pth === "/api/enigmi-tema" && req.method === "POST") {
+      const st = this.ctx.storage; let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
+      const ids = Array.isArray(b.ids) ? b.ids.slice(0, 200) : [];
+      const tema = b.tema == null || b.tema === "" ? null : String(b.tema).replace(/[<>\u0000-\u001f]/g, " ").trim().slice(0, 60);
+      const solo = b.soloSeTema ? String(b.soloSeTema).slice(0, 60) : null; // sicurezza: cambia solo se ha ancora quel tema
+      const fatti = [], saltati = [], tolti = [];
+      for (const id of Array.isArray(b.togli) ? b.togli.slice(0, 50) : []) {
+        // parola sbagliata: l'enigma esce dal gioco (stato «no») ma resta nei dati con il motivo
+        const k = chiaveEnigma(id), v = k && k.startsWith("q:") && (await st.get(k));
+        if (!v) { saltati.push({ id, motivo: "non trovato" }); continue; }
+        v.stato = "no"; v.tolto = { motivo: String(b.motivo || "parola sbagliata").slice(0, 200), quando: new Date().toISOString() };
+        await st.put(k, v); tolti.push({ id, parola: v.parola });
+      }
+      for (const id of ids) {
+        const k = chiaveEnigma(id), v = k && k.startsWith("q:") && (await st.get(k));
+        if (!v) { saltati.push({ id, motivo: "non trovato" }); continue; }
+        if (solo && v.tema !== solo) { saltati.push({ id, motivo: "tema già diverso: " + v.tema }); continue; }
+        const prima = v.tema || null;
+        if (tema) v.tema = tema; else { delete v.tema; if (solo && String(v.evento || "").toLowerCase() === solo.toLowerCase()) delete v.evento; }
+        await st.put(k, v); fatti.push({ id, parola: v.parola, prima });
+      }
+      return Response.json({ ok: true, fatti, tolti, saltati });
     }
     if (pth === "/api/enigmi-stato" && req.method === "POST") {
       const st = this.ctx.storage; let b; try { b = await req.json(); } catch (e) { return Response.json({ errore: "json" }, { status: 400 }); }
@@ -3967,6 +4021,7 @@ export class Utenti extends DurableObject {
   }
   async sessione(req) {
     const t = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
+    if (Ospiti.formatoToken(t)) return Ospiti.sessione(this.ctx.storage, t, this.adesso());
     if (!/^[a-f0-9]{64}$/.test(t)) return null;
     const chiave = await chiaveSessioneGioco(t);
     const precedente = "s:" + t;
@@ -4170,6 +4225,16 @@ export class Utenti extends DurableObject {
       return Response.json(await settimanaAdmin(this.ctx.storage,Number(new URL(req.url).searchParams.get("ora")),true));
     }
     if (p === "admin-fasce") return Fasce.impostazioni(st,req,b,TOKEN);
+    // prezzi e premi in monete dal pannello (eco/listino.js): copia del manifesto Aspetto per i controlli delle monete
+    if (p === "admin-listino") {
+      if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
+      if (req.method === "POST") {
+        const l = b.listino === null ? null : pulisciListino(b.listino);
+        if (b.listino !== null && !l) return J({ errore: "Listino non valido." }, 400);
+        if (l) await st.put("cfg:listino", l); else await st.delete("cfg:listino");
+      }
+      return J({ listino: (await st.get("cfg:listino")) || null });
+    }
     // Interruttori del pannello admin (eco/interruttori.js): quelli salvati in questo Durable Object
     if (p === "admin-interruttori") {
       if (!TOKEN || req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
@@ -4542,8 +4607,14 @@ export class Utenti extends DurableObject {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
       return J(await Eta.statistiche(st));
     }
+    // Duello online senza account (15/12/2026): identità temporanea dell'ospite. Vedi eco/ospiti.js.
+    if (p === "ospite") { const r = await Ospiti.crea(st, req, b, this.adesso()); return J(r.j, r.status); }
     const s = await this.sessione(req);
     if (!s) return J({ errore: "Sessione scaduta: accedi di nuovo." }, 401);
+    if (s.ospite) {
+      if (!await Ospiti.attivo(st)) return J({ errore: Ospiti.messaggioSpento(b.lingua), serveAccount: true }, 403);
+      if (!Ospiti.ROTTE.has(p)) return J({ errore: Ospiti.messaggioServeAccount(b.lingua), serveAccount: true }, 403);
+    }
     if (p === "esporta-dati") {
       if (req.method !== "GET") return J({errore:"metodo"},405);
       if (u.search) return J({errore:"parametri"},400);
@@ -4568,7 +4639,7 @@ export class Utenti extends DurableObject {
     if (p.startsWith("duello-")) await this.poolV2();
     if (["duello-cerca", "duello-classica-cerca", "duello-crea", "duello-invita", "duello-rivincita",
          "torneo-crea", "qualificazione-iscriviti", "finale-iscriviti", "torneo-unisciti", "torneo-esito", "serale-esito", "torneo-mossa", "sfida-crea", "sfida-esito",
-         "stanza-crea", "stanza-entra", "stanza-avvia", "stanza-mossa", "club-enigma"].includes(p)) {
+         "stanza-crea", "stanza-entra", "stanza-avvia", "stanza-mossa", "club-enigma"].includes(p) && !s.ospite) {
       const progressi = await percorsoUtente(st, s.id);
       if (progressi.solo.length < 10) return J({ errore: "Completa prima i dieci enigmi in Solo." }, 403);
       if ((p === "duello-cerca" || p === "duello-crea" || p === "duello-invita" && !b.amichevole) && progressi.vittorie < 10)
@@ -4819,7 +4890,9 @@ export class Utenti extends DurableObject {
       if (!enigma) return J({ errore: "Manca l'enigma." }, 400);
       let codice = "";
       for (let i = 0; i < 20 && !codice; i++) { const c = String(1000 + Math.floor(Math.random() * 9000)); const v = await st.get("dl:" + c); if (!v || Date.now() - v.t > 3600000) codice = c; }
-      const d = { codice, enigma, t: Date.now(), a: { id: s.id, nick: s.u.nick, lingua: linguaValida(b.lingua), best: 0, tent: 0, risolta: false }, b: null, vincitore: "" };
+      const d = { codice, enigma, t: Date.now(), a: { id: s.id, nick: s.u.nick, lingua: linguaValida(b.lingua), best: 0, tent: 0, risolta: false }, b: null, vincitore: "",
+        // creato da un ospite: partita classica amichevole (nessun rating, premi col tetto giornaliero della Classica)
+        ...(s.ospite ? { amichevole: true, classica: true } : {}) };
       await st.put("dl:" + codice, d);
       return J({ ok: true, duello: this.vistaDuello(d, s.id) });
     }
@@ -4858,7 +4931,7 @@ export class Utenti extends DurableObject {
       return J({ ok: true });
     }
     if (p === "duello-entra") {
-      const progressi = await percorsoUtente(st, s.id);
+      const progressi = s.ospite ? { solo: Array(10), vittorie: 10 } : await percorsoUtente(st, s.id);
       return st.transaction(async txn => {
         const d = await txn.get("dl:" + String(b.codice || "").replace(/\D/g, "").slice(0, 4));
         if (!d || Date.now() - d.t > 3600000) return J({ errore: "Duello non trovato o scaduto." }, 404);
@@ -4869,6 +4942,8 @@ export class Utenti extends DurableObject {
         if (d.invitato && d.invitato !== s.id) return J({ errore: "Questo duello è un invito per un altro giocatore." }, 403);
         if (d.rifiutato) return J({ errore: "Invito scaduto." }, 410);
         if (!d.b) {
+          // un ospite che entra col codice: la partita diventa classica amichevole (il rating dell'altro non cambia)
+          if (s.ospite) { d.amichevole = true; d.classica = true; }
           d.b = { id: s.id, nick: s.u.nick, lingua: linguaValida(b.lingua), best: 0, tent: 0, risolta: false, visto: Date.now() }; d.via = Date.now(); await txn.put("dl:" + d.codice, d);
           if (d.casuale) {
             const key = d.classica ? "dqc" : "dq";
@@ -5082,7 +5157,7 @@ export class Utenti extends DurableObject {
       const inCorso = !sa.finito;
       await this.avanzaStanza(sa);
       if (inCorso && sa.finito) await st.transaction(async tx=>{
-        for (const g of sa.giocatori) if (!g.bot) await conta(tx,g.id,"party:"+sa.codice+":"+sa.inizio,{
+        for (const g of sa.giocatori) if (!g.bot && !Ospiti.eOspite(g.id)) await conta(tx,g.id,"party:"+sa.codice+":"+sa.inizio,{
           party:1,partyVinte:sa.vince===(sa.modo==="2v2"?g.squadra:g.nick) && !(sa.motivo==="ritiro" && (g.assente || g.uscito))
         });
       });
@@ -5463,11 +5538,11 @@ export class Utenti extends DurableObject {
     const v2 = enigmiV2.get(d.enigma), dati = v2 && inLingua(v2, io.lingua || "it");
     return { ...(dati ? { enigmaDati: { id: dati.id, parola: dati.parola, forme: dati.forme || [], indizi: dati.indizi, difficolta: dati.difficolta, portata: "internazionale", autore: "aehtra", ...(dati.spiegazioni ? { spiegazioni: dati.spiegazioni } : {}) } } : {}), ...(d.serie && lui ? { serie: {
       io: d.serie[io.id] || 0, rivale: d.serie[lui.id] || 0,
-    } } : {}), rivincitaDisponibile: !!(lui && !lui.bot), creato: d.t, codice: d.codice, enigma: d.enigma, iniziato: !!d.b, vincitore: d.vincitore || "", motivo: d.motivo || "", rifiutato: !!d.rifiutato, invitato: d.invitatoNick || "", io: { nick: io.nick, best: io.best || 0, tent: io.tent || 0, risolta: !!io.risolta },
+    } } : {}), rivincitaDisponibile: !!(lui && !lui.bot && !Ospiti.eOspite(lui.id) && !Ospiti.eOspite(mio)), ospite: Ospiti.eOspite(mio), creato: d.t, codice: d.codice, enigma: d.enigma, iniziato: !!d.b, vincitore: d.vincitore || "", motivo: d.motivo || "", rifiutato: !!d.rifiutato, invitato: d.invitatoNick || "", io: { nick: io.nick, best: io.best || 0, tent: io.tent || 0, risolta: !!io.risolta },
       avversario: lui ? { nick: lui.nick, best: lui.best || 0, tent: lui.tent || 0, risolta: !!lui.risolta, arreso: !!lui.arreso } : null };
   }
   async regalo(id, r) {
-    if (String(id).startsWith("bot:")) return;
+    if (String(id).startsWith("bot:") || Ospiti.eOspite(id)) return; // gli ospiti non ricevono premi sul server
     await this.consegnaRegalo(id, { id: hex(crypto.getRandomValues(new Uint8Array(6))), monete: 0, gettoni: 0, scudi: 0, oggetto: "", messaggio: "", ...r, quando: new Date().toISOString() }, r.chiave);
   }
   async listaAmici(id) {
@@ -5662,14 +5737,14 @@ export class Utenti extends DurableObject {
     };
   }
   async attivita(id, testo) {
-    if (String(id).startsWith("bot:")) return;
+    if (String(id).startsWith("bot:") || Ospiti.eOspite(id)) return;
     const k = "fe:" + id, l = (await this.ctx.storage.get(k)) || [];
     l.push({ t: new Date().toISOString(), testo });
     await this.ctx.storage.put(k, l.slice(-15));
   }
   async premiaDuello(d, vincitore, messaggio) {
     if (!d.b || d.nonVerificata) return;
-    await registraVittoria(this.ctx.storage, d, vincitore);
+    if (!Ospiti.eOspite(vincitore)) await registraVittoria(this.ctx.storage, d, vincitore);
     const scritture = await EcoU.scrittureAttive(this.ctx.storage);
     if (d.b.rivale && !scritture) return;
     if (!d.classica || (d.b.bot && !d.b.rivale) || d.a.bot || !scritture) {
@@ -5681,7 +5756,7 @@ export class Utenti extends DurableObject {
     const giorno = new Date(ora).toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" });
     await this.ctx.storage.transaction(async txn => {
       for (const giocatore of [d.a, d.b]) {
-        if (giocatore.bot) continue;
+        if (giocatore.bot || Ospiti.eOspite(giocatore.id)) continue;
         const uid = giocatore.id;
         const chiave = "classica:" + d.codice + ":" + d.t + ":" + uid;
         if (await txn.get("lk:" + chiave)) continue;
@@ -5700,6 +5775,7 @@ export class Utenti extends DurableObject {
     d.eloFatto = true;
     if (d.a.bot || d.b.bot) return; // contro i giocatori simulati l'Elo non cambia
     if (d.amichevole) return; // duelli interni del club: amichevoli
+    if (Ospiti.eOspite(d.a.id) || Ospiti.eOspite(d.b.id)) return; // gli ospiti non hanno rating
     if (d.nonVerificata) return; // vittoria non verificata: il rating classificato non cambia
     const st = this.ctx.storage, perdenteId = d.a.id === vincitoreId ? d.b.id : d.a.id;
     const rv = (await st.get("de:" + vincitoreId)) || 1000, rp = (await st.get("de:" + perdenteId)) || 1000;
@@ -6933,7 +7009,7 @@ const Principale = {
       const salvate = casi.flatMap((c) => Object.keys(c.lingue || {}).map((l) => ({ id: c.id, lingua: l })));
       return Response.json({ file: esiti, salvate, casi: casi.map((c) => ({ id: c.id, titolo: c.titolo })) }, { headers: { "cache-control": "no-store" } });
     }
-    if (u.pathname === "/api/casi" || u.pathname === "/api/casi-da-rivedere" || u.pathname === "/api/casi-rivisto" || u.pathname === "/api/casi-lingua") {
+    if (u.pathname === "/api/casi" || u.pathname === "/api/casi-da-rivedere" || u.pathname === "/api/casi-rivisto" || u.pathname === "/api/casi-lingua" || u.pathname === "/api/casi-testo") {
       const rac = env.RACCOLTA.get(env.RACCOLTA.idFromName("principale"));
       if (u.pathname === "/api/casi" && req.method === "GET") {
         // casi in più lingue (8/12/2026): ?lingua=xx (build future) = un libro per caso nella lingua del giocatore;
@@ -7073,6 +7149,11 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       // il passaggio automatico di Mira legge le parole dei giocatori ancora senza giudizio (solo lettura)
       if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
       return Response.json(await env.UTENTI.get(env.UTENTI.idFromName("utenti")).miraDaGiudicare(Number(u.searchParams.get("limite")) || 5000));
+    }
+    if (u.pathname === "/api/enigmi-tema" && req.method === "POST") {
+      // pulizia dei temi (es. Speciale Natale): solo con il token admin
+      if (u.searchParams.get("k") !== TOKEN) return new Response("no", { status: 403 });
+      return env.RACCOLTA.get(env.RACCOLTA.idFromName("principale")).fetch(new Request("https://x/api/enigmi-tema", { method: "POST", body: await req.text() }));
     }
     if (u.pathname === "/api/enigmi-crea-ora") {
       // il pod prende (una volta sola) la richiesta «Crea enigmi ora» e poi dice quanti ne ha creati
@@ -8144,7 +8225,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "numerini") {
         const leggiJ = async (p) => { try { const r = await p; return r.ok ? await r.json() : null; } catch (e) { return null; } };
         const dal = String(u.searchParams.get("errori_dal") || new Date(Date.now() - 86400000).toISOString());
-        const [en, sg, cat, casi, par, prob, pareri, err, bk, reg] = await Promise.all([
+        const [en, sg, cat, casi, par, prob, pareri, err, bk, reg, imb] = await Promise.all([
           leggiJ(rac.fetch(new Request("https://x/api/enigmi-conta"))),
           leggiJ(rac.fetch(new Request("https://x/api/segnalazioni"))),
           leggiJ(rac.fetch(new Request("https://x/api/categorie-proposte"))),
@@ -8155,6 +8236,7 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
           leggiJ(rac.fetch(new Request("https://x/api/errori"))),
           leggiJ(env.ARCHIVIO.get(env.ARCHIVIO.idFromName("archivio")).fetch(new Request("https://x/elenco"))),
           leggiJ(rac.fetch(new Request("https://x/api/aehtra/log-elenco"))),
+          leggiJ(rac.fetch(new Request("https://x/api/imbuto-int/riepilogo"))),
         ]);
         const ultimoBackup = bk && (bk.backup || [])[0];
         return J({
@@ -8169,6 +8251,8 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
           errori: err ? (err.errori || []).filter((x) => String(x.ultimo || "") > dal).length : null,
           backup: ultimoBackup ? { data: ultimoBackup.data, quando: ultimoBackup.quando, quanti: (bk.backup || []).length } : null,
           ultimaAzione: reg && reg.azioni && reg.azioni[0] ? reg.azioni[0] : null,
+          // riquadro «Nuovi giocatori» della home admin (15/12/2026): ultimi 7 giorni e oggi
+          imbuto: imb ? imbutoBreve(imb) : null,
         });
       }
       if (cosa === "registro") return rac.fetch(new Request("https://x/api/aehtra/log-elenco"));
@@ -8257,6 +8341,12 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
         return ut.fetch(new Request("https://x/api/acc/admin-" + cosa, { method: "POST", body: JSON.stringify(corpo), headers: { "x-admin": TOKEN } }));
       }
       // le decisioni sugli enigmi portano il nome dell'admin (cronologia delle proposte)
+      if (cosa === "enigmi-tema" && req.method === "POST") {
+        // cambia/toglie il tema a enigmi approvati (es. Speciale Natale): solo account admin
+        let corpo = {}; try { corpo = JSON.parse((await req.text()) || "{}"); } catch (e) { return J({ errore: "json" }, 400); }
+        registraAzioneAdmin(rac, ctx, chiAdmin, "tema enigmi cambiato: " + (corpo.ids || []).length + " enigmi, tema " + (corpo.tema || "nessuno"));
+        return rac.fetch(new Request("https://x/api/enigmi-tema", { method: "POST", body: JSON.stringify(corpo) }));
+      }
       if ((cosa === "enigma" || cosa === "rifai" || cosa === "elimina") && req.method === "POST") {
         let corpo = {}; try { corpo = JSON.parse((await req.text()) || "{}"); } catch (e) { return J({ errore: "json" }, 400); }
         return rac.fetch(new Request("https://x/api/" + (cosa === "enigma" ? "enigmi-stato" : "enigmi-" + cosa), { method: "POST", body: JSON.stringify({ ...corpo, chi: chiAdmin }) }));
@@ -8686,6 +8776,27 @@ export async function importaMira(env) {
     await rac.fetch(new Request("https://x/api/aehtra/log-azione", { method: "POST", body: JSON.stringify({ chi: "Mira", azione: "traduzioni " + nome + ": " + lingue + " lingue aggiunte a " + enigmi + " enigmi, " + fallite + " non riuscite" }) })).catch(() => {});
     esiti.push({ nome: chiave, ...riassunto });
   }
+  // Testi rivisti di casi Detective già nel gioco (16/12/2026): strumenti/mira_import/casi_testo/<file>.json =
+  // [{ id, caso, traduzioni }]. Cambia solo il testo (approvazione e copertine restano), una volta per file.
+  for (const nome of (indice.casi_testo || []).slice(0, 10)) {
+    if (!/^[\w.-]+\.json$/.test(nome)) continue;
+    const chiave = "casi_testo/" + nome;
+    const stato = await (await rac.fetch(new Request("https://x/api/mira-import-stato?nome=" + encodeURIComponent(chiave)))).json();
+    if (stato.fatto) continue;
+    const f = await env.ASSETS.fetch(new Request("https://x/strumenti/mira_import/casi_testo/" + nome));
+    if (!f.ok) continue;
+    const dati = await f.json().catch(() => null);
+    const arr = dati && Array.isArray(dati.revisioni) ? dati.revisioni : dati;
+    if (!Array.isArray(arr)) continue;
+    const r = await rac.fetch(new Request("https://x/api/casi-testo", { method: "POST", body: JSON.stringify(arr) }));
+    const j = await r.json().catch(() => ({}));
+    const esitiCasi = j.esiti || [];
+    const riassunto = { quando: new Date().toISOString(), ricevuti: arr.length, salvati: esitiCasi.filter((e) => e.salvato).length, esiti: esitiCasi };
+    // se qualche caso non è stato salvato il file si riprova al giro dopo (nessuno ha cambiato testo a metà: ogni caso è a sé)
+    if (riassunto.salvati === arr.length) await rac.fetch(new Request("https://x/api/mira-import-stato?nome=" + encodeURIComponent(chiave), { method: "POST", body: JSON.stringify(riassunto) }));
+    await rac.fetch(new Request("https://x/api/aehtra/log-azione", { method: "POST", body: JSON.stringify({ chi: "Mira", azione: "testi casi " + nome + ": " + riassunto.salvati + " di " + arr.length + " aggiornati" }) }));
+    esiti.push({ nome: chiave, ...riassunto });
+  }
   return esiti;
 }
 
@@ -8724,6 +8835,22 @@ async function importaJsonAdmin(rac, tipo, dati) {
     return { tipo, ricevuti: arr.length, salvati: salvati + tradotti, nuovi: salvati, traduzioni: tradotti, scartati };
   }
   return { errore: "Tipo di file non riconosciuto." };
+}
+
+/** Riassunto dell'imbuto dei nuovi giocatori per la home admin: oggi e ultimi 7 giorni (giorno dopo: solo giorni finiti). */
+export function imbutoBreve(imb, giorni = 7) {
+  const righe = Array.isArray(imb && imb.righe) ? imb.righe : [];
+  const ultimi = righe.filter((r) => r && typeof r.giorno === "string").sort((a, b) => b.giorno.localeCompare(a.giorno));
+  const oggi = String((imb && imb.oggi) || "") || (ultimi[0] && ultimi[0].giorno) || "";
+  const limite = new Date(Date.parse((oggi || new Date().toISOString().slice(0, 10)) + "T12:00:00Z") - (giorni - 1) * 86400000).toISOString().slice(0, 10);
+  const out = { giorni, inst: 0, gioc: 0, trov: 0, g2: 0, g2Su: 0, oggi: { inst: 0, gioc: 0, trov: 0 } };
+  for (const r of ultimi) {
+    if (r.giorno < limite) continue;
+    out.inst += r.inst || 0; out.gioc += r.gioc || 0; out.trov += r.trov || 0;
+    if (r.g2Pronto) { out.g2 += r.g2 || 0; out.g2Su += r.inst || 0; }
+    if (r.giorno === oggi) out.oggi = { inst: r.inst || 0, gioc: r.gioc || 0, trov: r.trov || 0 };
+  }
+  return out;
 }
 
 export default Principale;

@@ -1,3 +1,4 @@
+import '../widget/pc_largo.dart' show ColonnaPc;
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart' show Enigma;
@@ -81,7 +82,8 @@ class _SchermataIntroState extends State<SchermataIntro> {
   }
 
   @override
-  Widget build(BuildContext context) => Allenamento(
+  // su PC la prima partita sta nella colonna centrale anche quando è la prima schermata (che è larga)
+  Widget build(BuildContext context) => ColonnaPc(child: Allenamento(
       gioco: widget.gioco,
       enigma: enigma,
       titolo: tr('La prima parola'),
@@ -106,5 +108,5 @@ class _SchermataIntroState extends State<SchermataIntro> {
                     textAlign: TextAlign.center, style: const TextStyle(color: kTesto))),
               ),
             PulsanteOro(tr('Continua'), onTap: chiudi),
-          ]));
+          ])));
 }

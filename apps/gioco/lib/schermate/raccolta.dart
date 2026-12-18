@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../servizi/listino.dart';
 
 import '../servizi/contenuti_lingua.dart' show nomeTema;
 import '../servizi/dati.dart';
@@ -91,4 +92,4 @@ Future<void> controllaCostellazioni(BuildContext context, Gioco g) async {
   }
 }
 
-const premioCostellazione = 50;
+int get premioCostellazione => Listino.premio('costellazione', 50);

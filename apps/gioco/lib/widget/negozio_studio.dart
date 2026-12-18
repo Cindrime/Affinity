@@ -1,3 +1,4 @@
+import 'pc_largo.dart';
 import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
@@ -200,7 +201,7 @@ class _PremiInVenditaState extends State<PremiInVendita> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       TitoloIllustrato(tr('Novità dello Studio'), arte: 'emporio'),
       GridView.count(
-        crossAxisCount: 3,
+        crossAxisCount: LarghezzaPc.colonne(context, 3),
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         mainAxisSpacing: 10,
@@ -262,7 +263,7 @@ class _SkinPersonaggiState extends State<SkinPersonaggi> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       TitoloIllustrato(tr('Skin dei personaggi'), arte: 'emporio'),
       GridView.count(
-        crossAxisCount: 3,
+        crossAxisCount: LarghezzaPc.colonne(context, 3),
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         mainAxisSpacing: 10,

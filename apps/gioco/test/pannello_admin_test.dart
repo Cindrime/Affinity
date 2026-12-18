@@ -67,6 +67,7 @@ void main() {
       'enigmi': 14, 'proposte': 2, 'segnalati': 3, 'categorie': 0, 'casi': 2, 'parole': 0, 'problemi': 1, 'errori': 4,
       'backup': {'data': 'ieri', 'quando': adesso.subtract(const Duration(minutes: 7)).toUtc().toIso8601String(), 'quanti': 7},
       'ultimaAzione': {'azione': 'enigma aehtra-812 approvato', 'chi': 'andrei', 'quando': adesso.subtract(const Duration(minutes: 12)).millisecondsSinceEpoch},
+      'imbuto': {'giorni': 7, 'inst': 80, 'gioc': 62, 'trov': 40, 'g2': 18, 'g2Su': 60, 'oggi': {'inst': 9, 'gioc': 7, 'trov': 5}},
     };
     final registro = [
       for (final (min, az, chi) in [
@@ -100,12 +101,26 @@ void main() {
 
     await tester.pumpWidget(pannello(0, false));
     await aspetta();
-    expect(find.textContaining('Da guardare: 14 enigmi da decidere'), findsOneWidget);
-    expect(find.text('14'), findsOneWidget);
+    // riquadro «Oggi»: le cose da guardare, ognuna apre la sua sezione
+    expect(find.text('14 enigmi da decidere'), findsOneWidget);
+    expect(find.text('3 segnalazioni'), findsOneWidget);
+    // riquadro «Nuovi giocatori»: installati > prima partita > prima parola > giorno dopo
+    expect(find.text('Prima parola'), findsOneWidget);
+    expect(find.text('40 · 50%'), findsOneWidget);
+    // riquadro «Problemi»
+    expect(find.text('1 problema segnalato · 4 errori nuovi dell’app'), findsOneWidget);
     if (fare) await expectLater(find.byType(MaterialApp), matchesGoldenFile('foto_pannello/1_home_numerini.png'));
+    // sezioni chiuse con il numerino di quante cose aspettano dentro (Contenuti: 14 + 3 + 2)
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('sezione-Contenuti')), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('19'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('sezione-Giocatori')));
+    await aspetta();
     await tester.scrollUntilVisible(find.text('Diagnostica'), 300, scrollable: find.byType(Scrollable).first);
     await aspetta();
-    expect(find.text('5'), findsOneWidget); // 1 problema + 4 errori nuovi
+    expect(find.text('5'), findsNWidgets(2)); // 1 problema + 4 errori nuovi (sezione e voce)
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('sezione-Impostazioni')), 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.byKey(const ValueKey('sezione-Impostazioni')));
+    await aspetta();
     await tester.scrollUntilVisible(find.text('Registro azioni'), 300, scrollable: find.byType(Scrollable).first);
     await aspetta();
     expect(find.textContaining('Ultimo '), findsOneWidget);

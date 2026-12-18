@@ -182,6 +182,61 @@ class Account {
   /// Rotte dell'account (amici, sfide, inviti, lega…): /api/acc/...
   Future<(Map<String, dynamic>?, String?)> acc(String rotta, [Map<String, dynamic>? dati]) => _chiama(rotta, dati);
 
+  // ---- duello online senza account (15/12/2026, Andrei: «non voglio obbligare le persone a registrarsi»)
+  // Chi non ha un account riceve dal server un'identità temporanea da ospite (codice segreto + nome tipo
+  // «ospite_1234») che vale SOLO per il duello classico online: niente rating, classifiche né premi sul server.
+  static const _kOspite = 'affinity-ospite-online-v1';
+  String? _tokenOspite;
+  String _nickOspite = '';
+
+  /// Il server ha detto che il duello senza account è spento (interruttore admin): serve l'account.
+  bool ospitiSpenti = false;
+
+  /// Il nome con cui il giocatore compare online: il suo nickname, o quello da ospite.
+  String get nickOnline {
+    if (registrato) return nick;
+    _leggiOspite();
+    return _nickOspite;
+  }
+
+  void _leggiOspite() {
+    if (_tokenOspite != null) return;
+    try {
+      final j = jsonDecode(_p.getString(_kOspite) ?? '{}') as Map<String, dynamic>;
+      _tokenOspite = j['token'] as String?;
+      _nickOspite = (j['nick'] as String?) ?? '';
+    } catch (_) {}
+  }
+
+  /// Prepara l'identità da ospite (una volta sola: poi resta sul telefono o nel browser). null = pronta.
+  Future<String?> preparaOspite({bool nuova = false}) async {
+    if (registrato) return null;
+    _leggiOspite();
+    if (_tokenOspite != null && !nuova) return null;
+    final (j, e) = await _richiesta('/api/acc/ospite', {'lingua': Lingua.codice.value});
+    if (e != null || j?['token'] is! String) return e ?? tr('Errore del server.');
+    ospitiSpenti = false;
+    _tokenOspite = j!['token'] as String;
+    _nickOspite = (j['nick'] ?? '').toString();
+    await _p.setString(_kOspite, jsonEncode({'token': _tokenOspite, 'nick': _nickOspite}));
+    return null;
+  }
+
+  /// Come [acc], ma chi non ha un account gioca da ospite (solo le rotte del duello classico online).
+  Future<(Map<String, dynamic>?, String?)> accOnline(String rotta, [Map<String, dynamic>? dati]) async {
+    if (registrato) return acc(rotta, dati);
+    for (var giro = 0; giro < 2; giro++) {
+      final e = await preparaOspite(nuova: giro > 0);
+      if (e != null) return (null, e);
+      final r = await _richiesta('/api/acc/$rotta', dati == null ? null : {'lingua': Lingua.codice.value, ...dati},
+          extra: {'authorization': 'Bearer $_tokenOspite'});
+      // identità scaduta (30 giorni senza giocare): se ne chiede una nuova e si riprova una volta
+      if (r.$2 != null && r.$2!.startsWith('Sessione scaduta')) continue;
+      return r;
+    }
+    return (null, tr('Sessione scaduta: riprova.'));
+  }
+
   static const _kCoda = 'affinity-coda-v1';
   static String get _senzaRete => tr('Nessuna connessione con il server. Riprova tra poco.');
 
@@ -284,6 +339,7 @@ class Account {
         await _sessioneScaduta();
         return (null, tr('Sessione scaduta: accedi di nuovo.'));
       }
+      if (j['serveAccount'] == true || j['spento'] == true) ospitiSpenti = true;
       if (r.statusCode >= 400 || j['errore'] != null) return (null, (j['errore'] ?? tr('Errore del server.')).toString());
       return (j, null);
     } catch (e) {

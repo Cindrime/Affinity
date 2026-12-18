@@ -2,6 +2,7 @@ import 'schermate/manutenzione.dart';
 import 'schermate/aggiorna_app.dart';
 import 'dart:async';
 import 'widget/porta_motore.dart';
+import 'widget/pc_largo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -88,35 +89,57 @@ class AffinityApp extends StatelessWidget {
 }
 
 /// Stessa larghezza massima in app e sul web. La gerarchia resta stabile
-/// attraversando la soglia durante una rotazione o in Split View.
+/// attraversando la soglia durante una rotazione, in Split View o allargando la finestra del browser.
+///
+/// Sul sito aperto da un computer con la finestra larga (PcLargo, interruttore «funzioni.pc_largo») il gioco
+/// usa tutto lo schermo: sfondo del tema dietro, tutto un po' più grande sugli schermi alti, Home larga.
 class AreaGioco extends StatelessWidget {
   final Widget child;
   const AreaGioco({super.key, required this.child});
 
   @override
-  Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
-    final larghezza = media.size.width.clamp(0.0, 640.0);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: const Color(0xFF0D1020),
-        gradient: media.size.width > larghezza
-            ? const RadialGradient(colors: [Color(0xff282449), Color(0xff090b18)], radius: 1.2)
-            : null,
-      ),
-      child: Center(child: SizedBox(
-        width: larghezza,
-        height: media.size.height,
-        child: ClipRect(child: MediaQuery(
-          data: media.copyWith(
-            size: Size(larghezza, media.size.height),
-            textScaler: media.textScaler.clamp(maxScaleFactor: testoMassimo),
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+      // l'interruttore admin arriva col manifesto del server: si applica senza ricaricare la pagina
+      valueListenable: AspettoRemoto.versione,
+      builder: (context, _, __) {
+        final media = MediaQuery.of(context);
+        final largo = PcLargo.attivoPer(media.size);
+        final zoom = largo ? PcLargo.zoom(media.size) : 1.0;
+        final larghezza = largo ? media.size.width : media.size.width.clamp(0.0, 640.0);
+        final logica = Size(larghezza / zoom, media.size.height / zoom);
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: const Color(0xFF0D1020),
+            gradient: media.size.width > larghezza
+                ? const RadialGradient(colors: [Color(0xff282449), Color(0xff090b18)], radius: 1.2)
+                : null,
           ),
-          child: ColoredBox(color: const Color(0xFF0D1020), child: child),
-        )),
-      )),
-    );
-  }
+          child: Stack(fit: StackFit.expand, children: [
+            largo ? const SfondoPc() : const SizedBox.shrink(),
+            Center(child: SizedBox(
+              width: larghezza,
+              height: media.size.height,
+              // con zoom 1 (telefono) FittedBox non trasforma niente
+              child: FittedBox(fit: BoxFit.fill, child: SizedBox(
+                width: logica.width,
+                height: logica.height,
+                child: ClipRect(child: MediaQuery(
+                  data: media.copyWith(
+                    size: logica,
+                    devicePixelRatio: media.devicePixelRatio * zoom,
+                    padding: media.padding / zoom,
+                    viewPadding: media.viewPadding / zoom,
+                    viewInsets: media.viewInsets / zoom,
+                    textScaler: media.textScaler.clamp(maxScaleFactor: testoMassimo),
+                  ),
+                  child: LayoutPc(attivo: largo,
+                    child: ColoredBox(color: largo ? const Color(0x00000000) : const Color(0xFF0D1020), child: child)),
+                )),
+              )),
+            )),
+          ]),
+        );
+      });
 }
 
 /// Carica dati e percentuali (un secondo circa), poi apre la home

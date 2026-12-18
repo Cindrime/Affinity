@@ -9,6 +9,7 @@ import '../servizi/aspetto_remoto.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import 'admin_studio.dart';
+import 'admin_contenuti.dart';
 
 /// Pannello admin · «Modifica aspetto» (6/12/2026): scegli un'immagine o una scritta del gioco,
 /// scrivi cosa vuoi, guarda l'anteprima e, se ti piace, approvala: arriva a tutti i giocatori
@@ -19,13 +20,15 @@ class AspettoAdmin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
-        length: 5,
+        length: 6,
         child: Column(children: [
-          const TabBar(isScrollable: true, tabs: [Tab(text: 'Studio'), Tab(text: 'Immagini'), Tab(text: 'Scritte'), Tab(text: 'Regole'), Tab(text: 'Registro')]),
+          const TabBar(isScrollable: true, tabs: [Tab(text: 'Studio'), Tab(text: 'Home e avvisi'), Tab(text: 'Immagini'), Tab(text: 'Scritte'), Tab(text: 'Regole'), Tab(text: 'Registro')]),
           Expanded(
             child: TabBarView(children: [
               // premi, skin dei personaggi e bundle del negozio (catalogo Studio)
               StudioAdmin(gioco: gioco),
+              // avvisi in Home, pagine e ordine di Home/menu/modalità (15/12/2026)
+              ContenutiAdmin(gioco: gioco),
               _ElencoImmagini(gioco: gioco),
               _ElencoScritte(gioco: gioco),
               _EditorRegole(gioco: gioco),
@@ -736,7 +739,7 @@ class _EditorRegoleState extends State<_EditorRegole> {
         ? await _post(widget.gioco, 'aspetto-ripristina', {'tipo': tipo, 'chiave': chiave})
         : await _post(widget.gioco, 'aspetto-regola', {'tipo': tipo, 'chiave': chiave, 'valore': valore});
     if (!mounted) return;
-    setState(() => _esito = e ?? (togli ? 'Tolta: torna il valore dell\'app.' : 'Salvata: i giocatori la vedono al prossimo avvio.'));
+    setState(() => _esito = e ?? (togli ? 'Tolta: torna il valore dell\'app.' : 'Salvata: i giocatori la vedono entro pochi minuti.'));
     if (j != null) _leggi();
   }
 

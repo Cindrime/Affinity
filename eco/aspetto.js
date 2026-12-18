@@ -1,5 +1,6 @@
 import {salvaRegole,leggiRegistro,impostazioniApp} from './registro_regole.js';
 import { verifica, valori } from './nuovi.js';
+import { pulisciListino } from "./listino.js";
 // «Modifica aspetto» (6/12/2026): dal pannello admin si cambia un'immagine o una scritta del gioco
 // senza una nuova build. L'admin scrive cosa vuole, vede l'anteprima (immagini con FLUX sul pod,
 // scritte con Workers AI), e se approva la nuova versione arriva a tutti i giocatori.
@@ -131,7 +132,7 @@ export class Aspetto extends DurableObject {
     else await st.put("manifesto", m);
     // le immagini non più usate si cancellano (il registro tiene solo il testo); quelle del catalogo
     // appena caricate (meno di un giorno) restano, perché la bozza che le userà può ancora arrivare
-    const usate = new Set([...Object.values(m.immagini).map((x) => x.v), ...immaginiCatalogo(m), ...immaginiTemi(m)]);
+    const usate = new Set([...Object.values(m.immagini).map((x) => x.v), ...immaginiCatalogo(m), ...immaginiTemi(m), ...immaginiRegole(m.regole)]);
     const giorno = Date.now() - 86400000;
     for (const [k, v] of await st.list({ prefix: "img:" })) if (!usate.has(k.slice(4)) && !(v.quando > giorno)) await st.delete(k);
     if (azione) {
@@ -261,6 +262,36 @@ export async function immaginePod(env, corpo, { sfondo = false, sveglia = null, 
 }
 
 const mult16 = (x) => Math.max(256, Math.min(1536, Math.round(x / 16) * 16));
+
+/** Copia di prezzi e premi nel Durable Object Utenti (null = tornano quelli di base). Restituisce l'errore o null. */
+async function copiaListino(env, listino) {
+  if (!env.UTENTI) return null;
+  try {
+    const r = await env.UTENTI.get(env.UTENTI.idFromName("utenti")).fetch(new Request("https://x/api/acc/admin-listino", {
+      method: "POST", body: JSON.stringify({ listino }), headers: { "x-admin": String(env.AFFINITY_TOKEN || "") } }));
+    return r.ok ? null : "Prezzi non salvati sul server delle monete: riprova.";
+  } catch (e) {
+    return "Server delle monete non raggiungibile: riprova.";
+  }
+}
+
+/** Spazio di una regola: avvisi della Home e pagine create dal pannello hanno testi in 6 lingue. */
+export function limiteRegola(chiave) {
+  if (chiave.startsWith("pagina.")) return 12000;
+  if (chiave.startsWith("avviso.")) return 4000;
+  return 2000;
+}
+
+/** Immagini caricate dal pannello e usate dalle pagine (campo `img` dentro le regole): non si cancellano. */
+export function immaginiRegole(x, out = []) {
+  if (Array.isArray(x)) for (const v of x) immaginiRegole(v, out);
+  else if (x && typeof x === "object")
+    for (const [k, v] of Object.entries(x)) {
+      if (k === "img" && typeof v === "string" && /^[0-9a-f]{24}$/.test(v)) out.push(v);
+      else immaginiRegole(v, out);
+    }
+  return out;
+}
 
 /** Rotte pubbliche (/api/aspetto) e del pannello admin (/api/gestione/aspetto*). */
 export async function rotteAspetto(req, env, ctx) {
@@ -406,12 +437,24 @@ export async function rotteAspetto(req, env, ctx) {
     if (tipo === "regola" ? !/^[A-Za-z0-9_.:-]{1,80}$/.test(chiave) : !/^(it|en|es|pt|fr|de)\|.{1,300}$/s.test(chiave)) return J({ errore: "Chiave non valida." }, 400);
     const v = b.valore;
     const ok = tipo === "testo" ? typeof v === "string" && v.length >= 1 && v.length <= 400
-      : (typeof v === "number" && isFinite(v)) || typeof v === "boolean" || (typeof v === "string" && v.length <= 300) || (v && typeof v === "object" && JSON.stringify(v).length <= 2000);
+      : (typeof v === "number" && isFinite(v)) || typeof v === "boolean" || (typeof v === "string" && v.length <= 300) || (v && typeof v === "object" && JSON.stringify(v).length <= limiteRegola(chiave));
     if (!ok) return J({ errore: "Valore non valido." }, 400);
-    const r = await archivio(env).fetch(new Request("https://x/approva-regola", { method: "POST", body: JSON.stringify({ tipo, chiave, valore: v, chi: admin, dal: b.dal, al: b.al }) }));
+    let valore = v;
+    if (tipo === "regola" && chiave === "listino") {
+      // prezzi e premi in monete: prima la copia che controlla le monete (Utenti), poi il manifesto per l'app
+      valore = pulisciListino(v);
+      if (!valore) return J({ errore: "Prezzi o premi non validi." }, 400);
+      const e = await copiaListino(env, valore);
+      if (e) return J({ errore: e }, 502);
+    }
+    const r = await archivio(env).fetch(new Request("https://x/approva-regola", { method: "POST", body: JSON.stringify({ tipo, chiave, valore, chi: admin, dal: b.dal, al: b.al }) }));
     return J(await r.json(), r.status);
   }
   if (cosa === "aspetto-ripristina") {
+    if (b.tipo === "regola" && String(b.chiave || "") === "listino") {
+      const e = await copiaListino(env, null);
+      if (e) return J({ errore: e }, 502);
+    }
     const r = await archivio(env).fetch(new Request("https://x/ripristina", { method: "POST", body: JSON.stringify({ tipo: ["scritta", "regola", "testo"].includes(b.tipo) ? b.tipo : "immagine", chiave: String(b.chiave || ""), chi: admin }) }));
     return J(await r.json(), r.status);
   }
@@ -442,9 +485,10 @@ async function rotteCatalogo(env, cosa, b, admin) {
   if (cosa === "studio-stato") return op(b.bundle ? "/catalogo-stato-bundle" : "/catalogo-stato", { id: String(b.id || ""), stato: b.stato });
   if (cosa === "studio-elimina") return op(b.bundle ? "/catalogo-elimina-bundle" : "/catalogo-elimina", { id: String(b.id || "") });
   if (cosa === "studio-traduci") {
+    // nome/come/descrizione dello Studio, oppure i campi di avvisi e pagine (titolo, testo, tasto)
     const campi = {};
-    for (const k of ["nome", "come", "descrizione"]) if (typeof b[k] === "string") campi[k] = b[k];
-    const t = await traduci((p, n) => chiediAI(env, p, n), campi);
+    for (const k of ["nome", "come", "descrizione", "titolo", "testo", "tasto"]) if (typeof b[k] === "string") campi[k] = b[k];
+    const t = await traduci((p, n) => chiediAI(env, p, n), campi, { max: 500 });
     if (!t) return J({ errore: "Traduzione non riuscita: riprova o scrivile tu." }, 502);
     return J({ traduzioni: t });
   }

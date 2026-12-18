@@ -1,3 +1,5 @@
+import '../widget/pc_largo.dart';
+import '../servizi/listino.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../servizi/disponibilita_aethra.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +25,7 @@ import '../widget/icona_ricompensa.dart';
 
 /// Il negozio: monete gratis, offerta del giorno, aiuti (gettoni e scudi), pacchetti di monete,
 /// cornici con rarità, ritratti e Allusive Plus (i titoli no: si meritano e si scelgono nel Profilo).
-class SchermataNegozio extends StatefulWidget {
+class SchermataNegozio extends StatefulWidget implements PaginaLargaPc {
   final Gioco gioco;
   const SchermataNegozio({super.key, required this.gioco});
   @override
@@ -292,7 +294,11 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
   static const maxScudi = Progressi.maxScudi;
 
   // prezzi della scheda Aiuti: uguali a PREZZI_AIUTI in eco/config.js (il server rifiuta importi diversi)
-  static const _prezzoGettoni3 = 75, _prezzoGettoni10 = 200, _prezzoScudo = 120, _prezzoEsploratore = 250;
+  // prezzi cambiabili dal pannello (regola «listino», stessi numeri del server)
+  static int get _prezzoGettoni3 => Listino.prezzo('aiuto-gettoni3', 75);
+  static int get _prezzoGettoni10 => Listino.prezzo('aiuto-gettoni10', 200);
+  static int get _prezzoScudo => Listino.prezzo('aiuto-scudo', 120);
+  static int get _prezzoEsploratore => Listino.prezzo('esploratore', 250);
 
   Future<void> _aiuto({int gettoni = 0, int scudi = 0, required int prezzo, required String voce}) async {
     if (scudi > 0 && pr.scudi + scudi > maxScudi) {
@@ -413,7 +419,8 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
         intensitaNebulosa: .58,
         accento: kViola,
         child: SafeArea(
-          child: Column(children: [
+          // PC largo: tutto centrato e più largo, griglie con il doppio delle colonne
+          child: LarghezzaPc(child: Column(children: [
             Intestazione(gioco: g, titolo: tr('Shop')),
             SingleChildScrollView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(children: [
@@ -608,7 +615,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                     )),
                 _sezione(tr('Cornici avatar')),
                 GridView.count(
-                  crossAxisCount: 3,
+                  crossAxisCount: LarghezzaPc.colonne(context, 3),
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   mainAxisSpacing: 10,
@@ -745,7 +752,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                 ListenableBuilder(
                   listenable: g.acquistiPlus,
                   builder: (context, _) => GridView.count(
-                    crossAxisCount: 2,
+                    crossAxisCount: LarghezzaPc.colonne(context, 2, pc: 4),
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     mainAxisSpacing: 10,
@@ -824,7 +831,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                 ],
               ]),
             ),
-          ]),
+          ])),
         ),
       ),
     );

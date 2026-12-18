@@ -358,12 +358,17 @@ class _SchermataDuelloState extends State<SchermataDuello> {
 
   Gioco get g => widget.gioco;
 
+  /// Duello senza account (15/12/2026): chi non ha un account gioca il duello classico online da ospite
+  /// (nome tipo @ospite_1234), senza rating, classifiche né premi sul server. La Classificata e gli inviti
+  /// agli amici restano agli account. Interruttore admin «Duello online senza account».
+  bool get _ospite => !g.account.registrato && !widget.classificata && !widget.amichevole && !g.account.ospitiSpenti;
+
   @override
   void dispose() {
     _duelloConcluso.dispose();
     _attesa?.cancel();
     _orologio?.cancel();
-    if (_cerca != null && _d != null) g.account.acc('duello-annulla', {'codice': _d!['codice']});
+    if (_cerca != null && _d != null) g.account.accOnline('duello-annulla', {'codice': _d!['codice']});
     _codice.dispose();
     _nickAmico.dispose();
     super.dispose();
@@ -376,7 +381,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _riprendi());
       return;
     }
-    if (widget.cercaSubito && g.account.registrato) WidgetsBinding.instance.addPostFrameCallback((_) => _cercaAvversario());
+    if (widget.cercaSubito && (g.account.registrato || _ospite)) WidgetsBinding.instance.addPostFrameCallback((_) => _cercaAvversario());
     if (widget.invita != null && g.account.registrato) WidgetsBinding.instance.addPostFrameCallback((_) => _invita(widget.invita!));
     if (widget.codiceInvito != null && g.account.registrato) {
       _codice.text = widget.codiceInvito!;
@@ -403,10 +408,10 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     setState(() => _cerca = 0);
     await g.sincronizzaPercorso();
     if (!mounted || _cerca == null || ricerca != _ricercaId) return;
-    final (j, err) = await g.account.acc(widget.classificata ? 'duello-cerca' : 'duello-classica-cerca', {'enigma': g.enigmaDuello(classificata: widget.classificata, online: true).id, 'elo': g.progressi.livelloOnesto, if (!widget.classificata) 'classificata': false});
+    final (j, err) = await g.account.accOnline(widget.classificata ? 'duello-cerca' : 'duello-classica-cerca', {'enigma': g.enigmaDuello(classificata: widget.classificata, online: true).id, 'elo': g.progressi.livelloOnesto, if (!widget.classificata) 'classificata': false});
     if (!mounted || _cerca == null || ricerca != _ricercaId) {
       final codice = j?['duello']?['codice'];
-      if (codice != null) await account.acc('duello-annulla', {'codice': codice});
+      if (codice != null) await account.accOnline('duello-annulla', {'codice': codice});
       return;
     }
     if (err != null) {
@@ -428,7 +433,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     _attesa = Timer.periodic(intervallo, (t) async {
       if (leggendo || !Ritmo.inPrimoPiano) return; // niente richieste al server in secondo piano
       leggendo = true;
-      final (s, errore) = await account.acc('duello-stato', {'codice': d['codice']});
+      final (s, errore) = await account.accOnline('duello-stato', {'codice': d['codice']});
       leggendo = false;
       if (!mounted || !t.isActive || ricerca != _ricercaId || _cerca == null) return;
       final x = s?['duello'];
@@ -438,7 +443,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
         _gioca(Map<String, dynamic>.from(x), daRicerca: true);
       } else if (_secondi >= 30) {
         t.cancel();
-        await account.acc('duello-annulla', {'codice': d['codice']});
+        await account.accOnline('duello-annulla', {'codice': d['codice']});
         if (!mounted || ricerca != _ricercaId) return;
         setState(() { _cerca = null; _d = null; });
         _avviso(context, errore ?? tr('Nessun avversario disponibile. Puoi riprovare la ricerca.'));
@@ -448,7 +453,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
 
   Future<void> _crea() async {
     setState(() => _occupato = true);
-    final (j, err) = await g.account.acc('duello-crea', {'enigma': g.enigmaDuello(classificata: true, online: true).id});
+    final (j, err) = await g.account.accOnline('duello-crea', {'enigma': g.enigmaDuello(classificata: true, online: true).id});
     if (!mounted) return;
     setState(() => _occupato = false);
     if (err != null) {
@@ -459,7 +464,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     // aspetta che l'altro entri, poi parte
     _attesa = Timer.periodic(const Duration(seconds: 2), (_) async {
       if (!Ritmo.inPrimoPiano) return;
-      final (s, _) = await g.account.acc('duello-stato', {'codice': _d!['codice']});
+      final (s, _) = await g.account.accOnline('duello-stato', {'codice': _d!['codice']});
       if (!mounted || s == null) return;
       final d = Map<String, dynamic>.from(s['duello'] as Map);
       if (d['iniziato'] == true) {
@@ -474,7 +479,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     setState(() => _occupato = true);
     var enigma = g.enigmaDuello(classificata: ritorno == null && !widget.amichevole, online: true).id;
     if (enigma == precedente) enigma = g.catalogo.classica.firstWhere((id) => id != precedente);
-    final (j, err) = await g.account.acc(ritorno == null ? 'duello-invita' : 'duello-rivincita', {
+    final (j, err) = await g.account.accOnline(ritorno == null ? 'duello-invita' : 'duello-rivincita', {
       'nick': nick, 'enigma': enigma, if (ritorno != null) 'codice': ritorno, if (widget.amichevole) 'amichevole': true});
 
     if (!mounted) return;
@@ -503,7 +508,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
       }
       if (!Ritmo.inPrimoPiano) return;
       setState(() => _secondi += 2);
-      final (s, _) = await g.account.acc('duello-stato', {'codice': codiceInvitato});
+      final (s, _) = await g.account.accOnline('duello-stato', {'codice': codiceInvitato});
       if (!mounted || !t.isActive || s == null) return;
       final d = Map<String, dynamic>.from(s['duello'] as Map);
       if (d['iniziato'] == true) {
@@ -524,7 +529,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
       return;
     }
     setState(() => _occupato = true);
-    final (j, err) = await g.account.acc('duello-entra', {'codice': c});
+    final (j, err) = await g.account.accOnline('duello-entra', {'codice': c});
     if (!mounted) return;
     setState(() => _occupato = false);
     if (err != null) {
@@ -537,7 +542,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
   Future<void> _riprendi() async {
     final dati = SchermataDuello.salvato(g);
     if (dati == null) return;
-    final (j, errore) = await g.account.acc('duello-stato', {'codice':dati['codice']});
+    final (j, errore) = await g.account.accOnline('duello-stato', {'codice':dati['codice']});
     if (!mounted) return;
     if (j == null) {
       _avviso(context, errore ?? tr('Duello temporaneamente non disponibile.'), errore:true);
@@ -561,7 +566,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
       return;
     }
     if (dati['resaInAttesa'] == true) {
-      final (r, _) = await g.account.acc('duello-mossa',{'codice':d['codice'],'arreso':true});
+      final (r, _) = await g.account.accOnline('duello-mossa',{'codice':d['codice'],'arreso':true});
       if (!mounted) return;
       final stato = r?['duello'];
       if (stato is Map && (stato['vincitore'] ?? '').toString().isNotEmpty) {
@@ -575,7 +580,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
     if (parole.isNotEmpty) {
       final ultima = parole.last;
       final risolta = ultima['affinita'] == 100;
-      final (r, errore) = await g.account.acc('duello-mossa', {
+      final (r, errore) = await g.account.accOnline('duello-mossa', {
         'codice':d['codice'], 'best':parole.map((t) => t['affinita'] as num).reduce((a,b) => a>b?a:b),
         'tentativi':parole.length, 'risolta':risolta, if (risolta) 'parola':ultima['parola'],
       });
@@ -642,7 +647,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
           tentativi = p.tentativi;
           final dati = {'codice':codice,'best':p.migliore,'tentativi':p.tentativi.length,'risolta':p.risolta,if(p.risolta)'parola':t.parola};
           invii = invii.then((_) async {
-            final (j, _) = await g.account.acc('duello-mossa', dati);
+            final (j, _) = await g.account.accOnline('duello-mossa', dati);
             if (j?['duello'] case final Map ultimo) stato = Map<String,dynamic>.from(ultimo);
           });
         },
@@ -658,13 +663,13 @@ class _SchermataDuelloState extends State<SchermataDuello> {
         final salvato = SchermataDuello.salvato(g) ?? base;
         await g.prefs.setString(chiave,jsonEncode({...salvato,'resaInAttesa':true}));
       }
-      final (j, _) = await g.account.acc('duello-mossa', {'codice': codice, 'arreso': true});
+      final (j, _) = await g.account.accOnline('duello-mossa', {'codice': codice, 'arreso': true});
       if (j?['duello'] case final Map ultimo) stato = Map<String,dynamic>.from(ultimo);
     }
     if (!mounted) return;
     final nome = (stato['avversario'] as Map?)?['nick']?.toString();
     final esito = (vincitore ?? stato['vincitore'] ?? '').toString();
-    if (classica && g.vittorieClassiche < 10 && esito.isNotEmpty && esito.toLowerCase() == g.account.nick.toLowerCase()) {
+    if (classica && g.vittorieClassiche < 10 && esito.isNotEmpty && esito.toLowerCase() == g.account.nickOnline.toLowerCase()) {
       await g.sincronizzaPercorso();
       if (!mounted) return;
     }
@@ -707,7 +712,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
       scrollable: true,
       icon: const SigilloStellare(Emblema.arena,kOroChiaro,52),
       title: Text(esito.isEmpty ? tr('Risultato in attesa di conferma') : esito=='-' ? tr('Nessun vincitore') :
-        esito.toLowerCase()==g.account.nick.toLowerCase() ? tr('Hai vinto il duello') : tr('Vince @{esito}', {'esito': esito}),style:serif(21)),
+        esito.toLowerCase()==g.account.nickOnline.toLowerCase() ? tr('Hai vinto il duello') : tr('Vince @{esito}', {'esito': esito}),style:serif(21)),
       content: SizedBox(width: 350, child: Column(mainAxisSize: MainAxisSize.min, children: [
         if (esito.isNotEmpty && soluzione != null) ...[
           Text(tr('La soluzione'),style:TextStyle(color:kSmorto)),
@@ -716,6 +721,8 @@ class _SchermataDuelloState extends State<SchermataDuello> {
         ],
         if (esito.isEmpty) Text(tr('La soluzione sarà disponibile alla conferma del risultato. Puoi riaprire il duello dalla Home.')),
         if (dettagli != null) dettagli,
+        if (_ospite) Padding(padding: const EdgeInsets.only(top: 12), child: Text(
+          tr('Crea un account per salvare vittorie e classifica.'), textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 13))),
       ])),
       actions:[
         if (nuovaRicerca)
@@ -733,7 +740,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
               Intestazione(gioco: g, titolo: widget.amichevole ? tr('Duello amichevole') : widget.classificata ? tr('Duello classificato') : tr('Duello classico online')),
               Expanded(
                 child: ListView(padding: const EdgeInsets.all(16), children: [
-                  if (!g.account.registrato) ...[
+                  if (!g.account.registrato && !_ospite) ...[
                     _ArenaDuello(amichevole: widget.amichevole, classificata: widget.classificata, abilita: g.account.ratingServer ?? 1000),
                     const SizedBox(height: 12),
                     InvitoAccount(g, widget.amichevole ? tr('Accedi per invitare un amico al duello.') : tr('Accedi per cercare un avversario e giocare un duello online.')),
@@ -753,7 +760,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                             onPressed: () {
                               _attesa?.cancel();
                               ++_ricercaId;
-                              if (_d != null) g.account.acc('duello-annulla', {'codice': _d!['codice']});
+                              if (_d != null) g.account.accOnline('duello-annulla', {'codice': _d!['codice']});
                               setState(() {
                                 _cerca = null;
                                 _d = null;
@@ -797,7 +804,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                           Text(tr('Aspetto che entri…'), style: TextStyle(color: kTesto)),
                         ]),
                         const SizedBox(height: 6),
-                        Text(widget.classificata ? tr('Trova la parola prima del tuo avversario.') : tr('Classica 1v1: 20 monete a partita risolta e 15 in più a chi vince, entro il limite giornaliero.'),
+                        Text(widget.classificata ? tr('Trova la parola prima del tuo avversario.') : _ospite ? tr('Crea un account per salvare vittorie e classifica.') : tr('Classica 1v1: 20 monete a partita risolta e 15 in più a chi vince, entro il limite giornaliero.'),
                             textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 13)),
                       ]),
                     ),
@@ -812,7 +819,11 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                           Text(widget.classificata ? tr('Cerchiamo un avversario del tuo livello. Il risultato conta per il rating di entrambi.') : tr('Cerchiamo un avversario per te.'),
                               style: TextStyle(color: kSmorto, height: 1.35)),
                           const SizedBox(height: 12),
-                          if (!widget.classificata && g.vittorieClassiche < 10)
+                          if (_ospite)
+                            Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(
+                              tr('Giochi come @{nick}. Crea un account per salvare vittorie e classifica.', {'nick': g.account.nickOnline.isEmpty ? tr('ospite') : g.account.nickOnline}),
+                              style: const TextStyle(color: kOroChiaro)))
+                          else if (!widget.classificata && g.vittorieClassiche < 10)
                             Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(
                               tr('{vittorieClassiche}/10 vittorie per la Classificata. Conta ogni enigma risolto in un duello classico.', {'vittorieClassiche': g.vittorieClassiche}),
                               style: const TextStyle(color: kOroChiaro))),
@@ -862,6 +873,10 @@ class _SchermataDuelloState extends State<SchermataDuello> {
                         PulsanteOro(tr('Entra nel duello'), onTap: _occupato ? null : _entra),
                       ]),
                     ),
+                    if (_ospite) ...[
+                      const SizedBox(height: 14),
+                      InvitoAccount(g, tr('Crea un account per salvare vittorie e classifica.')),
+                    ],
                   ],
                 ]),
               ),
@@ -898,7 +913,7 @@ class _BarraDuelloState extends State<_BarraDuello> {
     if (_legge) return;
     _legge = true;
     try {
-      final (j, _) = await widget.gioco.account.acc('duello-stato', {'codice':widget.codice});
+      final (j, _) = await widget.gioco.account.accOnline('duello-stato', {'codice':widget.codice});
       if (!mounted || j?['duello'] is! Map) return;
       final d = Map<String,dynamic>.from(j!['duello'] as Map);
       // stessi dati di prima: niente ridisegno (la barra legge ogni 2 s per tutta la partita)
