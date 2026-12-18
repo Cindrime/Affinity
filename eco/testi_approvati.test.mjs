@@ -24,7 +24,7 @@ function verifica(id, x) {
 test('Catalogo incluso e schede approvate hanno cinque indizi in ogni lingua', () => {
   const inclusi = [...catalogo.enigmi,...catalogo.classicaExtra];
   assert.ok(inclusi.length >= 392);
-  assert.ok(Object.keys(revisioni).length >= 404);
+  assert.ok(Object.keys(revisioni).length >= 407);
   for (const x of inclusi) {
     verifica(x.id, {indizi:x.indizi,accettate:x.forme,spiegazioni:x.spiegazioni});
     for (const l of lingue.slice(1)) verifica(x.id+' '+l, traduzioni[x.id].lingue[l]);
@@ -91,4 +91,36 @@ test('Le varianti non assegnano punti a soluzioni di significato diverso', () =>
     assert.ok(rispostaEsatta(forme,corretta,l),id+' '+corretta);
     assert.ok(!rispostaEsatta(forme,errata,l),id+' '+errata);
   }
+});
+
+import fonti from './revisione_catalogo.json' with {type:'json'};
+import riservati from './testi_riservati.json' with {type:'json'};
+import inattivi from './testi_inattivi.json' with {type:'json'};
+import {testoRiservato} from './testi_riservati.js';
+
+test('Archivio editoriale in sei lingue, senza riattivare scarti o sostituire modifiche admin', () => {
+  for (const fonte of fonti) {
+    const {id, parola, destinazione} = fonte;
+    if (revisioni[id]) continue;
+    const scarto = ['duplicato','revisione'].includes(destinazione);
+    const scheda = (scarto ? inattivi : riservati)[id];
+    assert.equal(scheda.parola,parola);
+    for (const l of lingue) verifica(id+' '+l,scheda.lingue[l]);
+    const v = {id, parola, stato:'ok', indizi:fonte.indizi ?? fonte.originali};
+    if (scarto) {
+      assert.equal(testoRiservato(v),v);
+      continue;
+    }
+    const vista = testoRiservato(v);
+    assert.deepEqual(vista.lingue,scheda.lingue);
+    assert.deepEqual(vista.indizi,scheda.lingue.it.indizi);
+    for (const cambio of [{stato:'no'}, {indizi:['Aggiornato']}, {parola:'altra'}]) {
+      const altro = {...v,...cambio};
+      assert.equal(testoRiservato(altro),altro);
+    }
+    const en = {indizi:['New clue'],accettate:['new']};
+    assert.deepEqual(testoRiservato({...v,lingue:{en}}).lingue.en,en);
+  }
+  assert.equal(Object.keys(riservati).length,24);
+  assert.equal(Object.keys(inattivi).length,12);
 });

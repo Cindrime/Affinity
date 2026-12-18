@@ -1,3 +1,4 @@
+import {testoRiservato} from "./testi_riservati.js";
 import {testoGioco} from "./testi_approvati.js";
 import * as Interruttori from "./interruttori.js";
 import { applicaRevisione, enigmi as base, soluzioneClassica, percorsi, internazionale } from './percorsi.js';
@@ -318,8 +319,8 @@ export async function contenuto(st, id) {
   if (!p) return null;
   const enigmi = [];
   for (const eid of p.enigmi) {
-    const v = p.snapshot?.find(e => e.id === eid) || await st.get(chiaveQ(eid)); if (!v) continue;
-    enigmi.push({ id: v.id, parola: v.parola, indizi: v.indizi, ...(v.definizione ? { definizione: v.definizione } : {}), difficolta: v.difficolta || "normal", ...(v.forme ? { forme: v.forme } : {}),
+    const v = testoRiservato(p.snapshot?.find(e => e.id === eid) || await st.get(chiaveQ(eid))); if (!v) continue;
+    enigmi.push({ id: v.id, parola: v.parola, indizi: v.indizi, ...(v.lingue ? { lingue: v.lingue } : {}), ...(v.spiegazioni ? { spiegazioni: v.spiegazioni } : {}), ...(v.definizione ? { definizione: v.definizione } : {}), difficolta: v.difficolta || "normal", ...(v.forme ? { forme: v.forme } : {}),
       ...(v.categoria ? { categoria: v.categoria, sottocategoria: v.sottocategoria } : {}) });
   }
   return { id: p.id, titolo: p.titolo, enigmi, ...(p.avventura ? { avventura: p.avventura } : {}) };
@@ -496,7 +497,7 @@ export async function rotte(rac, pth, req, token, ora) {
     case "espansione": { const s = await scheda(st, u.searchParams.get("id") || ""); return R(s ? { vista: s.vista } : { errore: "non trovato", status: 404 }); }
     case "espansione-contenuto": { const c = await contenuto(st, u.searchParams.get("id") || ""); return R(c || { errore: "non trovato", status: 404 }); }
     case "risposta": {
-      const v = testoGioco(await st.get(chiaveQ(u.searchParams.get("id") || "")));
+      const v = testoRiservato(testoGioco(await st.get(chiaveQ(u.searchParams.get("id") || ""))));
       return R(v ? { forme: [v.parola, ...(Array.isArray(v.forme) ? v.forme : [])], ...(v.lingue ? { lingue: v.lingue } : {}) } : { forme: [] });
     }
     // Duelli in più lingue (7/12/2026): enigmi approvati, internazionali e completi in tutte e 6 le lingue.
@@ -528,7 +529,7 @@ export async function rotte(rac, pth, req, token, ora) {
             if (!r || r.dest !== "tornei") continue;
             const id = k.slice(4);
             if (await txn.get("tu:" + id)) continue;
-            const v = await txn.get(chiaveQ(id));
+            const v = testoRiservato(await txn.get(chiaveQ(id)));
             if (enigmaValido(v) && !soluzioneClassica(v)) liberi.push(v);
           }
           const min = Math.max(1, Math.min(n, +(u.searchParams.get("min") || n)));
@@ -536,7 +537,7 @@ export async function rotte(rac, pth, req, token, ora) {
           for (let i = liberi.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [liberi[i], liberi[j]] = [liberi[j], liberi[i]]; }
           const scelti = liberi.slice(0, n);
           for (const v of scelti) await txn.put("tu:" + v.id, { t: new Date(ora).toISOString() });
-          const esito = { enigmi: scelti.map((v) => ({ id: v.id, parola: v.parola, indizi: v.indizi.slice(0, 5), difficolta: v.difficolta || "normal", ...(v.forme ? { forme: v.forme } : {}), ...(v.lingue ? { lingue: v.lingue } : {}) })) };
+          const esito = { enigmi: scelti.map((v) => ({ id: v.id, parola: v.parola, indizi: v.indizi.slice(0, 5), difficolta: v.difficolta || "normal", ...(v.forme ? { forme: v.forme } : {}), ...(v.spiegazioni ? { spiegazioni: v.spiegazioni } : {}), ...(v.lingue ? { lingue: v.lingue } : {}) })) };
           if (chiaveFinale) await txn.put(chiaveFinale, esito);
           return esito;
         }));
@@ -544,11 +545,11 @@ export async function rotte(rac, pth, req, token, ora) {
       const tutti = percorsi.weekend.filter(internazionale).map(id => base.get(id));
       for (const [k, r] of await st.list({ prefix: "ris:" })) {
         if (r.dest !== "torneo-party") continue;
-        const v = await st.get(chiaveQ(k.slice(4)));
+        const v = testoRiservato(await st.get(chiaveQ(k.slice(4))));
         if (enigmaValido(v) && !soluzioneClassica(v) && internazionale(v)) tutti.push(v);
       }
       for (let i = tutti.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [tutti[i], tutti[j]] = [tutti[j], tutti[i]]; }
-      return R({ enigmi: tutti.slice(0, n).map((v) => ({ id: v.id, parola: v.parola, indizi: v.indizi.slice(0, 5), difficolta: v.difficolta || "normal", ...(v.forme ? { forme: v.forme } : {}), ...(v.lingue ? { lingue: v.lingue } : {}) })) });
+      return R({ enigmi: tutti.slice(0, n).map((v) => ({ id: v.id, parola: v.parola, indizi: v.indizi.slice(0, 5), difficolta: v.difficolta || "normal", ...(v.forme ? { forme: v.forme } : {}), ...(v.spiegazioni ? { spiegazioni: v.spiegazioni } : {}), ...(v.lingue ? { lingue: v.lingue } : {}) })) });
     }
     // ---- admin espansioni
     case "tornei-pool": {
