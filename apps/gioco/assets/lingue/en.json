@@ -3252,5 +3252,10 @@
  "Giochi come @{nick}. Crea un account per salvare vittorie e classifica.": "You're playing as @{nick}. Create an account to save your wins and ranking.",
  "Crea un account per salvare vittorie e classifica.": "Create an account to save your wins and ranking.",
  "ospite": "guest",
- "Sessione scaduta: riprova.": "Session expired: try again."
+ "Sessione scaduta: riprova.": "Session expired: try again.",
+ "Sfida del giorno": "Daily challenge",
+ "Sfida del giorno risolta! +{n} monete": "Daily challenge solved! +{n} coins",
+ "Non è la parola giusta. Riprova!": "That's not the right word. Try again!",
+ "Scrivi la parola": "Type the word",
+ "Conferma (+{n} monete)": "Confirm (+{n} coins)"
 }

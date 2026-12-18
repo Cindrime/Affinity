@@ -31,6 +31,7 @@ import 'archivio_daily.dart' show SchermataArchivioDaily;
 import '../servizi/account.dart' show Regalo;
 import '../servizi/missioni.dart';
 import '../tema.dart';
+import '../widget/sfida_giorno.dart';
 import '../widget/avatar.dart';
 import '../widget/orbi.dart';
 import '../widget/vfx_cosmici.dart' show ApparizioneCosmica;
@@ -831,6 +832,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                     final r = await g.server.get(via, attesa: const Duration(seconds: 6));
                     return (stato: r.statusCode, dati: r.bodyBytes);
                   }))),
+                  'sfida': SfidaGiornoHome(key: const ValueKey('home-sfida-giorno'), gioco: g),
                   'parola': // chiavi diverse: due ContenutoDelGiorno<String> uno dopo l'altro si scambiavano lo stato quando
                   // sopra compariva o spariva una riga, e la Parola della settimana mostrava l'id dell'Enigma consigliato
                   ContenutoDelGiorno<String>(
