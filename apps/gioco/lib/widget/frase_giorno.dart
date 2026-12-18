@@ -16,7 +16,7 @@ class FraseInHome extends StatelessWidget {
     builder: (frase) => frase == null
         ? const SizedBox.shrink()
         : Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(top: 4, bottom: 10),
             child: Text(
               frase,
               textAlign: TextAlign.center,

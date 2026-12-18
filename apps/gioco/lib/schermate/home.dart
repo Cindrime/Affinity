@@ -840,7 +840,7 @@ class _SchermataHomeState extends State<SchermataHome> {
                       return (stato: r.statusCode, dati: r.bodyBytes);
                     }, lingua),
                     builder: (parola) => parola == null ? const SizedBox.shrink() : Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.only(bottom: 10),
                       child: Center(child: DecoratedBox(
                         decoration: BoxDecoration(color: const Color(0xE615122C),
                           borderRadius: BorderRadius.circular(18), border: Border.all(color: kBordoOro)),
@@ -861,14 +861,25 @@ class _SchermataHomeState extends State<SchermataHome> {
                       if (e == null || !g.catalogo.liberi.any((x) => x.id == e.id)) {
                         return const SizedBox.shrink();
                       }
+                      // stessa "pastiglia" della Parola della settimana (prima era un riquadro alto che spingeva giù le orbe)
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 10),
-                        child: Pannello(child: ListTile(
-                          leading: const Icon(Icons.lightbulb_outline, color: kOroChiaro),
-                          title: Text(tr('Enigma consigliato'), style: serif(17)),
-                          trailing: const Icon(Icons.chevron_right, color: kOroChiaro),
-                          onTap: () => _apri(SchermataPartita(unoSolo: true, gioco: g,
-                            enigma: e, modo: Modo.classic, titolo: tr('Enigma consigliato'))),
+                        child: Center(child: Material(
+                          color: const Color(0xE615122C),
+                          shape: StadiumBorder(side: BorderSide(color: kBordoOro)),
+                          child: InkWell(
+                            customBorder: const StadiumBorder(),
+                            onTap: () => _apri(SchermataPartita(unoSolo: true, gioco: g,
+                              enigma: e, modo: Modo.classic, titolo: tr('Enigma consigliato'))),
+                            child: Padding(padding: const EdgeInsets.fromLTRB(14, 7, 10, 7),
+                              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                const Icon(Icons.lightbulb_outline, color: kOroChiaro, size: 18),
+                                const SizedBox(width: 8),
+                                Text(tr('Enigma consigliato'), style: const TextStyle(color: kOroChiaro, fontSize: 15, fontWeight: FontWeight.w600)),
+                                const SizedBox(width: 4),
+                                const Icon(Icons.chevron_right, color: kOroChiaro, size: 18),
+                              ])),
+                          ),
                         )),
                       );
                     },
@@ -1004,7 +1015,8 @@ class _SchermataHomeState extends State<SchermataHome> {
                   const Expanded(child: Align(alignment: Alignment.centerLeft,
                     child: MarchioAffinity(altezza: 29, scritta: true))),
                   const SizedBox(width: 8),
-                  Flexible(flex: 2, child: monete),
+                  // Expanded + Align a destra: prima (Flexible) restava uno spazio vuoto e il pulsante menu non arrivava al bordo destro
+                  Expanded(child: Align(alignment: Alignment.centerRight, child: monete)),
                   const SizedBox(width: 10),
                   menu,
                 ]),
@@ -1017,6 +1029,8 @@ class _SchermataHomeState extends State<SchermataHome> {
                 padding: EdgeInsets.fromLTRB(16, 12, 16, 18 + BarraInferiore.altezza(context, cinque: aethraDisponibile || g.account.admin)),
                 children: [
                   ...prima,
+                  // un po' d'aria tra i riquadri e il tasto Storie, che stava attaccato
+                  if (prima.isNotEmpty) const SizedBox(height: 6),
                   eroe,
                   ...dopo,
                 ],
@@ -1141,7 +1155,10 @@ class _Menu extends StatelessWidget {
       key: const ValueKey('menu-home'),
       tooltip: tr('Menu'),
       color: const Color(0xFF1C1838),
-      offset: const Offset(0, 54),
+      // il menu si apre sotto il pulsante, allineato al suo bordo destro (non al centro dello schermo)
+      position: PopupMenuPosition.under,
+      offset: const Offset(0, 6),
+      constraints: const BoxConstraints(minWidth: 200, maxWidth: 260),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFF6E5DB0))),
       onSelected: onScelta,
       // ordine e voci nascoste decisi dal pannello (regole ordine.menu / nascosti.menu); Admin resta sempre in fondo
