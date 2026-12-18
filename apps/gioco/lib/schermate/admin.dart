@@ -2408,6 +2408,12 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
               subtitle: bloccato ? null : const Text('Non potrà più entrare finché non lo sblocchi', style: TextStyle(color: kSmorto, fontSize: 12)),
               onTap: () => Navigator.pop(c, 'blocca'),
             ),
+            ListTile(
+              leading: Icon(u['prova'] == true ? Icons.person_outline : Icons.science_outlined, color: kOroChiaro),
+              title: Text(u['prova'] == true ? 'Non è di prova (rimettilo in classifica)' : 'Segna come giocatore di prova', style: const TextStyle(color: kTesto)),
+              subtitle: u['prova'] == true ? null : const Text('Sparisce da classifiche e statistiche; i dati restano', style: TextStyle(color: kSmorto, fontSize: 12)),
+              onTap: () => Navigator.pop(c, 'prova'),
+            ),
             // Supporto: il giocatore scrive a supporto@cindrime.eu perché non riesce a entrare o vuole andarsene.
             if (!admin && conPassword)
               ListTile(
@@ -2460,6 +2466,8 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
       );
       if (ok != true || !mounted) return;
       dati = {'nick': nick, 'admin': !admin};
+    } else if (scelta == 'prova') {
+      dati = {'nick': nick, 'prova': u['prova'] != true};
     } else if (scelta == 'rinomina') {
       final ctl = TextEditingController();
       final nuovo = await showDialog<String>(
@@ -2499,6 +2507,8 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
       content: Text(err ??
           (scelta == 'codice-password'
               ? 'Codice mandato a ${u['email']}.'
+              : scelta == 'prova'
+              ? (u['prova'] == true ? '@$nick è di nuovo un giocatore normale.' : '@$nick segnato di prova: non conta più in classifica e statistiche.')
               : scelta == 'rinomina'
               ? 'Nickname cambiato.'
               : scelta == 'ruolo'
@@ -2957,7 +2967,16 @@ class _RigaGiocatore extends StatelessWidget {
                 if (u['admin'] == true) const Padding(padding: EdgeInsets.only(left: 6), child: Text('⭐', style: TextStyle(fontSize: 13))),
                 if (u['bloccato'] == true)
                   const Padding(padding: EdgeInsets.only(left: 6), child: Icon(Icons.block, color: Color(0xFFFF8A8A), size: 15)),
+                if (u['prova'] == true)
+                  const Padding(padding: EdgeInsets.only(left: 6), child: Text('DI PROVA', style: TextStyle(color: kArancio, fontSize: 11, fontWeight: FontWeight.w800))),
               ]),
+              // chi è: giorno d'iscrizione, come ha fatto l'accesso, lingua e ultimo accesso (ultimo salvataggio)
+              Text(
+                  'Iscritto ${_quando((u['creato'] ?? '').toString())} · ${u['provider'] == 'apple' ? 'con Apple' : u['provider'] == 'google' ? 'con Google' : 'con email'}'
+                  '${(u['lingua'] ?? '').toString().isEmpty ? '' : ' · lingua ${u['lingua']}'}',
+                  style: const TextStyle(color: kOroChiaro, fontSize: 12.5)),
+              if ((u['salvataggio'] ?? '').toString().isNotEmpty)
+                Text('Ultimo accesso ${_quando(u['salvataggio'].toString())}', style: const TextStyle(color: kSmorto, fontSize: 12)),
               if ((u['codice'] ?? '').toString().isNotEmpty)
                 Text(u['codice'].toString(), style: const TextStyle(color: kOroChiaro, fontSize: 12, letterSpacing: 1.2)),
               if ((u['email'] ?? '').toString().isNotEmpty)

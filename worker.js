@@ -825,6 +825,7 @@ function fraseAzioneAdmin(cosa, b) {
     case "regalo": return "regalo a " + (b.tutti ? "tutti" : "@" + id(b.nick)) + (+b.monete ? " (" + Math.floor(+b.monete) + " monete)" : "");
     case "aethra-regala": return "regalo di Surrexi a @" + id(b.nick);
     case "rinomina": return "rinominato @" + id(b.nick);
+    case "prova": return (b.prova ? "segnato di prova @" : "tolto da «di prova» @") + id(b.nick);
     case "blocca": return (b.blocca ? "bloccato @" : "sbloccato @") + id(b.nick);
     case "elimina-account": return "ACCOUNT ELIMINATO @" + id(String(b.nick || "").trim().replace(/^@/, "")) + " (su richiesta del giocatore)";
     case "email-conferma": return b.premio != null || b.premiValore != null ? "conferma email:" + (b.premio != null ? " premio " + Math.floor(+b.premio) + " monete" : "") + (b.premiValore != null ? " · premi di valore solo con email confermata " + (b.premiValore === true ? "ACCESO" : "spento") : "") : null;
@@ -4328,9 +4329,19 @@ export class Utenti extends DurableObject {
       const selezione = pagina ? [...m.values()]
         .sort((a,b) => String(b.creato || "").localeCompare(String(a.creato || "")))
         .slice(inizio,inizio+limite) : m.values();
-      for (const v of selezione) { const d = await st.get("d:" + v.id); const n = d && d.dati && d.dati.nativa, rg = (await st.get("r:" + v.id)) || []; const fl = await st.get("fl:" + v.id); out.push({ sospetti: fl ? { n: fl.n, motivi: fl.motivi, ultimo: fl.ultimo } : null, regali: rg.length, admin: !!v.admin, bloccato: !!v.bloccato, nick: v.nick, nome: v.nome, codice: v.codice, email: v.email, provider: v.provider || "email", creato: v.creato || "", salvataggio: d ? d.quando : "", app: n ? { livello: 1 + Math.min(98, Math.floor((n.punti || 0) / 400)), punti: n.punti || 0, monete: n.monete || 0, parole: (n.risolti || []).length } : null }); }
+      for (const v of selezione) { const d = await st.get("d:" + v.id); const n = d && d.dati && d.dati.nativa, rg = (await st.get("r:" + v.id)) || []; const fl = await st.get("fl:" + v.id); out.push({ sospetti: fl ? { n: fl.n, motivi: fl.motivi, ultimo: fl.ultimo } : null, regali: rg.length, admin: !!v.admin, bloccato: !!v.bloccato, nick: v.nick, nome: v.nome, codice: v.codice, email: v.email, provider: v.provider || "email", lingua: v.lingua || "", prova: !!v.prova, creato: v.creato || "", salvataggio: d ? d.quando : "", app: n ? { livello: 1 + Math.min(98, Math.floor((n.punti || 0) / 400)), punti: n.punti || 0, monete: n.monete || 0, parole: (n.risolti || []).length } : null }); }
       out.sort((a, b) => String(b.creato).localeCompare(String(a.creato)));
       return J({ totale: m.size, utenti: out });
+    }
+    if (p === "admin-prova") {
+      // «giocatore di prova» (18/12/2026): sparisce da classifiche e statistiche; i dati restano.
+      if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
+      const id = await st.get("n:" + String(b.nick || "").trim().toLowerCase().replace(/^@/, "")), v = id && (await st.get("u:" + id));
+      if (!v) return J({ errore: "Giocatore non trovato." }, 404);
+      if (b.prova) v.prova = true; else delete v.prova;
+      await st.put("u:" + id, v);
+      this.cache?.clear(); invalida(st, "classifica");
+      return J({ ok: true, prova: !!v.prova });
     }
     if (p === "admin-rinomina" || p === "admin-blocca") {
       if (req.headers.get("x-admin") !== TOKEN) return J({ errore: "no" }, 403);
@@ -5316,7 +5327,7 @@ export class Utenti extends DurableObject {
         }
         const id = valori[i][0];
         const u = gruppo ? gruppo.get("u:"+id) : await st.get("u:"+id);
-        if (!u || u.bloccato) continue;
+        if (!u || u.bloccato || u.prova) continue;
         if (visibili++ < pagina.inizio) continue;
         const cn = gruppo ? gruppo.get("ucl:"+id) : await st.get("ucl:"+id);
         let sigla = "";
@@ -8471,16 +8482,16 @@ a.b{display:block;margin:14px 0;padding:16px;border-radius:14px;background:linea
       if (cosa === "segnalazione-chiudi" && req.method === "POST") return rac.fetch(new Request("https://x/api/segnalazioni", { method: "POST", body: await req.text() }));
       if ((cosa === "elimina-account" || cosa === "codice-password") && req.method === "POST") return ut.fetch(new Request("https://x/api/acc/admin-" + cosa, { method: "POST", body: await req.text(), headers: { "x-admin": TOKEN } }));
       if (cosa === "email-conferma") return ut.fetch(new Request("https://x/api/acc/admin-email-conferma", { method: "POST", body: req.method === "POST" ? await req.text() : "{}", headers: { "x-admin": TOKEN } }));
-      if ((cosa === "rinomina" || cosa === "blocca") && req.method === "POST") return ut.fetch(new Request("https://x/api/acc/admin-" + cosa, { method: "POST", body: await req.text(), headers: { "x-admin": TOKEN } }));
+      if ((cosa === "rinomina" || cosa === "blocca" || cosa === "prova") && req.method === "POST") return ut.fetch(new Request("https://x/api/acc/admin-" + cosa, { method: "POST", body: await req.text(), headers: { "x-admin": TOKEN } }));
       if (cosa === "cruscotto") {
         const s = await (await rac.fetch(new Request("https://x/api/statistiche"))).json();
         const u = await (await ut.fetch(new Request("https://x/api/acc/admin-elenco", { method: "POST", body: "{}", headers: { "x-admin": TOKEN } }))).json();
         const settimana = new Set(); let monete = 0, nuovi7 = 0;
         const limite = new Date(Date.now() - 7 * 86400000).toISOString();
-        for (const x of u.utenti) { if (x.app) monete += +x.app.monete || 0; if (String(x.creato) >= limite) nuovi7++; if (String(x.salvataggio) >= limite) settimana.add(x.nick); }
+        for (const x of u.utenti.filter((y) => !y.prova)) { if (x.app) monete += +x.app.monete || 0; if (String(x.creato) >= limite) nuovi7++; if (String(x.salvataggio) >= limite) settimana.add(x.nick); }
         // fasce d'età: solo conteggi (eco/eta.js)
         const eta = await ut.fetch(new Request("https://x/api/acc/admin-eta", { method: "POST", body: "{}", headers: { "x-admin": TOKEN } })).then((r) => r.json()).catch(() => null);
-        return J({ ...s, registrati: u.totale, nuovi7, attivi7: settimana.size, monete, eta });
+        return J({ ...s, registrati: u.totale - u.utenti.filter((y) => y.prova).length, nuovi7, attivi7: settimana.size, monete, eta });
       }
       if (cosa === "registro-backup") {
         const r = await ut.fetch(new Request("https://x/api/acc/admin-registro-backup",{headers:{"x-admin":TOKEN}}));
