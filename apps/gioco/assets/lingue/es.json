@@ -3251,5 +3251,10 @@
  "Giochi come @{nick}. Crea un account per salvare vittorie e classifica.": "Juegas como @{nick}. Crea una cuenta para guardar tus victorias y tu clasificación.",
  "Crea un account per salvare vittorie e classifica.": "Crea una cuenta para guardar tus victorias y tu clasificación.",
  "ospite": "invitado",
- "Sessione scaduta: riprova.": "Sesión caducada: inténtalo de nuevo."
+ "Sessione scaduta: riprova.": "Sesión caducada: inténtalo de nuevo.",
+ "Sfida del giorno": "Reto del día",
+ "Sfida del giorno risolta! +{n} monete": "¡Reto del día resuelto! +{n} monedas",
+ "Non è la parola giusta. Riprova!": "No es la palabra correcta. ¡Inténtalo de nuevo!",
+ "Scrivi la parola": "Escribe la palabra",
+ "Conferma (+{n} monete)": "Confirmar (+{n} monedas)"
 }

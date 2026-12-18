@@ -41,3 +41,35 @@ test('premio unico anche in parallelo e cambio alla mezzanotte romana',async()=>
   await st.put('cfg:sfida-giorno:v1',{attivo:false});
   assert.equal((await get()).status,404);
 });
+
+test('risposta senza accenti e altre parole vere con le stesse lettere',async()=>{
+  const {rispostaGiusta} = await import('../eco/sfide_giorno_5a.js');
+  const s = (soluzione, anche=[]) => ({soluzione, anche});
+  assert.equal(rispostaGiusta(s('étoile'),' Etoile '),true);
+  assert.equal(rispostaGiusta(s('straße'),'strasse'),true);
+  assert.equal(rispostaGiusta(s('lake',['leak']),'leak'),true);
+  assert.equal(rispostaGiusta(s('lake',['leak']),'laek'),false);
+  assert.equal(rispostaGiusta(s('lake'),null),false);
+  // ogni lingua: le alternative hanno le stesse lettere e la stessa prima lettera
+  for (const lingua of ['it','en','fr','es','de','pt-BR']) for (let n=0;n<60;n++) {
+    const sc = scegli(Date.UTC(2026,0,1+n,12),lingua);
+    for (const a of sc.anche) { assert.equal(a[0],sc.soluzione[0]); assert.deepEqual([...a].sort(),[...sc.soluzione].sort()); }
+  }
+});
+
+test('l\'app chiede la lingua delle lettere e risponde nella stessa',async()=>{
+  const a=crea(), st=a.U.ctx.storage;
+  a.orologio.ora=Date.parse('2026-12-19T10:00:00Z');
+  const {token,id}=await a.giocatore('AnagrammaFr',{monete:0});
+  await st.put('cfg:eco',{scritture:true});
+  const {j}=await a.chiama('/api/acc/sfida-giorno?lingua=fr',{token});
+  assert.equal(j.lingua,'fr');
+  const giusta=scegli(a.orologio.ora,'fr').soluzione;
+  const senzaAccenti=giusta.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+  const r=await a.chiama('/api/acc/sfida-giorno',{token,corpo:{giorno:j.giorno,lingua:j.lingua,risposta:senzaAccenti}});
+  assert.equal(r.j.corretta,true);
+  assert.equal(r.j.monete,10);
+  assert.equal((await st.get('eco:'+id)).monete,10);
+  await st.put('cfg:sfida-giorno:v1',{version:1,attivo:false});
+  assert.equal((await a.chiama('/api/acc/sfida-giorno?lingua=fr',{token})).status,404);
+});

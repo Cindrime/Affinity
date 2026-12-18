@@ -17,8 +17,18 @@ export function scegli(ora, lingua) {
   const lettere = [...soluzione];
   const resto = lettere.slice(1).sort();
   if (lettere[0]+resto.join('') === soluzione) resto.reverse();
-  return {soluzione, sfida:{giorno,lingua:dati.lingue[l],istruzioni:dati.istruzioni[l],
+  const anche = dati.anche?.[dati.lingue[l]]?.[soluzione] || [];
+  return {soluzione, anche, sfida:{giorno,lingua:dati.lingue[l],istruzioni:dati.istruzioni[l],
     lettere:lettere[0]+resto.join(''),monete:premio}};
+}
+
+// 18/12/2026: senza accenti e maiuscole («etoile» = «étoile»); valgono anche le altre parole vere con le
+// stesse lettere e la stessa prima lettera (es. «leak» per «lake», «cena» per «cane»), elencate in «anche».
+const pulisci = (x) => x.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ß/g,'ss');
+export function rispostaGiusta(scelta, risposta) {
+  if (typeof risposta !== 'string' || risposta.length > 64) return false;
+  const r = pulisci(risposta);
+  return [scelta.soluzione, ...scelta.anche].some(w => pulisci(w) === r);
 }
 
 export async function sfidaGiorno({st,uid,ora},metodo,b,lingua) {
@@ -32,8 +42,7 @@ export async function sfidaGiorno({st,uid,ora},metodo,b,lingua) {
     if (metodo === 'GET') return risposta({...sfida,ritirato:!!await tx.get('lk:'+chiave)});
     if (metodo !== 'POST') return risposta({},405);
     if (b.giorno !== sfida.giorno) return risposta({codice:'scaduta'},409);
-    if (typeof b.risposta !== 'string' || b.risposta.length > 64 ||
-        b.risposta.trim().normalize('NFC').toLowerCase() !== soluzione) return risposta({corretta:false});
+    if (!rispostaGiusta(scelta,b.risposta)) return risposta({corretta:false});
     if (!await scrittureAttive(tx)) return risposta({codice:'scritture_disabilitate'},503);
     const mov = await muoviTxn(tx,uid,{chiave,tipo:'sfida-giorno',monete:premio,rif:sfida.giorno},ora);
     return risposta({corretta:true,duplicato:mov.duplicato,monete:mov.duplicato ? 0 : mov.voce.monete});
