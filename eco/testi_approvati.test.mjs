@@ -124,3 +124,14 @@ test('Archivio editoriale in sei lingue, senza riattivare scarti o sostituire mo
   assert.equal(Object.keys(riservati).length,24);
   assert.equal(Object.keys(inattivi).length,12);
 });
+
+import attesa from './testi_da_confrontare.json' with {type:'json'};
+
+test('Le proposte storiche sono complete e separate dai cataloghi del gioco', () => {
+  assert.equal(Object.keys(attesa).length,68);
+  for (const [id,r] of Object.entries(attesa)) {
+    assert.ok(!enigmi.has(id) && !revisioni[id] && !riservati[id] && !inattivi[id],id);
+    assert.ok(r.lingue.it.accettate.map(normalizza).includes(normalizza(r.parola)),id+' '+r.parola);
+    for (const l of lingue) verifica(id+' '+l,r.lingue[l]);
+  }
+});
