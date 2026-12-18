@@ -323,16 +323,30 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
     final temi = _perTema.keys.toList();
     // il tema giusto e l'intruso: si sceglie l'intruso più lontano dal gruppo tra alcuni candidati
     _tema = temi[_rnd.nextInt(temi.length)];
-    final gruppo = ([..._perTema[_tema]!]..shuffle(_rnd)).take(4).toList();
+    // il gruppo: tra 6 parole del tema le 4 più legate tra loro, così nessuna sembra a sua volta l'intrusa
+    // (giro da giocatore nuovo 18/12/2026: «stazione» con camion, tram, autobus e l'intrusa «zebra»)
+    final pescate = ([..._perTema[_tema]!]..shuffle(_rnd)).take(6).toList();
+    double legame(String x, List<String> con) =>
+        con.where((y) => y != x).map((y) => _sim(g, x, y)).fold(0.0, (a, b) => a + b) / (con.length - 1);
+    while (pescate.length > 4) {
+      pescate.sort((a, b) => legame(a, pescate).compareTo(legame(b, pescate)));
+      pescate.removeAt(0);
+    }
+    final gruppo = pescate..shuffle(_rnd);
+    // un intruso non deve essere più vicino al gruppo di quanto lo sia la parola del gruppo meno legata
+    final sogliaGruppo = gruppo.map((x) => legame(x, gruppo)).reduce(math.min);
     // difficoltà crescente (dicembre 2026): all'inizio l'intruso più lontano dal gruppo,
     // poi via via uno più vicino, fino a quasi confondersi con gli altri nelle ultime manche
     final candidati = <(String, double)>[];
-    for (var k = 0; k < 8; k++) {
+    // 16 tentativi (erano 8): alcuni candidati ora si scartano perché troppo vicini al gruppo
+    for (var k = 0; k < 16; k++) {
       final altro = temi[_rnd.nextInt(temi.length)];
       if (altro == _tema) continue;
       final c = _perTema[altro]![_rnd.nextInt(_perTema[altro]!.length)];
       if (gruppo.contains(c) || candidati.any((x) => x.$1 == c)) continue;
-      candidati.add((c, gruppo.map((x) => _sim(g, x, c)).reduce((a, b) => a + b) / 4));
+      final vicinanza = gruppo.map((x) => _sim(g, x, c)).reduce((a, b) => a + b) / 4;
+      if (vicinanza >= sogliaGruppo) continue;
+      candidati.add((c, vicinanza));
     }
     candidati.sort((a, b) => a.$2.compareTo(b.$2));
     final livello = candidati.isEmpty ? 0 : ((candidati.length - 1) * _manche / 9).round().clamp(0, candidati.length - 1);

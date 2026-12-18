@@ -43,9 +43,10 @@ print(json.dumps(sorted(frasi_del_codice())))
           expect(t, t.toUpperCase(), reason: k);
         }
         if (k.contains('Daily')) expect(t, contains('Daily'), reason: k);
-        if (!k.startsWith('Sei Surrexi') &&
-            !RegExp('Mira|JSON', caseSensitive: false).hasMatch(k)) {
-          expect(t, isNot(matches(RegExp(r'\bSurrexi\b'))), reason: k);
+        // il nome si scrive come in italiano: «Surrexi» nelle frasi, «SURREXI» solo nelle scritte tutte maiuscole
+        // (18/12/2026: prima le traduzioni lo volevano sempre maiuscolo, diverso dall'italiano)
+        if (k.contains('Surrexi')) {
+          expect(t, isNot(matches(RegExp(r'\bSURREXI\b'))), reason: k);
         }
       }
     });
