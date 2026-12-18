@@ -1,3 +1,4 @@
+import {testoGioco} from "./eco/testi_approvati.js";
 import {sfidaGiorno} from "./eco/sfide_giorno_5a.js";
 import { pulisciListino } from "./eco/listino.js";
 import {rapportoAttivi} from "./eco/attivi_csv_5a.js";
@@ -1292,12 +1293,13 @@ export class Raccolta extends DurableObject {
     const st = this.ctx.storage, coda = [];
     for (const x of candidati) {
       if (usati.has(x)) continue;
-      const v = await st.get("q:" + String(+String(x).replace("aehtra-", "")).padStart(9, "0"));
+      const v = testoGioco(await st.get("q:" + String(+String(x).replace("aehtra-", "")).padStart(9, "0")));
       if (EcoR.completoIn6(v)) coda.push(x); // solo enigmi in tutte e 6 le lingue
     }
     if (coda.length >= 3) return coda;
     const m = await archivio.enigmi(), nuovi = [], vecchi = [], temaNuovi = [], temaVecchi = [], ris = await archivio.riservati();
-    for (const [, v] of m) {
+    for (const [, originale] of m) {
+      const v = testoGioco(originale);
       if (v.stato !== "ok" || usati.has(v.id) || coda.includes(v.id) || ris.has(v.id)) continue;
       if (!internazionale(v) || !EcoR.completoIn6(v)) continue; // il Daily è uguale in tutte le lingue (e c'è in tutte e 6)
       const pd = await st.get("pd:" + String(v.parola).toLowerCase()), giocato = pd && pd.g > 0;
@@ -1751,7 +1753,7 @@ export class Raccolta extends DurableObject {
         const m = await st.list({ prefix: "q:" }); const out = [];
         // gli enigmi tenuti da parte per i prossimi Daily (e quello di oggi) non si danno prima: così nessuno li ha già visti
         const riservati = new Set([...((await st.get("dyCoda")) || []), (await st.get("dy:" + oggiRoma())) || "", ...(await EcoR.idsRiservati(st))]);
-        for (const [, v] of m) if (v.stato === "ok" && !riservati.has(v.id)) { const { segnalati, storia, ...pulito } = v; out.push(pulito); }
+        for (const [, v] of m) if (v.stato === "ok" && !riservati.has(v.id)) { const { segnalati, storia, ...pulito } = v; out.push(testoGioco(pulito)); }
         return Response.json({ enigmi: out, versione: (await st.get("qVersione")) || 0 });
       }
       const tutti = qs.get("tutti") === "1"; // solo per il pod (la rotta esterna lo concede solo con il token)
@@ -1760,7 +1762,7 @@ export class Raccolta extends DurableObject {
       const out = []; let ult = da;
       // gli enigmi riservati alle espansioni non si distribuiscono gratis (il pod, con tutti=1, li vede come sempre)
       const ris = tutti ? new Set() : await EcoR.idsRiservati(st);
-      for (const [k, v] of m) { if (tutti || (v.stato === "ok" && !ris.has(v.id))) out.push(v); ult = +k.slice(2); }
+      for (const [k, v] of m) { if (tutti || (v.stato === "ok" && !ris.has(v.id))) out.push(tutti ? v : testoGioco(v)); ult = +k.slice(2); }
       // per le versioni vecchie dell'app: tutto ciò che non è approvato va tolto dal telefono
       const nonOk = [];
       if (!tutti) { const tuttiQ = await st.list({ prefix: "q:" }); for (const [, v] of tuttiQ) if (v.stato !== "ok" || ris.has(v.id)) nonOk.push(v.id); }
@@ -1926,16 +1928,17 @@ export class Raccolta extends DurableObject {
         let coda = await this.riempiCodaDaily(usati, tema, stato.get("dyCoda") || [], archivio);
         // la coda si riempie giorni prima: quando cambia il tema, si passa avanti un enigma del tema se c'è
         const delTema = [];
-        for (const c of coda) { const v = await st.get("q:" + String(+c.replace("aehtra-", "")).padStart(9, "0")); if (adattoAlTema(v, tema) && EcoR.completoIn6(v)) delTema.push(c); }
+        for (const c of coda) { const v = testoGioco(await st.get("q:" + String(+c.replace("aehtra-", "")).padStart(9, "0"))); if (adattoAlTema(v, tema) && EcoR.completoIn6(v)) delTema.push(c); }
         if (!delTema.length) {
           const ris = await archivio.riservati();
-          for (const [, v] of await archivio.enigmi()) {
+          for (const [, originale] of await archivio.enigmi()) {
+            const v = testoGioco(originale);
             if (v.stato === "ok" && !usati.has(v.id) && !coda.includes(v.id) && !ris.has(v.id) && internazionale(v) && EcoR.completoIn6(v) && adattoAlTema(v, tema)) { delTema.push(v.id); break; }
           }
         }
         coda = [...delTema, ...coda.filter((c) => !delTema.includes(c))];
         while (coda.length && !id) {
-          const c = coda.shift(), v = await st.get("q:" + String(+c.replace("aehtra-", "")).padStart(9, "0"));
+          const c = coda.shift(), v = testoGioco(await st.get("q:" + String(+c.replace("aehtra-", "")).padStart(9, "0")));
           // 6 lingue (7/12/2026): il Daily è la stessa parola per tutti, quindi serve in tutte le lingue
           if (v && v.stato === "ok" && EcoR.completoIn6(v)) id = c;
         }
@@ -1946,7 +1949,7 @@ export class Raccolta extends DurableObject {
       }
       let enigma = null;
       if (id) {
-        const kd = "q:" + String(+id.replace("aehtra-", "")).padStart(9, "0"), v = await st.get(kd);
+        const kd = "q:" + String(+id.replace("aehtra-", "")).padStart(9, "0"), v = testoGioco(await st.get(kd));
         // «Perché questi indizi?»: se il Daily non ha ancora le spiegazioni, le scrive Workers AI una volta sola
         // Cervello unico: le scrive Mira; se era spenta si riprova dopo un'ora
         if (v && EcoR.completoIn6(v) && !Array.isArray(v.spiegazioni) && Array.isArray(v.indizi) && Date.now() - (+v.spiegazioniTentate || 0) > 3600000) {
@@ -1973,7 +1976,7 @@ export class Raccolta extends DurableObject {
       for (const g of giorni) { const id = ids.get("dy:" + g); if (id) chiavi[g] = "q:" + String(+String(id).replace("aehtra-", "")).padStart(9, "0"); }
       const enigmi = Object.keys(chiavi).length ? await st.get(Object.values(chiavi)) : new Map(), out = [];
       for (const g of giorni) {
-        const v = chiavi[g] && enigmi.get(chiavi[g]);
+        const v = testoGioco(chiavi[g] && enigmi.get(chiavi[g]));
         if (!v || !EcoR.completoIn6(v)) continue; // quel giorno le app usano il Daily del catalogo
         const { segnalati, storia, ...pulito } = v;
         out.push({ giorno: g, enigma: { ...pulito, daily: true } });
@@ -1987,7 +1990,7 @@ export class Raccolta extends DurableObject {
       if (!/^(@[a-z0-9_.]{3,16}|ospite:[a-z0-9-]{8,40})$/.test(chi)) return Response.json({ errore: "chi" }, { status: 400 });
       const k = "de:" + g + ":" + chi, prima = await st.get(k), idDy = await st.get("dy:" + g);
       // se il Daily di Surrexi di oggi non è in 6 lingue, le app giocano quello del catalogo: niente controllo sull'id
-      const vDy = idDy ? await st.get("q:" + String(+String(idDy).replace("aehtra-", "")).padStart(9, "0")) : null;
+      const vDy = testoGioco(idDy ? await st.get("q:" + String(+String(idDy).replace("aehtra-", "")).padStart(9, "0")) : null);
       const idOggi = vDy && EcoR.completoIn6(vDy) ? idDy : null;
       const risolta = !!b.risolta, indizi = Math.floor(+b.indizi || 0), tent = Math.floor(+b.tentativi || 0), sec = Math.floor(+b.secondi || 0);
       let sospetto = "";

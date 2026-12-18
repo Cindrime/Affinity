@@ -1,3 +1,4 @@
+import {testoGioco} from "./testi_approvati.js";
 import * as Interruttori from "./interruttori.js";
 import { applicaRevisione, enigmi as base, soluzioneClassica, percorsi, internazionale } from './percorsi.js';
 import * as Avventure from './avventure.js';
@@ -495,7 +496,7 @@ export async function rotte(rac, pth, req, token, ora) {
     case "espansione": { const s = await scheda(st, u.searchParams.get("id") || ""); return R(s ? { vista: s.vista } : { errore: "non trovato", status: 404 }); }
     case "espansione-contenuto": { const c = await contenuto(st, u.searchParams.get("id") || ""); return R(c || { errore: "non trovato", status: 404 }); }
     case "risposta": {
-      const v = await st.get(chiaveQ(u.searchParams.get("id") || ""));
+      const v = testoGioco(await st.get(chiaveQ(u.searchParams.get("id") || "")));
       return R(v ? { forme: [v.parola, ...(Array.isArray(v.forme) ? v.forme : [])], ...(v.lingue ? { lingue: v.lingue } : {}) } : { forme: [] });
     }
     // Duelli in più lingue (7/12/2026): enigmi approvati, internazionali e completi in tutte e 6 le lingue.
@@ -504,7 +505,8 @@ export async function rotte(rac, pth, req, token, ora) {
       const riservati = new Set([...((await st.get("dyCoda")) || []), ...(await idsRiservati(st))]);
       const paroleCatalogo = new Set([...base.values()].map((e) => e.parola));
       const out = [];
-      for (const [, v] of await st.list({ prefix: "q:" })) {
+      for (const [, originale] of await st.list({ prefix: "q:" })) {
+        const v = testoGioco(originale);
         // se la parola c'è già nel catalogo dell'app vale quella (già tradotta): niente doppioni
         if (!enigmaValido(v) || riservati.has(v.id) || !internazionale(v) || !completoIn6(v) || paroleCatalogo.has(String(v.parola).trim().toLowerCase())) continue;
         out.push({ id: v.id, parola: v.parola, forme: Array.isArray(v.forme) ? v.forme : [], indizi: v.indizi.slice(0, 5), difficolta: v.difficolta || "normal",
