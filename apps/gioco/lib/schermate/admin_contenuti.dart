@@ -431,7 +431,7 @@ class _EditorPaginaState extends State<_EditorPagina> {
 /// Le sezioni ordinabili: chiave della regola → nome, e per ognuna le voci (nome nel codice → nome comprensibile).
 const sezioniOrdinabili = <String, (String, Map<String, String>)>{
   'home_sopra': ('Home · riquadri sopra i pulsanti grandi', {
-    'avvisi': 'Avvisi del pannello', 'frase': 'Frase del giorno', 'parola': 'Parola della settimana', 'consigliato': 'Enigma consigliato'}),
+    'avvisi': 'Avvisi del pannello', 'frase': 'Frase del giorno', 'parola': 'Parola della settimana', 'sfida': 'Sfida del giorno (anagramma)', 'consigliato': 'Enigma consigliato'}),
   'home_sotto': ('Home · riquadri sotto i pulsanti grandi', {'eventi': 'Eventi in corso'}),
   'menu': ('Menu della Home (tre righe in alto)', {
     'posta': 'Posta', 'profilo': 'Profilo', 'ruota': 'Ruota delle stelle', 'classifica': 'Classifica', 'amici': 'Amici',
