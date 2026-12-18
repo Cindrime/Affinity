@@ -187,3 +187,23 @@ test("imbuto: impronte dei telefoni cancellate dopo 90 giorni senza attività (p
   await recupera(st, 10, adesso);
   assert.equal(await st.get("imbPulito"), "2027-04-01");
 });
+
+test("le prove automatiche (Chrome di test, localhost, «AllusiveProva») non entrano nell'imbuto", async () => {
+  const a = crea();
+  const capo = await a.giocatore("capo", { admin: true });
+  const ev = (d) => [{ tipo: "avvio", primo: true, dispositivo: d, quando: giorniFa(1) }, { tipo: "partita", risolta: true, dispositivo: d, quando: giorniFa(1) }];
+  const uaChrome = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0 Safari/537.36";
+  for (const [d, intestazioni] of [
+    ["web-1-1", { "user-agent": uaChrome }],
+    ["web-2-2", { origin: "http://127.0.0.1:8788" }],
+    ["web-3-3", { "user-agent": "Mozilla/5.0 Firefox/130 AllusiveProva" }],
+  ]) {
+    const r = await a.chiama("/api/fb/eventi", { corpo: ev(d), intestazioni });
+    assert.equal(r.j.prova, true, d);
+  }
+  await a.chiama("/api/fb/eventi", { corpo: ev("web-4-4"), intestazioni: { "user-agent": "Mozilla/5.0 (iPhone) Safari/604.1" } });
+  const r = await a.chiama("/api/gestione/imbuto", { token: capo.token });
+  const g = r.j.righe.find((x) => x.giorno === giornoRoma(Date.parse(giorniFa(1))));
+  assert.equal(g.inst, 1);
+  assert.equal(g.web, 1);
+});

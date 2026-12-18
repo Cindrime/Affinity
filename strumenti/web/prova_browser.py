@@ -3,7 +3,17 @@ import argparse
 import json
 from time import monotonic
 from pathlib import Path
+import re
 from playwright.sync_api import sync_playwright
+
+
+def segna_prova(context):
+    """Marca ogni richiesta al server con «AllusiveProva» nello user-agent: il server non conta le prove nelle statistiche."""
+    def passa(route):
+        h = dict(route.request.headers)
+        h["user-agent"] = (h.get("user-agent", "") + " AllusiveProva").strip()
+        route.continue_(headers=h)
+    context.route(re.compile(r".*/api/.*"), passa)
 
 parser = argparse.ArgumentParser()
 parser.add_argument("url")
@@ -42,6 +52,7 @@ with sync_playwright() as pw:
                 opzioni.update(user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 "
                                "(KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1")
             context = browser.new_context(**opzioni)
+            segna_prova(context)
             if telefono:
                 # Flutter riconosce l'iPhone da navigator.platform, che l'emulazione di Chromium lascia «Linux»
                 context.add_init_script("Object.defineProperty(Navigator.prototype, 'platform', {get: () => 'iPhone'})")
@@ -80,6 +91,7 @@ with sync_playwright() as pw:
             context.close()
         # Un ospite che riapre il vecchio sito ritrova il salvataggio IndexedDB.
         context = browser.new_context(locale="it-IT")
+        segna_prova(context)
         page = context.new_page()
         page.goto(args.url.rstrip("/") + "/gioco/manifest.json")
         page.evaluate("""() => new Promise((ok, no) => {
