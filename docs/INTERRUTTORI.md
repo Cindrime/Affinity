@@ -102,7 +102,7 @@ La tabella riporta una riga per identificativo di [eco/interruttori.js](../eco/i
 | regioni | eventi | acceso | Filtra i punteggi per fascia di fuso dichiarata durante la sessione. |
 | fasce | eventi | spento | Chi gioca dalle Americhe vede le qualificazioni nelle fasce Est, Ovest e Sud invece che all'ora di Roma. |
 | posta-programmata | eventi | acceso | Consegna i messaggi programmati senza premi alla prima apertura della posta. |
-| annuncio-giorno | eventi | spento | Rende disponibile in Home il messaggio nelle date scelte. |
+| annuncio-giorno | eventi | spento | Non arriva al gioco: l'app non lo legge. Per i messaggi in Home usa «Avvisi in Home» (Allusive dal server). |
 | eventi | eventi | spento | Mostra ai giocatori gli eventi programmati (ognuno va anche acceso nel calendario). |
 | badge | eventi | spento | Il server assegna da solo i badge (podi, tornei vinti, traguardi) quando si raggiungono. |
 | sfida-diretta | eventi | spento | Chi apre un link di sfida da ospite gioca subito l'enigma, senza l'introduzione. |
