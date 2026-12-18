@@ -44,7 +44,7 @@ class _Particelle extends StatefulWidget {
 
 class _ParticelleState extends State<_Particelle> {
   // un ciclo ogni 24 secondi; ogni particella fa 1, 2 o 3 discese per ciclo, così il giro si richiude senza salti
-  late final CicloRitmo _a = CicloRitmo(24, fpsMassimi: 20);
+  late final CicloRitmo _a = CicloRitmo(24, fpsMassimi: 15);
 
   @override
   void initState() {
@@ -59,7 +59,8 @@ class _ParticelleState extends State<_Particelle> {
   }
 
   void _sincronizza() {
-    _a.fpsMassimi = widget.qualita.index >= QualitaVfx.ultra.index ? 30 : 20;
+    // 16/12/2026: 15 disegni al secondo in Standard (prima 20): la neve scende piano, a vista è uguale
+    _a.fpsMassimi = widget.qualita.index >= QualitaVfx.ultra.index ? 30 : 15;
     if (widget.ferma) {
       _a.stop();
     } else if (!_a.isAnimating) {
