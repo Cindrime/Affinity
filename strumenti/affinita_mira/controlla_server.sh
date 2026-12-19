@@ -39,3 +39,13 @@ print('  versione',e['versione'],'(file',d['versione']+')','legami server',len(r
 done
 echo "== scala e tetto per lingua (italiano 0 = niente vecchio motore)"
 for l in it en de; do python3 -c "import json;d=json.load(open('/tmp/$l.json'));print('$l', d['versione'], d['scala'], d['tetto'])" 2>/dev/null; done
+echo "== tempi di risposta (20/12: parole lente nell'Enigma del club) — 5 richieste ciascuna"
+for b in https://cindrime.eu https://affinity.sascau1607.workers.dev; do
+  curl -s -m 15 -o /tmp/d.json -w "$b disponibilita HTTP %{http_code} in %{time_total}s: " "$b/api/affinita/disponibilita"; cat /tmp/d.json; echo
+  for x in it/aehtra-796 it/gen-8107c3ece10fdb221371; do
+    for i in 1 2 3 4 5; do
+      curl -s --compressed -m 15 -o /tmp/e.json -w "$b $x HTTP %{http_code} %{size_download} byte in %{time_total}s  " "$b/api/affinita/mira/${x%%/*}/enigma/${x#*/}"
+      head -c 90 /tmp/e.json | tr -d '\n'; echo
+    done
+  done
+done
