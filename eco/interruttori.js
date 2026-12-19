@@ -51,6 +51,11 @@ export const INTERRUTTORI = [
   { id: "export-cataloghi", sezione: "tecnico", nome: "Esporta cataloghi", cosa: "Permette agli admin di scaricare i tredici cataloghi di base del pannello.", dove: "utenti", chiave: "cfg:export-cataloghi:v1", campo: "attivo", base:{version:1}, predefinito:true },
   { id: "coerenza-monete", sezione: "giocatori", nome: "Controllo saldi monete", cosa: "Mostra agli amministratori le differenze tra saldo e movimenti senza correggerle.", dove: "utenti", chiave: "cfg:coerenza-monete:v1", campo: "attivo", base: { version: 1 }, predefinito: true, delicato: true },
   // ---------------------------------------------------------------- modalità (carte di modalita_hub.dart)
+  carta("bivio", "Il bivio", "Tra i minigiochi, indovina partendo da un indizio condiviso e scegli quali piste seguire."),
+  carta("testimone_bugiardo", "Il testimone bugiardo", "Casi speciali in Detective. Ricostruisci la parola e identifica chi mente."),
+  carta("intesa_2v2", "Intesa · 2 contro 2", "Permette di creare stanze con indizi diversi per i due compagni e un suggerimento a testa per round."),
+  carta("bluff_battaglia", "Bluff · Battaglia", "Permette di creare battaglie con dichiarazione segreta, rischio e risposta finale."),
+  carta("daily_ieri", "Il Daily di ieri", "Mostra in Archivio le piste più comuni dopo la partita. Raccoglie solo tentativi del catalogo per statistiche aggregate degli account."),
   carta("detective", "Detective", "Carta «Detective»: i gialli di Surrexi."),
   carta("avventura", "Avventura", "Carta «Avventura»: mondi e costellazioni."),
   carta("categorie", "Categorie", "Carta «Categorie» in «Altri modi di giocare»."),

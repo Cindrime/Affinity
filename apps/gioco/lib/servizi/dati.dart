@@ -26,6 +26,7 @@ import 'effetti.dart';
 import 'qualita_vfx.dart';
 import 'widget_home.dart';
 import 'aspetto_remoto.dart';
+import 'daily_ieri.dart';
 import 'cornici_speciali.dart';
 import 'notifiche.dart';
 import 'serie.dart';
@@ -1377,6 +1378,10 @@ class Gioco {
         '/api/daily/esito',
         {
           'dispositivo': dispositivo,
+          if (account.registrato && AspettoRemoto.funzione('daily_ieri')) ...{
+            'lingua': catalogo.lingua,
+            'piste': pisteDaily(p, catalogo),
+          },
           'enigma': p.enigma.id,
           'risolta': p.risolta,
           'indizi': p.indiziUsati,
@@ -1814,6 +1819,10 @@ class Gioco {
 
   /// Salva i progressi e manda al server il feedback della partita (per far crescere Surrexi).
   Future<Ricompensa> fine(Partita p, {bool avventura = false}) async {
+    if (p.modo == Modo.daily && AspettoRemoto.funzione('daily_ieri')) {
+      // Un confronto personale resta sul dispositivo, separato per profilo.
+      unawaited(ricordaPiste(prefs, Progressi.giorno(oggiDaily), p, catalogo));
+    }
     progressi.segnaGiocato(p.enigma.id);
     progressi.storico = [
       {

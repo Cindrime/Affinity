@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 import 'dart:async' show unawaited;
 import '../servizi/dati.dart';
+import '../servizi/aspetto_remoto.dart';
+import '../widget/daily_ieri.dart';
 import '../servizi/serie.dart';
 import '../tema.dart';
 import 'partita.dart';
@@ -136,6 +138,9 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
             ),
           ])),
         )),
+        if (giorni != null && giorni.isNotEmpty && pr.dailyGiocato(giorni.first.$1) &&
+            AspettoRemoto.funzione('daily_ieri'))
+          SliverToBoxAdapter(child: DailyIeri(gioco: g, giorno: giorni.first.$1, enigma: giorni.first.$2)),
         if (giorni == null)
           const SliverToBoxAdapter(child: Center(child: AttesaCeleste(lato: 36, colore: kOroChiaro)))
         else if (giorni.isEmpty)
