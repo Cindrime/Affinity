@@ -9,6 +9,7 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 FRASI = json.load(open(os.path.join(QUI, "frasi.json"), encoding="utf-8"))
 USCITA = os.environ.get("USCITA", "/tmp/voci")
 os.makedirs(USCITA, exist_ok=True)
+SOLO = {int(x) for x in os.environ.get("SOLO", "").split(",") if x}  # per i modelli lenti: solo alcune frasi
 
 
 def salva(voce, n, audio, sr, secondi):
@@ -26,12 +27,26 @@ def salva(voce, n, audio, sr, secondi):
         print(f"VOCE|{voce}|{n}|{i}|{len(pezzi)}|{p}", flush=True)
 
 
+def campione_mira():
+    """Scarica dal sito il campione della voce v2 di Mira (rif.wav) e ne torna il testo."""
+    import urllib.request
+    ua = {"user-agent": "Mozilla/5.0 (X11; Linux x86_64) VociProva/1.0"}
+    for v in (2, 1):
+        try:
+            j = json.loads(urllib.request.urlopen(urllib.request.Request(f"https://cindrime.eu/api/aehtra/voce-campione?v={v}", headers=ua), timeout=60).read())
+            if j.get("wav"):
+                open("rif.wav", "wb").write(base64.b64decode(j["wav"]))
+                return j["testo"]
+        except Exception as e:
+            print("campione", v, e)
+
+
 def gira(voce, genera, lingue=("it", "en")):
     """genera(testo, lingua) -> (audio, sr). La prima frase scalda il modello."""
     print(f"INIZIO|{voce}|cpu={os.cpu_count()}", flush=True)
     genera("Ciao.", "it")
     for n, (lingua, testo) in enumerate(FRASI, 1):
-        if lingua not in lingue:
+        if lingua not in lingue or (SOLO and n not in SOLO):
             continue
         t = time.time()
         try:

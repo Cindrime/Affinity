@@ -11,26 +11,24 @@ permissions:
 jobs:
   voce:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     strategy:
       fail-fast: false
       matrix:
         include:
-          - nome: kokoro
-            pacchetti: kokoro-onnx soundfile
-            comando: python strumenti/voci_prova/voce_kokoro.py if_sara im_nicola af_heart
-          - nome: piper
-            pacchetti: piper-tts soundfile huggingface_hub
-            comando: python strumenti/voci_prova/voce_piper.py
-          - nome: qwen3-17
-            pacchetti: qwen-tts soundfile
-            comando: python strumenti/voci_prova/voce_qwen3.py 1.7B
-          - nome: qwen3-06
-            pacchetti: qwen-tts soundfile
-            comando: python strumenti/voci_prova/voce_qwen3.py 0.6B
-          - nome: chatterbox
-            pacchetti: chatterbox-tts soundfile
-            comando: python strumenti/voci_prova/voce_chatterbox.py
+          - nome: zonos3
+            pacchetti: git+https://github.com/huggingface/transformers zyphra-textnorm soundfile safetensors librosa
+            comando: python strumenti/voci_prova/voce_zonos3.py
+          - nome: voxcpm2
+            pacchetti: voxcpm soundfile
+            comando: SOLO=1,2,5,7,9 python strumenti/voci_prova/voce_voxcpm2.py
+          - nome: libra
+            pacchetti: '"libra-tts[onnx] @ https://github.com/ekambrar100/Libra-TTS/archive/refs/heads/main.zip" soundfile'
+            comando: python strumenti/voci_prova/voce_libra.py
+          - nome: pocket
+            pacchetti: pocket-tts soundfile
+            comando: python strumenti/voci_prova/voce_pocket.py
+          # già registrate il 19/12: kokoro, piper, qwen3 1.7B e 0.6B, chatterbox
     name: ${{ matrix.nome }}
     steps:
       - uses: actions/checkout@v4
