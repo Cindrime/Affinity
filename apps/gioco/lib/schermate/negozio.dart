@@ -426,7 +426,13 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
               child: Row(children: [
                 for (final (i, nome) in [tr('Vetrina'), tr('Aiuti'), tr('Aspetto'), if (_guadagni) plusDisponibile ? tr('Monete e Plus') : tr('Monete') else if (plusDisponibile && serviziSurrexi.value.plus == 'monete') tr('Plus')].indexed)
                   Padding(padding: const EdgeInsets.only(right: 6), child: ChoiceChip(
-                    selected: _reparto == i, label: Text(nome, style: const TextStyle(fontFamily: 'AffinitySans')), onSelected: (_) => setState(() => _reparto = i))),
+                    selected: _reparto == i,
+                    showCheckmark: false,
+                    selectedColor: kOroChiaro,
+                    side: BorderSide(color: _reparto == i ? kOro : kBordoTasto),
+                    label: Text(nome, style: TextStyle(fontFamily: 'AffinitySans', fontWeight: FontWeight.w600,
+                        color: _reparto == i ? kInchiostro : kTesto)),
+                    onSelected: (_) => setState(() => _reparto = i))),
               ])),
             Expanded(
               child: ListView(key: PageStorageKey(_reparto), padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
@@ -615,7 +621,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                     )),
                 _sezione(tr('Cornici avatar')),
                 GridView.count(
-                  crossAxisCount: LarghezzaPc.colonne(context, 3),
+                  crossAxisCount: colonneVetrina(context),
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   mainAxisSpacing: 10,
@@ -757,7 +763,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                     physics: const NeverScrollableScrollPhysics(),
                     mainAxisSpacing: 10,
                     crossAxisSpacing: 10,
-                    mainAxisExtent: 195 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0),
+                    mainAxisExtent: 222 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0),
                     children: [
                       for (final p in Acquisti.pacchetti)
                         _CartaPacchetto(p: p, prezzoStore: g.acquistiPlus.prezzoPacchetto(p.id), onTap: () => _compra(p)),
@@ -860,7 +866,7 @@ class _CartaPacchetto extends StatelessWidget {
               height: 18,
               child: p.etichetta == null
                   ? null
-                  : Text(p.etichetta!.toUpperCase(), style: const TextStyle(color: kCiano, fontSize: Scala.minima, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
+                  : FittedBox(fit: BoxFit.scaleDown, child: Text(p.etichetta!.toUpperCase(), style: const TextStyle(color: kCiano, fontSize: Scala.minima, letterSpacing: 1.5, fontWeight: FontWeight.w700))),
             ),
             const Spacer(),
             // grafica nuova: sacchetti e scrigni di monete dipinti, più ricchi a ogni pacchetto
@@ -871,9 +877,9 @@ class _CartaPacchetto extends StatelessWidget {
             else
               const SizedBox.square(dimension: 40, child: CustomPaint(painter: MonetaCosmica())),
             const SizedBox(height: 4),
-            Text(Lingua.numero(p.monete), style: serif(24, spacing: 0)),
-            Text(p.bonus > 0 ? tr('+{bonus} in regalo', {'bonus': Lingua.numero(p.bonus)}) : tr('monete'),
-                style: const TextStyle(color: kSmorto, fontSize: 12)),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(Lingua.numero(p.monete), style: serif(24, spacing: 0))),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(p.bonus > 0 ? tr('+{bonus} in regalo', {'bonus': Lingua.numero(p.bonus)}) : tr('monete'),
+                style: const TextStyle(color: kSmorto, fontSize: 12))),
             const Spacer(),
             PulsanteOro(prezzoStore ?? tr('Presto'), altezza: 36, dimensione: 15, onTap: onTap),
           ]),
@@ -917,27 +923,17 @@ class _Oggetto extends StatelessWidget {
           child: Container(
             width: 108,
             padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1B1738),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: attivo ? kOro : (coloreRarita ?? const Color(0xFF3F3578)).withValues(alpha: attivo ? 1 : .55)),
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [(coloreRarita ?? kViola).withValues(alpha: .33), const Color(0xFF231940)],
-              ),
-            ),
+            decoration: tecaVetrina(coloreRarita ?? kViola, attivo),
             child: Column(children: [
-              anteprima,
-              const Spacer(),
+              Expanded(child: FittedBox(fit: BoxFit.scaleDown, child: anteprima)),
               if (rarita != null)
                 FittedBox(fit: BoxFit.scaleDown, child: Text(tr(rarita!).toUpperCase(), maxLines: 1,
                     style: TextStyle(color: coloreRarita, fontSize: Scala.minima, letterSpacing: 1.2, fontWeight: FontWeight.w800))),
-              Text(nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 13)),
+              Text(nome, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 13)),
               const SizedBox(height: 4),
-              prezzo
+              FittedBox(fit: BoxFit.scaleDown, child: prezzo
                   ? Monete(int.tryParse(stato) ?? 0, dimensione: 13)
-                  : Text(stato, style: TextStyle(color: attivo ? kOro : kCiano, fontSize: 13, fontWeight: FontWeight.w600)),
+                  : Text(stato, style: TextStyle(color: attivo ? kOro : kCiano, fontSize: 13, fontWeight: FontWeight.w600))),
             ]),
           ),
         ),
@@ -958,9 +954,9 @@ class Intestazione extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop(),
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: kOroChiaro, size: 19)),
         Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 8),
-          child: ParoleIntere(titolo, righe: 2, allineamento: TextAlign.start,
-            stile: serif(21, spacing: .025)))),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Semantics(header: true, child: ParoleIntere(titolo, righe: 2, allineamento: TextAlign.start,
+            stile: serif(21, spacing: .025))))),
+        Padding(padding: EdgeInsets.symmetric(horizontal: MediaQuery.sizeOf(context).width < 360 ? 4 : 12),
           child: Tooltip(
             message: trN(gioco.progressi.monete, '{n} moneta', '{n} monete'),
             child: ExcludeSemantics(child: ConstrainedBox(

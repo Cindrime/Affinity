@@ -36,30 +36,40 @@ class _Indizio extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 2),
     child: Material(
-      color: recente ? const Color(0xFF25395B) : const Color(0xFF191D32),
+      color: recente ? const Color(0xFF172A49) : const Color(0xFF191D32),
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10),
-        side: BorderSide(color: recente ? kCiano : const Color(0x554D587B),
-          width: recente ? 1.2 : .7)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: recente ? const Color(0xAD82E4EE) : const Color(0x775E6782))),
       child: Semantics(
         label: extra ? tr('Indizio extra {numero}', {'numero': numero}) : tr('Indizio {numero}', {'numero': numero}),
         hint: onVoto == null ? null : tr('Tocca per leggere e valutare'),
         child: InkWell(
           onTap: onVoto == null ? null : () => _valuta(context),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 9),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(width: 25, child: Text(extra ? '+' : numero.toString().padLeft(2, '0'),
-                style: const TextStyle(color: kCiano, fontWeight: FontWeight.w800, fontSize: 13, height: 1.4))),
+              // Il lettore vocale ha già ricevuto il numero nel titolo.
+              ExcludeSemantics(child: Container(
+                width: 26, height: 22,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: recente ? const Color(0xFF254664) : const Color(0xFF29314B),
+                  borderRadius: BorderRadius.circular(7),
+                ),
+                child: FittedBox(fit: BoxFit.scaleDown,
+                  child: Text(extra ? '+' : numero.toString().padLeft(2, '0'),
+                    style: const TextStyle(color: kCiano, fontWeight: FontWeight.w800, fontSize: 13))),
+              )),
+              const SizedBox(width: 8),
               Expanded(child: Text(testo, style: TextStyle(
-                fontSize: 14.5, height: 1.35,
-                color: recente ? kTesto : const Color(0xFFDAD4EE),
+                fontSize: 16, height: 1.34,
+                color: recente ? Colors.white : const Color(0xFFE2E2F2),
                 fontWeight: recente ? FontWeight.w600 : FontWeight.w400))),
               if (onVoto != null) ...[
                 const SizedBox(width: 6),
                 Icon(voto == true ? Icons.thumb_up_alt_rounded
                   : voto == false ? Icons.thumb_down_alt_rounded : Icons.more_horiz_rounded,
-                  size: 16, color: voto == null ? kSmorto : kCiano),
+                  size: 21, color: voto == null ? kSmorto : kCiano),
               ],
             ]),
           ),

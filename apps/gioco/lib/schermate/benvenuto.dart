@@ -270,9 +270,23 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
     return Semantics(
       image: true, label: tr('Allusive'), excludeSemantics: true,
       child: Column(children: [
-        MarchioAffinity(altezza: compatto ? 58 : 86),
+        DecoratedBox(
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(color: Color(0x630D0F2B), spreadRadius: 28, blurRadius: 34),
+              BoxShadow(color: Color(0x4FFFD276), spreadRadius: 2, blurRadius: 22),
+            ],
+          ),
+          child: MarchioAffinity(altezza: compatto ? 58 : 92),
+        ),
         SizedBox(height: compatto ? 8 : 14),
-        MarchioAffinity(altezza: compatto ? 27 : 34, scritta: true),
+        DecoratedBox(
+          decoration: const BoxDecoration(
+            boxShadow: [BoxShadow(color: Color(0xAF0A0B1E), spreadRadius: 7, blurRadius: 15)],
+          ),
+          child: MarchioAffinity(altezza: compatto ? 28 : 38, scritta: true),
+        ),
       ]),
     );
   }
@@ -295,7 +309,8 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         style: TextButton.styleFrom(
           foregroundColor: const Color(0xFF23172A),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          minimumSize: const Size(0, 64),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         ),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           if (_occupato)
@@ -316,7 +331,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
     final accesso = Navigator.canPop(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Semantics(header: true, child: Text(accesso ? tr('Benvenuto') : tr('Indovina la parola'),
-            textAlign: TextAlign.center, style: serif(26))),
+            textAlign: TextAlign.center, style: serif(27, weight: FontWeight.w700))),
         const SizedBox(height: 6),
         Text(
           accesso
@@ -330,7 +345,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
           _gioca(),
           const SizedBox(height: 10),
           Text(kIsWeb ? tr('Da ospite i progressi si salvano in questo browser.') : tr('Da ospite i progressi restano solo su questo telefono.'),
-              textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 12.5)),
+              textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFDED8F2), fontSize: 13, height: 1.3)),
           const Divider(height: 28, color: Color(0x4DE9C88D)),
         ],
         AvvisoGenitori(prefs: g.prefs),

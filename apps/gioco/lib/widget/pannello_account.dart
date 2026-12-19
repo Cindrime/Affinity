@@ -162,12 +162,18 @@ class _PannelloAccountState extends State<PannelloAccount> {
         child: Row(children: [
           Icon(icona, color: kViola, size: 18),
           const SizedBox(width: 10),
-          Text(etichetta, style: const TextStyle(color: kSmorto, fontSize: 13.5)),
-          const Spacer(),
-          Flexible(
-            child: Text(valore,
-                textAlign: TextAlign.right, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 13.5)),
-          ),
+          Expanded(child: LayoutBuilder(builder: (context, box) {
+            final titolo = Text(etichetta, style: const TextStyle(color: kSmorto, fontSize: 13.5));
+            final stretto = box.maxWidth < MediaQuery.textScalerOf(context).scale(340);
+            final dato = Text(valore, textAlign: stretto ? TextAlign.start : TextAlign.end,
+                style: const TextStyle(color: kTesto, fontSize: 14, fontWeight: FontWeight.w600));
+            if (stretto) {
+              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                titolo, if (valore.isNotEmpty) dato,
+              ]);
+            }
+            return Row(children: [Expanded(child: titolo), const SizedBox(width: 8), Expanded(child: dato)]);
+          })),
         ]),
       );
 

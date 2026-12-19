@@ -54,11 +54,13 @@ class _EffettoVittoriaAnimatoState extends State<EffettoVittoriaAnimato> with Si
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return const SizedBox.shrink();
-    return IgnorePointer(
+    if ((MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false)) return const SizedBox.shrink();
+    return IgnorePointer(child: RepaintBoundary(
       child: AnimatedBuilder(
         animation: _a,
         builder: (_, __) {
+          if (_a.isCompleted) return const SizedBox.shrink();
           final scintille = CustomPaint(painter: _Pittore(_s, _a.value, widget.colore, widget.motivo, widget.centroY), size: Size.infinite);
           // grafica nuova: alone dorato ed esplosione di stelle dipinti, sotto le scintille (solo se ci sono nella build)
           if (_alone == null && _esplosione == null) return scintille;
@@ -68,19 +70,19 @@ class _EffettoVittoriaAnimatoState extends State<EffettoVittoriaAnimato> with Si
             final lato = math.min(box.maxWidth, box.maxHeight) * .78;
             return Stack(fit: StackFit.expand, children: [
               if (_esplosione case final e?)
-                Align(alignment: centro, child: Opacity(opacity: (1 - t).clamp(0, 1).toDouble(),
+                Align(alignment: centro, child: Opacity(opacity: .58 * (1 - t),
                   child: Transform.scale(scale: .35 + Curves.easeOutCubic.transform(t) * 1.05,
-                    child: Image.asset(e, width: lato, height: lato, gaplessPlayback: true)))),
+                    child: Image.asset(e, width: lato, height: lato, excludeFromSemantics: true, gaplessPlayback: true)))),
               if (_alone case final a?)
-                Align(alignment: centro, child: Opacity(opacity: (t < .2 ? t / .2 : 1 - (t - .2) / .8).clamp(0, 1).toDouble(),
+                Align(alignment: centro, child: Opacity(opacity: .45 * (t < .2 ? t / .2 : 1 - (t - .2) / .8).clamp(0, 1).toDouble(),
                   child: Transform.rotate(angle: t * .6,
-                    child: Image.asset(a, width: lato * .8, height: lato * .8, gaplessPlayback: true)))),
+                    child: Image.asset(a, width: lato * .8, height: lato * .8, excludeFromSemantics: true, gaplessPlayback: true)))),
               scintille,
             ]);
           });
         },
       ),
-    );
+    ));
   }
 }
 

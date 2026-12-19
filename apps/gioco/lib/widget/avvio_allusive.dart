@@ -54,6 +54,7 @@ class _AvvioAllusiveState extends State<AvvioAllusive> with SingleTickerProvider
   Widget build(BuildContext context) {
     final conSfondo = GraficaNuova.c(AvvioAllusive.sfondo);
     final conSimbolo = GraficaNuova.c(AvvioAllusive.simbolo);
+    final ridotto = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return ColoredBox(
       color: const Color(0xFF0D1020),
       child: Stack(fit: StackFit.expand, children: [
@@ -61,7 +62,7 @@ class _AvvioAllusiveState extends State<AvvioAllusive> with SingleTickerProvider
         AnimatedBuilder(
           animation: _c,
           builder: (context, _) {
-            final t = _c.value;
+            final t = ridotto ? 1.0 : _c.value;
             final luce = _fase(t, .05, .45) * (1 - _fase(t, .55, 1) * .6);
             final scritta = _fase(t, .35, .7);
             final cento = _fase(t, .62, 1);
@@ -79,21 +80,52 @@ class _AvvioAllusiveState extends State<AvvioAllusive> with SingleTickerProvider
                   ),
                 ),
               ),
-              Align(
-                alignment: const Alignment(0, .5),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Opacity(
-                    opacity: scritta,
-                    child: Transform.translate(offset: Offset(0, 14 * (1 - scritta)), child: const MarchioAffinity(altezza: 34, scritta: true)),
+              // La zona sotto la A segue il bordo del simbolo, anche nei display bassi.
+              LayoutBuilder(builder: (context, box) {
+                final margine = MediaQuery.paddingOf(context).bottom + 8;
+                final compatto = box.maxHeight < 730;
+                final spazio = (box.maxHeight / 2 - margine - 122).clamp(0.0, 130.0).toDouble();
+                if (spazio < 16) return const SizedBox.shrink();
+                return Padding(
+                  padding: EdgeInsets.only(top: box.maxHeight / 2 + 122, bottom: margine),
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: SizedBox(
+                      height: spazio,
+                      child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        Opacity(
+                          opacity: scritta,
+                          child: Transform.translate(
+                            offset: Offset(0, 12 * (1 - scritta)),
+                            child: ExcludeSemantics(child: MarchioAffinity(altezza: compatto ? 28 : 38, scritta: true)),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Opacity(
+                          opacity: scritta,
+                          child: SizedBox(width: 156, height: 3, child: DecoratedBox(
+                            decoration: const BoxDecoration(color: Color(0x38FFDFAC)),
+                            child: FractionallySizedBox(
+                              alignment: Alignment.centerLeft,
+                              widthFactor: cento,
+                              child: const DecoratedBox(decoration: BoxDecoration(
+                                gradient: LinearGradient(colors: [kOro, kOroChiaro, kCiano]),
+                                boxShadow: [BoxShadow(color: Color(0x8AFFD495), blurRadius: 8)],
+                              )),
+                            ),
+                          )),
+                        ),
+                        const SizedBox(height: 10),
+                        Opacity(
+                          opacity: cento,
+                          child: Text(tr('{cento}% Allusive', {'cento': (100 * cento).round()}),
+                            style: const TextStyle(color: kOroChiaro, fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: 1.4)),
+                        ),
+                      ])),
+                    ),
                   ),
-                  const SizedBox(height: 10),
-                  Opacity(
-                    opacity: cento,
-                    child: Text(tr('{cento}% Allusive', {'cento': (100 * cento).round()}),
-                        style: const TextStyle(color: kCiano, fontSize: 16, letterSpacing: 2)),
-                  ),
-                ]),
-              ),
+                );
+              }),
             ]);
           },
         ),
@@ -105,15 +137,17 @@ class _AvvioAllusiveState extends State<AvvioAllusive> with SingleTickerProvider
             if (testo == null) return const SizedBox.shrink();
             return LayoutBuilder(builder: (context, spazio) {
               final margine = MediaQuery.paddingOf(context).bottom + 8;
-              final altezza = spazio.maxHeight * .25 - 38 - margine;
+              final inizio = spazio.maxHeight / 2 + 264;
+              final altezza = spazio.maxHeight - inizio - margine;
               if (altezza < 50) return const SizedBox.shrink();
               return Padding(
-                padding: EdgeInsets.fromLTRB(24, spazio.maxHeight * .75 + 38, 24, margine),
+                padding: EdgeInsets.fromLTRB(24, inizio, 24, margine),
                 child: FadeTransition(
-                  opacity: _c.drive(CurveTween(curve: const Interval(.62, 1))),
+                  opacity: ridotto ? const AlwaysStoppedAnimation(1.0) : _c.drive(CurveTween(curve: const Interval(.62, 1))),
                   child: Text(testo, textAlign: TextAlign.center, maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 14, color: kOroChiaro)),
+                    style: const TextStyle(fontSize: 14, color: kTesto, height: 1.36,
+                      shadows: [Shadow(color: kInchiostro, blurRadius: 5)])),
                 ),
               );
             });

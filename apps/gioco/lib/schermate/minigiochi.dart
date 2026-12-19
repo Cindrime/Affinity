@@ -46,16 +46,20 @@ class _Fine extends StatelessWidget {
   const _Fine({required this.gioco, required this.titolo, required this.testo, required this.punti, required this.record, required this.onAncora});
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(22),
           child: Pannello(
-            raggio: 22,
+            opaco: true, raggio: 22,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(titolo, style: serif(26)),
+              if (record) ...[
+                const IconaAffinity(Icons.emoji_events_rounded, lato: 46),
+                const SizedBox(height: 10),
+              ],
+              Semantics(header: true, child: Text(titolo, textAlign: TextAlign.center, style: serif(26))),
               const SizedBox(height: 8),
-              Text(trN(punti, '{n} punto', '{n} punti'), style: serif(34, color: kOro)),
-              if (record) Text(tr('Nuovo record!'), style: TextStyle(color: kCiano, fontWeight: FontWeight.w800)),
-              Text(tr('+{punti} monete{testo}', {'punti': moneteMinigioco(gioco, punti), 'testo': MinigiocoDelGiorno.e(gioco) ? tr(' · ×2 minigioco del giorno') : ''}), style: const TextStyle(color: kOroChiaro)),
+              Text(trN(punti, '{n} punto', '{n} punti'), textAlign: TextAlign.center, style: serif(34, color: kOro)),
+              if (record) Text(tr('Nuovo record!'), textAlign: TextAlign.center, style: TextStyle(color: kCiano, fontWeight: FontWeight.w800)),
+              Text(tr('+{punti} monete{testo}', {'punti': moneteMinigioco(gioco, punti), 'testo': MinigiocoDelGiorno.e(gioco) ? tr(' · ×2 minigioco del giorno') : ''}), textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
               const SizedBox(height: 10),
               Text(testo, textAlign: TextAlign.center, style: const TextStyle(color: kTesto, height: 1.4)),
               const SizedBox(height: 16),
@@ -80,13 +84,16 @@ class _ScriviState extends State<_Scrivi> {
   @override
   Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
         Container(
-          height: 50,
+          constraints: const BoxConstraints(minHeight: 50),
           width: double.infinity,
           alignment: Alignment.centerLeft,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
               color: const Color(0xFF110E26), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF8A7049))),
-          child: Text(_t.isEmpty ? widget.suggerimento : _t, style: TextStyle(color: _t.isEmpty ? const Color(0xFF8D86AB) : kTesto, fontSize: 18)),
+          child: _t.isEmpty
+              ? Text(widget.suggerimento, style: const TextStyle(color: Color(0xFFBCB7D6), fontSize: 18))
+              : SingleChildScrollView(scrollDirection: Axis.horizontal, reverse: true,
+                  child: Text(_t, style: const TextStyle(color: kTesto, fontSize: 18))),
         ),
         const SizedBox(height: 8),
         Tastiera(
@@ -846,17 +853,23 @@ class SchermataMinigiochi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = gioco.progressi.recordMini;
-    Widget voce(String id, String titolo, String testo, IconData icona, Widget pagina) => Padding(
-          padding: const EdgeInsets.only(bottom: 10),
+    Widget voce(String id, String titolo, String testo, IconData icona, Widget pagina) {
+      final oggi = MinigiocoDelGiorno.e(id);
+      return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
           child: Material(
-            color: const Color(0xFF1B1738),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFF3F3578))),
+            clipBehavior: Clip.antiAlias,
+            color: oggi ? const Color(0xFF30223C) : const Color(0xFF181A34),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19),
+                side: BorderSide(color: oggi ? kOro : const Color(0xFF484E7C))),
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              leading: Icon(icona, color: kOro, size: 32),
+              leading: IconaAffinity(icona, colore: oggi ? kOroChiaro : kCiano, lato: 40),
+              trailing: MediaQuery.sizeOf(context).width >= 380 && MediaQuery.textScalerOf(context).scale(13) < 16
+                  ? const Icon(Icons.chevron_right_rounded, color: kOroChiaro) : null,
               title: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 Text(titolo, style: serif(19)),
-                if (MinigiocoDelGiorno.e(id)) ...[
+                if (oggi) ...[
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(color: kOro, borderRadius: BorderRadius.circular(99)),
@@ -872,6 +885,7 @@ class SchermataMinigiochi extends StatelessWidget {
             ),
           ),
         );
+    }
     return Scaffold(
       body: Cosmo(scena: 'lanterne', 
         child: SafeArea(

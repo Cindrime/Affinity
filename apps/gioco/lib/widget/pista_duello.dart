@@ -109,8 +109,10 @@ class _Stemma extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [DecoratedBox(
     decoration: BoxDecoration(shape: BoxShape.circle,
-      border: Border.all(color: attivo ? kOroChiaro : tinta.withValues(alpha: .3),
-        width: attivo ? 2 : 1)),
+      color: kInchiostro,
+      boxShadow: [if (attivo) BoxShadow(color: tinta.withAlpha(90), blurRadius: 10)],
+      border: Border.all(color: attivo ? tinta : tinta.withValues(alpha: .3),
+        width: 1.5)),
     child: Padding(padding: const EdgeInsets.all(4), child: SigilloStellare(Emblema.scudo, tinta, 23)),
   ), if (vittorie != null) Semantics(label: tr('{vittorie} vittorie nella serie', {'vittorie': vittorie}),
     child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -141,13 +143,17 @@ class _Corsia extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(color: colore, fontWeight: FontWeight.w700)),
-          Text(testo, style: const TextStyle(color: kTesto, fontSize: 13)),
+          FittedBox(fit: BoxFit.scaleDown, child: Text(testo,
+              style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700,
+                fontFeatures: [FontFeature.tabularFigures()], fontSize: 13))),
           SizedBox(
               height: 12,
               child: LayoutBuilder(
                   builder: (_, box) => TweenAnimationBuilder<double>(
                       tween: Tween(end: (valore ?? 0).clamp(0, 100) / 100),
-                      duration: MediaQuery.disableAnimationsOf(context)
+                      duration: MediaQuery.disableAnimationsOf(context) ||
+                              MediaQuery.accessibleNavigationOf(context) ||
+                              GraficaVfx.qualita.value == QualitaVfx.eco
                           ? Duration.zero
                           : const Duration(milliseconds: 480),
                       curve: Curves.easeOutCubic,
@@ -160,9 +166,16 @@ class _Corsia extends StatelessWidget {
                                     height: 2,
                                     color: colore.withValues(alpha: .24)),
                                 Container(
-                                    height: 3,
+                                    height: 4,
                                     width: box.maxWidth * v,
-                                    color: colore),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(4),
+                                      gradient: LinearGradient(
+                                        begin: inversa ? Alignment.centerRight : Alignment.centerLeft,
+                                        end: inversa ? Alignment.centerLeft : Alignment.centerRight,
+                                        colors: [colore.withAlpha(120), colore],
+                                      ),
+                                    )),
                                 if (valore != null)
                                   Align(
                                       alignment: Alignment(
@@ -181,5 +194,79 @@ class _Corsia extends StatelessWidget {
                                               dimension: 5))),
                               ])))),
         ]);
+  }
+}
+
+/// Il sigillo è decorativo. L'esito resta un titolo leggibile anche senza
+/// colore o animazioni, tanto nel duello quanto nella classifica di stanza.
+class TestataEsito extends StatelessWidget {
+  final String titolo;
+  final bool vittoria;
+  final bool attesa;
+  final Widget? dettaglio;
+  const TestataEsito({
+    super.key,
+    required this.titolo,
+    required this.vittoria,
+    this.attesa = false,
+    this.dettaglio,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final tinta = vittoria ? kOro : kCiano;
+    final ridotto = MediaQuery.disableAnimationsOf(context) ||
+        MediaQuery.accessibleNavigationOf(context) ||
+        GraficaVfx.qualita.value == QualitaVfx.eco;
+    Widget raggio(bool sinistra) => Expanded(child: Container(
+      height: 1,
+      decoration: BoxDecoration(gradient: LinearGradient(
+        colors: [tinta.withAlpha(0), tinta.withAlpha(180)],
+        begin: sinistra ? Alignment.centerLeft : Alignment.centerRight,
+        end: sinistra ? Alignment.centerRight : Alignment.centerLeft,
+      )),
+    ));
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: tinta.withAlpha(125)),
+        gradient: RadialGradient(
+          center: const Alignment(0, -.62),
+          radius: 1.26,
+          colors: [vittoria ? const Color(0xFF5E3F52) : const Color(0xFF24446B),
+            const Color(0xFF272042), const Color(0xFF111229)],
+        ),
+      ),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        ExcludeSemantics(child: Row(children: [
+          raggio(true),
+          Icon(Icons.auto_awesome, size: 12, color: tinta),
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: ridotto ? 1 : .85, end: 1),
+            duration: ridotto ? Duration.zero : const Duration(milliseconds: 360),
+            curve: Curves.easeOutCubic,
+            builder: (_, v, child) => Transform.scale(scale: v, child: child),
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle, color: kInchiostro,
+                border: Border.all(color: tinta),
+                boxShadow: [BoxShadow(color: tinta.withAlpha(70), blurRadius: 16)],
+              ),
+              child: attesa ? Icon(Icons.hourglass_top_rounded, color: tinta, size: 38)
+                  : SigilloStellare(vittoria ? Emblema.arena : Emblema.scudo, tinta, 38),
+            ),
+          ),
+          Icon(Icons.auto_awesome, size: 12, color: tinta),
+          raggio(false),
+        ])),
+        const SizedBox(height: 8),
+        Semantics(header: true, child: Text(titolo, textAlign: TextAlign.center,
+          style: serif(24, color: vittoria ? kOroChiaro : kTesto))),
+        if (dettaglio != null) ...[const SizedBox(height: 8), dettaglio!],
+      ]),
+    );
   }
 }

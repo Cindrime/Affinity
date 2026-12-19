@@ -1,5 +1,6 @@
 import 'benvenuto.dart' show InvitoAccount;
 import '../widget/scena_destinazione.dart';
+import '../widget/pista_duello.dart' show TestataEsito;
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -220,39 +221,70 @@ class _SchermataStanzeState extends State<SchermataStanze> {
         ],
       ]);
 
-  Widget _riga(Map g0, {String? destra}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(children: [
-          if (_s!['modo'] == '2v2')
-            Container(
-              width: 26,
-              height: 26,
-              alignment: Alignment.center,
-              margin: const EdgeInsets.only(right: 8),
-              decoration: BoxDecoration(shape: BoxShape.circle, color: g0['squadra'] == 'A' ? const Color(0x5571E1F4) : const Color(0x55FF9B9B)),
-              child: Text('${g0['squadra']}', style: const TextStyle(color: kTesto, fontWeight: FontWeight.w800)),
-            ),
-          Expanded(
-              child: Text('@${g0['nick']}${g0['io'] == true ? ' (tu)' : ''}${g0['uscito'] == true ? ' · uscito' : ''}',
-                  style: TextStyle(color: kTesto, fontWeight: g0['io'] == true ? FontWeight.w800 : FontWeight.w500))),
-          if (destra != null) Text(destra, style: const TextStyle(color: kOro, fontWeight: FontWeight.w700)),
-        ]),
-      );
+  Widget _riga(Map giocatore, {int? posizione}) {
+    final squadra = _s!['modo'] == '2v2' ? giocatore['squadra'] : null;
+    final io = giocatore['io'] == true;
+    final colore = squadra == 'A' ? kCiano : squadra == 'B' ? const Color(0xFFFFBBAA)
+        : switch (posizione) {
+            1 => kOroChiaro, 2 => const Color(0xFFDCE4FF),
+            3 => const Color(0xFFFFBF96), _ => kSmorto,
+          };
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+      margin: const EdgeInsets.symmetric(vertical: 2),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: io ? const Color(0xFF353053) : const Color(0xF114152C),
+        border: Border.all(color: io ? kBordoOro : Colors.transparent),
+      ),
+      child: Row(children: [
+        if (_s!['modo'] == '2v2' || posizione != null) ...[
+          Container(
+            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(8),
+              color: colore.withAlpha(30)),
+            child: Center(child: Text(posizione == null ? '$squadra' : '$posizione',
+              style: TextStyle(color: colore, fontWeight: FontWeight.w800))),
+          ),
+          const SizedBox(width: 8),
+        ],
+        Expanded(child: Text("@${giocatore['nick']}${io ? ' · ${tr('TU')}' : ''}${giocatore['uscito'] == true ? ' · uscito' : ''}",
+            style: TextStyle(color: io ? kOroChiaro : kTesto, fontWeight: io ? FontWeight.w800 : FontWeight.w500))),
+        if (posizione != null) ...[
+          const SizedBox(width: 6),
+          Text("${giocatore['punti']} pt", style: TextStyle(color: colore, fontWeight: FontWeight.w700)),
+        ],
+      ]),
+    );
+  }
 
   Widget _stanza() {
     final s = _s!;
     final gioc = [for (final x in s['giocatori'] as List) Map<String, dynamic>.from(x as Map)];
     final round = (s['round'] as num).toInt();
     final esiti = [for (final x in s['esiti'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
-    final ord = [...gioc]..sort((a, b) => (b['punti'] as num).compareTo(a['punti'] as num));
     final due = s['modo'] == '2v2';
+    final fine = s['finito'] == true;
     final io = gioc.where((x) => x['io'] == true).firstOrNull;
     final compagno = gioc.where((x) => x['io'] != true && x['squadra'] == io?['squadra']).firstOrNull;
     final presenti = gioc.where((x) => x['uscito'] != true).toList();
     final mancanti = math.max(0, (due ? 4 : 3) - presenti.length);
     int squadra(String q) => gioc.where((x) => x['squadra'] == q).fold<int>(0, (t, x) => math.max(t, (x['punti'] as num).toInt()));
+    bool haVinto(Map x) => fine && s['vince'] != '-' && s['vince'] == x[due ? 'squadra' : 'nick'];
+    final vittoria = io != null && haVinto(io);
+    final ord = [...gioc]..sort((a, b) {
+      // Nei ritiri prevale il vincitore comunicato dal server, anche se era in svantaggio.
+      if (haVinto(a) != haVinto(b)) return haVinto(a) ? -1 : 1;
+      final punti = (b['punti'] as num).compareTo(a['punti'] as num);
+      if (punti != 0) return punti;
+      if (due) return a['squadra'].toString().compareTo(b['squadra'].toString());
+      return gioc.indexOf(a).compareTo(gioc.indexOf(b));
+    });
+    final risultato = tr('Squadra A {squadra}  ·  Squadra B {squadra2}  (enigmi vinti)',
+        {'squadra': squadra('A'), 'squadra2': squadra('B')});
     return ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
-      if (s['finito'] != true) Pannello(
+      if (!fine) Pannello(
         child: Column(children: [
           Text(due ? tr('2 contro 2') : tr('Battaglia'), style: serif(22)),
           const SizedBox(height: 4),
@@ -263,9 +295,7 @@ class _SchermataStanzeState extends State<SchermataStanze> {
           Text(
               round < 0
                   ? tr('Dai il codice agli altri. {testo}', {'testo': due ? tr('Servono 4 giocatori.') : tr('Da 3 a 10 giocatori.')})
-                  : s['finito'] == true
-                      ? tr('Partita finita')
-                      : (s['attesa'] as num) > 0
+                  : (s['attesa'] as num) > 0
                           ? tr('Enigma {v} di {totale} tra {attesa} s…', {'v': round + 1, 'totale': s['totale'], 'attesa': s['attesa']})
                           : tr('Enigma {v} di {totale} in corso · {resta} s', {'v': round + 1, 'totale': s['totale'], 'resta': s['resta']}),
               textAlign: TextAlign.center,
@@ -273,31 +303,37 @@ class _SchermataStanzeState extends State<SchermataStanze> {
         ]),
       ),
       const SizedBox(height: 12),
-      if (s['finito'] == true)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Text(
-              due
-                  ? (s['vince'] == '-' ? tr('Pareggio!') : tr('Vince la squadra {vince}!', {'vince': s['vince']}))
-                  : tr('Vince @{vince}!', {'vince': s['vince']}),
-              textAlign: TextAlign.center,
-              style: serif(26, color: kOro)),
+      if (fine)
+        TestataEsito(
+          vittoria: vittoria,
+          titolo: s['vince'] == '-' ? tr('Pareggio!') : due
+              ? tr('Vince la squadra {vince}!', {'vince': s['vince']})
+              : tr('Vince @{vince}!', {'vince': s['vince']}),
+          dettaglio: due
+              ? Semantics(label: risultato, excludeSemantics: true,
+                  child: Text("A  ${squadra('A')}   –   ${squadra('B')}  B",
+                    textAlign: TextAlign.center, style: serif(26, color: kOroChiaro)))
+              : Text(tr('Battaglia'), style: const TextStyle(color: kSmorto, fontWeight: FontWeight.w600)),
         ),
+      if (fine) const SizedBox(height: 10),
       if (s['finito'] == true && s['motivo'] == 'ritiro')
         Padding(
           padding: EdgeInsets.only(bottom: 10),
           child: Text(tr('Gli avversari hanno lasciato la partita: la vittoria va a chi è rimasto. Il premio è nella Posta.'),
               textAlign: TextAlign.center, style: TextStyle(color: kOroChiaro)),
         ),
-      if (due && round >= 0) Text(tr('Squadra A {squadra}  ·  Squadra B {squadra2}  (enigmi vinti)', {'squadra': squadra('A'), 'squadra2': squadra('B')}), textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
+      if (due && round >= 0 && !fine) Text(risultato, textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
       if (due && compagno != null)
         Padding(padding: const EdgeInsets.symmetric(vertical: 8),
           child: Text("${tr('Compagno')} · @${compagno['nick']}", textAlign: TextAlign.center,
             style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700))),
       if (round < 0) _TavoloStellare(giocatori: presenti, posti: due ? 4 : 10),
-      Text(round < 0 ? tr('Nella stanza') : tr('Classifica'), style: serif(18)),
-      for (final x in round < 0 ? gioc : ord)
-        _riga(x, destra: round < 0 ? null : (due ? null : '${x['punti']} pt')),
+      Semantics(header: true, child: Text(round < 0 ? tr('Nella stanza') : tr('Classifica'), style: serif(19))),
+      const SizedBox(height: 6),
+      if (round < 0)
+        for (final x in gioc) _riga(x)
+      else
+        for (final (i, x) in ord.indexed) _riga(x, posizione: due ? null : i + 1),
       if (round < 0 && s['ioHost'] == true) ...[
         const SizedBox(height: 14),
         Text(mancanti == 0 ? tr('Il tavolo è pronto') :
@@ -418,16 +454,21 @@ class BarraStanza extends StatelessWidget {
     final rivali = altri.where((x) => x != compagno).toList();
 
     Widget scheda(Map x, Color colore) {
+      final risolta = x['risolta'] == true && x['uscito'] != true;
       final valore = x['uscito'] == true ? '–' : x['risolta'] == true ? '✓'
           : formattaPct((x['best'] as num? ?? 0).toDouble());
       final nick = x['nick'].toString();
       return Tooltip(
-        message: '@$nick · $valore',
+        message: "@$nick · ${risolta ? tr('trovata') : valore}",
         child: Container(
           margin: const EdgeInsets.all(2),
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-          decoration: BoxDecoration(color: const Color(0xEE15122C),
-            border: Border.all(color: colore.withAlpha(135)), borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(colors: [
+              Color.alphaBlend(colore.withAlpha(risolta ? 68 : 30), const Color(0xFF15122C)),
+              const Color(0xFF15122C),
+            ]),
+            border: Border.all(color: colore.withAlpha(risolta ? 220 : 110)), borderRadius: BorderRadius.circular(10)),
           child: Row(children: [
             Expanded(child: Text(nick, maxLines: 1, overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: kTesto, fontSize: 12))),

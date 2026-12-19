@@ -298,6 +298,7 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                       borderRadius: BorderRadius.circular(99),
                       child: LinearProgressIndicator(
                         value: pr.progressoLivello,
+                        semanticsLabel: '${Lingua.numero(pr.punti)} XP',
                         minHeight: 9,
                         color: kCiano,
                         backgroundColor: const Color(0x22FFFFFF),
@@ -449,12 +450,12 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                 if (_scheda == 2) ...[
                 _sezione(tr('Medaglie')),
                 GridView.count(
-                  crossAxisCount: LarghezzaPc.colonne(context, 3, pc: 6),
+                  crossAxisCount: LarghezzaPc.colonne(context, MediaQuery.sizeOf(context).width < 370 || MediaQuery.textScalerOf(context).scale(12) > 15 ? 2 : 3, pc: 6),
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   mainAxisSpacing: 8,
                   crossAxisSpacing: 8,
-                  childAspectRatio: .82,
+                  mainAxisExtent: 78 + MediaQuery.textScalerOf(context).scale(64),
                   children: [
                     for (var i = 0; i < _medaglie.length; i++)
                       _Medaglia(
@@ -482,12 +483,12 @@ class _SchermataProfiloState extends State<SchermataProfilo> {
                 }),
                 _sezione(tr('Bacheca · coppe e traguardi')),
                 GridView.count(
-                  crossAxisCount: LarghezzaPc.colonne(context, 3, pc: 6),
+                  crossAxisCount: LarghezzaPc.colonne(context, MediaQuery.sizeOf(context).width < 370 || MediaQuery.textScalerOf(context).scale(12) > 15 ? 2 : 3, pc: 6),
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   mainAxisSpacing: 8,
                   crossAxisSpacing: 8,
-                  childAspectRatio: .72,
+                  mainAxisExtent: 84 + MediaQuery.textScalerOf(context).scale(72),
                   children: [for (final t in Trofeo.tutti) _CartaTrofeo(t: t, vinto: t.vinto(pr))],
                 ),
                 // coach personali (13/12/2026): i personaggi diventano la scelta del proprio coach
@@ -546,10 +547,18 @@ class _Capsula extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: const Color(0x55110E26),
-          border: Border.all(color: const Color(0xFF3F3578)),
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF272345), Color(0xFF12122B)],
+          ),
+          border: Border.all(color: kOro.withValues(alpha: .28)),
         ),
-        child: Column(children: [figlio, ParoleIntere(etichetta, righe: 2, stile: const TextStyle(color: kSmorto, fontSize: 11))]),
+        child: Column(children: [
+          FittedBox(fit: BoxFit.scaleDown, child: figlio),
+          const SizedBox(height: 3),
+          ParoleIntere(etichetta, righe: 2, stile: const TextStyle(color: kSmorto, fontSize: 12)),
+        ]),
       );
 }
 
@@ -568,7 +577,7 @@ class _CartaTrofeo extends StatelessWidget {
         child: Column(children: [
           Expanded(
             child: Opacity(
-              opacity: vinto ? 1 : .3,
+              opacity: vinto ? 1 : .48,
               child: ColorFiltered(
                 colorFilter: vinto
                     ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)
@@ -907,7 +916,10 @@ class _Pillola extends StatelessWidget {
   final VoidCallback onTap;
   const _Pillola({required this.testo, required this.colore, required this.scelto, required this.bloccato, required this.onTap});
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => Semantics(
+      button: true,
+      selected: scelto,
+      child: GestureDetector(
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
@@ -919,8 +931,9 @@ class _Pillola extends StatelessWidget {
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             if (bloccato) const Padding(padding: EdgeInsets.only(right: 4), child: Icon(Icons.lock_outline, size: 13, color: kSmorto)),
-            Text(testo, style: TextStyle(color: bloccato ? kSmorto : kTesto, fontSize: 12.5)),
+            Flexible(child: Text(testo, style: TextStyle(color: bloccato ? kSmorto : kTesto, fontSize: 12.5))),
           ]),
         ),
-      );
+      ),
+    );
 }

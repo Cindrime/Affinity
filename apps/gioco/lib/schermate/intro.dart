@@ -96,14 +96,17 @@ class _SchermataIntroState extends State<SchermataIntro> {
             _aiuti = aiuti;
           }),
       esci: chiudi,
+      celebrazione: _esito == 'vinta' ? _Soluzione(parola: enigma.parola) : null,
       azioni: (context) => Column(mainAxisSize: MainAxisSize.min, children: [
-            if (_esito == 'vinta' && MediaQuery.sizeOf(context).height >= 540)
-              _Soluzione(parola: enigma.parola),
             if (_esito == 'vinta' && SchermataTutorial.daMostrare(widget.gioco))
               Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Semantics(liveRegion: true, child: Text(tr('+20 monete di benvenuto'),
-                      textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)))),
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    const Icon(Icons.stars_rounded, color: kOro, size: 23),
+                    const SizedBox(width: 8),
+                    Flexible(child: Semantics(liveRegion: true, child: Text(tr('+20 monete di benvenuto'),
+                      textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w700)))),
+                  ])),
             if (_esito == 'svelata')
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -121,16 +124,35 @@ class _Soluzione extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final animata = !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    final animata = !MediaQuery.disableAnimationsOf(context) && !MediaQuery.accessibleNavigationOf(context);
     final titolo = FittedBox(
       fit: BoxFit.scaleDown,
-      child: Text(parola.toUpperCase(), style: serif(34, spacing: 2), maxLines: 1),
+      child: Text(
+        parola.toUpperCase(), maxLines: 1,
+        style: serif(42, spacing: 2.4, weight: FontWeight.w700).copyWith(shadows: const [
+          Shadow(color: kInchiostro, blurRadius: 9, offset: Offset(0, 3)),
+          Shadow(color: Color(0x99E6AC58), blurRadius: 23),
+        ]),
+      ),
     );
     // La guida ha già annunciato la soluzione.
     return ExcludeSemantics(child: SizedBox(
-      height: 100,
+      height: MediaQuery.sizeOf(context).height < 720 ? 84 : 112,
       width: double.infinity,
       child: Stack(alignment: Alignment.center, children: [
+        const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+          gradient: LinearGradient(colors: [
+            Colors.transparent, Color(0xCC0D102A), Color(0xCC0D102A), Colors.transparent,
+          ], stops: [0, .18, .82, 1]),
+        ))),
+        Positioned(
+          bottom: 0, width: 154,
+          child: Row(children: const [
+            Expanded(child: Divider(color: kBordoOro)),
+            Padding(padding: EdgeInsets.symmetric(horizontal: 9), child: Icon(Icons.auto_awesome, color: kOro, size: 18)),
+            Expanded(child: Divider(color: kBordoOro)),
+          ]),
+        ),
         if (animata)
           const Positioned.fill(child: EffettoVittoriaAnimato(colore: kOro, motivo: 2, centroY: .5)),
         Padding(

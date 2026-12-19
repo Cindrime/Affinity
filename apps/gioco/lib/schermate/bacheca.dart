@@ -42,7 +42,7 @@ class SchermataBacheca extends StatelessWidget {
             child: Column(children: [
               TestataScena(arte: 'cittadella', child: Row(children: [
                 IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-                Expanded(child: Text(tr('Bacheca'), style: serif(24))),
+                Expanded(child: Semantics(header: true, child: Text(tr('Bacheca'), style: serif(24)))),
                 Padding(
                   padding: const EdgeInsets.only(right: 16),
                   child: ConstrainedBox(
@@ -55,7 +55,13 @@ class SchermataBacheca extends StatelessWidget {
                 ),
               ])),
               TabBar(
-                indicatorColor: kOro,
+                indicatorSize: TabBarIndicatorSize.tab,
+                indicatorPadding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+                indicator: BoxDecoration(
+                  color: kOro.withValues(alpha: .12),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: kOro.withValues(alpha: .52)),
+                ),
                 labelColor: kOroChiaro,
                 unselectedLabelColor: kSmorto,
                 dividerColor: Colors.transparent,
@@ -88,22 +94,41 @@ class _Griglia extends StatelessWidget {
   final List<Trofeo> nuovi;
   const _Griglia({required this.p, required this.premi, this.nuovi = const []});
   @override
-  Widget build(BuildContext context) => GridView.count(
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, spazio) {
+      final scala = MediaQuery.textScalerOf(context);
+      final colonne = (spazio.maxWidth / scala.scale(116)).floor().clamp(2, 7).toInt();
+      return GridView.count(
         padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
-        crossAxisCount: 3,
+        crossAxisCount: colonne,
         mainAxisSpacing: 10,
         crossAxisSpacing: 10,
-        childAspectRatio: .74,
+        mainAxisExtent: 96 + scala.scale(68),
         children: [
           for (final t in nuovi) _TesseraNuova(p: p, t: t),
           for (final x in premi) _Tessera(p: p, x: x),
         ],
       );
+    },
+  );
 }
+
+BoxDecoration _teca(bool vinto, Color accento) => BoxDecoration(
+  borderRadius: BorderRadius.circular(16),
+  gradient: RadialGradient(
+    center: const Alignment(0, -.38),
+    radius: .96,
+    colors: [
+      vinto ? Color.alphaBlend(accento.withValues(alpha: .22), kInchiostro) : const Color(0xFF282447),
+      const Color(0xFF12122B),
+    ],
+  ),
+  border: Border.all(color: vinto ? accento.withValues(alpha: .75) : const Color(0xFF3A365A)),
+);
 
 /// In ombra (grigio e trasparente) i premi non ancora vinti.
 Widget _ombra(Widget img) => Opacity(
-      opacity: .35,
+      opacity: .48,
       child: ColorFiltered(
         colorFilter: const ColorFilter.matrix([
           .3, .5, .1, 0, 0, //
@@ -155,11 +180,7 @@ class _TesseraNuova extends StatelessWidget {
         ),
         child: Container(
           padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color: const Color(0xFF17132E),
-            border: Border.all(color: vinto ? kOro.withValues(alpha: .7) : const Color(0xFF3A3268)),
-          ),
+          decoration: _teca(vinto, kOro),
           child: Column(children: [
             Expanded(
               child: Stack(alignment: Alignment.center, children: [
@@ -213,11 +234,7 @@ class _Tessera extends StatelessWidget {
         onTap: () => mostraPremio(context, p, x),
         child: Container(
           padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color: const Color(0xFF17132E),
-            border: Border.all(color: vinto ? x.colore.withValues(alpha: .7) : const Color(0xFF3A3268)),
-          ),
+          decoration: _teca(vinto, x.colore),
           child: Column(children: [
             Expanded(
               child: Stack(alignment: Alignment.center, children: [
@@ -225,7 +242,7 @@ class _Tessera extends StatelessWidget {
                 if (!vinto) const Icon(Icons.lock_outline, color: kSmorto, size: 20),
               ]),
             ),
-            Text(x.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: vinto ? kTesto : kSmorto, fontSize: 12.5)),
+            Text(x.nome, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: TextStyle(color: vinto ? kTesto : kSmorto, fontSize: 12.5)),
             const SizedBox(height: 4),
             if (vinto)
               FittedBox(fit: BoxFit.scaleDown, child: Text(x.raritaNome, maxLines: 1, style: TextStyle(color: x.colore, fontSize: Scala.minima, fontWeight: FontWeight.w700)))

@@ -34,7 +34,9 @@ void main() {
       final regole = find.bySemanticsLabel(tr('Regole'));
       expect(t.getSemantics(regole).getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
       expect(t.getSize(regole).height, greaterThanOrEqualTo(44));
-      await t.tap(regole);
+      await t.ensureVisible(regole);
+      await t.pumpAndSettle();
+      await t.tap(regole.hitTestable());
       await t.pump();
       expect(n, 2);
       await expectLater(t, meetsGuideline(labeledTapTargetGuideline));

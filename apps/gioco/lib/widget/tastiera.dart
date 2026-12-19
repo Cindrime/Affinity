@@ -94,11 +94,11 @@ class Tastiera extends StatelessWidget {
         final alto = u * proporzione;
         final h = altezzaTasto == null ? alto.clamp(36.0, 58.0) : math.min(alto, altezzaTasto!.clamp(32.0, 58.0));
         final speciale = const LinearGradient(colors: [Color(0xFF285B69), Color(0xFF1E354B)]);
-        Widget tasto(String t, VoidCallback f, {double flex = 1, IconData? icona, Gradient? sfondo, List<String> altre = const []}) => SizedBox(
+        Widget tasto(String t, VoidCallback f, {double flex = 1, IconData? icona, Gradient? sfondo, List<String> altre = const [], bool invio = false}) => SizedBox(
               width: u * flex,
               height: h + 10,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2.6, vertical: 5),
+                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3.5),
                 child: Semantics(button: true, enabled: attiva, excludeSemantics: true,
                   label: icona == Icons.backspace_outlined ? tr("Cancella") : icona == Icons.mic_none_rounded ? tr("Detta una parola") : t,
                   onTap: attiva ? f : null,
@@ -109,6 +109,7 @@ class Tastiera extends StatelessWidget {
                   hint: altre.isEmpty ? null : tr('Scorri su o giù per le lettere accentate'),
                   child: _Tasto(
                   attiva: attiva,
+                  invio: invio,
                   ripeti: icona == Icons.backspace_outlined,
                   lettera: icona == null && t.length == 1 ? t : null,
                   varianti: altre,
@@ -126,8 +127,8 @@ class Tastiera extends StatelessWidget {
                           child: Text(t, maxLines: 1, style: TextStyle(
                             fontSize: t.length > 1 ? math.min(17, h * .4) : h * .56,
                             fontWeight: t.length > 1 ? FontWeight.w700 : FontWeight.w500,
-                            color: t == tr('Invia') ? const Color(0xFF24163F) : Colors.white,
-                            shadows: t == tr('Invia') ? null : const [Shadow(color: Color(0x99151931), blurRadius: 2)],
+                            color: invio ? const Color(0xFF24163F) : Colors.white,
+                            shadows: invio ? null : const [Shadow(color: Color(0x99151931), blurRadius: 2)],
                           )),
                         ),
                 )),
@@ -159,7 +160,9 @@ class Tastiera extends StatelessWidget {
           riga([
             if (conApostrofo) tasto("'", () => onLettera("'"), flex: 1.5, sfondo: speciale),
             tasto(tr('spazio'), () => onLettera(' '), flex: conApostrofo ? 5.5 : 7),
-            tasto(tr('Invia'), onInvio, flex: 3, sfondo: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE9A8), Color(0xFFF0BC69), Color(0xFFD58AF3)])),
+            tasto(tr('Invia'), onInvio, flex: 3, invio: true, sfondo: const LinearGradient(
+              begin: Alignment.topCenter, end: Alignment.bottomCenter,
+              colors: [Color(0xFFFFF0BE), Color(0xFFF3BA63)])),
           ]),
         ]);
       }),
@@ -234,14 +237,14 @@ class _TastieraFisicaState extends State<_TastieraFisica> {
 /// Le lettere mostrano la letterina ingrandita sopra il dito, come sull'iPhone; tenendole premute
 /// compaiono le varianti accentate: si scorre e si lascia sulla lettera voluta.
 class _Tasto extends StatefulWidget {
-  final bool attiva, ripeti, luminosa;
+  final bool attiva, ripeti, luminosa, invio;
   final VoidCallback onPremi;
   final void Function(String variante) onVariante;
   final String? lettera;
   final List<String> varianti;
   final Gradient? sfondo;
   final Widget child;
-  const _Tasto({required this.attiva, required this.ripeti, required this.luminosa, required this.onPremi, required this.child,
+  const _Tasto({required this.attiva, required this.ripeti, required this.luminosa, required this.invio, required this.onPremi, required this.child,
     required this.onVariante, this.lettera, this.varianti = const [], this.sfondo});
   @override
   State<_Tasto> createState() => _TastoState();
@@ -258,7 +261,7 @@ class _TastoState extends State<_Tasto> {
 
   void _premi() {
     if (!mounted || !widget.attiva) return;
-    Effetti.vibra(0);
+    Effetti.vibra(widget.invio ? 1 : 0);
     widget.onPremi();
   }
 
@@ -296,7 +299,8 @@ class _TastoState extends State<_Tasto> {
                 margin: const EdgeInsets.symmetric(vertical: 4),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: _aperte && i == _scelta ? const Color(0xFF7C5CD6) : null, borderRadius: BorderRadius.circular(7)),
-                child: Text(voci[i], style: TextStyle(fontSize: h * .62, fontWeight: FontWeight.w500, color: Colors.white)),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text(voci[i],
+                  style: TextStyle(fontSize: h * .62, fontWeight: FontWeight.w500, color: Colors.white))),
               ),
           ]),
         ),
@@ -379,9 +383,9 @@ class _TastoState extends State<_Tasto> {
           _su();
         },
         child: AnimatedScale(
-        scale: _giu && !MediaQuery.disableAnimationsOf(context) ? .95 : 1,
-        duration: const Duration(milliseconds: 90),
-        curve: Curves.easeOutBack,
+        scale: _giu && !MediaQuery.disableAnimationsOf(context) && !MediaQuery.accessibleNavigationOf(context) ? .95 : 1,
+        duration: Duration(milliseconds: _giu ? 45 : 95),
+        curve: Curves.easeOutCubic,
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
@@ -389,12 +393,12 @@ class _TastoState extends State<_Tasto> {
                 ? (_giu ? const Color(0xFF59498D) : const Color(0xFF33405A))
                 : null,
             gradient: widget.sfondo ?? (widget.luminosa
-                ? LinearGradient(colors: _giu
-                    ? const [Color(0xFFFFF0C7), Color(0xFFCB8AFF)]
-                    : const [Color(0xFF4A6185), Color(0xFF2E2D4B)])
+                ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: _giu
+                    ? const [Color(0xFF526BA3), Color(0xFF4A3F85)]
+                    : const [Color(0xFF3E5073), Color(0xFF293452)])
                 : null),
             border: Border.all(color: widget.sfondo == null ? (_giu ? const Color(0xFFFFF0C7) : const Color(0x557D71B7)) : const Color(0x88FFF0C7), width: _giu ? 1.2 : .6),
-            boxShadow: const [BoxShadow(color: Color(0xAA05060F), blurRadius: 0, offset: Offset(0, 1.2))],
+            boxShadow: _giu ? null : const [BoxShadow(color: Color(0xCC05060F), offset: Offset(0, 1.6))],
           ),
           foregroundDecoration: _giu && widget.sfondo != null
               ? BoxDecoration(borderRadius: BorderRadius.circular(8), color: const Color(0x33FFFFFF))

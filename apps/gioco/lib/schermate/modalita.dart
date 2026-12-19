@@ -710,15 +710,26 @@ class _SchermataDuelloState extends State<SchermataDuello> {
   Future<_Fine?> _riepilogo(String esito, {String? soluzione, Widget? dettagli, bool rivincita = false, bool nuovaRicerca = false}) =>
     showDialog<_Fine>(context:context, barrierDismissible:false, builder:(c)=>PopScope(canPop:false,child:AlertDialog(
       scrollable: true,
-      icon: const SigilloStellare(Emblema.arena,kOroChiaro,52),
-      title: Text(esito.isEmpty ? tr('Risultato in attesa di conferma') : esito=='-' ? tr('Nessun vincitore') :
-        esito.toLowerCase()==g.account.nickOnline.toLowerCase() ? tr('Hai vinto il duello') : tr('Vince @{esito}', {'esito': esito}),style:serif(21)),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+      backgroundColor: const Color(0xFF13132B),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26),
+        side: const BorderSide(color: kBordoOro)),
+      contentPadding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+      actionsPadding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+      actionsAlignment: MainAxisAlignment.center,
       content: SizedBox(width: 350, child: Column(mainAxisSize: MainAxisSize.min, children: [
-        if (esito.isNotEmpty && soluzione != null) ...[
-          Text(tr('La soluzione'),style:TextStyle(color:kSmorto)),
-          Text(soluzione.toUpperCase(),style:serif(29,color:kOroChiaro),textAlign:TextAlign.center),
-          const SizedBox(height:12),
-        ],
+        TestataEsito(
+          attesa: esito.isEmpty,
+          vittoria: esito.isNotEmpty && esito != '-' && esito.toLowerCase() == g.account.nickOnline.toLowerCase(),
+          titolo: esito.isEmpty ? tr('Risultato in attesa di conferma') : esito == '-' ? tr('Nessun vincitore') :
+            esito.toLowerCase() == g.account.nickOnline.toLowerCase() ? tr('Hai vinto il duello') : tr('Vince @{esito}', {'esito': esito}),
+          dettaglio: esito.isEmpty || soluzione == null ? null : Column(mainAxisSize: MainAxisSize.min, children: [
+            const Divider(height: 12, color: Color(0x40585A89)),
+            Text(tr('La soluzione'), style: const TextStyle(color: kSmorto, fontSize: 13)),
+            Text(soluzione.toUpperCase(), style: serif(28, color: kOroChiaro), textAlign: TextAlign.center),
+          ]),
+        ),
+        const SizedBox(height: 12),
         if (esito.isEmpty) Text(tr('La soluzione sarà disponibile alla conferma del risultato. Puoi riaprire il duello dalla Home.')),
         if (dettagli != null) dettagli,
         if (_ospite) Padding(padding: const EdgeInsets.only(top: 12), child: Text(
@@ -732,12 +743,16 @@ class _SchermataDuelloState extends State<SchermataDuello> {
         if (nuovaRicerca)
           FilledButton.icon(
             onPressed: () => Navigator.pop(c, _Fine.continua),
-            style: FilledButton.styleFrom(backgroundColor: kOroChiaro, foregroundColor: kInchiostro),
+            style: FilledButton.styleFrom(backgroundColor: kOroChiaro, foregroundColor: kInchiostro,
+              minimumSize: const Size(140, 48)),
             icon: const Icon(Icons.person_search_rounded),
             label: Text(tr('Cerca avversario')),
           )
         else
-          TextButton(onPressed:()=>Navigator.pop(c,_Fine.continua),child:Text(tr('Continua'))),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: kOroChiaro, foregroundColor: kInchiostro,
+              minimumSize: const Size(140, 48)),
+            onPressed: () => Navigator.pop(c, _Fine.continua), child: Text(tr('Continua'))),
       ])));
 
   @override

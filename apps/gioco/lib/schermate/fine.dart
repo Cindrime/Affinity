@@ -2,6 +2,7 @@ import '../servizi/frase_giorno.dart' show dataRoma;
 import '../servizi/aspetto_remoto.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../servizi/effetti.dart';
+import '../servizi/qualita_vfx.dart';
 import '../servizi/disponibilita_aethra.dart';
 import '../widget/atlante_partita.dart';
 import '../widget/nascita_orbe.dart';
@@ -115,6 +116,8 @@ class _Fine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final e = p.enigma;
+    final anima = !MediaQuery.disableAnimationsOf(context) &&
+        !MediaQuery.accessibleNavigationOf(context) && GraficaVfx.qualita.value != QualitaVfx.eco;
     final percorso = [for (final t in p.tentativi) t.percentuale.toDouble()];
     final azioni = unoSolo
         ? PulsanteOro(uscita ?? tr('Continua'), onTap: () => Navigator.pop(context, false), dimensione: 16)
@@ -169,24 +172,27 @@ class _Fine extends StatelessWidget {
                   style: serif(21, spacing: 0))),
               ]))),
           const SizedBox(height: 10),
-          if (p.risolta)
-            TitoloVittoria(testo: e.parola.toUpperCase(), stile: serif(34), vittoria: MediaQuery.disableAnimationsOf(context) ? null : sceltaCosmetica(g.progressi, 'vittorie'))
-          else
-            Text(e.parola.toUpperCase(),
-                style: serif(34).copyWith(shadows: const [Shadow(color: Color(0xFFBB7DFF), blurRadius: 18)])),
+          Semantics(header: true, child: p.risolta
+            ? TitoloVittoria(testo: e.parola.toUpperCase(),
+                stile: serif(34, color: kOroChiaro),
+                vittoria: anima ? sceltaCosmetica(g.progressi, 'vittorie') : null)
+            : Text(e.parola.toUpperCase(), textAlign: TextAlign.center,
+                style: serif(34).copyWith(shadows: const [Shadow(color: Color(0xFFBB7DFF), blurRadius: 18)]))),
+          if (p.risolta) ...[
+            const SizedBox(height: 4),
+            _StelleVittoria(stelle: _stelle, anima: anima),
+            const SizedBox(height: 4),
+          ],
+          Wrap(alignment: WrapAlignment.center, spacing: 28, runSpacing: 4, children: [
+            _Dato(tr('Tentativi'), '${p.tentativi.length}'),
+            _Dato(tr('Indizi usati'), '${p.indiziUsati}/${p.indiziTotali}'),
+          ]),
+          const SizedBox(height: 6),
           // coach personali: la frase del coach per questa partita vince su quella fissa
           if (CoachGioco.finaleDi(p) case final coach?)
             VoceCoachFine(frase: coach, gioco: g)
           else if (commento case final c?)
             Text('${c.chi.nome} · «${c.frase}»', textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro)),
-          if (p.risolta) ...[
-            const SizedBox(height: 6),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              for (var i = 0; i < 3; i++)
-                IconaRicompensa(Bottino.stella, lato: 34, spenta: i >= _stelle,
-                    ripiego: i < _stelle ? Icons.star_rounded : Icons.star_outline_rounded, colore: kOro),
-            ]),
-          ],
           if (p.tentativi.isNotEmpty) ...[
             const SizedBox(height: 8),
             CostellazioneFinale(tentativi: p.tentativi, spiega: (parola) => g.sasd.percentuali?.spiegaLegame(e.id, e.parola, parola)),
@@ -206,9 +212,9 @@ class _Fine extends StatelessWidget {
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Monete(r.totale, dimensione: 17),
-                Text(
+                Flexible(child: Text(
                     tr('  monete{testo}{testo2}', {'testo': r.bonusDaily > 0 ? tr(' · bonus Daily {bonusDaily}', {'bonusDaily': r.bonusDaily}) : '', 'testo2': r.bonusLivello > 0 ? tr(' · nuovo livello!') : ''}),
-                    style: const TextStyle(color: kOroChiaro, fontSize: 13)),
+                    style: const TextStyle(color: kOroChiaro, fontSize: 13))),
               ]),
             ),
           ],
@@ -269,8 +275,6 @@ class _Fine extends StatelessWidget {
           if (p.modo == Modo.daily) _ClassificaDaily(p: p, g: g),
           const SizedBox(height: 12),
           Wrap(alignment: WrapAlignment.spaceEvenly, spacing: 12, runSpacing: 8, children: [
-            _Dato(tr('Tentativi'), '${p.tentativi.length}'),
-            _Dato(tr('Indizi usati'), '${p.indiziUsati}/${p.indiziTotali}'),
             if (!senzaPremi) _Dato(tr('Punti esperienza'), '+${r.esperienza}'),
             if (p.comboMassima >= 2) _Dato(tr('Combo'), '×${p.comboMassima + 1}'),
           ]),
@@ -315,13 +319,38 @@ class _Fine extends StatelessWidget {
         ]),
           ),
         ),
-        if (p.risolta && !MediaQuery.disableAnimationsOf(context))
+        if (p.risolta && anima)
           Positioned.fill(child: EffettoVittoriaAnimato.di(cosmetico('effetti', g.progressi.effetto))),
           ]),
         ),
       ),
     );
   }
+}
+
+/// Le stelle si accendono in sequenza sul ritmo della vittoria.
+/// Il risultato è letto per intero anche durante l'animazione.
+class _StelleVittoria extends StatelessWidget {
+  final int stelle;
+  final bool anima;
+  const _StelleVittoria({required this.stelle, required this.anima});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: trN(stelle, '{n} stella', '{n} stelle'),
+    excludeSemantics: true,
+    child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
+      for (var i = 0; i < 3; i++)
+        TweenAnimationBuilder<double>(
+          tween: Tween(begin: anima && i < stelle ? 0.0 : 1.0, end: 1.0),
+          duration: anima ? Duration(milliseconds: 370 + 140 * i) : Duration.zero,
+          curve: Interval(140 * i / (370 + 140 * i), 1, curve: Curves.easeOutBack),
+          builder: (_, t, child) => Transform.scale(scale: .55 + .45 * t, child: child),
+          child: IconaRicompensa(Bottino.stella, lato: i == 1 ? 40 : 34, spenta: i >= stelle,
+              ripiego: i < stelle ? Icons.star_rounded : Icons.star_outline_rounded, colore: kOro),
+        ),
+    ])),
+  );
 }
 
 class _DoppioDaily extends StatefulWidget {

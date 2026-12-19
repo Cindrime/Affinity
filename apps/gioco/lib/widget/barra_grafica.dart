@@ -40,9 +40,9 @@ class BarraInferiore extends StatelessWidget {
   // cerchio del cammeo nella K13
   static const _cammeo = Rect.fromLTRB(440 / 1013, 66 / 258, 575 / 1013, 198 / 258);
 
-  /// Solo l'icona, centrata nello scomparto: le scritte non ci stavano dentro la cornice (si leggono con VoiceOver).
-  /// La voce attiva usa l'icona dorata.
-  Widget _voce(VoceBarra v, double lato) => Semantics(
+  /// Lo spazio visivo segue il disegno della targa. L'area di tocco
+  /// rimane più ampia e il nome completo è disponibile anche con VoiceOver.
+  Widget _voce(VoceBarra v, double larghezza, double altezza) => Semantics(
     button: true, selected: v.attiva, label: v.titolo, onTap: v.onTap,
     value: v.conteggio > 0 ? v.conteggio.toString() : null, excludeSemantics: true,
     child: Tooltip(
@@ -51,9 +51,35 @@ class BarraInferiore extends StatelessWidget {
         type: MaterialType.transparency,
         child: InkWell(
           onTap: v.onTap,
+          hoverColor: const Color(0x24FFE6AC),
+          focusColor: const Color(0x40FFE6AC),
           borderRadius: BorderRadius.circular(14),
           child: Stack(alignment: Alignment.center, children: [
-            Image.asset(v.attiva ? v.iconaAttiva : v.icona, width: lato, height: lato, fit: BoxFit.contain),
+            if (v.attiva) const Positioned.fill(child: DecoratedBox(
+              decoration: BoxDecoration(gradient: RadialGradient(
+                radius: .72,
+                colors: [Color(0x68EEA948), Color(0x00F2A854)],
+              )),
+            )),
+            SizedBox(
+              width: larghezza,
+              height: altezza,
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Flexible(child: Image.asset(v.attiva ? v.iconaAttiva : v.icona,
+                  width: 36, height: 36, fit: BoxFit.contain, filterQuality: FilterQuality.medium)),
+                SizedBox(
+                  height: altezza < 34 ? 11 : 13,
+                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(v.titolo,
+                    maxLines: 1, softWrap: false,
+                    style: TextStyle(
+                      color: v.attiva ? const Color(0xFFFFE4A1) : const Color(0xFFFFFAFE),
+                      fontSize: 12, fontWeight: FontWeight.w700, height: 1,
+                      shadows: const [Shadow(color: Colors.black, blurRadius: 4, offset: Offset(0, 1))],
+                    ),
+                  )),
+                ),
+              ]),
+            ),
             if (v.conteggio > 0)
               Positioned(top: 0, right: 0, child: Badge.count(count: v.conteggio, maxCount: 99,
                 backgroundColor: const Color(0xFFA01435), textColor: Colors.white)),
@@ -88,9 +114,7 @@ class BarraInferiore extends StatelessWidget {
             final a = _scompartiQuattro.first, b = _scompartiQuattro.last, n = voci.isEmpty ? 1 : voci.length;
             scomparti = [for (var i = 0; i < voci.length; i++) [a + (b - a) * i / n, a + (b - a) * (i + 1) / n]];
           }
-          final larghezzaMin = scomparti.map((s) => (s[1] - s[0]) * w).reduce((x, y) => x < y ? x : y);
           // icona grande quanto lo permette il riquadro (un po' di respiro sopra e sotto), mai oltre 40 punti
-          final lato = [(basso - alto) * .86, larghezzaMin * .7, 40.0].reduce((x, y) => x < y ? x : y);
           // Estendi il tocco attorno all’icona senza spostare la grafica.
           // I confini a metà fra i centri evitano che due voci si sovrappongano.
           final centri = [for (final s in scomparti) (s.first + s.last) * w / 2];
@@ -120,7 +144,8 @@ class BarraInferiore extends StatelessWidget {
                   Positioned(
                     left: centri[i] - latoTocco(i) / 2, width: latoTocco(i),
                     top: (alto + basso - altezzaTocco) / 2, height: altezzaTocco,
-                    child: ordinata(centri[i], _voce(voci[i], lato)),
+                    child: ordinata(centri[i], _voce(voci[i],
+                        (scomparti[i].last - scomparti[i].first) * w * .90, basso - alto)),
                   ),
                 if (cinque)
                   Positioned(

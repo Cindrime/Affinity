@@ -113,18 +113,19 @@ class _SchermataModalitaState extends State<SchermataModalita> {
         // margine ai lati come le carte sotto: la cornice dell'intestazione non tocca i bordi del telefono
         Padding(padding: const EdgeInsets.fromLTRB(12, 4, 12, 0), child: TestataScena(arte: 'atlante', child: Row(children: [
           IconButton(constraints: const BoxConstraints(minWidth: 48, minHeight: 48), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
-          Expanded(child: Text(widget.soloFocus ? tr('Solo Mode') : tr('Modalità'), style: serif(23, color: kOroTitolo))),
-          Padding(padding: const EdgeInsets.only(right: 16), child: Text(trN(g.catalogo.totale, '{n} enigma', '{n} enigmi'),
-            style: const TextStyle(color: kCiano, fontSize: 11.5, fontWeight: FontWeight.w700))),
+          Expanded(flex: 2, child: Semantics(header: true, child: Text(widget.soloFocus ? tr('Solo Mode') : tr('Modalità'), style: serif(23, color: kOroTitolo)))),
+          Flexible(child: Padding(padding: const EdgeInsets.only(right: 12), child: Text(trN(g.catalogo.totale, '{n} enigma', '{n} enigmi'),
+            textAlign: TextAlign.end, style: const TextStyle(color: kCiano, fontSize: 12, fontWeight: FontWeight.w700)))),
         ]))),
         Expanded(child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
-            child: evidenziaCarta(scelta, 'daily', Semantics(button: true, enabled: !dailyFatta, child: GestureDetector(
-              onTap: dailyFatta ? null : _daily,
-              child: Container(
-                // cresce se il testo è lungo (tedesco, testo grande) invece di uscire dal riquadro
-                constraints: const BoxConstraints(minHeight: 126),
+            child: evidenziaCarta(scelta, 'daily', Semantics(button: true, enabled: !dailyFatta, child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(21),
+                onTap: dailyFatta ? null : _daily,
+              child: Ink(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(21),
                   border: Border.all(color: dailyFatta ? const Color(0xFF7169A3) : kOroChiaro, width: 1.3),
@@ -132,10 +133,11 @@ class _SchermataModalitaState extends State<SchermataModalita> {
                   boxShadow: const [BoxShadow(color: Color(0x665946A8), blurRadius: 18, offset: Offset(0, 7))],
                 ),
                 child: Container(
+                  constraints: const BoxConstraints(minHeight: 126),
                   padding: const EdgeInsets.all(15),
                   decoration: BoxDecoration(borderRadius: BorderRadius.circular(21),
                     gradient: const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight,
-                      colors: [Color(0xE70D0B24), Color(0xB10D0B24), Color(0x440D0B24)])),
+                      colors: [Color(0xE70D0B24), Color(0xC60D0B24), Color(0x740D0B24)])),
                   child: Row(children: [
                     const Icon(Icons.wb_twilight_rounded, color: Color(0xFFFFDE8B), size: 38),
                     const SizedBox(width: 13),
@@ -149,7 +151,7 @@ class _SchermataModalitaState extends State<SchermataModalita> {
                   ]),
                 ),
               ),
-            ))),
+            )))),
           ),
           // Archivio dei Daily (F3, 6/12/2026): recuperare i giorni saltati degli ultimi 30
           Padding(
@@ -266,20 +268,23 @@ class _SezioneApribileState extends State<_SezioneApribile> {
       Semantics(button: true, expanded: _aperta, child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () => setState(() => _aperta = !_aperta),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: AnimatedContainer(
+          duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           decoration: BoxDecoration(
-            color: const Color(0xCC15122C),
+            color: _aperta ? const Color(0xEE15263F) : const Color(0xDC15162F),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: kBordoOro),
+            border: Border.all(color: _aperta ? kCiano.withValues(alpha: .6) : kBordoOro),
           ),
           child: Row(children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${widget.titolo} · ${widget.figli.length}', style: serif(18, color: kOroTitolo)),
               const SizedBox(height: 2),
-              Text(widget.descrizione, style: const TextStyle(color: kSmorto, fontSize: 12)),
+              Text(widget.descrizione, style: const TextStyle(color: kSmorto, fontSize: 13, height: 1.35)),
             ])),
-            Text(_aperta ? tr('Chiudi') : tr('Apri'), style: const TextStyle(color: kOroChiaro, fontSize: 12)),
+            const SizedBox(width: 8),
+            ConstrainedBox(constraints: const BoxConstraints(maxWidth: 94), child: Text(_aperta ? tr('Chiudi') : tr('Apri'),
+              style: TextStyle(color: _aperta ? kCiano : kOroChiaro, fontWeight: FontWeight.w700, fontSize: 13))),
             AnimatedRotation(turns: _aperta ? .5 : 0, duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
               child: const Icon(Icons.expand_more_rounded, color: kOroChiaro)),
           ]),

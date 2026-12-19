@@ -70,7 +70,7 @@ with sync_playwright() as pw:
             page.keyboard.press("Enter")
             attendi_testo(page, "% di affinità")  # la percentuale del tentativo (testo cambiato con la grafica nuova)
             page.get_by_role("button", name="Altro indizio").click()
-            page.get_by_role("img", name="Indizio 2", exact=False).first.wait_for()
+            attendi_testo(page, "Indizio 2 di")
             # Dopo il clic l'indizio ha il focus. La tastiera su schermo rimane utilizzabile.
             for lettera in parola:
                 page.get_by_role("button", name=lettera, exact=True).first.click()

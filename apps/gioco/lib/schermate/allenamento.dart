@@ -3,6 +3,7 @@ import 'package:motore_gioco/motore_gioco.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
 import '../widget/orbi.dart';
+import '../widget/costellazione_tentativi.dart';
 import '../widget/tastiera.dart';
 import '../servizi/lingua.dart';
 import '../servizi/aspetto_remoto.dart';
@@ -62,6 +63,7 @@ class Allenamento extends StatefulWidget {
   final Future<void> Function(Enigma, String)? risolta;
   final VoidCallback esci;
   final Widget Function(BuildContext) azioni;
+  final Widget? celebrazione;
 
   /// Primi 3 minuti (13/12/2026): la prima partita del nuovo giocatore è guidata. Si parte dagli
   /// indizi più chiari, Surrexi aiuta da sola dopo qualche tentativo (un indizio in più, poi le
@@ -79,6 +81,7 @@ class Allenamento extends StatefulWidget {
       required this.titolo,
       required this.esci, this.risolta,
       required this.azioni,
+      this.celebrazione,
       this.guidata = false,
       this.onFine});
   @override
@@ -189,7 +192,12 @@ class _AllenamentoState extends State<Allenamento> {
     final fine = partita.risolta || svelata;
     final t = partita.tentativi.lastOrNull;
     // schermi bassi (iPhone SE) o testo grande: orbe e tasti più bassi, così la frase di Surrexi si vede senza scorrere
-    final basso = MediaQuery.sizeOf(context).height < 760;
+    final basso = MediaQuery.sizeOf(context).height < 760 || MediaQuery.textScalerOf(context).scale(16) > 20;
+    final vittoria = partita.risolta && widget.celebrazione != null;
+    // Lascia spazio alle parole sui due lati dell'orbe anche a partita finita.
+    final massimo = vittoria ? (basso ? 130.0 : 174.0) : (basso ? 84.0 : 126.0);
+    final diametro = ((MediaQuery.sizeOf(context).width - 32 - 2 * 72) / 1.5)
+        .clamp(72.0, massimo).toDouble();
     return Scaffold(
         body: Cosmo(
             scena: 'atlante',
@@ -197,31 +205,56 @@ class _AllenamentoState extends State<Allenamento> {
             child: SafeArea(
                 child: Column(children: [
               Expanded(
-                  child: ListView(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      children: [
-                    ListTile(
+                  child: LayoutBuilder(builder: (context, box) => SingleChildScrollView(
+                    key: ValueKey(vittoria),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: box.maxHeight),
+                      child: Column(
+                        mainAxisAlignment: vittoria ? MainAxisAlignment.spaceEvenly : MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                    if (vittoria)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 16, bottom: 8),
+                        child: Semantics(header: true, child: Text(
+                          tr('Hai trovato la parola'),
+                          textAlign: TextAlign.center,
+                          style: serif(24, color: kOroChiaro),
+                        )),
+                      )
+                    else
+                      ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(widget.titolo, style: serif(21)),
                         trailing: Tooltip(
                             message: "${tr('Salta')} · ${widget.titolo}",
                             child: TextButton(
                             onPressed: widget.esci, child: Text(tr('Salta'))))),
-                    Center(
-                        child: OrbAffinita(
-                            percentuale: t?.percentuale ?? 0,
-                            parola: t?.parola,
-                            dimensione: basso ? 76 : 100)),
+                    RiquadroAffinita(
+                      diametro: diametro,
+                      tentativi: partita.tentativi,
+                      risolta: partita.risolta,
+                      impulso: t?.ordine,
+                      orbe: OrbAffinita(
+                        percentuale: t?.percentuale ?? 0,
+                        parola: t?.parola,
+                        dimensione: diametro,
+                      ),
+                    ),
+                    if (vittoria) widget.celebrazione!,
                     Pannello(
+                        padding: EdgeInsets.fromLTRB(16, 13, 16, fine ? 16 : 4),
+                        margin: const EdgeInsets.only(top: 8),
                         child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                           Text(
                               tr('Indizio {indizio} di {indizi}', {'indizio': indizio - primoIndizio + 1, 'indizi': widget.enigma.indizi.length - primoIndizio}),
-                              style: const TextStyle(color: kOroChiaro)),
-                          Text(widget.enigma.indizi[indizio],
-                              style:
-                                  const TextStyle(color: kTesto, fontSize: 17)),
+                              style: const TextStyle(color: kOro, letterSpacing: .6, fontSize: 13, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 5),
+                          Semantics(liveRegion: true, child: Text(widget.enigma.indizi[indizio],
+                              style: TextStyle(color: kTesto, fontSize: basso ? 17 : 19, fontWeight: FontWeight.w600, height: 1.32))),
                           // partita guidata: le lettere della soluzione date come aiuto
                           if (lettere > 0 && !fine)
                             Padding(
@@ -244,18 +277,23 @@ class _AllenamentoState extends State<Allenamento> {
                                             ? tr('Dammi una lettera')
                                             : tr('Svela la risposta'))),
                         ])),
-                    const SizedBox(height: 8),
-                    Row(children: [
-                      Image.asset(kImgPersonaggio('aehtra', 'base'),
-                          width: 52, height: 52),
-                      const SizedBox(width: 8),
-                      Expanded(
-                          child: Semantics(
-                              liveRegion: true,
-                              child: Text(fraseSurrexi(t),
-                              style: const TextStyle(color: kTesto))))
-                    ]),
-                  ])),
+                    Container(
+                      margin: const EdgeInsets.only(top: 10, bottom: 6),
+                      padding: const EdgeInsets.fromLTRB(6, 8, 12, 8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xB0101028),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(children: [
+                        Image.asset(kImgPersonaggio('aehtra', 'base'), width: 52, height: 52, excludeFromSemantics: true),
+                        const SizedBox(width: 8),
+                        Expanded(child: Semantics(
+                          liveRegion: true,
+                          child: Text(fraseSurrexi(t), style: const TextStyle(color: kTesto, fontSize: 14.5, height: 1.36)),
+                        )),
+                      ]),
+                    ),
+                  ]))))),
               if (fine)
                 Padding(
                     padding: const EdgeInsets.all(14),
@@ -266,13 +304,26 @@ class _AllenamentoState extends State<Allenamento> {
                     child: Column(children: [
                       if (avviso.isNotEmpty)
                         Text(avviso, style: const TextStyle(color: kOroChiaro)),
-                      Semantics(
-                          liveRegion: true,
-                          child: Text(
-                              parola.isEmpty ? tr('Scrivi una parola…') : parola,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: serif(20))),
+                      Container(
+                        width: double.infinity,
+                        margin: const EdgeInsets.only(bottom: 5),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xE909091A),
+                          border: Border.all(color: parola.isEmpty ? kBordoOro : kOro),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Semantics(liveRegion: true, child: Text(
+                          parola.isEmpty ? tr('Scrivi una parola…') : parola,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: parola.isEmpty ? kSmorto : kOroChiaro,
+                            fontWeight: FontWeight.w600, fontSize: basso ? 16 : 18,
+                          ),
+                        )),
+                      ),
                       Tastiera(
                           altezzaTasto: basso ? 34 : null,
                           onLettera: (l) => setState(() {

@@ -25,17 +25,17 @@ class _ArenaDuello extends StatelessWidget {
             Positioned.fill(child: Image.asset(kImgArte('anfiteatro'), fit: BoxFit.cover)),
             const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
               gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                colors: [Color(0xBD101225), Color(0x42161A35), Color(0xDE101225)])))),
+                colors: [Color(0xBD101225), Color(0x70161A35), Color(0xF6101225)])))),
             const Positioned(top: -55, right: -25, child: _DuelloAnello(dimensione: 210)),
             const Positioned(bottom: -80, left: -45, child: _DuelloAnello(dimensione: 220)),
             Padding(
               padding: const EdgeInsets.all(18),
               child: Column(children: [
                 Text(amichevole ? tr('ARENA AMICHEVOLE') : classificata ? tr('ARENA CLASSIFICATA') : tr('ARENA CLASSICA'),
-                    style: const TextStyle(color: kCiano, letterSpacing: 2.4, fontSize: 11, fontWeight: FontWeight.w900)),
+                    textAlign: TextAlign.center, style: const TextStyle(color: kCiano, letterSpacing: 2.4, fontSize: 11, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 12),
                 Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                  _Duellante(emblema: Emblema.scudo, nome: tr('TU'), colore: kOroChiaro),
+                  Expanded(child: _Duellante(emblema: Emblema.scudo, nome: tr('TU'), colore: kOroChiaro)),
                   TweenAnimationBuilder<double>(
                     tween: Tween(begin: MediaQuery.disableAnimationsOf(context) ? 1.0 : .5, end: 1),
                     duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 900),
@@ -51,7 +51,7 @@ class _ArenaDuello extends StatelessWidget {
                       child: const SigilloStellare(Emblema.arena, kOroChiaro, 46),
                     ),
                   ),
-                  _Duellante(emblema: Emblema.scudo, nome: tr('RIVALE'), colore: kCiano),
+                  Expanded(child: _Duellante(emblema: Emblema.scudo, nome: tr('RIVALE'), colore: kCiano)),
                 ]),
                 const SizedBox(height: 12),
                 Text(tr('Stesso enigma · una sola parola vincente'), style: serif(17, color: kTesto), textAlign: TextAlign.center),
@@ -61,7 +61,7 @@ class _ArenaDuello extends StatelessWidget {
                 Text(amichevole ? tr('Sfida fra amici · nessun punto classificata')
                     : classificata ? tr('Rating classificata {abilita} · sfida in tempo reale', {'abilita': abilita})
                     : tr('Classica online · il rating classificata non cambia'),
-                    style: const TextStyle(color: kOroChiaro, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                    textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontSize: 13, fontWeight: FontWeight.w600)),
               ]),
             ),
           ]),
@@ -92,10 +92,10 @@ class _Duellante extends StatelessWidget {
           width: 68,
           height: 68,
           decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF191439), border: Border.all(color: colore, width: 2),
-              boxShadow: [BoxShadow(color: colore.withValues(alpha: .5), blurRadius: 18)]),
+              boxShadow: [BoxShadow(color: colore.withValues(alpha: .34), blurRadius: 16)]),
           padding: const EdgeInsets.all(11), child: SigilloStellare(emblema, colore, 44),
         ),
         const SizedBox(height: 5),
-        Text(nome, style: TextStyle(color: colore, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.8)),
+        FittedBox(fit: BoxFit.scaleDown, child: Text(nome, style: TextStyle(color: colore, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.8))),
       ]);
 }

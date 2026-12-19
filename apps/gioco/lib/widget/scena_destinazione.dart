@@ -28,13 +28,14 @@ class ScenaDestinazione extends StatelessWidget {
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(26),
       border: Border.all(color: accento.withValues(alpha: .65)),
-      color: const Color(0xFF13192E),
+      gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+        colors: [Color(0xFF13192E), Color(0xFF13192E), Color(0xFF0E1125)], stops: [0, .52, 1]),
       boxShadow: [BoxShadow(color: accento.withValues(alpha: .12),
         blurRadius: 28, offset: const Offset(0, 8))],
     ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SizedBox(height: altezzaArte, child: Stack(fit: StackFit.expand, children: [
-        arteViva ?? Image.asset(arte, fit: BoxFit.cover, alignment: const Alignment(0, -.2)),
+        arteViva ?? Image.asset(arte, excludeFromSemantics: true, fit: BoxFit.cover, alignment: const Alignment(0, -.2)),
         const DecoratedBox(decoration: BoxDecoration(
           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
             colors: [Color(0x0013192E), Color(0x2013192E), Color(0xFF13192E)],
@@ -42,7 +43,8 @@ class ScenaDestinazione extends StatelessWidget {
         if (simbolo != null) Align(alignment: Alignment.bottomCenter,
           child: Container(padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(shape: BoxShape.circle,
-              color: const Color(0xE613192E),
+              gradient: RadialGradient(center: Alignment.topLeft, radius: 1.25, colors: [
+                Color.lerp(const Color(0xFF13192E), accento, .26)!, const Color(0xFF10132B)]),
               border: Border.all(color: accento.withValues(alpha: .8)),
               boxShadow: [BoxShadow(color: accento.withValues(alpha: .25), blurRadius: 25)]),
             child: simbolo)),
@@ -68,45 +70,56 @@ class CartaDestinazione extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tinta = onTap == null ? kSmorto : Color.lerp(accento, Colors.white, .22)!;
     final contenuto = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (!principale) ...[
-          Icon(icona, color: accento, size: 23),
+          Icon(icona, color: tinta, size: 23),
           const SizedBox(width: 10),
         ],
         Expanded(child: Text(titolo, style: serif(principale ? 27 : 21, spacing: .01))),
       ]),
       const SizedBox(height: 8),
-      Text(descrizione, style: const TextStyle(color: kSmorto, height: 1.4, fontSize: 13)),
+      Text(descrizione, style: const TextStyle(color: Color(0xFFCFD2E8), height: 1.4, fontSize: 14)),
       const SizedBox(height: 15),
       if (principale)
         PulsanteOro(tr(azione), onTap: onTap, dimensione: 15)
       else
-        Align(alignment: Alignment.centerRight, child: TextButton.icon(
-          onPressed: onTap, label: Text(tr(azione)),
-          icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-          style: TextButton.styleFrom(foregroundColor: accento))),
+        Row(children: [
+          Flexible(child: Text(tr(azione), style: TextStyle(color: tinta, fontSize: 14, fontWeight: FontWeight.w700))),
+          const SizedBox(width: 8),
+          Icon(onTap == null ? Icons.lock_outline_rounded : Icons.arrow_forward_rounded, color: tinta, size: 18),
+        ]),
     ]);
     if (principale) {
       return ScenaDestinazione(arte: arte, accento: accento, altezzaArte: 140,
         simbolo: sigillo ?? Icon(icona, color: accento, size: 30),
         child: contenuto);
     }
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(21),
-        border: Border.all(color: accento.withValues(alpha: .4)),
-        color: const Color(0xFF161C32)),
-      // l'immagine segue l'altezza del testo senza IntrinsicHeight, che col testo grande misurava
-      // meno righe di quelle vere e tagliava il pulsante in fondo (Profilo in tedesco, dicembre 2026)
-      child: Stack(children: [
-        Positioned(top: 0, bottom: 0, right: 0, width: 82, child: Stack(fit: StackFit.expand, children: [
-          Image.asset(arte, fit: BoxFit.cover),
-          const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
-            colors: [Color(0xFF161C32), Color(0x00161C32)]))),
-        ])),
-        Padding(padding: const EdgeInsets.fromLTRB(15, 16, 90, 8), child: contenuto),
-      ]),
-    );
+    return LayoutBuilder(builder: (context, limiti) {
+      // Il bordo dell'illustrazione resta visibile anche quando si ingrandisce il testo.
+      final compatta = limiti.maxWidth < 324 || MediaQuery.textScalerOf(context).scale(14) > 17;
+      final larghezza = (limiti.maxWidth * .4).clamp(96.0, 180.0).toDouble();
+      return Semantics(button: true, enabled: onTap != null, child: Material(
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(21),
+          side: BorderSide(color: accento.withValues(alpha: .45))),
+        color: const Color(0xFF161C32),
+        child: Stack(children: [
+          Positioned(top: 0, bottom: 0, right: 0, width: larghezza, child: Stack(fit: StackFit.expand, children: [
+            Image.asset(arte, excludeFromSemantics: true, fit: BoxFit.cover),
+            DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+              colors: const [Color(0xFF161C32), Color(0xD9161C32), Color(0x10161C32)],
+              stops: [0, compatta ? .76 : .44, 1]))),
+          ])),
+          Material(type: MaterialType.transparency, child: InkWell(
+            onTap: onTap,
+            splashColor: tinta.withValues(alpha: .15),
+            child: Padding(padding: EdgeInsets.fromLTRB(16, 16, larghezza * (compatta ? .25 : .56), 16),
+              child: contenuto),
+          )),
+        ]),
+      ));
+    });
   }
 }

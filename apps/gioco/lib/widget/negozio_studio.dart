@@ -201,12 +201,12 @@ class _PremiInVenditaState extends State<PremiInVendita> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       TitoloIllustrato(tr('Novità dello Studio'), arte: 'emporio'),
       GridView.count(
-        crossAxisCount: LarghezzaPc.colonne(context, 3),
+        crossAxisCount: colonneVetrina(context),
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         mainAxisSpacing: 10,
         crossAxisSpacing: 10,
-        childAspectRatio: .7,
+        mainAxisExtent: 94 + MediaQuery.textScalerOf(context).scale(96),
         children: [
           for (final x in lista)
             _CartaStudio(x: x, sotto: Monete(x.prezzo!, dimensione: 13), extra: x.scadenza, onTap: () => _compra(x)),
@@ -263,12 +263,12 @@ class _SkinPersonaggiState extends State<SkinPersonaggi> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       TitoloIllustrato(tr('Skin dei personaggi'), arte: 'emporio'),
       GridView.count(
-        crossAxisCount: LarghezzaPc.colonne(context, 3),
+        crossAxisCount: colonneVetrina(context),
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         mainAxisSpacing: 10,
         crossAxisSpacing: 10,
-        childAspectRatio: .7,
+        mainAxisExtent: 94 + MediaQuery.textScalerOf(context).scale(96),
         children: [
           for (final x in lista)
             _CartaStudio(
@@ -409,6 +409,24 @@ class _SfondiStudioState extends State<SfondiStudio> {
 
 String _nomePersonaggio(String? id) => id == null ? '' : id == 'aehtra' ? 'SURREXI' : id.toUpperCase();
 
+int colonneVetrina(BuildContext context) {
+  final ridotto = MediaQuery.sizeOf(context).width < 370 || MediaQuery.textScalerOf(context).scale(12) > 15;
+  return LarghezzaPc.colonne(context, ridotto ? 2 : 3);
+}
+
+BoxDecoration tecaVetrina(Color accento, bool attivo) => BoxDecoration(
+  borderRadius: BorderRadius.circular(16),
+  gradient: RadialGradient(
+    center: const Alignment(0, -.38),
+    radius: 1.05,
+    colors: [
+      Color.alphaBlend((attivo ? kOro : accento).withValues(alpha: .28), kInchiostro),
+      const Color(0xFF12122B),
+    ],
+  ),
+  border: Border.all(color: attivo ? kOro : accento.withValues(alpha: .64), width: attivo ? 2 : 1),
+);
+
 class _CartaStudio extends StatelessWidget {
   final PremioRemoto x;
   final Widget sotto;
@@ -418,23 +436,23 @@ class _CartaStudio extends StatelessWidget {
   const _CartaStudio({required this.x, required this.sotto, required this.onTap, this.extra, this.attivo = false});
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => Semantics(
+      button: true,
+      selected: attivo,
+      child: GestureDetector(
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color: const Color(0xFF17132E),
-            border: Border.all(color: attivo ? kOro : x.colore.withValues(alpha: .7), width: attivo ? 2 : 1),
-          ),
+          decoration: tecaVetrina(x.colore, attivo),
           child: Column(children: [
             Expanded(child: Image.asset(x.immagine, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Icon(Icons.auto_awesome, color: kOro))),
-            Text(x.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 12.5)),
-            Text(x.raritaNome, style: TextStyle(color: x.colore, fontSize: 11)),
+            Text(x.nome, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kTesto, fontSize: 12.5)),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(x.raritaNome, style: TextStyle(color: x.colore, fontSize: 12, fontWeight: FontWeight.w600))),
             if (extra != null) Text(extra!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kCiano, fontSize: Scala.minima)),
             const SizedBox(height: 4),
-            sotto,
+            FittedBox(fit: BoxFit.scaleDown, child: sotto),
           ]),
         ),
-      );
+      ),
+    );
 }

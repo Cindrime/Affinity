@@ -147,9 +147,9 @@ extension _PaginaStorie on _EspansioniNegozioState {
                   child: Row(children: [
                     const BackButton(),
                     Expanded(
-                        child: Text(
+                        child: Semantics(header: true, child: Text(
                             widget.soloBiblioteca ? tr('Espansioni') : tr('Storie'),
-                            style: serif(27)))
+                            style: serif(27))))
                   ])),
               Expanded(
                   child: RefreshIndicator(
@@ -169,18 +169,22 @@ extension _PaginaStorie on _EspansioniNegozioState {
                               if (g.percorsoBloccato)
                                 Padding(padding: const EdgeInsets.only(bottom: 12),
                                   child: Text(Gioco.avvisoPercorsoSolo, style: const TextStyle(color: kOroChiaro))),
-                              Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                        child: _IngressoRacconto(
-                                            detective: true, segnalibro: caso, onTap: detective, gioco: g)),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                        child: _IngressoRacconto(
-                                            detective: false, segnalibro: mondo,
-                                            onTap: () => avventura(riprendi: mondo.isNotEmpty))),
-                                  ]),
+                              LayoutBuilder(builder: (context, limiti) {
+                                final casi = _IngressoRacconto(
+                                    detective: true, segnalibro: caso, onTap: detective, gioco: g);
+                                final mondi = _IngressoRacconto(
+                                    detective: false, segnalibro: mondo,
+                                    onTap: () => avventura(riprendi: mondo.isNotEmpty));
+                                if (limiti.maxWidth < 320 || MediaQuery.textScalerOf(context).scale(22) > 27) {
+                                  return Column(crossAxisAlignment: CrossAxisAlignment.stretch,
+                                      children: [casi, const SizedBox(height: 10), mondi]);
+                                }
+                                return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                  Expanded(child: casi),
+                                  const SizedBox(width: 10),
+                                  Expanded(child: mondi),
+                                ]);
+                              }),
                               const SizedBox(height: 10),
                               _Scaffale(
                                   onTap: () => _modalita(EspansioniNegozio(
@@ -190,8 +194,8 @@ extension _PaginaStorie on _EspansioniNegozioState {
                                       catalogoProva: widget.catalogoProva))),
                             ],
                             const SizedBox(height: 24),
-                            Text(tr('La mia biblioteca'),
-                                style: serif(25, color: kOroChiaro)),
+                            Semantics(header: true, child: Text(tr('La mia biblioteca'),
+                                style: serif(25, color: kOroChiaro))),
                             const SizedBox(height: 8),
                             if (!account)
                               InvitoAccount(g, tr('Accedi per ritrovare le espansioni del tuo account.'))
@@ -363,15 +367,15 @@ class _IngressoRacconto extends StatelessWidget {
                               children: [
                                 Text(detective ? tr('Detective') : tr('Avventura'),
                                     style: serif(22, color: tinta)),
+                                const SizedBox(height: 4),
                                 Text(
                                     detective
                                         ? (segnalibro['caso'] is Map ? tr('Riprendi dal capitolo {capitolo}', {'capitolo': capitolo + 1})
                                             : copertina != null && copertina.titolo.isNotEmpty ? tr('Nuovo caso: «{titolo}»', {'titolo': copertina.titolo})
                                             : tr('Apri il fascicolo'))
                                         : (segnalibro.isNotEmpty ? tr('Continua dalla tappa {livello}', {'livello': livello + 1}) : tr('Esplora i mondi')),
-                                    maxLines: 2, overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                        fontSize: 13, color: kTesto)),
+                                        fontSize: 13, height: 1.35, color: kTesto)),
                               ])),
                     ]))));
   }

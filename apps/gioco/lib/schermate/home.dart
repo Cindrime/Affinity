@@ -73,6 +73,7 @@ import '../servizi/date_lingua.dart';
 import '../servizi/parere.dart';
 
 part '../widget/home/scheda_arte.dart';
+part '../widget/home/astrolabio.dart';
 part '../widget/home/missioni_del_giorno.dart';
 part '../widget/home/riquadri.dart';
 
@@ -785,8 +786,8 @@ class _SchermataHomeState extends State<SchermataHome> {
                         mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                         FittedBox(fit: BoxFit.scaleDown, child: Monete(pr.monete, dimensione: 15)),
                         const SizedBox(height: 2),
-                        Text('LV ${pr.livello} · ${Lingua.numero(pr.punti)} XP',
-                            textAlign: TextAlign.end, style: const TextStyle(color: Color(0xFFB9B2DF), fontSize: Scala.minima, letterSpacing: 1.2)),
+                        FittedBox(fit: BoxFit.scaleDown, child: Text('LV ${pr.livello} · ${Lingua.numero(pr.punti)} XP',
+                            textAlign: TextAlign.end, style: const TextStyle(color: Color(0xFFE0DBFF), fontSize: Scala.minima, letterSpacing: 1.2))),
                       ])),
                     ),
                   );
@@ -1004,7 +1005,7 @@ class _SchermataHomeState extends State<SchermataHome> {
         onClub: () => _apri(SchermataClub(gioco: g)),
         onAethra: aethraDisponibile || g.account.admin ? () => _apri(SchermataParlaAethra(gioco: g)) : null,
       )),
-      body: largo ? _corpoPc(monete: monete, menu: menu, prima: [...prima, ...oggi], eroe: eroe(), dopo: dopo, festa: festa) : Cosmo(scena: 'osservatorio',
+      body: largo ? _corpoPc(monete: monete, menu: menu, prima: [...prima, ...oggi], eroe: eroe(diametroMassimo: 356), dopo: dopo, festa: festa) : Cosmo(scena: 'osservatorio',
         intensitaNebulosa: .36,
         accento: festa?.accento ?? kViola,
         // tema delle feste: sfondo e luce fatti apposta (eco/temi_feste.js), poi neve o coriandoli sopra il cielo
@@ -1013,6 +1014,14 @@ class _SchermataHomeState extends State<SchermataHome> {
         child: Stack(fit: StackFit.expand, children: [
           if (festa != null && festa.effetto.isNotEmpty && !MediaQuery.disableAnimationsOf(context))
             Positioned.fill(child: ParticelleFesta(tipo: festa.effetto, colore: festa.colorePartic, accento: festa.accento)),
+          const Positioned.fill(child: IgnorePointer(child: DecoratedBox(
+            decoration: BoxDecoration(gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xDC090A21), Color(0x30090A21), Color(0x12090A21), Color(0xA3090A21)],
+              stops: [0, .16, .55, 1],
+            )),
+          ))),
           // Con extendBody la SafeArea include la misura effettiva della
           // targa, anche quando compare il quinto pulsante. Solo il cielo
           // e le particelle continuano dietro la barra.
@@ -1050,16 +1059,9 @@ class _SchermataHomeState extends State<SchermataHome> {
                   if (prima.isNotEmpty) const SizedBox(height: 8),
                   eroe(diametroMassimo: diametro),
                   if (oggi.isNotEmpty) ...[
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Row(children: [
-                        const Expanded(child: Divider(color: kBordoOro)),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          child: Semantics(header: true, child: Text(tr('Oggi'), style: serif(19, color: kOroTitolo))),
-                        ),
-                        const Expanded(child: Divider(color: kBordoOro)),
-                      ]),
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 12),
+                      child: _TitoloOggi(),
                     ),
                     ...oggi,
                   ],
@@ -1099,7 +1101,7 @@ class _SchermataHomeState extends State<SchermataHome> {
       });
     });
     return SafeArea(child: Center(child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 1480),
+      constraints: const BoxConstraints(maxWidth: 1390),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(28, 12, 28, 0),
         child: Column(children: [
@@ -1121,7 +1123,7 @@ class _SchermataHomeState extends State<SchermataHome> {
           const SizedBox(height: 16),
           Expanded(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             // palco: la scena dipinta resta nitida perché il riquadro è verticale come l'immagine
-            Expanded(flex: 11, child: Padding(
+            Expanded(flex: 6, child: Padding(
               padding: const EdgeInsets.only(bottom: 22),
               child: DecoratedBox(
                 position: DecorationPosition.foreground,
@@ -1136,24 +1138,33 @@ class _SchermataHomeState extends State<SchermataHome> {
                       padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
                       child: ConstrainedBox(
                         constraints: BoxConstraints(minHeight: math.max(0, palco.maxHeight - 28)),
-                        child: Center(child: eroe),
+                        child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 572), child: eroe)),
                       ),
                     ))),
                 ),
               ),
             )),
-            const SizedBox(width: 28),
-            Expanded(flex: 9, child: ListView(
-              padding: const EdgeInsets.only(top: 4, bottom: 28),
-              children: [
-                Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(children: [
-                  const Icon(Icons.wb_twilight_rounded, color: kOroChiaro, size: 22),
-                  const SizedBox(width: 10),
-                  Text(tr('Oggi'), style: serif(26, color: kOroTitolo)),
-                ])),
-                ...prima,
-                ...dopo,
-              ],
+            const SizedBox(width: 22),
+            Expanded(flex: 5, child: Container(
+              margin: const EdgeInsets.only(bottom: 22),
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(color: const Color(0x55EFC583)),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft, end: Alignment.bottomRight,
+                  colors: [Color(0xD01E2143), Color(0xED100F29), Color(0xBB1A1535)],
+                ),
+              ),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 26),
+                children: [
+                  const _TitoloOggi(largo: true),
+                  const SizedBox(height: 16),
+                  ...prima,
+                  ...dopo,
+                ],
+              ),
             )),
           ])),
         ]),
@@ -1209,8 +1220,10 @@ class _Menu extends StatelessWidget {
           height: 48,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            color: const Color(0xFF3A2E6E),
-            border: Border.all(color: const Color(0xFF6E5DB0)),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: [Color(0xFF39335F), Color(0xFF14132C)]),
+            border: Border.all(color: kBordoOro),
           ),
           child: const Icon(Icons.menu, color: kOro),
         ),
@@ -1288,8 +1301,14 @@ class _HeroState extends State<_Hero> {
       final classificata = _classificata && evoluta && t >= 11.4;
       return Stack(key: _campo, children: [
         Padding(padding: const EdgeInsets.fromLTRB(6, 48, 6, 16), child: Column(children: [
-          LayoutBuilder(builder: (_, bounds) => OrbGioca(key: _centro,
-            dimensione: math.min(bounds.maxWidth * .82, math.min(widget.diametroMassimo, MediaQuery.sizeOf(context).height * .38)),
+          LayoutBuilder(builder: (_, bounds) {
+            final d = math.min(bounds.maxWidth * .82,
+                math.min(widget.diametroMassimo, MediaQuery.sizeOf(context).height * .38));
+            return RepaintBoundary(child: CustomPaint(
+              foregroundPainter: trasformando ? null : _Astrolabio(
+                d, widget.enigmiSoloRisolti ?? widget.vittorie, _iniziale ? widget.totaleSolo : 10),
+              child: OrbGioca(key: _centro,
+            dimensione: d,
             opacitaTitolo: trasformando ? 1 - faseOrbita(t, .35, 1.4) + faseOrbita(t, 13.78, 14.87) : 1,
             ombraNucleo: trasformando ? faseOrbita(t, 11.42, 12.19) * (1 - faseOrbita(t, 13.64, 14.86)) : 0,
             chiaveTitolo: _titoloOrbe,
@@ -1303,7 +1322,10 @@ class _HeroState extends State<_Hero> {
             allineamentoTrama: allineamentoScena(Aspetto.orbe == kImgSfondo ? _scena(!_iniziale && classificata && !trasformando ? 'anfiteatro' : 'osservatorio') : null),
             fusione: faseOrbita(t, 6.85, 13.65),
             carica: faseOrbita(t, 1.4, 5.2) * (1 - faseOrbita(t, 10.9, 14.7)),
-            onTap: trasformando ? completa : _iniziale ? widget.onSolo : classificata ? widget.onClassificata : widget.onClassica)),
+            onTap: trasformando ? completa : _iniziale ? widget.onSolo : classificata ? widget.onClassificata : widget.onClassica,
+              ),
+            ));
+          }),
           if (_iniziale) ...[
             ScrittaStile(Scritte.t('home.prima', tr('La tua prima costellazione')), chiave: 'home.prima', textAlign: TextAlign.center, style: serif(22, color: kOroTitolo)),
             const SizedBox(height: 4),
@@ -1312,7 +1334,8 @@ class _HeroState extends State<_Hero> {
             const SizedBox(height: 10),
           ],
           IgnorePointer(ignoring: trasformando, child: Opacity(opacity: 1 - .93 * faseOrbita(t, 0, 1.1) * (1 - faseOrbita(t, 13, 14.7)), child: Container(padding: const EdgeInsets.all(4), decoration: BoxDecoration(
-            color: const Color(0xEB110D25), borderRadius: BorderRadius.circular(28),
+            color: const Color(0xF6100D26), borderRadius: BorderRadius.circular(28),
+            boxShadow: const [BoxShadow(color: Color(0x80040715), blurRadius: 12, offset: Offset(0, 4))],
             border: Border.all(color: kBordoOro)),
             child: Wrap(alignment: WrapAlignment.center, children: [
               _ModalitaHomeChip(testo: _iniziale || widget.vittorie >= 10 ? tr('Classificata') : tr('Classificata · {vittorie}/10', {'vittorie': widget.vittorie}),
@@ -1333,8 +1356,8 @@ class _HeroState extends State<_Hero> {
               gradient: const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0x00100D24), Color(0x90100D24), Color(0xDE100D24)],
-                stops: [0, .52, 1],
+                colors: [Color(0x00100D24), Color(0x34100D24), Color(0xDF10112D), Color(0xF00E0C23)],
+                stops: [0, .12, .58, 1],
               ),
             ),
             child: Padding(padding: const EdgeInsets.only(bottom: 10),
@@ -1429,20 +1452,37 @@ class _OrbeAccessoHome extends StatelessWidget {
     };
     return Semantics(button: true, child: InkWell(onTap: tempo == null ? onTap : null,
       borderRadius: BorderRadius.circular(20),
+      hoverColor: colore.withValues(alpha: .10),
+      focusColor: colore.withValues(alpha: .18),
       child: Column(children: [
         SizedBox(key: sede, height: 76, width: double.infinity,
-          child: OrbeInFormazione(tempo: tempo, gruppo: gruppo, evoluta: evoluta,
-            scena: scena, segno: segno, colore: colore, medaglione: TemaFesta.medaglione(posto))),
+          child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
+            if (tempo == null) Positioned(
+              width: 84, height: 84,
+              child: DecoratedBox(decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: colore.withValues(alpha: .62)),
+                color: const Color(0xB3090A21),
+              )),
+            ),
+            Positioned.fill(child: OrbeInFormazione(tempo: tempo, gruppo: gruppo, evoluta: evoluta,
+              scena: scena, segno: segno, colore: colore, medaglione: TemaFesta.medaglione(posto))),
+            if (bloccata && tempo == null) const Align(
+              alignment: Alignment(0, 1.12),
+              child: DecoratedBox(decoration: BoxDecoration(color: Color(0xFF17162A), shape: BoxShape.circle),
+                child: Padding(padding: EdgeInsets.all(4), child: Icon(Icons.lock_outline_rounded, size: 14, color: kOroChiaro))),
+            ),
+          ])),
         const SizedBox(height: 7),
         // Col testo grande le scritte sotto gli orbi crescono al massimo del 15%
         // e vanno a capo solo tra le parole («Tournamen-ts» su iPhone SE, prova di dicembre 2026)
         MediaQuery.withClampedTextScaling(maxScaleFactor: 1.15, child: Column(children: [
           // un filo di spazio tra le tre scritte: «Wettbewerbe» e «Solo-Modus» non si toccano
           Padding(padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: FittedBox(fit: BoxFit.scaleDown, child: ScrittaStile(titolo, chiave: chiave, style: serif(17, spacing: 0)))),
+            child: FittedBox(fit: BoxFit.scaleDown, child: ScrittaStile(titolo, chiave: chiave, style: serif(LayoutPc.di(context) ? 20 : 17, spacing: 0)))),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
             child: ParoleIntere(bloccata ? Scritte.t('home.bloccata', tr('Dopo il Solo')) : sotto, righe: 2,
-              stile: TextStyle(fontSize: 12, height: 1.15, color: bloccata ? kOroChiaro : kTesto))),
+              stile: TextStyle(fontSize: LayoutPc.di(context) ? 14 : 12.5, height: 1.25, color: bloccata ? kOroChiaro : const Color(0xFFE0E0FC)))),
         ])),
       ])));
   }
@@ -1471,11 +1511,17 @@ class _ModalitaHomeChip extends StatelessWidget {
   const _ModalitaHomeChip({required this.testo, required this.icona, required this.selezionata, required this.onTap});
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true, selected: selezionata, label: testo,
+        button: true, selected: selezionata, label: testo, excludeSemantics: true, onTap: onTap,
         child: Material(
-          color: selezionata ? const Color(0xFFE9C88D) : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
-          child: InkWell(
+          color: Colors.transparent,
+          child: Ink(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(23),
+              gradient: selezionata ? const LinearGradient(
+                begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                colors: [Color(0xFFFFEDB9), Color(0xFFF8CF83), Color(0xFFE1A669)]) : null,
+            ),
+            child: InkWell(
             borderRadius: BorderRadius.circular(20), onTap: onTap,
             // almeno 44 punti di altezza, la misura minima di un tasto consigliata da Apple
             child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1483,7 +1529,7 @@ class _ModalitaHomeChip extends StatelessWidget {
               const SizedBox(width: 5),
               Flexible(child: Text(testo, textAlign: TextAlign.center, style: TextStyle(color: selezionata ? const Color(0xFF28183C) : kTesto, fontSize: 12, fontWeight: FontWeight.w800))),
             ]))),
-          ),
+          )),
         ),
       );
 }

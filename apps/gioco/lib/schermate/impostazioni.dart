@@ -84,17 +84,20 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
     }
   }
 
+  bool get _spazioRidotto => MediaQuery.sizeOf(context).width < 360 || MediaQuery.textScalerOf(context).scale(16) > 20;
+
   Widget _interruttore(String titolo, String testo, IconData icona, bool valore, ValueChanged<bool> cambia) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: Material(
           color: const Color(0xFF1B1738),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFF3F3578))),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: valore ? kOro.withValues(alpha: .38) : kBordoTasto)),
           clipBehavior: Clip.antiAlias,
           child: SwitchListTile(
           value: valore,
           onChanged: cambia,
-          activeColor: kOro,
-          secondary: Icon(icona, color: kOro),
+          activeThumbColor: kInchiostro,
+          activeTrackColor: kOro,
+          secondary: _spazioRidotto ? null : Icon(icona, color: valore ? kOro : kSmorto),
           title: Text(titolo, style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
           subtitle: Text(testo, style: const TextStyle(color: kSmorto, fontSize: 12.5)),
           ),
@@ -107,7 +110,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFF3F3578))),
         clipBehavior: Clip.antiAlias,
         child: ListTile(
-          leading: const Icon(Icons.translate, color: kOro),
+          leading: _spazioRidotto ? null : const Icon(Icons.translate, color: kOro),
           title: Text(tr('Lingua'), style: const TextStyle(color: kTesto, fontWeight: FontWeight.w600)),
           // la lingua scelta sta sotto il titolo, non a destra: con nomi lunghi («Português (Brasil)»)
           // e testo grande la colonna del titolo restava larga una lettera (prova 320 pt, dicembre 2026)
@@ -166,7 +169,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
               const SizedBox(height: 6),
               _lingua(),
               const SizedBox(height: 14),
-              Text(tr('Account'), style: serif(18)),
+              _titoloPreferenza(tr('Account'), Icons.person_outline_rounded),
               const SizedBox(height: 6),
               PannelloAccount(gioco: widget.gioco),
               if (widget.gioco.account.registrato && AspettoRemoto.funzione('esporta_dati'))
@@ -178,7 +181,7 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                 )),
               const SizedBox(height: 10),
               Pannello(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(tr('Qualità grafica'), style: serif(18)),
+                _titoloPreferenza(tr('Qualità grafica'), Icons.auto_awesome_outlined),
                 const SizedBox(height: 6),
                 Text(tr('Standard (consigliata): animazioni leggere a 30 fotogrammi al secondo. Eco: niente effetti animati, il telefono resta più fresco e la batteria dura di più (si accende da sola col Risparmio energetico o col telefono caldo). Ultra e Cinematic: 60 fotogrammi e più particelle, scaldano di più. Rispetta Riduci movimento del dispositivo.'), style: TextStyle(color: kSmorto, fontSize: 12.5)),
                 const SizedBox(height: 8),
@@ -193,11 +196,11 @@ class _SchermataImpostazioniState extends State<SchermataImpostazioni> {
                       final scelto = q == valore;
                       return Expanded(child: Semantics(selected: scelto, button: true, child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                          backgroundColor: scelto ? kViola.withValues(alpha: .45) : null,
-                          foregroundColor: scelto ? kTesto : kOroChiaro,
+                          backgroundColor: scelto ? kOroChiaro : null,
+                          foregroundColor: scelto ? kInchiostro : kOroChiaro,
                           side: BorderSide(color: scelto ? kOro : kBordoTasto, width: scelto ? 1.6 : 1),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          minimumSize: const Size(0, 44),
+                          minimumSize: const Size(0, 48),
                           padding: const EdgeInsets.symmetric(horizontal: 6),
                         ),
                         onPressed: () => GraficaVfx.imposta(valore),
@@ -457,7 +460,7 @@ class _PreferenzeNotificheState extends State<_PreferenzeNotifiche> with Widgets
     final valori = _valori;
     if(valori==null || !widget.gioco.account.registrato) return const SizedBox.shrink();
     return Padding(padding:const EdgeInsets.only(bottom:12),child:Pannello(child:Column(children:[
-      Text(tr('Notifiche'),style:serif(18)),
+      _titoloPreferenza(tr('Notifiche'), Icons.notifications_none_rounded),
       if(_spente) ListTile(
         title:Text(tr('Le notifiche sono disattivate sul telefono.')),
         trailing:const Icon(Icons.settings),
@@ -473,3 +476,13 @@ class _PreferenzeNotificheState extends State<_PreferenzeNotifiche> with Widgets
     ])));
   }
 }
+
+
+Widget _titoloPreferenza(String testo, IconData icona) => Semantics(
+  header: true,
+  child: Row(children: [
+    Icon(icona, color: kOro, size: 20),
+    const SizedBox(width: 8),
+    Expanded(child: Text(testo, style: serif(18))),
+  ]),
+);

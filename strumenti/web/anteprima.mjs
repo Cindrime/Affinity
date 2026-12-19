@@ -23,6 +23,15 @@ createServer(async (req,res) => {
   res.setHeader('Content-Security-Policy', "connect-src 'self' blob: data:; frame-src 'none'; form-action 'self'");
   try {
     const path = decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+    // Anche le lingue scaricabili restano locali, senza contattare la produzione.
+    const dati = /^\/api\/motore\/(de|en|es|fr|pt)\/(vocabolario\.txt|vettori\.bin)$/.exec(path);
+    if (dati && (req.method === 'GET' || req.method === 'HEAD')) {
+      const file = resolve('data/motore', dati[1], dati[2]);
+      res.setHeader('Content-Length', (await stat(file)).size);
+      res.setHeader('Content-Type', dati[2].endsWith('.txt') ? 'text/plain; charset=utf-8' : 'application/octet-stream');
+      if (req.method === 'HEAD') return res.end();
+      return createReadStream(file).on('error',()=>res.destroy()).pipe(res);
+    }
     if (path.startsWith('/api/')) {
       res.setHeader('Content-Type','application/json; charset=utf-8');
       if (!path.startsWith('/api/acc/') || !azioni.has(path.slice(9))) {

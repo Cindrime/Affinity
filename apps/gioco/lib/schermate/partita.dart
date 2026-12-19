@@ -634,6 +634,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
         widget.salvaDuello?.call(_p);
         _impulso(EventoVfx.indizio);
       });
+      if (widget.duelloConcluso != null) _mostraInput();
       Effetti.suono('tocco');
       return;
     }
@@ -645,6 +646,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
         widget.salvaDuello?.call(_p);
         _impulso(EventoVfx.indizio);
       });
+      if (widget.duelloConcluso != null) _mostraInput();
       Effetti.suono('tocco');
       _mostra(_regista.indizio(_p.indiziVisibili));
       _ponteDalTentativo();
@@ -1204,6 +1206,7 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                           final mostraCorrezione = testo.isEmpty && correzione != null;
                           final messaggio = avviso ?? (mostraCorrezione
                               ? tr('Corretta: {correzione}', {'correzione': correzione}) : null);
+                          final scrivendo = testo.isNotEmpty && messaggio == null;
                           return Row(children: [
                             Expanded(child: Semantics(
                               container: true,
@@ -1215,19 +1218,32 @@ class _SchermataPartitaState extends State<SchermataPartita> {
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                               alignment: Alignment.centerLeft,
                               decoration: BoxDecoration(
-                                color: const Color(0xFF110E26),
+                                color: scrivendo ? const Color(0xFF19223E) : const Color(0xFF110E26),
                                 borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: avviso != null ? kArancio : kBordoOro),
+                                border: Border.all(color: avviso != null ? kArancio : scrivendo ? kCiano : kBordoOro),
                               ),
-                              child: suggerimenti.isNotEmpty ? _ForseIntendevi(scritta: sconosciuta ?? '', parole: suggerimenti, onScegli: _usaSuggerimento) : Text(
-                                messaggio ?? (testo.isEmpty ? tr('Inserisci una parola…') : testo),
-                                maxLines: messaggio == null ? 2 : null,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: avviso == null && !mostraCorrezione ? 16 : 13,
-                                  color: avviso != null ? kArancio : mostraCorrezione ? kCiano : kTesto,
-                                ),
-                              ),
+                              child: suggerimenti.isNotEmpty
+                                  ? _ForseIntendevi(scritta: sconosciuta ?? '', parole: suggerimenti, onScegli: _usaSuggerimento)
+                                  : scrivendo
+                                      // Mantiene in vista l'ultima lettera senza cambiare
+                                      // l'altezza del campo o ridurre i caratteri ingranditi.
+                                      ? SingleChildScrollView(
+                                          reverse: true,
+                                          scrollDirection: Axis.horizontal,
+                                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                            Text(testo, style: const TextStyle(
+                                              fontSize: 18, fontWeight: FontWeight.w600, color: kTesto)),
+                                            const SizedBox(width: 3),
+                                            const SizedBox(width: 2, height: 19, child: ColoredBox(color: kCiano)),
+                                          ]),
+                                        )
+                                      : Text(
+                                          messaggio ?? tr('Inserisci una parola…'),
+                                          style: TextStyle(
+                                            fontSize: messaggio == null ? 16 : 14,
+                                            color: avviso != null ? kArancio : mostraCorrezione ? kCiano : kSmorto,
+                                          ),
+                                        ),
                             ))),
                             if (sconosciuta != null)
                               IconButton(
