@@ -11,10 +11,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - nome: qwen35-2b
-            url: https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf
-          - nome: qwen35-4b
-            url: https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf
+          - nome: velvet-2b
+            url: https://huggingface.co/SistInf/Velvet-2B-GGUF/resolve/main/Velvet-2B-Q4_K_M.gguf
+          - nome: granite41-3b
+            url: https://huggingface.co/unsloth/granite-4.1-3b-GGUF/resolve/main/granite-4.1-3b-Q4_K_M.gguf
+          - nome: smollm3-3b
+            url: https://huggingface.co/ggml-org/SmolLM3-3B-GGUF/resolve/main/SmolLM3-Q4_K_M.gguf
+          - nome: qwen35-2b-roleplay
+            url: https://huggingface.co/mradermacher/Qwen-3.5-2b-roleplay-tuned-GGUF/resolve/main/Qwen-3.5-2b-roleplay-tuned.Q4_K_M.gguf
     steps:
       - uses: actions/checkout@v4
         with:
