@@ -343,12 +343,10 @@ class Account {
       if (r.statusCode >= 400 || j['errore'] != null) return (null, (j['errore'] ?? tr('Errore del server.')).toString());
       return (j, null);
     } catch (e) {
-      // il dettaglio tecnico (tipo di errore e prime parole) resta sotto il messaggio, per capire la causa
-      // vera (rete, certificato, tempo scaduto, risposta non JSON…) senza strumenti di debug sul telefono
-      var d = '${stato == null ? '' : 'HTTP $stato · '}${e.runtimeType}: $e'.replaceAll(RegExp(r'\s+'), ' ');
-      if (d.length > 160) d = '${d.substring(0, 160)}…';
-      ultimoErroreRete = '$percorso · $d';
-      return (null, '$_senzaRete\n[$d]');
+      // Il corpo della risposta può contenere dati privati. Conserviamo
+      // soltanto la categoria di errore per la diagnostica interna.
+      ultimoErroreRete = '$percorso · ${stato == null ? '' : 'HTTP $stato · '}${e.runtimeType}';
+      return (null, stato == null ? _senzaRete : tr('Errore del server.'));
     }
   }
 
