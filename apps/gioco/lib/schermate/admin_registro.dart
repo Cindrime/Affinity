@@ -62,14 +62,16 @@ class _RegistroAzioniState extends State<_RegistroAzioni> {
           final grave = testo.startsWith('RIPRISTINO') || testo.contains('eliminato') || testo.contains('tolto admin') || testo.startsWith('bloccato');
           return [
             if (intestazione)
-              Padding(padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
-                  child: Semantics(header: true, child: Text(_titoloGiorno(t), style: serif(19, color: kOroChiaro)))),
+              Padding(padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
+                  child: Semantics(header: true, child: Text(_titoloGiorno(t), style: serif(17, color: kOroChiaro)))),
             Padding(padding: const EdgeInsets.only(bottom: 5), child: Material(
-              color: grave ? const Color(0xFF351D30) : const Color(0xF5111731),
+              color: grave ? const Color(0xFF351D30) : const Color(0xD4111731),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12),
                 side: BorderSide(color: grave ? kArancio : kBordoTasto)),
               child: ListTile(
               dense: true,
+              visualDensity: const VisualDensity(vertical: -2),
+              horizontalTitleGap: 8,
               contentPadding: const EdgeInsets.symmetric(horizontal: 10),
               leading: Icon(grave ? Icons.warning_amber_rounded : Icons.check_circle_outline_rounded,
                   color: grave ? kArancio : const Color(0xFF8FE5BE), size: 20),

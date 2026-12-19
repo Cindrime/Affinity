@@ -160,7 +160,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
             Text(tr('Anteprima'), textAlign: TextAlign.center, style: const TextStyle(
               color: kCiano, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
             const SizedBox(height: 5),
-            Semantics(header: true, child: Text(nome, textAlign: TextAlign.center, style: serif(25))),
+            Semantics(header: true, child: Text(nome, textAlign: TextAlign.center, style: serif(23))),
             const SizedBox(height: 12),
             IgnorePointer(child: scena),
             const SizedBox(height: 12),
@@ -191,7 +191,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
 
   Widget _provaAvatar({required String cornice, required String ritratto}) => _palco(
     Column(mainAxisSize: MainAxisSize.min, children: [
-      Builder(builder: (c) => AvatarCornice(cornice: cornice, ritratto: ritratto, dimensione: 132,
+      Builder(builder: (c) => AvatarCornice(cornice: cornice, ritratto: ritratto, dimensione: 96,
           vivo: !MediaQuery.disableAnimationsOf(c))),
       const SizedBox(height: 10),
       Text(g.account.registrato ? '@${g.account.nick}' : tr('Ospite'),
@@ -200,7 +200,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
   );
 
   Widget _provaOrbe(SkinOrbe skin) => _palco(
-    FittedBox(fit: BoxFit.scaleDown, child: OrbGioca(dimensione: 178, trama: skin.trama,
+    FittedBox(fit: BoxFit.scaleDown, child: OrbGioca(dimensione: 148, trama: skin.trama,
       titolo: tr('CLASSICA'), sotto: tr('ONLINE · 1 CONTRO 1'), onTap: null)),
   );
 
@@ -481,7 +481,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                           usa: () => _compraOfferta(c, prezzo),
                         ),
                         child: Ink(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(22),
                             border: Border.all(color: kOroChiaro, width: 1.4),
@@ -494,14 +494,14 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                             Row(children: [
                               const Icon(Icons.auto_awesome, color: kOro, size: 18),
                               const SizedBox(width: 8),
-                              Expanded(child: Text(tr('Offerta del giorno'), style: serif(20, color: kOroChiaro))),
+                              Expanded(child: Text(tr('Offerta del giorno'), style: serif(18, color: kOroChiaro))),
                               const Icon(Icons.chevron_right_rounded, color: kOroChiaro),
                             ]),
-                            const Divider(height: 22, color: kBordoOro),
+                            const Divider(height: 14, color: kBordoOro),
                             Row(children: [
                               Expanded(
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Text(tr('Cornice {nome}', {'nome': c.nome}), style: serif(22, spacing: .02)),
+                                  Text(tr('Cornice {nome}', {'nome': c.nome}), style: serif(20, spacing: .02)),
                                   const SizedBox(height: 4),
                                   Text(tr('{rarita} · 40% di sconto', {'rarita': tr(c.rarita)}), style: const TextStyle(color: kTesto, fontSize: 13)),
                                   const SizedBox(height: 10),
@@ -528,7 +528,7 @@ class _SchermataNegozioState extends State<SchermataNegozio> {
                                   shape: BoxShape.circle,
                                   boxShadow: [BoxShadow(color: Color(0xA6A28BFF), blurRadius: 22, spreadRadius: 4)],
                                 ),
-                                child: AvatarCornice(cornice: c.id, ritratto: pr.ritratto, dimensione: MediaQuery.sizeOf(context).width < 370 ? 76 : 105),
+                                child: AvatarCornice(cornice: c.id, ritratto: pr.ritratto, dimensione: MediaQuery.sizeOf(context).width < 370 ? 68 : 84),
                               ),
                             ]),
                         ]),

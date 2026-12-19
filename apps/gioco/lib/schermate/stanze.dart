@@ -58,19 +58,18 @@ class CodiceInvito extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8),
+    padding: const EdgeInsets.symmetric(vertical: 1),
     child: Tooltip(message: tr('Copia il codice'), child: OutlinedButton(
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size(0, 52),
-        backgroundColor: const Color(0xFF151932),
-        side: BorderSide(color: kOro.withValues(alpha: .55)),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6)),
+        minimumSize: const Size(48, 48),
+        side: BorderSide.none,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2)),
       onPressed: () => _copia(context),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Flexible(child: Text(testo ?? codice, textAlign: TextAlign.center,
           style: serif(dimensione, color: kOroChiaro, spacing: .08))),
-        const SizedBox(width: 12),
-        const Icon(Icons.copy_rounded, size: 19, color: kCiano),
+        const SizedBox(width: 8),
+        const Icon(Icons.copy_rounded, size: 17, color: kCiano),
       ]),
     )),
   );
@@ -471,10 +470,10 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
         {'squadra': squadra('A'), 'squadra2': squadra('B')});
     return ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
       if (!fine) Pannello(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: Column(children: [
-          Text(due ? tr('2 contro 2') : tr('Battaglia'), style: serif(22)),
-          const SizedBox(height: 4),
-          CodiceInvito('${s['codice']}', testo: tr('Codice {codice}', {'codice': s['codice']}), dimensione: 25),
+          Text(due ? tr('2 contro 2') : tr('Battaglia'), style: serif(20)),
+          CodiceInvito('${s['codice']}', testo: tr('Codice {codice}', {'codice': s['codice']}), dimensione: 22),
           Text(
               round < 0
                   ? tr('Dai il codice agli altri. {testo}', {'testo': due ? tr('Servono 4 giocatori.') : tr('Da 3 a 10 giocatori.')})
@@ -521,13 +520,13 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
         Pannello(
           opaco: true,
           margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
           child: Column(children: [
             if (round >= 0 && !fine)
               CambioArena(valore: risultato,
                 child: Text(risultato, textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro))),
             if (compagno != null) ...[
-              if (round >= 0 && !fine) const SizedBox(height: 6),
+              if (round >= 0 && !fine) const SizedBox(height: 3),
               Text("${tr('Compagno')} · @${compagno['nick']}", textAlign: TextAlign.center,
                 style: TextStyle(color: _tintaSquadra(compagno['squadra']), fontWeight: FontWeight.w700)),
             ],

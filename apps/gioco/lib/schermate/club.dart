@@ -420,21 +420,21 @@ class _SchermataClubState extends State<SchermataClub> {
     final acq = (c['acquisti'] as List? ?? const []);
     final liv = (c['livello'] as num).toInt(), xp = (c['xp'] as num).toInt(), prossimo = (c['xpProssimo'] as num).toInt(), base = 4 * (liv - 1) * (liv - 1);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: 10),
       child: ScenaDestinazione(arte: kImgArte('castello'), accento: kCiano,
-        altezzaArte: 100,
-        simbolo: Stemma(dati: c['stemma'] as Map?, dimensione: 62,
+        altezzaArte: 68,
+        simbolo: Stemma(dati: c['stemma'] as Map?, dimensione: 44,
           animato: !MediaQuery.disableAnimationsOf(context) && acq.contains('stemma_animato')),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Center(child: Column(children: [
-              Text(c['nome'].toString(), textAlign: TextAlign.center, style: serif(26, spacing: .02)),
+              Text(c['nome'].toString(), textAlign: TextAlign.center, style: serif(23, spacing: .02)),
               Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 Text('[${c['sigla']}]', style: TextStyle(color: acq.contains('sigla_oro') ? kOro : kCiano, fontWeight: FontWeight.w800)),
                 _badgeLega((c['lega'] as num).toInt()),
                 Text(tr('{posizione}° tra i club', {'posizione': c['posizione']}), style: const TextStyle(color: kTesto, fontSize: 12)),
               ]),
         ])),
-        const SizedBox(height: 10),
+        const SizedBox(height: 5),
         Wrap(spacing: 10, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
           Text(tr('Livello {liv}', {'liv': liv}), style: serif(15, color: kOroChiaro)),
           Text(tr('{xp}/{prossimo} xp', {'xp': xp, 'prossimo': prossimo}), style: const TextStyle(color: kTesto, fontSize: 11.5)),

@@ -635,11 +635,11 @@ class InvitoAccount extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 420),
         child: ScenaDestinazione(
           arte: kImgArte(immagine),
-          altezzaArte: MediaQuery.sizeOf(context).height < 680 ? 88 : 154,
+          altezzaArte: MediaQuery.sizeOf(context).height < 680 ? 64 : 96,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text(testo, textAlign: TextAlign.center, style: const TextStyle(
-              color: kTesto, fontSize: 16, height: 1.4)),
-            const SizedBox(height: 16),
+              color: kTesto, fontSize: 15, height: 1.4)),
+            const SizedBox(height: 12),
             SizedBox(width: double.infinity, child: OutlinedButton(
               style: OutlinedButton.styleFrom(
                 foregroundColor: kOroChiaro, backgroundColor: const Color(0xFF211F3F),
