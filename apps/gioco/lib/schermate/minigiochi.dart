@@ -105,8 +105,9 @@ class _Fine extends StatelessWidget {
   Widget build(BuildContext context) => Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(22),
-          child: Pannello(
-            opaco: true, raggio: 22,
+          child: TestataScena(
+            arte: GraficaNuova.c(kImgArte('carta_$gioco')) ? 'carta_$gioco' : 'lanterne',
+            child: Padding(padding: const EdgeInsets.all(14),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               if (record) ...[
                 const IconaAffinity(Icons.emoji_events_rounded, lato: 46),
@@ -122,7 +123,7 @@ class _Fine extends StatelessWidget {
               const SizedBox(height: 16),
               PulsanteOro(tr('Ancora'), onTap: onAncora),
               TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Basta così'), style: TextStyle(color: kSmorto))),
-            ]),
+            ])),
           ),
         ),
       );
@@ -655,12 +656,29 @@ class _SchermataPonteState extends State<SchermataPonte> {
                     _ObiettivoMini(
                       stato: Text(tr('Ponte {manche} di 5 · {punti} punti · tentativo {tentativi}/3',
                         {'manche': _manche + 1, 'punti': _punti, 'tentativi': math.min(3, _tentativi + 1)})),
-                      parole: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Flexible(child: Text(_a, textAlign: TextAlign.center, style: serif(24, color: kOroTitolo))),
-                        const Padding(padding: EdgeInsets.symmetric(horizontal: 8),
-                          child: Icon(Icons.sync_alt_rounded, color: kOro, size: 26)),
-                        Flexible(child: Text(_b, textAlign: TextAlign.center, style: serif(24, color: kOroTitolo))),
-                      ]),
+                      parole: LayoutBuilder(builder: (context, limiti) {
+                        final stile = serif(24, color: kOroTitolo);
+                        final scala = MediaQuery.textScalerOf(context);
+                        final misura = TextPainter(
+                          text: TextSpan(text: _a + _b, style: DefaultTextStyle.of(context).style.merge(stile)),
+                          textDirection: Directionality.of(context), textScaler: scala,
+                        )..layout();
+                        final verticale = misura.width + 46 > limiti.maxWidth;
+                        misura.dispose();
+                        if (verticale) {
+                          return Column(mainAxisSize: MainAxisSize.min, children: [
+                            ParoleIntere(_a, stile: stile),
+                            const Icon(Icons.swap_vert_rounded, color: kOro, size: 20),
+                            ParoleIntere(_b, stile: stile),
+                          ]);
+                        }
+                        return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          Flexible(child: ParoleIntere(_a, stile: stile)),
+                          const Padding(padding: EdgeInsets.symmetric(horizontal: 8),
+                            child: Icon(Icons.sync_alt_rounded, color: kOro, size: 26)),
+                          Flexible(child: ParoleIntere(_b, stile: stile)),
+                        ]);
+                      }),
                       istruzioni: tr('Trova una parola vicina a tutte e due: vale la più bassa delle due percentuali.'),
                     ),
                     if (_msg != null || _migliore > 0 || (_chiusa && _aehtra != null)) ...[
@@ -982,11 +1000,23 @@ class SchermataMinigiochi extends StatelessWidget {
                 side: BorderSide(color: oggi ? kOro : const Color(0xFF484E7C))),
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              leading: IconaAffinity(icona, colore: oggi ? kOroChiaro : kCiano, lato: 40),
+              leading: ExcludeSemantics(child: Container(
+                width: 52, height: 56,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(color: oggi ? kOroChiaro : const Color(0xAA8CA4D4)),
+                  image: DecorationImage(image: AssetImage(GraficaNuova.o(kImgArte('carta_$id'), kImgArte('lanterne'))), fit: BoxFit.cover),
+                ),
+                alignment: Alignment.bottomRight,
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(color: Color(0xED15132E), borderRadius: BorderRadius.all(Radius.circular(9))),
+                  child: Padding(padding: const EdgeInsets.all(3), child: Icon(icona, size: 16, color: oggi ? kOroChiaro : kCiano)),
+                ),
+              )),
               trailing: MediaQuery.sizeOf(context).width >= 380 && MediaQuery.textScalerOf(context).scale(13) < 16
                   ? const Icon(Icons.chevron_right_rounded, color: kOroChiaro) : null,
               title: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                Text(titolo, style: serif(19)),
+                Text(titolo, style: serif(21, color: oggi ? kOroChiaro : kTesto)),
                 if (oggi) ...[
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),

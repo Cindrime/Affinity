@@ -88,22 +88,28 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
         body: Cosmo(scena: 'osservatorio', 
           accento: kViola,
           child: SafeArea(
-            child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               TestataScena(arte: 'osservatorio', child: Row(children: [
                 IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-                Expanded(child: Text(tr('Enigma infinito'), style: serif(24))),
+                Expanded(child: Semantics(header: true, child: Text(tr('Enigma infinito'), style: serif(24)))),
               ])),
-              Pannello(
-                raggio: 20,
+              const SizedBox(height: 12),
+              TestataScena(arte: 'carta_infinito', child: Padding(
+                padding: const EdgeInsets.all(10),
                 child: Row(children: [
-                  Image.asset(kImgPersonaggio('aehtra', 'parla'), height: 96),
-                  const SizedBox(width: 12),
+                  if (MediaQuery.sizeOf(context).width >= 350 && MediaQuery.textScalerOf(context).scale(15) < 19) ...[
+                    Image.asset(kImgPersonaggio('aehtra', 'parla'), width: 68, height: 96, excludeFromSemantics: true),
+                    const SizedBox(width: 12),
+                  ],
                   Expanded(
                     child: Text(tr('Dimmi un tema, qualsiasi, e creo enigmi solo per te. Quando ne finisci uno, ne scrivo un altro.'),
                         style: TextStyle(color: kTesto, fontSize: 15, height: 1.4)),
                   ),
                 ]),
-              ),
+              )),
               const SizedBox(height: 16),
               TextField(
                 controller: _tema,
@@ -125,16 +131,19 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
                 ),
               ),
               const SizedBox(height: 10),
-              Wrap(spacing: 8, runSpacing: 8, children: [
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _tema,
+                builder: (_, valore, __) => Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final i in _idee)
                   ActionChip(
                     label: Text(i, style: const TextStyle(fontFamily: 'AffinitySans')),
                     labelStyle: const TextStyle(color: kTesto),
-                    backgroundColor: const Color(0xFF1B1738),
-                    side: const BorderSide(color: Color(0xFF4E4392)),
+                    avatar: valore.text == i ? const Icon(Icons.check_rounded, color: kCiano, size: 17) : null,
+                    backgroundColor: valore.text == i ? const Color(0xFF173650) : const Color(0xFF1B1738),
+                    side: BorderSide(color: valore.text == i ? kCiano : const Color(0xFF7363A8)),
                     onPressed: _crea ? null : () => setState(() { _pulisci(); _tema.text = i; }),
                   ),
-              ]),
+              ])),
               if (_m.temiInfinito.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Text(tr('I tuoi temi recenti'), style: TextStyle(color: kSmorto, fontSize: 12.5, fontWeight: FontWeight.w700)),
@@ -177,7 +186,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
                   padding: const EdgeInsets.only(top: 16),
                   child: Text(tr('In questa sessione: {trovati} trovate su {giocati}', {'trovati': _trovati, 'giocati': _giocati}), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
                 ),
-            ]),
+            ])),
           ),
         ),
       );

@@ -1,3 +1,4 @@
+import '../widget/movimento.dart' show movimentoRidotto;
 import '../widget/stato_vuoto.dart';
 import '../servizi/lingua.dart';
 import '../servizi/listino.dart';
@@ -96,11 +97,16 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
             if (disponibili.isEmpty)
               StatoVuoto.informativo(arte: 'atlante', frase: tr('Catalogo non disponibile.'))
             else ...[
-            Padding(
-              padding: EdgeInsets.fromLTRB(4, 10, 4, 14),
-              child: Text(tr('Scegli un argomento: gli enigmi arrivano solo da lì, sempre al tuo livello.'), style: TextStyle(color: kSmorto, fontSize: 14, height: 1.4)),
-            ),
-            PulsanteOro(tr('Sorprendimi'), altezza: 50, dimensione: 16, onTap: _sorprendimi),
+            const SizedBox(height: 12),
+            TestataScena(arte: 'carte', child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Column(children: [
+                Text(tr('Scegli un argomento: gli enigmi arrivano solo da lì, sempre al tuo livello.'),
+                    style: const TextStyle(color: kTesto, fontSize: 14, height: 1.4)),
+                const SizedBox(height: 12),
+                PulsanteOro(tr('Sorprendimi'), altezza: 50, dimensione: 16, onTap: _sorprendimi),
+              ]),
+            )),
             const SizedBox(height: 14),
             // niente «in arrivo»: le categorie e gli argomenti senza enigmi non si mostrano finché non ce ne sono
             for (final c in disponibili) _categoria(c, cat[c]!),
@@ -128,11 +134,13 @@ class _SchermataCategorieState extends State<SchermataCategorie> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(nomeCategoria(c), style: serif(18)),
+                  Text(nomeCategoria(c), style: serif(20, color: aperta ? kCiano : kOroChiaro)),
                   Text(tot == 0 ? tr('in arrivo') : trN(tot, '{n} enigma · {liberi} da risolvere', '{n} enigmi · {liberi} da risolvere', {'liberi': liberi}), style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                 ]),
               ),
-              Icon(aperta ? Icons.expand_less : Icons.expand_more, color: kOroChiaro),
+              AnimatedRotation(turns: aperta ? .5 : 0,
+                  duration: movimentoRidotto(context) ? Duration.zero : const Duration(milliseconds: 180),
+                  child: Icon(Icons.expand_more, color: aperta ? kCiano : kOroChiaro)),
             ]),
           ),
         )),

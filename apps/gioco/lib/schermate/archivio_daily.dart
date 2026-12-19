@@ -83,6 +83,8 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
   Widget build(BuildContext context) {
     final giorni = _giorni;
     final pr = g.progressi;
+    final compatto = MediaQuery.sizeOf(context).height < 680 ||
+        MediaQuery.textScalerOf(context).scale(14) > 17;
     // «saltati» solo i giorni dopo il primo Daily giocato: a un giocatore nuovo non si dice che ne ha saltati 30 (QA 7/12)
     final primo = pr.giorniDaily.keys.fold<String?>(null, (a, b) => a == null || b.compareTo(a) < 0 ? b : a);
     final mancanti = giorni == null || primo == null ? 0 : giorni.where((x) => x.$1.compareTo(primo) > 0 && !pr.dailyGiocato(x.$1)).length;
@@ -107,7 +109,19 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
                 child: Text("${tr('Parola della settimana')} · $parola", style: serif(16, color: kOroChiaro)),
               ),
             ),
-            Text(tr('Serie attuale: {serieDaily} {testo}', {'serieDaily': pr.serieDaily, 'testo': trN(pr.serieDaily, 'giorno', 'giorni')}), style: serif(17, color: kOroChiaro)),
+            Text(tr('Serie attuale: {serieDaily} {testo}', {'serieDaily': pr.serieDaily, 'testo': trN(pr.serieDaily, 'giorno', 'giorni')}), style: serif(compatto ? 17 : 21, color: kOroChiaro)),
+            if (!compatto && giorni != null && giorni.isNotEmpty) Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: ExcludeSemantics(child: Row(children: [
+                for (final (giorno, _) in giorni.reversed)
+                  Expanded(child: Center(child: DecoratedBox(
+                    decoration: BoxDecoration(shape: BoxShape.circle,
+                      color: pr.dailyGiocato(giorno) ? kOroChiaro : const Color(0xFF353D58),
+                      border: Border.all(color: pr.dailyGiocato(giorno) ? kOro : const Color(0xFF858EB0))),
+                    child: const SizedBox.square(dimension: 6),
+                  ))),
+              ])),
+            ),
             const SizedBox(height: 4),
             Text(
               giorni == null
@@ -148,14 +162,21 @@ class _SchermataArchivioDailyState extends State<SchermataArchivioDaily> {
                           border: Border.all(color: fatto ? const Color(0x667169A3) : kBordoOro),
                         ),
                         child: Row(children: [
-                          Icon(fatto ? Icons.check_circle : Icons.history_rounded,
-                              color: fatto ? const Color(0xFF8EE6B0) : kOroChiaro, size: 24),
+                          ExcludeSemantics(child: Container(
+                              width: 40, height: 44, alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF10162F), borderRadius: BorderRadius.circular(10),
+                                border: Border(top: BorderSide(color: fatto ? const Color(0xFF8EE6B0) : kOro, width: 3))),
+                              child: FittedBox(fit: BoxFit.scaleDown, child: Text(
+                                DateTime.parse(giorno).day.toString().padLeft(2, '0'),
+                                style: serif(21, color: fatto ? const Color(0xFF8EE6B0) : kOroChiaro))),
+                            )),
                           const SizedBox(width: 12),
                           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(_data(context, giorno, lunga: true), style: TextStyle(color: fatto ? kSmorto : kTesto, fontSize: 15, fontWeight: FontWeight.w700)),
                             Text(fatto ? tr('Giocato') : tr('Da recuperare'), style: TextStyle(color: fatto ? const Color(0xFF8EE6B0) : kOroChiaro, fontSize: 13)),
                           ])),
-                          if (!fatto) Tooltip(message: tr('Gioca'),
+                          if (fatto) const Icon(Icons.check_circle, color: Color(0xFF8EE6B0)) else Tooltip(message: tr('Gioca'),
                             child: const Icon(Icons.play_circle_fill_rounded, color: kOroChiaro, size: 26)),
                         ]),
                       ),

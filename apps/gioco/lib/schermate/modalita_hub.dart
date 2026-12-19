@@ -148,15 +148,18 @@ class _SchermataModalitaState extends State<SchermataModalita> {
                     gradient: const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight,
                       colors: [Color(0xE70D0B24), Color(0xC60D0B24), Color(0x740D0B24)])),
                   child: Row(children: [
-                    const Icon(Icons.wb_twilight_rounded, color: Color(0xFFFFDE8B), size: 38),
+                    if (_caricaDaily)
+                      const SizedBox.square(dimension: 32, child: CircularProgressIndicator(strokeWidth: 2, color: kOroChiaro))
+                    else
+                      Icon(dailyFatta ? Icons.verified_rounded : Icons.wb_twilight_rounded,
+                        color: dailyFatta ? const Color(0xFF8EE6B0) : kOroChiaro, size: 34),
                     const SizedBox(width: 13),
                     Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('DAILY', style: serif(22, color: kOroChiaro, spacing: .12)),
                       Text(_caricaDaily ? tr('Caricamento…') : dailyFatta ? trN(g.progressi.serieDaily, 'Completata · serie di {serieDaily} giorno', 'Completata · serie di {serieDaily} giorni', {'serieDaily': g.progressi.serieDaily}) : tr('La stessa parola per tutta la community'),
                         style: const TextStyle(color: kTesto, fontSize: 12.5)),
                     ])),
-                    Icon(dailyFatta ? Icons.check_circle : Icons.play_circle_fill_rounded,
-                      color: dailyFatta ? const Color(0xFF8EE6B0) : kOroChiaro, size: 30),
+                    if (!dailyFatta && !_caricaDaily) const Icon(Icons.play_circle_fill_rounded, color: kOroChiaro, size: 30),
                   ]),
                 ),
               ),
@@ -205,13 +208,13 @@ class _SchermataModalitaState extends State<SchermataModalita> {
           })),
           _SezioneApribile(titolo: tr('Altri modi di giocare'), descrizione: tr('Categorie, Lampo, Allenamento e altro'), figli: AspettoRemoto.ordina('altri', {
             if (AspettoRemoto.funzione('categorie')) 'categorie': CartaPortale(titolo: tr('Categorie'), descrizione: trN(g.categorie.tassonomia.length, '{n} argomento', '{n} argomenti'), icona: Icons.category_rounded, accento: kCiano, larghezza: _w,
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataCategorie(gioco: g)))),
+              immagine: kImgArte('carte'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataCategorie(gioco: g)))),
             if (nuovo != null)
               'nuovi_enigmi': CartaPortale(titolo: tr('Nuovi enigmi'), descrizione: tr('Appena creati da Surrexi'), icona: Icons.auto_awesome, accento: const Color(0xFFC9AEFF), larghezza: _w,
-                onTap: () => _partita(nuovo, modo: Modo.aehtra, titolo: 'SURREXI',
+                immagine: kImgArte('osservatorio'), onTap: () => _partita(nuovo, modo: Modo.aehtra, titolo: 'SURREXI',
                   prossimo: () => g.catalogo.nuovoAehtra(g.progressi.risolti))),
             if (AspettoRemoto.funzione('lampo')) 'lampo': CartaPortale(titolo: tr('Lampo'), descrizione: tr('90 secondi · serie e bonus'), icona: Icons.bolt_rounded, accento: const Color(0xFFFFD978), larghezza: _w,
-              onTap: () => giocaLampo(context, g)),
+              immagine: kImgArte('arena'), onTap: () => giocaLampo(context, g)),
             if (AspettoRemoto.funzione('allenamento'))
               'allenamento': CartaPortale(
                 titolo: tr('Allenamento'),
@@ -222,10 +225,10 @@ class _SchermataModalitaState extends State<SchermataModalita> {
                 icona: Icons.fitness_center_rounded,
                 accento: const Color(0xFF8FE5BE),
                 larghezza: _w,
-                onTap: () => giocaAllenamento(context, g),
+                immagine: kImgArte('neurale'), onTap: () => giocaAllenamento(context, g),
               ),
             if (AspettoRemoto.funzione('enigma_settimana')) 'enigma_settimana': CartaPortale(titolo: tr('Enigma della settimana'), descrizione: tr('Creato da un giocatore'), icona: Icons.star_rounded, accento: const Color(0xFFFFC2E8), larghezza: _w,
-              onTap: _settimana),
+              immagine: kImgArte('trofei'), onTap: _settimana),
             if (AspettoRemoto.funzione('al_contrario')) 'al_contrario': CartaPortale(titolo: tr('Al contrario'), descrizione: tr('Dai gli indizi: Surrexi indovina'), icona: Icons.swap_horiz_rounded, accento: const Color(0xFFC7AEFF), larghezza: _w,
               immagine: kImgArte('carta_contrario'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchermataContrario(gioco: g)))),
           })),
@@ -281,13 +284,15 @@ class _SezioneApribileState extends State<_SezioneApribile> {
           duration: movimentoRidotto(context) ? Duration.zero : const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           decoration: BoxDecoration(
-            color: _aperta ? const Color(0xEE15263F) : const Color(0xDC15162F),
+            gradient: LinearGradient(colors: _aperta
+                ? const [Color(0xFF173650), Color(0xFF171D3C)]
+                : const [Color(0xFF292043), Color(0xFF101632)]),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: _aperta ? kCiano.withValues(alpha: .6) : kBordoOro),
           ),
           child: Row(children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${widget.titolo} · ${widget.figli.length}', style: serif(18, color: kOroTitolo)),
+              Semantics(header: true, child: Text('${widget.titolo} · ${widget.figli.length}', style: serif(20, color: _aperta ? kCiano : kOroTitolo))),
               const SizedBox(height: 2),
               Text(widget.descrizione, style: const TextStyle(color: kSmorto, fontSize: 13, height: 1.35)),
             ])),

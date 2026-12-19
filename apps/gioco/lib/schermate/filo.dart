@@ -157,10 +157,10 @@ class _SchermataFiloState extends State<SchermataFilo> {
                       StatoVuoto.informativo(arte: 'carta_filo', frase: tr('Non ci sono abbastanza enigmi per un filo.')),
                     ])
                   : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
-                      Pannello(
-                        padding: const EdgeInsets.all(16),
+                      TestataScena(arte: 'carta_filo', child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(f.finito ? tr('Il filo era') : tr('Un filo nascosto'), style: const TextStyle(color: kSmorto, fontSize: 13, letterSpacing: 1)),
+                          Text(f.finito ? tr('Il filo era') : tr('Un filo nascosto'), style: const TextStyle(color: kOroChiaro, fontSize: 13, letterSpacing: 1)),
                           const SizedBox(height: 4),
                           Semantics(label: f.finito || f.indovinato ? null : tr('Tema nascosto'), excludeSemantics: !(f.finito || f.indovinato),
                             child: Text(f.finito || f.indovinato ? nomeCategoria(f.tema) : '? ? ?', style: serif(26))),
@@ -171,7 +171,7 @@ class _SchermataFiloState extends State<SchermataFilo> {
                                   : tr('5 parole legate da un tema segreto. Dalla 2ª puoi provare a indovinarlo: prima ci arrivi, più monete prendi.'),
                               style: const TextStyle(color: kTesto, fontSize: 14, height: 1.4)),
                         ]),
-                      ),
+                      )),
                       const SizedBox(height: 14),
                       for (var i = 0; i < f.enigmi.length; i++) _Perla(i: i, f: f),
                       const SizedBox(height: 14),
@@ -247,6 +247,7 @@ class _Perla extends StatelessWidget {
   Widget build(BuildContext context) {
     final fatto = i < f.fatti;
     final ok = fatto && f.esiti[i];
+    final attiva = i == f.fatti && !f.finito;
     final e = f.enigmi[i];
     // VoiceOver: niente «trattino basso» ripetuto, ma lo stato della parola
     final etichetta = fatto || f.finito
@@ -256,22 +257,33 @@ class _Perla extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1B1738),
+        gradient: LinearGradient(colors: [
+          attiva ? const Color(0xFF46304A) : ok ? const Color(0xFF183240) : const Color(0xED242242),
+          const Color(0xEE10132A),
+        ]),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: i == f.fatti && !f.finito ? kOro : (ok ? const Color(0x997BE0A0) : const Color(0xFF3F3578))),
+        border: Border.all(color: attiva ? kOro : (ok ? const Color(0x997BE0A0) : const Color(0xFF3F3578))),
       ),
       child: Row(children: [
         Container(
           width: 30,
           height: 30,
           alignment: Alignment.center,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: ok ? const Color(0x337BE0A0) : const Color(0x22FFFFFF)),
-          child: Text('${i + 1}', style: serif(15, color: ok ? const Color(0xFF7BE0A0) : kOro, spacing: 0)),
+          decoration: BoxDecoration(shape: BoxShape.circle,
+              border: Border.all(color: attiva ? kOroChiaro : ok ? const Color(0xFF7BE0A0) : kBordoOro),
+              gradient: RadialGradient(center: Alignment.topLeft, radius: 1.15,
+                colors: [attiva ? kOroChiaro : const Color(0xFF5B4874), attiva ? kOro : kInchiostro]),
+              boxShadow: attiva ? const [BoxShadow(color: Color(0x66FDD285), blurRadius: 12)] : null),
+          child: Text('${i + 1}', style: serif(15, color: attiva ? kInchiostro : ok ? const Color(0xFF7BE0A0) : kOro, spacing: 0)),
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(
-            fatto || f.finito ? e.parola.toUpperCase() : List.filled(e.parola.length, '_').join(' '),
+          child: !fatto && !f.finito ? Wrap(spacing: 4, runSpacing: 7, children: [
+            for (var j = 0; j < e.parola.length; j++)
+              Container(width: 11, height: 3, decoration: BoxDecoration(
+                color: attiva ? kOroChiaro : const Color(0xFF8887AF), borderRadius: BorderRadius.circular(3))),
+          ]) : Text(
+            e.parola.toUpperCase(),
             style: serif(17, color: fatto ? (ok ? kOroTitolo : kSmorto) : const Color(0xFFA39DC6), spacing: .08),
           ),
         ),

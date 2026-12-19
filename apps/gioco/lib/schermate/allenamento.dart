@@ -279,9 +279,16 @@ class _AllenamentoState extends State<Allenamento> {
                         child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                          Text(
-                              tr('Indizio {indizio} di {indizi}', {'indizio': indizio - primoIndizio + 1, 'indizi': widget.enigma.indizi.length - primoIndizio}),
-                              style: const TextStyle(color: kOro, letterSpacing: .6, fontSize: 13, fontWeight: FontWeight.w700)),
+                          Wrap(spacing: 12, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                            Text(
+                                tr('Indizio {indizio} di {indizi}', {'indizio': indizio - primoIndizio + 1, 'indizi': widget.enigma.indizi.length - primoIndizio}),
+                                style: const TextStyle(color: kOroChiaro, letterSpacing: .6, fontSize: 13, fontWeight: FontWeight.w700)),
+                            ExcludeSemantics(child: Wrap(spacing: 4, children: [
+                              for (int i = primoIndizio; i < widget.enigma.indizi.length; i++)
+                                Icon(i <= indizio ? Icons.auto_awesome : Icons.circle_outlined,
+                                  size: 12, color: i <= indizio ? kOroChiaro : kSmorto),
+                            ])),
+                          ]),
                           const SizedBox(height: 5),
                           Semantics(liveRegion: true, child: Text(widget.enigma.indizi[indizio],
                               style: TextStyle(color: kTesto, fontSize: basso ? 17 : 19, fontWeight: FontWeight.w600, height: 1.32))),
@@ -311,7 +318,10 @@ class _AllenamentoState extends State<Allenamento> {
                       margin: const EdgeInsets.only(top: 10, bottom: 6),
                       padding: const EdgeInsets.fromLTRB(6, 8, 12, 8),
                       decoration: BoxDecoration(
-                        color: const Color(0xE5101028),
+                        gradient: LinearGradient(colors: [
+                          incoraggia ? const Color(0xFF382A35) : const Color(0xFF162944),
+                          const Color(0xF5101028),
+                        ]),
                         border: Border.all(color: (incoraggia ? kOro : kCiano).withValues(alpha: .36)),
                         borderRadius: BorderRadius.circular(16),
                       ),
@@ -338,7 +348,7 @@ class _AllenamentoState extends State<Allenamento> {
                     padding: const EdgeInsets.fromLTRB(6, 2, 6, 6),
                     child: Column(children: [
                       if (avviso.isNotEmpty)
-                        Text(avviso, style: const TextStyle(color: kOroChiaro)),
+                        Semantics(liveRegion: true, child: Text(avviso, textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro))),
                       Container(
                         width: double.infinity,
                         margin: const EdgeInsets.only(bottom: 5),

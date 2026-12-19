@@ -89,11 +89,21 @@ class _SchermataDiarioState extends State<SchermataDiario> {
         body: Cosmo(scena: 'passaporto',
           child: SafeArea(
             child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
-              TestataScena(arte: 'atlante', child: Row(children: [
+              TestataScena(arte: 'carta_diario', child: Row(children: [
                 IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
                 Expanded(child: Semantics(header: true, child: Text(tr('Il diario di Surrexi'), style: serif(24)))),
               ])),
-              Center(child: Image.asset(kImgPersonaggio('aehtra', 'posa2'), height: 150, excludeFromSemantics: true)),
+              Center(child: Container(
+                height: 150, width: 220,
+                decoration: const BoxDecoration(gradient: RadialGradient(
+                  colors: [Color(0x806873CF), Color(0x006873CF)])),
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (r) => const LinearGradient(begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter, stops: [0, .74, 1],
+                    colors: [Colors.white, Colors.white, Colors.transparent]).createShader(r),
+                  child: Image.asset(kImgPersonaggio('aehtra', 'posa2'), excludeFromSemantics: true)),
+              )),
               const SizedBox(height: 8),
               if (_pagine == null)
                 Padding(
@@ -117,7 +127,12 @@ class _SchermataDiarioState extends State<SchermataDiario> {
                   margin: const EdgeInsets.only(bottom: 12),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     if (_data(p['quando']?.toString()) case final data when data.isNotEmpty)
-                      Text(data.toUpperCase(), style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700, fontSize: 12, letterSpacing: 1.2)),
+                      Row(children: [
+                        const Icon(Icons.history_edu_rounded, color: kOro, size: 20),
+                        const SizedBox(width: 8),
+                        Flexible(child: Text(data.toUpperCase(), style: const TextStyle(
+                          color: kCiano, fontWeight: FontWeight.w700, fontSize: 12, letterSpacing: 1.2))),
+                      ]),
                     if (_altraLingua(p) case final nome?)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),

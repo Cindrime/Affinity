@@ -1,5 +1,5 @@
 import '../widget/stato_vuoto.dart';
-import '../widget/movimento.dart' show movimentoRidotto;
+import '../widget/movimento.dart' show movimentoRidotto, SuperficieTattile;
 import 'avventura.dart' show SchermataAvventura;
 import 'detective.dart';
 import 'benvenuto.dart' show InvitoAccount, rottaBenvenuto;
@@ -293,7 +293,7 @@ class _EspansioniNegozioState extends State<EspansioniNegozio> {
         else if (_pacchetti.isEmpty)
           Container(
             padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), image: DecorationImage(image: AssetImage(kImgArte('emporio')), fit: BoxFit.cover, colorFilter: const ColorFilter.mode(Color(0xA515142A), BlendMode.srcATop)),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), image: DecorationImage(image: AssetImage(kImgArte('emporio')), fit: BoxFit.cover, colorFilter: const ColorFilter.mode(Color(0xDC10112A), BlendMode.srcATop)),
                 border: Border.all(color: const Color(0xFF815CB6))),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
@@ -343,14 +343,15 @@ class _CartaEspansione extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: apri != null,
-      child: GestureDetector(
+      child: SuperficieTattile(
+        borderRadius: BorderRadius.circular(20),
         onTap: apri,
-        child: Container(
+        child: Ink(
           width: MediaQuery.textScalerOf(context).scale(176).clamp(176.0, 270.0),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            image: DecorationImage(image: AssetImage(kImgArte(scena)), fit: BoxFit.cover, colorFilter: const ColorFilter.mode(Color(0x8B121027), BlendMode.srcATop)),
+            image: DecorationImage(image: AssetImage(kImgArte(scena)), fit: BoxFit.cover, colorFilter: const ColorFilter.mode(Color(0xAC121027), BlendMode.srcATop)),
             border: Border.all(color: colore, width: 1.3),
             boxShadow: [BoxShadow(color: colore.withValues(alpha: .3), blurRadius: 16)],
           ),
@@ -361,7 +362,7 @@ class _CartaEspansione extends StatelessWidget {
               Expanded(child: Text(tr(taglia).toUpperCase(), textAlign: TextAlign.end, style: TextStyle(color: colore, fontSize: Scala.minima, fontWeight: FontWeight.w900, letterSpacing: 1.4))),
             ]),
             FiguraAtlante(identita:_identitaAlbum(dati), accese:List.filled(7,true), altezza:34),
-            Text((dati['titolo'] ?? tr('Nuova costellazione')).toString(), maxLines: 2, overflow: TextOverflow.ellipsis,
+            Text((dati['titolo'] ?? tr('Nuova costellazione')).toString(),
                 style: serif(19, color: kTesto)),
             const SizedBox(height: 4),
             Text(((dati['numeroEnigmi'] as num?)?.toInt() ?? (dati['enigmi'] as List? ?? const []).length).toString() + (dati['racconto'] is Map ? tr(' tappe narrative · ricordo finale') : tr(' enigmi da esplorare')),

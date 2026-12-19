@@ -188,6 +188,26 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
   }
 
   /// Riquadro sopra il sentiero: forziere a 30 stelle e livello boss.
+  // La famiglia tipografica del gioco non contiene il glifo della stella.
+  // Le icone seguono la scala del testo e la lettura mantiene la traduzione.
+  Widget _didascalia(String testo, {bool centrata = false}) {
+    final dimensione = centrata ? 12.0 : 11.5;
+    final lato = MediaQuery.textScalerOf(context).scale(dimensione);
+    return Text.rich(
+      TextSpan(children: [
+        for (final (i, parte) in testo.split('★').indexed) ...[
+          if (i > 0) WidgetSpan(alignment: PlaceholderAlignment.middle,
+            child: Icon(Icons.star_rounded, color: kOro, size: lato)),
+          if (parte.isNotEmpty) TextSpan(text: parte),
+        ],
+      ]),
+      semanticsLabel: testo,
+      textAlign: centrata ? TextAlign.center : TextAlign.start,
+      maxLines: centrata ? null : 2,
+      style: TextStyle(color: kSmorto, fontSize: dimensione),
+    );
+  }
+
   Widget _premiMondo(Mondo m) {
     final stelle = _stelleMondo(m), forziere = _modi.forzieriAperti.contains(m.tema);
     final boss = _bossAperto(m), stelleBoss = _modi.stelleBoss(m.tema);
@@ -209,7 +229,8 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                 const SizedBox(width: 8),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(titolo, style: serif(14.5)),
-                  Text(testo, maxLines: 2, style: const TextStyle(color: kSmorto, fontSize: 11.5)),
+                  if (testo.contains('★')) _didascalia(testo)
+                  else Text(testo, maxLines: 2, style: const TextStyle(color: kSmorto, fontSize: 11.5)),
                 ])),
               ]),
             ),
@@ -268,7 +289,10 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
-                        color: i == _aperto ? const Color(0xFF392D45) : const Color(0xFF1B1738),
+                        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                          colors: i == _aperto
+                            ? const [Color(0xFF573F47), Color(0xFF211933)]
+                            : const [Color(0xF32C2755), Color(0xF3121229)]),
                         border: Border.all(color: i == _aperto ? kOro : const Color(0xFF3F3578)),
                       ),
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -277,7 +301,13 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                           message: tema,
                           child: Text(tema, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: serif(14)),
                         ),
-                        Text(ok ? '★ ${_stelleMondo(_mondi[i])}/30' : '🔒', style: const TextStyle(color: kOro, fontSize: 12.5)),
+                        if (ok)
+                          Row(mainAxisSize: MainAxisSize.min, children: [
+                            const Icon(Icons.star_rounded, color: kOro, size: 16),
+                            Text(' ${_stelleMondo(_mondi[i])}/30', style: const TextStyle(color: kOro, fontSize: 12.5)),
+                          ])
+                        else
+                          const Icon(Icons.lock_outline_rounded, color: kSmorto, size: 16),
                       ]),
                     ),
                   ));
@@ -300,7 +330,8 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
                   child: SizedBox(
                     height: passo * m.livelli.length + 40,
                     child: Stack(children: [
-                      Positioned.fill(child: CustomPaint(painter: _Sentiero(m.livelli.length, passo))),
+                      Positioned.fill(child: RepaintBoundary(child: CustomPaint(
+                        painter: _Sentiero([for (final e in m.livelli) apertoOk && (_stelle[e.id] ?? 0) > 0], passo)))),
                       for (var k = 0; k < m.livelli.length; k++)
                         Positioned(
                           // il sentiero sale a zig-zag dal basso
@@ -322,8 +353,8 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
             ),
             Padding(
               padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
-              child: Text(tr('★★★ con 1-2 indizi · ★★ con 3-4 · ★ con 5. Ogni stella nuova vale 5 monete; 30 stelle aprono il forziere.'),
-                  textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 12)),
+              child: _didascalia(tr('★★★ con 1-2 indizi · ★★ con 3-4 · ★ con 5. Ogni stella nuova vale 5 monete; 30 stelle aprono il forziere.'),
+                  centrata: true),
             ),
           ]),
         ),
@@ -333,27 +364,31 @@ class _SchermataAvventuraState extends State<SchermataAvventura> {
 }
 
 class _Sentiero extends CustomPainter {
-  final int n;
+  final List<bool> risolti;
   final double passo;
-  _Sentiero(this.n, this.passo);
+  _Sentiero(this.risolti, this.passo);
+
   @override
   void paint(Canvas canvas, Size size) {
-    final path = Path();
-    for (var k = 0; k < n; k++) {
-      final o = Offset(size.width / 2 + math.sin(k * 1.1) * (size.width * .28), passo * (n - 1 - k) + 42);
-      k == 0 ? path.moveTo(o.dx, o.dy) : path.lineTo(o.dx, o.dy);
+    Offset centro(int k) => Offset(size.width / 2 + math.sin(k * 1.1) * (size.width * .28),
+        passo * (risolti.length - 1 - k) + 42);
+    final pennello = Paint()..style = PaintingStyle.stroke;
+    for (var k = 1; k < risolti.length; k++) {
+      final a = centro(k - 1), b = centro(k);
+      final meta = (a + b) / 2;
+      final tinta = risolti[k - 1] ? kOroChiaro : const Color(0xFFA8BDF3);
+      final arco = Path()..moveTo(a.dx, a.dy)..cubicTo(a.dx, meta.dy, b.dx, meta.dy, b.dx, b.dy);
+      canvas.drawPath(arco, pennello..strokeWidth = 6..color = tinta.withValues(alpha: .13));
+      canvas.drawPath(arco, pennello..strokeWidth = 1.4..color = tinta.withValues(alpha: .78));
+      canvas.drawPath(Path()..moveTo(meta.dx, meta.dy - 6)
+        ..relativeLineTo(3, 6)..relativeLineTo(-3, 6)..relativeLineTo(-3, -6)..close(),
+        Paint()..color = tinta);
     }
-    canvas.drawPath(
-        path,
-        Paint()
-          ..color = const Color(0x66E9C88D)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..strokeCap = StrokeCap.round);
   }
 
   @override
-  bool shouldRepaint(_Sentiero old) => old.n != n;
+  bool shouldRepaint(_Sentiero old) => passo != old.passo || old.risolti.length != risolti.length ||
+      risolti.asMap().entries.any((e) => old.risolti[e.key] != e.value);
 }
 
 class _Nodo extends StatelessWidget {
@@ -373,15 +408,18 @@ class _Nodo extends StatelessWidget {
         onTap: aperto ? onTap : null,
         child: GestureDetector(
           onTap: aperto ? onTap : null,
-          child: Column(children: [
+          child: SizedBox(width: 64, child: Column(children: [
             Container(
               width: 64,
               height: 64,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
+                border: Border.all(color: aperto ? kOroChiaro : const Color(0xFF827FB7), width: 1.5),
                 gradient: aperto
-                    ? const RadialGradient(colors: [Color(0xFFFFF0C7), Color(0xFFC69755)])
+                    ? const RadialGradient(center: Alignment(-.13, -.15), radius: .61,
+                        colors: [Color(0xFFFFF3C8), Color(0xFFE7AF64), Color(0xFF513143), Color(0xFFF9DA8F)],
+                        stops: [0, .66, .79, 1])
                     : const RadialGradient(colors: [Color(0xFF3F3578), Color(0xFF1B1738)]),
                 boxShadow: aperto ? const [BoxShadow(color: Color(0x66E9C88D), blurRadius: 14)] : null,
               ),
@@ -389,8 +427,17 @@ class _Nodo extends StatelessWidget {
                   ? Text('$numero', style: const TextStyle(color: Color(0xFF21132A), fontSize: 22, fontWeight: FontWeight.w800))
                   : const Icon(Icons.lock_outline, color: kSmorto),
             ),
-            Text(List.generate(3, (i) => i < stelle ? '★' : '☆').join(), style: const TextStyle(color: kOro, fontSize: 13)),
-          ]),
+            if (aperto)
+              Container(
+                margin: const EdgeInsets.only(top: 2),
+                decoration: BoxDecoration(color: const Color(0xEC13132C), borderRadius: BorderRadius.circular(9)),
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  for (var i = 0; i < 3; i++)
+                    Icon(i < stelle ? Icons.star_rounded : Icons.star_border_rounded,
+                        color: i < stelle ? kOro : kSmorto, size: 17),
+                ]),
+              ),
+          ])),
         ),
       );
 }
@@ -718,7 +765,11 @@ class _SchermataSvelaState extends State<SchermataSvela> {
                               opacity: _aperte.contains(i) ? 0 : 1,
                               child: Container(
                                   decoration: BoxDecoration(
-                                      color: const Color(0xFF221C45), border: Border.all(color: const Color(0xFF3F3578), width: .5))),
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topLeft, end: Alignment.bottomRight,
+                                        colors: [(i + i ~/ _lato).isEven ? const Color(0xFF39315D) : const Color(0xFF2C2955),
+                                          const Color(0xFF191832)]),
+                                      border: Border.all(color: const Color(0x664C5594), width: .7))),
                             ),
                         ],
                       ),

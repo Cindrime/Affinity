@@ -94,10 +94,10 @@ class _SchermataMappaState extends State<SchermataMappa> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _centra());
       return;
     }
-    _soglia = (dati['soglia'] as num? ?? 5).toInt();
+    _soglia = math.max(1, (dati['soglia'] as num? ?? 5).toInt());
     final sett = dati['settimana'] as Map? ?? const {};
     _trovateSett = (sett['trovate'] as num? ?? 0).toInt();
-    _obiettivo = (sett['obiettivo'] as num? ?? 100).toInt();
+    _obiettivo = math.max(1, (sett['obiettivo'] as num? ?? 100).toInt());
     final mondo = dati['parole'] as Map? ?? const {};
     for (final s in _stelle) {
       final x = mondo[s.chiave];
@@ -295,7 +295,10 @@ class _SchermataMappaState extends State<SchermataMappa> {
                     Expanded(
                         child: Text(tr('Obiettivo mondiale della settimana'),
                             style: TextStyle(color: kTesto, fontSize: 14.5, fontWeight: FontWeight.w700))),
-                    Text('$_trovateSett / $_obiettivo', style: serif(16, spacing: 0)),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .34),
+                      child: Text('$_trovateSett / $_obiettivo', textAlign: TextAlign.end,
+                          style: serif(17, color: kOroChiaro, spacing: 0))),
                   ]),
                   const SizedBox(height: 8),
                   ClipRRect(
@@ -320,6 +323,9 @@ class _SchermataMappaState extends State<SchermataMappa> {
                           StatoVuoto.informativo(arte: 'carta_mappa', frase: tr('Catalogo non disponibile.')),
                         ])
                   : Stack(children: [
+                      const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+                        gradient: RadialGradient(radius: .88,
+                          colors: [Color(0xB0061027), Color(0x990A1028), Color(0x48060920)])))),
                       InteractiveViewer(
                         key: _areaMappa,
                         transformationController: _vista,
@@ -406,10 +412,20 @@ class _PittoreMappa extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final centro = size.center(Offset.zero);
-    // anelli guida leggeri
+    // Graduazioni dell'astrolabio. Restano nel livello statico, distinte
+    // dai punti luminosi su cui si può toccare.
+    final traccia = Paint()..style = PaintingStyle.stroke..strokeWidth = 1.5;
     for (var r = 200.0; r < size.width / 2; r += 200) {
-      canvas.drawCircle(centro, r, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = const Color(0x14A28BFF));
+      canvas.drawCircle(centro, r, traccia..color = const Color(0x52A1AEDB));
+      for (var i = 0; i < 72; i++) {
+        final lungo = i % 6 == 0;
+        final asse = Offset.fromDirection(i * math.pi / 36);
+        canvas.drawLine(centro + asse * r, centro + asse * (r - (lungo ? 19 : 7)),
+            traccia..color = lungo ? const Color(0x9DE9C88D) : const Color(0x50A1AEDB));
+      }
     }
+    canvas.drawCircle(centro, 18, traccia..color = const Color(0x90E9C88D));
+    canvas.drawCircle(centro, 10, traccia);
     // costellazioni
     final pl = Paint()
       ..strokeWidth = 1.6
@@ -422,14 +438,14 @@ class _PittoreMappa extends CustomPainter {
       if (s.accesa) {
         canvas.drawCircle(s.pos, 16, Paint()..color = const Color(0x55FFC857)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10));
         _stella(canvas, s.pos, 9, const Color(0xFFFFF0C7));
-        testo.text = TextSpan(text: s.parola, style: const TextStyle(color: Color(0xFFFFEFC9), fontSize: 15, fontWeight: FontWeight.w600));
+        testo.text = TextSpan(text: s.parola, style: const TextStyle(color: Color(0xFFFFEFC9), fontSize: 15, shadows: [Shadow(color: Color(0xFF090916), blurRadius: 4)], fontWeight: FontWeight.w600));
         testo.layout();
         testo.paint(canvas, s.pos + Offset(-testo.width / 2, 12));
         continue;
       }
       final frazione = (s.conta / soglia).clamp(0.0, 1.0);
       final calda = s.conta > 0 && s.conta >= soglia - 2;
-      canvas.drawCircle(s.pos, calda ? 4.5 : 3, Paint()..color = calda ? const Color(0xFFFFC46B) : const Color(0x99C0BBDA));
+      canvas.drawCircle(s.pos, calda ? 5.5 : 4.5, Paint()..color = calda ? const Color(0xFFFFC46B) : const Color(0xD5CFD8FF));
       if (frazione > 0) {
         canvas.drawArc(Rect.fromCircle(center: s.pos, radius: 8), -math.pi / 2, 2 * math.pi * frazione, false,
             Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = calda ? const Color(0xFFFFB566) : const Color(0xCC71E1F4));

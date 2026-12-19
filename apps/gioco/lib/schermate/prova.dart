@@ -116,8 +116,8 @@ class _SchermataProvaState extends State<SchermataProva> {
               Expanded(child: Semantics(header: true, child: Text(tr('Prova di grado'), style: serif(24)))),
             ])),
             const SizedBox(height: 8),
-            Pannello(
-              raggio: 20,
+            TestataScena(arte: _superata ? 'trofei' : 'arena', child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
               child: Column(children: [
                 LayoutBuilder(builder: (context, spazio) {
                   final verticale = spazio.maxWidth < MediaQuery.textScalerOf(context).scale(240);
@@ -136,10 +136,10 @@ class _SchermataProvaState extends State<SchermataProva> {
                 Text(
                   tr('Tre enigmi scelti un po\' sopra il tuo livello onesto ({livelloOnesto}). Risolvili tutti e tre per diventare {a}. Se uno ti sfugge, riprovi domani.', {'livelloOnesto': g.progressi.livelloOnesto, 'a': _a}),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35),
+                  style: const TextStyle(color: kTesto, fontSize: 13.5, height: 1.4),
                 ),
               ]),
-            ),
+            )),
             const SizedBox(height: 14),
             if (_enigmi.length >= 3 || finita)
               for (var i = 0; i < 3; i++)
@@ -148,7 +148,14 @@ class _SchermataProvaState extends State<SchermataProva> {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
-                  color: const Color(0xFF1B1738),
+                  gradient: LinearGradient(colors: [
+                    switch (_esiti[i]) {
+                      true => const Color(0xFF164043),
+                      false => const Color(0xFF452136),
+                      null => i == _prossimo && !finita ? const Color(0xFF42304A) : const Color(0xFF191837),
+                    },
+                    const Color(0xFF10122A),
+                  ]),
                   border: Border.all(
                       color: switch (_esiti[i]) {
                     true => const Color(0xFF7BE0A0),
@@ -166,7 +173,7 @@ class _SchermataProvaState extends State<SchermataProva> {
                     color: switch (_esiti[i]) {
                       true => const Color(0xFF7BE0A0),
                       false => const Color(0xFFFF8A8A),
-                      null => kSmorto,
+                      null => i == _prossimo && !finita ? kOroChiaro : kSmorto,
                     },
                   ),
                   const SizedBox(width: 12),

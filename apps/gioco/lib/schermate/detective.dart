@@ -431,13 +431,23 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
           child: SafeArea(
             child: Column(children: [
               TestataScena(
-                  arte: 'cittadella',
+                  arte: 'carta_detective',
                   child: Row(children: [
                     IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: _dentroCaso ? tr('Torna ai casi') : tr('Indietro'),
                         onPressed: () => _dentroCaso ? _lascia() : Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-                    Expanded(child: Text(_caso?.titolo ?? tr('Detective'), style: serif(22), overflow: TextOverflow.ellipsis)),
+                    Expanded(child: Semantics(header: true, child: Text(_caso?.titolo ?? tr('Detective'),
+                      style: serif(22), maxLines: 2, overflow: TextOverflow.ellipsis))),
                     if (_caso != null && _fase == _Fase.lettura) Text('${_capitolo + 1}/${_caso!.capitoli.length}  ', style: const TextStyle(color: kSmorto)),
                   ])),
+              if (_caso != null && _fase == _Fase.lettura && _caso!.capitoli.isNotEmpty)
+                Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
+                  child: ExcludeSemantics(child: Row(children: [
+                    for (var i = 0; i < _caso!.capitoli.length; i++)
+                      Expanded(child: Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 2), height: 3,
+                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(3),
+                          color: i < _capitolo ? kOro : i == _capitolo ? kCiano : const Color(0xFF555373)))),
+                  ]))),
               Expanded(
                   child: _caso == null
                       ? _scelta()
@@ -582,11 +592,13 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
         const SizedBox(height: 6),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final s in _caso!.sospettati)
-            GestureDetector(
+            Semantics(button: tocco, selected: tocco ? !_scartati.contains(s.nome) : null,
+              child: GestureDetector(
               onTap: tocco ? () => _aggiornaCaso(() => _scartati.contains(s.nome) ? _scartati.remove(s.nome) : _scartati.add(s.nome)) : null,
               child: Opacity(
-                opacity: _scartati.contains(s.nome) ? .45 : 1,
+                opacity: _scartati.contains(s.nome) ? .72 : 1,
                 child: Container(
+                  constraints: const BoxConstraints(minHeight: 48),
                   padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
                   decoration: BoxDecoration(
                     color: const Color(0xFF1B1738),
@@ -605,7 +617,7 @@ class _SchermataDetectiveState extends State<SchermataDetective> {
                   ]),
                 ),
               ),
-            ),
+            )),
         ]),
       ]);
 

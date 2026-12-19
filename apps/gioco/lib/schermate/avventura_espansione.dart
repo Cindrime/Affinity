@@ -250,7 +250,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                       child: SizedBox(
                           height: 210,
                           child: Stack(fit: StackFit.expand, children: [
-                            Image.asset(kImgArte(scena), fit: BoxFit.cover),
+                            Image.asset(kImgScena(scena), fit: BoxFit.cover, excludeFromSemantics: true),
                             AnimatedContainer(
                                 duration: animazione,
                                 color: Colors.black
@@ -266,6 +266,10 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                                         _esplorate.contains(t['enigma'])
                                     ],
                                     altezza: 180)),
+                            const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+                              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                                colors: [Colors.transparent, Color(0x0011142C), Color(0xF511142C)],
+                                stops: [0, .48, .98])))),
                             Positioned(
                                 left: 14,
                                 right: 14,
@@ -287,10 +291,11 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                      Text(c['titolo'].toString(),
-                          style: serif(24, color: kOroChiaro)),
+                      Semantics(header: true, child: Text(c['titolo'].toString(),
+                          style: serif(24, color: kOroChiaro))),
+                      const SizedBox(height: 6),
                       if ((c['introduzione'] ?? '').toString().isNotEmpty)
-                        Text(c['introduzione'].toString()),
+                        Text(c['introduzione'].toString(), style: const TextStyle(color: kTesto, height: 1.5)),
                       for (final id in c['tappe'] as List)
                         Builder(builder: (_) {
                           final i = _tappe.indexWhere((t) => t['enigma'] == id);
@@ -298,9 +303,13 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                               _esplorate.contains(_tappe[i - 1]['enigma']);
                           final risolta = _risolte.contains(id),
                               esplorata = _esplorate.contains(id);
-                          return ListTile(
+                          final prossima = aperta && !esplorata;
+                          return Material(type: MaterialType.transparency, child: ListTile(
+                              tileColor: prossima ? const Color(0x1829D2FF) : null,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14),
+                                side: prossima ? const BorderSide(color: Color(0x7029D2FF)) : BorderSide.none),
                               contentPadding:
-                                  const EdgeInsets.symmetric(vertical: 4),
+                                  const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                               leading: Icon(
                                   risolta
                                       ? Icons.star_rounded
@@ -328,7 +337,7 @@ class _AvventuraState extends State<SchermataAvventuraEspansione> {
                                   : null,
                               onTap: aperta && !_occupato
                                   ? () => _gioca(i)
-                                  : null);
+                                  : null));
                         }),
                       if ((c['tappe'] as List).every(_esplorate.contains) &&
                           (c['conclusione'] ?? '').toString().isNotEmpty)

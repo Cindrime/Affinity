@@ -257,12 +257,17 @@ class _CopertinaStoria extends StatelessWidget {
       decoration: BoxDecoration(
           color: const Color(0xFF17162E),
           borderRadius: BorderRadius.circular(22),
+          boxShadow: const [BoxShadow(color: Color(0x80090A1F), blurRadius: 18, offset: Offset(0, 7))],
           border: Border.all(color: kBordoOro)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Stack(alignment: Alignment.bottomLeft, children: [
           Positioned.fill(child: sfondo ?? Image.asset(kImgArte(arte), excludeFromSemantics: true, fit: BoxFit.cover)),
+          const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+              colors: [Color(0x0017162E), Color(0xB017162E), Color(0xFF17162E)],
+              stops: [0, .35, 1])))),
           if (identitaAlbum != null)
-            Positioned(top: 6, right: 12, width: 130, height: 70,
+            Positioned(top: 8, right: 12, width: 130, height: 70,
               child: ExcludeSemantics(child: fascicolo ? _ProveFascicolo(progresso?.esplorate.length ?? -1) : FiguraAtlante(
                 identita: identitaAlbum!,
                 prossima: progresso?.prossima,
@@ -270,11 +275,7 @@ class _CopertinaStoria extends StatelessWidget {
                     ? const [true, true, true, true, true, true, true]
                     : [for (final x in progresso!.tappe) progresso!.esplorate.contains(x['enigma'])],
               ))),
-          const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
-            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-              colors: [Color(0x0017162E), Color(0xB017162E), Color(0xFF17162E)],
-              stops: [0, .35, 1])))),
-          Padding(padding: const EdgeInsets.fromLTRB(17, 74, 17, 4),
+          Padding(padding: const EdgeInsets.fromLTRB(17, 88, 17, 4),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(riga, style: const TextStyle(color: kOroChiaro, fontSize: 13, fontWeight: FontWeight.w700)),
               Semantics(header: true, child: Text(titolo, style: serif(28))),
@@ -293,9 +294,16 @@ class _CopertinaStoria extends StatelessWidget {
                   if (progresso case final t?) ...[
                     const SizedBox(height: 10),
                     if (t.tappe.isNotEmpty) ...[
-                      ExcludeSemantics(child: LinearProgressIndicator(
-                        value: (t.esplorate.length / t.tappe.length).clamp(0.0, 1.0),
-                        color: kCiano, borderRadius: BorderRadius.circular(8), minHeight: 5)),
+                      ExcludeSemantics(child: Row(children: [
+                        for (final tappa in t.tappe)
+                          Expanded(child: Container(
+                            height: 5, margin: const EdgeInsets.symmetric(horizontal: 1),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(5),
+                              color: t.esplorate.contains(tappa['enigma']) ? kCiano : const Color(0xFF414264),
+                            ),
+                          )),
+                      ])),
                       const SizedBox(height: 6),
                     ],
                     Text(
@@ -336,11 +344,11 @@ class _IngressoRacconto extends StatelessWidget {
     final prove = (segnalibro['scelte'] as Map?)?.values.where((v) => v == true).length ?? 0;
     final tappe = (segnalibro['totale'] as int?) ?? (livello + 1).clamp(6, 32);
     final tinta = detective ? const Color(0xFFFFCB98) : kCiano;
+    final base = detective ? const Color(0xFF302333) : const Color(0xFF142C3A);
     return Semantics(
         button: true,
         child: Material(
-            color:
-                detective ? const Color(0xFF302333) : const Color(0xFF142C3A),
+            color: base,
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -353,17 +361,27 @@ class _IngressoRacconto extends StatelessWidget {
                       ExcludeSemantics(
                           child: SizedBox(
                               height: 140,
-                              child: copertina != null && gioco != null
+                              child: Stack(fit: StackFit.expand, children: [
+                                copertina != null && gioco != null
                                   ? ImmagineCaso(gioco: gioco!, id: copertina.id, alignment: const Alignment(0, -.35),
                                       riserva: _artePolaroid(prove))
                                   : detective ? _artePolaroid(prove) : Stack(fit: StackFit.expand, children: [
-                                Image.asset(kImgArte('atlante'), fit: BoxFit.cover),
+                                Image.asset(kImgScena('avventura'), fit: BoxFit.cover),
                                   Center(
                                       child: FiguraAtlante(
                                           identita: segnalibro['tema']?.toString() ?? tr('Mondi del viaggio'),
                                           prossima: livello,
                                           accese: [for (var i = 0; i < tappe; i++) i < livello],
                                           altezza: 76)),
+                              ]),
+                                DecoratedBox(decoration: BoxDecoration(
+                                  gradient: LinearGradient(begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter, stops: const [0, .66, 1],
+                                    colors: [Colors.transparent, base.withValues(alpha: .08), base]))),
+                                if (segnalibro.isNotEmpty)
+                                  Positioned(right: 10, top: -4,
+                                    child: Icon(Icons.bookmark_rounded, color: tinta, size: 31,
+                                      shadows: const [Shadow(color: Colors.black87, blurRadius: 6)])),
                               ]))),
                       Padding(
                           padding: const EdgeInsets.fromLTRB(10, 8, 10, 11),

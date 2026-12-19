@@ -281,14 +281,19 @@ class _SchermataParlaAethraState extends State<SchermataParlaAethra> {
                           child: Container(
                             margin: const EdgeInsets.symmetric(vertical: 4),
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                            constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * .8),
+                            constraints: BoxConstraints(maxWidth: (MediaQuery.sizeOf(context).width * .82).clamp(0.0, 520.0).toDouble()),
                             decoration: BoxDecoration(
-                              color: m['role'] == 'user' ? const Color(0xFF3A2C6E) : const Color(0xFF172A3E),
-                              borderRadius: BorderRadius.circular(14),
+                              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                                colors: m['role'] == 'user'
+                                    ? const [Color(0xFF3A2C6E), Color(0xFF241E41)]
+                                    : const [Color(0xFF18354A), Color(0xFF141E37)]),
+                              borderRadius: const BorderRadius.all(Radius.circular(18)).copyWith(
+                                bottomLeft: m['role'] == 'user' ? const Radius.circular(4) : null,
+                                bottomRight: m['role'] == 'user' ? null : const Radius.circular(4)),
                               border: Border.all(color: m['role'] == 'user' ? kBordoOro : kCiano.withValues(alpha: .5)),
                             ),
                             child: Text(m['content'] ?? '',
-                                style: TextStyle(color: m['pronta'] != null ? kSmorto : kTesto, height: 1.35, fontStyle: m['pronta'] != null ? FontStyle.italic : FontStyle.normal)),
+                                style: TextStyle(color: m['pronta'] != null ? kSmorto : kTesto, height: 1.5, fontStyle: m['pronta'] != null ? FontStyle.italic : FontStyle.normal)),
                           ),
                         ),
                       if (_occupato) Align(alignment: Alignment.centerRight, child: Semantics(liveRegion: true, child: Text(tr('Surrexi sta scrivendo…'), style: const TextStyle(color: kSmorto)))),

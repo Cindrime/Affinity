@@ -233,10 +233,12 @@ class _ProgettoState extends State<SchermataProgettoAvventura> {
           lettura: true,
           child: SafeArea(
               child: ListView(padding: const EdgeInsets.all(16), children: [
-            Row(children: [
+            TestataScena(arte: 'avventura', child: Row(children: [
               const BackButton(),
-              Expanded(child: Text(tr('Fucina delle avventure'), style: serif(26)))
-            ]),
+              Expanded(child: Semantics(header: true,
+                child: Text(tr('Fucina delle avventure'), style: serif(26))))
+            ])),
+            const SizedBox(height: 12),
             PannelloCervello(gioco: widget.gioco),
             const SizedBox(height: 12),
             Pannello(
