@@ -6,6 +6,7 @@
 // Interruttore nel pannello admin: «Allusive Party (serate con TV)» = funzioni.party_tv (acceso).
 import { DurableObject } from "cloudflare:workers";
 import formati from "../party/formati.json" with { type: "json" };
+import { segna } from "./party_missioni.js";
 import * as M from "./party_motore.js";
 import { enigmi, inLingua, rispostaEsatta } from "./percorsi.js";
 import { valutaIpotesi } from "./utenti.js";
@@ -205,8 +206,11 @@ export class Party extends DurableObject {
       case "rivincita":
         if (!comanda || s.fase !== "fine") return { errore: "Solo il capo, a fine serata." };
         s.giocatori = s.giocatori.filter((x) => !x.uscito).map((x) => ({ ...x, punti: 0, ultimiPunti: 0, stat: {} }));
-        Object.assign(s, { fase: "attesa", indice: -1, scadenza: null, round: null, storia: [], iniziata: null, finita: null });
+        Object.assign(s, { fase: "attesa", indice: -1, scadenza: null, round: null, storia: [], missioni: null, traditore: null, iniziata: null, finita: null });
         break;
+      case "missione":
+        if (!g) return { errore: "Non sei in questa serata." };
+        r = segna(s, g.id, a.fatta); break;
       case "risposta": case "voto": case "scelta":
         if (!g) return { errore: "Non sei in questa serata." };
         r = await M.azione(s, g.id, { testo: a.testo, voto: a.voto, scelta: a.scelta }, ctx); break;

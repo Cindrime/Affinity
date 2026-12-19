@@ -71,3 +71,49 @@ button, input { font: inherit; color: inherit; }
 @keyframes pulsa { 50% { opacity: .55; } }
 .invito { padding: 12px 14px; font-size: 14px; line-height: 1.45; display: flex; gap: 10px; align-items: flex-start; border-color: var(--ciano); }
 .invito button { background: none; border: 0; color: var(--smorto); font-size: 18px; cursor: pointer; }
+
+/* La scaletta resta sul telefono. La TV riserva spazio ai dieci ospiti. */
+.tv .selezione { margin-top:1vw; display:grid; gap:.45vw; padding:1vw 1.4vw; font-size:1.28vw }
+.tv .selezione .campo { padding:.4vw .7vw; color:var(--oroc); font-size:1.6vw }
+.tv .selezione .chip { padding:.38vw .8vw }
+select.campo option { background:#15102b }
+.tv .carta, .tv .carta > div, .tv .testa > div, .tel .testa > div { min-width:0; overflow-wrap:anywhere }
+.tv.fase-attesa .griglia { gap:.6vw; margin-top:.7vw }
+.tv.fase-attesa .carta { padding:.48vw .6vw; border-radius:1vw; gap:.5vw }
+.tv.fase-attesa .carta .av { width:3.3vw;height:3.3vw }
+.tv.fase-attesa .carta > div > div:first-child { font-size:1.23vw !important }
+.tv.fase-attesa .carta > div > div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.tv.fase-classifica .corpo,
+.tv.tipo-scrivi_vota .corpo,
+.tv.tipo-impostore .corpo,
+.tv.tipo-telepatia .corpo { gap:.7vw }
+.tv.fase-classifica .corpo > div:has(> .carta),
+.tv:is(.tipo-scrivi_vota,.tipo-impostore) .corpo > div:not(.griglia):has(> .carta) {
+  display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); max-width:none !important;
+}
+.tv:is(.fase-classifica,.tipo-scrivi_vota,.tipo-impostore) .carta { padding:.55vw .8vw }
+.tv:is(.tipo-scrivi_vota,.tipo-impostore) .carta > div { font-size:1.34vw !important }
+.tv:is(.tipo-scrivi_vota,.tipo-impostore) .carta .av { width:2.6vw; height:2.6vw }
+.tv.tipo-telepatia .griglia { grid-template-columns:repeat(5,minmax(0,1fr)) !important }
+.tv.tipo-telepatia .carta { gap:.4vw }
+.tv.tipo-telepatia .carta .s { font-size:1.65vw !important }
+.tv.tipo-indovina .corpo > div:has(> .carta) { gap:.27vw !important }
+.tv.tipo-indovina .carta { padding:.18vw .6vw; font-size:1.14vw; gap:.5vw }
+.tv.tipo-indovina .carta .av { width:2.65vw !important; height:2.65vw !important }
+.tv.tipo-indovina .carta .barra { height:.26vw }
+.tv .premi { display:grid; grid-template-columns:1fr 1fr; text-align:left; font-size:1.18vw; gap:.48vw 2vw; padding:.9vw 1.5vw; margin-top:1vw; overflow-wrap:anywhere }
+.tv.fase-fine .corpo { gap:.45vw }
+.tv .epilogo, .tv .verdetto { display:block; text-align:center }
+.tv .epilogo .s, .tv .verdetto .s { font-size:3.8vw; margin:1vw auto }
+.tv .verdetto span { display:inline-block; padding:1vw; font-size:2vw }
+.carte-finali { display:grid; gap:10px; text-align:left; margin-top:1vw; overflow-wrap:anywhere }
+.carte-finali .pan, .segreto .pan { padding:12px; line-height:1.4 }
+.carte-finali .cia { float:right }
+.tv .carte-finali { grid-template-columns:1fr 1fr; gap:.65vw; font-size:1.25vw }
+.tv .carte-finali .pan { padding:.6vw 1vw }
+.segreto { text-align:center }
+.segreto .pan { margin-top:6px; border-color:var(--oro) }
+.tel .chip, .tel summary { min-height:44px }
+@media (prefers-reduced-motion: reduce) {
+  .entra, .pulsa, .sfondo, .barra { animation:none; transition:none }
+}
