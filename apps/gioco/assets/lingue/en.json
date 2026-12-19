@@ -1113,7 +1113,7 @@
  "Ritira": "Withdraw",
  "Le tue parole": "Your words",
  "{trovate} parole trovate su {tutti}": "{trovate} words found out of {tutti}",
- "💎 Parole rare: {rariPresi} su {rari}   ·   🥇 {m}  🥈 {m2}  🥉 {m3}": "💎 Rare words: {rariPresi} of {rari}   ·   🥇 {m}  🥈 {m2}  🥉 {m3}",
+ "Parole rare: {rariPresi} su {rari}": "Rare words: {rariPresi} of {rari}",
  "Maestria: bronzo al 25% del tema, argento al 60%, oro al 100%. Le parole rare brillano in viola.": "Mastery: bronze at 25% of the theme, silver at 60%, gold at 100%. Rare words glow purple.",
  "Nuovi": "New",
  "Storico partite": "Match history",

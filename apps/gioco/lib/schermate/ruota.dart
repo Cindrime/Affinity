@@ -481,8 +481,9 @@ class _Ruota extends CustomPainter {
       canvas.translate(casella.dx,casella.dy);
       final label = TextPainter(
         textDirection: TextDirection.ltr, textAlign: TextAlign.center, maxLines: 2,
-        text: TextSpan(text: i == 7 ? '★' : premiRuota[i].nome.split(' ').first, style: TextStyle(
-          fontFamily: 'AffinitySerif', fontWeight: FontWeight.bold, fontSize: r * .13,
+        text: TextSpan(text: i == 7 ? String.fromCharCode(Icons.star_rounded.codePoint) : premiRuota[i].nome.split(' ').first, style: TextStyle(
+          fontFamily: i == 7 ? Icons.star_rounded.fontFamily : 'AffinitySerif',
+          fontWeight: i == 7 ? FontWeight.normal : FontWeight.bold, fontSize: r * .13,
           color: kOroChiaro, shadows: const [Shadow(color: Colors.black, blurRadius: 4)])),
       )..layout(maxWidth: r * .53);
       final rect = Rect.fromCenter(center: Offset.zero, width: label.width + 10, height: label.height + 4);

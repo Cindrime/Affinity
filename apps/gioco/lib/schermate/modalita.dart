@@ -1090,7 +1090,7 @@ class _SchermataCreaEnigmaState extends State<SchermataCreaEnigma> {
 
   /// La lingua in cui il giocatore scrive l'enigma: le altre 5 le prepara il server.
   String _lingua = 'it';
-  static Map<String, String> get _lingue => {'it': tr('🇮🇹 Italiano'), 'en': tr('🇬🇧 English'), 'es': tr('🇪🇸 Español'), 'pt': tr('🇧🇷 Português'), 'fr': tr('🇫🇷 Français'), 'de': tr('🇩🇪 Deutsch')};
+  static const _lingue = Lingua.nomi;
 
   @override
   void dispose() {
@@ -1149,7 +1149,7 @@ class _SchermataCreaEnigmaState extends State<SchermataCreaEnigma> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: Cosmo(scena: 'osservatorio', 
+        body: Cosmo(scena: 'osservatorio', lettura: true,
           child: SafeArea(
             child: Column(children: [
               Intestazione(gioco: widget.gioco, titolo: tr('Crea un enigma')),
@@ -1350,13 +1350,26 @@ class SchermataParole extends StatelessWidget {
                       value: g.catalogo.tutti.isEmpty ? 0 : trovate / g.catalogo.tutti.length,
                       minHeight: 5, color: kCiano, borderRadius: BorderRadius.circular(5))),
                     const SizedBox(height: 10),
-                    Text(tr('💎 Parole rare: {rariPresi} su {rari}   ·   🥇 {m}  🥈 {m2}  🥉 {m3}', {'rariPresi': rariPresi, 'rari': rari.length, 'm': medaglie.where((m) => m == 3).length, 'm2': medaglie.where((m) => m == 2).length, 'm3': medaglie.where((m) => m == 1).length}),
-                      style: const TextStyle(color: kOroChiaro)),
+                    Wrap(spacing: 12, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.diamond_outlined, size: 17, color: Color(0xFFD8BCFF)),
+                        const SizedBox(width: 4),
+                        Flexible(child: Text(tr('Parole rare: {rariPresi} su {rari}', {'rariPresi': rariPresi, 'rari': rari.length}),
+                          style: const TextStyle(color: kOroChiaro))),
+                      ]),
+                      for (final grado in [3, 2, 1])
+                        MergeSemantics(child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          MedagliaPodio(4 - grado, lato: 18),
+                          const SizedBox(width: 4),
+                          Text(medaglie.where((m) => m == grado).length.toString(),
+                            style: const TextStyle(color: kOroChiaro, fontFeatures: [FontFeature.tabularFigures()])),
+                        ])),
+                    ]),
+                    const SizedBox(height: 8),
+                    Text(tr('Maestria: bronzo al 25% del tema, argento al 60%, oro al 100%. Le parole rare brillano in viola.'),
+                      style: const TextStyle(color: kSmorto, fontSize: 12.5, height: 1.3)),
                   ]),
                 )),
-                const SizedBox(height: 10),
-                Text(tr('Maestria: bronzo al 25% del tema, argento al 60%, oro al 100%. Le parole rare brillano in viola.'),
-                    style: TextStyle(color: kSmorto, fontSize: 12.5)),
                 const SizedBox(height: 10),
                 for (final (i, t) in temi.indexed) _Tema(tema: t, enigmi: perTema[t]!, risolti: g.progressi.risolti, rari: rari, medaglia: medaglie[i]),
               ]),
