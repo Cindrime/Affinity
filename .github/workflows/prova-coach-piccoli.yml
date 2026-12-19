@@ -2,7 +2,7 @@ name: prova-coach-piccoli
 on:
   push:
     branches: [claude/project-thread-rie3bx]
-    paths: ['strumenti/prova_coach_piccoli/**', '.github/workflows/prova-coach-piccoli.yml']
+    paths: ['strumenti/prova_coach_piccoli/prova.py', '.github/workflows/prova-coach-piccoli.yml']
 jobs:
   prova:
     runs-on: ubuntu-latest
