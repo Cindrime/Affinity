@@ -15,6 +15,11 @@ try:
     print('versione', d.get('versione'), 'enigmi', len(d['soluzioni']))
     for i in ["gen-8107c3ece10fdb221371","aehtra-759","gen-d204680823c1a7f58442"]:
         s=d['soluzioni'].get(i,{}); print(i, {w:s.get(w) for w in ['aglio','sale','frangente','tritatore','campo','agricoltura']})
+    # prove del giro «più parole» (18-19/12): candela, neve, pioggia, cane
+    for i,ws in [("gen-0081176623181d6a7881",['stoppino','cera','forchetta']),("gen-9c68b05c3103fc607536",['natale','pupazzo']),("gen-0743d2ce2c51e1a524e3",['strada','ombrello','tuono','rugiada']),("p001",['cucciolo','osso','forchetta'])]:
+        s=d['soluzioni'].get(i,{}); print('it',i,len(s),'parole',{w:s.get(w) for w in ws})
+    for l,i,ws in [('en',"gen-0081176623181d6a7881",['wick','bulb']),('de',"gen-0743d2ce2c51e1a524e3",['donner','weise','schirm'])]:
+        e=json.load(open(f'/tmp/{l}.json')); s=e['soluzioni'].get(i,{}); print(l,e.get('versione'),i,len(s),'parole',{w:s.get(w) for w in ws})
 except Exception as e: print('file it non leggibile:', e)
 P
 done
