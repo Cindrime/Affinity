@@ -1,0 +1,15 @@
+name: Allusive Party dal vivo
+# Prova cindrime.eu/party dopo un deploy: pagine, immagini, serata vera con TV e 3 telefoni (WebSocket e HTTP).
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: ["strumenti/verifica_server/party_vivo.mjs", ".github/workflows/prova-party-vivo.yml"]
+jobs:
+  vivo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node strumenti/verifica_server/party_vivo.mjs https://cindrime.eu
