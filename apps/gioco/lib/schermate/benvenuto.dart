@@ -1,4 +1,7 @@
+import '../widget/scena_destinazione.dart';
+import '../widget/filo_di_luce.dart';
 import '../servizi/ritmo.dart';
+import '../widget/movimento.dart';
 import '../servizi/eta.dart' show AvvisoGenitori;
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:sign_in_with_apple/sign_in_with_apple.dart' show SignInWithAppleButton, SignInWithAppleButtonStyle;
@@ -21,6 +24,11 @@ enum _Fase { scelta, crea, entra }
 
 /// Dopo il caricamento: crea un account, entra con il tuo, oppure gioca come ospite.
 class SchermataBenvenuto extends StatefulWidget {
+  static const _scene = ['assets/grafica/benvenuto/benvenuto_1.jpg', 'assets/grafica/benvenuto/benvenuto_2.jpg', 'assets/grafica/benvenuto/benvenuto_3.jpg'];
+  static String get primoSfondo => Aspetto.sfondo ??
+      (AspettoRemoto.funzione('benvenuto_scene')
+          ? _scene.where(GraficaNuova.c).firstOrNull : null) ?? kImgScena('accesso');
+
   final Gioco gioco;
   const SchermataBenvenuto({super.key, required this.gioco});
   @override
@@ -40,27 +48,58 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
 
   /// Grafica nuova (benvenuto_1-3, 13/12/2026): nella scelta iniziale lo sfondo passa piano tra le tre
   /// scene di Allusive. Interruttore `funzioni.benvenuto_scene` (spento = lo sfondo di sempre).
-  static const _scene = ['assets/grafica/benvenuto/benvenuto_1.jpg', 'assets/grafica/benvenuto/benvenuto_2.jpg', 'assets/grafica/benvenuto/benvenuto_3.jpg'];
-  late final _sceneOk = AspettoRemoto.funzione('benvenuto_scene') ? [for (final x in _scene) if (GraficaNuova.c(x)) x] : const <String>[];
+  late final _sceneOk = AspettoRemoto.funzione('benvenuto_scene') ? [for (final x in SchermataBenvenuto._scene) if (GraficaNuova.c(x)) x] : const <String>[];
   var _scena = 0;
   Timer? _giro;
+  bool _inCaricamento = false;
+
+  // Mantieni visibile lo sfondo già decodificato anche con una rete lenta.
+  Future<void> _cambiaScena(Timer giro) async {
+    if (_inCaricamento || !Ritmo.sveglio.value || _fase != _Fase.scelta ||
+        Aspetto.sfondo != null || movimentoRidotto(context)) return;
+    _inCaricamento = true;
+    final prossima = (_scena + 1) % _sceneOk.length;
+    var pronta = true;
+    try {
+      await precacheImage(AssetImage(_sceneOk[prossima]), context,
+          onError: (_, __) => pronta = false);
+      if (mounted && pronta && giro.isActive && Ritmo.sveglio.value &&
+          _fase == _Fase.scelta && !movimentoRidotto(context)) {
+        setState(() => _scena = prossima);
+      }
+    } finally {
+      _inCaricamento = false;
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    Ritmo.sveglio.addListener(_sincronizzaScene);
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _giro?.cancel();
-    if (_sceneOk.length > 1 && !MediaQuery.disableAnimationsOf(context) && TickerMode.valuesOf(context).enabled) {
-      _giro = Timer.periodic(const Duration(seconds: 7), (_) {
-        // 15/12/2026: niente cambio di scena (dissolvenza a tutto schermo) a telefono fermo, in background o in Eco
-        if (!Ritmo.sveglio.value) return;
-        if (mounted && _fase == _Fase.scelta) setState(() => _scena = (_scena + 1) % _sceneOk.length);
-      });
+    _sincronizzaScene();
+  }
+
+  void _sincronizzaScene() {
+    final attiva = _sceneOk.length > 1 && Ritmo.sveglio.value &&
+        _fase == _Fase.scelta && !movimentoRidotto(context) &&
+        TickerMode.valuesOf(context).enabled;
+    if (!attiva) {
+      _giro?.cancel();
+      _giro = null;
+    } else if (_giro == null) {
+      _giro = Timer.periodic(const Duration(seconds: 7), _cambiaScena);
     }
   }
 
   @override
   void dispose() {
     _giro?.cancel();
+    Ritmo.sveglio.removeListener(_sincronizzaScene);
     _nick.dispose();
     _email.dispose();
     _password.dispose();
@@ -70,27 +109,37 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
   }
 
   void _vai(_Fase f) => setState(() {
+        if (f != _fase) _password.clear();
+        _erroreGoogle = null;
         _fase = f;
+        _sincronizzaScene();
+        _vedi = false;
         _errore = null;
       });
 
   void _apriHome() => Navigator.of(context).pushAndRemoveUntil(PageRouteBuilder(
         pageBuilder: (_, __, ___) => dopoAccesso(g),
         transitionsBuilder: (_, a, __, c) => FadeTransition(opacity: a, child: c),
-        transitionDuration: const Duration(milliseconds: 450),
+        transitionDuration: movimentoRidotto(context) ? Duration.zero : const Duration(milliseconds: 300),
       ), (_) => false);
 
   Future<void> _ospite() async {
-    if (!g.account.registrato) {
-      await g.prefs.remove('affinity-prima-sfida');
-      g.progressi.nome = tr('Ospite');
-      await g.progressi.salva();
+    if (_occupato || _googleOccupato) return;
+    setState(() => _occupato = true);
+    try {
+      if (!g.account.registrato) {
+        await g.prefs.remove('affinity-prima-sfida');
+        g.progressi.nome = tr('Ospite');
+        await g.progressi.salva();
+      }
+      if (mounted) _apriHome();
+    } finally {
+      if (mounted) setState(() => _occupato = false);
     }
-    if (mounted) _apriHome();
   }
 
   Future<void> _google([String? tokenWeb]) async {
-    if (_googleOccupato) return;
+    if (_googleOccupato || _occupato) return;
     setState(() {
       _googleOccupato = true;
       _erroreGoogle = null;
@@ -109,7 +158,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
   bool get _conApple => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
   Future<void> _apple() async {
-    if (_googleOccupato) return;
+    if (_googleOccupato || _occupato) return;
     setState(() {
       _googleOccupato = true;
       _erroreGoogle = null;
@@ -126,8 +175,11 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
 
   Future<void> _verificaNick() async {
     final n = _nick.text.trim().toLowerCase();
-    if (n.isEmpty) return;
-    setState(() => _statoNick = tr('Controllo…'));
+    if (n.isEmpty || _fase != _Fase.crea || _occupato) return;
+    setState(() {
+      _nickOk = false;
+      _statoNick = tr('Controllo…');
+    });
     final e = await g.account.controllaNick(n);
     if (!mounted || _nick.text.trim().toLowerCase() != n) return;
     setState(() {
@@ -188,18 +240,22 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
             TextFormField(
                 initialValue: email,
                 onChanged: (v) => email = v,
-                enabled: !inviato,
+                enabled: !inviato && !occupato,
                 keyboardType: TextInputType.emailAddress,
                 style: const TextStyle(color: kTesto),
                 decoration: InputDecoration(labelText: tr('Email dell\'account'))),
             if (inviato) ...[
               TextFormField(
                   onChanged: (v) => codice = v,
+                  enabled: !occupato,
+                  autofillHints: const [AutofillHints.oneTimeCode],
                   keyboardType: TextInputType.number,
                   style: const TextStyle(color: kTesto),
                   decoration: InputDecoration(labelText: tr('Codice di 6 cifre'))),
               TextFormField(
                   onChanged: (v) => nuova = v,
+                  enabled: !occupato,
+                  autofillHints: const [AutofillHints.newPassword],
                   obscureText: true,
                   style: const TextStyle(color: kTesto),
                   decoration: InputDecoration(labelText: tr('Nuova password (almeno 8 caratteri)'))),
@@ -259,27 +315,101 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: kOro, width: 1.5)),
       );
 
-  Widget _logo() => Column(children: [
-        const MarchioAffinity(altezza: 86),
-        const SizedBox(height: 16),
-        const MarchioAffinity(altezza: 34, scritta: true),
-        const SizedBox(height: 6),
-      ]);
+  Widget _logo() {
+    final compatto = MediaQuery.sizeOf(context).height < 720;
+    return Semantics(
+      image: true, label: tr('Allusive'), excludeSemantics: true,
+      child: Column(children: [
+        DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: RadialGradient(
+              colors: [Color(0xF40C0B23), Color(0xB5110E2F), Color(0x00110E2F)],
+              stops: [0, .56, 1], radius: .68,
+            ),
+          ),
+          child: Column(children: [
+            MarchioAffinity(altezza: compatto ? 58 : 92),
+            SizedBox(height: compatto ? 6 : 10),
+            MarchioAffinity(altezza: compatto ? 28 : 38, scritta: true),
+          ]),
+        ),
+      ]),
+    );
+  }
 
-  Widget _scelta() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(tr('Benvenuto'), textAlign: TextAlign.center, style: serif(24)),
+  /// Il primo tocco porta all'enigma. La seconda riga chiarisce come si entra
+  /// anche con un lettore di schermo e resta nello stesso pulsante.
+  Widget _gioca() {
+    final titolo = tr('Gioca subito');
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter, end: Alignment.bottomCenter,
+          colors: [Color(0xFFFFE6A6), Color(0xFFF4C376), Color(0xFFDAA065)],
+        ),
+        boxShadow: const [BoxShadow(color: Color(0x42D7A663), blurRadius: 16, offset: Offset(0, 4))],
+      ),
+      child: TextButton(
+        onPressed: _occupato || _googleOccupato ? null : _ospite,
+        style: TextButton.styleFrom(
+          foregroundColor: const Color(0xFF23172A),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          minimumSize: const Size(0, 64),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        ),
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          if (_occupato)
+            const SizedBox.square(dimension: 24, child: AttesaCeleste(colore: kInchiostro))
+          else
+            const Icon(Icons.play_arrow_rounded, size: 32, color: Color(0xFF23172A)),
+          const SizedBox(width: 8),
+          Flexible(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(titolo, textAlign: TextAlign.center, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
+            Text(tr('Entra come ospite'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          ])),
+        ]),
+      ),
+    );
+  }
+
+  Widget _scelta() {
+    final accesso = Navigator.canPop(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Semantics(header: true, child: Text(accesso ? tr('Benvenuto') : tr('Indovina la parola'),
+            textAlign: TextAlign.center, style: serif(27, weight: FontWeight.w700))),
         const SizedBox(height: 6),
         Text(
-          tr('Con un account scegli il tuo nickname e i progressi restano salvati, anche se cambi telefono.'),
+          accesso
+              ? tr('Con un account scegli il tuo nickname e i progressi restano salvati, anche se cambi telefono.')
+              : tr("Leggi l'indizio e prova una parola: ti dico quanto sei vicino."),
           textAlign: TextAlign.center,
-          style: TextStyle(color: kSmorto, fontSize: 14, height: 1.35),
+          style: const TextStyle(color: kTesto, fontSize: 15, height: 1.35),
         ),
-        const SizedBox(height: 18),
-        // chi ha meno di 14 anni: «chiedi a un genitore» (interruttore admin, non blocca nulla)
+        const SizedBox(height: 16),
+        if (!accesso) ...[
+          _gioca(),
+          const SizedBox(height: 10),
+          Text(kIsWeb ? tr('Da ospite i progressi si salvano in questo browser.') : tr('Da ospite i progressi restano solo su questo telefono.'),
+              textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFDED8F2), fontSize: 13, height: 1.3)),
+          const Padding(padding: EdgeInsets.symmetric(vertical: 5), child: FiloDiLuce()),
+        ],
         AvvisoGenitori(prefs: g.prefs),
-        PulsanteOro(tr('Crea account'), onTap: () => _vai(_Fase.crea)),
-        const SizedBox(height: 10),
-        _PulsanteBordo(tr('Ho già un account'), onTap: () => _vai(_Fase.entra)),
+        if (accesso) ...[
+          PulsanteOro(tr('Crea account'), onTap: _googleOccupato ? null : () => _vai(_Fase.crea)),
+          const SizedBox(height: 10),
+          _PulsanteBordo(tr('Ho già un account'), onTap: _googleOccupato ? null : () => _vai(_Fase.entra)),
+        ] else
+          Wrap(alignment: WrapAlignment.spaceEvenly, children: [
+            TextButton(
+              onPressed: _occupato || _googleOccupato ? null : () => _vai(_Fase.entra),
+              child: Text(tr('Ho già un account'), style: const TextStyle(color: kCiano, fontWeight: FontWeight.w700)),
+            ),
+            TextButton(
+              onPressed: _occupato || _googleOccupato ? null : () => _vai(_Fase.crea),
+              child: Text(tr('Crea account'), style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)),
+            ),
+          ]),
         if (_conApple) ...[
           const SizedBox(height: 10),
           // pulsante ufficiale di Apple (linee guida grafiche), largo come gli altri e messo prima di Google
@@ -299,28 +429,29 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
           if (kGoogleWebClientId.isNotEmpty) const SizedBox(height: 10),
           if (kGoogleWebClientId.isEmpty) const SizedBox.shrink()
           else if (kIsWeb) pulsanteGoogleWeb(_google) else _PulsanteBordo(tr('Continua con Google'), icona: Icons.g_mobiledata_rounded, onTap: _googleOccupato ? null : _google),
-          if (_googleOccupato) const Padding(padding: EdgeInsets.only(top: 8), child: Center(child: CircularProgressIndicator())),
+          if (_googleOccupato) const Padding(padding: EdgeInsets.only(top: 8), child: Center(child: AttesaCeleste(lato: 36))),
           if (_erroreGoogle != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(_erroreGoogle!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFF8A8A), fontSize: 13)),
+              child: Semantics(liveRegion: true, child: Text(_erroreGoogle!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFFA6A6), fontSize: 14))),
             ),
         ],
-        const SizedBox(height: 14),
-        TextButton(
-          onPressed: Navigator.canPop(context) ? () => Navigator.pop(context) : _ospite,
-          child: Text(Navigator.canPop(context) ? tr('Torna al gioco') : tr('Entra come ospite'), style: const TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w600)),
-        ),
-        Text(kIsWeb ? tr('Da ospite i progressi si salvano in questo browser.') : tr('Da ospite i progressi restano solo su questo telefono.'),
-            textAlign: TextAlign.center, style: TextStyle(color: kSmorto, fontSize: 12.5)),
+        if (accesso) ...[
+          const SizedBox(height: 14),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(tr('Torna al gioco'), style: const TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w600)),
+          ),
+        ],
       ]);
+  }
 
   Widget _modulo() {
     final crea = _fase == _Fase.crea;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
         IconButton(tooltip: tr('Indietro'), onPressed: _occupato ? null : () => _vai(_Fase.scelta), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-        Expanded(child: Text(crea ? tr('Crea il tuo account') : tr('Entra'), style: serif(22))),
+        Expanded(child: Semantics(header: true, child: Text(crea ? tr('Crea il tuo account') : tr('Entra'), style: serif(22)))),
       ]),
       const SizedBox(height: 10),
       if (crea) ...[
@@ -341,7 +472,7 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
             }),
             decoration: _stile(tr('Nickname'), Icons.alternate_email,
                 aiuto: _statoNick ?? tr('Il nome che vedranno gli altri giocatori'),
-                coloreAiuto: _statoNick == null ? null : (_nickOk ? const Color(0xFF7BE0A0) : const Color(0xFFFF9B9B)),
+                coloreAiuto: _statoNick == null || _statoNick == tr('Controllo…') ? null : (_nickOk ? const Color(0xFF7BE0A0) : const Color(0xFFFF9B9B)),
                 fine: _nickOk ? const Icon(Icons.check_circle, color: Color(0xFF7BE0A0)) : null),
           ),
         ),
@@ -361,6 +492,8 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         controller: _password,
         textInputAction: crea ? TextInputAction.next : TextInputAction.done,
         obscureText: !_vedi,
+        enableSuggestions: false,
+        autocorrect: false,
         style: const TextStyle(color: kTesto, fontSize: 16),
         onEditingComplete: crea ? _focusInvito.requestFocus : null,
         onSubmitted: crea ? null : (_) => _invia(),
@@ -382,8 +515,8 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
           autocorrect: false,
           textCapitalization: TextCapitalization.characters,
           style: const TextStyle(color: kTesto, fontSize: 16),
-          decoration: _stile(tr('Codice di un amico (facoltativo)'), Icons.card_giftcard,
-              aiuto: tr('AFF-… · dopo 5 partite ricevete 100 monete a testa')),
+          decoration: _stile(tr('Codice amico'), Icons.card_giftcard,
+              aiuto: tr('Facoltativo · AFF-… · dopo 5 partite ricevete 100 monete a testa')),
         ),
       ],
       if (!crea)
@@ -396,24 +529,24 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
         ),
       if (_errore != null) ...[
         const SizedBox(height: 12),
-        Text(_errore!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFF9B9B), fontSize: 14)),
+        Semantics(liveRegion: true, child: Text(_errore!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFFA6A6), fontSize: 14))),
       ],
       const SizedBox(height: 18),
       if (crea) AvvisoGenitori(prefs: g.prefs),
       _occupato
-          ? const Center(child: SizedBox(width: 30, height: 30, child: CircularProgressIndicator(strokeWidth: 2.4, color: kOro)))
+          ? const Center(child: SizedBox(width: 30, height: 30, child: AttesaCeleste(lato: 30, colore: kOro)))
           : PulsanteOro(crea ? tr('Crea account') : tr('Entra'), onTap: _invia),
       if (crea)
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Wrap(alignment: WrapAlignment.center, children: [
             Text(tr('Creando l\'account accetti i '), style: TextStyle(color: kSmorto, fontSize: 12.5)),
-            GestureDetector(
+            InkWell(
               onTap: () => apriPaginaLegale('termini'),
               child: Text(tr('termini d\'uso'), style: TextStyle(color: kCiano, fontSize: 12.5, decoration: TextDecoration.underline)),
             ),
             Text(tr(' e leggi l\''), style: TextStyle(color: kSmorto, fontSize: 12.5)),
-            GestureDetector(
+            InkWell(
               onTap: () => apriPaginaLegale('privacy'),
               child: Text(tr('informativa privacy'), style: TextStyle(color: kCiano, fontSize: 12.5, decoration: TextDecoration.underline)),
             ),
@@ -442,22 +575,24 @@ class _SchermataBenvenutoState extends State<SchermataBenvenuto> {
           child: SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
+                key: ValueKey(_fase),
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: MediaQuery.sizeOf(context).width < 365
+                    ? const EdgeInsets.symmetric(horizontal: 14, vertical: 12)
+                    : const EdgeInsets.fromLTRB(22, 20, 22, 24),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 440),
                   child: Column(children: [
                     if (_fase == _Fase.scelta && Navigator.canPop(context))
                       const Align(alignment: Alignment.centerLeft, child: BackButton()),
-                    if (_fase == _Fase.scelta) ...[_logo(), const SizedBox(height: 30)] else const SizedBox(height: 8),
+                    if (_fase == _Fase.scelta) ...[_logo(), const SizedBox(height: 20)] else const SizedBox(height: 8),
                     Pannello(
-                      padding: const EdgeInsets.all(20),
+                      padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 365 ? 15 : 20),
                       raggio: 22,
-                      child: MediaQuery.disableAnimationsOf(context)
-                          ? (_fase == _Fase.scelta ? _scelta() : _modulo())
-                          : AnimatedSize(
-                        duration: const Duration(milliseconds: 250),
-                        child: _fase == _Fase.scelta ? _scelta() : _modulo(),
-                      ),
+                      // Il modulo deve occupare subito tutta la sua altezza: i suggerimenti
+                      // del nickname cambiano durante la digitazione e il pulsante deve
+                      // restare raggiungibile anche mentre la tastiera si apre.
+                      child: _fase == _Fase.scelta ? _scelta() : _modulo(),
                     ),
                   ]),
                 ),
@@ -504,16 +639,46 @@ class _PulsanteBordo extends StatelessWidget {
 class InvitoAccount extends StatelessWidget {
   final Gioco gioco;
   final String testo;
-  const InvitoAccount(this.gioco, this.testo, {super.key});
+  final String? arte;
+  const InvitoAccount(this.gioco, this.testo, {super.key, this.arte});
 
   @override
-  Widget build(BuildContext context) => MessaggioScena(
-    icona: Icons.account_circle_outlined,
-    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(testo, style: const TextStyle(color: kTesto, height: 1.35)),
-      TextButton(onPressed: () => Navigator.push(context, rottaBenvenuto(gioco)), child: Text(tr('Accedi o crea account'))),
-    ]),
-  );
+  Widget build(BuildContext context) {
+    final immagine = arte;
+    void accedi() => Navigator.push(context, rottaBenvenuto(gioco));
+    if (immagine == null) {
+      return MessaggioScena(
+        icona: Icons.account_circle_outlined,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(testo, style: const TextStyle(color: kTesto, height: 1.35)),
+          TextButton(onPressed: accedi, child: Text(tr('Accedi o crea account'))),
+        ]),
+      );
+    }
+    return Center(child: SingleChildScrollView(
+      primary: false,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: ScenaDestinazione(
+          arte: kImgArte(immagine),
+          altezzaArte: MediaQuery.sizeOf(context).height < 680 ? 64 : 96,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(testo, textAlign: TextAlign.center, style: const TextStyle(
+              color: kTesto, fontSize: 15, height: 1.4)),
+            const SizedBox(height: 12),
+            SizedBox(width: double.infinity, child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: kOroChiaro, backgroundColor: const Color(0xFF211F3F),
+                minimumSize: const Size(48, 48), side: const BorderSide(color: kOro),
+              ),
+              onPressed: accedi, child: Text(tr('Accedi o crea account'), textAlign: TextAlign.center),
+            )),
+          ]),
+        ),
+      ),
+    ));
+  }
 }
 
 /// Dove si arriva dopo aver creato un account, essere entrati o aver scelto Ospite: un account appena

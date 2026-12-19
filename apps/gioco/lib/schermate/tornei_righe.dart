@@ -47,7 +47,7 @@ extension _RigheSfide on _SchermataTorneoOnlineState {
         color: vincitore == null ? kTesto : vincitore == nome ? kOroChiaro : kSmorto,
         fontWeight: vincitore == nome || nome == io ? FontWeight.w700 : FontWeight.w400, fontSize: 15);
     final dettagli = [
-      if (s['limite'] != null) tr('Enigma {manche}/{limite}', {'manche': s['manche'], 'limite': s['limite']}),
+      if (s['limite'] is num && s['manche'] is num) tr('Enigma {manche}/{limite}', {'manche': s['manche'], 'limite': s['limite']}),
       if ((s['spareggio'] as num? ?? 0) > 0) tr('spareggio'),
       if (vincitore != null && s['motivo'] != null && s['motivo'] != 'bye') _motivoSfida(s['motivo'].toString()),
     ];
@@ -58,11 +58,29 @@ extension _RigheSfide on _SchermataTorneoOnlineState {
         color: Colors.white.withValues(alpha: mia ? .09 : .04), borderRadius: BorderRadius.circular(12),
         border: Border.all(color: mia ? kCiano.withValues(alpha: .5) : Colors.transparent)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          Expanded(child: Text(a, style: stile(a), overflow: TextOverflow.ellipsis)),
-          Text(s['limite'] != null ? '${s['vinteA']} – ${s['vinteB']}' : tr('contro'), style: const TextStyle(color: kSmorto)),
-          Expanded(child: Text(b, style: stile(b), textAlign: TextAlign.end, overflow: TextOverflow.ellipsis)),
-        ]),
+        LayoutBuilder(builder: (context, limiti) {
+          final punteggio = Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: kInchiostro, borderRadius: BorderRadius.circular(9),
+              border: Border.all(color: mia ? kCiano : kBordoTasto)),
+            child: Text(s['limite'] != null && s['vinteA'] is num && s['vinteB'] is num ? '${s['vinteA']} – ${s['vinteB']}' : tr('contro'),
+              textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700)));
+          if (limiti.maxWidth < 285 || MediaQuery.textScalerOf(context).scale(15) > 18) {
+            return Column(children: [
+              Text(a, style: stile(a), textAlign: TextAlign.center),
+              Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: punteggio),
+              Text(b, style: stile(b), textAlign: TextAlign.center),
+            ]);
+          }
+          return Row(children: [
+            Expanded(child: Text(a, style: stile(a))),
+            const SizedBox(width: 6),
+            punteggio,
+            const SizedBox(width: 6),
+            Expanded(child: Text(b, style: stile(b), textAlign: TextAlign.end)),
+          ]);
+        }),
         if (dettagli.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4),
             child: Text(dettagli.join(' · '), style: const TextStyle(color: kSmorto, fontSize: 13), textAlign: TextAlign.center)),
       ]),

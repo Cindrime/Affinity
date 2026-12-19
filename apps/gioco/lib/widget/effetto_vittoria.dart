@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../servizi/premi.dart' show Cosmetico;
 import '../servizi/grafica_nuova.dart';
+import '../servizi/qualita_vfx.dart';
 
 /// Effetto di vittoria (pacchetto Studio 4): un'esplosione di scintille del colore scelto,
 /// una volta sola. Con «riduci movimento» attivo non si vede.
@@ -35,7 +36,7 @@ class _EffettoVittoriaAnimatoState extends State<EffettoVittoriaAnimato> with Si
     super.initState();
     final r = math.Random();
     _s = [
-      for (var i = 0; i < 46; i++)
+      for (var i = 0; i < (GraficaVfx.qualita.value == QualitaVfx.standard ? 34 : 46); i++)
         _Scintilla(
           angolo: r.nextDouble() * math.pi * 2,
           velocita: .35 + r.nextDouble() * .65,
@@ -43,44 +44,68 @@ class _EffettoVittoriaAnimatoState extends State<EffettoVittoriaAnimato> with Si
           bianca: r.nextDouble() < .3,
         ),
     ];
-    _a.forward();
+    GraficaVfx.qualita.addListener(_aggiorna);
+  }
+
+  bool _ridotto = true;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _ridotto = (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false);
+    _aggiorna();
+  }
+
+  void _aggiorna() {
+    if (_ridotto || GraficaVfx.qualita.value == QualitaVfx.eco) {
+      if (!_a.isCompleted) _a.value = 1;
+    } else if (_a.isDismissed && !_a.isAnimating) {
+      _a.forward();
+    }
   }
 
   @override
   void dispose() {
+    GraficaVfx.qualita.removeListener(_aggiorna);
     _a.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return const SizedBox.shrink();
-    return IgnorePointer(
-      child: AnimatedBuilder(
+    if ((MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false)) return const SizedBox.shrink();
+    // Misure e immagini rimangono identiche per tutta la celebrazione.
+    // Solo le trasformazioni, le trasparenze e le scintille seguono il tempo.
+    return IgnorePointer(child: RepaintBoundary(child: LayoutBuilder(builder: (_, box) {
+      final lato = math.min(box.maxWidth, box.maxHeight) * .78;
+      final y = widget.centroY * box.maxHeight;
+      Widget? figura(String? file, double d) => file == null ? null : Image.asset(
+        file, width: d, height: d, excludeFromSemantics: true, gaplessPlayback: true,
+      );
+      final stelle = figura(_esplosione, lato);
+      final alone = figura(_alone, lato * .8);
+      return AnimatedBuilder(
         animation: _a,
         builder: (_, __) {
-          final scintille = CustomPaint(painter: _Pittore(_s, _a.value, widget.colore, widget.motivo, widget.centroY), size: Size.infinite);
-          // grafica nuova: alone dorato ed esplosione di stelle dipinti, sotto le scintille (solo se ci sono nella build)
-          if (_alone == null && _esplosione == null) return scintille;
+          if (_a.isCompleted) return const SizedBox.shrink();
           final t = _a.value;
-          final centro = Alignment(0, widget.centroY * 2 - 1);
-          return LayoutBuilder(builder: (_, box) {
-            final lato = math.min(box.maxWidth, box.maxHeight) * .78;
-            return Stack(fit: StackFit.expand, children: [
-              if (_esplosione case final e?)
-                Align(alignment: centro, child: Opacity(opacity: (1 - t).clamp(0, 1).toDouble(),
-                  child: Transform.scale(scale: .35 + Curves.easeOutCubic.transform(t) * 1.05,
-                    child: Image.asset(e, width: lato, height: lato, gaplessPlayback: true)))),
-              if (_alone case final a?)
-                Align(alignment: centro, child: Opacity(opacity: (t < .2 ? t / .2 : 1 - (t - .2) / .8).clamp(0, 1).toDouble(),
-                  child: Transform.rotate(angle: t * .6,
-                    child: Image.asset(a, width: lato * .8, height: lato * .8, gaplessPlayback: true)))),
-              scintille,
-            ]);
-          });
+          final scintille = CustomPaint(
+            painter: _Pittore(_s, t, widget.colore, widget.motivo, widget.centroY), size: Size.infinite);
+          if (stelle == null && alone == null) return scintille;
+          return Stack(fit: StackFit.expand, children: [
+            if (stelle != null)
+              Positioned(top: y - lato / 2, left: (box.maxWidth - lato) / 2, child: Opacity(opacity: .42 * (1 - t),
+                child: Transform.scale(scale: .35 + Curves.easeOutCubic.transform(t) * 1.05, child: stelle))),
+            if (alone != null)
+              Positioned(top: y - lato * .4, left: box.maxWidth / 2 - lato * .4, child: Opacity(
+                opacity: .31 * (t < .2 ? t / .2 : 1 - (t - .2) / .8).clamp(0, 1).toDouble(),
+                child: Transform.rotate(angle: t * .6, child: alone))),
+            scintille,
+          ]);
         },
-      ),
-    );
+      );
+    })));
   }
 }
 
@@ -114,7 +139,7 @@ class _Pittore extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (t >= 1) return;
+    if (t >= 1 || size.isEmpty) return;
     final centro = Offset(size.width / 2, size.height * centroY);
     final portata = size.shortestSide * .75;
     final e = Curves.easeOutCubic.transform(t);
@@ -124,7 +149,7 @@ class _Pittore extends CustomPainter {
       centro,
       portata * .35 * e,
       Paint()
-        ..shader = RadialGradient(colors: [colore.withValues(alpha: .45 * dissolvi), colore.withValues(alpha: 0)])
+        ..shader = RadialGradient(colors: [colore.withValues(alpha: .32 * dissolvi), colore.withValues(alpha: 0)])
             .createShader(Rect.fromCircle(center: centro, radius: math.max(1, portata * .35 * e))),
     );
     if (motivo == 1) {
@@ -142,6 +167,15 @@ class _Pittore extends CustomPainter {
         );
       }
     }
+    // Un primo fronte luminoso, seguito dalle scintille con inerzie differenti.
+    final penna = Paint();
+    if (motivo != 1 && t < .32) {
+      final onda = t / .32;
+      canvas.drawCircle(centro, portata * .48 * Curves.easeOutCubic.transform(onda),
+          penna..style = PaintingStyle.stroke..strokeWidth = 2.4 - 1.8 * onda
+            ..color = colore.withValues(alpha: .64 * (1 - onda)));
+    }
+    penna.style = PaintingStyle.fill;
     for (var i = 0; i < s.length; i++) {
       final x = s[i];
       Offset p;
@@ -157,17 +191,23 @@ class _Pittore extends CustomPainter {
           final d = portata * x.velocita * e;
           p = centro + Offset(math.cos(x.angolo) * d, math.sin(x.angolo) * d + 40 * t * t);
       }
-      final c = (x.bianca ? Colors.white : colore).withValues(alpha: dissolvi);
-      final r = x.raggio * (1 - .4 * t);
-      if (motivo == 2) {
-        _stella(canvas, p, r, Paint()..color = c);
+      final bagliore = .85 + .15 * math.sin(t * 14 + x.angolo);
+      // Il centro coincide con il titolo e deve restare leggibile anche
+      // nel primo fotogramma, quando tutte le particelle sono sovrapposte.
+      final distanza = (p - centro).distanceSquared;
+      final apertura = (distanza / (portata * portata * .035)).clamp(0.0, 1.0);
+      final luce = dissolvi * bagliore * apertura;
+      final c = (x.bianca ? Colors.white : colore).withValues(alpha: luce);
+      final r = x.raggio * (1 - .4 * t) * bagliore;
+      canvas.drawCircle(p, r * 2.6, penna..color = c.withValues(alpha: .18 * luce));
+      if (motivo == 2 || (motivo == 0 && x.bianca)) {
+        _stella(canvas, p, r, penna..color = c);
       } else {
-        canvas.drawCircle(p, r, Paint()..color = c);
+        canvas.drawCircle(p, r, penna..color = c);
       }
-      canvas.drawCircle(p, r * 2.6, Paint()..color = c.withValues(alpha: .18 * dissolvi));
     }
   }
 
   @override
-  bool shouldRepaint(covariant _Pittore o) => o.t != t;
+  bool shouldRepaint(covariant _Pittore o) => o.t != t || o.colore != colore || o.motivo != motivo || o.centroY != centroY;
 }

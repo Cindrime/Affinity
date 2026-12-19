@@ -31,35 +31,43 @@ class _TastoCreaConRicercaState extends State<TastoCreaConRicerca> {
   }
 
   Future<void> _avvia() async {
-    final parola = TextEditingController(), categoria = TextEditingController();
+    final modulo = GlobalKey<FormState>();
+    String p = '', cat = '';
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
+        scrollable: true,
         backgroundColor: const Color(0xFF1B1738),
         title: const Text('Crea con ricerca', style: TextStyle(color: kTesto)),
-        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          TextField(key: const Key('ricerca-parola'), controller: parola, autofocus: true, style: const TextStyle(color: kTesto),
+        content: Form(key: modulo, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          TextFormField(key: const Key('ricerca-parola'),
+              validator: (v) => (v ?? '').trim().length < 2 ? 'Scrivi almeno due caratteri.' : null,
+              onSaved: (v) => p = v!.trim(), autofocus: true, style: const TextStyle(color: kTesto),
               decoration: const InputDecoration(labelText: 'Parola dell\'enigma (in italiano)')),
-          TextField(controller: categoria, style: const TextStyle(color: kTesto), decoration: const InputDecoration(labelText: 'Categoria (facoltativa)')),
+          TextFormField(onSaved: (v) => cat = (v ?? '').trim(), style: const TextStyle(color: kTesto), decoration: const InputDecoration(labelText: 'Categoria (facoltativa)')),
           const SizedBox(height: 10),
           const Text('Il telefono cerca sul web con la tua connessione, Mira sceglie da sola cosa leggere e scrive gli indizi solo con '
               'fatti trovati nelle fonti, nelle 6 lingue. Finisce in «Da approvare» con le fonti.',
               style: TextStyle(color: kSmorto, fontSize: 12)),
-        ]),
+        ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Cerca e crea', style: TextStyle(color: kOroChiaro))),
+          TextButton(onPressed: () {
+            if (modulo.currentState!.validate()) {
+              modulo.currentState!.save();
+              Navigator.pop(c, true);
+            }
+          }, child: const Text('Cerca e crea', style: TextStyle(color: kOroChiaro))),
         ],
       ),
     );
-    final p = parola.text.trim(), cat = categoria.text.trim();
     if (ok != true || p.length < 2 || !mounted) return;
     final salvato = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (_) => _LavoroRicerca(gioco: widget.gioco, parola: p, categoria: cat, navigatore: widget.navigatore ?? NavigatoreWeb()),
     );
-    if (salvato == true) widget.onFatto();
+    if (mounted && salvato == true) widget.onFatto();
   }
 
   @override
@@ -91,7 +99,7 @@ class _LavoroRicerca extends StatefulWidget {
 
 class _LavoroRicercaState extends State<_LavoroRicerca> {
   final _passi = <String>[];
-  bool _fermato = false, _finito = false, _salvato = false;
+  bool _inScrittura = false, _fermato = false, _finito = false, _salvato = false;
   String? _errore;
   Map<String, dynamic>? _enigma;
 
@@ -119,6 +127,7 @@ class _LavoroRicercaState extends State<_LavoroRicerca> {
     final lette = esito.pagine.where((p) => p.aperta).toList();
     if (_fermato) return _fine(errore: 'Fermato.');
     if (lette.isEmpty) return _fine(errore: 'Nessuna pagina letta: il telefono non ha trovato risultati o non riesce ad aprirli. Controlla la connessione e riprova.');
+    _inScrittura = true;
     _passo('Mira scrive l\'enigma dalle ${lette.length} fonti e lo rende nelle 6 lingue…');
     final (j, e) = await g.gestione('ricerca-enigma-crea', {
       'parola': widget.parola,
@@ -152,7 +161,7 @@ class _LavoroRicercaState extends State<_LavoroRicerca> {
         width: double.maxFinite,
         child: ListView(shrinkWrap: true, children: [
           for (final t in _passi) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('• $t', style: const TextStyle(color: kSmorto, fontSize: 13))),
-          if (!_finito) const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator(color: kOroChiaro))),
+          if (!_finito) const Padding(padding: EdgeInsets.all(12), child: Center(child: AttesaCeleste(lato: 36, colore: kOroChiaro))),
           if (_errore != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_errore!, style: const TextStyle(color: Color(0xFFFFC46B)))),
           if (indizi.isNotEmpty) ...[
             const SizedBox(height: 10),
@@ -170,7 +179,7 @@ class _LavoroRicercaState extends State<_LavoroRicerca> {
         ]),
       ),
       actions: [
-        if (!_finito) TextButton(onPressed: () => setState(() => _fermato = true), child: const Text('Ferma')),
+        if (!_finito && !_inScrittura) TextButton(onPressed: _fermato ? null : () => setState(() => _fermato = true), child: Text(_fermato ? 'Arresto…' : 'Ferma')),
         if (_finito) TextButton(onPressed: () => Navigator.pop(context, _salvato), child: const Text('Ok', style: TextStyle(color: kOroChiaro))),
       ],
     );

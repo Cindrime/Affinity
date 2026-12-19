@@ -73,6 +73,7 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
         builder: (_) => SchermataPartita(
           gioco: g, enigma: e, modo: Modo.classic,
           titolo: tr('ALLENAMENTO · {tema}', {'tema': nomeCategoria(tema).toUpperCase()}),
+          etichettaUscita: tr('Allenamento'),
           allenamentoOffline: offline,
           onFine: (p) {
             _m.registraAllenamento(tema, trovata: p.risolta, indizi: p.indiziUsati);
@@ -114,8 +115,8 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
           child: Column(children: [
             Intestazione(gioco: g, titolo: tr('Allenamento')),
             Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
-              Pannello(raggio: 20, child: Row(children: [
-                Image.asset(kImgPersonaggio('aehtra', 'parla'), height: 84),
+              TestataScena(arte: 'neurale', child: Padding(padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8), child: Row(children: [
+                Image.asset(kImgPersonaggio('aehtra', 'parla'), width: 66, height: 84, excludeFromSemantics: true),
                 const SizedBox(width: 12),
                 Expanded(child: Text(
                   tema == null
@@ -124,7 +125,7 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
                           ? tr('Ti alleni su «{tema}»: è il tema dove trovi meno parole. Enigmi un po\' più facili del solito, per prendere il ritmo.', {'tema': nomeCategoria(tema)})
                           : tr('Ti alleni su «{tema}». Enigmi un po\' più facili del solito, per prendere il ritmo.', {'tema': nomeCategoria(tema)}),
                   style: const TextStyle(color: kTesto, fontSize: 15, height: 1.4))),
-              ])),
+              ]))),
               if (tema != null) ...[
                 const SizedBox(height: 12),
                 BarraAllenamento(tema: tema, stat: s),
@@ -153,8 +154,8 @@ class _SchermataAllenamentoState extends State<SchermataAllenamento> {
                     ),
                 ]),
               const SizedBox(height: 14),
-              Pannello(child: ListTile(
-                contentPadding: EdgeInsets.zero,
+              Pannello(padding: EdgeInsets.zero, child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 leading: Icon(_personaleFatto ? Icons.check_circle : Icons.today_rounded,
                     color: _personaleFatto ? const Color(0xFF8EE6B0) : kOro, size: 30),
                 title: Text(tr('Il tuo enigma di oggi'), style: serif(18)),
@@ -209,8 +210,8 @@ class BarraAllenamento extends StatelessWidget {
         Text(
           s == null || s.partite == 0
               ? tr('Ancora nessuna partita di allenamento su questo tema.')
-              : tr('{pct}% trovate in {partite} {testo} · {mediaIndizi} indizi in media{testo2}', {'pct': pct, 'partite': s.partite, 'testo': trN(s.partite, 'partita', 'partite'), 'mediaIndizi': s.mediaIndizi.toStringAsFixed(1), 'testo2': prima == null ? '' : tr(' · prima {prima}%', {'prima': prima})}),
-          style: const TextStyle(color: kSmorto, fontSize: 12.5),
+              : tr('{pct}% trovate in {partite} {testo} · {mediaIndizi} indizi in media{testo2}', {'pct': pct, 'partite': s.partite, 'testo': trN(s.partite, 'partita', 'partite'), 'mediaIndizi': Lingua.decimale(s.mediaIndizi, 1), 'testo2': prima == null ? '' : tr(' · prima {prima}%', {'prima': prima})}),
+          style: const TextStyle(color: kSmorto, fontSize: 13, height: 1.35),
         ),
       ]),
     );

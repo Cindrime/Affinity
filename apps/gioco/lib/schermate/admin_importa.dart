@@ -61,12 +61,18 @@ class _TastoImportaJsonState extends State<TastoImportaJson> {
     String? testo;
     try {
       testo = scelta == 'file' ? await _leggiFile() : (await Clipboard.getData(Clipboard.kTextPlain))?.text;
-    } catch (e) {
-      testo = null;
-      if (mounted) _msg('$e', errore: true);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _occupato = false);
+      _msg('Non riesco a leggere il contenuto. Riprova.', errore: true);
+      return;
     }
+    if (!mounted) return;
     if (testo == null || testo.trim().isEmpty) {
-      if (mounted) setState(() => _occupato = false);
+      setState(() => _occupato = false);
+      if (scelta == 'incolla' || testo != null) {
+        _msg(scelta == 'incolla' ? 'Nessun testo negli appunti.' : 'Il file è vuoto.', errore: true);
+      }
       return;
     }
     Object? dati;
@@ -87,7 +93,7 @@ class _TastoImportaJsonState extends State<TastoImportaJson> {
       return;
     }
     await _esito(j);
-    if ((j['salvati'] as num? ?? 0) > 0) widget.onFatto();
+    if (mounted && (j['salvati'] as num? ?? 0) > 0) widget.onFatto();
   }
 
   void _msg(String t, {bool errore = false}) => ScaffoldMessenger.of(context)
@@ -131,7 +137,7 @@ class _TastoImportaJsonState extends State<TastoImportaJson> {
       child: ActionChip(
         onPressed: _occupato ? null : _avvia,
         avatar: _occupato
-            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: kOroChiaro))
+            ? const SizedBox(width: 16, height: 16, child: AttesaCeleste(lato: 16, colore: kOroChiaro))
             : const Icon(Icons.upload_file_rounded, size: 18, color: kOroChiaro),
         label: const Text('Importa file JSON'),
         labelStyle: const TextStyle(color: kTesto, fontWeight: FontWeight.w600),

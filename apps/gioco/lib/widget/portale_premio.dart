@@ -10,7 +10,9 @@ class PortalePremio extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<QualitaVfx>(
     valueListenable: GraficaVfx.qualita,
-    builder: (context, q, _) => q == QualitaVfx.eco || (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+    builder: (context, q, _) => q == QualitaVfx.eco ||
+        (MediaQuery.maybeAccessibleNavigationOf(context) ?? false) ||
+        (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
       ? const SizedBox.shrink()
       : IgnorePointer(child: RepaintBoundary(child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1), duration: const Duration(milliseconds: 2600),

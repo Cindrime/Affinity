@@ -1,3 +1,4 @@
+import '../widget/fascia_studio.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -87,6 +88,7 @@ Future<bool> _conferma(BuildContext context, String titolo, String testo, String
     await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
+        scrollable: true,
         title: Text(titolo),
         content: Text(testo),
         actions: [
@@ -111,7 +113,14 @@ Future<(Uint8List?, String?)> _immagineFlux(Gioco g, Map<String, dynamic> corpo,
   return (base64Decode(j['immagine'] as String), null);
 }
 
-Future<ui.Image> _decodifica(Uint8List b) async => (await (await ui.instantiateImageCodec(b)).getNextFrame()).image;
+Future<ui.Image> _decodifica(Uint8List b) async {
+  final codec = await ui.instantiateImageCodec(b);
+  try {
+    return (await codec.getNextFrame()).image;
+  } finally {
+    codec.dispose();
+  }
+}
 
 /// Vero se l'immagine ha già parti trasparenti (il pod ha tolto lo sfondo).
 Future<bool> _haTrasparenza(ui.Image img) async {
@@ -230,7 +239,7 @@ class _StudioAdminState extends State<StudioAdmin> with AutomaticKeepAliveClient
       ErroreCaricamento(_errore!, riprova: _aggiorna),
     ]);
     final premi = _premi, bundle = _bundle;
-    if (premi == null || bundle == null) return const Center(child: CircularProgressIndicator());
+    if (premi == null || bundle == null) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     Widget gruppo(String titolo, Iterable<MapEntry<String, dynamic>> voci, {bool isBundle = false}) {
       final l = voci.toList()..sort((a, b) => '${(b.value as Map)['modificato']}'.compareTo('${(a.value as Map)['modificato']}'));
       if (l.isEmpty) return const SizedBox.shrink();
@@ -341,7 +350,7 @@ class _ImmagineServer extends StatelessWidget {
 // ------------------------------------------------------------------ parti comuni degli editor
 
 /// Nome (italiano + traduzioni) di una voce.
-class _CampoLingue extends StatefulWidget {
+class CampoLingue extends StatefulWidget {
   final Gioco gioco;
   final String etichetta, campo;
   final Map<String, String> valori;
@@ -349,12 +358,12 @@ class _CampoLingue extends StatefulWidget {
   final bool righe;
   /// Chiamato a ogni lettera (per le anteprime che cambiano mentre si scrive).
   final VoidCallback? cambiato;
-  const _CampoLingue({required this.gioco, required this.etichetta, required this.campo, required this.valori, this.max = 40, this.righe = false, this.cambiato});
+  const CampoLingue({required this.gioco, required this.etichetta, required this.campo, required this.valori, this.max = 40, this.righe = false, this.cambiato});
   @override
-  State<_CampoLingue> createState() => _CampoLingueState();
+  State<CampoLingue> createState() => _CampoLingueState();
 }
 
-class _CampoLingueState extends State<_CampoLingue> {
+class _CampoLingueState extends State<CampoLingue> {
   static const _lingue = {'en': 'Inglese', 'es': 'Spagnolo', 'pt': 'Portoghese', 'fr': 'Francese', 'de': 'Tedesco'};
   late final Map<String, TextEditingController> _c = {
     for (final l in ['it', ..._lingue.keys]) l: TextEditingController(text: widget.valori[l] ?? '')..addListener(() {
@@ -402,7 +411,7 @@ class _CampoLingueState extends State<_CampoLingue> {
           tilePadding: EdgeInsets.zero,
           title: const Text('Altre 5 lingue', style: TextStyle(color: kSmorto, fontSize: 13)),
           trailing: _traduco
-              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              ? const SizedBox(width: 20, height: 20, child: AttesaCeleste(lato: 20, colore: kOro))
               : TextButton(onPressed: _traduci, child: const Text('Traduci da solo')),
           children: [
             for (final e in _lingue.entries)
@@ -500,7 +509,7 @@ Widget _attesa(String? stato) => stato == null
     : Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(children: [
-          const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)),
+          const SizedBox(width: 22, height: 22, child: AttesaCeleste(lato: 22, colore: kOro)),
           const SizedBox(width: 12),
           Expanded(child: Text(stato, style: const TextStyle(color: kTesto))),
         ]),
@@ -659,8 +668,8 @@ class _EditorPremioState extends State<EditorPremio> with _Salvataggio {
     final pubblicato = statoVoce == 'pubblicato' || statoVoce == 'ritirato';
     return Scaffold(
       backgroundColor: kInchiostro,
-      appBar: AppBar(backgroundColor: kInchiostro, title: Text(widget.id == null ? 'Nuovo premio' : 'Modifica premio', style: serif(21))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 40), children: [
+      appBar: AppBar(flexibleSpace: const FasciaStudio('emporio'),backgroundColor: kInchiostro, title: Text(widget.id == null ? 'Nuovo premio' : 'Modifica premio', style: serif(21))),
+      body: ListView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(16, 8, 16, 40), children: [
         if (statoVoce != null) Text('Stato: $statoVoce', style: const TextStyle(color: kCiano)),
         _titoletto('Che premio è?'),
         Wrap(spacing: 8, runSpacing: 6, children: [
@@ -673,7 +682,7 @@ class _EditorPremioState extends State<EditorPremio> with _Salvataggio {
             ),
         ]),
         const SizedBox(height: 14),
-        _CampoLingue(gioco: g, etichetta: 'Nome (italiano)', campo: 'nome', valori: nome),
+        CampoLingue(gioco: g, etichetta: 'Nome (italiano)', campo: 'nome', valori: nome),
         DropdownButtonFormField<String>(
           initialValue: rar,
           decoration: const InputDecoration(labelText: 'Rarità', border: OutlineInputBorder()),
@@ -699,7 +708,7 @@ class _EditorPremioState extends State<EditorPremio> with _Salvataggio {
               decoration: const InputDecoration(labelText: 'Tema (es. natura, scienza)', border: OutlineInputBorder())),
         ],
         const SizedBox(height: 10),
-        _CampoLingue(gioco: g, etichetta: 'Cosa deve fare il giocatore (facoltativo, sennò lo scrive il gioco)', campo: 'come', valori: come, max: 120, righe: true),
+        CampoLingue(gioco: g, etichetta: 'Cosa deve fare il giocatore (facoltativo, sennò lo scrive il gioco)', campo: 'come', valori: come, max: 120, righe: true),
         _Periodo(
           dal: dal, al: al, cambia: (a, b) => setState(() { dal = a; al = b; }),
           spiegazione: 'Periodo in cui si può vincere (o comprare). Fuori dal periodo resta a chi l\'ha già vinto.',
@@ -1010,19 +1019,19 @@ class _EditorSkinState extends State<EditorSkin> with _Salvataggio {
     final pubblicato = statoVoce == 'pubblicato' || statoVoce == 'ritirato';
     return Scaffold(
       backgroundColor: kInchiostro,
-      appBar: AppBar(backgroundColor: kInchiostro, title: Text(widget.id == null ? 'Nuova skin' : 'Modifica skin', style: serif(21))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 40), children: [
+      appBar: AppBar(flexibleSpace: const FasciaStudio('emporio'),backgroundColor: kInchiostro, title: Text(widget.id == null ? 'Nuova skin' : 'Modifica skin', style: serif(21))),
+      body: ListView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(16, 8, 16, 40), children: [
         if (statoVoce != null) Text('Stato: $statoVoce', style: const TextStyle(color: kCiano)),
         _titoletto('Personaggio'),
         Wrap(spacing: 8, runSpacing: 6, children: [
           for (final p in _personaggi)
-            ChoiceChip(label: Text(_nomePers(p)), selected: pers == p, onSelected: pubblicato || occupato ? null : (_) {
+            ChoiceChip(label: Text(p == 'aehtra' ? 'Surrexi' : _nomePers(p)), selected: pers == p, onSelected: pubblicato || occupato ? null : (_) {
               setState(() { pers = p; nuove.clear(); impronte.clear(); });
               _caricaOriginali();
             }),
         ]),
         const SizedBox(height: 14),
-        _CampoLingue(gioco: g, etichetta: 'Nome della skin (es. Nyx delle nevi)', campo: 'nome', valori: nome),
+        CampoLingue(gioco: g, etichetta: 'Nome della skin (es. Nyx delle nevi)', campo: 'nome', valori: nome),
         DropdownButtonFormField<String>(
           initialValue: rar,
           decoration: const InputDecoration(labelText: 'Rarità', border: OutlineInputBorder()),
@@ -1211,12 +1220,12 @@ class _EditorBundleState extends State<EditorBundle> with _Salvataggio {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: kInchiostro,
-        appBar: AppBar(backgroundColor: kInchiostro, title: Text(widget.id == null ? 'Nuovo bundle' : 'Modifica bundle', style: serif(21))),
-        body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 40), children: [
+        appBar: AppBar(flexibleSpace: const FasciaStudio('emporio'),backgroundColor: kInchiostro, title: Text(widget.id == null ? 'Nuovo bundle' : 'Modifica bundle', style: serif(21))),
+        body: ListView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(16, 8, 16, 40), children: [
           if (statoVoce != null) Text('Stato: ${statoVoce == 'pubblicato' ? 'in vendita' : statoVoce}', style: const TextStyle(color: kCiano)),
           const SizedBox(height: 8),
-          _CampoLingue(gioco: g, etichetta: 'Nome del bundle (es. Scrigno di Natale)', campo: 'nome', valori: nome),
-          _CampoLingue(gioco: g, etichetta: 'Descrizione breve (facoltativa)', campo: 'descrizione', valori: descr, max: 160, righe: true),
+          CampoLingue(gioco: g, etichetta: 'Nome del bundle (es. Scrigno di Natale)', campo: 'nome', valori: nome),
+          CampoLingue(gioco: g, etichetta: 'Descrizione breve (facoltativa)', campo: 'descrizione', valori: descr, max: 160, righe: true),
           _titoletto('Cosa c\'è dentro'),
           for (final (i, c) in contenuto.indexed)
             ListTile(
@@ -1428,15 +1437,15 @@ class _EditorScenaState extends State<EditorScena> with _Salvataggio {
     final haVideo = _fileVideo != null || improntaVideo != null;
     return Scaffold(
       backgroundColor: kInchiostro,
-      appBar: AppBar(backgroundColor: kInchiostro, title: Text('${widget.id == null ? 'Nuovo' : 'Modifica'} ${sfondo ? 'sfondo' : 'ritratto'}', style: serif(21))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 40), children: [
+      appBar: AppBar(flexibleSpace: const FasciaStudio('emporio'),backgroundColor: kInchiostro, title: Text('${widget.id == null ? 'Nuovo' : 'Modifica'} ${sfondo ? 'sfondo' : 'ritratto'}', style: serif(21))),
+      body: ListView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(16, 8, 16, 40), children: [
         if (statoVoce != null) Text('Stato: $statoVoce', style: const TextStyle(color: kCiano)),
         Text(sfondo
             ? 'Sfondo del profilo: un\'immagine verticale, e se vuoi Mira la anima con un video breve (solo sulla A100, quando è libera).'
             : 'Ritratto: l\'avatar che il giocatore mostra nel profilo e nelle partite.',
             style: const TextStyle(color: kSmorto, height: 1.4)),
         const SizedBox(height: 12),
-        _CampoLingue(gioco: g, etichetta: 'Nome (italiano)', campo: 'nome', valori: nome),
+        CampoLingue(gioco: g, etichetta: 'Nome (italiano)', campo: 'nome', valori: nome),
         DropdownButtonFormField<String>(
           initialValue: rar,
           decoration: const InputDecoration(labelText: 'Rarità', border: OutlineInputBorder()),
@@ -1545,7 +1554,6 @@ class _EditorScenaState extends State<EditorScena> with _Salvataggio {
 }
 
 // ---- usati anche da «Home, avvisi e pagine» (admin_contenuti.dart)
-typedef CampoLingue = _CampoLingue;
 typedef PeriodoAdmin = _Periodo;
 Future<(Map<String, dynamic>?, String?)> postAdmin(Gioco g, String rotta, Map<String, dynamic> dati, {int secondi = 60}) =>
     _post(g, rotta, dati, secondi: secondi);

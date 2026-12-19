@@ -1,3 +1,4 @@
+import '../servizi/qualita_vfx.dart';
 import '../widget/sigillo_stellare.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -5,7 +6,6 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../servizi/grafica_nuova.dart';
 import '../widget/icona_ricompensa.dart';
 import 'package:flutter/material.dart';
-import '../servizi/pubblicita.dart' show Pubblicita;
 import '../servizi/account.dart';
 import '../servizi/dati.dart';
 import '../servizi/effetti.dart';
@@ -16,23 +16,24 @@ import '../servizi/lingua.dart';
 
 /// Un premio della ruota: peso = probabilità relativa.
 class PremioRuota {
-  final String nome;
+  final String _nome;
+  String get nome => tr(_nome);
   final int peso;
   final Color colore;
   final void Function(Progressi p) dai;
   final bool raro;
-  const PremioRuota(this.nome, this.peso, this.colore, this.dai, {this.raro = false});
+  const PremioRuota(this._nome, this.peso, this.colore, this.dai, {this.raro = false});
 }
 
 final premiRuota = <PremioRuota>[
-  PremioRuota(tr('20 monete'), 30, const Color(0xFF3B3470), (p) => p.monete += 20),
-  PremioRuota(tr('1 gettone'), 18, const Color(0xFF2A5470), (p) => p.gettoni += 1),
-  PremioRuota(tr('50 monete'), 18, const Color(0xFF4B3A7A), (p) => p.monete += 50),
-  PremioRuota(tr('1 scudo'), 12, const Color(0xFF2F6050), (p) => p.scudi += 1),
-  PremioRuota(tr('100 monete'), 10, const Color(0xFF6A3E6E), (p) => p.monete += 100),
-  PremioRuota(tr('3 gettoni'), 7, const Color(0xFF2A4C80), (p) => p.gettoni += 3),
-  PremioRuota(tr('300 monete'), 4, const Color(0xFF8A5A2A), (p) => p.monete += 300, raro: true),
-  PremioRuota(tr('Cornice Galassia'), 1, const Color(0xFFB0306E), (p) {
+  PremioRuota('20 monete', 30, const Color(0xFF3B3470), (p) => p.monete += 20),
+  PremioRuota('1 gettone', 18, const Color(0xFF2A5470), (p) => p.gettoni += 1),
+  PremioRuota('50 monete', 18, const Color(0xFF4B3A7A), (p) => p.monete += 50),
+  PremioRuota('1 scudo', 12, const Color(0xFF2F6050), (p) => p.scudi += 1),
+  PremioRuota('100 monete', 10, const Color(0xFF6A3E6E), (p) => p.monete += 100),
+  PremioRuota('3 gettoni', 7, const Color(0xFF2A4C80), (p) => p.gettoni += 3),
+  PremioRuota('300 monete', 4, const Color(0xFF8A5A2A), (p) => p.monete += 300, raro: true),
+  PremioRuota('Cornice Galassia', 1, const Color(0xFFB0306E), (p) {
     if (!p.posseduti.add('galassia')) p.monete += 500;
   }, raro: true),
 ];
@@ -64,10 +65,26 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
   bool _errore = false;
   final _rnd = math.Random();
 
+  bool get _riduci => MediaQuery.disableAnimationsOf(context) ||
+      MediaQuery.accessibleNavigationOf(context) || GraficaVfx.qualita.value == QualitaVfx.eco;
+
   Progressi get _p => widget.gioco.progressi;
   /// Con «Guadagni» acceso il giro del giorno si sblocca con un video; spento, è gratis e basta.
   bool get _conVideo => widget.gioco.pubblicita.regole.value.guadagni;
   bool get _gratisOggi => _p.ruotaGiorno != Progressi.giorno(DateTime.now());
+
+  // Non promettere il video se è stato disabilitato o se il limite è già esaurito.
+  String? get _bloccoVideo {
+    if (!_conVideo || !_gratisOggi) return null;
+    final regole = widget.gioco.pubblicita.regole.value;
+    if (!regole.premioRuota || !regole.videoAttivi) return tr('Video non disponibile ora. Riprova tra poco.');
+    if (!widget.gioco.videoDisponibile) return tr('Per oggi hai visto tutti i video. Torna domani!');
+    return null;
+  }
+
+  bool get _giroDisponibile => _gratisOggi && _bloccoVideo == null;
+
+  void _aggiornaRegole() => setState(() {});
 
   /// Grafica nuova degli spicchi (moneta, gettone, scudo, cornice): caricate una volta per il pittore.
   Map<String, ui.Image> _immagini = const {};
@@ -75,24 +92,37 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
   @override
   void initState() {
     super.initState();
+    widget.gioco.pubblicita.regole.addListener(_aggiornaRegole);
     _caricaImmagini();
   }
 
   Future<void> _caricaImmagini() async {
     final trovate = <String, ui.Image>{};
     for (final p in _Ruota.percorsi) {
+      if (!mounted) break;
       if (!GraficaNuova.c(p)) continue;
       try {
         final dati = await rootBundle.load(p);
         final codec = await ui.instantiateImageCodec(dati.buffer.asUint8List());
-        trovate[p] = (await codec.getNextFrame()).image;
+        try {
+          trovate[p] = (await codec.getNextFrame()).image;
+        } finally {
+          codec.dispose();
+        }
       } catch (_) {/* resta il disegno di prima */}
     }
-    if (mounted && trovate.isNotEmpty) setState(() => _immagini = trovate);
+    if (!mounted) {
+      for (final immagine in trovate.values) {
+        immagine.dispose();
+      }
+    } else if (trovate.isNotEmpty) {
+      setState(() => _immagini = trovate);
+    }
   }
 
   @override
   void dispose() {
+    widget.gioco.pubblicita.regole.removeListener(_aggiornaRegole);
     _c.dispose();
     for (final i in _immagini.values) {
       i.dispose();
@@ -111,7 +141,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
   }
 
   Future<void> _giro({required bool gratis}) async {
-    if (_gira || (gratis ? !_gratisOggi : _p.monete < 50)) return;
+    if (_gira || (gratis ? !_giroDisponibile : _p.monete < 50)) return;
     setState(() { _gira = true; _errore = false; _esito = null; _vinto = null; });
     final account = widget.gioco.account;
     Map<String, dynamic>? server;
@@ -122,11 +152,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
       // «Guadagni» spento: il giro del giorno è gratis senza video (niente pubblicità nel gioco)
       if (!_conVideo) {
         visto = true;
-      } else if (!g.pubblicita.regole.value.premioRuota || !g.videoDisponibile) {
-        setState(() { _gira = false; _errore = true; _esito = tr('Per oggi hai visto tutti i video. Torna domani!'); });
-        return;
-      }
-      if (_conVideo) {
+      } else {
         try {
           visto = await g.guardaVideoPremio();
         } catch (_) { /* Il ramo successivo mostra il messaggio di video non disponibile. */ }
@@ -150,7 +176,9 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
       } catch (_) {
         e = tr('Ruota non raggiungibile. Riprova.');
       }
-      if (j == null) {
+      if (!mounted) return;
+      final indice = j?['indice'];
+      if (j == null || indice is! int || indice < 0 || indice >= premiRuota.length) {
         if (mounted) setState(() { _gira = false; _errore = true; _esito = e ?? tr('Ruota non disponibile.'); });
         return;
       }
@@ -161,7 +189,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
     } else if (server == null) {
       _p.monete -= 50;
     }
-    final i = server != null ? (server['indice'] as num).toInt().clamp(0, premiRuota.length - 1) : _estrai();
+    final i = server != null ? server['indice'] as int : _estrai();
     final spicchio = 2 * math.pi / premiRuota.length;
     // la freccia è in alto: porta il centro dello spicchio i sotto la freccia, più 5 giri
     final base = _a % (2 * math.pi);
@@ -171,7 +199,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
       delta += 2 * math.pi;
     }
     // «Riduci movimento» del telefono: un solo giro breve invece di cinque
-    final riduci = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final riduci = _riduci;
     _c.duration = riduci ? const Duration(milliseconds: 700) : const Duration(milliseconds: 4200);
     setState(() {
       _gira = true;
@@ -196,7 +224,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
       account.applicaSaldo(server['saldo']);
     }
     await _p.salva();
-    Effetti.suono(premio.raro ? 'trovata' : 'moneta');
+    Effetti.suono(premio.raro ? 'raro' : 'moneta');
     Effetti.vibra(premio.raro ? 3 : 2);
     if (!mounted) return;
     setState(() {
@@ -215,7 +243,8 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
           accento: const Color(0xFF9B64E9),
           child: SafeArea(
             child: LayoutBuilder(builder: (context, constraints) {
-              final lato = math.min(constraints.maxWidth - 28, constraints.maxHeight * .53).clamp(280.0, 390.0).toDouble();
+              final altezza = (constraints.maxHeight * .53).clamp(220.0, 390.0);
+              final lato = math.min(math.max(0.0, constraints.maxWidth - 28), altezza).toDouble();
               return SingleChildScrollView(child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
@@ -228,15 +257,28 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                     Monete(_p.monete, dimensione: 16),
                   ]),
                 ),
-                Text(tr('Ruota delle stelle'), textAlign: TextAlign.center, style: serif(38, spacing: .015)),
-                Text(_conVideo ? (_gratisOggi ? tr('Giro con video disponibile') : tr('Prossimo giro con video domani'))
-                    : (_gratisOggi ? tr('Giro gratuito disponibile') : tr('Prossimo giro gratuito domani')),
-                  textAlign: TextAlign.center, style: const TextStyle(color: kCiano, fontSize: 13)),
+                Semantics(header: true, child: Text(tr('Ruota delle stelle'),
+                  textAlign: TextAlign.center, style: serif(constraints.maxWidth < 360 ? 22 : 24,
+                    spacing: .015, color: kOroChiaro))),
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                  decoration: BoxDecoration(color: const Color(0xD710112B),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: _giroDisponibile ? const Color(0x665DF4FF) : kBordoOro)),
+                  child: Text(_bloccoVideo ?? (_conVideo ? (_gratisOggi ? tr('Giro con video disponibile') : tr('Prossimo giro con video domani'))
+                    : (_gratisOggi ? tr('Giro gratuito disponibile') : tr('Prossimo giro gratuito domani'))),
+                  textAlign: TextAlign.center, style: TextStyle(color: _giroDisponibile ? kCiano : kOroChiaro, fontSize: 13, fontWeight: FontWeight.w600))),
                 SizedBox(height: lato + 38,
                   child: Center(
                     child: SizedBox(
                       width: lato + 20, height: lato + 38,
-                      child: Stack(alignment: Alignment.topCenter, children: [
+                      child: RepaintBoundary(child: Stack(alignment: Alignment.topCenter, children: [
+                        Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+                          shape: BoxShape.circle, gradient: RadialGradient(
+                            colors: [Colors.transparent, _vinto != null ? const Color(0x88FFBE5A)
+                              : const Color(0x736D54D3), Colors.transparent],
+                            stops: const [.72, .89, 1])))),
                         Positioned(
                           top: 20,
                           child: AnimatedBuilder(
@@ -249,7 +291,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                             },
                           ),
                         ),
-                        Positioned.fill(
+                        if (!_riduci) Positioned.fill(
                           child: IgnorePointer(
                             child: AnimatedBuilder(
                               animation: _c,
@@ -261,16 +303,16 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                           child: const CustomPaint(size: Size(40, 50), painter: _PuntaRuota()),
                           builder: (context, child) {
                             final angolo = _da + (_a - _da) * Curves.easeOutCubic.transform(_c.value);
-                            final scatto = _gira && !MediaQuery.disableAnimationsOf(context)
+                            final scatto = _gira && !_riduci
                                 ? math.sin(angolo * premiRuota.length) * .19 * (1 - _c.value) : 0.0;
                             return Transform.rotate(angle: scatto, alignment: const Alignment(0, -.62), child: child);
                           }),
-                      ]),
+                      ])),
                     ),
                   ),
                 ),
                 AnimatedSwitcher(
-                  duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 320),
+                  duration: _riduci ? Duration.zero : const Duration(milliseconds: 320),
                   child: _esito == null
                     ? Container(
                         key: const ValueKey('invito'),
@@ -283,8 +325,8 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
                         decoration: BoxDecoration(borderRadius: BorderRadius.circular(24),
                           color: const Color(0xCC2B2049), border: Border.all(color: kOroChiaro),
-                          boxShadow: const [BoxShadow(color: Color(0x77FFC95D), blurRadius: 20)]),
-                        child: Text(_errore ? '$_esito' : tr('HAI VINTO  {esito}', {'esito': _esito}), textAlign: TextAlign.center, style: serif(_errore ? 15 : 19, color: const Color(0xFFFFE7A8))),
+                          boxShadow: _riduci || _errore ? null : const [BoxShadow(color: Color(0x44FFC95D), blurRadius: 16)]),
+                        child: Semantics(liveRegion: true, child: Text(_errore ? '$_esito' : tr('HAI VINTO  {esito}', {'esito': _esito}), textAlign: TextAlign.center, style: serif(_errore ? 15 : 19, color: const Color(0xFFFFE7A8)))),
                       ),
                 ),
                 const SizedBox(height: 14),
@@ -294,9 +336,9 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                     Expanded(child: _AzioneRuota(
                       icona: _conVideo ? Icons.play_circle_fill_rounded : Icons.card_giftcard_rounded,
                       titolo: _gratisOggi ? tr('GIRO GRATUITO') : tr('GIÀ USATO'),
-                      dettaglio: _gratisOggi ? (_conVideo ? tr('Guarda un breve video') : tr('Una volta al giorno')) : tr('Torna domani'),
-                      evidenza: _gratisOggi,
-                      onTap: _gratisOggi && !_gira ? () => _giro(gratis: true) : null,
+                      dettaglio: _bloccoVideo != null ? tr('Non disponibile') : _gratisOggi ? (_conVideo ? tr('Guarda un breve video') : tr('Una volta al giorno')) : tr('Torna domani'),
+                      evidenza: _giroDisponibile,
+                      onTap: _giroDisponibile && !_gira ? () => _giro(gratis: true) : null,
                     )),
                     const SizedBox(width: 12),
                     Expanded(child: _AzioneRuota(
@@ -311,7 +353,7 @@ class _SchermataRuotaState extends State<SchermataRuota> with SingleTickerProvid
                 // Apple 3.1.1 e Google Play: le probabilità vanno mostrate prima di girare solo se il giro a
                 // pagamento si può avere con soldi veri (monete comprate in euro), cioè con «Guadagni» acceso.
                 // Spento (oggi) le monete si guadagnano solo giocando: niente scritta (richiesta di Andrei, 13/12).
-                if (Pubblicita.guadagniAccesi)
+                if (_conVideo)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
                     child: Text(tr('Probabilità di ogni premio: {elenco}', {'elenco': probabilitaRuota()}),
@@ -334,7 +376,7 @@ class _AzioneRuota extends StatelessWidget {
   const _AzioneRuota({required this.icona, required this.titolo, required this.dettaglio, required this.evidenza, this.onTap});
   @override
   Widget build(BuildContext context) => Opacity(
-    opacity: onTap == null ? .5 : 1,
+    opacity: onTap == null ? .72 : 1,
     child: Material(
       color: evidenza ? const Color(0xFF49386F) : const Color(0xFF242139),
       borderRadius: BorderRadius.circular(18),
@@ -342,18 +384,20 @@ class _AzioneRuota extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 68),
+          constraints: const BoxConstraints(minHeight: 60),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(18),
             gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
               colors: evidenza ? const [Color(0xFF55428D), Color(0xFF2A2455), Color(0xFF352249)] : const [Color(0xFF303049), Color(0xFF202037)]),
             border: Border.all(color: evidenza ? const Color(0xFFFFD978) : const Color(0xFF5C4E8B)),
-            boxShadow: evidenza && onTap != null ? const [BoxShadow(color: Color(0x55FFC95D), blurRadius: 15)] : null),
+            boxShadow: evidenza && onTap != null && GraficaVfx.qualita.value != QualitaVfx.eco ? const [BoxShadow(color: Color(0x35FFC95D), blurRadius: 11)] : null),
           child: Row(children: [
-            Icon(icona, color: evidenza ? const Color(0xFFFFDA83) : kCiano, size: 27),
-            const SizedBox(width: 8),
+            if (MediaQuery.sizeOf(context).width > 370 && MediaQuery.textScalerOf(context).scale(12) < 15) ...[
+              Icon(icona, color: evidenza ? const Color(0xFFFFDA83) : kCiano, size: 27),
+              const SizedBox(width: 8),
+            ],
             Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(titolo, style: const TextStyle(color: kTesto, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: .5)),
+                Text(titolo, style: const TextStyle(color: kTesto, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: .3)),
               const SizedBox(height: 2),
               Text(dettaglio,
                 style: const TextStyle(color: kSmorto, fontSize: Scala.minima)),
@@ -450,14 +494,16 @@ class _Ruota extends CustomPainter {
       canvas.translate(casella.dx,casella.dy);
       final label = TextPainter(
         textDirection: TextDirection.ltr, textAlign: TextAlign.center, maxLines: 2,
-        text: TextSpan(text: i == 7 ? '★' : premiRuota[i].nome.split(' ').first, style: TextStyle(
-          fontFamily: 'AffinitySerif', fontWeight: FontWeight.bold, fontSize: r * .13,
+        text: TextSpan(text: i == 7 ? String.fromCharCode(Icons.star_rounded.codePoint) : premiRuota[i].nome.split(' ').first, style: TextStyle(
+          fontFamily: i == 7 ? Icons.star_rounded.fontFamily : 'AffinitySerif',
+          fontWeight: i == 7 ? FontWeight.normal : FontWeight.bold, fontSize: r * .13,
           color: kOroChiaro, shadows: const [Shadow(color: Colors.black, blurRadius: 4)])),
       )..layout(maxWidth: r * .53);
       final rect = Rect.fromCenter(center: Offset.zero, width: label.width + 10, height: label.height + 4);
       canvas.drawRRect(RRect.fromRectAndRadius(rect, const Radius.circular(8)),
         Paint()..color = const Color(0xCA140D25));
       label.paint(canvas, Offset(-label.width / 2, -label.height / 2));
+      label.dispose();
       canvas.restore();
     }
   }
@@ -475,14 +521,16 @@ class _ScintilleRuota extends CustomPainter {
     if (t <= 0) return;
     final centro = size.center(Offset.zero);
     final intensita = math.sin(math.pi * t).clamp(0, 1).toDouble();
+    final penna = Paint();
     for (var i = 0; i < 32; i++) {
       final angolo = i * 2.39996 + t * 9;
-      final distanza = 137 + (i * 17 % 42) + 10 * math.sin(t * 18 + i);
+      final distanza = size.shortestSide * (.39 + (i * 17 % 42) / 420 + .025 * math.sin(t * 18 + i));
       final p = Offset(centro.dx + distanza * math.cos(angolo), centro.dy + distanza * math.sin(angolo));
       final r = (i % 5 == 0 ? 3.4 : 1.7) * intensita;
-      canvas.drawCircle(p, r * 2.5, Paint()..color = (i.isEven ? kOroChiaro : kCiano).withValues(alpha: .12 * intensita)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
-      canvas.drawCircle(p, r, Paint()..color = (i.isEven ? kOroChiaro : kCiano).withValues(alpha: .9 * intensita));
+      final tinta = i.isEven ? kOroChiaro : kCiano;
+      canvas.drawCircle(p, r * 2.8, penna..color = tinta.withValues(alpha: .07 * intensita));
+      canvas.drawCircle(p, r * 1.7, penna..color = tinta.withValues(alpha: .18 * intensita));
+      canvas.drawCircle(p, r, penna..color = tinta.withValues(alpha: .9 * intensita));
     }
   }
   @override

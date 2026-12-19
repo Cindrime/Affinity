@@ -33,6 +33,9 @@ void main() {
       await t.pumpWidget(AffinityApp(gioco: Future.value(g)));
       await t.pump();
       await t.pump(const Duration(milliseconds: 600));
+      await t.tap(find.byKey(const ValueKey('home-oggi')));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 500));
       final carta = find.text(tr('Riprendi il tuo enigma'));
       final frase = find.byType(FraseInHome, skipOffstage: false);
       expect(frase, findsOneWidget);

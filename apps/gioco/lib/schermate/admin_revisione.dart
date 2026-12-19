@@ -245,7 +245,7 @@ class _FoglioCorrezioneState extends State<_FoglioCorrezione> {
             if (_versioni == null)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 22),
-                child: Center(child: CircularProgressIndicator(color: kOro)),
+                child: Center(child: AttesaCeleste(lato: 36, colore: kOro)),
               )
             else
               for (final v in _versioni!)
@@ -369,7 +369,7 @@ class _UnaAllaVoltaState extends State<_UnaAllaVolta> {
     final totale = widget.enigmi.length, fatti = totale - _coda.length;
     return Scaffold(
       backgroundColor: kInchiostro,
-      appBar: AppBar(
+      appBar: AppBar(flexibleSpace: const FasciaStudio('neurale'),
         backgroundColor: kInchiostro,
         foregroundColor: kOroChiaro,
         title: Text(e == null ? 'Finito' : 'Enigma ${fatti + 1} di $totale', style: serif(19)),

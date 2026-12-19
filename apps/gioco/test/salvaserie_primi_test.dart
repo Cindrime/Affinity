@@ -130,6 +130,9 @@ void main() {
     await prova(e.parola);
     expect(esito, 'vinta');
     expect(find.textContaining('Bravissimo!'), findsOneWidget);
+    // Lascia terminare i tre impulsi della vittoria e verifica che l'esito resti visibile.
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('Bravissimo!'), findsOneWidget);
   });
 
   testWidgets('La regola primi.enigma sceglie l\'enigma della prima partita', (tester) async {

@@ -1,9 +1,11 @@
+import '../widget/lustro_premi.dart';
 import 'ripresa_lettura.dart';
 import 'benvenuto.dart' show InvitoAccount;
 import '../widget/scena_destinazione.dart';
 import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
 import '../tema.dart';
+import '../widget/scheletro.dart';
 import '../widget/avatar.dart';
 import '../servizi/lingua.dart';
 import '../servizi/posizione_lingua.dart';
@@ -38,8 +40,8 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
     final (j, e) = await g.account.acc('lega');
     if (!mounted) return null;
     setState(() {
-      _d = j;
-      _errore = e;
+      _d = j ?? _d;
+      _errore = e ?? (j == null ? tr('Errore del server.') : null);
     });
     return e;
   });
@@ -50,8 +52,15 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
     final membri = [for (final x in d?['membri'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     final premi = [for (final x in d?['premi'] as List? ?? const []) (x as num).toInt()];
     final fine = DateTime.tryParse('${d?['fine']}');
-    final giorni = fine == null ? null : fine.difference(DateTime.now()).inDays + 1;
+    final residuo = fine?.difference(DateTime.now());
+    final giorni = residuo == null || residuo <= Duration.zero ? null : (residuo.inMilliseconds / Duration.millisecondsPerDay).ceil();
     final divisione = tr('${d?['divisione'] ?? 'Bronzo'}');
+    final metallo = switch (d?['divisione'] ?? 'Bronzo') {
+      'Bronzo' => 'bronzo',
+      'Argento' => 'argento',
+      'Oro' => 'oro',
+      _ => 'leggendaria',
+    };
     final salgono = (d?['salgono'] as num?)?.toInt() ?? 0, scendono = (d?['scendono'] as num?)?.toInt() ?? 0;
     final attivi = membri.where((m) => ((m['punti'] as num?) ?? 0) > 0).length;
     return Scaffold(
@@ -59,27 +68,39 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
         child: SafeArea(
           child: RefreshIndicator(
             color: kOro,
+            backgroundColor: kInchiostro,
             onRefresh: _aggiorna,
-            child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
+            child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
               TestataScena(arte: 'anfiteatro', child: Row(children: [
-                IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-                Expanded(child: Text(tr('Lega della settimana'), style: serif(24))),
+                IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
+                Expanded(child: Semantics(header: true, child: Text(tr('Lega della settimana'), style: serif(23)))),
               ])),
               if (!g.account.registrato && widget.prova == null)
                 InvitoAccount(g, tr('Accedi e gioca una partita per entrare nella tua lega settimanale.'))
               else if (d == null)
-                Padding(
-                  padding: const EdgeInsets.all(40),
-                  child: _errore != null
-                      ? ErroreCaricamento(_errore!, riprova: _aggiorna)
-                      : const Center(child: CircularProgressIndicator(color: kOro)),
-                )
+                _errore != null
+                    ? ErroreCaricamento(_errore!, riprova: () {
+                        setState(() => _errore = null);
+                        _aggiorna();
+                      })
+                    : const Scheletro.inLinea(righe: 6)
               else ...[
+                if (_errore != null) ErroreCaricamento(_errore!, riprova: _aggiorna),
                 const SizedBox(height: 14),
                 ScenaDestinazione(arte: kImgArte('trofei'), accento: kCiano,
-                  altezzaArte: 100,
+                  altezzaArte: 90,
+                  simbolo: LustroPremio(
+                    colore: switch (metallo) {
+                      'bronzo' => LustroPremio.metallo(3),
+                      'argento' => LustroPremio.metallo(2),
+                      'oro' => kOro,
+                      _ => kViola,
+                    },
+                    child: Image.asset('assets/grafica/coppe/coppa_lega_$metallo.webp',
+                      width: 52, height: 52, excludeFromSemantics: true)),
+
                   child: Column(children: [
-                    Text(tr('Divisione {divisione}', {'divisione': divisione}), style: serif(22, color: kOroChiaro), textAlign: TextAlign.center),
+                    Text(tr('Divisione {divisione}', {'divisione': divisione}), style: serif(21, color: kOroChiaro), textAlign: TextAlign.center),
                     Text(membri.isEmpty ? tr('Gioca una partita per entrare in una lega') : tr('Lega {lega} · sei {posizione}° su {membri}', {'lega': d['lega'], 'posizione': d['posizione'], 'membri': membri.length}),
                         style: serif(18), textAlign: TextAlign.center),
                     const SizedBox(height: 4),
@@ -103,22 +124,47 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                       Wrap(alignment: WrapAlignment.spaceEvenly, spacing: 12, runSpacing: 8, children: [
                         for (var i = 0; i < premi.length; i++)
                           Column(mainAxisSize: MainAxisSize.min, children: [
-                            Text(etichettaPosizione(i + 1, Lingua.codice.value), style: serif(16)),
+                            if (i < 3) LustroPremio(colore: LustroPremio.metallo(i + 1), child: MedagliaPodio(i + 1, lato: 32))
+                            else Text(etichettaPosizione(i + 1, Lingua.codice.value), style: serif(16)),
+                            const SizedBox(height: 4),
                             Monete(premi[i], dimensione: 15),
                           ]),
                       ]),
                     ],
                   ]),
                 ),
-                const SizedBox(height: 12),
+                if (membri.length > 1)
+                  ExcludeSemantics(child: SizedBox(height: 12, child: Row(children: [
+                    for (var i = 0; i < membri.length; i++)
+                      Expanded(child: Center(child: Container(
+                        height: membri[i]['io'] == true ? 6 : 2,
+                        margin: const EdgeInsets.symmetric(horizontal: 1),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(3),
+                          color: membri[i]['io'] == true ? kCiano : i < salgono
+                              ? const Color(0xFF7BE0A0)
+                              : i >= attivi - scendono && i < attivi ? const Color(0xFFFF8A8A)
+                              : const Color(0xFF695E91),
+                        ),
+                      ))),
+                  ])))
+                else const SizedBox(height: 12),
                 for (var i = 0; i < membri.length; i++)
                   Container(
                     margin: const EdgeInsets.only(bottom: 6),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: membri[i]['io'] == true ? const Color(0x33E9C88D) : const Color(0xFF1B1738),
+                      gradient: LinearGradient(colors: [
+                        membri[i]['io'] == true ? const Color(0xFF1E4151)
+                          : i < 3 ? const [Color(0xFF44344C), Color(0xFF283952), Color(0xFF412B40)][i]
+                          : const Color(0xFF1B1738),
+                        const Color(0xFF11152C),
+                      ]),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: membri[i]['io'] == true ? kOro : (i < 3 ? const Color(0x997BE0A0) : const Color(0xFF3F3578))),
+                      boxShadow: membri[i]['io'] == true ? const [BoxShadow(color: Color(0x4071E1F4), blurRadius: 12)] : null,
+                      border: Border.all(color: membri[i]['io'] == true ? kCiano
+                          : i < 3 ? const [Color(0xADE9C88D), Color(0xADCEE0FD), Color(0xADF2A87E)][i]
+                          : const Color(0xFF3F3578)),
                     ),
                     child: Semantics(selected: membri[i]['io'] == true, child: Row(children: [
                       if (i < salgono)
@@ -127,7 +173,11 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                         Tooltip(message: tr('Zona retrocessione'), child: Icon(Icons.arrow_downward_rounded, size: 16, color: Color(0xFFFF8A8A)))
                       else
                         const SizedBox(width: 16),
-                      SizedBox(width: 34, child: Text('${i + 1}', style: serif(17, spacing: 0))),
+                      SizedBox(width: 34, child: i < 3
+                          ? MedagliaPodio(i + 1, lato: 30)
+                          : Text('${i + 1}', semanticsLabel: etichettaPosizione(i + 1, Lingua.codice.value),
+                              textAlign: TextAlign.center, style: serif(17, spacing: 0))),
+                      const SizedBox(width: 6),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text('@${membri[i]['nick']}',
@@ -136,7 +186,7 @@ class _SchermataLegaState extends State<SchermataLega> with RipresaLettura<Scher
                             if (membri[i]['partite'] is num)
                               Text(trN(membri[i]['partite'] as num, '{n} partita', '{n} partite'),
                                   style: const TextStyle(color: kSmorto, fontSize: 12)),
-                            Text(Lingua.numero((membri[i]['punti'] as num?) ?? 0), style: const TextStyle(color: kOroChiaro, fontSize: 16, fontWeight: FontWeight.w800)),
+                            Text(Lingua.numero((membri[i]['punti'] as num?) ?? 0), style: const TextStyle(color: kOroChiaro, fontSize: 15, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()])),
                           ]),
                         ]),
                       ),

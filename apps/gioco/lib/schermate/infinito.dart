@@ -42,7 +42,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
   Future<void> _gioca() async {
     if (_crea) return;
     final tema = _tema.text.trim();
-    if (tema.length < 3) {
+    if (RegExp(r'\p{L}', unicode: true).allMatches(tema).take(3).length < 3) {
       setState(() => _breve = true);
       return;
     }
@@ -53,8 +53,8 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
     });
     final e = await Creazioni.enigmaSu(g, tema, _fatte);
     if (!mounted) return;
-    setState(() => _crea = false);
     if (e == null) {
+      _crea = false;
       setState(() => _avviso = g.aehtra.ultimoStato == 503 || g.aehtra.ultimoStato == 0
           ? tr('Surrexi si sta svegliando: riprova tra un minuto.')
           : tr('Surrexi non è riuscita a creare un enigma buono su questo tema. Riprova o cambia tema.'));
@@ -63,17 +63,19 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
     _fatte.add(e.parola);
     await _m.ricordaTemaInfinito(tema);
     if (!mounted) return;
-    var risolta = false;
+    bool? risolta;
     final ancora = await Navigator.of(context).push<bool>(MaterialPageRoute(
       builder: (_) => SchermataPartita(
-          gioco: g, enigma: e, modo: Modo.aehtra, titolo: tr('INFINITO · {tema}', {'tema': tema.toUpperCase()}), onFine: (p) => risolta = p.risolta),
+          gioco: g, enigma: e, modo: Modo.aehtra, etichettaUscita: tr('Enigma infinito'),
+          titolo: tr('INFINITO · {tema}', {'tema': tema.toUpperCase()}), onFine: (p) => risolta = p.risolta),
     ));
     if (!mounted) return;
     setState(() {
-      _giocati++;
-      if (risolta) _trovati++;
+      _crea = false;
+      if (risolta != null) _giocati++;
+      if (risolta == true) _trovati++;
     });
-    if (risolta) {
+    if (risolta == true) {
       final monete = await _m.premiaInfinito();
       if (monete > 0 && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Infinito: +{monete} monete', {'monete': monete}))));
@@ -88,22 +90,28 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
         body: Cosmo(scena: 'osservatorio', 
           accento: kViola,
           child: SafeArea(
-            child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               TestataScena(arte: 'osservatorio', child: Row(children: [
                 IconButton(style: IconButton.styleFrom(minimumSize: const Size.square(48)), tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-                Expanded(child: Text(tr('Enigma infinito'), style: serif(24))),
+                Expanded(child: Semantics(header: true, child: Text(tr('Enigma infinito'), style: serif(24)))),
               ])),
-              Pannello(
-                raggio: 20,
+              const SizedBox(height: 12),
+              TestataScena(arte: 'carta_infinito', child: Padding(
+                padding: const EdgeInsets.all(10),
                 child: Row(children: [
-                  Image.asset(kImgPersonaggio('aehtra', 'parla'), height: 96),
-                  const SizedBox(width: 12),
+                  if (MediaQuery.sizeOf(context).width >= 350 && MediaQuery.textScalerOf(context).scale(15) < 19) ...[
+                    Image.asset(kImgPersonaggio('aehtra', 'parla'), width: 68, height: 96, excludeFromSemantics: true),
+                    const SizedBox(width: 12),
+                  ],
                   Expanded(
                     child: Text(tr('Dimmi un tema, qualsiasi, e creo enigmi solo per te. Quando ne finisci uno, ne scrivo un altro.'),
                         style: TextStyle(color: kTesto, fontSize: 15, height: 1.4)),
                   ),
                 ]),
-              ),
+              )),
               const SizedBox(height: 16),
               TextField(
                 controller: _tema,
@@ -125,16 +133,19 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
                 ),
               ),
               const SizedBox(height: 10),
-              Wrap(spacing: 8, runSpacing: 8, children: [
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _tema,
+                builder: (_, valore, __) => Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final i in _idee)
                   ActionChip(
                     label: Text(i, style: const TextStyle(fontFamily: 'AffinitySans')),
                     labelStyle: const TextStyle(color: kTesto),
-                    backgroundColor: const Color(0xFF1B1738),
-                    side: const BorderSide(color: Color(0xFF4E4392)),
+                    avatar: valore.text == i ? const Icon(Icons.check_rounded, color: kCiano, size: 17) : null,
+                    backgroundColor: valore.text == i ? const Color(0xFF173650) : const Color(0xFF1B1738),
+                    side: BorderSide(color: valore.text == i ? kCiano : const Color(0xFF7363A8)),
                     onPressed: _crea ? null : () => setState(() { _pulisci(); _tema.text = i; }),
                   ),
-              ]),
+              ])),
               if (_m.temiInfinito.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Text(tr('I tuoi temi recenti'), style: TextStyle(color: kSmorto, fontSize: 12.5, fontWeight: FontWeight.w700)),
@@ -161,7 +172,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
               const SizedBox(height: 18),
               if (_crea)
                 Column(children: [
-                  CircularProgressIndicator(color: kOro),
+                  AttesaCeleste(lato: 36, colore: kOro),
                   SizedBox(height: 10),
                   Text(tr('Surrexi sta scrivendo il tuo enigma…'), style: TextStyle(color: kSmorto)),
                 ])
@@ -177,7 +188,7 @@ class _SchermataInfinitoState extends State<SchermataInfinito> {
                   padding: const EdgeInsets.only(top: 16),
                   child: Text(tr('In questa sessione: {trovati} trovate su {giocati}', {'trovati': _trovati, 'giocati': _giocati}), textAlign: TextAlign.center, style: const TextStyle(color: kSmorto)),
                 ),
-            ]),
+            ])),
           ),
         ),
       );

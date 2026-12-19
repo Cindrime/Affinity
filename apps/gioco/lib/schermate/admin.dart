@@ -1,3 +1,4 @@
+import '../widget/fascia_studio.dart';
 import '../servizi/lingua.dart' show tr;
 import 'progetto_avventura.dart';
 import 'admin_aspetto.dart';
@@ -23,6 +24,7 @@ import '../servizi/dati.dart';
 import '../servizi/studio_remoto.dart';
 import '../tema.dart';
 import '../widget/avatar.dart';
+import '../widget/scheletro.dart';
 
 part 'admin_revisione.dart';
 part 'admin_interruttori.dart';
@@ -296,29 +298,29 @@ class _SchermataAdminState extends State<SchermataAdmin> {
     final n = voci.fold<int>(0, (t, v) => t + _numerino(v.$1));
     final allarme = voci.any((v) => v.$1 == 15) && _backupVecchio;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Material(
         color: const Color(0xFF131A2E),
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: accento.withValues(alpha: .45))),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: accento.withValues(alpha: aperta ? .64 : .30))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          InkWell(
+          Semantics(button: true, expanded: aperta, child: InkWell(
             key: ValueKey('sezione-$titolo'),
             onTap: () => setState(() => aperta ? _aperte.remove(titolo) : _aperte.add(titolo)),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+              padding: const EdgeInsets.fromLTRB(14, 11, 12, 11),
               child: Row(children: [
-                Icon(icona, color: accento, size: 26),
+                Icon(icona, color: accento, size: 22),
                 const SizedBox(width: 12),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(titolo, style: serif(22)),
+                  Text(titolo, style: serif(19, spacing: .025)),
                   Text(nota, style: const TextStyle(color: kSmorto, fontSize: 12.5)),
                 ])),
                 if (n > 0 || allarme) Numerino(allarme && n == 0 ? '!' : (n > 99 ? '99+' : '$n')),
                 Icon(aperta ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: kOroChiaro),
               ]),
             ),
-          ),
+          )),
           if (aperta)
             Padding(padding: const EdgeInsets.fromLTRB(10, 0, 10, 4), child: Column(children: [for (final v in voci) _voceHome(v)])),
         ]),
@@ -326,29 +328,30 @@ class _SchermataAdminState extends State<SchermataAdmin> {
     );
   }
 
-  // ---- riquadri grandi in cima (numeri da /api/gestione/numerini, anche «imbuto»)
+  // ---- riquadri in cima (numeri da /api/gestione/numerini, anche «imbuto»)
   Widget _riquadro({required Key key, required String titolo, required IconData icona, required Color accento,
           required List<Widget> figli, VoidCallback? onTap, String? tasto}) =>
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
         child: Material(
           key: key,
           color: const Color(0xFF172036),
           clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: accento.withValues(alpha: .6), width: 1.3)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: accento.withValues(alpha: .42))),
           child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Icon(icona, color: accento, size: 24),
+                  Icon(icona, color: accento, size: 20),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(titolo, style: serif(22))),
-                  if (tasto != null) Text(tasto, style: TextStyle(color: accento, fontWeight: FontWeight.w700, fontSize: 13)),
+                  Expanded(child: Text(titolo, style: serif(19, spacing: .025))),
+                  if (tasto != null) Text(tasto, textAlign: TextAlign.end,
+                    style: TextStyle(color: accento, fontWeight: FontWeight.w700, fontSize: 13)),
                   if (onTap != null) Icon(Icons.chevron_right_rounded, color: accento),
                 ]),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 ...figli,
               ]),
             ),
@@ -383,7 +386,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
           Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(
             value: q, minHeight: 12, color: colore, backgroundColor: const Color(0xFF26304B)))),
           SizedBox(width: 74, child: Text(su == 0 ? '$quanti' : '$quanti · ${(q * 100).round()}%', textAlign: TextAlign.right,
-              style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700, fontSize: 13))),
+              style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700, fontSize: 13, fontFeatures: [FontFeature.tabularFigures()]))),
         ]),
       );
     }
@@ -425,7 +428,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
         onTap: () => _apri(6),
         tasto: 'Dettagli',
         figli: imb == null
-            ? [Text(_num == null ? 'Carico i numeri…' : 'Ancora nessun dato.', style: piccolo)]
+            ? [Text(_erroreNumeri ? 'Numeri non arrivati.' : _num == null ? 'Carico i numeri…' : 'Ancora nessun dato.', style: piccolo)]
             : [
                 Text('Ultimi ${i(imb['giorni'])} giorni: dove si fermano i nuovi', style: piccolo),
                 const SizedBox(height: 8),
@@ -445,7 +448,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
         tasto: 'Apri',
         figli: [
           if (_num == null)
-            const Text('Carico i numeri…', style: piccolo)
+            Text(_erroreNumeri ? 'Numeri non arrivati.' : 'Carico i numeri…', style: piccolo)
           else ...[
             Text(problemi + errori == 0 ? 'Nessun problema o errore nuovo.' : '${problemi == 1 ? '1 problema segnalato' : '$problemi problemi segnalati'} · ${errori == 1 ? '1 errore nuovo' : '$errori errori nuovi'} dell’app',
                 style: testo),
@@ -461,24 +464,41 @@ class _SchermataAdminState extends State<SchermataAdmin> {
   @override
   Widget build(BuildContext context) {
     final indice = widget.schedaIniziale.clamp(0, _nomi.length - 1);
+    final (arte, simbolo) = switch (widget.dettaglio ? indice : -1) {
+      0 || 1 || 3 || 9 => ('atlante', Icons.auto_stories_outlined),
+      2 || 17 => ('lanterne', Icons.forum_outlined),
+      4 || 5 || 16 => ('osservatorio', Icons.insights_rounded),
+      7 => ('passaporto', Icons.people_alt_outlined),
+      8 => ('avventura', Icons.explore_outlined),
+      11 => ('carta_detective', Icons.manage_search_rounded),
+      12 => ('arena', Icons.shield_outlined),
+      13 => ('emporio', Icons.palette_outlined),
+      14 => ('carte', Icons.history_rounded),
+      15 => ('cittadella', Icons.backup_outlined),
+      18 => ('neurale', Icons.tune_rounded),
+      _ => ('neurale', Icons.admin_panel_settings_rounded),
+    };
     return Scaffold(
       backgroundColor: kInchiostro,
       body: Cosmo(scena: 'neurale', child: SafeArea(child: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(8, 3, 16, 6),
-          child: TestataScena(arte: 'neurale', child: Row(children: [
+          child: TestataScena(arte: arte, child: Row(children: [
             IconButton(tooltip: 'Indietro', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: kOroChiaro)),
-            const Icon(Icons.admin_panel_settings_rounded, color: kOro, size: 22),
+            if (MediaQuery.sizeOf(context).width > MediaQuery.textScalerOf(context).scale(345)) Icon(simbolo, color: kOro, size: 19),
             const SizedBox(width: 8),
-            Expanded(child: Text(widget.dettaglio ? _nomi[indice] : 'Centro di controllo', style: serif(21, color: kOroTitolo))),
-            if (!widget.dettaglio)
+            Expanded(child: Semantics(header: true, child: Text(widget.dettaglio ? _nomi[indice] : 'Centro di controllo', style: serif(21, color: kOroTitolo, spacing: .025)))),
+            if (!widget.dettaglio && MediaQuery.sizeOf(context).width >= MediaQuery.textScalerOf(context).scale(360))
               const Padding(padding: EdgeInsets.only(right: 4), child: Text('ADMIN', style: TextStyle(color: kCiano, letterSpacing: 1.5, fontSize: Scala.minima, fontWeight: FontWeight.w900))),
           ])),
         ),
         if (widget.dettaglio)
-          Expanded(child: _pagine[indice])
+          Expanded(child: ScrollConfiguration(behavior: ScrollConfiguration.of(context).copyWith(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag), child: _pagine[indice]))
         else
-          Expanded(child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
+          Expanded(child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.only(bottom: 24), children: [
             const SizedBox(height: 8),
             if (_erroreNumeri)
               Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 6), child: Row(children: [
@@ -491,6 +511,7 @@ class _SchermataAdminState extends State<SchermataAdmin> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
               child: TextField(
                 controller: _cercaHome,
+                textInputAction: TextInputAction.search,
                 onChanged: (_) => setState(() {}),
                 style: const TextStyle(color: kTesto),
                 decoration: InputDecoration(
@@ -1299,7 +1320,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
               ]),
             ),
             if (_pausaOccupato)
-              const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: kOroChiaro))
+              const SizedBox(width: 18, height: 18, child: AttesaCeleste(lato: 18, colore: kOroChiaro))
             else
               OutlinedButton(
                 onPressed: () => _cambiaPausa(!_pausa),
@@ -1443,7 +1464,7 @@ class _EnigmiState extends State<_Enigmi> with AutomaticKeepAliveClientMixin {
         ),
       Expanded(
         child: _carica
-            ? const Center(child: CircularProgressIndicator(color: kOro))
+            ? const Scheletro()
             : _errore != null
                 ? _Messaggio(icona: Icons.wifi_off, testo: _errore!, onRiprova: _aggiorna)
                 : _enigmi.isEmpty
@@ -1758,7 +1779,7 @@ class _CatalogoState extends State<_Catalogo> with AutomaticKeepAliveClientMixin
       ),
       Expanded(
         child: _carica
-            ? const Center(child: CircularProgressIndicator(color: kOro))
+            ? const Scheletro()
             : _errore != null
                 ? _Messaggio(icona: Icons.wifi_off, testo: _errore!, onRiprova: _aggiorna)
                 : lista.isEmpty
@@ -2273,25 +2294,32 @@ class _Bottone extends StatelessWidget {
   const _Bottone({required this.testo, required this.icona, required this.colore, required this.attivo, required this.onTap});
   @override
   Widget build(BuildContext context) => Opacity(
-        opacity: attivo ? 1 : .35,
+        opacity: attivo ? 1 : .60,
         child: Material(
           color: Colors.transparent,
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
             onTap: attivo ? onTap : null,
-            child: Ink(
-              height: 46,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Ink(padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
                 color: colore.withValues(alpha: .14),
                 border: Border.all(color: colore.withValues(alpha: .8), width: 1.3),
               ),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(icona, color: colore, size: 20),
-                const SizedBox(width: 4),
-                Flexible(child: Text(testo, maxLines: 1, overflow: TextOverflow.fade, softWrap: false, style: TextStyle(color: colore, fontSize: 15, fontWeight: FontWeight.w800))),
-              ]),
-            ),
+              child: LayoutBuilder(builder: (context, limiti) {
+                final compatto = limiti.maxWidth < MediaQuery.textScalerOf(context).scale(112);
+                final simbolo = Icon(icona, color: colore, size: 20);
+                final etichetta = ParoleIntere(testo, stile: TextStyle(
+                  color: colore, fontSize: 15, fontWeight: FontWeight.w800, height: 1.2));
+                return compatto
+                    ? Column(mainAxisSize: MainAxisSize.min, children: [simbolo, const SizedBox(height: 4), etichetta])
+                    : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        simbolo, const SizedBox(width: 6), Flexible(child: etichetta),
+                      ]);
+              }),
+            )),
           ),
         ),
       );
@@ -2304,17 +2332,19 @@ class _Messaggio extends StatelessWidget {
   const _Messaggio({required this.icona, required this.testo, required this.onRiprova});
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icona, color: kSmorto, size: 42),
-            const SizedBox(height: 12),
-            Text(testo, textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 15, height: 1.4)),
-            const SizedBox(height: 14),
-            TextButton(onPressed: onRiprova, child: const Text('Aggiorna', style: TextStyle(color: kOroChiaro, fontSize: 15))),
-          ]),
-        ),
-      );
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: MessaggioScena(icona: icona, child: Column(
+        mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(liveRegion: true, child: Text(testo,
+            style: const TextStyle(color: kTesto, fontSize: 15, height: 1.4))),
+          TextButton.icon(onPressed: onRiprova, icon: const Icon(Icons.refresh),
+            label: const Text('Aggiorna')),
+        ],
+      )),
+    ),
+  );
 }
 
 // ---------------------------------------------------------------- giocatori e regali
@@ -2765,7 +2795,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    if (_carica) return const Center(child: CircularProgressIndicator(color: kOro));
+    if (_carica) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     if (_errore != null) return _Messaggio(icona: Icons.wifi_off, testo: _errore!, onRiprova: _aggiorna);
     return RefreshIndicator(
       color: kOro,
@@ -2831,7 +2861,7 @@ class _RegaliState extends State<_Regali> with AutomaticKeepAliveClientMixin {
               decoration: _stile('Messaggio (facoltativo, o da solo)'),
             ),
             _invio
-                ? const Center(child: Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator(color: kOro)))
+                ? const Center(child: Padding(padding: EdgeInsets.all(8), child: AttesaCeleste(lato: 36, colore: kOro)))
                 : PulsanteOro('Manda regalo', onTap: _invia),
             const SizedBox(height: 6),
             TextButton.icon(
@@ -3380,7 +3410,7 @@ class _SegnalatiState extends State<_Segnalati> with AutomaticKeepAliveClientMix
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    if (_carica) return const Center(child: CircularProgressIndicator(color: kOro));
+    if (_carica) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     if (_errore != null) return _Messaggio(icona: Icons.wifi_off, testo: _errore!, onRiprova: _aggiorna);
     if (_lista.isEmpty) {
       return _Messaggio(icona: Icons.thumb_up_alt_outlined, testo: 'Nessun indizio bocciato dai giocatori.', onRiprova: _aggiorna);
@@ -3465,7 +3495,7 @@ class _NumeriState extends State<_Numeri> with AutomaticKeepAliveClientMixin {
     super.build(context);
     if (_errore != null) return _Messaggio(icona: Icons.wifi_off, testo: _errore!, onRiprova: _aggiorna);
     final d = _d;
-    if (d == null) return const Center(child: CircularProgressIndicator(color: kOro));
+    if (d == null) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     final giorni = [for (final x in d['giorni'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     final difficili = [for (final x in d['difficili'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     final massimo = giorni.fold<int>(1, (m, x) => (x['partite'] as num? ?? 0).toInt() > m ? (x['partite'] as num).toInt() : m);
@@ -3590,7 +3620,7 @@ class _PagellaState extends State<_Pagella> with AutomaticKeepAliveClientMixin {
     super.build(context);
     if (_errore != null) return _Messaggio(icona: Icons.wifi_off, testo: _errore!, onRiprova: _aggiorna);
     final d = _d;
-    if (d == null) return const Center(child: CircularProgressIndicator(color: kOro));
+    if (d == null) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     final sett = [for (final x in d['settimane'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     final motivi = [for (final x in d['motivi'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     final stime = Map<String, dynamic>.from(d['stime'] as Map? ?? const {});
@@ -4013,7 +4043,7 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
   static const _rosso = Color(0xFFFF8A8A);
   static const _giorniScelta = [3, 7, 14, 30, 60, 90];
   /// Numeri "normali" nel carattere serif (senza, lo zero sembra una «o»).
-  static const _cifre = [FontFeature.liningFigures()];
+  static const _cifre = [FontFeature.liningFigures(), FontFeature.tabularFigures()];
 
   @override
   bool get wantKeepAlive => true;
@@ -4122,7 +4152,7 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    if (_dati == null && _errore == null) return const Center(child: CircularProgressIndicator(color: kOro));
+    if (_dati == null && _errore == null) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     // L'intestazione conta TUTTI i pareri (anche archiviati): il server manda i conteggi già fatti.
     final conta = <int, int>{for (var i = 1; i <= 5; i++) i: ((_dati?['conta'] as Map?)?['$i'] as num?)?.toInt() ?? 0};
     final votati = _num('votati'), totale = _num('totale');
@@ -4145,7 +4175,7 @@ class _PareriState extends State<_Pareri> with AutomaticKeepAliveClientMixin {
           decoration: BoxDecoration(color: const Color(0xFF1B1738), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFF3F3578))),
           child: Row(children: [
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(_dati?['media'] == null ? '–' : '${_dati!['media']}'.replaceAll('.', ','), style: serif(34).copyWith(fontFeatures: _cifre)),
+              Text(_dati?['media'] == null ? '–' : '${_dati!['media']}'.replaceAll('.', ','), style: serif(26).copyWith(fontFeatures: _cifre)),
               _stelle(((_dati?['media'] as num?) ?? 0).round(), dim: 18),
               const SizedBox(height: 2),
               Text('${_plurale(votati, 'voto', 'voti')} · ${_plurale(totale, 'parere', 'pareri')}', style: const TextStyle(color: kSmorto, fontSize: 12)),
@@ -4402,7 +4432,7 @@ class _DiagnosticaState extends State<_Diagnostica> with AutomaticKeepAliveClien
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    if (_carico) return const Center(child: CircularProgressIndicator(color: kOro));
+    if (_carico) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     final nuovi = _problemi.where((x) => x['stato'] != 'risolto').length;
     final massimo = _uso.isEmpty ? 1 : (_uso.first[1] as num).toInt();
     final imbuto = _imbuto == null ? null : NumeriImbuto.da(_imbuto!);
@@ -4631,7 +4661,7 @@ class _ProposteCategorieState extends State<_ProposteCategorie> with AutomaticKe
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    if (_carica) return const Center(child: CircularProgressIndicator(color: kOro));
+    if (_carica) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     return RefreshIndicator(
       onRefresh: _aggiorna,
       child: ListView(padding: const EdgeInsets.all(16), children: [
@@ -4739,7 +4769,7 @@ class _ParoleSconosciuteState extends State<_ParoleSconosciute> with AutomaticKe
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    if (_carica) return const Center(child: CircularProgressIndicator(color: kOro));
+    if (_carica) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     if (_errore != null) return _Messaggio(icona: Icons.wifi_off_rounded, testo: _errore!, onRiprova: _aggiorna);
     return RefreshIndicator(
       color: kOro,
@@ -5004,7 +5034,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
           ]),
         ),
         if (_produzioneOccupato)
-          const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: kOroChiaro))
+          const SizedBox(width: 18, height: 18, child: AttesaCeleste(lato: 18, colore: kOroChiaro))
         else if (_produzioneFerma != null)
           OutlinedButton(
             onPressed: () => _cambiaProduzione(!ferma),
@@ -5250,7 +5280,7 @@ class _CasiAdminState extends State<_CasiAdmin> with AutomaticKeepAliveClientMix
         ]),
         const SizedBox(height: 12),
         if (_carica)
-          const Padding(padding: EdgeInsets.only(top: 30), child: Center(child: CircularProgressIndicator(color: kOro)))
+          const Padding(padding: EdgeInsets.only(top: 30), child: Center(child: AttesaCeleste(lato: 36, colore: kOro)))
         else ...[
           if (_errore != null) Text(_errore!, style: const TextStyle(color: Color(0xFFFF8A8A))),
           if (_casi.isEmpty && _errore == null)

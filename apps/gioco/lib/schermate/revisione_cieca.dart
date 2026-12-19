@@ -67,11 +67,12 @@ class _RevisioneCiecaState extends State<RevisioneCieca> {
             scena: 'atlante',
             lettura: true,
             child: SafeArea(
-                child: ListView(padding: const EdgeInsets.all(16), children: [
-              Row(children: [
+                child: ListView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.all(16), children: [
+              TestataScena(arte: 'carte', child: Row(children: [
                 const BackButton(),
                 Expanded(child: Semantics(header: true, child: Text(tr('Prova alla cieca'), style: serif(24))))
-              ]),
+              ])),
+              const SizedBox(height: 12),
               Pannello(
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,

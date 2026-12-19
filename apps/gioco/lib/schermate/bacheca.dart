@@ -1,8 +1,11 @@
+import '../widget/lustro_premi.dart';
 import 'benvenuto.dart' show InvitoAccount;
 import 'package:flutter/material.dart';
 import '../servizi/dati.dart';
 import '../servizi/premi.dart';
 import '../tema.dart';
+import '../widget/scheletro.dart';
+import '../widget/stato_vuoto.dart';
 import '../servizi/lingua.dart';
 import '../servizi/date_lingua.dart';
 import '../servizi/grafica_nuova.dart';
@@ -42,20 +45,26 @@ class SchermataBacheca extends StatelessWidget {
             child: Column(children: [
               TestataScena(arte: 'cittadella', child: Row(children: [
                 IconButton(tooltip: tr('Indietro'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back, color: kOroChiaro)),
-                Expanded(child: Text(tr('Bacheca'), style: serif(24))),
+                Expanded(child: Semantics(header: true, child: Text(tr('Bacheca'), style: serif(24)))),
                 Padding(
                   padding: const EdgeInsets.only(right: 16),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .32),
                     child: FittedBox(fit: BoxFit.scaleDown, child: Column(children: [
                       Text(tr('Premi'), style: const TextStyle(color: kSmorto, fontSize: 12)),
-                      Text(rapportoBacheca(p, nuovi), style: const TextStyle(color: kOro, fontSize: 15, fontWeight: FontWeight.w700)),
+                      Text(rapportoBacheca(p, nuovi), style: const TextStyle(color: kOro, fontSize: 15, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()])),
                     ])),
                   ),
                 ),
               ])),
               TabBar(
-                indicatorColor: kOro,
+                indicatorSize: TabBarIndicatorSize.tab,
+                indicatorPadding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+                indicator: BoxDecoration(
+                  color: kOro.withValues(alpha: .12),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: kOro.withValues(alpha: .52)),
+                ),
                 labelColor: kOroChiaro,
                 unselectedLabelColor: kSmorto,
                 dividerColor: Colors.transparent,
@@ -88,22 +97,57 @@ class _Griglia extends StatelessWidget {
   final List<Trofeo> nuovi;
   const _Griglia({required this.p, required this.premi, this.nuovi = const []});
   @override
-  Widget build(BuildContext context) => GridView.count(
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, spazio) {
+      final scala = MediaQuery.textScalerOf(context);
+      final colonne = (spazio.maxWidth / scala.scale(116)).floor().clamp(2, 7).toInt();
+      return GridView.count(
         padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
-        crossAxisCount: 3,
+        crossAxisCount: colonne,
         mainAxisSpacing: 10,
         crossAxisSpacing: 10,
-        childAspectRatio: .74,
+        mainAxisExtent: 96 + scala.scale(88),
         children: [
           for (final t in nuovi) _TesseraNuova(p: p, t: t),
           for (final x in premi) _Tessera(p: p, x: x),
         ],
       );
+    },
+  );
+}
+
+BoxDecoration tecaPremio(bool vinto, Color accento) => BoxDecoration(
+  borderRadius: BorderRadius.circular(16),
+  gradient: RadialGradient(
+    center: const Alignment(0, -.38),
+    radius: .96,
+    colors: [
+      vinto ? Color.alphaBlend(accento.withValues(alpha: .22), kInchiostro) : const Color(0xE2242041),
+      const Color(0xF212122B),
+    ],
+  ),
+  border: Border.all(color: vinto ? accento.withValues(alpha: .65) : const Color(0xFF3A365A)),
+);
+
+/// Il sigillo lascia libera la parte centrale delle illustrazioni.
+class _SigilloPremio extends StatelessWidget {
+  final bool vinto;
+  const _SigilloPremio(this.vinto);
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(child: Container(
+    padding: const EdgeInsets.all(4),
+    decoration: BoxDecoration(
+      color: const Color(0xF5101127), shape: BoxShape.circle,
+      border: Border.all(color: vinto ? kOro : kBordoTasto),
+    ),
+    child: Icon(vinto ? Icons.check_rounded : Icons.lock_outline,
+      color: vinto ? kOroChiaro : kSmorto, size: 15),
+  ));
 }
 
 /// In ombra (grigio e trasparente) i premi non ancora vinti.
 Widget _ombra(Widget img) => Opacity(
-      opacity: .35,
+      opacity: .66,
       child: ColorFiltered(
         colorFilter: const ColorFilter.matrix([
           .3, .5, .1, 0, 0, //
@@ -140,7 +184,7 @@ class _TesseraNuova extends StatelessWidget {
               raggio: 22,
               padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
               child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                img(170),
+                LustroPremio(attivo: vinto, colore: kOro, child: img(170)),
                 const SizedBox(height: 8),
                 Text(t.nome, textAlign: TextAlign.center, style: serif(24)),
                 const SizedBox(height: 10),
@@ -155,16 +199,12 @@ class _TesseraNuova extends StatelessWidget {
         ),
         child: Container(
           padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color: const Color(0xFF17132E),
-            border: Border.all(color: vinto ? kOro.withValues(alpha: .7) : const Color(0xFF3A3268)),
-          ),
+          decoration: tecaPremio(vinto, kOro),
           child: Column(children: [
             Expanded(
               child: Stack(alignment: Alignment.center, children: [
                 img(86),
-                if (!vinto) const Icon(Icons.lock_outline, color: kSmorto, size: 20),
+                Positioned(bottom: 0, right: 0, child: _SigilloPremio(vinto)),
               ]),
             ),
             Text(
@@ -172,12 +212,15 @@ class _TesseraNuova extends StatelessWidget {
               maxLines: 2,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: vinto ? kTesto : kSmorto, fontSize: 12.5),
+              style: TextStyle(color: vinto ? kOroChiaro : kTesto, fontWeight: FontWeight.w700, fontSize: 13),
             ),
             const SizedBox(height: 4),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(vinto ? tr('Vinto') : t.come, maxLines: 1, style: TextStyle(color: vinto ? kOro : kSmorto, fontSize: Scala.minima)),
+            Text(
+              vinto ? tr('Vinto') : t.come,
+              maxLines: 3,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: vinto ? kOro : kSmorto, fontSize: 12, height: 1.2),
             ),
           ]),
         ),
@@ -213,19 +256,15 @@ class _Tessera extends StatelessWidget {
         onTap: () => mostraPremio(context, p, x),
         child: Container(
           padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color: const Color(0xFF17132E),
-            border: Border.all(color: vinto ? x.colore.withValues(alpha: .7) : const Color(0xFF3A3268)),
-          ),
+          decoration: tecaPremio(vinto, x.colore),
           child: Column(children: [
             Expanded(
               child: Stack(alignment: Alignment.center, children: [
                 ImmaginePremio(x: x, vinto: vinto, dimensione: 86),
-                if (!vinto) const Icon(Icons.lock_outline, color: kSmorto, size: 20),
+                Positioned(bottom: 0, right: 0, child: _SigilloPremio(vinto)),
               ]),
             ),
-            Text(x.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: vinto ? kTesto : kSmorto, fontSize: 12.5)),
+            Text(x.nome, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: TextStyle(color: vinto ? kOroChiaro : kTesto, fontWeight: FontWeight.w700, fontSize: 13)),
             const SizedBox(height: 4),
             if (vinto)
               FittedBox(fit: BoxFit.scaleDown, child: Text(x.raritaNome, maxLines: 1, style: TextStyle(color: x.colore, fontSize: Scala.minima, fontWeight: FontWeight.w700)))
@@ -234,7 +273,7 @@ class _Tessera extends StatelessWidget {
                 borderRadius: BorderRadius.circular(9),
                 child: LinearProgressIndicator(
                   value: x.avanzamento(p),
-                  minHeight: 5,
+                  minHeight: 4,
                   backgroundColor: const Color(0xFF2A2450),
                   color: x.colore,
                 ),
@@ -259,7 +298,7 @@ void mostraPremio(BuildContext context, Progressi p, PremioStudio x) {
         raggio: 22,
         padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
         child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ImmaginePremio(x: x, vinto: vinto, dimensione: 170),
+          LustroPremio(attivo: vinto, colore: x.colore, child: ImmaginePremio(x: x, vinto: vinto, dimensione: 170)),
           const SizedBox(height: 8),
           Text(x.nome, textAlign: TextAlign.center, style: serif(24)),
           const SizedBox(height: 4),
@@ -292,12 +331,12 @@ class _TicketMondialiState extends State<_TicketMondiali> {
   Widget build(BuildContext context) {
     if (!widget.gioco.account.registrato) return InvitoAccount(widget.gioco, tr('Accedi per vedere i tuoi ticket mondiali.'));
     return FutureBuilder(future: carica, builder: (context, snap) {
-      if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+      if (snap.connectionState != ConnectionState.done) return const Scheletro();
       final dati = snap.data?.$1;
-      if (dati == null) return ErroreCaricamento(snap.data?.$2 ?? tr('Impossibile caricare i ticket mondiali.'), riprova: () => setState(() { carica = widget.gioco.account.acc('collezione-mondiale'); }));
+      if (dati == null) return ErrorePagina(snap.data?.$2 ?? tr('Impossibile caricare i ticket mondiali.'), riprova: () => setState(() { carica = widget.gioco.account.acc('collezione-mondiale'); }));
       final tickets = (dati['biglietti'] as List? ?? const []).whereType<Map>();
       return ListView(padding: const EdgeInsets.all(16), children: [
-        if (tickets.isEmpty) Pannello(child: Text(tr('Vinci la finale del circuito per conquistare il tuo primo ticket mondiale.'))),
+        if (tickets.isEmpty) StatoVuoto.informativo(arte: 'trofei', frase: tr('Vinci la finale del circuito per conquistare il tuo primo ticket mondiale.')),
         for (final t in tickets) Pannello(child: ExpansionTile(
           leading: const Icon(Icons.workspace_premium, color:kOroChiaro),
           title: Text(tr('Ticket mondiale · {nome}', {'nome': t['nome']}),style:serif(18)),

@@ -4986,10 +4986,17 @@ export class Utenti extends DurableObject {
       return J({ ok: true, inviti: out });
     }
     if (p === "duello-rifiuta") {
-      const c = String(b.codice || "").replace(/\D/g, "").slice(0, 4), d = await st.get("dl:" + c);
-      if (d && d.invitato === s.id && !d.b) { d.rifiutato = true; await st.put("dl:" + c, d); }
-      await st.put("dinv:" + s.id, ((await st.get("dinv:" + s.id)) || []).filter((x) => x.codice !== c));
-      return J({ ok: true });
+      const c = String(b.codice || "").replace(/\D/g, "").slice(0, 4);
+      return st.transaction(async txn => {
+        const d = await txn.get("dl:" + c);
+        if (d && d.invitato === s.id && !d.b && !d.rifiutato) {
+          d.rifiutato = true;
+          await txn.put("dl:" + c, d);
+        }
+        const key = "dinv:" + s.id;
+        await txn.put(key, ((await txn.get(key)) || []).filter(x => x.codice !== c));
+        return J({ ok: true });
+      });
     }
     if (p === "duello-entra") {
       const progressi = s.ospite ? { solo: Array(10), vittorie: 10 } : await percorsoUtente(st, s.id);
@@ -5167,7 +5174,9 @@ export class Utenti extends DurableObject {
         io = { id: s.id, nick: s.u.nick, squadra: a <= bb ? "A" : "B", punti: 0 };
         sa.giocatori.push(io);
       }
-      if (!io) return J({ errore: "Non sei in questa stanza." }, 403);
+      // Dopo l'abbandono il profilo resta nel tabellone ma non partecipa più.
+      // Solo l'assenza per timeout è reversibile alla richiesta successiva.
+      if (!io || io.uscito) return J({ errore: "Non sei in questa stanza." }, 403);
       // Presenze (01/12): chi esce a partita iniziata o non dà notizie da 45 secondi (app chiusa) è «uscito»:
       // i round non lo aspettano più e, se resta una sola squadra o un solo giocatore, la partita finisce subito.
       // In sala d'attesa chi sparisce da 60 secondi viene tolto dalla stanza.
@@ -5196,7 +5205,14 @@ export class Utenti extends DurableObject {
         if (sa.modo === "battaglia" && sa.giocatori.length < 3) return J({ errore: "La battaglia si gioca da 3 a 10 giocatori." }, 400);
         if (sa.round < 0) { sa.round = 0; sa.inizio = Date.now() + 3000; }
       }
-      if (p === "stanza-mossa" && sa.round >= 0 && !sa.finito && this.mossaDelRound(sa, b)) {
+      // I client aggiornati identificano il round. Una notifica tardiva non
+      // deve trasferire il record (o una resa) all'enigma successivo.
+      const adesso = Date.now();
+      if (p === "stanza-mossa" && sa.round >= 0 && !sa.finito &&
+          adesso >= sa.inizio && adesso < sa.inizio + 120000 &&
+          (b.round === undefined || b.round === sa.round) &&
+          (b.enigma === undefined || b.enigma === sa.enigmi[sa.round]) &&
+          !sa.mosse[sa.round]?.[s.id]?.risolta && !sa.mosse[sa.round]?.[s.id]?.arreso) {
         const m = (sa.mosse[sa.round] = sa.mosse[sa.round] || {});
         const x = m[s.id] || { best: 0, risolta: false, arreso: false, ms: 0 };
         // QA 7/12 (PR 73): «risolta» conta per le monete solo se la parola mandata è la risposta giusta
@@ -5475,15 +5491,42 @@ export class Utenti extends DurableObject {
           if (gara?.a.id===s.id && gara.b?.rivale && !gara.vincitore && ora-gara.t<3600000)
             return J({ok:true, duello:this.vistaDuello(gara,s.id)});
         }
-        const elo = (await txn.get("de:" + s.id)) || EcoC.RATING_INIZIALE;
-        let coda = ((await txn.get(kc)) || []).filter((x) => ora - x.t < 40000 && x.id !== s.id);
         if (p === "duello-annulla") {
+          // Come duello-entra, verifica e modifica il duello in una sola transazione.
+          // Il codice può essere riutilizzato dopo un'ora.
+          if (b.codice != null) {
+            const codice = String(b.codice);
+            if (!/^\d{4}$/.test(codice)) return J({ ok: true });
+            const d = await txn.get("dl:" + codice);
+            if (!d || ora - d.t > 3600000 || (b.creato != null && b.creato !== d.t)) return J({ ok: true });
+            if (d.invitato) {
+              if (d.a.id !== s.id) return J({ errore: "Non sei il mittente di questo invito." }, 403);
+              if (d.b) return J({ ok: true, duello: this.vistaDuello(d, s.id) });
+              if (!d.rifiutato && !d.vincitore) {
+                // I vecchi client riconoscono solo rifiutato.
+                await txn.put("dl:" + codice, { ...d, rifiutato: true, annullato: true });
+                // Consenti una nuova proposta senza riaprire il codice annullato.
+                if (d.origine) {
+                  const precedente = await txn.get("dl:" + d.origine);
+                  if (precedente?.ritorno === codice) {
+                    delete precedente.ritorno;
+                    await txn.put("dl:" + d.origine, precedente);
+                  }
+                }
+                const key = "dinv:" + d.invitato;
+                await txn.put(key, ((await txn.get(key)) || []).filter(x => x.codice !== codice));
+              }
+              return J({ ok: true });
+            }
+          }
           for (const key of ["dq", "dqc"]) {
             const lista = await txn.get(key) || [];
             await txn.put(key, lista.filter(x => ora-x.t < 40000 && (x.id !== s.id || b.codice && x.codice !== b.codice)));
           }
           return J({ ok: true });
         }
+        const elo = (await txn.get("de:" + s.id)) || EcoC.RATING_INIZIALE;
+        let coda = ((await txn.get(kc)) || []).filter((x) => ora - x.t < 40000 && x.id !== s.id);
         const risolti = async uid => {
           if (!classica) return [];
           const p = await txn.get("percorso:"+uid);
@@ -5601,7 +5644,10 @@ export class Utenti extends DurableObject {
     const v2 = enigmiV2.get(d.enigma), dati = v2 && inLingua(v2, io.lingua || "it");
     return { ...(dati ? { enigmaDati: { id: dati.id, parola: dati.parola, forme: dati.forme || [], indizi: dati.indizi, difficolta: dati.difficolta, portata: "internazionale", autore: "aehtra", ...(dati.spiegazioni ? { spiegazioni: dati.spiegazioni } : {}) } } : {}), ...(d.serie && lui ? { serie: {
       io: d.serie[io.id] || 0, rivale: d.serie[lui.id] || 0,
-    } } : {}), rivincitaDisponibile: !!(lui && !lui.bot && !Ospiti.eOspite(lui.id) && !Ospiti.eOspite(mio)), ospite: Ospiti.eOspite(mio), creato: d.t, codice: d.codice, enigma: d.enigma, iniziato: !!d.b, vincitore: d.vincitore || "", motivo: d.motivo || "", rifiutato: !!d.rifiutato, invitato: d.invitatoNick || "", io: { nick: io.nick, best: io.best || 0, tent: io.tent || 0, risolta: !!io.risolta },
+    } } : {}), rivincitaDisponibile: !!(lui && !lui.bot && !Ospiti.eOspite(lui.id) && !Ospiti.eOspite(mio)), ospite: Ospiti.eOspite(mio), creato: d.t, codice: d.codice, enigma: d.enigma, iniziato: !!d.b, vincitore: d.vincitore || "", motivo: d.motivo || "", rifiutato: !!d.rifiutato, invitato: d.invitatoNick || "", io: { nick: io.nick, best: io.best || 0, tent: io.tent || 0, risolta: !!io.risolta,
+        ...(Number.isFinite(io.ratingPrima) && Number.isFinite(io.ratingDopo)
+          ? { ratingPrima: io.ratingPrima, ratingDopo: io.ratingDopo } : {}) },
+      ...(d.annullato ? { annullato: true } : {}),
       avversario: lui ? { nick: lui.nick, best: lui.best || 0, tent: lui.tent || 0, risolta: !!lui.risolta, arreso: !!lui.arreso } : null };
   }
   async regalo(id, r) {
@@ -5778,7 +5824,12 @@ export class Utenti extends DurableObject {
       const somma = (sq) => sa.giocatori.filter((g) => g.squadra === sq).reduce((t, g) => t + valore(g), 0);
       const A = Math.round(somma("A")), B = Math.round(somma("B"));
       esito.A = A; esito.B = B; esito.vince = A === B ? "-" : A > B ? "A" : "B";
-      for (const g of sa.giocatori) { if (g.squadra === esito.vince) g.punti += 1; esito.righe.push({ nick: g.nick, squadra: g.squadra, valore: Math.round(valore(g)) }); }
+      for (const g of sa.giocatori) {
+        if (g.squadra === esito.vince) g.punti += 1;
+        const contributo = valore(g);
+        // Il totale arrotonda la somma. Conserva anche il contributo originale per il dettaglio.
+        esito.righe.push({ nick: g.nick, squadra: g.squadra, valore: Math.round(contributo), contributo });
+      }
     } else {
       // 18/12: pari merito. Chi ha la stessa affinità (o lo stesso tempo di soluzione) prende gli stessi punti,
       // quelli della posizione migliore (es. due al 75%: 10 e 10, poi il terzo prende 6), non più in base all'elenco.
@@ -5865,25 +5916,35 @@ export class Utenti extends DurableObject {
     if (Ospiti.eOspite(d.a.id) || Ospiti.eOspite(d.b.id)) return; // gli ospiti non hanno rating
     if (d.nonVerificata) return; // vittoria non verificata: il rating classificato non cambia
     const st = this.ctx.storage, perdenteId = d.a.id === vincitoreId ? d.b.id : d.a.id;
+    // Il riepilogo conserva il rating di questo duello anche alla riapertura.
+    const vincente = d.a.id === vincitoreId ? d.a : d.b;
+    const perdente = vincente === d.a ? d.b : d.a;
     const rv = (await st.get("de:" + vincitoreId)) || 1000, rp = (await st.get("de:" + perdenteId)) || 1000;
     if (!(await EcoU.scrittureAttive(st))) {
       // come prima (K = 32) finché l'economia sul server non è attiva
       const atteso = 1 / (1 + Math.pow(10, (rp - rv) / 400)), delta = Math.round(32 * (1 - atteso));
       await st.put("de:" + vincitoreId, rv + delta); await st.put("de:" + perdenteId, Math.max(100, rp - delta));
+      Object.assign(vincente, { ratingPrima: rv, ratingDopo: rv + delta });
+      Object.assign(perdente, { ratingPrima: rp, ratingDopo: Math.max(100, rp - delta) });
       d.eloDelta = delta;
       return;
     }
     // rating classificata nel registro: K = 32 nei primi 10 duelli classificati, poi 20; una sola volta per duello (chiave unica)
     const ora = this.adesso(), rif = "duello:" + d.codice + ":" + d.t;
-    await st.transaction(async (txn) => {
+    const esito = await st.transaction(async (txn) => {
       const ev = await EcoL.assicuraTxn(txn, vincitoreId, ora), ep = await EcoL.assicuraTxn(txn, perdenteId, ora);
       const r = EcoC.nuovoRating(ev.rating, ep.rating, ev.duelliClass || 0, ep.duelliClass || 0);
       const m1 = await EcoL.muoviTxn(txn, vincitoreId, { chiave: "rt:" + vincitoreId + ":" + rif, tipo: "duello-classificato", ratingA: r.vincitore, rif }, ora);
       if (m1.duplicato) return; // duello già registrato
       await EcoL.muoviTxn(txn, perdenteId, { chiave: "rt:" + perdenteId + ":" + rif, tipo: "duello-classificato", ratingA: r.perdente, rif }, ora);
       await txn.put("de:" + vincitoreId, r.vincitore); await txn.put("de:" + perdenteId, r.perdente); // la classifica «duelli» resta allineata
-      d.eloDelta = r.deltaVincitore;
+      return { primaV: ev.rating, primaP: ep.rating, r };
     });
+    if (esito) {
+      Object.assign(vincente, { ratingPrima: esito.primaV, ratingDopo: esito.r.vincitore });
+      Object.assign(perdente, { ratingPrima: esito.primaP, ratingDopo: esito.r.perdente });
+      d.eloDelta = esito.r.deltaVincitore;
+    }
   }
   // ================= CLUB (dicembre 2026): obiettivi, capo, livello, leghe, guerre, missioni, negozio e altro =================
   clubNorm(c) {

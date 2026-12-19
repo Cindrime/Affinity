@@ -10,10 +10,8 @@ import 'qualita_vfx.dart';
 /// l'orologio è fermo del tutto. Numeri regolabili dal server: interruttore «Animazioni leggere»
 /// (`funzioni.animazioni_leggere`) e regole `grafica.fps_ambiente` e `grafica.riposo_secondi`.
 ///
-/// Prima ognuna aveva il suo AnimationController e si ridisegnava a ogni fotogramma dello schermo:
-/// sugli iPhone ProMotion sono 120 volte al secondo, e il telefono scaldava. Adesso battono tutte insieme
-/// a 30 fotogrammi al secondo (60 con grafica Ultra o Cinematic), e si fermano del tutto quando l'app
-/// non è in primo piano.
+/// Dopo tre secondi di lettura basta un battito lento. Un video da solo non richiede
+/// fotogrammi Dart, ma ha comunque bisogno della scadenza per il riposo.
 ///
 /// Si fermano anche dopo [riposo] senza tocchi (il telefono sul tavolo o un giocatore che pensa):
 /// ripartono al primo tocco, dal punto in cui si erano fermate.
@@ -23,7 +21,22 @@ class Ritmo with WidgetsBindingObserver {
   static final _ascoltatori = <VoidCallback>[];
   static final _orologio = Stopwatch()..start();
   static final _daUltimoTocco = Stopwatch()..start();
-  static Timer? _timer;
+  static Timer? _timer, _scadenzaVideo;
+  static int _video = 0;
+  static bool _lettura = false;
+
+  /// I lettori nativi disegnano in autonomia. Quando sono gli unici attivi
+  /// usiamo una singola scadenza, senza inserire callback vuote nel ciclo.
+  static void registraVideo() {
+    _video++;
+    _aggiorna();
+  }
+
+  static void rimuoviVideo() {
+    assert(_video > 0);
+    _video--;
+    _aggiorna();
+  }
   static int _fpsAttivi = 0;
   static bool _inPrimoPiano = true, _pronto = false, _aRiposo = false;
   static int _fpsBase = 20;
@@ -62,7 +75,8 @@ class Ritmo with WidgetsBindingObserver {
     for (final f in _alTocco) {
       f();
     }
-    if (_aRiposo) {
+    if (_aRiposo || _lettura || _scadenzaVideo != null) {
+      _lettura = false;
       _aRiposo = false;
       _aggiorna();
     }
@@ -89,6 +103,8 @@ class Ritmo with WidgetsBindingObserver {
     if (!_pronto) {
       _pronto = true;
       WidgetsBinding.instance.addObserver(_io);
+      final stato = WidgetsBinding.instance.lifecycleState;
+      _inPrimoPiano = stato == null || stato == AppLifecycleState.resumed;
       GraficaVfx.qualita.addListener(_aggiorna);
     }
     // «Riduci movimento» di iOS: le animazioni d'ambiente restano ferme (cielo, orbe, ritratti, cornici)
@@ -98,7 +114,13 @@ class Ritmo with WidgetsBindingObserver {
     final eco = GraficaVfx.qualita.value == QualitaVfx.eco;
     sveglio.value = _inPrimoPiano && !_aRiposo && !ridotto && !eco;
     final serve = _ascoltatori.isNotEmpty && sveglio.value;
-    if (!serve || _fpsAttivi != fps) {
+    _scadenzaVideo?.cancel();
+    _scadenzaVideo = null;
+    if (!serve && _video > 0 && sveglio.value) {
+      _scadenzaVideo = Timer(riposo - senzaTocchi, _dormi);
+    }
+    final obiettivo = _lettura ? fps.clamp(1, 10) : fps;
+    if (!serve || _fpsAttivi != obiettivo) {
       _timer?.cancel();
       _timer = null;
     }
@@ -109,18 +131,24 @@ class Ritmo with WidgetsBindingObserver {
       _orologio.stop();
     }
     if (serve && _timer == null) {
-      _fpsAttivi = fps;
+      _fpsAttivi = obiettivo;
       _timer = Timer.periodic(Duration(microseconds: 1000000 ~/ _fpsAttivi), (_) {
-        if (_daUltimoTocco.elapsed > riposo) {
-          _aRiposo = true;
+        final pausa = senzaTocchi;
+        if (pausa >= riposo) return _dormi();
+        if (!_lettura && pausa >= const Duration(seconds: 3)) {
+          _lettura = true;
           _aggiorna();
-          return;
         }
         for (final f in List.of(_ascoltatori)) {
           f();
         }
       });
     }
+  }
+
+  static void _dormi() {
+    _aRiposo = true;
+    _aggiorna();
   }
 
   @override
@@ -131,6 +159,7 @@ class Ritmo with WidgetsBindingObserver {
     _inPrimoPiano = stato == AppLifecycleState.resumed;
     // chi riapre l'app la ritrova animata, anche senza toccare
     if (_inPrimoPiano) _daUltimoTocco.reset();
+    _lettura = false;
     _aRiposo = false;
     _aggiorna();
   }

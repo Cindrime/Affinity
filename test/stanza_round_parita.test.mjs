@@ -58,7 +58,9 @@ test("Le rese in ritardo del round prima non chiudono un enigma che nessuno ha v
   let st = (await chiama(0, "stato")).j.stanza;
   assert.equal(st.round, 1);
   await avanti(7000);
-  for (const i of [0, 1, 2]) await chiama(i, "mossa", { best: 30, arreso: true });
+  // 19/12: con il ramo di Codex vince la sua regola (resa senza round accettata subito); le app
+  // mandano sempre il round, quindi la resa tardiva del round 1 arriva con round 0 e va scartata.
+  for (const i of [0, 1, 2]) await chiama(i, "mossa", { round: 0, best: 30, arreso: true });
   st = (await chiama(0, "stato")).j.stanza;
   assert.equal(st.round, 1, "l'enigma 2 resta in gioco");
   assert.equal(st.esiti.length, 1);

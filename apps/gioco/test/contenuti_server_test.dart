@@ -130,6 +130,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.byKey(const ValueKey('home-oggi')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Torneo di Natale'), findsOneWidget);
     if (fare) await expectLater(find.byType(MaterialApp), matchesGoldenFile('foto_contenuti/1_home_avviso.png'));
     // la pagina come la vede il giocatore

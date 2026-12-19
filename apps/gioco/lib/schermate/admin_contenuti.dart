@@ -1,3 +1,4 @@
+import '../widget/fascia_studio.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -42,12 +43,21 @@ class _ContenutiAdminState extends State<ContenutiAdmin> {
       _regole = widget.regoleProva;
       return;
     }
+    if (_errore != null) setState(() => _errore = null);
     final (j, e) = await postAdmin(g, 'aspetto', {}, secondi: 20);
     if (!mounted) return;
     final m = j?['manifesto'];
+    // Un fallimento di rete non equivale a un manifesto vuoto. Evitare di
+    // offrire i valori di base come se fossero quelli attualmente pubblicati.
+    if (e != null || m is! Map || (m['regole'] != null && m['regole'] is! Map)) {
+      setState(() {
+        _errore = e ?? 'Impossibile leggere le impostazioni pubblicate.';
+        _regole = null;
+      });
+      return;
+    }
     setState(() {
-      _errore = e;
-      _regole = m is Map ? Map<String, dynamic>.from(m['regole'] as Map? ?? {}) : {};
+      _regole = Map<String, dynamic>.from(m['regole'] as Map? ?? {});
     });
     // il pannello stesso vede subito le modifiche (anteprima nella Home dell'admin)
     await AspettoRemoto.aggiorna();
@@ -60,18 +70,22 @@ class _ContenutiAdminState extends State<ContenutiAdmin> {
 
   Future<void> _apri(Widget pagina) async {
     final cambiato = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => pagina));
-    if (cambiato == true) await _leggi();
+    if (mounted && cambiato == true) await _leggi();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_regole == null) return const Center(child: CircularProgressIndicator());
+    if (_errore != null) {
+      return ListView(padding: const EdgeInsets.all(14), children: [
+        ErroreCaricamento(_errore!, riprova: _leggi),
+      ]);
+    }
+    if (_regole == null) return const Center(child: AttesaCeleste(lato: 36, colore: kOro));
     final avvisi = _con('avviso.'), pagine = _con('pagina.');
     return DefaultTabController(
       length: 4,
       child: Column(children: [
         const TabBar(isScrollable: true, tabs: [Tab(text: 'Avvisi'), Tab(text: 'Pagine'), Tab(text: 'Ordine'), Tab(text: 'Prezzi e premi')]),
-        if (_errore != null) Padding(padding: const EdgeInsets.all(8), child: Text(_errore!, style: const TextStyle(color: Colors.redAccent))),
         Expanded(
           child: TabBarView(children: [
             _elenco(
@@ -250,7 +264,7 @@ class _EditorAvvisoState extends State<_EditorAvviso> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.id == null ? 'Nuovo avviso' : 'Modifica avviso'), actions: [
+        appBar: AppBar(flexibleSpace: const FasciaStudio('atlante'),title: Text(widget.id == null ? 'Nuovo avviso' : 'Modifica avviso', style: serif(20, spacing: .025)), actions: [
           if (widget.id != null)
             IconButton(
               tooltip: 'Elimina',
@@ -260,7 +274,7 @@ class _EditorAvvisoState extends State<_EditorAvviso> {
               },
             ),
         ]),
-        body: ListView(padding: const EdgeInsets.all(16), children: [
+        body: ListView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.all(16), children: [
           // anteprima com'è nella Home
           Pannello(child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(padding: const EdgeInsets.only(right: 12), child: Icon(ContenutiServer.icona(_icona), color: kOroChiaro, size: 26)),
@@ -398,7 +412,7 @@ class _EditorPaginaState extends State<_EditorPagina> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.id == null ? 'Nuova pagina' : 'Modifica pagina'), actions: [
+        appBar: AppBar(flexibleSpace: const FasciaStudio('atlante'),title: Text(widget.id == null ? 'Nuova pagina' : 'Modifica pagina', style: serif(20, spacing: .025)), actions: [
           if (widget.id != null)
             IconButton(
               tooltip: 'Elimina',
@@ -408,7 +422,7 @@ class _EditorPaginaState extends State<_EditorPagina> {
               },
             ),
         ]),
-        body: ListView(padding: const EdgeInsets.all(16), children: [
+        body: ListView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.all(16), children: [
           CampoLingue(gioco: widget.gioco, etichetta: 'Titolo della pagina', campo: 'titolo', valori: _titolo, max: 60),
           const SizedBox(height: 8),
           for (var i = 0; i < _blocchi.length; i++) _editor(i),
@@ -477,12 +491,16 @@ class _OrdineState extends State<_Ordine> {
   }
 
   Future<void> _salva() async {
+    if (_salvo) return;
     setState(() => _salvo = true);
-    final a = await _salvaRegola(context, widget.gioco, 'ordine.$_sezione', _ordine, null, null);
-    final b = a && mounted && await _salvaRegola(context, widget.gioco, 'nascosti.$_sezione', _nascosti.toList(), null, null);
+    final sezione = _sezione;
+    final ordine = List<String>.of(_ordine);
+    final nascosti = _nascosti.toList();
+    final a = await _salvaRegola(context, widget.gioco, 'ordine.$sezione', ordine, null, null);
+    final b = a && mounted && await _salvaRegola(context, widget.gioco, 'nascosti.$sezione', nascosti, null, null);
     if (!mounted) return;
-    setState(() => _salvo = false);
     if (b) await widget.salvato();
+    if (mounted) setState(() => _salvo = false);
   }
 
   @override
@@ -496,7 +514,7 @@ class _OrdineState extends State<_Ordine> {
           isExpanded: true,
           decoration: const InputDecoration(labelText: 'Quale parte del gioco', border: OutlineInputBorder()),
           items: [for (final e in sezioniOrdinabili.entries) DropdownMenuItem(value: e.key, child: Text(e.value.$1, overflow: TextOverflow.ellipsis))],
-          onChanged: (v) => setState(() {
+          onChanged: _salvo ? null : (v) => setState(() {
             _sezione = v ?? _sezione;
             _carica();
           }),
@@ -510,6 +528,7 @@ class _OrdineState extends State<_Ordine> {
         child: ReorderableListView(
           buildDefaultDragHandles: true,
           onReorder: (da, a) => setState(() {
+            if (_salvo) return;
             final x = _ordine.removeAt(da);
             _ordine.insert(a > da ? a - 1 : a, x);
           }),
@@ -520,7 +539,7 @@ class _OrdineState extends State<_Ordine> {
                 value: !_nascosti.contains(k),
                 title: Text(nomi[k] ?? k),
                 controlAffinity: ListTileControlAffinity.leading,
-                onChanged: (v) => setState(() => v == true ? _nascosti.remove(k) : _nascosti.add(k)),
+                onChanged: _salvo ? null : (v) => setState(() => v == true ? _nascosti.remove(k) : _nascosti.add(k)),
               ),
           ],
         ),
@@ -531,7 +550,7 @@ class _OrdineState extends State<_Ordine> {
           Expanded(child: FilledButton(onPressed: _salvo ? null : _salva, child: Text(_salvo ? 'Salvo…' : 'Salva questo ordine'))),
           const SizedBox(width: 8),
           OutlinedButton(
-            onPressed: () => setState(() {
+            onPressed: _salvo ? null : () => setState(() {
               _ordine = nomi.keys.toList();
               _nascosti = {};
             }),
@@ -620,8 +639,8 @@ class _PrezziState extends State<_Prezzi> {
     setState(() => _salvo = true);
     final ok = await _salvaRegola(context, widget.gioco, 'listino', listino, null, null);
     if (!mounted) return;
-    setState(() => _salvo = false);
     if (ok) await widget.salvato();
+    if (mounted) setState(() => _salvo = false);
   }
 
   Widget _riga(String chiave, String nome, int base) => Padding(
@@ -635,6 +654,7 @@ class _PrezziState extends State<_Prezzi> {
             width: 84,
             child: TextField(
               controller: _c[chiave],
+              enabled: !_salvo,
               keyboardType: TextInputType.number,
               textAlign: TextAlign.center,
               style: const TextStyle(color: kOroChiaro, fontWeight: FontWeight.w700, fontSize: 17),
@@ -664,7 +684,7 @@ class _PrezziState extends State<_Prezzi> {
           Expanded(child: FilledButton(onPressed: _salvo ? null : _salva, child: Text(_salvo ? 'Salvo…' : 'Salva prezzi e premi'))),
           const SizedBox(width: 8),
           OutlinedButton(
-            onPressed: () => setState(() {
+            onPressed: _salvo ? null : () => setState(() {
               for (final e in prezziBase.entries) {
                 _c['prezzi|${e.key}']!.text = '${e.value.$2}';
               }

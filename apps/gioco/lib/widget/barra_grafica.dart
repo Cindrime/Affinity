@@ -21,28 +21,14 @@ class BarraInferiore extends StatelessWidget {
 
   static const percorsoQuattro = 'assets/grafica/interfaccia/K12.png';
   static const percorsoCinque = 'assets/grafica/interfaccia/K13.png';
-  // misure delle immagini ritagliate (larghezza / altezza)
-  static const _rapportoQuattro = 892 / 186, _rapportoCinque = 1013 / 258;
+  static const _altezza = 74.0;
 
-  /// Altezza totale occupata dalla barra: serve alla pagina per lasciarle lo spazio sotto il contenuto.
-  static double altezza(BuildContext context, {required bool cinque}) {
-    final mq = MediaQuery.of(context);
-    return mq.size.width / (cinque ? _rapportoCinque : _rapportoQuattro) + mq.padding.bottom;
-  }
+  static double altezza(BuildContext context, {required bool cinque}) =>
+      _altezza + MediaQuery.paddingOf(context).bottom;
 
-  // Riquadri interni delle due targhe, misurati sui pixel delle immagini (pixel della targa / misura della targa).
-  // Ogni voce sta al centro del suo scomparto tra le stelline divisorie: così icona e cornice restano allineate
-  // su qualunque larghezza di schermo, perché tutto scala con la targa.
-  static const _altoQuattro = 64 / 186, _bassoQuattro = 152 / 186;
-  static const _scompartiQuattro = [58 / 892, 261 / 892, 446 / 892, 629 / 892, 836 / 892];
-  static const _altoCinque = 116 / 258, _bassoCinque = 212 / 258;
-  static const _scompartiCinque = [[60 / 1013, 257 / 1013], [257 / 1013, 395 / 1013], [622 / 1013, 754 / 1013], [754 / 1013, 952 / 1013]];
-  // cerchio del cammeo nella K13
-  static const _cammeo = Rect.fromLTRB(440 / 1013, 66 / 258, 575 / 1013, 198 / 258);
-
-  /// Solo l'icona, centrata nello scomparto: le scritte non ci stavano dentro la cornice (si leggono con VoiceOver).
-  /// La voce attiva usa l'icona dorata.
-  Widget _voce(VoceBarra v, double lato) => Semantics(
+  /// Lo spazio visivo segue il disegno della targa. L'area di tocco
+  /// rimane più ampia e il nome completo è disponibile anche con VoiceOver.
+  Widget _voce(VoceBarra v, bool cinque) => Semantics(
     button: true, selected: v.attiva, label: v.titolo, onTap: v.onTap,
     value: v.conteggio > 0 ? v.conteggio.toString() : null, excludeSemantics: true,
     child: Tooltip(
@@ -51,87 +37,113 @@ class BarraInferiore extends StatelessWidget {
         type: MaterialType.transparency,
         child: InkWell(
           onTap: v.onTap,
+          splashFactory: NoSplash.splashFactory,
+          highlightColor: const Color(0x38FFE6AC),
+          hoverColor: const Color(0x1DFFE6AC),
+          focusColor: const Color(0x40FFE6AC),
           borderRadius: BorderRadius.circular(14),
-          child: Stack(alignment: Alignment.center, children: [
-            Image.asset(v.attiva ? v.iconaAttiva : v.icona, width: lato, height: lato, fit: BoxFit.contain),
+          child: Padding(
+            padding: EdgeInsets.only(top: cinque ? 19 : 21, bottom: 5),
+            child: Stack(alignment: Alignment.center, children: [
+            if (v.attiva)
+              const Positioned.fill(child: DecoratedBox(
+                decoration: BoxDecoration(gradient: RadialGradient(
+                  radius: .55,
+                  colors: [Color(0x66F6AC4B), Color(0x00F6AC4B)],
+                )),
+              )),
+            Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Image.asset(v.attiva ? v.iconaAttiva : v.icona,
+                width: cinque ? 23 : 26, height: cinque ? 23 : 26,
+                fit: BoxFit.contain, filterQuality: FilterQuality.medium),
+              _titolo(v.titolo, oro: v.attiva),
+            ]),
             if (v.conteggio > 0)
               Positioned(top: 0, right: 0, child: Badge.count(count: v.conteggio, maxCount: 99,
                 backgroundColor: const Color(0xFFA01435), textColor: Colors.white)),
-          ]),
+          ])),
         ),
       ),
     ),
   );
 
+  Widget _titolo(String testo, {required bool oro}) => SizedBox(
+    height: 14,
+    child: FittedBox(fit: BoxFit.scaleDown, child: Text(testo,
+      maxLines: 1, softWrap: false,
+      style: TextStyle(
+        color: oro ? const Color(0xFFFFE6A6) : const Color(0xFFFAF5FF),
+        fontSize: 12, fontWeight: FontWeight.w800, height: 1,
+        shadows: const [
+          Shadow(color: Color(0xFF09041F), blurRadius: 4),
+          Shadow(color: Colors.black, blurRadius: 2, offset: Offset(0, 1)),
+        ],
+      ),
+    )),
+  );
+
+  Widget _cammeo() => Stack(alignment: Alignment.center, children: [
+    Positioned.fill(top: 3, bottom: 9, child: centro!),
+    Positioned(bottom: 11, child: IgnorePointer(child: ExcludeSemantics(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: const Color(0xFF211635),
+          borderRadius: BorderRadius.circular(9),
+          border: Border.all(color: const Color(0xFFDFB475), width: .8),
+        ),
+        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 5),
+          child: _titolo('Surrexi', oro: true)),
+      ),
+    ))),
+  ]);
+
   @override
   Widget build(BuildContext context) {
     final cinque = centro != null;
-    final rapporto = cinque ? _rapportoCinque : _rapportoQuattro;
-    final sotto = MediaQuery.of(context).padding.bottom;
-    // niente fondo scuro: sotto la targa si vede lo sfondo della pagina (la pagina lascia lo spazio con altezza())
+    final numero = voci.length + (cinque ? 1 : 0);
+    if (numero == 0) return const SizedBox.shrink();
+    final meta = voci.length ~/ 2;
     return Padding(
-        padding: EdgeInsets.only(bottom: sotto),
-        child: LayoutBuilder(builder: (context, c) {
-          if (voci.isEmpty) return const SizedBox.shrink();
-          final w = c.maxWidth;
-          final h = w / rapporto;
-          final alto = h * (cinque ? _altoCinque : _altoQuattro);
-          final basso = h * (cinque ? _bassoCinque : _bassoQuattro);
-          // scomparti [sinistra, destra] in frazioni della larghezza
-          final List<List<double>> scomparti;
-          if (cinque && voci.length == 4) {
-            scomparti = _scompartiCinque;
-          } else if (!cinque && voci.length == 4) {
-            scomparti = [for (var i = 0; i < 4; i++) [_scompartiQuattro[i], _scompartiQuattro[i + 1]]];
-          } else {
-            // numero di voci diverso: divide in parti uguali lo spazio interno della targa
-            final a = _scompartiQuattro.first, b = _scompartiQuattro.last, n = voci.isEmpty ? 1 : voci.length;
-            scomparti = [for (var i = 0; i < voci.length; i++) [a + (b - a) * i / n, a + (b - a) * (i + 1) / n]];
-          }
-          final larghezzaMin = scomparti.map((s) => (s[1] - s[0]) * w).reduce((x, y) => x < y ? x : y);
-          // icona grande quanto lo permette il riquadro (un po' di respiro sopra e sotto), mai oltre 40 punti
-          final lato = [(basso - alto) * .86, larghezzaMin * .7, 40.0].reduce((x, y) => x < y ? x : y);
-          // Estendi il tocco attorno all’icona senza spostare la grafica.
-          // I confini a metà fra i centri evitano che due voci si sovrappongano.
-          final centri = [for (final s in scomparti) (s.first + s.last) * w / 2];
-          double latoTocco(int i) {
-            final distanze = [
-              if (i > 0) centri[i] - centri[i - 1],
-              if (i + 1 < centri.length) centri[i + 1] - centri[i],
-              if (cinque) (centri[i] - _cammeo.center.dx * w).abs(),
-              2 * centri[i], 2 * (w - centri[i]),
-            ];
-            return distanze.reduce((a, b) => a < b ? a : b);
-          }
-          final altezzaTocco = (basso - alto).clamp(44.0, double.infinity);
-          final centroW = (_cammeo.width * w).clamp(44.0, double.infinity);
-          final centroH = (_cammeo.height * h).clamp(44.0, double.infinity);
-          Widget ordinata(double x, Widget child) => FocusTraversalOrder(
-            order: NumericFocusOrder(x),
-            child: Semantics(sortKey: OrdinalSortKey(x), child: child),
-          );
-          return SizedBox(
-            width: w, height: h,
-            child: FocusTraversalGroup(
-              policy: OrderedTraversalPolicy(),
-              child: Stack(children: [
-                Positioned.fill(child: Image.asset(cinque ? percorsoCinque : percorsoQuattro, fit: BoxFit.fill)),
-                for (var i = 0; i < voci.length; i++)
-                  Positioned(
-                    left: centri[i] - latoTocco(i) / 2, width: latoTocco(i),
-                    top: (alto + basso - altezzaTocco) / 2, height: altezzaTocco,
-                    child: ordinata(centri[i], _voce(voci[i], lato)),
-                  ),
-                if (cinque)
-                  Positioned(
-                    left: _cammeo.center.dx * w - centroW / 2, top: _cammeo.center.dy * h - centroH / 2,
-                    width: centroW, height: centroH,
-                    child: ordinata(_cammeo.center.dx * w, Center(child: centro)),
-                  ),
-              ]),
-            ),
-          );
-        }),
+      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: SizedBox(
+            height: _altezza,
+            child: Stack(clipBehavior: Clip.none, children: [
+              // Solo la stella della K13 sporge sopra la barra. I controlli
+              // restano nei 74 punti riservati, fuori dall'area di sistema.
+              Positioned(left: 0, right: 0, top: cinque ? -16 : 0, bottom: 0,
+                child: Image.asset(cinque ? percorsoCinque : percorsoQuattro,
+                  fit: BoxFit.fill, filterQuality: FilterQuality.medium,
+                  excludeFromSemantics: true)),
+              Positioned.fill(child: FractionallySizedBox(
+                widthFactor: .90,
+                child: FocusTraversalGroup(
+                  policy: OrderedTraversalPolicy(),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    // Segui i divisori dorati sui due lati del cammeo.
+                    for (var i = 0; i < numero; i++)
+                      Expanded(
+                        flex: !cinque ? 1 : i == meta ? 22 : (i == 0 || i == numero - 1) ? 21 : 18,
+                        child: FocusTraversalOrder(
+                          order: NumericFocusOrder(i.toDouble()),
+                          child: Semantics(
+                            sortKey: OrdinalSortKey(i.toDouble()),
+                            child: cinque && i == meta
+                                ? _cammeo()
+                                : _voce(voci[cinque && i > meta ? i - 1 : i], cinque),
+                          ),
+                        ),
+                      ),
+                  ]),
+                ),
+              )),
+            ]),
+          ),
+        ),
+      ),
     );
   }
 }

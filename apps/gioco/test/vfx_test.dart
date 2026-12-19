@@ -123,6 +123,22 @@ void main() {
     await tester.pumpWidget(scena(parole));
     expect([for (final t in visibili) tester.getTopLeft(find.text(t.parola))], posti);
   });
+  testWidgets('Primo colpo: una sola lettura della soluzione anche su schermi piccoli', (tester) async {
+    for (final larghezza in [288.0, 398.0]) {
+      await tester.pumpWidget(MaterialApp(home: Scaffold(
+        body: SizedBox(width: larghezza, child: RiquadroAffinita(
+          diametro: larghezza < 300 ? 96 : 168,
+          tentativi: const [Tentativo('spiaggia', 100, 1)],
+          risolta: true, impulso: 1,
+          orbe: const Text('spiaggia'),
+        )),
+      )));
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.text('spiaggia'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('Le parole ai lati non invadono la percentuale', (tester) async {
     const simbolo = ValueKey('percentuale');
     await tester.pumpWidget(const MaterialApp(

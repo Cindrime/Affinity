@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../servizi/effetti.dart';
+import '../servizi/qualita_vfx.dart';
 import '../servizi/sonoro_sblocco.dart';
 import '../tema.dart';
 import '../widget/orbi.dart';
@@ -15,9 +17,10 @@ double faseOrbita(double t, double inizio, double fine) {
   return u * u * (3 - 2 * u);
 }
 
-// Il pozzo successivo lascia l'orbita solo dopo l'accensione del precedente.
+// Il satellite successivo lascia l'orbita solo dopo l'accensione del precedente.
 double _partenza(int g) => 6.85 + 1.55 * g;
-double _rinascita(double t, int g) => faseOrbita(t, _partenza(g) + .89, _partenza(g) + 1.52);
+double _rinascita(double t, int g) =>
+    faseOrbita(t, _partenza(g) + .89, _partenza(g) + 1.52);
 
 /// L'orologio appartiene alla Home. Nessuna rotta intermedia né fotogramma video.
 class SbloccoClassificata extends StatefulWidget {
@@ -25,14 +28,19 @@ class SbloccoClassificata extends StatefulWidget {
   final ValueChanged<String> concludi;
   final Widget Function(BuildContext, double?, VoidCallback) builder;
   const SbloccoClassificata(
-      {super.key, required this.percorso, required this.concludi, required this.builder});
+      {super.key,
+      required this.percorso,
+      required this.concludi,
+      required this.builder});
   @override
   State<SbloccoClassificata> createState() => _StatoClassificata();
 }
 
 class _StatoClassificata extends State<SbloccoClassificata>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  late final _tempo = AnimationController(vsync: this, duration: _durata)..addStatusListener(_stato);
+  late final _tempo = AnimationController(vsync: this, duration: _durata)
+    ..addListener(_aptica)
+    ..addStatusListener(_stato);
   late final _sonoro = SonoroSblocco(_tempo, 'orbite_classificata.mp3');
   bool _iniziata = false, _visibile = true;
 
@@ -42,6 +50,25 @@ class _StatoClassificata extends State<SbloccoClassificata>
     WidgetsBinding.instance.addObserver(this);
     final stato = WidgetsBinding.instance.lifecycleState;
     _visibile = stato == null || stato == AppLifecycleState.resumed;
+  }
+
+  // Segui la partitura anche in pausa. Nessun timer pendente dopo un salto
+  // e nessuna raffica di impulsi se il dispositivo perde fotogrammi.
+  double _precedente = 0;
+  void _aptica() {
+    final t = _tempo.value * _durata.inSeconds;
+    final prima = _precedente;
+    _precedente = t;
+    if (!_tempo.isAnimating || !_visibile || t <= prima || t - prima > .25)
+      return;
+    for (final (istante, forza) in const [
+      (8.37, 1),
+      (9.92, 1),
+      (11.47, 2),
+      (12.39, 3)
+    ]) {
+      if (prima < istante && t >= istante) Effetti.vibra(forza);
+    }
   }
 
   void _stato(AnimationStatus stato) {
@@ -55,11 +82,14 @@ class _StatoClassificata extends State<SbloccoClassificata>
 
   void _allinea() {
     if (widget.percorso == null || _tempo.isCompleted) return;
-    if (MediaQuery.disableAnimationsOf(context) || MediaQuery.accessibleNavigationOf(context)) {
+    if (MediaQuery.disableAnimationsOf(context) ||
+        MediaQuery.accessibleNavigationOf(context)) {
       _tempo.value = 1;
       return;
     }
-    final attiva = _visibile && TickerMode.valuesOf(context).enabled && ModalRoute.isCurrentOf(context) != false;
+    final attiva = _visibile &&
+        TickerMode.valuesOf(context).enabled &&
+        ModalRoute.isCurrentOf(context) != false;
     if (attiva && !_tempo.isAnimating) {
       _tempo.forward();
       if (!_iniziata) {
@@ -80,6 +110,7 @@ class _StatoClassificata extends State<SbloccoClassificata>
     if (old.percorso != widget.percorso) {
       _sonoro.termina();
       _tempo.reset();
+      _precedente = 0;
       _iniziata = false;
       _allinea();
     }
@@ -110,9 +141,13 @@ class _StatoClassificata extends State<SbloccoClassificata>
       animation: _tempo,
       builder: (context, _) {
         final percorso = widget.percorso;
-        return widget.builder(context,
-            percorso == null ? null : _tempo.value * _durata.inSeconds, () {
-          if (mounted && percorso != null && widget.percorso == percorso && !_tempo.isCompleted) {
+        return widget.builder(
+            context, percorso == null ? null : _tempo.value * _durata.inSeconds,
+            () {
+          if (mounted &&
+              percorso != null &&
+              widget.percorso == percorso &&
+              !_tempo.isCompleted) {
             _tempo.value = 1;
           }
         });
@@ -154,12 +189,18 @@ class OrbeInFormazione extends StatelessWidget {
                   colore: medaglione != null ? null : colore,
                   trama: medaglione ?? kImgArte(scena))));
     }
-    final globo = MedaglioneHome(lato: 76, scena: scena, segno: segno, colore: colore, medaglione: medaglione);
+    final globo = MedaglioneHome(
+        lato: 76,
+        scena: scena,
+        segno: segno,
+        colore: colore,
+        medaglione: medaglione);
     if (t == null) return Center(child: globo);
     final locale = t - gruppo * .13;
     if (locale < 1.25) {
       final battito = math.sin(math.max(0, locale) / .64 * math.pi);
-      return Transform.scale(scale: 1 + .14 * battito * battito, child: Center(child: globo));
+      return Transform.scale(
+          scale: 1 + .14 * battito * battito, child: Center(child: globo));
     }
     final u = faseOrbita(locale, 1.25, 2.67);
     if (u == 1) return const SizedBox.shrink();
@@ -169,12 +210,14 @@ class OrbeInFormazione extends StatelessWidget {
             child: Stack(clipBehavior: Clip.none, children: [
               for (var i = 0; i < 6; i++)
                 Transform.translate(
-                    offset: Offset.fromDirection(_angolo(i), u * (31 + i % 3 * 6)),
+                    offset:
+                        Offset.fromDirection(_angolo(i), u * (31 + i % 3 * 6)),
                     child: Transform.rotate(
                         angle: u * (i.isEven ? .39 : -.45),
                         child: Opacity(
                             opacity: 1 - faseOrbita(u, .52, 1),
-                            child: ClipPath(clipper: _Spicchio(i), child: globo)))),
+                            child: ClipPath(
+                                clipper: _Spicchio(i), child: globo)))),
             ])));
   }
 }
@@ -189,7 +232,8 @@ class _Spicchio extends CustomClipper<Path> {
     final c = size.center(Offset.zero);
     return Path()
       ..moveTo(c.dx, c.dy)
-      ..arcTo(Rect.fromCircle(center: c, radius: size.width), _angolo(i) - _giro / 12, _giro / 6, false)
+      ..arcTo(Rect.fromCircle(center: c, radius: size.width),
+          _angolo(i) - _giro / 12, _giro / 6, false)
       ..close();
   }
 
@@ -200,163 +244,201 @@ class _Spicchio extends CustomClipper<Path> {
 // Il fuoco si posa sulla parola alla nota di arpa della partitura.
 double fuocoSulTitolo(double t) => faseOrbita(t, 12.39, 13.64);
 
-// Posizioni lette al paint dopo il layout. Font grandi, chip su due righe e
-// dispositivi stretti spostano insieme sia i pulsanti sia le loro orbite.
+/// I tre sigilli degli accessi Modalità compaiono solo nella scena di sblocco.
+/// Un solo orologio e un solo canvas, senza widget o controller per satellite.
 class OrbiteClassificate extends CustomPainter {
   final double t;
   final GlobalKey campo, orbe, titolo;
-  final List<GlobalKey> sedi;
-  OrbiteClassificate(this.t, this.campo, this.orbe, this.sedi, this.titolo);
+  OrbiteClassificate(this.t, this.campo, this.orbe, this.titolo);
+  static const _sigilli = [Emblema.arena, Emblema.atlante, Emblema.festa];
 
-  Offset _orbita(Offset c, double d, double tempo, double fase, double raggio) {
-    final a = fase + tempo;
-    return c + Offset(math.cos(a), .50 * math.sin(a) - .22 * math.cos(a)) * (d * raggio);
+  // I centri partono in fila dove si è spento il selettore. Si dispongono
+  // prima a ventaglio e poi a 120° sulla stessa ellisse inclinata.
+  Offset _traccia(Offset c, Offset sede, double r, double tempo, int g) {
+    final salita = faseOrbita(tempo, 2.12 + g * .16, 4.65 + g * .16);
+    final dt = math.max(0.0, tempo - 3.75);
+    final giro = dt * dt * 1.76 / (dt + 1.25);
+    final apertura = 1 + faseOrbita(tempo, 2.8, 4.9);
+    final a = math.pi / 2 + (1 - g) * math.pi / 3 * apertura + giro;
+    final x = math.cos(a);
+    final ellisse = Offset(x, .63 * math.sin(a) - .17 * x);
+    final orbita = Offset.lerp(sede, c + ellisse * r, salita)!;
+    final attrazione = faseOrbita(tempo, _partenza(g), _partenza(g) + 1.52);
+    return Offset.lerp(orbita, c, attrazione)!;
   }
 
-  Offset _buco(Offset c, Offset sede, double d, double tempo, int g) {
-    final eta = math.max(0.0, tempo - 4.65 - g * .23);
-    final r = .55 * faseOrbita(eta, 0, .85);
-    final satellite = _orbita(c, d, eta * 2.35, g * _giro / 3, r);
-    final posa = faseOrbita(tempo, _partenza(g), _partenza(g) + .68);
-    return Offset.lerp(satellite, sede, posa)! + Offset(math.sin(math.pi * posa) * (g - 1) * d * .14, 0);
-  }
-
-  Offset _stella(Offset c, Offset sede, double d, double tempo, int i) {
-    final g = i % 3;
-    final j = i ~/ 3;
-    final inizio = 1.25 + .13 * g;
-    final a = _angolo(j % 6) + math.sin(j * 3.2) * .28;
-    final scheggia =
-        sede + Offset.fromDirection(a, 21 + (26 + j % 4 * 4) * faseOrbita(tempo, inizio, inizio + 1.35));
-    final levita = faseOrbita(tempo, inizio + .60 + j % 4 * .07, 3.85 + j % 5 * .09);
-    final dt = math.max(0.0, tempo - 3.6);
-    final giro = .6 * dt + .72 * dt * dt;
-    final r = .48 + (i % 7) * .013;
-    // Tre piani inclinati: i flussi scavalcano il nucleo a profondità diverse.
-    final theta = i * 2.39996 + giro * (.85 + .15 * g);
-    final inclinazione = const [-.52, -.16, .43][g];
-    final x = r * d * math.cos(theta), y = r * d * (.38 + g * .065) * math.sin(theta);
-    final anello = c +
-        Offset(x * math.cos(inclinazione) - y * math.sin(inclinazione),
-            x * math.sin(inclinazione) + y * math.cos(inclinazione));
-    final lancio = _partenza(g) + .67 + (j ~/ 2) * .021;
-    final richiamo = faseOrbita(tempo, lancio, lancio + .45);
-    final arrivo = sede + Offset.fromDirection(a + _giro * richiamo, 25 * (1 - richiamo));
-    final p = Offset.lerp(scheggia, anello, levita)! +
-        Offset(d * .22 * math.sin(levita * math.pi) * math.cos(a), 0);
-    return Offset.lerp(p, arrivo, richiamo)! +
-        Offset(math.sin(a + richiamo * 3.5) * d * .16, -d * .12) * math.sin(math.pi * richiamo);
-  }
-
-  void _luce(Canvas canvas, Offset p, Color col, double r, double alfa) {
-    if (alfa <= 0) return;
-    final brush = Paint()..color = col.withValues(alpha: .18 * alfa);
-    canvas.drawCircle(p, r * 2.7, brush);
-    canvas.drawCircle(p, r * 1.25, brush..color = col.withValues(alpha: .84 * alfa));
-    canvas.drawCircle(p, r * .60, brush..color = Colors.white.withValues(alpha: alfa));
-  }
-
-  void _pozzo(Canvas c, Offset centro, Offset sede, double d, int g) {
-    final inizio = 4.65 + .23 * g;
-    final vita = faseOrbita(t, inizio, inizio + .55) * (1 - _rinascita(t, g));
-    if (vita <= 0) return;
-    final p = _buco(centro, sede, d, t, g);
+  void _satellite(Canvas canvas, Offset p, double r, int g) {
+    if (r < .25) return;
     final col = _colori[g];
-    final r = d * .057 * vita;
-    final cerchio = Rect.fromCircle(center: p, radius: 1.64 * r);
-    c.drawOval(
-        cerchio,
+    final disco = Rect.fromCircle(center: p, radius: r);
+    final alone = Rect.fromCircle(center: p, radius: r * 1.5);
+    canvas.drawOval(
+        alone,
         Paint()
           ..shader = RadialGradient(
-              colors: [const Color(0xFF030313), Colors.black, col, col.withValues(alpha: 0)],
-              stops: const [0, .55, .63, 1]).createShader(cerchio));
-    c.save();
-    c.translate(p.dx, p.dy);
-    c.rotate(-.43 + .26 * math.sin(t * 3 + g));
-    c.scale(1, .34);
-    for (var k = 0; k < 5; k++) {
-      final anello = Rect.fromCircle(center: Offset.zero, radius: r * (1.23 + k * .20));
-      c.drawArc(
-          anello,
-          t * (2.8 + k * .15) + k * 2,
-          4.4,
-          false,
+              colors: [col.withValues(alpha: .50), col.withValues(alpha: 0)],
+              stops: const [.55, 1]).createShader(alone));
+    canvas.drawOval(
+        disco,
+        Paint()
+          ..shader = RadialGradient(
+              center: const Alignment(-.31, -.38),
+              radius: .82,
+              colors: [
+                Color.lerp(col, const Color(0xFF191232), .47)!,
+                const Color(0xFF191232),
+                const Color(0xFF09071B),
+                col,
+              ],
+              stops: const [
+                0,
+                .50,
+                .72,
+                1
+              ]).createShader(disco));
+    canvas.drawOval(
+        disco,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = r * .065
+          ..shader = SweepGradient(colors: [
+            col,
+            Colors.white,
+            col,
+            const Color(0xFF765780),
+            Colors.white,
+            col,
+          ]).createShader(disco));
+    canvas.save();
+    canvas.translate(p.dx - r * .68, p.dy - r * .68);
+    Incisione(_sigilli[g], col).paint(canvas, Size.square(r * 1.36));
+    canvas.restore();
+    canvas.drawArc(
+        disco.deflate(.13 * r),
+        3.69,
+        .74,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = r * .075
+          ..color = const Color(0xCCFFFFFF));
+  }
+
+  void _volo(
+      Canvas canvas, Size size, Offset c, double d, int g, int particelle) {
+    final nascita = .68 + g * .31;
+    final arrivo = _partenza(g) + 1.52;
+    if (t <= nascita || t >= arrivo + .36) return;
+    final colore = _colori[g];
+    final r = math.min(29.0, math.min(size.width * .072, d * .106));
+    final sede = Offset(
+        size.width / 2 + (g - 1) * math.min(d * .41, size.width * .28),
+        size.height - math.max(22.0, r * 1.55));
+    final orbita = math.min(
+        d * .585, math.min(size.width * .5 - r * 1.5, (c.dy - r) / .66));
+    Offset punto(double tempo) => _traccia(c, sede, orbita, tempo, g);
+    final p = punto(t);
+    final crescita = faseOrbita(t, nascita, nascita + .82);
+    final dissolvenza = faseOrbita(t, _partenza(g) + .43, arrivo);
+    final fronte = (p.dy - c.dy) / d;
+    final raggio = r * crescita * (1 - dissolvenza) * (1 + fronte * .28);
+    final pennello = Paint()..strokeCap = StrokeCap.round;
+    if (t > 2.12 && t < arrivo) {
+      final tratti = particelle == 0 ? 5 : 16;
+      var da = p;
+      for (var i = 1; i <= tratti; i++) {
+        final u = i / tratti;
+        final a = punto(t - u * .37);
+        canvas.drawLine(
+            da,
+            a,
+            pennello
+              ..strokeWidth = (1 - u) * 2.6 + .6
+              ..color =
+                  colore.withValues(alpha: (1 - u) * .79 * (1 - dissolvenza)));
+        da = a;
+      }
+    }
+    // Polvere che si stacca dal bordo, poi viene riassorbita dal nucleo.
+    for (var i = 0; i < particelle; i++) {
+      final u = (t * .84 + i * .61803) % 1;
+      final luce = math.sin(math.pi * u) *
+          crescita *
+          (1 - faseOrbita(t, arrivo, arrivo + .34));
+      final a = i * 2.39996 + t * .87;
+      final scarto =
+          r * (1 + .68 * u) * (1 - faseOrbita(t, arrivo - .64, arrivo + .22));
+      final q = punto(t - .34 * u) + Offset.fromDirection(a, scarto);
+      canvas.drawCircle(q, (.75 + i % 3 * .45) * luce,
+          pennello..color = colore.withValues(alpha: luce));
+    }
+    _satellite(canvas, p, raggio, g);
+    final onda = faseOrbita(t, arrivo - .18, arrivo + .36);
+    if (onda > 0 && onda < 1) {
+      canvas.drawCircle(
+          c,
+          d * .16 * onda,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 2 * vita
-            ..color = Color.lerp(col, Colors.white, .5)!.withValues(alpha: .9 - k * .13));
+            ..strokeWidth = 2 * (1 - onda)
+            ..color = colore.withValues(alpha: math.sin(math.pi * onda) * .85));
     }
-    c.restore();
   }
 
   @override
   void paint(Canvas canvas, Size size) {
     final area = campo.currentContext?.findRenderObject() as RenderBox?;
     final centrale = orbe.currentContext?.findRenderObject() as RenderBox?;
-    if (area == null || centrale == null || !centrale.hasSize) return;
-    Offset centroDi(RenderBox b) => b.localToGlobal(b.size.center(Offset.zero), ancestor: area);
+    if (area == null ||
+        centrale == null ||
+        !centrale.hasSize ||
+        centrale.size.isEmpty) return;
+    Offset centroDi(RenderBox b) =>
+        b.localToGlobal(b.size.center(Offset.zero), ancestor: area);
     final c = centroDi(centrale);
     final d = centrale.size.height / 1.12;
-    final posizioni = <Offset>[];
-    for (final k in sedi) {
-      final b = k.currentContext?.findRenderObject() as RenderBox?;
-      if (b == null || !b.hasSize) return;
-      posizioni.add(centroDi(b));
+    final particelle = GraficaVfx.particelle(GraficaVfx.qualita.value) ~/ 3;
+    for (var g = 0; g < 3; g++) {
+      _volo(canvas, size, c, d, g, particelle);
     }
+    if (t < 8.19 || t >= 13.64) return;
+    final testo = titolo.currentContext?.findRenderObject() as RenderBox?;
+    final fuocoTesto = testo == null || !testo.hasSize ? c : centroDi(testo);
+    final nucleo = Offset.lerp(c, fuocoTesto, faseOrbita(t, 11.47, 12.18))!;
     final penna = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
-    for (var i = 0; i < 96; i++) {
-      final g = i % 3, j = i ~/ 3;
-      final sede = posizioni[g], col = _colori[g];
-      final start = 1.71 + g * .13 + j % 4 * .045;
-      final fine = _partenza(g) + 1.12 + (j ~/ 2) * .021;
-      final luce = faseOrbita(t, start, start + .4) * (1 - faseOrbita(t, fine - .13, fine));
-      if (luce <= 0) continue;
-      final p = _stella(c, sede, d, t, i);
-      final scia = Path()..moveTo(p.dx, p.dy);
-      for (var h = 1; h <= 5; h++) {
-        final q = _stella(c, sede, d, t - h * .014, i);
-        scia.lineTo(q.dx, q.dy);
-      }
-      canvas.drawPath(
-          scia,
-          penna
-            ..strokeWidth = .9 + j % 3 * .32
-            ..color = col.withValues(alpha: luce * .55));
-      _luce(canvas, p, col, 1.05 + j % 4 * .45, luce);
-    }
+    // Ogni confluenza lascia una scintilla. Le tre luci si stringono sulla
+    // parola nel breve silenzio che precede la nota di arpa.
     for (var g = 0; g < 3; g++) {
-      _pozzo(canvas, c, posizioni[g], d, g);
-    }
-    if (t < 11.4 || t >= 14.8) return;
-    final testo = titolo.currentContext?.findRenderObject() as RenderBox?;
-    if (testo == null || !testo.hasSize) return;
-    final nucleo = centroDi(testo);
-    for (var g = 0; g < 3; g++) {
-      final sede = posizioni[g] + Offset.fromDirection(-math.pi / 2 + .31 * (g - 1), 27);
-      Offset traiettoria(double tempo) {
-        final salita = faseOrbita(tempo, 11.4 + .045 * g, 12.13 + .025 * g);
-        final ritorno = faseOrbita(tempo, 13.72 + .08 * g, 14.50 + .08 * g);
-        final volo = salita * (1 - ritorno);
-        return Offset.lerp(sede, nucleo, volo)! + Offset.fromDirection(
-          (g - 1) * 2.12 + 2.1 * volo, d * .20 * math.sin(math.pi * volo));
-      }
-      final p = traiettoria(t);
-      final scia = Path()..moveTo(p.dx, p.dy);
-      for (var h = 1; h <= 6; h++) {
-        final q = traiettoria(t - h * .017);
-        scia.lineTo(q.dx, q.dy);
-      }
-      final salita = faseOrbita(t, 11.4 + .045 * g, 11.85 + .045 * g);
-      final luce = salita * (1 - faseOrbita(t, 12.12, 12.27) + faseOrbita(t, 13.74, 13.94)) *
-          (1 - faseOrbita(t, 14.32 + .06 * g, 14.63 + .06 * g));
-      canvas.drawPath(scia, penna..strokeWidth = 1.6..color = _colori[g].withValues(alpha: .64 * luce));
-      _luce(canvas, p, _colori[g], 2.25, luce);
+      final arrivo = _partenza(g) + 1.52;
+      final forza = faseOrbita(t, arrivo - .18, arrivo) *
+          (1 - faseOrbita(t, 12.12, 12.36));
+      if (forza <= 0) continue;
+      final r = d *
+          .054 *
+          faseOrbita(t, arrivo, arrivo + .35) *
+          (1 - faseOrbita(t, 11.82, 12.18));
+      final p = nucleo + Offset.fromDirection(t * 2.3 + g * _giro / 3, r);
+      final alone = Rect.fromCircle(center: p, radius: d * .056 * forza);
+      canvas.drawOval(
+          alone,
+          Paint()
+            ..shader = RadialGradient(colors: [
+              Colors.white,
+              _colori[g],
+              _colori[g].withValues(alpha: 0),
+            ], stops: const [
+              0,
+              .18,
+              1
+            ]).createShader(alone));
     }
     // Dentro il disco: contrazione, un punto fermo, poi l'onda supera il testo.
     canvas.save();
-    canvas.clipPath(Path()..addOval(Rect.fromCircle(center: c, radius: d * .49)));
+    canvas
+        .clipPath(Path()..addOval(Rect.fromCircle(center: c, radius: d * .49)));
     final contrazione = faseOrbita(t, 11.66, 12.18);
     final rilascio = faseOrbita(t, 12.36, 13.32);
     final fuoco = fuocoSulTitolo(t);
@@ -365,37 +447,63 @@ class OrbiteClassificate extends CustomPainter {
       final impulso = math.sin(math.pi * rilascio);
       final r = d * (.013 + .13 * impulso);
       final alone = Rect.fromCircle(center: nucleo, radius: r);
-      canvas.drawOval(alone, Paint()..shader = RadialGradient(colors: [
-        Colors.white.withValues(alpha: .87 * intensita),
-        kOroChiaro.withValues(alpha: .53 * intensita),
-        const Color(0x00FFAA58),
-      ], stops: const [0, .16, 1]).createShader(alone));
-      if (impulso > 0) {
-        final bagliore = Rect.fromCenter(center: nucleo, width: d * .90 * impulso, height: d * .019);
-        canvas.drawOval(bagliore, Paint()..shader = RadialGradient(colors: [
-          Colors.white.withValues(alpha: .85 * intensita), const Color(0x00FFE4A9),
-        ]).createShader(Rect.fromCircle(center: nucleo, radius: bagliore.width / 2)));
+      canvas.drawOval(
+          alone,
+          Paint()
+            ..shader = RadialGradient(colors: [
+              Colors.white.withValues(alpha: .87 * intensita),
+              kOroChiaro.withValues(alpha: .53 * intensita),
+              const Color(0x00FFAA58),
+            ], stops: const [
+              0,
+              .16,
+              1
+            ]).createShader(alone));
+      if (impulso > .001) {
+        final bagliore = Rect.fromCenter(
+            center: nucleo, width: d * .90 * impulso, height: d * .019);
+        canvas.drawOval(
+            bagliore,
+            Paint()
+              ..shader = RadialGradient(colors: [
+                Colors.white.withValues(alpha: .85 * intensita),
+                const Color(0x00FFE4A9),
+              ]).createShader(
+                  Rect.fromCircle(center: nucleo, radius: bagliore.width / 2)));
       }
     }
     final onda = faseOrbita(t, 12.37, 13.51);
     if (onda > 0 && onda < 1) {
       final r = d * (.018 + .54 * math.sqrt(onda));
       final anello = Rect.fromCircle(center: nucleo, radius: r);
-      canvas.drawCircle(nucleo, r, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.1 + 1.4 * (1 - onda)
-        ..shader = SweepGradient(colors: [kOroChiaro, kViola, kOroChiaro]
-          .map((col) => col.withValues(alpha: .53 * (1 - onda))).toList()).createShader(anello));
-      for (var i = 0; i < 32; i++) {
+      canvas.drawCircle(
+          nucleo,
+          r,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.1 + 1.4 * (1 - onda)
+            ..shader = SweepGradient(
+                    colors: [kOroChiaro, kViola, kOroChiaro]
+                        .map((col) => col.withValues(alpha: .53 * (1 - onda)))
+                        .toList())
+                .createShader(anello));
+      for (var i = 0; i < particelle * 2; i++) {
         final a = i * 2.39996;
         final distanza = d * (.03 + (.29 + i % 7 * .036) * math.sqrt(onda));
         final punto = nucleo + Offset.fromDirection(a, distanza);
         final coda = punto - Offset.fromDirection(a, (1 - onda) * (2 + i % 5));
-        canvas.drawLine(coda, punto, penna..strokeWidth = .7 + i % 3 * .28
-          ..color = kOroChiaro.withValues(alpha: (1 - fuoco) * .75));
+        canvas.drawLine(
+            coda,
+            punto,
+            penna
+              ..strokeWidth = .7 + i % 3 * .28
+              ..color = kOroChiaro.withValues(alpha: (1 - fuoco) * .75));
       }
     }
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(OrbiteClassificate old) => t != old.t || old.campo != campo;
+  bool shouldRepaint(OrbiteClassificate old) =>
+      t != old.t || old.campo != campo;
 }

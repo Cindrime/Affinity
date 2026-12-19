@@ -11,7 +11,7 @@ void main() {
         (req) async => http.Response('{}', 200), registrato: true);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 5));
-  }, skip: true); // CODEX/IDEE.md 087, _rigaAccount nel pannello condiviso.
+  });
 
   for (final stato in ['dati', 'spento', 'errore']) {
     testWidgets('Impostazioni, notifiche $stato e margini', (t) async {

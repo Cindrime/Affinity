@@ -233,16 +233,13 @@ void main() {
     expect(find.text('La tua prima costellazione'), findsOneWidget);
     expect(find.byKey(const ValueKey('menu-home')), findsOneWidget);
     expect(find.text('Storie'), findsOneWidget);
-    expect(find.text('Party Mode'), findsOneWidget);
-    expect(find.text('Competizioni'), findsOneWidget);
+    expect(find.text('Party Mode'), findsNothing);
+    expect(find.text('Competizioni'), findsNothing);
     // Surrexi spenta: ai giocatori il tasto centrale e ogni «in viaggio» non si mostrano proprio
     expect(find.bySemanticsLabel('Surrexi è in viaggio'), findsNothing);
     expect(find.bySemanticsLabel('Parla con Surrexi'), findsNothing);
-    // la barra in basso ha solo icone: le voci si trovano dal nome (tocco lungo / VoiceOver)
     expect(find.byTooltip('Club'), findsOneWidget);
-    await tester.tap(find.text('Classica'));
-    await tester.pump(const Duration(milliseconds: 350));
-    expect(find.text(Gioco.avvisoPercorsoSolo), findsOneWidget);
+    expect(find.text('Classica'), findsNothing);
     expect(find.byType(SchermataDuello), findsNothing);
 
     Future<void> controllaDestinazione(String voce, Type pagina) async {
@@ -277,6 +274,12 @@ void main() {
     expect(find.text('Daily'), findsOneWidget);
     expect(find.text('Minigiochi'), findsOneWidget);
     expect(find.text('Dopo il Solo'), findsNWidgets(2));
+    expect(find.text('Party Mode'), findsOneWidget);
+    expect(find.text('Competizioni'), findsOneWidget);
+    await tester.tap(find.text('Party Mode'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.descendant(of: find.byType(SnackBar), matching: find.text(Gioco.avvisoPercorsoSolo)), findsOneWidget);
     await tester.tap(find.byIcon(Icons.arrow_back_rounded));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
@@ -433,7 +436,10 @@ void main() {
       'parole':[{'parola':'vetro','affinita':57.0},{'parola':'fuoco','affinita':1.61}],
     }));
     await tester.pumpWidget(MaterialApp(theme: temaAffinity,home: SchermataHome(gioco:g)));
-    await tester.tap(find.text('Rientra nel duello'));
+    await tester.tap(find.byKey(const ValueKey('home-oggi')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
+    await tester.tap(find.text('Rientra nel duello').last);
     for (var i=0;i<8;i++) { await tester.pump(const Duration(milliseconds:150)); }
     expect(find.text('Record · vetro · 57,00% · Fuocherello'),findsOneWidget);
     // l'ultima parola: freccia in giù (il record era prima), numero piccolo, parola e temperatura
@@ -639,15 +645,15 @@ void main() {
       final centro = tester.getCenter(centrale);
       Rect? rettangoloDuranteLaLuce;
       if (!riduci) {
-        expect(find.byType(MedaglioneHome), findsNWidgets(3));
+        expect(find.byType(MedaglioneHome), findsNothing);
         await tester.pump(const Duration(seconds: 6));
         expect(find.byType(MedaglioneHome), findsNothing);
         expect(find.byType(OrbGioca), findsOneWidget);
         expect(tester.getCenter(centrale), centro);
         await tester.pump(const Duration(milliseconds: 2200));
-        expect(find.byType(OrbGioca), findsNWidgets(2));
+        expect(find.byType(OrbGioca), findsOneWidget);
         await tester.pump(const Duration(milliseconds: 1550));
-        expect(find.byType(OrbGioca), findsNWidgets(3));
+        expect(find.byType(OrbGioca), findsOneWidget);
         await tester.pump(const Duration(milliseconds: 2800));
         final luce = tester.widget<OrbGioca>(centrale).rivelazioneTitolo!;
         expect(luce, allOf(greaterThan(0), lessThan(1)));
@@ -656,7 +662,7 @@ void main() {
       }
       await tester.pump();
       expect(g.scenaClassificataInAttesa, isNull);
-      expect(find.byType(OrbGioca), findsNWidgets(4));
+      expect(find.byType(OrbGioca), findsOneWidget);
       final titolo = tester.getRect(find.text('CLASSIFICATA'));
       if (rettangoloDuranteLaLuce != null) {
         expect((titolo.center - rettangoloDuranteLaLuce.center).distance, lessThan(.1));
@@ -667,7 +673,10 @@ void main() {
         expect((angolo - centro).distance, lessThan(diametro / 2));
       }
       expect(ModalRoute.of(tester.element(centrale))!.isFirst, isTrue);
-      final party = find.byType(OrbGioca).last;
+      await tester.tap(find.byTooltip('Modalità'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      final party = find.text('Party Mode');
       await tester.ensureVisible(party);
       await tester.pump();
       await tester.tap(party);

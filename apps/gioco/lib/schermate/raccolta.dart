@@ -1,4 +1,6 @@
+import '../widget/movimento.dart' show movimentoRidotto;
 import 'package:flutter/material.dart';
+import '../widget/filigrana_premio.dart';
 import '../servizi/listino.dart';
 
 import '../servizi/contenuti_lingua.dart' show nomeTema;
@@ -42,18 +44,26 @@ class _SchermataRaccoltaState extends State<SchermataRaccolta> {
         TickerMode(enabled: _scheda == 1, child: SchermataCostellazioni(gioco: g)),
         TickerMode(enabled: _scheda == 2, child: SchermataParole(gioco: g)),
       ]),
-      bottomNavigationBar: NavigationBar(
-        animationDuration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : null,
-        backgroundColor: const Color(0xFF14102C),
-        indicatorColor: const Color(0x55E9C88D),
-        selectedIndex: _scheda,
-        onDestinationSelected: (i) => setState(() => _scheda = i),
-        destinations: [
-          NavigationDestination(icon: Icon(Icons.auto_awesome, color: kCiano), label: tr('Le tue stelle')),
-          NavigationDestination(icon: Icon(Icons.category_rounded, color: kOro), label: tr('Per tema'), tooltip: tr('Costellazioni')),
-          NavigationDestination(icon: Icon(Icons.collections_bookmark_rounded, color: kOroChiaro), label: tr('Parole')),
-        ],
-      ),
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+            colors: [Color(0xFF211D42), Color(0xFF0D0B23)]),
+          border: Border(top: BorderSide(color: kBordoOro))),
+        child: NavigationBar(
+          animationDuration: movimentoRidotto(context) ? Duration.zero : null,
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          indicatorShape: const StadiumBorder(side: BorderSide(color: kBordoOro)),
+          indicatorColor: const Color(0x36E9C88D),
+          selectedIndex: _scheda,
+          onDestinationSelected: (i) => setState(() => _scheda = i),
+          destinations: [
+            NavigationDestination(icon: Icon(Icons.auto_awesome, color: kCiano), label: tr('Le tue stelle')),
+            NavigationDestination(icon: Icon(Icons.category_rounded, color: kOro), label: tr('Per tema'), tooltip: tr('Costellazioni')),
+            NavigationDestination(icon: Icon(Icons.collections_bookmark_rounded, color: kOroChiaro), label: tr('Parole')),
+          ],
+      )),
     );
   }
 }
@@ -78,7 +88,13 @@ Future<void> controllaCostellazioni(BuildContext context, Gioco g) async {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF14102C),
-        icon: const Icon(Icons.auto_awesome, color: kOro, size: 48),
+        icon: FiligranaPremio(completa: true, child: Container(
+          height: 98,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            image: DecorationImage(image: AssetImage(kImgArte('carta_raccolta')), fit: BoxFit.cover),
+            border: Border.all(color: kBordoOro)))),
+        scrollable: true,
         title: Text(
           tr('Costellazione completa: {t}', {'t': nomeTema(t)}),
           style: serif(21),

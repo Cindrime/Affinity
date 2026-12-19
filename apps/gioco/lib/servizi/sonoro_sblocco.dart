@@ -18,7 +18,7 @@ class SonoroSblocco {
     _avviato = true;
     unawaited(Effetti.primoPianoSblocco(true));
     if (!Effetti.suoni || (!kIsWeb && Platform.environment.containsKey('FLUTTER_TEST'))) return;
-    final audio = _audio = AudioPlayer();
+    final audio = _audio = Effetti.creaLettore();
     try {
       await audio.setSource(AssetSource('suoni/$asset'));
       if (audio != _audio) return;

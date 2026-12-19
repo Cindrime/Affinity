@@ -2,7 +2,121 @@ import 'package:flutter/material.dart';
 import '../tema.dart';
 import '../servizi/qualita_vfx.dart';
 import 'sigillo_stellare.dart';
+import 'effetto_vittoria.dart';
 import '../servizi/lingua.dart';
+
+bool movimentoArena(BuildContext context) =>
+    GraficaVfx.qualita.value != QualitaVfx.eco &&
+    !MediaQuery.disableAnimationsOf(context) &&
+    !MediaQuery.accessibleNavigationOf(context);
+
+/// Il valore letto è subito quello nuovo. Si anima solo il suo ingresso,
+/// senza copie del testo durante la transizione o interpolazioni del dato.
+class CambioArena extends StatefulWidget {
+  final Object valore;
+  final Widget child;
+  const CambioArena({super.key, required this.valore, required this.child});
+
+  @override
+  State<CambioArena> createState() => _CambioArenaState();
+}
+
+class _CambioArenaState extends State<CambioArena> {
+  int cambio = 0;
+  double direzione = 1;
+
+  @override
+  void didUpdateWidget(CambioArena oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.valore == oldWidget.valore) return;
+    final prima = oldWidget.valore, dopo = widget.valore;
+    direzione = prima is num && dopo is num && dopo < prima ? -1 : 1;
+    cambio++;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (cambio == 0 || !movimentoArena(context)) return widget.child;
+    return RepaintBoundary(child: TweenAnimationBuilder<double>(
+      key: ValueKey('arena-$cambio'),
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 240),
+      curve: Curves.easeOutCubic,
+      builder: (_, v, child) => Transform.translate(
+        offset: Offset(0, direzione * 3 * (1 - v)),
+        child: child,
+      ),
+      child: widget.child,
+    ));
+  }
+}
+
+/// Due scie si incontrano alla presentazione. Al sorpasso una sola
+/// percorre il bordo verso chi guida. I valori restano leggibili e fermi.
+class BaglioreArena extends StatelessWidget {
+  final Color tinta;
+  final bool destra, ingresso;
+  const BaglioreArena({super.key, required this.tinta, this.destra = true, this.ingresso = false});
+
+  @override
+  Widget build(BuildContext context) {
+    if (!movimentoArena(context)) return const SizedBox.shrink();
+    return IgnorePointer(child: RepaintBoundary(child: TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: ingresso ? 680 : 510),
+      curve: Curves.easeInOutCubic,
+      builder: (_, v, __) => v == 1 ? const SizedBox.shrink()
+          : CustomPaint(painter: _SciaArena(v, tinta, destra, ingresso)),
+    )));
+  }
+}
+
+class _SciaArena extends CustomPainter {
+  final double fase;
+  final Color tinta;
+  final bool destra, ingresso;
+  const _SciaArena(this.fase, this.tinta, this.destra, this.ingresso);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final intensita = (4 * fase * (1 - fase)).clamp(0.0, 1.0);
+    final pennello = Paint();
+    void scia(bool inverti, Color colore) {
+      final x = ingresso ? .09 + .41 * fase : .06 + .88 * fase;
+      final punta = Offset((inverti ? 1 - x : x) * size.width, size.height - 4);
+      final bagliore = Rect.fromCircle(center: punta, radius: 11);
+      canvas.drawOval(bagliore, pennello..shader = RadialGradient(
+        colors: [colore.withValues(alpha: .72 * intensita), colore.withAlpha(0)],
+      ).createShader(bagliore));
+      final coda = punta.translate(inverti ? 38 : -38, 0);
+      canvas.drawLine(coda, punta, pennello
+        ..shader = LinearGradient(
+          begin: inverti ? Alignment.centerRight : Alignment.centerLeft,
+          end: inverti ? Alignment.centerLeft : Alignment.centerRight,
+          colors: [colore.withAlpha(0), colore.withValues(alpha: intensita)],
+        ).createShader(Rect.fromPoints(coda.translate(0,-1), punta.translate(0,1)))
+        ..strokeWidth = 1.6);
+      canvas.drawPath(Path()..moveTo(punta.dx, punta.dy - 4)
+        ..lineTo(punta.dx + 2.4, punta.dy)..lineTo(punta.dx, punta.dy + 4)
+        ..lineTo(punta.dx - 2.4, punta.dy)..close(),
+        pennello..shader = null..color = Colors.white.withValues(alpha: intensita));
+    }
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    if (ingresso) {
+      scia(false, kOroChiaro);
+      scia(true, kCiano);
+    } else {
+      scia(!destra, tinta);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_SciaArena old) => fase != old.fase || tinta != old.tinta ||
+      destra != old.destra || ingresso != old.ingresso;
+}
 
 /// I due cursori avanzano verso lo stesso traguardo mantenendo riservate le parole.
 class PistaDuello extends StatefulWidget {
@@ -37,6 +151,7 @@ class _PistaDuelloState extends State<PistaDuello> {
     final nuovo = posizione(widget);
     if (widget.altro == null || widget.rivale != old.rivale) {
       ultimoLeader = nuovo;
+      sorpassi = 0;
       mostraScia = false;
     } else if (nuovo != 0) {
       if (ultimoLeader != 0 && nuovo != ultimoLeader) {
@@ -52,8 +167,9 @@ class _PistaDuelloState extends State<PistaDuello> {
   @override
   Widget build(BuildContext context) {
     final leader = posizione(widget);
-    final animato = !MediaQuery.disableAnimationsOf(context) &&
-        !MediaQuery.accessibleNavigationOf(context) && GraficaVfx.qualita.value != QualitaVfx.eco;
+    final animato = movimentoArena(context);
+    final vicino = (widget.altro ?? 0) >= 90;
+    final tintaRivale = vicino ? const Color(0xFFFF9985) : kCiano;
     final stato = widget.altro == null ? tr('In attesa del rivale') :
         leader == 0 ? tr('In parità') : leader > 0 ? tr('Sei in vantaggio') : tr('Rivale in vantaggio');
     return Column(children: [
@@ -62,27 +178,34 @@ class _PistaDuelloState extends State<PistaDuello> {
           _Stemma(attivo: leader > 0, tinta: kOroChiaro, vittorie: widget.vinteIo),
           const SizedBox(width: 6),
           Expanded(child: _Corsia(tr('TU'), widget.mio, kOroChiaro, false)),
-          const SizedBox(width: 12),
-          Expanded(child: _Corsia(widget.rivale, widget.altro, kCiano, true)),
+          const SizedBox(width: 10),
+          Expanded(child: _Corsia(widget.rivale, widget.altro, tintaRivale, true)),
           const SizedBox(width: 6),
-          _Stemma(attivo: leader < 0, tinta: kCiano, vittorie: widget.vinteRivale),
+          _Stemma(attivo: leader < 0, tinta: tintaRivale, vittorie: widget.vinteRivale),
         ]),
-        if (mostraScia && animato)
-          Positioned.fill(child: IgnorePointer(child: TweenAnimationBuilder<double>(
-            key: ValueKey(sorpassi), tween: Tween(begin: 0, end: 1),
-            duration: const Duration(milliseconds: 540),
-            builder: (_, v, __) => v == 1 ? const SizedBox.shrink() : Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Align(alignment: Alignment((leader > 0 ? -1 : 1) * (2 * v - 1), .65),
-                child: Container(width: 29, height: 2, decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: leader > 0
-                    ? [kOroChiaro, Colors.transparent] : [Colors.transparent, kOroChiaro]),
-                  boxShadow: const [BoxShadow(color: kOro, blurRadius: 5)],
-                )))),
-          ))),
+        if (animato && widget.altro != null && (mostraScia || sorpassi == 0))
+          Positioned.fill(child: BaglioreArena(
+            key: mostraScia ? ValueKey<int>(sorpassi) : ValueKey<String>(widget.rivale),
+            destra: leader < 0,
+            tinta: leader < 0 ? tintaRivale : kOroChiaro,
+            ingresso: !mostraScia,
+          )),
       ]),
-      Semantics(liveRegion: true, child: Text(stato,
-        style: TextStyle(color: leader == 0 ? kSmorto : kOroChiaro, fontSize: 12))),
+      // Se due sorpassi arrivano vicini si legge soltanto lo stato attuale,
+      // anche con lo screen reader. Il bagliore segnala la direzione.
+      Semantics(liveRegion: true, child: CambioArena(
+        valore: leader,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (leader != 0) ...[
+            Icon(leader > 0 ? Icons.trending_up_rounded : vicino ? Icons.local_fire_department_rounded : Icons.bolt,
+                color: leader > 0 ? kOroChiaro : tintaRivale, size: 15),
+            const SizedBox(width: 4),
+          ],
+          Flexible(child: Text(stato, textAlign: TextAlign.center, style: TextStyle(
+            color: leader == 0 ? kSmorto : leader > 0 ? kOroChiaro : tintaRivale,
+            fontWeight: FontWeight.w600, fontSize: 12))),
+        ]),
+      )),
     ]);
   }
 }
@@ -96,9 +219,11 @@ class _Stemma extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [DecoratedBox(
     decoration: BoxDecoration(shape: BoxShape.circle,
-      border: Border.all(color: attivo ? kOroChiaro : tinta.withValues(alpha: .3),
-        width: attivo ? 2 : 1)),
-    child: Padding(padding: const EdgeInsets.all(4), child: SigilloStellare(Emblema.scudo, tinta, 23)),
+      color: kInchiostro,
+      boxShadow: [if (attivo) BoxShadow(color: tinta.withAlpha(90), blurRadius: 10)],
+      border: Border.all(color: attivo ? tinta : tinta.withValues(alpha: .3),
+        width: 1)),
+    child: Padding(padding: const EdgeInsets.all(3), child: SigilloStellare(Emblema.scudo, tinta, 20)),
   ), if (vittorie != null) Semantics(label: tr('{vittorie} vittorie nella serie', {'vittorie': vittorie}),
     child: Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(vittorie! > 0 ? Icons.star_rounded : Icons.star_outline_rounded, size: 14,
@@ -124,17 +249,19 @@ class _Corsia extends StatelessWidget {
         crossAxisAlignment:
             inversa ? CrossAxisAlignment.end : CrossAxisAlignment.start,
         children: [
-          Text(nome,
+          Tooltip(message: nome, excludeFromSemantics: true, child: Text(nome,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: colore, fontWeight: FontWeight.w700)),
-          Text(testo, style: const TextStyle(color: kTesto, fontSize: 13)),
+              style: TextStyle(color: colore, fontSize: 13, height: 1.15, fontWeight: FontWeight.w600))),
+          FittedBox(fit: BoxFit.scaleDown, child: CambioArena(valore: valore ?? -1, child: Text(testo,
+              style: const TextStyle(color: kTesto, fontWeight: FontWeight.w700,
+                fontFeatures: [FontFeature.tabularFigures()], fontSize: 13, height: 1.25)))),
           SizedBox(
-              height: 12,
+              height: 9,
               child: LayoutBuilder(
                   builder: (_, box) => TweenAnimationBuilder<double>(
                       tween: Tween(end: (valore ?? 0).clamp(0, 100) / 100),
-                      duration: MediaQuery.disableAnimationsOf(context)
+                      duration: !movimentoArena(context)
                           ? Duration.zero
                           : const Duration(milliseconds: 480),
                       curve: Curves.easeOutCubic,
@@ -147,9 +274,16 @@ class _Corsia extends StatelessWidget {
                                     height: 2,
                                     color: colore.withValues(alpha: .24)),
                                 Container(
-                                    height: 3,
+                                    height: 4,
                                     width: box.maxWidth * v,
-                                    color: colore),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(4),
+                                      gradient: LinearGradient(
+                                        begin: inversa ? Alignment.centerRight : Alignment.centerLeft,
+                                        end: inversa ? Alignment.centerLeft : Alignment.centerRight,
+                                        colors: [colore.withAlpha(120), colore],
+                                      ),
+                                    )),
                                 if (valore != null)
                                   Align(
                                       alignment: Alignment(
@@ -168,5 +302,89 @@ class _Corsia extends StatelessWidget {
                                               dimension: 5))),
                               ])))),
         ]);
+  }
+}
+
+/// Il sigillo è decorativo. L'esito resta un titolo leggibile anche senza
+/// colore o animazioni, tanto nel duello quanto nella classifica di stanza.
+class TestataEsito extends StatelessWidget {
+  final String titolo;
+  final bool vittoria;
+  final bool attesa, pareggio;
+  final Widget? dettaglio;
+  const TestataEsito({
+    super.key,
+    required this.titolo,
+    required this.vittoria,
+    this.attesa = false,
+    this.pareggio = false,
+    this.dettaglio,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final tinta = vittoria ? kOro : pareggio ? const Color(0xFFDAC5FF) : kCiano;
+    final ridotto = !movimentoArena(context);
+    Widget raggio(bool sinistra) => Expanded(child: Container(
+      height: 1,
+      decoration: BoxDecoration(gradient: LinearGradient(
+        colors: [tinta.withAlpha(0), tinta.withAlpha(180)],
+        begin: sinistra ? Alignment.centerLeft : Alignment.centerRight,
+        end: sinistra ? Alignment.centerRight : Alignment.centerLeft,
+      )),
+    ));
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: tinta.withAlpha(125)),
+        gradient: RadialGradient(
+          center: const Alignment(0, -.62),
+          radius: 1.26,
+          colors: [vittoria ? const Color(0xFF5E3F52) : pareggio ? const Color(0xFF4D396D) : const Color(0xFF24446B),
+            const Color(0xFF272042), const Color(0xFF111229)],
+        ),
+      ),
+      child: Stack(alignment: Alignment.topCenter, children: [
+        if (pareggio && !ridotto)
+          Positioned.fill(child: BaglioreArena(tinta: tinta, ingresso: true)),
+        if (vittoria && !ridotto)
+          const Positioned.fill(child: ClipRect(child: ExcludeSemantics(
+            child: EffettoVittoriaAnimato(colore: kOroChiaro, motivo: 2, centroY: .2, velocita: 1.4),
+          ))),
+        Column(mainAxisSize: MainAxisSize.min, children: [
+        ExcludeSemantics(child: Row(children: [
+          raggio(true),
+          Icon(Icons.auto_awesome, size: 12, color: tinta),
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: ridotto ? 1 : vittoria ? .62 : .85, end: 1),
+            duration: ridotto ? Duration.zero : Duration(milliseconds: vittoria ? 620 : 360),
+            curve: Curves.easeOutCubic,
+            builder: (_, v, child) => vittoria
+                ? Transform.scale(scale: v, child: child)
+                : Transform.translate(offset: Offset(0, (v - 1) * (pareggio ? 0 : 32)), child: child),
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle, color: kInchiostro,
+                border: Border.all(color: tinta),
+                boxShadow: [BoxShadow(color: tinta.withAlpha(70), blurRadius: 16)],
+              ),
+              child: attesa ? Icon(Icons.hourglass_top_rounded, color: tinta, size: 38)
+                  : pareggio ? Icon(Icons.balance_rounded, color: tinta, size: 38)
+                  : SigilloStellare(vittoria ? Emblema.arena : Emblema.scudo, tinta, 38),
+            ),
+          ),
+          Icon(Icons.auto_awesome, size: 12, color: tinta),
+          raggio(false),
+        ])),
+        const SizedBox(height: 8),
+        Semantics(header: true, child: Text(titolo, textAlign: TextAlign.center,
+          style: serif(24, color: vittoria ? kOroChiaro : kTesto))),
+        if (dettaglio != null) ...[const SizedBox(height: 8), dettaglio!],
+        ]),
+      ]),
+    );
   }
 }
