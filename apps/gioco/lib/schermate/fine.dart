@@ -2,7 +2,7 @@ import '../servizi/frase_giorno.dart' show dataRoma;
 import '../servizi/aspetto_remoto.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../servizi/effetti.dart';
-import '../servizi/qualita_vfx.dart';
+import '../widget/regia_esito.dart';
 import '../servizi/disponibilita_aethra.dart';
 import '../widget/atlante_partita.dart';
 import '../widget/nascita_orbe.dart';
@@ -65,7 +65,8 @@ Future<bool> mostraFineGioco(BuildContext context, Partita p, Gioco g, Ricompens
     isDismissible: false,
     enableDrag: false,
     backgroundColor: Colors.transparent,
-    builder: (c) => _Fine(invitoParere: invito, unoSolo: unoSolo, p: p, g: g, r: r, uscita: uscita, continua: continua, commento: commento, percorsoSolo: percorsoSolo, salvaRivincita: salvaRivincita, senzaPremi: senzaPremi, stelle: stelle, regolaStelle: regolaStelle),
+    barrierColor: const Color(0xB208091E),
+    builder: (c) => RegiaEsito(child: _Fine(invitoParere: invito, unoSolo: unoSolo, p: p, g: g, r: r, uscita: uscita, continua: continua, commento: commento, percorsoSolo: percorsoSolo, salvaRivincita: salvaRivincita, senzaPremi: senzaPremi, stelle: stelle, regolaStelle: regolaStelle)),
   );
   // fascia d'età (13/12/2026): una volta sola dalla terza partita, se l'admin l'ha accesa; mai insieme
   // all'invito a dare un parere né alla finestra della recensione. Altrimenti manda ciò che è rimasto indietro.
@@ -116,8 +117,7 @@ class _Fine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final e = p.enigma;
-    final anima = !MediaQuery.disableAnimationsOf(context) &&
-        !MediaQuery.accessibleNavigationOf(context) && GraficaVfx.qualita.value != QualitaVfx.eco;
+    final anima = RegiaEsito.attiva(context);
     final compatto = MediaQuery.sizeOf(context).height < 650;
     final percorso = [for (final t in p.tentativi) t.percentuale.toDouble()];
     // Il foglio resta montato durante l'uscita. Un secondo tocco o un
@@ -358,10 +358,18 @@ class _QuadroEsito extends StatelessWidget {
           Text(p.risolta ? tr('Hai trovato la parola') : tr('La parola era'),
             textAlign: TextAlign.center, style: serif(17, color: kTesto, spacing: 0)),
           const SizedBox(height: 4),
-          Semantics(header: true, child: p.risolta
-            ? TitoloVittoria(testo: parola, stile: stile,
-                vittoria: anima ? sceltaCosmetica(g.progressi, 'vittorie') : null)
-            : Text(parola, textAlign: TextAlign.center, style: stile)),
+          FaseEsito(
+            inizio: .05, fine: .24,
+            builder: (_, fase, child) {
+              final luce = Curves.easeOutCubic.transform(fase);
+              return Opacity(opacity: .32 + .68 * luce,
+                child: Transform.translate(offset: Offset(0, 4 * (1 - luce)), child: child));
+            },
+            child: Semantics(header: true, child: p.risolta
+              ? TitoloVittoria(testo: parola, stile: stile,
+                  vittoria: anima ? sceltaCosmetica(g.progressi, 'vittorie') : null)
+              : Text(parola, textAlign: TextAlign.center, style: stile)),
+          ),
           if (p.risolta) ...[
             _StelleVittoria(stelle: stelle, anima: anima),
             if (regola != null)
@@ -402,7 +410,6 @@ class _QuadroEsito extends StatelessWidget {
 /// Le stelle si accendono in sequenza sul ritmo della vittoria.
 /// Il risultato è letto per intero anche durante l'animazione.
 class _StelleVittoria extends StatelessWidget {
-  static const _ritardi = [0, 225, 360];
   final int stelle;
   final bool anima;
   const _StelleVittoria({required this.stelle, required this.anima});
@@ -413,12 +420,11 @@ class _StelleVittoria extends StatelessWidget {
     excludeSemantics: true,
     child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
       for (var i = 0; i < 3; i++)
-        TweenAnimationBuilder<double>(
-          tween: Tween(begin: anima && i < stelle ? 0.0 : 1.0, end: 1.0),
-          duration: anima && i < stelle ? Duration(milliseconds: 290 + _ritardi[i]) : Duration.zero,
-          curve: Interval(_ritardi[i] / (290 + _ritardi[i]), 1, curve: Curves.easeOutBack),
+        FaseEsito(
+          inizio: .19 + .085 * i, fine: .32 + .085 * i,
+          anima: anima && i < stelle,
           builder: (_, t, child) => Transform.scale(
-            scale: .55 + .45 * t,
+            scale: .65 + .35 * Curves.easeOutCubic.transform(t),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,

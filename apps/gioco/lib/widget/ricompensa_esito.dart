@@ -4,6 +4,7 @@ import '../servizi/dati.dart';
 import '../servizi/lingua.dart';
 import '../tema.dart';
 import 'avatar.dart';
+import 'regia_esito.dart';
 
 /// Mostra gli XP già assegnati. La lettura accessibile annuncia subito il
 /// livello finale, anche mentre la scia attraversa la soglia precedente.
@@ -52,12 +53,10 @@ class ProgressoEsito extends StatelessWidget {
           Expanded(
               flex: 3,
               child: RepaintBoundary(
-                child: TweenAnimationBuilder<double>(
-                  key: ValueKey(anima),
-                  tween: Tween(begin: anima ? 0 : 1, end: 1),
-                  duration: anima
-                      ? const Duration(milliseconds: 1150)
-                      : Duration.zero,
+                child: FaseEsito(
+                  inizio: .30, fine: .89,
+                  anima: anima,
+                  durataLocale: const Duration(milliseconds: 1150),
                   builder: (_, fase, __) {
                     final salto = nuovoLivello && !massimo;
                     final fine = salto ? .66 : 1.0;
@@ -127,9 +126,9 @@ class MoneteEsito extends StatelessWidget {
     final saldo = Monete(totale, dimensione: 17);
     if (!anima) return saldo;
     return RepaintBoundary(
-        child: TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 1100),
+        child: FaseEsito(
+      inizio: .56, fine: 1,
+      durataLocale: const Duration(milliseconds: 1100),
       child: saldo,
       builder: (_, t, child) =>
           CustomPaint(foregroundPainter: _Conii(t), child: child),

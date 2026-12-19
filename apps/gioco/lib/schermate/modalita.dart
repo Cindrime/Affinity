@@ -1,5 +1,6 @@
 import 'stanze.dart' show CodiceInvito;
 import '../widget/modalita/campo_parola.dart';
+import '../widget/modalita/fregi_mini.dart';
 import '../widget/movimento.dart' show movimentoRidotto;
 import 'benvenuto.dart' show InvitoAccount;
 import '../widget/pista_duello.dart';
@@ -220,7 +221,12 @@ class _SchermataContrarioState extends State<SchermataContrario> {
                       const SizedBox(height: 10),
                       Text(tr('LA TUA PAROLA SEGRETA'), style: TextStyle(color: kSmorto, letterSpacing: 2, fontSize: 11)),
                       const SizedBox(height: 4),
-                      FittedBox(fit: BoxFit.scaleDown, child: Text(_e.parola.toUpperCase(), maxLines: 1, style: serif(32))),
+                      SizedBox(width: double.infinity, child: CustomPaint(
+                        painter: const IncisioneMini(FregioMini.specchio),
+                        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14),
+                          child: FittedBox(fit: BoxFit.scaleDown,
+                            child: Text(_e.parola.toUpperCase(), maxLines: 1, style: serif(32)))),
+                      )),
                       const SizedBox(height: 6),
                       Text(tr('Scrivi un indizio alla volta (una parola). Surrexi prova a indovinare: hai {massimo} indizi.', {'massimo': massimo}),
                           textAlign: TextAlign.center, style: const TextStyle(color: kSmorto, fontSize: 13.5, height: 1.35)),
@@ -825,6 +831,7 @@ class _SchermataDuelloState extends State<SchermataDuello> {
       content: SizedBox(width: 350, child: Column(mainAxisSize: MainAxisSize.min, children: [
         TestataEsito(
           attesa: esito.isEmpty,
+          pareggio: esito == '-',
           vittoria: esito.isNotEmpty && esito != '-' && esito.toLowerCase() == g.account.nickOnline.toLowerCase(),
           titolo: esito.isEmpty ? tr('Risultato in attesa di conferma') : esito == '-' ? tr('Nessun vincitore') :
             esito.toLowerCase() == g.account.nickOnline.toLowerCase() ? tr('Hai vinto il duello') : tr('Vince @{esito}', {'esito': esito}),

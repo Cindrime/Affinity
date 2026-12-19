@@ -52,9 +52,18 @@ class _Duellante extends StatelessWidget {
   final Emblema emblema;
   final String nome;
   final Color colore;
-  const _Duellante({required this.emblema, required this.nome, required this.colore});
+  final bool rivale;
+  const _Duellante({required this.emblema, required this.nome, required this.colore, this.rivale = false});
   @override
-  Widget build(BuildContext context) => Column(children: [
+  Widget build(BuildContext context) {
+    final fermo = movimentoRidotto(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: fermo ? 1 : 0, end: 1),
+      duration: fermo ? Duration.zero : const Duration(milliseconds: 490),
+      curve: Curves.easeOutCubic,
+      builder: (_, fase, child) => Transform.translate(
+        offset: Offset((rivale ? 12 : -12) * (1 - fase), 0), child: child),
+      child: Column(children: [
         FittedBox(fit: BoxFit.scaleDown, child: Container(
           width: 50,
           height: 50,
@@ -64,7 +73,9 @@ class _Duellante extends StatelessWidget {
         )),
         const SizedBox(height: 5),
         FittedBox(fit: BoxFit.scaleDown, child: Text(nome, style: TextStyle(color: colore, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.8))),
-      ]);
+      ]),
+    );
+  }
 }
 
 /// L'orbita si chiude sul sigillo all'ingresso. Durante la ricerca si
@@ -102,7 +113,7 @@ class _CieloDuello extends StatelessWidget {
           child: const SigilloStellare(Emblema.arena, kOroChiaro, 52),
         ),
       ),
-      Expanded(child: _Duellante(emblema: Emblema.scudo, nome: tr('RIVALE'), colore: kCiano)),
+      Expanded(child: _Duellante(emblema: Emblema.scudo, nome: tr('RIVALE'), colore: kCiano, rivale: true)),
     ]),
   );
 }

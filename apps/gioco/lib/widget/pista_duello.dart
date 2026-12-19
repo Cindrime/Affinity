@@ -51,6 +51,73 @@ class _CambioArenaState extends State<CambioArena> {
   }
 }
 
+/// Due scie si incontrano alla presentazione. Al sorpasso una sola
+/// percorre il bordo verso chi guida. I valori restano leggibili e fermi.
+class BaglioreArena extends StatelessWidget {
+  final Color tinta;
+  final bool destra, ingresso;
+  const BaglioreArena({super.key, required this.tinta, this.destra = true, this.ingresso = false});
+
+  @override
+  Widget build(BuildContext context) {
+    if (!movimentoArena(context)) return const SizedBox.shrink();
+    return IgnorePointer(child: RepaintBoundary(child: TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: ingresso ? 680 : 510),
+      curve: Curves.easeInOutCubic,
+      builder: (_, v, __) => v == 1 ? const SizedBox.shrink()
+          : CustomPaint(painter: _SciaArena(v, tinta, destra, ingresso)),
+    )));
+  }
+}
+
+class _SciaArena extends CustomPainter {
+  final double fase;
+  final Color tinta;
+  final bool destra, ingresso;
+  const _SciaArena(this.fase, this.tinta, this.destra, this.ingresso);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final intensita = (4 * fase * (1 - fase)).clamp(0.0, 1.0);
+    final pennello = Paint();
+    void scia(bool inverti, Color colore) {
+      final x = ingresso ? .09 + .41 * fase : .06 + .88 * fase;
+      final punta = Offset((inverti ? 1 - x : x) * size.width, size.height - 4);
+      final bagliore = Rect.fromCircle(center: punta, radius: 11);
+      canvas.drawOval(bagliore, pennello..shader = RadialGradient(
+        colors: [colore.withValues(alpha: .72 * intensita), colore.withAlpha(0)],
+      ).createShader(bagliore));
+      final coda = punta.translate(inverti ? 38 : -38, 0);
+      canvas.drawLine(coda, punta, pennello
+        ..shader = LinearGradient(
+          begin: inverti ? Alignment.centerRight : Alignment.centerLeft,
+          end: inverti ? Alignment.centerLeft : Alignment.centerRight,
+          colors: [colore.withAlpha(0), colore.withValues(alpha: intensita)],
+        ).createShader(Rect.fromPoints(coda.translate(0,-1), punta.translate(0,1)))
+        ..strokeWidth = 1.6);
+      canvas.drawPath(Path()..moveTo(punta.dx, punta.dy - 4)
+        ..lineTo(punta.dx + 2.4, punta.dy)..lineTo(punta.dx, punta.dy + 4)
+        ..lineTo(punta.dx - 2.4, punta.dy)..close(),
+        pennello..shader = null..color = Colors.white.withValues(alpha: intensita));
+    }
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    if (ingresso) {
+      scia(false, kOroChiaro);
+      scia(true, kCiano);
+    } else {
+      scia(!destra, tinta);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_SciaArena old) => fase != old.fase || tinta != old.tinta ||
+      destra != old.destra || ingresso != old.ingresso;
+}
+
 /// I due cursori avanzano verso lo stesso traguardo mantenendo riservate le parole.
 class PistaDuello extends StatefulWidget {
   final double mio;
@@ -84,6 +151,7 @@ class _PistaDuelloState extends State<PistaDuello> {
     final nuovo = posizione(widget);
     if (widget.altro == null || widget.rivale != old.rivale) {
       ultimoLeader = nuovo;
+      sorpassi = 0;
       mostraScia = false;
     } else if (nuovo != 0) {
       if (ultimoLeader != 0 && nuovo != ultimoLeader) {
@@ -115,19 +183,13 @@ class _PistaDuelloState extends State<PistaDuello> {
           const SizedBox(width: 6),
           _Stemma(attivo: leader < 0, tinta: tintaRivale, vittorie: widget.vinteRivale),
         ]),
-        if (mostraScia && animato)
-          Positioned.fill(child: IgnorePointer(child: TweenAnimationBuilder<double>(
-            key: ValueKey(sorpassi), tween: Tween(begin: 0, end: 1),
-            duration: const Duration(milliseconds: 540),
-            builder: (_, v, __) => v == 1 ? const SizedBox.shrink() : Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Align(alignment: Alignment((leader > 0 ? -1 : 1) * (2 * v - 1), .65),
-                child: Container(width: 29, height: 2, decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: leader > 0
-                    ? [kOroChiaro, Colors.transparent] : [Colors.transparent, kOroChiaro]),
-                  boxShadow: const [BoxShadow(color: kOro, blurRadius: 5)],
-                )))),
-          ))),
+        if (animato && widget.altro != null && (mostraScia || sorpassi == 0))
+          Positioned.fill(child: BaglioreArena(
+            key: mostraScia ? ValueKey<int>(sorpassi) : ValueKey<String>(widget.rivale),
+            destra: leader < 0,
+            tinta: leader < 0 ? tintaRivale : kOroChiaro,
+            ingresso: !mostraScia,
+          )),
       ]),
       Semantics(liveRegion: true, child: AnimatedSwitcher(
         duration: animato ? const Duration(milliseconds: 260) : Duration.zero,
@@ -246,19 +308,20 @@ class _Corsia extends StatelessWidget {
 class TestataEsito extends StatelessWidget {
   final String titolo;
   final bool vittoria;
-  final bool attesa;
+  final bool attesa, pareggio;
   final Widget? dettaglio;
   const TestataEsito({
     super.key,
     required this.titolo,
     required this.vittoria,
     this.attesa = false,
+    this.pareggio = false,
     this.dettaglio,
   });
 
   @override
   Widget build(BuildContext context) {
-    final tinta = vittoria ? kOro : kCiano;
+    final tinta = vittoria ? kOro : pareggio ? const Color(0xFFDAC5FF) : kCiano;
     final ridotto = !movimentoArena(context);
     Widget raggio(bool sinistra) => Expanded(child: Container(
       height: 1,
@@ -276,11 +339,13 @@ class TestataEsito extends StatelessWidget {
         gradient: RadialGradient(
           center: const Alignment(0, -.62),
           radius: 1.26,
-          colors: [vittoria ? const Color(0xFF5E3F52) : const Color(0xFF24446B),
+          colors: [vittoria ? const Color(0xFF5E3F52) : pareggio ? const Color(0xFF4D396D) : const Color(0xFF24446B),
             const Color(0xFF272042), const Color(0xFF111229)],
         ),
       ),
       child: Stack(alignment: Alignment.topCenter, children: [
+        if (pareggio && !ridotto)
+          Positioned.fill(child: BaglioreArena(tinta: tinta, ingresso: true)),
         if (vittoria && !ridotto)
           const Positioned.fill(child: ClipRect(child: ExcludeSemantics(
             child: EffettoVittoriaAnimato(colore: kOroChiaro, motivo: 2, centroY: .2, velocita: 1.4),
@@ -292,8 +357,10 @@ class TestataEsito extends StatelessWidget {
           TweenAnimationBuilder<double>(
             tween: Tween(begin: ridotto ? 1 : vittoria ? .62 : .85, end: 1),
             duration: ridotto ? Duration.zero : Duration(milliseconds: vittoria ? 620 : 360),
-            curve: vittoria ? Curves.easeOutBack : Curves.easeOutCubic,
-            builder: (_, v, child) => Transform.scale(scale: v, child: child),
+            curve: Curves.easeOutCubic,
+            builder: (_, v, child) => vittoria
+                ? Transform.scale(scale: v, child: child)
+                : Transform.translate(offset: Offset(0, (v - 1) * (pareggio ? 0 : 32)), child: child),
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 12),
               padding: const EdgeInsets.all(5),
@@ -303,6 +370,7 @@ class TestataEsito extends StatelessWidget {
                 boxShadow: [BoxShadow(color: tinta.withAlpha(70), blurRadius: 16)],
               ),
               child: attesa ? Icon(Icons.hourglass_top_rounded, color: tinta, size: 38)
+                  : pareggio ? Icon(Icons.balance_rounded, color: tinta, size: 38)
                   : SigilloStellare(vittoria ? Emblema.arena : Emblema.scudo, tinta, 38),
             ),
           ),

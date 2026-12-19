@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:motore_gioco/motore_gioco.dart';
 
 import '../tema.dart';
+import 'regia_esito.dart';
 import '../servizi/qualita_vfx.dart';
 import '../servizi/lingua.dart';
 
@@ -318,9 +319,10 @@ class CostellazioneFinale extends StatelessWidget {
     return Column(children: [
       Text(tr('La tua costellazione'), style: serif(19, color: kOroChiaro)),
       const SizedBox(height: 8),
-      TweenAnimationBuilder<double>(
-        tween: Tween(begin: animato ? 0 : 1, end: 1),
-        duration: animato ? Duration(milliseconds: 360 * tappe.length) : Duration.zero,
+      FaseEsito(
+        inizio: .42, fine: .78,
+        anima: animato,
+        durataLocale: Duration(milliseconds: 360 * tappe.length),
         builder: (_, fase, __) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (var i = 0; i < tappe.length; i++) Expanded(child: Builder(builder: (_) {
             final t = tappe[i].tentativo;
@@ -338,7 +340,7 @@ class CostellazioneFinale extends StatelessWidget {
                   Expanded(child: Divider(color: i == 0 ? Colors.transparent : colore, thickness: 1)),
                   SizedBox.square(dimension: 32, child: Center(
                     child: Transform.scale(
-                      scale: soluzione ? .78 + .22 * Curves.easeOutBack.transform(luce) : 1,
+                      scale: soluzione ? .78 + .22 * Curves.easeOutCubic.transform(luce) : 1,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,

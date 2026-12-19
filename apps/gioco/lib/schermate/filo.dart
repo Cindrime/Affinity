@@ -1,4 +1,5 @@
 import '../widget/stato_vuoto.dart';
+import '../widget/modalita/fregi_mini.dart';
 import '../widget/movimento.dart' show movimentoRidotto;
 import 'package:flutter/material.dart';
 import '../servizi/effetti.dart';
@@ -253,7 +254,9 @@ class _Perla extends StatelessWidget {
     final etichetta = fatto || f.finito
         ? '${tr('Parola {n}', {'n': i + 1})}: ${e.parola}, ${!fatto ? tr('non giocata') : ok ? tr('trovata') : tr('sfuggita')}'
         : '${tr('Parola {n}', {'n': i + 1})}: ${trN(e.parola.length, 'da trovare, {n} lettera', 'da trovare, {n} lettere')}';
-    return Semantics(label: etichetta, excludeSemantics: true, child: Container(
+    return Semantics(label: etichetta, excludeSemantics: true, child: CustomPaint(
+      foregroundPainter: IncisioneMini(FregioMini.filo, indice: i, ultimo: i == f.enigmi.length - 1, acceso: fatto || attiva),
+      child: Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
@@ -289,6 +292,6 @@ class _Perla extends StatelessWidget {
         ),
         if (fatto) Icon(ok ? Icons.check_circle : Icons.cancel_outlined, color: ok ? const Color(0xFF7BE0A0) : const Color(0xFFFF9B9B)),
       ]),
-    ));
+    )));
   }
 }

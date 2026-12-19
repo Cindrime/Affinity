@@ -1,4 +1,5 @@
 import '../widget/modalita/campo_parola.dart';
+import '../widget/modalita/fregi_mini.dart';
 import '../widget/stato_vuoto.dart';
 import '../widget/movimento.dart' show movimentoRidotto;
 import '../servizi/segnalibro_storie.dart';
@@ -763,13 +764,7 @@ class _SchermataSvelaState extends State<SchermataSvela> {
                             AnimatedOpacity(
                               duration: movimentoRidotto(context) ? Duration.zero : const Duration(milliseconds: 320),
                               opacity: _aperte.contains(i) ? 0 : 1,
-                              child: Container(
-                                  decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topLeft, end: Alignment.bottomRight,
-                                        colors: [(i + i ~/ _lato).isEven ? const Color(0xFF39315D) : const Color(0xFF2C2955),
-                                          const Color(0xFF191832)]),
-                                      border: Border.all(color: const Color(0x664C5594), width: .7))),
+                              child: CustomPaint(painter: IncisioneMini(FregioMini.vetro, indice: i + i ~/ _lato)),
                             ),
                         ],
                       ),

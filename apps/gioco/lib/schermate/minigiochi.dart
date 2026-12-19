@@ -1,4 +1,5 @@
 import '../widget/modalita/campo_parola.dart';
+import '../widget/modalita/fregi_mini.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -336,7 +337,7 @@ class _SchermataCatenaState extends State<SchermataCatena> {
                               border: i == _catena.length - 1 ? Border.all(color: kBordoOro) : null,
                             ),
                             child: Row(children: [
-                              Icon(i == 0 ? Icons.auto_awesome_rounded : Icons.link_rounded, size: 19, color: kOro),
+                              const CustomPaint(size: Size.square(19), painter: IncisioneMini(FregioMini.anelli)),
                               const SizedBox(width: 8),
                               Expanded(child: Text(x.$1, style: TextStyle(
                                 color: i == _catena.length - 1 ? kOroTitolo : kTesto,
@@ -493,7 +494,7 @@ class _SchermataIntrusoState extends State<SchermataIntruso> {
                               constraints: const BoxConstraints(minHeight: 58),
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                               child: Row(children: [
-                                const SizedBox(width: 24),
+                                const CustomPaint(size: Size.square(24), painter: IncisioneMini(FregioMini.cristallo)),
                                 Expanded(child: Text(w, textAlign: TextAlign.center, style: serif(21, color: kOroTitolo))),
                                 SizedBox(width: 24, child: _scelta == null ? null
                                     : w == _intruso ? const Icon(Icons.check_circle_rounded, color: Color(0xFFA8FFCA))
@@ -668,14 +669,14 @@ class _SchermataPonteState extends State<SchermataPonte> {
                         if (verticale) {
                           return Column(mainAxisSize: MainAxisSize.min, children: [
                             ParoleIntere(_a, stile: stile),
-                            const Icon(Icons.swap_vert_rounded, color: kOro, size: 20),
+                            const RotatedBox(quarterTurns: 1, child: CustomPaint(size: Size.square(20), painter: IncisioneMini(FregioMini.ponte))),
                             ParoleIntere(_b, stile: stile),
                           ]);
                         }
                         return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                           Flexible(child: ParoleIntere(_a, stile: stile)),
                           const Padding(padding: EdgeInsets.symmetric(horizontal: 8),
-                            child: Icon(Icons.sync_alt_rounded, color: kOro, size: 26)),
+                            child: CustomPaint(size: Size.square(26), painter: IncisioneMini(FregioMini.ponte))),
                           Flexible(child: ParoleIntere(_b, stile: stile)),
                         ]);
                       }),
@@ -842,9 +843,12 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
                         }),
                         children: [
                           for (final (i, w) in _parole5.indexed)
-                            Container(
+                            Padding(
                               key: ValueKey(w),
-                              margin: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: CustomPaint(
+                                foregroundPainter: const IncisioneMini(FregioMini.pergamena),
+                                child: Container(
                               constraints: const BoxConstraints(minHeight: 56),
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                               decoration: BoxDecoration(
@@ -866,7 +870,7 @@ class _SchermataOrdinaState extends State<SchermataOrdina> {
                                 ],
                                 if (!_controllato) const Icon(Icons.drag_handle, color: kSmorto),
                               ]),
-                            ),
+                            ))),
                         ],
                       ),
                     ),

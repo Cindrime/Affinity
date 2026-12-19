@@ -1,6 +1,6 @@
 import 'benvenuto.dart' show InvitoAccount;
 import '../widget/scena_destinazione.dart';
-import '../widget/pista_duello.dart' show TestataEsito, CambioArena, movimentoArena;
+import '../widget/pista_duello.dart' show TestataEsito, CambioArena, movimentoArena, BaglioreArena;
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -405,41 +405,46 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
         ]),
         border: Border.all(color: io ? kBordoOro : Colors.transparent),
       ),
-      child: Row(children: [
-        if (_s!['modo'] == '2v2' || posizione != null) ...[
-          Container(
-            constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(8),
-              color: colore.withAlpha(30)),
-            child: Center(child: CambioArena(valore: -(posizione ?? 0),
-              child: Text(posizione == null ? '$squadra' : '$posizione',
-                style: TextStyle(color: colore, fontWeight: FontWeight.w700,
-                  fontFeatures: const [FontFeature.tabularFigures()])))),
-          ),
-          const SizedBox(width: 8),
-        ],
-        Expanded(child: Text("@${giocatore['nick']}${io ? ' · ${tr('TU')}' : ''}${giocatore['uscito'] == true ? ' · ${tr('uscito')}' : ''}",
-            style: TextStyle(color: io ? kOroChiaro : kTesto, fontWeight: io ? FontWeight.w800 : FontWeight.w500))),
-        if (posizione != null) ...[
-          if (variazione != 0) Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Semantics(
-              label: "${tr('Classifica')} · $precedente → $posizione",
-              excludeSemantics: true,
-              child: CambioArena(valore: variazione, child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(variazione > 0 ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
-                  size: 15, color: variazione > 0 ? kCiano : const Color(0xFFFFBBAA)),
-                Text('${variazione.abs()}', style: TextStyle(fontWeight: FontWeight.w700,
-                  fontSize: 13, color: variazione > 0 ? kCiano : const Color(0xFFFFBBAA))),
-              ])),
+      child: Stack(alignment: Alignment.centerLeft, children: [
+        if (variazione > 0) Positioned.fill(child: BaglioreArena(
+          key: ValueKey((precedente, posizione)), tinta: colore,
+        )),
+        Row(children: [
+          if (_s!['modo'] == '2v2' || posizione != null) ...[
+            Container(
+              constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(8),
+                color: colore.withAlpha(30)),
+              child: Center(child: CambioArena(valore: -(posizione ?? 0),
+                child: Text(posizione == null ? '$squadra' : '$posizione',
+                  style: TextStyle(color: colore, fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()])))),
             ),
-          ),
-          const SizedBox(width: 6),
-          CambioArena(valore: giocatore['punti'] ?? 0,
-            child: Text("${giocatore['punti']} pt", style: TextStyle(color: colore, fontWeight: FontWeight.w700,
-              fontFeatures: const [FontFeature.tabularFigures()]))),
-        ],
+            const SizedBox(width: 8),
+          ],
+          Expanded(child: Text("@${giocatore['nick']}${io ? ' · ${tr('TU')}' : ''}${giocatore['uscito'] == true ? ' · ${tr('uscito')}' : ''}",
+              style: TextStyle(color: io ? kOroChiaro : kTesto, fontWeight: io ? FontWeight.w800 : FontWeight.w500))),
+          if (posizione != null) ...[
+            if (variazione != 0) Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Semantics(
+                label: "${tr('Classifica')} · $precedente → $posizione",
+                excludeSemantics: true,
+                child: CambioArena(valore: variazione, child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(variazione > 0 ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+                    size: 15, color: variazione > 0 ? kCiano : const Color(0xFFFFBBAA)),
+                  Text('${variazione.abs()}', style: TextStyle(fontWeight: FontWeight.w700,
+                    fontSize: 13, color: variazione > 0 ? kCiano : const Color(0xFFFFBBAA))),
+                ])),
+              ),
+            ),
+            const SizedBox(width: 6),
+            CambioArena(valore: giocatore['punti'] ?? 0,
+              child: Text("${giocatore['punti']} pt", style: TextStyle(color: colore, fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()]))),
+          ],
+        ]),
       ]),
     );
   }
@@ -451,6 +456,7 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
     final esiti = [for (final x in s['esiti'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
     final due = s['modo'] == '2v2';
     final fine = s['finito'] == true;
+    final attesa = !fine && round >= 0 ? (s['attesa'] as num) : 0;
     final io = gioc.where((x) => x['io'] == true).firstOrNull;
     final compagno = gioc.where((x) => x['io'] != true && x['squadra'] == io?['squadra']).firstOrNull;
     final presenti = gioc.where((x) => x['uscito'] != true).toList();
@@ -468,28 +474,33 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
     });
     final precedenti = due || s['motivo'] == 'ritiro'
         ? const <Object?, int>{} : _posizioniPrecedenti(gioc, esiti);
+    final puntiA = squadra('A'), puntiB = squadra('B');
+    final vantaggio = puntiA.compareTo(puntiB);
     final risultato = tr('Squadra A {squadra}  ·  Squadra B {squadra2}  (enigmi vinti)',
-        {'squadra': squadra('A'), 'squadra2': squadra('B')});
+        {'squadra': puntiA, 'squadra2': puntiB});
     return ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 24), children: [
       if (!fine) Pannello(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: Column(children: [
           Text(due ? tr('2 contro 2') : tr('Battaglia'), style: serif(20)),
           CodiceInvito('${s['codice']}', testo: tr('Codice {codice}', {'codice': s['codice']}), dimensione: 22),
-          Text(
+          CambioArena(valore: attesa, child: Text(
               round < 0
                   ? tr('Dai il codice agli altri. {testo}', {'testo': due ? tr('Servono 4 giocatori.') : tr('Da 3 a 10 giocatori.')})
-                  : (s['attesa'] as num) > 0
+                  : attesa > 0
                           ? tr('Enigma {v} di {totale} tra {attesa} s…', {'v': round + 1, 'totale': s['totale'], 'attesa': s['attesa']})
                           : tr('Enigma {v} di {totale} in corso · {resta} s', {'v': round + 1, 'totale': s['totale'], 'resta': s['resta']}),
               textAlign: TextAlign.center,
-              style: const TextStyle(color: kSmorto, fontFeatures: [FontFeature.tabularFigures()])),
+              style: TextStyle(color: attesa > 0 ? kOroChiaro : kSmorto,
+                fontFeatures: const [FontFeature.tabularFigures()],
+                shadows: attesa > 0 ? const [Shadow(color: Color(0x9FE5A55F), blurRadius: 9)] : null))),
         ]),
       ),
       const SizedBox(height: 8),
       if (fine)
         TestataEsito(
           vittoria: vittoria,
+          pareggio: s['vince'] == '-',
           titolo: s['vince'] == '-' ? tr('Pareggio!') : due
               ? tr('Vince la squadra {vince}!', {'vince': s['vince']})
               : tr('Vince @{vince}!', {'vince': s['vince']}),
@@ -525,9 +536,17 @@ class _SchermataStanzeState extends State<SchermataStanze> with WidgetsBindingOb
           padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
           child: Column(children: [
             if (round >= 0 && !fine)
-              CambioArena(valore: risultato,
-                child: Text(risultato, textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro,
-                  fontFeatures: [FontFeature.tabularFigures()]))),
+              Stack(alignment: Alignment.center, children: [
+                if (vantaggio != 0) Positioned.fill(
+                  child: BaglioreArena(
+                    key: ValueKey(vantaggio),
+                    destra: vantaggio < 0,
+                    tinta: _tintaSquadra(vantaggio < 0 ? 'B' : 'A'),
+                  )),
+                CambioArena(valore: risultato,
+                  child: Text(risultato, textAlign: TextAlign.center, style: const TextStyle(color: kOroChiaro,
+                    fontFeatures: [FontFeature.tabularFigures()]))),
+              ]),
             if (compagno != null) ...[
               if (round >= 0 && !fine) const SizedBox(height: 3),
               Text("${tr('Compagno')} · @${compagno['nick']}", textAlign: TextAlign.center,
@@ -637,13 +656,20 @@ class _TavoloStellare extends StatelessWidget {
   final int posti;
   const _TavoloStellare({required this.giocatori, required this.posti});
 
+  Color _tintaPosto(int i) {
+    if (i >= giocatori.length) return kSmorto;
+    if (posti == 4 && giocatori[i]['squadra'] != null) return _tintaSquadra(giocatori[i]['squadra']);
+    return kOroChiaro;
+  }
+
   @override
   Widget build(BuildContext context) => SizedBox(height: 160, child: Stack(alignment: Alignment.center, children: [
     FractionallySizedBox(widthFactor: .82, heightFactor: .78, child: DecoratedBox(
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(80), border: Border.all(color: kBordoOro),
         image: DecorationImage(image: AssetImage(kImgArte('osservatorio')), fit: BoxFit.cover,
           colorFilter: const ColorFilter.mode(Color(0xBB17132C), BlendMode.srcATop))))),
-    Text('${giocatori.length}/$posti', style: serif(21, color: kOroChiaro)),
+    CambioArena(valore: giocatori.length, child: Text('${giocatori.length}/$posti',
+      style: serif(21, color: kOroChiaro).copyWith(fontFeatures: const [FontFeature.tabularFigures()]))),
     for (var i = 0; i < posti; i++)
       Align(alignment: Alignment(.87 * math.sin(2 * math.pi * i / posti), -.88 * math.cos(2 * math.pi * i / posti)),
         child: AnimatedSwitcher(duration: movimentoArena(context) ? const Duration(milliseconds: 320) : Duration.zero,
@@ -651,10 +677,10 @@ class _TavoloStellare extends StatelessWidget {
             message: i < giocatori.length ? '@${giocatori[i]['nick']}' : tr('Posto libero'),
             child: Container(width: 30, height: 30, alignment: Alignment.center,
               decoration: BoxDecoration(shape: BoxShape.circle, color: kInchiostro,
-                border: Border.all(color: i < giocatori.length ? kOroChiaro : kSmorto),
-                boxShadow: [if (i < giocatori.length) const BoxShadow(color: kOro, blurRadius: 8)]),
+                border: Border.all(color: _tintaPosto(i)),
+                boxShadow: [if (i < giocatori.length) BoxShadow(color: _tintaPosto(i).withAlpha(145), blurRadius: 8)]),
               child: Icon(i < giocatori.length ? Icons.star_rounded : Icons.star_border_rounded,
-                color: i < giocatori.length ? kOroChiaro : kSmorto, size: 18))))),
+                color: _tintaPosto(i), size: 18))))),
   ]));
 }
 
@@ -769,7 +795,9 @@ class _TracciaArena extends StatelessWidget {
       tween: Tween(end: valore),
       duration: movimentoArena(context) ? const Duration(milliseconds: 340) : Duration.zero,
       curve: Curves.easeOutCubic,
-      builder: (_, v, __) => Container(
+      builder: (_, v, __) => CustomPaint(
+        foregroundPainter: urgente ? const _TaccheTempo() : null,
+        child: Container(
         height: urgente ? 4 : 2,
         alignment: Alignment.centerLeft,
         decoration: BoxDecoration(color: tinta.withAlpha(35), borderRadius: BorderRadius.circular(4)),
@@ -782,9 +810,25 @@ class _TracciaArena extends StatelessWidget {
           ),
           child: const SizedBox.expand(),
         )),
-      ),
+      )),
     ),
   );
+}
+
+/// Ciascun tratto vale un secondo. La traccia si legge anche senza colore.
+class _TaccheTempo extends CustomPainter {
+  const _TaccheTempo();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final taglio = Paint()..color = kInchiostro..strokeWidth = 2;
+    for (var i = 1; i < 10; i++) {
+      final x = size.width * i / 10;
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), taglio);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TaccheTempo old) => false;
 }
 
 /// Il podio usa sempre l'ordine ufficiale, senza ricalcolare i punteggi.
